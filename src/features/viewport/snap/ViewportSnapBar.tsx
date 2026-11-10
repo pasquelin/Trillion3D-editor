@@ -18,6 +18,7 @@ import { editsModel, useLevelStore } from '@/stores/level'
 import { snapArmed, type SnapKind } from '../snapping'
 import { SNAP_STEP_CONTROLS, useSnapReading } from './snapControls'
 import { snapBarWaits, viewIsFlat } from './snapBarWaits'
+import { modesOf, useEditedKind } from '../documentModes'
 import { ViewportModeControl } from './ViewportModeControl'
 import { ViewportSnapPlay } from './ViewportSnapPlay'
 import { ViewportSnapStepMenu } from './ViewportSnapStepMenu'
@@ -50,6 +51,7 @@ type ViewportSnapBarProps = {
 export function ViewportSnapBar({ after, overGame }: ViewportSnapBarProps) {
   const { t } = useTranslation()
   const model = useLevelStore(editsModel)
+  const kind = useEditedKind()
   const snap = useEditorStore(
     useShallow(state => ({
       snapping: state.snapping,
@@ -100,9 +102,8 @@ export function ViewportSnapBar({ after, overGame }: ViewportSnapBarProps) {
       style={besideColumn(after)}
       extras={
         <>
-          {/* Landscape and foliage are the scene's: a model has Select alone, and nothing to
-              choose until it can be sculpted. */}
-          {!model && (
+          {/* The modes of the tab in front: a tab with one (a pawn's) has nothing to choose. */}
+          {modesOf(kind).length > 1 && (
             <>
               <GreyedGroup
                 reason={said(waits.bar)}

@@ -94,7 +94,8 @@
         "generator": "Membuka atau menutup Pembuatan: model 3D, gambar, material, atau langit yang dibuat oleh AI cloud, disimpan di proyek",
         "library": "Membuka atau menutup Pustaka: semua titik awal, per jenis dan keluarga, untuk dibuat atau diseret ke adegan",
         "layers": "Membuka atau menutup Lapisan: tumpukan gambar, untuk mengurutkan ulang, menyembunyikan, mengunci, dan menggabungkan",
-        "text": "Membuka atau menutup Teks: font, ukuran, warna, dan tata letak teks aktif"
+        "text": "Membuka atau menutup Teks: font, ukuran, warna, dan tata letak teks aktif",
+        "motions": "Membuka atau menutup gerak model: membukanya masuk ke mode Animasi, menutupnya kembali ke mode Mesh"
       },
       "licences": "Teks lengkap lisensi setiap perangkat lunak yang disertakan dengan editor",
       "save": "Menyimpan ke proyek dokumen di depan: adegan, material, antarmuka… Selama belum disimpan, sebuah titik pada tabnya menandakannya.",

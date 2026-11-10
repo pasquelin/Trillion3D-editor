@@ -567,7 +567,6 @@
       "addNotify": "为动作添加通知",
       "editNotify": "修改动作的通知",
       "removeNotify": "从动作中移除通知",
-      "open": "打开角色",
       "preview": "在角色上显示动作",
       "transport": "播放角色的动作",
       "retune": "设置动作的重定向",
@@ -588,10 +587,6 @@
       "saveProfile": "保存骨架配置",
       "undo": "撤销一处角色校正",
       "redo": "重做一处角色校正",
-      "modelInfo": "查看模型的组成",
-      "openAnimation": "打开动画窗口",
-      "save": "保存模型",
-      "setMaterial": "修改模型的材质",
       "restoreSource": "恢复到模型的原始源文件"
     },
     "details": {

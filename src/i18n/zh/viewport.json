@@ -4,15 +4,23 @@
     "calibrating": "首次打开：引擎正在测量 GPU（几秒钟，仅此一次）",
     "noWebgpu": "这个浏览器不支持 WebGPU。请在较新版本的 Chrome、Edge 或 Safari 中打开编辑器。",
     "failed": "引擎无法在此视图中启动：输出日志会说明原因。",
-    "mode": "编辑器模式：选择并移动 Actor，或者雕刻并绘制地形",
+    "mode": "编辑器模式：工具列和面板在当前标签页中操作的对象",
     "editorModes": {
       "select": "选择模式",
       "landscape": "地形",
-      "foliage": "植被"
+      "foliage": "植被",
+      "mesh": "网格体",
+      "skeleton": "骨架",
+      "animation": "动画",
+      "sculpt": "雕刻"
     },
     "editorModeHints": {
       "select": "选取并移动场景中的 Actor",
-      "foliage": "用画笔绘制、擦除和选取植被"
+      "foliage": "用画笔绘制、擦除和选取植被",
+      "mesh": "选取并移动模型的对象、它们的材质和形状",
+      "skeleton": "模型的骨骼：骨骼树及其静置姿态",
+      "animation": "在模型上播放动作，并让它们适配模型的骨架",
+      "sculpt": "用画笔雕刻模型表面"
     },
     "modeName": "编辑器模式",
     "modeSection": "{{mode}} · {{section}}",

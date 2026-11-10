@@ -567,7 +567,6 @@
       "addNotify": "모션에 노티파이 추가",
       "editNotify": "모션의 노티파이 수정",
       "removeNotify": "모션에서 노티파이 제거",
-      "open": "캐릭터 열기",
       "preview": "캐릭터에 모션 미리보기",
       "transport": "캐릭터 모션 재생",
       "retune": "모션 리타깃 설정",
@@ -588,10 +587,6 @@
       "saveProfile": "스켈레톤 프로파일 저장",
       "undo": "캐릭터 보정 실행 취소",
       "redo": "캐릭터 보정 다시 실행",
-      "modelInfo": "모델 구성 읽기",
-      "openAnimation": "애니메이션 창 열기",
-      "save": "모델 저장",
-      "setMaterial": "모델의 머티리얼 변경",
       "restoreSource": "모델의 원본 소스로 되돌리기"
     },
     "details": {

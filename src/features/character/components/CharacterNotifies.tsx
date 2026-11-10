@@ -1,10 +1,11 @@
 import { needSentence } from '@/features/details/fieldNeeds'
 import { mdiDeleteOutline, mdiFlagPlus } from '@mdi/js'
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/Input'
 import { NumberField } from '@/components/NumberField'
 import { PropertyLine } from '@/components/PropertyLine'
+import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
 import { ToolButton } from '@/components/ToolButton'
 import { act, runAction } from '@/core/actions/registry'
@@ -13,7 +14,7 @@ import { useCommittedText } from '@/hooks/useCommittedText'
 import { isRecord, messageOf } from '@shared/guards'
 import { clamp, percentIn } from '@shared/numeric'
 import { writeLog } from '@/stores/editor'
-import { useCharacterView, usePreviewState } from '../characterDocs'
+import { useCharacterView, useMotionState } from '../characterDocs'
 import { notifyWaitsOn, previewWaitsOn, type CharacterWait } from '../characterNeeds'
 import { readClipNotifies, useMotionNotifies } from '../motionNotifies'
 
@@ -21,10 +22,10 @@ import { readClipNotifies, useMotionNotifies } from '../motionNotifies'
 const STEP = 0.001
 
 /**
- * The notifies of the motion a character's tab shows, as a track under the animation's
- * timeline: the clip's length with the head, a flag per notify, dragged along the clip; one picked
- * is renamed or moved to the millisecond. They live in the motion's file, so only a project
- * motion has them; every gesture is a `character.*Notify` action, one step of the tab's history.
+ * The notifies of the motion a model's Animation mode shows, as a section of its Details: the
+ * clip's length with the head, a flag per notify, dragged along the clip; one picked is renamed or
+ * moved to the millisecond. They live in the motion's file, so only a project motion has them;
+ * every gesture is a `character.*Notify` action, one step of the tab's history.
  */
 export function CharacterNotifies({ path }: { path: string }) {
   const { t } = useTranslation()
@@ -33,40 +34,57 @@ export function CharacterNotifies({ path }: { path: string }) {
     return <NotifyTrack key={source.path} path={path} file={source.path} />
   const waiting = notifyWaitsOn(source)
   return (
-    <div className="border-border bg-panel flex flex-col gap-1 border-t px-2 py-1">
-      <NotifyHead waiting={waiting} />
+    <NotifySection waiting={waiting}>
       {waiting && <QuietNote>{needSentence(t, waiting, null)}</QuietNote>}
-    </div>
+    </NotifySection>
   )
 }
 
-/** The band's name, and what lays a notify at the head once there is a file and a length. */
-function NotifyHead({ waiting, onAdd }: { waiting?: CharacterWait; onAdd?: () => void }) {
+/** The section, and in its heading what lays a notify at the head once there is a file and a
+ *  length. */
+function NotifySection({
+  waiting,
+  onAdd,
+  children,
+}: {
+  waiting?: CharacterWait
+  onAdd?: () => void
+  children: ReactNode
+}) {
   const { t } = useTranslation()
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-text text-tiny" {...HINT_TOP(t('character.notifies.titleHint'))}>
-        {t('character.notifies.title')}
-      </span>
-      <ToolButton
-        icon={mdiFlagPlus}
-        label={t('character.actor.addNotify')}
-        description={[waiting && needSentence(t, waiting, null), t('character.notifies.addHint')]
-          .filter(Boolean)
-          .join(' ')}
-        tooltip={TIP_BOTTOM}
-        variant="header"
-        disabled={Boolean(waiting)}
-        onClick={onAdd}
-      />
-    </div>
+    <PropertySection
+      title={t('character.notifies.title')}
+      description={t('character.notifies.titleHint')}
+      scId="character.notifies"
+      actions={<AddNotify waiting={waiting} onAdd={onAdd} />}
+    >
+      {children}
+    </PropertySection>
+  )
+}
+
+function AddNotify({ waiting, onAdd }: { waiting?: CharacterWait; onAdd?: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <ToolButton
+      icon={mdiFlagPlus}
+      label={t('character.actor.addNotify')}
+      description={[waiting && needSentence(t, waiting, null), t('character.notifies.addHint')]
+        .filter(Boolean)
+        .join(' ')}
+      tooltip={TIP_BOTTOM}
+      variant="header"
+      disabled={Boolean(waiting)}
+      onClick={onAdd}
+    />
   )
 }
 
 function NotifyTrack({ path, file }: { path: string; file: string }) {
   const { t } = useTranslation()
   const clip = useMotionNotifies(state => state.byFile[file]?.[0])
-  const look = usePreviewState(path)
+  const look = useMotionState(path)
   const strip = useRef<HTMLDivElement>(null)
   const [picked, setPicked] = useState<string | null>(null)
   const [drag, setDrag] = useState<{ id: string; time: number; moved: boolean } | null>(null)
@@ -111,8 +129,7 @@ function NotifyTrack({ path, file }: { path: string; file: string }) {
 
   const chosen = notifies.find(one => one.id === picked) ?? null
   return (
-    <div className="border-border bg-panel flex flex-col gap-1 border-t px-2 py-1">
-      <NotifyHead waiting={previewWaitsOn(true, duration)} onAdd={() => void add()} />
+    <NotifySection waiting={previewWaitsOn(true, duration)} onAdd={() => void add()}>
       <div
         ref={strip}
         role="group"
@@ -149,7 +166,7 @@ function NotifyTrack({ path, file }: { path: string; file: string }) {
         })}
       </div>
       {chosen && <NotifyFields path={path} file={file} notify={chosen} duration={duration} />}
-    </div>
+    </NotifySection>
   )
 }
 
@@ -170,7 +187,7 @@ function NotifyFields({
     value ? act('character.editNotify', { ...target, name: value }) : undefined,
   )
   return (
-    <div className="grid grid-cols-2 gap-x-3">
+    <div className="flex flex-col">
       <PropertyLine
         label={t('character.actor.notify')}
         root="label"

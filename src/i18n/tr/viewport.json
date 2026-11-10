@@ -4,15 +4,23 @@
     "calibrating": "İlk ziyaret: motor GPU’yu ölçüyor (birkaç saniye, yalnızca bir kez)",
     "noWebgpu": "Bu tarayıcıda WebGPU yok. Düzenleyiciyi Chrome, Edge ya da Safari’nin güncel bir sürümünde açın.",
     "failed": "Motor bu görünümde başlatılamadı: nedeni Çıktı Günlüğü’nde yazıyor.",
-    "mode": "Düzenleyici modu: aktörleri seçip taşıyın ya da peyzajı oyup boyayın",
+    "mode": "Düzenleyici modu: önündeki sekmede araç sütununun ve panellerin neyle çalışacağı",
     "editorModes": {
       "select": "Seçim modu",
       "landscape": "Peyzaj",
-      "foliage": "Bitki örtüsü"
+      "foliage": "Bitki örtüsü",
+      "mesh": "Mesh",
+      "skeleton": "İskelet",
+      "animation": "Animasyon",
+      "sculpt": "Oyma"
     },
     "editorModeHints": {
       "select": "Sahnenin aktörlerini seçer ve taşır",
-      "foliage": "Bitki örtüsünü fırçayla boyar, siler ve seçer"
+      "foliage": "Bitki örtüsünü fırçayla boyar, siler ve seçer",
+      "mesh": "Modelin nesnelerini, materyallerini ve şekillerini seçer ve taşır",
+      "skeleton": "Modelin kemikleri: ağaçları ve dinlenme pozu",
+      "animation": "Modelde hareketleri oynatır ve iskeletine uyarlar",
+      "sculpt": "Modelin yüzeyini fırçayla şekillendirir"
     },
     "modeName": "Düzenleyici modu",
     "modeSection": "{{mode}} · {{section}}",

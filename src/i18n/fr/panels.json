@@ -22,7 +22,8 @@
     "generator": "Génération",
     "library": "Bibliothèque",
     "layers": "Calques",
-    "text": "Texte"
+    "text": "Texte",
+    "motions": "Mouvements"
   },
   "place": {
     "category": "Catégorie",

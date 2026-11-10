@@ -53,8 +53,6 @@ export type DialogRequest = { id: number } & (
   | { kind: 'zipImport'; name: string; resolve: (into: ZipInto | null) => void }
   /** How far each side of a picture grows before a model paints the border (Image › AI › Extend). */
   | { kind: 'aiExtend'; path: string; resolve: (margins: Margins | null) => void }
-  /** The motions of one compiled model, by its manifest. */
-  | { kind: 'characterAnimation'; path: string; resolve: () => void }
   /** `asked` counts the requests: asked again while open, the window moves to `section`. */
   | { kind: 'settings'; section?: SettingsSectionId; asked: number; resolve: () => void }
 )
@@ -147,25 +145,6 @@ export function showProjectBrowser(): Promise<void> {
   if (useDialogStore.getState().stack.some(item => item.kind === 'projects'))
     return Promise.resolve()
   return new Promise(resolve => push({ kind: 'projects', resolve }))
-}
-
-/**
- * The Animation window of a model; `ended` runs however it goes. One at a time, as it borrows the
- * model's canvas: asked for the same model it stays, for another it opens afresh on that one.
- */
-export function showCharacterAnimation(path: string, ended: () => void): void {
-  const open = useDialogStore.getState().stack.find(item => item.kind === 'characterAnimation')
-  if (open?.kind === 'characterAnimation') {
-    if (open.path === path) return
-    settle(open)
-  }
-  push({ kind: 'characterAnimation', path, resolve: ended })
-}
-
-/** Ends the Animation window, if it stands on this model: its tab went. */
-export function closeCharacterAnimation(path: string): void {
-  const open = useDialogStore.getState().stack.find(item => item.kind === 'characterAnimation')
-  if (open?.kind === 'characterAnimation' && open.path === path) settle(open)
 }
 
 export function showInfo(kind: 'about' | 'licences'): Promise<void> {

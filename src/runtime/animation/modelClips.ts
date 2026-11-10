@@ -59,11 +59,15 @@ export function createMotionLibrary(assets: AssetSource): MotionLibrary {
 }
 
 /** How many bones a model's skin has: none for a model that only stands there. */
-export const bonesOf = (metadata: ModelMetadata | undefined): number =>
+const bonesOf = (metadata: ModelMetadata | undefined): number =>
   Math.max(0, ...(metadata?.primitives ?? []).map(one => (one.deformation?.joints.length ?? 0) / 4))
 
 /** A skeleton read once per model: its joints' rest never changes. */
 const rests = new WeakMap<Object3D, MotionBone[]>()
+
+/** The rest of `model` read again at its next use: its tree was edited since (a model open as a
+ *  scene, its bones moved in its tab). */
+export const forgetRest = (model: Object3D): void => void rests.delete(model)
 
 const boneOf = (node: Object3D, parent: number): MotionBone => {
   const { position: p, quaternion: q, scale: s } = node
@@ -104,41 +108,6 @@ export function skeletonOf(model: LoadedModelLike): MotionBone[] {
     }
     for (const child of model.children) walk(child, -1)
     return bones
-  })
-}
-
-/**
- * Puts the nodes of `model` back as `skeletonOf` read them, before anything posed them: a stopped
- * clip leaves its last pose on the bones. A model of its own tree, node by node in the order it
- * was read. A compiled model's, only the nodes it holds: they are built apart from its loader's
- * graph when a clip first looks one up by name, so those are the ones a clip moved — matched by
- * name, the first of each name as a lookup finds it.
- */
-export function restoreRest(model: LoadedModelLike): void {
-  const rest = skeletonOf(model)
-  const put = (node: Object3D, bone: MotionBone | undefined) => {
-    if (!bone) return
-    node.position.set(...bone.t)
-    node.quaternion.set(...bone.q)
-    node.scale.set(...bone.s)
-  }
-  // Its own tree in the order `skeletonOf` read it, pre-order; a compiled model's by name.
-  const compiled = Boolean(model.skeleton?.bones.length)
-  const byName = new Map<string, MotionBone>()
-  if (compiled)
-    for (const bone of rest) if (bone.name && !byName.has(bone.name)) byName.set(bone.name, bone)
-  let at = 0
-  model.traverse(node => {
-    if (node === model) return
-    if (!compiled) {
-      // A node the tree gained since it was read shifts nothing it does not name.
-      const bone = rest[at++]
-      return put(node, bone?.name === node.name ? bone : undefined)
-    }
-    // The first of a name alone, the one a clip's lookup found and moved.
-    const bone = byName.get(node.name)
-    byName.delete(node.name)
-    put(node, bone)
   })
 }
 
@@ -215,18 +184,12 @@ export type LoadedModelLike = Object3D & {
   metadata?: ModelMetadata
 }
 
-/** What a model's numbers are read from (`features/character/modelInfo.ts`). */
-export type ModelMetadata = {
-  sourceTriangles: number
-  selectedTriangles: number
+/** What a compiled model's metadata says of its skin: how many bones bend it (`bonesOf`). */
+type ModelMetadata = {
   primitives: readonly {
-    /** Its material's rank in the world's table: what `world.materials()` lists it by. */
-    material?: number
-    pages: readonly { level?: number; geometry?: { vertexCount?: number } }[]
     /** Four numbers a joint of its skin; absent on a primitive that does not deform. */
     deformation?: { joints: readonly number[] } | null
   }[]
-  texturePreviews?: readonly { texture: number; image: number; width: number; height: number }[]
 }
 
 /** A model's own clips, by name and length. */

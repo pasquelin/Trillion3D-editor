@@ -567,7 +567,6 @@
       "addNotify": "Add a notify to a motion",
       "editNotify": "Edit a notify of a motion",
       "removeNotify": "Remove notifies from a motion",
-      "open": "Open a character",
       "preview": "Show a motion on a character",
       "transport": "Play a character’s motion",
       "retune": "Set a motion’s transfer",
@@ -588,10 +587,6 @@
       "saveProfile": "Save the skeleton profile",
       "undo": "Undo a character correction",
       "redo": "Redo a character correction",
-      "modelInfo": "Read what a model is made of",
-      "openAnimation": "Open the Animation window",
-      "save": "Save the model",
-      "setMaterial": "Change a material of the model",
       "restoreSource": "Go back to the model’s original source"
     },
     "details": {

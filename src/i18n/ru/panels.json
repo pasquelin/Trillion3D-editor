@@ -22,7 +22,8 @@
     "generator": "Генерация",
     "library": "Библиотека",
     "layers": "Слои",
-    "text": "Текст"
+    "text": "Текст",
+    "motions": "Движения"
   },
   "place": {
     "category": "Категория",

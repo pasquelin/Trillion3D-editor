@@ -11,7 +11,7 @@ import { inSourceTurn } from './sourceFile'
 /**
  * The notifies of a motion — events at a time of a clip — kept in the motion's own file
  * (`motionGlb.ts`), so every character playing the clip sends them to the scripts. Each edit is
- * written at once and is a step of the character tab's history (`pushCharacterStep`): ⌘Z writes
+ * written at once and is a step of the Animation mode's history (`pushCharacterStep`): ⌘Z writes
  * the file back as it was, as a transaction buffer restores an animation asset.
  */
 

@@ -64,10 +64,18 @@ export type LogEntry = {
 type LogWriteLevel = LogLevel | 'warning'
 
 /**
- * The editor modes: selecting and moving actors, sculpting and painting the landscape, or
- * painting foliage.
+ * The editor modes. A scene's: selecting and moving actors, sculpting and painting the landscape,
+ * painting foliage. A model's: its mesh (select), its skeleton's bones, its motions, sculpting
+ * its geometry. Each tab offers its own (`documentModes.ts`).
  */
-export const EditorModeSchema = z.enum(['select', 'landscape', 'foliage'])
+export const EditorModeSchema = z.enum([
+  'select',
+  'landscape',
+  'foliage',
+  'skeleton',
+  'animation',
+  'sculpt',
+])
 export type EditorMode = z.infer<typeof EditorModeSchema>
 export const EDITOR_MODES = EditorModeSchema.options
 export type BridgeState = 'disabled' | 'off' | 'connecting' | 'connected'

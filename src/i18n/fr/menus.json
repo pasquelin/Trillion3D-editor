@@ -94,7 +94,8 @@
         "generator": "Ouvre ou referme la Génération : un modèle 3D, une image, une matière ou un ciel créés par une IA cloud, rangés dans le projet",
         "library": "Ouvre ou referme la Bibliothèque : tous les modèles de départ, par type et par famille, à créer ou à glisser dans la scène",
         "layers": "Ouvre ou referme Calques : la pile de l’image, à réordonner, masquer, verrouiller, fusionner",
-        "text": "Ouvre ou referme Texte : la police, le corps, la couleur et la mise en page du texte actif"
+        "text": "Ouvre ou referme Texte : la police, le corps, la couleur et la mise en page du texte actif",
+        "motions": "Ouvre ou referme les mouvements du modèle : l’ouvrir passe en mode Animation, le fermer revient au mode Maillage"
       },
       "licences": "Le texte entier de la licence de chaque logiciel livré avec l’éditeur",
       "save": "Écrit dans le projet le document au premier plan : la scène, une matière, une interface… Tant qu’il n’est pas enregistré, un point le signale sur son onglet.",

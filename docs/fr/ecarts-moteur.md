@@ -517,13 +517,13 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
   mouvement (`.glb`, squelette au repos et pistes) ; `retarget.ts` recible dans la page (méthode
   d'ADS : os appariés par nom puis par rôle humanoïde, rotation monde relative au repos, bassin mis
   à l'échelle des troncs, sur place ou avec déplacement) et `modelClips.ts` en fait un `Clip` du
-  moteur (`animation.clip`), dans le viewport, en jeu et dans le jeu exporté. L'onglet Personnage
-  enregistre un mouvement reciblé dans `Animations/`. `scripts/build-hero.ts` cuit encore les cinq
-  clips de Hero dans son modèle.
-- **En plus** : la correspondance des os, la pose de référence et les chaînes se corrigent dans
-  l'onglet Personnage et s'enregistrent en profils (`Data/SkeletonProfiles.json`, relus par
-  `retargetProfile.ts` en jeu et dans le jeu exporté) ; les nœuds qui dessinent un maillage sont
-  écartés des os proposés en lisant le graphe interne du chargeur.
+  moteur (`animation.clip`), dans le viewport, en jeu et dans le jeu exporté. Le mode Animation
+  de l'onglet d'un modèle enregistre un mouvement reciblé dans `Animations/`.
+  `scripts/build-hero.ts` cuit encore les cinq clips de Hero dans son modèle.
+- **En plus** : la correspondance des os, la pose de référence et les chaînes se corrigent dans le
+  mode Animation de l'onglet d'un modèle et s'enregistrent en profils (`Data/SkeletonProfiles.json`,
+  relus par `retargetProfile.ts` en jeu et dans le jeu exporté) ; les nœuds qui dessinent un
+  maillage sont écartés des os proposés en lisant le graphe interne du chargeur.
 - **À ajouter au moteur** : compiler un fichier d'animation seul (squelette et pistes), et
   `animation.retarget(clip, from, to, { roles, restPose, chains, rootMotion, scale })` d'après les
   poses de référence, avec des chaînes (l'IK Rig de l'éditeur de référence) pour les squelettes qui ne se

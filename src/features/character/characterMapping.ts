@@ -1,6 +1,6 @@
 import { commandId } from '@/core/history'
 import { sameValues } from '@/helpers/objects'
-import { modelNameOf } from '@/model/compiledModel'
+import { gltfName } from '@/runtime/gltfContainer'
 import type { MotionBone } from '@/runtime/animation/motion'
 import { alignedPose, transformOf } from '@/runtime/animation/retargetAlign'
 import { chainsOf } from '@/runtime/animation/retargetChains'
@@ -15,9 +15,9 @@ import { profileEdits, useSavedProfiles } from './profileEdits'
 import { autoMapped, boneFor, type MappingSide } from './retargetMappingSide'
 
 /**
- * The bone mapping of a character's tab — AI Desktop Studio's `RetargetMapping` and
+ * The bone mapping of a model's Animation mode — AI Desktop Studio's `RetargetMapping` and
  * `RetargetAlignment` as edits an agent and the Details make alike, each one undoable step of the
- * tab's history (`profileEdits.ts`), the motion looked at shown again through it. Retarget chains
+ * mode's history (`profileEdits.ts`), the motion looked at shown again through it. Retarget chains
  * (`retargetChains.ts`) and its retarget pose's Auto Align on top.
  */
 
@@ -28,7 +28,7 @@ function sideBones(manifest: string, side: MappingSide): readonly MotionBone[] {
   throw new Error(
     side === 'source'
       ? 'No motion made for another skeleton is shown: show one first (character.preview)'
-      : `The character tab of ${manifest} has not loaded its model yet`,
+      : `The Animation mode of ${manifest} has not loaded its model yet`,
   )
 }
 
@@ -67,7 +67,7 @@ function hasBone(bones: readonly MotionBone[], name: string): void {
     throw new Error(`No bone ${name} in that skeleton (character.mapping lists them)`)
 }
 
-/** The Undo History's jump in a character tab: the motion follows the corrections. */
+/** The Undo History's jump in a model's Animation mode: the motion follows the corrections. */
 export function jumpCharacter(manifest: string, applied: number): boolean {
   const moved = profileEdits.jump(manifest, applied)
   if (moved) void reshow(manifest).catch(() => undefined)
@@ -252,7 +252,7 @@ export async function applyProfile(
 export function saveProfiles(manifest: string) {
   const view = characterViewOf(manifest)
   const providers: Record<string, string> = {}
-  if (view.bones.target) providers[profileOn(manifest, 'target').signature] = modelNameOf(manifest)
+  if (view.bones.target) providers[profileOn(manifest, 'target').signature] = gltfName(manifest)
   if (view.bones.source && view.label)
     providers[profileOn(manifest, 'source').signature] = view.label
   return profileEdits.save(manifest, providers)

@@ -4,15 +4,23 @@
     "calibrating": "Prima apertura: il motore misura la GPU (qualche secondo, una sola volta)",
     "noWebgpu": "Questo browser non ha WebGPU. Apri l’editor in una versione recente di Chrome, Edge o Safari.",
     "failed": "Il motore non è riuscito ad avviarsi in questa vista: l’Output Log dice perché.",
-    "mode": "Modalità dell’editor: selezionare e spostare gli attori, o scolpire e dipingere il paesaggio",
+    "mode": "Modalità dell’editor: ciò su cui lavorano la colonna degli strumenti e i pannelli nella scheda in primo piano",
     "editorModes": {
       "select": "Modalità selezione",
       "landscape": "Paesaggio",
-      "foliage": "Fogliame"
+      "foliage": "Fogliame",
+      "mesh": "Mesh",
+      "skeleton": "Scheletro",
+      "animation": "Animazione",
+      "sculpt": "Scultura"
     },
     "editorModeHints": {
       "select": "Scegliere e spostare gli attori della scena",
-      "foliage": "Dipingere, cancellare e scegliere il fogliame con il pennello"
+      "foliage": "Dipingere, cancellare e scegliere il fogliame con il pennello",
+      "mesh": "Scegliere e spostare gli oggetti del modello, i suoi materiali e le sue forme",
+      "skeleton": "Le ossa del modello: il loro albero e la loro posa di riposo",
+      "animation": "Riprodurre i movimenti sul modello e adattarli al suo scheletro",
+      "sculpt": "Modellare la superficie del modello con un pennello"
     },
     "modeName": "Modalità dell’editor",
     "modeSection": "{{mode}} · {{section}}",

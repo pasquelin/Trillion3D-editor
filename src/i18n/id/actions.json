@@ -567,7 +567,6 @@
       "addNotify": "Tambahkan acara ke gerak",
       "editNotify": "Ubah acara gerak",
       "removeNotify": "Hapus acara dari gerak",
-      "open": "Buka karakter",
       "preview": "Tampilkan gerak pada karakter",
       "transport": "Putar gerak karakter",
       "retune": "Atur pemindahan gerak",
@@ -588,10 +587,6 @@
       "saveProfile": "Simpan profil kerangka",
       "undo": "Batalkan koreksi karakter",
       "redo": "Ulangi koreksi karakter",
-      "modelInfo": "Baca apa yang menyusun model",
-      "openAnimation": "Buka jendela Animasi",
-      "save": "Simpan model",
-      "setMaterial": "Ubah material dari model",
       "restoreSource": "Kembali ke sumber asli model"
     },
     "details": {

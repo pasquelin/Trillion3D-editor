@@ -10,6 +10,7 @@ import {
 import { followAll, type Followed, type FrontVerb } from '@/features/shell/frontVerbs'
 import { needs } from '@/features/shell/menuRefusals'
 import { meets, panelStateOf } from '@/features/shell/panels'
+import { useEditorStore, type EditorMode } from '@/stores/editor'
 import { clearLevelHistory, jumpLevelHistory, useLevelStore } from '@/stores/level'
 import { normalizePath } from '@/vfs/types'
 import { nameTop, OPERATION_TITLES, type HistoryLike, type StepTitles } from './historyLabels'
@@ -20,18 +21,32 @@ import { nameTop, OPERATION_TITLES, type HistoryLike, type StepTitles } from './
  * in whichever is in front: the steps of the editor in hand.
  */
 
-/** A kind of document with a history per file: that history's store, moves and step titles. */
-type Family = { kind: DocumentKind; titles: StepTitles } & DocumentHistory
+/**
+ * A kind of document with a history per file: that history's store, moves and step titles; `mode`
+ * the one mode it answers in, beside the level's (`modeHistory`).
+ */
+type Family = { kind: DocumentKind; titles: StepTitles; mode?: EditorMode } & DocumentHistory
 
 const FAMILIES: readonly Family[] = DOCUMENT_KINDS.flatMap(kind => {
-  const { history } = DOCUMENT_KIND_SPECS[kind]
-  return history ? [{ kind, ...history, titles: { ...OPERATION_TITLES, ...history.titles } }] : []
+  const { history, modeHistory } = DOCUMENT_KIND_SPECS[kind]
+  const family = (held: DocumentHistory, mode?: EditorMode): Family => ({
+    kind,
+    ...held,
+    mode,
+    titles: { ...OPERATION_TITLES, ...held.titles },
+  })
+  return [
+    ...(history ? [family(history)] : []),
+    ...(modeHistory ? [family(modeHistory.history, modeHistory.mode)] : []),
+  ]
 })
 
 /** Every store a history in front is read from: what follows one follows these. */
 export const HISTORY_STORES: readonly Followed[] = [
   useLevelStore,
   useFrontDocument,
+  // A mode may bring its own history in front (`modeHistory`).
+  useEditorStore,
   ...FAMILIES.map(family => family.store),
 ]
 
@@ -94,16 +109,23 @@ function familySource(family: Family, path: string): HistorySource | null {
  */
 function frontHistory(): { family: Family; path: string } | 'level' | null {
   const front = documentIdParts(useFrontDocument.getState().id)
-  const family = FAMILIES.find(one => one.kind === front?.kind)
+  const { mode } = useEditorStore.getState()
+  // A mode's own first — a model's retarget corrections in its Animation mode —, else the kind's.
+  const family =
+    FAMILIES.find(one => one.kind === front?.kind && one.mode === mode) ??
+    FAMILIES.find(one => one.kind === front?.kind && one.mode === undefined)
   if (family && front?.path) return { family, path: front.path }
   return meets('levelDocument', panelStateOf()) ? 'level' : null
 }
 
-/** The history in front, once its document holds one; the scene's for any other tab. */
+/**
+ * The history in front, once its document holds one; the scene's for any other tab. A mode's own
+ * stands even empty: its ⌘Z undoes nothing else, so the panel lists nothing else.
+ */
 function frontSource(): HistorySource | null {
   const front = frontHistory()
-  const held = front && front !== 'level' ? familySource(front.family, front.path) : null
-  return held ?? levelSource()
+  if (!front || front === 'level') return levelSource()
+  return familySource(front.family, front.path) ?? (front.family.mode ? null : levelSource())
 }
 
 /**
@@ -151,6 +173,7 @@ export function useFrontHistory(): HistorySource | null {
   const history = useSyncExternalStore(subscribeAll, () => frontSource()?.history ?? null)
   const front = useFrontDocument(state => state.id)
   const levelPath = useLevelStore(state => state.path)
-  // `history`, `front` and `levelPath` are what `frontSource` answers from.
-  return useMemo(() => (history ? frontSource() : null), [history, front, levelPath])
+  const mode = useEditorStore(state => state.mode)
+  // `history`, `front`, `levelPath` and `mode` are what `frontSource` answers from.
+  return useMemo(() => (history ? frontSource() : null), [history, front, levelPath, mode])
 }

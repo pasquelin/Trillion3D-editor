@@ -22,7 +22,8 @@
     "generator": "생성",
     "library": "라이브러리",
     "layers": "레이어",
-    "text": "텍스트"
+    "text": "텍스트",
+    "motions": "모션"
   },
   "place": {
     "category": "카테고리",

@@ -4,15 +4,23 @@
     "calibrating": "Erster Besuch: Die Engine misst die GPU (einige Sekunden, nur einmal)",
     "noWebgpu": "Dieser Browser hat kein WebGPU. Öffnen Sie den Editor in einer aktuellen Version von Chrome, Edge oder Safari.",
     "failed": "Die Engine konnte in dieser Ansicht nicht starten: Das Ausgabeprotokoll sagt, warum.",
-    "mode": "Editormodus: Akteure auswählen und verschieben oder die Landschaft modellieren und bemalen",
+    "mode": "Editormodus: worauf die Werkzeugspalte und die Panels im vorderen Tab wirken",
     "editorModes": {
       "select": "Auswahlmodus",
       "landscape": "Landschaft",
-      "foliage": "Blattwerk"
+      "foliage": "Blattwerk",
+      "mesh": "Mesh",
+      "skeleton": "Skelett",
+      "animation": "Animation",
+      "sculpt": "Modellieren"
     },
     "editorModeHints": {
       "select": "Die Akteure der Szene auswählen und verschieben",
-      "foliage": "Mit einem Pinsel Blattwerk malen, löschen und auswählen"
+      "foliage": "Mit einem Pinsel Blattwerk malen, löschen und auswählen",
+      "mesh": "Die Objekte des Modells, ihre Materialien und Formen auswählen und verschieben",
+      "skeleton": "Die Knochen des Modells: ihr Baum und ihre Ruhepose",
+      "animation": "Bewegungen auf dem Modell abspielen und an sein Skelett anpassen",
+      "sculpt": "Die Oberfläche des Modells mit einem Pinsel modellieren"
     },
     "modeName": "Editormodus",
     "modeSection": "{{mode}} · {{section}}",

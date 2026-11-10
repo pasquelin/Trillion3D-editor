@@ -10,7 +10,7 @@ import { readClipNotifies } from './motionNotifies'
 import { NOTIFY_ACTIONS } from './notifyActions'
 import { profileEdits } from './profileEdits'
 
-const HERO = 'Models/Hero/native/full/manifest.json'
+const HERO = 'Models/Hero/Hero.glb'
 const FILE = 'Animations/Walk.glb'
 let fs: FileSystem
 

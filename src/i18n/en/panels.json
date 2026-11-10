@@ -22,7 +22,8 @@
     "generator": "Generation",
     "library": "Library",
     "layers": "Layers",
-    "text": "Text"
+    "text": "Text",
+    "motions": "Motions"
   },
   "place": {
     "category": "Category",

@@ -45,7 +45,7 @@ const computes = (job: CompileJob): boolean =>
 
 /**
  * `build` run just after the model compiles of the open project the game packs, whoever started
- * them — a picture saved into a model, character.save, character.restoreSource, compile.rebuild,
+ * them — a picture saved into a model, model.save, character.restoreSource, compile.rebuild,
  * the models a scene prepares one after another (`prepareModels`, whose pending starts are waited
  * for at each turn, one begun during the wait too) —, the survey made again until none runs: the
  * game packs the compiled models as they stand, and would hold an old texture or a half-written

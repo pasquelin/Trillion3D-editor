@@ -567,7 +567,6 @@
       "addNotify": "Ajouter un évènement à un mouvement",
       "editNotify": "Modifier un évènement d’un mouvement",
       "removeNotify": "Retirer des évènements d’un mouvement",
-      "open": "Ouvrir un personnage",
       "preview": "Montrer un mouvement sur un personnage",
       "transport": "Lire le mouvement d’un personnage",
       "retune": "Régler le transfert d’un mouvement",
@@ -588,10 +587,6 @@
       "saveProfile": "Enregistrer le profil de squelette",
       "undo": "Annuler une correction du personnage",
       "redo": "Rétablir une correction du personnage",
-      "modelInfo": "Lire ce dont un modèle est fait",
-      "openAnimation": "Ouvrir la fenêtre Animation",
-      "save": "Enregistrer le modèle",
-      "setMaterial": "Modifier un matériau du modèle",
       "restoreSource": "Revenir à la source d’origine du modèle"
     },
     "details": {

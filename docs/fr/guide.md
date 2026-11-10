@@ -1146,14 +1146,32 @@ scène dès qu'il est compilé, les plus utilisés d'abord. **Continuer en arri�
 fenêtre sans rien arrêter (la barre d'état garde l'avancée et un bouton pour arrêter) ;
 **Tout arrêter** arrête ce qui n'est pas fini.
 
-Un double-clic sur le fichier source d'un modèle ouvre son onglet : il attend la compilation si elle
-reste à faire, en disant son étape (lecture, envoi au pont MCP, file d'attente, compilation,
-écriture) avec sa barre et son pourcentage, les mêmes que la fenêtre Compilation, puis devient
-l'onglet **Personnage**, à la même place. Un fichier, un onglet ; mettre
-le fichier à la corbeille ferme l'onglet, et le renommer renomme le dossier du modèle. **Détails** y
-dit de quoi le modèle est fait : squelette, triangles, sommets, parties dessinées, mémoire des images,
-ses matériaux et ses textures. Une section vide n'apparaît pas. Les noms et les images viennent de la
-source quand c'est un glTF ; une source d'un autre format donne les chiffres et la taille seuls.
+Un double-clic sur un modèle glTF (`.glb`, `.gltf`, ou un modèle compilé depuis l'un d'eux) l'ouvre
+dans son onglet, comme une scène : chaque nœud du fichier y est un acteur de l'Organiseur, chaque
+pièce un maillage qui porte son matériau, chaque os du squelette un os. Un fichier, un onglet ;
+mettre le fichier à la corbeille ferme l'onglet. Un modèle compilé depuis un autre format (FBX, OBJ,
+USD) ne s'ouvre pas encore : exportez sa source en un seul `.glb`.
+
+Le menu des modes, au début de la barre de la vue, change ce qu'on y travaille, comme Sélection,
+Paysage et Feuillage dans une scène :
+
+- **Maillage** : les pièces et leurs matériaux ; l'Organiseur les liste sans les os.
+- **Squelette** : les os, dessinés par-dessus le modèle (un os en pointe, de sa tête vers son
+  enfant ; l'os choisi en couleur d'accent). Un clic près d'un os le prend, l'Organiseur liste les
+  os seuls, et déplacer un os change sa pose de repos.
+- **Animation** : à gauche le panneau **Mouvements** (les clips du modèle, la bibliothèque, un
+  fichier importé, les clips d'un autre modèle ; un clic en fait jouer un), sur la vue la barre de
+  lecture (début, lecture, fin, position, et **Pose de repos** qui remet les os dans la pose que
+  le mode Squelette leur donne, souvent en T), dans Détails l'adaptation au squelette, les
+  évènements et la correspondance des os. Un os s'y choisit pour le voir ; on ne le déplace pas :
+  c'est le mouvement qui le pose.
+- **Sculpture** : l'espace est prêt, ses pinceaux viendront.
+
+Les outils de la colonne suivent le mode : un outil que le mode cache repasse sur Sélection (son
+raccourci est refusé), et la sélection ne garde que ce que le mode liste, aussi au retour sur
+l'onglet. Un os caché, ou sous un parent caché, n'est ni dessiné ni choisi. ⌘S écrit le modèle dans
+son fichier et le recompile ; des corrections d'adaptation seules s'enregistrent dans le projet sans
+réécrire le modèle.
 
 La page tient jusqu'à 3,5 Go de mémoire de compilation : un million de triangles passe en une
 demi-minute environ. Pour plus gros, ou quand la page ne peut pas compiler (navigateur sans
@@ -1350,32 +1368,23 @@ script les pilote par `self.anim` (voir `scripts.md`).
 
 Un modèle et le fichier dont il est compilé ne font qu’une ligne dans le Navigateur de contenu : le fichier reste en coulisses pour recompiler, et part à la corbeille avec le modèle (s’il n’en sert pas un autre). Double-cliquer sur la ligne ouvre le modèle dans son onglet ; **Placer**, dans son menu, ou un glisser-déposer le pose dans la scène.
 
-Le bouton à droite du Clip ouvre l’onglet **Personnage** du modèle. Ses Détails disent de quoi il
-est fait. L’outil **Animation** de la vue, ou le menu de l’onglet, ouvre la fenêtre de ses
-mouvements. À gauche, ce qu’il peut jouer : ses clips, la bibliothèque, les mouvements du projet, un
-fichier importé ou les clips d’un autre modèle ; un clic le fait jouer. Au milieu, le personnage, la
-lecture et les évènements. À droite, l’adaptation à son squelette : le déplacement de la racine,
-l’échelle, la correspondance des os, les poses de référence, les chaînes et les profils, puis
-**Enregistrer le mouvement** dans `Animations/`. La fenêtre emprunte la vue de l’onglet : derrière
-elle, l’onglet montre le damier de transparence, comme une vue pas encore dessinée. Fermer la
-fenêtre remet le personnage au repos et rend la vue à l’onglet. Un
-modèle sans squelette ne joue que ses propres clips, et n’a rien à adapter ; sans clip non plus, il
-n’a rien à jouer, et l’outil Animation n’apparaît pas.
+Le bouton **Ouvrir ses mouvements**, à droite du Clip, ouvre l’onglet du modèle dans son mode
+**Animation** (voir **Modèles 3D**) : choisir un mouvement, le voir adapté à son squelette —
+déplacement de la racine, échelle, correspondance des os, poses de référence, chaînes et profils —,
+puis **Enregistrer le mouvement** dans `Animations/`. Un modèle sans squelette ne joue que ses
+propres clips, et n’a rien à adapter.
 Un état d’un graphe d’animation peut mélanger plusieurs clips le
 long d’un paramètre (**Mélange 1D**, le Blend Space 1D) et porter des marqueurs.
 
-Les matériaux d’un modèle se modifient dans ses Détails, sur les mêmes lignes que ceux d’un maillage :
-couleur, rugosité, métallicité, émission, transparence. Le changement se voit tout de suite et ⌘Z
-l’annule, sauf le passage en **Mélange** ou hors du Mélange : la vue range ces matériaux à son
-ouverture, et une note sous le matériau dit qu’il s’affichera après l’enregistrement. ⌘S l’écrit dans le fichier source du modèle (`.glb` ou `.gltf`) puis recompile le modèle : les
-scènes et le jeu le voient alors aussi. Le fichier tel qu’il était avant le premier enregistrement reste
-caché dans le dossier du modèle, et **Revenir à l’original** le remet en place. Un modèle sans source
-glTF, ou un matériau dont le nom est porté par plusieurs, ne peut pas être enregistré : ses lignes restent
-grisées et disent pourquoi.
+Les matériaux d’un modèle se modifient dans son onglet, sur les Détails de la pièce qui le porte,
+comme ceux de n’importe quel maillage ; un matériau partagé par plusieurs pièces change sur toutes.
+⌘S l’écrit dans le fichier du modèle (`.glb`) puis recompile le modèle : les scènes et le jeu le
+voient alors aussi. Le fichier tel qu’il était avant le premier enregistrement reste caché dans le
+dossier du modèle, et **Revenir à l’original** le remet en place.
 
-Les images d'un modèle glTF se peignent dans l'éditeur d'images. Dans les Détails de son onglet,
-section **Textures**, le bouton au bout de chaque image (**Modifier l'image**) l'ouvre dans un
-onglet à elle, nommé d'après le modèle et le rang de l'image (`Crate.glb › 0`) : calques, pinceaux,
+Les images d'un modèle glTF se peignent dans l'éditeur d'images. Une carte d'un matériau, dans les
+Détails d'une pièce de son onglet, ouvre son image dans un onglet à elle, nommé d'après le modèle
+et le rang de l'image (`Crate.glb › 0`) : calques, pinceaux,
 filtres, ⌘Z / ⇧⌘Z, tout y marche comme sur une image du projet. ⌘S l'écrit dans le fichier du
 modèle, qu'elle soit rangée dans le `.glb`, dans une adresse `data:` du `.gltf`, ou dans une image
 que le `.gltf` nomme à côté, et dans son format : un PNG reste un PNG, un JPEG ou un WebP est
@@ -1390,7 +1399,7 @@ matériaux, chaque modèle compilé depuis ce fichier garde caché le `.glb` ou 
 première modification, et **Revenir à l'original**, depuis n'importe lequel, le remet et les
 recompile tous ; une image rangée à côté du `.gltf` est, elle, écrite par-dessus comme toute image
 du projet. Un navigateur qui ne sait pas encoder le format de l'image (Safari pour le WebP) refuse
-l'enregistrement plutôt que d'écrire un autre format. Le bouton est grisé, et dit pourquoi, pour
+l'enregistrement plutôt que d'écrire un autre format. Ne se peint pas, et l'éditeur dit pourquoi,
 une image compressée pour la carte graphique (KTX2, Basis, DDS), d'un format inconnu, ou rangée
 dans un fichier `.bin` que le `.gltf` partage avec ses maillages (enregistrez alors le modèle en un
 seul `.glb`). Un onglet d'image de modèle ne se renomme pas et ne se supprime pas : c'est le modèle

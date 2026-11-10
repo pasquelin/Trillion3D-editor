@@ -94,7 +94,8 @@
         "generator": "Mở hoặc đóng Tạo sinh: một mô hình 3D, một hình ảnh, một vật liệu hoặc một bầu trời do AI đám mây tạo ra, được lưu vào dự án",
         "library": "Mở hoặc đóng Thư viện: mọi điểm khởi đầu, theo loại và nhóm, để tạo hoặc kéo vào cảnh",
         "layers": "Mở hoặc đóng Layer: ngăn xếp của hình ảnh, để sắp xếp lại, ẩn, khóa, gộp",
-        "text": "Mở hoặc đóng Văn bản: font, kích thước, màu và bố cục của văn bản đang hoạt động"
+        "text": "Mở hoặc đóng Văn bản: font, kích thước, màu và bố cục của văn bản đang hoạt động",
+        "motions": "Mở hoặc đóng các chuyển động của mô hình: mở thì chuyển sang chế độ Hoạt ảnh, đóng thì quay lại chế độ Lưới"
       },
       "licences": "Toàn bộ văn bản giấy phép của từng phần mềm đi kèm trình chỉnh sửa",
       "save": "Ghi tài liệu ở phía trước vào dự án : cảnh, vật liệu, giao diện… Khi chưa được lưu, một chấm trên tab của nó báo điều đó.",

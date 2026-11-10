@@ -62,9 +62,6 @@ function glyphOf(documentId: string, t: TFunction): TabGlyph | null {
       return { icon, label: t('documents.kinds.physicsAsset') }
     case 'audio':
       return { icon, label: t('documents.kinds.audio') }
-    case 'character':
-      // Any model opens here, a car as well as a person: it says what it is, a model.
-      return { icon: KIND_ICON.model, label: t('documents.kinds.model') }
     case 'model':
       return { icon, label: t('documents.kinds.model') }
     case 'pawn':

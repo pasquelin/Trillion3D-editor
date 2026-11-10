@@ -1,11 +1,10 @@
 import { uiPayload } from '@shared/domain/uiDocument'
 import { messageOf } from '@shared/guards'
-import { runPart, type ActionSource } from '@/core/actions/registry'
+import { type ActionSource } from '@/core/actions/registry'
 import { animationGraphDocuments } from '@/features/animation/animationGraphDocuments'
 import { audioEdits, useAudioEdits } from '@/features/audio/audioEdits'
 import { saveAudio, savesBeside as soundSavesBeside } from '@/features/audio/saveAudio'
 import { jumpCharacter } from '@/features/character/characterMapping'
-import { materialEdits, useMaterialEdits } from '@/features/character/materialEdits'
 import { profileEdits, useProfileEdits } from '@/features/character/profileEdits'
 import {
   codeFileIsDirty,
@@ -70,7 +69,7 @@ import {
   useLevelStore,
 } from '@/stores/level'
 import { canvasSteps, forgetCanvas, isCanvasDirty, useCanvases } from '@/stores/canvases'
-import { writeLog } from '@/stores/editor'
+import { writeLog, type EditorMode } from '@/stores/editor'
 import { onFileChange, onProjectChange } from '@/stores/project'
 import type { CreatableKind } from './creatable'
 
@@ -166,6 +165,11 @@ export type DocumentKindSpec = {
    */
   fileOf?(path: string): string
   history?: DocumentHistory
+  /**
+   * A history its tab keeps for one mode beside the level's: in that mode ⌘Z and the Undo History
+   * work on it — a model's retarget corrections, in its Animation mode.
+   */
+  modeHistory?: { mode: EditorMode; history: DocumentHistory }
 }
 
 /**
@@ -248,14 +252,6 @@ function rewriteLevelDocument(
   const next = follow(held.level)
   const parsed = next === held.level ? null : parseLevel(next)
   if (parsed?.ok) editLevelDocument(key, 'files.move', () => parsed.level, written)
-}
-
-/**
- * A character's tab is named by its model's manifest, which its actions take as `model`. A part
- * of what asked: its refusal is the save's reason, said once by whoever reports the save.
- */
-async function saveCharacterProfiles(path: string, source: ActionSource): Promise<void> {
-  await runPart('character.save', { model: path }, source)
 }
 
 export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
@@ -353,17 +349,36 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
       },
     },
   },
-  // A model open as a scene, written back into its file; its tab closed, its document and
-  // geometry go.
+  // A model open as a scene, and the retarget corrections its Animation mode makes to its
+  // skeleton's profile: unsaved work of its tab both, written by its ⌘S (`model.save`); its tab
+  // closed, its document and geometry go.
   model: {
     opens: ['model'],
     action: 'model.save',
-    discard: path => revertLevelDocument(modelDocumentKey(path)),
-    move: moveModelScene,
+    discard: path => {
+      revertLevelDocument(modelDocumentKey(path))
+      profileEdits.forget(path)
+    },
+    move: (from, to) => {
+      moveModelScene(from, to)
+      profileEdits.move(from, to)
+    },
     reread: rereadModelScene,
     closed: closeModelScene,
-    held: () => openPiecePaths('model'),
-    isDirty: path => isDocumentDirty(useLevelStore.getState(), modelDocumentKey(path)),
+    held: () => [
+      ...new Set([...openPiecePaths('model'), ...Object.keys(useProfileEdits.getState().entries)]),
+    ],
+    isDirty: path =>
+      isDocumentDirty(useLevelStore.getState(), modelDocumentKey(path)) ||
+      profileEdits.isDirty(path),
+    modeHistory: {
+      mode: 'animation',
+      history: {
+        store: useProfileEdits,
+        jump: jumpCharacter,
+        clear: path => profileEdits.clearHistory(path),
+      },
+    },
   },
   // A pawn, its actors edited in the scene editor as a model's are, written back by `pawn.save`;
   // its tab closed, its document goes. What a game reads of it is its document, unsaved edits
@@ -426,32 +441,6 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
       store: useAudioEdits,
       jump: (path, applied) => audioEdits.jump(path, applied),
       clear: path => audioEdits.clearHistory(path),
-    },
-  },
-  // Opened from a model's menu, by its manifest. A motion is written by « Enregistrer le
-  // mouvement »; its skeleton corrections are its unsaved work, filed as the project's profiles,
-  // and its material changes, written into its source.
-  character: {
-    save: saveCharacterProfiles,
-    discard: path => {
-      profileEdits.forget(path)
-      materialEdits.forget(path)
-    },
-    held: () => [
-      ...new Set([
-        ...Object.keys(useProfileEdits.getState().entries),
-        ...Object.keys(useMaterialEdits.getState().entries),
-      ]),
-    ],
-    isDirty: path => profileEdits.isDirty(path) || materialEdits.isDirty(path),
-    move: (from, to) => {
-      profileEdits.move(from, to)
-      materialEdits.move(from, to)
-    },
-    history: {
-      store: useProfileEdits,
-      jump: jumpCharacter,
-      clear: path => profileEdits.clearHistory(path),
     },
   },
 }

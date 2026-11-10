@@ -94,7 +94,8 @@
         "generator": "Öffnet oder schließt die Generierung: ein 3D-Modell, ein Bild, ein Material oder ein Himmel, von einer Cloud-KI erstellt und im Projekt abgelegt",
         "library": "Öffnet oder schließt die Bibliothek: alle Ausgangsvorlagen nach Art und Familie, zum Erstellen oder zum Ziehen in die Szene",
         "layers": "Öffnet oder schließt Ebenen: den Stapel des Bilds, zum Neuordnen, Ausblenden, Sperren und Zusammenführen",
-        "text": "Öffnet oder schließt Text: Schrift, Schriftgrad, Farbe und Satz des aktiven Textes"
+        "text": "Öffnet oder schließt Text: Schrift, Schriftgrad, Farbe und Satz des aktiven Textes",
+        "motions": "Öffnet oder schließt die Bewegungen des Modells: Das Öffnen wechselt in den Animationsmodus, das Schließen kehrt in den Mesh-Modus zurück"
       },
       "licences": "Der vollständige Lizenztext jeder Software, die mit dem Editor ausgeliefert wird",
       "save": "Speichert das Dokument im Vordergrund im Projekt: die Szene, ein Material, eine Benutzeroberfläche… Solange es nicht gespeichert ist, markiert ein Punkt auf seinem Tab dies.",

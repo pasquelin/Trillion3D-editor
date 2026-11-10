@@ -102,7 +102,7 @@ describe('Details › Animation, several models or none', () => {
     for (const id of ['animation.mode', 'animation.clip', 'animation.loop', 'animation.start'])
       expect(greyed(id), id).toBe(true)
     expect(row('animation.mode')?.getAttribute('data-tooltip-content')).toContain('Modèle compilé')
-    const open = screen.getByRole('button', { name: /Ouvrir le personnage/ })
+    const open = screen.getByRole('button', { name: /Ouvrir ses mouvements/ })
     expect(open.getAttribute('aria-disabled')).toBe('true')
   })
 

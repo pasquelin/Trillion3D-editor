@@ -1,11 +1,23 @@
 import { z } from 'zod'
 import { isCompiledManifest } from '@/model/compiledModel'
-import type { MotionSource } from './characterPreview'
+import { isGltfPath } from '@/runtime/gltfContainer'
+import { projectPathOf } from '@/vfs/types'
+import type { MotionSource } from './modelMotion'
 
-/** A character, by its compiled model's manifest: what every `character.*` action names. */
+/** A compiled model, by its manifest: what a model actor's source names. */
 export const ModelManifest = z
   .string()
   .refine(isCompiledManifest, 'a compiled model: the project path of its manifest.json')
+
+/** A model by its glTF file: the one its tab edits, as a scene, which every `character.*` action
+ *  names it by — written as the tab names it, so `./Models/…` finds the tab `Models/…` opened. */
+export const ModelFile = z
+  .string()
+  .refine(isGltfPath, 'a model by its glTF file: Models/Hero/Hero.glb')
+  .transform(path => projectPathOf(path) ?? path)
+  .describe(
+    'A model by its glTF file (Models/Hero/Hero.glb; a compiled model keeps its own beside it): the model its tab edits, as a scene',
+  )
 
 /** A motion's source as the `character.*` actions take it: one of own, library, file, model. */
 export const MotionSourceInput = z

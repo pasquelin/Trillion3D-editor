@@ -304,7 +304,6 @@ describe('the panels a tab in front uses', () => {
     instance,
     { documentKind: 'levelSequence', materialType: null },
     { documentKind: 'gui', materialType: null },
-    { documentKind: 'character', materialType: null },
     { documentKind: 'particleSystem', materialType: null },
     { documentKind: 'dataTable', materialType: null },
     { documentKind: 'skybox', materialType: null },
@@ -318,7 +317,7 @@ describe('the panels a tab in front uses', () => {
     const refused = (): unknown => revealPanel('details')
 
     expect(refused).toThrow(/interface/)
-    expect(refused).toThrow(/character/)
+    expect(refused).toThrow(/model open as a scene/)
     expect(refused).toThrow(/particle system/)
     expect(refused).toThrow(/material instance/)
   })
@@ -361,17 +360,12 @@ describe('the panels a tab in front uses', () => {
     expect(leftShows()).toBe('generator')
   })
 
-  it('keeps an interface’s tree and properties, and a character’s Details, the left closed', () => {
+  it('keeps an interface’s tree and properties, the left closed', () => {
     useFrontDocument.setState({ id: 'gui:GUI/HUD.ui.json' })
     expect(shownIn(panelsStore.getState(), 'right')).toEqual({
       primary: 'outliner',
       secondary: 'details',
     })
-    expect(shownIn(panelsStore.getState(), 'left')).toEqual({})
-
-    useFrontDocument.setState({ id: 'character:Models/Hero/native/full/manifest.json' })
-    expect(shownIn(panelsStore.getState(), 'right').primary).toBeUndefined()
-    expect(shownIn(panelsStore.getState(), 'right').secondary).toBe('details')
     expect(shownIn(panelsStore.getState(), 'left')).toEqual({})
   })
 

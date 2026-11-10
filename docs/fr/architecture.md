@@ -214,15 +214,21 @@ et dans le jeu exporté :
   (`public/animations`, copiée par `scripts/copy-animations.ts`) — reciblé au premier usage
   (`retarget.ts`, rôles d'`engines/scene/boneRoles.ts`) ; `motionGlb.ts` lit et écrit le glTF.
 
-L'onglet Personnage (`features/character/`, l'atelier d'ADS) montre un modèle
-dans un monde à lui, joue un mouvement reciblé, en dit l'ajustement et l'enregistre ; ses Détails
-et ses actions `character.*` passent par `characterDocs.ts`. Sous la vue, la frise des évènements
-(`components/CharacterNotifies.tsx`, la piste Notifies) pose, déplace et renomme les
-notifies d'un mouvement du projet : `motionNotifies.ts` les écrit dans son fichier (glTF,
+Un modèle s'ouvre comme une scène dans son onglet (`features/model/modelScene.ts`), et travaille
+dans ses modes (`features/viewport/documentModes.ts` : `modesOf`, `modeShows`) : Maillage,
+Squelette, Animation, Sculpture — ce que l'Organiseur liste, ce qu'un clic prend
+(`engine/bonePicking.ts` pour les os, mesurés à l'écran) et la colonne d'outils
+(`viewportToolFacts.ts`) en suivent. Le squelette est dessiné en guides au premier plan
+(`features/model/modelSkeleton.ts`, les octaèdres d'ADS). Son mode Animation (`features/character/`,
+l'atelier d'ADS) joue sur l'arbre de la vue (`modelMotion.ts`, le squelette et les clips du fichier)
+un mouvement reciblé, en dit l'ajustement et l'enregistre ; son panneau Mouvements, ses Détails et
+les actions `character.*` passent par `characterDocs.ts`. La section Évènements de ses Détails
+(`components/CharacterNotifies.tsx`, la piste Notifies) pose, déplace et renomme les notifies d'un
+mouvement du projet : `motionNotifies.ts` les écrit dans son fichier (glTF,
 `animations[i].extras.aidesktopstudio.notifies`, en secondes), chaque geste étant un pas de
-l'historique de l'onglet (`pushCharacterStep`). Un modèle qui joue le clip les entend en comparant,
-d'une image à l'autre, le temps de chaque clip montré (`passedNotify`). L'export joint les clips de
-la bibliothèque qu'un graphe, un script ou une séquence nomme (`exportClips.ts`).
+l'historique du mode (`pushCharacterStep`, `modeHistory`). Un modèle qui joue le clip les entend en
+comparant, d'une image à l'autre, le temps de chaque clip montré (`passedNotify`). L'export joint
+les clips de la bibliothèque qu'un graphe, un script ou une séquence nomme (`exportClips.ts`).
 
 Une séquence anime un modèle par sa piste Skeletal Animation (`SequenceBinding.animation` : des
 sous-pistes de blocs, les `ClipLane` d'ADS ; chaque bloc un clip, son décalage, sa vitesse, sa
@@ -502,10 +508,10 @@ les modèles compilés depuis elle, `write` — `editSource(source, models, edit
 garde la copie `.original.<ext>` du fichier tel qu'il était d'abord (lue seulement pour un modèle
 qui n'a pas la sienne), refusé avant toute écriture quand aucune compilation ne peut tourner, ou
 `restoreOriginal` —, puis la recompilation de chacun, qui rend son travail ou l'erreur qui l'a
-arrêté — la même forme (`compiles`) pour `image.save`, `character.save` et
+arrêté — la même forme (`compiles`) pour `image.save`, `model.save` et
 `character.restoreSource`, un échec étant aussi dit au journal pour une image ; sa propre
-recompilation refusée, `character.save` le dit en nommant les travaux des autres modèles, que
-`compile.wait` attend, et ⌘S dans l'onglet du personnage le dit à la personne avec ses mots — la
+recompilation refusée, `model.save` le dit en nommant les travaux des autres modèles, que
+`compile.wait` attend, et ⌘S dans l'onglet du modèle le dit à la personne avec ses mots — la
 raison que le refus lui donne, sinon celle de la page (`BLOCKED`, comme la fenêtre Compilation) ou
 que la compilation n'a pas démarré, puis, quand l'un d'eux compile, que les autres modèles compilent
 (`RefusalForPerson`, `character.material.notRecompiled`, `compileNotStarted`, `othersRecompiled`) —,

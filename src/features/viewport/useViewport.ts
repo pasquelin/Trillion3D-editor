@@ -8,6 +8,7 @@ import { onSkyChange } from '@/features/skybox/onSkyChange'
 import { currentViewport, setViewportStatus, type ViewportStatus } from '@/engine/viewportRegistry'
 import {
   editLevel,
+  isModelDocument,
   isPawnDocument,
   levelDocumentState,
   SCENE_DOCUMENT,
@@ -164,6 +165,8 @@ export function useViewport(
           paintedSkies: PAINTED_SKIES,
           watchFiles: drawnFiles,
           pawn: isPawnDocument(document),
+          model: isModelDocument(document),
+          document,
         })
         if (document !== SCENE_DOCUMENT) made.lightAsStudio()
         // Its document edited, it is the actions' view: the takeover below says so.

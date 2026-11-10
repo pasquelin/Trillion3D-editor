@@ -11,12 +11,7 @@
       "aligned": "Önce bir kemiği döndürün: uzuvlar zaten diğer iskeletin uzuvları gibi bakıyor.",
       "allMapped": "Önce kemiği olmayan bir rolün kilidini açın: adların diğerlerine verecek bir şeyi kalmadı.",
       "corrected": "Önce yukarıdaki bir eşlemeyi, bir referans pozunu ya da bir zinciri düzeltin.",
-      "otherProfile": "Önce başka bir iskeletin profilini kaydedin.",
-      "nothingToPlay": "Bu modelin ne iskeleti ne de animasyonu var: oynatacak bir şeyi yok.",
-      "modelShown": "Modelin görünümde gösterilmesini bekleyin.",
-      "materialSource": "Bu materyalin, bu modelin glTF kaynak dosyasında kendine ait bir yeri yok veya bu dosya son derlemeden beri değişti: bir değişiklik kaydedilemezdi.",
-      "maskFirst": "Önce “Maskeli” saydamlığını seçin.",
-      "blendFirst": "Önce “Karışım” saydamlığını seçin."
+      "otherProfile": "Önce başka bir iskeletin profilini kaydedin."
     },
     "notifies": {
       "title": "Olaylar",
@@ -42,8 +37,8 @@
         "project": "Projenin",
         "library": "Kitaplık"
       },
-      "openCharacter": "Karakteri aç",
-      "openCharacterHint": "Bu modelin Karakter sekmesini açar: bir hareket seçmek, onu iskeletine uyarlanmış görmek ve kaydetmek",
+      "openMotions": "Hareketlerini aç",
+      "openMotionsHint": "Bu modelin sekmesini Animasyon modunda açar: bir hareket seçin, iskeletine uyarlanmış hâlini görün ve kaydedin",
       "loopHint": "Klip bitince baştan başlar. İşaretli değilse son pozunda durur ve betiklere AnimationFinished gönderir.",
       "playing": "Otomatik oynatma",
       "playingHint": "Klip kendiliğinden oynar, görünümde ve oyunda. İşaretli değilse model, bir betik onu başlatana kadar “Başlangıç (s)” pozunda kalır (self.anim.resume).",
@@ -62,16 +57,7 @@
       "noGraph": "Yok"
     },
     "document": {
-      "tools": "Model araçları",
-      "frame": "Çerçevele",
-      "frameHint": "Modelin tamamını yeniden görünüme getirir",
-      "label": "Model önizlemesi",
-      "starting": "Motor başlatılıyor…",
-      "waiting": "Model yükleniyor…",
       "loading": "Hareket okunuyor ve uyarlanıyor…",
-      "loadingShare": "Model yükleniyor… {{percent}}",
-      "unsupported": "Bu tarayıcıda WebGPU yok: önizleme gösterilemiyor.",
-      "failed": "Bu model yüklenemedi.",
       "origins": {
         "library": "Kitaplık",
         "import": "İçe aktarma",
@@ -95,7 +81,11 @@
       "nameHint": "Projenin Animations klasörüne yazılan dosyanın adı; bu ad alınmışsa dosya bir sonraki adı alır (Yürüyüş-2).",
       "saveHint": "Bu hareketi, bu karakterin oynadığı biçimiyle projede bir dosyaya yazar: sahnedeki bir aktör ya da bir grafik onu daha sonra oynatabilir.",
       "motionCategory": "Köken",
-      "motionCategoryHint": "Yalnızca bu kökenden gelen hareketleri gösterir."
+      "motionCategoryHint": "Yalnızca bu kökenden gelen hareketleri gösterir.",
+      "transport": "Hareket oynatma",
+      "time": "{{at}} / {{duration}} s",
+      "restPose": "Dinlenme pozu",
+      "restPoseHint": "Hareketi durdurur ve kemikleri, İskelet modunun ayarladığı dinlenme pozuna (çoğunlukla T pozu) geri getirir."
     },
     "retarget": {
       "settings": "İskelete uyarlama",
@@ -232,8 +222,7 @@
       "profileApplyHint": "Bu iskelete, bir başkası için kaydedilmiş bir profili uygular: eşlemeler, dışlanan kemikler ve ortak kemiklerin referans pozu ile zincirleri.",
       "profileChoose": "Bir profil seç…",
       "profileSave": "Profili kaydet",
-      "profileSaveHint": "Bu düzeltmeleri projeye kaydeder (Data/SkeletonProfiles.json), bu iskeletlerin tüm hareketleri için (⌘S).",
-      "inspector": "Ayarlar"
+      "profileSaveHint": "Bu düzeltmeleri projeye kaydeder (Data/SkeletonProfiles.json), bu iskeletlerin tüm hareketleri için (⌘S)."
     },
     "graph": {
       "title": "{{state}} — karışım ve işaretçiler",
@@ -255,52 +244,8 @@
       "sampleAtY": "İkinci değer",
       "sampleAtYHint": "İkinci parametrenin, bu klibin tek başına oynadığı değeri."
     },
-    "info": {
-      "name": "Ad",
-      "triangles": "Üçgenler",
-      "vertices": "Köşeler",
-      "draws": "Çizilen parçalar",
-      "imageMemory": "Görüntü belleği",
-      "materials": "Materyaller ({{count}})",
-      "textures": "Dokular ({{count}})",
-      "size": "{{width}} × {{height}} px",
-      "textureAt": "Doku {{rank}}",
-      "editImage": "Görüntüyü düzenle",
-      "editImageHint": "Görüntüyü görüntü düzenleyicide açar. ⌘S, onu modelin kaynak dosyasına, kendi biçiminde yazar, ardından modeli yeniden derler: sahne, derleme bittiğinde görüntüyü gösterir.",
-      "editImageNoSource": "Bu modelin, görüntünün yazılacağı bir glTF kaynağı yok.",
-      "editImageStale": "Kaynak derlemeden sonra değişti: derlemenin bitmesini bekleyin ya da modeli yeniden derleyin.",
-      "editImageCompressed": "Bu görüntü ekran kartı için sıkıştırılmış (KTX2 ya da DDS): görüntü düzenleyici onu ne okuyabilir ne de yazabilir.",
-      "editImageUnknown": "Bu görüntünün biçimi, görüntü düzenleyicinin boyayamadığı ya da model dosyasından okunamadığı bir biçim: düzenleyici yalnızca PNG, JPEG ve WebP’yi boyar.",
-      "editImageUnwritable": "Bu görüntü, .gltf’in meshleriyle paylaştığı bir .bin dosyasında duruyor: onu yeniden yazmak iki dosyayı birlikte değiştirirdi. Boyamak için modeli tek bir .glb olarak kaydedin.",
-      "slots": {
-        "baseColor": "Temel renk",
-        "normal": "Normaller",
-        "metallicRoughness": "Metaliklik ve pürüzlülük",
-        "occlusion": "Oklüzyon",
-        "emissive": "Işıma"
-      },
-      "skeleton": "İskelet",
-      "noSkeleton": "Yok",
-      "bones_one": "{{count}} kemik",
-      "bones_many": "{{count, number}} kemik",
-      "bones_other": "{{count}} kemik",
-      "staleSource": "Kaynak dosya son derlemeden beri değişti: haritalarını ve görüntülerini yeniden görmek için yeniden derleyin."
-    },
-    "window": {
-      "open": "Animasyon",
-      "title": "{{name}} animasyonu",
-      "openHint": "Bir hareket seçebileceğiniz, bunu karakter üzerinde oynatabileceğiniz ve karakterin iskeletine uyarlayabileceğiniz pencereyi açar."
-    },
     "material": {
-      "alphaModes": {
-        "opaque": "Opak",
-        "mask": "Maskeli",
-        "blend": "Karışım"
-      },
-      "blendAfterSave": "Karışım’a geçiş veya karışım dışına çıkış, kaydettikten sonra (⌘S) görünür; bu da modeli yeniden derler.",
-      "notRecompiled": "{{model}} yeniden derlenmedi: materyalleri kaynağına yazılı, ancak sahne ve dışa aktarılan oyunlar, bir sonraki derlemesine kadar eski modeli tutmaya devam ediyor. ⌘S yeniden dener.",
-      "compileNotStarted": "Derlemesi başlatılamadı.",
-      "othersRecompiled": "Bu kaynaktan yapılan diğer modeller yeniden derleniyor."
+      "compileNotStarted": "Derlemesi başlatılamadı."
     }
   }
 }

@@ -64,6 +64,32 @@ const decorated = (
 })
 
 /**
+ * The tools a model's own modes keep, as a skeletal mesh editor's: its Skeleton moves and turns
+ * bones (their rest pose) and adds or removes nothing, which would tear the skin off them; its
+ * Animation picks a bone, the motion posing them; its Sculpt only looks until its brushes come.
+ */
+const MODEL_MODE_TOOLS: Partial<Record<EditorMode, ReadonlySet<string>>> = {
+  skeleton: new Set([
+    'select',
+    NAVIGATE_TOOL,
+    'translate',
+    'rotate',
+    'scale',
+    'snap',
+    'space',
+    'display',
+    'quad',
+    'frame',
+  ]),
+  animation: new Set(['select', NAVIGATE_TOOL, 'display', 'quad', 'frame']),
+  sculpt: new Set([NAVIGATE_TOOL, 'display', 'quad', 'frame']),
+}
+
+/** Whether a model's `mode` keeps the tool `id` in its column: one it hides is never in hand. */
+export const modelModeKeeps = (mode: EditorMode, id: string): boolean =>
+  MODEL_MODE_TOOLS[mode]?.has(id) ?? true
+
+/**
  * The column as the facts draw it, the studio's way: a tool nothing can receive is DROPPED
  * (`unavailable`), and so is one the editor has no action for yet (`disabled` in the registry):
  * the author's rule, a button that does nothing is not shown.
@@ -106,7 +132,7 @@ export function deriveViewportTools(facts: ViewportToolFacts): SectionedTool[] {
       },
     ]
   })
-  return [
+  const column = [
     ...adds,
     ...runnable(VIEWPORT_TOOLS).map(tool => ({
       ...decorated(tool, facts),
@@ -118,6 +144,8 @@ export function deriveViewportTools(facts: ViewportToolFacts): SectionedTool[] {
         : {}),
     })),
   ]
+  const only = MODEL_MODE_TOOLS[facts.mode]
+  return only ? column.filter(tool => only.has(tool.id)) : column
 }
 
 /** What the Select button says in Landscape mode: it puts every landscape tool down. */

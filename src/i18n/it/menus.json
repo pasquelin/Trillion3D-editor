@@ -94,7 +94,8 @@
         "generator": "Apre o chiude la Generazione: un modello 3D, un’immagine, un materiale o un cielo creati da un’IA cloud, archiviati nel progetto",
         "library": "Apre o chiude la Libreria: tutti i punti di partenza, per tipo e famiglia, da creare o trascinare nella scena",
         "layers": "Apre o chiude Livelli: la pila dell’immagine, da riordinare, nascondere, bloccare, unire",
-        "text": "Apre o chiude Testo: il carattere, il corpo, il colore e l’impaginazione del testo attivo"
+        "text": "Apre o chiude Testo: il carattere, il corpo, il colore e l’impaginazione del testo attivo",
+        "motions": "Apre o chiude i movimenti del modello: aprirli passa alla modalità Animazione, chiuderli torna alla modalità Mesh"
       },
       "licences": "Il testo completo della licenza di ogni software distribuito con l’editor",
       "save": "Scrive nel progetto il documento in primo piano: la scena, un materiale, un’interfaccia… Finché non è salvato, un punto sulla sua scheda lo segnala.",

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createDockview, type DockviewApi } from 'dockview-react'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import {
   defineAction,
@@ -19,13 +19,23 @@ import {
   setDocumentsApi,
   useFrontDocument,
 } from '@/features/shell/documents'
-import { emptyLevel } from '@/model/factory'
+import { createActor, emptyLevel } from '@/model/factory'
 import { forgetCanvas, markCanvasSaved, useCanvases } from '@/stores/canvases'
 import { noteModified } from '@/stores/documentModified'
 import { i18n } from '@/i18n/i18n'
 import { useEditorStore, useLogStore } from '@/stores/editor'
 import { useToolSections } from '@/stores/toolSections'
-import { editLevel, isLevelDirty, openLevel, useLevelStore } from '@/stores/level'
+import {
+  closeLevelDocuments,
+  editLevel,
+  isLevelDirty,
+  modelDocumentKey,
+  openLevel,
+  parkLevelDocument,
+  selectActors,
+  showLevelDocument,
+  useLevelStore,
+} from '@/stores/level'
 import { paintedPicture } from '@/testing/picture-fixtures'
 import {
   OTHER_SCENE,
@@ -35,6 +45,8 @@ import {
 } from '@/testing/scene-fixtures'
 import { tabMenuPress } from '@/testing/tabMenu-fixtures'
 import { markOf } from '@/core/history'
+import { followFrontTab } from '@/features/model/modelScene'
+import { VIEWPORT_ACTIONS } from '@/features/viewport/actions'
 import { EDITOR_ACTIONS } from './actions'
 
 const ask = vi.fn((_title: string, _message: string) => Promise.resolve<CloseChoice>('cancel'))
@@ -93,6 +105,7 @@ const sceneSaves = vi.fn((path: string): unknown => saveSceneInPlace(path))
 beforeAll(() =>
   registerActions([
     ...EDITOR_ACTIONS,
+    ...VIEWPORT_ACTIONS,
     defineAction({
       name: 'image.save',
       title: 'actions.image.save',
@@ -159,6 +172,74 @@ describe('a mode of the level’s viewport', () => {
       asAgent('editor.setMode', { mode: 'foliage', section: 'sculpt' }),
     ).resolves.toMatchObject({ ok: false, error: expect.stringMatching(/no sections/) })
     expect(useEditorStore.getState().mode).toBe('select')
+  })
+})
+
+describe('a model’s modes', () => {
+  const HERO = 'Models/Hero/Hero.glb'
+  const part = { ...createActor('mesh'), id: 'part' }
+  const hips = { ...createActor('bone', { name: 'Hips' }), id: 'hips' }
+
+  /** The model open as a scene, edited, its tab in front, its part picked with Move in hand. */
+  beforeEach(() => {
+    const key = modelDocumentKey(HERO)
+    parkLevelDocument(key, HERO, { ...emptyLevel('Hero'), actors: [part, hips] })
+    showLevelDocument(key)
+    openDocument('model', HERO)
+    selectActors(['part'])
+    useEditorStore.setState({ gizmoMode: 'translate' })
+  })
+  afterEach(() => closeLevelDocuments())
+
+  it('offers its own, and refuses a scene’s', async () => {
+    await expect(asAgent('editor.setMode', { mode: 'landscape' })).resolves.toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/select, skeleton, animation, sculpt/),
+    })
+    await expect(asAgent('editor.setMode', { mode: 'skeleton' })).resolves.toMatchObject({
+      ok: true,
+    })
+  })
+
+  // Its Animation picks a bone the motion poses: no handle to drag it, nothing of the mesh held.
+  it('puts down a tool its column hides, and keeps the selection to what it lists', async () => {
+    await asAgent('editor.setMode', { mode: 'animation' })
+
+    expect(useEditorStore.getState().gizmoMode).toBe('select')
+    expect(useLevelStore.getState().selection).toEqual([])
+  })
+
+  it('keeps the tool and the bones its Skeleton shows', async () => {
+    selectActors(['part', 'hips'])
+
+    await asAgent('editor.setMode', { mode: 'skeleton' })
+
+    expect(useEditorStore.getState().gizmoMode).toBe('translate')
+    expect(useLevelStore.getState().selection).toEqual(['hips'])
+  })
+
+  // W in its Animation would arm a handle its column hides, on a bone the motion poses.
+  it('refuses a handle its column hides', async () => {
+    await asAgent('editor.setMode', { mode: 'animation' })
+
+    await expect(asAgent('viewport.setTool', { mode: 'translate' })).resolves.toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/animation mode has no translate handle/),
+    })
+    expect(useEditorStore.getState().gizmoMode).toBe('select')
+  })
+
+  // Left with its part picked, brought back while the mode is the Skeleton's: the bones alone.
+  it('keeps to the mode it is brought back in', async () => {
+    const stop = followFrontTab()
+    await asAgent('editor.showDocument', { path: 'level' })
+    useEditorStore.setState({ mode: 'skeleton' })
+
+    await asAgent('editor.showDocument', { path: HERO })
+    stop()
+
+    expect(useLevelStore.getState().selection).toEqual([])
+    expect(useEditorStore.getState().gizmoMode).toBe('translate')
   })
 })
 

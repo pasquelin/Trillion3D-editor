@@ -6,7 +6,6 @@ import { DetailsSearchFrame } from '@/features/details/DetailsSearchFrame'
 import { FoliageDetails, useFoliageDetails } from '@/features/foliage/FoliageDetails'
 import { LandscapeDetails, useLandscapeDetails } from '@/features/landscape/LandscapeDetails'
 import { MaterialDetails } from '@/features/material/components/MaterialDetails'
-import { CharacterDetails } from '@/features/character/components/CharacterDetails'
 import { DataTableDetails } from '@/features/dataTable/components/DataTableDetails'
 import { ParticleDetails } from '@/features/particles/components/ParticleDetails'
 import { PhysicsAssetDetails } from '@/features/physics/components/PhysicsAssetDetails'
@@ -22,6 +21,7 @@ import { Outliner } from '@/features/outliner/Outliner'
 import { OutlinerActions } from '@/features/outliner/OutlinerActions'
 import { useEditorStore } from '@/stores/editor'
 import { documentIn, modelDocumentKey, useLevelStore } from '@/stores/level'
+import { MotionDetails } from '@/features/character/components/MotionDetails'
 import { GuiDetails } from './GuiDetails'
 import { GuiOutliner } from './GuiOutliner'
 
@@ -65,10 +65,10 @@ export function DetailsPanel() {
   const skybox = useFrontPath('skybox')
   // A data table's tab in front: the picked row and the columns.
   const dataTable = useFrontPath('dataTable')
-  // A character's tab in front: what the model is made of.
-  const character = useFrontPath('character')
   // A model still read has no details of its own, and shows no one else's.
   const reading = useModelWaiting()
+  const model = useFrontPath('model')
+  const animating = useEditorStore(state => state.mode === 'animation')
   // A picture's tab in front: the picture, then its armed layer.
   const picture = useFrontPicture()
   // In Landscape mode the armed world layer is the selection the Details show.
@@ -81,6 +81,10 @@ export function DetailsPanel() {
   // The scene's panels stay offered with it, and Auto Key keys what Details edits on that actor.
   const sequence = useSequenceDetails()
   if (sequence) return <Details above={<SequenceDetails key={sequence} path={sequence} />} />
+  // A model's Animation mode: how the motion shown is adapted, alone — a motion poses the bones,
+  // whose rest pose is the Skeleton mode's to edit.
+  if (animating && model)
+    return <Details alone above={<MotionDetails key={model} path={model} />} />
   if (reading) return <EmptyState icon={KIND_ICON.model} message={t('documents.model.reading')} />
   // The actor's and the scene's face wear the frame themselves: an actor offers favourites.
   const face = gui ? (
@@ -95,8 +99,6 @@ export function DetailsPanel() {
     <SkyboxDetails key={skybox} path={skybox} />
   ) : dataTable ? (
     <DataTableDetails key={dataTable} path={dataTable} />
-  ) : character ? (
-    <CharacterDetails key={character} path={character} />
   ) : picture ? (
     <ImageDetails key={picture} path={picture} />
   ) : foliage && foliageShown ? (

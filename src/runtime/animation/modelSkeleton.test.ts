@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Object3D } from 'trillion3d'
-import { restoreRest, skeletonOf, type LoadedModelLike } from './modelClips'
+import { skeletonOf, type LoadedModelLike } from './modelClips'
 
-/** A node a clip may have moved: where it stands, written by `restoreRest`. */
+/** A node of a model's tree, where it stands. */
 const node = (name: string) => {
   const at = { t: [9, 9, 9], q: [0, 0, 0, 1], s: [2, 2, 2] }
   return {
@@ -74,11 +74,5 @@ describe('a compiled model’s skeleton', () => {
     // A fake of what the engine hands: only what the skeleton reader touches.
     const bones = skeletonOf(model as unknown as LoadedModelLike)
     expect(bones.map(bone => bone.parent)).toEqual([-1, 0, 1])
-  })
-
-  it('puts the nodes a clip moved back at rest, by name', () => {
-    const { model, hip } = compiled()
-    restoreRest(model)
-    expect(hip.at).toEqual({ t: [0, 1, 0], q: [0, 0.6, 0, 0.8], s: [1, 1, 1] })
   })
 })

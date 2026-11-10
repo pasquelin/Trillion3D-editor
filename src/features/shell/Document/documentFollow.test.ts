@@ -39,21 +39,21 @@ describe('a file thrown away', () => {
   })
 
   describe('a model', () => {
-    const MANIFEST = 'Models/Hero/native/full/manifest.json'
-    const CHARACTER = documentId('character', MANIFEST)
+    const MODEL = 'Models/Hero/Hero.glb'
+    const TAB = documentId('model', MODEL)
 
-    beforeEach(() => openDocument('character', MANIFEST, 'Hero'))
+    beforeEach(() => openDocument('model', MODEL, 'Hero'))
 
-    it('takes its character tab with it', () => {
+    it('takes its tab with it when its folder goes', () => {
       followOpenDocuments([{ from: 'Models/Hero', to: '.trash/stamp/Models/Hero' }], null, [])
 
-      expect(openDocumentIds()).not.toContain(CHARACTER)
+      expect(openDocumentIds()).not.toContain(TAB)
     })
 
-    it('stays open when only the file it was compiled from goes', () => {
+    it('stays open when another model goes', () => {
       followOpenDocuments([{ from: 'Imports/Chest.glb', to: '.trash/stamp/Chest.glb' }], null, [])
 
-      expect(openDocumentIds()).toContain(CHARACTER)
+      expect(openDocumentIds()).toContain(TAB)
     })
   })
 

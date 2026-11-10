@@ -3,31 +3,26 @@ import { withProgress } from '@/features/compile/followJobs'
 import { i18n } from '@/i18n/i18n'
 import { modelNameOf } from '@/model/compiledModel'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { currentEditGesture, inEditGesture } from '@/core/gesture'
 import { actorById } from '@/model/hierarchy'
 import { replaceActor } from '@/model/edits'
-import { Color, ModelAnimation, PLAY_RATE, type ActorOf } from '@/model/level'
+import { ModelAnimation, PLAY_RATE, type ActorOf } from '@/model/level'
 import { animationModeOf } from '@/runtime/animation/modelAnimator'
 import { useEditorStore } from '@/stores/editor'
 import { editLevel, noLevel, requireModelActor } from '@/stores/level'
 import { noProject } from '@/stores/project'
-import { showCharacterAnimation } from '@/features/shell/dialogStore'
-import { openDocument } from '@/features/shell/documents'
 import { readMotion } from '@/runtime/animation/motionGlb'
 import { defined } from '@shared/guards'
 import {
-  characterPreviewFor,
+  modelMotionFor,
   characterViewOf,
   letGo,
-  modelInfoOf,
   lookAt,
   nameMotion,
   retargetMany,
   retune,
   saveShown,
 } from './characterDocs'
-import { animationWaitsOn } from './characterNeeds'
-import { ModelManifest, motionSourceOf, MotionSourceInput } from './motionSource'
+import { ModelFile, ModelManifest, motionSourceOf, MotionSourceInput } from './motionSource'
 import {
   importLibraryClip,
   libraryNames,
@@ -52,12 +47,8 @@ import {
   setReferencePose,
   stepBack,
 } from './characterMapping'
-import { materialEdits, saveMaterials } from './materialEdits'
-import { AlphaMode } from './materialValues'
-import { profileEdits, readSavedProfiles } from './profileEdits'
+import { readSavedProfiles } from './profileEdits'
 import { inModelSourceTurn, restoreOriginal, rewriteSource } from './sourceFile'
-
-const Unit = z.number().min(0).max(1)
 
 /**
  * A skinned model's « Animation » category as actions: what a model actor plays — one clip
@@ -70,7 +61,9 @@ const CLIP_HELP =
 
 const Notify = z.object({ clip: z.string(), at: z.number().min(0), name: z.string().min(1) })
 
-const Model = ModelManifest.describe(
+const Model = ModelFile
+
+const CompiledModel = ModelManifest.describe(
   "A compiled model, by its manifest (a model actor's source: Models/Hero/native/full/manifest.json)",
 )
 
@@ -79,7 +72,7 @@ const Settings = {
     .enum(['inPlace', 'travel'])
     .optional()
     .describe(
-      "inPlace (default): the hips keep their ground position and only their height moves, the game walks the body; travel: they move as the clip moves them, in the tab's preview and in the file written. A model actor always plays a motion file in place",
+      "inPlace (default): the hips keep their ground position and only their height moves, the game walks the body; travel: they move as the clip moves them, in the tab's motion and in the file written. A model actor always plays a motion file in place",
     ),
   scale: z
     .number()
@@ -137,7 +130,7 @@ const Chain = z
   .describe('Retarget chains: Spine, Neck, LeftArm, LeftLeg, LeftThumb… RightLittle')
 
 const MAPPING_HINT =
-  "Each edit is one undo step of the model's character tab (character.undo), shows the motion again through it, and stays a draft until character.saveProfile files it in the project (Data/SkeletonProfiles.json), where play mode and the exported game read it for every motion retargeted onto or from that skeleton."
+  "Each edit is one undo step of the model's tab in its Animation mode (character.undo), shows the motion again through it, and stays a draft until character.saveProfile files it in the project (Data/SkeletonProfiles.json), where play mode and the exported game read it for every motion retargeted onto or from that skeleton."
 
 /** The mapping after an edit, and whether the edit changed anything. */
 const mapped = (model: string, changed: boolean) => ({ changed, ...mappingOf(model) })
@@ -147,12 +140,12 @@ const MAPPING_ACTIONS: ActionDef[] = [
     name: 'character.mapping',
     title: 'actions.character.mapping',
     description:
-      "Reads the bone mapping of a model's character tab — AI Desktop Studio's « Correspondance des os »: for each humanoid role the source bone (the skeleton the motion shown was made for) and the target bone (the character's), the roles locked against « Auto », each side's bones, bones left out, retarget chains (start → end) and reference pose turns (degrees), the chain mapping (which source chain each target chain reads; absent: the same name, null: none), and whether the tab holds unsaved corrections.",
+      "Reads the bone mapping of a model's tab in its Animation mode — AI Desktop Studio's « Correspondance des os »: for each humanoid role the source bone (the skeleton the motion shown was made for) and the target bone (the character's), the roles locked against « Auto », each side's bones, bones left out, retarget chains (start → end) and reference pose turns (degrees), the chain mapping (which source chain each target chain reads; absent: the same name, null: none), and whether the tab holds unsaved corrections.",
     input: z.object({ model: Model }),
     risk: 'read',
     unavailable: noProject,
     run: async ({ model }) => {
-      await characterPreviewFor(model)
+      await modelMotionFor(model)
       return mappingOf(model)
     },
   }),
@@ -184,7 +177,7 @@ const MAPPING_ACTIONS: ActionDef[] = [
     name: 'character.lockRole',
     title: 'actions.character.lockRole',
     description:
-      "Locks a role of a character tab's mapping against character.autoMap, or unlocks it (ADS's padlock). A role paired by hand is locked already. Not an edit: the locks are forgotten when another motion is shown.",
+      "Locks a role of a model's mapping against character.autoMap, or unlocks it (ADS's padlock). A role paired by hand is locked already. Not an edit: the locks are forgotten when another motion is shown.",
     input: z.object({ model: Model, role: Role, locked: z.boolean() }),
     risk: 'read',
     unavailable: noProject,
@@ -280,7 +273,7 @@ const MAPPING_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'character.applyProfile',
     title: 'actions.character.applyProfile',
-    description: `Reuses a saved profile (character.listProfiles) on one side of a character tab: the roles, bones left out and reference turns of the bones both skeletons name, and its chains and chain mapping. ${MAPPING_HINT}`,
+    description: `Reuses a saved profile (character.listProfiles) on one side of a model's mapping: the roles, bones left out and reference turns of the bones both skeletons name, and its chains and chain mapping. ${MAPPING_HINT}`,
     input: z.object({ model: Model, side: Side, signature: z.string().min(1) }),
     risk: 'edit',
     unavailable: noProject,
@@ -293,40 +286,26 @@ const MAPPING_ACTIONS: ActionDef[] = [
     name: 'character.saveProfile',
     title: 'actions.character.saveProfile',
     description:
-      "Files the corrections of a model's character tab (mapping, reference poses, chains) in the project's skeleton profiles (Data/SkeletonProfiles.json), by skeleton signature, replacing a saved one of the same skeleton: every motion retargeted onto or from that skeleton uses it from then on — in the tab, in the viewport, in play mode and in the exported game. ⌘S in the tab. Returns the path and the signatures written.",
+      "Files the corrections of a model's tab in its Animation mode (mapping, reference poses, chains) in the project's skeleton profiles (Data/SkeletonProfiles.json), by skeleton signature, replacing a saved one of the same skeleton: every motion retargeted onto or from that skeleton uses it from then on — in the tab, in the viewport, in play mode and in the exported game. ⌘S in the tab. Returns the path and the signatures written.",
     input: z.object({ model: Model }),
     risk: 'files',
     unavailable: noProject,
     run: ({ model }) => saveProfiles(model),
   }),
   defineAction({
-    name: 'character.save',
-    title: 'actions.character.save',
-    description:
-      "⌘S in a model's character tab: files its skeleton corrections as character.saveProfile does, writes its material changes into the model's source file (each model compiled from it keeping it once as it was: character.restoreSource) and recompiles the model and every other model compiled from that source (materials.compiles: each model with its job, or the error that kept it from compiling, this model first).",
-    input: z.object({ model: Model }),
-    risk: 'files',
-    unavailable: noProject,
-    run: async ({ model }) => ({
-      ...(profileEdits.isDirty(model) ? { profiles: await saveProfiles(model) } : {}),
-      ...(materialEdits.isDirty(model) ? { materials: await saveMaterials(model) } : {}),
-    }),
-  }),
-  defineAction({
     name: 'character.restoreSource',
     title: 'actions.character.restoreSource',
     description:
-      "Puts a model's source file back as it was before its first saved edit (an image saved into it, its materials), drops its unsaved material changes, and recompiles it and every other model compiled from that source, which wears it too (compiles: each model with its job, or the error that kept it from compiling, this model first). Works from any of those models, one compiled after the first edit too. What was saved since is lost, with no undo.",
-    input: z.object({ model: Model }),
+      "Puts a model's source file back as it was before its first saved edit (an image saved into it, its materials), and recompiles it and every other model compiled from that source, which wears it too (compiles: each model with its job, or the error that kept it from compiling, this model first). Works from any of those models, one compiled after the first edit too. What was saved since is lost, with no undo.",
+    input: z.object({ model: CompiledModel }),
     risk: 'destructive',
     unavailable: noProject,
     run: ({ model }) =>
       withProgress(`${i18n.t('actions.character.restoreSource')} · ${modelNameOf(model)}`, () =>
         inModelSourceTurn(model, async source => {
-          const compiles = await rewriteSource(source, model, async models => {
-            await restoreOriginal(source, models)
-            materialEdits.forget(model)
-          })
+          const compiles = await rewriteSource(source, model, models =>
+            restoreOriginal(source, models),
+          )
           return { source, compiles }
         }),
       ),
@@ -335,7 +314,7 @@ const MAPPING_ACTIONS: ActionDef[] = [
     name: 'character.undo',
     title: 'actions.character.undo',
     description:
-      "Undoes the last correction of a model's character tab (mapping, reference pose, chains, or a notify written into a motion file, which is written back); the motion shown follows. ⌘Z in the tab.",
+      "Undoes the last correction of a model's tab in its Animation mode (mapping, reference pose, chains, or a notify written into a motion file, which is written back); the motion shown follows. ⌘Z in the tab.",
     input: z.object({ model: Model }),
     risk: 'edit',
     unavailable: noProject,
@@ -344,7 +323,8 @@ const MAPPING_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'character.redo',
     title: 'actions.character.redo',
-    description: "Redoes the last undone correction of a model's character tab. ⇧⌘Z in the tab.",
+    description:
+      "Redoes the last undone correction of a model's tab in its Animation mode. ⇧⌘Z in the tab.",
     input: z.object({ model: Model }),
     risk: 'edit',
     unavailable: noProject,
@@ -441,95 +421,10 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
     run: async ({ name, folder }) => ({ path: await importLibraryClip(name, folder) }),
   }),
   defineAction({
-    name: 'character.open',
-    title: 'actions.character.open',
-    description:
-      "Opens a compiled model in the character tab — AI Desktop Studio's character workshop: the model alone on a floor, its motions (its own clips, the editor's library, the project's motion files, another model's clips) looked at retargeted onto its skeleton (character.preview), then saved as motion files (character.saveMotion, character.retarget).",
-    input: z.object({ model: Model }),
-    risk: 'read',
-    unavailable: noProject,
-    run: ({ model }) => {
-      openDocument('character', model)
-      return { model }
-    },
-  }),
-  defineAction({
-    name: 'character.setMaterial',
-    title: 'actions.character.setMaterial',
-    description:
-      "Changes a material of a compiled model, live in its character tab: one undo step (character.undo), unsaved until character.save writes it into the model's source file and recompiles. Name it by its id or its name (character.modelInfo). Refused when its source does not know it: no glTF source, or a name said twice.",
-    input: z.object({
-      model: Model,
-      material: z.string().min(1),
-      color: Color.optional(),
-      opacity: Unit.optional().describe('Read only by a blend material'),
-      metalness: Unit.optional(),
-      roughness: Unit.optional(),
-      emissive: Color.optional(),
-      alphaMode: AlphaMode.optional(),
-      alphaCutoff: Unit.optional().describe('Read only by a mask material'),
-    }),
-    risk: 'edit',
-    unavailable: noProject,
-    run: async ({ model, material, ...patch }) => {
-      // Taken before the awaits, which leave it (`inEditGesture`): a scrub stays one undo step.
-      const gesture = currentEditGesture()
-      if (Object.keys(patch).length === 0) throw new Error('Give at least one value to change')
-      if (!materialEdits.knows(model)) await modelInfoOf(model)
-      const id = materialEdits.idOf(model, material)
-      inEditGesture(gesture, () => materialEdits.change(model, id, patch))
-      return { model, material: id, changed: Object.keys(patch) }
-    },
-  }),
-  defineAction({
-    name: 'character.openAnimation',
-    title: 'actions.character.openAnimation',
-    description:
-      'Opens the Animation window on a compiled model: the motions it can play, the character playing the one chosen, its transport and notifies, and how a motion made for another skeleton is adapted. Refused for a model with no skeleton and no clip: it has nothing to play.',
-    input: z.object({ model: Model }),
-    risk: 'read',
-    unavailable: noProject,
-    run: async ({ model }) => {
-      const preview = await characterPreviewFor(model)
-      const rigged = (await preview.bones()) > 0
-      if (animationWaitsOn({ rigged, ownClips: preview.ownClips(), worldFailed: false }))
-        throw new Error(`${model} has no skeleton and no clip: it has nothing to play`)
-      // Its transport leaves with it: nothing would stop a motion left playing in the tab.
-      showCharacterAnimation(model, () => letGo(model))
-      return { model }
-    },
-  }),
-  defineAction({
-    name: 'character.modelInfo',
-    title: 'actions.character.modelInfo',
-    description:
-      'Reads what a compiled model is made of, in its character tab (opened if need be): triangles, vertices, draws, the memory its images take, its materials with the maps each one uses, and its textures with their size. Names and maps come from its source file when it is a readable glTF; a source of another kind gives the numbers alone.',
-    input: z.object({ model: Model }),
-    risk: 'read',
-    unavailable: noProject,
-    run: async ({ model }) => {
-      const { images, ...info } = await modelInfoOf(model)
-      return {
-        ...info,
-        // As loaded, each with what it shows now: an agent reads back what it just set.
-        materials: info.materials.map(one => ({
-          ...one,
-          current: materialEdits.now(model, one.id),
-        })),
-        images: images.map(({ source, slots, width, height }) => ({
-          name: source?.name ?? null,
-          slots,
-          width,
-          height,
-        })),
-      }
-    },
-  }),
-  defineAction({
     name: 'character.preview',
     title: 'actions.character.preview',
     description:
-      "Shows a motion on a model in its character tab (opened if need be), retargeted onto its skeleton by the tab's settings (character.retune), playing from its start. Returns its length in seconds and how it fits: the humanoid joints the character has and the motion does not (they stay at rest) and those the motion moves and the character lacks (dropped), fingers left out. Without source, nothing is shown: the character stands at rest.",
+      "Shows a motion on a model in its tab's Animation mode (opened if need be), retargeted onto its skeleton by the tab's settings (character.retune), playing from its start. Returns its length in seconds and how it fits: the humanoid joints the character has and the motion does not (they stay at rest) and those the motion moves and the character lacks (dropped), fingers left out. Without source, nothing is shown: the character stands at rest.",
     input: z.object({ model: Model, source: MotionSourceInput.optional() }),
     risk: 'read',
     unavailable: noProject,
@@ -543,7 +438,7 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
     name: 'character.transport',
     title: 'actions.character.transport',
     description:
-      "Plays, stops or places the motion shown in a model's character tab: play true or false, at a time in seconds. Returns where it stands.",
+      "Plays, stops or places the motion shown in a model's tab in its Animation mode: play true or false, at a time in seconds. Returns where it stands.",
     input: z.object({
       model: Model,
       play: z.boolean().optional(),
@@ -552,18 +447,18 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
     risk: 'read',
     unavailable: noProject,
     run: async ({ model, play, at }) => {
-      const preview = await characterPreviewFor(model)
-      if (play === true) preview.play(at)
-      else if (at !== undefined) preview.seek(at)
-      else if (play === false) preview.pause()
-      return preview.state()
+      const motion = await modelMotionFor(model)
+      if (play === true) motion.play(at)
+      else if (at !== undefined) motion.seek(at)
+      else if (play === false) motion.pause()
+      return motion.state()
     },
   }),
   defineAction({
     name: 'character.retune',
     title: 'actions.character.retune',
     description:
-      "Sets how a model's character tab retargets the motion it shows, and the name it is saved under — AI Desktop Studio's retarget settings: rootMotion, scale. The motion shown is shown again through them.",
+      "Sets how a model's tab in its Animation mode retargets the motion it shows, and the name it is saved under — AI Desktop Studio's retarget settings: rootMotion, scale. The motion shown is shown again through them.",
     input: z.object({ model: Model, ...Settings, name: z.string().optional() }),
     risk: 'read',
     unavailable: noProject,
@@ -579,7 +474,7 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
     name: 'character.saveMotion',
     title: 'actions.character.saveMotion',
     description:
-      "Writes the motion a model's character tab shows, as it plays it, to a motion file of the project (<folder or the animations role's folder>/<name>.glb, glTF: the character's skeleton at rest and the clip) — AI Desktop Studio's « Enregistrer le mouvement ». It plays as it is on this model and is retargeted onto any other; a model actor plays it by its path. A file of that name is kept: the new one takes the next free name (<name>-2…). Returns its path.",
+      "Writes the motion a model's tab in its Animation mode shows, as it plays it, to a motion file of the project (<folder or the animations role's folder>/<name>.glb, glTF: the character's skeleton at rest and the clip) — AI Desktop Studio's « Enregistrer le mouvement ». It plays as it is on this model and is retargeted onto any other; a model actor plays it by its path. A file of that name is kept: the new one takes the next free name (<name>-2…). Returns its path.",
     input: z.object({
       model: Model,
       name: z.string().optional().describe("The file's name; the tab's by default"),
@@ -593,7 +488,7 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
     name: 'character.retarget',
     title: 'actions.character.retarget',
     description:
-      "Retargets several motions onto a compiled model at once and writes each to a motion file of the project, as a batch: sources are library clips, project motion files or another model's clips; each is written to <folder>/<name>.glb (name: <Model>_<clip> by default). rootMotion and scale as character.retune. Opens the model's character tab to read its skeleton. Returns each path, its length and how it fit.",
+      "Retargets several motions onto a model at once and writes each to a motion file of the project, as a batch: sources are library clips, project motion files or another model's clips; each is written to <folder>/<name>.glb (name: <Model>_<clip> by default). rootMotion and scale as character.retune. Opens the model's tab in its Animation mode to read its skeleton. Returns each path, its length and how it fit.",
     input: z.object({
       model: Model,
       sources: z

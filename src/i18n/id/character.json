@@ -11,12 +11,7 @@
       "aligned": "Putar dulu sebuah tulang: anggota badan sudah mengarah seperti pada kerangka lain.",
       "allMapped": "Buka kunci dulu peran tanpa tulang: nama-nama tidak lagi bisa memberi apa pun kepada yang lain.",
       "corrected": "Perbaiki dulu pemetaan, pose referensi, atau rantai di atas.",
-      "otherProfile": "Simpan dulu profil kerangka lain.",
-      "nothingToPlay": "Model ini tidak memiliki kerangka dan tidak ada animasi: tidak ada yang bisa diputar.",
-      "modelShown": "Tunggu hingga model ditampilkan di tampilan.",
-      "materialSource": "Material ini tidak memiliki file sumber glTF sendiri di model ini, atau file itu telah berubah sejak kompilasi terakhir: perubahan tidak dapat disimpan.",
-      "maskFirst": "Pilih dulu transparansi “Potong”.",
-      "blendFirst": "Pilih dulu transparansi “Campuran”."
+      "otherProfile": "Simpan dulu profil kerangka lain."
     },
     "notifies": {
       "title": "Acara",
@@ -42,8 +37,8 @@
         "project": "Milik proyek",
         "library": "Pustaka"
       },
-      "openCharacter": "Buka karakter",
-      "openCharacterHint": "Membuka tab Karakter milik model ini: pilih gerak, lihat gerak itu disesuaikan dengan kerangkanya, lalu simpan",
+      "openMotions": "Buka gerakannya",
+      "openMotionsHint": "Membuka tab model ini dalam mode Animasi-nya: pilih gerak, lihat gerak itu disesuaikan dengan kerangkanya, lalu simpan",
       "loopHint": "Klip dimulai lagi dari awal setelah selesai. Jika tidak dicentang, klip berhenti pada pose terakhirnya dan mengirim AnimationFinished ke skrip.",
       "playing": "Putar otomatis",
       "playingHint": "Klip diputar sendiri, di tampilan dan dalam game. Jika tidak dicentang, model tetap pada pose “Posisi awal (s)” sampai sebuah skrip memulainya (self.anim.resume).",
@@ -62,16 +57,7 @@
       "noGraph": "Tidak ada"
     },
     "document": {
-      "tools": "Alat model",
-      "frame": "Bingkai",
-      "frameHint": "Menampilkan kembali seluruh model",
-      "label": "Pratinjau model",
-      "starting": "Memulai mesin…",
-      "waiting": "Memuat model…",
       "loading": "Membaca dan menyesuaikan gerak…",
-      "loadingShare": "Memuat model… {{percent}}",
-      "unsupported": "Browser ini tidak memiliki WebGPU: pratinjau tidak dapat ditampilkan.",
-      "failed": "Model ini tidak dapat dimuat.",
       "origins": {
         "library": "Pustaka",
         "import": "Impor",
@@ -95,7 +81,11 @@
       "nameHint": "Nama file yang ditulis di folder Animations proyek; jika nama itu sudah dipakai, file mengambil angka berikutnya (Marche-2).",
       "saveHint": "Menulis gerak ini, sebagaimana karakter ini memainkannya, ke sebuah file di proyek: sebuah aktor di adegan atau graf kemudian dapat memainkannya.",
       "motionCategory": "Asal",
-      "motionCategoryHint": "Hanya menampilkan gerak dari asal ini."
+      "motionCategoryHint": "Hanya menampilkan gerak dari asal ini.",
+      "transport": "Pemutaran gerak",
+      "time": "{{at}} / {{duration}} s",
+      "restPose": "Pose istirahat",
+      "restPoseHint": "Menghentikan gerak dan mengembalikan tulang ke pose istirahat (sering pose-T), sesuai aturan mode Kerangka."
     },
     "retarget": {
       "settings": "Penyesuaian ke kerangka",
@@ -232,8 +222,7 @@
       "profileApplyHint": "Menerapkan ke kerangka ini sebuah profil yang disimpan untuk kerangka lain: kaitan, tulang yang dikecualikan, dan pose referensi tulang yang keduanya miliki, serta rantainya.",
       "profileChoose": "Pilih profil…",
       "profileSave": "Simpan profil",
-      "profileSaveHint": "Menyimpan koreksi ini dalam proyek (Data/SkeletonProfiles.json), untuk semua gerakan kerangka ini (⌘S).",
-      "inspector": "Pengaturan"
+      "profileSaveHint": "Menyimpan koreksi ini dalam proyek (Data/SkeletonProfiles.json), untuk semua gerakan kerangka ini (⌘S)."
     },
     "graph": {
       "title": "{{state}} — campuran dan penanda",
@@ -255,52 +244,8 @@
       "sampleAtY": "Nilai parameter kedua",
       "sampleAtYHint": "Nilai parameter kedua tempat klip ini diputar sendirian."
     },
-    "info": {
-      "name": "Nama",
-      "triangles": "Segitiga",
-      "vertices": "Simpul",
-      "draws": "Bagian yang digambar",
-      "imageMemory": "Memori gambar",
-      "materials": "Material ({{count}})",
-      "textures": "Tekstur ({{count}})",
-      "size": "{{width}} × {{height}} px",
-      "textureAt": "Tekstur {{rank}}",
-      "editImage": "Ubah gambar",
-      "editImageHint": "Membuka gambar di editor gambar. ⌘S menulisnya ke berkas sumber model, dalam formatnya sendiri, lalu mengompilasi ulang model: adegan menampilkannya setelah kompilasi selesai.",
-      "editImageNoSource": "Model ini tidak memiliki sumber glTF tempat gambar bisa ditulis.",
-      "editImageStale": "Sumber telah berubah sejak kompilasi: tunggu kompilasi selesai, atau kompilasi ulang model.",
-      "editImageCompressed": "Gambar ini dikompresi untuk kartu grafis (KTX2 atau DDS): editor gambar tidak dapat membacanya maupun menulisnya.",
-      "editImageUnknown": "Gambar ini berformat yang tidak dapat dicat oleh editor gambar, atau tidak dapat dibaca dari file model: editor ini hanya mengecat PNG, JPEG, dan WebP.",
-      "editImageUnwritable": "Gambar ini tersimpan dalam file .bin yang dipakai bersama oleh .gltf dan mesh-nya: menulis ulang gambar ini akan mengubah kedua file sekaligus. Simpan model sebagai satu file .glb agar gambar ini bisa dicat.",
-      "slots": {
-        "baseColor": "Warna dasar",
-        "normal": "Normal",
-        "metallicRoughness": "Logam dan kekasaran",
-        "occlusion": "Oklusi",
-        "emissive": "Emisi"
-      },
-      "skeleton": "Kerangka",
-      "noSkeleton": "Tidak ada",
-      "bones_one": "{{count}} tulang",
-      "bones_many": "{{count, number}} tulang",
-      "bones_other": "{{count}} tulang",
-      "staleSource": "File sumber telah berubah sejak kompilasi terakhir: kompilasi ulang untuk melihat kembali peta dan gambarnya."
-    },
-    "window": {
-      "open": "Animasi",
-      "title": "Animasi {{name}}",
-      "openHint": "Membuka jendela untuk memilih gerak, memutarnya pada karakter, dan menyesuaikannya dengan kerangkanya."
-    },
     "material": {
-      "alphaModes": {
-        "opaque": "Buram",
-        "mask": "Potong",
-        "blend": "Campuran"
-      },
-      "blendAfterSave": "Perpindahan masuk atau keluar dari Campuran akan ditampilkan setelah disimpan (⌘S), yang mengompilasi ulang model.",
-      "notRecompiled": "{{model}} belum dikompilasi ulang: materialnya ditulis di sumbernya, tetapi adegan dan game yang diekspor tetap memakai model lama sampai kompilasi berikutnya. ⌘S mencoba lagi.",
-      "compileNotStarted": "Kompilasinya tidak dapat dimulai.",
-      "othersRecompiled": "Model lain yang dibuat dari sumber itu dikompilasi ulang."
+      "compileNotStarted": "Kompilasinya tidak dapat dimulai."
     }
   }
 }

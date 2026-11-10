@@ -167,10 +167,10 @@ function ClipFields({
         onChange={next => set({ clip: next })}
         scId="animation.clip"
         open={{
-          label: t('character.actor.openCharacter'),
-          hint: t('character.actor.openCharacterHint'),
+          label: t('character.actor.openMotions'),
+          hint: t('character.actor.openMotionsHint'),
           refusal: noModel || undefined,
-          run: () => act('character.open', { model: actor.source }),
+          run: () => act('model.open', { model: actor.source, mode: 'animation' }),
         }}
       />
       <ToggleField

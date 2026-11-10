@@ -57,7 +57,6 @@ describe('the family a view generates', () => {
     [null, '3d'],
     ['level', '3d'],
     ['levelSequence', '3d'],
-    ['character', '3d'],
     ['material', 'texture'],
     ['image', 'image'],
     ['gui', 'image'],

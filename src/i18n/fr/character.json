@@ -11,12 +11,7 @@
       "aligned": "Tournez d’abord un os : les membres pointent déjà comme ceux de l’autre squelette.",
       "allMapped": "Déverrouillez d’abord un rôle sans os : les noms n’ont plus rien à donner aux autres.",
       "corrected": "Corrigez d’abord une association, une pose de référence ou une chaîne ci-dessus.",
-      "otherProfile": "Enregistrez d’abord le profil d’un autre squelette.",
-      "nothingToPlay": "Ce modèle n’a ni squelette ni animation : il n’a rien à jouer.",
-      "modelShown": "Attendez que le modèle soit affiché dans la vue.",
-      "materialSource": "Ce matériau n’a pas de place à lui dans le fichier source glTF de ce modèle, ou ce fichier a changé depuis la dernière compilation : un changement ne pourrait pas être enregistré.",
-      "maskFirst": "Choisissez d’abord la transparence « Découpe ».",
-      "blendFirst": "Choisissez d’abord la transparence « Mélange »."
+      "otherProfile": "Enregistrez d’abord le profil d’un autre squelette."
     },
     "notifies": {
       "title": "Évènements",
@@ -42,8 +37,8 @@
         "project": "Du projet",
         "library": "Bibliothèque"
       },
-      "openCharacter": "Ouvrir le personnage",
-      "openCharacterHint": "Ouvre l’onglet Personnage de ce modèle : choisir un mouvement, le voir adapté à son squelette et l’enregistrer",
+      "openMotions": "Ouvrir ses mouvements",
+      "openMotionsHint": "Ouvre l’onglet de ce modèle dans son mode Animation : choisir un mouvement, le voir adapté à son squelette et l’enregistrer",
       "loopHint": "Le clip repart au début une fois fini. Décoché, il s’arrête sur sa dernière pose et envoie AnimationFinished aux scripts.",
       "playing": "Lecture auto",
       "playingHint": "Le clip joue de lui-même, dans la vue et en jeu. Décoché, le modèle reste sur la pose de « Départ (s) » jusqu’à ce qu’un script le lance (self.anim.resume).",
@@ -62,16 +57,7 @@
       "noGraph": "Aucun"
     },
     "document": {
-      "tools": "Outils du modèle",
-      "frame": "Cadrer",
-      "frameHint": "Remet tout le modèle dans la vue",
-      "label": "Aperçu du modèle",
-      "starting": "Démarrage du moteur…",
-      "waiting": "Chargement du modèle…",
       "loading": "Lecture et adaptation du mouvement…",
-      "loadingShare": "Chargement du modèle… {{percent}}",
-      "unsupported": "Ce navigateur n’a pas WebGPU : l’aperçu ne peut pas s’afficher.",
-      "failed": "Ce modèle n’a pas pu être chargé.",
       "origins": {
         "library": "Bibliothèque",
         "import": "Import",
@@ -95,7 +81,11 @@
       "nameHint": "Le nom du fichier écrit dans le dossier Animations du projet ; s’il est déjà pris, le fichier prend le suivant (Marche-2).",
       "saveHint": "Écrit ce mouvement, tel que ce personnage le joue, dans un fichier du projet : un acteur du niveau ou un graphe peut ensuite le jouer.",
       "motionCategory": "Origine",
-      "motionCategoryHint": "Ne montre que les mouvements de cette origine."
+      "motionCategoryHint": "Ne montre que les mouvements de cette origine.",
+      "transport": "Lecture du mouvement",
+      "time": "{{at}} / {{duration}} s",
+      "restPose": "Pose de repos",
+      "restPoseHint": "Arrête le mouvement et remet les os dans leur pose de repos (souvent en T), telle que le mode Squelette la règle."
     },
     "retarget": {
       "settings": "Adaptation au squelette",
@@ -232,8 +222,7 @@
       "profileApplyHint": "Reprend sur ce squelette un profil enregistré pour un autre : les associations, les os écartés et la pose de référence des os qu’ils ont en commun, et ses chaînes.",
       "profileChoose": "Choisir un profil…",
       "profileSave": "Enregistrer le profil",
-      "profileSaveHint": "Enregistre ces corrections dans le projet (Data/SkeletonProfiles.json), pour tous les mouvements de ces squelettes (⌘S).",
-      "inspector": "Réglages"
+      "profileSaveHint": "Enregistre ces corrections dans le projet (Data/SkeletonProfiles.json), pour tous les mouvements de ces squelettes (⌘S)."
     },
     "graph": {
       "title": "{{state}} — mélange et marqueurs",
@@ -255,52 +244,8 @@
       "sampleAtY": "Valeur du second",
       "sampleAtYHint": "La valeur du second paramètre où ce clip joue seul."
     },
-    "info": {
-      "name": "Nom",
-      "triangles": "Triangles",
-      "vertices": "Sommets",
-      "draws": "Parties dessinées",
-      "imageMemory": "Mémoire image",
-      "materials": "Matériaux ({{count}})",
-      "textures": "Textures ({{count}})",
-      "size": "{{width}} × {{height}} px",
-      "textureAt": "Texture {{rank}}",
-      "editImage": "Modifier l’image",
-      "editImageHint": "Ouvre l’image dans l’éditeur d’images. ⌘S l’écrit dans le fichier source du modèle, dans son format, puis recompile le modèle : la scène la montre une fois la compilation finie.",
-      "editImageNoSource": "Ce modèle n’a pas de source glTF où écrire l’image.",
-      "editImageStale": "La source a changé depuis la compilation : attendez la fin de la compilation, ou recompilez le modèle.",
-      "editImageCompressed": "Cette image est compressée pour la carte graphique (KTX2 ou DDS) : l’éditeur d’images ne sait ni la lire ni l’écrire.",
-      "editImageUnknown": "Cette image est d’un format que l’éditeur d’images ne peint pas, ou ne se lit pas dans le fichier du modèle : il peint le PNG, le JPEG et le WebP.",
-      "editImageUnwritable": "Cette image est rangée dans un fichier .bin que le .gltf partage avec ses maillages : la réécrire ferait changer les deux fichiers ensemble. Enregistrez le modèle en un seul .glb pour la peindre.",
-      "slots": {
-        "baseColor": "Couleur de base",
-        "normal": "Normales",
-        "metallicRoughness": "Métal et rugosité",
-        "occlusion": "Occlusion",
-        "emissive": "Émission"
-      },
-      "skeleton": "Squelette",
-      "noSkeleton": "Aucun",
-      "bones_one": "{{count}} os",
-      "bones_many": "{{count, number}} os",
-      "bones_other": "{{count}} os",
-      "staleSource": "Le fichier source a changé depuis la dernière compilation : recompilez pour revoir ses cartes et ses images."
-    },
-    "window": {
-      "open": "Animation",
-      "title": "Animation de {{name}}",
-      "openHint": "Ouvre la fenêtre où choisir un mouvement, le jouer sur le personnage et l’adapter à son squelette."
-    },
     "material": {
-      "alphaModes": {
-        "opaque": "Opaque",
-        "mask": "Découpe",
-        "blend": "Mélange"
-      },
-      "blendAfterSave": "Le passage en Mélange ou hors du Mélange s’affichera après l’enregistrement (⌘S), qui recompile le modèle.",
-      "notRecompiled": "{{model}} n’a pas été recompilé : ses matériaux sont écrits dans sa source, mais la scène et les jeux exportés gardent l’ancien modèle jusqu’à sa prochaine compilation. ⌘S réessaie.",
-      "compileNotStarted": "Sa compilation n’a pas pu démarrer.",
-      "othersRecompiled": "Les autres modèles faits de cette source sont recompilés."
+      "compileNotStarted": "Sa compilation n’a pas pu démarrer."
     }
   }
 }

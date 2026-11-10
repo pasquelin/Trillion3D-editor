@@ -53,6 +53,9 @@ const PANELS: Record<PanelId, PanelDefinition> = {
     Content: loaded(() => import('@/features/landscape/LandscapePanel'), 'LandscapePanel'),
   },
   foliage: { Content: loaded(() => import('@/features/foliage/FoliagePanel'), 'FoliagePanel') },
+  motions: {
+    Content: loaded(() => import('@/features/character/components/MotionsPanel'), 'MotionsPanel'),
+  },
   details: {
     Content: loaded(() => import('@/features/gui/GuiPanels'), 'DetailsPanel'),
     Actions: FOLD_SECTIONS,

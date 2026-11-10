@@ -22,7 +22,8 @@
     "generator": "Geração",
     "library": "Biblioteca",
     "layers": "Camadas",
-    "text": "Texto"
+    "text": "Texto",
+    "motions": "Movimentos"
   },
   "place": {
     "category": "Categoria",

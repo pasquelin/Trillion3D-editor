@@ -567,7 +567,6 @@
       "addNotify": "Bir harekete olay ekle",
       "editNotify": "Bir hareketin olayını değiştir",
       "removeNotify": "Bir hareketin olaylarını kaldır",
-      "open": "Bir karakteri aç",
       "preview": "Bir karakterde bir hareketi göster",
       "transport": "Bir karakterin hareketini oynat",
       "retune": "Bir hareketin aktarımını ayarla",
@@ -588,10 +587,6 @@
       "saveProfile": "İskelet profilini kaydet",
       "undo": "Karakterin bir düzeltmesini geri al",
       "redo": "Karakterin bir düzeltmesini yinele",
-      "modelInfo": "Bir modelin neyden yapıldığını oku",
-      "openAnimation": "Animasyon penceresini aç",
-      "save": "Modeli kaydet",
-      "setMaterial": "Modelin bir materyalini değiştir",
       "restoreSource": "Modelin özgün kaynağına dön"
     },
     "details": {

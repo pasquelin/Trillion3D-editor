@@ -570,7 +570,6 @@
     "addNotify": "790a03",
     "editNotify": "338d93",
     "removeNotify": "382b65",
-    "open": "db8545",
     "preview": "a77cdd",
     "transport": "bd23f4",
     "retune": "03d0ae",
@@ -591,10 +590,6 @@
     "saveProfile": "4d54e1",
     "undo": "2d0915",
     "redo": "0d4c7f",
-    "modelInfo": "0580b9",
-    "openAnimation": "2c64be",
-    "save": "3ded89",
-    "setMaterial": "f6e7a0",
     "restoreSource": "a94027"
    },
    "details": {
@@ -790,12 +785,7 @@
     "aligned": "f5ef75",
     "allMapped": "b6c197",
     "corrected": "e51c06",
-    "otherProfile": "b4c8dc",
-    "nothingToPlay": "865e89",
-    "modelShown": "968aed",
-    "materialSource": "bf4af8",
-    "maskFirst": "5e3fb4",
-    "blendFirst": "43c57e"
+    "otherProfile": "b4c8dc"
    },
    "notifies": {
     "title": "9322fa",
@@ -821,8 +811,8 @@
      "project": "4d9c43",
      "library": "598f35"
     },
-    "openCharacter": "6aef80",
-    "openCharacterHint": "cb1028",
+    "openMotions": "7c6b99",
+    "openMotionsHint": "b86d6b",
     "loopHint": "a12cc5",
     "playing": "dd4827",
     "playingHint": "a8b5b3",
@@ -841,16 +831,7 @@
     "noGraph": "8fb0f5"
    },
    "document": {
-    "tools": "d68642",
-    "frame": "36fdf5",
-    "frameHint": "97baab",
-    "label": "cf93a6",
-    "starting": "d02e89",
-    "waiting": "265d51",
     "loading": "615814",
-    "loadingShare": "b4cfc7",
-    "unsupported": "d29309",
-    "failed": "7b6948",
     "origins": {
      "library": "598f35",
      "import": "1a405f",
@@ -874,7 +855,11 @@
     "nameHint": "564bf6",
     "saveHint": "623b81",
     "motionCategory": "2fd2ae",
-    "motionCategoryHint": "041d53"
+    "motionCategoryHint": "041d53",
+    "transport": "3c1453",
+    "time": "e5e6d7",
+    "restPose": "177f6e",
+    "restPoseHint": "a370b7"
    },
    "retarget": {
     "settings": "4f89d6",
@@ -1011,8 +996,7 @@
     "profileApplyHint": "707f32",
     "profileChoose": "a57ae6",
     "profileSave": "60cc8a",
-    "profileSaveHint": "27ae3f",
-    "inspector": "a63358"
+    "profileSaveHint": "27ae3f"
    },
    "graph": {
     "title": "bd972b",
@@ -1034,52 +1018,8 @@
     "sampleAtY": "b9130a",
     "sampleAtYHint": "3a4239"
    },
-   "info": {
-    "name": "eb2c90",
-    "triangles": "804952",
-    "vertices": "6316e0",
-    "draws": "b27e89",
-    "imageMemory": "13c79b",
-    "materials": "49fb5c",
-    "textures": "532f1e",
-    "size": "f76744",
-    "textureAt": "1b295f",
-    "editImage": "92dc0c",
-    "editImageHint": "aac951",
-    "editImageNoSource": "db87ac",
-    "editImageStale": "b9cc75",
-    "editImageCompressed": "03d1b9",
-    "editImageUnknown": "899032",
-    "editImageUnwritable": "6df303",
-    "slots": {
-     "baseColor": "a8a8c4",
-     "normal": "8bace5",
-     "metallicRoughness": "3129f8",
-     "occlusion": "00182d",
-     "emissive": "ba0f15"
-    },
-    "skeleton": "246afa",
-    "noSkeleton": "8fb0f5",
-    "bones_one": "5435ef",
-    "bones_many": "5435ef",
-    "bones_other": "5435ef",
-    "staleSource": "ca349e"
-   },
-   "window": {
-    "open": "1ac879",
-    "title": "ad87cd",
-    "openHint": "30acb4"
-   },
    "material": {
-    "alphaModes": {
-     "opaque": "7f4520",
-     "mask": "62abcb",
-     "blend": "ee2904"
-    },
-    "blendAfterSave": "a58a36",
-    "notRecompiled": "e20b39",
-    "compileNotStarted": "76634f",
-    "othersRecompiled": "458cce"
+    "compileNotStarted": "76634f"
    }
   },
   "code": {
@@ -15555,7 +15495,8 @@
      "generator": "5eb61c",
      "library": "daf4a3",
      "layers": "c33213",
-     "text": "55dab5"
+     "text": "55dab5",
+     "motions": "2dc54a"
     },
     "licences": "2920bc",
     "save": "7bdd92",
@@ -15625,7 +15566,8 @@
    "generator": "287a99",
    "library": "598f35",
    "layers": "b2db77",
-   "text": "a03e32"
+   "text": "a03e32",
+   "motions": "179a92"
   },
   "place": {
    "category": "0d4002",
@@ -18384,15 +18326,23 @@
    "calibrating": "8a2a3a",
    "noWebgpu": "14664c",
    "failed": "8a014d",
-   "mode": "6a053e",
+   "mode": "08bc3b",
    "editorModes": {
     "select": "12411e",
     "landscape": "e1e340",
-    "foliage": "ce5528"
+    "foliage": "ce5528",
+    "mesh": "308d7c",
+    "skeleton": "246afa",
+    "animation": "1ac879",
+    "sculpt": "1523d6"
    },
    "editorModeHints": {
     "select": "358146",
-    "foliage": "f0039e"
+    "foliage": "f0039e",
+    "mesh": "59d3c6",
+    "skeleton": "0c55bb",
+    "animation": "be4d7e",
+    "sculpt": "7f2587"
    },
    "modeName": "599c0e",
    "modeSection": "c33028",

@@ -4,15 +4,23 @@
     "calibrating": "First visit: the engine measures the GPU (a few seconds, once)",
     "noWebgpu": "This browser has no WebGPU. Open the editor in a recent Chrome, Edge or Safari.",
     "failed": "The engine could not start in this view: the Output Log says why.",
-    "mode": "Editor mode: select and move actors, or sculpt and paint the landscape",
+    "mode": "Editor mode: what the tool column and the panels work on in the tab in front",
     "editorModes": {
       "select": "Selection Mode",
       "landscape": "Landscape",
-      "foliage": "Foliage"
+      "foliage": "Foliage",
+      "mesh": "Mesh",
+      "skeleton": "Skeleton",
+      "animation": "Animation",
+      "sculpt": "Sculpt"
     },
     "editorModeHints": {
       "select": "Pick and move the actors of the scene",
-      "foliage": "Paint, erase and pick foliage with a brush"
+      "foliage": "Paint, erase and pick foliage with a brush",
+      "mesh": "Pick and move the objects of the model, their materials and their shapes",
+      "skeleton": "The model's bones: their tree and their rest pose",
+      "animation": "Play motions on the model and adapt them to its skeleton",
+      "sculpt": "Shape the model's surface with a brush"
     },
     "modeName": "Editor mode",
     "modeSection": "{{mode}} · {{section}}",

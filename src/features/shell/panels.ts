@@ -30,6 +30,7 @@ import {
   mdiTerrain,
   mdiTextBoxOutline,
   mdiTuneVariant,
+  mdiRun,
 } from '@mdi/js'
 import { act } from '@/core/actions/registry'
 import { PICTURE_KINDS } from '@/features/image/pictureKinds'
@@ -47,6 +48,7 @@ const PanelIdSchema = z.enum([
   'generator',
   'landscape',
   'foliage',
+  'motions',
   'details',
   'quality',
   'gameMode',
@@ -74,8 +76,8 @@ export type PanelId = z.infer<typeof PanelIdSchema>
  *   its terrain, its foliage, how its image is rendered.
  * - `outlinedDocument`: what the Outliner lists, a level (a model open as one) or an interface
  *   (`OutlinerPanel`).
- * - `detailedDocument`: what the column's Details reads, a level's actor, an interface's element or
- *   a character's motion. A code, picture, sound, control map or animation graph tab has nothing
+ * - `detailedDocument`: what the column's Details reads, a level's actor (a model's part, bone or
+ *   motion) or an interface's element. A code, picture, sound, control map or animation graph tab has nothing
  *   there: Details would read out the scene's selected actor, which says nothing of that file.
  * - `materialGraph`: a material or a function, whose graph fills the centre.
  * - `materialInstance`: a material instance, whose centre is its preview.
@@ -132,6 +134,7 @@ const PANELS: Record<PanelId, { icon: string; modes?: readonly EditorMode[] }> =
   place: { icon: mdiShapePlusOutline },
   landscape: { icon: mdiTerrain, modes: ['landscape'] },
   foliage: { icon: mdiSprout, modes: ['foliage'] },
+  motions: { icon: mdiRun, modes: ['animation'] },
   preview: { icon: mdiSphere },
   details: { icon: mdiTuneVariant },
   generator: { icon: mdiCreationOutline },
@@ -180,6 +183,13 @@ const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
     zone: 'left',
     slot: 'primary',
     requires: 'sceneDocument',
+  },
+  // A model's Animation mode: the motions it can play, in Place Actors' place.
+  {
+    id: 'motions',
+    zone: 'left',
+    slot: 'primary',
+    requires: 'levelDocument',
   },
   // The material in front, lit on its shape, in the corner the level gives Place Actors: the
   // centre is the graph's. Not an instance's, whose centre is this preview already.
@@ -417,7 +427,7 @@ export function meets(requires: PanelRequirement | undefined, state: PanelState)
   if (requires === 'levelDocument') return level
   if (requires === 'sceneDocument') return level && !piece
   if (requires === 'outlinedDocument') return level || kind === 'gui'
-  if (requires === 'detailedDocument') return level || kind === 'gui' || kind === 'character'
+  if (requires === 'detailedDocument') return level || kind === 'gui'
   // A material still being read counts as one with a graph, the commonest: an instance's panels
   // then go once it is read, rather than every material's arriving late.
   const instance = state.materialType === 'instance'
@@ -474,7 +484,8 @@ const REFUSAL_WORDS: Record<PanelRequirement, string> = {
   levelDocument: 'the level (or one of its sequences), or a model open as a scene',
   sceneDocument: 'the level (or one of its sequences)',
   outlinedDocument: 'the level (or a model open as a scene) or an interface',
-  detailedDocument: 'the level (or one of its sequences), an interface or a character',
+  detailedDocument:
+    'the level (or one of its sequences, or a model open as a scene) or an interface',
   materialGraph: 'a material or a material function',
   materialInstance: 'a material instance',
   particleSystem: 'a particle system',
@@ -642,7 +653,7 @@ const SKYBOX_OPEN: OpenByZone<PanelId> = {
  * The files with no arrangement of their own: each kind keeps one, named after it. What the left
  * half holds, it holds because a click asked: the column opens on nothing, and Génération is on
  * the rail. A half with nothing offered closes, and the centre takes the room: an interface keeps
- * its tree and its properties, a character its Details, and a script neither.
+ * its tree and its properties, and a script neither.
  */
 const FILE_VIEWS: readonly DocumentKind[] = [
   'code',
@@ -652,7 +663,6 @@ const FILE_VIEWS: readonly DocumentKind[] = [
   'animationGraph',
   'hlodLayer',
   'audio',
-  'character',
 ]
 
 const FILE_OPEN: OpenByZone<PanelId> = {
@@ -719,10 +729,9 @@ const OPENS_BY_VIEW: Readonly<Record<string, SizesByZone>> = {
   [PARTICLE_VIEW]: DETAILS_RIGHT,
   [DATA_TABLE_VIEW]: DETAILS_RIGHT,
   [SKYBOX_VIEW]: DETAILS_RIGHT,
-  // The file views with a right column: a GUI's, the Outliner's; a character's, Details alone; a
-  // picture's, its Layers over Details, whose rows want the same room.
+  // The file views with a right column: a GUI's, the Outliner's; a picture's, its Layers over
+  // Details, whose rows want the same room.
   gui: OUTLINED_WIDTHS,
-  character: DETAILS_RIGHT,
   image: DETAILS_RIGHT,
 }
 

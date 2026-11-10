@@ -1,4 +1,4 @@
-import { documentIdParts, useFrontDocument } from '@/features/shell/documents'
+import { documentIdParts, frontKind, useFrontDocument } from '@/features/shell/documents'
 import { MODEL_LIGHT, PREVIEW_BACKGROUND } from '@/engine/previewStage'
 import { emptyLevel } from '@/model/factory'
 import type { Level } from '@/model/level'
@@ -14,9 +14,13 @@ import {
   parkLevelDocument,
   pawnDocumentKey,
   SCENE_DOCUMENT,
+  selectActors,
   showLevelDocument,
   useLevelStore,
 } from '@/stores/level'
+import { modelShows, modesOf } from '@/features/viewport/documentModes'
+import { modelModeKeeps } from '@/features/viewport/viewportToolFacts'
+import { actorsById } from '@/model/hierarchy'
 import { useEditorStore, type EditorMode } from '@/stores/editor'
 import { projectFs } from '@/stores/project'
 
@@ -53,25 +57,48 @@ function levelDocumentOfTab(id: string | null): string | null {
   return parts.kind === 'pawn' ? pawnDocumentKey(parts.path) : null
 }
 
-/** The scene's mode while a model is edited, given back with the scene. */
+/**
+ * A model's mode keeps to what it works on: the tool in hand one its column shows — Select where it
+ * hides it —, the selection what it lists (its bones, or its parts).
+ */
+export function keepToModelMode(mode: EditorMode): void {
+  if (!modelModeKeeps(mode, useEditorStore.getState().gizmoMode))
+    useEditorStore.setState({ gizmoMode: 'select' })
+  const shows = modelShows(mode)
+  const { level, selection } = useLevelStore.getState()
+  if (!level) return
+  const byId = actorsById(level)
+  const kept = selection.filter(id => {
+    const actor = byId.get(id)
+    return !actor || shows(actor)
+  })
+  if (kept.length !== selection.length) selectActors(kept)
+}
+
+/** The scene's mode while another tab is in front, given back with the scene. */
 let sceneMode: EditorMode | null = null
 
 /**
- * The document edited made the front tab's again, once one of its documents is open. A model or a
- * pawn is worked in Select mode — landscape and foliage are the scene's —, the scene's own coming
- * back with it.
+ * The document edited made the front tab's again, once one of its documents is open. Each tab
+ * works in its own modes (`modesOf`): one it does not offer falls back to Select, the scene's own
+ * kept and given back with the scene.
  */
 export function editFrontDocument(): void {
-  const key = levelDocumentOfTab(useFrontDocument.getState().id)
+  const id = useFrontDocument.getState().id
+  const key = levelDocumentOfTab(id)
   if (!key || !showLevelDocument(key)) return
   const { mode } = useEditorStore.getState()
+  const offered = modesOf(frontKind())
   if (key === SCENE_DOCUMENT) {
-    if (sceneMode && sceneMode !== mode) useEditorStore.setState({ mode: sceneMode })
+    const back = [sceneMode, mode].find(one => one !== null && offered.includes(one)) ?? 'select'
     sceneMode = null
-  } else if (mode !== 'select') {
-    sceneMode ??= mode
+    if (back !== mode) useEditorStore.setState({ mode: back })
+  } else if (!offered.includes(mode)) {
+    if (modesOf('level').includes(mode)) sceneMode ??= mode
     useEditorStore.setState({ mode: 'select' })
   }
+  // A model comes forward keeping to its mode, whatever it held when it was left.
+  if (frontKind() === 'model') keepToModelMode(useEditorStore.getState().mode)
 }
 
 /** Keeps the document edited the one whose tab is in front: a scene's, a model's or a pawn's. */

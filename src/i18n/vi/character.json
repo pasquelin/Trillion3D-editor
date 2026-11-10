@@ -11,12 +11,7 @@
       "aligned": "Trước tiên hãy xoay một xương: các chi đã hướng đúng như các chi của bộ xương kia.",
       "allMapped": "Trước tiên hãy mở khóa một vai trò không có xương: các tên không còn gì để trao cho những vai trò khác.",
       "corrected": "Trước tiên hãy sửa một ánh xạ, một tư thế tham chiếu hoặc một chuỗi xương ở trên.",
-      "otherProfile": "Trước tiên hãy lưu hồ sơ của một bộ xương khác.",
-      "nothingToPlay": "Mô hình này không có bộ xương và cũng không có hoạt ảnh: không có gì để chạy.",
-      "modelShown": "Chờ mô hình hiển thị trong khung nhìn.",
-      "materialSource": "Vật liệu này không có chỗ riêng trong tệp nguồn glTF của mô hình này, hoặc tệp đó đã thay đổi kể từ lần biên dịch gần nhất: một thay đổi sẽ không thể được lưu.",
-      "maskFirst": "Trước tiên hãy chọn độ trong suốt “Cắt”.",
-      "blendFirst": "Trước tiên hãy chọn độ trong suốt “Hòa trộn”."
+      "otherProfile": "Trước tiên hãy lưu hồ sơ của một bộ xương khác."
     },
     "notifies": {
       "title": "Sự kiện",
@@ -42,8 +37,8 @@
         "project": "Của dự án",
         "library": "Thư viện"
       },
-      "openCharacter": "Mở nhân vật",
-      "openCharacterHint": "Mở tab Nhân vật của mô hình này: chọn một chuyển động, xem nó được điều chỉnh theo bộ xương và lưu lại",
+      "openMotions": "Mở chuyển động của mô hình",
+      "openMotionsHint": "Mở thẻ của mô hình này ở chế độ Hoạt ảnh của nó: chọn một chuyển động, xem nó được điều chỉnh theo bộ xương và lưu lại",
       "loopHint": "Clip chạy lại từ đầu khi kết thúc. Bỏ chọn thì nó dừng ở tư thế cuối cùng và gửi AnimationFinished tới các script.",
       "playing": "Đang chạy",
       "playingHint": "Clip tự chạy, trong khung nhìn và trong game. Bỏ chọn thì mô hình giữ tư thế “Vị trí ban đầu (s)” cho đến khi một script cho nó chạy (self.anim.resume).",
@@ -62,16 +57,7 @@
       "noGraph": "Không"
     },
     "document": {
-      "tools": "Công cụ mô hình",
-      "frame": "Căn khung",
-      "frameHint": "Đưa toàn bộ mô hình trở lại khung nhìn",
-      "label": "Xem trước mô hình",
-      "starting": "Đang khởi động engine…",
-      "waiting": "Đang nạp mô hình…",
       "loading": "Đang đọc và điều chỉnh chuyển động…",
-      "loadingShare": "Đang tải mô hình… {{percent}}",
-      "unsupported": "Trình duyệt này không có WebGPU: không thể hiển thị xem trước.",
-      "failed": "Không thể tải mô hình này.",
       "origins": {
         "library": "Thư viện",
         "import": "Nhập",
@@ -95,7 +81,11 @@
       "nameHint": "Tên tệp được ghi vào thư mục Animations của dự án; nếu tên đã có, tệp sẽ lấy tên kế tiếp (Đi-2).",
       "saveHint": "Ghi chuyển động này, đúng như nhân vật này phát, vào một tệp của dự án: một actor của cảnh hoặc một đồ thị sau đó có thể phát nó.",
       "motionCategory": "Nguồn gốc",
-      "motionCategoryHint": "Chỉ hiển thị các chuyển động từ nguồn gốc này."
+      "motionCategoryHint": "Chỉ hiển thị các chuyển động từ nguồn gốc này.",
+      "transport": "Chạy chuyển động",
+      "time": "{{at}} / {{duration}} s",
+      "restPose": "Tư thế nghỉ",
+      "restPoseHint": "Dừng chuyển động và đưa các xương về tư thế nghỉ (thường là tư thế chữ T), như chế độ Bộ xương thiết lập."
     },
     "retarget": {
       "settings": "Điều chỉnh theo bộ xương",
@@ -232,8 +222,7 @@
       "profileApplyHint": "Áp dụng lên bộ xương này một hồ sơ đã lưu cho bộ xương khác: các ánh xạ, xương bị loại trừ và tư thế tham chiếu của những xương chúng có chung, cùng các chuỗi của nó.",
       "profileChoose": "Chọn một hồ sơ…",
       "profileSave": "Lưu hồ sơ",
-      "profileSaveHint": "Lưu các chỉnh sửa này vào dự án (Data/SkeletonProfiles.json), cho mọi chuyển động của các bộ xương này (⌘S).",
-      "inspector": "Cài đặt"
+      "profileSaveHint": "Lưu các chỉnh sửa này vào dự án (Data/SkeletonProfiles.json), cho mọi chuyển động của các bộ xương này (⌘S)."
     },
     "graph": {
       "title": "{{state}} — hòa trộn và điểm đánh dấu",
@@ -255,52 +244,8 @@
       "sampleAtY": "Giá trị của tham số thứ hai",
       "sampleAtYHint": "Giá trị của tham số thứ hai mà tại đó clip này chạy một mình."
     },
-    "info": {
-      "name": "Tên",
-      "triangles": "Tam giác",
-      "vertices": "Đỉnh",
-      "draws": "Phần được vẽ",
-      "imageMemory": "Bộ nhớ ảnh",
-      "materials": "Vật liệu ({{count}})",
-      "textures": "Texture ({{count}})",
-      "size": "{{width}} × {{height}} px",
-      "textureAt": "Texture {{rank}}",
-      "editImage": "Sửa hình ảnh",
-      "editImageHint": "Mở hình ảnh trong trình chỉnh sửa hình ảnh. ⌘S ghi nó vào tệp nguồn của mô hình, theo định dạng của chính tệp đó, rồi biên dịch lại mô hình: cảnh sẽ hiển thị hình ảnh khi biên dịch xong.",
-      "editImageNoSource": "Mô hình này không có nguồn glTF để ghi hình ảnh vào.",
-      "editImageStale": "Nguồn đã thay đổi kể từ lần biên dịch: hãy chờ biên dịch xong, hoặc biên dịch lại mô hình.",
-      "editImageCompressed": "Hình ảnh này được nén cho card đồ họa (KTX2 hoặc DDS): trình chỉnh sửa hình ảnh không thể đọc cũng không thể ghi nó.",
-      "editImageUnknown": "Hình ảnh này có định dạng mà trình chỉnh sửa hình ảnh không vẽ được, hoặc không đọc được từ tệp mô hình: trình chỉnh sửa vẽ được PNG, JPEG và WebP.",
-      "editImageUnwritable": "Hình ảnh này nằm trong một tệp .bin mà .gltf dùng chung với các lưới của nó: ghi lại hình ảnh sẽ làm thay đổi cả hai tệp cùng lúc. Hãy lưu mô hình thành một tệp .glb duy nhất để vẽ được hình ảnh này.",
-      "slots": {
-        "baseColor": "Màu cơ sở",
-        "normal": "Pháp tuyến",
-        "metallicRoughness": "Kim loại và độ nhám",
-        "occlusion": "Che phủ",
-        "emissive": "Phát xạ"
-      },
-      "skeleton": "Bộ xương",
-      "noSkeleton": "Không",
-      "bones_one": "{{count}} xương",
-      "bones_many": "{{count, number}} xương",
-      "bones_other": "{{count}} xương",
-      "staleSource": "Tệp nguồn đã thay đổi từ lần biên dịch gần nhất: hãy biên dịch lại để xem lại các bản đồ và hình ảnh của nó."
-    },
-    "window": {
-      "open": "Hoạt ảnh",
-      "title": "Hoạt ảnh của {{name}}",
-      "openHint": "Mở cửa sổ để chọn một chuyển động, phát nó trên nhân vật và điều chỉnh cho khớp với bộ xương của nhân vật."
-    },
     "material": {
-      "alphaModes": {
-        "opaque": "Đục",
-        "mask": "Cắt",
-        "blend": "Hòa trộn"
-      },
-      "blendAfterSave": "Việc chuyển sang “Hòa trộn” hoặc thoát khỏi “Hòa trộn” sẽ hiển thị sau khi lưu (⌘S), lệnh này biên dịch lại mô hình.",
-      "notRecompiled": "{{model}} chưa được biên dịch lại: các vật liệu của nó được viết vào nguồn, nhưng cảnh và các game đã xuất vẫn giữ mô hình cũ cho đến lần biên dịch tiếp theo. ⌘S thử lại.",
-      "compileNotStarted": "Không thể bắt đầu biên dịch.",
-      "othersRecompiled": "Các mô hình khác được làm từ nguồn đó cũng được biên dịch lại."
+      "compileNotStarted": "Không thể bắt đầu biên dịch."
     }
   }
 }

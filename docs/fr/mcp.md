@@ -203,7 +203,10 @@ par `package.json` (`trillion3d.repository`, construit là-bas avec `pnpm run bu
   tel quel, chargement par zones, grille, distances, champ lointain) et `compile.rebuild` (le
   « Build HLODs » pour ce modèle). Un modèle se désigne par son dossier, un fichier dedans ou
   sa source. `model.open` ouvre un modèle glTF comme une scène, dans son onglet : ses nœuds y
-  sont des acteurs, édités par les actions de la scène. `runtimeGrid` prend aussi un palier
+  sont des acteurs, édités par les actions de la scène ; `mode` l'ouvre dans un de ses modes
+  (`editor.setMode` : `select` son maillage, `skeleton`, `animation`, `sculpt`). En mode
+  Animation, les actions `character.*` y montrent et y reciblent des mouvements, en nommant le
+  modèle par son fichier glTF. `runtimeGrid` prend aussi un palier
   (`VeryNear`, `Near`, `Medium`, `Far`, `VeryFar`, `Horizon`, `Distant`), qui devient une grille.
 - Chargement et HLOD d’une scène : les couches HLOD sont des fichiers `.hlod.json`
   (`hlodLayer.list`, `hlodLayer.get`, `hlodLayer.create`, `hlodLayer.createChain` — la chaîne par

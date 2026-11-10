@@ -567,7 +567,6 @@
       "addNotify": "Ereignis zu einer Bewegung hinzufügen",
       "editNotify": "Ereignis einer Bewegung ändern",
       "removeNotify": "Ereignisse aus einer Bewegung entfernen",
-      "open": "Einen Charakter öffnen",
       "preview": "Eine Bewegung an einem Charakter zeigen",
       "transport": "Die Bewegung eines Charakters abspielen",
       "retune": "Die Übertragung einer Bewegung einstellen",
@@ -588,10 +587,6 @@
       "saveProfile": "Das Skelettprofil speichern",
       "undo": "Eine Korrektur des Charakters rückgängig machen",
       "redo": "Eine Korrektur des Charakters wiederholen",
-      "modelInfo": "Lesen, woraus ein Modell besteht",
-      "openAnimation": "Das Animationsfenster öffnen",
-      "save": "Modell speichern",
-      "setMaterial": "Ein Material des Modells ändern",
       "restoreSource": "Zur ursprünglichen Quelle des Modells zurückkehren"
     },
     "details": {

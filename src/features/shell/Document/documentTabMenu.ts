@@ -1,21 +1,12 @@
-import {
-  mdiClose,
-  mdiCloseBoxMultipleOutline,
-  mdiRenameOutline,
-  mdiRun,
-  mdiTrashCanOutline,
-} from '@mdi/js'
+import { mdiClose, mdiCloseBoxMultipleOutline, mdiRenameOutline, mdiTrashCanOutline } from '@mdi/js'
 import type { TFunction } from 'i18next'
 import { closingRow } from '@/components/closingRow'
 import type { MenuRowSpec } from '@/components/menuRows'
 import { runAction } from '@/core/actions/registry'
-import { characterViewOf } from '@/features/character/characterDocs'
-import { animationWaitsOn } from '@/features/character/characterNeeds'
 import { deleteEntries } from '@/features/content/contentCommands'
 import { renamedFileName } from '@/features/content/fileOps'
 import { HINT_RIGHT } from '@/helpers/tooltip'
 import { isHeldElsewhere } from '@/features/document/documentKinds'
-import { modelFolderOfManifest } from '@/model/compiledModel'
 import { assetKindOf } from '@/model/project'
 import { basename, dirname, joinPath } from '@/vfs/types'
 import { documentOf, openDocumentIds } from '../documents'
@@ -45,25 +36,8 @@ export function documentTabMenuRows({
   const document = documentOf(documentId)
   const level = document?.kind === 'level'
   const carried = document !== null && isHeldElsewhere(document.kind, document.path)
-  const character = document?.kind === 'character' ? document.path : null
-  const view = character === null ? null : characterViewOf(character)
-  // Nothing to play: no row, as the tab's own tool leaves its bar.
-  const animates = view !== null && !animationWaitsOn(view)
 
   return [
-    ...(character && animates
-      ? [
-          closingRow(
-            {
-              key: 'animation',
-              label: t('character.window.open'),
-              icon: mdiRun,
-              tip: HINT_RIGHT(t('character.window.openHint')),
-            },
-            () => void runAction('character.openAnimation', { model: character }, 'ui'),
-          ),
-        ]
-      : []),
     closingRow(
       {
         key: 'rename',
@@ -111,9 +85,7 @@ export function documentTabMenuRows({
         disabled: !document || level || carried,
       },
       () => {
-        if (!document) return
-        // A model is its folder: its manifest alone would leave a broken compile behind.
-        void deleteEntries([character ? modelFolderOfManifest(document.path) : document.path])
+        if (document) void deleteEntries([document.path])
       },
     ),
   ]
@@ -148,11 +120,8 @@ function closeOtherTabs(tabId: string): void {
 export async function renameDocument(documentId: string, typed: string): Promise<void> {
   const document = documentOf(documentId)
   if (!document || isHeldElsewhere(document.kind, document.path)) return
-  // A character's tab holds the compile's manifest, which the engine finds by name: it is the
-  // model that is renamed, its folder.
-  const model = document.kind === 'character'
-  const path = model ? modelFolderOfManifest(document.path) : document.path
-  const renamed = renamedFileName(basename(path), model ? 'folder' : assetKindOf(path), typed)
+  const path = document.path
+  const renamed = renamedFileName(basename(path), assetKindOf(path), typed)
   if (renamed === null) return
   // The tab follows its file, with what it holds (`followMoves`), as the level's does.
   await runAction('files.move', { from: path, to: joinPath(dirname(path), renamed) }, 'ui')

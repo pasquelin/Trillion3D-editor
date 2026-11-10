@@ -4,7 +4,7 @@ import { needChange, needOff, needSentence, type Need } from '@/features/details
 import { sameValues } from '@/helpers/objects'
 import { alignedPose } from '@/runtime/animation/retargetAlign'
 import type { HumanoidRole } from '@shared/domain/humanoid'
-import type { MotionSource } from './characterPreview'
+import type { MotionSource } from './modelMotion'
 import { autoMapped, type RetargetMappingSide } from './retargetMappingSide'
 
 /**
@@ -15,8 +15,6 @@ import { autoMapped, type RetargetMappingSide } from './retargetMappingSide'
 export type CharacterWait = Need
 
 type OwnNeed =
-  | 'nothingToPlay'
-  | 'modelShown'
   | 'motion'
   | 'otherSkeleton'
   | 'motionFile'
@@ -27,8 +25,6 @@ type OwnNeed =
   | 'corrected'
   | 'otherProfile'
 const OWN_NEEDS: readonly OwnNeed[] = [
-  'nothingToPlay',
-  'modelShown',
   'motion',
   'otherSkeleton',
   'motionFile',
@@ -42,19 +38,8 @@ const OWN_NEEDS: readonly OwnNeed[] = [
 
 const own = (need: OwnNeed): Need => ({ own: `character.needs.${need}` })
 
-/** The way into a model's motions: its model has come, and has something to play. */
-export function animationWaitsOn(view: {
-  rigged: boolean | null
-  ownClips: readonly unknown[]
-  worldFailed: boolean
-}): CharacterWait | undefined {
-  if (view.worldFailed) return { own: 'character.document.failed' }
-  if (view.rigged === null) return own('modelShown')
-  return !view.rigged && view.ownClips.length === 0 ? own('nothingToPlay') : undefined
-}
-
 /**
- * The fitting's rows. `characterPreview.ts` `adapted`: a clip of the model's own is played as it
+ * The fitting's rows. `modelMotion.ts` `adapted`: a clip of the model's own is played as it
  * is, whatever they say; `characterDocs.ts` `lookAt`: with no motion they fit nothing yet, and the
  * next motion's name replaces the one typed.
  */
@@ -76,7 +61,7 @@ export const saveMotionWaitsOn = (
   adapted: boolean,
 ): CharacterWait | undefined => fittingWaitsOn(source) ?? (adapted ? undefined : own('adapted'))
 
-/** `characterPreview.ts` `play`, `seek`: no look, or one of no length, has no time to go to. */
+/** `modelMotion.ts` `play`, `seek`: no motion, or one of no length, has no time to go to. */
 export function previewWaitsOn(chosen: boolean, duration: number): CharacterWait | undefined {
   if (!chosen) return own('motion')
   return duration > 0 ? undefined : own('adapted')
