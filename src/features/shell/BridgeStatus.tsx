@@ -8,11 +8,25 @@ import { UiIcon } from '@/components/UiIcon'
 import { act, onAction, type ActionEvent } from '@/core/actions/registry'
 import { timeAgo } from '@/helpers/relativeTime'
 import { HINT_TOP } from '@/helpers/tooltip'
-import { bridgeChoice, bridgeLink, onBridgeChoice, onBridgeLink } from '@/mcp/bridgeClient'
+import {
+  bridgeChoice,
+  bridgeLink,
+  isLooking,
+  onBridgeChoice,
+  onBridgeLink,
+} from '@/mcp/bridgeClient'
 import { useEditorStore, type BridgeState } from '@/stores/editor'
 import { COMMANDS } from './commands'
 
 const subscribeLink = (change: () => void) => onBridgeLink(() => change())
+
+/** What the panel says of each state, at more length than the status line. */
+const STATE_LINE: Record<BridgeState, string> = {
+  connected: 'mcp.connected',
+  connecting: 'status.bridgeLooking',
+  off: 'mcp.unavailable',
+  disabled: 'status.bridgeStopped',
+}
 
 /**
  * The AI connection, in the status line. Hidden only on the published site before anyone chose
@@ -35,7 +49,7 @@ export function BridgeStatus() {
     [],
   )
 
-  if (bridge === 'disabled' && chosen === null) return null
+  if (!isLooking(bridge) && chosen === null) return null
 
   return (
     <StatusFlyout
@@ -73,15 +87,9 @@ function BridgePanel({
 }) {
   const { t, i18n } = useTranslation()
   const link = useSyncExternalStore(subscribeLink, bridgeLink)
-  const looking = bridge !== 'disabled'
-  const state =
-    bridge === 'connected'
-      ? t('mcp.connected', { version: link?.version ?? '?' })
-      : bridge === 'connecting'
-        ? t('status.bridgeLooking')
-        : bridge === 'off'
-          ? t('mcp.unavailable')
-          : t('status.bridgeStopped')
+  const looking = isLooking(bridge)
+  // Only the connected line has a hole: the bridge's version.
+  const state = t(STATE_LINE[bridge], { version: link?.version ?? '?' })
 
   return (
     <div className="text-tiny flex w-80 flex-col gap-2 p-2">

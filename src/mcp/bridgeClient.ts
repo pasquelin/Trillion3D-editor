@@ -35,15 +35,20 @@ const CHOICE_KEY = 't3d-editor.bridge'
 export const isLocalPage = () =>
   LOOPBACK.has(location.hostname) || location.hostname.endsWith('.localhost')
 
-/** « Connecter Claude » as set this visit, held here only when storage refused to keep it. */
-let refused: boolean | undefined
+/**
+ * « Connecter Claude » as the person set it, read from storage once a visit and held here: a
+ * choice storage refused to keep lasts the visit all the same. `undefined` until first read.
+ */
+let choice: boolean | null | undefined
 const choiceChanged = listeners()
 
 /** « Connecter Claude » as the person set it, in this browser; null while they never did. */
 export function bridgeChoice(): boolean | null {
-  if (refused !== undefined) return refused
-  const stored = readStored(CHOICE_KEY)
-  return stored === 'on' ? true : stored === 'off' ? false : null
+  if (choice === undefined) {
+    const stored = readStored(CHOICE_KEY)
+    choice = stored === 'on' ? true : stored === 'off' ? false : null
+  }
+  return choice
 }
 
 export const onBridgeChoice = choiceChanged.on
@@ -62,12 +67,16 @@ export function bridgeWanted(): boolean {
   return bridgeChoice() ?? bridgeByDefault()
 }
 
+/** Whether the page is looking for a bridge now, found or not: what « Connecter Claude » shows. */
+export const isLooking = (bridge: BridgeState): boolean => bridge !== 'disabled'
+
 /**
  * Turns « Connecter Claude » on or off for this site, in this browser, at once: on looks now, off
  * closes the socket and stops every retry, so the browser logs no more failed connections.
  */
 export function setBridgeWanted(on: boolean): void {
-  refused = writeStored(CHOICE_KEY, on ? 'on' : 'off') ? undefined : on
+  choice = on
+  writeStored(CHOICE_KEY, on ? 'on' : 'off')
   choiceChanged.emit()
   if (on) startBridgeClient()
   else stopBridgeClient()

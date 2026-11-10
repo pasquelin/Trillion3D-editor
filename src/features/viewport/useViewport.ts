@@ -38,7 +38,6 @@ import type { Level } from '@/model/level'
 import { sameValues } from '@/helpers/objects'
 import type { GameMode } from '@/model/gameMode'
 import { messageOf } from '@shared/guards'
-import { loadedIn } from '@/runtime/animation/modelAnimator'
 import { listeners } from '@/helpers/listeners'
 
 /**
@@ -83,31 +82,26 @@ function marqueeSource(): MarqueeSource & { set: (box: ScreenBox | null) => void
 /** Whether `document` is the one edited now: the one whose viewport the actions reach. */
 const isEdited = (document: string): boolean => useLevelStore.getState().document === document
 
-/** How long a model still loading is waited for before the view is left framed as it is. */
-const LANDING_MS = 20_000
-
 /**
- * Frames the whole of `level` again once every model it holds has landed — its size unknown
- * before, a frame taken at its opening fits what drew first (a pawn's camera, its body still
- * loading) — unless the eye was moved meanwhile. Answers how to stop waiting.
+ * Frames the whole of `level` again once every model it holds has landed or failed — its size
+ * unknown before, a frame taken at its opening fits what drew first (a pawn's camera, its body
+ * still loading) — unless the eye was moved meanwhile. Waits on the view's loads, drawing nothing
+ * meanwhile. Answers how to stop waiting.
  */
 function framedWhenLanded(viewport: Viewport, level: Level): () => void {
-  const models = level.actors.filter(actor => actor.kind === 'model').map(actor => actor.id)
-  if (models.length === 0) return () => {}
+  if (!level.actors.some(actor => actor.kind === 'model')) return () => {}
   const framed = viewport.cameraPose()
-  const since = performance.now()
-  const stop = viewport.world.onFrame(() => {
-    const landed = models.every(id => {
-      const object = viewport.objectOf(id)
-      return !object || loadedIn(object) !== null
-    })
-    if (!landed && performance.now() - since < LANDING_MS) return viewport.world.invalidate()
-    stop()
-    if (sameValues(viewport.cameraPose(), framed)) viewport.frame([])
+  let waiting = true
+  void viewport.idle().then(() => {
+    if (waiting && sameValues(viewport.cameraPose(), framed)) viewport.frame([])
   })
-  viewport.world.invalidate()
-  return stop
+  return () => {
+    waiting = false
+  }
 }
+
+/** The actor a pick selects: a pawn shown at a start is the start's, edited in its own tab. */
+const pickedActor = (id: string): string => startOfSpawned(id) ?? id
 
 /**
  * Mounts the engine's viewport on a canvas and keeps it in step with the stores: the level and
@@ -147,24 +141,29 @@ export function useViewport(
         const engine = await loadEngine()
         if (disposed) return
         made = createViewport(engine, target, editorAssets, {
-          // A pawn shown at a start is the start's: it is edited in its own tab.
           onPick: (id, additive) =>
-            selectActors(id ? [startOfSpawned(id) ?? id] : [], additive ? 'toggle' : 'replace'),
+            selectActors(id ? [pickedActor(id)] : [], additive ? 'toggle' : 'replace'),
           // The view's places are its objects': under a spring arm, at its socket.
           onMove: (moves, gesture) =>
             editLevel(gesture, level => setTransforms(level, unhungMoves(level, moves))),
           heldAxes: id => useLevelStore.getState().lockedAxes.filter(lock => lock.actorId === id),
           onMarquee: marquee.set,
           // Through the action, like an agent selects: a rectangle ADDS when extending, where a
-          // click toggles — a second sweep must not take back what the first one took.
+          // click toggles — a second sweep must not take back what the first one took. A pawn's
+          // parts swept are its start, once.
           onMarqueeSelect: (ids, additive) =>
-            act('level.select', { ids, mode: additive ? 'add' : 'replace' }, 'ui'),
+            act(
+              'level.select',
+              { ids: [...new Set(ids.map(pickedActor))], mode: additive ? 'add' : 'replace' },
+              'ui',
+            ),
           // Under the drag's own id, so the copies and the move are one ⌘Z.
           onDuplicateDrag: (ids, gesture) =>
             editLevel(gesture, level => duplicateActors(level, ids).level),
           watchSky: onSkyChange,
           paintedSkies: PAINTED_SKIES,
           watchFiles: drawnFiles,
+          pawn: isPawnDocument(document),
         })
         if (document !== SCENE_DOCUMENT) made.lightAsStudio()
         // Its document edited, it is the actions' view: the takeover below says so.

@@ -34,7 +34,7 @@ describe('the player aids', () => {
       mode: 'thirdPerson',
       character: { capsuleHeight: 1.8, capsuleRadius: 0.3, eyeHeight: 1.7 },
     })
-    const aids = rigAidsOf(level, placed, DEFAULTS, undefined)
+    const aids = rigAidsOf(level, placed, DEFAULTS, undefined, false)
     close(aids.cage?.centre, [0, 0.88, 10])
     expect(aids.cage).toMatchObject({ height: 1.76, radius: 0.34 })
     // The engine swings the arm about the eye; no camera is drawn at its end, so it reaches it.
@@ -44,8 +44,8 @@ describe('the player aids', () => {
 
   it('seats the mode of the project when the scene names none, as the game plays it', () => {
     const { level, placed } = levelWith({})
-    const own = rigAidsOf(level, placed, DEFAULTS, undefined)
-    const project = rigAidsOf(level, placed, DEFAULTS, { player: { mode: 'thirdPerson' } })
+    const own = rigAidsOf(level, placed, DEFAULTS, undefined, false)
+    const project = rigAidsOf(level, placed, DEFAULTS, { player: { mode: 'thirdPerson' } }, false)
     // First person by default: the camera is the eye, no arm; the project's, four metres back.
     expect(own.arm).toBeNull()
     close(project.arm?.to, [0, 1.6, 14])
@@ -53,7 +53,7 @@ describe('the player aids', () => {
 
   it('reads the engine body when the level names none', () => {
     const { level, placed } = levelWith({ mode: 'firstPerson' })
-    const aids = rigAidsOf(level, placed, DEFAULTS, undefined)
+    const aids = rigAidsOf(level, placed, DEFAULTS, undefined, false)
     expect(aids.cage).toMatchObject({ height: 1.76, radius: 0.34 })
   })
 
@@ -69,6 +69,7 @@ describe('the player aids', () => {
       },
       DEFAULTS,
       undefined,
+      false,
     )
   }
 
@@ -103,7 +104,7 @@ describe('the player aids', () => {
       positionOf: id => (id === car.id ? [0, 0.7, 0] : null),
       turnOf: id => (id === car.id ? LEVEL_TURN : null),
     }
-    const aids = rigAidsOf(scene, placed, DEFAULTS, undefined)
+    const aids = rigAidsOf(scene, placed, DEFAULTS, undefined, false)
     // From the body's centre, to eight metres behind the point the camera looks at, 2.4 m up.
     close(aids.arm?.from, [0, 0.7, 0])
     close(aids.arm?.to, [0, 3.1, 8])
@@ -118,7 +119,7 @@ describe('the player aids', () => {
     const body = { ...createActor('mesh'), parentId: start.id }
     const wall = createActor('mesh')
     const scene = { ...level, actors: [start, body, wall] }
-    const aids = rigAidsOf(scene, placed, DEFAULTS, undefined)
+    const aids = rigAidsOf(scene, placed, DEFAULTS, undefined, false)
     expect(rigAidsSelected(scene, aids, [start.id])).toBe(true)
     expect(rigAidsSelected(scene, aids, [body.id])).toBe(true)
     expect(rigAidsSelected(scene, aids, [wall.id])).toBe(false)
@@ -128,7 +129,27 @@ describe('the player aids', () => {
   it('draws nothing without a player start', () => {
     const level = emptyLevel('Main')
     const nowhere: Placed = { positionOf: () => null, turnOf: () => null }
-    expect(rigAidsOf(level, nowhere, DEFAULTS, undefined)).toEqual({
+    expect(rigAidsOf(level, nowhere, DEFAULTS, undefined, false)).toEqual({
+      cage: null,
+      arm: null,
+      owner: null,
+    })
+  })
+
+  // A pawn's root stands where its Player Start will; a scene's first actor is no pawn, whichever
+  // tab is in front.
+  it('draws a pawn’s aids off its root in its own tab alone', () => {
+    const body = createActor('mesh')
+    const level = { ...emptyLevel('Hero'), actors: [body] }
+    const placed: Placed = {
+      positionOf: id => (id === body.id ? [0, 0, 0] : null),
+      turnOf: id => (id === body.id ? LEVEL_TURN : null),
+    }
+    expect(rigAidsOf(level, placed, DEFAULTS, undefined, true)).toMatchObject({
+      cage: { height: 1.76, radius: 0.34 },
+      owner: body.id,
+    })
+    expect(rigAidsOf(level, placed, DEFAULTS, undefined, false)).toEqual({
       cage: null,
       arm: null,
       owner: null,

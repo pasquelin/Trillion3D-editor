@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { onAction, registerActions, runAction } from '@/core/actions/registry'
 import { EDITOR_ACTIONS } from '@/features/editor/actions'
+import { useFrontDocument } from '@/features/shell/documents'
 import { TERRAIN_ACTIONS } from '@/features/landscape/actions'
 import { litTool, useLandscapeStore } from '@/features/landscape/landscapeStore'
 import { useEditorStore } from '@/stores/editor'
@@ -19,6 +20,9 @@ const settled = () => act(() => new Promise(resolve => setTimeout(resolve, 0)))
 beforeAll(() => {
   registerActions([...TERRAIN_ACTIONS, ...EDITOR_ACTIONS])
 })
+
+// A scene's tab in front: the one that offers Landscape.
+beforeEach(() => useFrontDocument.setState({ id: 'level' }))
 
 afterEach(() => {
   useEditorStore.setState({ mode: 'select' })
@@ -98,7 +102,7 @@ describe('the Landscape column in sections', () => {
     expect(sectionShown('landscape')(useToolSections.getState())).toBe('sculpt')
   })
 
-  it('keeps the section chosen in the menu while the tool held stays in hand', async () => {
+  it('keeps the section chosen in the menu while the brush is sized', async () => {
     await runAction('terrain.setBrush', { tool: 'smooth', active: true }, 'mcp')
     render(<ViewportToolbar />)
 
@@ -107,6 +111,33 @@ describe('the Landscape column in sections', () => {
 
     expect(shows(/^Peindre le sol/)).toBe(true)
     expect(shows(/^Lisser/)).toBe(false)
+  })
+
+  // Sculpt › Raise in hand, Select, then Landscape › Paint from the menu: the next drag paints,
+  // never sculpts with a tool the column hides.
+  it('arms the first tool of a section chosen that hides the tool in hand', async () => {
+    await runAction('terrain.setBrush', { tool: 'raise', active: true }, 'mcp')
+    await runAction('editor.setMode', { mode: 'select' }, 'ui')
+    render(<ViewportToolbar />)
+
+    await act(() => runAction('editor.setMode', { mode: 'landscape', section: 'paint' }, 'ui'))
+
+    expect(litTool(useLandscapeStore.getState())).toBe('paint')
+    expect(sectionShown('landscape')(useToolSections.getState())).toBe('paint')
+    expect(screen.getByRole('button', { name: /^Peindre le masque/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('leaves in hand a tool the section holds, and Select in every section', async () => {
+    await runAction('terrain.setBrush', { tool: 'smooth', active: true }, 'mcp')
+    await runAction('editor.setMode', { mode: 'landscape', section: 'sculpt' }, 'ui')
+    expect(litTool(useLandscapeStore.getState())).toBe('smooth')
+
+    await runAction('terrain.setBrush', { active: false }, 'ui')
+    await runAction('editor.setMode', { mode: 'landscape', section: 'manage' }, 'ui')
+    expect(litTool(useLandscapeStore.getState())).toBeNull()
   })
 
   it('keeps the section across a remount of the column', () => {

@@ -1,6 +1,10 @@
 import { z } from 'zod'
 import { isolationReport } from '@/features/viewport/levelIsolation'
 import { MODE_SECTIONS } from '@/features/viewport/modeSections'
+import { runViewportTool } from '@/features/viewport/runViewportTool'
+import { armedTool } from '@/features/viewport/viewportToolFacts'
+import { useFoliageStore } from '@/features/foliage/foliageStore'
+import { litTool, useLandscapeStore } from '@/features/landscape/landscapeStore'
 import { sectionShown, showSection, useToolSections } from '@/stores/toolSections'
 import { isMaximized } from '@/features/shell/maximize'
 import { allActions, defineAction, isPersonSource, type ActionDef } from '@/core/actions/registry'
@@ -8,6 +12,7 @@ import {
   clearLog,
   EDITOR_MODES,
   EditorModeSchema,
+  type EditorMode,
   LOG_LEVELS,
   LOG_TOPICS,
   useEditorStore,
@@ -86,6 +91,26 @@ const SECTIONS_SAID = SECTIONED.map(({ mode, sections }) => {
   })
   return `${mode}: ${said.join(', ')}`
 }).join('; ')
+
+/**
+ * A section shown that hides the tool in hand arms its first tool that arms rather than acts, as a
+ * click on it does (`runViewportTool`): a drag never works with a tool the column does not show. A
+ * tool of no section — Select — is in every one, and stays. The walk aside: it ends, the tool stays.
+ */
+function armShownSection(mode: EditorMode, section: string): void {
+  const tools = MODE_SECTIONS[mode]?.tools ?? []
+  const held = armedTool({
+    navigating: false,
+    gizmoMode: useEditorStore.getState().gizmoMode,
+    mode,
+    lit: litTool(useLandscapeStore.getState()),
+    foliage: useFoliageStore.getState().tool,
+  })
+  const holding = tools.find(tool => tool.id === held)?.section
+  if (holding === undefined || holding === section) return
+  const first = tools.find(tool => tool.section === section && !tool.acts && !tool.disabled)
+  if (first) runViewportTool(first.id)
+}
 
 /** The editor itself: what it can do, what it shows, what it said. */
 
@@ -263,7 +288,7 @@ export const EDITOR_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'editor.setMode',
     title: 'actions.editor.setMode',
-    description: `Switches the viewport mode, as the mode dropdown of the viewport’s snap bar does: select (pick and move actors), landscape (the Landscape panel on the left; a left drag on a terrain sculpts or paints with the armed brush, see terrain.setBrush) or foliage (the Foliage panel on the left; a left drag paints, erases or selects foliage instances with the armed tool, see foliage.setTool). section picks which of the mode’s tools the viewport’s tool column shows, as the dropdown’s rows under each such mode do. The modes in sections, each section with the tools it shows: ${SECTIONS_SAID}. Without it the column shows the section shown last; arming a tool of another section shows that one. Only the column changes: every tool stays armable by its action whatever the section. Landscape and foliage work in the level’s viewport: refused while another tab is in front, which editor.showDocument { path: "level" } changes. Select is always taken. Returns { mode } and, for a mode with sections, the section shown.`,
+    description: `Switches the viewport mode, as the mode dropdown of the viewport’s snap bar does: select (pick and move actors), landscape (the Landscape panel on the left; a left drag on a terrain sculpts or paints with the armed brush, see terrain.setBrush) or foliage (the Foliage panel on the left; a left drag paints, erases or selects foliage instances with the armed tool, see foliage.setTool). section picks which of the mode’s tools the viewport’s tool column shows, as the dropdown’s rows under each such mode do. The modes in sections, each section with the tools it shows: ${SECTIONS_SAID}. Without it the column shows the section shown last; arming a tool of another section shows that one. A section that hides the tool in hand arms its first tool, as a click on it does, so a drag never works with a tool the column does not show; a tool of no section (Select) stays in hand. Every tool stays armable by its action whatever the section. Landscape and foliage work in the level’s viewport: refused while another tab is in front, which editor.showDocument { path: "level" } changes. Select is always taken. Returns { mode } and, for a mode with sections, the section shown.`,
     input: z
       .object({ mode: EditorModeSchema, section: z.enum(SECTION_IDS).optional() })
       .superRefine(({ mode, section }, context) => {
@@ -296,6 +321,8 @@ export const EDITOR_ACTIONS: ActionDef[] = [
       if (mode !== 'select') selectActors([])
       // Its panels follow on their own (`followModes`): Landscape comes up with the mode, and
       // goes with it, leaving Place Actors in its half.
+      // The tool in hand follows the section chosen: never one the column hides.
+      if (section !== undefined) armShownSection(mode, section)
       const shown = sectionShown(mode)(useToolSections.getState())
       return shown === undefined ? { mode } : { mode, section: shown }
     },

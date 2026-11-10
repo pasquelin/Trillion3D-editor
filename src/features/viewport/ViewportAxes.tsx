@@ -43,9 +43,13 @@ const STROKE: Record<ViewAxis, string> = {
 }
 const FILL: Record<ViewAxis, string> = { x: 'fill-axis-x', y: 'fill-axis-y', z: 'fill-axis-z' }
 
-/** The tripod over its one line of reading, in the view's corner, bare: discreet, the scene seen through. */
+/**
+ * The tripod over its one line of reading, in the view's corner, bare: discreet, the scene seen
+ * through. A pick, an orbit or a marquee starting behind it reaches the canvas: only the line takes
+ * the pointer, for its tooltip.
+ */
 const AXES_LOOK = cn(
-  'text-mini pointer-events-auto absolute end-2 bottom-2 flex flex-col items-end',
+  'text-mini absolute end-2 bottom-2 flex flex-col items-end',
   'text-white/90 tabular-nums',
 )
 
@@ -194,7 +198,7 @@ export function ViewportAxes({ viewport }: { viewport: AxesSource }) {
     <div ref={holder} className="pointer-events-none absolute inset-0">
       {SLOTS.map(index => (
         <div key={index} data-pane={index} className="absolute">
-          <div className={AXES_LOOK} {...HINT_TOP(t('viewAxes.hint'))}>
+          <div className={AXES_LOOK}>
             <svg
               aria-hidden="true"
               className="size-16 shrink-0"
@@ -232,7 +236,10 @@ export function ViewportAxes({ viewport }: { viewport: AxesSource }) {
                 </g>
               ))}
             </svg>
-            <span className="flex gap-2 whitespace-nowrap">
+            <span
+              className="pointer-events-auto flex gap-2 whitespace-nowrap"
+              {...HINT_TOP(t('viewAxes.hint'))}
+            >
               <span data-reading="position" />
               <span data-reading="heading" />
             </span>

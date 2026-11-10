@@ -17,7 +17,7 @@ import { LANGUAGE_PREFERENCES, LANGUAGES } from '@shared/i18n/languages'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { useLanguagePreference } from '@/hooks/useLanguagePreference'
 import { i18n, setLanguagePreference } from '@/i18n/i18n'
-import { bridgeByDefault, setBridgeWanted } from '@/mcp/bridgeClient'
+import { bridgeByDefault, isLooking, setBridgeWanted } from '@/mcp/bridgeClient'
 import { useSettings } from '@/stores/appearance'
 import {
   BOOST_FACTOR,
@@ -417,7 +417,7 @@ export const SETTING_REGISTRY: readonly SettingDescriptor[] = [
     titleKey: 'help.mcp.connect',
     helpKey: 'help.mcp.connectHelp',
     source: {
-      useStored: () => useEditorStore(state => state.bridge !== 'disabled'),
+      useStored: () => useEditorStore(state => isLooking(state.bridge)),
       // What the page does untold: a local page looks, the published site does not.
       fallback: bridgeByDefault(),
       ...ownLine('mcp.connect', value => setBridgeWanted(value === true)),

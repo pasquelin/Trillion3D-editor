@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useEditorStore } from '@/stores/editor'
-import { bridgeWanted, setBridgeWanted, startBridgeClient, stopBridgeClient } from './bridgeClient'
 
 /** A socket that never reaches anything: the test closes it as a missing bridge would. */
 class FakeSocket {
@@ -23,8 +21,20 @@ class FakeSocket {
 
 const KEY = 't3d-editor.bridge'
 
-/** The page as served from `href`: this machine's, or the published site. */
-const servedFrom = (href: string) => vi.stubGlobal('location', new URL(href))
+/** The client of the visit under way, let go after each test. */
+let client: typeof import('./bridgeClient') | null = null
+
+/**
+ * A visit to the page served from `href` — this machine's, or the published site —, its modules
+ * loaded anew: the client reads the stored choice once a visit.
+ */
+async function visit(href: string) {
+  vi.stubGlobal('location', new URL(href))
+  vi.resetModules()
+  client = await import('./bridgeClient')
+  const { useEditorStore } = await import('@/stores/editor')
+  return { ...client, useEditorStore }
+}
 
 beforeEach(() => {
   localStorage.clear()
@@ -33,7 +43,9 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  stopBridgeClient()
+  client?.stopBridgeClient()
+  client = null
+  vi.restoreAllMocks()
   vi.useRealTimers()
   vi.unstubAllGlobals()
   localStorage.clear()
@@ -58,25 +70,36 @@ describe('whether the page looks for the bridge', () => {
     [SITE + PORT, 'on', true],
     [SITE, 'off', false],
     [SITE + PORT, 'off', false],
-  ])('%s, choice %s: looks %s', (href, stored, wanted) => {
-    servedFrom(href)
+  ])('%s, choice %s: looks %s', async (href, stored, wanted) => {
     if (stored) localStorage.setItem(KEY, stored)
+    const { bridgeWanted } = await visit(href)
     expect(bridgeWanted()).toBe(wanted)
   })
 
-  it('keeps the choice in this browser, off included', () => {
-    servedFrom('http://localhost:5199/')
+  it('keeps the choice in this browser, off included', async () => {
+    const { setBridgeWanted } = await visit('http://localhost:5199/')
     setBridgeWanted(false)
     expect(localStorage.getItem(KEY)).toBe('off')
     setBridgeWanted(true)
     expect(localStorage.getItem(KEY)).toBe('on')
   })
+
+  it('holds the choice for the visit when the browser refuses to keep it', async () => {
+    const { bridgeWanted, setBridgeWanted } = await visit('http://localhost:5199/')
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+    setBridgeWanted(false)
+    expect(localStorage.getItem(KEY)).toBeNull()
+    expect(bridgeWanted()).toBe(false)
+  })
 })
 
 describe('turning the search off and on', () => {
-  it('stops at once: the socket closed, no retry, nothing on focus', () => {
+  it('stops at once: the socket closed, no retry, nothing on focus', async () => {
+    const { setBridgeWanted, startBridgeClient, useEditorStore } =
+      await visit('http://localhost:5199/')
     vi.useFakeTimers()
-    servedFrom('http://localhost:5199/')
     startBridgeClient()
     expect(FakeSocket.made).toHaveLength(1)
 
@@ -96,15 +119,17 @@ describe('turning the search off and on', () => {
     expect(FakeSocket.made).toHaveLength(1)
   })
 
-  it('closes a socket still open', () => {
-    servedFrom('http://localhost:5199/')
+  it('closes a socket still open', async () => {
+    const { setBridgeWanted, startBridgeClient } = await visit('http://localhost:5199/')
     startBridgeClient()
     setBridgeWanted(false)
     expect(FakeSocket.made[0]?.closed).toBe(true)
   })
 
-  it('looks at once when turned on, even on the published site', () => {
-    servedFrom('https://www.trillion3d.com/editor/')
+  it('looks at once when turned on, even on the published site', async () => {
+    const { setBridgeWanted, startBridgeClient, useEditorStore } = await visit(
+      'https://www.trillion3d.com/editor/',
+    )
     startBridgeClient()
     expect(FakeSocket.made).toHaveLength(0)
     expect(useEditorStore.getState().bridge).toBe('disabled')
@@ -114,9 +139,9 @@ describe('turning the search off and on', () => {
     expect(useEditorStore.getState().bridge).toBe('connecting')
   })
 
-  it('stays off on a local page once turned off, from the next visit on', () => {
-    servedFrom('http://localhost:5199/')
+  it('stays off on a local page once turned off, from the next visit on', async () => {
     localStorage.setItem(KEY, 'off')
+    const { startBridgeClient, useEditorStore } = await visit('http://localhost:5199/')
     startBridgeClient()
     expect(FakeSocket.made).toHaveLength(0)
     expect(useEditorStore.getState().bridge).toBe('disabled')

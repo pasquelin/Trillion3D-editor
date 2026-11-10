@@ -108,6 +108,8 @@ export type ViewportEvents = {
    * painted live, a manifest —, not by the folder a glTF reads its pictures from.
    */
   watchFiles(listen: (path: string, exact: boolean) => void): () => void
+  /** The view is a pawn's own tab: its root stands where its Player Start will (`rigAidsOf`). */
+  pawn: boolean
 }
 
 const round = (value: number) => Math.round(value * 10000) / 10000
@@ -1030,7 +1032,7 @@ export function createViewport(
       .map(actor => ({ id: actor.id, group: actor.kind === 'group' }))
     display.refresh()
     for (const view of worldViews) view.sync(level)
-    const aids = rigAidsOf(level, placed, world.controls, gameMode)
+    const aids = rigAidsOf(level, placed, world.controls, gameMode, events.pawn)
     rigAids.show(aids, rigAidsSelected(level, aids, nextSelection))
     levelSky.apply(level.settings, skyInView(level, flags.fog))
     applyPost(level)
@@ -1065,7 +1067,7 @@ export function createViewport(
     setGameMode(next: GameMode | undefined) {
       gameMode = next
       if (!synced) return
-      const aids = rigAidsOf(synced, placed, world.controls, next)
+      const aids = rigAidsOf(synced, placed, world.controls, next, events.pawn)
       rigAids.show(aids, rigAidsSelected(synced, aids, selection))
       world.invalidate()
     },
@@ -1365,6 +1367,8 @@ export function createViewport(
       const pose = engine.pose.fromBounds(box, { direction })
       placeCamera(asVec3(pose.position), asVec3(pose.target))
     },
+    /** Settles once every model asked for so far has loaded, or failed (which the log reports). */
+    idle: levelSync.idle,
     async screenshot(width = 1280, height = 720, type: 'image/png' | 'image/jpeg' = 'image/png') {
       // Right after an open or an edit, the world may still be starting and models loading.
       await world.ready
