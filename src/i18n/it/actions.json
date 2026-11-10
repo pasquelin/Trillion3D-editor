@@ -567,7 +567,6 @@
       "addNotify": "Aggiungi un evento a un movimento",
       "editNotify": "Modifica un evento di un movimento",
       "removeNotify": "Rimuovi degli eventi da un movimento",
-      "open": "Apri un personaggio",
       "preview": "Mostra un movimento su un personaggio",
       "transport": "Riproduci il movimento di un personaggio",
       "retune": "Imposta il trasferimento di un movimento",
@@ -588,10 +587,6 @@
       "saveProfile": "Salva il profilo dello scheletro",
       "undo": "Annulla una correzione del personaggio",
       "redo": "Ripristina una correzione del personaggio",
-      "modelInfo": "Leggi di cosa è fatto un modello",
-      "openAnimation": "Apri la finestra Animazione",
-      "save": "Salva il modello",
-      "setMaterial": "Modifica un materiale del modello",
       "restoreSource": "Torna alla sorgente originale del modello"
     },
     "details": {

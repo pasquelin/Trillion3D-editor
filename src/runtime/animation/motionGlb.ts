@@ -227,14 +227,22 @@ export function withNotifies(
   })
 }
 
-/** A `.glb` or a `.gltf` (its buffer inside) read as a motion; refuses one with no animation. */
-export function readMotion(bytes: Uint8Array): Motion {
+/**
+ * A model file's nodes at rest, file order, and the clips it carries — none for one that carries
+ * none: a rigged model with no motion of its own plays those made for others.
+ */
+export function readModelMotion(bytes: Uint8Array): Motion {
   const parsed = parsedMotion(bytes)
   const bones = bonesOf(parsed.json)
-  const clips = clipsOf(parsed, bones)
-  if (clips.every(clip => clip.tracks.length === 0))
+  return { bones, clips: clipsOf(parsed, bones) }
+}
+
+/** A `.glb` or a `.gltf` (its buffer inside) read as a motion; refuses one with no animation. */
+export function readMotion(bytes: Uint8Array): Motion {
+  const motion = readModelMotion(bytes)
+  if (motion.clips.every(clip => clip.tracks.length === 0))
     throw new MotionFileError('the file carries no animation of its joints')
-  return { bones, clips }
+  return motion
 }
 
 /** The skeleton and clips as a `.glb`: one node per joint, one animation per clip. */

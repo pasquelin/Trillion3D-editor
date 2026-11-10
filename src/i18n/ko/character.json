@@ -11,12 +11,7 @@
       "aligned": "먼저 본을 회전하세요: 팔다리는 이미 다른 스켈레톤의 팔다리와 같은 방향을 가리킵니다.",
       "allMapped": "먼저 본이 없는 역할의 잠금을 해제하세요: 이름이 다른 역할에 더 줄 것이 없습니다.",
       "corrected": "먼저 위에서 매핑, 기준 포즈 또는 체인을 고치세요.",
-      "otherProfile": "먼저 다른 스켈레톤의 프로파일을 저장하세요.",
-      "nothingToPlay": "이 모델에는 스켈레톤도 애니메이션도 없어서 재생할 것이 없습니다.",
-      "modelShown": "모델이 뷰에 표시될 때까지 기다리세요.",
-      "materialSource": "이 머티리얼은 이 모델의 glTF 소스 파일 안에 따로 자리가 없거나, 마지막 컴파일 이후 이 파일이 바뀌어서 변경 사항을 저장할 수 없습니다.",
-      "maskFirst": "먼저 “컷아웃” 투명도를 선택하세요.",
-      "blendFirst": "먼저 “블렌드” 투명도를 선택하세요."
+      "otherProfile": "먼저 다른 스켈레톤의 프로파일을 저장하세요."
     },
     "notifies": {
       "title": "노티파이",
@@ -42,8 +37,8 @@
         "project": "프로젝트의 것",
         "library": "라이브러리"
       },
-      "openCharacter": "캐릭터 열기",
-      "openCharacterHint": "이 모델의 캐릭터 탭을 엽니다: 모션을 고르고, 그 스켈레톤에 맞춘 모습을 보고 저장합니다",
+      "openMotions": "모션 열기",
+      "openMotionsHint": "이 모델의 탭을 애니메이션 모드로 엽니다: 모션을 고르고, 스켈레톤에 맞춘 모습을 보고, 저장합니다",
       "loopHint": "클립은 끝나면 처음부터 다시 시작합니다. 체크를 해제하면 마지막 포즈에서 멈추고 스크립트로 AnimationFinished를 보냅니다.",
       "playing": "자동 재생",
       "playingHint": "클립은 스스로 재생되며, 뷰포트와 게임 모두에서 재생됩니다. 체크를 해제하면 모델은 “시작 위치 (s)”의 포즈를 유지하며, 스크립트가 재생을 시작할 때까지 기다립니다 (self.anim.resume).",
@@ -62,16 +57,7 @@
       "noGraph": "없음"
     },
     "document": {
-      "tools": "모델 도구",
-      "frame": "화면에 맞추기",
-      "frameHint": "모델 전체를 다시 화면에 맞춥니다",
-      "label": "모델 미리보기",
-      "starting": "엔진을 시작하는 중…",
-      "waiting": "모델을 불러오는 중…",
       "loading": "모션을 읽고 맞추는 중…",
-      "loadingShare": "모델 불러오는 중… {{percent}}",
-      "unsupported": "이 브라우저에는 WebGPU가 없어서 미리보기를 표시할 수 없습니다.",
-      "failed": "이 모델을 불러올 수 없습니다.",
       "origins": {
         "library": "라이브러리",
         "import": "가져오기",
@@ -95,7 +81,11 @@
       "nameHint": "프로젝트의 Animations 폴더에 저장되는 모션 파일의 이름입니다. 이미 있는 이름이면 파일이 다음 번호를 받습니다 (Marche-2).",
       "saveHint": "이 캐릭터가 재생하는 그대로의 이 모션을 프로젝트의 파일로 저장합니다. 그 뒤 씬의 액터나 그래프가 이 파일을 재생할 수 있습니다.",
       "motionCategory": "출처",
-      "motionCategoryHint": "이 출처의 모션만 표시합니다."
+      "motionCategoryHint": "이 출처의 모션만 표시합니다.",
+      "transport": "모션 재생",
+      "time": "{{at}} / {{duration}} s",
+      "restPose": "레스트 포즈",
+      "restPoseHint": "모션을 멈추고 뼈를 레스트 포즈(보통 T 포즈)로 되돌립니다. 스켈레톤 모드에서 정한 그대로입니다."
     },
     "retarget": {
       "settings": "스켈레톤에 맞추기",
@@ -232,8 +222,7 @@
       "profileApplyHint": "다른 스켈레톤용으로 저장된 프로파일을 이 스켈레톤에 적용합니다: 두 스켈레톤이 공통으로 가진 본의 매핑, 제외 설정, 레퍼런스 포즈, 그리고 체인.",
       "profileChoose": "프로파일 선택…",
       "profileSave": "프로파일 저장",
-      "profileSaveHint": "이 보정을 프로젝트(Data/SkeletonProfiles.json)에 저장합니다. 이 스켈레톤들의 모든 모션에 적용됩니다 (⌘S).",
-      "inspector": "설정"
+      "profileSaveHint": "이 보정을 프로젝트(Data/SkeletonProfiles.json)에 저장합니다. 이 스켈레톤들의 모든 모션에 적용됩니다 (⌘S)."
     },
     "graph": {
       "title": "{{state}} — 블렌드 및 노티파이",
@@ -255,52 +244,8 @@
       "sampleAtY": "두 번째 값",
       "sampleAtYHint": "클립이 단독으로 재생되는 두 번째 매개변수의 값."
     },
-    "info": {
-      "name": "이름",
-      "triangles": "삼각형",
-      "vertices": "정점",
-      "draws": "그려진 파트",
-      "imageMemory": "이미지 메모리",
-      "materials": "머티리얼 ({{count}})",
-      "textures": "텍스처 ({{count}})",
-      "size": "{{width}} × {{height}} px",
-      "textureAt": "텍스처 {{rank}}",
-      "editImage": "이미지 편집",
-      "editImageHint": "이미지를 이미지 편집기에서 엽니다. ⌘S를 누르면 이미지를 모델의 원본 파일에 그 형식대로 쓰고, 모델을 다시 컴파일합니다. 컴파일이 끝나면 씬에 이미지가 나타납니다.",
-      "editImageNoSource": "이 모델에는 이미지를 기록할 glTF 원본이 없습니다.",
-      "editImageStale": "컴파일 이후 원본이 바뀌었습니다. 컴파일이 끝날 때까지 기다리거나 모델을 다시 컴파일하세요.",
-      "editImageCompressed": "이 이미지는 그래픽 카드용으로 압축되어 있습니다(KTX2 또는 DDS). 이미지 편집기는 읽지도 쓰지도 못합니다.",
-      "editImageUnknown": "이 이미지는 이미지 편집기가 칠하지 않는 형식이거나, 모델 파일에서 읽을 수 없는 형식입니다. 편집기는 PNG, JPEG, WebP 이미지를 칠할 수 있습니다.",
-      "editImageUnwritable": "이 이미지는 .gltf가 메시와 함께 쓰는 .bin 파일 안에 들어 있습니다. 이를 다시 쓰면 두 파일이 함께 바뀝니다. 칠하려면 모델을 하나의 .glb 파일로 저장하세요.",
-      "slots": {
-        "baseColor": "기본 색상",
-        "normal": "노멀",
-        "metallicRoughness": "금속성과 거칠기",
-        "occlusion": "오클루전",
-        "emissive": "발광"
-      },
-      "skeleton": "스켈레톤",
-      "noSkeleton": "없음",
-      "bones_one": "뼈 {{count}}개",
-      "bones_many": "뼈 {{count, number}}개",
-      "bones_other": "뼈 {{count}}개",
-      "staleSource": "원본 파일이 마지막 컴파일 이후 변경되었습니다. 맵과 이미지를 다시 보려면 다시 컴파일하세요."
-    },
-    "window": {
-      "open": "애니메이션",
-      "title": "{{name}}의 애니메이션",
-      "openHint": "모션을 고르고, 캐릭터에서 재생하고, 스켈레톤에 맞출 수 있는 창을 엽니다."
-    },
     "material": {
-      "alphaModes": {
-        "opaque": "불투명",
-        "mask": "컷아웃",
-        "blend": "블렌드"
-      },
-      "blendAfterSave": "블렌드로 바꾸거나 블렌드에서 빠져나가는 변경은 저장(⌘S) 후에 표시되며, 저장하면 모델이 다시 컴파일됩니다.",
-      "notRecompiled": "{{model}}은(는) 다시 컴파일되지 않았습니다. 머티리얼은 소스에 기록되어 있지만, 씬과 내보낸 게임은 다음 컴파일 전까지 이전 모델을 그대로 유지합니다. ⌘S를 누르면 다시 시도합니다.",
-      "compileNotStarted": "해당 컴파일을 시작하지 못했습니다.",
-      "othersRecompiled": "같은 소스로 만든 다른 모델은 다시 컴파일됩니다."
+      "compileNotStarted": "해당 컴파일을 시작하지 못했습니다."
     }
   }
 }

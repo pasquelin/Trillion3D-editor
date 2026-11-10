@@ -15,7 +15,6 @@ import {
   type GltfMaterial,
 } from '@/runtime/gltfImages'
 import { isGltfPath, openGltf, type GltfFile } from '@/runtime/gltfContainer'
-import { type FileSystem } from '@/vfs/types'
 import { projectFs, useProjectStore } from '@/stores/project'
 import type { Size } from '@/engines/core/geometry'
 import { pictureSizeOf } from '@/features/image/pictureSize'
@@ -47,7 +46,7 @@ export type ModelSourceFacts = {
   materials: readonly { name: string; maps: readonly { slot: MapSlot; image: number }[] }[]
 }
 
-/** The maps the character tab names, in the order it lists them. */
+/** The maps a material may wear, in the order they are listed. */
 const MAP_SLOTS: readonly MapSlot[] = [
   'baseColor',
   'metallicRoughness',
@@ -192,57 +191,10 @@ export async function modelSourceFacts(
   }
 }
 
-/** Few: a source's pictures may weigh more than the rest of the tab together. */
-const SOURCES_KEPT = 3
-
 /** The glTF file a model is compiled from, as its compile settings name it; null for another kind. */
 export async function gltfSourceOf(manifest: string): Promise<string | null> {
   // Imported on the way: the compile's modules arrive with the first call, not with the catalogue.
   const { readModelSettings } = await import('@/features/compile/modelSettings')
   const { source } = await readModelSettings(modelFolderOfManifest(manifest))
   return source && isGltfPath(source) ? source : null
-}
-
-/** The read of a source, shared while it is under way: a tab and its Details ask together. */
-type KnownSource = { modified: number; facts: Promise<ModelSourceFacts | null> }
-
-/** What the last sources read said, oldest first, by project. */
-const known = new WeakMap<FileSystem, Map<string, KnownSource>>()
-
-/**
- * What the source a model was compiled from says of it, when that source is known and read. The
- * compile keeps images and maps by number only, so their names and pictures are read here. Read
- * again only once the file has changed.
- */
-export async function readModelSource(manifest: string): Promise<ModelSourceFacts | null> {
-  const source = await gltfSourceOf(manifest).catch(() => null)
-  if (!source) return null
-  const fs = projectFs()
-  const [stamp, compiled] = await Promise.all([
-    fs.stat(source).catch(() => null),
-    fs.stat(manifest).catch(() => null),
-  ])
-  if (!stamp) return null
-  const stale = compiled !== null && stamp.modified > compiled.modified
-  const files = known.get(fs) ?? new Map<string, KnownSource>()
-  known.set(fs, files)
-  const keep = (entry: KnownSource) => {
-    files.delete(source)
-    files.set(source, entry)
-    for (const oldest of files.keys()) if (files.size > SOURCES_KEPT) files.delete(oldest)
-    return entry.facts
-  }
-  const held = files.get(source)
-  const facts = await keep(
-    held?.modified === stamp.modified
-      ? held
-      : {
-          modified: stamp.modified,
-          facts: fs
-            .read(source)
-            .catch(() => null)
-            .then(bytes => (bytes ? modelSourceFacts(bytes, source) : null)),
-        },
-  )
-  return facts && stale ? { ...facts, stale } : facts
 }

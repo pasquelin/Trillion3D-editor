@@ -22,6 +22,33 @@ export function actorsById(level: Level): ReadonlyMap<string, Actor> {
 export const childrenOf = (level: Level, parentId: string | null): Actor[] =>
   level.actors.filter(actor => actor.parentId === parentId)
 
+/** A stretch of a skeleton: a bone towards one of its child bones, or alone (`null`) at a leaf. */
+type BoneLink = { bone: Actor; child: Actor | null }
+
+const boneLinks = new WeakMap<readonly Actor[], readonly BoneLink[]>()
+
+/**
+ * The stretches of the level's skeleton, bone by bone — one per child bone, the hips towards the
+ * spine and both legs, one alone for a bone with none —: what the view draws of it and what a
+ * click on it is measured against. Built once per actor list.
+ */
+export function boneLinksOf(level: Level): readonly BoneLink[] {
+  return cachedOn(boneLinks, level.actors, () => {
+    const bones = level.actors.filter(actor => actor.kind === 'bone')
+    const under = new Map<string, Actor[]>()
+    for (const bone of bones) {
+      if (!bone.parentId) continue
+      const list = under.get(bone.parentId)
+      if (list) list.push(bone)
+      else under.set(bone.parentId, [bone])
+    }
+    return bones.flatMap((bone): BoneLink[] => {
+      const children = under.get(bone.id)
+      return children ? children.map(child => ({ bone, child })) : [{ bone, child: null }]
+    })
+  })
+}
+
 /** `id` and everything under it, parents first. */
 export function subtreeIds(level: Level, id: string): string[] {
   const ids = [id]

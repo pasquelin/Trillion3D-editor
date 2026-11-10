@@ -22,8 +22,8 @@ import { writeLog } from '@/stores/editor'
 import { isRecord, messageOf } from '@shared/guards'
 import { orElse } from '@shared/promises'
 import { MODELS } from '@shared/domain/asset'
-import { characterPreviewFor, useCharacterView } from '../characterDocs'
-import type { MotionSource } from '../characterPreview'
+import { modelMotionFor, useCharacterView, useRigged } from '../characterDocs'
+import type { MotionSource } from '../modelMotion'
 import { motionSourceInput, sourceKey } from '../motionSource'
 
 /** The three places a motion is chosen from, as ADS's picker, and another compiled model. */
@@ -48,7 +48,8 @@ const ORIGIN_PANEL = 'character-motions-panel'
  * The motions to try, always in sight beside the character: one click plays one. A model with no
  * skeleton is offered its own clips, and nowhere else to look.
  */
-export function CharacterMotionPicker({ path, rigged }: { path: string; rigged: boolean }) {
+export function CharacterMotionPicker({ path }: { path: string }) {
+  const rigged = useRigged(path)
   const { t } = useTranslation()
   const [origin, setOrigin] = useState<Origin>('library')
   const shown = rigged ? origin : 'library'
@@ -222,8 +223,8 @@ function FromModel({ path }: { path: string }) {
   useEffect(() => {
     if (!model) return setClips([])
     let live = true
-    characterPreviewFor(path)
-      .then(preview => preview.otherClips(model))
+    modelMotionFor(path)
+      .then(motion => motion.otherClips(model))
       .then(found => live && setClips(found))
       .catch(error => {
         writeLog('warning', 'character', messageOf(error))

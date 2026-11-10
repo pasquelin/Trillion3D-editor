@@ -23,13 +23,14 @@ import type { Actor } from '@/model/level'
 import { samePosesAside } from '@/model/sameButPose'
 import { currentOverrides } from '@/stores/bindings'
 import { KIND_ICON } from '@/features/content/kindStyle'
-import { editsModel, useLevelStore } from '@/stores/level'
+import { editsModel, editsModelFile, useLevelStore } from '@/stores/level'
 import { useTreeFolds } from '@/stores/treeFolds'
 import { useEditorStore } from '@/stores/editor'
 import { useActorClipboard } from '@/features/level/clipboardActions'
 import { LEVEL_ORDER, nameTitleSort, outlinerColumns, useOutlinerColumns } from './outlinerColumns'
 import { outlinerMenuRows } from './outlinerMenu'
 import { useOutlinerJump, useSearchHighlight } from './outlinerFind'
+import { modeShows } from '@/features/viewport/documentModes'
 import { keeps, narrows, useOutlinerView } from './outlinerView'
 import { OutlinerFilterMenu } from './OutlinerViewMenus'
 import { movementLocked } from '@/model/axisLocks'
@@ -70,6 +71,8 @@ function OutlinerTree() {
   const [menuFor, setMenuFor] = useState<string | null>(null)
   const view = useOutlinerView()
   const isolation = useEditorStore(state => state.isolation)
+  const mode = useEditorStore(state => state.mode)
+  const modelFile = useLevelStore(editsModelFile)
   const holder = useRef<HTMLDivElement>(null)
   // The optional columns turned on in the filter menu, as many as the panel's width leaves the
   // name its room for. The head stays while any is on: one a narrow panel gives up is still on.
@@ -99,15 +102,23 @@ function OutlinerTree() {
   )
   // Read by the filter alone: « Only Selected » follows the selection, nothing else does.
   const selectedForFilter = view.selectedOnly ? selection : NO_IDS
+  const byMode = useMemo(() => modeShows(mode, modelFile), [mode, modelFile])
+  // The mode leaves some of the model out: its tree is a part of the level's order.
+  const modeNarrows = byMode !== null && actors.some(actor => !byMode(actor))
   const shownItems = useMemo(() => {
     const picked = new Set(selectedForFilter)
-    const kept = narrows(view) ? (actor: Actor) => keeps(view, actor, picked, isolation) : null
+    const filtered = narrows(view) ? (actor: Actor) => keeps(view, actor, picked, isolation) : null
+    const kept =
+      byMode && filtered ? (actor: Actor) => byMode(actor) && filtered(actor) : (byMode ?? filtered)
     return filteredItems(items, collection, language, kept)
-  }, [collection, items, language, view, selectedForFilter, isolation])
+  }, [collection, items, language, view, selectedForFilter, isolation, byMode])
   // A place between two rows is a place in the level's order: in a filtered or sorted list the
   // neighbours on screen are not the actor's neighbours, so only dropping ONTO a row is offered.
   const inOrder =
-    collection.sort === LEVEL_ORDER && collection.search.trim() === '' && !narrows(view)
+    collection.sort === LEVEL_ORDER &&
+    collection.search.trim() === '' &&
+    !narrows(view) &&
+    !modeNarrows
   useSearchHighlight(holder, collection.search.trim(), language)
   useOutlinerJump(holder, shownItems, expandedIds, setExpandedIds)
 

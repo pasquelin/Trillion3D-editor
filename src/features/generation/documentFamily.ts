@@ -11,7 +11,6 @@ import { useGeneration } from '@/stores/generation'
 const FAMILY_OF_DOCUMENT: Partial<Record<DocumentKind, ModelFamily>> = {
   level: '3d',
   levelSequence: '3d',
-  character: '3d',
   material: 'texture',
   image: 'image',
   gui: 'image',

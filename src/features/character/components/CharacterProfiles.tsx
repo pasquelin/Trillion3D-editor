@@ -15,8 +15,9 @@ import type { RetargetMappingSide } from '../retargetMappingSide'
 const NOTHING = ''
 
 /**
- * The skeleton profiles of a character's tab — what AI Desktop Studio files when its transfer is
- * applied (`confirmedProfiles`), saved here by hand since the tab applies nothing on its own: the
+ * The skeleton profiles of a model's Animation mode — what AI Desktop Studio files when its
+ * transfer is applied (`confirmedProfiles`), saved here by hand since the mode applies nothing on
+ * its own: the
  * corrections above, kept by skeleton in the project for every motion of that rig, in play and in
  * the exported game. A profile saved for another rig is laid on a side for the bones they share.
  */

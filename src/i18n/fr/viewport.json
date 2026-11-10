@@ -4,15 +4,23 @@
     "calibrating": "Première ouverture : le moteur mesure le GPU (quelques secondes, une seule fois)",
     "noWebgpu": "Ce navigateur n’a pas WebGPU. Ouvrez l’éditeur dans Chrome, Edge ou Safari récents.",
     "failed": "Le moteur n’a pas pu démarrer dans cette vue : le journal de sortie dit pourquoi.",
-    "mode": "Mode de l’éditeur : sélectionner et déplacer les acteurs, ou sculpter et peindre le paysage",
+    "mode": "Mode de l’éditeur : ce que la colonne d’outils et les panneaux travaillent dans l’onglet en face",
     "editorModes": {
       "select": "Mode sélection",
       "landscape": "Paysage",
-      "foliage": "Feuillage"
+      "foliage": "Feuillage",
+      "mesh": "Maillage",
+      "skeleton": "Squelette",
+      "animation": "Animation",
+      "sculpt": "Sculpture"
     },
     "editorModeHints": {
       "select": "Choisir et déplacer les acteurs de la scène",
-      "foliage": "Peindre, effacer et choisir le feuillage au pinceau"
+      "foliage": "Peindre, effacer et choisir le feuillage au pinceau",
+      "mesh": "Choisir et déplacer les objets du modèle, leurs matériaux et leurs formes",
+      "skeleton": "Les os du modèle : leur arbre et leur pose de repos",
+      "animation": "Jouer les mouvements sur le modèle et les adapter à son squelette",
+      "sculpt": "Modeler la surface du modèle au pinceau"
     },
     "modeName": "Mode de l’éditeur",
     "modeSection": "{{mode}} · {{section}}",

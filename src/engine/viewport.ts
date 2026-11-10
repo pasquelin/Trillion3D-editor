@@ -10,6 +10,9 @@ import type {
 } from 'trillion3d'
 import type { AxisLock } from '@/model/axisLocks'
 import type { DisplayMode } from '@/features/viewport/displayModes'
+import { modeShows, showsBones } from '@/features/viewport/documentModes'
+import { boneAt, type BoneOnScreen } from './bonePicking'
+import { boneLinksOf } from '@/model/hierarchy'
 import type { GameMode } from '@/model/gameMode'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
 import { hungTransform } from '@/model/pawnParts'
@@ -33,9 +36,11 @@ import {
   boxBetween,
   extendsSelection,
   idsTouching,
+  onScreen,
   wasClick,
   withinClick,
   type ActorExtent,
+  type CameraView,
   type Point,
   type ScreenBody,
   type ScreenBox,
@@ -110,6 +115,10 @@ export type ViewportEvents = {
   watchFiles(listen: (path: string, exact: boolean) => void): () => void
   /** The view is a pawn's own tab: its root stands where its Player Start will (`rigAidsOf`). */
   pawn: boolean
+  /** The view is a model's own tab: what a click picks follows its mode (`modeShows`). */
+  model: boolean
+  /** The level document the view shows (`stores/level`): what tells one tab's view from another's. */
+  document: string
 }
 
 const round = (value: number) => Math.round(value * 10000) / 10000
@@ -502,15 +511,28 @@ export function createViewport(
   }
   /** Picks under a point of the canvas, read in the pane's rectangle through its eye. */
   const pickAt = async (pane: PaneSurface, x: number, y: number, additive: boolean) => {
+    const mode = useEditorStore.getState().mode
+    // A model's skeleton and motions pick its bones, which no ray meets: by the screen instead.
+    if (events.model && showsBones(mode)) {
+      events.onPick(
+        boneAt(bonesOnScreen(pane), { x: x - (pane.rect?.x ?? 0), y: y - (pane.rect?.y ?? 0) }),
+        additive,
+      )
+      return
+    }
     // The point stays the canvas's: the engine reads it in the pane's rectangle itself.
     const ray = engine.canvasRay(pane.camera(), canvas, { x, y }, undefined, pane.rect ?? undefined)
     const hit = await world.raycast(ray, { objects: [root], skip: markerOutlines(root) })
-    events.onPick(hit ? actorIdOf(hit.object) : null, additive)
+    const id = hit ? actorIdOf(hit.object) : null
+    // A model's mesh lists its parts alone: a bone there is no pick.
+    const shows = modeShows(mode, events.model)
+    const actor = id ? levelSync.actorOf(id) : null
+    events.onPick(actor && (!shows || shows(actor)) ? id : null, additive)
   }
 
   // —— The marquee: AI Desktop Studio's rectangle selection (`SceneRendererMarquee.ts`) ——
   /** What the level shows, for the marquee: its actors, a group by its origin alone. */
-  let shown: { id: string; group: boolean }[] = []
+  let shown: { id: string; atOrigin: boolean }[] = []
   let marquee: {
     /** The pane it was drawn in: a hand that ends up in another is still selecting in this one. */
     pane: PaneSurface
@@ -557,10 +579,10 @@ export function createViewport(
       ctrlKey: event.ctrlKey && !ctrlSpent,
     })
 
-  /** Every shown actor as a pane's camera sees it — its world box, or its origin for a group. */
-  const screenBodies = ({ camera: eye, rect }: PaneSurface): ScreenBody[] => {
+  /** How a pane's camera sees the world: what a point is projected on its rectangle by. */
+  const paneView = ({ camera: eye, rect }: PaneSurface): CameraView => {
     const camera = eye()
-    const view = {
+    return {
       ...cameraPoseOf(camera),
       fov: camera.fov,
       near: camera.near,
@@ -571,11 +593,39 @@ export function createViewport(
       width: rect?.width ?? canvas.clientWidth,
       height: rect?.height ?? canvas.clientHeight,
     }
+  }
+
+  /** The skeleton's stretches as a pane sees them: each bone's joint and its child's. */
+  const bonesOnScreen = (pane: PaneSurface): BoneOnScreen[] => {
+    if (!synced) return []
+    const view = paneView(pane)
+    /** Where a bone's joint lands on the pane; null for one hidden — its eye shut or a parent's,
+     *  out of an isolation —, which is no pick, or behind the eye. */
+    const jointOf = (bone: Actor): Point | null => {
+      const node = levelSync.objectOf(bone.id)
+      return node && drawnInView(node)
+        ? onScreen(node.getWorldPosition(engine.math.vector3()), view)
+        : null
+    }
+    return boneLinksOf(synced).flatMap(({ bone, child }) => {
+      const head = jointOf(bone)
+      return head ? [{ id: bone.id, head, tail: child && jointOf(child) }] : []
+    })
+  }
+
+  /** Every shown actor as a pane's camera sees it — its world box, or its origin for a group or a
+   *  bone. */
+  const screenBodies = (pane: PaneSurface): ScreenBody[] => {
+    const view = paneView(pane)
     const extents: ActorExtent[] = []
-    for (const { id, group } of shown) {
+    // A model's tab takes what its mode lists: its bones, or its parts.
+    const shows = modeShows(useEditorStore.getState().mode, events.model)
+    for (const { id, atOrigin } of shown) {
+      const actor = levelSync.actorOf(id)
+      if (shows && actor && !shows(actor)) continue
       const object = levelSync.objectOf(id)
       if (!object?.visible) continue
-      const bounds = group ? null : engine.math.box3().setFromObject(object)
+      const bounds = atOrigin ? null : engine.math.box3().setFromObject(object)
       const at = object.matrixWorld.elements
       extents.push({
         id,
@@ -1029,7 +1079,8 @@ export function createViewport(
     lightMarkers.dress(level, levelSync.objectOf)
     shown = level.actors
       .filter(actor => actor.visible)
-      .map(actor => ({ id: actor.id, group: actor.kind === 'group' }))
+      // A group and a bone stand at their origin: their box would be their children's.
+      .map(actor => ({ id: actor.id, atOrigin: actor.kind === 'group' || actor.kind === 'bone' }))
     display.refresh()
     for (const view of worldViews) view.sync(level)
     const aids = rigAidsOf(level, placed, world.controls, gameMode, events.pawn)
@@ -1197,6 +1248,11 @@ export function createViewport(
       return moves
     },
     objectOf: (id: string): Object3D | null => levelSync.objectOf(id) ?? spawned.get(id) ?? null,
+    drawnInView,
+    /** The group the document's actors hang under: a model's tree, which its motions play on. */
+    root,
+    /** The level document it shows. */
+    document: events.document,
     /**
      * An actor that is in no scene file, built in the view while a sequence that carries it is
      * previewed: a spawnable stands in the editor's world only then.
@@ -1360,7 +1416,16 @@ export function createViewport(
     frame(ids: readonly string[]) {
       const box = engine.math.box3()
       const objects = ids.length ? ids.map(id => levelSync.objectOf(id)) : [root]
-      for (const object of objects) if (object) box.union(engine.math.box3().setFromObject(object))
+      for (const object of objects) {
+        if (!object) continue
+        const own = engine.math.box3().setFromObject(object)
+        // A node picked that draws nothing — a bone, an empty group — is framed on where it stands.
+        if (own.isEmpty() && ids.length)
+          own
+            .expandByPoint(object.getWorldPosition(engine.math.vector3()))
+            .expandByScalar(EMPTY_FRAME)
+        box.union(own)
+      }
       if (box.isEmpty()) return
       const seen = projection.pose()
       const direction = framingSideOf(seen.position, seen.target)
@@ -1420,6 +1485,8 @@ export function createViewport(
 
 export type Viewport = ReturnType<typeof createViewport>
 
+/** How far round a node that draws nothing a frame on it reaches, in metres. */
+const EMPTY_FRAME = 0.25
 const GRID_HALF = 50
 const GRID_MAJOR = 10
 

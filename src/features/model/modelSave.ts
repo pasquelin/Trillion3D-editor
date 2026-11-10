@@ -15,10 +15,13 @@ import {
   editedPieceFile,
   levelDocumentState,
   markLevelDocumentSaved,
+  isDocumentDirty,
   modelDocumentKey,
   useLevelStore,
 } from '@/stores/level'
 import { writeLog } from '@/stores/editor'
+import { saveProfiles } from '@/features/character/characterMapping'
+import { profileEdits } from '@/features/character/profileEdits'
 import { sourceNodeOf, writtenNodes, writingModel } from './modelScene'
 import { noProject } from '@/stores/project'
 import { projectFileBytes } from '@/vfs/projectUrls'
@@ -115,6 +118,12 @@ const SAVE: ActionDef = defineAction({
     const state = levelDocumentState(key)
     if (!state?.level) throw new Error(`${file} is not open as a scene: model.open opens it`)
     const { level } = state
+    // The retarget corrections its Animation mode made: unsaved work of its tab, filed with it.
+    const profiled = profileEdits.isDirty(file)
+    const profiles = profiled ? await saveProfiles(file) : undefined
+    // Corrections alone write no model and recompile nothing.
+    if (profiled && !isDocumentDirty(useLevelStore.getState(), key))
+      return { path: file, compiles: [], leftOut: [], profiles }
     const mark = markOf(state.history)
     const result = await withProgress(`${i18n.t('actions.model.save')} · ${basename(file)}`, () =>
       saveIn(file, level),
@@ -132,7 +141,7 @@ const SAVE: ActionDef = defineAction({
         'model',
         i18n.t('documents.model.leftOut', { path: file, names: leftOut.join(', ') }),
       )
-    return { ...result, leftOut }
+    return { ...result, leftOut, ...(profiles ? { profiles } : {}) }
   },
 })
 

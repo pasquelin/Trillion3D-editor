@@ -22,7 +22,8 @@
     "generator": "Generazione",
     "library": "Libreria",
     "layers": "Livelli",
-    "text": "Testo"
+    "text": "Testo",
+    "motions": "Movimenti"
   },
   "place": {
     "category": "Categoria",

@@ -11,12 +11,7 @@
       "aligned": "First turn a bone: the limbs already point as the other skeleton’s do.",
       "allMapped": "First unlock a role with no bone: the names have nothing left to give the others.",
       "corrected": "First correct a pairing, a reference pose or a chain above.",
-      "otherProfile": "First save the profile of another skeleton.",
-      "nothingToPlay": "This model has no skeleton and no animation: it has nothing to play.",
-      "modelShown": "Wait for the model to show in the view.",
-      "materialSource": "This material has no place of its own in this model’s glTF source file, or that file has changed since the last compile: a change could not be saved.",
-      "maskFirst": "Choose the “Cutout” transparency first.",
-      "blendFirst": "Choose the “Blend” transparency first."
+      "otherProfile": "First save the profile of another skeleton."
     },
     "notifies": {
       "title": "Events",
@@ -42,8 +37,8 @@
         "project": "The project’s",
         "library": "Library"
       },
-      "openCharacter": "Open the character",
-      "openCharacterHint": "Opens this model’s Character tab: choose a motion, see it fitted to its skeleton and save it",
+      "openMotions": "Open its motions",
+      "openMotionsHint": "Opens this model’s tab in its Animation mode: choose a motion, see it fitted to its skeleton and save it",
       "loopHint": "The clip starts over once it ends. Unchecked, it stops on its last pose and sends AnimationFinished to the scripts.",
       "playing": "Autoplay",
       "playingHint": "The clip plays by itself, in the viewport and in the game. Unchecked, the model holds the pose at « Start (s) » until a script sets it going (self.anim.resume).",
@@ -62,16 +57,7 @@
       "noGraph": "None"
     },
     "document": {
-      "tools": "Model tools",
-      "frame": "Frame",
-      "frameHint": "Brings the whole model back into view",
-      "label": "Model preview",
-      "starting": "Starting the engine…",
-      "waiting": "Loading the model…",
       "loading": "Reading and fitting the motion…",
-      "loadingShare": "Loading the model… {{percent}}",
-      "unsupported": "This browser has no WebGPU: the preview cannot be shown.",
-      "failed": "This model could not be loaded.",
       "origins": {
         "library": "Library",
         "import": "Import",
@@ -95,7 +81,11 @@
       "nameHint": "The name of the file written to the project’s Animations folder; if it is taken, the file takes the next one (Walk-2).",
       "saveHint": "Writes this motion, as this character plays it, to a file of the project: a level’s actor or a graph can then play it.",
       "motionCategory": "Origin",
-      "motionCategoryHint": "Shows only the motions from this origin."
+      "motionCategoryHint": "Shows only the motions from this origin.",
+      "transport": "Motion playback",
+      "time": "{{at}} / {{duration}} s",
+      "restPose": "Rest pose",
+      "restPoseHint": "Stops the motion and puts the bones back in their rest pose (often a T-pose), as the Skeleton mode sets it."
     },
     "retarget": {
       "settings": "Fitting to the skeleton",
@@ -232,8 +222,7 @@
       "profileApplyHint": "Lays on this skeleton a profile saved for another: the pairings, left-out bones and reference pose of the bones they share, and its chains.",
       "profileChoose": "Choose a profile…",
       "profileSave": "Save the profile",
-      "profileSaveHint": "Saves these corrections in the project (Data/SkeletonProfiles.json), for every motion of these skeletons (⌘S).",
-      "inspector": "Settings"
+      "profileSaveHint": "Saves these corrections in the project (Data/SkeletonProfiles.json), for every motion of these skeletons (⌘S)."
     },
     "graph": {
       "title": "{{state}} — blend and markers",
@@ -255,52 +244,8 @@
       "sampleAtY": "Second value",
       "sampleAtYHint": "The second parameter’s value where this clip plays alone."
     },
-    "info": {
-      "name": "Name",
-      "triangles": "Triangles",
-      "vertices": "Vertices",
-      "draws": "Drawn parts",
-      "imageMemory": "Image memory",
-      "materials": "Materials ({{count}})",
-      "textures": "Textures ({{count}})",
-      "size": "{{width}} × {{height}} px",
-      "textureAt": "Texture {{rank}}",
-      "editImage": "Edit image",
-      "editImageHint": "Opens the image in the image editor. ⌘S writes it into the model’s source file, in its own format, then compiles the model again: the scene shows it once the compile is done.",
-      "editImageNoSource": "This model has no glTF source to write the image into.",
-      "editImageStale": "The source changed since the compile: wait for the compile to finish, or compile the model again.",
-      "editImageCompressed": "This image is compressed for the graphics card (KTX2 or DDS): the image editor can neither read nor write it.",
-      "editImageUnknown": "This image is of a format the image editor does not paint, or cannot be read from the model file: it paints PNG, JPEG and WebP.",
-      "editImageUnwritable": "This image lies in a .bin file the .gltf shares with its meshes: rewriting it would change both files together. Save the model as a single .glb to paint it.",
-      "slots": {
-        "baseColor": "Base color",
-        "normal": "Normals",
-        "metallicRoughness": "Metal and roughness",
-        "occlusion": "Occlusion",
-        "emissive": "Emission"
-      },
-      "skeleton": "Skeleton",
-      "noSkeleton": "None",
-      "bones_one": "{{count}} bone",
-      "bones_many": "{{count, number}} bones",
-      "bones_other": "{{count}} bones",
-      "staleSource": "The source file has changed since the last compile: recompile to see its maps and images again."
-    },
-    "window": {
-      "open": "Animation",
-      "title": "Animation of {{name}}",
-      "openHint": "Opens the window where you choose a motion, play it on the character and adapt it to its skeleton."
-    },
     "material": {
-      "alphaModes": {
-        "opaque": "Opaque",
-        "mask": "Cutout",
-        "blend": "Blend"
-      },
-      "blendAfterSave": "A move into or out of Blend shows after saving (⌘S), which recompiles the model.",
-      "notRecompiled": "{{model}} was not compiled again: its materials are written into its source, but the scene and exported games keep the old model until its next compile. ⌘S tries again.",
-      "compileNotStarted": "Its compile could not start.",
-      "othersRecompiled": "The other models made from that source are compiled again."
+      "compileNotStarted": "Its compile could not start."
     }
   }
 }

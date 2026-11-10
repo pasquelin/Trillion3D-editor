@@ -371,8 +371,9 @@ bibliothèque de l'éditeur (`'TurnLeft'`), adapté au squelette du modèle.
 Les options de `play` : `loop` (vrai par défaut), `rate` (0 à 4), `start` (en secondes), `fade`.
 
 Les évènements (les notifies) d'une animation seule se posent dans ses Détails, ceux d'un
-état de graphe dans son éditeur (« mélange et marqueurs »), ceux d'un mouvement du projet sur la
-frise de l'onglet Personnage, qui les enregistre dans son fichier (`character.addNotify`) : quand
+état de graphe dans son éditeur (« mélange et marqueurs »), ceux d'un mouvement du projet dans la
+section Évènements du mode Animation d'un modèle, qui les enregistre dans son fichier
+(`character.addNotify`) : quand
 le clip passe l'instant — joué seul, par un graphe, par un bloc d'une séquence ou par
 `self.anim.play` —, le jeu envoie l'évènement sous son nom, et `AnimationEvent` avec
 `{ actor, clip | state, event }`. Un clip qui ne boucle pas envoie `AnimationFinished` à sa fin.

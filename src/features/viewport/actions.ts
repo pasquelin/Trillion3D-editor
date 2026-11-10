@@ -11,6 +11,8 @@ import { useLevelStore } from '@/stores/level'
 import { kindSnap, masterSnap, SNAP_KINDS, type SnapState } from './snapping'
 import { DISPLAY_GAPS, DisplayMode } from './displayModes'
 import { noViewport } from './viewActions'
+import { modelModeKeeps } from './viewportToolFacts'
+import { frontKind } from '@/features/shell/documents'
 
 /** The level viewport: what an agent looks through and points with. */
 
@@ -143,7 +145,7 @@ export const VIEWPORT_ACTIONS: ActionDef[] = [
     name: 'viewport.setTool',
     title: 'actions.viewport.setTool',
     description:
-      'Sets the transform handles: mode select (no handle) / translate / rotate / scale, space world/local, grid on/off, and snapping. snapping is the master switch (off keeps which snaps were on; on with none on turns all four on); snaps turns the surface, translate, rotate and scale snaps on or off one by one (turning one on while the master is off makes it the only one) — surface lays what a move carries on the first surface below it (viewport.setSurfaceSnap sets how); snapSteps sets how coarse the three others are: metres, degrees, scale ratio.',
+      "Sets the transform handles: mode select (no handle) / translate / rotate / scale (a model's Animation and Sculpt modes refuse the handles their tool column hides), space world/local, grid on/off, and snapping. snapping is the master switch (off keeps which snaps were on; on with none on turns all four on); snaps turns the surface, translate, rotate and scale snaps on or off one by one (turning one on while the master is off makes it the only one) — surface lays what a move carries on the first surface below it (viewport.setSurfaceSnap sets how); snapSteps sets how coarse the three others are: metres, degrees, scale ratio.",
     input: z.object({
       mode: z.enum(['select', 'translate', 'rotate', 'scale']).optional(),
       space: z.enum(['world', 'local']).optional(),
@@ -168,6 +170,13 @@ export const VIEWPORT_ACTIONS: ActionDef[] = [
     risk: 'read',
     run: ({ mode, space, snapping, snaps, snapSteps, grid }) => {
       const state = useEditorStore.getState()
+      // A model's mode keeps the handles its column shows: no other is ever in hand. Select, no
+      // handle, is where one it hides falls back to.
+      const handle = mode !== undefined && mode !== 'select'
+      if (handle && frontKind() === 'model' && !modelModeKeeps(state.mode, mode))
+        throw new Error(
+          `A model's ${state.mode} mode has no ${mode} handle: its Skeleton mode moves and turns bones`,
+        )
       let snap: SnapState = snapping === undefined ? state : masterSnap(state, snapping)
       for (const kind of SNAP_KINDS) {
         const on = snaps?.[kind]

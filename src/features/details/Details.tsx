@@ -34,8 +34,10 @@ import { TransformSection } from './TransformSection'
  * name, field and two end buttons no longer fit, and the panel must never scroll sideways.
  *
  * `above` is what a file in front says over the actor it leaves editable: a sequence's settings.
+ * `alone`, it says it without the actor under it: a mode whose edits are not the actor's (a model's
+ * Animation mode, where a motion poses the bones).
  */
-export function Details({ above }: { above?: ReactNode }) {
+export function Details({ above, alone = false }: { above?: ReactNode; alone?: boolean }) {
   const { t } = useTranslation()
   const selection = useLevelStore(state => state.selection)
   const lockedAxes = useLevelStore(state => state.lockedAxes)
@@ -51,7 +53,7 @@ export function Details({ above }: { above?: ReactNode }) {
   const hasLevel = useLevelStore(state => state.level !== null)
   const model = useLevelStore(editsModelFile)
 
-  const picked = actor && steady
+  const picked = !alone && actor && steady
   // Nothing picked: the scene itself is what stands in front.
   if (!picked && !above) {
     if (!hasLevel)
@@ -71,7 +73,7 @@ export function Details({ above }: { above?: ReactNode }) {
     <DetailsSearchFrame favourites={Boolean(picked)}>
       <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
         {above}
-        {actor && steady && (
+        {!alone && actor && steady && (
           <FavouriteScopeContext value={favourites}>
             <DetailsTargetsContext value={targets}>
               <DropAimContext value={aimAtTargets}>

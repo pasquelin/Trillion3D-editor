@@ -4,15 +4,23 @@
     "calibrating": "Primera visita: el motor mide la GPU (unos segundos, una sola vez)",
     "noWebgpu": "Este navegador no tiene WebGPU. Abre el editor en una versión reciente de Chrome, Edge o Safari.",
     "failed": "El motor no ha podido arrancar en esta vista: el Registro de salida dice por qué.",
-    "mode": "Modo del editor: seleccionar y mover los actores, o esculpir y pintar el paisaje",
+    "mode": "Modo del editor: lo que la columna de herramientas y los paneles trabajan en la pestaña activa",
     "editorModes": {
       "select": "Modo de selección",
       "landscape": "Paisaje",
-      "foliage": "Follaje"
+      "foliage": "Follaje",
+      "mesh": "Malla",
+      "skeleton": "Esqueleto",
+      "animation": "Animación",
+      "sculpt": "Escultura"
     },
     "editorModeHints": {
       "select": "Elegir y mover los actores de la escena",
-      "foliage": "Pintar, borrar y elegir follaje con el pincel"
+      "foliage": "Pintar, borrar y elegir follaje con el pincel",
+      "mesh": "Elegir y mover los objetos del modelo, sus materiales y sus formas",
+      "skeleton": "Los huesos del modelo: su árbol y su pose de reposo",
+      "animation": "Reproducir los movimientos en el modelo y adaptarlos a su esqueleto",
+      "sculpt": "Esculpir la superficie del modelo con un pincel"
     },
     "modeName": "Modo del editor",
     "modeSection": "{{mode}} · {{section}}",

@@ -43,7 +43,7 @@ type ParkedDocument = { state: DocumentState; saved: Level | null }
  * pawn beside it (`model:<path>`, `pawn:<path>`) —; the others wait `parked`, each with its own
  * history (`showLevelDocument`).
  */
-type LevelState = DocumentState & { parked: Readonly<Record<string, ParkedDocument>> }
+export type LevelState = DocumentState & { parked: Readonly<Record<string, ParkedDocument>> }
 
 let openings = 0
 
@@ -132,7 +132,10 @@ export const editsModel = (state: LevelState): boolean => state.document !== SCE
  * Whether the document edited is a glTF model's: groups and meshes wearing the file's materials
  * are all its file holds, where a pawn carries cameras, scripts and bodies too.
  */
-export const editsModelFile = (state: LevelState): boolean => pieceOf(state.document) === 'model'
+export const editsModelFile = (state: LevelState): boolean => isModelDocument(state.document)
+
+/** Whether level document `key` is a model's open as a scene. */
+export const isModelDocument = (key: string): boolean => pieceOf(key) === 'model'
 
 /** Whether level document `key` is a pawn's. */
 export const isPawnDocument = (key: string): boolean => pieceOf(key) === 'pawn'

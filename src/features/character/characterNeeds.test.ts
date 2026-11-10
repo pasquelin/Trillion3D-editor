@@ -4,7 +4,7 @@ import { libraryBones } from '@/runtime/animation/motion-fixtures'
 import { detectedProfile } from '@/runtime/animation/retargetProfile'
 import { i18n } from '@/i18n/i18n'
 import { FIELD_DISABLED } from '@/components/fieldDisabled'
-import type { MotionSource } from './characterPreview'
+import type { MotionSource } from './modelMotion'
 import {
   alignPoseWaitsOn,
   autoMapWaitsOn,

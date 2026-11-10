@@ -4,15 +4,23 @@
     "calibrating": "Lần mở đầu tiên: engine đo GPU (vài giây, chỉ một lần)",
     "noWebgpu": "Trình duyệt này không có WebGPU. Hãy mở trình chỉnh sửa trong Chrome, Edge hoặc Safari phiên bản mới.",
     "failed": "Engine không thể khởi động trong khung nhìn này: Nhật ký đầu ra cho biết lý do.",
-    "mode": "Chế độ trình chỉnh sửa: chọn và di chuyển actor, hoặc điêu khắc và vẽ cảnh quan",
+    "mode": "Chế độ trình chỉnh sửa: thứ mà cột công cụ và các bảng đang làm việc trên tab ở phía trước",
     "editorModes": {
       "select": "Chế độ chọn",
       "landscape": "Cảnh quan",
-      "foliage": "Thảm thực vật"
+      "foliage": "Thảm thực vật",
+      "mesh": "Lưới",
+      "skeleton": "Bộ xương",
+      "animation": "Hoạt ảnh",
+      "sculpt": "Điêu khắc"
     },
     "editorModeHints": {
       "select": "Chọn và di chuyển các actor trong cảnh",
-      "foliage": "Vẽ, xóa và chọn thảm thực vật bằng cọ"
+      "foliage": "Vẽ, xóa và chọn thảm thực vật bằng cọ",
+      "mesh": "Chọn và di chuyển các đối tượng của mô hình, vật liệu và hình dạng của chúng",
+      "skeleton": "Các xương của mô hình: cây xương và tư thế nghỉ của chúng",
+      "animation": "Chạy các chuyển động trên mô hình và điều chỉnh chúng theo bộ xương của nó",
+      "sculpt": "Điêu khắc bề mặt của mô hình bằng cọ"
     },
     "modeName": "Chế độ trình chỉnh sửa",
     "modeSection": "{{mode}} · {{section}}",

@@ -2,9 +2,8 @@
 import '@/testing/setup-fixtures'
 import { createDockview } from 'dockview-react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { patchView, useCharacterViews } from '@/features/character/characterDocs'
 import { documentId, openDocument, setDocumentsApi } from '../documents'
-import { tabMenuPress, tabMenuRows } from '@/testing/tabMenu-fixtures'
+import { tabMenuRows } from '@/testing/tabMenu-fixtures'
 
 const { deleteEntries } = vi.hoisted(() => ({ deleteEntries: vi.fn() }))
 
@@ -20,44 +19,13 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 }
 
-const MANIFEST = 'Models/Hero/native/full/manifest.json'
-const TAB = documentId('character', MANIFEST)
-
-const hasAnimationRow = () => tabMenuRows(TAB).some(one => 'key' in one && one.key === 'animation')
-
 beforeEach(() => {
   deleteEntries.mockReset()
-  useCharacterViews.setState({ views: {} })
   setDocumentsApi(
     createDockview(document.createElement('div'), {
       createComponent: () => ({ element: document.createElement('div'), init: () => undefined }),
     }),
   )
-  openDocument('character', MANIFEST, 'Hero')
-})
-
-describe('the menu of a character tab', () => {
-  it('throws the whole model away, not its manifest', () => {
-    tabMenuPress(TAB, 'delete')()
-
-    expect(deleteEntries).toHaveBeenCalledWith(['Models/Hero'])
-  })
-
-  it('offers the Animation window to a model that can play something', () => {
-    patchView(MANIFEST, { rigged: false, ownClips: [{ name: 'Open', duration: 1 }] })
-
-    expect(hasAnimationRow()).toBe(true)
-  })
-
-  it.each([
-    ['until the model has come', {}],
-    ['when it could not load', { worldFailed: true }],
-    ['when it has nothing to play', { rigged: false, ownClips: [] }],
-  ])('offers no Animation row %s', (_when, view) => {
-    patchView(MANIFEST, view)
-
-    expect(hasAnimationRow()).toBe(false)
-  })
 })
 
 describe('the menu of an image a model carries', () => {

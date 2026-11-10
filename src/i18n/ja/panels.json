@@ -22,7 +22,8 @@
     "generator": "生成",
     "library": "ライブラリ",
     "layers": "レイヤー",
-    "text": "テキスト"
+    "text": "テキスト",
+    "motions": "モーション"
   },
   "place": {
     "category": "カテゴリ",
