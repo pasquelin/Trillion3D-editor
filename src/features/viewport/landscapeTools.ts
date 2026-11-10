@@ -10,16 +10,19 @@ import {
   mdiFormatPaint,
   mdiGrain,
   mdiImageFilterHdr,
+  mdiPaletteOutline,
   mdiPineTree,
   mdiResize,
   mdiRoadVariant,
   mdiSelectionEllipse,
+  mdiShovel,
   mdiSlopeUphill,
   mdiTerrain,
+  mdiToolboxOutline,
   mdiTrayArrowDown,
   mdiWeatherPouring,
 } from '@mdi/js'
-import type { ToolbarItem } from '@/components/Toolbar/tools'
+import type { ToolSections, SectionedTool } from '@/components/Toolbar/toolSections'
 import type { ArmedWorld, LandscapeTool } from '@/features/landscape/landscapeStore'
 import type { ReliefLayer, WorldLayer } from '@/model/world'
 import { sculptEditOf } from '@/shared/domain/reliefStroke'
@@ -29,17 +32,48 @@ import { sculptEditOf } from '@/shared/domain/reliefStroke'
  * the transform tools. Each one is `terrain.setBrush { tool, active: true }`; what it acts on and
  * its settings are the Landscape panel's, which holds no tool button of its own.
  *
+ * Nineteen tools are too many for one column: they come in three sections, Manage, Sculpt and
+ * Paint, one shown at a time (`ToolSections`), chosen in the mode menu, under its Landscape heading.
+ *
  * The Sculpt, Smooth and Flatten glyphs are the studio's (`WorldToolsBrushes.tsx`).
  */
 
+type LandscapeSection = 'manage' | 'sculpt' | 'paint'
+
 /** A landscape tool: its id is the `terrain.setBrush` tool it arms. */
-export type LandscapeColumnTool = ToolbarItem & { id: LandscapeTool }
+export type LandscapeColumnTool = SectionedTool & { id: LandscapeTool; section: LandscapeSection }
+
+/** The column's three sections, remembered under the mode's name. */
+export const LANDSCAPE_SECTIONS: ToolSections = {
+  remember: 'landscape',
+  list: [
+    {
+      id: 'manage',
+      labelKey: 'sceneTools.landscapeManage',
+      descriptionKey: 'sceneTools.landscapeManageHint',
+      icon: mdiToolboxOutline,
+    },
+    {
+      id: 'sculpt',
+      labelKey: 'sceneTools.landscapeSculpt',
+      descriptionKey: 'sceneTools.landscapeSculptHint',
+      icon: mdiShovel,
+    },
+    {
+      id: 'paint',
+      labelKey: 'sceneTools.landscapePaint',
+      descriptionKey: 'sceneTools.landscapePaintHint',
+      icon: mdiPaletteOutline,
+    },
+  ],
+}
 
 export const LANDSCAPE_TOOLS: readonly LandscapeColumnTool[] = [
   // The tools that manage the landscape: their settings show in the panel until its button runs
   // them.
   {
     id: 'create',
+    section: 'manage',
     labelKey: 'sceneTools.newLandscape',
     descriptionKey: 'sceneTools.newLandscapeHint',
     icon: mdiTerrain,
@@ -47,24 +81,28 @@ export const LANDSCAPE_TOOLS: readonly LandscapeColumnTool[] = [
   },
   {
     id: 'import',
+    section: 'manage',
     labelKey: 'sceneTools.importHeightmap',
     descriptionKey: 'sceneTools.importHeightmapHint',
     icon: mdiTrayArrowDown,
   },
   {
     id: 'generate',
+    section: 'manage',
     labelKey: 'world.generateRelief',
     descriptionKey: 'sceneTools.generateReliefHint',
     icon: mdiAutoFix,
   },
   {
     id: 'resize',
+    section: 'manage',
     labelKey: 'world.resizeTool',
     descriptionKey: 'world.resizeToolHint',
     icon: mdiResize,
   },
   {
     id: 'spline',
+    section: 'manage',
     labelKey: 'world.splineTool',
     descriptionKey: 'world.splineToolHint',
     icon: mdiRoadVariant,
@@ -72,6 +110,7 @@ export const LANDSCAPE_TOOLS: readonly LandscapeColumnTool[] = [
   // What a drag on the terrain does to its relief.
   {
     id: 'raise',
+    section: 'sculpt',
     labelKey: 'world.sculpt',
     descriptionKey: 'sceneTools.raiseHint',
     icon: mdiBrush,
@@ -79,18 +118,21 @@ export const LANDSCAPE_TOOLS: readonly LandscapeColumnTool[] = [
   },
   {
     id: 'erase',
+    section: 'sculpt',
     labelKey: 'world.eraseTool',
     descriptionKey: 'world.eraseToolHint',
     icon: mdiEraser,
   },
   {
     id: 'smooth',
+    section: 'sculpt',
     labelKey: 'world.smooth',
     descriptionKey: 'world.smoothHint',
     icon: mdiBlur,
   },
   {
     id: 'flatten',
+    section: 'sculpt',
     labelKey: 'world.flatten',
     descriptionKey: 'world.flattenHint',
     icon: mdiArrowCollapseDown,
@@ -98,42 +140,49 @@ export const LANDSCAPE_TOOLS: readonly LandscapeColumnTool[] = [
   // The sculpt tools the studio lacks, after its Flatten.
   {
     id: 'ramp',
+    section: 'sculpt',
     labelKey: 'world.rampTool',
     descriptionKey: 'world.rampToolHint',
     icon: mdiSlopeUphill,
   },
   {
     id: 'erosion',
+    section: 'sculpt',
     labelKey: 'world.erosionTool',
     descriptionKey: 'world.erosionToolHint',
     icon: mdiImageFilterHdr,
   },
   {
     id: 'hydro',
+    section: 'sculpt',
     labelKey: 'world.hydroTool',
     descriptionKey: 'world.hydroToolHint',
     icon: mdiWeatherPouring,
   },
   {
     id: 'noise',
+    section: 'sculpt',
     labelKey: 'world.noiseTool',
     descriptionKey: 'world.noiseToolHint',
     icon: mdiGrain,
   },
   {
     id: 'mirror',
+    section: 'sculpt',
     labelKey: 'world.mirrorTool',
     descriptionKey: 'world.mirrorToolHint',
     icon: mdiFlipHorizontal,
   },
   {
     id: 'region',
+    section: 'sculpt',
     labelKey: 'world.regionTool',
     descriptionKey: 'world.regionToolHint',
     icon: mdiSelectionEllipse,
   },
   {
     id: 'copy',
+    section: 'sculpt',
     labelKey: 'world.copyTool',
     descriptionKey: 'world.copyToolHint',
     icon: mdiContentCopy,
@@ -141,6 +190,7 @@ export const LANDSCAPE_TOOLS: readonly LandscapeColumnTool[] = [
   // What a drag paints: where an edit applies, the ground's colour, where props grow.
   {
     id: 'paint',
+    section: 'paint',
     labelKey: 'world.paintMask',
     descriptionKey: 'world.paintMaskToolHint',
     icon: mdiDrawPen,
@@ -148,12 +198,14 @@ export const LANDSCAPE_TOOLS: readonly LandscapeColumnTool[] = [
   },
   {
     id: 'paintGround',
+    section: 'paint',
     labelKey: 'world.paintGround',
     descriptionKey: 'world.paintGroundToolHint',
     icon: mdiFormatPaint,
   },
   {
     id: 'scatter',
+    section: 'paint',
     labelKey: 'sceneTools.scatter',
     descriptionKey: 'sceneTools.scatterHint',
     icon: mdiPineTree,

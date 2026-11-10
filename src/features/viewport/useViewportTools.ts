@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import type { ToolbarItem } from '@/components/Toolbar/tools'
+import type { SectionedTool } from '@/components/Toolbar/toolSections'
 import { useShortcutLabel } from '@/hooks/useShortcutLabel'
 import { useBindingOverrides } from '@/stores/bindings'
 import { useEditorStore } from '@/stores/editor'
@@ -14,7 +14,7 @@ import { deriveViewportTools } from './viewportToolFacts'
 import { isolating } from '@/engines/scene/isolation'
 
 /** Derives the column once from the state its buttons display. */
-export function useViewportTools(): ToolbarItem[] {
+export function useViewportTools(): SectionedTool[] {
   const bindings = useBindingOverrides()
   const label = useShortcutLabel()
   const editor = useEditorStore(

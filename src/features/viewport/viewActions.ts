@@ -138,7 +138,7 @@ export const VIEW_ACTIONS: ActionDef[] = [
     name: 'viewport.setShowFlags',
     title: 'actions.viewport.setShowFlags',
     description:
-      'The show flags of the editor viewport, each true (shown) or false: icons, volumes, bounds, fog, postProcess. Fields left out keep their value; the grid and the engine statistics are viewport.setTool { grid } and the View menu. Changes only what the editor draws, never the level or the game. Kept for the visit. Returns every flag.',
+      'The show flags of the editor viewport, each true (shown) or false: icons, volumes, bounds, fog, postProcess, axes (the corner readout of each view: world axes, camera position, yaw and pitch). Fields left out keep their value; the grid and the engine statistics are viewport.setTool { grid } and the View menu. Changes only what the editor draws, never the level or the game. Kept for the visit. Returns every flag.',
     input: ShowFlagsInput,
     risk: 'read',
     run: patch => {

@@ -16,6 +16,7 @@
       "foliage": "Peindre, effacer et choisir le feuillage au pinceau"
     },
     "modeName": "Mode de l’éditeur",
+    "modeSection": "{{mode}} · {{section}}",
     "bookmarkNone": "Aucun signet sous ce chiffre dans cette scène : placez-en un d’abord."
   },
   "sceneTools": {
@@ -73,6 +74,12 @@
     "scatterHint": "Peint où le calque de dispersion fait pousser ses props : là où passe le pinceau, il en pose",
     "landscapeAddHint": "Pose un terrain, une retouche, une dispersion ou une couche de peinture dans la scène",
     "landscapeRemoveHint": "Retire de la scène le calque choisi, ou une autre couche du paysage",
+    "landscapeManage": "Gérer",
+    "landscapeManageHint": "Les outils qui font le terrain lui-même : le créer, importer une carte de hauteur, générer son relief, changer ses composants, y tracer des routes et des rivières",
+    "landscapeSculpt": "Sculpter",
+    "landscapeSculptHint": "Les pinceaux qui modèlent le relief d’un glisser : monter, effacer, lisser, aplanir, rampe, érosion, bruit, miroir, région protégée, copie",
+    "landscapePaint": "Peindre",
+    "landscapePaintHint": "Les pinceaux qui peignent sur le terrain : où une retouche s’applique, la couleur du sol, où un calque de dispersion fait pousser ses props",
     "needsTerrain": "Indisponible tant que la scène n’a pas de terrain : créez-en un avec Nouveau paysage, ou Ajouter ▸ Terrain.",
     "needsScatter": "Indisponible tant que la scène n’a pas de dispersion : ajoutez-en une avec Ajouter ▸ Dispersion.",
     "leaveIsolation": "Rétablir la vue",
@@ -127,6 +134,11 @@
     "speed": "{{value}} m/s",
     "active": "Navigation activée.",
     "inactive": "Navigation désactivée."
+  },
+  "viewAxes": {
+    "position": "X {{x}} · Y {{y}} · Z {{z}} m",
+    "heading": "Lacet {{yaw}}° · Tangage {{pitch}}°",
+    "hint": "Les axes du monde tels que cette vue les voit — X rouge, Y vert, Z bleu, chacun plus pâle quand il s’éloigne de vous —, puis sa caméra : où elle se tient, en mètres, son lacet (le tour autour de la verticale, 0° face à −Z) et son tangage (positif au-dessus de l’horizon). Fenêtre › Afficher › Axes de la vue le masque."
   },
   "sceneDisplay": {
     "shaded": "Rendu",
