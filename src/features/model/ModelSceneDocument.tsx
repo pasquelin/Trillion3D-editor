@@ -7,16 +7,13 @@ import { markDocumentModified } from '@/features/shell/documents'
 import { isDocumentDirty, modelDocumentKey, useLevelStore } from '@/stores/level'
 import { writeLog } from '@/stores/editor'
 import { messageOf } from '@shared/guards'
-import { ModelDocument } from './ModelDocument'
-import { openModelScene, type ModelOpening } from './modelScene'
+import { openModelScene } from './modelScene'
 
-/**
- * A model's tab: the model open as a scene, in the scene editor's own view; one with a skeleton
- * waits for its compile, then gives way to its character tab (`ModelDocument`).
- */
+/** A model's tab: the model open as a scene, its skeleton's bones among its actors, in the scene
+ *  editor's own view. */
 export function ModelSceneDocument({ path }: { path: string }) {
   const { t } = useTranslation()
-  const [opening, setOpening] = useState<ModelOpening | 'reading' | 'failed'>('reading')
+  const [opening, setOpening] = useState<'scene' | 'reading' | 'failed'>('reading')
   // Its tab says when the model holds edits its file lacks, as a scene's does.
   const dirty = useLevelStore(state => isDocumentDirty(state, modelDocumentKey(path)))
   useEffect(() => markDocumentModified('model', path, dirty), [path, dirty])
@@ -24,7 +21,7 @@ export function ModelSceneDocument({ path }: { path: string }) {
   useEffect(() => {
     let gone = false
     openModelScene(path).then(
-      opened => !gone && setOpening(opened),
+      () => !gone && setOpening('scene'),
       (error: unknown) => {
         writeLog('error', 'model', `${path}: ${messageOf(error)}`)
         if (!gone) setOpening('failed')
@@ -36,7 +33,6 @@ export function ModelSceneDocument({ path }: { path: string }) {
   }, [path])
 
   if (opening === 'scene') return <SceneView document={modelDocumentKey(path)} />
-  if (opening === 'skeleton') return <ModelDocument path={path} />
   return (
     <EmptyState
       icon={KIND_ICON.model}

@@ -27,6 +27,8 @@ export type ModelSceneParts = {
   geometryOf: (actor: ActorOf<'mesh'>) => GeometryBlock | null
   /** Each picture a map names that is not one of the model's own, by its path. */
   pictures: ReadonlyMap<string, PictureBytes>
+  /** The node of the file an actor was read from: what the file's animations name it by. */
+  nodeOf: (actorId: string) => number | null
 }
 
 const FLOAT = 5126
@@ -34,7 +36,7 @@ const UNSIGNED_SHORT = 5123
 const UNSIGNED_INT = 5125
 const ARRAY_BUFFER = 34962
 const ELEMENT_ARRAY_BUFFER = 34963
-const SIZE: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3 }
+const SIZE: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }
 /** The texture extension a picture of a kind glTF does not read itself is given by. */
 const IMAGE_EXTENSION: Record<string, string> = {
   'image/webp': 'EXT_texture_webp',
@@ -166,9 +168,67 @@ function viewBytes(json: Json, bin: Uint8Array, view: number): Uint8Array {
 }
 
 /**
- * The model `path` holds, `original`, written again from `level`, the document it was read into.
- * Refused, saying why, for a `.gltf` (written back as a `.glb` only) or a file whose animations the
- * scene does not hold.
+ * The file's animations, each channel on the node the actor it moved is written as: a channel of a
+ * node no actor of `level` came from — deleted since — is left out, and an animation left with
+ * none. Their keys are the file's, each accessor laid again once by `copy`; their extras — a
+ * clip's notifies — kept.
+ */
+function keptAnimations(
+  source: Json,
+  level: Level,
+  parts: ModelSceneParts,
+  nodeAt: ReadonlyMap<string, number>,
+  copy: (accessor: Json) => number,
+): Json[] {
+  const fromNode = new Map<number, number>()
+  for (const actor of level.actors) {
+    const node = parts.nodeOf(actor.id)
+    const at = nodeAt.get(actor.id)
+    // A duplicate came from the same node: the first written keeps its channels.
+    if (node !== null && at !== undefined && !fromNode.has(node)) fromNode.set(node, at)
+  }
+  const accessors = jsonRecords(source.accessors)
+  const copiedAt = new Map<number, number>()
+  const accessorCopy = (index: unknown): number | undefined => {
+    const entry = typeof index === 'number' ? accessors[index] : undefined
+    if (!entry || typeof index !== 'number') return undefined
+    const known = copiedAt.get(index)
+    if (known !== undefined) return known
+    const made = copy(entry)
+    copiedAt.set(index, made)
+    return made
+  }
+  return jsonRecords(source.animations).flatMap(animation => {
+    const samplers = jsonRecords(animation.samplers)
+    const samplerAt = new Map<number, number>()
+    const kept: Json[] = []
+    const channels = jsonRecords(animation.channels).flatMap(channel => {
+      const target = jsonRecord(channel.target)
+      const node = typeof target.node === 'number' ? fromNode.get(target.node) : undefined
+      const rank = typeof channel.sampler === 'number' ? channel.sampler : -1
+      const sampler = samplers[rank]
+      if (node === undefined || !sampler) return []
+      let at = samplerAt.get(rank)
+      if (at === undefined) {
+        kept.push({
+          ...sampler,
+          input: accessorCopy(sampler.input),
+          output: accessorCopy(sampler.output),
+        })
+        at = kept.length - 1
+        samplerAt.set(rank, at)
+      }
+      return [{ ...channel, sampler: at, target: { ...target, node } }]
+    })
+    return channels.length ? [{ ...animation, samplers: kept, channels }] : []
+  })
+}
+
+/**
+ * The model `path` holds, `original`, written again from `level`, the document it was read into:
+ * its skinned meshes bound to its bones, and the file's animations kept, each channel on the node
+ * its bone or part became — a channel of an actor deleted since goes with it. Refused, saying why,
+ * for a `.gltf` (written back as a `.glb` only).
  */
 export function writeModelScene(
   original: Uint8Array,
@@ -182,8 +242,6 @@ export function writeModelScene(
       'a .gltf is not written back yet: export the model as one .glb to save it',
     )
   const source = file.json
-  if (jsonRecords(source.animations).length)
-    throw new GltfFileError('its animations would be lost: the scene of a model does not hold them')
   const bin = heldBuffer(file, 0) ?? new Uint8Array()
 
   const pieces: Uint8Array[] = []
@@ -203,7 +261,7 @@ export function writeModelScene(
     values: Float32Array | Uint16Array | Uint32Array,
     type: string,
     componentType: number,
-    target: number,
+    target?: number,
     extra: Json = {},
   ): number => {
     const view = lay(new Uint8Array(values.buffer, values.byteOffset, values.byteLength), target)
@@ -297,6 +355,10 @@ export function writeModelScene(
     }
     if (block.normals) attributes.NORMAL = accessor(block.normals, 'VEC3', FLOAT, ARRAY_BUFFER)
     if (block.uvs) attributes.TEXCOORD_0 = accessor(block.uvs, 'VEC2', FLOAT, ARRAY_BUFFER)
+    if (block.joints && block.weights) {
+      attributes.JOINTS_0 = accessor(block.joints, 'VEC4', UNSIGNED_SHORT, ARRAY_BUFFER)
+      attributes.WEIGHTS_0 = accessor(block.weights, 'VEC4', FLOAT, ARRAY_BUFFER)
+    }
     const vertices = block.positions.length / 3
     const indices = block.indices
       ? vertices > 0xffff
@@ -317,18 +379,63 @@ export function writeModelScene(
     childrenOf.set(actor.parentId, siblings)
     siblings.push(index)
   })
+  // One skin per set of bones and binding: meshes bound alike share it, as the file had them.
+  const skins: Json[] = []
+  const skinAt = new Map<string, number>()
+  const skinOf = (actor: ActorOf<'mesh'>): number | null => {
+    const skin = actor.skin
+    const joints = skin?.joints.flatMap(id => nodeAt.get(id) ?? []) ?? []
+    // A bone of it gone from the document: the mesh is written unbent.
+    if (!skin || joints.length !== skin.joints.length) return null
+    const key = JSON.stringify(skin)
+    const known = skinAt.get(key)
+    if (known !== undefined) return known
+    const inverseBindMatrices = accessor(Float32Array.from(skin.inverseBind), 'MAT4', FLOAT)
+    skins.push({ joints, inverseBindMatrices })
+    skinAt.set(key, skins.length - 1)
+    return skins.length - 1
+  }
   const nodes = level.actors.map(actor => {
     const { position, rotation, scale } = actor.transform
     const children = childrenOf.get(actor.id) ?? []
     const mesh = actor.kind === 'mesh' ? meshOf(actor) : null
+    const skin = actor.kind === 'mesh' && mesh !== null ? skinOf(actor) : null
     return {
       name: actor.name,
       translation: position.some(value => value !== 0) ? [...position] : undefined,
       rotation: rotation.some(value => value !== 0) ? quatOf(rotation) : undefined,
       scale: scale.some(value => value !== 1) ? [...scale] : undefined,
       mesh: mesh ?? undefined,
+      skin: skin ?? undefined,
       children: children.length ? children : undefined,
     }
+  })
+  // An animation's keys laid again as the file had them, each view of the file once.
+  const viewsCopied = new Map<number, number>()
+  const viewCopy = (view: number): number => {
+    const known = viewsCopied.get(view)
+    if (known !== undefined) return known
+    const made = lay(viewBytes(source, bin, view))
+    const stride = jsonRecords(source.bufferViews)[view]?.byteStride
+    const entry = views[made]
+    if (entry && typeof stride === 'number') entry.byteStride = stride
+    viewsCopied.set(view, made)
+    return made
+  }
+  const animations = keptAnimations(source, level, parts, nodeAt, copied => {
+    const { bufferView, sparse, ...rest } = copied
+    const view = typeof bufferView === 'number' ? viewCopy(bufferView) : undefined
+    const kept: Json = { ...rest, bufferView: view }
+    if (sparse !== undefined) {
+      const { indices, values, ...count } = jsonRecord(sparse)
+      const at = (part: unknown): Json => {
+        const { bufferView: from, ...others } = jsonRecord(part)
+        return { ...others, bufferView: typeof from === 'number' ? viewCopy(from) : undefined }
+      }
+      kept.sparse = { ...count, indices: at(indices), values: at(values) }
+    }
+    accessors.push(kept)
+    return accessors.length - 1
   })
   const roots = level.actors
     .filter(actor => actor.parentId === null || !nodeAt.has(actor.parentId))
@@ -351,6 +458,8 @@ export function writeModelScene(
     scenes: [{ nodes: roots }],
     nodes,
     meshes,
+    skins: skins.length ? skins : undefined,
+    animations: animations.length ? animations : undefined,
     materials,
     textures: textures.length ? textures : undefined,
     images: images.length ? images : undefined,

@@ -5,6 +5,7 @@
       "light": "ライト",
       "camera": "カメラ",
       "group": "グループ",
+      "bone": "ボーン",
       "springArm": "スプリングアーム",
       "bodyCapsule": "カプセル",
       "playerStart": "プレイヤースタート",

@@ -25,12 +25,6 @@
     },
     "model": {
       "reading": "Đang đọc mô hình…",
-      "uploading": "Đang gửi mô hình tới cầu nối MCP…",
-      "queued": "Mô hình đang chờ đến lượt biên dịch…",
-      "compiling": "Đang biên dịch mô hình…",
-      "writing": "Đang ghi mô hình đã biên dịch…",
-      "notCompiled": "Không thể biên dịch mô hình này: Nhật ký đầu ra cho biết lý do.",
-      "details": "Chi tiết sẽ hiện khi mô hình đã biên dịch xong.",
       "notOpened": "Không thể mở mô hình này: Nhật ký đầu ra cho biết lý do.",
       "leftOut": "{{path}}: tệp không giữ nguyên {{names}} — đèn hoặc camera trở thành một nút trống tại chỗ của nó, các thành phần chỉ còn trong cảnh đang mở."
     },

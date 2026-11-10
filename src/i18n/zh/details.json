@@ -5,6 +5,7 @@
       "light": "灯光",
       "camera": "相机",
       "group": "组",
+      "bone": "骨骼",
       "springArm": "弹簧臂",
       "bodyCapsule": "胶囊体",
       "playerStart": "玩家出生点",

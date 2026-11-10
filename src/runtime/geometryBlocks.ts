@@ -16,6 +16,10 @@ export type GeometryBlock = {
   uvs: Float32Array | null
   /** Three a triangle; null draws the vertices in order. */
   indices: Uint32Array | null
+  /** Four a vertex, a skinned mesh's: the bones it follows, by their rank in its skin's joints. */
+  joints: Uint16Array | null
+  /** Four a vertex beside `joints`: how far it follows each of them. */
+  weights: Float32Array | null
 }
 
 const blocks = new Map<string, { owner: string; block: GeometryBlock }>()
@@ -69,13 +73,16 @@ export function boxSizeOf(block: GeometryBlock): Record<string, number> {
  * lets them go with it, and a mesh drawn again would lose the ones its new geometry draws.
  */
 export function engineGeometry(engine: Engine, block: GeometryBlock): Geometry {
-  const attribute = (values: Float32Array | Uint32Array, size: number) =>
+  const attribute = (values: Float32Array | Uint16Array | Uint32Array, size: number) =>
     new engine.BufferAttribute(values.slice(), size)
   const geometry = engine.geometry.createBuffer({
     position: attribute(block.positions, 3),
     ...(block.normals ? { normal: attribute(block.normals, 3) } : {}),
     ...(block.uvs ? { uv: attribute(block.uvs, 2) } : {}),
     ...(block.indices ? { index: attribute(block.indices, 1) } : {}),
+    ...(block.joints && block.weights
+      ? { skinIndex: attribute(block.joints, 4), skinWeight: attribute(block.weights, 4) }
+      : {}),
   })
   if (!block.normals) geometry.computeVertexNormals()
   return geometry

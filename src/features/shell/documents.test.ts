@@ -11,9 +11,7 @@ import {
   fileTitleOf,
   layoutDocuments,
   markDocumentModified,
-  modelTabBecomesCharacter,
   openDocument,
-  openDocumentIds,
   setDocumentsApi,
   showDocumentTab,
   useFrontDocument,
@@ -150,64 +148,6 @@ describe('a tab of the centre', () => {
       expect(result.current.documentKind).toBe('level')
       unmount()
       stop()
-    })
-  })
-
-  describe('a model waiting for its compile, once compiled', () => {
-    const SOURCE = 'Models/Chest.glb'
-    const MANIFEST = 'Models/Chest/native/full/manifest.json'
-    const character = documentId('character', MANIFEST)
-
-    it('gives way to its character tab, where it stood and in front as it was', () => {
-      const dock = centre()
-      openDocument('model', SOURCE)
-      openDocument('code', 'Scripts/Last.ts')
-      showDocumentTab(documentId('model', SOURCE))
-
-      modelTabBecomesCharacter(SOURCE, MANIFEST)
-
-      expect(openDocumentIds()).toEqual([
-        'level',
-        documentId('material', MATERIAL),
-        character,
-        documentId('code', 'Scripts/Last.ts'),
-      ])
-      expect(dock.activePanel?.id).toBe(character)
-      expect(dock.getPanel(character)?.title).toBe('Chest')
-    })
-
-    it('stays behind if another tab came forward meanwhile', () => {
-      const dock = centre()
-      openDocument('model', SOURCE)
-      showDocumentTab('level')
-
-      modelTabBecomesCharacter(SOURCE, MANIFEST)
-
-      expect(dock.activePanel?.id).toBe('level')
-      expect(openDocumentIds()).toContain(character)
-    })
-
-    it('leaves the unsaved mark of a character tab already open', () => {
-      centre()
-      openDocument('character', MANIFEST, 'Chest')
-      markDocumentModified('character', MANIFEST, true)
-      openDocument('model', SOURCE)
-
-      modelTabBecomesCharacter(SOURCE, MANIFEST)
-
-      expect(documentIsMarkedModified(character)).toBe(true)
-    })
-
-    it('brings its character tab forward when it is already open: one file, one tab', () => {
-      const dock = centre()
-      openDocument('character', MANIFEST, 'Chest')
-      openDocument('model', SOURCE)
-
-      modelTabBecomesCharacter(SOURCE, MANIFEST)
-
-      expect(openDocumentIds().filter(id => id === character)).toHaveLength(1)
-      expect(openDocumentIds()).not.toContain(documentId('model', SOURCE))
-      expect(dock.activePanel?.id).toBe(character)
     })
   })
 

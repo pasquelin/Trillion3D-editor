@@ -244,6 +244,8 @@ export function createLevelSync(
     entry.own = own
     entry.placed = builtKey(actor)
     fit(entry)
+    // A skinned mesh built anew bends by its bones from its first image.
+    bindSkins()
   }
 
   /**
@@ -342,6 +344,23 @@ export function createLevelSync(
     })
   }
 
+  /** The bones each skinned mesh is bound by, as objects: bound again only when one is another. */
+  const boundBy = new WeakMap<Object3D, readonly Object3D[]>()
+  /** Every skinned mesh bent by its bones' objects, once all of them are built and hung. */
+  const bindSkins = () => {
+    for (const { actor, object } of entries.values()) {
+      if (actor.kind !== 'mesh' || !actor.skin || !isMesh(object)) continue
+      const bones = actor.skin.joints.flatMap(id => entries.get(id)?.object ?? [])
+      // A bone of its skin gone: the mesh keeps the bones it had.
+      if (bones.length !== actor.skin.joints.length) continue
+      const before = boundBy.get(object)
+      if (before?.length === bones.length && before.every((bone, at) => bone === bones[at]))
+        continue
+      object.skeleton = engine.animation.skeleton(bones, actor.skin.inverseBind)
+      boundBy.set(object, bones)
+    }
+  }
+
   const sync = (level: Level) => {
     const alive = new Set(level.actors.map(actor => actor.id))
     for (const id of [...entries.keys()]) if (!alive.has(id)) remove(id)
@@ -386,6 +405,7 @@ export function createLevelSync(
     }
     // Once every object is hung: a child of an actor gone is taken out with it.
     letGo()
+    bindSkins()
   }
 
   return {

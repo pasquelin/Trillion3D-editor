@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { emptyLevel } from '@/model/factory'
 import type { Actor, Level } from '@/model/level'
-import { car } from '@/testing/gltfModel-fixtures'
+import { arm, car } from '@/testing/gltfModel-fixtures'
 import { jsonRecord, jsonRecords, openGltf } from './gltfContainer'
 import type { GeometryBlock } from './geometryBlocks'
 import { readModelScene } from './gltfScene'
@@ -10,21 +10,36 @@ import { writeModelScene } from './gltfSceneWrite'
 const PATH = 'Models/Car.glb'
 
 /** The model read as a scene, its blocks held by id as the editor holds them. */
-function opened(bytes: Uint8Array): { level: Level; blocks: Map<string, GeometryBlock> } {
+function opened(bytes: Uint8Array): {
+  level: Level
+  blocks: Map<string, GeometryBlock>
+  nodes: Map<string, number>
+} {
   const blocks = new Map<string, GeometryBlock>()
-  const actors = readModelScene(bytes, PATH, block => {
-    const id = `g${blocks.size + 1}`
-    blocks.set(id, block)
-    return id
-  })
-  if (!actors) throw new Error('read as a model with a skeleton')
-  return { level: { ...emptyLevel('Car'), actors }, blocks }
+  const nodes = new Map<string, number>()
+  const actors = readModelScene(
+    bytes,
+    PATH,
+    block => {
+      const id = `g${blocks.size + 1}`
+      blocks.set(id, block)
+      return id
+    },
+    (id, node) => nodes.set(id, node),
+  )
+  return { level: { ...emptyLevel('Car'), actors }, blocks, nodes }
 }
 
-const written = (level: Level, blocks: Map<string, GeometryBlock>, from = car()) =>
+const written = (
+  level: Level,
+  blocks: Map<string, GeometryBlock>,
+  from = car(),
+  nodes = new Map<string, number>(),
+) =>
   writeModelScene(from, PATH, level, {
     geometryOf: actor => (actor.geometry ? (blocks.get(actor.geometry) ?? null) : null),
     pictures: new Map(),
+    nodeOf: id => nodes.get(id) ?? null,
   })
 
 const shape = (actors: Actor[]) =>
@@ -155,10 +170,30 @@ describe('a model written back from its scene', () => {
     })
   })
 
-  it('refuses a file whose animations the scene does not hold', () => {
-    const { level, blocks } = opened(car())
-    expect(() =>
-      written(level, blocks, car({ animations: [{ channels: [], samplers: [] }] })),
-    ).toThrow(/animations/)
+  it('keeps a skin bound to its bones, read again as it was', () => {
+    const { level, blocks, nodes } = opened(arm())
+    const again = opened(written(level, blocks, arm(), nodes)).level.actors
+    const skin = again.find(actor => actor.name === 'Skin')
+    const bones = again.filter(actor => actor.kind === 'bone').map(actor => actor.id)
+    expect(skin?.kind === 'mesh' && skin.skin?.joints).toEqual(bones)
+  })
+
+  it("keeps the animations, each channel on its bone's new node, its notifies with it", () => {
+    const { level, blocks, nodes } = opened(arm())
+    const json = openGltf(written(level, blocks, arm(), nodes)).json
+    const [wave] = jsonRecords(json.animations)
+    const [channel] = jsonRecords(wave?.channels)
+    const node = jsonRecords(json.nodes)[Number(jsonRecord(channel?.target).node)]
+    expect([node?.name, jsonRecord(wave?.extras).aidesktopstudio]).toEqual([
+      'Lower',
+      { notifies: [{ id: 'n1', name: 'Step', time: 0.5 }] },
+    ])
+  })
+
+  it('drops the channels of a bone deleted since, and an animation left with none', () => {
+    const { level, blocks, nodes } = opened(arm())
+    const lower = level.actors.find(actor => actor.name === 'Lower')?.id
+    const without = { ...level, actors: level.actors.filter(actor => actor.id !== lower) }
+    expect(openGltf(written(without, blocks, arm(), nodes)).json.animations).toBeUndefined()
   })
 })

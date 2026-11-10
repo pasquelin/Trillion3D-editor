@@ -5,6 +5,7 @@
       "light": "Свет",
       "camera": "Камера",
       "group": "Группа",
+      "bone": "Кость",
       "springArm": "Пружинная штанга",
       "bodyCapsule": "Капсула",
       "playerStart": "Старт игрока",

@@ -25,12 +25,6 @@
     },
     "model": {
       "reading": "Membaca model…",
-      "uploading": "Mengirim model ke jembatan MCP…",
-      "queued": "Model menunggu gilirannya untuk dikompilasi…",
-      "compiling": "Mengompilasi model…",
-      "writing": "Menulis model yang telah dikompilasi…",
-      "notCompiled": "Model ini tidak dapat dikompilasi: Output Log menjelaskan alasannya.",
-      "details": "Detail akan ditampilkan setelah model selesai dikompilasi.",
       "notOpened": "Model ini tidak dapat dibuka: Output Log menjelaskan alasannya.",
       "leftOut": "{{path}}: file tidak menyimpan {{names}} apa adanya — lampu atau kamera menjadi simpul kosong di tempatnya, komponen hanya tetap ada di adegan yang terbuka."
     },

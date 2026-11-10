@@ -25,12 +25,6 @@
     },
     "model": {
       "reading": "Reading the model…",
-      "uploading": "Sending the model to the MCP bridge…",
-      "queued": "The model is waiting its turn to compile…",
-      "compiling": "Compiling the model…",
-      "writing": "Writing the compiled model…",
-      "notCompiled": "This model could not be compiled: the Output Log says why.",
-      "details": "Details show once the model has compiled.",
       "notOpened": "This model does not open: the Output Log says why.",
       "leftOut": "{{path}}: the file does not keep {{names}} as they are — a light or a camera becomes an empty node in its place, components stay in the open scene only."
     },

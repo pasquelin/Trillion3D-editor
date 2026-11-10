@@ -40,9 +40,9 @@ import { basename, projectPathOf, normalizePath } from '@/vfs/types'
  * - `audio`: a sound file (`.wav`, `.mp3`, `.ogg`…) in ADS's take editor, id `audio:<path>`.
  * - `character`: a compiled model in ADS's character tab, its motions looked at and retargeted
  *   onto it, id `character:<manifest path>`.
- * - `model`: a glTF model opened by its source file as a scene of its own, edited in the scene
- *   editor (`features/model/modelScene.ts`), id `model:<path>`; one with a skeleton waits for its
- *   compile, then its tab gives way to the `character` tab.
+ * - `model`: a glTF model opened by its source file as a scene of its own, its skeleton's joints
+ *   bones among its actors, edited in the scene editor (`features/model/modelScene.ts`), id
+ *   `model:<path>`.
  * - `pawn`: a pawn (`.pawn.json`), its actors edited in the scene editor as a model's are
  *   (`features/pawn/pawnScene.ts`), id `pawn:<path>`.
  */
@@ -404,14 +404,6 @@ function replaceTab(id: string, kind: DocumentKind, given: string): void {
   if (front) showDocumentTab(next)
   panel.api.close()
   if (focused && focused !== panel) focused.api.setActive()
-}
-
-/**
- * A model's tab, waiting for its compile, gives way to its character tab: one file, one tab, where
- * it stood. If the character tab is already open, that one comes forward.
- */
-export function modelTabBecomesCharacter(source: string, manifest: string): void {
-  replaceTab(documentId('model', source), 'character', manifest)
 }
 
 /**

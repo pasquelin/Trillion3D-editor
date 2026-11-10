@@ -6,6 +6,7 @@ import {
   mdiCube,
   mdiCreation,
   mdiArrowTopRightThin,
+  mdiBone,
   mdiCubeScan,
   mdiCylinder,
   mdiFolderOutline,
@@ -57,6 +58,7 @@ export const KIND_ICONS: Record<ActorKind, string> = {
   light: mdiLightbulbOutline,
   camera: mdiVideoOutline,
   group: mdiFolderOutline,
+  bone: mdiBone,
   // The arm as the view draws it: a red line out to where its camera hangs.
   springArm: mdiArrowTopRightThin,
   bodyCapsule: mdiPill,
@@ -79,6 +81,8 @@ export const KIND_TINTS: Record<ActorKind, { ink: string; tile: string }> = {
   light: { ink: 'text-warning', tile: 'bg-warning/15' },
   camera: { ink: 'text-domain-video', tile: 'bg-domain-video/15' },
   group: { ink: 'text-muted', tile: 'bg-muted/15' },
+  // A model's own part, as a mesh of its file is.
+  bone: { ink: 'text-domain-model', tile: 'bg-domain-model/15' },
   // The view's colours for the two: the arm's red line, the body's blue capsule.
   springArm: { ink: 'text-danger', tile: 'bg-danger/15' },
   bodyCapsule: { ink: 'text-info', tile: 'bg-info/15' },

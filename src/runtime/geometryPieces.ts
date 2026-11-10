@@ -61,18 +61,26 @@ export function pieceBlock(block: GeometryBlock, faces: Uint32Array): GeometryBl
     }
     return renumbered[vertex] ?? 0
   })
-  const take = (values: Float32Array | null, size: number): Float32Array | null => {
+  const take = <T extends Float32Array | Uint16Array>(
+    values: T | null,
+    size: number,
+    make: (length: number) => T,
+  ): T | null => {
     if (!values) return null
-    const taken = new Float32Array(kept.length * size)
+    const taken = make(kept.length * size)
     kept.forEach((vertex, at) =>
       taken.set(values.subarray(vertex * size, vertex * size + size), at * size),
     )
     return taken
   }
+  const floats = (length: number) => new Float32Array(length)
   return {
-    positions: take(block.positions, 3) ?? new Float32Array(),
-    normals: take(block.normals, 3),
-    uvs: take(block.uvs, 2),
+    positions: take(block.positions, 3, floats) ?? new Float32Array(),
+    normals: take(block.normals, 3, floats),
+    uvs: take(block.uvs, 2, floats),
     indices,
+    // A piece of a skinned mesh follows its bones as it did.
+    joints: take(block.joints, 4, length => new Uint16Array(length)),
+    weights: take(block.weights, 4, floats),
   }
 }

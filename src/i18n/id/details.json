@@ -5,6 +5,7 @@
       "light": "Lampu",
       "camera": "Kamera",
       "group": "Grup",
+      "bone": "Tulang",
       "springArm": "Lengan pegas",
       "bodyCapsule": "Kapsul",
       "playerStart": "Titik awal pemain",

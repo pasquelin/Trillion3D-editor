@@ -332,6 +332,7 @@ function buildBody(
       return group
     }
     case 'group':
+    case 'bone':
       return engine.object.group()
     case 'springArm':
       return options.editor ? springArmMarker(engine, actor) : engine.object.group()

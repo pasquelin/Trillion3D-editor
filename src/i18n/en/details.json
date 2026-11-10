@@ -5,6 +5,7 @@
       "light": "Light",
       "camera": "Camera",
       "group": "Group",
+      "bone": "Bone",
       "springArm": "Spring arm",
       "bodyCapsule": "Capsule",
       "playerStart": "Player Start",

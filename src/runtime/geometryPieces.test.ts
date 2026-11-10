@@ -12,6 +12,8 @@ const triangles = (apart: boolean): GeometryBlock => ({
   normals: null,
   uvs: new Float32Array([0, 0, 1, 0, 0, 1, 0.5, 0, 1, 1, 0, 0.5]),
   indices: new Uint32Array([0, 1, 2, 3, 4, 5]),
+  joints: null,
+  weights: null,
 })
 
 describe('a geometry cut into its loose pieces', () => {

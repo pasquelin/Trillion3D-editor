@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Actor } from '@/model/level'
-import { car } from '@/testing/gltfModel-fixtures'
+import { arm, car } from '@/testing/gltfModel-fixtures'
 import type { GeometryBlock } from './geometryBlocks'
 import { readModelScene } from './gltfScene'
 
@@ -10,7 +10,6 @@ const read = (bytes: Uint8Array) => {
     held.push(block)
     return `g${held.length}`
   })
-  if (!actors) throw new Error('read as a model with a skeleton')
   return { actors, held }
 }
 
@@ -72,13 +71,28 @@ describe('a model read as a scene', () => {
     expect(actors.map(actor => [actor.name, actor.parentId])).toEqual([['Rim', null]])
   })
 
-  it('leaves a model with a skeleton to its character tab, holding nothing', () => {
-    const held: GeometryBlock[] = []
-    const actors = readModelScene(car({ skins: [{ joints: [0] }] }), 'Models/Car.glb', block => {
-      held.push(block)
-      return 'g'
-    })
-    expect([actors, held]).toEqual([null, []])
+  it("reads a skin's joints as bones, and the mesh it bends naming them", () => {
+    const { actors, held } = read(arm())
+    const upper = named(actors, 'Upper')
+    const lower = named(actors, 'Lower')
+    const skin = named(actors, 'Skin')
+    expect([upper.kind, lower.kind, lower.parentId]).toEqual(['bone', 'bone', upper.id])
+    if (skin.kind !== 'mesh') throw new Error('the skin is a mesh')
+    expect(skin.skin?.joints).toEqual([upper.id, lower.id])
+    expect(skin.skin?.inverseBind.slice(28, 32)).toEqual([0, -1, 0, 1])
+    expect(Array.from(held[0]?.joints ?? [])).toEqual([0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0])
+    expect(Array.from(held[0]?.weights?.slice(4, 8) ?? [])).toEqual([0.5, 0.5, 0, 0])
+  })
+
+  it('tells the node each actor was read from, what the animations name it by', () => {
+    const nodes = new Map<string, number>()
+    const actors = readModelScene(
+      arm(),
+      'Models/Arm.glb',
+      () => 'g',
+      (id, node) => nodes.set(id, node),
+    )
+    expect(nodes.get(named(actors, 'Lower').id)).toBe(2)
   })
 
   it('refuses meshes it cannot unpack, saying how to open the model', () => {
