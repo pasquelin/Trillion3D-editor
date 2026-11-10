@@ -1,5 +1,6 @@
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import { READS_EVERY_FILE } from '@/testing/sourceScan-fixtures'
 
 /**
  * Every component, as text. Read through Vite rather than through `fs`: `src` has no filesystem.
@@ -259,7 +260,7 @@ function propertyFindingsIn(path: string, code: string): string[] {
  * Read off the syntax tree rather than grepped. `=>` closes a tag as far as a regular expression
  * is concerned, and a check that cries wolf is a check somebody turns off.
  */
-describe('the editor', () => {
+describe('the editor', READS_EVERY_FILE, () => {
   it('leaves every word it shows to the bundles', () => {
     const findings = Object.entries(COMPONENTS).flatMap(([path, code]) => findingsIn(path, code))
 
