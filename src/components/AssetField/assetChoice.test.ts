@@ -34,6 +34,11 @@ describe('the name of an asset', () => {
     expect(assetNameOf('Images/brick.png')).toBe('brick.png')
     expect(assetNameOf('Sounds/rain.ogg')).toBe('rain.ogg')
   })
+
+  // A field an agent filled with a path above the project: drawn missing, never thrown.
+  it('names a string that is no path of the project as it is written', () => {
+    expect(assetNameOf('../Images/rock.png')).toBe('../Images/rock.png')
+  })
 })
 
 describe('how a field shows what it holds', () => {

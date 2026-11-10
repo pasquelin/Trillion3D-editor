@@ -91,11 +91,11 @@ describe('settleParts', () => {
     const settled = await settleParts(fs, PROJECT_FILE, project(game))
     expect(settled.game?.player).toEqual({ pawn: PAWN, character: { walkSpeed: 5 } })
     expect(Project.parse(await readJson(fs, PROJECT_FILE)).game).toEqual(settled.game)
-    // The pawn missing, then the settings gone from the game mode.
+    // Once, naming the pawn missing.
     const said = useLogStore.getState().entries.map(entry => entry.text)
-    expect(said).toHaveLength(2)
-    expect(said.every(text => text.includes('armLagSpeed'))).toBe(true)
-    expect(said.some(text => text.includes(PAWN))).toBe(true)
+    expect(said).toHaveLength(1)
+    expect(said[0]).toContain('armLagSpeed')
+    expect(said[0]).toContain(PAWN)
     expect(await settleParts(fs, PROJECT_FILE, settled)).toBe(settled)
   })
 
