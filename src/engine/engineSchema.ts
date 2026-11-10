@@ -12,7 +12,6 @@ export type FieldSchema = {
   format?: 'color'
   description?: string
   default?: unknown
-  defaultText?: string
   minimum?: number
   maximum?: number
   exclusiveMinimum?: number
@@ -50,6 +49,16 @@ export type CollisionSchema = {
   shapes: string[]
 }
 
+/**
+ * The engine's defaults by object type (`Material`, `Light`, `Mesh`…): the plain kind's rows, then
+ * each kind's where they differ; a colour as its linear `[r, g, b]` (`format: 'color'`), `null`
+ * where the engine derives the value.
+ */
+export type ObjectDefaults = {
+  types: Record<string, { plain: string | null; kinds: string[] }>
+  defaults: { type: string; kind?: string; field: string; default: unknown; format?: string }[]
+}
+
 export type EngineSchema = {
   families: SettingFamily[]
   world: Record<string, FieldSchema>
@@ -70,6 +79,8 @@ export type EngineSchema = {
     'material' | 'light' | 'object' | 'body' | 'physicsWorld',
     Record<string, FieldSchema>
   >
+  /** What a fresh object of each type and kind holds (`OBJECT_DEFAULTS_SCHEMA`). */
+  objectDefaults?: ObjectDefaults
   sky: Record<
     'atmosphere' | 'sun' | 'skyLight' | 'heightFog' | 'clouds',
     Record<string, FieldSchema>

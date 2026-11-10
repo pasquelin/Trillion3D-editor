@@ -1,0 +1,98 @@
+import { cachedOn } from '@/engines/core/cachedOn'
+import type { EngineSchema, FieldSchema, ObjectDefaults } from '@/engine/engineSchema'
+import type { EngineTarget } from '@/model/engineFields'
+import type { Actor } from '@/model/level'
+import { lightParameters } from '@/runtime/lightParams'
+import { materialRecipe } from '@/runtime/materialParams'
+import { colourFromLinearRgb } from '@shared/domain/color'
+
+/**
+ * What each engine field holds on the object the editor makes for an actor, before Details sets
+ * anything: what a row shows until a value is typed. The engine's own table of what a fresh object
+ * of each type and kind holds (`OBJECT_DEFAULTS_SCHEMA`), under what the editor makes it with. A
+ * row reading « off » where the engine is on would be a control that lies.
+ */
+
+type Plain = string | number | boolean
+
+/** The engine type and kind of a target's object for `actor`, and what the editor makes it with
+ *  beyond the engine's defaults; none for an actor without that object. */
+function madeAs(
+  actor: Actor,
+  target: EngineTarget,
+): { type: string; kind: string | null; values: Record<string, Plain> } | null {
+  if (target === 'light')
+    return actor.kind === 'light'
+      ? { type: 'Light', kind: actor.light, values: lightParameters(actor) }
+      : null
+  if (actor.kind !== 'mesh') return null
+  // Unset, the engine reads a mesh no skin or morph deforms — every shape here — as static.
+  if (target === 'object')
+    return { type: 'Mesh', kind: 'triangles', values: { mobility: 'static' } }
+  if (target === 'physics') return { type: 'PhysicsBodyOptions', kind: null, values: {} }
+  const { member, parameters } = materialRecipe(actor.material, actor.shape === 'plane')
+  return { type: 'Material', kind: member, values: parameters }
+}
+
+/** A default as a row draws it: a number, a word, a flag, a colour as `#rrggbb`. */
+function plain(value: unknown, format: string | undefined): Plain | undefined {
+  if (typeof value === 'number' || typeof value === 'string' || typeof value === 'boolean')
+    return value
+  const colour =
+    format === 'color' && Array.isArray(value) && value.every(part => typeof part === 'number')
+  return colour ? colourFromLinearRgb(value) : undefined
+}
+
+/** One type and kind's defaults, by field: the plain kind's, its own over them. */
+const byKind = new WeakMap<ObjectDefaults, Map<string, Record<string, Plain>>>()
+/** The last answer for each set of fields: the same object while its defaults stay the same. */
+const lastFor = new WeakMap<Record<string, FieldSchema>, Record<string, FieldSchema>>()
+
+function defaultsOf(table: ObjectDefaults, type: string, kind: string | null) {
+  const kept = cachedOn(byKind, table, () => new Map())
+  const key = `${type}:${kind ?? ''}`
+  const known = kept.get(key)
+  if (known) return known
+  const found: Record<string, Plain> = {}
+  // The plain kind's rows first, a kind's own after them: what differs wins, a kind's « none »
+  // included.
+  for (const own of [false, true])
+    for (const row of table.defaults) {
+      if (row.type !== type || (row.kind !== undefined) !== own) continue
+      if (own && row.kind !== kind) continue
+      const value = plain(row.default, row.format)
+      if (value === undefined) delete found[row.field]
+      else found[row.field] = value
+    }
+  kept.set(key, found)
+  return found
+}
+
+/** `fields` with what the actor's object holds where the schema's field gives no default. */
+export function withEngineDefaults(
+  schema: EngineSchema,
+  actor: Actor,
+  target: EngineTarget,
+  fields: Record<string, FieldSchema>,
+): Record<string, FieldSchema> {
+  const made = madeAs(actor, target)
+  const table = schema.objectDefaults
+  if (!made || !table) return fields
+  const defaults = defaultsOf(table, made.type, made.kind)
+  const shown = (name: string, field: FieldSchema) =>
+    field.default ?? made.values[name] ?? defaults[name]
+  // A memoised form fed a new object redraws whole: the last answer while nothing it shows moved.
+  const last = lastFor.get(fields) ?? fields
+  const same = Object.entries(fields).every(
+    ([name, field]) => last[name]?.default === shown(name, field),
+  )
+  if (same) return last
+  const next = Object.fromEntries(
+    Object.entries(fields).map(([name, field]): [string, FieldSchema] => {
+      const value = shown(name, field)
+      return [name, value === field.default ? field : { ...field, default: value }]
+    }),
+  )
+  lastFor.set(fields, next)
+  return next
+}

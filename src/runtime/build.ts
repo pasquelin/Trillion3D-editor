@@ -11,6 +11,7 @@ import { applyLightFields, applyMaterialFields } from './declaredFields'
 import { dressMesh, type Readiness } from './dress'
 import { engineGeometry, heldGeometry } from './geometryBlocks'
 import { wearLightFunction, wearMaterialFile } from './materialFiles'
+import { lightParameters, lightValues } from './lightParams'
 import { inPlaceFields, materialRecipe } from './materialParams'
 import { placesItsMaps, placeUvs, uvPlacement, type UvPlacement } from './uvTiling'
 import { DEG } from '@shared/vec3'
@@ -173,28 +174,10 @@ async function attachMap(
   }
 }
 
-/** What a light actor sets on its engine light beside its colour: made with, then written in place. */
-function lightValues(actor: ActorOf<'light'>) {
-  const reaches = actor.light === 'point' || actor.light === 'spot' || actor.light === 'rectArea'
-  const outer = actor.angle ?? 30
-  return {
-    intensity: actor.intensity,
-    castShadow: actor.castShadow,
-    ...(reaches ? { distance: actor.distance ?? 0 } : {}),
-    ...(actor.light === 'spot'
-      ? {
-          outerConeAngle: outer * DEG,
-          innerConeAngle: Math.min(actor.innerAngle ?? outer * 0.6, outer) * DEG,
-        }
-      : {}),
-  }
-}
-
-/** The engine light an actor stands for, before its engine fields (Details reads its values). */
-export function lightOf(engine: Engine, actor: ActorOf<'light'>): Light {
-  const values = { color: actor.color, ...lightValues(actor) }
-  if (actor.light === 'hemisphere')
-    return engine.light.hemisphere({ ...values, groundColor: '#3a3226' })
+/** The engine light an actor stands for, before its engine fields. */
+function lightOf(engine: Engine, actor: ActorOf<'light'>): Light {
+  const values = lightParameters(actor)
+  if (actor.light === 'hemisphere') return engine.light.hemisphere(values)
   return engine.light[actor.light](values)
 }
 
