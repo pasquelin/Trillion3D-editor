@@ -5,6 +5,8 @@
       "light": "Đèn",
       "camera": "Camera",
       "group": "Nhóm",
+      "springArm": "Cần lò xo",
+      "bodyCapsule": "Viên nang",
       "playerStart": "Điểm xuất phát người chơi",
       "trigger": "Bộ kích hoạt",
       "model": "Mô hình",
@@ -39,9 +41,6 @@
       "sceneLights": "Ánh sáng",
       "background": "Màu nền",
       "gravity": "Trọng lực (m/s²)",
-      "walkSpeed": "Tốc độ đi bộ (m/s)",
-      "jumpSpeed": "Tốc độ nhảy (m/s)",
-      "jumps": "Số lần nhảy",
       "playerMode": "Người chơi",
       "playerModeHint": "Cách chơi cảnh này: một nhân vật đi bộ nhìn qua mắt nó, từ phía sau hoặc từ trên cao, hoặc một cỗ máy được lái hay được điều khiển bay.",
       "playerModes": {
@@ -53,7 +52,7 @@
       },
       "pawn": "Actor được điều khiển",
       "pawnNone": "Không có",
-      "pawnHint": "Lưới mà người chơi lái hoặc điều khiển bay. Vật lý của nó phải là động, nếu không nó sẽ không di chuyển.",
+      "pawnHint": "Phương tiện hoặc máy bay mà người chơi lái hoặc điều khiển: một body động, mà Chi tiết › Vật lý › Máy biến thành máy của chế độ này.",
       "gui": "Giao diện",
       "guiNone": "Không có",
       "guiMany": "{{number}} giao diện",
@@ -145,9 +144,6 @@
       "backgroundHint": "Màu đơn sắc được vẽ ở nơi không có gì khác: khí quyển và ảnh nền sẽ che phủ nó",
       "gravityHint": "Lực kéo các vật thể và người chơi xuống dưới, tính bằng mét trên giây bình phương, khi chơi: 9,81 là Trái Đất, 1,62 là Mặt Trăng, 0 thì không còn rơi",
       "killZHint": "Độ cao tính bằng mét mà dưới đó người chơi đang rơi sẽ hồi sinh tại điểm xuất phát người chơi (KillZ). Đặt nó dưới điểm thấp nhất của cảnh",
-      "walkSpeedHint": "Tốc độ đi bộ của người chơi, khi chơi, tính bằng mét trên giây",
-      "jumpSpeedHint": "Tốc độ hướng lên lúc bắt đầu cú nhảy, tính bằng mét trên giây: 4,2 m/s lên khoảng 0,9 m dưới trọng lực Trái Đất",
-      "jumpsHint": "Số lần nhảy người chơi có thể nối tiếp trước khi chạm đất lại: 1 là nhảy đơn, 2 là nhảy kép",
       "noLevel": "Mở một cảnh để xem cài đặt của nó.",
       "backdrop": "Nền",
       "backdropKind": "Nền",
@@ -163,12 +159,7 @@
       },
       "skybox": "Bầu trời",
       "skyboxHint": "Thứ được treo phía sau cảnh: một tài liệu bầu trời, với phần chỉnh màu và mặt trời của nó, hoặc một ảnh hay video 360° nguyên bản. Với Bầu trời vật lý, nó nằm sau mây và sương mù; nếu không, riêng nó trở thành nền. Kéo một mục vào đây từ Trình duyệt nội dung",
-      "skyboxNone": "Không",
-      "skyboxMissing": "Bầu trời không tìm thấy",
-      "skyboxClear": "Xóa bầu trời",
-      "skyboxClearHint": "Gỡ thứ đang ở phía sau cảnh: các phần của bầu trời mà nó đã tắt hoặc bật sẽ trở lại như trước — tệp vẫn còn trong dự án",
-      "skyboxOpen": "Mở bầu trời",
-      "skyboxOpenHint": "Nhấp đôi lần để mở bầu trời này trong không gian riêng của nó"
+      "skyboxNone": "Không"
     },
     "engine": "Engine (nâng cao)",
     "engineHint": "Các trường engine của actor này mà các mục phía trên chưa xếp chỗ, kèm ý nghĩa. Trường được đặt ở đây được ưu tiên hơn phần còn lại.",
@@ -428,7 +419,9 @@
         "pictureCoversColor": "Ảnh nền phủ lên nó: hãy chọn “Màu” trong “Nền” trước.",
         "wired": "Một dây nối đã cung cấp giá trị này: hãy gỡ nó ra để đặt tại đây.",
         "wirePosition": "Hãy nối một thứ gì đó vào đầu vào Vị trí của nút này trước.",
-        "constrainFirst": "Không có tác dụng khi ảnh đang nhận hình dạng của màn hình: hãy đánh dấu “Giữ tỷ lệ” trước."
+        "constrainFirst": "Không có tác dụng khi ảnh đang nhận hình dạng của màn hình: hãy đánh dấu “Giữ tỷ lệ” trước.",
+        "engineLacks": "Động cơ chưa xử lý được: dòng này của biểu mẫu tham chiếu đang chờ phiên bản động cơ của nó (xem các thiếu sót của động cơ trong tài liệu).",
+        "lagFirst": "Không có tác dụng khi camera bám theo không trễ: hãy đánh dấu “Độ chậm trễ camera” trước."
       }
     },
     "copyProperty": "Sao chép",
@@ -556,6 +549,121 @@
       "buildRunning": "Một lần tạo đang chạy: dòng ở cuối màn hình cho biết tiến độ.",
       "builtUpToDate": "HLOD đã được cập nhật. Hãy đổi một khoảng cách hoặc di chuyển một tòa nhà để tạo lại."
     },
-    "fileMissing": "{{name}} (không tìm thấy)"
+    "machine": {
+      "label": "Máy móc",
+      "hint": "Body trở thành gì khi chơi: một trong các ô tô, xe máy hoặc xe bánh xích của động cơ, hoặc một máy bay. Chế độ Phương tiện hoặc Máy bay điều khiển chiếc mà cảnh chỉ định trong Chế độ trò chơi. Các thiết lập của nó mở trong những mục bên dưới.",
+      "none": "Không",
+      "aircraft": "Máy bay"
+    },
+    "springArm": {
+      "categories": {
+        "camera": "Camera",
+        "collision": "Va chạm",
+        "cameraSettings": "Cài đặt camera",
+        "lag": "Độ chậm trễ"
+      },
+      "fields": {
+        "armLength": "Độ dài cần (m)",
+        "armOffset": "Độ lệch đầu nối (m)",
+        "armTargetOffset": "Độ lệch mục tiêu (m)",
+        "armCollision": "Kiểm tra va chạm",
+        "armProbeRadius": "Kích thước đầu dò (m)",
+        "armProbeChannel": "Kênh đầu dò",
+        "armObstacle": "Khi gặp chướng ngại",
+        "armFollowsLook": "Bám theo góc nhìn của người chơi",
+        "inheritPitch": "Kế thừa độ cúi (pitch)",
+        "armInheritYaw": "Kế thừa độ xoay (yaw)",
+        "armInheritRoll": "Kế thừa độ nghiêng (roll)",
+        "armLag": "Độ chậm trễ camera",
+        "armLagSpeed": "Tốc độ trễ (/giây)",
+        "armLagMaxDistance": "Khoảng cách trễ tối đa (m)",
+        "armRotationLag": "Độ chậm trễ xoay",
+        "armRotationLagSpeed": "Tốc độ trễ xoay (/giây)",
+        "armLagSubstepping": "Chia nhỏ bước trễ",
+        "armLagMaxTimeStep": "Bước thời gian tối đa (giây)",
+        "armDrawLagMarkers": "Vẽ điểm đánh dấu độ trễ"
+      },
+      "hints": {
+        "armLength": "Camera đứng xa điểm mà cần đung đưa quanh đó bao nhiêu. 0 đặt camera ngay tại điểm đó, như góc nhìn thứ nhất.",
+        "armOffset": "Dời đầu cần, nơi camera treo, trong hệ của cần: X sang bên (góc nhìn qua vai), Y lên trên, Z về phía trước hoặc phía sau.",
+        "armTargetOffset": "Dời điểm mà cần nhìn tới, trong thế giới, mà không xoay theo cần: ngắm phía trên đầu mà không làm lệch trục xoay.",
+        "armCollision": "Rút ngắn cần khi tường hoặc cột đứng giữa nhân vật và camera, để camera không xuyên qua.",
+        "armProbeRadius": "Kích thước quả cầu mà cần quét về phía camera để tìm chướng ngại: camera dừng cách tường bao xa.",
+        "armProbeChannel": "Cần đầu dò thấy những vật nào là chướng ngại, theo kênh va chạm.",
+        "armObstacle": "Camera làm gì khi tường hoặc cột đứng giữa nó và nhân vật. “Rút ngắn cần”: cần co lại để camera nằm trước chướng ngại, đây là cách động cơ làm. “Chặn camera”: camera là một quả cầu dừng lại ở chướng ngại và trượt dọc theo nó, cần giữ nguyên độ dài.",
+        "armFollowsLook": "Cần xoay theo cái nhìn của người chơi (chuột, cần phải bên). Động cơ luôn làm như vậy.",
+        "inheritPitch": "Khi bật, cần nhô lên và cúi xuống theo cái nhìn. Khi tắt, cần giữ độ nghiêng mà camera được đặt, như góc nhìn từ trên xuống.",
+        "armInheritYaw": "Cần xoay trái và phải theo cái nhìn. Động cơ luôn làm như vậy.",
+        "armInheritRoll": "Cần nghiêng sang bên theo cái nhìn. Động cơ không bao giờ nghiêng cần.",
+        "armLag": "Camera đuổi kịp nhân vật với độ trễ nhẹ thay vì bám sát từng milimét: các cú giật khi đi bộ được làm mượt.",
+        "armLagSpeed": "Camera đuổi kịp nhân vật nhanh đến mức nào, mỗi giây: càng cao càng bám sát. 10 cho độ trễ mềm.",
+        "armLagMaxDistance": "Khoảng cách xa nhất mà camera được kéo lê phía sau nhân vật. 0: không giới hạn.",
+        "armRotationLag": "Camera cũng đuổi kịp các lần xoay với độ trễ, thay vì xoay ngay theo cái nhìn.",
+        "armRotationLagSpeed": "Camera đuổi kịp một lần xoay nhanh đến mức nào, mỗi giây.",
+        "armLagSubstepping": "Tính độ trễ theo các bước nhỏ khi một khung hình kéo dài, để nó giữ nguyên ở tốc độ khung hình thấp và cao.",
+        "armLagMaxTimeStep": "Bước trễ dài nhất khi độ trễ được tính theo các bước con.",
+        "armDrawLagMarkers": "Vẽ trong lúc chơi chỗ cần muốn ở và chỗ độ trễ giữ nó lại, để chỉnh độ trễ bằng mắt."
+      },
+      "choices": {
+        "armProbeChannel": {
+          "camera": "Camera",
+          "visibility": "Hiển thị"
+        },
+        "armObstacle": {
+          "shorten": "Rút ngắn cần",
+          "block": "Chặn camera"
+        }
+      }
+    },
+    "bodyCapsule": {
+      "categories": {
+        "shape": "Hình dạng"
+      },
+      "fields": {
+        "capsuleHeight": "Chiều cao (m)",
+        "capsuleRadius": "Bán kính (m)"
+      },
+      "hints": {
+        "capsuleHeight": "Chiều cao của thân chạm vào bối cảnh, từ chân đến đỉnh: các trần nhà nó đi qua. Thân đứng trên chân quân cờ; đặt viên nang ở nửa chiều cao để hình vẽ của nó phủ lên.",
+        "capsuleRadius": "Bán kính của thân chạm vào bối cảnh: các khe nó chui qua và khoảng cách nó giữ với tường."
+      }
+    },
+    "vehicleParts": {
+      "vehicle": "Phương tiện",
+      "vehicleEngine": "Động cơ",
+      "vehicleGearbox": "Hộp số",
+      "vehicleSuspension": "Hệ treo",
+      "vehicleSteering": "Lái và phanh"
+    },
+    "vehiclePartHints": {
+      "vehicle": "Bánh xe của phương tiện: những con của body mà động cơ quay, và kích thước của chúng.",
+      "vehicleEngine": "Động cơ cung cấp: mô-men xoắn, các vòng tua, hình dạng đường cong và ly hợp của nó.",
+      "vehicleGearbox": "Hộp số tự động: các tỉ số truyền, lúc nào chuyển số, và các bánh xe nó dẫn động.",
+      "vehicleSuspension": "Cách mỗi bánh xe đỡ thân xe: độ cứng, độ giảm chấn, hành trình và thanh chống lật.",
+      "vehicleSteering": "Cách phương tiện rẽ và phanh: góc lái, tốc độ đánh lái, độ bám của phanh, cùng độ nghiêng của xe máy hoặc cú rẽ của xe bánh xích."
+    },
+    "wheels": {
+      "hint": "Khi được đánh dấu, chi tiết này là một bánh xe của phương tiện: động cơ quay nó, đánh lái nó ở phía trước và đặt nó lên hệ treo.",
+      "several": "Mỗi phương tiện có bánh xe riêng: hãy chọn riêng một phương tiện để chọn các bánh xe của nó.",
+      "none": "Body này không có con nào để quay: hãy thêm các chi tiết làm bánh xe cho nó."
+    },
+    "aircraft": {
+      "title": "Máy bay",
+      "description": "Mô hình bay của trình chỉnh sửa: lực đẩy, cánh và khả năng điều khiển của máy bay. Trường để nguyên sẽ lấy giá trị của máy bay hạng nhẹ.",
+      "fields": {
+        "maxThrust": "Lực đẩy tối đa (N)",
+        "wingArea": "Diện tích cánh (m²)",
+        "stallAngle": "Góc thất tốc (°)",
+        "agility": "Khả năng cơ động",
+        "drag": "Kéo"
+      },
+      "hints": {
+        "maxThrust": "Lực đẩy của cánh quạt hoặc động cơ phản lực ở hết ga, tính bằng niutơn.",
+        "wingArea": "Diện tích cánh, tính bằng mét vuông: càng lớn, máy bay càng được nâng nhiều và bay càng chậm.",
+        "stallAngle": "Góc tấn, tính bằng độ: vượt quá góc này, cánh ngừng nâng và máy bay thất tốc.",
+        "agility": "Mức độ tác động của các mặt điều khiển: 1 cho máy bay hạng nhẹ, càng cao thì quay càng nhanh.",
+        "drag": "Hệ số lực cản của khung máy bay: càng cao, máy bay càng giảm tốc nhiều trong không khí."
+      }
+    }
   }
 }

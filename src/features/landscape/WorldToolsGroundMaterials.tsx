@@ -16,7 +16,7 @@ import {
 import { useLevelStore } from '@/stores/level'
 import { activeGround, armGround, writeGround } from './groundMaterials'
 import { useLandscapeStore } from './landscapeStore'
-import { PictureField } from './PictureField'
+import { PictureField } from '@/features/details/PictureField'
 import { useSculptSettings } from './sculptSettings'
 
 /**
@@ -75,9 +75,9 @@ export function WorldToolsGroundMaterials({ terrain }: { terrain: ReliefLayer })
       <PictureField
         label={t('world.groundNormal')}
         value={active?.normal?.assetId ?? null}
+        hint={t('world.groundNormalHint')}
         // Unlike the albedo, it makes no layer: `patchActive` has nothing to write it on.
-        hint={t(active ? 'world.groundNormalHint' : 'world.needAlbedo')}
-        disabled={!active}
+        blocked={active ? undefined : t('world.needAlbedo')}
         onChange={path => patchActive({ normal: path ? { assetId: path } : null })}
         scId="world.groundNormal"
       />

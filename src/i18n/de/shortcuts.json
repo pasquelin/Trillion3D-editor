@@ -733,6 +733,10 @@
       "title": "Neuer HLOD-Layer",
       "help": "Öffnet das Fenster Neues Dokument für die HLOD-Ebene: ihr Name, ihr Ausgangspunkt und ihr Ordner"
     },
+    "pawnNew": {
+      "title": "Neue Spielfigur",
+      "help": "Öffnet das Fenster Neues Dokument für die Spielfigur: ihr Name und ihr Ordner. Sie entsteht mit einem Kamera-Arm und ihrer Kamera, bereit für ein Modell und Skripte"
+    },
     "canvasLastFilter": {
       "title": "Letzter Filter",
       "help": "Wendet den letzten Filter erneut an, mit denselben Einstellungen, auf die aktive Ebene oder die Auswahl."

@@ -5,10 +5,7 @@
       "description": "Bu aktörün durduğu yerde oynattığı dosya. Hiçbir dosya seçilmediği sürece ayarları soluk kalır.",
       "sound": "Dosya",
       "soundHint": "Oynattığı projenin ses dosyası; İçerik Tarayıcısı’ndan buraya bir tane sürükleyin. Dosya yoksa hiçbir şey oynamaz: oynatma, mesafe ve efektleri soluk kalır.",
-      "none": "Ses yok",
-      "missing": "{{name}} (bulunamadı)",
-      "open": "Sesi aç",
-      "openHint": "Sesi kayıt düzenleyicisinde açar: kırpmak, solmasını ayarlamak veya normalleştirmek için"
+      "none": "Ses yok"
     },
     "sections": {
       "playback": "Oynatma",

@@ -52,6 +52,28 @@ d'être écrit.
    éteint de leur propre section. Une dépendance se prouve dans le code qui lit la valeur.
 10. **Zoom.** Le pincement du trackpad ne zoome jamais la page (`holdPageZoom`) : il zoome la surface
     qui sait zoomer, à la même vitesse partout (`WHEEL_PER_DOUBLING`). ⌘+ et ⌘- restent au navigateur.
+11. **Champ de fichier.** Tout champ qui désigne un fichier du projet — texture, modèle, matière, son,
+    scène, pion, interface, contrôles, graphe, clip, script, ciel, couche HLOD, données — est
+    `AssetField` (`src/components/AssetField/`), et rien d'autre : ni `SelectField` de fichiers, ni
+    `TextField` de chemin. Une ligne de propriété comme les autres (`PropertyLine` : colonne du nom,
+    retrait, gouttière, ↺ en fin de ligne quand l'hôte passe `resettable`), qui montre :
+    - l'aperçu du fichier (`useThumbnail`) ou la glyphe de sa sorte (`KIND_ICON`), choisi par les
+      sortes acceptées (`look` le force) ; un appui ouvre la liste, un double-clic ouvre le fichier ;
+    - son NOM tel que le Navigateur de contenu l'écrit (un modèle compilé est un seul asset,
+      « Hero », jamais son `manifest.json`), son chemin, sa sorte et son poids dans la bulle ; vide,
+      « Aucun » ou le mot de l'hôte ; un fichier disparu reste nommé, « Nom (introuvable) » ;
+    - ← (prend le fichier sélectionné dans le Navigateur de contenu), 🔍 (`files.reveal`), ↗
+      (`files.open`, ou l'action de l'hôte) : toujours dessinés, grisés avec leur raison (règle 9).
+    La liste qui s'ouvre sous le champ a sa recherche en tête, déjà active ; les fichiers que la scène
+    utilise, puis les derniers choisis, puis les autres ; « Aucun » quand le champ peut se vider ;
+    les flèches, Entrée et Échap ; elle ne dessine que les lignes visibles (20 000 fichiers s'ouvrent
+    aussi vite que 20). À son pied, les fichiers à créer pour le champ (`create`) et « Parcourir… »,
+    la fenêtre `AssetPicker` : dossiers en colonne (un modèle compilé reste rangé dans le dossier
+    qui le tient), recherche, sortes, vignettes ou liste et leur taille, double-clic pour choisir.
+    Un dépôt depuis le Navigateur de contenu remplit le champ ; un clic droit offre les mêmes
+    commandes. La liste vient de l'index partagé du projet (`useProjectPaths`), jamais d'un parcours
+    par champ. Un hôte qui a une règle à lui la garde (les types d'une matière, la peinture d'une
+    image, les sources d'un ciel) et dessine par ce champ.
 
 ## Écarts encore ouverts
 
@@ -194,22 +216,22 @@ Propre à l'éditeur :
 - `PropertySection` : une section à interrupteur, dépliée alors qu'il est éteint, dit pourquoi elle
   est vide dans une ligne d'aide (`FIELD_HELP`) : quoi allumer d'abord s'il attend une autre partie
   (`blocked`), sinon de l'allumer dans le titre.
-- `TextField.tsx` (`type`, `autoFocus`) et `LinkField.tsx` (`hint`) : props facultatives de la
-  génération.
+- `TextField.tsx` (`type`, `autoFocus`) : props facultatives de la génération.
 - `SelectField.tsx` : la disposition `stacked` et `FormField.tsx` sont retirés, plus aucun appelant
-  (6 novembre 2026).
-- `SelectField.tsx` et `LinkField.tsx` (`files`) : une liste de fichiers montre l'image de
-  chacun, demandé par l'auteur le 6 novembre 2026. Une liste où un choix a une image n'est plus le
-  `<select>` natif, qui n'écrit que des mots, mais les lignes de `MenuRow` sous le champ
-  (`SelectFieldMenu`). Une liste sans image reste native. Chaque ligne est un `fileChoice`
-  (`FilePicture.tsx`), et l'image du choix vient de `useThumbnail` : `LinkOption.url` d'ADS est
-  retiré (plus rien ne le remplissait).
-- `LinkField.tsx` : `picturePath` (l'image d'un choix qui n'est pas le fichier montré, un document
-  de ciel) et `unnamedLabel` (« valeurs multiples » de `PictureField`, devenu une fine enveloppe de
-  `LinkField` comme dans ADS).
+  (6 novembre 2026). Le 10 novembre 2026, sa liste à images (`SelectFieldMenu`), `leading` et
+  `compactActions` sont retirés : les fichiers passent tous par `AssetField` ; `SelectField` reste
+  la liste native des choix qui ne sont pas des fichiers.
+- `LinkField` d'ADS devient `AssetField` (10 novembre 2026, demandé par l'auteur) : le champ de
+  fichier unique de la règle 11, sur la disposition du champ d'asset de l'éditeur de référence. Il
+  garde de `LinkField` le dépôt (`AssetFieldSlot`), la vignette agrandie au survol, le menu du clic
+  droit, `picturePath` (l'image d'un document de ciel), `unnamedLabel` (« valeurs multiples ») et
+  `waiting` (règle 9 : vignette et boutons dans un `GreyedGroup`, dépôt refusé). Il remplace aussi
+  `DataAssetField`, le `PictureField` texte du paysage, les listes de fichiers faites à la main
+  (`useDocumentChoices`, `fileChoice`, `OpenFileButton`) et les champs texte de chemin (modèle
+  compilé, clip d'un échantillon de graphe d'animation). `PictureField`, `MaterialFileField`,
+  `ScriptField` et `HlodLayerFileField` restent des enveloppes qui portent une règle à elles et
+  dessinent par lui.
 - `ToggleField.tsx` : `disabled`, pour griser une case dont dépend autre chose (règle 9).
-- `LinkField.tsx` : `waiting`, pour griser un emplacement de fichier (règle 9) ; sa vignette et ses
-  boutons sont dans un `GreyedGroup`, et il refuse un dépôt.
 - `AssetDropTarget.tsx` : `DropAimContext`, la visée d'un dépôt, prise quand il commence. Le panneau
   Détails la donne : le niveau ouvert (`aimAtLevel`), et pour un acteur, aussi qu'il existe encore.
   Un fichier de la bibliothèque, téléchargé, ou un fichier du bureau, importé, se pose en une étape

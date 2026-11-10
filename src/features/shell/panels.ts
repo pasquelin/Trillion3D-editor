@@ -410,10 +410,12 @@ export function meets(requires: PanelRequirement | undefined, state: PanelState)
   const kind = state.documentKind
   if (kind === null) return requires === undefined
   if (requires === 'openDocument') return true
-  // A model open as a scene is worked in the scene editor, with the scene's own panels.
-  const level = kind === 'level' || kind === 'levelSequence' || kind === 'model'
+  // A model open as a scene, and a pawn, are worked in the scene editor, with the scene's own
+  // panels — those of a scene's world aside: neither has one of its own.
+  const piece = kind === 'model' || kind === 'pawn'
+  const level = kind === 'level' || kind === 'levelSequence' || piece
   if (requires === 'levelDocument') return level
-  if (requires === 'sceneDocument') return level && kind !== 'model'
+  if (requires === 'sceneDocument') return level && !piece
   if (requires === 'outlinedDocument') return level || kind === 'gui'
   if (requires === 'detailedDocument') return level || kind === 'gui' || kind === 'character'
   // A material still being read counts as one with a graph, the commonest: an instance's panels

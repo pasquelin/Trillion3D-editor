@@ -56,7 +56,8 @@
       "project": "Projet",
       "skybox": "Skybox",
       "hlodLayer": "Couche HLOD",
-      "physicsAsset": "Asset physique"
+      "physicsAsset": "Asset physique",
+      "pawn": "Pion"
     },
     "trashEmpty": "La corbeille est vide.",
     "menu": {
@@ -158,7 +159,8 @@
         "dataTable": "Tables de données",
         "other": "Autres fichiers",
         "skybox": "Ciels",
-        "hlodLayer": "Couches HLOD"
+        "hlodLayer": "Couches HLOD",
+        "pawn": "Pions"
       }
     },
     "collections": {
@@ -220,7 +222,8 @@
       "material": "Les matières et instances de matière que portent les maillages ; chacune s’ouvre dans l’éditeur de matière",
       "particleSystem": "Les systèmes de particules : feu, fumée, étincelles… un acteur d’effet en joue un dans la scène",
       "skybox": "Les ciels : une image ou une vidéo à 360°, son soleil et son étalonnage ; chacun s’ouvre dans son propre éditeur, et un double-clic sur une image rangée ici en fait un ciel",
-      "hlodLayer": "Les couches HLOD : les recettes des maquettes simplifiées qui remplacent les objets lointains ; chacune s’ouvre dans son onglet"
+      "hlodLayer": "Les couches HLOD : les recettes des maquettes simplifiées qui remplacent les objets lointains ; chacune s’ouvre dans son onglet",
+      "pawn": "Les pions : ce que le joueur incarne — un personnage, un véhicule —, avec sa caméra et ses scripts ; chacun s’ouvre dans son onglet, où il se modifie comme une scène"
     },
     "importing": {
       "writing": "Écriture…",
@@ -275,8 +278,6 @@
   },
   "assets": {
     "sendTo": "Envoyer vers",
-    "pickFor": "Choisir pour {{name}}",
-    "pickSearch": "Filtrer par nom…",
     "pickEmpty": "Aucun élément de ce type dans le projet.",
     "pickCancel": "Annuler",
     "badge": {
@@ -312,7 +313,74 @@
     "fetch": "Télécharger",
     "fetchBarHint": "Télécharge les assets choisis dans le projet ouvert, rangés comme une génération : un modèle dans Models, une texture dans Materials, un ciel dans Skyboxes, une vidéo dans Video, un son dans Audio, une autre image dans Images",
     "fetchNoneHint": "Choisissez d’abord un ou plusieurs assets (clic, ⌘ ou Maj) : ce bouton les télécharge dans le projet",
-    "noKey": "Ajoutez votre clé API pour voir ce que votre compte a déjà généré."
+    "noKey": "Ajoutez votre clé API pour voir ce que votre compte a déjà généré.",
+    "field": {
+      "none": "Aucun",
+      "missing": "{{name}} (introuvable)",
+      "missingHint": "{{path}} n’est plus dans le projet : choisissez un autre fichier, ou remettez celui-ci à sa place.",
+      "choose": "Choisir un fichier",
+      "chooseHint": "Ouvre la liste des fichiers que ce champ accepte ; un double-clic ouvre dans son onglet le fichier qu’il tient",
+      "search": "Rechercher un fichier",
+      "searchHint": "Garde les fichiers dont le nom ou le chemin contient chaque mot tapé ; ↑ ↓ passent d’un fichier à l’autre, Entrée le prend, Échap ferme",
+      "noneHint": "Vide ce champ, sans toucher à aucun fichier",
+      "usedInScene": "Dans la scène",
+      "recent": "Récents",
+      "allFiles": "Tous les fichiers",
+      "noneOfKind": "Le projet n’a aucun fichier de ce type.",
+      "nothingFound": "Aucun fichier ne correspond.",
+      "browse": "Parcourir…",
+      "browseHint": "Ouvre une fenêtre avec tous les fichiers que ce champ accepte, par dossier et par type, en vignettes ou en liste",
+      "take": "Utiliser la sélection",
+      "takeHint": "Met dans ce champ le fichier sélectionné dans le Navigateur de contenu",
+      "takeNothing": "Sélectionnez d’abord un fichier dans le Navigateur de contenu.",
+      "takeRefused": "Le fichier sélectionné dans le Navigateur de contenu n’est pas un fichier que ce champ accepte.",
+      "takeHeld": "Ce champ tient déjà le fichier sélectionné.",
+      "reveal": "Montrer dans le Navigateur de contenu",
+      "revealHint": "Ouvre le Navigateur de contenu sur le dossier de ce fichier, le fichier sélectionné",
+      "open": "Ouvrir",
+      "openHint": "Ouvre ce fichier dans son onglet, comme un double-clic dans le Navigateur de contenu",
+      "clear": "Vider",
+      "clearHint": "Retire le fichier de ce champ, sans toucher au fichier",
+      "emptyReason": "Ce champ ne tient aucun fichier.",
+      "missingReason": "Ce fichier n’est plus dans le projet.",
+      "mixedReason": "Les éléments choisis tiennent des fichiers différents.",
+      "notFileReason": "Ce choix n’est pas un fichier du projet."
+    },
+    "picker": {
+      "folders": "Dossiers",
+      "allFoldersHint": "Montre les fichiers de tous les dossiers",
+      "folderHint": "Montre les fichiers de {{folder}} et de ses sous-dossiers",
+      "typeHint": "Ne montre que les fichiers de ce type",
+      "nothingFound": "Aucun fichier ne correspond à la recherche ou au filtre.",
+      "cancelHint": "Ferme la fenêtre sans rien changer au champ",
+      "choose": "Choisir",
+      "chooseHint": "Met le fichier sélectionné dans le champ ; un double-clic sur un fichier fait de même",
+      "pickFirst": "Cliquez d’abord sur un fichier.",
+      "titles": {
+        "level": "Choisir une scène",
+        "script": "Choisir un script",
+        "texture": "Choisir une image",
+        "model": "Choisir un modèle 3D",
+        "audio": "Choisir un son",
+        "video": "Choisir une vidéo",
+        "data": "Choisir des données",
+        "text": "Choisir un texte",
+        "gui": "Choisir une interface",
+        "inputMap": "Choisir une carte de contrôles",
+        "animationGraph": "Choisir un graphe d’animation",
+        "levelSequence": "Choisir une séquence",
+        "foliageType": "Choisir un type de feuillage",
+        "material": "Choisir une matière",
+        "particleSystem": "Choisir un système de particules",
+        "dataTable": "Choisir une table de données",
+        "skybox": "Choisir une skybox",
+        "hlodLayer": "Choisir une couche HLOD",
+        "physicsAsset": "Choisir un asset physique",
+        "pawn": "Choisir un pion",
+        "other": "Choisir un fichier"
+      },
+      "anyFile": "Choisir un fichier"
+    }
   },
   "fileInfo": {
     "title": "Informations sur {{name}}",

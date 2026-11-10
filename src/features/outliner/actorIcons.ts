@@ -5,6 +5,7 @@ import {
   mdiCone,
   mdiCube,
   mdiCreation,
+  mdiArrowTopRightThin,
   mdiCubeScan,
   mdiCylinder,
   mdiFolderOutline,
@@ -56,6 +57,9 @@ export const KIND_ICONS: Record<ActorKind, string> = {
   light: mdiLightbulbOutline,
   camera: mdiVideoOutline,
   group: mdiFolderOutline,
+  // The arm as the view draws it: a red line out to where its camera hangs.
+  springArm: mdiArrowTopRightThin,
+  bodyCapsule: mdiPill,
   playerStart: mdiAccountOutline,
   trigger: mdiTarget,
   model: mdiCubeScan,
@@ -75,6 +79,9 @@ export const KIND_TINTS: Record<ActorKind, { ink: string; tile: string }> = {
   light: { ink: 'text-warning', tile: 'bg-warning/15' },
   camera: { ink: 'text-domain-video', tile: 'bg-domain-video/15' },
   group: { ink: 'text-muted', tile: 'bg-muted/15' },
+  // The view's colours for the two: the arm's red line, the body's blue capsule.
+  springArm: { ink: 'text-danger', tile: 'bg-danger/15' },
+  bodyCapsule: { ink: 'text-info', tile: 'bg-info/15' },
   playerStart: { ink: 'text-accent-ink', tile: 'bg-accent-ink/15' },
   trigger: { ink: 'text-domain-skyboxes', tile: 'bg-domain-skyboxes/15' },
   // The two that show an asset wear its kind's hue (`KIND_INK`): a model, a particle system.

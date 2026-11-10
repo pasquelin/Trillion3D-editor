@@ -59,9 +59,7 @@
       "notifyDefault": "Sự kiện",
       "graph": "Đồ thị",
       "graphHint": "Đồ thị mà mô hình phát: các trạng thái, chuyển tiếp và tham số của nó chọn clip theo việc nhân vật đang làm.",
-      "noGraph": "Không",
-      "openGraph": "Mở đồ thị",
-      "openGraphHint": "Mở đồ thị này trong trình chỉnh sửa đồ thị hoạt ảnh"
+      "noGraph": "Không"
     },
     "document": {
       "tools": "Công cụ mô hình",
@@ -246,7 +244,7 @@
       "paramHint": "Con số mà các clip được đặt dọc theo, ví dụ tốc độ.",
       "sampleAt": "Giá trị",
       "sampleAtHint": "Giá trị của tham số mà tại đó clip này phát một mình; giữa hai giá trị, hai clip hòa trộn với nhau.",
-      "sampleClipHint": "Clip được phát ở giá trị này: một clip của mô hình theo tên, hoặc một tệp của dự án theo đường dẫn.",
+      "sampleClipHint": "Clip được phát ở giá trị này: một clip của mô hình theo tên, hoặc một tệp chuyển động của dự án, chọn trong danh sách.",
       "removeSample": "Gỡ clip này khỏi hòa trộn",
       "addSample": "Thêm một clip vào hòa trộn",
       "markerAt": "Vị trí",

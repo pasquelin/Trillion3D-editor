@@ -472,6 +472,8 @@ describe('the scaling menu', () => {
     details(typed({ painting: { ...painting, scaling: 'lockXY' } }), 'pine')
     const tip = `${i18n.t('foliage.scalingHint')} ${i18n.t('foliage.scaling_lockXYHint')}`
     expect(document.querySelector(`[data-tooltip-content="${tip}"]`)).not.toBeNull()
-    expect(screen.queryByRole('combobox')?.textContent).toContain(i18n.t('foliage.scaling_lockXY'))
+    expect(document.querySelector('[data-sc="field:foliage.scaling"]')?.textContent).toContain(
+      i18n.t('foliage.scaling_lockXY'),
+    )
   })
 })

@@ -37,7 +37,10 @@
       "sequencesMoved": "Project {{name}}: the sequences left Video for Sequences (files moved: {{count}}; documents updated: {{rewritten}}).",
       "videoKept": "The {{folder}} folder holds other files than sequences: it stays as it is, its sequences with it. Drag them into Sequences to keep them with the others.",
       "foldersStuck": "The project’s folders could not be completed; each one will be made with its first file. {{error}}",
-      "gameModeStuck": "Project {{name}}: its game mode could not be written; every scene plays as before, and the next opening tries again. {{error}}"
+      "gameModeStuck": "Project {{name}}: its game mode could not be written; every scene plays as before, and the next opening tries again. {{error}}",
+      "pawnsStuck": "{{name}}: the pawns its Player Starts hold could not be made files ({{error}}). The project opens as it is; the next opening tries again.",
+      "partsDropped": "{{name}}: the game mode held arm and body settings ({{fields}}) that no spring arm or capsule of the pawn can take; they are removed. Set them in the Details of the pawn's parts.",
+      "partsStuck": "{{name}}: the game mode's arm and body settings could not move onto the pawn's parts ({{error}}). The project opens as it is; the next opening tries again."
     },
     "storageFolderRefused": "This browser cannot open a folder (Chrome or Edge)."
   },

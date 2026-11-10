@@ -153,6 +153,16 @@ export function createActor(
       }
     case 'group':
       return { ...base(options.name ?? 'Group'), kind, transform: IDENTITY }
+    // Four metres back from where it hangs, as a camera seen from behind stands by default.
+    case 'springArm':
+      return {
+        ...base(options.name ?? 'SpringArm'),
+        kind,
+        transform: IDENTITY,
+        character: { armLength: 4 },
+      }
+    case 'bodyCapsule':
+      return { ...base(options.name ?? 'Capsule'), kind, transform: at([0, 0.9, 0]) }
     case 'playerStart':
       return { ...base(options.name ?? 'Player Start'), kind, transform: at([0, 0, 4]) }
     case 'trigger':

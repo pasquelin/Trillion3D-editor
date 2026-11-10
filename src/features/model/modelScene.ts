@@ -11,6 +11,7 @@ import {
   modelDocumentKey,
   moveLevelDocument,
   parkLevelDocument,
+  pawnDocumentKey,
   SCENE_DOCUMENT,
   showLevelDocument,
   useLevelStore,
@@ -32,24 +33,26 @@ export type ModelOpening = 'scene' | 'skeleton'
 const readings = new Map<string, Promise<ModelOpening>>()
 
 /**
- * The level document a tab edits: the scene for its own tab and its sequences', a model's for its
- * tab; null for any other tab, which leaves the one edited as it is.
+ * The level document a tab edits: the scene for its own tab and its sequences', a model's or a
+ * pawn's for its tab; null for any other tab, which leaves the one edited as it is.
  */
 function levelDocumentOfTab(id: string | null): string | null {
   const parts = documentIdParts(id)
   if (parts?.kind === 'level' || parts?.kind === 'levelSequence') return SCENE_DOCUMENT
-  return parts?.kind === 'model' && parts.path ? modelDocumentKey(parts.path) : null
+  if (!parts?.path) return null
+  if (parts.kind === 'model') return modelDocumentKey(parts.path)
+  return parts.kind === 'pawn' ? pawnDocumentKey(parts.path) : null
 }
 
 /** The scene's mode while a model is edited, given back with the scene. */
 let sceneMode: EditorMode | null = null
 
 /**
- * The document edited made the front tab's again, once one of its documents is open. A model is
- * worked in Select mode — landscape and foliage are the scene's —, the scene's own coming back
- * with it.
+ * The document edited made the front tab's again, once one of its documents is open. A model or a
+ * pawn is worked in Select mode — landscape and foliage are the scene's —, the scene's own coming
+ * back with it.
  */
-function editFrontDocument(): void {
+export function editFrontDocument(): void {
   const key = levelDocumentOfTab(useFrontDocument.getState().id)
   if (!key || !showLevelDocument(key)) return
   const { mode } = useEditorStore.getState()
@@ -62,7 +65,7 @@ function editFrontDocument(): void {
   }
 }
 
-/** Keeps the document edited the one whose tab is in front: a scene's, or a model's. */
+/** Keeps the document edited the one whose tab is in front: a scene's, a model's or a pawn's. */
 export const followFrontTab = (): (() => void) => useFrontDocument.subscribe(editFrontDocument)
 
 async function read(path: string): Promise<ModelOpening> {

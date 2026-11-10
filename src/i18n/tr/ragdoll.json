@@ -8,13 +8,10 @@
       "reflexes": "Refleksler",
       "reflexesDescription": "Bedeni ayakta tutan şey, canlı bir karakter gibi: dengesini korumak için adım atar, düşerken ellerini uzatır, başını korur, kalkar. Her refleks 0 (kapalı) ile 1 arasında.",
       "compiled": "Derlemeninki",
-      "missing": "{{name}} (bulunamadı)",
       "asset": "Fizik varlığı",
       "assetHint": "Oyunda karakterin oluştuğu ragdoll: modelinin derlemesinin ayarladığı ya da projenin, parça parça düzenlenmiş bir fizik varlığı.",
       "create": "Fizik varlığı oluştur",
-      "createHint": "Bu modelin ragdoll’undan bir fizik varlığı oluşturur, bu karaktere verir ve parçalarını ayarlamak için açar.",
-      "open": "Fizik varlığını aç",
-      "openHint": "Fizik varlığını sekmesinde açar: parçaları, kapsülleri ve eklemleri."
+      "createHint": "Bu modelin ragdoll’undan bir fizik varlığı oluşturur, bu karaktere verir ve parçalarını ayarlamak için açar."
     }
   }
 }

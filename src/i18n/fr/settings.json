@@ -273,15 +273,6 @@
     "gameMode": {
       "help": "Comment se joue chaque scène qui n’en décide pas autrement : un corps qui marche vu par ses yeux, de derrière ou du dessus. Le véhicule et l’avion conduisent un acteur d’une scène : ils se choisissent dans la partie « Cette scène »."
     },
-    "gameWalkSpeed": {
-      "help": "La vitesse du joueur qui marche, dans chaque scène qui n’en a pas une à elle."
-    },
-    "gameJumpSpeed": {
-      "help": "La vitesse vers le haut au départ d’un saut, dans chaque scène qui n’en a pas une à elle : 4,2 m/s monte d’environ 0,9 m sous la gravité terrestre."
-    },
-    "gameJumps": {
-      "help": "Combien de sauts le joueur enchaîne avant de retoucher le sol, dans chaque scène qui n’en décide pas autrement : 1 est un saut simple, 2 un double saut."
-    },
     "gameGui": {
       "help": "L’interface affichée par-dessus le jeu dès le départ de chaque scène qui n’en choisit pas une autre : le HUD du jeu, par exemple. Une scène de menu choisit la sienne dans la partie « Cette scène »."
     },

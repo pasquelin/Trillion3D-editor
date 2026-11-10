@@ -273,15 +273,6 @@
     "gameMode": {
       "help": "Como se joga cada cena que não decide de outro modo: um corpo que anda visto pelos próprios olhos, por trás ou de cima. O veículo e o avião conduzem um ator de uma cena: escolhem-se na parte “Esta cena”."
     },
-    "gameWalkSpeed": {
-      "help": "A velocidade com que o jogador anda, em cada cena que não tem uma própria."
-    },
-    "gameJumpSpeed": {
-      "help": "A velocidade para cima no início de um salto, em cada cena que não tem uma própria: 4,2 m/s sobe cerca de 0,9 m sob a gravidade terrestre."
-    },
-    "gameJumps": {
-      "help": "Quantos saltos o jogador encadeia antes de tocar o chão de novo, em cada cena que não decide de outro modo: 1 é um salto simples, 2 um salto duplo."
-    },
     "gameGui": {
       "help": "A interface desenhada sobre o jogo desde o início de cada cena que não escolhe outra: o HUD do jogo, por exemplo. Uma cena de menu escolhe a sua na parte “Esta cena”."
     },

@@ -4,6 +4,8 @@ import { orElse } from '@shared/promises'
 import { useTranslation } from 'react-i18next'
 import { isAtOrUnder } from '@shared/domain/folder'
 import { isRecord } from '@shared/guards'
+import type { AssetType } from '@shared/domain/asset'
+import { AssetField } from '@/components/AssetField/AssetField'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
 import { ownGesture } from '@/core/gesture'
@@ -13,7 +15,8 @@ import type { ActorOf } from '@/model/level'
 import { scenePathOf, useLevelStore } from '@/stores/level'
 import { readJson } from '@/vfs/types'
 import { sameFieldValue, useKindPeers, usePatch } from './detailsTargets'
-import { fileOrNone, NO_FILE, useDocumentChoices } from './documentChoices'
+
+const SCENES: readonly AssetType[] = ['level']
 
 /** The arrival choice that stands for the start the scene names, else its first. */
 const NAMED_START = ''
@@ -74,11 +77,6 @@ export function ChangeSceneSection({ actor }: { actor: ActorOf<'trigger'> }) {
   const change = actor.changeScene
   const starts = useSceneStarts(change?.scene)
   const differ = peers.some(peer => !sameFieldValue(peer.changeScene, change))
-  const sceneChoices = useDocumentChoices(
-    'level',
-    differ ? null : (change?.scene ?? null),
-    t('details.changeScene.none'),
-  )
   const kept = change?.start
   const startOptions = [
     { value: NAMED_START, label: t('details.changeScene.namedStart') },
@@ -97,19 +95,19 @@ export function ChangeSceneSection({ actor }: { actor: ActorOf<'trigger'> }) {
   ]
   return (
     <PropertySection title={t('details.changeScene.title')} scId="trigger.changeScene">
-      <SelectField<string>
+      <AssetField
         label={t('details.changeScene.scene')}
         // No choice named where the triggers disagree; « none » still empties them all.
-        value={differ ? null : (change?.scene ?? NO_FILE)}
-        options={sceneChoices}
+        value={differ ? null : (change?.scene ?? null)}
+        accepts={SCENES}
+        emptyLabel={t('details.changeScene.none')}
         unnamedLabel={differ ? t('details.multipleValues') : undefined}
         hint={HINT_LEFT(t('details.changeScene.sceneHint'))}
         scId="trigger.changeScene.scene"
         // Another scene has its own starts: the one chosen in the last is not carried over.
-        onChange={ownGesture(choice => {
-          const scene = fileOrNone(choice)
-          patch({ changeScene: scene === null ? undefined : { scene } })
-        })}
+        onChange={ownGesture((scene: string | null) =>
+          patch({ changeScene: scene === null ? undefined : { scene } }),
+        )}
       />
       {change && !differ && (
         <SelectField<string>

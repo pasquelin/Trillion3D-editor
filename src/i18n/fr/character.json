@@ -59,9 +59,7 @@
       "notifyDefault": "Évènement",
       "graph": "Graphe",
       "graphHint": "Le graphe que le modèle joue : ses états, ses transitions et ses paramètres choisissent le clip d’après ce que fait le personnage.",
-      "noGraph": "Aucun",
-      "openGraph": "Ouvrir le graphe",
-      "openGraphHint": "Ouvre ce graphe dans l’éditeur de graphe d’animation"
+      "noGraph": "Aucun"
     },
     "document": {
       "tools": "Outils du modèle",
@@ -246,7 +244,7 @@
       "paramHint": "Le nombre le long duquel les clips sont posés, la vitesse par exemple.",
       "sampleAt": "Valeur",
       "sampleAtHint": "La valeur du paramètre où ce clip joue seul ; entre deux valeurs, les deux clips se mélangent.",
-      "sampleClipHint": "Le clip joué à cette valeur : un clip du modèle par son nom, ou un fichier du projet par son chemin.",
+      "sampleClipHint": "Le clip joué à cette valeur : un clip du modèle par son nom, ou un fichier de mouvements du projet, choisi dans la liste.",
       "removeSample": "Retirer ce clip du mélange",
       "addSample": "Ajouter un clip au mélange",
       "markerAt": "Position",

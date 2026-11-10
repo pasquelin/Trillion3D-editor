@@ -5,6 +5,8 @@
       "light": "Light",
       "camera": "Camera",
       "group": "Group",
+      "springArm": "Spring arm",
+      "bodyCapsule": "Capsule",
       "playerStart": "Player Start",
       "trigger": "Trigger",
       "model": "Model",
@@ -39,9 +41,6 @@
       "sceneLights": "Lights",
       "background": "Backdrop colour",
       "gravity": "Gravity (m/s²)",
-      "walkSpeed": "Walk speed (m/s)",
-      "jumpSpeed": "Jump speed (m/s)",
-      "jumps": "Jump count",
       "playerMode": "Player",
       "playerModeHint": "How this scene is played: a walking body seen through its eyes, from behind or from above, or a machine driven or flown.",
       "playerModes": {
@@ -53,7 +52,7 @@
       },
       "pawn": "Driven actor",
       "pawnNone": "None",
-      "pawnHint": "The mesh the player drives or flies. Its physics must be dynamic, or it does not move.",
+      "pawnHint": "The vehicle or aeroplane the player drives or flies: a dynamic body that Details › Physics › Machine makes a machine of this mode.",
       "gui": "Interface",
       "guiNone": "None",
       "guiMany": "{{number}} interfaces",
@@ -145,9 +144,6 @@
       "backgroundHint": "The plain colour drawn where nothing else is: the atmosphere and a backdrop picture cover it",
       "gravityHint": "The pull down on bodies and the player, in play: 9.81 is Earth, 1.62 the Moon, 0 removes falling",
       "killZHint": "The height below which a falling player goes back to the Player Start (KillZ). Set it under the lowest point of the level",
-      "walkSpeedHint": "How fast the player walks, in play",
-      "jumpSpeedHint": "The upward speed a jump starts with: 4.2 m/s rises about 0.9 m under Earth’s gravity",
-      "jumpsHint": "How many jumps the player chains before touching the ground again: 1 is a single jump, 2 a double jump",
       "noLevel": "Open a scene to see its settings.",
       "backdrop": "Backdrop",
       "backdropKind": "Background",
@@ -163,12 +159,7 @@
       },
       "skybox": "Sky",
       "skyboxHint": "What hangs behind the scene: a sky document, with its grading and its sun, or a picture or a 360° video as it is. Under Physical sky it goes behind the clouds and the fog; otherwise it becomes the background on its own. Drop one here from the Content Browser",
-      "skyboxNone": "None",
-      "skyboxMissing": "Sky not found",
-      "skyboxClear": "Remove the sky",
-      "skyboxClearHint": "Takes down what hangs behind the scene: the parts of the sky it turned off or on come back as they were — the file stays in the project",
-      "skyboxOpen": "Open the sky",
-      "skyboxOpenHint": "Double-click to open this sky in its own space"
+      "skyboxNone": "None"
     },
     "engine": "Engine (advanced)",
     "engineHint": "The engine fields of this actor the sections above do not place yet, with their meaning. A field set here wins over the rest.",
@@ -426,7 +417,9 @@
         "pictureCoversColor": "The backdrop picture covers it: choose “Colour” in “Background” first.",
         "wired": "A wire already gives this value: unplug it to set it here.",
         "wirePosition": "Wire something to this node’s Position input first.",
-        "constrainFirst": "No effect while the picture takes the screen’s shape: tick « Constrain aspect ratio » first."
+        "constrainFirst": "No effect while the picture takes the screen’s shape: tick « Constrain aspect ratio » first.",
+        "engineLacks": "The engine does not handle it yet: this row of the reference form waits for its engine version (see the engine gaps in the documentation).",
+        "lagFirst": "No effect while the camera follows without lag: tick « Camera lag » first."
       }
     },
     "multiple_many": "{{count, number}} actors selected: a value you enter applies to all of them",
@@ -556,6 +549,121 @@
       "buildRunning": "A build is already running: the line at the bottom of the screen shows how far it has got.",
       "builtUpToDate": "The HLODs are up to date. Change a distance or move a building to rebuild them."
     },
-    "fileMissing": "{{name}} (missing)"
+    "machine": {
+      "label": "Machine",
+      "hint": "What the body becomes in play: one of the engine’s cars, motorcycles or tracked vehicles, or an aeroplane. The Vehicle or Aircraft mode drives the one the scene names in Game Mode. Its settings open in the sections that follow.",
+      "none": "None",
+      "aircraft": "Aeroplane"
+    },
+    "springArm": {
+      "categories": {
+        "camera": "Camera",
+        "collision": "Collision",
+        "cameraSettings": "Camera settings",
+        "lag": "Lag"
+      },
+      "fields": {
+        "armLength": "Arm length (m)",
+        "armOffset": "Socket offset (m)",
+        "armTargetOffset": "Target offset (m)",
+        "armCollision": "Do collision test",
+        "armProbeRadius": "Probe size (m)",
+        "armProbeChannel": "Probe channel",
+        "armObstacle": "Against an obstacle",
+        "armFollowsLook": "Follow the player's rotation",
+        "inheritPitch": "Inherit pitch",
+        "armInheritYaw": "Inherit yaw",
+        "armInheritRoll": "Inherit roll",
+        "armLag": "Camera lag",
+        "armLagSpeed": "Lag speed (/s)",
+        "armLagMaxDistance": "Max lag distance (m)",
+        "armRotationLag": "Rotation lag",
+        "armRotationLagSpeed": "Rotation lag speed (/s)",
+        "armLagSubstepping": "Lag substepping",
+        "armLagMaxTimeStep": "Max time step (s)",
+        "armDrawLagMarkers": "Draw lag markers"
+      },
+      "hints": {
+        "armLength": "How far behind the point the arm swings about the camera stands. 0 puts it on that point, as a first-person view.",
+        "armOffset": "Moves the end of the arm, where the camera hangs, in the arm's frame: X to the side (an over-the-shoulder view), Y up, Z ahead or back.",
+        "armTargetOffset": "Moves the point the arm looks at, in the world, without turning with it: aiming above the head without moving the pivot.",
+        "armCollision": "Shortens the arm when a wall or a post comes between the character and the camera, so that it does not pass through.",
+        "armProbeRadius": "The size of the sphere the arm sweeps toward the camera to find obstacles: how far from a wall the camera stops.",
+        "armProbeChannel": "Which objects the arm's probe sees as obstacles, by collision channel.",
+        "armObstacle": "What the camera does when a wall or a post comes between it and the character. « Shorten the arm »: the arm draws in so that the camera passes in front of the obstacle, what the engine does. « Block the camera »: the camera is a ball that stops against the obstacle and slides along it, the arm keeping its length.",
+        "armFollowsLook": "The arm turns with the player's look (mouse, right stick). The engine always does.",
+        "inheritPitch": "On, the arm tilts up and down with the look. Off, it keeps the tilt its camera is placed at, as a top-down view.",
+        "armInheritYaw": "The arm turns left and right with the look. The engine always does.",
+        "armInheritRoll": "The arm leans sideways with the look. The engine never leans the arm.",
+        "armLag": "The camera catches up with the character with a slight lag instead of following it to the millimetre: the jolts of walking are smoothed.",
+        "armLagSpeed": "How fast the camera catches up with the character, per second: the higher, the closer it sticks. 10 gives a soft lag.",
+        "armLagMaxDistance": "The farthest the camera may trail behind the character. 0: no limit.",
+        "armRotationLag": "The camera also catches up with turns with a lag, instead of turning at once with the look.",
+        "armRotationLagSpeed": "How fast the camera catches up with a turn, per second.",
+        "armLagSubstepping": "Works the lag out in small steps when a frame lasts long, so that it stays the same at low and high frame rates.",
+        "armLagMaxTimeStep": "The longest a lag step lasts when the lag is worked out in substeps.",
+        "armDrawLagMarkers": "Draws in play where the arm would be and where the lag holds it, to tune the lag by eye."
+      },
+      "choices": {
+        "armProbeChannel": {
+          "camera": "Camera",
+          "visibility": "Visibility"
+        },
+        "armObstacle": {
+          "shorten": "Shorten the arm",
+          "block": "Block the camera"
+        }
+      }
+    },
+    "bodyCapsule": {
+      "categories": {
+        "shape": "Shape"
+      },
+      "fields": {
+        "capsuleHeight": "Height (m)",
+        "capsuleRadius": "Radius (m)"
+      },
+      "hints": {
+        "capsuleHeight": "The height of the body that touches the set, feet to top: the ceilings it passes under. The body stands on the pawn's feet; place the capsule at half its height so its drawing covers it.",
+        "capsuleRadius": "The radius of the body that touches the set: the gaps it fits through and the distance it keeps from walls."
+      }
+    },
+    "vehicleParts": {
+      "vehicle": "Vehicle",
+      "vehicleEngine": "Engine",
+      "vehicleGearbox": "Gearbox",
+      "vehicleSuspension": "Suspension",
+      "vehicleSteering": "Steering and Brakes"
+    },
+    "vehiclePartHints": {
+      "vehicle": "The vehicle’s wheels: which children of the body the engine turns, and their size.",
+      "vehicleEngine": "What the engine gives: its torque, its speeds, the shape of its curve and its clutch.",
+      "vehicleGearbox": "The automatic gearbox: its ratios, when it shifts, and the wheels it drives.",
+      "vehicleSuspension": "How each wheel carries the body: stiffness, damping, travel, and the anti-roll bars.",
+      "vehicleSteering": "How the vehicle turns and brakes: lock, steering speed, brake grip, and a motorcycle’s lean or a tracked vehicle’s turn."
+    },
+    "wheels": {
+      "hint": "Ticked, this part is one of the vehicle’s wheels: the engine turns it, steers it at the front, and sets it on its suspension.",
+      "several": "Each vehicle has its own wheels: select one alone to choose them.",
+      "none": "This body has no child to turn: give it parts for its wheels."
+    },
+    "aircraft": {
+      "title": "Aeroplane",
+      "description": "The editor’s flight model: the aeroplane’s thrust, wing and handling. A field left as it is takes a light aircraft’s.",
+      "fields": {
+        "maxThrust": "Max thrust (N)",
+        "wingArea": "Wing area (m²)",
+        "stallAngle": "Stall angle (°)",
+        "agility": "Agility",
+        "drag": "Drag"
+      },
+      "hints": {
+        "maxThrust": "The propeller’s or jet’s thrust at full throttle, in newtons.",
+        "wingArea": "The wing’s area, in square metres: larger, the aeroplane lifts more and flies slower.",
+        "stallAngle": "The angle of attack, in degrees, past which the wing stops lifting and the aeroplane stalls.",
+        "agility": "How hard the control surfaces bite: 1 for a light aircraft, higher it turns faster.",
+        "drag": "The airframe’s drag coefficient: higher, the aeroplane slows more in the air."
+      }
+    }
   }
 }

@@ -5,10 +5,7 @@
       "description": "File yang dimainkan aktor ini di tempat ia berdiri. Pengaturannya tetap abu-abu selama belum ada file yang dipilih",
       "sound": "File",
       "soundHint": "File audio proyek yang dimainkannya; seret satu ke sini dari Content Browser. Tanpa file, tidak ada yang diputar: pemutaran, jaraknya, dan efeknya tetap abu-abu",
-      "none": "Tanpa suara",
-      "missing": "{{name}} (tidak ditemukan)",
-      "open": "Buka suara",
-      "openHint": "Membukanya di editor pengambilan, untuk memotong, memudarkan, atau menormalkannya"
+      "none": "Tanpa suara"
     },
     "sections": {
       "playback": "Pemutaran",

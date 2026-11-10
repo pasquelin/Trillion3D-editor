@@ -1,30 +1,30 @@
 import type { Vec3 } from '@game'
 import type { Mesh, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import type { Actor, AircraftSettings, Level, PlayCamera, VehicleSettings } from '@/model/level'
+import {
+  AIRCRAFT_DEFAULTS,
+  CHASE_DEFAULTS,
+  type Actor,
+  type ActorOf,
+  type Level,
+  type PlayCamera,
+} from '@/model/level'
 import { clamp } from '@shared/numeric'
 import { createAircraft, type Aircraft } from './aircraft'
 import { createArmProbe, follow } from './armProbe'
-import { bodyOptionsOf } from './bodies'
 import type { PlayerRig, RigControls } from './character'
-import { createCar, type Car } from './vehicle'
+import type { Car } from './vehicle'
 import { DEG } from '@shared/vec3'
 import { pedalsOf } from './machines'
 
 /**
- * Vehicle and aircraft modes: the player is the level's pawn (`settings.player.pawn`), a dynamic
- * body the control map's `vehicle` or `flight` context drives — or a script, through `drive` and
- * `fly` — and the camera follows it on ADS's spring arm.
+ * Vehicle and aircraft modes: the player is the level's pawn (`settings.player.pawn`), a vehicle or
+ * an aeroplane of its own Details the control map's `vehicle` or `flight` context drives — or a
+ * script, through `drive` and `fly` — and the camera follows it on ADS's spring arm.
  */
-
-/** Jolt's own damping, which ADS's bodies keep; the engine's default is 0.01 and 0. */
-const JOLT_DAMPING = { linear: 0.05, angular: 0.05 }
 
 /** ADS's `SpringArm.rotationLag`: the car's arm turns after its nose over 0.05 s. */
 const ROTATION_LAG = 0.05
-
-/** A welded camera with no length: the pawn's own nose, 4 m back, as ADS's third person. */
-export const DEFAULT_ARM: PlayCamera = { distance: 4, height: 1.7 }
 
 /** Metres of a pawn tested against triggers, from its centre down and up. */
 const PAWN_HEIGHT = 1
@@ -63,27 +63,28 @@ export function pawnRig(
   const { actor, body } = pawn
   const { input, intents, warn } = controls
   const player = level.settings.player
-  const options = actor.kind === 'mesh' ? bodyOptionsOf(actor) : null
-  if (!options || options.type !== 'dynamic') {
+  if (actor.kind !== 'mesh' || actor.physics !== 'dynamic') {
     warn(`${actor.name} is the pawn of ${player.mode} mode: set its Physics to dynamic`)
     return null
   }
-  body.physics = { damping: JOLT_DAMPING, ...options }
-
-  const machine: Machine | null =
-    player.mode === 'vehicle'
-      ? wrapCar(createCar(engine, world, body, player.vehicle ?? VEHICLE, warn))
-      : {
-          kind: 'aircraft',
-          plane: createAircraft(body, player.aircraft ?? AIRCRAFT),
-        }
-  if (!machine) return null
+  const machine = pawnMachine(
+    actor,
+    body,
+    player.mode === 'vehicle',
+    controls.vehicles.of(actor.id),
+  )
+  if (!machine) {
+    warn(
+      `${actor.name} is the pawn of ${player.mode} mode: make it ${player.mode === 'vehicle' ? 'a vehicle' : 'an aeroplane'} in its Details (Physics > Machine)`,
+    )
+    return null
+  }
 
   const { camera } = world
   world.controls.kind = 'none'
   if (fov !== null) camera.fov = fov
   const home = { position: body.position.clone(), quaternion: body.quaternion.clone() }
-  const arm = chaseArm(engine, world, body, { ...DEFAULT_ARM, ...player.camera })
+  const arm = chaseArm(engine, world, body, { ...CHASE_DEFAULTS, ...player.camera })
 
   const where = (): Vec3 => {
     const p = body.getWorldPosition()
@@ -138,39 +139,30 @@ export function pawnRig(
       const [x, y, z] = where()
       return Math.hypot(point[0] - x, point[1] - y, point[2] - z)
     },
-    move: () => undefined,
     step(dt) {
       if (where()[1] < level.settings.killZ) respawn()
       pilot(dt)
       arm.place(dt)
     },
     readingOf: () => null,
-    dispose() {
-      // A plane holds nothing in the world: its forces are handed frame by frame.
-      if (machine.kind === 'vehicle') machine.car.dispose()
-    },
+    // The vehicles are the session's, and a plane holds nothing in the world: its forces are
+    // handed frame by frame.
+    dispose: () => undefined,
   }
 }
 
-const wrapCar = (car: Car | null): Machine | null => (car ? { kind: 'vehicle', car } : null)
-
-/** ADS's `Vehicle` and `Aircraft` component defaults, for a level that names a pawn but no tuning. */
-const VEHICLE: VehicleSettings = {
-  wheels: [],
-  wheelRadius: 0.35,
-  wheelWidth: 0.25,
-  suspensionLength: 0.4,
-  maxSteerAngle: 30,
-  maxTorque: 500,
-  drive: 'all',
-}
-
-const AIRCRAFT: AircraftSettings = {
-  maxThrust: 12_000,
-  wingArea: 16,
-  stallAngle: 15,
-  agility: 1,
-  drag: 0.04,
+/** The machine the pawn is, as the mode plays it: its vehicle, or its aeroplane's flight model. */
+function pawnMachine(
+  actor: ActorOf<'mesh'>,
+  body: Mesh,
+  driven: boolean,
+  car: Car | null,
+): Machine | null {
+  if (driven) return car ? { kind: 'vehicle', car } : null
+  const frame = actor.aircraft
+  return frame
+    ? { kind: 'aircraft', plane: createAircraft(body, { ...AIRCRAFT_DEFAULTS, ...frame }) }
+    : null
 }
 
 /**

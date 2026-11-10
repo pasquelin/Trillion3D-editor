@@ -19,9 +19,9 @@ import { noProject } from '@/stores/project'
 
 /** One level document: its file, its level, its undo history and its selection. */
 type DocumentState = {
-  /** Which document this is: the scene (`SCENE_DOCUMENT`), or a model open as one. */
+  /** Which document this is: the scene (`SCENE_DOCUMENT`), a model open as one, or a pawn. */
   document: string
-  /** Project path of its file: the scene's, `Scenes/Main.scene.json`, or the model's `.glb`. */
+  /** Project path of its file: the scene's (`Scenes/Main.scene.json`), a model's, a pawn's. */
   path: string | null
   level: Level | null
   history: History<Level>
@@ -39,18 +39,37 @@ type DocumentState = {
 type ParkedDocument = { state: DocumentState; saved: Level | null }
 
 /**
- * The level being edited, at the top: one at a time — the scene, or a model open as a scene beside
- * it (`model:<path>`) —; the others wait `parked`, each with its own history (`showLevelDocument`).
+ * The level being edited, at the top: one at a time — the scene, or a model open as a scene or a
+ * pawn beside it (`model:<path>`, `pawn:<path>`) —; the others wait `parked`, each with its own
+ * history (`showLevelDocument`).
  */
 type LevelState = DocumentState & { parked: Readonly<Record<string, ParkedDocument>> }
 
 let openings = 0
 
-/** The scene's document key: a model open as a scene is `model:<path>` (`modelDocumentKey`). */
+/**
+ * The scene's document key: a model open as a scene is `model:<path>` (`modelDocumentKey`), a
+ * pawn `pawn:<path>` (`pawnDocumentKey`).
+ */
 export const SCENE_DOCUMENT = 'level'
 
+/** What a level document beside the scene is: a glTF model open as a scene, or a pawn. */
+export type LevelPiece = 'model' | 'pawn'
+
+const PIECES: readonly LevelPiece[] = ['model', 'pawn']
+
+/** The document key of the `piece` whose file is `path`: its tab's id. */
+const pieceKey = (piece: LevelPiece, path: string): string => `${piece}:${path}`
+
 /** The document key of the model `path` open as a scene: its tab's id. */
-export const modelDocumentKey = (path: string): string => `model:${path}`
+export const modelDocumentKey = (path: string): string => pieceKey('model', path)
+
+/** The document key of the pawn `path`: its tab's id. */
+export const pawnDocumentKey = (path: string): string => pieceKey('pawn', path)
+
+/** What document `key` is beside the scene; null for the scene itself. */
+const pieceOf = (key: string): LevelPiece | null =>
+  PIECES.find(piece => key.startsWith(`${piece}:`)) ?? null
 
 /** A level as just opened (or none): a fresh history, nothing picked, clean, no axis held. */
 const fresh = (
@@ -104,16 +123,32 @@ export const documentIn = (state: LevelState, key: string): DocumentState | null
 export const levelDocumentState = (key: string): DocumentState | null => documentIn(get(), key)
 
 /**
- * Whether the document edited is a model open as a scene: a piece of a scene, which the scene's
- * own settings, game, modes and gameplay leave alone.
+ * Whether the document edited is a piece of a scene — a model open as one, or a pawn —, which the
+ * scene's own settings, game, modes and partition leave alone.
  */
 export const editsModel = (state: LevelState): boolean => state.document !== SCENE_DOCUMENT
 
-/** The files of the models open as scenes, edited or parked. */
-export function openModelPaths(): string[] {
+/**
+ * Whether the document edited is a glTF model's: groups and meshes wearing the file's materials
+ * are all its file holds, where a pawn carries cameras, scripts and bodies too.
+ */
+export const editsModelFile = (state: LevelState): boolean => pieceOf(state.document) === 'model'
+
+/** Whether the document edited is a pawn's (`pawnDocumentKey`). */
+/** Whether level document `key` is a pawn's. */
+export const isPawnDocument = (key: string): boolean => pieceOf(key) === 'pawn'
+
+export const editsPawn = (state: LevelState): boolean => isPawnDocument(state.document)
+
+/** The file of the document edited when it is a `piece`, else null: what a save in front writes. */
+export const editedPieceFile = (state: LevelState, piece: LevelPiece): string | null =>
+  pieceOf(state.document) === piece ? state.path : null
+
+/** The files of the documents of `piece` open beside the scene, edited or parked. */
+export function openPiecePaths(piece: LevelPiece): string[] {
   const state = get()
   return [state, ...Object.values(state.parked).map(one => one.state)].flatMap(one =>
-    one.document !== SCENE_DOCUMENT && one.path !== null ? [one.path] : [],
+    pieceOf(one.document) === piece && one.path !== null ? [one.path] : [],
   )
 }
 
@@ -209,9 +244,10 @@ export function revertLevelDocument(key: string): void {
   }))
 }
 
-/** Document `key`'s file moved to `path`; a model's, whose key names its file, keyed anew. */
+/** Document `key`'s file moved to `path`: a model's or a pawn's, its key naming it, keyed anew. */
 export function moveLevelDocument(key: string, path: string): void {
-  const next = key === SCENE_DOCUMENT ? key : modelDocumentKey(path)
+  const piece = pieceOf(key)
+  const next = piece ? pieceKey(piece, path) : key
   const state = get()
   if (state.document === key) return set({ document: next, path })
   const waiting = state.parked[key]
@@ -277,10 +313,10 @@ export function closeLevelDocument(key: string): void {
   else beEdited(fresh(null, null), null, parked)
 }
 
-/** Closes the scene; a model open beside it stays, to be shown again from its tab. */
+/** Closes the scene; a model or a pawn open beside it stays, to be shown again from its tab. */
 export const closeLevel = (): void => closeLevelDocument(SCENE_DOCUMENT)
 
-/** Closes every document — the scene and the models open as scenes —, as a project goes. */
+/** Closes every document — the scene, the models open as scenes, the pawns —, as a project goes. */
 export const closeLevelDocuments = (): void => beEdited(fresh(null, null), null, {})
 
 /** Holds one axis still, or lets it go: a way of editing, so ⌘Z does not take it back. */
@@ -300,7 +336,7 @@ export const noScene = (): string | null =>
   noLevel() ??
   (get().document === SCENE_DOCUMENT
     ? null
-    : "A model is edited as a scene: bring the scene's tab forward first")
+    : "A model or a pawn is edited as a scene: bring the scene's tab forward first")
 
 /** The open level, for an action whose `unavailable` is `noLevel`. */
 export function requireLevel(): Level {

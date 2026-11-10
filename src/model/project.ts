@@ -10,6 +10,7 @@ import { DATA_TABLE_EXTENSION } from './dataTable'
 import { FOLIAGE_TYPE_EXTENSION } from './foliageAsset'
 import { GameMode } from './gameMode'
 import { HLOD_LAYER_EXTENSION } from './hlodLayer'
+import { PAWN_EXTENSION } from './pawn'
 import { PHYSICS_ASSET_EXTENSION } from './physicsAsset'
 import { MATERIAL_EXTENSION } from './materialAsset'
 import { PARTICLE_SYSTEM_EXTENSION } from './particleSystem'
@@ -69,6 +70,7 @@ export const DOCUMENT_EXTENSIONS: readonly string[] = [
   DATA_TABLE_EXTENSION,
   HLOD_LAYER_EXTENSION,
   PHYSICS_ASSET_EXTENSION,
+  PAWN_EXTENSION,
 ]
 
 /** Where game data (`.json`) starts: the editor's `data` role, which ADS has no place for. */
@@ -159,6 +161,8 @@ export type AssetKind =
   | 'hlodLayer'
   /** A physics asset (`.physics.json`): a skinned model's ragdoll, a capsule and a joint a bone. */
   | 'physicsAsset'
+  /** A pawn (`.pawn.json`): what the player plays, its actors edited as a scene of their own. */
+  | 'pawn'
   | 'other'
 
 /**
@@ -189,6 +193,7 @@ export const KIND_ROLES: Partial<Record<AssetKind, FolderRole>> = {
   hlodLayer: 'hlod',
   // Beside the models it is the ragdoll of, as a skeletal mesh's physics asset is.
   physicsAsset: 'models',
+  pawn: 'pawns',
 }
 
 /**
@@ -283,6 +288,7 @@ export function assetKindOf(path: string): AssetKind {
   if (lower.endsWith(DATA_TABLE_EXTENSION)) return 'dataTable'
   if (lower.endsWith(HLOD_LAYER_EXTENSION)) return 'hlodLayer'
   if (lower.endsWith(PHYSICS_ASSET_EXTENSION)) return 'physicsAsset'
+  if (lower.endsWith(PAWN_EXTENSION)) return 'pawn'
   if (isCompiledManifest(lower)) return 'model'
   const ext = extname(lower)
   if (ext === SKYBOX_EXTENSION && isUnder(path, skyboxFolder)) return 'skybox'

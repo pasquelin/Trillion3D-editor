@@ -56,7 +56,8 @@
       "project": "Dự án",
       "skybox": "Bầu trời",
       "hlodLayer": "Lớp HLOD",
-      "physicsAsset": "Tài nguyên vật lý"
+      "physicsAsset": "Tài nguyên vật lý",
+      "pawn": "Quân cờ"
     },
     "trashEmpty": "Thùng rác trống.",
     "menu": {
@@ -158,7 +159,8 @@
         "dataTable": "Bảng dữ liệu",
         "other": "Tệp khác",
         "skybox": "Bầu trời",
-        "hlodLayer": "Các lớp HLOD"
+        "hlodLayer": "Các lớp HLOD",
+        "pawn": "Các quân cờ"
       }
     },
     "collections": {
@@ -220,7 +222,8 @@
       "material": "Các vật liệu và phiên bản vật liệu mà lưới mang; mỗi cái mở trong trình chỉnh sửa vật liệu",
       "particleSystem": "Các hệ thống hạt: lửa, khói, tia lửa… một actor hiệu ứng phát một hệ thống trong cảnh",
       "skybox": "Các bầu trời: một hình ảnh hoặc một video 360°, mặt trời và chỉnh màu của nó; mỗi bầu trời mở trong trình chỉnh sửa riêng của nó, và nhấp đúp vào một hình ảnh được xếp ở đây sẽ tạo thành một bầu trời",
-      "hlodLayer": "Các lớp HLOD: công thức của những mô hình đơn giản hóa thay cho các vật thể ở xa; mỗi lớp mở trong tab riêng của nó"
+      "hlodLayer": "Các lớp HLOD: công thức của những mô hình đơn giản hóa thay cho các vật thể ở xa; mỗi lớp mở trong tab riêng của nó",
+      "pawn": "Quân cờ: thứ người chơi điều khiển — một nhân vật, một phương tiện —, với camera và script riêng; mỗi quân cờ mở trong thẻ riêng, nơi nó được chỉnh sửa như một cảnh"
     },
     "importing": {
       "writing": "Đang ghi…",
@@ -275,8 +278,6 @@
   },
   "assets": {
     "sendTo": "Gửi tới",
-    "pickFor": "Chọn cho {{name}}",
-    "pickSearch": "Lọc theo tên…",
     "pickEmpty": "Không có mục nào thuộc loại này trong dự án.",
     "pickCancel": "Hủy",
     "badge": {
@@ -312,7 +313,74 @@
     "fetch": "Tải xuống",
     "fetchBarHint": "Tải các tài nguyên đã chọn xuống dự án đang mở, xếp như một lần tạo sinh: một mô hình trong Models, một texture trong Materials, một bầu trời trong Skyboxes, một video trong Video, một âm thanh trong Audio, một hình ảnh khác trong Images",
     "fetchNoneHint": "Trước tiên hãy chọn một hoặc nhiều tài nguyên (nhấp, ⌘ hoặc Shift): nút này sẽ tải chúng xuống dự án",
-    "noKey": "Thêm khóa API của bạn để xem những gì tài khoản đã tạo."
+    "noKey": "Thêm khóa API của bạn để xem những gì tài khoản đã tạo.",
+    "field": {
+      "none": "Không",
+      "missing": "{{name}} (không tìm thấy)",
+      "missingHint": "{{path}} không còn trong dự án: hãy chọn tệp khác, hoặc đặt lại tệp này về đúng chỗ cũ.",
+      "choose": "Chọn một tệp",
+      "chooseHint": "Mở danh sách các tệp mà trường này nhận; nhấp đúp mở trong thẻ của nó tệp mà trường đang giữ",
+      "search": "Tìm một tệp",
+      "searchHint": "Giữ lại các tệp có tên hoặc đường dẫn chứa mọi từ đã gõ; ↑ ↓ di chuyển giữa các tệp, Enter chọn tệp, Esc đóng",
+      "noneHint": "Xóa trống trường này, không đụng tới tệp nào",
+      "usedInScene": "Trong cảnh",
+      "recent": "Gần đây",
+      "allFiles": "Tất cả tệp",
+      "noneOfKind": "Dự án không có tệp nào thuộc loại này.",
+      "nothingFound": "Không có tệp nào khớp.",
+      "browse": "Duyệt…",
+      "browseHint": "Mở một cửa sổ với mọi tệp mà trường này nhận, theo thư mục và loại, dạng ô hoặc danh sách",
+      "take": "Dùng lựa chọn",
+      "takeHint": "Đưa tệp được chọn trong Trình duyệt nội dung vào trường này",
+      "takeNothing": "Hãy chọn một tệp trong Trình duyệt nội dung trước.",
+      "takeRefused": "Tệp được chọn trong Trình duyệt nội dung không phải tệp mà trường này nhận.",
+      "takeHeld": "Trường này đã giữ tệp được chọn.",
+      "reveal": "Hiện trong Trình duyệt nội dung",
+      "revealHint": "Mở Trình duyệt nội dung tại thư mục của tệp này, với tệp được chọn",
+      "open": "Mở",
+      "openHint": "Mở tệp này trong thẻ của nó, như nhấp đúp trong Trình duyệt nội dung",
+      "clear": "Xóa",
+      "clearHint": "Gỡ tệp khỏi trường này, không đụng tới tệp",
+      "emptyReason": "Trường này không giữ tệp nào.",
+      "missingReason": "Tệp này không còn trong dự án.",
+      "mixedReason": "Các phần tử đã chọn giữ những tệp khác nhau.",
+      "notFileReason": "Lựa chọn này không phải là tệp của dự án."
+    },
+    "picker": {
+      "folders": "Thư mục",
+      "allFoldersHint": "Hiển thị tệp của mọi thư mục",
+      "folderHint": "Hiển thị tệp của {{folder}} và các thư mục con của nó",
+      "typeHint": "Chỉ hiển thị tệp thuộc loại này",
+      "nothingFound": "Không có tệp nào khớp với tìm kiếm hoặc bộ lọc.",
+      "cancelHint": "Đóng cửa sổ mà không thay đổi trường",
+      "choose": "Chọn",
+      "chooseHint": "Đưa tệp được chọn vào trường; nhấp đúp vào một tệp cũng làm điều tương tự",
+      "pickFirst": "Hãy nhấp vào một tệp trước.",
+      "titles": {
+        "level": "Chọn một cảnh",
+        "script": "Chọn một script",
+        "texture": "Chọn một hình ảnh",
+        "model": "Chọn một mô hình 3D",
+        "audio": "Chọn một âm thanh",
+        "video": "Chọn một video",
+        "data": "Chọn dữ liệu",
+        "text": "Chọn một văn bản",
+        "gui": "Chọn một giao diện",
+        "inputMap": "Chọn một sơ đồ điều khiển",
+        "animationGraph": "Chọn một đồ thị hoạt ảnh",
+        "levelSequence": "Chọn một chuỗi",
+        "foliageType": "Chọn một loại thảm thực vật",
+        "material": "Chọn một vật liệu",
+        "particleSystem": "Chọn một hệ thống hạt",
+        "dataTable": "Chọn một bảng dữ liệu",
+        "skybox": "Chọn một skybox",
+        "hlodLayer": "Chọn một lớp HLOD",
+        "physicsAsset": "Chọn một asset vật lý",
+        "pawn": "Chọn một pawn",
+        "other": "Chọn một tệp"
+      },
+      "anyFile": "Chọn một tệp"
+    }
   },
   "fileInfo": {
     "title": "Thông tin về {{name}}",

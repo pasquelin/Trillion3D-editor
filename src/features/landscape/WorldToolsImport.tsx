@@ -1,18 +1,20 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/Button'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
 import { SelectField } from '@/components/SelectField'
+import { AssetField } from '@/components/AssetField/AssetField'
 import { ToggleField } from '@/components/ToggleField'
 import { runAction } from '@/core/actions/registry'
-import { fileChoice } from '@/features/content/FilePicture'
 import { formatDecimal } from '@/helpers/format'
 import { HINT_LEFT, HINT_TOP } from '@/helpers/tooltip'
+import type { AssetListing } from '@/hooks/useProjectAssets'
 import { useProjectPaths } from '@/hooks/useProjectPaths'
 import type { ReliefLayer } from '@/model/world'
 import { isPlainRecord } from '@shared/guards'
+import type { AssetType } from '@shared/domain/asset'
 import {
   HeightmapExportContent,
   HeightmapExportFormat,
@@ -24,7 +26,13 @@ import { useLandscapeStore } from './landscapeStore'
 import { QuietButton } from './QuietButton'
 
 /** Every file of the project a heightmap can be read from: what `terrain.importHeightmap` takes. */
-const isHeightmapFile = (path: string) => /\.(exr|png|r16|raw)$/i.test(path)
+const HEIGHTMAPS: AssetListing = {
+  key: 'heightmaps',
+  keep: path => /\.(exr|png|r16|raw)$/i.test(path),
+}
+
+/** A heightmap is a picture, or a RAW file of no kind of its own. */
+const HEIGHTMAP_KINDS: readonly AssetType[] = ['texture', 'other']
 
 /** What a file's 0 and 1 stand for when nothing says: the studio's for OpenEXR, ±256 m else. */
 const elevationFor = (path: string | null) =>
@@ -39,7 +47,7 @@ const elevationFor = (path: string | null) =>
  */
 export function WorldToolsImport({ terrain }: { terrain: ReliefLayer | undefined }) {
   const { t } = useTranslation()
-  const paths = useProjectPaths(isHeightmapFile, 'heightmaps')
+  const paths = useProjectPaths(HEIGHTMAPS.keep, HEIGHTMAPS.key)
   const [chosen, setChosen] = useState<string | null>(null)
   const [fit, setFit] = useState<HeightmapFit>('resample')
   const [quad, setQuad] = useState(1)
@@ -47,7 +55,6 @@ export function WorldToolsImport({ terrain }: { terrain: ReliefLayer | undefined
   const [heights, setHeights] = useState<{ min: number; max: number } | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const options = useMemo(() => paths.map(path => fileChoice(path)), [paths])
   const path = chosen ?? paths[0] ?? null
   const elevation = heights ?? terrain?.elevation ?? elevationFor(path)
 
@@ -71,15 +78,18 @@ export function WorldToolsImport({ terrain }: { terrain: ReliefLayer | undefined
   return (
     <>
       <PropertySection title={t('world.importHeightmap')} scId="world.importHeightmap">
-        {options.length === 0 ? (
+        {paths.length === 0 ? (
           <QuietNote>{t('world.noHeightmap')}</QuietNote>
         ) : (
-          <SelectField<string>
+          <AssetField
             label={t('world.heightmap')}
             hint={HINT_LEFT(t('world.heightmapHint'))}
             value={path}
-            options={options}
+            accepts={HEIGHTMAP_KINDS}
+            only={HEIGHTMAPS}
+            clearable={false}
             onChange={value => {
+              if (value === null) return
               setChosen(value)
               setHeights(null)
             }}

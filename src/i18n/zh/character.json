@@ -59,9 +59,7 @@
       "notifyDefault": "通知",
       "graph": "图谱",
       "graphHint": "模型所播放的动画图：其状态、过渡和参数会根据角色的动作选择片段。",
-      "noGraph": "无",
-      "openGraph": "打开动画图",
-      "openGraphHint": "在动画图编辑器中打开此动画图"
+      "noGraph": "无"
     },
     "document": {
       "tools": "模型工具",
@@ -246,7 +244,7 @@
       "paramHint": "片段所沿的数值，例如速度。",
       "sampleAt": "值",
       "sampleAtHint": "该片段单独播放时的参数值；在两个值之间，两个片段会混合。",
-      "sampleClipHint": "在此值播放的片段：按名称选择模型的一个片段，或按路径选择项目中的文件。",
+      "sampleClipHint": "在此值播放的片段：模型的片段按名称指定，项目的动作文件从列表中选取。",
       "removeSample": "从混合中移除此片段",
       "addSample": "向混合中添加片段",
       "markerAt": "位置",

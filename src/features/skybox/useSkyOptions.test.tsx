@@ -15,7 +15,7 @@ const exported = (name: string) =>
   faceFileNames(name).map(face => `Skyboxes/${name}/${face.name}.png`)
 
 describe('what a level can hang', () => {
-  it('names a sky by its title, a picture and a video by their file', async () => {
+  it('lists the skies first, then the pictures and videos', async () => {
     useProjectStore.setState({
       fs: memoryFileSystem({
         'Skyboxes/test-ciel.gltf': '{}',
@@ -27,9 +27,9 @@ describe('what a level can hang', () => {
     await settle()
 
     expect(result.current).toEqual([
-      { id: 'Skyboxes/test-ciel.gltf', name: 'test-ciel' },
-      { id: 'Images/dusk.png', name: 'dusk.png' },
-      { id: 'Videos/clouds.mp4', name: 'clouds.mp4' },
+      'Skyboxes/test-ciel.gltf',
+      'Images/dusk.png',
+      'Videos/clouds.mp4',
     ])
   })
 })
@@ -45,8 +45,8 @@ describe('the faces an export wrote', () => {
     const sky = renderHook(() => useSkyFiles())
     await settle()
 
-    expect(level.result.current.map(option => option.id)).toEqual(['Images/dusk.png'])
-    expect(sky.result.current.map(option => option.id)).toEqual(['Images/dusk.png'])
+    expect(level.result.current).toEqual(['Images/dusk.png'])
+    expect(sky.result.current).toEqual(['Images/dusk.png'])
   })
 
   it('leave a lone picture named like a face, and a set missing one', async () => {
@@ -57,9 +57,7 @@ describe('the faces an export wrote', () => {
     const { result } = renderHook(() => useSkyFiles())
     await settle()
 
-    expect(result.current.map(option => option.id).sort()).toEqual(
-      [...five, 'Images/peak_Up.png'].sort(),
-    )
+    expect([...result.current].sort()).toEqual([...five, 'Images/peak_Up.png'].sort())
   })
 
   it('keep the one a slot holds, which it would otherwise call missing', async () => {
@@ -68,6 +66,6 @@ describe('the faces an export wrote', () => {
     const { result } = renderHook(() => useSkyFiles(faces[2]))
     await settle()
 
-    expect(result.current.map(option => option.id)).toEqual([faces[2]])
+    expect(result.current).toEqual([faces[2]])
   })
 })

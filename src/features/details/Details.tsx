@@ -12,7 +12,7 @@ import { act } from '@/core/actions/registry'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor } from '@/model/level'
 import { samePosesAside } from '@/model/sameButPose'
-import { aimAtActors, aimAtLevel, editsModel, useLevelStore } from '@/stores/level'
+import { aimAtActors, aimAtLevel, editsModelFile, useLevelStore } from '@/stores/level'
 import { anySectionOpen, useSectionFolds } from '@/stores/sectionFolds'
 import { ComponentsSection } from './ComponentsSection'
 import { useDetailsFavourites } from './detailsSearch'
@@ -49,7 +49,7 @@ export function Details({ above }: { above?: ReactNode }) {
   const aimAtTargets = useMemo(() => () => aimAtActors(aimAtLevel(), targets.ids), [targets.ids])
 
   const hasLevel = useLevelStore(state => state.level !== null)
-  const model = useLevelStore(editsModel)
+  const model = useLevelStore(editsModelFile)
 
   const picked = actor && steady
   // Nothing picked: the scene itself is what stands in front.

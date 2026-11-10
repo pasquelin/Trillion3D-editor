@@ -36,6 +36,8 @@ export type FolderRole =
   | 'data'
   /** The HLOD layers (`.hlod.json`), the recipes of the stand-ins far objects become. */
   | 'hlod'
+  /** The pawns (`.pawn.json`): what the player plays, spawned at a scene's Player Start. */
+  | 'pawns'
 
 /**
  * The values beside the type: a marker read off disk has to be checked against them.
@@ -60,6 +62,7 @@ export const FOLDER_ROLES: readonly FolderRole[] = [
   'terrain',
   'data',
   'hlod',
+  'pawns',
 ]
 
 export function isFolderRole(value: unknown): value is FolderRole {
@@ -95,6 +98,7 @@ export const DEFAULT_ROLE_PATHS: Record<FolderRole, string> = {
   terrain: 'Terrain',
   data: 'Data',
   hlod: 'HLOD',
+  pawns: 'Pawns',
 }
 
 /**

@@ -79,8 +79,9 @@ describe('a paint layer', () => {
   it('its normal waits on the albedo, which alone makes the layer', () => {
     open([relief()])
     render(<WorldToolsGroundMaterials terrain={relief()} />)
-    expect(why(field('world.groundNormal'))).toBe(
-      'Choisissez d’abord une albédo : elle crée la couche.',
+    // What to do first, then what the field is for (rule 9).
+    expect(why(field('world.groundNormal'))).toMatch(
+      /^Choisissez d’abord une albédo : elle crée la couche\. La texture de relief fin/,
     )
     expect(why(field('world.groundAlbedo'))).toBeUndefined()
   })

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { AssetField } from '@/components/AssetField/AssetField'
 import { ColorField } from '@/components/ColorField'
 import { NumberField } from '@/components/NumberField'
 import { TextField } from '@/components/TextField'
@@ -5,8 +7,7 @@ import { ToggleField } from '@/components/ToggleField'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT } from '@/helpers/tooltip'
-import type { DataColumn, DataValue } from '@/model/dataTable'
-import { DataAssetField } from './DataAssetField'
+import { DATA_ASSET_KINDS, type DataColumn, type DataValue } from '@/model/dataTable'
 
 /** One value of a column's type, drawn by the property control of that type. */
 export function DataValueField({
@@ -28,6 +29,7 @@ export function DataValueField({
   scId: string
   onChange: (value: DataValue) => void
 }) {
+  const { t } = useTranslation()
   const tip = HINT_LEFT(hint)
   const shared = { label, hint: tip, scId }
   if (column.type === 'number') {
@@ -67,12 +69,14 @@ export function DataValueField({
   }
   if (column.type === 'asset')
     return (
-      <DataAssetField
+      <AssetField
         label={label}
-        hint={hint}
+        hint={tip}
         scId={scId}
         value={typeof value === 'string' ? value : null}
-        accepts={column.accepts}
+        // None named takes every file a column can hold.
+        accepts={column.accepts.length > 0 ? column.accepts : DATA_ASSET_KINDS}
+        emptyLabel={t('dataTable.asset.none')}
         onChange={onChange}
       />
     )

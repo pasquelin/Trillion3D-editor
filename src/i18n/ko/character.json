@@ -59,9 +59,7 @@
       "notifyDefault": "노티파이",
       "graph": "그래프",
       "graphHint": "모델이 재생하는 그래프: 상태, 전이, 매개변수가 캐릭터의 동작에 따라 클립을 고릅니다.",
-      "noGraph": "없음",
-      "openGraph": "그래프 열기",
-      "openGraphHint": "이 그래프를 애니메이션 그래프 편집기에서 엽니다"
+      "noGraph": "없음"
     },
     "document": {
       "tools": "모델 도구",
@@ -246,7 +244,7 @@
       "paramHint": "클립들이 따라 놓이는 숫자. 예: 속도.",
       "sampleAt": "값",
       "sampleAtHint": "이 클립이 혼자 재생되는 파라미터 값. 두 값 사이에서는 두 클립이 블렌드됩니다.",
-      "sampleClipHint": "이 값에서 재생되는 클립: 모델 클립의 이름, 또는 프로젝트 파일의 경로.",
+      "sampleClipHint": "이 값에서 재생되는 클립입니다. 모델의 클립은 이름으로, 프로젝트의 모션 파일은 목록에서 골라 지정합니다.",
       "removeSample": "이 클립을 블렌드에서 제거",
       "addSample": "블렌드에 클립 추가",
       "markerAt": "위치",

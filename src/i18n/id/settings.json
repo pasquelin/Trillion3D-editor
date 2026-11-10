@@ -273,15 +273,6 @@
     "gameMode": {
       "help": "Cara setiap adegan yang tidak memutuskan lain dimainkan: tubuh yang berjalan dilihat dari matanya, dari belakang atau dari atas. Kendaraan dan pesawat mengemudikan aktor sebuah adegan: keduanya dipilih di bagian “Adegan ini”."
     },
-    "gameWalkSpeed": {
-      "help": "Kecepatan pemain yang berjalan, di setiap adegan yang tidak punya kecepatannya sendiri."
-    },
-    "gameJumpSpeed": {
-      "help": "Kecepatan ke atas di awal lompatan, di setiap adegan yang tidak punya miliknya sendiri: 4,2 m/s naik sekitar 0,9 m di bawah gravitasi Bumi."
-    },
-    "gameJumps": {
-      "help": "Berapa kali pemain berlompat berurutan sebelum menyentuh tanah lagi, di setiap adegan yang tidak memutuskan lain: 1 adalah lompatan tunggal, 2 lompatan ganda."
-    },
     "gameGui": {
       "help": "Antarmuka yang digambar di atas game sejak awal setiap adegan yang tidak memilih yang lain: HUD game, misalnya. Adegan menu memilih miliknya sendiri di bagian “Adegan ini”."
     },

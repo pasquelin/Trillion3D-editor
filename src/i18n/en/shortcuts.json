@@ -733,6 +733,10 @@
       "title": "New HLOD layer",
       "help": "Opens the New document window on the HLOD layer: its name, its starting point and its folder"
     },
+    "pawnNew": {
+      "title": "New pawn",
+      "help": "Opens the New document window on the pawn: its name and its folder. It starts with a camera arm and its camera, ready for a model and scripts"
+    },
     "canvasLastFilter": {
       "title": "Last filter",
       "help": "Applies the last filter again, with the same settings, to the active layer or the selection."

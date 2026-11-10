@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { clipOf, pastedActors, worldTransformOf } from './clipboard'
-import { createActor, emptyLevel, meshActor } from './factory'
+import { clipOf, pastedActors } from './clipboard'
+import { createActor, emptyLevel, IDENTITY, meshActor } from './factory'
 import type { Actor, Level } from './level'
+import { worldTransformOf } from './playerGround'
 
 const box = (id: string, parentId: string | null = null, x = 0): Actor => ({
   ...meshActor('box', id),
@@ -24,7 +25,7 @@ describe('the actor clipboard', () => {
 
     const clip = clipOf(held, ['child'])
 
-    expect(worldTransformOf(held, 'child')?.position).toEqual([12, 0, 0])
+    expect(worldTransformOf(held, box('child', 'g', 1)).position).toEqual([12, 0, 0])
     expect(clip.actors[0]?.parentId).toBeNull()
     expect(clip.actors[0]?.transform.position).toEqual([12, 0, 0])
   })
@@ -59,5 +60,22 @@ describe('the actor clipboard', () => {
 
     expect(pastedJoint?.kind === 'constraint' && pastedJoint.actorA).toBe(actors[0]?.id)
     expect(pastedJoint?.kind === 'constraint' && pastedJoint.actorB).toBe('outside')
+  })
+
+  it('carries a child of a spring arm out from its socket, where it hangs', () => {
+    const arm: Actor = {
+      ...box('arm'),
+      kind: 'springArm',
+      transform: { position: [0, 1.5, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+      character: { armLength: 4, armOffset: [0.5, 0, 0] },
+    }
+    const camera: Actor = {
+      ...createActor('camera'),
+      id: 'cam',
+      parentId: 'arm',
+      transform: IDENTITY,
+    }
+    const clip = clipOf(level([arm, camera]), ['cam'])
+    expect(clip.actors[0]?.transform.position).toEqual([0.5, 1.5, 4])
   })
 })

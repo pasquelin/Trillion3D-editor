@@ -7,6 +7,7 @@
       "addActor": "Aggiungi un attore",
       "addActors": "Aggiungi degli attori",
       "updateActor": "Modifica un attore",
+      "setMachine": "Scegli la macchina di un attore",
       "setTransform": "Posiziona un attore",
       "holdAxis": "Blocca un asse",
       "removeActors": "Elimina degli attori",
@@ -677,6 +678,11 @@
       "undo": "Annulla nello strato HLOD",
       "redo": "Ripristina nello strato HLOD",
       "createChain": "Crea una catena HLOD completa"
+    },
+    "pawn": {
+      "open": "Apri una pedina",
+      "save": "Salva una pedina",
+      "create": "Crea una pedina"
     },
     "physicsAsset": {
       "create": "Crea un asset fisico",

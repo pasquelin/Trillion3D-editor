@@ -1,7 +1,7 @@
 import { freshCopies } from './edits'
 import { actorById, subtreeIds, topmost } from './hierarchy'
-import type { Actor, Level, Transform } from './level'
-import { composedTransform } from './transforms'
+import type { Actor, Level } from './level'
+import { worldTransformOf } from './playerGround'
 
 /**
  * What a copy holds — AI Desktop Studio's scene clipboard, on the level's actors: whole subtrees,
@@ -13,20 +13,6 @@ export type ActorClip = {
   actors: readonly Actor[]
   /** The ids of the topmost copied actors, in the order they were given. */
   roots: readonly string[]
-}
-
-/** Where an actor stands in the world: its transform folded through every parent above it. */
-export function worldTransformOf(level: Level, id: string): Transform | null {
-  const chain: Actor[] = []
-  const seen = new Set<string>()
-  for (let at = actorById(level, id); at && !seen.has(at.id);) {
-    seen.add(at.id)
-    chain.unshift(at)
-    at = at.parentId ? actorById(level, at.parentId) : undefined
-  }
-  const [first, ...rest] = chain
-  if (!first) return null
-  return rest.reduce((world, actor) => composedTransform(world, actor.transform), first.transform)
 }
 
 /** The actors `ids` name and everything under them, a child of a copied parent taken once. */
@@ -41,7 +27,7 @@ export function clipOf(level: Level, ids: readonly string[]): ActorClip {
       const actor = actorById(level, id)
       if (!actor) continue
       const copy = structuredClone(actor)
-      const world = id === rootId ? worldTransformOf(level, id) : null
+      const world = id === rootId ? worldTransformOf(level, actor) : null
       actors.push(world ? { ...copy, parentId: null, transform: world } : copy)
     }
   }

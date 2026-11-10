@@ -100,11 +100,7 @@
       }
     },
     "asset": {
-      "none": "Aucun fichier",
-      "missing": "Fichier introuvable",
-      "browse": "Parcourir",
-      "browseHint": "Ouvre la fenêtre qui montre les fichiers du projet que cette colonne reçoit",
-      "clear": "Retirer le fichier"
+      "none": "Aucun fichier"
     }
   }
 }

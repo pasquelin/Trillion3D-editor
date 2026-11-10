@@ -7,6 +7,7 @@
       "addActor": "액터 추가",
       "addActors": "여러 액터 추가",
       "updateActor": "액터 수정",
+      "setMachine": "액터의 기계 선택",
       "setTransform": "액터 트랜스폼 설정",
       "holdAxis": "축 고정",
       "removeActors": "액터 삭제",
@@ -677,6 +678,11 @@
       "undo": "HLOD 레이어에서 실행 취소",
       "redo": "HLOD 레이어에서 다시 실행",
       "createChain": "전체 HLOD 체인 만들기"
+    },
+    "pawn": {
+      "open": "폰 열기",
+      "save": "폰 저장",
+      "create": "폰 만들기"
     },
     "physicsAsset": {
       "create": "피직스 에셋 만들기",

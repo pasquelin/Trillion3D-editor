@@ -8,6 +8,7 @@ import { onSkyChange } from '@/features/skybox/onSkyChange'
 import { currentViewport, setViewportStatus, type ViewportStatus } from '@/engine/viewportRegistry'
 import {
   editLevel,
+  isPawnDocument,
   levelDocumentState,
   SCENE_DOCUMENT,
   selectActors,
@@ -30,10 +31,19 @@ import { loadEngineSchema } from '@/engine/engineSchema'
 import { isCompiledManifest } from '@/model/compiledModel'
 import { onPictureLook, PAINTED_SKIES } from '@/stores/livePictures'
 import { onFileChange, openGameMode, useProjectStore } from '@/stores/project'
+import {
+  onPawnPreview,
+  PAWN_LOOK,
+  pawnPreviewRead,
+  previewedLevel,
+  previewStartOf,
+} from '@/features/pawn/pawnPreview'
+import { unhungMoves } from '@/model/pawnParts'
 import type { Level } from '@/model/level'
 import { sameValues } from '@/helpers/objects'
 import type { GameMode } from '@/model/gameMode'
 import { messageOf } from '@shared/guards'
+import { loadedIn } from '@/runtime/animation/modelAnimator'
 import { listeners } from '@/helpers/listeners'
 
 /**
@@ -78,6 +88,32 @@ function marqueeSource(): MarqueeSource & { set: (box: ScreenBox | null) => void
 /** Whether `document` is the one edited now: the one whose viewport the actions reach. */
 const isEdited = (document: string): boolean => useLevelStore.getState().document === document
 
+/** How long a model still loading is waited for before the view is left framed as it is. */
+const LANDING_MS = 20_000
+
+/**
+ * Frames the whole of `level` again once every model it holds has landed — its size unknown
+ * before, a frame taken at its opening fits what drew first (a pawn's camera, its body still
+ * loading) — unless the eye was moved meanwhile. Answers how to stop waiting.
+ */
+function framedWhenLanded(viewport: Viewport, level: Level): () => void {
+  const models = level.actors.filter(actor => actor.kind === 'model').map(actor => actor.id)
+  if (models.length === 0) return () => {}
+  const framed = viewport.cameraPose()
+  const since = performance.now()
+  const stop = viewport.world.onFrame(() => {
+    const landed = models.every(id => {
+      const object = viewport.objectOf(id)
+      return !object || loadedIn(object) !== null
+    })
+    if (!landed && performance.now() - since < LANDING_MS) return viewport.world.invalidate()
+    stop()
+    if (sameValues(viewport.cameraPose(), framed)) viewport.frame([])
+  })
+  viewport.world.invalidate()
+  return stop
+}
+
 /**
  * Mounts the engine's viewport on a canvas and keeps it in step with the stores: the level and
  * selection of `document` — the scene, or a model open as one — flow in, picks and moves flow back
@@ -116,8 +152,12 @@ export function useViewport(
         const engine = await loadEngine()
         if (disposed) return
         made = createViewport(engine, target, editorAssets, {
-          onPick: (id, additive) => selectActors(id ? [id] : [], additive ? 'toggle' : 'replace'),
-          onMove: (moves, gesture) => editLevel(gesture, level => setTransforms(level, moves)),
+          // A pawn shown at a start is the start's: it is edited in its own tab.
+          onPick: (id, additive) =>
+            selectActors(id ? [previewStartOf(id) ?? id] : [], additive ? 'toggle' : 'replace'),
+          // The view's places are its objects': under a spring arm, at its socket.
+          onMove: (moves, gesture) =>
+            editLevel(gesture, level => setTransforms(level, unhungMoves(level, moves))),
           heldAxes: id => useLevelStore.getState().lockedAxes.filter(lock => lock.actorId === id),
           onMarquee: marquee.set,
           // Through the action, like an agent selects: a rectangle ADDS when extending, where a
@@ -157,16 +197,26 @@ export function useViewport(
 
   useEffect(() => {
     if (!viewport) return
-    let synced: { level: Level; selection: readonly string[] } | null = null
+    type Synced = { level: Level; selection: readonly string[]; game: unknown; pawns: unknown }
+    let synced: Synced | null = null
     const sync = () => {
       const state = levelDocumentState(document)
       if (!state?.level) return
       const { level, selection, path } = state
-      // The store also holds the padlocks and the history: the view follows the level alone.
-      if (synced?.level === level && synced.selection === selection && path === placed.current)
+      const game = openGameMode()
+      const pawns = pawnPreviewRead()
+      // The store also holds the padlocks and the history: the view follows the level alone, and
+      // the pawn its starts show (`pawnPreview.ts`).
+      if (
+        synced?.level === level &&
+        synced.selection === selection &&
+        synced.game === game &&
+        synced.pawns === pawns &&
+        path === placed.current
+      )
         return
-      synced = { level, selection }
-      viewport.sync(level, selection)
+      synced = { level, selection, game, pawns }
+      viewport.sync(previewedLevel(level, game), selection)
       // A level just opened puts the camera where it was saved, and shows all of itself.
       if (path !== placed.current) {
         placed.current = path
@@ -182,15 +232,30 @@ export function useViewport(
             projection: 'perspective',
             hlodView: NO_HLOD_VIEW,
           })
-        // One with no eye of its own — a model open as a scene — is framed whole from a new
-        // scene's three-quarter view, never from wherever the engine's eye starts.
-        const look = level.editorCamera ?? EDITOR_LOOK
+        // One with no eye of its own — a model open as a scene, a pawn — is framed whole from a
+        // new scene's three-quarter view, a pawn from before it (`PAWN_LOOK`), never from wherever
+        // the engine's eye starts: as F frames its root, framed again once its models have landed
+        // (`framedWhenLanded`).
+        const look = level.editorCamera ?? (isPawnDocument(document) ? PAWN_LOOK : EDITOR_LOOK)
         viewport.placeCamera(look.position, look.target)
-        if (!level.editorCamera) viewport.frame([])
+        stopLanding()
+        if (!level.editorCamera) {
+          viewport.frame([])
+          stopLanding = framedWhenLanded(viewport, level)
+        }
       }
     }
+    let stopLanding = () => {}
     sync()
-    return useLevelStore.subscribe(sync)
+    const offPawn = onPawnPreview(sync)
+    const offProject = useProjectStore.subscribe(sync)
+    const offLevel = useLevelStore.subscribe(sync)
+    return () => {
+      stopLanding()
+      offPawn()
+      offProject()
+      offLevel()
+    }
   }, [viewport, document])
 
   // The project's game mode: a scene naming no mode of its own draws its project's rig. Compared

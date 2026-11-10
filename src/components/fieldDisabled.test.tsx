@@ -147,25 +147,6 @@ describe('a field that waits on another option', () => {
     resetIsInert()
   })
 
-  it('menu with pictures: greyed, says why, opens no list', () => {
-    render(
-      <SelectField
-        label="Force"
-        value="a"
-        options={[{ value: 'a', label: 'A', picture: <i /> }]}
-        hint={hint}
-        disabled
-        onChange={() => undefined}
-      />,
-    )
-    const box = screen.getByRole('button', { name: /A/ })
-
-    reads(box)
-    fireEvent.click(box)
-
-    expect(screen.queryByRole('menu')).toBeNull()
-  })
-
   it('colour: greyed, says why, opens no picker and refuses a colour and its reset', () => {
     const onChange = vi.fn()
     const onGestureStart = vi.fn()

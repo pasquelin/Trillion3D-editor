@@ -273,15 +273,6 @@
     "gameMode": {
       "help": "Come si gioca ogni scena che non decide altrimenti: un corpo che cammina visto con i propri occhi, da dietro o dall’alto. Il veicolo e l’aereo guidano un attore di una scena: si scelgono nella parte «Questa scena»."
     },
-    "gameWalkSpeed": {
-      "help": "La velocità del giocatore che cammina, in ogni scena che non ne ha una propria."
-    },
-    "gameJumpSpeed": {
-      "help": "La velocità verso l’alto all’inizio di un salto, in ogni scena che non ne ha una propria: 4,2 m/s sale di circa 0,9 m sotto la gravità terrestre."
-    },
-    "gameJumps": {
-      "help": "Quanti salti il giocatore concatena prima di toccare di nuovo il suolo, in ogni scena che non decide altrimenti: 1 è un salto semplice, 2 un doppio salto."
-    },
     "gameGui": {
       "help": "L’interfaccia disegnata sopra il gioco fin dall’inizio di ogni scena che non ne sceglie un’altra: per esempio l’HUD del gioco. Una scena di menu sceglie la propria nella parte «Questa scena»."
     },

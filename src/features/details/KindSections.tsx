@@ -1,4 +1,10 @@
 import { useTranslation } from 'react-i18next'
+import type { AssetType } from '@shared/domain/asset'
+import { AssetField } from '@/components/AssetField/AssetField'
+import { COMPILED_MODELS } from '@/hooks/useProjectAssets'
+import { gameModeOf } from '@/model/gameMode'
+import { isPawnPath } from '@/model/pawn'
+import { useOpenGameMode } from '@/stores/project'
 import { useShallow } from 'zustand/react/shallow'
 import { DescriptorSection } from '@/components/DescriptorSection'
 import { PropertySection } from '@/components/PropertySection'
@@ -12,7 +18,7 @@ import { DAMPING_DEFAULTS } from '@/model/engineFields'
 import { actorById } from '@/model/hierarchy'
 import { playerStartOf } from '@/model/playerStart'
 import { kindOf, kindReads, slotsOf } from '@/runtime/materialParams'
-import { editsModel, useLevelStore } from '@/stores/level'
+import { editsModel, editsModelFile, useLevelStore } from '@/stores/level'
 import type { FieldValue, PropertyField, PropertySpec } from '@shared/domain/propertySpec'
 import { isPlainRecord } from '@shared/guards'
 import { entersPartition } from '@/features/level/partitionRule'
@@ -21,6 +27,8 @@ import { ChangeSceneSection } from './ChangeSceneSection'
 import { CollisionSection } from './CollisionSection'
 import { EngineFields } from './EngineSections'
 import { LightingChannelsRow } from './LightingChannelsRow'
+import { BodyCapsuleSections, SpringArmSections } from './PawnPartSections'
+import { MachineRow, MachineSections } from './MachineSections'
 import { NumberRow, Vec3Field } from './fields'
 import { ParticleEffectSection } from './ParticleEffectSection'
 import { ModelAnimationSection } from '@/features/character/components/ModelAnimationSection'
@@ -65,6 +73,7 @@ export function GameplaySections({ actor }: { actor: Actor }) {
     return (
       <>
         <PhysicsSection actor={actor} />
+        {actor.physics === 'dynamic' && <MachineSections actor={actor} />}
         <CollisionSection actor={actor} />
       </>
     )
@@ -118,6 +127,10 @@ function KindDrawingSections({ actor }: { actor: Actor }) {
       )
     case 'playerStart':
       return <PlayerStartSection actor={actor} />
+    case 'springArm':
+      return <SpringArmSections actor={actor} />
+    case 'bodyCapsule':
+      return <BodyCapsuleSections actor={actor} />
     case 'constraint':
       return <ConstraintSection actor={actor} />
     case 'particleEffect':
@@ -135,7 +148,7 @@ function MeshSections({ actor }: { actor: ActorOf<'mesh'> }) {
   const { t } = useTranslation()
   // A part of a model wears the model's own material, its maps on the file's coordinates: no
   // material file, no placement of the maps.
-  const model = useLevelStore(editsModel)
+  const model = useLevelStore(editsModelFile)
   const patch = usePatch(actor)
   const material = actor.material
   const kind = kindOf(material)
@@ -223,6 +236,7 @@ function PhysicsSection({ actor }: { actor: ActorOf<'mesh'> }) {
       onClear={name => patch({ [name]: undefined })}
       onPatch={patch}
     >
+      {actor.physics === 'dynamic' && <MachineRow actor={actor} />}
       {actor.physics === 'dynamic' && <DampingRows actor={actor} />}
       <EngineFields actor={actor} place="physics" />
     </DescriptorSection>
@@ -305,19 +319,27 @@ function TriggerSection({ actor }: { actor: ActorOf<'trigger'> }) {
   )
 }
 
-/** A compiled model: the manifest it draws. The studio's model sections read an asset instead. */
+const MODELS: readonly AssetType[] = ['model']
+
+/** A compiled model: the manifest it draws, picked as the model it stands for. */
 function ModelSection({ actor }: { actor: ActorOf<'model'> }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
-  const fields = useCommonFields(actor, one => [{ name: 'source', value: one.source }])
+  const mixed = useKindPeers(actor).some(peer => peer.source !== actor.source)
   return (
-    <DescriptorSection
-      title={t('inspector.model')}
-      scId="model"
-      fields={fields}
-      onChange={(name, value) => patch({ [name]: value })}
-      onPatch={patch}
-    />
+    <PropertySection title={t('inspector.model')} scId="model">
+      <AssetField
+        label={t('inspector.fields.source')}
+        hint={HINT_LEFT(t('inspector.fieldHints.source'))}
+        scId="model.source"
+        value={mixed ? null : actor.source || null}
+        unnamedLabel={mixed ? t('details.multipleValues') : undefined}
+        accepts={MODELS}
+        only={COMPILED_MODELS}
+        clearable={false}
+        onChange={source => source !== null && patch({ source })}
+      />
+    </PropertySection>
   )
 }
 
@@ -513,6 +535,42 @@ function PlayerStartSection({ actor }: { actor: ActorOf<'playerStart'> }) {
           choose(label)
         }
       }}
+    >
+      <StartPawnRow />
+    </DescriptorSection>
+  )
+}
+
+const PAWNS: readonly AssetType[] = ['pawn']
+
+/**
+ * What the game spawns at a start: the pawn the scene plays (its own, else its project's), its
+ * tab a click away — the start is a mark only, its body and camera are the pawn's.
+ */
+function StartPawnRow() {
+  const { t } = useTranslation()
+  const game = useOpenGameMode()
+  const settings = useLevelStore(state => state.level?.settings)
+  const pawn = settings ? gameModeOf(game, settings).player.pawn : undefined
+  const held = isPawnPath(pawn) ? pawn : null
+  // Shown, never picked here: the pawn is the game mode's.
+  return (
+    <AssetField
+      label={t('inspector.startPawn')}
+      hint={HINT_LEFT(t('inspector.startPawnHint'))}
+      scId="playerStart.pawn"
+      value={held}
+      accepts={PAWNS}
+      emptyLabel={t('inspector.startPawnNone')}
+      open={
+        held
+          ? {
+              label: t('assets.field.open'),
+              hint: t('assets.field.openHint'),
+              run: () => act('pawn.open', { path: held }, 'ui'),
+            }
+          : undefined
+      }
     />
   )
 }

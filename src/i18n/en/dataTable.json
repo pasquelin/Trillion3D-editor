@@ -100,11 +100,7 @@
       }
     },
     "asset": {
-      "none": "No file",
-      "missing": "File not found",
-      "browse": "Browse",
-      "browseHint": "Opens the window showing the project files this column takes",
-      "clear": "Remove the file"
+      "none": "No file"
     }
   }
 }

@@ -18,13 +18,6 @@ export type GameInput = Input & {
   endFrame(): void
   /** The maps a scene plays (`playedInputMaps`), built-in contexts included, read from now on. */
   useMaps(maps: readonly InputMap[]): void
-  /**
-   * Keys the engine's own controls hear from the game alone (`feed`), never from the keyboard:
-   * the game decides what they mean (`characterKeys.ts`). Scripts still read them.
-   */
-  withhold(codes: readonly string[]): void
-  /** A key the game hands the engine's controls, down or up; the scripts never see it. */
-  feed(type: 'keydown' | 'keyup', code: string): void
   dispose(): void
 }
 
@@ -78,14 +71,10 @@ function connectedPads(view: Window | null): GamepadState[] {
   )
 }
 
-/** What a fed key types, for a listener that reads `key` rather than `code`. */
-const typedBy = (code: string) =>
-  code === 'Space' ? ' ' : code.startsWith('Key') ? code.slice(3).toLowerCase() : code
-
 /**
  * `keys` hears the keyboard, `pointer` the mouse. The keys are heard on the window, before
- * anything else on the page: a withheld key goes no further. `report` hears what a control map
- * cannot do (a context pushed that no map declares, an action overwritten).
+ * anything else on the page. `report` hears what a control map cannot do (a context pushed that no
+ * map declares, an action overwritten).
  */
 export function createInput(
   keys: Document,
@@ -97,27 +86,17 @@ export function createInput(
   const released: KeySet = new Map()
   const buttons = new Set<number>()
   const clicked = new Set<number>()
-  const withheld = new Set<string>()
-  const fed = new WeakSet<Event>()
   const view = keys.defaultView
   let actions = createInputActions(withDefaultInputMaps([]), report)
 
-  const keep = (event: KeyboardEvent) => {
-    if (!withheld.has(event.code) || editable(event.target)) return
-    event.stopImmediatePropagation()
-    event.preventDefault()
-  }
   const onKeyDown = (event: KeyboardEvent) => {
-    if (fed.has(event) || editable(event.target)) return
-    keep(event)
+    if (editable(event.target)) return
     if (held.has(event.code)) return
     const typed = event.key.length === 1 ? event.key.toLowerCase() : ''
     held.set(event.code, typed)
     pressed.set(event.code, typed)
   }
   const onKeyUp = (event: KeyboardEvent) => {
-    if (fed.has(event)) return
-    keep(event)
     const typed = held.get(event.code)
     if (typed === undefined) return
     held.delete(event.code)
@@ -135,7 +114,7 @@ export function createInput(
     buttons.clear()
   }
 
-  // Heard first, on the window, so a withheld key reaches nothing else.
+  // Heard first, on the window: a key something further on stops is still the game's.
   const ears: Pick<Window, 'addEventListener' | 'removeEventListener'> = view ?? keys
   ears.addEventListener('keydown', onKeyDown, true)
   ears.addEventListener('keyup', onKeyUp, true)
@@ -175,15 +154,6 @@ export function createInput(
     },
     useMaps(maps) {
       actions = createInputActions(maps, report)
-    },
-    withhold(codes) {
-      withheld.clear()
-      for (const code of codes) withheld.add(code)
-    },
-    feed(type, code) {
-      const event = new KeyboardEvent(type, { code, key: typedBy(code), bubbles: true })
-      fed.add(event)
-      keys.dispatchEvent(event)
     },
     dispose() {
       ears.removeEventListener('keydown', onKeyDown, true)

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { upgradedPlayer } from '@/model/levelUpgrade'
 import { GameModeField, inheriting } from '@/model/gameMode'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { KEPT, LeavingAnswer, settleLeaving } from '@/features/shell/Document/unsavedDocuments'
@@ -19,6 +20,8 @@ import {
 } from '@/model/edits'
 import { actorMatches, actorProperty } from '@/model/findActors'
 import { actorById, actorsById } from '@/model/hierarchy'
+import { machined, machinesOf } from '@/model/machine'
+import { loadEngineSchema } from '@/engine/engineSchema'
 import {
   Actor,
   ComponentType,
@@ -58,6 +61,8 @@ const KINDS = [
   'light',
   'camera',
   'group',
+  'springArm',
+  'bodyCapsule',
   'playerStart',
   'trigger',
   'model',
@@ -71,7 +76,7 @@ const NewActor = z.object({
   kind: z
     .enum(KINDS)
     .describe(
-      'mesh = a shape; playerStart = where the player spawns; trigger = invisible volume that fires script events; constraint = a joint holding two bodies (actorA, actorB ids) or one to the world; particleEffect = plays a particle system (patch { system: "Effects/Fire.particles.json", autoActivate, parameters }); ambientSound = plays a sound where it stands (patch { sound: "Audio/Wind.ogg", autoActivate, loop, volume, pitch, group, attenuation: { radius, falloffDistance, curve, shape } }); audioVolume = a box of reverb and muffling walls (patch { extent, priority, reverb: { volume, decayTime }, ambientZone })',
+      'mesh = a shape; springArm = a pawn\'s camera boom, its Camera child at its socket (patch { character: { armLength, armOffset, armCollision, armProbeRadius, armLagSpeed, armLagMaxDistance }, inheritPitch }); bodyCapsule = a pawn\'s body capsule, its centre at its origin, its model under it (patch { character: { capsuleHeight, capsuleRadius } }); playerStart = where the player spawns; trigger = invisible volume that fires script events; constraint = a joint holding two bodies (actorA, actorB ids) or one to the world; particleEffect = plays a particle system (patch { system: "Effects/Fire.particles.json", autoActivate, parameters }); ambientSound = plays a sound where it stands (patch { sound: "Audio/Wind.ogg", autoActivate, loop, volume, pitch, group, attenuation: { radius, falloffDistance, curve, shape } }); audioVolume = a box of reverb and muffling walls (patch { extent, priority, reverb: { volume, decayTime }, ambientZone })',
     ),
   shape: Shape.optional().describe('For kind mesh'),
   light: LightType.optional().describe('For kind light'),
@@ -188,7 +193,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     name: 'level.updateActor',
     title: 'actions.level.updateActor',
     description:
-      "Changes fields of an actor (`id`), or of several at once (`ids`, the same patch on each, one undo step): name, visible, tags, size, physics, mass; a mesh's material { kind: standard | physical | basic | lambert | phong | toon | shadow, color, roughness, metalness, emissive, opacity, map, normalMap, roughnessMap, metalnessMap, aoMap, emissiveMap (project image paths), where its maps go: uvMode (stretch: once over each face, as without one; repeat: tilesPerMetre times per metre of the shape; world: tilesPerMetre times per metre of the world, the pattern continuing from one object to the next and keeping its size when the object is scaled), tilesPerMetre, uvOffsetU and uvOffsetV (a slide, in repeats: 0.5 is half a picture), uvRotation (degrees about the middle of the picture), physical transmission / ior / thickness / clearcoat / sheen / specularIntensity and their maps }; a light's light (directional | point | spot | rectArea | ambient | hemisphere), color, intensity (lux for directional; for point, spot and rectArea in engine.light.intensityUnits, candelas on a new light, the engine's unitless scale when unset), distance, angle, innerAngle; a camera's projection, fov, orthoHeight, near, far, zoom, overscan (0-1: it draws that much wider than its field), constrainAspectRatio (its picture keeps aspectRatio, black bars around it), aspectRatio (width over height, 16:9 by default), main; its own post-process: camera.setPostProcess. Nested objects (transform, material, size) merge one level deep, and a nested field set to null is cleared (a map taken off). level.actorSchema lists every field with its bounds. Engine fields beyond these: engine.setActorFields.",
+      "Changes fields of an actor (`id`), or of several at once (`ids`, the same patch on each, one undo step): name, visible, tags, size, physics, mass; a mesh's material { kind: standard | physical | basic | lambert | phong | toon | shadow, color, roughness, metalness, emissive, opacity, map, normalMap, roughnessMap, metalnessMap, aoMap, emissiveMap (project image paths), where its maps go: uvMode (stretch: once over each face, as without one; repeat: tilesPerMetre times per metre of the shape; world: tilesPerMetre times per metre of the world, the pattern continuing from one object to the next and keeping its size when the object is scaled), tilesPerMetre, uvOffsetU and uvOffsetV (a slide, in repeats: 0.5 is half a picture), uvRotation (degrees about the middle of the picture), physical transmission / ior / thickness / clearcoat / sheen / specularIntensity and their maps }; a light's light (directional | point | spot | rectArea | ambient | hemisphere), color, intensity (lux for directional; for point, spot and rectArea in engine.light.intensityUnits, candelas on a new light, the engine's unitless scale when unset), distance, angle, innerAngle; a camera's projection, fov, orthoHeight, near, far, zoom, overscan (0-1: it draws that much wider than its field), constrainAspectRatio (its picture keeps aspectRatio, black bars around it), aspectRatio (width over height, 16:9 by default), main; its own post-process: camera.setPostProcess; a spring arm's character { armLength (metres back from its origin to its socket, where its children hang), armOffset ([x, y, z] moving the socket), armCollision, armProbeRadius, armLagSpeed (0: no lag; 10 a soft one), armLagMaxDistance } and inheritPitch (false: it holds the tilt its camera stands at); a pawn capsule's character { capsuleHeight, capsuleRadius }. Nested objects (transform, material, size, character) merge one level deep, and a nested field set to null is cleared (a map taken off). level.actorSchema lists every field with its bounds. Engine fields beyond these: engine.setActorFields.",
     input: z.object({
       id: z.string().optional(),
       ids: z
@@ -214,6 +219,44 @@ export const LEVEL_ACTIONS: ActionDef[] = [
       if (chosen.length === 1) return actorById(next, chosen[0] ?? '')
       const byId = actorsById(next)
       return chosen.map(one => byId.get(one))
+    },
+  }),
+  defineAction({
+    name: 'level.setMachine',
+    title: 'actions.level.setMachine',
+    description:
+      "Makes dynamic meshes (`id`, or `ids`: one undo step) the machine the vehicle or aircraft mode plays when the scene's player.pawn names it, Details › Physics › Machine: car, motorcycle or tracked — the engine's vehicle, its fields engine.setActorFields target vehicle sets (wheels: the names of the body's children that are its wheels; the engine, gearbox, suspension, steering and brakes of engine.schema objects=vehicle, each kind starting as its own machine, engine.schema vehicleKinds) —, aircraft — the editor's flight model, its fields the actor's aircraft (level.updateActor { aircraft: { maxThrust, wingArea, stallAngle, agility, drag } }) — or none. A vehicle made another kind keeps its wheels and the fields that kind reads; an aeroplane its flight model.",
+    input: z.object({
+      id: z.string().optional(),
+      ids: z.array(z.string()).min(1).optional().describe('Several actors, one undo step'),
+      machine: z
+        .string()
+        .describe(
+          'none, a kind of engine.schema vehicleKinds (car, motorcycle, tracked), or aircraft',
+        ),
+    }),
+    risk: 'edit',
+    unavailable: noLevel,
+    run: async ({ id, ids, machine }) => {
+      const chosen = ids ?? (id ? [id] : [])
+      if (chosen.length === 0) throw new Error('Give id or ids')
+      const { vehicleKinds } = await loadEngineSchema()
+      const known = machinesOf(Object.keys(vehicleKinds))
+      if (!known.includes(machine))
+        throw new Error(`No machine ${machine}: give one of ${known.join(', ')}`)
+      const ignoredBy = (kind: string) => vehicleKinds[kind]?.ignored ?? {}
+      const next = editLevel(`machine:${chosen.join(',')}`, current => {
+        const held = actorsById(current)
+        const missing = chosen.find(one => !held.has(one))
+        if (missing) throw new Error(`No actor with id ${missing}`)
+        return {
+          ...current,
+          actors: current.actors.map(actor =>
+            chosen.includes(actor.id) ? machined(actor, machine, ignoredBy) : actor,
+          ),
+        }
+      })
+      return chosen.map(one => actorById(next, one))
     },
   }),
   defineAction({
@@ -426,13 +469,14 @@ export const LEVEL_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'level.updateSettings',
     title: 'actions.level.updateSettings',
-    description: `Changes the scene settings: sky (true or false for every part, or { ${SKY_PARTS.join(', ')} }, each true, false or its fields: false forgets a part's fields; clouds are drawn only while the atmosphere is on), background (#rrggbb, drawn where the atmosphere part is off), skybox (what hangs behind the scene, by project path, or null for nothing: a sky document, a ${SKYBOX_EXTENSION} in the skyboxes folder such as Skyboxes/Dusk${SKYBOX_EXTENSION}, with its grading, sun, intensity and whether its picture shows, or a picture (an .exr too) or a 360° video (${VIDEO_EXTENSIONS.join(', ')}) as it is; any other file is refused, a ${SKYBOX_EXTENSION} anywhere else being a model. Hung where nothing hung, without sky in the same call: while one of the parts a picture stands for, ${Object.keys(REPLACED_BY_PICTURE).join(', ')}, is drawn, it goes behind that physical sky, its clouds and fog drawn over it, and no part changes; with none drawn, it stands alone and the sky light turns on with its fields. To stand a picture alone over a physical sky, give sky with those parts false in the same call as the skybox, new or the one hanging: each part the call turns off, and a sky light it turns on, is kept as it stood, fields included, in skyAside beside what is already there. While a picture hangs, a part kept there that sky turns back on, in any call, one taking the picture down included, gets its kept fields when given as true or {} and leaves skyAside. Taken down with null, each part kept there comes back exactly as it stood unless it was turned on or off while the picture hung (a sky light the picture turned on goes off, however tuned) or the same call gives sky, and skyAside empties; replacing what hangs without sky leaves the parts and skyAside as they are. The sky light takes its radiance from the picture; the module's sun, when on, is the one sun and the document's stands aside), gravity (m/s² downward, 9.81 Earth's: the one gravity the level is played with — the engine's physics world options take none), player (merged into the scene's: only the fields given change — mode firstPerson, thirdPerson, topDown, vehicle or aircraft with pawn the name of the actor driven, walkSpeed, jumpSpeed and jumps read on foot only, start the label of the Player Start the game begins at, camera, capsule…), killZ (the height below which a falling player goes back to the start), gui (the .ui.json interfaces shown from the start, bottom first; [] for none), controls (the player's .input.json control map; null for the built-in keys). The mode, the speeds, the jumps, gui and controls are the project's game mode (project.update game) wherever the scene holds none: inherit lists those the scene gives back to the project, after the rest of the call.`,
+    description: `Changes the scene settings: sky (true or false for every part, or { ${SKY_PARTS.join(', ')} }, each true, false or its fields: false forgets a part's fields; clouds are drawn only while the atmosphere is on), background (#rrggbb, drawn where the atmosphere part is off), skybox (what hangs behind the scene, by project path, or null for nothing: a sky document, a ${SKYBOX_EXTENSION} in the skyboxes folder such as Skyboxes/Dusk${SKYBOX_EXTENSION}, with its grading, sun, intensity and whether its picture shows, or a picture (an .exr too) or a 360° video (${VIDEO_EXTENSIONS.join(', ')}) as it is; any other file is refused, a ${SKYBOX_EXTENSION} anywhere else being a model. Hung where nothing hung, without sky in the same call: while one of the parts a picture stands for, ${Object.keys(REPLACED_BY_PICTURE).join(', ')}, is drawn, it goes behind that physical sky, its clouds and fog drawn over it, and no part changes; with none drawn, it stands alone and the sky light turns on with its fields. To stand a picture alone over a physical sky, give sky with those parts false in the same call as the skybox, new or the one hanging: each part the call turns off, and a sky light it turns on, is kept as it stood, fields included, in skyAside beside what is already there. While a picture hangs, a part kept there that sky turns back on, in any call, one taking the picture down included, gets its kept fields when given as true or {} and leaves skyAside. Taken down with null, each part kept there comes back exactly as it stood unless it was turned on or off while the picture hung (a sky light the picture turned on goes off, however tuned) or the same call gives sky, and skyAside empties; replacing what hangs without sky leaves the parts and skyAside as they are. The sky light takes its radiance from the picture; the module's sun, when on, is the one sun and the document's stands aside), gravity (m/s² downward, 9.81 Earth's: the one gravity the level is played with — the engine's physics world options take none), player (merged into the scene's: only the fields given change — pawn on foot the pawn file the scene plays (Pawns/<Name>.pawn.json, spawned at its Player Start; absent: the project's), mode firstPerson, thirdPerson, topDown, vehicle or aircraft — those two with pawn the name of the actor driven or flown, a vehicle or an aeroplane level.setMachine made it; on foot, character the engine's character fields by name (engine.schema objects=character), each in the engine's units, radians for an angle, merged field by field, a field given null taking the project's again; turnSpeed; start the label of the Player Start the game begins at; camera the chase camera of a vehicle or an aircraft { distance, height, pitch (degrees, absent: the nose's), lag (seconds), collision } — on foot the camera stands where the Player Start's camera actor sits, which sets the arm's length, offset and tilt), killZ (the height below which a falling player goes back to the start), gui (the .ui.json interfaces shown from the start, bottom first; [] for none), controls (the player's .input.json control map; null for the built-in keys). The mode, the character, the turn, gui and controls are the project's game mode (project.update game) wherever the scene holds none: inherit lists those the scene gives back to the project, after the rest of the call.`,
     // `skyAside` is `updateSettings`' own bookkeeping (`withSkyParts`), written as something hangs
     // and comes down, whoever writes the settings.
     input: LevelSettings.omit({ skyAside: true })
       .partial()
       .extend({
-        player: PlayerPatch.optional(),
+        // An agent's moves by their old names are read as the character's fields they are now.
+        player: z.preprocess(upgradedPlayer, PlayerPatch).optional(),
         inherit: z
           .array(GameModeField)
           .optional()

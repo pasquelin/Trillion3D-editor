@@ -122,10 +122,11 @@ describe('Details › Animation, several models or none', () => {
 })
 
 describe('Details › Animation, a graph', () => {
-  it('greys « Ouvrir le graphe » while no graph is chosen', () => {
+  it('greys opening the graph while no graph is chosen, saying why', () => {
     render(<ModelAnimationSection actor={modelPlaying({ mode: 'graph' })} />)
 
-    const open = screen.getByRole('button', { name: 'Ouvrir le graphe' })
+    const open = screen.getByRole('button', { name: 'Ouvrir' })
     expect(open.getAttribute('aria-disabled')).toBe('true')
+    expect(open.getAttribute('data-tooltip-content')).toContain('ne tient aucun fichier')
   })
 })

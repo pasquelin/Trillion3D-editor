@@ -4,13 +4,20 @@ import { sameValues } from '@/helpers/objects'
 import { i18n } from '@/i18n/i18n'
 import { inBatches } from '@shared/collections'
 import { gameModeFrom, gameModeOf, LIFTED_FIELDS, valueIn, withoutSame } from '@/model/gameMode'
+import { upgradedLevel } from '@/model/levelUpgrade'
 import { LEVEL_VERSION, LevelSettings } from '@/model/level'
 import { assetKindOf, Project } from '@/model/project'
 import { writeLog } from '@/stores/editor'
 import { readJson, walkFiles, writeJson, type FileSystem } from '@/vfs/types'
 import { READ_AT_ONCE } from './storedPaths'
 
-type Scene = { path: string; raw: Record<string, unknown>; settings: LevelSettings }
+/** A scene read: its file as written (`file`), and as this version reads it (`raw`). */
+type Scene = {
+  path: string
+  file: unknown
+  raw: Record<string, unknown>
+  settings: LevelSettings
+}
 
 /**
  * A project without a game mode — one of before game modes, or one a template has just laid —,
@@ -64,10 +71,12 @@ async function scenesOf(fs: FileSystem): Promise<Scene[]> {
   const files = await walkFiles(fs, '', folder => !folder.name.startsWith('.'))
   const paths = files.map(file => file.path).filter(path => assetKindOf(path) === 'level')
   const read = await inBatches(paths, READ_AT_ONCE, async path => {
-    const raw = await orElse(readJson(fs, path), null)
+    const file = await orElse(readJson(fs, path), null)
+    // As this version reads it: a scene of before the character's fields holds them by name.
+    const raw = upgradedLevel(file)
     if (!isRecord(raw)) return null
     const settings = LevelSettings.safeParse(raw.settings)
-    return settings.success ? { path, raw, settings: settings.data } : null
+    return settings.success ? { path, file, raw, settings: settings.data } : null
   })
   return read.filter(scene => scene !== null)
 }
@@ -83,8 +92,11 @@ async function rewrite(fs: FileSystem, scene: Scene, target: LevelSettings): Pro
     else holder[field] = value
   }
   settings.player = player
-  if (sameValues(settings, scene.raw.settings)) return
-  // Written out or lifted, it is read as this version reads a scene from now on.
-  scene.raw = { ...scene.raw, version: LEVEL_VERSION, settings }
-  await writeJson(fs, scene.path, scene.raw)
+  // Written out or lifted, it is read as this version reads a scene from now on: a file of an
+  // earlier version is written though it plays the same, or its next reading would read it old.
+  const next = { ...scene.raw, version: LEVEL_VERSION, settings }
+  if (sameValues(next, scene.file)) return
+  await writeJson(fs, scene.path, next)
+  scene.raw = next
+  scene.file = next
 }

@@ -1,47 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import type { VehicleSettings } from '@/model/level'
 import { aeroForces, axesOf, liftCoefficient, movedThrottle } from './aerodynamics'
 import { DEG } from '@shared/vec3'
-import { carSpecOf, pedalsOf } from './machines'
+import { pedalsOf } from './machines'
 
 const LEVEL = { x: 0, y: 0, z: 0, w: 1 }
 const PLANE = { maxThrust: 16_000, wingArea: 20, stallAngle: 16, agility: 1.2, drag: 0.04 }
 const near = (value: number, expected: number) => expect(value).toBeCloseTo(expected, 6)
 
 describe('the car', () => {
-  const settings: VehicleSettings = {
-    wheels: [],
-    wheelRadius: 0.35,
-    wheelWidth: 0.25,
-    suspensionLength: 0.4,
-    maxSteerAngle: 30,
-    maxTorque: 500,
-    drive: 'all',
-  }
-
-  it('hands ADS’s lock, torque and wheels to the engine as they are', () => {
-    const spec = carSpecOf(settings, { x: 1, y: 1 })
-    near(spec.maxSteerAngle ?? 0, 30 * DEG)
-    expect(spec.turnRadius).toBeUndefined()
-    expect(spec).toMatchObject({
-      drive: 'all',
-      suspensionTravel: 0.4,
-      maxTorque: 500,
-      wheelRadius: 0.35,
-      wheelWidth: 0.25,
-      gears: [2.66, 1.78, 1.3, 1, 0.74],
-    })
-  })
-
-  it('sizes the wheels on the body’s scale, and drives nothing at no torque', () => {
-    const spec = carSpecOf({ ...settings, maxTorque: 0, maxSteerAngle: 0 }, { x: 2, y: 3 })
-    near(spec.wheelRadius, 0.35 * 3)
-    near(spec.wheelWidth, 0.25 * 2)
-    expect(spec.maxTorque).toBe(0)
-    // No lock: the engine's angle refuses 0, a radius no turn reaches stands for it.
-    expect(spec.maxSteerAngle).toBeUndefined()
-  })
-
   it('splits ADS’s one pedal into the engine’s accelerator and brake; the hand brake cuts the throttle', () => {
     expect(pedalsOf(0.5, -2, false)).toEqual({
       throttle: 0.5,

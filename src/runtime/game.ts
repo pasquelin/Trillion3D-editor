@@ -8,11 +8,13 @@ import {
 } from '@/engine/engineSettings'
 import { sameValues } from '@/helpers/objects'
 import type { Level } from '@/model/level'
+import { PawnFile, spawnedPawnFile, withPawnAt } from '@/model/pawn'
+import { playerStartOf } from '@/model/playerStart'
 import { documentStemOf } from '@/model/project'
 import type { GameHandle, GameOptions } from './contract'
 import { createGameData, loadGameData, NO_GAME_DATA } from './gameData'
 import { createGameSave } from './gameSave'
-import { creationPhysicsChanged, gameSettings, playedLevel } from './gameSettings'
+import { creationPhysicsChanged, gameSettings, playedLevel, type PlayedLevel } from './gameSettings'
 import { createHud } from './hud'
 import { createInput } from './input'
 import { loadInputMaps, playedInputMaps, type ControlMaps } from './inputMap'
@@ -140,9 +142,23 @@ export function createGame(options: GameOptions): RunningGame {
     options.onPause?.(next)
   }
 
+  /**
+   * The scene with its pawn spawned at the Player Start it begins at (`pawn.ts`): on foot, the
+   * pawn file its game mode names. One missing or unreadable leaves the start alone, said so.
+   */
+  const withPawn = async (level: PlayedLevel): Promise<PlayedLevel> => {
+    const pawn = spawnedPawnFile(level.settings.player)
+    const start = playerStartOf(level)
+    if (!pawn || !start) return level
+    const read = PawnFile.safeParse(await orElse(options.assets.read(pawn), null))
+    if (read.success) return withPawnAt(level, read.data, start.id)
+    warn(`The pawn ${pawn} is not in the game, or is no pawn: the Player Start plays alone`)
+    return level
+  }
+
   const start = async (given: Level) => {
     viewAsMade()
-    const level = playedLevel(options.project, given)
+    const level = await withPawn(playedLevel(options.project, given))
     const { controls, player } = level.settings
     // Its maps, its player's over the context it plays (`playedInputMaps`), before its scripts.
     const played = playedInputMaps(maps, { controls, mode: player.mode }, path =>

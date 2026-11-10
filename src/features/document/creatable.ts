@@ -8,6 +8,7 @@ import { FOLIAGE_TYPE_EXTENSION } from '@/model/foliageAsset'
 import { HLOD_LAYER_EXTENSION } from '@/model/hlodLayer'
 import { idsOf } from '@/model/templateFamily'
 import { MATERIAL_EXTENSION } from '@/model/materialAsset'
+import { PAWN_EXTENSION } from '@/model/pawn'
 import { PARTICLE_SYSTEM_EXTENSION } from '@/model/particleSystem'
 import { GUI_EXTENSION, SCENE_EXTENSION, SKYBOX_EXTENSION } from '@/model/project'
 import { SEQUENCE_EXTENSION } from '@/model/sequence'
@@ -32,6 +33,7 @@ export type CreatableKind =
   | 'particleSystem'
   | 'dataTable'
   | 'hlodLayer'
+  | 'pawn'
   | 'script'
 
 /**
@@ -162,6 +164,14 @@ const KINDS: Record<CreatableKind, KindFacts> = {
     role: 'hlod',
     command: 'hlodLayer.new',
     create: { action: 'hlodLayer.create', field: 'template', start: 'merged' },
+  },
+  // A pawn, what the player plays, in the editor's own `pawns` role. Made empty — a root, its arm
+  // and camera —, or from an actor of the scene by `pawn.create`: no starting point to pick.
+  pawn: {
+    extension: PAWN_EXTENSION,
+    role: 'pawns',
+    command: 'pawn.new',
+    create: { action: 'pawn.create', field: 'template', start: '' },
   },
   script: {
     extension: '.ts',

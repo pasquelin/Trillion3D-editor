@@ -1,6 +1,6 @@
 import type { Actor, Component, Vec3 } from '@/model/level'
 import { box, degrees, group, mesh, surface } from './build'
-import { field } from './circuit'
+import { field, MACHINE_DAMPING } from './circuit'
 import { CLIMB, GRASS, GROUND, MARK, OBSTACLE } from './playground'
 
 /** ADS's `airfieldLevel`, `mountainLevel` and `planeNodes`: the aircraft template's map. */
@@ -143,7 +143,7 @@ export function mountains(): Actor[] {
 
 export const PLANE_NAME = 'Aeroplane'
 /** ADS's `Aircraft` as the template tunes it: a light single. */
-export const AIRCRAFT = {
+const AIRCRAFT = {
   maxThrust: 16_000,
   wingArea: 20,
   stallAngle: 16,
@@ -164,6 +164,8 @@ export function plane(at: Vec3, pilot: Component[]): Actor[] {
     material: surface('#e2e6ec'),
     physics: 'dynamic',
     mass: 900,
+    aircraft: AIRCRAFT,
+    engine: { physics: { damping: MACHINE_DAMPING } },
     components: pilot,
   })
   const part = (size: Vec3, position: Vec3, name: string, color: string) =>
