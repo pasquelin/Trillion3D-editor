@@ -1,20 +1,12 @@
 import { mdiPlus, mdiTrashCanOutline } from '@mdi/js'
-import { Fragment, useState } from 'react'
+import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ColorField } from '@/components/ColorField'
-import { Input } from '@/components/Input'
-import { MenuButton } from '@/components/MenuButton'
-import { MenuRow } from '@/components/MenuRow'
-import { NumberField } from '@/components/NumberField'
-import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
 import { ToolButton } from '@/components/ToolButton'
-import { VectorField } from '@/components/VectorField'
 import { act } from '@/core/actions/registry'
-import { EDIT_GESTURE } from '@/core/gesture'
 import { tipOf } from '@/components/fieldDisabled'
-import { HINT_LEFT, HINT_RIGHT, TIP_BOTTOM, TIP_LEFT } from '@/helpers/tooltip'
+import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import { uniqueName } from '@/model/factory'
 import {
   PARTICLE_PARAMETER_TYPES,
@@ -22,6 +14,9 @@ import {
   type ParticleParameterType,
   type ParticleSystem,
 } from '@/model/particleSystem'
+import { DraftNameField } from '@/components/DraftNameField'
+import { TypeAddMenu } from '@/components/TypeAddMenu'
+import { ParameterValueField } from './ParameterValueField'
 import { isParameterRead, isParameterValueShown } from '../moduleFields'
 
 /** A new parameter of `type`, at what one of that type starts as. */
@@ -46,33 +41,22 @@ export function ParticleParameters({ path, system }: { path: string; system: Par
       scId="particles.parameters"
       defaultOpen={system.parameters.length > 0}
       actions={
-        <MenuButton
+        <TypeAddMenu
           icon={mdiPlus}
           label={t('particles.parameters.add')}
           description={t('particles.parameters.addHint')}
-          tooltip={TIP_BOTTOM}
-          variant="header"
-          rowCount={PARTICLE_PARAMETER_TYPES.length}
-          opensOnClick
-          rows={close =>
-            PARTICLE_PARAMETER_TYPES.map(type => (
-              <MenuRow
-                key={type}
-                label={t(`particles.parameters.types.${type}`)}
-                tip={HINT_RIGHT(t(`particles.parameters.typeHints.${type}`))}
-                onSelect={() => {
-                  // Names are identifiers, without spaces: `Number`, then `Number2`…
-                  const name = uniqueName(
-                    t(`particles.parameters.stems.${type}`),
-                    system.parameters.map(parameter => parameter.name),
-                    { separator: '' },
-                  )
-                  set(freshParameter(name, type))
-                  close()
-                }}
-              />
-            ))
-          }
+          types={PARTICLE_PARAMETER_TYPES}
+          rowLabel={type => t(`particles.parameters.types.${type}`)}
+          rowHint={type => t(`particles.parameters.typeHints.${type}`)}
+          onAdd={type => {
+            // Names are identifiers, without spaces: `Number`, then `Number2`…
+            const name = uniqueName(
+              t(`particles.parameters.stems.${type}`),
+              system.parameters.map(parameter => parameter.name),
+              { separator: '' },
+            )
+            set(freshParameter(name, type))
+          }}
         />
       }
     >
@@ -99,7 +83,7 @@ export function ParticleParameters({ path, system }: { path: string; system: Par
   )
 }
 
-/** The parameter's name, taken on Enter or when the field is left: half a name is no rename. */
+/** The parameter's name; its row is keyed by the name, so a rename remounts the field. */
 function NameRow({
   parameter,
   onRename,
@@ -110,17 +94,17 @@ function NameRow({
   onRemove: () => void
 }) {
   const { t } = useTranslation()
-  // Its row is keyed by the name: a rename remounts it with a fresh draft.
-  const [draft, setDraft] = useState(parameter.name)
-  const commit = () => {
-    if (draft !== parameter.name) onRename(draft)
-  }
   return (
-    <PropertyLine
+    <DraftNameField
       label={t('particles.parameters.name')}
-      root="label"
       className="mt-1"
       hint={HINT_LEFT(t('particles.parameters.nameHint'))}
+      value={parameter.name}
+      scId={`particles.parameters.${parameter.name}.name`}
+      onCommit={name => {
+        onRename(name)
+        return true
+      }}
       actions={
         <ToolButton
           icon={mdiTrashCanOutline}
@@ -131,19 +115,7 @@ function NameRow({
           onClick={onRemove}
         />
       }
-    >
-      <Input
-        type="text"
-        value={draft}
-        data-sc={`particles.parameters.${parameter.name}.name`}
-        onChange={event => setDraft(event.target.value)}
-        onBlur={commit}
-        onKeyDown={event => {
-          if (event.key === 'Enter') commit()
-        }}
-        className="flex-1"
-      />
-    </PropertyLine>
+    />
   )
 }
 
@@ -165,43 +137,16 @@ function ValueRow({
   )
   const disabled = !read
   const scId = `particles.parameters.${parameter.name}.value`
-  if (parameter.type === 'float')
-    return (
-      <NumberField
-        {...EDIT_GESTURE}
-        label={label}
-        hint={hint}
-        disabled={disabled}
-        value={parameter.value}
-        step={0.01}
-        scId={scId}
-        onChange={value => onChange({ ...parameter, value })}
-      />
-    )
-  if (parameter.type === 'vector') {
-    const [x, y, z] = parameter.value
-    return (
-      <VectorField
-        {...EDIT_GESTURE}
-        label={label}
-        hint={hint}
-        disabled={disabled}
-        value={{ x, y, z }}
-        step={0.01}
-        scId={scId}
-        onChange={next => onChange({ ...parameter, value: [next.x, next.y, next.z ?? z] })}
-      />
-    )
-  }
   return (
-    <ColorField
-      {...EDIT_GESTURE}
+    <ParameterValueField
+      parameter={parameter}
+      value={parameter.value}
       label={label}
       hint={hint}
       disabled={disabled}
-      value={parameter.value}
       scId={scId}
-      onChange={value => onChange({ ...parameter, value })}
+      // The field hands back a value of the parameter's own type, which the union cannot follow.
+      onChange={value => onChange({ ...parameter, value } as ParticleParameter)}
     />
   )
 }

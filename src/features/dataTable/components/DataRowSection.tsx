@@ -4,7 +4,7 @@ import { QuietNote } from '@/components/QuietNote'
 import { act, runAction } from '@/core/actions/registry'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { NAME_COLUMN, type DataRow, type DataTable } from '@/model/dataTable'
-import { DataNameField } from './DataNameField'
+import { DraftNameField } from '@/components/DraftNameField'
 import { DataValueField } from './DataValueField'
 
 /** « Ligne »: the picked row's name, then one line per column. */
@@ -26,7 +26,7 @@ export function DataRowSection({
     >
       {row ? (
         <>
-          <DataNameField
+          <DraftNameField
             key={row.name}
             label={NAME_COLUMN}
             hint={HINT_LEFT(t('dataTable.row.nameHint'))}
