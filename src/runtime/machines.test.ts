@@ -2,15 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { VehicleSettings } from '@/model/level'
 import { aeroForces, axesOf, liftCoefficient, movedThrottle } from './aerodynamics'
 import { DEG, rotate } from '@shared/vec3'
-import {
-  axisMotor,
-  carSpecOf,
-  jointFrame,
-  MOTOR_SPIN,
-  pedalsOf,
-  spinBetween,
-  wheelbaseOf,
-} from './machines'
+import { axisMotor, carSpecOf, jointFrame, MOTOR_SPIN, pedalsOf, spinBetween } from './machines'
 
 const LEVEL = { x: 0, y: 0, z: 0, w: 1 }
 const PLANE = { maxThrust: 16_000, wingArea: 20, stallAngle: 16, agility: 1.2, drag: 0.04 }
@@ -27,11 +19,10 @@ describe('the car', () => {
     drive: 'all',
   }
 
-  it('turns ADS’s lock into the engine’s turning radius, its torque and wheels handed as they are', () => {
-    const wheelbase = wheelbaseOf([-1.35, -1.35, 1.35, 1.35])
-    expect(wheelbase).toBeCloseTo(2.7)
-    const spec = carSpecOf(settings, wheelbase, { x: 1, y: 1 })
-    near(spec.turnRadius, 2.7 / Math.sin(30 * DEG))
+  it('hands ADS’s lock, torque and wheels to the engine as they are', () => {
+    const spec = carSpecOf(settings, { x: 1, y: 1 })
+    near(spec.maxSteerAngle ?? 0, 30 * DEG)
+    expect(spec.turnRadius).toBeUndefined()
     expect(spec).toMatchObject({
       drive: 'all',
       suspensionTravel: 0.4,
@@ -42,11 +33,12 @@ describe('the car', () => {
   })
 
   it('sizes the wheels on the body’s scale, and drives nothing at no torque', () => {
-    const spec = carSpecOf({ ...settings, maxTorque: 0 }, 2.7, { x: 2, y: 3 })
+    const spec = carSpecOf({ ...settings, maxTorque: 0, maxSteerAngle: 0 }, { x: 2, y: 3 })
     near(spec.wheelRadius, 0.35 * 3)
     near(spec.wheelWidth, 0.25 * 2)
-    expect(spec.maxTorque).toBeUndefined()
-    expect(spec.torquePerKg).toBe(0)
+    expect(spec.maxTorque).toBe(0)
+    // No lock: the engine's angle refuses 0, a radius no turn reaches stands for it.
+    expect(spec.maxSteerAngle).toBeUndefined()
   })
 
   it('splits ADS’s one pedal into the engine’s accelerator and brake; the hand brake cuts the throttle', () => {
