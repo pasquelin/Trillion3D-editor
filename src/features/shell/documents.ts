@@ -10,7 +10,7 @@ import { splitName } from '@/features/content/fileOps'
 import { documentFace } from '@/features/content/kindStyle'
 import { modelNameOf } from '@/model/compiledModel'
 import { modelImageTitle } from '@/model/modelImage'
-import { assetKindOf } from '@/model/project'
+import { assetKindOf, documentExtensionOf } from '@/model/project'
 import { DOUBLE_CLICK_WINDOW } from '@/hooks/useDeferredPress'
 import { documentIsMarkedModified, forgetModified, noteModified } from '@/stores/documentModified'
 import { basename, projectPathOf, normalizePath } from '@/vfs/types'
@@ -277,10 +277,10 @@ export const holdsStill = (now: HeldDocument | null, document: HeldDocument): bo
   now?.kind === document.kind && now.path === document.path
 
 /**
- * A file's name on its tab, as the Content Browser writes it: a document (a level, a script, an
- * interface) by its title — the glyph in front says the kind —, any other file by its whole name.
- * A file view keeps its kind, as ADS titles one: `character.input` beside `character.anim`. An
- * image a model carries is named by its model's file and its index.
+ * A file's name on its tab: an editor document (a level, a pawn, a control map, a graph…) or a
+ * script by its title, its extension dropped — the glyph in front says the kind —, any other file
+ * by its whole name. A file view keeps its kind, as ADS titles one: `character.input` beside
+ * `character.anim`. An image a model carries is named by its model's file and its index.
  */
 export function fileTitleOf(path: string): string {
   const image = modelImageTitle(path)
@@ -288,6 +288,8 @@ export function fileTitleOf(path: string): string {
   const view = fileViewOf(path)
   if (view) return view.title
   const name = basename(path)
+  const extension = documentExtensionOf(name)
+  if (extension) return name.slice(0, -extension.length)
   return documentFace(assetKindOf(path)) ? splitName(name)[0] : name
 }
 
