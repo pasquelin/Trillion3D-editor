@@ -1,6 +1,7 @@
 import { mdiImageSearchOutline } from '@mdi/js'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isAtOrUnder } from '@shared/domain/folder'
 import { searchWords } from '@shared/text'
 import {
   fileChoiceOf,
@@ -64,7 +65,7 @@ function shownOf(items: readonly PickerItem[], state: CollectionState, folder: s
   const kind = selectedValues(state, TYPE)[0]
   return items.filter(
     item =>
-      (folder === null || item.folder === folder || item.folder.startsWith(`${folder}/`)) &&
+      (folder === null || isAtOrUnder(item.folder, folder)) &&
       (kind === undefined || item.kind === kind) &&
       holdsWords(item, words),
   )

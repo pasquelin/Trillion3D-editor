@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isAtOrUnder } from '@shared/domain/folder'
 import { normalizePath, type FileSystem } from '@/vfs/types'
 import { readJsonFile } from './jsonFile'
 
@@ -141,8 +142,9 @@ export function withoutPaths(
   paths: readonly string[],
 ): CollectionsFile {
   const held = named(file, name)
-  const gone = paths.map(normalizePath)
-  const stays = (path: string) => !gone.some(one => path === one || path.startsWith(`${one}/`))
+  // The root is dropped: taking it out would take everything, and it has always taken nothing.
+  const gone = paths.map(normalizePath).filter(Boolean)
+  const stays = (path: string) => !gone.some(one => isAtOrUnder(path, one))
   return {
     ...file,
     collections: file.collections.map(one =>

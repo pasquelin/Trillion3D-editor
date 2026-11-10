@@ -84,7 +84,10 @@ export function isAtOrUnder(path: string, folder: string): boolean {
   return path === folder || isUnder(path, folder)
 }
 
-/** The folder an entry sits in, which is its parent in the tree. `null` for a root entry. */
+/**
+ * The folder an entry sits in, which is its parent in the tree. `null` for a root entry (vfs
+ * `dirname` answers '' there, and normalises its path first; this one reads it as given).
+ */
 export function parentOf(path: string): string | null {
   const cut = path.lastIndexOf('/')
   return cut === -1 ? null : path.slice(0, cut)

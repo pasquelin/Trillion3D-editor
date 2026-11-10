@@ -3,7 +3,9 @@
  * with no leading slash: `Scenes/Main.scene.json`. The root itself is `''`.
  */
 
-export type FileKind = 'file' | 'folder'
+import type { FileKind } from '@/shared/domain/folder'
+
+export type { FileKind }
 
 export type FileEntry = {
   path: string
@@ -60,7 +62,9 @@ export function projectPathOf(path: string): string | null {
   }
 }
 
+// Unlike `parentOf` (shared/domain/folder): normalises first and answers '' at the root, not null.
 export const dirname = (path: string) => normalizePath(path).split('/').slice(0, -1).join('/')
+// Unlike `nameOf` (shared/domain/folder): normalises first, so `a/b/` is `b`, not ''.
 export const basename = (path: string) => normalizePath(path).split('/').at(-1) ?? ''
 
 /** The extension with its dot, lower case, the last one only: `.json` for `a.scene.json`. */
