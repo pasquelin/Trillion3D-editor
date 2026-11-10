@@ -7492,7 +7492,19 @@
      "matrixWorldNeedsUpdate": "76c587",
      "visibleInReflections": "db3e4d",
      "visibleInRayTracing": "6ebaad",
-     "affectIndirectLighting": "4c65a8"
+     "affectIndirectLighting": "4c65a8",
+     "shadowBias": "1b930b",
+     "shadowSlopeBias": "2718ce",
+     "shadowSharpen": "efa093",
+     "shadowDistanceFadeoutFraction": "2d8b9d",
+     "barnDoorAngle": "2d6ba6",
+     "barnDoorLength": "939df6",
+     "maxDistanceFadeRange": "08be26",
+     "iesProfile": "740fc7",
+     "useIesBrightness": "59a2c5",
+     "iesBrightnessScale": "540775",
+     "iesBrightness": "8324ed",
+     "editorHelper": "75afaf"
     },
     "object": {
      "type": "b41109",
@@ -7526,7 +7538,8 @@
      "visibleInReflections": "458902",
      "visibleInRayTracing": "4dbf9d",
      "affectIndirectLighting": "bd4f9d",
-     "maxDrawDistance": "efda9a"
+     "maxDrawDistance": "efda9a",
+     "editorHelper": "75afaf"
     },
     "body": {
      "type": "01e16f",
@@ -9972,7 +9985,19 @@
       "matrixWorldNeedsUpdate": "68885d",
       "visibleInReflections": "b424ca",
       "visibleInRayTracing": "6d1791",
-      "affectIndirectLighting": "997d1c"
+      "affectIndirectLighting": "997d1c",
+      "shadowBias": "9e85df",
+      "shadowSlopeBias": "56e0e2",
+      "shadowSharpen": "e690eb",
+      "shadowDistanceFadeoutFraction": "6ca7cc",
+      "barnDoorAngle": "f91929",
+      "barnDoorLength": "670fda",
+      "maxDistanceFadeRange": "aee8fc",
+      "iesProfile": "5e074c",
+      "useIesBrightness": "70bbb0",
+      "iesBrightnessScale": "50ffeb",
+      "iesBrightness": "880084",
+      "editorHelper": "a63490"
      },
      "object": {
       "type": "a67ea2",
@@ -10006,7 +10031,8 @@
       "visibleInReflections": "b424ca",
       "visibleInRayTracing": "6d1791",
       "affectIndirectLighting": "997d1c",
-      "maxDrawDistance": "06b44b"
+      "maxDrawDistance": "06b44b",
+      "editorHelper": "a63490"
      },
      "body": {
       "type": "3265bf",

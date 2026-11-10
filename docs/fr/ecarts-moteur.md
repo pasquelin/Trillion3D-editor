@@ -666,10 +666,11 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
   pointeur, vol ZQSD clic droit tenu, mode marche en pointer lock, tactile), d'après
   `@shared/domain/navigationPreset`. `world.controls.target` reste le point visé, sur la ligne de
   visée. Le pivot sous le curseur part du sol puis prend le point touché quand la requête répond.
-- **À ajouter au moteur** : une table de gestes pour les contrôleurs à pivot (`{ rotate, pan,
-dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le travelling par
-  glisser, un mode « vol tant que le bouton droit est tenu » dans `orbit`, et une requête de rayon
-  synchrone (ou sur le BVH CPU) pour le pivot à l'appui.
+- **Fait au moteur** (épingle `363dfb7435`) : `world.controls.gestures`, un pivot distinct de la
+  cible (`pivot`, `pivotAtPointer`), le travelling par glisser et le vol tant que le bouton droit
+  est tenu.
+- **Reste à l'éditeur** : passer `navigation.ts` sur les contrôles du moteur, à vérifier geste par
+  geste dans la page avec chaque schéma de navigation.
 
 ## Couleurs dans les règles vectorielles
 
@@ -722,16 +723,14 @@ dolly }` → bouton + modificateurs), un pivot d'orbite distinct de `target`, le
 - **À ajouter au moteur** : une entrée de contrôles donnée par la page, lue à la place des
   touches quand elle est fournie (`controls.input = { wishX, wishZ, jump }`).
 
-## Réglages du véhicule d'ADS
+## Boîte de vitesses du véhicule d'ADS
 
-- **Fait** (moteur `94fd66730b`, épingle `d9ad1546c9`) : `vehicle.car` prend un couple absolu
-  (`maxTorque`, N·m) et le rayon et la largeur des roues ; l’éditeur les lui donne, les tailles à
-  l’échelle de la caisse (`src/runtime/machines.ts`). Un couple nul passe par `torquePerKg: 0`, le
-  moteur refusant `maxTorque: 0`.
-- **Constat** : le braquage se donne par un rayon de virage, ADS le donne par un angle ; la boîte
-  par défaut est celle d’une Corvette (six rapports), celle d’ADS celle de Jolt (cinq).
-- **En attendant** : `turnRadius = empattement / sin(maxSteerAngle)`.
-- **À ajouter au moteur** : un angle de braquage maximal en option, à côté du rayon.
+- **Constat** : `vehicle.car` part d'une Corvette (six rapports) ; le `Vehicle` d'ADS part de la
+  boîte par défaut de Jolt (cinq rapports, les mêmes cinq premiers). Le braquage (`maxSteerAngle`),
+  le couple absolu (`maxTorque`, 0 compris) et la taille des roues sont donnés tels qu'ADS les
+  règle (`src/runtime/machines.ts`).
+- **En attendant** : une voiture d'ADS roule avec six rapports.
+- **À ajouter au moteur** : une boîte au choix (les rapports, ou celle de Jolt par défaut).
 
 ## Modes d'affichage du viewport (ceux d'AI Desktop Studio)
 
@@ -1567,12 +1566,3 @@ et `engine.schema` les gardent : un agent peut encore les écrire, sans effet.
 - **À ajouter au moteur** : tenir les pages par géométrie, pas par tableau, ou compter les
   géométries qui tiennent un même tableau. L'éditeur pourrait alors partager une géométrie par
   bloc entre les nœuds qui le dessinent.
-- **Constat** (épingle `d9ad1546c9`, vu le 2026-11-09) : même avec une copie par géométrie, une
-  géométrie lâchée pendant que la session du monde s'ouvre la fait échouer pour de bon
-  (`PAGE_STREAM_FAILED: held:222 … HELD_PAGE_RELEASED`). Les maillages ajoutés ensuite sont dans
-  la scène mais jamais dessinés. Vu sur `block-1.glb` restauré au chargement de la page : ni cadres
-  ni vitres. Le rouvrir ensuite marche.
-- **En attendant** : fermer l'onglet du modèle et le rouvrir.
-- **À ajouter au moteur** : en cours dans la session moteur, sans règle d'ordre pour la page :
-  oublier les pages d'une géométrie lâchée, laisser de côté une géométrie dont le flux échoue,
-  et ouvrir une session pour les maillages ajoutés après un échec.

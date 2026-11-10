@@ -99,6 +99,9 @@ const LAMP = lightIs('directional', 'point', 'spot', 'rectArea')
 const LOCAL = lightIs('point', 'spot', 'rectArea')
 const BULB = lightIs('point', 'spot')
 const SUN = lightIs('directional')
+const RECT = lightIs('rectArea')
+/** The barn doors' angle from which they lie flat and shade nothing. */
+const BARN_DOORS_FLAT = 88
 /** One of a light's own engine fields, or what the engine holds until one is set. */
 const lightField = (actor: Actor, name: string, unset: unknown) =>
   (actor.kind === 'light' ? actor.engine?.light?.[name] : undefined) ?? unset
@@ -106,6 +109,11 @@ const lightRow = (field: string): NeededName => ({ field, scope: 'objects.light'
 const lightOn = (name: string, unset = false): Requirement => ({
   holds: actor => lightField(actor, name, unset) === true,
   need: { turn: 'on', names: [lightRow(name)] },
+})
+/** A light's number taken past 0, where `unset` is what the engine holds until one is set. */
+const lightRaised = (name: string, unset: number): Requirement => ({
+  holds: actor => lightField(actor, name, unset) !== 0,
+  need: { turn: 'raise', names: [lightRow(name)], past: 0 },
 })
 const lightOff = (name: string, unset = false): Requirement => ({
   holds: actor => lightField(actor, name, unset) === false,
@@ -163,13 +171,7 @@ const SUN_IN_AIR = [AIR, SKY_SUN]
 const SUN_IN_CLOUDS = [...CLOUDS, SKY_SUN]
 const CLOUD_SHADOW_MAP = [...SUN_IN_CLOUDS, settingLeftOn('cloudShadowMap')]
 const CLOUD_SHADOW = [...CLOUD_SHADOW_MAP, lightOn('castCloudShadows')]
-const CLOUD_SHADOW_TUNED: Requirement[] = [
-  ...CLOUD_SHADOW,
-  {
-    holds: actor => lightField(actor, 'cloudShadowStrength', 1) !== 0,
-    need: { turn: 'raise', names: [lightRow('cloudShadowStrength')], past: 0 },
-  },
-]
+const CLOUD_SHADOW_TUNED: Requirement[] = [...CLOUD_SHADOW, lightRaised('cloudShadowStrength', 1)]
 /** `fieldShadow.ts`: the traced far shadow belongs to classic maps. */
 const CLASSIC_MAPS = settingOff('shadowVirtualEnable')
 const HAIR = settingOn('hairStrands')
@@ -421,13 +423,7 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
       place: 'contactShadow',
       fields: ['contactShadowLengthInWorldSpace'],
       when: LAMP,
-      needs: [
-        CAST,
-        {
-          holds: actor => lightField(actor, 'contactShadowLength', 0) !== 0,
-          need: { turn: 'raise', names: [lightRow('contactShadowLength')], past: 0 },
-        },
-      ],
+      needs: [CAST, lightRaised('contactShadowLength', 0)],
     },
     {
       place: 'contactShadow',
@@ -547,6 +543,19 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
       when: SUN,
       needs: [CAST, CLASSIC_MAPS],
     },
+    // `light.ts:173`: a classic shadow's bias and filter; the virtual maps place their own.
+    {
+      place: 'shadows',
+      fields: ['shadowBias', 'shadowSlopeBias', 'shadowSharpen'],
+      when: LAMP,
+      needs: [CAST, CLASSIC_MAPS],
+    },
+    {
+      place: 'shadows',
+      fields: ['shadowDistanceFadeoutFraction'],
+      when: SUN,
+      needs: [CAST, CLASSIC_MAPS],
+    },
     {
       place: 'distanceFieldShadows',
       fields: ['distanceFieldShadows'],
@@ -571,6 +580,28 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
       needs: [HAIR, CAST, lightOn('castHairDeepShadow')],
     },
     { place: 'performance', fields: ['maxDrawDistance'], when: LOCAL },
+    // `light.ts:190`: a fade before the draw distance, none without one.
+    {
+      place: 'performance',
+      fields: ['maxDistanceFadeRange'],
+      when: LOCAL,
+      needs: [lightRaised('maxDrawDistance', 0)],
+    },
+    // A rectangle's four barn doors shade its face's light from where they stand; from 88° up they
+    // lie flat (`lightSourceSettings.ts`), whatever their length.
+    { place: 'lightSource', fields: ['barnDoorAngle'], when: RECT },
+    {
+      place: 'lightSource',
+      fields: ['barnDoorLength'],
+      when: RECT,
+      needs: [
+        {
+          holds: actor =>
+            Number(lightField(actor, 'barnDoorAngle', BARN_DOORS_FLAT)) < BARN_DOORS_FLAT,
+          need: { turn: 'lower', names: [lightRow('barnDoorAngle')], past: BARN_DOORS_FLAT },
+        },
+      ],
+    },
   ],
   object: [
     // Lighting, listed under Cast Shadow — which the studio's section models.
@@ -899,10 +930,20 @@ const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
     'visibleInReflections',
     'visibleInRayTracing',
     'affectIndirectLighting',
+    // A profile is an id the compiler writes from an IES file, which the editor imports none of yet;
+    // its brightness rows read it.
+    'iesProfile',
+    'useIesBrightness',
+    'iesBrightnessScale',
+    'iesBrightness',
+    // The editor's own word for its markers (`object3d.ts:367`), never a person's.
+    'editorHelper',
     'matrixAutoUpdate',
     'matrixWorldNeedsUpdate',
   ]),
   object: new Set([
+    // The editor's own word for its markers (`object3d.ts:367`), never a person's.
+    'editorHelper',
     // `castingMark.ts:87`: on a mesh of one primitive, what Cast Shadow already says.
     'castsShadowMaps',
     // `object3d.ts:101`: « it changes nothing of the image drawn ».
