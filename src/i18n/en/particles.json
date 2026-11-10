@@ -118,7 +118,15 @@
       "gravityForce": "Gravity",
       "accelerationForce": "Wind or push",
       "colorOverLife": "Colour fade",
-      "spriteRenderer": "Disc rendering"
+      "spriteRenderer": "Disc rendering",
+      "drag": "Drag",
+      "windForce": "Wind",
+      "curlNoiseForce": "Noise eddies",
+      "pointAttractionForce": "Point attraction",
+      "vortexVelocity": "Vortex",
+      "killParticlesInVolume": "Kill volume",
+      "collision": "Collision",
+      "scaleSpriteSize": "Size over life"
     },
     "moduleHints": {
       "emitterState": "The emitter’s rhythm (Emitter State): it loops forever, a number of times or once. The loop frames the spawn rate and the bursts.",
@@ -130,7 +138,15 @@
       "gravityForce": "Pulls every particle in a constant direction, downward at first (Gravity Force). Several forces add up.",
       "accelerationForce": "Pushes every particle in a constant direction (Acceleration Force): a wind, a rising flame. Several forces add up.",
       "colorOverLife": "Takes colour and opacity from those at birth to those at death, in a straight line (Color over Life). Without it, they do not change.",
-      "spriteRenderer": "Draws each particle as a disc facing the camera, softened at its edges (Sprite Renderer): the engine has no texture yet."
+      "spriteRenderer": "Draws each particle as a disc facing the camera, softened at its edges (Sprite Renderer): the engine has no texture yet.",
+      "drag": "Slows the particles as air does (Drag): each loses a share of its speed every second. Paper, dust, fireworks that slow down.",
+      "windForce": "A wind whose velocity the particles take (Wind Force), the faster the stronger the resistance. Smoke and leaves blown away.",
+      "curlNoiseForce": "Eddies that make the particles swirl without gathering them (Curl Noise Force): living smoke, dancing embers.",
+      "pointAttractionForce": "Pulls the particles toward a point of the actor (Point Attraction Force), or pushes them away with a negative strength; they may die on reaching it. A portal that sucks in, a spell charging.",
+      "vortexVelocity": "Turns the particles about an axis of the actor (Vortex Velocity), and pulls them toward it if wanted: tornado, whirlpool, aura.",
+      "killParticlesInVolume": "Kills the particles inside a box or sphere of the actor, or outside it (Kill Particles in Volume): rain stopped by a roof, an effect kept in its area.",
+      "collision": "Makes the particles hit the surfaces the image shows (Collision): they bounce, stop or die. Sparks that bounce, drops that splash.",
+      "scaleSpriteSize": "Makes each particle grow or shrink over its life (Scale Sprite Size): smoke that spreads, a spark that shrinks as it dies."
     },
     "module": {
       "add": "Add a module",
@@ -173,7 +189,32 @@
       "endOpacity": "End opacity",
       "blend": "Blend",
       "softness": "Softness (m)",
-      "pass": "Render pass"
+      "pass": "Render pass",
+      "warmup": "Warm-up (s)",
+      "drag": "Drag (/s)",
+      "velocity": "Wind velocity (m/s)",
+      "resistance": "Wind grip (/s)",
+      "strength": "Strength (m/s²)",
+      "frequency": "Frequency (/m)",
+      "pan": "Drift (m/s)",
+      "position": "Point (m)",
+      "radius": "Reach (m)",
+      "killRadius": "Kill radius (m)",
+      "axis": "Axis",
+      "turnSpeed": "Turn speed (°/s)",
+      "pull": "Pull toward the axis (m/s²)",
+      "volumeShape": "Volume shape",
+      "volumeCenter": "Centre (m)",
+      "volumeSize": "Size (m)",
+      "volumeRadius": "Radius (m)",
+      "region": "Die",
+      "response": "On contact",
+      "restitution": "Bounce",
+      "friction": "Friction",
+      "radiusScale": "Radius scale",
+      "scale": "Size over life",
+      "alignment": "Alignment",
+      "stretch": "Stretch (s)"
     },
     "fieldHints": {
       "loop": "What the emitter does at the end of a loop.",
@@ -208,7 +249,32 @@
       "endOpacity": "The opacity reached at death: 0 to fade out instead of vanishing at once, more than at birth to fade in.",
       "blend": "How the particles mix with what is behind them.",
       "softness": "The distance over which a particle fades as it meets a surface behind it, to avoid a hard cut. Large for big smoke, small for sparks.",
-      "pass": "The moment of the image the particles are drawn at (translucency pass), which decides which blurs reach them. It mostly shows with depth of field or motion blur."
+      "pass": "The moment of the image the particles are drawn at (translucency pass), which decides which blurs reach them. It mostly shows with depth of field or motion blur.",
+      "warmup": "The seconds played at once when it starts, so smoke or clouds are already formed on the first frame. 0 starts empty.",
+      "drag": "The share of its speed a particle loses every second: 1 slows it fast, 0 not at all.",
+      "velocity": "The wind’s speed and direction, in metres per second, in the world.",
+      "resistance": "How fast a particle takes the wind’s velocity: the share of the gap closed every second.",
+      "strength": "The strength, in m/s²: the eddies’ for the noise, the pull toward the point for the attraction (negative, it pushes away).",
+      "frequency": "How many eddies a metre: higher, they are smaller and tighter.",
+      "pan": "How fast the eddy field drifts through the world, in metres per second.",
+      "position": "The point that pulls, in metres, along the actor’s axes.",
+      "radius": "Past this distance, no pull; 0 pulls at any distance.",
+      "killRadius": "A particle nearer the point than this dies: 0 kills none.",
+      "axis": "The axis the particles turn about, along the actor’s axes.",
+      "turnSpeed": "Degrees a second about the axis, counterclockwise looking down the axis.",
+      "pull": "The pull toward the axis, in m/s²: positive, the whirl tightens; negative, it opens.",
+      "volumeShape": "The shape of the volume that kills: a box or a sphere.",
+      "volumeCenter": "The volume’s centre, in metres, along the actor’s axes.",
+      "volumeSize": "The box’s size, in metres, more than 0 on each axis.",
+      "volumeRadius": "The sphere’s radius, in metres.",
+      "region": "Where the particles die: inside the volume, or outside it to keep them in their area.",
+      "response": "What a particle that touches a surface does: bounce, stop on it, or die.",
+      "restitution": "The share of its speed a particle keeps when it bounces: 0 does not bounce, 1 bounces as fast as it came.",
+      "friction": "The share of its speed along the surface a bounce takes away: 0 slides, 1 stops dead.",
+      "radiusScale": "The collision radius against the particle’s size: below 1, it sinks in a little before it touches.",
+      "scale": "The size multiplied over the life, from birth (0) to death (1), in a straight line between points.",
+      "alignment": "How the particle turns: facing the camera, or stretched along its motion (rain, sparks).",
+      "stretch": "The seconds of travel the particle’s length takes beside its size: higher, a longer streak."
     },
     "loops": {
       "infinite": "Forever",
@@ -266,6 +332,26 @@
       "autoActivateHint": "On, the effect plays from the start of the game and in the viewport. Off, it waits for a script or a sequence to activate it.",
       "noParameters": "This system has no user parameter.",
       "parameterHint": "The value of {{name}} for this actor alone; reset, it goes back to the system’s."
+    },
+    "alignments": {
+      "camera": "Facing the camera",
+      "velocity": "Along its motion",
+      "cameraHint": "Each particle faces the camera: smoke, flames, glows.",
+      "velocityHint": "Each particle stretches along its motion: rain, sparks, tracers."
+    },
+    "responses": {
+      "bounce": "Bounces",
+      "stop": "Stops",
+      "kill": "Dies",
+      "bounceHint": "The particle bounces off the surface, with the bounce and friction set.",
+      "stopHint": "The particle stops on the surface and stays there: drops that settle, embers on the ground.",
+      "killHint": "The particle dies on touching the surface: rain that vanishes on the ground."
+    },
+    "regions": {
+      "inside": "Inside",
+      "outside": "Outside",
+      "insideHint": "Particles that enter the volume die: a roof that stops the rain.",
+      "outsideHint": "Particles that leave the volume die: the effect stays in its area."
     }
   }
 }

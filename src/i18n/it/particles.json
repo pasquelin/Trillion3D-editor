@@ -118,7 +118,15 @@
       "gravityForce": "Gravità",
       "accelerationForce": "Vento o spinta",
       "colorOverLife": "Dissolvenza del colore",
-      "spriteRenderer": "Rendering a dischi"
+      "spriteRenderer": "Rendering a dischi",
+      "drag": "Resistenza",
+      "windForce": "Vento",
+      "curlNoiseForce": "Vortici di rumore",
+      "pointAttractionForce": "Attrazione verso un punto",
+      "vortexVelocity": "Vortice",
+      "killParticlesInVolume": "Volume letale",
+      "collision": "Collisione",
+      "scaleSpriteSize": "Dimensione lungo la vita"
     },
     "moduleHints": {
       "emitterState": "Il ritmo dell’emettitore (Emitter State): ripete senza fine, un numero di volte o una sola volta. Il ciclo racchiude il flusso continuo e le raffiche.",
@@ -130,7 +138,15 @@
       "gravityForce": "Tira tutte le particelle in una direzione costante, verso il basso all’inizio (Gravity Force). Più forze si sommano.",
       "accelerationForce": "Spinge tutte le particelle in una direzione costante (Acceleration Force): un vento, una fiamma che sale. Più forze si sommano.",
       "colorOverLife": "Fa passare colore e opacità da quelli della nascita a quelli della morte, in linea retta (Color over Life). Senza di esso, non cambiano.",
-      "spriteRenderer": "Disegna ogni particella come un disco rivolto verso la camera, ammorbidito sui bordi (Sprite Renderer): il motore non ha ancora texture."
+      "spriteRenderer": "Disegna ogni particella come un disco rivolto verso la camera, ammorbidito sui bordi (Sprite Renderer): il motore non ha ancora texture.",
+      "drag": "Rallenta le particelle come fa l’aria (Drag): ognuna perde una parte della sua velocità ogni secondo. Carta, polvere, fuochi d’artificio che rallentano.",
+      "windForce": "Un vento di cui le particelle prendono la velocità (Wind Force), tanto più in fretta quanto più forte è la presa sul vento. Fumo e foglie portate via.",
+      "curlNoiseForce": "Vortici che fanno ondeggiare le particelle senza raccoglierle (Curl Noise Force): un fumo vivo, braci che danzano.",
+      "pointAttractionForce": "Attrae le particelle verso un punto dell’attore (Point Attraction Force), oppure le respinge con una forza negativa; possono morire al raggiungerlo. Un portale che risucchia, la carica di un incantesimo.",
+      "vortexVelocity": "Fa ruotare le particelle attorno a un asse dell’attore (Vortex Velocity), e le tira verso di esso se si vuole: tornado, sifone, aura.",
+      "killParticlesInVolume": "Fa morire le particelle dentro una scatola o una sfera dell’attore, o fuori (Kill Particles in Volume): una pioggia fermata da un tetto, un effetto trattenuto nella sua zona.",
+      "collision": "Fa urtare alle particelle le superfici che mostra l’immagine (Collision): rimbalzano, si fermano o muoiono. Scintille che rimbalzano, gocce che schizzano.",
+      "scaleSpriteSize": "Fa crescere o rimpicciolire ogni particella lungo la sua vita (Scale Sprite Size): un fumo che si allarga, una scintilla che si spegne rimpicciolendo."
     },
     "module": {
       "add": "Aggiungi un modulo",
@@ -173,7 +189,32 @@
       "endOpacity": "Opacità finale",
       "blend": "Fusione",
       "softness": "Morbidezza (m)",
-      "pass": "Passata di rendering"
+      "pass": "Passata di rendering",
+      "warmup": "Riscaldamento (s)",
+      "drag": "Resistenza (/s)",
+      "velocity": "Velocità del vento (m/s)",
+      "resistance": "Presa sul vento (/s)",
+      "strength": "Forza (m/s²)",
+      "frequency": "Frequenza (/m)",
+      "pan": "Deriva (m/s)",
+      "position": "Punto (m)",
+      "radius": "Portata (m)",
+      "killRadius": "Raggio letale (m)",
+      "axis": "Asse",
+      "turnSpeed": "Rotazione (°/s)",
+      "pull": "Attrazione verso l’asse (m/s²)",
+      "volumeShape": "Forma del volume",
+      "volumeCenter": "Centro (m)",
+      "volumeSize": "Dimensione (m)",
+      "volumeRadius": "Raggio (m)",
+      "region": "Muoiono",
+      "response": "Al contatto",
+      "restitution": "Rimbalzo",
+      "friction": "Attrito",
+      "radiusScale": "Scala del raggio",
+      "scale": "Dimensione lungo la vita",
+      "alignment": "Allineamento",
+      "stretch": "Allungamento (s)"
     },
     "fieldHints": {
       "loop": "Ciò che fa l’emettitore alla fine di un ciclo.",
@@ -208,7 +249,32 @@
       "endOpacity": "L’opacità raggiunta alla morte: 0 perché svanisca invece di sparire di colpo, più di quella di generazione perché appaia in dissolvenza.",
       "blend": "Come le particelle si mescolano con ciò che sta dietro (fusione).",
       "softness": "La distanza su cui una particella svanisce toccando una superficie dietro di essa, per evitare un taglio netto. Grande per fumi spessi, piccola per scintille.",
-      "pass": "Il momento dell’immagine in cui vengono disegnate le particelle (translucency pass), che decide quali sfocature le toccano. Si vede soprattutto con la profondità di campo o la sfocatura del movimento."
+      "pass": "Il momento dell’immagine in cui vengono disegnate le particelle (translucency pass), che decide quali sfocature le toccano. Si vede soprattutto con la profondità di campo o la sfocatura del movimento.",
+      "warmup": "I secondi riprodotti tutti insieme all’avvio, perché fumo o nuvole siano già formati al primo fotogramma. 0 parte vuoto.",
+      "drag": "La parte della sua velocità che una particella perde ogni secondo: 1 la frena in fretta, 0 non la frena affatto.",
+      "velocity": "La velocità e la direzione del vento, in metri al secondo, nel mondo.",
+      "resistance": "Quanto in fretta una particella prende la velocità del vento: la parte della differenza recuperata ogni secondo.",
+      "strength": "La forza, in m/s²: quella dei vortici per il rumore, la trazione verso il punto per l’attrazione (negativa, respinge).",
+      "frequency": "Il numero di vortici per metro: più alto, sono più piccoli e più stretti.",
+      "pan": "La velocità con cui il campo di vortici deriva nel mondo, in metri al secondo.",
+      "position": "Il punto che attira, in metri, lungo gli assi dell’attore.",
+      "radius": "Oltre questa distanza, nessuna attrazione; 0 attrae a qualsiasi distanza.",
+      "killRadius": "Una particella più vicina al punto di questa distanza muore: 0 non ne uccide nessuna.",
+      "axis": "L’asse attorno al quale ruotano le particelle, lungo gli assi dell’attore.",
+      "turnSpeed": "Gradi al secondo attorno all’asse, in senso antiorario guardando lungo l’asse.",
+      "pull": "La trazione verso l’asse, in m/s²: positiva, il vortice si stringe; negativa, si apre.",
+      "volumeShape": "La forma del volume che uccide: una scatola o una sfera.",
+      "volumeCenter": "Il centro del volume, in metri, lungo gli assi dell’attore.",
+      "volumeSize": "Le dimensioni della scatola, in metri, più di 0 su ogni asse.",
+      "volumeRadius": "Il raggio della sfera, in metri.",
+      "region": "Dove muoiono le particelle: dentro il volume, o fuori per tenerle nella loro zona.",
+      "response": "Cosa fa una particella che tocca una superficie: rimbalzare, fermarsi sopra o morire.",
+      "restitution": "La parte della sua velocità che una particella conserva rimbalzando: 0 non rimbalza, 1 rimbalza con la stessa velocità con cui è arrivata.",
+      "friction": "La parte della sua velocità lungo la superficie che un rimbalzo le toglie: 0 scivola, 1 si ferma di colpo.",
+      "radiusScale": "Il raggio di collisione rispetto alla dimensione della particella: sotto 1, affonda un po’ prima di toccare.",
+      "scale": "Il moltiplicatore della dimensione lungo la vita, dalla nascita (0) alla morte (1), in linea retta tra i punti.",
+      "alignment": "Come si orienta la particella: verso la camera, o allungata lungo il suo movimento (pioggia, scintille).",
+      "stretch": "I secondi di percorso che la lunghezza della particella occupa oltre alla sua dimensione: più alto, una scia più lunga."
     },
     "loops": {
       "infinite": "Senza fine",
@@ -266,6 +332,26 @@
       "autoActivateHint": "Attivo, l’effetto viene riprodotto dall’inizio del gioco e nella vista. Disattivo, attende che uno script o una sequenza lo attivi.",
       "noParameters": "Questo sistema non ha parametri utente.",
       "parameterHint": "Il valore di {{name}} per questo solo attore; ripristinato, torna a quello del sistema."
+    },
+    "alignments": {
+      "camera": "Verso la camera",
+      "velocity": "Lungo il movimento",
+      "cameraHint": "Ogni particella è rivolta alla telecamera: fumo, fiamme, bagliori.",
+      "velocityHint": "Ogni particella si allunga lungo il suo movimento: pioggia, scintille, traccianti."
+    },
+    "responses": {
+      "bounce": "Rimbalza",
+      "stop": "Si ferma",
+      "kill": "Muore",
+      "bounceHint": "La particella rimbalza sulla superficie, con il rimbalzo e l’attrito impostati.",
+      "stopHint": "La particella si ferma sulla superficie e vi resta: gocce posate, braci a terra.",
+      "killHint": "La particella muore toccando la superficie: pioggia che sparisce a terra."
+    },
+    "regions": {
+      "inside": "Dentro",
+      "outside": "Fuori",
+      "insideHint": "Le particelle che entrano nel volume muoiono: un tetto che ferma la pioggia.",
+      "outsideHint": "Le particelle che escono dal volume muoiono: l’effetto resta nella sua zona."
     }
   }
 }

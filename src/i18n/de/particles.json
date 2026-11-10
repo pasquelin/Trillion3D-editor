@@ -118,7 +118,15 @@
       "gravityForce": "Schwerkraft",
       "accelerationForce": "Wind oder Schub",
       "colorOverLife": "Farbüberblendung",
-      "spriteRenderer": "Scheibenrendering"
+      "spriteRenderer": "Scheibenrendering",
+      "drag": "Luftwiderstand",
+      "windForce": "Windkraft",
+      "curlNoiseForce": "Rauschwirbel",
+      "pointAttractionForce": "Anziehung zu einem Punkt",
+      "vortexVelocity": "Vortex",
+      "killParticlesInVolume": "Tötungsvolumen",
+      "collision": "Kollision",
+      "scaleSpriteSize": "Größe über die Lebensdauer"
     },
     "moduleHints": {
       "emitterState": "Der Takt des Emitters (Emitter State): Er läuft endlos, eine festgelegte Anzahl Mal oder nur einmal. Die Schleife umfasst den stetigen Fluss und die Stöße.",
@@ -130,7 +138,15 @@
       "gravityForce": "Zieht alle Partikel in eine konstante Richtung, anfangs nach unten (Gravity Force). Mehrere Kräfte addieren sich.",
       "accelerationForce": "Schiebt alle Partikel in eine konstante Richtung (Acceleration Force): ein Wind, eine aufsteigende Flamme. Mehrere Kräfte addieren sich.",
       "colorOverLife": "Führt Farbe und Deckkraft geradlinig von denen bei der Erzeugung zu denen beim Tod (Color over Life). Ohne dieses Modul ändern sie sich nicht.",
-      "spriteRenderer": "Zeichnet jedes Partikel als Scheibe zur Kamera gewandt, an den Rändern weichgezeichnet (Sprite Renderer): Die Engine hat noch keine Textur."
+      "spriteRenderer": "Zeichnet jedes Partikel als Scheibe zur Kamera gewandt, an den Rändern weichgezeichnet (Sprite Renderer): Die Engine hat noch keine Textur.",
+      "drag": "Bremst die Partikel so, wie Luft es tut (Drag): Jede verliert jede Sekunde einen Teil ihrer Geschwindigkeit. Papier, Staub, Feuerwerk, das langsamer wird.",
+      "windForce": "Ein Wind, dessen Geschwindigkeit die Partikel übernehmen (Wind Force), umso schneller, je größer ihr Windgriff ist. Rauch und Blätter, die davongetragen werden.",
+      "curlNoiseForce": "Wirbel, die die Partikel wogen lassen, ohne sie zu sammeln (Curl Noise Force): lebendiger Rauch, tanzende Glut.",
+      "pointAttractionForce": "Zieht die Partikel zu einem Punkt des Akteurs (Point Attraction Force) oder drückt sie mit einer negativen Stärke weg; sie können beim Erreichen sterben. Ein Portal, das einsaugt, ein Zauber, der sich auflädt.",
+      "vortexVelocity": "Lässt die Partikel um eine Achse des Akteurs kreisen (Vortex Velocity) und zieht sie auf Wunsch zu ihr hin: Tornado, Strudel, Aura.",
+      "killParticlesInVolume": "Lässt die Partikel in einem Quader oder einer Kugel des Akteurs sterben oder außerhalb davon (Kill Particles in Volume): ein Regen, der an einem Dach gestoppt wird, ein Effekt, der in seinem Bereich bleibt.",
+      "collision": "Lässt die Partikel an den Flächen aufprallen, die das Bild zeigt (Collision): Sie prallen ab, bleiben liegen oder sterben. Funken, die abprallen, Tropfen, die aufspritzen.",
+      "scaleSpriteSize": "Lässt jede Partikel über ihre Lebensdauer wachsen oder schrumpfen (Scale Sprite Size): ein Rauch, der sich ausbreitet, ein Funke, der beim Erlöschen schrumpft."
     },
     "module": {
       "add": "Ein Modul hinzufügen",
@@ -173,7 +189,32 @@
       "endOpacity": "Enddeckkraft",
       "blend": "Mischung",
       "softness": "Weichheit (m)",
-      "pass": "Renderdurchgang"
+      "pass": "Renderdurchgang",
+      "warmup": "Aufwärmzeit (s)",
+      "drag": "Luftwiderstand (/s)",
+      "velocity": "Windgeschwindigkeit (m/s)",
+      "resistance": "Windgriff (/s)",
+      "strength": "Stärke (m/s²)",
+      "frequency": "Frequenz (/m)",
+      "pan": "Abdrift (m/s)",
+      "position": "Punkt (m)",
+      "radius": "Reichweite (m)",
+      "killRadius": "Tödlicher Radius (m)",
+      "axis": "Achse",
+      "turnSpeed": "Drehung (°/s)",
+      "pull": "Zug zur Achse (m/s²)",
+      "volumeShape": "Volumenform",
+      "volumeCenter": "Mittelpunkt (m)",
+      "volumeSize": "Größe (m)",
+      "volumeRadius": "Radius in m",
+      "region": "Sterben",
+      "response": "Bei Kontakt",
+      "restitution": "Abprall",
+      "friction": "Reibung",
+      "radiusScale": "Radiusmaßstab",
+      "scale": "Größe über die Lebensdauer",
+      "alignment": "Ausrichtung",
+      "stretch": "Dehnung (s)"
     },
     "fieldHints": {
       "loop": "Was der Emitter am Ende einer Schleife tut.",
@@ -208,7 +249,32 @@
       "endOpacity": "Die Deckkraft, die beim Tod erreicht wird: 0, damit sie verblasst, statt auf einmal zu verschwinden, mehr als bei der Erzeugung, damit sie eingeblendet erscheint.",
       "blend": "Wie sich die Partikel mit dem mischen, was hinter ihnen liegt (Blend).",
       "softness": "Die Strecke, über die ein Partikel verblasst, wenn es eine Fläche hinter sich berührt, um einen harten Schnitt zu vermeiden. Groß für dicken Rauch, klein für Funken.",
-      "pass": "Der Zeitpunkt des Bildes, zu dem die Partikel gezeichnet werden (Translucency-Pass), der entscheidet, welche Unschärfen sie treffen. Das zeigt sich vor allem bei Tiefenschärfe oder Bewegungsunschärfe."
+      "pass": "Der Zeitpunkt des Bildes, zu dem die Partikel gezeichnet werden (Translucency-Pass), der entscheidet, welche Unschärfen sie treffen. Das zeigt sich vor allem bei Tiefenschärfe oder Bewegungsunschärfe.",
+      "warmup": "Die Sekunden, die beim Start auf einmal gespielt werden, damit Rauch oder Wolken beim ersten Bild schon geformt sind. 0 startet leer.",
+      "drag": "Der Anteil seiner Geschwindigkeit, den eine Partikel jede Sekunde verliert: 1 bremst schnell, 0 gar nicht.",
+      "velocity": "Geschwindigkeit und Richtung des Windes in Metern pro Sekunde, in der Welt.",
+      "resistance": "Wie schnell eine Partikel die Windgeschwindigkeit übernimmt: der Anteil der Lücke, der jede Sekunde geschlossen wird.",
+      "strength": "Die Stärke in m/s²: die der Wirbel für das Rauschen, der Zug zum Punkt bei der Anziehung (negativ, drückt sie weg).",
+      "frequency": "Die Zahl der Wirbel pro Meter: je höher, desto kleiner und dichter.",
+      "pan": "Wie schnell das Wirbelfeld durch die Welt driftet, in Metern pro Sekunde.",
+      "position": "Der Punkt, der anzieht, in Metern, entlang der Achsen des Akteurs.",
+      "radius": "Über diese Entfernung hinaus keine Anziehung mehr; 0 zieht auf jede Entfernung an.",
+      "killRadius": "Eine Partikel, die dem Punkt näher ist als diese Entfernung, stirbt: 0 tötet keine.",
+      "axis": "Die Achse, um die sich die Partikel drehen, entlang der Achsen des Akteurs.",
+      "turnSpeed": "Grad pro Sekunde um die Achse, gegen den Uhrzeigersinn, wenn man entlang der Achse blickt.",
+      "pull": "Der Zug zur Achse in m/s²: positiv zieht sich der Wirbel zusammen; negativ öffnet er sich.",
+      "volumeShape": "Die Form des Volumens, das tötet: ein Quader oder eine Kugel.",
+      "volumeCenter": "Der Mittelpunkt des Volumens in Metern, entlang der Achsen des Akteurs.",
+      "volumeSize": "Die Maße des Quaders in Metern, mehr als 0 auf jeder Achse.",
+      "volumeRadius": "Der Radius der Kugel in Metern.",
+      "region": "Wo die Partikel sterben: innerhalb des Volumens oder außerhalb, um sie in ihrem Bereich zu halten.",
+      "response": "Was eine Partikel tut, die eine Fläche berührt: abprallen, darauf liegen bleiben oder sterben.",
+      "restitution": "Der Anteil seiner Geschwindigkeit, den eine Partikel beim Abprallen behält: 0 prallt nicht ab, 1 prallt so schnell ab, wie sie gekommen ist.",
+      "friction": "Der Anteil seiner Geschwindigkeit entlang der Fläche, den ein Abprall ihr nimmt: 0 gleitet, 1 stoppt sofort.",
+      "radiusScale": "Der Kollisionsradius im Verhältnis zur Größe der Partikel: unter 1 taucht sie ein wenig ein, bevor sie berührt.",
+      "scale": "Der Multiplikator der Größe über die Lebensdauer, vom Entstehen (0) bis zum Sterben (1), geradlinig zwischen den Punkten.",
+      "alignment": "Wie sich die Partikel ausrichtet: zur Kamera gewandt oder entlang ihrer Bewegung gestreckt (Regen, Funken).",
+      "stretch": "Die Sekunden des Weges, die die Länge der Partikel zusätzlich zu ihrer Größe einnimmt: je höher, desto länger die Spur."
     },
     "loops": {
       "infinite": "Unendlich",
@@ -266,6 +332,26 @@
       "autoActivateHint": "Aktiviert spielt der Effekt ab dem Spielbeginn und im Viewport. Deaktiviert wartet er, bis ein Skript oder eine Sequenz ihn aktiviert.",
       "noParameters": "Dieses System hat keinen Benutzerparameter.",
       "parameterHint": "Der Wert von {{name}} für diesen Akteur allein; zurückgesetzt übernimmt er wieder den des Systems."
+    },
+    "alignments": {
+      "camera": "Zur Kamera gewandt",
+      "velocity": "Entlang der Bewegung",
+      "cameraHint": "Jedes Partikel ist der Kamera zugewandt: Rauch, Flammen, Leuchten.",
+      "velocityHint": "Jedes Partikel streckt sich entlang seiner Bewegung: Regen, Funken, Leuchtspuren."
+    },
+    "responses": {
+      "bounce": "Prallt ab",
+      "stop": "Bleibt liegen",
+      "kill": "Stirbt",
+      "bounceHint": "Das Partikel prallt von der Oberfläche ab, mit eingestelltem Abprall und eingestellter Reibung.",
+      "stopHint": "Das Partikel bleibt auf der Oberfläche liegen: abgesetzte Tropfen, Glut am Boden.",
+      "killHint": "Das Partikel stirbt bei Berührung der Oberfläche: Regen, der am Boden verschwindet."
+    },
+    "regions": {
+      "inside": "Innen",
+      "outside": "Außen",
+      "insideHint": "Partikel, die in das Volumen eintreten, sterben: ein Dach, das den Regen aufhält.",
+      "outsideHint": "Partikel, die das Volumen verlassen, sterben: der Effekt bleibt in seinem Bereich."
     }
   }
 }

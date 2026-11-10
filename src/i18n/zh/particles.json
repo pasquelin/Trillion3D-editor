@@ -118,7 +118,15 @@
       "gravityForce": "重力",
       "accelerationForce": "风或推力",
       "colorOverLife": "颜色渐变",
-      "spriteRenderer": "圆盘渲染"
+      "spriteRenderer": "圆盘渲染",
+      "drag": "阻力",
+      "windForce": "风",
+      "curlNoiseForce": "噪声涡流",
+      "pointAttractionForce": "点吸引力",
+      "vortexVelocity": "涡旋",
+      "killParticlesInVolume": "击杀体积",
+      "collision": "碰撞",
+      "scaleSpriteSize": "随生命周期变化的大小"
     },
     "moduleHints": {
       "emitterState": "发射器的节奏（发射器状态）：无限循环、循环若干次或只循环一次。循环框定了生成速率和爆发",
@@ -130,7 +138,15 @@
       "gravityForce": "将所有粒子拉向一个恒定方向，起初为向下（重力）。多个力会叠加",
       "accelerationForce": "沿所选方向的恒定加速度（风或推力）：风，或上升的火焰。多个力会叠加",
       "colorOverLife": "颜色和不透明度沿直线从生成时的数值过渡到死亡时的数值（颜色渐变）。没有它，它们不会变化",
-      "spriteRenderer": "将每个粒子绘制为面向相机的圆盘，边缘柔化（圆盘渲染）：引擎目前还没有贴图。"
+      "spriteRenderer": "将每个粒子绘制为面向相机的圆盘，边缘柔化（圆盘渲染）：引擎目前还没有贴图。",
+      "drag": "像空气一样减慢粒子（Drag）：每个粒子每秒损失一部分速度。纸屑、灰尘、减速的烟花。",
+      "windForce": "粒子获得其速度的风（Wind Force）。阻力越强，粒子跟随越快。被吹散的烟雾和树叶。",
+      "curlNoiseForce": "让粒子摇摆但不聚集的涡流（Curl Noise Force）：有生命感的烟雾，跳动的余烬。",
+      "pointAttractionForce": "把粒子拉向角色上的某一点（Point Attraction Force），或用负强度将其推开；粒子到达该点时可能消亡。吸入式传送门、法术蓄力。",
+      "vortexVelocity": "让粒子绕角色的某条轴旋转（Vortex Velocity），如需要还可将其拉向该轴：龙卷风、漩涡、光环。",
+      "killParticlesInVolume": "在角色的盒体或球体内部或外部击杀粒子（Kill Particles in Volume）：被屋顶挡住的雨，限制在区域内的效果。",
+      "collision": "让粒子撞上图像中所示的表面（Collision）：反弹、停止或消亡。弹跳的火花，溅落的水滴。",
+      "scaleSpriteSize": "让每个粒子在其生命周期内放大或缩小（Scale Sprite Size）：扩散的烟雾，熄灭时缩小的火花。"
     },
     "module": {
       "add": "添加模块",
@@ -173,7 +189,32 @@
       "endOpacity": "结束不透明度",
       "blend": "混合",
       "softness": "柔和度（m）",
-      "pass": "渲染通道"
+      "pass": "渲染通道",
+      "warmup": "预热（s）",
+      "drag": "阻力（/s）",
+      "velocity": "风速（m/s）",
+      "resistance": "风力跟随（/s）",
+      "strength": "强度（m/s²）",
+      "frequency": "频率（/m）",
+      "pan": "漂移（m/s）",
+      "position": "点（m）",
+      "radius": "范围（m）",
+      "killRadius": "致命半径（m）",
+      "axis": "轴",
+      "turnSpeed": "转速（°/s）",
+      "pull": "向轴心的拉力（m/s²）",
+      "volumeShape": "体积形状",
+      "volumeCenter": "中心（m）",
+      "volumeSize": "尺寸（m）",
+      "volumeRadius": "半径（m）",
+      "region": "消亡",
+      "response": "接触时",
+      "restitution": "弹性",
+      "friction": "摩擦力",
+      "radiusScale": "半径缩放",
+      "scale": "随生命周期变化的大小",
+      "alignment": "对齐",
+      "stretch": "拉伸（s）"
     },
     "fieldHints": {
       "loop": "发射器在一次循环结束时的行为。无限：发射器无休止地重新开始；多次：按给定的循环次数执行；一次：在第一次循环后停止",
@@ -208,7 +249,32 @@
       "endOpacity": "死亡时达到的不透明度：设为 0 则逐渐淡出，而不是瞬间消失；大于生成值则淡入。",
       "blend": "粒子与其后方内容的混合方式。",
       "softness": "粒子接触到其后方表面时淡出的距离（米），以免被突兀地切断。大的用于大团烟雾，小的用于火花。",
-      "pass": "粒子在画面中绘制的时机（半透明通道），它决定哪些模糊会作用于粒子。主要在景深或运动模糊下才能看出。"
+      "pass": "粒子在画面中绘制的时机（半透明通道），它决定哪些模糊会作用于粒子。主要在景深或运动模糊下才能看出。",
+      "warmup": "启动时一次性播放的秒数，使烟雾或云在第一帧就已形成。0 表示从空白开始。",
+      "drag": "粒子每秒损失其速度的比例：1 会迅速减速，0 完全不减速。",
+      "velocity": "世界中风的速度和方向，单位为米每秒。",
+      "resistance": "粒子获得风速的快慢：每秒填补速度差的比例。",
+      "strength": "强度（m/s²）：噪声时为涡流的强度，吸引时为朝该点的拉力强度（负值则推开）。",
+      "frequency": "每米的涡流数量。数值越大，涡流越小越密。",
+      "pan": "涡流场在世界中漂移的速度，单位为米每秒。",
+      "position": "吸引点的位置，单位为米，沿角色的轴。",
+      "radius": "超过此距离后不再有吸引力；0 表示在任意距离都吸引。",
+      "killRadius": "距该点比此距离更近的粒子会消亡；0 表示不击杀任何粒子。",
+      "axis": "粒子绕其旋转的轴，沿角色的轴。",
+      "turnSpeed": "绕该轴每秒的角度（°），沿轴向下看为逆时针方向。",
+      "pull": "朝轴心的拉力（m/s²）：为正时涡旋收紧，为负时涡旋张开。",
+      "volumeShape": "击杀体积的形状：盒体或球体。",
+      "volumeCenter": "体积的中心，单位为米，沿角色的轴。",
+      "volumeSize": "盒体的尺寸，单位为米，每个轴都须大于 0。",
+      "volumeRadius": "球体的半径，单位为米。",
+      "region": "粒子消亡的位置：体积内部，或外部（将粒子限制在其区域内）。",
+      "response": "粒子接触表面时的行为：反弹、停留在表面上，或消亡。",
+      "restitution": "反弹时保留的速度比例：0 不反弹，1 以接触时的速度反弹。",
+      "friction": "反弹时损失的沿表面速度比例：0 为滑动，1 为立即停止。",
+      "radiusScale": "碰撞半径相对粒子大小的比例：小于 1 时，粒子在接触前会略微嵌入。",
+      "scale": "随生命周期的大小倍率：从生成（0）到消亡（1），在各点之间线性插值。",
+      "alignment": "粒子的朝向：面向相机，或沿其运动方向拉伸（雨、火花）。",
+      "stretch": "除大小外，粒子长度所占用的移动秒数：越大，拖尾越长。"
     },
     "loops": {
       "infinite": "无限",
@@ -266,6 +332,26 @@
       "autoActivateHint": "开启时，效果从游戏开始即在游戏和视口中播放。关闭时，它等待脚本或序列将其激活。",
       "noParameters": "此系统没有用户参数。",
       "parameterHint": "此 Actor 专用的 {{name}} 值；重置后恢复为系统的值。"
+    },
+    "alignments": {
+      "camera": "面向相机",
+      "velocity": "沿运动方向",
+      "cameraHint": "每个粒子都朝向摄像机：烟雾、火焰、光晕。",
+      "velocityHint": "每个粒子沿运动方向拉伸：雨、火花、曳光弹。"
+    },
+    "responses": {
+      "bounce": "反弹",
+      "stop": "停止",
+      "kill": "消亡",
+      "bounceHint": "粒子以设定的反弹和摩擦从表面弹开。",
+      "stopHint": "粒子停在表面上并留在那里：停留的水滴、地上的余烬。",
+      "killHint": "粒子一碰到表面就消亡：落地即消失的雨。"
+    },
+    "regions": {
+      "inside": "内部",
+      "outside": "外部",
+      "insideHint": "进入体积的粒子会消亡：挡住雨的屋顶。",
+      "outsideHint": "离开体积的粒子会消亡：效果留在自己的区域内。"
     }
   }
 }

@@ -202,6 +202,22 @@ describe('a particle effect instance', () => {
     expect(live()[0]?.spawn).toMatchObject({ paused: false, active: true })
   })
 
+  it('scales its forces’ places with the actor, and clears a force taken away', () => {
+    const attraction: ModuleOf<'pointAttractionForce'> = {
+      ...newModule('pointAttractionForce'),
+      position: [0, 1, 0],
+      radius: 2,
+    }
+    const system = addModule(plain(), 'e', attraction)
+    const { live, place, instance } = playing(system)
+    place.state.scale = 2
+    instance.step(1 / 60)
+    expect(live()[0]?.spawn.attractor).toMatchObject({ position: [0, 2, 0], radius: 4 })
+    instance.update(plain())
+    instance.step(1 / 60)
+    expect(live()[0]?.spawn.attractor).toBeUndefined()
+  })
+
   it('stops while its actor is scaled to a point', () => {
     const { live, place, instance } = playing(plain())
     place.state.scale = 0

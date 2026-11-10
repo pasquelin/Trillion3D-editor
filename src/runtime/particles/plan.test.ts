@@ -5,6 +5,7 @@ import {
   newEmitter,
   newModule,
   type ModuleOf,
+  type ParticleModuleType,
   type ParticleSystem,
 } from '@/model/particleSystem'
 import { particleTemplate } from '@/model/particleTemplates'
@@ -100,6 +101,40 @@ describe('particle plans', () => {
       offset: [0, 1, 0],
     })
     expect(only(plain()).shape).toBeNull()
+  })
+
+  it('plans the forces, the kill volume, the collision and the size over life the engine runs', () => {
+    const added: ParticleModuleType[] = [
+      'drag',
+      'windForce',
+      'curlNoiseForce',
+      'pointAttractionForce',
+      'vortexVelocity',
+      'killParticlesInVolume',
+      'collision',
+      'scaleSpriteSize',
+    ]
+    const system = added.reduce((with_, type) => addModule(with_, 'e', newModule(type)), plain())
+    const plan = only(system)
+    expect(plan.drag).toBe(1)
+    expect(plan.wind).toEqual({ velocity: [2, 0, 0], resistance: 1 })
+    expect(plan.vortex?.speed).toBeCloseTo(Math.PI / 2)
+    expect(plan.killVolume).toEqual({
+      kind: 'box',
+      center: [0, 0, 0],
+      size: [4, 4, 4],
+      invert: true,
+    })
+    expect(plan.collision?.response).toBe('bounce')
+    expect(plan.sizeOverLife).toEqual([
+      { at: 0, value: 1 },
+      { at: 1, value: 2 },
+    ])
+    // Nothing of them where no module asks.
+    const bare = only(plain())
+    expect(bare.drag).toBe(0)
+    expect(bare.wind).toBeUndefined()
+    expect(bare.collision).toBeUndefined()
   })
 
   it('frames the emitter holding the most particles', () => {

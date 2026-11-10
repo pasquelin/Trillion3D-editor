@@ -118,7 +118,15 @@
       "gravityForce": "Gravitasi",
       "accelerationForce": "Angin atau dorongan",
       "colorOverLife": "Pudarnya warna",
-      "spriteRenderer": "Perenderan cakram"
+      "spriteRenderer": "Perenderan cakram",
+      "drag": "Hambatan",
+      "windForce": "Angin",
+      "curlNoiseForce": "Pusaran derau",
+      "pointAttractionForce": "Tarikan ke titik",
+      "vortexVelocity": "Vorteks",
+      "killParticlesInVolume": "Volume pemusnah",
+      "collision": "Tabrakan",
+      "scaleSpriteSize": "Ukuran sepanjang umur"
     },
     "moduleHints": {
       "emitterState": "Irama emitor (Emitter State): berulang tanpa henti, sejumlah kali, atau sekali. Loop mencakup laju kemunculan dan semburannya.",
@@ -130,7 +138,15 @@
       "gravityForce": "Menarik semua partikel ke arah tetap, ke bawah pada awalnya (Gravity Force). Beberapa gaya dijumlahkan.",
       "accelerationForce": "Mendorong semua partikel ke arah tetap (Acceleration Force): angin, api yang membubung. Beberapa gaya dijumlahkan.",
       "colorOverLife": "Memindahkan warna dan opasitas dari nilai saat muncul ke nilai saat mati, dalam garis lurus (Color over Life). Tanpa modul ini, keduanya tidak berubah.",
-      "spriteRenderer": "Menggambar setiap partikel sebagai cakram yang menghadap kamera, dengan tepi yang dilembutkan (Sprite Renderer): mesin belum punya tekstur."
+      "spriteRenderer": "Menggambar setiap partikel sebagai cakram yang menghadap kamera, dengan tepi yang dilembutkan (Sprite Renderer): mesin belum punya tekstur.",
+      "drag": "Memperlambat partikel seperti udara (Drag): tiap partikel kehilangan sebagian kecepatannya setiap detik. Kertas, debu, kembang api yang melambat.",
+      "windForce": "Angin yang kecepatannya diambil partikel (Wind Force), makin cepat makin kuat hambatannya. Asap dan dedaunan yang terbawa.",
+      "curlNoiseForce": "Pusaran yang membuat partikel bergelombang tanpa mengumpulkannya (Curl Noise Force): asap yang hidup, bara yang menari.",
+      "pointAttractionForce": "Menarik partikel ke sebuah titik pada aktor (Point Attraction Force), atau mendorongnya menjauh dengan kekuatan negatif; partikel bisa mati saat mencapainya. Portal yang menyedot, mantra yang sedang mengisi daya.",
+      "vortexVelocity": "Membuat partikel berputar mengelilingi sebuah sumbu aktor (Vortex Velocity), dan menariknya ke arah sumbu bila diinginkan: tornado, pusaran air, aura.",
+      "killParticlesInVolume": "Membunuh partikel di dalam atau di luar kotak atau bola aktor (Kill Particles in Volume): hujan yang dihentikan atap, efek yang tetap berada di area-nya.",
+      "collision": "Membuat partikel membentur permukaan yang ditunjukkan gambar (Collision): partikel memantul, berhenti, atau mati. Percikan yang memantul, tetesan yang pecah.",
+      "scaleSpriteSize": "Membuat tiap partikel membesar atau mengecil sepanjang hidupnya (Scale Sprite Size): asap yang menyebar, percikan yang padam sambil mengecil."
     },
     "module": {
       "add": "Tambahkan modul",
@@ -173,7 +189,32 @@
       "endOpacity": "Opasitas akhir",
       "blend": "Campuran",
       "softness": "Kelembutan (m)",
-      "pass": "Pass render"
+      "pass": "Pass render",
+      "warmup": "Pemanasan (s)",
+      "drag": "Hambatan (/s)",
+      "velocity": "Kecepatan angin (m/s)",
+      "resistance": "Cengkeraman angin (/s)",
+      "strength": "Kekuatan (m/s²)",
+      "frequency": "Frekuensi (/m)",
+      "pan": "Hanyut (m/s)",
+      "position": "Titik (m)",
+      "radius": "Jangkauan (m)",
+      "killRadius": "Jari-jari mematikan (m)",
+      "axis": "Sumbu",
+      "turnSpeed": "Rotasi (°/s)",
+      "pull": "Tarikan ke sumbu (m/s²)",
+      "volumeShape": "Bentuk volume",
+      "volumeCenter": "Pusat (m)",
+      "volumeSize": "Ukuran (m)",
+      "volumeRadius": "Jari-jari (m)",
+      "region": "Mati",
+      "response": "Saat bersentuhan",
+      "restitution": "Pantulan",
+      "friction": "Gesekan",
+      "radiusScale": "Skala radius",
+      "scale": "Ukuran sepanjang umur",
+      "alignment": "Perataan",
+      "stretch": "Pemanjangan (s)"
     },
     "fieldHints": {
       "loop": "Apa yang dilakukan emitor di akhir sebuah loop.",
@@ -208,7 +249,32 @@
       "endOpacity": "Opasitas yang dicapai saat mati: 0 agar partikel memudar alih-alih hilang sekaligus, lebih tinggi daripada saat kemunculan agar muncul dengan pemudaran.",
       "blend": "Cara partikel bercampur dengan yang ada di belakangnya (blend).",
       "softness": "Jarak saat partikel memudar ketika menyentuh permukaan di belakangnya, agar tidak terpotong tajam. Besar untuk asap tebal, kecil untuk percikan api.",
-      "pass": "Momen dalam frame saat partikel digambar (translucency pass), yang menentukan blur mana yang menyentuhnya. Ini paling terlihat dengan kedalaman bidang atau blur gerak."
+      "pass": "Momen dalam frame saat partikel digambar (translucency pass), yang menentukan blur mana yang menyentuhnya. Ini paling terlihat dengan kedalaman bidang atau blur gerak.",
+      "warmup": "Detik yang dimainkan sekaligus saat mulai, agar asap atau awan sudah terbentuk pada bingkai pertama. 0 mulai dalam keadaan kosong.",
+      "drag": "Bagian kecepatan yang hilang tiap detik: 1 memperlambatnya cepat, 0 tidak memperlambat sama sekali.",
+      "velocity": "Kecepatan dan arah angin, dalam meter per detik, di dunia.",
+      "resistance": "Seberapa cepat partikel mengambil kecepatan angin: bagian dari selisih yang tertutup tiap detik.",
+      "strength": "Kekuatan, dalam m/s²: pusaran untuk derau, tarikan ke titik untuk daya tarik (negatif, mendorong menjauh).",
+      "frequency": "Jumlah pusaran per meter: makin tinggi, makin kecil dan rapat.",
+      "pan": "Seberapa cepat medan pusaran hanyut melintasi dunia, dalam meter per detik.",
+      "position": "Titik yang menarik, dalam meter, sepanjang sumbu aktor.",
+      "radius": "Melewati jarak ini tidak ada tarikan; 0 menarik pada jarak berapa pun.",
+      "killRadius": "Partikel yang lebih dekat ke titik daripada jarak ini akan mati: 0 tidak membunuh satu pun.",
+      "axis": "Sumbu tempat partikel berputar, sepanjang sumbu aktor.",
+      "turnSpeed": "Derajat per detik mengelilingi sumbu, berlawanan arah jarum jam jika dilihat sepanjang sumbu.",
+      "pull": "Tarikan ke sumbu, dalam m/s²: positif, pusaran makin rapat; negatif, pusaran terbuka.",
+      "volumeShape": "Bentuk volume yang membunuh: kotak atau bola.",
+      "volumeCenter": "Pusat volume, dalam meter, sepanjang sumbu aktor.",
+      "volumeSize": "Ukuran kotak, dalam meter, lebih dari 0 pada setiap sumbu.",
+      "volumeRadius": "Jari-jari bola, dalam meter.",
+      "region": "Tempat partikel mati: di dalam volume, atau di luarnya untuk menjaga mereka tetap di area mereka.",
+      "response": "Yang dilakukan partikel saat menyentuh permukaan: memantul, berhenti di sana, atau mati.",
+      "restitution": "Bagian kecepatan yang tetap dipertahankan partikel saat memantul: 0 tidak memantul, 1 memantul secepat saat datang.",
+      "friction": "Bagian kecepatan sepanjang permukaan yang diambil pantulan: 0 meluncur, 1 berhenti seketika.",
+      "radiusScale": "Radius tabrakan dibanding ukuran partikel: di bawah 1, partikel sedikit tenggelam sebelum menyentuh.",
+      "scale": "Pengali ukuran sepanjang umur, dari lahir (0) sampai mati (1), dalam garis lurus di antara titik.",
+      "alignment": "Cara partikel berputar: menghadap kamera, atau memanjang mengikuti geraknya (hujan, percikan api).",
+      "stretch": "Detik perjalanan yang diambil panjang partikel di samping ukurannya: makin tinggi, makin panjang jejaknya."
     },
     "loops": {
       "infinite": "Tanpa akhir",
@@ -266,6 +332,26 @@
       "autoActivateHint": "Saat aktif, efek diputar sejak awal game dan di viewport. Saat nonaktif, efek menunggu skrip atau sekuens untuk mengaktifkannya.",
       "noParameters": "Sistem ini tidak memiliki parameter pengguna.",
       "parameterHint": "Nilai {{name}} untuk aktor ini saja; jika direset, kembali ke nilai sistem."
+    },
+    "alignments": {
+      "camera": "Menghadap kamera",
+      "velocity": "Mengikuti gerakan",
+      "cameraHint": "Setiap partikel menghadap kamera: asap, api, cahaya.",
+      "velocityHint": "Setiap partikel memanjang mengikuti geraknya: hujan, percikan api, peluru pelacak."
+    },
+    "responses": {
+      "bounce": "Memantul",
+      "stop": "Berhenti",
+      "kill": "Mati",
+      "bounceHint": "Partikel memantul dari permukaan, dengan pantulan dan gesekan yang diatur.",
+      "stopHint": "Partikel berhenti di permukaan dan tetap di sana: tetesan yang mengendap, bara di tanah.",
+      "killHint": "Partikel mati saat menyentuh permukaan: hujan yang hilang di tanah."
+    },
+    "regions": {
+      "inside": "Di dalam",
+      "outside": "Di luar",
+      "insideHint": "Partikel yang masuk ke volume mati: atap yang menahan hujan.",
+      "outsideHint": "Partikel yang keluar dari volume mati: efek tetap di areanya."
     }
   }
 }

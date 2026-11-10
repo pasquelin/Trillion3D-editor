@@ -1062,10 +1062,11 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
   celle du moteur. L'effet suit son acteur et ses réglages sans changer de pool. Seule une autre
   capacité (réglée, ou tirée d'un taux qui change) en fait un nouveau, au plus tous les dixièmes de
   seconde, l'ancien gardant ses particules jusqu'à leur mort. La pause du jeu fige les pools,
-  particules en vol comprises ; le nombre de particules affiché est celui du moteur. Le dégradé de
-  couleur n'a que deux arrêts. Les courbes sur la vie, les forces, le volume qui tue, les
-  collisions, l'alignement, la mise à l'écart et le préchauffage du moteur ne sont pas encore
-  proposés comme modules. L'aperçu se relance et s'arrête ; il ne se met pas encore en pause et ne
+  particules en vol comprises ; le nombre de particules affiché est celui du moteur. Les modules du moteur
+  sont proposés dans la pile : traînée, vent, tourbillons de bruit, attraction vers un point,
+  vortex, volume qui tue, collision, taille sur la vie, alignement sur le mouvement et étirement,
+  préchauffage. Le dégradé de couleur n'a que deux arrêts ; ni la mise à l'écart (distance, hors
+  champ), ni la vitesse de lecture ne sont encore proposées. L'aperçu se relance et s'arrête ; il ne se met pas encore en pause et ne
   se parcourt pas dans le temps. Son monde porte un sol, pour le repère.
 - **À ajouter au moteur** :
   1. le rendu : sprites texturés et planches d'animation (sub-UV), rubans (traînées), maillages

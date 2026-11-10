@@ -15558,7 +15558,15 @@
     "gravityForce": "df8df6",
     "accelerationForce": "edaec1",
     "colorOverLife": "865c72",
-    "spriteRenderer": "63fc1a"
+    "spriteRenderer": "63fc1a",
+    "drag": "151ae6",
+    "windForce": "330a6f",
+    "curlNoiseForce": "bc8264",
+    "pointAttractionForce": "fe9f25",
+    "vortexVelocity": "5e3c3f",
+    "killParticlesInVolume": "aab539",
+    "collision": "f2eca4",
+    "scaleSpriteSize": "1246ba"
    },
    "moduleHints": {
     "emitterState": "47cbf6",
@@ -15570,7 +15578,15 @@
     "gravityForce": "ef6797",
     "accelerationForce": "deee93",
     "colorOverLife": "e683b9",
-    "spriteRenderer": "4bca46"
+    "spriteRenderer": "4bca46",
+    "drag": "3caea9",
+    "windForce": "ee7aac",
+    "curlNoiseForce": "b0964f",
+    "pointAttractionForce": "794983",
+    "vortexVelocity": "ef2f03",
+    "killParticlesInVolume": "88684a",
+    "collision": "1fea14",
+    "scaleSpriteSize": "2b7be7"
    },
    "module": {
     "add": "98e895",
@@ -15613,7 +15629,32 @@
     "endOpacity": "91dd6a",
     "blend": "ee2904",
     "softness": "4cffcf",
-    "pass": "ec1190"
+    "pass": "ec1190",
+    "warmup": "37d63f",
+    "drag": "7b3063",
+    "velocity": "30160d",
+    "resistance": "15ccdc",
+    "strength": "ca3b63",
+    "frequency": "bfcc99",
+    "pan": "c822a5",
+    "position": "3466bf",
+    "radius": "9cd312",
+    "killRadius": "2dea2b",
+    "axis": "0a2474",
+    "turnSpeed": "c24158",
+    "pull": "933f54",
+    "volumeShape": "0faa93",
+    "volumeCenter": "7a345a",
+    "volumeSize": "7f205e",
+    "volumeRadius": "de5b54",
+    "region": "1ace9e",
+    "response": "b4ea20",
+    "restitution": "df7e56",
+    "friction": "4f1c8a",
+    "radiusScale": "3b5a59",
+    "scale": "1246ba",
+    "alignment": "2011a2",
+    "stretch": "9d2d54"
    },
    "fieldHints": {
     "loop": "c26ec6",
@@ -15648,7 +15689,32 @@
     "endOpacity": "150006",
     "blend": "fccb74",
     "softness": "689e9b",
-    "pass": "3d012e"
+    "pass": "3d012e",
+    "warmup": "f722ad",
+    "drag": "e1eb70",
+    "velocity": "fb324a",
+    "resistance": "fa153e",
+    "strength": "f7cd3b",
+    "frequency": "6a8ff6",
+    "pan": "64168d",
+    "position": "7e38cd",
+    "radius": "62c773",
+    "killRadius": "e10157",
+    "axis": "c3035c",
+    "turnSpeed": "5e0aa9",
+    "pull": "40447a",
+    "volumeShape": "7f0191",
+    "volumeCenter": "099460",
+    "volumeSize": "872663",
+    "volumeRadius": "edbb81",
+    "region": "2479e7",
+    "response": "0bdd0e",
+    "restitution": "d4c5a9",
+    "friction": "ca4f20",
+    "radiusScale": "01967b",
+    "scale": "012159",
+    "alignment": "6ed0aa",
+    "stretch": "a85915"
    },
    "loops": {
     "infinite": "5870db",
@@ -15706,6 +15772,26 @@
     "autoActivateHint": "2cc16e",
     "noParameters": "3d5dc5",
     "parameterHint": "a46e5d"
+   },
+   "alignments": {
+    "camera": "e2a86a",
+    "velocity": "30ec84",
+    "cameraHint": "fbe035",
+    "velocityHint": "f964c5"
+   },
+   "responses": {
+    "bounce": "b46c3f",
+    "stop": "80bfdf",
+    "kill": "6ba55f",
+    "bounceHint": "fb1bda",
+    "stopHint": "bb83e1",
+    "killHint": "64836b"
+   },
+   "regions": {
+    "inside": "dd1213",
+    "outside": "058e46",
+    "insideHint": "133fbe",
+    "outsideHint": "f5e957"
    }
   },
   "play": {

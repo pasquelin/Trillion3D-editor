@@ -50,6 +50,29 @@ export type EmitterPlan = {
   size: number
   softness: number
   pass: 'afterDepthOfField' | 'beforeDepthOfField' | 'afterMotionBlur'
+  align: 'camera' | 'velocity'
+  /** Seconds of travel a velocity-aligned sprite's length takes. */
+  stretch: number
+  /** Seconds played at once when it starts. */
+  warmup: number
+  /** What moves and ends the particles beside the acceleration, places in the actor's frame and
+   *  angles in radians, as the engine names them; each absent where its module is. */
+  drag: number
+  wind?: { velocity: Vec3; resistance: number }
+  curlNoise?: { strength: number; frequency: number; pan: Vec3 }
+  attractor?: { position: Vec3; strength: number; radius: number; killRadius: number }
+  vortex?: { axis: Vec3; speed: number; pull: number }
+  killVolume?:
+    | { kind: 'box'; center: Vec3; size: Vec3; invert: boolean }
+    | { kind: 'sphere'; center: Vec3; radius: number; invert: boolean }
+  collision?: {
+    response: 'bounce' | 'stop' | 'kill'
+    restitution: number
+    friction: number
+    radiusScale: number
+  }
+  /** Its size multiplied over its life: `at` the share of the life lived. */
+  sizeOverLife?: { at: number; value: number }[]
   /** Particles its pool holds. */
   capacity: number
   /** Seconds the longest-lived particle lives. */
@@ -139,6 +162,14 @@ function planEmitter(
   const shape = modulesOf(emitter, 'shapeLocation')[0]
   const fade = modulesOf(emitter, 'colorOverLife')[0]
   const sprite = modulesOf(emitter, 'spriteRenderer')[0]
+  const drag = modulesOf(emitter, 'drag')[0]
+  const wind = modulesOf(emitter, 'windForce')[0]
+  const curl = modulesOf(emitter, 'curlNoiseForce')[0]
+  const attraction = modulesOf(emitter, 'pointAttractionForce')[0]
+  const vortex = modulesOf(emitter, 'vortexVelocity')[0]
+  const kill = modulesOf(emitter, 'killParticlesInVolume')[0]
+  const collision = modulesOf(emitter, 'collision')[0]
+  const scale = modulesOf(emitter, 'scaleSpriteSize')[0]
   const rate = modulesOf(emitter, 'spawnRate')[0]
 
   const lifetimeMin = init ? read.float(init, 'lifetimeMin', init.lifetimeMin) : 1
@@ -154,10 +185,10 @@ function planEmitter(
   const endOpacity = fade ? clampShare(read.float(fade, 'endOpacity', fade.endOpacity)) : opacity
   const ratio = (to: number, from: number) => (from > 0 ? to / from : 0)
 
-  const axis: Vec3 = cone ? read.vector(cone, 'direction', cone.direction) : [0, 1, 0]
-  const length = Math.hypot(...axis)
-  const direction: Vec3 =
-    length > 1e-9 ? [axis[0] / length, axis[1] / length, axis[2] / length] : [0, 1, 0]
+  const direction = unitOr(
+    cone ? read.vector(cone, 'direction', cone.direction) : [0, 1, 0],
+    [0, 1, 0],
+  )
   const acceleration: Vec3 = [0, 0, 0]
   for (const force of modulesOf(emitter, 'gravityForce'))
     addInto(acceleration, read.vector(force, 'gravity', force.gravity))
@@ -201,11 +232,83 @@ function planEmitter(
     softness: Math.max(MIN_SIZE, sprite?.softness ?? size),
     pass: sprite?.pass ?? 'afterDepthOfField',
     maxLifetime: Math.max(lifetime[0], lifetime[1]),
+    align: sprite?.alignment ?? 'camera',
+    stretch: sprite?.stretch ?? 0,
+    warmup: state?.warmup ?? 0,
+    drag: drag ? Math.max(0, read.float(drag, 'drag', drag.drag)) : 0,
+    ...(wind && {
+      wind: {
+        velocity: read.vector(wind, 'velocity', wind.velocity),
+        resistance: Math.max(0, read.float(wind, 'resistance', wind.resistance)),
+      },
+    }),
+    ...(curl && {
+      curlNoise: {
+        strength: read.float(curl, 'strength', curl.strength),
+        frequency: Math.max(MIN_SIZE, read.float(curl, 'frequency', curl.frequency)),
+        pan: curl.pan,
+      },
+    }),
+    ...(attraction && {
+      attractor: {
+        position: read.vector(attraction, 'position', attraction.position),
+        strength: read.float(attraction, 'strength', attraction.strength),
+        radius: attraction.radius,
+        killRadius: attraction.killRadius,
+      },
+    }),
+    ...(vortex && {
+      vortex: {
+        axis: unitOr(vortex.axis, [0, 1, 0]),
+        speed: read.float(vortex, 'turnSpeed', vortex.turnSpeed) * DEG,
+        pull: read.float(vortex, 'pull', vortex.pull),
+      },
+    }),
+    ...(kill && {
+      killVolume:
+        kill.volumeShape === 'box'
+          ? {
+              kind: 'box',
+              center: kill.volumeCenter,
+              size: [
+                Math.max(MIN_SIZE, kill.volumeSize[0]),
+                Math.max(MIN_SIZE, kill.volumeSize[1]),
+                Math.max(MIN_SIZE, kill.volumeSize[2]),
+              ],
+              invert: kill.region === 'outside',
+            }
+          : {
+              kind: 'sphere',
+              center: kill.volumeCenter,
+              radius: kill.volumeRadius,
+              invert: kill.region === 'outside',
+            },
+    }),
+    ...(collision && {
+      collision: {
+        response: collision.response,
+        restitution: collision.restitution,
+        friction: collision.friction,
+        radiusScale: collision.radiusScale,
+      },
+    }),
+    // The engine takes the keys in order only; a file written by hand need not hold them so.
+    ...(scale && {
+      sizeOverLife: [...scale.scale]
+        .sort((a, b) => a.t - b.t)
+        .map(point => ({ at: point.t, value: point.value })),
+    }),
   }
   return { ...plan, capacity: emitter.capacity ?? autoCapacity(plan) }
 }
 
 const clampShare = (value: number) => Math.min(1, Math.max(0, value))
+
+/** `axis` of length 1, or `fallback` for no direction at all: the engine refuses a zero axis. */
+function unitOr(axis: Vec3, fallback: Vec3): Vec3 {
+  const length = Math.hypot(...axis)
+  return length > 1e-9 ? [axis[0] / length, axis[1] / length, axis[2] / length] : fallback
+}
 
 function addInto(sum: Vec3, add: Vec3) {
   sum[0] += add[0]

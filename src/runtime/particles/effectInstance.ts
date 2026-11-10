@@ -98,13 +98,22 @@ function frameOf(matrix: ArrayLike<number>): Frame {
   return { origin: t, orientation: q, scale }
 }
 
+/** Sizes are lengths: a mirrored axis keeps them positive, a flattened one above nothing. */
+const lengths = ([x, y, z]: Vec, least = 0): Vec => [
+  Math.max(least, Math.abs(x)),
+  Math.max(least, Math.abs(y)),
+  Math.max(least, Math.abs(z)),
+]
+
+/** A place in the actor's frame on its scale, as the engine turns it but scales nothing. */
+const scaled = (point: Vec, [x, y, z]: Vec): Vec => [point[0] * x, point[1] * y, point[2] * z]
+
 /** A shape on the actor's scale: the engine turns it, but scales nothing. */
-function scaledShape(shape: EmitterShape | null, [x, y, z]: Vec, mean: number): ParticleShape {
+function scaledShape(shape: EmitterShape | null, scale: Vec, mean: number): ParticleShape {
   if (!shape) return { kind: 'point' }
-  const offset: Vec = [shape.offset[0] * x, shape.offset[1] * y, shape.offset[2] * z]
-  const [w, h, d] = shape.kind === 'box' ? shape.size : [0, 0, 0]
+  const offset = scaled(shape.offset, scale)
   return shape.kind === 'box'
-    ? { kind: 'box', offset, size: [Math.abs(w * x), Math.abs(h * y), Math.abs(d * z)] }
+    ? { kind: 'box', offset, size: lengths(scaled(shape.size, scale)) }
     : { kind: 'sphere', offset, radius: shape.radius * mean }
 }
 
@@ -127,7 +136,49 @@ function spawnOf(plan: EmitterPlan, { origin, orientation, scale }: Frame) {
     speed: [plan.speed[0] * mean, plan.speed[1] * mean],
     direction: [scale[0] < 0 ? -x : x, y, z],
     spread: plan.spread,
+    align: plan.align,
+    stretch: plan.stretch,
+    ...forcesOf(plan, scale, mean),
   } satisfies ParticleSpawn
+}
+
+/**
+ * What moves and ends the particles, on the actor's scale: places and lengths scaled, the world's
+ * velocities left as they are. A field its module left out is sent empty, so an update clears it.
+ */
+function forcesOf(plan: EmitterPlan, scale: Vec, mean: number): ParticleSpawn {
+  const { wind, curlNoise, attractor, vortex, killVolume, collision } = plan
+  return {
+    drag: plan.drag,
+    wind,
+    curlNoise: curlNoise && { ...curlNoise, frequency: curlNoise.frequency / Math.max(mean, 1e-6) },
+    attractor: attractor && {
+      ...attractor,
+      position: scaled(attractor.position, scale),
+      radius: attractor.radius * mean,
+      killRadius: attractor.killRadius * mean,
+    },
+    vortex: vortex && {
+      ...vortex,
+      axis: [scale[0] < 0 ? -vortex.axis[0] : vortex.axis[0], vortex.axis[1], vortex.axis[2]],
+    },
+    killVolume:
+      killVolume &&
+      (killVolume.kind === 'box'
+        ? {
+            ...killVolume,
+            center: scaled(killVolume.center, scale),
+            // The engine refuses a kill box with a side of nothing: an axis scaled flat keeps a hair.
+            size: lengths(scaled(killVolume.size, scale), 1e-4),
+          }
+        : {
+            ...killVolume,
+            center: scaled(killVolume.center, scale),
+            radius: killVolume.radius * mean,
+          }),
+    collision,
+    sizeOverLife: plan.sizeOverLife,
+  }
 }
 
 /**
@@ -225,6 +276,8 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
         rate: 0,
         active: false,
         paused: held,
+        // A pool made again in play, its forerunner still drawn, starts where that one is.
+        warmup: running.retired.length ? 0 : plan.warmup,
       })
       const { capacity } = plan
       const placed = { plan, matrix: Array.from(matrix), scale: frame.scale }
