@@ -4986,6 +4986,44 @@
         "spatiallyLoaded": "Spatially loaded",
         "cellSize": "Cell size (m)",
         "loadingRange": "Range (m)"
+      },
+      "ragdoll": {
+        "part": {
+          "bone": "Bone",
+          "parent": "Parent part",
+          "role": "Role",
+          "side": "Side",
+          "center": "Centre (m)",
+          "rotation": "Rotation",
+          "radius": "Radius (m)",
+          "halfHeight": "Half height (m)",
+          "mass": "Mass (kg)",
+          "joint": "Joint",
+          "jointFields": {
+            "position": "Position (m)",
+            "twistAxis": "Twist axis",
+            "planeAxis": "Plane axis",
+            "normalHalfCone": "Swing 1 (rad)",
+            "planeHalfCone": "Swing 2 (rad)",
+            "twistMin": "Twist min (rad)",
+            "twistMax": "Twist max (rad)"
+          }
+        },
+        "ragdoll": {
+          "mode": "Mode at start",
+          "strength": "Muscle strength",
+          "hold": "Hold"
+        },
+        "partControl": {
+          "strength": "Muscle strength",
+          "blend": "Physics share"
+        },
+        "recover": {
+          "seconds": "Get-up time (s)"
+        },
+        "budget": {
+          "ragdolls": "Ragdolls at once"
+        }
       }
     },
     "values": {
@@ -5437,6 +5475,36 @@
           "patchBuilder": "Patches",
           "uvAtlas": "Spectral atlas",
           "xAtlas": "Charts (xAtlas)"
+        }
+      },
+      "ragdoll": {
+        "ragdoll": {
+          "mode": {
+            "animated": "Animated",
+            "active": "Active",
+            "limp": "Limp"
+          }
+        },
+        "part": {
+          "role": {
+            "pelvis": "Pelvis",
+            "spine": "Spine",
+            "chest": "Chest",
+            "neck": "Neck",
+            "head": "Head",
+            "upperArm": "Upper arm",
+            "lowerArm": "Forearm",
+            "hand": "Hand",
+            "thigh": "Thigh",
+            "calf": "Calf",
+            "foot": "Foot",
+            "other": "Other"
+          },
+          "side": {
+            "-1": "Left",
+            "0": "Middle",
+            "1": "Right"
+          }
         }
       }
     },
@@ -6210,6 +6278,44 @@
         "heterogeneousVolumesCLODOn": "Turn on “Heterogeneous Volumes Continuous LOD” first (Rendering › Effects).",
         "lightingCacheOn": "Choose 1 or 2 in “Heterogeneous Volumes Lighting Cache” first (Rendering › Effects).",
         "fogInscatteringNot0": "Choose 1 or 2 in “Heterogeneous Volumes Fog In-Scattering” first (Rendering › Effects)."
+      }
+    },
+    "ragdoll": {
+      "part": {
+        "bone": "The bone this part moves, by its rank in the skeleton: one part per bone.",
+        "parent": "The part it hangs from, by its rank, always before it; −1 for the root, the first part (usually the pelvis).",
+        "role": "What the part is in the body: the reflexes find the pelvis, the head, the hands and the feet by it.",
+        "side": "The side of the body: left, right or middle. The reflexes use it to know which hand or foot to move.",
+        "center": "The capsule’s centre, in metres, in its bone’s frame at rest.",
+        "rotation": "The capsule’s turn in its bone’s frame at rest, as a quaternion (x, y, z, w): its axis is the turned y axis.",
+        "radius": "The capsule’s radius, in metres: how thick the limb physics touches is.",
+        "halfHeight": "Half the length of the capsule’s cylinder, its rounded ends excluded, in metres; 0 makes it a sphere.",
+        "mass": "The part’s mass, in kilograms. The engine evens the masses along each chain, keeping their sum, for stable joints.",
+        "joint": "The joint tying the part to its parent part (swing and twist); the root’s is read by nothing.",
+        "jointFields": {
+          "position": "Where the joint stands, in metres, in the bone’s frame at rest: usually the bone’s origin.",
+          "twistAxis": "The unit axis the part twists about, in its bone’s frame at rest.",
+          "planeAxis": "A unit axis normal to the twist axis, which orients the swing cone.",
+          "normalHalfCone": "How far the twist axis may lean toward the plane axis, in radians: half the cone’s opening that way.",
+          "planeHalfCone": "How far the twist axis may lean the other way, normal to both axes, in radians.",
+          "twistMin": "The least twist allowed about the twist axis, in radians.",
+          "twistMax": "The most twist allowed about the twist axis, in radians; never below the minimum."
+        }
+      },
+      "ragdoll": {
+        "mode": "How the body moves when the game starts: « Animated » follows the animation and pushes what it meets; « Active » is pulled toward the animation by its muscles and reacts to hits; « Limp » falls like a rag doll.",
+        "strength": "Every muscle’s strength at once, a multiple of each part’s own: higher, the body resists hits better in « Active ».",
+        "hold": "In « Active », how firmly the parts are held at the animation’s place in the world: 1 stands as animated, 0 leaves the muscles alone, which keep the shape but not the balance."
+      },
+      "partControl": {
+        "strength": "A part’s muscle in « Active »: its joint’s motor toward the animated pose (1 holds the limb out against three times its weight); 0 lets it hang.",
+        "blend": "How much of a part’s simulation is drawn: 0 the animation alone, 1 its physical body alone. In « Active », a part at 0 follows the animation and holds its children."
+      },
+      "recover": {
+        "seconds": "The time, in seconds, the drawn pose takes to blend smoothly back into the animation when the character gets up."
+      },
+      "budget": {
+        "ragdolls": "How many ragdolls are simulated at once: past it, the farthest from the camera are let go (an « Active » one follows the animation, a « Limp » one sleeps), as are those beyond the simulation’s range."
       }
     }
   }

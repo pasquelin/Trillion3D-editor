@@ -4986,6 +4986,44 @@
         "spatiallyLoaded": "Dimuat per area",
         "cellSize": "Ukuran sel (m)",
         "loadingRange": "Jangkauan (m)"
+      },
+      "ragdoll": {
+        "part": {
+          "bone": "Tulang",
+          "parent": "Bagian induk",
+          "role": "Peran",
+          "side": "Sisi",
+          "center": "Pusat (m)",
+          "rotation": "Rotasi",
+          "radius": "Jari-jari (m)",
+          "halfHeight": "Setengah tinggi (m)",
+          "mass": "Massa (kg)",
+          "joint": "Sendi",
+          "jointFields": {
+            "position": "Posisi (m)",
+            "twistAxis": "Sumbu puntir",
+            "planeAxis": "Sumbu bidang",
+            "normalHalfCone": "Ayunan 1 (rad)",
+            "planeHalfCone": "Ayunan 2 (rad)",
+            "twistMin": "Puntir min. (rad)",
+            "twistMax": "Puntir maks. (rad)"
+          }
+        },
+        "ragdoll": {
+          "mode": "Mode saat mulai",
+          "strength": "Kekuatan otot",
+          "hold": "Tahan"
+        },
+        "partControl": {
+          "strength": "Kekuatan otot",
+          "blend": "Bagian fisika"
+        },
+        "recover": {
+          "seconds": "Durasi bangkit (dtk)"
+        },
+        "budget": {
+          "ragdolls": "Ragdoll sekaligus"
+        }
       }
     },
     "values": {
@@ -5437,6 +5475,36 @@
           "patchBuilder": "Patch",
           "uvAtlas": "Atlas spektral",
           "xAtlas": "Chart (xAtlas)"
+        }
+      },
+      "ragdoll": {
+        "ragdoll": {
+          "mode": {
+            "animated": "Animasi",
+            "active": "Aktif",
+            "limp": "Lemas"
+          }
+        },
+        "part": {
+          "role": {
+            "pelvis": "Panggul",
+            "spine": "Tulang belakang",
+            "chest": "Dada",
+            "neck": "Leher",
+            "head": "Kepala",
+            "upperArm": "Lengan atas",
+            "lowerArm": "Lengan bawah",
+            "hand": "Tangan",
+            "thigh": "Paha",
+            "calf": "Betis",
+            "foot": "Kaki",
+            "other": "Lainnya"
+          },
+          "side": {
+            "0": "Tengah",
+            "1": "Kanan",
+            "-1": "Kiri"
+          }
         }
       }
     },
@@ -6210,6 +6278,44 @@
         "heterogeneousVolumesCLODOn": "Aktifkan dulu “Level detail kontinu” (Perenderan › Efek).",
         "lightingCacheOn": "Pilih dulu 1 atau 2 di “Cache pencahayaan volume” (Perenderan › Efek).",
         "fogInscatteringNot0": "Pilih dulu 1 atau 2 di “Hamburan dalam kabut” (Perenderan › Efek)."
+      }
+    },
+    "ragdoll": {
+      "part": {
+        "bone": "Tulang yang digerakkan bagian ini, menurut urutannya dalam kerangka: satu bagian per tulang.",
+        "parent": "Bagian tempat ia tergantung, menurut urutannya, selalu sebelum dirinya; −1 untuk akar, bagian pertama (biasanya panggul).",
+        "role": "Peran bagian ini dalam tubuh: refleks menemukan panggul, kepala, tangan dan kaki melaluinya.",
+        "side": "Sisi tubuh: kiri, kanan atau tengah. Refleks memakainya untuk tahu tangan atau kaki mana yang harus digerakkan.",
+        "center": "Pusat kapsul, dalam meter, pada bingkai tulangnya saat diam.",
+        "rotation": "Rotasi kapsul pada bingkai tulangnya saat diam, sebagai kuaternion (x, y, z, w): sumbunya adalah sumbu y yang diputar.",
+        "radius": "Radius kapsul, dalam meter: ketebalan anggota tubuh yang disentuh fisika.",
+        "halfHeight": "Setengah panjang silinder kapsul, tanpa ujung melengkungnya, dalam meter; 0 menjadikannya bola.",
+        "mass": "Massa bagian, dalam kilogram. Mesin menyamakan massa di sepanjang setiap rantai dengan tetap menjaga jumlahnya, agar sendi stabil.",
+        "joint": "Sendi yang menghubungkan bagian dengan bagian induknya (ayunan dan puntiran); sendi akar tidak dibaca oleh apa pun.",
+        "jointFields": {
+          "position": "Letak sendi, dalam meter, pada bingkai tulang saat diam: biasanya titik asal tulang.",
+          "twistAxis": "Sumbu panjang 1 tempat bagian berputar pada dirinya sendiri, pada bingkai tulangnya saat diam.",
+          "planeAxis": "Sumbu panjang 1 yang tegak lurus pada sumbu puntir, yang mengarahkan kerucut ayunan.",
+          "normalHalfCone": "Seberapa jauh sumbu puntir boleh miring ke arah sumbu bidang, dalam radian: setengah bukaan kerucut ke arah itu.",
+          "planeHalfCone": "Seberapa jauh sumbu puntir boleh miring ke arah lain, tegak lurus pada kedua sumbu, dalam radian.",
+          "twistMin": "Puntiran terkecil yang diizinkan pada sumbu puntir, dalam radian.",
+          "twistMax": "Puntiran terbesar yang diizinkan pada sumbu puntir, dalam radian; tidak pernah di bawah minimum."
+        }
+      },
+      "ragdoll": {
+        "mode": "Cara tubuh bergerak saat game dimulai: “Animasi” mengikuti animasi dan mendorong apa pun yang ditemuinya; “Aktif” ditarik ke arah animasi oleh ototnya dan bereaksi terhadap pukulan; “Lemas” jatuh seperti boneka kain.",
+        "strength": "Kekuatan semua otot sekaligus, kelipatan dari kekuatan masing-masing bagian: makin tinggi, tubuh makin tahan pukulan dalam mode “Aktif”.",
+        "hold": "Dalam “Aktif”, seberapa kuat bagian-bagian ditahan di posisi animasi di dunia: 1 berdiri seperti animasi, 0 membiarkan otot, yang menjaga bentuk tetapi tidak keseimbangan."
+      },
+      "partControl": {
+        "strength": "Otot sebuah bagian dalam “Aktif”: motor sendinya menuju pose animasi (1 menahan anggota tubuh terentang melawan tiga kali bobotnya); 0 membiarkannya menggantung.",
+        "blend": "Seberapa banyak simulasi sebuah bagian ditampilkan: 0 hanya animasi, 1 hanya tubuh fisiknya. Dalam “Aktif”, bagian dengan 0 mengikuti animasi dan menahan anak-anaknya."
+      },
+      "recover": {
+        "seconds": "Waktu, dalam detik, yang dibutuhkan pose yang digambar untuk kembali halus ke animasi saat karakter bangkit."
+      },
+      "budget": {
+        "ragdolls": "Berapa banyak ragdoll disimulasikan sekaligus: jika melebihi, yang paling jauh dari kamera dilepas (yang “Aktif” mengikuti animasi, yang “Lemas” tidur), begitu pula yang di luar jangkauan simulasi."
       }
     }
   }

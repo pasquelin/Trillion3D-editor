@@ -73,6 +73,8 @@ declare module '@game' {
     fly(pitch: number, roll: number, yaw: number, throttle: number): void
     /** What this actor plays, when it is a model: its clips, its graph, a cross-fade. */
     readonly anim: AnimHandle
+    /** Its ragdoll, when it is a model whose Details › Ragdoll is on and has loaded; else null. */
+    readonly ragdoll: RagdollHandle | null
     /** The engine object itself, for anything the API does not cover. */
     readonly object: unknown
   }
@@ -153,6 +155,32 @@ declare module '@game' {
     seek(seconds: number): void
     /** Writes a parameter of the graph (one of its own); it stays until written again. */
     set(param: string, value: number | boolean): void
+  }
+
+  /**
+   * A model's ragdoll in play: its body knocked over, pushed, let go and stood up again, with
+   * muscles that pull it toward its animation. Its falls and rests go on the bus:
+   * `game.on('RagdollFallen', e => …)` and `game.on('RagdollSettled', e => …)` with `{ actor }`.
+   */
+  export type RagdollHandle = {
+    /** `'animated'` follows the animation and pushes what it meets; `'active'` is pulled toward
+     *  the animation by its muscles and reacts to hits; `'limp'` falls as a rag doll. */
+    mode: 'animated' | 'active' | 'limp'
+    /** Every muscle's strength at once, 0 to 4: higher resists hits better in `'active'`. */
+    strength: number
+    /** In `'active'`, how firmly the body is held where the animation puts it, 0 to 1. */
+    hold: number
+    /** Down: its root below half its standing height. */
+    readonly fallen: boolean
+    /** Every part at rest. */
+    readonly settled: boolean
+    /** Goes limp at once. */
+    fall(): void
+    /** Gets up: back to the animation, the pose blended over `seconds` (0.5 by default). */
+    recover(seconds?: number): void
+    /** Pushes the part nearest `point` (world, metres) by `impulse` (N·s, world). An `'animated'`
+     *  ragdoll turns `'active'` first: a body struck reacts. */
+    hit(point: Vec3, impulse: Vec3): void
   }
 
   /** Who is played: the character on the Player Start, or the vehicle or aircraft (pawn). */

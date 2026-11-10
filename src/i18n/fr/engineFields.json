@@ -4986,6 +4986,44 @@
         "spatiallyLoaded": "Chargée par zones",
         "cellSize": "Taille des cases (m)",
         "loadingRange": "Portée (m)"
+      },
+      "ragdoll": {
+        "part": {
+          "bone": "Os",
+          "parent": "Partie parente",
+          "role": "Rôle",
+          "side": "Côté",
+          "center": "Centre (m)",
+          "rotation": "Orientation",
+          "radius": "Rayon (m)",
+          "halfHeight": "Demi-hauteur (m)",
+          "mass": "Masse (kg)",
+          "joint": "Articulation",
+          "jointFields": {
+            "position": "Position (m)",
+            "twistAxis": "Axe de torsion",
+            "planeAxis": "Axe du plan",
+            "normalHalfCone": "Balancement 1 (rad)",
+            "planeHalfCone": "Balancement 2 (rad)",
+            "twistMin": "Torsion min. (rad)",
+            "twistMax": "Torsion max. (rad)"
+          }
+        },
+        "ragdoll": {
+          "mode": "Mode au lancement",
+          "strength": "Force des muscles",
+          "hold": "Maintien"
+        },
+        "partControl": {
+          "strength": "Force du muscle",
+          "blend": "Part physique"
+        },
+        "recover": {
+          "seconds": "Durée du relevé (s)"
+        },
+        "budget": {
+          "ragdolls": "Ragdolls simultanés"
+        }
       }
     },
     "values": {
@@ -5437,6 +5475,36 @@
           "patchBuilder": "Pièces",
           "uvAtlas": "Atlas spectral",
           "xAtlas": "Cartes (xAtlas)"
+        }
+      },
+      "ragdoll": {
+        "ragdoll": {
+          "mode": {
+            "animated": "Animé",
+            "active": "Actif",
+            "limp": "Inerte"
+          }
+        },
+        "part": {
+          "role": {
+            "pelvis": "Bassin",
+            "spine": "Colonne",
+            "chest": "Torse",
+            "neck": "Cou",
+            "head": "Tête",
+            "upperArm": "Bras",
+            "lowerArm": "Avant-bras",
+            "hand": "Main",
+            "thigh": "Cuisse",
+            "calf": "Mollet",
+            "foot": "Pied",
+            "other": "Autre"
+          },
+          "side": {
+            "-1": "Gauche",
+            "0": "Milieu",
+            "1": "Droite"
+          }
         }
       }
     },
@@ -6210,6 +6278,44 @@
         "heterogeneousVolumesCLODOn": "Activez d’abord « Niveau de détail continu » (Rendu › Effets).",
         "lightingCacheOn": "Choisissez d’abord 1 ou 2 dans « Cache d’éclairage » (Rendu › Effets).",
         "fogInscatteringNot0": "Choisissez d’abord 1 ou 2 dans « Diffusion dans le brouillard » (Rendu › Effets)."
+      }
+    },
+    "ragdoll": {
+      "part": {
+        "bone": "L’os que cette partie fait bouger, par son rang dans le squelette : une seule partie par os.",
+        "parent": "La partie à laquelle elle est accrochée, par son rang, toujours avant elle ; −1 pour la racine, la première partie (le bassin le plus souvent).",
+        "role": "Ce que la partie est dans le corps : les réflexes y trouvent le bassin, la tête, les mains et les pieds.",
+        "side": "Le côté du corps : gauche, droite ou milieu. Les réflexes s’en servent pour savoir quelle main ou quel pied bouger.",
+        "center": "Le centre de la capsule, en mètres, dans le repère de son os au repos.",
+        "rotation": "L’orientation de la capsule dans le repère de son os au repos, en quaternion (x, y, z, w) : son axe est l’axe y tourné.",
+        "radius": "Le rayon de la capsule, en mètres : l’épaisseur du membre que la physique touche.",
+        "halfHeight": "La moitié de la longueur du cylindre de la capsule, sans ses bouts arrondis, en mètres ; 0 en fait une sphère.",
+        "mass": "La masse de la partie, en kilogrammes. Le moteur égalise les masses le long de chaque chaîne en gardant leur somme, pour des articulations stables.",
+        "joint": "L’articulation qui relie la partie à sa partie parente (balancement et torsion) ; celle de la racine n’est lue par rien.",
+        "jointFields": {
+          "position": "Où se trouve l’articulation, en mètres, dans le repère de l’os au repos : en général l’origine de l’os.",
+          "twistAxis": "L’axe, de longueur 1, autour duquel la partie tourne sur elle-même, dans le repère de son os au repos.",
+          "planeAxis": "Un axe de longueur 1, perpendiculaire à l’axe de torsion, qui oriente le cône de balancement.",
+          "normalHalfCone": "Jusqu’où l’axe de torsion peut pencher vers l’axe du plan, en radians : la moitié de l’ouverture du cône dans ce sens.",
+          "planeHalfCone": "Jusqu’où l’axe de torsion peut pencher dans l’autre sens, perpendiculaire aux deux axes, en radians.",
+          "twistMin": "La plus petite torsion permise autour de l’axe de torsion, en radians.",
+          "twistMax": "La plus grande torsion permise autour de l’axe de torsion, en radians ; jamais en dessous du minimum."
+        }
+      },
+      "ragdoll": {
+        "mode": "Comment le corps bouge au lancement du jeu : « Animé » suit l’animation et pousse ce qu’il touche ; « Actif » est tiré vers l’animation par ses muscles et réagit aux coups ; « Inerte » tombe comme une poupée de chiffon.",
+        "strength": "La force de tous les muscles à la fois, un multiple de celle de chaque partie : plus haut, le corps résiste mieux aux coups en mode « Actif ».",
+        "hold": "En mode « Actif », à quel point les parties sont tenues à la place de l’animation dans le monde : 1 reste debout comme animé, 0 laisse faire les muscles, qui gardent la forme mais pas l’équilibre."
+      },
+      "partControl": {
+        "strength": "Le muscle d’une partie en mode « Actif » : le moteur de son articulation vers la pose animée (1 tient le membre tendu contre trois fois son poids) ; 0 le laisse pendre.",
+        "blend": "Combien de la simulation d’une partie est dessiné : 0 l’animation seule, 1 son corps physique seul. En mode « Actif », une partie à 0 suit l’animation et tient ses enfants."
+      },
+      "recover": {
+        "seconds": "Le temps, en secondes, que met la pose dessinée pour revenir en douceur à l’animation quand le personnage se relève."
+      },
+      "budget": {
+        "ragdolls": "Le nombre de ragdolls simulés en même temps : au-delà, les plus loin de la caméra sont lâchés (un « Actif » suit l’animation, un « Inerte » s’endort), comme ceux hors de la portée de la simulation."
       }
     }
   }

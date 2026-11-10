@@ -1,0 +1,10 @@
+{
+  "ragdoll": {
+    "actor": {
+      "title": "Ragdoll",
+      "description": "The character’s skeleton simulated by physics in play: it falls, takes hits and gets up, its muscles pulling it back toward its animation. Scripts drive it with self.ragdoll.",
+      "on": "Simulate physics",
+      "onHint": "On, the character gets in play the ragdoll its model’s compile fitted (a capsule per bone, limited joints). A model compiled before the engine fitted ragdolls must be compiled again."
+    }
+  }
+}

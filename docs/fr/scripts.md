@@ -59,7 +59,8 @@ Sur le corps joué (mêmes appels qu'AI Desktop Studio) :
 
 Une demande sur un acteur que rien ne joue est ignorée et signalée une fois dans le Journal.
 
-Sur un modèle : `self.anim`, ce qu'il joue (voir [Les animations](#les-animations)).
+Sur un modèle : `self.anim`, ce qu'il joue (voir [Les animations](#les-animations)), et
+`self.ragdoll`, son corps physique (voir [Le ragdoll](#le-ragdoll)).
 
 `self.object` donne l'objet du moteur, pour tout ce que l'API ne couvre pas.
 
@@ -333,6 +334,45 @@ export default defineScript({
   },
   onTriggerEnter(self) {
     self.anim.play('Jump', { loop: false, fade: 0.1 })
+  },
+})
+```
+
+## Le ragdoll
+
+Un acteur modèle dont les Détails › Ragdoll « Simuler la physique » est coché reçoit en jeu le
+ragdoll que la compilation de son modèle a ajusté : une capsule par os qui compte, reliée à sa
+parente par une articulation limitée. Ses muscles le tirent vers son animation. `self.ragdoll`
+le pilote ; il vaut `null` tant que le modèle n'est pas chargé, et pour un acteur sans ragdoll.
+Un modèle compilé avant que le moteur ajuste les ragdolls n'en a pas : le recompiler.
+
+| Membre                       | Ce qu'il fait                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------- |
+| `mode`                       | `'animated'` suit l'animation, `'active'` y est tiré par ses muscles et réagit aux coups, `'limp'` tombe |
+| `strength`                   | La force de tous les muscles à la fois, de 0 à 4                                                  |
+| `hold`                       | En `'active'`, à quel point le corps tient à la place de l'animation, de 0 à 1                    |
+| `fall()`                     | Le lâche d'un coup : il tombe                                                                     |
+| `recover(secondes?)`         | Le relève : retour à l'animation en `secondes` (0,5 par défaut)                                   |
+| `hit(point, impulsion)`      | Pousse la partie la plus proche de `point` (monde, mètres) de `impulsion` (N·s) ; un corps `'animated'` passe d'abord `'active'` |
+| `fallen`, `settled`          | À terre (bassin sous la moitié de sa hauteur debout) ; toutes ses parties au repos                |
+
+Le jeu envoie `RagdollFallen` quand il tombe et `RagdollSettled` quand il s'immobilise, avec
+`{ actor }`.
+
+```ts
+import { defineScript } from '@game'
+
+// Sur le modèle : une explosion le projette, il se relève trois secondes plus tard.
+export default defineScript({
+  onStart(self, game) {
+    game.on('Explosion', () => {
+      const body = self.ragdoll
+      if (!body) return
+      const [x, y, z] = self.getPosition()
+      body.hit([x, y + 1.2, z], [0, 80, -400])
+      game.after(3, () => body.recover(0.8))
+    })
+    game.on('RagdollFallen', () => game.log('à terre'))
   },
 })
 ```

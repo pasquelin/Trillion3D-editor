@@ -23,6 +23,7 @@ import { LightingChannelsRow } from './LightingChannelsRow'
 import { NumberRow, Vec3Field } from './fields'
 import { ParticleEffectSection } from './ParticleEffectSection'
 import { ModelAnimationSection } from '@/features/character/components/ModelAnimationSection'
+import { ModelRagdollSection } from '@/features/ragdoll/components/ModelRagdollSection'
 import { AmbientSoundSection, AudioVolumeSection } from './AmbientSoundSection'
 import { PictureField } from './PictureField'
 import { TexturesSection } from './TexturesSection'
@@ -90,6 +91,7 @@ function KindDrawingSections({ actor }: { actor: Actor }) {
         <>
           <ModelSection actor={actor} />
           <ModelAnimationSection actor={actor} />
+          <ModelRagdollSection actor={actor} />
         </>
       )
     case 'camera':

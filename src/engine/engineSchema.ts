@@ -89,6 +89,9 @@ export type EngineSchema = {
   >
   /** What a fresh object of each type and kind holds (`OBJECT_DEFAULTS_SCHEMA`). */
   objectDefaults?: ObjectDefaults
+  /** A ragdoll's asset part, its controls, a part's controls, a recovery, the budget
+   *  (`RAGDOLL_SCHEMA`). */
+  ragdoll: Record<string, Record<string, FieldSchema>>
   sky: Record<
     'atmosphere' | 'sun' | 'skyLight' | 'heightFog' | 'clouds',
     Record<string, FieldSchema>

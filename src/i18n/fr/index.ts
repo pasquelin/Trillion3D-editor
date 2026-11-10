@@ -26,6 +26,7 @@ import panels from './panels.json'
 import particles from './particles.json'
 import play from './play.json'
 import project from './project.json'
+import ragdoll from './ragdoll.json'
 import sequencer from './sequencer.json'
 import settings from './settings.json'
 import shortcuts from './shortcuts.json'
@@ -70,6 +71,7 @@ export const fr = {
   ...particles,
   ...play,
   ...project,
+  ...ragdoll,
   ...sequencer,
   ...settings,
   ...shortcuts,

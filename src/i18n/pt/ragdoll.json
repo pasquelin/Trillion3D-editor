@@ -1,0 +1,10 @@
+{
+  "ragdoll": {
+    "actor": {
+      "title": "Ragdoll",
+      "description": "O esqueleto do personagem simulado pela física no jogo: ele cai, recebe golpes e se levanta, com os músculos puxando-o de volta para a sua animação. Os scripts o controlam com self.ragdoll.",
+      "on": "Simular a física",
+      "onHint": "Ligado, o personagem recebe no jogo o ragdoll que a compilação do seu modelo ajustou (uma cápsula por osso, articulações limitadas). Um modelo compilado antes de a engine ajustar os ragdolls deve ser compilado de novo."
+    }
+  }
+}

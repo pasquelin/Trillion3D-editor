@@ -1,0 +1,10 @@
+{
+  "ragdoll": {
+    "actor": {
+      "title": "Ragdoll",
+      "description": "Kerangka karakter yang disimulasikan fisika saat bermain: ia jatuh, menerima pukulan dan bangkit, ototnya menariknya kembali ke animasinya. Skrip mengendalikannya dengan self.ragdoll.",
+      "on": "Simulasikan fisika",
+      "onHint": "Aktif: karakter menerima di dalam game ragdoll yang disesuaikan saat kompilasi modelnya (satu kapsul per tulang, sendi terbatas). Model yang dikompilasi sebelum mesin menyesuaikan ragdoll harus dikompilasi ulang."
+    }
+  }
+}

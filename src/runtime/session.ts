@@ -7,6 +7,7 @@ import type { ProjectAudio } from '@/model/sound'
 import { createActorHandle, type ActorCore, type ActorWorld } from './actors'
 import { createPendingPushes, makeBody } from './bodies'
 import { createAnimators } from './animator'
+import { createRagdolls } from './ragdolls'
 import { createGameEffects } from './particles/gameEffects'
 import { createSessionSounds } from './audio/sessionSounds'
 import { actorIdOf, buildActor, loadModel, type AssetSource } from './build'
@@ -161,6 +162,7 @@ export async function startSession(host: SessionHost, level: Level): Promise<Ses
     whenSimulated: (body, push) => pushes.add(body, push, time),
     intents,
     animation: id => animators.control(id),
+    ragdoll: id => ragdolls.control(id),
   }
   const addCore = (actor: Actor, object: Object3D) => {
     const core: ActorCore = {
@@ -323,27 +325,36 @@ export async function startSession(host: SessionHost, level: Level): Promise<Ses
       scene.add(object)
       void loadModel(scene, object, host.assets)
       // A spawned model plays its own animation and the sequence's track, as a placed one does.
-      const drop = actor.kind === 'model' ? animators.adopt(actor, object) : () => {}
+      const drops =
+        actor.kind === 'model'
+          ? [animators.adopt(actor, object), ragdolls.adopt(actor, object)]
+          : []
       return {
         actor,
         object,
         animate: input => animators.sequence(actor.id, input),
         remove: () => {
-          drop()
+          for (const drop of drops) drop()
           object.removeFromParent()
         },
       }
     },
   })
   const motion = createMotion(cores.values())
+  const models = [...cores.values()].flatMap(core =>
+    core.actor.kind === 'model' ? [{ actor: core.actor, object: core.object }] : [],
+  )
   const animators = createAnimators({
     engine,
     assets: host.assets,
     log,
     emit: (event, data) => api.game.emit(event, data),
-    models: [...cores.values()].flatMap(core =>
-      core.actor.kind === 'model' ? [{ actor: core.actor, object: core.object }] : [],
-    ),
+    models,
+  })
+  const ragdolls = createRagdolls({
+    log,
+    emit: (event, data) => api.game.emit(event, data),
+    models,
   })
   scripts = await attachScripts({
     cores: [...cores.values()],
@@ -390,6 +401,7 @@ export async function startSession(host: SessionHost, level: Level): Promise<Ses
       // After the rig and the scripts: a bound actor and the cut camera are the sequence's.
       cinematics?.step(dt)
       animators.step(dt, object => rig.readingOf(object))
+      ragdolls.step()
       // An effect spawns where its actor ended the frame, a sequence's Active track applied.
       effects.step(dt)
       // Last: the listener stands where the camera ended the frame.
@@ -404,6 +416,7 @@ export async function startSession(host: SessionHost, level: Level): Promise<Ses
       cinematics?.dispose()
       scripts?.stop()
       animators.dispose()
+      ragdolls.dispose()
       effects.dispose()
       sounds.dispose()
       rig.dispose()

@@ -4986,6 +4986,44 @@
         "spatiallyLoaded": "Bölgelere göre yüklenir",
         "cellSize": "Hücre boyutu (m)",
         "loadingRange": "Menzil (m)"
+      },
+      "ragdoll": {
+        "part": {
+          "bone": "Kemik",
+          "parent": "Üst parça",
+          "role": "Rol",
+          "side": "Taraf",
+          "center": "Merkez (m)",
+          "rotation": "Yönelim",
+          "radius": "Yarıçap (m)",
+          "halfHeight": "Yarı yükseklik (m)",
+          "mass": "Kütle (kg)",
+          "joint": "Eklem",
+          "jointFields": {
+            "position": "Konum (m)",
+            "twistAxis": "Burulma ekseni",
+            "planeAxis": "Düzlem ekseni",
+            "normalHalfCone": "Salınım 1 (rad)",
+            "planeHalfCone": "Salınım 2 (rad)",
+            "twistMin": "Min. burulma (rad)",
+            "twistMax": "Maks. burulma (rad)"
+          }
+        },
+        "ragdoll": {
+          "mode": "Başlangıç modu",
+          "strength": "Kas gücü",
+          "hold": "Tutma"
+        },
+        "partControl": {
+          "strength": "Kas gücü",
+          "blend": "Fizik payı"
+        },
+        "recover": {
+          "seconds": "Kalkma süresi (sn)"
+        },
+        "budget": {
+          "ragdolls": "Aynı anda ragdoll sayısı"
+        }
       }
     },
     "values": {
@@ -5437,6 +5475,36 @@
           "patchBuilder": "Yamalar",
           "uvAtlas": "Spektral atlas",
           "xAtlas": "Haritalar (xAtlas)"
+        }
+      },
+      "ragdoll": {
+        "ragdoll": {
+          "mode": {
+            "animated": "Animasyonlu",
+            "active": "Etkin",
+            "limp": "Gevşek"
+          }
+        },
+        "part": {
+          "role": {
+            "pelvis": "Kalça",
+            "spine": "Omurga",
+            "chest": "Göğüs",
+            "neck": "Boyun",
+            "head": "Baş",
+            "upperArm": "Üst kol",
+            "lowerArm": "Ön kol",
+            "hand": "El",
+            "thigh": "Uyluk",
+            "calf": "Baldır",
+            "foot": "Ayak",
+            "other": "Diğer"
+          },
+          "side": {
+            "0": "Orta",
+            "1": "Sağ",
+            "-1": "Sol"
+          }
         }
       }
     },
@@ -6210,6 +6278,44 @@
         "heterogeneousVolumesCLODOn": "Önce “Sürekli detay seviyesi” seçeneğini açın (Render › Efektler).",
         "lightingCacheOn": "Önce “Aydınlatma önbelleği” alanında 1 ya da 2 seçin (Render › Efektler).",
         "fogInscatteringNot0": "Önce “Sis içinde saçılım” alanında 1 ya da 2 seçin (Render › Efektler)."
+      }
+    },
+    "ragdoll": {
+      "part": {
+        "bone": "Bu parçanın hareket ettirdiği kemik, iskeletteki sırasına göre: her kemik için tek bir parça.",
+        "parent": "Bu parçanın bağlı olduğu parça, sırasına göre; her zaman ondan önce gelir; kök için −1, yani ilk parça (genellikle kalça).",
+        "role": "Parçanın vücuttaki rolü: refleksler kalçayı, kafayı, elleri ve ayakları bununla bulur.",
+        "side": "Vücudun tarafı: sol, sağ veya orta. Refleksler hangi eli veya ayağı oynatacaklarını bununla bilir.",
+        "center": "Kapsülün merkezi, metre cinsinden, dinlenme halindeki kemiğinin çerçevesinde.",
+        "rotation": "Kapsülün dinlenme halindeki kemiğinin çerçevesindeki yönelimi, dörtlü sayı (x, y, z, w) olarak: ekseni, döndürülmüş y eksenidir.",
+        "radius": "Kapsülün yarıçapı, metre cinsinden: fiziğin dokunduğu uzvun kalınlığı.",
+        "halfHeight": "Kapsülün silindir kısmının yarısı kadar uzunluk, yuvarlak uçları hariç, metre cinsinden; 0 ise küre yapar.",
+        "mass": "Parçanın kütlesi, kilogram cinsinden. Motor, her zincir boyunca kütleleri toplamlarını koruyarak eşitler; böylece eklemler kararlı olur.",
+        "joint": "Parçayı üst parçasına bağlayan eklem (salınım ve burulma); kökün ekleminden hiçbir şey okunmaz.",
+        "jointFields": {
+          "position": "Eklemin nerede durduğu, metre cinsinden, dinlenme halindeki kemiğin çerçevesinde: genellikle kemiğin başlangıcı.",
+          "twistAxis": "Parçanın kendi etrafında döndüğü, uzunluğu 1 olan eksen; dinlenme halindeki kemiğinin çerçevesinde.",
+          "planeAxis": "Burulma eksenine dik, uzunluğu 1 olan eksen; salınım konisini yönlendirir.",
+          "normalHalfCone": "Burulma ekseninin düzlem eksenine doğru ne kadar eğilebileceği, radyan cinsinden: bu yöndeki koninin açıklığının yarısı.",
+          "planeHalfCone": "Burulma ekseninin diğer yöne, iki eksene de dik olarak ne kadar eğilebileceği, radyan cinsinden.",
+          "twistMin": "Burulma ekseni etrafında izin verilen en küçük burulma, radyan cinsinden.",
+          "twistMax": "Burulma ekseni etrafında izin verilen en büyük burulma, radyan cinsinden; hiçbir zaman minimumun altında olmaz."
+        }
+      },
+      "ragdoll": {
+        "mode": "Oyun başladığında vücut nasıl hareket eder: “Animasyonlu” animasyonu izler ve karşılaştığı şeyi iter; “Etkin” kasları sayesinde animasyona doğru çekilir ve darbelere tepki verir; “Gevşek” bez bebek gibi düşer.",
+        "strength": "Tüm kasların aynı anda gücü; her parçanın kendi gücünün katı: yükseldikçe vücut “Etkin” modda darbelere daha iyi dayanır.",
+        "hold": "“Etkin” modda parçalar dünyada animasyonun yerinde ne kadar sıkı tutulur: 1 animasyon gibi dik durur, 0 kasları serbest bırakır; kaslar biçimi korur ama dengeyi korumaz."
+      },
+      "partControl": {
+        "strength": "“Etkin” modda bir parçanın kası: eklemindeki motorun animasyonlu duruşa doğru gücü (1 uzvu kendi ağırlığının üç katına karşı gerer); 0 sarkmasına izin verir.",
+        "blend": "Parçanın simülasyonunun ne kadarı çizilir: 0 yalnızca animasyon, 1 yalnızca fiziksel gövdesi. “Etkin” modda 0’daki bir parça animasyonu izler ve alt parçalarını tutar."
+      },
+      "recover": {
+        "seconds": "Karakter kalktığında, çizilen duruşun animasyona yumuşakça geri dönmesi için geçen süre, saniye cinsinden."
+      },
+      "budget": {
+        "ragdolls": "Aynı anda simüle edilen ragdoll sayısı: bu sayı aşılırsa kameraya en uzak olanlar bırakılır (“Etkin” olan animasyonu izler, “Gevşek” olan uyur); simülasyon menzilinin dışındakiler de öyle."
       }
     }
   }

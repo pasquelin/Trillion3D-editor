@@ -12,8 +12,8 @@ import { createKeyedHistory } from '@/core/historySteps'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { i18n } from '@/i18n/i18n'
 import { withAxisLock, type AxisLock } from '@/model/axisLocks'
-import { actorsById } from '@/model/hierarchy'
-import type { Level } from '@/model/level'
+import { actorById, actorsById } from '@/model/hierarchy'
+import type { ActorOf, Level } from '@/model/level'
 import { writeLog } from '@/stores/editor'
 import { noProject } from '@/stores/project'
 
@@ -307,6 +307,14 @@ export function requireLevel(): Level {
   const level = get().level
   if (!level) throw new Error('No scene is open; call level.open')
   return level
+}
+
+/** The model actor `id` of the open level; throws naming what it is otherwise. */
+export function requireModelActor(id: string): ActorOf<'model'> {
+  const actor = actorById(requireLevel(), id)
+  if (!actor) throw new Error(`No actor with id ${id}`)
+  if (actor.kind !== 'model') throw new Error(`${actor.name} is a ${actor.kind}, not a model`)
+  return actor
 }
 
 /**

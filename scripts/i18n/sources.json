@@ -553,6 +553,7 @@
    },
    "model": {
     "setAnimation": "b44f26",
+    "setRagdoll": "694e6c",
     "listClips": "093872",
     "listImages": "5b2443",
     "open": "64bd2f",
@@ -10213,6 +10214,44 @@
      "spatiallyLoaded": "ce764f",
      "cellSize": "64a267",
      "loadingRange": "bc9404"
+    },
+    "ragdoll": {
+     "part": {
+      "bone": "b1e013",
+      "parent": "d05a04",
+      "role": "7fee30",
+      "side": "ee8536",
+      "center": "7a345a",
+      "rotation": "e80ed4",
+      "radius": "de5b54",
+      "halfHeight": "bb433c",
+      "mass": "c9bd54",
+      "joint": "ea828f",
+      "jointFields": {
+       "position": "f6d4ad",
+       "twistAxis": "844966",
+       "planeAxis": "3cfd8a",
+       "normalHalfCone": "911735",
+       "planeHalfCone": "d96599",
+       "twistMin": "7bd8e6",
+       "twistMax": "4d77d3"
+      }
+     },
+     "ragdoll": {
+      "mode": "dfbd9e",
+      "strength": "8d37d8",
+      "hold": "a29070"
+     },
+     "partControl": {
+      "strength": "e9917f",
+      "blend": "550c1b"
+     },
+     "recover": {
+      "seconds": "cd26e4"
+     },
+     "budget": {
+      "ragdolls": "65f82c"
+     }
     }
    },
    "values": {
@@ -10664,6 +10703,36 @@
       "patchBuilder": "f2b93d",
       "uvAtlas": "049402",
       "xAtlas": "ac7d34"
+     }
+    },
+    "ragdoll": {
+     "ragdoll": {
+      "mode": {
+       "animated": "135c0b",
+       "active": "95b5cf",
+       "limp": "92a714"
+      }
+     },
+     "part": {
+      "role": {
+       "pelvis": "cc760a",
+       "spine": "f07f0c",
+       "chest": "21d1d3",
+       "neck": "9b7fae",
+       "head": "2e6042",
+       "upperArm": "90c2f9",
+       "lowerArm": "ce732a",
+       "hand": "ef96be",
+       "thigh": "eb4244",
+       "calf": "aec7ec",
+       "foot": "09eb72",
+       "other": "3412a3"
+      },
+      "side": {
+       "0": "086103",
+       "1": "569b02",
+       "-1": "cfc509"
+      }
      }
     }
    },
@@ -11437,6 +11506,44 @@
      "heterogeneousVolumesCLODOn": "bca18f",
      "lightingCacheOn": "422a71",
      "fogInscatteringNot0": "666aae"
+    }
+   },
+   "ragdoll": {
+    "part": {
+     "bone": "e706cd",
+     "parent": "c049c3",
+     "role": "1b1b81",
+     "side": "573cd1",
+     "center": "c3f579",
+     "rotation": "123317",
+     "radius": "968ab2",
+     "halfHeight": "3cb742",
+     "mass": "d242d5",
+     "joint": "306a17",
+     "jointFields": {
+      "position": "4db08e",
+      "twistAxis": "0efe85",
+      "planeAxis": "2755cb",
+      "normalHalfCone": "fc569e",
+      "planeHalfCone": "473f8b",
+      "twistMin": "2ef3f6",
+      "twistMax": "ca7502"
+     }
+    },
+    "ragdoll": {
+     "mode": "f9c124",
+     "strength": "770b9a",
+     "hold": "f787e2"
+    },
+    "partControl": {
+     "strength": "4957ca",
+     "blend": "15feaa"
+    },
+    "recover": {
+     "seconds": "7906ee"
+    },
+    "budget": {
+     "ragdolls": "a34212"
     }
    }
   },
@@ -15894,6 +16001,14 @@
     "deleteFolderHint": "af85d3",
     "rename": "19bbeb",
     "renameHint": "9ee339"
+   }
+  },
+  "ragdoll": {
+   "actor": {
+    "title": "713d26",
+    "description": "c33470",
+    "on": "a6d570",
+    "onHint": "a805cc"
    }
   },
   "animation": {

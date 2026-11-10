@@ -550,6 +550,7 @@
     },
     "model": {
       "setAnimation": "Chỉnh hoạt ảnh của một mô hình",
+      "setRagdoll": "Chỉnh ragdoll của một mô hình",
       "listClips": "Liệt kê các clip của một mô hình",
       "listImages": "Liệt kê các hình ảnh của một mô hình",
       "open": "Mở một mô hình",

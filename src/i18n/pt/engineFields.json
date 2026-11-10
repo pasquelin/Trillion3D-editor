@@ -4986,6 +4986,44 @@
         "spatiallyLoaded": "Carregada por zonas",
         "cellSize": "Tamanho das células (m)",
         "loadingRange": "Alcance (m)"
+      },
+      "ragdoll": {
+        "part": {
+          "bone": "Osso",
+          "parent": "Parte pai",
+          "role": "Papel",
+          "side": "Lado",
+          "center": "Centro (m)",
+          "rotation": "Orientação",
+          "radius": "Raio (m)",
+          "halfHeight": "Meia altura (m)",
+          "mass": "Massa (kg)",
+          "joint": "Articulação",
+          "jointFields": {
+            "position": "Posição (m)",
+            "twistAxis": "Eixo de torção",
+            "planeAxis": "Eixo do plano",
+            "normalHalfCone": "Oscilação 1 (rad)",
+            "planeHalfCone": "Oscilação 2 (rad)",
+            "twistMin": "Torção mín. (rad)",
+            "twistMax": "Torção máx. (rad)"
+          }
+        },
+        "ragdoll": {
+          "mode": "Modo ao iniciar",
+          "strength": "Força muscular",
+          "hold": "Manter"
+        },
+        "partControl": {
+          "strength": "Força muscular",
+          "blend": "Parte física"
+        },
+        "recover": {
+          "seconds": "Tempo de levantamento (s)"
+        },
+        "budget": {
+          "ragdolls": "Ragdolls simultâneos"
+        }
       }
     },
     "values": {
@@ -5437,6 +5475,36 @@
           "patchBuilder": "Peças",
           "uvAtlas": "Atlas espectral",
           "xAtlas": "Cartas (xAtlas)"
+        }
+      },
+      "ragdoll": {
+        "ragdoll": {
+          "mode": {
+            "animated": "Animado",
+            "active": "Ativo",
+            "limp": "Inerte"
+          }
+        },
+        "part": {
+          "role": {
+            "pelvis": "Quadril",
+            "spine": "Coluna",
+            "chest": "Tórax",
+            "neck": "Pescoço",
+            "head": "Cabeça",
+            "upperArm": "Braço",
+            "lowerArm": "Antebraço",
+            "hand": "Mão",
+            "thigh": "Coxa",
+            "calf": "Panturrilha",
+            "foot": "Pé",
+            "other": "Outro"
+          },
+          "side": {
+            "0": "Centro",
+            "1": "Direita",
+            "-1": "Esquerda"
+          }
         }
       }
     },
@@ -6210,6 +6278,44 @@
         "heterogeneousVolumesCLODOn": "Ative primeiro “Nível de detalhe contínuo” (Renderização › Efeitos).",
         "lightingCacheOn": "Escolha primeiro 1 ou 2 em “Cache de iluminação” (Renderização › Efeitos).",
         "fogInscatteringNot0": "Escolha primeiro 1 ou 2 em “Dispersão na névoa” (Renderização › Efeitos)."
+      }
+    },
+    "ragdoll": {
+      "part": {
+        "bone": "O osso que esta parte move, pela sua posição no esqueleto: uma parte por osso.",
+        "parent": "A parte à qual ela está presa, pela sua posição, sempre antes dela; −1 para a raiz, a primeira parte (geralmente o quadril).",
+        "role": "O que a parte é no corpo: os reflexos encontram por ela o quadril, a cabeça, as mãos e os pés.",
+        "side": "O lado do corpo: esquerdo, direito ou centro. Os reflexos usam isso para saber qual mão ou qual pé mover.",
+        "center": "O centro da cápsula, em metros, no referencial do seu osso em repouso.",
+        "rotation": "A orientação da cápsula no referencial do seu osso em repouso, como quatérnio (x, y, z, w): o seu eixo é o eixo y girado.",
+        "radius": "O raio da cápsula, em metros: a espessura do membro que a física toca.",
+        "halfHeight": "Metade do comprimento do cilindro da cápsula, sem as extremidades arredondadas, em metros; 0 a transforma em esfera.",
+        "mass": "A massa da parte, em quilogramas. O motor iguala as massas ao longo de cada cadeia, mantendo a soma, para articulações estáveis.",
+        "joint": "A articulação que prende a parte à sua parte pai (oscilação e torção); a da raiz não é lida por ninguém.",
+        "jointFields": {
+          "position": "Onde fica a articulação, em metros, no referencial do osso em repouso: geralmente a origem do osso.",
+          "twistAxis": "O eixo de comprimento 1 em torno do qual a parte gira sobre si mesma, no referencial do seu osso em repouso.",
+          "planeAxis": "Um eixo de comprimento 1, perpendicular ao eixo de torção, que orienta o cone de oscilação.",
+          "normalHalfCone": "Quanto o eixo de torção pode inclinar em direção ao eixo do plano, em radianos: metade da abertura do cone nesse sentido.",
+          "planeHalfCone": "Quanto o eixo de torção pode inclinar no outro sentido, perpendicular aos dois eixos, em radianos.",
+          "twistMin": "A menor torção permitida em torno do eixo de torção, em radianos.",
+          "twistMax": "A maior torção permitida em torno do eixo de torção, em radianos; nunca abaixo do mínimo."
+        }
+      },
+      "ragdoll": {
+        "mode": "Como o corpo se move quando o jogo começa: “Animado” segue a animação e empurra o que encontra; “Ativo” é puxado para a animação pelos seus músculos e reage aos golpes; “Inerte” cai como um boneco de pano.",
+        "strength": "A força de todos os músculos de uma vez, um múltiplo da força de cada parte: quanto maior, melhor o corpo resiste aos golpes em “Ativo”.",
+        "hold": "Em “Ativo”, com que firmeza as partes são seguras no lugar que a animação lhes dá no mundo: 1 fica em pé como animado, 0 deixa os músculos agirem, que mantêm a forma, mas não o equilíbrio."
+      },
+      "partControl": {
+        "strength": "O músculo de uma parte em “Ativo”: o motor da sua articulação em direção à pose animada (1 mantém o membro esticado contra três vezes o seu peso); 0 deixa pender.",
+        "blend": "Quanto da simulação de uma parte é desenhado: 0 só a animação, 1 só o seu corpo físico. Em “Ativo”, uma parte em 0 segue a animação e segura os seus filhos."
+      },
+      "recover": {
+        "seconds": "O tempo, em segundos, que a pose desenhada leva para voltar suavemente à animação quando o personagem se levanta."
+      },
+      "budget": {
+        "ragdolls": "Quantos ragdolls são simulados ao mesmo tempo: acima disso, os mais distantes da câmera são soltos (um “Ativo” segue a animação, um “Inerte” adormece), assim como os que estão fora do alcance da simulação."
       }
     }
   }
