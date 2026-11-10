@@ -7,7 +7,12 @@ import { EDITOR_ACTIONS } from '@/features/editor/actions'
 import { useFrontDocument } from '@/features/shell/documents'
 import { TERRAIN_ACTIONS } from '@/features/landscape/actions'
 import { litTool, useLandscapeStore } from '@/features/landscape/landscapeStore'
+import { emptyLevel } from '@/model/factory'
+import type { TerrainEditLayer } from '@/model/world'
+import { addWorldLayer } from '@/model/worldEdits'
+import { reliefLayer, terrainEditLayer } from '@/shared/domain/world'
 import { useEditorStore } from '@/stores/editor'
+import { openLevel, useLevelStore } from '@/stores/level'
 import { sectionShown, useToolSections } from '@/stores/toolSections'
 import { runViewportTool } from './runViewportTool'
 import { ViewportModeControl } from './snap/ViewportModeControl'
@@ -21,12 +26,28 @@ beforeAll(() => {
   registerActions([...TERRAIN_ACTIONS, ...EDITOR_ACTIONS])
 })
 
+/** A level of one terrain holding `edits`: what the Paint tools work on, or are greyed without. */
+const terrainLevel = (edits: TerrainEditLayer[]) =>
+  addWorldLayer(emptyLevel('Main'), reliefLayer({ assetId: 'h.exr' }, { id: 't1', edits }))
+
+/** Every store a case changes, as the suite found it: no case leans on the one run before. */
+const FOUND = {
+  editor: useEditorStore.getState(),
+  landscape: useLandscapeStore.getState(),
+  sections: useToolSections.getState(),
+  front: useFrontDocument.getState(),
+  level: useLevelStore.getState(),
+}
+
 // A scene's tab in front: the one that offers Landscape.
 beforeEach(() => useFrontDocument.setState({ id: 'level' }))
 
 afterEach(() => {
-  useEditorStore.setState({ mode: 'select' })
-  useLandscapeStore.setState({ sculptMode: false, panelTool: null })
+  useEditorStore.setState(FOUND.editor, true)
+  useLandscapeStore.setState(FOUND.landscape, true)
+  useToolSections.setState(FOUND.sections, true)
+  useFrontDocument.setState(FOUND.front, true)
+  useLevelStore.setState(FOUND.level, true)
 })
 
 describe('a landscape tool of the column', () => {
@@ -116,6 +137,7 @@ describe('the Landscape column in sections', () => {
   // Sculpt › Raise in hand, Select, then Landscape › Paint from the menu: the next drag paints,
   // never sculpts with a tool the column hides.
   it('arms the first tool of a section chosen that hides the tool in hand', async () => {
+    openLevel('Scenes/Main.scene.json', terrainLevel([terrainEditLayer({ id: 'e1' })]))
     await runAction('terrain.setBrush', { tool: 'raise', active: true }, 'mcp')
     await runAction('editor.setMode', { mode: 'select' }, 'ui')
     render(<ViewportToolbar />)
@@ -124,10 +146,60 @@ describe('the Landscape column in sections', () => {
 
     expect(litTool(useLandscapeStore.getState())).toBe('paint')
     expect(sectionShown('landscape')(useToolSections.getState())).toBe('paint')
+    const paint = screen.getByRole('button', { name: /^Peindre le masque/ })
+    // Greyed through `aria-disabled` (`ToolButton`), so its tip still says why.
+    expect(paint).not.toHaveAttribute('aria-disabled')
+    expect(paint).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  // No edit layer to write into: Paint mask is greyed, so Paint ground comes to hand.
+  it('arms the first tool of the section the column does not grey', async () => {
+    openLevel('Scenes/Main.scene.json', terrainLevel([]))
+    await runAction('terrain.setBrush', { tool: 'raise', active: true }, 'mcp')
+    render(<ViewportToolbar />)
+
+    await act(() => runAction('editor.setMode', { mode: 'landscape', section: 'paint' }, 'ui'))
+
+    expect(litTool(useLandscapeStore.getState())).toBe('paintGround')
     expect(screen.getByRole('button', { name: /^Peindre le masque/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: /^Peindre le sol/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
+  })
+
+  // No terrain: every Paint tool is greyed, and Raise does not stay in hand behind them.
+  it('puts the tool in hand down when the column greys every tool of the section', async () => {
+    await runAction('terrain.setBrush', { tool: 'raise', active: true }, 'mcp')
+    render(<ViewportToolbar />)
+
+    await act(() => runAction('editor.setMode', { mode: 'landscape', section: 'paint' }, 'ui'))
+
+    expect(litTool(useLandscapeStore.getState())).toBeNull()
+    expect(screen.getByRole('button', { name: /^Sélectionner/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  // A part of the agent's call: never a click of the person's in the Undo History or the log.
+  it('arms the tool as asked by whoever chose the section', async () => {
+    openLevel('Scenes/Main.scene.json', terrainLevel([terrainEditLayer({ id: 'e1' })]))
+    await runAction('terrain.setBrush', { tool: 'raise', active: true }, 'mcp')
+    const sources: string[] = []
+    const stop = onAction(({ name, source }) => {
+      if (name === 'terrain.setBrush') sources.push(source)
+    })
+
+    await runAction('editor.setMode', { mode: 'landscape', section: 'paint' }, 'mcp')
+    await settled()
+    stop()
+
+    expect(litTool(useLandscapeStore.getState())).toBe('paint')
+    expect(sources).toEqual(['mcp'])
   })
 
   it('leaves in hand a tool the section holds, and Select in every section', async () => {

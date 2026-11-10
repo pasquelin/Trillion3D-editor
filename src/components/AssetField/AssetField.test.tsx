@@ -51,7 +51,10 @@ function Field(props: Given) {
 function renderField(props: Given) {
   const onChange = vi.fn()
   const view = render(<Field onChange={onChange} {...props} />)
-  return { onChange, box: screen.getByRole('combobox', { name: 'Texture' }), ...view }
+  // The field's whole row, which a drop lands on.
+  const row = view.container.firstElementChild
+  if (!row) throw new Error('the field drew nothing')
+  return { onChange, box: screen.getByRole('combobox', { name: 'Texture' }), row, ...view }
 }
 
 beforeEach(() => {
@@ -342,18 +345,18 @@ describe('the buttons of the asset field', () => {
 
 describe('a drop on the asset field', () => {
   it('takes an asset dragged onto the row', async () => {
-    const { container, onChange } = renderField({ value: null, files: WITH_DROPPED })
+    const { row, onChange } = renderField({ value: null, files: WITH_DROPPED })
 
-    fireEvent.drop(container.firstElementChild as Element, { dataTransfer: dragging('texture') })
+    fireEvent.drop(row, { dataTransfer: dragging('texture') })
 
     await waitFor(() => expect(onChange).toHaveBeenCalledWith(DROPPED.id))
   })
 
   // A host listing its own files — a material type, a section's clips — offers those alone.
   it('takes no file its host does not offer', async () => {
-    const { container, onChange } = renderField({ value: null })
+    const { row, onChange } = renderField({ value: null })
 
-    fireEvent.drop(container.firstElementChild as Element, { dataTransfer: dragging('texture') })
+    fireEvent.drop(row, { dataTransfer: dragging('texture') })
     // The drop lands once its asset is read: given the time the one taken above lands in.
     await new Promise(resolve => setTimeout(resolve, 20))
 
@@ -368,9 +371,7 @@ describe('a drop on the asset field', () => {
       files: undefined,
       only: { key: 'test:jpeg', keep: path => path.endsWith('.jpg') },
     })
-    fireEvent.drop(jpegs.container.firstElementChild as Element, {
-      dataTransfer: dragging('texture'),
-    })
+    fireEvent.drop(jpegs.row, { dataTransfer: dragging('texture') })
     await new Promise(resolve => setTimeout(resolve, 20))
     expect(jpegs.onChange).not.toHaveBeenCalled()
     jpegs.unmount()
@@ -380,9 +381,7 @@ describe('a drop on the asset field', () => {
       files: undefined,
       only: { key: 'test:png', keep: path => path.endsWith('.png') },
     })
-    fireEvent.drop(pngs.container.firstElementChild as Element, {
-      dataTransfer: dragging('texture'),
-    })
+    fireEvent.drop(pngs.row, { dataTransfer: dragging('texture') })
     await waitFor(() => expect(pngs.onChange).toHaveBeenCalledWith(DROPPED.id))
   })
 

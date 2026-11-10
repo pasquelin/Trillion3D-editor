@@ -4,7 +4,7 @@ import { inBatches } from '@shared/collections'
 import { eachJsonString } from '@shared/text'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { isInTrash } from '@/features/content/fileOps'
-import { NATIVE_FOLDER } from '@/model/compiledModel'
+import { isCompiledManifest, isInCompiledCache, modelFolderOfManifest } from '@/model/compiledModel'
 import { assetKindOf, LEGACY_PROJECT_FILE, PROJECT_FILE, type AssetKind } from '@/model/project'
 import { fileRevision, isWatchedFileSystem } from '@/stores/project'
 import type { FileEntry, FileSystem } from '@/vfs/types'
@@ -43,13 +43,13 @@ export type ReferenceIndex = {
 
 const inTrashOrIndex = (path: string): boolean => isInTrash(path) || isUnder(path, INDEX_FOLDER)
 
-/** The folder a `<model>/native/<cache>/manifest.json` belongs to, or null. */
-function modelFolderOf(path: string): string | null {
-  const parts = path.split('/')
-  const native = parts.length - 3
-  if (native < 1 || parts[native] !== NATIVE_FOLDER || parts.at(-1) !== 'manifest.json') return null
-  return parts.slice(0, native).join('/')
-}
+/**
+ * The model folder a compiled manifest stands for, or null for any other file: compiledModel's
+ * rule, the file field's, so a model weighs what the field shows — in a compiled cache only, as a
+ * scene's models are read (`namedModels`), since any file may be called manifest.json.
+ */
+const modelFolderOf = (path: string): string | null =>
+  isInCompiledCache(path) && isCompiledManifest(path) ? modelFolderOfManifest(path) : null
 
 export function projectAssets(entries: readonly FileEntry[]): ProjectAssets {
   const files = new Map<string, FileEntry>()

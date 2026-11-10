@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { mdiBrush, mdiCursorDefaultOutline, mdiEraser, mdiPencil } from '@mdi/js'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { sectionShown, showSection, showToolSection, useToolSections } from '@/stores/toolSections'
+import {
+  sectionShown,
+  showSection,
+  showToolSection,
+  toolOfSection,
+  useToolSections,
+} from '@/stores/toolSections'
 import { sectionTools, type SectionedTool } from './toolSections'
 
 // A made-up column, as a model editor's Sculpt and Skeleton sections would fill one.
@@ -54,6 +60,29 @@ describe('the section a mode shows', () => {
     // A tool of no section (Select) leaves it alone.
     showToolSection('landscape', 'select')
     expect(landscapeShown()).toBe('paint')
+  })
+})
+
+describe('the tool a section shown puts in hand', () => {
+  const none = () => false
+
+  it('is its first tool, when the tool held is one of another section', () => {
+    expect(toolOfSection('landscape', 'paint', 'raise', none)).toBe('paint')
+  })
+
+  it('is none when the tool held is one of the section, or of none', () => {
+    expect(toolOfSection('landscape', 'sculpt', 'raise', none)).toBeUndefined()
+    expect(toolOfSection('landscape', 'paint', 'select', none)).toBeUndefined()
+  })
+
+  // Raise in hand, a terrain with no edit layer: Paint mask is greyed, Paint ground is not.
+  it('skips a tool the column greys', () => {
+    expect(toolOfSection('landscape', 'paint', 'raise', id => id === 'paint')).toBe('paintGround')
+  })
+
+  // No terrain at all: every Paint tool is greyed, and nothing the column greys stays in hand.
+  it('is Select, which puts the tool down, when the column greys every tool of the section', () => {
+    expect(toolOfSection('landscape', 'paint', 'raise', () => true)).toBe('select')
   })
 })
 

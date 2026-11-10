@@ -55,13 +55,21 @@ export function showToolSection(mode: EditorMode, tool: string): void {
 }
 
 /**
- * The other way round: the tool a section brought forward must put in hand — its first that arms
- * rather than acts — when the tool held is one of another section; none when it is one of this
+ * The other way round: the tool a section brought forward must put in hand when the tool held is
+ * one of another section — its first that arms rather than acts and that the column does not grey
+ * (`greyed`, the column's own rule), else Select, which puts every tool of the mode down: a drag
+ * never works with a tool the column hides or greys. None when the tool held is one of this
  * section, or of none (Select stays in hand in every section).
  */
-export function toolOfSection(mode: EditorMode, section: string, held: string): string | undefined {
+export function toolOfSection(
+  mode: EditorMode,
+  section: string,
+  held: string,
+  greyed: (tool: string) => boolean,
+): string | undefined {
   const tools = MODE_SECTIONS[mode]?.tools ?? []
   const holding = tools.find(tool => tool.id === held)?.section
   if (holding === undefined || holding === section) return undefined
-  return tools.find(tool => tool.section === section && !tool.acts)?.id
+  const armable = tools.find(tool => tool.section === section && !tool.acts && !greyed(tool.id))
+  return armable?.id ?? 'select'
 }

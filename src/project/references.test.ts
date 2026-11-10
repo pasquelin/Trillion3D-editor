@@ -162,4 +162,14 @@ describe('what an asset weighs', () => {
     expect(assetBytes(assets, 'Images/brick.png')).toBe(PIXELS.length)
     expect(assetBytes(assets, 'Images/missing.png')).toBe(0)
   })
+
+  // Any file may be called manifest.json: only one in a compiled cache makes its folder a model.
+  it('weighs a manifest outside a compiled cache as the file it is', async () => {
+    const fs = project()
+    await fs.write('Data/manifest.json', '{}')
+    const assets = await projectAssetsNow(fs)
+
+    expect(assets.models).toEqual(['Models/Hero'])
+    expect(assetBytes(assets, 'Data/manifest.json')).toBe(2)
+  })
 })
