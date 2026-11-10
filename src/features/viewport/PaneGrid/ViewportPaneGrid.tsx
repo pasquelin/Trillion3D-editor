@@ -6,6 +6,8 @@ export type ViewportPaneGridProps = {
   /** The cameras of the scene, so a pane can be locked onto one. */
   cameras: readonly SceneCamera[]
   onView: (pane: number, view: PaneView) => void
+  /** Where the snap bar over the views ends, CSS pixels down: the two top names start under it. */
+  under?: number
 }
 
 /**
@@ -30,7 +32,7 @@ export function ViewportPaneGutters() {
  * rectangles: an editor that cannot say which one is the top view — nor let one say so — is an
  * editor one has to turn a camera in to find out.
  */
-export function ViewportPaneGrid({ views, cameras, onView }: ViewportPaneGridProps) {
+export function ViewportPaneGrid({ views, cameras, onView, under }: ViewportPaneGridProps) {
   return (
     <div className="pointer-events-none absolute inset-0">
       <div className="absolute inset-0 grid grid-cols-2 grid-rows-2">
@@ -39,7 +41,16 @@ export function ViewportPaneGrid({ views, cameras, onView }: ViewportPaneGridPro
           // label in that corner is a label behind the toolbar.
           // `items-start` as well as `justify-end`: a flex child stretches by default, and the
           // label came out as a black column with one letter per line.
-          <div key={pane} className="flex min-w-0 items-start justify-end p-1.5">
+          <div
+            key={pane}
+            className="flex min-w-0 items-start justify-end p-1.5"
+            // Under the snap bar, which stands over the top two views, with the cell's own gap.
+            style={
+              pane < 2 && under !== undefined
+                ? { paddingTop: `calc(${under}px + 0.375rem)` }
+                : undefined
+            }
+          >
             <ViewportPaneGridMenu
               view={views[pane] ?? 'free'}
               cameras={cameras}
