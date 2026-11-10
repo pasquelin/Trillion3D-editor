@@ -18,12 +18,14 @@ export function readStoredJson(key: string): unknown {
   return raw === null ? undefined : parsedJson(raw)
 }
 
-/** Writes `value`, or removes the key for `null`. */
-export function writeStored(key: string, value: string | null): void {
+/** Writes `value`, or removes the key for `null`; false when the browser refused (full, blocked). */
+export function writeStored(key: string, value: string | null): boolean {
   try {
     if (value === null) localStorage.removeItem(key)
     else localStorage.setItem(key, value)
+    return true
   } catch {
     // Refused: kept for this visit only.
+    return false
   }
 }

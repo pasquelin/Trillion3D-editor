@@ -12,7 +12,7 @@ import { isDuplicateInputMapId, projectInputMaps } from './projectInputMaps'
 export const inputMapDocuments = createFileDocuments<InputMap>({
   parse: inputMapOf,
   afterSave: async (_path, map) =>
-    isDuplicateInputMapId(await projectInputMaps(), map.id)
+    isDuplicateInputMapId((await projectInputMaps()).maps, map.id)
       ? i18n.t('game.inputMap.duplicateId', { id: map.id })
       : null,
 })

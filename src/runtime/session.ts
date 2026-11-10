@@ -1,8 +1,8 @@
-import type { ActorHandle, Game, GameData, SpawnOptions, Ui, Vec3 } from '@game'
+import type { ActorHandle, Game, GameData, SavedData, SpawnOptions, Ui, Vec3 } from '@game'
 import type { Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { at, meshActor, uniqueName } from '@/model/factory'
-import type { Actor, ActorOf, Level } from '@/model/level'
+import type { Actor, ActorOf } from '@/model/level'
 import type { ProjectAudio } from '@/model/sound'
 import { createActorHandle, type ActorCore, type ActorWorld } from './actors'
 import { createPendingPushes, makeBody } from './bodies'
@@ -17,6 +17,7 @@ import { makeJoints } from './joints'
 import { createPost } from './post'
 import { createLevelSky } from './sky/levelSky'
 import type { ScriptSource } from './contract'
+import type { PlayedLevel } from './gameSettings'
 import { createGameApi } from './gameApi'
 import type { GameInput } from './input'
 import { createLevelSync } from './levelSync'
@@ -56,8 +57,14 @@ export type SessionHost = {
   data: GameData
   /** Project Settings › Audio: the sound classes' volumes and concurrency. */
   audio?: ProjectAudio
+  /** `game.saved`: the game's, for every scene and visit (`gameSave.ts`). */
+  saved: SavedData
   /** A script asked for the level from the start; the game does it between two frames. */
   restart(): void
+  /** A script or a trigger asked for another scene (`game.loadScene`); between two frames too. */
+  loadScene(scene: string, start?: string): void
+  /** `game.newGame()`: the saved values forgotten, the start scene. */
+  newGame(): void
   /** The game's pause (`game.paused`), which the game holds over every run. */
   paused(): boolean
   pause(paused: boolean): void
@@ -82,7 +89,8 @@ const SPAWNED_MASS = 1
 
 const vec3 = (object: Object3D): Vec3 => [object.position.x, object.position.y, object.position.z]
 
-export async function startSession(host: SessionHost, level: Level): Promise<Session> {
+/** `level` as `playedLevel` settled it: the game mode its project gives it is in it already. */
+export async function startSession(host: SessionHost, level: PlayedLevel): Promise<Session> {
   const { engine, world, log } = host
   const { scene } = world
   const root = engine.object.group()
@@ -284,6 +292,9 @@ export async function startSession(host: SessionHost, level: Level): Promise<Ses
       alive().flatMap(core => (core.tags.includes(tag) ? (handles.get(core.id) ?? []) : [])),
     spawn,
     restart: host.restart,
+    loadScene: host.loadScene,
+    newGame: host.newGame,
+    saved: host.saved,
     paused: host.paused,
     pause: host.pause,
     sequence: name => cinematics?.find(name) ?? null,
@@ -367,7 +378,7 @@ export async function startSession(host: SessionHost, level: Level): Promise<Ses
     handleOf: object => handleOf(actorIdOf(object)),
   })
   // Before `onStart`: a script that sets an interface's text there finds it open.
-  host.gui.begin(level.settings.gui ?? [], {
+  host.gui.begin(level.settings.gui, {
     state: api.game.state,
     component: (entity, component, field) => {
       const core = cores.get(entity) ?? [...cores.values()].find(one => one.name === entity)

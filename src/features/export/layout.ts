@@ -7,6 +7,7 @@
  *   player/player.js  the game runtime (`pnpm player:build`)
  *   game/project.json, game/Scenes/…   the manifest, the project's files, scripts left out
  *   game/scripts/Scripts/X.js   each script, compiled
+ *   game/scenes.json  the scenes (`.scene.json`) `game.loadScene` finds and a visit resumes on
  *   game/gui.json     the interfaces (`.ui.json`) the game holds, which `game.ui.open` finds
  *   game/controls.json  the control maps (`.input.json`) the game reads its named actions from
  *   game/sequences.json  the Level Sequences (`.otio`) `game.sequence` and « play on start » find
@@ -25,10 +26,12 @@ export const GAME_DIR = 'game'
 export const GAME_MANIFEST = 'project.json'
 /**
  * The documents a game finds by asset kind, each kind's listed under `game/` as project paths: the
- * interfaces `game.ui.open` finds, the control maps it reads its named actions from, the Level
- * Sequences `game.sequence` and « play on start » find, what `game.data` reads.
+ * scenes `game.loadScene` finds, the interfaces `game.ui.open` finds, the control maps it reads its
+ * named actions from, the Level Sequences `game.sequence` and « play on start » find, what
+ * `game.data` reads.
  */
 export const DOCUMENT_INDEXES = {
+  level: 'scenes.json',
   gui: 'gui.json',
   inputMap: 'controls.json',
   levelSequence: 'sequences.json',

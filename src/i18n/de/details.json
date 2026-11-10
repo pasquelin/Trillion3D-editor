@@ -39,10 +39,29 @@
       "sceneLights": "Lichter",
       "background": "Farbe der Kulisse",
       "gravity": "Schwerkraft (m/s²)",
-      "player": "Spieler",
       "walkSpeed": "Gehgeschwindigkeit (m/s)",
       "jumpSpeed": "Sprung (m/s)",
       "jumps": "Anzahl der Sprünge",
+      "playerMode": "Spieler",
+      "playerModeHint": "Wie diese Szene gespielt wird: ein gehender Körper, aus dessen Augen man sieht, von hinten oder von oben, oder eine Maschine, die man lenkt oder fliegt.",
+      "playerModes": {
+        "firstPerson": "Erste Person",
+        "thirdPerson": "Dritte Person",
+        "topDown": "Draufsicht",
+        "vehicle": "Fahrzeug",
+        "aircraft": "Flugzeug"
+      },
+      "pawn": "Gesteuerter Akteur",
+      "pawnNone": "Keiner",
+      "pawnHint": "Das Mesh, das der Spieler lenkt oder fliegt. Seine Physik muss dynamisch sein, sonst bewegt er sich nicht.",
+      "gui": "Benutzeroberfläche",
+      "guiNone": "Keine",
+      "guiMany": "{{number}} Benutzeroberflächen",
+      "guiHint": "Die Benutzeroberfläche, die von Anfang an über dem Spiel liegt: ein HUD, ein Menü. Skripte öffnen weitere mit game.ui.open, und der Editor für Benutzeroberflächen legt mehrere übereinander.",
+      "controls": "Steuerung",
+      "controlsBuiltIn": "Standard",
+      "controlsHint": "Die Tastenbelegung des Spielers, aktiv zu Beginn, anstelle der eingebauten Tasten (WASD oder die Pfeiltasten, Leertaste zum Springen). Die anderen Belegungen im Ordner Controls bleiben für Skripte verfügbar.",
+      "inheritHint": "Solange die Szene keine wählt, gilt der Wert des Projekts (Abschnitt Projekt dieses Panels): Wird er hier geändert, wird er zu einem eigenen Wert dieser Szene, und ↺ gibt ihn an das Projekt zurück.",
       "killZ": "Fallgrenze (m)",
       "skyParts": {
         "atmosphere": "Atmosphäre",
@@ -336,6 +355,16 @@
     },
     "constraintNone": "Keiner",
     "constraintWorld": "Die Welt",
+    "changeScene": {
+      "title": "Szene wechseln",
+      "none": "Keine",
+      "scene": "Szene",
+      "sceneHint": "Die Szene, zu der der Spieler gebracht wird, wenn er dieses Volumen betritt, wie eine Tür in ein Haus. Keine: Das Volumen benachrichtigt nur Skripte.",
+      "start": "Ankunftspunkt",
+      "startMissing": "{{name}} (nicht gefunden)",
+      "namedStart": "Standard",
+      "startHint": "Der Spielerstart, an dem er in dieser Szene ankommt, anhand seiner Bezeichnung. Standard: der, den die Szene angibt, sonst der erste."
+    },
     "sixDofAxes": {
       "x": "Gleitet entlang X",
       "y": "Gleitet entlang Y",
@@ -526,6 +555,7 @@
       "buildRow": "HLOD der Szene",
       "buildRunning": "Eine Erzeugung läuft bereits: die Zeile unten am Bildschirm zeigt den Fortschritt.",
       "builtUpToDate": "Die HLOD sind aktuell. Ändern Sie eine Entfernung oder verschieben Sie ein Gebäude, um sie neu zu erzeugen."
-    }
+    },
+    "fileMissing": "{{name}} (nicht gefunden)"
   }
 }

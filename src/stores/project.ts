@@ -6,6 +6,7 @@ import { THUMBNAILS_FOLDER } from '@shared/domain/project'
 import { listeners } from '@/helpers/listeners'
 import { newId } from '@/model/factory'
 import { orElse } from '@shared/promises'
+import type { GameMode } from '@/model/gameMode'
 import { followSkyboxFolder, type Project } from '@/model/project'
 import { normalizePath, projectPathOf, type FileSystem, type StorageKind } from '@/vfs/types'
 
@@ -138,6 +139,12 @@ export async function takeBackUnlessOpen(files: FileSystem, path: string): Promi
 
 /** The open project's id, or none. */
 export const openProjectId = (): string | undefined => useProjectStore.getState().record?.id
+
+/** The open project's game mode: what each of its scenes plays where it holds none of its own. */
+export const openGameMode = (): GameMode | undefined => useProjectStore.getState().project?.game
+
+export const useOpenGameMode = (): GameMode | undefined =>
+  useProjectStore(state => state.project?.game)
 
 /**
  * What a failed read or write of a project's machine files answers instead: `none` — except long

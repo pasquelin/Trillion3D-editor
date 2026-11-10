@@ -8,6 +8,7 @@ import { basename, extname, joinPath, normalizePath, type FileSystem } from '@/v
 import { isCompiledManifest, isKeptOriginal } from './compiledModel'
 import { DATA_TABLE_EXTENSION } from './dataTable'
 import { FOLIAGE_TYPE_EXTENSION } from './foliageAsset'
+import { GameMode } from './gameMode'
 import { HLOD_LAYER_EXTENSION } from './hlodLayer'
 import { PHYSICS_ASSET_EXTENSION } from './physicsAsset'
 import { MATERIAL_EXTENSION } from './materialAsset'
@@ -105,6 +106,8 @@ export const Project = z.object({
   description: z.string(),
   /** The scene the game starts on. The key keeps its name: it is the file format. */
   startLevel: z.string(),
+  /** The Game mode panel's project part: what every scene plays with unless it says otherwise. */
+  game: GameMode.optional(),
   created: z.number(),
   /** The template it was made from, for the record. */
   template: z.string(),
@@ -113,7 +116,13 @@ export const Project = z.object({
   /** Project Settings > Compiler: default options of the model compiler (`COMPILER_OPTIONS_SCHEMA`). */
   compiler: z.record(z.string(), JsonValue).optional(),
   /** Project Settings > Editor. */
-  editor: z.object({ autosaveSeconds: z.number().min(0).optional() }).optional(),
+  editor: z
+    .object({
+      autosaveSeconds: z.number().min(0).optional(),
+      /** The scene the editor opens the project on; absent, the last one opened in this browser. */
+      startLevel: z.string().optional(),
+    })
+    .optional(),
   /** Project Settings > Audio: the sound classes, applied in the editor, in play and in the game. */
   audio: ProjectAudio.optional(),
 })

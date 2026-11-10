@@ -39,10 +39,29 @@
       "sceneLights": "Işıklar",
       "background": "Fon rengi",
       "gravity": "Yerçekimi (m/s²)",
-      "player": "Oyuncu",
       "walkSpeed": "Yürüme hızı (m/s)",
       "jumpSpeed": "Zıplama gücü (m/s)",
       "jumps": "Havada zıplama sayısı",
+      "playerMode": "Oyuncu",
+      "playerModeHint": "Bu sahnenin nasıl oynandığı: gözleriyle görülen yürüyen bir gövde, arkadan ya da yukarıdan; ya da sürülen veya uçurulan bir makine.",
+      "playerModes": {
+        "firstPerson": "Birinci şahıs",
+        "thirdPerson": "Üçüncü şahıs",
+        "topDown": "Tepeden bakış",
+        "vehicle": "Araç",
+        "aircraft": "Uçak"
+      },
+      "pawn": "Sürülen aktör",
+      "pawnNone": "Yok",
+      "pawnHint": "Oyuncunun süren ya da uçuran mesh’i. Fiziği dinamik olmalı, yoksa hareket etmez.",
+      "gui": "Arayüz",
+      "guiNone": "Yok",
+      "guiMany": "{{number}} arayüz",
+      "guiHint": "Oyunun başında oyunun üstüne çizilen arayüz: bir HUD, bir menü. Betikler game.ui.open ile başkalarını açar; arayüz düzenleyicisi birkaçını üst üste koyar.",
+      "controls": "Denetimler",
+      "controlsBuiltIn": "Varsayılan",
+      "controlsHint": "Oyuncunun tuş eşlemesi; başlangıçta etkindir ve yerleşik tuşların (WASD ya da ok tuşları, zıplamak için boşluk) yerine geçer. Denetimler klasörünün diğer eşlemeleri betikler için kullanılabilir kalır.",
+      "inheritHint": "Sahne bir tane seçene kadar bu, projenin değeridir (bu panelin Proje bölümü): burada değiştirmek onu bu sahneye özgü kılar; ↺ ise projeye geri verir.",
       "killZ": "Düşme sınırı (m)",
       "skyParts": {
         "atmosphere": "Atmosfer",
@@ -336,6 +355,16 @@
     },
     "constraintNone": "Yok",
     "constraintWorld": "Dünya",
+    "changeScene": {
+      "title": "Sahne değiştir",
+      "none": "Yok",
+      "scene": "Sahne",
+      "sceneHint": "Oyuncunun bu hacme girdiğinde götürüldüğü sahne; bir eve açılan kapı gibi. Yok: hacim yalnızca betiklere haber verir.",
+      "start": "Varış noktası",
+      "startMissing": "{{name}} (bulunamadı)",
+      "namedStart": "Varsayılan",
+      "startHint": "Oyuncunun bu sahnede vardığı Oyuncu başlangıcı, etiketiyle. Varsayılan: sahnenin belirttiği, yoksa ilki."
+    },
     "sixDofAxes": {
       "x": "X ekseninde kayar",
       "y": "Y ekseninde kayar",
@@ -526,6 +555,7 @@
       "buildRow": "Sahnenin HLOD’u",
       "buildRunning": "Bir oluşturma zaten sürüyor: ekranın altındaki satır ilerlemeyi gösterir.",
       "builtUpToDate": "HLOD güncel. Yeniden oluşturmak için bir mesafeyi değiştirin ya da bir binayı taşıyın."
-    }
+    },
+    "fileMissing": "{{name}} (bulunamadı)"
   }
 }

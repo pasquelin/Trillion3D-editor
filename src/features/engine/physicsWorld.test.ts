@@ -1,5 +1,7 @@
+import type { World } from 'trillion3d'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
+import { noteEngineSettings } from '@/engine/engineSettings'
 import { emptyLevel } from '@/model/factory'
 import { Project } from '@/model/project'
 import { gameSettings } from '@/runtime/gameSettings'
@@ -71,6 +73,16 @@ describe("the physics world's options", () => {
     })
 
     expect(settings.world.physics).toMatchObject({ gravity: { x: 0, y: -1.62, z: 0 } })
-    expect(settings.livePhysics).toEqual({})
+    // Written on the world as it is made, the engine's physics settings leave its gravity alone.
+    const written: string[] = []
+    const world = {
+      physics: {
+        set gravity(value: unknown) {
+          written.push(`gravity ${JSON.stringify(value)}`)
+        },
+      },
+    } as unknown as World // only the physics member the start writes
+    expect(noteEngineSettings(world, settings.engine)).toEqual([])
+    expect(written).toEqual([])
   })
 })

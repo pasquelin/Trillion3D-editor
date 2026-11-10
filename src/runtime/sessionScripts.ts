@@ -32,7 +32,19 @@ export type ScriptsOfActors = {
   stop(): void
 }
 
-type Trigger = { core: ActorCore; scripts: ScriptInstance[]; inside: boolean }
+type Trigger = {
+  core: ActorCore
+  scripts: ScriptInstance[]
+  inside: boolean
+  /** The scene the volume takes the player to (`changeScene`), if any. */
+  travel: { scene: string; start?: string } | undefined
+  /**
+   * Whether the player has stood outside it since the scene began: the door they arrive by is the
+   * way back, and takes them nowhere until they have left it — else the two scenes would send
+   * them to and fro. Its scripts keep their rule: `onTriggerEnter` is heard on the first frame.
+   */
+  armed: boolean
+}
 
 export async function attachScripts(deps: ScriptsDeps): Promise<ScriptsOfActors> {
   const { game, rig, log } = deps
@@ -75,11 +87,14 @@ export async function attachScripts(deps: ScriptsDeps): Promise<ScriptsOfActors>
     unhear.push(body.on('contact', event => void contacts.push({ instance, other: event.other })))
   }
 
+  // A volume is watched for its scripts' trigger hooks, and for the scene it takes the player to.
   const triggers: Trigger[] = deps.cores.flatMap(core => {
     const scripts = (byActor.get(core.id) ?? []).filter(
       i => hasHook(i, 'onTriggerEnter') || hasHook(i, 'onTriggerLeave'),
     )
-    return core.actor.kind === 'trigger' && scripts.length ? [{ core, scripts, inside: false }] : []
+    if (core.actor.kind !== 'trigger') return []
+    const travel = core.actor.changeScene
+    return scripts.length || travel ? [{ core, scripts, inside: false, travel, armed: false }] : []
   })
   const scratch = deps.actorWorld.engine.math.vector3()
 
@@ -100,6 +115,8 @@ export async function attachScripts(deps: ScriptsDeps): Promise<ScriptsOfActors>
     for (const trigger of triggers) {
       if (!trigger.core.alive) continue
       const inside = touches(trigger, feet)
+      const armed = trigger.armed
+      if (!inside) trigger.armed = true
       if (inside === trigger.inside) continue
       trigger.inside = inside
       for (const instance of trigger.scripts)
@@ -109,6 +126,9 @@ export async function attachScripts(deps: ScriptsDeps): Promise<ScriptsOfActors>
           [instance.self, game, rig.handle],
           log,
         )
+      // After its scripts: one saving the score as the player walks out sees it saved in time.
+      if (inside && armed && trigger.travel)
+        game.loadScene(trigger.travel.scene, { start: trigger.travel.start })
     }
   }
 

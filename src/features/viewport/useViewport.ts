@@ -29,8 +29,10 @@ import { applyEngineSettings, mergedSettings } from '@/engine/engineSettings'
 import { loadEngineSchema } from '@/engine/engineSchema'
 import { isCompiledManifest } from '@/model/compiledModel'
 import { onPictureLook, PAINTED_SKIES } from '@/stores/livePictures'
-import { onFileChange, useProjectStore } from '@/stores/project'
+import { onFileChange, openGameMode, useProjectStore } from '@/stores/project'
 import type { Level } from '@/model/level'
+import { sameValues } from '@/helpers/objects'
+import type { GameMode } from '@/model/gameMode'
 import { messageOf } from '@shared/guards'
 import { listeners } from '@/helpers/listeners'
 
@@ -190,6 +192,21 @@ export function useViewport(
     sync()
     return useLevelStore.subscribe(sync)
   }, [viewport, document])
+
+  // The project's game mode: a scene naming no mode of its own draws its project's rig. Compared
+  // by value, as every write of the project's file gives it anew.
+  useEffect(() => {
+    if (!viewport) return
+    let shown: GameMode | undefined
+    const follow = () => {
+      const game = openGameMode()
+      if (sameValues(game, shown)) return
+      shown = game
+      viewport.setGameMode(game)
+    }
+    follow()
+    return useProjectStore.subscribe(follow)
+  }, [viewport])
 
   useEffect(() => {
     if (!viewport) return

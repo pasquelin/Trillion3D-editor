@@ -36,7 +36,8 @@
       "foldersLaid": "Dự án {{name}}: mỗi loại tệp giờ đã có thư mục của nó. Thư mục đã thêm: {{folders}}.",
       "sequencesMoved": "Dự án {{name}}: các chuỗi đã rời Video để sang Sequences (tệp đã chuyển: {{count}}; tài liệu đã cập nhật: {{rewritten}}).",
       "videoKept": "Thư mục {{folder}} chứa các tệp khác ngoài chuỗi: nó giữ nguyên, các chuỗi của nó cũng vậy. Kéo chúng vào Sequences để xếp cùng các chuỗi khác.",
-      "foldersStuck": "Không thể hoàn tất các thư mục của dự án; mỗi thư mục sẽ được tạo cùng tệp đầu tiên của nó. {{error}}"
+      "foldersStuck": "Không thể hoàn tất các thư mục của dự án; mỗi thư mục sẽ được tạo cùng tệp đầu tiên của nó. {{error}}",
+      "gameModeStuck": "Dự án {{name}}: chế độ chơi của dự án không thể ghi; mọi cảnh vẫn chạy như trước, và lần mở tiếp theo sẽ thử lại. {{error}}"
     },
     "storageFolderRefused": "Trình duyệt này không mở được thư mục (Chrome hoặc Edge)."
   },

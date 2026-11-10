@@ -9,6 +9,7 @@ import type {
   SoundHandle,
   PlayerHandle,
   Post,
+  SavedData,
   SequenceHandle,
   SpawnEffectOptions,
   SpawnOptions,
@@ -37,6 +38,11 @@ type GameApiDeps = {
   findAll(tag: string): ActorHandle[]
   spawn(shape: Parameters<Game['spawn']>[0], options: SpawnOptions): ActorHandle
   restart(): void
+  /** `game.loadScene`: asked of the game, which changes scene between two frames. */
+  loadScene(scene: string, start?: string): void
+  newGame(): void
+  /** `game.saved`, the game's for every scene. */
+  saved: SavedData
   /** `game.paused`, `game.pause()` and `game.resume()`: the game's pause (`RunningGame.paused`). */
   paused(): boolean
   pause(paused: boolean): void
@@ -93,6 +99,7 @@ export function createGameApi(deps: GameApiDeps): GameApi {
     player: deps.player,
     post: deps.post,
     state,
+    saved: deps.saved,
     data: deps.data,
     find: name => deps.find(String(name)),
     findAll: tag => deps.findAll(String(tag)),
@@ -109,6 +116,9 @@ export function createGameApi(deps: GameApiDeps): GameApi {
       return () => void set.delete(listener)
     },
     restart: () => deps.restart(),
+    loadScene: (scene, options) =>
+      deps.loadScene(String(scene), typeof options?.start === 'string' ? options.start : undefined),
+    newGame: () => deps.newGame(),
     get paused() {
       return deps.paused()
     },

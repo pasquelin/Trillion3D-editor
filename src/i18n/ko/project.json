@@ -36,7 +36,8 @@
       "foldersLaid": "프로젝트 {{name}}: 파일 종류마다 이제 폴더가 생겼습니다. 추가된 폴더: {{folders}}.",
       "sequencesMoved": "프로젝트 {{name}}: 시퀀스가 Video에서 Sequences로 옮겨졌습니다 (이동된 파일: {{count}}; 갱신된 문서: {{rewritten}}).",
       "videoKept": "{{folder}} 폴더에는 시퀀스가 아닌 다른 파일도 들어 있어서 그대로 두며, 그 안의 시퀀스도 함께 남습니다. 다른 파일과 함께 정리하려면 Sequences로 끌어다 놓으세요.",
-      "foldersStuck": "프로젝트의 폴더를 모두 만들지 못했습니다. 각 폴더는 첫 파일과 함께 만들어집니다. {{error}}"
+      "foldersStuck": "프로젝트의 폴더를 모두 만들지 못했습니다. 각 폴더는 첫 파일과 함께 만들어집니다. {{error}}",
+      "gameModeStuck": "프로젝트 {{name}}: 게임 모드를 기록할 수 없었습니다. 모든 씬은 이전과 같이 실행되며, 다음에 열 때 다시 시도합니다. {{error}}"
     },
     "storageFolderRefused": "이 브라우저는 폴더를 열 수 없습니다(Chrome 또는 Edge)."
   },

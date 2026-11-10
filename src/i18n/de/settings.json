@@ -252,7 +252,7 @@
     },
     "generalDescription": "Die Sprache des Editors und das automatische Speichern des geöffneten Projekts.",
     "project": "Projekt",
-    "projectDescription": "Der Name des Projekts, worum es geht, und die Szene, auf der es sich öffnet.",
+    "projectDescription": "Name des Projekts und was es ist; seine Szenen und sein Spielmodus stehen im Panel Spielmodus.",
     "projectName": {
       "title": "Name",
       "help": "Der Name des Projekts, so wie der Projektbrowser und die Kopfzeile ihn anzeigen. Seine Dateien behalten ihre eigenen Namen."
@@ -262,8 +262,36 @@
       "help": "Ein Satz über das Spiel, der zusammen mit ihm in .project.json gespeichert wird."
     },
     "startLevel": {
-      "title": "Startszene",
-      "help": "Die Szene, die das Projekt zuerst öffnet, und die, mit der das exportierte Spiel startet."
+      "title": "Startszene des Spiels",
+      "help": "Die Szene, mit der das exportierte Spiel startet. Der Editor selbst öffnet die Szene, die „Vom Editor geöffnete Szene“ angibt."
+    },
+    "editorStartLevel": {
+      "title": "Vom Editor geöffnete Szene",
+      "help": "Die Szene, auf der der Editor dieses Projekt öffnet. Zuletzt geöffnet: die Szene, an der zuletzt gearbeitet wurde, in diesem Browser gespeichert; sie geht nicht mit dem exportierten Spiel mit.",
+      "last": "Zuletzt geöffnet"
+    },
+    "gameMode": {
+      "help": "Wie jede Szene gespielt wird, die nichts anderes bestimmt: ein gehender Körper, aus seinen Augen gesehen, von hinten oder von oben. Fahrzeug und Flugzeug steuern einen Akteur einer Szene: Sie werden im Abschnitt „Diese Szene“ gewählt."
+    },
+    "gameWalkSpeed": {
+      "help": "Wie schnell der gehende Spieler ist, in jeder Szene, die keine eigene Geschwindigkeit hat."
+    },
+    "gameJumpSpeed": {
+      "help": "Die Aufwärtsgeschwindigkeit, mit der ein Sprung beginnt, in jeder Szene, die keine eigene hat: 4,2 m/s steigen unter der Erdanziehung etwa 0,9 m."
+    },
+    "gameJumps": {
+      "help": "Wie viele Sprünge der Spieler hintereinander ausführt, bevor er wieder den Boden berührt, in jeder Szene, die nichts anderes bestimmt: 1 ist ein einfacher Sprung, 2 ein Doppelsprung."
+    },
+    "gameGui": {
+      "help": "Die Benutzeroberfläche, die von Anfang an über dem Spiel liegt, in jeder Szene, die keine andere wählt: zum Beispiel das HUD des Spiels. Eine Menüszene wählt ihre eigene im Abschnitt „Diese Szene“."
+    },
+    "playerControls": {
+      "help": "Die Tastenbelegung des Spielers (eine .input.json-Datei), aktiv zu Beginn jeder Szene, die keine andere wählt. Standard: die eingebauten Tasten, WASD oder die Pfeiltasten und die Leertaste zum Springen."
+    },
+    "clearGameSave": {
+      "title": "Gespeicherte Spieldaten",
+      "help": "Was die Skripte in game.saved behalten, bleibt von einer Spielsitzung zur nächsten erhalten, auch nach einem Neuladen. Spielen im Editor startet immer mit der geöffneten Szene; das exportierte Spiel dagegen setzt dort fort, wo der Spieler war. Löschen leert, was der Editor behalten hat, damit das Spiel von vorn beginnt.",
+      "button": "Löschen"
     },
     "quality": "Qualität und Leistung",
     "qualityDescription": "Die Qualitätsvoreinstellung der Engine und die Stufe jeder Gruppe.",

@@ -36,7 +36,8 @@
       "foldersLaid": "Projet {{name}} : chaque sorte de fichier a maintenant son dossier. Dossiers ajoutés : {{folders}}.",
       "sequencesMoved": "Projet {{name}} : les séquences ont quitté Video pour Sequences (fichiers déplacés : {{count}} ; documents mis à jour : {{rewritten}}).",
       "videoKept": "Le dossier {{folder}} contient d’autres fichiers que des séquences : il reste tel quel, ses séquences avec lui. Glissez-les dans Sequences pour les ranger avec les autres.",
-      "foldersStuck": "Les dossiers du projet n’ont pas pu être complétés ; chacun sera créé avec son premier fichier. {{error}}"
+      "foldersStuck": "Les dossiers du projet n’ont pas pu être complétés ; chacun sera créé avec son premier fichier. {{error}}",
+      "gameModeStuck": "Projet {{name}} : son mode de jeu n’a pas pu être écrit ; chaque scène joue comme avant, et la prochaine ouverture réessaiera. {{error}}"
     },
     "storageFolderRefused": "Ce navigateur n’ouvre pas de dossier (Chrome ou Edge)."
   },

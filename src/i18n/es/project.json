@@ -36,7 +36,8 @@
       "foldersLaid": "Proyecto {{name}}: cada tipo de archivo tiene ahora su carpeta. Carpetas añadidas: {{folders}}.",
       "sequencesMoved": "Proyecto {{name}}: las secuencias han salido de Video para Sequences (archivos movidos: {{count}}; documentos actualizados: {{rewritten}}).",
       "videoKept": "La carpeta {{folder}} contiene otros archivos además de secuencias: se queda como está, con sus secuencias. Arrástralas a Sequences para guardarlas con las demás.",
-      "foldersStuck": "Las carpetas del proyecto no han podido completarse; cada una se creará con su primer archivo. {{error}}"
+      "foldersStuck": "Las carpetas del proyecto no han podido completarse; cada una se creará con su primer archivo. {{error}}",
+      "gameModeStuck": "Proyecto {{name}}: no se pudo escribir su modo de juego; cada escena se reproduce como antes, y la próxima apertura lo volverá a intentar. {{error}}"
     },
     "storageFolderRefused": "Este navegador no abre carpetas (Chrome o Edge)."
   },

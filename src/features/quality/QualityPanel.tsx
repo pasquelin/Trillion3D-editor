@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/EmptyState'
 import { PANEL_SCROLL } from '@/components/panelStyles'
-import { act } from '@/core/actions/registry'
+import { runAction } from '@/core/actions/registry'
 import { mergedSettings } from '@/engine/engineSettings'
 import type { QualityChange } from '@/features/engine/quality'
 import type { Scope } from '@/features/settings/sections'
@@ -46,7 +46,8 @@ export function QualityPanel() {
     live,
     levels,
     words: { t, language: i18n.language },
-    set: (change: QualityChange) => act('engine.setQuality', { scope, ...change }),
+    // The result answered: a scale the engine refuses lets the dragged value go.
+    set: (change: QualityChange) => runAction('engine.setQuality', { scope, ...change }, 'ui'),
   }
 
   return (

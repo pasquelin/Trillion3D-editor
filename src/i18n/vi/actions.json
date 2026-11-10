@@ -259,7 +259,8 @@
       "screenshot": "Chụp màn hình game",
       "pause": "Tạm dừng game",
       "resume": "Tiếp tục game",
-      "step": "Bước game"
+      "step": "Bước game",
+      "clearSave": "Xóa bản lưu của trò chơi"
     },
     "inputMap": {
       "list": "Liệt kê các sơ đồ điều khiển",

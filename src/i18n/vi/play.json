@@ -89,6 +89,7 @@
       "deadZone": "Vùng chết",
       "deviceLabel": "Thiết bị",
       "duplicateId": "Một số bản đồ đầu vào sử dụng định danh “{{id}}”. Cung cấp mỗi bối cảnh một định danh duy nhất.",
+      "missingControls": "Bản đồ kiểm soát của người chơi “{{name}}” không có trong dự án: Chạy sẽ dùng các phím tích hợp. Chọn một bản đồ khác trong chế độ chơi của dự án hoặc cảnh.",
       "device": {
         "gamepad": "Tay cầm",
         "keyboard": "Bàn phím",

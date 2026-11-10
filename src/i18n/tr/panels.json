@@ -13,6 +13,7 @@
     "resizeBand": "Alt şeridi yeniden boyutlandır",
     "landscape": "Peyzaj",
     "quality": "Render kalitesi",
+    "gameMode": "Oyun modu",
     "foliage": "Bitki örtüsü",
     "history": "Geri alma geçmişi",
     "preview": "Önizleme",
@@ -160,6 +161,12 @@
     "statsHint": "Motorun panelini görünümde gösterir: her karede GPU ve işlemci süresi, gölgeler, bellek, sahnenin içeriği ve her karenin neden çizildiği. Profilleme yalnızca bununla çalışır.",
     "profiling": "Profilleme",
     "profilingHint": "Her işlemci adımının süresini kare kare, İstatistikler panelinin raporu için kaydeder; bir geliştirme sürümünde olduğu gibi. Bir sahneyi neyin yavaşlattığını bulmak için açın, sonra kapatın: her karede biraz maliyeti vardır."
+  },
+  "gameMode": {
+    "project": "Proje (tüm sahneler)",
+    "scene": "Bu sahne: {{name}}",
+    "clearSaveTitle": "Kaydedilmiş oyun verileri silinsin mi?",
+    "clearSaveMessage": "Oyun, burada düzenleyicide, komut dosyalarının game.saved içinde tuttuğu her şeyi unutacak. Bu geri alınamaz. Dışa aktarılan oyun kendi kaydını oyuncularının yanında tutar."
   },
   "environment": {
     "debug": "Tanılama",

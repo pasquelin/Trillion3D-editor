@@ -73,7 +73,8 @@ Sur un modèle : `self.anim`, ce qu'il joue (voir [Les animations](#les-animatio
 | `ui`                                                  | `text(id, texte, ancre)`, `message(texte, secondes)`, `clear(id?)`, et les interfaces : `open`, `close`, `isOpen`, `set`, `get`, `setVisible`, `setEnabled` (voir plus bas)                                                                               |
 | `player`                                              | `getPosition`, `setPosition`, `respawn()` : le personnage, ou le véhicule ou l'avion joué                                                                                                                                                                 |
 | `post`                                                | `exposure`, `vignette`, `sharpness`, `bloom` (`intensity`, `threshold`, `sizeScale`) et `depthOfField` (`focusDistance`, `aperture`), en direct                                                                                                           |
-| `state`                                               | Un état partagé par tous les scripts (score, clé trouvée…)                                                                                                                                                                                                |
+| `state`                                               | Un état partagé par tous les scripts de la scène (score, clé trouvée…) ; il repart vide à chaque scène                                                                                                                                                    |
+| `saved`                                               | Les valeurs gardées d'une scène à l'autre et d'une visite à l'autre : `get`, `set`, `delete`, `keys`, `clear` (voir plus bas)                                                                                                                             |
 | `data`                                                | Les tables de données et les fichiers JSON du dossier `Data`, en lecture : `table(nom)`, `json(nom)`, voir plus bas                                                                                                                                       |
 | `find(nom)`, `findAll(tag)`                           | Retrouver des acteurs                                                                                                                                                                                                                                     |
 | `spawn(forme, options)`                               | Créer un acteur en jeu, avec physique, masse, couleur, taille                                                                                                                                                                                             |
@@ -84,7 +85,9 @@ Sur un modèle : `self.anim`, ce qu'il joue (voir [Les animations](#les-animatio
 | `effect(nom)`, `spawnEffect(système, options)`        | Un effet de particules de la scène, ou un système joué à un endroit, voir plus bas                                                                                                                                                                        |
 | `sound(nom)`, `playSound(son, options)`, `audio`      | Un son ambiant de la scène, un son joué à un endroit, sur un acteur ou partout, et les volumes des classes de son, voir plus bas                                                                                                                          |
 | `surfaceAt(x, z)`                                     | Le sol en un point d'un terrain : `terrain`, `height`, la couche de peinture la plus peinte (`layer`, `weight`) et son `physicalMaterial` (l'info de couche du mode Paysage), ou `null` hors des terrains ; pour le son d'un pas ou l'adhérence d'un pneu |
-| `restart()`                                           | Relancer la scène (une partie en pause repart)                                                                                                                                                                                                            |
+| `restart()`                                           | Relancer la scène où l'on est, depuis son fichier, au départ par lequel on y est entré (une partie en pause repart)                                                                                                                                       |
+| `loadScene(scène, { start })`                         | Aller dans une autre scène, par son nom (`'Maison'`) ou son chemin, au Départ du joueur `start` (voir plus bas)                                                                                                                                           |
+| `newGame()`                                           | Oublier les valeurs gardées et repartir de la scène de départ du jeu                                                                                                                                                                                      |
 | `pause()`, `resume()`, `paused`                       | Mettre la partie en pause, la reprendre, savoir si elle l'est (voir plus bas)                                                                                                                                                                             |
 | `world`, `engine`                                     | Le monde et le module Trillion3D, en accès direct                                                                                                                                                                                                         |
 
@@ -122,9 +125,19 @@ Sans fichier, les trois contextes d'ADS jouent : `character` (`move`, `look`, `j
 `roll`, `yaw`, `throttle`). Un fichier qui oublie une de leurs actions en reçoit la version
 d'origine. `axis('KeyA', 'KeyD')` à deux touches reste disponible.
 
+Les **Commandes** du panneau **Mode de jeu** (pour le projet ou pour la scène ouverte) choisissent
+la carte du joueur : active dès le départ, elle passe devant le contexte joué (`character` à pied,
+`vehicle`, `flight`), dont les actions qu'elle oublie la complètent. Les autres fichiers de
+`Controls` restent chargés : un script active toujours `menu` par son nom.
+« Par défaut » garde les cartes du projet telles quelles, complétées par celles d'ADS.
+
 ## Les modes de jeu
 
-`settings.player.mode` (Réglages de la scène › Joueur) choisit ce qui est joué :
+Le mode de jeu du projet (panneau **Mode de jeu**, partie Projet) donne à toutes les scènes leur
+joueur, sa marche, son saut, son nombre de sauts, leurs interfaces et leurs commandes. Une scène
+qui en change une (même panneau, partie Cette scène ; `settings.player`, `settings.gui`,
+`settings.controls`) garde la sienne ; ↺ la rend au projet. `settings.player.mode` choisit ce qui
+est joué :
 
 - `firstPerson`, `thirdPerson`, `topDown` : le personnage du Départ du joueur, qui marche et saute
   par le contexte `character` (clavier, manette, ou `walk` et `jump`) ;
@@ -136,6 +149,46 @@ d'origine. `axis('KeyA', 'KeyD')` à deux touches reste disponible.
 
 Dans les deux derniers modes, la caméra suit le corps sur un bras (`camera` : distance, hauteur,
 retard, collision), comme le `SpringArm` d'ADS.
+
+## Changer de scène
+
+Un jeu se joue sur plusieurs scènes : une ville, la maison où l'on entre, une grotte. La scène
+de départ du jeu est celle du panneau **Mode de jeu**.
+
+- **Sans code** : un Déclencheur avec, dans ses Détails, **Changer de scène** (la scène et
+  son Départ du joueur d'arrivée) y emmène le joueur dès qu'il y entre.
+- **Par script** : `game.loadScene('Maison', { start: 'Porte' })`. La scène se nomme par son
+  fichier (`Scenes/Maison.scene.json` : `'Maison'`) ou par son chemin ; `start` est l'étiquette
+  d'un Départ du joueur de cette scène, sinon celui que la scène désigne. Un nom inconnu, ou que
+  deux scènes portent, est dit dans le Journal de sortie et rien ne change.
+
+Le changement se fait entre deux images : les scripts de la scène quittée s'arrêtent
+(`onDestroy`), ceux de l'autre démarrent (`onStart`). `game.state` repart vide ; ce qui doit
+durer va dans `game.saved` :
+
+```ts
+export default defineScript({
+  onTriggerEnter(self, game) {
+    game.saved.set('coins', ((game.saved.get('coins') as number | undefined) ?? 0) + 1)
+    game.loadScene('Maison', { start: 'Porte' })
+  },
+})
+```
+
+`game.saved` garde des valeurs JSON (nombres, textes, booléens, listes, objets) dans le
+navigateur : elles survivent au changement de scène, au rechargement de la page et à une nouvelle
+visite. Le jeu exporté retient aussi la scène où l'on est et le départ par lequel on y est entré :
+une nouvelle visite reprend là. `game.newGame()` oublie tout et repart de la scène de départ.
+
+Dans l'éditeur, Jouer part toujours de la scène ouverte, telle qu'elle est (modifications non
+enregistrées comprises) ; les autres scènes se lisent depuis leur fichier enregistré, et l'éditeur
+garde sa scène ouverte. `game.saved` y a sa propre sauvegarde, à part de celle du jeu exporté,
+gardée d'une partie à l'autre ; l'action `play.clearSave` l'efface.
+
+Les réglages du moteur d'une scène (Paramètres du projet › Moteur, au-dessus des siens) passent
+au monde en changeant de scène. Les options de la physique que le moteur lit une fois, au
+démarrage de sa physique (`budget`, `step`, `restitutionThreshold`), restent celles de la
+première scène, et le Journal le dit (`docs/fr/ecarts-moteur.md`).
 
 ## Les interfaces (GUI)
 

@@ -259,7 +259,8 @@
       "screenshot": "Oyun ekran görüntüsü",
       "pause": "Oyunu duraklat",
       "resume": "Oyunu sürdür",
-      "step": "Oyunu adımla"
+      "step": "Oyunu adımla",
+      "clearSave": "Oyun kaydını sil"
     },
     "inputMap": {
       "list": "Girdi eşlemelerini listele",

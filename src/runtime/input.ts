@@ -16,7 +16,7 @@ export type GameInput = Input & {
   sample(): void
   /** Clears the edges; once a frame, after the scripts ran. */
   endFrame(): void
-  /** The project's control maps, completed by the three played contexts, read from now on. */
+  /** The maps a scene plays (`playedInputMaps`), built-in contexts included, read from now on. */
   useMaps(maps: readonly InputMap[]): void
   /**
    * Keys the engine's own controls hear from the game alone (`feed`), never from the keyboard:
@@ -174,7 +174,7 @@ export function createInput(
       clicked.clear()
     },
     useMaps(maps) {
-      actions = createInputActions(withDefaultInputMaps(maps), report)
+      actions = createInputActions(maps, report)
     },
     withhold(codes) {
       withheld.clear()

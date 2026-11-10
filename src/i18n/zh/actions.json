@@ -259,7 +259,8 @@
       "screenshot": "游戏截图",
       "pause": "暂停游戏",
       "resume": "继续游戏",
-      "step": "让游戏单步前进"
+      "step": "让游戏单步前进",
+      "clearSave": "清除游戏存档"
     },
     "inputMap": {
       "list": "列出输入映射",

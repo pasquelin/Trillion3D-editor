@@ -13,6 +13,7 @@
     "resizeBand": "Resize the bottom band",
     "landscape": "Landscape",
     "quality": "Render Quality",
+    "gameMode": "Game Mode",
     "foliage": "Foliage",
     "history": "Undo History",
     "preview": "Preview",
@@ -160,6 +161,12 @@
     "statsHint": "Shows the engine’s panel in the view: GPU and CPU time of each frame, shadows, memory, what the scene holds, and why each frame was drawn. Profiling only works with it.",
     "profiling": "Profiling",
     "profilingHint": "Notes the time of each CPU step, frame by frame, for the Statistics panel’s report, as a development build does. To find what slows a scene, then switch it off: it costs a little each frame."
+  },
+  "gameMode": {
+    "project": "Project (every scene)",
+    "scene": "This scene: {{name}}",
+    "clearSaveTitle": "Clear the saved game data?",
+    "clearSaveMessage": "The game will forget, here in the editor, everything its scripts kept in game.saved. This cannot be undone. The exported game keeps its own save, with its players."
   },
   "environment": {
     "debug": "Diagnostics",

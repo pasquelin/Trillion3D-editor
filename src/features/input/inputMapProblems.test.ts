@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { InputMap, InputMapModule } from '@shared/domain/inputMap'
+import type { PlayerMode } from '@/model/level'
 import { createInputActions } from '@/runtime/inputActions'
-import { INPUT_MAP_VERSION, withDefaultInputMaps } from '@/runtime/inputMap'
-import { inputMapProblems } from './inputMapProblems'
+import { INPUT_MAP_VERSION, playedInputMaps, type ControlMaps } from '@/runtime/inputMap'
+import { inputMapProblems as problemsFor } from './inputMapProblems'
+
+/** A scene on foot that names no control map of its own. */
+const ON_FOOT: { controls: string | null; mode: PlayerMode } = {
+  controls: null,
+  mode: 'firstPerson',
+}
 
 const map = (id: string, extra: Partial<InputMap> = {}): InputMap => ({
   version: INPUT_MAP_VERSION,
@@ -12,6 +19,14 @@ const map = (id: string, extra: Partial<InputMap> = {}): InputMap => ({
   actions: [{ id: 'move', kind: 'axis2', bindings: [] }],
   ...extra,
 })
+
+/** The maps of files every one of which was read. */
+const read = (maps: readonly InputMapModule[]): ControlMaps => ({
+  listed: maps.map(one => one.path),
+  maps,
+})
+
+const inputMapProblems = (modules: readonly InputMapModule[]) => problemsFor(read(modules), ON_FOOT)
 
 const file = (one: InputMap): InputMapModule => ({
   path: `Controls/${one.id}.input.json`,
@@ -68,9 +83,51 @@ describe('the control maps a game starts on', () => {
   it('are what the game itself says when it starts', () => {
     const maps = [file(map('character-2')), file(map('character'))]
     const said: string[] = []
-    createInputActions(withDefaultInputMaps(maps.map(one => one.map)), text => void said.push(text))
+    createInputActions(
+      playedInputMaps(read(maps), ON_FOOT, () => {}).map(one => one.map),
+      text => void said.push(text),
+    )
 
     expect(said).toEqual(['action move of context character-2 is overwritten by context character'])
     expect(inputMapProblems(maps)).toHaveLength(1)
+  })
+
+  it("count no overwrite of the context the scene's player map stands for, as the game does", () => {
+    const maps = [file(map('hero', { defaultActive: false })), file(map('character'))]
+    const player: typeof ON_FOOT = { controls: 'Controls/hero.input.json', mode: 'thirdPerson' }
+    const said: string[] = []
+    createInputActions(
+      playedInputMaps(read(maps), player, () => {}).map(one => one.map),
+      text => void said.push(text),
+    )
+
+    expect(problemsFor(read(maps), player)).toEqual([])
+    expect(said).toEqual([])
+  })
+
+  it('say a player map the project does not hold, which Play replaces by the built-in keys', () => {
+    expect(
+      problemsFor(read([file(map('character'))]), {
+        controls: 'Controls/gone.input.json',
+        mode: 'topDown',
+      }),
+    ).toEqual([{ kind: 'missingControls', path: 'Controls/gone.input.json' }])
+  })
+
+  it('say only the duplicate when the player map lost its context id to an earlier file', () => {
+    const maps = [
+      { path: 'Controls/a.input.json', map: map('hero') },
+      { path: 'Controls/b.input.json', map: map('hero') },
+    ]
+    const problems = problemsFor(read(maps), {
+      controls: 'Controls/b.input.json',
+      mode: 'firstPerson',
+    })
+    expect(problems).toContainEqual({
+      kind: 'duplicateId',
+      id: 'hero',
+      path: 'Controls/b.input.json',
+    })
+    expect(problems.map(problem => problem.kind)).not.toContain('missingControls')
   })
 })

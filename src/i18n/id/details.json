@@ -39,10 +39,29 @@
       "sceneLights": "Lampu",
       "background": "Warna latar",
       "gravity": "Gravitasi (m/s²)",
-      "player": "Pemain",
       "walkSpeed": "Kecepatan berjalan (m/s)",
       "jumpSpeed": "Lompat (m/s)",
       "jumps": "Jumlah lompatan",
+      "playerMode": "Pemain",
+      "playerModeHint": "Cara adegan ini dimainkan: tubuh yang berjalan dilihat dari matanya, dari belakang atau dari atas, atau mesin yang dikemudikan atau diterbangkan.",
+      "playerModes": {
+        "firstPerson": "Orang pertama",
+        "thirdPerson": "Orang ketiga",
+        "topDown": "Tampilan dari atas",
+        "vehicle": "Kendaraan",
+        "aircraft": "Pesawat"
+      },
+      "pawn": "Aktor yang dikemudikan",
+      "pawnNone": "Tidak ada",
+      "pawnHint": "Mesh yang dikemudikan atau diterbangkan pemain. Fisikanya harus dinamis, jika tidak ia tidak bergerak.",
+      "gui": "Antarmuka",
+      "guiNone": "Tidak ada",
+      "guiMany": "{{number}} antarmuka",
+      "guiHint": "Antarmuka yang digambar di atas game sejak awal: HUD, menu. Skrip membuka yang lain dengan game.ui.open, dan editor antarmuka menumpuk beberapa antarmuka.",
+      "controls": "Kontrol",
+      "controlsBuiltIn": "Bawaan",
+      "controlsHint": "Peta masukan pemain, aktif sejak awal, menggantikan tombol bawaan (WASD atau panah, spasi untuk melompat). Peta lain di folder Controls tetap tersedia untuk skrip.",
+      "inheritHint": "Selama adegan tidak memilih satu, nilainya adalah nilai proyek (bagian Proyek di panel ini): mengubahnya di sini menjadikannya milik adegan ini, dan ↺ mengembalikannya ke proyek.",
       "killZ": "Batas jatuh (m)",
       "skyParts": {
         "atmosphere": "Atmosfer",
@@ -336,6 +355,16 @@
     },
     "constraintNone": "Tidak ada",
     "constraintWorld": "Dunia",
+    "changeScene": {
+      "title": "Ganti adegan",
+      "none": "Tidak ada",
+      "scene": "Adegan",
+      "sceneHint": "Adegan tempat pemain dibawa saat masuk ke volume ini, seperti pintu menuju sebuah rumah. Tidak ada: volume hanya memberi tahu skrip.",
+      "start": "Titik kedatangan",
+      "startMissing": "{{name}} (tidak ditemukan)",
+      "namedStart": "Bawaan",
+      "startHint": "Titik awal pemain tempat ia tiba di adegan itu, menurut labelnya. Bawaan: yang ditentukan adegan, jika tidak, yang pertama."
+    },
     "sixDofAxes": {
       "x": "Meluncur di X",
       "y": "Meluncur di Y",
@@ -526,6 +555,7 @@
       "buildRow": "HLOD adegan",
       "buildRunning": "Pembuatan sudah berjalan: baris di bawah layar menunjukkan kemajuannya.",
       "builtUpToDate": "HLOD sudah terbaru. Ubah jarak atau pindahkan bangunan untuk membuatnya ulang."
-    }
+    },
+    "fileMissing": "{{name}} (tidak ditemukan)"
   }
 }

@@ -37,7 +37,9 @@ import {
   useGuis,
 } from '@/stores/gui'
 import { useLevelStore } from '@/stores/level'
-import { noProject, projectFs } from '@/stores/project'
+import { sameOrder } from '@shared/collections'
+import { gameModeOf, projectGameMode } from '@/model/gameMode'
+import { noProject, openGameMode, projectFs } from '@/stores/project'
 import { normalizePath } from '@/vfs/types'
 import { addUiElementOfType } from './guiEdits'
 import { createGuiFile, ensureGui, saveGui } from './guiFiles'
@@ -130,17 +132,23 @@ const SOURCE = z.discriminatedUnion('kind', [
     .describe('A prop of an actor component'),
 ])
 
+/** The interfaces the open scene shows from its start: its own, else its project's. */
+function playedInterfaces(): readonly string[] {
+  const level = useLevelStore.getState().level
+  return level ? gameModeOf(openGameMode(), level.settings).gui : []
+}
+
 const GUI_READ_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'gui.list',
     title: 'actions.gui.list',
     description:
-      'Lists the interfaces (.ui.json) of the project with their name (what game.ui.open takes), whether a tab holds them, unsaved changes, and whether the open scene shows them when it starts.',
+      "Lists the interfaces (.ui.json) of the project with their name (what game.ui.open takes), whether a tab holds them, unsaved changes, and whether the open scene shows them when it starts (its own interfaces, else its project's game mode's).",
     input: z.object({}),
     risk: 'read',
     unavailable: noProject,
     run: async () => {
-      const shown = new Set(useLevelStore.getState().level?.settings.gui ?? [])
+      const shown = new Set(playedInterfaces())
       const state = useGuis.getState()
       return {
         interfaces: (await projectDocuments('gui').list()).map(path => ({
@@ -512,17 +520,23 @@ const GUI_EDIT_ACTIONS: ActionDef[] = [
     name: 'gui.showInLevel',
     title: 'actions.gui.showInLevel',
     description:
-      "Makes the open scene show an interface over the game from its start (shown: true), above those it already shows, or stop showing it. Writes the scene's settings.gui (undoable; save the scene). Scripts open and close any interface at run time with game.ui.open / game.ui.close.",
+      "Makes the open scene show an interface over the game from its start (shown: true), above those it already shows, or stop showing it. It starts from what the scene shows — its own interfaces, else its project's game mode's (project.update game.gui) — and writes the result as the scene's own settings.gui — unless it is the project's list again, which the scene then follows (undoable; save the scene; level.updateSettings inherit [\"gui\"] gives it back to the project). Scripts open and close any interface at run time with game.ui.open / game.ui.close.",
     input: z.object({ path: PATH, shown: z.boolean().default(true) }),
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, shown }, source) => {
       const at = await target(path, false)
-      const level = useLevelStore.getState().level
-      if (!level) throw new Error('No scene is open; call level.open')
-      const kept = (level.settings.gui ?? []).filter(one => one !== at)
-      await runPart('level.updateSettings', { gui: shown ? [...kept, at] : kept }, source)
-      return { gui: useLevelStore.getState().level?.settings.gui ?? [] }
+      if (!useLevelStore.getState().level) throw new Error('No scene is open; call level.open')
+      const kept = playedInterfaces().filter(one => one !== at)
+      const next = shown ? [...kept, at] : kept
+      // The project's list again: the scene follows its project, rather than holding a copy of it.
+      const theirs = projectGameMode(openGameMode()).gui
+      await runPart(
+        'level.updateSettings',
+        sameOrder(next, theirs) ? { inherit: ['gui'] } : { gui: next },
+        source,
+      )
+      return { gui: playedInterfaces() }
     },
   }),
 ]

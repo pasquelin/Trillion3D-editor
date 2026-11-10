@@ -1,4 +1,3 @@
-import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
@@ -8,6 +7,7 @@ import { ToggleField } from '@/components/ToggleField'
 import { MIN_RESOLUTION_PERCENT, MIN_RESOLUTION_SCALE } from '@/features/engine/quality'
 import { choicesOf } from '@/features/shell/unionChoices'
 import { formatPercent } from '@/helpers/format'
+import { useWriteOnRelease } from '@/hooks/useWriteOnRelease'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import type { QualitySection } from './qualitySection'
 import { STANDARD_MODE } from './qualityWords'
@@ -34,14 +34,11 @@ export function QualityResolutionSection({ section }: { section: QualitySection 
   // A drag is one write, at its end: each write is a settings file and an undo step. The value
   // dragged to holds until the settings it was dragged over change, so the handle never jumps
   // back while the write lands.
-  const drag = useRef<{ percent: number | null } | null>(null)
-  const over = JSON.stringify(resolution ?? null)
-  const [draft, setDraft] = useState<{ percent: number; over: string } | null>(null)
-  const value = draft?.over === over ? draft.percent : shown
-  const commit = (percent: number) => {
-    setDraft({ percent, over })
-    section.set({ resolution: { scale: percent / PERCENT } })
-  }
+  const scaled = useWriteOnRelease(
+    shown,
+    percent => section.set({ resolution: { scale: percent / PERCENT } }),
+    JSON.stringify(resolution ?? null),
+  )
 
   const size = live?.renderSize
   const display = live?.display
@@ -75,23 +72,12 @@ export function QualityResolutionSection({ section }: { section: QualitySection 
       />
       <SliderField
         label={t('quality.scale')}
-        value={value}
+        {...scaled}
         min={MIN_RESOLUTION_PERCENT}
         max={PERCENT}
         step={1}
         hint={HINT_LEFT(t('quality.scaleHint'))}
         scId="quality.scale"
-        onChange={percent => {
-          if (!drag.current) return commit(percent)
-          drag.current.percent = percent
-          setDraft({ percent, over })
-        }}
-        onGestureStart={() => (drag.current = { percent: null })}
-        onGestureEnd={() => {
-          const percent = drag.current?.percent ?? null
-          drag.current = null
-          if (percent !== null) commit(percent)
-        }}
         onReset={
           resolution?.scale === undefined
             ? undefined

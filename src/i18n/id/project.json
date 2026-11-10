@@ -36,7 +36,8 @@
       "foldersLaid": "Proyek {{name}}: setiap jenis file kini punya foldernya. Folder yang ditambahkan: {{folders}}.",
       "sequencesMoved": "Proyek {{name}}: sekuens telah pindah dari Video ke Sequences (file dipindahkan: {{count}}; dokumen diperbarui: {{rewritten}}).",
       "videoKept": "Folder {{folder}} berisi file selain sekuens: ia tetap apa adanya, dengan sekuensnya. Seret mereka ke Sequences untuk menyimpannya bersama yang lain.",
-      "foldersStuck": "Folder proyek tidak dapat dilengkapi; masing-masing akan dibuat bersama file pertamanya. {{error}}"
+      "foldersStuck": "Folder proyek tidak dapat dilengkapi; masing-masing akan dibuat bersama file pertamanya. {{error}}",
+      "gameModeStuck": "Proyek {{name}}: mode permainannya tidak dapat ditulis; setiap adegan dimainkan seperti sebelumnya, dan pembukaan berikutnya akan mencoba lagi. {{error}}"
     },
     "storageFolderRefused": "Browser ini tidak membuka folder (Chrome atau Edge)."
   },
