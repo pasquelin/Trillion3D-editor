@@ -73,6 +73,9 @@ const EmitterStateModule = z.object({
   loopCount: z.number().int().min(1).describe('multiple: how many loops'),
   loopDuration: Positive.describe('Seconds one loop lasts'),
   loopDelay: Seconds.describe('Seconds waited before each loop'),
+  warmup: Seconds.default(0).describe(
+    'Seconds played at once when it starts, so smoke or clouds are formed from the first frame',
+  ),
 })
 
 const SpawnRateModule = z.object({
@@ -145,12 +148,104 @@ const ColorOverLifeModule = z.object({
   endOpacity: Share,
 })
 
+/** How a sprite turns (Sprite Renderer › Alignment). */
+const SpriteAlignment = z.enum(['camera', 'velocity'])
+export const SPRITE_ALIGNMENTS = SpriteAlignment.options
+
+/** The particles slowed by the air: the share of their velocity lost a second (Drag). */
+const DragModule = z.object({
+  type: z.literal('drag'),
+  ...ModuleBase,
+  drag: z.number().min(0).describe('The share of its velocity a particle loses a second'),
+})
+
+/** Air the particles take the velocity of (Wind Force). */
+const WindForceModule = z.object({
+  type: z.literal('windForce'),
+  ...ModuleBase,
+  velocity: Vec3.describe("The air's velocity, m/s, in the world"),
+  resistance: z.number().min(0).describe('The share of the difference closed a second'),
+})
+
+/** Eddies that swirl the particles without gathering them (Curl Noise Force). */
+const CurlNoiseForceModule = z.object({
+  type: z.literal('curlNoiseForce'),
+  ...ModuleBase,
+  strength: z.number().describe('m/s² at its strongest'),
+  frequency: Positive.describe('Eddies a metre: their size is its inverse'),
+  pan: Vec3.describe('m/s the field drifts by, in the world'),
+})
+
+/** A point the particles fall toward (Point Attraction Force). */
+const PointAttractionForceModule = z.object({
+  type: z.literal('pointAttractionForce'),
+  ...ModuleBase,
+  position: Vec3.describe("Its place, metres, in the actor's frame"),
+  strength: z.number().describe('m/s² toward it; below 0, away'),
+  radius: z.number().min(0).describe('Beyond it no pull, metres; 0 pulls at any distance'),
+  killRadius: z.number().min(0).describe('A particle nearer than this dies, metres'),
+})
+
+/** A whirl about an axis (Vortex Velocity). */
+const VortexVelocityModule = z.object({
+  type: z.literal('vortexVelocity'),
+  ...ModuleBase,
+  axis: Vec3.describe("The axis, in the actor's frame"),
+  turnSpeed: z
+    .number()
+    .describe('Degrees a second about the axis, counterclockwise looking down it'),
+  pull: z.number().describe('m/s² toward the axis; below 0, away'),
+})
+
+/** Where a kill volume kills: inside it, or outside it (its Invert). */
+const KillRegion = z.enum(['inside', 'outside'])
+export const KILL_REGIONS = KillRegion.options
+
+/** A volume the particles die in (Kill Particles in Volume). */
+const KillParticlesInVolumeModule = z.object({
+  type: z.literal('killParticlesInVolume'),
+  ...ModuleBase,
+  volumeShape: LocationShape,
+  volumeCenter: Vec3.describe("Its centre, metres, in the actor's frame"),
+  volumeSize: Vec3.describe('box: its full size, metres; more than 0 on each axis'),
+  volumeRadius: Positive.describe('sphere: metres'),
+  region: KillRegion.describe('Where they die: inside it, or outside it'),
+})
+
+/** What a particle does when it meets the surface the image shows (Collision). */
+const ParticleResponse = z.enum(['bounce', 'stop', 'kill'])
+export const PARTICLE_RESPONSES = ParticleResponse.options
+const CollisionModule = z.object({
+  type: z.literal('collision'),
+  ...ModuleBase,
+  response: ParticleResponse,
+  restitution: Share.describe('The share of its speed across the surface it bounces back with'),
+  friction: Share.describe('The share of its speed along the surface a bounce takes away'),
+  radiusScale: z.number().min(0).describe('Its collision radius over its size'),
+})
+
+/** Its size multiplied over its life (Scale Sprite Size): t is the share of the life lived. */
+const ScaleSpriteSizeModule = z.object({
+  type: z.literal('scaleSpriteSize'),
+  ...ModuleBase,
+  scale: z
+    .array(CurvePoint)
+    .min(1)
+    .describe('The size multiplied over the life, t 0 at birth to 1 at death, linear between'),
+})
+
 const SpriteRendererModule = z.object({
   type: z.literal('spriteRenderer'),
   ...ModuleBase,
   blend: ParticleBlend.describe('additive: light, any order (fire); premultiplied: covers (smoke)'),
   softness: Positive.describe('Metres over which a particle fades before the surface behind it'),
   pass: ParticlePass,
+  alignment: SpriteAlignment.default('camera').describe(
+    'camera: faces the view; velocity: stretched along its motion (rain, sparks). camera by default',
+  ),
+  stretch: Seconds.default(0).describe(
+    'velocity alignment: seconds of its travel its length takes beside its size; 0 by default',
+  ),
 })
 
 export const ParticleModule = z.discriminatedUnion('type', [
@@ -162,7 +257,15 @@ export const ParticleModule = z.discriminatedUnion('type', [
   AddVelocityInConeModule,
   GravityForceModule,
   AccelerationForceModule,
+  DragModule,
+  WindForceModule,
+  CurlNoiseForceModule,
+  PointAttractionForceModule,
+  VortexVelocityModule,
+  KillParticlesInVolumeModule,
+  CollisionModule,
   ColorOverLifeModule,
+  ScaleSpriteSizeModule,
   SpriteRendererModule,
 ])
 export type ParticleModule = z.infer<typeof ParticleModule>
@@ -196,8 +299,17 @@ export const MODULE_FACTS: Record<ParticleModuleType, ModuleFacts> = {
   addVelocityInCone: { stage: 'particleSpawn', unique: true, required: false },
   gravityForce: { stage: 'particleUpdate', unique: false, required: false },
   accelerationForce: { stage: 'particleUpdate', unique: false, required: false },
+  // The engine holds one of each a pool.
+  drag: { stage: 'particleUpdate', unique: true, required: false },
+  windForce: { stage: 'particleUpdate', unique: true, required: false },
+  curlNoiseForce: { stage: 'particleUpdate', unique: true, required: false },
+  pointAttractionForce: { stage: 'particleUpdate', unique: true, required: false },
+  vortexVelocity: { stage: 'particleUpdate', unique: true, required: false },
+  killParticlesInVolume: { stage: 'particleUpdate', unique: true, required: false },
+  collision: { stage: 'particleUpdate', unique: true, required: false },
   // The engine fades once, linearly, per pool.
   colorOverLife: { stage: 'particleUpdate', unique: true, required: false },
+  scaleSpriteSize: { stage: 'particleUpdate', unique: true, required: false },
   spriteRenderer: { stage: 'render', unique: true, required: true },
 }
 
@@ -211,7 +323,15 @@ export const MODULE_TYPES: readonly ParticleModuleType[] = [
   'addVelocityInCone',
   'gravityForce',
   'accelerationForce',
+  'drag',
+  'windForce',
+  'curlNoiseForce',
+  'pointAttractionForce',
+  'vortexVelocity',
+  'killParticlesInVolume',
+  'collision',
   'colorOverLife',
+  'scaleSpriteSize',
   'spriteRenderer',
 ]
 
@@ -232,7 +352,15 @@ export const LINKABLE: Record<ParticleModuleType, Record<string, ParticleParamet
   addVelocityInCone: { direction: 'vector', angle: 'float', speedMin: 'float', speedMax: 'float' },
   gravityForce: { gravity: 'vector' },
   accelerationForce: { acceleration: 'vector' },
+  drag: { drag: 'float' },
+  windForce: { velocity: 'vector', resistance: 'float' },
+  curlNoiseForce: { strength: 'float', frequency: 'float' },
+  pointAttractionForce: { position: 'vector', strength: 'float' },
+  vortexVelocity: { turnSpeed: 'float', pull: 'float' },
+  killParticlesInVolume: {},
+  collision: {},
   colorOverLife: { endColor: 'color', endOpacity: 'float' },
+  scaleSpriteSize: {},
   spriteRenderer: {},
 }
 
@@ -248,6 +376,7 @@ export function newModule(type: ParticleModuleType): ParticleModule {
         loopCount: 1,
         loopDuration: 2,
         loopDelay: 0,
+        warmup: 0,
       }
     case 'spawnRate':
       return { type, enabled: true, rate: 20 }
@@ -286,10 +415,56 @@ export function newModule(type: ParticleModuleType): ParticleModule {
       return { type, enabled: true, gravity: [0, -9.81, 0] }
     case 'accelerationForce':
       return { type, enabled: true, acceleration: [1, 0, 0] }
+    case 'drag':
+      return { type, enabled: true, drag: 1 }
+    case 'windForce':
+      return { type, enabled: true, velocity: [2, 0, 0], resistance: 1 }
+    case 'curlNoiseForce':
+      return { type, enabled: true, strength: 2, frequency: 1, pan: [0, 0, 0] }
+    case 'pointAttractionForce':
+      return { type, enabled: true, position: [0, 1, 0], strength: 5, radius: 0, killRadius: 0 }
+    case 'vortexVelocity':
+      return { type, enabled: true, axis: [0, 1, 0], turnSpeed: 90, pull: 0 }
+    case 'killParticlesInVolume':
+      return {
+        type,
+        enabled: true,
+        volumeShape: 'box',
+        volumeCenter: [0, 0, 0],
+        volumeSize: [4, 4, 4],
+        volumeRadius: 2,
+        region: 'outside',
+      }
+    case 'collision':
+      return {
+        type,
+        enabled: true,
+        response: 'bounce',
+        restitution: 0.5,
+        friction: 0,
+        radiusScale: 1,
+      }
     case 'colorOverLife':
       return { type, enabled: true, endColor: '#ffffff', endOpacity: 0 }
+    case 'scaleSpriteSize':
+      return {
+        type,
+        enabled: true,
+        scale: [
+          { t: 0, value: 1 },
+          { t: 1, value: 2 },
+        ],
+      }
     case 'spriteRenderer':
-      return { type, enabled: true, blend: 'additive', softness: 0.1, pass: 'afterDepthOfField' }
+      return {
+        type,
+        enabled: true,
+        blend: 'additive',
+        softness: 0.1,
+        pass: 'afterDepthOfField',
+        alignment: 'camera',
+        stretch: 0,
+      }
   }
 }
 

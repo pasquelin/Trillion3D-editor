@@ -83,7 +83,10 @@ import { DATA_TABLE_TEMPLATES } from '@/model/dataTableTemplates'
 import { PARTICLE_SYSTEM_VIEWS } from '@/features/particles/components/ParticleSystemDocument'
 import { MODULE_FIELD_NAMES, PARTICLE_NEEDS } from '@/features/particles/moduleFields'
 import {
+  KILL_REGIONS,
   LOCATION_SHAPES,
+  PARTICLE_RESPONSES,
+  SPRITE_ALIGNMENTS,
   LOOP_BEHAVIORS,
   MODULE_TYPES,
   PARTICLE_BLENDS,
@@ -380,6 +383,15 @@ const COMPOSED_KEYS: readonly string[] = [
     `particles.shapes.${shape}`,
     `particles.shapes.${shape}Hint`,
   ]),
+  ...SPRITE_ALIGNMENTS.flatMap(one => [
+    `particles.alignments.${one}`,
+    `particles.alignments.${one}Hint`,
+  ]),
+  ...PARTICLE_RESPONSES.flatMap(one => [
+    `particles.responses.${one}`,
+    `particles.responses.${one}Hint`,
+  ]),
+  ...KILL_REGIONS.flatMap(one => [`particles.regions.${one}`, `particles.regions.${one}Hint`]),
   ...PARTICLE_PARAMETER_TYPES.flatMap(type => [
     `particles.parameters.types.${type}`,
     `particles.parameters.typeHints.${type}`,

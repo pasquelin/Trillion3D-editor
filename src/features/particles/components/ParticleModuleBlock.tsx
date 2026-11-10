@@ -15,6 +15,7 @@ import {
   type ParticleEmitter,
   type ParticleModule,
   type ParticleSystem,
+  newModule,
 } from '@/model/particleSystem'
 import type { FieldValue, PropertySpec } from '@shared/domain/propertySpec'
 import { FLAT_CURVE } from '@/components/curveGeometry'
@@ -244,6 +245,22 @@ function FieldRow({ field, system, emitter, module, edits, scId }: FieldRowProps
           />
         )}
       </>
+    )
+  }
+
+  if (field.kind === 'lifeCurve') {
+    if (module.type !== 'scaleSpriteSize') return null
+    const blocked = blockedOf(field.name)
+    return (
+      <CurveField
+        label={label}
+        hint={tipOf(t(`particles.fieldHints.${field.name}`), blocked)}
+        disabled={blocked !== undefined}
+        points={module.scale}
+        scId={`${scId}.${field.name}`}
+        onChange={points => edits.set({ scale: points })}
+        onReset={() => edits.set({ scale: newModule('scaleSpriteSize').scale })}
+      />
     )
   }
 
