@@ -3,9 +3,12 @@ import type { RoleFolders } from '@shared/domain/folderRole'
 import { messageOf } from '@shared/guards'
 import { orElse } from '@shared/promises'
 import { i18n } from '@/i18n/i18n'
+import { mergedInto } from '@/model/engineFields'
 import { newId } from '@/model/factory'
+import { patchedGameMode, type GameModePatch } from '@/model/gameMode'
 import { manifestPathIn, PROJECT_FILE, Project, safeFileName } from '@/model/project'
 import { writeLog } from '@/stores/editor'
+import { clearPlaySave } from '@/runtime/gameSave'
 import { releaseGeometry } from '@/runtime/geometryBlocks'
 import { closeLevelDocuments } from '@/stores/level'
 import {
@@ -26,6 +29,8 @@ import {
 import { readJson, writeJson, type FileSystem, type StorageKind } from '@/vfs/types'
 import { finishMoves } from './fileOps'
 import { editJsonFile } from './jsonFile'
+import { settleGameMode } from './gameModeMigration'
+import { forgetScene, rememberedScene } from './lastScene'
 import { migrateProjectLayout } from './layoutMigration'
 import { openLevelFile, type Leave } from './levelFiles'
 import { readRoles } from './roleFolders'
@@ -102,6 +107,8 @@ export async function fileSystemOf(record: ProjectRecord): Promise<FileSystem> {
 export async function writeTemplate(fs: FileSystem, project: Project): Promise<void> {
   const template = templateById(project.template) ?? TEMPLATES[0]
   if (!template) throw new Error('No project template is available')
+  // Written as the template lays it: the opening that follows gives the project its game mode
+  // from the start scene (`settleGameMode`), as it does a project of before game modes.
   await writeJson(fs, PROJECT_FILE, project)
   for (const [path, level] of Object.entries(template.levels())) await writeJson(fs, path, level)
   for (const [path, source] of Object.entries(template.scripts)) await fs.write(path, source)
@@ -303,7 +310,8 @@ async function openRecord(record: ProjectRecord, reached?: FileSystem): Promise<
   const settled = await settleRoles(store, record.name)
   const fs = watchedFileSystem(store, record)
   // The old name too: a manifest the migration could not move is still the project's.
-  const project = Project.parse(await readJson(fs, (await manifestPathIn(fs)) ?? PROJECT_FILE))
+  const manifest = (await manifestPathIn(fs)) ?? PROJECT_FILE
+  const project = await settleGameMode(store, manifest, Project.parse(await readJson(fs, manifest)))
   // The settlement's own answer: read again only when it failed.
   const roles = settled ?? (await orElse(readRoles(fs), {}))
   const opened = { ...record, name: project.name, opened: Date.now() }
@@ -312,12 +320,23 @@ async function openRecord(record: ProjectRecord, reached?: FileSystem): Promise<
   releaseGeometry()
   useProjectStore.setState({ record: opened, project, fs, roles, filesRevision: 0, opening: true })
   try {
-    if (await fs.stat(project.startLevel)) await openLevelFile(project.startLevel)
+    const scene = await editorStartOf(fs, project)
+    if (scene) await openLevelFile(scene)
   } finally {
     // Another project opened meanwhile is still opening: its own ending says so.
     if (useProjectStore.getState().fs === fs) useProjectStore.setState({ opening: false })
   }
   return project
+}
+
+/**
+ * The scene the editor opens a project on: the one its settings name, else the last one open in
+ * this browser, else the game's start — the first of them still there.
+ */
+async function editorStartOf(fs: FileSystem, project: Project): Promise<string | null> {
+  for (const path of [project.editor?.startLevel, rememberedScene(project.id), project.startLevel])
+    if (path && (await fs.stat(path))) return path
+  return null
 }
 
 export function closeProject(): void {
@@ -335,6 +354,9 @@ export async function deleteProject(record: ProjectRecord): Promise<void> {
     await projects.removeEntry(id, { recursive: true })
   }
   await dbDelete(STORES.projects, id)
+  // What this browser kept for it beside its files: the scene it opens on, its Play's saved data.
+  forgetScene(id)
+  clearPlaySave(id)
   void relistProjects()
 }
 
@@ -381,15 +403,18 @@ export async function renameProject(id: string, typed: string): Promise<ProjectR
   return renamed
 }
 
+/** A change of the open project: its game mode and editor block merged into the file's. */
+type ProjectPatch = Partial<
+  Pick<Project, 'name' | 'description' | 'startLevel' | 'engine' | 'compiler' | 'audio'>
+> & {
+  /** A field given null is its default again. */
+  game?: GameModePatch
+  /** `startLevel` null: the last scene opened in this browser again. */
+  editor?: { autosaveSeconds?: number; startLevel?: string | null }
+}
+
 /** Renames the open project (its record and its `.project.json`). */
-export async function updateProject(
-  patch: Partial<
-    Pick<
-      Project,
-      'name' | 'description' | 'startLevel' | 'engine' | 'compiler' | 'editor' | 'audio'
-    >
-  >,
-): Promise<Project> {
+export async function updateProject(patch: ProjectPatch): Promise<Project> {
   const { project, fs, record } = useProjectStore.getState()
   if (!project || !fs || !record) throw new Error('No project is open')
   let nextRecord = record
@@ -398,7 +423,14 @@ export async function updateProject(
     PROJECT_FILE,
     current => {
       const filed = Project.safeParse(current)
-      return Project.parse({ ...(filed.success ? filed.data : project), ...patch })
+      const base = filed.success ? filed.data : project
+      const { game, editor, ...fields } = patch
+      return Project.parse({
+        ...base,
+        ...fields,
+        ...(game && { game: patchedGameMode(base.game, game) }),
+        ...(editor && { editor: mergedInto(base.editor, editor) }),
+      })
     },
     {
       fs,

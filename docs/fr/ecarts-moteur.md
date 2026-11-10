@@ -1510,3 +1510,16 @@ et `engine.schema` les gardent : un agent peut encore les écrire, sans effet.
 - **À ajouter au moteur** : tenir les pages par géométrie, pas par tableau, ou compter les
   géométries qui tiennent un même tableau. L'éditeur pourrait alors partager une géométrie par
   bloc entre les nœuds qui le dessinent.
+
+## Physique d'une scène où le jeu arrive
+
+- **Constat** (épingle `d9ad1546c9`, vu le 2026-11-10) : `budget`, `step` et
+  `restitutionThreshold` (`WorldPhysicsOptions`) sont lus une fois, au démarrage de la physique
+  du monde. Un jeu qui passe d'une scène à une autre (`game.loadScene`, un Déclencheur « Changer
+  de scène ») garde le même monde : une scène qui règle autrement ces trois options ne peut pas
+  les avoir.
+- **En attendant** : le jeu garde celles de la scène sur laquelle il a démarré et le dit dans le
+  Journal de sortie (`src/runtime/game.ts`, `creationPhysicsChanged`). Les autres réglages du
+  moteur de la scène passent au monde en place (`applyEngineSettings`).
+- **À ajouter au moteur** : relire ces options sur un monde vivant, quitte à rouvrir sa session
+  de physique comme le monde rouvre sa session pour une option qu'il ne prend pas en place.

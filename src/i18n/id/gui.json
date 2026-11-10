@@ -153,7 +153,7 @@
       "stateKey": "Nama nilai di game.state, yang ditulis skrip. Sebuah titik turun satu tingkat: player.health.",
       "resolution": "Ukuran halaman tempat Anda menyusun, di editor. Saat permainan berjalan, antarmuka menempel pada jendela apa adanya: jangkar dan ukuran menyerap perbedaannya.",
       "design": "Lebar dan tinggi halaman, untuk ukuran yang tidak ditawarkan pilihan Resolusi mana pun.",
-      "shownInLevel": "Membuka antarmuka ini begitu adegan yang terbuka dimulai. Jika tidak, skrip membukanya dengan game.ui.open."
+      "shownInLevel": "Membuka antarmuka ini begitu adegan yang terbuka dimulai. Adegan yang tidak memilih antarmuka menampilkan milik proyek (panel Mode game); mengubah ini memberi adegan daftarnya sendiri. Jika tidak, skrip membukanya dengan game.ui.open."
     },
     "anchors": {
       "topLeft": "Kiri atas",

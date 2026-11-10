@@ -153,7 +153,7 @@
       "stateKey": "The name of the value in game.state, which scripts write. A dot goes down one level: player.health.",
       "resolution": "The size of the page you compose on, in the editor. In the game, the interface sits on the window as it is: anchors and sizes absorb the difference.",
       "design": "The page’s width and height, for a size no Resolution choice offers.",
-      "shownInLevel": "Opens this interface as soon as the open scene starts. Otherwise, a script opens it with game.ui.open."
+      "shownInLevel": "Opens this interface as soon as the open scene starts. A scene that chooses none shows the project’s (Game Mode panel); changing this gives the scene its own list. Otherwise, a script opens it with game.ui.open."
     },
     "anchors": {
       "topLeft": "Top left",

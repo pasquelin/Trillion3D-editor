@@ -23,8 +23,9 @@ import { elementById, flattened, mapped, parentOf } from './uiTree'
  * `onUiAction` hook its templates name. ADS declares these and draws them in its editor; this is
  * where they are wired to a running game, in play mode and in an exported one alike.
  *
- * A level shows the interfaces its `settings.gui` lists from the start; scripts open and close any
- * other (`game.ui.open('PauseMenu')`). The last opened is on top. Bindings are read every frame.
+ * A level shows from the start the interfaces of its game mode (`gameModeOf`: its `settings.gui`,
+ * else its project's); scripts open and close any other (`game.ui.open('PauseMenu')`). The last
+ * opened is on top. Bindings are read every frame.
  */
 
 /** The properties a binding can drive. ADS's format leaves `property` open; these three answer. */

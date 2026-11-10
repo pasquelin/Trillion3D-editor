@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { GameModePatch } from '@/model/gameMode'
+import { PLAYER_DEFAULTS } from '@/model/level'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { KEPT, LeavingAnswer, settleLeaving } from '@/features/shell/Document/unsavedDocuments'
 import {
@@ -123,22 +125,23 @@ export const PROJECT_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'project.update',
     title: 'actions.project.update',
-    description:
-      'Renames the open project, or changes its description, its start scene (startLevel: a project path to a .scene.json) or its autosave (editor.autosaveSeconds: the period at which the open scene is saved, 0 for never; Settings › General › Autosave sets 30).',
+    description: `Renames the open project, or changes its description, the scene the game starts on (startLevel: a project path to a .scene.json), its game mode (game: what every scene plays with unless it holds its own, as level.updateSettings sets it — player { mode firstPerson, thirdPerson or topDown, walkSpeed, jumpSpeed, jumps }, gui the .ui.json interfaces shown from the start, controls the player's .input.json control map; merged, a field given null back to its default: ${PLAYER_DEFAULTS.mode}, walkSpeed ${PLAYER_DEFAULTS.walkSpeed}, jumpSpeed ${PLAYER_DEFAULTS.jumpSpeed}, ${PLAYER_DEFAULTS.jumps} jump, no interface, the built-in keys), the scene the editor opens the project on (editor.startLevel; null for the last one opened in this browser) or its autosave (editor.autosaveSeconds: the period at which the open scene is saved, 0 for never; Settings › General › Autosave sets 30).`,
     input: z.object({
       name: z.string().min(1).optional(),
       description: z.string().optional(),
       startLevel: z.string().optional(),
-      editor: z.object({ autosaveSeconds: z.number().min(0).optional() }).optional(),
+      game: GameModePatch.optional(),
+      editor: z
+        .object({
+          autosaveSeconds: z.number().min(0).optional(),
+          startLevel: z.string().nullable().optional(),
+        })
+        .optional(),
     }),
     risk: 'files',
     unavailable: noProject,
-    run: ({ editor, ...fields }) =>
-      updateProject({
-        ...fields,
-        // Merged rather than replaced: the block may hold what this call does not name.
-        ...(editor && { editor: { ...useProjectStore.getState().project?.editor, ...editor } }),
-      }),
+    // Merged over the file, not over what the store held: two changes made together both land.
+    run: patch => updateProject(patch),
   }),
   defineAction({
     name: 'project.close',

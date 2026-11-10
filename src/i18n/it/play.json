@@ -89,6 +89,7 @@
       "deadZone": "Zona morta",
       "deviceLabel": "Dispositivo",
       "duplicateId": "Più mappe dei comandi usano l’identificatore «{{id}}». Dai a ogni contesto un identificatore unico.",
+      "missingControls": "La mappa dei comandi del giocatore «{{name}}» non è nel progetto: Gioca usa i tasti integrati. Sceglierne un’altra nella modalità di gioco del progetto o della scena.",
       "device": {
         "gamepad": "Gamepad",
         "keyboard": "Tastiera",

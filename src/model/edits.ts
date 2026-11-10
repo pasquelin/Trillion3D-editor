@@ -3,11 +3,13 @@ import {
   Actor,
   LIGHTS,
   type Level,
-  type LevelSettings,
+  LevelSettings,
+  type PlayerPatch,
   type LightType,
   type MaterialDesc,
   type Transform,
 } from './level'
+import { mergedInto } from './engineFields'
 import { lightTypePatch, newId, uniqueName } from './factory'
 import {
   actorById,
@@ -344,12 +346,26 @@ export function ungroupActors(
   return { level: next, ids: freed }
 }
 
+/** A change of a scene's settings; its player is merged into the scene's (`updateSettings`). */
+type SettingsPatch = Partial<Omit<LevelSettings, 'player'>> & { player?: PlayerPatch }
+
 /**
  * A settings patch as it lands: what it hangs or takes down moves the sky's parts with it
- * (`withSkyParts`), whoever writes it, in the same step.
+ * (`withSkyParts`), and its player is merged into the scene's — the fields it does not name stay,
+ * those it gives null go —, whoever writes it, in the same step.
  */
-export function updateSettings(level: Level, patch: Partial<LevelSettings>): Level {
-  return { ...level, settings: { ...level.settings, ...withSkyParts(level.settings, patch) } }
+export function updateSettings(level: Level, patch: SettingsPatch): Level {
+  const { player, ...rest } = patch
+  return {
+    ...level,
+    settings: {
+      ...level.settings,
+      ...withSkyParts(level.settings, rest),
+      ...(player && {
+        player: LevelSettings.shape.player.parse(mergedInto(level.settings.player, player)),
+      }),
+    },
+  }
 }
 
 function mergeTwoDeep(current: Record<string, unknown>, patch: Record<string, unknown>) {

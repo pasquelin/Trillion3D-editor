@@ -1,6 +1,7 @@
 import { DEFAULT_ROLE_PATHS, FOLDER_ROLES, type FolderRole } from '@shared/domain/folderRole'
+import { withoutSame } from '@/model/gameMode'
 import { parseLevel, type Level } from '@/model/level'
-import { requireOpenProject } from '@/stores/project'
+import { openGameMode, requireOpenProject } from '@/stores/project'
 import type { FileSystem } from '@/vfs/types'
 import { requireTemplate } from '@/templates/templates'
 import { folderFor } from './roleFolders'
@@ -94,5 +95,7 @@ export async function levelFromTemplate(
 
   const parsed = parseLevel(rewriteJsonStrings(level, relocate).value)
   if (!parsed.ok) throw new Error(`The template ${id} lays an invalid scene:\n${parsed.error}`)
-  return { ...parsed.level, name }
+  // Plays as its template sets it, and as its project where it sets nothing.
+  const game = openGameMode()
+  return { ...parsed.level, name, settings: withoutSame(parsed.level.settings, game) }
 }

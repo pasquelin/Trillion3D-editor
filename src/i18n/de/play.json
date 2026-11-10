@@ -89,6 +89,7 @@
       "deadZone": "Totzone",
       "deviceLabel": "Gerät",
       "duplicateId": "Mehrere Eingabebelegungen verwenden die Kennung „{{id}}“. Geben Sie jedem Kontext eine eindeutige Kennung.",
+      "missingControls": "Die Eingabebelegung des Spielers „{{name}}“ ist nicht im Projekt: Spielen verwendet die eingebauten Tasten. Wählen Sie eine andere im Spielmodus des Projekts oder der Szene.",
       "device": {
         "gamepad": "Gamepad",
         "keyboard": "Tastatur",

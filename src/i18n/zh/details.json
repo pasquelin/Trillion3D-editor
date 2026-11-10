@@ -39,10 +39,29 @@
       "sceneLights": "灯光",
       "background": "背景板颜色",
       "gravity": "重力（m/s²）",
-      "player": "玩家",
       "walkSpeed": "行走速度（m/s）",
       "jumpSpeed": "跳跃力度（m/s）",
       "jumps": "空中跳跃次数",
+      "playerMode": "玩家",
+      "playerModeHint": "本场景的游玩方式：角色行走，以其眼睛看（第一人称）、从背后看（第三人称）或从上方看（俯视），或驾驶、飞行一台机器（载具或飞机）。",
+      "playerModes": {
+        "firstPerson": "第一人称",
+        "thirdPerson": "第三人称",
+        "topDown": "俯视",
+        "vehicle": "载具",
+        "aircraft": "飞机"
+      },
+      "pawn": "被驾驶的 Actor",
+      "pawnNone": "无",
+      "pawnHint": "玩家驾驶或飞行的网格体。它的物理必须是动态的，否则它不会动。",
+      "gui": "界面",
+      "guiNone": "无",
+      "guiMany": "{{number}} 个界面",
+      "guiHint": "开始时叠加在游戏之上显示的界面：HUD、菜单。脚本用 game.ui.open 打开其他界面，界面编辑器可以叠放多个界面。",
+      "controls": "控制",
+      "controlsBuiltIn": "默认",
+      "controlsHint": "玩家的按键映射，开始时生效，替代内置按键（WASD 或方向键，空格键跳跃）。控制文件夹中的其他映射仍可供脚本使用。",
+      "inheritHint": "在场景未选择之前，它取项目的值（本面板的“项目”部分）：在这里修改会使其成为本场景专属的值，而 ↺ 会将其还给项目。",
       "killZ": "坠落重生高度（m）",
       "skyParts": {
         "atmosphere": "大气",
@@ -336,6 +355,16 @@
     },
     "constraintNone": "无",
     "constraintWorld": "世界",
+    "changeScene": {
+      "title": "切换场景",
+      "none": "无",
+      "scene": "场景",
+      "sceneHint": "玩家进入此体积时被带往的场景，就像通往房屋的门。选择“无”：体积只通知脚本。",
+      "start": "抵达点",
+      "startMissing": "{{name}}（未找到）",
+      "namedStart": "默认",
+      "startHint": "玩家在该场景中抵达的玩家出生点，按其标签选择。默认：场景指定的那个，否则为第一个。"
+    },
     "sixDofAxes": {
       "x": "沿 X 滑动",
       "y": "沿 Y 滑动",
@@ -526,6 +555,7 @@
       "buildRow": "场景的 HLOD",
       "buildRunning": "已有生成正在进行：屏幕底部的那一行显示进度。",
       "builtUpToDate": "HLOD 已是最新。更改一个距离或移动一栋建筑后才能重新生成。"
-    }
+    },
+    "fileMissing": "{{name}}（未找到）"
   }
 }

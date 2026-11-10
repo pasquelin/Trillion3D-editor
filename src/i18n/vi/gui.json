@@ -153,7 +153,7 @@
       "stateKey": "Tên của giá trị trong game.state, mà các script ghi vào. Dấu chấm đi xuống một cấp: player.health.",
       "resolution": "Kích thước của trang bạn đang dựng, trong trình chỉnh sửa. Trong trò chơi, giao diện đặt lên cửa sổ đúng như nó đang có: neo và kích thước hấp thụ phần chênh lệch.",
       "design": "Chiều rộng và chiều cao của trang, cho một kích thước mà không lựa chọn Độ phân giải nào đưa ra.",
-      "shownInLevel": "Mở giao diện này ngay khi cảnh đang mở bắt đầu. Nếu không, một script sẽ mở nó bằng game.ui.open."
+      "shownInLevel": "Mở giao diện này ngay khi cảnh đang mở bắt đầu. Một cảnh không chọn giao diện nào sẽ hiển thị các giao diện của dự án (bảng Chế độ trò chơi); đổi mục này sẽ cho cảnh danh sách riêng. Nếu không, một script sẽ mở nó bằng game.ui.open."
     },
     "anchors": {
       "topLeft": "Trên trái",

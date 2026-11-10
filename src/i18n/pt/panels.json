@@ -13,6 +13,7 @@
     "resizeBand": "Redimensionar a faixa inferior",
     "landscape": "Paisagem",
     "quality": "Qualidade da renderização",
+    "gameMode": "Modo de jogo",
     "foliage": "Folhagem",
     "history": "Histórico de desfazer",
     "preview": "Prévia",
@@ -160,6 +161,12 @@
     "statsHint": "Mostra o painel do motor na vista: tempo da GPU e do processador de cada quadro, sombras, memória, o que a cena contém, e por que cada quadro foi desenhado. Perfilamento só serve com ele.",
     "profiling": "Perfilamento",
     "profilingHint": "Registra o tempo de cada etapa do processador, quadro a quadro, para o relatório do painel Estatísticas, como faz uma versão de desenvolvimento. Serve para encontrar o que deixa uma cena lenta, e depois desligar: custa um pouco a cada quadro."
+  },
+  "gameMode": {
+    "project": "Projeto (todas as cenas)",
+    "scene": "Esta cena: {{name}}",
+    "clearSaveTitle": "Apagar os dados de jogo salvos?",
+    "clearSaveMessage": "O jogo esquecerá, aqui no editor, tudo o que os seus scripts guardaram em game.saved. Isso não pode ser desfeito. O jogo exportado mantém o próprio salvamento, com os seus jogadores."
   },
   "environment": {
     "debug": "Diagnóstico",

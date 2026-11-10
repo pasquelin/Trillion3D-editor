@@ -34,7 +34,6 @@ describe('the Details panel with nothing selected', () => {
     expect(screen.getByText('Scène')).toBeTruthy()
     expect(screen.getByText('Scenes/Main.scene.json')).toBeTruthy()
     expect(screen.getByText('Monde')).toBeTruthy()
-    expect(screen.getByText('Joueur')).toBeTruthy()
     expect(screen.getByText(GRAVITY)).toBeTruthy()
   })
 
