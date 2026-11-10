@@ -67,7 +67,7 @@ import { drawsNode, isolating, NOTHING_ISOLATED, type Isolation } from '@/engine
 import { DEFAULT_SHOW_FLAGS, VOLUME_KINDS, type ShowFlags } from '@/features/viewport/showFlags'
 import { AXIS_COLOR, boxEdges, skyWithoutFog } from './viewAids'
 import { surfaceLift, surfaceRayFrom, surfaceTurn } from './surfaceSnap'
-import { framesDrawn } from './thumbnailSettle'
+import { framesDrawn } from './worldFrames'
 import { conjugate, multiply, type Quat, type V3 } from '@shared/vec3'
 
 /**

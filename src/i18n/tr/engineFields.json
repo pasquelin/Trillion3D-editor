@@ -2476,8 +2476,8 @@
       "minArea": "Yüzey filtresiyle: tutulan bir nesnenin kutusunun en küçük yüzeyi, metrekare cinsinden (varsayılan 0).",
       "minVolume": "Hacim filtresiyle: tutulan bir nesnenin kutusunun en küçük hacmi, metreküp cinsinden (varsayılan 0).",
       "spatiallyLoaded": "Açık (varsayılan): bu katmanın maketleri görüş alanına göre, hücre hücre yüklenir. Kapalıyken her zaman yüklü kalırlar ve bir sonraki katman bunların üstüne hiçbir şey kurmaz.",
-      "cellSize": "Yalnızca “Uzamsal karma” bölümlemesinde: bu katmanın ızgarasındaki hücrelerin kenarı, metre cinsinden (varsayılan 256). “Karma küme” altında ızgara, yükleme menzillerinden gelir.",
-      "loadingRange": "Yalnızca “Uzamsal karma” bölümlemesinde: görüşün bu katmanın bir hücresini ne kadar uzaktan yükleteceği, metre cinsinden (varsayılan 512). “Karma küme” altında menzil, yükleme mesafelerinden gelir."
+      "cellSize": "Bu katmanın ızgarasındaki hücrelerin kenarı, metre cinsinden. “Uzamsal karma” altında varsayılan 256; “Karma kümesi” altında, sahnenin ızgarası bir değer vermedikçe kendi düzeyi için geçerlidir, yoksa sahne ızgarasınınki, her düzeyde iki katına çıkar.",
+      "loadingRange": "Görünümün bu katmanın bir hücresini ne kadar uzaktan yüklettiği, metre cinsinden. “Uzamsal karma” altında varsayılan 512; “Karma kümesi” altında, sahnenin ızgarası bir değer vermedikçe kendi düzeyi için geçerlidir, yoksa sahne ızgarasınınki, her düzeyde iki katına çıkar."
     },
     "labels": {
       "sky": {

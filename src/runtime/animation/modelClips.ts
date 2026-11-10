@@ -1,4 +1,4 @@
-import type { Clip, Object3D, Track } from 'trillion3d'
+import type { Clip, ModelBone, Object3D, Track } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { onceByKey } from '@/helpers/onceByKey'
@@ -77,16 +77,24 @@ const boneOf = (node: Object3D, parent: number): MotionBone => {
 }
 
 /**
- * A loaded model's skeleton at rest. A compiled model's is its loader's graph (`record.scene.nodes`),
- * which no mixer writes: the nodes a clip moves are built from it when first looked up by name, so
- * the model's own children hold only those a page asked for. Another model's is its tree.
+ * A loaded model's skeleton at rest. A compiled model's is the engine's (`model.skeleton`: its
+ * file's nodes by rank as they were read, which no placement writes); the nodes a clip moves are
+ * built when first looked up by name, so the model's own children hold only those a page asked
+ * for. Another model's is its tree.
  */
 export function skeletonOf(model: LoadedModelLike): MotionBone[] {
   return cachedOn(rests, model, () => {
-    const graph = model.record?.scene.nodes
-    if (graph?.length) {
-      const index = new Map(graph.map((node, at) => [node, at]))
-      return graph.map(node => boneOf(node, node.parent ? (index.get(node.parent) ?? -1) : -1))
+    const filed = model.skeleton?.bones
+    if (filed?.length) {
+      // A node a partition's cell places is left out: a parent's rank is its place in the file.
+      const placeOf = new Map(filed.map((bone, at) => [bone.index, at]))
+      return filed.map(bone => ({
+        name: bone.name,
+        parent: placeOf.get(bone.parent) ?? -1,
+        t: [...bone.position],
+        q: [...bone.quaternion],
+        s: [...bone.scale],
+      }))
     }
     const bones: MotionBone[] = []
     const walk = (node: Object3D, parent: number) => {
@@ -115,7 +123,7 @@ export function restoreRest(model: LoadedModelLike): void {
     node.scale.set(...bone.s)
   }
   // Its own tree in the order `skeletonOf` read it, pre-order; a compiled model's by name.
-  const compiled = Boolean(model.record?.scene.nodes?.length)
+  const compiled = Boolean(model.skeleton?.bones.length)
   const byName = new Map<string, MotionBone>()
   if (compiled)
     for (const bone of rest) if (bone.name && !byName.has(bone.name)) byName.set(bone.name, bone)
@@ -199,6 +207,9 @@ export function motionClipOf(clip: Clip): MotionClip {
 /** A loaded model: its node, the clips its own file brought, and its loader's graph. */
 export type LoadedModelLike = Object3D & {
   animations: Clip[]
+  /** A compiled model's file at rest (`LoadedModel.skeleton`): absent from a model of its own tree. */
+  skeleton?: { bones: readonly ModelBone[] }
+  /** Its loader's graph, which says the nodes that draw a mesh. */
   record?: { scene: { nodes: Object3D[] | null } }
   /** The compile's own account of the model: absent from a stand-in. */
   metadata?: ModelMetadata

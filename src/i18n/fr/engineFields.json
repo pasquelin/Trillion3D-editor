@@ -2476,8 +2476,8 @@
       "minArea": "Avec le filtre par surface : la plus petite surface, en mètres carrés, de la boîte d’un objet gardé (0 par défaut).",
       "minVolume": "Avec le filtre par volume : le plus petit volume, en mètres cubes, de la boîte d’un objet gardé (0 par défaut).",
       "spatiallyLoaded": "Activé (par défaut), les maquettes de cette couche se chargent par cases, à portée de vue. Désactivé, elles restent toujours chargées, et la couche suivante ne fabrique rien au-dessus d’elles.",
-      "cellSize": "Sous le découpage « Hachage spatial » seulement : le côté, en mètres, des cases de la grille de cette couche (256 par défaut). Sous « Ensemble haché », la grille vient des distances de chargement.",
-      "loadingRange": "Sous le découpage « Hachage spatial » seulement : jusqu’où, en mètres, la vue fait charger une case de cette couche (512 par défaut). Sous « Ensemble haché », la portée vient des distances de chargement."
+      "cellSize": "Le côté, en mètres, des cases de la grille de cette couche. Sous « Hachage spatial », 256 par défaut ; sous « Ensemble haché », il vaut pour son niveau tant que la grille de la scène n’en donne pas, sinon celle de la grille de la scène, doublée à chaque niveau.",
+      "loadingRange": "Jusqu’où, en mètres, la vue fait charger une case de cette couche. Sous « Hachage spatial », 512 par défaut ; sous « Ensemble haché », elle vaut pour son niveau tant que la grille de la scène n’en donne pas, sinon celle de la grille de la scène, doublée à chaque niveau."
     },
     "labels": {
       "sky": {

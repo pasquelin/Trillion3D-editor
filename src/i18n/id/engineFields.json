@@ -2476,8 +2476,8 @@
       "minArea": "Dengan filter luas: luas terkecil, dalam meter persegi, dari kotak objek yang dipertahankan (0 secara bawaan).",
       "minVolume": "Dengan filter volume: volume terkecil, dalam meter kubik, dari kotak objek yang dipertahankan (0 secara bawaan).",
       "spatiallyLoaded": "Aktif (bawaan), proksi lapisan ini dimuat per sel, dalam jangkauan pandang. Nonaktif, proksi selalu tetap dimuat, dan lapisan berikutnya tidak membuat apa pun di atasnya.",
-      "cellSize": "Hanya di bawah skema “Hash spasial”: sisi, dalam meter, dari sel kisi lapisan ini (256 secara bawaan). Di bawah “Set hash”, kisi berasal dari jarak pemuatan.",
-      "loadingRange": "Hanya di bawah skema “Hash spasial”: seberapa jauh, dalam meter, tampilan memuat sel lapisan ini (512 secara bawaan). Di bawah “Set hash”, jangkauan berasal dari jarak pemuatan."
+      "cellSize": "Sisi sel kisi lapisan ini, dalam meter. Pada “Hash spasial”, default 256; pada “Set hash”, berlaku untuk levelnya selama kisi adegan tidak memberikannya, jika tidak, milik kisi adegan, dilipatgandakan di setiap level.",
+      "loadingRange": "Seberapa jauh, dalam meter, tampilan memuat sel lapisan ini. Pada “Hash spasial”, default 512; pada “Set hash”, berlaku untuk levelnya selama kisi adegan tidak memberikannya, jika tidak, milik kisi adegan, dilipatgandakan di setiap level."
     },
     "labels": {
       "sky": {

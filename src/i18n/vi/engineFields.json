@@ -2476,8 +2476,8 @@
       "minArea": "Với bộ lọc theo diện tích: diện tích nhỏ nhất, tính bằng mét vuông, của hộp một đối tượng được giữ lại (mặc định 0).",
       "minVolume": "Với bộ lọc theo thể tích: thể tích nhỏ nhất, tính bằng mét khối, của hộp một đối tượng được giữ lại (mặc định 0).",
       "spatiallyLoaded": "Bật (mặc định), các bản thay thế của lớp này được tải theo ô, trong phạm vi nhìn thấy. Tắt, chúng luôn được giữ tải, và lớp kế tiếp không tạo gì phía trên chúng.",
-      "cellSize": "Chỉ với cách chia “Băm không gian”: cạnh, tính bằng mét, của các ô trong lưới của lớp này (mặc định 256). Với “Tập băm”, lưới lấy từ khoảng cách tải.",
-      "loadingRange": "Chỉ với cách chia “Băm không gian”: tầm nhìn tải một ô của lớp này từ khoảng cách nào, tính bằng mét (mặc định 512). Với “Tập băm”, phạm vi lấy từ khoảng cách tải."
+      "cellSize": "Cạnh, theo mét, của các ô trong lưới của lớp này. Với “Băm không gian”, mặc định 256; với “Tập băm”, nó áp dụng cho cấp của nó khi lưới của cảnh không cho giá trị, nếu không thì lấy của lưới cảnh, nhân đôi ở mỗi cấp.",
+      "loadingRange": "Khung nhìn tải một ô của lớp này xa đến đâu, theo mét. Với “Băm không gian”, mặc định 512; với “Tập băm”, nó áp dụng cho cấp của nó khi lưới của cảnh không cho giá trị, nếu không thì lấy của lưới cảnh, nhân đôi ở mỗi cấp."
     },
     "labels": {
       "sky": {
