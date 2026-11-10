@@ -2265,7 +2265,19 @@
         "matrixWorldNeedsUpdate": "Báo rằng ma trận cục bộ đã đổi mà ma trận thế giới chưa theo kịp. Đó là cách một lần ghi trực tiếp vào các phần tử ma trận, hoặc vào một vùng lưu trữ riêng, được thông báo: nó được đếm và trình theo dõi cảnh nhận ra. Mặc định do engine chọn.",
         "visibleInReflections": "Với một vật được vẽ: hiện nó trong ảnh chụp phản chiếu và cảnh mà ánh sáng bầu trời chụp. Đèn không vẽ gì: thiết lập này không thay đổi nó.",
         "visibleInRayTracing": "Với một vật được vẽ: cho các tia dò qua cảnh gặp nó. Đèn không có tam giác: thiết lập này không thay đổi nó.",
-        "affectIndirectLighting": "Với một vật được vẽ: cho nó một chỗ trong bộ nhớ đệm bề mặt, từ đó nó dội ánh sáng. Đèn không vẽ gì: thiết lập này không thay đổi nó."
+        "affectIndirectLighting": "Với một vật được vẽ: cho nó một chỗ trong bộ nhớ đệm bề mặt, từ đó nó dội ánh sáng. Đèn không vẽ gì: thiết lập này không thay đổi nó.",
+        "shadowBias": "Đẩy bóng cổ điển ra khỏi vật đổ bóng, từ 0 đến 4 (mặc định 0,5): càng cao, bề mặt không còn tự đổ bóng lên chính nó thành từng mảng, nhưng bóng sẽ tách khỏi chân vật. Chỉ có tác dụng khi tắt bóng ảo.",
+        "shadowSlopeBias": "Cùng độ đẩy đó, nhưng theo độ dốc của bề mặt như ánh sáng nhìn thấy, từ 0 đến 4 (mặc định 0,5): sửa các mảng trên bề mặt lướt sát. Chỉ có tác dụng khi tắt bóng ảo.",
+        "shadowSharpen": "Thu hẹp vùng nửa tối của bóng cổ điển quanh điểm giữa, từ 0 đến 1: 1 làm bóng sắc nét gấp tám lần. Chỉ có tác dụng khi tắt bóng ảo.",
+        "shadowDistanceFadeoutFraction": "Phần tầm với của bóng cổ điển của mặt trời mà trên đó bóng mờ dần trước khi kết thúc, từ 0 đến 1 (mặc định 0,1): 0 cắt bóng sắc gọn. Chỉ có tác dụng khi tắt bóng ảo.",
+        "barnDoorAngle": "Góc, tính bằng độ, giữa mỗi tấm chắn trong bốn tấm chắn barn của đèn hình chữ nhật và mặt đèn: 0 thu hẹp chùm sáng nhiều nhất; từ 88 trở lên, các tấm nằm phẳng và không đổ bóng gì.",
+        "barnDoorLength": "Chiều dài của mỗi tấm chắn barn của đèn hình chữ nhật, tính bằng mét (mặc định 0,2): 0 thì không đổ bóng gì.",
+        "maxDistanceFadeRange": "Khoảng cách, tính bằng mét, trước khoảng cách hiển thị, trong đó đèn và bóng của nó mờ dần khi khung nhìn đi xa: 0 cắt sắc gọn tại khoảng cách của nó.",
+        "iesProfile": "Mã định danh của một hồ sơ ánh sáng do trình biên dịch ghi từ tệp IES, định hình ánh sáng theo hướng (điểm và spot).",
+        "useIesBrightness": "Với hồ sơ IES: cường độ ánh sáng trở thành độ sáng của hồ sơ nhân với hệ số của nó, thay cho cường độ đã đặt.",
+        "iesBrightnessScale": "Với hồ sơ IES và độ sáng của nó: hệ số áp dụng lên độ sáng của hồ sơ (mặc định 1).",
+        "iesBrightness": "Độ sáng của hồ sơ IES, cường độ mạnh nhất tính bằng candela, như mô hình mang theo; 0 khi không có hồ sơ.",
+        "editorHelper": "Đánh dấu một vật của trình chỉnh sửa, như thân đèn hay thân camera: vật không đổ bóng, không chiếu sáng gián tiếp và nằm ngoài phản xạ và tia sáng."
       },
       "object": {
         "type": "Loại nút của cảnh: “Mesh” cho lưới, “Group” cho một nhóm nút con đơn giản. Mặc định do engine chọn.",
@@ -2299,7 +2311,8 @@
         "visibleInReflections": "Hiện vật trong các ảnh chụp cảnh chiếu sáng nó: ảnh chụp phản chiếu và cảnh mà ánh sáng bầu trời chụp. Bỏ chọn thì vật không còn xuất hiện ở đó, không tốn thêm gì. Mặc định được chọn.",
         "visibleInRayTracing": "Cho các tia được dò qua các tam giác của cảnh gặp vật, như tia của phản chiếu gương. Bỏ chọn thì các phản chiếu đó xuyên qua nó. Mặc định được chọn.",
         "affectIndirectLighting": "Cho vật chỗ của nó trong bộ nhớ đệm bề mặt: nó dội ánh sáng lên xung quanh và hiện trong những gì các tia đọc từ cảnh. Bỏ chọn thì nó không còn chiếu sáng gián tiếp gì nữa. Mặc định được chọn.",
-        "maxDrawDistance": "Quá khoảng cách này tính từ camera, vật không còn được vẽ, cả trong bóng lẫn trong tia, để nhẹ hình ảnh. Bằng 0 thì không giới hạn."
+        "maxDrawDistance": "Quá khoảng cách này tính từ camera, vật không còn được vẽ, cả trong bóng lẫn trong tia, để nhẹ hình ảnh. Bằng 0 thì không giới hạn.",
+        "editorHelper": "Đánh dấu một vật của trình chỉnh sửa, như thân đèn hay thân camera: vật không đổ bóng, không chiếu sáng gián tiếp và nằm ngoài phản xạ và tia sáng."
       },
       "body": {
         "type": "Cách thân di chuyển: “Tĩnh” cho một phần tử cố định, “Động” cho một thân được vật lý mô phỏng, “Động học” cho một thân do trò chơi di chuyển. Mặc định: “Động”.",
@@ -4745,7 +4758,19 @@
           "matrixWorldNeedsUpdate": "Ma trận thế giới chưa cập nhật",
           "visibleInReflections": "Trong phản chiếu được chụp",
           "visibleInRayTracing": "Bị tia chạm",
-          "affectIndirectLighting": "Chiếu sáng gián tiếp"
+          "affectIndirectLighting": "Chiếu sáng gián tiếp",
+          "shadowBias": "Độ lệch bóng",
+          "shadowSlopeBias": "Độ lệch độ dốc",
+          "shadowSharpen": "Độ sắc nét bóng",
+          "shadowDistanceFadeoutFraction": "Mờ bóng ở xa",
+          "barnDoorAngle": "Góc tấm chắn barn",
+          "barnDoorLength": "Chiều dài tấm chắn barn",
+          "maxDistanceFadeRange": "Mờ trước khoảng cách",
+          "iesProfile": "Hồ sơ IES",
+          "useIesBrightness": "Độ sáng hồ sơ",
+          "iesBrightnessScale": "Hệ số hồ sơ",
+          "iesBrightness": "Độ sáng IES",
+          "editorHelper": "Trợ giúp biên tập"
         },
         "object": {
           "type": "Loại nút",
@@ -4779,7 +4804,8 @@
           "visibleInReflections": "Trong phản chiếu được chụp",
           "visibleInRayTracing": "Bị tia chạm",
           "affectIndirectLighting": "Chiếu sáng gián tiếp",
-          "maxDrawDistance": "Khoảng cách tối đa (m)"
+          "maxDrawDistance": "Khoảng cách tối đa (m)",
+          "editorHelper": "Trợ giúp biên tập"
         },
         "body": {
           "type": "Loại thân",

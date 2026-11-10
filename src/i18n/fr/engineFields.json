@@ -2265,7 +2265,19 @@
         "matrixWorldNeedsUpdate": "Signale que la matrice locale a changé sans que la matrice monde l’ait suivie. C’est ainsi qu’une écriture directe dans les éléments de la matrice, ou dans un stockage propre, est annoncée : elle est comptée et la surveillance de la scène la voit. Par défaut, le moteur choisit.",
         "visibleInReflections": "Pour un objet dessiné : le montre dans les captures de reflets et la scène que capte la lumière du ciel. Une lumière ne dessine rien : ce réglage ne la change pas.",
         "visibleInRayTracing": "Pour un objet dessiné : laisse les rayons tracés dans la scène le rencontrer. Une lumière n’a pas de triangles : ce réglage ne la change pas.",
-        "affectIndirectLighting": "Pour un objet dessiné : lui donne une place dans le cache de surfaces, d’où il renvoie sa lumière. Une lumière ne dessine rien : ce réglage ne la change pas."
+        "affectIndirectLighting": "Pour un objet dessiné : lui donne une place dans le cache de surfaces, d’où il renvoie sa lumière. Une lumière ne dessine rien : ce réglage ne la change pas.",
+        "shadowBias": "Écarte l’ombre classique de ce qui la projette, de 0 à 4 (0,5 par défaut) : plus haut, une surface ne s’ombre plus elle-même par taches, mais l’ombre se décolle de son pied. N’agit qu’avec les ombres virtuelles coupées.",
+        "shadowSlopeBias": "Le même écart, mais selon la pente de la surface vue par la lumière, de 0 à 4 (0,5 par défaut) : corrige les taches sur les surfaces rasantes. N’agit qu’avec les ombres virtuelles coupées.",
+        "shadowSharpen": "Resserre la pénombre de l’ombre classique autour de son milieu, de 0 à 1 : 1 la rend huit fois plus nette. N’agit qu’avec les ombres virtuelles coupées.",
+        "shadowDistanceFadeoutFraction": "La part de la portée des ombres classiques du soleil sur laquelle elles s’effacent avant leur bout, de 0 à 1 (0,1 par défaut) : 0 les coupe net. N’agit qu’avec les ombres virtuelles coupées.",
+        "barnDoorAngle": "L’angle, en degrés, entre chacun des quatre volets d’une lumière rectangulaire et sa face : 0 resserre le faisceau le plus ; à partir de 88, les volets sont à plat et n’ombrent rien.",
+        "barnDoorLength": "La longueur de chaque volet d’une lumière rectangulaire, en mètres (0,2 par défaut) : 0 n’ombre rien.",
+        "maxDistanceFadeRange": "La distance, en mètres, avant la distance d’affichage sur laquelle la lumière et son ombre s’effacent quand la vue s’en éloigne : 0 la coupe net à sa distance.",
+        "iesProfile": "L’identifiant d’un profil de lumière écrit par le compilateur depuis un fichier IES, qui façonne la lumière selon la direction (point et spot).",
+        "useIesBrightness": "Avec un profil IES : l’intensité de la lumière devient la luminosité du profil multipliée par son facteur, à la place de l’intensité réglée.",
+        "iesBrightnessScale": "Avec un profil IES et sa luminosité : le facteur appliqué à la luminosité du profil (1 par défaut).",
+        "iesBrightness": "La luminosité du profil IES, sa plus forte intensité en candelas, telle que le modèle la porte ; 0 sans profil.",
+        "editorHelper": "Marque un objet de l’éditeur, comme le corps d’une lampe ou d’une caméra : il ne projette pas d’ombre, n’éclaire rien indirectement et reste hors des reflets et des rayons."
       },
       "object": {
         "type": "Nature du nœud de la scène : « Mesh » pour un maillage, « Group » pour un simple groupe de nœuds enfants. Par défaut, le moteur choisit.",
@@ -2299,7 +2311,8 @@
         "visibleInReflections": "Montre l’objet dans les captures de la scène qui l’éclairent : les captures de reflets et la scène que capte la lumière du ciel. Décoché, il n’y apparaît plus, sans rien coûter de plus. Coché par défaut.",
         "visibleInRayTracing": "Laisse les rayons tracés dans les triangles de la scène rencontrer l’objet, comme ceux des reflets miroir. Décoché, ces reflets le traversent. Coché par défaut.",
         "affectIndirectLighting": "Donne à l’objet sa place dans le cache de surfaces : il renvoie sa lumière sur ce qui l’entoure et se voit dans ce que les rayons lisent de la scène. Décoché, il n’éclaire plus rien indirectement. Coché par défaut.",
-        "maxDrawDistance": "Au-delà de cette distance de la caméra, l’objet n’est plus dessiné, ni dans les ombres ni dans les rayons, pour alléger l’image. À 0, aucune limite."
+        "maxDrawDistance": "Au-delà de cette distance de la caméra, l’objet n’est plus dessiné, ni dans les ombres ni dans les rayons, pour alléger l’image. À 0, aucune limite.",
+        "editorHelper": "Marque un objet de l’éditeur, comme le corps d’une lampe ou d’une caméra : il ne projette pas d’ombre, n’éclaire rien indirectement et reste hors des reflets et des rayons."
       },
       "body": {
         "type": "Comment le corps bouge : « Statique » pour un élément fixe, « Dynamique » pour un corps simulé par la physique, « Cinématique » pour un corps que le jeu déplace. Par défaut, « Dynamique ».",
@@ -4745,7 +4758,19 @@
           "matrixWorldNeedsUpdate": "Matrice monde en retard",
           "visibleInReflections": "Dans les reflets captés",
           "visibleInRayTracing": "Touché par les rayons",
-          "affectIndirectLighting": "Éclairage indirect"
+          "affectIndirectLighting": "Éclairage indirect",
+          "shadowBias": "Biais d’ombre",
+          "shadowSlopeBias": "Biais de pente",
+          "shadowSharpen": "Netteté d’ombre",
+          "shadowDistanceFadeoutFraction": "Fondu d’ombre au loin",
+          "barnDoorAngle": "Angle des volets",
+          "barnDoorLength": "Longueur des volets",
+          "maxDistanceFadeRange": "Fondu avant la distance",
+          "iesProfile": "Profil IES",
+          "useIesBrightness": "Luminosité du profil",
+          "iesBrightnessScale": "Facteur du profil",
+          "iesBrightness": "Luminosité IES",
+          "editorHelper": "Aide d’éditeur"
         },
         "object": {
           "type": "Type de nœud",
@@ -4779,7 +4804,8 @@
           "visibleInReflections": "Dans les reflets captés",
           "visibleInRayTracing": "Touché par les rayons",
           "affectIndirectLighting": "Éclairage indirect",
-          "maxDrawDistance": "Distance max (m)"
+          "maxDrawDistance": "Distance max (m)",
+          "editorHelper": "Aide d’éditeur"
         },
         "body": {
           "type": "Type de corps",

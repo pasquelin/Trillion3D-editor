@@ -2,7 +2,7 @@ import type { Mesh, Vehicle, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { VehicleSettings } from '@/model/level'
 import { messageOf } from '@shared/guards'
-import { carSpecOf, samePedals, wheelbaseOf, type Pedals } from './machines'
+import { carSpecOf, samePedals, type Pedals } from './machines'
 
 /**
  * The car of vehicle mode: the pawn's dynamic body on the engine's own vehicle (`vehicle.car`:
@@ -28,12 +28,11 @@ export function createCar(
     if (!wheel) warn(`${body.name}: no child named "${name}" to be its wheel`)
     return wheel ? [wheel] : []
   })
-  const wheelbase = wheelbaseOf(wheels.map(wheel => wheel.position.z * body.scale.z))
   let car: Vehicle
   try {
     car = engine.vehicle.car(body, {
       wheels,
-      ...carSpecOf(settings, wheelbase, body.scale),
+      ...carSpecOf(settings, body.scale),
     })
   } catch (error) {
     warn(`${body.name}: the engine refused the vehicle (${messageOf(error)})`)
