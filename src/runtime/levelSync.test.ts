@@ -116,21 +116,17 @@ describe('createLevelSync', () => {
     for (const spy of made) expect(spy).not.toHaveBeenCalled()
   })
 
-  it('keeps the material drawn until the world draws the new kind, then puts it on the mesh', async () => {
+  it('puts a new material kind on the mesh itself: the engine draws the old one until it is ready', async () => {
     const world = heldWorld()
     const { scene, sync } = view({ editor: true, ready: world.ready })
     const sphere = createActor('mesh', { shape: 'sphere' })
     sync.sync(levelOf(sphere))
     const mesh = sync.objectOf(sphere.id)
-    const before = wornBy(mesh)
     sync.sync(levelOf(patchedActor(sphere, { material: { kind: 'phong' } })))
     await settle()
-    expect(wornBy(mesh)).toBe(before)
-
-    await world.draws()
+    // Without waiting on the world: nothing stands beside it, the same mesh wears the new kind.
     expect(sync.objectOf(sphere.id)).toBe(mesh)
     expect(wornBy(mesh).kind).toBe('meshPhong')
-    // The twin that readied it has left the scene.
     expect(scene.children).toHaveLength(1)
   })
 

@@ -1153,38 +1153,25 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
   2. une capture à l'alpha droit et sans fond, lissée (`capture.buffer(world, { size, samples })`) :
      l'éditeur n'aurait plus à poser un fond noir, ni à diviser par la couverture, ni à tirer au double.
 
-## Un maillage qui change de géométrie ou de matériau disparaît quelques images
+## Un maillage qui change de géométrie ou de matériau
 
-- **Constat** (mesuré le 6 novembre 2026, Chrome sans tête, cylindre de 16 000 pixels) : un
-  maillage qui porte une nouvelle géométrie ou un nouveau matériau, ou un maillage neuf, n'est pas
-  dessiné pendant trois images (cinq à dix quand un programme compile, seize quand il devient
-  transparent) : le moteur le range dans un autre lot, dessiné seulement une fois ce lot rejoint
-  par la session. Écrire en place une couleur, une rugosité ou une émission le garde dessiné ;
-  écrire en place un interrupteur (`transparent`, `side`, `flatShading`, `wireframe`, une texture)
-  ou allumer une fonction (`transmission`, `clearcoat`, `subsurfaceColor`) le cache comme un
-  nouveau matériau. Rien ne dit quand le nouveau lot est dessinable.
-- **Constat** : le moteur range les matériaux de mêmes champs dans une seule entrée de sa table.
-  La première écriture dans l'un d'eux en fait une copie (une entrée n'est repeinte en place que si
-  un seul matériau la tient) : le maillage change de lot et disparaît quatre à sept images. D'où
-  le scintillement de la première modification d'un maillage peint comme un autre (le Cube et le
-  Sol du modèle de départ), les suivantes, l'entrée devenue la sienne, passant en place.
-- **En attendant** : l'éditeur écrit en place tout ce qui le permet (`runtime/build.ts`,
-  `applyValues` ; `runtime/drawnChange.ts` trie les modifications). Dans l'éditeur, le matériau
-  propre de chaque maillage est tenu à part : son intensité d'émission porte une part à lui, au
-  plus 1e-4, qu'aucun pixel ne montre (`meshMaterial`) ; un jeu garde le partage du moteur. Le reste
-  est porté d'abord par un jumeau caché (`runtime/dress.ts`), et le vrai maillage le prend quand le
-  monde dit l'avoir posé : `awaitPages`, une image, puis `awaitPages` encore (`engine/viewport.ts`).
-  Un objet neuf (autre type de lampe, autre modèle) est construit caché à côté de l'ancien, qui
-  reste dessiné jusque-là (`runtime/levelSync.ts`). Mesuré : un défilement de couleur sur 30 pas
-  perdait 85 images sur 150, il n'en perd plus aucune ; après une page rechargée et cinq secondes
-  de calme, la première couleur, rugosité ou intensité d'une lampe, et un premier changement de
-  type, aucune. Les porteurs d'un fichier de matériau (`.mtlx`) le sont aussi : ceux habillés
-  ensemble partagent une construction, tenue à part, et un porteur habillé plus tard en a une à
-  lui, à part elle aussi (`runtime/apartShare.ts`).
-- **À ajouter au moteur** : garder un maillage dessiné dans son ancien lot jusqu'à ce que le
-  nouveau ait rejoint la session (la copie d'une entrée partagée comprise), ou une promesse
-  « dessinable » par objet.
-
+- **Constat** (moteur `b37e518e41`, mesuré le 10 novembre 2026 dans le viewport de l'éditeur, un
+  pixel d'un cube lu à chaque image) : un maillage qui reçoit une autre géométrie ou un autre
+  matériau reste dessiné dans son ancien look jusqu'à ce que le nouveau soit prêt. Sur 200 images,
+  aucune sans le cube à travers un changement de sorte de matériau, une géométrie refaite par la
+  répétition des textures, une couleur, une transparence et trois changements de forme ; caché
+  20 images, il manque bien 22 images à la mesure. Un objet neuf mis à la place d'un ancien dans
+  la même image laisse encore une image sans l'un ni l'autre.
+- **En attendant** : l'éditeur habille le maillage lui-même (`runtime/levelSync.ts`,
+  `runtime/build.ts`). Un objet refait (autre type de lampe, autre modèle) est construit caché à
+  côté de l'ancien et prend sa place quand `world.awaitPages` se résout (`engine/viewport.ts`).
+  Le matériau propre de chaque maillage reste tenu à part (une part d'émission d'au plus 1e-4,
+  `meshMaterial`, et `runtime/apartShare.ts` pour les fichiers de matériau), contre la copie
+  d'une entrée partagée qui faisait disparaître le maillage quatre à sept images : à remesurer sur
+  cette épingle avant de le retirer.
+- **À ajouter au moteur** : garder dessiné un objet retiré dans la même image qu'un ajout jusqu'à
+  ce que l'ajout ait rejoint (en cours dans le moteur) ; dire si la copie d'une entrée de matériau
+  partagée garde elle aussi le maillage dessiné.
 ## Image de fond et ciel généré
 
 - **Constat** : une image ou une vidéo de fond est une grande sphère vue de l’intérieur, non
