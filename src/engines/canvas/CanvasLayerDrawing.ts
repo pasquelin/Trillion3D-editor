@@ -328,8 +328,6 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     text.destroy()
     this.wrote(layer.id)
     this.contents.set(layer.id, words)
-    // A face landing re-draws the caption outside any `apply`: the memoised grips have to hear it.
-    this.corners = { of: null, tool: null, box: null }
     this.render()
 
     // Registration redraws every caption in the family when the face becomes available.
@@ -391,7 +389,6 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     // What the caption covers stands for its box: what the text tool hits, the move tool frames.
     const covered = contourBounds([{ points: corners, closed: false }])
     this.contents.set(layer.id, covered ?? { x: 0, y: 0, width: 0, height: 0 })
-    this.corners = { of: null, tool: null, box: null }
     this.render()
     void this.registerFace(layer).catch(error => this.options.onProblem(layer.font.family, error))
   }

@@ -49,11 +49,8 @@ export abstract class CanvasInteraction extends CanvasPointerStart {
   }
 
   /**
-   * The rect a layer's grips describe: what its content really occupies, in its own space.
-   *
-   * `contents` knows it for a photo, which `containIn` shrank and centred — its surface is mostly
-   * transparent margin, and gripping that is gripping nothing. A caption and a shape carry it in
-   * their own state. Only pixels painted by hand can reach every corner of the document.
+   * The rect a layer's grips describe, in its own space: what it shows, cached in `contents` — set
+   * by a placed picture or a caption, else read off its pixels —, a shape's outline, or the whole.
    */
   protected frameOf(layer: Layer): Rect {
     // A PARAGRAPH is framed by its box and not by its words: what outgrows it is hidden, and a
