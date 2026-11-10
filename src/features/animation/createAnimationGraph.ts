@@ -1,9 +1,7 @@
 import { ANIMATION_GRAPH_EXTENSION, type AnimationGraph } from '@shared/domain/animationGraph'
 import { documentStemOf } from '@/model/project'
+import { createFromTemplate } from '@/features/library/createFromTemplate'
 import { templateStem } from '@/features/library/templateWords'
-import { making, newDocumentPath } from '@/project/documentPaths'
-import { writeFolderFor } from '@/project/roleFolders'
-import { projectFs } from '@/stores/project'
 import { animationGraphDocuments } from './animationGraphDocuments'
 import { animationGraphTemplate, type AnimationGraphTemplate } from './animationLibrary'
 
@@ -17,15 +15,14 @@ export async function createAnimationGraphFile(options: {
   name?: string
   folder?: string
 }): Promise<{ path: string; graph: AnimationGraph }> {
-  const files = projectFs()
-  const path = await newDocumentPath({
-    name: options.name,
-    stem: templateStem('animationGraph', options.preset),
-    folder: await writeFolderFor('animations', options.folder),
+  const { path, value } = await createFromTemplate({
+    role: 'animations',
     extension: ANIMATION_GRAPH_EXTENSION,
-    files,
+    stem: templateStem('animationGraph', options.preset),
+    name: options.name,
+    folder: options.folder,
+    value: path => ({ ...animationGraphTemplate(options.preset), id: documentStemOf(path) }),
+    create: animationGraphDocuments.create,
   })
-  const graph = { ...animationGraphTemplate(options.preset), id: documentStemOf(path) }
-  await making(path, () => animationGraphDocuments.create(path, graph))
-  return { path, graph }
+  return { path, graph: value }
 }

@@ -9,7 +9,7 @@ import { ROW_SUBJECT, rowSkin } from '@/components/styles'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
 import { cn } from '@/helpers/cn'
-import { kept } from '@/helpers/format'
+import { clockFormatter } from '@/helpers/format'
 import { HINT_TOP, TIP_BOTTOM } from '@/helpers/tooltip'
 import { actorsById } from '@/model/hierarchy'
 import type { Level } from '@/model/level'
@@ -26,15 +26,7 @@ function actorsText(ids: readonly string[], level: Level | null, t: TFunction): 
   return t('undoHistory.andMore', { names: names.slice(0, 2).join(', '), count: names.length - 2 })
 }
 
-const CLOCKS = new Map<string, Intl.DateTimeFormat>()
-
-const clockOf = (at: number, language: string): string =>
-  kept(
-    CLOCKS,
-    language,
-    () =>
-      new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-  ).format(at)
+const clockOf = clockFormatter(true)
 
 /**
  * The Undo History over the document in front — the scene, or a material,

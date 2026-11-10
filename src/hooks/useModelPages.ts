@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { refusalOfPage, type JobFailure } from '@shared/domain/failure'
 import type { ModelPage, ModelQuery, ModelSummary } from '@shared/domain/model'
 import { failureOf } from '@/services/failureMessage'
 import { generation } from '@/services/generation'
-import { useAccountChange } from './useAccountChange'
 import { useLatest } from './useLatest'
+import { useWalkKey } from './useWalkKey'
 import { onceEach } from './usePages'
 
 /**
@@ -96,11 +96,7 @@ export function useModelPages(
   // what says the question changed.
   const latestQuery = useLatest(query)
   const [walk, setWalk] = useState<Walk | null>(null)
-  // Bumped on an account change: what the previous key listed is not this one's to show.
-  const [epoch, setEpoch] = useState(0)
-  useAccountChange(useCallback(() => setEpoch(count => count + 1), []))
-
-  const asked = `${epoch}|${JSON.stringify(key)}`
+  const { asked } = useWalkKey(key)
 
   useEffect(() => {
     if (!enabled) return

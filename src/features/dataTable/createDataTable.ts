@@ -1,9 +1,7 @@
 import { DATA_TABLE_EXTENSION, type DataTable } from '@/model/dataTable'
 import { dataTableTemplate, type DataTableTemplate } from '@/model/dataTableTemplates'
+import { createFromTemplate } from '@/features/library/createFromTemplate'
 import { templateStem } from '@/features/library/templateWords'
-import { making, newDocumentPath } from '@/project/documentPaths'
-import { writeFolderFor } from '@/project/roleFolders'
-import { projectFs } from '@/stores/project'
 import { dataTableDocuments } from './dataTableDocuments'
 
 /**
@@ -15,15 +13,14 @@ export async function createDataTableFile(options: {
   name?: string
   folder?: string
 }): Promise<{ path: string; table: DataTable }> {
-  const files = projectFs()
-  const path = await newDocumentPath({
-    name: options.name,
-    stem: templateStem('dataTable', options.template),
-    folder: await writeFolderFor('data', options.folder),
+  const { path, value } = await createFromTemplate({
+    role: 'data',
     extension: DATA_TABLE_EXTENSION,
-    files,
+    stem: templateStem('dataTable', options.template),
+    name: options.name,
+    folder: options.folder,
+    value: dataTableTemplate(options.template),
+    create: dataTableDocuments.create,
   })
-  const table = dataTableTemplate(options.template)
-  await making(path, () => dataTableDocuments.create(path, table))
-  return { path, table }
+  return { path, table: value }
 }

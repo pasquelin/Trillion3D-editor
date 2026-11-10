@@ -15,6 +15,23 @@ export function kept<T>(cache: Map<string, T>, key: string, build: () => T): T {
   return built
 }
 
+const CLOCKS = new Map<string, Intl.DateTimeFormat>()
+
+/** The time of day as « 14:05 », or « 14:05:09 » with `withSeconds`, one formatter per shape kept. */
+export function clockFormatter(withSeconds: boolean) {
+  return (at: number, language: string): string =>
+    kept(
+      CLOCKS,
+      `${withSeconds ? 'seconds' : 'minutes'}:${language}`,
+      () =>
+        new Intl.DateTimeFormat(language, {
+          hour: '2-digit',
+          minute: '2-digit',
+          ...(withSeconds ? { second: '2-digit' } : {}),
+        }),
+    ).format(at)
+}
+
 const LISTS = new Map<string, Intl.ListFormat>()
 
 /**

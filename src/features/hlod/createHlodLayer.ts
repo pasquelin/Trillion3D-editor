@@ -1,3 +1,4 @@
+import { createFromTemplate } from '@/features/library/createFromTemplate'
 import { templateStem } from '@/features/library/templateWords'
 import { ENGINE_CHAIN } from '@/features/compile/hlodModel'
 import { withoutKey } from '@shared/collections'
@@ -45,15 +46,16 @@ export async function createHlodLayerFile(options: {
   name?: string
   folder?: string
 }): Promise<{ path: string; layer: HlodLayerFile }> {
-  const layer = hlodLayerTemplate(options.template)
-  const files = projectFs()
-  const path = await writeLayer(
-    files,
-    await writeFolderFor('hlod', options.folder),
-    { name: options.name, stem: templateStem('hlodLayer', options.template) },
-    layer,
-  )
-  return { path, layer }
+  const { path, value } = await createFromTemplate({
+    role: 'hlod',
+    extension: HLOD_LAYER_EXTENSION,
+    stem: templateStem('hlodLayer', options.template),
+    name: options.name,
+    folder: options.folder,
+    value: hlodLayerTemplate(options.template),
+    create: hlodLayerDocuments.create,
+  })
+  return { path, layer: value }
 }
 
 /**
