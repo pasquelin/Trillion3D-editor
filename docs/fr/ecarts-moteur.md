@@ -167,17 +167,20 @@ moteur l'apporte et que l'éditeur s'en sert.
   n'est plus découpé (6 adresses par déplacement, images à 16,7 ms au 95e centile), mais un chunk
   réécrit cesse d'être dessiné. Enfin, un découpage de 43 chunks d'un coup (outil Miroir) laisse des
   trous deux à cinq secondes, le temps que les nouvelles pages arrivent.
-- **En attendant** : chunks statiques, un envoi par chunk toutes les trois images. Le calcul de
-  l'éditeur a été réduit (deltas tenus en tableau dense pendant les traits, lecteur du relief sans
-  clés texte, hauteur extrême gardée par chunk) : il n'est plus ce qui coûte.
+- **En attendant** : chunks non déclarés dynamiques, chacun envoyé dès qu'il est réécrit. Le moteur
+  épinglé dessine une géométrie devenue dynamique en cours de route : réécrit d'une image à
+  l'autre pendant un trait, un chunk devient dynamique de lui-même, puis redevient statique une
+  fois le trait posé. Au début d'un trait, il montre encore sa dernière forme statique environ trois
+  images. Le calcul de l'éditeur a été réduit (deltas tenus en tableau dense pendant les traits,
+  lecteur du relief sans clés texte, hauteur extrême gardée par chunk) : il n'est plus ce qui
+  coûte. L'acteur terrain du moteur (`terrain.create`) existe maintenant ; l'éditeur ne s'en sert
+  pas encore.
 - **À ajouter au moteur** :
-  1. une géométrie dynamique qui rejoint un monde ouvert, ou le devient après avoir été dessinée,
-     est dessinée, ses sommets réécrits en place sous le `maxBounds` déclaré ;
+  1. une géométrie qui rejoint le dessin dès l'image suivante (les trois images du début d'un
+     trait) ;
   2. les pages d'un découpage servies sans une adresse `Blob` chacune (un tampon commun, ou des
      adresses réutilisées) ;
-  3. un nouveau découpage garde les anciennes pages à l'écran jusqu'à l'arrivée des nouvelles ;
-  4. à terme, l'acteur terrain demandé plus haut, avec l'écriture partielle d'une région de
-     hauteurs, qui rend les trois points précédents inutiles pour le paysage.
+  3. un nouveau découpage garde les anciennes pages à l'écran jusqu'à l'arrivée des nouvelles.
 
 ## Trous, décalages et matériaux physiques d'un terrain
 

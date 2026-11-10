@@ -84,7 +84,6 @@ export function createTerrainView(
     editor: true,
     accent: accentInk(),
     onChange: () => world.invalidate(),
-    onFrame: listener => world.onFrame(() => listener()),
     warn: text => writeLog('warning', 'terrain', text),
     region: (terrainId, width, height) => regionReader(terrainId, width, height),
   })

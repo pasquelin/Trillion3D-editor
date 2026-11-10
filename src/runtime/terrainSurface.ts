@@ -52,8 +52,6 @@ export type TerrainSurfaceHost = {
   /** Something new to draw: a load landed, a stroke moved vertices. */
   onChange(): void
   warn(text: string): void
-  /** The view's frames: a stroke's uploads are spaced by them; a game never edits, so has none. */
-  onFrame?(listener: () => void): () => void
   /** The editor's region mask on a terrain of this many samples, 0 to 1 a sample, tinted apart. */
   region?(
     terrainId: string,
@@ -72,9 +70,6 @@ type Chunk = {
   normals: Float32Array
   color: BufferAttribute | null
   colors: Float32Array | null
-  /** Written lists waiting for their upload, and the frame of the last one. */
-  dirty: Set<BufferAttribute>
-  uploaded: number
   tinted: boolean
   /** Its lowest and highest vertex: the terrain's box is theirs, read without a vertex walk. */
   low: number
@@ -103,9 +98,6 @@ type TerrainView = {
   signature: string | null
 }
 
-/** Frames between two uploads of one chunk: two apart at the least, one more for a late read. */
-const UPLOAD_GAP = 3
-
 /** The painted-mask tint: the host's accent, mixed this far over white where a mask is full. */
 const TINT_RATIO = 0.55
 
@@ -121,33 +113,12 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
   const tint = engine.math.color(host.accent ?? '#ffffff')
   const regionTint = engine.math.color(REGION_TINT.color)
 
-  // A geometry written on two frames in a row turns dynamic by itself, and a dynamic geometry that
-  // joins a running world is not drawn (ecarts-moteur.md): the chunk vanished mid-stroke. Its
-  // lists are written at once, the upload of each chunk waits `UPLOAD_GAP` frames after its last.
-  const waiting = new Set<Chunk>()
-  let frame = 0
-  const flush = () => {
-    for (const chunk of waiting) {
-      if (host.onFrame && frame - chunk.uploaded < UPLOAD_GAP) continue
-      for (const attribute of chunk.dirty) attribute.needsUpdate = true
-      chunk.dirty.clear()
-      chunk.uploaded = frame
-      waiting.delete(chunk)
-    }
-    host.onChange()
+  // A chunk rewritten on frames in a row turns dynamic by itself, and static again once the
+  // stroke rests: each written list is uploaded at once, at the engine's next image.
+  const forget = (chunk: Chunk) => chunk.mesh.destroy()
+  const upload = (attribute: BufferAttribute) => {
+    attribute.needsUpdate = true
   }
-  const forget = (chunk: Chunk) => {
-    waiting.delete(chunk)
-    chunk.mesh.destroy()
-  }
-  const upload = (chunk: Chunk, attribute: BufferAttribute) => {
-    chunk.dirty.add(attribute)
-    waiting.add(chunk)
-  }
-  const stopFrames = host.onFrame?.(() => {
-    frame++
-    if (waiting.size) flush()
-  })
 
   const drop = (id: string, view: TerrainView) => {
     for (const chunk of view.chunks.values()) forget(chunk)
@@ -290,9 +261,9 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
       index: new engine.BufferAttribute(lists.index, 1),
       ...(color ? { color } : {}),
     })
-    // Not declared dynamic: a dynamic geometry that joins a running world draws nothing (measured
-    // on the pinned engine, see ecarts-moteur.md). A chunk rewritten on consecutive frames — a
-    // stroke — turns dynamic by itself (`geometry-dynamic`); a single edit cuts it again.
+    // Not declared dynamic: a declared geometry never turns static again. A chunk rewritten on
+    // consecutive frames — a stroke — turns dynamic by itself (`geometry-dynamic`), and static
+    // again once the stroke rests, its levels of detail with it.
     const material = view.look?.material ?? engine.material.meshStandard()
     const mesh = engine.object.mesh(geometry, material)
     mesh.name = `relief-chunk-${layout.column}-${layout.row}`
@@ -306,17 +277,12 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
       normals: lists.normal,
       color,
       colors,
-      dirty: new Set(),
-      uploaded: -Infinity,
       tinted: false,
       low: 0,
       high: 0,
     }
     measure(chunk)
     if (color) writeTint(chunk, samples, layer)
-    // Written before it was ever drawn: its first read takes the tint, no upload is owed.
-    chunk.dirty.clear()
-    waiting.delete(chunk)
     view.group.add(mesh)
     return chunk
   }
@@ -345,8 +311,8 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
       measure(chunk)
       const around = expandRect(rect, chunk.layout, 1)
       writeNormals(chunk.normals, chunk.positions, samples, extent, chunk.layout, after, around)
-      upload(chunk, chunk.position)
-      upload(chunk, chunk.normal)
+      upload(chunk.position)
+      upload(chunk.normal)
     }
     // A normal reads the ring around its vertex, and that ring crosses the chunk border: the
     // neighbour's edge is lit by heights this stroke moved, so its edge's normals are written again.
@@ -354,9 +320,9 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
       const chunk = view.chunks.get(key)
       if (!chunk) continue
       writeNormals(chunk.normals, chunk.positions, samples, extent, chunk.layout, after, strip)
-      upload(chunk, chunk.normal)
+      upload(chunk.normal)
     }
-    if (waiting.size > 0) flush()
+    if (dirty.size > 0) host.onChange()
   }
 
   const writeTint = (chunk: Chunk, samples: HeightmapSamples, layer: ReliefLayer) => {
@@ -389,7 +355,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
         into[at + 2] = b + (regionTint.b - b) * warm
       }
     }
-    upload(chunk, color)
+    upload(color)
   }
 
   return {
@@ -423,7 +389,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
       const samples = view?.held?.samples
       if (!view || !layer || !samples) return
       for (const chunk of view.chunks.values()) writeTint(chunk, samples, layer)
-      if (waiting.size > 0) flush()
+      host.onChange()
     },
     /**
      * A picture changed: each terrain whose ground reads it reads it again into a look of its own,
@@ -468,7 +434,6 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
       return [...views.values()].flatMap(view => [...view.chunks.values()].map(chunk => chunk.mesh))
     },
     dispose() {
-      stopFrames?.()
       for (const [id, view] of [...views]) drop(id, view)
       group.destroy()
     },
