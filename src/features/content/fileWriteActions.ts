@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { foldForFileName } from '@shared/domain/fileName'
 import type { PathChange } from '@shared/domain/fileOp'
-import { isUnder } from '@shared/domain/folder'
+import { isAtOrUnder, isUnder } from '@shared/domain/folder'
 import { messageOf } from '@shared/guards'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { rereadSettled } from '@/features/document/documentKinds'
@@ -33,7 +33,6 @@ import {
 import {
   freePath,
   landingFolder,
-  isInside,
   isInTrash,
   moveToTrash,
   outermost,
@@ -84,7 +83,7 @@ async function plannedMove(
     throw new Error('Moving into the trash is deleting: call files.delete')
   if (!(await fs.stat(source))) throw nothingAt(source)
   if (source === target) return { from: source, to: target }
-  if (isInside(target, source)) throw new Error('A folder cannot be moved into itself')
+  if (isAtOrUnder(target, source)) throw new Error('A folder cannot be moved into itself')
   if (await takenBy(fs, source, target, listings)) throw new Error(`${target} already exists`)
   return { from: source, to: target }
 }
@@ -307,7 +306,7 @@ export const FILE_WRITE_ACTIONS: ActionDef[] = [
         ? await freePath(takenFor(fs, going), editablePath(joinPath(clean, basename(source))))
         : editablePath(clean)
       refuseTrash(target)
-      if (isInside(target, source)) throw new Error('A folder cannot be copied into itself')
+      if (isAtOrUnder(target, source)) throw new Error('A folder cannot be copied into itself')
       await copyWithCompanions(fs, source, target, going)
       return { from: source, path: target }
     },

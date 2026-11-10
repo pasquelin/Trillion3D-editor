@@ -1,3 +1,4 @@
+import { isAtOrUnder } from '@shared/domain/folder'
 import { runAction as run } from '@/core/actions/registry'
 import { askConfirm } from '@/features/shell/dialogStore'
 import { i18n } from '@/i18n/i18n'
@@ -11,7 +12,6 @@ import { basename, dirname, joinPath } from '@/vfs/types'
 import { selectEntries, startRename } from './contentStore'
 import {
   freePath,
-  isInside,
   isInTrash,
   NO_FACES,
   outermost,
@@ -100,7 +100,9 @@ export async function duplicateEntries(paths: readonly string[]): Promise<void> 
  * one journal, one walk of the project, one pass over its documents, however many were dragged.
  */
 export async function moveEntries(paths: readonly string[], folder: string): Promise<void> {
-  const from = outermost(paths).filter(path => dirname(path) !== folder && !isInside(folder, path))
+  const from = outermost(paths).filter(
+    path => dirname(path) !== folder && !isAtOrUnder(folder, path),
+  )
   if (from.length) await run('files.move', { from, to: folder })
 }
 

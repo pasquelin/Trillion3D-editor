@@ -2,7 +2,8 @@ import { isAssetType } from '@shared/domain/asset'
 import { parsedJson } from '@shared/text'
 import { dragListChannel, type DragLike } from '@/helpers/drag'
 import { dirname } from '@/vfs/types'
-import { isInside, type EntryKind } from './fileOps'
+import { isAtOrUnder } from '@shared/domain/folder'
+import type { EntryKind } from './fileOps'
 
 /**
  * What a project file carries when it is dragged out of the Content Browser. Other panels read
@@ -64,7 +65,7 @@ export const pathsFromDrag = PATHS.idsFrom
 /** Whether what is being dragged may land in `folder`: not into itself, not where it already is. */
 export function canMoveInto(folder: string, paths: readonly string[] | null = carried): boolean {
   if (!paths?.length) return false
-  return paths.every(path => !isInside(folder, path) && dirname(path) !== folder)
+  return paths.every(path => !isAtOrUnder(folder, path) && dirname(path) !== folder)
 }
 
 const isEntryKind = (value: unknown): value is EntryKind => value === 'folder' || isAssetType(value)
