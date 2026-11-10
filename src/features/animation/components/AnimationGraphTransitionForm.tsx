@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-import { mdiTrashCanOutline } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import type {
   AnimationLayer,
@@ -11,10 +10,8 @@ import { withItemAt } from '@shared/collections'
 import { Button } from '@/components/Button'
 import { NumberField } from '@/components/NumberField'
 import { SelectField } from '@/components/SelectField'
-import { FieldActions } from '@/components/FieldActions'
-import { ToolButton } from '@/components/ToolButton'
-import { PANEL_GROUP_LABEL, PANEL_GROUP_LABEL_WIDE } from '@/components/styles'
-import { FIELD_BLOCK } from '@/components/panelStyles'
+import { RankBand } from '@/components/RankBand'
+import { PANEL_GROUP_LABEL } from '@/components/styles'
 import { TIP_LEFT } from '@/helpers/tooltip'
 import { AnimationGraphConditionRow } from './AnimationGraphConditionRow'
 import { EDIT_GESTURE } from '@/core/gesture'
@@ -45,22 +42,11 @@ export function AnimationGraphTransitionForm({
   const scId = `animationGraph.transition.${rank}`
 
   return (
-    <div className={FIELD_BLOCK}>
-      <div className="flex items-center gap-2">
-        <span className={PANEL_GROUP_LABEL_WIDE}>
-          {t('game.animationGraph.transitionRank', { rank })}
-        </span>
-        <FieldActions>
-          <ToolButton
-            icon={mdiTrashCanOutline}
-            label={t('game.animationGraph.removeTransition')}
-            tooltip={TIP_LEFT}
-            variant="header"
-            onClick={() => onChange(null)}
-          />
-        </FieldActions>
-      </div>
-
+    <RankBand
+      title={t('game.animationGraph.transitionRank', { rank })}
+      removeLabel={t('game.animationGraph.removeTransition')}
+      onRemove={() => onChange(null)}
+    >
       <div className="flex flex-col gap-2">
         <SelectField
           scId={`${scId}.from`}
@@ -143,6 +129,6 @@ export function AnimationGraphTransitionForm({
       >
         {t('inspector.addCondition')}
       </Button>
-    </div>
+    </RankBand>
   )
 }

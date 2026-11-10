@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: MIT
 import { Fragment } from 'react'
-import { mdiTrashCanOutline } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import {
   BUILT_IN_PARAMETERS,
@@ -15,10 +14,8 @@ import { Button } from '@/components/Button'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
 import { TextField } from '@/components/TextField'
-import { FieldActions } from '@/components/FieldActions'
-import { ToolButton } from '@/components/ToolButton'
-import { FIELD_HELP, PANEL_GROUP_LABEL_WIDE } from '@/components/styles'
-import { FIELD_BLOCK } from '@/components/panelStyles'
+import { RankBand } from '@/components/RankBand'
+import { FIELD_HELP } from '@/components/styles'
 import { cn } from '@/helpers/cn'
 import { TIP_LEFT } from '@/helpers/tooltip'
 import { AnimationGraphParameterTags } from './AnimationGraphParameterTags'
@@ -117,21 +114,12 @@ export function AnimationGraphExpert({ graph, onChange }: AnimationGraphExpertPr
           <p className={cn(FIELD_HELP, 'm-0')}>{t('game.animationGraph.noParameter')}</p>
         )}
         {graph.parameters.map((parameter, at) => (
-          <div key={`${parameter.id}:${at}`} className={FIELD_BLOCK}>
-            <div className="flex items-center gap-2">
-              <span className={PANEL_GROUP_LABEL_WIDE}>
-                {t('game.animationGraph.parameterRank', { rank: at + 1 })}
-              </span>
-              <FieldActions>
-                <ToolButton
-                  icon={mdiTrashCanOutline}
-                  label={t('game.animationGraph.removeParameter')}
-                  tooltip={TIP_LEFT}
-                  variant="header"
-                  onClick={() => changedParameter(at, null)}
-                />
-              </FieldActions>
-            </div>
+          <RankBand
+            key={`${parameter.id}:${at}`}
+            title={t('game.animationGraph.parameterRank', { rank: at + 1 })}
+            removeLabel={t('game.animationGraph.removeParameter')}
+            onRemove={() => changedParameter(at, null)}
+          >
             <TextField
               {...EDIT_GESTURE}
               scId={`animationGraph.parameter.${at}.id`}
@@ -149,7 +137,7 @@ export function AnimationGraphExpert({ graph, onChange }: AnimationGraphExpertPr
               }))}
               onChange={kind => changedParameter(at, { ...parameter, kind })}
             />
-          </div>
+          </RankBand>
         ))}
         <Button
           className="w-full"

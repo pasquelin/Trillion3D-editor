@@ -4,11 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/helpers/cn'
 import { bound } from '@shared/numeric'
 import { HINT_LEFT } from '@/helpers/tooltip'
-import { FIELD_CONTROLS, greyed } from './fieldDisabled'
 import { FIELD_READOUT } from './styles'
 import { Readout } from './Readout'
-import { PropertyLine } from './PropertyLine'
-import { ResetButton } from './ResetButton'
+import { SliderFieldShell } from './SliderFieldShell'
 import { Slider } from './Slider'
 import type { GestureProps } from './styles'
 
@@ -78,28 +76,16 @@ export function SliderField({
       )}
     </>
   )
-  const grey = greyed(!!disabled, hint)
   return (
-    <PropertyLine
+    <SliderFieldShell
       label={label}
       root="label"
       hint={hint}
-      actions={
-        <>
-          {actions}
-          <ResetButton onReset={disabled ? undefined : onReset} />
-        </>
-      }
+      actions={actions}
+      onReset={onReset}
+      disabled={disabled}
     >
-      {disabled ? (
-        // On what holds the handle: `Slider` takes neither a state nor a tooltip, and the handle
-        // gives up the pointer so that the track's own cursor and tooltip answer.
-        <span {...grey} className={cn(FIELD_CONTROLS, grey.className)}>
-          {body}
-        </span>
-      ) : (
-        body
-      )}
-    </PropertyLine>
+      {body}
+    </SliderFieldShell>
   )
 }

@@ -5,6 +5,7 @@ import { act } from '@/core/actions/registry'
 import type { TrackRow } from '@/engines/timeline/sequenceBandRows'
 import { HINT_RIGHT, TIP_RIGHT } from '@/helpers/tooltip'
 import { TimelineRow } from '../../../../timeline/components/Timeline/Row/TimelineRow'
+import { SequenceHeaderCell } from './SequenceHeaderCell'
 import { SequenceHeadersKey } from './SequenceHeadersKey'
 
 /** One track under its actor — ADS's `AnimationHeadersChannel`, with its own diamond. */
@@ -14,7 +15,7 @@ export function SequenceHeadersTrack({ path, row }: { path: string; row: TrackRo
 
   return (
     <TimelineRow height={row.height} nested level={2} data-testid={`sequence-track-${row.id}`}>
-      <div className="flex items-center gap-0.5">
+      <SequenceHeaderCell>
         <span
           className="text-muted text-tiny min-w-0 flex-1 truncate"
           {...HINT_RIGHT(t(`sequencer.propertyHint.${row.track.property}`))}
@@ -30,7 +31,7 @@ export function SequenceHeadersTrack({ path, row }: { path: string; row: TrackRo
           variant="header"
           onClick={() => act('levelSequence.removeTrack', { path, trackIds: [row.track.id] })}
         />
-      </div>
+      </SequenceHeaderCell>
     </TimelineRow>
   )
 }

@@ -16,6 +16,7 @@ import { appliesTo, TRACK_PROPERTIES, type Sequence, type TrackProperty } from '
 import { useLevelStore } from '@/stores/level'
 import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
 import { TimelineRow } from '../../../../timeline/components/Timeline/Row/TimelineRow'
+import { SequenceHeaderCell } from './SequenceHeaderCell'
 import { SequenceHeadersKey } from './SequenceHeadersKey'
 import { SequenceHeadersPicker } from './SequenceHeadersPicker'
 
@@ -71,7 +72,7 @@ export function SequenceHeadersBinding({
         </span>
       </button>
 
-      <div className="flex items-center gap-0.5">
+      <SequenceHeaderCell>
         <SequenceHeadersKey
           path={path}
           row={row}
@@ -116,7 +117,7 @@ export function SequenceHeadersBinding({
           variant="header"
           onClick={() => act('levelSequence.unbind', { path, bindingIds: [row.binding.id] })}
         />
-      </div>
+      </SequenceHeaderCell>
     </TimelineRow>
   )
 }

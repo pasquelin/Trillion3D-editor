@@ -7,6 +7,7 @@ import { TIP_RIGHT } from '@/helpers/tooltip'
 import { useLevelStore } from '@/stores/level'
 import { useSequencerView } from '@/stores/sequencer'
 import { TimelineRow } from '../../../../timeline/components/Timeline/Row/TimelineRow'
+import { SequenceHeaderCell, SequenceHeaderTitle } from './SequenceHeaderCell'
 
 /**
  * The Camera Cuts track: which camera the game is seen through, and the padlock that makes
@@ -24,8 +25,8 @@ export function SequenceHeadersCuts({ path, row }: { path: string; row: CutsRow 
 
   return (
     <TimelineRow height={row.height} data-testid="sequence-cuts">
-      <span className="text-text text-tiny min-w-0 truncate">{t('sequencer.cuts')}</span>
-      <div className="flex items-center gap-0.5">
+      <SequenceHeaderTitle>{t('sequencer.cuts')}</SequenceHeaderTitle>
+      <SequenceHeaderCell>
         <ToolButton
           icon={mdiVideoPlusOutline}
           label={t('animation.addShot')}
@@ -44,7 +45,7 @@ export function SequenceHeadersCuts({ path, row }: { path: string; row: CutsRow 
           active={locked}
           onClick={() => act('levelSequence.lockCameraCuts', { path, locked: !locked })}
         />
-      </div>
+      </SequenceHeaderCell>
     </TimelineRow>
   )
 }

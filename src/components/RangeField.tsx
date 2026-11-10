@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/helpers/cn'
 import { bound } from '@shared/numeric'
-import { FIELD_CONTROLS, greyed } from './fieldDisabled'
 import { Readout } from './Readout'
-import { PropertyLine } from './PropertyLine'
-import { ResetButton } from './ResetButton'
+import { SliderFieldShell } from './SliderFieldShell'
 import { SliderHandle } from './SliderHandle'
 import { SliderRail } from './SliderRail'
 import { SliderTrack } from './SliderTrack'
@@ -126,27 +124,17 @@ export function RangeField({
     </>
   )
 
-  const grey = greyed(!!disabled, hint)
   return (
     // `div`, never a wrapping label: it could bind only the first of the two handles.
-    <PropertyLine
+    <SliderFieldShell
       label={label}
       root="div"
       hint={hint}
-      actions={
-        <>
-          {actions}
-          <ResetButton onReset={disabled ? undefined : onReset} />
-        </>
-      }
+      actions={actions}
+      onReset={onReset}
+      disabled={disabled}
     >
-      {disabled ? (
-        <span {...grey} className={cn(FIELD_CONTROLS, grey.className)}>
-          {body}
-        </span>
-      ) : (
-        body
-      )}
-    </PropertyLine>
+      {body}
+    </SliderFieldShell>
   )
 }

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-import { mdiTrashCanOutline } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import type { AnimationParameter, AnimationState } from '@shared/domain/animationGraph'
 import { CLIP_SOURCES, CLIP_SPEED } from '@shared/domain/sceneModel'
@@ -10,7 +9,7 @@ import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
-import { ToolButton } from '@/components/ToolButton'
+import { RemoveButton } from '@/components/RankBand'
 import { TIP_LEFT } from '@/helpers/tooltip'
 import { EDIT_GESTURE } from '@/core/gesture'
 
@@ -47,13 +46,7 @@ export function AnimationGraphStateForm({
       scId={`animationGraph.state.${state.id}`}
       plate
       actions={
-        <ToolButton
-          icon={mdiTrashCanOutline}
-          label={t('game.animationGraph.removeState')}
-          tooltip={TIP_LEFT}
-          variant="header"
-          onClick={() => onChange(null)}
-        />
+        <RemoveButton label={t('game.animationGraph.removeState')} onClick={() => onChange(null)} />
       }
     >
       <div className="flex flex-col gap-2">

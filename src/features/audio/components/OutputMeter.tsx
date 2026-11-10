@@ -8,10 +8,9 @@ import {
   type MeterState,
 } from '@/engines/audio/level'
 import { paintMeter, readMeterPalette } from '@/engines/audio/meterPainter'
-import { paintOn } from '@/engines/core/canvas2d'
+import type { Size } from '@/engines/core/geometry'
 import type { AudioTap } from '@/engines/audio/audioTap'
-import { useFrameLoop } from '@/hooks/useFrameLoop'
-import { useRepaintOnResize } from '@/hooks/useRepaintOnResize'
+import { useMeterCanvas } from '@/hooks/useMeterCanvas'
 
 export type OutputMeterProps = {
   tap: () => AudioTap | null
@@ -27,16 +26,23 @@ export type OutputMeterProps = {
  */
 export function OutputMeter({ tap, playing }: OutputMeterProps) {
   const { t } = useTranslation()
-  const canvasRef = useRef<HTMLCanvasElement>(null)
   // Held in a ref and never in state: sixty renders a second of a component whose only output is
   // a canvas would be sixty renders that change no markup.
   const meter = useRef<MeterState>(RESTING_METER)
 
-  const paint = useCallback((): void => {
-    paintOn(canvasRef.current, (context, box) => {
-      paintMeter(context, box, meter.current, readMeterPalette())
-    })
+  const draw = useCallback((context: CanvasRenderingContext2D, box: Size): void => {
+    paintMeter(context, box, meter.current, readMeterPalette())
   }, [])
+
+  const advance = useCallback(
+    (seconds: number): void => {
+      const listening = tap()
+      meter.current = meterFrom(listening ? peakOf(listening.levels()) : 0, meter.current, seconds)
+    },
+    [tap],
+  )
+
+  const { canvasRef, paint } = useMeterCanvas(playing, draw, advance)
 
   useEffect(() => {
     // Pressing play rearms the lamp. A witness that outlived the pass it belonged to would keep
@@ -45,24 +51,6 @@ export function OutputMeter({ tap, playing }: OutputMeterProps) {
     meter.current = playing ? RESTING_METER : restedFrom(meter.current)
     paint()
   }, [playing, paint])
-
-  useFrameLoop(
-    playing,
-    useCallback(
-      (seconds: number) => {
-        const listening = tap()
-        meter.current = meterFrom(
-          listening ? peakOf(listening.levels()) : 0,
-          meter.current,
-          seconds,
-        )
-        paint()
-      },
-      [tap, paint],
-    ),
-  )
-
-  useRepaintOnResize(canvasRef, paint)
 
   return (
     <canvas

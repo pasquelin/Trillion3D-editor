@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-import { mdiTrashCanOutline } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import type { InputAction, InputActionKind } from '@shared/domain/inputMap'
 import { withItemAt } from '@shared/collections'
@@ -7,7 +6,7 @@ import { Button } from '@/components/Button'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
 import { TextField } from '@/components/TextField'
-import { ToolButton } from '@/components/ToolButton'
+import { RemoveButton } from '@/components/RankBand'
 import { FIELD_HELP, PANEL_GROUP_LABEL } from '@/components/styles'
 import { cn } from '@/helpers/cn'
 import { TIP_LEFT } from '@/helpers/tooltip'
@@ -38,13 +37,7 @@ export function InputMapExpertAction({ action, onChange }: InputMapExpertActionP
       scId={`input.action.${action.id}`}
       plate
       actions={
-        <ToolButton
-          icon={mdiTrashCanOutline}
-          label={t('game.inputMap.removeAction')}
-          tooltip={TIP_LEFT}
-          variant="header"
-          onClick={() => onChange(null)}
-        />
+        <RemoveButton label={t('game.inputMap.removeAction')} onClick={() => onChange(null)} />
       }
     >
       <div className="flex flex-col gap-2">
