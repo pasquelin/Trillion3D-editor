@@ -8,6 +8,7 @@ import { useProjectAssets } from '@/hooks/useProjectAssets'
 import type { AssetKind } from '@/model/project'
 import { sequenceName } from '@/model/sequence'
 import { TimelineRow } from '../../../../timeline/components/Timeline/Row/TimelineRow'
+import { SequenceHeaderCell, SequenceHeaderTitle } from './SequenceHeaderCell'
 import { SequenceHeadersPicker } from './SequenceHeadersPicker'
 
 type ClipTrack = {
@@ -61,8 +62,8 @@ export function SequenceHeadersClips({ path, row }: { path: string; row: ClipRow
 
   return (
     <TimelineRow height={row.height} data-testid={track.testId}>
-      <span className="text-text text-tiny min-w-0 truncate">{t(track.title)}</span>
-      <div className="flex items-center gap-0.5">
+      <SequenceHeaderTitle>{t(track.title)}</SequenceHeaderTitle>
+      <SequenceHeaderCell>
         <SequenceHeadersPicker
           icon={track.icon}
           label={t(track.label)}
@@ -75,7 +76,7 @@ export function SequenceHeadersClips({ path, row }: { path: string; row: ClipRow
           }))}
           onPick={file => act(track.action, { path, [track.input]: file })}
         />
-      </div>
+      </SequenceHeaderCell>
     </TimelineRow>
   )
 }

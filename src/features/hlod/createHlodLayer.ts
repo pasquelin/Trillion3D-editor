@@ -1,4 +1,4 @@
-import { createFromTemplate } from '@/features/library/createFromTemplate'
+import { createFromTemplate } from '@/project/createFromTemplate'
 import { templateStem } from '@/features/library/templateWords'
 import { ENGINE_CHAIN } from '@/features/compile/hlodModel'
 import { withoutKey } from '@shared/collections'

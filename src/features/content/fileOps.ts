@@ -70,7 +70,7 @@ export async function groupLandingFolder(paths: readonly string[]): Promise<stri
   return kinds.size === 1 && only ? landingFolder(only) : ''
 }
 
-export const isInTrash = (path: string): boolean => path === TRASH || path.startsWith(`${TRASH}/`)
+export const isInTrash = (path: string): boolean => isAtOrUnder(path, TRASH)
 
 /**
  * The folders the layout stands on. A role's folder is not one of them: its marker travels with

@@ -3,7 +3,7 @@ import { inBatches } from '@shared/collections'
 import { AI_FOLDER, INDEX_FOLDER } from '@shared/domain/project'
 import { LEGACY_PROJECT_FILE, PROJECT_FILE, Project } from '@/model/project'
 import { decoder, dirname, extname, joinPath, projectPathOf, type FileSystem } from '@/vfs/types'
-import { isAtOrUnder } from '@shared/domain/folder'
+import { isAtOrUnder, isUnder } from '@shared/domain/folder'
 import { isInTrash, listEntries } from './fileOps'
 
 /** Zips of project files, both ways. fflate's async calls run in workers: the UI keeps going. */
@@ -132,7 +132,7 @@ function filesUnder(files: ReadonlyMap<string, Uint8Array>, root: string): Map<s
   if (!root) return new Map(files)
   const out = new Map<string, Uint8Array>()
   for (const [path, data] of files)
-    if (path.startsWith(`${root}/`)) out.set(path.slice(root.length + 1), data)
+    if (isUnder(path, root)) out.set(path.slice(root.length + 1), data)
   return out
 }
 
@@ -154,7 +154,7 @@ export async function projectFromZip(bytes: Uint8Array): Promise<ZippedProject> 
   if (!parsed.success)
     throw new Error(`The manifest of this zip is not valid: ${parsed.error.message}`)
   const folders = allFolders
-    .filter(path => !root || path.startsWith(`${root}/`))
+    .filter(path => isUnder(path, root))
     .map(path => (root ? path.slice(root.length + 1) : path))
     .filter(path => !isInTrash(path))
   return { project: parsed.data, files, folders }

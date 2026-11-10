@@ -1,6 +1,6 @@
 import { PARTICLE_SYSTEM_EXTENSION, type ParticleSystem } from '@/model/particleSystem'
 import { particleTemplate, type ParticleTemplate } from '@/model/particleTemplates'
-import { createFromTemplate } from '@/features/library/createFromTemplate'
+import { createFromTemplate } from '@/project/createFromTemplate'
 import { templateStem } from '@/features/library/templateWords'
 import { particleDocuments } from './particleDocuments'
 

@@ -1,7 +1,7 @@
 import { createSkyboxContent, type SkyboxContent } from '@shared/domain/skybox'
 import { isAtOrUnder } from '@shared/domain/folder'
 import { SKYBOX_EXTENSION } from '@/model/project'
-import { createFromTemplate } from '@/features/library/createFromTemplate'
+import { createFromTemplate } from '@/project/createFromTemplate'
 import { roleFolderOf } from '@/project/roleFolders'
 import { skyboxDocuments } from './skyboxDocuments'
 
