@@ -57,17 +57,22 @@ export const BARE_LENS: Pick<Lens, 'overscan' | 'aspect' | 'post' | 'postWeight'
   postWeight: 1,
 }
 
-/** The post-process last handed to each camera: one held the same is not written again, a write
- *  being checked whole and redrawing. */
-const handed = new WeakMap<Camera, Lens['post']>()
-
-function applyPost(camera: Camera, lens: Lens): void {
-  if (camera.postProcessBlendWeight !== lens.postWeight)
-    camera.postProcessBlendWeight = lens.postWeight
-  // A camera never handed one holds none of ours: nothing to write while there is none to give.
-  const held = handed.get(camera) ?? (camera.postProcessSettings === null ? null : undefined)
-  if (held === lens.post) return
-  handed.set(camera, lens.post)
+/** The optics and the post-process written on `camera`; a write of what it holds costs the engine
+ *  nothing and draws nothing, so each is written as it stands. */
+export function applyLens(camera: Camera, lens: Lens): void {
+  camera.fov = lens.fov
+  camera.near = lens.near
+  camera.far = lens.far
+  camera.zoom = lens.zoom
+  camera.overscan = lens.overscan
+  if (lens.projection === 'orthographic') {
+    camera.top = lens.halfHeight
+    camera.bottom = -lens.halfHeight
+  }
+  // A constrained picture keeps its own shape; free, the view writes the shape it is drawn over.
+  if (lens.aspect !== null) camera.aspect = lens.aspect
+  camera.constrainAspectRatio = lens.aspect !== null
+  camera.postProcessBlendWeight = lens.postWeight
   try {
     // Its fields were checked against the engine's schema as they were written
     // (`camera.setPostProcess`); the engine checks them whole again here.
@@ -77,28 +82,6 @@ function applyPost(camera: Camera, lens: Lens): void {
     // checked, is handed again.
     camera.postProcessSettings = null
   }
-}
-
-/** The optics written on `camera`, each only when it differs (a write redraws the frame). */
-export function applyLens(camera: Camera, lens: Lens): void {
-  const optics: [
-    keyof Pick<Camera, 'fov' | 'near' | 'far' | 'zoom' | 'overscan' | 'aspect' | 'top' | 'bottom'>,
-    number,
-  ][] = [
-    ['fov', lens.fov],
-    ['near', lens.near],
-    ['far', lens.far],
-    ['zoom', lens.zoom],
-    ['overscan', lens.overscan],
-  ]
-  if (lens.projection === 'orthographic')
-    optics.push(['top', lens.halfHeight], ['bottom', -lens.halfHeight])
-  // A constrained picture keeps its own shape; free, the view writes the shape it is drawn over.
-  if (lens.aspect !== null) optics.push(['aspect', lens.aspect])
-  for (const [optic, value] of optics) if (camera[optic] !== value) camera[optic] = value
-  const constrained = lens.aspect !== null
-  if (camera.constrainAspectRatio !== constrained) camera.constrainAspectRatio = constrained
-  applyPost(camera, lens)
 }
 
 /**
