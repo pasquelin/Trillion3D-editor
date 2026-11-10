@@ -1,32 +1,28 @@
 import { loadMaterialNodes } from '@/engine/materialNodes'
 import type { MaterialDesc } from '@/model/level'
 import { MATERIAL_EXTENSION, newMaterial, type MaterialAsset } from '@/model/materialAsset'
+import { createFromTemplate } from '@/features/library/createFromTemplate'
 import { templateStem } from '@/features/library/templateWords'
-import { making, newDocumentPath } from '@/project/documentPaths'
-import { writeFolderFor } from '@/project/roleFolders'
-import { projectFs } from '@/stores/project'
 import { normalizePath } from '@/vfs/types'
 import { materialDocuments } from './materialDocuments'
 import { templateAsset, type MaterialTemplate } from './materialTemplates'
 
 /** A material asset written where `name` and `folder` say, held as its document. */
-async function writeMaterial(
+const writeMaterial = (
   asset: MaterialAsset,
-  base: string,
+  stem: string,
   name: string | undefined,
   folder: string | undefined,
-): Promise<string> {
-  const files = projectFs()
-  const path = await newDocumentPath({
-    name,
-    stem: base,
-    folder: await writeFolderFor('materials', folder),
+): Promise<string> =>
+  createFromTemplate({
+    role: 'materials',
     extension: MATERIAL_EXTENSION,
-    files,
-  })
-  await making(path, () => materialDocuments.create(path, asset))
-  return path
-}
+    stem,
+    name,
+    folder,
+    value: asset,
+    create: materialDocuments.create,
+  }).then(made => made.path)
 
 /**
  * A material file made from a starting point, in the folder of the materials role (Materials by

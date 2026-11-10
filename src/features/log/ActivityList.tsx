@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/EmptyState'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
-import { kept } from '@/helpers/format'
+import { clockFormatter } from '@/helpers/format'
 import { TIP_BOTTOM } from '@/helpers/tooltip'
 import { useRemeasure } from '@/hooks/useRemeasure'
 import { useRowHeight } from '@/hooks/useRowHeight'
@@ -15,20 +15,7 @@ import { ActivityListFilterMenu } from './ActivityListFilterMenu'
 import { ActivityListRow } from './ActivityListRow'
 import { useLogFilters, visibleLog } from './logFilters'
 
-/**
- * Kept, like every `Intl` formatter here: `toLocaleTimeString` with an options object builds a
- * fresh one on every call — 48 µs against 4, which a list of two hundred lines pays on the UI
- * thread.
- */
-const FORMATTERS = new Map<string, Intl.DateTimeFormat>()
-
-function timeOf(at: number, language: string): string {
-  return kept(
-    FORMATTERS,
-    language,
-    () => new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit' }),
-  ).format(at)
-}
+const timeOf = clockFormatter(false)
 
 /** The journal's two filter menus: its bar in the flyout, the Output Log's title row. */
 export function ActivityListFilters() {
