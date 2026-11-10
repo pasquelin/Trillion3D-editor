@@ -6,6 +6,7 @@ import type { AnimLaneRow } from '@/engines/timeline/sequenceBandRows'
 import { HINT_RIGHT, TIP_RIGHT } from '@/helpers/tooltip'
 import { useSectionClips } from '@/hooks/useSectionClips'
 import { TimelineRow } from '../../../../timeline/components/Timeline/Row/TimelineRow'
+import { SequenceHeaderCell, SequenceHeaderTitle } from './SequenceHeaderCell'
 import { SequenceHeadersPicker } from './SequenceHeadersPicker'
 
 /**
@@ -21,13 +22,10 @@ export function SequenceHeadersAnimLane({ path, row }: { path: string; row: Anim
 
   return (
     <TimelineRow height={row.height} nested level={2} data-testid={`sequence-anim-${row.id}`}>
-      <span
-        className="text-muted text-tiny min-w-0 truncate"
-        {...HINT_RIGHT(t('sequencer.propertyHint.animation'))}
-      >
+      <SequenceHeaderTitle muted hint={HINT_RIGHT(t('sequencer.propertyHint.animation'))}>
         {name}
-      </span>
-      <div className="flex items-center gap-0.5">
+      </SequenceHeaderTitle>
+      <SequenceHeaderCell>
         <SequenceHeadersPicker
           icon={mdiRunFast}
           label={t('sequencer.addAnimation')}
@@ -73,7 +71,7 @@ export function SequenceHeadersAnimLane({ path, row }: { path: string; row: Anim
                 })
           }
         />
-      </div>
+      </SequenceHeaderCell>
     </TimelineRow>
   )
 }

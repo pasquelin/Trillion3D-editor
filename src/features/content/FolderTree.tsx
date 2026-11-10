@@ -6,7 +6,7 @@ import {
   mdiPlus,
   mdiStarOutline,
 } from '@mdi/js'
-import { useEffect, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from 'react'
+import { useEffect, useMemo, useState, type ReactNode, type SyntheticEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ContextMenu } from '@/components/ContextMenu'
 import { renderMenuRows } from '@/components/menuRows'
@@ -18,7 +18,7 @@ import { cn } from '@/helpers/cn'
 import { TIP_RIGHT } from '@/helpers/tooltip'
 import { foldTreeBranch } from '@/helpers/treeExpansion'
 import { FOLDER_ROOT } from '@shared/domain/folder'
-import { useLatest } from '@/hooks/useLatest'
+import { useFoldOrder } from '@/hooks/useFoldOrder'
 import { usePointerMenu } from '@/hooks/usePointerMenu'
 import { favoriteFolders } from '@/project/collections'
 import { useTreeFolds } from '@/stores/treeFolds'
@@ -206,13 +206,7 @@ export function FolderTree({ folders }: { folders: readonly string[] }) {
   // The title row's fold button, as ADS's explorer answers it: one order, every branch.
   const anyExpanded = [...branches].some(id => expandedIds.has(id))
   useEffect(() => useTreeFolds.getState().note('explorer', anyExpanded), [anyExpanded])
-  const foldOrder = useTreeFolds(state => state.explorer)
-  const initialFoldStamp = useRef(foldOrder.stamp)
-  const foldTargets = useLatest(branches)
-  useEffect(() => {
-    if (initialFoldStamp.current === foldOrder.stamp) return
-    setExpandedFolders(foldOrder.wanted ? [...foldTargets.current] : [])
-  }, [foldOrder.stamp, foldOrder.wanted, foldTargets])
+  useFoldOrder('explorer', branches, (ids, wanted) => setExpandedFolders(wanted ? [...ids] : []))
 
   const toggleBranch = (id: string) => {
     if (!branches.has(id)) return

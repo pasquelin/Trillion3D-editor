@@ -6,6 +6,7 @@ import type { EventsRow } from '@/engines/timeline/sequenceBandRows'
 import { TIP_RIGHT } from '@/helpers/tooltip'
 import { DEFAULT_EVENT_NAME } from '@/model/sequence'
 import { TimelineRow } from '../../../../timeline/components/Timeline/Row/TimelineRow'
+import { SequenceHeaderCell, SequenceHeaderTitle } from './SequenceHeaderCell'
 
 /** The event track: the calls the head makes into the game as it passes them. */
 export function SequenceHeadersEvents({ path, row }: { path: string; row: EventsRow }) {
@@ -13,8 +14,8 @@ export function SequenceHeadersEvents({ path, row }: { path: string; row: Events
 
   return (
     <TimelineRow height={row.height} data-testid="sequence-events">
-      <span className="text-text text-tiny min-w-0 truncate">{t('sequencer.events')}</span>
-      <div className="flex items-center gap-0.5">
+      <SequenceHeaderTitle>{t('sequencer.events')}</SequenceHeaderTitle>
+      <SequenceHeaderCell>
         <ToolButton
           icon={mdiFlagPlusOutline}
           label={t('sequencer.addEvent')}
@@ -23,7 +24,7 @@ export function SequenceHeadersEvents({ path, row }: { path: string; row: Events
           variant="header"
           onClick={() => act('levelSequence.addEvent', { path, name: DEFAULT_EVENT_NAME })}
         />
-      </div>
+      </SequenceHeaderCell>
     </TimelineRow>
   )
 }

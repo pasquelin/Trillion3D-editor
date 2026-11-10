@@ -15,6 +15,7 @@ import {
   type CollectionState,
   type FacetDescriptor,
 } from '@/helpers/collectionState'
+import { useFoldOrder } from '@/hooks/useFoldOrder'
 import { useLatest } from '@/hooks/useLatest'
 import { useLitRow } from '@/hooks/useLitRow'
 import { sameValues } from '@/helpers/objects'
@@ -327,13 +328,9 @@ export function useCategoryFolds(
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set())
   const anyExpanded = groups.some(group => !folded.has(group.id))
   useEffect(() => useTreeFolds.getState().note(panel, anyExpanded), [panel, anyExpanded])
-  const order = useTreeFolds(state => state[panel])
-  const firstStamp = useRef(order.stamp)
-  const shown = useLatest(groups)
-  useEffect(() => {
-    if (firstStamp.current === order.stamp) return
-    setFolded(order.wanted ? new Set() : new Set(shown.current.map(group => group.id)))
-  }, [order.stamp, order.wanted, shown])
+  useFoldOrder(panel, groups, (shown, wanted) =>
+    setFolded(wanted ? new Set() : new Set(shown.map(group => group.id))),
+  )
   const toggle = (id: string) =>
     setFolded(current => {
       const next = new Set(current)
