@@ -1,7 +1,7 @@
 import { needSentence } from '@/features/details/fieldNeeds'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { AssetType } from '@shared/domain/asset'
+import { MODELS, type AssetType } from '@shared/domain/asset'
 import { AssetField } from '@/components/AssetField/AssetField'
 import type { AssetChoice } from '@/components/AssetField/assetChoice'
 import { NumberField } from '@/components/NumberField'
@@ -13,11 +13,10 @@ import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { NotifyRows } from '@/features/animation/components/NotifyRows'
 import { useViewportClips } from '@/features/animation/viewportClips'
-import { KIND_ICON } from '@/features/content/kindStyle'
 import { sameFieldValue, useDetailsTargets, useKindPeers } from '@/features/details/detailsTargets'
 import { tipOf } from '@/components/fieldDisabled'
 import { clipRowWaitsOn, modelWaitsOn, type CharacterWait } from '../characterNeeds'
-import { useMotionChoices } from '@/hooks/useSectionClips'
+import { clipChoiceOf, useMotionChoices } from '@/hooks/useSectionClips'
 import { PLAY_RATE, type ActorOf, type ModelAnimation } from '@/model/level'
 import { animationModeOf, type AnimationMode } from '@/runtime/animation/modelAnimator'
 import { motionNameOf } from '@/runtime/animation/motionPath'
@@ -25,8 +24,7 @@ import { motionNameOf } from '@/runtime/animation/motionPath'
 /** What « no clip » and « no graph » are stored as. */
 const NONE = ''
 const NO_FILES: readonly string[] = []
-/** A clip of the project is a glTF of motions; a graph, an animation graph. */
-const MOTIONS: readonly AssetType[] = ['model']
+/** A clip of the project is a glTF of motions (`MODELS`); a graph, an animation graph. */
 const GRAPHS: readonly AssetType[] = ['animationGraph']
 const NO_CLIPS: readonly string[] = []
 const NO_NOTIFIES: NonNullable<ModelAnimation['notifies']> = []
@@ -113,27 +111,21 @@ function ClipFields({
   // What is made for a skeleton is offered only to a model that has one.
   const rigged = useViewportClips(state => state.rigged[actor.id] !== false)
   const choices = useMemo((): AssetChoice[] => {
-    const choice = (id: string, name: string, group: string, file = false): AssetChoice => ({
-      id,
-      name,
-      group,
-      file,
-      icon: KIND_ICON.animationGraph,
-    })
+    const ofModel = { group: t('character.actor.groups.model') }
+    const inProject = { group: t('character.actor.groups.project') }
+    const inLibrary = { group: t('character.actor.groups.library') }
     const listed: AssetChoice[] = [
-      ...ownNames.map(name => choice(name, name, t('character.actor.groups.model'))),
+      ...ownNames.map(name => clipChoiceOf(name, name, ofModel)),
       ...(rigged
         ? [
-            ...project.map(path =>
-              choice(path, motionNameOf(path), t('character.actor.groups.project'), true),
-            ),
+            ...project.map(path => clipChoiceOf(path, motionNameOf(path), inProject)),
             // A library clip is held by its name, copied into the project as it is chosen.
-            ...library.map(name => choice(name, name, t('character.actor.groups.library'))),
+            ...library.map(name => clipChoiceOf(name, name, inLibrary)),
           ]
         : []),
     ]
     if (clip !== NONE && !listed.some(option => option.id === clip))
-      listed.push({ id: clip, name: clip, file: false })
+      listed.push(clipChoiceOf(clip, clip))
     return listed
   }, [clip, library, ownNames, project, rigged, t])
   const duration = own?.find(one => one.name === clip)?.duration
@@ -166,14 +158,13 @@ function ClipFields({
         unnamedLabel={
           differ(one => one.animation?.clip ?? NONE) ? t('details.multipleValues') : undefined
         }
-        accepts={MOTIONS}
+        accepts={MODELS}
         files={NO_FILES}
         extras={choices}
         look="icon"
         emptyLabel={t('character.actor.noClip')}
+        // A drop takes only a motion of the project offered here: a model dropped is no clip.
         onChange={next => set({ clip: next })}
-        // Only a motion of the project offered here: a model dropped is no clip.
-        onDropAsset={asset => project.includes(asset.id) && rigged && set({ clip: asset.id })}
         scId="animation.clip"
         open={{
           label: t('character.actor.openCharacter'),

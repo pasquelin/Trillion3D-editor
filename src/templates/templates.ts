@@ -244,16 +244,22 @@ function asPawn(
   return { mark, path, file: { [path]: pawnText(pawn) } }
 }
 
+/** `make`'s answer, made the first time it is asked: a template's pawn is laid for a project made
+ *  from it, never as the editor starts. */
+function madeOnce<T>(make: () => T): () => T {
+  let made: [T] | undefined
+  return () => (made ??= [make()])[0]
+}
+
 // Through the eyes the camera stands where its actor sits on the body (`character.ts`): at Hero's
 // eyes, its visor 1.52 m up, and 30 cm ahead, just before its face (28 cm from the head's centre).
 // Another model's eyes are another place: its camera actor is moved there.
-const FIRST_PERSON = asPawn(playerModule({ position: [0, 1.52, -0.3] }), WALKER_BODY)
+const firstPerson = madeOnce(() => asPawn(playerModule({ position: [0, 1.52, -0.3] }), WALKER_BODY))
 // The SpringArm's defaults: the camera four metres back at 1.60, on an arm off the eye that trails
 // it by 0.08 s (`armOfSeat`) and keeps off the walls (the engine's default).
-const THIRD_PERSON = asPawn(playerModule({ position: [0, 1.6, 4] }), {
-  ...WALKER_BODY,
-  armLagSpeed: 1 / 0.08,
-})
+const thirdPerson = madeOnce(() =>
+  asPawn(playerModule({ position: [0, 1.6, 4] }), { ...WALKER_BODY, armLagSpeed: 1 / 0.08 }),
+)
 
 /**
  * ADS's stand-in, a capsule the size of the controller, and its camera 12 m over the feet and 4 m
@@ -285,7 +291,7 @@ function topDownModule(): Actor[] {
   ]
 }
 // Kept off the walls by nothing: from above, no wall comes between the camera and the body.
-const TOP_DOWN = asPawn(topDownModule(), { ...WALKER_BODY, armCollision: false })
+const topDown = madeOnce(() => asPawn(topDownModule(), { ...WALKER_BODY, armCollision: false }))
 
 const CHARACTER_FILES = {
   scripts: { [scriptPath('player')]: PLAYER_SCRIPT, ...BEHAVIOURS },
@@ -357,9 +363,9 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
     icon: mdiEyeOutline,
     levels: () => ({
       [MAIN]: characterLevel(
-        [FIRST_PERSON.mark],
+        [firstPerson().mark],
         {
-          pawn: FIRST_PERSON.path,
+          pawn: firstPerson().path,
           mode: 'firstPerson',
           // No lower than 60° under the horizon: the body under the eyes stays out of sight.
           character: { ...WALKER, minPitch: radians(-60) },
@@ -369,7 +375,9 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
       ),
     }),
     ...CHARACTER_FILES,
-    files: { ...CHARACTER_FILES.files, ...FIRST_PERSON.file },
+    get files() {
+      return { ...CHARACTER_FILES.files, ...firstPerson().file }
+    },
     assets: HERO_ASSETS,
   },
   {
@@ -379,9 +387,9 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
     icon: mdiVideoOutline,
     levels: () => ({
       [MAIN]: characterLevel(
-        [THIRD_PERSON.mark],
+        [thirdPerson().mark],
         {
-          pawn: THIRD_PERSON.path,
+          pawn: thirdPerson().path,
           mode: 'thirdPerson',
           character: WALKER,
           turnSpeed: 720,
@@ -390,7 +398,9 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
       ),
     }),
     ...CHARACTER_FILES,
-    files: { ...CHARACTER_FILES.files, ...THIRD_PERSON.file },
+    get files() {
+      return { ...CHARACTER_FILES.files, ...thirdPerson().file }
+    },
     assets: HERO_ASSETS,
   },
   {
@@ -400,9 +410,9 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
     icon: mdiGrid,
     levels: () => ({
       [MAIN]: characterLevel(
-        [TOP_DOWN.mark],
+        [topDown().mark],
         {
-          pawn: TOP_DOWN.path,
+          pawn: topDown().path,
           mode: 'topDown',
           character: { ...WALKER, walkSpeed: 6 },
           turnSpeed: 0,
@@ -411,7 +421,9 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
       ),
     }),
     scripts: { [scriptPath('player')]: PLAYER_SCRIPT, ...BEHAVIOURS },
-    files: { ...CHARACTER_FILES.files, ...TOP_DOWN.file },
+    get files() {
+      return { ...CHARACTER_FILES.files, ...topDown().file }
+    },
     assets: [],
   },
   {

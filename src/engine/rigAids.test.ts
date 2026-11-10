@@ -28,13 +28,15 @@ const close = (actual: Vec3 | undefined, expected: Vec3) =>
 
 describe('the player aids', () => {
   it('hangs the third-person arm from the eye to the seat play starts at', () => {
-    // No camera actor under the start: four metres back at 1.6 m, the capsule 1.8 tall.
+    // No camera actor under the start: four metres back at 1.6 m. A game mode's capsule is none
+    // the game reads: the body is the engine's, the pawn's capsule unset.
     const { level, placed } = levelWith({
       mode: 'thirdPerson',
       character: { capsuleHeight: 1.8, capsuleRadius: 0.3, eyeHeight: 1.7 },
     })
     const aids = rigAidsOf(level, placed, DEFAULTS, undefined)
-    close(aids.cage?.centre, [0, 0.9, 10])
+    close(aids.cage?.centre, [0, 0.88, 10])
+    expect(aids.cage).toMatchObject({ height: 1.76, radius: 0.34 })
     // The engine swings the arm about the eye; no camera is drawn at its end, so it reaches it.
     close(aids.arm?.from, [0, 1.7, 10])
     close(aids.arm?.to, [0, 1.6, 14])

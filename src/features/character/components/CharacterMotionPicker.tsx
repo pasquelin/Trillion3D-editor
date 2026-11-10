@@ -21,7 +21,7 @@ import { motionNameOf } from '@/runtime/animation/motionPath'
 import { writeLog } from '@/stores/editor'
 import { isRecord, messageOf } from '@shared/guards'
 import { orElse } from '@shared/promises'
-import type { AssetType } from '@shared/domain/asset'
+import { MODELS } from '@shared/domain/asset'
 import { characterPreviewFor, useCharacterView } from '../characterDocs'
 import type { MotionSource } from '../characterPreview'
 import { motionSourceInput, sourceKey } from '../motionSource'
@@ -199,7 +199,6 @@ async function pathOfAction(name: string, input: Record<string, unknown>): Promi
   return isRecord(data) && typeof data.path === 'string' ? data.path : null
 }
 
-const MODELS: readonly AssetType[] = ['model']
 const NO_MODELS: readonly string[] = []
 
 /** A retarget from another skinned model: a compiled model of the project, and its clips. */

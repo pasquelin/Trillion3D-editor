@@ -561,14 +561,11 @@
         "camera": "相机",
         "collision": "碰撞",
         "cameraSettings": "摄像机设置",
-        "lag": "延迟"
+        "lag": "延迟",
+        "other": "其他"
       },
       "fields": {
-        "armLength": "臂长（m）",
-        "armOffset": "插座偏移（m）",
         "armTargetOffset": "目标偏移（m）",
-        "armCollision": "进行碰撞检测",
-        "armProbeRadius": "探针大小（m）",
         "armProbeChannel": "探针通道",
         "armObstacle": "遇到障碍物时",
         "armFollowsLook": "跟随玩家旋转",
@@ -576,8 +573,6 @@
         "armInheritYaw": "继承偏航",
         "armInheritRoll": "继承翻滚",
         "armLag": "摄像机延迟",
-        "armLagSpeed": "延迟速度（/s）",
-        "armLagMaxDistance": "最大延迟距离（m）",
         "armRotationLag": "旋转延迟",
         "armRotationLagSpeed": "旋转延迟速度（/s）",
         "armLagSubstepping": "延迟子步进",
@@ -585,11 +580,7 @@
         "armDrawLagMarkers": "绘制延迟标记"
       },
       "hints": {
-        "armLength": "摄像机位于臂旋转点后方的距离。设为 0 时，摄像机位于该点上，即第一人称视角。",
-        "armOffset": "移动摄像机所挂的臂端，位置以臂的局部坐标系为准：X 为侧向（过肩视角），Y 为向上，Z 为向前或向后。",
         "armTargetOffset": "在世界中移动臂所注视的点，它不会随臂一起转动。无需移动支点即可瞄准头顶上方。",
-        "armCollision": "当墙或柱子位于角色与摄像机之间时缩短臂，使摄像机不会穿过它。",
-        "armProbeRadius": "臂向摄像机方向扫过、用于查找障碍物的球体大小。决定摄像机离墙多远时停止。",
         "armProbeChannel": "按碰撞通道指定臂的探针将哪些对象视为障碍物。",
         "armObstacle": "当墙或柱子位于摄像机与角色之间时摄像机的行为。“缩短臂”：与引擎一致，臂收缩，使摄像机位于障碍物前方。“阻挡摄像机”：摄像机是一个球，停在障碍物前并沿其表面滑动，臂保持原有长度。",
         "armFollowsLook": "臂随玩家的视线（鼠标、右摇杆）转动。引擎始终如此。",
@@ -597,8 +588,6 @@
         "armInheritYaw": "臂随视线左右转动。引擎始终如此。",
         "armInheritRoll": "臂随视线向一侧倾斜。引擎从不使臂倾斜。",
         "armLag": "摄像机不再精确地跟随角色，而是稍有延迟地追赶它。行走时的颠簸会被平滑。",
-        "armLagSpeed": "摄像机每秒追赶角色的速度。数值越高，贴得越紧。设为 10 时延迟较柔和。",
-        "armLagMaxDistance": "摄像机在角色身后可拖延的最大距离。设为 0 表示不限制。",
         "armRotationLag": "摄像机在追赶转向时也有延迟，而不是随视线立即转动。",
         "armRotationLagSpeed": "摄像机每秒追赶转向的速度。",
         "armLagSubstepping": "当一帧持续较长时，以小步计算延迟，使其在低帧率和高帧率下保持一致。",
@@ -618,15 +607,8 @@
     },
     "bodyCapsule": {
       "categories": {
-        "shape": "形状"
-      },
-      "fields": {
-        "capsuleHeight": "高度（m）",
-        "capsuleRadius": "半径（m）"
-      },
-      "hints": {
-        "capsuleHeight": "与场景接触的身体高度，从脚到顶部：决定它能穿过的天花板高度。身体站在棋子的脚上；将胶囊体放在其高度的一半处，使其绘制覆盖住棋子。",
-        "capsuleRadius": "与场景接触的身体半径：决定它能穿过的通道，以及与墙保持的距离。"
+        "shape": "形状",
+        "other": "其他"
       }
     },
     "vehicleParts": {

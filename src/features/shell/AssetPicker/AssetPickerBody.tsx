@@ -1,8 +1,13 @@
 import { mdiImageSearchOutline } from '@mdi/js'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { foldForSearch } from '@shared/text'
-import { assetNameOf, shownPathOf } from '@/components/AssetField/assetChoice'
+import { searchWords } from '@shared/text'
+import {
+  fileChoiceOf,
+  holdsWords,
+  searchable,
+  shownPathOf,
+} from '@/components/AssetField/assetChoice'
 import { Collection } from '@/components/Collection/Collection'
 import { CollectionBar } from '@/components/CollectionBar/CollectionBar'
 import { EmptyState } from '@/components/EmptyState'
@@ -21,7 +26,6 @@ import {
 import { HINT_TOP } from '@/helpers/tooltip'
 import { ofKinds } from '@/hooks/useProjectAssets'
 import { useProjectPaths } from '@/hooks/useProjectPaths'
-import { useOfMaterialTypes } from '@/features/material/useMaterialTypes'
 import { assetKindOf, type AssetKind } from '@/model/project'
 import { basename, dirname } from '@/vfs/types'
 import type { AssetPickRequest } from '../assetPicker'
@@ -56,13 +60,13 @@ function foldersOf(items: readonly PickerItem[]): string[] {
 
 /** The files the search, the kind and the folder chosen leave. */
 function shownOf(items: readonly PickerItem[], state: CollectionState, folder: string | null) {
-  const words = foldForSearch(state.search).split(/\s+/).filter(Boolean)
+  const words = searchWords(state.search)
   const kind = selectedValues(state, TYPE)[0]
   return items.filter(
     item =>
       (folder === null || item.folder === folder || item.folder.startsWith(`${folder}/`)) &&
       (kind === undefined || item.kind === kind) &&
-      words.every(word => item.text.includes(word)),
+      holdsWords(item, words),
   )
 }
 
@@ -82,30 +86,21 @@ export function AssetPickerBody({ request, settle }: AssetPickerBodyProps) {
   const { t } = useTranslation()
   const root = useProjectFolderName()
   const listing = ofKinds(request.accepts)
-  const indexed = useProjectPaths(listing.keep, listing.key)
-  const asked = useMemo(() => (request.paths ?? indexed).map(id => ({ id })), [request, indexed])
-  // Of the `.mtlx` files, those holding what the field takes, each read once: the window says
-  // nothing of « none » while one is on its way.
-  const { kept, reading } = useOfMaterialTypes(asked, request.materialTypes)
-  const paths = useMemo(
-    () => kept.flatMap(one => (one.id === request.without ? [] : [one.id])),
-    [kept, request.without],
-  )
+  // A field listing its own files reads no listing here.
+  const indexed = useProjectPaths(request.paths ? null : listing.keep, listing.key)
+  const paths = request.paths ?? indexed
   const [state, setState] = useState(() => ({ ...lastView, search: '', selections: {} }))
   const [folder, setFolder] = useState<string | null>(null)
   const [picked, setPicked] = useState(request.value ?? null)
   const items = useMemo(
     () =>
-      paths.map(path => {
-        const name = assetNameOf(path)
-        return {
-          id: path,
-          name,
-          kind: assetKindOf(path),
-          folder: folderOf(path),
-          text: foldForSearch(`${name} ${shownPathOf(path)}`),
-        }
-      }),
+      searchable(paths.map(fileChoiceOf)).map(({ choice, text }) => ({
+        id: choice.id,
+        name: choice.name,
+        kind: assetKindOf(choice.id),
+        folder: folderOf(choice.id),
+        text,
+      })),
     [paths],
   )
   const folders = useMemo(() => foldersOf(items), [items])
@@ -214,14 +209,12 @@ export function AssetPickerBody({ request, settle }: AssetPickerBodyProps) {
               />
             )}
             empty={
-              !reading && (
-                <EmptyState
-                  icon={mdiImageSearchOutline}
-                  message={
-                    items.length === 0 ? t('assets.pickEmpty') : t('assets.picker.nothingFound')
-                  }
-                />
-              )
+              <EmptyState
+                icon={mdiImageSearchOutline}
+                message={
+                  items.length === 0 ? t('assets.pickEmpty') : t('assets.picker.nothingFound')
+                }
+              />
             }
           />
         </div>

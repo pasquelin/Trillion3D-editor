@@ -55,7 +55,7 @@ import {
   type Frame,
   type NodeBox,
 } from '../materialGraphLayout'
-import { CALLABLE } from '../useMaterialTypes'
+import { CALLABLE, useMaterialFiles } from '../useMaterialTypes'
 import {
   frameBetween,
   marqueeBodies,
@@ -248,6 +248,8 @@ export const MaterialGraphCanvas = memo(function MaterialGraphCanvas({
   /** A button is down on the canvas: a right one's menu waits for its release, not `contextmenu`. */
   const pressing = useRef(false)
   const spaceHeld = useSpaceHeld(surface)
+  // What a new call may call, for the picker window: a function, never the file itself.
+  const { files: functions } = useMaterialFiles(CALLABLE, { without: path })
 
   const { graph } = file
   const outputs = inFunction ? NO_OUTPUTS : (table.domains[file.domain] ?? NO_OUTPUTS)
@@ -572,12 +574,7 @@ export const MaterialGraphCanvas = memo(function MaterialGraphCanvas({
   const pickFunction = async (): Promise<string | null> => {
     const picker = mountedAssetPicker()
     return picker
-      ? picker({
-          accepts: ['material'],
-          label: t('material.pickFunction'),
-          materialTypes: CALLABLE,
-          without: path,
-        })
+      ? picker({ accepts: ['material'], label: t('material.pickFunction'), paths: functions })
       : null
   }
 

@@ -50,6 +50,15 @@ export function isAssetType(value: unknown): value is AssetType {
 /** The kinds a picture can be drawn from — ADS's `PICTURES`, the editor's textures. */
 export const PICTURES: readonly AssetType[] = ['texture']
 
+/** What the fields of a 3D model take: a glTF of meshes, or of motions a clip plays. */
+export const MODELS: readonly AssetType[] = ['model']
+
+/** What the fields naming a pawn take. */
+export const PAWNS: readonly AssetType[] = ['pawn']
+
+/** What the fields naming a scene take. */
+export const SCENES: readonly AssetType[] = ['level']
+
 /** The asset a project file is, its kind read from its name unless the caller already knows it. */
 export function assetOfPath(path: string, type: AssetType = assetKindOf(path)): Asset {
   return { id: path, type, name: basename(path) }

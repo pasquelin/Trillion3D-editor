@@ -1,6 +1,7 @@
 import type { Object3D } from 'trillion3d'
 import type { Vec3 } from '@/model/level'
 import type { Engine } from '@/engine/loadEngine'
+import { cachedOn } from '@/engines/core/cachedOn'
 import { isLoadedModel } from './actors'
 import { loadedIn } from './animation/modelAnimator'
 import { skeletonOf, type LoadedModelLike } from './animation/modelClips'
@@ -12,17 +13,22 @@ import { boneWith, rolesOf } from './animation/retargetProfile'
  *  frame. */
 type Head = { model: LoadedModelLike; node: Object3D; rest: Vec3; turn: Quat }
 
+/** Each loaded model's head, looked for once: a mount waits each frame for the others to load. */
+const heads = new WeakMap<LoadedModelLike, Head | null>()
+
 function headOf(group: Object3D): Head | null {
   const model = loadedIn(group)
   if (!model) return null
-  const bones = skeletonOf(model)
-  const name = boneWith(rolesOf(bones), 'Head')
-  const at = name === undefined ? -1 : bones.findIndex(bone => bone.name === name)
-  if (name === undefined || at < 0) return null
-  const node = isLoadedModel(model) ? model.bone(name) : model.getObjectByName(name)
-  const rest = restWorldOf(bones)
-  const turn = rest.turn[at]
-  return node && turn ? { model, node, rest: positionOf(rest.matrix[at] ?? []), turn } : null
+  return cachedOn(heads, model, () => {
+    const bones = skeletonOf(model)
+    const name = boneWith(rolesOf(bones), 'Head')
+    const at = name === undefined ? -1 : bones.findIndex(bone => bone.name === name)
+    if (name === undefined || at < 0) return null
+    const node = isLoadedModel(model) ? model.bone(name) : model.getObjectByName(name)
+    const rest = restWorldOf(bones)
+    const turn = rest.turn[at]
+    return node && turn ? { model, node, rest: positionOf(rest.matrix[at] ?? []), turn } : null
+  })
 }
 
 /**

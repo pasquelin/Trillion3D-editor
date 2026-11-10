@@ -1,9 +1,12 @@
 import { cachedOn } from '@/engines/core/cachedOn'
+import { orElse } from '@shared/promises'
 import { pathsCitedBy, type MapCheckFacts } from '@/model/mapCheck'
 import { materialEditorState } from '@/model/materialMtlx'
+import { parsedPawn } from '@/model/pawn'
+import { capsuleSizeOf, type CapsuleSize } from '@/model/pawnParts'
 import { projectFiles } from '@/project/untilFilesChange'
 import { fileRevision } from '@/stores/project'
-import { readText, type FileEntry, type FileSystem } from '@/vfs/types'
+import { readJson, readText, type FileEntry, type FileSystem } from '@/vfs/types'
 
 type Indexed = { files: ReadonlySet<string>; entries: ReadonlyMap<string, FileEntry> }
 
@@ -28,14 +31,24 @@ async function citedBy(fs: FileSystem, path: string): Promise<string[]> {
   }
 }
 
+/** The capsule of the pawn file `path` (`spawnedPawnFile`); none for no pawn, or one unread. */
+async function pawnCapsule(
+  fs: FileSystem,
+  path: string | undefined,
+): Promise<CapsuleSize | undefined> {
+  const pawn = path ? parsedPawn(await orElse(readJson(fs, path), null)) : null
+  return pawn ? capsuleSizeOf(pawn.actors.find(actor => actor.kind === 'bodyCapsule')) : undefined
+}
+
 /**
- * What Map Check reads off the disk: every file of the project, and what each material of `worn`
+ * What Map Check reads off the disk: every file of the project, what each material of `worn`
  * (`wornMaterials`) cites, read from the state a move rewrites (`materialEditorState`): the paths
- * checked are the paths a move would follow.
+ * checked are the paths a move would follow; and the capsule of the pawn the scene spawns.
  */
 export async function mapCheckFacts(
   fs: FileSystem,
   worn: readonly string[],
+  pawn: string | undefined,
 ): Promise<MapCheckFacts> {
   const listing = await projectFiles(fs)
   const { files, entries } = cachedOn(byPath, listing, () => ({
@@ -53,5 +66,5 @@ export async function mapCheckFacts(
       return [held.paths.then((paths): [string, string[]] => [path, paths])]
     }),
   )
-  return { files, materials: new Map(read) }
+  return { files, materials: new Map(read), capsule: await pawnCapsule(fs, pawn) }
 }

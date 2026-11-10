@@ -3,8 +3,7 @@ import type { Signature } from '@shared/domain/shortcut'
 import type { ToolbarItem } from '@/components/Toolbar/tools'
 import type { SectionedTool } from '@/components/Toolbar/toolSections'
 import type { GizmoSpace } from '@/engine/viewport'
-import { placeableIn } from '@/features/place/placeItems'
-import { ADD_TOOLS, addedItem, NAVIGATE_TOOL, VIEWPORT_TOOLS } from './viewportTools'
+import { ADD_TOOLS, addableItems, NAVIGATE_TOOL, placeMode, VIEWPORT_TOOLS } from './viewportTools'
 import type { EditorMode } from '@/stores/editor'
 import type { DisplayMode } from './displayModes'
 import { LANDSCAPE_TOOLS, landscapeToolNeed, type LandscapeFacts } from './landscapeTools'
@@ -90,14 +89,22 @@ export function deriveViewportTools(facts: ViewportToolFacts): SectionedTool[] {
     hide: nothingSelected,
     showAll: !isolated,
   }
-  const placeable = placeableIn(facts.model)
-  // Each menu as the document takes it: a menu left with no row has no button.
-  const adds = runnable(ADD_TOOLS).flatMap(tool => {
-    const modes = tool.modes?.filter(row => {
-      const item = addedItem(tool.id, row.id)
-      return !item || placeable(item)
-    })
-    return modes?.length === 0 ? [] : [{ ...tool, modes }]
+  // Each menu as the document takes it: one with no row has no button, and one with a single row
+  // is no menu — its button adds that row, named, drawn and told as it.
+  const adds = runnable(ADD_TOOLS).flatMap((tool): ToolbarItem[] => {
+    const items = addableItems(tool.id, facts.model)
+    const [sole] = items
+    if (items.length === 0) return []
+    if (items.length > 1 || !sole) return [{ ...tool, modes: items.map(placeMode) }]
+    return [
+      {
+        ...tool,
+        modes: undefined,
+        labelKey: sole.label,
+        descriptionKey: sole.description,
+        icon: sole.icon,
+      },
+    ]
   })
   return [
     ...adds,

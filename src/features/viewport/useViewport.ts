@@ -31,13 +31,8 @@ import { loadEngineSchema } from '@/engine/engineSchema'
 import { isCompiledManifest } from '@/model/compiledModel'
 import { onPictureLook, PAINTED_SKIES } from '@/stores/livePictures'
 import { onFileChange, openGameMode, useProjectStore } from '@/stores/project'
-import {
-  onPawnPreview,
-  PAWN_LOOK,
-  pawnPreviewRead,
-  previewedLevel,
-  previewStartOf,
-} from '@/features/pawn/pawnPreview'
+import { onPawnPreview, PAWN_LOOK, previewedLevel } from '@/features/pawn/pawnPreview'
+import { startOfSpawned } from '@/model/pawn'
 import { unhungMoves } from '@/model/pawnParts'
 import type { Level } from '@/model/level'
 import { sameValues } from '@/helpers/objects'
@@ -154,7 +149,7 @@ export function useViewport(
         made = createViewport(engine, target, editorAssets, {
           // A pawn shown at a start is the start's: it is edited in its own tab.
           onPick: (id, additive) =>
-            selectActors(id ? [previewStartOf(id) ?? id] : [], additive ? 'toggle' : 'replace'),
+            selectActors(id ? [startOfSpawned(id) ?? id] : [], additive ? 'toggle' : 'replace'),
           // The view's places are its objects': under a spring arm, at its socket.
           onMove: (moves, gesture) =>
             editLevel(gesture, level => setTransforms(level, unhungMoves(level, moves))),
@@ -197,26 +192,19 @@ export function useViewport(
 
   useEffect(() => {
     if (!viewport) return
-    type Synced = { level: Level; selection: readonly string[]; game: unknown; pawns: unknown }
+    type Synced = { shown: Level; selection: readonly string[] }
     let synced: Synced | null = null
     const sync = () => {
       const state = levelDocumentState(document)
       if (!state?.level) return
       const { level, selection, path } = state
-      const game = openGameMode()
-      const pawns = pawnPreviewRead()
-      // The store also holds the padlocks and the history: the view follows the level alone, and
-      // the pawn its starts show (`pawnPreview.ts`).
-      if (
-        synced?.level === level &&
-        synced.selection === selection &&
-        synced.game === game &&
-        synced.pawns === pawns &&
-        path === placed.current
-      )
+      // The store also holds the padlocks and the history: the view follows the level alone, with
+      // the pawn its start shows (`pawnPreview.ts`) — the same object while neither changed.
+      const shown = previewedLevel(level, openGameMode())
+      if (synced?.shown === shown && synced.selection === selection && path === placed.current)
         return
-      synced = { level, selection, game, pawns }
-      viewport.sync(previewedLevel(level, game), selection)
+      synced = { shown, selection }
+      viewport.sync(shown, selection)
       // A level just opened puts the camera where it was saved, and shows all of itself.
       if (path !== placed.current) {
         placed.current = path

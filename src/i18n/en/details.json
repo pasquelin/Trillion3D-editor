@@ -561,14 +561,11 @@
         "camera": "Camera",
         "collision": "Collision",
         "cameraSettings": "Camera settings",
-        "lag": "Lag"
+        "lag": "Lag",
+        "other": "Other"
       },
       "fields": {
-        "armLength": "Arm length (m)",
-        "armOffset": "Socket offset (m)",
         "armTargetOffset": "Target offset (m)",
-        "armCollision": "Do collision test",
-        "armProbeRadius": "Probe size (m)",
         "armProbeChannel": "Probe channel",
         "armObstacle": "Against an obstacle",
         "armFollowsLook": "Follow the player's rotation",
@@ -576,8 +573,6 @@
         "armInheritYaw": "Inherit yaw",
         "armInheritRoll": "Inherit roll",
         "armLag": "Camera lag",
-        "armLagSpeed": "Lag speed (/s)",
-        "armLagMaxDistance": "Max lag distance (m)",
         "armRotationLag": "Rotation lag",
         "armRotationLagSpeed": "Rotation lag speed (/s)",
         "armLagSubstepping": "Lag substepping",
@@ -585,11 +580,7 @@
         "armDrawLagMarkers": "Draw lag markers"
       },
       "hints": {
-        "armLength": "How far behind the point the arm swings about the camera stands. 0 puts it on that point, as a first-person view.",
-        "armOffset": "Moves the end of the arm, where the camera hangs, in the arm's frame: X to the side (an over-the-shoulder view), Y up, Z ahead or back.",
         "armTargetOffset": "Moves the point the arm looks at, in the world, without turning with it: aiming above the head without moving the pivot.",
-        "armCollision": "Shortens the arm when a wall or a post comes between the character and the camera, so that it does not pass through.",
-        "armProbeRadius": "The size of the sphere the arm sweeps toward the camera to find obstacles: how far from a wall the camera stops.",
         "armProbeChannel": "Which objects the arm's probe sees as obstacles, by collision channel.",
         "armObstacle": "What the camera does when a wall or a post comes between it and the character. « Shorten the arm »: the arm draws in so that the camera passes in front of the obstacle, what the engine does. « Block the camera »: the camera is a ball that stops against the obstacle and slides along it, the arm keeping its length.",
         "armFollowsLook": "The arm turns with the player's look (mouse, right stick). The engine always does.",
@@ -597,8 +588,6 @@
         "armInheritYaw": "The arm turns left and right with the look. The engine always does.",
         "armInheritRoll": "The arm leans sideways with the look. The engine never leans the arm.",
         "armLag": "The camera catches up with the character with a slight lag instead of following it to the millimetre: the jolts of walking are smoothed.",
-        "armLagSpeed": "How fast the camera catches up with the character, per second: the higher, the closer it sticks. 10 gives a soft lag.",
-        "armLagMaxDistance": "The farthest the camera may trail behind the character. 0: no limit.",
         "armRotationLag": "The camera also catches up with turns with a lag, instead of turning at once with the look.",
         "armRotationLagSpeed": "How fast the camera catches up with a turn, per second.",
         "armLagSubstepping": "Works the lag out in small steps when a frame lasts long, so that it stays the same at low and high frame rates.",
@@ -618,15 +607,8 @@
     },
     "bodyCapsule": {
       "categories": {
-        "shape": "Shape"
-      },
-      "fields": {
-        "capsuleHeight": "Height (m)",
-        "capsuleRadius": "Radius (m)"
-      },
-      "hints": {
-        "capsuleHeight": "The height of the body that touches the set, feet to top: the ceilings it passes under. The body stands on the pawn's feet; place the capsule at half its height so its drawing covers it.",
-        "capsuleRadius": "The radius of the body that touches the set: the gaps it fits through and the distance it keeps from walls."
+        "shape": "Shape",
+        "other": "Other"
       }
     },
     "vehicleParts": {

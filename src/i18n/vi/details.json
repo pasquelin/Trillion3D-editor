@@ -561,14 +561,11 @@
         "camera": "Camera",
         "collision": "Va chạm",
         "cameraSettings": "Cài đặt camera",
-        "lag": "Độ chậm trễ"
+        "lag": "Độ chậm trễ",
+        "other": "Khác"
       },
       "fields": {
-        "armLength": "Độ dài cần (m)",
-        "armOffset": "Độ lệch đầu nối (m)",
         "armTargetOffset": "Độ lệch mục tiêu (m)",
-        "armCollision": "Kiểm tra va chạm",
-        "armProbeRadius": "Kích thước đầu dò (m)",
         "armProbeChannel": "Kênh đầu dò",
         "armObstacle": "Khi gặp chướng ngại",
         "armFollowsLook": "Bám theo góc nhìn của người chơi",
@@ -576,8 +573,6 @@
         "armInheritYaw": "Kế thừa độ xoay (yaw)",
         "armInheritRoll": "Kế thừa độ nghiêng (roll)",
         "armLag": "Độ chậm trễ camera",
-        "armLagSpeed": "Tốc độ trễ (/giây)",
-        "armLagMaxDistance": "Khoảng cách trễ tối đa (m)",
         "armRotationLag": "Độ chậm trễ xoay",
         "armRotationLagSpeed": "Tốc độ trễ xoay (/giây)",
         "armLagSubstepping": "Chia nhỏ bước trễ",
@@ -585,11 +580,7 @@
         "armDrawLagMarkers": "Vẽ điểm đánh dấu độ trễ"
       },
       "hints": {
-        "armLength": "Camera đứng xa điểm mà cần đung đưa quanh đó bao nhiêu. 0 đặt camera ngay tại điểm đó, như góc nhìn thứ nhất.",
-        "armOffset": "Dời đầu cần, nơi camera treo, trong hệ của cần: X sang bên (góc nhìn qua vai), Y lên trên, Z về phía trước hoặc phía sau.",
         "armTargetOffset": "Dời điểm mà cần nhìn tới, trong thế giới, mà không xoay theo cần: ngắm phía trên đầu mà không làm lệch trục xoay.",
-        "armCollision": "Rút ngắn cần khi tường hoặc cột đứng giữa nhân vật và camera, để camera không xuyên qua.",
-        "armProbeRadius": "Kích thước quả cầu mà cần quét về phía camera để tìm chướng ngại: camera dừng cách tường bao xa.",
         "armProbeChannel": "Cần đầu dò thấy những vật nào là chướng ngại, theo kênh va chạm.",
         "armObstacle": "Camera làm gì khi tường hoặc cột đứng giữa nó và nhân vật. “Rút ngắn cần”: cần co lại để camera nằm trước chướng ngại, đây là cách động cơ làm. “Chặn camera”: camera là một quả cầu dừng lại ở chướng ngại và trượt dọc theo nó, cần giữ nguyên độ dài.",
         "armFollowsLook": "Cần xoay theo cái nhìn của người chơi (chuột, cần phải bên). Động cơ luôn làm như vậy.",
@@ -597,8 +588,6 @@
         "armInheritYaw": "Cần xoay trái và phải theo cái nhìn. Động cơ luôn làm như vậy.",
         "armInheritRoll": "Cần nghiêng sang bên theo cái nhìn. Động cơ không bao giờ nghiêng cần.",
         "armLag": "Camera đuổi kịp nhân vật với độ trễ nhẹ thay vì bám sát từng milimét: các cú giật khi đi bộ được làm mượt.",
-        "armLagSpeed": "Camera đuổi kịp nhân vật nhanh đến mức nào, mỗi giây: càng cao càng bám sát. 10 cho độ trễ mềm.",
-        "armLagMaxDistance": "Khoảng cách xa nhất mà camera được kéo lê phía sau nhân vật. 0: không giới hạn.",
         "armRotationLag": "Camera cũng đuổi kịp các lần xoay với độ trễ, thay vì xoay ngay theo cái nhìn.",
         "armRotationLagSpeed": "Camera đuổi kịp một lần xoay nhanh đến mức nào, mỗi giây.",
         "armLagSubstepping": "Tính độ trễ theo các bước nhỏ khi một khung hình kéo dài, để nó giữ nguyên ở tốc độ khung hình thấp và cao.",
@@ -618,15 +607,8 @@
     },
     "bodyCapsule": {
       "categories": {
-        "shape": "Hình dạng"
-      },
-      "fields": {
-        "capsuleHeight": "Chiều cao (m)",
-        "capsuleRadius": "Bán kính (m)"
-      },
-      "hints": {
-        "capsuleHeight": "Chiều cao của thân chạm vào bối cảnh, từ chân đến đỉnh: các trần nhà nó đi qua. Thân đứng trên chân quân cờ; đặt viên nang ở nửa chiều cao để hình vẽ của nó phủ lên.",
-        "capsuleRadius": "Bán kính của thân chạm vào bối cảnh: các khe nó chui qua và khoảng cách nó giữ với tường."
+        "shape": "Hình dạng",
+        "other": "Khác"
       }
     },
     "vehicleParts": {

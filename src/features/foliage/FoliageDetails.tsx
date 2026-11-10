@@ -17,7 +17,7 @@ import { ToolButton } from '@/components/ToolButton'
 import { VectorField } from '@/components/VectorField'
 import { act } from '@/core/actions/registry'
 import { COMPILED_MODELS } from '@/hooks/useProjectAssets'
-import type { AssetType } from '@shared/domain/asset'
+import { MODELS, type AssetType } from '@shared/domain/asset'
 import { cn } from '@/helpers/cn'
 import { HINT_LEFT, HINT_TOP, TIP_LEFT } from '@/helpers/tooltip'
 import type { CurvePoint } from '@/model/curve'
@@ -103,7 +103,6 @@ export function FoliageDetails() {
   )
 }
 
-const MODELS: readonly AssetType[] = ['model']
 const FOLIAGE_TYPES: readonly AssetType[] = ['foliageType']
 
 const DISTANCE = { min: -10_000, max: 10_000, step: 0.01 }
