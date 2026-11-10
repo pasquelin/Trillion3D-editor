@@ -5023,6 +5023,21 @@
         },
         "budget": {
           "ragdolls": "Ragdoll sekaligus"
+        },
+        "reflexes": {
+          "balance": "Keseimbangan",
+          "brace": "Tangan ke depan",
+          "protectHead": "Lindungi kepala",
+          "writhe": "Meronta di tanah",
+          "getUp": "Bangkit",
+          "stagger": "Menahan pukulan"
+        },
+        "getUpClips": {
+          "faceUp": "Bangkit dari punggung",
+          "faceDown": "Bangkit dari perut"
+        },
+        "on": {
+          "event": "Acara"
         }
       }
     },
@@ -5504,6 +5519,16 @@
             "0": "Tengah",
             "1": "Kanan",
             "-1": "Kiri"
+          }
+        },
+        "on": {
+          "event": {
+            "stumbled": "Tersandung",
+            "lostBalance": "Kehilangan keseimbangan",
+            "braced": "Tangan ke depan",
+            "fallen": "Tergeletak",
+            "settled": "Diam",
+            "gotUp": "Sudah bangkit"
           }
         }
       }
@@ -6316,6 +6341,21 @@
       },
       "budget": {
         "ragdolls": "Berapa banyak ragdoll disimulasikan sekaligus: jika melebihi, yang paling jauh dari kamera dilepas (yang “Aktif” mengikuti animasi, yang “Lemas” tidur), begitu pula yang di luar jangkauan simulasi."
+      },
+      "reflexes": {
+        "balance": "Dalam mode “Aktif”, menjaga berat badan tetap di atas kaki (pergelangan, pinggul, lalu satu langkah ke tempat momentumnya membawanya); jika satu langkah tidak cukup untuk menahan, ia kehilangan keseimbangan dan jatuh. 0 mematikannya.",
+        "brace": "Saat jatuh, mengulurkan tangan ke tempat ia akan membentur, siku dilenturkan untuk meredam jatuhan. 0 mematikannya.",
+        "protectHead": "Saat jatuh dengan kepala di depan atau terkena pukulan di kepala, membawa lengan ke dekat kepala, dagu ditarik ke dalam. 0 mematikannya.",
+        "writhe": "Setelah terjatuh, bergerak lemah di tempat ia jatuh selama beberapa detik, lalu rileks. 0 membiarkannya lemas.",
+        "getUp": "Dalam mode “Aktif”, saat diam setelah jatuh, bangkit sendiri (makin kuat makin cepat), lewat klip bangkitnya jika punya, jika tidak di tempat. 0 membiarkannya tergeletak.",
+        "stagger": "Pukulan membuat bagian yang terkena dan bagian yang menggantung padanya mengalah, dan keseimbangan melangkah untuk menahan dorongan; hanya pukulan keras yang menjatuhkannya. 0 mematikannya."
+      },
+      "getUpClips": {
+        "faceUp": "Animasi yang dimainkan untuk bangkit saat ia berbaring telentang, dari frame pertamanya.",
+        "faceDown": "Animasi yang dimainkan untuk bangkit saat ia berbaring telungkup, dari frame pertamanya."
+      },
+      "on": {
+        "event": "Yang dilaporkan ragdoll: langkah untuk menopang diri, keseimbangan yang hilang, tangan terulur, jatuh, diam, bangkit. Game mengirimkannya ke bus-nya (RagdollStumbled, RagdollLostBalance…)."
       }
     }
   }

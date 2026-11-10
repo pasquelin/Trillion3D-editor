@@ -4,7 +4,9 @@
       "title": "Ragdoll",
       "description": "El esqueleto del personaje simulado por la física en el juego: cae, recibe golpes y se levanta, y sus músculos lo devuelven a su animación. Los scripts lo controlan con self.ragdoll.",
       "on": "Simular la física",
-      "onHint": "Activado, el personaje recibe en el juego el ragdoll que ajustó la compilación de su modelo (una cápsula por hueso, articulaciones limitadas). Un modelo compilado antes de que el motor ajuste los ragdolls debe compilarse de nuevo."
+      "onHint": "Activado, el personaje recibe en el juego el ragdoll que ajustó la compilación de su modelo (una cápsula por hueso, articulaciones limitadas). Un modelo compilado antes de que el motor ajuste los ragdolls debe compilarse de nuevo.",
+      "reflexes": "Reflejos",
+      "reflexesDescription": "Lo que sostiene el cuerpo, como un personaje vivo: da un paso para mantener el equilibrio, extiende las manos al caer, protege la cabeza, se levanta. Cada reflejo de 0 (desactivado) a 1."
     }
   }
 }

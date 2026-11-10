@@ -5023,6 +5023,21 @@
         },
         "budget": {
           "ragdolls": "Ragdolls simultanés"
+        },
+        "reflexes": {
+          "balance": "Équilibre",
+          "brace": "Mains en avant",
+          "protectHead": "Protéger la tête",
+          "writhe": "Se débattre au sol",
+          "getUp": "Se relever",
+          "stagger": "Encaisser les coups"
+        },
+        "getUpClips": {
+          "faceUp": "Relevé sur le dos",
+          "faceDown": "Relevé sur le ventre"
+        },
+        "on": {
+          "event": "Évènement"
         }
       }
     },
@@ -5504,6 +5519,16 @@
             "-1": "Gauche",
             "0": "Milieu",
             "1": "Droite"
+          }
+        },
+        "on": {
+          "event": {
+            "stumbled": "Trébuche",
+            "lostBalance": "Perd l’équilibre",
+            "braced": "Mains en avant",
+            "fallen": "À terre",
+            "settled": "Au repos",
+            "gotUp": "Relevé"
           }
         }
       }
@@ -6316,6 +6341,21 @@
       },
       "budget": {
         "ragdolls": "Le nombre de ragdolls simulés en même temps : au-delà, les plus loin de la caméra sont lâchés (un « Actif » suit l’animation, un « Inerte » s’endort), comme ceux hors de la portée de la simulation."
+      },
+      "reflexes": {
+        "balance": "En mode « Actif », garde le poids du corps au-dessus de ses pieds (chevilles, hanches, puis un pas là où l’élan le porte) ; au-delà de ce qu’un pas rattrape, il perd l’équilibre et tombe. 0 le coupe.",
+        "brace": "En tombant, tend les mains vers l’endroit où il va heurter, coudes souples, pour amortir la chute. 0 le coupe.",
+        "protectHead": "En tombant tête la première ou frappé à la tête, ramène les bras près de la tête, menton rentré. 0 le coupe.",
+        "writhe": "Une fois à terre, bouge faiblement là où il est tombé pendant quelques secondes, puis se relâche. 0 le laisse inerte.",
+        "getUp": "En mode « Actif », au repos après une chute, se relève de lui-même (plus vite si plus fort), avec ses clips de relevé s’il en a, sinon sur place. 0 le laisse à terre.",
+        "stagger": "Un coup fait céder la partie frappée et celles qui en pendent, et l’équilibre fait un pas pour rattraper la poussée ; seul un coup violent le renverse. 0 le coupe."
+      },
+      "getUpClips": {
+        "faceUp": "L’animation jouée pour se relever quand il est couché sur le dos, depuis sa première image.",
+        "faceDown": "L’animation jouée pour se relever quand il est couché sur le ventre, depuis sa première image."
+      },
+      "on": {
+        "event": "Ce que le ragdoll signale : un pas pour se rattraper, l’équilibre perdu, les mains tendues, la chute, le repos, le relevé. Le jeu l’envoie sur son bus (RagdollStumbled, RagdollLostBalance…)."
       }
     }
   }

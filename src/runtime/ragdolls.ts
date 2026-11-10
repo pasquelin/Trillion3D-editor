@@ -1,4 +1,11 @@
-import type { LoadedModel, Object3D, Ragdoll, RagdollMode } from 'trillion3d'
+import type {
+  LoadedModel,
+  Object3D,
+  Ragdoll,
+  RagdollEvent,
+  RagdollMode,
+  RagdollReflexes,
+} from 'trillion3d'
 import type { ActorOf } from '@/model/level'
 import { messageOf } from '@shared/guards'
 import type { ScriptLog } from './scripting'
@@ -8,6 +15,8 @@ export type RagdollControl = {
   mode: RagdollMode
   strength: number
   hold: number
+  /** Live: a field written here is the body's at once. */
+  readonly reflexes: RagdollReflexes
   readonly fallen: boolean
   readonly settled: boolean
   fall(): void
@@ -23,6 +32,17 @@ function modelIn(group: Object3D): LoadedModel | null {
       return child as LoadedModel
   return null
 }
+
+/** What a ragdoll tells, as the game's bus names it: `stumbled` is `RagdollStumbled`. */
+const EVENTS: readonly RagdollEvent[] = [
+  'stumbled',
+  'lostBalance',
+  'braced',
+  'fallen',
+  'settled',
+  'gotUp',
+]
+const busName = (event: RagdollEvent) => `Ragdoll${event[0]?.toUpperCase()}${event.slice(1)}`
 
 const xyz = (value: readonly number[]) => ({ x: value[0] ?? 0, y: value[1] ?? 0, z: value[2] ?? 0 })
 
@@ -40,8 +60,9 @@ type Held = {
 
 /**
  * The game's ragdolls: every model actor whose Details › Ragdoll is on gets the ragdoll its
- * compile fitted (`model.ragdoll`) once its model has loaded, set as the actor says, and answers
- * `self.ragdoll`. Its falls and rests go on the game's bus (`RagdollFallen`, `RagdollSettled`).
+ * compile fitted (`model.ragdoll`) once its model has loaded, set as the actor says — its
+ * controls and its reflexes — and answers `self.ragdoll`. What it tells goes on the game's bus
+ * (`RagdollStumbled` … `RagdollGotUp`).
  */
 export function createRagdolls(deps: {
   log: ScriptLog
@@ -64,10 +85,8 @@ export function createRagdolls(deps: {
         deps.log('warning', `${one.actor.name}: ragdoll ${field} (${messageOf(error)})`)
       }
     const actor = one.actor.name
-    one.off.push(
-      ragdoll.on('fallen', () => deps.emit('RagdollFallen', { actor })),
-      ragdoll.on('settled', () => deps.emit('RagdollSettled', { actor })),
-    )
+    for (const event of EVENTS)
+      one.off.push(ragdoll.on(event, () => deps.emit(busName(event), { actor })))
   }
 
   /** The bones given back to the animation; a ragdoll answered later goes at once. */
@@ -131,6 +150,9 @@ export function createRagdolls(deps: {
     },
     set hold(next) {
       ragdoll.hold = next
+    },
+    get reflexes() {
+      return ragdoll.reflexes
     },
     get fallen() {
       return ragdoll.fallen
