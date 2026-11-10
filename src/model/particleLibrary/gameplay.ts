@@ -127,7 +127,7 @@ const lootBeam = ({ color, deep }: Rarity, rank: number): Layer[] => [
   }),
   glint('Rising', '#ffffff', color, {
     rate: 4 + rank * 5,
-    box: [[0.4, 0, 0.4], 2],
+    box: [0.4, 0, 0.4],
     angle: 4,
     speed: [0.5, 1 + rank * 0.2],
     life: [0.8, 1.4],
@@ -155,7 +155,7 @@ export const LOOT_SYSTEMS = {
         bursts: [[0.02, 16]],
         size: 0.022,
         glow: 6,
-        sphere: [0.2, 2],
+        sphere: 0.2,
         speed: [0.1, 0.3],
         push: [0, 1, 0],
       }),
@@ -169,7 +169,7 @@ export const LOOT_SYSTEMS = {
         bursts: [[0.02, 16]],
         size: 0.022,
         glow: 6,
-        sphere: [0.2, 2],
+        sphere: 0.2,
         speed: [0.1, 0.3],
         push: [0, 1, 0],
       }),
@@ -290,7 +290,7 @@ const tick = (hues: Hues, over: Partial<Layer> = {}): Layer[] =>
     flash(0.22, { color: hues.hot, end: [hues.deep, 0], life: [0.05, 0.1], glow: 3 }),
     glint('Tick', hues.hot, hues.deep, {
       bursts: [[0, 14]],
-      box: [[0.5, 1.2, 0.5], 3],
+      box: [0.5, 1.2, 0.5],
       speed: [0.2, 0.8],
       life: [0.25, 0.55],
       size: 0.014,
@@ -327,7 +327,7 @@ export const GAMEPLAY_SYSTEMS = {
         size: 0.05,
         opacity: 0.7,
         glow: 6,
-        box: [[1.2, 0, 1.2], 5],
+        box: [1.2, 0, 1.2],
         angle: 0,
         speed: [2.4, 4.4],
         add: 0.05,
@@ -354,7 +354,7 @@ export const GAMEPLAY_SYSTEMS = {
           life: [0.5, 0.9],
           size: 0.2,
           opacity: 0.25,
-          sphere: [0.14, 3],
+          sphere: 0.14,
           speed: [0, 0.1],
         }),
       ],
@@ -362,7 +362,7 @@ export const GAMEPLAY_SYSTEMS = {
         glint('Rising', '#ffffff', '#2a7bff', {
           rate: 24,
           life: [0.7, 1.3],
-          box: [[0.8, 0, 0.8], 4],
+          box: [0.8, 0, 0.8],
           angle: 0,
           speed: [0.5, 1.2],
         }),
@@ -375,7 +375,7 @@ export const GAMEPLAY_SYSTEMS = {
         life: [1, 1.6],
         size: 0.06,
         opacity: 0.4,
-        box: [[1.5, 0, 1.5], 6],
+        box: [1.5, 0, 1.5],
         angle: 0,
         speed: [2, 3.4],
         add: 0.06,
@@ -390,7 +390,7 @@ export const GAMEPLAY_SYSTEMS = {
         life: [0.5, 1],
         size: 0.022,
         glow: 10,
-        box: [[1.4, 0, 1.4], 8],
+        box: [1.4, 0, 1.4],
         angle: 0,
         speed: [1, 3],
       }),
@@ -428,7 +428,7 @@ export const GAMEPLAY_SYSTEMS = {
         life: [0.5, 0.8],
         size: 0.028,
         glow: 8,
-        box: [[0.6, 0, 0.6], 3],
+        box: [0.6, 0, 0.6],
         angle: 90,
         speed: [0.15, 0.35],
         add: 0.03,
@@ -656,7 +656,7 @@ export const GAMEPLAY_SYSTEMS = {
           size: 0.45,
           opacity: 0.1,
           glow: 2,
-          box: [[0.3, 1.2, 0.3], 2],
+          box: [0.3, 1.2, 0.3],
           life: [0.3, 0.5],
           add: 0.3,
         }),
@@ -664,7 +664,7 @@ export const GAMEPLAY_SYSTEMS = {
       playedOnce(1.2, [
         glint('Rising', '#ffffff', '#4a9a1a', {
           bursts: [[0, 34]],
-          box: [[0.7, 0, 0.7], 3],
+          box: [0.7, 0, 0.7],
           angle: 4,
           speed: [0.8, 1.8],
           life: [0.4, 0.8],
@@ -777,7 +777,7 @@ export const GAMEPLAY_SYSTEMS = {
       playedOnce(0.8, [
         halo('Streaks', '#7ac8ff', '#1a4bdf', {
           bursts: [[0, 60]],
-          box: [[0.4, 1.4, 0.2], 3],
+          box: [0.4, 1.4, 0.2],
           size: 0.02,
           opacity: 0.7,
           glow: 6,
@@ -840,7 +840,7 @@ export const GAMEPLAY_SYSTEMS = {
       [
         halo('Arrows', '#5cffb0', '#0a8a6a', {
           rate: 90,
-          box: [[1.2, 0, 2], 6],
+          box: [1.2, 0, 2],
           size: 0.03,
           opacity: 0.6,
           glow: 6,
@@ -854,7 +854,7 @@ export const GAMEPLAY_SYSTEMS = {
       [
         glint('Glints', '#ffffff', '#0a8a6a', {
           rate: 30,
-          box: [[1.2, 0, 2], 2],
+          box: [1.2, 0, 2],
           dir: FORWARD,
           angle: 3,
           speed: [4, 7],
@@ -868,7 +868,7 @@ export const GAMEPLAY_SYSTEMS = {
       looped(0.9, [
         halo('Pulse', '#ffcf5a', '#ff7a1a', {
           bursts: [[0, 40]],
-          box: [[1.2, 0, 1.2], 4],
+          box: [1.2, 0, 1.2],
           size: 0.05,
           opacity: 0.6,
           glow: 5,
@@ -881,7 +881,7 @@ export const GAMEPLAY_SYSTEMS = {
       [
         glint('Rising', '#ffffff', '#ff7a1a', {
           rate: 26,
-          box: [[1.2, 0, 1.2], 3],
+          box: [1.2, 0, 1.2],
           angle: 5,
           speed: [1.4, 3],
           life: [0.3, 0.7],
@@ -894,7 +894,7 @@ export const GAMEPLAY_SYSTEMS = {
       playedOnce(1.8, [
         halo('Column', '#5cffb0', '#1a8a6a', {
           bursts: [[0, 180]],
-          box: [[1.3, 0, 1.3], 6],
+          box: [1.3, 0, 1.3],
           size: 0.05,
           opacity: 0.55,
           glow: 5,
@@ -933,7 +933,7 @@ export const GAMEPLAY_SYSTEMS = {
       [
         glint('Motes', '#ffffff', '#ff9a10', {
           rate: 12,
-          sphere: [0.18, 2],
+          sphere: 0.18,
           speed: [0.05, 0.2],
           push: [0, 0.25, 0],
           life: [0.5, 1],
@@ -951,7 +951,7 @@ export const GAMEPLAY_SYSTEMS = {
           size: 0.1,
           opacity: 0.18,
           glow: 1.6,
-          sphere: [0.2, 3],
+          sphere: 0.2,
           speed: [0, 0.03],
           life: [0.3, 0.6],
           add: 0.05,
@@ -960,7 +960,7 @@ export const GAMEPLAY_SYSTEMS = {
       [
         glint('Glints', '#ffffff', '#c4d8ff', {
           rate: 12,
-          sphere: [0.4, 3],
+          sphere: 0.4,
           speed: [0.2, 0.6],
           size: 0.007,
           life: [0.25, 0.6],
@@ -973,7 +973,7 @@ export const GAMEPLAY_SYSTEMS = {
       playedOnce(1.2, [
         bits('Chunks', '#a08a64', {
           bursts: [[0, 36]],
-          box: [[0.8, 0.8, 0.8], 4],
+          box: [0.8, 0.8, 0.8],
           size: 0.05,
           angle: 100,
           speed: [1, 4],
@@ -982,7 +982,7 @@ export const GAMEPLAY_SYSTEMS = {
         }),
         cloud('Dust', '#a08a64', '#c9b898', {
           bursts: [[0, 16]],
-          box: [[0.7, 0.7, 0.7], 3],
+          box: [0.7, 0.7, 0.7],
           size: 0.22,
           opacity: 0.36,
           angle: 180,
@@ -1009,7 +1009,7 @@ export const GAMEPLAY_SYSTEMS = {
       playedOnce(1, [
         glint('Sparkles', '#ffffff', '#ff8a10', {
           bursts: [[0, 16]],
-          sphere: [0.25, 2],
+          sphere: 0.25,
           speed: [0.3, 1.2],
           push: [0, 0.7, 0],
           life: [0.35, 0.8],
@@ -1065,7 +1065,7 @@ export const GAMEPLAY_SYSTEMS = {
             [0.5, 0.6],
             [1, 0],
           ],
-          box: [[3, 0, 3], 6],
+          box: [3, 0, 3],
           size: 0.06,
           opacity: 0.45,
           glow: 5,
@@ -1145,7 +1145,7 @@ export const GAMEPLAY_SYSTEMS = {
             [0.5, 0.8],
             [1, 0],
           ],
-          box: [[1, 0, 1], 4],
+          box: [1, 0, 1],
           size: 0.3,
           opacity: 0.28,
           angle: 25,
@@ -1166,7 +1166,7 @@ export const GAMEPLAY_SYSTEMS = {
             [0, 1],
             [1, 0],
           ],
-          box: [[1, 0, 1], 3],
+          box: [1, 0, 1],
           angle: 8,
           speed: [1, 3],
           life: [0.3, 0.8],
@@ -1184,7 +1184,7 @@ export const GAMEPLAY_SYSTEMS = {
             [0.85, 1],
             [1, 1],
           ],
-          box: [[5, 0, 5], 8],
+          box: [5, 0, 5],
           size: 1,
           opacity: 0.08,
           glow: 2.5,
@@ -1200,7 +1200,7 @@ export const GAMEPLAY_SYSTEMS = {
       [
         halo('Tongues', '#ff2a1a', '#6a0505', {
           rate: 300,
-          box: [[1.4, 0, 1.4], 8],
+          box: [1.4, 0, 1.4],
           size: 0.13,
           opacity: 0.5,
           glow: 5,
@@ -1213,7 +1213,7 @@ export const GAMEPLAY_SYSTEMS = {
       [
         glint('Rising', '#ffd27a', '#6a0505', {
           rate: 60,
-          box: [[1.6, 0, 1.6], 4],
+          box: [1.6, 0, 1.6],
           angle: 10,
           speed: [2, 5],
           life: [0.4, 0.9],
@@ -1222,7 +1222,7 @@ export const GAMEPLAY_SYSTEMS = {
       [
         cloud('Dark smoke', '#14100e', '#3a3230', {
           rate: 12,
-          box: [[1.2, 0, 1.2], 3],
+          box: [1.2, 0, 1.2],
           size: 0.32,
           opacity: 0.3,
           angle: 15,
@@ -1252,7 +1252,7 @@ export const GAMEPLAY_SYSTEMS = {
             [0.25, 12],
             [0.5, 6],
           ],
-          box: [[0.6, 1.5, 0.6], 4],
+          box: [0.6, 1.5, 0.6],
           dir: DOWN,
           angle: 15,
           speed: [0.5, 1.4],
@@ -1313,7 +1313,7 @@ export const FESTIVE_SYSTEMS = {
         life: [5, 7],
         size: 0.02,
         color,
-        box: [[8, 0, 8], 4],
+        box: [8, 0, 8],
         dir: DOWN,
         angle: 30,
         speed: [0.8, 1.4],
@@ -1410,7 +1410,7 @@ export const FESTIVE_SYSTEMS = {
         size: 0.02,
         gravity: 0,
         life: [0.3, 0.8],
-        box: [[6, 3, 6], 4],
+        box: [6, 3, 6],
       }),
       stars('Cyan', '#5cf0ff', '#0a4a6a', {
         bursts: undefined,
@@ -1419,7 +1419,7 @@ export const FESTIVE_SYSTEMS = {
         size: 0.02,
         gravity: 0,
         life: [0.3, 0.8],
-        box: [[6, 3, 6], 4],
+        box: [6, 3, 6],
       }),
     ]),
   fireworkPeony: () =>
@@ -1511,7 +1511,7 @@ export const FESTIVE_SYSTEMS = {
             every: 3.2,
             bursts: [0, 0.4, 0.8, 1.2, 1.6].map((time): [number, number] => [from + time, 60]),
             size: 0.05,
-            sphere: [9, 10],
+            sphere: 9,
             glow: 18,
             speed: [0, 0.6],
             gravity: 0.15,
@@ -1691,7 +1691,7 @@ export const FESTIVE_SYSTEMS = {
     effect([
       glint('Flakes', '#ffffff', '#dff0ff', {
         rate: 40,
-        sphere: [0.3, 10],
+        sphere: 0.3,
         size: 0.004,
         opacity: 0.95,
         glow: 2,
@@ -1713,7 +1713,7 @@ export const FESTIVE_SYSTEMS = {
       ['#ff5ac8', '#5cf0ff', '#ffd21a', '#7aff5a'].map((color, at): Layer =>
         glint(`Glitter ${at + 1}`, color, color, {
           rate: 40,
-          box: [[7, 0, 7], 5],
+          box: [7, 0, 7],
           size: 0.009,
           glow: 7,
           dir: DOWN,
@@ -1731,7 +1731,7 @@ export const FESTIVE_SYSTEMS = {
       [
         glint('Glitter', '#ffffff', '#ffd27a', {
           rate: 180,
-          box: [[8, 0, 8], 10],
+          box: [8, 0, 8],
           size: 0.007,
           dir: DOWN,
           angle: 14,
@@ -1839,7 +1839,7 @@ export const FESTIVE_SYSTEMS = {
     effect([
       halo('Lanterns', '#ffb060', '#ff6a10', {
         rate: 1.4,
-        box: [[20, 0, 20], 8],
+        box: [20, 0, 20],
         size: 0.28,
         opacity: 0.6,
         glow: 3,
@@ -1851,7 +1851,7 @@ export const FESTIVE_SYSTEMS = {
       }),
       halo('Far lanterns', '#ffb060', '#ff6a10', {
         rate: 1.4,
-        box: [[20, 0, 20], 4],
+        box: [20, 0, 20],
         size: 0.14,
         opacity: 0.7,
         glow: 4,

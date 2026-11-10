@@ -1054,51 +1054,43 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
 
 ## Particules
 
-- **Constat** : `world.particles.add(spec)` fait un pool GPU par émetteur. Sa capacité, son
-  origine, son accélération, son mélange, sa couleur, sa taille, son fondu et sa douceur sont
-  fixés à sa création ; seuls le taux, la durée de vie, la vitesse, l'axe et l'angle du cône,
-  `active` et la graine se changent ensuite. Chaque particule naît à l'origine du pool, en disque
-  rond face caméra, sans texture ; sa couleur va en ligne droite vers `couleur × fade`, sa taille
-  ne change pas. Rien ne freine, ne tourbillonne ni ne heurte une particule. Un pool ne se met pas
-  en pause, ne se rembobine pas, n'avance pas plus vite que les images (pas de préchauffage) et ne
-  dit pas combien de particules il porte (`emitted` reste dans le pool, que le handle ne montre
-  pas). Un monde dont la scène n'a aucun maillage n'ouvre pas de session : des particules seules
-  ne sont jamais dessinées. Mesuré dans le viewport (Chrome sans fenêtre, WebGPU, 1 600 × 1 000) :
-  un pool de 100 000 petites particules coûte environ 1 ms de GPU, 200 000 environ 1,8 ms ; mais
-  chaque pool coûte environ 0,08 ms passé une douzaine (128 pools : +10 ms), quel que soit son
-  nombre de particules.
-- **En attendant** : l'éditeur joue un système de particules (`src/runtime/particles/`) avec ce
-  que le pool permet. Un acteur déplacé, une taille ou une couleur changée repartent d'un nouveau
-  pool, l'ancien cessant de produire et gardant ses particules jusqu'à leur mort (au plus un
-  nouveau pool tous les dixièmes de seconde) : un effet qui bouge sans cesse laisse une traînée en
-  marches. La forme d'apparition (Shape Location) répartit l'émetteur sur des points tirés dans
-  la boîte ou la sphère, un pool chacun : la pluie tombe en colonnes, et les modèles gardent peu
-  de points pour le coût. Le dégradé de couleur n'a que deux arrêts ; ni courbe de taille, ni
-  traînée, ni collision, ni texture ne sont proposés. L'aperçu se relance et s'arrête, il ne se
-  met pas en pause ni ne se parcourt dans le temps ; son monde porte un sol pour s'ouvrir. Le
-  nombre de particules affiché est une estimation (taux × durée de vie + rafales).
+- **Constat** : `world.particles.add(spec)` fait un pool GPU par émetteur. Seuls sa capacité, ses
+  naissances par image et son espace (monde ou local) sont fixés à sa création ; tout le reste se
+  change en place (`handle.update`) : la forme où naissent les particules (point, boîte, sphère,
+  cylindre, disque, maillage) et son décalage, l'origine et l'orientation de l'émetteur, la couleur,
+  la taille, le mélange, les courbes sur la vie, les forces (traînée, vent, bruit de curl,
+  attracteur, tourbillon) et un volume qui tue. Une particule reste un disque face caméra, sans
+  texture. Rien ne la heurte. Un pool ne se met pas en pause, ne se rembobine pas, n'avance pas
+  plus vite que les images (pas de préchauffage) et ne dit pas combien de particules il porte. Un
+  monde dont la scène n'a aucun maillage n'ouvre pas de session : des particules seules ne sont
+  jamais dessinées. Mesuré dans le viewport (Chrome sans fenêtre, WebGPU, 1 600 × 1 000) : un pool
+  de 100 000 petites particules coûte environ 1 ms de GPU, 200 000 environ 1,8 ms ; mais chaque
+  pool coûte environ 0,08 ms passé une douzaine (128 pools : +10 ms), quel que soit son nombre de
+  particules.
+- **En attendant** : l'éditeur joue un système de particules (`src/runtime/particles/`) avec un
+  pool par émetteur. La forme d'apparition (Shape Location : boîte ou sphère, et son décalage) est
+  celle du moteur. L'effet suit son acteur et ses réglages sans changer de pool. Seule une autre
+  capacité (réglée, ou tirée d'un taux qui change) en fait un nouveau, au plus tous les dixièmes de
+  seconde, l'ancien gardant ses particules jusqu'à leur mort. Le dégradé de couleur n'a que deux
+  arrêts. Les courbes sur la vie, les forces et le volume qui tue du moteur ne sont pas encore
+  proposés : ce sont de nouveaux modules, à montrer à l'auteur avant de les écrire. L'aperçu se
+  relance et s'arrête ; il ne se met pas en pause et ne se parcourt pas dans le temps. Son monde
+  porte un sol pour s'ouvrir. Le nombre de particules affiché est une estimation (taux × durée de
+  vie + rafales).
 - **À ajouter au moteur** :
-  1. une origine mobile et un espace local : `handle.update({ origin })` (ou un nœud suivi), pour
-     qu'un émetteur attaché suive son acteur sans changer de pool ;
-  2. des lieux d'apparition : boîte, sphère, cylindre, disque, surface d'un maillage, sur le GPU ;
-  3. l'apparence par particule au lancement (`ParticleLook` : taille et rotation tirées dans une
-     plage, couleur tirée) accessible depuis le handle, et le changement en place de la couleur,
-     de la taille, de l'accélération et du mélange d'un pool ;
-  4. des courbes sur la vie : couleur et opacité à plusieurs arrêts, taille, vitesse de rotation ;
-  5. des forces : traînée, vent, bruit de curl, attraction vers un point, tourbillon ;
-  6. les collisions sur la profondeur (rebond, mort, frottement) et un volume qui tue ;
-  7. le rendu : sprites texturés et planches d'animation (sub-UV), alignements (vitesse, axe),
+  1. les collisions sur la profondeur (rebond, mort, frottement) ;
+  2. le rendu : sprites texturés et planches d'animation (sub-UV), alignements (vitesse, axe),
      rubans (traînées), maillages instanciés, et un mélange alpha trié ;
-  8. le temps : pause, vitesse de lecture, `advance(seconds)` pour un préchauffage et un
+  3. le temps : pause, vitesse de lecture, `advance(seconds)` pour un préchauffage et un
      déplacement dans la timeline de l'aperçu ;
-  9. des bornes et la scalabilité : culling hors champ, distance d'arrêt, part du taux selon la
+  4. des bornes et la scalabilité : culling hors champ, distance d'arrêt, part du taux selon la
      qualité ; et le nombre de particules vivantes lisible sur le handle ;
-  10. un monde qui s'ouvre sans maillage, pour un aperçu fait seulement de particules, et qui
-      s'ouvre quand son canevas reçoit une taille (fait sur un canevas encore sans taille, il
-      refuse — « Give the canvas a positive CSS size » — et ne réessaie jamais ; l'aperçu attend
-      donc la taille avant de le faire) ;
-  11. plusieurs émetteurs dans un pool, ou un pool qui coûte moins à vide, pour que des dizaines
-      de petits effets ne coûtent pas une passe chacun.
+  5. un monde qui s'ouvre sans maillage, pour un aperçu fait seulement de particules, et qui
+     s'ouvre quand son canevas reçoit une taille (fait sur un canevas encore sans taille, il
+     refuse — « Give the canvas a positive CSS size » — et ne réessaie jamais ; l'aperçu attend
+     donc la taille avant de le faire) ;
+  6. plusieurs émetteurs dans un pool, ou un pool qui coûte moins à vide, pour que des dizaines
+     de petits effets ne coûtent pas une passe chacun.
 
 ## Bibliothèque de modèles
 
@@ -1109,28 +1101,25 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
     baissées sous le point où la courbe de tons les aplatit (`particleLibrary/recipes.ts`, `settled`),
     et la matière est dessinée avant la lumière quel que soit l'ordre du fichier
     (`runtime/particles/effectInstance.ts`) ;
-  - une fumée ne grossit pas : des couches plus larges arrivent plus tard. La pluie reste en points,
-    et tombe en colonnes près de son lieu de naissance : poser l'acteur plus haut que le cadre ;
+  - une fumée ne grossit pas : des couches plus larges arrivent plus tard. La pluie reste en
+    points : poser l'acteur plus haut que le cadre. Le moteur sait maintenant faire grossir, freiner,
+    tourbillonner et attirer, et faire naître sur un anneau, un disque ou une surface ; l'éditeur ne
+    le propose pas encore (voir Particules) ;
   - sans préchauffage, nuages, étoiles et fumées lointaines mettent 20 à 30 s à se former ;
   - un flash n'éclaire rien : une séquence peut y ajouter une lumière (`explosionBeat`).
 - **À ajouter au moteur**, par ce que chaque ajout débloquerait :
 
   | Ajout                                                | Ce qu'il débloque                                                        |
   | ---------------------------------------------------- | ------------------------------------------------------------------------ |
-  | Taille sur la vie                                    | Fumée et boule de feu qui grossissent, onde de choc, cercles de sort     |
   | Sprites alignés sur la vitesse, étirés               | Vraies gouttes de pluie, traçantes, étincelles, échardes                 |
   | Sprites texturés, planches d'animation               | Flammes, fumée détaillée, feuilles, confettis, étoiles, cœurs            |
-  | Traînée (drag)                                       | Papier, feux d'artifice, onde de poussière qui freinent                  |
-  | Tourbillon, attraction vers un point, bruit de curl  | Tornade, portail qui aspire, charge d'un sort, fumée vivante             |
   | Rubans                                               | Éclairs, traînées d'épée, serpentins                                     |
   | Collision sur la profondeur                          | Rebonds, éclaboussures, douilles et mottes qui ne traversent plus le sol |
-  | Émission sur anneau, disque, surface                 | Vrais cercles et anneaux, pluie sans colonnes                            |
   | Émetteurs enfants                                    | Une traînée par fusée, une explosion en fin de vol                       |
   | Particules éclairées                                 | Une brume qui révèle un faisceau, une fumée sombre la nuit               |
   | Préchauffage (`advance`)                             | Nuages et étoiles formés dès le départ                                   |
   | Émission de lumière depuis un effet                  | Un flash ou une fusée qui éclaire la scène                               |
   | Dessiner les réservoirs opaques avant les additifs   | Une fumée qui passe devant un feu, même d'une origine différente         |
-  | Décalage du lieu d'émission (`shapeLocation.offset`) | Une couche posée en hauteur sans émetteur factice (`boxReaching`)        |
 
   Côté matières : nœud de dérivée (ddx, ddy) pour un relief tiré d'une hauteur, identifiant de cellule
   du bruit Voronoi (couleur par cellule, vrais hexagones), flou dans un post-traitement. Côté

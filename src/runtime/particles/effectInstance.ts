@@ -1,21 +1,13 @@
-import type { ParticleEmitterSpec, ParticleHandle } from 'trillion3d'
-import type { Vec3 } from '@/model/level'
+import type { ParticleEmitterSpec, ParticleHandle, ParticleShape, ParticleSpawn } from 'trillion3d'
 import type { ParticleSystem, ParticleValue } from '@/model/particleSystem'
 import { curveAt } from '@/model/curve'
+import { cross, decompose, dot, type Quat, type Vec } from '@/runtime/animation/quat'
 import { messageOf } from '@shared/guards'
-import { planSystem, type EmitterPlan, type ParameterValues } from './plan'
+import { planSystem, type EmitterPlan, type EmitterShape, type ParameterValues } from './plan'
 
-/** A number from an emitter's id, for the seed of its random numbers. */
+/** A number from an emitter's id, mixed into its seed. */
 const numberOf = (id: string): number =>
   [...id].reduce((sum, letter) => (sum * 31 + (letter.codePointAt(0) ?? 0)) >>> 0, 0)
-
-/**
- * One particle system playing at one place: activated, deactivated, reset, fed user parameters,
- * stepped each frame. The engine's pool is born at a fixed origin with
- * a fixed look, so what cannot change in place is played by a new pool while the old one stops
- * spawning and lets its particles finish (« re-pooling »): the actor moved, a size or a colour
- * changed. Everything else (rate, lifetime, speed, cone) is updated live.
- */
 
 /** Where pools are made: the world's `particles`. */
 export type ParticleSink = { add(spec: ParticleEmitterSpec): ParticleHandle }
@@ -28,19 +20,25 @@ export type EffectAnchor = {
 
 /** The longest step taken, seconds, as the engine's pools take it: a stall flings nothing. */
 const MAX_STEP = 1 / 15
-/** Seconds between two re-poolings of an effect that keeps moving: each one is a new pool. */
+/** Seconds between two re-poolings of an emitter whose capacity keeps changing (a dragged rate). */
 const REPOOL_INTERVAL = 0.1
 /** Seconds a retired pool outlives its longest particle. */
 const RETIRE_MARGIN = 0.1
 /** Before the first instant of a loop, so a burst at 0 fires on the step that reaches it. */
 const BEFORE_START = 1e-9
+/** A mean scale below which the actor is a point: nothing it spawns would be seen. */
+const COLLAPSED = 1e-6
 
-type Slot = {
+type Pool = {
   handle: ParticleHandle
-  key: string
+  /** Particles it holds, fixed for its life. */
+  capacity: number
   rate: number
   active: boolean
-  spawn: string
+  /** The plan, the place and the scale it was last given. */
+  plan: EmitterPlan
+  matrix: number[]
+  scale: Vec
 }
 
 type Running = {
@@ -49,17 +47,11 @@ type Running = {
   time: number
   loop: number
   done: boolean
-  slots: Slot[]
+  pool: Pool | null
   retired: { handle: ParticleHandle; until: number }[]
-  /** Which slot takes a burst's remainder first, turned each burst. */
-  turn: number
   seed: number
-  /** Pools made so far, which varies the seed of each new one. */
-  made: number
   /** Bursts fired lately, for the estimate of particles alive. */
   fired: { at: number; count: number }[]
-  /** The plan and the place its slots were last matched against: unchanged, nothing to match. */
-  matched: { plan: EmitterPlan; matrix: number[] } | null
   /** Its own: an interval shared by the emitters would only ever let the first one follow. */
   lastPooled: number
 }
@@ -80,70 +72,64 @@ export type EmitterSnapshot = {
   alive: number
 }
 
-type Placement = {
-  matrix: ArrayLike<number>
-  scale: number
-}
+type Frame = { origin: Vec; orientation: Quat; scale: Vec }
 
-const round = (value: number) => Math.round(value * 1e4) / 1e4
-
-function placed(matrix: ArrayLike<number>, point: Vec3): Vec3 {
-  const m = (at: number) => matrix[at] ?? 0
-  const [x, y, z] = point
-  return [
-    m(0) * x + m(4) * y + m(8) * z + m(12),
-    m(1) * x + m(5) * y + m(9) * z + m(13),
-    m(2) * x + m(6) * y + m(10) * z + m(14),
-  ]
-}
-
-function turned(matrix: ArrayLike<number>, direction: Vec3): Vec3 {
-  const m = (at: number) => matrix[at] ?? 0
-  const [x, y, z] = direction
-  const out: Vec3 = [
-    m(0) * x + m(4) * y + m(8) * z,
-    m(1) * x + m(5) * y + m(9) * z,
-    m(2) * x + m(6) * y + m(10) * z,
-  ]
-  const length = Math.hypot(...out)
-  return length > 1e-9 ? [out[0] / length, out[1] / length, out[2] / length] : [0, 1, 0]
-}
+const column = (m: number[], at: number): Vec => [m[at] ?? 0, m[at + 1] ?? 0, m[at + 2] ?? 0]
 
 /** The mean of the axes' lengths: what sizes and speeds are scaled by. */
-function scaleOf(matrix: ArrayLike<number>): number {
-  const m = (at: number) => matrix[at] ?? 0
-  const axis = (at: number) => Math.hypot(m(at), m(at + 1), m(at + 2))
-  return (axis(0) + axis(4) + axis(8)) / 3
+const meanScale = (matrix: ArrayLike<number>) => {
+  const m = Array.from(matrix)
+  return (
+    (Math.hypot(...column(m, 0)) + Math.hypot(...column(m, 4)) + Math.hypot(...column(m, 8))) / 3
+  )
 }
 
-/** The pool spec a slot is made with, and the spawn it is updated with. */
-function slotSpec(running: Running, index: number, where: Placement) {
-  const { plan } = running
-  const count = plan.points.length
-  const [x, y, z] = placed(where.matrix, plan.points[index] ?? [0, 0, 0])
-  const capacity = Math.max(1, Math.ceil(plan.capacity / count))
-  const burstShare = Math.max(0, ...plan.bursts.map(burst => Math.ceil(burst.count / count)))
-  const peak = plan.curve ? Math.max(1, ...plan.curve.map(one => one.value)) : 1
-  const perFrame = Math.ceil((plan.rate * peak) / count / 10)
-  const pool = {
-    capacity,
-    emitPerFrame: Math.min(capacity, Math.max(16, burstShare, perFrame)),
+/** The actor's place, turn and scale by axis; a mirrored matrix turns as its mirror and scales its
+ *  first axis below 0, so an offset and a cone keep their side. */
+function frameOf(matrix: ArrayLike<number>): Frame {
+  const m = Array.from(matrix)
+  const mirrored = dot(column(m, 0), cross(column(m, 4), column(m, 8))) < 0
+  if (mirrored) for (const at of [0, 1, 2]) m[at] = -(m[at] ?? 0)
+  const { t, q } = decompose(m)
+  const scale: Vec = [
+    Math.hypot(...column(m, 0)),
+    Math.hypot(...column(m, 4)),
+    Math.hypot(...column(m, 8)),
+  ]
+  if (mirrored) scale[0] = -scale[0]
+  return { origin: t, orientation: q, scale }
+}
+
+/** A shape on the actor's scale: the engine turns it, but scales nothing. */
+function scaledShape(shape: EmitterShape | null, [x, y, z]: Vec, mean: number): ParticleShape {
+  if (!shape) return { kind: 'point' }
+  const offset: Vec = [shape.offset[0] * x, shape.offset[1] * y, shape.offset[2] * z]
+  const [w, h, d] = shape.kind === 'box' ? shape.size : [0, 0, 0]
+  return shape.kind === 'box'
+    ? { kind: 'box', offset, size: [Math.abs(w * x), Math.abs(h * y), Math.abs(d * z)] }
+    : { kind: 'sphere', offset, radius: shape.radius * mean }
+}
+
+/** What an emitter spawns with, at the actor's place, turn and scale. */
+function spawnOf(plan: EmitterPlan, { origin, orientation, scale }: Frame) {
+  const mean = (Math.abs(scale[0]) + Math.abs(scale[1]) + Math.abs(scale[2])) / 3
+  const [x, y, z] = plan.direction
+  return {
+    origin,
+    orientation,
+    shape: scaledShape(plan.shape, scale, mean),
     acceleration: plan.acceleration,
-    origin: [round(x), round(y), round(z)] satisfies Vec3,
     blend: plan.blend,
     color: plan.color,
-    size: plan.size * where.scale,
+    size: plan.size * mean,
     fade: plan.fade,
-    softness: plan.softness * where.scale,
+    softness: plan.softness * mean,
     translucencyPass: plan.pass,
-  }
-  const spawn = {
     lifetime: plan.lifetime,
-    speed: [plan.speed[0] * where.scale, plan.speed[1] * where.scale] satisfies [number, number],
-    direction: turned(where.matrix, plan.direction),
+    speed: [plan.speed[0] * mean, plan.speed[1] * mean],
+    direction: [scale[0] < 0 ? -x : x, y, z],
     spread: plan.spread,
-  }
-  return { pool, spawn, key: JSON.stringify(pool) }
+  } satisfies ParticleSpawn
 }
 
 /**
@@ -151,7 +137,8 @@ function slotSpec(running: Running, index: number, where: Placement) {
  * in the order they were made: smoke made after the fire inside it would hide it. Pools made
  * together (an effect started or restarted) follow this order whatever order the file lists them
  * in; one made again alone (an emitter added or re-pooled while playing) comes after the others
- * until the next restart, which only the engine can mend (`ecarts-moteur.md`, Particules).
+ * until the next restart, which only the engine can mend (`ecarts-moteur.md`, Bibliothèque de
+ * modèles).
  */
 const inDrawOrder = (list: readonly Running[]): Running[] => [
   ...list.filter(one => one.plan.blend !== 'additive'),
@@ -166,6 +153,12 @@ type EffectInstanceDeps = {
   random?: () => number
 }
 
+/**
+ * One particle system playing at one place: activated, deactivated, reset, fed user parameters,
+ * stepped each frame. Each emitter is one engine pool, born in its shape, following its actor and
+ * changed in place; a new pool replaces it only for another capacity, the old one spawning no more
+ * and keeping its particles until they die.
+ */
 export function createEffectInstance(deps: EffectInstanceDeps) {
   let system: ParticleSystem | null = null
   let values: Record<string, ParticleValue> = {}
@@ -186,31 +179,32 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
     time: -plan.loop.delay - BEFORE_START,
     loop: 0,
     done: false,
-    slots: [],
+    pool: null,
     retired: [],
-    turn: 0,
-    seed: plan.seed ?? Math.floor(random() * 2 ** 31),
-    made: 0,
+    // On the id too, or two emitters on one seed (`newEmitter`'s default) fly the same directions
+    // and hide each other.
+    seed: ((plan.seed ?? Math.floor(random() * 2 ** 31)) + numberOf(plan.id)) >>> 0,
     fired: [],
-    matched: null,
     lastPooled: Number.NEGATIVE_INFINITY,
   })
 
-  const killSlots = (running: Running) => {
-    for (const slot of running.slots) slot.handle.dispose()
+  const killPools = (running: Running) => {
+    running.pool?.handle.dispose()
     for (const one of running.retired) one.handle.dispose()
-    running.slots = []
+    running.pool = null
     running.retired = []
   }
 
-  /** Stops the slots spawning and lets their particles finish before they go. */
-  const retireSlots = (running: Running) => {
-    const until = now + running.plan.maxLifetime + RETIRE_MARGIN
-    for (const slot of running.slots) {
-      safely(() => slot.handle.update({ active: false }))
-      running.retired.push({ handle: slot.handle, until })
-    }
-    running.slots = []
+  /** Stops the pool spawning and lets its particles finish before it goes. */
+  const retirePool = (running: Running) => {
+    const pool = running.pool
+    if (!pool) return
+    safely(() => pool.handle.update({ active: false }))
+    running.retired.push({
+      handle: pool.handle,
+      until: now + running.plan.maxLifetime + RETIRE_MARGIN,
+    })
+    running.pool = null
   }
 
   const safely = (run: () => void) => {
@@ -221,80 +215,59 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
     }
   }
 
-  function makeSlots(running: Running, where: Placement) {
-    const slots: Slot[] = []
-    for (let index = 0; index < running.plan.points.length; index++) {
-      const { pool, spawn, key } = slotSpec(running, index, where)
-      try {
-        const handle = deps.sink.add({
-          ...pool,
-          ...spawn,
-          // The seed chooses an emitter's places; its id its own numbers. On the id too, or two
-          // emitters on one seed (`newEmitter`'s default) fly the same directions and hide each other.
-          seed:
-            (running.seed + running.made * 7919 + index * 104729 + numberOf(running.plan.id)) >>> 0,
-          rate: 0,
-          active: false,
-        })
-        slots.push({ handle, key, rate: 0, active: false, spawn: JSON.stringify(spawn) })
-      } catch (error) {
-        deps.warn(`${running.plan.name}: ${messageOf(error)}`)
-        for (const slot of slots) slot.handle.dispose()
-        return
-      }
+  function makePool(running: Running, matrix: ArrayLike<number>) {
+    const { plan } = running
+    const frame = frameOf(matrix)
+    try {
+      // Births an image left to the engine: as many as the pool holds, so a burst asked by a script
+      // is never cut to what the rate needs.
+      const handle = deps.sink.add({
+        capacity: plan.capacity,
+        ...spawnOf(plan, frame),
+        seed: running.seed,
+        rate: 0,
+        active: false,
+      })
+      const { capacity } = plan
+      const placed = { plan, matrix: Array.from(matrix), scale: frame.scale }
+      running.pool = { handle, capacity, rate: 0, active: false, ...placed }
+    } catch (error) {
+      deps.warn(`${plan.name}: ${messageOf(error)}`)
     }
-    running.made += 1
-    running.slots = slots
   }
 
-  /** The slots match the plan and the place, re-pooled when they cannot be changed in place. */
-  function reconcile(running: Running, where: Placement) {
-    const matched = running.matched
-    if (
-      matched?.plan === running.plan &&
-      running.slots.length > 0 &&
-      matched.matrix.every((value, at) => value === where.matrix[at])
-    )
-      return
-    running.matched = { plan: running.plan, matrix: Array.from(where.matrix) }
-    const specs = running.plan.points.map((_, index) => slotSpec(running, index, where))
-    const stale =
-      specs.length !== running.slots.length ||
-      specs.some((spec, at) => running.slots[at]?.key !== spec.key)
-    if (running.slots.length === 0) {
-      makeSlots(running, where)
-      return
-    }
-    if (stale && now - running.lastPooled >= REPOOL_INTERVAL) {
-      retireSlots(running)
-      makeSlots(running, where)
+  /** The pool matches the plan and the place: moved alone where only its place changed, updated
+   *  whole for a new plan or scale, made again for another capacity. */
+  function reconcile(running: Running, matrix: ArrayLike<number>) {
+    const { plan, pool } = running
+    if (!pool) return makePool(running, matrix)
+    if (pool.capacity !== plan.capacity && now - running.lastPooled >= REPOOL_INTERVAL) {
+      retirePool(running)
+      makePool(running, matrix)
       running.lastPooled = now
       return
     }
-    if (stale) {
-      running.matched = null
-      return
-    }
-    specs.forEach((spec, at) => {
-      const slot = running.slots[at]
-      const spawn = JSON.stringify(spec.spawn)
-      if (!slot || slot.spawn === spawn) return
-      slot.spawn = spawn
-      safely(() => slot.handle.update(spec.spawn))
-    })
+    const moved = pool.matrix.some((value, at) => value !== matrix[at])
+    if (pool.plan === plan && !moved) return
+    const frame = frameOf(matrix)
+    // Within rounding: a turning actor's scale, read back from its matrix, wavers in the last bits.
+    const sameScale = frame.scale.every(
+      (value, at) => Math.abs(value - (pool.scale[at] ?? 0)) <= 1e-9 * Math.max(1, Math.abs(value)),
+    )
+    // The place and the turn alone: the engine moves the pool and spreads its births along the way.
+    const patch: ParticleSpawn =
+      pool.plan === plan && sameScale
+        ? { origin: frame.origin, orientation: frame.orientation }
+        : spawnOf(plan, frame)
+    Object.assign(pool, { plan, matrix: Array.from(matrix), scale: frame.scale })
+    safely(() => pool.handle.update(patch))
   }
 
   function fire(running: Running, count: number) {
-    const slots = running.slots
-    if (count <= 0 || slots.length === 0) return
-    const share = Math.floor(count / slots.length)
-    const rest = count % slots.length
-    slots.forEach((slot, at) => {
-      const extra = (at - running.turn + slots.length) % slots.length < rest ? 1 : 0
-      if (share + extra > 0) safely(() => slot.handle.burst(share + extra))
-    })
-    running.turn = (running.turn + rest) % slots.length
-    running.fired.push({ at: now, count })
+    const pool = running.pool
+    if (count <= 0 || !pool) return
+    safely(() => pool.handle.burst(count))
+    running.fired.push({ at: now, count: Math.min(count, pool.capacity) })
   }
 
   /** Moves the emitter's clock by `dt`, firing the bursts it passes and ending its loops. */
@@ -323,27 +296,26 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
     }
   }
 
-  /** The rate and `active` each slot spawns with now. */
+  /** The rate and `active` the pool spawns with now. */
   function spawnNow(running: Running) {
-    const { plan } = running
+    const { plan, pool } = running
+    if (!pool) return
     const spawning =
       active && !running.done && running.time >= 0 && running.time < plan.loop.duration
     const rate = spawning
-      ? (plan.rate * (plan.curve ? curveAt(plan.curve, running.time / plan.loop.duration) : 1)) /
-        Math.max(1, running.slots.length)
+      ? plan.rate * (plan.curve ? curveAt(plan.curve, running.time / plan.loop.duration) : 1)
       : 0
-    for (const slot of running.slots) {
-      const on = spawning && rate > 0 && !held
-      if (slot.active === on && Math.abs(slot.rate - rate) <= 1e-6) continue
-      slot.active = on
-      slot.rate = rate
-      safely(() => slot.handle.update({ rate, active: on }))
-    }
+    const on = spawning && rate > 0 && !held
+    if (pool.active === on && Math.abs(pool.rate - rate) <= 1e-6) return
+    pool.active = on
+    pool.rate = rate
+    safely(() => pool.handle.update({ rate, active: on }))
   }
 
-  const placement = (): Placement | null => {
+  /** Where the effect stands, while it is shown and not scaled to a point. */
+  const shownMatrix = () => {
     const matrix = anchor.matrix()
-    return matrix ? { matrix, scale: scaleOf(matrix) } : null
+    return matrix && anchor.visible() && meanScale(matrix) > COLLAPSED ? matrix : null
   }
 
   const maxLifetime = () => Math.max(0, ...runnings.map(running => running.plan.maxLifetime))
@@ -351,14 +323,14 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
   function replan(reset: boolean) {
     const plans = system ? planSystem(system, values) : []
     if (reset) {
-      for (const running of runnings) killSlots(running)
+      for (const running of runnings) killPools(running)
       runnings = plans.map(newRunning)
     } else {
       const next = plans.map(plan => {
-        const held = runnings.find(running => running.plan.id === plan.id)
-        return held ? Object.assign(held, { plan }) : newRunning(plan)
+        const kept = runnings.find(running => running.plan.id === plan.id)
+        return kept ? Object.assign(kept, { plan }) : newRunning(plan)
       })
-      for (const running of runnings) if (!next.includes(running)) killSlots(running)
+      for (const running of runnings) if (!next.includes(running)) killPools(running)
       runnings = next
     }
     drawn = inDrawOrder(runnings)
@@ -399,11 +371,10 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
     activate(reset = false) {
       if (active && !reset) return
       for (const running of runnings) {
-        if (reset) killSlots(running)
+        if (reset) killPools(running)
         Object.assign(running, newRunning(running.plan), {
-          slots: running.slots,
+          pool: running.pool,
           retired: running.retired,
-          made: running.made,
         })
       }
       active = true
@@ -426,29 +397,29 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
     kill() {
       active = false
       quietSince = now
-      for (const running of runnings) killSlots(running)
+      for (const running of runnings) killPools(running)
     },
     /** Spawns `count` particles now in every emitter (or the one named), whatever the loops say. */
     burst(count: number, emitter?: string) {
-      const where = placement()
-      if (!where || !anchor.visible()) return
+      const matrix = shownMatrix()
+      if (!matrix) return
       for (const running of drawn) {
         if (emitter !== undefined && running.plan.id !== emitter && running.plan.name !== emitter)
           continue
-        if (running.slots.length === 0) makeSlots(running, where)
+        reconcile(running, matrix)
         fire(running, Math.max(0, Math.round(count)))
       }
     },
     step(seconds: number) {
       const dt = Math.min(Math.max(0, seconds), MAX_STEP)
       now += dt
-      const where = placement()
-      const shown = where !== null && anchor.visible()
+      const matrix = shownMatrix()
+      const shown = matrix !== null
       for (const running of drawn) {
         for (const one of running.retired) if (one.until <= now) one.handle.dispose()
         running.retired = running.retired.filter(one => one.until > now)
-        if (!shown) killSlots(running)
-        else if (active && !running.done) reconcile(running, where)
+        if (!shown) killPools(running)
+        else if (active && !running.done) reconcile(running, matrix)
         if (active) advance(running, dt)
         spawnNow(running)
         const window = (running.plan.lifetime[0] + running.plan.lifetime[1]) / 2
@@ -457,7 +428,7 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
       if (active && quietSince === null && runnings.every(running => running.done)) quietSince = now
       // Nothing spawns any more and the last particle is dead: the pools go back to the engine.
       if (quietSince !== null && now - quietSince > maxLifetime() + RETIRE_MARGIN)
-        for (const running of runnings) killSlots(running)
+        for (const running of runnings) killPools(running)
     },
     /** Spawning, or bound to: a loop that waits for its delay or a burst needs frames. */
     get running() {
@@ -477,7 +448,7 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
       return runnings.map(running => {
         const { plan } = running
         const window = (plan.lifetime[0] + plan.lifetime[1]) / 2
-        const steady = running.slots.reduce((sum, slot) => sum + slot.rate, 0) * window
+        const steady = (running.pool?.rate ?? 0) * window
         const bursts = running.fired.reduce((sum, one) => sum + one.count, 0)
         return {
           id: plan.id,
@@ -488,13 +459,13 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
           duration: plan.loop.duration,
           delay: plan.loop.delay,
           bursts: plan.bursts,
-          pools: running.slots.length + running.retired.length,
+          pools: (running.pool ? 1 : 0) + running.retired.length,
           alive: Math.min(plan.capacity, Math.round(steady + bursts)),
         }
       })
     },
     dispose() {
-      for (const running of runnings) killSlots(running)
+      for (const running of runnings) killPools(running)
       runnings = []
       drawn = []
       active = false

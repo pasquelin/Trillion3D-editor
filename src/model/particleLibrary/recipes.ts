@@ -30,10 +30,12 @@ export type Layer = {
   opacity?: number
   /** Multiplier of the colour: past 1 it glows under bloom. */
   glow?: number
-  /** Born inside a sphere: `[radius, places]`. Each place is one pool: keep them few. */
-  sphere?: readonly [number, number]
-  /** Born inside a box: `[full size, places]`. */
-  box?: readonly [Vec3, number]
+  /** Born inside a sphere of this radius. */
+  sphere?: number
+  /** Born inside a box of this full size. */
+  box?: Vec3
+  /** Where its shape's centre lies from the actor, metres: the actor's place by default. */
+  at?: Vec3
   dir?: Vec3
   /** The cone's half angle in degrees: 0 a jet, 180 every direction. */
   angle?: number
@@ -85,19 +87,21 @@ export function layer(spec: Layer): ParticleEmitter {
     intensity: spec.glow ?? 1,
     ...links('color', spec.linkColor),
   })
-  if (spec.sphere)
+  const offset = spec.at ?? [0, 0, 0]
+  if (spec.sphere !== undefined)
     modules.push({
       ...newModule('shapeLocation'),
       shape: 'sphere',
-      sphereRadius: spec.sphere[0],
-      points: spec.sphere[1],
+      sphereRadius: spec.sphere,
+      offset,
     })
-  if (spec.box)
+  // A spot alone is a box of nothing there.
+  else if (spec.box || spec.at)
     modules.push({
       ...newModule('shapeLocation'),
       shape: 'box',
-      boxSize: spec.box[0],
-      points: spec.box[1],
+      boxSize: spec.box ?? [0, 0, 0],
+      offset,
     })
   modules.push({
     ...newModule('addVelocityInCone'),
@@ -153,8 +157,8 @@ export function settled(system: ParticleSystem): ParticleSystem {
 }
 
 /**
- * A system from its layers, with what gameplay sets. Each layer has its own places: on one seed,
- * shaped layers would stack their columns.
+ * A system from its layers, with what gameplay sets. Each layer has its own seed: on one, two
+ * layers alike would draw the same particles.
  */
 export const effect = (
   layers: readonly Layer[],
@@ -162,12 +166,6 @@ export const effect = (
 ): ParticleSystem => ({
   ...emptyParticleSystem(layers.map((one, at) => ({ ...layer(one), seed: at + 1 }))),
   parameters,
-})
-
-/** Layers meant to rise from the same places: a dense base under a wide top, a nozzle's two jets. */
-export const samePlaces = (system: ParticleSystem): ParticleSystem => ({
-  ...system,
-  emitters: system.emitters.map(emitter => ({ ...emitter, seed: 1 })),
 })
 
 /** An emitter whose colour at death follows a parameter too, so its hue holds whatever is set. */
@@ -237,7 +235,7 @@ export const flames = (s: number, over: Partial<Layer> = {}): Layer => ({
   color: '#ff7a24',
   opacity: 0.42,
   glow: 4,
-  sphere: [0.2 * s, 4],
+  sphere: 0.2 * s,
   angle: 18,
   speed: [0.1 * root(s), 0.8 * root(s)],
   push: [0, 1.6 * root(s), 0],
@@ -256,7 +254,7 @@ export const flameCore = (s: number, over: Partial<Layer> = {}): Layer => ({
   color: '#ffc460',
   opacity: 0.35,
   glow: 5,
-  sphere: [0.1 * s, 2],
+  sphere: 0.1 * s,
   angle: 10,
   speed: [0.1 * root(s), 0.5 * root(s)],
   push: [0, 1 * root(s), 0],
@@ -290,7 +288,7 @@ export const plume = (s: number, over: Partial<Layer> = {}): Layer => ({
   size: 0.4 * s,
   color: '#6e6e6e',
   opacity: 0.4,
-  sphere: [0.2 * s, 3],
+  sphere: 0.2 * s,
   angle: 12,
   speed: [0.35 * root(s), 0.7 * root(s)],
   push: [0.2, 0.3, 0],
@@ -600,8 +598,6 @@ type FallOptions = {
   opacity: number
   /** Blown this way as it falls. */
   wind?: Vec3
-  /** Places it is born from: the more, the less it reads as columns, the more it costs. */
-  places?: number
   spread?: number
   gravity?: number
   glow?: number
@@ -609,7 +605,7 @@ type FallOptions = {
   cover?: boolean
 }
 
-/** What falls from a sky: a flat box of birthplaces, a cone wide enough to blend its columns. */
+/** What falls from a sky: born over a flat box, down a narrow cone. */
 export const fall = ({
   rate,
   across,
@@ -619,7 +615,6 @@ export const fall = ({
   color,
   opacity,
   wind,
-  places = 16,
   spread = 16,
   gravity,
   glow,
@@ -633,7 +628,7 @@ export const fall = ({
   color,
   opacity,
   glow,
-  box: [[across, 0, across], places],
+  box: [across, 0, across],
   dir: wind ? [wind[0], -1, wind[2]] : [0, -1, 0],
   angle: spread,
   speed,
@@ -651,7 +646,7 @@ export const bank = (
   rate: 8,
   life: [7, 11],
   opacity: 0.05,
-  box: [size, 8],
+  box: size,
   angle: 180,
   speed: [0.02, 0.08],
   end: [over.color, 0],

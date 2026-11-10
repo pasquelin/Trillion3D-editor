@@ -8,14 +8,7 @@ import {
   type ParticleSystem,
 } from '@/model/particleSystem'
 import { particleTemplate } from '@/model/particleTemplates'
-import {
-  autoCapacity,
-  framingOf,
-  momentOf,
-  planSystem,
-  shapePoints,
-  type EmitterPlan,
-} from './plan'
+import { autoCapacity, framingOf, momentOf, planSystem, type EmitterPlan } from './plan'
 
 const plain = (): ParticleSystem => emptyParticleSystem([newEmitter('e', 'E')])
 const at = (system: ParticleSystem, type: string) =>
@@ -89,25 +82,24 @@ describe('particle plans', () => {
     expect(only(fixed).capacity).toBe(12)
   })
 
-  it('draws the same points inside a box from the same seed', () => {
-    const box: ModuleOf<'shapeLocation'> = { ...newModule('shapeLocation'), boxSize: [4, 0, 2] }
-    const points = shapePoints(box, 3)
-    expect(points).toHaveLength(16)
-    expect(shapePoints(box, 3)).toEqual(points)
-    for (const [x, y, z] of points) {
-      expect(Math.abs(x)).toBeLessThanOrEqual(2)
-      expect(Math.abs(y)).toBe(0)
-      expect(Math.abs(z)).toBeLessThanOrEqual(1)
-    }
-  })
-
-  it('draws points inside a sphere', () => {
-    const ball: ModuleOf<'shapeLocation'> = {
+  it('plans the shape the particles are born in, centred where its offset says', () => {
+    const box: ModuleOf<'shapeLocation'> = {
       ...newModule('shapeLocation'),
-      shape: 'sphere',
-      sphereRadius: 2,
+      boxSize: [4, 0, 2],
+      offset: [0, 1, 0],
     }
-    for (const point of shapePoints(ball, 1)) expect(Math.hypot(...point)).toBeLessThanOrEqual(2)
+    expect(only(addModule(plain(), 'e', box)).shape).toEqual({
+      kind: 'box',
+      size: [4, 0, 2],
+      offset: [0, 1, 0],
+    })
+    const ball: ModuleOf<'shapeLocation'> = { ...box, shape: 'sphere', sphereRadius: 2 }
+    expect(only(addModule(plain(), 'e', ball)).shape).toEqual({
+      kind: 'sphere',
+      radius: 2,
+      offset: [0, 1, 0],
+    })
+    expect(only(plain()).shape).toBeNull()
   })
 
   it('frames the emitter holding the most particles', () => {

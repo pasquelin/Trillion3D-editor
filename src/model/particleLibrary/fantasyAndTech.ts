@@ -11,7 +11,6 @@ import {
   playedOnce,
   plume,
   puff,
-  samePlaces,
   sparkBurst,
   BACK,
   FORWARD,
@@ -109,7 +108,7 @@ export const aura = (color: string, end: string, over: Partial<Layer> = {}): Lay
   color,
   opacity: 0.12,
   glow: 2,
-  sphere: [0.2, 4],
+  sphere: 0.2,
   angle: 180,
   speed: [0.05, 0.2],
   end: [end, 0],
@@ -125,7 +124,7 @@ export const motes = (color: string, end: string, over: Partial<Layer> = {}): La
   size: 0.012,
   color,
   glow: 12,
-  sphere: [0.5, 6],
+  sphere: 0.5,
   angle: 180,
   speed: [0.2, 0.6],
   push: [0, 0.6, 0],
@@ -150,7 +149,7 @@ const beam = (color: string, end: string, over: Partial<Layer> = {}): Layer => (
   ...over,
 })
 
-/** A wide flat ring of birthplaces on the ground. */
+/** A wide flat ring born on the ground. */
 const ground = (color: string, end: string, over: Partial<Layer> = {}): Layer => ({
   name: 'Ground glow',
   rate: 60,
@@ -159,7 +158,7 @@ const ground = (color: string, end: string, over: Partial<Layer> = {}): Layer =>
   color,
   opacity: 0.35,
   glow: 3,
-  box: [[2.4, 0, 2.4], 8],
+  box: [2.4, 0, 2.4],
   angle: 10,
   speed: [0.2, 0.6],
   end: [end, 0],
@@ -379,7 +378,7 @@ export function charge(
         [1, 1],
       ],
       life: [0.25, 0.55],
-      sphere: [reach, 4],
+      sphere: reach,
       speed: [0.15, 0.5],
     }),
     halo('Glow', hues.main, hues.deep, {
@@ -444,14 +443,14 @@ function zone(
       size: across * 0.18,
       opacity: 0.08,
       glow: 1.6,
-      box: [[across, 0, across], 6],
+      box: [across, 0, across],
       speed: [0, 0.05],
       add: across * 0.1,
     }),
     glint('Rising', hues.hot, hues.main, {
       rate,
       life,
-      box: [[across, 0, across], 8],
+      box: [across, 0, across],
       angle: 20,
       speed: rise,
       push: [0, 0.2, 0],
@@ -459,10 +458,7 @@ function zone(
   ]
 }
 
-const blade = (places: number, thickness = 0.03): readonly [Vec3, number] => [
-  [thickness, 1, thickness],
-  places,
-]
+const blade = (thickness = 0.03): Vec3 => [thickness, 1, thickness]
 
 const PLASMA = {
   flash: '#ecd8ff',
@@ -506,14 +502,14 @@ export const MAGIC_SYSTEMS = {
   shieldAura: () =>
     tinted(
       '#5cb4ff',
-      [aura('#5cb4ff', '#1a4bdf', { sphere: [0.9, 8], size: 0.32, opacity: 0.14, rate: 40 })],
-      [motes('#ffffff', '#2a7bff', { sphere: [0.9, 6], push: [0, 0.1, 0], rate: 26 })],
+      [aura('#5cb4ff', '#1a4bdf', { sphere: 0.9, size: 0.32, opacity: 0.14, rate: 40 })],
+      [motes('#ffffff', '#2a7bff', { sphere: 0.9, push: [0, 0.1, 0], rate: 26 })],
     ),
   arcaneOrb: () =>
     tinted(
       '#a06aff',
-      [aura('#a06aff', '#3a12c0', { size: 0.1, sphere: [0.08, 2] })],
-      [motes('#ffffff', '#6a3aff', { sphere: [0.3, 4], push: [0, 0, 0] })],
+      [aura('#a06aff', '#3a12c0', { size: 0.1, sphere: 0.08 })],
+      [motes('#ffffff', '#6a3aff', { sphere: 0.3, push: [0, 0, 0] })],
     ),
   arcaneBurst: () =>
     effect(blast(1.3, PLASMA, { debris: 0, smoke: 0.5 }).filter(one => one.name !== 'Debris')),
@@ -531,13 +527,13 @@ export const MAGIC_SYSTEMS = {
           life: [2.5, 4.5],
         }),
       ],
-      [motes('#ffffff', '#4a8a10', { rate: 16, sphere: [1, 4], push: [0, 0.2, 0] })],
+      [motes('#ffffff', '#4a8a10', { rate: 16, sphere: 1, push: [0, 0.2, 0] })],
     ),
   frostAura: () =>
     tinted(
       '#9ce4ff',
       [aura('#9ce4ff', '#2a7bdf', { rate: 20 })],
-      [motes('#ffffff', '#9ce4ff', { rate: 30, push: [0, -0.3, 0], sphere: [0.8, 4] })],
+      [motes('#ffffff', '#9ce4ff', { rate: 30, push: [0, -0.3, 0], sphere: 0.8 })],
       [
         plume(0.5, {
           rate: 6,
@@ -589,13 +585,13 @@ export const MAGIC_SYSTEMS = {
   fireSpell: () =>
     effect([
       flames(0.5, {
-        sphere: [0.08, 3],
+        sphere: 0.08,
         angle: 180,
         speed: [0.1, 0.4],
         push: [0, 0.7, 0],
         rate: 120,
       }),
-      motes('#ffd27a', '#ff4d00', { sphere: [0.3, 3], rate: 34 }),
+      motes('#ffd27a', '#ff4d00', { sphere: 0.3, rate: 34 }),
       embers(0.5, { rate: 8, angle: 180 }),
     ]),
   darkCurse: () =>
@@ -605,7 +601,7 @@ export const MAGIC_SYSTEMS = {
         life: [0.8, 1.6],
         size: 0.22,
         opacity: 0.55,
-        sphere: [0.35, 4],
+        sphere: 0.35,
         angle: 180,
         speed: [0.05, 0.3],
         push: [0, 0.35, 0],
@@ -615,9 +611,9 @@ export const MAGIC_SYSTEMS = {
     ]),
   holyBeam: () =>
     effect([
-      beam('#fff2c8', '#ffcf5a', { box: [[0.4, 0, 0.4], 3] }),
-      motes('#ffffff', '#ffcf5a', { rate: 26, sphere: [0.6, 3], push: [0, 1, 0] }),
-      ground('#ffe08a', '#ffb030', { box: [[1.2, 0, 1.2], 4], rate: 30 }),
+      beam('#fff2c8', '#ffcf5a', { box: [0.4, 0, 0.4] }),
+      motes('#ffffff', '#ffcf5a', { rate: 26, sphere: 0.6, push: [0, 1, 0] }),
+      ground('#ffe08a', '#ffb030', { box: [1.2, 0, 1.2], rate: 30 }),
     ]),
   summonCircle: () =>
     tinted(
@@ -626,7 +622,7 @@ export const MAGIC_SYSTEMS = {
       [
         beam('#ffffff', '#6a3aff', {
           rate: 40,
-          box: [[2.2, 0, 2.2], 5],
+          box: [2.2, 0, 2.2],
           size: 0.03,
           opacity: 0.9,
           glow: 8,
@@ -640,7 +636,7 @@ export const MAGIC_SYSTEMS = {
         beam('#a8e0ff', '#2a7bff', {
           once: 1.4,
           rate: 160,
-          box: [[0.5, 0, 0.5], 3],
+          box: [0.5, 0, 0.5],
           speed: [3, 5],
         }),
       ],
@@ -650,7 +646,7 @@ export const MAGIC_SYSTEMS = {
           once: 1.4,
           rate: undefined,
           bursts: [[0, 50]],
-          sphere: [0.5, 3],
+          sphere: 0.5,
         }),
       ],
     ),
@@ -662,13 +658,13 @@ export const MAGIC_SYSTEMS = {
         size: 0.05,
         opacity: 0.8,
         glow: 5,
-        box: [[2.2, 3, 0], 16],
+        box: [2.2, 3, 0],
         speed: [0.2, 0.7],
         add: 0.05,
       }),
       aura('#3a1aaa', '#150a50', {
         sphere: undefined,
-        box: [[1.6, 2.4, 0], 6],
+        box: [1.6, 2.4, 0],
         size: 0.45,
         rate: 18,
       }),
@@ -681,7 +677,7 @@ export const MAGIC_SYSTEMS = {
           rate: 8,
           size: 0.045,
           glow: 6,
-          sphere: [0.8, 4],
+          sphere: 0.8,
           push: [0.04, 0.3, 0],
           life: [2, 4],
           speed: [0.05, 0.2],
@@ -692,7 +688,7 @@ export const MAGIC_SYSTEMS = {
           name: 'Trails',
           rate: 30,
           size: 0.012,
-          sphere: [0.8, 4],
+          sphere: 0.8,
           push: [0.02, 0.2, 0],
         }),
       ],
@@ -704,7 +700,7 @@ export const MAGIC_SYSTEMS = {
       [
         motes('#ffe68a', '#ff7ac8', {
           rate: 70,
-          sphere: [0.3, 3],
+          sphere: 0.3,
           gravity: 0.06,
           push: [0, 0, 0],
           speed: [0.1, 0.5],
@@ -716,26 +712,26 @@ export const MAGIC_SYSTEMS = {
       '#ffcf5a',
       [
         ground('#ffcf5a', '#ff7a1a', {
-          box: [[1, 0, 1], 4],
+          box: [1, 0, 1],
           rate: 34,
           speed: [0.5, 1.1],
           size: 0.05,
         }),
       ],
-      [motes('#fff2c8', '#ff9a30', { rate: 26, sphere: [0.4, 3], push: [0, 1.4, 0] })],
+      [motes('#fff2c8', '#ff9a30', { rate: 26, sphere: 0.4, push: [0, 1.4, 0] })],
     ),
   debuffAura: () =>
     tinted(
       '#b03aff',
       [
         ground('#b03aff', '#3a0a6a', {
-          box: [[1, 0, 1], 4],
+          box: [1, 0, 1],
           rate: 28,
           speed: [0.3, 0.8],
           size: 0.06,
         }),
       ],
-      [motes('#ecdcff', '#50108a', { rate: 18, sphere: [0.4, 3], push: [0, -0.1, 0] })],
+      [motes('#ecdcff', '#50108a', { rate: 18, sphere: 0.4, push: [0, -0.1, 0] })],
     ),
   castCharge: () => tintedHues(VIOLET, charge(VIOLET)),
   channelLoop: () =>
@@ -760,7 +756,7 @@ export const MAGIC_SYSTEMS = {
       [
         motes('#ffffff', SKY.deep, {
           rate: 70,
-          sphere: [0.4, 4],
+          sphere: 0.4,
           life: [0.35, 0.7],
           speed: [0.1, 0.4],
           push: [0, 0.3, 0],
@@ -780,7 +776,7 @@ export const MAGIC_SYSTEMS = {
       '#ffcf5a',
       [
         ground('#ffcf5a', '#ff7a1a', {
-          box: [[1.6, 0, 1.6], 6],
+          box: [1.6, 0, 1.6],
           rate: 44,
           size: 0.32,
           opacity: 0.12,
@@ -790,7 +786,7 @@ export const MAGIC_SYSTEMS = {
       [
         motes('#ffffff', '#ff9a30', {
           sphere: undefined,
-          box: [[1.6, 0, 1.6], 4],
+          box: [1.6, 0, 1.6],
           rate: 40,
           angle: 5,
           speed: [0.5, 1.1],
@@ -814,14 +810,14 @@ export const MAGIC_SYSTEMS = {
             [0.6, 0],
             [1, 0],
           ],
-          box: [[2.2, 0, 2.2], 6],
+          box: [2.2, 0, 2.2],
           size: 0.16,
           opacity: 0.3,
         }),
         beam(VIOLET.main, VIOLET.deep, {
           rate: undefined,
           bursts: [[1.35, 220]],
-          box: [[1, 0, 1], 4],
+          box: [1, 0, 1],
           size: 0.1,
           speed: [3, 9],
           life: [0.35, 0.7],
@@ -868,7 +864,7 @@ export const MAGIC_SYSTEMS = {
             [0.58, 0],
             [1, 0],
           ],
-          box: [[0.5, 0, 0.5], 3],
+          box: [0.5, 0, 0.5],
           speed: [3, 5.5],
           life: [0.25, 0.5],
         }),
@@ -883,7 +879,7 @@ export const MAGIC_SYSTEMS = {
             [1, 0],
           ],
           sphere: undefined,
-          box: [[0.6, 1.8, 0.6], 5],
+          box: [0.6, 1.8, 0.6],
           angle: 10,
           speed: [0.6, 1.6],
           push: [0, 1, 0],
@@ -914,7 +910,7 @@ export const MAGIC_SYSTEMS = {
             [0.82, 0],
             [1, 0],
           ],
-          box: [[2.4, 0, 2.4], 6],
+          box: [2.4, 0, 2.4],
           size: 0.22,
           opacity: 0.18,
           glow: 2,
@@ -930,7 +926,7 @@ export const MAGIC_SYSTEMS = {
             [0.84, 0],
             [1, 0],
           ],
-          box: [[0.9, 0, 0.9], 4],
+          box: [0.9, 0, 0.9],
           size: 0.08,
           speed: [2.2, 4.4],
           life: [0.6, 1],
@@ -946,7 +942,7 @@ export const MAGIC_SYSTEMS = {
             [1, 0],
           ],
           sphere: undefined,
-          box: [[1.6, 0, 1.6], 4],
+          box: [1.6, 0, 1.6],
           angle: 6,
           speed: [0.6, 1.6],
           push: [0, 0.7, 0],
@@ -976,7 +972,7 @@ export const MAGIC_SYSTEMS = {
       [
         halo('Sheen', SKY.main, SKY.deep, {
           rate: 90,
-          box: blade(5),
+          box: blade(),
           size: 0.045,
           opacity: 0.35,
           life: [0.18, 0.36],
@@ -988,7 +984,7 @@ export const MAGIC_SYSTEMS = {
       [
         glint('Sparkles', '#ffffff', SKY.deep, {
           rate: 26,
-          box: blade(3, 0.05),
+          box: blade(0.05),
           size: 0.006,
           speed: [0.2, 0.6],
           push: [0, 0.12, 0],
@@ -1000,19 +996,19 @@ export const MAGIC_SYSTEMS = {
       flames(0.45, {
         rate: 130,
         sphere: undefined,
-        box: blade(5),
+        box: blade(),
         life: [0.2, 0.42],
         speed: [0.1, 0.4],
         push: [0, 1.1, 0],
         add: 0.05,
       }),
-      embers(0.3, { rate: 10, box: blade(2), speed: [0.2, 0.6], push: [0.05, 0.5, 0] }),
+      embers(0.3, { rate: 10, box: blade(), speed: [0.2, 0.6], push: [0.05, 0.5, 0] }),
     ]),
   weaponFrost: () =>
     effect([
       halo('Sheen', '#bdeaff', '#2a7bdf', {
         rate: 70,
-        box: blade(4),
+        box: blade(),
         size: 0.035,
         glow: 2.5,
         angle: 3,
@@ -1021,7 +1017,7 @@ export const MAGIC_SYSTEMS = {
       }),
       glint('Frost', '#ffffff', '#7ac8ff', {
         rate: 22,
-        box: blade(3),
+        box: blade(),
         life: [0.5, 1],
         size: 0.005,
         gravity: 0.03,
@@ -1031,7 +1027,7 @@ export const MAGIC_SYSTEMS = {
       }),
       cloud('Cold breath', '#dff4ff', '#ffffff', {
         rate: 7,
-        box: blade(2),
+        box: blade(),
         size: 0.06,
         opacity: 0.14,
         gravity: 0.02,
@@ -1045,7 +1041,7 @@ export const MAGIC_SYSTEMS = {
     effect([
       halo('Sheen', '#bcd8ff', '#3a6bff', {
         rate: 40,
-        box: blade(3),
+        box: blade(),
         size: 0.12,
         opacity: 0.1,
         life: [0.08, 0.18],
@@ -1057,7 +1053,7 @@ export const MAGIC_SYSTEMS = {
           [0, 12],
           [0.13, 8],
         ],
-        box: blade(4),
+        box: blade(),
         life: [0.03, 0.08],
         size: 0.006,
         speed: [1.5, 5],
@@ -1068,7 +1064,7 @@ export const MAGIC_SYSTEMS = {
     tinted('#7ae04a', [
       halo('Sheen', '#7ae04a', '#2a7a1a', {
         rate: 50,
-        box: blade(3),
+        box: blade(),
         size: 0.12,
         opacity: 0.12,
         life: [0.2, 0.4],
@@ -1076,7 +1072,7 @@ export const MAGIC_SYSTEMS = {
       }),
       bits('Drips', '#7ae04a', {
         rate: 5,
-        box: blade(3, 0.02),
+        box: blade(0.02),
         dir: DOWN,
         angle: 8,
         speed: [0, 0.1],
@@ -1086,7 +1082,7 @@ export const MAGIC_SYSTEMS = {
       }),
       cloud('Fumes', '#7ae04a', '#b4e070', {
         rate: 8,
-        box: blade(2),
+        box: blade(),
         size: 0.07,
         opacity: 0.12,
         angle: 40,
@@ -1100,7 +1096,7 @@ export const MAGIC_SYSTEMS = {
     tinted('#ff5ac8', [
       glint('Bubbles', '#ff5ac8', '#ff5ac8', {
         rate: 22,
-        box: [[0.06, 0, 0.06], 2],
+        box: [0.06, 0, 0.06],
         size: 0.007,
         opacity: 0.8,
         glow: 2.5,
@@ -1126,7 +1122,7 @@ export const MAGIC_SYSTEMS = {
       [
         glint('Bubbles', '#7ae04a', '#7ae04a', {
           rate: 60,
-          box: [[0.7, 0, 0.7], 6],
+          box: [0.7, 0, 0.7],
           size: 0.03,
           opacity: 0.8,
           glow: 2,
@@ -1137,7 +1133,7 @@ export const MAGIC_SYSTEMS = {
         }),
         halo('Glow', '#7ae04a', '#7ae04a', {
           rate: 20,
-          box: [[0.6, 0, 0.6], 3],
+          box: [0.6, 0, 0.6],
           size: 0.35,
           opacity: 0.12,
           glow: 1.6,
@@ -1161,7 +1157,7 @@ export const MAGIC_SYSTEMS = {
             [0, 10],
             [0.25, 7],
           ],
-          box: [[0.6, 0, 0.6], 3],
+          box: [0.6, 0, 0.6],
           size: 0.007,
           speed: [0.4, 1.4],
           angle: 50,
@@ -1266,7 +1262,7 @@ export const MAGIC_SYSTEMS = {
           glow: 4,
           opacity: 0.7,
           sphere: undefined,
-          box: [[0.8, 0, 0.8], 4],
+          box: [0.8, 0, 0.8],
           angle: 8,
           speed: [0.4, 1],
           push: [0, 0.25, 0],
@@ -1280,7 +1276,7 @@ export const MAGIC_SYSTEMS = {
             [0.5, 0.6],
             [1, 0],
           ],
-          box: [[1, 0, 1], 3],
+          box: [1, 0, 1],
           size: 0.26,
           opacity: 0.16,
           angle: 30,
@@ -1295,7 +1291,7 @@ export const MAGIC_SYSTEMS = {
           size: 0.016,
           angle: 40,
           speed: [1, 3.6],
-          box: [[0.7, 0, 0.7], 3],
+          box: [0.7, 0, 0.7],
           life: [0.35, 0.8],
         }),
         puff(0.9, {
@@ -1334,7 +1330,7 @@ export const MAGIC_SYSTEMS = {
       [
         glint('Stars', '#ffffff', '#bcd8ff', {
           rate: 16,
-          box: [[9, 0, 9], 8],
+          box: [9, 0, 9],
           dir: DOWN,
           angle: 5,
           speed: [7, 10],
@@ -1344,7 +1340,7 @@ export const MAGIC_SYSTEMS = {
         }),
         glint('Stardust', '#ffffff', '#bcd8ff', {
           rate: 50,
-          box: [[9, 0, 9], 6],
+          box: [9, 0, 9],
           dir: DOWN,
           angle: 8,
           speed: [1.5, 4],
@@ -1364,7 +1360,7 @@ export const MAGIC_SYSTEMS = {
           size: 0.085,
           opacity: 0.5,
           glow: 5,
-          box: [[0.7, 0, 0.7], 6],
+          box: [0.7, 0, 0.7],
           angle: 6,
           speed: [1.6, 3.4],
           add: 0.08,
@@ -1374,7 +1370,7 @@ export const MAGIC_SYSTEMS = {
           size: 0.6,
           opacity: 0.08,
           glow: 2,
-          box: [[0.2, 1.2, 0.2], 2],
+          box: [0.2, 1.2, 0.2],
           life: [0.25, 0.4],
           add: 0.3,
         }),
@@ -1382,7 +1378,7 @@ export const MAGIC_SYSTEMS = {
       [
         glint('Rising', '#ffffff', '#ff9a30', {
           rate: 50,
-          box: [[0.9, 0, 0.9], 3],
+          box: [0.9, 0, 0.9],
           angle: 10,
           speed: [1.6, 4],
           life: [0.4, 0.9],
@@ -1393,7 +1389,7 @@ export const MAGIC_SYSTEMS = {
             [0, 10],
             [0.28, 8],
           ],
-          box: [[0.6, 1.6, 0.6], 3],
+          box: [0.6, 1.6, 0.6],
           life: [0.03, 0.08],
           size: 0.008,
           glow: 20,
@@ -1433,7 +1429,7 @@ export const MAGIC_SYSTEMS = {
           bursts: [[0, 70]],
           size: 0.03,
           glow: 4,
-          sphere: [0.9, 6],
+          sphere: 0.9,
           speed: [1.5, 5],
           gravity: 0.7,
           life: [0.4, 1],
@@ -1444,7 +1440,7 @@ export const MAGIC_SYSTEMS = {
         flash(1.2, { color: '#ffffff', end: [SKY.deep, 0], life: [0.06, 0.12] }),
         glint('Glitter', '#ffffff', SKY.deep, {
           bursts: [[0.02, 50]],
-          sphere: [0.9, 4],
+          sphere: 0.9,
           speed: [0.3, 1.6],
           gravity: 0.25,
           life: [0.5, 1.2],
@@ -1512,7 +1508,7 @@ export const MAGIC_SYSTEMS = {
           size: 0.22,
           opacity: 0.2,
           sphere: undefined,
-          box: [[0.35, 0, 0.35], 3],
+          box: [0.35, 0, 0.35],
           life: [0.3, 0.6],
           add: 0.15,
         }),
@@ -1520,7 +1516,7 @@ export const MAGIC_SYSTEMS = {
       [
         glint('Falling', '#ffffff', '#2a7bdf', {
           rate: 36,
-          box: [[0.5, 0, 0.5], 3],
+          box: [0.5, 0, 0.5],
           dir: DOWN,
           angle: 14,
           speed: [0.3, 0.8],
@@ -1539,7 +1535,7 @@ export const MAGIC_SYSTEMS = {
             [0.6, 0.6],
             [1, 0],
           ],
-          box: [[0.5, 1.7, 0.5], 5],
+          box: [0.5, 1.7, 0.5],
           size: 0.26,
           opacity: 0.06,
           glow: 1.4,
@@ -1555,7 +1551,7 @@ export const MAGIC_SYSTEMS = {
             [0.8, 0.4],
             [1, 0],
           ],
-          box: [[0.6, 1.8, 0.6], 8],
+          box: [0.6, 1.8, 0.6],
           life: [0.12, 0.35],
           size: 0.006,
           speed: [0.2, 0.9],
@@ -1566,11 +1562,11 @@ export const MAGIC_SYSTEMS = {
   charmSparkles: () =>
     tinted(
       '#ff7ac8',
-      [aura('#ff7ac8', '#c0107a', { rate: 16, size: 0.14, opacity: 0.22, sphere: [0.25, 3] })],
+      [aura('#ff7ac8', '#c0107a', { rate: 16, size: 0.14, opacity: 0.22, sphere: 0.25 })],
       [
         motes('#ffffff', '#ff7ac8', {
           rate: 30,
-          sphere: [0.4, 3],
+          sphere: 0.4,
           speed: [0.1, 0.3],
           push: [0, 0.5, 0],
           size: 0.016,
@@ -1582,7 +1578,7 @@ export const MAGIC_SYSTEMS = {
     effect([
       bits('Feathers', '#f4f4f0', {
         rate: 10,
-        box: [[1.2, 0, 1.2], 4],
+        box: [1.2, 0, 1.2],
         dir: DOWN,
         angle: 30,
         speed: [0.2, 0.5],
@@ -1594,7 +1590,7 @@ export const MAGIC_SYSTEMS = {
       }),
       glint('Light', '#ffffff', '#dff4ff', {
         rate: 12,
-        box: [[1, 0, 1], 2],
+        box: [1, 0, 1],
         dir: DOWN,
         angle: 20,
         speed: [0.2, 0.5],
@@ -1641,7 +1637,7 @@ export const MAGIC_SYSTEMS = {
             [0.3, 0.8],
             [1, 0],
           ],
-          box: [[0.5, 0, 0.5], 3],
+          box: [0.5, 0, 0.5],
           angle: 6,
           speed: [0.4, 1.1],
           push: [0, 0.25, 0],
@@ -1699,12 +1695,12 @@ export const ELEMENT_SYSTEMS = {
     ]),
   burningGround: () =>
     effect([
-      flames(1.1, { rate: 320, sphere: undefined, box: [[4, 0, 4], 10], life: [0.3, 0.6] }),
-      embers(0.8, { rate: 24, box: [[4, 0, 4], 3] }),
+      flames(1.1, { rate: 320, sphere: undefined, box: [4, 0, 4], life: [0.3, 0.6] }),
+      embers(0.8, { rate: 24, box: [4, 0, 4] }),
       plume(0.8, {
         rate: 6,
         sphere: undefined,
-        box: [[3.5, 0, 3.5], 3],
+        box: [3.5, 0, 3.5],
         color: '#2b2a29',
         opacity: 0.16,
         end: ['#6a6864', 0],
@@ -1715,7 +1711,7 @@ export const ELEMENT_SYSTEMS = {
     effect([
       glint('Fire drops', '#ffd27a', '#ff3a00', {
         rate: 34,
-        box: [[7, 0, 7], 10],
+        box: [7, 0, 7],
         dir: DOWN,
         angle: 4,
         speed: [6, 9],
@@ -1725,7 +1721,7 @@ export const ELEMENT_SYSTEMS = {
         glow: 8,
         add: 0.05,
       }),
-      embers(1, { rate: 40, box: [[7, 0, 7], 4], dir: DOWN, speed: [2, 5], push: [0.2, 0, 0] }),
+      embers(1, { rate: 40, box: [7, 0, 7], dir: DOWN, speed: [2, 5], push: [0.2, 0, 0] }),
     ]),
   meteorFall: () =>
     effect([
@@ -1816,7 +1812,7 @@ export const ELEMENT_SYSTEMS = {
     effect([
       cloud('Low mist', '#d8f0ff', '#ffffff', {
         rate: 14,
-        box: [[5, 0, 5], 6],
+        box: [5, 0, 5],
         size: 0.6,
         opacity: 0.12,
         angle: 88,
@@ -1827,7 +1823,7 @@ export const ELEMENT_SYSTEMS = {
       }),
       glint('Twinkle', '#ffffff', '#9ce4ff', {
         rate: 60,
-        box: [[5, 0, 5], 10],
+        box: [5, 0, 5],
         size: 0.008,
         speed: [0.3, 1.2],
         life: [0.3, 0.9],
@@ -1835,7 +1831,7 @@ export const ELEMENT_SYSTEMS = {
       }),
       halo('Cold floor', '#9ce4ff', '#2a7bdf', {
         rate: 8,
-        box: [[4, 0, 4], 3],
+        box: [4, 0, 4],
         size: 0.8,
         opacity: 0.06,
         glow: 1.5,
@@ -1847,7 +1843,7 @@ export const ELEMENT_SYSTEMS = {
     effect([
       bits('Hailstones', '#d8f0ff', {
         rate: 70,
-        box: [[8, 0, 8], 10],
+        box: [8, 0, 8],
         dir: [0.25, -1, 0],
         angle: 5,
         speed: [9, 13],
@@ -1857,7 +1853,7 @@ export const ELEMENT_SYSTEMS = {
       }),
       glint('Frost', '#ffffff', '#9ce4ff', {
         rate: 90,
-        box: [[8, 0, 8], 6],
+        box: [8, 0, 8],
         dir: [0.25, -1, 0],
         angle: 16,
         speed: [2, 6],
@@ -1940,7 +1936,7 @@ export const ELEMENT_SYSTEMS = {
             [0.17, 8],
             [0.3, 10],
           ],
-          box: [[0.7, 1.8, 0.7], 4],
+          box: [0.7, 1.8, 0.7],
           life: [0.03, 0.09],
           size: 0.007,
           speed: [1.5, 5],
@@ -1948,7 +1944,7 @@ export const ELEMENT_SYSTEMS = {
         }),
         halo('Hum', '#bcd8ff', '#3a6bff', {
           rate: 14,
-          box: [[0.4, 1.6, 0.4], 2],
+          box: [0.4, 1.6, 0.4],
           size: 0.26,
           opacity: 0.07,
           glow: 2,
@@ -1965,7 +1961,7 @@ export const ELEMENT_SYSTEMS = {
             [0, 42],
             [0.31, 30],
           ],
-          box: [[6, 0, 6], 6],
+          box: [6, 0, 6],
           angle: 3,
           speed: [6, 40],
           life: [0.03, 0.08],
@@ -1978,7 +1974,7 @@ export const ELEMENT_SYSTEMS = {
             [0, 4],
             [0.31, 3],
           ],
-          box: [[6, 0, 6], 3],
+          box: [6, 0, 6],
           size: 0.7,
           opacity: 0.16,
           glow: 2,
@@ -2031,7 +2027,7 @@ export const ELEMENT_SYSTEMS = {
             [0.12, 14],
             [0.24, 14],
           ],
-          box: [[1.6, 0, 1.6], 3],
+          box: [1.6, 0, 1.6],
           size: 0.08,
           angle: 18,
           speed: [4, 9],
@@ -2044,7 +2040,7 @@ export const ELEMENT_SYSTEMS = {
             [0.12, 24],
             [0.24, 24],
           ],
-          box: [[1.6, 0, 1.6], 3],
+          box: [1.6, 0, 1.6],
           size: 0.02,
           angle: 40,
           speed: [2, 6],
@@ -2056,7 +2052,7 @@ export const ELEMENT_SYSTEMS = {
             [0.12, 12],
             [0.24, 12],
           ],
-          box: [[1.8, 0, 1.8], 3],
+          box: [1.8, 0, 1.8],
           size: 0.4,
           opacity: 0.32,
           angle: 80,
@@ -2071,7 +2067,7 @@ export const ELEMENT_SYSTEMS = {
       looped(0.9, [
         cloud('Dust', '#8a7a60', '#b4a68a', {
           bursts: [[0, 16]],
-          box: [[6, 0, 6], 8],
+          box: [6, 0, 6],
           size: 0.35,
           opacity: 0.22,
           angle: 85,
@@ -2084,7 +2080,7 @@ export const ELEMENT_SYSTEMS = {
             [0, 20],
             [0.14, 12],
           ],
-          box: [[6, 0, 6], 4],
+          box: [6, 0, 6],
           size: 0.03,
           angle: 25,
           speed: [0.8, 2.2],
@@ -2096,7 +2092,7 @@ export const ELEMENT_SYSTEMS = {
     effect([
       bits('Crumbs', '#6a6050', {
         rate: 18,
-        box: [[0.6, 1.7, 0.6], 6],
+        box: [0.6, 1.7, 0.6],
         angle: 180,
         speed: [0.2, 0.6],
         size: 0.01,
@@ -2104,7 +2100,7 @@ export const ELEMENT_SYSTEMS = {
       }),
       cloud('Dust', '#a08a64', '#c9b898', {
         rate: 7,
-        box: [[0.5, 1.7, 0.5], 2],
+        box: [0.5, 1.7, 0.5],
         size: 0.12,
         opacity: 0.14,
         angle: 180,
@@ -2115,7 +2111,7 @@ export const ELEMENT_SYSTEMS = {
       }),
       glint('Glints', '#fff2c8', '#a08a64', {
         rate: 8,
-        box: [[0.6, 1.7, 0.6], 2],
+        box: [0.6, 1.7, 0.6],
         size: 0.006,
         speed: [0.2, 0.8],
         life: [0.2, 0.5],
@@ -2192,7 +2188,7 @@ export const ELEMENT_SYSTEMS = {
       [
         halo('Gusts', '#dff4ee', '#8ac8c0', {
           rate: 70,
-          box: [[0.9, 0, 0.9], 4],
+          box: [0.9, 0, 0.9],
           size: 0.022,
           opacity: 0.4,
           glow: 2,
@@ -2205,7 +2201,7 @@ export const ELEMENT_SYSTEMS = {
       [
         glint('Flecks', '#ffffff', '#8ac8c0', {
           rate: 26,
-          box: [[1, 0, 1], 2],
+          box: [1, 0, 1],
           angle: 25,
           speed: [1, 3],
           size: 0.006,
@@ -2282,7 +2278,7 @@ export const ELEMENT_SYSTEMS = {
       [
         halo('Rain', '#7affc8', '#2a8a7a', {
           rate: 220,
-          box: [[5, 0, 5], 8],
+          box: [5, 0, 5],
           dir: DOWN,
           angle: 2,
           speed: [5, 6.5],
@@ -2296,7 +2292,7 @@ export const ELEMENT_SYSTEMS = {
       [
         glint('Motes', '#ffffff', '#2a8a7a', {
           rate: 26,
-          box: [[5, 0, 5], 4],
+          box: [5, 0, 5],
           dir: DOWN,
           angle: 14,
           speed: [0.8, 1.6],
@@ -2310,7 +2306,7 @@ export const ELEMENT_SYSTEMS = {
       [
         halo('Bubbles', '#7ac8ff', '#2a7bff', {
           rate: 26,
-          sphere: [0.95, 8],
+          sphere: 0.95,
           size: 0.03,
           opacity: 0.4,
           glow: 2,
@@ -2323,14 +2319,14 @@ export const ELEMENT_SYSTEMS = {
           rate: 12,
           size: 0.5,
           opacity: 0.05,
-          sphere: [0.6, 4],
+          sphere: 0.6,
           add: 0.3,
         }),
       ],
       [
         glint('Glints', '#ffffff', '#2a7bff', {
           rate: 16,
-          sphere: [1, 4],
+          sphere: 1,
           speed: [0.3, 1],
           size: 0.006,
           life: [0.2, 0.6],
@@ -2400,7 +2396,7 @@ export const ELEMENT_SYSTEMS = {
           name: 'Spores',
           rate: 24,
           sphere: undefined,
-          box: [[2.4, 0, 2.4], 4],
+          box: [2.4, 0, 2.4],
           angle: 24,
           speed: [0.2, 0.6],
           push: [0, 0.1, 0],
@@ -2412,7 +2408,7 @@ export const ELEMENT_SYSTEMS = {
       [
         bits('Petals', '#ffb4d8', {
           rate: 6,
-          box: [[2.2, 0, 2.2], 3],
+          box: [2.2, 0, 2.2],
           angle: 30,
           speed: [0.4, 1],
           gravity: 0.03,
@@ -2430,7 +2426,7 @@ export const ELEMENT_SYSTEMS = {
             [0, 14],
             [0.5, 10],
           ],
-          box: [[0.9, 0, 0.9], 3],
+          box: [0.9, 0, 0.9],
           size: 0.022,
           angle: 12,
           speed: [1, 2.2],
@@ -2441,7 +2437,7 @@ export const ELEMENT_SYSTEMS = {
             [0, 10],
             [0.5, 8],
           ],
-          box: [[0.9, 0, 0.9], 2],
+          box: [0.9, 0, 0.9],
           angle: 12,
           speed: [0.5, 1.2],
           life: [0.4, 0.8],
@@ -2450,7 +2446,7 @@ export const ELEMENT_SYSTEMS = {
         }),
         cloud('Dust', '#6a5a44', '#8a7a64', {
           bursts: [[0, 6]],
-          box: [[0.9, 0, 0.9], 2],
+          box: [0.9, 0, 0.9],
           size: 0.14,
           opacity: 0.2,
           angle: 60,
@@ -2473,7 +2469,7 @@ export const ELEMENT_SYSTEMS = {
       glint('Falling light', '#fffbe8', HOLY.deep, {
         once: 1.2,
         bursts: [[0.12, 50]],
-        sphere: [1.8, 4],
+        sphere: 1.8,
         speed: [0.4, 1.4],
         gravity: 0.06,
         life: [0.8, 1.6],
@@ -2484,7 +2480,7 @@ export const ELEMENT_SYSTEMS = {
       playedOnce(1.4, [
         halo('Column', HOLY.main, HOLY.deep, {
           bursts: [[0, 240]],
-          box: [[0.5, 0, 0.5], 3],
+          box: [0.5, 0, 0.5],
           size: 0.16,
           opacity: 0.5,
           glow: 6,
@@ -2514,7 +2510,7 @@ export const ELEMENT_SYSTEMS = {
         }),
         glint('Sparkles', '#ffffff', HOLY.deep, {
           bursts: [[0.05, 70]],
-          box: [[1, 3, 1], 5],
+          box: [1, 3, 1],
           speed: [0.3, 1],
           gravity: 0.05,
           life: [0.5, 1.2],
@@ -2527,7 +2523,7 @@ export const ELEMENT_SYSTEMS = {
       [
         halo('Shaft', HOLY.main, HOLY.deep, {
           rate: 22,
-          box: [[0.5, 0, 0.5], 3],
+          box: [0.5, 0, 0.5],
           dir: DOWN,
           angle: 4,
           size: 0.24,
@@ -2541,7 +2537,7 @@ export const ELEMENT_SYSTEMS = {
       [
         glint('Motes', '#ffffff', HOLY.deep, {
           rate: 40,
-          box: [[0.9, 0, 0.9], 4],
+          box: [0.9, 0, 0.9],
           dir: DOWN,
           angle: 8,
           speed: [0.5, 1],
@@ -2553,7 +2549,7 @@ export const ELEMENT_SYSTEMS = {
     effect([
       halo('Dome', HOLY.main, HOLY.deep, {
         rate: 60,
-        sphere: [1.1, 10],
+        sphere: 1.1,
         size: 0.36,
         opacity: 0.07,
         glow: 2.4,
@@ -2563,7 +2559,7 @@ export const ELEMENT_SYSTEMS = {
       }),
       glint('Sparkles', '#ffffff', HOLY.deep, {
         rate: 50,
-        sphere: [1.15, 6],
+        sphere: 1.15,
         speed: [0.2, 0.7],
         push: [0, 0.15, 0],
         life: [0.3, 0.8],
@@ -2575,7 +2571,7 @@ export const ELEMENT_SYSTEMS = {
       ...zone(SACRED),
       beam('#ffffff', HOLY.deep, {
         rate: 26,
-        box: [[4.5, 0, 4.5], 4],
+        box: [4.5, 0, 4.5],
         size: 0.022,
         opacity: 0.9,
         glow: 7,
@@ -2616,7 +2612,7 @@ export const ELEMENT_SYSTEMS = {
     effect([
       cloud('Void', '#06030c', '#1a0a3a', {
         rate: 20,
-        box: [[4, 0, 4], 6],
+        box: [4, 0, 4],
         size: 0.8,
         opacity: 0.45,
         angle: 88,
@@ -2626,7 +2622,7 @@ export const ELEMENT_SYSTEMS = {
       }),
       cloud('Wisps', '#150a26', '#3a1a6a', {
         rate: 16,
-        box: [[3.6, 0, 3.6], 4],
+        box: [3.6, 0, 3.6],
         size: 0.14,
         opacity: 0.4,
         angle: 10,
@@ -2637,7 +2633,7 @@ export const ELEMENT_SYSTEMS = {
       }),
       glint('Motes', SHADOW.hot, SHADOW.deep, {
         rate: 36,
-        box: [[4, 0, 4], 4],
+        box: [4, 0, 4],
         angle: 8,
         speed: [0.3, 0.9],
         life: [0.7, 1.4],
@@ -2654,12 +2650,12 @@ export const ELEMENT_SYSTEMS = {
           angle: 180,
           speed: [0.3, 1.2],
           life: [0.4, 0.9],
-          box: [[0.4, 1.6, 0.4], 3],
+          box: [0.4, 1.6, 0.4],
           cover: 0.2,
         }),
         glint('Motes', SHADOW.hot, SHADOW.deep, {
           bursts: [[0, 40]],
-          box: [[0.5, 1.7, 0.5], 3],
+          box: [0.5, 1.7, 0.5],
           speed: [0.3, 1.2],
           push: [0, 0.7, 0],
           life: [0.4, 1],
@@ -2743,7 +2739,7 @@ export const ELEMENT_SYSTEMS = {
       ...zone(BLOOD, { across: 3.6, rate: 50, rise: [0.2, 0.6] }),
       cloud('Red mist', '#7a0a10', '#a04048', {
         rate: 7,
-        box: [[3, 0, 3], 3],
+        box: [3, 0, 3],
         size: 0.4,
         opacity: 0.16,
         angle: 80,
@@ -2770,7 +2766,7 @@ export const ELEMENT_SYSTEMS = {
       ARCANE.main,
       [
         ground(ARCANE.main, ARCANE.deep, {
-          box: [[2.6, 0, 2.6], 6],
+          box: [2.6, 0, 2.6],
           rate: 50,
           size: 0.09,
           opacity: 0.3,
@@ -2781,7 +2777,7 @@ export const ELEMENT_SYSTEMS = {
         beam('#ffffff', ARCANE.deep, {
           name: 'Needles',
           rate: 30,
-          box: [[2.4, 0, 2.4], 4],
+          box: [2.4, 0, 2.4],
           size: 0.012,
           opacity: 1,
           glow: 12,
@@ -2804,7 +2800,7 @@ export const ELEMENT_SYSTEMS = {
           size: 0.55,
           opacity: 0.1,
           glow: 2,
-          box: [[0.3, 1.2, 0.3], 2],
+          box: [0.3, 1.2, 0.3],
           life: [0.3, 0.5],
           add: 0.3,
         }),
@@ -2817,7 +2813,7 @@ export const ELEMENT_SYSTEMS = {
             [0.7, 0.6],
             [1, 0],
           ],
-          box: [[0.9, 0, 0.9], 4],
+          box: [0.9, 0, 0.9],
           angle: 5,
           speed: [0.8, 1.8],
           life: [0.5, 1],
@@ -2828,7 +2824,7 @@ export const ELEMENT_SYSTEMS = {
     effect([
       glint('Stilled', TIME.hot, TIME.deep, {
         rate: 26,
-        sphere: [3, 14],
+        sphere: 3,
         speed: [0.03, 0.12],
         life: [3, 5],
         size: 0.016,
@@ -2836,7 +2832,7 @@ export const ELEMENT_SYSTEMS = {
       }),
       halo('Haze', TIME.main, TIME.deep, {
         rate: 3,
-        sphere: [2, 3],
+        sphere: 2,
         size: 0.9,
         opacity: 0.04,
         glow: 1.4,
@@ -2851,7 +2847,7 @@ export const ELEMENT_SYSTEMS = {
       [
         halo('Slit', TIME.main, TIME.deep, {
           rate: 220,
-          box: [[0.1, 2.4, 0], 8],
+          box: [0.1, 2.4, 0],
           size: 0.035,
           opacity: 0.8,
           glow: 8,
@@ -2864,7 +2860,7 @@ export const ELEMENT_SYSTEMS = {
       [
         glint('Hanging', '#ffffff', TIME.deep, {
           rate: 24,
-          box: [[1.2, 2.6, 1.2], 4],
+          box: [1.2, 2.6, 1.2],
           speed: [0.1, 0.35],
           life: [1.6, 3],
           size: 0.009,
@@ -2877,7 +2873,7 @@ export const ELEMENT_SYSTEMS = {
       [
         halo('Streaks', '#c8ff5a', '#4a9a1a', {
           rate: 80,
-          box: [[0.5, 1.6, 0.2], 4],
+          box: [0.5, 1.6, 0.2],
           size: 0.014,
           opacity: 0.6,
           glow: 5,
@@ -2891,7 +2887,7 @@ export const ELEMENT_SYSTEMS = {
       [
         glint('Rising', '#ffffff', '#4a9a1a', {
           rate: 22,
-          box: [[0.6, 0, 0.6], 2],
+          box: [0.6, 0, 0.6],
           angle: 12,
           speed: [0.8, 1.8],
           life: [0.3, 0.7],
@@ -2904,7 +2900,7 @@ export const ELEMENT_SYSTEMS = {
       [
         halo('Floor glow', '#7ac8e0', '#2a6a9a', {
           rate: 12,
-          box: [[5, 0, 5], 4],
+          box: [5, 0, 5],
           size: 0.7,
           opacity: 0.08,
           glow: 1.5,
@@ -2916,7 +2912,7 @@ export const ELEMENT_SYSTEMS = {
       [
         glint('Slow motes', '#ffffff', '#2a6a9a', {
           rate: 30,
-          box: [[5, 2.4, 5], 12],
+          box: [5, 2.4, 5],
           dir: DOWN,
           angle: 60,
           speed: [0.05, 0.2],
@@ -2939,7 +2935,7 @@ type EngineOptions = {
   color: string
   end: string
   /** Where the plume is born: a large ship's nozzle is no point. */
-  nozzle?: readonly [Vec3, number]
+  nozzle?: Vec3
 }
 
 /** A ship's engine, thrusting along -Z. Its `Color` tints it, its `Rate` is the throttle, live. */
@@ -2987,8 +2983,7 @@ function engine({ size, speed, life, rate, color, end, nozzle }: EngineOptions):
     [],
     rateParameter(rate),
   )
-  // Its layers must share their nozzles, and a shape's places come from the seed.
-  return samePlaces(system)
+  return system
 }
 
 /** Machines of tomorrow. Thrusters push along -Z and shots leave along +Z, as a ship faces +Z. */
@@ -3070,10 +3065,10 @@ export const SCIFI_SYSTEMS = {
   energyCore: () =>
     tinted(
       '#5cffe0',
-      [aura('#5cffe0', '#1a8ab0', { size: 0.14, sphere: [0.1, 3] })],
+      [aura('#5cffe0', '#1a8ab0', { size: 0.14, sphere: 0.1 })],
       [
         motes('#ffffff', '#1a8ab0', {
-          sphere: [0.35, 4],
+          sphere: 0.35,
           push: [0, 0, 0],
           speed: [0.3, 0.8],
           rate: 40,
@@ -3087,7 +3082,7 @@ export const SCIFI_SYSTEMS = {
         life: [0.3, 0.6],
         size: 0.42,
         opacity: 0.1,
-        box: [[4, 3, 0], 16],
+        box: [4, 3, 0],
         speed: [0, 0.05],
         add: 0.1,
       }),
@@ -3150,7 +3145,7 @@ export const SCIFI_SYSTEMS = {
         life: [0.5, 0.9],
         size: 0.022,
         glow: 10,
-        box: [[30, 18, 0], 10],
+        box: [30, 18, 0],
         dir: FORWARD,
         angle: 1,
         speed: [60, 90],
@@ -3164,7 +3159,7 @@ export const SCIFI_SYSTEMS = {
         life: [4, 8],
         opacity: 0.6,
         glow: 2,
-        box: [[20, 20, 20], 8],
+        box: [20, 20, 20],
         speed: [0.05, 0.3],
       }),
     ]),
@@ -3175,7 +3170,7 @@ export const SCIFI_SYSTEMS = {
         life: [0.8, 1.6],
         size: 0.018,
         glow: 9,
-        box: [[20, 6, 20], 10],
+        box: [20, 6, 20],
         dir: [1, 0.2, 0],
         angle: 30,
         speed: [2, 7],
@@ -3187,7 +3182,7 @@ export const SCIFI_SYSTEMS = {
         end: ['#1a8aff', 0],
         gravity: 0,
         angle: 180,
-        box: [[20, 6, 20], 3],
+        box: [20, 6, 20],
         life: [0.05, 0.15],
         speed: [6, 12],
       }),
@@ -3199,7 +3194,7 @@ export const SCIFI_SYSTEMS = {
         life: [0.1, 0.35],
         opacity: 0.8,
         glow: 6,
-        box: [[1, 2, 1], 8],
+        box: [1, 2, 1],
         angle: 3,
         speed: [0.5, 1.5],
       }),
@@ -3211,7 +3206,7 @@ export const SCIFI_SYSTEMS = {
         bursts: [[0, 140]],
         life: [0.8, 1.2],
         glow: 8,
-        box: [[2.2, 0, 2.2], 14],
+        box: [2.2, 0, 2.2],
         angle: 0,
         speed: [1.6, 1.8],
       }),
@@ -3233,7 +3228,7 @@ export const SCIFI_SYSTEMS = {
       rate: 420,
       color: '#ffb066',
       end: '#ff3a10',
-      nozzle: [[0.9, 0.9, 0], 4],
+      nozzle: [0.9, 0.9, 0],
     }),
   engineCapital: () =>
     engine({
@@ -3243,7 +3238,7 @@ export const SCIFI_SYSTEMS = {
       rate: 520,
       color: '#a8d0ff',
       end: '#2a4bff',
-      nozzle: [[7, 7, 0], 6],
+      nozzle: [7, 7, 0],
     }),
   rcsPuff: () =>
     effect(
@@ -3327,7 +3322,7 @@ export const SCIFI_SYSTEMS = {
             [0.73, 0],
             [1, 0],
           ],
-          sphere: [3, 6],
+          sphere: 3,
           size: 0.1,
           opacity: 0.3,
           life: [0.2, 0.4],
@@ -3339,7 +3334,7 @@ export const SCIFI_SYSTEMS = {
         flash(5, { bursts: [[1.6, 4]], color: '#ffffff', end: ['#1a4bdf', 0], life: [0.08, 0.2] }),
         glint('Streaks', '#ffffff', '#1a4bdf', {
           bursts: [[1.6, 260]],
-          box: [[6, 6, 0], 5],
+          box: [6, 6, 0],
           dir: FORWARD,
           angle: 1,
           speed: [90, 220],
@@ -3368,7 +3363,7 @@ export const SCIFI_SYSTEMS = {
         flash(6, { color: '#ffffff', end: ['#1a4bdf', 0], life: [0.1, 0.24], bursts: [[0, 4]] }),
         glint('Hanging sparks', '#ffffff', '#1a4bdf', {
           bursts: [[0.02, 120]],
-          sphere: [5, 5],
+          sphere: 5,
           speed: [0.2, 1.2],
           life: [0.6, 1.6],
         }),
@@ -3440,7 +3435,7 @@ export const SCIFI_SYSTEMS = {
             [0.5, 60],
             [0.66, 30],
           ],
-          sphere: [1.4, 8],
+          sphere: 1.4,
           size: 0.1,
           opacity: 0.35,
           life: [0.06, 0.14],
@@ -3451,7 +3446,7 @@ export const SCIFI_SYSTEMS = {
         flash(1.6, { bursts: [[0.9, 3]], color: '#ffffff', end: ['#1a4bdf', 0] }),
         glint('Fragments', '#ffffff', '#1a4bdf', {
           bursts: [[0.9, 120]],
-          sphere: [1.4, 6],
+          sphere: 1.4,
           speed: [1.5, 6],
           gravity: 0.2,
           life: [0.4, 1.1],
@@ -3470,7 +3465,7 @@ export const SCIFI_SYSTEMS = {
             [1, 14],
             [1.4, 10],
           ],
-          sphere: [3, 6],
+          sphere: 3,
           life: [0.03, 0.09],
           size: 0.012,
           speed: [2, 6],
@@ -3485,7 +3480,7 @@ export const SCIFI_SYSTEMS = {
         aura('#5cffe0', '#1a8ab0', {
           every: 2,
           rate: 30,
-          sphere: [0.25, 3],
+          sphere: 0.25,
           size: 0.42,
           opacity: 0.28,
           glow: 3,
@@ -3504,7 +3499,7 @@ export const SCIFI_SYSTEMS = {
       [
         motes('#ffffff', '#1a8ab0', {
           rate: 44,
-          sphere: [0.7, 4],
+          sphere: 0.7,
           speed: [0.1, 0.4],
           push: [0, 0.5, 0],
         }),
@@ -3516,7 +3511,7 @@ export const SCIFI_SYSTEMS = {
       [
         halo('Flare', '#a8ff5a', '#2a8a1a', {
           rate: 180,
-          sphere: [0.5, 4],
+          sphere: 0.5,
           size: 0.22,
           opacity: 0.4,
           glow: 5,
@@ -3535,7 +3530,7 @@ export const SCIFI_SYSTEMS = {
             [0.2, 14],
             [0.34, 18],
           ],
-          sphere: [1.2, 4],
+          sphere: 1.2,
           life: [0.03, 0.09],
           size: 0.012,
           speed: [3, 9],
@@ -3607,7 +3602,7 @@ export const SCIFI_SYSTEMS = {
             [0.54, 20],
             [0.95, 34],
           ],
-          box: [[1, 2, 0.1], 8],
+          box: [1, 2, 0.1],
           dir: [1, 0, 0],
           angle: 2,
           speed: [0.5, 3],
@@ -3617,7 +3612,7 @@ export const SCIFI_SYSTEMS = {
         }),
         halo('Sheen', '#5cd8ff', '#1a6bdf', {
           rate: 40,
-          box: [[0.8, 1.9, 0.1], 4],
+          box: [0.8, 1.9, 0.1],
           size: 0.08,
           opacity: 0.08,
           life: [0.1, 0.3],
@@ -3630,7 +3625,7 @@ export const SCIFI_SYSTEMS = {
       SKY.main,
       [
         ground(SKY.main, SKY.deep, {
-          box: [[1.6, 0, 1.6], 6],
+          box: [1.6, 0, 1.6],
           rate: 40,
           size: 0.32,
           opacity: 0.12,
@@ -3638,7 +3633,7 @@ export const SCIFI_SYSTEMS = {
         }),
         beam(SKY.main, SKY.deep, {
           rate: 100,
-          box: [[1.2, 0, 1.2], 5],
+          box: [1.2, 0, 1.2],
           size: 0.05,
           opacity: 0.28,
           speed: [1.4, 2.6],
@@ -3648,7 +3643,7 @@ export const SCIFI_SYSTEMS = {
       [
         motes('#ffffff', SKY.deep, {
           sphere: undefined,
-          box: [[1.3, 0, 1.3], 3],
+          box: [1.3, 0, 1.3],
           rate: 40,
           angle: 5,
           speed: [1, 2.2],
@@ -3669,7 +3664,7 @@ export const SCIFI_SYSTEMS = {
             [0.7, 1],
             [1, 0],
           ],
-          box: [[0.4, 1.7, 0.4], 4],
+          box: [0.4, 1.7, 0.4],
           size: 0.3,
           opacity: 0.09,
           life: [0.2, 0.4],
@@ -3685,7 +3680,7 @@ export const SCIFI_SYSTEMS = {
             [0.7, 1],
             [1, 0],
           ],
-          box: [[0.7, 1.9, 0.7], 10],
+          box: [0.7, 1.9, 0.7],
           size: 0.008,
           speed: [0.4, 1.2],
           life: [0.1, 0.3],
@@ -3697,7 +3692,7 @@ export const SCIFI_SYSTEMS = {
     tinted(ALIEN.main, [
       bits('Drips', ALIEN.main, {
         rate: 9,
-        box: [[0.5, 0, 0.5], 3],
+        box: [0.5, 0, 0.5],
         dir: DOWN,
         angle: 4,
         speed: [0, 0.15],
@@ -3707,7 +3702,7 @@ export const SCIFI_SYSTEMS = {
       }),
       glint('Bubbles', ALIEN.main, ALIEN.deep, {
         rate: 26,
-        box: [[0.5, 0, 0.5], 3],
+        box: [0.5, 0, 0.5],
         size: 0.018,
         opacity: 0.8,
         glow: 2.2,
@@ -3718,7 +3713,7 @@ export const SCIFI_SYSTEMS = {
       }),
       cloud('Fumes', ALIEN.main, ALIEN.deep, {
         rate: 6,
-        box: [[0.5, 0, 0.5], 2],
+        box: [0.5, 0, 0.5],
         size: 0.14,
         opacity: 0.1,
         angle: 20,
@@ -3751,7 +3746,7 @@ export const SCIFI_SYSTEMS = {
       [
         glint('Glints', '#5cffe0', '#1a8ab0', {
           rate: 90,
-          box: [[2, 2, 2], 4],
+          box: [2, 2, 2],
           size: 0.006,
           speed: [0.3, 1.2],
           life: [0.2, 0.6],
@@ -3762,7 +3757,7 @@ export const SCIFI_SYSTEMS = {
       [
         bits('Bots', '#14161a', {
           rate: 320,
-          box: [[2, 2, 2], 6],
+          box: [2, 2, 2],
           angle: 180,
           speed: [0.3, 1.4],
           gravity: 0,
@@ -3776,7 +3771,7 @@ export const SCIFI_SYSTEMS = {
     effect([
       bits('Hull chunks', '#3a3c40', {
         rate: 3,
-        box: [[12, 12, 12], 5],
+        box: [12, 12, 12],
         angle: 180,
         speed: [0.1, 0.5],
         gravity: 0,
@@ -3787,7 +3782,7 @@ export const SCIFI_SYSTEMS = {
       }),
       bits('Scrap', '#6a6c70', {
         rate: 14,
-        box: [[12, 12, 12], 4],
+        box: [12, 12, 12],
         angle: 180,
         speed: [0.1, 0.7],
         gravity: 0,
@@ -3801,7 +3796,7 @@ export const SCIFI_SYSTEMS = {
           [0, 16],
           [1.1, 10],
         ],
-        box: [[10, 10, 10], 3],
+        box: [10, 10, 10],
         speed: [0.6, 3],
         life: [0.3, 0.9],
       }),
@@ -3878,7 +3873,7 @@ export const SCIFI_SYSTEMS = {
       [
         halo('Columns', '#5cffb0', '#0a6a4a', {
           rate: 150,
-          box: [[1.4, 0, 1.4], 8],
+          box: [1.4, 0, 1.4],
           size: 0.012,
           opacity: 0.8,
           glow: 8,
@@ -3891,7 +3886,7 @@ export const SCIFI_SYSTEMS = {
       [
         glint('Bright bits', '#ffffff', '#0a6a4a', {
           rate: 30,
-          box: [[1.4, 0, 1.4], 4],
+          box: [1.4, 0, 1.4],
           angle: 0,
           speed: [2.6, 3.2],
           life: [0.5, 0.9],
@@ -3905,7 +3900,7 @@ export const SCIFI_SYSTEMS = {
       [
         halo('Light', '#8affc8', '#1a8a6a', {
           rate: 90,
-          box: [[1.2, 0, 1.2], 6],
+          box: [1.2, 0, 1.2],
           size: 0.26,
           opacity: 0.06,
           glow: 2,
@@ -3918,7 +3913,7 @@ export const SCIFI_SYSTEMS = {
       [
         glint('Rising', '#ffffff', '#1a8a6a', {
           rate: 40,
-          box: [[1.2, 0, 1.2], 4],
+          box: [1.2, 0, 1.2],
           angle: 2,
           speed: [1, 1.8],
           life: [1.6, 2.6],
@@ -3960,7 +3955,7 @@ export const SCIFI_SYSTEMS = {
             [0, 1],
             [1, 0],
           ],
-          box: [[0.5, 1.7, 0.5], 5],
+          box: [0.5, 1.7, 0.5],
           size: 0.26,
           opacity: 0.06,
           life: [0.1, 0.3],
@@ -3975,7 +3970,7 @@ export const SCIFI_SYSTEMS = {
             [0.8, 20],
             [1.2, 10],
           ],
-          box: [[0.6, 1.8, 0.6], 6],
+          box: [0.6, 1.8, 0.6],
           size: 0.008,
           speed: [0.4, 1.2],
           life: [0.08, 0.3],
@@ -4118,7 +4113,7 @@ export const INDUSTRY_SYSTEMS = {
         rate: 24,
         life: [1, 2],
         size: 0.05,
-        box: [[2, 0, 2], 3],
+        box: [2, 0, 2],
         dir: [0, -1, 0.2],
         angle: 14,
         speed: [0.2, 1],
@@ -4140,7 +4135,7 @@ export const INDUSTRY_SYSTEMS = {
       puff(1.8, {
         bursts: undefined,
         rate: 30,
-        box: [[3, 0, 3], 4],
+        box: [3, 0, 3],
         angle: 88,
         speed: [2, 5],
         life: [0.8, 1.6],
@@ -4154,7 +4149,7 @@ export const INDUSTRY_SYSTEMS = {
       flames(2.5, {
         name: 'Exhaust',
         rate: 700,
-        sphere: [0.25, 3],
+        sphere: 0.25,
         dir: DOWN,
         angle: 6,
         speed: [16, 24],
@@ -4203,7 +4198,7 @@ export const INDUSTRY_SYSTEMS = {
     effect([
       plume(1.2, {
         rate: 30,
-        sphere: [0.25, 2],
+        sphere: 0.25,
         dir: [0, 0.4, -1],
         angle: 22,
         speed: [1.2, 3.2],
@@ -4353,7 +4348,7 @@ export const INDUSTRY_SYSTEMS = {
     effect([
       cloud('Falling dust', '#8a8378', '#b4ae9f', {
         rate: 26,
-        box: [[2.4, 0, 0.6], 5],
+        box: [2.4, 0, 0.6],
         size: 0.1,
         opacity: 0.16,
         dir: DOWN,
@@ -4365,7 +4360,7 @@ export const INDUSTRY_SYSTEMS = {
       }),
       bits('Crumbs', '#5a554c', {
         rate: 12,
-        box: [[2.4, 0, 0.6], 3],
+        box: [2.4, 0, 0.6],
         dir: DOWN,
         angle: 10,
         speed: [0, 0.2],
@@ -4410,7 +4405,7 @@ export const INDUSTRY_SYSTEMS = {
     effect([
       cloud('Blown dust', '#b4a68a', '#d4c6ac', {
         rate: 70,
-        box: [[8, 0, 8], 8],
+        box: [8, 0, 8],
         size: 0.8,
         opacity: 0.2,
         angle: 88,
@@ -4421,7 +4416,7 @@ export const INDUSTRY_SYSTEMS = {
       }),
       bits('Grit', '#6a5a44', {
         rate: 50,
-        box: [[8, 0, 8], 4],
+        box: [8, 0, 8],
         angle: 86,
         speed: [5, 12],
         size: 0.008,
@@ -4433,7 +4428,7 @@ export const INDUSTRY_SYSTEMS = {
     effect([
       glint('Air', '#f4f8fc', '#c4d0dc', {
         rate: 180,
-        box: [[1.6, 1.6, 0], 6],
+        box: [1.6, 1.6, 0],
         size: 0.008,
         opacity: 0.3,
         glow: 1.6,
@@ -4444,7 +4439,7 @@ export const INDUSTRY_SYSTEMS = {
       }),
       cloud('Dust', '#b4a68a', '#d4c6ac', {
         rate: 10,
-        box: [[1.4, 1.4, 0], 3],
+        box: [1.4, 1.4, 0],
         size: 0.14,
         opacity: 0.07,
         dir: BACK,
@@ -4458,7 +4453,7 @@ export const INDUSTRY_SYSTEMS = {
     effect([
       bits('Clods', '#3a2c1e', {
         rate: 34,
-        box: [[0.6, 0, 0.2], 2],
+        box: [0.6, 0, 0.2],
         size: 0.022,
         dir: [0, 0.8, -1],
         angle: 22,
@@ -4467,7 +4462,7 @@ export const INDUSTRY_SYSTEMS = {
       }),
       cloud('Dust', '#8a7a60', '#b4a68a', {
         rate: 22,
-        box: [[0.6, 0, 0.3], 2],
+        box: [0.6, 0, 0.3],
         size: 0.45,
         opacity: 0.26,
         dir: [0, 0.5, -1],
@@ -4516,7 +4511,7 @@ export const INDUSTRY_SYSTEMS = {
         plume(1.5, {
           rate: 44,
           linkRate: 'Rate',
-          sphere: [0.2, 3],
+          sphere: 0.2,
           dir: [0, 0.5, -1],
           angle: 28,
           speed: [1, 3.2],
@@ -4672,8 +4667,8 @@ export const INDUSTRY_SYSTEMS = {
     ]),
   blastFurnace: () =>
     effect([
-      flames(1.6, { rate: 260, sphere: [0.25, 4], life: [0.4, 0.8] }),
-      flameCore(1.6, { rate: 90, sphere: [0.15, 2] }),
+      flames(1.6, { rate: 260, sphere: 0.25, life: [0.4, 0.8] }),
+      flameCore(1.6, { rate: 90, sphere: 0.15 }),
       sparkBurst(1.2, {
         bursts: undefined,
         rate: 90,
@@ -4742,7 +4737,7 @@ export const INDUSTRY_SYSTEMS = {
       plume(0.9, {
         rate: 12,
         sphere: undefined,
-        box: [[1.2, 0, 0.9], 3],
+        box: [1.2, 0, 0.9],
         color: '#2a2a2c',
         opacity: 0.4,
         end: ['#6a6a6c', 0],
@@ -4753,7 +4748,7 @@ export const INDUSTRY_SYSTEMS = {
         name: 'Steam',
         rate: 10,
         sphere: undefined,
-        box: [[1, 0, 0.7], 2],
+        box: [1, 0, 0.7],
         color: '#e8eaec',
         opacity: 0.24,
         end: ['#ffffff', 0],

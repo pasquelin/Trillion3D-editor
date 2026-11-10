@@ -102,7 +102,7 @@ export const LIQUID_SYSTEMS = {
       droplets({
         name: 'Ring',
         rate: 420,
-        box: [[4, 0, 4], 6],
+        box: [4, 0, 4],
         speed: [3.5, 4.5],
         angle: 5,
         life: [0.7, 0.92],
@@ -127,7 +127,7 @@ export const LIQUID_SYSTEMS = {
     effect([
       droplets({
         rate: 900,
-        box: [[3, 0, 0.3], 10],
+        box: [3, 0, 0.3],
         dir: [0, -1, 0.05],
         angle: 3,
         speed: [1, 2],
@@ -137,7 +137,7 @@ export const LIQUID_SYSTEMS = {
       }),
       spray({
         rate: 22,
-        box: [[3, 0, 0.3], 4],
+        box: [3, 0, 0.3],
         dir: [0, -1, 0],
         angle: 12,
         speed: [4, 7],
@@ -149,7 +149,7 @@ export const LIQUID_SYSTEMS = {
     effect([
       droplets({
         rate: 2400,
-        box: [[8, 0, 0.5], 14],
+        box: [8, 0, 0.5],
         dir: [0, -1, 0.04],
         angle: 2,
         speed: [1.5, 3],
@@ -160,7 +160,7 @@ export const LIQUID_SYSTEMS = {
       }),
       spray({
         rate: 34,
-        box: [[8, 0, 0.5], 6],
+        box: [8, 0, 0.5],
         dir: [0, -1, 0.1],
         angle: 8,
         speed: [8, 14],
@@ -174,7 +174,7 @@ export const LIQUID_SYSTEMS = {
       spray({
         name: 'Cloud',
         rate: 26,
-        box: [[5, 0.5, 3], 4],
+        box: [5, 0.5, 3],
         angle: 40,
         speed: [1, 2.2],
         life: [2, 4],
@@ -184,7 +184,7 @@ export const LIQUID_SYSTEMS = {
       }),
       droplets({
         rate: 150,
-        box: [[5, 0, 3], 4],
+        box: [5, 0, 3],
         angle: 40,
         speed: [3, 6],
         life: [0.6, 1.2],
@@ -197,7 +197,7 @@ export const LIQUID_SYSTEMS = {
       droplets({
         name: 'Trickle',
         rate: 110,
-        box: [[0.5, 0, 0.05], 3],
+        box: [0.5, 0, 0.05],
         dir: [0, -1, 0],
         angle: 1,
         speed: [0.05, 0.2],
@@ -210,7 +210,7 @@ export const LIQUID_SYSTEMS = {
     effect([
       droplets({
         rate: 1600,
-        box: [[24, 0, 0.5], 16],
+        box: [24, 0, 0.5],
         dir: [0, -0.25, 1],
         angle: 3,
         speed: [5, 8],
@@ -221,7 +221,7 @@ export const LIQUID_SYSTEMS = {
       }),
       spray({
         rate: 20,
-        box: [[24, 0, 0.5], 8],
+        box: [24, 0, 0.5],
         dir: [0, -0.3, 1],
         angle: 12,
         speed: [5, 9],
@@ -322,7 +322,7 @@ export const LIQUID_SYSTEMS = {
     effect([
       droplets({
         rate: 9,
-        box: [[6, 0, 0.05], 6],
+        box: [6, 0, 0.05],
         dir: [0, -1, 0],
         speed: [0, 0.05],
         angle: 0,
@@ -334,7 +334,7 @@ export const LIQUID_SYSTEMS = {
     effect([
       droplets({
         rate: 3,
-        box: [[8, 0, 8], 6],
+        box: [8, 0, 8],
         dir: [0, -1, 0],
         speed: [0, 0.05],
         angle: 0,
@@ -447,7 +447,7 @@ export const LIQUID_SYSTEMS = {
     effect([
       droplets({
         rate: 1000,
-        box: [[24, 0, 0], 5],
+        box: [24, 0, 0],
         angle: 38,
         speed: [6, 8.5],
         life: [1.1, 1.6],
@@ -546,7 +546,7 @@ export const LIQUID_SYSTEMS = {
     effect([
       droplets({
         rate: 300,
-        box: [[3, 0, 0.05], 5],
+        box: [3, 0, 0.05],
         dir: [0, -1, 0],
         angle: 1.5,
         speed: [0.1, 0.3],
@@ -574,13 +574,13 @@ export const LIQUID_SYSTEMS = {
     effect([
       droplets({
         rate: 90,
-        box: [[6, 0, 1], 6],
+        box: [6, 0, 1],
         angle: 32,
         speed: [1.5, 4],
         size: 0.014,
         life: [0.5, 1],
       }),
-      spray({ rate: 12, box: [[6, 0, 1], 4], push: [0.6, 0.2, 0], size: 0.5, opacity: 0.1 }),
+      spray({ rate: 12, box: [6, 0, 1], push: [0.6, 0.2, 0], size: 0.5, opacity: 0.1 }),
     ]),
   boatWake: () =>
     effect([
@@ -654,7 +654,7 @@ export const LIQUID_SYSTEMS = {
         [
           droplets({
             rate: 1400,
-            box: [[24, 0, 2], 8],
+            box: [24, 0, 2],
             angle: 30,
             speed: [2, 5],
             life: [0.6, 1.1],
@@ -664,7 +664,7 @@ export const LIQUID_SYSTEMS = {
           spray({
             name: 'Foam cloud',
             rate: 30,
-            box: [[24, 0, 2], 6],
+            box: [24, 0, 2],
             angle: 50,
             speed: [0.6, 1.6],
             life: [2, 4],
@@ -679,7 +679,7 @@ export const LIQUID_SYSTEMS = {
     effect([
       droplets({
         rate: 240,
-        box: [[6, 0.1, 10], 10],
+        box: [6, 0.1, 10],
         dir: [0, 1, 0.35],
         angle: 35,
         speed: [0.8, 2.2],
@@ -690,7 +690,7 @@ export const LIQUID_SYSTEMS = {
       spray({
         name: 'Foam',
         rate: 16,
-        box: [[6, 0.1, 10], 6],
+        box: [6, 0.1, 10],
         angle: 40,
         speed: [0.1, 0.4],
         life: [0.8, 1.6],
@@ -742,7 +742,7 @@ export const LIQUID_SYSTEMS = {
         color: '#cfe8ff',
         opacity: 0.35,
         glow: 1.2,
-        sphere: [0.15, 3],
+        sphere: 0.15,
         angle: 14,
         speed: [0.15, 0.4],
         push: [0, 0.35, 0],
@@ -798,7 +798,7 @@ export const LIQUID_SYSTEMS = {
       droplets({
         name: 'Spit',
         rate: 40,
-        box: [[0.25, 0, 0.25], 3],
+        box: [0.25, 0, 0.25],
         angle: 25,
         speed: [0.5, 1],
         life: [0.1, 0.2],
@@ -807,7 +807,7 @@ export const LIQUID_SYSTEMS = {
       plume(0.28, {
         name: 'Steam',
         rate: 14,
-        sphere: [0.08, 2],
+        sphere: 0.08,
         angle: 12,
         speed: [0.25, 0.5],
         life: [1, 2],
@@ -825,7 +825,7 @@ export const LIQUID_SYSTEMS = {
         size: 0.0015,
         color: '#f2f8ff',
         opacity: 0.6,
-        box: [[0.05, 0, 0.05], 2],
+        box: [0.05, 0, 0.05],
         angle: 4,
         speed: [0.03, 0.06],
         push: [0, 0.05, 0],
@@ -1107,7 +1107,7 @@ export const LIQUID_SYSTEMS = {
           [0, 12],
           [0.9, 8],
         ],
-        box: [[1.2, 0, 1.2], 3],
+        box: [1.2, 0, 1.2],
         angle: 30,
         speed: [1.5, 3],
         life: [0.3, 0.6],
@@ -1119,7 +1119,7 @@ export const LIQUID_SYSTEMS = {
       plume(0.5, {
         name: 'Steam',
         rate: 5,
-        sphere: [0.4, 2],
+        sphere: 0.4,
         angle: 16,
         speed: [0.3, 0.6],
         life: [1.5, 3],
@@ -1178,7 +1178,7 @@ export const AMBIENT_SYSTEMS = {
   // Light caught in the air.
   dustMotes: () =>
     effect([
-      motes([4, 3, 4], 6, {
+      motes([4, 3, 4], {
         rate: 26,
         life: [6, 10],
         size: 0.008,
@@ -1190,7 +1190,7 @@ export const AMBIENT_SYSTEMS = {
     ]),
   godRayDust: () =>
     effect([
-      motes([1.2, 5, 1.2], 5, {
+      motes([1.2, 5, 1.2], {
         name: 'Bright motes',
         rate: 40,
         life: [5, 9],
@@ -1206,14 +1206,13 @@ export const AMBIENT_SYSTEMS = {
         thick: 0.2,
         opacity: 0.03,
         seconds: [4, 6],
-        places: 5,
         name: 'Glow',
         light: true,
       }),
     ]),
   atticDust: () =>
     effect([
-      motes([6, 2.5, 6], 6, {
+      motes([6, 2.5, 6], {
         name: 'Fine dust',
         rate: 50,
         life: [6, 11],
@@ -1223,7 +1222,7 @@ export const AMBIENT_SYSTEMS = {
         glow: 1.5,
         push: [0.004, -0.003, 0],
       }),
-      motes([6, 2.5, 6], 4, {
+      motes([6, 2.5, 6], {
         name: 'Close dust',
         rate: 8,
         life: [6, 11],
@@ -1235,7 +1234,7 @@ export const AMBIENT_SYSTEMS = {
     ]),
   candleDust: () =>
     effect([
-      motes([2, 1.6, 2], 4, {
+      motes([2, 1.6, 2], {
         rate: 14,
         life: [3, 6],
         size: 0.003,
@@ -1246,7 +1245,7 @@ export const AMBIENT_SYSTEMS = {
     ]),
   barnChaff: () =>
     effect([
-      motes([6, 3, 6], 6, {
+      motes([6, 3, 6], {
         name: 'Chaff',
         rate: 26,
         life: [5, 9],
@@ -1256,7 +1255,7 @@ export const AMBIENT_SYSTEMS = {
         push: [0.01, -0.03, 0],
         cover: 0.02,
       }),
-      motes([6, 3, 6], 4, {
+      motes([6, 3, 6], {
         name: 'Fine dust',
         rate: 40,
         life: [5, 9],
@@ -1274,7 +1273,6 @@ export const AMBIENT_SYSTEMS = {
         color: '#ffe3b8',
         thick: 0.2,
         opacity: 0.025,
-        places: 8,
         glow: 1.2,
         name: 'Glow',
         light: true,
@@ -1300,7 +1298,6 @@ export const AMBIENT_SYSTEMS = {
         thick: 0.3,
         opacity: 0.025,
         seconds: [9, 14],
-        places: 10,
         name: 'Glow',
         light: true,
       }),
@@ -1314,13 +1311,12 @@ export const AMBIENT_SYSTEMS = {
         end: '#7f9ac4',
         thick: 0.5,
         drift: [0.3, 0, 0.05],
-        places: 22,
         name: 'Mist',
       }),
     ]),
   bokehLights: () =>
     effect([
-      motes([14, 6, 14], 6, {
+      motes([14, 6, 14], {
         name: 'Warm lights',
         rate: 2.5,
         life: [4, 8],
@@ -1331,7 +1327,7 @@ export const AMBIENT_SYSTEMS = {
         glow: 3,
         add: 0.1,
       }),
-      motes([14, 6, 14], 5, {
+      motes([14, 6, 14], {
         name: 'Cool lights',
         rate: 1.5,
         life: [4, 8],
@@ -1353,14 +1349,13 @@ export const AMBIENT_SYSTEMS = {
         color: '#9d9a92',
         end: '#b8b5ad',
         thick: 0.45,
-        places: 12,
         name: 'Layer',
       }),
       plume(0.4, {
         name: 'Curls',
         rate: 3,
         sphere: undefined,
-        box: [[7, 1, 7], 4],
+        box: [7, 1, 7],
         angle: 60,
         speed: [0.05, 0.15],
         life: [4, 7],
@@ -1379,7 +1374,6 @@ export const AMBIENT_SYSTEMS = {
         thick: 0.25,
         opacity: 0.05,
         seconds: [8, 13],
-        places: 10,
         name: 'Haze',
       }),
     ]),
@@ -1391,7 +1385,6 @@ export const AMBIENT_SYSTEMS = {
         color: CLUB,
         thick: 0.3,
         opacity: 0.03,
-        places: 10,
         glow: 1.4,
         name: 'Haze',
         light: true,
@@ -1405,7 +1398,6 @@ export const AMBIENT_SYSTEMS = {
         color: '#ff2fa8',
         thick: 0.2,
         opacity: 0.02,
-        places: 8,
         glow: 1.5,
         name: 'Magenta',
         light: true,
@@ -1416,7 +1408,6 @@ export const AMBIENT_SYSTEMS = {
         color: '#2fd8ff',
         thick: 0.2,
         opacity: 0.02,
-        places: 8,
         glow: 1.5,
         name: 'Cyan',
         light: true,
@@ -1430,10 +1421,9 @@ export const AMBIENT_SYSTEMS = {
         color: '#9fc4e0',
         thick: 0.12,
         opacity: 0.03,
-        places: 10,
         name: 'Haze',
       }),
-      motes([6, 2.4, 14], 5, {
+      motes([6, 2.4, 14], {
         name: 'Motes',
         rate: 16,
         life: [5, 9],
@@ -1451,10 +1441,9 @@ export const AMBIENT_SYSTEMS = {
         color: '#7a6448',
         end: '#94805f',
         thick: 0.45,
-        places: 6,
         name: 'Brown air',
       }),
-      motes([7, 3, 7], 6, {
+      motes([7, 3, 7], {
         rate: 40,
         life: [4, 8],
         size: 0.005,
@@ -1468,7 +1457,7 @@ export const AMBIENT_SYSTEMS = {
         life: [0.6, 0.9],
         size: 0.004,
         color: '#5c4c38',
-        box: [[7, 0, 7], 3],
+        box: [7, 0, 7],
         dir: [0, -1, 0],
         speed: [0, 0.1],
         gravity: 1,
@@ -1484,10 +1473,9 @@ export const AMBIENT_SYSTEMS = {
         end: '#a9b4ac',
         thick: 0.5,
         drift: [0.15, 0, 0.03],
-        places: 16,
         name: 'Mist',
       }),
-      motes([10, 2.5, 10], 4, {
+      motes([10, 2.5, 10], {
         rate: 12,
         life: [6, 11],
         size: 0.005,
@@ -1505,7 +1493,7 @@ export const AMBIENT_SYSTEMS = {
         opacity: 0.07,
         rate: 18,
         life: [6, 10],
-        box: [[14, 0.15, 14], 18],
+        box: [14, 0.15, 14],
         dir: [1, 0, 0.2],
         angle: 25,
         speed: [0.15, 0.35],
@@ -1520,10 +1508,9 @@ export const AMBIENT_SYSTEMS = {
         thick: 0.6,
         seconds: [8, 12],
         drift: [0.2, 0, 0.05],
-        places: 18,
         name: 'Fog',
       }),
-      motes([16, 2, 16], 5, {
+      motes([16, 2, 16], {
         name: 'Pollen',
         rate: 16,
         life: [6, 11],
@@ -1543,10 +1530,9 @@ export const AMBIENT_SYSTEMS = {
         thick: 0.6,
         seconds: [8, 12],
         drift: [0.25, 0, 0.05],
-        places: 18,
         name: 'Mist',
       }),
-      motes([18, 2.5, 18], 5, {
+      motes([18, 2.5, 18], {
         name: 'Midges',
         rate: 28,
         life: [1, 2],
@@ -1567,10 +1553,9 @@ export const AMBIENT_SYSTEMS = {
         thick: 0.6,
         seconds: [8, 13],
         drift: [0.3, 0, 0.05],
-        places: 20,
         name: 'Mist',
       }),
-      motes([24, 2, 24], 5, {
+      motes([24, 2, 24], {
         name: 'Pale lights',
         rate: 2,
         life: [3, 6],
@@ -1590,11 +1575,10 @@ export const AMBIENT_SYSTEMS = {
         color: '#e2c79a',
         thick: 0.15,
         opacity: 0.04,
-        places: 8,
         drift: [0.5, 0, 0],
         name: 'Haze',
       }),
-      motes([20, 2, 20], 6, {
+      motes([20, 2, 20], {
         name: 'Grains',
         rate: 30,
         life: [2, 4],
@@ -1609,7 +1593,7 @@ export const AMBIENT_SYSTEMS = {
     ]),
   arcticAir: () =>
     effect([
-      motes([12, 4, 12], 8, {
+      motes([12, 4, 12], {
         name: 'Crystals',
         rate: 60,
         life: [3, 6],
@@ -1625,13 +1609,12 @@ export const AMBIENT_SYSTEMS = {
         thick: 0.25,
         seconds: [3, 5],
         drift: [1.6, 0, 0.1],
-        places: 12,
         name: 'Blown snow',
       }),
     ]),
   summerMeadow: () =>
     effect([
-      motes([12, 2.5, 12], 6, {
+      motes([12, 2.5, 12], {
         name: 'Pollen',
         rate: 24,
         life: [5, 9],
@@ -1647,14 +1630,14 @@ export const AMBIENT_SYSTEMS = {
         size: 0.008,
         color: '#f6f3e6',
         opacity: 0.85,
-        box: [[12, 1, 12], 3],
+        box: [12, 1, 12],
         dir: [1, 0.15, 0.1],
         angle: 26,
         speed: [0.25, 0.45],
         end: ['#f6f3e6', 0],
         cover: 0.01,
       },
-      motes([12, 1.5, 12], 3, {
+      motes([12, 1.5, 12], {
         name: 'Gnats',
         rate: 12,
         life: [0.8, 1.6],
@@ -1669,7 +1652,7 @@ export const AMBIENT_SYSTEMS = {
     effect([
       embers(1, {
         rate: 14,
-        box: [[8, 0.5, 8], 6],
+        box: [8, 0.5, 8],
         speed: [0.25, 0.7],
         push: [0.12, 0.12, 0],
         life: [3.5, 6.5],
@@ -1690,7 +1673,6 @@ export const AMBIENT_SYSTEMS = {
         glow: 16,
         spread: 26,
         gravity: 0.12,
-        places: 5,
         name: 'Slow sparks',
       }),
     ]),
@@ -1706,13 +1688,12 @@ export const AMBIENT_SYSTEMS = {
         opacity: 0.7,
         spread: 50,
         wind: [0.12, 0, 0.02],
-        places: 8,
         name: 'Ash',
         cover: true,
       }),
       embers(0.5, {
         rate: 3,
-        box: [[14, 0, 14], 3],
+        box: [14, 0, 14],
         speed: [0.1, 0.4],
         life: [3, 6],
         push: [0.1, 0.02, 0],
@@ -1729,7 +1710,6 @@ export const AMBIENT_SYSTEMS = {
         speed: [0.3, 0.7],
         color: '#7f7a73',
         opacity: 0.75,
-        places: 6,
         spread: 46,
         wind: [0.3, 0, 0.05],
         name: 'Ash',
@@ -1743,12 +1723,11 @@ export const AMBIENT_SYSTEMS = {
         thick: 0.5,
         seconds: [8, 12],
         drift: [0.5, 0.02, 0],
-        places: 10,
         name: 'Smoke',
       }),
       embers(0.6, {
         rate: 7,
-        box: [[18, 1, 18], 3],
+        box: [18, 1, 18],
         speed: [0.2, 0.6],
         life: [3, 6],
         push: [0.2, 0.05, 0],
@@ -1766,7 +1745,7 @@ export const AMBIENT_SYSTEMS = {
         color: '#ff8a3a',
         opacity: 0.08,
         glow: 2,
-        box: [[80, 3, 80], 3],
+        box: [80, 3, 80],
         angle: 180,
         speed: [0, 0.1],
         end: ['#a02a10', 0],
@@ -1777,7 +1756,7 @@ export const AMBIENT_SYSTEMS = {
   // Under water.
   underwater: () =>
     effect([
-      motes([10, 5, 10], 8, {
+      motes([10, 5, 10], {
         name: 'Particulate',
         rate: 40,
         life: [6, 10],
@@ -1792,7 +1771,7 @@ export const AMBIENT_SYSTEMS = {
         size: 0.018,
         color: '#d9f4ff',
         opacity: 0.4,
-        box: [[10, 0, 10], 4],
+        box: [10, 0, 10],
         angle: 10,
         speed: [0.2, 0.5],
         push: [0, 0.1, 0],
@@ -1801,7 +1780,7 @@ export const AMBIENT_SYSTEMS = {
     ]),
   underwaterSilt: () =>
     effect([
-      motes([12, 1.2, 12], 8, {
+      motes([12, 1.2, 12], {
         name: 'Silt',
         rate: 60,
         life: [4, 8],
@@ -1818,7 +1797,6 @@ export const AMBIENT_SYSTEMS = {
         thick: 0.35,
         seconds: [5, 9],
         drift: [0.1, 0, 0],
-        places: 12,
         name: 'Cloud',
       }),
     ]),
@@ -1831,7 +1809,7 @@ export const AMBIENT_SYSTEMS = {
         size: 0.006,
         color: '#d5dcda',
         opacity: 0.7,
-        box: [[12, 6, 12], 8],
+        box: [12, 6, 12],
         dir: [0, -1, 0],
         angle: 60,
         speed: [0.1, 0.25],
@@ -1841,7 +1819,7 @@ export const AMBIENT_SYSTEMS = {
     ]),
   plankton: () =>
     effect([
-      motes([8, 4, 8], 12, {
+      motes([8, 4, 8], {
         name: 'Plankton',
         rate: 40,
         life: [2, 5],
@@ -1869,7 +1847,7 @@ export const AMBIENT_SYSTEMS = {
         color: '#4fa8ff',
         opacity: 0.05,
         glow: 2.5,
-        box: [[8, 5, 8], 4],
+        box: [8, 5, 8],
         angle: 30,
         speed: [0.05, 0.15],
         end: ['#4fa8ff', 0],
@@ -1889,7 +1867,7 @@ export const AMBIENT_SYSTEMS = {
         color: '#ff7ad0',
         opacity: 0.05,
         glow: 2.5,
-        box: [[8, 5, 8], 3],
+        box: [8, 5, 8],
         angle: 30,
         speed: [0.05, 0.15],
         end: ['#ff7ad0', 0],
@@ -1906,7 +1884,7 @@ export const AMBIENT_SYSTEMS = {
         color: '#d9ecf2',
         opacity: 0.8,
         glow: 2,
-        box: [[6, 3, 3], 4],
+        box: [6, 3, 3],
         dir: [1, 0, 0],
         angle: 12,
         speed: [1.5, 2.5],
@@ -1918,7 +1896,7 @@ export const AMBIENT_SYSTEMS = {
   // Plants and fungi.
   pollen: () =>
     effect([
-      motes([10, 2.5, 10], 8, {
+      motes([10, 2.5, 10], {
         name: 'Pollen',
         rate: 24,
         life: [5, 9],
@@ -1931,7 +1909,7 @@ export const AMBIENT_SYSTEMS = {
     ]),
   spores: () =>
     effect([
-      motes([6, 1, 6], 6, {
+      motes([6, 1, 6], {
         name: 'Spores',
         rate: 16,
         life: [4, 8],
@@ -1945,7 +1923,7 @@ export const AMBIENT_SYSTEMS = {
     ]),
   fungalGlow: () =>
     effect([
-      motes([6, 0.5, 6], 5, {
+      motes([6, 0.5, 6], {
         name: 'Blue spores',
         rate: 14,
         life: [4, 8],
@@ -1956,7 +1934,7 @@ export const AMBIENT_SYSTEMS = {
         push: [0, 0.05, 0],
         end: ['#2a2a9a', 0],
       }),
-      motes([6, 0.5, 6], 4, {
+      motes([6, 0.5, 6], {
         name: 'Violet spores',
         rate: 9,
         life: [4, 8],
@@ -1977,7 +1955,7 @@ export const AMBIENT_SYSTEMS = {
         size: 0.006,
         color: '#f8f6ec',
         opacity: 0.9,
-        box: [[4, 1, 4], 3],
+        box: [4, 1, 4],
         dir: [1, 0.15, 0.1],
         angle: 28,
         speed: [0.2, 0.4],
@@ -2045,7 +2023,6 @@ export const AMBIENT_SYSTEMS = {
         speed: [0.25, 0.5],
         color: '#f6f3ec',
         opacity: 1,
-        places: 3,
         spread: 50,
         wind: [0.06, 0, 0.02],
         name: 'Feathers',
@@ -2061,7 +2038,7 @@ export const AMBIENT_SYSTEMS = {
         size: 0.02,
         color: '#fff6dc',
         glow: 18,
-        box: [[12, 0, 12], 24],
+        box: [12, 0, 12],
         dir: [1, 0, 0],
         angle: 12,
         speed: [2.5, 5],
@@ -2073,7 +2050,7 @@ export const AMBIENT_SYSTEMS = {
   // Insects and birds.
   fireflies: () =>
     effect([
-      motes([8, 2, 8], 6, {
+      motes([8, 2, 8], {
         name: 'Fireflies',
         rate: 3,
         life: [2.5, 5],
@@ -2086,7 +2063,7 @@ export const AMBIENT_SYSTEMS = {
     ]),
   fireflyGlade: () =>
     effect([
-      motes([12, 2.5, 12], 8, {
+      motes([12, 2.5, 12], {
         name: 'Green fireflies',
         rate: 8,
         life: [1.6, 3.2],
@@ -2096,7 +2073,7 @@ export const AMBIENT_SYSTEMS = {
         glow: 14,
         end: ['#6a9a10', 0],
       }),
-      motes([12, 2.5, 12], 5, {
+      motes([12, 2.5, 12], {
         name: 'Amber fireflies',
         rate: 4,
         life: [1.6, 3.2],
@@ -2116,7 +2093,7 @@ export const AMBIENT_SYSTEMS = {
         size: 0.0025,
         color: FLY,
         opacity: 0.9,
-        sphere: [0.35, 5],
+        sphere: 0.35,
         angle: 180,
         speed: [0.1, 0.35],
         end: [FLY, 0.2],
@@ -2132,7 +2109,7 @@ export const AMBIENT_SYSTEMS = {
         size: 0.0035,
         color: '#3a3226',
         opacity: 0.85,
-        sphere: [0.8, 5],
+        sphere: 0.8,
         angle: 180,
         speed: [0.2, 0.55],
         end: ['#3a3226', 0.2],
@@ -2148,7 +2125,7 @@ export const AMBIENT_SYSTEMS = {
         size: 0.005,
         color: FLY,
         opacity: 1,
-        sphere: [0.6, 4],
+        sphere: 0.6,
         angle: 180,
         speed: [0.6, 1.4],
         end: [FLY, 0.4],
@@ -2164,7 +2141,7 @@ export const AMBIENT_SYSTEMS = {
         size: 0.006,
         color: '#c98a1a',
         opacity: 1,
-        sphere: [1.2, 6],
+        sphere: 1.2,
         angle: 180,
         speed: [0.5, 1.3],
         end: ['#7a5010', 0.5],
@@ -2177,7 +2154,7 @@ export const AMBIENT_SYSTEMS = {
         size: 0.005,
         color: FLY,
         opacity: 1,
-        sphere: [1.2, 3],
+        sphere: 1.2,
         angle: 180,
         speed: [0.5, 1.3],
         end: [FLY, 0.5],
@@ -2193,7 +2170,7 @@ export const AMBIENT_SYSTEMS = {
         size: 0.002,
         color: '#3a3a30',
         opacity: 0.9,
-        box: [[0.6, 2, 0.6], 4],
+        box: [0.6, 2, 0.6],
         angle: 180,
         speed: [0.2, 0.6],
         end: ['#3a3a30', 0.2],
@@ -2225,7 +2202,7 @@ export const AMBIENT_SYSTEMS = {
         size: 0.2,
         color: '#1a1a1e',
         opacity: 1,
-        box: [[10, 6, 10], 3],
+        box: [10, 6, 10],
         dir: [1, 0, 0],
         angle: 6,
         speed: [10, 13],
@@ -2237,7 +2214,7 @@ export const AMBIENT_SYSTEMS = {
   // The night sky.
   starfield: () =>
     effect([
-      motes([160, 160, 160], 28, {
+      motes([160, 160, 160], {
         name: 'Stars',
         rate: 40,
         life: [20, 40],
@@ -2259,7 +2236,7 @@ export const AMBIENT_SYSTEMS = {
         size: 0.1,
         color: '#fff6e6',
         glow: 10,
-        box: [[160, 100, 160], 28],
+        box: [160, 100, 160],
         end: ['#a8c8ff', 0],
         add: 0.5,
       },
@@ -2274,7 +2251,7 @@ export const AMBIENT_SYSTEMS = {
         size: 0.08,
         color: '#ffffff',
         glow: 12,
-        box: [[200, 30, 200], 1],
+        box: [200, 30, 200],
         dir: [1, -0.25, 0.2],
         speed: [70, 110],
         end: ['#8ab4ff', 0],
@@ -2288,7 +2265,7 @@ export const AMBIENT_SYSTEMS = {
         size: 0.06,
         color: '#fff4d8',
         glow: 12,
-        box: [[200, 30, 200], 1],
+        box: [200, 30, 200],
         dir: [-0.8, -0.3, 0.4],
         speed: [60, 100],
         end: ['#ffb46a', 0],
@@ -2297,7 +2274,7 @@ export const AMBIENT_SYSTEMS = {
     ]),
   milkyWay: () =>
     effect([
-      motes([220, 8, 40], 22, {
+      motes([220, 8, 40], {
         name: 'Band stars',
         rate: 90,
         life: [16, 28],
@@ -2315,7 +2292,6 @@ export const AMBIENT_SYSTEMS = {
         thick: 0.25,
         opacity: 0.03,
         seconds: [8, 13],
-        places: 8,
         name: 'Band glow',
         light: true,
       }),
@@ -2337,7 +2313,7 @@ export const AMBIENT_SYSTEMS = {
         color: '#3cff9a',
         opacity: 0.05,
         glow: 2.2,
-        box: [[240, 6, 10], 8],
+        box: [240, 6, 10],
         angle: 15,
         speed: [3, 7],
         end: ['#7a4aff', 0],
@@ -2358,7 +2334,7 @@ export const AMBIENT_SYSTEMS = {
         color: '#7affb4',
         opacity: 0.12,
         glow: 2.5,
-        box: [[240, 2, 10], 12],
+        box: [240, 2, 10],
         angle: 2,
         speed: [18, 30],
         end: ['#9a5aff', 0],

@@ -8,7 +8,6 @@ import fr from '@/i18n/fr/particles.json'
 import {
   emptyParticleSystem,
   newEmitter,
-  newModule,
   type ParticleEmitter,
   type ParticleModule,
   type ParticleParameter,
@@ -110,21 +109,11 @@ describe('the folded section', () => {
       expect(field(container, `particles.e.${id}`)).not.toBeNull()
   })
 
-  it('greys the seed of an emitter drawing a fresh one, without a shape, saying why', async () => {
+  it('greys the seed of an emitter drawing a fresh one, saying why', async () => {
     const { container } = await show(plain({ determinism: false }))
     unfoldAdvanced(container)
     expect(greyed(container, 'particles.e.seed')).toBe(true)
     expect(hintOf(container, 'particles.e.seed')).toContain(words.emitter.determinism)
-  })
-
-  it('lets it be set with a shape, whose points it still places', async () => {
-    const emitter = plain({ determinism: false })
-    const { container } = await show({
-      ...emitter,
-      modules: [...emitter.modules, newModule('shapeLocation')],
-    })
-    unfoldAdvanced(container)
-    expect(greyed(container, 'particles.e.seed')).toBe(false)
   })
 })
 
