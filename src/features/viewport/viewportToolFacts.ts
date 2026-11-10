@@ -3,7 +3,8 @@ import type { Signature } from '@shared/domain/shortcut'
 import type { ToolbarItem } from '@/components/Toolbar/tools'
 import type { SectionedTool } from '@/components/Toolbar/toolSections'
 import type { GizmoSpace } from '@/engine/viewport'
-import { ADD_TOOLS, NAVIGATE_TOOL, VIEWPORT_TOOLS } from './viewportTools'
+import { placeableIn } from '@/features/place/placeItems'
+import { ADD_TOOLS, addedItem, NAVIGATE_TOOL, VIEWPORT_TOOLS } from './viewportTools'
 import type { EditorMode } from '@/stores/editor'
 import type { DisplayMode } from './displayModes'
 import { LANDSCAPE_TOOLS, landscapeToolNeed, type LandscapeFacts } from './landscapeTools'
@@ -38,6 +39,8 @@ export type ViewportToolFacts = {
   isolated: boolean
   /** The editor mode: in `landscape`, the landscape tools stand in for the transform ones. */
   mode: EditorMode
+  /** A model's file is edited: its add menus offer only what it holds (`placeableIn`). */
+  model: boolean
   landscape: LandscapeFacts
   /** In `foliage`, what the palette and the selection hold. */
   foliage: FoliageFacts
@@ -87,8 +90,17 @@ export function deriveViewportTools(facts: ViewportToolFacts): SectionedTool[] {
     hide: nothingSelected,
     showAll: !isolated,
   }
+  const placeable = placeableIn(facts.model)
+  // Each menu as the document takes it: a menu left with no row has no button.
+  const adds = runnable(ADD_TOOLS).flatMap(tool => {
+    const modes = tool.modes?.filter(row => {
+      const item = addedItem(tool.id, row.id)
+      return !item || placeable(item)
+    })
+    return modes?.length === 0 ? [] : [{ ...tool, modes }]
+  })
   return [
-    ...runnable(ADD_TOOLS),
+    ...adds,
     ...runnable(VIEWPORT_TOOLS).map(tool => ({
       ...decorated(tool, facts),
       unavailable: unavailable[tool.id],

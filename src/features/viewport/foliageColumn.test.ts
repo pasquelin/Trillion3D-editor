@@ -11,6 +11,7 @@ const facts = (foliage: FoliageFacts): ViewportToolFacts => ({
   editor: { gizmoSpace: 'world', snapping: false, displayMode: 'shaded', quad: false, flat: false },
   isolated: false,
   mode: 'foliage',
+  model: false,
   landscape: { terrains: 0, scatters: 0, freeEdit: false, otherMask: false },
   foliage,
 })

@@ -119,6 +119,15 @@ export const ITEMS_BY_CATEGORY: Record<string, PlaceItem[]> = {
 /** The MIME type a Place Actors item is dragged with; the viewport places it where it lands. */
 export const PLACE_MIME = 'application/x-t3d-place'
 
+/** What a model holds: its parts and the groups gathering them. A game's pieces, its lights,
+ *  cameras and sounds are the scene's, where the model is placed. */
+const IN_MODEL: ReadonlySet<ActorKind> = new Set(['mesh', 'group'])
+
+/** Whether `item` may be placed in the document edited: anything in a scene, a part or a group in
+ *  a model (`editsModelFile`) — Place Actors and the column's add menus alike. */
+export const placeableIn = (model: boolean) => (item: PlaceItem) =>
+  !model || IN_MODEL.has(item.input.kind)
+
 const RECENT_KEY = 't3d-editor.recentlyPlaced'
 
 export function recentItems(): PlaceItem[] {
