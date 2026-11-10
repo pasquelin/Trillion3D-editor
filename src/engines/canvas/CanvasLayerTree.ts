@@ -1,9 +1,9 @@
 import { Container, Sprite } from 'pixi.js'
 import { gradingFor } from './layerFilters'
-import { layerById, type AdjustmentLayer, type Rect, type Transform } from './canvasState'
+import { layerById, type AdjustmentLayer, type Transform } from './canvasState'
 import { maskKey, type CompositeNode } from './compositor'
 import type { Size } from '../core/geometry'
-import type { LayerSurface } from './canvasEngineSupport1'
+import type { Laid, LayerSurface } from './canvasEngineSupport1'
 import { hangPasses } from './canvasEngineSupport2'
 import { stepOrder } from './cardBudget'
 import type { ClipProxy } from './canvasEngineSupport2'
@@ -30,7 +30,7 @@ export abstract class CanvasLayerTree extends CanvasReconciliation {
   }
 
   /** The surface held for `key`, and where its picture lay, taken back: its layer is back. */
-  protected takeHeld(key: string): { surface: LayerSurface; laid: Rect | undefined } | undefined {
+  protected takeHeld(key: string): { surface: LayerSurface; laid: Laid | undefined } | undefined {
     const held = this.departed.get(key)
     this.departed.delete(key)
     return held

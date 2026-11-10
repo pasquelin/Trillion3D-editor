@@ -1334,18 +1334,20 @@ et une image décodée après les pixels enregistrés du calque, à la réouvert
 dessus. Chaque image en attente d'une surface (`pendingPictures`) dit si elle porte la
 revendication de son calque : un aplatissement, le double d'un calque placé (`copyInto`, sa copie
 revendiquée comme l'original), la copie qu'un ⌘Z rend (`restoreSurfaces`, revendiquée comme la
-surface copiée) ; l'image n'est pas redessinée par-dessus. Le cadre du déplacement suit l'image
-dans la surface (`contents`) : il part avec la surface tenue d'un calque défait et revient avec
-elle (`hold`, `takeHeld`), et le double le reçoit. Rouvert, un calque posé de ses pixels
-enregistrés ne sait pas où son image est : son cadre est lu, la première fois qu'il est montré,
-sur ce que ses pixels montrent (`unbounded`, `shownBounds`, `shownBox` : l'alpha au-dessus de 0),
-une relecture de cette seule surface — 2048² : environ 9 ms de passe et de relecture et 6 ms de
-parcours, mesurés sur un M2 Max —, jamais à l'ouverture ; un calque qui ne montre rien est cadré
-en entier. Les pixels enregistrés se décodent comme l'image, par la page (`createImageBitmap`,
-`drawBitmap` en `clear`, `drawTexture`) : aucune URL, aucun cache de chargeur de Pixi. Chaque
-décodage — une source, des pixels enregistrés, la lumière d'une image en flottants — passe par
-`afterDecode` : remonté ou sa surface refaite entre-temps, ce qu'il a décodé est lâché, jamais posé
-ailleurs ;
+surface copiée) ; l'image n'est pas redessinée par-dessus. Le cadre du déplacement d'un calque
+de pixels vient de ses pixels, `contents` n'en est que la mémoire : l'image placée y pose son
+rectangle jusqu'à la première écriture du calque ; chaque écriture (trait, remplissage, filtre,
+fusion dans le calque, leurs annulations, des pixels enregistrés posés, la copie d'un double) le
+remet à relire (`UNREAD`, `pixelsWritten`), et `frameOf` le relit la fois suivante où le cadre est
+montré, sur ce que les pixels montrent (`laidOf`, `shownBox` : l'alpha au-dessus de 0) — une
+relecture de cette seule surface, 2048² : environ 9 ms de passe et de relecture et 6 ms de
+parcours, mesurés sur un M2 Max —, gardée, le calque vide compris ; jamais à l'ouverture, jamais
+pendant qu'on tire le cadre. Le rectangle part avec la surface tenue d'un calque défait et revient
+avec elle (`hold`, `takeHeld`) ; un calque qui ne montre rien est cadré en entier. Les pixels
+enregistrés se décodent comme l'image, par la page (`createImageBitmap`, `drawBitmap` en `clear`,
+`drawTexture`) : aucune URL, aucun cache de chargeur de Pixi. Chaque décodage — une source, des
+pixels enregistrés, la lumière d'une image en flottants — passe par `afterDecode` : remonté ou sa
+surface refaite entre-temps, ce qu'il a décodé est lâché, jamais posé ailleurs ;
 « Image… » et Image › Placer une image… passent par le sélecteur des emplacements de fichiers
 (`mountedAssetPicker`, `placeChosenPicture`), et un dépôt depuis le Navigateur de contenu sur la
 toile par `AssetDropTarget`. L'export des tranches lit chaque rectangle tel que l'onglet le montre

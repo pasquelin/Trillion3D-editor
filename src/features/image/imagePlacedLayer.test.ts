@@ -6,6 +6,7 @@ import {
   cursorOn,
   drag,
   flushMicrotasks,
+  readsShowing,
 } from '@/engines/canvas/canvasEngineTest-fixtures'
 import { pictureOnEngine } from './pictureOnEngine-fixtures'
 import { describe, expect, it } from 'vitest'
@@ -31,15 +32,13 @@ async function placed(): Promise<string> {
   return (answer as { layerId: string }).layerId
 }
 
-/** The same, a stroke laid over it, the move tool armed again. */
-async function placedAndPainted(): Promise<string> {
+/** Where Place laid the picture in its 256² surface: from 28,78, moved back by the layer. */
+const PHOTO = { x: 28, y: 78, width: 200, height: 100 }
+
+/** The same, a stroke laid over it from `from` to `to`, the move tool armed again. */
+async function placedAndPainted(from = { x: 2, y: 2 }, to = { x: 20, y: 20 }): Promise<string> {
   const layerId = await placed()
-  await act('image.paintStroke', {
-    points: [
-      { x: 2, y: 2 },
-      { x: 20, y: 20 },
-    ],
-  })
+  await act('image.paintStroke', { points: [from, to] })
   await act('image.setTool', { tool: 'move' })
   return layerId
 }
@@ -81,13 +80,28 @@ describe('a placed layer’s box', () => {
   })
 
   // Its copy took the pixels and not the rect: the box framed the whole document.
-  it('frames it on the duplicate', async () => {
+  it('frames it on the duplicate, read off the copied pixels', async () => {
+    // Set first: the box may be drawn, and read, at any frame from the first write on.
+    readsShowing({ width: 256, height: 256 }, [PHOTO])
     await placedAndPainted()
 
     await act('image.duplicateLayer')
     await flushMicrotasks()
 
     expect(gripsOnThePicture()).toEqual(ON_THE_PICTURE)
+  })
+
+  // Kept from Place, the rect never followed a stroke laid outside the picture.
+  it('frames the picture and what is painted outside it since', async () => {
+    // The stroke, in the surface: moved back by the layer, 150,150 to 220,170 lies at 178,228.
+    readsShowing({ width: 256, height: 256 }, [PHOTO, { x: 178, y: 228, width: 70, height: 20 }])
+    await placedAndPainted({ x: 150, y: 150 }, { x: 220, y: 170 })
+
+    expect([over(0, 0), over(220, 170), over(110, 170)]).toEqual([
+      'nwse-resize',
+      'nwse-resize',
+      'ns-resize',
+    ])
   })
 })
 

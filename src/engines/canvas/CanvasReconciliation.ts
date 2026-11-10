@@ -17,7 +17,7 @@ import {
   type CompositeNode,
 } from './compositor'
 import type { Size } from '../core/geometry'
-import type { LayerSurface } from './canvasEngineSupport1'
+import { UNREAD, type LayerSurface } from './canvasEngineSupport1'
 import type { ClipProxy } from './canvasEngineSupport2'
 import { CanvasDocument } from './CanvasDocument'
 
@@ -98,6 +98,8 @@ export abstract class CanvasReconciliation extends CanvasDocument {
 
   private turnContents(clockwise: boolean, width: number, height: number): void {
     for (const [id, laid] of this.contents) {
+      // Not read yet, or showing nothing: nothing to turn.
+      if (!laid || laid === UNREAD) continue
       this.contents.set(id, {
         x: clockwise ? height - laid.y - laid.height : laid.y,
         y: clockwise ? laid.x : width - laid.x - laid.width,
