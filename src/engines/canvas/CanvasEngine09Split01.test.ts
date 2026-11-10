@@ -20,9 +20,11 @@ import {
   mounted,
   press,
   readsShowing,
+  release,
   SAVED,
   stacked,
 } from './canvasEngineTest-fixtures'
+import { maskKey } from './compositor'
 
 describe('the transform grips', () => {
   const armed = async () => {
@@ -215,6 +217,30 @@ describe('the box of a pixel layer, read off its pixels', () => {
     engine.setTool('move')
 
     expect([over(host, 10, 10), over(host, 220, 170)]).toEqual(['nwse-resize', 'nwse-resize'])
+  })
+
+  // Its copy poured back let its words' box go, and its drawing, unchanged, was never redrawn to
+  // set it again: the caption stood for the whole picture, and a click anywhere opened it.
+  it('frames a caption brought back by undoing a merge into it by its words again', async () => {
+    const caption = textLayer('caption', 'Hello', { x: 10, y: 10 })
+    const before = { ...stacked([caption, pixelLayer('ink', 'Ink')]), width: SIDE, height: SIDE }
+    const { engine, host, captions } = await mounted(before)
+    await flushMicrotasks()
+    const merge = engine.holdStep()
+    const token = engine.keepSurfaces(['caption', maskKey('caption')], 'layer:merge', ['ink'])
+    expect(engine.mergeInto('caption', ['ink'])).toBeNull()
+    merge()
+    engine.apply(picture([pixelLayer('caption', 'Caption')]))
+
+    const undo = engine.holdStep()
+    expect(token && engine.restoreSurfaces(token)).toBe(true)
+    undo()
+    engine.apply(before)
+    engine.setTool('text')
+    press(host, 200, 200)
+    release()
+
+    expect(captions).toEqual([{ at: { x: 200, y: 200 }, box: null }])
   })
 
   // Nothing shown was read again at every frame asked for — at every move of a drag of its box.
