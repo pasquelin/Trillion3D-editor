@@ -342,7 +342,9 @@ export default defineScript({
 
 Un acteur modèle dont les Détails › Ragdoll « Simuler la physique » est coché reçoit en jeu le
 ragdoll que la compilation de son modèle a ajusté : une capsule par os qui compte, reliée à sa
-parente par une articulation limitée. Ses muscles le tirent vers son animation. `self.ragdoll`
+parente par une articulation limitée. Ses muscles le tirent vers son animation, et ses réflexes
+(Détails › Ragdoll › Réflexes) le rattrapent : il fait un pas pour garder l'équilibre, tend les
+mains en tombant, protège sa tête, se débat au sol puis se relève de lui-même. `self.ragdoll`
 le pilote ; il vaut `null` tant que le modèle n'est pas chargé, et pour un acteur sans ragdoll.
 Un modèle compilé avant que le moteur ajuste les ragdolls n'en a pas : le recompiler.
 
@@ -354,10 +356,12 @@ Un modèle compilé avant que le moteur ajuste les ragdolls n'en a pas : le reco
 | `fall()`                     | Le lâche d'un coup : il tombe                                                                     |
 | `recover(secondes?)`         | Le relève : retour à l'animation en `secondes` (0,5 par défaut)                                   |
 | `hit(point, impulsion)`      | Pousse la partie la plus proche de `point` (monde, mètres) de `impulsion` (N·s) ; un corps `'animated'` passe d'abord `'active'` |
+| `reflexes`                   | Ses réflexes, chacun de 0 (coupé) à 1, en direct : `balance`, `brace`, `protectHead`, `writhe`, `getUp`, `stagger` |
 | `fallen`, `settled`          | À terre (bassin sous la moitié de sa hauteur debout) ; toutes ses parties au repos                |
 
-Le jeu envoie `RagdollFallen` quand il tombe et `RagdollSettled` quand il s'immobilise, avec
-`{ actor }`.
+Le jeu envoie, avec `{ actor }` : `RagdollStumbled` (un pas pour se rattraper),
+`RagdollLostBalance`, `RagdollBraced` (mains en avant), `RagdollFallen`, `RagdollSettled` (au
+repos) et `RagdollGotUp`. `self.ragdoll.reflexes.getUp = 0` le laisse à terre.
 
 ```ts
 import { defineScript } from '@game'

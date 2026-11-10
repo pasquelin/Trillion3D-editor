@@ -5023,6 +5023,21 @@
         },
         "budget": {
           "ragdolls": "Ragdolls at once"
+        },
+        "reflexes": {
+          "balance": "Balance",
+          "brace": "Hands out",
+          "protectHead": "Protect the head",
+          "writhe": "Writhe on the ground",
+          "getUp": "Get up",
+          "stagger": "Take hits"
+        },
+        "getUpClips": {
+          "faceUp": "Get-up from the back",
+          "faceDown": "Get-up from the front"
+        },
+        "on": {
+          "event": "Event"
         }
       }
     },
@@ -5504,6 +5519,16 @@
             "-1": "Left",
             "0": "Middle",
             "1": "Right"
+          }
+        },
+        "on": {
+          "event": {
+            "stumbled": "Stumbles",
+            "lostBalance": "Loses balance",
+            "braced": "Hands out",
+            "fallen": "Down",
+            "settled": "At rest",
+            "gotUp": "Got up"
           }
         }
       }
@@ -6316,6 +6341,21 @@
       },
       "budget": {
         "ragdolls": "How many ragdolls are simulated at once: past it, the farthest from the camera are let go (an « Active » one follows the animation, a « Limp » one sleeps), as are those beyond the simulation’s range."
+      },
+      "reflexes": {
+        "balance": "In « Active », keeps the body’s weight over its feet (ankles, hips, then a step where its momentum carries it); past what a step catches, it loses its balance and falls. 0 turns it off.",
+        "brace": "Falling, reaches its hands for where it will strike, elbows soft, to soften the fall. 0 turns it off.",
+        "protectHead": "Falling head first or hit on the head, brings its arms beside the head, chin down. 0 turns it off.",
+        "writhe": "Once down, moves weakly where it fell for a few seconds, then relaxes. 0 leaves it limp.",
+        "getUp": "In « Active », at rest after a fall, gets up by itself (sooner the stronger), through its get-up clips if it has some, else in place. 0 leaves it down.",
+        "stagger": "A hit makes the part struck and those hanging from it yield, and the balance steps to catch the push; only a hard hit fells it. 0 turns it off."
+      },
+      "getUpClips": {
+        "faceUp": "The animation played to get up when it lies on its back, from its first frame.",
+        "faceDown": "The animation played to get up when it lies on its front, from its first frame."
+      },
+      "on": {
+        "event": "What the ragdoll tells: a step to catch itself, its balance lost, its hands out, the fall, the rest, the get-up. The game puts it on its bus (RagdollStumbled, RagdollLostBalance…)."
       }
     }
   }

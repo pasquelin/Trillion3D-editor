@@ -159,8 +159,9 @@ declare module '@game' {
 
   /**
    * A model's ragdoll in play: its body knocked over, pushed, let go and stood up again, with
-   * muscles that pull it toward its animation. Its falls and rests go on the bus:
-   * `game.on('RagdollFallen', e => …)` and `game.on('RagdollSettled', e => …)` with `{ actor }`.
+   * muscles that pull it toward its animation and reflexes that catch it. What it does goes on the
+   * bus with `{ actor }`: `RagdollStumbled` (a step to catch a push), `RagdollLostBalance`,
+   * `RagdollBraced` (hands out), `RagdollFallen`, `RagdollSettled` (at rest), `RagdollGotUp`.
    */
   export type RagdollHandle = {
     /** `'animated'` follows the animation and pushes what it meets; `'active'` is pulled toward
@@ -170,6 +171,8 @@ declare module '@game' {
     strength: number
     /** In `'active'`, how firmly the body is held where the animation puts it, 0 to 1. */
     hold: number
+    /** Its reflexes, each 0 (off) to 1, live: `self.ragdoll.reflexes.getUp = 0` keeps it down. */
+    readonly reflexes: RagdollReflexes
     /** Down: its root below half its standing height. */
     readonly fallen: boolean
     /** Every part at rest. */
@@ -181,6 +184,22 @@ declare module '@game' {
     /** Pushes the part nearest `point` (world, metres) by `impulse` (N·s, world). An `'animated'`
      *  ragdoll turns `'active'` first: a body struck reacts. */
     hit(point: Vec3, impulse: Vec3): void
+  }
+
+  /** What catches a ragdoll, each 0 (off) to 1. */
+  export type RagdollReflexes = {
+    /** In `'active'`, keeps its weight over its feet, stepping to catch a push; past it, falls. */
+    balance: number
+    /** Falling, reaches its hands for where it will strike. */
+    brace: number
+    /** Falling head first or hit on the head, arms beside the head. */
+    protectHead: number
+    /** Once down, moves weakly where it lies for a few seconds. */
+    writhe: number
+    /** In `'active'`, at rest after a fall, gets up by itself. */
+    getUp: number
+    /** A hit makes the part struck yield, and the balance steps to catch it. */
+    stagger: number
   }
 
   /** Who is played: the character on the Player Start, or the vehicle or aircraft (pawn). */

@@ -5023,6 +5023,21 @@
         },
         "budget": {
           "ragdolls": "Số ragdoll cùng lúc"
+        },
+        "reflexes": {
+          "balance": "Thăng bằng",
+          "brace": "Đưa tay ra trước",
+          "protectHead": "Bảo vệ đầu",
+          "writhe": "Vùng vẫy trên đất",
+          "getUp": "Đứng dậy",
+          "stagger": "Chịu đòn"
+        },
+        "getUpClips": {
+          "faceUp": "Đứng dậy từ tư thế ngửa",
+          "faceDown": "Đứng dậy từ tư thế sấp"
+        },
+        "on": {
+          "event": "Sự kiện"
         }
       }
     },
@@ -5504,6 +5519,16 @@
             "0": "Giữa",
             "1": "Phải",
             "-1": "Trái"
+          }
+        },
+        "on": {
+          "event": {
+            "stumbled": "Loạng choạng",
+            "lostBalance": "Mất thăng bằng",
+            "braced": "Đưa tay ra trước",
+            "fallen": "Đã ngã",
+            "settled": "Yên nghỉ",
+            "gotUp": "Đã đứng dậy"
           }
         }
       }
@@ -6316,6 +6341,21 @@
       },
       "budget": {
         "ragdolls": "Số ragdoll được mô phỏng cùng lúc: vượt quá thì những cái xa camera nhất được buông (“Hoạt động” bám theo hoạt ảnh, “Mềm oặt” ngủ), cùng những cái nằm ngoài phạm vi mô phỏng."
+      },
+      "reflexes": {
+        "balance": "Ở chế độ “Hoạt động”, giữ trọng tâm cơ thể trên bàn chân (mắt cá, hông, rồi một bước về phía đà đẩy đưa tới); nếu quá một bước có thể đỡ được, nó mất thăng bằng và ngã. 0 tắt.",
+        "brace": "Khi ngã, đưa tay về phía chỗ sắp va chạm, khuỷu tay mềm để giảm lực khi ngã. 0 tắt.",
+        "protectHead": "Khi ngã đầu trước hoặc bị đánh vào đầu, đưa tay sát đầu, cằm hóp lại. 0 tắt.",
+        "writhe": "Khi đã ngã, cử động yếu tại chỗ vừa ngã trong vài giây, rồi thả lỏng. 0 để nó nằm bất động.",
+        "getUp": "Ở chế độ “Hoạt động”, khi yên nghỉ sau khi ngã, tự đứng dậy (càng khỏe càng nhanh), qua các clip đứng dậy nếu có, không thì tại chỗ. 0 để nó nằm yên.",
+        "stagger": "Một cú đánh làm phần bị đánh và các phần treo vào nó nhường lại, còn thăng bằng bước một bước để đỡ lực đẩy; chỉ cú đánh mạnh mới làm nó ngã. 0 tắt."
+      },
+      "getUpClips": {
+        "faceUp": "Hoạt ảnh phát để đứng dậy khi nằm ngửa, từ khung đầu tiên.",
+        "faceDown": "Hoạt ảnh phát để đứng dậy khi nằm sấp, từ khung đầu tiên."
+      },
+      "on": {
+        "event": "Điều ragdoll báo hiệu: một bước để tự đỡ, mất thăng bằng, tay đưa ra, ngã, yên nghỉ, đứng dậy. Trò chơi gửi nó lên bus sự kiện của mình (RagdollStumbled, RagdollLostBalance…)."
       }
     }
   }

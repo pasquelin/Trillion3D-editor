@@ -1,10 +1,25 @@
 import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { checkValue, loadEngineSchema } from '@/engine/engineSchema'
+import { checkValue, loadEngineSchema, type FieldSchema } from '@/engine/engineSchema'
 import { replaceActor } from '@/model/edits'
 import { actorById } from '@/model/hierarchy'
 import { JsonValue } from '@/model/level'
 import { editLevel, noLevel, requireModelActor } from '@/stores/level'
+import { isPlainRecord } from '@shared/guards'
+
+/** Refuses a field `fields` lacks, or a value out of its bounds, naming it as a `noun`. */
+function checked(
+  values: Record<string, unknown>,
+  fields: Record<string, FieldSchema>,
+  noun: string,
+) {
+  for (const [field, value] of Object.entries(values)) {
+    const schema = fields[field]
+    if (!schema) throw new Error(`${field} is no ${noun}: ${Object.keys(fields).join(', ')}`)
+    const problem = checkValue(schema, value)
+    if (problem) throw new Error(`${field} ${problem}`)
+  }
+}
 
 /** `base` with `values` laid over it, a null taking its field back to the engine's default. */
 function merged(base: Record<string, JsonValue>, values: Record<string, JsonValue>) {
@@ -20,7 +35,7 @@ export const RAGDOLL_ACTIONS: ActionDef[] = [
     name: 'model.setRagdoll',
     title: 'actions.model.setRagdoll',
     description:
-      "Sets a model actor's ragdoll (`id`, or several at once with `ids`) — its Details › Ragdoll, as a skeletal mesh's Simulate Physics and physical animation: on (true: in play its skeleton is simulated by the ragdoll its compile fitted, model.ragdoll; false: none), and values, its controls as the engine's RAGDOLL_SCHEMA.ragdoll names them (engine.schema { ragdoll: true }): mode (animated follows the animation, active is pulled toward it by its muscles and reacts to hits, limp falls as a rag doll: how it moves when the game starts), strength, hold; a value null goes back to its default, values alone turn it on. Scripts drive it in play: self.ragdoll (fall, hit, recover, mode) and the RagdollFallen and RagdollSettled events. A model compiled before the engine fitted ragdolls has none: compile it again (model.compile). One undo step. Returns the actor's ragdoll.",
+      "Sets a model actor's ragdoll (`id`, or several at once with `ids`) — its Details › Ragdoll, as a skeletal mesh's Simulate Physics and physical animation: on (true: in play its skeleton is simulated by the ragdoll its compile fitted, model.ragdoll; false: none), and values, its controls as the engine's RAGDOLL_SCHEMA.ragdoll names them (engine.schema { ragdoll: true }): mode (animated follows the animation, active is pulled toward it by its muscles and reacts to hits, limp falls as a rag doll: how it moves when the game starts), strength, hold; and reflexes, each 0 to 1, as RAGDOLL_SCHEMA.reflexes names them: balance (steps to catch a push, else falls), brace (hands out when falling), protectHead, writhe (moves weakly once down), getUp (gets up by itself), stagger (yields to a hit). A value null goes back to its default; values or reflexes alone turn it on. Scripts drive it in play: self.ragdoll (fall, hit, recover, mode, reflexes) and the RagdollStumbled, RagdollLostBalance, RagdollBraced, RagdollFallen, RagdollSettled and RagdollGotUp events. A model compiled before the engine fitted ragdolls has none: compile it again (model.compile). One undo step. Returns the actor's ragdoll.",
     input: z.object({
       id: z.string().optional().describe('The model actor'),
       ids: z
@@ -30,30 +45,31 @@ export const RAGDOLL_ACTIONS: ActionDef[] = [
         .describe('Several model actors given the same settings, one undo step; wins over id'),
       on: z.boolean().optional(),
       values: z.record(z.string(), JsonValue).optional(),
+      reflexes: z.record(z.string(), z.number().nullable()).optional(),
     }),
     risk: 'edit',
     unavailable: noLevel,
-    run: async ({ id, ids, on, values = {} }) => {
+    run: async ({ id, ids, on, values = {}, reflexes = {} }) => {
       const chosen = ids ?? (id ? [id] : [])
       const actors = chosen.map(requireModelActor)
       if (!actors.length) throw new Error('Give id or ids')
-      const fields = (await loadEngineSchema()).ragdoll.ragdoll ?? {}
-      for (const [field, value] of Object.entries(values)) {
-        const schema = fields[field]
-        if (!schema)
-          throw new Error(`${field} is no ragdoll control: ${Object.keys(fields).join(', ')}`)
-        const problem = checkValue(schema, value)
-        if (problem) throw new Error(`${field} ${problem}`)
-      }
+      const { ragdoll: controls = {}, reflexes: reflexFields = {} } = (await loadEngineSchema())
+        .ragdoll
+      checked(values, controls, 'ragdoll control')
+      checked(reflexes, reflexFields, 'reflex')
+      const asked = Object.keys(values).length + Object.keys(reflexes).length > 0
       const changed = editLevel(`ragdoll:${chosen.join(',')}`, level =>
         actors.reduce((edited, actor) => {
           const { ragdoll, ...rest } = actor
           // Left unsaid, it stays as it was; values alone turn it on.
-          const kept = on ?? (Boolean(ragdoll) || Object.keys(values).length > 0)
-          return replaceActor(
-            edited,
-            kept ? { ...rest, ragdoll: merged(ragdoll ?? {}, values) } : rest,
-          )
+          const kept = on ?? (Boolean(ragdoll) || asked)
+          if (!kept) return replaceActor(edited, rest)
+          const next = merged(ragdoll ?? {}, values)
+          const held = next.reflexes
+          const reflexed = merged(isPlainRecord(held) ? held : {}, reflexes)
+          if (Object.keys(reflexed).length) next.reflexes = reflexed
+          else delete next.reflexes
+          return replaceActor(edited, { ...rest, ragdoll: next })
         }, level),
       )
       const read = (one: string) => {

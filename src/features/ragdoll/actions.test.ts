@@ -72,6 +72,15 @@ describe("a model actor's ragdoll", () => {
     expect(model().ragdoll).toBeUndefined()
   })
 
+  it('takes its reflexes apart from its controls, each checked against the engine', async () => {
+    expect(await run({ id, reflexes: { getUp: 0, balance: 0.5 } })).toEqual({
+      reflexes: { getUp: 0, balance: 0.5 },
+    })
+    expect(await run({ id, reflexes: { getUp: null } })).toEqual({ reflexes: { balance: 0.5 } })
+    await expect(run({ id, reflexes: { balance: 2 } })).rejects.toThrow(/balance/)
+    await expect(run({ id, reflexes: { dance: 1 } })).rejects.toThrow(/no reflex/)
+  })
+
   it('sets several models at once', async () => {
     await run({ ids: [id, other], values: { mode: 'active' } })
     expect(model().ragdoll).toEqual({ mode: 'active' })

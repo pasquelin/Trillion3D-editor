@@ -5023,6 +5023,21 @@
         },
         "budget": {
           "ragdolls": "Ragdoll simultanei"
+        },
+        "reflexes": {
+          "balance": "Equilibrio",
+          "brace": "Mani avanti",
+          "protectHead": "Proteggere la testa",
+          "writhe": "Contorcersi a terra",
+          "getUp": "Rialzarsi",
+          "stagger": "Incassare colpi"
+        },
+        "getUpClips": {
+          "faceUp": "Rialzarsi di schiena",
+          "faceDown": "Rialzarsi di pancia"
+        },
+        "on": {
+          "event": "Evento"
         }
       }
     },
@@ -5504,6 +5519,16 @@
             "0": "Centro",
             "1": "Destra",
             "-1": "Sinistra"
+          }
+        },
+        "on": {
+          "event": {
+            "stumbled": "Inciampa",
+            "lostBalance": "Perde l’equilibrio",
+            "braced": "Mani avanti",
+            "fallen": "A terra",
+            "settled": "A riposo",
+            "gotUp": "Rialzato"
           }
         }
       }
@@ -6316,6 +6341,21 @@
       },
       "budget": {
         "ragdolls": "Quanti ragdoll vengono simulati insieme: oltre questo numero, quelli più lontani dalla camera vengono lasciati andare (un «Attivo» segue l’animazione, un «Inerte» si addormenta), così come quelli fuori dalla portata della simulazione."
+      },
+      "reflexes": {
+        "balance": "In modalità «Attivo», mantiene il peso del corpo sopra i piedi (caviglie, anche, poi un passo dove lo porta lo slancio). Oltre ciò che un passo riesce a recuperare, perde l’equilibrio e cade. 0 lo disattiva.",
+        "brace": "Cadendo, tende le mani verso il punto dell’impatto, con i gomiti morbidi, per attutire la caduta. 0 lo disattiva.",
+        "protectHead": "Cadendo di testa o colpito alla testa, porta le braccia accanto alla testa, con il mento abbassato. 0 lo disattiva.",
+        "writhe": "Una volta a terra, si muove debolmente dove è caduto per qualche secondo, poi si rilassa. 0 lo lascia inerte.",
+        "getUp": "In modalità «Attivo», a riposo dopo una caduta, si rialza da solo (tanto più in fretta quanto più forte è), con le sue animazioni di rialzo se ne ha, altrimenti sul posto. 0 lo lascia a terra.",
+        "stagger": "Un colpo fa cedere la parte colpita e quelle che ne dipendono, e l’equilibrio fa un passo per compensare la spinta; solo un colpo violento lo abbatte. 0 lo disattiva."
+      },
+      "getUpClips": {
+        "faceUp": "L’animazione riprodotta per rialzarsi quando è steso sulla schiena, dal suo primo fotogramma.",
+        "faceDown": "L’animazione riprodotta per rialzarsi quando è steso sulla pancia, dal suo primo fotogramma."
+      },
+      "on": {
+        "event": "Ciò che il ragdoll segnala: un passo per riprendersi, l’equilibrio perso, le mani tese, la caduta, la quiete, il rialzo. Il gioco lo invia sul suo bus (RagdollStumbled, RagdollLostBalance…)."
       }
     }
   }

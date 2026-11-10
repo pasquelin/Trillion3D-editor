@@ -5023,6 +5023,21 @@
         },
         "budget": {
           "ragdolls": "Gleichzeitige Ragdolls"
+        },
+        "reflexes": {
+          "balance": "Gleichgewicht",
+          "brace": "Hände vor",
+          "protectHead": "Kopf schützen",
+          "writhe": "Am Boden zappeln",
+          "getUp": "Aufstehen",
+          "stagger": "Treffer einstecken"
+        },
+        "getUpClips": {
+          "faceUp": "Vom Rücken aufstehen",
+          "faceDown": "Vom Bauch aufstehen"
+        },
+        "on": {
+          "event": "Ereignis"
         }
       }
     },
@@ -5504,6 +5519,16 @@
             "0": "Mitte",
             "1": "Rechts",
             "-1": "Links"
+          }
+        },
+        "on": {
+          "event": {
+            "stumbled": "Stolpert",
+            "lostBalance": "Verliert das Gleichgewicht",
+            "braced": "Hände vor",
+            "fallen": "Am Boden",
+            "settled": "Ruhend",
+            "gotUp": "Aufgestanden"
           }
         }
       }
@@ -6316,6 +6341,21 @@
       },
       "budget": {
         "ragdolls": "Wie viele Ragdolls gleichzeitig simuliert werden: darüber hinaus werden die von der Kamera am weitesten entfernten losgelassen (ein „Aktiver“ folgt der Animation, ein „Schlaffer“ schläft ein), ebenso die außerhalb der Reichweite der Simulation."
+      },
+      "reflexes": {
+        "balance": "Im Modus „Aktiv“ hält es das Körpergewicht über seinen Füßen (Knöchel, Hüften, dann ein Schritt, wohin sein Schwung es trägt). Über das hinaus, was ein Schritt auffängt, verliert es das Gleichgewicht und fällt. 0 schaltet es aus.",
+        "brace": "Beim Fallen streckt es die Hände dorthin aus, wo es aufschlagen wird, Ellbogen locker, um den Sturz abzufedern. 0 schaltet es aus.",
+        "protectHead": "Beim Fallen mit dem Kopf voran oder bei einem Kopftreffer führt es die Arme neben den Kopf, das Kinn eingezogen. 0 schaltet es aus.",
+        "writhe": "Einmal am Boden, bewegt es sich wenige Sekunden lang schwach an der Stelle, wo es gefallen ist, dann entspannt es sich. 0 lässt es schlaff liegen.",
+        "getUp": "Im Modus „Aktiv“ steht es nach einem Sturz, sobald es zur Ruhe gekommen ist, von selbst auf (je kräftiger, desto schneller), über seine Aufsteh-Clips, falls es welche hat, sonst an Ort und Stelle. 0 lässt es am Boden liegen.",
+        "stagger": "Ein Treffer gibt dem getroffenen Teil und den daran hängenden Teilen nach, und das Gleichgewicht macht einen Schritt, um den Stoß abzufangen; nur ein heftiger Treffer wirft es um. 0 schaltet es aus."
+      },
+      "getUpClips": {
+        "faceUp": "Die Animation, die zum Aufstehen abgespielt wird, wenn es auf dem Rücken liegt, ab ihrem ersten Bild.",
+        "faceDown": "Die Animation, die zum Aufstehen abgespielt wird, wenn es auf dem Bauch liegt, ab ihrem ersten Bild."
+      },
+      "on": {
+        "event": "Was das Ragdoll meldet: einen Schritt zum Auffangen, das verlorene Gleichgewicht, die vorgestreckten Hände, den Sturz, die Ruhe, das Aufstehen. Das Spiel sendet es auf seinen Bus (RagdollStumbled, RagdollLostBalance…)."
       }
     }
   }

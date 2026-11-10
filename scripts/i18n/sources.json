@@ -10251,6 +10251,21 @@
      },
      "budget": {
       "ragdolls": "65f82c"
+     },
+     "reflexes": {
+      "balance": "bb4bb6",
+      "brace": "0e7cc4",
+      "protectHead": "17bda2",
+      "writhe": "2e1f59",
+      "getUp": "0f6022",
+      "stagger": "5dff18"
+     },
+     "getUpClips": {
+      "faceUp": "4b425c",
+      "faceDown": "4fed5c"
+     },
+     "on": {
+      "event": "173fcb"
      }
     }
    },
@@ -10732,6 +10747,16 @@
        "0": "086103",
        "1": "569b02",
        "-1": "cfc509"
+      }
+     },
+     "on": {
+      "event": {
+       "stumbled": "6ac760",
+       "lostBalance": "258167",
+       "braced": "0e7cc4",
+       "fallen": "1f7432",
+       "settled": "f78128",
+       "gotUp": "68b28d"
       }
      }
     }
@@ -11544,6 +11569,21 @@
     },
     "budget": {
      "ragdolls": "a34212"
+    },
+    "reflexes": {
+     "balance": "7d32f8",
+     "brace": "0540d2",
+     "protectHead": "fcee9c",
+     "writhe": "106a25",
+     "getUp": "6251c6",
+     "stagger": "997e13"
+    },
+    "getUpClips": {
+     "faceUp": "cc8c06",
+     "faceDown": "41a248"
+    },
+    "on": {
+     "event": "8dbce2"
     }
    }
   },
@@ -16008,7 +16048,9 @@
     "title": "713d26",
     "description": "c33470",
     "on": "a6d570",
-    "onHint": "a805cc"
+    "onHint": "a805cc",
+    "reflexes": "6f5014",
+    "reflexesDescription": "fa6f47"
    }
   },
   "animation": {
