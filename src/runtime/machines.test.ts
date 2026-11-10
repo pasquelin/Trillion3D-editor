@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { VehicleSettings } from '@/model/level'
 import { aeroForces, axesOf, liftCoefficient, movedThrottle } from './aerodynamics'
-import { DEG, rotate } from '@shared/vec3'
-import { axisMotor, carSpecOf, jointFrame, MOTOR_SPIN, pedalsOf, spinBetween } from './machines'
+import { DEG } from '@shared/vec3'
+import { carSpecOf, pedalsOf } from './machines'
 
 const LEVEL = { x: 0, y: 0, z: 0, w: 1 }
 const PLANE = { maxThrust: 16_000, wingArea: 20, stallAngle: 16, agility: 1.2, drag: 0.04 }
@@ -92,21 +92,16 @@ describe('the aeroplane', () => {
     expect(pulled.torque.x).toBeGreaterThan(0)
   })
 
-  it('damps a spin by `damping × ω`, which the torque splits out', () => {
-    const spin = { x: 0, y: 0, z: 1 }
-    const aero = aeroForces(
-      PLANE,
-      { throttle: 0, pitch: 0, roll: 0, yaw: 0 },
-      axesOf(LEVEL),
-      {
-        x: 0,
-        y: 0,
-        z: -50,
-      },
-      spin,
-    )
-    near(aero.torque.z, aero.control.z - aero.damping)
-    expect(aero.damping).toBeGreaterThan(0)
+  it('meets a spin with a torque against it, the airframe’s damping', () => {
+    const torqueAt = (spin: { x: number; y: number; z: number }) =>
+      aeroForces(
+        PLANE,
+        { throttle: 0, pitch: 0, roll: 0, yaw: 0 },
+        axesOf(LEVEL),
+        { x: 0, y: 0, z: -50 },
+        spin,
+      ).torque
+    expect(torqueAt({ x: 0, y: 0, z: 1 }).z).toBeLessThan(torqueAt({ x: 0, y: 0, z: 0 }).z)
   })
 
   it('stalls past its angle, lift falling to nothing at twice it', () => {
@@ -119,51 +114,5 @@ describe('the aeroplane', () => {
     near(movedThrottle(0.6, 1, 1), 0.85)
     expect(movedThrottle(0.9, 1, 1)).toBe(1)
     expect(movedThrottle(0.1, -1, 1)).toBe(0)
-  })
-})
-
-describe('the torque motors', () => {
-  const X = { x: 1, y: 0, z: 0 }
-
-  it('push the flight model’s torque in full far from the spin it settles at', () => {
-    const motor = axisMotor({ x: 300, y: 0, z: 0 }, 100, { x: 0, y: 0, z: 0 }, X)
-    expect(motor).toEqual({ target: 3, maxForce: 300 })
-    const back = axisMotor({ x: 300, y: 0, z: 0 }, 100, { x: 5, y: 0, z: 0 }, X)
-    expect(back).toEqual({ target: 3, maxForce: 200 })
-  })
-
-  it('let the axis go when nothing is to be applied, and never ask past their spin', () => {
-    expect(axisMotor({ x: 300, y: 0, z: 0 }, 100, { x: 3, y: 0, z: 0 }, X)).toBeNull()
-    expect(axisMotor({ x: 300, y: 0, z: 0 }, 0, { x: 0, y: 0, z: 0 }, X)?.target).toBe(MOTOR_SPIN)
-    expect(
-      axisMotor({ x: 0, y: 0, z: -9e6 }, 1, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }),
-    ).toMatchObject({ target: -MOTOR_SPIN })
-  })
-
-  it('take a level airframe’s own axes as their frame, as the engine’s six-DOF does', () => {
-    const [x, y, z] = jointFrame({ x: 1, y: 0, z: 0 }, LEVEL)
-    expect([x, y, z]).toEqual([
-      { x: 1, y: 0, z: 0 },
-      { x: 0, y: 1, z: 0 },
-      { x: 0, y: 0, z: 1 },
-    ])
-  })
-
-  it('keep that frame on the body as it turns', () => {
-    const yawed = { x: 0, y: Math.sin(Math.PI / 4), z: 0, w: Math.cos(Math.PI / 4) }
-    const [x] = jointFrame(rotate({ x: 1, y: 0, z: 0 }, yawed), yawed)
-    const local = x ?? { x: 0, y: 0, z: 0 }
-    near(local.x, 1)
-    near(local.z, 0)
-    const world = rotate(local, yawed)
-    near(world.z, -1)
-  })
-
-  it('read a spin from two poses', () => {
-    const half = 0.05
-    const turned = { x: 0, y: Math.sin(half), z: 0, w: Math.cos(half) }
-    const spin = spinBetween(LEVEL, turned, 0.1)
-    near(spin.y, 1)
-    near(spin.x, 0)
   })
 })

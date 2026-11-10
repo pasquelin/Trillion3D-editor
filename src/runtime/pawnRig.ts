@@ -75,7 +75,7 @@ export function pawnRig(
       ? wrapCar(createCar(engine, world, body, player.vehicle ?? VEHICLE, warn))
       : {
           kind: 'aircraft',
-          plane: createAircraft(engine, world, body, player.aircraft ?? AIRCRAFT),
+          plane: createAircraft(body, player.aircraft ?? AIRCRAFT),
         }
   if (!machine) return null
 
@@ -89,14 +89,19 @@ export function pawnRig(
     const p = body.getWorldPosition()
     return [p.x, p.y, p.z]
   }
+  // A body put somewhere stands still there: neither carried on nor turning.
+  const still = () => {
+    body.physics?.velocity.set(0, 0, 0)
+    body.physics?.angularVelocity.set(0, 0, 0)
+  }
   const place = (x: number, y: number, z: number) => {
     body.position.set(x, y, z)
-    body.physics?.velocity.set(0, 0, 0)
+    still()
   }
   const respawn = () => {
     body.position.copy(home.position)
     body.quaternion.copy(home.quaternion)
-    body.physics?.velocity.set(0, 0, 0)
+    still()
     if (machine.kind === 'aircraft') machine.plane.reset()
     arm.reset()
   }
@@ -141,8 +146,8 @@ export function pawnRig(
     },
     readingOf: () => null,
     dispose() {
+      // A plane holds nothing in the world: its forces are handed frame by frame.
       if (machine.kind === 'vehicle') machine.car.dispose()
-      else machine.plane.dispose()
     },
   }
 }
