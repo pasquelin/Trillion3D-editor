@@ -1,6 +1,6 @@
 import { readStored, readStoredJson, writeStored } from '@/helpers/storage'
 import { documentFileOf } from '@/features/document/documentKinds'
-import { assetKindOf } from '@/model/project'
+import { isScenePath } from '@/model/project'
 import { rememberScene } from '@/project/lastScene'
 import { scenePathOf, useLevelStore } from '@/stores/level'
 import { projectFs, useProjectStore } from '@/stores/project'
@@ -80,7 +80,7 @@ function rememberOpenScene(): void {
     if (path === last) return
     last = path
     const projectId = useProjectStore.getState().project?.id
-    if (path && projectId && assetKindOf(path) === 'level') rememberScene(projectId, path)
+    if (path && projectId && isScenePath(path)) rememberScene(projectId, path)
   })
 }
 

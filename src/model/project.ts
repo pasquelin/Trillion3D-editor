@@ -274,6 +274,9 @@ export function moveSkyboxFolder(changes: readonly PathChange[]): void {
     skyboxFolder = `${moved.to}${skyboxFolder.slice(moved.from.length)}`
 }
 
+/** Whether a project path names a scene. */
+export const isScenePath = (path: string): boolean => assetKindOf(path) === 'level'
+
 /** What a file is, read from its name: the Content Browser's icon, what a double-click opens. */
 export function assetKindOf(path: string): AssetKind {
   const lower = path.toLowerCase()
