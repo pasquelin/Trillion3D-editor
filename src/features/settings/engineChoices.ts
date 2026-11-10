@@ -2,7 +2,7 @@ import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { COMPILER_ITEMS } from '@/features/compile/compilerItems'
 import { childScope } from './fieldWords'
 import { schemaRuns } from './search'
-import { simpleOf } from './SchemaForm'
+import { simpleOf } from './schemaControl'
 
 /** One menu of the engine's fields: where its words live, its field, and the values it offers. */
 export type EngineChoice = {

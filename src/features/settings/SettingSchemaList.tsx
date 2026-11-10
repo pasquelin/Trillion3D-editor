@@ -24,7 +24,7 @@ import { fieldChoice, fieldHint, fieldLabel, type FieldWords } from './fieldWord
 import { gateKey } from './gates/gate'
 import { useGateReasons } from './gates/gateContext'
 import { SESSION_NOTES } from './gates/tables/sessionNotes'
-import { simpleOf, stepOf } from './SchemaForm'
+import { controlOf, simpleOf, type ControlRules } from './schemaControl'
 import { GateableLine } from './Setting/GateableLine'
 import { SettingRowControl } from './Setting/SettingRowControl'
 import type { Scope, SettingsSectionId } from './sections'
@@ -221,6 +221,12 @@ type ControlProps = {
   onChange: (value: unknown) => void
 }
 
+/**
+ * A line's own rules: every bounded number slides, however many notches, and a linear colour
+ * reads its first three numbers.
+ */
+const LINE_RULES: ControlRules = { mostNotches: Number.POSITIVE_INFINITY, colourAsList: false }
+
 /** The control a field's kind brings with it — the same ones `SettingRowControl` draws. */
 function SchemaControl({
   schema,
@@ -234,111 +240,113 @@ function SchemaControl({
 }: ControlProps) {
   const { t } = useTranslation()
   const labelled = { id, 'data-sc': fieldHandle(scId), 'aria-describedby': describedBy }
+  const control = controlOf(schema, value, LINE_RULES)
 
-  if (schema.enum)
-    return (
-      <Select
-        {...labelled}
-        className="w-full max-w-xs"
-        value={value === undefined ? '' : String(value)}
-        // Handed back as the schema declares it, not as the string the DOM carries.
-        onChange={event =>
-          onChange(schema.enum?.find(option => String(option) === event.target.value))
-        }
-      >
-        {/* No default and nothing set: the engine picks, and the list says nothing yet. */}
-        {value === undefined && <option value="" />}
-        {schema.enum.map(option => (
-          <option key={String(option)} value={String(option)}>
-            {fieldChoice(t, name, option, words)}
-          </option>
-        ))}
-      </Select>
-    )
-
-  if (schema.type === 'boolean')
-    return (
-      <Toggle
-        {...labelled}
-        checked={value === true}
-        onChange={event => onChange(event.target.checked)}
-      />
-    )
-
-  if (schema.type === 'number' || schema.type === 'integer') {
-    const min = schema.minimum ?? schema.exclusiveMinimum
-    const max = schema.maximum
-    const step = stepOf(schema)
+  switch (control.kind) {
+    case 'choice':
+      return (
+        <Select
+          {...labelled}
+          className="w-full max-w-xs"
+          value={value === undefined ? '' : String(value)}
+          // Handed back as the schema declares it, not as the string the DOM carries.
+          onChange={event =>
+            onChange(control.options.find(option => String(option) === event.target.value))
+          }
+        >
+          {/* No default and nothing set: the engine picks, and the list says nothing yet. */}
+          {value === undefined && <option value="" />}
+          {control.options.map(option => (
+            <option key={String(option)} value={String(option)}>
+              {fieldChoice(t, name, option, words)}
+            </option>
+          ))}
+        </Select>
+      )
+    case 'toggle':
+      return (
+        <Toggle
+          {...labelled}
+          checked={value === true}
+          onChange={event => onChange(event.target.checked)}
+        />
+      )
     // A slider where the range is known and a value is in hand, as ADS draws a bounded number;
     // a field otherwise, which can stay empty while the engine picks.
-    if (min !== undefined && max !== undefined && typeof value === 'number')
+    case 'slider':
       return (
         <SettingRowControl
-          descriptor={{ kind: 'slider', min, max, step, source: {} }}
+          descriptor={{
+            kind: 'slider',
+            min: control.min,
+            max: control.max,
+            step: control.step,
+            source: {},
+          }}
           id={id}
           scId={scId}
           describedBy={describedBy}
-          value={value}
+          value={control.value}
           onChange={onChange}
         />
       )
-    return (
-      <Input
-        {...labelled}
-        className="w-24"
-        type="number"
-        min={min}
-        max={max}
-        step={step}
-        value={typeof value === 'number' ? value : ''}
-        onChange={event => {
-          const next = event.target.valueAsNumber
-          if (
-            Number.isFinite(next) &&
-            (schema.type !== 'integer' || Number.isInteger(next)) &&
-            withinBounds(next, { min, max })
-          )
-            onChange(next)
-        }}
-      />
-    )
+    case 'number': {
+      const { min, max } = control
+      return (
+        <Input
+          {...labelled}
+          className="w-24"
+          type="number"
+          min={min}
+          max={max}
+          step={control.step}
+          value={typeof value === 'number' ? value : ''}
+          onChange={event => {
+            const next = event.target.valueAsNumber
+            if (
+              Number.isFinite(next) &&
+              (schema.type !== 'integer' || Number.isInteger(next)) &&
+              withinBounds(next, { min, max })
+            )
+              onChange(next)
+          }}
+        />
+      )
+    }
+    case 'linear':
+      return (
+        <SettingRowColorControl
+          id={id}
+          scId={scId}
+          describedBy={describedBy}
+          value={colourFromLinearRgb(control.rgb)}
+          onChange={hex => typeof hex === 'string' && onChange(hexToLinear(hex))}
+        />
+      )
+    case 'hex':
+      return (
+        <SettingRowColorControl
+          id={id}
+          scId={scId}
+          describedBy={describedBy}
+          value={typeof value === 'string' ? value : undefined}
+          onChange={onChange}
+        />
+      )
+    case 'text':
+      return (
+        <SettingRowTextControl
+          descriptor={{}}
+          id={id}
+          scId={scId}
+          describedBy={describedBy}
+          stored={typeof value === 'string' ? value : undefined}
+          onCommit={onChange}
+        />
+      )
   }
-
-  const linear = colourOf(schema, value)
-  if (linear)
-    return (
-      <SettingRowColorControl
-        id={id}
-        scId={scId}
-        describedBy={describedBy}
-        value={colourFromLinearRgb(linear)}
-        onChange={hex => typeof hex === 'string' && onChange(hexToLinear(hex))}
-      />
-    )
-  if (schema.format === 'color')
-    return (
-      <SettingRowColorControl
-        id={id}
-        scId={scId}
-        describedBy={describedBy}
-        value={typeof value === 'string' ? value : undefined}
-        onChange={onChange}
-      />
-    )
-
-  if (schema.type === 'string')
-    return (
-      <SettingRowTextControl
-        descriptor={{}}
-        id={id}
-        scId={scId}
-        describedBy={describedBy}
-        stored={typeof value === 'string' ? value : undefined}
-        onCommit={onChange}
-      />
-    )
-
-  // A list or a record: written as JSON, taken once it parses — the engine checks the rest.
+  // A list or a record — a field holding fields too, as a line holds one control: written as
+  // JSON, taken once it parses; the engine checks the rest.
   return (
     <SettingRowTextControl
       descriptor={{}}
@@ -355,12 +363,4 @@ function SchemaControl({
       }}
     />
   )
-}
-
-/** A linear colour the schema keeps as three numbers, or null. */
-function colourOf(schema: FieldSchema, value: unknown): [number, number, number] | null {
-  if (schema.format !== 'color' || schema.type !== 'array') return null
-  if (!Array.isArray(value)) return [1, 1, 1]
-  const [r, g, b] = value.filter((item): item is number => typeof item === 'number')
-  return r === undefined || g === undefined || b === undefined ? [1, 1, 1] : [r, g, b]
 }

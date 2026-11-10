@@ -327,3 +327,35 @@ describe('an engine form’s vector', () => {
     expect(reset.some(one => !one.hasAttribute('aria-disabled'))).toBe(true)
   })
 })
+
+describe('an engine form’s own filter', () => {
+  const scope = fieldWords('objects.filtered')
+  i18n.addResourceBundle(
+    'fr',
+    'translation',
+    { engineFields: { labels: { objects: { filtered: { bloomScreenPercentage: 'Halo' } } } } },
+    true,
+    true,
+  )
+  const fields: Record<string, FieldSchema> = {
+    bloomScreenPercentage: { type: 'boolean' },
+    holdout: { type: 'boolean' },
+  }
+
+  it('finds a field by the engine’s name spelled out, as the settings search does', () => {
+    render(
+      <SchemaForm
+        fields={fields}
+        values={{}}
+        onChange={onChange}
+        scId="t"
+        words={scope}
+        filter="bloom screen"
+      />,
+    )
+
+    const [found, ...others] = screen.getAllByRole('checkbox')
+    expect(found?.getAttribute('data-sc')).toBe('field:t.bloomScreenPercentage')
+    expect(others).toEqual([])
+  })
+})
