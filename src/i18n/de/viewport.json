@@ -12,7 +12,6 @@
     },
     "editorModeHints": {
       "select": "Die Akteure der Szene auswählen und verschieben",
-      "landscape": "Die Landschaft mit einem Pinsel modellieren und bemalen",
       "foliage": "Mit einem Pinsel Blattwerk malen, löschen und auswählen"
     },
     "modeName": "Editormodus",

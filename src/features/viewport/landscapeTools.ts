@@ -43,31 +43,6 @@ type LandscapeSection = 'manage' | 'sculpt' | 'paint'
 /** A landscape tool: its id is the `terrain.setBrush` tool it arms. */
 export type LandscapeColumnTool = SectionedTool & { id: LandscapeTool; section: LandscapeSection }
 
-/** The column's three sections, remembered under the mode's name. */
-export const LANDSCAPE_SECTIONS: ToolSections = {
-  remember: 'landscape',
-  list: [
-    {
-      id: 'manage',
-      labelKey: 'sceneTools.landscapeManage',
-      descriptionKey: 'sceneTools.landscapeManageHint',
-      icon: mdiToolboxOutline,
-    },
-    {
-      id: 'sculpt',
-      labelKey: 'sceneTools.landscapeSculpt',
-      descriptionKey: 'sceneTools.landscapeSculptHint',
-      icon: mdiShovel,
-    },
-    {
-      id: 'paint',
-      labelKey: 'sceneTools.landscapePaint',
-      descriptionKey: 'sceneTools.landscapePaintHint',
-      icon: mdiPaletteOutline,
-    },
-  ],
-}
-
 export const LANDSCAPE_TOOLS: readonly LandscapeColumnTool[] = [
   // The tools that manage the landscape: their settings show in the panel until its button runs
   // them.
@@ -77,7 +52,6 @@ export const LANDSCAPE_TOOLS: readonly LandscapeColumnTool[] = [
     labelKey: 'sceneTools.newLandscape',
     descriptionKey: 'sceneTools.newLandscapeHint',
     icon: mdiTerrain,
-    separatorBefore: true,
   },
   {
     id: 'import',
@@ -114,7 +88,6 @@ export const LANDSCAPE_TOOLS: readonly LandscapeColumnTool[] = [
     labelKey: 'world.sculpt',
     descriptionKey: 'sceneTools.raiseHint',
     icon: mdiBrush,
-    separatorBefore: true,
   },
   {
     id: 'erase',
@@ -194,7 +167,6 @@ export const LANDSCAPE_TOOLS: readonly LandscapeColumnTool[] = [
     labelKey: 'world.paintMask',
     descriptionKey: 'world.paintMaskToolHint',
     icon: mdiDrawPen,
-    separatorBefore: true,
   },
   {
     id: 'paintGround',
@@ -211,6 +183,31 @@ export const LANDSCAPE_TOOLS: readonly LandscapeColumnTool[] = [
     icon: mdiPineTree,
   },
 ]
+
+/** The column's three sections, and the tools that fill them. */
+export const LANDSCAPE_SECTIONS: ToolSections = {
+  list: [
+    {
+      id: 'manage',
+      labelKey: 'sceneTools.landscapeManage',
+      descriptionKey: 'sceneTools.landscapeManageHint',
+      icon: mdiToolboxOutline,
+    },
+    {
+      id: 'sculpt',
+      labelKey: 'sceneTools.landscapeSculpt',
+      descriptionKey: 'sceneTools.landscapeSculptHint',
+      icon: mdiShovel,
+    },
+    {
+      id: 'paint',
+      labelKey: 'sceneTools.landscapePaint',
+      descriptionKey: 'sceneTools.landscapePaintHint',
+      icon: mdiPaletteOutline,
+    },
+  ],
+  tools: LANDSCAPE_TOOLS,
+}
 
 /** The `terrain.setBrush` tool a column id arms, or `null` for any other button. */
 export const landscapeToolOf = (id: string): LandscapeTool | null =>

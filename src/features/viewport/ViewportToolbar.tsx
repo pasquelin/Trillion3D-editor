@@ -9,7 +9,6 @@ import { takesKey } from '@/helpers/typing'
 import { useEditorStore } from '@/stores/editor'
 import { runViewportMode, runViewportTool } from './runViewportTool'
 import { ViewportEngineViews } from './ViewportEngineViews'
-import { MODE_SECTIONS } from './modeSections'
 import { ViewportLandscapeMenus } from './ViewportLandscapeMenus'
 import { useViewportTools } from './useViewportTools'
 import { armedTool } from './viewportToolFacts'
@@ -20,7 +19,7 @@ import { armedTool } from './viewportToolFacts'
  *
  * The editor's departures: on a viewport shorter than the column — even after the tools that
  * cannot act have left it — the column wraps into a second one rather than run off the bottom; and
- * a mode with too many tools shows one section of them at a time (`MODE_SECTIONS`).
+ * a mode with too many tools shows one section of them at a time (`useSectionTools`).
  */
 export function ViewportToolbar() {
   const navigating = useEditorStore(state => state.navigating)
@@ -30,7 +29,7 @@ export function ViewportToolbar() {
   const foliage = useFoliageStore(state => state.tool)
   const active = armedTool({ navigating, gizmoMode, mode, lit, foliage })
   const all = useViewportTools()
-  const tools = useSectionTools(MODE_SECTIONS[mode], all, active)
+  const tools = useSectionTools(mode, all)
 
   // Escape puts the landscape tool down, as Select does — the brush must not wait for a click.
   useEffect(() => {

@@ -41,13 +41,21 @@ import { terrainEditLayer } from '@/shared/domain/world'
 import { currentTerrainView } from '@/engine/terrainViewRegistry'
 import { SCATTER_DRAW_CAP, terrainHeightAt } from '@/runtime/scatterSurface'
 import { editLevel, noLevel, requireLevel, useLevelStore } from '@/stores/level'
+import { showToolSection } from '@/stores/toolSections'
 import {
   COMPONENT_SIZES,
   DEFAULT_COMPONENTS,
   MOST_SAMPLES,
   mostComponents,
 } from './landscapeComponents'
-import { ArmedWorld, BRUSH, PanelTool, useLandscapeStore, type BrushTool } from './landscapeStore'
+import {
+  ArmedWorld,
+  BRUSH,
+  litTool,
+  PanelTool,
+  useLandscapeStore,
+  type BrushTool,
+} from './landscapeStore'
 import {
   ExtraBrush,
   SculptSettings,
@@ -656,6 +664,7 @@ export const TERRAIN_ACTIONS: ActionDef[] = [
     }),
     risk: 'read',
     run: ({ layer, tool, active, radius, strength, falloff }) => {
+      const held = litTool(useLandscapeStore.getState())
       useLandscapeStore.setState(state => {
         const armedWorld = layer === undefined ? state.armedWorld : layer
         const size = {
@@ -689,7 +698,12 @@ export const TERRAIN_ACTIONS: ActionDef[] = [
           panelTool: null,
         }
       })
-      return useLandscapeStore.getState()
+      const brush = useLandscapeStore.getState()
+      const lit = litTool(brush)
+      // A tool coming to hand — named, or lit by this call — brings its section of the column
+      // forward, on screen or not; sizing the brush leaves the section chosen in the menu alone.
+      if (lit !== null && (tool !== undefined || lit !== held)) showToolSection('landscape', lit)
+      return brush
     },
   }),
 ]

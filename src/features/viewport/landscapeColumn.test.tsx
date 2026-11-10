@@ -7,7 +7,7 @@ import { EDITOR_ACTIONS } from '@/features/editor/actions'
 import { TERRAIN_ACTIONS } from '@/features/landscape/actions'
 import { litTool, useLandscapeStore } from '@/features/landscape/landscapeStore'
 import { useEditorStore } from '@/stores/editor'
-import { useToolSections } from '@/stores/toolSections'
+import { sectionShown, useToolSections } from '@/stores/toolSections'
 import { runViewportTool } from './runViewportTool'
 import { ViewportModeControl } from './snap/ViewportModeControl'
 import { ViewportLandscapeMenus } from './ViewportLandscapeMenus'
@@ -89,6 +89,24 @@ describe('the Landscape column in sections', () => {
     expect(shows(/^Lisser/)).toBe(true)
     expect(shows(/^Nouveau paysage/)).toBe(false)
     expect(useToolSections.getState().shown.landscape).toBe('sculpt')
+  })
+
+  // The section follows the tool where it is armed: an agent reads it right with no column drawn.
+  it('shows Sculpt once an agent arms a sculpt tool, the column not on screen', async () => {
+    await runAction('terrain.setBrush', { tool: 'erosion', active: true }, 'mcp')
+
+    expect(sectionShown('landscape')(useToolSections.getState())).toBe('sculpt')
+  })
+
+  it('keeps the section chosen in the menu while the tool held stays in hand', async () => {
+    await runAction('terrain.setBrush', { tool: 'smooth', active: true }, 'mcp')
+    render(<ViewportToolbar />)
+
+    await act(() => runAction('editor.setMode', { mode: 'landscape', section: 'paint' }, 'ui'))
+    await act(() => runAction('terrain.setBrush', { radius: 4 }, 'ui'))
+
+    expect(shows(/^Peindre le sol/)).toBe(true)
+    expect(shows(/^Lisser/)).toBe(false)
   })
 
   it('keeps the section across a remount of the column', () => {
