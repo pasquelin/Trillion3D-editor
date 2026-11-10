@@ -151,11 +151,26 @@ describe('a mode of the level’s viewport', () => {
 
     await expect(
       asAgent('editor.setMode', { mode: 'landscape', section: 'brushes' }),
-    ).resolves.toMatchObject({ ok: false, error: expect.stringMatching(/manage, sculpt, paint/) })
+    ).resolves.toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/"manage"\|"sculpt"\|"paint"[\s\S]*section/),
+    })
     await expect(
       asAgent('editor.setMode', { mode: 'foliage', section: 'sculpt' }),
     ).resolves.toMatchObject({ ok: false, error: expect.stringMatching(/no sections/) })
     expect(useEditorStore.getState().mode).toBe('select')
+  })
+})
+
+describe('the sections an agent reads', () => {
+  // Drawn from the sections' own tables: a tool moved between sections moves in the sentence.
+  it('lists each section of a mode with the tools it shows', () => {
+    const setMode = EDITOR_ACTIONS.find(action => action.name === 'editor.setMode')
+
+    expect(setMode?.description).toContain(
+      'landscape: manage (create, import, generate, resize, spline), sculpt (raise, erase,',
+    )
+    expect(setMode?.description).toContain('paint (paint, paintGround, scatter)')
   })
 })
 

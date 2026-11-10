@@ -12,7 +12,6 @@
     },
     "editorModeHints": {
       "select": "Pick and move the actors of the scene",
-      "landscape": "Sculpt and paint the landscape with a brush",
       "foliage": "Paint, erase and pick foliage with a brush"
     },
     "modeName": "Editor mode",
