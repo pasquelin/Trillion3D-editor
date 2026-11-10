@@ -118,7 +118,15 @@
       "gravityForce": "Yerçekimi",
       "accelerationForce": "Rüzgâr ya da itme",
       "colorOverLife": "Renk solması",
-      "spriteRenderer": "Disk olarak render"
+      "spriteRenderer": "Disk olarak render",
+      "drag": "Sürükleme",
+      "windForce": "Rüzgâr",
+      "curlNoiseForce": "Gürültü girdapları",
+      "pointAttractionForce": "Noktaya çekim",
+      "vortexVelocity": "Girdap",
+      "killParticlesInVolume": "Öldürme hacmi",
+      "collision": "Çarpışma",
+      "scaleSpriteSize": "Ömür boyunca boyut"
     },
     "moduleHints": {
       "emitterState": "Yayıcının ritmi (Emitter State): sonsuza dek döngüye girer, belli sayıda kez ya da bir kez. Döngü, doğuş hızını ve patlamaları çerçeveler.",
@@ -130,7 +138,15 @@
       "gravityForce": "Tüm parçacıkları sabit bir yönde çeker, başlangıçta aşağı doğru (Gravity Force). Birden çok kuvvet toplanır.",
       "accelerationForce": "Tüm parçacıkları sabit bir yönde iter (Acceleration Force): bir rüzgâr, yükselen bir alev. Birden çok kuvvet toplanır.",
       "colorOverLife": "Renk ve opaklık, doğumdaki değerlerden ölümdekilere düz bir çizgide geçer (Color over Life). Bu modül olmadan değişmezler.",
-      "spriteRenderer": "Her parçacığı kameraya dönük, kenarları yumuşatılmış bir disk olarak çizer (Sprite Renderer): motorun henüz bir dokusu yok."
+      "spriteRenderer": "Her parçacığı kameraya dönük, kenarları yumuşatılmış bir disk olarak çizer (Sprite Renderer): motorun henüz bir dokusu yok.",
+      "drag": "Parçacıkları hava gibi yavaşlatır (Drag): her biri her saniye hızının bir payını kaybeder. Kâğıt, toz, yavaşlayan havai fişekler.",
+      "windForce": "Parçacıkların hızını aldığı bir rüzgâr (Wind Force); direnç ne kadar güçlüyse o kadar hızlı. Savrulan duman ve yapraklar.",
+      "curlNoiseForce": "Parçacıkları toplamadan dalgalandıran girdaplar (Curl Noise Force): canlı duman, dans eden közler.",
+      "pointAttractionForce": "Parçacıkları aktörün bir noktasına doğru çeker (Point Attraction Force) ya da negatif kuvvetle iter; oraya ulaştıklarında ölebilirler. Emen bir portal, şarj olan bir büyü.",
+      "vortexVelocity": "Parçacıkları aktörün bir ekseni etrafında döndürür (Vortex Velocity) ve isterseniz onlara doğru çeker: hortum, girdap, aura.",
+      "killParticlesInVolume": "Parçacıkları aktörün bir kutusunun ya da küresinin içinde veya dışında öldürür (Kill Particles in Volume): çatıyla durdurulan yağmur, alanında tutulan bir efekt.",
+      "collision": "Parçacıkların görüntünün gösterdiği yüzeylere çarpmasını sağlar (Collision): sekerler, durur ya da ölürler. Sekeren kıvılcımlar, sıçrayan damlalar.",
+      "scaleSpriteSize": "Her parçacığı yaşamı boyunca büyütür ya da küçültür (Scale Sprite Size): yayılan duman, küçülerek sönen kıvılcım."
     },
     "module": {
       "add": "Modül ekle",
@@ -173,7 +189,32 @@
       "endOpacity": "Son opaklık",
       "blend": "Karışım",
       "softness": "Yumuşaklık (m)",
-      "pass": "Render geçişi"
+      "pass": "Render geçişi",
+      "warmup": "Ön ısıtma (s)",
+      "drag": "Sürükleme (/s)",
+      "velocity": "Rüzgâr hızı (m/s)",
+      "resistance": "Rüzgârı yakalama (/s)",
+      "strength": "Kuvvet (m/s²)",
+      "frequency": "Frekans (/m)",
+      "pan": "Sürüklenme (m/s)",
+      "position": "Nokta (m)",
+      "radius": "Menzil (m)",
+      "killRadius": "Öldürücü yarıçap (m)",
+      "axis": "Eksen",
+      "turnSpeed": "Dönüş (°/s)",
+      "pull": "Eksene çekim (m/s²)",
+      "volumeShape": "Hacim şekli",
+      "volumeCenter": "Merkez (m)",
+      "volumeSize": "Boyut (m)",
+      "volumeRadius": "Yarıçap (m)",
+      "region": "Ölür",
+      "response": "Temas halinde",
+      "restitution": "Sekme",
+      "friction": "Sürtünme",
+      "radiusScale": "Yarıçap ölçeği",
+      "scale": "Ömür boyunca boyut",
+      "alignment": "Hizalama",
+      "stretch": "Uzama (s)"
     },
     "fieldHints": {
       "loop": "Yayıcının bir döngünün sonunda ne yaptığı.",
@@ -208,7 +249,32 @@
       "endOpacity": "Ölümde ulaşılan opaklık: aniden kaybolmak yerine solup gitmesi için 0; solarak belirmesi için doğuştakinden fazla.",
       "blend": "Parçacıkların arkalarında kalanla nasıl karıştığı (karışım).",
       "softness": "Bir parçacığın arkasındaki bir yüzeye değdiğinde solduğu mesafe; sert bir kesilme olmasın diye. Büyük dumanlar için büyük, kıvılcımlar için küçük.",
-      "pass": "Parçacıkların görüntüde hangi anda çizildiği (yarı saydamlık geçişi); bu da hangi bulanıklıkların onlara ulaşacağını belirler. Çoğunlukla alan derinliği ya da hareket bulanıklığıyla görünür."
+      "pass": "Parçacıkların görüntüde hangi anda çizildiği (yarı saydamlık geçişi); bu da hangi bulanıklıkların onlara ulaşacağını belirler. Çoğunlukla alan derinliği ya da hareket bulanıklığıyla görünür.",
+      "warmup": "Başlangıçta bir anda oynatılan saniyeler; duman ya da bulutlar ilk karede hazır olsun diye. 0 boş başlatır.",
+      "drag": "Bir parçacığın her saniye hızının kaybettiği pay: 1 onu hızla yavaşlatır, 0 hiç yavaşlatmaz.",
+      "velocity": "Dünyadaki rüzgârın hızı ve yönü, saniyede metre olarak.",
+      "resistance": "Bir parçacığın rüzgârın hızını ne kadar hızla aldığı: her saniye kapanan fark payı.",
+      "strength": "Kuvvet, m/s² cinsinden: gürültü için girdapların, çekim için noktaya doğru çekimin kuvveti (negatifse iter).",
+      "frequency": "Metre başına girdap sayısı: yükseldikçe daha küçük ve sık olurlar.",
+      "pan": "Girdap alanının dünyada saniyede kaç metre hızla sürüklendiği.",
+      "position": "Çeken nokta, metre cinsinden, aktörün eksenleri boyunca.",
+      "radius": "Bu mesafenin ötesinde çekim yok; 0 her mesafede çeker.",
+      "killRadius": "Noktaya bu mesafeden daha yakın olan bir parçacık ölür: 0 hiçbirini öldürmez.",
+      "axis": "Parçacıkların etrafında döndüğü eksen, aktörün eksenleri boyunca.",
+      "turnSpeed": "Eksen etrafında saniyede derece, eksene bakarken saat yönünün tersine.",
+      "pull": "Eksene doğru çekim, m/s² cinsinden: pozitifse girdap sıkışır; negatifse açılır.",
+      "volumeShape": "Öldüren hacmin şekli: bir kutu ya da bir küre.",
+      "volumeCenter": "Hacmin merkezi, metre cinsinden, aktörün eksenleri boyunca.",
+      "volumeSize": "Kutunun boyutları, metre cinsinden, her eksende 0’dan büyük.",
+      "volumeRadius": "Kürenin yarıçapı, metre cinsinden.",
+      "region": "Parçacıkların öldüğü yer: hacmin içinde ya da alanlarında tutmak için dışında.",
+      "response": "Bir yüzeye değen parçacığın yaptığı şey: sekmek, o yüzeyde durmak ya da ölmek.",
+      "restitution": "Sekerken parçacığın koruduğu hız payı: 0 sekmez, 1 geldiği hızla seker.",
+      "friction": "Yüzey boyunca hızının sekme ile aldığı pay: 0 kayar, 1 anında durur.",
+      "radiusScale": "Çarpışma yarıçapının parçacık boyutuna oranı: 1’in altında, parçacık dokunmadan önce biraz batar.",
+      "scale": "Yaşam boyunca boyut çarpanı, doğuşta (0) ölümde (1), noktalar arasında düz bir çizgiyle.",
+      "alignment": "Parçacığın nasıl döndüğü: kameraya bakar ya da hareketi boyunca uzar (yağmur, kıvılcımlar).",
+      "stretch": "Parçacığın uzunluğunun boyutuna ek olarak aldığı yol saniyesi: yükseldikçe iz daha uzun olur."
     },
     "loops": {
       "infinite": "Sonsuz",
@@ -266,6 +332,26 @@
       "autoActivateHint": "Açıkken efekt oyunun başından itibaren ve 3B görünümde oynar; kapalıyken bir betik veya sekans etkinleştirene kadar bekler.",
       "noParameters": "Bu sistemin hiç kullanıcı parametresi yok.",
       "parameterHint": "Yalnızca bu aktör için {{name}} değeri; sıfırlanınca sistemin değerine döner."
+    },
+    "alignments": {
+      "camera": "Kameraya bakan",
+      "velocity": "Hareketi boyunca",
+      "cameraHint": "Her parçacık kameraya döner: duman, alevler, parıltılar.",
+      "velocityHint": "Her parçacık hareketi boyunca uzar: yağmur, kıvılcımlar, izli mermiler."
+    },
+    "responses": {
+      "bounce": "Seker",
+      "stop": "Durur",
+      "kill": "Ölür",
+      "bounceHint": "Parçacık, ayarlanan sekme ve sürtünmeyle yüzeyden seker.",
+      "stopHint": "Parçacık yüzeyde durur ve orada kalır: konan damlalar, yerdeki közler.",
+      "killHint": "Parçacık yüzeye değince ölür: yerde kaybolan yağmur."
+    },
+    "regions": {
+      "inside": "İçeride",
+      "outside": "Dışarıda",
+      "insideHint": "Hacme giren parçacıklar ölür: yağmuru durduran bir çatı.",
+      "outsideHint": "Hacimden çıkan parçacıklar ölür: efekt kendi alanında kalır."
     }
   }
 }

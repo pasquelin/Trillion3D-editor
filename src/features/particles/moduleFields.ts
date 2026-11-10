@@ -1,7 +1,10 @@
 import { needChange, needOn, type Need } from '@/features/details/fieldNeeds'
 import {
   LINKABLE,
+  KILL_REGIONS,
   LOCATION_SHAPES,
+  PARTICLE_RESPONSES,
+  SPRITE_ALIGNMENTS,
   LOOP_BEHAVIORS,
   MODULE_TYPES,
   newModule,
@@ -43,6 +46,8 @@ export type ModuleField =
    */
   | { kind: 'range'; name: string; from: string; to: string; min: number; step: number }
   | { kind: 'curve'; name: 'curve' }
+  /** A curve over a particle's life, always held: its points alone. */
+  | { kind: 'lifeCurve'; name: 'scale' }
   | { kind: 'gradient'; name: 'gradient' }
 
 export const isExpertField = (field: ModuleField): boolean =>
@@ -58,6 +63,7 @@ export function moduleFields(module: ParticleModule): ModuleField[] {
           : []),
         { kind: 'number', name: 'loopDuration', min: 0.01, step: 0.01 },
         { kind: 'number', name: 'loopDelay', min: 0, step: 0.01 },
+        { kind: 'number', name: 'warmup', min: 0, step: 0.1 },
       ]
     case 'spawnRate':
       return [
@@ -107,6 +113,65 @@ export function moduleFields(module: ParticleModule): ModuleField[] {
       return [{ kind: 'vector', name: 'gravity', step: 0.01 }]
     case 'accelerationForce':
       return [{ kind: 'vector', name: 'acceleration', step: 0.01 }]
+    case 'drag':
+      return [{ kind: 'number', name: 'drag', min: 0, step: 0.01 }]
+    case 'windForce':
+      return [
+        { kind: 'vector', name: 'velocity', step: 0.01 },
+        { kind: 'number', name: 'resistance', min: 0, step: 0.01 },
+      ]
+    case 'curlNoiseForce':
+      return [
+        { kind: 'number', name: 'strength', step: 0.01 },
+        { kind: 'number', name: 'frequency', min: 0.001, step: 0.01 },
+        { kind: 'vector', name: 'pan', step: 0.01 },
+      ]
+    case 'pointAttractionForce':
+      return [
+        { kind: 'vector', name: 'position', step: 0.01 },
+        { kind: 'number', name: 'strength', step: 0.01 },
+        { kind: 'number', name: 'radius', min: 0, step: 0.01 },
+        { kind: 'number', name: 'killRadius', min: 0, step: 0.01 },
+      ]
+    case 'vortexVelocity':
+      return [
+        { kind: 'vector', name: 'axis', step: 0.01 },
+        { kind: 'number', name: 'turnSpeed', step: 1 },
+        { kind: 'number', name: 'pull', step: 0.01 },
+      ]
+    case 'killParticlesInVolume':
+      return [
+        {
+          kind: 'choice',
+          name: 'volumeShape',
+          options: LOCATION_SHAPES,
+          labelPrefix: 'particles.shapes.',
+        },
+        { kind: 'vector', name: 'volumeCenter', step: 0.01 },
+        module.volumeShape === 'box'
+          ? { kind: 'vector', name: 'volumeSize', step: 0.01 }
+          : { kind: 'number', name: 'volumeRadius', min: 0.001, step: 0.01 },
+        {
+          kind: 'choice',
+          name: 'region',
+          options: KILL_REGIONS,
+          labelPrefix: 'particles.regions.',
+        },
+      ]
+    case 'collision':
+      return [
+        {
+          kind: 'choice',
+          name: 'response',
+          options: PARTICLE_RESPONSES,
+          labelPrefix: 'particles.responses.',
+        },
+        { kind: 'slider', name: 'restitution', min: 0, max: 1, step: 0.01 },
+        { kind: 'slider', name: 'friction', min: 0, max: 1, step: 0.01 },
+        { kind: 'number', name: 'radiusScale', min: 0, step: 0.01 },
+      ]
+    case 'scaleSpriteSize':
+      return [{ kind: 'lifeCurve', name: 'scale' }]
     case 'colorOverLife':
       return [
         { kind: 'gradient', name: 'gradient' },
@@ -122,6 +187,15 @@ export function moduleFields(module: ParticleModule): ModuleField[] {
           labelPrefix: 'particles.blends.',
         },
         { kind: 'number', name: 'softness', min: 0.001, step: 0.001 },
+        {
+          kind: 'choice',
+          name: 'alignment',
+          options: SPRITE_ALIGNMENTS,
+          labelPrefix: 'particles.alignments.',
+        },
+        ...(module.alignment === 'velocity'
+          ? [{ kind: 'number', name: 'stretch', min: 0, step: 0.01 } satisfies ModuleField]
+          : []),
         {
           kind: 'choice',
           name: 'pass',
@@ -200,6 +274,24 @@ const DRAWN_ONLY: ReadonlySet<string> = new Set([
   'pass',
   'determinism',
   'seed',
+  // What moves and shapes the particles, never how many live: the kill volume and a collision
+  // that kills stay free, since they change the count the preview reads.
+  'alignment',
+  'stretch',
+  'scale',
+  'drag',
+  'velocity',
+  'resistance',
+  'strength',
+  'frequency',
+  'pan',
+  'position',
+  'axis',
+  'turnSpeed',
+  'pull',
+  'restitution',
+  'friction',
+  'radiusScale',
 ])
 
 /**
@@ -386,7 +478,11 @@ export const MODULE_FIELD_NAMES: readonly string[] = [
           ? [fresh, { ...fresh, loop: 'multiple' }]
           : fresh.type === 'shapeLocation'
             ? [fresh, { ...fresh, shape: 'sphere' }]
-            : [fresh]
+            : fresh.type === 'killParticlesInVolume'
+              ? [fresh, { ...fresh, volumeShape: 'sphere' }]
+              : fresh.type === 'spriteRenderer'
+                ? [fresh, { ...fresh, alignment: 'velocity' }]
+                : [fresh]
       return variants
         .flatMap(module => moduleFields(module))
         .flatMap(field =>
