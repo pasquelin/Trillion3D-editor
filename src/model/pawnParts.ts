@@ -1,5 +1,7 @@
+import { readNumber } from '@shared/guards'
+import { isVector3 } from '@shared/domain/propertySpec'
 import { actorsById } from './hierarchy'
-import type { Actor, JsonValue, Level, Transform, Vec3 } from './level'
+import { SEATED_ARM_FIELDS, type Actor, type Level, type Transform, type Vec3 } from './level'
 
 /**
  * The parts of a pawn that hold settings of their own, as a pawn's components do in the reference
@@ -7,11 +9,27 @@ import type { Actor, JsonValue, Level, Transform, Vec3 } from './level'
  * the body's size. A game mode holds neither.
  */
 
-/** Whether a character field is one of the engine's camera arm (`arm…`): a spring arm's. */
-export const isArmField = (field: string): boolean => field.startsWith('arm')
+/**
+ * Which of the engine's character fields each part gives the game, and takes from a game mode
+ * that held them, by the engine's own names: the spring arm the camera arm's (`arm…`) but its
+ * length, offset and pitch — where its camera stands says those (`SEATED_ARM_FIELDS`) —, the
+ * capsule the body's size (`capsule…`). A field the engine adds under either name is the part's.
+ */
+export const PART_TAKES: Record<'springArm' | 'bodyCapsule', (field: string) => boolean> = {
+  springArm: field => field.startsWith('arm') && !SEATED_ARM_FIELDS.includes(field),
+  bodyCapsule: field => field.startsWith('capsule'),
+}
 
-/** The engine's character fields of the body's size: its capsule's. */
-export const CAPSULE_FIELDS: readonly string[] = ['capsuleHeight', 'capsuleRadius']
+/** Whether a character field is a pawn part's rather than a game mode's: one a part takes, or
+ *  the arm's seat, which a game mode never held either. */
+export const isPartField = (field: string): boolean =>
+  SEATED_ARM_FIELDS.includes(field) || PART_TAKES.springArm(field) || PART_TAKES.bodyCapsule(field)
+
+/** `fields` but those `keep` turns away. */
+export const fieldsWhere = <V>(
+  fields: Readonly<Record<string, V>>,
+  keep: (field: string) => boolean,
+): Record<string, V> => Object.fromEntries(Object.entries(fields).filter(([field]) => keep(field)))
 
 /**
  * The engine's own capsule, where a pawn's sets none: the defaults of `engine.schema`
@@ -20,33 +38,16 @@ export const CAPSULE_FIELDS: readonly string[] = ['capsuleHeight', 'capsuleRadiu
  */
 const ENGINE_CAPSULE = { height: 1.76, radius: 0.34 }
 
-/** A pawn capsule's height and radius, metres: its own, else the engine's. */
-export function capsuleSizeOf(actor: Actor): { height: number; radius: number } {
-  const fields = actor.kind === 'bodyCapsule' ? actor.character : undefined
+/** A capsule's height and radius, metres. */
+export type CapsuleSize = { height: number; radius: number }
+
+/** A pawn capsule's height and radius: its own, else the engine's — the engine's for no capsule. */
+export function capsuleSizeOf(actor: Actor | undefined): CapsuleSize {
+  const fields = actor?.kind === 'bodyCapsule' ? (actor.character ?? {}) : {}
   return {
-    height: numberIn(fields, 'capsuleHeight') ?? ENGINE_CAPSULE.height,
-    radius: numberIn(fields, 'capsuleRadius') ?? ENGINE_CAPSULE.radius,
+    height: readNumber(fields, 'capsuleHeight', ENGINE_CAPSULE.height),
+    radius: readNumber(fields, 'capsuleRadius', ENGINE_CAPSULE.radius),
   }
-}
-
-/** Whether a character field is held by a pawn's part rather than by a game mode. */
-export const isPartField = (field: string): boolean =>
-  isArmField(field) || CAPSULE_FIELDS.includes(field)
-
-type Fields = Readonly<Record<string, JsonValue>> | undefined
-
-export const numberIn = (fields: Fields, name: string): number | undefined => {
-  const value = fields?.[name]
-  return typeof value === 'number' && Number.isFinite(value) ? value : undefined
-}
-
-const vec3In = (fields: Fields, name: string): Vec3 | undefined => {
-  const value = fields?.[name]
-  if (!Array.isArray(value) || value.length !== 3) return undefined
-  const [x, y, z] = value
-  return typeof x === 'number' && typeof y === 'number' && typeof z === 'number'
-    ? [x, y, z]
-    : undefined
 }
 
 /**
@@ -55,8 +56,10 @@ const vec3In = (fields: Fields, name: string): Vec3 | undefined => {
  */
 export function socketOf(actor: Actor | undefined): Vec3 | null {
   if (actor?.kind !== 'springArm') return null
-  const length = Math.max(0, numberIn(actor.character, 'armLength') ?? 0)
-  const [x, y, z] = vec3In(actor.character, 'armOffset') ?? [0, 0, 0]
+  const fields = actor.character ?? {}
+  const length = Math.max(0, readNumber(fields, 'armLength', 0))
+  const offset = fields.armOffset
+  const [x, y, z] = isVector3(offset) ? offset : [0, 0, 0]
   return [x, y, z + length]
 }
 

@@ -63,4 +63,16 @@ describe('drawnChange', () => {
       NOTHING,
     )
   })
+
+  it('draws a spring arm and a capsule again when their size changes, the game keeping them', () => {
+    const arm = createActor('springArm')
+    expect(change({ character: { armLength: 6 } }, arm).object).toBe(true)
+    expect(change({ character: { armOffset: [0, 1, 0] } }, arm).object).toBe(true)
+    expect(change({ character: { armLagSpeed: 4 } }, arm)).toEqual(NOTHING)
+    const capsule = createActor('bodyCapsule')
+    expect(change({ character: { capsuleHeight: 2 } }, capsule).object).toBe(true)
+    expect(change({ character: { capsuleRadius: 0.5 } }, capsule).object).toBe(true)
+    const longer = patchedActor(arm, { character: { armLength: 6 } })
+    expect(drawnChange(arm, longer, false)).toEqual(NOTHING)
+  })
 })

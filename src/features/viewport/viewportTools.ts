@@ -44,7 +44,13 @@ import {
 } from '@mdi/js'
 import type { ToolbarItem, ToolMode } from '@/components/Toolbar/tools'
 import type { ViewSide } from '@shared/domain/command'
-import { LIGHT_ITEMS, ALL_ITEMS, SHAPE_ITEMS, type PlaceItem } from '@/features/place/placeItems'
+import {
+  LIGHT_ITEMS,
+  ALL_ITEMS,
+  placeableIn,
+  SHAPE_ITEMS,
+  type PlaceItem,
+} from '@/features/place/placeItems'
 import { DISPLAY_GAPS, DISPLAY_MODES, type DisplayMode } from './displayModes'
 
 /**
@@ -97,7 +103,7 @@ const DISPLAY_TOOL_MODES: readonly ToolMode[] = DISPLAY_MODES.map(mode => ({
   disabled: DISPLAY_GAPS[mode] !== undefined,
 }))
 
-const placeMode = (item: PlaceItem): ToolMode => ({
+export const placeMode = (item: PlaceItem): ToolMode => ({
   id: item.key,
   labelKey: item.label,
   descriptionKey: item.description,
@@ -107,6 +113,17 @@ const placeMode = (item: PlaceItem): ToolMode => ({
 const OBJECT_ITEMS = ALL_ITEMS.filter(
   item => item.input.kind !== 'mesh' && item.input.kind !== 'light',
 )
+
+/** What each add menu lists, by its button. */
+const ADD_ITEMS: Readonly<Record<string, readonly PlaceItem[]>> = {
+  'add:meshes': SHAPE_ITEMS,
+  'add:lights': LIGHT_ITEMS,
+  'add:objects': OBJECT_ITEMS,
+}
+
+/** What an add menu offers the document edited: a model's, only what it holds (`placeableIn`). */
+export const addableItems = (toolId: string, model: boolean): readonly PlaceItem[] =>
+  (ADD_ITEMS[toolId] ?? []).filter(placeableIn(model))
 
 /**
  * What a level GAINS, one button per family, as the studio's `ADD_TOOLS`. The studio's figures
@@ -118,14 +135,14 @@ export const ADD_TOOLS: readonly ToolbarItem[] = [
     labelKey: 'sceneTools.addMesh',
     descriptionKey: 'sceneTools.addMeshHint',
     icon: mdiShapeOutline,
-    modes: SHAPE_ITEMS.map(placeMode),
+    modes: ADD_ITEMS['add:meshes']?.map(placeMode),
   },
   {
     id: 'add:lights',
     labelKey: 'sceneTools.addLight',
     descriptionKey: 'sceneTools.addLightHint',
     icon: mdiLightbulbOutline,
-    modes: LIGHT_ITEMS.map(placeMode),
+    modes: ADD_ITEMS['add:lights']?.map(placeMode),
   },
   {
     id: 'add:figures',
@@ -139,7 +156,7 @@ export const ADD_TOOLS: readonly ToolbarItem[] = [
     labelKey: 'sceneTools.addObject',
     descriptionKey: 'sceneTools.addObjectHint',
     icon: mdiShapePlusOutline,
-    modes: OBJECT_ITEMS.map(placeMode),
+    modes: ADD_ITEMS['add:objects']?.map(placeMode),
   },
 ]
 

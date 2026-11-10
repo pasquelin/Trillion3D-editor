@@ -3,8 +3,7 @@ import '@/testing/setup-fixtures'
 import { render, screen, waitFor } from '@/testing/library-fixtures'
 import userEvent from '@/testing/userEvent-fixtures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { materialDocuments } from '@/features/material/materialDocuments'
-import { newFunction, newMaterial } from '@/model/materialAsset'
+import { newMaterial } from '@/model/materialAsset'
 import { materialText } from '@/model/materialMtlx'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
@@ -24,19 +23,15 @@ vi.mock('@/features/content/useThumbnail', () => ({
 
 const PIXEL = new Uint8Array([137, 80, 78, 71])
 const RUST = 'Matières/Rouille.mtlx'
-const NOISE = 'Fonctions/Bruit.mtlx'
 
 beforeEach(() => {
   drawn.clear()
-  for (const path of Object.keys(materialDocuments.useEntries.getState().entries))
-    materialDocuments.forget(path)
   useProjectStore.setState({
     fs: memoryFileSystem({
       'Images/Brique.png': PIXEL,
       'Images/Mousse.png': PIXEL,
       'Scripts/Spin.ts': 'export {}',
       [RUST]: materialText(newMaterial(), RUST),
-      [NOISE]: materialText(newFunction(), NOISE),
     }),
   })
 })
@@ -70,15 +65,6 @@ describe('the asset picker', () => {
   it('offers the files the field lists, where it lists them', async () => {
     render(<AssetPicker />)
     void ask({ accepts: ['texture'], label: 'Texture', paths: ['Images/Mousse.png'] })
-
-    expect(await screen.findByRole('option', { name: /Mousse/ })).toBeInTheDocument()
-    expect(screen.queryByRole('option', { name: /Brique/ })).not.toBeInTheDocument()
-  })
-
-  // A material is never offered as its own parent, or a function as what it calls.
-  it('leaves out the file it is told to', async () => {
-    render(<AssetPicker />)
-    void ask({ accepts: ['texture'], label: 'Texture', without: 'Images/Brique.png' })
 
     expect(await screen.findByRole('option', { name: /Mousse/ })).toBeInTheDocument()
     expect(screen.queryByRole('option', { name: /Brique/ })).not.toBeInTheDocument()
@@ -196,15 +182,6 @@ describe('the asset picker', () => {
 
     await expect(ask()).resolves.toBeNull()
     await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument())
-  })
-
-  /** A function call takes a function: a material chosen here was refused by `material.setNode`. */
-  it('offers only the material types the field takes', async () => {
-    render(<AssetPicker />)
-    void ask({ accepts: ['material'], label: 'Fonction à appeler', materialTypes: ['function'] })
-
-    expect(await screen.findByRole('option', { name: /Bruit/ })).toBeInTheDocument()
-    expect(screen.queryByRole('option', { name: /Rouille/ })).not.toBeInTheDocument()
   })
 
   /** The tile showed the `.mtlx` itself as a picture, which no browser decodes: « no image ». */

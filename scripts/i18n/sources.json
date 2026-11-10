@@ -2330,14 +2330,11 @@
      "camera": "d4e15e",
      "collision": "f2eca4",
      "cameraSettings": "011892",
-     "lag": "1cbb6e"
+     "lag": "1cbb6e",
+     "other": "e7d7b6"
     },
     "fields": {
-     "armLength": "d193b1",
-     "armOffset": "409278",
      "armTargetOffset": "288505",
-     "armCollision": "f93479",
-     "armProbeRadius": "2a1834",
      "armProbeChannel": "24997d",
      "armObstacle": "5056b5",
      "armFollowsLook": "6ca777",
@@ -2345,8 +2342,6 @@
      "armInheritYaw": "41100c",
      "armInheritRoll": "846d04",
      "armLag": "1c0fc3",
-     "armLagSpeed": "4d8b19",
-     "armLagMaxDistance": "1239a4",
      "armRotationLag": "60ffac",
      "armRotationLagSpeed": "f16a78",
      "armLagSubstepping": "7e6086",
@@ -2354,11 +2349,7 @@
      "armDrawLagMarkers": "7f7372"
     },
     "hints": {
-     "armLength": "c9edd5",
-     "armOffset": "fbcb3e",
      "armTargetOffset": "dd7c2d",
-     "armCollision": "e61e06",
-     "armProbeRadius": "4a7118",
      "armProbeChannel": "65953b",
      "armObstacle": "02daaa",
      "armFollowsLook": "e35e0e",
@@ -2366,8 +2357,6 @@
      "armInheritYaw": "3efc4e",
      "armInheritRoll": "52534e",
      "armLag": "0c74d8",
-     "armLagSpeed": "385448",
-     "armLagMaxDistance": "177e05",
      "armRotationLag": "985b2c",
      "armRotationLagSpeed": "93b9ed",
      "armLagSubstepping": "53d15d",
@@ -2387,15 +2376,8 @@
    },
    "bodyCapsule": {
     "categories": {
-     "shape": "e151ef"
-    },
-    "fields": {
-     "capsuleHeight": "f38fb3",
-     "capsuleRadius": "de5b54"
-    },
-    "hints": {
-     "capsuleHeight": "cc27b2",
-     "capsuleRadius": "e88102"
+     "shape": "e151ef",
+     "other": "e7d7b6"
     }
    },
    "vehicleParts": {
@@ -7808,8 +7790,8 @@
      "jumpSpeed": "5f8cfd",
      "gravityScale": "1eed8f",
      "airControl": "f813b0",
-     "capsuleRadius": "e58027",
-     "capsuleHeight": "ec403a",
+     "capsuleRadius": "e88102",
+     "capsuleHeight": "cc27b2",
      "eyeHeight": "5a482c",
      "stepHeight": "4a551d",
      "maxSlope": "2ac615",
@@ -7833,13 +7815,13 @@
      "lookSpeed": "112319",
      "minPitch": "5d4d61",
      "maxPitch": "0f1056",
-     "armLength": "b1b373",
-     "armOffset": "fd5ceb",
+     "armLength": "c9edd5",
+     "armOffset": "fbcb3e",
      "armPitch": "077f7b",
-     "armCollision": "ac8c28",
-     "armProbeRadius": "eade09",
-     "armLagSpeed": "4a2263",
-     "armLagMaxDistance": "af0463"
+     "armCollision": "e61e06",
+     "armProbeRadius": "4a7118",
+     "armLagSpeed": "385448",
+     "armLagMaxDistance": "177e05"
     },
     "vehicle": {
      "kind": "7be9e2",
@@ -10388,8 +10370,8 @@
       "jumpSpeed": "11913a",
       "gravityScale": "4114e9",
       "airControl": "4fa543",
-      "capsuleRadius": "e87ba0",
-      "capsuleHeight": "179e95",
+      "capsuleRadius": "de5b54",
+      "capsuleHeight": "f38fb3",
       "eyeHeight": "d867db",
       "stepHeight": "15a8b3",
       "maxSlope": "326d1b",
@@ -10414,12 +10396,12 @@
       "minPitch": "d27793",
       "maxPitch": "ec4d1e",
       "armLength": "d193b1",
-      "armOffset": "e44dc1",
+      "armOffset": "409278",
       "armPitch": "991c63",
-      "armCollision": "d52075",
-      "armProbeRadius": "3abfaa",
-      "armLagSpeed": "985a43",
-      "armLagMaxDistance": "bf01ae"
+      "armCollision": "f93479",
+      "armProbeRadius": "2a1834",
+      "armLagSpeed": "4d8b19",
+      "armLagMaxDistance": "1239a4"
      },
      "vehicle": {
       "kind": "e7a9bb",

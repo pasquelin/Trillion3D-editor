@@ -561,14 +561,11 @@
         "camera": "Camera",
         "collision": "Collisione",
         "cameraSettings": "Impostazioni camera",
-        "lag": "Ritardo"
+        "lag": "Ritardo",
+        "other": "Altri"
       },
       "fields": {
-        "armLength": "Lunghezza del braccio (m)",
-        "armOffset": "Scostamento dell’estremità (m)",
         "armTargetOffset": "Scostamento del bersaglio (m)",
-        "armCollision": "Esegui il test di collisione",
-        "armProbeRadius": "Dimensione della sonda (m)",
         "armProbeChannel": "Canale della sonda",
         "armObstacle": "Contro un ostacolo",
         "armFollowsLook": "Segui la rotazione del giocatore",
@@ -576,8 +573,6 @@
         "armInheritYaw": "Eredita l’imbardata",
         "armInheritRoll": "Eredita il rollio",
         "armLag": "Ritardo camera",
-        "armLagSpeed": "Velocità del ritardo (/s)",
-        "armLagMaxDistance": "Distanza max. del ritardo (m)",
         "armRotationLag": "Ritardo di rotazione",
         "armRotationLagSpeed": "Velocità del ritardo di rotazione (/s)",
         "armLagSubstepping": "Sottopassi del ritardo",
@@ -585,11 +580,7 @@
         "armDrawLagMarkers": "Mostra i marcatori di ritardo"
       },
       "hints": {
-        "armLength": "Quanto la camera si trova dietro il punto attorno a cui oscilla il braccio. 0 la mette su quel punto, come una vista in prima persona.",
-        "armOffset": "Sposta l’estremità del braccio, dove pende la camera, nel riferimento del braccio: X di lato (vista da sopra la spalla), Y in alto, Z in avanti o indietro.",
         "armTargetOffset": "Sposta il punto che il braccio guarda, nel mondo, senza ruotare con lui: mirare sopra la testa senza spostare il perno.",
-        "armCollision": "Accorcia il braccio quando un muro o un palo si frappone tra il personaggio e la camera, perché la camera non lo attraversi.",
-        "armProbeRadius": "La dimensione della sfera che il braccio fa scorrere verso la camera per trovare gli ostacoli: quanto distante da un muro si ferma la camera.",
         "armProbeChannel": "Quali oggetti la sonda del braccio vede come ostacoli, per canale di collisione.",
         "armObstacle": "Che cosa fa la camera quando un muro o un palo si frappone tra essa e il personaggio. «Accorcia il braccio»: il braccio rientra perché la camera passi davanti all’ostacolo, come fa il motore. «Blocca la camera»: la camera è una sfera che si ferma contro l’ostacolo e vi scivola lungo, mantenendo il braccio la sua lunghezza.",
         "armFollowsLook": "Il braccio ruota con lo sguardo del giocatore (mouse, stick destro). Il motore lo fa sempre.",
@@ -597,8 +588,6 @@
         "armInheritYaw": "Il braccio ruota a sinistra e a destra con lo sguardo. Il motore lo fa sempre.",
         "armInheritRoll": "Il braccio si inclina di lato con lo sguardo. Il motore non inclina mai il braccio.",
         "armLag": "La camera raggiunge il personaggio con un leggero ritardo invece di seguirlo al millimetro: gli scossoni del passo vengono attenuati.",
-        "armLagSpeed": "Quanto velocemente la camera raggiunge il personaggio, al secondo: più è alto, più è aderente. 10 dà un ritardo morbido.",
-        "armLagMaxDistance": "La distanza massima che la camera può lasciarsi indietro rispetto al personaggio. 0: nessun limite.",
         "armRotationLag": "La camera raggiunge anche le rotazioni con un ritardo, invece di girare subito con lo sguardo.",
         "armRotationLagSpeed": "Quanto velocemente la camera raggiunge una rotazione, al secondo.",
         "armLagSubstepping": "Calcola il ritardo a piccoli passi quando un fotogramma dura a lungo, perché resti uguale con frequenze di fotogrammi basse e alte.",
@@ -618,15 +607,8 @@
     },
     "bodyCapsule": {
       "categories": {
-        "shape": "Forma"
-      },
-      "fields": {
-        "capsuleHeight": "Altezza (m)",
-        "capsuleRadius": "Raggio (m)"
-      },
-      "hints": {
-        "capsuleHeight": "L’altezza del corpo che tocca lo scenario, dai piedi alla sommità: i soffitti sotto cui passa. Il corpo poggia sui piedi della pedina; posiziona la capsula a metà altezza perché il suo disegno la copra.",
-        "capsuleRadius": "Il raggio del corpo che tocca lo scenario: i passaggi in cui entra e la distanza che mantiene dai muri."
+        "shape": "Forma",
+        "other": "Altri"
       }
     },
     "vehicleParts": {

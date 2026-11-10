@@ -1,14 +1,13 @@
-import { isRecord, messageOf } from '@shared/guards'
+import { isRecord } from '@shared/guards'
 import { orElse } from '@shared/promises'
 import { sameValues } from '@/helpers/objects'
-import { i18n } from '@/i18n/i18n'
 import { inBatches } from '@shared/collections'
 import { gameModeFrom, gameModeOf, LIFTED_FIELDS, valueIn, withoutSame } from '@/model/gameMode'
 import { upgradedLevel } from '@/model/levelUpgrade'
 import { LEVEL_VERSION, LevelSettings } from '@/model/level'
-import { assetKindOf, Project } from '@/model/project'
-import { writeLog } from '@/stores/editor'
-import { readJson, walkFiles, writeJson, type FileSystem } from '@/vfs/types'
+import type { Project } from '@/model/project'
+import { readJson, writeJson, type FileSystem } from '@/vfs/types'
+import { scenePathsIn, settlementStopped, withGame } from './gameSettlement'
 import { READ_AT_ONCE } from './storedPaths'
 
 /** A scene read: its file as written (`file`), and as this version reads it (`raw`). */
@@ -44,22 +43,14 @@ export async function settleGameMode(
       return { scene, played: { ...scene.settings, player, gui: [...gui] } }
     })
     await inBatches(filled, READ_AT_ONCE, ({ scene, played }) => rewrite(fs, scene, played))
-    const filed = await readJson(fs, manifest)
-    await writeJson(fs, manifest, { ...(isRecord(filed) ? filed : project), game })
+    const moded = await withGame(fs, manifest, project, game)
     await inBatches(filled, READ_AT_ONCE, ({ scene, played }) =>
       rewrite(fs, scene, withoutSame(played, game)),
     )
-    return { ...project, game }
+    return moded
   } catch (error) {
-    writeLog(
-      'warning',
-      'project',
-      i18n.t('project.log.gameModeStuck', { name: project.name, error: messageOf(error) }),
-    )
-    // Whichever step it stopped at, the manifest says how the scenes are to be read; one that
-    // cannot be read back opens as it was given, without a game mode: every scene as before.
-    const filed = Project.safeParse(await orElse(readJson(fs, manifest), null))
-    return filed.success ? filed.data : project
+    // Given back without a game mode, every scene plays as before.
+    return settlementStopped(fs, manifest, project, 'project.log.gameModeStuck', error)
   }
 }
 
@@ -68,9 +59,7 @@ export async function settleGameMode(
  * out. One it cannot read keeps its file untouched: opening it says why.
  */
 async function scenesOf(fs: FileSystem): Promise<Scene[]> {
-  const files = await walkFiles(fs, '', folder => !folder.name.startsWith('.'))
-  const paths = files.map(file => file.path).filter(path => assetKindOf(path) === 'level')
-  const read = await inBatches(paths, READ_AT_ONCE, async path => {
+  const read = await inBatches(await scenePathsIn(fs), READ_AT_ONCE, async path => {
     const file = await orElse(readJson(fs, path), null)
     // As this version reads it: a scene of before the character's fields holds them by name.
     const raw = upgradedLevel(file)

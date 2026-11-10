@@ -1,8 +1,10 @@
 import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { AssetChoice } from '@/components/AssetField/assetChoice'
 import { useViewportClips } from '@/features/animation/viewportClips'
 import { useMotionList } from '@/features/character/motionLibrary'
-import { motionNameOf } from '@/runtime/animation/motionPath'
+import { KIND_ICON } from '@/features/content/kindStyle'
+import { isMotionPath, motionNameOf } from '@/runtime/animation/motionPath'
 
 /** A clip a section may play, as a menu or a field offers it. */
 export type SectionClipChoice = { clip: string; label: string; hint: string }
@@ -14,6 +16,22 @@ export type MotionChoices = {
 }
 
 const NO_CLIPS: readonly string[] = []
+
+/**
+ * A clip as an asset field offers it: a project's motion by its file, which the field draws, shows
+ * and opens as one; a model's own clip or the library's by its name.
+ */
+export const clipChoiceOf = (
+  clip: string,
+  name: string,
+  more: Pick<AssetChoice, 'group' | 'hint'> = {},
+): AssetChoice => ({
+  id: clip,
+  name,
+  file: isMotionPath(clip),
+  icon: KIND_ICON.animationGraph,
+  ...more,
+})
 
 /**
  * What a model can play, from three sources: its own clips (`own`, by name, kept by the caller),

@@ -66,4 +66,16 @@ describe('the head a seated camera hangs from', () => {
     const group = node('Group', Object.assign(node('Model', node('Root')), { animations: [] }))
     expect(createHeadMount(testEngine, [group])(ahead)).toEqual(ahead)
   })
+
+  it('waits, frame after frame, for a body still loading: its head carries the point once it lands', () => {
+    const headless = node('Group', Object.assign(node('Model', node('Root')), { animations: [] }))
+    const { group, model, hips } = body()
+    const mount = createHeadMount(testEngine, [headless, group])
+    expect(mount(ahead)).toEqual(ahead)
+    expect(mount(ahead)).toEqual(ahead)
+    group.add(model)
+    mount(ahead)
+    hips.position.set(0, 1.2, 0)
+    close(mount(ahead), [0, 1.8, -0.3])
+  })
 })

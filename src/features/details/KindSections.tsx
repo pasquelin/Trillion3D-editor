@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { AssetType } from '@shared/domain/asset'
+import { MODELS, PAWNS } from '@shared/domain/asset'
 import { AssetField } from '@/components/AssetField/AssetField'
 import { COMPILED_MODELS } from '@/hooks/useProjectAssets'
 import { gameModeOf } from '@/model/gameMode'
@@ -319,8 +319,6 @@ function TriggerSection({ actor }: { actor: ActorOf<'trigger'> }) {
   )
 }
 
-const MODELS: readonly AssetType[] = ['model']
-
 /** A compiled model: the manifest it draws, picked as the model it stands for. */
 function ModelSection({ actor }: { actor: ActorOf<'model'> }) {
   const { t } = useTranslation()
@@ -541,11 +539,9 @@ function PlayerStartSection({ actor }: { actor: ActorOf<'playerStart'> }) {
   )
 }
 
-const PAWNS: readonly AssetType[] = ['pawn']
-
 /**
  * What the game spawns at a start: the pawn the scene plays (its own, else its project's), its
- * tab a click away — the start is a mark only, its body and camera are the pawn's.
+ * tab a click away (`files.open`) — the start is a mark only, its body and camera are the pawn's.
  */
 function StartPawnRow() {
   const { t } = useTranslation()
@@ -562,15 +558,6 @@ function StartPawnRow() {
       value={held}
       accepts={PAWNS}
       emptyLabel={t('inspector.startPawnNone')}
-      open={
-        held
-          ? {
-              label: t('assets.field.open'),
-              hint: t('assets.field.openHint'),
-              run: () => act('pawn.open', { path: held }, 'ui'),
-            }
-          : undefined
-      }
     />
   )
 }

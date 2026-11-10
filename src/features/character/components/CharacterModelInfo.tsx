@@ -4,7 +4,6 @@ import { AssetField } from '@/components/AssetField/AssetField'
 import { PropertyRow } from '@/components/PropertyRow'
 import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
-import { act } from '@/core/actions/registry'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { formatDecimal } from '@/helpers/format'
 import { useBytes } from '@/hooks/useBytes'
@@ -51,8 +50,8 @@ const REFUSED: Record<ModelImageRefusal, string> = {
 
 /**
  * One texture of the model, on the editor's one asset field, shown and never swapped: what reads
- * it, its picture and name; opened, the image editor paints it, saved into the source and the model
- * compiled again. Greyed, the tooltip says why it cannot be painted: no glTF source, a source
+ * it, its picture and name; opened (`files.open`), the image editor paints it, saved into the
+ * source and the model compiled again. Greyed, the tooltip says why it cannot be painted: no glTF source, a source
  * changed since the compile, a picture the image editor cannot paint or write back.
  */
 function TextureField(props: {
@@ -86,7 +85,6 @@ function TextureField(props: {
         label: t('character.info.editImage'),
         hint: t('character.info.editImageHint'),
         refusal: reason ?? undefined,
-        run: () => source && act('image.open', { path: source.path }),
       }}
     />
   )

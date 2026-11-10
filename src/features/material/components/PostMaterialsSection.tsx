@@ -9,7 +9,7 @@ import { mountedAssetPicker } from '@/features/shell/assetPicker'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import type { PostSettings } from '@/model/level'
 import { useLevelStore } from '@/stores/level'
-import { WEARABLE } from '../useMaterialTypes'
+import { useMaterialFiles, WEARABLE } from '../useMaterialTypes'
 import { MaterialFileField } from './MaterialFileField'
 
 type PostMaterial = NonNullable<PostSettings['materials']>[number]
@@ -28,17 +28,17 @@ export function PostMaterialsSection() {
     act('material.setPostMaterials', { materials: next }, 'ui')
   const change = (at: number, patch: Partial<PostMaterial>) =>
     write(materials.map((one, i) => (i === at ? { ...one, ...patch } : one)))
+  // A post-process draws a material or an instance: never a function.
+  const { files } = useMaterialFiles(WEARABLE)
 
   const add = () => {
     const picker = mountedAssetPicker()
     if (!picker) return
-    void picker({
-      accepts: ['material'],
-      label: t('material.postMaterial'),
-      materialTypes: WEARABLE,
-    }).then(path => {
-      if (path !== null) write([...materials, { path, weight: 1 }])
-    })
+    void picker({ accepts: ['material'], label: t('material.postMaterial'), paths: files }).then(
+      path => {
+        if (path !== null) write([...materials, { path, weight: 1 }])
+      },
+    )
   }
 
   return (

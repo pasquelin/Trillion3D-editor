@@ -1,15 +1,18 @@
 import { useMemo, useState } from 'react'
+import { isUnder } from '@shared/domain/folder'
 import { orElse } from '@shared/promises'
 import type { AssetType } from '@shared/domain/asset'
-import { useContentStore } from '@/features/content/contentStore'
+import { cachedOn } from '@/engines/core/cachedOn'
 import { useFilesSettled } from '@/hooks/useFilesSettled'
 import { ofKinds, type AssetListing } from '@/hooks/useProjectAssets'
 import { useProjectPaths } from '@/hooks/useProjectPaths'
 import { isCompiledManifest, modelFolderOfManifest } from '@/model/compiledModel'
-import { assetBytes, assetOf, projectAssetsNow } from '@/project/references'
+import { projectFiles } from '@/project/untilFilesChange'
+import type { FileEntry } from '@/vfs/types'
 import { fileChoiceOf, type AssetChoice } from './assetChoice'
 
 const NOTHING: readonly string[] = []
+const NO_EXTRAS: readonly AssetChoice[] = []
 
 type AssetChoicesInput = {
   accepts: readonly AssetType[]
@@ -24,63 +27,109 @@ type AssetChoicesInput = {
   value: string | null
 }
 
-/**
- * What a field offers, from the project's one listing (`useProjectPaths`, shared by every field of
- * the same kinds and filtered once per change): its choices, the one it holds, and the files alone
- * for the picker window. The file held stays offered, even one the field would leave out: what is
- * to change is seen.
- */
-export function useAssetChoices({
-  accepts,
-  only,
-  files,
-  extras,
-  without = NOTHING,
-  value,
-}: AssetChoicesInput) {
-  const listing = only ?? ofKinds(accepts)
-  const indexed = useProjectPaths(listing.keep, listing.key)
-  const listed = files ?? indexed
-  const offered = useMemo(
-    () =>
-      without.length ? listed.filter(path => path === value || !without.includes(path)) : listed,
-    [listed, value, without],
-  )
-  const choices = useMemo(
-    () => [...(extras ?? []), ...offered.map(fileChoiceOf)],
-    [extras, offered],
-  )
-  const byId = useMemo(() => new Map(choices.map(choice => [choice.id, choice])), [choices])
-  // The files alone, the host's own among its choices included: what the picker window shows.
-  const paths = useMemo(
-    () => choices.flatMap(choice => (choice.file ? [choice.id] : [])),
-    [choices],
-  )
-  const held = value === null ? undefined : byId.get(value)
-  return { choices, byId, held, paths }
+/** What a field's list offers: its choices, each by its id, and the files alone for the window. */
+export type AssetOffer = {
+  choices: readonly AssetChoice[]
+  byId: ReadonlyMap<string, AssetChoice>
+  paths: readonly string[]
 }
 
+const offerOf = (choices: readonly AssetChoice[]): AssetOffer => ({
+  choices,
+  byId: new Map(choices.map(choice => [choice.id, choice])),
+  paths: choices.flatMap(choice => (choice.file ? [choice.id] : [])),
+})
+
+/** What a closed field reads of a listing, once for every field showing it: its paths as a set,
+ *  and each compiled model's manifest by its folder — what a Content Browser pick of a model is. */
+type Listed = { has: ReadonlySet<string>; manifests: ReadonlyMap<string, string> }
+
+const derived = new WeakMap<readonly string[], Listed>()
+/** A listing's whole offer, built the first time a field showing it opens its list. */
+const listedOffers = new WeakMap<readonly string[], AssetOffer>()
+
+const listedOf = (listed: readonly string[]): Listed =>
+  cachedOn(derived, listed, () => ({
+    has: new Set(listed),
+    manifests: new Map(
+      listed.flatMap(path =>
+        isCompiledManifest(path) ? [[modelFolderOfManifest(path), path]] : [],
+      ),
+    ),
+  }))
+
 /**
- * The file picked in the Content Browser, as this field would hold it: a compiled model picked as
- * its folder is held by its manifest. Undefined when nothing is picked; null when what is picked
- * is not something the field offers.
+ * What a field offers, from the project's one listing (`useProjectPaths`, shared by every field of
+ * the same kinds and filtered once per change), or the host's own files — no listing read then.
+ * Closed, a field names what it holds from its value alone; its whole list is built when it opens
+ * (`open`), and kept per listing where the host adds nothing to it. The file held stays offered,
+ * even one the field would leave out: what is to change is seen.
  */
-export function usePickedInBrowser(
-  byId: ReadonlyMap<string, AssetChoice>,
-): string | null | undefined {
-  const picked = useContentStore(state => state.selection.at(-1))
-  return useMemo(() => {
-    if (picked === undefined) return undefined
-    if (byId.get(picked)?.file) return picked
-    for (const choice of byId.values())
-      if (
-        choice.file &&
-        isCompiledManifest(choice.id) &&
-        modelFolderOfManifest(choice.id) === picked
-      )
-        return choice.id
-    return null
-  }, [byId, picked])
+export function useAssetChoices(
+  { accepts, only, files, extras = NO_EXTRAS, without = NOTHING, value }: AssetChoicesInput,
+  open: boolean,
+) {
+  const listing = only ?? ofKinds(accepts)
+  const indexed = useProjectPaths(files ? null : listing.keep, listing.key)
+  const listed = files ?? indexed
+  const { has, manifests } = listedOf(listed)
+
+  /** Whether the file `path` is one the field offers: a drop, a Content Browser pick. */
+  const offers = (path: string): boolean =>
+    (has.has(path) && (path === value || !without.includes(path))) ||
+    extras.some(extra => extra.file && extra.id === path)
+
+  const held = useMemo(() => {
+    if (value === null) return undefined
+    // A file of the listing wins over a choice of the same id, as the list's own index has it.
+    return has.has(value) ? fileChoiceOf(value) : extras.find(extra => extra.id === value)
+  }, [extras, has, value])
+
+  const offerNow = (): AssetOffer => {
+    if (extras.length === 0 && without.length === 0)
+      return cachedOn(listedOffers, listed, () => offerOf(listed.map(fileChoiceOf)))
+    const kept = without.length
+      ? listed.filter(path => path === value || !without.includes(path))
+      : listed
+    return offerOf([...extras, ...kept.map(fileChoiceOf)])
+  }
+  // Built while the list is open alone, kept while what it reads holds; the window's press builds
+  // its own (`offerNow`).
+  const offer = useMemo(() => (open ? offerNow() : null), [open, extras, listed, value, without])
+
+  /**
+   * What the field would hold of a Content Browser pick: the file itself, or the manifest of the
+   * compiled model picked as its folder; null when it offers neither.
+   */
+  const takenOf = (picked: string): string | null => {
+    if (offers(picked)) return picked
+    const manifest =
+      manifests.get(picked) ??
+      extras.find(
+        extra =>
+          extra.file && isCompiledManifest(extra.id) && modelFolderOfManifest(extra.id) === picked,
+      )?.id
+    return manifest !== undefined && offers(manifest) ? manifest : null
+  }
+
+  return { held, offer, offerNow, offers, takenOf }
+}
+
+/** A listing's files by path: one lookup per field rather than a walk. */
+const sizesOf = new WeakMap<readonly FileEntry[], ReadonlyMap<string, number>>()
+
+/** An asset's weight on disk in a listing: a file's own, a compiled model's whole folder's. */
+function bytesIn(files: readonly FileEntry[], path: string): number {
+  if (!isCompiledManifest(path))
+    return (
+      cachedOn(sizesOf, files, () => new Map(files.map(file => [file.path, file.size]))).get(
+        path,
+      ) ?? 0
+    )
+  const folder = modelFolderOfManifest(path)
+  let total = 0
+  for (const file of files) if (isUnder(file.path, folder)) total += file.size
+  return total
 }
 
 /** An asset's weight on disk — a model's whole folder — read again when the files settle. */
@@ -89,9 +138,8 @@ export function useAssetBytes(path: string | null): number {
   useFilesSettled(
     async (fs, alive) => {
       if (!path) return setBytes(0)
-      const assets = await orElse(projectAssetsNow(fs), null)
-      const asset = assets && assetOf(assets, path)
-      if (alive()) setBytes(assets && asset ? assetBytes(assets, asset) : 0)
+      const files = await orElse(projectFiles(fs), null)
+      if (alive()) setBytes(files ? bytesIn(files, path) : 0)
     },
     [path],
   )

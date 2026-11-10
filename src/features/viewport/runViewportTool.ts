@@ -3,9 +3,10 @@ import { currentNavigation } from '@/engine/navigation'
 import { rememberPlaced } from '@/features/place/placeItems'
 import { runCommand } from '@/features/shell/commandRunner'
 import { useEditorStore } from '@/stores/editor'
+import { editsModelFile, useLevelStore } from '@/stores/level'
 import { landscapeToolOf } from './landscapeTools'
 import { FOLIAGE_ACTS, foliageToolOf, isFoliageAct } from './foliageTools'
-import { addedItem, VIEWPORT_TOOLS } from './viewportTools'
+import { addableItems, addedItem, VIEWPORT_TOOLS } from './viewportTools'
 import { DisplayMode } from './displayModes'
 
 /**
@@ -33,6 +34,9 @@ export function runViewportTool(id: string): void {
     if (foliageTool) return act('foliage.setTool', { tool: foliageTool }, 'ui')
     if (isFoliageAct(id)) return act(FOLIAGE_ACTS[id].action, FOLIAGE_ACTS[id].input, 'ui')
   }
+  // An add button left with a single row by the document edited adds it (`deriveViewportTools`).
+  const sole = addableItems(id, editsModelFile(useLevelStore.getState()))
+  if (sole.length === 1 && sole[0]) return runViewportMode(id, sole[0].key)
   if (ARMS.has(id)) currentNavigation()?.setNavigating(false)
   // The display button's click is the next way of drawing, which is `scene.display`'s; its rows
   // are the flyout's (`runViewportMode`).

@@ -1,9 +1,8 @@
-import { mdiImagePlusOutline } from '@mdi/js'
 import { memo, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DropAimContext } from '@/components/AssetDropTarget'
 import { AssetField } from '@/components/AssetField/AssetField'
-import { landMade } from '@/components/AssetField/assetLanding'
+import { newPicturePress } from '@/components/AssetField/assetLanding'
 import { PropertySection } from '@/components/PropertySection'
 import { act } from '@/core/actions/registry'
 import { HINT_LEFT } from '@/helpers/tooltip'
@@ -44,13 +43,12 @@ export const SkyboxDetailsSource = memo(function SkyboxDetailsSource({
         value={source}
         onChange={place}
         create={[
-          {
-            label: t('skybox.newSource'),
-            hint: t('skybox.newSourceHint'),
-            icon: mdiImagePlusOutline,
-            run: () =>
-              void landMade(aimAt, 'image.create', { name: label, template: 'sky' }, place),
-          },
+          newPicturePress(
+            { label: t('skybox.newSource'), hint: t('skybox.newSourceHint') },
+            aimAt,
+            { name: label, template: 'sky' },
+            place,
+          ),
         ]}
       />
     </PropertySection>

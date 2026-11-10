@@ -8,8 +8,7 @@ import {
 } from '@/engine/engineSettings'
 import { sameValues } from '@/helpers/objects'
 import type { Level } from '@/model/level'
-import { PawnFile, spawnedPawnFile, withPawnAt } from '@/model/pawn'
-import { playerStartOf } from '@/model/playerStart'
+import { parsedPawn, pawnSpawnOf, withPawnAt } from '@/model/pawn'
 import { documentStemOf } from '@/model/project'
 import type { GameHandle, GameOptions } from './contract'
 import { createGameData, loadGameData, NO_GAME_DATA } from './gameData'
@@ -147,12 +146,11 @@ export function createGame(options: GameOptions): RunningGame {
    * pawn file its game mode names. One missing or unreadable leaves the start alone, said so.
    */
   const withPawn = async (level: PlayedLevel): Promise<PlayedLevel> => {
-    const pawn = spawnedPawnFile(level.settings.player)
-    const start = playerStartOf(level)
-    if (!pawn || !start) return level
-    const read = PawnFile.safeParse(await orElse(options.assets.read(pawn), null))
-    if (read.success) return withPawnAt(level, read.data, start.id)
-    warn(`The pawn ${pawn} is not in the game, or is no pawn: the Player Start plays alone`)
+    const spawn = pawnSpawnOf(level, level.settings.player)
+    if (!spawn) return level
+    const pawn = parsedPawn(await orElse(options.assets.read(spawn.path), null))
+    if (pawn) return withPawnAt(level, pawn, spawn.startId)
+    warn(`The pawn ${spawn.path} is not in the game, or is no pawn: the Player Start plays alone`)
     return level
   }
 

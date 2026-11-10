@@ -561,14 +561,11 @@
         "camera": "Câmera",
         "collision": "Colisão",
         "cameraSettings": "Configurações da câmera",
-        "lag": "Atraso"
+        "lag": "Atraso",
+        "other": "Outros"
       },
       "fields": {
-        "armLength": "Comprimento do braço (m)",
-        "armOffset": "Deslocamento da ponta (m)",
         "armTargetOffset": "Deslocamento do alvo (m)",
-        "armCollision": "Testar colisão",
-        "armProbeRadius": "Tamanho da sonda (m)",
         "armProbeChannel": "Canal da sonda",
         "armObstacle": "Contra um obstáculo",
         "armFollowsLook": "Seguir a rotação do jogador",
@@ -576,8 +573,6 @@
         "armInheritYaw": "Herdar a guinada",
         "armInheritRoll": "Herdar a rolagem",
         "armLag": "Atraso da câmera",
-        "armLagSpeed": "Velocidade do atraso (/s)",
-        "armLagMaxDistance": "Distância máx. do atraso (m)",
         "armRotationLag": "Atraso de rotação",
         "armRotationLagSpeed": "Velocidade do atraso de rotação (/s)",
         "armLagSubstepping": "Subpassos do atraso",
@@ -585,11 +580,7 @@
         "armDrawLagMarkers": "Mostrar marcadores de atraso"
       },
       "hints": {
-        "armLength": "Até onde a câmera fica atrás do ponto em torno do qual o braço gira. 0 a coloca nesse ponto, como numa visão em primeira pessoa.",
-        "armOffset": "Move a ponta do braço, onde a câmera fica pendurada, no referencial do braço: X para o lado (visão por cima do ombro), Y para cima, Z para a frente ou para trás.",
         "armTargetOffset": "Move o ponto que o braço olha, no mundo, sem girar com ele: mirar acima da cabeça sem mover o pivô.",
-        "armCollision": "Encurta o braço quando uma parede ou um poste passa entre o personagem e a câmera, para que ela não atravesse.",
-        "armProbeRadius": "O tamanho da esfera que o braço desliza em direção à câmera para achar obstáculos: a que distância de uma parede a câmera para.",
         "armProbeChannel": "Quais objetos a sonda do braço vê como obstáculos, por canal de colisão.",
         "armObstacle": "O que a câmera faz quando uma parede ou um poste passa entre ela e o personagem. “Encurtar o braço”: o braço recolhe para que a câmera passe na frente do obstáculo, o que o motor faz. “Bloquear a câmera”: a câmera é uma esfera que para contra o obstáculo e desliza ao longo dele, mantendo o braço o seu comprimento.",
         "armFollowsLook": "O braço gira com o olhar do jogador (mouse, analógico direito). O motor sempre faz isso.",
@@ -597,8 +588,6 @@
         "armInheritYaw": "O braço gira para a esquerda e para a direita com o olhar. O motor sempre faz isso.",
         "armInheritRoll": "O braço se inclina para o lado com o olhar. O motor nunca inclina o braço.",
         "armLag": "A câmera alcança o personagem com um leve atraso em vez de segui-lo milimetricamente: os solavancos da caminhada são suavizados.",
-        "armLagSpeed": "Com que velocidade a câmera alcança o personagem, por segundo: quanto maior, mais ela gruda. 10 dá um atraso suave.",
-        "armLagMaxDistance": "A maior distância que a câmera pode ficar para trás do personagem. 0: sem limite.",
         "armRotationLag": "A câmera também alcança as curvas com um atraso, em vez de girar de uma vez com o olhar.",
         "armRotationLagSpeed": "Com que velocidade a câmera alcança uma rotação, por segundo.",
         "armLagSubstepping": "Calcula o atraso em pequenos passos quando um quadro dura muito, para que ele seja o mesmo em taxas de quadros baixas e altas.",
@@ -618,15 +607,8 @@
     },
     "bodyCapsule": {
       "categories": {
-        "shape": "Forma"
-      },
-      "fields": {
-        "capsuleHeight": "Altura (m)",
-        "capsuleRadius": "Raio (m)"
-      },
-      "hints": {
-        "capsuleHeight": "A altura do corpo que toca o cenário, dos pés ao topo: os tetos sob os quais ele passa. O corpo se apoia nos pés do peão; coloque a cápsula na metade da altura para que o seu desenho o cubra.",
-        "capsuleRadius": "O raio do corpo que toca o cenário: as passagens por onde ele cabe e a distância que mantém das paredes."
+        "shape": "Forma",
+        "other": "Outros"
       }
     },
     "vehicleParts": {

@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { create } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import { orElse } from '@shared/promises'
+import { useProjectAssets } from '@/hooks/useProjectAssets'
 import type { MaterialAsset } from '@/model/materialAsset'
 import { fileRevision, onFileChange, onProjectChange, readStart } from '@/stores/project'
 import { materialDocuments } from './materialDocuments'
@@ -88,4 +89,33 @@ export function useOfMaterialTypes<T extends { id: string }>(
       reading: paths.some((_, at) => held[at] === undefined && !unread[at]),
     }
   }, [options, types, paths, held, unread])
+}
+
+type MaterialFiles = {
+  /** The files offered, in the project's order. */
+  files: readonly string[]
+  /** Every file is read and none but `without` holds what is taken: a slot says so. */
+  none: boolean
+}
+
+/**
+ * The project's material files holding one of `takes` (`useOfMaterialTypes`) — what a slot lists,
+ * offers in the picker window and lets its action take — `without` left out, and the file `held`
+ * kept whatever it holds: « not found » of a file that is there would be false.
+ */
+export function useMaterialFiles(
+  takes: readonly MaterialType[],
+  { without, held = null }: { without?: string; held?: string | null } = {},
+): MaterialFiles {
+  const listed = useProjectAssets('material')
+  const options = useMemo(() => listed.map(id => ({ id })), [listed])
+  const { kept, reading } = useOfMaterialTypes(options, takes)
+  // Kept while the list and the value hold: Details redraws on every frame a drag emits.
+  return useMemo(() => {
+    const taken = new Set(kept.map(option => option.id))
+    return {
+      files: listed.filter(path => path === held || (path !== without && taken.has(path))),
+      none: !reading && [...taken].every(path => path === without),
+    }
+  }, [held, kept, listed, reading, without])
 }

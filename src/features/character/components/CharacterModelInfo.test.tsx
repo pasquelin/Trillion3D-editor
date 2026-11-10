@@ -138,7 +138,8 @@ describe('what a model is made of, in its Details', () => {
 
     await userEvent.dblClick(picture)
 
-    expect(act).toHaveBeenCalledWith('image.open', { path: 'Models/Crate.glb#images/3.png' })
+    // Through `files.open`, which hands an image inside a model to the image editor.
+    expect(act).toHaveBeenCalledWith('files.open', { path: 'Models/Crate.glb#images/3.png' }, 'ui')
   })
 
   it('greys the edit, saying why: no glTF source, a source changed since, or a picture it cannot paint', async () => {

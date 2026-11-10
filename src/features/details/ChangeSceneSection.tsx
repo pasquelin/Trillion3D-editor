@@ -4,7 +4,7 @@ import { orElse } from '@shared/promises'
 import { useTranslation } from 'react-i18next'
 import { isAtOrUnder } from '@shared/domain/folder'
 import { isRecord } from '@shared/guards'
-import type { AssetType } from '@shared/domain/asset'
+import { SCENES } from '@shared/domain/asset'
 import { AssetField } from '@/components/AssetField/AssetField'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
@@ -15,8 +15,6 @@ import type { ActorOf } from '@/model/level'
 import { scenePathOf, useLevelStore } from '@/stores/level'
 import { readJson } from '@/vfs/types'
 import { sameFieldValue, useKindPeers, usePatch } from './detailsTargets'
-
-const SCENES: readonly AssetType[] = ['level']
 
 /** The arrival choice that stands for the start the scene names, else its first. */
 const NAMED_START = ''

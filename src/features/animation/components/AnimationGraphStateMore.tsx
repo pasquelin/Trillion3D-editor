@@ -21,7 +21,7 @@ import {
   type AnimationState,
 } from '@shared/domain/animationGraph'
 import { withItemAt } from '@shared/collections'
-import type { AssetType } from '@shared/domain/asset'
+import { MODELS } from '@shared/domain/asset'
 import { CLIP_SOURCES, type ClipSource } from '@shared/domain/sceneModel'
 import { NotifyRows } from './NotifyRows'
 
@@ -70,7 +70,6 @@ function withSecond(
 
 /** A motion file of the project: a glTF the animator reads its clips from. */
 const MOTIONS: AssetListing = { key: 'motions', keep: isMotionPath }
-const MOTION_KINDS: readonly AssetType[] = ['model']
 
 /**
  * A sample's clip of `kind` named `name`. A motion file is named by its project path, which is
@@ -195,7 +194,7 @@ export function AnimationGraphStateMore({ numbers, state, onChange }: Props) {
                     label={t('inspector.clip')}
                     hint={HINT_LEFT(t('character.graph.sampleClipHint'))}
                     value={sample.source.assetId || null}
-                    accepts={MOTION_KINDS}
+                    accepts={MODELS}
                     only={MOTIONS}
                     onChange={path => patch({ source: clipSource('asset', path ?? '') })}
                     scId={`animationGraph.state.${state.id}.samples.${at}.clip`}

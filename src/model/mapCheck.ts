@@ -4,7 +4,8 @@ import { isPathLike } from '@/project/storedPaths'
 import { isCompiledManifest } from './compiledModel'
 import { actorById } from './hierarchy'
 import { isMaterialPath } from './materialAsset'
-import { characterNumber, type Actor, type ActorOf, type Level } from './level'
+import type { Actor, ActorOf, Level } from './level'
+import { capsuleSizeOf, type CapsuleSize } from './pawnParts'
 import { worldTransformOf } from './playerGround'
 
 /**
@@ -80,10 +81,9 @@ export type MapCheckFacts = {
   files: ReadonlySet<string>
   /** The paths each material file worn by the scene cites, by the material's path. */
   materials: ReadonlyMap<string, readonly string[]>
+  /** The capsule of the pawn the scene spawns (`capsuleSizeOf`); the engine's when none is read. */
+  capsule?: CapsuleSize
 }
-
-/** The capsule the engine gives a character when the scene sets none (`characterSettings.ts`). */
-const CAPSULE = { radius: 0.34, height: 1.76 }
 
 /**
  * A string that names a project file: a folder, a slash, a name with an extension, and no scheme
@@ -190,11 +190,11 @@ function constraintIssues(level: Level, actor: ActorOf<'constraint'>): MapCheckI
   })
 }
 
-/** Starts whose capsules cross: closer than two radii across and one height up or down. */
-function overlappingStarts(level: Level): MapCheckIssue[] {
-  const { character } = level.settings.player
-  const radius = characterNumber(character, 'capsuleRadius') ?? CAPSULE.radius
-  const height = characterNumber(character, 'capsuleHeight') ?? CAPSULE.height
+/**
+ * Starts whose capsules cross: closer than two radii across and one height up or down — the
+ * pawn's capsule, as a game mode's sizes are none the game reads.
+ */
+function overlappingStarts(level: Level, { radius, height }: CapsuleSize): MapCheckIssue[] {
   const starts = level.actors
     .filter((actor): actor is ActorOf<'playerStart'> => actor.kind === 'playerStart')
     .map(start => ({ start, at: worldTransformOf(level, start).position }))
@@ -273,7 +273,7 @@ export function mapCheck(level: Level, facts: MapCheckFacts): MapCheckIssue[] {
       // A constraint is judged by the bodies it names too, elsewhere in the level: never kept.
       ...(actor.kind === 'constraint' ? constraintIssues(level, actor) : []),
     ]),
-    ...overlappingStarts(level),
+    ...overlappingStarts(level, facts.capsule ?? capsuleSizeOf(undefined)),
     ...sceneFileIssues(level, facts),
   ]
   // Stable: an error stays where the scene puts its actor, ahead of every warning.

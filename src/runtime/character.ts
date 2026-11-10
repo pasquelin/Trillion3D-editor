@@ -22,7 +22,7 @@ import { lookOf, pawnRig } from './pawnRig'
 import type { Car } from './vehicle'
 import { startOverNothing } from '@/model/playerGround'
 import { subtreeIds } from '@/model/hierarchy'
-import { CAPSULE_FIELDS, isArmField, isPartField } from '@/model/pawnParts'
+import { fieldsWhere, isPartField, PART_TAKES } from '@/model/pawnParts'
 import { spawnedPawnOf } from '@/model/pawn'
 import { playerCameraOf, playerStartOf } from '@/model/playerStart'
 import type { PlayedLevel } from './gameSettings'
@@ -151,16 +151,13 @@ function partsOf(
 ): Parts {
   const arm = own?.parentId ? level.actors.find(actor => actor.id === own.parentId) : undefined
   const capsule = level.actors.find(actor => actor.kind === 'bodyCapsule' && under.has(actor.id))
-  const fields: CharacterFields = {}
-  if (capsule?.kind === 'bodyCapsule')
-    for (const [field, value] of Object.entries(capsule.character ?? {}))
-      if (CAPSULE_FIELDS.includes(field)) fields[field] = value
-  if (arm?.kind === 'springArm')
-    for (const [field, value] of Object.entries(arm.character ?? {}))
-      if (isArmField(field) && !SEATED_ARM_FIELDS.includes(field)) fields[field] = value
   const onArm = arm?.kind === 'springArm'
   return {
-    fields,
+    fields: {
+      ...(capsule?.kind === 'bodyCapsule' &&
+        fieldsWhere(capsule.character ?? {}, PART_TAKES.bodyCapsule)),
+      ...(onArm && fieldsWhere(arm.character ?? {}, PART_TAKES.springArm)),
+    },
     tilts: !onArm || arm.inheritPitch !== false,
     pivot: onArm ? placeOf(arm.id) : null,
   }
@@ -176,7 +173,7 @@ export const pivotHeightOf = (pivot: Vec3 | null, throughTheEyes: boolean): numb
 
 /** A game mode's character fields but those a pawn's part holds: they are the part's. */
 const withoutParts = (fields: CharacterFields): CharacterFields =>
-  Object.fromEntries(Object.entries(fields).filter(([field]) => !isPartField(field)))
+  fieldsWhere(fields, field => !isPartField(field))
 
 /** What the rig writes itself, whatever the character's fields say. */
 const RIG_OWN = new Set([...SEATED_ARM_FIELDS, 'enabled', 'autoUpdate'])
@@ -211,14 +208,14 @@ export function createPlayerRig(
       controls.warn(
         `Player Start "${start.name}" stands over nothing the physics holds: the character falls to the fall height (${level.settings.killZ} m) and starts again. Give the floor under it a body (Details > Physics > Simulation: Fixed).`,
       )
+    // The body under the start, whose head a seated camera hangs from.
+    const under = new Set(subtreeIds(level, start.id))
     // The player's own camera, under its start, else the scene's: its optics are the game's.
-    const own = playerCameraOf(level, start)
+    const own = playerCameraOf(level, under)
     const lens = own ?? shot
     if (lens) lendLens(world, lens)
     const marker = objectOf(start.id)
     const seat = seatOf(engine, marker, own ? objectOf(own.id) : null)
-    // The body under the start, whose head a seated camera hangs from.
-    const under = new Set(subtreeIds(level, start.id))
     const body = level.actors.flatMap(actor => {
       const group = actor.kind === 'model' && under.has(actor.id) ? objectOf(actor.id) : null
       return group ? [group] : []

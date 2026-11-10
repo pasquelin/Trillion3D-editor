@@ -1,12 +1,13 @@
-import { mdiFolderSearchOutline } from '@mdi/js'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { cachedOn } from '@/engines/core/cachedOn'
 import { FilePicture } from '@/features/content/FilePicture'
 import { fileInk, KIND_ICON } from '@/features/content/kindStyle'
 import { cn } from '@/helpers/cn'
 import { markScrolling, SCROLL_ROOM } from '@/helpers/scrollRoom'
 import { HINT_RIGHT } from '@/helpers/tooltip'
+import { useLatest } from '@/hooks/useLatest'
 import { useLitRow } from '@/hooks/useLitRow'
 import { useRowHeight } from '@/hooks/useRowHeight'
 import type { Level } from '@/model/level'
@@ -39,24 +40,12 @@ const SHOWN_ROWS = 10
 type Row = ListRow | { kind: 'none'; key: string }
 
 const usedOf = new WeakMap<Level, ReadonlySet<string>>()
+const NOTHING_USED: ReadonlySet<string> = new Set()
 
 /** Every string the open scene stores, read once per version of it: the files it already uses. */
 function useUsedInScene(): ReadonlySet<string> {
   const level = useLevelStore(state => state.level)
-  return useMemo(() => {
-    if (!level) return new Set<string>()
-    const known = usedOf.get(level)
-    if (known) return known
-    const used = new Set(jsonStrings(level))
-    usedOf.set(level, used)
-    return used
-  }, [level])
-}
-
-/** What a row says of what it stands for: a file's path and kind, a choice's own words. */
-function tipOf(choice: AssetChoice, kindWord: (path: string) => string): string {
-  if (!choice.file) return choice.hint ?? choice.name
-  return `${shownPathOf(choice.id)} · ${kindWord(choice.id)}`
+  return level ? cachedOn(usedOf, level, () => new Set(jsonStrings(level))) : NOTHING_USED
 }
 
 type ChoiceRowProps = {
@@ -64,22 +53,27 @@ type ChoiceRowProps = {
   look: AssetLook
   lit: boolean
   checked: boolean
-  tip: string
   onPick: (id: string) => void
   onHover: (id: string) => void
 }
 
-/** One choice: the shared menu row, with its file's picture or its kind's glyph. */
+/**
+ * One choice: the shared menu row, with its file's picture or its kind's glyph, its tooltip what
+ * it stands for — a file's path and kind, a choice's own words.
+ */
 const ChoiceRow = memo(function ChoiceRow({
   choice,
   look,
   lit,
   checked,
-  tip,
   onPick,
   onHover,
 }: ChoiceRowProps) {
+  const { t } = useTranslation()
   const kind = choice.file ? assetKindOf(choice.id) : null
+  const tip = kind
+    ? `${shownPathOf(choice.id)} · ${t(`content.kinds.${kind}`)}`
+    : (choice.hint ?? choice.name)
   const pictured = look === 'preview' && choice.file
   return (
     // The shared row takes no pointer handler: the move that lights it is read around it.
@@ -99,7 +93,7 @@ const ChoiceRow = memo(function ChoiceRow({
   )
 })
 
-export type AssetFieldListProps = {
+type AssetFieldListProps = {
   anchor: HTMLElement
   /** The field's name: what the list is for. */
   label: string
@@ -169,7 +163,6 @@ export function AssetFieldList({
     const start = held ?? NONE_KEY
     if (!searching && listed.includes(start)) light(start)
   }, [light])
-  const kindWord = (path: string) => t(`content.kinds.${assetKindOf(path)}`)
 
   const box = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
@@ -180,7 +173,8 @@ export function AssetFieldList({
     estimateSize: () => rowPixels,
     overscan: 8,
   })
-  const litIndex = rows.findIndex(row => row.key === lit.chosen)
+  const indexOf = useMemo(() => new Map(rows.map((row, index) => [row.key, index])), [rows])
+  const litIndex = (lit.chosen === undefined ? undefined : indexOf.get(lit.chosen)) ?? -1
   useEffect(() => {
     if (litIndex >= 0) virtualizer.scrollToIndex(litIndex, { align: 'auto' })
   }, [litIndex, virtualizer])
@@ -191,8 +185,10 @@ export function AssetFieldList({
   // Opened to be typed into: the search takes the keys at once.
   useEffect(() => box.current?.querySelector('input')?.focus(), [])
 
-  const pick = (key: string) => onPick(key === NONE_KEY ? null : key)
-  const foot = [...create, ...(browse ? [{ ...browse, icon: mdiFolderSearchOutline }] : [])]
+  // One function for every row while the list is open: the rows are kept while theirs hold.
+  const picked = useLatest(onPick)
+  const pick = useCallback((key: string) => picked.current(key === NONE_KEY ? null : key), [picked])
+  const foot = browse ? [...create, browse] : create
 
   return (
     <Flyout anchor={anchor} placement="under" onDismiss={onClose}>
@@ -260,7 +256,6 @@ export function AssetFieldList({
                         look={look}
                         lit={lit.chosen === row.key}
                         checked={row.key === value}
-                        tip={tipOf(row.choice, kindWord)}
                         onPick={pick}
                         onHover={light}
                       />

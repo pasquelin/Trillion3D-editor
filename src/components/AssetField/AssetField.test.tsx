@@ -32,6 +32,8 @@ vi.mock('@/core/actions/registry', async importOriginal => ({
 
 /** What the drag carries — the project file itself. */
 const DROPPED: Asset = { id: 'Images/moss.png', name: 'moss.png', type: 'texture' }
+/** The files of a field that offers the one dropped. */
+const WITH_DROPPED = [...FILES, DROPPED.id]
 
 function dragging(type: AssetType): DataTransfer {
   const dataTransfer = dragTransfer()
@@ -248,6 +250,17 @@ describe('the buttons of the asset field', () => {
     expect(onChange).toHaveBeenCalledWith('Images/Rust.png')
   })
 
+  // The Content Browser shows a compiled model as its folder; a scene names its manifest.
+  it('takes a compiled model picked as its folder by its manifest', async () => {
+    const manifest = 'Models/Hero/native/full/manifest.json'
+    const { onChange } = renderField({ value: null, accepts: ['model'], files: [manifest] })
+    act(() => useContentStore.setState({ selection: ['Models/Hero'] }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Utiliser la sélection' }))
+
+    expect(onChange).toHaveBeenCalledWith(manifest)
+  })
+
   it('greys taking a pick it does not take, saying why', () => {
     renderField({ value: null })
     act(() => useContentStore.setState({ selection: ['Scripts/Spin.ts'] }))
@@ -280,6 +293,30 @@ describe('the buttons of the asset field', () => {
     ).toHaveAttribute('aria-disabled', 'true')
   })
 
+  // A picture inside a model: no file of the project, shown nowhere, opened all the same.
+  it('opens a choice of no file that opens, through files.open', async () => {
+    const image = 'Models/Car.glb#images/2.png'
+    renderField({
+      value: image,
+      extras: [{ id: image, name: 'Car.glb › 2', file: false, opens: true }],
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ouvrir' }))
+
+    expect(acted).toHaveBeenCalledWith('files.open', { path: image }, 'ui')
+    expect(
+      screen.getByRole('button', { name: 'Montrer dans le Navigateur de contenu' }),
+    ).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('opens through files.open under its host’s words, where its host gives no way', async () => {
+    renderField({ value: 'Images/Rust.png', open: { label: 'Peindre', hint: 'Ouvre l’image' } })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Peindre' }))
+
+    expect(acted).toHaveBeenCalledWith('files.open', { path: 'Images/Rust.png' }, 'ui')
+  })
+
   it('makes a new file for itself from the foot of its list', async () => {
     const run = vi.fn()
     const { box } = renderField({
@@ -305,11 +342,22 @@ describe('the buttons of the asset field', () => {
 
 describe('a drop on the asset field', () => {
   it('takes an asset dragged onto the row', async () => {
-    const { container, onChange } = renderField({ value: null })
+    const { container, onChange } = renderField({ value: null, files: WITH_DROPPED })
 
     fireEvent.drop(container.firstElementChild as Element, { dataTransfer: dragging('texture') })
 
     await waitFor(() => expect(onChange).toHaveBeenCalledWith(DROPPED.id))
+  })
+
+  // A host listing its own files — a material type, a section's clips — offers those alone.
+  it('takes no file its host does not offer', async () => {
+    const { container, onChange } = renderField({ value: null })
+
+    fireEvent.drop(container.firstElementChild as Element, { dataTransfer: dragging('texture') })
+    // The drop lands once its asset is read: given the time the one taken above lands in.
+    await new Promise(resolve => setTimeout(resolve, 20))
+
+    expect(onChange).not.toHaveBeenCalled()
   })
 
   // A field that only shows what it holds — one picture of a model — is no target, and no list.
@@ -352,7 +400,7 @@ describe('the asset field waiting on something else', () => {
     expect(refused.onChange).not.toHaveBeenCalled()
     refused.unmount()
 
-    const taken = renderField({ value: 'Images/Rust.png' })
+    const taken = renderField({ value: 'Images/Rust.png', files: WITH_DROPPED })
     fireEvent.drop(taken.box, { dataTransfer: kindless() })
     await waitFor(() => expect(taken.onChange).toHaveBeenCalledWith(DROPPED.id))
   })

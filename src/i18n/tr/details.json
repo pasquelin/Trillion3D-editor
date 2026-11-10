@@ -561,14 +561,11 @@
         "camera": "Kamera",
         "collision": "Çarpışma",
         "cameraSettings": "Kamera ayarları",
-        "lag": "Gecikme"
+        "lag": "Gecikme",
+        "other": "Diğer"
       },
       "fields": {
-        "armLength": "Kol uzunluğu (m)",
-        "armOffset": "Uç ofseti (m)",
         "armTargetOffset": "Hedef ofseti (m)",
-        "armCollision": "Çarpışma testi yap",
-        "armProbeRadius": "Sonda boyutu (m)",
         "armProbeChannel": "Sonda kanalı",
         "armObstacle": "Bir engele karşı",
         "armFollowsLook": "Oyuncunun bakışını izle",
@@ -576,8 +573,6 @@
         "armInheritYaw": "Sapmayı devral",
         "armInheritRoll": "Yalpayı devral",
         "armLag": "Kamera gecikmesi",
-        "armLagSpeed": "Gecikme hızı (/sn)",
-        "armLagMaxDistance": "Maks. gecikme mesafesi (m)",
         "armRotationLag": "Dönüş gecikmesi",
         "armRotationLagSpeed": "Dönüş gecikmesi hızı (/sn)",
         "armLagSubstepping": "Gecikme alt adımlaması",
@@ -585,11 +580,7 @@
         "armDrawLagMarkers": "Gecikme işaretçilerini çiz"
       },
       "hints": {
-        "armLength": "Kolun etrafında döndüğü noktanın ne kadar gerisinde kameranın durduğu. 0 onu bu noktaya koyar; birinci şahıs görünümü gibi.",
-        "armOffset": "Kameranın asılı olduğu kolun ucunu, kolun çerçevesinde taşır: X yana (omuz üstü görünüm), Y yukarı, Z öne ya da arkaya.",
         "armTargetOffset": "Kolun baktığı noktayı dünyada taşır, onunla birlikte dönmeden: pivotu oynatmadan baş üstüne nişan almak.",
-        "armCollision": "Bir duvar ya da direk karakterle kamera arasına girdiğinde kolu kısaltır; kamera içinden geçmesin diye.",
-        "armProbeRadius": "Kolun engel aramak için kameraya doğru kaydırdığı kürenin boyutu: kamera bir duvardan ne kadar uzakta durur.",
         "armProbeChannel": "Kolun sondasının, çarpışma kanalına göre hangi nesneleri engel gördüğü.",
         "armObstacle": "Bir duvar ya da direk kamerayla karakter arasına girdiğinde kamera ne yapar. “Kolu kısalt”: kol içeri çekilir, böylece kamera engelin önünde kalır; motorun yaptığı budur. “Kamerayı blokla”: kamera, engele çarpıp onun boyunca kayan bir küredir; kol uzunluğunu korur.",
         "armFollowsLook": "Kol, oyuncunun bakışıyla (fare, sağ çubuk) döner. Motor her zaman bunu yapar.",
@@ -597,8 +588,6 @@
         "armInheritYaw": "Kol, bakışla birlikte sağa sola döner. Motor her zaman bunu yapar.",
         "armInheritRoll": "Kol, bakışla birlikte yana yatar. Motor kolu asla yatırmaz.",
         "armLag": "Kamera, karakteri milimetresine izlemek yerine hafif bir gecikmeyle yakalar: yürümenin sarsıntıları yumuşatılır.",
-        "armLagSpeed": "Kamera karakteri saniyede ne kadar hızlı yakalar: ne kadar yüksekse o kadar yapışık durur. 10 yumuşak bir gecikme verir.",
-        "armLagMaxDistance": "Kameranın karakterin arkasında sürüklenebileceği en büyük mesafe. 0: sınır yok.",
         "armRotationLag": "Kamera dönüşleri de gecikmeyle yakalar; bakışla birden dönmek yerine.",
         "armRotationLagSpeed": "Kamera bir dönüşü saniyede ne kadar hızlı yakalar.",
         "armLagSubstepping": "Bir kare uzun sürdüğünde gecikmeyi küçük adımlarla hesaplar; böylece düşük ve yüksek kare hızlarında aynı kalır.",
@@ -618,15 +607,8 @@
     },
     "bodyCapsule": {
       "categories": {
-        "shape": "Şekil"
-      },
-      "fields": {
-        "capsuleHeight": "Yükseklik (m)",
-        "capsuleRadius": "Yarıçap (m)"
-      },
-      "hints": {
-        "capsuleHeight": "Dekora değen gövdenin yüksekliği, ayaklardan tepeye: altından geçtiği tavanlar. Gövde piyonun ayakları üzerinde durur; kapsülü yüksekliğinin yarısına koyun ki çizimi onu kaplasın.",
-        "capsuleRadius": "Dekora değen gövdenin yarıçapı: içinden geçtiği aralıklar ve duvarlardan tuttuğu mesafe."
+        "shape": "Şekil",
+        "other": "Diğer"
       }
     },
     "vehicleParts": {

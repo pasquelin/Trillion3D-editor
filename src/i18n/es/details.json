@@ -561,14 +561,11 @@
         "camera": "Cámara",
         "collision": "Colisión",
         "cameraSettings": "Ajustes de cámara",
-        "lag": "Retardo"
+        "lag": "Retardo",
+        "other": "Otros"
       },
       "fields": {
-        "armLength": "Longitud del brazo (m)",
-        "armOffset": "Desplazamiento del extremo (m)",
         "armTargetOffset": "Desplazamiento del objetivo (m)",
-        "armCollision": "Comprobar colisión",
-        "armProbeRadius": "Tamaño de la sonda (m)",
         "armProbeChannel": "Canal de la sonda",
         "armObstacle": "Contra un obstáculo",
         "armFollowsLook": "Seguir la rotación del jugador",
@@ -576,8 +573,6 @@
         "armInheritYaw": "Heredar guiñada",
         "armInheritRoll": "Heredar alabeo",
         "armLag": "Retardo de cámara",
-        "armLagSpeed": "Velocidad del retardo (/s)",
-        "armLagMaxDistance": "Distancia máx. del retardo (m)",
         "armRotationLag": "Retardo de rotación",
         "armRotationLagSpeed": "Velocidad del retardo de rotación (/s)",
         "armLagSubstepping": "Subpasos del retardo",
@@ -585,11 +580,7 @@
         "armDrawLagMarkers": "Mostrar marcadores de retardo"
       },
       "hints": {
-        "armLength": "Hasta dónde queda la cámara detrás del punto alrededor del cual gira el brazo. 0 la coloca en ese punto, como una vista en primera persona.",
-        "armOffset": "Mueve el extremo del brazo, donde cuelga la cámara, en el sistema de referencia del brazo: X hacia un lado (vista por encima del hombro), Y hacia arriba, Z hacia delante o hacia atrás.",
         "armTargetOffset": "Mueve el punto que mira el brazo, en el mundo, sin girar con él: apuntar por encima de la cabeza sin mover el pivote.",
-        "armCollision": "Acorta el brazo cuando una pared o un poste se interpone entre el personaje y la cámara, para que no la atraviese.",
-        "armProbeRadius": "El tamaño de la esfera que el brazo desliza hacia la cámara para encontrar obstáculos: a qué distancia de una pared se detiene la cámara.",
         "armProbeChannel": "Qué objetos ve la sonda del brazo como obstáculos, según canal de colisión.",
         "armObstacle": "Qué hace la cámara cuando una pared o un poste se interpone entre ella y el personaje. «Acortar el brazo»: el brazo se recoge para que la cámara pase delante del obstáculo, lo que hace el motor. «Bloquear la cámara»: la cámara es una esfera que se detiene contra el obstáculo y se desliza a lo largo de él, manteniendo el brazo su longitud.",
         "armFollowsLook": "El brazo gira con la mirada del jugador (ratón, stick derecho). El motor lo hace siempre.",
@@ -597,8 +588,6 @@
         "armInheritYaw": "El brazo gira a izquierda y derecha con la mirada. El motor lo hace siempre.",
         "armInheritRoll": "El brazo se inclina de lado con la mirada. El motor nunca inclina el brazo.",
         "armLag": "La cámara alcanza al personaje con un ligero retardo en lugar de seguirlo al milímetro: se suavizan los tirones al caminar.",
-        "armLagSpeed": "Con qué velocidad alcanza la cámara al personaje, por segundo: cuanto más alto, más pegada va. 10 da un retardo suave.",
-        "armLagMaxDistance": "La mayor distancia a la que la cámara puede quedarse atrás del personaje. 0: sin límite.",
         "armRotationLag": "La cámara también alcanza los giros con un retardo, en lugar de girar de golpe con la mirada.",
         "armRotationLagSpeed": "Con qué velocidad alcanza la cámara un giro, por segundo.",
         "armLagSubstepping": "Calcula el retardo en pasos pequeños cuando un fotograma dura mucho, para que sea el mismo con tasas de fotogramas bajas y altas.",
@@ -618,15 +607,8 @@
     },
     "bodyCapsule": {
       "categories": {
-        "shape": "Forma"
-      },
-      "fields": {
-        "capsuleHeight": "Altura (m)",
-        "capsuleRadius": "Radio (m)"
-      },
-      "hints": {
-        "capsuleHeight": "La altura del cuerpo que toca el decorado, de los pies a la cabeza: los techos bajo los que pasa. El cuerpo se apoya en los pies del peón; coloque la cápsula a la mitad de su altura para que su dibujo lo cubra.",
-        "capsuleRadius": "El radio del cuerpo que toca el decorado: los pasos por los que cabe y la distancia que guarda de las paredes."
+        "shape": "Forma",
+        "other": "Otros"
       }
     },
     "vehicleParts": {

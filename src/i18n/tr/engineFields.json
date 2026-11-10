@@ -2353,8 +2353,8 @@
         "jumpSpeed": "Zıplamanın başlangıçtaki yukarı hızı: varsayılan 4,2 m/s, yani Dünya’da 0,9 m yüksekliğinde bir zıplama.",
         "gravityScale": "Gövdenin hissettiği, sahnenin yerçekiminin payı. Varsayılan 1; 0 onu ağırlıksız yapar.",
         "airControl": "Tuşların itişinin havada korunan payı, 0 ile 1 arasında. Varsayılan 0,05; 0 balistik demektir.",
-        "capsuleRadius": "Ortama değen gövdenin yarıçapı. Varsayılan 0,34 m.",
-        "capsuleHeight": "Ortama değen gövdenin, ayaklardan tepeye kadar yüksekliği. Varsayılan 1,76 m.",
+        "capsuleRadius": "Ortama değen gövdenin yarıçapı: içinden geçebildiği aralıklar ve duvarlardan koruduğu mesafe.",
+        "capsuleHeight": "Ortama değen gövdenin, ayaklarından tepesine kadar yüksekliği: altından geçtiği tavanlar. Gövde piyonun ayakları üzerinde durur; çizimi onu kaplasın diye kapsülü yüksekliğinin yarısına yerleştirin.",
         "eyeHeight": "Motor için gözün ayakların üstündeki yüksekliği: takip eden kameranın pivotu ve, Oyuncu başlangıcının altında bir Kamera aktörü yoksa kameranın kendisi. Varsayılan 1,52 m.",
         "stepHeight": "Zıplamadan çıkılabilen en yüksek basamak. Varsayılan 0,45 m.",
         "maxSlope": "Gövdenin üzerinde ayakta durabildiği en dik eğim, derece cinsinden. Varsayılan yaklaşık 45°.",
@@ -2378,13 +2378,13 @@
         "lookSpeed": "Fare hareketinin her pikseli için başın derece cinsinden ne kadar döndüğü. Varsayılan olarak boş: görünümün yüksekliği için yarım tur, boyutu ne olursa olsun.",
         "minPitch": "Oyuncunun ufkun altında derece cinsinden ne kadar aşağı baktığı. Varsayılan olarak neredeyse dik aşağı; birinci kişi görünümde −60, kendi gövdesinin içinin görünmesini önler.",
         "maxPitch": "Oyuncunun ufkun üstünde derece cinsinden ne kadar yukarı baktığı. Varsayılan olarak neredeyse dik yukarı.",
-        "armLength": "Kameranın gözün arkasında ne kadar uzakta durduğu. Oyuncu başlangıcının altındaki Kamera aktörünün yerinden belirlenir.",
-        "armOffset": "Kameranın kol ucunda ne kadar kaydırıldığı. Oyuncu başlangıcının altındaki Kamera aktörünün yerinden belirlenir.",
+        "armLength": "Kameranın, kolun döndüğü noktanın ne kadar gerisinde durduğu. 0 onu bu noktaya koyar; birinci şahıs görünümü gibi.",
+        "armOffset": "Kameranın asılı olduğu kol ucunu, kolun kendi eksenlerinde kaydırır: X yana (omuz üzerinden görünüm), Y yukarı, Z öne veya arkaya.",
         "armPitch": "Üstten görünümde kolun sabit eğimi. Oyuncu başlangıcının altındaki Kamera aktörünün yerinden belirlenir.",
-        "armCollision": "Kameranın bir duvardan önce durması için kolun kısalıp kısalmadığı. Varsayılan olarak açık.",
-        "armProbeRadius": "Kolun, bir duvarın önünde durmak için süpürdüğü küre boyutu: kameranın duvardan ne kadar uzakta durduğu. Varsayılan 0,12 m.",
-        "armLagSpeed": "Kameranın oyuncuya saniyede ne kadar hızla yetiştiği. Varsayılan 0: gecikmeden takip eder; 10 hafif, yumuşak bir gecikme verir.",
-        "armLagMaxDistance": "Kameranın oyuncunun arkasında en fazla ne kadar geride kalabileceği. Varsayılan 0: sınır yok."
+        "armCollision": "Bir duvar ya da direk karakterle kamera arasına girdiğinde kolu kısaltır; kamera içinden geçmez.",
+        "armProbeRadius": "Engelleri bulmak için kolun kameraya doğru süpürdüğü kürenin boyutu: kameranın bir duvardan ne kadar uzakta durduğu.",
+        "armLagSpeed": "Kameranın karakteri saniyede ne kadar hızla yakaladığı: değer yükseldikçe daha sıkı yapışır. 10 yumuşak bir gecikme verir.",
+        "armLagMaxDistance": "Kameranın karakterin gerisinde en fazla ne kadar geride kalabileceği. 0: sınır yok."
       },
       "vehicle": {
         "kind": "Gövdenin dönüşeceği makine: araba (üç veya daha çok tekerlek), motosiklet (iki tekerlek, kendi kendine dik durur) veya paletli araç (her yanda iki veya daha çok tekerlek). Her biri kendi gerçek makinesinden başlar.",
@@ -4964,7 +4964,7 @@
           "armCollision": "Kamera çarpışması",
           "armProbeRadius": "Sonda yarıçapı (m)",
           "armLagSpeed": "Kamera gecikmesi (/s)",
-          "armLagMaxDistance": "En büyük gecikme (m)"
+          "armLagMaxDistance": "En büyük gecikme mesafesi (m)"
         },
         "vehicle": {
           "kind": "Araç türü",

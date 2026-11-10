@@ -1,5 +1,6 @@
 import { cachedOn } from '@/engines/core/cachedOn'
 import type { Actor } from '@/model/level'
+import { capsuleSizeOf, socketOf } from '@/model/pawnParts'
 import { materialRecipe, materialShape } from './materialParams'
 import { uvPlacement } from './uvTiling'
 
@@ -21,7 +22,8 @@ type DrawnChange = {
 }
 
 /** What makes a new object, by kind. An editor marker that draws nothing of its actor's fields (a
- *  camera, a sound, an effect, a joint) is kept through every edit. */
+ *  camera, a sound, an effect, a joint) is kept through every edit; a spring arm's rod and a
+ *  capsule's cage are drawn of their size. */
 function objectKey(actor: Actor, editor: boolean): unknown[] {
   switch (actor.kind) {
     case 'light':
@@ -32,6 +34,10 @@ function objectKey(actor: Actor, editor: boolean): unknown[] {
       return editor ? [actor.shape, actor.extent, actor.radius, actor.halfHeight] : []
     case 'audioVolume':
       return editor ? [actor.extent] : []
+    case 'springArm':
+      return editor ? [socketOf(actor)] : []
+    case 'bodyCapsule':
+      return editor ? [capsuleSizeOf(actor)] : []
     default:
       return []
   }

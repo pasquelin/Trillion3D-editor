@@ -236,4 +236,21 @@ describe('a pawn laid before its parts were actors', () => {
     )
     expect(kinds).toEqual(['group', 'group', 'group', 'camera'])
   })
+
+  it('makes parts of what a scene’s Player Start holds only: a prop named Capsule stays a group', () => {
+    const start = { ...createActor('playerStart'), id: 'start' }
+    const held = { ...capsule, parentId: 'start' }
+    const prop = { ...capsule, id: 'prop', parentId: null }
+    const crate = { ...model, id: 'crate', parentId: 'prop' }
+    const level = { ...emptyLevel('Old'), version: 4, actors: [start, held, model, prop, crate] }
+    const parsed = parseLevel(level)
+    if (!parsed.ok) throw new Error(parsed.error)
+    expect(parsed.level.actors.map(actor => actor.kind)).toEqual([
+      'playerStart',
+      'bodyCapsule',
+      'model',
+      'group',
+      'model',
+    ])
+  })
 })

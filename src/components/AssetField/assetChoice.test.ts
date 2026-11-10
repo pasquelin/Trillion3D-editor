@@ -58,6 +58,11 @@ describe('the search of a field', () => {
     expect(foundChoices(choices, 'mousse').map(one => one.name)).toEqual(['Mousse.png'])
   })
 
+  // Words alone are searched: a full stop dictated at the end no longer finds nothing.
+  it('reads the words typed, their punctuation aside', () => {
+    expect(foundChoices(choices, 'mousse.').map(one => one.id)).toEqual(['Images/Mousse.png'])
+  })
+
   it('keeps every file while nothing is typed', () => {
     expect(foundChoices(choices, '  ')).toHaveLength(3)
   })

@@ -1,6 +1,6 @@
 import { mdiGamepadVariantOutline } from '@mdi/js'
 import type { TFunction } from 'i18next'
-import type { AssetType } from '@shared/domain/asset'
+import { SCENES } from '@shared/domain/asset'
 import { useTranslation } from 'react-i18next'
 import { AssetField } from '@/components/AssetField/AssetField'
 import { Button } from '@/components/Button'
@@ -17,8 +17,6 @@ import { OnFootMode, PlayerMode, type LevelSettings } from '@/model/level'
 import { editsModel, useLevelStore } from '@/stores/level'
 import { useOpenGameMode, useProjectStore } from '@/stores/project'
 import { GameModeRows, type GameModeChange, type HintedField } from './GameModeRows'
-
-const SCENES: readonly AssetType[] = ['level']
 
 /** What the project's rows say, each the sentence of its line. */
 const PROJECT_HINTS: Record<HintedField, string> = {

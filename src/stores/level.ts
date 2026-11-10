@@ -54,7 +54,7 @@ let openings = 0
 export const SCENE_DOCUMENT = 'level'
 
 /** What a level document beside the scene is: a glTF model open as a scene, or a pawn. */
-export type LevelPiece = 'model' | 'pawn'
+type LevelPiece = 'model' | 'pawn'
 
 const PIECES: readonly LevelPiece[] = ['model', 'pawn']
 
@@ -134,10 +134,10 @@ export const editsModel = (state: LevelState): boolean => state.document !== SCE
  */
 export const editsModelFile = (state: LevelState): boolean => pieceOf(state.document) === 'model'
 
-/** Whether the document edited is a pawn's (`pawnDocumentKey`). */
 /** Whether level document `key` is a pawn's. */
 export const isPawnDocument = (key: string): boolean => pieceOf(key) === 'pawn'
 
+/** Whether the document edited is a pawn's (`pawnDocumentKey`). */
 export const editsPawn = (state: LevelState): boolean => isPawnDocument(state.document)
 
 /** The file of the document edited when it is a `piece`, else null: what a save in front writes. */

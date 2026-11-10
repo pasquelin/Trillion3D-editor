@@ -1,6 +1,6 @@
 import type { GuideHandle, World } from 'trillion3d'
 import { cachedToken } from '@/engines/core/palette'
-import { actorById, isWithin, subtreeIds } from '@/model/hierarchy'
+import { actorsById, isWithin, subtreeIds } from '@/model/hierarchy'
 import { gameModeOf, type GameMode } from '@/model/gameMode'
 import { CHASE_DEFAULTS, characterNumber, isOnFoot, type Level, type Vec3 } from '@/model/level'
 import { defaultSeatOf, seatedEye } from '@/runtime/character'
@@ -128,23 +128,21 @@ export function rigAidsOf(
     (editsPawn(useLevelStore.getState()) ? pawnRootOf(level.actors) : undefined)
   const feet = start && placed.positionOf(start.id)
   if (!start || !feet) return NONE
-  const { character } = player
   const owner = start.id
   // A pawn's capsule and spring arm are drawn as themselves (`build.ts`): no second cage, no
-  // second arm.
+  // second arm. Without a capsule the body is the engine's: a game mode's sizes are no pawn's.
   const under = new Set(subtreeIds(level, start.id))
-  const own = playerCameraOf(level, start)
-  const hasCapsule = level.actors.some(one => one.kind === 'bodyCapsule' && under.has(one.id))
-  const onArm =
-    own?.parentId !== undefined && actorById(level, own.parentId ?? '')?.kind === 'springArm'
-  const height = characterNumber(character, 'capsuleHeight') ?? defaults.capsuleHeight
-  const radius = characterNumber(character, 'capsuleRadius') ?? defaults.capsuleRadius
-  const centre = add(feet, [0, height / 2, 0])
-  const cage = hasCapsule ? null : { centre, height, radius }
+  const own = playerCameraOf(level, under)
+  const byId = actorsById(level)
+  const hasCapsule = [...under].some(id => byId.get(id)?.kind === 'bodyCapsule')
+  const onArm = byId.get(own?.parentId ?? '')?.kind === 'springArm'
+  const { capsuleHeight: height, capsuleRadius: radius } = defaults
+  const cage = hasCapsule ? null : { centre: add(feet, [0, height / 2, 0]), height, radius }
 
   // The arm swings about the eye in every mode on foot (the engine's `characterArm.ts`), to where
   // the start's camera actor sits.
-  const eye = add(feet, [0, characterNumber(character, 'eyeHeight') ?? defaults.eyeHeight, 0])
+  const eyeHeight = characterNumber(player.character, 'eyeHeight') ?? defaults.eyeHeight
+  const eye = add(feet, [0, eyeHeight, 0])
   const seated = own && placed.positionOf(own.id)
   if (seated) return { cage, arm: onArm ? null : armTo(eye, seated, placed.turnOf(own.id)), owner }
   // A pawn file spawned here carries its own camera, drawn in its own tab: the mark shows the body.

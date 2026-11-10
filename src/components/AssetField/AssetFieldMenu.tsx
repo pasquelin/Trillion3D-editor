@@ -1,17 +1,11 @@
-import {
-  mdiClose,
-  mdiFolderSearchOutline,
-  mdiImagePlusOutline,
-  mdiMagnify,
-  mdiOpenInNew,
-} from '@mdi/js'
+import { mdiClose, mdiImagePlusOutline, mdiMagnify, mdiOpenInNew } from '@mdi/js'
 import { HINT_RIGHT } from '@/helpers/tooltip'
 import type { ContextMenuAt } from '@/hooks/useContextMenu'
 import { ContextMenu } from '../ContextMenu'
 import { MenuRow } from '../MenuRow'
 import type { AssetPress } from './assetPress'
 
-export type AssetFieldMenuProps = {
+type AssetFieldMenuProps = {
   at: ContextMenuAt
   onClose: () => void
   /** The picker window, the one « Browse… » opens at the foot of the list. */
@@ -39,7 +33,7 @@ export function AssetFieldMenu({
   reveal,
   clear,
 }: AssetFieldMenuProps) {
-  const row = (press: AssetPress, icon: string) => (
+  const row = (press: AssetPress, icon?: string) => (
     <MenuRow
       key={press.label}
       label={press.label}
@@ -54,7 +48,7 @@ export function AssetFieldMenu({
 
   return (
     <ContextMenu at={at} onClose={onClose}>
-      {browse && row(browse, mdiFolderSearchOutline)}
+      {browse && row(browse)}
       {create.map(press => row(press, mdiImagePlusOutline))}
       {open && row(open, mdiOpenInNew)}
       {reveal && row(reveal, mdiMagnify)}

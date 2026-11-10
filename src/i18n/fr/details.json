@@ -561,14 +561,11 @@
         "camera": "Caméra",
         "collision": "Collision",
         "cameraSettings": "Réglages caméra",
-        "lag": "Retard"
+        "lag": "Retard",
+        "other": "Autres"
       },
       "fields": {
-        "armLength": "Longueur du bras (m)",
-        "armOffset": "Décalage du bout (m)",
         "armTargetOffset": "Décalage de la cible (m)",
-        "armCollision": "Tester la collision",
-        "armProbeRadius": "Taille de la sonde (m)",
         "armProbeChannel": "Canal de la sonde",
         "armObstacle": "Contre un obstacle",
         "armFollowsLook": "Suivre la rotation du joueur",
@@ -576,8 +573,6 @@
         "armInheritYaw": "Hériter le lacet",
         "armInheritRoll": "Hériter le roulis",
         "armLag": "Retard caméra",
-        "armLagSpeed": "Vitesse du retard (/s)",
-        "armLagMaxDistance": "Distance max du retard (m)",
         "armRotationLag": "Retard de rotation",
         "armRotationLagSpeed": "Vitesse du retard de rotation (/s)",
         "armLagSubstepping": "Sous-pas du retard",
@@ -585,11 +580,7 @@
         "armDrawLagMarkers": "Afficher les repères de retard"
       },
       "hints": {
-        "armLength": "Jusqu’où la caméra se tient derrière le point où le bras pivote. 0 la met sur ce point, comme une vue à la première personne.",
-        "armOffset": "Déplace le bout du bras, là où pend la caméra, dans le repère du bras : X sur le côté (vue par-dessus l’épaule), Y en hauteur, Z en avant ou en arrière.",
         "armTargetOffset": "Déplace le point que le bras regarde, dans le monde, sans tourner avec lui : viser au-dessus de la tête sans bouger le pivot.",
-        "armCollision": "Raccourcit le bras quand un mur ou un poteau passe entre le personnage et la caméra, pour qu’elle ne passe pas à travers.",
-        "armProbeRadius": "La taille de la sphère que le bras fait glisser vers la caméra pour trouver les obstacles : à quelle distance d’un mur la caméra s’arrête.",
         "armProbeChannel": "Quels objets la sonde du bras voit comme des obstacles, par canal de collision.",
         "armObstacle": "Ce que fait la caméra quand un mur ou un poteau passe entre elle et le personnage. « Raccourcir le bras » : le bras rentre pour que la caméra passe devant l’obstacle, ce que fait le moteur. « Bloquer la caméra » : la caméra est une boule qui s’arrête contre l’obstacle et glisse le long, le bras gardant sa longueur.",
         "armFollowsLook": "Le bras tourne avec le regard du joueur (souris, stick droit). Le moteur le fait toujours.",
@@ -597,8 +588,6 @@
         "armInheritYaw": "Le bras tourne à gauche et à droite avec le regard. Le moteur le fait toujours.",
         "armInheritRoll": "Le bras penche sur le côté avec le regard. Le moteur ne penche jamais le bras.",
         "armLag": "La caméra rattrape le personnage avec un léger retard au lieu de le suivre au millimètre : les à-coups de la marche sont adoucis.",
-        "armLagSpeed": "À quelle vitesse la caméra rattrape le personnage, par seconde : plus c’est haut, plus elle colle. 10 donne un retard souple.",
-        "armLagMaxDistance": "La plus grande distance dont la caméra peut traîner derrière le personnage. 0 : sans limite.",
         "armRotationLag": "La caméra rattrape aussi les rotations avec un retard, au lieu de tourner d’un coup avec le regard.",
         "armRotationLagSpeed": "À quelle vitesse la caméra rattrape une rotation, par seconde.",
         "armLagSubstepping": "Calcule le retard en petits pas quand une image dure longtemps, pour qu’il reste le même à bas comme à haut débit d’images.",
@@ -618,15 +607,8 @@
     },
     "bodyCapsule": {
       "categories": {
-        "shape": "Forme"
-      },
-      "fields": {
-        "capsuleHeight": "Hauteur (m)",
-        "capsuleRadius": "Rayon (m)"
-      },
-      "hints": {
-        "capsuleHeight": "La hauteur du corps qui touche le décor, des pieds au sommet : les plafonds sous lesquels il passe. Le corps se tient sur les pieds du pion ; placez la capsule à la moitié de sa hauteur pour que son dessin le recouvre.",
-        "capsuleRadius": "Le rayon du corps qui touche le décor : les passages où il entre et la distance qu’il garde des murs."
+        "shape": "Forme",
+        "other": "Autres"
       }
     },
     "vehicleParts": {

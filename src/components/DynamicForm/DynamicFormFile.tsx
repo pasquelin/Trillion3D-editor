@@ -1,13 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { withItemAt } from '@shared/collections'
-import { PICTURES, type AssetType } from '@shared/domain/asset'
+import { MODELS, PICTURES } from '@shared/domain/asset'
 import { projectFileValue, projectPathOfValue } from '@/services/provider/assetInputs'
 import { AssetField } from '../AssetField/AssetField'
 import { fieldHandle } from '../scHandle'
 import type { FieldRow } from './DynamicFormControl'
 
 /** What a mesh field takes from the project: its 3D models. */
-const MODELS: readonly AssetType[] = ['model']
 
 type DynamicFormFileProps = Pick<
   FieldRow,
