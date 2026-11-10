@@ -1,5 +1,4 @@
 import type { Camera, CameraPostProcessSettings } from 'trillion3d'
-import type { Engine } from '@/engine/loadEngine'
 import type { ActorOf, JsonValue } from '@/model/level'
 
 /**
@@ -60,6 +59,8 @@ export const BARE_LENS: Pick<Lens, 'overscan' | 'aspect' | 'post' | 'postWeight'
 /** The optics and the post-process written on `camera`; a write of what it holds costs the engine
  *  nothing and draws nothing, so each is written as it stands. */
 export function applyLens(camera: Camera, lens: Lens): void {
+  // Switched in place: the views drawn through it follow from the next image.
+  camera.projection = lens.projection
   camera.fov = lens.fov
   camera.near = lens.near
   camera.far = lens.far
@@ -82,25 +83,4 @@ export function applyLens(camera: Camera, lens: Lens): void {
     // checked, is handed again.
     camera.postProcessSettings = null
   }
-}
-
-/**
- * The camera to draw `lens` through: `current` when its projection is the lens's, else a new one
- * of the lens's projection standing where `current` stands. The engine's projection is fixed at
- * creation (`Camera.projection`), so a change of it is a new camera.
- */
-export function cameraFor(engine: Engine, current: Camera, lens: Lens): Camera {
-  if (current.projection === lens.projection) {
-    applyLens(current, lens)
-    return current
-  }
-  const made =
-    lens.projection === 'orthographic'
-      ? engine.camera.orthographic({ near: lens.near, far: lens.far })
-      : engine.camera.perspective({ fov: lens.fov, near: lens.near, far: lens.far })
-  made.position.copy(current.position)
-  made.quaternion.copy(current.quaternion)
-  made.aspect = current.aspect
-  applyLens(made, lens)
-  return made
 }

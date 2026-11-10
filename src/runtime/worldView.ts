@@ -11,6 +11,10 @@ import type { World } from 'trillion3d'
 
 /** The camera optics a rig or a camera actor writes (`lens.ts`, `character.ts`, `pawnRig.ts`). */
 const OPTICS = [
+  // A camera actor's switches the world's camera in place: the next scene gets its own back.
+  'projection',
+  'top',
+  'bottom',
   'fov',
   'near',
   'far',
@@ -38,7 +42,7 @@ export function keptView(world: World): () => void {
   // Whether the controls step themselves: the orbit and follow rigs set it, and give nothing back.
   const autoUpdate = world.controls.autoUpdate
   return () => {
-    // A camera actor of another projection, or a sequence's, replaced it (`cameraFor`).
+    // A sequence's camera cut replaced it (`createCutEye`).
     if (world.camera !== camera) world.camera = camera
     restore(camera, optics)
     if (world.controls.kind !== kind) world.controls.kind = kind
