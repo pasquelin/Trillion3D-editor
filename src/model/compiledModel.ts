@@ -105,9 +105,13 @@ export function modelNameOf(manifest: string): string {
  * null for any other file: any file may be called manifest.json, and any folder `native`.
  */
 export function compiledModelFolderOf(path: string): string | null {
-  const parts = path.split('/')
+  const clean = normalizePath(path)
+  const parts = clean.split('/')
   const native = parts.length - 3
-  if (native < 1 || parts[native] !== NATIVE_FOLDER || !isCompiledManifest(path)) return null
+  const cache = parts[native + 1] ?? ''
+  // A dotted cache is none the browser lists (`compiledManifestIn`): one being staged.
+  if (native < 1 || parts[native] !== NATIVE_FOLDER || isHiddenEntry(cache)) return null
+  if (!isCompiledManifest(clean)) return null
   return parts.slice(0, native).join('/')
 }
 

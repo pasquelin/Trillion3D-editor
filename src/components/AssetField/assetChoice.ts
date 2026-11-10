@@ -1,7 +1,7 @@
 import { foldForSearch, searchWords } from '@shared/text'
 import { splitName } from '@/features/content/fileOps'
 import { documentFace } from '@/features/content/kindStyle'
-import { isCompiledManifest, modelFolderOfManifest, modelNameOf } from '@/model/compiledModel'
+import { compiledModelFolderOf } from '@/model/compiledModel'
 import { assetKindOf, documentStemOf, type AssetKind } from '@/model/project'
 import { basename } from '@/vfs/types'
 
@@ -34,7 +34,8 @@ export type AssetLook = 'preview' | 'icon'
  * for `Scripts/Player.ts`), any other file by its file name.
  */
 export function assetNameOf(path: string): string {
-  if (isCompiledManifest(path)) return modelNameOf(path)
+  const model = compiledModelFolderOf(path)
+  if (model !== null) return basename(model)
   // A script is named by its title too, though `.ts` is no document's extension.
   return documentFace(assetKindOf(path)) ? splitName(basename(path))[0] : documentStemOf(path)
 }
@@ -43,8 +44,7 @@ export function assetNameOf(path: string): string {
  * Where an asset is, as the Content Browser shows it: a compiled model is its folder, never the
  * manifest inside it that a scene names.
  */
-export const shownPathOf = (path: string): string =>
-  isCompiledManifest(path) ? modelFolderOfManifest(path) : path
+export const shownPathOf = (path: string): string => compiledModelFolderOf(path) ?? path
 
 /** A project file as a choice, named as the Content Browser names it. */
 export const fileChoiceOf = (path: string): AssetChoice => ({

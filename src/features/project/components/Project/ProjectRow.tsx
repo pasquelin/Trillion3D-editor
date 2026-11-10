@@ -8,6 +8,7 @@ import { Row } from '@/components/Row'
 import { TIP_LEFT } from '@/helpers/tooltip'
 import { timeAgo } from '@/helpers/relativeTime'
 import { InlineRename } from '@/components/InlineRename'
+import { ROW_CONTROL_GUARDS } from '@/components/rowControlGuards'
 import { ROW_LINE } from '@/components/styles'
 import { renderMenuRows } from '@/components/menuRows'
 import { useProjectStore, type ProjectRecord } from '@/stores/project'
@@ -62,14 +63,9 @@ export const ProjectRow = memo(function ProjectRow({
 
   if (onRenameCommit)
     return (
-      // Both handlers stopped: this list opens a project on a SINGLE click, so a click landing in
-      // the field would replace the open project while a name was being typed.
-      <span
-        className={ROW_LINE}
-        onPointerDown={event => event.stopPropagation()}
-        onClick={event => event.stopPropagation()}
-        onDoubleClick={event => event.stopPropagation()}
-      >
+      // The row's presses stopped: this list opens a project on a SINGLE click, so a click landing
+      // in the field would replace the open project while a name was being typed.
+      <span className={ROW_LINE} {...ROW_CONTROL_GUARDS}>
         <InlineRename
           value={project.name}
           label={t('home.projects.rename')}

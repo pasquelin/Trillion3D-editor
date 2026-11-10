@@ -34,21 +34,21 @@ beforeEach(() => {
 
 describe('a selection opened', () => {
   it('opens a compiled model in its tab, and leaves the scene alone', async () => {
-    await openEntry({ path: 'Models/Hero', asset: 'model' })
+    await openEntry({ path: 'Models/Hero', asset: 'model', manifest: MANIFEST })
 
     expect(runAction).toHaveBeenCalledWith('model.open', { model: 'Models/Hero' })
     expect(runAction).toHaveBeenCalledOnce()
   })
 
   it('opens nothing from the trash', async () => {
-    await openEntry({ path: '.trash/stamp/Models/Hero', asset: 'model' })
+    await openEntry({ path: '.trash/stamp/Models/Hero', asset: 'model', manifest: MANIFEST })
 
     expect(runAction).not.toHaveBeenCalled()
   })
 
   it('opens every file of it, and enters no folder on the way', async () => {
     await openEntries([
-      { path: 'Models/Hero', asset: 'model' },
+      { path: 'Models/Hero', asset: 'model', manifest: MANIFEST },
       { path: 'Images', asset: 'folder' },
       { path: 'Images/Moss.png', asset: 'texture' },
     ])
@@ -69,8 +69,8 @@ describe('a selection opened', () => {
 // The Outliner's rows open what an actor is made of through the same door.
 describe('an asset opened by its path', () => {
   it('opens a compiled model by its folder in its tab, any other file by files.open', async () => {
-    await openProjectAsset('Models/Hero')
-    await openProjectAsset('Models/Car.glb#images/2.png')
+    await openProjectAsset('Models/Hero', true)
+    await openProjectAsset('Models/Car.glb#images/2.png', false)
 
     expect(runAction.mock.calls).toEqual([
       ['model.open', { model: 'Models/Hero' }],

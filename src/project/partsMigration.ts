@@ -29,8 +29,9 @@ function carried(actor: Actor, fields: CharacterFields): Actor {
  * or all, with no pawn file — are dropped and the log says which, once the game mode is written
  * without them. The game's pawn file there but unreadable leaves the game mode as it is, said so:
  * the next opening tries again; one that is gone takes nothing, nor does a scene's own that
- * cannot be read — a broken pawn of a forgotten scene never holds the project back. Done once: a
- * game mode holding none is left as it is.
+ * cannot be read — a broken pawn of a forgotten scene never holds the project back —, the log
+ * naming each such pawn beside those that took them. Done once: a game mode holding none is left
+ * as it is.
  */
 export async function settleParts(
   fs: FileSystem,
@@ -55,16 +56,20 @@ export async function settleParts(
     const dropped = Object.keys(own).filter(field => !partTakes(parts, field))
     const kept = withoutEmptyCharacter({ ...player, character: withoutParts(character) })
     const settled = await withGame(fs, manifest, project, { ...project.game, player: kept })
-    if (dropped.length > 0)
-      writeLog(
-        'warning',
-        'project',
-        i18n.t('project.log.partsDropped', { name: project.name, fields: dropped.join(', ') }),
-      )
+    // With no pawn read at all, `dropped` already says every field.
+    const missed = pawns.some(({ pawn }) => pawn) ? pawns.filter(({ pawn }) => !pawn) : []
+    for (const { path } of missed) sayDropped(path, Object.keys(own))
+    if (dropped.length > 0) sayDropped(project.name, dropped)
     return settled
   } catch (error) {
     return settlementStopped(fs, manifest, project, 'project.log.partsStuck', error)
   }
+}
+
+/** Fields of the game mode `name` — the project, or a pawn that could not take them — lost. */
+function sayDropped(name: string, fields: readonly string[]): void {
+  const said = i18n.t('project.log.partsDropped', { name, fields: fields.join(', ') })
+  writeLog('warning', 'project', said)
 }
 
 /**

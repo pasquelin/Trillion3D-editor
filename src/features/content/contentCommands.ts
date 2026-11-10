@@ -2,7 +2,7 @@ import { isAtOrUnder } from '@shared/domain/folder'
 import { runAction as run } from '@/core/actions/registry'
 import { askConfirm } from '@/features/shell/dialogStore'
 import { i18n } from '@/i18n/i18n'
-import { compiledManifestIn, placedModel } from '@/model/compiledModel'
+import { placedModel } from '@/model/compiledModel'
 import { opensAsSky } from '@/model/skybox'
 import { onDisk } from '@/project/fileOps'
 import { roleFolderOf } from '@/project/roleFolders'
@@ -22,7 +22,6 @@ import {
 import type { ContentViewChange } from './viewActions'
 import { withoutCompanions } from '@shared/domain/companions'
 import { messageOf } from '@shared/guards'
-import { orElse } from '@shared/promises'
 
 /**
  * What the Content Browser's gestures do. Each one ends in an action, so a person and an agent
@@ -37,14 +36,13 @@ export function viewContent(change: ContentViewChange): void {
 }
 
 /**
- * Opens an asset as a double-click in the Content Browser does: a compiled model (its folder, as
- * the browser lists it) in its own tab — never from the trash —, any other file by `files.open`.
- * The one door the browser and the Outliner's rows open a file through.
+ * Opens an asset as a double-click in the Content Browser does: a compiled model (`compiled`, its
+ * folder as the browser lists it) in its own tab — never from the trash —, any other file by
+ * `files.open`. The one door the browser and the Outliner's rows open a file through, each saying
+ * what its listing already knows: no disk read between the click and the tab.
  */
-export async function openProjectAsset(path: string): Promise<void> {
-  // Unreadable, it is no model: `files.open` says what is wrong with it.
-  const manifest = await orElse(compiledManifestIn(projectFs(), path), null)
-  if (!manifest) return void (await run('files.open', { path }))
+export async function openProjectAsset(path: string, compiled: boolean): Promise<void> {
+  if (!compiled) return void (await run('files.open', { path }))
   if (!isInTrash(path)) await run('model.open', { model: path })
 }
 
@@ -52,7 +50,9 @@ export async function openProjectAsset(path: string): Promise<void> {
  * A double-click: a folder is entered, a panorama of the skyboxes folder opened as its sky, any
  * other asset opened (`openProjectAsset`).
  */
-export async function openEntry(entry: Pick<ListedEntry, 'path' | 'asset'>): Promise<void> {
+export async function openEntry(
+  entry: Pick<ListedEntry, 'path' | 'asset' | 'manifest'>,
+): Promise<void> {
   if (entry.asset === 'folder') return void (await run('content.view', { folder: entry.path }))
   const skies = roleFolderOf('skyboxes')
   // No face asked first: the faces walk the project, and most files are no sky to begin with.
@@ -62,12 +62,12 @@ export async function openEntry(entry: Pick<ListedEntry, 'path' | 'asset'>): Pro
     opensAsSky(entry.path, skies, await projectFaces(projectFs()).catch(() => NO_FACES))
   )
     return void (await run('skybox.openPicture', { source: entry.path }))
-  await openProjectAsset(entry.path)
+  await openProjectAsset(entry.path, entry.manifest !== undefined)
 }
 
 /** A selection opened: each of its files; with none, the last of its folders is entered. */
 export async function openEntries(
-  entries: readonly Pick<ListedEntry, 'path' | 'asset'>[],
+  entries: readonly Pick<ListedEntry, 'path' | 'asset' | 'manifest'>[],
 ): Promise<void> {
   const files = entries.filter(entry => entry.asset !== 'folder')
   for (const entry of files.length ? files : entries.slice(-1)) await openEntry(entry)

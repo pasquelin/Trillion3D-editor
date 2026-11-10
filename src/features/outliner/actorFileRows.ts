@@ -27,6 +27,8 @@ export type ActorFile = {
   /** The asset: a file, or a compiled model's folder. */
   path: string
   kind: AssetKind
+  /** A compiled model's folder, which opens in its own tab (`openProjectAsset`). */
+  compiled: boolean
 }
 
 const NO_FILES: readonly ActorFile[] = []
@@ -48,7 +50,7 @@ function openableFiles(
   const files = paths.flatMap(path => {
     const kind = assets ? referenceKindOf(assets, path) : assetKindOf(path)
     if (kind === 'project' || !OPENABLE.includes(kind) || refusedPicture(path)) return []
-    return [{ path, kind }]
+    return [{ path, kind, compiled: assets?.models.includes(path) ?? false }]
   })
   return files.length ? files : NO_FILES
 }
@@ -124,7 +126,7 @@ export function actorFileRows(files: readonly ActorFile[], t: TFunction): MenuRo
     const { label, hint } = actorFileWords(file, t)
     return closingRow(
       { key: `open:${file.path}`, icon: KIND_ICON[file.kind], label, tip: HINT_RIGHT(hint) },
-      () => void openProjectAsset(file.path),
+      () => void openProjectAsset(file.path, file.compiled),
     )
   })
 }

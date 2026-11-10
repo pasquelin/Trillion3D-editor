@@ -7,9 +7,10 @@ import type { FileSystem } from '@/vfs/types'
 /**
  * A document written from a template into the folder of `role` (or `folder`) at a free path named
  * `name` or after `stem` by `create` (a document family's own holds it as its tab will show it) —
- * what every « new from a starting point » does, made once. `value` may name itself after the path it lands on; `check` refuses a
- * folder before anything is written. Made in the project it was asked in (`files`, handed to
- * `create`), never in another opened meanwhile.
+ * what every « new from a starting point » does, made once. `value` may name itself after the
+ * path it lands on; `check` refuses a folder before anything is written. `files` is the project
+ * the path was picked in, for a `create` that writes the file itself (`writeText`); `making`
+ * refuses to start once another project is open.
  */
 export async function createFromTemplate<T>(options: {
   role: FolderRole
@@ -39,3 +40,7 @@ export async function createFromTemplate<T>(options: {
   })
   return { path, value }
 }
+
+/** `create` for a document that is its text alone: the file holds it as it is. */
+export const writeText = (path: string, text: string, files: FileSystem): Promise<void> =>
+  files.write(path, text)

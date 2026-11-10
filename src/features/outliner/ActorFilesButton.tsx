@@ -35,7 +35,7 @@ export function ActorFilesButton({ files }: { files: readonly ActorFile[] }) {
         // One per row: going down the column must not raise a menu over each next row.
         opensOnHover={false}
         rows={close => renderMenuRows(actorFileRows(files, t), close)}
-        onAct={() => void openProjectAsset(only.path)}
+        onAct={() => void openProjectAsset(only.path, only.compiled)}
       />
     </span>
   )

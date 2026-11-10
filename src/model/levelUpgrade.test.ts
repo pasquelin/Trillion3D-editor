@@ -178,6 +178,7 @@ describe('a scene on foot whose follow camera was numbers', () => {
       camera,
       other,
       second,
+      // `as`: its transform's triples as JSON holds them, as the body's.
       lens as Actor,
     ])
     const pivot = pivotHeightOf(inStartOf(level, 'arm'), false)
