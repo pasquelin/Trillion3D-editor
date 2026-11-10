@@ -9,7 +9,10 @@ agent ──MCP──▶ bridge (127.0.0.1:5198) ──WebSocket──▶ editor
 ```
 
 The bridge listens on the loopback interface only. The editor page connects to it by itself and
-keeps retrying quietly; the status bar shows **AI connected** once it is linked.
+keeps retrying quietly; the status bar shows **AI connected** once it is linked. Without a bridge,
+the browser logs each failed try in its console: click the AI status in the status bar and untick
+**Connect Claude** (the same choice as Settings › Way in (MCP)), and the page stops looking.
+Ticked again, it looks again at once.
 
 ## 1. Start the editor and the bridge
 

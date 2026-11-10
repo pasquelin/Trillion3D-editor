@@ -28,11 +28,14 @@
     "bridge": {
       "off": "No AI connected",
       "connecting": "Connecting to the MCP bridge…",
-      "connected": "AI connected"
+      "connected": "AI connected",
+      "disabled": "AI: bridge off"
     },
     "bridgeOpen": "AI connection status",
     "bridgeOpenHint": "Shows the MCP bridge’s state and the AI’s last action",
     "bridgeLooking": "Looking for the MCP bridge on this computer…",
+    "bridgeStopped": "The editor is not looking for the MCP bridge: no AI can drive it.",
+    "bridgeSwitchHint": "On, the editor looks for the MCP bridge on this computer, at once and whenever you come back to the tab. Off, it stops looking: no more failed connections in the browser console. The same setting as Settings › Way in (MCP).",
     "lastAction": "The AI’s last action: {{action}}, {{when}}",
     "noAction": "The AI has not done anything in this tab yet.",
     "readoutFps": "{{fps}} FPS",
