@@ -2,12 +2,23 @@ import { z } from 'zod'
 import { isolationReport } from '@/features/viewport/levelIsolation'
 import { MODE_SECTIONS } from '@/features/viewport/modeSections'
 import { runViewportTool } from '@/features/viewport/runViewportTool'
+import {
+  landscapeColumnFacts,
+  landscapeToolNeed,
+  landscapeToolOf,
+} from '@/features/viewport/landscapeTools'
 import { armedTool } from '@/features/viewport/viewportToolFacts'
 import { useFoliageStore } from '@/features/foliage/foliageStore'
 import { litTool, useLandscapeStore } from '@/features/landscape/landscapeStore'
 import { sectionShown, showSection, toolOfSection, useToolSections } from '@/stores/toolSections'
 import { isMaximized } from '@/features/shell/maximize'
-import { allActions, defineAction, isPersonSource, type ActionDef } from '@/core/actions/registry'
+import {
+  allActions,
+  defineAction,
+  isPersonSource,
+  type ActionDef,
+  type ActionSource,
+} from '@/core/actions/registry'
 import {
   clearLog,
   EDITOR_MODES,
@@ -94,19 +105,27 @@ const SECTIONS_SAID = SECTIONED.map(({ mode, sections }) => {
 
 /**
  * A section shown that hides the tool in hand arms the tool it brings (`toolOfSection`), as a
- * click on it does: a drag never works with a tool the column does not show. The walk aside: it
- * ends, the tool stays.
+ * click on it does, asked by the same `source`: a drag never works with a tool the column does not
+ * show, nor one it greys. The walk aside: it ends, the tool stays.
  */
-function armShownSection(mode: EditorMode, section: string): void {
+function armShownSection(mode: EditorMode, section: string, source: ActionSource): void {
+  const landscape = useLandscapeStore.getState()
   const held = armedTool({
     navigating: false,
     gizmoMode: useEditorStore.getState().gizmoMode,
     mode,
-    lit: litTool(useLandscapeStore.getState()),
+    lit: litTool(landscape),
     foliage: useFoliageStore.getState().tool,
   })
-  const tool = toolOfSection(mode, section, held)
-  if (tool) runViewportTool(tool)
+  // Greyed as the column greys it (`deriveViewportTools`): what the level lacks for the tool.
+  const layers = useLevelStore.getState().level?.world?.layers ?? []
+  const facts = landscapeColumnFacts(layers, landscape.armedWorld)
+  const greyed = (id: string) => {
+    const tool = landscapeToolOf(id)
+    return tool !== null && landscapeToolNeed(tool, facts) !== null
+  }
+  const tool = toolOfSection(mode, section, held, greyed)
+  if (tool) runViewportTool(tool, source)
 }
 
 /** The editor itself: what it can do, what it shows, what it said. */
@@ -285,7 +304,7 @@ export const EDITOR_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'editor.setMode',
     title: 'actions.editor.setMode',
-    description: `Switches the viewport mode, as the mode dropdown of the viewport’s snap bar does: select (pick and move actors), landscape (the Landscape panel on the left; a left drag on a terrain sculpts or paints with the armed brush, see terrain.setBrush) or foliage (the Foliage panel on the left; a left drag paints, erases or selects foliage instances with the armed tool, see foliage.setTool). section picks which of the mode’s tools the viewport’s tool column shows, as the dropdown’s rows under each such mode do. The modes in sections, each section with the tools it shows: ${SECTIONS_SAID}. Without it the column shows the section shown last; arming a tool of another section shows that one. A section that hides the tool in hand arms its first tool, as a click on it does, so a drag never works with a tool the column does not show; a tool of no section (Select) stays in hand. Every tool stays armable by its action whatever the section. Landscape and foliage work in the level’s viewport: refused while another tab is in front, which editor.showDocument { path: "level" } changes. Select is always taken. Returns { mode } and, for a mode with sections, the section shown.`,
+    description: `Switches the viewport mode, as the mode dropdown of the viewport’s snap bar does: select (pick and move actors), landscape (the Landscape panel on the left; a left drag on a terrain sculpts or paints with the armed brush, see terrain.setBrush) or foliage (the Foliage panel on the left; a left drag paints, erases or selects foliage instances with the armed tool, see foliage.setTool). section picks which of the mode’s tools the viewport’s tool column shows, as the dropdown’s rows under each such mode do. The modes in sections, each section with the tools it shows: ${SECTIONS_SAID}. Without it the column shows the section shown last; arming a tool of another section shows that one. A section that hides the tool in hand arms its first tool the level lets work (the column greys the others), as a click on it does, or puts every tool down when none can, so a drag never works with a tool the column hides or greys; a tool of no section (Select) stays in hand. Every tool stays armable by its action whatever the section. Landscape and foliage work in the level’s viewport: refused while another tab is in front, which editor.showDocument { path: "level" } changes. Select is always taken. Returns { mode } and, for a mode with sections, the section shown.`,
     input: z
       .object({ mode: EditorModeSchema, section: z.enum(SECTION_IDS).optional() })
       .superRefine(({ mode, section }, context) => {
@@ -301,7 +320,7 @@ export const EDITOR_ACTIONS: ActionDef[] = [
           })
       }),
     risk: 'read',
-    run: ({ mode, section }) => {
+    run: ({ mode, section }, source) => {
       // Refused rather than answered while nothing on screen changes, as ADS refuses a scene tool
       // off a scene: the mode's panel and brush live in the level's tab, hidden behind this one.
       if (mode !== 'select' && !meets('sceneDocument', panelStateOf())) {
@@ -319,7 +338,7 @@ export const EDITOR_ACTIONS: ActionDef[] = [
       // Its panels follow on their own (`followModes`): Landscape comes up with the mode, and
       // goes with it, leaving Place Actors in its half.
       // The tool in hand follows the section chosen: never one the column hides.
-      if (section !== undefined) armShownSection(mode, section)
+      if (section !== undefined) armShownSection(mode, section, source)
       const shown = sectionShown(mode)(useToolSections.getState())
       return shown === undefined ? { mode } : { mode, section: shown }
     },
