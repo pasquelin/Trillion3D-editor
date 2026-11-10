@@ -15,8 +15,7 @@ import {
   PAWNS_FOLDER,
   splitStart,
 } from '@/model/pawn'
-import { making, newDocumentPath } from '@/project/documentPaths'
-import { writeFolderFor } from '@/project/roleFolders'
+import { createFromTemplate } from '@/project/createFromTemplate'
 import {
   editedPieceFile,
   levelDocumentState,
@@ -136,13 +135,15 @@ const CREATE: ActionDef = defineAction({
   unavailable: noProject,
   run: async ({ name, from, folder }) => {
     const actors = from === undefined ? emptyPawnActors(name) : sceneActorsFrom(from)
-    const path = await newDocumentPath({
-      name,
-      stem: name,
-      folder: await writeFolderFor('pawns', folder),
+    const { path } = await createFromTemplate({
+      role: 'pawns',
       extension: PAWN_EXTENSION,
+      stem: name,
+      name,
+      folder,
+      value: pawnText(pawnFileOf(name, actors)),
+      create: (path, text, files) => files.write(path, text),
     })
-    await making(path, () => projectFs().write(path, pawnText(pawnFileOf(name, actors))))
     openDocument('pawn', path)
     await openPawnScene(path)
     return { path }

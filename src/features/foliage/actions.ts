@@ -46,8 +46,7 @@ import {
   parseFoliageTypeAsset,
   type SharedSettings,
 } from '@/model/foliageAsset'
-import { making, newDocumentPath } from '@/project/documentPaths'
-import { writeFolderFor } from '@/project/roleFolders'
+import { createFromTemplate } from '@/project/createFromTemplate'
 import { useEditorStore } from '@/stores/editor'
 import { noProject, projectFs } from '@/stores/project'
 import { readText } from '@/vfs/types'
@@ -143,14 +142,13 @@ async function createTypeAsset(
   naming: { name?: string; stem: string; folder?: string },
   settings: SharedSettings,
 ): Promise<string> {
-  const files = projectFs()
-  const path = await newDocumentPath({
+  const { path } = await createFromTemplate({
     ...naming,
-    folder: await writeFolderFor('models', naming.folder),
+    role: 'models',
     extension: FOLIAGE_TYPE_EXTENSION,
-    files,
+    value: foliageTypeAssetText(settings),
+    create: (path, text, files) => files.write(path, text),
   })
-  await making(path, () => files.write(path, foliageTypeAssetText(settings)))
   noteFoliageAsset(path, settings)
   return path
 }

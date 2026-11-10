@@ -1,7 +1,7 @@
 import { loadMaterialNodes } from '@/engine/materialNodes'
 import type { MaterialDesc } from '@/model/level'
 import { MATERIAL_EXTENSION, newMaterial, type MaterialAsset } from '@/model/materialAsset'
-import { createFromTemplate } from '@/features/library/createFromTemplate'
+import { createFromTemplate } from '@/project/createFromTemplate'
 import { templateStem } from '@/features/library/templateWords'
 import { normalizePath } from '@/vfs/types'
 import { materialDocuments } from './materialDocuments'
