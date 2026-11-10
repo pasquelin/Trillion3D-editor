@@ -24,7 +24,7 @@ import {
 import { playerStartOf } from '@/model/playerStart'
 import { isScenePath, type Project } from '@/model/project'
 import { readJson, writeJson, type FileSystem } from '@/vfs/types'
-import { projectPathsIn, sayScenePartsDropped, settlementStopped, withGame } from './gameSettlement'
+import { projectPathsIn, sayPartsLost, settlementStopped, withGame } from './gameSettlement'
 import { laidRoleFolder, readRoles } from './roleFolders'
 import { READ_AT_ONCE } from './storedPaths'
 
@@ -108,7 +108,7 @@ export async function settlePawns(
     const pawn = pawned.game?.player?.pawn
     await inBatches(scenes, READ_AT_ONCE, async scene => {
       await writeJson(fs, scene.path, marked(scene, played.get(scene.path), pawn))
-      sayScenePartsDropped(scene.path, scene.dropped)
+      sayPartsLost('project.log.scenePartsDropped', { scene: scene.path }, scene.dropped)
     })
     return pawned
   } catch (error) {

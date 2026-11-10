@@ -1,16 +1,14 @@
 import { inBatches } from '@shared/collections'
 import { isRecord } from '@shared/guards'
 import { orElse } from '@shared/promises'
-import { i18n } from '@/i18n/i18n'
 import { withoutEmptyCharacter } from '@/model/edits'
 import { gameModeOf } from '@/model/gameMode'
 import { LevelSettings, type Actor, type CharacterFields } from '@/model/level'
 import { isPawnPath, pawnText, readPawn, spawnedPawnFile, type PawnFile } from '@/model/pawn'
 import { fieldsWhere, isPartField, PART_TAKES, partTakes, withoutParts } from '@/model/pawnParts'
 import type { Project } from '@/model/project'
-import { writeLog } from '@/stores/editor'
 import { readJson, type FileSystem } from '@/vfs/types'
-import { scenePathsIn, settlementStopped, withGame } from './gameSettlement'
+import { sayPartsLost, scenePathsIn, settlementStopped, withGame } from './gameSettlement'
 import { READ_AT_ONCE } from './storedPaths'
 
 /** A part of the pawn with the game mode's fields it takes, its own winning. */
@@ -30,8 +28,7 @@ function carried(actor: Actor, fields: CharacterFields): Actor {
  * without them. The game's pawn file there but unreadable leaves the game mode as it is, said so:
  * the next opening tries again; one that is gone takes nothing, nor does a scene's own that
  * cannot be read — a broken pawn of a forgotten scene never holds the project back —, the log
- * naming each such pawn beside those that took them. Done once: a game mode holding none is left
- * as it is.
+ * naming each such pawn. Done once: a game mode holding none is left as it is.
  */
 export async function settleParts(
   fs: FileSystem,
@@ -56,20 +53,13 @@ export async function settleParts(
     const dropped = Object.keys(own).filter(field => !partTakes(parts, field))
     const kept = withoutEmptyCharacter({ ...player, character: withoutParts(character) })
     const settled = await withGame(fs, manifest, project, { ...project.game, player: kept })
-    // With no pawn read at all, `dropped` already says every field.
-    const missed = pawns.some(({ pawn }) => pawn) ? pawns.filter(({ pawn }) => !pawn) : []
-    for (const { path } of missed) sayDropped(path, Object.keys(own))
-    if (dropped.length > 0) sayDropped(project.name, dropped)
+    for (const { path } of pawns.filter(({ pawn }) => !pawn))
+      sayPartsLost('project.log.partsUnread', { pawn: path }, Object.keys(own))
+    sayPartsLost('project.log.partsDropped', { name: project.name }, dropped)
     return settled
   } catch (error) {
     return settlementStopped(fs, manifest, project, 'project.log.partsStuck', error)
   }
-}
-
-/** Fields of the game mode `name` — the project, or a pawn that could not take them — lost. */
-function sayDropped(name: string, fields: readonly string[]): void {
-  const said = i18n.t('project.log.partsDropped', { name, fields: fields.join(', ') })
-  writeLog('warning', 'project', said)
 }
 
 /**

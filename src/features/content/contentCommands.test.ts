@@ -41,7 +41,8 @@ describe('a selection opened', () => {
   })
 
   it('opens nothing from the trash', async () => {
-    await openEntry({ path: '.trash/stamp/Models/Hero', asset: 'model', manifest: MANIFEST })
+    const manifest = `.trash/stamp/${MANIFEST}`
+    await openEntry({ path: '.trash/stamp/Models/Hero', asset: 'model', manifest })
 
     expect(runAction).not.toHaveBeenCalled()
   })

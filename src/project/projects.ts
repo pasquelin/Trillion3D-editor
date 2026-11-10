@@ -323,9 +323,10 @@ async function openRecord(record: ProjectRecord, reached?: FileSystem): Promise<
   const pawned = await settlePawns(store, manifest, moded, lifted)
   // Then the arm's and the body's settings a game mode held go onto the pawn's parts.
   const project = await settleParts(store, manifest, pawned)
-  // Read again after the settlements, from the cache they kept: a pawns folder `settlePawns` laid
-  // is not in `settled`. Their own answer when even that fails.
-  const roles = await orElse(readRoles(store), settled ?? {})
+  // Read again, from the cache the settlements kept, when the pawns had no folder before them:
+  // one `settlePawns` laid is not in `settled`. Their own answer when even that fails.
+  const roles =
+    settled?.pawns !== undefined ? settled : await orElse(readRoles(store), settled ?? {})
   const opened = { ...record, name: project.name, opened: Date.now() }
   await fileRecord(opened)
   closeLevelDocuments()

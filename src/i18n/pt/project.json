@@ -40,6 +40,7 @@
       "gameModeStuck": "Projeto {{name}}: o modo de jogo não pôde ser gravado; cada cena roda como antes, e a próxima abertura tenta de novo. {{error}}",
       "pawnsStuck": "{{name}}: os peões dos seus Inícios do jogador não puderam virar arquivos ({{error}}). O projeto abre como está; a próxima abertura tenta de novo.",
       "partsDropped": "{{name}}: o Modo de jogo tinha configurações do braço e do corpo ({{fields}}) que nem um braço de mola nem uma cápsula do peão podem assumir; elas são removidas. Defina-as nos Detalhes das peças do peão.",
+      "partsUnread": "{{pawn}} não foi encontrado ou não pode ser lido como peão: as configurações de braço e corpo do modo de jogo ({{fields}}) não foram aplicadas a ele. Depois de consertar o peão, defina-as nos Detalhes das suas peças.",
       "scenePartsDropped": "{{scene}}: a cena tinha configurações próprias do braço e do corpo ({{fields}}) que nenhum braço de mola nem cápsula do Início do jogador pode assumir; elas são removidas. Defina-as nos Detalhes das partes do peão.",
       "partsStuck": "{{name}}: as configurações do braço e do corpo do Modo de jogo não puderam passar para as peças do peão ({{error}}). O projeto abre como está; a próxima abertura tenta de novo."
     },
