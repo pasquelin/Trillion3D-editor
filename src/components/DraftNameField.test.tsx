@@ -24,6 +24,6 @@ describe('DraftNameField', () => {
     const input = screen.getByRole('textbox')
     fireEvent.change(input, { target: { value: 'Two' } })
     fireEvent.keyDown(input, { key: 'Enter' })
-    await waitFor(() => expect((input as HTMLInputElement).value).toBe('One'))
+    await waitFor(() => expect(input).toHaveValue('One'))
   })
 })
