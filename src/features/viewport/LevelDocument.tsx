@@ -13,7 +13,7 @@ import { cn } from '@/helpers/cn'
 import { useEditorStore } from '@/stores/editor'
 import { SCENE_DOCUMENT, useLevelStore } from '@/stores/level'
 import { ViewportMarquee } from './ViewportMarquee'
-import { ViewportPaneGrid } from './PaneGrid/ViewportPaneGrid'
+import { ViewportPaneGrid, ViewportPaneGutters } from './PaneGrid/ViewportPaneGrid'
 import { ViewportNavigationHint } from './ViewportNavigationHint'
 import { ViewportSnapBar } from './snap/ViewportSnapBar'
 import { ViewportToolbar } from './ViewportToolbar'
@@ -96,8 +96,8 @@ export function SceneView({ document }: { document: string }) {
         else void dropAsset(viewport, droppedAsset(event), at.x, at.y)
       }}
     >
-      {/* What holds the views: the level's canvas alone, or the four of the quad layout, the
-          engine module laying the three others beside it. */}
+      {/* What holds the views: the level's canvas, which the quad layout's four views share,
+          each over its rectangle. */}
       <div className="absolute inset-0">
         <canvas
           ref={canvas}
@@ -106,6 +106,7 @@ export function SceneView({ document }: { document: string }) {
           aria-label={t('panels.viewport')}
         />
       </div>
+      {viewport && quad && <ViewportPaneGutters />}
       <DraggedMarquee source={marquee} />
       {/* The studio's two bars: the tool column in the corner, the snap bar beside it. While a
           game runs the column stays mounted, as ADS keeps it, but under the game and `inert`;
