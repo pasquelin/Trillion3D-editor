@@ -4,7 +4,7 @@ import type { SectionedTool } from '@/components/Toolbar/toolSections'
 import { useShortcutLabel } from '@/hooks/useShortcutLabel'
 import { useBindingOverrides } from '@/stores/bindings'
 import { useEditorStore } from '@/stores/editor'
-import { useLevelStore } from '@/stores/level'
+import { editsModelFile, useLevelStore } from '@/stores/level'
 import { useLandscapeStore } from '@/features/landscape/landscapeStore'
 import { useWorldLayers } from '@/features/landscape/worldLayers'
 import { useFoliageFacts } from '@/features/foliage/useFoliageFacts'
@@ -34,6 +34,7 @@ export function useViewportTools(): SectionedTool[] {
   const landscape = useMemo(() => landscapeColumnFacts(layers, armed), [layers, armed])
   // A number, not the level: the column redraws when the count moves, not on every edit.
   const selected = useLevelStore(state => state.selection.length)
+  const model = useLevelStore(editsModelFile)
   return useMemo(
     () =>
       deriveViewportTools({
@@ -43,9 +44,10 @@ export function useViewportTools(): SectionedTool[] {
         editor,
         isolated,
         mode,
+        model,
         landscape,
         foliage,
       }),
-    [bindings, label, selected, editor, isolated, mode, landscape, foliage],
+    [bindings, label, selected, editor, isolated, mode, model, landscape, foliage],
   )
 }
