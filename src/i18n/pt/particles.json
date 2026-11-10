@@ -118,7 +118,7 @@
       "gravityForce": "Gravidade",
       "accelerationForce": "Vento ou empurrão",
       "colorOverLife": "Transição de cor",
-      "spriteRenderer": "Renderização em discos",
+      "spriteRenderer": "Renderizador",
       "drag": "Arrasto",
       "windForce": "Vento",
       "curlNoiseForce": "Turbilhões de ruído",
@@ -138,7 +138,7 @@
       "gravityForce": "Puxa todas as partículas em uma direção constante, para baixo de início (Gravity Force). Várias forças se somam.",
       "accelerationForce": "Empurra todas as partículas em uma direção constante (Acceleration Force): um vento, uma chama que sobe. Várias forças se somam.",
       "colorOverLife": "A cor e a opacidade seguem em linha reta da que têm na geração até a que têm na morte (Color over Life). Sem ele, elas não mudam.",
-      "spriteRenderer": "Desenha cada partícula como um disco voltado para a câmera, suavizado nas bordas (Sprite Renderer): o motor ainda não tem textura.",
+      "spriteRenderer": "Desenha as partículas na tela (Sprite, Ribbon ou Mesh Renderer): cada uma como um disco voltado para a câmera, todas juntas como uma fita, ou cada uma como uma pequena malha; e a ordem em que são desenhadas.",
       "drag": "Freia as partículas como o ar faz (Drag): cada uma perde uma parte da sua velocidade a cada segundo. Papel, poeira, fogos de artifício que desaceleram.",
       "windForce": "Um vento de cuja velocidade as partículas tomam (Wind Force), tanto mais rápido quanto maior for a aderência ao vento. Fumaça e folhas levadas embora.",
       "curlNoiseForce": "Turbilhões que fazem as partículas ondular sem juntá-las (Curl Noise Force): uma fumaça viva, brasas que dançam.",
@@ -214,7 +214,17 @@
       "radiusScale": "Escala do raio",
       "scale": "Tamanho ao longo da vida",
       "alignment": "Alinhamento",
-      "stretch": "Alongamento (s)"
+      "stretch": "Alongamento (s)",
+      "drawAs": "Desenhar como",
+      "meshShape": "Malha",
+      "meshFacing": "Orientação",
+      "sort": "Ordenação",
+      "sortPriority": "Prioridade de ordenação",
+      "smoothShare": "Proporção em Fluida",
+      "balancedShare": "Proporção em Equilibrada",
+      "fineShare": "Proporção em Fina",
+      "maxShare": "Proporção em Máxima",
+      "cinematicShare": "Proporção em Cinematográfico"
     },
     "fieldHints": {
       "loop": "O que o emissor faz no fim de um ciclo.",
@@ -274,7 +284,17 @@
       "radiusScale": "O raio de colisão em relação ao tamanho da partícula: abaixo de 1, ela afunda um pouco antes de tocar.",
       "scale": "O multiplicador do tamanho ao longo da vida, do nascimento (0) à morte (1), em linha reta entre os pontos.",
       "alignment": "Como a partícula se orienta: de frente para a câmera, ou esticada ao longo do seu movimento (chuva, faíscas).",
-      "stretch": "Os segundos de trajeto que o comprimento da partícula ocupa além do seu tamanho: quanto mais alto, um rastro mais longo."
+      "stretch": "Os segundos de trajeto que o comprimento da partícula ocupa além do seu tamanho: quanto mais alto, um rastro mais longo.",
+      "drawAs": "O que o motor desenha para estas partículas: um disco cada, uma fita que as liga da mais velha à mais nova, ou uma pequena malha cada uma.",
+      "meshShape": "A forma que cada partícula assume, com o tamanho como raio: um cubo, um caco, uma gema ou uma folha.",
+      "meshFacing": "Como cada malha gira: ela dá cambalhotas em torno de um eixo traçado no nascimento, ou aponta no sentido do movimento.",
+      "sort": "A ordem em que as partículas são desenhadas. Desenhar as mais distantes primeiro faz a fumaça se sobrepor corretamente; a luz aditiva não precisa disso.",
+      "sortPriority": "Coloca este emissor na frente ou atrás dos outros, qualquer que seja a distância: uma prioridade menor é desenhada atrás (fumaça 0 sob fogo 1).",
+      "smoothShare": "A proporção do fluxo e das rajadas que nasce quando a qualidade dos efeitos está em Fluida: 1 tudo, 0 nada; uma rajada mantém pelo menos uma partícula.",
+      "balancedShare": "A proporção do fluxo e das rajadas que nasce quando a qualidade dos efeitos está em Equilibrada: 1 tudo, 0 nada; uma rajada mantém pelo menos uma partícula.",
+      "fineShare": "A proporção do fluxo e das rajadas que nasce quando a qualidade dos efeitos está em Fina: 1 tudo, 0 nada; uma rajada mantém pelo menos uma partícula.",
+      "maxShare": "A proporção do fluxo e das rajadas que nasce quando a qualidade dos efeitos está em Máxima: 1 tudo, 0 nada; uma rajada mantém pelo menos uma partícula.",
+      "cinematicShare": "A proporção do fluxo e das rajadas que nasce quando a qualidade dos efeitos está em Cinematográfico: 1 tudo, 0 nada; uma rajada mantém pelo menos uma partícula."
     },
     "loops": {
       "infinite": "Sem fim",
@@ -352,6 +372,38 @@
       "outside": "Fora",
       "insideHint": "As partículas que entram no volume morrem: um telhado que segura a chuva.",
       "outsideHint": "As partículas que saem do volume morrem: o efeito fica na sua área."
+    },
+    "drawAs": {
+      "sprite": "Discos",
+      "ribbon": "Fita",
+      "mesh": "Malhas",
+      "spriteHint": "Cada partícula é um disco suave: fumaça, chamas, brilhos, chuva.",
+      "ribbonHint": "Uma fita percorre as partículas vivas, da mais velha à mais nova: rastro, flâmula, relâmpago.",
+      "meshHint": "Cada partícula é uma pequena malha que gira: entulho, cacos, folhas."
+    },
+    "meshShapes": {
+      "cube": "Cubo",
+      "shard": "Caco",
+      "gem": "Gema",
+      "leaf": "Folha",
+      "cubeHint": "Um cubo: entulho, caixas em pedaços.",
+      "shardHint": "Um caco longo e pontiagudo: vidro, madeira, metal voando.",
+      "gemHint": "Uma gema de oito faces: seixos, cristais.",
+      "leafHint": "Uma folha plana, visível dos dois lados: folhas, papéis, penas."
+    },
+    "meshFacings": {
+      "tumble": "Cambalhota",
+      "velocity": "No sentido do movimento",
+      "tumbleHint": "Cada malha gira em torno de um eixo traçado no nascimento: entulho dando cambalhotas.",
+      "velocityHint": "Cada malha aponta no sentido do seu movimento: cacos voando."
+    },
+    "sorts": {
+      "none": "Nenhum",
+      "viewDepth": "Profundidade",
+      "viewDistance": "Distância",
+      "noneHint": "Desenhadas na ordem em que estão: as mais rápidas, adequado só para luz aditiva.",
+      "viewDepthHint": "As mais distantes primeiro, ao longo da visão: fumaça que se sobrepõe bem.",
+      "viewDistanceHint": "As mais distantes primeiro, a partir do olho: correto também nas bordas de uma visão ampla."
     }
   }
 }

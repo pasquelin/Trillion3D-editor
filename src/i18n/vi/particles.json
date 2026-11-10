@@ -118,7 +118,7 @@
       "gravityForce": "Trọng lực",
       "accelerationForce": "Gió hoặc lực đẩy",
       "colorOverLife": "Chuyển dần màu",
-      "spriteRenderer": "Kết xuất dạng đĩa",
+      "spriteRenderer": "Bộ kết xuất",
       "drag": "Kéo",
       "windForce": "Gió",
       "curlNoiseForce": "Xoáy nhiễu",
@@ -138,7 +138,7 @@
       "gravityForce": "Kéo mọi hạt theo một hướng không đổi, mặc định hướng xuống dưới (Gravity Force). Nhiều lực cộng dồn lên nhau.",
       "accelerationForce": "Đẩy mọi hạt theo một hướng không đổi (Acceleration Force): một cơn gió, một ngọn lửa bốc lên. Nhiều lực cộng dồn lên nhau.",
       "colorOverLife": "Chuyển màu và độ mờ đục từ giá trị lúc sinh sang giá trị lúc chết theo đường thẳng (Color over Life). Không có mô-đun này, chúng không thay đổi.",
-      "spriteRenderer": "Vẽ mỗi hạt thành một đĩa quay mặt về camera, mép được làm mềm (Sprite Renderer): động cơ chưa có texture.",
+      "spriteRenderer": "Vẽ các hạt ra màn hình (Sprite, Ribbon hoặc Mesh Renderer): mỗi hạt là một đĩa quay về phía camera, tất cả là một dải ruy băng, hoặc mỗi hạt là một lưới nhỏ; và thứ tự chúng được vẽ.",
       "drag": "Làm hạt chậm lại như không khí (Drag): mỗi hạt mất một phần tốc độ mỗi giây. Giấy, bụi, pháo hoa đang chậm dần.",
       "windForce": "Một luồng gió mà hạt nhận lấy tốc độ (Wind Force), lực cản càng mạnh thì càng nhanh. Khói và lá bị cuốn đi.",
       "curlNoiseForce": "Các xoáy làm hạt uốn lượn mà không gom chúng lại (Curl Noise Force): khói sống động, tàn lửa nhảy múa.",
@@ -214,7 +214,17 @@
       "radiusScale": "Tỷ lệ bán kính",
       "scale": "Kích thước theo vòng đời",
       "alignment": "Căn chỉnh",
-      "stretch": "Kéo dài (s)"
+      "stretch": "Kéo dài (s)",
+      "drawAs": "Vẽ dưới dạng",
+      "meshShape": "Lưới",
+      "meshFacing": "Hướng",
+      "sort": "Sắp xếp",
+      "sortPriority": "Ưu tiên sắp xếp",
+      "smoothShare": "Tỷ lệ ở Mượt",
+      "balancedShare": "Tỷ lệ ở Cân bằng",
+      "fineShare": "Tỷ lệ ở Chi tiết",
+      "maxShare": "Tỷ lệ ở Tối đa",
+      "cinematicShare": "Tỷ lệ ở Điện ảnh"
     },
     "fieldHints": {
       "loop": "Điều bộ phát làm khi kết thúc một vòng lặp.",
@@ -274,7 +284,17 @@
       "radiusScale": "Bán kính va chạm so với kích thước hạt: dưới 1, hạt lún vào một chút trước khi chạm.",
       "scale": "Hệ số nhân kích thước suốt vòng đời, từ lúc sinh (0) đến lúc chết (1), theo đường thẳng giữa các điểm.",
       "alignment": "Cách hạt xoay: hướng về camera, hoặc kéo dài theo chuyển động (mưa, tia lửa).",
-      "stretch": "Số giây đường đi mà chiều dài hạt cộng thêm vào kích thước: càng cao, vệt càng dài."
+      "stretch": "Số giây đường đi mà chiều dài hạt cộng thêm vào kích thước: càng cao, vệt càng dài.",
+      "drawAs": "Thứ động cơ vẽ cho các hạt này: một đĩa mỗi hạt, một dải ruy băng nối chúng từ hạt cũ nhất đến hạt mới nhất, hoặc một lưới nhỏ mỗi hạt.",
+      "meshShape": "Hình dạng mỗi hạt có, kích thước của nó là bán kính: một khối lập phương, một mảnh vỡ, một viên đá quý hoặc một chiếc lá.",
+      "meshFacing": "Mỗi lưới xoay thế nào: nó lộn nhào quanh một trục vẽ khi sinh ra, hoặc hướng theo chuyển động của nó.",
+      "sort": "Thứ tự các hạt được vẽ. Vẽ những hạt xa nhất trước giúp khói phủ chồng lên nhau đúng; ánh sáng cộng thêm không cần điều đó.",
+      "sortPriority": "Đặt bộ phát này trước hoặc sau các bộ phát khác, bất kể khoảng cách: ưu tiên thấp hơn được vẽ phía sau (khói 0 dưới lửa 1).",
+      "smoothShare": "Phần của luồng và các loạt phát sinh khi chất lượng hiệu ứng là “Mượt”: 1 tất cả, 0 không có gì, một loạt phát giữ ít nhất một hạt.",
+      "balancedShare": "Phần của luồng và các loạt phát sinh khi chất lượng hiệu ứng là “Cân bằng”: 1 tất cả, 0 không có gì, một loạt phát giữ ít nhất một hạt.",
+      "fineShare": "Phần của luồng và các loạt phát sinh khi chất lượng hiệu ứng là “Chi tiết”: 1 tất cả, 0 không có gì, một loạt phát giữ ít nhất một hạt.",
+      "maxShare": "Phần của luồng và các loạt phát sinh khi chất lượng hiệu ứng là “Tối đa”: 1 tất cả, 0 không có gì, một loạt phát giữ ít nhất một hạt.",
+      "cinematicShare": "Phần của luồng và các loạt phát sinh khi chất lượng hiệu ứng là “Điện ảnh”: 1 tất cả, 0 không có gì, một loạt phát giữ ít nhất một hạt."
     },
     "loops": {
       "infinite": "Vô hạn",
@@ -352,6 +372,38 @@
       "outside": "Bên ngoài",
       "insideHint": "Các hạt đi vào khối thể tích sẽ chết: một mái nhà chặn mưa.",
       "outsideHint": "Các hạt rời khối thể tích sẽ chết: hiệu ứng ở yên trong vùng của nó."
+    },
+    "drawAs": {
+      "sprite": "Đĩa",
+      "ribbon": "Ruy băng",
+      "mesh": "Lưới",
+      "spriteHint": "Mỗi hạt là một đĩa mềm: khói, lửa, ánh sáng, mưa.",
+      "ribbonHint": "Một dải ruy băng chạy qua các hạt đang sống, từ hạt cũ nhất đến hạt mới nhất: vệt, dải cờ, tia sét.",
+      "meshHint": "Mỗi hạt là một lưới nhỏ đang xoay: mảnh vụn, mảnh vỡ, lá."
+    },
+    "meshShapes": {
+      "cube": "Khối lập phương",
+      "shard": "Mảnh vỡ",
+      "gem": "Viên đá quý",
+      "leaf": "Chiếc lá",
+      "cubeHint": "Một khối lập phương: đá vụn, thùng vỡ.",
+      "shardHint": "Một mảnh vỡ dài và nhọn: kính, gỗ, kim loại văng ra.",
+      "gemHint": "Viên đá quý tám mặt: sỏi, tinh thể.",
+      "leafHint": "Một chiếc lá phẳng, nhìn thấy từ hai phía: lá cây, giấy, lông vũ."
+    },
+    "meshFacings": {
+      "tumble": "Lộn nhào",
+      "velocity": "Theo chuyển động",
+      "tumbleHint": "Mỗi lưới xoay quanh một trục vẽ khi sinh ra: mảnh vụn lộn nhào.",
+      "velocityHint": "Mỗi lưới hướng theo chuyển động của nó: mảnh vỡ bay vụt qua."
+    },
+    "sorts": {
+      "none": "Không",
+      "viewDepth": "Chiều sâu",
+      "viewDistance": "Khoảng cách",
+      "noneHint": "Vẽ theo thứ tự chúng được xếp: nhanh nhất, chỉ phù hợp với ánh sáng cộng thêm.",
+      "viewDepthHint": "Xa nhất trước, dọc theo tầm nhìn: khói phủ chồng lên nhau đẹp.",
+      "viewDistanceHint": "Xa nhất trước, từ mắt: cũng đúng ở mép một tầm nhìn rộng."
     }
   }
 }

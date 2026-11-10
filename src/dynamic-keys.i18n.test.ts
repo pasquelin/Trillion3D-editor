@@ -84,6 +84,10 @@ import { PARTICLE_SYSTEM_VIEWS } from '@/features/particles/components/ParticleS
 import { MODULE_FIELD_NAMES, PARTICLE_NEEDS } from '@/features/particles/moduleFields'
 import {
   KILL_REGIONS,
+  PARTICLE_DRAW_AS,
+  PARTICLE_MESH_FACINGS,
+  PARTICLE_MESH_SHAPES,
+  PARTICLE_SORTS,
   LOCATION_SHAPES,
   PARTICLE_RESPONSES,
   SPRITE_ALIGNMENTS,
@@ -392,6 +396,16 @@ const COMPOSED_KEYS: readonly string[] = [
     `particles.responses.${one}Hint`,
   ]),
   ...KILL_REGIONS.flatMap(one => [`particles.regions.${one}`, `particles.regions.${one}Hint`]),
+  ...PARTICLE_DRAW_AS.flatMap(one => [`particles.drawAs.${one}`, `particles.drawAs.${one}Hint`]),
+  ...PARTICLE_MESH_SHAPES.flatMap(one => [
+    `particles.meshShapes.${one}`,
+    `particles.meshShapes.${one}Hint`,
+  ]),
+  ...PARTICLE_MESH_FACINGS.flatMap(one => [
+    `particles.meshFacings.${one}`,
+    `particles.meshFacings.${one}Hint`,
+  ]),
+  ...PARTICLE_SORTS.flatMap(one => [`particles.sorts.${one}`, `particles.sorts.${one}Hint`]),
   ...PARTICLE_PARAMETER_TYPES.flatMap(type => [
     `particles.parameters.types.${type}`,
     `particles.parameters.typeHints.${type}`,
