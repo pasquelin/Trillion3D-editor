@@ -1,11 +1,11 @@
 import { create } from 'zustand'
 import { gameModeOf, type GameMode } from '@/model/gameMode'
 import type { Level, Vec3 } from '@/model/level'
-import { isPawnPath, parsedPawn, pawnSpawnOf, withPawnAt, type PawnFile } from '@/model/pawn'
+import { sameValues } from '@/helpers/objects'
+import { isPawnPath, pawnSpawnOf, readPawn, withPawnAt, type PawnFile } from '@/model/pawn'
 import { isPawnDocument, useLevelStore } from '@/stores/level'
 import { onFileChange, useProjectStore } from '@/stores/project'
 import { editorAssets } from '@/vfs/projectUrls'
-import { orElse } from '@shared/promises'
 
 /**
  * What a scene's view shows at the Player Start the game begins at: the pawn Play spawns there —
@@ -19,8 +19,6 @@ const usePawnFiles = create<{ files: Readonly<Record<string, PawnFile | null>> }
   files: {},
 }))
 
-/** The text each pawn was last read from: a pawn read again unchanged keeps its object. */
-const texts = new Map<string, string>()
 /** The last level shown with its pawn: the same object while neither changed. */
 let shown: { level: Level; file: PawnFile; with: Level } | null = null
 /** The reading each pawn asked of the view waits for: a later one answers for the earlier. */
@@ -31,12 +29,12 @@ let readCount = 0
 function read(path: string): void {
   const reading = ++readCount
   readings.set(path, reading)
-  void orElse(editorAssets.read(path), null).then(json => {
+  void readPawn(at => editorAssets.read(at), path).then(pawn => {
     if (readings.get(path) !== reading) return
-    const text = JSON.stringify(json)
-    if (texts.has(path) && texts.get(path) === text) return
-    texts.set(path, text)
-    usePawnFiles.setState(state => ({ files: { ...state.files, [path]: parsedPawn(json) } }))
+    // A pawn read again unchanged keeps its object: what the view drew of it stands.
+    const { files } = usePawnFiles.getState()
+    if (path in files && sameValues(files[path], pawn)) return
+    usePawnFiles.setState(state => ({ files: { ...state.files, [path]: pawn } }))
   })
 }
 
@@ -46,7 +44,6 @@ const readAgain = (path: string) => {
 }
 
 const forget = () => {
-  texts.clear()
   readings.clear()
   shown = null
   usePawnFiles.setState({ files: {} })

@@ -26,15 +26,20 @@ type Scene = {
  * what it played (true whatever the project says), then the manifest takes its game mode, then
  * each scene drops what the project now says. A folder refusing a write opens as it stands, and
  * the next opening tries again. Only those fields are written: whatever else a file holds stays.
+ * Answers too the scenes whose file it lifted from an earlier version (`lifted`): written at this
+ * one, they are still laid as before pawns (`settlePawns`).
  */
 export async function settleGameMode(
   fs: FileSystem,
   manifest: string,
   project: Project,
-): Promise<Project> {
-  if (project.game) return project
+): Promise<{ project: Project; lifted: string[] }> {
+  if (project.game) return { project, lifted: [] }
   try {
     const scenes = await scenesOf(fs)
+    const lifted = scenes
+      .filter(scene => !isRecord(scene.file) || scene.file.version !== LEVEL_VERSION)
+      .map(scene => scene.path)
     const start = scenes.find(scene => scene.path === project.startLevel)
     const game = start ? gameModeFrom(start.settings) : {}
     // What each scene played, written before game modes: no mode first person, no interface none.
@@ -47,10 +52,17 @@ export async function settleGameMode(
     await inBatches(filled, READ_AT_ONCE, ({ scene, played }) =>
       rewrite(fs, scene, withoutSame(played, game)),
     )
-    return moded
+    return { project: moded, lifted }
   } catch (error) {
     // Given back without a game mode, every scene plays as before.
-    return settlementStopped(fs, manifest, project, 'project.log.gameModeStuck', error)
+    const stopped = await settlementStopped(
+      fs,
+      manifest,
+      project,
+      'project.log.gameModeStuck',
+      error,
+    )
+    return { project: stopped, lifted: [] }
   }
 }
 

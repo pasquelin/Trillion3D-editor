@@ -27,13 +27,14 @@ describe('the camera through the eyes', () => {
 })
 
 describe('a camera at the end of a spring arm, in play', () => {
-  /** A pawn at the origin: its arm `armAt` up, `length` long, its camera `camera` off the socket. */
-  function seatOf(armAt: Vec3, length: number, camera: Vec3): Vec3 {
+  /** A pawn at the origin: its arm `armAt` up, turned by `turn` (degrees), `length` long, its
+   *  camera `camera` off the socket. */
+  function seatOf(armAt: Vec3, length: number, camera: Vec3, turn: Vec3 = [0, 0, 0]): Vec3 {
     const arm: Actor = {
       ...createActor('group'),
       kind: 'springArm',
       id: 'arm',
-      transform: { position: armAt, rotation: [0, 0, 0], scale: [1, 1, 1] },
+      transform: { position: armAt, rotation: turn, scale: [1, 1, 1] },
       character: { armLength: length },
     }
     const lens: Actor = {
@@ -65,6 +66,19 @@ describe('a camera at the end of a spring arm, in play', () => {
     )
     expect(arm.armLength).toBeCloseTo(3, 6)
     close(arm.armOffset, [0.5, 0, 0])
+  })
+
+  it('holds an arm that does not tilt with the look at the tilt it is turned by', () => {
+    // Top down, or `inheritPitch: false`: 1.7 m up, turned 30° down, 8 m long.
+    const pivot: Vec3 = [0, 1.7, 0]
+    const arm = armOfSeat(
+      'topDown',
+      seatOf(pivot, 8, [0, 0, 0], [-30, 0, 0]),
+      pivotHeightOf(pivot, false) ?? 0,
+    )
+    expect(arm.armPitch).toBeCloseTo(-Math.PI / 6, 6)
+    expect(arm.armLength).toBeCloseTo(8, 6)
+    close(arm.armOffset, [0, 0, 0])
   })
 
   it('keeps the body’s eye for a camera seen through the eyes, or with no spring arm', () => {
