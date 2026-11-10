@@ -17,11 +17,10 @@ export type Stick = { throttle: number; pitch: number; roll: number; yaw: number
 type Axes = { forward: Vector; right: Vector; up: Vector }
 
 /**
- * Newtons and newton-metres, world frame. `torque` is ADS's whole torque, `control − damping × ω`:
- * the surfaces and the airframe's stability, less the damping the spin meets, a coefficient in
- * N·m per rad/s that a controller may apply implicitly (`aircraft.ts`).
+ * Newtons and newton-metres, world frame. `torque` is ADS's whole torque: the surfaces and the
+ * airframe's stability, less the damping the spin meets.
  */
-type Aero = { force: Vector; torque: Vector; control: Vector; damping: number }
+type Aero = { force: Vector; torque: Vector }
 
 const AIR_DENSITY = 1.225
 
@@ -80,7 +79,7 @@ export function aeroForces(
   const { forward, right, up } = axes
   const thrust = scale(forward, frame.maxThrust * clamp(stick.throttle, 0, 1))
   const speed = length(linear)
-  if (speed === 0) return { force: thrust, torque: zero(), control: zero(), damping: 0 }
+  if (speed === 0) return { force: thrust, torque: zero() }
 
   const ahead = dot(linear, forward)
   const attack = Math.atan2(-dot(linear, up), ahead)
@@ -105,8 +104,7 @@ export function aeroForces(
     y: lever * (pitch * right.y + roll * forward.y + yaw * up.y),
     z: lever * (pitch * right.z + roll * forward.z + yaw * up.z),
   }
-  const torque = sub(control, scale(angular, damping))
-  return { force, torque, control, damping }
+  return { force, torque: sub(control, scale(angular, damping)) }
 }
 
 const zero = (): Vector => ({ x: 0, y: 0, z: 0 })
