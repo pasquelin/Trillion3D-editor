@@ -9,8 +9,10 @@ import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { readJson, writeJson } from '@/vfs/types'
 import { isRecord } from '@shared/guards'
 import { worldTransformOf } from '@/model/playerGround'
+import { resolveRoleFolders } from './folderRoles'
 import { settleGameMode } from './gameModeMigration'
 import { settlePawns } from './pawnMigration'
+import { settleRoleFolders } from './roleMigration'
 
 const MAIN = 'Scenes/Main.scene.json'
 const HOUSE = 'Scenes/House.scene.json'
@@ -195,6 +197,42 @@ describe('settlePawns', () => {
     const settled = await settlePawns(fs, PROJECT_FILE, project())
     expect(settled.game?.player?.pawn).toBe('Characters/Player_Module.pawn.json')
     expect(await fs.stat(PAWNS_FOLDER)).toBeNull()
+  })
+
+  // The opening settles the roles first, which remembers the pawns' folder as absent.
+  it('records the pawns’ folder it lays, so the next opening finds it without a walk', async () => {
+    const fs = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project()),
+      [MAIN]: scene('Main', module('main', [0, 1.6, 4])),
+    })
+    await settleRoleFolders(fs)
+    await settlePawns(fs, PROJECT_FILE, project())
+    const { roles, walked } = await resolveRoleFolders(fs)
+    expect(roles.pawns).toBe(PAWNS_FOLDER)
+    expect(walked).toBe(false)
+  })
+
+  it('lays no pawns’ folder when every pawn its starts hold is a file already', async () => {
+    const files = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project()),
+      [MAIN]: scene('Main', module('main', [0, 1.6, 4])),
+    })
+    const refusing = {
+      ...files,
+      write: async (path: string, data: Uint8Array | string) => {
+        if (path === MAIN) throw new Error('the disk is full')
+        await files.write(path, data)
+      },
+    }
+    // Stopped once its pawn was written, which the author then filed elsewhere.
+    await settlePawns(refusing, PROJECT_FILE, project())
+    const moved = 'Characters/Player_Module.pawn.json'
+    await files.write(moved, await files.read('Pawns/Player_Module.pawn.json'))
+    await files.remove(PAWNS_FOLDER)
+
+    await settlePawns(files, PROJECT_FILE, project())
+    expect(await files.stat(PAWNS_FOLDER)).toBeNull()
+    expect(Project.parse(await readJson(files, PROJECT_FILE)).game?.player?.pawn).toBe(moved)
   })
 
   it('says the arm settings a scene held that no part took once the scene is written', async () => {

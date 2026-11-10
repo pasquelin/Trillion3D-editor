@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { actorCites, fileInfoOf } from './fileInfo'
+import { fileInfoOf } from './fileInfo'
 import { fileInfoSectionsOf } from './FileInfoWindow/sections'
 
 const HERO = 'Models/Hero/native/full/manifest.json'
@@ -61,13 +61,5 @@ describe("a file's information", () => {
       'dependencies',
       'sizeMap',
     ])
-  })
-})
-
-describe('the assets an actor is made of', () => {
-  it('knows synchronously whether an actor names an entry of the browser', () => {
-    expect(actorCites(HERO_ACTOR, { path: 'Models/Hero', manifest: HERO })).toBe(true)
-    expect(actorCites(HERO_ACTOR, { path: 'Scripts/A.ts' })).toBe(true)
-    expect(actorCites(HERO_ACTOR, { path: 'Audio/hit.wav' })).toBe(false)
   })
 })

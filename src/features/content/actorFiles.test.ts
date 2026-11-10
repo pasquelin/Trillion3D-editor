@@ -4,7 +4,7 @@ import type { Actor } from '@/model/level'
 import { projectAssets } from '@/project/references'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { walkFiles } from '@/vfs/types'
-import { actorFiles, browsedFiles } from './actorFiles'
+import { actorCites, actorFiles, browsedFiles } from './actorFiles'
 
 const HERO = 'Models/Hero/native/full/manifest.json'
 const PAWN = 'Pawns/Runner.pawn.json'
@@ -60,6 +60,14 @@ describe('the files an actor is made of', () => {
     expect(actorFiles(assets, start, undefined)).toEqual([])
   })
 
+  // The game mode names it a file: a menu opened before the project's files are read offers it.
+  it('gives a Player Start its pawn before the files are read, and nothing else yet', async () => {
+    expect(actorFiles(null, start, PAWN)).toEqual([PAWN])
+    expect(actorFiles(null, hero, undefined)).toEqual([])
+    // Read, a pawn that is not there is no file of the start.
+    expect(actorFiles(await assetsNow(), start, 'Pawns/Gone.pawn.json')).toEqual([])
+  })
+
   it('names a picture inside a model as itself while its model file is there', async () => {
     const assets = await assetsNow()
 
@@ -69,5 +77,22 @@ describe('the files an actor is made of', () => {
     ])
     // The Content Browser lists the model holding it: a compiled one by its folder.
     expect(browsedFiles(assets, logo, undefined)).toEqual(['Models/Hero', 'Models/Car.glb'])
+  })
+})
+
+describe('whether an actor uses an entry of the Content Browser', () => {
+  const model = { path: 'Models/Hero', manifest: HERO }
+
+  it('knows it from the strings alone, by the rule ⌘B lists them', () => {
+    expect(actorCites(hero, model, undefined)).toBe(true)
+    expect(actorCites(hero, { path: 'Scripts/Path.ts' }, undefined)).toBe(true)
+    expect(actorCites(hero, { path: 'Audio/hit.wav' }, undefined)).toBe(false)
+  })
+
+  it('counts a picture inside a model as the model, and a Player Start’s pawn', () => {
+    expect(actorCites(logo, model, undefined)).toBe(true)
+    expect(actorCites(logo, { path: 'Models/Car.glb' }, undefined)).toBe(true)
+    expect(actorCites(start, { path: PAWN }, PAWN)).toBe(true)
+    expect(actorCites(hero, { path: PAWN }, PAWN)).toBe(false)
   })
 })

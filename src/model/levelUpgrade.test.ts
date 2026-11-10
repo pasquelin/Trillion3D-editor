@@ -154,6 +154,38 @@ describe('a scene on foot whose follow camera was numbers', () => {
     expect(arm.armLength).toBeCloseTo(11)
   })
 
+  // The arm's height is its parent's frame; the eye the numbers said is over the start's feet.
+  it('swings at the eye an arm held through a raised body, and only the start’s own arm', () => {
+    const start = { ...createActor('playerStart'), id: 'start' }
+    const raised = { position: [0, 1, 0], rotation: [0, 0, 0], scale: [1, 1, 1] }
+    const body = { ...createActor('group'), id: 'body', parentId: 'start', transform: raised }
+    const group = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'body' }
+    const camera = { ...createActor('camera'), id: 'cam', parentId: 'arm' }
+    // Another start's arm, its camera 2 m up: raised to its camera, as one looking level is.
+    const other = { ...createActor('playerStart'), id: 'other' }
+    const second = { ...group, id: 'arm2', parentId: 'other' }
+    const lens = {
+      ...createActor('camera'),
+      id: 'cam2',
+      parentId: 'arm2',
+      transform: { position: [0, 2, 3], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    }
+    const level = written({ mode: 'topDown', camera: { distance: 11, height: 1.7, pitch: -69 } }, [
+      start,
+      // `as`: a transform read from a file, its triples as JSON holds them.
+      body as Actor,
+      group,
+      camera,
+      other,
+      second,
+      lens as Actor,
+    ])
+    const pivot = pivotHeightOf(inStartOf(level, 'arm'), false)
+    expect(pivot).toBeCloseTo(1.7)
+    close(inStartOf(level, 'cam'), [0, 1.7 + 11 * Math.sin(69 * DEG), 11 * Math.cos(69 * DEG)])
+    expect(level.actors.find(actor => actor.id === 'arm2')?.transform.position[1]).toBeCloseTo(2)
+  })
+
   it('leaves a vehicle’s chase camera its numbers', () => {
     const level = written({ mode: 'vehicle', pawn: 'Car', camera: { distance: 8, height: 2.4 } })
     expect(level.settings.player.camera).toEqual({ distance: 8, height: 2.4 })

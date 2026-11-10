@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { compiledManifestIn, modelHolding, placedModel } from './compiledModel'
+import {
+  compiledManifestIn,
+  compiledModelFolderOf,
+  modelHolding,
+  placedModel,
+} from './compiledModel'
 
 const HERO = {
   'Models/Hero/source.gltf': '{}',
@@ -36,6 +41,16 @@ describe('a compiled model', () => {
     expect(await modelHolding(fs, 'Models/Hero/native/full/manifest.json')).toBe('Models/Hero')
     expect(await modelHolding(fs, 'Models/Hero')).toBe('Models/Hero')
     expect(await modelHolding(fs, 'Models')).toBeNull()
+  })
+
+  it('is the folder a manifest stands for only where the compiler lays one', () => {
+    expect(compiledModelFolderOf('Models/Hero/native/full/manifest.json')).toBe('Models/Hero')
+    // No model folder above the cache, no cache, a cache too deep, no manifest.
+    expect(compiledModelFolderOf('native/full/manifest.json')).toBeNull()
+    expect(compiledModelFolderOf('Models/Hero/native/manifest.json')).toBeNull()
+    expect(compiledModelFolderOf('Models/Hero/native/a/b/manifest.json')).toBeNull()
+    expect(compiledModelFolderOf('Data/full/manifest.json')).toBeNull()
+    expect(compiledModelFolderOf('Models/Hero/native/full/a.bin')).toBeNull()
   })
 
   it('is placed named after its folder, not after the cache its manifest sits in', () => {
