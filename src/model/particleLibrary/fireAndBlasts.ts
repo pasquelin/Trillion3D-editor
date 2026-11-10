@@ -1,13 +1,10 @@
 import type { Vec3 } from '@/model/level'
 import {
   emptyParticleSystem,
-  newModule,
-  type ModuleOf,
   type ParticleEmitter,
   type ParticleParameter,
   type ParticleSystem,
 } from '@/model/particleSystem'
-import { shapePoints } from '@/runtime/particles/plan'
 import type { BlastColors, Layer } from './recipes'
 import {
   EARTH_GRAVITY,
@@ -27,47 +24,16 @@ import {
   tintable,
 } from './recipes'
 
-/** A layer of a composed effect. */
+/** A layer of a composed effect; one `at` a spot is born there alone, without its shape. */
 export type Staged = Layer & {
-  /** The one spot of the actor's frame it is born from, in metres. */
-  at?: Vec3
   /** The colour parameter it fades to as well as starts from, so its hue holds whatever is set. */
   linkEnd?: string
 }
 
-/**
- * A seed whose places are well spread at any count, the first few included: seed 1 piles its first
- * three in one corner of a box, so a wall of three places would burn at one end.
- */
-const SPREAD_SEED = 1895380
-
-const UNIT_BOX: ModuleOf<'shapeLocation'> = {
-  ...newModule('shapeLocation'),
-  boxSize: [1, 1, 1],
-  points: 1,
-}
-
-/** Past this share of its box a place is reached by a box of reasonable size. */
-const FAR_ENOUGH = 0.2
-
-const reaches = (wanted: number, share: number) =>
-  wanted === 0 || (wanted * share > 0 && Math.abs(share) > FAR_ENOUGH)
-
-/** The box and seed whose one place lands exactly on `at`: a pool is born where its shape draws it. */
-function boxReaching(at: Vec3, from: number): { seed: number; size: Vec3 } {
-  for (let seed = from; ; seed += 1) {
-    const [x, y, z] = shapePoints(UNIT_BOX, seed)[0] ?? [0, 0, 0]
-    if (reaches(at[0], x) && reaches(at[1], y) && reaches(at[2], z))
-      return { seed, size: [at[0] / x, at[1] / y, at[2] / z] }
-  }
-}
-
-/** An emitter from a staged layer: shaped layers share their places, so a fire's heart sits under its flames. */
+/** An emitter from a staged layer, its own seed apart from its neighbours'. */
 function stagedEmitter({ at, linkEnd, ...spec }: Staged, index: number): ParticleEmitter {
-  const spot = at?.some(axis => axis !== 0) ? boxReaching(at, 101 * (index + 1)) : null
-  const emitter = spot
-    ? { ...layer({ ...spec, sphere: undefined, box: [spot.size, 1] }), seed: spot.seed }
-    : { ...layer(spec), seed: SPREAD_SEED }
+  const spot = at?.some(axis => axis !== 0) ? { sphere: undefined, box: undefined, at } : {}
+  const emitter = { ...layer({ ...spec, ...spot }), seed: index + 1 }
   return linkEnd ? fadingTo(emitter, linkEnd) : emitter
 }
 
@@ -119,9 +85,9 @@ const embersOf = (s: number, over: Partial<Staged> = {}): Staged => ({ ...embers
 const ONE_PLACE: Partial<Layer> = { sphere: undefined }
 
 /** Born over a flat area of the ground. */
-const patch = (x: number, z: number, places: number): Partial<Layer> => ({
+const patch = (x: number, z: number): Partial<Layer> => ({
   sphere: undefined,
-  box: [[x, 0, z], places],
+  box: [x, 0, z],
 })
 
 const tint = (color: string, end: string, glow = 5): Partial<Layer> => ({
@@ -130,16 +96,16 @@ const tint = (color: string, end: string, glow = 5): Partial<Layer> => ({
   glow,
 })
 
-/** A bed that glows without flames. */
-const coals = (x: number, z: number, places: number, over: Partial<Staged> = {}): Staged => ({
+/** A bed that glows without flames, `rate` embers born a second. */
+const coals = (x: number, z: number, rate: number, over: Partial<Staged> = {}): Staged => ({
   name: 'Coals',
-  rate: 8 * places,
+  rate,
   life: [0.6, 1.4],
   size: 0.08,
   color: '#ff4a12',
   opacity: 0.22,
   glow: 2,
-  ...patch(x, z, places),
+  ...patch(x, z),
   end: ['#7a1500', 0],
   add: 0.08,
   ...over,
@@ -195,8 +161,8 @@ const HALO: Staged = {
 
 /** A flame coloured by what burns in it. */
 const chemical = (color: string, end: string, heart: string): Staged[] => [
-  flameOf(0.8, 80, { sphere: [0.1, 3], ...tint(color, end) }),
-  heartOf(0.7, 24, { sphere: [0.06, 2], ...tint(heart, color, 6) }),
+  flameOf(0.8, 80, { sphere: 0.1, ...tint(color, end) }),
+  heartOf(0.7, 24, { sphere: 0.06, ...tint(heart, color, 6) }),
   embersOf(0.6, { rate: 6, color: heart, end: [end, 0] }),
 ]
 
@@ -264,7 +230,7 @@ export const FIRE_SYSTEMS = {
   gasFlame: () =>
     composed([
       flameOf(0.25, 30, {
-        sphere: [0.05, 3],
+        sphere: 0.05,
         angle: 4,
         size: 0.033,
         ...tint('#4aa8ff', '#1a3cff', 6),
@@ -323,34 +289,30 @@ export const FIRE_SYSTEMS = {
         life: [1.2, 2.6],
         size: 0.008,
         color: '#1c1a18',
-        box: [[0.2, 0, 0.12], 2],
+        box: [0.2, 0, 0.12],
         angle: 30,
         speed: [0.2, 0.6],
         push: [0.1, 0.25, 0],
         end: ['#55524e', 0],
         cover: 0.01,
       },
-      flameOf(0.14, 40, patch(0.18, 0.1, 3)),
+      flameOf(0.14, 40, patch(0.18, 0.1)),
       embersOf(0.3, { rate: 12, size: 0.006, life: [0.6, 1.4] }),
     ]),
   torch: () =>
-    composed([
-      flameOf(0.5, 50, { sphere: [0.04, 2] }),
-      heartOf(0.45, 18),
-      embersOf(0.5, { rate: 6 }),
-    ]),
+    composed([flameOf(0.5, 50, { sphere: 0.04 }), heartOf(0.45, 18), embersOf(0.5, { rate: 6 })]),
   brazier: () =>
     composed([
       smokeOf(0.4, { rate: 4, opacity: 0.14, life: [2, 3.5] }),
-      flameOf(0.6, 60, patch(0.35, 0.35, 4)),
-      heartOf(0.6, 18, patch(0.3, 0.3, 3)),
+      flameOf(0.6, 60, patch(0.35, 0.35)),
+      heartOf(0.6, 18, patch(0.3, 0.3)),
       embersOf(0.7, { rate: 8 }),
     ]),
   charcoalGrill: () =>
     composed([
       smokeOf(0.3, { rate: 6, opacity: 0.12, color: '#9a9a9a' }),
-      coals(0.6, 0.35, 5, { size: 0.05, glow: 2.5 }),
-      flameOf(0.12, 18, patch(0.5, 0.3, 4)),
+      coals(0.6, 0.35, 40, { size: 0.05, glow: 2.5 }),
+      flameOf(0.12, 18, patch(0.5, 0.3)),
     ]),
   campfire: () =>
     composed([
@@ -362,14 +324,14 @@ export const FIRE_SYSTEMS = {
   dyingCampfire: () =>
     composed([
       smokeOf(0.5, { rate: 7, opacity: 0.22, life: [3, 5] }),
-      coals(0.6, 0.6, 4, { size: 0.09, opacity: 0.25 }),
-      flameOf(0.28, 22, patch(0.4, 0.4, 3)),
+      coals(0.6, 0.6, 32, { size: 0.09, opacity: 0.25 }),
+      flameOf(0.28, 22, patch(0.4, 0.4)),
       embersOf(0.5, { rate: 5 }),
     ]),
   fireplace: () =>
     composed([
-      flameOf(0.8, 100, patch(1, 0.3, 4)),
-      heartOf(0.8, 16, patch(0.8, 0.2, 3)),
+      flameOf(0.8, 100, patch(1, 0.3)),
+      heartOf(0.8, 16, patch(0.8, 0.2)),
       embersOf(0.7, { rate: 6 }),
     ]),
   windBlownFire: () =>
@@ -382,8 +344,8 @@ export const FIRE_SYSTEMS = {
   fireBarrel: () =>
     composed([
       smokeOf(0.7, { ...BLACK, at: [0, 0.5, 0], rate: 7, opacity: 0.28 }),
-      flameOf(0.9, 70, { sphere: [0.2, 3] }),
-      heartOf(0.8, 18, { sphere: [0.14, 2] }),
+      flameOf(0.9, 70, { sphere: 0.2 }),
+      heartOf(0.8, 18, { sphere: 0.14 }),
       embersOf(0.8, { rate: 10 }),
     ]),
   burningTire: () =>
@@ -396,7 +358,7 @@ export const FIRE_SYSTEMS = {
         speed: [0.8, 1.4],
         life: [3, 5],
       }),
-      flameOf(0.45, 45, patch(0.6, 0.6, 4)),
+      flameOf(0.45, 45, patch(0.6, 0.6)),
     ]),
   oilFire: () =>
     composed([
@@ -405,99 +367,99 @@ export const FIRE_SYSTEMS = {
     ]),
   burningPuddle: () =>
     composed([
-      smokeOf(1, { ...BLACK, ...patch(2, 2, 2), rate: 6, opacity: 0.2 }),
-      flameOf(0.35, 100, patch(3, 3, 8)),
+      smokeOf(1, { ...BLACK, ...patch(2, 2), rate: 6, opacity: 0.2 }),
+      flameOf(0.35, 100, patch(3, 3)),
     ]),
   fuelTrail: () =>
     composed([
-      flameOf(0.45, 130, patch(10, 0.2, 10)),
-      heartOf(0.4, 40, patch(10, 0.15, 5)),
-      smokeOf(0.5, { ...BLACK, ...patch(8, 0.2, 2), rate: 5, opacity: 0.16 }),
+      flameOf(0.45, 130, patch(10, 0.2)),
+      heartOf(0.4, 40, patch(10, 0.15)),
+      smokeOf(0.5, { ...BLACK, ...patch(8, 0.2), rate: 5, opacity: 0.16 }),
     ]),
   burningBody: () =>
     composed([
       smokeOf(0.6, { ...BLACK, at: [0, 1.1, 0], rate: 8, opacity: 0.3 }),
-      flameOf(0.7, 110, { sphere: undefined, box: [[0.45, 1.6, 0.3], 6] }),
+      flameOf(0.7, 110, { sphere: undefined, box: [0.45, 1.6, 0.3] }),
       embersOf(0.6, { rate: 10 }),
     ]),
   burningBush: () =>
     composed([
       smokeOf(0.8, { at: [0, 0.6, 0], rate: 8, opacity: 0.25, color: '#8a8880' }),
-      flameOf(0.8, 90, { sphere: [0.55, 5] }),
+      flameOf(0.8, 90, { sphere: 0.55 }),
       embersOf(0.8, { rate: 16 }),
     ]),
   grassFire: () =>
     composed([
-      smokeOf(1.2, { ...patch(7, 0.5, 2), rate: 9, opacity: 0.22, color: '#b8b0a0' }),
-      flameOf(0.5, 170, patch(8, 0.5, 10)),
-      embersOf(0.6, { ...patch(8, 0.5, 2), rate: 14 }),
+      smokeOf(1.2, { ...patch(7, 0.5), rate: 9, opacity: 0.22, color: '#b8b0a0' }),
+      flameOf(0.5, 170, patch(8, 0.5)),
+      embersOf(0.6, { ...patch(8, 0.5), rate: 14 }),
     ]),
   burningTree: () =>
     composed([
       smokeOf(2.2, { ...BLACK, at: [0, 3, 0], rate: 10, opacity: 0.35 }),
-      flameOf(1.6, 240, { sphere: [1.9, 9] }),
-      embersOf(2, { sphere: [1.6, 2], rate: 30 }),
+      flameOf(1.6, 240, { sphere: 1.9 }),
+      embersOf(2, { sphere: 1.6, rate: 30 }),
     ]),
   bonfire: () =>
     composed([
       smokeOf(1.3, { at: [0, 2.5, 0], rate: 8, opacity: 0.22 }),
-      flameOf(2.6, 170, { sphere: [0.32, 5] }),
-      heartOf(2.6, 30, { sphere: [0.2, 3] }),
+      flameOf(2.6, 170, { sphere: 0.32 }),
+      heartOf(2.6, 30, { sphere: 0.2 }),
       embersOf(2.6, { rate: 30 }),
     ]),
   burningCar: () =>
     composed([
       smokeOf(2.2, { ...BLACK, at: [0, 1.6, 0], rate: 11, speed: [1, 1.6] }),
-      flameOf(1.3, 180, { sphere: undefined, box: [[3.6, 0.5, 1.4], 6] }),
-      heartOf(1, 24, { sphere: undefined, box: [[3, 0.3, 1.1], 3] }),
+      flameOf(1.3, 180, { sphere: undefined, box: [3.6, 0.5, 1.4] }),
+      heartOf(1, 24, { sphere: undefined, box: [3, 0.3, 1.1] }),
       embersOf(1.5, { rate: 18 }),
     ]),
   houseFire: () =>
     composed([
       smokeOf(5, { ...BLACK, at: [0, 2, 0], rate: 10, speed: [1.6, 2.6], life: [5, 8] }),
-      flameOf(3, 420, patch(9, 5, 10)),
+      flameOf(3, 420, patch(9, 5)),
       flameOf(1.6, 60, { name: 'Window 1', at: [-3, -3, 3], dir: [0, 0.7, 0.7], angle: 14 }),
       flameOf(1.6, 60, { name: 'Window 2', at: [3, -3, 3], dir: [0, 0.7, 0.7], angle: 14 }),
       flameOf(1.6, 60, { name: 'Window 3', at: [0, -3, -3], dir: [0, 0.7, -0.7], angle: 14 }),
-      embersOf(3, { ...patch(8, 4, 2), rate: 50 }),
+      embersOf(3, { ...patch(8, 4), rate: 50 }),
     ]),
   warehouseFire: () =>
     composed([
-      smokeOf(9, { ...BLACK, ...patch(14, 6, 3), rate: 12, life: [7, 11], speed: [2.6, 4] }),
-      flameOf(5, 620, patch(20, 10, 14)),
-      embersOf(5, { ...patch(18, 8, 3), rate: 70 }),
+      smokeOf(9, { ...BLACK, ...patch(14, 6), rate: 12, life: [7, 11], speed: [2.6, 4] }),
+      flameOf(5, 620, patch(20, 10)),
+      embersOf(5, { ...patch(18, 8), rate: 70 }),
     ]),
   forestFireLine: () =>
     composed([
       smokeOf(7, {
-        ...patch(20, 2, 4),
+        ...patch(20, 2),
         rate: 14,
         life: [7, 10],
         opacity: 0.45,
         color: '#3d3226',
         end: ['#8a7a64', 0],
       }),
-      flameOf(6, 560, patch(24, 2, 14)),
-      heartOf(3.5, 80, patch(24, 1.4, 6)),
-      embersOf(5, { ...patch(24, 2, 3), rate: 90, push: [1, 2, 0] }),
+      flameOf(6, 560, patch(24, 2)),
+      heartOf(3.5, 80, patch(24, 1.4)),
+      embersOf(5, { ...patch(24, 2), rate: 90, push: [1, 2, 0] }),
     ]),
   fireWall: () =>
     composed([
-      flameOf(1.8, 520, patch(6, 0.3, 10)),
-      heartOf(1.6, 70, patch(6, 0.2, 5)),
-      embersOf(1.6, { ...patch(6, 0.3, 3), rate: 40 }),
+      flameOf(1.8, 520, patch(6, 0.3)),
+      heartOf(1.6, 70, patch(6, 0.2)),
+      embersOf(1.6, { ...patch(6, 0.3), rate: 40 }),
     ]),
   inferno: () =>
     composed([
-      smokeOf(5, { ...BLACK, ...patch(8, 8, 4), rate: 18 }),
-      flameOf(5, 640, patch(10, 10, 14)),
-      embersOf(4, { ...patch(10, 10, 3), rate: 70 }),
+      smokeOf(5, { ...BLACK, ...patch(8, 8), rate: 18 }),
+      flameOf(5, 640, patch(10, 10)),
+      embersOf(4, { ...patch(10, 10), rate: 70 }),
     ]),
   fireColumn: () =>
     composed([
       smokeOf(3, { ...BLACK, at: [0, 9, 0], rate: 9, opacity: 0.3 }),
-      flameOf(9, 120, { sphere: [0.5, 3], angle: 4, size: 0.75 }),
-      heartOf(5, 20, { sphere: [0.3, 2], angle: 4 }),
+      flameOf(9, 120, { sphere: 0.5, angle: 4, size: 0.75 }),
+      heartOf(5, 20, { sphere: 0.3, angle: 4 }),
       embersOf(4, { rate: 40, angle: 12 }),
     ]),
   gasJet: () =>
@@ -548,7 +510,7 @@ export const FIRE_SYSTEMS = {
   flareStack: () =>
     composed([
       smokeOf(3, { ...BLACK, at: [3, 8, 0], rate: 6, opacity: 0.18, push: [1.2, 0.3, 0] }),
-      flameOf(7, 110, { sphere: [0.25, 2], angle: 7, push: [1.6, 2.2, 0] }),
+      flameOf(7, 110, { sphere: 0.25, angle: 7, push: [1.6, 2.2, 0] }),
       heartOf(3, 16, { ...ONE_PLACE, push: [0.5, 1.2, 0] }),
     ]),
   flameTrap: () =>
@@ -556,7 +518,7 @@ export const FIRE_SYSTEMS = {
       flameOf(2.4, 120, {
         every: 3,
         ramp: litFor(0.33),
-        sphere: [0.08, 2],
+        sphere: 0.08,
         angle: 5,
         speed: [3, 5],
       }),
@@ -675,24 +637,24 @@ export const FIRE_SYSTEMS = {
         gravity: 1,
         cover: 0.01,
       },
-      smokeOf(1, { ...BLACK, ...patch(2, 2, 2), once: 4, rate: 8 }),
-      flameOf(1, 200, { ...patch(2.2, 2.2, 6), once: 4, ramp: BURN_OUT }),
+      smokeOf(1, { ...BLACK, ...patch(2, 2), once: 4, rate: 8 }),
+      flameOf(1, 200, { ...patch(2.2, 2.2), once: 4, ramp: BURN_OUT }),
     ]),
   fireball: () =>
     composed([
-      flameOf(0.8, 90, { sphere: [0.22, 4], angle: 180, speed: [0.1, 0.4], push: [0, 0.6, 0] }),
-      heartOf(1.5, 22, { sphere: [0.12, 3], angle: 180, speed: [0.05, 0.2], push: [0, 0.2, 0] }),
+      flameOf(0.8, 90, { sphere: 0.22, angle: 180, speed: [0.1, 0.4], push: [0, 0.6, 0] }),
+      heartOf(1.5, 22, { sphere: 0.12, angle: 180, speed: [0.05, 0.2], push: [0, 0.2, 0] }),
       embersOf(0.5, { rate: 10, angle: 180 }),
     ]),
   burningEmbers: () =>
     composed([
-      embersOf(1, { box: [[2, 0.1, 2], 4], rate: 30, speed: [0.2, 0.7], push: [0.08, 0.25, 0] }),
-      coals(2, 2, 4, { rate: 14, name: 'Glow' }),
+      embersOf(1, { box: [2, 0.1, 2], rate: 30, speed: [0.2, 0.7], push: [0.08, 0.25, 0] }),
+      coals(2, 2, 32, { rate: 14, name: 'Glow' }),
     ]),
   emberStorm: () =>
     composed([
       embersOf(2, {
-        box: [[12, 2, 12], 8],
+        box: [12, 2, 12],
         rate: 220,
         size: 0.02,
         life: [2, 4],
@@ -700,14 +662,14 @@ export const FIRE_SYSTEMS = {
         speed: [0.6, 2],
         push: [2.6, 0.7, 0],
       }),
-      smokeOf(3, { ...patch(12, 12, 3), rate: 5, opacity: 0.08, push: [1.6, 0.3, 0] }),
+      smokeOf(3, { ...patch(12, 12), rate: 5, opacity: 0.08, push: [1.6, 0.3, 0] }),
     ]),
   smolderingRuins: () =>
     composed([
-      smokeOf(1.2, { ...patch(6, 6, 5), rate: 14, opacity: 0.22, life: [4, 7], color: '#77736d' }),
-      coals(6, 6, 6, { size: 0.14 }),
-      flameOf(0.3, 30, patch(5, 5, 5)),
-      embersOf(0.5, { ...patch(6, 6, 2), rate: 8 }),
+      smokeOf(1.2, { ...patch(6, 6), rate: 14, opacity: 0.22, life: [4, 7], color: '#77736d' }),
+      coals(6, 6, 48, { size: 0.14 }),
+      flameOf(0.3, 30, patch(5, 5)),
+      embersOf(0.5, { ...patch(6, 6), rate: 8 }),
     ]),
   flameBlue: () => composed(chemical('#3f7dff', '#1a2cff', '#bfe0ff')),
   flameGreen: () => composed(chemical('#3cff7a', '#0a7a3a', '#d8ffc8')),
@@ -721,7 +683,7 @@ export const FIRE_SYSTEMS = {
         color: '#e8e8e8',
         end: ['#ffffff', 0],
       }),
-      flameOf(0.5, 70, { sphere: [0.06, 2], ...tint('#ffffff', '#c8dcff', 14) }),
+      flameOf(0.5, 70, { sphere: 0.06, ...tint('#ffffff', '#c8dcff', 14) }),
       sparkBurst(0.6, {
         bursts: undefined,
         rate: 40,
@@ -734,13 +696,13 @@ export const FIRE_SYSTEMS = {
     composed(
       [
         flameOf(0.8, 80, {
-          sphere: [0.1, 3],
+          sphere: 0.1,
           ...tint('#ff3ac8', '#ff3ac8'),
           linkColor: 'Color',
           linkEnd: 'Color',
         }),
         heartOf(0.7, 24, {
-          sphere: [0.06, 2],
+          sphere: 0.06,
           ...tint('#ff3ac8', '#ff3ac8', 8),
           linkColor: 'Color',
           linkEnd: 'Color',
@@ -771,14 +733,14 @@ export const FIRE_SYSTEMS = {
     ]),
   hellfire: () =>
     composed([
-      smokeOf(2, { ...BLACK, ...patch(3, 3, 3), rate: 14, opacity: 0.6 }),
-      flameOf(2.2, 240, { ...patch(3, 3, 6), ...tint('#ff3a10', '#5a0000', 6) }),
+      smokeOf(2, { ...BLACK, ...patch(3, 3), rate: 14, opacity: 0.6 }),
+      flameOf(2.2, 240, { ...patch(3, 3), ...tint('#ff3a10', '#5a0000', 6) }),
       embersOf(2, { rate: 30, color: '#ff5a20', end: ['#5a0000', 0] }),
     ]),
   spiritFlame: () =>
     composed([
       flameOf(0.7, 60, {
-        sphere: [0.08, 2],
+        sphere: 0.08,
         speed: [0.2, 0.6],
         life: [0.6, 1.2],
         push: [0, 0.9, 0],
@@ -837,7 +799,7 @@ export const FIRE_SYSTEMS = {
   fireCircle: () =>
     composed([
       ...around(12, 2, (at, index) => flameOf(0.9, 28, { name: `Flame ${index + 1}`, at })),
-      embersOf(1.2, { ...patch(3.6, 3.6, 3), rate: 20 }),
+      embersOf(1.2, { ...patch(3.6, 3.6), rate: 20 }),
     ]),
   fireHoop: () =>
     composed(
@@ -1333,7 +1295,7 @@ const cookOff = (spread: number, loop: Pick<Layer, 'once' | 'every'>): Staged[] 
     size: 0.5,
     color: '#fff0c8',
     glow: 10,
-    box: [[spread, spread / 2, spread], 6],
+    box: [spread, spread / 2, spread],
     angle: 180,
     speed: [0, 0.1],
     end: ['#ff8a30', 0],
@@ -1440,7 +1402,7 @@ export const EXPLOSION_SYSTEMS = {
         size: 0.09,
         color: '#fff1cc',
         glow: 12,
-        box: [[1.2, 0, 0.1], 6],
+        box: [1.2, 0, 0.1],
         angle: 180,
         speed: [0, 0.05],
         end: ['#ff8a30', 0],
@@ -1449,7 +1411,7 @@ export const EXPLOSION_SYSTEMS = {
       sparkBurst(0.1, {
         bursts: undefined,
         rate: 120,
-        box: [[1.2, 0, 0.1], 6],
+        box: [1.2, 0, 0.1],
         angle: 90,
         life: [0.1, 0.3],
       }),
@@ -1459,7 +1421,7 @@ export const EXPLOSION_SYSTEMS = {
         life: [0.5, 1.2],
         size: 0.006,
         color: '#c8392b',
-        box: [[1.2, 0, 0.1], 2],
+        box: [1.2, 0, 0.1],
         angle: 70,
         speed: [0.5, 2],
         gravity: 0.5,
@@ -1470,7 +1432,7 @@ export const EXPLOSION_SYSTEMS = {
         bursts: undefined,
         rate: 8,
         life: [0.7, 1.4],
-        box: [[1.2, 0, 0.1], 2],
+        box: [1.2, 0, 0.1],
         color: '#aaa49a',
         opacity: 0.2,
         speed: [0.1, 0.4],
@@ -1580,7 +1542,7 @@ export const EXPLOSION_SYSTEMS = {
         size: 1.1,
         color: '#fff1cc',
         glow: 8,
-        ...patch(20, 20, 10),
+        ...patch(20, 20),
         angle: 180,
         speed: [0, 0.1],
         end: ['#ff8a30', 0],
@@ -1596,7 +1558,7 @@ export const EXPLOSION_SYSTEMS = {
           [0.55, 0],
           [1, 0],
         ],
-        ...patch(20, 20, 6),
+        ...patch(20, 20),
       }),
       puff(2.5, {
         name: 'Dust',
@@ -1609,7 +1571,7 @@ export const EXPLOSION_SYSTEMS = {
           [0.6, 0],
           [1, 0],
         ],
-        ...patch(20, 20, 6),
+        ...patch(20, 20),
         life: [1.5, 3],
         color: DUST[0],
         end: [DUST[1], 0],
@@ -1818,7 +1780,7 @@ export const EXPLOSION_SYSTEMS = {
         speed: [5, 9],
         life: [7, 11],
       }),
-      flameOf(10, 160, { name: 'Burning', ...patch(18, 12, 6), once: 9, ramp: BURN_OUT }),
+      flameOf(10, 160, { name: 'Burning', ...patch(18, 12), once: 9, ramp: BURN_OUT }),
     ]),
   planeCrash: () =>
     composed([
@@ -1843,7 +1805,7 @@ export const EXPLOSION_SYSTEMS = {
   ammoCookOff: () =>
     composed([
       smokeOf(1.6, { ...BLACK, at: [0, 1, 0], rate: 10, opacity: 0.32 }),
-      flameOf(0.8, 40, patch(2, 2, 3)),
+      flameOf(0.8, 40, patch(2, 2)),
       ...cookOff(2, { every: 6 }),
     ]),
   ammoDepot: () =>

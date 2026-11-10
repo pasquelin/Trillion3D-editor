@@ -1,18 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { ParticleSystem, type ParticleEmitter } from '@/model/particleSystem'
+import { ParticleSystem } from '@/model/particleSystem'
 import { PARTICLE_FAMILIES, PARTICLE_TEMPLATES, particleTemplate } from '@/model/particleTemplates'
 
 /**
- * One pool per birthplace: past a dozen each costs about 0.08 ms of GPU, whatever it holds
- * (`docs/fr/ecarts-moteur.md`, Particules). Weather spreads over many places; nothing goes past this.
+ * One pool per emitter: past a dozen each costs about 0.08 ms of GPU, whatever it holds
+ * (`docs/fr/ecarts-moteur.md`, Particules). The richest effects layer many; nothing goes past this.
  */
 const POOL_BUDGET = 32
-
-const poolsOf = (emitter: ParticleEmitter): number =>
-  emitter.modules.reduce(
-    (pools, module) => (module.type === 'shapeLocation' ? module.points : pools),
-    1,
-  )
 
 describe('the particle library', () => {
   it('lists each template once, in one family', () => {
@@ -37,9 +31,7 @@ describe('the particle library', () => {
       expect(() => ParticleSystem.parse(system)).not.toThrow()
       const ids = system.emitters.map(emitter => emitter.id)
       expect(new Set(ids).size).toBe(ids.length)
-      expect(
-        system.emitters.reduce((sum, emitter) => sum + poolsOf(emitter), 0),
-      ).toBeLessThanOrEqual(POOL_BUDGET)
+      expect(system.emitters.length).toBeLessThanOrEqual(POOL_BUDGET)
       for (const emitter of system.emitters)
         for (const module of emitter.modules) {
           if (module.type === 'initializeParticle')

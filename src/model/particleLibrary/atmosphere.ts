@@ -11,16 +11,11 @@ import {
   flames,
   plume,
   puff,
-  samePlaces,
   rateParameter,
   tinted,
 } from './recipes'
 
 export const tidy = (value: number) => Math.round(value * 1000) / 1000
-
-/** `effect` for layers meant to rise from the same places. */
-const onePlaceSet = (...args: Parameters<typeof effect>): ParticleSystem =>
-  samePlaces(effect(...args))
 
 /** A system whose `Color` parameter recolours every layer, from birth to death. */
 export const recoloured = (color: string, layers: readonly Layer[]): ParticleSystem =>
@@ -69,16 +64,15 @@ type Veil = {
   end?: string
   opacity?: number
   seconds?: readonly [number, number]
-  /** Metres a second it flows, which also blends its places along the way. */
+  /** Metres a second it flows. */
   drift?: Vec3
   name?: string
-  places?: number
   /** Adds light instead of covering: a glow in the air. */
   light?: boolean
   glow?: number
 }
 
-/** A lingering thin volume with enough places for its discs to overlap, and no gaps between. */
+/** A lingering thin volume, thick enough to hide what lies behind it as much as `thick` says. */
 export const veil = ({
   size,
   particle,
@@ -89,12 +83,10 @@ export const veil = ({
   seconds = [7, 11],
   drift,
   name = 'Veil',
-  places,
   light = false,
   glow,
 }: Veil): Layer => {
   const [x, y, z] = size
-  const overlapped = Math.ceil((x * z) / (1.6 * particle) ** 2)
   const flow = drift ? Math.hypot(...drift) : 0
   return bank(size, {
     name,
@@ -103,7 +95,7 @@ export const veil = ({
     opacity,
     glow,
     life: seconds,
-    box: [size, places ?? Math.min(24, Math.max(3, overlapped))],
+    box: size,
     rate: rateHiding(
       thick,
       Math.max(x, z) * (y + 2 * particle),
@@ -123,36 +115,31 @@ type SkyFall = Omit<Parameters<typeof fall>[0], 'life' | 'spread'> & {
   spread?: number
 }
 
-/** A fall that reaches the ground from `height`, its cone just wide enough to blend its columns. */
+/** A fall that reaches the ground from `height`, its cone spreading it over a seventh of its
+ *  width on the way down. */
 export const fromSky = ({ height, spread, ...falling }: SkyFall): Layer => {
-  const { across, places = 16, speed, wind, gravity = 0 } = falling
+  const { across, speed, wind, gravity = 0 } = falling
   const upright = 1 / Math.hypot(wind?.[0] ?? 0, 1, wind?.[2] ?? 0)
   const time = (at: number) => tidy(fallTime(height, at * upright, gravity * EARTH_GRAVITY))
-  const gap = across / Math.sqrt(places)
   return fall({
     ...falling,
-    places,
     life: [time(speed[1]), time(speed[0])],
-    spread: spread ?? tidy(Math.atan((0.6 * gap) / height) * TO_DEGREES),
+    spread: spread ?? tidy(Math.atan((0.15 * across) / height) * TO_DEGREES),
   })
 }
 
-/**
- * Specks in the air of a volume. Each place is one pool, so they drift just fast enough over a
- * life to reach the next place: slower, a volume reads as a few separate clusters.
- */
+/** Specks in the air of a volume, drifting over a life a quarter of its mean side. */
 export const motes = (
   volume: Vec3,
-  places: number,
   look: Partial<Layer> & Pick<Layer, 'life' | 'size' | 'color'>,
 ): Layer => {
   const sides = volume.filter(side => side > 0)
   const room = sides.reduce((all, side) => all * side, 1)
-  const gap = (room / places) ** (1 / Math.max(1, sides.length))
-  const pace = (0.6 * gap) / ((look.life[0] + look.life[1]) / 2)
+  const side = room ** (1 / Math.max(1, sides.length))
+  const pace = side / 4 / ((look.life[0] + look.life[1]) / 2)
   return {
     name: 'Motes',
-    box: [volume, places],
+    box: volume,
     angle: 180,
     speed: [tidy(pace * 0.5), tidy(pace * 1.5)],
     end: [look.color, 0],
@@ -175,7 +162,6 @@ type Column = {
   lean?: number
   /** Metres wider per metre climbed. */
   flare?: number
-  places?: number
 }
 
 /**
@@ -192,7 +178,6 @@ const column = ({
   thick,
   lean = rise * 0.15,
   flare = 0.14,
-  places = 2,
 }: Column): Layer[] => {
   const pace = rise / seconds
   const flow: Pick<Layer, 'color' | 'end' | 'angle' | 'speed' | 'push'> = {
@@ -222,7 +207,7 @@ const column = ({
       size: tidy(wideSize),
       opacity: 0.25,
       life: [tidy(seconds * 0.65), tidy(seconds)],
-      sphere: [mouth, places],
+      sphere: mouth,
       rate: rateHiding(thick, rise * 2 * (mouth + wideSize), wideSize, 0.25, seconds * 0.825),
       cover: tidy(wideSize),
     },
@@ -248,7 +233,7 @@ export const SMOKE_SYSTEMS = {
         name: 'Sticks',
         rate: 30,
         sphere: undefined,
-        box: [[0.6, 0, 0.12], 3],
+        box: [0.6, 0, 0.12],
         angle: 5,
         opacity: 0.18,
         speed: [0.14, 0.26],
@@ -373,7 +358,7 @@ export const SMOKE_SYSTEMS = {
     effect([
       plume(0.28, {
         rate: 12,
-        sphere: [0.08, 2],
+        sphere: 0.08,
         angle: 10,
         speed: [0.2, 0.45],
         life: [1.2, 2.2],
@@ -451,7 +436,7 @@ export const SMOKE_SYSTEMS = {
       plume(0.35, {
         rate: 14,
         sphere: undefined,
-        box: [[0.7, 0, 0.35], 3],
+        box: [0.7, 0, 0.35],
         life: [2, 3.5],
         speed: [0.35, 0.6],
         color: '#b4b8bd',
@@ -467,7 +452,7 @@ export const SMOKE_SYSTEMS = {
         name: 'Wisps',
         rate: 12,
         sphere: undefined,
-        box: [[2, 0, 2], 4],
+        box: [2, 0, 2],
         angle: 10,
         speed: [0.12, 0.28],
         life: [2.5, 5],
@@ -479,7 +464,7 @@ export const SMOKE_SYSTEMS = {
       embers(0.2, {
         name: 'Glow',
         rate: 2,
-        box: [[2, 0, 2], 3],
+        box: [2, 0, 2],
         speed: [0.05, 0.2],
         life: [0.6, 1.4],
         size: 0.008,
@@ -497,7 +482,7 @@ export const SMOKE_SYSTEMS = {
         lean: 4,
         flare: 0.16,
       }),
-      flames(0.45, { rate: 70, sphere: [0.22, 2], end: ['#d01800', 0] }),
+      flames(0.45, { rate: 70, sphere: 0.22, end: ['#d01800', 0] }),
     ]),
   carWreckSmoke: () =>
     effect(
@@ -523,7 +508,6 @@ export const SMOKE_SYSTEMS = {
         thick: 1.4,
         lean: 10,
         flare: 0.2,
-        places: 4,
       }),
     ),
   forestFireSmoke: () =>
@@ -535,7 +519,7 @@ export const SMOKE_SYSTEMS = {
         size: 8,
         color: '#67563f',
         opacity: 0.22,
-        box: [[60, 2, 10], 6],
+        box: [60, 2, 10],
         angle: 18,
         speed: [2.6, 4.2],
         push: [0.5, -0.1, 0],
@@ -549,14 +533,14 @@ export const SMOKE_SYSTEMS = {
         size: 14,
         color: '#8a7a62',
         opacity: 0.07,
-        box: [[60, 2, 10], 4],
+        box: [60, 2, 10],
         angle: 25,
         speed: [3.5, 5.5],
         push: [0.6, -0.1, 0],
         end: ['#b4a78f', 0],
         cover: 8,
       },
-      embers(3, { name: 'Cinders', rate: 12, box: [[60, 2, 10], 3], life: [2, 4], size: 0.04 }),
+      embers(3, { name: 'Cinders', rate: 12, box: [60, 2, 10], life: [2, 4], size: 0.04 }),
     ]),
   blackPlume: () =>
     effect([
@@ -571,9 +555,8 @@ export const SMOKE_SYSTEMS = {
     ]),
   whiteSmoke: () =>
     effect([plume(1.4, { rate: 16, color: '#cfd2d4', opacity: 0.35, end: ['#eceeef', 0] })]),
-  // One seed: its dense base and its wide top rise from the same three places.
   distantSmoke: () =>
-    onePlaceSet(
+    effect(
       column({
         mouth: 5,
         rise: 140,
@@ -583,7 +566,7 @@ export const SMOKE_SYSTEMS = {
         thick: 2.4,
         lean: 40,
         flare: 0.1,
-      }).map(one => ({ ...one, sphere: undefined, box: [[300, 0, 160], 3] })),
+      }).map(one => ({ ...one, sphere: undefined, box: [300, 0, 160] })),
     ),
   volcanoPlume: () =>
     effect([
@@ -624,7 +607,6 @@ export const SMOKE_SYSTEMS = {
         thick: 1.1,
         lean: 14,
         flare: 0.22,
-        places: 6,
       }),
     ),
   shipFunnel: () =>
@@ -751,7 +733,7 @@ export const SMOKE_SYSTEMS = {
           [1, 0.5],
         ],
         sphere: undefined,
-        box: [[1.2, 0, 0], 2],
+        box: [1.2, 0, 0],
         dir: [0, 0.35, -1],
         angle: 15,
         speed: [1, 2.2],
@@ -766,7 +748,7 @@ export const SMOKE_SYSTEMS = {
     effect([
       plume(0.8, {
         rate: 46,
-        sphere: [0.2, 2],
+        sphere: 0.2,
         dir: [0, 0.3, -1],
         angle: 24,
         speed: [0.6, 1.8],
@@ -894,7 +876,7 @@ export const SMOKE_SYSTEMS = {
         size: 0.55,
         color: '#f1f4f5',
         opacity: 0.08,
-        box: [[6, 0, 6], 6],
+        box: [6, 0, 6],
         angle: 12,
         speed: [0.18, 0.38],
         push: [0.03, 0.02, 0],
@@ -937,7 +919,7 @@ export const SMOKE_SYSTEMS = {
         size: 0.11,
         color: '#e8edf1',
         opacity: 0.22,
-        sphere: [0.12, 2],
+        sphere: 0.12,
         dir: [0, -1, 0],
         angle: 70,
         speed: [0.08, 0.25],
@@ -952,7 +934,7 @@ export const SMOKE_SYSTEMS = {
         size: 0.24,
         color: '#e8edf1',
         opacity: 0.07,
-        sphere: [0.18, 2],
+        sphere: 0.18,
         dir: [0, -1, 0],
         angle: 88,
         speed: [0.15, 0.4],
@@ -1048,7 +1030,7 @@ export const SMOKE_SYSTEMS = {
         size: 1.8,
         color: '#e2e3e4',
         opacity: 0.3,
-        box: [[24, 0.5, 2], 8],
+        box: [24, 0.5, 2],
         angle: 32,
         speed: [0.3, 0.8],
         push: [0.1, 0.1, 0],
@@ -1065,7 +1047,6 @@ export const SMOKE_SYSTEMS = {
         thick: 0.35,
         seconds: [8, 12],
         drift: [0.12, 0.02, 0],
-        places: 12,
         name: 'Powder',
       }),
     ]),
@@ -1102,7 +1083,7 @@ export const SMOKE_SYSTEMS = {
       plume(0.25, {
         rate: 6,
         sphere: undefined,
-        box: [[6, 0, 6], 5],
+        box: [6, 0, 6],
         angle: 12,
         speed: [0.12, 0.3],
         life: [2, 3.6],
@@ -1137,7 +1118,6 @@ export const WEATHER_SYSTEMS = {
         color: '#d8e6f5',
         opacity: 0.3,
         glow: 1.2,
-        places: 8,
         name: 'Droplets',
       }),
       veil({
@@ -1145,7 +1125,6 @@ export const WEATHER_SYSTEMS = {
         particle: 2.4,
         color: '#c8d2da',
         thick: 0.12,
-        places: 6,
         name: 'Damp air',
       }),
     ]),
@@ -1186,7 +1165,6 @@ export const WEATHER_SYSTEMS = {
         color: '#b7d2ff',
         opacity: 0.5,
         glow: 1.7,
-        places: 20,
       }),
     ),
   rainHeavy: () =>
@@ -1200,7 +1178,6 @@ export const WEATHER_SYSTEMS = {
         color: '#b4d0ff',
         opacity: 0.55,
         glow: 1.8,
-        places: 24,
       }),
       bank([14, 2, 14], { particle: 2, color: '#aabbcc', opacity: 0.03, rate: 5, life: [4, 6] }),
     ]),
@@ -1215,7 +1192,6 @@ export const WEATHER_SYSTEMS = {
         color: '#aecbf5',
         opacity: 0.6,
         glow: 1.8,
-        places: 14,
         name: 'Drops',
       }),
       fromSky({
@@ -1227,7 +1203,6 @@ export const WEATHER_SYSTEMS = {
         color: '#c4d9f7',
         opacity: 0.35,
         glow: 1.5,
-        places: 10,
         name: 'Fine drops',
       }),
       veil({
@@ -1236,7 +1211,6 @@ export const WEATHER_SYSTEMS = {
         color: '#9fb0c0',
         thick: 0.35,
         seconds: [3, 5],
-        places: 6,
         name: 'Spray',
       }),
     ]),
@@ -1251,7 +1225,6 @@ export const WEATHER_SYSTEMS = {
         color: '#b4d0ff',
         opacity: 0.5,
         glow: 1.8,
-        places: 24,
         wind: [0.55, 0, 0.1],
         spread: 16,
       }),
@@ -1267,7 +1240,6 @@ export const WEATHER_SYSTEMS = {
         color: '#b7d2ff',
         opacity: 0.5,
         glow: 1.7,
-        places: 20,
         wind: [1, 0, 0.2],
         spread: 15,
       }),
@@ -1284,7 +1256,6 @@ export const WEATHER_SYSTEMS = {
           color: '#b4d0ff',
           opacity: 0.55,
           glow: 1.8,
-          places: 20,
           wind: [0.7, 0, 0.1],
           spread: 16,
           name: 'Squall',
@@ -1302,7 +1273,6 @@ export const WEATHER_SYSTEMS = {
         color: '#ffe6b0',
         opacity: 0.6,
         glow: 3,
-        places: 12,
       }),
     ]),
   rainShaft: () =>
@@ -1316,12 +1286,11 @@ export const WEATHER_SYSTEMS = {
           speed: [9, 12],
           color: '#76818e',
           opacity: 0.07,
-          places: 8,
           spread: 2,
           name: 'Shaft',
           cover: true,
         }),
-        box: [[30, 0, 8], 8],
+        box: [30, 0, 8],
       },
     ]),
   freezingDrizzle: () =>
@@ -1335,7 +1304,6 @@ export const WEATHER_SYSTEMS = {
         color: '#d5e4f2',
         opacity: 0.35,
         glow: 1.3,
-        places: 10,
         name: 'Drizzle',
       }),
       fromSky({
@@ -1347,7 +1315,6 @@ export const WEATHER_SYSTEMS = {
         color: WHITE,
         opacity: 0.9,
         glow: 7,
-        places: 6,
         name: 'Glints',
       }),
     ]),
@@ -1362,7 +1329,6 @@ export const WEATHER_SYSTEMS = {
         color: '#bcd2f0',
         opacity: 0.42,
         glow: 1.5,
-        places: 12,
         name: 'Rain',
       }),
       fromSky({
@@ -1373,7 +1339,6 @@ export const WEATHER_SYSTEMS = {
         speed: [3.2, 4.5],
         color: '#f0f6fb',
         opacity: 0.85,
-        places: 12,
         spread: 24,
         name: 'Ice',
         cover: true,
@@ -1389,7 +1354,7 @@ export const WEATHER_SYSTEMS = {
         color: '#d8e8ff',
         opacity: 0.7,
         glow: 1.5,
-        box: [[10, 0, 10], 16],
+        box: [10, 0, 10],
         angle: 26,
         speed: [0.4, 1.1],
         gravity: 0.4,
@@ -1410,7 +1375,6 @@ export const WEATHER_SYSTEMS = {
         color: WHITE,
         opacity: 0.9,
         glow: 1.2,
-        places: 8,
         spread: 52,
         wind: [0.12, 0, 0.03],
         name: 'Flakes',
@@ -1424,7 +1388,6 @@ export const WEATHER_SYSTEMS = {
         speed: [0.3, 0.55],
         color: WHITE,
         opacity: 0.7,
-        places: 8,
         spread: 52,
         wind: [0.12, 0, 0.03],
         name: 'Fine flakes',
@@ -1458,7 +1421,6 @@ export const WEATHER_SYSTEMS = {
         color: WHITE,
         opacity: 0.88,
         glow: 1.2,
-        places: 16,
         spread: 34,
         name: 'Snow',
         cover: true,
@@ -1490,7 +1452,6 @@ export const WEATHER_SYSTEMS = {
         speed: [1.4, 2.2],
         color: '#f2f6fa',
         opacity: 0.9,
-        places: 14,
         spread: 20,
         name: 'Wet flakes',
         cover: true,
@@ -1507,14 +1468,13 @@ export const WEATHER_SYSTEMS = {
         color: WHITE,
         opacity: 0.8,
         glow: 1.6,
-        places: 10,
         spread: 42,
         name: 'Powder',
       }),
     ]),
   diamondDust: () =>
     effect([
-      motes([8, 4, 8], 10, {
+      motes([8, 4, 8], {
         name: 'Crystals',
         rate: 70,
         life: [2, 5],
@@ -1534,7 +1494,6 @@ export const WEATHER_SYSTEMS = {
         color: WHITE,
         opacity: 0.8,
         glow: 1.2,
-        places: 20,
         wind: [1.8, 0, 0.3],
         spread: 22,
         name: 'Snow',
@@ -1552,7 +1511,6 @@ export const WEATHER_SYSTEMS = {
         speed: [7, 11],
         color: WHITE,
         opacity: 0.75,
-        places: 14,
         wind: [2.2, 0, 0.3],
         spread: 20,
         name: 'Snow',
@@ -1566,7 +1524,6 @@ export const WEATHER_SYSTEMS = {
         opacity: 0.12,
         seconds: [3, 5],
         drift: [4, 0, 0.4],
-        places: 12,
         name: 'White',
       }),
     ]),
@@ -1579,7 +1536,7 @@ export const WEATHER_SYSTEMS = {
         size: 0.01,
         color: '#f7fafc',
         opacity: 0.75,
-        box: [[20, 0.3, 20], 14],
+        box: [20, 0.3, 20],
         dir: [1, 0.06, 0.1],
         angle: 8,
         speed: [3, 6],
@@ -1593,7 +1550,6 @@ export const WEATHER_SYSTEMS = {
         thick: 0.35,
         seconds: [1.5, 3],
         drift: [3.2, 0.05, 0.2],
-        places: 12,
       }),
     ]),
   snowSqualls: () =>
@@ -1607,7 +1563,6 @@ export const WEATHER_SYSTEMS = {
           speed: [3, 6],
           color: WHITE,
           opacity: 0.85,
-          places: 16,
           wind: [1.4, 0, 0.2],
           spread: 24,
           name: 'Snow',
@@ -1644,7 +1599,6 @@ export const WEATHER_SYSTEMS = {
         color: '#e4eefb',
         opacity: 0.9,
         gravity: 0.3,
-        places: 12,
         name: 'Small hail',
         cover: true,
       }),
@@ -1657,7 +1611,6 @@ export const WEATHER_SYSTEMS = {
         color: '#eef5ff',
         opacity: 0.95,
         gravity: 0.3,
-        places: 8,
         name: 'Large hail',
         cover: true,
       }),
@@ -1667,7 +1620,6 @@ export const WEATHER_SYSTEMS = {
         color: '#b8c2cc',
         thick: 0.2,
         seconds: [3, 5],
-        places: 6,
         name: 'Haze',
       }),
     ]),
@@ -1688,7 +1640,7 @@ export const WEATHER_SYSTEMS = {
       }),
       embers(1, {
         rate: 4,
-        box: [[14, 0, 14], 4],
+        box: [14, 0, 14],
         dir: [0, -1, 0],
         angle: 40,
         speed: [0.25, 0.6],
@@ -1706,7 +1658,6 @@ export const WEATHER_SYSTEMS = {
         speed: [1.5, 2.6],
         color: '#7f7c78',
         opacity: 0.85,
-        places: 12,
         wind: [1.2, 0, 0.2],
         spread: 26,
         name: 'Ash',
@@ -1720,12 +1671,11 @@ export const WEATHER_SYSTEMS = {
         opacity: 0.1,
         seconds: [4, 6],
         drift: [2, 0, 0.2],
-        places: 8,
         name: 'Soot',
       }),
       embers(1, {
         rate: 8,
-        box: [[18, 2, 18], 4],
+        box: [18, 2, 18],
         dir: [1, -0.2, 0],
         angle: 25,
         speed: [1, 2.4],
@@ -1742,7 +1692,7 @@ export const WEATHER_SYSTEMS = {
         size: 0.03,
         color: '#c9a56b',
         opacity: 0.4,
-        box: [[20, 4, 20], 16],
+        box: [20, 4, 20],
         dir: [1, 0.05, 0.1],
         angle: 13,
         speed: [6, 10],
@@ -1756,7 +1706,7 @@ export const WEATHER_SYSTEMS = {
         size: 2.6,
         color: '#b58f58',
         opacity: 0.09,
-        box: [[20, 4, 20], 6],
+        box: [20, 4, 20],
         dir: [1, 0, 0],
         angle: 8,
         speed: [3, 5],
@@ -1773,7 +1723,7 @@ export const WEATHER_SYSTEMS = {
         size: 0.018,
         color: '#8a6a45',
         opacity: 0.45,
-        box: [[24, 5, 24], 12],
+        box: [24, 5, 24],
         dir: [1, 0.05, 0.08],
         angle: 14,
         speed: [5, 9],
@@ -1789,7 +1739,6 @@ export const WEATHER_SYSTEMS = {
         opacity: 0.16,
         seconds: [3, 5],
         drift: [5, 0.1, 0.4],
-        places: 10,
         name: 'Brown air',
       }),
     ]),
@@ -1802,7 +1751,7 @@ export const WEATHER_SYSTEMS = {
         size: 14,
         color: '#7a4f2a',
         opacity: 0.4,
-        box: [[3, 30, 90], 12],
+        box: [3, 30, 90],
         dir: [1, 0.05, 0],
         angle: 10,
         speed: [7, 10],
@@ -1816,7 +1765,7 @@ export const WEATHER_SYSTEMS = {
         size: 8,
         color: '#5a3a1e',
         opacity: 0.3,
-        box: [[3, 8, 90], 8],
+        box: [3, 8, 90],
         dir: [1, 0, 0],
         angle: 8,
         speed: [7, 10],
@@ -1833,7 +1782,7 @@ export const WEATHER_SYSTEMS = {
         size: 0.005,
         color: '#d8b67a',
         opacity: 0.7,
-        box: [[14, 0.1, 14], 12],
+        box: [14, 0.1, 14],
         dir: [1, 0.12, 0.05],
         angle: 7,
         speed: [2, 4],
@@ -1848,7 +1797,6 @@ export const WEATHER_SYSTEMS = {
         thick: 0.18,
         seconds: [1.5, 3],
         drift: [2.4, 0.08, 0],
-        places: 8,
         name: 'Haze',
       }),
     ]),
@@ -1872,7 +1820,7 @@ export const WEATHER_SYSTEMS = {
             size: 0.6,
             color: '#b59a72',
             opacity: 0.14,
-            box: [[3, 0.4, 6], 4],
+            box: [3, 0.4, 6],
             dir: [1, 0.12, 0.1],
             angle: 14,
             speed: [3, 6],
@@ -1886,7 +1834,7 @@ export const WEATHER_SYSTEMS = {
             size: 0.006,
             color: '#9c8460',
             opacity: 0.7,
-            box: [[3, 0.4, 6], 4],
+            box: [3, 0.4, 6],
             dir: [1, 0.15, 0.1],
             angle: 12,
             speed: [4, 8],
@@ -1909,7 +1857,6 @@ export const WEATHER_SYSTEMS = {
         life: [6, 9],
         color: '#c8681e',
         opacity: 1,
-        places: 8,
         spread: 45,
         wind: [0.2, 0, 0.05],
         name: 'Orange leaves',
@@ -1923,7 +1870,6 @@ export const WEATHER_SYSTEMS = {
         life: [6, 9],
         color: '#962e10',
         opacity: 1,
-        places: 6,
         spread: 45,
         wind: [0.2, 0, 0.05],
         name: 'Red leaves',
@@ -1941,7 +1887,6 @@ export const WEATHER_SYSTEMS = {
           speed: [3, 5],
           color: '#c8681e',
           opacity: 1,
-          places: 6,
           spread: 26,
           wind: [3, 0, 0.5],
           name: 'Orange leaves',
@@ -1955,7 +1900,6 @@ export const WEATHER_SYSTEMS = {
           speed: [3, 5],
           color: '#8a3414',
           opacity: 1,
-          places: 5,
           spread: 26,
           wind: [3, 0, 0.5],
           name: 'Red leaves',
@@ -1969,7 +1913,6 @@ export const WEATHER_SYSTEMS = {
           speed: [3, 5],
           color: '#caa12c',
           opacity: 1,
-          places: 5,
           spread: 26,
           wind: [3, 0, 0.5],
           name: 'Yellow leaves',
@@ -1987,7 +1930,6 @@ export const WEATHER_SYSTEMS = {
         speed: [0.6, 1.2],
         color: '#4d8a2a',
         opacity: 1,
-        places: 6,
         spread: 42,
         wind: [0.15, 0, 0.05],
         name: 'Green leaves',
@@ -2001,7 +1943,6 @@ export const WEATHER_SYSTEMS = {
         speed: [0.6, 1.2],
         color: '#86a832',
         opacity: 1,
-        places: 4,
         spread: 42,
         wind: [0.15, 0, 0.05],
         name: 'Pale leaves',
@@ -2018,7 +1959,6 @@ export const WEATHER_SYSTEMS = {
         speed: [1, 2.2],
         color: '#5a4630',
         opacity: 1,
-        places: 5,
         spread: 34,
         wind: [0.8, 0, 0.1],
         name: 'Dead leaves',
@@ -2035,7 +1975,6 @@ export const WEATHER_SYSTEMS = {
         speed: [1, 1.8],
         color: '#7d6a2c',
         opacity: 1,
-        places: 6,
         spread: 26,
         wind: [0.1, 0, 0.02],
         name: 'Dry needles',
@@ -2049,7 +1988,6 @@ export const WEATHER_SYSTEMS = {
         speed: [1, 1.8],
         color: '#3f6130',
         opacity: 1,
-        places: 4,
         spread: 26,
         wind: [0.1, 0, 0.02],
         name: 'Green needles',
@@ -2066,7 +2004,6 @@ export const WEATHER_SYSTEMS = {
         life: [8, 11],
         color: '#ffc7da',
         opacity: 0.95,
-        places: 8,
         spread: 48,
         wind: [0.14, 0, 0.04],
         name: 'Petals',
@@ -2083,7 +2020,6 @@ export const WEATHER_SYSTEMS = {
         speed: [0.45, 0.85],
         color: '#b3122a',
         opacity: 1,
-        places: 6,
         spread: 40,
         name: 'Red petals',
         cover: true,
@@ -2096,7 +2032,6 @@ export const WEATHER_SYSTEMS = {
         speed: [0.45, 0.85],
         color: '#e8486a',
         opacity: 1,
-        places: 4,
         spread: 40,
         name: 'Pink petals',
         cover: true,
@@ -2112,7 +2047,6 @@ export const WEATHER_SYSTEMS = {
         speed: [0.8, 1.3],
         color: '#a68a55',
         opacity: 1,
-        places: 6,
         spread: 30,
         wind: [0.25, 0, 0.05],
         name: 'Seeds',
@@ -2129,7 +2063,6 @@ export const WEATHER_SYSTEMS = {
         speed: [0.12, 0.3],
         color: '#f7f5ee',
         opacity: 0.85,
-        places: 8,
         spread: 70,
         wind: [0.5, 0, 0.1],
         name: 'Fluff',
@@ -2145,7 +2078,6 @@ export const WEATHER_SYSTEMS = {
         particle: 1.8,
         color: '#c7d0d8',
         thick: 0.5,
-        places: 14,
         name: 'Bank',
       }),
     ]),
@@ -2157,7 +2089,6 @@ export const WEATHER_SYSTEMS = {
         color: '#c5ccd2',
         thick: 1.5,
         opacity: 0.1,
-        places: 16,
       }),
     ]),
   rollingFog: () =>
@@ -2168,7 +2099,6 @@ export const WEATHER_SYSTEMS = {
         color: '#cdd5db',
         thick: 0.8,
         drift: [0.6, 0, 0.1],
-        places: 18,
         name: 'Fog',
       }),
     ]),
@@ -2181,7 +2111,6 @@ export const WEATHER_SYSTEMS = {
         thick: 0.7,
         seconds: [9, 14],
         drift: [0.8, 0, 0],
-        places: 18,
         name: 'Mist',
       }),
     ]),
@@ -2195,7 +2124,6 @@ export const WEATHER_SYSTEMS = {
         opacity: 0.14,
         seconds: [12, 18],
         drift: [0.5, 0, 0],
-        places: 16,
         name: 'Fog',
       }),
     ]),
@@ -2208,13 +2136,12 @@ export const WEATHER_SYSTEMS = {
         end: '#a89e7a',
         thick: 0.6,
         seconds: [9, 14],
-        places: 12,
         name: 'Smog',
       }),
     ]),
   // One seed: each cloud's dark base hangs under its own white body.
   cloudLayer: () =>
-    onePlaceSet([
+    effect([
       {
         name: 'Body',
         rate: 14,
@@ -2222,7 +2149,7 @@ export const WEATHER_SYSTEMS = {
         size: 28,
         color: '#f6f8fa',
         opacity: 0.3,
-        box: [[320, 10, 320], 12],
+        box: [320, 10, 320],
         angle: 180,
         speed: [0.3, 1.2],
         push: [0.12, 0, 0],
@@ -2236,7 +2163,7 @@ export const WEATHER_SYSTEMS = {
         size: 22,
         color: '#a8b1bb',
         opacity: 0.2,
-        box: [[320, 10, 320], 12],
+        box: [320, 10, 320],
         dir: [0, -1, 0],
         angle: 40,
         speed: [1.5, 2.5],
@@ -2254,7 +2181,7 @@ export const WEATHER_SYSTEMS = {
         size: 30,
         color: '#4a505a',
         opacity: 0.4,
-        box: [[320, 10, 320], 14],
+        box: [320, 10, 320],
         angle: 180,
         speed: [0.5, 1.6],
         push: [0.25, 0, 0],
@@ -2268,7 +2195,7 @@ export const WEATHER_SYSTEMS = {
         size: 24,
         color: '#262a31',
         opacity: 0.3,
-        box: [[320, 10, 320], 14],
+        box: [320, 10, 320],
         dir: [0, -1, 0],
         angle: 35,
         speed: [1.5, 3],
@@ -2287,7 +2214,6 @@ export const WEATHER_SYSTEMS = {
         opacity: 0.12,
         seconds: [5, 8],
         drift: [6, 0.3, 0],
-        places: 12,
         name: 'Cloud',
       }),
     ]),
@@ -2312,7 +2238,7 @@ export const WEATHER_SYSTEMS = {
         color: '#d2dbff',
         opacity: 0.5,
         glow: 8,
-        box: [[320, 40, 320], 4],
+        box: [320, 40, 320],
         angle: 180,
         speed: [0, 0.1],
         end: ['#8a9cff', 0],
@@ -2336,7 +2262,7 @@ export const WEATHER_SYSTEMS = {
         color: '#c8c6f0',
         opacity: 0.2,
         glow: 5,
-        box: [[500, 40, 40], 3],
+        box: [500, 40, 40],
         angle: 180,
         speed: [0, 0.1],
         end: ['#7f7ac8', 0],

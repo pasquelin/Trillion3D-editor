@@ -80,11 +80,11 @@ describe('the rows a module draws', () => {
   it('leaves out what the mode or the shape in hand has no use for', () => {
     expect(rows(newModule('emitterState'))).not.toContain('loopCount')
     expect(rows({ ...newModule('emitterState'), loop: 'multiple' })).toContain('loopCount')
-    expect(rows(newModule('shapeLocation'))).toEqual(['shape', 'boxSize', 'points'])
+    expect(rows(newModule('shapeLocation'))).toEqual(['shape', 'boxSize', 'offset'])
     expect(rows({ ...newModule('shapeLocation'), shape: 'sphere' })).toEqual([
       'shape',
       'sphereRadius',
-      'points',
+      'offset',
     ])
   })
 })
@@ -291,11 +291,10 @@ describe('an emitter nothing of which shows', () => {
     expect(needs(fed, {}, DRAWN)).toEqual(DRAWN.map(() => undefined))
   })
 
-  it('keeps free what still shows in the preview: the lifetime, the points', () => {
+  it('keeps free what still shows in the preview: the lifetime', () => {
     const shown: readonly [ParticleModule['type'], string][] = [
       ['initializeParticle', 'lifetimeMin'],
       ['initializeParticle', 'lifetimeMax'],
-      ['shapeLocation', 'points'],
     ]
     expect(needs({ opacity: 0 }, {}, shown)).toEqual(shown.map(() => undefined))
   })
@@ -391,15 +390,12 @@ describe('the seed', () => {
     expect(seedWaitsOn(newEmitter('e', 'E'))).toBeUndefined()
   })
 
-  it('waits on the replay on an emitter that draws a fresh seed, without a shape', () => {
-    expect(seedWaitsOn({ ...newEmitter('e', 'E'), determinism: false })).toEqual(replay)
-  })
-
-  it('still places the points of a shape on an emitter that draws a fresh seed', () => {
+  it('waits on the replay on an emitter that draws a fresh seed, with a shape or without', () => {
     const emitter = newEmitter('e', 'E')
+    expect(seedWaitsOn({ ...emitter, determinism: false })).toEqual(replay)
     expect(
       seedWaitsOn({ ...emitter, determinism: false, modules: [...emitter.modules, shape] }),
-    ).toBeUndefined()
+    ).toEqual(replay)
   })
 
   it('waits first on an emitter that shows: nothing of it is drawn at a birth opacity of 0', () => {
@@ -407,17 +403,6 @@ describe('the seed', () => {
     expect(seedWaitsOn(emitter)).toEqual(raise('opacity'))
     expect(determinismWaitsOn(emitter)).toEqual(raise('opacity'))
     expect(determinismWaitsOn(newEmitter('e', 'E'))).toBeUndefined()
-  })
-
-  it('does not count a shape turned off', () => {
-    const emitter = newEmitter('e', 'E')
-    expect(
-      seedWaitsOn({
-        ...emitter,
-        determinism: false,
-        modules: [...emitter.modules, { ...shape, enabled: false }],
-      }),
-    ).toEqual(replay)
   })
 })
 

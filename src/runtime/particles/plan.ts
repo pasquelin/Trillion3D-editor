@@ -1,5 +1,4 @@
 import { linearRgbOf } from '@shared/domain/color'
-import { createRandom } from '@shared/random'
 import { DEG } from '@shared/vec3'
 import type { Vec3 } from '@/model/level'
 import type { CurvePoint } from '@/model/curve'
@@ -21,6 +20,10 @@ import type {
 /** User parameter values by name, over the system's defaults: an actor's, then a script's. */
 export type ParameterValues = Readonly<Record<string, ParticleValue>>
 
+/** A birth shape (the engine's `ParticleShape`), its centre `offset` from the actor. */
+export type EmitterShape =
+  { kind: 'box'; size: Vec3; offset: Vec3 } | { kind: 'sphere'; radius: number; offset: Vec3 }
+
 export type EmitterPlan = {
   id: string
   name: string
@@ -36,8 +39,8 @@ export type EmitterPlan = {
   /** The cone's axis in the actor's frame, and its half angle in radians. */
   direction: Vec3
   spread: number
-  /** Where the emitter is born, in the actor's frame: its origin alone without a shape. */
-  points: readonly Vec3[]
+  /** Where particles are born, in the actor's frame: its origin alone without a shape. */
+  shape: EmitterShape | null
   acceleration: Vec3
   blend: 'additive' | 'premultiplied'
   /** Linear colour times the intensity, and the opacity. */
@@ -47,7 +50,7 @@ export type EmitterPlan = {
   size: number
   softness: number
   pass: 'afterDepthOfField' | 'beforeDepthOfField' | 'afterMotionBlur'
-  /** Particles all its pools hold together. */
+  /** Particles its pool holds. */
   capacity: number
   /** Seconds the longest-lived particle lives. */
   maxLifetime: number
@@ -99,22 +102,11 @@ function reader(system: ParticleSystem, values: ParameterValues) {
   }
 }
 
-/** The places Shape Location spreads an emitter over, drawn from its seed. */
-export function shapePoints(module: ModuleOf<'shapeLocation'>, seed: number): Vec3[] {
-  // One seed, the same points every time.
-  const random = createRandom(seed * 7919 + 17).next
-  return Array.from({ length: module.points }, (): Vec3 => {
-    if (module.shape === 'box') {
-      const [x, y, z] = module.boxSize
-      return [(random() - 0.5) * x, (random() - 0.5) * y, (random() - 0.5) * z]
-    }
-    // Uniform in the ball's volume: the radius grows as the cube root of the share.
-    const radius = module.sphereRadius * Math.cbrt(random())
-    const cos = 1 - 2 * random()
-    const sin = Math.sqrt(Math.max(0, 1 - cos * cos))
-    const turn = 2 * Math.PI * random()
-    return [radius * sin * Math.cos(turn), radius * cos, radius * sin * Math.sin(turn)]
-  })
+function shapeOf(module: ModuleOf<'shapeLocation'>): EmitterShape {
+  const { offset } = module
+  return module.shape === 'box'
+    ? { kind: 'box', size: module.boxSize, offset }
+    : { kind: 'sphere', radius: module.sphereRadius, offset }
 }
 
 function modulesOf<T extends ParticleModuleType>(emitter: ParticleEmitter, type: T): ModuleOf<T>[] {
@@ -195,7 +187,7 @@ function planEmitter(
       : [0, 0],
     direction,
     spread: cone ? Math.min(180, Math.max(0, read.float(cone, 'angle', cone.angle))) * DEG : 0,
-    points: shape ? shapePoints(shape, emitter.seed) : [[0, 0, 0]],
+    shape: shape ? shapeOf(shape) : null,
     acceleration,
     blend: sprite?.blend ?? 'additive',
     color: [start[0] * intensity, start[1] * intensity, start[2] * intensity, opacity],
@@ -258,6 +250,11 @@ export function momentOf(plans: readonly EmitterPlan[], longest: number): number
   return start + (biggest ? biggest.time + life * 0.35 : longest)
 }
 
+/** How far from the actor a shape reaches: its centre, then its farthest corner or its radius. */
+const reachOf = (shape: EmitterShape) =>
+  Math.hypot(...shape.offset) +
+  (shape.kind === 'box' ? Math.hypot(...shape.size) / 2 : shape.radius)
+
 /**
  * What a preview frames, its subject: its usual reach (shape, mean speed over a mean life, its pull)
  * and the height its particles drift to.
@@ -267,7 +264,7 @@ export function framingOf(plans: readonly EmitterPlan[]): { reach: number; rise:
   if (!subject) return { reach: 1, rise: 0 }
   const life = (subject.lifetime[0] + subject.lifetime[1]) / 2
   const speed = (Math.abs(subject.speed[0]) + Math.abs(subject.speed[1])) / 2
-  const shape = Math.max(...subject.points.map(point => Math.hypot(...point)))
+  const shape = subject.shape ? reachOf(subject.shape) : 0
   // Where a particle of mean speed and life ends along the axis, and how far the cone opens it.
   const end = subject.direction.map(
     (axis, at) => axis * speed * life + 0.5 * (subject.acceleration[at] ?? 0) * life * life,

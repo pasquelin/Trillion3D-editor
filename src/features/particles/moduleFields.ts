@@ -95,7 +95,7 @@ export function moduleFields(module: ParticleModule): ModuleField[] {
         module.shape === 'box'
           ? { kind: 'vector', name: 'boxSize', step: 0.01 }
           : { kind: 'number', name: 'sphereRadius', min: 0.001, step: 0.01 },
-        { kind: 'slider', name: 'points', min: 1, max: 64, step: 1 },
+        { kind: 'vector', name: 'offset', step: 0.01 },
       ]
     case 'addVelocityInCone':
       return [
@@ -175,9 +175,9 @@ const birthOf = (emitter: Pick<ParticleEmitter, 'modules'>) =>
   )
 
 /**
- * The inputs whose only effect is what the particles look like and where they go. The lifetime, the
- * points and the capacity also move the preview's numbers (`effectInstance.ts`, `snapshot`), and the
- * loop, the rate and the bursts its timeline, so they stay free when nothing of the emitter shows.
+ * The inputs whose only effect is what the particles look like and where they go. The lifetime and
+ * the capacity also move the preview's numbers (`effectInstance.ts`, `snapshot`), and the loop, the
+ * rate and the bursts its timeline, so they stay free when nothing of the emitter shows.
  */
 const DRAWN_ONLY: ReadonlySet<string> = new Set([
   'size',
@@ -186,6 +186,7 @@ const DRAWN_ONLY: ReadonlySet<string> = new Set([
   'shape',
   'boxSize',
   'sphereRadius',
+  'offset',
   'speedMin',
   'speedMax',
   'angle',
@@ -305,19 +306,13 @@ export const determinismWaitsOn = (
   emitter: Pick<ParticleEmitter, 'modules'>,
 ): ParticleNeed | undefined => unseen(emitter, 'determinism')
 
-/**
- * What the seed waits on: it draws the particles of a deterministic emitter and, either way, the
- * places of its shape (`plan.ts`, `seed` and `points`).
- */
+/** What the seed waits on: it draws the particles of a deterministic emitter, a fresh one else. */
 export const seedWaitsOn = (
   emitter: Pick<ParticleEmitter, 'determinism' | 'modules'>,
 ): ParticleNeed | undefined => {
   const dark = unseen(emitter, 'seed')
   if (dark) return dark
-  return emitter.determinism ||
-    emitter.modules.some(module => module.type === 'shapeLocation' && module.enabled)
-    ? undefined
-    : needOn('particles.emitter.determinism')
+  return emitter.determinism ? undefined : needOn('particles.emitter.determinism')
 }
 
 /** What the actor's auto start waits on: a system to start (`effects.ts`, `load`). */
