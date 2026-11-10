@@ -2,14 +2,13 @@ import type { Camera, ViewRect, World } from 'trillion3d'
 import { currentScheme, flySpeedNow } from '@/stores/bindings'
 import { useEditorStore } from '@/stores/editor'
 import { add, scale, type V3 } from '@shared/vec3'
-import { withinClick } from './marqueeSelection'
+import { createDragSequencer } from './dragSequencer'
 import {
   dollyTo,
   dragNotchesOf,
   gazeOf,
   gazeTargetOf,
   gestureOf,
-  maskOf,
   notchesOf,
   orbitAround,
   panBy,
@@ -48,20 +47,10 @@ type PaneRig = {
   settled?(): void
 }
 
-type Drag = { kind: Gesture; pointerId: number; button: number; x: number; y: number }
-
-/** How long the wheel rests before its notches count as one gesture done, as the main view's. */
-const WHEEL_SETTLES_MS = 250
-
 /** The smallest and largest magnification a side view's wheel reaches. */
 const ZOOM = { min: 0.02, max: 200 }
 
 export function attachPaneNavigation(world: World, canvas: HTMLCanvasElement, rig: PaneRig) {
-  let drag: Drag | null = null
-  let moved = false
-  /** A burst of wheel notches is one gesture: it settles once the wheel rests. */
-  let wheelResting: ReturnType<typeof setTimeout> | null = null
-
   const area = (): ViewRect =>
     rig.rect() ?? { x: 0, y: 0, width: canvas.clientWidth, height: canvas.clientHeight }
   const width = () => area().width || 1
@@ -147,12 +136,14 @@ export function attachPaneNavigation(world: World, canvas: HTMLCanvasElement, ri
     setTarget(gazeTargetOf(step.position, gaze, step.pivot ?? target()))
   }
 
-  const end = () => {
-    const ended = drag
-    drag = null
-    if (ended && moved) rig.settled?.()
-    moved = false
-  }
+  // A drag that moved, or a burst of wheel notches done, is worth writing down.
+  const drags = createDragSequencer({
+    canvas,
+    release: 'anyButton',
+    step: (held, deltaX, deltaY) => apply(held.kind, deltaX, deltaY),
+    settled: () => rig.settled?.(),
+    wheelSettled: () => rig.settled?.(),
+  })
 
   const onPointerDown = (event: PointerEvent) => {
     if (!rig.live() || !over(event) || event.pointerType === 'touch') return
@@ -163,39 +154,14 @@ export function attachPaneNavigation(world: World, canvas: HTMLCanvasElement, ri
     if (!kind || kind === 'marquee' || (kind === 'orbit' && !rig.turns())) return
     // The middle button would start the browser's autoscroll.
     if (event.button === 1) event.preventDefault()
-    end()
-    drag = {
+    drags.press({
       kind,
       pointerId: event.pointerId,
       button: event.button,
       x: event.clientX,
       y: event.clientY,
-    }
-    try {
-      canvas.setPointerCapture(event.pointerId)
-    } catch {
-      // A pointer already gone: the window's listeners still end the drag.
-    }
-  }
-
-  const onPointerMove = (event: PointerEvent) => {
-    const held = drag
-    if (!held || event.pointerId !== held.pointerId) return
-    // `buttons` is the reading that cannot lie: a release swallowed elsewhere ends it here.
-    if ((event.buttons & maskOf(held.button)) === 0) return end()
-    const deltaX = event.clientX - held.x
-    const deltaY = event.clientY - held.y
-    // A walk waits for the pointer to leave a click's reach, as the main view's.
-    if (held.kind === 'walk' && !moved && withinClick(deltaX, deltaY)) return
-    held.x = event.clientX
-    held.y = event.clientY
-    if (deltaX === 0 && deltaY === 0) return
-    moved = true
-    apply(held.kind, deltaX, deltaY)
-  }
-
-  const onPointerUp = (event: PointerEvent) => {
-    if (drag && event.pointerId === drag.pointerId) end()
+      moved: false,
+    })
   }
 
   const onWheel = (event: WheelEvent) => {
@@ -210,11 +176,7 @@ export function attachPaneNavigation(world: World, canvas: HTMLCanvasElement, ri
     const step = dollyTo(now.position, gaze, target(), notches)
     write(camera, { position: step.position, quaternion: now.quaternion })
     setTarget(gazeTargetOf(step.position, gaze, step.pivot ?? target()))
-    if (wheelResting !== null) clearTimeout(wheelResting)
-    wheelResting = setTimeout(() => {
-      wheelResting = null
-      rig.settled?.()
-    }, WHEEL_SETTLES_MS)
+    drags.wheeled()
   }
 
   // No menu drawn over the view, as over the main one.
@@ -225,24 +187,24 @@ export function attachPaneNavigation(world: World, canvas: HTMLCanvasElement, ri
   canvas.addEventListener('pointerdown', onPointerDown)
   canvas.addEventListener('wheel', onWheel, { passive: false })
   canvas.addEventListener('contextmenu', onContextMenu)
-  window.addEventListener('pointermove', onPointerMove)
-  window.addEventListener('pointerup', onPointerUp)
-  window.addEventListener('pointercancel', end)
+  window.addEventListener('pointermove', drags.move)
+  window.addEventListener('pointerup', drags.release)
+  window.addEventListener('pointercancel', drags.end)
 
   return {
     /** Whether a drag of this pane is under way: the working view must not change mid-gesture. */
     get dragging() {
-      return drag !== null || wheelResting !== null
+      return drags.drag !== null || drags.wheeling
     },
     dispose() {
-      end()
-      if (wheelResting !== null) clearTimeout(wheelResting)
+      drags.end()
+      drags.dispose()
       canvas.removeEventListener('pointerdown', onPointerDown)
       canvas.removeEventListener('wheel', onWheel)
       canvas.removeEventListener('contextmenu', onContextMenu)
-      window.removeEventListener('pointermove', onPointerMove)
-      window.removeEventListener('pointerup', onPointerUp)
-      window.removeEventListener('pointercancel', end)
+      window.removeEventListener('pointermove', drags.move)
+      window.removeEventListener('pointerup', drags.release)
+      window.removeEventListener('pointercancel', drags.end)
     },
   }
 }

@@ -4,12 +4,15 @@ import { takesKey } from '@/helpers/typing'
 import { modalOpen } from '@/hooks/useEscapeClose'
 import { currentScheme, FLY_SPEED, flySpeedNow, motionFor, useBindings } from '@/stores/bindings'
 import { useEditorStore } from '@/stores/editor'
-import { add, dot, length, normalize, rotate, scale, sub, type V3 } from '@shared/vec3'
-import type { Engine } from './loadEngine'
-import { withinClick } from './marqueeSelection'
 import {
   anglesFromDirection,
   directionFromAngles,
+  type SphericalAngles,
+} from '@shared/domain/angles'
+import { add, dot, length, normalize, rotate, scale, sub, type V3 } from '@shared/vec3'
+import { createDragSequencer, type HeldDrag } from './dragSequencer'
+import type { Engine } from './loadEngine'
+import {
   dollyTo,
   dragNotchesOf,
   flightStep,
@@ -32,7 +35,6 @@ import {
   walkBy,
   type CameraPose,
   type Gesture,
-  type SphericalAngles,
 } from './navigationMath'
 import { inRect } from './panes'
 
@@ -78,18 +80,12 @@ export const currentNavigation = (): Navigation | null => current
 
 type Point = { clientX: number; clientY: number }
 
-type Drag = {
-  kind: Gesture
-  pointerId: number
-  button: number
-  x: number
-  y: number
+type Drag = HeldDrag & {
   /** Where it was pressed, in canvas pixels: what an orbit decides its pivot from. */
   pressedAt: { x: number; y: number }
   pivot: V3 | null
   /** The pivot was a fallback, and the ray query still on its way may replace it. */
   provisional: boolean
-  moved: boolean
 }
 
 type Flight = { pointerId: number; button: number; x: number; y: number; look: SphericalAngles }
@@ -97,7 +93,6 @@ type Flight = { pointerId: number; button: number; x: number; y: number; look: S
 /** The wheel's aim, held for a burst of notches so a trackpad does not re-aim at every event. */
 type WheelAim = { aim: V3; aimed: V3 }
 
-const WHEEL_SETTLES_MS = 250
 const DEFAULT_REACH = 10
 const LEVEL: SphericalAngles = { elevation: 0, azimuth: 0 }
 
@@ -110,14 +105,12 @@ export function attachNavigation(
   world.controls.kind = 'none'
   const camera = world.camera
 
-  let drag: Drag | null = null
   let flight: Flight | null = null
   let navigating = false
   let captured = false
   let look: SphericalAngles = LEVEL
   const held = new Set<MotionId>()
   let wheelAim: WheelAim | null = null
-  let wheelSettling: ReturnType<typeof setTimeout> | null = null
   const touches = new Map<number, Point>()
   let pinch: { gap: number; middleX: number; middleY: number } | null = null
   let frame = 0
@@ -259,7 +252,7 @@ export function attachNavigation(
     current.provisional = orbitUnderCursor && !fromSelection
     if (!current.provisional) return
     void metUnder(current.pressedAt.x, current.pressedAt.y).then(point => {
-      if (point && drag === current && current.provisional) current.pivot = point
+      if (point && drags.drag === current && current.provisional) current.pivot = point
     })
   }
 
@@ -284,46 +277,40 @@ export function attachNavigation(
     setTarget(gazeTargetOf(move.position, gaze, move.pivot ?? target()))
   }
 
-  const startDrag = (kind: Gesture, event: PointerEvent): void => {
+  const drags = createDragSequencer<Drag>({
+    canvas,
+    release: 'namingButton',
+    step: (current, deltaX, deltaY) => {
+      if (current.kind === 'orbit' && !current.pivot) decidePivot(current)
+      applyGesture(current.kind, deltaX, deltaY, current.pivot)
+    },
+    settled: ended => settle(ended.kind === 'orbit' && ended.pivot ? ended.pivot : target()),
+    wheelSettled: () => {
+      wheelAim = null
+    },
+  })
+
+  const dragAt = (kind: Gesture, pointerId: number, button: number, at: Point): Drag => {
     const bounds = box()
-    drag = {
+    return {
       kind,
-      pointerId: event.pointerId,
-      button: event.button,
-      x: event.clientX,
-      y: event.clientY,
-      pressedAt: { x: event.clientX - bounds.left, y: event.clientY - bounds.top },
+      pointerId,
+      button,
+      x: at.clientX,
+      y: at.clientY,
+      pressedAt: { x: at.clientX - bounds.left, y: at.clientY - bounds.top },
       pivot: null,
       provisional: false,
       moved: false,
     }
+  }
+
+  /** A drag `event` starts, handed to `take`: the sequencer's `press`, or its `hold` for a finger. */
+  const startDrag = (kind: Gesture, event: PointerEvent, take: (drag: Drag) => void): void => {
+    const started = dragAt(kind, event.pointerId, event.button, event)
+    take(started)
     // Asked at the press so the answer is likelier there at the first move.
-    if (kind === 'orbit' && useBindings.getState().orbitUnderCursor) decidePivot(drag)
-  }
-
-  const dragBy = (event: PointerEvent): void => {
-    const current = drag
-    if (!current || event.pointerId !== current.pointerId) return
-    // `buttons` is the reading that cannot lie: a release swallowed elsewhere ends it here.
-    if ((event.buttons & maskOf(current.button)) === 0) return endDrag()
-    const deltaX = event.clientX - current.x
-    const deltaY = event.clientY - current.y
-    // A walk waits for the pointer to leave a click's reach: a hand that shakes on a click still
-    // selects. The first step then covers the whole way from the press.
-    if (current.kind === 'walk' && !current.moved && withinClick(deltaX, deltaY)) return
-    current.x = event.clientX
-    current.y = event.clientY
-    if (deltaX === 0 && deltaY === 0) return
-    current.moved = true
-    if (current.kind === 'orbit' && !current.pivot) decidePivot(current)
-    applyGesture(current.kind, deltaX, deltaY, current.pivot)
-  }
-
-  const endDrag = (): void => {
-    const ended = drag
-    drag = null
-    if (!ended?.moved) return
-    settle(ended.kind === 'orbit' && ended.pivot ? ended.pivot : target())
+    if (kind === 'orbit' && useBindings.getState().orbitUnderCursor) decidePivot(started)
   }
 
   // —— Flight ————————————————————————————————————————————————————————————————————————
@@ -423,15 +410,7 @@ export function attachNavigation(
     const scheme = currentScheme()
     const kind = gestureOf(event, scheme, camera.projection === 'orthographic')
     // The rectangle is the viewport's to draw (`viewport.ts`).
-    if (kind && kind !== 'marquee') {
-      endDrag()
-      startDrag(kind, event)
-      try {
-        canvas.setPointerCapture(event.pointerId)
-      } catch {
-        // A pointer already gone: the window's listeners still end the drag.
-      }
-    }
+    if (kind && kind !== 'marquee') startDrag(kind, event, drags.press)
     // The right button flies with the mouse as the head, unless the scheme spends it on a gesture;
     // the left one only arms the keys, and only where the scheme flies under any button.
     if (event.button === 2 && kind === null) startFlight(event)
@@ -439,10 +418,7 @@ export function attachNavigation(
   }
 
   const release = (event: PointerEvent): void => {
-    if (drag && event.pointerId === drag.pointerId) {
-      // The button that NAMED the gesture ends it, even with another still down.
-      if (event.buttons === 0 || event.button === drag.button) endDrag()
-    }
+    drags.release(event)
     endFlight(event.button, event.buttons)
   }
 
@@ -474,7 +450,7 @@ export function attachNavigation(
       flight.y = event.clientY
       if (deltaX !== 0 || deltaY !== 0) flight.look = lookBy(deltaX, deltaY, flight.look)
     }
-    dragBy(event)
+    drags.move(event)
   }
 
   const onPointerUp = (event: PointerEvent): void => {
@@ -484,7 +460,7 @@ export function attachNavigation(
 
   const onPointerCancel = (event: PointerEvent): void => {
     if (event.pointerType === 'touch') return liftFinger(event)
-    endDrag()
+    drags.end()
     endFlight(flight?.button ?? event.button, 0)
   }
 
@@ -532,11 +508,7 @@ export function attachNavigation(
     // The pivot lands ON what the pointer met; the target stays on the line of sight.
     settle(move.pivot ?? target())
     if (move.crossed) wheelAim = null
-    if (wheelSettling !== null) clearTimeout(wheelSettling)
-    wheelSettling = setTimeout(() => {
-      wheelSettling = null
-      wheelAim = null
-    }, WHEEL_SETTLES_MS)
+    drags.wheeled()
   }
 
   // —— Touch: one finger turns, two pan and dolly ————————————————————————————————————————
@@ -549,8 +521,8 @@ export function attachNavigation(
   const addFinger = (event: PointerEvent): void => {
     touches.set(event.pointerId, { clientX: event.clientX, clientY: event.clientY })
     const two = twoFingers()
-    if (!two) return startDrag('orbit', event)
-    endDrag()
+    if (!two) return startDrag('orbit', event, drags.hold)
+    drags.end()
     pinch = pinchReading(two)
   }
 
@@ -560,7 +532,7 @@ export function attachNavigation(
     finger.clientX = event.clientX
     finger.clientY = event.clientY
     const two = twoFingers()
-    if (!pinch || !two) return dragBy(event)
+    if (!pinch || !two) return drags.move(event)
     const reading = pinchReading(two)
     applyGesture('pan', reading.middleX - pinch.middleX, reading.middleY - pinch.middleY, null)
     applyGesture('dolly', reading.gap - pinch.gap, 0, null)
@@ -569,7 +541,7 @@ export function attachNavigation(
 
   const liftFinger = (event: PointerEvent): void => {
     touches.delete(event.pointerId)
-    if (drag?.pointerId === event.pointerId) endDrag()
+    if (drags.drag?.pointerId === event.pointerId) drags.end()
     if (!pinch) return
     pinch = null
     settle(target())
@@ -578,20 +550,7 @@ export function attachNavigation(
     if (id === undefined || !at) return
     const two = twoFingers()
     if (two) pinch = pinchReading(two)
-    else {
-      const bounds = box()
-      drag = {
-        kind: 'orbit',
-        pointerId: id,
-        button: 0,
-        x: at.clientX,
-        y: at.clientY,
-        pressedAt: { x: at.clientX - bounds.left, y: at.clientY - bounds.top },
-        pivot: null,
-        provisional: false,
-        moved: false,
-      }
-    }
+    else drags.hold(dragAt('orbit', id, 0, at))
   }
 
   // A touch on the view is a gesture, never a scroll of the page: the engine's controller claimed
@@ -651,7 +610,7 @@ export function attachNavigation(
       navigation.setNavigating(false)
       useEditorStore.setState({ flySpeed: null })
       if (frame) cancelAnimationFrame(frame)
-      if (wheelSettling !== null) clearTimeout(wheelSettling)
+      drags.dispose()
       canvas.removeEventListener('pointerdown', onPointerDown)
       canvas.removeEventListener('mousedown', onMouseDown)
       canvas.removeEventListener('contextmenu', onContextMenu)
