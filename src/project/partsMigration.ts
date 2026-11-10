@@ -53,9 +53,12 @@ export async function settleParts(
     const dropped = Object.keys(own).filter(field => !partTakes(parts, field))
     const kept = withoutEmptyCharacter({ ...player, character: withoutParts(character) })
     const settled = await withGame(fs, manifest, project, { ...project.game, player: kept })
-    for (const { path } of pawns.filter(({ pawn }) => !pawn))
+    const unread = pawns.filter(({ pawn }) => !pawn)
+    for (const { path } of unread)
       sayPartsLost('project.log.partsUnread', { pawn: path }, Object.keys(own))
-    sayPartsLost('project.log.partsDropped', { name: project.name }, dropped)
+    // With no pawn read at all, those lines already say every field, and why no part took it.
+    if (unread.length === 0 || pawns.some(({ pawn }) => pawn))
+      sayPartsLost('project.log.partsDropped', { name: project.name }, dropped)
     return settled
   } catch (error) {
     return settlementStopped(fs, manifest, project, 'project.log.partsStuck', error)
