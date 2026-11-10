@@ -28,7 +28,7 @@ import {
 import { isLevelDirty, selectActors, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { modesOf } from '@/features/viewport/documentModes'
-import { keepToModelMode } from '@/features/model/modelScene'
+import { keepToModelMode } from '@/features/viewport/frontDocument'
 import { PANEL_IDS, panelsByTab, revealPanel } from '@/features/shell/panels'
 import {
   DOCUMENT_KINDS,
