@@ -50,7 +50,8 @@ What the author asked for, and what every change is measured against:
 | `pnpm bridge` / `pnpm mcp`                      | The MCP bridge on 127.0.0.1:5198 (HTTP) / over stdio                                                  |
 | `pnpm typecheck`                                | `src` and node configs                                                                                |
 | `pnpm test`                                     | vitest (the `.engine` checkout is excluded)                                                           |
-| `pnpm validate`                                 | typecheck, tests, prettier check                                                                      |
+| `pnpm check:joined`                             | no spread, `Object.keys` or JSON of an engine object (its members are on its prototype)               |
+| `pnpm validate`                                 | typecheck, the joined-object check, tests, prettier check                                             |
 | `pnpm i18n:assemble`                            | Builds the 13 translated languages from fr + en; a new or changed line reads English until translated |
 | `pnpm i18n:round` / `i18n:check` / `i18n:apply` | Translates those lines: parts for Haiku sub-agents, the checker, the merge back                       |
 

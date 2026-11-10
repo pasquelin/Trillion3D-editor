@@ -13,7 +13,7 @@
   },
   "trillion3d": {
     "repository": "/Users/pasquelin/Applications/Trillion3D",
-    "commit": "8450d9c92ffacd46b8396f8447076caab88ca333"
+    "commit": "15ed370e0fb74ef882a42926fad72e121624d099"
   },
   "imports": {
     "#engine/*": "./.engine/*"
@@ -35,7 +35,8 @@
     "test:watch": "vitest",
     "format": "prettier --write --cache \"{src,scripts,bridge}/**/*.{ts,tsx,css}\"",
     "format:check": "prettier --check --cache \"{src,scripts,bridge}/**/*.{ts,tsx,css}\"",
-    "validate": "pnpm typecheck && pnpm test && pnpm format:check",
+    "check:joined": "node scripts/check-joined.ts",
+    "validate": "pnpm typecheck && pnpm check:joined && pnpm test && pnpm format:check",
     "engine:schema": "node scripts/engine-schema.ts",
     "i18n:assemble": "node scripts/i18n/assemble.ts",
     "i18n:round": "node scripts/i18n/round.ts",
