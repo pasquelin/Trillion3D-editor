@@ -1,4 +1,4 @@
-import type { Camera, World } from 'trillion3d'
+import type { Camera, ViewRect, World } from 'trillion3d'
 import { currentScheme, flySpeedNow } from '@/stores/bindings'
 import { useEditorStore } from '@/stores/editor'
 import { add, scale, type V3 } from '@shared/vec3'
@@ -21,6 +21,7 @@ import {
   type CameraPose,
   type Gesture,
 } from './navigationMath'
+import { inRect } from './panes'
 
 /**
  * The gestures of a view of the quad layout, as AI Desktop Studio gives its added panes: the
@@ -40,6 +41,9 @@ type PaneRig = {
   turns(): boolean
   /** Whether the pane takes gestures at all now. */
   live(): boolean
+  /** The rectangle of the canvas the pane is drawn over, CSS pixels from its top left; the whole
+   *  canvas when null. A press or a wheel outside it belongs to another view. */
+  rect(): ViewRect | null
   /** A gesture let go: what moved is worth writing down (a camera of the level). */
   settled?(): void
 }
@@ -58,7 +62,12 @@ export function attachPaneNavigation(world: World, canvas: HTMLCanvasElement, ri
   /** A burst of wheel notches is one gesture: it settles once the wheel rests. */
   let wheelResting: ReturnType<typeof setTimeout> | null = null
 
-  const height = () => canvas.clientHeight || 1
+  const area = (): ViewRect =>
+    rig.rect() ?? { x: 0, y: 0, width: canvas.clientWidth, height: canvas.clientHeight }
+  const width = () => area().width || 1
+  const height = () => area().height || 1
+  /** Whether a pointer is over this pane, not over another view of the canvas. */
+  const over = (event: MouseEvent): boolean => inRect(area(), event.offsetX, event.offsetY)
   // Read at each use: the pane re-aims its target whenever its view changes.
   const target = (): V3 => rig.target
 
@@ -87,8 +96,8 @@ export function attachPaneNavigation(world: World, canvas: HTMLCanvasElement, ri
     if (at) {
       const { quaternion, position } = cameraPoseOf(camera)
       const half = (camera.top - camera.bottom) / 2
-      const aspect = canvas.clientWidth / height()
-      const ndcX = (at.x / (canvas.clientWidth || 1)) * 2 - 1
+      const aspect = width() / height()
+      const ndcX = (at.x / width()) * 2 - 1
       const ndcY = 1 - (at.y / height()) * 2
       const shrink = 1 / before - 1 / after
       const step = add(
@@ -146,7 +155,7 @@ export function attachPaneNavigation(world: World, canvas: HTMLCanvasElement, ri
   }
 
   const onPointerDown = (event: PointerEvent) => {
-    if (!rig.live() || event.pointerType === 'touch') return
+    if (!rig.live() || !over(event) || event.pointerType === 'touch') return
     if (useEditorStore.getState().play === 'playing') return
     const flat = rig.camera().projection === 'orthographic'
     const kind = gestureOf(event, currentScheme(), flat)
@@ -190,12 +199,12 @@ export function attachPaneNavigation(world: World, canvas: HTMLCanvasElement, ri
   }
 
   const onWheel = (event: WheelEvent) => {
-    if (!rig.live() || useEditorStore.getState().play === 'playing') return
+    if (!rig.live() || !over(event) || useEditorStore.getState().play === 'playing') return
     event.preventDefault()
     const camera = rig.camera()
     const notches = notchesOf(event.deltaY, event.deltaMode)
     if (camera.projection === 'orthographic')
-      return zoomBox(camera, notches, { x: event.offsetX, y: event.offsetY })
+      return zoomBox(camera, notches, { x: event.offsetX - area().x, y: event.offsetY - area().y })
     const now = cameraPoseOf(camera)
     const gaze = gazeOf(now.quaternion)
     const step = dollyTo(now.position, gaze, target(), notches)

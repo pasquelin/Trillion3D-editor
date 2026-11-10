@@ -75,6 +75,8 @@ export function createTerrainView(
   canvas: HTMLCanvasElement,
   root: Object3D,
   scene: { load(url: string): Promise<Object3D> },
+  /** The world ray through a point of the canvas, as the view under it draws it (`quad.rayAt`). */
+  viewRay: (x: number, y: number) => ReturnType<Engine['canvasRay']>,
 ) {
   const layers: WorldLayersSync = createWorldLayersSync(root, {
     engine,
@@ -115,11 +117,7 @@ export function createTerrainView(
     hit?: ReturnType<WorldLayersSync['terrain']['rayHit']>
   } | null = null
   const castAt = (event: PointerEvent) => {
-    if (cast?.event !== event)
-      cast = {
-        event,
-        ray: engine.canvasRay(world.camera, canvas, { x: event.offsetX, y: event.offsetY }),
-      }
+    if (cast?.event !== event) cast = { event, ray: viewRay(event.offsetX, event.offsetY) }
     return cast
   }
   const rayAt = (event: PointerEvent) => castAt(event).ray
