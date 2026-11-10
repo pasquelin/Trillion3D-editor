@@ -674,22 +674,6 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
 - **Reste à l'éditeur** : passer `navigation.ts` sur les contrôles du moteur, à vérifier geste par
   geste dans la page avec chaque schéma de navigation.
 
-## Forces, couples et vitesse angulaire d'un corps
-
-- **Constat** : `ObjectPhysics` n'offre que `applyImpulse` (au centre de masse) et la vitesse
-  linéaire. Ni force continue, ni couple, ni vitesse angulaire lue ou écrite : le modèle de vol
-  d'AI Desktop Studio (`Aircraft`, qui pousse forces et couples à chaque pas sur Jolt) n'a rien
-  sur quoi s'appuyer, et un avion replacé (`respawn`) garde sa rotation.
-- **En attendant** : `src/runtime/aircraft.ts` donne les forces en impulsions de l'image, et les
-  couples par trois moteurs `joint.sixDof` reliant l'avion au monde, tous les axes libres, un par
-  axe de l'appareil (le repère d'un six-DOF reste attaché au corps). Chaque moteur vise la
-  rotation `contrôle / amortissement` avec au plus le couple du modèle : loin de cette rotation il
-  pousse exactement le couple d'ADS, près d'elle le solveur s'y arrête au lieu de la dépasser. La
-  vitesse angulaire est lue de deux poses successives. Mesuré : la trajectoire suit celle du
-  modèle d'ADS intégré seul à quelques pour cent près (piqué au départ, puis boucle manche tirée).
-- **À ajouter au moteur** : `physics.applyForce(f, point?)` et `physics.applyTorque(t)` (repère
-  monde, pour le pas suivant), et `physics.angularVelocity` en lecture et en écriture.
-
 ## Contrôles du personnage pilotés par le jeu
 
 - **Constat** : les contrôles `character` lisent le clavier seul, touches figées (W A S D, flèches,
