@@ -4,7 +4,7 @@ import { openDocument } from '@/features/shell/documents'
 import { isGltfPath } from '@/runtime/gltfContainer'
 import { EditorModeSchema } from '@/stores/editor'
 import { noProject } from '@/stores/project'
-import { openModelScene } from './modelScene'
+import { modelScenes } from './modelScene'
 
 const OPEN: ActionDef = defineAction({
   name: 'model.open',
@@ -32,7 +32,7 @@ const OPEN: ActionDef = defineAction({
           : `${model} is neither a glTF model nor a compiled model`,
       )
     openDocument('model', source)
-    await openModelScene(source)
+    await modelScenes.open(source)
     if (mode) await runPart('editor.setMode', { mode }, how)
     return { path: source, opened: 'scene' }
   },

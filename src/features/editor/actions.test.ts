@@ -45,7 +45,7 @@ import {
 } from '@/testing/scene-fixtures'
 import { tabMenuPress } from '@/testing/tabMenu-fixtures'
 import { markOf } from '@/core/history'
-import { followFrontTab } from '@/features/model/modelScene'
+import { followFrontTab } from '@/features/viewport/frontDocument'
 import { VIEWPORT_ACTIONS } from '@/features/viewport/actions'
 import { EDITOR_ACTIONS } from './actions'
 

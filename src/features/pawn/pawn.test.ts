@@ -22,7 +22,7 @@ import { ok } from '@/testing/actions-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { readJson, type FileSystem } from '@/vfs/types'
 import { PAWN_ACTIONS } from './actions'
-import { openPawnScene } from './pawnScene'
+import { pawnScenes } from './pawnScene'
 
 const HERO = 'Pawns/Hero.pawn.json'
 
@@ -52,7 +52,7 @@ describe('a pawn file', () => {
   it('opens as a level document of its own, on neutral ground, the scene edited meanwhile', async () => {
     openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
 
-    await openPawnScene(HERO)
+    await pawnScenes.open(HERO)
 
     const level = documentOf(HERO)?.level
     expect(level?.name).toBe('Hero')
@@ -63,7 +63,7 @@ describe('a pawn file', () => {
   })
 
   it('saves back what its tab edited, then holds nothing unsaved', async () => {
-    await openPawnScene(HERO)
+    await pawnScenes.open(HERO)
     showLevelDocument(pawnDocumentKey(HERO))
     editLevel('rename', level => ({
       ...level,

@@ -18,8 +18,8 @@ import {
 import { dataTableDocuments } from '@/features/dataTable/dataTableDocuments'
 import { hlodLayerDocuments } from '@/features/hlod/hlodLayerDocuments'
 import { physicsAssetDocuments } from '@/features/physics/physicsAssetDocuments'
-import { closeModelScene, moveModelScene, rereadModelScene } from '@/features/model/modelScene'
-import { closePawnScene, heldPawn, movePawnScene, rereadPawnScene } from '@/features/pawn/pawnScene'
+import { modelScenes } from '@/features/model/modelScene'
+import { heldPawn, pawnScenes } from '@/features/pawn/pawnScene'
 import { rereadGui } from '@/features/gui/guiFiles'
 import { handsOff } from '@/features/image/actionSupport'
 import {
@@ -360,11 +360,11 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
       profileEdits.forget(path)
     },
     move: (from, to) => {
-      moveModelScene(from, to)
+      modelScenes.move(from, to)
       profileEdits.move(from, to)
     },
-    reread: rereadModelScene,
-    closed: closeModelScene,
+    reread: modelScenes.reread,
+    closed: modelScenes.close,
     held: () => [
       ...new Set([...openPiecePaths('model'), ...Object.keys(useProfileEdits.getState().entries)]),
     ],
@@ -388,14 +388,14 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     creates: 'pawn',
     action: 'pawn.save',
     discard: path => revertLevelDocument(pawnDocumentKey(path)),
-    closed: closePawnScene,
+    closed: pawnScenes.close,
     held: () => openPiecePaths('pawn'),
     isDirty: path => isDocumentDirty(useLevelStore.getState(), pawnDocumentKey(path)),
     read: heldPawn,
-    move: movePawnScene,
+    move: pawnScenes.move,
     rewrite: (path, follow, written) =>
       rewriteLevelDocument(pawnDocumentKey(path), path, follow, written),
-    reread: rereadPawnScene,
+    reread: pawnScenes.reread,
   },
   gui: {
     opens: ['gui'],
