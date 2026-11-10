@@ -1,4 +1,4 @@
-import type { ParticleEmitterSpec, ParticleSpawn } from 'trillion3d'
+import type { ParticleEmitterSpec, ParticleEmitterUpdate } from 'trillion3d'
 import { describe, expect, it } from 'vitest'
 import { addModule, emitterOf, patchModule } from '@/model/particleEdits'
 import {
@@ -12,11 +12,11 @@ import { createEffectInstance, type EffectAnchor } from './effectInstance'
 
 type Pool = {
   spec: ParticleEmitterSpec
-  updates: ParticleSpawn[]
+  updates: ParticleEmitterUpdate[]
   bursts: number[]
   disposed: boolean
   /** The spawn as it stands after every update. */
-  spawn: ParticleSpawn
+  spawn: ParticleEmitterUpdate
 }
 
 /** A world's `particles` that records what it was asked. */
@@ -30,7 +30,7 @@ function fakeSink() {
         const pool: Pool = { spec, updates: [], bursts: [], disposed: false, spawn: { ...spec } }
         pools.push(pool)
         return {
-          update(patch: ParticleSpawn) {
+          update(patch: ParticleEmitterUpdate) {
             pool.updates.push(patch)
             pool.spawn = { ...pool.spawn, ...patch }
           },
@@ -225,19 +225,19 @@ describe('a particle effect instance', () => {
     expect(live()).toEqual([])
   })
 
-  it('makes a new pool for a new capacity, at most every tenth of a second, the old one outliving its particles', () => {
+  it('reshapes its pool for a new capacity, its particles kept, never a second pool', () => {
     const system = plain()
     const rate = index(system, 'spawnRate')
-    const { pools, live, instance } = playing(system)
+    const { pools, instance } = playing(system)
+    const first = pools[0]?.spec.capacity ?? 0
     for (let i = 1; i <= 30; i++) {
       instance.update(patchModule(system, 'e', rate, { rate: 20 + i * 10 }))
       instance.step(1 / 60)
     }
-    expect(pools.length).toBeGreaterThan(1)
-    expect(pools.length).toBeLessThanOrEqual(6)
-    expect(pools[0]?.spawn.active).toBe(false)
-    for (let i = 0; i < 200; i++) instance.step(1 / 60)
-    expect(live()).toEqual([pools.at(-1)])
+    expect(pools).toHaveLength(1)
+    expect(pools[0]?.spawn.capacity).toBeGreaterThan(first)
+    // Sent only when it changes: a move alone or a colour leaves the pool's shape alone.
+    expect(pools[0]?.updates.filter(update => update.capacity !== undefined)).toHaveLength(30)
   })
 
   it('moves every emitter of an effect that keeps moving, not only the first', () => {
@@ -259,7 +259,7 @@ describe('a particle effect instance', () => {
     ])
   })
 
-  it('makes the pools of matter before those of light, whatever order the file lists them in', () => {
+  it('draws matter before light, then in the order of the file, whatever order the pools were made in', () => {
     const fire = plain()
     const smoke = { ...emitterOf(fire, 'e'), id: 'smoke' }
     const sprite = index(fire, 'spriteRenderer')
@@ -279,7 +279,11 @@ describe('a particle effect instance', () => {
       ],
     }
     const { pools } = playing(two)
-    expect(pools.map(pool => pool.spec.blend)).toEqual(['premultiplied', 'additive'])
+    const order = pools.map(({ spec }) => [spec.blend, spec.sortOrderHint, spec.emitterOrder])
+    expect(order).toEqual([
+      ['additive', 1, 0],
+      ['premultiplied', 0, 1],
+    ])
   })
 
   it('updates what spawns live, without a new pool', () => {
