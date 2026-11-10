@@ -31,7 +31,11 @@ export async function createFromTemplate<T>(options: {
     extension: options.extension,
     files,
   })
-  const value = options.value instanceof Function ? options.value(path) : options.value
-  await making(path, () => options.create(path, value, files))
+  // Inside `making`: a value that throws gives back the name it was picked under.
+  const value = await making(path, async () => {
+    const made = options.value instanceof Function ? options.value(path) : options.value
+    await options.create(path, made, files)
+    return made
+  })
   return { path, value }
 }
