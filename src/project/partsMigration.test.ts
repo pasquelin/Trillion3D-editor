@@ -152,6 +152,31 @@ describe('settleParts', () => {
     expect(useLogStore.getState().entries).toHaveLength(0)
   })
 
+  // A forgotten scene's broken pawn would otherwise stop the settlement at every opening.
+  it('settles past a pawn a scene names that cannot be read, which takes nothing', async () => {
+    const OTHER = 'Pawns/Other.pawn.json'
+    const arena = emptyLevel('Arena')
+    const game = { player: { pawn: PAWN, character: { armLagSpeed: 12, walkSpeed: 5 } } }
+    clearLog()
+    const fs = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project(game)),
+      [PAWN]: oldPawn(),
+      [OTHER]: '{ not json',
+      'Scenes/Arena.scene.json': JSON.stringify({
+        ...arena,
+        settings: { ...arena.settings, player: { pawn: OTHER } },
+      }),
+    })
+    const settled = await settleParts(fs, PROJECT_FILE, project(game))
+    expect(settled.game?.player?.character).toEqual({ walkSpeed: 5 })
+    const arm = PawnFile.parse(await readJson(fs, PAWN)).actors.find(
+      actor => actor.kind === 'springArm',
+    )
+    expect(arm?.kind === 'springArm' && arm.character?.armLagSpeed).toBe(12)
+    expect(await fs.read(OTHER)).toEqual(new TextEncoder().encode('{ not json'))
+    expect(useLogStore.getState().entries).toHaveLength(0)
+  })
+
   it('gives them to the pawns a project of before pawns had its scenes hold', async () => {
     // Its game mode settled already; the start scene's start holds nothing, the arena's a
     // player module: the arena names that pawn for itself, the game has none.

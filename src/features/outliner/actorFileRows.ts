@@ -1,19 +1,22 @@
 import type { TFunction } from 'i18next'
 import { useMemo } from 'react'
+import { sameOrder } from '@shared/collections'
+import { isUnder } from '@shared/domain/folder'
+import { INDEX_FOLDER } from '@shared/domain/project'
 import { messageOf } from '@shared/guards'
 import { assetNameOf } from '@/components/AssetField/assetChoice'
 import { closingRow } from '@/components/closingRow'
 import type { MenuRowSpec } from '@/components/menuRows'
-import { act } from '@/core/actions/registry'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { actorFiles, startPawnOf } from '@/features/content/actorFiles'
+import { openProjectAsset } from '@/features/content/contentCommands'
 import { KIND_ICON } from '@/features/content/kindStyle'
 import { OPENABLE } from '@/features/document/documentKinds'
 import { HINT_RIGHT } from '@/helpers/tooltip'
 import { useFilesAnswer } from '@/hooks/useFilesAnswer'
 import type { Actor } from '@/model/level'
-import { modelImageTitle } from '@/model/modelImage'
-import type { AssetKind } from '@/model/project'
+import { kindRefusal, modelImageOf, modelImageTitle } from '@/model/modelImage'
+import { assetKindOf, type AssetKind } from '@/model/project'
 import { projectAssetsNow, referenceKindOf, type ProjectAssets } from '@/project/references'
 import { writeLog } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
@@ -24,44 +27,80 @@ export type ActorFile = {
   /** The asset: a file, or a compiled model's folder. */
   path: string
   kind: AssetKind
-  /** A compiled model, which `model.open` opens: `files.open` would only show its folder. */
-  compiled: boolean
 }
 
 const NO_FILES: readonly ActorFile[] = []
 
-/** Those of an actor's files a tab opens, each with its kind. */
-function openableFiles(assets: ProjectAssets, paths: readonly string[]): readonly ActorFile[] {
+/** A picture inside a model the image editor refuses by its kind: a KTX2, a DDS (`kindRefusal`). */
+function refusedPicture(path: string): boolean {
+  const image = modelImageOf(path)
+  return image !== null && kindRefusal(image.mime) !== null
+}
+
+/**
+ * Those of an actor's files a tab opens, each with its kind. `assets` null, not read yet: the one
+ * file known is a Player Start's pawn, of its own kind.
+ */
+function openableFiles(
+  assets: ProjectAssets | null,
+  paths: readonly string[],
+): readonly ActorFile[] {
   const files = paths.flatMap(path => {
-    const kind = referenceKindOf(assets, path)
-    if (kind === 'project' || !OPENABLE.includes(kind)) return []
-    return [{ path, kind, compiled: assets.models.includes(path) }]
+    const kind = assets ? referenceKindOf(assets, path) : assetKindOf(path)
+    if (kind === 'project' || !OPENABLE.includes(kind) || refusedPicture(path)) return []
+    return [{ path, kind }]
   })
   return files.length ? files : NO_FILES
 }
 
 /**
+ * Whether two readings of the project hold the same paths and models, all a row's files depend
+ * on: a save, an autosave, a picture drawn then redraw no row.
+ */
+function samePaths(held: ProjectAssets | null, next: ProjectAssets | null): boolean {
+  if (held === next) return true
+  if (!held || !next) return false
+  const { files } = next
+  return (
+    sameOrder(held.models, next.models) &&
+    held.files.size === files.size &&
+    [...held.files.keys()].every(path => files.has(path))
+  )
+}
+
+/**
  * Each actor's files a tab opens, by the rule ⌘B follows (`actorFiles`), over the project's assets
- * read again once its files settle. Asked by each row drawn, and kept per actor while the assets
- * and the scene's pawn hold: an actor keeps its identity through every edit that does not touch
- * it, so its row is handed the same list and redraws nothing.
+ * read again once a file is made, moved or thrown away. Asked by each row drawn, and kept per
+ * actor while the assets hold — a Player Start's while the scene's pawn holds too: an actor keeps
+ * its identity through every edit that does not touch it, so its row is handed the same list and
+ * redraws nothing. A Player Start offers its pawn before the files are read.
  */
 export function useActorFiles(): (actor: Actor) => readonly ActorFile[] {
-  const assets = useFilesAnswer<ProjectAssets | null>(projectAssetsNow, {
+  const assets: ProjectAssets | null = useFilesAnswer<ProjectAssets | null>(projectAssetsNow, {
     none: null,
     failed: error => writeLog('error', 'outliner', messageOf(error)),
+    // A write over a file the answer holds makes no path, nor does any in the index (thumbnails,
+    // caches): read again for one made, moved or thrown away alone.
+    touches: ({ path, kind }): boolean =>
+      !isUnder(path, INDEX_FOLDER) && (kind !== 'write' || !assets?.files.has(path)),
+    same: samePaths,
   })
   const game = useOpenGameMode()
   // The pawn's path alone: a slider dragged in the scene's settings changes them every frame.
   const pawn = useLevelStore(state =>
     state.level ? startPawnOf(game, state.level.settings) : undefined,
   )
+  const kept = useMemo(() => new WeakMap<Actor, readonly ActorFile[]>(), [assets])
   return useMemo(() => {
-    if (!assets) return () => NO_FILES
-    const kept = new WeakMap<Actor, readonly ActorFile[]>()
-    return (actor: Actor) =>
-      cachedOn(kept, actor, () => openableFiles(assets, actorFiles(assets, actor, pawn)))
-  }, [assets, pawn])
+    // Another pawn changes the starts' files alone: every other row keeps its list.
+    const starts = new WeakMap<Actor, readonly ActorFile[]>()
+    return (actor: Actor) => {
+      const start = actor.kind === 'playerStart'
+      return cachedOn(start ? starts : kept, actor, () =>
+        openableFiles(assets, actorFiles(assets, actor, start ? pawn : undefined)),
+      )
+    }
+  }, [assets, kept, pawn])
 }
 
 /**
@@ -76,19 +115,16 @@ export function actorFileWords(file: ActorFile, t: TFunction): { label: string; 
   }
 }
 
-/** Opens one, as a double-click in the Content Browser does; a picture inside a model in its tab. */
-export function openActorFile(file: ActorFile): void {
-  if (file.compiled) act('model.open', { model: file.path }, 'ui')
-  else act('files.open', { path: file.path }, 'ui')
-}
-
-/** A row per file, « Ouvrir X »: the context menu's first rows, and the button's menu. */
+/**
+ * A row per file, « Ouvrir X »: the context menu's first rows, and the button's menu. Each opens
+ * its file as a double-click in the Content Browser does (`openProjectAsset`).
+ */
 export function actorFileRows(files: readonly ActorFile[], t: TFunction): MenuRowSpec[] {
   return files.map(file => {
     const { label, hint } = actorFileWords(file, t)
     return closingRow(
       { key: `open:${file.path}`, icon: KIND_ICON[file.kind], label, tip: HINT_RIGHT(hint) },
-      () => openActorFile(file),
+      () => void openProjectAsset(file.path),
     )
   })
 }

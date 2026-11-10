@@ -4,7 +4,7 @@ import { inBatches } from '@shared/collections'
 import { eachJsonString } from '@shared/text'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { isInTrash } from '@/features/content/fileOps'
-import { isCompiledManifest, isInCompiledCache, modelFolderOfManifest } from '@/model/compiledModel'
+import { compiledModelFolderOf } from '@/model/compiledModel'
 import { assetKindOf, LEGACY_PROJECT_FILE, PROJECT_FILE, type AssetKind } from '@/model/project'
 import { fileRevision, isWatchedFileSystem } from '@/stores/project'
 import type { FileEntry, FileSystem } from '@/vfs/types'
@@ -43,21 +43,13 @@ export type ReferenceIndex = {
 
 const inTrashOrIndex = (path: string): boolean => isInTrash(path) || isUnder(path, INDEX_FOLDER)
 
-/**
- * The model folder a compiled manifest stands for, or null for any other file: compiledModel's
- * rule, the file field's, so a model weighs what the field shows — in a compiled cache only, as a
- * scene's models are read (`namedModels`), since any file may be called manifest.json.
- */
-const modelFolderOf = (path: string): string | null =>
-  isInCompiledCache(path) && isCompiledManifest(path) ? modelFolderOfManifest(path) : null
-
 export function projectAssets(entries: readonly FileEntry[]): ProjectAssets {
   const files = new Map<string, FileEntry>()
   const models = new Set<string>()
   for (const entry of entries) {
     if (entry.kind !== 'file' || inTrashOrIndex(entry.path)) continue
     files.set(entry.path, entry)
-    const model = modelFolderOf(entry.path)
+    const model = compiledModelFolderOf(entry.path)
     if (model) models.add(model)
   }
   return { files, models: [...models].sort((one, other) => one.length - other.length) }
@@ -94,7 +86,7 @@ export function referenceKindOf(assets: ProjectAssets, asset: string): Reference
  * named by its folder, or by its manifest as a scene names it.
  */
 export function assetBytes(assets: ProjectAssets, asset: string): number {
-  const model = modelFolderOf(asset) ?? asset
+  const model = compiledModelFolderOf(asset) ?? asset
   if (!assets.models.includes(model)) return assets.files.get(asset)?.size ?? 0
   let total = 0
   for (const [path, entry] of assets.files) if (isUnder(path, model)) total += entry.size

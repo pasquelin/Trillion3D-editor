@@ -4,7 +4,6 @@ import {
   assetBytes,
   assetOf,
   dependenciesOf,
-  jsonStrings,
   referenceIndex,
   referenceKindOf,
   type ProjectAssets,
@@ -94,17 +93,4 @@ export async function fileInfoOf(
     uses: (index.uses.get(asset) ?? []).map(one => referenceTo(assets, one)),
     totalBytes: deep.reduce((sum, one) => sum + assetBytes(assets, one), own),
   }
-}
-
-/**
- * Whether an actor names `asset` — a file by its path, a model by its manifest or anything in its
- * folder. Synchronous, from the strings alone: the Content Browser's menu greys its row on it.
- */
-export function actorCites(actor: unknown, asset: { path: string; manifest?: string }): boolean {
-  return jsonStrings(actor).some(text => {
-    const clean = text.replace(/^\/+/, '')
-    return asset.manifest
-      ? clean === asset.path || isUnder(clean, asset.path)
-      : clean === asset.path
-  })
 }

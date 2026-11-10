@@ -1,13 +1,12 @@
 import { mdiOpenInNew } from '@mdi/js'
-import type { SyntheticEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MenuButton } from '@/components/MenuButton'
 import { renderMenuRows } from '@/components/menuRows'
+import { ROW_CONTROL_GUARDS } from '@/components/rowControlGuards'
 import { TREE_PINNED } from '@/components/TreeViewRow'
+import { openProjectAsset } from '@/features/content/contentCommands'
 import { TIP_RIGHT } from '@/helpers/tooltip'
-import { actorFileRows, actorFileWords, openActorFile, type ActorFile } from './actorFileRows'
-
-const stop = (event: SyntheticEvent): void => event.stopPropagation()
+import { actorFileRows, actorFileWords, type ActorFile } from './actorFileRows'
 
 /**
  * ↗ at the end of an actor's row: opens the file it is made of — its model, its script, the pawn
@@ -19,13 +18,11 @@ export function ActorFilesButton({ files }: { files: readonly ActorFile[] }) {
   const [only] = files
   if (!only) return <span aria-hidden="true" className={TREE_PINNED} />
 
-  const rows = actorFileRows(files, t)
-  const words = rows.length === 1 ? actorFileWords(only, t) : null
+  const words = files.length === 1 ? actorFileWords(only, t) : null
   return (
-    // The eye's guards (`VisibilityToggle`): the tree picks its row on pointer down and frames it
-    // on a double-click, the name renames on one. A press on a row of the menu bubbles here too,
+    // Kept from the row (`ROW_CONTROL_GUARDS`): a press on a row of the menu bubbles here too,
     // through React's tree, portal or not.
-    <span className={TREE_PINNED} onPointerDown={stop} onDoubleClick={stop} onClick={stop}>
+    <span className={TREE_PINNED} {...ROW_CONTROL_GUARDS}>
       <MenuButton
         icon={mdiOpenInNew}
         label={words ? words.label : t('outliner.openFiles')}
@@ -33,10 +30,12 @@ export function ActorFilesButton({ files }: { files: readonly ActorFile[] }) {
         tooltip={TIP_RIGHT}
         variant="row"
         // One file is no menu: the click opens it (`onAct`).
-        rowCount={rows.length}
+        rowCount={files.length}
         opensOnClick
-        rows={close => renderMenuRows(rows, close)}
-        onAct={() => openActorFile(only)}
+        // One per row: going down the column must not raise a menu over each next row.
+        opensOnHover={false}
+        rows={close => renderMenuRows(actorFileRows(files, t), close)}
+        onAct={() => void openProjectAsset(only.path)}
       />
     </span>
   )

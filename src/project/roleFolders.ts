@@ -73,15 +73,26 @@ export async function folderFor(role: FolderRole, fs: FileSystem = projectFs()):
   const current = useProjectStore.getState().roles
   const known = current[role]
   const there = known === undefined ? null : await fs.stat(known)
-  const held = known !== undefined && !there ? await readRoles(fs) : current
   // The folder the store names, still standing, is the role's: no second look at it.
-  const folder =
-    known !== undefined && there?.kind === 'folder' ? known : await ensureRoleFolder(fs, held, role)
-  if (held[role] !== folder || held !== current) {
-    const settled = { ...held, [role]: folder }
-    await writeRoleCache(fs, settled)
-    if (holdsOpenProject(fs)) useProjectStore.setState({ roles: settled })
-  }
+  if (known !== undefined && there?.kind === 'folder') return known
+  return laidRoleFolder(fs, known !== undefined && !there ? await readRoles(fs) : current, role)
+}
+
+/**
+ * The folder `role` names in `held`, the project's roles as read, laid down with its marker if the
+ * project has none (`ensureRoleFolder`), and recorded: in the cache, so the next opening finds it
+ * without a walk, and in the store while `fs` is the open project's. What `folderFor` does once
+ * the store's folder is gone, and an opening's settlement where the store holds another project.
+ */
+export async function laidRoleFolder(
+  fs: FileSystem,
+  held: RoleFolders,
+  role: FolderRole,
+): Promise<string> {
+  const folder = await ensureRoleFolder(fs, held, role)
+  const settled = { ...held, [role]: folder }
+  await writeRoleCache(fs, settled)
+  if (holdsOpenProject(fs)) useProjectStore.setState({ roles: settled })
   return folder
 }
 

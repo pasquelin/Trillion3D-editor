@@ -99,6 +99,18 @@ export function modelNameOf(manifest: string): string {
   return basename(modelFolderOfManifest(manifest)) || 'Model'
 }
 
+/**
+ * The model folder a compiled manifest stands for, laid exactly as the compiler lays it — a
+ * folder, its cache, the manifest: `Models/Hero` of `Models/Hero/native/full/manifest.json` —, or
+ * null for any other file: any file may be called manifest.json, and any folder `native`.
+ */
+export function compiledModelFolderOf(path: string): string | null {
+  const parts = path.split('/')
+  const native = parts.length - 3
+  if (native < 1 || parts[native] !== NATIVE_FOLDER || !isCompiledManifest(path)) return null
+  return parts.slice(0, native).join('/')
+}
+
 /** The model's folder a manifest stands in: `Models/Hero` of `Models/Hero/native/full/…`. */
 export function modelFolderOfManifest(manifest: string): string {
   const parts = normalizePath(manifest).split('/')

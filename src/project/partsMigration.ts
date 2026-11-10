@@ -27,9 +27,10 @@ function carried(actor: Actor, fields: CharacterFields): Actor {
  * pawn file a scene of the project plays — the game's, and those scenes name for themselves —,
  * where a part sets none of its own, and leave the game mode. Those no part of any pawn takes —
  * or all, with no pawn file — are dropped and the log says which, once the game mode is written
- * without them. A pawn file that is there but cannot be read leaves the game mode as it is, said
- * so: the next opening tries again; one that is gone takes nothing. Done once: a game mode
- * holding none is left as it is.
+ * without them. The game's pawn file there but unreadable leaves the game mode as it is, said so:
+ * the next opening tries again; one that is gone takes nothing, nor does a scene's own that
+ * cannot be read — a broken pawn of a forgotten scene never holds the project back. Done once: a
+ * game mode holding none is left as it is.
  */
 export async function settleParts(
   fs: FileSystem,
@@ -41,8 +42,9 @@ export async function settleParts(
   const own = fieldsWhere(character, isPartField)
   if (Object.keys(own).length === 0) return project
   try {
+    const game = player?.pawn
     const pawns = await inBatches(await playedPawns(fs, project), READ_AT_ONCE, async path => {
-      const pawn = await pawnAt(fs, path)
+      const pawn = await pawnAt(fs, path, path === game)
       return { path, pawn, actors: pawn?.actors.map(actor => carried(actor, own)) ?? [] }
     })
     for (const { path, pawn, actors } of pawns) {
@@ -81,12 +83,12 @@ async function playedPawns(fs: FileSystem, project: Project): Promise<string[]> 
 }
 
 /**
- * The pawn file `path`: null when it is gone, which no opening brings back; a file there that
- * cannot be read as a pawn throws, the game mode kept for an opening that can read it.
+ * The pawn file `path`: null when it is gone, which no opening brings back, or cannot be read as a
+ * pawn; the game's (`holds`) unreadable throws, the game mode kept for an opening that can read it.
  */
-async function pawnAt(fs: FileSystem, path: string): Promise<PawnFile | null> {
+async function pawnAt(fs: FileSystem, path: string, holds: boolean): Promise<PawnFile | null> {
   if (!(await fs.stat(path))) return null
   const pawn = await readPawn(at => readJson(fs, at), path)
-  if (!pawn) throw new Error(`${path} cannot be read as a pawn`)
+  if (!pawn && holds) throw new Error(`${path} cannot be read as a pawn`)
   return pawn
 }

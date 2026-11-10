@@ -35,6 +35,7 @@ import { openPathOf } from '@/features/shell/documents'
 import { canHang, isSkyDocument, isSkySource, opensAsSky } from '@/model/skybox'
 import { roleFolderOf, roleOfFolder } from '@/project/roleFolders'
 import { useLevelStore } from '@/stores/level'
+import { useOpenGameMode } from '@/stores/project'
 import { basename } from '@/vfs/types'
 import {
   copyPaths,
@@ -48,7 +49,7 @@ import {
 } from './contentCommands'
 import { CollectionMenuRows } from './CollectionMenuRows'
 import { revealEntry, startRename } from './contentStore'
-import { actorCites } from './fileInfo'
+import { actorCites, startPawnOf } from './actorFiles'
 import { pickAndImportFiles } from './importFiles'
 import { baseColourTargets } from './baseColour'
 import { assetPathOf, isInTrash, isMovable, NO_FACES, splitName, type ListedEntry } from './fileOps'
@@ -431,9 +432,13 @@ export function ContentMenuRows({
   const submenus = useSubmenus()
   const levelOpen = useLevelStore(state => state.level !== null)
   const [only] = target.entries.length === 1 ? target.entries : []
-  const usedInLevel = useLevelStore(state =>
-    Boolean(only && state.level?.actors.some(actor => actorCites(actor, only))),
-  )
+  const game = useOpenGameMode()
+  const usedInLevel = useLevelStore(state => {
+    const level = state.level
+    // A Player Start uses the pawn the scene spawns there, as level.selectUsing reads it.
+    const pawn = level ? startPawnOf(game, level.settings) : undefined
+    return Boolean(only && level?.actors.some(actor => actorCites(actor, only, pawn)))
+  })
 
   return (
     <>

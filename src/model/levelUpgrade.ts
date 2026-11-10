@@ -104,8 +104,14 @@ function chainTo(actors: Raw[], id: unknown, start: unknown): Raw[] | null {
 
 const IDENTITY = { rotation: [0, 0, 0], scale: [1, 1, 1] }
 
-/** A scene brought to version 3, and the eye its arm swung about at its tilt, top down. */
-type OnFoot = { level: Raw; eye?: number }
+/**
+ * Where the spring arm `arm` of a scene's Player Start swung, top down: `height` over its parent's
+ * origin, in its parent's frame — the eye the numbers said, over the start's feet.
+ */
+type Eye = { arm: unknown; height: number }
+
+/** A scene brought to version 3, and the eye its start's arm swung about at its tilt, top down. */
+type OnFoot = { level: Raw; eye?: Eye }
 
 /**
  * A scene on foot whose follow camera was numbers (`player.camera`: an arm `distance` back from a
@@ -114,8 +120,8 @@ type OnFoot = { level: Raw; eye?: number }
  * is put where the arm put the camera — made, with its spring arm, under a start that held none —
  * and the lag and the collision are the character's arm fields. A vehicle's or an aircraft's
  * chase camera keeps its numbers. Read in the mode the scene plays: its own, else its project's
- * (`projectMode`), else first person. Top down, answers too the eye its arm swung about at its
- * tilt (`eye`), which its camera's height does not say (`partsOf`).
+ * (`projectMode`), else first person. Top down, answers too the eye the start's arm swung about
+ * at its tilt (`eye`), which its camera's height does not say (`partsOf`).
  */
 function seatedCamera(level: Raw, player: Raw, projectMode: string | undefined): OnFoot {
   const arm = player.camera
@@ -139,8 +145,6 @@ function seatedCamera(level: Raw, player: Raw, projectMode: string | undefined):
   const distance = Number(arm.distance) || 0
   const height = Number(arm.height) || 0
   const tilted = mode === 'topDown'
-  // Top down the arm swung about the pivot at its tilt, the camera far above it.
-  const eye = tilted ? height : undefined
   const tilt = typeof arm.pitch === 'number' ? arm.pitch : tilted ? -60 : 0
   const pitch = tilt * DEG
   // Behind the pivot along the look, the start's −Z ahead: up as the look tilts down.
@@ -155,11 +159,17 @@ function seatedCamera(level: Raw, player: Raw, projectMode: string | undefined):
     .find(one => one.chain !== null)
   if (own) {
     // Its parents between it and the start stand it where they stand, turned and sized.
-    const local = inFrameOf(own.chain ?? [], seat)
+    const chain = own.chain ?? []
+    const local = inFrameOf(chain, seat)
     const { camera } = own
     const transform = isPlainRecord(camera.transform) ? camera.transform : IDENTITY
     const moved = { ...camera, transform: { ...transform, position: local } }
     const seated = actors.map(actor => (actor === camera ? moved : actor))
+    // Top down the arm swung about the pivot at its tilt, the camera far above it: the pivot in
+    // the frame of what holds the camera's arm, which its parents between it and the start move.
+    const [arm, ...above] = chain
+    const eye =
+      tilted && arm ? { arm: arm.id, height: inFrameOf(above, [0, height, 0])[1] } : undefined
     return { level: { ...withPlayer, actors: seated }, eye }
   }
   const base = { visible: true, tags: [], components: [] }
@@ -186,6 +196,7 @@ function seatedCamera(level: Raw, player: Raw, projectMode: string | undefined):
     main: false,
     transform: { position: tilted ? [0, 0, distance] : seat, ...IDENTITY },
   }
+  const eye = tilted ? { arm: springArm.id, height } : undefined
   return { level: { ...withPlayer, actors: [...actors, springArm, camera] }, eye }
 }
 
@@ -329,8 +340,9 @@ function heldByStart(actors: readonly Raw[]): (actor: Raw) => boolean {
  * Raw actors of a pawn, or of a scene, laid before a pawn's parts were actors of their own: a
  * group named SpringArm holding a camera becomes a spring arm whose socket is where the camera
  * stood — the arm raised, when it neither turns nor sizes, so that its origin, where it swings,
- * stands at the eye as the engine swings it: at its camera's height when it looks level, at `eye`
- * over its parent when it holds a tilt (top down), its camera then far above the eye; its length
+ * stands at the eye as the engine swings it: at its camera's height when it looks level, at the
+ * height `eye` says when it is that arm, which held a tilt (top down), its camera then far above
+ * the eye; its length
  * the camera's distance back, its offset the rest —, the camera at its socket at 0 and anything
  * else under it kept where it stood; a group named Capsule holding the body's look (a model, a
  * shape) becomes the pawn's capsule. Each takes the character fields of `fields` that are its own
@@ -342,7 +354,7 @@ export function partsOf(
   actors: readonly unknown[],
   fields: Raw,
   held: (group: Raw) => boolean = () => true,
-  eye?: number,
+  eye?: Eye,
 ): unknown[] {
   const records = actors.filter(isPlainRecord)
   const armFields = fieldsWhere(fields, PART_TAKES.springArm)
@@ -361,8 +373,10 @@ export function partsOf(
     if (!SPRING_ARM_NAME.test(group.name) || !camera) continue
     const [x, y, z] = positionOf(camera)
     const [gx, gy, gz] = positionOf(group)
-    // In the group's parent frame, which an unturned group shares.
-    const raise = !unturned(group) ? 0 : eye === undefined ? y : eye - gy
+    // In the group's parent frame, which an unturned group shares: to the eye the start's arm
+    // swung about, any other to its camera.
+    const swung = eye !== undefined && eye.arm === group.id ? eye.height - gy : y
+    const raise = unturned(group) ? swung : 0
     const offset: [number, number, number] = [x, y - raise, Math.min(0, z)]
     const socket: [number, number, number] = [x, y - raise, Math.max(0, z) + Math.min(0, z)]
     const character = { armLength: Math.max(0, z), armOffset: offset, ...armFields }
@@ -383,13 +397,13 @@ export function partsOf(
 }
 
 /**
- * A scene of version 4: its pawn's parts as actors (`partsOf`, its arm swinging at `eye` when it
- * holds a tilt), the arm and capsule fields of its own game mode moved onto them, and taken away
+ * A scene of version 4: its pawn's parts as actors (`partsOf`, its start's arm swinging at `eye`
+ * when it held a tilt), the arm and capsule fields of its own game mode moved onto them, and taken away
  * from it in any case — a game mode holds them no more; a scene playing a pawn file keeps the
  * pawn's own. Those no part takes — no spring arm or no capsule under its start, or no start —
  * are answered as dropped.
  */
-function partsOfScene(level: Raw, eye: number | undefined): { level: Raw; dropped: string[] } {
+function partsOfScene(level: Raw, eye: Eye | undefined): { level: Raw; dropped: string[] } {
   const settings = recordAt(level, 'settings')
   const player = recordAt(settings, 'player')
   const character = recordAt(player, 'character')

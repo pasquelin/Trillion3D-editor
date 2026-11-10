@@ -6,7 +6,7 @@ import { messageOf } from '@shared/guards'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { rereadSettled } from '@/features/document/documentKinds'
 import { parseLevel } from '@/model/level'
-import { TRASH, assetKindOf } from '@/model/project'
+import { TRASH, assetKindOf, isScenePath } from '@/model/project'
 import {
   copyWithCompanions,
   goingWith,
@@ -49,7 +49,7 @@ const Paths = z.array(z.string().min(1)).min(1).max(500)
 
 /** Refuses a scene file the scene editor could not open later. */
 function checkLevelText(path: string, text: string): void {
-  if (assetKindOf(path) !== 'level') return
+  if (!isScenePath(path)) return
   let json: unknown
   try {
     json = JSON.parse(text)

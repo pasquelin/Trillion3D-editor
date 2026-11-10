@@ -2,11 +2,7 @@ import { z } from 'zod'
 import { isolationReport } from '@/features/viewport/levelIsolation'
 import { MODE_SECTIONS } from '@/features/viewport/modeSections'
 import { runViewportTool } from '@/features/viewport/runViewportTool'
-import {
-  landscapeColumnFacts,
-  landscapeToolNeed,
-  landscapeToolOf,
-} from '@/features/viewport/landscapeTools'
+import { landscapeGreyNow } from '@/features/viewport/landscapeTools'
 import { armedTool } from '@/features/viewport/viewportToolFacts'
 import { useFoliageStore } from '@/features/foliage/foliageStore'
 import { litTool, useLandscapeStore } from '@/features/landscape/landscapeStore'
@@ -104,27 +100,20 @@ const SECTIONS_SAID = SECTIONED.map(({ mode, sections }) => {
 }).join('; ')
 
 /**
- * A section shown that hides the tool in hand arms the tool it brings (`toolOfSection`), as a
- * click on it does, asked by the same `source`: a drag never works with a tool the column does not
- * show, nor one it greys. The walk aside: it ends, the tool stays.
+ * A section shown that hides or greys the tool in hand arms the tool it brings (`toolOfSection`),
+ * as a click on it does, asked by the same `source`: a drag never works with a tool the column
+ * does not show, nor one it greys. The walk aside: it ends, the tool stays.
  */
 function armShownSection(mode: EditorMode, section: string, source: ActionSource): void {
-  const landscape = useLandscapeStore.getState()
   const held = armedTool({
     navigating: false,
     gizmoMode: useEditorStore.getState().gizmoMode,
     mode,
-    lit: litTool(landscape),
+    lit: litTool(useLandscapeStore.getState()),
     foliage: useFoliageStore.getState().tool,
   })
   // Greyed as the column greys it (`deriveViewportTools`): what the level lacks for the tool.
-  const layers = useLevelStore.getState().level?.world?.layers ?? []
-  const facts = landscapeColumnFacts(layers, landscape.armedWorld)
-  const greyed = (id: string) => {
-    const tool = landscapeToolOf(id)
-    return tool !== null && landscapeToolNeed(tool, facts) !== null
-  }
-  const tool = toolOfSection(mode, section, held, greyed)
+  const tool = toolOfSection(mode, section, held, landscapeGreyNow())
   if (tool) runViewportTool(tool, source)
 }
 
@@ -304,7 +293,7 @@ export const EDITOR_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'editor.setMode',
     title: 'actions.editor.setMode',
-    description: `Switches the viewport mode, as the mode dropdown of the viewport’s snap bar does: select (pick and move actors), landscape (the Landscape panel on the left; a left drag on a terrain sculpts or paints with the armed brush, see terrain.setBrush) or foliage (the Foliage panel on the left; a left drag paints, erases or selects foliage instances with the armed tool, see foliage.setTool). section picks which of the mode’s tools the viewport’s tool column shows, as the dropdown’s rows under each such mode do. The modes in sections, each section with the tools it shows: ${SECTIONS_SAID}. Without it the column shows the section shown last; arming a tool of another section shows that one. A section that hides the tool in hand arms its first tool the level lets work (the column greys the others), as a click on it does, or puts every tool down when none can, so a drag never works with a tool the column hides or greys; a tool of no section (Select) stays in hand. Every tool stays armable by its action whatever the section. Landscape and foliage work in the level’s viewport: refused while another tab is in front, which editor.showDocument { path: "level" } changes. Select is always taken. Returns { mode } and, for a mode with sections, the section shown.`,
+    description: `Switches the viewport mode, as the mode dropdown of the viewport’s snap bar does: select (pick and move actors), landscape (the Landscape panel on the left; a left drag on a terrain sculpts or paints with the armed brush, see terrain.setBrush) or foliage (the Foliage panel on the left; a left drag paints, erases or selects foliage instances with the armed tool, see foliage.setTool). section picks which of the mode’s tools the viewport’s tool column shows, as the dropdown’s rows under each such mode do. The modes in sections, each section with the tools it shows: ${SECTIONS_SAID}. Without it the column shows the section shown last; arming a tool of another section shows that one. A section that hides or greys the tool in hand arms its first tool the level lets work (the column greys the others), as a click on it does, or puts every tool down when none can, so a drag never works with a tool the column hides or greys; a tool of no section (Select) stays in hand. Every tool stays armable by its action whatever the section. Landscape and foliage work in the level’s viewport: refused while another tab is in front, which editor.showDocument { path: "level" } changes. Select is always taken. Returns { mode } and, for a mode with sections, the section shown.`,
     input: z
       .object({ mode: EditorModeSchema, section: z.enum(SECTION_IDS).optional() })
       .superRefine(({ mode, section }, context) => {

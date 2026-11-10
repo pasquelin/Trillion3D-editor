@@ -49,6 +49,12 @@ export type MenuButtonProps = Pick<
    */
   opensOnClick: boolean
   /**
+   * Whether the pointer coming over the button opens its menu: true but for a button repeated
+   * down a list, one per row, where going down the column would raise a menu over each next row.
+   * False, a click or the keyboard opens it, and the pointer over the button only keeps it up.
+   */
+  opensOnHover?: boolean
+  /**
    * Whether the rows really are menu items. False for the one caller whose flyout holds sliders:
    * `role="menu"` over anything but menu items sends a screen reader looking for rows to step
    * through, and finding none.
@@ -57,11 +63,11 @@ export type MenuButtonProps = Pick<
 }
 
 /**
- * A button whose menu opens on hover — on click when `opensOnClick`, and on `Alt+ArrowDown`
- * always, since hovering is not a keyboard gesture and a group whose click arms a mode has no
- * other way in. Written once for the toolbar's mode groups and the panel title bars: the
- * anchoring, the grace period and the close-on-select are the hard half, and they were drifting
- * apart.
+ * A button whose menu opens on hover — unless `opensOnHover` is false —, on click when
+ * `opensOnClick`, and on `Alt+ArrowDown` always, since hovering is not a keyboard gesture and a
+ * group whose click arms a mode has no other way in. Written once for the toolbar's mode groups
+ * and the panel title bars: the anchoring, the grace period and the close-on-select are the hard
+ * half, and they were drifting apart.
  */
 export function MenuButton({
   tooltip,
@@ -71,14 +77,20 @@ export function MenuButton({
   onAct,
   onShow,
   opensOnClick,
+  opensOnHover = true,
   menu = true,
   ...button
 }: MenuButtonProps) {
   // Greyed, it stays a button with a tip: no menu opens on hover, click or the keyboard.
   const flyout = useHoverFlyout(button.disabled ? 0 : rowCount, { onShow })
+  const { onPointerEnter, onPointerLeave } = flyout.wrapProps
 
   return (
-    <div {...flyout.wrapProps} className="contents">
+    <div
+      onPointerEnter={opensOnHover || flyout.showing ? onPointerEnter : undefined}
+      onPointerLeave={onPointerLeave}
+      className="contents"
+    >
       <ToolButton
         {...button}
         // The anchor, the ARIA pair and the APG chord — `Alt+ArrowDown`, the only way into a mode

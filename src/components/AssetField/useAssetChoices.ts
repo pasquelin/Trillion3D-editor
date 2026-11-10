@@ -5,7 +5,7 @@ import { cachedOn } from '@/engines/core/cachedOn'
 import { useFilesSettled } from '@/hooks/useFilesSettled'
 import { ofKinds, type AssetListing } from '@/hooks/useProjectAssets'
 import { useProjectPaths } from '@/hooks/useProjectPaths'
-import { isCompiledManifest, modelFolderOfManifest } from '@/model/compiledModel'
+import { compiledModelFolderOf } from '@/model/compiledModel'
 import { assetBytes, projectAssetsNow } from '@/project/references'
 import { fileChoiceOf, type AssetChoice } from './assetChoice'
 
@@ -50,9 +50,10 @@ const listedOf = (listed: readonly string[]): Listed =>
   cachedOn(derived, listed, () => ({
     has: new Set(listed),
     manifests: new Map(
-      listed.flatMap(path =>
-        isCompiledManifest(path) ? [[modelFolderOfManifest(path), path]] : [],
-      ),
+      listed.flatMap(path => {
+        const model = compiledModelFolderOf(path)
+        return model === null ? [] : [[model, path]]
+      }),
     ),
   }))
 
@@ -96,9 +97,7 @@ export function useAssetChoices(
   const offerNow = (): AssetOffer => {
     if (extras.length === 0 && without.length === 0)
       return cachedOn(listedOffers, listed, () => offerOf(listed.map(fileChoiceOf)))
-    const kept = without.length
-      ? listed.filter(path => path === value || !without.includes(path))
-      : listed
+    const kept = without.length ? listed.filter(allowed) : listed
     return offerOf([...extras, ...kept.map(fileChoiceOf)])
   }
   // Built while the list is open alone, kept while what it reads holds; the window's press builds
@@ -113,10 +112,7 @@ export function useAssetChoices(
     if (offers(picked)) return picked
     const manifest =
       manifests.get(picked) ??
-      extras.find(
-        extra =>
-          extra.file && isCompiledManifest(extra.id) && modelFolderOfManifest(extra.id) === picked,
-      )?.id
+      extras.find(extra => extra.file && compiledModelFolderOf(extra.id) === picked)?.id
     return manifest !== undefined && offers(manifest) ? manifest : null
   }
 

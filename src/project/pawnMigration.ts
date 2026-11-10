@@ -24,9 +24,8 @@ import {
 import { playerStartOf } from '@/model/playerStart'
 import { isScenePath, type Project } from '@/model/project'
 import { readJson, writeJson, type FileSystem } from '@/vfs/types'
-import { ensureRoleFolder } from './folderRoles'
 import { projectPathsIn, sayScenePartsDropped, settlementStopped, withGame } from './gameSettlement'
-import { readRoles } from './roleFolders'
+import { laidRoleFolder, readRoles } from './roleFolders'
 import { READ_AT_ONCE } from './storedPaths'
 
 /**
@@ -65,14 +64,15 @@ export async function settlePawns(
     )
     // The pawn files there already — a settlement stopped half way wrote some —: a pawn laid as
     // one of them is that one, and no new pawn takes the name of any.
-    const held = scenes.some(scene => scene.split.size > 0)
-    const known = held ? await pawnsIn(fs, paths.filter(isPawnPath)) : []
-    // A new one goes into the pawns' folder, found — or laid with its marker — as `pawn.create`
-    // finds it (`folderFor`); none is laid for starts that hold nothing.
-    const folder = held ? await ensureRoleFolder(fs, await readRoles(fs), 'pawns') : PAWNS_FOLDER
+    const splits = scenes.flatMap(scene => [...scene.split.values()])
+    const known = splits.length ? await pawnsIn(fs, paths.filter(isPawnPath)) : []
     const taken = new Set(known.map(([path]) => path))
     const shapes = new Map(known.flatMap(([path, pawn]) => (pawn ? [[shapeOf(pawn), path]] : [])))
-    const fresh = new Map<string, PawnFile>()
+    // A new one goes into the pawns' folder, found — or laid with its marker, and recorded — as
+    // `pawn.create` finds it (`folderFor`); none is laid when every pawn held is there already.
+    const fresh = splits.some(split => !shapes.has(shapeOf(split.pawn)))
+    const folder = fresh ? await laidRoleFolder(fs, await readRoles(fs), 'pawns') : PAWNS_FOLDER
+    const written = new Map<string, PawnFile>()
     const pathOf = (pawn: PawnFile): string => {
       const key = shapeOf(pawn)
       const laid = shapes.get(key)
@@ -82,7 +82,7 @@ export async function settlePawns(
       const path = pawnPath(name, folder)
       shapes.set(key, path)
       taken.add(path)
-      fresh.set(path, { ...pawn, name })
+      written.set(path, { ...pawn, name })
       return path
     }
     // The pawn each scene plays: the one held by the start it begins at.
@@ -93,8 +93,8 @@ export async function settlePawns(
         return [scene.path, split ? pathOf(split.pawn) : undefined]
       }),
     )
-    for (const scene of scenes) for (const split of scene.split.values()) pathOf(split.pawn)
-    for (const [path, pawn] of fresh) await fs.write(path, pawnText(pawn))
+    for (const split of splits) pathOf(split.pawn)
+    for (const [path, pawn] of written) await fs.write(path, pawnText(pawn))
     // The game's pawn is the one the start scene's start held; settled before, or holding none,
     // the game keeps its own.
     const given = played.get(project.startLevel)
