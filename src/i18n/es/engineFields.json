@@ -5048,6 +5048,10 @@
           "selected": "Parte elegida",
           "hovered": "Parte bajo el puntero"
         }
+      },
+      "cameraPost": {
+        "vignette": "Viñeteado",
+        "sharpness": "Enfoque"
       }
     },
     "values": {
@@ -6375,6 +6379,10 @@
         "selected": "El color de la parte elegida, cápsula o cono.",
         "hovered": "El color de la parte bajo el puntero."
       }
+    },
+    "cameraPost": {
+      "vignette": "Oscurece los bordes de la imagen y devuelve la mirada al centro: 0 no oscurece nada.",
+      "sharpness": "Realza los detalles de la imagen tras el suavizado de bordes: 0 la deja tal cual."
     }
   }
 }

@@ -689,6 +689,9 @@
     "save": "1c4523",
     "undo": "02c6a7",
     "redo": "d5f8a6"
+   },
+   "camera": {
+    "setPostProcess": "f08004"
    }
   },
   "activity": {
@@ -2092,7 +2095,8 @@
      "airCoversColor": "c29ee3",
      "pictureCoversColor": "b1a8f6",
      "wired": "458d7c",
-     "wirePosition": "891e78"
+     "wirePosition": "891e78",
+     "constrainFirst": "dc52b8"
     }
    },
    "copyProperty": "310a99",
@@ -10288,6 +10292,10 @@
       "selected": "387f4c",
       "hovered": "b2b612"
      }
+    },
+    "cameraPost": {
+     "vignette": "994e2b",
+     "sharpness": "b1284b"
     }
    },
    "values": {
@@ -11615,6 +11623,10 @@
      "selected": "bbdcc6",
      "hovered": "a42fc8"
     }
+   },
+   "cameraPost": {
+    "vignette": "52b3ba",
+    "sharpness": "dc402d"
    }
   },
   "explorer": {
@@ -13719,7 +13731,10 @@
     "motorForceTurn": "d4e9e9",
     "motorForceLength": "995c8a",
     "alphaMode": "862072",
-    "alphaCutoff": "92c28e"
+    "alphaCutoff": "92c28e",
+    "overscan": "72ca9b",
+    "constrainAspectRatio": "2eb419",
+    "aspectRatio": "88cb90"
    },
    "fieldHints": {
     "name": "e05b71",
@@ -13828,7 +13843,10 @@
     "motorForceTurn": "44526a",
     "motorForceLength": "e18706",
     "alphaMode": "29b13c",
-    "alphaCutoff": "07e41d"
+    "alphaCutoff": "07e41d",
+    "overscan": "c1e75e",
+    "constrainAspectRatio": "0d75d7",
+    "aspectRatio": "c6b092"
    },
    "physicsTypes": {
     "none": "4c7e35",
@@ -13891,7 +13909,14 @@
    "created": "050de8",
    "generation": "287a99",
    "seed": "213017",
-   "prompt": "501d32"
+   "prompt": "501d32",
+   "cameraPost": {
+    "title": "ffe09d",
+    "description": "6ca2e9",
+    "weight": "cb2e83",
+    "weightHint": "9989ff",
+    "display": "878de0"
+   }
   },
   "world": {
    "noDocument": "3bc107",

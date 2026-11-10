@@ -5048,6 +5048,10 @@
           "selected": "Gewähltes Teil",
           "hovered": "Teil unter dem Zeiger"
         }
+      },
+      "cameraPost": {
+        "vignette": "Vignettierung",
+        "sharpness": "Schärfen"
       }
     },
     "values": {
@@ -6375,6 +6379,10 @@
         "selected": "Die Farbe des gewählten Teils, Kapsel oder Kegel.",
         "hovered": "Die Farbe des Teils unter dem Zeiger."
       }
+    },
+    "cameraPost": {
+      "vignette": "Verdunkelt die Ränder des Bildes und lenkt den Blick zurück zur Mitte: 0 verdunkelt nichts.",
+      "sharpness": "Hebt die Details des Bildes nach der Kantenglättung hervor: 0 lässt es unverändert."
     }
   }
 }

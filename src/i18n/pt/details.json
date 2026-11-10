@@ -398,7 +398,8 @@
         "airCoversColor": "A atmosfera a cobre: desligue-a primeiro, na seção Atmosfera mais abaixo.",
         "pictureCoversColor": "A imagem de fundo a cobre: escolha primeiro “Cor” em “Fundo”.",
         "wired": "Uma conexão já fornece este valor: desconecte-a para ajustá-lo aqui.",
-        "wirePosition": "Conecte primeiro algo à entrada Posição deste nó."
+        "wirePosition": "Conecte primeiro algo à entrada Posição deste nó.",
+        "constrainFirst": "Sem efeito enquanto a imagem assumir a forma da tela: marque primeiro “Manter as proporções”."
       }
     },
     "copyProperty": "Copiar",

@@ -686,6 +686,9 @@
       "save": "Physik-Asset speichern",
       "undo": "Rückgängig machen in einem Physik-Asset",
       "redo": "Wiederherstellen in einem Physik-Asset"
+    },
+    "camera": {
+      "setPostProcess": "Nachbearbeitung der Kamera einstellen"
     }
   }
 }

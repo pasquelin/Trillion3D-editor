@@ -148,7 +148,10 @@
       "motorForceTurn": "Force (N·m)",
       "motorForceLength": "Force (N)",
       "alphaMode": "Transparence",
-      "alphaCutoff": "Seuil de découpe"
+      "alphaCutoff": "Seuil de découpe",
+      "overscan": "Débord",
+      "constrainAspectRatio": "Garder les proportions",
+      "aspectRatio": "Proportions (L/H)"
     },
     "fieldHints": {
       "name": "Le nom de l’acteur dans l’Organiseur ; un script le retrouve avec game.find",
@@ -257,7 +260,10 @@
       "motorForceTurn": "Le couple le plus grand que le moteur donne, en N·m : trop faible, il cale sous la charge. 0 sans borne",
       "motorForceLength": "La force la plus grande que le moteur donne, en newtons : trop faible, il cale sous la charge. 0 sans borne",
       "alphaMode": "Comment la surface lit son alpha : opaque l’ignore, découpe supprime les pixels sous un seuil, mélange laisse voir à travers.",
-      "alphaCutoff": "L’alpha sous lequel un pixel disparaît, de 0 à 1."
+      "alphaCutoff": "L’alpha sous lequel un pixel disparaît, de 0 à 1.",
+      "overscan": "Combien la vue dessine au-delà de son champ, de 0 à 1 : elle montre davantage autour du même centre, à la même taille. Utile pour recadrer ou stabiliser une image ensuite.",
+      "constrainAspectRatio": "Garde l’image de cette caméra à ses propres proportions, avec des bandes noires autour, quel que soit l’écran : un plan cinéma reste en 2,39:1 sur un moniteur 16:10.",
+      "aspectRatio": "La largeur sur la hauteur que garde l’image quand les proportions sont gardées : 1,78 pour du 16:9, 2,39 pour du cinémascope, 1 pour un carré."
     },
     "physicsTypes": {
       "none": "Aucune",
@@ -320,6 +326,13 @@
     "created": "Créé le",
     "generation": "Génération",
     "seed": "Graine",
-    "prompt": "Prompt"
+    "prompt": "Prompt",
+    "cameraPost": {
+      "title": "Post-traitement",
+      "description": "L’image propre à cette caméra, posée sur celle du monde tant qu’on regarde par elle : exposition, grain, vignettage, étalonnage, occlusion ambiante, reflets. Un champ laissé vide garde la valeur du monde.",
+      "weight": "Poids",
+      "weightHint": "La part de ce post-traitement que la vue prend sur celle du monde, de 0 à 1 : à 0,5 les nombres sont à mi-chemin entre ceux du monde et ceux de la caméra, les choix passent dès qu’il dépasse 0.",
+      "display": "Vignettage et netteté"
+    }
   }
 }

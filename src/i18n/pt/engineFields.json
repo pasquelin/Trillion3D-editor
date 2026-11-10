@@ -5048,6 +5048,10 @@
           "selected": "Parte escolhida",
           "hovered": "Parte sob o ponteiro"
         }
+      },
+      "cameraPost": {
+        "vignette": "Vinheta",
+        "sharpness": "Nitidez"
       }
     },
     "values": {
@@ -6375,6 +6379,10 @@
         "selected": "A cor da parte escolhida, cápsula ou cone.",
         "hovered": "A cor da parte sob o ponteiro."
       }
+    },
+    "cameraPost": {
+      "vignette": "Escurece as bordas da imagem e traz o olhar de volta ao centro: 0 não escurece nada.",
+      "sharpness": "Realça os detalhes da imagem depois do antisserrilhamento: 0 a deixa como está."
     }
   }
 }

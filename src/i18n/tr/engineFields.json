@@ -5048,6 +5048,10 @@
           "selected": "Seçilen parça",
           "hovered": "İmlecin altındaki parça"
         }
+      },
+      "cameraPost": {
+        "vignette": "Vinyet",
+        "sharpness": "Keskinleştirme"
       }
     },
     "values": {
@@ -6375,6 +6379,10 @@
         "selected": "Seçilen parçanın rengi, kapsül ya da koni.",
         "hovered": "İmlecin altındaki parçanın rengi."
       }
+    },
+    "cameraPost": {
+      "vignette": "Görüntünün kenarlarını karartır ve gözü merkeze geri getirir: 0 hiçbir şeyi karartmaz.",
+      "sharpness": "Kenar yumuşatmadan sonra görüntünün ayrıntısını ortaya çıkarır: 0 onu olduğu gibi bırakır."
     }
   }
 }

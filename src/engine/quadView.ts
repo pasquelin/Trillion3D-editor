@@ -1,5 +1,5 @@
 import type { Camera, Object3D, World, WorldView } from 'trillion3d'
-import { applyLens, type Lens } from '@/runtime/lens'
+import { applyLens, BARE_LENS, type Lens } from '@/runtime/lens'
 import { add, scale, type V3 } from '@shared/vec3'
 import type { Engine } from './loadEngine'
 import {
@@ -77,6 +77,7 @@ const lensOfEye = (eye: Camera): Lens => ({
   far: eye.far,
   zoom: eye.zoom,
   halfHeight: eye.top,
+  ...BARE_LENS,
 })
 
 export function createQuadView(
@@ -186,13 +187,18 @@ export function createQuadView(
     const half = sideViewHeight(host.levelSize()) / 2
     const flat = pane.flat
     const from = add(target, scale(SIDE_DIRECTION[pane.shows], SIDE_VIEW_DISTANCE))
-    // The flat eye may have looked through an orthographic camera of the level: a side again.
+    // The flat eye may have looked through an orthographic camera of the level, its bars, its
+    // overscan and its look with it: a side again, bare.
     if (flat.hidden.length) flat.hidden = []
-    flat.near = SIDE_NEAR
-    flat.far = SIDE_FAR
-    flat.top = half
-    flat.bottom = -half
-    flat.zoom = 1
+    applyLens(flat, {
+      projection: 'orthographic',
+      fov: flat.fov,
+      near: SIDE_NEAR,
+      far: SIDE_FAR,
+      zoom: 1,
+      halfHeight: half,
+      ...BARE_LENS,
+    })
     flat.position.set(from.x, from.y, from.z)
     flat.lookAt(target.x, target.y, target.z)
     flat.setViewTarget(target)

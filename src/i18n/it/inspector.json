@@ -148,7 +148,10 @@
       "motorForceTurn": "Forza (N·m)",
       "motorForceLength": "Forza (N)",
       "alphaMode": "Trasparenza",
-      "alphaCutoff": "Soglia di ritaglio"
+      "alphaCutoff": "Soglia di ritaglio",
+      "overscan": "Sovrascansione",
+      "constrainAspectRatio": "Mantieni le proporzioni",
+      "aspectRatio": "Proporzioni (L/A)"
     },
     "fieldHints": {
       "name": "Il nome dell’attore nell’Outliner; uno script lo ritrova con game.find",
@@ -257,7 +260,10 @@
       "motorForceTurn": "La coppia più grande che il motore dà, in N·m: troppo debole, si blocca sotto il carico. 0 senza limite",
       "motorForceLength": "La forza più grande che il motore dà, in newton: troppo debole, si blocca sotto il carico. 0 senza limite",
       "alphaMode": "Come la superficie legge il suo alpha: opaco lo ignora, ritaglio elimina i pixel sotto una soglia, fusione lascia vedere attraverso.",
-      "alphaCutoff": "L’alpha sotto il quale un pixel scompare, da 0 a 1."
+      "alphaCutoff": "L’alpha sotto il quale un pixel scompare, da 0 a 1.",
+      "overscan": "Quanto la vista disegna oltre il proprio campo, da 0 a 1: mostra di più attorno allo stesso centro, alla stessa dimensione. Utile per reinquadrare o stabilizzare un’inquadratura in seguito.",
+      "constrainAspectRatio": "Mantiene l’immagine di questa camera nelle proprie proporzioni, con bande nere intorno, qualunque sia lo schermo: un piano cinematografico resta 2,39:1 su un monitor 16:10.",
+      "aspectRatio": "La larghezza sull’altezza che l’immagine conserva quando le proporzioni sono mantenute: 1,78 per 16:9, 2,39 per il cinemascope, 1 per un quadrato."
     },
     "physicsTypes": {
       "none": "Nessuna",
@@ -320,6 +326,13 @@
     "created": "Creato il",
     "generation": "Generazione",
     "seed": "Seed",
-    "prompt": "Prompt"
+    "prompt": "Prompt",
+    "cameraPost": {
+      "title": "Post-elaborazione",
+      "description": "L’aspetto proprio di questa camera, sovrapposto a quello del mondo mentre la vista guarda attraverso di essa: esposizione, grana, vignettatura, correzione colore, occlusione ambientale, riflessi. Un campo lasciato vuoto mantiene il valore del mondo.",
+      "weight": "Peso",
+      "weightHint": "La parte di questa post-elaborazione che la vista prende su quella del mondo, da 0 a 1: a 0,5 i valori stanno a metà strada tra quelli del mondo e quelli della camera; le scelte si applicano appena supera 0.",
+      "display": "Vignettatura e nitidezza"
+    }
   }
 }

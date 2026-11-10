@@ -148,7 +148,10 @@
       "motorForceTurn": "Lực (N·m)",
       "motorForceLength": "Lực (N)",
       "alphaMode": "Độ trong suốt",
-      "alphaCutoff": "Ngưỡng cắt"
+      "alphaCutoff": "Ngưỡng cắt",
+      "overscan": "Quét vượt",
+      "constrainAspectRatio": "Giữ tỷ lệ",
+      "aspectRatio": "Tỷ lệ khung hình (R/C)"
     },
     "fieldHints": {
       "name": "Tên của actor trong Outliner; script tìm nó bằng game.find",
@@ -257,7 +260,10 @@
       "motorForceTurn": "Mô-men lớn nhất mà động cơ tạo ra, tính bằng N·m: quá thấp thì nó chết máy dưới tải. 0 nghĩa là không giới hạn.",
       "motorForceLength": "Lực lớn nhất mà động cơ tạo ra, tính bằng newton: quá thấp thì nó chết máy dưới tải. 0 nghĩa là không giới hạn.",
       "alphaMode": "Cách bề mặt đọc alpha của nó: đục thì bỏ qua, cắt xóa các điểm ảnh dưới một ngưỡng, hòa trộn cho phép nhìn xuyên qua.",
-      "alphaCutoff": "Giá trị alpha mà dưới đó một điểm ảnh biến mất, từ 0 đến 1."
+      "alphaCutoff": "Giá trị alpha mà dưới đó một điểm ảnh biến mất, từ 0 đến 1.",
+      "overscan": "Mức camera vẽ vượt ra ngoài trường nhìn của nó, từ 0 đến 1: nó hiển thị thêm xung quanh cùng một tâm, ở cùng kích thước. Hữu ích để canh lại khung hình hoặc ổn định cảnh quay sau đó.",
+      "constrainAspectRatio": "Giữ ảnh của camera này ở đúng tỷ lệ của nó, có viền đen xung quanh, bất kể màn hình: cảnh điện ảnh vẫn là 2,39:1 trên màn hình 16:10.",
+      "aspectRatio": "Chiều rộng chia chiều cao mà ảnh giữ lại khi tỷ lệ được khoá: 1,78 cho 16:9, 2,39 cho cinemascope, 1 cho hình vuông."
     },
     "physicsTypes": {
       "none": "Không",
@@ -320,6 +326,13 @@
     "created": "Được tạo",
     "generation": "Tạo sinh",
     "seed": "Hạt giống",
-    "prompt": "Prompt"
+    "prompt": "Prompt",
+    "cameraPost": {
+      "title": "Hậu xử lý",
+      "description": "Diện mạo riêng của camera này, phủ lên diện mạo của thế giới trong khi góc nhìn đang nhìn qua nó: phơi sáng, hạt, vignette, chỉnh màu, che khuất xung quanh, phản xạ. Trường để trống sẽ giữ giá trị của thế giới.",
+      "weight": "Trọng số",
+      "weightHint": "Phần hậu xử lý này mà góc nhìn chiếm hơn của thế giới, từ 0 đến 1: ở 0,5 các số nằm giữa số của thế giới và của camera; các lựa chọn áp dụng khi giá trị lớn hơn 0.",
+      "display": "Vignette và độ sắc"
+    }
   }
 }
