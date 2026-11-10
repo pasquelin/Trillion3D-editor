@@ -89,11 +89,15 @@ export function referenceKindOf(assets: ProjectAssets, asset: string): Reference
   return assets.models.includes(asset) ? 'model' : assetKindOf(asset)
 }
 
-/** An asset's weight on disk: a file's bytes, or everything a model's folder holds. */
+/**
+ * An asset's weight on disk: a file's bytes, or everything a model's folder holds — the model
+ * named by its folder, or by its manifest as a scene names it.
+ */
 export function assetBytes(assets: ProjectAssets, asset: string): number {
-  if (!assets.models.includes(asset)) return assets.files.get(asset)?.size ?? 0
+  const model = modelFolderOf(asset) ?? asset
+  if (!assets.models.includes(model)) return assets.files.get(asset)?.size ?? 0
   let total = 0
-  for (const [path, entry] of assets.files) if (isUnder(path, asset)) total += entry.size
+  for (const [path, entry] of assets.files) if (isUnder(path, model)) total += entry.size
   return total
 }
 

@@ -81,7 +81,10 @@ export const searchable = (choices: readonly AssetChoice[]): SearchedChoice[] =>
     text: foldForSearch(`${choice.name} ${choice.file ? shownPathOf(choice.id) : ''}`),
   }))
 
-/** Whether a search text (`searchable`) holds every word of `words` (`searchWords`). */
+/**
+ * Whether a search text (`searchable`) holds every word of `words` (`searchWords`). Not
+ * `matchesWords`, which folds the text on every call: this one is folded once, not per keystroke.
+ */
 export const holdsWords = ({ text }: { text: string }, words: readonly string[]): boolean =>
   words.every(word => text.includes(word))
 
