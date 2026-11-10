@@ -15594,7 +15594,9 @@
     "fog": "0f6f75",
     "fogHint": "6cec71",
     "postProcess": "c99522",
-    "postProcessHint": "e5255f"
+    "postProcessHint": "e5255f",
+    "axes": "1356e6",
+    "axesHint": "0c043c"
    },
    "needs": {
     "selectGroup": "d7a289",
@@ -18405,6 +18407,7 @@
     "foliage": "f0039e"
    },
    "modeName": "599c0e",
+   "modeSection": "c33028",
    "bookmarkNone": "ca2a87"
   },
   "sceneTools": {
@@ -18462,6 +18465,12 @@
    "scatterHint": "3e63b7",
    "landscapeAddHint": "9c3c94",
    "landscapeRemoveHint": "b43650",
+   "landscapeManage": "24d9cd",
+   "landscapeManageHint": "4c7196",
+   "landscapeSculpt": "5c35d6",
+   "landscapeSculptHint": "f8b00a",
+   "landscapePaint": "e52c8c",
+   "landscapePaintHint": "2edce5",
    "needsTerrain": "eabc82",
    "needsScatter": "8ebbe0",
    "leaveIsolation": "05460a",
@@ -18516,6 +18525,11 @@
    "speed": "fa0bfe",
    "active": "ad12b3",
    "inactive": "0934be"
+  },
+  "viewAxes": {
+   "position": "1be430",
+   "heading": "f634c3",
+   "hint": "9671ce"
   },
   "sceneDisplay": {
    "shaded": "f178c3",

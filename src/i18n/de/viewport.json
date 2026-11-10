@@ -16,6 +16,7 @@
       "foliage": "Mit einem Pinsel Blattwerk malen, löschen und auswählen"
     },
     "modeName": "Editormodus",
+    "modeSection": "{{mode}} · {{section}}",
     "bookmarkNone": "Kein Lesezeichen unter dieser Ziffer in dieser Szene. Setzen Sie zuerst eines."
   },
   "sceneTools": {
@@ -73,6 +74,12 @@
     "scatterHint": "Malt dort, wo die Streuungsebene ihre Requisiten wachsen lässt: Wo der Pinsel vorbeigeht, setzt er einige",
     "landscapeAddHint": "Setzt ein Gelände, eine Bearbeitungsebene, eine Streuungsebene oder eine Malebene in die Szene",
     "landscapeRemoveHint": "Entfernt die ausgewählte Ebene oder eine andere Ebene der Landschaft aus der Szene",
+    "landscapeManage": "Verwalten",
+    "landscapeManageHint": "Die Werkzeuge, die das Gelände selbst gestalten: es erstellen, eine Höhenkarte importieren, sein Relief generieren, seine Komponenten ändern, Straßen und Flüsse darauf zeichnen",
+    "landscapeSculpt": "Modellieren",
+    "landscapeSculptHint": "Die Pinsel, die das Relief per Ziehen formen: anheben, löschen, glätten, ebnen, Rampe, Erosion, Rauschen, Spiegeln, geschützter Bereich, kopieren",
+    "landscapePaint": "Malen",
+    "landscapePaintHint": "Die Pinsel, die auf das Gelände malen: wo eine Bearbeitungsebene wirkt, die Bodenfarbe, wo eine Streuebene ihre Requisiten wachsen lässt",
     "needsTerrain": "Nicht verfügbar, solange die Szene kein Gelände hat: Legen Sie eines mit Neue Landschaft an oder mit Hinzufügen ▸ Gelände.",
     "needsScatter": "Nicht verfügbar, solange die Szene keine Streuung hat: Fügen Sie eine über Hinzufügen ▸ Streuung hinzu.",
     "leaveIsolation": "Ansicht wiederherstellen",
@@ -127,6 +134,11 @@
     "speed": "{{value}} m/s",
     "active": "Navigation aktiv.",
     "inactive": "Navigation aus."
+  },
+  "viewAxes": {
+    "position": "X {{x}} · Y {{y}} · Z {{z}} m",
+    "heading": "Gieren {{yaw}}° · Nicken {{pitch}}°",
+    "hint": "Die Weltachsen, wie diese Ansicht sie sieht — X rot, Y grün, Z blau, jede blasser, je weiter sie von Ihnen wegzeigt —, dann ihre Kamera: wo sie steht, in Metern, ihr Gieren (die Drehung um die Senkrechte, 0° in Richtung −Z) und ihr Nicken (positiv über dem Horizont). Fenster › Anzeigen › Achsen der Ansicht blendet sie aus."
   },
   "sceneDisplay": {
     "shaded": "Schattiert",

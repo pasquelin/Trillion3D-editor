@@ -16,6 +16,7 @@
       "foliage": "브러시로 폴리지를 칠하고, 지우고, 고릅니다."
     },
     "modeName": "편집기 모드",
+    "modeSection": "{{mode}} · {{section}}",
     "bookmarkNone": "이 씬에는 이 숫자의 북마크가 없습니다: 먼저 하나 설정하세요."
   },
   "sceneTools": {
@@ -73,6 +74,12 @@
     "scatterHint": "스캐터 레이어가 프롭을 자라게 하는 곳에 칠합니다: 브러시가 지나는 곳마다 프롭을 놓습니다.",
     "landscapeAddHint": "씬에 지형, 편집 레이어, 스캐터 또는 페인트 레이어를 놓습니다.",
     "landscapeRemoveHint": "씬에서 선택한 레이어, 또는 랜드스케이프의 다른 레이어를 제거합니다.",
+    "landscapeManage": "관리",
+    "landscapeManageHint": "지형 자체를 만드는 도구: 생성, 높이 맵 가져오기, 기복 생성, 컴포넌트 변경, 지형 위에 도로와 강 그리기",
+    "landscapeSculpt": "스컬프트",
+    "landscapeSculptHint": "드래그로 기복을 빚는 브러시: 올리기, 지우기, 부드럽게, 평탄화, 램프, 침식, 노이즈, 미러, 보호 영역, 복사",
+    "landscapePaint": "페인트",
+    "landscapePaintHint": "지형에 칠하는 브러시: 편집 레이어가 적용되는 곳, 지면 색, 분산 레이어가 소품을 키우는 곳",
     "needsTerrain": "씬에 지형이 생기기 전까지 사용할 수 없습니다: 새 랜드스케이프로 만들거나 추가 ▸ 지형을 사용하세요.",
     "needsScatter": "씬에 스캐터가 생기기 전까지 사용할 수 없습니다: 추가 ▸ 스캐터로 하나 추가하세요.",
     "leaveIsolation": "뷰 복원",
@@ -127,6 +134,11 @@
     "speed": "{{value}} m/s",
     "active": "탐색이 켜졌습니다.",
     "inactive": "탐색이 꺼졌습니다."
+  },
+  "viewAxes": {
+    "position": "X {{x}} · Y {{y}} · Z {{z}} m",
+    "heading": "요 {{yaw}}° · 피치 {{pitch}}°",
+    "hint": "이 뷰가 보는 월드의 축 — X는 빨강, Y는 초록, Z는 파랑이며, 멀어질수록 옅어집니다 —, 그다음 카메라: 위치(미터), 요(수직축 기준 회전, −Z를 향하면 0°), 피치(수평선 위가 양수). “창 › 표시 › 뷰 축”에서 숨길 수 있습니다."
   },
   "sceneDisplay": {
     "shaded": "셰이딩",

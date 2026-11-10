@@ -118,7 +118,9 @@
       "fog": "Sương mù",
       "fogHint": "Sương mù theo độ cao của bầu trời, chỉ trong khung nhìn của trình chỉnh sửa: trò chơi vẫn giữ nó",
       "postProcess": "Hậu xử lý",
-      "postProcessHint": "Bloom, độ sâu trường ảnh, hiệu ứng tối rìa, đường cong hiển thị và các vật liệu hậu xử lý của cảnh. Tắt đi thì chỉ còn hình ảnh thô"
+      "postProcessHint": "Bloom, độ sâu trường ảnh, hiệu ứng tối rìa, đường cong hiển thị và các vật liệu hậu xử lý của cảnh. Tắt đi thì chỉ còn hình ảnh thô",
+      "axes": "Trục của khung nhìn",
+      "axesHint": "Ở góc dưới bên phải của mỗi khung nhìn: các trục của thế giới như khung nhìn đó thấy, vị trí camera của nó tính bằng mét, cùng góc xoay ngang (yaw) và góc nghiêng (pitch)"
     },
     "needs": {
       "selectGroup": "Chọn một nhóm trước.",

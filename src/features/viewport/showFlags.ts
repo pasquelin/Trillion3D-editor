@@ -29,6 +29,12 @@ export const ShowFlagsInput = z.object({
     .describe(
       "Post processing: the level's bloom, depth of field, vignette, tone mapping and post-process materials",
     ),
+  axes: z
+    .boolean()
+    .optional()
+    .describe(
+      "Axes: in the bottom-right corner of each view, the world's axes as that view sees them, and its camera's position, yaw and pitch",
+    ),
 })
 
 /** Spelt once, as the action's fields: the menu rows and the defaults follow them in order. */
@@ -44,6 +50,7 @@ export const DEFAULT_SHOW_FLAGS: ShowFlags = {
   bounds: false,
   fog: true,
   postProcess: true,
+  axes: true,
 }
 
 /** Actor kinds whose marker is a VOLUME rather than an icon: the box is all they are seen by. */

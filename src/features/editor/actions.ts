@@ -1,5 +1,8 @@
 import { z } from 'zod'
 import { isolationReport } from '@/features/viewport/levelIsolation'
+import { MODE_SECTIONS } from '@/features/viewport/modeSections'
+import { shownSection } from '@/components/Toolbar/toolSections'
+import { showSection, useToolSections } from '@/stores/toolSections'
 import { isMaximized } from '@/features/shell/maximize'
 import { allActions, defineAction, isPersonSource, type ActionDef } from '@/core/actions/registry'
 import {
@@ -241,10 +244,23 @@ export const EDITOR_ACTIONS: ActionDef[] = [
     name: 'editor.setMode',
     title: 'actions.editor.setMode',
     description:
-      'Switches the viewport mode, as the mode dropdown of the viewport’s snap bar does: select (pick and move actors), landscape (the Landscape panel on the left; a left drag on a terrain sculpts or paints with the armed brush, see terrain.setBrush) or foliage (the Foliage panel on the left; a left drag paints, erases or selects foliage instances with the armed tool, see foliage.setTool). Landscape and foliage work in the level’s viewport: refused while another tab is in front, which editor.showDocument { path: "level" } changes. Select is always taken.',
-    input: z.object({ mode: EditorModeSchema }),
+      'Switches the viewport mode, as the mode dropdown of the viewport’s snap bar does: select (pick and move actors), landscape (the Landscape panel on the left; a left drag on a terrain sculpts or paints with the armed brush, see terrain.setBrush) or foliage (the Foliage panel on the left; a left drag paints, erases or selects foliage instances with the armed tool, see foliage.setTool). section picks which of the mode’s tools the viewport’s tool column shows, as the dropdown’s rows under each such mode do; only landscape has sections: manage (create, import, generate, resize, spline), sculpt (raise, erase, smooth, flatten, ramp, erosion, hydro, noise, mirror, region, copy) or paint (paint, paintGround, scatter). Without it the column shows the section shown last; arming a tool of another section (terrain.setBrush) shows that one. Only the column changes: every tool stays armable by its action whatever the section. Landscape and foliage work in the level’s viewport: refused while another tab is in front, which editor.showDocument { path: "level" } changes. Select is always taken. Returns { mode } and, for a mode with sections, the section shown.',
+    input: z
+      .object({ mode: EditorModeSchema, section: z.string().optional() })
+      .superRefine(({ mode, section }, context) => {
+        if (section === undefined) return
+        const ids = MODE_SECTIONS[mode]?.list.map(one => one.id) ?? []
+        if (!ids.includes(section))
+          context.addIssue({
+            code: 'custom',
+            path: ['section'],
+            message: ids.length
+              ? `The ${mode} mode's sections are ${ids.join(', ')}`
+              : `The ${mode} mode has no sections`,
+          })
+      }),
     risk: 'read',
-    run: ({ mode }) => {
+    run: ({ mode, section }) => {
       // Refused rather than answered while nothing on screen changes, as ADS refuses a scene tool
       // off a scene: the mode's panel and brush live in the level's tab, hidden behind this one.
       if (mode !== 'select' && !meets('sceneDocument', panelStateOf())) {
@@ -254,12 +270,19 @@ export const EDITOR_ACTIONS: ActionDef[] = [
           `The ${mode} mode works in the level's viewport, hidden while ${held ?? 'another tab'} is in front: editor.showDocument { path: "level" } brings the level forward, then send this again`,
         )
       }
+      const sections = MODE_SECTIONS[mode]
+      // Before the mode: the column comes up on the section asked for, never on the last one.
+      if (sections && section !== undefined) showSection(sections.remember, section)
       useEditorStore.setState({ mode })
       // The handles belong to Select mode: a brush works on the ground, not an actor.
       if (mode !== 'select') selectActors([])
       // Its panels follow on their own (`followModes`): Landscape comes up with the mode, and
       // goes with it, leaving Place Actors in its half.
-      return { mode }
+      if (!sections) return { mode }
+      return {
+        mode,
+        section: shownSection(sections, useToolSections.getState().shown[sections.remember]),
+      }
     },
   }),
 ]

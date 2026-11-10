@@ -14,6 +14,7 @@ import { useEditorStore } from '@/stores/editor'
 import { SCENE_DOCUMENT, useLevelStore } from '@/stores/level'
 import { ViewportMarquee } from './ViewportMarquee'
 import { ViewportPaneGrid, ViewportPaneGutters } from './PaneGrid/ViewportPaneGrid'
+import { ViewportAxes } from './ViewportAxes'
 import { ViewportNavigationHint } from './ViewportNavigationHint'
 import { ViewportSnapBar } from './snap/ViewportSnapBar'
 import { ViewportToolbar } from './ViewportToolbar'
@@ -135,6 +136,8 @@ export function SceneView({ document }: { document: string }) {
           <ViewportToolbar />
         </div>
       )}
+      {/* Each view's axes and camera, in its bottom corner: hidden by itself while a game plays. */}
+      {viewport && <ViewportAxes viewport={viewport} />}
       {navigating && !playing && <ViewportNavigationHint />}
       {/* What the walk mode is doing, for a reader: the hint above is hidden from them. */}
       <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">

@@ -1270,6 +1270,13 @@ export function createViewport(
     setPaneViews(views: readonly PaneView[]) {
       quad.setPaneViews(views)
     },
+    /**
+     * Every view drawn now, the first one first: its rectangle of the canvas (null for the whole)
+     * and its eye. Read at each frame: the layout and the rectangles change with no event.
+     */
+    panes(): PaneSurface[] {
+      return quad.surfaces()
+    },
     /** The world ray through a point of the viewport, as the view under it draws it. */
     rayAt(x: number, y: number) {
       return quad.rayAt(x, y)
