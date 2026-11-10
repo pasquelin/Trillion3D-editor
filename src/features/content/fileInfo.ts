@@ -96,16 +96,6 @@ export async function fileInfoOf(
   }
 }
 
-/** The assets an actor cites: every string of it that names one, in the order it holds them. */
-export function actorAssets(assets: ProjectAssets, actor: unknown): string[] {
-  const found: string[] = []
-  for (const text of jsonStrings(actor)) {
-    const asset = assetOf(assets, text)
-    if (asset && !found.includes(asset)) found.push(asset)
-  }
-  return found
-}
-
 /**
  * Whether an actor names `asset` — a file by its path, a model by its manifest or anything in its
  * folder. Synchronous, from the strings alone: the Content Browser's menu greys its row on it.

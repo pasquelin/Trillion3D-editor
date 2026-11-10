@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { ROLE_MARKER } from '@shared/domain/folderRole'
 import { createActor, emptyLevel } from '@/model/factory'
 import { LEVEL_VERSION, parseLevel, type Actor, type Level } from '@/model/level'
 import { PAWNS_FOLDER, PawnFile } from '@/model/pawn'
 import { PROJECT_FILE, Project } from '@/model/project'
+import { clearLog, useLogStore } from '@/stores/editor'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { readJson, writeJson } from '@/vfs/types'
 import { isRecord } from '@shared/guards'
@@ -31,14 +33,13 @@ function module(name: string, camera: [number, number, number]): Actor[] {
   const start = { ...createActor('playerStart'), id: `${name}-start`, name: 'Player_Module' }
   const body = { ...createActor('group'), id: `${name}-body`, name: 'Capsule', parentId: start.id }
   const arm = { ...createActor('group'), id: `${name}-arm`, name: 'SpringArm', parentId: start.id }
-  const lens = {
+  const lens: Actor = {
     ...createActor('camera'),
     id: `${name}-camera`,
     parentId: arm.id,
     transform: { position: camera, rotation: [0, 0, 0], scale: [1, 1, 1] },
   }
-  // `as`: built from `createActor`'s, each kind's shape kept.
-  return [start, body, arm, lens] as Actor[]
+  return [start, body, arm, lens]
 }
 
 /** A scene as written before pawns (version 2), holding `actors`, its player `player`. */
@@ -183,6 +184,54 @@ describe('settlePawns', () => {
       true,
     )
     expect((await sceneIn(fs, MAIN)).actors.map(actor => actor.name)).toEqual(['PlayerStart'])
+  })
+
+  it('writes its pawns into the pawns’ folder, wherever its marker stands', async () => {
+    const fs = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project()),
+      [`Characters/${ROLE_MARKER}`]: 'pawns\n',
+      [MAIN]: scene('Main', module('main', [0, 1.6, 4])),
+    })
+    const settled = await settlePawns(fs, PROJECT_FILE, project())
+    expect(settled.game?.player?.pawn).toBe('Characters/Player_Module.pawn.json')
+    expect(await fs.stat(PAWNS_FOLDER)).toBeNull()
+  })
+
+  it('says the arm settings a scene held that no part took once the scene is written', async () => {
+    const start = createActor('playerStart')
+    const files = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project()),
+      // Its camera right under the start: no spring arm takes its lag.
+      [MAIN]: scene('Main', [start, { ...createActor('camera'), parentId: start.id }], {
+        mode: 'thirdPerson',
+        camera: { distance: 4, height: 1.6, lag: 0.1 },
+      }),
+    })
+    const refusing = {
+      ...files,
+      write: async (path: string, data: Uint8Array | string) => {
+        if (path === MAIN) throw new Error('the disk is full')
+        await files.write(path, data)
+      },
+    }
+    clearLog()
+    await settlePawns(refusing, PROJECT_FILE, project())
+    // Its file still holds them: only the stop is said, the next opening says the rest.
+    expect(
+      useLogStore
+        .getState()
+        .entries.map(entry => entry.text)
+        .join(),
+    ).not.toContain('armLagSpeed')
+    clearLog()
+    await settlePawns(files, PROJECT_FILE, project())
+    const said = useLogStore.getState().entries
+    expect(said).toHaveLength(1)
+    expect(said[0]?.text).toContain(MAIN)
+    expect(said[0]?.text).toContain('armLagSpeed')
+    clearLog()
+    await settlePawns(files, PROJECT_FILE, project())
+    expect(useLogStore.getState().entries).toHaveLength(0)
   })
 
   it('leaves a scene driving a machine to the actor it names', async () => {

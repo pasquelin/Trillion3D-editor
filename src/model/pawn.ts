@@ -129,8 +129,9 @@ export function splitStart(
 /** What a mark is called once its pawn is its own: the name scripts find the pawn by stays the pawn's. */
 const PLAYER_START_NAME = 'PlayerStart'
 
-/** Where a project keeps a pawn named `name`. */
-export const pawnPath = (name: string): string => `${PAWNS_FOLDER}/${name}${PAWN_EXTENSION}`
+/** Where a project keeps a pawn named `name`: in `folder`, the pawns' folder of a new project. */
+export const pawnPath = (name: string, folder = PAWNS_FOLDER): string =>
+  `${folder}/${name}${PAWN_EXTENSION}`
 
 /** A pawn file as the project stores it. */
 export const pawnText = (pawn: PawnFile): string => `${JSON.stringify(pawn, null, 2)}\n`

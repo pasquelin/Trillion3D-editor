@@ -5,10 +5,14 @@ import { Row } from '@/components/Row'
 import { ROW_WRAPPER } from '@/components/styles'
 import { act } from '@/core/actions/registry'
 import type { Actor } from '@/model/level'
+import { ActorFilesButton } from './ActorFilesButton'
+import type { ActorFile } from './actorFileRows'
 import { iconOf, KIND_TINTS } from './actorIcons'
 
 export type OutlinerRowProps = {
   actor: Actor
+  /** The files it is made of that a tab opens (`useActorFiles`): the same list while it holds. */
+  files: readonly ActorFile[]
   /** Accessible name of the field the rename opens. */
   renameLabel: string
   /** The name is being typed over. Held outside: the menu, F2 and « Nouveau dossier » open it. */
@@ -30,6 +34,7 @@ export type OutlinerRowProps = {
  */
 export const OutlinerRow = memo(function OutlinerRow({
   actor,
+  files,
   renameLabel,
   renaming,
   onRename,
@@ -69,6 +74,7 @@ export const OutlinerRow = memo(function OutlinerRow({
         suffix={script}
         hint={script && `${actor.name} · ${script}`}
         muted={!actor.visible}
+        actions={<ActorFilesButton files={files} />}
       />
     </div>
   )

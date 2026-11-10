@@ -2,16 +2,14 @@ import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { showFileInfo } from '@/features/shell/dialogStore'
 import { revealPanel } from '@/features/shell/panels'
-import { gameModeOf } from '@/model/gameMode'
 import { actorById } from '@/model/hierarchy'
-import type { Actor, Level } from '@/model/level'
-import { spawnedPawnFile } from '@/model/pawn'
-import { assetOf, projectAssetsNow, type ProjectAssets } from '@/project/references'
+import { assetOf, projectAssetsNow } from '@/project/references'
 import { actorsAsked, noLevel, requireLevel, selectActors, useLevelStore } from '@/stores/level'
 import { noProject, openGameMode, projectFs } from '@/stores/project'
 import { dirname, normalizePath } from '@/vfs/types'
 import { browseFolder, selectEntries } from './contentStore'
-import { actorAssets, fileInfoOf } from './fileInfo'
+import { browsedFiles, startPawnOf } from './actorFiles'
+import { fileInfoOf } from './fileInfo'
 
 /**
  * Who uses what: a file's information (ADS's « Informations », its references both ways and its
@@ -21,18 +19,6 @@ import { actorAssets, fileInfoOf } from './fileInfo'
 
 /** The project's assets, models as one each — what a cited string is matched against. */
 const assetsNow = () => projectAssetsNow(projectFs())
-
-/**
- * The files an actor is made of, as the strings it stores name them; a Player Start's, the pawn
- * the scene spawns there — what the start shows, as a model actor shows its model.
- */
-function usedBy(assets: ProjectAssets, level: Level, actor: Actor | undefined): string[] {
-  const pawn =
-    actor?.kind === 'playerStart'
-      ? spawnedPawnFile(gameModeOf(openGameMode(), level.settings).player)
-      : undefined
-  return actorAssets(assets, pawn ? [actor, pawn] : actor)
-}
 
 /** An action's `unavailable` when it needs a selected actor. */
 const noSelection = (): string | null =>
@@ -71,7 +57,10 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
       const chosen = actorsAsked(ids, 'find')
       const assets = await assetsNow()
       const level = requireLevel()
-      const found = [...new Set(chosen.flatMap(id => usedBy(assets, level, actorById(level, id))))]
+      const pawn = startPawnOf(openGameMode(), level.settings)
+      const found = [
+        ...new Set(chosen.flatMap(id => browsedFiles(assets, actorById(level, id), pawn))),
+      ]
       if (found.length === 0)
         throw new Error('These actors use no project file: a shape or a light draws from nothing')
       const folder = dirname(found[0] ?? '')
@@ -95,8 +84,9 @@ export const REFERENCE_ACTIONS: ActionDef[] = [
       const asset = assetOf(assets, normalizePath(path))
       if (!asset) throw new Error(`No file at ${normalizePath(path)}. Call files.list.`)
       const level = requireLevel()
+      const pawn = startPawnOf(openGameMode(), level.settings)
       const users = level.actors
-        .filter(actor => usedBy(assets, level, actor).includes(asset))
+        .filter(actor => browsedFiles(assets, actor, pawn).includes(asset))
         .map(actor => actor.id)
       if (users.length === 0) throw new Error(`No actor of the open scene uses ${asset}`)
       selectActors(users)

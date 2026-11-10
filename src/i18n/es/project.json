@@ -40,6 +40,7 @@
       "gameModeStuck": "Proyecto {{name}}: no se pudo escribir su modo de juego; cada escena se reproduce como antes, y la próxima apertura lo volverá a intentar. {{error}}",
       "pawnsStuck": "{{name}}: los peones de sus Inicios del jugador no han podido convertirse en archivos ({{error}}). El proyecto se abre tal cual; la próxima apertura lo vuelve a intentar.",
       "partsDropped": "{{name}}: el Modo de juego tenía ajustes del brazo y del cuerpo ({{fields}}) que ni un brazo de muelle ni una cápsula del peón pueden tomar; se eliminan. Ajústelos en los Detalles de las piezas del peón.",
+      "scenePartsDropped": "{{scene}}: la escena tenía ajustes propios de brazo y cuerpo ({{fields}}) que ningún brazo de muelle ni cápsula de su Inicio del jugador puede asumir; se eliminan. Ajústelos en los Detalles de las piezas del peón.",
       "partsStuck": "{{name}}: los ajustes del brazo y del cuerpo del Modo de juego no han podido pasar a las piezas del peón ({{error}}). El proyecto se abre tal cual; la próxima apertura lo volverá a intentar."
     },
     "storageFolderRefused": "Este navegador no abre carpetas (Chrome o Edge)."
