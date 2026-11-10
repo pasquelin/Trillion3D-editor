@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createActor, emptyLevel } from './factory'
-import type { Actor } from './level'
+import type { Actor, Component } from './level'
 import { pawnRootOf, spawnedPawnOf, splitStart, withPawnAt } from './pawn'
 
 describe('a pawn', () => {
@@ -10,10 +10,8 @@ describe('a pawn', () => {
 
   it('is split off the start that held it: the start a mark, its scripts the pawn root’s', () => {
     if (start.kind !== 'playerStart') throw new Error('a start')
-    const scripted = {
-      ...start,
-      components: [{ id: 'c', type: 'script' as const, enabled: true, props: {} }],
-    }
+    const script: Component = { id: 'c', type: 'script', enabled: true, props: {} }
+    const scripted = { ...start, components: [script] }
     const { mark, pawn } = splitStart(scripted, [capsule, camera], 'Player')
     expect(mark).toMatchObject({ id: 'start', name: 'PlayerStart', components: [] })
     const root = pawnRootOf(pawn.actors)
@@ -25,7 +23,8 @@ describe('a pawn', () => {
   it('is spawned under the start it begins at, its ids its own there', () => {
     if (start.kind !== 'playerStart') throw new Error('a start')
     const { mark, pawn } = splitStart(start, [capsule, camera], 'Player')
-    const level = { ...emptyLevel('Main'), actors: [mark as Actor] }
+    const actors: Actor[] = [mark]
+    const level = { ...emptyLevel('Main'), actors }
     const played = withPawnAt(level, pawn, 'start')
     const root = spawnedPawnOf(played, 'start')
     expect(root?.parentId).toBe('start')

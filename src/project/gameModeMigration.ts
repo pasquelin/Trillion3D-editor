@@ -3,19 +3,23 @@ import { orElse } from '@shared/promises'
 import { sameValues } from '@/helpers/objects'
 import { inBatches } from '@shared/collections'
 import { gameModeFrom, gameModeOf, LIFTED_FIELDS, valueIn, withoutSame } from '@/model/gameMode'
-import { upgradedLevel } from '@/model/levelUpgrade'
+import { upgradedScene } from '@/model/levelUpgrade'
 import { LEVEL_VERSION, LevelSettings } from '@/model/level'
 import type { Project } from '@/model/project'
 import { readJson, writeJson, type FileSystem } from '@/vfs/types'
-import { scenePathsIn, settlementStopped, withGame } from './gameSettlement'
+import { sayScenePartsDropped, scenePathsIn, settlementStopped, withGame } from './gameSettlement'
 import { READ_AT_ONCE } from './storedPaths'
 
-/** A scene read: its file as written (`file`), and as this version reads it (`raw`). */
+/**
+ * A scene read: its file as written (`file`), and as this version reads it (`raw`) — its own arm
+ * and body settings no part took dropped (`dropped`).
+ */
 type Scene = {
   path: string
   file: unknown
   raw: Record<string, unknown>
   settings: LevelSettings
+  dropped: string[]
 }
 
 /**
@@ -47,7 +51,10 @@ export async function settleGameMode(
       const { player, gui } = gameModeOf(undefined, scene.settings)
       return { scene, played: { ...scene.settings, player, gui: [...gui] } }
     })
-    await inBatches(filled, READ_AT_ONCE, ({ scene, played }) => rewrite(fs, scene, played))
+    await inBatches(filled, READ_AT_ONCE, async ({ scene, played }) => {
+      await rewrite(fs, scene, played)
+      sayScenePartsDropped(scene.path, scene.dropped)
+    })
     const moded = await withGame(fs, manifest, project, game)
     await inBatches(filled, READ_AT_ONCE, ({ scene, played }) =>
       rewrite(fs, scene, withoutSame(played, game)),
@@ -73,11 +80,12 @@ export async function settleGameMode(
 async function scenesOf(fs: FileSystem): Promise<Scene[]> {
   const read = await inBatches(await scenePathsIn(fs), READ_AT_ONCE, async path => {
     const file = await orElse(readJson(fs, path), null)
-    // As this version reads it: a scene of before the character's fields holds them by name.
-    const raw = upgradedLevel(file)
+    // As this version reads it: a scene of before the character's fields holds them by name. Its
+    // project has no game mode yet: it plays its own mode, else first person.
+    const { level: raw, dropped } = upgradedScene(file)
     if (!isRecord(raw)) return null
     const settings = LevelSettings.safeParse(raw.settings)
-    return settings.success ? { path, file, raw, settings: settings.data } : null
+    return settings.success ? { path, file, raw, settings: settings.data, dropped } : null
   })
   return read.filter(scene => scene !== null)
 }

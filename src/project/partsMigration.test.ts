@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { createActor } from '@/model/factory'
+import { createActor, emptyLevel } from '@/model/factory'
 import { PawnFile } from '@/model/pawn'
 import { PROJECT_FILE, Project } from '@/model/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { clearLog, useLogStore } from '@/stores/editor'
 import { readJson } from '@/vfs/types'
 import { settleParts } from './partsMigration'
+import { settlePawns } from './pawnMigration'
 
 const PAWN = 'Pawns/Hero.pawn.json'
 
@@ -71,20 +72,28 @@ describe('settleParts', () => {
 
   it('leaves the game mode as it is while its pawn file cannot be read, and says so', async () => {
     const game = { player: { pawn: PAWN, character: { armLagSpeed: 12, walkSpeed: 5 } } }
-    // None, one that is no JSON, one that is no pawn.
-    const pawns: Record<string, string>[] = [
-      {},
-      { [PAWN]: '{ not json' },
-      { [PAWN]: '{"format":"other"}' },
-    ]
-    for (const pawn of pawns) {
+    // One that is no JSON, one that is no pawn.
+    for (const text of ['{ not json', '{"format":"other"}']) {
       clearLog()
-      const fs = memoryFileSystem({ [PROJECT_FILE]: JSON.stringify(project(game)), ...pawn })
+      const fs = memoryFileSystem({ [PROJECT_FILE]: JSON.stringify(project(game)), [PAWN]: text })
       const settled = await settleParts(fs, PROJECT_FILE, project(game))
       expect(settled.game).toEqual(game)
       expect(Project.parse(await readJson(fs, PROJECT_FILE)).game).toEqual(game)
       expect(useLogStore.getState().entries[0]?.level).toBe('warn')
+      expect(useLogStore.getState().entries[0]?.text).toContain(`${PAWN} cannot be read`)
     }
+  })
+
+  it('drops them once when its pawn file is gone, which no opening brings back', async () => {
+    const game = { player: { pawn: PAWN, character: { armLagSpeed: 12, walkSpeed: 5 } } }
+    clearLog()
+    const fs = memoryFileSystem({ [PROJECT_FILE]: JSON.stringify(project(game)) })
+    const settled = await settleParts(fs, PROJECT_FILE, project(game))
+    expect(settled.game?.player).toEqual({ pawn: PAWN, character: { walkSpeed: 5 } })
+    expect(Project.parse(await readJson(fs, PROJECT_FILE)).game).toEqual(settled.game)
+    expect(useLogStore.getState().entries).toHaveLength(1)
+    expect(useLogStore.getState().entries[0]?.text).toContain('armLagSpeed')
+    expect(await settleParts(fs, PROJECT_FILE, settled)).toBe(settled)
   })
 
   it('drops only what no part of the pawn takes, and says which', async () => {
@@ -103,6 +112,74 @@ describe('settleParts', () => {
     expect(body?.kind === 'bodyCapsule' && body.character).toEqual({ capsuleRadius: 0.4 })
     expect(useLogStore.getState().entries[0]?.text).toContain('armLagSpeed')
     expect(useLogStore.getState().entries[0]?.text).not.toContain('capsuleRadius')
+  })
+
+  it('gives them to every pawn a scene plays: the game’s, and a scene’s own', async () => {
+    const OTHER = 'Pawns/Other.pawn.json'
+    const root = { ...createActor('group', { name: 'Hero' }), id: 'root' }
+    const capsule = { ...createActor('bodyCapsule'), id: 'cap', parentId: 'root' }
+    const arm = { ...createActor('springArm'), id: 'arm', parentId: 'root' }
+    const pawnOf = (name: string, actors: unknown[]) =>
+      JSON.stringify({ format: 'trillion3d-pawn', version: 2, name, actors })
+    const arena = emptyLevel('Arena')
+    const game = {
+      player: { pawn: PAWN, character: { armLagSpeed: 12, capsuleHeight: 2, walkSpeed: 5 } },
+    }
+    clearLog()
+    const fs = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project(game)),
+      // The game's holds a capsule alone; the arena's an arm and a capsule.
+      [PAWN]: pawnOf('Hero', [root, capsule]),
+      [OTHER]: pawnOf('Other', [root, capsule, arm]),
+      'Scenes/Arena.scene.json': JSON.stringify({
+        ...arena,
+        settings: { ...arena.settings, player: { pawn: OTHER } },
+      }),
+    })
+    const settled = await settleParts(fs, PROJECT_FILE, project(game))
+    expect(settled.game?.player?.character).toEqual({ walkSpeed: 5 })
+    const fieldsOf = async (path: string) =>
+      PawnFile.parse(await readJson(fs, path)).actors.map(actor =>
+        actor.kind === 'springArm' || actor.kind === 'bodyCapsule' ? actor.character : null,
+      )
+    expect(await fieldsOf(PAWN)).toEqual([null, { capsuleHeight: 2 }])
+    expect(await fieldsOf(OTHER)).toEqual([
+      null,
+      { capsuleHeight: 2 },
+      expect.objectContaining({ armLagSpeed: 12 }),
+    ])
+    // The arena's arm takes what the game's pawn could not: nothing dropped.
+    expect(useLogStore.getState().entries).toHaveLength(0)
+  })
+
+  it('gives them to the pawns a project of before pawns had its scenes hold', async () => {
+    // Its game mode settled already; the start scene's start holds nothing, the arena's a
+    // player module: the arena names that pawn for itself, the game has none.
+    const start = { ...createActor('playerStart'), id: 'start', name: 'Player_Module' }
+    const body = { ...createActor('group', { name: 'Capsule' }), id: 'cap', parentId: 'start' }
+    const look = { ...createActor('model'), id: 'look', parentId: 'cap' }
+    const arm = { ...createActor('group', { name: 'SpringArm' }), id: 'arm', parentId: 'start' }
+    const lens = { ...createActor('camera'), id: 'lens', parentId: 'arm' }
+    const old = (name: string, actors: unknown[]) => {
+      const level = emptyLevel(name)
+      return JSON.stringify({ ...level, version: 2, actors })
+    }
+    const game = { player: { character: { capsuleHeight: 1.8, armLagSpeed: 12 } } }
+    clearLog()
+    const fs = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project(game)),
+      'Scenes/Main.scene.json': old('Main', [{ ...start, id: 'main' }]),
+      'Scenes/Arena.scene.json': old('Arena', [start, body, look, arm, lens]),
+    })
+    const pawned = await settlePawns(fs, PROJECT_FILE, project(game))
+    expect(pawned.game?.player?.pawn).toBeUndefined()
+    const settled = await settleParts(fs, PROJECT_FILE, pawned)
+    expect(settled.game?.player?.character).toBeUndefined()
+    const pawn = PawnFile.parse(await readJson(fs, 'Pawns/Player_Module.pawn.json'))
+    const part = (kind: string) => pawn.actors.find(actor => actor.kind === kind)
+    expect(part('bodyCapsule')).toMatchObject({ character: { capsuleHeight: 1.8 } })
+    expect(part('springArm')).toMatchObject({ character: { armLagSpeed: 12 } })
+    expect(useLogStore.getState().entries).toHaveLength(0)
   })
 
   it('leaves a game mode holding none as it is', async () => {
