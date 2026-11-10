@@ -5023,6 +5023,21 @@
         },
         "budget": {
           "ragdolls": "Ragdolls simultáneos"
+        },
+        "reflexes": {
+          "balance": "Equilibrio",
+          "brace": "Manos al frente",
+          "protectHead": "Proteger la cabeza",
+          "writhe": "Retorcerse en el suelo",
+          "getUp": "Levantarse",
+          "stagger": "Recibir golpes"
+        },
+        "getUpClips": {
+          "faceUp": "Levantarse boca arriba",
+          "faceDown": "Levantarse boca abajo"
+        },
+        "on": {
+          "event": "Evento"
         }
       }
     },
@@ -5504,6 +5519,16 @@
             "0": "Centro",
             "1": "Derecha",
             "-1": "Izquierda"
+          }
+        },
+        "on": {
+          "event": {
+            "stumbled": "Tropieza",
+            "lostBalance": "Pierde el equilibrio",
+            "braced": "Manos al frente",
+            "fallen": "En el suelo",
+            "settled": "En reposo",
+            "gotUp": "Levantado"
           }
         }
       }
@@ -6316,6 +6341,21 @@
       },
       "budget": {
         "ragdolls": "Cuántos ragdolls se simulan a la vez: más allá, se sueltan los más lejos de la cámara (un «Activo» sigue la animación, un «Inerte» se duerme), así como los que están fuera del alcance de la simulación."
+      },
+      "reflexes": {
+        "balance": "En el modo «Activo», mantiene el peso del cuerpo sobre sus pies (tobillos, caderas, luego un paso allí donde lo lleve el impulso). Más allá de lo que un paso logra recuperar, pierde el equilibrio y cae. 0 lo desactiva.",
+        "brace": "Al caer, extiende las manos hacia el punto del impacto, con los codos flexibles, para amortiguar la caída. 0 lo desactiva.",
+        "protectHead": "Al caer de cabeza o al recibir un golpe en la cabeza, lleva los brazos junto a la cabeza, con la barbilla metida. 0 lo desactiva.",
+        "writhe": "Una vez en el suelo, se mueve débilmente donde cayó durante unos segundos y luego se relaja. 0 lo deja inerte.",
+        "getUp": "En el modo «Activo», en reposo tras una caída, se levanta solo (tanto más rápido cuanto más fuerte sea), con sus clips de incorporación si los tiene, y si no, en el mismo sitio. 0 lo deja en el suelo.",
+        "stagger": "Un golpe hace ceder la parte golpeada y las que cuelgan de ella, y el equilibrio da un paso para compensar el empuje; solo un golpe violento lo derriba. 0 lo desactiva."
+      },
+      "getUpClips": {
+        "faceUp": "La animación que se reproduce para levantarse cuando está tumbado boca arriba, desde su primer fotograma.",
+        "faceDown": "La animación que se reproduce para levantarse cuando está tumbado boca abajo, desde su primer fotograma."
+      },
+      "on": {
+        "event": "Lo que el ragdoll señala: un paso para recuperarse, el equilibrio perdido, las manos extendidas, la caída, el reposo, la incorporación. El juego lo envía a su bus (RagdollStumbled, RagdollLostBalance…)."
       }
     }
   }

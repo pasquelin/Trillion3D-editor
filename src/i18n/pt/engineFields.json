@@ -5023,6 +5023,21 @@
         },
         "budget": {
           "ragdolls": "Ragdolls simultâneos"
+        },
+        "reflexes": {
+          "balance": "Equilíbrio",
+          "brace": "Mãos para frente",
+          "protectHead": "Proteger a cabeça",
+          "writhe": "Contorcer-se no chão",
+          "getUp": "Levantar-se",
+          "stagger": "Aguentar golpes"
+        },
+        "getUpClips": {
+          "faceUp": "Levantar de costas",
+          "faceDown": "Levantar de bruços"
+        },
+        "on": {
+          "event": "Evento"
         }
       }
     },
@@ -5504,6 +5519,16 @@
             "0": "Centro",
             "1": "Direita",
             "-1": "Esquerda"
+          }
+        },
+        "on": {
+          "event": {
+            "stumbled": "Tropeça",
+            "lostBalance": "Perde o equilíbrio",
+            "braced": "Mãos para frente",
+            "fallen": "Caído",
+            "settled": "Em repouso",
+            "gotUp": "Levantou"
           }
         }
       }
@@ -6316,6 +6341,21 @@
       },
       "budget": {
         "ragdolls": "Quantos ragdolls são simulados ao mesmo tempo: acima disso, os mais distantes da câmera são soltos (um “Ativo” segue a animação, um “Inerte” adormece), assim como os que estão fora do alcance da simulação."
+      },
+      "reflexes": {
+        "balance": "No modo “Ativo”, mantém o peso do corpo sobre os pés (tornozelos, quadris, depois um passo para onde o impulso o levar). Além do que um passo consegue segurar, perde o equilíbrio e cai. 0 desliga.",
+        "brace": "Ao cair, estende as mãos para o ponto onde vai bater, com os cotovelos flexíveis, para amortecer a queda. 0 desliga.",
+        "protectHead": "Ao cair de cabeça ou levar uma pancada na cabeça, traz os braços para junto da cabeça, com o queixo para baixo. 0 desliga.",
+        "writhe": "Uma vez caído, mexe-se fracamente onde caiu por alguns segundos e depois relaxa. 0 deixa-o inerte.",
+        "getUp": "No modo “Ativo”, em repouso após uma queda, levanta-se sozinho (tanto mais rápido quanto mais forte for), com seus clipes de levantamento se tiver, senão no lugar. 0 deixa-o caído.",
+        "stagger": "Um golpe faz ceder a parte atingida e as que dela dependem, e o equilíbrio dá um passo para compensar o empurrão; só um golpe forte o derruba. 0 desliga."
+      },
+      "getUpClips": {
+        "faceUp": "A animação tocada para se levantar quando está deitado de costas, desde o primeiro quadro.",
+        "faceDown": "A animação tocada para se levantar quando está deitado de bruços, desde o primeiro quadro."
+      },
+      "on": {
+        "event": "O que o ragdoll sinaliza: um passo para se recuperar, o equilíbrio perdido, as mãos estendidas, a queda, o repouso, o levantamento. O jogo o envia no seu bus (RagdollStumbled, RagdollLostBalance…)."
       }
     }
   }

@@ -5023,6 +5023,21 @@
         },
         "budget": {
           "ragdolls": "Aynı anda ragdoll sayısı"
+        },
+        "reflexes": {
+          "balance": "Denge",
+          "brace": "Eller öne",
+          "protectHead": "Başı koru",
+          "writhe": "Yerde çırpınmak",
+          "getUp": "Ayağa kalkmak",
+          "stagger": "Darbeleri karşılamak"
+        },
+        "getUpClips": {
+          "faceUp": "Sırtüstü kalkış",
+          "faceDown": "Yüzüstü kalkış"
+        },
+        "on": {
+          "event": "Olay"
         }
       }
     },
@@ -5504,6 +5519,16 @@
             "0": "Orta",
             "1": "Sağ",
             "-1": "Sol"
+          }
+        },
+        "on": {
+          "event": {
+            "stumbled": "Sendeler",
+            "lostBalance": "Dengesini kaybeder",
+            "braced": "Eller öne",
+            "fallen": "Yerde",
+            "settled": "Durgun",
+            "gotUp": "Kalktı"
           }
         }
       }
@@ -6316,6 +6341,21 @@
       },
       "budget": {
         "ragdolls": "Aynı anda simüle edilen ragdoll sayısı: bu sayı aşılırsa kameraya en uzak olanlar bırakılır (“Etkin” olan animasyonu izler, “Gevşek” olan uyur); simülasyon menzilinin dışındakiler de öyle."
+      },
+      "reflexes": {
+        "balance": "“Etkin” modunda vücudun ağırlığını ayakları üzerinde tutar (ayak bilekleri, kalçalar, sonra itkisinin taşıdığı yere bir adım); bir adımın yetişemeyeceği kadar savrulursa dengesini kaybedip düşer. 0 kapatır.",
+        "brace": "Düşerken, çarpacağı yere ellerini uzatır, dirsekleri yumuşak tutar, düşüşü yumuşatmak için. 0 kapatır.",
+        "protectHead": "Başı önde düşerken ya da başına darbe alırken kollarını başının yanına getirir, çenesini içe çeker. 0 kapatır.",
+        "writhe": "Yere düşünce, düştüğü yerde birkaç saniye zayıfça kıpırdar, sonra gevşer. 0 onu hareketsiz bırakır.",
+        "getUp": "“Etkin” modunda, düştükten sonra durgunken kendi kendine kalkar (ne kadar güçlüyse o kadar çabuk), varsa kalkış klipleriyle, yoksa olduğu yerde. 0 onu yerde bırakır.",
+        "stagger": "Bir darbe, vurulan parçayı ve ondan sarkan parçaları geri çekilmeye zorlar; denge, itmeyi karşılamak için bir adım atar; yalnızca sert bir darbe devirir. 0 kapatır."
+      },
+      "getUpClips": {
+        "faceUp": "Sırtüstü yattığında kalkmak için oynatılan animasyon, ilk karesinden başlayarak.",
+        "faceDown": "Yüzüstü yattığında kalkmak için oynatılan animasyon, ilk karesinden başlayarak."
+      },
+      "on": {
+        "event": "Ragdoll’un bildirdikleri: kendini tutmak için bir adım, kaybedilen denge, uzatılan eller, düşüş, durgunluk, kalkış. Oyun bunları kendi olay yoluna gönderir (RagdollStumbled, RagdollLostBalance…)."
       }
     }
   }
