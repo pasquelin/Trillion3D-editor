@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+  EFFECTS_LEVELS,
   emptyParticleSystem,
   newEmitter,
   newModule,
   type ParticleEmitter,
   type ParticleModule,
+  shareField,
   type ParticleParameter,
 } from '@/model/particleSystem'
 import {
@@ -357,14 +359,39 @@ describe('a loop', () => {
   })
 })
 
+describe('the renderer', () => {
+  const renderer = newModule('spriteRenderer')
+  const names = (module: ParticleModule) => moduleFields(module).map(field => field.name)
+  const emitter = { modules: [newModule('emitterState'), renderer] }
+
+  it('shows what each way of drawing reads: a sprite its turn, a mesh its shape and turn', () => {
+    expect(names(renderer)).toContain('alignment')
+    expect(names({ ...renderer, drawAs: 'mesh' })).toEqual(
+      expect.arrayContaining(['meshShape', 'meshFacing']),
+    )
+    expect(names({ ...renderer, drawAs: 'mesh' })).not.toContain('alignment')
+    expect(names({ ...renderer, drawAs: 'ribbon' })).not.toContain('meshShape')
+  })
+
+  it('greys the sort for additive light and for a ribbon, which runs in birth order', () => {
+    expect(fieldWaitsOn(renderer, emitter, 'sort')).toMatchObject({ turn: 'change' })
+    const smoke = { ...renderer, blend: 'premultiplied' } satisfies ParticleModule
+    expect(fieldWaitsOn(smoke, emitter, 'sort')).toBeUndefined()
+    expect(fieldWaitsOn({ ...smoke, drawAs: 'ribbon' }, emitter, 'sort')).toMatchObject({
+      turn: 'change',
+    })
+  })
+})
+
 describe('the fields a module keeps for the folded section', () => {
   const expert = (module: ParticleModule) =>
     moduleFields(module)
       .filter(isExpertField)
       .map(field => field.name)
 
-  it('holds the render pass alone', () => {
-    expect(expert(newModule('spriteRenderer'))).toEqual(['pass'])
+  it('holds the sort priority, the render pass and the share at each effects quality', () => {
+    expect(expert(newModule('spriteRenderer'))).toEqual(['sortPriority', 'pass'])
+    expect(expert(newModule('emitterState'))).toEqual(EFFECTS_LEVELS.map(shareField))
     expect(expert(newModule('initializeParticle'))).toEqual([])
   })
 })

@@ -137,6 +137,24 @@ describe('particle plans', () => {
     expect(bare.collision).toBeUndefined()
   })
 
+  it('plans how the pool is drawn, sorted and spawned at each effects quality', () => {
+    let system = patchModule(plain(), 'e', at(plain(), 'spriteRenderer'), {
+      drawAs: 'mesh',
+      meshShape: 'shard',
+      meshFacing: 'velocity',
+      sort: 'viewDepth',
+      sortPriority: 2,
+    })
+    system = patchModule(system, 'e', at(system, 'emitterState'), { smoothShare: 0.25 })
+    expect(only(system)).toMatchObject({
+      drawAs: 'mesh',
+      mesh: { shape: 'shard', facing: 'velocity' },
+      sort: 'viewDepth',
+      sortPriority: 2,
+      qualityShare: { smooth: 0.25, balanced: 1, fine: 1, max: 1, cinematic: 1 },
+    })
+  })
+
   it('frames the emitter holding the most particles', () => {
     const fire = planSystem(particleTemplate('fire'))
     const flames = framingOf(fire.filter(plan => plan.id === 'flames'))

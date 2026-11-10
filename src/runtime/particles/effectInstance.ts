@@ -3,6 +3,7 @@ import type { ParticleSystem, ParticleValue } from '@/model/particleSystem'
 import { curveAt } from '@/model/curve'
 import { cross, decompose, dot, type Quat, type Vec } from '@/runtime/animation/quat'
 import { messageOf } from '@shared/guards'
+import { PARTICLE_MESHES } from './meshes'
 import { planSystem, type EmitterPlan, type EmitterShape, type ParameterValues } from './plan'
 
 /** A number from an emitter's id, mixed into its seed. */
@@ -138,8 +139,23 @@ function spawnOf(plan: EmitterPlan, { origin, orientation, scale }: Frame) {
     spread: plan.spread,
     align: plan.align,
     stretch: plan.stretch,
+    ...drawingOf(plan),
     ...forcesOf(plan, scale, mean),
   } satisfies ParticleSpawn
+}
+
+/** How the pool is drawn and how much of it is spawned; a field left out is sent empty, as below. */
+function drawingOf(plan: EmitterPlan): ParticleSpawn {
+  return {
+    sort: plan.sort,
+    sortPriority: plan.sortPriority,
+    ribbon: plan.drawAs === 'ribbon' ? {} : undefined,
+    mesh:
+      plan.drawAs === 'mesh'
+        ? { ...PARTICLE_MESHES[plan.mesh.shape], facing: plan.mesh.facing }
+        : undefined,
+    qualityShare: plan.qualityShare,
+  }
 }
 
 /**

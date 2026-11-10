@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import schemaText from '../../public/engine/schema.json?raw'
 import {
+  EFFECTS_LEVELS,
   newEmitter,
   newModule,
   ParticleSystem,
@@ -10,6 +12,30 @@ import {
 import { PARTICLE_TEMPLATES, particleTemplate } from './particleTemplates'
 
 describe('particle system format', () => {
+  it("names the engine's effects quality levels, in its order", () => {
+    const { quality } = JSON.parse(schemaText)
+    expect(quality.presets.filter((preset: string) => preset !== 'auto')).toEqual(EFFECTS_LEVELS)
+  })
+
+  it('reads a renderer and an emitter written before drawing and scalability as they were', () => {
+    const { drawAs, sort, sortPriority, ...renderer } = newModule('spriteRenderer')
+    const { smoothShare, ...state } = newModule('emitterState')
+    // As a file holds it: what it was written without is not there.
+    const system: unknown = {
+      ...emptyParticleSystem([]),
+      emitters: [
+        { ...newEmitter('e', 'E'), modules: [state, newModule('initializeParticle'), renderer] },
+      ],
+    }
+    const read = ParticleSystem.parse(system).emitters[0]?.modules
+    expect(read?.find(one => one.type === 'spriteRenderer')).toMatchObject({
+      drawAs: 'sprite',
+      sort: 'none',
+      sortPriority: 0,
+    })
+    expect(read?.find(one => one.type === 'emitterState')).toMatchObject({ smoothShare: 1 })
+  })
+
   it.each(PARTICLE_TEMPLATES)('the %s template is a valid system', template => {
     expect(ParticleSystem.safeParse(particleTemplate(template)).success).toBe(true)
   })

@@ -118,7 +118,7 @@
       "gravityForce": "Gravità",
       "accelerationForce": "Vento o spinta",
       "colorOverLife": "Dissolvenza del colore",
-      "spriteRenderer": "Rendering a dischi",
+      "spriteRenderer": "Renderizzatore",
       "drag": "Resistenza",
       "windForce": "Vento",
       "curlNoiseForce": "Vortici di rumore",
@@ -138,7 +138,7 @@
       "gravityForce": "Tira tutte le particelle in una direzione costante, verso il basso all’inizio (Gravity Force). Più forze si sommano.",
       "accelerationForce": "Spinge tutte le particelle in una direzione costante (Acceleration Force): un vento, una fiamma che sale. Più forze si sommano.",
       "colorOverLife": "Fa passare colore e opacità da quelli della nascita a quelli della morte, in linea retta (Color over Life). Senza di esso, non cambiano.",
-      "spriteRenderer": "Disegna ogni particella come un disco rivolto verso la camera, ammorbidito sui bordi (Sprite Renderer): il motore non ha ancora texture.",
+      "spriteRenderer": "Disegna le particelle sullo schermo (Sprite, Ribbon o Mesh Renderer): ciascuna come un disco rivolto verso la camera, tutte insieme come un nastro, oppure ciascuna come una piccola mesh; e l’ordine in cui vengono disegnate.",
       "drag": "Rallenta le particelle come fa l’aria (Drag): ognuna perde una parte della sua velocità ogni secondo. Carta, polvere, fuochi d’artificio che rallentano.",
       "windForce": "Un vento di cui le particelle prendono la velocità (Wind Force), tanto più in fretta quanto più forte è la presa sul vento. Fumo e foglie portate via.",
       "curlNoiseForce": "Vortici che fanno ondeggiare le particelle senza raccoglierle (Curl Noise Force): un fumo vivo, braci che danzano.",
@@ -214,7 +214,17 @@
       "radiusScale": "Scala del raggio",
       "scale": "Dimensione lungo la vita",
       "alignment": "Allineamento",
-      "stretch": "Allungamento (s)"
+      "stretch": "Allungamento (s)",
+      "drawAs": "Disegna come",
+      "meshShape": "Mesh",
+      "meshFacing": "Orientamento",
+      "sort": "Ordinamento",
+      "sortPriority": "Priorità di ordinamento",
+      "smoothShare": "Quota in Fluida",
+      "balancedShare": "Quota in Equilibrata",
+      "fineShare": "Quota in Dettagliata",
+      "maxShare": "Quota in Max",
+      "cinematicShare": "Quota in Cinematografico"
     },
     "fieldHints": {
       "loop": "Ciò che fa l’emettitore alla fine di un ciclo.",
@@ -274,7 +284,17 @@
       "radiusScale": "Il raggio di collisione rispetto alla dimensione della particella: sotto 1, affonda un po’ prima di toccare.",
       "scale": "Il moltiplicatore della dimensione lungo la vita, dalla nascita (0) alla morte (1), in linea retta tra i punti.",
       "alignment": "Come si orienta la particella: verso la camera, o allungata lungo il suo movimento (pioggia, scintille).",
-      "stretch": "I secondi di percorso che la lunghezza della particella occupa oltre alla sua dimensione: più alto, una scia più lunga."
+      "stretch": "I secondi di percorso che la lunghezza della particella occupa oltre alla sua dimensione: più alto, una scia più lunga.",
+      "drawAs": "Ciò che il motore disegna per queste particelle: un disco ciascuna, un nastro che le unisce dalla più vecchia alla più giovane, o una piccola mesh ciascuna.",
+      "meshShape": "La forma che assume ogni particella, con la sua dimensione come raggio: un cubo, una scheggia, una gemma o una foglia.",
+      "meshFacing": "Come ruota ogni mesh: fa una capriola attorno a un asse tracciato alla sua nascita, oppure punta nel senso del suo movimento.",
+      "sort": "L’ordine in cui le particelle vengono disegnate. Disegnare prima le più lontane fa sì che il fumo si sovrapponga correttamente; la luce additiva non ne ha bisogno.",
+      "sortPriority": "Mette questo emettitore davanti o dietro agli altri, qualunque sia la loro distanza: una priorità più bassa viene disegnata dietro (fumo 0 sotto fuoco 1).",
+      "smoothShare": "La quota del flusso e delle raffiche che nasce quando la qualità degli effetti è Fluida: 1 tutto, 0 niente; una raffica mantiene almeno una particella.",
+      "balancedShare": "La quota del flusso e delle raffiche che nasce quando la qualità degli effetti è Equilibrata: 1 tutto, 0 niente; una raffica mantiene almeno una particella.",
+      "fineShare": "La quota del flusso e delle raffiche che nasce quando la qualità degli effetti è Dettagliata: 1 tutto, 0 niente; una raffica mantiene almeno una particella.",
+      "maxShare": "La quota del flusso e delle raffiche che nasce quando la qualità degli effetti è Max: 1 tutto, 0 niente; una raffica mantiene almeno una particella.",
+      "cinematicShare": "La quota del flusso e delle raffiche che nasce quando la qualità degli effetti è Cinematografico: 1 tutto, 0 niente; una raffica mantiene almeno una particella."
     },
     "loops": {
       "infinite": "Senza fine",
@@ -352,6 +372,38 @@
       "outside": "Fuori",
       "insideHint": "Le particelle che entrano nel volume muoiono: un tetto che ferma la pioggia.",
       "outsideHint": "Le particelle che escono dal volume muoiono: l’effetto resta nella sua zona."
+    },
+    "drawAs": {
+      "sprite": "Dischi",
+      "ribbon": "Nastro",
+      "mesh": "Mesh",
+      "spriteHint": "Ogni particella è un disco morbido: fumo, fiamme, bagliori, pioggia.",
+      "ribbonHint": "Un nastro attraversa le particelle vive, dalla più vecchia alla più giovane: scia, striscione, fulmine.",
+      "meshHint": "Ogni particella è una piccola mesh che ruota: detriti, schegge, foglie."
+    },
+    "meshShapes": {
+      "cube": "Cubo",
+      "shard": "Scheggia",
+      "gem": "Gemma",
+      "leaf": "Foglia",
+      "cubeHint": "Un cubo: macerie, casse ridotte in pezzi.",
+      "shardHint": "Una scheggia lunga e appuntita: vetro, legno, metallo che vola.",
+      "gemHint": "Una gemma a otto facce: ciottoli, cristalli.",
+      "leafHint": "Una foglia piatta, visibile da entrambi i lati: foglie, carta, piume."
+    },
+    "meshFacings": {
+      "tumble": "Capriola",
+      "velocity": "Nel senso del movimento",
+      "tumbleHint": "Ogni mesh ruota attorno a un asse tracciato alla sua nascita: detriti che fanno capriole.",
+      "velocityHint": "Ogni mesh punta nel senso del suo movimento: schegge che sfrecciano."
+    },
+    "sorts": {
+      "none": "Nessuno",
+      "viewDepth": "Profondità",
+      "viewDistance": "Distanza",
+      "noneHint": "Disegnate nell’ordine in cui sono disposte: la più veloce, adatta solo alla luce additiva.",
+      "viewDepthHint": "Le più lontane per prime, lungo la vista: fumo che si sovrappone bene.",
+      "viewDistanceHint": "Le più lontane per prime, dall’occhio: corretto anche ai bordi di una vista ampia."
     }
   }
 }

@@ -15588,7 +15588,7 @@
     "gravityForce": "df8df6",
     "accelerationForce": "edaec1",
     "colorOverLife": "865c72",
-    "spriteRenderer": "63fc1a",
+    "spriteRenderer": "79ea90",
     "drag": "151ae6",
     "windForce": "330a6f",
     "curlNoiseForce": "bc8264",
@@ -15608,7 +15608,7 @@
     "gravityForce": "ef6797",
     "accelerationForce": "deee93",
     "colorOverLife": "e683b9",
-    "spriteRenderer": "4bca46",
+    "spriteRenderer": "ffddd7",
     "drag": "3caea9",
     "windForce": "ee7aac",
     "curlNoiseForce": "b0964f",
@@ -15684,7 +15684,17 @@
     "radiusScale": "3b5a59",
     "scale": "1246ba",
     "alignment": "2011a2",
-    "stretch": "9d2d54"
+    "stretch": "9d2d54",
+    "drawAs": "4fd523",
+    "meshShape": "308d7c",
+    "meshFacing": "1e16db",
+    "sort": "5b10ed",
+    "sortPriority": "dc4986",
+    "smoothShare": "b55223",
+    "balancedShare": "b5befc",
+    "fineShare": "d709fe",
+    "maxShare": "84d867",
+    "cinematicShare": "627e25"
    },
    "fieldHints": {
     "loop": "c26ec6",
@@ -15744,7 +15754,17 @@
     "radiusScale": "01967b",
     "scale": "012159",
     "alignment": "6ed0aa",
-    "stretch": "a85915"
+    "stretch": "a85915",
+    "drawAs": "1923f9",
+    "meshShape": "ad365a",
+    "meshFacing": "a35afc",
+    "sort": "f28dd8",
+    "sortPriority": "4a5f77",
+    "smoothShare": "a047d5",
+    "balancedShare": "12f501",
+    "fineShare": "c64c6b",
+    "maxShare": "449df2",
+    "cinematicShare": "d596fd"
    },
    "loops": {
     "infinite": "5870db",
@@ -15822,6 +15842,38 @@
     "outside": "058e46",
     "insideHint": "133fbe",
     "outsideHint": "f5e957"
+   },
+   "drawAs": {
+    "sprite": "b091e9",
+    "ribbon": "7d26ea",
+    "mesh": "acbd13",
+    "spriteHint": "59ec74",
+    "ribbonHint": "c8a48f",
+    "meshHint": "0c9e7a"
+   },
+   "meshShapes": {
+    "cube": "0f2440",
+    "shard": "47fbc1",
+    "gem": "82a463",
+    "leaf": "31de9b",
+    "cubeHint": "af1e1b",
+    "shardHint": "83b9a0",
+    "gemHint": "25834d",
+    "leafHint": "0326bc"
+   },
+   "meshFacings": {
+    "tumble": "f44cd8",
+    "velocity": "17bd8d",
+    "tumbleHint": "4f4e4d",
+    "velocityHint": "688ed6"
+   },
+   "sorts": {
+    "none": "8fb0f5",
+    "viewDepth": "86a333",
+    "viewDistance": "31f634",
+    "noneHint": "60213f",
+    "viewDepthHint": "d1d4bf",
+    "viewDistanceHint": "1708ae"
    }
   },
   "physics": {

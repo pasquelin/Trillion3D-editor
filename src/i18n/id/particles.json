@@ -118,7 +118,7 @@
       "gravityForce": "Gravitasi",
       "accelerationForce": "Angin atau dorongan",
       "colorOverLife": "Pudarnya warna",
-      "spriteRenderer": "Perenderan cakram",
+      "spriteRenderer": "Perender",
       "drag": "Hambatan",
       "windForce": "Angin",
       "curlNoiseForce": "Pusaran derau",
@@ -138,7 +138,7 @@
       "gravityForce": "Menarik semua partikel ke arah tetap, ke bawah pada awalnya (Gravity Force). Beberapa gaya dijumlahkan.",
       "accelerationForce": "Mendorong semua partikel ke arah tetap (Acceleration Force): angin, api yang membubung. Beberapa gaya dijumlahkan.",
       "colorOverLife": "Memindahkan warna dan opasitas dari nilai saat muncul ke nilai saat mati, dalam garis lurus (Color over Life). Tanpa modul ini, keduanya tidak berubah.",
-      "spriteRenderer": "Menggambar setiap partikel sebagai cakram yang menghadap kamera, dengan tepi yang dilembutkan (Sprite Renderer): mesin belum punya tekstur.",
+      "spriteRenderer": "Menggambar partikel di layar (Sprite, Ribbon, atau Mesh Renderer): masing-masing sebagai cakram yang menghadap kamera, semuanya sebagai satu pita, atau masing-masing sebagai mesh kecil; dan urutan penggambarannya.",
       "drag": "Memperlambat partikel seperti udara (Drag): tiap partikel kehilangan sebagian kecepatannya setiap detik. Kertas, debu, kembang api yang melambat.",
       "windForce": "Angin yang kecepatannya diambil partikel (Wind Force), makin cepat makin kuat hambatannya. Asap dan dedaunan yang terbawa.",
       "curlNoiseForce": "Pusaran yang membuat partikel bergelombang tanpa mengumpulkannya (Curl Noise Force): asap yang hidup, bara yang menari.",
@@ -214,7 +214,17 @@
       "radiusScale": "Skala radius",
       "scale": "Ukuran sepanjang umur",
       "alignment": "Perataan",
-      "stretch": "Pemanjangan (s)"
+      "stretch": "Pemanjangan (s)",
+      "drawAs": "Gambar sebagai",
+      "meshShape": "Mesh",
+      "meshFacing": "Orientasi",
+      "sort": "Pengurutan",
+      "sortPriority": "Prioritas pengurutan",
+      "smoothShare": "Porsi di Lancar",
+      "balancedShare": "Porsi di Seimbang",
+      "fineShare": "Porsi di Halus",
+      "maxShare": "Porsi di Maksimum",
+      "cinematicShare": "Porsi di Sinematik"
     },
     "fieldHints": {
       "loop": "Apa yang dilakukan emitor di akhir sebuah loop.",
@@ -274,7 +284,17 @@
       "radiusScale": "Radius tabrakan dibanding ukuran partikel: di bawah 1, partikel sedikit tenggelam sebelum menyentuh.",
       "scale": "Pengali ukuran sepanjang umur, dari lahir (0) sampai mati (1), dalam garis lurus di antara titik.",
       "alignment": "Cara partikel berputar: menghadap kamera, atau memanjang mengikuti geraknya (hujan, percikan api).",
-      "stretch": "Detik perjalanan yang diambil panjang partikel di samping ukurannya: makin tinggi, makin panjang jejaknya."
+      "stretch": "Detik perjalanan yang diambil panjang partikel di samping ukurannya: makin tinggi, makin panjang jejaknya.",
+      "drawAs": "Yang digambar mesin untuk partikel ini: satu disk masing-masing, satu pita yang menghubungkan dari yang tertua ke yang termuda, atau satu mesh kecil masing-masing.",
+      "meshShape": "Bentuk yang diambil setiap partikel, ukurannya sebagai jari-jari: kubus, pecahan, permata, atau daun.",
+      "meshFacing": "Cara setiap mesh berputar: ia berguling mengelilingi sumbu yang ditarik saat lahir, atau menghadap ke arah geraknya.",
+      "sort": "Urutan partikel digambar. Menggambar yang terjauh lebih dulu membuat asap menutupi dirinya dengan benar; cahaya aditif tidak membutuhkannya.",
+      "sortPriority": "Menempatkan emitor ini di depan atau di belakang yang lain, apa pun jaraknya: prioritas lebih rendah digambar di belakang (asap 0 di bawah api 1).",
+      "smoothShare": "Bagian dari aliran dan semburan yang lahir saat kualitas efek “Lancar”: 1 semua, 0 tidak ada, semburan mempertahankan minimal satu partikel.",
+      "balancedShare": "Bagian dari aliran dan semburan yang lahir saat kualitas efek “Seimbang”: 1 semua, 0 tidak ada, semburan mempertahankan minimal satu partikel.",
+      "fineShare": "Bagian dari aliran dan semburan yang lahir saat kualitas efek “Halus”: 1 semua, 0 tidak ada, semburan mempertahankan minimal satu partikel.",
+      "maxShare": "Bagian dari aliran dan semburan yang lahir saat kualitas efek “Maksimum”: 1 semua, 0 tidak ada, semburan mempertahankan minimal satu partikel.",
+      "cinematicShare": "Bagian dari aliran dan semburan yang lahir saat kualitas efek “Sinematik”: 1 semua, 0 tidak ada, semburan mempertahankan minimal satu partikel."
     },
     "loops": {
       "infinite": "Tanpa akhir",
@@ -352,6 +372,38 @@
       "outside": "Di luar",
       "insideHint": "Partikel yang masuk ke volume mati: atap yang menahan hujan.",
       "outsideHint": "Partikel yang keluar dari volume mati: efek tetap di areanya."
+    },
+    "drawAs": {
+      "sprite": "Disk",
+      "ribbon": "Pita",
+      "mesh": "Mesh",
+      "spriteHint": "Setiap partikel adalah disk lembut: asap, api, cahaya, hujan.",
+      "ribbonHint": "Sebuah pita melewati partikel yang hidup, dari yang tertua ke yang termuda: jejak, umbul-umbul, kilat.",
+      "meshHint": "Setiap partikel adalah mesh kecil yang berputar: puing, pecahan, daun."
+    },
+    "meshShapes": {
+      "cube": "Kubus",
+      "shard": "Pecahan",
+      "gem": "Permata",
+      "leaf": "Daun",
+      "cubeHint": "Sebuah kubus: reruntuhan, peti yang hancur.",
+      "shardHint": "Pecahan panjang dan runcing: kaca, kayu, logam yang beterbangan.",
+      "gemHint": "Permata delapan sisi: kerikil, kristal.",
+      "leafHint": "Daun datar, terlihat dari kedua sisi: dedaunan, kertas, bulu."
+    },
+    "meshFacings": {
+      "tumble": "Berguling",
+      "velocity": "Searah gerakan",
+      "tumbleHint": "Setiap mesh berputar mengelilingi sumbu yang ditarik saat lahir: puing yang berguling.",
+      "velocityHint": "Setiap mesh menghadap ke arah geraknya: pecahan yang melesat."
+    },
+    "sorts": {
+      "none": "Tidak ada",
+      "viewDepth": "Kedalaman",
+      "viewDistance": "Jarak",
+      "noneHint": "Digambar sesuai urutan letaknya: yang tercepat, hanya cocok untuk cahaya aditif.",
+      "viewDepthHint": "Yang terjauh lebih dulu, sepanjang pandangan: asap yang menutupi dirinya dengan baik.",
+      "viewDistanceHint": "Yang terjauh lebih dulu, dari mata: tepat juga di tepi pandangan yang lebar."
     }
   }
 }

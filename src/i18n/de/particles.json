@@ -118,7 +118,7 @@
       "gravityForce": "Schwerkraft",
       "accelerationForce": "Wind oder Schub",
       "colorOverLife": "Farbüberblendung",
-      "spriteRenderer": "Scheibenrendering",
+      "spriteRenderer": "Darstellung",
       "drag": "Luftwiderstand",
       "windForce": "Windkraft",
       "curlNoiseForce": "Rauschwirbel",
@@ -138,7 +138,7 @@
       "gravityForce": "Zieht alle Partikel in eine konstante Richtung, anfangs nach unten (Gravity Force). Mehrere Kräfte addieren sich.",
       "accelerationForce": "Schiebt alle Partikel in eine konstante Richtung (Acceleration Force): ein Wind, eine aufsteigende Flamme. Mehrere Kräfte addieren sich.",
       "colorOverLife": "Führt Farbe und Deckkraft geradlinig von denen bei der Erzeugung zu denen beim Tod (Color over Life). Ohne dieses Modul ändern sie sich nicht.",
-      "spriteRenderer": "Zeichnet jedes Partikel als Scheibe zur Kamera gewandt, an den Rändern weichgezeichnet (Sprite Renderer): Die Engine hat noch keine Textur.",
+      "spriteRenderer": "Zeichnet die Partikel auf dem Bildschirm (Sprite, Ribbon oder Mesh Renderer): jedes als Scheibe zur Kamera gewandt, alle zusammen als Band oder jedes als kleines Mesh; und die Reihenfolge, in der sie gezeichnet werden.",
       "drag": "Bremst die Partikel so, wie Luft es tut (Drag): Jede verliert jede Sekunde einen Teil ihrer Geschwindigkeit. Papier, Staub, Feuerwerk, das langsamer wird.",
       "windForce": "Ein Wind, dessen Geschwindigkeit die Partikel übernehmen (Wind Force), umso schneller, je größer ihr Windgriff ist. Rauch und Blätter, die davongetragen werden.",
       "curlNoiseForce": "Wirbel, die die Partikel wogen lassen, ohne sie zu sammeln (Curl Noise Force): lebendiger Rauch, tanzende Glut.",
@@ -214,7 +214,17 @@
       "radiusScale": "Radiusmaßstab",
       "scale": "Größe über die Lebensdauer",
       "alignment": "Ausrichtung",
-      "stretch": "Dehnung (s)"
+      "stretch": "Dehnung (s)",
+      "drawAs": "Darstellen als",
+      "meshShape": "Mesh",
+      "meshFacing": "Ausrichtung",
+      "sort": "Sortierung",
+      "sortPriority": "Sortierpriorität",
+      "smoothShare": "Anteil bei Flüssig",
+      "balancedShare": "Anteil bei Ausgewogen",
+      "fineShare": "Anteil bei Fein",
+      "maxShare": "Anteil bei Max",
+      "cinematicShare": "Anteil bei Kino"
     },
     "fieldHints": {
       "loop": "Was der Emitter am Ende einer Schleife tut.",
@@ -274,7 +284,17 @@
       "radiusScale": "Der Kollisionsradius im Verhältnis zur Größe der Partikel: unter 1 taucht sie ein wenig ein, bevor sie berührt.",
       "scale": "Der Multiplikator der Größe über die Lebensdauer, vom Entstehen (0) bis zum Sterben (1), geradlinig zwischen den Punkten.",
       "alignment": "Wie sich die Partikel ausrichtet: zur Kamera gewandt oder entlang ihrer Bewegung gestreckt (Regen, Funken).",
-      "stretch": "Die Sekunden des Weges, die die Länge der Partikel zusätzlich zu ihrer Größe einnimmt: je höher, desto länger die Spur."
+      "stretch": "Die Sekunden des Weges, die die Länge der Partikel zusätzlich zu ihrer Größe einnimmt: je höher, desto länger die Spur.",
+      "drawAs": "Was die Engine für diese Partikel zeichnet: eine Scheibe je Partikel, ein Band, das sie vom ältesten bis zum jüngsten verbindet, oder je ein kleines Mesh.",
+      "meshShape": "Die Form jedes Partikels, seine Größe als Radius: ein Würfel, ein Splitter, ein Edelstein oder ein Blatt.",
+      "meshFacing": "Wie sich jedes Mesh dreht: Es taumelt um eine Achse, die bei seiner Entstehung gezogen wird, oder es zeigt in Richtung seiner Bewegung.",
+      "sort": "Die Reihenfolge, in der die Partikel gezeichnet werden. Die entferntesten zuerst zu zeichnen lässt Rauch sich richtig überlagern; additives Licht braucht das nicht.",
+      "sortPriority": "Setzt diesen Emitter vor oder hinter die anderen, unabhängig von ihrer Entfernung: eine niedrigere Priorität wird dahinter gezeichnet (Rauch 0 unter Feuer 1).",
+      "smoothShare": "Der Anteil des Flusses und der Stöße, der entsteht, wenn die Effektqualität auf Flüssig steht: 1 alles, 0 nichts; ein Stoß behält mindestens ein Partikel.",
+      "balancedShare": "Der Anteil des Flusses und der Stöße, der entsteht, wenn die Effektqualität auf Ausgewogen steht: 1 alles, 0 nichts; ein Stoß behält mindestens ein Partikel.",
+      "fineShare": "Der Anteil des Flusses und der Stöße, der entsteht, wenn die Effektqualität auf Fein steht: 1 alles, 0 nichts; ein Stoß behält mindestens ein Partikel.",
+      "maxShare": "Der Anteil des Flusses und der Stöße, der entsteht, wenn die Effektqualität auf Max steht: 1 alles, 0 nichts; ein Stoß behält mindestens ein Partikel.",
+      "cinematicShare": "Der Anteil des Flusses und der Stöße, der entsteht, wenn die Effektqualität auf Kino steht: 1 alles, 0 nichts; ein Stoß behält mindestens ein Partikel."
     },
     "loops": {
       "infinite": "Unendlich",
@@ -352,6 +372,38 @@
       "outside": "Außen",
       "insideHint": "Partikel, die in das Volumen eintreten, sterben: ein Dach, das den Regen aufhält.",
       "outsideHint": "Partikel, die das Volumen verlassen, sterben: der Effekt bleibt in seinem Bereich."
+    },
+    "drawAs": {
+      "sprite": "Scheiben",
+      "ribbon": "Band",
+      "mesh": "Meshes",
+      "spriteHint": "Jedes Partikel ist eine weiche Scheibe: Rauch, Flammen, Leuchten, Regen.",
+      "ribbonHint": "Ein Band verläuft durch die lebenden Partikel, vom ältesten zum jüngsten: Spur, Wimpel, Blitz.",
+      "meshHint": "Jedes Partikel ist ein kleines, sich drehendes Mesh: Trümmer, Splitter, Blätter."
+    },
+    "meshShapes": {
+      "cube": "Würfel",
+      "shard": "Splitter",
+      "gem": "Edelstein",
+      "leaf": "Blatt",
+      "cubeHint": "Ein Würfel: Schutt, zerbrochene Kisten.",
+      "shardHint": "Ein langer, spitzer Splitter: fliegendes Glas, Holz, Metall.",
+      "gemHint": "Ein Edelstein mit acht Flächen: Kiesel, Kristalle.",
+      "leafHint": "Ein flaches Blatt, von beiden Seiten sichtbar: Blätter, Papier, Federn."
+    },
+    "meshFacings": {
+      "tumble": "Taumeln",
+      "velocity": "In Bewegungsrichtung",
+      "tumbleHint": "Jedes Mesh dreht sich um eine Achse, die bei seiner Entstehung gezogen wird: taumelnde Trümmer.",
+      "velocityHint": "Jedes Mesh zeigt in seine Bewegungsrichtung: fliegende Splitter."
+    },
+    "sorts": {
+      "none": "Keiner",
+      "viewDepth": "Tiefe",
+      "viewDistance": "Abstand",
+      "noneHint": "In der Reihenfolge gezeichnet, in der sie liegen: das Schnellste, nur richtig für additives Licht.",
+      "viewDepthHint": "Die entferntesten zuerst, entlang der Sicht: Rauch, der sich richtig überlagert.",
+      "viewDistanceHint": "Die entferntesten zuerst, vom Auge aus: auch an den Rändern einer weiten Sicht richtig."
     }
   }
 }

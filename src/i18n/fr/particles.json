@@ -118,7 +118,7 @@
       "gravityForce": "Gravité",
       "accelerationForce": "Vent ou poussée",
       "colorOverLife": "Fondu de couleur",
-      "spriteRenderer": "Rendu en disques",
+      "spriteRenderer": "Rendu",
       "drag": "Traînée",
       "windForce": "Vent",
       "curlNoiseForce": "Tourbillons de bruit",
@@ -138,7 +138,7 @@
       "gravityForce": "Tire toutes les particules dans une direction constante, vers le bas au départ (Gravity Force). Plusieurs forces s’additionnent.",
       "accelerationForce": "Pousse toutes les particules dans une direction constante (Acceleration Force) : un vent, une flamme qui monte. Plusieurs forces s’additionnent.",
       "colorOverLife": "Fait passer la couleur et l’opacité de celles de la naissance à celles de la mort, en ligne droite (Color over Life). Sans lui, elles ne changent pas.",
-      "spriteRenderer": "Dessine chaque particule comme un disque face à la caméra, adouci sur ses bords (Sprite Renderer) : le moteur n’a pas encore de texture.",
+      "spriteRenderer": "Dessine les particules à l’écran (Sprite, Ribbon ou Mesh Renderer) : chacune un disque face à la caméra, toutes un ruban, ou chacune un petit maillage ; et l’ordre dans lequel elles sont dessinées.",
       "drag": "Freine les particules comme l’air (Drag) : chacune perd une part de sa vitesse chaque seconde. Papier, poussière, feux d’artifice qui ralentissent.",
       "windForce": "Un vent dont les particules prennent la vitesse (Wind Force), d’autant plus vite que la résistance est forte. Fumée et feuilles emportées.",
       "curlNoiseForce": "Des tourbillons qui font onduler les particules sans les rassembler (Curl Noise Force) : une fumée vivante, des braises qui dansent.",
@@ -214,7 +214,17 @@
       "radiusScale": "Échelle du rayon",
       "scale": "Taille sur la vie",
       "alignment": "Alignement",
-      "stretch": "Étirement (s)"
+      "stretch": "Étirement (s)",
+      "drawAs": "Dessiner comme",
+      "meshShape": "Maillage",
+      "meshFacing": "Orientation",
+      "sort": "Tri",
+      "sortPriority": "Priorité de tri",
+      "smoothShare": "Part en Lisse",
+      "balancedShare": "Part en Équilibrée",
+      "fineShare": "Part en Fine",
+      "maxShare": "Part en Max",
+      "cinematicShare": "Part en Cinématique"
     },
     "fieldHints": {
       "loop": "Ce que fait l’émetteur à la fin d’une boucle.",
@@ -274,7 +284,17 @@
       "radiusScale": "Le rayon de collision rapporté à la taille de la particule : en dessous de 1, elle s’enfonce un peu avant de toucher.",
       "scale": "Le multiplicateur de la taille au fil de la vie, de la naissance (0) à la mort (1), en ligne droite entre les points.",
       "alignment": "Comment la particule se tourne : face à la caméra, ou étirée le long de son mouvement (pluie, étincelles).",
-      "stretch": "Les secondes de trajet que la longueur de la particule prend en plus de sa taille : plus haut, la traînée est plus longue."
+      "stretch": "Les secondes de trajet que la longueur de la particule prend en plus de sa taille : plus haut, la traînée est plus longue.",
+      "drawAs": "Ce que le moteur dessine pour ces particules : un disque chacune, un ruban qui les relie de la plus vieille à la plus jeune, ou un petit maillage chacune.",
+      "meshShape": "La forme que prend chaque particule, sa taille comme rayon : un cube, un éclat, une gemme ou une feuille.",
+      "meshFacing": "Comment chaque maillage tourne : il culbute autour d’un axe tiré à sa naissance, ou il pointe dans le sens de son mouvement.",
+      "sort": "L’ordre dans lequel les particules sont dessinées. Trier les plus lointaines d’abord rend juste une fumée qui se recouvre ; une lumière additive n’en a pas besoin.",
+      "sortPriority": "Place cet émetteur devant ou derrière les autres, quelle que soit leur distance : une priorité plus basse est dessinée derrière (fumée 0 sous un feu 1).",
+      "smoothShare": "La part du flux et des rafales qui naît quand la qualité des effets est Lisse : 1 tout, 0 rien, une rafale garde au moins une particule.",
+      "balancedShare": "La part du flux et des rafales qui naît quand la qualité des effets est Équilibrée : 1 tout, 0 rien, une rafale garde au moins une particule.",
+      "fineShare": "La part du flux et des rafales qui naît quand la qualité des effets est Fine : 1 tout, 0 rien, une rafale garde au moins une particule.",
+      "maxShare": "La part du flux et des rafales qui naît quand la qualité des effets est Max : 1 tout, 0 rien, une rafale garde au moins une particule.",
+      "cinematicShare": "La part du flux et des rafales qui naît quand la qualité des effets est Cinématique : 1 tout, 0 rien, une rafale garde au moins une particule."
     },
     "loops": {
       "infinite": "Sans fin",
@@ -352,6 +372,38 @@
       "outside": "Dehors",
       "insideHint": "Les particules qui entrent dans le volume meurent : un toit qui arrête la pluie.",
       "outsideHint": "Les particules qui sortent du volume meurent : l’effet reste dans sa zone."
+    },
+    "drawAs": {
+      "sprite": "Disques",
+      "ribbon": "Ruban",
+      "mesh": "Maillages",
+      "spriteHint": "Chaque particule est un disque adouci : fumée, flammes, lueurs, pluie.",
+      "ribbonHint": "Un ruban passe par les particules vivantes, de la plus vieille à la plus jeune : traînée, banderole, éclair.",
+      "meshHint": "Chaque particule est un petit maillage qui tourne : débris, éclats, feuilles."
+    },
+    "meshShapes": {
+      "cube": "Cube",
+      "shard": "Éclat",
+      "gem": "Gemme",
+      "leaf": "Feuille",
+      "cubeHint": "Un cube : gravats, caisses en miettes.",
+      "shardHint": "Un éclat long et pointu : verre, bois, métal qui vole.",
+      "gemHint": "Une gemme à huit faces : cailloux, cristaux.",
+      "leafHint": "Une feuille plate, visible des deux côtés : feuilles, papiers, plumes."
+    },
+    "meshFacings": {
+      "tumble": "Culbute",
+      "velocity": "Dans le mouvement",
+      "tumbleHint": "Chaque maillage tourne autour d’un axe tiré à sa naissance : des débris qui culbutent.",
+      "velocityHint": "Chaque maillage pointe dans le sens de son mouvement : des éclats qui filent."
+    },
+    "sorts": {
+      "none": "Aucun",
+      "viewDepth": "Profondeur",
+      "viewDistance": "Distance",
+      "noneHint": "Dessinées dans l’ordre où elles sont rangées : le plus rapide, juste pour une lumière additive.",
+      "viewDepthHint": "Les plus lointaines d’abord, le long de la vue : une fumée qui se recouvre bien.",
+      "viewDistanceHint": "Les plus lointaines d’abord, depuis l’œil : juste aussi sur les bords d’une vue large."
     }
   }
 }
