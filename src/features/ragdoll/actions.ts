@@ -1,36 +1,14 @@
 import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { checkValue, loadEngineSchema, type FieldSchema } from '@/engine/engineSchema'
+import { checkValues, loadEngineSchema } from '@/engine/engineSchema'
 import { replaceActor } from '@/model/edits'
 import { actorById } from '@/model/hierarchy'
 import { JsonValue } from '@/model/level'
 import { requireSameModel } from '@/model/physicsAsset'
 import { physicsAssetFamily } from '@/features/physics/physicsAssetFamily'
 import { editLevel, noLevel, requireModelActor } from '@/stores/level'
+import { withFields } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
-
-/** Refuses a field `fields` lacks, or a value out of its bounds, naming it as a `noun`. */
-function checked(
-  values: Record<string, unknown>,
-  fields: Record<string, FieldSchema>,
-  noun: string,
-) {
-  for (const [field, value] of Object.entries(values)) {
-    const schema = fields[field]
-    if (!schema) throw new Error(`${field} is no ${noun}: ${Object.keys(fields).join(', ')}`)
-    const problem = checkValue(schema, value)
-    if (problem) throw new Error(`${field} ${problem}`)
-  }
-}
-
-/** `base` with `values` laid over it, a null taking its field back to the engine's default. */
-function merged(base: Record<string, JsonValue>, values: Record<string, JsonValue>) {
-  const next = { ...base }
-  for (const [field, value] of Object.entries(values))
-    if (value === null) delete next[field]
-    else next[field] = value
-  return next
-}
 
 export const RAGDOLL_ACTIONS: ActionDef[] = [
   defineAction({
@@ -64,8 +42,8 @@ export const RAGDOLL_ACTIONS: ActionDef[] = [
       if (!actors.length) throw new Error('Give id or ids')
       const { ragdoll: controls = {}, reflexes: reflexFields = {} } = (await loadEngineSchema())
         .ragdoll
-      checked(values, controls, 'ragdoll control')
-      checked(reflexes, reflexFields, 'reflex')
+      checkValues(values, controls, 'ragdoll control')
+      checkValues(reflexes, reflexFields, 'reflex')
       const asked = Object.keys(values).length + Object.keys(reflexes).length > 0
       // An asset is read before it is named, by its project path: one of another model's skeleton
       // is refused.
@@ -82,9 +60,9 @@ export const RAGDOLL_ACTIONS: ActionDef[] = [
           // Left unsaid, it stays as it was; values, reflexes or an asset alone turn it on.
           const kept = on ?? (Boolean(ragdoll) || asked || Boolean(named))
           if (!kept) return replaceActor(edited, rest)
-          const next = merged(ragdoll ?? {}, values)
+          const next = withFields(ragdoll ?? {}, values)
           const held = next.reflexes
-          const reflexed = merged(isPlainRecord(held) ? held : {}, reflexes)
+          const reflexed = withFields(isPlainRecord(held) ? held : {}, reflexes)
           if (Object.keys(reflexed).length) next.reflexes = reflexed
           else delete next.reflexes
           return replaceActor(edited, { ...rest, ragdoll: next })

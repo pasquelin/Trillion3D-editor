@@ -148,7 +148,10 @@
       "motorForceTurn": "Kuvvet (N·m)",
       "motorForceLength": "Kuvvet (N)",
       "alphaMode": "Saydamlık",
-      "alphaCutoff": "Maske eşiği"
+      "alphaCutoff": "Maske eşiği",
+      "overscan": "Taşma",
+      "constrainAspectRatio": "Oranları koru",
+      "aspectRatio": "En-boy oranı (G/Y)"
     },
     "fieldHints": {
       "name": "Aktörün Anahat panelindeki adı; bir betik onu game.find ile bulur",
@@ -257,7 +260,10 @@
       "motorForceTurn": "Motorun verdiği en büyük tork, N·m cinsinden: çok düşükse yük altında durur. 0 sınırsız",
       "motorForceLength": "Motorun verdiği en büyük kuvvet, newton cinsinden: çok düşükse yük altında durur. 0 sınırsız",
       "alphaMode": "Yüzeyin alfasını nasıl okuduğu: opak onu yok sayar, maskeli bir eşiğin altındaki pikselleri kaldırır, karışım arkasını görmenizi sağlar.",
-      "alphaCutoff": "Bir pikselin kaybolduğu alfa değeri, 0 ile 1 arasında."
+      "alphaCutoff": "Bir pikselin kaybolduğu alfa değeri, 0 ile 1 arasında.",
+      "overscan": "Görünümün alanının ötesinde ne kadar çizdiği, 0 ile 1 arasında: aynı merkezin çevresinde, aynı boyutta daha fazlasını gösterir. Bir çekimi sonradan yeniden kadrajlamak ya da sabitlemek için kullanışlı.",
+      "constrainAspectRatio": "Bu kameranın görüntüsünü, ekran ne olursa olsun, çevresinde siyah şeritlerle kendi biçiminde tutar: sinema çekimi 16:10 bir monitörde 2,39:1 kalır.",
+      "aspectRatio": "Oranlar korunduğunda görüntünün koruduğu genişliğin yüksekliğe oranı: 16:9 için 1,78, sinemaskop için 2,39, kare için 1."
     },
     "physicsTypes": {
       "none": "Yok",
@@ -320,6 +326,13 @@
     "created": "Oluşturulma",
     "generation": "Üretim",
     "seed": "Tohum",
-    "prompt": "İstem"
+    "prompt": "İstem",
+    "cameraPost": {
+      "title": "Son işleme",
+      "description": "Görünüm bu kameradan bakarken, dünyanın görünümünün üzerine binen bu kameraya özgü görünüm: pozlama, gren, vinyet, renk düzenleme, ortam oklüzyonu, yansımalar. Boş bırakılan alan dünyanın değerini korur.",
+      "weight": "Ağırlık",
+      "weightHint": "Görünümün dünyanın son işlemesinin ne kadarını aldığı, 0 ile 1 arasında: 0,5’te sayılar dünyanınkiyle kameranınki arasında tam ortada durur; seçenekler 0’ın üzerine çıkınca uygulanır.",
+      "display": "Vinyet ve keskinleştirme"
+    }
   }
 }

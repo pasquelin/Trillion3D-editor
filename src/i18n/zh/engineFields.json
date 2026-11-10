@@ -5048,6 +5048,10 @@
           "selected": "选中的部分",
           "hovered": "指针下的部分"
         }
+      },
+      "cameraPost": {
+        "vignette": "暗角",
+        "sharpness": "锐化"
       }
     },
     "values": {
@@ -6375,6 +6379,10 @@
         "selected": "选中部分（胶囊体或锥体）的颜色。",
         "hovered": "指针下部分的颜色。"
       }
+    },
+    "cameraPost": {
+      "vignette": "压暗画面边缘，将视线拉回中央。0 则不做任何压暗。",
+      "sharpness": "在抗锯齿之后突出画面细节。0 则保持原样。"
     }
   }
 }

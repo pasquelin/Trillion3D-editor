@@ -41,6 +41,7 @@ export { ruleSchema } from '${ENGINE}/packages/sdk-core/src/llm/schemaParts.ts'
 export { SKY_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/skySchema.ts'
 export { OBJECT_DEFAULTS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/objectDefaultsSchema.ts'
 export { RAGDOLL_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/ragdollSchema.ts'
+export { CAMERA_POST_PROCESS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/cameraPostProcessSchema.ts'
 export { SUN_LIGHT_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/sunPart.ts'
 export { LIGHT_SHAFT_LIGHT_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/lightShafts.ts'
 export { CLOUD_SHADOW_LIGHT_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/cloudShadow.ts'
@@ -351,6 +352,8 @@ async function main() {
     // What a fresh object of each type and kind holds, from the engine's own factories.
     objectDefaults: tables.OBJECT_DEFAULTS_SCHEMA,
     ragdoll: tables.RAGDOLL_SCHEMA,
+    // A camera's own post-process (`Camera.postProcessSettings`): each field, its family, its blend.
+    cameraPostProcess: tables.CAMERA_POST_PROCESS_SCHEMA,
     sky: colouredSky(tables.SKY_SCHEMA, {
       atmosphere: defaultsSchema(
         tables.ATMOSPHERE_DEFAULTS,

@@ -686,6 +686,9 @@
       "save": "Save a physics asset",
       "undo": "Undo in a physics asset",
       "redo": "Redo in a physics asset"
+    },
+    "camera": {
+      "setPostProcess": "Set the camera’s post-process"
     }
   }
 }

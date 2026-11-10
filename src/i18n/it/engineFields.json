@@ -5048,6 +5048,10 @@
           "selected": "Parte scelta",
           "hovered": "Parte sotto il puntatore"
         }
+      },
+      "cameraPost": {
+        "vignette": "Vignettatura",
+        "sharpness": "Nitidezza"
       }
     },
     "values": {
@@ -6375,6 +6379,10 @@
         "selected": "Il colore della parte scelta, capsula o cono.",
         "hovered": "Il colore della parte sotto il puntatore."
       }
+    },
+    "cameraPost": {
+      "vignette": "Scurisce i bordi dell’immagine e riporta lo sguardo al centro: 0 non scurisce nulla.",
+      "sharpness": "Accentua i dettagli dell’immagine dopo l’antialiasing: 0 la lascia com’è."
     }
   }
 }

@@ -398,7 +398,8 @@
         "airCoversColor": "Hava onu kaplıyor: önce, aşağıdaki Atmosfer bölümünden kapatın.",
         "pictureCoversColor": "Arka plan görüntüsü onu kaplıyor: önce “Arka plan” içinden “Renk” seçin.",
         "wired": "Bir bağlantı bu değeri zaten veriyor: burada ayarlamak için bağlantıyı çıkarın.",
-        "wirePosition": "Önce bu düğümün Konum girişine bir şey bağlayın."
+        "wirePosition": "Önce bu düğümün Konum girişine bir şey bağlayın.",
+        "constrainFirst": "Görüntü ekranın şeklini aldığı sürece etkisi yok: önce “Oranları koru”yu işaretleyin."
       }
     },
     "copyProperty": "Kopyala",

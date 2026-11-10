@@ -398,7 +398,8 @@
         "airCoversColor": "Khí quyển phủ lên nó: hãy tắt nó trước, trong mục Khí quyển bên dưới.",
         "pictureCoversColor": "Ảnh nền phủ lên nó: hãy chọn “Màu” trong “Nền” trước.",
         "wired": "Một dây nối đã cung cấp giá trị này: hãy gỡ nó ra để đặt tại đây.",
-        "wirePosition": "Hãy nối một thứ gì đó vào đầu vào Vị trí của nút này trước."
+        "wirePosition": "Hãy nối một thứ gì đó vào đầu vào Vị trí của nút này trước.",
+        "constrainFirst": "Không có tác dụng khi ảnh đang nhận hình dạng của màn hình: hãy đánh dấu “Giữ tỷ lệ” trước."
       }
     },
     "copyProperty": "Sao chép",
@@ -419,7 +420,7 @@
     "pasteSectionHint": "Đặt cho phần này các giá trị đã sao chép mà nó có chung, thành một bước có thể hoàn tác",
     "pasteSectionNone": "Không có gì để dán ở đây: hãy sao chép trước một phần có chung thuộc tính với phần này",
     "post": {
-      "grading": "Cấu độc quyền",
+      "grading": "Chỉnh màu",
       "exposureAuto": "Phơi sáng tự động",
       "exposureAutoHint": "Ảnh tự sáng lên hoặc tối đi theo ánh sáng của những gì nó hiển thị. Khi bỏ chọn, phơi sáng giữ nguyên ở con số bên dưới.",
       "exposure": "Phơi sáng",
