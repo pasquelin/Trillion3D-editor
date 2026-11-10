@@ -35,6 +35,12 @@ function fakeSink() {
             pool.spawn = { ...pool.spawn, ...patch }
           },
           burst: (count: number) => void pool.bursts.push(count),
+          advance: () => {},
+          restart: () => {},
+          // The GPU's count, as the engine reads it back: every particle spawned so far.
+          get alive() {
+            return pool.bursts.reduce((sum, count) => sum + count, 0)
+          },
           dispose: () => void (pool.disposed = true),
         }
       },
@@ -188,6 +194,14 @@ describe('a particle effect instance', () => {
     expect(live()[0]?.spawn.direction).toEqual([-1, 0, 0])
   })
 
+  it('stands still, its particles in flight too, while the game is paused', () => {
+    const { live, instance } = playing(plain())
+    instance.hold(true)
+    expect(live()[0]?.spawn).toMatchObject({ paused: true, active: false })
+    instance.hold(false)
+    expect(live()[0]?.spawn).toMatchObject({ paused: false, active: true })
+  })
+
   it('stops while its actor is scaled to a point', () => {
     const { live, place, instance } = playing(plain())
     place.state.scale = 0
@@ -291,10 +305,11 @@ describe('a particle effect instance', () => {
     expect(live()).toHaveLength(1)
   })
 
-  it('bursts on demand into its pool', () => {
+  it('bursts on demand into its pool, and reads the particles alive off the engine', () => {
     const { live, instance } = playing(plain())
     instance.burst(10)
     expect(live()[0]?.bursts).toEqual([10])
+    expect(instance.snapshot()[0]?.alive).toBe(10)
   })
 
   it('reads a parameter as set, else as its system holds it', () => {

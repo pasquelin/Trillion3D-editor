@@ -1049,37 +1049,28 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
   change en place (`handle.update`) : la forme où naissent les particules (point, boîte, sphère,
   cylindre, disque, maillage) et son décalage, l'origine et l'orientation de l'émetteur, la couleur,
   la taille, le mélange, les courbes sur la vie, les forces (traînée, vent, bruit de curl,
-  attracteur, tourbillon) et un volume qui tue. Une particule reste un disque face caméra, sans
-  texture. Rien ne la heurte. Un pool ne se met pas en pause, ne se rembobine pas, n'avance pas
-  plus vite que les images (pas de préchauffage) et ne dit pas combien de particules il porte. Un
-  monde dont la scène n'a aucun maillage n'ouvre pas de session : des particules seules ne sont
-  jamais dessinées. Mesuré dans le viewport (Chrome sans fenêtre, WebGPU, 1 600 × 1 000) : un pool
-  de 100 000 petites particules coûte environ 1 ms de GPU, 200 000 environ 1,8 ms ; mais chaque
-  pool coûte environ 0,08 ms passé une douzaine (128 pools : +10 ms), quel que soit son nombre de
-  particules.
+  attracteur, tourbillon), un volume qui tue, les collisions sur la profondeur, l'alignement sur la
+  vitesse et l'étirement, la mise à l'écart (distance, hors champ). Un pool se met en pause
+  (`paused`), joue plus ou moins vite (`timeScale`), se préchauffe (`warmup`), avance
+  (`advance`), repart de zéro (`restart`) et dit ses particules vivantes (`alive`). Des particules
+  seules ouvrent un monde. Une particule reste un disque sans texture. Mesuré dans le viewport
+  (Chrome sans fenêtre, WebGPU, 1 600 × 1 000) : un pool de 100 000 petites particules coûte
+  environ 1 ms de GPU, 200 000 environ 1,8 ms ; mais chaque pool coûte environ 0,08 ms passé une
+  douzaine (128 pools : +10 ms), quel que soit son nombre de particules.
 - **En attendant** : l'éditeur joue un système de particules (`src/runtime/particles/`) avec un
   pool par émetteur. La forme d'apparition (Shape Location : boîte ou sphère, et son décalage) est
   celle du moteur. L'effet suit son acteur et ses réglages sans changer de pool. Seule une autre
   capacité (réglée, ou tirée d'un taux qui change) en fait un nouveau, au plus tous les dixièmes de
-  seconde, l'ancien gardant ses particules jusqu'à leur mort. Le dégradé de couleur n'a que deux
-  arrêts. Les courbes sur la vie, les forces et le volume qui tue du moteur ne sont pas encore
-  proposés : ce sont de nouveaux modules, à montrer à l'auteur avant de les écrire. L'aperçu se
-  relance et s'arrête ; il ne se met pas en pause et ne se parcourt pas dans le temps. Son monde
-  porte un sol pour s'ouvrir. Le nombre de particules affiché est une estimation (taux × durée de
-  vie + rafales).
+  seconde, l'ancien gardant ses particules jusqu'à leur mort. La pause du jeu fige les pools,
+  particules en vol comprises ; le nombre de particules affiché est celui du moteur. Le dégradé de
+  couleur n'a que deux arrêts. Les courbes sur la vie, les forces, le volume qui tue, les
+  collisions, l'alignement, la mise à l'écart et le préchauffage du moteur ne sont pas encore
+  proposés comme modules. L'aperçu se relance et s'arrête ; il ne se met pas encore en pause et ne
+  se parcourt pas dans le temps. Son monde porte un sol, pour le repère.
 - **À ajouter au moteur** :
-  1. les collisions sur la profondeur (rebond, mort, frottement) ;
-  2. le rendu : sprites texturés et planches d'animation (sub-UV), alignements (vitesse, axe),
-     rubans (traînées), maillages instanciés, et un mélange alpha trié ;
-  3. le temps : pause, vitesse de lecture, `advance(seconds)` pour un préchauffage et un
-     déplacement dans la timeline de l'aperçu ;
-  4. des bornes et la scalabilité : culling hors champ, distance d'arrêt, part du taux selon la
-     qualité ; et le nombre de particules vivantes lisible sur le handle ;
-  5. un monde qui s'ouvre sans maillage, pour un aperçu fait seulement de particules, et qui
-     s'ouvre quand son canevas reçoit une taille (fait sur un canevas encore sans taille, il
-     refuse — « Give the canvas a positive CSS size » — et ne réessaie jamais ; l'aperçu attend
-     donc la taille avant de le faire) ;
-  6. plusieurs émetteurs dans un pool, ou un pool qui coûte moins à vide, pour que des dizaines
+  1. le rendu : sprites texturés et planches d'animation (sub-UV), rubans (traînées), maillages
+     instanciés, et un mélange alpha trié ;
+  2. plusieurs émetteurs dans un pool, ou un pool qui coûte moins à vide, pour que des dizaines
      de petits effets ne coûtent pas une passe chacun.
 
 ## Bibliothèque de modèles
@@ -1138,10 +1129,8 @@ required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations
   exporté) suspend le contexte entier, si bien qu'un son joué pendant la pause (le clic d'un menu)
   attend la reprise, et l'arrêt d'un fondu de sortie suit l'horloge audio, pas celle du mur ; le
   Sequencer recale un son à chaque saut de la tête (voir plus haut). Le monde lui-même n'a pas de
-  pause : pendant celle du jeu, les effets de particules n'avancent plus (boucles, rafales,
-  destruction automatique : ils suivent le pas du jeu) et leurs pools cessent d'émettre, mais les
-  particules déjà en vol bougent et meurent (un pool ne se met pas en pause, voir Particules), et
-  le `time` des graphes de matériau continue.
+  pause : pendant celle du jeu, les effets de particules sont figés (leurs pools en pause,
+  particules en vol comprises), mais le `time` des graphes de matériau continue.
 - **À ajouter au moteur** :
   1. un écouteur (`world.listener`, porté par la caméra du monde ou par un nœud) et des sources
      spatiales posées sur un nœud (`object.sound(buffer, { loop, volume, pitch, attenuation })`),
