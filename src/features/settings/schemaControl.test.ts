@@ -1,0 +1,160 @@
+import { describe, expect, it } from 'vitest'
+import type { FieldSchema } from '@/engine/engineSchema'
+import { controlOf, simpleOf, type ControlRules } from './schemaControl'
+
+// The rules each form draws by, as `SchemaForm` and `SettingSchemaList` hold them.
+const ROW: ControlRules = { mostNotches: 1000, colourAsList: true }
+const LINE: ControlRules = { mostNotches: Number.POSITIVE_INFINITY, colourAsList: false }
+
+describe('the control a schema field is drawn with', () => {
+  it('is the same kind in both forms for a choice, a switch, a text and a hex colour', () => {
+    const fields: [FieldSchema, unknown, string][] = [
+      [{ type: 'string', enum: ['a', 'b'] }, 'a', 'choice'],
+      [{ type: 'boolean' }, true, 'toggle'],
+      [{ type: 'string' }, 'x', 'text'],
+      [{ type: 'string', format: 'color' }, '#ff0000', 'hex'],
+      [{ type: 'array', items: { type: 'object' } }, [], 'json'],
+    ]
+    for (const [schema, value, kind] of fields) {
+      expect(controlOf(schema, value, ROW).kind).toBe(kind)
+      expect(controlOf(schema, value, LINE).kind).toBe(kind)
+    }
+  })
+
+  it('opens a field holding fields as a section, which a line writes as JSON', () => {
+    const properties = { size: { type: 'number' } } satisfies Record<string, FieldSchema>
+
+    expect(controlOf({ type: 'object', properties }, {}, ROW)).toEqual({
+      kind: 'section',
+      fields: properties,
+    })
+  })
+
+  it('hands a choice back the values as the schema declares them', () => {
+    expect(controlOf({ type: 'integer', enum: [1, 2] }, 1, ROW)).toEqual({
+      kind: 'choice',
+      options: [1, 2],
+    })
+  })
+})
+
+describe('a number’s ends and notch', () => {
+  it('slide where both ends are known and a value is in hand', () => {
+    expect(controlOf({ type: 'number', minimum: 0, maximum: 1 }, 0.5, ROW)).toEqual({
+      kind: 'slider',
+      value: 0.5,
+      min: 0,
+      max: 1,
+      step: 0.01,
+    })
+  })
+
+  it('are typed with an end open, or with no value yet', () => {
+    expect(controlOf({ type: 'number', minimum: 0 }, 2, ROW)).toEqual({
+      kind: 'number',
+      min: 0,
+      max: undefined,
+      step: 1,
+    })
+    expect(controlOf({ type: 'number', minimum: 0, maximum: 1 }, undefined, LINE).kind).toBe(
+      'number',
+    )
+  })
+
+  it('take an exclusive lowest end as the lowest', () => {
+    expect(controlOf({ type: 'number', exclusiveMinimum: 0, maximum: 5 }, 1, ROW)).toMatchObject({
+      kind: 'slider',
+      min: 0,
+      max: 5,
+    })
+  })
+
+  it('move by the schema’s notch, whole for an integer, else a share of the span', () => {
+    const step = (schema: FieldSchema) => {
+      const control = controlOf(schema, undefined, ROW)
+      return control.kind === 'number' ? control.step : null
+    }
+    expect(step({ type: 'number', minimum: 0, maximum: 10, step: 0.05 })).toBe(0.05)
+    expect(step({ type: 'integer', minimum: 0, maximum: 1 })).toBe(1)
+    expect(step({ type: 'number', minimum: 0, maximum: 1 })).toBe(0.01)
+    expect(step({ type: 'number', minimum: 0, maximum: 10 })).toBe(0.1)
+    expect(step({ type: 'number', minimum: 0, maximum: 100 })).toBe(1)
+    expect(step({ type: 'number' })).toBe(1)
+  })
+
+  it('are typed in a row past a thousand notches, slid in a line whatever their count', () => {
+    const wide: FieldSchema = { type: 'integer', minimum: 0, maximum: 100000 }
+
+    expect(controlOf(wide, 2, ROW).kind).toBe('number')
+    expect(controlOf(wide, 2, LINE).kind).toBe('slider')
+  })
+})
+
+describe('a list of numbers', () => {
+  const tint: FieldSchema = { type: 'array', format: 'color', items: { type: 'number' } }
+
+  it('is a linear colour from its own numbers in both forms', () => {
+    expect(controlOf({ ...tint, minItems: 3 }, [0.5, 0.25, 1], ROW)).toEqual({
+      kind: 'linear',
+      rgb: [0.5, 0.25, 1],
+    })
+    expect(controlOf({ ...tint, minItems: 3 }, [0.5, 0.25, 1], LINE)).toEqual({
+      kind: 'linear',
+      rgb: [0.5, 0.25, 1],
+    })
+  })
+
+  it('reads, with no colour in hand, black in a row and white in a line', () => {
+    expect(controlOf({ ...tint, minItems: 3 }, undefined, ROW)).toEqual({
+      kind: 'linear',
+      rgb: [0, 0, 0],
+    })
+    expect(controlOf({ ...tint, minItems: 3 }, undefined, LINE)).toEqual({
+      kind: 'linear',
+      rgb: [1, 1, 1],
+    })
+  })
+
+  it('is a hex colour in a row where its count is unknown, white in a line', () => {
+    expect(controlOf(tint, undefined, ROW).kind).toBe('hex')
+    expect(controlOf(tint, undefined, LINE)).toEqual({ kind: 'linear', rgb: [1, 1, 1] })
+  })
+
+  it('keeps its numbers and the engine’s own', () => {
+    const wind: FieldSchema = {
+      type: 'array',
+      items: { type: 'number' },
+      minItems: 3,
+      default: [1, 2, 3],
+    }
+
+    expect(controlOf(wind, [4, 5, 6], ROW)).toEqual({
+      kind: 'list',
+      numbers: [4, 5, 6],
+      defaults: [1, 2, 3],
+    })
+    expect(controlOf({ type: 'array', items: { type: 'number' } }, undefined, ROW).kind).toBe(
+      'json',
+    )
+  })
+})
+
+describe('a field with alternatives', () => {
+  it('is drawn as its first plain one, with the field’s own words and default', () => {
+    const schema: FieldSchema = {
+      description: 'Le tout.',
+      default: 'high',
+      anyOf: [
+        { type: 'object', properties: {} },
+        { type: 'string', enum: ['low', 'high'] },
+      ],
+    }
+
+    expect(simpleOf(schema)).toEqual({
+      type: 'string',
+      enum: ['low', 'high'],
+      description: 'Le tout.',
+      default: 'high',
+    })
+  })
+})

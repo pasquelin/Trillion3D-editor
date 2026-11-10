@@ -19,8 +19,8 @@ import { colourFromLinearRgb } from '@shared/domain/color'
 import { snap, withinBounds } from '@shared/numeric'
 import { DEG, TO_DEGREES } from '@shared/vec3'
 import { withField } from '@shared/collections'
-import { foldForSearch } from '@shared/text'
 import { EDIT_GESTURE } from '@/core/gesture'
+import { fieldSearchText } from './fieldSearch'
 import {
   childScope,
   fieldChannel,
@@ -31,6 +31,7 @@ import {
   fieldWords,
   type FieldWords,
 } from './fieldWords'
+import { controlOf, simpleOf, type ControlRules } from './schemaControl'
 
 /**
  * Any JSON-schema object as the studio's property rows: what draws every engine setting, the
@@ -73,11 +74,7 @@ export const SchemaForm = memo(function SchemaForm({
 }: SchemaFormProps) {
   const { t } = useTranslation()
   const entries = Object.entries(fields).filter(
-    ([name, schema]) =>
-      !filter ||
-      foldForSearch(
-        `${fieldLabel(t, name, words)} ${fieldHint(t, name, schema, words) ?? ''} ${name} ${schema.description ?? ''}`,
-      ).includes(filter),
+    ([name, schema]) => !filter || fieldSearchText(t, name, schema, words).includes(filter),
   )
   return (
     <>
@@ -200,214 +197,189 @@ function SchemaFieldShown({
   onChange,
 }: FieldProps) {
   const { t } = useTranslation()
-  // A field set away from its default reads at its reset button.
   const label = fieldLabel(t, name, words)
   const described = fieldHint(t, name, schema, words)
   const hint = tipOf(described, blocked)
   const disabled = blocked !== undefined
+  // A field set away from its default reads at its reset button.
   const reset = set ? () => onChange(null) : undefined
   const simple = simpleOf(schema)
   const current = value ?? simple.default
+  // What the rows of one value take alike: words, greying, « Multiple Values » and reset.
+  const row = { label, hint, scId, disabled, mixed, onReset: reset }
+  const control = controlOf(simple, current, ROW_RULES)
 
-  if (simple.type === 'object' && simple.properties) {
-    const inner = isPlainRecord(value) ? value : {}
-    return (
-      <PropertySection title={label} description={described} scId={scId} defaultOpen={false}>
-        <SchemaForm
-          fields={simple.properties}
-          values={inner}
-          scId={scId}
-          // Its fields under their own scope: `<name>` itself holds the section's own words.
-          words={words && fieldWords(childScope(words.scope, name))}
-          blocked={
-            blocked === undefined
-              ? undefined
-              : Object.fromEntries(Object.keys(simple.properties).map(field => [field, blocked]))
-          }
-          onChange={(field, next) => onChange(withField(inner, field, next))}
-        />
-      </PropertySection>
-    )
-  }
-  if (simple.enum) {
-    const options = simple.enum.map(option => ({
-      value: String(option),
-      label: fieldChoice(t, name, option, words),
-    }))
-    // A native list has nowhere for a sentence per entry: the row says what the one in hand does.
-    const chosen = mixed ? '' : fieldChoiceHint(t, name, current, words)
-    const explained = tipOf([described, chosen].filter(Boolean).join(' '), blocked)
-    return (
-      <SelectField<string>
-        label={label}
-        value={current === undefined || mixed ? null : String(current)}
-        options={options}
-        hint={explained}
-        scId={scId}
-        disabled={disabled}
-        unnamedLabel={mixed ? t('details.multipleValues') : UNCHOSEN}
-        resettable
-        onReset={reset}
-        onChange={next => onChange(simple.enum?.find(option => String(option) === next) ?? next)}
-      />
-    )
-  }
-  if (simple.type === 'boolean')
-    return (
-      <ToggleField
-        label={label}
-        value={current === true}
-        mixed={mixed}
-        hint={hint}
-        scId={scId}
-        disabled={disabled}
-        onReset={reset}
-        onChange={onChange}
-      />
-    )
-  const vector = vectorOf(simple, current)
-  if (vector && simple.format === 'color')
-    return (
-      <ColorField
-        label={label}
-        value={colourFromLinearRgb(vector)}
-        mixed={mixed}
-        hint={hint}
-        scId={scId}
-        disabled={disabled}
-        onReset={reset}
-        onChange={hex => onChange(hexToLinear(hex))}
-      />
-    )
-  const fresh = vector && vectorOf(simple, simple.default)
-  const channels = vector?.map((_, at) => fieldChannel(t, name, at, words))
-  if (vector && channels?.some(Boolean))
-    return (
-      <>
-        {vector.map((number, at) => {
-          const channel = channels[at]
-          // A number the engine never reads has no name: it stays in the list, undrawn.
-          if (!channel) return null
-          const start = fresh?.[at]
-          const write = (next: number) =>
-            onChange(vector.map((one, index) => (index === at ? next : one)))
-          return (
-            <NumberField
-              {...EDIT_GESTURE}
-              key={at}
-              label={channel}
-              value={number}
-              min={simple.minimum}
-              max={simple.maximum}
-              step={simple.step ?? LIST_STEP}
-              hint={hint}
-              scId={`${scId}.${at}`}
-              disabled={disabled}
-              onReset={start === undefined || start === number ? undefined : () => write(start)}
-              onChange={write}
-            />
-          )
-        })}
-      </>
-    )
-  if (vector && (vector.length === 2 || vector.length === 3)) {
-    const [x, y, z] = vector
-    return (
-      <VectorField
-        {...EDIT_GESTURE}
-        label={label}
-        value={{ x, y, ...(vector.length === 3 ? { z } : {}) }}
-        // The engine's own values, for the row's reset: what it holds until one is typed.
-        defaults={
-          Array.isArray(simple.default) && fresh?.length === vector.length
-            ? { x: fresh[0] ?? 0, y: fresh[1] ?? 0, ...(fresh.length === 3 ? { z: fresh[2] } : {}) }
-            : undefined
-        }
-        step={simple.step ?? 0.1}
-        hint={hint}
-        scId={scId}
-        disabled={disabled}
-        onChange={next =>
-          onChange(vector.length === 3 ? [next.x, next.y, next.z ?? z] : [next.x, next.y])
-        }
-      />
-    )
-  }
-  if (simple.type === 'number' || simple.type === 'integer') {
-    const min = simple.minimum ?? simple.exclusiveMinimum
-    // No default to show: the engine picks the value until one is typed.
-    if (typeof current !== 'number')
+  switch (control.kind) {
+    case 'section': {
+      const inner = isPlainRecord(value) ? value : {}
       return (
-        <UnsetNumber
+        <PropertySection title={label} description={described} scId={scId} defaultOpen={false}>
+          <SchemaForm
+            fields={control.fields}
+            values={inner}
+            scId={scId}
+            // Its fields under their own scope: `<name>` itself holds the section's own words.
+            words={words && fieldWords(childScope(words.scope, name))}
+            blocked={
+              blocked === undefined
+                ? undefined
+                : Object.fromEntries(Object.keys(control.fields).map(field => [field, blocked]))
+            }
+            onChange={(field, next) => onChange(withField(inner, field, next))}
+          />
+        </PropertySection>
+      )
+    }
+    case 'choice': {
+      const options = control.options.map(option => ({
+        value: String(option),
+        label: fieldChoice(t, name, option, words),
+      }))
+      // A native list has nowhere for a sentence per entry: the row says what the one in hand does.
+      const chosen = mixed ? '' : fieldChoiceHint(t, name, current, words)
+      const explained = tipOf([described, chosen].filter(Boolean).join(' '), blocked)
+      return (
+        <SelectField<string>
           label={label}
-          hint={hint}
+          value={current === undefined || mixed ? null : String(current)}
+          options={options}
+          hint={explained}
           scId={scId}
           disabled={disabled}
-          bounds={{ min, max: simple.maximum }}
-          onChange={onChange}
+          unnamedLabel={mixed ? t('details.multipleValues') : UNCHOSEN}
+          resettable
+          onReset={reset}
+          onChange={next =>
+            onChange(control.options.find(option => String(option) === next) ?? next)
+          }
         />
       )
-    const track = sliderOf(simple)
-    if (track)
+    }
+    case 'toggle':
+      return <ToggleField {...row} value={current === true} onChange={onChange} />
+    case 'linear':
+      return (
+        <ColorField
+          {...row}
+          value={colourFromLinearRgb(control.rgb)}
+          onChange={hex => onChange(hexToLinear(hex))}
+        />
+      )
+    case 'list': {
+      const { numbers, defaults } = control
+      const channels = numbers.map((_, at) => fieldChannel(t, name, at, words))
+      if (channels.some(Boolean))
+        return (
+          <>
+            {numbers.map((number, at) => {
+              const channel = channels[at]
+              // A number the engine never reads has no name: it stays in the list, undrawn.
+              if (!channel) return null
+              const start = defaults?.[at]
+              const write = (next: number) =>
+                onChange(numbers.map((one, index) => (index === at ? next : one)))
+              return (
+                <NumberField
+                  {...EDIT_GESTURE}
+                  key={at}
+                  label={channel}
+                  value={number}
+                  min={simple.minimum}
+                  max={simple.maximum}
+                  step={simple.step ?? LIST_STEP}
+                  hint={hint}
+                  scId={`${scId}.${at}`}
+                  disabled={disabled}
+                  onReset={start === undefined || start === number ? undefined : () => write(start)}
+                  onChange={write}
+                />
+              )
+            })}
+          </>
+        )
+      if (numbers.length === 2 || numbers.length === 3) {
+        const [x, y, z] = numbers
+        return (
+          <VectorField
+            {...EDIT_GESTURE}
+            label={label}
+            value={{ x, y, ...(numbers.length === 3 ? { z } : {}) }}
+            // The engine's own values, for the row's reset: what it holds until one is typed.
+            defaults={
+              Array.isArray(simple.default) && defaults?.length === numbers.length
+                ? {
+                    x: defaults[0] ?? 0,
+                    y: defaults[1] ?? 0,
+                    ...(defaults.length === 3 ? { z: defaults[2] } : {}),
+                  }
+                : undefined
+            }
+            step={simple.step ?? 0.1}
+            hint={hint}
+            scId={scId}
+            disabled={disabled}
+            onChange={next =>
+              onChange(numbers.length === 3 ? [next.x, next.y, next.z ?? z] : [next.x, next.y])
+            }
+          />
+        )
+      }
+      break
+    }
+    case 'slider':
       return (
         <SliderField
           {...EDIT_GESTURE}
-          label={label}
-          value={current}
-          mixed={mixed}
-          min={track.min}
-          max={track.max}
-          step={track.step}
-          hint={hint}
-          scId={scId}
-          disabled={disabled}
-          onReset={reset}
+          {...row}
+          value={control.value}
+          min={control.min}
+          max={control.max}
+          step={control.step}
           onChange={onChange}
         />
       )
-    return (
-      <NumberField
-        {...EDIT_GESTURE}
-        label={label}
-        value={current}
-        mixed={mixed}
-        min={min}
-        max={simple.maximum}
-        step={stepOf(simple)}
-        hint={hint}
-        scId={scId}
-        disabled={disabled}
-        onReset={reset}
-        onChange={onChange}
-      />
-    )
+    case 'number':
+      // No default to show: the engine picks the value until one is typed.
+      if (typeof current !== 'number')
+        return (
+          <UnsetNumber
+            label={label}
+            hint={hint}
+            scId={scId}
+            disabled={disabled}
+            bounds={{ min: control.min, max: control.max }}
+            onChange={onChange}
+          />
+        )
+      return (
+        <NumberField
+          {...EDIT_GESTURE}
+          {...row}
+          value={current}
+          min={control.min}
+          max={control.max}
+          step={control.step}
+          onChange={onChange}
+        />
+      )
+    case 'hex':
+      return (
+        <ColorField
+          {...row}
+          value={typeof current === 'string' ? current : '#ffffff'}
+          onChange={onChange}
+        />
+      )
+    case 'text':
+      return (
+        <TextField
+          {...row}
+          value={typeof current === 'string' ? current : ''}
+          onChange={onChange}
+        />
+      )
   }
-  if (simple.format === 'color')
-    return (
-      <ColorField
-        label={label}
-        value={typeof current === 'string' ? current : '#ffffff'}
-        mixed={mixed}
-        hint={hint}
-        scId={scId}
-        disabled={disabled}
-        onReset={reset}
-        onChange={onChange}
-      />
-    )
-  if (simple.type === 'string')
-    return (
-      <TextField
-        label={label}
-        value={typeof current === 'string' ? current : ''}
-        mixed={mixed}
-        hint={hint}
-        scId={scId}
-        disabled={disabled}
-        onReset={reset}
-        onChange={onChange}
-      />
-    )
+  // Anything else, and a list of numbers no row names: written as JSON, which the engine checks.
   return (
     <TextField
       label={label}
@@ -444,29 +416,6 @@ function shapeOfSchema(type: FieldSchema['type']): string | undefined {
   if (type === 'integer' || type === 'number') return 'number'
   if (type === 'boolean' || type === 'string') return type
   return undefined
-}
-
-/** The first plainly drawable alternative of an `anyOf`, or the schema itself. */
-export function simpleOf(schema: FieldSchema): FieldSchema {
-  if (!schema.anyOf) return schema
-  const plain = schema.anyOf.find(
-    option => option.type && option.type !== 'array' && option.type !== 'object',
-  )
-  return plain
-    ? {
-        ...plain,
-        description: schema.description ?? plain.description,
-        default: schema.default ?? plain.default,
-      }
-    : schema
-}
-
-/** A fixed-size list of numbers (a direction, a rotation, a linear colour), or null. */
-function vectorOf(schema: FieldSchema, value: unknown): number[] | null {
-  if (schema.type !== 'array' || schema.items?.type !== 'number') return null
-  if (Array.isArray(value) && value.every(item => typeof item === 'number')) return value
-  const size = schema.minItems ?? 0
-  return size > 0 ? Array.from({ length: size }, () => 0) : null
 }
 
 /** A number field with nothing set: typed as text, sent once the field is left with a number in range. */
@@ -507,27 +456,11 @@ function UnsetNumber({
 /** The notch of a number of a list whose schema names none: they hold fine factors. */
 const LIST_STEP = 0.01
 
-/** Past this many notches a track of a panel's width can no longer land on a chosen one. */
-const MOST_NOTCHES = 1000
-
-/** A track for a number with both ends known and notches a hand can hit, else none. */
-function sliderOf(schema: FieldSchema): { min: number; max: number; step: number } | null {
-  const min = schema.minimum ?? schema.exclusiveMinimum
-  const max = schema.maximum
-  if (min === undefined || max === undefined) return null
-  const step = stepOf(schema)
-  return (max - min) / step > MOST_NOTCHES ? null : { min, max, step }
-}
-
-/** The notch a numeric field moves by: the schema's, whole for an integer, else a share of its span. */
-export function stepOf(schema: FieldSchema): number {
-  if (schema.step !== undefined) return schema.step
-  if (schema.type === 'integer') return 1
-  const span = (schema.maximum ?? 0) - (schema.minimum ?? 0)
-  if (span > 0 && span <= 1) return 0.01
-  if (span > 0 && span <= 10) return 0.1
-  return 1
-}
+/**
+ * A row's own rules: past 1 000 notches a track of a panel's width can no longer land on a chosen
+ * one, and a linear colour reads as the list of numbers it is.
+ */
+const ROW_RULES: ControlRules = { mostNotches: 1000, colourAsList: true }
 
 function parsed(text: string): unknown {
   try {

@@ -4,7 +4,8 @@ import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { BRIDGE_FIELDS } from '@/features/compile/options'
 import { ACTION_REGISTRY, SETTING_REGISTRY, type SettingAction } from './registry'
-import { fieldHint, fieldLabel, fieldWords, labelOf } from './fieldWords'
+import { fieldSearchText } from './fieldSearch'
+import { fieldWords } from './fieldWords'
 import { shownFields } from './gates/gateContext'
 import { ALL_SECTIONS, familySection, type SettingsSectionId } from './sections'
 import type { SettingDescriptor } from './settingDescriptor'
@@ -35,7 +36,7 @@ export type FieldRun = {
 }
 
 type Translate = (key: string) => string
-type Translator = Parameters<typeof fieldLabel>[0]
+type Translator = Parameters<typeof fieldSearchText>[0]
 
 type IndexedRun = { kind: 'fields' } & Omit<FieldRun, 'fields'> & {
     /** Each field with its words folded once: the schema holds some 1 800 of them. */
@@ -95,10 +96,7 @@ export function schemaRuns(schema: EngineSchema): readonly FieldRun[] {
   ]
 }
 
-/**
- * The schema's fields with their words folded, for a search on every keystroke: the name and
- * explanation the reader sees, then the engine's own, in English — what its documentation says.
- */
+/** The schema's fields with their words folded once, for a search on every keystroke. */
 export function indexFields(schema: EngineSchema | null, t: Translator): readonly IndexedRun[] {
   if (!schema) return []
   return schemaRuns(schema).map(({ fields, ...run }): IndexedRun => {
@@ -109,9 +107,7 @@ export function indexFields(schema: EngineSchema | null, t: Translator): readonl
       folded: Object.entries(fields).map(([name, field]) => [
         name,
         field,
-        foldForSearch(
-          `${fieldLabel(t, name, words)} ${fieldHint(t, name, field, words) ?? ''} ${labelOf(name)} ${name} ${field.description ?? ''}`,
-        ),
+        fieldSearchText(t, name, field, words),
       ]),
     }
   })
