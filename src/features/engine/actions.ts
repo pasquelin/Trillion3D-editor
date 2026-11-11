@@ -153,10 +153,11 @@ const SHAPE_SIZES: Record<
 /**
  * Refuses a collision or a shape the engine would refuse when the game starts. The collision goes
  * through the engine's own `resolveCollision`: its profiles, channels and responses are the
- * engine's words, not a copy of them.
+ * engine's words, not a copy of them. `engine` is loaded when the edit gives a collision.
  */
-async function checkBody(
+function checkBody(
   schema: EngineSchema,
+  engine: Engine | null,
   { collision, shape, damping }: Record<string, JsonValue>,
 ) {
   if (damping !== undefined && damping !== null) {
@@ -170,8 +171,7 @@ async function checkBody(
     )
       throw new Error('damping is { linear?: number ≥ 0, angular?: number ≥ 0 }, per second')
   }
-  if (isPlainRecord(collision)) {
-    const engine = await loadEngine()
+  if (engine && isPlainRecord(collision)) {
     try {
       // The engine reads it and refuses any word it does not know: that is the check.
       engine.resolveCollision(collision as Parameters<Engine['resolveCollision']>[0], 'BlockAll')
@@ -426,6 +426,11 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       // A Details scrub stays one step of its gesture across the schema's read.
       const gesture = currentEditGesture()
       const schema = await loadEngineSchema()
+      // A body's collision is checked by the engine, loaded before the level is read: nothing
+      // waits between reading what each actor holds and writing the edit into it.
+      const asked = values ?? patch ?? {}
+      const engine =
+        target === 'physics' && isPlainRecord(asked.collision) ? await loadEngine() : null
       const fields = schema.objects[CLASS_OF[target]]
       // Read once the schema is in: an edit is laid into what each actor holds as it lands.
       const level = useLevelStore.getState().level
@@ -455,7 +460,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
           return problem ? [`${field} ${problem}`] : []
         })
         if (wrong.length) throw new Error(wrong.join('\n'))
-        if (target === 'physics') await checkBody(schema, written)
+        if (target === 'physics') checkBody(schema, engine, written)
         checkChannels(written.lightingChannels)
       }
       if (target === 'vehicle')
