@@ -1,8 +1,6 @@
-import type { Color, ColorInput, EffectPass, Light, Material, Mesh } from 'trillion3d'
+import type { Color, ColorInput, EffectPass, Fields, Light, Material, Mesh } from 'trillion3d'
 import { writeOrNote } from '@shared/guards'
-import { cachedOn } from '@/engines/core/cachedOn'
-import { fieldsByName } from '@/engine/loadEngine'
-import type { Fields } from 'trillion3d'
+import { fieldsByName, loadedEngine } from '@/engine/loadEngine'
 import type { EngineValues } from '@/engine/engineSettings'
 import { lightingChannelsOf } from '@/model/engineFields'
 import type { JsonValue, LightType } from '@/model/level'
@@ -16,24 +14,78 @@ function writeChannels(target: Light | Mesh, value: unknown): void {
   target.lightingChannels = channels
 }
 
-const isMaterial = (target: Material | Light | Mesh): target is Material => 'isMaterial' in target
-
 type Target = Material | Light | Mesh
 
-/** A fresh object of each engine class fields are written on: what each field holds before any
- *  write. */
-const pristine = new WeakMap<object, Target>()
+const isMaterial = (target: Target): target is Material => 'isMaterial' in target
+const isLight = (target: Target): target is Light => 'isLight' in target
 
-/** Puts the field `name` of `target` back to what a fresh object of its class holds. */
-function writeDefault(target: Target, name: string, byName: Fields): void {
-  const fresh = cachedOn(pristine, target.constructor, () =>
-    // `as`: an engine object's own class, which makes one with its defaults (lights, materials
-    // and meshes alike).
-    Reflect.construct(target.constructor as new () => Target, []),
-  )
-  if (name === 'lightingChannels' && !isMaterial(target) && !isMaterial(fresh))
-    target.lightingChannels = { ...fresh.lightingChannels }
-  else byName.set(target, name, byName.get(fresh, name))
+/** The families of engine objects fields are written on, each object of one made by its kind. */
+type Family = 'material' | 'light' | 'object'
+
+const familyOf = (target: Target): Family =>
+  isMaterial(target) ? 'material' : isLight(target) ? 'light' : 'object'
+
+/**
+ * An engine object of `family` and `kind` made afresh by its family's maker, which alone gives a
+ * kind its defaults (a phong's shininess, a directional light's radius): a light and a material
+ * of each kind, a mesh.
+ */
+function madeAfresh(family: Family, kind: string): Target {
+  const engine = loadedEngine()
+  if (family === 'object')
+    return engine.object.mesh(engine.geometry.box(1, 1, 1), engine.material.meshBasic({}))
+  const make: unknown = Reflect.get(engine[family], kind)
+  if (typeof make !== 'function') throw new Error(`No ${family} of kind ${kind}`)
+  // `as`: a light's or a material's maker by its kind's name, given its parameters.
+  return (make as (parameters: object) => Target)({})
+}
+
+/** One fresh object per family and kind, never written: what each field holds before any write. */
+const pristine = new Map<string, Target>()
+/** One more per family and kind, which values are tried on before the scene's object is made. */
+const trials = new Map<string, Target>()
+
+function heldOf(made: Map<string, Target>, family: Family, kind: string): Target {
+  const key = `${family}:${kind}`
+  const held = made.get(key) ?? madeAfresh(family, kind)
+  made.set(key, held)
+  return held
+}
+
+/** A light's or a material's kind; a mesh has one only. */
+const kindOf = (target: Target): string =>
+  isMaterial(target) || isLight(target) ? target.kind : ''
+
+/** What the field `name` holds on a fresh object of `target`'s family and kind. */
+function defaultOf(target: Target, name: string, byName: Fields): unknown {
+  const fresh = heldOf(pristine, familyOf(target), kindOf(target))
+  // The channels read off their member, as they are written (`writeChannels`).
+  return name === 'lightingChannels' && !isMaterial(fresh)
+    ? { ...fresh.lightingChannels }
+    : byName.get(fresh, name)
+}
+
+/**
+ * The refusals `values` meet on an engine object of `family` and `kind` made afresh — what writing
+ * them on the scene's would say —, nothing of the scene written: how a value is checked before the
+ * engine's constructor takes it unchecked (`docs/fr/ecarts-moteur.md`), or before an edit is kept.
+ */
+export function refusedAfresh(family: Family, kind: string, values: EngineValues): string[] {
+  return writeObjectFields(heldOf(trials, family, kind), values)
+}
+
+/**
+ * `parameters` a material of kind `member` is made with, each tried first on one of its own
+ * (`refusedAfresh`): those refused are left out — the material holds its kind's default — and said.
+ */
+export function checkedParameters<V extends JsonValue>(
+  member: string,
+  parameters: Record<string, V>,
+): { parameters: Record<string, V>; refused: string[] } {
+  const refused = refusedAfresh('material', member, parameters)
+  const left = new Set(refused.map(fieldOf))
+  const kept = Object.entries(parameters).filter(([field]) => !left.has(field))
+  return { parameters: Object.fromEntries(kept), refused }
 }
 
 /**
@@ -63,7 +115,7 @@ export function writeObjectFields(
       below !== null &&
       below !== value &&
       writeOrNote(write(name, below), name, [])
-    if (!kept) writeOrNote(() => writeDefault(target, name, byName), name, [])
+    if (!kept) writeOrNote(() => write(name, defaultOf(target, name, byName))(), name, [])
   }
   return refused
 }
@@ -94,10 +146,12 @@ export function writePassFields(pass: EffectPass, values: Record<string, JsonVal
 }
 
 /**
- * Whether `field` is one of a pass's parameters: a member its class gives a setter. Its own state
- * (`kind`, `stage`, its chain) and its methods are not, and writing them would break the pass.
+ * Whether `field` is one of a pass's parameters: a member its class gives a setter, or a colour it
+ * holds itself and sets in place (an outline's `color`). Its other own state (`kind`, `stage`, its
+ * chain) and its methods are not, and writing them would break the pass.
  */
 function isPassField(pass: EffectPass, field: string): boolean {
+  if (Object.hasOwn(pass, field)) return isColor(Reflect.get(pass, field))
   for (let at: object | null = Object.getPrototypeOf(pass); at; at = Object.getPrototypeOf(at)) {
     const member = Object.getOwnPropertyDescriptor(at, field)
     if (member) return member.set !== undefined
@@ -142,9 +196,14 @@ export function warnRefused(of: object, who: string, reasons: readonly string[])
   // Nothing refused, the usual case: no memory to keep.
   if (reasons.length === 0) return void said.delete(of)
   const before = said.get(of)
-  const now = new Set(reasons.map(fieldOf))
-  for (const reason of reasons)
-    if (!before?.has(fieldOf(reason))) console.warn(`[trillion3d-editor] ${who}: ${reason}`)
+  const now = new Set<string>()
+  for (const reason of reasons) {
+    const field = fieldOf(reason)
+    // Once per field, a write refused twice in one call included (a parameter, then its field).
+    if (!before?.has(field) && !now.has(field))
+      console.warn(`[trillion3d-editor] ${who}: ${reason}`)
+    now.add(field)
+  }
   said.set(of, now)
 }
 

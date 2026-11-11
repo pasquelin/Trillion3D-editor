@@ -51,17 +51,20 @@ export type SceneDocument = {
   close: (path: string) => void
 }
 
-/** The level documents, by key, whose file's last reading failed: every kind's. */
-const failures = create<{ keys: ReadonlySet<string> }>(() => ({ keys: new Set() }))
+/** The level documents, by key, whose file's last reading failed, each with its failure's
+ *  number: every kind's. */
+const failures = create<{ keys: ReadonlyMap<string, number> }>(() => ({ keys: new Map() }))
+let failuresSaid = 0
+
+/** The failure of the last reading of the level document `key`'s file, now: a number, a new one
+ *  for each failure after a reading that did not fail; none when it did not fail. */
+export const sceneFailure = (key: string): number | undefined => failures.getState().keys.get(key)
 
 /**
  * Where the level document `key` of a file stands, followed: open, refused at its last reading,
  * or read still; null for no key. The store says whether it is open: a tab coming back to it draws
  * it at once, and its view stays up while a write from outside is read again in place (`reread`).
  */
-/** Whether the last reading of the level document `key`'s file failed, now. */
-export const sceneFailed = (key: string): boolean => failures.getState().keys.has(key)
-
 export function useSceneOpening(key: string): SceneOpening
 export function useSceneOpening(key: string | null): SceneOpening | null
 export function useSceneOpening(key: string | null): SceneOpening | null {
@@ -97,12 +100,12 @@ export function sceneDocument(kind: {
    * writes the file meanwhile: a save made while it was read stands.
    */
   const watched = new Map<string, { wrote: boolean }>()
-  const failedNow = (path: string) => failures.getState().keys.has(keyOf(path))
+  const failedNow = (path: string) => sceneFailure(keyOf(path)) !== undefined
   function noteFailed(path: string, failed: boolean): void {
     const key = keyOf(path)
-    if (failures.getState().keys.has(key) === failed) return
-    const keys = new Set(failures.getState().keys)
-    if (failed) keys.add(key)
+    if (failedNow(path) === failed) return
+    const keys = new Map(failures.getState().keys)
+    if (failed) keys.set(key, (failuresSaid += 1))
     else keys.delete(key)
     failures.setState({ keys })
   }

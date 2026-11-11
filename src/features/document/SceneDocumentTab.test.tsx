@@ -83,6 +83,22 @@ describe('a tab opened on a file refused before it came', () => {
   })
 })
 
+describe('a tab on a file it could not read', () => {
+  // Coming back to the tab is no new failure: the log gets no copy of the same error.
+  it('reads it no more as it comes back', async () => {
+    await fs.write(HERO, '{ not json')
+    const read = vi.spyOn(fs, 'read')
+    render(<SceneDocumentTab scene={pawnScenes} path={HERO} />)
+    expect(await screen.findByText(i18n.t('documents.pawn.notOpened'))).toBeTruthy()
+    const reads = read.mock.calls.length
+    cleanup()
+
+    render(<SceneDocumentTab scene={pawnScenes} path={HERO} />)
+    expect(await screen.findByText(i18n.t('documents.pawn.notOpened'))).toBeTruthy()
+    expect(read.mock.calls.length).toBe(reads)
+  })
+})
+
 describe('the panels beside its tab', () => {
   // Refused from the first: the Details say what its tab says, not that it is still read.
   it('say its file could not be opened, as its tab does', async () => {

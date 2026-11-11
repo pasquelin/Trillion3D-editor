@@ -4,7 +4,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { KIND_ICON } from '@/features/content/kindStyle'
 import { SceneView } from '@/features/viewport/LevelDocument'
 import {
-  sceneFailed,
+  sceneFailure,
   useSceneOpening,
   type SceneDocument,
   type SceneOpening,
@@ -28,6 +28,10 @@ export function SceneNotOpen({
   return <EmptyState icon={KIND_ICON[kind]} message={t(SCENE_DOCUMENT_SAID[kind][opening])} />
 }
 
+/** The failure each file's tab has read its file again for, or seen its own reading end in, by
+ *  level document: one more reading per failure. */
+const answered = new Map<string, number>()
+
 /**
  * The tab of a file opened as a level document (`sceneDocument`): its scene in the scene editor's
  * own view while the document is held, why not when it cannot be read — at first, or again once
@@ -47,14 +51,22 @@ export function SceneDocumentTab({
   const key = scene.keyOf(path)
   const opening = useSceneOpening(key)
 
-  // Asked for while neither held nor failed; the host says a failure in the log.
+  // Asked for while neither held nor failed; the host says a failure in the log. A failure of its
+  // own reading is one the tab has answered.
   useEffect(() => {
-    if (opening === 'reading') void scene.open(path).catch(() => undefined)
-  }, [scene, path, opening])
-  // Refused before its tab came (an agent's open): asked once more as the tab comes, its file
-  // perhaps fixed since without a word.
+    if (opening !== 'reading') return
+    void scene.open(path).catch(() => {
+      const failure = sceneFailure(key)
+      if (failure !== undefined) answered.set(key, failure)
+    })
+  }, [scene, path, key, opening])
+  // Refused before its tab came (an agent's open): read once more as the tab comes, its file
+  // perhaps fixed since without a word — once per failure, not at each return to the tab.
   useEffect(() => {
-    if (sceneFailed(key)) void scene.open(path).catch(() => undefined)
+    const failure = sceneFailure(key)
+    if (failure === undefined || answered.get(key) === failure) return
+    answered.set(key, failure)
+    void scene.open(path).catch(() => undefined)
   }, [scene, path, key])
 
   if (opening === 'open')

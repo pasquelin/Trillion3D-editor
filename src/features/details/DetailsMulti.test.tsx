@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
+import '@/testing/engine-fixtures'
 import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { pastable } from '@/components/PropertyClipboard'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { CHARACTER_ACTIONS } from '@/features/character/actions'
@@ -20,12 +21,6 @@ import { searchDetails, setFavourite } from './detailsSearch'
 import { DetailsTargetsContext, useEngineWrite, type EngineWrite } from './detailsTargets'
 
 /** The Details search and multi-selection editing, on the editor's actors. French texts. */
-
-// A collision is checked by the engine reading it; the bundle is no part of a test's page.
-vi.mock('@/engine/loadEngine', async original => ({
-  ...(await original<typeof import('@/engine/loadEngine')>()),
-  loadEngine: async () => ({ resolveCollision: () => ({}) }),
-}))
 
 const crate: Actor = { ...meshActor('box', 'Crate'), id: 'crate', physics: 'dynamic', mass: 3 }
 const other: Actor = { ...meshActor('box', 'Other'), id: 'other', mass: 3 }

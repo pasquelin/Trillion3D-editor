@@ -144,18 +144,9 @@ describe('the fields a post writes on a pass', () => {
   it('puts a colour back as it was once a post leaves it', () => {
     const { world } = image()
     const tint = testEngine.light.point().color
-    /** A bloom with a colour parameter, which the engine's has none of yet. */
-    class Tinted {
-      kind = 'bloom'
-      get tint() {
-        return tint
-      }
-      set tint(value) {
-        tint.copy(value)
-      }
-    }
-    // `as`: the bloom stand-in, read and written as a pass.
-    world.effects.add(new Tinted() as unknown as EffectPass)
+    // `as`: a bloom holding a colour of its own, set in place as an outline's `color` is — the
+    // engine's bloom has none yet.
+    world.effects.add({ kind: 'bloom', tint } as unknown as EffectPass)
     const post = createPost(testEngine, world)
 
     expect(post.apply({ bloom: { tint: '#ff0000' } })).toEqual([])

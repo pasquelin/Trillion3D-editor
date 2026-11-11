@@ -24,7 +24,7 @@ import {
   withOverrides,
   type MaterialParameter,
 } from '@/model/materialParameters'
-import { applyMaterialFields, fieldOf, warnRefused } from './objectFields'
+import { applyMaterialFields, checkedParameters, fieldOf, warnRefused } from './objectFields'
 import type { AssetSource } from './build'
 import { drawableMaterialFields } from './drawableFields'
 import {
@@ -251,7 +251,7 @@ export async function buildMaterialFile(
   shelf: TextureShelf = new Map(),
 ): Promise<MaterialBuild> {
   const recipe = materialRecipe(file.surface, doubleSided || file.properties.twoSided)
-  const fields: Record<string, MaterialParameterValue> = {
+  const given: Record<string, MaterialParameterValue> = {
     ...recipe.parameters,
     ...drawableMaterialFields(recipe.parameters, blendFields(file)),
     // With a graph, the material's Shading Model: one for every pixel, or the graph's output.
@@ -259,13 +259,16 @@ export async function buildMaterialFile(
       ? { shadingModel: file.properties.shadingModel }
       : {}),
   }
+  // Made of the fields the engine takes alone, its constructor checking none of them: the others
+  // are the file's faults, left to the kind's defaults.
+  const { parameters: fields, refused } = checkedParameters(recipe.member, given)
   const resolved = file.graph ? resolveGraph(file.graph) : null
   const wanted = [
     ...recipe.maps.map(([, path]) => ({ path, linear: false })),
     ...(resolved ? graphTextures(resolved) : []),
   ]
   const loaded = new Map<string, Texture>()
-  const faults: GraphFault[] = []
+  const faults: GraphFault[] = refused.map(message => ({ node: null, output: null, message }))
   // Each picture by the URL it was read at, which carries its file's revision: a picture written
   // since is another shape, so the material is put on again rather than written in place — the
   // in-place write leaves its textures as they were.
@@ -420,10 +423,8 @@ function writeInPlace(
   warnRefused(held.material, path, refused)
   const graph = held.material.graph
   for (const [name, value] of next.values) graph?.set(name, value)
-  const kept = refused
-    .map(fieldOf)
-    .filter(name => name in held.fields)
-    .map(name => [name, held.fields[name]])
+  // Every name `next` has, `held` has too: they are part of the shape (`fieldsShape`).
+  const kept = refused.map(fieldOf).map(name => [name, held.fields[name]])
   return kept.length ? { ...next.fields, ...Object.fromEntries(kept) } : next.fields
 }
 

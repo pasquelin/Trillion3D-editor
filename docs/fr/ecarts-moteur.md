@@ -486,8 +486,9 @@ l'historique est dans git.
 - **Constat** : `fields()` refuse les effets ajoutés à l'image (`Bloom`, `DepthOfField`) et ne
   liste pas `lightingChannels` d'un maillage ou d'une lumière.
 - **En attendant** : `src/runtime/objectFields.ts` écrit les champs d'un effet (`writePassFields`,
-  pour `runtime/post.ts`) et les canaux d'éclairage (`writeChannels`), sans les vérifications de
-  `fields()`.
+  pour `runtime/post.ts`, qui en garde les valeurs par `passValues` ; un champ est un membre à
+  mutateur, ou une couleur que l'effet tient, `isPassField`) et les canaux d'éclairage
+  (`writeChannels`), sans les vérifications de `fields()`.
 - **À ajouter au moteur** : les effets de post-process dans `fields()`, avec leurs bornes ; les
   canaux d'éclairage d'un maillage et d'une lumière.
 - **Statut** : en cours.
@@ -504,12 +505,14 @@ l'historique est dans git.
 ## Un constructeur prend ce que `fields()` refuse
 
 - **Constat** : `light.spot({ outerConeAngle: -1 })` ou `material.meshStandard({ roughness: NaN })`
-  sont faits sans un mot, alors que `fields().set` refuse ces valeurs.
+  sont faits sans un mot, alors que `fields().set` refuse ces valeurs. Le schéma publié ne donne
+  pas non plus ces bornes : un formulaire ne peut pas les montrer.
 - **En attendant** : `src/runtime/build.ts` fait chaque lumière aux valeurs du moteur, puis écrit
-  les siennes par nom (`writeOverrides`) ; la matière d'un matériau est d'abord essayée à part
-  (`withCheckedMatter`).
+  les siennes par nom (`writeOverrides`) ; les paramètres d'un matériau, d'un acteur ou d'un
+  fichier, sont d'abord essayés sur un matériau de sa sorte (`checkedParameters`), et l'action
+  `engine.setActorFields` essaie de même chaque valeur avant de la garder (`refusedAfresh`).
 - **À ajouter au moteur** : des constructeurs qui vérifient leurs options comme `fields().set`, avec
-  la même erreur.
+  la même erreur ; ces bornes dans le schéma des champs (`OBJECT_DEFAULTS_SCHEMA.fields`).
 - **Statut** : en file d'attente.
 
 ## Image de fond et ciel généré
