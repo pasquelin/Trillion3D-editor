@@ -1,3 +1,4 @@
+import { isUnder } from '@shared/domain/folder'
 import { DEFAULT_ROLE_PATHS, FOLDER_ROLES, type FolderRole } from '@shared/domain/folderRole'
 import { withoutSame } from '@/model/gameMode'
 import { parseLevel, type Level } from '@/model/level'
@@ -20,7 +21,7 @@ import { copyTemplateAssets, laidWhole } from './templateAssets'
 
 /** The role whose default folder a template path starts in: templates are written for those. */
 const roleAt = (path: string): FolderRole | undefined =>
-  FOLDER_ROLES.find(role => path.startsWith(`${DEFAULT_ROLE_PATHS[role]}/`))
+  FOLDER_ROLES.find(role => isUnder(path, DEFAULT_ROLE_PATHS[role]))
 
 /**
  * Where a template's paths land in THIS project: each in the folder of its role, which ADS's

@@ -10,12 +10,16 @@ import type { Actor, Level } from '@/model/level'
 import { writeLog } from '@/stores/editor'
 import {
   closeLevelDocument,
+  documentIn,
   isDocumentDirty,
   levelDocumentState,
   moveLevelDocument,
   parkLevelDocument,
   useLevelStore,
 } from '@/stores/level'
+
+/** Where a file opened as a level document stands. */
+export type SceneOpening = 'open' | 'failed' | 'reading'
 
 /**
  * A file opened in a tab of its own as a level document (`<kind>:<path>`), edited in the scene
@@ -29,11 +33,11 @@ export type SceneDocument = {
   keyOf: (path: string) => string
   /**
    * `path` opened, read once while it stays open; edited at once when its tab is in front. A file
-   * it cannot read is said in the log, and its tab says so (`useFailed`).
+   * it cannot read is said in the log, and its tab says so (`useSceneOpening`).
    */
   open: (path: string) => Promise<void>
-  /** Whether the last reading of `path` failed, followed: its tab says it could not be opened. */
-  useFailed: (path: string) => boolean
+  /** What a tab showing `path` asks as it shows it: a reading, at most once per refusal. */
+  ask: (path: string) => void
   /** `write`, the file `path` written by its own document: no change from outside (`reread`). */
   writing: <T>(path: string, write: () => Promise<T>) => Promise<T>
   /**
@@ -47,6 +51,25 @@ export type SceneDocument = {
   move: (from: string, to: string) => void
   /** `path` closed, what it holds let go. */
   close: (path: string) => void
+}
+
+/** The level documents, by key, whose file's last reading failed — every kind's —, each saying
+ *  whether a tab showing it has asked for it since (`ask`). */
+const failures = create<{ keys: ReadonlyMap<string, { answered: boolean }> }>(() => ({
+  keys: new Map(),
+}))
+
+/**
+ * Where the level document `key` of a file stands, followed: open, refused at its last reading,
+ * or read still; null for no key. The store says whether it is open: a tab coming back to it draws
+ * it at once, and its view stays up while a write from outside is read again in place (`reread`).
+ */
+export function useSceneOpening(key: string): SceneOpening
+export function useSceneOpening(key: string | null): SceneOpening | null
+export function useSceneOpening(key: string | null): SceneOpening | null {
+  const held = useLevelStore(state => key !== null && documentIn(state, key) !== null)
+  const failed = failures(state => key !== null && state.keys.has(key))
+  return key === null ? null : held ? 'open' : failed ? 'failed' : 'reading'
 }
 
 /** A kind of file opened as a level document: how it is keyed, read, let go and carried along. */
@@ -76,15 +99,33 @@ export function sceneDocument(kind: {
    * writes the file meanwhile: a save made while it was read stands.
    */
   const watched = new Map<string, { wrote: boolean }>()
-  /** The files whose last reading failed. */
-  const failures = create<{ paths: ReadonlySet<string> }>(() => ({ paths: new Set() }))
-  const failedNow = (path: string) => failures.getState().paths.has(path)
+  const failedNow = (path: string) => failures.getState().keys.has(keyOf(path))
+  /** The keys a tab is reading now (`ask`): their failure is answered as it comes. */
+  const asking = new Set<string>()
   function noteFailed(path: string, failed: boolean): void {
+    const key = keyOf(path)
     if (failedNow(path) === failed) return
-    const paths = new Set(failures.getState().paths)
-    if (failed) paths.add(path)
-    else paths.delete(path)
-    failures.setState({ paths })
+    const keys = new Map(failures.getState().keys)
+    if (failed) keys.set(key, { answered: asking.has(key) })
+    else keys.delete(key)
+    failures.setState({ keys })
+  }
+
+  /**
+   * What a tab showing `path` asks: read while it is neither open nor refused; a refusal no tab has
+   * answered — an agent's open, a reread — read once more, its file perhaps fixed since without a
+   * word. Coming back to the tab reads nothing again.
+   */
+  function ask(path: string): void {
+    const key = keyOf(path)
+    if (levelDocumentState(key)) return
+    const failure = failures.getState().keys.get(key)
+    if (failure?.answered) return
+    if (failure) failure.answered = true
+    asking.add(key)
+    void open(path)
+      .catch(() => undefined)
+      .finally(() => asking.delete(key))
   }
 
   /** Each reading's own owner: two of one file never share what they hold. */
@@ -211,7 +252,7 @@ export function sceneDocument(kind: {
     kind: kind.kind,
     keyOf,
     open,
-    useFailed: path => failures(state => state.paths.has(path)),
+    ask,
     writing<T>(path: string, write: () => Promise<T>): Promise<T> {
       const watch = watched.get(path)
       if (watch) watch.wrote = true

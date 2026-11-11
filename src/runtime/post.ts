@@ -5,7 +5,7 @@ import type { JsonValue, PostSettings } from '@/model/level'
 import { writeOrNote } from '@shared/guards'
 import type { AssetSource } from './build'
 import { wearBlendable, type WornBlendable } from './materialFiles'
-import { writePassFields } from './objectFields'
+import { passValues, writePassFields } from './objectFields'
 
 /**
  * A level's `settings.post` on a world — its exposure, display curve, vignette and sharpening,
@@ -92,7 +92,7 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       if (sharpness !== undefined) set('sharpness', () => (world.sharpness = sharpness))
       const glow = bloom()
       if (glow && post?.bloom) {
-        bloomRest = ownValues(glow, post.bloom)
+        bloomRest = passValues(glow, post.bloom)
         refused.push(...writePassFields(glow, post.bloom).map(reason => `bloom.${reason}`))
       }
       if (depthOfField) {
@@ -100,7 +100,7 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
           lens = engine.effect.depthOfField()
           world.effects.add(lens)
         }
-        lensRest = ownValues(lens, depthOfField)
+        lensRest = passValues(lens, depthOfField)
         refused.push(...writePassFields(lens, depthOfField).map(reason => `depthOfField.${reason}`))
       } else dropLens()
       blend(post?.materials ?? [])
@@ -138,15 +138,4 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       blend([])
     },
   }
-}
-
-/** A pass's own values of the fields a post writes, by name: what `writePassFields` writes back. */
-function ownValues(pass: object, fields: Record<string, unknown>): Record<string, JsonValue> {
-  const values: Record<string, JsonValue> = {}
-  for (const field of Object.keys(fields)) {
-    const before: unknown = Reflect.get(pass, field)
-    if (typeof before === 'number' || typeof before === 'string' || typeof before === 'boolean')
-      values[field] = before
-  }
-  return values
 }

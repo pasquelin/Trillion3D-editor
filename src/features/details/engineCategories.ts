@@ -1,7 +1,7 @@
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { kept } from '@/helpers/format'
-import type { EngineTarget } from '@/model/engineFields'
+import { targetsOfKind, type EngineTarget } from '@/model/engineFields'
 import type { Actor, ActorOf, LightType, SkyPartName } from '@/model/level'
 import { machineOf } from '@/model/machine'
 import { SKY_PART_NEEDS } from '@/model/skyDrawn'
@@ -1057,13 +1057,6 @@ function hiddenOf(schema: EngineSchema, actor: Actor, target: EngineTarget) {
   if (target !== 'vehicle') return (name: string) => table.has(name)
   const ignored = schema.vehicleKinds[machineOf(actor)]?.ignored
   return (name: string) => ignored === undefined || name in ignored || table.has(name)
-}
-
-/** The engine classes an actor of `kind` may hold fields of: a mesh's object, material and body
- *  (kept for when its physics makes it one), a light. */
-export function targetsOfKind(kind: Actor['kind']): EngineTarget[] {
-  if (kind === 'mesh') return ['object', 'material', 'physics', 'vehicle']
-  return kind === 'light' ? ['light'] : []
 }
 
 /** The engine classes an actor has fields of now, which Details draws: a mesh's body only once its

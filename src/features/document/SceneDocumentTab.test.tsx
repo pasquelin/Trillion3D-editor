@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DetailsPanel } from '@/features/gui/GuiPanels'
 import { pawnScenes } from '@/features/pawn/pawnScene'
+import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { i18n } from '@/i18n/i18n'
 import { createActor } from '@/model/factory'
 import { pawnFileOf, pawnText } from '@/model/pawn'
@@ -66,5 +68,47 @@ describe('the tab of a file opened as a level document', () => {
     await fs.write(HERO, hero('Hero'))
     await pawnScenes.reread(HERO)
     await waitFor(() => screen.getByTestId('view'))
+  })
+})
+
+describe('a tab opened on a file refused before it came', () => {
+  // An agent's open failed with no tab; the file was fixed without a word since.
+  it('reads it once more, and shows it fixed', async () => {
+    await fs.write(HERO, '{ not json')
+    await pawnScenes.open(HERO).catch(() => undefined)
+    await fs.write(HERO, hero('Hero'))
+    render(<SceneDocumentTab scene={pawnScenes} path={HERO} />)
+
+    await waitFor(() => screen.getByTestId('view'))
+  })
+})
+
+describe('a tab on a file it could not read', () => {
+  // Coming back to the tab is no new failure: the log gets no copy of the same error.
+  it('reads it no more as it comes back', async () => {
+    await fs.write(HERO, '{ not json')
+    const read = vi.spyOn(fs, 'read')
+    render(<SceneDocumentTab scene={pawnScenes} path={HERO} />)
+    expect(await screen.findByText(i18n.t('documents.pawn.notOpened'))).toBeTruthy()
+    const reads = read.mock.calls.length
+    cleanup()
+
+    render(<SceneDocumentTab scene={pawnScenes} path={HERO} />)
+    expect(await screen.findByText(i18n.t('documents.pawn.notOpened'))).toBeTruthy()
+    expect(read.mock.calls.length).toBe(reads)
+  })
+})
+
+describe('the panels beside its tab', () => {
+  // Refused from the first: the Details say what its tab says, not that it is still read.
+  it('say its file could not be opened, as its tab does', async () => {
+    await fs.write(HERO, '{ not json')
+    useFrontDocument.setState({ id: documentId('pawn', HERO) })
+    await pawnScenes.open(HERO).catch(() => undefined)
+    render(<DetailsPanel />)
+
+    expect(await screen.findByText(i18n.t('documents.pawn.notOpened'))).toBeTruthy()
+    expect(screen.queryByText(i18n.t('documents.pawn.reading'))).toBeNull()
+    useFrontDocument.setState({ id: null })
   })
 })

@@ -24,7 +24,7 @@ import {
   withOverrides,
   type MaterialParameter,
 } from '@/model/materialParameters'
-import { applyMaterialFields, fieldOf, warnRefused } from './objectFields'
+import { applyMaterialFields, checkedParameters, fieldOf, warnRefused } from './objectFields'
 import type { AssetSource } from './build'
 import { drawableMaterialFields } from './drawableFields'
 import {
@@ -205,7 +205,9 @@ type MaterialBuild = {
 
 /**
  * The engine material of a domain: a surface of the recipe's family, a light function, a
- * post-process material where it joins the image, or a volume voxelised into the fog.
+ * post-process material where it joins the image, or a volume voxelised into the fog. Made of the
+ * parameters the engine takes alone (`checkedParameters`), its constructor checking none: those
+ * refused are said in `refused`. A surface's `fields` were tried already.
  */
 function domainMaterial(
   engine: Engine,
@@ -213,28 +215,40 @@ function domainMaterial(
   fields: Record<string, MaterialParameterValue>,
   member: ReturnType<typeof materialRecipe>['member'],
   graph: MaterialGraph | undefined,
+  refused: string[],
 ): Material {
   const worn = graph ? { graph } : {}
   const { properties, surface } = file
+  const checked = (kind: string, parameters: Record<string, MaterialParameterValue>) => {
+    const tried = checkedParameters(kind, parameters)
+    refused.push(...tried.refused)
+    return tried.parameters
+  }
   switch (file.domain) {
     case 'lightFunction':
       return engine.material.lightFunction({
-        emissive: surface.emissive ?? '#ffffff',
-        emissiveIntensity: surface.emissiveIntensity ?? 1,
+        ...checked('lightFunction', {
+          emissive: surface.emissive ?? '#ffffff',
+          emissiveIntensity: surface.emissiveIntensity ?? 1,
+        }),
         ...worn,
       })
     case 'postProcess':
       return engine.material.postProcess({
-        blendableLocation: properties.blendableLocation,
-        blendablePriority: properties.blendablePriority,
-        blendableOutputAlpha: properties.blendableOutputAlpha,
+        ...checked('postProcess', {
+          blendableLocation: properties.blendableLocation,
+          blendablePriority: properties.blendablePriority,
+          blendableOutputAlpha: properties.blendableOutputAlpha,
+        }),
         ...worn,
       })
     case 'volume':
       return engine.material.volume({
-        albedo: surface.color,
-        emissive: surface.emissive ?? '#000000',
-        emissiveIntensity: surface.emissiveIntensity ?? 1,
+        ...checked('volume', {
+          albedo: surface.color,
+          emissive: surface.emissive ?? '#000000',
+          emissiveIntensity: surface.emissiveIntensity ?? 1,
+        }),
         ...worn,
       })
     case 'surface':
@@ -251,7 +265,7 @@ export async function buildMaterialFile(
   shelf: TextureShelf = new Map(),
 ): Promise<MaterialBuild> {
   const recipe = materialRecipe(file.surface, doubleSided || file.properties.twoSided)
-  const fields: Record<string, MaterialParameterValue> = {
+  const given: Record<string, MaterialParameterValue> = {
     ...recipe.parameters,
     ...drawableMaterialFields(recipe.parameters, blendFields(file)),
     // With a graph, the material's Shading Model: one for every pixel, or the graph's output.
@@ -259,6 +273,14 @@ export async function buildMaterialFile(
       ? { shadingModel: file.properties.shadingModel }
       : {}),
   }
+  // A surface is made of the fields the engine takes alone, its constructor checking none of them:
+  // the others are the file's faults, left to the kind's defaults. Another domain's material is
+  // made of its own few (`domainMaterial`).
+  const surfaced =
+    file.domain === 'surface'
+      ? checkedParameters(recipe.member, given)
+      : { parameters: given, refused: [] }
+  const fields = surfaced.parameters
   const resolved = file.graph ? resolveGraph(file.graph) : null
   const wanted = [
     ...recipe.maps.map(([, path]) => ({ path, linear: false })),
@@ -266,6 +288,7 @@ export async function buildMaterialFile(
   ]
   const loaded = new Map<string, Texture>()
   const faults: GraphFault[] = []
+  const refused = [...surfaced.refused]
   // Each picture by the URL it was read at, which carries its file's revision: a picture written
   // since is another shape, so the material is put on again rather than written in place — the
   // in-place write leaves its textures as they were.
@@ -284,7 +307,9 @@ export async function buildMaterialFile(
   const built = resolved ? buildGraph(engine, resolved, file.domain, loaded) : null
   faults.push(...(built?.faults ?? []))
   const graph = built?.graph ?? undefined
-  const material = domainMaterial(engine, file, fields, recipe.member, graph)
+  const material = domainMaterial(engine, file, fields, recipe.member, graph, refused)
+  // What the engine refused of the file, said with its other faults.
+  faults.push(...refused.map(message => ({ node: null, output: null, message })))
   const maps: string[] = []
   for (const [slot, path] of recipe.maps) {
     const texture = loaded.get(textureKey(path, false))
@@ -372,8 +397,9 @@ type Round = {
   build: MaterialBuild
   /** The surface it was built from, a script's overrides on this wearer included. */
   surface: MaterialDesc
-  /** Each material its values were written into, with the fields the engine refused there. */
-  written: WeakMap<Material, readonly string[]>
+  /** Each material its values were written into, with the fields it holds since: the build's, any
+   *  the engine refused there kept as they were. */
+  written: WeakMap<Material, Record<string, MaterialParameterValue>>
   told: boolean
 }
 
@@ -400,6 +426,28 @@ function changedFields(
   next: Record<string, MaterialParameterValue>,
 ): Record<string, MaterialParameterValue> {
   return Object.fromEntries(Object.entries(next).filter(([key, value]) => held[key] !== value))
+}
+
+/**
+ * `next`'s values written into the material `held` wears, nothing compiled: its changed fields —
+ * the pairs read against `next`'s, which they join — and its graph's values. The fields the
+ * material holds since: `next`'s, any the engine refused kept as they were, so the next edit of
+ * one writes it again; none refused, the usual case, the wearers share `next`'s.
+ */
+function writeInPlace(
+  held: MaterialBuild,
+  next: MaterialBuild,
+  path: string,
+): Record<string, MaterialParameterValue> {
+  const changed = changedFields(held.fields, next.fields)
+  // A refused field keeps what the material held (`kept` below says so to the next round).
+  const refused = applyMaterialFields(held.material, changed, next.fields, held.fields)
+  warnRefused(held.material, path, refused)
+  const graph = held.material.graph
+  for (const [name, value] of next.values) graph?.set(name, value)
+  // Every name `next` has, `held` has too: they are part of the shape (`fieldsShape`).
+  const kept = refused.map(fieldOf).map(name => [name, held.fields[name]])
+  return kept.length ? { ...next.fields, ...Object.fromEntries(kept) } : next.fields
 }
 
 /** The wearer's file read (or, `reread` false, the one it last read) and built. */
@@ -487,19 +535,9 @@ async function rebuild(wearer: Wearer, reread = true): Promise<void> {
   if (held && held.shape === next.shape) {
     // Values alone moved: written into the material the wearers already hold, once for all of
     // them, nothing compiled.
-    if (!round.written.has(held.material)) {
-      // The pairs read against the new build's fields, which its changed ones join.
-      const fields = changedFields(held.fields, next.fields)
-      const refused = applyMaterialFields(held.material, fields, next.fields)
-      warnRefused(held.material, wearer.path, refused)
-      round.written.set(held.material, refused.map(fieldOf))
-      const graph = held.material.graph
-      for (const [name, value] of next.values) graph?.set(name, value)
-    }
-    // A field the engine refused keeps what the material holds: the next edit of it is written.
-    const refused = round.written.get(held.material) ?? []
-    const kept = refused.filter(name => name in held.fields).map(name => [name, held.fields[name]])
-    const fields = { ...next.fields, ...Object.fromEntries(kept) }
+    const fields = cachedOn(round.written, held.material, () =>
+      writeInPlace(held, next, wearer.path),
+    )
     wearer.built = { ...next, fields, material: held.material }
     release(next.material)
     return

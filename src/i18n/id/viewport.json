@@ -168,7 +168,7 @@
     "ghostHint": "Permukaan hampir tidak ada, sehingga sendi di dalam dapat dilihat",
     "skeleton": "Hanya kerangka",
     "skeletonHint": "Tidak ada permukaan sama sekali: hanya tulang yang tersisa, untuk diperbaiki tanpa menebak",
-    "skeletonGap": "Belum digambar: Trillion3D belum memiliki alat bantu yang menampilkan tulang kerangka"
+    "skeletonGap": "Belum digambar di adegan: buka model, mode Kerangka menampilkan tulangnya"
   },
   "engineViews": {
     "title": "Tampilan mesin",

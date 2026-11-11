@@ -1,5 +1,6 @@
 import type { Light, LoadedModel, Material, Mesh, Object3D, Texture } from 'trillion3d'
-import type { Engine } from '@/engine/loadEngine'
+import { loadedEngine, type Engine } from '@/engine/loadEngine'
+import type { EngineValues } from '@/engine/engineSettings'
 import type { Actor, ActorOf, Transform } from '@/model/level'
 import { cameraBody } from '@/engine/cameraBody'
 import { asMarker, markerTokens } from '@/engine/markerPaint'
@@ -10,6 +11,7 @@ import { isMesh } from './actors'
 import {
   applyLightFields,
   applyMaterialFields,
+  checkedParameters,
   warnRefused,
   writeObjectFields,
 } from './objectFields'
@@ -18,6 +20,8 @@ import { wearLightFunction, wearMaterialFile } from './materialFiles'
 import { lightParameters } from './lightParams'
 import { inPlaceFields, materialRecipe } from './materialParams'
 import { placesItsMaps, placeUvs, uvPlacement, type UvPlacement } from './uvTiling'
+import { withoutNulls } from '@shared/collections'
+import { fieldsOutOfKind, type EngineTarget } from '@/model/engineFields'
 import { DEG } from '@shared/vec3'
 
 /**
@@ -136,12 +140,13 @@ export function meshMaterial(
     actor.shape === 'plane',
     actor.engine?.material,
   )
-  const material = engine.material[member](parameters)
-  warnRefused(
-    material,
-    actor.name,
-    applyMaterialFields(material, actor.engine?.material, parameters),
-  )
+  // Made of the parameters the engine takes alone: its constructor checks none of them.
+  const checked = checkedParameters(member, parameters)
+  const material = engine.material[member](checked.parameters)
+  warnRefused(material, actor.name, [
+    ...checked.refused,
+    ...applyMaterialFields(material, actor.engine?.material, parameters),
+  ])
   const loaded = Promise.all(
     maps.map(([slot, path]) => attachMap(engine, material, slot, path, assets)),
   )
@@ -178,13 +183,11 @@ async function attachMap(
   }
 }
 
-/** The engine light an actor stands for, made with its values together — no field checked against
- *  one not written yet —; they are written again by name with its engine fields (`overridesOf`),
- *  so the checks of an edit say at its build what they refuse. */
+/** The engine light an actor stands for, made with the engine's defaults: its values are written
+ *  by name with its engine fields (`writeOverrides`), checked, since the engine's constructor takes
+ *  what its checks refuse (`docs/fr/ecarts-moteur.md`). */
 function lightOf(engine: Engine, actor: ActorOf<'light'>): Light {
-  const values = lightParameters(actor)
-  if (actor.light === 'hemisphere') return engine.light.hemisphere(values)
-  return engine.light[actor.light](values)
+  return engine.light[actor.light]()
 }
 
 export type BuildOptions = {
@@ -200,8 +203,8 @@ export type BuildOptions = {
 /**
  * What an edit writes into an actor's object as it stands, as ADS's `applyMaterial` and
  * `applyLight` do: the numbers and colours of a mesh's own material (`own`, worn or covered by a
- * material file), its shadow, a light's colour, strength, reach and cone, and the engine fields
- * that are plain assignments. Nothing here asks for a new object, geometry or material.
+ * material file), its shadow, a light's colour, strength, reach and cone, and the engine fields by
+ * name. Nothing here asks for a new object, geometry or material.
  */
 export function applyValues(object: Object3D, actor: Actor, own: Material | null): void {
   if (actor.kind === 'mesh' && own) {
@@ -218,7 +221,7 @@ export function applyValues(object: Object3D, actor: Actor, own: Material | null
     const light = object as Light // what `lightOf` built for this light actor
     light.lightFunctionScale.set(...actor.lightFunctionScale)
   }
-  warnRefused(object, actor.name, overridesOf(object, actor))
+  writeOverrides(object, actor)
 }
 
 /** The engine object for one actor, its own transform applied; children are attached by the caller. */
@@ -233,9 +236,7 @@ export function buildActor(
   object.userData[ACTOR_ID] = actor.id
   object.visible = actor.visible
   applyTransform(object, actor.transform)
-  // The actor's engine fields set by name (Details > Engine) on the mesh or the light; those of a
-  // mesh's material are set as it is made (`meshMaterial`).
-  warnRefused(object, actor.name, overridesOf(object, actor))
+  writeOverrides(object, actor)
   // Hung nowhere yet: where it stands is its own pose. A parent's is read once it hangs under it.
   if (actor.kind === 'mesh' && isMesh(object) && uvPlacement(actor.material).mode === 'world')
     object.geometry = meshGeometry(engine, actor, undefined, poseOf(object))
@@ -243,22 +244,49 @@ export function buildActor(
 }
 
 /**
- * Writes the actor's values and engine fields by name on its light — the values its type takes,
- * its fields over them — or its engine fields on its mesh: the only kinds that hold them
- * (`targetsOfKind`). Returns those refused, all of them on any other kind.
+ * What the engine refuses of `written`, `actor`'s engine fields of `target`, written as a build
+ * writes them on an object of its kind made afresh: how an edit is checked before it is kept (the
+ * schema carries no bounds). A body and wheels are checked by their own rules.
  */
-function overridesOf(object: Object3D, actor: Actor): string[] {
+export function refusedEdit(actor: Actor, target: EngineTarget, written: EngineValues): string[] {
+  const engine = loadedEngine()
+  if (target === 'light' && actor.kind === 'light')
+    return applyLightFields(lightOf(engine, actor), actor.light, written, lightParameters(actor))
+  if (actor.kind !== 'mesh') return []
+  if (target === 'object')
+    return writeObjectFields(
+      engine.object.mesh(engine.geometry.box(1, 1, 1), engine.material.meshBasic({})),
+      written,
+    )
+  if (target !== 'material') return []
+  const { member, parameters } = materialRecipe(
+    actor.material,
+    actor.shape === 'plane',
+    actor.engine?.material,
+  )
+  return applyMaterialFields(engine.material[member]({}), written, parameters)
+}
+
+/**
+ * Writes the actor's values and engine fields by name on its light — the values its type takes,
+ * its fields over them — or its engine fields on its mesh. Says those refused (`warnRefused`),
+ * with any its kind holds none of, which an older file may have left (`fieldsOutOfKind`).
+ */
+function writeOverrides(object: Object3D, actor: Actor): void {
+  const refused = fieldsOutOfKind(actor.kind, actor.engine).map(
+    ({ target, field }) => `${field}: a ${actor.kind} holds no engine ${target} fields`,
+  )
   if (actor.kind === 'light') {
-    // A field left null keeps the actor's value under it.
-    const fields = Object.entries(actor.engine?.light ?? {}).filter(([, value]) => value !== null)
-    const values = { ...lightParameters(actor), ...Object.fromEntries(fields) }
+    // A field left null, or refused, keeps the actor's own value under it.
+    const own = lightParameters(actor)
+    const values = { ...own, ...withoutNulls(actor.engine?.light ?? {}) }
     // `as`: what `lightOf` built for this light actor.
-    return applyLightFields(object as Light, actor.light, values)
+    refused.push(...applyLightFields(object as Light, actor.light, values, own))
   }
-  const fields = actor.engine?.object
-  if (actor.kind === 'mesh' && isMesh(object)) return writeObjectFields(object, fields)
-  const held = Object.entries(fields ?? {}).filter(([, value]) => value !== null)
-  return held.map(([name]) => `${name}: a ${actor.kind} holds no engine object fields`)
+  // `as`: what `buildBody` built for this mesh actor.
+  if (actor.kind === 'mesh')
+    refused.push(...writeObjectFields(object as Mesh, actor.engine?.object))
+  warnRefused(object, actor.name, refused)
 }
 
 /**

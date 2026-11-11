@@ -23,8 +23,8 @@ export const DISPLAY_MODES = DisplayMode.options
 export type DisplayMode = z.infer<typeof DisplayMode>
 
 /**
- * The modes Trillion3D cannot draw yet, with the i18n key that says why. Greyed in the menu and
- * refused by `viewport.setViewMode`; each one is written down in `docs/fr/ecarts-moteur.md`.
+ * The modes the scene's view does not draw yet, with the i18n key that says why. Greyed in the menu
+ * and refused by `viewport.setViewMode`.
  */
 export const DISPLAY_GAPS: Partial<Record<DisplayMode, string>> = {
   skeleton: 'sceneDisplay.skeletonGap',

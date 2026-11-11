@@ -168,7 +168,7 @@
     "ghostHint": "Superfici appena accennate, per vedere i giunti all’interno",
     "skeleton": "Solo scheletro",
     "skeletonHint": "Nessuna superficie: restano solo le ossa, per correggerle senza tirare a indovinare",
-    "skeletonGap": "Non ancora disegnato: Trillion3D non ha un aiuto visivo che mostri le ossa di uno scheletro"
+    "skeletonGap": "Non ancora disegnato nella scena: apri un modello, la sua modalità Scheletro ne mostra le ossa"
   },
   "engineViews": {
     "title": "Viste del motore",

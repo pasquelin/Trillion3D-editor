@@ -146,13 +146,8 @@ function declared({ program }: Declarations, file: string, name: string): ts.Nod
   return found
 }
 
-/** `names`, refused when the engine's type listed none: a schema with no choice is no schema. */
-function nonEmpty(names: string[], type: string): string[] {
-  if (names.length === 0) throw new Error(`${type} lists no name: has the engine widened it?`)
-  return names
-}
-
-/** The string literals of a union type alias, or of its members' `key` property (a tagged union). */
+/** The string literals of a union type alias, or of its members' `key` property (a tagged union);
+ *  refused when it lists none: a schema with no choice is no schema. */
 function literalsOf(types: Declarations, file: string, name: string, key?: string): string[] {
   const node = declared(types, file, name)
   if (!ts.isTypeAliasDeclaration(node)) throw new Error(`${name} is not a type alias`)
@@ -163,7 +158,9 @@ function literalsOf(types: Declarations, file: string, name: string, key?: strin
     const literal = tag ? types.checker.getTypeOfSymbol(tag) : member
     return literal.isStringLiteral() ? literal.value : null
   })
-  return tags.filter((tag): tag is string => tag !== null)
+  const names = tags.filter((tag): tag is string => tag !== null)
+  if (names.length === 0) throw new Error(`${name} lists no name: has the engine widened it?`)
+  return names
 }
 
 /** The writable, plainly typed fields of a declared class or interface, with their docs; with
@@ -482,10 +479,7 @@ async function main() {
         sensor: tables.defaultProfile('static', true),
       },
       responses: Object.keys(tables.RESPONSE),
-      enabled: nonEmpty(
-        literalsOf(types, path(FILES.collision), 'CollisionEnabled'),
-        'CollisionEnabled',
-      ),
+      enabled: literalsOf(types, path(FILES.collision), 'CollisionEnabled'),
       shapes: literalsOf(types, path(FILES.body), 'PhysicsShape', 'type'),
     },
     objects: {

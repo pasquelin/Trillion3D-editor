@@ -1,6 +1,3 @@
-import { useTranslation } from 'react-i18next'
-import { EmptyState } from '@/components/EmptyState'
-import { KIND_ICON } from '@/features/content/kindStyle'
 import { Details } from '@/features/details/Details'
 import { DetailsSearchFrame } from '@/features/details/DetailsSearchFrame'
 import { FoliageDetails, useFoliageDetails } from '@/features/foliage/FoliageDetails'
@@ -14,28 +11,54 @@ import {
   SequenceDetails,
   useSequenceDetails,
 } from '@/features/sequencer/components/SequenceDetails'
-import { useFrontPath } from '@/features/shell/documents'
+import {
+  documentIdParts,
+  useFrontDocument,
+  useFrontPath,
+  type DocumentKind,
+} from '@/features/shell/documents'
 import { ImageDetails } from '@/features/image/components/ImageDetails'
 import { useFrontPicture } from '@/features/image/components/frontPicture'
 import { Outliner } from '@/features/outliner/Outliner'
 import { OutlinerActions } from '@/features/outliner/OutlinerActions'
 import { useEditorStore } from '@/stores/editor'
-import { documentIn, modelDocumentKey, pawnDocumentKey, useLevelStore } from '@/stores/level'
 import { MotionDetails } from '@/features/character/components/MotionDetails'
-import { SCENE_DOCUMENT_SAID } from '@/features/document/SceneDocumentTab'
-import type { SceneDocument } from '@/features/document/sceneDocument'
+import { SceneNotOpen } from '@/features/document/SceneDocumentTab'
+import {
+  useSceneOpening,
+  type SceneDocument,
+  type SceneOpening,
+} from '@/features/document/sceneDocument'
+import { modelScenes } from '@/features/model/modelScene'
+import { pawnScenes } from '@/features/pawn/pawnScene'
 import { GuiDetails } from './GuiDetails'
 import { GuiOutliner } from './GuiOutliner'
 
-/** The kind of the model's or pawn's tab in front whose scene is not open yet — read still —, so
- *  the panels show nothing of the scene behind it; null otherwise. */
-function useSceneWaiting(): SceneDocument['kind'] | null {
-  const model = useFrontPath('model')
-  const pawn = useFrontPath('pawn')
-  return useLevelStore(state => {
-    if (model !== null && documentIn(state, modelDocumentKey(model)) === null) return 'model'
-    return pawn !== null && documentIn(state, pawnDocumentKey(pawn)) === null ? 'pawn' : null
-  })
+/** The files a tab opens as a scene, by kind: every kind (`satisfies`), so none is left out. */
+const SCENES = { model: modelScenes, pawn: pawnScenes } satisfies Record<
+  SceneDocument['kind'],
+  SceneDocument
+>
+
+const isSceneKind = (kind: DocumentKind | undefined): kind is SceneDocument['kind'] =>
+  kind !== undefined && kind in SCENES
+
+/** A scene's tab in front whose file is not open: read still, or refused. */
+type SceneWaiting = { kind: SceneDocument['kind']; opening: Exclude<SceneOpening, 'open'> }
+
+/** The tab in front whose file opens as a scene not open yet, so the panels show nothing of the
+ *  scene behind it; null otherwise. */
+function useSceneWaiting(): SceneWaiting | null {
+  // A scene's tab only: a switch between two others leaves the panels as they are.
+  const front = useFrontDocument(state =>
+    isSceneKind(documentIdParts(state.id)?.kind) ? state.id : null,
+  )
+  const parts = documentIdParts(front)
+  const kind = parts?.kind
+  const sceneKind = isSceneKind(kind) ? kind : null
+  const path = parts?.path ?? null
+  const opening = useSceneOpening(sceneKind && path !== null ? SCENES[sceneKind].keyOf(path) : null)
+  return sceneKind && opening !== null && opening !== 'open' ? { kind: sceneKind, opening } : null
 }
 
 /**
@@ -57,7 +80,6 @@ export function OutlinerPanelActions() {
 }
 
 export function DetailsPanel() {
-  const { t } = useTranslation()
   const gui = useFrontPath('gui')
   // A material's tab in front: its properties, parameters and picked node.
   const material = useFrontPath('material')
@@ -69,8 +91,9 @@ export function DetailsPanel() {
   const skybox = useFrontPath('skybox')
   // A data table's tab in front: the picked row and the columns.
   const dataTable = useFrontPath('dataTable')
-  // A model or a pawn still read has no details of its own, and shows no one else's.
-  const reading = useSceneWaiting()
+  // A model or a pawn not open — read still, or refused — has no details of its own, and shows
+  // no one else's.
+  const waiting = useSceneWaiting()
   const model = useFrontPath('model')
   const animating = useEditorStore(state => state.mode === 'animation')
   // A picture's tab in front: the picture, then its armed layer.
@@ -89,10 +112,7 @@ export function DetailsPanel() {
   // whose rest pose is the Skeleton mode's to edit.
   if (animating && model)
     return <Details alone above={<MotionDetails key={model} path={model} />} />
-  if (reading !== null)
-    return (
-      <EmptyState icon={KIND_ICON[reading]} message={t(SCENE_DOCUMENT_SAID[reading].reading)} />
-    )
+  if (waiting !== null) return <SceneNotOpen kind={waiting.kind} opening={waiting.opening} />
   // The actor's and the scene's face wear the frame themselves: an actor offers favourites.
   const face = gui ? (
     <GuiDetails key={gui} documentId={gui} />

@@ -1,11 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createActor } from '@/model/factory'
-import { LightType, MATERIAL_KINDS } from '@/model/level'
+import { createActor, meshActor } from '@/model/factory'
+import { LightType, MATERIAL_KINDS, type Actor } from '@/model/level'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine } from '@/testing/engine-fixtures'
 import { ownOf } from './actors'
 import { applyValues, buildActor } from './build'
-import { applyLightFields, applyMaterialFields, writeObjectFields } from './objectFields'
+import {
+  applyLightFields,
+  applyMaterialFields,
+  checkedParameters,
+  fieldOf,
+  writeObjectFields,
+  writePassFields,
+} from './objectFields'
 
 const standard = () => testEngine.material.meshStandard({})
 
@@ -93,6 +100,83 @@ describe('the fields a fresh actor writes', () => {
     },
   )
 
+  it("writes a light actor's engine fields over its values", () => {
+    const actor = createActor('light', { light: 'point' })
+    const lit = { ...actor, engine: { light: { intensity: 5 } } }
+    const object = buildActor(testEngine, lit, NO_ASSETS, { editor: true })
+    expect(Reflect.get(object, 'intensity')).toBe(5)
+  })
+
+  // The engine's constructor takes what its checks refuse: a light is made with its defaults.
+  it('never holds a value of a light the engine refuses, its default kept', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const spot = { ...createActor('light', { light: 'spot' }), angle: -10 }
+    const object = buildActor(testEngine, spot, NO_ASSETS, { editor: true })
+    const made = testEngine.light.spot()
+    expect(Reflect.get(object, 'outerConeAngle')).toBe(made.outerConeAngle)
+    expect(warn.mock.calls.join(' ')).toMatch(/outerConeAngle/)
+  })
+
+  // Its matter is held from its creation alone, which the engine's constructor does not check.
+  it('never makes a material of a matter the engine refuses, and says it', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const crate = createActor('mesh', { shape: 'box' })
+    const odd = { ...crate, engine: { material: { physics: 'nope', density: 300 } } }
+    const own = ownOf(buildActor(testEngine, odd, NO_ASSETS, { editor: true }))
+    expect(own?.physics).toBeUndefined()
+    expect(own?.density).toBe(300)
+    expect(warn.mock.calls.join(' ')).toMatch(/physics: /)
+  })
+
+  // A build and an edit end alike: the actor's own value under a refused field, else the engine's.
+  it('gives a refused light field the same value on a build as on an edit', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const lamp = createActor('light', { light: 'rectArea' })
+    const engineDefault = testEngine.light.rectArea().width
+    const wide = { ...lamp, engine: { light: { width: 2, intensity: 'bright' } } }
+    const wrong = { ...lamp, engine: { light: { width: -1, intensity: 'bright' } } }
+    const built = buildActor(testEngine, wrong, NO_ASSETS, { editor: true })
+    const edited = buildActor(testEngine, wide, NO_ASSETS, { editor: true })
+    applyValues(edited, wrong, null)
+    for (const object of [built, edited]) {
+      expect(Reflect.get(object, 'width')).toBe(engineDefault)
+      expect(Reflect.get(object, 'intensity')).toBe(lamp.kind === 'light' ? lamp.intensity : 0)
+    }
+  })
+
+  // One engine class makes every kind of light, and of material: the default is its kind's.
+  it("falls back to its own kind's default, a light's and a material's", () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const sun = createActor('light', { light: 'directional' })
+    const wide = { ...sun, engine: { light: { angularRadius: 'wide' } } }
+    const lit = buildActor(testEngine, wide, NO_ASSETS, { editor: true })
+    expect(Reflect.get(lit, 'angularRadius')).toBe(testEngine.light.directional().angularRadius)
+
+    const crate = meshActor('box', 'Crate')
+    const shiny: Actor = {
+      ...crate,
+      material: { ...crate.material, kind: 'phong' },
+      engine: { material: { shininess: 'shiny' } },
+    }
+    const own = ownOf(buildActor(testEngine, shiny, NO_ASSETS, { editor: true }))
+    expect(own && Reflect.get(own, 'shininess')).toBe(testEngine.material.meshPhong({}).shininess)
+  })
+
+  it('makes a material of the parameters the engine takes alone, and says the others', () => {
+    const checked = checkedParameters('meshStandard', { roughness: 0.4, side: 'nowhere' })
+    expect(checked.parameters).toEqual({ roughness: 0.4 })
+    expect(checked.refused.map(fieldOf)).toEqual(['side'])
+  })
+
+  it('says the fields an older file left in a class its kind holds none of', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const lamp = { ...createActor('light', { light: 'point' }), engine: { object: { a: 1 } } }
+    buildActor(testEngine, lamp, NO_ASSETS, { editor: true })
+    expect(warn.mock.calls).toEqual([
+      [`[trillion3d-editor] ${lamp.name}: a: a light holds no engine object fields`],
+    ])
+  })
+
   it('says a refusal once while each write brings it back, on that object only', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const actor = createActor('mesh', { shape: 'box' })
@@ -145,5 +229,16 @@ describe('the lighting channels', () => {
     const refused = writeObjectFields(light, { lightingChannels: { channel0: 1 } })
     expect(refused).toHaveLength(1)
     expect(refused[0]).toMatch(/^lightingChannels: /)
+  })
+})
+
+describe('the fields of an effect pass', () => {
+  it('are its parameters alone: never its own state or its methods', () => {
+    const bloom = testEngine.effect.bloom()
+    const refused = writePassFields(bloom, { intensity: 2, kind: 'depthOfField', changed: 1 })
+    expect(refused.map(reason => reason.slice(0, reason.indexOf(':')))).toEqual(['kind', 'changed'])
+    expect(bloom.intensity).toBe(2)
+    expect(bloom.kind).toBe('bloom')
+    expect(typeof Reflect.get(bloom, 'changed')).toBe('function')
   })
 })

@@ -28,22 +28,47 @@ export async function servedFolder(dir: string): Promise<string[]> {
   return listed.filter(name => name !== FILE_LIST)
 }
 
-let byName: Fields | null = null
-let load: (() => Promise<Engine>) | null = null
+/** The engine and its fields by name, once loaded. */
+let loaded: { engine: Engine; byName: Fields } | null = null
+/** The address the next load reads: the last one asked, the editor's own unless one was given. */
+let asked = ''
+
+/** The load: one at a time, the address asked last tried after one that failed meanwhile. */
+const load = keptOnce(async (): Promise<Engine> => {
+  for (;;) {
+    const tried = asked
+    try {
+      const engine: Engine = await import(/* @vite-ignore */ tried)
+      loaded = { engine, byName: await engine.fields() }
+      return engine
+    } catch (error) {
+      // Another address asked while this one was read: that one is tried before saying so.
+      if (asked === tried) throw error
+    }
+  }
+})
 
 /**
  * One engine per page, fetched on first use with its fields by name (`fields()`, held for
- * `fieldsByName`): the editor's, or an exported game's beside it. The family loads with the engine:
- * a scene built without it would draw its saved fields wrong until each actor is edited. A load
- * that failed, either part, is tried again by the next call.
+ * `fieldsByName`): the editor's, or an exported game's beside it — once one has loaded, every call
+ * answers it. The family loads with the engine: a scene built without it would draw its saved
+ * fields wrong until each actor is edited. A load that failed, either part, is tried again by the
+ * next call, at the address asked last.
  */
-export function loadEngine(url = editorUrl('engine/engine.js')): Promise<Engine> {
-  load ??= keptOnce(async () => {
-    const engine: Engine = await import(/* @vite-ignore */ url)
-    byName = await engine.fields()
-    return engine
-  })
+export function loadEngine(url?: string): Promise<Engine> {
+  if (loaded) return Promise.resolve(loaded.engine)
+  // An address given wins over the editor's own, worked out only when none was ever asked: a
+  // page that has its engine may have no address of its own (a test).
+  if (url) asked = url
+  else asked ||= editorUrl('engine/engine.js')
   return load()
+}
+
+/** The engine, loaded (`loadEngine`): what a write that needs one of its objects made afresh
+ *  reads, after the load. */
+export function loadedEngine(): Engine {
+  if (!loaded) throw new Error('The engine is not loaded')
+  return loaded.engine
 }
 
 /**
@@ -52,6 +77,6 @@ export function loadEngine(url = editorUrl('engine/engine.js')): Promise<Engine>
  * before anything is written.
  */
 export function fieldsByName(): Fields {
-  if (!byName) throw new Error('The engine is not loaded: its fields by name are not either')
-  return byName
+  if (!loaded) throw new Error('The engine is not loaded: its fields by name are not either')
+  return loaded.byName
 }

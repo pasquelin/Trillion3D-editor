@@ -387,7 +387,6 @@ explosion, impact) se relance dans l'aperçu ; dans le jeu, `game.spawnEffect` l
   physique », l'image derrière : le brouillard et les nuages se dessinent devant elle, et l'air la
   voile d'autant plus qu'on regarde bas. Le soleil du module, s'il est allumé, est le seul soleil :
   celui du ciel s'efface.
-  Détail des mesures : `ecarts-moteur.md`.
 - **Une image sous le Ciel physique** : choisie dans la ligne **Ciel** quand le Fond est Ciel
   physique, elle se place derrière le ciel sans rien éteindre ; l'air, le soleil, le brouillard et
   les nuages restent tels quels, le Fond aussi, et la retirer ne change aucune partie. Sous Couleur,
@@ -490,8 +489,8 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   alignement est une seule étape d'annulation, l'action `material.alignNodes` d'un agent.
 - Une **instance de matière** garde son aperçu au centre et Détails à gauche (le parent, les
   surcharges) : pas de graphe, de Palette ni de Statistiques.
-- Ce que le moteur ne dit pas encore (le coût en instructions) est dans `ecarts-moteur.md`,
-  « Coût d'un graphe ».
+- Le panneau Statistiques compte les nœuds et les lectures de texture d'un graphe, pas encore son
+  coût en instructions, que le moteur donne pourtant (`material.cost`).
 
 ## L'éditeur d'images
 
