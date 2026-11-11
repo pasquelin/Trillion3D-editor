@@ -1,5 +1,6 @@
 import type { Light, LoadedModel, Material, Mesh, Object3D, Texture } from 'trillion3d'
-import type { Engine } from '@/engine/loadEngine'
+import { loadedEngine, type Engine } from '@/engine/loadEngine'
+import type { EngineValues } from '@/engine/engineSettings'
 import type { Actor, ActorOf, Transform } from '@/model/level'
 import { cameraBody } from '@/engine/cameraBody'
 import { asMarker, markerTokens } from '@/engine/markerPaint'
@@ -20,7 +21,7 @@ import { lightParameters } from './lightParams'
 import { inPlaceFields, materialRecipe } from './materialParams'
 import { placesItsMaps, placeUvs, uvPlacement, type UvPlacement } from './uvTiling'
 import { withoutNulls } from '@shared/collections'
-import { fieldsOutOfKind } from '@/model/engineFields'
+import { fieldsOutOfKind, type EngineTarget } from '@/model/engineFields'
 import { DEG } from '@shared/vec3'
 
 /**
@@ -240,6 +241,30 @@ export function buildActor(
   if (actor.kind === 'mesh' && isMesh(object) && uvPlacement(actor.material).mode === 'world')
     object.geometry = meshGeometry(engine, actor, undefined, poseOf(object))
   return object
+}
+
+/**
+ * What the engine refuses of `written`, `actor`'s engine fields of `target`, written as a build
+ * writes them on an object of its kind made afresh: how an edit is checked before it is kept (the
+ * schema carries no bounds). A body and wheels are checked by their own rules.
+ */
+export function refusedEdit(actor: Actor, target: EngineTarget, written: EngineValues): string[] {
+  const engine = loadedEngine()
+  if (target === 'light' && actor.kind === 'light')
+    return applyLightFields(lightOf(engine, actor), actor.light, written, lightParameters(actor))
+  if (actor.kind !== 'mesh') return []
+  if (target === 'object')
+    return writeObjectFields(
+      engine.object.mesh(engine.geometry.box(1, 1, 1), engine.material.meshBasic({})),
+      written,
+    )
+  if (target !== 'material') return []
+  const { member, parameters } = materialRecipe(
+    actor.material,
+    actor.shape === 'plane',
+    actor.engine?.material,
+  )
+  return applyMaterialFields(engine.material[member]({}), written, parameters)
 }
 
 /**

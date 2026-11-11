@@ -3,12 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/EmptyState'
 import { KIND_ICON } from '@/features/content/kindStyle'
 import { SceneView } from '@/features/viewport/LevelDocument'
-import {
-  sceneFailure,
-  useSceneOpening,
-  type SceneDocument,
-  type SceneOpening,
-} from './sceneDocument'
+import { useSceneOpening, type SceneDocument, type SceneOpening } from './sceneDocument'
 
 /** What the tab and the panels beside it say while its file is read, and once it could not be. */
 const SCENE_DOCUMENT_SAID = {
@@ -27,10 +22,6 @@ export function SceneNotOpen({
   const { t } = useTranslation()
   return <EmptyState icon={KIND_ICON[kind]} message={t(SCENE_DOCUMENT_SAID[kind][opening])} />
 }
-
-/** The failure each file's tab has read its file again for, or seen its own reading end in, by
- *  level document: one more reading per failure. */
-const answered = new Map<string, number>()
 
 /**
  * The tab of a file opened as a level document (`sceneDocument`): its scene in the scene editor's
@@ -51,23 +42,8 @@ export function SceneDocumentTab({
   const key = scene.keyOf(path)
   const opening = useSceneOpening(key)
 
-  // Asked for while neither held nor failed; the host says a failure in the log. A failure of its
-  // own reading is one the tab has answered.
-  useEffect(() => {
-    if (opening !== 'reading') return
-    void scene.open(path).catch(() => {
-      const failure = sceneFailure(key)
-      if (failure !== undefined) answered.set(key, failure)
-    })
-  }, [scene, path, key, opening])
-  // Refused before its tab came (an agent's open): read once more as the tab comes, its file
-  // perhaps fixed since without a word — once per failure, not at each return to the tab.
-  useEffect(() => {
-    const failure = sceneFailure(key)
-    if (failure === undefined || answered.get(key) === failure) return
-    answered.set(key, failure)
-    void scene.open(path).catch(() => undefined)
-  }, [scene, path, key])
+  // Asked as the tab shows it, and as its state moves: a reading, once per refusal (`ask`).
+  useEffect(() => scene.ask(path), [scene, path, opening])
 
   if (opening === 'open')
     return overlay === undefined ? (

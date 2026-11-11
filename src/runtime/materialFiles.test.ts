@@ -89,6 +89,10 @@ function counting(path: string) {
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 20))
 
+/** Whether a material was made with parameters: one made with nothing is a trial. */
+const isMadeWith = (parameters: object | undefined) =>
+  parameters !== undefined && Object.keys(parameters).length > 0
+
 afterEach(() => {
   holding(null)
   forgetMaterials()
@@ -506,7 +510,8 @@ describe('one material file worn by several meshes of one world', () => {
     materialChanged(ROCK)
     await expect.poll(() => worn(first).side).toBe('double')
     for (const mesh of meshes) await expect.poll(() => worn(mesh)).toBe(worn(first))
-    expect(made).toHaveBeenCalledTimes(1)
+    // A material made with nothing is the one its parameters are tried on (`checkedParameters`).
+    expect(made.mock.calls.filter(([parameters]) => isMadeWith(parameters))).toHaveLength(1)
     made.mockRestore()
     loads.mockRestore()
   })

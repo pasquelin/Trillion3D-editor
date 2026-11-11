@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createActor } from '@/model/factory'
-import { LightType, MATERIAL_KINDS, type MaterialKind } from '@/model/level'
+import { createActor, meshActor } from '@/model/factory'
+import { LightType, MATERIAL_KINDS, type Actor } from '@/model/level'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine } from '@/testing/engine-fixtures'
 import { ownOf } from './actors'
@@ -152,11 +152,12 @@ describe('the fields a fresh actor writes', () => {
     const lit = buildActor(testEngine, wide, NO_ASSETS, { editor: true })
     expect(Reflect.get(lit, 'angularRadius')).toBe(testEngine.light.directional().angularRadius)
 
-    const crate = createActor('mesh', { shape: 'box' })
-    const kind: MaterialKind = 'phong'
-    const phong =
-      crate.kind === 'mesh' ? { ...crate, material: { ...crate.material, kind } } : crate
-    const shiny = { ...phong, engine: { material: { shininess: 'shiny' } } }
+    const crate = meshActor('box', 'Crate')
+    const shiny: Actor = {
+      ...crate,
+      material: { ...crate.material, kind: 'phong' },
+      engine: { material: { shininess: 'shiny' } },
+    }
     const own = ownOf(buildActor(testEngine, shiny, NO_ASSETS, { editor: true }))
     expect(own && Reflect.get(own, 'shininess')).toBe(testEngine.material.meshPhong({}).shininess)
   })
