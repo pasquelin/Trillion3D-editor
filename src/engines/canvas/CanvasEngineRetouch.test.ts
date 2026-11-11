@@ -20,6 +20,8 @@ import {
   strokeBy,
   texturesFromHere,
   writesOf,
+  boundAt,
+  WHITE_SOURCE,
 } from './canvasEngineTest-fixtures'
 // After the fixtures, which double Pixi before the passes pull it in.
 import { tapsOf as tunedTaps } from './gaussian-fixtures'
@@ -159,8 +161,11 @@ describe('the blur brush', () => {
     // corner, in place of what is there.
     const [tip] = canvasGpu().passes
     expect(last.blendMode).toBe(REPLACING)
-    expect(last.resources.uTip).toBe(textures.find(texture => texture.id === tip?.target)?.source)
-    expect(last.resources.uOld).toBe(reading.source)
+    expect(boundAt(last).uTip).toBe(textures.find(texture => texture.id === tip?.target)?.source)
+    expect(boundAt(last).uOld).toBe(reading.source)
+    // Let go of once drawn, Pixi's white bound instead: a tip or a read destroyed while a pass
+    // still holds it is one Pixi warns of.
+    expect([last.resources.uTip, last.resources.uOld]).toEqual([WHITE_SOURCE, WHITE_SOURCE])
     expect(last.resources.weighUniforms?.uniforms).toMatchObject({
       uTipFrame: [84, 84, 1 / 32, 1 / 32],
       uOldFrame: [78, 78, 1 / reading.width, 1 / reading.height],

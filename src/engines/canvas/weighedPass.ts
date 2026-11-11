@@ -114,6 +114,16 @@ export type Weight = {
   read: { texture: Texture; x: number; y: number } | null
 }
 
+/**
+ * Lets go of the textures `last` was aimed at (`weigh`) once its dab is drawn: a texture destroyed
+ * while a pass still holds it — a tip let go, what a dab read grown into a larger one — is one Pixi
+ * warns of, its bind group still listening to it.
+ */
+export function unweigh(last: Filter): void {
+  last.resources.uTip = Texture.WHITE.source
+  if (last.resources.uOld) last.resources.uOld = Texture.WHITE.source
+}
+
 /** Aims `last` — the pass that ends with `weighed` — at a dab. */
 export function weigh(last: Filter, { tip, corner, strength, read }: Weight): void {
   last.resources.uTip = tip.source

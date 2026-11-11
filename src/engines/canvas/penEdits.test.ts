@@ -168,7 +168,48 @@ describe('editing a path with the pen', () => {
       subpaths: line,
       edit: { kind: 'none' },
       open: null,
+      selected: [],
     })
+  })
+})
+
+describe('the anchors the pen selects', () => {
+  const line = [
+    corners([
+      [0, 0],
+      [100, 0],
+      [100, 100],
+    ]),
+  ]
+  const at = (index: number) => ({ subpath: 0, index })
+  const pressed = (point: Point, keys: PenKeys, selected = [at(0)]) => {
+    const one = penPress(line, hitPath(line, point, 4), null, point, keys, selected)
+    if (!one) throw new Error('the press did nothing')
+    return one
+  }
+
+  it('selects the anchor it lays, as Photoshop fills the last one', () => {
+    expect(press([], { x: 10, y: 10 }, null).selected).toEqual([at(0)])
+    expect(press(line, { x: 300, y: 300 }, 0).selected).toEqual([at(3)])
+    expect(press(line, { x: 50, y: 1 }, null).selected).toEqual([at(1)])
+  })
+
+  it('selects the anchor ⌘ presses alone, ⇧⌘ adding it or taking it out', () => {
+    expect(pressed({ x: 100, y: 0 }, META).selected).toEqual([at(1)])
+    expect(pressed({ x: 100, y: 0 }, { ...META, shiftKey: true }).selected).toEqual([at(0), at(1)])
+    expect(pressed({ x: 0, y: 0 }, { ...META, shiftKey: true }).selected).toEqual([])
+  })
+
+  it('drags every selected anchor with ⌘ on one of them', () => {
+    const taken = pressed({ x: 100, y: 0 }, META, [at(0), at(1)])
+    expect(taken.selected).toEqual([at(0), at(1)])
+
+    const moved = drag(line, taken.edit, { x: 100, y: 0 }, { x: 110, y: 5 })
+    expect(moved.subpaths[0]?.anchors.map(({ x, y }) => [x, y])).toEqual([
+      [10, 5],
+      [110, 5],
+      [100, 100],
+    ])
   })
 })
 

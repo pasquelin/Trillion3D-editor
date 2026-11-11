@@ -21,6 +21,8 @@ import {
   strokeBy,
   texturesFromHere,
   writesOf,
+  boundAt,
+  WHITE_SOURCE,
 } from './canvasEngineTest-fixtures'
 import { PixelPatches } from './PixelPatches'
 import { REPLACING } from './strokeBlends'
@@ -253,8 +255,12 @@ describe('the healing brush', () => {
     expect(pass.blendMode).toBe(REPLACING)
     expect(pass.clipToViewport).toBe(false)
     expect(pass.options?.gl?.fragment).toMatch(/^#version 300 es\n/)
-    expect(pass.resources.uOld).toBe(reading.source)
-    expect(pass.resources.uSource).toBe(sourcing.source)
+    expect(boundAt(pass).uOld).toBe(reading.source)
+    expect(boundAt(pass).uSource).toBe(sourcing.source)
+    // Let go of once drawn, Pixi's white bound instead: a tip or a read destroyed while a pass
+    // still holds it is one Pixi warns of.
+    const { uTip, uOld, uSource } = pass.resources
+    expect([uTip, uOld, uSource]).toEqual([WHITE_SOURCE, WHITE_SOURCE, WHITE_SOURCE])
     expect(pass.resources.weighUniforms?.uniforms).toMatchObject({
       uTipFrame: [84, 84, 1 / 32, 1 / 32],
       uOldFrame: [81, 81, 1 / reading.width, 1 / reading.height],
@@ -525,7 +531,8 @@ describe('the spot healing brush', () => {
     })
     const reading = textures.find(texture => texture.id === laid?.target)
     expect(reading).toMatchObject({ width: 76, height: 38 })
-    expect(healPass()?.resources.uOld).toBe(reading?.source)
+    const heal = healPass()
+    expect(heal && boundAt(heal).uOld).toBe(reading?.source)
     expect(regionsRead(0)).toEqual([])
     expect(touched.mock.calls.map(([rect]) => rect)).toEqual([
       { x: 84, y: 84, width: 32, height: 32 },
@@ -564,7 +571,7 @@ describe('the spot healing brush', () => {
     }
     expect(placing.pass.options?.resources?.uScores).toBe(row.source)
     // Its patch lies past the read, 38 to the right, as if it lay in the read's place.
-    expect(heal.resources.uSource).toBe(reading.source)
+    expect(boundAt(heal).uSource).toBe(reading.source)
     expect(heal.resources.healUniforms?.uniforms).toMatchObject({
       uSourceFrame: [43, 81, 1 / 76, 1 / 38],
       uSourceBox: [81.5, 81.5, 118.5, 118.5],
@@ -595,7 +602,9 @@ describe('the spot healing brush', () => {
     expect(placed?.placeUniforms?.uniforms.uSurfaceSize).toEqual([1024, 1024])
     expect([...(placed?.placeUniforms?.uniforms.uPatches ?? [])]).toEqual(compass)
     // The surface they read is the layer's, built first.
-    expect(scored?.uSurface).toEqual(expect.objectContaining({ id: 0 }))
+    const scoring = spotPass('scoreUniforms')?.pass
+    expect(scoring && boundAt(scoring).uSurface).toEqual(expect.objectContaining({ id: 0 }))
+    expect(scoring?.resources.uSurface).toEqual(WHITE_SOURCE)
 
     engine.spotHealAlong([{ x: 500, y: 500 }], { ...DEFAULT_BRUSH, size: 500, hardness: 1 })
     expect(spotPass('scoreUniforms')?.pass.resources.scoreUniforms?.uniforms.uScoreSamples).toBe(

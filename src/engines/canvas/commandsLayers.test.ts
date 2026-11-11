@@ -6,6 +6,7 @@ import {
   addLayer,
   groupLayers,
   moveBlock,
+  outlineOnPage,
   removeLayer,
   renameLayer,
   selectLayer,
@@ -13,6 +14,7 @@ import {
   setLayerStyles,
   setLayerOpacity,
   setLayerVisible,
+  setShapeOutline,
   ungroupLayer,
 } from './commands'
 import {
@@ -33,9 +35,11 @@ import {
   IDENTITY,
   layerById,
   pixelLayer,
+  shapeLayer,
   textLayer,
   type CanvasState,
 } from './canvasState'
+import { movedAnchors } from './vectorPath'
 import { applyTo, layerMatrix } from './layerSpace'
 
 const second = layerFixture()
@@ -647,5 +651,54 @@ describe('the blend of a layer of a float picture', () => {
     ;[state, history] = runCoalescing(state, history, pick('screen'))
     ;[state, history] = redo(...undo(state, history))
     expect(state.layers[0]?.styles?.colorOverlay?.blend).toBe('multiply')
+  })
+})
+
+describe('setShapeOutline', () => {
+  const box = shapeLayer(
+    'box',
+    'Box',
+    { x: 10, y: 20 },
+    {
+      shape: 'rectangle',
+      from: { x: 0, y: 0 },
+      to: { x: 40, y: 20 },
+      sides: 5,
+      fill: 0xff0000,
+      stroke: null,
+    },
+  )
+  const state = addLayer(box).apply(DEFAULT_CANVAS)
+  const shape = (at: CanvasState) => {
+    const layer = layerById(at, 'box')
+    if (layer?.kind !== 'shape') throw new Error('no shape')
+    return layer
+  }
+
+  // A corner pulled past the box's own: the layer's corner moves, the rest stays on the page.
+  it('makes a live shape a path, its anchors where they were drawn, from its box’s corner again', () => {
+    const page = outlineOnPage(state, shape(state))
+    expect(page[0]?.anchors.map(({ x, y }) => [x, y])).toEqual([
+      [10, 20],
+      [50, 20],
+      [50, 40],
+      [10, 40],
+    ])
+    const pulled = movedAnchors(page, [{ subpath: 0, index: 0 }], -6, 0)
+
+    const after = setShapeOutline('box', pulled).apply(state)
+
+    const outlined = shape(after)
+    expect(outlined).toMatchObject({
+      shape: 'path',
+      transform: { x: 3, y: 19 },
+      to: { x: 48, y: 22 },
+    })
+    expect(outlineOnPage(after, outlined)).toEqual(pulled)
+  })
+
+  it('gives the live shape back on its undo', () => {
+    const command = setShapeOutline('box', outlineOnPage(state, shape(state)))
+    expect(shape(command.revert(command.apply(state)))).toEqual(box)
   })
 })

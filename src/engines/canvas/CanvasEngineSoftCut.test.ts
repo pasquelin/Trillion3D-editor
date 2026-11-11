@@ -19,6 +19,8 @@ import {
   stacked,
   strokeBy,
   texturesFromHere,
+  boundAt,
+  WHITE_SOURCE,
 } from './canvasEngineTest-fixtures'
 
 /**
@@ -122,10 +124,13 @@ describe('a write under a soft selection', () => {
     // The hole empties exactly the region the fade is laid on.
     expect(canvasGpu().stamps).toContainEqual(expect.objectContaining({ x: fade.at.x }))
     // The pass reads the region before and the selection's cut, from the scratch they were read to.
-    const { resources } = filterOf(fade.laid)
+    const resources = boundAt(filterOf(fade.laid))
     const scratch = canvasGpu().textures.map(texture => texture.source)
     expect(scratch).toContain(resources.uBefore)
     expect(scratch).toContain(resources.uCut)
+    // Let go of once laid: a scratch grown into a larger one while the pass held it, Pixi warns of.
+    const { uBefore, uCut } = filterOf(fade.laid).resources
+    expect([uBefore, uCut]).toEqual([WHITE_SOURCE, WHITE_SOURCE])
   })
 
   // Each pass of a stroke lays the surface as its press found it again, its coverage over it: faded

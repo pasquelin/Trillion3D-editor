@@ -362,6 +362,31 @@ export type FilterPass<U extends Groups = Groups> = {
   resources: { [G in keyof U]?: { uniforms: U[G] } } & Record<string, unknown>
 }
 
+/**
+ * What each pass held as it last drew — its resources, as a render found them: the engine lets go
+ * of the textures a pass read once it has drawn, so its resources afterwards hold Pixi's white.
+ */
+const boundAtDraw = new WeakMap<object, Record<string, unknown>>()
+
+/** The resources `filter` drew with, the last time it drew; its own when it never did. */
+export function boundAt(filter: { resources: Record<string, unknown> }): Record<string, unknown> {
+  return boundAtDraw.get(filter) ?? filter.resources
+}
+
+/**
+ * Each pass hung in `node`'s tree, its resources noted as they stand (`boundAt`) — a case may hand
+ * a render a node of its own, which holds neither.
+ */
+function noteBound(node: Placed): void {
+  const filters: unknown = node.filters
+  const children: unknown = node.children
+  if (Array.isArray(filters))
+    for (const filter of filters)
+      if (isRecord(filter) && isRecord(filter.resources))
+        boundAtDraw.set(filter, { ...filter.resources })
+  if (Array.isArray(children)) for (const child of children) noteBound(child)
+}
+
 /** The uniforms of `resources`' group `name`, as a pass ran with them — none when it has no such. */
 export function uniformsOf(
   resources: Record<string, unknown>,
@@ -390,6 +415,7 @@ const pixiDouble = {
         const root = options?.container?.blendMode ?? 'normal'
         if (!LAID_AS_NORMAL.has(root)) throw new Error(`A render handed a node in ${root}`)
         const target = options?.target && targetOf(options.target)
+        if (options?.container) noteBound(options.container)
         gpu.drawing?.(target)
         if (options?.target && target !== undefined) {
           gpu.painted.push(target)
@@ -709,4 +735,7 @@ const pixiDouble = {
   },
 }
 
-export { pixiDouble }
+/** Pixi's white pixel, as the double holds it: what a pass is left bound to once it has drawn. */
+const WHITE_SOURCE = pixiDouble.Texture.WHITE.source
+
+export { pixiDouble, WHITE_SOURCE }

@@ -25,7 +25,7 @@ import type { RetouchEffect } from './retouch'
 import type { Heal } from './healFilter'
 import type { BrushSettings } from './brush'
 import type { StrokeBuffer } from './strokeBuffer'
-import type { PenEdit } from './penEdits'
+import type { PenEdit, PenTarget } from './penEdits'
 import { formatOf, BYTES, textureIn, textureLike } from './surfaceFormat'
 
 /** The stencil that cuts a clipped layer out of the one below it, and what holds the pair. */
@@ -120,15 +120,16 @@ export type Source = { offset: Point; at: Point }
 
 /**
  * The clone stamp's part of a stroke: where it reads from (`Source`), and its nodes, each over
- * what strokes read into (`Working`): what reads the surface (`reader`),
- * holding after its sprite the footprint that cuts the read to itself in the same pass (`cut`),
- * the pass laying the read into the copy where the footprint is — the footprint erased
- * (`erased`), the read added (`added`) — and the sprite laying the copy, cut to the coverage, over
- * the press (`shown`).
+ * what strokes read into (`Working`): what reads the surface (`reader`), holding after its sprite
+ * the tiles the stroke has written that the read reaches, as the press found them (`pressed`), then
+ * the footprint that cuts the read to itself in the same pass (`cut`), the pass laying the read
+ * into the copy where the footprint is — the footprint erased (`erased`), the read added
+ * (`added`) — and the sprite laying the copy, cut to the coverage, over the press (`shown`).
  */
 export type Cloning = {
   source: Source
   reader: Reader
+  pressed: Sprites
   cut: Sprite
   take: Container
   erased: Sprite
@@ -282,7 +283,7 @@ export type Gesture =
    * is written whole from `base`, so a click and its drag are one step. `moved` tells a drag from
    * a click, which leaves the anchor a corner.
    */
-  | { kind: 'pen'; pathId: string; base: Subpath[]; edit: PenEdit; from: Point; moved: boolean }
+  | { kind: 'pen'; target: PenTarget; base: Subpath[]; edit: PenEdit; from: Point; moved: boolean }
   /**
    * Drawing slice `id` from `from` (`origin` null), or pulling one: by a grip, or by its inside
    * (`move`), `origin` the box it had at the press.

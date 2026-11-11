@@ -20,7 +20,7 @@ import { CanvasOverlay } from './CanvasOverlay'
 import { type PixelPatches } from './PixelPatches'
 import { type LayerStyler } from './layerStyler'
 import { type ShapeGeometry } from './shapeGeometry'
-import { type PathHit } from './vectorPath'
+import { type AnchorRef, type PathHit } from './vectorPath'
 import type { Point, Size } from '../core/geometry'
 import { DEFAULT_BRUSH, type BrushSettings } from './brush'
 import type { CanvasTool } from './canvasTool'
@@ -151,6 +151,12 @@ export abstract class CanvasStateBinding {
    * disk almost always arrives before the layer it fills.
    */
   protected readonly pendingSnapshots = new Map<string, Uint8Array<ArrayBuffer>>()
+
+  /**
+   * Saved pixels on their way into the surface they belong to (`loadPixelsInto`): that surface is
+   * still blank, so a duplicate made meanwhile decodes these bytes itself (`copyInto`).
+   */
+  protected readonly decodingSnapshots = new Map<string, Uint8Array<ArrayBuffer>>()
 
   /** The disc a tip is drawn from (`tipFor`), softened by `softener` when the tip is soft. */
   protected readonly disc = new Graphics()
@@ -422,11 +428,19 @@ export abstract class CanvasStateBinding {
   protected activeSlice: string | null = null
 
   /**
-   * The subpath of a path the pen goes on laying anchors at the end of, until it is closed, Esc
-   * ends it, or the tool or the path changes; null, the next press starts another. The hand's
-   * own, as a stroke under way is: a session or an agent has no use for it.
+   * The subpath of what the pen edits (`penTarget`, by its key) it goes on laying anchors at the
+   * end of, until it is closed, Esc ends it, or the tool or the path changes; null, the next press
+   * starts another. The hand's own, as a stroke under way is: a session or an agent has no use for it.
    */
-  protected penOpen: { pathId: string; subpath: number } | null = null
+  protected penOpen: { target: string; subpath: number } | null = null
+
+  /**
+   * The anchors the pen has selected on what it edits (`penTarget`, by its key) — filled in the
+   * overlay, what Delete takes out (`image.removeAnchors`) — and the anchor count of each subpath
+   * they were picked on: a path whose count changed under them (an undo, a call) names other
+   * anchors, and holds none selected.
+   */
+  protected penPicked: { target: string; anchors: AnchorRef[]; counts: string } | null = null
 
   /** The anchor or handle of the active path under the hand, lit in the overlay. */
   protected penLit: PathHit | null = null

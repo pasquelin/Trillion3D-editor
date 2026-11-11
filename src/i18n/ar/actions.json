@@ -524,6 +524,8 @@
       "removePath": "حذف مسار من الصورة",
       "selectPath": "اختيار المسار النشط للصورة",
       "pathToSelection": "تحديد داخل مسار",
+      "removeAnchors": "Delete anchor points",
+      "moveAnchors": "Move anchor points",
       "endSubpath": "إنهاء المسار الفرعي للقلم",
       "fillPath": "ملء مسار",
       "strokePath": "تمرير الفرشاة على طول مسار",

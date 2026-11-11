@@ -91,6 +91,28 @@ describe('canvas state', () => {
 
     expect([read(40), read(1), read(6.6), read(5)]).toEqual([12, 3, 7, 5])
   })
+
+  it('reads a caption’s and a shape’s intensity back in its range, and none for 0 or a word', () => {
+    const caption = (intensity: unknown) => ({
+      id: `t-${String(intensity)}`,
+      name: 'Sun',
+      kind: 'text',
+      intensity,
+    })
+    const shape = { id: 's', name: 'Box', kind: 'shape', shape: 'rectangle', intensity: 3 }
+    const read = (layers: unknown[]) =>
+      deserializeCanvas(JSON.stringify({ width: 10, height: 10, layers })).layers.map(layer =>
+        layer.kind === 'text' || layer.kind === 'shape' ? layer.intensity : null,
+      )
+
+    expect(read([caption(2.5), caption(40), caption(0), caption('bright'), shape])).toEqual([
+      2.5,
+      10,
+      undefined,
+      undefined,
+      3,
+    ])
+  })
 })
 
 describe('clampOpacity', () => {

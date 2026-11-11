@@ -142,16 +142,22 @@ export abstract class CanvasEditing extends CanvasPixels {
    * the transparency the file holds.
    */
   protected async loadPixelsInto(key: string, bytes: Uint8Array<ArrayBuffer>): Promise<void> {
-    // A float picture's pixels are its file's light (`CanvasState.depth`).
-    if (this.state?.depth) return this.loadFloatInto(key, bytes)
-    const decoding = createImageBitmap(new Blob([bytes], { type: 'image/png' }))
-    const bitmap = await this.afterDecode(key, decoding, close)
-    if (!bitmap) return
-    // Laid pixel for pixel, a PNG IS the surface until it is painted on: a save keeps it. Only a
-    // PNG: a photo's JPEG bytes kept here went into the `.ora` as `data/….png`, which Krita and
-    // GIMP cannot read.
-    const version = this.drawBitmap(key, bitmap, { clear: true })
-    if (version !== null && isPng(bytes)) this.encoded.set(key, { version, data: bytes })
+    this.decodingSnapshots.set(key, bytes)
+    try {
+      // A float picture's pixels are its file's light (`CanvasState.depth`).
+      if (this.state?.depth) return await this.loadFloatInto(key, bytes)
+      const decoding = createImageBitmap(new Blob([bytes], { type: 'image/png' }))
+      const bitmap = await this.afterDecode(key, decoding, close)
+      if (!bitmap) return
+      // Laid pixel for pixel, a PNG IS the surface until it is painted on: a save keeps it. Only a
+      // PNG: a photo's JPEG bytes kept here went into the `.ora` as `data/….png`, which Krita and
+      // GIMP cannot read.
+      const version = this.drawBitmap(key, bitmap, { clear: true })
+      if (version !== null && isPng(bytes)) this.encoded.set(key, { version, data: bytes })
+    } finally {
+      // Not another load's, begun since: that one is still on its way.
+      if (this.decodingSnapshots.get(key) === bytes) this.decodingSnapshots.delete(key)
+    }
   }
 
   /**

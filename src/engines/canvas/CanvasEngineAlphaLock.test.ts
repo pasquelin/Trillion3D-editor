@@ -18,6 +18,7 @@ import {
   tilesRecorded,
   writesOf,
   type Placed,
+  boundAt,
 } from './canvasEngineTest-fixtures'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { DEFAULT_BRUSH } from './brush'
@@ -233,8 +234,8 @@ describe('a layer whose transparency is locked', () => {
     // The tip it weighs by is the one the stroke drew first; what it mixes with, what it read.
     const sourceOf = (id: number | undefined) => textures.find(texture => texture.id === id)?.source
     const [read] = regionsRead(0)
-    expect(last?.resources.uTip).toBe(sourceOf(passes[0]?.target))
-    expect(last?.resources.uOld).toBe(sourceOf(read?.into))
+    expect(last && boundAt(last).uTip).toBe(sourceOf(passes[0]?.target))
+    expect(last && boundAt(last).uOld).toBe(sourceOf(read?.into))
   })
 
   // The lock used to read the region before the write and after it, into textures as large.

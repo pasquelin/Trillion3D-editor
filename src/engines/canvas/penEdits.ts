@@ -7,8 +7,11 @@
  * A press on the subpath's first anchor closes it. With no subpath under way, a press on a segment
  * adds an anchor to it, on an anchor deletes it — on the last anchor of an open subpath it goes on
  * drawing from there — and on a handle pulls it. ⌥ on an anchor makes it a corner, or pulls fresh
- * handles out of it; ⌥ on a handle pulls it alone. ⌘ is the direct selection: it drags an anchor
- * with its handles, or a handle. ⇧ holds what is laid or pulled to 45°.
+ * handles out of it; ⌥ on a handle pulls it alone. ⌘ is the direct selection: a press on an anchor
+ * selects it — ⇧ adds it to the selection, or takes it out — and its drag moves every selected
+ * anchor with its handles; on a handle it pulls it. ⇧ holds what is laid or pulled to 45°. The
+ * anchor just laid is the one selected, as Photoshop shows it filled: Delete takes the selected
+ * anchors out (`withoutAnchors`).
  */
 import type { Point } from '../core/geometry'
 import type { Subpath } from './canvasLayers'
@@ -18,24 +21,28 @@ import {
   closedAt,
   cornerAt,
   cornered,
+  movedAnchors,
   pulled,
-  shifted,
   splitAt,
   withAnchor,
   withHandle,
   withoutAnchor,
+  type AnchorRef,
   type PathHit,
 } from './vectorPath'
 
 /** The keys a press and a drag read. */
 export type PenKeys = { shiftKey: boolean; altKey: boolean; metaKey: boolean }
 
+/** What the pen edits: a vector path of the picture, or a shape layer's outline (`outlineOf`). */
+export type PenTarget = { kind: 'path'; id: string } | { kind: 'shape'; layerId: string }
+
 /** What the drag after a press does to the path. */
 export type PenEdit =
   /** The anchor just laid — or the first one, closed on: its handles follow the hand. */
   | { kind: 'pull'; subpath: number; index: number; held: Point | null }
-  /** ⌘: the anchor dragged with both its handles, from where the press took it. */
-  | { kind: 'anchor'; subpath: number; index: number }
+  /** ⌘: the selected anchors dragged, each with both its handles, from where the press took them. */
+  | { kind: 'anchors'; picked: AnchorRef[] }
   /** A handle pulled — alone when `breaking`, its smooth point's other one turning with it else. */
   | { kind: 'handle'; subpath: number; index: number; end: 'in' | 'out'; breaking: boolean }
   /** ⌥ on an anchor: the press made it a corner, a drag pulls fresh handles out of it. */
@@ -44,25 +51,46 @@ export type PenEdit =
   | { kind: 'none' }
 
 /**
- * A press of the pen: the path as it leaves it, what the drag will do, and which subpath the
- * next press goes on drawing — null, the next one starts another.
+ * A press of the pen: the path as it leaves it, what the drag will do, which subpath the next press
+ * goes on drawing — null, the next one starts another — and the anchors it leaves selected.
  */
-export type PenPress = { subpaths: Subpath[]; edit: PenEdit; open: number | null }
+export type PenPress = {
+  subpaths: Subpath[]
+  edit: PenEdit
+  open: number | null
+  selected: AnchorRef[]
+}
 
 /** `point`, or with ⇧ its direction from `from` held to the nearest 45°. */
 const held = (from: Point, point: Point, shift: boolean): Point =>
   constrainedTo('line', from, point, shift)
 
-/** The subpath taken up at its last anchor, which the next press draws on from. */
+/** The subpath taken up at its last anchor, which the next press draws on from, that one selected. */
 const resumed = (subpaths: Subpath[], at: number): PenPress => ({
   subpaths,
   edit: { kind: 'none' },
   open: at,
+  selected: [{ subpath: at, index: (subpaths[at]?.anchors.length ?? 1) - 1 }],
 })
 
+const sameRef = (one: AnchorRef, other: AnchorRef): boolean =>
+  one.subpath === other.subpath && one.index === other.index
+
 /**
- * What a press at `point` does, with `hit` what lies under it on the active path (`hitPath`) and
- * `open` the subpath under way, or null — itself null when a press there does nothing.
+ * What ⌘ on anchor `hit` leaves selected, `selected` the anchors selected before: ⇧ adds it, or
+ * takes it out; without, it alone — unless it is selected already, which keeps them all for its drag.
+ */
+function pickedWith(selected: readonly AnchorRef[], hit: AnchorRef, adding: boolean): AnchorRef[] {
+  const ref = { subpath: hit.subpath, index: hit.index }
+  const held = selected.some(one => sameRef(one, ref))
+  if (adding) return held ? selected.filter(one => !sameRef(one, ref)) : [...selected, ref]
+  return held ? [...selected] : [ref]
+}
+
+/**
+ * What a press at `point` does, with `hit` what lies under it on the active path (`hitPath`),
+ * `open` the subpath under way, or null, and `selected` the anchors selected — itself null when a
+ * press there does nothing.
  */
 export function penPress(
   subpaths: Subpath[],
@@ -70,20 +98,26 @@ export function penPress(
   open: number | null,
   point: Point,
   keys: PenKeys,
+  selected: readonly AnchorRef[] = [],
 ): PenPress | null {
   if (keys.metaKey) {
-    if (hit?.kind === 'handle') return { subpaths, edit: { ...hit, breaking: keys.altKey }, open }
-    if (hit?.kind === 'anchor') return { subpaths, edit: { ...hit }, open }
+    if (hit?.kind === 'handle')
+      return { subpaths, edit: { ...hit, breaking: keys.altKey }, open, selected: [...selected] }
+    if (hit?.kind === 'anchor') {
+      const picked = pickedWith(selected, hit, keys.shiftKey)
+      return { subpaths, edit: { kind: 'anchors', picked }, open, selected: picked }
+    }
     // ⌘ on nothing lets go of the subpath under way, as it deselects the path in Photoshop.
-    return { subpaths, edit: { kind: 'none' }, open: null }
+    return { subpaths, edit: { kind: 'none' }, open: null, selected: [] }
   }
   if (keys.altKey && hit?.kind === 'handle')
-    return { subpaths, edit: { ...hit, breaking: true }, open }
+    return { subpaths, edit: { ...hit, breaking: true }, open, selected: [] }
   if (keys.altKey && hit?.kind === 'anchor')
     return {
       subpaths: withAnchor(subpaths, hit.subpath, hit.index, cornered),
       edit: { kind: 'convert', subpath: hit.subpath, index: hit.index },
       open,
+      selected: [],
     }
   const drawing = open === null ? undefined : subpaths[open]
   if (open !== null && drawing && !drawing.closed) return extended(subpaths, open, hit, point, keys)
@@ -105,6 +139,7 @@ function extended(
       subpaths: closedAt(subpaths, open),
       edit: { kind: 'pull', subpath: open, index: 0, held: first?.in ?? null },
       open: null,
+      selected: [{ subpath: open, index: 0 }],
     }
   const last = anchors.at(-1)
   const at = last ? held(last, point, keys.shiftKey) : point
@@ -112,12 +147,14 @@ function extended(
     subpaths: appended(subpaths, open, cornerAt(at)),
     edit: { kind: 'pull', subpath: open, index: anchors.length, held: null },
     open,
+    selected: [{ subpath: open, index: anchors.length }],
   }
 }
 
 /** A press with no subpath under way: on the path it edits it, elsewhere it starts a subpath. */
 function editedAt(subpaths: Subpath[], hit: PathHit | null, point: Point): PenPress {
-  if (hit?.kind === 'handle') return { subpaths, edit: { ...hit, breaking: false }, open: null }
+  if (hit?.kind === 'handle')
+    return { subpaths, edit: { ...hit, breaking: false }, open: null, selected: [] }
   if (hit?.kind === 'anchor') {
     const subpath = subpaths[hit.subpath]
     const last = subpath && !subpath.closed && hit.index === subpath.anchors.length - 1
@@ -126,6 +163,7 @@ function editedAt(subpaths: Subpath[], hit: PathHit | null, point: Point): PenPr
       subpaths: withoutAnchor(subpaths, hit.subpath, hit.index),
       edit: { kind: 'none' },
       open: null,
+      selected: [],
     }
   }
   if (hit?.kind === 'segment')
@@ -133,12 +171,14 @@ function editedAt(subpaths: Subpath[], hit: PathHit | null, point: Point): PenPr
       subpaths: splitAt(subpaths, hit.subpath, hit.index, hit.t),
       edit: { kind: 'none' },
       open: null,
+      selected: [{ subpath: hit.subpath, index: hit.index + 1 }],
     }
   const started = subpaths.length
   return {
     subpaths: appended(subpaths, started, cornerAt(point)),
     edit: { kind: 'pull', subpath: started, index: 0, held: null },
     open: started,
+    selected: [{ subpath: started, index: 0 }],
   }
 }
 
@@ -155,6 +195,8 @@ export function penDrag(
   keys: Pick<PenKeys, 'shiftKey' | 'altKey'>,
 ): { subpaths: Subpath[]; edit: PenEdit } {
   if (edit.kind === 'none') return { subpaths: [...base], edit }
+  if (edit.kind === 'anchors')
+    return { subpaths: movedAnchors(base, edit.picked, point.x - from.x, point.y - from.y), edit }
   const anchor = base[edit.subpath]?.anchors[edit.index]
   if (!anchor) return { subpaths: [...base], edit }
   const to = held(anchor, point, keys.shiftKey)
@@ -164,14 +206,6 @@ export function penDrag(
     return {
       subpaths: withAnchor(base, edit.subpath, edit.index, () => next),
       edit: { ...edit, held: kept },
-    }
-  }
-  if (edit.kind === 'anchor') {
-    const dx = point.x - from.x
-    const dy = point.y - from.y
-    return {
-      subpaths: withAnchor(base, edit.subpath, edit.index, one => shifted(one, dx, dy)),
-      edit,
     }
   }
   if (edit.kind === 'handle') {

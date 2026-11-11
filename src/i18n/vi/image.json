@@ -572,6 +572,7 @@
       "sameSize": "Hình ảnh sẽ giữ nguyên kích thước: không có gì để thay đổi.",
       "path": "Trước hết hãy vẽ một đường dẫn bằng bút, hoặc chọn một đường dẫn.",
       "subpath": "Lúc này bút không vẽ đường con nào.",
+      "anchors": "Select anchor points with the pen first (⌘-click).",
       "pathInside": "Đường dẫn không bao quanh gì cả: nó cần một đường con có ít nhất ba điểm.",
       "pathSegment": "Đường dẫn không có đoạn nào: nó cần ít nhất hai điểm.",
       "slice": "Trước hết hãy vẽ một lát cắt bằng công cụ Cắt lát, hoặc chọn một lát cắt.",
