@@ -193,9 +193,10 @@ export abstract class CanvasEditing extends CanvasPixels {
 
   /**
    * What waited for the pixels of each surface they are in now, done in the order asked — where
-   * pixels land: their saved ones decoded, the stage reconciled (`CanvasMasks.reconcile`). What waited for a surface whose
-   * layer, or mask, has left the stack goes with it: one born again under its key — the mask given
-   * back, another given — is not the one it was asked of. Whether anything was done.
+   * pixels land: their saved ones decoded, the stage reconciled (`CanvasMasks.reconcile`). What
+   * waited for a surface whose layer, or mask, has left the stack goes with it: one born again
+   * under its key — the mask given back, another given — is not the one it was asked of. Whether
+   * anything was done.
    */
   protected drainAwaited(): boolean {
     let ran = false

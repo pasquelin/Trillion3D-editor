@@ -77,7 +77,7 @@ const weightOfKeep = ({ copies, surfaces }: Kept): number =>
  * honestly, rather than giving layers back empty.
  */
 export abstract class CanvasStructure extends CanvasPicking {
-  /** The surfaces each structural edit kept, oldest first — a `Map` keeps insertion order. */
+  /** The surfaces each structural edit kept; how old each is, is its `order`. */
   private readonly keeps = new Map<string, Kept>()
   /** How many holds of a step are open (`holdStep`): one entry being applied or reverted. */
   private stepsOpen = 0
@@ -143,7 +143,7 @@ export abstract class CanvasStructure extends CanvasPicking {
     layerIds: readonly string[] | null,
     owner: string,
     departing: readonly string[] = [],
-    order = stepOrder(),
+    order?: number,
   ): string | null {
     const renderer = this.app?.renderer
     if (!renderer) return null
@@ -162,9 +162,11 @@ export abstract class CanvasStructure extends CanvasPicking {
       copies,
       departing: new Set(departing),
       surfaces: new Map(),
-      order,
+      order: order ?? stepOrder(),
     })
-    this.taking.add(token)
+    // A copy weighed in an older step's place is not the last step's to spare: spared, it pushed
+    // out the newer steps' copies at once, and went with them one step later.
+    if (order === undefined) this.taking.add(token)
     // Weighed as the step ends; none open, at once.
     if (this.stepsOpen === 0) this.weigh()
     else this.weighOwed = true
@@ -295,15 +297,15 @@ export abstract class CanvasStructure extends CanvasPicking {
 
   /**
    * Lets go of the keep `token` and of every older one of this picture: undo stops at its step,
-   * and the steps under it can never be reached again — kept, they only held memory.
+   * and the steps under it can never be reached again — kept, they only held memory. Older by
+   * `order`, not by insertion: a copy kept once its pixels land comes in after newer steps' and
+   * takes the place of the step that asked, and losing it took a later crop's copies with it.
    */
   private loseFrom(token: string): void {
+    const lost = this.keeps.get(token)
     // Let go already: nothing older is to go for it.
-    if (!this.keeps.has(token)) return
-    for (const [held, kept] of this.keeps) {
-      this.dropKeep(held, kept)
-      if (held === token) return
-    }
+    if (!lost) return
+    for (const [held, kept] of this.keeps) if (kept.order <= lost.order) this.dropKeep(held, kept)
   }
 
   /** Lets go of a keep: its copies, and the surfaces it was handed. */
