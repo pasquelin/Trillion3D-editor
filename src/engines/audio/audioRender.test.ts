@@ -54,7 +54,8 @@ function fakePort(): {
       for (const listener of listeners)
         listener({ data: response } as MessageEvent<AudioWorkerResponse>)
     },
-    fail: () => port.onerror?.(new ErrorEvent('error')),
+    // `as`: Node 22, the CI's, has no ErrorEvent, and the renderer reads nothing off the event.
+    fail: () => port.onerror?.(new Event('error') as ErrorEvent),
   }
 }
 
