@@ -11,7 +11,7 @@ import {
   type FloatHeader,
 } from '@shared/domain/floatPicture'
 import { layersFileOf, type OraStack } from '@shared/domain/openRaster'
-import { hexDigest } from '@shared/bytes'
+import { hexDigest, ownBytes } from '@shared/bytes'
 import { pictureKindOf } from '@shared/domain/pictureKind'
 import {
   mergedPictureOf,
@@ -49,7 +49,16 @@ import {
 import { useCanvasViews } from '@/stores/canvasViews'
 import { writeLog } from '@/stores/editor'
 import { fileRevision, projectFs } from '@/stores/project'
-import { basename, dirname, extname, joinPath, type FileEntry, type FileSystem } from '@/vfs/types'
+import {
+  basename,
+  dirname,
+  extname,
+  joinPath,
+  linkFrom,
+  pathFrom,
+  type FileEntry,
+  type FileSystem,
+} from '@/vfs/types'
 import { modelImageFile, isModelImage, modelImageOf } from '@/model/modelImage'
 import { followPicture, readyCanvasHost } from './canvasHosts'
 import { keyedRuns } from '@/helpers/keyedRuns'
@@ -336,13 +345,8 @@ async function modelStack(
 export const flatLayerName = (path: string): string => canvasEntryOf(path)?.flatName ?? stemOf(path)
 
 /** A picture file's bytes, on a buffer of their own, as a `Blob` the engine makes of them takes. */
-async function fileBytes(path: string): Promise<Uint8Array<ArrayBuffer>> {
-  const file = await projectFs().read(path)
-  // Copied only off a shared buffer.
-  return file.buffer instanceof ArrayBuffer
-    ? new Uint8Array(file.buffer, file.byteOffset, file.byteLength)
-    : new Uint8Array(file)
-}
+const fileBytes = async (path: string): Promise<Uint8Array<ArrayBuffer>> =>
+  ownBytes(await projectFs().read(path))
 
 /**
  * A picture past the largest side (`MAX_PICTURE_SIDE`), refused as it opens, with its size: the
@@ -873,7 +877,7 @@ export async function savePicture(path: string): Promise<SavedPicture> {
   // unsaved, and that is what is answered. Followed, it is a picture of its own there, no model's
   // image: its layer keeps the name its reading gave it (`flatLayerName`).
   const followed = followDocument('image', source, target)
-  if (followed) markCanvasSaved(target, mark, null)
+  if (followed) markCanvasSaved(target, mark)
   const note = BESIDE_NOTES[beside]
   writeLog(
     followed ? 'info' : 'warning',
@@ -920,9 +924,17 @@ async function repoint(source: string, target: string): Promise<void> {
     )
 }
 
-/** What is held of a picture — stack, history, engine, tool and view — taken to where it moved. */
+/**
+ * What is held of a picture — stack, history, engine, tool and view — taken to where it moved. A
+ * model's image moved with its model: the picture beside its `.gltf` is the same address read from
+ * where the model went, what the moved `.gltf` names — the file a write from outside reads it again
+ * by (`modelPicturesIn`), and a save marks as its own.
+ */
 export function movePicture(from: string, to: string): void {
-  moveCanvas(from, to)
+  const [left, went] = [dirname(modelImageFile(from)), dirname(modelImageFile(to))]
+  moveCanvas(from, to, model =>
+    model?.beside ? { ...model, beside: pathFrom(went, linkFrom(left, model.beside)) } : model,
+  )
   useCanvasViews.getState().move(from, to)
 }
 

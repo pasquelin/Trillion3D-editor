@@ -9,6 +9,7 @@ export type TreeFoldPanel =
   | 'library'
   | 'libraryWindow'
   | 'libraryStart'
+  | 'layers'
 
 type FoldOrder = { stamp: number; wanted: boolean; anyExpanded: boolean }
 type TreeFoldsState = Record<TreeFoldPanel, FoldOrder> & {
@@ -28,6 +29,7 @@ export const useTreeFolds = create<TreeFoldsState>()(set => ({
   library: CLOSED,
   libraryWindow: CLOSED,
   libraryStart: CLOSED,
+  layers: CLOSED,
   note: (panel, anyExpanded) =>
     set(state =>
       state[panel].anyExpanded === anyExpanded

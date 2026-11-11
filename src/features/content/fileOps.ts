@@ -28,7 +28,8 @@ import {
   dirname,
   isNoFolder,
   joinPath,
-  listLevel,
+  noFolderOrThrow,
+  walkLevels,
   normalizePath,
   type FileEntry,
   type FileSystem,
@@ -175,11 +176,16 @@ async function compileIn(fs: FileSystem, folder: string): Promise<Compile | null
 /** A folder's compile asked as the folder went: it is left out, as a folder gone from a listing. */
 const GONE = Symbol('gone')
 
-/** `compileIn`, or `GONE` once the folder is no longer one when read (`isNoFolder`). */
+/**
+ * `compileIn`, or `GONE` once the folder itself is no longer one (`isNoFolder`). A compile read
+ * failing inside a folder still there — one being rewritten — leaves it a plain folder, read again
+ * with the change.
+ */
 const compileUnlessGone = (fs: FileSystem, folder: string): Promise<Compile | null | typeof GONE> =>
-  compileIn(fs, folder).catch((error: unknown) => {
-    if (isNoFolder(error)) return GONE
-    throw error
+  compileIn(fs, folder).catch(async (error: unknown) => {
+    if (!isNoFolder(error)) throw error
+    const still = await fs.stat(folder).catch(noFolderOrThrow)
+    return still?.kind === 'folder' ? null : GONE
   })
 
 /** A compiled model's folder, as the one asset it is: named by its folder, dated by its manifest. */
@@ -234,36 +240,28 @@ export async function listEntries(
   // the folders were found, so the result reads as a one-at-a-time walk would. A folder is told
   // for a model once its own entries are read, the compiler's `native/` among them, rather than
   // by a lookup of `native/` in every folder, refused in all but the models.
-  let level: { path: string; at: number }[] = [{ path: root, at: -1 }]
-  // The folder asked for is listed or fails, and read whole: only what the walk found under it may
-  // have gone, or be a model.
-  let children: (FileEntry[] | null)[] = [await fs.list(root)]
-  while (level.length > 0) {
+  // The folder asked for is read whole: only what the walk finds under it may be a model.
+  await walkLevels(fs, { path: root, at: -1 }, async level => {
     const manifests = await Promise.all(
-      level.map((folder, index) =>
-        groupModels && folder.at >= 0 && children[index]?.some(isNativeFolder)
+      level.map(({ folder, children }) =>
+        groupModels && folder.at >= 0 && children?.some(isNativeFolder)
           ? compileUnlessGone(fs, folder.path)
           : null,
       ),
     )
-    const next: typeof level = []
-    level.forEach((folder, index) => {
-      const inside = children[index]
+    const next: { path: string; at: number }[] = []
+    level.forEach(({ folder, children }, index) => {
       const manifest = manifests[index]
-      if (!inside || manifest === GONE) return void gone.add(folder.at)
+      if (!children || manifest === GONE) return void gone.add(folder.at)
       const own = out[folder.at]
       if (manifest && own) return void (out[folder.at] = modelEntry(own, manifest))
-      for (const entry of inside.filter(shown)) {
+      for (const entry of children.filter(shown)) {
         out.push(listed(entry))
         if (entry.kind === 'folder') next.push({ path: entry.path, at: out.length - 1 })
       }
     })
-    level = next
-    children = await listLevel(
-      fs,
-      level.map(folder => folder.path),
-    )
-  }
+    return next
+  })
   return gone.size ? out.filter((_, at) => !gone.has(at)) : out
 }
 

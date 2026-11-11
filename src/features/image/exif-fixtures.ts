@@ -1,3 +1,8 @@
+/** A JPEG's head as far as its frame (SOF0), 3 × 2: enough to be measured, not to be decoded. */
+export const JPEG_HEAD = Uint8Array.from([
+  0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, 0, 2, 0, 3, 3, 1, 2, 3, 4,
+])
+
 /**
  * An EXIF segment as a camera writes one: APP1, `Exif` and two zeros, a TIFF header in either byte
  * order, and its first directory holding one entry, the orientation, a SHORT.

@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { act, renderHook } from '@/testing/library-fixtures'
-import { foldTreeBranch, matchesAndAncestors, useSearchFolds } from './treeExpansion'
+import {
+  foldTreeBranch,
+  matchesAndAncestors,
+  useSearchFolds,
+  type TreeFolds,
+} from './treeExpansion'
 
 const nodes = [
   { id: 'parent', parentId: null },
@@ -48,26 +53,52 @@ describe('matchesAndAncestors', () => {
 describe('useSearchFolds', () => {
   const opened = new Set(['parent', 'child'])
   const byHand = new Set<string>()
+  /** What the tree was asked of its own folds. */
+  const asked: string[] = []
+  const folds: TreeFolds = {
+    open: ids => asked.push(`open ${ids.join()}`),
+    fold: id => asked.push(`fold ${id}`),
+    all: open => asked.push(`all ${open}`),
+  }
+  beforeEach(() => {
+    asked.length = 0
+  })
 
   // Each fold lands on the folds as they stand: one read at the render lost the first of two.
-  it('folds two branches the search opened in one batch, neither lost', () => {
-    const { result } = renderHook(() => useSearchFolds('leaf', opened, byHand))
+  it('folds two branches the search opened in one batch, in the view alone, neither lost', () => {
+    const { result } = renderHook(() => useSearchFolds('leaf', opened, byHand, folds))
 
     act(() => {
-      result.current.toggleOpened('parent')
-      result.current.toggleOpened('child')
+      result.current.toggle('parent')
+      result.current.toggle('child')
     })
 
     expect([...result.current.expandedIds]).toEqual([])
+    expect(asked).toEqual([])
   })
 
-  it('shuts every branch it opened, and shows them again', () => {
-    const { result } = renderHook(() => useSearchFolds('leaf', opened, byHand))
+  it('folds every branch, those the search opened too, and opens one again for a drop', () => {
+    const { result } = renderHook(() => useSearchFolds('leaf', opened, byHand, folds))
 
-    act(() => result.current.shutAll(true))
+    act(() => result.current.setAll(false))
     expect([...result.current.expandedIds]).toEqual([])
 
-    act(() => result.current.reopen(['child']))
+    act(() => result.current.open(['child']))
     expect([...result.current.expandedIds]).toEqual(['child'])
+    expect(asked).toEqual(['all false', 'open child'])
+  })
+
+  // An agent's fold, a pick revealing its row: the tree's own folds changed elsewhere.
+  it('shows a branch it opened as the tree’s own folds change it, wherever they change', () => {
+    const { result, rerender } = renderHook(
+      ({ own }: { own: ReadonlySet<string> }) => useSearchFolds('leaf', opened, own, folds),
+      { initialProps: { own: new Set(['parent']) } },
+    )
+
+    rerender({ own: new Set() })
+    expect([...result.current.expandedIds]).toEqual(['child'])
+
+    rerender({ own: new Set(['parent']) })
+    expect([...result.current.expandedIds]).toEqual(['parent', 'child'])
   })
 })

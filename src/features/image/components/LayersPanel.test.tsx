@@ -51,6 +51,14 @@ const names = () =>
   screen.getAllByRole('treeitem').map(row => within(row).getAllByText(/./)[0]?.textContent)
 
 /** A row of the open menu, by its words. */
+/** The list and its title row, as the panel draws them: the row's Fold all folds the list. */
+const PanelWithTitleRow = () => (
+  <>
+    <LayersPanelActions />
+    <LayersPanel />
+  </>
+)
+
 const menuRow = (label: string) =>
   within(screen.getByRole('menu')).getByText(label).closest('button')
 
@@ -232,6 +240,18 @@ describe('the search of the Layers panel', () => {
 
     expect(screen.queryAllByRole('treeitem')).toEqual([])
     expect(screen.queryByText(t('layers.noMatch'))).not.toBeNull()
+  })
+
+  // The title row's button reads and folds what the list draws, the groups the search opened too.
+  it('folds the groups it opened under Fold all', () => {
+    showPicture([background, group], 'bg')
+    render(<PanelWithTitleRow />)
+    search('encr')
+
+    fireEvent.click(screen.getByRole('button', { name: t('inspector.foldAll') }))
+
+    expect(names()).toEqual(['Visage'])
+    expect(lastInput('image.foldLayer')).toEqual({ path: PICTURE, all: true, collapsed: true })
   })
 })
 
@@ -550,17 +570,17 @@ describe('the Layers panel’s title row', () => {
     expect(container.childElementCount).toBe(0)
   })
 
-  // As every panel holding a tree: one button, its word following what there is to do.
+  // As every panel holding a tree: one button, its word following what the list draws open.
   it('folds every group while one is open, and unfolds them all once none is', () => {
     showPicture([background, groupLayer('g', 'Dossier', [paint])], 'bg')
-    const { unmount } = render(<LayersPanelActions />)
+    const { unmount } = render(<PanelWithTitleRow />)
 
     fireEvent.click(screen.getByRole('button', { name: t('inspector.foldAll') }))
     expect(lastInput('image.foldLayer')).toEqual({ path: PICTURE, all: true, collapsed: true })
     unmount()
 
     showPicture([background, { ...groupLayer('g', 'Dossier', [paint]), collapsed: true }], 'bg')
-    render(<LayersPanelActions />)
+    render(<PanelWithTitleRow />)
     fireEvent.click(screen.getByRole('button', { name: t('inspector.unfoldAll') }))
     expect(lastInput('image.foldLayer')).toEqual({ path: PICTURE, all: true, collapsed: false })
   })
@@ -568,7 +588,7 @@ describe('the Layers panel’s title row', () => {
   // Rule 9: greyed, its tooltip saying what folds, rather than doing nothing under a click.
   it('greys Fold all on a stack where nothing folds, and says what would', () => {
     showPicture([background, paint], 'paint')
-    render(<LayersPanelActions />)
+    render(<PanelWithTitleRow />)
 
     const fold = screen.getByRole('button', { name: t('inspector.unfoldAll') })
     expect(fold.getAttribute('aria-disabled')).toBe('true')

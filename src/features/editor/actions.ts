@@ -42,7 +42,7 @@ import {
   tabsHolding,
   useFrontDocument,
 } from '@/features/shell/documents'
-import { holdsUnsavedWork } from '@/features/shell/Document/closeTab'
+import { holdsUnsavedWork } from '@/features/document/documentKinds'
 import { closeTabs, KEPT, LeavingAnswer } from '@/features/shell/Document/unsavedDocuments'
 import { i18n } from '@/i18n/i18n'
 import { normalizePath } from '@/vfs/types'

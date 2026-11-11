@@ -1,3 +1,4 @@
+import { ownBytes } from '@shared/bytes'
 import type { RgbaImage } from '@shared/domain/png'
 
 /**
@@ -54,16 +55,13 @@ export const pngOf = (canvas: EncodedCanvas): Promise<Uint8Array<ArrayBuffer>> =
   encodePicture(canvas)
 
 /**
- * `image`'s pixels as a canvas takes them (`putImageData`), on the same bytes, never a copy — but
- * for pixels on a shared buffer, which a canvas refuses.
+ * `image`'s pixels as a canvas takes them (`putImageData`), on the same bytes when they fill a
+ * buffer of their own (`ownBytes`), as a decoded picture's do — a copy only off a shared buffer,
+ * which a canvas refuses, or a view into a larger one.
  */
 export function imageDataOf({ width, height, pixels }: RgbaImage): ImageData {
-  const { buffer, byteOffset, length } = pixels
-  const view =
-    buffer instanceof ArrayBuffer
-      ? new Uint8ClampedArray(buffer, byteOffset, length)
-      : pixels.slice()
-  return new ImageData(view, width, height)
+  const own = ownBytes(new Uint8Array(pixels.buffer, pixels.byteOffset, pixels.byteLength))
+  return new ImageData(new Uint8ClampedArray(own.buffer), width, height)
 }
 
 /** An off-screen canvas of `width` × `height` and its 2D context, transparent. */

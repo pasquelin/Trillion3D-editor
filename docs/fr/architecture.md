@@ -514,9 +514,9 @@ refusée aussi.
 Dans un `.gltf`, une adresse `data:` est remplacée là où elle est écrite, le reste du texte intact.
 `gltfMaterials` donne la table des cartes de chaque matériau, la source propre de la texture avant
 celle d'une extension ; les `uses` d'une image en sont le regroupement, et les Détails la prennent
-telle quelle. `character/modelSource.ts` lit les noms, les cartes et les images d'une source par ce
-même module, et `imageFacts` dit d'une image ce que les Détails et `model.listImages` en disent
-ensemble (format lu au besoin dans l'image à côté, chemin, refus). `features/image/modelPictures.ts`
+telle quelle. `character/modelSource.ts` lit les images d'une source par ce même module :
+`readImageFacts` dit d'une image ce que `model.listImages` en dit (ses octets, son format lu au
+besoin sur eux, ceux de l'image à côté compris, sa taille, son chemin, son refus). `features/image/modelPictures.ts`
 fait le lien avec le projet : `model.listImages` (rang, nom, format, taille, rangement, cartes qui
 la montrent, chemin à ouvrir, refus par genre — `compressed`, `unknown`, `unwritable` — et en mots),
 `modelFileOf` par `resolveModel`, la lecture (`imageFiles.ts` la prend par `pictureBytes`, sans
@@ -524,11 +524,11 @@ la montrent, chemin à ouvrir, refus par genre — `compressed`, `unknown`, `unw
 `asStored` remettant à 1 l'orientation EXIF d'un JPEG — le navigateur la suit en décodant, même
 avec `imageOrientation: 'none'` (Chrome 156), et le compilateur du moteur ne la suit pas : peinte
 tournée, elle était réécrite tournée sur le modèle. Les octets sont lus tels que le modèle les
-tient, sans copie (`imageBytesOf`) : sa taille et son format s'y lisent (`imageFacts`), la taille
-telle que rangée (`storedSizeOf`) ; seuls ceux que l'éditeur garde, décode ou peint sont mis ainsi
-(`keptImage`) — `asStored` copie le JPEG qu'il remet, sans jamais écrire les octets reçus, et une
-vue dans le binaire du modèle est copiée, qui le garderait entier en mémoire ; les onglets d'un
-même modèle relus ensemble le lisent une fois), et l'écriture : ⌘S aplatit dans le format du chemin (`flatten` en PNG,
+tient, sans copie (`imageBytesOf`) : sa taille et son format s'y lisent (`readImageFacts`), la
+taille telle que rangée (`storedSizeOf`) ; seuls ceux que l'éditeur ouvre sont mis ainsi
+(`readModelPicture`) — `asStored` copie le JPEG qu'il remet, sans jamais écrire les octets reçus,
+et une vue dans le binaire du modèle est copiée (`ownBytes`), qui le garderait entier en mémoire ;
+les onglets d'un même modèle relus ensemble le lisent une fois), et l'écriture : ⌘S aplatit dans le format du chemin (`flatten` en PNG,
 JPEG ou WebP à `LOSSY_QUALITY`, 90 %), refuse ce que le navigateur a encodé dans un autre format
 (`pictureKindOf`), puis `writeModelPicture` réécrit le fichier dans le tour de sa source
 (`inSourceTurn`, `sourceFile.ts`, la même clé pour une image, des matériaux, les notifies d'un
@@ -1627,10 +1627,11 @@ Une marche du projet faite pendant ce temps (`walkEntries`, sous les Référence
 modèles, la fenêtre de compilation ; `listEntries`, sous le Content Browser) laisse de côté un
 dossier qu'elle a trouvé et qui est parti avant d'être listé, avec ce qu'il tenait, plutôt que
 d'échouer toute : le pendant, pour un dossier, de `list` qui laisse un fichier parti entre sa liste
-et sa lecture (`listLevel`). Un dossier qui n'en est plus un se reconnaît à ce que chaque stockage
-dit : parti (`NotFoundError`, `isGone`, `goneOrThrow`), ou un fichier à sa place
-(`TypeMismatchError`, `isNoFolder`) ; le dossier demandé est listé à part, avant, ou la marche
-échoue, et le changement qui a pris l'autre fait relire.
+et sa lecture (`walkLevels`, la marche des deux). Un dossier qui n'en est plus un se reconnaît à ce
+que chaque stockage dit : parti (`NotFoundError`, `isGone`, `goneOrThrow`), ou un fichier à sa place
+(`TypeMismatchError`, `isNoFolder`, `noFolderOrThrow`) ; une lecture qui échoue dans un dossier
+encore là — une compilation récrite sous lui — le laisse dossier. Le dossier demandé est listé à
+part, avant, ou la marche échoue, et le changement qui a pris l'autre fait relire.
 Le lot est écrit d'abord dans `.index/pending-files.ndjson`, le journal d'ADS (`fileJournal.ts`) ;
 ADS l'écrit après son `rename`, l'éditeur avant, parce qu'un déplacement coupé en deux ne peut être
 fini que par qui sait où il allait : l'ouverture suivante le finit (`finishMoves`). `pathsChanged`

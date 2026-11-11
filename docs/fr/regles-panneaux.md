@@ -112,8 +112,9 @@ d'être écrit.
 - Barre d'options : suit la colonne d'outils quand elle passe sur deux colonnes, par la même mesure
   que la vue 3D (`useColumnWidth`, `besideColumn`), et passe à la ligne si la vue est étroite.
 - Calques : « Tout replier / Tout déplier » (`TreeFoldButton`) dans le titre, par
-  `image.foldLayer { all: true }` ; grisé quand rien ne se replie, sa bulle disant ce qui se replie
-  (règle 9, `refusal`). Les vignettes pixels et masque sont des `ToolButton`.
+  `image.foldLayer { all: true }`, son mot suivant ce que la liste montre ouvert, recherche comprise
+  (`useTreeFolds`, comme l'Outliner) ; grisé quand rien ne se replie, sa bulle disant ce qui se
+  replie (règle 9, `refusal`). Les vignettes pixels et masque sont des `ToolButton`.
 - Zoom et lecture « 512 × 512 px » : `ZoomBar` (sur `Toolbar`) et `CanvasReadout`, partagés par
   l'éditeur d'image et la visionneuse, sur une même ligne (le coin, le bord et la marge de la
   barre) ; chaque bouton du zoom a une bulle qui l'explique.

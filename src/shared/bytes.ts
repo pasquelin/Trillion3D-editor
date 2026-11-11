@@ -11,6 +11,18 @@ export function concatBytes(parts: readonly Uint8Array[]): Uint8Array {
   return out
 }
 
+/**
+ * `bytes` on an ArrayBuffer of their own: the same bytes when they fill one, else a copy — a view
+ * into a larger buffer would keep all of it in memory for as long as they live, and a shared one is
+ * refused where they go (a `Blob`, a canvas, a digest).
+ */
+export function ownBytes(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  const { buffer, byteOffset, byteLength } = bytes
+  return buffer instanceof ArrayBuffer && byteOffset === 0 && byteLength === buffer.byteLength
+    ? new Uint8Array(buffer)
+    : new Uint8Array(bytes)
+}
+
 /** The digest of `bytes` in hex: what tells two contents apart, or names one in a cache. */
 export async function hexDigest(
   bytes: Uint8Array<ArrayBuffer>,

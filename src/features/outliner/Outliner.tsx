@@ -1,5 +1,5 @@
 import { mdiCubeOutline, mdiFileTreeOutline } from '@mdi/js'
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { commandFor } from '@shared/domain/command'
 import { signatureOf } from '@shared/domain/shortcut'
@@ -14,7 +14,12 @@ import { VisibilityToggle } from '@/components/VisibilityToggle'
 import { act, actionNamed } from '@/core/actions/registry'
 import { LIST_ONLY, type CollectionState } from '@/helpers/collectionState'
 import { IS_MAC } from '@/helpers/platform'
-import { foldTreeBranch, matchesAndAncestors, useSearchFolds } from '@/helpers/treeExpansion'
+import {
+  foldTreeBranch,
+  matchesAndAncestors,
+  useSearchFolds,
+  type TreeFolds,
+} from '@/helpers/treeExpansion'
 import { takesKey } from '@/helpers/typing'
 import { useFoldOrder } from '@/hooks/useFoldOrder'
 import { usePointerMenu } from '@/hooks/usePointerMenu'
@@ -119,49 +124,34 @@ function OutlinerTree() {
     collection.search.trim() === '' &&
     !narrows(view) &&
     !modeNarrows
-  // A search opens the branches above its matches; one it opened folds in the view alone. What
-  // the tree draws is what every fold reads and changes: the jump, the drop, Collapse all.
-  const {
-    expandedIds: shownOpen,
-    toggleOpened,
-    reopen,
-    shutAll,
-  } = useSearchFolds(collection.search.trim(), opened, expandedIds)
-  const open = useCallback(
-    (ids: readonly string[]) => {
-      setExpandedIds(current => new Set([...current, ...ids]))
-      reopen(ids)
-    },
-    [reopen],
-  )
-  useSearchHighlight(holder, collection.search.trim(), language)
-  useOutlinerJump(holder, shownItems, shownOpen, open)
-
   const expandableIds = useMemo(() => {
     const parents = new Set(shownItems.flatMap(item => (item.parentId ? [item.parentId] : [])))
     return new Set(shownItems.filter(item => parents.has(item.id)).map(item => item.id))
   }, [shownItems])
+  // Folding a branch by hand folds what is open under it too (`foldTreeBranch`); Expand all opens
+  // the branches shown.
+  const ownFolds = useMemo<TreeFolds>(
+    () => ({
+      open: ids => setExpandedIds(current => new Set([...current, ...ids])),
+      fold: id => setExpandedIds(current => foldTreeBranch(items, current, id)),
+      all: open => setExpandedIds(open ? new Set(expandableIds) : new Set()),
+    }),
+    [items, expandableIds],
+  )
+  // A search opens the branches above its matches; one it opened folds in the view alone. What
+  // the tree draws is what every fold reads and changes: the jump, the drop, Collapse all.
+  const {
+    expandedIds: shownOpen,
+    toggle,
+    open,
+    setAll,
+  } = useSearchFolds(collection.search.trim(), opened, expandedIds, ownFolds)
+  useSearchHighlight(holder, collection.search.trim(), language)
+  useOutlinerJump(holder, shownItems, shownOpen, open)
+
   const anyExpanded = [...expandableIds].some(id => shownOpen.has(id))
   useEffect(() => useTreeFolds.getState().note('scene', anyExpanded), [anyExpanded])
-  useFoldOrder('scene', expandableIds, (ids, wanted) => {
-    setExpandedIds(wanted ? new Set(ids) : new Set())
-    shutAll(!wanted)
-  })
-
-  const toggle = useCallback(
-    (id: string) => {
-      if (toggleOpened(id)) return
-      setExpandedIds(current => {
-        const next = new Set(current)
-        if (!next.delete(id)) {
-          next.add(id)
-          return next
-        }
-        return foldTreeBranch(items, current, id)
-      })
-    },
-    [items, toggleOpened],
-  )
+  useFoldOrder('scene', null, (_, wanted) => setAll(wanted))
 
   /**
    * What the two halves of the drag share: where the batch aims, and opening what it lands in.

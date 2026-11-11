@@ -3,7 +3,7 @@ import { ROLE_MARKER } from '@shared/domain/folderRole'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { onDisk } from '@/project/fileOps'
-import { readText } from '@/vfs/types'
+import { readText, type FileEntry } from '@/vfs/types'
 import {
   browsableListing,
   freePath,
@@ -136,30 +136,59 @@ describe('a walk of the project while a folder moves', () => {
     await expect(listEntries(fs, 'Models/Hero', { recursive: true })).rejects.toThrow()
   })
 
+  // A file took both folders meanwhile: one is listed, the model's compile is read in the other.
   it('leaves out a folder a file now stands in for, its compile read or its listing', async () => {
     const files = memoryFileSystem({
       'Models/Hero/native/full/manifest.json': '{}',
       'Models/robot.glb': 'glb',
       'Props/Crate/a.glb': 'glb',
     })
-    // A file took both folders meanwhile: one listed, the model's compile read inside the other.
     const mismatch = () => new DOMException('A file is there', 'TypeMismatchError')
-    const inFile = (path: string) => path === 'Props/Crate' || path.startsWith('Models/Hero/')
+    const hero: FileEntry = {
+      path: 'Models/Hero',
+      name: 'Hero',
+      kind: 'file',
+      size: 4,
+      modified: 0,
+    }
     const fs = {
       ...files,
       list: async (dir: string) => {
-        if (inFile(dir)) throw mismatch()
+        if (dir === 'Props/Crate') throw mismatch()
         return files.list(dir)
       },
+      // Hero was listed a folder; read for its compile, it is a file.
       stat: async (path: string) => {
-        if (inFile(path)) throw mismatch()
-        return files.stat(path)
+        if (path.startsWith('Models/Hero/')) throw mismatch()
+        return path === 'Models/Hero' ? hero : files.stat(path)
       },
     }
 
     const all = await listEntries(fs, '', { recursive: true, groupModels: true })
 
     expect(all.map(entry => entry.path)).toEqual(['Models', 'Props', 'Models/robot.glb'])
+  })
+
+  // Only the folder itself gone takes it out: a compile rewritten under it is a change, read again.
+  it('keeps a folder still there whose compile fails to read inside it', async () => {
+    const files = memoryFileSystem({
+      'Models/Hero/native/full/manifest.json': '{}',
+      'Models/Hero/hero.glb': 'glb',
+    })
+    const fs = {
+      ...files,
+      stat: async (path: string) => {
+        if (path.startsWith('Models/Hero/native'))
+          throw new DOMException('Rewritten meanwhile', 'NotFoundError')
+        return files.stat(path)
+      },
+    }
+
+    const all = await listEntries(fs, '', { recursive: true, groupModels: true })
+
+    expect(all.map(entry => entry.path)).toEqual(
+      expect.arrayContaining(['Models/Hero', 'Models/Hero/hero.glb']),
+    )
   })
 })
 

@@ -8,7 +8,7 @@ import {
   type ActionResult,
   type ActionSource,
 } from '@/core/actions/registry'
-import { heldPaths } from '@/features/document/documentKinds'
+import { heldPaths, holdsUnsavedWork } from '@/features/document/documentKinds'
 import { i18n } from '@/i18n/i18n'
 import { keyedQueue } from '@/helpers/keyedQueue'
 import { writeLog } from '@/stores/editor'
@@ -25,7 +25,6 @@ import {
   discardDocument,
   failedSaid,
   failedSaveLine,
-  holdsUnsavedWork,
   saveDocument,
   SavesFailed,
   type SaidChoice,

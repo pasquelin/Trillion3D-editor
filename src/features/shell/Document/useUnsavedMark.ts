@@ -1,5 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react'
-import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
+import { DOCUMENT_KIND_SPECS, holdsUnsavedWork } from '@/features/document/documentKinds'
 import { documentIdParts } from '../documents'
 
 const FOLLOWS_NOTHING = (): void => undefined
@@ -20,9 +20,10 @@ export function useUnsavedMark(id: string): boolean {
     (listener: () => void) => spec?.dirty?.watch(listener) ?? FOLLOWS_NOTHING,
     [spec],
   )
+  const kind = parts?.kind ?? null
   const read = useCallback(() => {
     const file = path ?? spec?.held?.()[0] ?? null
-    return file !== null && spec?.dirty?.is(file) === true
-  }, [spec, path])
+    return kind !== null && file !== null && holdsUnsavedWork({ kind, path: file })
+  }, [kind, spec, path])
   return useSyncExternalStore(subscribe, read, read)
 }

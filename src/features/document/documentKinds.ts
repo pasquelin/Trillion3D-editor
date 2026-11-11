@@ -37,7 +37,12 @@ import { particleDocuments } from '@/features/particles/particleDocuments'
 import { stopPlay } from '@/features/play/play'
 import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
 import { skyboxDocuments } from '@/features/skybox/skyboxDocuments'
-import { DOCUMENT_KINDS, openDocument, type DocumentKind } from '@/features/shell/documents'
+import {
+  DOCUMENT_KINDS,
+  openDocument,
+  type DocumentKind,
+  type HeldDocument,
+} from '@/features/shell/documents'
 import { followAll } from '@/features/shell/frontVerbs'
 import { modelImageFile } from '@/model/modelImage'
 import { assetKindOf, isFloatPicture, isPaintedPicture, type AssetKind } from '@/model/project'
@@ -477,6 +482,10 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
 /** The project file a document of `kind` at `path` is held in: itself, unless its kind says another. */
 export const documentFileOf = (kind: DocumentKind, path: string): string =>
   DOCUMENT_KIND_SPECS[kind].fileOf?.(path) ?? path
+
+/** Whether a document holds work its file lacks, as its kind tells: what a close asks about. */
+export const holdsUnsavedWork = ({ kind, path }: HeldDocument): boolean =>
+  DOCUMENT_KIND_SPECS[kind].dirty?.is(path) === true
 
 /**
  * Whether a document is held in another file (an image a model carries): it has no file of its

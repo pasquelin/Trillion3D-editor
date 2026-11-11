@@ -122,29 +122,41 @@ export function goneOrThrow(error: unknown): null {
 export const isNoFolder = (error: unknown): boolean =>
   isGone(error) || (error instanceof DOMException && error.name === 'TypeMismatchError')
 
+/** `null` for a folder a walk found that is no longer one (`isNoFolder`); any other failure stays. */
+export function noFolderOrThrow(error: unknown): null {
+  if (isNoFolder(error)) return null
+  throw error
+}
+
+/** A folder of a depth of a walk, with what its listing held — null for one no longer there. */
+type Listed<F> = { folder: F; children: FileEntry[] | null }
+
 /**
- * One depth of a walk, its folders listed together rather than one after the other. A folder the
- * walk found that is no longer one when listed (`isNoFolder`) is null, left out of the walk rather
- * than failing it, as `list` leaves out a file gone between its listing and its read
- * (`goneOrThrow`): the change that took it has the walk read again. The folder a walk is asked for
- * is listed on its own, before: it is there, or the walk fails.
+ * `root` walked breadth first, each depth's folders listed together rather than one after the
+ * other: `visit` is handed a depth's folders with their listings, and answers those to list next.
+ * The folder asked for is listed or the walk fails; one the walk found that is no longer a folder
+ * when listed is null (`noFolderOrThrow`), left out rather than failing it all, as `list` leaves out
+ * a file gone between its listing and its read (`goneOrThrow`): the change that took it has the
+ * walk read again.
  */
-export const listLevel = (
+export async function walkLevels<F extends { path: string }>(
   fs: FileSystem,
-  folders: readonly string[],
-): Promise<(FileEntry[] | null)[]> =>
-  Promise.all(
-    folders.map(folder =>
-      fs.list(folder).catch((error: unknown) => {
-        if (isNoFolder(error)) return null
-        throw error
-      }),
-    ),
-  )
+  root: F,
+  visit: (level: readonly Listed<F>[]) => readonly F[] | Promise<readonly F[]>,
+): Promise<void> {
+  let level: readonly Listed<F>[] = [{ folder: root, children: await fs.list(root.path) }]
+  while (level.length > 0) {
+    const next = await visit(level)
+    const listed = await Promise.all(
+      next.map(folder => fs.list(folder.path).catch(noFolderOrThrow)),
+    )
+    level = next.map((folder, at) => ({ folder, children: listed[at] ?? null }))
+  }
+}
 
 /**
  * Every file and folder under `dir`, recursively, hidden ones included, by path; a folder gone
- * while it was walked left out, with what it held (`listLevel`).
+ * while it was walked left out, with what it held (`walkLevels`).
  */
 export async function walkEntries(
   fs: FileSystem,
@@ -153,21 +165,16 @@ export async function walkEntries(
 ): Promise<FileEntry[]> {
   const entries: FileEntry[] = []
   const gone = new Set<string>()
-  let level = [dir]
-  let listed: (FileEntry[] | null)[] = [await fs.list(dir)]
-  while (level.length > 0) {
-    const next: string[] = []
-    level.forEach((folder, at) => {
-      const children = listed[at]
-      if (!children) return void gone.add(folder)
-      for (const entry of children) {
-        entries.push(entry)
-        if (entry.kind === 'folder' && enters(entry)) next.push(entry.path)
+  await walkLevels<{ path: string }>(fs, { path: dir }, level =>
+    level.flatMap(({ folder, children }) => {
+      if (!children) {
+        gone.add(folder.path)
+        return []
       }
-    })
-    level = next
-    listed = await listLevel(fs, level)
-  }
+      entries.push(...children)
+      return children.filter(entry => entry.kind === 'folder' && enters(entry))
+    }),
+  )
   return entries.filter(entry => !gone.has(entry.path)).sort((a, b) => a.path.localeCompare(b.path))
 }
 

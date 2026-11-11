@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@/testing/library-fixtures'
+import { fireEvent, render, screen, tipOf, within } from '@/testing/library-fixtures'
 import { CANVAS_MAX_SCALE, CANVAS_MIN_SCALE } from '@/engines/canvas/viewport'
 import { i18n } from '@/i18n/i18n'
 import { CanvasReadout } from './CanvasReadout'
@@ -10,7 +10,6 @@ import { ZoomBar } from './ZoomBar'
 /** The shared corners of a canvas: the zoom bar and the readout across from it. French texts. */
 
 const t = (key: string) => i18n.t(key)
-const tipOf = (element: HTMLElement) => element.getAttribute('data-tooltip-content') ?? ''
 
 function bar(scale: number) {
   const onZoom = vi.fn()
