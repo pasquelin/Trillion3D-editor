@@ -129,8 +129,8 @@ describe('a styled layer', () => {
     expect(formats('jump')).toEqual(new Set(['bgra8unorm']))
     expect(formats('matte')).toEqual(new Set(['bgra8unorm']))
     const composite = stylePasses().find(pass => pass.name === 'composite')
-    // sRGB 128 is linear 0.2158.
-    expect(composite?.uniforms.uStroke).toEqual([0.21586050011389926, 0, 0, 1])
+    // sRGB 128 is linear 0.2158; the last digits of a power differ between Node versions.
+    expect(composite?.uniforms.uStroke).toEqual([expect.closeTo(0.2158605, 6), 0, 0, 1])
   })
 
   it('builds every pass as GLSL ES 3.00, and frees them all with the engine', async () => {
