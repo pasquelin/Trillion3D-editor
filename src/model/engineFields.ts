@@ -58,21 +58,6 @@ export const DEFAULT_LIGHTING_CHANNELS: Record<string, boolean> = {
 /** The engine's three channels, by its names (`LIGHTING_CHANNEL_NAMES`). */
 export const LIGHTING_CHANNELS = Object.keys(DEFAULT_LIGHTING_CHANNELS)
 
-/** An object's or a light's lighting channels, as the engine takes them. */
-type LightingChannels = { channel0: boolean; channel1: boolean; channel2: boolean }
-
-/** The lighting channels as the engine takes them, `{ channel0, channel1, channel2 }` each true or
- *  false; null for anything else. */
-export function lightingChannelsOf(value: unknown): LightingChannels | null {
-  if (!isPlainRecord(value) || Object.keys(value).length !== 3) return null
-  const { channel0, channel1, channel2 } = value
-  return typeof channel0 === 'boolean' &&
-    typeof channel1 === 'boolean' &&
-    typeof channel2 === 'boolean'
-    ? { channel0, channel1, channel2 }
-    : null
-}
-
 /** A body's damping when it sets none: the engine's rates, per second. */
 export const DAMPING_DEFAULTS = { linear: 0.01, angular: 0 }
 
