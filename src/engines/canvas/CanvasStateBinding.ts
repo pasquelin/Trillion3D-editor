@@ -192,6 +192,9 @@ export abstract class CanvasStateBinding {
   /** What a picture of bytes is laid through on a float picture's light (`drawTexture`). */
   protected readonly linearizing = linearPass()
 
+  /** What lays a caption's or a shape's light on a float picture, one per part (`lightUp`). */
+  protected readonly inks: Filter[] = []
+
   /** What `options` draws, read back straight through the engine's own pass (`straightPixels`). */
   protected readStraight(renderer: Renderer, options: ReadOptions): RgbaImage {
     return straightPixels(renderer, options, this.straightening)

@@ -293,7 +293,6 @@ export abstract class CanvasStructure extends CanvasPicking {
       const source = this.surfaces.get(from)
       if (!source) continue
       this.dropPending(to)
-      this.pendingSnapshots.delete(to)
       this.pendingPictures.set(to, {
         picture: copyOf(renderer, source.texture),
         claimed: source.fromDocument,
@@ -309,7 +308,6 @@ export abstract class CanvasStructure extends CanvasPicking {
   dropPictures(layerIds: readonly string[]): void {
     for (const key of layerIds.flatMap(id => [id, maskKey(id)])) {
       this.dropPending(key)
-      this.pendingSnapshots.delete(key)
       this.dropHeld(key)
     }
   }

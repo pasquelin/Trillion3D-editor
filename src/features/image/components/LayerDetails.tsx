@@ -143,7 +143,9 @@ export function LayerDetails({ path, state, layer }: LayerDetailsProps) {
 
       <LayerMaskSection path={path} layer={layer} />
 
-      {layer.kind === 'shape' && <LayerShapeSection path={path} layer={layer} />}
+      {layer.kind === 'shape' && (
+        <LayerShapeSection path={path} layer={layer} light={state.depth !== undefined} />
+      )}
 
       {layer.kind === 'adjustment' && (
         <AdjustmentSettings

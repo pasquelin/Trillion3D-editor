@@ -1,25 +1,26 @@
 import type { Point } from '../core/geometry'
 import type { CanvasTool } from './canvasTool'
-import {
-  layerById,
-  type CanvasState,
-  type Layer,
-  type Rect,
-  type Slice,
-  type Subpath,
-  type VectorPath,
-} from './canvasState'
-import { outlineOnPage } from './commands'
+import { type Rect, type Slice, type Subpath, type VectorPath } from './canvasState'
 import { CanvasFilters } from './CanvasFilters'
 import type { AnchorChrome, PathChrome, SliceChrome } from './CanvasOverlay'
 import { cropRect, keptInside, resizeCrop } from './crop'
 import { penCursor, resizeCursor, UPRIGHT } from './cursors'
 import { cornersOfRect, HANDLE_GRAB, hitTest } from './handles'
-import { penDrag, penMark, penPress, type PenKeys, type PenTarget } from './penEdits'
+import {
+  penDrag,
+  penMark,
+  penPress,
+  penTargetOf,
+  targetKey,
+  type PenAim,
+  type PenKeys,
+  type PenTarget,
+} from './penEdits'
 import { toDocument } from './viewport'
 import {
   cachedContours,
   hitPath,
+  holdsRef,
   namesAnchors,
   nearestAlong,
   type AnchorRef,
@@ -36,19 +37,12 @@ const SCREEN_STEP = 2
 const sameHit = (one: PathHit | null, other: PathHit | null): boolean =>
   JSON.stringify(one) === JSON.stringify(other)
 
-/**
- * What the pen edits, as it stands: which (`PenTarget`), the key its subpath under way and its
- * selected anchors are kept by, and its subpaths in the document's pixels.
- */
-type Edited = { target: PenTarget; key: string; subpaths: Subpath[] }
+/** What the pen edits (`PenAim`), and the key its open subpath and its selection are kept by. */
+type Edited = PenAim & { key: string }
 
 /** The anchor count of each subpath: what a selection of anchors was picked on. */
 const countsOf = (subpaths: readonly Subpath[]): string =>
   subpaths.map(subpath => subpath.anchors.length).join()
-
-/** Whether the pen may edit `layer`'s outline: a shape whose pixels and place are not locked. */
-const editsOutline = (layer: Layer | null): layer is Extract<Layer, { kind: 'shape' }> =>
-  layer?.kind === 'shape' && !layer.locked.pixels && !layer.locked.position
 
 const holds = (rect: Rect, point: Point): boolean =>
   point.x >= rect.x &&
@@ -120,35 +114,10 @@ export abstract class CanvasVectors extends CanvasFilters {
     return this.state?.paths.find(path => path.id === id) ?? null
   }
 
-  /**
-   * What the pen edits: the active vector path; with none, the active layer's outline when it is a
-   * shape the pen may edit (`editsOutline`) — as Photoshop's pen and direct selection edit a
-   * selected shape layer's path; else nothing, and its press starts a path.
-   */
+  /** What the pen edits (`penTargetOf`): the active path, else the active shape layer's outline. */
   private penTarget(): Edited | null {
-    const path = this.pathNamed(this.activePath)
-    if (path)
-      return { target: { kind: 'path', id: path.id }, key: path.id, subpaths: path.subpaths }
-    const state = this.state
-    const layer = state && layerById(state, state.activeLayerId)
-    if (!state || !editsOutline(layer)) return null
-    return {
-      target: { kind: 'shape', layerId: layer.id },
-      key: `shape:${layer.id}`,
-      subpaths: this.outlineShown(state, layer),
-    }
-  }
-
-  /** The last outline mapped onto the page, kept while the stack is the same object. */
-  private outlined: { layers: CanvasState['layers']; id: string; subpaths: Subpath[] } | null = null
-
-  /** A shape layer's outline in the document's pixels (`outlineOnPage`), mapped once a stack. */
-  private outlineShown(state: CanvasState, layer: Extract<Layer, { kind: 'shape' }>): Subpath[] {
-    const held = this.outlined
-    if (held?.layers === state.layers && held.id === layer.id) return held.subpaths
-    const subpaths = outlineOnPage(state, layer)
-    this.outlined = { layers: state.layers, id: layer.id, subpaths }
-    return subpaths
+    const aimed = this.state && penTargetOf(this.state, this.activePath)
+    return aimed && { ...aimed, key: targetKey(aimed.target) }
   }
 
   /** The subpath the pen goes on drawing on `edited`, while it is still there and open. */
@@ -174,8 +143,8 @@ export abstract class CanvasVectors extends CanvasFilters {
 
   /** A path the pen starts, held as the session's active one (`PathPort.create`). */
   private pathMade(): Edited {
-    const id = this.options.paths.create()
-    return { target: { kind: 'path', id }, key: id, subpaths: [] }
+    const target: PenTarget = { kind: 'path', id: this.options.paths.create() }
+    return { target, key: targetKey(target), subpaths: [] }
   }
 
   /** What the pen laid or pulled, written to what it edits as a step of the drag open. */
@@ -207,7 +176,9 @@ export abstract class CanvasVectors extends CanvasFilters {
     if (!changes && press.edit.kind === 'none') {
       this.penOpen =
         edited && press.open !== null ? { target: edited.key, subpath: press.open } : null
+      // ⌘ away from a shape's outline lets its anchors go too: Delete then deletes the layer.
       if (edited) this.pickAnchors(edited.key, press.subpaths, press.selected)
+      else this.penPicked = null
       this.overlay.invalidate()
       return
     }
@@ -396,7 +367,7 @@ export abstract class CanvasVectors extends CanvasFilters {
           at: { x: anchor.x, y: anchor.y },
           in: anchor.in,
           out: anchor.out,
-          picked: picked.some(one => one.subpath === at && one.index === index),
+          picked: holdsRef(picked, at, index),
         })
       })
     })

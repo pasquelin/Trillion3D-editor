@@ -13,6 +13,7 @@ import {
 } from '@/engines/canvas/shapeGeometry'
 import { ColorRow, NumberRow, ToggleRow } from '@/features/details/fields'
 import { MAX_PICTURE_SIDE } from '../imageFiles'
+import { IntensityRow } from './IntensityRow'
 
 /**
  * The paint of a shape layer, editable long after the drag that drew it — which is the whole point
@@ -20,9 +21,18 @@ import { MAX_PICTURE_SIDE } from '../imageFiles'
  *
  * A shape keeps a fill or a stroke, never neither: a layer nobody can see is a row with no way
  * back. Where one is the only paint left, its switch is greyed and says to tick the other first —
- * rather than the other appearing on its own, which is a change nobody asked for.
+ * rather than the other appearing on its own, which is a change nobody asked for. On a float
+ * picture (`light`), how far past white its paint shines too.
  */
-export function LayerShapeSection({ path, layer }: { path: string; layer: ShapeLayer }) {
+export function LayerShapeSection({
+  path,
+  layer,
+  light,
+}: {
+  path: string
+  layer: ShapeLayer
+  light: boolean
+}) {
   const { t } = useTranslation()
   const set = (paint: Record<string, unknown>) =>
     act('image.setShape', { path, layerId: layer.id, ...paint }, 'ui')
@@ -99,6 +109,13 @@ export function LayerShapeSection({ path, layer }: { path: string; layer: ShapeL
           step={1}
           scId="image.shapeSides"
           onChange={sides => set({ sides })}
+        />
+      )}
+      {light && (
+        <IntensityRow
+          value={layer.intensity}
+          scId="image.shapeIntensity"
+          onChange={intensity => set({ intensity })}
         />
       )}
     </PropertySection>

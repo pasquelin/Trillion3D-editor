@@ -279,7 +279,7 @@ export function exrFromHeightmap(
  * A picture of RGBA floats, top row first, each colour as the file is to store it (multiplied by
  * its alpha when it has one), as a zipped scanline file laid out as `layout` says —
  * as it was read, or afresh (`plainExrLayout`): blue, green, red in full floats, as a sky's export
- * writes it. A half is the nearest to each value (`DataView.setFloat16`), so a picture read from half
+ * writes it. A half is the nearest to each value (`halfBitsOf`), so a picture read from half
  * floats is written back to the very same bits; a grey channel is the colour's grey, the colour
  * itself where it is one. Its data window keeps its corner; it and the display window are kept as
  * read while the picture keeps its size, and follow it once cropped or resized.
@@ -333,8 +333,7 @@ const originWindows = (width: number, height: number) => {
 
 /** A sample as its channel's type writes it, at `at` of `view`. */
 function writeSample(view: DataView, at: number, pixelType: number, value: number): void {
-  // The nearest half, ties to even — what `halfTable` reads back for every half, bit for bit.
-  if (pixelType === HALF) view.setFloat16(at, value, true)
+  if (pixelType === HALF) view.setUint16(at, halfBitsOf(value), true)
   else if (pixelType === UINT)
     view.setUint32(at, Math.min(Math.max(Math.round(value) || 0, 0), 2 ** 32 - 1), true)
   else view.setFloat32(at, value, true)
@@ -769,6 +768,42 @@ function halfTable(): Float32Array {
   }
   halves = table
   return table
+}
+
+/** One float as the bits of a 32-bit one, read through a shared word. */
+const word = new DataView(new ArrayBuffer(4))
+
+/**
+ * The half float nearest `value`, as its sixteen bits, ties to even — the inverse of `halfTable`
+ * for every value a half holds, so half floats read then written come back bit for bit. Past the
+ * largest half (65504) is infinity, as a GPU writes it; a NaN stays one.
+ */
+function halfBitsOf(value: number): number {
+  word.setFloat32(0, value)
+  const bits = word.getUint32(0)
+  const sign = (bits >>> 16) & 0x8000
+  const exponent = (bits >>> 23) & 0xff
+  const fraction = bits & 0x7fffff
+  if (exponent === 0xff) return sign | 0x7c00 | (fraction ? 0x200 : 0)
+  // The exponent as a half's, biased by 15 rather than 127.
+  const biased = exponent - 127 + 15
+  if (biased >= 0x1f) return sign | 0x7c00
+  if (biased <= 0) {
+    // Below the smallest normal half: a subnormal, or nothing.
+    if (biased < -10) return sign
+    const mantissa = fraction | 0x800000
+    const shift = 14 - biased
+    const kept = mantissa >>> shift
+    const rest = mantissa & ((1 << shift) - 1)
+    const halfway = 1 << (shift - 1)
+    const rounded = rest > halfway || (rest === halfway && kept & 1) ? kept + 1 : kept
+    return sign | rounded
+  }
+  const kept = (biased << 10) | (fraction >>> 13)
+  const rest = fraction & 0x1fff
+  // Ties to even; a carry out of the fraction rightly moves the exponent up, to infinity at most.
+  const rounded = rest > 0x1000 || (rest === 0x1000 && kept & 1) ? kept + 1 : kept
+  return sign | rounded
 }
 
 function stringAt(bytes: Uint8Array, at: number): { text: string; next: number } {

@@ -18,7 +18,7 @@ export abstract class CanvasBrush extends CanvasViewport {
     selection: CanvasSelection,
   ): void
 
-  protected abstract dropPending(layerId: string): void
+  protected abstract dropPending(key: string): void
 
   /**
    * `draw` run over the document alone, as a file holds it — what a save, an export and a

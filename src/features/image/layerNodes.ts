@@ -10,6 +10,7 @@ import {
   type LayerStyleKind,
 } from '@/engines/canvas/canvasState'
 import { heldStyles } from '@/engines/canvas/layerStyles'
+import { matchesAndAncestors } from '@/helpers/treeExpansion'
 import type { PartPick } from '@/stores/canvasViews'
 
 /**
@@ -105,20 +106,10 @@ export function searchedLayers(
   language: string,
 ): SearchedLayers {
   const wanted = term.toLocaleLowerCase(language)
-  const byId = new Map(nodes.map(node => [node.id, node]))
-  const matched = new Set<string>()
-  const opened = new Set<string>()
-  for (const node of nodes) {
-    if (node.part || !node.layer.name.toLocaleLowerCase(language).includes(wanted)) continue
-    matched.add(node.id)
-    // Each group once: one already opened has every group above it opened too.
-    for (
-      let up = node.parentId;
-      up !== null && !opened.has(up);
-      up = byId.get(up)?.parentId ?? null
-    )
-      opened.add(up)
-  }
+  const { matched, above: opened } = matchesAndAncestors(
+    nodes,
+    node => !node.part && node.layer.name.toLocaleLowerCase(language).includes(wanted),
+  )
   const kept = (node: LayerNode) =>
     node.part ? matched.has(node.layer.id) : matched.has(node.id) || opened.has(node.id)
   return { nodes: nodes.filter(kept), opened }

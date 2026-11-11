@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { readMaterialX } from '@shared/domain/materialXFile'
 import { MaterialProperties, newFunction, newInstance, newMaterial } from './materialAsset'
-import { linkFrom, materialText, MTLX_EDITOR_KEY, pathFrom, readMaterialText } from './materialMtlx'
+import { linkFrom, pathFrom } from '@/vfs/types'
+import { materialText, MTLX_EDITOR_KEY, readMaterialText } from './materialMtlx'
 
 describe('a material file in MaterialX', () => {
   it('writes the standard part ADS writes and reads the editor’s state back whole', () => {

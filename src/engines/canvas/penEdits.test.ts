@@ -200,6 +200,14 @@ describe('the anchors the pen selects', () => {
     expect(pressed({ x: 0, y: 0 }, { ...META, shiftKey: true }).selected).toEqual([])
   })
 
+  // Taken out of the selection, the pressed anchor is not held: dragging on moved the others.
+  it('drags nothing after ⇧⌘ takes the pressed anchor out', () => {
+    const taken = pressed({ x: 100, y: 0 }, { ...META, shiftKey: true }, [at(0), at(1)])
+
+    expect(taken.selected).toEqual([at(0)])
+    expect(taken.edit).toEqual({ kind: 'none' })
+  })
+
   it('drags every selected anchor with ⌘ on one of them', () => {
     const taken = pressed({ x: 100, y: 0 }, META, [at(0), at(1)])
     expect(taken.selected).toEqual([at(0), at(1)])

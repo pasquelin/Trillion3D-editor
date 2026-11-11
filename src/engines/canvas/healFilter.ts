@@ -6,6 +6,7 @@ import { type Ending, weighedMain } from './gaussian'
 import { FRAGMENT_PRELUDE, PIXEL_HERE } from './shaderPrelude'
 import { REPLACING } from './strokeBlends'
 import { formatOf, isFloatFormat } from './surfaceFormat'
+import { unbind } from './unbind'
 import { frameOf, uniformsOf, unweigh, weigh, weighing } from './weighedPass'
 
 /**
@@ -523,8 +524,7 @@ function placePatch(
   }
   spot.placed.setSize(read.view.width, read.view.height)
   renderer.render({ container: spot.placed, target: read.view, clear: false })
-  // Let go of once drawn: a surface destroyed while a pass still holds it is one Pixi warns of.
-  for (const pass of passes) pass.resources.uSurface = Texture.WHITE.source
+  for (const pass of passes) unbind(pass, ['uSurface'])
 }
 
 /**
@@ -577,7 +577,7 @@ export function createHeal(spot: boolean): Heal {
     },
     release: () => {
       unweigh(filter)
-      filter.resources.uSource = Texture.WHITE.source
+      unbind(filter, ['uSource'])
     },
     destroy: () => {
       // Each node once, never its texture: what the sample shows is the engine's, the white pixel

@@ -194,7 +194,6 @@ describe('anchors by call, and by Delete', () => {
     await pathOf()
 
     await expect(act('image.removeAnchors')).rejects.toThrow(/No anchor of .* is selected/)
-    expect(refusalAt(SHEET, 'removeAnchors')).not.toBeNull()
     const deletion = IMAGE_KEYS['scene.delete']
     expect(deletion && 'aims' in deletion ? deletion.aims?.(SHEET) : null).toBe('image.removeLayer')
     await expect(
@@ -371,6 +370,13 @@ describe('what a path is for', () => {
     expect(layerById(stack(), layerId)).toMatchObject({ along: { offset: 9, side: 'below' } })
     await expect(act('image.setText', { layerId: 'layer-1', offset: 2 })).rejects.toThrow(
       /not a text layer/,
+    )
+  })
+
+  // A picture of bytes holds no light past white: refused as image.addText refuses it.
+  it('refuses an intensity along a path on a picture of bytes', async () => {
+    await expect(act('image.addTextOnPath', { text: 'Coin', intensity: 1 })).rejects.toThrow(
+      /holds bytes.*intensity/,
     )
   })
 

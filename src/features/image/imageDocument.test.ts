@@ -551,7 +551,7 @@ describe('a picture past the largest side', () => {
 
   beforeEach(() => fs.write(BIG, picture(2100, 50)))
   afterEach(() => {
-    for (const path of [BIG, COPY, 'Textures/Big-2048-2.png']) {
+    for (const path of [BIG, COPY, 'Textures/Big-2048 2.png']) {
       forgetCanvas(path)
       useCanvasViews.getState().forget(path)
     }
@@ -642,15 +642,15 @@ describe('a picture past the largest side', () => {
 
   it('takes the next name free when its reduced name, or the .ora beside it, is taken', async () => {
     await fs.write(COPY, picture(1, 1))
-    await fs.write('Textures/Big-2048-2.ora', picture(1, 1))
+    await fs.write('Textures/Big-2048 2.ora', picture(1, 1))
     await reducedAndPainted()
 
     expect(await runAction('image.save', { path: BIG }, 'mcp')).toMatchObject({
-      data: { path: 'Textures/Big-2048-3.png' },
+      data: { path: 'Textures/Big-2048 3.png' },
     })
     expect(await fs.read(COPY)).toEqual(picture(1, 1))
     expect(await fs.read(BIG)).toEqual(picture(2100, 50))
-    forgetCanvas('Textures/Big-2048-3.png')
+    forgetCanvas('Textures/Big-2048 3.png')
   })
 
   // The tab read it whole as an agent asked it reduced: both shared the first reading, and the

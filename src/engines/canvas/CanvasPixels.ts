@@ -301,11 +301,15 @@ export abstract class CanvasPixels extends CanvasBrush {
     kept.stencil.texture = Texture.EMPTY
   }
 
-  /** A picture held for a layer that never arrived, or that is being replaced by a newer one. */
-  protected dropPending(layerId: string): void {
-    const held = this.pendingPictures.get(layerId)
+  /**
+   * What is held for a surface that never arrived, or that something newer replaces: its picture
+   * and its saved pixels both — left, the older would be poured over the newer as it comes.
+   */
+  protected dropPending(key: string): void {
+    this.pendingSnapshots.delete(key)
+    const held = this.pendingPictures.get(key)
     if (!held) return
-    this.pendingPictures.delete(layerId)
+    this.pendingPictures.delete(key)
     held.picture.destroy(true)
   }
 

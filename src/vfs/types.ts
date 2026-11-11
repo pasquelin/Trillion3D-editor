@@ -62,6 +62,19 @@ export function projectPathOf(path: string): string | null {
   }
 }
 
+/** `../Images/rock.png` for `Images/rock.png` read from `Materials/`: how ADS names a picture. */
+export function linkFrom(folder: string, path: string): string {
+  const from = folder ? normalizePath(folder).split('/') : []
+  const to = normalizePath(path).split('/')
+  let shared = 0
+  while (shared < from.length && shared < to.length - 1 && from[shared] === to[shared]) shared++
+  return [...from.slice(shared).map(() => '..'), ...to.slice(shared)].join('/')
+}
+
+/** The project path a link written in `folder` names; `null` for one that climbs out of it. */
+export const pathFrom = (folder: string, link: string): string | null =>
+  projectPathOf(`${folder}/${link}`)
+
 // Unlike `parentOf` (shared/domain/folder): normalises first and answers '' at the root, not null.
 export const dirname = (path: string) => normalizePath(path).split('/').slice(0, -1).join('/')
 // Unlike `nameOf` (shared/domain/folder): normalises first, so `a/b/` is `b`, not ''.

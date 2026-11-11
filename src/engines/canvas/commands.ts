@@ -295,31 +295,20 @@ export function setLayerShape(
 /**
  * A shape layer's outline set anchor by anchor, given in the document's pixels (`outlineOf` reads
  * it so): written in the layer's own space — a live shape becoming a path shape, as Photoshop's
- * does once its anchors move — and laid from its box's corner again, with room for its stroke, as
- * a path made a shape is: an anchor pulled past that corner would fall off its surface. The
- * layer's place takes up the shift, so nothing moves on the page. One id for a drag's steps.
+ * does once its anchors move (`outlined`). One id for a drag's steps.
  */
-export function setShapeOutline(id: string, outline: readonly Subpath[]): Command<CanvasState> {
-  let previous: ShapeLayer | null = null
+export const setShapeOutline = (id: string, outline: readonly Subpath[]): Command<CanvasState> =>
+  remap(`layer:outline:${id}`, id, (layer, state) =>
+    layer.kind === 'shape' ? outlined(state, layer, outline) : layer,
+  )
 
-  return {
-    id: `layer:outline:${id}`,
-    apply: state => ({
-      ...state,
-      layers: mapLayers(state.layers, layer => {
-        if (layer.id !== id || layer.kind !== 'shape') return layer
-        previous ??= layer
-        return outlined(state, layer, outline)
-      }),
-    }),
-    revert: state => ({
-      ...state,
-      layers: mapLayers(state.layers, layer => (layer.id === id && previous ? previous : layer)),
-    }),
-  }
-}
-
-/** `layer` with `outline` (document pixels) as its path, laid from its box's corner. */
+/**
+ * `layer` with `outline` (document pixels) as its path, laid from its box's corner again, with room
+ * for its stroke, as a path made a shape is: an anchor pulled past that corner would fall off its
+ * surface. The layer's place takes up the shift, so nothing moves on the page — but for a linked
+ * mask, placed by that same place while its pixels stay: it would slide off the shape, so the
+ * outline keeps the layer's own corner then, as Photoshop leaves a shape's mask where it is.
+ */
 function outlined(state: CanvasState, layer: ShapeLayer, outline: readonly Subpath[]): ShapeLayer {
   const back = invert(placementOf(state, layer))
   // Crushed onto a line, the layer has no space to write the outline in.
@@ -327,13 +316,17 @@ function outlined(state: CanvasState, layer: ShapeLayer, outline: readonly Subpa
   const local = mapSubpaths(outline, point => applyTo(back, point))
   const bounds = contourBounds(contoursOf(local))
   const margin = Math.max(1, layer.stroke?.width ?? 0)
-  const corner = bounds ? { x: bounds.x - margin, y: bounds.y - margin } : { x: 0, y: 0 }
+  const far = bounds
+    ? { x: bounds.x + bounds.width + margin, y: bounds.y + bounds.height + margin }
+    : { x: 0, y: 0 }
+  const corner =
+    bounds && !layer.mask?.linked ? { x: bounds.x - margin, y: bounds.y - margin } : { x: 0, y: 0 }
   const shift = vectorBy(layerMatrix(layer.transform, state), corner)
   return {
     ...layer,
     shape: 'path',
     from: { x: 0, y: 0 },
-    to: bounds ? { x: bounds.width + margin * 2, y: bounds.height + margin * 2 } : { x: 0, y: 0 },
+    to: { x: far.x - corner.x, y: far.y - corner.y },
     subpaths: mapSubpaths(local, point => ({ x: point.x - corner.x, y: point.y - corner.y })),
     transform: {
       ...layer.transform,
@@ -388,11 +381,11 @@ function patch(
   return remap(commandId, id, layer => ({ ...layer, ...fields }))
 }
 
-/** A layer changed by `change`, reverted by putting the old one back. */
+/** A layer changed by `change`, handed the stack it is in; reverted by putting the old one back. */
 function remap(
   commandId: string,
   id: string,
-  change: (layer: Layer) => Layer,
+  change: (layer: Layer, state: CanvasState) => Layer,
 ): Command<CanvasState> {
   let previous: Layer | null = null
 
@@ -400,7 +393,7 @@ function remap(
     id: commandId,
     apply: state => {
       previous = allLayers(state.layers).find(layer => layer.id === id) ?? null
-      return mapLayer(state, id, change)
+      return mapLayer(state, id, layer => change(layer, state))
     },
     revert: state => (previous ? mapLayer(state, id, () => previous ?? undefined) : state),
   }

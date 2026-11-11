@@ -1,5 +1,6 @@
 import { Geometry, Mesh, type RenderTexture, Shader, Texture, type Renderer } from 'pixi.js'
 import { TextureSpares } from './textureSpares'
+import { unbind } from './unbind'
 
 /**
  * What runs the canvas's own GPU passes on one renderer — the layer styles' (`stylePasses.ts`) and
@@ -160,8 +161,7 @@ export class MeshPasses<Name extends string> {
     for (const key of textures) resources[key] = (input.textures[key] ?? Texture.WHITE).source
     mesh.scale.set(target.width, target.height)
     this.renderer.render({ container: mesh, target, clear: true })
-    // Let go of what it read: a texture still bound here would be destroyed under the shader.
-    for (const key of textures) resources[key] = Texture.WHITE.source
+    unbind(shader, textures)
   }
 
   dispose(): void {

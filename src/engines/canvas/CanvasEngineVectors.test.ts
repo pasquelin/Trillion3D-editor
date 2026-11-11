@@ -286,6 +286,11 @@ describe('the pen', () => {
       target: { kind: 'shape', layerId: 'box' },
       anchors: [{ subpath: 0, index: 2 }],
     })
+
+    // ⌘ away from the outline lets its anchors go, as it lets a path go: Delete deletes the layer.
+    pressWith(harness.host, 400, 400, { metaKey: true })
+    release(400, 400)
+    expect(harness.engine.penSelection()).toBeNull()
   })
 
   it('starts a path, not a subpath of the shape, on a press away from its outline', async () => {

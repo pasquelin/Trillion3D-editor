@@ -34,6 +34,12 @@ import { ImageDetails } from './ImageDetails'
 
 const t = (key: string) => i18n.t(key)
 
+/** What every tooltip drawn says: a row's sentence sits on its name, not on its control. */
+const tips = () =>
+  [...document.querySelectorAll('[data-tooltip-content]')].map(one =>
+    one.getAttribute('data-tooltip-content'),
+  )
+
 const background = pixelLayer('bg', 'Fond', WHITE)
 const paint = pixelLayer('paint', 'Peinture')
 
@@ -353,6 +359,19 @@ describe('a shape layer', () => {
       layerId: 's',
       stroke: { color: '#000000', width: 2 },
     })
+  })
+
+  // In stops, as an HDR colour picker sets it: a picture of bytes holds no light past white.
+  it('sets how far past white its paint shines, on a float picture only', () => {
+    show([background, shape('s', {})], 's')
+    expect(field('image.shapeIntensity')).toBeNull()
+
+    const lit = { ...shape('s', {}), intensity: 1 }
+    act(() => showPicture([background, lit], 's', { depth: 'float' }))
+    expect(control('image.shapeIntensity')).toHaveProperty('value', '1')
+    expect(tips()).toContain(t('imageDetails.intensityHint'))
+    type('image.shapeIntensity', '2.5')
+    expect(lastInput('image.setShape')).toEqual({ path: PICTURE, layerId: 's', intensity: 2.5 })
   })
 
   it('sets a stroke’s colour and width as one stroke', () => {

@@ -15,12 +15,15 @@
  */
 import type { Point } from '../core/geometry'
 import type { Subpath } from './canvasLayers'
+import { layerById, type CanvasState, type Layer, type ShapeLayer } from './canvasState'
+import { outlineOnPage } from './commands'
 import { constrainedTo } from './shapeGeometry'
 import {
   appended,
   closedAt,
   cornerAt,
   cornered,
+  holdsRef,
   movedAnchors,
   pulled,
   splitAt,
@@ -36,6 +39,35 @@ export type PenKeys = { shiftKey: boolean; altKey: boolean; metaKey: boolean }
 
 /** What the pen edits: a vector path of the picture, or a shape layer's outline (`outlineOf`). */
 export type PenTarget = { kind: 'path'; id: string } | { kind: 'shape'; layerId: string }
+
+/** What the pen edits as it stands: which, and its subpaths in the document's pixels. */
+export type PenAim = { target: PenTarget; subpaths: Subpath[] }
+
+/** What names a target, the same for the same one: what a selection or a subpath is held by. */
+export const targetKey = (target: PenTarget): string =>
+  target.kind === 'path' ? target.id : `shape:${target.layerId}`
+
+/** Whether the pen may edit `layer`'s outline: a shape whose pixels and place are not locked. */
+const editsOutline = (layer: Layer | null): layer is ShapeLayer =>
+  layer?.kind === 'shape' && !layer.locked.pixels && !layer.locked.position
+
+/** Each stack's active shape outline on the page, mapped once: the pen asks at every move. */
+const OUTLINES = new WeakMap<CanvasState, Subpath[]>()
+
+/**
+ * What the pen edits in `state`: the active vector path, `activePathId`; with none, the active
+ * layer's outline when it is a shape the pen may edit (`editsOutline`) — as Photoshop's pen and
+ * direct selection edit a selected shape layer's path; else nothing, and a press starts a path.
+ */
+export function penTargetOf(state: CanvasState, activePathId: string | null): PenAim | null {
+  const path = state.paths.find(one => one.id === activePathId)
+  if (path) return { target: { kind: 'path', id: path.id }, subpaths: path.subpaths }
+  const layer = layerById(state, state.activeLayerId)
+  if (!editsOutline(layer)) return null
+  const subpaths = OUTLINES.get(state) ?? outlineOnPage(state, layer)
+  OUTLINES.set(state, subpaths)
+  return { target: { kind: 'shape', layerId: layer.id }, subpaths }
+}
 
 /** What the drag after a press does to the path. */
 export type PenEdit =
@@ -73,17 +105,17 @@ const resumed = (subpaths: Subpath[], at: number): PenPress => ({
   selected: [{ subpath: at, index: (subpaths[at]?.anchors.length ?? 1) - 1 }],
 })
 
-const sameRef = (one: AnchorRef, other: AnchorRef): boolean =>
-  one.subpath === other.subpath && one.index === other.index
-
 /**
  * What ⌘ on anchor `hit` leaves selected, `selected` the anchors selected before: ⇧ adds it, or
  * takes it out; without, it alone — unless it is selected already, which keeps them all for its drag.
  */
 function pickedWith(selected: readonly AnchorRef[], hit: AnchorRef, adding: boolean): AnchorRef[] {
   const ref = { subpath: hit.subpath, index: hit.index }
-  const held = selected.some(one => sameRef(one, ref))
-  if (adding) return held ? selected.filter(one => !sameRef(one, ref)) : [...selected, ref]
+  const held = holdsRef(selected, ref.subpath, ref.index)
+  if (adding)
+    return held
+      ? selected.filter(one => !holdsRef([ref], one.subpath, one.index))
+      : [...selected, ref]
   return held ? [...selected] : [ref]
 }
 
@@ -105,7 +137,10 @@ export function penPress(
       return { subpaths, edit: { ...hit, breaking: keys.altKey }, open, selected: [...selected] }
     if (hit?.kind === 'anchor') {
       const picked = pickedWith(selected, hit, keys.shiftKey)
-      return { subpaths, edit: { kind: 'anchors', picked }, open, selected: picked }
+      // ⇧ taking the anchor out only deselects it: the drag moves nothing it did not press on.
+      const dropped = !holdsRef(picked, hit.subpath, hit.index)
+      const edit: PenEdit = dropped ? { kind: 'none' } : { kind: 'anchors', picked }
+      return { subpaths, edit, open, selected: picked }
     }
     // ⌘ on nothing lets go of the subpath under way, as it deselects the path in Photoshop.
     return { subpaths, edit: { kind: 'none' }, open: null, selected: [] }

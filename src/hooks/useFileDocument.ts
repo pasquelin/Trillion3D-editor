@@ -10,7 +10,8 @@ type FileDocumentPort<T> = {
   /** The family this file is held in — the store its actions edit too. */
   documents: FileDocuments<T>
   /**
-   * The tab kind, the domain of the actions ⌘Z and ⇧⌘Z run while this tab is in front: `<kind>.undo`, `<kind>.redo`. ⌘S is `DOCUMENT_KIND_SPECS`'.
+   * The tab kind, the domain of the actions ⌘Z and ⇧⌘Z run while this tab is in front:
+   * `<kind>.undo`, `<kind>.redo`. ⌘S is `DOCUMENT_KIND_SPECS`'.
    */
   kind: DocumentKind
   /** The three sentences a file document says about itself, already translated. */

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { fireEvent, render, screen } from '@/testing/library-fixtures'
+import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { i18n } from '@/i18n/i18n'
 import { pixelLayer, TEXT_RANGE, textLayer, WHITE } from '@/engines/canvas/canvasState'
 import { useCanvasViews } from '@/stores/canvasViews'
@@ -20,6 +20,12 @@ import { TextPanel } from './TextPanel'
 /** The Text panel over the armed caption of the picture in front. Expected texts are French. */
 
 const t = (key: string) => i18n.t(key)
+
+/** What every tooltip drawn says: a row's sentence sits on its name, not on its control. */
+const tips = () =>
+  [...document.querySelectorAll('[data-tooltip-content]')].map(one =>
+    one.getAttribute('data-tooltip-content'),
+  )
 
 const background = pixelLayer('bg', 'Fond', WHITE)
 const point = textLayer('point', 'Bonjour', { x: 10, y: 20 })
@@ -80,6 +86,19 @@ describe('the Text panel', () => {
       layerId: 'point',
       color: '#ff8800',
     })
+  })
+
+  // In stops, as an HDR colour picker sets it: a picture of bytes holds no light past white.
+  it('sets how far past white its words shine, on a float picture only', () => {
+    showPicture([background, point], 'point')
+    render(<TextPanel />)
+    expect(field('text.intensity')).toBeNull()
+
+    act(() => showPicture([background, point], 'point', { depth: 'half' }))
+    expect(control('text.intensity')).toHaveProperty('value', '0')
+    expect(tips()).toContain(t('imageDetails.intensityHint'))
+    fireEvent.change(control('text.intensity'), { target: { value: '-2' } })
+    expect(lastInput('image.setText')).toEqual({ path: PICTURE, layerId: 'point', intensity: -2 })
   })
 
   it('holds the leading and the tracking to the range image.setText takes', () => {

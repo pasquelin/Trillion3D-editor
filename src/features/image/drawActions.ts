@@ -88,8 +88,11 @@ const INTENSITY = z
     'On a float picture (.hdr, .exr): its colours’ light times 2^intensity, in stops — above 0, light past white, as a sun or a neon sign. Default 0, the colour as its swatch shows',
   )
 
-/** Refuses an intensity on a picture of bytes, whose white is the most light it holds. */
-function needLight(path: string, intensity: number | undefined): void {
+/**
+ * Refuses an intensity on a picture of bytes, whose white is the most light it holds: every call
+ * that sets a caption's or a shape's (`TEXT_STYLE`, `image.addShape`, `image.setShape`).
+ */
+export function needLight(path: string, intensity: number | undefined): void {
   if (intensity === undefined || intensity === 0 || stackOf(path).depth) return
   throw new Error(
     `${path} holds bytes, white the most light it shows: intensity is for a float picture (.hdr, .exr)`,

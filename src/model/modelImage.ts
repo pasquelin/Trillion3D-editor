@@ -1,8 +1,7 @@
 import type { PictureEncoding } from '@/helpers/pictureEncoding'
 import { uploadMimeTypeOf } from '@shared/domain/assetMime'
 import { PICTURE_MIMES } from '@shared/domain/pictureKind'
-import { basename, dirname } from '@/vfs/types'
-import { pathFrom } from './materialMtlx'
+import { basename, dirname, pathFrom } from '@/vfs/types'
 
 /**
  * An image a glTF model carries — in its `.glb`'s binary, in a data address of its `.gltf`, or in a

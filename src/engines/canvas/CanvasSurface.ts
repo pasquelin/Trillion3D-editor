@@ -131,6 +131,7 @@ export abstract class CanvasSurface extends CanvasEditing {
     this.disposeStrokes()
     this.straightening.destroy()
     this.linearizing.destroy()
+    for (const pass of this.inks.splice(0)) pass.destroy()
     // Its sprites draw surfaces, which are not theirs to free.
     this.cutting?.holder.destroy({ children: true, texture: false, textureSource: false })
     this.cutting = null

@@ -41,6 +41,14 @@ export function inkPass(
   })
 }
 
+/** `pass` (`inkPass`) aimed at a flat ink's light: kept for what is drawn again and again. */
+export function aimInk(pass: Filter, light: readonly number[]): void {
+  const uniforms = pass.resources.inkUniforms?.uniforms
+  if (!uniforms) return
+  uniforms.uFrom = [...light]
+  uniforms.uTo = [...light]
+}
+
 /**
  * Bytes in sRGB — a picture placed, a layer's PNG — laid on a float picture's light: each colour
  * taken out of its alpha, decoded to linear light as the view encodes it back (`viewTransform`),

@@ -19,9 +19,8 @@ import {
 import { STUDIO_METADATA_KEY } from '@shared/domain/studioMetadata'
 import { isRecord, readBoolean, readNumber, readPositive, readString } from '@shared/guards'
 import { parsedJson } from '@shared/text'
-import { dirname, extname } from '@/vfs/types'
+import { dirname, extname, linkFrom, pathFrom } from '@/vfs/types'
 import { Color } from './level'
-import { linkFrom, pathFrom } from './materialMtlx'
 import { assetKindOf, SKYBOX_EXTENSION } from './project'
 
 /**
