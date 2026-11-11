@@ -51,7 +51,7 @@ import {
 } from './compileStore'
 import type { BrowserCompilation, CompiledNodeList } from 'trillion3d'
 import { compilerOnly, followEvents } from '@shared/compilerOutput'
-import { inBatches, partition } from '@shared/collections'
+import { inBatches, partition, withoutNulls } from '@shared/collections'
 import { isPlainRecord, messageOf } from '@shared/guards'
 import { settledWithin } from '@/helpers/settledWithin'
 import { bridgeCompiler, pageBlock } from './compileAvailability'
@@ -127,7 +127,7 @@ const JobOptions = z.record(z.string(), JsonValue)
 /** The options a job is sent: those the model leaves out (null) dropped. The HLOD goes as it is
  *  written: the compiler reads the simple form itself. */
 const sentOptions = (options: Record<string, JsonValue>): Record<string, JsonValue> =>
-  Object.fromEntries(Object.entries(options).filter(([, value]) => value !== null))
+  withoutNulls(options)
 
 type CompileRequest = {
   source: string

@@ -22,7 +22,7 @@ import { modelModeKeeps } from './viewportToolFacts'
  * The level document a tab edits: the scene for its own tab and its sequences', a model's or a
  * pawn's for its tab; null for any other tab, which leaves the one edited as it is.
  */
-function levelDocumentOfTab(id: string | null): string | null {
+export function levelDocumentOfTab(id: string | null): string | null {
   const parts = documentIdParts(id)
   if (parts?.kind === 'level' || parts?.kind === 'levelSequence') return SCENE_DOCUMENT
   if (!parts?.path) return null

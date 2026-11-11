@@ -1,5 +1,5 @@
 /** The keys with a task under way (`during`), and whether one has (`has`). */
-export type KeyedRuns = {
+type KeyedRuns = {
   has: (key: string) => boolean
   during: <T>(key: string, task: () => Promise<T>) => Promise<T>
 }

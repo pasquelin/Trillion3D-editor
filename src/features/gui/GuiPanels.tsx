@@ -14,28 +14,31 @@ import {
   SequenceDetails,
   useSequenceDetails,
 } from '@/features/sequencer/components/SequenceDetails'
-import { useFrontPath } from '@/features/shell/documents'
+import { documentIdParts, useFrontDocument, useFrontPath } from '@/features/shell/documents'
 import { ImageDetails } from '@/features/image/components/ImageDetails'
 import { useFrontPicture } from '@/features/image/components/frontPicture'
 import { Outliner } from '@/features/outliner/Outliner'
 import { OutlinerActions } from '@/features/outliner/OutlinerActions'
 import { useEditorStore } from '@/stores/editor'
-import { documentIn, modelDocumentKey, pawnDocumentKey, useLevelStore } from '@/stores/level'
+import { documentIn, useLevelStore } from '@/stores/level'
 import { MotionDetails } from '@/features/character/components/MotionDetails'
 import { SCENE_DOCUMENT_SAID } from '@/features/document/SceneDocumentTab'
 import type { SceneDocument } from '@/features/document/sceneDocument'
+import { levelDocumentOfTab } from '@/features/viewport/frontDocument'
 import { GuiDetails } from './GuiDetails'
 import { GuiOutliner } from './GuiOutliner'
 
-/** The kind of the model's or pawn's tab in front whose scene is not open yet — read still —, so
- *  the panels show nothing of the scene behind it; null otherwise. */
+/** The kind of the tab in front whose file opens as a scene not open yet — read still —, so the
+ *  panels show nothing of the scene behind it; null otherwise. */
 function useSceneWaiting(): SceneDocument['kind'] | null {
-  const model = useFrontPath('model')
-  const pawn = useFrontPath('pawn')
-  return useLevelStore(state => {
-    if (model !== null && documentIn(state, modelDocumentKey(model)) === null) return 'model'
-    return pawn !== null && documentIn(state, pawnDocumentKey(pawn)) === null ? 'pawn' : null
-  })
+  const front = useFrontDocument(state => state.id)
+  const kind = documentIdParts(front)?.kind
+  // The tab's level document as the viewport edits it (`levelDocumentOfTab`).
+  const key = levelDocumentOfTab(front)
+  const waits = kind === 'model' || kind === 'pawn'
+  return useLevelStore(state =>
+    waits && key !== null && documentIn(state, key) === null ? kind : null,
+  )
 }
 
 /**

@@ -46,10 +46,7 @@ export function writeObjectFields(
       name === 'lightingChannels' && !isMaterial(target)
         ? () => writeChannels(target, value)
         : () => byName.set(target, name, value)
-    const before = refused.length
     writeOrNote(write, name, refused)
-    // Taken: a refusal of it said before is said again the next time (`warnRefused`).
-    if (refused.length === before) said.get(target)?.delete(name)
   }
   return refused
 }
@@ -70,7 +67,9 @@ export function writePassFields(pass: EffectPass, values: Record<string, JsonVal
   for (const [field, value] of Object.entries(values)) {
     if (value === null) continue
     const current = record[field]
-    if (!(field in record)) refused.push(`${field}: not a field of this effect pass`)
+    // A method is a member, not a field: assigning it would break the pass.
+    if (!(field in record) || typeof current === 'function')
+      refused.push(`${field}: not a field of this effect pass`)
     else if (isColor(current))
       // `as`: a colour of the post's JSON — text, a number or channels —, which `set` checks.
       writeOrNote(() => current.set(value as ColorInput), field, refused)
@@ -79,29 +78,26 @@ export function writePassFields(pass: EffectPass, values: Record<string, JsonVal
   return refused
 }
 
-/** The fields said refused on each engine object (`warnRefused`), until a write of one is taken;
- *  let go with the object. */
+/** The fields each engine object's last write refused (`warnRefused`); let go with the object. */
 const said = new WeakMap<object, Set<string>>()
 
 /** The field a refusal names, `<field>: <why>`: what it is told once by. */
 export const fieldOf = (reason: string): string => reason.slice(0, reason.indexOf(':'))
 
 /**
- * Says in the console each of `reasons` the engine refused `of` (named `who`), once per field
- * while it stays refused: a slider's every step rewrites them all, each with the value it gave,
- * and the writers of one object write different fields. A field written since (`writeObjectFields`)
- * is said again; another object — a rebuild, a play session's — too.
+ * Says in the console each of `reasons` the engine refused in a write of `of` (named `who`), once
+ * per field while each write refuses it again: a slider's every step rewrites them all, each with
+ * the value it gave. One taken in between is said again; on another object — a rebuild, a play
+ * session's — too. Every write of an object says what it refused, nothing included.
  */
 export function warnRefused(of: object, who: string, reasons: readonly string[]): void {
-  if (reasons.length === 0) return
-  const before = said.get(of) ?? new Set<string>()
-  for (const reason of reasons) {
-    const field = fieldOf(reason)
-    if (before.has(field)) continue
-    console.warn(`[trillion3d-editor] ${who}: ${reason}`)
-    before.add(field)
-  }
-  said.set(of, before)
+  // Nothing refused, the usual case: no memory to keep.
+  if (reasons.length === 0) return void said.delete(of)
+  const before = said.get(of)
+  const now = new Set(reasons.map(fieldOf))
+  for (const reason of reasons)
+    if (!before?.has(fieldOf(reason))) console.warn(`[trillion3d-editor] ${who}: ${reason}`)
+  said.set(of, now)
 }
 
 /**

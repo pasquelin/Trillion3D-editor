@@ -1,3 +1,4 @@
+import type { EffectPass } from 'trillion3d'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createActor } from '@/model/factory'
 import { LightType, MATERIAL_KINDS } from '@/model/level'
@@ -5,7 +6,12 @@ import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine } from '@/testing/engine-fixtures'
 import { ownOf } from './actors'
 import { applyValues, buildActor } from './build'
-import { applyLightFields, applyMaterialFields, writeObjectFields } from './objectFields'
+import {
+  applyLightFields,
+  applyMaterialFields,
+  writeObjectFields,
+  writePassFields,
+} from './objectFields'
 
 const standard = () => testEngine.material.meshStandard({})
 
@@ -93,6 +99,13 @@ describe('the fields a fresh actor writes', () => {
     },
   )
 
+  it("writes a light actor's engine fields over its values", () => {
+    const actor = createActor('light', { light: 'point' })
+    const lit = { ...actor, engine: { light: { intensity: 5 } } }
+    const object = buildActor(testEngine, lit, NO_ASSETS, { editor: true })
+    expect(Reflect.get(object, 'intensity')).toBe(5)
+  })
+
   it('says a refusal once while each write brings it back, on that object only', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const actor = createActor('mesh', { shape: 'box' })
@@ -145,5 +158,16 @@ describe('the lighting channels', () => {
     const refused = writeObjectFields(light, { lightingChannels: { channel0: 1 } })
     expect(refused).toHaveLength(1)
     expect(refused[0]).toMatch(/^lightingChannels: /)
+  })
+})
+
+describe('the fields of an effect pass', () => {
+  it('refuse a member that is a method, and write the others', () => {
+    const dispose = () => undefined
+    const pass = { strength: 1, dispose }
+    // `as`: a stand-in holding a field and a method, as a pass does.
+    const refused = writePassFields(pass as unknown as EffectPass, { strength: 2, dispose: 1 })
+    expect(refused).toEqual(['dispose: not a field of this effect pass'])
+    expect(pass).toEqual({ strength: 2, dispose })
   })
 })

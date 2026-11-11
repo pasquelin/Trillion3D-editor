@@ -1059,8 +1059,8 @@ function hiddenOf(schema: EngineSchema, actor: Actor, target: EngineTarget) {
   return (name: string) => ignored === undefined || name in ignored || table.has(name)
 }
 
-/** The engine classes an actor of `kind` may hold fields of: a mesh's object, material and body
- *  (kept for when its physics makes it one), a light. */
+/** The engine classes an actor of `kind` may hold fields of: a mesh's object, material, body and
+ *  wheels (kept for when its physics makes it one), a light. */
 export function targetsOfKind(kind: Actor['kind']): EngineTarget[] {
   if (kind === 'mesh') return ['object', 'material', 'physics', 'vehicle']
   return kind === 'light' ? ['light'] : []
