@@ -71,7 +71,10 @@ describe('a float picture written or read off the page’s thread', () => {
     const first = run(encoding(), [])
     const second = run(encoding(), [])
     await vi.waitFor(() => expect(workers[0]?.sent).toHaveLength(2))
-    workers[0]?.onerror?.(new ErrorEvent('error', { message: 'out of memory' }))
+    // `as`: Node 22, the CI's, has no ErrorEvent, and the pool reads only its message.
+    workers[0]?.onerror?.(
+      Object.assign(new Event('error'), { message: 'out of memory' }) as ErrorEvent,
+    )
 
     await expect(first).rejects.toThrow(/out of memory/)
     await expect(second).rejects.toThrow(/out of memory/)
