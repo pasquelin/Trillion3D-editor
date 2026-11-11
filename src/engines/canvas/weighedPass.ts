@@ -2,6 +2,7 @@ import { type Filter, Texture } from 'pixi.js'
 import type { Point } from '../core/geometry'
 import type { Finish } from './gaussian'
 import { PIXEL_HERE } from './shaderPrelude'
+import { unbind } from './unbind'
 
 /**
  * The last pass of a dab that reworks what it covers in place — the blur's, the sharpen's, the
@@ -114,15 +115,8 @@ export type Weight = {
   read: { texture: Texture; x: number; y: number } | null
 }
 
-/**
- * Lets go of the textures `last` was aimed at (`weigh`) once its dab is drawn: a texture destroyed
- * while a pass still holds it — a tip let go, what a dab read grown into a larger one — is one Pixi
- * warns of, its bind group still listening to it.
- */
-export function unweigh(last: Filter): void {
-  last.resources.uTip = Texture.WHITE.source
-  if (last.resources.uOld) last.resources.uOld = Texture.WHITE.source
-}
+/** Lets go of the textures `last` was aimed at (`weigh`) once its dab is drawn (`unbind`). */
+export const unweigh = (last: Filter): void => unbind(last, ['uTip', 'uOld'])
 
 /** Aims `last` — the pass that ends with `weighed` — at a dab. */
 export function weigh(last: Filter, { tip, corner, strength, read }: Weight): void {

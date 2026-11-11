@@ -1,7 +1,8 @@
-import { defaultFilterVert, Filter, Sprite, Texture } from 'pixi.js'
+import { defaultFilterVert, Filter, Sprite, type Texture } from 'pixi.js'
 import type { RasterSelection } from './canvasSelection'
 import { FRAGMENT_PRELUDE, PIXEL_HERE } from './shaderPrelude'
 import { textureOfPixels } from './surfaceFormat'
+import { unbind } from './unbind'
 
 /**
  * A soft selection as the GPU reads it: a texture of its cells, white, each cell's share its
@@ -51,11 +52,7 @@ void main(void) {
 }
 `
 
-/**
- * The soft cut's pass, how it is pointed at a write's scratch textures, and how it lets go of them
- * once it is drawn: a scratch texture grown into a larger one while the pass still held it is one
- * Pixi warns of.
- */
+/** The soft cut's pass, how it is aimed at a write's scratch textures, and let go of them. */
 export type SoftCutPass = {
   filter: Filter
   aim: (before: Texture, cut: Texture) => void
@@ -83,9 +80,6 @@ export function createSoftCut(before: Texture, cut: Texture): SoftCutPass {
     sizes.uCutSize.set([over.width, over.height])
   }
   aim(before, cut)
-  const release = (): void => {
-    filter.resources.uBefore = Texture.WHITE.source
-    filter.resources.uCut = Texture.WHITE.source
-  }
+  const release = (): void => unbind(filter, ['uBefore', 'uCut'])
   return { filter, aim, release }
 }

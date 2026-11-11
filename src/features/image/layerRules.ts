@@ -108,7 +108,6 @@ type LayerRefusal =
   | 'styleMissing'
   | 'noPath'
   | 'noSubpath'
-  | 'noAnchors'
   | 'pathOpen'
   | 'pathPoint'
   | 'noSlice'
@@ -172,7 +171,6 @@ export const REFUSAL_KEYS: Record<LayerRefusal, string> = {
   styleMissing: 'layers.styleMissing',
   noPath: 'imageMenu.needs.path',
   noSubpath: 'imageMenu.needs.subpath',
-  noAnchors: 'imageMenu.needs.anchors',
   pathOpen: 'imageMenu.needs.pathInside',
   pathPoint: 'imageMenu.needs.pathSegment',
   noSlice: 'imageMenu.needs.slice',
@@ -284,8 +282,6 @@ export function refusalText(refusal: LayerRefusal, layer: Layer | readonly Layer
       'No vector path is active: draw one with the pen (image.setTool pen), make one (image.addPath), or choose one (image.selectPath; image.get lists paths)',
     noSubpath:
       'The pen draws no subpath in this picture’s tab: there is none to end — a path is made whole by call (image.addPath, image.setPath)',
-    noAnchors:
-      'The pen has no anchor selected in this picture’s tab: select some with it (⌘-click), or name them (image.removeAnchors anchors)',
     pathOpen:
       'The path encloses nothing: it needs a subpath of three anchors at least — a closed one, or an open one its fill closes',
     pathPoint: 'The path has no segment: it needs a subpath of two anchors at least',
@@ -864,11 +860,8 @@ const PICTURE_OPERATIONS = {
     action: 'image.strokePath',
     rule: held => pathRefusal(activePath(held.path, held.state), 'segment') ?? landingRule()(held),
   },
-  // The anchors the pen selected in the tab (Delete), which only the hand holds.
-  removeAnchors: {
-    action: 'image.removeAnchors',
-    rule: ({ path }) => (canvasHost(path)?.penSelection() ? null : 'noAnchors'),
-  },
+  // The anchors the pen selected in the tab: Delete aims here only while there are (`deletionOf`).
+  removeAnchors: { action: 'image.removeAnchors' },
   // The subpath the pen draws in the tab, which only the hand holds.
   endSubpath: {
     action: 'image.endSubpath',

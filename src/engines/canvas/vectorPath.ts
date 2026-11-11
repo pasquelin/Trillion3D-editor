@@ -294,7 +294,8 @@ export function withoutAnchor(subpaths: readonly Subpath[], at: number, index: n
 /** One anchor of a path: its subpath, and its place in it. */
 export type AnchorRef = { subpath: number; index: number }
 
-const holdsRef = (refs: readonly AnchorRef[], subpath: number, index: number): boolean =>
+/** Whether `refs` names anchor `index` of subpath `subpath`. */
+export const holdsRef = (refs: readonly AnchorRef[], subpath: number, index: number): boolean =>
   refs.some(ref => ref.subpath === subpath && ref.index === index)
 
 /**
@@ -397,7 +398,7 @@ export function pulled(
 }
 
 /** An anchor moved by `dx`, `dy` with both its handles, its curves following it. */
-export function shifted(anchor: PathAnchor, dx: number, dy: number): PathAnchor {
+function shifted(anchor: PathAnchor, dx: number, dy: number): PathAnchor {
   const move = (point: Point | null): Point | null => point && { x: point.x + dx, y: point.y + dy }
   return {
     ...anchor,

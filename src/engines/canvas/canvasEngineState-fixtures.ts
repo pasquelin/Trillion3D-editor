@@ -112,6 +112,11 @@ const gpu: {
     clear: boolean
     /** A style pass's shader: its fragment, and its uniforms and textures as they stood then. */
     shader: { fragment: string; resources: Record<string, unknown> } | null
+    /**
+     * The uniform groups of each pass hung on the root and its children, as they stood then — a
+     * pass kept and aimed again holds another's afterwards.
+     */
+    hung: Record<string, Record<string, unknown>>[]
   }[]
   /** Every rectangle a sheet drew, in order — the box a fill or a mask was laid over. */
   stamps: Rect[]

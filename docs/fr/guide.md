@@ -501,7 +501,7 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   `.ktx2` ou une `.hdr` restent dans la visionneuse. Une image a 2048 pixels de côté au plus : une
   plus grande s'ouvre sur un message qui dit sa taille et un bouton **Réduire à 2048 px**, qui
   l'ouvre réduite, ses proportions gardées. Son fichier n'est jamais écrit : le premier ⌘S crée à
-  côté une nouvelle image, `Mur-2048.png` pour `Mur.png` (`Mur-2048-2.png` si ce nom ou son `.ora`
+  côté une nouvelle image, `Mur-2048.png` pour `Mur.png` (`Mur-2048 2.png` si ce nom ou son `.ora`
   est pris ; un `.hdr` ou un `.exr` dans son format ; l'image d'un modèle à côté du modèle, le
   modèle laissé tel quel), avec son propre `.ora` si elle a des calques. L'onglet passe à ce
   fichier, le journal dit où et pourquoi, et ce qui utilisait l'original l'utilise toujours ; en
@@ -566,12 +566,14 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
     segment ajoute un point, sur un point le supprime, sur le dernier point d'un sous-tracé ouvert
     reprend le tracé de là ; ⌥ sur un point en fait un angle (un glissement en tire de nouvelles
     poignées), ⌥ sur une poignée la tire seule, ⌘ sélectionne un point (⇧⌘ en ajoute un ou
-    l'enlève) et le déplace avec les autres points sélectionnés et leurs poignées, ou tire une
-    poignée. Le point qu'on vient de poser et ceux qu'on a sélectionnés sont pleins ; Suppr les
+    l'enlève, sans rien déplacer) et le déplace avec les autres points sélectionnés et leurs
+    poignées, ou tire une poignée ; ⌘ dans le vide les désélectionne. Le point qu'on vient de poser
+    et ceux qu'on a sélectionnés sont pleins ; Suppr les
     supprime en un pas d'annulation, leurs voisins rejoints, un sous-tracé resté sans segment avec
     eux. Sans tracé actif, la plume montre et modifie le contour du calque de forme actif : ses
     points se déplacent, s'ajoutent et se suppriment de même, et une forme simple (rectangle,
-    ellipse…) devient alors une forme de tracé ; un clic loin du contour commence un tracé. Le
+    ellipse…) devient alors une forme de tracé, son masque lié restant où il est ; un clic loin du
+    contour commence un tracé. Le
     curseur de la plume dit ce que fera le clic (* commencer, + ajouter, − supprimer,
     ○ fermer, / reprendre, ^ convertir). Le tracé actif reste affiché sous les autres outils, ses points et
     poignées sous la plume ; la barre d'options règle le pinceau dont on le trace ;
@@ -856,7 +858,10 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   recadrage, taille, rotation, texte, formes, styles de calque et calques travaillent en
   flottants ; une couleur choisie est posée en lumière linéaire, si bien qu'elle s'affiche telle
   quelle à une exposition de 0 (les couleurs les plus sombres, sous 1/255 une fois linéaires,
-  donnent du noir), et une image ordinaire placée dessus garde les couleurs qu'elle montre.
+  donnent du noir), et une image ordinaire placée dessus garde les couleurs qu'elle montre. Un
+  texte (panneau Texte) et une forme (Détails › Forme) y ont une **Intensité** en IL, de -10 à 10 :
+  leur lumière multipliée par 2 à chaque cran, au-delà du blanc au-dessus de 0, comme un soleil
+  ou un néon ; une image en octets ne montre pas ce champ.
   Ce qui lit des tons entre 0 et 1 couperait la lumière au-delà de 1 et est grisé, la bulle disant
   pourquoi : les réglages Niveaux, Courbes, Inverser, Postériser, Seuil, Teinte/Saturation et Noir
   et blanc ; les filtres autres que les flous, la mosaïque et le décalage ; les modes de fusion

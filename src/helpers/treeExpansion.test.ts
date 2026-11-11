@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { foldTreeBranch } from './treeExpansion'
+import { foldTreeBranch, matchesAndAncestors } from './treeExpansion'
 
 const nodes = [
   { id: 'parent', parentId: null },
@@ -24,5 +24,21 @@ describe('foldTreeBranch', () => {
       { id: 'Models/Hero', parentId: 'Models' },
     ]
     expect(foldTreeBranch(project, new Set(['', 'Models', 'Models/Hero']), '')).toEqual(new Set())
+  })
+})
+
+describe('matchesAndAncestors', () => {
+  it('keeps each match and every node above it, never one beside nor below', () => {
+    const { matched, above } = matchesAndAncestors(nodes, node => node.id === 'leaf')
+
+    expect(matched).toEqual(new Set(['leaf']))
+    expect(above).toEqual(new Set(['child', 'parent']))
+  })
+
+  it('keeps a match without what it holds, and nothing above a root', () => {
+    expect(matchesAndAncestors(nodes, node => node.id === 'parent')).toEqual({
+      matched: new Set(['parent']),
+      above: new Set(),
+    })
   })
 })

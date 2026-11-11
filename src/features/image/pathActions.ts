@@ -19,7 +19,7 @@ import {
   type Subpath,
   type TextLayer,
 } from '@/engines/canvas/canvasState'
-import type { PenTarget } from '@/engines/canvas/penEdits'
+import { penTargetOf, targetKey, type PenAim } from '@/engines/canvas/penEdits'
 import { pathSelection, SELECTION_MODES, combineSelections } from '@/engines/canvas/selectionOps'
 import { MAX_REFINE, refineSelection } from '@/engines/canvas/selectionRefine'
 import { antiAliasedSelection } from '@/engines/canvas/wand'
@@ -57,7 +57,7 @@ import {
   withPath,
 } from './actionSupport'
 import { captionAlong, numberedName } from './components/layerWords'
-import { TEXT_STYLE, textChanges } from './drawActions'
+import { needLight, TEXT_STYLE, textChanges } from './drawActions'
 import { canvasHost, type CanvasHost } from './canvasHosts'
 import { cleared, pathRefusal, throwRefusal } from './layerRules'
 import { selected } from './selectionActions'
@@ -138,7 +138,7 @@ const OUTLINE_OF = LAYER_ID.describe(
 )
 
 /** What a call edits the anchors of: a vector path, or a shape layer's outline on the page. */
-type Aimed = { target: PenTarget; name: string; subpaths: Subpath[] }
+type Aimed = PenAim & { name: string }
 
 /** A shape layer whose outline a call may edit: named, a shape, its pixels and place unlocked. */
 function outlineLayer(path: string, layerId: string): ShapeLayer {
@@ -155,7 +155,8 @@ function outlineLayer(path: string, layerId: string): ShapeLayer {
 
 /**
  * What the anchors a call names are anchors of: the shape layer `layerId`, the path `pathId`; with
- * neither, what the pen edits — the active path, else the active layer when it is a shape.
+ * neither, what the pen edits (`penTargetOf`) — the active path, else the active shape layer, a
+ * locked one refused with its reason.
  */
 function aimedAt(path: string, pathId: string | undefined, layerId: string | undefined): Aimed {
   const state = stackOf(path)
@@ -166,22 +167,19 @@ function aimedAt(path: string, pathId: string | undefined, layerId: string | und
   })
   if (layerId !== undefined) return shapeOf(outlineLayer(path, layerId))
   const active = layerById(state, state.activeLayerId)
-  const pathless =
-    pathId === undefined && !activeOf(useCanvasViews.getState(), path, 'paths', state)
-  if (pathless && active?.kind === 'shape') return shapeOf(outlineLayer(path, active.id))
+  const pen = penTargetOf(state, activeOf(useCanvasViews.getState(), path, 'paths', state))
+  // The pen's shape — or the active shape its rule turns down, which `outlineLayer` says why of.
+  if (pathId === undefined && active?.kind === 'shape' && pen?.target.kind !== 'path')
+    return shapeOf(outlineLayer(path, active.id))
   const held = entryOf('paths', path, pathId)
   return { target: { kind: 'path', id: held.id }, name: held.name, subpaths: held.subpaths }
 }
 
-const sameTarget = (one: PenTarget, other: PenTarget): boolean =>
-  one.kind === 'path'
-    ? other.kind === 'path' && one.id === other.id
-    : other.kind === 'shape' && one.layerId === other.layerId
-
 /** The anchors a call names, or those the pen has selected on what it aims at; each one there. */
 function anchorsOf(path: string, aimed: Aimed, given: AnchorRef[] | undefined): AnchorRef[] {
   const picked = canvasHost(path)?.penSelection()
-  const anchors = given ?? (picked && sameTarget(picked.target, aimed.target) ? picked.anchors : [])
+  const held = picked && targetKey(picked.target) === targetKey(aimed.target)
+  const anchors = given ?? (held ? picked.anchors : [])
   if (anchors.length === 0)
     throw new Error(
       `No anchor of ${aimed.name} is selected: select some with the pen (⌘-click, ⇧⌘-click to add), or name them (anchors)`,
@@ -485,6 +483,7 @@ export const PATH_ACTIONS: ActionDef[] = [
       ...style
     }) => {
       const edit = await editing(path)
+      needLight(edit.at(), style.intensity)
       const held = entryOf('paths', edit.at(), pathId)
       const run = held.subpaths[subpath]
       if (!run || run.anchors.length < 2)

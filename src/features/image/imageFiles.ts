@@ -143,17 +143,12 @@ const pictureStanding = () =>
 
 /**
  * Where the first save of a picture read reduced lands, never over its file: beside it, under its
- * name and the largest side — `Wall-2048.png`, then `Wall-2048-2.png`… when one stands there or at
- * its `.ora` (`pictureStanding`); a model's image beside its model, named after both.
+ * name and the largest side — `Wall-2048.png`, then `Wall-2048 2.png`… as every copy is numbered
+ * (`freePicture`); a model's image beside its model, named after both.
  */
-async function freeReduced(path: string, extension: string): Promise<string> {
+function freeReduced(path: string, extension: string): Promise<string> {
   const { folder, stem } = madeBeside(path)
-  const named = `${stem}-${MAX_PICTURE_SIDE}`
-  const standing = pictureStanding()
-  for (let count = 1; ; count += 1) {
-    const place = joinPath(folder, `${count === 1 ? named : `${named}-${count}`}${extension}`)
-    if (!(await standing(place))) return place
-  }
+  return freePicture(joinPath(folder, `${stem}-${MAX_PICTURE_SIDE}${extension}`))
 }
 
 /**

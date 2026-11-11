@@ -11,6 +11,7 @@ import {
   renameLayer,
   selectLayer,
   setLayerBlend,
+  setLayerMask,
   setLayerStyles,
   setLayerOpacity,
   setLayerVisible,
@@ -700,5 +701,26 @@ describe('setShapeOutline', () => {
   it('gives the live shape back on its undo', () => {
     const command = setShapeOutline('box', outlineOnPage(state, shape(state)))
     expect(shape(command.revert(command.apply(state)))).toEqual(box)
+  })
+
+  // Placed by the layer's place, its pixels never moving: a rebased outline slid it off the shape.
+  it('keeps the layer’s place under a linked mask, the outline where it was drawn', () => {
+    const masked = setLayerMask('box', { enabled: true, linked: true }).apply(state)
+    const pulled = movedAnchors(
+      outlineOnPage(masked, shape(masked)),
+      [{ subpath: 0, index: 2 }],
+      6,
+      4,
+    )
+
+    const after = setShapeOutline('box', pulled).apply(masked)
+
+    const outlined = shape(after)
+    expect(outlined).toMatchObject({
+      shape: 'path',
+      transform: { x: 10, y: 20 },
+      to: { x: 47, y: 25 },
+    })
+    expect(outlineOnPage(after, outlined)).toEqual(pulled)
   })
 })
