@@ -40,16 +40,6 @@ l'éditeur compris ; l'historique est dans git.
   5. l'`implementationHash` du module publié à chaque commit, ou le `.wasm` en artefact.
 - **Statut** : ouvert.
 
-## Chargement par zones d'une scène
-
-- **Constat** : une scène compilée en monde (`.t3dworld`) charge ses cellules autour de la caméra
-  seule ; il manque d'autres sources, une distance de chargement par grille et des événements par
-  cellule.
-- **À ajouter au moteur** : d'autres sources de diffusion que la caméra (le joueur), une distance de
-  chargement par grille, et un événement par cellule chargée ou libérée, que l'éditeur et les
-  scripts suivent.
-- **Statut** : en cours.
-
 ## HLOD d'une scène : un acteur changé après la construction
 
 - **Constat** : un acteur changé après la construction ne peut être ni caché ni remplacé dans les
