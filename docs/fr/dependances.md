@@ -12,6 +12,7 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
 | Parties du ciel     | `src/model/skyDrawn.ts`, lignes dans `src/features/details/skyRows.ts`   |
 | Champs de Détails   | `src/features/details/engineCategories.ts`, phrases dans `fieldNeeds.ts` |
 | Champs partagés     | `src/components/fieldDisabled.ts`                                        |
+| Bras ressort        | `src/features/details/PawnPartSections.tsx` (`WAITS`)                    |
 | Broches de matière  | `src/features/material/outputWait.ts`                                    |
 | Barre de magnétisme | `src/components/GreyedGroup.tsx`, gris dans `snap/snapBarWaits.ts`       |
 
@@ -32,6 +33,8 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
   démarrage automatique.
 - **Interfaces :** actif et curseur sans action ; largeur et hauteur selon l'alignement du parent ;
   trait, arrondi, opacité, ajustement, teinte ; valeur et pas ; écart et répartition.
+- **Bras ressort :** les réglages d'un retard tant que ce retard est éteint ; le pas de temps max
+  tant que les sous-pas sont décochés (`PawnPartSections.tsx`).
 - **Personnage :** échelle, reciblage, pose, profils, animation ; matériau sans place dans une source glTF, opacité hors mélange, seuil hors découpe (`materialFieldsOf`).
 - **Feuillage :** sans modèle, verrouillé, caché ; procédural ; couches ; herbe.
 - **Couche de paysage :** verrouillée ou cachée ; dispersion ; retouche, hauteurs, placement.
