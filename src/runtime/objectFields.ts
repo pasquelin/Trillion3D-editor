@@ -164,9 +164,11 @@ function namedOf(held: unknown, wrote: unknown): unknown {
 /**
  * Writes a post's fields on an effect pass, a structured setting through its member once its shape
  * is checked (`throughMember`, `checkShape`), any other by name: one refused, or no field of the
- * pass, is said and nothing of it written; one null or absent is left as it is. `before` holds what
- * each field written held, read as it is written back — a structured setting's fields the post
- * named alone (`namedOf`) —: what the post gives back when it leaves, none it refused or left.
+ * pass, is said and nothing of it written; one null or absent is left as it is.
+ *
+ * `before` is what the post gives back when it leaves: what each field it wrote held, read as it
+ * is written back, of a structured setting the fields the post named alone (`namedOf`). A field
+ * refused or left as it is has nothing there.
  */
 export function writePassFields(
   pass: EffectPass,
