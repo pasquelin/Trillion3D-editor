@@ -4,7 +4,7 @@ import { sameValues } from '@/helpers/objects'
 import { inBatches } from '@shared/collections'
 import { gameModeFrom, gameModeOf, LIFTED_FIELDS, valueIn, withoutSame } from '@/model/gameMode'
 import { upgradedScene } from '@/model/levelUpgrade'
-import { LEVEL_VERSION, LevelSettings } from '@/model/level'
+import { laidAsPawns, LEVEL_VERSION, LevelSettings } from '@/model/level'
 import type { Project } from '@/model/project'
 import { readJson, writeJson, type FileSystem } from '@/vfs/types'
 import { sayPartsLost, scenePathsIn, settlementStopped, withGame } from './gameSettlement'
@@ -30,8 +30,8 @@ type Scene = {
  * what it played (true whatever the project says), then the manifest takes its game mode, then
  * each scene drops what the project now says. A folder refusing a write opens as it stands, and
  * the next opening tries again. Only those fields are written: whatever else a file holds stays.
- * Answers too the scenes whose file it lifted from an earlier version (`lifted`): written at this
- * one, they are still laid as before pawns (`settlePawns`).
+ * Answers too the scenes whose file it lifted from a version laid before pawns (`lifted`,
+ * `laidAsPawns`): written at this one, they are still laid as before pawns (`settlePawns`).
  */
 export async function settleGameMode(
   fs: FileSystem,
@@ -42,7 +42,7 @@ export async function settleGameMode(
   try {
     const scenes = await scenesOf(fs)
     const lifted = scenes
-      .filter(scene => !isRecord(scene.file) || scene.file.version !== LEVEL_VERSION)
+      .filter(scene => !isRecord(scene.file) || !laidAsPawns(scene.file.version))
       .map(scene => scene.path)
     const start = scenes.find(scene => scene.path === project.startLevel)
     const game = start ? gameModeFrom(start.settings) : {}

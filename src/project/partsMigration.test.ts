@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createActor, emptyLevel } from '@/model/factory'
-import { PawnFile } from '@/model/pawn'
+import { PAWN_VERSION, PawnFile } from '@/model/pawn'
 import { PROJECT_FILE, Project } from '@/model/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { clearLog, useLogStore } from '@/stores/editor'
@@ -56,9 +56,10 @@ describe('settleParts', () => {
     const filed = Project.parse(await readJson(fs, PROJECT_FILE))
     expect(filed.game?.player?.character).toEqual({ walkSpeed: 5 })
     const pawn = PawnFile.parse(await readJson(fs, PAWN))
-    expect(pawn.version).toBe(2)
+    expect(pawn.version).toBe(PAWN_VERSION)
+    // Its lag as the game mode played it: on at any speed over 0, the engine's `armLag` now.
     const arm = pawn.actors.find(actor => actor.kind === 'springArm')
-    expect(arm?.kind === 'springArm' && arm.character?.armLagSpeed).toBe(12)
+    expect(arm).toMatchObject({ character: { armLag: true, armLagSpeed: 12 } })
     const body = pawn.actors.find(actor => actor.kind === 'bodyCapsule')
     expect(body?.kind === 'bodyCapsule' && body.character).toEqual({ capsuleHeight: 2 })
   })

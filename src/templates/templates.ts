@@ -258,7 +258,11 @@ const firstPerson = madeOnce(() => asPawn(playerModule({ position: [0, 1.52, -0.
 // The SpringArm's defaults: the camera four metres back at 1.60, on an arm off the eye that trails
 // it by 0.08 s (`armOfSeat`) and keeps off the walls (the engine's default).
 const thirdPerson = madeOnce(() =>
-  asPawn(playerModule({ position: [0, 1.6, 4] }), { ...WALKER_BODY, armLagSpeed: 1 / 0.08 }),
+  asPawn(playerModule({ position: [0, 1.6, 4] }), {
+    ...WALKER_BODY,
+    armLag: true,
+    armLagSpeed: 1 / 0.08,
+  }),
 )
 
 /** The top-down view's eye, 1.7 m over the feet, and its camera 12 m over them and 4 m back. */
