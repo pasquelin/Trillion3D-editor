@@ -1,1700 +1,656 @@
 # Écarts moteur
 
-Ce qui manque à Trillion3D pour que l'éditeur fasse comme l'éditeur de référence, ce que l'éditeur fait en
-attendant, et ce qu'il faudrait ajouter au moteur. Une entrée par écart. On la retire quand le
-moteur l'apporte et que l'éditeur s'en sert.
+Ce qui manque encore à Trillion3D pour que l'éditeur fasse comme l'éditeur de référence : une
+entrée par écart ouvert, avec ce que l'éditeur fait en attendant, ce qu'il faut ajouter au moteur
+et où en est la demande. On retire l'entrée quand le moteur l'apporte et que l'éditeur s'en sert ;
+l'historique est dans git.
 
-## Gizmo de transformation dessiné par-dessus la scène
+## Gizmo de transformation : l'allure de celui de three
 
-- **Constat (corrigé)** : depuis le moteur `b450ca8a71`, `controls.transform` dessine ses
-  poignées en guides du premier plan (comme le `SDPG_Foreground` de l'éditeur de référence) : après l'image finale
-  et l'anticrénelage temporel, avec leur propre profondeur, sans ombre, et rien de la scène ne les
-  cache. Le survol et le clic testent un rayon sur les seules poignées : une flèche plongée dans un
-  mur s'attrape. En vue orthographique, l'axe tourné vers la caméra et les anneaux ou carrés vus
-  par la tranche ne sont pas dessinés. Les options `size`, `thickness` et `colors` donnent son
-  allure au gizmo, et `world.guides` accepte `foreground: true`.
-- **Fait dans l'éditeur** : `src/engine/gizmoLook.ts` (`GIZMO_STYLE`) donne l'allure de three
-  aux poignées des acteurs (`src/engine/viewport.ts`) et du feuillage (`foliageGizmo.ts`) :
-  l'épaisseur fine (`0.55`), la taille d'ADS (entrée suivante) et les couleurs du
-  `TransformControls` d'ADS (axes rouge, vert, bleu purs, poignée active jaune `#ffff00`). Les aides
-  du joueur (`src/engine/rigAids.ts` : la capsule et le bras rouge de la caméra) sont des guides du
-  premier plan, dessinés par-dessus le corps comme dans ADS.
-- **Constat (corrigé)** : depuis le moteur `58d1338e96`, chaque poignée a son propre matériau ;
-  survolé, un carré de plan s'allume avec les deux axes qu'il déplace, comme dans three.
-- **Reste au moteur** : la transparence de three (carrés de plan à 50 %, cube central à 25 %) :
-  les poignées du moteur sont opaques, d'où le cube central gardé blanc cassé. Une tige du moteur
-  (`thickness` 0,55) est environ deux fois plus large que celle de three : plus fine, elle ne
-  s'attraperait plus (voir « Poignées fines difficiles à attraper »).
-- **Fait** : le réglage « Taille des poignées » (le `TransformWidgetSizeAdjustment` de l'éditeur de référence) est
-  dans les réglages de la vue 3D, comme dans ADS (voir l'entrée suivante).
-
-## Taille du gizmo réglable en direct
-
-- **Constat (corrigé)** : depuis le moteur `5cee773763`, `TransformControls.setSize(part)` règle
-  en direct la longueur des poignées (une part de la hauteur du canevas, lue par `size`), un
-  glissé en cours suit, et la même valeur ne demande aucune image. Les options `tipScale` (pointes
-  et cubes) et `squareScale` (carrés de plan) s'ajoutent à `thickness`.
-- **Fait dans l'éditeur** (moteur épinglé à `4c50f985e3`) : `src/engine/gizmoSize.ts` porte celui
-  d'ADS (plafond : jamais plus larges que ce qu'elles tiennent, corps des lampes et des caméras
-  compris, un groupe vide gardant la taille préférée), compté en unités de three puis converti en
-  part du canevas (`handleShareOf`), et
-  `src/engine/viewport.ts` l'applique à l'attache, au changement du réglage et à chaque image. Les
-  pointes sont à 5/6 (`tipScale`) pour qu'une flèche ait les proportions de celle de three : tige
-  jusqu'à 0,5, pointe jusqu'à 0,6 ; les carrés de plan tombent alors sur ceux de three (0,15 à
-  0,15). Le réglage `three.gizmoSize` (0,75 à 2, 0,75 par défaut, les textes d'ADS dans les 15
-  langues) se règle aussi par l'action `viewport.setHandleSize`.
-- **Fait** (moteur `58d1338e96`) : `bothSides` dessine la flèche et le bras d'échelle de l'autre
-  côté de chaque axe, `scalePlanes` les carrés de plan en mode échelle, `tipWidth: 0.8` ramène le
-  rayon d'une pointe à 0,04 (contre 0,05) et `cubeScale` (≈ 0,83) les cubes d'échelle à 0,08,
-  de 0,5 à 0,58 comme ceux de three (`ENGINE_UNIT.scale` vaut 0,58 dans `gizmoSize.ts`).
-- **Reste au moteur** : les deux anneaux de l'écran de three (gris à 0,5, jaune à 0,75) et ses
-  anneaux d'axe en demi-cercles tournés vers la caméra ; de l'autre côté d'un axe, three pose la
-  pointe ou le cube sans tige, le moteur trace la tige ; l'octaèdre central du mode déplacement ;
-  les lignes d'aide de three le long des axes survolés ; le cube central d'échelle à 0,12 contre
-  0,1 (une fois et demie un cube, contre une fois et quart chez three).
+- **Constat** : les poignées du moteur sont opaques (three : carrés de plan à 50 %, cube central à
+  25 %), sans anneaux de l'écran, anneaux d'axe en demi-cercles, octaèdre central ni lignes d'aide
+  d'un axe survolé. Une poignée s'attrape sur ses seuls triangles : une tige fine est dure à viser.
+- **En attendant** : `src/engine/gizmoLook.ts` (`GIZMO_STYLE`) garde le cube central blanc cassé
+  et donne l'épaisseur fine ; la pointe de la flèche, plus large, s'attrape bien.
+- **À ajouter au moteur** : une transparence par poignée ; ces formes de three, la pointe sans tige
+  de l'autre côté d'un axe et un cube central d'échelle à 0,1 (0,12 aujourd'hui) ; une tolérance
+  d'attrapé en pixels, ou des volumes d'attrapé plus larges que les pièces dessinées.
+- **Statut** : à demander.
 
 ## Corps des lampes et des caméras (marqueurs d'ADS)
 
-- **Constat** : ADS dessine chaque lampe par un corps (`lightBodies.ts` : soleil, ampoule, spot à
-  volets, globe ciel-sol, sphère à anneaux) et chaque caméra par une caméra de cinéma
-  (`cameraBody`), faits de maillages three à plusieurs matériaux et de `LineSegments`. Le moteur
-  n'a pas de quoi les reprendre tels quels :
-  - ses boîtes et cylindres n'ont pas de groupes de matériaux par face ;
-  - sa sphère n'a pas d'ouverture (`phiStart` / `thetaLength`) ;
-  - ses maillages projettent une ombre par défaut ;
-  - `world.raycast` attrape une ligne à 1 m par défaut, là où le clic d'ADS passe sur des faces ;
-  - aucun drapeau ne tient un repère d'éditeur hors de la lumière indirecte.
+- **Constat** : pour les corps de lampes et de caméras d'ADS, le moteur n'a ni groupes de matériaux
+  par face, ni sphère ouverte, ni tolérance de clic en pixels (une ligne s'attrape à 1 m), ni
+  drapeau qui tienne un repère d'éditeur hors des ombres, de la lumière indirecte et des captures.
 - **En attendant** : `src/engine/lightBodies.ts`, `cameraBody.ts`, `markerPaint.ts` et
-  `markerPose.ts` portent ceux d'ADS sur les maillages du moteur. Les faces sont ombrées par
-  couleurs de sommet, les demi-globes sont des `lathe`, et `castShadow` est coupé. Le rectangle
-  (`rectArea`), absent d'ADS, a pour corps une boîte à lumière.
-  - Un clic passe sur les contours d'un corps (`markerOutlines`).
-  - Un dépôt passe sur les corps, comme le `isScenery` d'ADS (`markersIn`, `viewport.sceneryAt`).
-    Cela vaut aussi pour la boîte d'un déclencheur et le départ du joueur.
-  - Les modes argile et fil de fer ne touchent pas aux lignes (`displayMode.ts`).
-  - Les corps des lampes pendent sous la lampe dans le seul monde de l'éditeur (ni en jeu, ni dans
-    un export). Tous les marqueurs sont cachés pendant les captures.
+  `markerPose.ts` les font de maillages du moteur (couleurs de sommet, `lathe`, ombre coupée).
 - **À ajouter au moteur** : des groupes de matériaux sur les formes de base, une sphère partielle,
-  une tolérance de clic en pixels, et un drapeau « aide d'éditeur » (pas d'ombre, pas de lumière
-  indirecte, pas de capture).
-
-## Poignées fines difficiles à attraper
-
-- **Constat** : le moteur choisit la poignée sous le pointeur sur ses seuls triangles dessinés
-  (`transformPick.ts`). Avec l'épaisseur fine de l'éditeur (`thickness: 0.55`), la tige d'une
-  flèche fait un à deux pixels de large dans un quart de vue : mesuré dans la vue de dessus, un
-  clic à un pixel de la tige est parti en rectangle de sélection. Le gizmo de three qu'utilise ADS
-  attrape sur des volumes invisibles plus gros que ce qu'il dessine.
-- **En attendant** : la pointe de la flèche, plus large, s'attrape bien.
-- **À ajouter au moteur** : une tolérance d'attrapé en pixels, ou des volumes d'attrapé plus
-  larges que les pièces dessinées.
+  une tolérance de clic en pixels, un drapeau « aide d'éditeur » (ni ombre, ni lumière indirecte,
+  ni capture).
+- **Statut** : à demander.
 
 ## Sens des champs du ciel
 
-- **Constat** : les tables de règles du module de ciel (`atmosphere`, `sun`, `skyLight`,
-  `heightFog`, `clouds`) donnent les types, bornes et défauts, mais pas de description lisible des
-  champs.
-- **En attendant** : le panneau Détails affiche le nom du champ.
+- **Constat** : les tables du module de ciel (`atmosphere`, `sun`, `skyLight`, `heightFog`,
+  `clouds`) donnent types, bornes et défauts, sans description lisible des champs.
 - **À ajouter au moteur** : une description par champ, comme les familles de réglages.
+- **Statut** : à demander.
 
 ## Terrain
 
-- **Constat** : les exemples `a-terrain-from-a-height-map` (maillage depuis une carte de hauteurs)
-  et `rolling-on-terrain` (vallée compilée, height field cuit) montrent ce que le moteur fait déjà.
-  Les instances existent en partie : `scene.load` rend un autre placement sur les mêmes pages, et
-  des maillages qui partagent leur géométrie en dessinent 100 000. Il n'a ni acteur terrain, ni
-  heightfield public (la physique en cuit un pour les modèles compilés seulement), ni LOD de terrain, ni couches de matériaux peintes, ni
-  forme de collision `heightfield` dans `PhysicsShape`. Une géométrie déclarée
-  `usage = 'dynamic'` qui rejoint un monde déjà ouvert n'est pas dessinée (mesuré sur le commit
-  épinglé `0703b4de` : le même maillage en `static` s'affiche, en `dynamic` non ; présent au
-  chargement de la scène, il s'affiche ; devenu dynamique en cours de trait, il s'efface).
-- **En attendant** : le mode Paysage de l'éditeur porte le terrain d'AI Desktop Studio dans son
-  format (`world.layers` : heightmap OpenEXR float32, retouches en deltas compressés par chunk,
-  masques, 4 matières de sol pondérées par une image RGBA, dispersions). Le rendu
-  (`src/runtime/terrainSurface.ts`) découpe le terrain en chunks de 64 échantillons, un maillage
-  moteur par chunk, réécrit en place à chaque coup de pinceau. Une géométrie réécrite sur deux
-  images de suite devient dynamique d'elle-même (`geometry-dynamic`) et disparaît alors (mesuré :
-  les chunks touchés par un trait s'effaçaient) ; l'éditeur espace donc les envois d'un même chunk
-  de trois images, et le moteur le découpe de nouveau à chaque envoi. Les matières de sol sont mélangées
-  par un graphe de matériau qui lit l'image des poids (texture de données mise à jour en place
-  pendant la peinture). En jeu, chaque chunk est un corps statique `{ type: 'triangles' }`. La
-  construction se fait sur le fil principal (ADS la fait dans un worker) : instantanée jusqu'à
-  257², sensible à 1025². Pas de LOD : tous les chunks sont dessinés à pleine résolution, ce que
-  la géométrie virtualisée du moteur absorbe tant que le terrain reste moyen. Les props d'une
-  dispersion sont des placements de modèles compilés (`scene.load` d'un manifeste déjà lu), sans
-  collision.
-- **À ajouter au moteur** : un acteur terrain (heightfield par tuiles qui suit la vue, LOD sans
-  couture, écriture partielle d'une région de hauteurs), une forme physique `heightfield` (Jolt
-  `HeightFieldShape`) modifiable par région, des couches de matériaux peintes (poids par texture
-  et mélange natif, normales comprises), une API d'instances placées à l'exécution pour le
-  feuillage, et la géométrie dynamique ajoutée à un monde ouvert.
+- **Constat** : l'éditeur dessine son propre terrain : un maillage par chunk, sans niveaux de
+  détail ni diffusion, des corps de jeu `triangles`. Le moteur a maintenant un acteur terrain
+  (`terrain.create`), que l'éditeur n'utilise pas encore : ce qu'il couvre reste à vérifier.
+- **En attendant** : `src/runtime/terrainSurface.ts` construit les chunks sur le fil principal (ADS
+  le fait dans un worker) et mélange les matières de sol par un graphe de matériau.
+- **À ajouter au moteur** : un terrain par composants, chacun à un niveau de détail selon sa taille
+  à l'écran, sans couture, chargé et libéré avec sa collision selon la distance ; une forme
+  physique `heightfield` modifiable par région ; des couches de matériaux peintes (poids et mélange
+  natifs, normales comprises).
+- **Statut** : à demander.
 
 ## Réécriture d'un terrain pendant un trait de pinceau
 
-- **Constat** (mesuré le 2026-11-05, épingle `9298aa733e`, Chrome sans écran) : un chunk réécrit
-  (géométrie statique) est découpé de nouveau, et chacune de ses pages servie par
-  `URL.createObjectURL(new Blob(…))` (`geometry/streaming/served.ts`, `servePrimitive`) : environ
-  0,5 ms par adresse, 56 adresses par déplacement du pinceau sur un terrain 513², 70 % du fil
-  principal pendant un trait. À l'ouverture d'un terrain 2049² (1 024 chunks), le moteur en crée 500
-  à 3 500 par seconde pendant plus de quatre minutes, et la vue reste vide tout ce temps. Déclaré
-  dynamique (`usage: 'dynamic'` et un `maxBounds` à la hauteur que le relief peut prendre), un chunk
-  n'est plus découpé (6 adresses par déplacement, images à 16,7 ms au 95e centile), mais un chunk
-  réécrit cesse d'être dessiné. Enfin, un découpage de 43 chunks d'un coup (outil Miroir) laisse des
-  trous deux à cinq secondes, le temps que les nouvelles pages arrivent.
-- **En attendant** : chunks non déclarés dynamiques, chacun envoyé dès qu'il est réécrit. Le moteur
-  épinglé dessine une géométrie devenue dynamique en cours de route : réécrit d'une image à
-  l'autre pendant un trait, un chunk devient dynamique de lui-même, puis redevient statique une
-  fois le trait posé. Au début d'un trait, il montre encore sa dernière forme statique environ trois
-  images. Le calcul de l'éditeur a été réduit (deltas tenus en tableau dense pendant les traits,
-  lecteur du relief sans clés texte, hauteur extrême gardée par chunk) : il n'est plus ce qui
-  coûte. L'acteur terrain du moteur (`terrain.create`) existe maintenant ; l'éditeur ne s'en sert
-  pas encore. Le moteur épinglé lit les pages d'un découpage dans leur tampon, sans adresse
-  `Blob` (b964f65f08), et garde les anciennes pages à l'écran jusqu'à l'arrivée des nouvelles,
-  43 chunks d'un coup compris (06726a7acb) : la part du fil principal pendant un trait (70 %
-  mesurés) et les trous d'un Miroir restent à mesurer de nouveau dans Chrome.
-- **À ajouter au moteur** : une géométrie qui rejoint le dessin dès l'image suivante (les trois
-  images du début d'un trait).
+- **Constat** : un chunk réécrit à chaque image d'un trait devient dynamique de lui-même, mais
+  montre encore sa dernière forme statique environ trois images au début du trait.
+- **En attendant** : `src/runtime/terrainSurface.ts` ne déclare pas ses chunks dynamiques et envoie
+  chacun dès qu'il est réécrit.
+- **À ajouter au moteur** : une géométrie réécrite dessinée dès l'image suivante.
+- **Statut** : à demander.
 
 ## Trous, décalages et matériaux physiques d'un terrain
 
-- **Constat** : les outils Visibilité (trous), Retopologie (décalage horizontal des sommets) et les
-  « layer infos » de l'éditeur de référence (matériau physique par couche peinte) n'ont pas d'équivalent : un
-  terrain est une grille de hauteurs, ses corps de jeu des triangles statiques sans matériau par
-  zone, et le moteur n'a ni masque de trou (rendu et collision) ni décalage XY par sommet.
-- **En attendant** : trous et retopologie, rien ; l'audit `audit-paysage.md` les marque
-  « moteur ». Les infos de couche, si : chaque couche peinte d'un terrain porte, dans le champ
-  `landscape.layerInfos` de la scène, un nom de matériau physique, une dureté et un poids minimal
-  (`terrain.setLayerInfo`). La dureté sert à l'outil Érosion (« Dureté des couches »). Le nom est
-  une donnée pour le jeu : `game.surfaceAt(x, z)` (et `terrain.surfaceAt`) rend la couche la plus
-  peinte en un point et son matériau, lus dans l'image des poids. Un script en tire le son d'un pas
-  ou l'adhérence d'un pneu ; la physique, elle, ne le voit pas : chaque morceau du terrain reste un
-  corps `{ type: 'triangles' }` sans matériau par zone, la même friction partout.
-- **À ajouter au moteur** : dans l'acteur terrain, un masque de visibilité par quad (le quad n'est
-  ni dessiné ni heurté, pour les grottes et les tunnels), un décalage XY optionnel par sommet, et
-  un matériau physique (friction, restitution, nom rendu par les rayons et les contacts) par
-  couche peinte, pris dans une image de poids : L'éditeur de référence choisit la couche dominante de chaque quad
-  (`ULandscapeLayerInfoObject::PhysMaterial`, `MinimumCollisionRelevanceWeight`). Avant l'acteur
-  terrain, un matériau par triangle d'une forme `triangles` suffirait.
-
-## Composants supprimés au milieu d'un terrain
-
-- **Constat** : L'éditeur de référence supprime un composant n'importe où (Delete Component) et y laisse un trou.
-  Un terrain de l'éditeur est une seule grille rectangulaire, dessinée chunk par chunk : retirer un
-  composant intérieur demande que ses quads ne soient ni dessinés ni heurtés.
-- **En attendant** : `terrain.grow` ajoute ou retire des composants le long des bords (le terrain
-  reste un rectangle), `terrain.resample` change la taille ou le nombre des composants. La
-  sélection de composants n'est pas proposée : sans suppression au milieu, elle ne servirait à rien.
-- **À ajouter au moteur** : le masque de visibilité par quad demandé ci-dessus, avec un état
-  « composant absent » qui ne coûte ni dessin ni collision ; les sections par composant attendent
-  le niveau de détail par composant (section « Composants de paysage, niveaux de détail et
-  chargement par zones »).
+- **Constat** : ni masque de trou (rendu et collision), ni décalage XY par sommet, ni matériau
+  physique par zone : chaque morceau de terrain est un corps `triangles` à friction unique, et un
+  composant ne se retire pas au milieu d'un terrain.
+- **En attendant** : le matériau d'une couche peinte (`terrain.setLayerInfo`) est une donnée pour le
+  jeu, lue par `game.surfaceAt(x, z)` ; `terrain.grow` ne retire des composants qu'au bord.
+- **À ajouter au moteur** : dans l'acteur terrain, un masque de visibilité par quad (ni dessiné ni
+  heurté, et un « composant absent » qui ne coûte rien), un décalage XY optionnel par sommet, un
+  matériau physique par couche peinte (la couche dominante de chaque quad) ; à défaut, un matériau
+  par triangle d'une forme `triangles`.
+- **Statut** : à demander.
 
 ## Maillages le long d'une spline de paysage
 
-- **Constat** : une spline de paysage de l'éditeur de référence pose aussi des maillages déformés le long de chaque
-  segment (chaussée, berges, clôtures), avec leur collision. Le moteur ne place un modèle compilé
-  que tel quel, déplacé, tourné et mis à l'échelle.
-- **En attendant** : les splines sont gardées dans la scène (`landscape.splines`) et
-  `terrain.applySplines` met le terrain à la hauteur de chaque route, dans sa retouche
-  « Splines », et peint sa couche ; rien n'est posé dessus.
+- **Constat** : le moteur ne place un modèle compilé que tel quel (déplacé, tourné, mis à
+  l'échelle) : rien ne pose une chaussée ou une clôture déformée le long d'une spline.
 - **À ajouter au moteur** : un maillage déformé le long d'une courbe (points, tangentes, largeur),
   dessiné et heurté comme un modèle compilé.
+- **Statut** : à demander.
 
 ## Compilateur de modèles dans le navigateur
 
-- **Constat** : le compilateur de modèles était un programme Rust natif (`asset-compiler-rust`),
-  que seul le pont local lançait : un visiteur du site ne pouvait pas importer son propre modèle
-  sans l'installer.
-- **Fait côté moteur** (`4c50f985e3`, « the model compiler runs in the page ») :
-  `prepareInBrowser({ files, main }, { resourceBaseUrl, …options de `prepare`, scope,
-triangleBudget, threads, ramBudgetMb, cache, onProgress, signal, compilerModule })` lance le
-  même compilateur construit en WebAssembly (`trillion3d-compiler.wasm`, ses fils dans des
-  workers, ses HLOD cuits sur le WebGPU de la page). Il rend le résultat de `prepare()` plus
-  `files` (le dossier compilé, chemin → octets) et lève une `EngineError` avec le code du
-  compilateur et, pour un code imprimé, `{ id, cause, action }`.
-- **Fait dans l'éditeur** : une compilation se fait dans la page par défaut, sans pont.
-  - **Publication** : `scripts/build-engine.ts` publie à côté de `engine.js` le module et ses
-    deux workers (`scripts/engine-compiler.ts`). Le `.wasm` n'est pas versionné dans le moteur ;
-    il est pris dans `TRILLION3D_COMPILER_WASM`, puis dans `.engine/`, puis dans le dépôt du
-    moteur. Il est vérifié : son `implementationHash` (`--version`) doit être celui que donnent,
-    au commit épinglé, les fichiers qu'il dit avoir hachés (`--build-inputs`). Un module absent
-    ou d'un autre commit arrête la construction avec la marche à suivre ;
-    `TRILLION3D_COMPILER_WASM=none` publie l'éditeur sans lui. `engine.json` dit s'il est là ;
-    `files.json` le laisse hors des jeux exportés. Il n'est téléchargé qu'à la première
-    compilation (17 Mo).
-  - **Aiguillage** (`src/features/compile/compileRoute.ts`) : la page par défaut ; le pont
-    quand on le demande (`runner: "bridge"`, « Compiler sur cet ordinateur ») ou quand la page
-    ne peut pas et que le pont a son compilateur (module absent, page non isolée, pas
-    d'`Atomics.waitAsync`, HLOD sans WebGPU, mémoire ou GPU insuffisants en cours de route). Le
-    journal du travail dit pourquoi.
-  - **Travail** (`jobs.ts`, `pageCompile.ts`) : la source et ses voisins lus dans le projet,
-    tels quels ; les options du projet, du modèle puis du travail, celles que le modèle écarte
-    (`null`) retirées, la forme simple de `hlod` envoyée telle quelle ; le dossier `native/`
-    précédent passé en `cache`, plus la conversion laissée par la dernière liste des nœuds de
-    cette source (`listSourceNodes`) ; `scope: 'full'` par
-    défaut, comme le travail par lots du pont, donc le même `native/full/manifest.json` ; seuls
-    les fichiers changés écrits, les anciens retirés, `.lock` et `derived/` laissés au
-    compilateur. `onProgress` nourrit la barre et le journal, Annuler arrête par `signal`, et
-    une `EngineError` devient une phrase en français suivie de l'id, de la cause et de l'action
-    du catalogue. Une compilation à la fois dans la page, comme sur le pont.
+- **Constat** : messages du compilateur en anglais, un code d'erreur pour deux causes, progression
+  figée dans une grosse primitive, défaut de `scope` faux pour un travail par lots, empreinte du
+  module WebAssembly non publiée.
+- **En attendant** : `src/features/compile/pageCompile.ts` dit l'erreur en français devant la cause
+  et l'action en anglais ; `scripts/engine-compiler.ts` refait l'empreinte en hachant les sources.
 - **À ajouter au moteur** :
-  1. Le catalogue des messages du compilateur en français (et dans les 15 langues de
-     l'éditeur) : aujourd'hui la cause et l'action restent en anglais derrière la phrase de
-     l'éditeur.
-  2. `UNSUPPORTED_FORMAT` (T3D-E009) sert aussi à un GLB d'une autre version que 2 ; sa cause
-     et son action parlent d'un `manifest.json` de dossier source : un code à part, ou un
-     texte qui couvre les deux.
-  3. Une progression à l'intérieur d'une primitive : sur un maillage d'un million de
-     triangles, `ratio` reste à 35 % pendant les 20 s du découpage en grappes.
-  4. Le `default` de `scope` dans `COMPILER_OPTIONS_SCHEMA` est celui de `prepare()`
-     (`slice`), alors qu'un travail par lots compile `full` : le formulaire affiche `slice`
-     pour une option que le pont et la page compilent en `full`.
-  5. Une empreinte du module publiée par le moteur (son `implementationHash` à chaque commit,
-     ou le `.wasm` en artefact de version) : l'éditeur la refait aujourd'hui en hachant les
-     sources lui-même.
+  1. le catalogue des messages du compilateur dans les 15 langues de l'éditeur ;
+  2. un code à part pour un GLB d'une autre version que 2 (`UNSUPPORTED_FORMAT`, T3D-E009) ;
+  3. une progression à l'intérieur d'une primitive, pendant le découpage en grappes ;
+  4. un `default` de `scope` (`COMPILER_OPTIONS_SCHEMA`) qui soit celui d'un travail par lots
+     (`full`), pas celui de `prepare()` (`slice`) ;
+  5. l'`implementationHash` du module publié à chaque commit, ou le `.wasm` en artefact.
+- **Statut** : à demander.
 
-## Composants de paysage, niveaux de détail et chargement par zones
+## Chargement par zones d'une scène
 
-- **Constat** : L'éditeur de référence découpe un paysage en composants (taille de section, sections par
-  composant, nombre de composants) ; chaque composant a son niveau de détail selon sa taille à
-  l'écran, sa collision et son tri par la vue, et World Partition ne charge que les cellules de la
-  scène à portée d'une source (joueur, caméra). Le moteur diffuse déjà la géométrie des modèles
-  COMPILÉS par grappes et pages selon la vue (`observatory-streamed`, `watch-a-world-load`,
-  `createPageStreamer`) et la physique diffuse les tuiles d'un relief cuit (`rolling-on-terrain`).
-  Le moteur a aussi une World Partition, mais À L'INTÉRIEUR d'un modèle compilé : grilles
-  (`partitionGrid`, `partitionGrids`, schémas `hashSet` et `spatialHash`, `cellSize`,
-  `loadingRange`, `priority`, `runtimeGrid` par objet, HLOD par grille ; docs du moteur
-  `docs/compiler/the-partitions-grids.md`, `docs/compiler/hlod.md`,
-  `docs/engine/a-partitioned-scene.md`), avec la caméra pour seule source. Manquent : un terrain
-  construit à l'exécution avec niveaux de détail et diffusion, une partition sur toute une scène
-  faite de modèles chargés séparément, d'autres sources que la caméra (le joueur), et des
-  événements par cellule.
-- **Fait dans l'éditeur (interface seulement)** : « Nouveau paysage » demande les nombres
-  de l'éditeur de référence — taille d'un composant (16 à 256 carreaux, le `grain` du terrain), composants en X et
-  en Z, espacement des points — et affiche la résolution, la taille et le total qui en découlent.
-  Une grille verte montre le terrain à venir, ses composants et ses carreaux, avant « Créer ».
-  `terrain.create` reçoit `components`, `grain` et `quad`. Chaque composant est déjà un maillage
-  à part (`src/runtime/terrainSurface.ts`), à pleine résolution. Les « sections par composant »
-  de l'éditeur de référence ne sont pas proposées : elles ne servent qu'aux niveaux de détail, absents.
-- **À ajouter au moteur** :
-  1. **Niveaux de détail par composant** : chaque composant dessiné à une résolution qui baisse
-     avec sa taille à l'écran, sans couture entre deux composants voisins de niveaux différents
-     (bords recousus), et mis à jour en place quand un pinceau le modifie. L'éditeur ajoutera alors
-     les « sections par composant ».
-  2. **Diffusion du terrain** : les composants et leurs tuiles de collision chargés et libérés
-     selon la distance à la caméra ou au joueur, avec une distance de chargement réglable.
-  3. **World Partition sur toute une scène**, bâtie sur celle des modèles compilés : chaque acteur
-     de la scène rangé dans la cellule qui le contient, des sources de diffusion (la caméra de
-     l'éditeur, le joueur), une distance de chargement par grille, et un événement par cellule
-     chargée ou libérée pour que l'éditeur et les scripts suivent.
-  4. **HLOD des acteurs posés à la main**, comme l'éditeur de référence : chaque acteur de la scène a « Couche
-     HLOD », « Inclure dans le HLOD », « Chargé par zone » et « Grille d'exécution ». Les grilles
-     de la scène portent leurs couches HLOD (instances, fusion, simplification, approximation).
-     « Construire les HLOD » cuit les remplaçants des cellules, qui s'affichent au-delà de la
-     distance de chargement.
-     - **Réponse de la session moteur (`trillion3d-ce`, 7 novembre 2026)** : un seul monde
-       partitionné, compilé par le même travail que les modèles (les acteurs deviennent des nœuds,
-       avec progression et annulation de `prepareInBrowser`) ; la forme d'entrée viendra plus
-       tard, l'éditeur ne construit pas contre elle. Noms retenus : `spatiallyLoaded`,
-       `runtimeGrid`, `hlodInclude`, `hlodInstance` ; la couche vient de `hlod.assign` et
-       `hlod.default`. Un modèle compilé posé entre **par sa source**, qui doit donc rester
-       joignable (source manquante : refus qui la nomme). Maillages et modèles oui, feuillage en
-       instances, lumières diffusées sans remplaçant, terrain plus tard. Le joueur comme source,
-       la portée par grille, les événements par cellule et la vue de débogage ne sont pas
-       encore audités. Le moteur le place après sa file en cours (trace des maillages,
-       `LoadedModel.bounds`, ombre des modèles animés, ombre selon la distance, `awaitPages`,
-       largeur du canevas pendant un glissé, instanciation), avec le paysage et les zones ;
-       l'auteur peut le remonter.
-     - **Fait dans l'éditeur** : la section HLOD des Détails de la scène et de chaque maillage ou
-       modèle, en Simple (les étapes, de l'objet à la dernière maquette, « À l'infini » ; pour un
-       acteur, « Visible jusqu'à » et les étapes qu'il traverse, partagées) ou en Expert (tous
-       les réglages du moteur). Les couches sont des fichiers `.hlod.json` (`hlodLayer.*`, chaîne
-       du moteur par `hlodLayer.createChain`) ; la scène garde ses grilles (`Level.partition`, `partitionGrids`) et le chemin de sa couche
-       par défaut, l'acteur sa règle (`Actor.partition`, sous les noms ci-dessus plus `hlodLayer`,
-       un chemin, `drawDistance`, `farField`), et un palier de distance choisi devient une grille.
-       Actions : `level.getPartition`, `level.setDefaultHlodLayer`, `level.setHlodForever`,
-       `level.setPartitionGrids`, `level.renamePartitionGrid`, `level.setActorPartition`.
-       Enregistré avec la scène ; « Construire les HLOD » (`level.buildHlod`) le cuit, les
-       acteurs en monde `.t3dworld` : la couche d'un acteur devient son `settings.hlod`, le reste
-       de sa règle ses `settings`, les fichiers de couche les couches du travail, nommées par leur
-       chemin (voir plus bas).
-     - **Besoins de l'éditeur, transmis à la session moteur le 8 novembre 2026** (son plan en
-       six lots : 1 monde compilé depuis les sources placées, 2 squelettes, animations,
-       lumières, instances, physique, 3 contrat dans `prepareInBrowser`, 4 l'éditeur active
-       « Construire les HLOD », 5 portée par grille et événements par cellule, 6 le joueur comme
-       source) :
-       1. **Les maillages de l'éditeur n'ont pas de fichier source.** Un acteur `mesh` est une
-          forme (`box`, `sphere`, `cylinder`, `cone`, `torus`, `plane`, `capsule` et ses
-          dimensions) avec un matériau décrit (`MaterialDesc` : couleur, rugosité, métallicité,
-          émission, cartes) ou un fichier de matériau `.mtlx` (graphe). L'éditeur n'exporte pas de
-          glTF. Il faut soit une forme d'entrée qui accepte ces formes et ces matériaux, soit dire
-          à l'éditeur d'écrire un glTF par maillage dans `files` ; et dire si un matériau en graphe
-          se cuit dans un HLOD.
-       2. **Chaque nœud garde l'id de son acteur** (`Actor.id`), dans le dossier compilé et à
-          l'exécution : un clic sur un remplaçant ou un objet diffusé doit nommer l'acteur
-          (Outliner, Détails, contour), une erreur doit le nommer, les scripts le trouvent par
-          `game.find`. Une règle vise un acteur par son id, et un nœud d'un modèle placé par
-          (acteur, nœud) : deux modèles posés qui ont chacun un `Chair` ne doivent pas se mélanger.
-       3. **Les réglages propres d'un modèle** (`<dossier>/.compile.json` : ses couches, ses
-          règles par nœud) : dire si le monde de la scène les lit sous la règle de l'acteur, ou
-          les ignore.
-       4. **La règle d'un acteur, sous les noms du moteur** : `hlodLayer` (traduit en
-          `hlod.assign`), `hlodInclude`, `hlodInstance`, `spatiallyLoaded`, `runtimeGrid`,
-          `drawDistance`, `farField`. Les grilles de la scène avec `hlodLayerGrids` : au moteur
-          (`f802a6fc60`), et dans l'éditeur, dans la section de chaque distance (Expert).
-       5. **Reconstruire peu** : déplacer un acteur ne doit pas recuire toute la scène. Il faut
-          une clé de cache par cellule, et la liste des acteurs de chaque cellule avec
-          l'empreinte de ce qu'elle a cuit, pour que l'éditeur marque « HLOD à reconstruire »
-          les seules cellules touchées et ne relance qu'elles.
-       6. **Dans la vue d'édition**, les acteurs restent vivants (on les déplace) : il faut
-          pouvoir charger les seuls remplaçants d'un monde cuit pour les prévisualiser, sans
-          dessiner deux fois un acteur, et voir quel niveau chaque cellule affiche
-          (`diagnostic.mode = 'hlod'` est public ; une vue des cellules et de leurs grilles
-          manque).
-       7. **En jeu et à l'export**, le monde cuit remplace les acteurs statiques, mais un acteur
-          scripté, physique dynamique ou animé reste un objet à lui (une poignée par acteur,
-          que le plan dit absente) : dire ce que le moteur fait d'un acteur `hlodInclude: false`
-          ou `spatiallyLoaded: false`.
-       8. **Les sortes d'acteurs** : ce que chaque sorte devient (maillage, modèle, modèle animé
-          qui reste sans HLOD, lumière sans remplaçant, feuillage peint de `Level.foliage` en
-          instances, terrain plus tard, le reste — particules, sons, déclencheurs, caméras —
-          jamais), pour que l'éditeur grise exactement ce que le moteur refuse.
-       9. **Progression, annulation, erreurs** comme `prepareInBrowser` aujourd'hui, avec l'id
-          de l'acteur en cause ; le même dossier en natif et en WebAssembly.
-     - **Réponse du moteur, lot 1 (`40e9f9b6c0`, sur `develop`, pas encore épinglé)** : un
-       fichier monde `.t3dworld` (`{ "format": "trillion3d-world-1", "actors": [{ id, source,
-       translation, rotation, scale | matrix, settings }] }`), donné comme `main` à
-       `prepareInBrowser`, les modèles dans `files` ; les options du travail (`hlod`,
-       `partitionGrids`, `objectSettings`) ne changent pas (docs du moteur
-       `docs/compiler/input-formats.md`, « World files »). Point par point :
-       1. un `.glb` par acteur `mesh`, à la tessellation que l'éditeur dessine ; un matériau en
-          graphe (`.mtlx`) ne se compile pas : à griser ;
-       2. chaque nœud porte `extras.actor` ; la racine d'un acteur porte son id pour nom ; règle
-          `{ "extras": { "actor": id } }`, ou avec `node` pour un nœud précis ; erreurs
-          `world actor "<id>": …` ;
-       3. le `.compile.json` d'un modèle placé est ignoré ;
-       4. la couche s'écrit `hlod` dans `settings` (pas `hlodLayer`), puis `hlodInclude`,
-          `hlodInstance`, `spatiallyLoaded`, `runtimeGrid`, `drawDistance`, `farField`,
-          `skinnedInstance` ; une règle `objectSettings` l'emporte ;
-       5. et 6. clé de cache par cellule, liste des acteurs par cellule, aperçu des seuls
-          remplaçants, vue des cellules : pas encore ;
-       7. `hlodInclude: false` : diffusé dans sa cellule, sans remplaçant ; `spatiallyLoaded:
-          false` : toujours chargé ; les acteurs scriptés, physiques ou animés restent hors du
-          monde ;
-       8. maillage (en `.glb`) et modèle statique : oui ; modèle animé, à squelette ou instancié :
-          refusé (`WORLD_ACTOR_UNSUPPORTED`) ; feuillage au lot 2 ; lumières, caméras, particules,
-          sons, déclencheurs : hors du monde ;
-       9. progression et annulation comme `prepare`, même dossier en natif et en WebAssembly.
-     - **Demandé au moteur le 8 novembre 2026 : cuire un matériau en graphe en images.** Sans
-       cela, un objet qui porte un `.mtlx` reste hors du monde et du HLOD, alors que l'éditeur de
-       matériaux ne fait que des graphes. Le compilateur évalue le graphe (le même `MaterialGraph`
-       qu'au runtime, un seul mécanisme) et le cuit dans l'espace UV de la primitive : couleur,
-       normale, rugosité, métal, émission, opacité, occlusion, aux tailles des couches. Les objets
-       proches gardent leur graphe vivant ; ce qui dépend du temps ou de la caméra est figé et
-       compté dans un avertissement ; les erreurs nomment l'acteur et le nœud. **En attendant** :
-       le HLOD d'un tel objet est grisé, avec la raison. Si le moteur tarde, l'éditeur peut cuire
-       lui-même le graphe avant d'écrire le `.glb` (`capture.surface`).
-     - **Demandé au moteur le 9 novembre 2026 : voir une étape, sans reculer la caméra.** Pour un
-       bâtiment, l'auteur veut voir la maquette cuite au niveau 3, pas deviner la distance où elle
-       paraît. Aujourd'hui, `diagnostic.mode = 'hlod'` colore ce qui est dessiné (blanc : l'objet,
-       bleu : HLOD 0, jaune et au-delà : les niveaux fusionnés), et rien d'autre : ni l'éditeur ni
-       le moteur ne savent forcer un niveau. Il faut, pour un modèle compilé comme pour le monde
-       d'une scène :
-       1. **forcer un niveau HLOD dans une vue**, quel que soit l'éloignement (`0` l'objet,
-          `n` le niveau `n`, rien pour la règle des distances), sans recharger ;
-       2. **montrer la maquette d'une seule cellule**, seule ou par-dessus les objets ;
-       3. **au clic** dans la vue `hlod`, dire la cellule, son niveau et les objets (acteurs ou
-          nœuds) que sa maquette remplace.
-     - **Vue des étapes et HLOD de la scène, où en est l'éditeur (9 novembre 2026, épingle
-       `5d2c526124`)** :
-       - **Fait au moteur** : les trois points. 1 : `world.worldStreaming = { hlodForcedLevel: n }`
-         (`22f13c87e0`), là où une chaîne est dessinée. 2 : `world.diagnostic.hlodCell = { cell,
-         level, over }`, la maquette d'une cellule seule ou par-dessus la règle des distances
-         (`f1b7362967`). 3 : `hit.hlod` au clic (`9b40c38615`, corrigé en `b67e0aa233`),
-         `world.diagnostic.hlodCellInfo(cell)` et `world.diagnostic.hlodCellsOf(actorId, level?)`
-         (`e066aa33d1`), les cellules d'un acteur d'un monde, lues dans sa chaîne.
-       - **Fait dans l'éditeur** : « Construire les HLOD » (`level.buildHlod`, relancé à l’enregistrement de la scène)
-         écrit les acteurs modèles de la scène en un monde `.t3dworld` (chaque acteur par sa source,
-         sous son id, à sa pose dans le monde, avec sa règle sous les noms du moteur ; la couche
-         HLOD en `hlod`), les grilles de la scène et sa chaîne de couches en options, et le compile
-         dans la page dans `<dossier de la scène>/<nom>_HLOD/`, avec le monde qu'il a compilé
-         (`world.t3dworld`). La vue d'édition charge ce monde à la place des modèles qu'il tient
-         (leurs objets restent, sans leur modèle, pour être choisis et déplacés) : le monde est
-         alors la seule chaîne dessinée. Un acteur changé depuis (pose, règle, modèle) ou disparu
-         rend la construction périmée : les modèles se redessinent eux-mêmes, une note dit de
-         reconstruire. Les yeux de la scène forcent le niveau (`hlodForcedLevel`) ; ceux d'un
-         acteur posent `hlodCell` sur la première de ses cellules à ce niveau (`hlodCellsOf`),
-         seule, grisés avec la raison sans construction à jour ou pour un acteur qui n'y est pas.
-         Mesuré sur deux tours compilées avec HLOD : avant la construction, à un niveau forcé, la
-         seconde tour disparaît ; après, les deux montrent leur maquette, et l'œil d'une tour au
-         niveau 3 pose `hlodCell = { cell: 2, level: 3 }`.
-       - **Constat** : seule la maquette « seule » se lit (« par-dessus », elle se mêle aux objets
-         du bâtiment, et cacher l'objet de l'acteur cache aussi sa maquette). Deux bâtiments d'une
-         même cellule partagent leur maquette : « juste le bâtiment » montre aussi ses voisins de
-         cellule. Les nœuds du monde chargé ne sont pas exposés : un acteur changé ne peut être
-         retiré du seul monde, d'où le retour aux modèles séparés tant qu'il n'est pas reconstruit.
-         Un clic sur le monde construit ne choisit pas encore l'acteur touché.
-       - **En attendant** : les maillages posés à la main, les acteurs animés, scriptés ou cachés
-         restent hors du monde (laissés dehors avec la raison, dans la réponse de
-         `level.buildHlod`) ; la construction tourne dans la page seule.
-       - **À ajouter au moteur** : cacher un acteur d'un monde chargé (ou le remplacer par son
-         modèle à jour) sans recompiler, pour garder le monde affiché quand un seul acteur change.
-     - **Construction à l'enregistrement (épingle `d9ad1546c9`)** :
-       - **Fait au moteur** (`50b37ca5fa`) : un atlas automatique s'arrête à 1024, et tout atlas
-         est réduit pour tenir dans 2 Go (`hlod-atlas-lowered`). Avant, la construction d'une
-         ville prenait une demi-heure et dépassait la mémoire de la page : l'éditeur la relance
-         donc de nouveau à chaque enregistrement qui change le monde de la scène.
-         `hlodCellInfo` et `hlodCellsOf` répondent maintenant par une promesse.
-       - **Fait au moteur** (`9f38adb9b2`) : une couche `approximate` cuit à tout
-         `approximation.multiSampling` ; l'éditeur ne refuse plus 3, 5, 6 ou 7.
-- **HLOD dans un modèle compilé (côté éditeur)** : la fenêtre Compilation reçoit des réglages
-  propres à chaque modèle (préremplis depuis ceux du projet, enregistrés avec le modèle), un
-  bouton « Recompiler », et la couche HLOD choisie objet par objet, écrite dans les options du
-  compilateur (`hlod.assign`, `objectSettings.objects`) sans toucher au fichier source.
-- **Suivi** : la session moteur `trillion3d-49` porte ces quatre points et le compilateur en
-  WebAssembly ; elle envoie les noms, les formes et le commit de chaque API à l'éditeur, qui
-  déplace l'épingle et branche l'interface.
-- **Décidé avec elle** : le format de terrain d'ADS reste tel quel. Un composant fait 2^n
-  carreaux (16 à 256, le `grain`), soit 2^n + 1 points partagés avec ses voisins. Chaque niveau
-  de détail garde un point sur deux, sans rééchantillonner. L'acteur refuse toute autre forme,
-  avec un code d'erreur stable, et ne rééchantillonne jamais. Pour un fichier modifié à la main
-  avec un autre `grain`, l'éditeur proposera de regrouper les retouches stockées sur un `grain`
-  en 2^n quand le nombre de points le permet (sans perte : aucune hauteur ne change) ; sinon, il
-  affichera le refus. `terrain.create` et `terrain.update` n'acceptent déjà que 16, 32, 64, 128
-  et 256.
+- **Constat** : une scène compilée en monde (`.t3dworld`) charge ses cellules autour de la caméra
+  seule ; il manque d'autres sources, une distance de chargement par grille et des événements par
+  cellule.
+- **À ajouter au moteur** : d'autres sources de diffusion que la caméra (le joueur), une distance de
+  chargement par grille, et un événement par cellule chargée ou libérée, que l'éditeur et les
+  scripts suivent.
+- **Statut** : en cours.
 
-## Rendu du monde de l'éditeur pendant le jeu
+## HLOD d'une scène : un acteur changé après la construction
 
-- **Constat (corrigé)** : le moteur sait déjà se reposer. Un monde cesse de dessiner après 120
-  images sans changement (`interactive`) ; `interactive: false` avec `world.render()` laisse la
-  page décider de chaque image, et `world.maxFrameRate` se règle en direct (182 exemples appellent
-  `world.invalidate()`). Il n'y a donc pas d'écart moteur ici.
-- **Fait dans l'éditeur** : pendant le jeu, le monde de l'éditeur est bridé à 2 images par
-  seconde (`world.maxFrameRate`, `src/features/viewport/useViewport.ts`).
+- **Constat** : les nœuds d'un monde chargé ne sont pas exposés : un acteur changé ne peut y être ni
+  caché ni remplacé, toute retouche recuit toute la scène, et un clic sur le monde construit ne
+  nomme pas l'acteur touché.
+- **En attendant** : `src/features/level/builtWorld.ts` (`staleActors`) : un acteur changé depuis
+  la construction est dessiné par lui-même jusqu'à la suivante, et une note dit de reconstruire.
+- **À ajouter au moteur** : cacher ou remplacer un acteur d'un monde chargé sans recompiler ; une
+  clé de cache et la liste des acteurs par cellule, pour ne recuire que les cellules touchées ; un
+  clic qui nomme l'acteur.
+- **Statut** : à demander.
+
+## Cuire un matériau en graphe dans un HLOD
+
+- **Constat** : un matériau en graphe (`.mtlx`) ne se compile pas dans un monde : l'objet qui le
+  porte reste hors du monde de la scène et de son HLOD, alors que l'éditeur de matériaux ne fait que
+  des graphes.
+- **En attendant** : `src/features/level/buildHlodAction.ts` laisse les maillages posés à la main
+  hors du monde (`leftOut`, avec la raison).
+- **À ajouter au moteur** : le compilateur évalue le graphe (le même `MaterialGraph` qu'à
+  l'exécution) et le cuit en images dans l'espace UV de la primitive (couleur, normale, rugosité,
+  métal, émission, opacité, occlusion) ; ce qui dépend du temps ou de la caméra est figé, avec un
+  avertissement.
+- **Statut** : en cours.
 
 ## Machine à états d'animation et fondus
 
-- **Constat** : le mixeur (`animation.createMixer`) joue des clips pondérés (`weight`,
-  `timeScale`), mais n'a ni fondu enchaîné (`crossFadeTo`, `fadeIn`), ni machine à états, ni
-  mélange le long d'un paramètre (blend space), ni évènement : une action ne dit pas qu'elle passe
-  un instant (les notifies de l'éditeur de référence) ni qu'elle a fini.
-- **En attendant** : `src/runtime/animationMachine.ts` porte la machine d'AI Desktop Studio (états,
-  transitions, priorités, fondus, `speedFrom`, marqueurs, état forcé) plus les Blend Spaces 1D et
-  2D de l'éditeur de référence (`AnimationState.blend`, `paramY` ; bandes de gradient en 2D, horloge en cycles) ;
-  `src/runtime/animation/clipPlayer.ts` joue une animation seule, le fondu enchaîné d'un script et
-  ses notifies ; `src/runtime/animation/modelAnimator.ts` écrit chaque image les poids et les temps
-  sur les actions du mixeur (`timeScale` à 0, `time` posé), y pose la piste Skeletal Animation
-  d'une séquence (`runtime/sequenceAnimation.ts`) et met les évènements sur le bus du jeu ; les
-  notifies d'un fichier de mouvement (`extras` glTF) sont entendus en comparant, d'une image à
-  l'autre, le temps de chaque clip montré. Une même animation montrée deux fois à la fois (deux
-  blocs du même clip en fondu) demande un second `Clip` (`animation.clip` sur les mêmes pistes) :
-  `mixer.clipAction` rend une seule action par clip.
-- **À ajouter au moteur** : un graphe d'animation (états, transitions conditionnées, fondus,
-  paramètres lus sur le corps) ; `action.crossFadeTo(other, seconds)`, `fadeIn`, `fadeOut` ; des
-  blend spaces 1D et 2D synchronisés (marqueurs de synchronisation) ; des évènements de clip
-  (`clip.events` à un instant, lus et écrits dans le glTF, `action.onEvent`, `action.onFinished`) ;
-  plusieurs actions d'un même clip (`mixer.clipAction(clip, { instance })`).
-
-## Piste d'animation d'une séquence
-
-- **Constat** : le moteur n'a pas de séquenceur ; son mixeur ne sait pas évaluer une liste de
-  sections (clip, décalage, vitesse, boucle, fondus) à un instant donné, ni rendre un squelette à
-  son animation propre après la séquence (« Restore State »).
-- **En attendant** : `src/runtime/sequenceAnimation.ts` (portage de `clipBlendAt` d'ADS) donne les
-  poses et leurs poids à la tête, et `modelAnimator.ts` les pose par-dessus l'animation du modèle,
-  dans l'aperçu du Sequencer (le défilement compris), en mode Jeu et dans le jeu exporté. Les
-  spawnables d'une séquence sont animés en jeu ; dans l'aperçu de l'éditeur, ils ne le sont pas
-  encore (la vue n'anime que les acteurs de la scène).
-- **À ajouter au moteur** : rien d'obligatoire ; un `mixer.evaluate(time)` sans horloge (pose à un
-  instant pour tous les clips) éviterait d'écrire temps et poids action par action.
+- **Constat** : le mixeur (`animation.createMixer`) joue des clips pondérés, sans fondu enchaîné,
+  machine à états, blend space ni évènement de clip ; `mixer.clipAction` rend une action par clip.
+- **En attendant** : `src/runtime/animationMachine.ts` (états, transitions, fondus, blend spaces),
+  `animation/clipPlayer.ts`, et `animation/modelAnimator.ts`, qui écrit poids et temps chaque image.
+- **À ajouter au moteur** : un graphe d'animation (états, transitions, paramètres lus sur le
+  corps) ; `action.crossFadeTo`, `fadeIn`, `fadeOut` ; des blend spaces 1D et 2D synchronisés ;
+  des évènements de clip (`clip.events` lus et écrits dans le glTF, `action.onEvent`,
+  `action.onFinished`) ; plusieurs actions d'un même clip.
+- **Statut** : à demander.
 
 ## Clips sans maillage et reciblage
 
-- **Constat** : le compilateur refuse un glTF sans maillage (`INVALID_GLTF: meshes array is
-required`) : un clip seul, comme ceux d'AI Desktop Studio (`resources/animations/*`), ne se
-  compile pas. Le moteur n'a pas non plus de reciblage d'un squelette à l'autre à l'exécution.
-- **En attendant** : `src/runtime/animation/motionGlb.ts` lit et écrit lui-même un fichier de
-  mouvement (`.glb`, squelette au repos et pistes) ; `retarget.ts` recible dans la page (méthode
-  d'ADS : os appariés par nom puis par rôle humanoïde, rotation monde relative au repos, bassin mis
-  à l'échelle des troncs, sur place ou avec déplacement) et `modelClips.ts` en fait un `Clip` du
-  moteur (`animation.clip`), dans le viewport, en jeu et dans le jeu exporté. Le mode Animation
-  de l'onglet d'un modèle enregistre un mouvement reciblé dans `Animations/`.
-  `scripts/build-hero.ts` cuit encore les cinq clips de Hero dans son modèle.
-- **En plus** : la correspondance des os, la pose de référence et les chaînes se corrigent dans le
-  mode Animation de l'onglet d'un modèle et s'enregistrent en profils (`Data/SkeletonProfiles.json`,
-  relus par `retargetProfile.ts` en jeu et dans le jeu exporté) ; les nœuds qui dessinent un
-  maillage sont écartés des os proposés en lisant le graphe interne du chargeur.
-- **À ajouter au moteur** : compiler un fichier d'animation seul (squelette et pistes), et
-  `animation.retarget(clip, from, to, { roles, restPose, chains, rootMotion, scale })` d'après les
-  poses de référence, avec des chaînes (l'IK Rig de l'éditeur de référence) pour les squelettes qui ne se
-  ressemblent pas ; de quoi distinguer les articulations d'un modèle compilé de ses nœuds de
-  maillage, et désigner un os dans une vue (sélection d'un os de `helper.skeleton`).
-
-## Pose de repos d'un modèle compilé
-
-- **Fait au moteur** (`deccb72f0c`, `627c5bf4f8`, épingle `9f38adb9b2`) : `model.skeleton` (chaque
-  nœud du fichier par rang, son parent, sa pose de repos, les `inverseBindMatrices` des peaux),
-  `model.bone(rang | nom)` (un os stable qui suit l'animation du placement) et
-  `helper.skeleton(model)`.
-- **Fait dans l'éditeur** : `skeletonOf` (`src/runtime/animation/modelClips.ts`) lit
-  `model.skeleton` ; le graphe du chargeur ne sert plus qu'à dire quels nœuds portent un maillage.
-- **Reste à l'éditeur** : l'affichage du squelette et les sockets (une interface à montrer
-  d'abord).
+- **Constat** : le compilateur refuse un glTF sans maillage (un clip seul) ; le moteur ne recible
+  pas un clip d'un squelette à l'autre et ne distingue pas les articulations d'un modèle compilé de
+  ses nœuds de maillage.
+- **En attendant** : `src/runtime/animation/motionGlb.ts` lit et écrit les fichiers de mouvement,
+  `retarget.ts` recible dans la page et `modelClips.ts` en fait un `Clip` du moteur.
+- **À ajouter au moteur** : compiler un fichier d'animation seul ; `animation.retarget(clip, from,
+  to, { roles, restPose, chains, rootMotion, scale })`, avec des chaînes pour les squelettes qui ne
+  se ressemblent pas ; les articulations à part des nœuds de maillage ; choisir un os de
+  `helper.skeleton` dans une vue.
+- **Statut** : à demander.
 
 ## Masques d'os, montages et root motion
 
-- **Constat** (vérifié au commit épinglé `8a3e074b`) : une action pèse sur tout le squelette : pas
-  de masque d'os (le haut du corps seul, les « slots » des montages de l'éditeur de référence, les parties du corps
-  d'ADS), pas d'extraction du déplacement de la racine (root motion). Les sous-pistes d'une piste
-  Skeletal Animation se mélangent donc en moyenne, comme les couches d'ADS d'un même membre.
-- **En attendant** : la partie du corps d'un état de graphe est lue mais tout le corps joue ; un
-  script remplace la pose entière (`self.anim.play`, `crossfade`) ; le reciblage choisit « sur
-  place » ou « avec déplacement », et le contrôleur de personnage fait avancer le corps.
+- **Constat** : une action pèse sur tout le squelette : pas de masque d'os (le haut du corps seul,
+  les slots d'un montage), pas d'extraction du déplacement de la racine (root motion).
 - **À ajouter au moteur** : un masque par action (`action.bones` ou un poids par piste) et
-  `action.rootMotion` (le déplacement et la rotation de la racine de l'image, retirés de la pose).
-
-## Personnage vu de l'extérieur
-
-- **Fait** (moteur `2e69cba701`) : les contrôles `character` portent un bras à ressort
-  (`armLength`, `armOffset`, `armPitch`, `armCollision`, `armProbeRadius`, `armLagSpeed`,
-  `armLagMaxDistance`) et des limites du regard (`minPitch`, `maxPitch`).
-  `src/runtime/character.ts` les écrit depuis `player.camera` (distance, hauteur, inclinaison,
-  retard, collision) et `player.minPitch` / `maxPitch` ; il ne fait plus avancer le corps
-  lui-même et n'a plus de bras à lui.
+  `action.rootMotion` (déplacement et rotation de la racine, retirés de la pose).
+- **Statut** : à demander.
 
 ## Un modèle compilé est un sol statique par défaut
 
-- **Constat** : par défaut, le compilateur cuit chaque nœud dessiné en collisionneur statique
-  (`physics.json`). Ce n'est pas « toujours » : un nœud qui déclare un `motion`
-  `KHR_physics_rigid_bodies` devient un corps dynamique (`cooked-blocks-that-fall`), et un tissu
-  déclaré dans les extras est cuit (`a-cooked-flag`). Il manque l'option inverse, « décoratif »,
-  pour un modèle entier. Le personnage Hero porté par le joueur enfermait sa
-  capsule dans ses 27 collisionneurs : le corps ne marchait plus.
-- **En attendant** : `scripts/build-hero.ts` retire `physics.json` du cache de Hero (sans cuisson,
-  pas de collision).
-- **À ajouter au moteur** : une option de compilation ou de chargement « décoratif » (pas de
+- **Constat** : le compilateur cuit chaque nœud dessiné en collisionneur statique ; rien ne dit
+  « décoratif » pour un modèle entier ou pour un nœud.
+- **En attendant** : `scripts/build-hero.ts` retire `physics.json` du cache de Hero.
+- **À ajouter au moteur** : une option de compilation ou de chargement « décoratif » (sans
   collision), par modèle ou par nœud.
+- **Statut** : à demander.
 
 ## Requête physique à chaque image
 
-- **Constat** : un `world.raycast(ray, { shape })` (requête de la physique) lancé à chaque image
-  pour garder la caméra hors des murs figeait le personnage : le corps ne recevait plus de pas.
-- **En attendant** : la caméra d'un véhicule ou d'un avion interroge le lancer de rayon GPU, qui ne
-  bloque rien : `world.raycast(ray, { objects, skip, reach })` (`src/runtime/armProbe.ts`). Ce
-  rayon ne sait pas ce qui est un collisionneur, alors `objects` en donne la liste : les maillages
-  qui ont un corps (acteurs, morceaux de terrain) et le groupe de chaque acteur modèle dont le
-  modèle compilé a un `physics.json`. Hero n'en a pas : un Hero de décor ne rentre pas la caméra.
-  Les modèles dispersés par le Paysage ne sont pas dans la liste. `skip` laisse dehors le groupe du
-  joueur et `reach` arrête le rayon au bout du bras (moteur `7e13b75ae7`). La liste est refaite
-  toutes les 30 questions, pas à chaque image.
-- **À ajouter au moteur** : des requêtes physiques qui ne retiennent pas les pas, ou un balayage
-  de caméra intégré au bras. À défaut, un filtre « collisionneurs seulement » dans les
-  `RaycastOptions` de `world.raycast`.
-
-## Deuxième copie d'un modèle compilé
-
-- **Constat (corrigé)** : depuis le moteur `0e040cb378`, un deuxième `scene.load` d'un même
-  manifeste se dessine, même posé pendant que la session tourne. Avant (épingle `b450ca8a71`), ce
-  placement n'était jamais dessiné, sans erreur ni avertissement.
-- **Fait dans l'éditeur** (épingle `9298aa733e`) : `placementUrl` est retiré de
-  `src/runtime/build.ts`. Chaque placement charge l'adresse de son manifeste : les pages et les
-  images ne sont plus chargées en double. Mesuré le 2026-11-05 : le Hero du joueur et trois Hero
-  posés pendant la session se dessinent tous, et encore après un rechargement.
-
-## Contour de sélection d'un modèle compilé
-
-- **Constat (corrigé)** : avant le moteur `9298aa733e` (branche `1286-outline-models`),
-  `effect.outline({ objects })` ne dessinait pas le contour d'un modèle compilé : un Hero
-  sélectionné n'avait pas de contour. Le contour du groupe d'un acteur entoure maintenant le
-  modèle qu'il contient, un placement à la fois.
-- **Fait dans l'éditeur** : rien à changer, `src/engine/viewport.ts` donne déjà au contour les
-  groupes des acteurs choisis, et ceux que le rectangle de sélection prendrait pendant qu'on le
-  tire. Mesuré le 2026-11-05 : le Hero sélectionné a son contour bleu, les autres Hero du même
-  manifeste n'en ont pas. L'aperçu du rectangle n'est pas mesuré : le rectangle prend aussi le sol
-  sous le Hero, et le contour du sol englobe le sien.
-
-## Un rayon lancé pendant l'ouverture du monde
-
-- **Constat (corrigé)** : jusqu'au moteur `8cc28b5c92`, `world.raycast` répondait `null` pendant
-  les 2 à 3 premières secondes, le temps que la session du monde s'ouvre ; le bras de caméra
-  sortait alors un instant au travers d'un mur. Un rayon attend maintenant l'ouverture et répond
-  une fois la session ouverte ; il répond toujours `null` tout de suite quand rien n'est en route,
-  monde fermé ou page cachée.
-- **Dans l'éditeur** : le bras de caméra ne lance qu'un rayon à la fois (`armProbe.ts`, drapeau
-  `probing`), donc aucune file ne s'accumule pendant l'ouverture. Épingle `8cc28b5c92` le
-  2026-11-06.
-
-## Gestes de la caméra par schéma de navigation
-
-- **Constat** : le contrôleur `orbit` fige ses gestes — clic gauche pour tourner, tout autre bouton
-  (ou Maj + gauche) pour déplacer, molette pour zoomer. Rien ne permet de les rattacher à un autre
-  bouton ou à un modificateur (Alt + gauche de l'éditeur de référence, bouton du milieu de Blender), ni d'avancer en
-  tirant (Alt + droit), ni de tourner autour d'un pivot hors de la ligne de visée (sélection, point
-  sous le curseur) : `update()` recadre toujours sur `target`. Le vol (`fly`) est un autre
-  contrôleur : on ne peut pas voler le temps qu'un bouton est tenu puis revenir à l'orbite. Enfin
-  `world.raycast` répond une image plus tard : un pivot « sous le curseur » n'est pas connu à
-  l'appui.
-- **En attendant** : `src/engine/navigation.ts` passe `world.controls.kind` à `'none'` et écrit
-  lui-même la caméra (orbite rigide autour d'un pivot, déplacement, travelling, molette vers le
-  pointeur, vol ZQSD clic droit tenu, mode marche en pointer lock, tactile), d'après
-  `@shared/domain/navigationPreset`. `world.controls.target` reste le point visé, sur la ligne de
-  visée. Le pivot sous le curseur part du sol puis prend le point touché quand la requête répond.
-- **Fait au moteur** (épingle `363dfb7435`) : `world.controls.gestures`, un pivot distinct de la
-  cible (`pivot`, `pivotAtPointer`), le travelling par glisser et le vol tant que le bouton droit
-  est tenu.
-- **Reste à l'éditeur** : passer `navigation.ts` sur les contrôles du moteur, à vérifier geste par
-  geste dans la page avec chaque schéma de navigation.
+- **Constat** : un `world.raycast(ray, { shape })` de la physique lancé à chaque image (la caméra
+  hors des murs) retient les pas : le personnage se fige.
+- **En attendant** : `src/runtime/armProbe.ts` lance le rayon GPU (`objects`, `skip`, `reach`) sur
+  la liste des objets qui ont un corps, refaite toutes les 30 questions.
+- **À ajouter au moteur** : des requêtes physiques qui ne retiennent pas les pas, ou un filtre
+  « collisionneurs seulement » dans les `RaycastOptions` de `world.raycast`.
+- **Statut** : à demander.
 
 ## Caméra posée sur le personnage
 
-- **Constat** : en première personne, la caméra des contrôles `character` est l'œil, sur l'axe de
-  la capsule. Le décalage du bras (`armOffset`) est ignoré sans longueur de bras, et il tourne avec
-  le tangage du regard : la caméra pivote autour de l'œil et entre dans la tête quand on regarde en
-  bas. Une caméra que la page déplace téléporte le corps.
-- **En attendant** : `src/runtime/character.ts` fait avancer les contrôles lui-même
-  (`autoUpdate` à `false`) quand l'acteur Caméra sous le Départ du joueur n'est pas à l'œil :
-  il remet la caméra à l'œil avant `controls.update`, puis la place à l'endroit de l'acteur Caméra,
-  tourné par le seul lacet du corps (`seatedEye`), et l'accroche au mouvement rigide que
-  l'animation donne à l'os de la tête du corps sous le Départ du joueur (`headMount.ts`) : sans
-  cela, un saut porte le visage par-dessus la caméra.
-- **À ajouter au moteur** : un décalage de la caméra dans le repère du corps (lacet seul), comme
-  la position relative d'une caméra posée sur un personnage, et une caméra du personnage accrochée
-  à un os de son modèle.
-
-## Contrôles du personnage pilotés par le jeu
-
-- **Fait** (moteur `2e69cba701`) : `controls.input` reçoit la marche (`right`, `forward`, analogique)
-  et le saut à la place des touches. `src/runtime/character.ts` y écrit à chaque image les actions
-  `move` et `jump` de la carte d'entrées, ou `walk` et `jump` d'un script ; plus aucune touche
-  n'est simulée.
+- **Constat** : en première personne, la caméra des contrôles `character` est l'œil : le décalage
+  du bras est ignoré sans longueur et tourne avec le tangage, si bien qu'en regardant en bas la
+  caméra entre dans la tête.
+- **En attendant** : `src/runtime/character.ts` fait avancer les contrôles lui-même et pose la
+  caméra tournée du seul lacet (`seatedEye`), accrochée à l'os de la tête (`headMount.ts`).
+- **À ajouter au moteur** : un décalage de la caméra dans le repère du corps (lacet seul), et une
+  caméra accrochée à un os du modèle.
+- **Statut** : à demander.
 
 ## Ce qu'un type de véhicule ne lit pas
 
-- **Constat** : le moteur refuse sur un véhicule les options que son type ne lit pas (une moto n'a
-  pas de barre antiroulis, un véhicule à chenilles ni braquage ni embrayage), mais la table qui le
-  dit, `IGNORED` (`physics/vehicle/vehicle.ts`), n'est pas exportée.
+- **Constat** : la table `IGNORED` (`physics/vehicle/vehicle.ts`), qui dit les options qu'un type
+  de véhicule ne lit pas, n'est pas exportée.
 - **En attendant** : `scripts/engine-schema.ts` l'exporte pour sa seule construction
-  (`PRIVATE_TABLES`) et l'écrit dans `vehicleKinds` du schéma, avec la machine de chaque type
-  (`VEHICLE_SPECS`). Détails n'affiche à chaque type que ce qu'il lit ; `level.setMachine` et
-  `engine.setActorFields` ne lui écrivent rien d'autre.
+  (`PRIVATE_TABLES`) et l'écrit dans `vehicleKinds` du schéma.
 - **À ajouter au moteur** : exporter `IGNORED`, à côté de `VEHICLE_SPECS`.
+- **Statut** : à demander.
 
 ## L'unité d'un angle
 
-- **Constat** : les tables du moteur ne disent pas l'unité d'un champ ; seule sa phrase dit qu'il
-  compte en radians (pente, regard, braquage, inclinaison d'une moto).
-- **En attendant** : `scripts/engine-schema.ts` marque `format: 'angle'` les champs du personnage et
-  du véhicule dont la phrase anglaise dit « radian » (`withAngles`), et le formulaire les montre en
-  degrés. Une phrase reformulée ferait passer un champ d'une unité à l'autre sans bruit.
+- **Constat** : les tables du moteur ne disent pas l'unité d'un champ ; seule sa phrase dit
+  « radian ».
+- **En attendant** : `scripts/engine-schema.ts` (`withAngles`) marque `format: 'angle'` les champs
+  dont la phrase anglaise dit « radian » : une phrase reformulée changerait l'unité sans bruit.
 - **À ajouter au moteur** : l'unité de chaque champ dans ses tables.
+- **Statut** : à demander.
 
-## Le pion : ce que le moteur doit porter pour tout ce qu'on joue
+## Le pion : un bras de caméra et une prise en main pour tout corps
 
-L'éditeur range tout ce que le joueur contrôle de la même façon (le pion) : une racine qui est sa
-collision, un **Déplacement** dont on choisit le type, un **SpringArm › Camera**, et ses scripts. Un
-personnage, une voiture, une moto, un vélo, un char, un avion, un bateau, un sous-marin ou une
-fusée ne diffèrent que par le type de Déplacement et ses réglages. Les cinq écarts ci-dessous sont
-ce qu'il manque au moteur pour que chaque type et la caméra soient les siens, et non du code de
-l'éditeur.
+- **Constat** : seul le personnage a un bras de caméra (`characterArm.ts`), sans tous les champs du
+  bras de référence ; un véhicule, un avion ou un pion mû par script n'en ont pas, et chaque sorte
+  de contrôles prend sa cible à sa façon.
+- **En attendant** : `src/runtime/pawnRig.ts` (`chaseArm`) suit les autres corps et relie chaque
+  Déplacement à ses contrôles ; les champs absents sont grisés (`PawnPartSections.tsx`).
+- **À ajouter au moteur** : un bras accroché à n'importe quel objet, que les contrôles `character`
+  utilisent aussi (longueur, décalages du bout et de la cible, héritage axe par axe ou regard du
+  joueur, retards en position et en rotation, sonde dans le canal de la caméra, caméra posée sans
+  une image de retard), et `world.controls.possess(cible)` pour un personnage, un véhicule ou un
+  pion de la page. Les champs du bras sous les noms que l'éditeur lit : `armTargetOffset`,
+  `armProbeChannel`, `armFollowsLook`, `armInheritYaw`, `armInheritRoll`, `armRotationLag`,
+  `armRotationLagSpeed`, `armLagSubstepping`, `armLagMaxTimeStep`, `armDrawLagMarkers`.
+- **Statut** : en cours (partie A).
 
-### Un bras de caméra pour n'importe quel corps
+## Le pivot du bras hors de l'axe du corps
 
-- **Constat** : seul le personnage a un bras de caméra dans le moteur (les contrôles `character`,
-  `characterArm.ts` : longueur, décalage, inclinaison, retard, sonde de collision). Les contrôles
-  `vehicle` ne bougent pas la caméra du tout : la page doit la suivre elle-même dans
-  `world.beforeFrame`. Un avion, un bateau, une fusée ou un pion mû par script n'ont donc aucun bras
-  du moteur. Conséquence : deux codes de caméra pour un même réglage, celui du moteur pour le
-  personnage et celui de l'éditeur pour le reste, qui ne réagissent pas exactement pareil (retard,
-  collision).
-- **En attendant** : l'éditeur suit les autres corps avec son propre bras (`chaseArm`,
-  `src/runtime/pawnRig.ts`) et sa sonde par le lancer de rayon GPU (`armProbe.ts`, voir « Requête
-  physique à chaque image »). Le SpringArm du pion porte les mêmes réglages pour les deux.
-- **À ajouter au moteur** : un bras accroché à n'importe quel `Object3D`, que les contrôles
-  `character` utiliseraient aussi :
-  - une longueur, un décalage au bout du bras et un décalage du point visé ;
-  - ce qu'il hérite du corps, axe par axe (lacet, tangage, roulis) ou le regard du joueur à la
-    place : c'est ce qui fait une vue de poursuite, une troisième personne ou une vue de dessus ;
-  - un retard en position et en rotation, avec une distance de retard maximale ;
-  - une sonde de collision dans le canal de la caméra, qui traverse la collision du corps suivi,
-    répondue entre deux images comme celle du personnage (sans bloquer la physique) ;
-  - la caméra posée au bout du bras à chaque image, avant le dessin, sans une image de retard.
-
-### Un avion
-
-- **Constat** : le moteur n'a ni portance, ni décrochage, ni gouvernes, ni traînée selon l'angle :
-  aucun type d'avion dans la famille `vehicle`.
-- **En attendant** : le Déplacement « Avion » vole avec le modèle de vol de l'éditeur
-  (`src/runtime/aerodynamics.ts`), ses forces et ses couples donnés au corps une fois par image
-  (`applyForce`, `applyTorque`), réglé par sa poussée, sa surface alaire, son angle de décrochage, sa
-  manœuvrabilité et sa traînée. Une fois par image et non à chaque pas de la physique : à grande
-  vitesse ou à faible cadence, la portance arrive en retard sur l'attitude de l'avion.
-- **À ajouter au moteur** : `vehicle.aircraft(body, options)`, calculé à chaque pas de la physique
-  comme les véhicules :
-  - des surfaces portantes (ailes, empennage, dérive), chacune avec sa courbe de portance et de
-    traînée selon l'angle d'attaque et son décrochage ;
-  - des gouvernes (profondeur, ailerons, direction, volets) que le pilote braque ;
-  - une poussée (hélice ou réacteur) avec sa manette ;
-  - un train d'atterrissage sur roues, repris des véhicules, pour rouler, décoller et se poser.
-
-### Un bateau et un sous-marin
-
-- **Constat** : le moteur fait déjà flotter les corps : `world.physics.water` (niveau, vagues,
-  densité, traînées) pousse chaque corps du poids de l'eau qu'il déplace. Mais il n'a pas de quoi
-  les piloter : ni hélice qui pousse à la poupe, ni gouvernail, ni ballast qui fait plonger ou
-  remonter un sous-marin et tient sa profondeur.
-- **En attendant** :
-  - côté éditeur, l'eau du moteur n'est pas encore réglable (aucune ligne n'atteint
-    `world.physics.water`) : elle est à ajouter aux réglages de la scène, comme le reste du moteur ;
-  - un bateau ou un sous-marin prend le Déplacement « Par script » : son script pousse avec
-    `applyForce` au point de l'hélice et tourne avec `applyTorque` ; un sous-marin pousse en plus
-    vers le haut ou le bas pour plonger.
-- **À ajouter au moteur** :
-  - `vehicle.boat(body, options)` : une ou plusieurs hélices (poussée, point d'application, sens),
-    un gouvernail dont la force dépend de la vitesse de l'eau sur lui, et une traînée de coque
-    différente en long et en travers ;
-  - un ballast sur un corps (la part de son volume remplie d'eau, que l'on fait varier), et une tenue
-    de profondeur en option, pour un sous-marin ;
-  - le même train de commandes que les autres véhicules (`world.controls` de type `vehicle`).
-
-### Une fusée : un propulseur
-
-- **Constat** : le moteur n'a pas de propulseur, c'est-à-dire une poussée constante appliquée en un
-  point du corps le long d'un de ses axes, à chaque pas de la physique. Une fusée, un réacteur
-  dorsal ou un vaisseau doivent la recalculer à chaque image dans un script.
-- **En attendant** : Déplacement « Par script », qui applique la poussée avec `applyForce` à chaque
-  image (le moteur l'étale sur le temps simulé de l'image).
-- **À ajouter au moteur** : un propulseur sur un corps (point, direction dans le repère du corps,
-  poussée maximale, manette de 0 à 1), appliqué à chaque pas, avec en option une orientation de la
-  poussée (tuyère orientable) pour piloter la fusée. Plusieurs propulseurs sur un même corps font un
-  vaisseau.
-
-### Un pion pris en main par le moteur
-
-- **Constat** : chaque sorte de contrôles du moteur prend sa cible à sa façon. Les contrôles
-  `character` créent leur propre capsule, et l'éditeur y accroche le modèle visible. Les contrôles
-  `vehicle` prennent un véhicule (`controls.vehicle`). Rien ne dit « ce corps est joué » de la même
-  façon pour tous, et un pion mû par script n'a pas de contrôles du tout.
-- **En attendant** : `src/runtime/pawn.ts` relie à la main chaque type de Déplacement à ses
-  contrôles, ses touches et sa caméra.
-- **À ajouter au moteur** : une prise en main commune, `world.controls.possess(cible)`, où la cible
-  est un personnage, un véhicule ou un pilote donné par la page, avec le même acheminement des
-  touches, la même pause et le même bras de caméra (ci-dessus).
-
-### Le bras ressort du pion : les lignes grisées de ses Détails
-
-Les Détails d'un **Bras ressort** (`springArm`) montrent tout le formulaire du bras de l'éditeur de
-référence. Ses lignes vivantes sont les champs du moteur (`characterArm.ts`, objects=character du
-schéma) : longueur, décalage du bout, collision, taille de la sonde, retard et sa distance maximale ;
-« Hériter le tangage » décoché fixe l'inclinaison du bras (`armPitch`). Les autres sont grisées,
-au nom d'un champ que le moteur n'a pas encore (`src/features/details/PawnPartSections.tsx`) : la
-ligne devient vivante d'elle-même le jour où le schéma porte ce nom.
-
-- **Constat** : le bras du moteur rentre et ressort d'un coup devant un obstacle. Quand la sonde
-  touche un poteau entre le personnage et la caméra, la caméra saute contre le personnage, puis
-  ressaute en arrière quand le poteau est passé : `characterArm.ts` pose la caméra à la part libre
-  (`clear`) que la sonde répond, sans vitesse pour rentrer ni pour ressortir.
-- **En attendant** : rien ; un retard caméra (« Retard caméra », vitesse 10) adoucit le reste du
-  mouvement, pas ce saut.
-- **À ajouter au moteur** : deux vitesses du bras, l'une pour rentrer (vive, pour ne jamais montrer
-  l'intérieur d'un mur), l'autre pour ressortir (douce), appliquées à la part libre d'une image à
-  l'autre.
-
-- **Constat** : il manque au bras du moteur, par rapport au formulaire de référence :
-  - le **décalage de la cible** (`armTargetOffset`) : déplacer le point visé dans le monde, sans
-    tourner avec le bras — le pivot est toujours l'œil ;
-  - le **canal de la sonde** (`armProbeChannel`) : la sonde touche tout ce qui a un corps, sans
-    choix de ce qu'elle voit ;
-  - **suivre la rotation du joueur**, **hériter le lacet** et **hériter le roulis**
-    (`armFollowsLook`, `armInheritYaw`, `armInheritRoll`) : le bras tourne toujours avec le regard
-    et ne penche jamais ; on ne peut pas le laisser suivre le corps seul ;
-  - le **retard de rotation** et sa vitesse (`armRotationLag`, `armRotationLagSpeed`) : seule la
-    position du bras traîne, la caméra tourne d'un coup ;
-  - les **sous-pas du retard** et leur **pas de temps maximal** (`armLagSubstepping`,
-    `armLagMaxTimeStep`) : le retard est calculé en une fois par image, il change donc avec le
-    débit d'images ;
-  - les **repères de retard** (`armDrawLagMarkers`) : rien ne dessine en jeu où le bras voudrait
-    être et où le retard le tient.
-- **En attendant** : ces lignes restent grisées à la valeur de référence, leur bulle dit que le
-  moteur ne les gère pas encore.
-- **À ajouter au moteur** : ces champs aux contrôles `character` (et au bras commun ci-dessus), sous
-  ces noms, pour que l'éditeur les lise sans rien changer.
-
-#### Contre un obstacle : raccourcir le bras ou bloquer la caméra
-
-- **Constat** : devant un mur ou un poteau, le moteur n'a qu'une réponse : **raccourcir le bras**.
-  Sa sonde glisse de l'œil vers la caméra ; à l'obstacle, la caméra est posée juste devant, plus
-  près du personnage, et le bras reprend sa longueur dès que la voie est libre. L'autre réponse,
-  **bloquer la caméra**, n'existe pas : la caméra serait une boule solide de la taille de la sonde,
-  qui s'arrête contre le poteau et glisse le long de sa surface, le regard tenu là ; le bras garde
-  sa longueur, et c'est l'orbite qui ne passe pas.
-- **En attendant** : la ligne « Contre un obstacle » des Détails du Bras ressort reste grisée sur
-  « Raccourcir le bras » ; sa bulle explique les deux.
-- **À ajouter au moteur** : un choix du bras (`armObstacle` : `shorten`, la réponse d'aujourd'hui,
-  ou `block`), où `block` fait de la caméra une sphère de rayon `armProbeRadius` déplacée par le
-  regard comme un corps qui glisse (balayage puis glissement le long de la normale touchée), sans
-  raccourcir le bras, et la retient à la dernière place libre quand le regard la pousserait dans
-  l'obstacle.
-
-#### Le pivot du bras hors de l'axe du corps
-
-- **Constat** : dans l'éditeur de référence, le bras tourne autour de sa propre origine, là où il
-  est accroché au pion, à n'importe quelle hauteur et de n'importe quel côté du corps. Le bras du
-  moteur tourne toujours autour de l'œil du personnage : un point sur l'axe vertical du corps,
-  `eyeHeight` au-dessus des pieds (`characterUpdate.ts`, `onArm`). Il n'a pas de pivot à lui.
-- **En attendant** : l'éditeur donne au moteur, comme hauteur de l'œil, la hauteur de l'origine du
-  Bras ressort au-dessus des pieds du pion (`pivotHeightOf`, `src/runtime/character.ts`) : un bras
-  monté à 2,60 m tourne autour d'un point à 2,60 m, comme la vue le montre. Ce qui ne passe pas :
-  un bras décalé sur le côté ou vers l'avant de l'axe du corps. Ce décalage est rangé dans celui du
-  bout (`armOffset`) et dans la longueur : la caméra démarre là où la vue la montre, mais tourne
-  autour du point de l'axe du corps à la hauteur du bras, pas autour de l'origine dessinée. Ce que
-  cette hauteur change d'autre dans le moteur : le point où un script qui déplace la caméra repose
-  le corps (sous la caméra, de cette hauteur), cohérent avec le bras. Accroupi, le moteur prend
-  pour pivot l'œil accroupi (`crouchedHeight`), sans tenir compte de cette hauteur : le bras
-  descend à la hauteur des yeux du corps accroupi. Une caméra posée devant les yeux (première
-  personne) garde l'œil du personnage.
+- **Constat** : le bras du moteur tourne toujours autour de l'œil, sur l'axe du corps
+  (`characterUpdate.ts`, `onArm`) ; il n'a pas de pivot à lui.
+- **En attendant** : `src/runtime/character.ts` (`pivotHeightOf`) donne la hauteur de l'origine du
+  Bras ressort comme hauteur de l'œil ; un bras décalé de côté ou vers l'avant tourne quand même
+  autour de l'axe.
 - **À ajouter au moteur** : un pivot du bras réglable (`armPivot`, un point dans le repère du corps,
-  l'œil par défaut, descendu avec le corps accroupi), pour que l'origine du bras soit son pivot où
-  qu'elle soit.
+  l'œil par défaut, descendu avec le corps accroupi).
+- **Statut** : à demander.
+
+## Le bras ressort contre un obstacle
+
+- **Constat** : devant un obstacle, le bras rentre et ressort d'un coup (`characterArm.ts` pose la
+  caméra à la part libre, sans vitesse) ; il ne sait que se raccourcir, jamais arrêter la caméra
+  contre l'obstacle en gardant sa longueur.
+- **En attendant** : `src/features/details/PawnPartSections.tsx` laisse la ligne « Contre un
+  obstacle » grisée sur « Raccourcir le bras ».
+- **À ajouter au moteur** : deux vitesses du bras, vive pour rentrer, douce pour ressortir ; un
+  choix `armObstacle` : `shorten` (aujourd'hui) ou `block`, une sphère de rayon `armProbeRadius`
+  qui glisse le long de l'obstacle et s'y arrête, sans raccourcir le bras.
+- **Statut** : à demander.
+
+## Le pion : avion, bateau, sous-marin et fusée
+
+- **Constat** : la famille `vehicle` n'a ni avion (portance, décrochage, gouvernes), ni bateau
+  (hélice, gouvernail), ni ballast de sous-marin, ni propulseur ; l'eau (`world.physics.water`)
+  fait flotter mais ne pilote pas.
+- **En attendant** : `src/runtime/aerodynamics.ts` fait voler l'avion par des forces données une
+  fois par image ; bateau, sous-marin et fusée prennent le Déplacement « Par script ».
+- **À ajouter au moteur** :
+  - `vehicle.aircraft(body, options)`, à chaque pas de la physique : surfaces portantes avec leur
+    courbe et leur décrochage, gouvernes, poussée, train d'atterrissage ;
+  - `vehicle.boat(body, options)` : hélices, gouvernail selon la vitesse de l'eau, traînée de coque
+    en long et en travers ; un ballast et une tenue de profondeur pour un sous-marin ;
+  - un propulseur sur un corps (point, direction, poussée, manette, tuyère orientable), appliqué à
+    chaque pas.
+- **Statut** : à demander.
 
 ## Modes d'affichage du viewport (ceux d'AI Desktop Studio)
 
-- **Constat** : le viewport porte les dix modes d'ADS (`src/engine/displayMode.ts`). Le moteur
-  épinglé a maintenant une vue fil de fer (`world.diagnostic.mode = 'wireframe'`), des arêtes
-  posées sur n'importe quelle vue (`world.diagnostic.meshEdges`), des guides jusqu'à 14 913 080
-  sommets, un cube ambiant remplaçable en cours de session (`world.ambientCubemap`) et un `matcap`
-  déclaré, refusé à la création s'il porte une carte qu'il ne lit pas. Il reste sans aide pour les
-  os d'un squelette (`engine.helper` n'a pas l'équivalent du `SkeletonHelper` de three).
-- **En attendant** : le matcap passe son image dans `matcap`. Fil de fer est la vue du moteur,
-  par-dessus la vue de débogage demandée, et « les deux » ses arêtes blanches sur l'image éclairée.
-  Studio et Matière éteignent les lumières de la scène et posent une lumière de studio neutre, mais
-  le ciel éclaire encore : le cube ambiant remplaçable n'ôte pas la lumière du ciel du module.
-  Squelette est grisé dans le menu et refusé par `viewport.setViewMode`.
-- **À ajouter au moteur** : un `helper.skeleton(objet)` ; un éclairage de studio qui remplace aussi
-  la lumière du ciel le temps d'une vue.
-
-## Réglages pilotés par un groupe de qualité, sans nom lisible
-
-- **Fait** (moteur `600e183119`, épingle `d9ad1546c9`) : `levels().families` donne la famille de
-  chaque réglage écrit ; le panneau _Qualité du rendu_ les nomme par elle.
-- **Reste à l’éditeur** : la description de chaque réglage (`WORLD_SETTINGS_SCHEMA`) n’est pas encore
-  lue par le générateur du schéma.
+- **Constat** : remplacer le cube ambiant (`world.ambientCubemap`) n'ôte pas la lumière du ciel du
+  module : les modes Studio et Matière restent éclairés par le ciel.
+- **En attendant** : `src/engine/displayMode.ts` éteint les lumières de la scène et pose une
+  lumière de studio neutre.
+- **À ajouter au moteur** : un éclairage de studio qui remplace aussi la lumière du ciel le temps
+  d'une vue.
+- **Statut** : à demander.
 
 ## HLOD par objet d'un modèle compilé
 
-- **Constat** : dans l'éditeur de référence, chaque acteur a sa « HLOD Layer », « Include Actor in HLOD », sa
-  « HLOD Batching Policy », « Is Spatially Loaded » et sa « Runtime Grid ». Le compilateur reçoit
-  la couche par `hlod.assign` et le chargement, la grille et les distances par
-  `objectSettings.objects`. Il lui manquait quatre choses : `hlodInclude` et `hlodInstance` ne se
-  lisaient que dans les `extras` d'un nœud glTF ; une règle ne visait un objet que par son nom (deux
-  homonymes recevaient les mêmes réglages, un nœud sans nom aucun) ; le lot natif refusait la forme
-  simple de `hlod` ; et la page ne connaissait les nœuds que d'un `.gltf` ou d'un `.glb`.
-- **Fait côté moteur** (`f861e8a323`, épinglé avec `8a3e074b24`) :
-  1. `hlodInclude` (vrai par défaut) et `hlodInstance` (faux par défaut) sont des réglages de
-     `objectSettings`, pour toute la scène et par règle, quel que soit le format de la source.
-     Priorité : la première règle qui correspond, puis la scène, puis les `extras` du nœud, puis
-     le défaut ;
-  2. `match: { index: N }` désigne un seul nœud par son rang dans la scène publiée (entier ≥ 0,
-     sinon le travail est refusé), seul ou avec les autres champs ;
-  3. le compilateur natif lit lui-même la forme simple `{ levels, default, assign }` (1 à 256
-     niveaux) et la développe comme le faisait le SDK, avec les mêmes clés de cache. `levels` à
-     côté de `layers` est refusé ; un champ `null` compte comme absent ;
-  4. `listNodesInBrowser(source, options)` (page), `listNodes` (Node) et `--list-nodes` (CLI)
-     listent les nœuds sans compiler (`index`, `name`, `parent`, `mesh`, et les `roots`), pour
-     tous les formats ; la conversion reste dans le cache rendu (`files`), qu'une compilation
-     reprend.
-- **Fait dans l'éditeur** : chaque modèle garde ses réglages dans
-  `<dossier du modèle>/.compile.json` (`src/features/compile/modelSettings.ts`). La couche d'un
-  objet s'écrit en règle `hlod.assign`, ses autres réglages, inclusion et « tel quel » compris, en
-  règle `objectSettings.objects`, en tête pour qu'elles l'emportent (`hlodModel.ts`). Une règle
-  vise l'objet par son nom quand il est seul à le porter, sinon par `{ index }`. La forme simple
-  reste simple quand on range un objet dans une couche, et part telle quelle au compilateur ; la
-  fenêtre la dessine en couches (une copie de la chaîne, vérifiée : même clé de cache que celle du
-  compilateur) et ne l'écrit en couches que si l'on en modifie une. Une forme que le compilateur
-  refuserait (`levels` avec `layers`, champ inconnu, `levels` hors bornes) est dite en français
-  dans la fenêtre et refusée avant tout travail. L'arbre « Objets » vient de
-  `listNodesInBrowser` pour tous les formats (`sourceObjects.ts`), dans la file des compilations
-  de la page ; la conversion qu'il laisse est donnée en `cache` à la compilation suivante de la
-  même source, qui ne reconvertit pas. Un ancien `.compile.json` avec `marks` est relu en règles,
-  écrites ainsi à la modification suivante.
-- **Fait au moteur** (`76e876893b`) : sous `hashSet`, une couche a sa grille : son entrée de
-  `hlodLayerGrids`, sinon les `hlodGrids` de la grille principale pour son niveau, sinon son propre
-  `cellSize` / `loadingRange`, sinon la grille principale doublée à chaque niveau. L'aide des deux
-  champs le dit.
-- **Reste à l'éditeur** : l'échelle des étapes (`hlodStages.ts`) ne lit que les portées des
-  grilles, pas celle qu'une couche se donne (les modèles de couche n'en donnent pas) ni
-  `hlodLayerGrids`, que l'éditeur n'écrit pas : la lire demande ses bornes, ses remises à zéro et
-  une échelle par chaîne.
-- **À ajouter au moteur** : `match: { path }` (un nœud par son chemin, plus stable qu'un rang quand
-  la source change) reste une piste.
+- **Constat** : une règle du compilateur vise un nœud par son nom ou par son rang
+  (`match: { index }`), et un rang change quand la source change.
+- **En attendant** : `src/features/compile/hlodModel.ts` vise l'objet par son nom quand il est seul
+  à le porter, sinon par `{ index }`.
+- **À ajouter au moteur** : `match: { path }`, un nœud par son chemin (une piste).
+- **Statut** : à demander.
 
 ## Paramètres de matériau qu'un matériau de page ne lit pas
 
-- **Constat** : un matériau fait par la page (`material.meshStandard`…) ne transmet à sa surface ni
-  `normalScale` (force des normales), ni `aoMapIntensity` (force de l'occlusion), ni
-  `displacementMap` sans graphe (le déplacement ne vient que de la sortie `displacement` d'un
-  graphe, `session/world/materials/surface.ts`). `anisotropy` et `iridescence` sont déclarés « not
-  rendered yet » / « not drawn ». L'éditeur de référence a Normal Intensity, AO, Displacement, Anisotropy et
-  Iridescence (Substrate). Le moteur n'a pas non plus de table qui dise quels paramètres chaque
-  sorte lit.
-- **En attendant** : Détails n'offre que ce que chaque sorte lit (`src/runtime/materialParams.ts`,
-  `kindReads`, relevé dans `surfaceRecord.ts`) ; la carte de déplacement d'ADS n'est pas offerte.
-- **À ajouter au moteur** : `normalScale`, `aoMapIntensity` et `displacementMap` (avec
-  `displacementMagnitude` et `displacementCenter`) lus sur un matériau de page ; l'anisotropie ;
-  une table publique « sorte → paramètres et cartes lus ».
+- **Constat** : un matériau de page ne transmet ni `normalScale`, ni `aoMapIntensity`, ni
+  `displacementMap` sans graphe ; `anisotropy` et `iridescence` ne sont pas dessinés ; aucune table
+  ne dit quels paramètres chaque sorte lit.
+- **En attendant** : `src/runtime/materialParams.ts` (`kindReads`) n'offre dans Détails que ce que
+  chaque sorte lit.
+- **À ajouter au moteur** : ces paramètres lus sur un matériau de page (`displacementMagnitude` et
+  `displacementCenter` compris), l'anisotropie, et une table publique « sorte → paramètres et
+  cartes lus ».
+- **Statut** : à demander.
 
 ## Réglages de lumière de l'éditeur de référence sans champ
 
-- **Constat** : `Light.decay` est déclaré mais jamais écrit dans la lumière enregistrée
-  (`lightRecord.ts` ; la chute est `inverseSquared` et `radialExponent`). Il n'y a ni Shadow Bias,
-  Slope Bias ni Filter Sharpen par lumière, ni portes (Barn Door Angle, Length) pour une lumière
-  rectangulaire, ni profil IES à l'exécution (le compilateur seul lit `iesProfile`), ni image
-  publique sur une lumière rectangulaire (`setRectLightTexture` est en explorer seulement), ni Max
-  Distance Fade Range, ni Distance Fadeout Fraction des cascades du soleil.
-- **En attendant** : `decay` n'est pas dessiné ; le reste n'a pas de ligne dans Détails.
+- **Constat** : `Light.decay` est déclaré mais jamais lu ; ni biais ni netteté d'ombre par lumière,
+  ni portes ni image publique sur une lumière rectangulaire, ni profil IES à l'exécution, ni fondu
+  des cascades du soleil.
 - **À ajouter au moteur** : `shadowBias`, `shadowSlopeBias`, `shadowSharpen` ; `barnDoorAngle`,
-  `barnDoorLength` ; `iesProfile` (et `useIesIntensity`, `iesIntensityScale`) sur `Light` ;
-  `sourceTexture` public ; `maxDistanceFadeRange` ; `shadowDistanceFadeoutFraction` ; et soit
-  lire `decay`, soit le retirer.
-
-## Caméra : aspect imposé, sur-cadrage, post-process
-
-- **Constat** : `Camera` garde ses proportions (`constrainAspectRatio` et `aspect`, bandes noires
-  autour), dessine plus large que son champ (`overscan`) et porte son propre post-process avec son
-  poids (`postProcessSettings`, `postProcessBlendWeight`, `CAMERA_POST_PROCESS_SCHEMA`). La
-  largeur orthographique n'est pas un champ : la caméra garde la hauteur de sa boîte
-  (`fitAspect`).
-- **En attendant** : l'éditeur règle une caméra orthographique par sa hauteur (`orthoHeight`).
-  Les proportions gardées, le débord et le post-process de la caméra (`camera.setPostProcess`)
-  sont dans ses Détails ; ils jouent quand le jeu part de cette caméra, dans les plans d'une
-  séquence et dans un panneau qui regarde par elle. Une caméra que le joueur porte (Player
-  Start) n'a pas encore les siens.
-- **À ajouter au moteur** : rien pour ces trois-là.
+  `barnDoorLength` ; `iesProfile` (avec `useIesIntensity`, `iesIntensityScale`) sur `Light` ;
+  `sourceTexture` public ; `maxDistanceFadeRange` ; `shadowDistanceFadeoutFraction` ; lire `decay`
+  ou le retirer.
+- **Statut** : à demander.
 
 ## Corps : ce que BodyInstance règle en plus
 
 - **Constat** : `PhysicsBodyOptions` n'a ni vitesse angulaire maximale, ni décalage du centre de
-  masse, ni échelle d'inertie, ni « démarre endormi ». Le schéma ne liste pas `damping` (objet),
-  `lightingChannels`, `customDepthStencilWriteMask` ni `shadowCapsules` : le générateur ne garde que
-  les champs simples (D5).
-- **En attendant** : Détails dessine l'amortissement à la main (deux nombres, écrits par
-  `engine.setActorFields { damping }`) ; les autres n'ont pas de ligne.
+  masse, ni échelle d'inertie, ni « démarre endormi » ; le schéma ne décrit pas les champs
+  structurés (`damping`, `customDepthStencilWriteMask`, `shadowCapsules`).
+- **En attendant** : Détails dessine l'amortissement à la main, écrit par `engine.setActorFields`.
 - **À ajouter au moteur** : `maxAngularVelocity`, `centerOfMassOffset`, `inertiaScale`,
-  `startAwake` ; des descriptions de ces champs structurés dans une table que le schéma lit.
+  `startAwake` ; la description des champs structurés dans une table que le schéma lit.
+- **Statut** : à demander.
 
 ## Feuillage
 
-- **Constat** : le moteur n'a pas de tampon d'instances public (`InstancedMesh` est interne,
-  `PlacementRows` n'est exporté qu'en type) : une instance de feuillage est un placement de son
-  modèle compilé (`scene.load` d'un manifeste déjà lu), un objet JS chacun. Mesuré (Chrome sans
-  tête, M2 Max) sur un modèle à quatre maillages : 20 000 placements s'affichent à 60 images par
-  seconde mais pèsent 2,4 Go de mémoire JS, environ 100 ko chacun ; 100 000 `object.mesh` qui
-  partagent géométrie et matériau tombent à 12 images par seconde (+1,6 Go). Écrire
-  `castShadow = true` sur 8 000 placements fait passer des images à plus d'une seconde (p95
-  1 144 ms) : l'ombre ne se règle pas par placement. Il n'y a pas non plus de distance d'affichage
-  par instance à l'exécution (seulement `objectSettings.drawDistance` du compilateur), de valeur
-  aléatoire par instance dans le graphe de matériau, ni de rayon synchrone sur la géométrie d'un
-  modèle compilé (le rayon du monde répond une image plus tard, sur le GPU) : le pinceau ne peut
-  pas se poser sur un modèle compilé, ni tester une collision avec lui, ni lire ses couleurs de
-  sommets. Un placement ne peut pas non plus renoncer à la collision cuite de son modèle.
-  Conséquence mesurée sur une scène de 1 040 836 instances : seules les 3 900 à 5 000 plus
-  proches sont dessinées (orbite : image médiane 16,7 ms, p95 17,5 ms, 1,4 Go de tas JS).
-- **En attendant** : le mode Feuillage stocke les instances par cellules de 32 m (base64 de
-  float32) et ne bâtit des placements que pour les cellules les plus proches de l'œil, deux à la
-  fois, dans la limite de 5 000 (`FOLIAGE_LIVE_BUDGET`) ; la distance d'affichage d'un type
-  (début, fin) éclaircit puis masque des cellules entières. Le pinceau se pose sur les terrains et
-  sur les cubes, sphères, cylindres et plans de la scène, dont la surface se calcule depuis le
-  document ; la collision avec le monde (Collision With World) teste la boîte du modèle contre ces
-  mêmes acteurs, pas contre un modèle compilé. L'ombre et la collision sont celles du modèle.
-  L'herbe d'une couche repousse sur le processeur, quatre cellules de 32 m par image autour de
-  l'œil. Les vignettes de la palette sont celles du Navigateur de contenu, prises dans le monde
-  hors champ des vignettes (`engine/captureStage.ts`) : le modèle y est chargé une seconde fois,
-  environ une seconde par vignette, puis gardé dans le cache du projet.
-- **À ajouter au moteur** : une API d'instances, par exemple
-  `object.instances(source: LoadedModel | Mesh, { capacity })` qui rend un seul objet avec
-  `setMatrices(from, matrices: Float32Array)`, `setCount(n)`, `visible` et `castShadow` par lot, et
-  une distance de fondu par instance (`cullDistance: { start, end }`, l'éditeur de référence
-  `InstanceStart/EndCullDistance`) appliquée par le culling GPU ; `PerInstanceRandom` et des
-  données par instance lisibles dans le graphe de matériau ; `world.raycastNow(ray, { objects })`
-  synchrone sur les pages résidentes (ou un lot de rayons verticaux) ; une option « décoratif »
-  (sans collision) par placement ; l'herbe générée sur le GPU d'après une couche de poids (l'éditeur de référence
-  `LandscapeGrassType`) ; un test de chevauchement synchrone d'une boîte contre les modèles
-  compilés (`OverlapBlockingTestByChannel`) ; une vignette d'un modèle prise dans le monde existant
-  sans en changer la vue (`capture.model(model, { size, direction })`) ; un groupe de qualité
-  « Feuillage » (l'éditeur de référence `sg.FoliageQuality`, qui règle `foliage.DensityScale` et
-  `grass.DensityScale`) : en attendant, la densité des types qui le demandent suit le groupe
-  Distance de vue (0 / 40 / 80 / 100 % de Lisse à Max), dans l'éditeur hors du mode Feuillage et en
-  jeu ; les triangles d'un modèle compilé lisibles par la page, pour que Remplir couvre un modèle
-  comme il couvre déjà un cube ou un plan (`ApplyPaintBucket_Add`), et le filtre Feuillage
-  (peindre sur des instances) avec le rayon synchrone demandé plus haut. À corriger : des
-  placements détruits restent suivis par la session (`scene/drive/partitionFrame.ts`, tableau
-  `partitions`, jamais quitté par `leaveCells`), dont chaque entrée tient le placement par sa
-  fermeture `world` ; `followCells` y cherche chaque nouvel arrivant (`includes`). Sur un terrain
-  de 512 m couvert de feuillage et d'herbe, survolé : le tas passe de 1,0 à 2,35 Go en huit
-  arrêts, chaque déplacement de caméra devient plus lent (1,3 puis 10,5 s) et l'onglet finit à
-  court de mémoire (V8, 4 Go) vers le vingtième arrêt. Les 3 932 placements du type peint
-  restent aussi en mémoire, détruits, après qu'on a quitté la scène. Les cas isolés (1 000
-  placements chargés puis détruits, à vue ou non, seuls ou sous un groupe) ne retiennent rien. Et
-  que les états par placement de la découpe (`CutReadiness`, tables `createSparseInts`) soient
-  rendus quand le monde oublie un placement, non gardés pour le suivant : herbe retirée, 0,25 Go
-  restent au-dessus du tas d'avant l'herbe.
-- **Corrigé** (moteur `256ff2e787`) : un placement détruit (`destroy()`) n'arrête plus la capture
-  (`capture.surface` levait « Scene node … was destroyed », `viewport.screenshot` échouait), ni la
-  boucle de rendu (« Automatic rendering stopped ») ; en partie, sa mémoire : herbe affichée puis
-  retirée sur un terrain de 64 m, plus aucun placement retenu, et le tas après ramasse-miettes
-  redescend à 0,50 Go (0,25 Go avant l'herbe) au lieu des 0,94 Go mesurés avec le contournement,
-  sans plus grandir d'un cycle à l'autre (0,50, 0,51, 0,51, 0,53 Go). Le feuillage détruit donc
-  chaque placement dès qu'il part, sans réserve de 500 ni délai de trois images, et la vignette de
-  la palette détruit son modèle une fois prise.
+- **Constat** : pas de tampon d'instances public : chaque instance est un placement de son modèle
+  (environ 100 ko de mémoire JS), `castShadow` écrit sur des milliers coûte plus d'une seconde par
+  image, et il n'y a ni distance d'affichage par instance ni rayon synchrone sur un modèle compilé.
+- **En attendant** : `src/runtime/foliageSurface.ts` ne bâtit des placements que pour les cellules
+  proches (`FOLIAGE_LIVE_BUDGET`) ; `foliageTrace.ts` pose le pinceau sur les terrains et les
+  formes simples de la scène seulement.
+- **À ajouter au moteur** :
+  - une API d'instances (`object.instances(source, { capacity })`, `setMatrices`, `setCount`,
+    `visible` et `castShadow` par lot) avec une distance de fondu par instance (`cullDistance`) ;
+  - `PerInstanceRandom` et des données par instance lisibles dans le graphe de matériau ;
+  - un rayon synchrone et un test de chevauchement sur un modèle compilé, et ses triangles
+    lisibles par la page (Remplir, filtre Feuillage) ;
+  - une option « décoratif » (sans collision) par placement ;
+  - l'herbe générée sur le GPU d'après une couche de poids ;
+  - une vignette d'un modèle prise dans le monde existant sans en changer la vue ;
+  - un groupe de qualité « Feuillage » ;
+  - les états de découpe d'un placement (`CutReadiness`) rendus quand le monde l'oublie.
+- **Statut** : en cours.
 
 ## Sequencer : courbes, booléens, évènements, son et caméra ciné
 
-- **Constat** : le mixeur d'animation du moteur (`animation.clip`, `createMixer`) joue des pistes
-  de nombres, de vecteurs, de quaternions et de couleurs, mais avec une seule interpolation par
-  piste (`linear`, `step`, `cubic` au sens glTF), sans tangente par clé : ni le mode
-  constant / linéaire / courbe clé par clé de l'éditeur de référence, ni les tangentes auto, utilisateur ou
-  brisées. Un booléen (`visible`) ne s'anime pas : `publish` n'écrit que des nombres. Une action
-  ne prévient de rien (ni fin, ni boucle, ni passage d'une clé) : il faut lire `playingNow`. Le
-  moteur n'a pas d'API son. `Camera` n'a ni focale ni capteur : la lentille ne vit que dans la
-  profondeur de champ (`effect.depthOfField`, `sensorWidth`), qui n'est pas un nœud qu'une piste
-  atteint.
-- **En attendant** : l'éditeur évalue lui-même les courbes (`src/runtime/sequenceCurve.ts`,
-  tangentes auto de l'éditeur de référence « sans dépassement ») et écrit chaque image les transformations, la
-  visibilité, l'intensité et la couleur des lumières, la couleur des matériaux et l'angle de vue
-  (`src/runtime/sequencePlayer.ts`), dans l'éditeur comme en jeu. Un plan de caméra prête au
-  monde une caméra posée sur l'acteur caméra (`world.camera = …`) et rend la sienne à la fin. Les
-  évènements sont mis sur le bus du jeu quand la tête les passe. Le son passe par Web Audio
-  (`src/runtime/sequenceAudio.ts`) : un son démarre à l'endroit de la tête et repart après un
-  saut, mais son horloge n'est pas celle du monde : la pause d'un jeu suspend tout le contexte
-  audio de la page. Pas de focale.
+- **Constat** : le mixeur n'a qu'une interpolation par piste, sans tangente par clé ; un booléen
+  ne s'anime pas ; une action ne prévient de rien ; `Camera` n'a ni focale ni capteur ; rien ne
+  pose tous les clips à un instant donné.
+- **En attendant** : `src/runtime/sequenceCurve.ts` évalue les courbes, `sequencePlayer.ts` écrit
+  chaque image ce qu'elles animent, `sequenceAnimation.ts` donne les poses à la tête et
+  `sequenceAudio.ts` joue les sons par Web Audio.
 - **À ajouter au moteur** :
-  1. des clés à interpolation propre (constante, linéaire, Hermite) avec tangentes d'arrivée et de
-     départ et leurs poids, comme `FMovieSceneDoubleChannel`, pour que le mixeur joue un
-     Sequencer sans évaluation côté éditeur ;
+  1. des clés à interpolation propre (constante, linéaire, Hermite) avec tangentes et poids ;
   2. des pistes booléennes et d'énumérations à paliers (`visible`, `castShadow`) ;
-  3. des évènements d'action : fin, tour de boucle, et marqueurs à un instant (`onEvent`) ;
-  4. une API son : jouer un fichier à un instant, avec volume, hauteur, boucle, `seek` et
-     position dans l'espace, synchronisée à l'horloge du monde ;
-  5. une caméra ciné : focale, capteur (l'éditeur de référence 23,76 × 13,365 mm), ouverture et mise au point
-     portées par la caméra elle-même et animables.
+  3. des évènements d'action : fin, tour de boucle, marqueurs (`onEvent`) ;
+  4. une API son synchronisée à l'horloge du monde (voir « Son ») ;
+  5. une caméra ciné : focale, capteur, ouverture et mise au point portées par la caméra et
+     animables ;
+  6. `mixer.evaluate(time)`, une pose à un instant pour tous les clips (facultatif).
+- **Statut** : à demander.
 
 ## Matériau d'un modèle compilé, par placement
 
-- **Constat** : L'éditeur de référence habille chaque acteur Static Mesh par sa liste « Materials » (une surcharge
-  par emplacement, propre à ce composant). Le moteur n'offre que des matériaux du monde :
-  `world.materials()` liste la table des caches sans dire de quel modèle vient chaque entrée,
-  `setMaterial(id, patch)` change toutes les surfaces faites de cette entrée, et
-  `assignMaterial('mesh/primitive', id)` vise une primitive du manifeste, donc toutes les copies du
-  modèle. `LoadedModel` n'expose ni ses matériaux ni ses emplacements.
-- **En attendant** : l'éditeur n'habille pas un modèle compilé ; le modèle garde les matériaux de
-  son fichier.
-- **À ajouter au moteur** : `LoadedModel.materials` (ses emplacements, par nom et par rang) et
+- **Constat** : `world.setMaterial` et `assignMaterial` changent toutes les copies d'un modèle ;
+  `LoadedModel` n'expose ni ses matériaux ni ses emplacements.
+- **À ajouter au moteur** : `LoadedModel.materials` (par nom et par rang) et
   `LoadedModel.setMaterial(slot, patch | Material)`, propres à ce placement, avec les cartes d'une
-  page (`map`, `normalMap`…) comme sur un `Mesh`.
+  page.
+- **Statut** : à demander.
 
 ## Image d'un modèle compilé
 
-- **Constat** (lu dans le moteur épinglé `0bb440fb97`, 9 novembre 2026) : la compilation cuit chaque
-  image d'un modèle en chaîne de niveaux (BC7, ASTC, ETC2) que le texturage virtuel lit depuis le
-  cache (`tileCatalogue`, `materials/virtual/catalogue.ts`) ; la texture hôte, qu'un
-  `texture.image = …; texture.needsUpdate = true` recopierait en place (`copyLiveTexture`), n'est la
-  source que d'une image que la cuisson a laissée. `LoadedModel` n'expose ni ses matériaux ni ses
-  textures. La seule voie publique, `world.createMaterial({ map })` puis
-  `world.assignMaterial('mesh/primitive', id)`, ne porte qu'une carte de couleur (les normales, la
-  rugosité, l'occlusion et l'émission du matériau disparaîtraient pendant qu'on peint), vise une
-  primitive par un rang que le monde décale pour chaque modèle (`WorldRanks.model`, non public : dans
-  une scène à plusieurs modèles, le nom `mesh/primitive` est introuvable ou en vise un autre), et
-  tombe à chaque réouverture de la session du monde, c'est-à-dire à chaque acteur ajouté. Le moteur
-  ne dessine pas non plus une source glTF sans la compiler.
-- **En attendant** : l'image d'un modèle s'ouvre dans l'éditeur d'images
-  (`Models/Car.glb#images/2.png`) et s'y peint comme toute image, mais la scène garde l'ancienne tant
-  qu'elle n'est pas enregistrée (rien n'est publié en direct pour elle, `livePublisher.ts`). ⌘S
-  l'écrit dans le fichier du modèle, dans son format, puis recompile le modèle ; la scène recharge
-  les acteurs qui le portent dès la fin de la compilation (`onModelCompiled`). Mesuré dans Chrome
-  (Apple M2 Max) sur un modèle de 14 triangles à deux images 128² : enregistrement, compilation
-  dans la page et rechargement en 0,4 s.
-- **À ajouter au moteur** : remplacer en place l'image d'un modèle chargé, pour toutes ses copies,
-  sans recompiler : `LoadedModel.setImage(index, ImageBitmap)` (l'index de l'image dans la source,
-  celui que gardent les `texturePreviews`), qui prend la place de la chaîne cuite dans l'atlas comme
-  une texture vivante (`copyLiveTexture`), et `LoadedModel.resetImage(index)` pour rendre la chaîne
-  cuite. À défaut, `LoadedModel.materials` avec les cartes d'une page (entrée précédente).
+- **Constat** : l'image d'un modèle est cuite en chaîne de niveaux que le texturage virtuel lit
+  depuis le cache ; rien de public ne la remplace en place pour toutes les copies du modèle.
+- **En attendant** : `src/features/image/livePublisher.ts` ne publie rien en direct pour elle : ⌘S
+  l'écrit dans le modèle, le recompile, et la scène recharge les acteurs qui le portent.
+- **À ajouter au moteur** : `LoadedModel.setImage(index, ImageBitmap)`, qui remplace la chaîne cuite
+  comme une texture vivante, et `LoadedModel.resetImage(index)` ; à défaut,
+  `LoadedModel.materials` (entrée précédente).
+- **Statut** : à demander.
 
-## Graphe de matériau : vérifier un graphe et nommer le nœud refusé
+## Graphe de matériau : la table des nœuds hors du schéma publié
 
-- **Fait au moteur** (`065f6423b0`, épingle `9f38adb9b2`) : `material.check(graph, { blend, lit })`
-  rend chaque nœud refusé (`{ node, output, message }`), et toute erreur `INVALID_MATERIAL` porte
-  `details.node`. L'éditeur s'en sert (`engine/materialCheck.ts`) sur le graphe même qu'un monde
-  construit ; il n'empaquette plus de compilateur à lui.
-- **Reste au moteur** : la table des nœuds (entrées, propriétés, sorties, description) dans le
-  schéma publié ; en attendant, `scripts/engine-material-graph.ts` l'écrit depuis `NODE_SPECS`.
+- **Constat** : la table des nœuds du graphe (entrées, propriétés, sorties, description) n'est pas
+  dans le schéma publié par le moteur.
+- **En attendant** : `scripts/engine-material-graph.ts` l'écrit depuis `NODE_SPECS`.
+- **À ajouter au moteur** : cette table dans le schéma publié.
+- **Statut** : à demander.
 
 ## Instances de matière et collections de paramètres
 
-- **Constat** : le moteur n’a ni instance de matière (un parent et des valeurs surchargées qui
-  partagent son programme), ni collection de paramètres partagée entre matières, ni interrupteur
-  statique, ni fonction de matière (sous-graphe appelé).
-- **En attendant** : l’éditeur résout la chaîne d’instances, écrit les surcharges dans les nœuds de
-  paramètres et donne leurs valeurs par `set`, si bien qu’une valeur changée ne recompile rien ; il
-  résout lui-même les interrupteurs statiques (`runtime/materialGraph.ts`). Les fonctions de matière
-  sont à faire.
-- **À ajouter au moteur** : `material.instance(parent, values)`, `material.parameterCollection`, un
-  nœud d’appel de sous-graphe.
-- **Fait au moteur** (vu à l’épingle `d9ad1546c9`, `nodeSpecs.ts`) : son graphe a ses propres nœuds
-  d’appel de fonction (`call`, et `functionInput` typé, avec sa valeur d’aperçu par défaut) et de
-  paramètre de collection (`collectionParameter`). L’éditeur les nomme mais ne les offre pas
-  encore dans la palette : il résout toujours les siens avant le moteur. Les lui confier est un lot
-  à part.
+- **Constat** : le moteur n'a ni instance de matière (un parent et des valeurs surchargées qui
+  partagent son programme), ni interrupteur statique.
+- **En attendant** : `src/runtime/materialGraph.ts` résout les instances, leurs surcharges et les
+  interrupteurs statiques ; `src/model/materialFunctions.ts` aplatit les fonctions, que le moteur
+  sait appeler mais que l'éditeur ne lui confie pas encore.
+- **À ajouter au moteur** : `material.instance(parent, values)` et un interrupteur statique.
+- **Statut** : à demander.
 
 ## Un matériau porté dans deux mondes
 
-- **Constat** : un même `Material` à graphe porté par un maillage de l’aperçu et par un maillage de
-  la scène (deux mondes, deux appareils) n’est dessiné que dans l’un ; l’autre reste à son matériau
-  par défaut, sans message (mesuré dans l’éditeur de matières).
-- **En attendant** : un fichier de matière est construit une fois par scène, pour tous les
-  maillages de la même face (simple ou double) qui le portent, et ses images lues une fois par
-  scène ; jamais d’une scène à l’autre (`runtime/materialFiles.ts`). Un porteur qu’un script a
-  changé garde le sien.
-- **À ajouter au moteur** : des matériaux et des textures partageables entre mondes, ou un refus
-  qui le dise.
+- **Constat** : un même `Material` à graphe porté dans deux mondes n'est dessiné que dans l'un ;
+  l'autre garde son matériau par défaut, sans message.
+- **En attendant** : `src/runtime/materialFiles.ts` construit un fichier de matière une fois par
+  scène, jamais partagé d'une scène à l'autre.
+- **À ajouter au moteur** : des matériaux et des textures partageables entre mondes, ou un refus qui
+  le dise.
+- **Statut** : à demander.
 
 ## Un appareil WebGPU par monde
 
-- **Constat** : chaque monde demande son propre appareil WebGPU (`probeWorldDevice`, gardé toute
-  la vie du monde). `world.addView` dessine une scène par plusieurs caméras sur un appareil, mais
-  ses vues partagent la scène, le ciel, le fond, l’exposition et la courbe d’affichage, et seule la
-  vue principale a des contrôles d’orbite : des aperçus aux studios différents (matière, système de
-  particules, personnage) n’y tiennent pas.
-- **En attendant** : un monde par onglet d’aperçu, ouvert tant que l’onglet est devant et rendu dix
-  secondes après qu’il passe derrière (`hooks/usePreviewWorld.ts`) ; un seul monde hors champ pour
-  les vignettes et les aperçus des nœuds (`engine/captureStage.ts`), rendu après trente secondes
-  sans prise. Avec deux onglets de matière et deux de particules ouverts : le viewport, l’onglet
-  devant et, pendant une prise, le monde des vignettes, soit deux ou trois appareils au lieu de
-  huit. L'aperçu de la bibliothèque rend aussi son monde dix secondes après que le pointeur l'a
-  quittée : un seul, sur un canvas de 256 × 144, compte 937 Mio au compteur du moteur
-  (`gpuAllocatedBytes`, mesuré), dont 391 Mio de pool d'ombres malgré `castShadow: false`, et
-  `world.budget.geometryPool` ou `shadowVirtualEnable: false` ne le baissent pas.
+- **Constat** : chaque monde demande son propre appareil WebGPU ; les vues de `world.addView`
+  partagent scène, ciel, fond et exposition ; un monde d'aperçu alloue bien plus qu'il ne dessine
+  (937 Mio pour un canvas de 256 × 144, dont 391 Mio d'ombres).
+- **En attendant** : `src/hooks/usePreviewWorld.ts` ouvre un monde par onglet d'aperçu, rendu dix
+  secondes après qu'il passe derrière ; `src/engine/captureStage.ts` en tient un seul pour les
+  vignettes.
 - **À ajouter au moteur** : plusieurs mondes sur un appareil (`createWorld(canvas, { device })`, ou
   des scènes par vue avec leur ciel, leur exposition et leurs contrôles) ; un monde d'aperçu qui
   n'alloue que ce qu'il dessine.
-
-## Coût d’un graphe, décals et modes de fusion manquants
-
-- **Fait au moteur** (épingle `d9ad1546c9`) : `material.cost(graph, options)` (instructions par
-  étage, échantillonneurs et textures sur leur maximum), le domaine décal (`deferredDecal`), les
-  modes de fusion `alphaComposite` et `alphaHoldout`, la couleur de sommet dans les passes de
-  surface opaques et transparentes (refusée seulement par le masque d’opacité, le décalage de
-  profondeur et le déplacement).
-- **Fait dans l’éditeur** : la palette offre de nouveau la couleur de sommet.
-- **Reste à l’éditeur** : le panneau Statistiques compte encore les nœuds et les lectures de
-  texture sans le coût du moteur ; le domaine décal et les deux modes de fusion ne sont pas offerts
-  (interface à montrer d’abord).
-
-## Graphe de matériau : fonctions, compilation prête, aperçus
-
-- **Fait au moteur** (`085a483365`, `82a5a6ffe0`, épingle `9f38adb9b2`) : fonctions de matière
-  (`material.function`, `graph.call`), toute capture attend les programmes du monde, et
-  `capture.graphNode` prévisualise un nœud sans monde.
-- **Fait dans l'éditeur** : l'aperçu d'un nœud (`engine/materialNodePreviews.ts`) est une seule
-  capture, qui attend son programme (mesuré le 10 novembre 2026 : 1,5 à 2,7 s pour un programme
-  neuf, 92 ms pour un déjà fait).
-- **Reste à l'éditeur** : il aplatit encore les fonctions et résout les réacheminements
-  (`model/materialFunctions.ts`, `runtime/materialGraph.ts`), le moteur n'ayant pas de nœud de
-  réacheminement ; `capture.graphNode` n'est pas encore pris (les nœuds de texture de scène, qu'il
-  refuse, garderaient le chemin actuel).
+- **Statut** : à demander.
 
 ## Particules
 
-- **Constat** : `world.particles.add(spec)` fait un pool GPU par émetteur, et tout s'y change en
-  place (`handle.update`), ses particules vivantes gardées : sa capacité, ses naissances par image
-  et son espace (monde ou local), la forme où naissent les particules (point, boîte, sphère,
-  cylindre, disque, maillage) et son décalage, l'origine et l'orientation de l'émetteur, la couleur,
-  la taille, le mélange, les courbes sur la vie, les forces (traînée, vent, bruit de curl,
-  attracteur, tourbillon), un volume qui tue, les collisions sur la profondeur, l'alignement sur la
-  vitesse et l'étirement, la mise à l'écart (distance, hors champ). Un pool se met en pause
-  (`paused`), joue plus ou moins vite (`timeScale`), se préchauffe (`warmup`), avance
-  (`advance`), repart de zéro (`restart`) et dit ses particules vivantes (`alive`). Des particules
-  seules ouvrent un monde. Un pool se dessine en disques, en un ruban ou en un maillage par
-  particule ; ses disques prennent une planche d'images (flipbook) ; il trie ses particules de la
-  plus lointaine à la plus proche, passe devant ou derrière les autres par sa priorité de tri, se
-  range parmi les pools d'un même effet (`sortOrderHint`, puis `emitterOrder`), et fait naître une
-  part de ses particules par niveau de qualité des effets. Mesuré dans le viewport
-  (Chrome sans fenêtre, WebGPU, 1 600 × 1 000) : un pool de 100 000 petites particules coûte
-  environ 1 ms de GPU, 200 000 environ 1,8 ms ; mais chaque pool coûte environ 0,08 ms passé une
-  douzaine (128 pools : +10 ms), quel que soit son nombre de particules.
-- **En attendant** : l'éditeur joue un système de particules (`src/runtime/particles/`) avec un
-  pool par émetteur. La forme d'apparition (Shape Location : boîte ou sphère, et son décalage) est
-  celle du moteur. L'effet suit son acteur et ses réglages sans changer de pool, sa capacité
-  comprise ; la matière est dessinée avant la lumière, puis dans l'ordre du fichier, un émetteur
-  ajouté pendant le jeu compris (`sortOrderHint`, `emitterOrder`). La pause du jeu fige les pools,
-  particules en vol comprises ; le nombre de particules affiché est celui du moteur. Les modules du moteur
-  sont proposés dans la pile : traînée, vent, tourbillons de bruit, attraction vers un point,
-  vortex, volume qui tue, collision, taille sur la vie, alignement sur le mouvement et étirement,
-  préchauffage. Le rendu dessine en disques, en ruban ou en maillages (cube, éclat, gemme, feuille,
-  faits par l'éditeur), trie au besoin et règle la priorité de tri ; chaque émetteur a sa part par
-  niveau de qualité des effets. La planche d'images n'est pas encore proposée : l'image doit être
-  chargée dans l'aperçu, le jeu et l'export. Le dégradé de couleur n'a que deux arrêts ; ni la mise
-  à l'écart (distance, hors champ), ni la vitesse de lecture ne sont encore proposées. L'aperçu se relance et s'arrête ; il ne se met pas encore en pause et ne
-  se parcourt pas dans le temps. Son monde porte un sol, pour le repère.
-- **À ajouter au moteur** :
-  1. plusieurs émetteurs dans un pool, ou un pool qui coûte moins à vide, pour que des dizaines
-     de petits effets ne coûtent pas une passe chacun ;
-  2. un maillage de particule pris d'un modèle chargé (`LoadedModel`), pas seulement des triangles
-     bruts : le modèle compilé ne garde pas ses sommets pour l'éditeur.
+- **Constat** : chaque pool coûte environ 0,08 ms passé une douzaine, quel que soit son nombre de
+  particules ; un maillage de particule ne se prend pas d'un modèle chargé.
+- **En attendant** : `src/runtime/particles/` fait un pool par émetteur ; les maillages de
+  particule (cube, éclat, gemme, feuille) sont faits par l'éditeur.
+- **À ajouter au moteur** : plusieurs émetteurs dans un pool, ou un pool qui coûte moins à vide ;
+  un maillage de particule pris d'un `LoadedModel`.
+- **Statut** : à demander.
 
 ## Bibliothèque de modèles
 
-- **Constat** : la bibliothèque (`features/library`) est faite sans une ligne de code moteur, à la
-  demande de l'auteur. Écrire ses modèles a fait la liste de ce qui les limite le plus.
-- **En attendant** :
-  - les effets empilent des émetteurs étagés par leurs rafales. Les grandes surfaces de lumière sont
-    baissées sous le point où la courbe de tons les aplatit (`particleLibrary/recipes.ts`, `settled`),
-    et la matière est dessinée avant la lumière quel que soit l'ordre du fichier
-    (`runtime/particles/effectInstance.ts`) ;
-  - une fumée ne grossit pas : des couches plus larges arrivent plus tard. La pluie reste en
-    points : poser l'acteur plus haut que le cadre. Le moteur sait maintenant faire grossir, freiner,
-    tourbillonner et attirer, et faire naître sur un anneau, un disque ou une surface ; l'éditeur ne
-    le propose pas encore (voir Particules). Le moteur a aussi maintenant les sprites alignés sur
-    la vitesse, les planches d'images, les rubans, les maillages, la collision sur la profondeur, le
-    préchauffage et la priorité de tri : ils restent à mettre dans les modèles ;
-  - sans préchauffage, nuages, étoiles et fumées lointaines mettent 20 à 30 s à se former ;
-  - un flash n'éclaire rien : une séquence peut y ajouter une lumière (`explosionBeat`).
-- **À ajouter au moteur**, par ce que chaque ajout débloquerait :
-
-  | Ajout                                                | Ce qu'il débloque                                                        |
-  | ---------------------------------------------------- | ------------------------------------------------------------------------ |
-  | Émetteurs enfants                                    | Une traînée par fusée, une explosion en fin de vol                       |
-  | Particules éclairées                                 | Une brume qui révèle un faisceau, une fumée sombre la nuit               |
-  | Émission de lumière depuis un effet                  | Un flash ou une fusée qui éclaire la scène                               |
-
-  Côté matières : nœud de dérivée (ddx, ddy) pour un relief tiré d'une hauteur, identifiant de cellule
-  du bruit Voronoi (couleur par cellule, vrais hexagones), flou dans un post-traitement. Côté
-  séquences, pistes qui manquent : fondu de l'image, mise au point et profondeur de champ, exposition
-  et post-process, ciel et soleil du module sky, brouillard, opacité et émission d'une matière, ralenti
-  du jeu. Côté interfaces : remplissage d'une barre depuis la droite, liste qui défile, dégradé, image
-  changée par un script, reconfiguration des touches. Côté contrôles : mouvement de la souris comme
-  liaison, croix directionnelle sur un `axis2`, manette par joueur. Côté feuillage et animation : clips
-  avec rotation de racine (demi-tours), paramètres du contrôleur hors du Player Start.
+- **Constat** : la bibliothèque (`features/library`) est faite sans code moteur ; il lui manque
+  surtout des émetteurs enfants, des particules éclairées et la lumière émise par un effet.
+- **En attendant** : `src/model/particleLibrary/recipes.ts` empile des émetteurs étagés par leurs
+  rafales ; un flash s'accompagne d'une lumière posée par une séquence (`explosionBeat`).
+- **À ajouter au moteur** : des émetteurs enfants (une traînée par fusée, une explosion en fin de
+  vol), des particules éclairées, une lumière émise par un effet. Puis, côté matières : un nœud de
+  dérivée (ddx, ddy), l'identifiant de cellule du bruit Voronoi, un flou de post-traitement ; côté
+  séquences : fondu de l'image, mise au point, exposition, ciel et soleil, brouillard, opacité et
+  émission d'une matière, ralenti ; côté interfaces et contrôles : barre remplie depuis la droite,
+  liste qui défile, dégradé, image changée par un script, reconfiguration des touches, souris comme
+  liaison, croix sur un `axis2`, manette par joueur ; côté animation : rotation de racine.
+- **Statut** : à demander.
 
 ## Son : écouteur, sources spatiales, horloge et occlusion
 
-- **Constat** : le moteur n'a aucun son. Ni écouteur porté par une caméra, ni source posée sur un
-  nœud, ni horloge audio : rien ne relie ce qu'on entend au temps du monde (pause, ralenti, pas
-  fixe). Ses exemples (`sound-in-space.html`, `kit/sound.ts`) font eux-mêmes du Web Audio et
-  recopient la caméra dans l'écouteur avant chaque image. Aucune requête ne dit non plus ce qui se
-  tient entre deux points sur un canal de visibilité sans passer par la physique ou par le GPU.
-- **En attendant** : `src/runtime/audio/` joue les sons par Web Audio, sur un seul contexte de la
-  page : l'écouteur recopie la caméra à chaque image, chaque son a sa chaîne (fondu, volume,
-  occlusion, zone, passe-bas, `PannerNode` sans atténuation propre, gain d'atténuation calculé
-  comme l'éditeur de référence), les classes de son sont des gains, la réverbération d'un Volume audio un
-  `ConvolverNode` dont la réponse est tirée de ses champs. L'occlusion lance un rayon du moteur
-  (`world.raycast`, sur ce qu'il dessine, un tir toutes les 0,1 s par son) : une vitre ou un
-  feuillage occultent comme un mur, et un objet sans maillage n'occulte rien. Les sons suivent
-  l'horloge de la page : la pause d'un jeu (`game.pause()`, `play.pause`, l'onglet caché du jeu
-  exporté) suspend le contexte entier, si bien qu'un son joué pendant la pause (le clic d'un menu)
-  attend la reprise, et l'arrêt d'un fondu de sortie suit l'horloge audio, pas celle du mur ; le
-  Sequencer recale un son à chaque saut de la tête (voir plus haut). Le monde lui-même n'a pas de
-  pause : pendant celle du jeu, les effets de particules sont figés (leurs pools en pause,
-  particules en vol comprises), mais le `time` des graphes de matériau continue.
+- **Constat** : le moteur n'a aucun son : ni écouteur, ni source posée sur un nœud, ni horloge
+  audio liée au monde, ni requête d'occlusion sur un canal ; le monde lui-même n'a pas de pause (le
+  `time` des graphes de matériau continue).
+- **En attendant** : `src/runtime/audio/` joue les sons par Web Audio sur un contexte de la page,
+  l'écouteur recopié de la caméra à chaque image, l'occlusion par `world.raycast`.
 - **À ajouter au moteur** :
-  1. un écouteur (`world.listener`, porté par la caméra du monde ou par un nœud) et des sources
-     spatiales posées sur un nœud (`object.sound(buffer, { loop, volume, pitch, attenuation })`),
-     placées par le moteur à chaque image, sans recopie par la page ;
-  2. une horloge audio liée à celle du monde : pause, reprise, ralenti, et un `seek` exact pour le
-     Sequencer ;
-  3. une requête d'occlusion sur un canal (visibilité), synchrone ou groupée par image, qui dise
-     ce qui bloque et ce qui laisse passer (une vitre, un feuillage) ;
-  4. la réverbération d'un volume et des zones intérieur / extérieur calculées par le moteur, avec
-     les réflexions précoces que la convolution de l'éditeur ne fait pas.
+  1. un écouteur (`world.listener`) et des sources spatiales posées sur un nœud
+     (`object.sound(buffer, { loop, volume, pitch, attenuation })`) ;
+  2. une horloge audio liée à celle du monde (pause, reprise, ralenti, `seek` exact), et une pause
+     du monde ;
+  3. une requête d'occlusion sur un canal de visibilité, qui dise ce qui bloque et ce qui laisse
+     passer ;
+  4. la réverbération d'un volume et des zones intérieur / extérieur, réflexions précoces comprises.
+- **Statut** : à demander.
 
-## Vignettes du Navigateur de contenu : savoir quand un monde a fini de dessiner
+## Vignettes du Navigateur de contenu : un rendu hors écran
 
-- **Fait** (moteur `82a5a6ffe0`, épingle `9f38adb9b2`) : `world.awaitPages()` attend l'ouverture de
-  la session, la scène, les modèles en route et les programmes, et toute capture l'attend. Les
-  vignettes de modèle et de matière (`src/engine/assetThumbnails.ts`) sont une seule capture : une
-  matière en 116 à 392 ms, mesuré le 10 novembre 2026, là où la relecture d'image coûtait 0,5 à
-  1,7 s.
-- **En attendant** : une matière ou un modèle est tiré seul sur fond noir (`captureStage.ts`),
-  l'anticrénelage temporel coupé ; `film.propagateAlpha` donne la part du fond laissée visible,
-  l'inverse d'une opacité, à côté d'une couleur qu'il ne multiplie pas (le contrat du moteur,
-  `packages/sdk-core/src/contracts/filmOptions.ts`) : `clearedPixels` inverse l'alpha et divise la
-  couleur par la couverture. L'image est tirée au double de sa taille, chaque pixel la moyenne de
-  son bloc.
-- **À ajouter au moteur** :
-  1. un rendu hors écran d'un objet seul (`capture.object(object, { size, direction, sky })`), sans
-     monde ni canevas à tenir, pour les vignettes et les aperçus ;
-  2. une capture à l'alpha droit et sans fond, lissée (`capture.buffer(world, { size, samples })`) :
-     l'éditeur n'aurait plus à poser un fond noir, ni à diviser par la couverture, ni à tirer au double.
+- **Constat** : une vignette demande un monde et un canevas ; une capture rend une couleur à alpha
+  inversé (`film.propagateAlpha`), sur un fond, sans lissage.
+- **En attendant** : `src/engine/captureStage.ts` tire l'objet seul sur fond noir, au double de sa
+  taille, et `clearedPixels` inverse l'alpha et divise la couleur par la couverture.
+- **À ajouter au moteur** : `capture.object(object, { size, direction, sky })` hors écran, sans
+  monde ni canevas à tenir ; `capture.buffer(world, { size, samples })` à l'alpha droit, sans fond,
+  lissée.
+- **Statut** : à demander.
 
-## Un maillage qui change de géométrie ou de matériau
+## Un modèle chargé remplacé dans le même changement
 
-- **Constat** (moteur `b37e518e41`, mesuré le 10 novembre 2026 dans le viewport de l'éditeur, un
-  pixel d'un cube lu à chaque image) : un maillage qui reçoit une autre géométrie ou un autre
-  matériau reste dessiné dans son ancien look jusqu'à ce que le nouveau soit prêt. Sur 200 images,
-  aucune sans le cube à travers un changement de sorte de matériau, une géométrie refaite par la
-  répétition des textures, une couleur, une transparence et trois changements de forme ; caché
-  20 images, il manque bien 22 images à la mesure. Un objet neuf mis à la place d'un ancien dans
-  la même image laisse encore une image sans l'un ni l'autre.
-- **Fait** (moteur `47396316b6`, épingle `0debe9036a`, mesuré le 11 novembre 2026 dans le
-  viewport, trois pixels lus à chaque image dessinée) : la première édition de couleur d'un cube
-  peint comme un autre, et celle d'un fichier de matériau que portent deux cubes, sont dessinées
-  dès l'image suivante, sans aucune image où un cube manque. L'éditeur ne tient plus chaque
-  matériau à part : `runtime/apartShare.ts` et sa part d'émission sont retirés.
-- **En attendant** : l'éditeur habille le maillage lui-même (`runtime/levelSync.ts`,
-  `runtime/build.ts`). Un objet refait (autre type de lampe, autre modèle) est encore construit
-  caché à côté de l'ancien et prend sa place quand `world.awaitPages` se résout
-  (`engine/viewport.ts`) : le moteur ne couvre pas encore un modèle chargé.
+- **Constat** : un modèle chargé retiré dans le changement qui ajoute sa nouvelle copie laisse une
+  image sans l'un ni l'autre ; un maillage, lui, reste dessiné jusqu'à l'arrivée du nouveau.
+- **En attendant** : `src/engine/viewport.ts` construit l'objet refait caché à côté de l'ancien et
+  lui donne sa place quand `world.awaitPages` se résout.
 - **À ajouter au moteur** : garder dessiné un modèle chargé retiré dans la même image qu'un ajout,
   jusqu'à ce que l'ajout ait rejoint, comme `47396316b6` le fait pour un maillage.
+- **Statut** : en cours.
 
 ## Champs par nom que `fields()` ne prend pas
 
-- **Constat** (moteur `0debe9036a`) : `fields()` écrit par leur nom les champs d'un matériau,
-  d'une lumière ou d'un maillage, des réglages du monde et de sa physique, mais pas ceux d'un
-  effet ajouté à l'image (`Bloom`, `DepthOfField`) : il refuse toute autre cible. Il ne liste pas
-  non plus `lightingChannels` d'un maillage ou d'une lumière, une structure.
-- **En attendant** : `runtime/objectFields.ts` écrit les champs d'un effet lui-même pour
-  `runtime/post.ts` (`writePassFields` : une couleur posée en place, les autres assignés, un nom
-  inconnu signalé), sans les bornes ni les sortes que `fields()` vérifie ; il écrit aussi les
-  canaux d'éclairage par leur membre, après avoir vérifié leurs trois interrupteurs.
+- **Constat** : `fields()` refuse les effets ajoutés à l'image (`Bloom`, `DepthOfField`) et ne
+  liste pas `lightingChannels` d'un maillage ou d'une lumière.
+- **En attendant** : `src/runtime/objectFields.ts` écrit les champs d'un effet (`writePassFields`,
+  pour `runtime/post.ts`) et les canaux d'éclairage (`writeChannels`), sans les vérifications de
+  `fields()`.
 - **À ajouter au moteur** : les effets de post-process dans `fields()`, avec leurs bornes ; les
   canaux d'éclairage d'un maillage et d'une lumière.
+- **Statut** : en cours.
 
 ## Réglages du monde par nom : aucun monde de test
 
-- **Constat** (moteur `0debe9036a`) : `fields().settings` et `fields().physics` écrivent par leur
-  nom les réglages d'un monde et de sa physique, mais refusent tout monde que `createWorld` n'a
-  pas fait ; or `createWorld` veut un GPU, que les tests de l'éditeur n'ont pas.
-- **En attendant** : `engine/engineSettings.ts` écrit encore les réglages par les membres du monde
-  (`writeValues`, `writePhysics`), sans les vérifications de `fields()`. Un réglage retiré y
-  revient à la valeur par défaut du schéma, là où `null` le rendrait au préréglage de qualité.
-- **À ajouter au moteur** : un monde de test public, sans GPU, que `fields()` accepte ; l'éditeur
-  écrira alors ses réglages par `fields().settings` et `fields().physics`.
+- **Constat** : `fields().settings` et `fields().physics` refusent tout monde que `createWorld` n'a
+  pas fait, et `createWorld` veut un GPU, que les tests de l'éditeur n'ont pas.
+- **En attendant** : `src/engine/engineSettings.ts` écrit les réglages par les membres du monde
+  (`writeValues`, `writePhysics`), sans les vérifications de `fields()`.
+- **À ajouter au moteur** : un monde de test public, sans GPU, que `fields()` accepte.
+- **Statut** : en cours.
 
 ## Un constructeur prend ce que `fields()` refuse
 
-- **Constat** (moteur `0debe9036a`) : `light.spot({ outerConeAngle: -1 })`, `light.rectArea({
-  width: -1 })` ou `material.meshStandard({ side: 'nope', roughness: NaN })` sont faits sans un
-  mot, alors que `fields().set` refuse chacune de ces valeurs. Une lumière faite ainsi gardait la
-  valeur refusée, l'écriture par nom qui suit n'en disant que le refus.
-- **En attendant** : `runtime/build.ts` fait chaque lumière avec les valeurs du moteur, puis écrit
-  toutes les siennes par nom (`writeOverrides`) : une valeur refusée laisse celle du moteur. Un
-  matériau reste fait avec ses paramètres, dont la matière (`physics`, `density`), qu'il ne prend
-  qu'à sa création : elle est d'abord essayée par nom sur un matériau à part
-  (`withCheckedMatter`), et celle que le moteur refuse est laissée de côté. Ses autres paramètres
-  viennent du schéma du niveau ou du fichier, qui en vérifie les sortes.
-- **À ajouter au moteur** : les constructeurs vérifient leurs options comme `fields().set`, avec
+- **Constat** : `light.spot({ outerConeAngle: -1 })` ou `material.meshStandard({ roughness: NaN })`
+  sont faits sans un mot, alors que `fields().set` refuse ces valeurs.
+- **En attendant** : `src/runtime/build.ts` fait chaque lumière aux valeurs du moteur, puis écrit
+  les siennes par nom (`writeOverrides`) ; la matière d'un matériau est d'abord essayée à part
+  (`withCheckedMatter`).
+- **À ajouter au moteur** : des constructeurs qui vérifient leurs options comme `fields().set`, avec
   la même erreur.
+- **Statut** : en file d'attente.
 
 ## Image de fond et ciel généré
 
-- **Constat** : une image ou une vidéo de fond est une grande sphère vue de l’intérieur, non
-  éclairée (`object.mesh(geometry.sphere(R, 96, 48), material.meshBasic({ map, side: side.back }))`),
-  comme les exemples `inside-a-panorama` et `a-video-panorama`. La sphère est un objet à une
-  distance : ce qui est plus loin qu’elle est caché, alors qu’un fond n’en a pas.
-- **Fait** (moteur `8cffc602c0` et `496ce2702e`, épingle `d9ad1546c9`) : le `cubemap` se lit dans
-  le repère de la scène, +y en haut, et un canvas redimensionné se relit à la mise à jour suivante ;
-  l’éditeur écrit le cube sans le tourner (`skyLight.ts`) et redimensionne son canvas en place
-  (`skyDome.ts`).
-- **En attendant** : un rayon à l’intérieur du plan lointain et au-delà de ce qu’il entoure
-  (`skyDome.ts`).
-- **À ajouter au moteur** : un vrai fond à l’infini, en file dans la session moteur.
+- **Constat** : une image ou une vidéo de fond est une grande sphère vue de l'intérieur : ce qui est
+  plus loin qu'elle est caché, alors qu'un fond n'a pas de distance.
+- **En attendant** : `src/runtime/sky/skyDome.ts` lui donne un rayon entre le plan lointain et ce
+  qu'il entoure.
+- **À ajouter au moteur** : un vrai fond à l'infini.
+- **Statut** : en cours.
 
 ## Une image de ciel à côté du module
 
-- **Constat** : depuis le moteur `a64b90580e` (mesuré à nouveau sur `159ee8012d` puis `0d93ac390c`), le dôme d'une image est un matériau de ciel créé à l'exécution (`material.meshBasic({ sky: true })`, `skyDome.ts`) : dessiné après les surfaces opaques, sans profondeur à lui, l'air, le brouillard et les nuages posés dessus, et vu par la capture en temps réel de la lumière du ciel. Mesuré le 6 novembre 2026 en lisant les pixels (exposition 1, sans courbe, sans effets, 960 × 540), image `#4080c0` en haut (64, 128, 192), `#806040` en bas, dôme de 100 km. « Avant » : le même dôme en `meshBasic` ordinaire (moteur `05e03f4af8`).
-
-  | Parties allumées                      | Avant : dôme (haut ; horizon) · surfaces                                                           | Matériau de ciel : dôme (haut ; horizon) · surfaces                                                                                                                                                                                                                                                            |
-  | ------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | Module éteint (`scene.sky = false`)   | (64, 128, 191), le fichier                                                                         | (64, 128, 191) aussi. Mais 3 s après la création du premier dôme d'un monde, encore le fond (16, 32, 48) : sa première image tarde                                                                                                                                                                             |
-  | Lumière du ciel, cube donné           | inchangé · sol (37, 64, 99), mate (100, 118, 160), chrome (70, 127, 188)                           | inchangé · sol (37, 65, 99), mate (100, 118, 160), chrome (69, 127, 188)                                                                                                                                                                                                                                       |
-  | Lumière du ciel, temps réel, sans air | inchangé · sol (0, 0, 0), chrome (0, 0, 0)                                                         | inchangé · `a64b905` : sol (1, 2, 3), mate (2, 4, 11), chrome (69, 127, 188), le reflet sans le diffus. `159ee80`, monde neuf : sol (36, 64, 97), mate (99, 118, 160), chrome (69, 127, 188), à 1 ou 2 près du cube donné ; allumée après une scène sans lumière du ciel : sol (2, 2, 3) encore au bout de 8 s |
-  | Temps réel, air et soleil             | (87, 134, 188) · sol (114, 100, 88), mate (236, 207, 180), chrome (159, 165, 159), comme sans dôme | (88, 134, 188) · sol (117, 112, 120), mate (243, 222, 223), chrome (69, 127, 188), comme le cube donné                                                                                                                                                                                                         |
-  | Soleil seul                           | inchangé · sol (124, 121, 123)                                                                     | inchangé · sol (124, 121, 124)                                                                                                                                                                                                                                                                                 |
-  | Air seul, sans soleil                 | (50, 103, 155) ; (35, 74, 114)                                                                     | `159ee80` : (50, 102, 155) ; (43, 90, 137), voilé. `0d93ac3` : (64, 128, 192) ; (64, 128, 192), plus rien                                                                                                                                                                                                      |
-  | Air et soleil                         | (87, 134, 188) ; (113, 139, 164)                                                                   | `159ee80` : (88, 134, 188) ; (102, 136, 173). `0d93ac3` : (64, 128, 191) ; (64, 128, 192), plus rien                                                                                                                                                                                                           |
-  | Brouillard de hauteur seul            | (58, 117, 176) ; (24, 55, 86)                                                                      | `159ee80` : (52, 106, 161) ; (6, 22, 38). `0d93ac3` : (58, 117, 175) ; (24, 55, 86), sans dôme le fond (13, 28, 43) ; (3, 8, 16)                                                                                                                                                                               |
-  | Tout, cube donné                      | (95, 128, 171) ; (72, 90, 114) · sol (115, 110, 120)                                               | `0d93ac3` : (94, 126, 172) ; (62, 87, 120) · sol (115, 110, 120), mate (243, 221, 222), chrome (69, 127, 188)                                                                                                                                                                                                  |
-  | Tout, temps réel                      | —                                                                                                  | `0d93ac3` : (93, 126, 172) ; (61, 87, 121) · sol (120, 112, 115), mate (248, 224, 217), chrome (125, 131, 152)                                                                                                                                                                                                 |
-
-  **Nuages** : avant, le dôme cachait ce qui était au-delà de lui, et à 100 km une bande basse manquait encore à l'horizon. Avec le matériau de ciel ils sont posés sur l'image jusqu'à l'horizon, vus d'en haut comme au ras du sol, avec ou sans l'air. **Disque du soleil** : caché par le dôme, avant (181, 193, 225) comme maintenant (179, 192, 224), contre (255, 255, 255) sans dôme ; la lueur autour reste.
-
-  **Vidéo** (webm lu par le navigateur) : non réglée, elle passe par `texture.video` ; le dôme suit ses images (vert puis magenta toutes les 0,7 s) et la lumière du ciel en temps réel aussi, sol et chrome changent de couleur avec un léger retard (`a64b905`). Réglée (exposition + 0,5, chemin du canevas), même chose, plus claire. Sur `159ee80`, dans l'éditeur : la vidéo joue sur le dôme dans la vue et en Play ; dans le banc, une fois, ni le dôme ni la lumière n'ont rien montré 7 s après avoir remplacé l'image par le film, une autre fois le reflet suivait le film mais pas le diffus, figé pendant qu'un objet bougé ne se posait pas (`casterSettling`).
-
-  **Image tenue au repos** (lecteur `world.diagnostic.why`, après 14 s de pose, rien ne bouge) :
-
-  | Cas, avec le dôme                      | `a64b905`                                     | `159ee80`                                                                                                                           |
-  | -------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-  | Temps réel, sans air                   | 171 images dessinées sur 171 (`screenProbes`) | 0 sur 171, les 100 dernières tenues                                                                                                 |
-  | Temps réel, air et soleil              | non mesuré                                    | 0 sur 171, les 100 dernières tenues                                                                                                 |
-  | Cube donné                             | 0 sur 360                                     | 0 sur 360                                                                                                                           |
-  | Nuages, air et soleil                  | 0 sur 360                                     | non refait                                                                                                                          |
-  | Image réglée à nouveau, cube donné     | 110 images puis tenue                         | 25 images (`taaConverging` 24) puis tenue                                                                                           |
-  | Image réglée à nouveau, temps réel     | jamais tenue                                  | tenue au bout de 10 s, la lumière suit : sol (36, 64, 97) → (45, 79, 118), chrome (69, 127, 188) → (86, 152, 223)                   |
-  | La boule mate bougée 0,5 s, temps réel | non mesuré                                    | une fois jamais tenue en 10 s (`casterSettling`), une autre fois tenue au bout de 20 s ; cube donné et sans lumière du ciel : tenue |
-
-  Les « 171 images » de ces mesures ne sont pas une cadence : `diagnostic.why.read().images` ne détaille que les 512 dernières lignes de toutes les vues, et un monde avec un dôme en écrit trois par image (la vue et deux faces de capture) — 512 ÷ 3 ≈ 171. Recompté par la session moteur avec `why.read().counts` sur `0d93ac3` : 360 images en 6 s au repos, toutes tenues, en temps réel comme avec un cube donné, aucune tâche longue au-delà de 53 ms. Le même plafond explique les rafales courtes comptées à 0 et le « 171 sur 171 » de `a64b905` (en vrai plus). Pour compter : `counts`, lu assez souvent.
-
-  Le dôme passe par l'exposition et la courbe de la scène comme tout pixel : en jeu, une image n'est pas exactement son fichier. `capturedScene` n'a pas été mesuré : écrit dans un monde déjà en marche, il arrêtait le rendu (`SURFACE_CAPTURE_BUSY`, moteur `05e03f4af8`).
-
-- **En attendant** : `LevelSettings.skybox`, `src/runtime/sky/levelSky.ts`. Un dôme de 100 km qui suit la caméra, à côté de `scene.sky`. La lumière du ciel allumée reçoit le cube de l'image (`specifiedCubemap`), ce que le moteur rend sans coût au repos ; la capture en temps réel le vaudrait sur `159ee80` dans un monde neuf (même lumière à 1 ou 2 près, vue tenue), mais pas encore partout (voir plus haut). Choisir Skybox éteint l'air, le soleil, le brouillard et les nuages. Une vue orthographique (les côtés des quatre vues) s'arrête à son plan : pas de dôme.
-- **À ajouter au moteur** : en temps réel, une lumière diffuse qui suive le dôme quand la lumière du ciel est allumée après coup, et après un objet bougé (un essai n'a pas tenu en 10 s, `casterSettling`) ; la première image d'un dôme qui tarde plus de 3 s ; et `capturedScene` qui ne s'arrête pas sur `SURFACE_CAPTURE_BUSY`.
+- **Constat** : avec un dôme d'image (`material.meshBasic({ sky: true })`), la lumière du ciel en
+  temps réel ne suit pas quand elle est allumée après coup ou qu'un objet bouge ; la première image
+  d'un dôme tarde parfois plus de 3 s ; `capturedScene` s'arrête sur `SURFACE_CAPTURE_BUSY`.
+- **En attendant** : `src/runtime/sky/levelSky.ts` pose un dôme de 100 km qui suit la caméra, et
+  `skyLight.ts` donne son cube à la lumière du ciel (`specifiedCubemap`).
+- **À ajouter au moteur** : une lumière du ciel en temps réel qui suive le dôme dans ces deux cas ;
+  une première image sans retard ; `capturedScene` qui ne s'arrête pas sur `SURFACE_CAPTURE_BUSY`.
+- **Statut** : à demander.
 
 ## Un ciel en flottants retouché dans l'éditeur d'images
 
-- **Constat** : l'éditeur d'images peint un `.hdr` ou un `.exr` en flottants et publie chaque
-  retouche dans le format du fichier (`livePublisher.ts`) ; le ciel la relit en flottants. Sa
-  lumière va dans la lumière du ciel en flottants (`specifiedCubemap`, `skyLight.ts`) : un soleil
-  peint à 20 000 éclaire la scène comme tel. Le fond, lui, est le dôme de l'éditeur (`skyDome.ts`),
-  un `material.meshBasic({ sky: true })` dont la carte est `texture.canvas` : l'image y est
-  étalonnée en lumière linéaire puis écrite en octets sRGB sur un canevas, et ce qui passe le blanc
-  s'arrête au blanc avant l'exposition et la courbe de tons de la scène.
-  `texture.data(pixels, width, height, format)` dit lire des « nombres plutôt que des couleurs »,
-  sans dire si un `Float32Array` donne une texture en flottants (la voie `hdr` du moteur,
-  `rgba16float` ou `rgba32float`) qu'une carte de `meshBasic({ sky: true })` peut porter et changer
-  en place : non mesuré. Chaque retouche réécrit aussi l'image entière (relue, décodée et étalonnée
-  sur la page) : mesuré dans l'éditeur, enregistrer un ciel en RGBE (lecture des flottants,
-  encodage) prenait 248 ms quand un ciel avait quatre fois les pixels d'aujourd'hui ; à 2048 × 1024,
-  le travail est quatre fois moindre (non remesuré), avant la relecture du ciel.
-- **En attendant** : le fond du ciel montre la lumière coupée au blanc après son étalonnage ; la
-  lumière du ciel et les reflets ont la lumière entière. L'éditeur publie au plus une image par
-  quart de seconde de calme (`SETTLE_MS`).
-- **À ajouter au moteur** : une texture en flottants tirée de données de la page (`Float32Array` ou
-  demi-flottants), documentée, que la carte d'un `meshBasic({ sky: true })` porte et que
-  `needsUpdate` réécrit en place, pour un fond de ciel qui passe le blanc sous l'exposition et la
-  courbe de tons de la scène ; et l'écriture d'une région seulement (les tuiles d'un trait) plutôt
-  que de toute l'image.
+- **Constat** : le fond du ciel passe par un canevas en octets sRGB : ce qui passe le blanc s'arrête
+  au blanc avant l'exposition. Rien ne dit qu'une texture tirée d'un `Float32Array` reste en
+  flottants et se réécrit en place, ni n'en réécrit une seule région.
+- **En attendant** : `src/runtime/sky/skyDome.ts` écrit l'image sur `texture.canvas` ; la lumière du
+  ciel garde la lumière entière (`skyLight.ts`) ; `livePublisher.ts` publie au plus une image par
+  quart de seconde (`SETTLE_MS`).
+- **À ajouter au moteur** : une texture en flottants tirée de données de la page, documentée, que la
+  carte d'un `meshBasic({ sky: true })` porte et que `needsUpdate` réécrit en place ; l'écriture
+  d'une région seulement.
+- **Statut** : en cours.
 
 ## Une texture tournée : le repère de sa carte de normales ne tourne pas
 
-- **Constat** : `Texture.rotation` (et `repeat`, `offset`, `KHR_texture_transform`) transforme la
-  coordonnée lue dans le shader, mais le repère de la carte de normales de base se calcule sur les
-  UV de la géométrie sans cette transformation (`shadeWgsl.ts` : `cotangentFrame(N,…,c.d1,c.d2)`,
-  là où le vernis passe par `physicalUvMatrix`). Tournée d'un quart de tour, une carte de normales
-  éclairerait ses reliefs depuis le mauvais côté.
-- **En attendant** : le Placement (`src/runtime/uvTiling.ts`) écrit répétition, décalage et rotation
-  sur les UV de la géométrie : le repère les suit, et toutes les cartes bougent ensemble. Un réglage
-  coûte une géométrie neuve à chaque pas au lieu d'une écriture en place.
-- **À ajouter au moteur** : appliquer la matrice de la texture aux dérivées du repère de la carte de
-  normales de base, comme `physicalUvMatrix` le fait pour le vernis.
+- **Constat** : `Texture.rotation` (et `repeat`, `offset`) transforme la coordonnée lue, mais le
+  repère de la carte de normales de base se calcule sur les UV sans elle (`shadeWgsl.ts`) : tournée,
+  une carte de normales éclaire ses reliefs du mauvais côté.
+- **En attendant** : `src/runtime/uvTiling.ts` écrit répétition, décalage et rotation sur les UV de
+  la géométrie : une géométrie neuve à chaque pas de réglage.
+- **À ajouter au moteur** : appliquer la matrice de la texture aux dérivées de ce repère, comme
+  `physicalUvMatrix` le fait pour le vernis.
+- **Statut** : à demander.
 
 ## Réglages de la fenêtre Paramètres que rien n'atteint
 
-Lu dans le moteur au commit `a64b90580e`. Chaque réglage ci-dessous est masqué de l'écran et de la
-recherche (`src/features/settings/gates/tables/hidden.ts`), avec sa preuve en commentaire. Les actions
-et `engine.schema` les gardent : un agent peut encore les écrire, sans effet.
+- **Constat** (lu au commit `a64b90580e`) :
+  - jamais transmis à la session par `sessionOptions` (`session/world/options.ts`) :
+    `geometryPoolBytes`, `texturePoolBytes`, `maxTextureUploadMsPerFrame`, `exposureCurve`,
+    `localExposureHighlightContrastCurve`, `localExposureShadowContrastCurve`, `importedLights`
+    (forcé à `false`), `preload`, `stageProfile`, `diagnosticDetail`, `replicaCount`,
+    `clearColor` ;
+  - coupés par le matériel (`hardwareRayTracing()` vaut toujours `false` sur WebGPU) :
+    `surfaceCacheDirectLightingHardwareRayTracing` et ses `ShadowRayBias`, `EndBias`,
+    `AdaptiveShadowTracing`, `ForceTwoSided` ; `surfaceCacheDirectLightingStochastic` et ses
+    `Temporal`, `TemporalMaxFramesAccumulated`, `TemporalNeighborhoodClampScale`,
+    `SamplePerTexel`, `MinWeight` ; `surfaceCacheRadiosityHardwareRayTracing` et ses `Bias`,
+    `NormalBias` ; `surfaceCacheRadiosityProbeOcclusion` et
+    `surfaceCacheRadiosityProbeOcclusionStrength` ;
+  - déclarés, lus nulle part : `customDepthOrder`, `customDepthEnableFastClear`,
+    `shadowFarDistanceOverride`, `shadowCsmSplitPenumbraScale`, `shadowTransitionScale`,
+    `sampledLightsHairFastClear`, `sampledLightsLightingChannels`, `shadowSmrtSamplesPerRayHair`,
+    `heterogeneousVolumesSparseVoxel`, `heterogeneousVolumesSparseVoxelPerTileCulling`,
+    `heterogeneousVolumesShadowsCameraDownsampleFactor` ;
+  - lus, sans rien atteindre : `farShadowCulling`, `shadowOverlapScale`, `shadowFarField`,
+    `shadowMaxFarCascades`, `shadowNearLevels` (seulement `sunCascades.edge`, jamais relu) ;
+    `directLightingMeshDistanceFieldTrace` ; `reflectionRadianceCacheReprojectionRadiusScale` ;
+    `worldStreamingPriority` (une clé de recalcul, jamais un ordre) ; `oitMethod` (un mot du texte
+    de débogage) ; `cloudReprojectionBoxConstraint`, `cloudEmptySpaceSkippingCorners`,
+    `skyLightAlwaysClear` ; `heterogeneousVolumesFrustumGrid` et ses `ShadingRate`,
+    `NearPlaneDistance`, `FarPlaneDistance`, `DepthSliceCount`, `MaxBottomLevelMemoryInMegabytes`,
+    `heterogeneousVolumesFarPlaneAutoTransition`, `heterogeneousVolumesOrthoGridShadingRate`
+    (`SHADOW_GRID_BUILD.frustumGrid` vaut `false`) ;
+  - une valeur sans effet : `reflectionMethod` = `off` ne coupe que le repli sur l'écran,
+    `globalIlluminationMethod` = `off` vaut `scene`, `hardwareRayTracingHitLightingSkylight` =
+    `standalone` vaut `off`, `surfaceCacheDilationMode` = 1 vaut 0.
+- **En attendant** : `src/features/settings/gates/tables/hidden.ts` masque chacun, avec sa preuve,
+  sauf les valeurs sans effet ; `scene.background` donne la couleur de fond.
+- **À ajouter au moteur** : relier chaque réglage et chaque valeur à ce qu'ils promettent, ou les
+  retirer du schéma ; pour le cache de surface, un tracé par triangles en calcul.
+- **Statut** : à demander.
 
-### Monde : 12 réglages que la session ne reçoit jamais
+## Ombres qui changent avec la caméra, et arcs de cercle sur un modèle
 
-- **Constat** : `geometryPoolBytes`, `texturePoolBytes`, `maxTextureUploadMsPerFrame`, `exposureCurve`,
-  `localExposureHighlightContrastCurve`, `localExposureShadowContrastCurve`, `importedLights`, `preload`,
-  `stageProfile`, `diagnosticDetail`, `replicaCount`, `clearColor`. La session les lit, mais
-  `sessionOptions` (`session/world/options.ts`) ne les lui transmet pas, et force
-  `importedLights: false`. L'éditeur les écrit par `createWorld` et `world[champ] = valeur`, ce qui crée
-  une propriété que rien ne lit, sans refus ni message.
-- **En attendant** : masqués. Ce qui agit à la place : `scene.background` pour la couleur de fond, et
-  les lumières d'un modèle sont toujours chargées.
-- **À ajouter au moteur** : les transmettre dans `sessionOptions`, ou les retirer du schéma.
+- **Constat** : sur un modèle seul sous un soleil fixe, l'ombre portée sur lui-même change avec la
+  distance de la caméra, et sa limite dessine parfois des arcs de cercle ; la cause n'est pas
+  trouvée, aucun réglage d'ombre essayé n'y change rien.
+- **À ajouter au moteur** : une ombre sur un objet immobile, sous un soleil immobile, qui ne dépend
+  pas de la caméra au-delà de sa précision.
+- **Statut** : à demander.
 
-### Surface cache : 16 réglages coupés par le matériel, pour toujours
-
-- **Constat** : `hardwareRayTracing()` vaut toujours `false` sur WebGPU
-  (`lighting/rays/hardwareRayTracing.ts`), et `surfaceCacheRaysOf` force les deux interrupteurs à
-  `false`. Sont donc sans effet : `surfaceCacheDirectLightingHardwareRayTracing` et ses `ShadowRayBias`,
-  `EndBias`, `AdaptiveShadowTracing`, `ForceTwoSided` ; `surfaceCacheDirectLightingStochastic` et ses
-  `Temporal`, `TemporalMaxFramesAccumulated`, `TemporalNeighborhoodClampScale`, `SamplePerTexel`,
-  `MinWeight` ; `surfaceCacheRadiosityHardwareRayTracing` et ses `Bias`, `NormalBias` ;
-  `surfaceCacheRadiosityProbeOcclusion` et `surfaceCacheRadiosityProbeOcclusionStrength`.
-- **En attendant** : masqués. Rien à activer : griser enverrait la personne chercher un interrupteur
-  qui n'existe pas.
-- **À ajouter au moteur** : un tracé par triangles en calcul pour ce cache, ou retirer ces réglages du
-  schéma tant que `hardwareRayTracing()` vaut `false`.
-
-### Réglages déclarés qu'aucun code ne lit
-
-- **Constat** :
-  - profondeur personnalisée : `customDepthOrder`, `customDepthEnableFastClear` ;
-  - ombres : `shadowFarDistanceOverride`, `shadowCsmSplitPenumbraScale`, `shadowTransitionScale` ;
-  - lumières échantillonnées : `sampledLightsHairFastClear`, `sampledLightsLightingChannels` ;
-  - mèches : `shadowSmrtSamplesPerRayHair` ;
-  - volumes hétérogènes : `heterogeneousVolumesSparseVoxel`,
-    `heterogeneousVolumesSparseVoxelPerTileCulling`,
-    `heterogeneousVolumesShadowsCameraDownsampleFactor`.
-- **En attendant** : masqués.
-- **À ajouter au moteur** : les lire, ou les retirer du schéma.
-
-### Réglages lus, dont le résultat n'atteint rien
-
-- **Constat** :
-  - ombres : `farShadowCulling`, `shadowOverlapScale`, `shadowFarField`, `shadowMaxFarCascades`,
-    `shadowNearLevels` n'alimentent que `sunCascades`, dont le seul champ `edge` n'est jamais relu
-    (`contracts/sunCascades.ts`). Les niveaux de qualité les écrivent, sans effet non plus ;
-  - lumière indirecte : `directLightingMeshDistanceFieldTrace` est copié dans
-    `settings.directLighting`, que rien ne lit ;
-  - réflexions : `reflectionRadianceCacheReprojectionRadiusScale` est écrit dans `cache.w`, qu'aucun
-    shader ne lit ;
-  - streaming : `worldStreamingPriority` n'entre que dans une clé de recalcul
-    (`geometry/partition/streamingUpdate.ts`), jamais dans un ordre ;
-  - translucidité : `oitMethod` ne change qu'un mot du texte de débogage (`blend/oit/oitDebug.ts`) ;
-  - ciel : `cloudReprojectionBoxConstraint` n'est lu que par le chemin `plain`, qu'aucun mode ne prend
-    (`modules/sky/clouds/reconstructWgsl.ts`) ; `cloudEmptySpaceSkippingCorners` n'a aucun effet, car
-    le seul matériau de nuages répond toujours 1 (`materialWgsl.ts`) ; `skyLightAlwaysClear` : le ciel
-    réécrit toute la couleur de la face (`skyLight/captureFaces.ts`). Prouvé pour la couleur, le canal
-    alpha n'a pas été suivi ;
-  - volumes hétérogènes : `heterogeneousVolumesFrustumGrid`, ses `ShadingRate`, `NearPlaneDistance`,
-    `FarPlaneDistance`, `DepthSliceCount`, `MaxBottomLevelMemoryInMegabytes`, et
-    `heterogeneousVolumesFarPlaneAutoTransition`, `heterogeneousVolumesOrthoGridShadingRate` : leur seul
-    appel lit une constante du moteur, `SHADOW_GRID_BUILD.frustumGrid`, qui vaut `false`
-    (`lighting/heterogeneousVolumes/voxelGridSettings.ts`).
-- **En attendant** : masqués.
-- **À ajouter au moteur** : relier ces valeurs à ce qu'elles promettent, ou les retirer du schéma.
-
-### Une seule valeur sans effet
-
-- **Constat** : l'interrupteur agit, mais une de ses valeurs ne fait pas ce que sa description promet :
-  `reflectionMethod` = `off` ne coupe que le repli sur l'écran ; `globalIlluminationMethod` = `off` vaut
-  `scene` ; `hardwareRayTracingHitLightingSkylight` = `standalone` vaut `off` ;
-  `surfaceCacheDilationMode` = 1 vaut 0.
-- **En attendant** : le réglage reste affiché et actif : griser une valeur seule n'a pas de sens ici.
-- **À ajouter au moteur** : donner à ces valeurs l'effet annoncé, ou les retirer de leur liste.
-
-### Ombres qui changent avec la caméra, et arcs de cercle sur un modèle
-
-- **Constat** : sur un modèle voxel seul (onglet d'un `.glb`, soleil fixe `[3, 6, 4]`), l'ombre portée
-  sur le modèle lui-même change avec la distance de la caméra. Sur le modèle réel, sa limite dessine
-  des arcs de cercle. Sur une caisse de test de 1 m, à la même caméra et après 5 s :
-  - à 1,7 m et plus, le X d'ombre est là ; à 1,2 m il a presque disparu ; à 0,9 m il n'en reste qu'un
-    morceau, toujours le même ;
-  - juste après le chargement, il n'y a aucune ombre sur le modèle pendant une soixantaine d'images ;
-  - une fois, deux prises à la même caméra (1,7 m) ont différé d'une plaque d'ombre à bord droit.
-- **Écarté par mesure** : `shadowScreenRayLength` à 0, `contactShadows` à `false`,
-  `shadowGeometryLodBias` à -8, `shadowClipmapFirstLevel` à 1 et à 5, `shadowOcclusionCulling` à
-  `false` ne changent rien à ce qu'on voit. Avec `shadowVirtualEnable` à `false`, l'ombre disparaît
-  aussi de près : la cause n'est donc pas propre aux cartes virtuelles.
-- **Cause** : pas encore trouvée. L'arc fait penser à une limite centrée sur l'œil, mais le réglage des
-  niveaux ne le déplace pas sur la caisse de test, où l'arc lui-même ne s'est pas reproduit.
-- **En attendant** : rien côté éditeur ; aucun réglage essayé ne l'améliore.
-- **À ajouter au moteur** : une ombre sur un objet immobile, sous un soleil immobile, qui ne dépend pas
-  de la caméra au-delà de sa précision.
-
-### La boîte d'un modèle compilé est fausse — corrigé
-
-- Corrigé au moteur `0bb440fb97` (épingle passée le 7 novembre 2026) : la boîte est celle de ce que
-  le modèle contient. Un modèle compilé avant garde l'ancienne boîte tant qu'il n'est pas recompilé.
-
-### `pose.fromBounds` ne tient pas compte de l'angle de vue
+## `pose.fromBounds` ne tient pas compte de l'angle de vue
 
 - **Constat** : `frameBounds` (`camera/framing.ts`) place l'œil à 1,9 rayon du centre quelle que
-  soit l'optique ; `fov` est seulement recopié dans la pose. À l'angle par défaut de 50°, la
-  demi-hauteur vue à cette distance vaut 0,89 rayon : la sphère de la boîte est coupée. Un cube de
-  2 m dans l'onglet d'un modèle dépasse en bas.
-- **En attendant** : rien côté éditeur ; les quatre cadrages (onglet du modèle, touche F de la vue,
-  vignettes, feuillage) passent par `pose.fromBounds`.
+  soit l'optique : à 50°, la sphère de la boîte est coupée.
 - **À ajouter au moteur** : reculer l'œil selon `fov` et `aspect` (rayon ÷ sinus du plus petit
   demi-angle).
+- **Statut** : à demander.
 
-### Un matériau ne passe pas en mélange dans une vue ouverte
+## Un matériau ne passe pas en mélange dans une vue ouverte
 
-- **Constat** : `world.setMaterial(id, { alphaMode: 'blend' })` sur un matériau opaque est refusé
-  (`MATERIAL_CLASS_CHANGE`) par `webgpu-page-raster` : « its blended clusters are laid out in their
-  forward pass when the session opens » (`frame/io/refreshMaterials.ts`). Même refus pour sortir du
-  mélange. Opaque ↔ masqué passe.
-- **En attendant** : l'onglet d'un modèle garde le choix, l'écrit au ⌘S et recompile ; une note
-  sous le matériau dit que le changement s'affichera après l'enregistrement. L'opacité n'a pas
-  d'effet visible avant.
+- **Constat** : `world.setMaterial(id, { alphaMode: 'blend' })` est refusé
+  (`MATERIAL_CLASS_CHANGE`) pour entrer dans le mélange ou en sortir ; opaque ↔ masqué passe.
+- **En attendant** : l'onglet d'un modèle garde le choix, l'écrit au ⌘S et recompile ; une note le
+  dit sous le matériau.
 - **À ajouter au moteur** : faire entrer ou sortir les grappes d'un matériau de la passe de mélange
   dans une session ouverte.
+- **Statut** : à demander.
 
 ## Modifier et sculpter un modèle dans l'éditeur
 
-- **Constat** (réponse de `trillion3d-ce`, 7 novembre 2026, moteur `43cc465c40`, soit l'épingle
-  `af6ac1f05e` plus le correctif de la trace des maillages ; mesuré sur Dawn à 800×600, pas dans
-  Chrome ; « lu » veut dire lu dans le code, pas exécuté) :
-  - Une géométrie dynamique réécrite reste dessinée : 0 pixel à plus de 8 niveaux d'écart avec une
-    ouverture neuve. Les chunks du terrain n'ont pas été remesurés : à refaire avant de retirer
-    l'envoi toutes les trois images (« Réécriture d'un terrain pendant un trait de pinceau »).
-  - Les 4 Mio par image ne plafonnent pas un maillage (lu) : le premier envoi d'une image part
-    entier, les autres attendent, rien n'est perdu. L'envoi va du premier au dernier sommet changé,
-    trouvés par comparaison : un pinceau à indices dispersés envoie tout l'intervalle.
-  - `world.render()` sur 499 849 sommets, temps CPU médian : 11,6 ms pour 5 000 sommets réécrits,
-    18,4 ms pour tous, sans le GPU ni le JS de l'éditeur.
-  - Normales (lu) : un attribut `normal` fourni est pris tel quel ; sans lui, le moteur recalcule
-    tout le maillage à chaque réécriture.
-  - Un maillage à squelette déclaré dynamique n'est PAS plié par ses os (mesuré, même scène, pliure
-    de 0,7 contre 0 : 2 424 pixels bougent en statique, 0 en dynamique ; lu : les découpes dynamiques
-    ne portent pas de déformation). Corrige une première réponse du moteur, le même jour.
-  - Seules l'ombre et `world.raycast` suivent une réécriture (lu) : le cache de surface reste
-    périmé, et les champs de distance et les traces de triangles laissent le maillage de côté. La
-    lumière renvoyée et les reflets d'un maillage sculpté ne suivent donc pas le trait.
-  - Les tangentes ne passent pas par le chemin dynamique (lu) : le repère est recalculé par triangle
-    depuis les UV, les cartes de normales suivent, les tangentes d'origine sont perdues.
-  - `world.raycast` suit la réécriture, mais `face` vaut grappe × 256 + rang, pas un triangle de la
-    source, et la réponse arrive environ une image plus tard. Rien ne relie un triangle dessiné à
-    celui de la source, et le moteur n'a pas de parcours de rayon sur le CPU à réutiliser (lu).
-  - Repères : `world.guides.lines`, `.points`, `.add(objet, { faces: true })` (lu). Couleur par
-    morceau et non par sommet, pas de mélange, faces sans écriture de profondeur qui cachent les
-    arêtes, pas de décalage de profondeur, et tout changement renvoie la couche entière : une
-    sélection franche marche aujourd'hui, le dégradé d'un pinceau non.
-  - Reconstruire après un changement de topologie coûte des secondes sur un gros maillage : 7,2 s
-    jusqu'à tenue avec un index réduit à 1/6 de 1 M de triangles, environ 0,76 s pour une sphère
-    64×48. Fuite et pages anciennes à l'écran pendant la découpe : non mesurées.
-  - Soupçons à vérifier (lu, non observé) : l'ancien maillage disparaîtrait pendant la jonction après
-    une découpe, ce qui expliquerait les chunks de terrain qui s'effacent ; les `Blob` de pages et
-    le bloc flottant resteraient jusqu'à la fermeture, donc une fuite possible à chaque découpe.
-- **En attendant** : rien n'est commencé. Le plan de l'éditeur : travailler sur la SOURCE du modèle,
-  une copie en mémoire dessinée en géométrie dynamique, avec sa propre structure pour trouver le
-  sommet et le triangle sous le pinceau, ses normales écrites par lui ; enregistrer dans la source,
-  puis recompiler. La sculpture ne change pas la topologie et peut commencer sans rien attendre,
-  avec deux limites : un modèle à squelette se sculpte sans ses os, en pose de référence (les poids
-  et le squelette restent dans la source), et le dégradé du pinceau ne se dessine pas encore.
+- **Constat** : une géométrie dynamique réécrite reste dessinée, mais ses os ne la plient pas, et
+  seuls l'ombre et `world.raycast` la suivent ; les repères plafonnent à 65 536 sommets, sans mise
+  à jour en place ; un changement de topologie redécoupe tout, en secondes.
 - **À ajouter au moteur** :
-  1. **Plus de repères** : `GUIDE_VERTEX_CEILING` vaut 65 536 pour tous les repères réunis, donc les
-     points ou les arêtes d'un maillage dense sont refusés (`GUIDE_CEILING`). C'est une limite
-     déclarée, pas celle d'un tampon (lu) : environ 80 octets CPU et 32 octets GPU par segment ou point.
-  2. **Repère mis à jour en place** : une poignée n'a que `setVisible`, `setTransform` et `remove` ;
-     changer ses positions oblige à le retirer et le redessiner.
-  3. **Changement de topologie sans tout redécouper**, pour extruder ou couper sans attendre, avec
-     l'ancien maillage tenu à l'écran jusqu'à l'arrivée du nouveau, et ses ressources libérées.
-  4. **Squelette dynamique** : une pose de référence réécrite que les os plient encore.
-  5. **Recapture et mise à jour après une sculpture** : cache de surface, champs de distance et traces
-     de triangles qui suivent le maillage réécrit.
-  6. **Repères pour le pinceau** : couleur par sommet et mise à jour en place, pour le dégradé.
-- **Côté moteur, en cours** : le travail commence par l'ombre coupée d'un maillage dynamique dès sa
-  première image, qui reste ainsi jusqu'à sa première réécriture.
-
-## Ce que la liste des nœuds d'un modèle ne dit pas
-
-- **Fait au moteur** (`9e0295776e`, `ea38c01644`, épingle `9f38adb9b2`) : `CompiledNode` donne le
-  nom du maillage (`meshName`), les noms des matériaux de ses primitives (`materials`), ses
-  `extras`, et les réglages que le compilateur lui résout (`settings`, `refusal`).
-- **Fait dans l'éditeur** : une règle par maillage, matériau ou `extras` se lit comme le
-  compilateur la lit (`namesOf`, `src/features/compile/hlodModel.ts`) : les comptes ne sont plus
-  inconnus pour elle.
-- **Reste à l'éditeur** : les réglages qu'un nœud porte dans ses propres `extras` (troisième
-  source, après les règles et le réglage commun) ne sont pas lus ; les `settings` résolus le
-  diraient pour les options enregistrées, l'éditeur gardant sa résolution pour celles qu'on édite.
+  1. plus de repères que `GUIDE_VERTEX_CEILING`, et un repère mis à jour en place ;
+  2. un changement de topologie sans tout redécouper, l'ancien maillage tenu à l'écran jusqu'au
+     nouveau et ses ressources libérées ;
+  3. un squelette dynamique : une pose de référence réécrite que les os plient encore ;
+  4. cache de surface, champs de distance et traces de triangles qui suivent un maillage réécrit ;
+  5. des repères à couleur par sommet, pour le dégradé du pinceau.
+- **Statut** : à demander.
 
 ## Deux géométries sur les mêmes nombres
 
-- **Constat** (moteur `57294dc642`, vu le 2026-11-09 sur un modèle ouvert comme une scène) : deux
-  `Geometry` faites de `BufferAttribute` posés sur le même `Float32Array` partagent leurs pages
-  tenues. En lâcher une (un maillage redessiné, une pièce séparée) lâche aussi les pages de
-  l'autre. La session du monde échoue alors (`PAGE_STREAM_FAILED … HELD_PAGE_RELEASED`), et la
-  vue ne dessine plus rien jusqu'à ce que son onglet soit caché puis remontré.
-- **En attendant** : `engineGeometry` (`src/runtime/geometryBlocks.ts`) donne à chaque géométrie sa
-  propre copie des nombres du bloc. N nœuds qui dessinent un même maillage en tiennent donc N
-  copies, et chaque reconstruction en fait une de plus.
+- **Constat** : deux `Geometry` posées sur le même `Float32Array` partagent leurs pages : en lâcher
+  une lâche celles de l'autre, et la session échoue (`PAGE_STREAM_FAILED … HELD_PAGE_RELEASED`).
+- **En attendant** : `src/runtime/geometryBlocks.ts` (`engineGeometry`) donne à chaque géométrie sa
+  propre copie des nombres.
 - **À ajouter au moteur** : tenir les pages par géométrie, pas par tableau, ou compter les
-  géométries qui tiennent un même tableau. L'éditeur pourrait alors partager une géométrie par
-  bloc entre les nœuds qui le dessinent.
+  géométries qui tiennent un même tableau.
+- **Statut** : à demander.
 
 ## Physique d'une scène où le jeu arrive
 
-- **Constat** (épingle `d9ad1546c9`, vu le 2026-11-10) : `budget`, `step` et
-  `restitutionThreshold` (`WorldPhysicsOptions`) sont lus une fois, au démarrage de la physique
-  du monde. Un jeu qui passe d'une scène à une autre (`game.loadScene`, un Déclencheur « Changer
-  de scène ») garde le même monde : une scène qui règle autrement ces trois options ne peut pas
-  les avoir.
-- **En attendant** : le jeu garde celles de la scène sur laquelle il a démarré et le dit dans le
-  Journal de sortie (`src/runtime/game.ts`, `creationPhysicsChanged`). Les autres réglages du
-  moteur de la scène passent au monde en place (`applyEngineSettings`).
-- **À ajouter au moteur** : relire ces options sur un monde vivant, quitte à rouvrir sa session
-  de physique comme le monde rouvre sa session pour une option qu'il ne prend pas en place.
+- **Constat** : `budget`, `step` et `restitutionThreshold` (`WorldPhysicsOptions`) ne sont lus
+  qu'au démarrage de la physique : une scène où le jeu arrive ne peut pas les changer.
+- **En attendant** : `src/runtime/game.ts` (`creationPhysicsChanged`) garde ceux de la première
+  scène et le dit dans le Journal de sortie.
+- **À ajouter au moteur** : relire ces options sur un monde vivant, quitte à rouvrir sa session de
+  physique.
+- **Statut** : à demander.
