@@ -14,6 +14,7 @@ import {
   maskKey,
   maskWearer,
   placement,
+  surfaceKeysOf,
   type CompositeNode,
 } from './compositor'
 import type { Size } from '../core/geometry'
@@ -132,12 +133,7 @@ export abstract class CanvasReconciliation extends CanvasDocument {
 
   /** Frees what the stack no longer holds. A layer that left took its pixels with it. */
   protected dropDeparted(layers: readonly Layer[]): void {
-    const kept = new Set<string>()
-    for (const layer of layers) {
-      kept.add(layer.id)
-      // Its presence, not `enabled`: unticking the box hides a mask, it does not erase it.
-      if (layer.mask) kept.add(maskKey(layer.id))
-    }
+    const kept = new Set(layers.flatMap(surfaceKeysOf))
 
     this.dropDepartedSurfaces(kept)
     this.dropDepartedContainers(kept)

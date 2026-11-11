@@ -304,9 +304,8 @@ export type MaskShift = { owner: string; from: Point; to: Point }
  * The engine's half of a shape laid from another corner under a linked mask, one per gesture
  * (`maskShiftPort`): its steps share `gesture`, and the one entry they merge into owns what the
  * engine keeps for it. `startedOn` is the stack the gesture's first step was applied to — where
- * the entry found the mask, every offset counted from there, a redo's too. Each shift runs on the
- * engine brought to `state` first — the stack the step starts from, which a redo or a jump reaches
- * before the store hands it over.
+ * the entry found the mask, every offset counted from there, a redo's too. `shift` is the engine's
+ * `CanvasMasks.shiftMask`, handed the stack the step starts from.
  */
 export type MaskShiftPort = {
   gesture: string

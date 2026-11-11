@@ -268,12 +268,14 @@ describe('a masked shape’s outline by call', () => {
       { x: 0, y: 0 },
       { x: 5, y: 2 },
     ]
-    expect(called('shiftMask')).toEqual([[layerId, { owner, from: nought, to: out }]])
+    // On the stack the step starts from.
+    const state = expect.objectContaining({ layers: expect.any(Array) })
+    expect(called('shiftMask')).toEqual([[state, layerId, { owner, from: nought, to: out }]])
 
     canvasSteps.undo(SHEET)
     expect(called('shiftMask')).toEqual([
-      [layerId, { owner, from: nought, to: out }],
-      [layerId, { owner, from: out, to: nought }],
+      [state, layerId, { owner, from: nought, to: out }],
+      [state, layerId, { owner, from: out, to: nought }],
     ])
   })
 })
