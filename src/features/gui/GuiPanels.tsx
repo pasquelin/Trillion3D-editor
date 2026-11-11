@@ -29,26 +29,40 @@ import { documentIn, useLevelStore } from '@/stores/level'
 import { MotionDetails } from '@/features/character/components/MotionDetails'
 import { SCENE_DOCUMENT_SAID } from '@/features/document/SceneDocumentTab'
 import type { SceneDocument } from '@/features/document/sceneDocument'
-import { levelDocumentOfTab } from '@/features/viewport/frontDocument'
+import { modelScenes } from '@/features/model/modelScene'
+import { pawnScenes } from '@/features/pawn/pawnScene'
 import { GuiDetails } from './GuiDetails'
 import { GuiOutliner } from './GuiOutliner'
 
-const isSceneKind = (kind: DocumentKind | undefined): kind is SceneDocument['kind'] =>
-  kind === 'model' || kind === 'pawn'
+/** The files a tab opens as a scene, by kind: every kind (`satisfies`), so none is left out. */
+const SCENES = { model: modelScenes, pawn: pawnScenes } satisfies Record<
+  SceneDocument['kind'],
+  SceneDocument
+>
 
-/** The kind of the tab in front whose file opens as a scene not open yet — read still —, so the
- *  panels show nothing of the scene behind it; null otherwise. */
-function useSceneWaiting(): SceneDocument['kind'] | null {
+const isSceneKind = (kind: DocumentKind | undefined): kind is SceneDocument['kind'] =>
+  kind !== undefined && kind in SCENES
+
+/** A scene's tab in front whose file is not open: read still, or refused (`failed`). */
+type SceneWaiting = { kind: SceneDocument['kind']; failed: boolean }
+
+/** The tab in front whose file opens as a scene not open yet, so the panels show nothing of the
+ *  scene behind it; null otherwise. */
+function useSceneWaiting(): SceneWaiting | null {
   // A scene's tab only: a switch between two others leaves the panels as they are.
   const front = useFrontDocument(state =>
     isSceneKind(documentIdParts(state.id)?.kind) ? state.id : null,
   )
-  const kind = documentIdParts(front)?.kind
-  // The tab's level document as the viewport edits it (`levelDocumentOfTab`).
-  const key = levelDocumentOfTab(front)
-  return useLevelStore(state =>
-    isSceneKind(kind) && key !== null && documentIn(state, key) === null ? kind : null,
+  const parts = documentIdParts(front)
+  const kind = parts?.kind
+  const path = parts?.path ?? null
+  // The hooks run on every render: with no scene's tab, a model's on no file.
+  const scene = SCENES[isSceneKind(kind) ? kind : 'model']
+  const failed = scene.useFailed(path ?? '')
+  const open = useLevelStore(
+    state => path !== null && documentIn(state, scene.keyOf(path)) !== null,
   )
+  return isSceneKind(kind) && path !== null && !open ? { kind, failed } : null
 }
 
 /**
@@ -82,7 +96,8 @@ export function DetailsPanel() {
   const skybox = useFrontPath('skybox')
   // A data table's tab in front: the picked row and the columns.
   const dataTable = useFrontPath('dataTable')
-  // A model or a pawn still read has no details of its own, and shows no one else's.
+  // A model or a pawn not open — read still, or refused — has no details of its own, and shows
+  // no one else's.
   const reading = useSceneWaiting()
   const model = useFrontPath('model')
   const animating = useEditorStore(state => state.mode === 'animation')
@@ -102,10 +117,15 @@ export function DetailsPanel() {
   // whose rest pose is the Skeleton mode's to edit.
   if (animating && model)
     return <Details alone above={<MotionDetails key={model} path={model} />} />
-  if (reading !== null)
+  if (reading !== null) {
+    const said = SCENE_DOCUMENT_SAID[reading.kind]
     return (
-      <EmptyState icon={KIND_ICON[reading]} message={t(SCENE_DOCUMENT_SAID[reading].reading)} />
+      <EmptyState
+        icon={KIND_ICON[reading.kind]}
+        message={t(reading.failed ? said.failed : said.reading)}
+      />
     )
+  }
   // The actor's and the scene's face wear the frame themselves: an actor offers favourites.
   const face = gui ? (
     <GuiDetails key={gui} documentId={gui} />
