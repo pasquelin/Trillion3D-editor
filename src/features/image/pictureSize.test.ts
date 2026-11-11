@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { encodePng } from '@shared/domain/png'
-import { pictureSizeOf } from './pictureSize'
+import { exifSegment, withSegment } from './exif-fixtures'
+import { asStored, pictureSizeOf } from './pictureSize'
 
 /**
  * The first bytes of real files, 300 × 17, written by ImageMagick and cwebp: a JPEG up to the end
@@ -18,26 +19,6 @@ const HEADERS: Record<string, string> = {
 
 const bytesOf = (base64: string): Uint8Array =>
   Uint8Array.from(atob(base64), character => character.charCodeAt(0))
-
-/**
- * An EXIF segment as a camera writes one: APP1, `Exif` and two zeros, a TIFF header in either byte
- * order, and its first directory holding one entry, the orientation, a SHORT.
- */
-function exifSegment(orientation: number, little: boolean): Uint8Array {
-  const tiff = new DataView(new ArrayBuffer(26))
-  tiff.setUint16(0, little ? 0x4949 : 0x4d4d)
-  tiff.setUint16(2, 42, little)
-  tiff.setUint32(4, 8, little)
-  tiff.setUint16(8, 1, little)
-  tiff.setUint16(10, 0x0112, little)
-  tiff.setUint16(12, 3, little)
-  tiff.setUint32(14, 1, little)
-  tiff.setUint16(18, orientation, little)
-  tiff.setUint32(22, 0, little)
-  const body = [0x45, 0x78, 0x69, 0x66, 0, 0, ...new Uint8Array(tiff.buffer)]
-  const length = body.length + 2
-  return new Uint8Array([0xff, 0xe1, length >> 8, length & 0xff, ...body])
-}
 
 describe('a picture’s size read off its header', () => {
   it.each(Object.keys(HEADERS))('reads a %s’s without decoding it', name => {
@@ -71,14 +52,41 @@ describe('a picture’s size read off its header', () => {
   ])(
     'reads a JPEG’s as its EXIF orientation $orientation shows it',
     ({ orientation, little, size }) => {
-      const jpeg = bytesOf(HEADERS.baselineJpeg ?? '')
-      const exif = exifSegment(orientation, little)
-
-      const turned = new Uint8Array([...jpeg.subarray(0, 2), ...exif, ...jpeg.subarray(2)])
+      const turned = withSegment(
+        bytesOf(HEADERS.baselineJpeg ?? ''),
+        exifSegment(orientation, little),
+      )
 
       expect(pictureSizeOf(turned)).toEqual(size)
+      expect(pictureSizeOf(turned, 'stored')).toEqual({ width: 300, height: 17 })
     },
   )
+
+  // A glTF's texture is mapped as stored, and the browser turns a JPEG as its EXIF says even when
+  // asked not to: only bytes that say no turn decode as the model wears them.
+  it.each([
+    { orientation: 6, little: true },
+    { orientation: 3, little: false },
+  ])(
+    'gives a JPEG under orientation $orientation as stored, its tag alone set back to 1',
+    ({ orientation, little }) => {
+      const jpeg = bytesOf(HEADERS.baselineJpeg ?? '')
+      const turned = withSegment(jpeg, exifSegment(orientation, little))
+
+      const stored = asStored(turned)
+
+      expect(stored).toEqual(withSegment(jpeg, exifSegment(1, little)))
+      expect(turned).toEqual(withSegment(jpeg, exifSegment(orientation, little)))
+    },
+  )
+
+  it('gives a picture nothing turns as it is', () => {
+    const plain = withSegment(bytesOf(HEADERS.baselineJpeg ?? ''), exifSegment(1))
+    const png = new Uint8Array(encodePng({ width: 1, height: 1, pixels: new Uint8ClampedArray(4) }))
+
+    expect(asStored(plain)).toBe(plain)
+    expect(asStored(png)).toBe(png)
+  })
 
   it('answers nothing for what it cannot read, which is then decoded', () => {
     expect(pictureSizeOf(new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]))).toBeNull()

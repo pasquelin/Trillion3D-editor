@@ -90,6 +90,40 @@ function partNodes(layer: Layer): LayerNode[] {
   return parts.map(part => ({ id: partNodeId(layer.id, part), parentId: layer.id, layer, part }))
 }
 
+/** What a search of the Layers panel keeps of its rows, and the groups it shows open. */
+export type SearchedLayers = { nodes: LayerNode[]; opened: ReadonlySet<string> }
+
+/**
+ * The rows a search of the Layers panel keeps — Photoshop's filter by name, the Outliner's search:
+ * every layer whose name holds `term`, whatever its case, its styles and adjustments with it, and
+ * the groups above it, which `opened` lists: shown open while the search stands, so a match inside
+ * a folded group is seen, its fold left as it is.
+ */
+export function searchedLayers(
+  nodes: readonly LayerNode[],
+  term: string,
+  language: string,
+): SearchedLayers {
+  const wanted = term.toLocaleLowerCase(language)
+  const byId = new Map(nodes.map(node => [node.id, node]))
+  const matched = new Set<string>()
+  const opened = new Set<string>()
+  for (const node of nodes) {
+    if (node.part || !node.layer.name.toLocaleLowerCase(language).includes(wanted)) continue
+    matched.add(node.id)
+    // Each group once: one already opened has every group above it opened too.
+    for (
+      let up = node.parentId;
+      up !== null && !opened.has(up);
+      up = byId.get(up)?.parentId ?? null
+    )
+      opened.add(up)
+  }
+  const kept = (node: LayerNode) =>
+    node.part ? matched.has(node.layer.id) : matched.has(node.id) || opened.has(node.id)
+  return { nodes: nodes.filter(kept), opened }
+}
+
 /** The styles listed under a layer: none on one that wears none (`wearsStyles`). */
 const stylesListed = (layer: Layer) => (wearsStyles(layer) ? heldStyles(layer.styles) : [])
 

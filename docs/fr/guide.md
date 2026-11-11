@@ -500,9 +500,14 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   d'outils à gauche, la barre d'options à côté et la barre de zoom en bas à droite. Un film, une
   `.ktx2` ou une `.hdr` restent dans la visionneuse. Une image a 2048 pixels de côté au plus : une
   plus grande s'ouvre sur un message qui dit sa taille et un bouton **Réduire à 2048 px**, qui
-  l'ouvre réduite, ses proportions gardées. Rien n'est écrit dans le fichier avant ⌘S, qui l'écrit
-  à la nouvelle taille ; un `.ora` à côté reste tel quel, l'image s'ouvrant telle qu'on la voit.
-  Placée dans une autre image, une source plus grande est lue déjà réduite.
+  l'ouvre réduite, ses proportions gardées. Son fichier n'est jamais écrit : le premier ⌘S crée à
+  côté une nouvelle image, `Mur-2048.png` pour `Mur.png` (`Mur-2048-2.png` si ce nom ou son `.ora`
+  est pris ; un `.hdr` ou un `.exr` dans son format ; l'image d'un modèle à côté du modèle, le
+  modèle laissé tel quel), avec son propre `.ora` si elle a des calques. L'onglet passe à ce
+  fichier, le journal dit où et pourquoi, et ce qui utilisait l'original l'utilise toujours ; en
+  attendant, le coin de la toile annonce « Enregistrée à côté, réduite à 2048 px ». Un `.ora` à
+  côté de l'original reste tel quel, l'image s'ouvrant telle qu'on la voit. Placée dans une autre
+  image, une source plus grande est lue déjà réduite.
 - **Outils**, dans la colonne de gauche ; un groupe montre ses variantes au survol, et chaque bulle
   dit ce que fait l'outil et sa touche :
   - **Curseur** : V le **Déplacement** (le calque actif ; les flèches le décalent d'un pixel, ⇧ de
@@ -642,7 +647,10 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   double-clic renomme, le cadenas verrouille ; le clic droit et la ligne de titre ajoutent,
   suppriment, dupliquent, groupent, fusionnent, aplatissent, ajoutent un réglage ; « Tout replier
   / Tout déplier » plie ou ouvre d'un coup tous les groupes et les réglages rangés sous les
-  calques.
+  calques. La recherche, sous le titre, ne garde que les calques dont le nom contient les lettres
+  tapées (majuscules ou non), avec leurs réglages et les groupes qui les tiennent, montrés ouverts
+  le temps de la recherche sans que la pile change ; un glisser y range un calque dans un groupe,
+  mais ne le place pas entre deux lignes, qui ne sont plus ses voisines.
 - **Verrous** (Détails › Verrous) : **Pixels** empêche de peindre sur le calque ; **Position**
   empêche de le déplacer ; **Transparence** (« Verrouiller les pixels transparents » de
   Photoshop) laisse peindre mais chaque pixel garde sa transparence : le pinceau, le crayon, le
@@ -1387,7 +1395,10 @@ dossier du modèle, et **Revenir à l’original** le remet en place.
 Les images d'un modèle glTF se peignent dans l'éditeur d'images. Une carte d'un matériau, dans les
 Détails d'une pièce de son onglet, ouvre son image dans un onglet à elle, nommé d'après le modèle
 et le rang de l'image (`Crate.glb › 0`) : calques, pinceaux,
-filtres, ⌘Z / ⇧⌘Z, tout y marche comme sur une image du projet. ⌘S l'écrit dans le fichier du
+filtres, ⌘Z / ⇧⌘Z, tout y marche comme sur une image du projet. Elle s'ouvre telle que ses
+pixels sont rangés, comme le modèle la pose sur ses UV : un JPEG que son EXIF fait tourner (la
+photo d'un téléphone) n'est pas tourné, et ⌘S le réécrit sans cette marque, si bien que la texture
+ne tourne pas sur le modèle. ⌘S l'écrit dans le fichier du
 modèle, qu'elle soit rangée dans le `.glb`, dans une adresse `data:` du `.gltf`, ou dans une image
 que le `.gltf` nomme à côté, et dans son format : un PNG reste un PNG, un JPEG ou un WebP est
 réencodé tel quel (en qualité 90 %), et les calques sont aplatis — le modèle ne garde que l'image.
