@@ -59,6 +59,9 @@ const failures = create<{ keys: ReadonlySet<string> }>(() => ({ keys: new Set() 
  * or read still; null for no key. The store says whether it is open: a tab coming back to it draws
  * it at once, and its view stays up while a write from outside is read again in place (`reread`).
  */
+/** Whether the last reading of the level document `key`'s file failed, now. */
+export const sceneFailed = (key: string): boolean => failures.getState().keys.has(key)
+
 export function useSceneOpening(key: string): SceneOpening
 export function useSceneOpening(key: string | null): SceneOpening | null
 export function useSceneOpening(key: string | null): SceneOpening | null {

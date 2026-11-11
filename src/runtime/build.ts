@@ -274,10 +274,11 @@ function writeOverrides(object: Object3D, actor: Actor): void {
     ({ target, field }) => `${field}: a ${actor.kind} holds no engine ${target} fields`,
   )
   if (actor.kind === 'light') {
-    // A field left null keeps the actor's value under it.
-    const values = { ...lightParameters(actor), ...withoutNulls(actor.engine?.light ?? {}) }
+    // A field left null, or refused, keeps the actor's own value under it.
+    const own = lightParameters(actor)
+    const values = { ...own, ...withoutNulls(actor.engine?.light ?? {}) }
     // `as`: what `lightOf` built for this light actor.
-    refused.push(...applyLightFields(object as Light, actor.light, values))
+    refused.push(...applyLightFields(object as Light, actor.light, values, own))
   }
   // `as`: what `buildBody` built for this mesh actor.
   if (actor.kind === 'mesh')

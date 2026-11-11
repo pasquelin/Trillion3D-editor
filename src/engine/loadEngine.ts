@@ -29,18 +29,24 @@ export async function servedFolder(dir: string): Promise<string[]> {
 }
 
 let byName: Fields | null = null
+let loaded = false
+/** The address the next load reads: the last one asked until one has loaded. */
+let asked = ''
 let load: (() => Promise<Engine>) | null = null
 
 /**
  * One engine per page, fetched on first use with its fields by name (`fields()`, held for
- * `fieldsByName`): the editor's, or an exported game's beside it. The family loads with the engine:
- * a scene built without it would draw its saved fields wrong until each actor is edited. A load
- * that failed, either part, is tried again by the next call.
+ * `fieldsByName`): the editor's, or an exported game's beside it — once one has loaded, every call
+ * answers it. The family loads with the engine: a scene built without it would draw its saved
+ * fields wrong until each actor is edited. A load that failed, either part, is tried again by the
+ * next call, at the address that call asks for.
  */
 export function loadEngine(url = editorUrl('engine/engine.js')): Promise<Engine> {
+  if (!loaded) asked = url
   load ??= keptOnce(async () => {
-    const engine: Engine = await import(/* @vite-ignore */ url)
+    const engine: Engine = await import(/* @vite-ignore */ asked)
     byName = await engine.fields()
+    loaded = true
     return engine
   })
   return load()
