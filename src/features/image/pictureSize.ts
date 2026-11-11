@@ -2,18 +2,24 @@ import { PICTURE_MIMES, pictureKindOf } from '@shared/domain/pictureKind'
 import type { Size } from '@/engines/core/geometry'
 
 /**
+ * How a picture's size is read: as it is shown — a JPEG turned as its EXIF says, as the browser
+ * decodes it —, or as its pixels are stored, as a glTF model's texture maps them by UV.
+ */
+type Facing = 'shown' | 'stored'
+
+/**
  * A picture's size read off its header, without decoding a pixel: an 8K photo decoded only to
  * learn it is too large to open would ask for a quarter of a gigabyte first. PNG, JPEG and WebP —
  * what a game's pictures are —, and KTX2, which a glTF compresses for the graphics card; null for
  * any other, or a header this cannot read.
  */
-export function pictureSizeOf(bytes: Uint8Array): Size | null {
+export function pictureSizeOf(bytes: Uint8Array, facing: Facing = 'shown'): Size | null {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   switch (pictureKindOf(bytes)) {
     case PICTURE_MIMES.png:
       return view.byteLength >= 24 ? sized(view.getUint32(16), view.getUint32(20)) : null
     case PICTURE_MIMES.jpeg:
-      return jpegSize(view)
+      return jpegSize(view, facing)
     case PICTURE_MIMES.webp:
       return webpSize(view)
     case PICTURE_MIMES.ktx2:
@@ -21,6 +27,21 @@ export function pictureSizeOf(bytes: Uint8Array): Size | null {
     default:
       return null
   }
+}
+
+/**
+ * `bytes` as their pixels are stored: a JPEG whose EXIF turns or mirrors it, copied with its
+ * orientation set back to 1 — the browser turns it as it decodes, even asked not to
+ * (`imageOrientation: 'none'`, Chrome 156), while a glTF model's texture is mapped as stored (the
+ * engine's compiler never turns it); any other picture as it is.
+ */
+export function asStored(bytes: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> {
+  if (pictureKindOf(bytes) !== PICTURE_MIMES.jpeg) return bytes
+  const { orientation } = jpegHead(new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength))
+  if (!orientation || orientation.value === 1) return bytes
+  const copy = new Uint8Array(bytes)
+  new DataView(copy.buffer).setUint16(orientation.at, 1, orientation.little)
+  return copy
 }
 
 /** A size worth answering: a header that says zero leaves the decoder to tell. */
@@ -35,61 +56,72 @@ const isFrameHeader = (marker: number): boolean =>
 const standsAlone = (marker: number): boolean =>
   marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)
 
+/** EXIF's orientation, as its directory holds it: where its value sits, in which byte order. */
+type Orientation = { at: number; little: boolean; value: number }
+
 /**
- * A JPEG's segments walked up to its frame header: precision, then height, then width — as the
- * picture is shown, its sides swapped when its EXIF turns it a quarter (`turnsQuarter`), as the
- * browser decodes it: a phone's portrait is stored lying down.
+ * A JPEG's segments walked up to its frame header: its size as stored — precision, then height,
+ * then width —, null when no frame header is read, and its EXIF orientation when it has one.
  */
-function jpegSize(view: DataView): Size | null {
+function jpegHead(view: DataView): { size: Size | null; orientation: Orientation | null } {
   let at = 2
-  let turned = false
+  let orientation: Orientation | null = null
   while (at + 4 <= view.byteLength) {
-    if (view.getUint8(at) !== 0xff) return null
+    if (view.getUint8(at) !== 0xff) break
     const marker = view.getUint8(at + 1)
     // Fill bytes before a marker, and the markers that carry nothing.
     if (marker === 0xff) at += 1
     else if (standsAlone(marker)) at += 2
     else if (isFrameHeader(marker)) {
-      if (at + 9 > view.byteLength) return null
-      const [width, height] = [view.getUint16(at + 7), view.getUint16(at + 5)]
-      return turned ? sized(height, width) : sized(width, height)
+      if (at + 9 > view.byteLength) break
+      return { size: sized(view.getUint16(at + 7), view.getUint16(at + 5)), orientation }
     }
     // The image's end, or its scan, before any frame header: nothing to read a size from.
-    else if (marker === 0xd9 || marker === 0xda) return null
+    else if (marker === 0xd9 || marker === 0xda) break
     else {
       const length = view.getUint16(at + 2)
       if (marker === 0xe1)
-        turned ||= turnsQuarter(view, at + 4, Math.min(at + 2 + length, view.byteLength))
+        orientation ??= orientationIn(view, at + 4, Math.min(at + 2 + length, view.byteLength))
       at += 2 + length
     }
   }
-  return null
+  return { size: null, orientation }
+}
+
+/**
+ * A JPEG's size, as shown its sides swapped when its EXIF turns it a quarter — 5 to 8, a transpose
+ * or a turn of 90° either way —, as the browser decodes it: a phone's portrait is stored lying down.
+ */
+function jpegSize(view: DataView, facing: Facing): Size | null {
+  const { size, orientation } = jpegHead(view)
+  const turned = facing === 'shown' && orientation !== null && orientation.value >= 5
+  return size && turned ? { width: size.height, height: size.width } : size
 }
 
 /** EXIF's orientation tag, in the first directory of its TIFF block. */
 const ORIENTATION = 0x0112
 
 /**
- * Whether the APP1 segment from `start` to `end` is EXIF whose orientation turns the picture a
- * quarter — 5 to 8, a transpose or a turn of 90° either way —, its directory in either byte order.
+ * The orientation of the APP1 segment from `start` to `end` when it is EXIF that says one, its
+ * directory in either byte order; null otherwise.
  */
-function turnsQuarter(view: DataView, start: number, end: number): boolean {
+function orientationIn(view: DataView, start: number, end: number): Orientation | null {
   if (start + 14 > end || fourCc(view, start) !== 'Exif' || view.getUint16(start + 4) !== 0)
-    return false
+    return null
   const tiff = start + 6
   const order = view.getUint16(tiff)
-  if (order !== 0x4949 && order !== 0x4d4d) return false
+  if (order !== 0x4949 && order !== 0x4d4d) return null
   const little = order === 0x4949
   const directory = tiff + view.getUint32(tiff + 4, little)
-  if (directory + 2 > end) return false
+  if (directory + 2 > end) return null
   const count = view.getUint16(directory, little)
   for (let entry = directory + 2; entry < directory + 2 + count * 12; entry += 12) {
-    if (entry + 12 > end) return false
+    if (entry + 12 > end) return null
     if (view.getUint16(entry, little) !== ORIENTATION) continue
-    const orientation = view.getUint16(entry + 8, little)
-    return orientation >= 5 && orientation <= 8
+    const value = view.getUint16(entry + 8, little)
+    return value >= 1 && value <= 8 ? { at: entry + 8, little, value } : null
   }
-  return false
+  return null
 }
 
 const fourCc = (view: DataView, at: number): string =>

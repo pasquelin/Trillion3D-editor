@@ -81,15 +81,17 @@ export const savesBeside = (path: string): boolean =>
  *   saved as a `.png` would lose its light past 1, bytes saved as a `.hdr` would be read as light;
  *   renaming it back saves it;
  * - `beside`: a PNG beside the picture rather than over it (`savesBeside`);
- * - `layered`: an OpenRaster beside the PNG landed at `png`, never for a float picture
- *   (`needsLayers`);
+ * - `extension`: what a file written beside it ends in — a PNG, or a float picture's own;
+ * - `layered`: an OpenRaster beside the PNG, never for a float picture (`needsLayers`), its one
+ *   layer told by the name its reading gave it (`flatLayerName`);
  * - `told`: what the log says once its file is written, of what its flatten held.
  */
 type SavePlan = {
   encoding: PictureEncoding | FloatFormat
   refused: string | null
   beside: boolean
-  layered: (png: string) => boolean
+  extension: string
+  layered: boolean
   told: (path: string, file: FloatFile | null) => void
 }
 
@@ -103,7 +105,8 @@ function savePlanOf(state: CanvasState, path: string): SavePlan {
         ? null
         : `${path} holds light in floats, past 1, which a ${kind} cuts to bytes: rename it .hdr or .exr to save it`,
       beside: false,
-      layered: () => false,
+      extension: extname(path),
+      layered: false,
       told: (at, file) => toldFloatSave(state, at, format, file),
     }
   return {
@@ -112,7 +115,8 @@ function savePlanOf(state: CanvasState, path: string): SavePlan {
       ? `${path} holds bytes, not light in floats, which a ${kind} holds: rename it .png to save it`
       : null,
     beside: savesBeside(path),
-    layered: png => needsLayers(state, png),
+    extension: '.png',
+    layered: needsLayers(state, flatLayerName(path)),
     told: () => undefined,
   }
 }
@@ -128,14 +132,29 @@ export const stemOf = (path: string): string => splitName(basename(path))[0]
  * the layers it may keep beside it go (`layersFileOf`) — a `.ora` standing there is someone else's,
  * which its first layered save would write over.
  */
-export const freePicture = (path: string): Promise<string> =>
-  freePath(
-    takenWith(onDisk(projectFs()), async place => {
-      const layers = layersFileOf(place)
-      return layers ? [layers] : []
-    }),
-    path,
-  )
+export const freePicture = (path: string): Promise<string> => freePath(pictureStanding(), path)
+
+/** What stands at a place for a new picture: a file there, or at the layers it may keep beside it. */
+const pictureStanding = () =>
+  takenWith(onDisk(projectFs()), async place => {
+    const layers = layersFileOf(place)
+    return layers ? [layers] : []
+  })
+
+/**
+ * Where the first save of a picture read reduced lands, never over its file: beside it, under its
+ * name and the largest side — `Wall-2048.png`, then `Wall-2048-2.png`… when one stands there or at
+ * its `.ora` (`pictureStanding`); a model's image beside its model, named after both.
+ */
+async function freeReduced(path: string, extension: string): Promise<string> {
+  const { folder, stem } = madeBeside(path)
+  const named = `${stem}-${MAX_PICTURE_SIDE}`
+  const standing = pictureStanding()
+  for (let count = 1; ; count += 1) {
+    const place = joinPath(folder, `${count === 1 ? named : `${named}-${count}`}${extension}`)
+    if (!(await standing(place))) return place
+  }
+}
 
 /**
  * A path beside `path`, under its name with `extension`, where a new picture can be written
@@ -161,7 +180,8 @@ export function madeBeside(path: string): { folder: string; stem: string } {
  * is picture-sized and there is one per layer, and its undo, its styles and its selection are held
  * at that size: 16 MiB a layer in bytes, 64 in floats, so a picture of twenty layers and its undo
  * fit the card, and nothing on the way needs a mode of its own for larger ones. A larger file
- * opens only reduced, asked for (`image.open { reduce: true }`), and stays unsaved until ⌘S.
+ * opens only reduced, asked for (`image.open { reduce: true }`), unsaved, and its first ⌘S writes
+ * a new picture beside it (`freeReduced`): the file keeps its full size.
  */
 export const MAX_PICTURE_SIDE = 2048
 
@@ -330,10 +350,19 @@ async function modelStack(
 }
 
 /**
- * The name a picture's one layer takes, as reading its file names it: a model's image as its model
- * names it, any other picture after its file.
+ * The name its reading gave a picture's one layer, for a picture held at another file than the one
+ * it was read from — a save beside, whose tab followed the file written (`heldAsCopy`): saved flat
+ * there, under its reading's name, it stays flat, with no `.ora` for a name.
  */
-export const flatLayerName = (path: string): string => modelReads.get(path)?.name ?? stemOf(path)
+const readNames = new Map<string, string>()
+
+/**
+ * The name a picture's one layer takes, as reading its file names it: a model's image as its model
+ * names it, a picture followed to a file written beside it as its reading named it (`readNames`),
+ * any other picture after its file.
+ */
+export const flatLayerName = (path: string): string =>
+  readNames.get(path) ?? modelReads.get(path)?.name ?? stemOf(path)
 
 /** A picture file's bytes, on a buffer of their own, as a `Blob` the engine makes of them takes. */
 async function fileBytes(path: string): Promise<Uint8Array<ArrayBuffer>> {
@@ -354,7 +383,7 @@ export class PictureTooLarge extends RefusalForPerson {
     readonly size: Size,
   ) {
     super(
-      `${path} is ${size.width} × ${size.height}: the image editor holds pictures up to ${MAX_PICTURE_SIDE} pixels a side. Open it reduced with image.open { path: "${path}", reduce: true }: it is held unsaved at the largest size that fits, and only image.save writes it over the file`,
+      `${path} is ${size.width} × ${size.height}: the image editor holds pictures up to ${MAX_PICTURE_SIDE} pixels a side. Open it reduced with image.open { path: "${path}", reduce: true }: it is held unsaved at the largest size that fits, and image.save writes it as a new picture beside this file, never over it`,
       [
         i18n.t('image.tooLarge', {
           width: size.width,
@@ -490,42 +519,48 @@ async function readPicture(path: string, reading: Reading = {}): Promise<Read> {
   return { ...(await flatStack(path, bytes, stemOf(path), reading.reduce)), model: null }
 }
 
-/** The openings under way, by path: two callers asking at once read the file once. */
-const opening = new Map<string, Promise<void>>()
+/**
+ * The readings under way, by path, whole or reduced: two callers asking the same at once read the
+ * file once, and each gets the reading it asked for — whole, refused past the largest side, or
+ * reduced.
+ */
+const opening = {
+  whole: new Map<string, Promise<void>>(),
+  reduced: new Map<string, Promise<void>>(),
+}
 
 /** The pictures whose tab went while their file was being read: nothing is left to hold them for. */
 const letGo = new Set<string>()
 
 /**
- * `path` held reduced (`image.open { reduce: true }`): the layers file beside it describes the
- * file at its own size, which no save takes for the picture's own (`ownLayers`), even one a save
- * of ours wrote — nor, until the first save, takes away as stale (`heldAsNoFile`): a flat save
- * did, and every full-size layer with it.
+ * `read` held at `path` as its file was just read: unsaved when reduced — its file holds it whole,
+ * and no save writes over it (`savePlace`) —, its layer named as the reading names it.
  */
-function disownLayers(path: string): void {
-  const layers = layersFileOf(path)
-  if (layers) ownLayers.delete(layers)
+function holdRead(path: string, { state, pixels, model, reduced }: Read): void {
+  holdCanvas(path, state, pixels, { unsaved: reduced !== null })
+  readNames.delete(path)
+  if (model) modelReads.set(path, model)
 }
 
 /**
  * Holds `path` as its file says, unless it is held already. Past the largest side it is refused
  * (`PictureTooLarge`) — unless `reduce`: held then at the largest size that fits, unsaved, its
- * file written only by a save.
+ * file never written — its first save goes beside it (`freeReduced`).
  */
 export function ensurePicture(path: string, reduce = false): Promise<void> {
   letGo.delete(path)
   if (canvasEntryOf(path)) return Promise.resolve()
-  const known = opening.get(path)
+  const readings = reduce ? opening.reduced : opening.whole
+  const known = readings.get(path)
   if (known) return known
   const read = (async () => {
-    const { state, pixels, model, reduced } = await readPicture(path, { reduce })
-    if (letGo.has(path)) return
-    holdCanvas(path, state, pixels, { unsaved: reduced !== null })
-    if (reduced) disownLayers(path)
-    if (model) modelReads.set(path, model)
+    const picture = await readPicture(path, { reduce })
+    // Held meanwhile by the other reading: kept, with what was done to it since.
+    if (letGo.has(path) || canvasEntryOf(path)) return
+    holdRead(path, picture)
   })()
-  opening.set(path, read)
-  void read.finally(() => opening.delete(path)).catch(() => undefined)
+  readings.set(path, read)
+  void read.finally(() => readings.delete(path)).catch(() => undefined)
   return read
 }
 
@@ -543,6 +578,7 @@ export function releasePicture(path: string): void {
     if (!leaving.delete(path)) return
     letGo.add(path)
     modelReads.delete(path)
+    readNames.delete(path)
     forgetCanvas(path)
     useCanvasViews.getState().forget(path)
   })
@@ -563,17 +599,18 @@ const holdsNoMore = ({ guides, paths, slices }: CanvasState): boolean =>
   guides.length === 0 && paths.length === 0 && slices.length === 0
 
 /**
- * Whether a save to `path` needs the `.ora` beside the PNG: unless the PNG alone gives the stack
- * back as it is (`readPicture`) — one plain layer, unlocked, named after the file, no guides,
- * paths or slices. Anything else would be lost on reopening. A float picture never takes one
- * (`savePlanOf`): an OpenRaster holds PNG layers, bytes, and its layers are merged into its own file.
+ * Whether a save needs the `.ora` beside the PNG: unless the PNG alone gives the stack back as it
+ * is (`readPicture`) — one plain layer, unlocked, named `name`, as reading its file names it
+ * (`flatLayerName`), no guides, paths or slices. Anything else would be lost on reopening. A float
+ * picture never takes one (`savePlanOf`): an OpenRaster holds PNG layers, bytes, and its layers are
+ * merged into its own file.
  */
-export function needsLayers(state: CanvasState, path: string): boolean {
+export function needsLayers(state: CanvasState, name: string): boolean {
   const only = plainLayerOf(state)
   const asRead =
     only !== null &&
     holdsNoMore(state) &&
-    only.name === stemOf(path) &&
+    only.name === name &&
     !Object.values(only.locked).some(Boolean)
   return !asRead
 }
@@ -651,18 +688,24 @@ async function layersThere(png: string): Promise<'none' | 'own' | 'theirs'> {
 }
 
 /**
- * Why a save writes a PNG beside the picture rather than over it: the picture is not a PNG, or its
- * layers would go over someone else's `.ora`.
+ * Why a save writes a picture beside the one held rather than over it: the picture is not a PNG,
+ * its layers would go over someone else's `.ora`, or it was read reduced and its file holds it
+ * whole (`heldAsNoFile`).
  */
-type Beside = 'format' | 'layers'
+type Beside = 'format' | 'layers' | 'reduced'
 
 /** Where a save of a picture lands before its stack is taken: the PNG, and the `.ora` there. */
 type SavePlace = { path: string; beside: Beside | null; layers: 'none' | 'own' | 'theirs' }
 
-/** Over a PNG, or beside any other picture under a name free for the PNG and its layers alike. */
-async function savePlace(path: string, beside: boolean): Promise<SavePlace> {
-  if (!beside) return { path, beside: null, layers: await layersThere(path) }
-  return { path: await freeBeside(path, '.png'), beside: 'format', layers: 'none' }
+/**
+ * Over a PNG, or beside any other picture under a name free for the PNG and its layers alike; a
+ * picture read reduced, never saved since, beside it under its reduced name (`freeReduced`).
+ */
+async function savePlace(path: string, plan: SavePlan): Promise<SavePlace> {
+  if (heldAsNoFile(path))
+    return { path: await freeReduced(path, plan.extension), beside: 'reduced', layers: 'none' }
+  if (!plan.beside) return { path, beside: null, layers: await layersThere(path) }
+  return { path: await freeBeside(path, plan.extension), beside: 'format', layers: 'none' }
 }
 
 /** What a save writes: the PNG, the `.ora` beside it when a PNG cannot hold the stack, and why beside. */
@@ -676,9 +719,7 @@ type PlannedSave = {
 
 /**
  * What a save at `place` writes, its stack in layers or not: a flat one takes away the layers file
- * its last save wrote, or reopening would bring back the layers and guides just thrown away — but
- * for a picture held reduced and not saved yet (`heldAsNoFile`), whose layers are the file's at its
- * own size.
+ * its last save wrote, or reopening would bring back the layers and guides just thrown away.
  * Layers that would go over someone else's `.ora` send the PNG beside `source`, under a name free
  * for both.
  */
@@ -692,7 +733,7 @@ async function plannedAt(place: SavePlace, source: string, layered: boolean): Pr
     path: place.path,
     layers: layered ? layers : null,
     beside: place.beside,
-    stale: !layered && place.layers === 'own' && !heldAsNoFile(source) ? layers : null,
+    stale: !layered && place.layers === 'own' ? layers : null,
   }
 }
 
@@ -702,10 +743,9 @@ async function plannedAt(place: SavePlace, source: string, layered: boolean): Pr
  */
 export async function plannedSave(path: string, state: CanvasState): Promise<PlannedSave> {
   // Into its model, in its own kind: no PNG beside, no layers kept.
-  if (isModelImage(path)) return { path, layers: null, beside: null, stale: null }
+  if (savesIntoModel(path)) return { path, layers: null, beside: null, stale: null }
   const plan = savePlanOf(state, path)
-  const place = await savePlace(path, plan.beside)
-  return plannedAt(place, path, plan.layered(place.path))
+  return plannedAt(await savePlace(path, plan), path, plan.layered)
 }
 
 /**
@@ -788,16 +828,24 @@ async function saveModelPicture(path: string): Promise<SavedPicture> {
   return { path: at(), model, compiles }
 }
 
+/**
+ * Whether a save of `path` writes into its model: a model's image, unless it was read reduced —
+ * the model keeps its own, whole, and the save goes beside it (`freeReduced`).
+ */
+const savesIntoModel = (path: string): boolean => isModelImage(path) && !heldAsNoFile(path)
+
 /** What the log says of a save beside, by why, as it followed the PNG or stayed. */
 const BESIDE_NOTES: Record<Beside, { followed: string; stays: string }> = {
   format: { followed: 'image.savedBeside', stays: 'image.savedBesideStays' },
   layers: { followed: 'image.savedBesideLayers', stays: 'image.savedBesideLayersStays' },
+  reduced: { followed: 'image.savedReduced', stays: 'image.savedReducedStays' },
 }
 
 /**
  * Writes what the tab shows. A PNG is written over; any other picture gets a PNG beside it, which
  * the tab then follows — a JPEG is never written back, its compression would eat the edit — as a
- * PNG does whose layers would go over someone else's `.ora`. Waits for the tab's engine to hold
+ * PNG does whose layers would go over someone else's `.ora`, and a picture read reduced, which its
+ * file holds whole: a new picture beside it, the file never written. Waits for the tab's engine to hold
  * every layer: a picture still loading is never written. Answers where the picture is held once
  * saved (`path`) and what was written (`png`, `layers`).
  *
@@ -808,21 +856,20 @@ const BESIDE_NOTES: Record<Beside, { followed: string; stays: string }> = {
  * was asked for, the save failed as « not open », or wrote the PNG back where nothing holds it.
  */
 export async function savePicture(path: string): Promise<SavedPicture> {
-  if (isModelImage(path)) return saveModelPicture(path)
+  if (savesIntoModel(path)) return saveModelPicture(path)
   const at = followPicture(path)
   const host = await readyCanvasHost(path)
   const asked = at()
   // The picture's depth, which no edit changes, says where it lands: the disk is asked first.
   const early = savePlanOf(heldToSave(path, asked).state, asked)
   if (early.refused) throw new Error(early.refused)
-  let place = await savePlace(asked, early.beside)
+  let place = await savePlace(asked, early)
 
   const entry = heldToSave(path, at())
   const mark = markOf(entry.history)
   const { state } = entry
   const plan = savePlanOf(state, asked)
-  const layered = plan.layered(place.path)
-  const { encoding } = plan
+  const { encoding, layered } = plan
   // Asked in one turn, as the stack is: a stroke landing meanwhile is in neither.
   const [file, pixels] = await Promise.all([
     typeof encoding === 'string'
@@ -831,7 +878,7 @@ export async function savePicture(path: string): Promise<SavedPicture> {
     layered ? host.pixelSnapshots() : [],
   ])
   const { bytes: merged } = drawnToSave(at(), file)
-  if (at() !== asked) place = await savePlace(at(), plan.beside)
+  if (at() !== asked) place = await savePlace(at(), plan)
   const { path: target, layers, beside, stale } = await plannedAt(place, at(), layered)
 
   const fs = projectFs()
@@ -850,9 +897,9 @@ export async function savePicture(path: string): Promise<SavedPicture> {
     }
   })
 
+  plan.told(target, file)
   if (!beside) {
     markCanvasSaved(at(), mark)
-    plan.told(target, file)
     return { path: at(), png: target, layers }
   }
   // The edits live in the new file now, and the picture follows it as it follows a rename —
@@ -862,17 +909,22 @@ export async function savePicture(path: string): Promise<SavedPicture> {
   // reaches them.
   const { followDocument } = await import('@/features/shell/Document/documentFollow')
   const source = at()
+  const name = flatLayerName(source)
   // Refused when a tab or a picture already stands at the PNG: the source stays where it is,
   // unsaved, and that is what is answered.
   const followed = followDocument('image', source, target)
-  if (followed) markCanvasSaved(target, mark)
+  if (followed) {
+    markCanvasSaved(target, mark)
+    heldAsCopy(target, name)
+  }
   const note = BESIDE_NOTES[beside]
   writeLog(
     followed ? 'info' : 'warning',
     'image',
-    i18n.t(followed ? note.followed : note.stays, { source, path: target }),
+    i18n.t(followed ? note.followed : note.stays, { source, path: target, max: MAX_PICTURE_SIDE }),
   )
-  if (followed) {
+  // A copy at its reduced size is not the picture: what wore the original goes on wearing it.
+  if (followed && beside !== 'reduced') {
     // The picture is saved whatever comes of this: what failed is said, the save stands.
     try {
       await repoint(source, target)
@@ -918,6 +970,18 @@ export function movePicture(from: string, to: string): void {
   const read = modelReads.get(from)
   modelReads.delete(from)
   if (read) modelReads.set(to, read)
+  const name = readNames.get(from)
+  readNames.delete(from)
+  if (name !== undefined) readNames.set(to, name)
+}
+
+/**
+ * The picture followed to `path`, a file its save wrote beside the one it was read from: a picture
+ * of its own there, no model's image, its one layer named `name` as its reading named it.
+ */
+function heldAsCopy(path: string, name: string): void {
+  modelReads.delete(path)
+  readNames.set(path, name)
 }
 
 /** Whether `path` is held with nothing unsaved and no save of ours writing it: read it again. */
@@ -945,9 +1009,7 @@ export async function rereadPicture(path: string): Promise<void> {
     return
   }
   if (!rereadable(path)) return
-  holdCanvas(path, read.state, read.pixels, { unsaved: read.reduced !== null })
-  if (read.reduced) disownLayers(path)
-  if (read.model) modelReads.set(path, read.model)
+  holdRead(path, read)
   // Written past the largest side, it is shown reduced, unsaved: said, the file being untouched.
   if (read.reduced)
     writeLog(

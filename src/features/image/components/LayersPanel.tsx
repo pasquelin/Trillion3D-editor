@@ -9,6 +9,7 @@ import {
 import { useCallback, useMemo, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
+import { CollectionBar } from '@/components/CollectionBar/CollectionBar'
 import { ContextMenu } from '@/components/ContextMenu'
 import { EmptyState } from '@/components/EmptyState'
 import { MenuButton } from '@/components/MenuButton'
@@ -21,6 +22,7 @@ import { VisibilityToggle } from '@/components/VisibilityToggle'
 import { act } from '@/core/actions/registry'
 import { allLayers, folded, folds, isGroup, layerById } from '@/engines/canvas/canvasState'
 import { hearKey } from '@/features/shell/shortcuts'
+import { LIST_ONLY, type CollectionState } from '@/helpers/collectionState'
 import { actedOn, applySelection } from '@/helpers/selection'
 import { HINT_RIGHT, TIP_BOTTOM } from '@/helpers/tooltip'
 import { usePointerMenu } from '@/hooks/usePointerMenu'
@@ -38,6 +40,7 @@ import {
   layerNodes,
   partIndex,
   pickOf,
+  searchedLayers,
   stackIndex,
   type LayerNode,
   type LayerPart,
@@ -58,8 +61,9 @@ import { LayerPartRow, LayerRow } from './LayerRow'
  * `Tree` as the Outliner: top of the stack first, groups folding, ⌘-click and ⇧-click picking
  * several (the last one armed), drag to reorder or into a group, the eye pinned on the right. A
  * layer's styles and adjustments are rows under it, folding with it: a click picks one for
- * Details, a drag reorders adjustments within their layer — styles keep Photoshop's order. Every
- * change is the action an agent calls.
+ * Details, a drag reorders adjustments within their layer — styles keep Photoshop's order. The
+ * search over it keeps the layers whose name holds what is typed, and the groups above them
+ * (`searchedLayers`). Every change is the action an agent calls.
  */
 export function LayersPanel() {
   const { t } = useTranslation()
@@ -72,8 +76,11 @@ export function LayersPanel() {
   return <LayerTree key={path} path={path} state={state} />
 }
 
+/** No group folded by hand during a search. */
+const NONE_SHUT: ReadonlySet<string> = new Set()
+
 function LayerTree({ path, state }: { path: string; state: PictureStack }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   // Which row has its name open: one at a time, and the menu opens it as well as the row.
   const [renaming, setRenaming] = useState<string | null>(null)
   const closeRename = useCallback(() => setRenaming(null), [])
@@ -82,10 +89,17 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
   const picked = usePickedLayers(path, state)
   const pickedPart = usePickedPart(path, state)
 
-  const nodes = useMemo(() => layerNodes(state.layers, null, true), [state.layers])
-  const byId = useMemo(() => new Map(nodes.map(node => [node.id, node])), [nodes])
+  const [collection, setCollection] = useState<CollectionState>(LIST_ONLY)
+  const term = collection.search.trim()
+  const stack = useMemo(() => layerNodes(state.layers, null, true), [state.layers])
+  const searched = useMemo(
+    () => (term === '' ? null : searchedLayers(stack, term, i18n.language)),
+    [stack, term, i18n.language],
+  )
+  const nodes = searched?.nodes ?? stack
+  const byId = useMemo(() => new Map(stack.map(node => [node.id, node])), [stack])
   // Folding lives on the layer itself, so the set is read off the stack, never held beside it.
-  const expandedIds = useMemo(
+  const unfolded = useMemo(
     () =>
       new Set(
         allLayers(state.layers)
@@ -94,10 +108,26 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
       ),
     [state.layers],
   )
+  // The groups a search opens fold by hand in the view alone, for as long as that search stands:
+  // the stack keeps its folds.
+  const [searchShut, setSearchShut] = useState({ term: '', ids: NONE_SHUT })
+  const shut = searchShut.term === term ? searchShut.ids : NONE_SHUT
+  const expandedIds = useMemo(
+    () =>
+      searched ? new Set([...unfolded, ...searched.opened].filter(id => !shut.has(id))) : unfolded,
+    [unfolded, searched, shut],
+  )
+  const toggle = (id: string): void => {
+    if (!searched?.opened.has(id))
+      return void act('image.foldLayer', { path, layerId: id, collapsed: unfolded.has(id) }, 'ui')
+    const ids = new Set(shut)
+    if (!ids.delete(id)) ids.add(id)
+    setSearchShut({ term, ids })
+  }
   // A part picked is the one row selected: Details shows it, not its layer.
   const selectedIds = useMemo(() => {
     const row = pickedPart
-      ? nodes.find(
+      ? stack.find(
           node =>
             node.part !== undefined &&
             samePart(pickOf(node.part), pickedPart) &&
@@ -105,7 +135,7 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
         )
       : undefined
     return row ? [row.id] : picked
-  }, [nodes, picked, pickedPart, state.activeLayerId])
+  }, [stack, picked, pickedPart, state.activeLayerId])
 
   // ONE action for the whole drag: three rows dropped together are one ⌘Z. The list counts from
   // the top and the stack from the bottom: `stackIndex` turns one round.
@@ -152,8 +182,11 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
       'ui',
     )
   }
-  // An adjustment carried lands only among its layer's adjustments; a layer, only among layers.
+  // An adjustment carried lands only among its layer's adjustments; a layer, only among layers. A
+  // place between two rows is a place in the stack: in a list a search narrows, the neighbours on
+  // screen are not the layer's, so only a drop onto a group is offered — the Outliner's rule.
   const insertable = (node: LayerNode, dragged: readonly LayerNode[]): boolean => {
+    if (searched) return false
     const carried = dragged[0]
     return carried?.part
       ? node.part?.kind === 'adjustment' && node.layer.id === carried.layer.id
@@ -163,70 +196,84 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
   const menuLayer = layerById(state, menuFor)
 
   return (
-    <div className="h-full min-h-0" onContextMenuCapture={menu.capture} onKeyDown={onKeyDown}>
-      <Tree<LayerNode>
-        nodes={nodes}
-        label={t('panels.layers')}
-        selectedIds={selectedIds}
-        expandedIds={expandedIds}
-        expandable={node => !node.part && folds(node.layer)}
-        onToggle={id =>
-          act('image.foldLayer', { path, layerId: id, collapsed: expandedIds.has(id) }, 'ui')
-        }
-        // A picture keeps one layer armed: a click in the void, or ⌘ on the last one, keeps it. A
-        // style or an adjustment clicked is picked alone, its layer armed.
-        onSelect={(ids, mode) => {
-          const chosen = byId.get(ids.at(-1) ?? '')
-          if (chosen?.part) return void pickPart(path, chosen.layer.id, chosen.part)
-          const layers = ids.filter(id => !byId.get(id)?.part)
-          const next = applySelection(picked, layers, mode)
-          if (next.length > 0 && (next !== picked || pickedPart))
-            act('image.selectLayers', { path, layerIds: next }, 'ui')
-        }}
-        // Taking hold of a row already picked takes the whole selection with it. A style stays
-        // where Photoshop's order puts it.
-        dragMultiple
-        draggable={node => node.part?.kind !== 'style'}
-        insertable={insertable}
-        // Only a group holds layers; dropped onto one, the layers go to its top.
-        droppable={(node, dragged) =>
-          !dragged.some(one => one.part) && !node.part && isGroup(node.layer)
-        }
-        onDrop={(ids, parentId) => move(ids, parentId)}
-        onInsert={insert}
-        // The row is already picked: `Tree` picks on pointer down. A style or an adjustment has no
-        // menu: its eye, its settings and Delete are all it has.
-        onContextMenu={node => {
-          if (node.part) return
-          setMenuFor(node.id)
-          menu.open()
-        }}
-        renderTrailing={({ node }) => {
-          const eye = eyeOf(path, node, picked, t)
-          return (
-            <VisibilityToggle
-              visible={eye.visible}
-              label={t('layers.visible')}
-              description={eye.hint}
-              onToggle={eye.toggle}
-            />
-          )
-        }}
-        renderRow={({ node: { layer, part } }) =>
-          part ? (
-            <LayerPartRow layer={layer} part={part} />
-          ) : (
-            <LayerRow
-              path={path}
-              layer={layer}
-              picked={picked}
-              renaming={renaming === layer.id}
-              onRename={setRenaming}
-              onRenamed={closeRename}
-            />
-          )
-        }
+    <div className="flex h-full min-h-0 flex-col">
+      <CollectionBar
+        scId="layers"
+        state={collection}
+        onChange={setCollection}
+        layout="inline"
+        growSearch
+        display={false}
+        hints={{ search: t('layers.searchHint') }}
       />
+      {/* ⌘A heard on the list alone: typed in the search, it selects the words. */}
+      <div className="min-h-0 flex-1" onContextMenuCapture={menu.capture} onKeyDown={onKeyDown}>
+        {nodes.length === 0 ? (
+          <EmptyState icon={mdiLayersOutline} message={t('layers.noMatch')} />
+        ) : (
+          <Tree<LayerNode>
+            nodes={nodes}
+            label={t('panels.layers')}
+            selectedIds={selectedIds}
+            expandedIds={expandedIds}
+            expandable={node => !node.part && folds(node.layer)}
+            onToggle={toggle}
+            // A picture keeps one layer armed: a click in the void, or ⌘ on the last one, keeps it. A
+            // style or an adjustment clicked is picked alone, its layer armed.
+            onSelect={(ids, mode) => {
+              const chosen = byId.get(ids.at(-1) ?? '')
+              if (chosen?.part) return void pickPart(path, chosen.layer.id, chosen.part)
+              const layers = ids.filter(id => !byId.get(id)?.part)
+              const next = applySelection(picked, layers, mode)
+              if (next.length > 0 && (next !== picked || pickedPart))
+                act('image.selectLayers', { path, layerIds: next }, 'ui')
+            }}
+            // Taking hold of a row already picked takes the whole selection with it. A style stays
+            // where Photoshop's order puts it.
+            dragMultiple
+            draggable={node => node.part?.kind !== 'style'}
+            insertable={insertable}
+            // Only a group holds layers; dropped onto one, the layers go to its top.
+            droppable={(node, dragged) =>
+              !dragged.some(one => one.part) && !node.part && isGroup(node.layer)
+            }
+            onDrop={(ids, parentId) => move(ids, parentId)}
+            onInsert={insert}
+            // The row is already picked: `Tree` picks on pointer down. A style or an adjustment has no
+            // menu: its eye, its settings and Delete are all it has.
+            onContextMenu={node => {
+              if (node.part) return
+              setMenuFor(node.id)
+              menu.open()
+            }}
+            renderTrailing={({ node }) => {
+              const eye = eyeOf(path, node, picked, t)
+              return (
+                <VisibilityToggle
+                  visible={eye.visible}
+                  label={t('layers.visible')}
+                  description={eye.hint}
+                  onToggle={eye.toggle}
+                />
+              )
+            }}
+            renderRow={({ node: { layer, part } }) =>
+              part ? (
+                <LayerPartRow layer={layer} part={part} />
+              ) : (
+                <LayerRow
+                  path={path}
+                  layer={layer}
+                  picked={picked}
+                  renaming={renaming === layer.id}
+                  onRename={setRenaming}
+                  onRenamed={closeRename}
+                />
+              )
+            }
+          />
+        )}
+      </div>
       {menu.at && menuLayer && (
         <ContextMenu at={menu.at} onClose={menu.close}>
           {renderMenuRows(

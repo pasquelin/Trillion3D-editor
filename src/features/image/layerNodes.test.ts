@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_CANVAS,
   groupLayer,
+  layerAdjustment,
   pixelLayer,
   type CanvasState,
   type Layer,
 } from '@/engines/canvas/canvasState'
-import { layerNodes, stackIndex } from './layerNodes'
+import { layerNodes, searchedLayers, stackIndex } from './layerNodes'
 
 const canvasOf = (layers: readonly Layer[]): CanvasState => ({
   ...DEFAULT_CANVAS,
@@ -90,5 +91,47 @@ describe('turning a list position into a stack index', () => {
     // `b` and `d` leave: `a` and `c` stay, and the top of the list is above both.
     expect(stackIndex(state, ['b', 'd'], null, 0)).toBe(2)
     expect(stackIndex(state, ['b', 'd'], null, 1)).toBe(1)
+  })
+})
+
+describe('searching a stack', () => {
+  /** A face in a group in a group, carrying an adjustment, beside a background. */
+  const stack = [
+    pixelLayer('bg', 'Background'),
+    groupLayer('head', 'Head', [
+      { ...pixelLayer('nose', 'Nose'), adjustments: [layerAdjustment('curves', 'curves')] },
+      groupLayer('eyes', 'Eyes', [pixelLayer('left', 'Left EYE'), pixelLayer('right', 'Right')]),
+    ]),
+  ]
+  const nodes = layerNodes(stack, null, true)
+  const found = (term: string) => searchedLayers(nodes, term, 'en')
+
+  it('keeps the layers whose name holds the words, whatever their case, and the groups above', () => {
+    const { nodes: kept, opened } = found('eye')
+
+    expect(kept.map(node => node.id)).toEqual(['head', 'eyes', 'left'])
+    expect([...opened].sort()).toEqual(['eyes', 'head'])
+  })
+
+  it('keeps a matching layer’s adjustments with it, not those of a group kept above a match', () => {
+    const head = { ...stack[1], adjustments: [layerAdjustment('invert', 'invert')] }
+    const graded = layerNodes([stack[0], head], null, true)
+
+    expect(searchedLayers(graded, 'nose', 'en').nodes.map(node => node.id)).toEqual([
+      'head',
+      'nose',
+      'nose::adjustment:curves',
+    ])
+  })
+
+  it('keeps a matching group without its children, and opens nothing for it', () => {
+    const { nodes: kept, opened } = found('head')
+
+    expect(kept.map(node => node.id)).toEqual(['head'])
+    expect(opened.size).toBe(0)
+  })
+
+  it('keeps nothing when no name holds the words', () => {
+    expect(found('tail').nodes).toEqual([])
   })
 })

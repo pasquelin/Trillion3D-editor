@@ -310,10 +310,17 @@ qui tient (`fittedSize`, `reducedBytes`) : des octets par le navigateur en la d�
 (`bitmapOf`, `resizeWidth`, `resizeHeight`), des flottants décodés puis moyennés en lumière
 linéaire, l'alpha avec eux, chaque couleur rendue droite (`reduceLinear` en `'straight'` : un
 `.exr` garde sa transparence) et réécrits dans leur format. Elle est tenue non enregistrée
-(`holdCanvas` et `unsaved`) : seul ⌘S écrit le fichier. Un `.ora` trop grand est refusé de même,
-lu sur sa pile avant qu'un calque soit décompressé ; réduit, il s'ouvre comme l'image qu'il
-montre, le `.ora` laissé tel quel : aucun enregistrement ne le prend pour celui de l'image
-(`ownLayers` oublié), ni, tant qu'aucun fichier ne la tient (`heldAsNoFile`), ne l'ôte. Un
+(`holdCanvas` et `unsaved`, `heldAsNoFile`), et son fichier n'est jamais écrit : le premier ⌘S
+l'écrit à côté, sous son nom et la limite (`freeReduced` : `Mur-2048.png`, puis `-2048-2`… quand le
+PNG ou son `.ora` est pris ; un `.hdr` ou un `.exr` dans son format ; l'image d'un modèle à côté
+du modèle, `savesIntoModel` faux), avec son `.ora` quand la pile en demande un. L'onglet suit ce
+fichier comme un enregistrement à côté (`Beside` `'reduced'`, `followDocument`), sans que les
+documents qui nommaient l'original le quittent (`repoint` n'est pas appelé), et son calque garde le
+nom que sa lecture lui a donné (`readNames`, `flatLayerName`) : une image plate le reste, sans
+`.ora` pour un nom. Deux lectures demandées en même temps, entière et réduite, se font chacune
+(`opening.whole`, `opening.reduced`), la première arrivée gardée. Un `.ora` trop grand est refusé
+de même, lu sur sa pile avant qu'un calque soit décompressé ; réduit, il s'ouvre comme l'image
+qu'il montre, le `.ora` laissé tel quel, puisque rien n'est écrit à côté de l'original. Un
 fichier réécrit du dehors au-delà de la limite est relu réduit,
 non enregistré, et le journal le dit (`rereadPicture`). Une image de modèle glTF suit le même
 chemin ; sa taille est un fait de `listModelImages` et d'`ImageFacts`, montré avant de l'ouvrir.
@@ -496,7 +503,11 @@ ensemble (format lu au besoin dans l'image à côté, chemin, refus). `features/
 fait le lien avec le projet : `model.listImages` (rang, nom, format, taille, rangement, cartes qui
 la montrent, chemin à ouvrir, refus par genre — `compressed`, `unknown`, `unwritable` — et en mots),
 `modelFileOf` par `resolveModel`, la lecture (`imageFiles.ts` la prend par `pictureBytes`, sans
-`.ora` : le modèle ne garde que l'image, nommant son calque ; les onglets d'un même modèle relus
+`.ora` : le modèle ne garde que l'image, nommant son calque ; telle que ses pixels sont rangés,
+`asStored` remettant à 1 l'orientation EXIF d'un JPEG — le navigateur la suit en décodant, même
+avec `imageOrientation: 'none'` (Chrome 156), et le compilateur du moteur ne la suit pas : peinte
+tournée, elle était réécrite tournée sur le modèle ; sa taille est lue de même,
+`pictureSizeOf(…, 'stored')` ; les onglets d'un même modèle relus
 ensemble le lisent une fois), et l'écriture : ⌘S aplatit dans le format du chemin (`flatten` en PNG,
 JPEG ou WebP à `LOSSY_QUALITY`, 90 %), refuse ce que le navigateur a encodé dans un autre format
 (`pictureKindOf`), puis `writeModelPicture` réécrit le fichier dans le tour de sa source
