@@ -132,6 +132,20 @@ describe('engine fields the engine refuses', () => {
     expect(refused.ok ? '' : refused.error).toMatch(/width/)
     expect(engineOf('p')).toEqual(before)
   })
+
+  // An older file's refused value is the build's to say: it stops no edit of another field.
+  it('stop no edit of another field of the actor', async () => {
+    const panel = { ...createActor('light', { light: 'rectArea' }), id: 'p' }
+    const left = { ...panel, engine: { light: { width: -1 } } }
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [left] })
+    const edited = await runAction('engine.setActorFields', {
+      id: 'p',
+      target: 'light',
+      patch: { height: 2 },
+    })
+    expect(edited.ok).toBe(true)
+    expect(engineOf('p')?.light?.height).toBe(2)
+  })
 })
 
 describe('engine fields on an actor of a kind that holds none', () => {
