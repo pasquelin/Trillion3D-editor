@@ -3,7 +3,7 @@ import { mergedPictureOf, openRasterStackOf } from '@shared/domain/openRasterFil
 import { decodePng } from '@shared/domain/png'
 import { registerActions, runAction } from '@/core/actions/registry'
 import type { LayerPixels } from '@/engines/canvas/CanvasEngine'
-import { addGuide, paintPixels, renameLayer } from '@/engines/canvas/commands'
+import { addGuide, addLayer, paintPixels, renameLayer } from '@/engines/canvas/commands'
 import { DEFAULT_CANVAS, pixelLayer, type CanvasState } from '@/engines/canvas/canvasState'
 import { defaultStyle } from '@/engines/canvas/layerStyles'
 import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
@@ -545,8 +545,24 @@ describe('a picture past the largest side', () => {
   /** 2100 × 50, reduced to fit 2048 a side: its proportions kept, 50 × 2048 / 2100 ≈ 49. */
   const REDUCED = { width: 2048, height: 49 }
 
+  /** Where its first save writes it, beside it: its name and the largest side. */
+  const COPY = 'Textures/Big-2048.png'
+  const COPY_LAYERS = 'Textures/Big-2048.ora'
+
   beforeEach(() => fs.write(BIG, picture(2100, 50)))
-  afterEach(() => forgetCanvas(BIG))
+  afterEach(() => {
+    for (const path of [BIG, COPY, 'Textures/Big-2048-2.png']) {
+      forgetCanvas(path)
+      useCanvasViews.getState().forget(path)
+    }
+  })
+
+  /** Big opened reduced, its tab mounted, one stroke on it. */
+  async function reducedAndPainted(): Promise<void> {
+    await runAction('image.open', { path: BIG, reduce: true }, 'mcp')
+    mountTab(BIG)
+    stroke(BIG)
+  }
 
   it('is refused as it opens, saying its size, the limit, and how to open it reduced', async () => {
     const result = await runAction('image.open', { path: BIG }, 'mcp')
@@ -572,16 +588,107 @@ describe('a picture past the largest side', () => {
     expect(await fs.read(BIG)).toEqual(picture(2100, 50))
   })
 
-  it('is written by a save alone, clean after', async () => {
-    await runAction('image.open', { path: BIG, reduce: true }, 'mcp')
-    mountTab(BIG)
+  // Saved over itself, the picture lost its full size for good: the author's rule is a new file.
+  it('is saved flat as a new picture beside it, followed there, its own file untouched', async () => {
+    await reducedAndPainted()
+    useLogStore.setState({ entries: [] })
 
     expect(await runAction('image.save', { path: BIG }, 'mcp')).toMatchObject({
       ok: true,
-      data: { written: true },
+      data: { path: COPY, png: COPY, layers: null, written: true },
     })
-    expect(await fs.read(BIG)).toEqual(FLAT)
-    expect(spec.isDirty?.(BIG)).toBe(false)
+    expect(await fs.read(COPY)).toEqual(FLAT)
+    expect(await fs.stat(COPY_LAYERS)).toBeNull()
+    expect(await fs.read(BIG)).toEqual(picture(2100, 50))
+    expect(canvasEntryOf(BIG)).toBeNull()
+    expect(spec.isDirty?.(COPY)).toBe(false)
+    expect(useLogStore.getState().entries.map(entry => entry.text)).toContain(
+      i18n.t('image.savedReduced', { source: BIG, path: COPY, max: 2048 }),
+    )
+  })
+
+  it('is said, before its save, to save beside', async () => {
+    await runAction('image.open', { path: BIG, reduce: true }, 'mcp')
+
+    expect(await runAction('image.get', { path: BIG }, 'mcp')).toMatchObject({
+      data: { savesTo: COPY, layersFile: null },
+    })
+  })
+
+  it('stays flat at its next save, over the new picture, its layer named as it was read', async () => {
+    await reducedAndPainted()
+    await runAction('image.save', { path: BIG }, 'mcp')
+    stroke(COPY)
+
+    expect(await runAction('image.save', { path: COPY }, 'mcp')).toMatchObject({
+      data: { path: COPY, layers: null },
+    })
+    expect(await fs.stat(COPY_LAYERS)).toBeNull()
+  })
+
+  it('is saved in layers as a new pair beside it, the original and its .ora untouched', async () => {
+    const container = await savedInLayers()
+    await ensurePicture(BIG, true)
+    mountTab(BIG)
+    runCanvasCommand(BIG, addLayer(pixelLayer('ink', 'Ink')))
+
+    expect(await runAction('image.save', { path: BIG }, 'mcp')).toMatchObject({
+      data: { path: COPY, png: COPY, layers: COPY_LAYERS },
+    })
+    expect(openRasterStackOf(await fs.read(COPY_LAYERS)).nodes).toHaveLength(2)
+    expect(await fs.read('Textures/Big.ora')).toEqual(container)
+    expect(await fs.read(BIG)).toEqual(picture(2100, 50, 30))
+  })
+
+  it('takes the next name free when its reduced name, or the .ora beside it, is taken', async () => {
+    await fs.write(COPY, picture(1, 1))
+    await fs.write('Textures/Big-2048-2.ora', picture(1, 1))
+    await reducedAndPainted()
+
+    expect(await runAction('image.save', { path: BIG }, 'mcp')).toMatchObject({
+      data: { path: 'Textures/Big-2048-3.png' },
+    })
+    expect(await fs.read(COPY)).toEqual(picture(1, 1))
+    expect(await fs.read(BIG)).toEqual(picture(2100, 50))
+    forgetCanvas('Textures/Big-2048-3.png')
+  })
+
+  // The tab read it whole as an agent asked it reduced: both shared the first reading, and the
+  // agent was refused, or held a picture reduced where it asked for it whole.
+  it('is read for each caller as asked, whole then reduced at once', async () => {
+    const whole = ensurePicture(BIG)
+    const reduced = ensurePicture(BIG, true)
+
+    await expect(whole).rejects.toThrow('2100 × 50')
+    await reduced
+    expect(canvasEntryOf(BIG)?.state).toMatchObject(REDUCED)
+  })
+
+  it('is read for each caller as asked, reduced then whole at once', async () => {
+    const reduced = ensurePicture(BIG, true)
+    const whole = ensurePicture(BIG)
+
+    await reduced
+    await expect(whole).rejects.toThrow('2100 × 50')
+    expect(canvasEntryOf(BIG)?.state).toMatchObject(REDUCED)
+  })
+
+  it('is held once when it fits, asked whole and reduced at once, what was done meanwhile kept', async () => {
+    // The reduced reading's file read waits until the whole one is held and painted on.
+    let open: () => void = () => undefined
+    const gate = new Promise<void>(resolve => (open = resolve))
+    const read = fs.read.bind(fs)
+    vi.spyOn(fs, 'read').mockImplementationOnce(async path => (await gate, read(path)))
+    const reduced = ensurePicture(WALL, true)
+    await ensurePicture(WALL)
+    const generation = canvasEntryOf(WALL)?.generation
+    stroke(WALL)
+
+    open()
+    await reduced
+
+    expect(canvasEntryOf(WALL)?.generation).toBe(generation)
+    expect(spec.isDirty?.(WALL)).toBe(true)
   })
 
   /** Big saved in layers at its own size, 2100 × 50, then let go: its `.ora`'s bytes. */
@@ -626,16 +733,16 @@ describe('a picture past the largest side', () => {
 
   // Its .ora holds every layer at the file's own size: a flat save took it for the stale layers of
   // the picture, and away.
-  it('saved reduced, flat, leaves its .ora as it is, at its first save and after', async () => {
+  it('saved reduced, flat, leaves its PNG and its .ora as they are, at its first save and after', async () => {
     const container = await savedInLayers()
     await ensurePicture(BIG, true)
     mountTab(BIG)
 
     expect(await runAction('image.save', { path: BIG }, 'mcp')).toMatchObject({ ok: true })
-    stroke(BIG)
-    expect(await runAction('image.save', { path: BIG }, 'mcp')).toMatchObject({ ok: true })
+    stroke(COPY)
+    expect(await runAction('image.save', { path: COPY }, 'mcp')).toMatchObject({ ok: true })
 
-    expect(await fs.read(BIG)).toEqual(FLAT)
+    expect(await fs.read(BIG)).toEqual(picture(2100, 50, 30))
     expect(await fs.read('Textures/Big.ora')).toEqual(container)
   })
 
@@ -683,7 +790,7 @@ describe('a picture past the largest side', () => {
 
 describe('what a PNG cannot hold', () => {
   const flat = { ...pixelLayer('a', 'Wall') }
-  const needs = (state: CanvasState) => needsLayers(state, WALL)
+  const needs = (state: CanvasState) => needsLayers(state, 'Wall')
 
   it('is nothing for one plain layer named after its file', () => {
     expect(needs({ ...stack(), layers: [flat] })).toBe(false)

@@ -184,6 +184,57 @@ describe('the Layers panel', () => {
   })
 })
 
+describe('the search of the Layers panel', () => {
+  const group = { ...groupLayer('g', 'Visage', [paint, ink]), collapsed: true }
+  const search = (words: string) =>
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: words } })
+
+  it('explains what it filters, not its own name', () => {
+    showPicture([background, paint], 'bg')
+    render(<LayersPanel />)
+
+    expect(document.body.innerHTML).toContain(t('layers.searchHint'))
+  })
+
+  it('keeps the layers whose name holds the words, their folded group shown open', () => {
+    showPicture([background, group], 'bg')
+    render(<LayersPanel />)
+
+    search('encr')
+
+    expect(names()).toEqual(['Visage', 'Encre'])
+    // The stack keeps its folds: the search shows the group open, it does not open it.
+    expect(calls.filter(call => call.name === 'image.foldLayer')).toEqual([])
+    search('')
+    expect(names()).toEqual(['Visage', 'Fond'])
+  })
+
+  it('folds a group it opened in the view alone, for as long as it stands', () => {
+    showPicture([background, group], 'bg')
+    render(<LayersPanel />)
+    search('encr')
+
+    const chevron = rowOf('Visage').querySelector('[data-chevron]')
+    if (!chevron) throw new Error('no chevron')
+    fireEvent.pointerDown(chevron)
+
+    expect(names()).toEqual(['Visage'])
+    expect(calls.filter(call => call.name === 'image.foldLayer')).toEqual([])
+    search('enc')
+    expect(names()).toEqual(['Visage', 'Encre'])
+  })
+
+  it('says so when no name holds the words', () => {
+    showPicture([background, paint], 'bg')
+    render(<LayersPanel />)
+
+    search('ciel')
+
+    expect(screen.queryAllByRole('treeitem')).toEqual([])
+    expect(screen.queryByText(t('layers.noMatch'))).not.toBeNull()
+  })
+})
+
 describe('the adjustments of a layer', () => {
   it('lists them under their layer, top first, one step in, each with its eye', () => {
     showPicture([graded, paint], 'paint')

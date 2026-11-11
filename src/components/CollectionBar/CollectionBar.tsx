@@ -28,6 +28,7 @@ type CollectionLayout = 'stacked' | 'inline' | 'header'
  * bar's own, which explain the control rather than repeat its name.
  */
 export type CollectionBarHints = {
+  search?: string
   sort?: string
   grid?: string
   list?: string
@@ -59,6 +60,7 @@ function collectionSearch({
   scId,
   state,
   onChange,
+  hints,
   t,
   growSearch,
   layout = 'stacked',
@@ -79,7 +81,11 @@ function collectionSearch({
       onChange={value => onChange({ ...state, search: value })}
       scId={`${scId}.search`}
       className={className}
-      hint={TIP_BOTTOM(t('collection.search'), undefined, t('collection.searchHint'))}
+      hint={TIP_BOTTOM(
+        t('collection.search'),
+        undefined,
+        hints?.search ?? t('collection.searchHint'),
+      )}
     />
   )
 }

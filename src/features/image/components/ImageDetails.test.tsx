@@ -3,6 +3,7 @@ import '@/testing/setup-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { act, fireEvent, render, screen, within } from '@/testing/library-fixtures'
 import { i18n } from '@/i18n/i18n'
+import { isolate } from '@/helpers/format'
 import {
   DEFAULT_CANVAS,
   layerAdjustment,
@@ -74,6 +75,19 @@ function resetOf(handle: string): HTMLElement {
 
 beforeAll(recordImageActions)
 beforeEach(resetPictures)
+
+// Each channel a reading of its own: in Arabic its letter, its number and the dot ran into one another.
+describe('the light the eyedropper took', () => {
+  it('reads each channel isolated, joined by a dot', () => {
+    holdCanvas(PICTURE, { ...DEFAULT_CANVAS, layers: [background], depth: 'float' }, [])
+    markCanvasReady(canvasEntryOf(PICTURE)?.generation ?? 0)
+    act(() => useCanvasViews.getState().setPickedLight(PICTURE, [1.5, 0.25, 0]))
+    render(<ImageDetails path={PICTURE} />)
+
+    const channels = ['R 1,5', 'V 0,25', 'B 0'].map(isolate).join(' · ')
+    expect(screen.queryByText(channels)).not.toBeNull()
+  })
+})
 
 describe('the picture’s size', () => {
   it('waits for its file to be read', () => {

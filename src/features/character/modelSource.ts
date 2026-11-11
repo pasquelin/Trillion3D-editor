@@ -104,7 +104,9 @@ export type ImageFacts = {
   refusal: { kind: ModelImageRefusal; reason: string } | null
   /**
    * Its size, off its header, or null when it cannot be read: a fact before it is opened — the
-   * image editor holds pictures up to 2048 a side, and opens a larger one reduced, asked.
+   * image editor holds pictures up to 2048 a side, and opens a larger one reduced, asked. As its
+   * pixels are stored, never turned by an EXIF orientation: as the model maps it, and the editor
+   * opens it (`readModelPicture`).
    */
   size: Size | null
 }
@@ -136,7 +138,7 @@ export async function imageFacts(
     mime,
     beside,
     path: modelImagePath(source, image.index, mime),
-    size: read && pictureSizeOf(read),
+    size: read && pictureSizeOf(read, 'stored'),
     refusal:
       held !== null
         ? { kind: 'unwritable', reason: held }

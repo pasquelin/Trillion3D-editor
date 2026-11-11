@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { NumberField } from '@/components/NumberField'
 import { WindowButton } from '@/components/WindowButton'
 import { WINDOW_CAPTION } from '@/components/windowStyles'
+import { isolate } from '@/helpers/format'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT, HINT_TOP } from '@/helpers/tooltip'
 import { Dialog } from '@/features/shell/Dialog'
@@ -85,9 +86,11 @@ export function ExtendDialog({
           )
         })}
         <p className={WINDOW_CAPTION}>
+          {/* Each size isolated, as a status line's readings are (`joinReadings`): in Arabic the
+              numbers, the × and the arrow otherwise run into one another. */}
           {t('imageAi.grownSize', {
-            from: t('content.image.pixels', size),
-            to: t('content.image.pixels', grown),
+            from: isolate(t('content.image.pixels', size)),
+            to: isolate(t('content.image.pixels', grown)),
           })}
         </p>
       </div>
