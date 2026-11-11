@@ -21,13 +21,11 @@ function armOf(character: Record<string, boolean>): ActorOf<'springArm'> {
   return arm
 }
 
-/** Whether the lag's row `name` takes a change. */
+/** Whether the lag's row `name` takes a change: the editor greys a row by `aria-disabled`. */
 function live(name: string): boolean {
   const row = document.querySelector(`[data-sc="field:springArm.lag.${name}"]`)
-  const input = row instanceof HTMLInputElement ? row : row?.querySelector('input')
-  if (!input) throw new Error(`no row ${name}`)
-  // A greyed number stays readable, read-only: its value is still shown.
-  return !input.disabled && !input.readOnly
+  if (!row) throw new Error(`no row ${name}`)
+  return row.getAttribute('aria-disabled') !== 'true'
 }
 
 describe('a spring arm’s lag rows', () => {
