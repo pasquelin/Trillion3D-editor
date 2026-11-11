@@ -336,14 +336,15 @@ const uniformsIn = (resource: unknown): Record<string, unknown> | null =>
   isRecord(resource) && isRecord(resource.uniforms) ? resource.uniforms : null
 
 /**
- * A group's uniforms as they stand, an array's values with them: a pass aimed again writes its
- * arrays in place (`aimInk`), which a copy holding the same arrays would show for every draw.
+ * A group's uniforms as they stand, an array's values with them — a typed one's as a plain array:
+ * a pass aimed again writes its arrays in place (`keptInk`), which a copy holding the same arrays
+ * would show for every draw.
  */
 const uniformsNow = (uniforms: Record<string, unknown>): Record<string, unknown> =>
   Object.fromEntries(
     Object.entries(uniforms).map(([name, value]) => [
       name,
-      Array.isArray(value) ? [...value] : value,
+      Array.isArray(value) || value instanceof Float32Array ? Array.from(value) : value,
     ]),
   )
 

@@ -418,8 +418,9 @@ lumière en flottants (`Ink.light`, `inkPass`, `inkFilter.ts`), dans le mode de 
 Un texte et une forme, que Pixi dessine lui-même, le sont de même : en blanc, une passe posant
 la lumière de chaque couleur par-dessus (`inkOf` sur `pixelInk`, que `laidOn` partage ; `lightUp`)
 — l'intérieur et le contour d'une forme dessinés à part, chacun dans sa lumière, par deux passes
-que le moteur garde et vise à nouveau à chaque dessin (`inks.fill`, `inks.stroke` ; `aimInk`
-écrit leurs uniformes en place) : un texte est redessiné à chaque touche. Sur une image en
+que le moteur garde et vise à nouveau à chaque dessin (`inks.fill`, `inks.stroke` ; `keptInk`
+tient leurs uniformes dans des `Float32Array` écrits en place) : un texte est redessiné à chaque
+touche. Sur une image en
 octets, sans lumière à poser, un seul dessin prend l'intérieur puis le contour. Leur intensité
 (`Intensity`, en diaphs, ±10, `INTENSITY_RANGE`) multiplie cette lumière par 2^intensité :
 au-dessus de 0, un texte ou une forme brille au-delà du blanc, comme l'intensité d'une couleur
@@ -671,9 +672,9 @@ découpée selon la couverture (mode `destination-in`) dans la texture de travai
 (`reading`), et posée par-dessus ce que la surface tenait à l'appui. `reading` et `aside`
 (l'empreinte ; la source du correcteur) sont agrandies quand il le faut et gardées d'un trait à
 l'autre tant qu'elles ne dépassent pas une tuile (`keptSmall`). Une passe lâche ce qu'elle a lu dès
-sa touche dessinée, le blanc de Pixi lié à la place (`unbind`, par `release`, `unweigh`,
-`MeshPasses.run`), toujours par `drawAimed` — viser, dessiner, lâcher, le lâcher dans un
-`finally` : un dessin qui lève ne laisse rien lié, une passe ajoutée plus tard non plus — :
+sa touche dessinée, le blanc de Pixi lié à la place (`unbind`), toujours par `drawBound` — qui
+lie les textures qu'on lui nomme, dessine, et délie dans un `finally` celles-là exactement : un
+dessin qui lève ne laisse rien lié, et ce qui est délié ne peut s'écarter de ce qui a été lié — :
 une pointe lâchée, une lecture agrandie ou une surface détruite pendant qu'une passe la tenait
 faisait avertir Pixi (« destroyed while still bound to a shader »), et la table des tons d'un
 réglage est déliée avant de partir avec sa passe. Le lecteur y pose la surface à la
@@ -1365,13 +1366,16 @@ de sa boîte, la même règle qu'une forme faite d'un tracé, `pathBox`, et fait
 la place du calque : une forme simple devient une forme de tracé). Sous un masque lié, placé par
 cette même place, le coin ne recule que vers l'extérieur, d'un nombre entier de pixels, et le
 moteur décale les pixels du masque d'autant dans l'autre sens (`MaskShiftPort`, `maskShifter`,
-`CanvasMasks.shiftMask`), dans le même pas que le contour : chaque application et chaque retour
-le décalent de ce dont la place a bougé depuis l'état reçu, si bien que le pas fusionné d'un
-glissement le tient aussi. La bande qui entre est blanche, comme naît un masque ; un coin rentré
-pousserait hors de la surface les pixels du masque sous la forme, et un coin fractionnaire les
-rééchantillonnerait tous. Elle garde les points sélectionnés (`penPicked`, avec le nombre de
-points de chaque
-sous-tracé : un tracé changé sous eux par une annulation n'en a plus) ; Suppr les supprime
+`CanvasMasks.shiftMask`), dans le même pas que le contour : chaque application le décale de ce
+dont la place a bougé depuis l'état reçu, le masque d'avant gardé la première fois au nom de
+l'entrée (`keepSurfaces` ; un `gesture` par glissement, dont l'entrée fusionnée possède la
+copie) ; l'annulation le reverse tel quel, pixels poussés au-delà du bord opposé compris, et le
+rétablissement le décale de nouveau. Des pixels sauvegardés encore en décodage, le décalage
+attend qu'ils arrivent (`pixelsLanded`) ; pendant un glissement, le masque passe d'une texture à
+une texture de réserve, lâchée avec la main (`shiftSpares`). La bande qui entre est blanche,
+comme naît un masque ; un coin rentré pousserait hors de la surface les pixels du masque sous la
+forme, et un coin fractionnaire les rééchantillonnerait tous. Elle garde les points sélectionnés
+(`penPicked`, avec le nombre de points de chaque sous-tracé : un tracé changé sous eux par une annulation n'en a plus) ; Suppr les supprime
 (`deletionOf` dans `imageKeys.ts`, `image.removeAnchors`, `withoutAnchors`), ⌘ les déplace
 (`image.moveAnchors`, `movedAnchors`). Échap termine le sous-tracé en cours à son tour
 (`image.endSubpath`, `endPenPath`), après un filtre en attente et avant le recadrage et la

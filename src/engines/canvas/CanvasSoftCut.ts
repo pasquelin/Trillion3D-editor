@@ -12,7 +12,6 @@ import { coveredBy, enclosing } from './tiles'
 import { dropReader, readerOf, type BrushTarget, type Reader } from './canvasEngineSupport1'
 import { dropWorking, readInto, type Working, workingFor } from './canvasEngineSupport2'
 import { CanvasInput } from './CanvasInput'
-import { drawAimed } from './unbind'
 
 /** What a soft selection's writes are faded with, built at the gesture's first and reused. */
 type SoftScratch = {
@@ -104,7 +103,7 @@ export abstract class CanvasSoftCut extends CanvasInput {
     })
 
     const { before } = scratch
-    const pass = scratch.pass ?? createSoftCut(before.texture, cut.texture)
+    const pass = scratch.pass ?? createSoftCut()
     if (!scratch.pass) {
       scratch.pass = pass
       scratch.laid.filters = [pass.filter]
@@ -113,11 +112,8 @@ export abstract class CanvasSoftCut extends CanvasInput {
     scratch.laid.position.set(region.x, region.y)
     scratch.hole.clear()
     scratch.hole.rect(region.x, region.y, region.width, region.height).fill({ color: WHITE })
-    drawAimed(
-      () => pass.aim(before.texture, cut.texture),
-      () =>
-        renderer.render({ container: scratch.sheet, target: target.surface.texture, clear: false }),
-      pass.release,
+    pass.drawCut(before.texture, cut.texture, () =>
+      renderer.render({ container: scratch.sheet, target: target.surface.texture, clear: false }),
     )
   }
 

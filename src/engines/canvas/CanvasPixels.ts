@@ -391,16 +391,22 @@ export abstract class CanvasPixels extends CanvasBrush {
   }
 
   /**
-   * A surface filled edge to edge in its own space, whatever its layer's transform — never cut to
-   * the selection: a mask born white inside a marquee and transparent outside would hide its layer
-   * everywhere else the moment it appeared. The bucket is `fillLayer`.
+   * A surface filled edge to edge in its own space — or `rects` of it —, whatever its layer's
+   * transform — never cut to the selection: a mask born white inside a marquee and transparent
+   * outside would hide its layer everywhere else the moment it appeared. The bucket is `fillLayer`.
    */
-  protected fill(surface: LayerSurface, color: number): void {
+  protected fill(
+    surface: LayerSurface,
+    color: number,
+    rects: readonly Rect[] = [
+      { x: 0, y: 0, width: surface.texture.width, height: surface.texture.height },
+    ],
+  ): void {
     const renderer = this.app?.renderer
     if (!renderer) return
 
     const sheet = new Graphics()
-    sheet.rect(0, 0, surface.texture.width, surface.texture.height)
+    for (const { x, y, width, height } of rects) sheet.rect(x, y, width, height)
     sheet.fill({ color })
     renderer.render({ container: sheet, target: surface.texture, clear: false })
     sheet.destroy()

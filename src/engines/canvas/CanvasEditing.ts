@@ -156,9 +156,19 @@ export abstract class CanvasEditing extends CanvasPixels {
       if (version !== null && isPng(bytes)) this.encoded.set(key, { version, data: bytes })
     } finally {
       // Not other bytes, handed in since: those are still to come.
-      if (this.incomingBytes.get(key)?.bytes === bytes) this.incomingBytes.delete(key)
+      if (this.incomingBytes.get(key)?.bytes === bytes) {
+        this.incomingBytes.delete(key)
+        this.pixelsLanded(key)
+      }
     }
   }
+
+  /**
+   * Told when the pixels on their way into the surface `key` have landed — its saved pixels drawn,
+   * or given up on; what was held for it poured as it is born —: what was asked of them meanwhile
+   * can be done now (`shiftMask`).
+   */
+  protected pixelsLanded(_key: string): void {}
 
   /**
    * A float picture's file — a `.hdr`, a `.exr` — decoded off the page's thread (`decodeOffThread`,
