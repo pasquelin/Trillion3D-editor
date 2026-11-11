@@ -13,6 +13,8 @@ afterEach(() => closeLevelDocuments())
 
 const A = pawnDocumentKey('A')
 const B = pawnDocumentKey('B')
+/** A reading's own owner, as `read` was handed it: the document's key and a number. */
+const OWNED = new RegExp(`^${A}#\\d+$`)
 
 /**
  * A kind of file whose reading is counted, keyed as pawns are: `broken` paths cannot be read, and
@@ -36,7 +38,7 @@ describe('a file opened as a level document', () => {
 
     await Promise.all([scenes.open('A'), scenes.open('A')])
     expect(read).toHaveBeenCalledOnce()
-    expect(levelDocumentState(A)?.level?.name).toBe(A)
+    expect(levelDocumentState(A)?.level?.name).toMatch(OWNED)
 
     scenes.close('A')
     expect(closed).toHaveBeenCalledWith(A)
@@ -65,10 +67,11 @@ describe('a file opened as a level document', () => {
 
     await scenes.reread('A')
 
-    expect(read).toHaveBeenLastCalledWith('A', `${A}#reread`)
-    expect(standing).toEqual([`${A}#reread`])
+    const owner = read.mock.lastCall?.[1]
+    expect(owner).toMatch(OWNED)
+    expect(standing).toEqual([owner])
     expect(closed).toHaveBeenCalledWith(A)
-    expect(moved).toHaveBeenCalledWith(`${A}#reread`, A)
+    expect(moved).toHaveBeenCalledWith(owner, A)
   })
 
   it('keeps what was edited while its file was read again, the new reading let go', async () => {
@@ -79,12 +82,45 @@ describe('a file opened as a level document', () => {
     read.mockImplementationOnce(() => new Promise<Level>(resolve => (land = resolve)))
 
     const rereading = scenes.reread('A')
+    await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
     editLevel('rename', level => ({ ...level, name: 'Edited' }))
     land(studioLevel('Read', []))
     await rereading
 
     expect(levelDocumentState(A)?.level?.name).toBe('Edited')
-    expect(closed).toHaveBeenCalledWith(`${A}#reread`)
+    expect(closed).toHaveBeenCalledWith(read.mock.lastCall?.[1])
+  })
+
+  // Two writes from outside in a row: read one after the other, the last write read last.
+  it('reads two writes from outside one after the other', async () => {
+    const { scenes, read } = counted()
+    await scenes.open('A')
+    let first = (_level: Level) => {}
+    read.mockImplementationOnce(() => new Promise<Level>(resolve => (first = resolve)))
+
+    const both = Promise.all([scenes.reread('A'), scenes.reread('A')])
+    await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
+    first(studioLevel('First', []))
+    await both
+
+    expect(read).toHaveBeenCalledTimes(3)
+    expect(levelDocumentState(A)?.level?.name).toBe(read.mock.lastCall?.[1])
+  })
+
+  it('stays open when its file cannot be read while it holds edits', async () => {
+    const { scenes, read } = counted()
+    await scenes.open('A')
+    showLevelDocument(A)
+    let fail = (_error: Error) => {}
+    read.mockImplementationOnce(() => new Promise<Level>((_resolve, reject) => (fail = reject)))
+
+    const rereading = scenes.reread('A')
+    await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
+    editLevel('rename', level => ({ ...level, name: 'Edited' }))
+    fail(new Error('A is no pawn'))
+
+    await expect(rereading).rejects.toThrow('A is no pawn')
+    expect(levelDocumentState(A)?.level?.name).toBe('Edited')
   })
 
   it('is closed once its file can no longer be read, then read again once fixed', async () => {
@@ -97,7 +133,22 @@ describe('a file opened as a level document', () => {
 
     broken.delete('A')
     await scenes.reread('A')
-    expect(levelDocumentState(A)?.level?.name).toBe(A)
+    expect(levelDocumentState(A)?.level?.name).toMatch(OWNED)
+  })
+
+  // Its tab closed before its file was read: no document without a tab, nothing held for it.
+  it('stands nowhere once closed while it was read', async () => {
+    const { scenes, read, closed } = counted()
+    let land = (_level: Level) => {}
+    read.mockImplementationOnce(() => new Promise<Level>(resolve => (land = resolve)))
+
+    const opening = scenes.open('A')
+    scenes.close('A')
+    land(studioLevel('Late', []))
+    await opening
+
+    expect(levelDocumentState(A)).toBeNull()
+    expect(closed).toHaveBeenLastCalledWith(read.mock.lastCall?.[1])
   })
 
   it('moves with its file, keyed anew', async () => {

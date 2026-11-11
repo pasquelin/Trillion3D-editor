@@ -76,25 +76,50 @@ export function sceneDocument(kind: {
     failures.setState({ paths })
   }
 
-  /** `path` read for `owner`, its failure noted before it is thrown. */
-  async function levelOf(path: string, owner: string): Promise<Level> {
+  /** Each reading's own owner: two of one file never share what they hold. */
+  let stagings = 0
+  /**
+   * A reading of `path`, what it holds held for an owner of its own until it stands in place
+   * (`stand`); let go at once when the file cannot be read.
+   */
+  async function staged(path: string): Promise<{ level: Level; owner: string }> {
+    const owner = `${keyOf(path)}#${++stagings}`
     try {
-      return await kind.read(path, owner)
+      return { level: await kind.read(path, owner), owner }
     } catch (error) {
       kind.closed?.(owner)
-      noteFailed(path, true)
       throw error
     }
   }
 
-  async function read(path: string): Promise<void> {
+  /** The reading `owner` holds put in place of document `path`'s, what that one held let go. */
+  function stand(path: string, level: Level, owner: string): void {
     const key = keyOf(path)
+    parkLevelDocument(key, path, level)
+    kind.closed?.(key)
+    kind.moved?.(owner, key)
+  }
+
+  /** Bumped as a path is closed or moves away: a reading started before stands nowhere. */
+  const epochs = new Map<string, number>()
+  const epochOf = (path: string) => epochs.get(path) ?? 0
+  const forget = (path: string) => epochs.set(path, epochOf(path) + 1)
+
+  async function read(path: string): Promise<void> {
+    const epoch = epochOf(path)
+    let reading: { level: Level; owner: string }
     try {
-      parkLevelDocument(key, path, await levelOf(path, key))
+      reading = await staged(path)
     } catch (error) {
-      writeLog('error', kind.kind, `${path}: ${messageOf(error)}`)
+      if (epochOf(path) === epoch) {
+        noteFailed(path, true)
+        writeLog('error', kind.kind, `${path}: ${messageOf(error)}`)
+      }
       throw error
     }
+    // Closed while it was read: nothing of it stands.
+    if (epochOf(path) !== epoch) return kind.closed?.(reading.owner)
+    stand(path, reading.level, reading.owner)
     noteFailed(path, false)
     editFrontDocument()
   }
@@ -106,36 +131,62 @@ export function sceneDocument(kind: {
     const reading = read(path)
     readings.set(path, reading)
     // Settled, the document open answers for it — or nothing does, and the next asks read again.
-    const settled = () => readings.delete(path)
+    const settled = () => {
+      if (readings.get(path) === reading) readings.delete(path)
+    }
     reading.then(settled, settled)
     return reading
   }
 
-  function close(path: string): void {
+  /** The document `path` and what it holds let go. */
+  function drop(path: string): void {
     closeLevelDocument(keyOf(path))
     kind.closed?.(keyOf(path))
+  }
+
+  function close(path: string): void {
+    forget(path)
+    readings.delete(path)
+    drop(path)
     noteFailed(path, false)
   }
 
-  /** The open document `path` read again into a staging owner, then put in place of the one held. */
+  /**
+   * The open document `path` read again, then put in place of the one held — unless the person
+   * edited, closed or reopened it meanwhile (`level` no longer the one read over): what they did
+   * stands. A file it can no longer read closes it; its caller says why (`holdReread`).
+   */
   async function replace(path: string): Promise<void> {
     const key = keyOf(path)
-    const staging = `${key}#reread`
-    let level: Level
+    const over = levelDocumentState(key)?.level
+    const changed = () => levelDocumentState(key)?.level !== over
+    let reading: { level: Level; owner: string }
     try {
-      level = await levelOf(path, staging)
+      reading = await staged(path)
     } catch (error) {
-      close(path)
-      noteFailed(path, true)
+      if (!changed()) {
+        drop(path)
+        noteFailed(path, true)
+      }
       throw error
     }
-    // Edited or closed while it was read: what the person did stands, the reading goes.
-    if (!levelDocumentState(key) || isDocumentDirty(useLevelStore.getState(), key))
-      return kind.closed?.(staging)
-    parkLevelDocument(key, path, level)
-    kind.closed?.(key)
-    kind.moved?.(staging, key)
+    if (changed()) return kind.closed?.(reading.owner)
+    stand(path, reading.level, reading.owner)
   }
+
+  async function rereadNow(path: string): Promise<void> {
+    // Its first reading under way may have read the bytes before this write: once it is done.
+    await readings.get(path)?.catch(() => undefined)
+    const key = keyOf(path)
+    // Its failure already said by its opening: fixed or not, the log has it.
+    if (!levelDocumentState(key))
+      return failedNow(path) ? open(path).catch(() => undefined) : undefined
+    if (isDocumentDirty(useLevelStore.getState(), key)) return
+    await replace(path)
+  }
+
+  /** The rereads under way, by path: each waits for the one before, the last write read last. */
+  const rereads = new Map<string, Promise<void>>()
 
   return {
     kind: kind.kind,
@@ -150,18 +201,25 @@ export function sceneDocument(kind: {
         writing.delete(path)
       }
     },
-    async reread(path: string): Promise<void> {
-      if (writing.has(path)) return
-      const key = keyOf(path)
-      // Its failure already said by its opening: fixed or not, the log has it.
-      if (!levelDocumentState(key))
-        return failedNow(path) ? open(path).catch(() => undefined) : undefined
-      if (isDocumentDirty(useLevelStore.getState(), key)) return
-      await replace(path)
+    reread(path: string): Promise<void> {
+      // Its own write, told now: read later, it would come back as a change from outside.
+      if (writing.has(path)) return Promise.resolve()
+      const before = rereads.get(path) ?? Promise.resolve()
+      const next = before.catch(() => undefined).then(() => rereadNow(path))
+      rereads.set(path, next)
+      const settled = () => {
+        if (rereads.get(path) === next) rereads.delete(path)
+      }
+      next.then(settled, settled)
+      return next
     },
     move(from: string, to: string): void {
+      // A reading of `from` under way stands nowhere: the tab now asks for `to`.
+      forget(from)
+      readings.delete(from)
       moveLevelDocument(keyOf(from), to)
       kind.moved?.(keyOf(from), keyOf(to))
+      noteFailed(from, false)
     },
     close,
   }
