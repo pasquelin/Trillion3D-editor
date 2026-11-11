@@ -311,7 +311,7 @@ qui tient (`fittedSize`, `reducedBytes`) : des octets par le navigateur en la d�
 linéaire, l'alpha avec eux, chaque couleur rendue droite (`reduceLinear` en `'straight'` : un
 `.exr` garde sa transparence) et réécrits dans leur format. Elle est tenue non enregistrée
 (`holdCanvas` et `unsaved`, `heldAsNoFile`), et son fichier n'est jamais écrit : le premier ⌘S
-l'écrit à côté, sous son nom et la limite (`freeReduced` : `Mur-2048.png`, puis `-2048 2`… quand le
+l'écrit à côté, sous son nom et la limite (`freeBeside` : `Mur-2048.png`, puis `-2048 2`… quand le
 PNG ou son `.ora` est pris ; un `.hdr` ou un `.exr` dans son format ; l'image d'un modèle à côté
 du modèle, `savesIntoModel` faux), avec son `.ora` quand la pile en demande un. L'onglet suit ce
 fichier comme un enregistrement à côté (`Beside` `'reduced'`, `followDocument`), sans que les

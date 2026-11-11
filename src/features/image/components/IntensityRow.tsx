@@ -25,7 +25,6 @@ export function IntensityRow({
       fallback={0}
       min={INTENSITY_RANGE.min}
       max={INTENSITY_RANGE.max}
-      step={0.1}
       scId={scId}
       onChange={onChange}
     />
