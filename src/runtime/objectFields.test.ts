@@ -106,6 +106,15 @@ describe('the fields a fresh actor writes', () => {
     expect(Reflect.get(object, 'intensity')).toBe(5)
   })
 
+  it('says the fields an older file left in a class its kind holds none of', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const lamp = { ...createActor('light', { light: 'point' }), engine: { object: { a: 1 } } }
+    buildActor(testEngine, lamp, NO_ASSETS, { editor: true })
+    expect(warn.mock.calls).toEqual([
+      [`[trillion3d-editor] ${lamp.name}: a: a light holds no engine object fields`],
+    ])
+  })
+
   it('says a refusal once while each write brings it back, on that object only', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const actor = createActor('mesh', { shape: 'box' })

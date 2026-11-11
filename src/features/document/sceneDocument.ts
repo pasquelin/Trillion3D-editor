@@ -10,6 +10,7 @@ import type { Actor, Level } from '@/model/level'
 import { writeLog } from '@/stores/editor'
 import {
   closeLevelDocument,
+  documentIn,
   isDocumentDirty,
   levelDocumentState,
   moveLevelDocument,
@@ -23,17 +24,21 @@ import {
  * open as a scene, a pawn. What a reading holds beside its level (a model's geometry) is held for
  * an owner — its document's key —, let go (`closed`) and carried along (`moved`) by it.
  */
+/** Where a file opened as a level document stands. */
+export type SceneOpening = 'open' | 'failed' | 'reading'
+
 export type SceneDocument = {
   kind: 'model' | 'pawn'
   /** The level document `path` is edited as. */
   keyOf: (path: string) => string
   /**
    * `path` opened, read once while it stays open; edited at once when its tab is in front. A file
-   * it cannot read is said in the log, and its tab says so (`useFailed`).
+   * it cannot read is said in the log, and its tab says so (`useOpening`).
    */
   open: (path: string) => Promise<void>
-  /** Whether the last reading of `path` failed, followed: its tab says it could not be opened. */
-  useFailed: (path: string) => boolean
+  /** Where `path` stands, followed: open, refused at its last reading, or read still — what its
+   *  tab and the panels beside it say. */
+  useOpening: (path: string) => SceneOpening
   /** `write`, the file `path` written by its own document: no change from outside (`reread`). */
   writing: <T>(path: string, write: () => Promise<T>) => Promise<T>
   /**
@@ -211,7 +216,13 @@ export function sceneDocument(kind: {
     kind: kind.kind,
     keyOf,
     open,
-    useFailed: path => failures(state => state.paths.has(path)),
+    useOpening(path) {
+      // The store says whether it is open: a tab coming back to it draws it at once, and its view
+      // stays up while a write from outside is read again in place (`reread`).
+      const held = useLevelStore(state => documentIn(state, keyOf(path)) !== null)
+      const failed = failures(state => state.paths.has(path))
+      return held ? 'open' : failed ? 'failed' : 'reading'
+    },
     writing<T>(path: string, write: () => Promise<T>): Promise<T> {
       const watch = watched.get(path)
       if (watch) watch.wrote = true

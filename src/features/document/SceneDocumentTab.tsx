@@ -3,14 +3,25 @@ import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/EmptyState'
 import { KIND_ICON } from '@/features/content/kindStyle'
 import { SceneView } from '@/features/viewport/LevelDocument'
-import { documentIn, useLevelStore } from '@/stores/level'
-import type { SceneDocument } from './sceneDocument'
+import type { SceneDocument, SceneOpening } from './sceneDocument'
 
 /** What the tab and the panels beside it say while its file is read, and once it could not be. */
-export const SCENE_DOCUMENT_SAID = {
+const SCENE_DOCUMENT_SAID = {
   model: { reading: 'documents.model.reading', failed: 'documents.model.notOpened' },
   pawn: { reading: 'documents.pawn.reading', failed: 'documents.pawn.notOpened' },
 } satisfies Record<SceneDocument['kind'], { reading: string; failed: string }>
+
+/** What the tab, and the panels beside it, say of a scene not open: read still, or refused. */
+export function SceneNotOpen({
+  kind,
+  opening,
+}: {
+  kind: SceneDocument['kind']
+  opening: Exclude<SceneOpening, 'open'>
+}) {
+  const { t } = useTranslation()
+  return <EmptyState icon={KIND_ICON[kind]} message={t(SCENE_DOCUMENT_SAID[kind][opening])} />
+}
 
 /**
  * The tab of a file opened as a level document (`sceneDocument`): its scene in the scene editor's
@@ -28,19 +39,13 @@ export function SceneDocumentTab({
   path: string
   overlay?: ReactNode
 }) {
-  const { t } = useTranslation()
-  const { kind } = scene
   const key = scene.keyOf(path)
-  // The store says whether it is open: a tab coming back to it draws it at once, and its view
-  // stays up while a write from outside is read again in place (`reread`).
-  const held = useLevelStore(state => documentIn(state, key) !== null)
-  const failed = scene.useFailed(path)
-  const opening = held ? 'open' : failed ? 'failed' : 'reading'
+  const opening = scene.useOpening(path)
 
   // Asked for while neither held nor failed; the host says a failure in the log.
   useEffect(() => {
-    if (!held && !failed) void scene.open(path).catch(() => undefined)
-  }, [scene, path, held, failed])
+    if (opening === 'reading') void scene.open(path).catch(() => undefined)
+  }, [scene, path, opening])
 
   if (opening === 'open')
     return overlay === undefined ? (
@@ -51,5 +56,5 @@ export function SceneDocumentTab({
         {overlay}
       </div>
     )
-  return <EmptyState icon={KIND_ICON[kind]} message={t(SCENE_DOCUMENT_SAID[kind][opening])} />
+  return <SceneNotOpen kind={scene.kind} opening={opening} />
 }
