@@ -1,6 +1,7 @@
 import type { BlendMode } from '@shared/domain/canvasBlend'
 import { blendCutsFloat, styleCutsFloat } from './floatRules'
 import { commandId, fieldsId, replaceField, type Command } from '@/core/history'
+import { cachedOn } from '../core/cachedOn'
 import type { Point, Size } from '../core/geometry'
 import { readParams, type AdjustmentParams } from './adjustmentParams'
 import {
@@ -294,11 +295,11 @@ export function setLayerShape(
 }
 
 /**
- * What a step of a shape's outline asks of its linked mask (`CanvasMasks.shiftMask`): its pixels
- * moved by `by`, whole pixels, for the history entry `owner`, which keeps them as they were before
- * the first move — or, `undo`, given back as that entry kept them.
+ * What a step of a shape's outline asks of its linked mask (`CanvasMasks.shiftMask`): laid as the
+ * history entry `owner` found it, moved from `from` to `to` — whole pixels, how far the layer's own
+ * space has moved since (`maskOffsetOf`); `to` nought on the undo.
  */
-export type MaskShift = { by: Point; owner: string; undo: boolean }
+export type MaskShift = { owner: string; from: Point; to: Point }
 
 /**
  * The engine's half of a shape laid from another corner under a linked mask, one per gesture: its
@@ -312,12 +313,18 @@ export type MaskShiftPort = {
 }
 
 /**
+ * The stack each gesture's first step was applied to: where its entry found the mask, every
+ * offset it is laid at counted from there — the same for a redo, which lays it from that stack.
+ */
+const FOUND = new WeakMap<MaskShiftPort, CanvasState>()
+
+/**
  * A shape layer's outline set anchor by anchor, given in the document's pixels (`outlineOf` reads
  * it so): written in the layer's own space — a live shape becoming a path shape, as Photoshop's
- * does once its anchors move (`outlined`). One id for a drag's steps, which merge: each apply moves
- * a linked mask by what the layer's own space moved from the state it is handed (`maskShiftOf`),
- * its pixels before the first kept by the entry; each revert gives them back as kept — exact, the
- * pixels a move pushed past the far edge included.
+ * does once its anchors move (`outlined`). One id for a drag's steps, which merge: each apply and
+ * each revert lays a linked mask at how far the layer's own space has moved since the gesture
+ * found it (`maskOffsetOf`), from the copy the entry keeps of it — exact both ways, the pixels a
+ * move pushed past the far edge included.
  */
 export function setShapeOutline(
   id: string,
@@ -329,15 +336,19 @@ export function setShapeOutline(
   )
   // The gesture's own: what the engine keeps is let go with this entry, and no other.
   const owner = mask ? commandId(laid.id, [mask.gesture]) : laid.id
-  const followed = (state: CanvasState, next: CanvasState, undo: boolean): CanvasState => {
-    const by = maskShiftOf(state, next, id)
-    if (by) mask?.shift(state, id, { by, owner, undo })
+  const followed = (state: CanvasState, next: CanvasState): CanvasState => {
+    if (!mask) return next
+    const found = cachedOn(FOUND, mask, () => state)
+    const from = maskOffsetOf(found, state, id)
+    const to = maskOffsetOf(found, next, id)
+    if (from && to && (from.x !== to.x || from.y !== to.y))
+      mask.shift(state, id, { owner, from, to })
     return next
   }
   return {
     id: owner,
-    apply: state => followed(state, laid.apply(state), false),
-    revert: state => followed(state, laid.revert(state), true),
+    apply: state => followed(state, laid.apply(state)),
+    revert: state => followed(state, laid.revert(state)),
   }
 }
 
@@ -372,9 +383,9 @@ function outlined(state: CanvasState, layer: ShapeLayer, outline: readonly Subpa
 
 /**
  * The corner a shape under a linked mask is laid from: its own, moved out only, to the whole pixel
- * its box reaches past it. The mask's pixels move the other way (`maskShiftOf`): moved in, the
- * corner would push those at the surface's near edge, under the shape, off it — lost for the undo
- * and for the rest of the drag —, and moved by a fraction, it would resample them all.
+ * its box reaches past it. The mask's pixels move the other way (`maskOffsetOf`): moved in, the
+ * corner would push those at the surface's near edge, under the shape, off it, and moved by a
+ * fraction, it would resample them all.
  */
 const outward = (box: Rect): Point => ({
   x: Math.min(0, Math.floor(box.x)),
@@ -382,19 +393,18 @@ const outward = (box: Rect): Point => ({
 })
 
 /**
- * How far layer `id`'s linked mask moves, in its own whole pixels, as the layer goes from `from` to
- * `to`: where its own space's corner in `from` lies in `to`'s, so the mask stays where it lies on
- * the page. Null when it does not move, or it has no linked mask.
+ * How far layer `id`'s own space has moved from `found` to `at`, in its own whole pixels: where its
+ * corner in `found` lies in `at`'s — the offset its linked mask is laid at, to stay where it lies
+ * on the page. Null when it has no linked mask.
  */
-function maskShiftOf(from: CanvasState, to: CanvasState, id: string): Point | null {
-  const before = layerById(from, id)
-  const after = layerById(to, id)
-  const back = after && invert(layerMatrix(after.transform, to))
+function maskOffsetOf(found: CanvasState, at: CanvasState, id: string): Point | null {
+  const before = layerById(found, id)
+  const after = layerById(at, id)
+  const back = after && invert(layerMatrix(after.transform, at))
   if (!before?.mask?.linked || !back) return null
-  const corner = applyTo(back, applyTo(layerMatrix(before.transform, from), { x: 0, y: 0 }))
+  const corner = applyTo(back, applyTo(layerMatrix(before.transform, found), { x: 0, y: 0 }))
   // `|| 0`: a rounded -0 made a plain 0.
-  const by = { x: Math.round(corner.x) || 0, y: Math.round(corner.y) || 0 }
-  return by.x === 0 && by.y === 0 ? null : by
+  return { x: Math.round(corner.x) || 0, y: Math.round(corner.y) || 0 }
 }
 
 /** A shape layer's outline in the document's pixels: what the pen edits of it (`outlineOf`). */

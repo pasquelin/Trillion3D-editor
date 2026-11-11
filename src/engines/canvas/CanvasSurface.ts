@@ -120,7 +120,7 @@ export abstract class CanvasSurface extends CanvasEditing {
   }
 
   private disposeCanvasState(): void {
-    this.pendingMaskFills.clear()
+    this.awaitingPixels.clear()
     this.incomingBytes.clear()
     for (const { picture } of this.pendingPictures.values()) picture.destroy(true)
     this.pendingPictures.clear()
@@ -129,6 +129,7 @@ export abstract class CanvasSurface extends CanvasEditing {
     // A stroke still open when the engine goes: what it holds is freed, and nothing is recorded.
     this.disposeStrokes()
     this.straightening.destroy()
+    this.fillSheet.destroy()
     this.linearizing.destroy()
     for (const ink of Object.values(this.inks)) ink.filter.destroy()
     this.inks = {}
