@@ -68,11 +68,13 @@ export function sceneDocument(kind: {
    * at once read once, and a reading whose token a close or a move took away stands nowhere.
    */
   const readings = new Map<string, { token: object; reading: Promise<void> }>()
-  /** The files written by their own document. */
-  const writing = new Set<string>()
-  /** How many times each file was written by its own document: a save made while it was read. */
-  const written = new Map<string, number>()
-  const writesOf = (path: string) => written.get(path) ?? 0
+  /** The files written by their own document, with how many of its writes run at once. */
+  const writing = new Map<string, number>()
+  /**
+   * The rereads under way, by path (one at a time, `rereadTurns`), each told when its own document
+   * writes the file meanwhile: a save made while it was read stands.
+   */
+  const watched = new Map<string, { wrote: boolean }>()
   /** The files whose last reading failed. */
   const failures = create<{ paths: ReadonlySet<string> }>(() => ({ paths: new Set() }))
   const failedNow = (path: string) => failures.getState().paths.has(path)
@@ -165,8 +167,9 @@ export function sceneDocument(kind: {
   async function replace(path: string): Promise<void> {
     const key = keyOf(path)
     const over = levelDocumentState(key)?.level
-    const writes = writesOf(path)
-    const changed = () => levelDocumentState(key)?.level !== over || writesOf(path) !== writes
+    const watch = { wrote: false }
+    watched.set(path, watch)
+    const changed = () => levelDocumentState(key)?.level !== over || watch.wrote
     let reading: { level: Level; owner: string }
     try {
       reading = await staged(path)
@@ -176,6 +179,8 @@ export function sceneDocument(kind: {
         noteFailed(path, true)
       } else if (!levelDocumentState(key)) return
       throw error
+    } finally {
+      watched.delete(path)
     }
     if (changed()) return kind.closed?.(reading.owner)
     stand(path, reading.level, reading.owner)
@@ -205,12 +210,15 @@ export function sceneDocument(kind: {
     open,
     useFailed: path => failures(state => state.paths.has(path)),
     async writing<T>(path: string, write: () => Promise<T>): Promise<T> {
-      writing.add(path)
-      written.set(path, writesOf(path) + 1)
+      writing.set(path, (writing.get(path) ?? 0) + 1)
+      const watch = watched.get(path)
+      if (watch) watch.wrote = true
       try {
         return await write()
       } finally {
-        writing.delete(path)
+        const left = (writing.get(path) ?? 1) - 1
+        if (left > 0) writing.set(path, left)
+        else writing.delete(path)
       }
     },
     reread(path: string): Promise<void> {
