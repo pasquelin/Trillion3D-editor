@@ -10539,6 +10539,7 @@
     "ragdoll": {
      "part": {
       "bone": "b1e013",
+      "boneName": "161e3b",
       "parent": "d05a04",
       "role": "7fee30",
       "side": "ee8536",
@@ -11881,7 +11882,8 @@
    },
    "ragdoll": {
     "part": {
-     "bone": "e706cd",
+     "bone": "dfd10e",
+     "boneName": "f49948",
      "parent": "c049c3",
      "role": "1b1b81",
      "side": "573cd1",

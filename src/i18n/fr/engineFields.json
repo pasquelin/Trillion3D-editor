@@ -5162,6 +5162,7 @@
       "ragdoll": {
         "part": {
           "bone": "Os",
+          "boneName": "Nom de l’os",
           "parent": "Partie parente",
           "role": "Rôle",
           "side": "Côté",
@@ -6504,7 +6505,8 @@
     },
     "ragdoll": {
       "part": {
-        "bone": "L’os que cette partie fait bouger, par son rang dans le squelette : une seule partie par os.",
+        "bone": "L’os que cette partie fait bouger, par son rang dans le squelette : ce qui la lie quand elle ne nomme pas son os. Une seule partie par os.",
+        "boneName": "Le nom de l’os que cette partie fait bouger : c’est lui qui la lie à n’importe quel squelette, quel que soit le rang de l’os (un fichier réenregistré renumérote ses nœuds). Vide, le rang seul la lie.",
         "parent": "La partie à laquelle elle est accrochée, par son rang, toujours avant elle ; −1 pour la racine, la première partie (le bassin le plus souvent).",
         "role": "Ce que la partie est dans le corps : les réflexes y trouvent le bassin, la tête, les mains et les pieds.",
         "side": "Le côté du corps : gauche, droite ou milieu. Les réflexes s’en servent pour savoir quelle main ou quel pied bouger.",

@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
-import { emptyLevel, meshActor } from '@/model/factory'
+import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import type { Actor } from '@/model/level'
 import { openLevel, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
@@ -104,5 +104,54 @@ describe('engine fields edited on several actors at once', () => {
     })
     expect(engineOf('a')?.physics?.collision).toEqual({ profile: 'NoCollision' })
     expect(engineOf('b')?.physics?.collision).toEqual({ profile: 'NoCollision' })
+  })
+})
+
+describe('engine fields on an actor of a kind that holds none', () => {
+  const camera = (engine?: Actor['engine']): Actor => ({
+    ...createActor('camera'),
+    id: 'c',
+    engine,
+  })
+
+  it('refuses them, naming what each kind takes', async () => {
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [camera()] })
+    const refused = await runAction('engine.setActorFields', {
+      id: 'c',
+      target: 'object',
+      values: { renderCustomDepth: true },
+    })
+    expect(refused.ok).toBe(false)
+    expect(engineOf('c')).toBeUndefined()
+  })
+
+  it('takes away only whole fields from it, never laying keys into a default', async () => {
+    const left = camera({ physics: { collision: { responses: { camera: 'block' } } } })
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [left] })
+    const nested = await runAction('engine.setActorFields', {
+      id: 'c',
+      target: 'physics',
+      patch: { collision: { responses: { camera: null } } },
+    })
+    expect(nested.ok).toBe(false)
+    const whole = await runAction('engine.setActorFields', {
+      id: 'c',
+      target: 'physics',
+      patch: { collision: null },
+    })
+    expect(whole.ok).toBe(true)
+    expect(engineOf('c')?.physics?.collision).toBeUndefined()
+  })
+
+  it('still takes away what an older file left there', async () => {
+    const left = camera({ object: { renderCustomDepth: true } })
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [left] })
+    const cleared = await runAction('engine.setActorFields', {
+      id: 'c',
+      target: 'object',
+      values: { renderCustomDepth: null },
+    })
+    expect(cleared.ok).toBe(true)
+    expect(engineOf('c')?.object?.renderCustomDepth).toBeUndefined()
   })
 })

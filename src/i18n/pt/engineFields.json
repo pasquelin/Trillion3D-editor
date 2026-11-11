@@ -5162,6 +5162,7 @@
       "ragdoll": {
         "part": {
           "bone": "Osso",
+          "boneName": "Nome do osso",
           "parent": "Parte pai",
           "role": "Papel",
           "side": "Lado",
@@ -6504,7 +6505,8 @@
     },
     "ragdoll": {
       "part": {
-        "bone": "O osso que esta parte move, pela sua posição no esqueleto: uma parte por osso.",
+        "bone": "O osso que esta parte move, pela sua posição no esqueleto: é essa posição que a liga quando ela não nomeia o seu osso. Uma parte por osso.",
+        "boneName": "O nome do osso que esta parte move: é ele que a liga a qualquer esqueleto, qualquer que seja a posição do osso ali (um arquivo salvo de novo renumera os seus nós). Se estiver vazio, só a posição a liga.",
         "parent": "A parte à qual ela está presa, pela sua posição, sempre antes dela; −1 para a raiz, a primeira parte (geralmente o quadril).",
         "role": "O que a parte é no corpo: os reflexos encontram por ela o quadril, a cabeça, as mãos e os pés.",
         "side": "O lado do corpo: esquerdo, direito ou centro. Os reflexos usam isso para saber qual mão ou qual pé mover.",

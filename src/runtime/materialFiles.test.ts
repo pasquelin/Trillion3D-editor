@@ -560,30 +560,6 @@ describe('one material file worn by several meshes of one world', () => {
     loads.mockRestore()
   })
 
-  it('keeps a mesh dressed later apart from the build the others share, in the editor', async () => {
-    holding(reading({ [ROCK]: newMaterial() }))
-    const { root } = level()
-    const meshes = [0, 1].map(() => {
-      const mesh = box()
-      root.add(mesh)
-      wearMaterialFile(testEngine, mesh, ROCK, false, assets, undefined, true)
-      return mesh
-    })
-    const [first, second] = meshes
-    if (!first || !second) throw new Error('No mesh')
-    const own = worn(first)
-    await expect.poll(() => worn(first)).not.toBe(own)
-    await expect.poll(() => worn(second)).toBe(worn(first))
-
-    const later = box()
-    root.add(later)
-    wearMaterialFile(testEngine, later, ROCK, false, assets, undefined, true)
-    const its = worn(later)
-    await expect.poll(() => worn(later)).not.toBe(its)
-    // One engine entry per set of fields: equal fields would make the next value edit copy one.
-    expect(worn(later).emissiveIntensity).not.toBe(worn(first).emissiveIntensity)
-  })
-
   it('writes a value edit once into the material its wearers share, and tells it once', async () => {
     const files: Record<string, MaterialAsset> = { [ROCK]: starter() }
     holding(reading(files))

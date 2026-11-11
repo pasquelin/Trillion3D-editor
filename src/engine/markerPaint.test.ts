@@ -1,6 +1,7 @@
 import type { Mesh, Object3D } from 'trillion3d'
 import { describe, expect, it, vi } from 'vitest'
 import { isMesh } from '@/runtime/actors'
+import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine as engine } from '@/testing/engine-fixtures'
 import { createActor } from '@/model/factory'
 import { buildActor } from '@/runtime/build'
@@ -103,7 +104,6 @@ describe('lit', () => {
 
 /** The editor's own: which nodes a drop and a click pass by. */
 describe('markers in a level', () => {
-  const NO_ASSETS = { url: async (path: string) => path, read: async () => null }
   const built = (kind: 'camera' | 'trigger' | 'playerStart') => {
     const root = engine.object.group()
     root.add(buildActor(engine, createActor(kind), NO_ASSETS, { editor: true }))

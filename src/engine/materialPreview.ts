@@ -139,7 +139,7 @@ export function createMaterialPreview(
     if (domain === 'postProcess') return
     placed = ''
     // The plane is seen from both sides, as an actor's plane is.
-    wearMaterialFile(engine, mesh, path, shape === 'plane', assets, undefined, undefined, surface =>
+    wearMaterialFile(engine, mesh, path, shape === 'plane', assets, surface =>
       placeMaps(mesh, surface),
     )
   }

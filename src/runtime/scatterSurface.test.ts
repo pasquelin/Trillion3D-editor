@@ -6,13 +6,14 @@ import { DEFAULT_SCATTER_RULES, scatterLayer } from '@/shared/domain/scatter'
 import { createTerrainFiles } from './terrainFiles'
 import type { DrawnSet } from './foliageSurface'
 import { createScatterSurface, SCATTER_DRAW_CAP } from './scatterSurface'
+import { NO_ASSETS } from '@/testing/assets-fixtures'
 
 /** The surface draws nothing itself any more: the host's engine is never reached. */
 const host = {
   // Never called: a fake only the types need.
   engine: {} as Engine,
   scene: { load: () => Promise.reject(new Error('not drawn here')) },
-  assets: { url: async (path: string) => path, read: async () => null },
+  assets: NO_ASSETS,
   files: createTerrainFiles(async () => new Uint8Array()),
   onChange: () => {},
   warn: () => {},

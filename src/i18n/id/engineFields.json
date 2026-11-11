@@ -5162,6 +5162,7 @@
       "ragdoll": {
         "part": {
           "bone": "Tulang",
+          "boneName": "Nama tulang",
           "parent": "Bagian induk",
           "role": "Peran",
           "side": "Sisi",
@@ -6504,7 +6505,8 @@
     },
     "ragdoll": {
       "part": {
-        "bone": "Tulang yang digerakkan bagian ini, menurut urutannya dalam kerangka: satu bagian per tulang.",
+        "bone": "Tulang yang digerakkan bagian ini, menurut urutannya dalam kerangka: urutan itulah yang mengikatnya saat ia tidak menyebut tulangnya. Satu bagian per tulang.",
+        "boneName": "Nama tulang yang digerakkan bagian ini: nama itulah yang mengikatnya ke kerangka mana pun, apa pun urutan tulang itu di sana (file yang disimpan ulang memberi nomor baru pada node-nodenya). Jika kosong, hanya urutan yang mengikatnya.",
         "parent": "Bagian tempat ia tergantung, menurut urutannya, selalu sebelum dirinya; −1 untuk akar, bagian pertama (biasanya panggul).",
         "role": "Peran bagian ini dalam tubuh: refleks menemukan panggul, kepala, tangan dan kaki melaluinya.",
         "side": "Sisi tubuh: kiri, kanan atau tengah. Refleks memakainya untuk tahu tangan atau kaki mana yang harus digerakkan.",

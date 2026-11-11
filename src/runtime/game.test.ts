@@ -12,6 +12,7 @@ import { createGame } from './game'
 import { gameSaveKey, readGameSave, savedSceneOf } from './gameSave'
 import { pageContext } from './audio/pageContext'
 import type { SessionHost } from './session'
+import { NO_ASSETS } from '@/testing/assets-fixtures'
 
 /**
  * The game's pause (`game.pause()`): the level's steps, its physics and the page's sound
@@ -180,7 +181,7 @@ const optionsOf = (
   canvas: document.createElement('canvas'),
   overlay: document.createElement('div'),
   level: emptyLevel('Main'),
-  assets: { url: async path => path, read: async () => null },
+  assets: NO_ASSETS,
   scripts: { load: async () => ({}) },
   log: () => {},
   project: PROJECT,
