@@ -5,7 +5,7 @@ import type { PostSettings } from '@/model/level'
 import { writeOrNote } from '@shared/guards'
 import type { AssetSource } from './build'
 import { wearBlendable, type WornBlendable } from './materialFiles'
-import { passValues, writePassFields } from './objectFields'
+import { passValues, warnRefused, writePassFields } from './objectFields'
 
 /**
  * A level's `settings.post` on a world — its exposure, display curve, vignette and sharpening,
@@ -49,10 +49,11 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
     world.toneMapping = rest.toneMapping
     world.vignette = rest.vignette
     world.sharpness = rest.sharpness
+    // A value given back refused — the pass changed meanwhile, by a script — is said, once.
     const glow = bloom()
-    if (glow) writePassFields(glow, bloomRest)
+    if (glow) warnRefused(glow, 'post.bloom', writePassFields(glow, bloomRest))
     bloomRest = {}
-    if (lens) writePassFields(lens, lensRest)
+    if (lens) warnRefused(lens, 'post.depthOfField', writePassFields(lens, lensRest))
     lensRest = {}
   }
 

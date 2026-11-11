@@ -273,8 +273,9 @@ l'éditeur compris ; l'historique est dans git.
   masque de saleté d'un bloom, le pare-soleil d'une profondeur de champ. Leur valeur lue contient
   des images, qu'aucun JSON ne rend.
 - **En attendant** : `src/runtime/objectFields.ts` les écrit et les relit par leur membre
-  (`STRUCTURED_PASS_SETTINGS`, `passField`), qui les vérifie : un post les remet comme avant en
-  rendant au membre ce qu'il avait lu.
+  (`STRUCTURED_PASS_SETTINGS`, `throughMember`), leur forme vérifiée (`checkShape`), leurs valeurs
+  par le membre : un post les remet comme avant en rendant au membre ce qu'il avait lu. Un test
+  échoue dès que `fields()` en prend un.
 - **À ajouter au moteur** : ces réglages par nom dans `fields()`, écrits et lus sous la forme que
   prennent leurs options (les champs qu'ils nomment), une image par son chemin ou sans elle.
 - **Statut** : ouvert.

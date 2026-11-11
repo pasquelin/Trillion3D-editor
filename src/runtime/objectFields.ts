@@ -1,5 +1,5 @@
 import type { EffectPass, Fields, Light, Material, Mesh } from 'trillion3d'
-import { writeOrNote } from '@shared/guards'
+import { isRecord, writeOrNote } from '@shared/guards'
 import { kept } from '@/helpers/format'
 import { fieldsByName, loadedEngine } from '@/engine/loadEngine'
 import type { EngineValues } from '@/engine/engineSettings'
@@ -118,37 +118,56 @@ function hasSetter(pass: EffectPass, field: string): boolean {
 }
 
 /**
- * How a pass's `field` is read and written, the one way for both: a structured setting through its
- * member (`STRUCTURED_PASS_SETTINGS`), its images and all; any other by name (`fieldsByName`),
- * checked by the rules its members read, a colour read as its linear channels.
+ * Whether a pass's `field` is read and written through its member (`STRUCTURED_PASS_SETTINGS`),
+ * its images and all, rather than by name (`fieldsByName`), checked by the rules its members read,
+ * a colour read as its linear channels: the one way for both, so a post gives back what it wrote.
  */
-function passField(pass: EffectPass, field: string) {
-  if (STRUCTURED_PASS_SETTINGS.has(field) && hasSetter(pass, field))
-    return {
-      read: (): unknown => Reflect.get(pass, field),
-      write: (value: unknown) => void Reflect.set(pass, field, value),
-    }
-  const byName = fieldsByName()
-  return {
-    read: (): unknown => byName.get(pass, field),
-    write: (value: unknown) => byName.set(pass, field, value),
-  }
+function throughMember(pass: EffectPass, field: string): boolean {
+  return STRUCTURED_PASS_SETTINGS.has(field) && hasSetter(pass, field)
 }
 
 /**
- * Writes a post's fields on an effect pass (`passField`): one refused, or no field of the pass, is
- * said and nothing of it written.
+ * Throws unless `value` names only what the structured setting `held` holds — its fields, a list's
+ * entries each theirs, no more entries than it has —: its member spreads what it is given over
+ * what it holds, so a value of another shape would change nothing without a word.
+ */
+function checkShape(held: unknown, value: unknown): void {
+  if (Array.isArray(held)) {
+    if (!Array.isArray(value) || value.length > held.length)
+      throw new Error(`expects a list of at most ${held.length} entries`)
+    value.forEach((entry, at) => checkShape(held[at], entry))
+    return
+  }
+  if (!isRecord(value) || Array.isArray(value) || !isRecord(held))
+    throw new Error('expects an object of its fields')
+  const unknown = Object.keys(value).filter(key => !(key in held))
+  if (unknown.length) throw new Error(`has no ${unknown.join(', ')}`)
+}
+
+/** Writes a structured setting through its member, once its shape is checked (`checkShape`). */
+function writeMember(pass: EffectPass, field: string, value: unknown): void {
+  checkShape(Reflect.get(pass, field), value)
+  Reflect.set(pass, field, value)
+}
+
+/**
+ * Writes a post's fields on an effect pass (`throughMember`): one refused, or no field of the
+ * pass, is said and nothing of it written.
  */
 export function writePassFields(pass: EffectPass, values: Record<string, unknown>): string[] {
   const refused: string[] = []
   for (const [field, value] of Object.entries(values)) {
-    if (value !== null) writeOrNote(() => passField(pass, field).write(value), field, refused)
+    if (value === null) continue
+    const write = throughMember(pass, field)
+      ? () => writeMember(pass, field, value)
+      : () => fieldsByName().set(pass, field, value)
+    writeOrNote(write, field, refused)
   }
   return refused
 }
 
 /** A pass's own values of the fields `fields` names, those it has, read as they are written back
- *  (`passField`). */
+ *  (`throughMember`). */
 export function passValues(
   pass: EffectPass,
   fields: Record<string, unknown>,
@@ -156,7 +175,9 @@ export function passValues(
   const values: Record<string, unknown> = {}
   for (const field of Object.keys(fields)) {
     try {
-      values[field] = passField(pass, field).read()
+      values[field] = throughMember(pass, field)
+        ? Reflect.get(pass, field)
+        : fieldsByName().get(pass, field)
     } catch {
       // A name the pass has not: nothing of it to give back.
     }
