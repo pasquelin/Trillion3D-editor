@@ -148,6 +148,7 @@ function ContentBar() {
         start={start}
         end={end}
         hints={{
+          search: t('content.searchHint'),
           sort: t('content.sortHint'),
           grid: t('content.gridViewHint'),
           list: t('content.listViewHint'),
@@ -156,7 +157,7 @@ function ContentBar() {
         }}
       />
       {/* Last, as in ADS: the chassis follows the actions with its close button. */}
-      <PanelFoldButton panel="explorer" />
+      <PanelFoldButton panel="explorer" folds="folders" absent={t('common.loading')} />
     </>
   )
 }

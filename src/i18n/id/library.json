@@ -8,6 +8,7 @@
     "pickHint": "Pilih ubin untuk melihat fungsinya",
     "startTitle": "Untuk memulai, pilih templat",
     "createHint": "Membuat dokumen dari templat ini, di folder jenisnya, seperti klik ganda pada ubinnya",
+    "searchHint": "Hanya menyimpan template yang nama, deskripsi, famili atau jenisnya memuat setiap kata yang diketik.",
     "dropNeedsActor": "Jatuhkan “{{name}}” pada aktor adegan yang dapat memakainya",
     "dropMissed": "“{{name}}” tidak ditempatkan: adegan berubah, atau tampilan tidak dapat menentukan di mana ia jatuh. Tidak ada yang dibuat: jatuhkan lagi.",
     "families": {

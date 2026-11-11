@@ -43,6 +43,12 @@
     "foldAllHint": "すべてのグループを一度に折りたたみ、パネルの先頭に戻します。",
     "unfoldAll": "すべて展開",
     "unfoldAllHint": "すべてのグループを一度に開き直します。",
+    "foldFoldersHint": "ツリーのフォルダーをすべて一度に折りたたみ、リストの先頭に戻ります",
+    "unfoldFoldersHint": "下位の項目を含むフォルダーをすべて一度に開きます",
+    "foldCategoriesHint": "すべてのカテゴリーを一度に折りたたみ、リストの先頭に戻ります",
+    "unfoldCategoriesHint": "すべてのカテゴリーを一度に開きます",
+    "foldBranchesHint": "下位の項目を持つグループとアクターを一度に折りたたみ、シーンの上位部分だけを表示します",
+    "unfoldBranchesHint": "下位の項目を持つグループとアクターを一度に開きます",
     "fields": {
       "width": "幅（m）",
       "height": "高さ（m）",

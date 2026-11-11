@@ -247,6 +247,7 @@
     "noLevel": "Ouvrez une scène pour voir son contenu.",
     "newFolder": "Nouveau dossier",
     "newFolderHint": "Crée un groupe à la racine de la scène, ou autour de la sélection s’il y en a une, puis ouvre son nom. Un groupe range des acteurs : le déplacer les déplace tous.",
+    "searchHint": "Ne montre que les acteurs dont le nom contient ces lettres, avec les groupes et les acteurs qui les tiennent, ouverts. La scène elle-même ne change pas.",
     "filters": "Filtres",
     "filtersHint": "Ne garde dans l’arbre que certaines sortes d’acteurs, la sélection ou ce qui est masqué, et ajoute après chaque nom sa sorte ou son identifiant. Les parents de ce qui reste sont gardés pour le situer.",
     "filterKindHint": "Montre les acteurs de cette sorte. Plusieurs sortes peuvent être cochées ensemble.",

@@ -198,6 +198,7 @@ function OutlinerTree() {
           { value: 'name', label: t('explorer.sort.name') },
           { value: 'nameDesc', label: t('explorer.sort.nameDesc') },
         ]}
+        hints={{ search: t('outliner.searchHint') }}
         layout="inline"
         growSearch
         display={false}

@@ -43,6 +43,12 @@
     "foldAllHint": "Klappt alle Gruppen auf einmal zu, um an den Anfang des Panels zurückzukehren",
     "unfoldAll": "Alles aufklappen",
     "unfoldAllHint": "Öffnet alle Gruppen auf einmal wieder",
+    "foldFoldersHint": "Klappt alle Ordner des Baums auf einmal zu, um zum Anfang der Liste zurückzukehren",
+    "unfoldFoldersHint": "Öffnet auf einmal alle Ordner wieder, die andere enthalten",
+    "foldCategoriesHint": "Klappt alle Kategorien auf einmal zu, um zum Anfang der Liste zurückzukehren",
+    "unfoldCategoriesHint": "Öffnet alle Kategorien auf einmal wieder",
+    "foldBranchesHint": "Klappt die Gruppen und die Akteure, die andere enthalten, auf einmal zu, um nur den oberen Teil der Szene zu sehen",
+    "unfoldBranchesHint": "Öffnet die Gruppen und die Akteure, die andere enthalten, auf einmal wieder",
     "fields": {
       "width": "Breite (m)",
       "height": "Höhe (m)",

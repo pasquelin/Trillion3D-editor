@@ -230,6 +230,7 @@
       "cancel": "Don’t import this file"
     },
     "sortHint": "Orders the files by name, kind, size or date modified; folders stay first",
+    "searchHint": "Searches the whole project, not just the open folder: keeps only the files whose name holds every word typed. The type filters apply on top.",
     "gridViewHint": "Shows the files as thumbnails, with a preview of the pictures",
     "listViewHint": "Shows the files as a list, one per line",
     "smallerHint": "Smaller thumbnails, to see more files at once",

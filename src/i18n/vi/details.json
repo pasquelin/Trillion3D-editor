@@ -436,6 +436,7 @@
     "unfavouriteHint": "Thuộc tính này sẽ không còn được ngôi sao ở đầu bảng hiển thị",
     "favouritesOnly": "Chỉ yêu thích",
     "favouritesOnlyHint": "Chỉ hiển thị các thuộc tính yêu thích của bạn, mọi phần đều mở; nhấp chuột phải vào một thuộc tính sẽ thêm hoặc gỡ nó",
+    "searchHint": "Chỉ giữ các thuộc tính có tên chứa mọi từ đã gõ, mọi phần đều mở; phần không có thuộc tính nào được tìm thấy sẽ bị ẩn.",
     "favouritesNone": "Không có thuộc tính yêu thích nào ở đây: nhấp chuột phải vào tên một thuộc tính sẽ thêm nó vào yêu thích.",
     "copySection": "Sao chép phần",
     "copySectionHint": "Giữ mọi giá trị của phần này, để dán chúng lên một phần cùng loại, ở đây hoặc trên actor khác",

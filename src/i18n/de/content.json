@@ -230,6 +230,7 @@
       "cancel": "Diese Datei nicht importieren"
     },
     "sortHint": "Sortiert die Dateien nach Name, Art, Größe oder Änderungsdatum; Ordner bleiben vorne",
+    "searchHint": "Durchsucht das ganze Projekt, nicht nur den geöffneten Ordner: Behält nur Dateien, deren Name jedes eingegebene Wort enthält. Die Typfilter gelten zusätzlich.",
     "gridViewHint": "Zeigt die Dateien als Miniaturen, mit Vorschau der Bilder",
     "listViewHint": "Zeigt die Dateien als Liste, eine pro Zeile",
     "smallerHint": "Kleinere Miniaturen, um mehr Dateien auf einmal zu sehen",

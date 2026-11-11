@@ -43,6 +43,12 @@
     "foldAllHint": "Recolhe todos os grupos de uma vez, para voltar ao topo do painel",
     "unfoldAll": "Expandir tudo",
     "unfoldAllHint": "Reabre todos os grupos de uma vez",
+    "foldFoldersHint": "Recolhe de uma vez todas as pastas da árvore, para voltar ao início da lista",
+    "unfoldFoldersHint": "Reabre de uma vez todas as pastas que contêm outras",
+    "foldCategoriesHint": "Recolhe de uma vez todas as categorias, para voltar ao início da lista",
+    "unfoldCategoriesHint": "Reabre de uma vez todas as categorias",
+    "foldBranchesHint": "Recolhe de uma vez os grupos e os atores que contêm outros, para ver só o topo da cena",
+    "unfoldBranchesHint": "Reabre de uma vez os grupos e os atores que contêm outros",
     "fields": {
       "width": "Largura (m)",
       "height": "Altura (m)",

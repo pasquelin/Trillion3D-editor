@@ -1,7 +1,8 @@
 {
   "collection": {
     "search": "Search…",
-    "searchHint": "Filter the collection by name",
+    "searchHint": "Keeps only what holds every word typed, in any order",
+    "categorySearchHint": "Keeps only the rows whose name, description or category holds every word typed; ↑ ↓ move from row to row, Enter takes the lit one.",
     "sort": "Sort",
     "sortHint": "Changes the order the items are listed in",
     "gridView": "Icons",

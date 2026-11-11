@@ -1,7 +1,8 @@
 {
   "collection": {
     "search": "搜索…",
-    "searchHint": "按名称筛选这个集合",
+    "searchHint": "只保留包含所输入每个词的内容，不论顺序",
+    "categorySearchHint": "只保留名称、描述或类别中包含所输入每个词的行；↑ ↓ 在行之间移动，Enter 选择高亮的行。",
     "sort": "排序",
     "sortHint": "更改项目的列出顺序",
     "gridView": "图标",

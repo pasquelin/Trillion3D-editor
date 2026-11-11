@@ -225,6 +225,7 @@ export function CategoryPanel<T>({
           setCategory(selectedValues(next, CATEGORY)[0] ?? null)
         }}
         facets={facets}
+        hints={{ search: t('collection.categorySearchHint') }}
         layout="inline"
         growSearch
         display={false}

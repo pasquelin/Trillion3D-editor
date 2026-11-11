@@ -43,6 +43,12 @@
     "foldAllHint": "모든 그룹을 한 번에 접어 패널 처음으로 돌아갑니다",
     "unfoldAll": "모두 펼치기",
     "unfoldAllHint": "모든 그룹을 한 번에 다시 엽니다",
+    "foldFoldersHint": "트리의 모든 폴더를 한 번에 접어, 목록의 맨 위로 돌아갑니다",
+    "unfoldFoldersHint": "다른 항목을 담은 모든 폴더를 한 번에 다시 펼칩니다",
+    "foldCategoriesHint": "모든 카테고리를 한 번에 접어, 목록의 맨 위로 돌아갑니다",
+    "unfoldCategoriesHint": "모든 카테고리를 한 번에 다시 펼칩니다",
+    "foldBranchesHint": "다른 항목을 담은 그룹과 액터를 한 번에 접어, 씬의 맨 위만 보이게 합니다",
+    "unfoldBranchesHint": "다른 항목을 담은 그룹과 액터를 한 번에 다시 펼칩니다",
     "fields": {
       "width": "너비 (m)",
       "height": "높이 (m)",

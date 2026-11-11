@@ -457,6 +457,8 @@ function StackActions({ path, state }: { path: string; state: PictureStack }) {
       />
       <PanelFoldButton
         panel="layers"
+        folds="groups"
+        absent={t('imageMenu.needs.loading')}
         refusal={foldsAny ? undefined : refusalTip({ refusal: 'nothingFolds', layer: null })}
       />
     </>

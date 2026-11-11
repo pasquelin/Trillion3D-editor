@@ -84,7 +84,7 @@ beforeEach(async () => {
   })
   act(() => {
     setExpandedFolders([])
-    useTreeFolds.setState({ explorer: { stamp: 0, wanted: true, anyExpanded: false } })
+    useTreeFolds.setState({ explorer: { stamp: 0, wanted: true, anyExpanded: false, trees: 0 } })
     viewContent({ folder: 'Audio' })
   })
   await settle()

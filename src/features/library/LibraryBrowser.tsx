@@ -131,6 +131,7 @@ export function LibraryBrowserActions({
   view,
   foldSlot,
 }: Pick<LibraryBrowserProps, 'view' | 'foldSlot'>) {
+  const { t } = useTranslation()
   const search = useStore(view, state => state.search)
   return (
     <>
@@ -138,10 +139,11 @@ export function LibraryBrowserActions({
         scId={foldSlot}
         state={{ ...LIST_ONLY, search }}
         onChange={next => view.setState({ search: next.search })}
+        hints={{ search: t('library.searchHint') }}
         layout="header"
         display={false}
       />
-      <PanelFoldButton panel={foldSlot} />
+      <PanelFoldButton panel={foldSlot} folds="categories" absent={t('common.loading')} />
     </>
   )
 }

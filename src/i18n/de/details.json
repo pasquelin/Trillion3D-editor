@@ -436,6 +436,7 @@
     "unfavouriteHint": "Diese Eigenschaft wird vom Stern am Kopf des Panels nicht mehr angezeigt.",
     "favouritesOnly": "Nur Favoriten",
     "favouritesOnlyHint": "Zeigt nur Ihre Favoriten-Eigenschaften, alle Abschnitte geöffnet; ein Rechtsklick auf eine Eigenschaft fügt sie hinzu oder entfernt sie.",
+    "searchHint": "Behält nur die Eigenschaften, deren Name jedes eingegebene Wort enthält, bei geöffneten Abschnitten; ein Abschnitt ohne gefundene Eigenschaft wird ausgeblendet.",
     "favouritesNone": "Hier keine Favoriten-Eigenschaft: Ein Rechtsklick auf den Namen einer Eigenschaft fügt sie zu den Favoriten hinzu.",
     "copySection": "Abschnitt kopieren",
     "copySectionHint": "Behält alle Werte dieses Abschnitts, um sie in einen Abschnitt derselben Art einzufügen, hier oder bei einem anderen Akteur.",

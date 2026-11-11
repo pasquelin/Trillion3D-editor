@@ -436,6 +436,7 @@
     "unfavouriteHint": "Bu özellik artık panelin başındaki yıldız tarafından gösterilmez",
     "favouritesOnly": "Yalnızca favoriler",
     "favouritesOnlyHint": "Yalnızca favori özelliklerinizi gösterir, tüm bölümler açık; bir özelliğin üzerine sağ tıklamak onu ekler ya da çıkarır",
+    "searchHint": "Adı yazılan her sözcüğü içeren özellikleri tutar, tüm bölümler açık kalır; hiçbir özelliğin bulunmadığı bölüm gizlenir.",
     "favouritesNone": "Burada favori özellik yok: bir özelliğin adına sağ tıklamak onu favorilere ekler.",
     "copySection": "Bölümü kopyala",
     "copySectionHint": "Bu bölümün tüm değerlerini saklar; aynı türden bir bölüme, burada ya da başka bir aktörde yapıştırmak için",

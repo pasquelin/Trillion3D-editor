@@ -436,6 +436,7 @@
     "unfavouriteHint": "Properti ini tidak lagi ditampilkan oleh bintang di atas panel.",
     "favouritesOnly": "Hanya favorit",
     "favouritesOnlyHint": "Hanya menampilkan properti favorit Anda, dengan semua bagian terbuka; klik kanan pada properti akan menambahkannya atau menghapusnya dari favorit.",
+    "searchHint": "Hanya menyimpan properti yang namanya memuat setiap kata yang diketik, semua bagian dibuka; bagian yang tidak menemukan properti disembunyikan.",
     "favouritesNone": "Tidak ada properti favorit di sini: klik kanan pada nama properti untuk menambahkannya ke favorit.",
     "copySection": "Salin bagian",
     "copySectionHint": "Menyimpan semua nilai bagian ini agar bisa ditempelkan ke bagian yang sejenis, di sini atau pada aktor lain.",
