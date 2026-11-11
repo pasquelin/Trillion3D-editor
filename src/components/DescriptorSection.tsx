@@ -37,11 +37,10 @@ type DescriptorRowsProps = Pick<
 >
 
 /**
- * A descriptor's rows alone, for a section that draws them among rows of its own — a pawn part's
- * form, the engine's rows between them. Each row carries the sentence `hintPrefix` + its name
- * explains it with, never its label again.
+ * A descriptor's rows alone, the section's body. Each row carries the sentence `hintPrefix` + its
+ * name explains it with, never its label again.
  */
-export function DescriptorRows({
+function DescriptorRows({
   fields,
   onChange,
   onClear,

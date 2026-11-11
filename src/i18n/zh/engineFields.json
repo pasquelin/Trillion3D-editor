@@ -2385,7 +2385,19 @@
         "armCollision": "当墙或柱子位于角色与相机之间时缩短手臂，使相机不会穿过它们。",
         "armProbeRadius": "手臂为查找障碍物而向相机方向扫过的球体大小：决定相机离墙多远时停止。",
         "armLagSpeed": "相机每秒追上角色的速度：越高越紧贴。10 为柔和的延迟。",
-        "armLagMaxDistance": "相机能落在角色身后的最远距离。0：不限。"
+        "armLagMaxDistance": "相机能落在角色身后的最远距离。0：不限。",
+        "armTargetOffset": "在世界中按 [x, y, z]（米）移动手臂的原点，不随角色转动：例如用于瞄准头顶上方。",
+        "armFollowsLook": "手臂随玩家的视线转动，而不是随承载它的身体转动：摄像机跟随鼠标或摇杆。",
+        "armInheritPitch": "勾选时，手臂随视线上下倾斜。取消勾选时，它保持其摄像机所处的倾斜角度，如同俯视视图。",
+        "armInheritYaw": "手臂的左右转动取自视线或其父级。取消勾选时，它保持朝向 −Z。",
+        "armInheritRoll": "手臂的侧倾取自视线或其父级。取消勾选时，它保持直立。",
+        "armProbeChannel": "手臂的球体寻找障碍物所用的碰撞通道：只有阻挡该通道的对象才会缩短手臂。",
+        "armLag": "手臂的原点落在角色身后，然后再赶上，从而使摄像机的运动更平滑，第一人称中同样如此。",
+        "armRotationLag": "手臂的转动落在其跟随对象的身后，然后再赶上：摄像机平滑转动。",
+        "armRotationLagSpeed": "手臂转动每秒赶上其跟随对象的速度：数值越高，贴得越紧。默认 10。",
+        "armLagSubstepping": "将延迟分解为不超过最大步长的小步计算，使其不受帧率影响，保持一致。",
+        "armLagMaxTimeStep": "延迟小步的最长时长（秒）。越短，延迟越稳定，但计算量稍大。",
+        "armDrawLagMarkers": "在游戏中绘制手臂的枢轴（绿色）、延迟将其固定的位置（黄色），以及两者之间的连线（最大距离固定它时为红色）：用于调整延迟。"
       },
       "vehicle": {
         "kind": "刚体变成的机械：汽车（三个或更多车轮）、摩托车（两个，可自行保持直立）或履带车辆（每侧两个或更多车轮）。每种都从引擎自己的真实机械开始。",
@@ -4966,7 +4978,19 @@
           "armCollision": "摄像机碰撞",
           "armProbeRadius": "探针半径 (m)",
           "armLagSpeed": "摄像机延迟 (/s)",
-          "armLagMaxDistance": "最大延迟 (m)"
+          "armLagMaxDistance": "最大延迟 (m)",
+          "armTargetOffset": "目标偏移（m）",
+          "armFollowsLook": "跟随玩家的旋转",
+          "armInheritPitch": "继承俯仰",
+          "armInheritYaw": "继承偏航",
+          "armInheritRoll": "继承翻滚",
+          "armProbeChannel": "探针通道",
+          "armLag": "摄像机延迟",
+          "armRotationLag": "旋转延迟",
+          "armRotationLagSpeed": "旋转延迟速度（/s）",
+          "armLagSubstepping": "延迟子步进",
+          "armLagMaxTimeStep": "延迟最大步长（s）",
+          "armDrawLagMarkers": "绘制延迟标记"
         },
         "vehicle": {
           "kind": "车辆类型",
@@ -5317,6 +5341,18 @@
             "car": "汽车",
             "motorcycle": "摩托车",
             "tracked": "履带车辆"
+          }
+        },
+        "character": {
+          "armProbeChannel": {
+            "worldStatic": "静态世界",
+            "worldDynamic": "动态世界",
+            "pawn": "角色",
+            "visibility": "可见性",
+            "camera": "相机",
+            "physicsBody": "物理体",
+            "vehicle": "载具",
+            "destructible": "可破坏物"
           }
         }
       },

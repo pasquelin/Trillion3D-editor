@@ -2385,7 +2385,19 @@
         "armCollision": "Memendekkan lengan saat dinding atau tiang berada di antara karakter dan kamera, agar kamera tidak menembusnya.",
         "armProbeRadius": "Ukuran bola yang disapu lengan ke arah kamera untuk mencari rintangan: seberapa jauh dari dinding kamera berhenti.",
         "armLagSpeed": "Seberapa cepat kamera menyusul karakter, per detik: makin tinggi nilainya, makin rapat kamera menempel. 10 memberi ketertinggalan yang lembut.",
-        "armLagMaxDistance": "Jarak terjauh yang boleh ditinggalkan kamera di belakang karakter. 0: tanpa batas."
+        "armLagMaxDistance": "Jarak terjauh yang boleh ditinggalkan kamera di belakang karakter. 0: tanpa batas.",
+        "armTargetOffset": "Memindahkan titik asal lengan di dunia, dalam meter [x, y, z], tanpa berputar bersama karakter: misalnya untuk membidik di atas kepala.",
+        "armFollowsLook": "Lengan berputar mengikuti pandangan pemain, bukan mengikuti tubuh yang membawanya: kamera mengikuti mouse atau stik.",
+        "armInheritPitch": "Dicentang, lengan miring naik-turun mengikuti pandangan. Tidak dicentang, lengan mempertahankan kemiringan kamera tempatnya berdiri, seperti tampilan dari atas.",
+        "armInheritYaw": "Lengan mengambil putaran kiri-kanannya dari pandangan atau objek induknya. Jika tidak dicentang, ia tetap menghadap −Z.",
+        "armInheritRoll": "Lengan mengambil kemiringan sampingnya dari pandangan atau objek induknya. Jika tidak dicentang, ia tetap tegak.",
+        "armProbeChannel": "Kanal tabrakan tempat bola lengan mencari rintangan: hanya objek yang memblokir kanal ini yang memperpendek lengan.",
+        "armLag": "Titik asal lengan tertinggal di belakang karakter lalu menyusul, sehingga gerakan kamera menjadi lebih halus, juga di orang pertama.",
+        "armRotationLag": "Putaran lengan tertinggal di belakang apa yang diikutinya lalu menyusul: kamera berputar dengan halus.",
+        "armRotationLagSpeed": "Seberapa cepat putaran lengan menyusul apa yang diikutinya, per detik: makin tinggi, makin rapat ia menempel. Bawaan 10.",
+        "armLagSubstepping": "Menghitung tundaan dalam langkah kecil yang tidak lebih panjang dari langkah maks., agar tetap sama pada laju bingkai apa pun.",
+        "armLagMaxTimeStep": "Langkah kecil tundaan terpanjang, dalam detik. Makin pendek, makin stabil tundaannya, dengan sedikit tambahan kerja komputasi.",
+        "armDrawLagMarkers": "Menggambar selama permainan poros lengan (hijau), tempat tundaan menahannya (kuning), dan garis di antaranya (merah saat jarak maks. menahannya): untuk menyetel tundaan."
       },
       "vehicle": {
         "kind": "Mesin yang menjadi badan ini: mobil (tiga roda atau lebih), sepeda motor (dua roda, ia tetap tegak sendiri), atau kendaraan rantai (dua roda atau lebih di tiap sisi). Masing-masing mulai dari mesin nyatanya sendiri.",
@@ -4966,7 +4978,19 @@
           "armCollision": "Tabrakan kamera",
           "armProbeRadius": "Ukuran probe (m)",
           "armLagSpeed": "Keterlambatan kamera (/s)",
-          "armLagMaxDistance": "Ketertinggalan maks (m)"
+          "armLagMaxDistance": "Ketertinggalan maks (m)",
+          "armTargetOffset": "Offset target (m)",
+          "armFollowsLook": "Ikuti rotasi pemain",
+          "armInheritPitch": "Warisi pitch",
+          "armInheritYaw": "Warisi yaw",
+          "armInheritRoll": "Warisi roll",
+          "armProbeChannel": "Kanal probe",
+          "armLag": "Tundaan kamera",
+          "armRotationLag": "Tundaan rotasi",
+          "armRotationLagSpeed": "Kecepatan tundaan rotasi (/dtk)",
+          "armLagSubstepping": "Substepping tundaan",
+          "armLagMaxTimeStep": "Langkah maks. tundaan (s)",
+          "armDrawLagMarkers": "Gambar penanda tundaan"
         },
         "vehicle": {
           "kind": "Jenis kendaraan",
@@ -5317,6 +5341,18 @@
             "car": "Mobil",
             "motorcycle": "Sepeda motor",
             "tracked": "Kendaraan rantai"
+          }
+        },
+        "character": {
+          "armProbeChannel": {
+            "worldStatic": "Dunia statis",
+            "worldDynamic": "Dunia dinamis",
+            "pawn": "Karakter",
+            "visibility": "Visibilitas",
+            "camera": "Kamera",
+            "physicsBody": "Badan fisika",
+            "vehicle": "Kendaraan",
+            "destructible": "Dapat dihancurkan"
           }
         }
       },

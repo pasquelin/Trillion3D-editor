@@ -219,8 +219,12 @@ function schemaOf(checker: ts.TypeChecker, type: ts.Type, readonly: boolean): Sc
     : [type]
   if (parts.every(t => t.flags & ts.TypeFlags.BooleanLike)) return { type: 'boolean' }
   if (parts.every(t => t.flags & ts.TypeFlags.NumberLike)) return { type: 'number' }
-  if (parts.length > 1 && parts.every(t => t.isStringLiteral()))
-    return { type: 'string', enum: parts.map(t => (t as ts.StringLiteralType).value) } // narrowed by isStringLiteral
+  // Names, and patterns a project names its own by (a collision channel's `gameTrace${number}`):
+  // the names are a form's choices.
+  const names = parts.filter(t => t.isStringLiteral())
+  const patterns = parts.filter(t => t.flags & ts.TypeFlags.TemplateLiteral)
+  if (names.length > 1 && names.length + patterns.length === parts.length)
+    return { type: 'string', enum: names.map(t => (t as ts.StringLiteralType).value) } // narrowed by isStringLiteral
   if (parts.every(t => t.flags & ts.TypeFlags.String)) return { type: 'string' }
   return null
 }
@@ -285,8 +289,11 @@ function defaultsSchema(defaults: Record<string, unknown>, docs: Record<string, 
     else if (typeof value === 'boolean')
       out[field] = { type: 'boolean', default: value, description }
     else if (typeof value === 'number') out[field] = { type: 'number', default: value, description }
-    else if (typeof value === 'string') out[field] = { type: 'string', default: value, description }
-    else if (Array.isArray(value) && value.every(v => typeof v === 'number'))
+    // A text among the declaration's names keeps them as its choices (`schemaOf`).
+    else if (typeof value === 'string') {
+      const names = docs[field]?.enum
+      out[field] = { type: 'string', ...(names && { enum: names }), default: value, description }
+    } else if (Array.isArray(value) && value.every(v => typeof v === 'number'))
       out[field] = {
         type: 'array',
         items: { type: 'number' },

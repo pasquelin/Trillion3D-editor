@@ -2385,7 +2385,19 @@
         "armCollision": "Encurta o braço quando uma parede ou um poste se interpõe entre o personagem e a câmera, para que ela não a atravesse.",
         "armProbeRadius": "O tamanho da esfera que o braço desliza em direção à câmera para achar obstáculos: a que distância de uma parede a câmera para.",
         "armLagSpeed": "Quão rápido a câmera alcança o personagem, por segundo: quanto maior, mais ela gruda. 10 dá um atraso suave.",
-        "armLagMaxDistance": "A maior distância que a câmera pode ficar para trás do personagem. 0: sem limite."
+        "armLagMaxDistance": "A maior distância que a câmera pode ficar para trás do personagem. 0: sem limite.",
+        "armTargetOffset": "Desloca a origem do braço no mundo, em metros [x, y, z], sem girar com o personagem: para mirar acima da cabeça, por exemplo.",
+        "armFollowsLook": "O braço gira com o olhar do jogador, e não com o corpo que o carrega: a câmera segue o mouse ou o analógico.",
+        "armInheritPitch": "Marcado, o braço sobe e desce com o olhar. Desmarcado, mantém a inclinação em que sua câmera está posicionada, como numa vista de cima.",
+        "armInheritYaw": "O braço herda a rotação para a esquerda e para a direita do olhar ou do seu objeto pai. Desmarcado, continua voltado para −Z.",
+        "armInheritRoll": "O braço herda a inclinação lateral do olhar ou do seu objeto pai. Desmarcado, ele fica na vertical.",
+        "armProbeChannel": "O canal de colisão em que a esfera do braço procura obstáculos: só os objetos que bloqueiam este canal encurtam o braço.",
+        "armLag": "A origem do braço fica para trás do personagem e depois o alcança, o que suaviza os movimentos da câmera, inclusive em primeira pessoa.",
+        "armRotationLag": "A rotação do braço fica para trás do que ele segue e depois o alcança: a câmera gira suavemente.",
+        "armRotationLagSpeed": "Quão rápido a rotação do braço alcança o que segue, por segundo: quanto maior, mais ele fica colado. Padrão 10.",
+        "armLagSubstepping": "Calcula o atraso em pequenos passos de no máximo a duração do passo máx., para que seja o mesmo qualquer que seja a taxa de quadros.",
+        "armLagMaxTimeStep": "A maior duração de um pequeno passo de atraso, em segundos. Quanto menor, mais regular é o atraso, ao custo de um pouco mais de cálculo.",
+        "armDrawLagMarkers": "Desenha durante o jogo o pivô do braço (verde), onde o atraso o segura (amarelo), e a linha entre os dois (vermelha quando a distância máxima o segura): para ajustar o atraso."
       },
       "vehicle": {
         "kind": "A máquina em que o corpo se torna: um carro (três rodas ou mais), uma moto (duas, ela se mantém em pé sozinha) ou um veículo de esteiras (duas rodas ou mais de cada lado). Cada um parte da sua própria máquina real.",
@@ -4966,7 +4978,19 @@
           "armCollision": "Testar colisão",
           "armProbeRadius": "Tamanho da sonda (m)",
           "armLagSpeed": "Velocidade do atraso (/s)",
-          "armLagMaxDistance": "Distância máx. do atraso (m)"
+          "armLagMaxDistance": "Distância máx. do atraso (m)",
+          "armTargetOffset": "Deslocamento do alvo (m)",
+          "armFollowsLook": "Seguir a rotação do jogador",
+          "armInheritPitch": "Herdar a inclinação",
+          "armInheritYaw": "Herdar a guinada",
+          "armInheritRoll": "Herdar a rolagem",
+          "armProbeChannel": "Canal da sonda",
+          "armLag": "Atraso da câmera",
+          "armRotationLag": "Atraso de rotação",
+          "armRotationLagSpeed": "Velocidade do atraso de rotação (/s)",
+          "armLagSubstepping": "Subpassos do atraso",
+          "armLagMaxTimeStep": "Passo máx. do atraso (s)",
+          "armDrawLagMarkers": "Mostrar marcadores de atraso"
         },
         "vehicle": {
           "kind": "Tipo de veículo",
@@ -5317,6 +5341,18 @@
             "car": "Carro",
             "motorcycle": "Moto",
             "tracked": "Veículo de esteiras"
+          }
+        },
+        "character": {
+          "armProbeChannel": {
+            "worldStatic": "Mundo estático",
+            "worldDynamic": "Mundo dinâmico",
+            "pawn": "Personagem",
+            "visibility": "Visibilidade",
+            "camera": "Câmera",
+            "physicsBody": "Corpo físico",
+            "vehicle": "Veículo",
+            "destructible": "Destrutível"
           }
         }
       },
