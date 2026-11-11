@@ -572,6 +572,7 @@
       "sameSize": "Gambar akan tetap berukuran sama: tidak ada yang perlu diubah.",
       "path": "Buat dulu lintasan dengan pena, atau pilih salah satu lintasan.",
       "subpath": "Pena sedang tidak menggambar sub-lintasan.",
+      "anchors": "Select anchor points with the pen first (⌘-click).",
       "pathInside": "Lintasan tidak melingkupi apa pun: dibutuhkan sub-lintasan dengan minimal tiga titik.",
       "pathSegment": "Lintasan tidak memiliki segmen: dibutuhkan minimal dua titik.",
       "slice": "Buat dulu irisan dengan alat Iris, atau pilih salah satu irisan.",

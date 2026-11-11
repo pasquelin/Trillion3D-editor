@@ -1,4 +1,4 @@
-import { BufferImageSource, defaultFilterVert, Filter } from 'pixi.js'
+import { BufferImageSource, defaultFilterVert, Filter, Texture } from 'pixi.js'
 import { amountUniforms, createAdjustFilter, LUMA, mixAmountOf } from './adjustFilter'
 import {
   dialStack,
@@ -178,8 +178,13 @@ function toneGrading(kind: ToneKind): LayerGrading {
       amountUniforms: amountUniforms(),
     },
   })
-  // A filter's `destroy` leaves the sources handed to it, and nothing ever collects this one.
-  filter.once('destroy', () => source.destroy())
+  // A filter's `destroy` leaves the sources handed to it, and nothing ever collects this one. It
+  // tells of it before letting go of its bind groups: the table is unbound first, or Pixi warns of
+  // a texture destroyed while still bound to a shader.
+  filter.once('destroy', () => {
+    filter.resources.uTones = Texture.WHITE.source
+    source.destroy()
+  })
   return graded(filter, kind, params => {
     source.resource = toneTable(kind, params)
     source.update()

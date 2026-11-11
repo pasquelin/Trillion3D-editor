@@ -572,6 +572,7 @@
       "sameSize": "Das Bild behielte dieselbe Größe: Es gibt nichts zu ändern.",
       "path": "Zeichnen Sie zuerst mit dem Zeichenstift einen Pfad, oder wählen Sie einen aus.",
       "subpath": "Der Zeichenstift zeichnet im Moment keinen Unterpfad.",
+      "anchors": "Select anchor points with the pen first (⌘-click).",
       "pathInside": "Der Pfad umschließt nichts: Er braucht einen Unterpfad mit mindestens drei Punkten.",
       "pathSegment": "Der Pfad hat kein Segment: Er braucht mindestens zwei Punkte.",
       "slice": "Zeichnen Sie zuerst mit dem Zerschneiden-Werkzeug einen Slice, oder wählen Sie einen aus.",

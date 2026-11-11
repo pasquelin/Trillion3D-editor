@@ -572,6 +572,7 @@
       "sameSize": "L’image garderait la même taille : il n’y a rien à changer.",
       "path": "Tracez d’abord un chemin avec la plume, ou choisissez un tracé.",
       "subpath": "La plume ne trace aucun sous-tracé en ce moment.",
+      "anchors": "Sélectionnez d’abord des points d’ancrage avec la plume (⌘-clic).",
       "pathInside": "Le tracé n’entoure rien : il lui faut un sous-tracé d’au moins trois points.",
       "pathSegment": "Le tracé n’a pas de segment : il lui faut au moins deux points.",
       "slice": "Tracez d’abord une tranche avec l’outil Découpe, ou choisissez-en une.",
