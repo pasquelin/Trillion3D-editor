@@ -2110,6 +2110,7 @@
       "preload": "“visible” chỉ tải các chi tiết của camera hiện tại; “all” tải ngay toàn bộ vùng phủ của cảnh, tránh phải chờ các chi tiết đến sau. Mặc định là “visible”.",
       "stageProfile": "Đo thời gian GPU và CPU của từng giai đoạn kết xuất, để tìm giai đoạn làm chậm khung hình; các số đo đọc được bằng lập trình. Mặc định là tắt.",
       "diagnosticDetail": "“summary” chỉ cho số liệu tổng quát, ít tốn kém; “trace” phân tích chi tiết từng khung hình, hữu ích để truy một vấn đề cụ thể nhưng tốn hơn. Mặc định là “summary”.",
+      "reference": "Tắt mọi phép xấp xỉ khi kết xuất: một ảnh chụp trở thành trung bình của vài khung hình nguyên vẹn, mỗi khung được dịch đi một phần nhỏ của điểm ảnh. Đây là chuẩn đúng để so sánh một kỹ thuật kết xuất. Mặc định là tắt.",
       "replicaCount": "Số bản sao được khởi tạo của cảnh. Các bản sao dùng chung hình học và vật liệu, nên bộ nhớ không nhân lên như với các vật thể nhân bản. Giá trị có thể là “1”, “4”, “9” hoặc “12”. Mặc định là 1.",
       "clearColor": "Màu hiển thị phía sau cảnh ở những chỗ không có vật thể nào được vẽ, theo dạng thập lục phân RRGGBB, ví dụ 000000 cho đen tuyền. Nó dùng làm nền đồng nhất khi cảnh không có bầu trời. Mặc định là do engine tự chọn."
     },
@@ -4690,6 +4691,7 @@
         "preload": "Chế độ tải trước",
         "stageProfile": "Lập hồ sơ theo giai đoạn",
         "diagnosticDetail": "Mức chẩn đoán",
+        "reference": "Chế độ tham chiếu",
         "replicaCount": "Số bản sao",
         "clearColor": "Màu nền"
       },

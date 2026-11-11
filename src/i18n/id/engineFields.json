@@ -2110,6 +2110,7 @@
       "preload": "“visible” hanya memuat detail kamera saat ini; “all” langsung mengunduh seluruh cakupan adegan, sehingga tidak perlu menunggu detail yang datang kemudian. “visible” secara default.",
       "stageProfile": "Mengukur waktu GPU dan CPU tiap tahap rendering, untuk menemukan tahap yang memperlambat bingkai; hasil pengukurannya dapat dibaca lewat program. Dinonaktifkan secara default.",
       "diagnosticDetail": "“summary” hanya memberikan statistik global yang murah; “trace” menganalisis tiap bingkai secara rinci, berguna untuk melacak masalah tertentu, tetapi lebih mahal. “summary” secara default.",
+      "reference": "Mematikan semua pendekatan rendering: sebuah tangkapan menjadi rata-rata beberapa bingkai utuh, masing-masing digeser sebagian kecil piksel. Ini adalah acuan kebenaran yang dipakai untuk membandingkan sebuah teknik rendering. Dinonaktifkan secara default.",
       "replicaCount": "Jumlah salinan adegan yang di-instance. Salinan berbagi geometri dan material, sehingga memorinya tidak bertambah seperti objek yang diduplikasi. Nilai yang mungkin: “1”, “4”, “9” atau “12”. 1 secara default.",
       "clearColor": "Warna yang tampil di belakang adegan di tempat tidak ada objek yang digambar, dalam format heksadesimal RRGGBB, misalnya 000000 untuk hitam murni. Ini menjadi latar polos saat adegan tidak punya langit. Secara default, mesin yang memilih."
     },
@@ -4690,6 +4691,7 @@
         "preload": "Mode Prapemuatan",
         "stageProfile": "Profil per Tahap",
         "diagnosticDetail": "Tingkat Diagnostik",
+        "reference": "Mode Referensi",
         "replicaCount": "Jumlah Replika",
         "clearColor": "Warna Latar"
       },
