@@ -202,3 +202,27 @@ describe('an empty folder in the list view', () => {
     expect(dataTransfer.dropEffect).toBe('none')
   })
 })
+
+describe('the empty trash in the grid view', () => {
+  // The grid's blank offered a copy over it, and the drop did nothing: it answers as the list's.
+  it('refuses a file of the disk in the refusal’s tone, as the list view does', () => {
+    useContentStore.setState({
+      collection: { ...DEFAULT_COLLECTION_STATE, view: 'grid' },
+      walk: walkInto(FOLDER_WALK_START, TRASH),
+    })
+    onTestFinished(() => void useContentStore.setState({ walk: FOLDER_WALK_START }))
+    render(<FileArea listing={{ ...listing(), folders: [], entries: [] }} />)
+    const dataTransfer = {
+      types: ['Files'],
+      items: [],
+      files: [],
+      dropEffect: 'copy',
+      getData: () => '',
+    }
+
+    expect(fireEvent.dragOver(screen.getByText('La corbeille est vide.'), { dataTransfer })).toBe(
+      false,
+    )
+    expect(dataTransfer.dropEffect).toBe('none')
+  })
+})

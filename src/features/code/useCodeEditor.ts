@@ -1,7 +1,6 @@
 import type { editor, IDisposable } from 'monaco-editor'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { failedSaveLine } from '@/features/shell/Document/closeTab'
-import { markDocumentModified } from '@/features/shell/documents'
 import { compileScript } from '@/runtime/compile'
 import { writeLog } from '@/stores/editor'
 import { fileRevision, projectFs, useProjectStore } from '@/stores/project'
@@ -26,7 +25,7 @@ import { isScriptPath } from '@/model/project'
  */
 export type CodePhase = 'loading' | 'ready' | 'missing' | 'failed'
 
-type Open = { editor: editor.IStandaloneCodeEditor; held: HeldModel; refreshDirty(): void }
+type Open = { editor: editor.IStandaloneCodeEditor; held: HeldModel }
 
 const COMPILE_DELAY = 300
 const MARKER_OWNER = 'trillion3d'
@@ -95,8 +94,7 @@ export function useCodeEditor(host: RefObject<HTMLDivElement | null>, path: stri
         renderWhitespace: 'selection',
       })
       const { model } = held
-      const refreshDirty = () => markDocumentModified('code', path, isDirty(held))
-      open.current = { editor: view, held, refreshDirty }
+      open.current = { editor: view, held }
       let compileTimer = 0
       const save = async () => {
         try {
@@ -120,7 +118,6 @@ export function useCodeEditor(host: RefObject<HTMLDivElement | null>, path: stri
       view.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => void save())
       watching.push(
         model.onDidChangeContent(() => {
-          refreshDirty()
           window.clearTimeout(compileTimer)
           compileTimer = window.setTimeout(
             () => markCompileErrors(monaco, path, model),
@@ -132,7 +129,6 @@ export function useCodeEditor(host: RefObject<HTMLDivElement | null>, path: stri
         { dispose: () => window.clearTimeout(compileTimer) },
       )
       markCompileErrors(monaco, path, model)
-      refreshDirty()
       setPhase('ready')
       reveal()
     }
@@ -178,7 +174,6 @@ export function useCodeEditor(host: RefObject<HTMLDivElement | null>, path: stri
         const text = await readText(projectFs(), path)
         if (!alive || isDirty(current.held)) return
         replaceText(current.held, text)
-        current.refreshDirty()
       } catch {
         // Deleted or moved: the Content Browser closes the tab; the buffer stays until then.
       }

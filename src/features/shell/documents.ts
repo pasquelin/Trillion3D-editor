@@ -11,7 +11,6 @@ import { documentFace } from '@/features/content/kindStyle'
 import { modelImageTitle } from '@/model/modelImage'
 import { assetKindOf, documentExtensionOf, documentStemOf } from '@/model/project'
 import { DOUBLE_CLICK_WINDOW } from '@/hooks/useDeferredPress'
-import { documentIsMarkedModified, forgetModified, noteModified } from '@/stores/documentModified'
 import { basename, projectPathOf, normalizePath } from '@/vfs/types'
 
 /**
@@ -188,9 +187,6 @@ export function setDocumentsApi(next: DockviewApi | null): void {
   bringTabsForwardOnClick()
   tellFront()
   next.onDidActivePanelChange(tellFront)
-  // Every way a tab goes — its cross, its file moved under a new id, a project left — forgets its
-  // mark: a tab reopened later starts clean, as its document does.
-  next.onDidRemovePanel(panel => forgetModified(panel.id))
   for (const run of waiting.splice(0)) run()
 }
 
@@ -382,9 +378,7 @@ function replaceTab(id: string, kind: DocumentKind, given: string): void {
   const front = group.activePanel === panel
   const focused = api.activePanel
   const next = documentId(kind, path)
-  // A tab already there keeps its own mark: its unsaved work is not the one being replaced.
   if (!api.getPanel(next)) {
-    noteModified(next, documentIsMarkedModified(id))
     api.addPanel({
       ...tabOf(kind, path),
       inactive: true,
@@ -457,13 +451,4 @@ export function showOpenDocument(path: string): HeldDocument | null {
   const held = id ? documentOf(id) : null
   if (id && held) showDocumentTab(id)
   return held
-}
-
-/**
- * Whether a document holds unsaved work, said by the space that owns it: the mark the tab draws
- * beside a clean title (`DocumentTab`). A close asks the kind itself (`holdsUnsavedWork`): a tab
- * in the background draws nothing, and its mark can be stale.
- */
-export function markDocumentModified(kind: DocumentKind, path: string, modified: boolean): void {
-  noteModified(documentId(kind, path), modified)
 }

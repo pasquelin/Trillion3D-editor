@@ -6,9 +6,9 @@ import { PENDING_FILES_FILE } from '@shared/domain/project'
 import { actionNamed, registerActions, runAction } from '@/core/actions/registry'
 import { ANIMATION_GRAPH_ACTIONS } from '@/features/animation/actions'
 import { animationGraphDocuments } from '@/features/animation/animationGraphDocuments'
+import { holdsUnsavedWork } from '@/features/shell/Document/closeTab'
 import { documentId, openDocumentIds, setDocumentsApi } from '@/features/shell/documents'
 import { ensureGui } from '@/features/gui/guiFiles'
-import { documentIsMarkedModified, noteModified } from '@/stores/documentModified'
 import { guiEntryOf, isGuiDirty, runGuiCommand, undoGui, useGuis } from '@/stores/gui'
 import { useProjectStore } from '@/stores/project'
 import { caseFoldingFileSystem, memoryFileSystem } from '@/testing/memoryFs-fixtures'
@@ -84,7 +84,6 @@ async function editGraph(path: string): Promise<void> {
   await animationGraphDocuments.ensure(path)
   const held = animationGraphDocuments.held(path).value
   animationGraphDocuments.change(path, { ...held, id: 'edited' })
-  noteModified(documentId('animationGraph', path), true)
 }
 
 const move = (input: Record<string, unknown>) => runAction('files.move', input, 'ui')
@@ -110,7 +109,7 @@ describe('an open document whose file moves', () => {
     expect((await move({ from: GRAPH, to: moved })).ok).toBe(true)
 
     expect(openDocumentIds()).toEqual([documentId('animationGraph', moved)])
-    expect(documentIsMarkedModified(documentId('animationGraph', moved))).toBe(true)
+    expect(holdsUnsavedWork({ kind: 'animationGraph', path: moved })).toBe(true)
     expect(animationGraphDocuments.entryOf(GRAPH)).toBeNull()
     expect(animationGraphDocuments.held(moved).value.id).toBe('edited')
     // Saved where the file now is, and never again where it was.

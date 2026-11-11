@@ -41,6 +41,18 @@ describe('the zoom bar', () => {
       .forEach((button, at) => expect(tipOf(button)).toContain(t(`imageView.${hints[at]}`)))
   })
 
+  // An interface's editor shows a page, not a picture's pixels.
+  it('says what fitting and actual size mean for what the canvas shows, when told', () => {
+    const hints = { fit: 'Cadre la page', actual: 'Un pixel de la page' }
+    render(<ZoomBar scale={1} onZoom={vi.fn()} hints={hints} />)
+    const tips = within(screen.getByRole('toolbar', { name: t('imageView.zoomBar') }))
+      .getAllByRole('button')
+      .map(tipOf)
+
+    expect(tips[1]).toContain(hints.actual)
+    expect(tips[3]).toContain(hints.fit)
+  })
+
   it('takes each of the four steps', () => {
     const { onZoom, toolbar } = bar(1)
 

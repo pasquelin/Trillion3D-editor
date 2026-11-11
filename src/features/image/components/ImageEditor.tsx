@@ -25,7 +25,7 @@ import { addLayerId, removeLayer } from '@/engines/canvas/commands'
 import { DocumentsMessage } from '@/features/shell/Documents/DocumentsMessage'
 import { runCommand } from '@/features/shell/commandRunner'
 import { holdFrontScope } from '@/features/shell/frontVerbs'
-import { markDocumentModified, useFrontPath } from '@/features/shell/documents'
+import { useFrontPath } from '@/features/shell/documents'
 import { isShownIn, panelsStore } from '@/features/shell/panels'
 import { cn } from '@/helpers/cn'
 import { useDocumentVerbs } from '@/hooks/useDocumentKeys'
@@ -34,7 +34,6 @@ import { useCommandKey } from '@/hooks/useShortcutLabel'
 import {
   canvasEntryOf,
   discardLastCanvasStep,
-  isCanvasDirty,
   runCanvasCommand,
   useCanvases,
 } from '@/stores/canvases'
@@ -251,7 +250,6 @@ export function ImageEditor({ path }: { path: string }) {
   const { t } = useTranslation()
   const [failure, setFailure] = useState<Failure | null>(null)
   const held = useCanvases(state => state.entries[path] !== undefined)
-  const dirty = useCanvases(state => isCanvasDirty(state, path))
   // Unreadable, it has nothing to answer: Édition and the picture's keys go back to the page.
   const front = useFrontPath('image') === path && failure === null
 
@@ -283,8 +281,6 @@ export function ImageEditor({ path }: { path: string }) {
       alive = false
     }
   }, [path, held])
-
-  useEffect(() => markDocumentModified('image', path, dirty), [path, dirty])
 
   // Held since — opened reduced by an agent while this said why it could not —, it shows.
   if (held) return <ImageStage path={path} front={front} />

@@ -1,8 +1,6 @@
 import {
-  mdiArrowExpandAll,
   mdiCheckboxMarkedOutline,
   mdiContentCopy,
-  mdiFitToScreenOutline,
   mdiFolderPlusOutline,
   mdiFormatText,
   mdiFormTextbox,
@@ -10,8 +8,6 @@ import {
   mdiGrid,
   mdiImageOutline,
   mdiLockOutline,
-  mdiMagnifyMinusOutline,
-  mdiMagnifyPlusOutline,
   mdiMonitorScreenshot,
   mdiRectangleOutline,
   mdiTimerSandEmpty,
@@ -39,15 +35,7 @@ export const GUI_RESOLUTION_TOOL = 'gui.resolution'
  * Published so the space's dispatch is a `Record` over it: a button added to the bar and left
  * unwired does not compile.
  */
-export type GuiActionId =
-  | 'gui.duplicate'
-  | 'gui.group'
-  | 'gui.delete'
-  | 'gui.lock'
-  | 'gui.zoomIn'
-  | 'gui.zoomOut'
-  | 'gui.fit'
-  | 'gui.actual'
+export type GuiActionId = 'gui.duplicate' | 'gui.group' | 'gui.delete' | 'gui.lock'
 
 /** A `Record` over the closed list, so a fourteenth type does not compile until it has a glyph. */
 const TYPE_ICONS: Record<UiElementType, string> = {
@@ -122,35 +110,6 @@ export const GUI_TOOLS: readonly ToolbarItem[] = [
     icon: mdiLockOutline,
     acts: true,
     separatorBefore: true,
-  },
-  {
-    id: 'gui.zoomIn',
-    labelKey: 'guiTools.zoomIn',
-    descriptionKey: 'guiTools.zoomInHint',
-    icon: mdiMagnifyPlusOutline,
-    acts: true,
-    separatorBefore: true,
-  },
-  {
-    id: 'gui.zoomOut',
-    labelKey: 'guiTools.zoomOut',
-    descriptionKey: 'guiTools.zoomOutHint',
-    icon: mdiMagnifyMinusOutline,
-    acts: true,
-  },
-  {
-    id: 'gui.fit',
-    labelKey: 'guiTools.fit',
-    descriptionKey: 'guiTools.fitHint',
-    icon: mdiFitToScreenOutline,
-    acts: true,
-  },
-  {
-    id: 'gui.actual',
-    labelKey: 'guiTools.actual',
-    descriptionKey: 'guiTools.actualHint',
-    icon: mdiArrowExpandAll,
-    acts: true,
   },
   {
     id: GUI_RESOLUTION_TOOL,
