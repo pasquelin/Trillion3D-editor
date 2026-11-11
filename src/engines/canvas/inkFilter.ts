@@ -41,12 +41,21 @@ export function inkPass(
   })
 }
 
-/** `pass` (`inkPass`) aimed at a flat ink's light: kept for what is drawn again and again. */
+/** What a caption or a shape lays its ink in, each part its own pass: a fill, a stroke. */
+export type InkPart = 'fill' | 'stroke'
+
+/**
+ * `pass` (`inkPass`) aimed at a flat ink's light: kept for what is drawn again and again, its
+ * uniforms written in place — a caption is drawn again at every keystroke.
+ */
 export function aimInk(pass: Filter, light: readonly number[]): void {
   const uniforms = pass.resources.inkUniforms?.uniforms
   if (!uniforms) return
-  uniforms.uFrom = [...light]
-  uniforms.uTo = [...light]
+  for (const name of ['uFrom', 'uTo']) {
+    const held: unknown = uniforms[name]
+    if (!Array.isArray(held)) uniforms[name] = [...light]
+    else for (const [at, value] of light.entries()) held[at] = value
+  }
 }
 
 /**

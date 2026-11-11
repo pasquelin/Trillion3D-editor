@@ -2,6 +2,7 @@
 import '@/testing/setup-fixtures'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { DEFAULT_CANVAS, pixelLayer, type CanvasState } from './canvasState'
+import { DEFAULT_WAND } from './wand'
 
 /**
  * jsdom has no WebGL context, so Pixi is doubled. What is tested here is what the engine
@@ -277,6 +278,18 @@ describe('loading a picture into a layer', () => {
     await flushMicrotasks()
 
     expect(canvasGpu().decoded).toEqual([])
+  })
+
+  // Its saved pixels on their way into its surface, which is blank until they land: read whole,
+  // the picture read that layer blank — as it would one still waiting for its surface.
+  it('refuses a read of the whole picture while saved pixels decode, and reads it once landed', async () => {
+    const { engine } = await mounted()
+    const seen = () => engine.wandRegion(null, { x: 1, y: 1 }, { ...DEFAULT_WAND, sampleAll: true })
+    const pouring = engine.restoreSnapshot({ layerId: 'layer-1', mask: false, data: SAVED })
+
+    expect(seen()).toBe('readBusy')
+    await pouring
+    expect(seen()).not.toBe('readBusy')
   })
 
   // The race, and the loop behind it, are written out at `LayerSurface.fromDocument`.

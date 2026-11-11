@@ -113,7 +113,7 @@ export abstract class CanvasEditing extends CanvasPixels {
     // pixels. The claim below is then made by the drain, which runs before the surface can reload
     // `source`.
     if (!surface) {
-      this.pendingSnapshots.set(key, pixels.data)
+      this.incomingBytes.set(key, { bytes: pixels.data, loading: false })
       return
     }
     // Marked before the await, so a reload of `source` in flight cannot slip in front of it.
@@ -142,7 +142,7 @@ export abstract class CanvasEditing extends CanvasPixels {
    * the transparency the file holds.
    */
   protected async loadPixelsInto(key: string, bytes: Uint8Array<ArrayBuffer>): Promise<void> {
-    this.decodingSnapshots.set(key, bytes)
+    this.incomingBytes.set(key, { bytes, loading: true })
     try {
       // A float picture's pixels are its file's light (`CanvasState.depth`).
       if (this.state?.depth) return await this.loadFloatInto(key, bytes)
@@ -155,8 +155,8 @@ export abstract class CanvasEditing extends CanvasPixels {
       const version = this.drawBitmap(key, bitmap, { clear: true })
       if (version !== null && isPng(bytes)) this.encoded.set(key, { version, data: bytes })
     } finally {
-      // Not another load's, begun since: that one is still on its way.
-      if (this.decodingSnapshots.get(key) === bytes) this.decodingSnapshots.delete(key)
+      // Not other bytes, handed in since: those are still to come.
+      if (this.incomingBytes.get(key)?.bytes === bytes) this.incomingBytes.delete(key)
     }
   }
 
@@ -204,17 +204,19 @@ export abstract class CanvasEditing extends CanvasPixels {
     return null
   }
 
-  /** Pours the saved pixels held for a surface into it, once it exists. */
+  /**
+   * Pours the saved pixels held for a surface into it, once it exists: held until they land
+   * (`loadPixelsInto`), marked on their way.
+   */
   protected drainPendingSnapshot(key: string, surface: LayerSurface): void {
-    const png = this.pendingSnapshots.get(key)
-    if (!png) return
-    this.pendingSnapshots.delete(key)
+    const incoming = this.incomingBytes.get(key)
+    if (!incoming || incoming.loading) return
     // Claimed BEFORE the load, because the guard in `syncLayer` reads it on the very next line:
     // set on success it would always be too late, and the asset would be drawn over these pixels
     // every time. Given back below if the load turns out not to arrive.
     surface.fromDocument = true
     // Nothing is rethrown: this runs inside `reconcile`, which has nowhere to report to.
-    void this.loadPixelsInto(key, png).catch(() => this.fallBackToSource(key, surface))
+    void this.loadPixelsInto(key, incoming.bytes).catch(() => this.fallBackToSource(key, surface))
   }
 
   /**

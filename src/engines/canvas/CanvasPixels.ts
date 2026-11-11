@@ -303,10 +303,11 @@ export abstract class CanvasPixels extends CanvasBrush {
 
   /**
    * What is held for a surface that never arrived, or that something newer replaces: its picture
-   * and its saved pixels both — left, the older would be poured over the newer as it comes.
+   * and its saved pixels both — left, the older would be poured over the newer as it comes. Not
+   * pixels on their way into it, which go once they land (`loadPixelsInto`).
    */
   protected dropPending(key: string): void {
-    this.pendingSnapshots.delete(key)
+    if (this.incomingBytes.get(key)?.loading === false) this.incomingBytes.delete(key)
     const held = this.pendingPictures.get(key)
     if (!held) return
     this.pendingPictures.delete(key)

@@ -1,5 +1,6 @@
 import { ColorMatrixFilter, Container, Graphics, Sprite, type Texture } from 'pixi.js'
-import { layerById } from './canvasState'
+import type { Point } from '../core/geometry'
+import { layerById, WHITE } from './canvasState'
 import { isMaskKey, maskKey, maskWearer } from './compositor'
 import type { LayerSurface, MaskFill } from './canvasEngineSupport1'
 import type { CanvasView } from './viewport'
@@ -67,6 +68,28 @@ export abstract class CanvasMasks extends CanvasStructure {
     this.wrote(target.key)
     this.render()
     return true
+  }
+
+  /**
+   * Moves layer `layerId`'s mask by `by`, whole pixels of its surface, inside that surface: what
+   * keeps a linked mask where it lies on the page while its shape is laid from a corner further out
+   * (`setShapeOutline`), and back on the undo. What comes in past the surface's edge is white, as a
+   * mask is born — shown: the shape grown there shows as Photoshop's endless mask lets it; what
+   * goes out past the far edge, beyond the shape, is lost.
+   */
+  shiftMask(layerId: string, by: Point): void {
+    const key = maskKey(layerId)
+    const mask = this.surfaces.get(key)
+    const renderer = this.app?.renderer
+    if (!renderer || !mask || (by.x === 0 && by.y === 0)) return
+    const { width, height } = mask.texture
+    this.retexture(key, mask, { width, height }, carried => carried.position.set(by.x, by.y))
+    const strips = new Graphics()
+    if (by.x !== 0) strips.rect(by.x > 0 ? 0 : width + by.x, 0, Math.abs(by.x), height)
+    if (by.y !== 0) strips.rect(0, by.y > 0 ? 0 : height + by.y, width, Math.abs(by.y))
+    strips.fill({ color: WHITE })
+    renderer.render({ container: strips, target: mask.texture, clear: false })
+    strips.destroy()
   }
 
   setView(view: CanvasView): void {

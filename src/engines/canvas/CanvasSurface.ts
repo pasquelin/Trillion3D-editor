@@ -121,8 +121,7 @@ export abstract class CanvasSurface extends CanvasEditing {
 
   private disposeCanvasState(): void {
     this.pendingMaskFills.clear()
-    this.pendingSnapshots.clear()
-    this.decodingSnapshots.clear()
+    this.incomingBytes.clear()
     for (const { picture } of this.pendingPictures.values()) picture.destroy(true)
     this.pendingPictures.clear()
     this.drawings.clear()
@@ -131,7 +130,8 @@ export abstract class CanvasSurface extends CanvasEditing {
     this.disposeStrokes()
     this.straightening.destroy()
     this.linearizing.destroy()
-    for (const pass of this.inks.splice(0)) pass.destroy()
+    for (const pass of Object.values(this.inks)) pass.destroy()
+    this.inks = {}
     // Its sprites draw surfaces, which are not theirs to free.
     this.cutting?.holder.destroy({ children: true, texture: false, textureSource: false })
     this.cutting = null

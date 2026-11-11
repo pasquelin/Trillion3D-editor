@@ -1,6 +1,6 @@
 import { Geometry, Mesh, type RenderTexture, Shader, Texture, type Renderer } from 'pixi.js'
 import { TextureSpares } from './textureSpares'
-import { unbind } from './unbind'
+import { drawAimed, unbind } from './unbind'
 
 /**
  * What runs the canvas's own GPU passes on one renderer — the layer styles' (`stylePasses.ts`) and
@@ -158,10 +158,14 @@ export class MeshPasses<Name extends string> {
       for (const [key, value] of Object.entries(input.uniforms ?? {})) at[key] = value
       at.uInputSize = [target.width, target.height, 1 / target.width, 1 / target.height]
     }
-    for (const key of textures) resources[key] = (input.textures[key] ?? Texture.WHITE).source
     mesh.scale.set(target.width, target.height)
-    this.renderer.render({ container: mesh, target, clear: true })
-    unbind(shader, textures)
+    drawAimed(
+      () => {
+        for (const key of textures) resources[key] = (input.textures[key] ?? Texture.WHITE).source
+      },
+      () => this.renderer.render({ container: mesh, target, clear: true }),
+      () => unbind(shader, textures),
+    )
   }
 
   dispose(): void {

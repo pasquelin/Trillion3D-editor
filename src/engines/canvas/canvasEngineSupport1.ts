@@ -247,6 +247,9 @@ export type LayerSurface = {
  */
 export type HeldPicture = { picture: RenderTexture; claimed: boolean }
 
+/** A surface's saved pixels not in it yet: waiting for it, or `loading` on their way into it. */
+export type IncomingBytes = { bytes: Uint8Array<ArrayBuffer>; loading: boolean }
+
 /** The small pictures of one layer: its pixels and its mask, each when it has one. */
 export type LayerThumbnails = { pixels?: string; mask?: string }
 
@@ -271,9 +274,7 @@ export function greyOf(color: number): number {
 
 /**
  * What `color` paints on `surface` in bytes: itself on the pixels, its grey on a mask (`greyOf`), a
- * coverage, which no light is. A float picture's pixels take their light in floats instead
- * (`Ink.light`, `inkPass`): a byte a channel, as Pixi's fills carry colours, the darkest swatches,
- * under 1/255 once linear, drew black.
+ * coverage, which no light is. A float picture's pixels take their light from `pixelInk`.
  */
 export function inkOn(surface: PaintSurface, color: number): number {
   return surface === 'mask' ? greyOf(color) : color
@@ -301,7 +302,7 @@ export function laidOn(target: BrushTarget, color: number | null, background: nu
   if (ink === null) return { color: WHITE, blend: 'erase', light: null }
   const blend = blendOf(target)
   if (target.paints === 'pixels') return pixelInk(ink, target.linear, blend)
-  return { color: inkOn(target.paints, ink), blend, light: null }
+  return { color: greyOf(ink), blend, light: null }
 }
 
 /**
@@ -353,7 +354,7 @@ export type BrushTarget = {
   keepsAlpha: boolean
   /**
    * Whether `surface` holds light rather than bytes in sRGB — a float picture's pixels, never its
-   * mask: a colour is laid on it in linear light (`inkOn`).
+   * mask: a colour is laid on it in linear light (`pixelInk`).
    */
   linear: boolean
 }
