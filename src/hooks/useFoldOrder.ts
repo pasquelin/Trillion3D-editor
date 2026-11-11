@@ -3,20 +3,22 @@ import { useTreeFolds, type TreeFoldPanel } from '@/stores/treeFolds'
 import { useLatest } from './useLatest'
 
 /**
- * Answers the title row's fold button for a panel: each new order calls `apply` with the targets
- * as they stand NOW and whether every one should open. An order issued before this panel mounted
- * is not replayed, and a change of `targets` or `apply` alone never re-applies the last order.
+ * A tree's side of its panel's title-row fold button (`PanelFoldButton`): it says whether any
+ * branch it draws is open (`anyExpanded`), which the button's word follows, and each new order calls
+ * `apply` with whether every branch should open, `apply` as it stands NOW. An order issued before
+ * this panel mounted is not replayed, and a change of `apply` alone never re-applies the last order.
  */
-export function useFoldOrder<T>(
+export function useFoldOrder(
   panel: TreeFoldPanel,
-  targets: T,
-  apply: (targets: T, wanted: boolean) => void,
+  anyExpanded: boolean,
+  apply: (wanted: boolean) => void,
 ): void {
+  useEffect(() => useTreeFolds.getState().note(panel, anyExpanded), [panel, anyExpanded])
   const order = useTreeFolds(state => state[panel])
   const initialStamp = useRef(order.stamp)
-  const latest = useLatest({ targets, apply })
+  const latest = useLatest(apply)
   useEffect(() => {
     if (initialStamp.current === order.stamp) return
-    latest.current.apply(latest.current.targets, order.wanted)
+    latest.current(order.wanted)
   }, [order.stamp, order.wanted, latest])
 }

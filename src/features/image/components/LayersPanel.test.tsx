@@ -50,7 +50,6 @@ function rowOf(name: string): HTMLElement {
 const names = () =>
   screen.getAllByRole('treeitem').map(row => within(row).getAllByText(/./)[0]?.textContent)
 
-/** A row of the open menu, by its words. */
 /** The list and its title row, as the panel draws them: the row's Fold all folds the list. */
 const PanelWithTitleRow = () => (
   <>
@@ -59,6 +58,7 @@ const PanelWithTitleRow = () => (
   </>
 )
 
+/** A row of the open menu, by its words. */
 const menuRow = (label: string) =>
   within(screen.getByRole('menu')).getByText(label).closest('button')
 

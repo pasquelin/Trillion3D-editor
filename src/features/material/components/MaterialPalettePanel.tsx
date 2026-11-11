@@ -1,12 +1,9 @@
 import { mdiPaletteOutline } from '@mdi/js'
 import { useCallback, useMemo, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  CategoryFoldButton,
-  CategoryPanel,
-  type CategorySection,
-} from '@/components/CategoryPanel/CategoryPanel'
+import { CategoryPanel, type CategorySection } from '@/components/CategoryPanel/CategoryPanel'
 import { EmptyState } from '@/components/EmptyState'
+import { PanelFoldButton } from '@/components/TreeFoldButton'
 import { useMaterialNodeTable } from '@/engine/materialNodes'
 import { useFrontPath } from '@/features/shell/documents'
 import { HINT_LEFT } from '@/helpers/tooltip'
@@ -38,7 +35,7 @@ function usePaletteKinds(path: string | null): readonly string[] | null {
 
 /** The Palette's title row. */
 export function MaterialPaletteActions() {
-  return <CategoryFoldButton panel="palette" />
+  return <PanelFoldButton panel="palette" />
 }
 
 /**

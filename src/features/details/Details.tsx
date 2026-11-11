@@ -189,5 +189,5 @@ export function DetailsActions() {
   const askAllSections = () => {
     if (panel !== null) useSectionFolds.getState().askAllSections(panel)
   }
-  return <TreeFoldButton expanded={foldable} onFold={askAllSections} onUnfold={askAllSections} />
+  return <TreeFoldButton expanded={foldable} onClick={askAllSections} />
 }

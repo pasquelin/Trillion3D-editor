@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { walkEntries, walkFiles } from './types'
+import { walkEntries, walkFiles, type FileEntry } from './types'
 
 describe('a walk of the project while a folder moves', () => {
   // A move is a copy, then the old folder taken away: a walk that had found it, listing it next,
@@ -52,6 +52,21 @@ describe('a walk of the project while a folder moves', () => {
 
     expect(walked.map(entry => entry.path)).toEqual(['Models', 'Models/crate.glb'])
     await expect(walkEntries(fs, 'Models/Hero')).rejects.toThrow('A file is there')
+  })
+
+  // Spread into one call, a listing that large was past what its arguments hold: a RangeError.
+  it('walks a folder of two hundred thousand files', async () => {
+    const files = memoryFileSystem()
+    const many: FileEntry[] = Array.from({ length: 200_000 }, (_, at) => ({
+      path: `Frames/${at}.png`,
+      name: `${at}.png`,
+      kind: 'file',
+      size: 0,
+      modified: 0,
+    }))
+    const fs = { ...files, list: async (dir: string) => (dir === 'Frames' ? many : []) }
+
+    expect(await walkEntries(fs, 'Frames')).toHaveLength(200_000)
   })
 
   it('fails on anything else a listing says', async () => {

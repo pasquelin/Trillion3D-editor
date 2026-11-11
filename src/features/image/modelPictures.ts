@@ -1,10 +1,4 @@
 import {
-  besidePath,
-  imageBytesOf,
-  readImageFacts,
-  type ImageFacts,
-} from '@/features/character/modelSource'
-import {
   editSource,
   inSourceTurn,
   notCompiledWhy,
@@ -13,16 +7,22 @@ import {
 } from '@/features/character/sourceFile'
 import { i18n } from '@/i18n/i18n'
 import {
+  besideModel,
   isPaintedKind,
+  kindRefusal,
   kindWords,
   modelImageOf,
+  modelImagePath,
   type ModelImageRef,
+  type ModelImageRefusal,
   type PaintedKind,
 } from '@/model/modelImage'
 import {
   gltfImage,
   gltfImages,
+  heldImage,
   imageMime,
+  unwritable,
   withGltfImage,
   type GltfImage,
   type ImagePlace,
@@ -31,7 +31,7 @@ import { isGltfPath, openGltf, type GltfFile } from '@/runtime/gltfContainer'
 import { writeLog } from '@/stores/editor'
 import { projectFs } from '@/stores/project'
 import { ownBytes } from '@shared/bytes'
-import { asStored } from './pictureSize'
+import { asStored, storedSizeOf } from './pictureSize'
 
 /**
  * The images a glTF model carries, as the image editor opens and saves them
@@ -78,8 +78,8 @@ type ModelImageEntry = {
   uses: GltfImage['uses']
   /** The document image.open opens it by, image.save writing it back into the model. */
   path: string
-  /** Why the image editor cannot paint it; null when it can. */
-  refusal: ImageFacts['refusal']
+  /** Why the image editor cannot paint it, by kind and in words; null when it can. */
+  refusal: { kind: ModelImageRefusal; reason: string } | null
 }
 
 const STORED: Record<ImagePlace['kind'], ModelImageEntry['stored']> = {
@@ -101,27 +101,80 @@ export async function modelFileOf(model: string): Promise<string> {
   return source
 }
 
+/** A file a `.gltf` names beside it, by its address, as a project path; refused out of the project. */
+function besidePath(model: string, uri: string): string {
+  const path = besideModel(model, uri)
+  if (!path) throw new Error(`${model} names ${uri}, outside the project`)
+  return path
+}
+
+/**
+ * The bytes of an image of `model` as the model holds them: the file's own, or the picture beside
+ * a `.gltf` it names. Not copied — they may be a view into the model's binary —: a header or a kind
+ * is read off them, and what is opened is a copy (`readModelPicture`). Refused, saying why, when
+ * they cannot be read.
+ */
+async function imageBytesOf(
+  model: string,
+  file: GltfFile,
+  { place }: GltfImage,
+): Promise<Uint8Array> {
+  const read =
+    place.kind === 'file'
+      ? await projectFs().read(besidePath(model, place.uri))
+      : heldImage(file, place)
+  if (!read) throw new Error(`${model}: ${unwritable(file, place) ?? 'the image cannot be read'}`)
+  return read
+}
+
+/**
+ * What `model.listImages` says of image `image` of the glTF file `model`, off its bytes as the model
+ * holds them — none when they cannot be read: a data address or a view that does not read, a
+ * picture beside it gone, no project to read it in. A picture beside a `.gltf` whose kind nothing
+ * names is told by its own first bytes. Its size is a fact before it is opened — the image editor
+ * holds pictures up to 2048 a side, and opens a larger one reduced, asked —, as its pixels are
+ * stored (`storedSizeOf`), never turned by an EXIF orientation: as the model maps it, and the editor
+ * opens it (`readModelPicture`).
+ */
+async function imageEntry(
+  model: string,
+  file: GltfFile,
+  image: GltfImage,
+): Promise<ModelImageEntry> {
+  const { place } = image
+  const bytes = await imageBytesOf(model, file, image).catch(() => null)
+  const beside = place.kind === 'file' ? besideModel(model, place.uri) : null
+  const mime = imageMime(image, bytes)
+  const size = bytes && storedSizeOf(bytes)
+  const held =
+    place.kind === 'file' && !beside
+      ? 'it names a file outside the project'
+      : unwritable(file, place)
+  const kind = kindRefusal(mime)
+  return {
+    index: image.index,
+    name: image.name,
+    mime,
+    bytes: bytes?.byteLength ?? 0,
+    width: size?.width ?? null,
+    height: size?.height ?? null,
+    stored: STORED[place.kind],
+    file: beside,
+    uses: image.uses,
+    path: modelImagePath(model, image.index, mime),
+    refusal:
+      held !== null
+        ? { kind: 'unwritable', reason: held }
+        : kind
+          ? { kind, reason: kindWords(mime) }
+          : null,
+  }
+}
+
 /** Every image of the glTF file `model`, read out of it: its header, none of it copied. */
 export async function listModelImages(model: string): Promise<ModelImageEntry[]> {
   const file = await openedModel(model)
-  return Promise.all(
-    gltfImages(file).map(async image => {
-      const { bytes, mime, beside, path, refusal, size } = await readImageFacts(model, file, image)
-      return {
-        index: image.index,
-        name: image.name,
-        mime,
-        bytes: bytes?.byteLength ?? 0,
-        width: size?.width ?? null,
-        height: size?.height ?? null,
-        stored: STORED[image.place.kind],
-        file: beside,
-        uses: image.uses,
-        path,
-        refusal,
-      }
-    }),
-  )
+  return Promise.all(gltfImages(file).map(image => imageEntry(model, file, image)))
 }
 
 /** The model and image a path names, refused when it names none. */
