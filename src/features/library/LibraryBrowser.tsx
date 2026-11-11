@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore, type StoreApi } from 'zustand'
 import { Button } from '@/components/Button'
-import { CategoryFoldButton } from '@/components/CategoryPanel/CategoryPanel'
+import { PanelFoldButton } from '@/components/TreeFoldButton'
 import { CollectionBar } from '@/components/CollectionBar/CollectionBar'
 import type { CreatableKind } from '@/features/document/creatable'
 import { LIST_ONLY } from '@/helpers/collectionState'
@@ -141,7 +141,7 @@ export function LibraryBrowserActions({
         layout="header"
         display={false}
       />
-      <CategoryFoldButton panel={foldSlot} />
+      <PanelFoldButton panel={foldSlot} />
     </>
   )
 }
