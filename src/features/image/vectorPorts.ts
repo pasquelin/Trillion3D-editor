@@ -1,6 +1,7 @@
 import type { PathPort, SlicePort } from '@/engines/canvas/CanvasEngine'
 import type { Rect, Subpath } from '@/engines/canvas/canvasState'
 import {
+  maskShiftPort,
   setEntry,
   setShapeOutline,
   type EntryField,
@@ -60,14 +61,20 @@ function entryPort<F extends EntryField, Drawn>(
  * starts from. Read at each call, as `structurePort` reads it: an undo may reach an engine built
  * since.
  */
-export const maskShifter = (path: () => string): MaskShiftPort => ({
-  gesture: newId(),
-  shift: (state, layerId, move) => {
+export const maskShifter = (path: () => string): MaskShiftPort =>
+  maskShiftPort(newId(), (state, layerId, move) => {
     const host = canvasHost(path())
-    host?.stepTo(state)
-    host?.shiftMask(layerId, move)
-  },
-})
+    if (!host) return
+    // A step of its own for the card's budget, as `structurePort.hold` makes one — not the
+    // command's `hold`, which would keep a drag's steps from merging.
+    const release = host.holdStep()
+    try {
+      host.stepTo(state)
+      host.shiftMask(layerId, move)
+    } finally {
+      release()
+    }
+  })
 
 /**
  * What the pen may do to the vector paths of one picture (`entryPort`), and to a shape layer's

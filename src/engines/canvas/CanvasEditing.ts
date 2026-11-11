@@ -6,8 +6,13 @@ import { type CanvasSelection, type SelectionShape } from './canvasSelection'
 import { type SelectionMode } from './selectionOps'
 import type { WandOptions } from './wand'
 import type { GradientStyle } from './gradient'
-import { maskKey } from './compositor'
-import type { LayerSurface, PaintSurface, LayerPixels } from './canvasEngineSupport1'
+import { isMaskKey, maskKey, maskWearer } from './compositor'
+import type {
+  AwaitingPixels,
+  LayerSurface,
+  PaintSurface,
+  LayerPixels,
+} from './canvasEngineSupport1'
 import { copyOf } from './canvasEngineSupport2'
 import { CanvasPixels } from './CanvasPixels'
 import { decodeOffThread } from './floatWorker'
@@ -167,33 +172,54 @@ export abstract class CanvasEditing extends CanvasPixels {
    * `run` done on surface `key`'s pixels: at once when they are in — the surface built, none of its
    * saved pixels on their way —, else once they are, after what was asked of them before
    * (`drainAwaited`): done before they land, it was covered by them. `owner`, the history entry
-   * asking, is handed to `run` — null once that entry has left the history (`releaseSteps`).
+   * asking, is handed to `run` — null once that entry has left the history (`releaseSteps`). What
+   * waits, returned: null when done at once.
    */
   protected afterPixels(
     key: string,
     run: (owner: string | null) => void,
     owner: string | null = null,
-  ): void {
+  ): AwaitingPixels | null {
     const waiting = this.awaitingPixels.get(key)
-    if (!waiting && this.pixelsIn(key)) return run(owner)
+    if (!waiting && this.pixelsIn(key)) {
+      run(owner)
+      return null
+    }
     const asked = { run, owner }
     if (waiting) waiting.push(asked)
     else this.awaitingPixels.set(key, [asked])
+    return asked
+  }
+
+  /** Last, the stage whole: what waited for a surface born in it (`afterPixels`). */
+  protected reconcile(): void {
+    super.reconcile()
+    this.drainAwaited()
   }
 
   /**
    * What waited for the pixels of each surface they are in now, done in the order asked — where
-   * pixels land: their saved ones decoded, the stage reconciled. Whether anything was.
+   * pixels land: their saved ones decoded, the stage reconciled. What waited for a surface whose
+   * layer, or mask, has left the stack goes with it: one born again under its key — the mask given
+   * back, another given — is not the one it was asked of. Whether anything was done.
    */
   protected drainAwaited(): boolean {
     let ran = false
     for (const [key, waiting] of this.awaitingPixels) {
-      if (!this.pixelsIn(key)) continue
+      const gone = !this.inStack(key)
+      if (!gone && !this.pixelsIn(key)) continue
       this.awaitingPixels.delete(key)
+      if (gone) continue
       for (const { run, owner } of waiting) run(owner)
       ran = true
     }
     return ran
+  }
+
+  /** Whether the stack holds surface `key`'s layer — and, for a mask's, the mask. */
+  private inStack(key: string): boolean {
+    const layer = this.state && layerById(this.state, isMaskKey(key) ? maskWearer(key) : key)
+    return isMaskKey(key) ? Boolean(layer?.mask) : Boolean(layer)
   }
 
   /** Whether surface `key`'s pixels are in: the surface built, none of its saved ones on their way. */

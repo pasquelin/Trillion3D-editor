@@ -7,9 +7,9 @@ import {
   type Texture,
 } from 'pixi.js'
 import type { Point } from '../core/geometry'
-import { layerById, type Rect, WHITE } from './canvasState'
+import { layerById, WHITE } from './canvasState'
 import { isMaskKey, maskKey, maskWearer } from './compositor'
-import type { LayerSurface, MaskFill } from './canvasEngineSupport1'
+import type { AwaitingPixels, LayerSurface, MaskFill } from './canvasEngineSupport1'
 import type { CanvasView } from './viewport'
 import { matrixOf } from './CanvasDocument'
 import { CanvasStructure } from './CanvasStructure'
@@ -24,6 +24,9 @@ import type { MaskShift } from './commands'
 export abstract class CanvasMasks extends CanvasStructure {
   /** The view of the active layer's mask alone, over the picture, while the view asks for it. */
   private maskAlone: Container | null = null
+
+  /** The move each mask's last waiting request is, followed by the drag's later moves in place. */
+  private readonly movesWaiting = new WeakMap<AwaitingPixels, MaskShift>()
 
   /**
    * Fills a layer's mask whole or with a region: the pixel half of giving a layer its mask, run
@@ -81,15 +84,23 @@ export abstract class CanvasMasks extends CanvasStructure {
    * Lays layer `layerId`'s mask as the history entry `owner` found it, moved from `from` to `to`,
    * whole pixels of its surface: what keeps a linked mask where it lies on the page while its shape
    * is laid from a corner further out (`setShapeOutline`), and back on the undo — `to` nought. The
-   * entry keeps the mask as it found it, the first time (`keepInStep`): each move lays that copy
+   * entry keeps the mask as it found it, the first time (`keptBy`): each move lays that copy
    * again, what a move pushed past the far edge included, and the undo lays it unmoved. What comes
    * in past the near edge is white, as a mask is born — shown: the shape grown there shows as
-   * Photoshop's endless mask lets it. Done once the mask's pixels are in (`afterPixels`).
+   * Photoshop's endless mask lets it. Done once the mask's pixels are in (`afterPixels`): the moves
+   * of a drag made meanwhile are one, followed to where the last one goes.
    */
   shiftMask(layerId: string, { owner, from, to }: MaskShift): void {
-    if (from.x === to.x && from.y === to.y) return
     const key = maskKey(layerId)
-    this.afterPixels(key, live => this.moveMask(key, live, from, to), owner)
+    const last = this.awaitingPixels.get(key)?.at(-1)
+    const waiting = last && this.movesWaiting.get(last)
+    if (waiting?.owner === owner) {
+      waiting.to = to
+      return
+    }
+    const move = { owner, from, to }
+    const asked = this.afterPixels(key, live => this.moveMask(key, live, move), owner)
+    if (asked) this.movesWaiting.set(asked, move)
   }
 
   /**
@@ -98,13 +109,11 @@ export abstract class CanvasMasks extends CanvasStructure {
    * lost: no entry to keep it for any more (`releaseSteps`), or its copy let go past the card's
    * budget — kept again from a moved mask, its undo would lay that.
    */
-  private moveMask(key: string, owner: string | null, from: Point, to: Point): void {
+  private moveMask(key: string, owner: string | null, { from, to }: MaskShift): void {
     const mask = this.surfaces.get(key)
     const renderer = this.app?.renderer
     if (!mask || !renderer) return
-    if (owner !== null && from.x === 0 && from.y === 0 && !this.keptBy(owner, key))
-      this.keepInStep([key], owner)
-    const found = owner === null ? null : this.keptBy(owner, key)
+    const found = owner === null ? null : this.keptBy(owner, key, from.x === 0 && from.y === 0)
     if (found) this.layMask(renderer, mask, found, to)
     else {
       const copy = copyOf(renderer, mask.texture)
@@ -114,16 +123,21 @@ export abstract class CanvasMasks extends CanvasStructure {
     this.wrote(key)
   }
 
-  /** `picture` laid into `mask` at `at`, the strips it leaves white. */
+  /** `picture` laid into `mask` at `at`, the strips it leaves white: one render. */
   private layMask(renderer: Renderer, mask: LayerSurface, picture: Texture, at: Point): void {
-    pour(renderer, picture, mask.texture, carried => carried.position.set(at.x, at.y))
     const { width, height } = mask.texture
-    const strips: Rect[] = []
-    if (at.x !== 0)
-      strips.push({ x: at.x > 0 ? 0 : width + at.x, y: 0, width: Math.abs(at.x), height })
-    if (at.y !== 0)
-      strips.push({ x: 0, y: at.y > 0 ? 0 : height + at.y, width, height: Math.abs(at.y) })
-    if (strips.length > 0) this.fill(mask, WHITE, strips)
+    const strips = this.fillSheet.clear()
+    if (at.x !== 0) strips.rect(at.x > 0 ? 0 : width + at.x, 0, Math.abs(at.x), height)
+    if (at.y !== 0) strips.rect(0, at.y > 0 ? 0 : height + at.y, width, Math.abs(at.y))
+    strips.fill({ color: WHITE })
+    const carried = new Sprite(picture)
+    carried.position.set(at.x, at.y)
+    const laid = new Container()
+    laid.addChild(carried, strips)
+    renderer.render({ container: laid, target: mask.texture, clear: true })
+    laid.removeChildren()
+    laid.destroy()
+    carried.destroy({ texture: false, textureSource: false })
   }
 
   setView(view: CanvasView): void {
@@ -166,8 +180,6 @@ export abstract class CanvasMasks extends CanvasStructure {
     // After the tree: restacking the world takes every child off, the view of the mask included.
     // Drawn by whoever reconciled.
     this.showMaskAlone()
-    // Last, the stage whole: what waited for a surface born in it.
-    this.drainAwaited()
   }
 
   /**
