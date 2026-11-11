@@ -157,4 +157,18 @@ describe('the fields a post writes on a pass', () => {
     ])
     expect(glow.intensity).toBe(before)
   })
+
+  // A structured setting goes through its member both ways: what it held comes back whole.
+  it('puts a structured setting back as it was once a post leaves it', () => {
+    const { world } = image()
+    const glow = testEngine.effect.bloom()
+    world.effects.add(glow)
+    const before = glow.convolution.intensity
+    const post = createPost(testEngine, world)
+
+    expect(post.apply({ bloom: { convolution: { intensity: before + 1 } } })).toEqual([])
+    expect(glow.convolution.intensity).toBe(before + 1)
+    post.apply({})
+    expect(glow.convolution.intensity).toBe(before)
+  })
 })

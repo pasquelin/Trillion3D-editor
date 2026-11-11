@@ -243,6 +243,14 @@ describe('the fields of an effect pass', () => {
     expect(typeof Reflect.get(bloom, 'changed')).toBe('function')
   })
 
+  // Not listed by name yet: written through its member, which takes the fields it names.
+  it('writes a structured setting through its member', () => {
+    const bloom = testEngine.effect.bloom()
+    expect(writePassFields(bloom, { convolution: { intensity: 2 } })).toEqual([])
+    expect(bloom.convolution.intensity).toBe(2)
+    expect(writePassFields(bloom, { matteBox: [] })).toHaveLength(1)
+  })
+
   // Held to the rules its members read: a refused value leaves the pass as it was.
   it('refuses what the pass refuses, and writes nothing of it', () => {
     const bloom = testEngine.effect.bloom()

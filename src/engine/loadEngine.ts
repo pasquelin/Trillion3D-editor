@@ -73,8 +73,8 @@ export function loadedEngine(): Engine {
 
 /**
  * The engine's fields by name, loaded with it: how a field a form, a file or an agent names is
- * written on a material, a light or a mesh — checked, a colour set in place, refused by name
- * before anything is written.
+ * written on a material, a light, a mesh or an effect pass — checked, a colour set in place,
+ * refused by name before anything is written.
  */
 export function fieldsByName(): Fields {
   if (!loaded) throw new Error('The engine is not loaded: its fields by name are not either')

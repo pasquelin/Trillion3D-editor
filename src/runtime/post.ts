@@ -1,7 +1,7 @@
 import type { Post } from '@game'
 import type { Bloom, DepthOfField, EffectPass, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import type { JsonValue, PostSettings } from '@/model/level'
+import type { PostSettings } from '@/model/level'
 import { writeOrNote } from '@shared/guards'
 import type { AssetSource } from './build'
 import { wearBlendable, type WornBlendable } from './materialFiles'
@@ -38,11 +38,11 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
   }
   const bloom = () => world.effects.passes.find(isBloom) ?? null
   /** The bloom fields a post wrote, each with the value it had before. */
-  let bloomRest: Record<string, JsonValue> = {}
+  let bloomRest: Record<string, unknown> = {}
   let lens: DepthOfField | null = null
   /** The same for the depth of field pass, kept from one post to the next: a new pass on every
    *  step of a slider would pop the blur out while it is made. */
-  let lensRest: Record<string, JsonValue> = {}
+  let lensRest: Record<string, unknown> = {}
 
   const reset = () => {
     world.exposure = rest.exposure

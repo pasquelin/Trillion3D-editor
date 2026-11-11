@@ -266,6 +266,19 @@ l'éditeur compris ; l'historique est dans git.
   jusqu'à ce que l'ajout ait rejoint, comme `47396316b6` le fait pour un maillage.
 - **Statut** : en cours.
 
+## Réglages structurés d'un effet par nom
+
+- **Constat** : `fields()` prend les réglages simples d'un effet (`Bloom`, `DepthOfField`,
+  `MotionBlur`, `Outline`), mais pas ses réglages structurés : les niveaux, la convolution et le
+  masque de saleté d'un bloom, le pare-soleil d'une profondeur de champ. Leur valeur lue contient
+  des images, qu'aucun JSON ne rend.
+- **En attendant** : `src/runtime/objectFields.ts` les écrit et les relit par leur membre
+  (`STRUCTURED_PASS_SETTINGS`, `passField`), qui les vérifie : un post les remet comme avant en
+  rendant au membre ce qu'il avait lu.
+- **À ajouter au moteur** : ces réglages par nom dans `fields()`, écrits et lus sous la forme que
+  prennent leurs options (les champs qu'ils nomment), une image par son chemin ou sans elle.
+- **Statut** : ouvert.
+
 ## Réglages du monde par nom : aucun monde de test
 
 - **Constat** : `fields().settings` et `fields().physics` refusent tout monde que `createWorld` n'a
