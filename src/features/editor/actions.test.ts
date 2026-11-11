@@ -34,7 +34,12 @@ import {
   showLevelDocument,
   useLevelStore,
 } from '@/stores/level'
-import { documentsCentre } from '@/testing/documentsCentre-fixtures'
+import {
+  documentsCentre,
+  LEVEL_AND_MATERIAL,
+  MATERIAL,
+  SCENE,
+} from '@/testing/documentsCentre-fixtures'
 import { paintedPicture } from '@/testing/picture-fixtures'
 import {
   OTHER_SCENE,
@@ -63,17 +68,6 @@ vi.mock('@/features/code/codeModels', async importOriginal => ({
   codeFileIsDirty: (path: string) => editedTexts.has(path),
   discardCodeFile: (path: string) => discardCodeFile(path),
 }))
-
-const SCENE = 'Scenes/Main.scene.json'
-const MATERIAL = 'Materials/Plain.mtlx'
-
-/** A live centre, its tabs bare elements: the level's tab with a material opened in front of it. */
-function centre(): DockviewApi {
-  const dock = documentsCentre()
-  openDocument('level', SCENE)
-  openDocument('material', MATERIAL)
-  return dock
-}
 
 const asAgent = (name: string, input: unknown) => runAction(name, input, 'mcp')
 const front = () => useFrontDocument.getState().id
@@ -111,7 +105,7 @@ let dock: DockviewApi
 
 beforeEach(() => {
   useEditorStore.setState({ mode: 'select' })
-  dock = centre()
+  dock = documentsCentre(LEVEL_AND_MATERIAL)
 })
 
 describe('a mode of the level’s viewport', () => {

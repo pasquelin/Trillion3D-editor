@@ -27,11 +27,28 @@ describe('keyedRuns', () => {
     expect(runs.has('a')).toBe(false)
   })
 
+  it('holds several keys for one task, each counted with the others under way on it', async () => {
+    const runs = keyedRuns()
+    const first = heldTask()
+    const second = heldTask()
+    const one = runs.during(['a', 'b'], first.task)
+    const two = runs.during('b', second.task)
+    expect([runs.has('a'), runs.has('b')]).toEqual([true, true])
+
+    first.land()
+    await one
+    expect([runs.has('a'), runs.has('b')]).toEqual([false, true])
+
+    second.land()
+    await two
+    expect(runs.has('b')).toBe(false)
+  })
+
   it('lets a key go when its task fails, and says the failure', async () => {
     const runs = keyedRuns()
-    await expect(runs.during('a', () => Promise.reject(new Error('disk full')))).rejects.toThrow(
-      'disk full',
-    )
-    expect(runs.has('a')).toBe(false)
+    await expect(
+      runs.during(['a', 'b'], () => Promise.reject(new Error('disk full'))),
+    ).rejects.toThrow('disk full')
+    expect([runs.has('a'), runs.has('b')]).toEqual([false, false])
   })
 })

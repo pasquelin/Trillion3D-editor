@@ -558,7 +558,7 @@ const landingRule =
       layer,
       paintRefusal(state, layer, surface === 'mask') ??
         (heightOnly && surface === 'mask' ? 'filterMask' : null) ??
-        (tones && state.depth && surface === 'pixels' ? 'filterFloat' : null),
+        (tones && holdsLight(state) && surface === 'pixels' ? 'filterFloat' : null),
     )
 
 /** Where `filter` may land: as its operation in the Filter menu says (`filterOperation`). */
@@ -582,7 +582,8 @@ function repeatRefusal(held: Held): Refused | LayerRefusal | null {
 }
 
 /** A flat export in bytes — PNG, JPEG, WebP, PSD: never of a float picture, cut at 1 there. */
-const bytesRefusal = ({ state }: Held): LayerRefusal | null => (state.depth ? 'floatExport' : null)
+const bytesRefusal = ({ state }: Held): LayerRefusal | null =>
+  holdsLight(state) ? 'floatExport' : null
 
 /** `image.flatten`: anything but the one plain layer it would leave. */
 function flattenRefusal(state: Pick<CanvasState, 'layers'>): LayerRefusal | null {
@@ -664,7 +665,7 @@ const flatBytesRefusal = (held: Held): Refused | LayerRefusal | null =>
  * floats —, composed as the screen shows them (`composedRule`).
  */
 const modelRefusal = (held: Held): Refused | LayerRefusal | null =>
-  (held.state.depth ? 'floatAi' : null) ?? composedRefusal(held)
+  (holdsLight(held.state) ? 'floatAi' : null) ?? composedRefusal(held)
 
 /** Whether an upscale has room to add pixels: none once the picture is at the largest side. */
 const upscaleRefusal = ({ width, height }: Size): LayerRefusal | null =>
@@ -682,7 +683,7 @@ const aiEditing = (
  */
 function layerSentRefusal({ layer, path, state }: Held): Refused | LayerRefusal | null {
   if (!layer || !holdsPixels(layer)) return naming(layer, layer ? 'sendNoPixels' : 'noLayer')
-  if (state.depth) return 'floatAi'
+  if (holdsLight(state)) return 'floatAi'
   return ruled(gradeRefusal([layer], gradesPixelsAt(path)), [layer])
 }
 
@@ -802,7 +803,7 @@ const PICTURE_OPERATIONS = {
   addToneAdjustment: {
     action: 'image.addAdjustment',
     rule: ({ state, layer }) =>
-      naming(layer, addAdjustmentRefusal(layer) ?? (state.depth ? 'floatGrade' : null)),
+      naming(layer, addAdjustmentRefusal(layer) ?? (holdsLight(state) ? 'floatGrade' : null)),
   },
   removeAdjustment: {
     action: 'image.removeAdjustment',

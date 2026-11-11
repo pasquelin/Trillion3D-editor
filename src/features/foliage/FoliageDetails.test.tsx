@@ -19,7 +19,7 @@ import type { Level } from '@/model/level'
 import { addWorldLayer } from '@/model/worldEdits'
 import { reliefLayer } from '@/shared/domain/world'
 import { openLevel, useLevelStore } from '@/stores/level'
-import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
+import { act, fireEvent, render, screen, tips } from '@/testing/library-fixtures'
 import {
   foliageBlockingVolume,
   foliageType,
@@ -359,11 +359,9 @@ describe('a blocking volume', () => {
 
   it('explains its falloff as what stays in the box, not as what a volume thins', () => {
     blocked(emptyLevel('Main'))
-    const tips = [...document.querySelectorAll('[data-tooltip-content]')].map(
-      element => element.getAttribute('data-tooltip-content') ?? '',
-    )
-    expect(tips.some(tip => tip.includes(i18n.t('foliage.blockingFalloffHint')))).toBe(true)
-    expect(tips.some(tip => tip.includes(i18n.t('foliage.useFalloffCurveHint')))).toBe(false)
+    const drawn = tips()
+    expect(drawn.some(tip => tip?.includes(i18n.t('foliage.blockingFalloffHint')))).toBe(true)
+    expect(drawn.some(tip => tip?.includes(i18n.t('foliage.useFalloffCurveHint')))).toBe(false)
   })
 })
 
@@ -417,10 +415,7 @@ describe('a grass type', () => {
 
   it('tells that 0 grows grass up to its reach, where a painted type is never cut', () => {
     grassWith({})
-    const tips = [...document.querySelectorAll('[data-tooltip-content]')].map(element =>
-      element.getAttribute('data-tooltip-content'),
-    )
-    expect(tips).toContain(i18n.t('foliage.grassCullDistanceHint'))
+    expect(tips()).toContain(i18n.t('foliage.grassCullDistanceHint'))
   })
 })
 

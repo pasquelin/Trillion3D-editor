@@ -20,7 +20,6 @@ import { ChoiceRow, ColorRow, NumberRow } from '@/features/details/fields'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { MAX_PICTURE_SIDE } from '../imageFiles'
-import { holdsLight } from '../layerRules'
 import { useFrontPicture, usePictureStack } from './frontPicture'
 import { IntensityRow } from './IntensityRow'
 import { TextParagraphSection } from './TextParagraphSection'
@@ -59,7 +58,7 @@ export function TextPanel() {
 
   return (
     <div className={PANEL_SCROLL}>
-      <CharacterSection path={path} layer={armed} light={holdsLight(state)} />
+      <CharacterSection path={path} layer={armed} />
       {/* Words on a path run on one line along it: they have no box, and wrap nowhere. */}
       {armed.along ? (
         <TextAlongSection path={path} layer={armed} along={armed.along} />
@@ -111,17 +110,9 @@ function TextAlongSection({
 
 /**
  * What a letter is drawn with: its face, its body, its leading, its tracking and its ink — on a
- * float picture (`light`), how far past white its light goes too.
+ * float picture, how far past white its light goes too (`IntensityRow`).
  */
-function CharacterSection({
-  path,
-  layer,
-  light,
-}: {
-  path: string
-  layer: TextLayer
-  light: boolean
-}) {
+function CharacterSection({ path, layer }: { path: string; layer: TextLayer }) {
   const { t } = useTranslation()
   const set = (fields: Record<string, unknown>) =>
     act('image.setText', { path, layerId: layer.id, ...fields }, 'ui')
@@ -177,13 +168,12 @@ function CharacterSection({
         scId="text.colour"
         onChange={color => set({ color })}
       />
-      {light && (
-        <IntensityRow
-          value={layer.intensity}
-          scId="text.intensity"
-          onChange={intensity => set({ intensity })}
-        />
-      )}
+      <IntensityRow
+        path={path}
+        value={layer.intensity}
+        scId="text.intensity"
+        onChange={intensity => set({ intensity })}
+      />
     </PropertySection>
   )
 }

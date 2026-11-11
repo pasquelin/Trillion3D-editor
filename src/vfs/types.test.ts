@@ -37,6 +37,23 @@ describe('a walk of the project while a folder moves', () => {
     await expect(walkEntries(fs, 'Models/Hero')).rejects.toThrow('No folder')
   })
 
+  // A folder moved away and a file written under its name: listed, its handle says it is a file.
+  it('leaves out a folder a file stands in for before its listing, the folder asked for kept strict', async () => {
+    const files = memoryFileSystem({ 'Models/Hero/robot.glb': 'glb', 'Models/crate.glb': 'crate' })
+    const fs = {
+      ...files,
+      list: async (dir: string) => {
+        if (dir === 'Models/Hero') throw new DOMException('A file is there', 'TypeMismatchError')
+        return files.list(dir)
+      },
+    }
+
+    const walked = await walkEntries(fs)
+
+    expect(walked.map(entry => entry.path)).toEqual(['Models', 'Models/crate.glb'])
+    await expect(walkEntries(fs, 'Models/Hero')).rejects.toThrow('A file is there')
+  })
+
   it('fails on anything else a listing says', async () => {
     const files = memoryFileSystem({ 'Models/Hero/robot.glb': 'glb' })
     const fs = {

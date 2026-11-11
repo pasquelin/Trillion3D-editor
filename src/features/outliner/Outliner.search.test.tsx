@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { fireEvent, render, screen } from '@/testing/library-fixtures'
+import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import type { Actor } from '@/model/level'
-import { openLevel } from '@/stores/level'
+import { openLevel, selectActors } from '@/stores/level'
+import { useTreeFolds } from '@/stores/treeFolds'
 import { Outliner } from './Outliner'
 import { DEFAULT_OUTLINER_VIEW, useOutlinerView } from './outlinerView'
 
@@ -60,6 +61,36 @@ describe('the Outliner’s search', () => {
 
     expect(rows()).toEqual(['Scène', 'Props'])
     search('cra')
+    expect(rows()).toEqual(['Scène', 'Props', 'Crate'])
+  })
+
+  // The title row's fold button reads and sets what the tree draws, a search's folds included.
+  it('collapses all it opened, as Collapse all is asked', () => {
+    render(<Outliner />)
+    search('crat')
+
+    act(() => useTreeFolds.getState().ask('scene'))
+
+    expect(rows()).toEqual(['Scène'])
+  })
+
+  it('tells the fold button a branch it opened is open', () => {
+    render(<Outliner />)
+    act(() => useTreeFolds.getState().ask('scene'))
+    expect(useTreeFolds.getState().scene.anyExpanded).toBe(false)
+
+    search('crat')
+
+    expect(useTreeFolds.getState().scene.anyExpanded).toBe(true)
+  })
+
+  it('opens a branch it opened and was folded, to show the actor picked', () => {
+    render(<Outliner />)
+    search('crat')
+    fold('Props')
+
+    act(() => selectActors(['crate']))
+
     expect(rows()).toEqual(['Scène', 'Props', 'Crate'])
   })
 })

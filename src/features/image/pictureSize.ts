@@ -4,17 +4,27 @@ import type { Size } from '@/engines/core/geometry'
 /**
  * A picture's size read off its header, without decoding a pixel: an 8K photo decoded only to
  * learn it is too large to open would ask for a quarter of a gigabyte first. As the browser
- * decodes it — a JPEG turned as its EXIF says; a model's image, normalised as it enters the editor
- * (`asStored`), says no turn. PNG, JPEG and WebP — what a game's pictures are —, and KTX2, which a
- * glTF compresses for the graphics card; null for any other, or a header this cannot read.
+ * decodes it: a JPEG turned as its EXIF says (`storedSizeOf` reads it as stored). PNG, JPEG and
+ * WebP — what a game's pictures are —, and KTX2, which a glTF compresses for the graphics card;
+ * null for any other, or a header this cannot read.
  */
-export function pictureSizeOf(bytes: Uint8Array): Size | null {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+export const pictureSizeOf = (bytes: Uint8Array): Size | null => headerSize(bytes, jpegSize)
+
+/**
+ * A picture's size as its pixels are stored (`pictureSizeOf`), a JPEG's sides never swapped by its
+ * EXIF: as a glTF model maps its texture, and the image editor opens it (`asStored`).
+ */
+export const storedSizeOf = (bytes: Uint8Array): Size | null =>
+  headerSize(bytes, view => jpegHead(view).size)
+
+/** The size `bytes`' header says, a JPEG's read by `jpeg`. */
+function headerSize(bytes: Uint8Array, jpeg: (view: DataView) => Size | null): Size | null {
+  const view = viewOf(bytes)
   switch (pictureKindOf(bytes)) {
     case PICTURE_MIMES.png:
       return view.byteLength >= 24 ? sized(view.getUint32(16), view.getUint32(20)) : null
     case PICTURE_MIMES.jpeg:
-      return jpegSize(view)
+      return jpeg(view)
     case PICTURE_MIMES.webp:
       return webpSize(view)
     case PICTURE_MIMES.ktx2:
@@ -25,18 +35,23 @@ export function pictureSizeOf(bytes: Uint8Array): Size | null {
 }
 
 /**
- * `bytes`, a copy the caller owns, as their pixels are stored: a JPEG whose EXIF turns or mirrors
- * it has its orientation set back to 1, in place — the browser turns it as it decodes, even asked
- * not to (`imageOrientation: 'none'`, Chrome 156), while a glTF model's texture is mapped as stored
- * (the engine's compiler never turns it); any other picture is left as it is.
+ * `bytes` as their pixels are stored: a JPEG whose EXIF turns or mirrors it, copied with its
+ * orientation set back to 1 — the browser turns it as it decodes, even asked not to
+ * (`imageOrientation: 'none'`, Chrome 156), while a glTF model's texture is mapped as stored (the
+ * engine's compiler never turns it); any other picture as it is. Never written in place: the bytes
+ * may be a model's own, or a file's as read.
  */
-export function asStored<T extends Uint8Array>(bytes: T): T {
+export function asStored(bytes: Uint8Array): Uint8Array {
   if (pictureKindOf(bytes) !== PICTURE_MIMES.jpeg) return bytes
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  const { orientation } = jpegHead(view)
-  if (orientation && orientation.value !== 1) view.setUint16(orientation.at, 1, orientation.little)
-  return bytes
+  const { orientation } = jpegHead(viewOf(bytes))
+  if (!orientation || orientation.value === 1) return bytes
+  const copy = new Uint8Array(bytes)
+  new DataView(copy.buffer).setUint16(orientation.at, 1, orientation.little)
+  return copy
 }
+
+const viewOf = (bytes: Uint8Array): DataView =>
+  new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
 
 /** A size worth answering: a header that says zero leaves the decoder to tell. */
 const sized = (width: number, height: number): Size | null =>

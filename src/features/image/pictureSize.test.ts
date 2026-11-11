@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { encodePng } from '@shared/domain/png'
 import { exifSegment, withSegment } from './exif-fixtures'
-import { asStored, pictureSizeOf } from './pictureSize'
+import { asStored, pictureSizeOf, storedSizeOf } from './pictureSize'
 
 /**
  * The first bytes of real files, 300 × 17, written by ImageMagick and cwebp: a JPEG up to the end
@@ -37,9 +37,7 @@ describe('a picture’s size read off its header', () => {
     const exif = new Uint8Array(604)
     exif.set([0xff, 0xe1, 0x02, 0x5a])
 
-    const shifted = new Uint8Array([...jpeg.subarray(0, 2), ...exif, ...jpeg.subarray(2)])
-
-    expect(pictureSizeOf(shifted)).toEqual({ width: 300, height: 17 })
+    expect(pictureSizeOf(withSegment(jpeg, exif))).toEqual({ width: 300, height: 17 })
   })
 
   // The browser decodes a JPEG turned as its EXIF says: a phone's portrait, stored 4032 × 3024
@@ -58,6 +56,7 @@ describe('a picture’s size read off its header', () => {
       )
 
       expect(pictureSizeOf(turned)).toEqual(size)
+      expect(storedSizeOf(turned)).toEqual({ width: 300, height: 17 })
       expect(pictureSizeOf(asStored(turned))).toEqual({ width: 300, height: 17 })
     },
   )
@@ -68,16 +67,16 @@ describe('a picture’s size read off its header', () => {
     { orientation: 6, little: true },
     { orientation: 3, little: false },
   ])(
-    'gives a JPEG under orientation $orientation as stored, its tag alone set back to 1 in place',
+    'gives a JPEG under orientation $orientation as stored, its tag alone set back to 1 in a copy',
     ({ orientation, little }) => {
       const jpeg = bytesOf(HEADERS.baselineJpeg ?? '')
       const turned = withSegment(jpeg, exifSegment(orientation, little))
 
       const stored = asStored(turned)
 
-      // The caller's own copy, never copied again: a model's image entering the editor is one.
-      expect(stored).toBe(turned)
       expect(stored).toEqual(withSegment(jpeg, exifSegment(1, little)))
+      // The bytes given may be a model's own, or a file's as read: never written.
+      expect(turned).toEqual(withSegment(jpeg, exifSegment(orientation, little)))
     },
   )
 

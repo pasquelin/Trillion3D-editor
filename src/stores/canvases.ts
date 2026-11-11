@@ -50,7 +50,18 @@ type CanvasEntry = {
    * named it.
    */
   flatName: string | null
+  /** What its model said of it when it is a model's image (`ModelRead`), else null. */
+  model: ModelRead | null
 }
+
+/**
+ * What a model's image held for painting was last read or saved as (`imageFiles.ts`): the picture
+ * beside a `.gltf` that keeps it, when one does — a write of it from outside reads the image again,
+ * as a write of the model does —, and the digest of its bytes: a write of the model that leaves them
+ * as they were (a material saved) does not read it again over its undo steps. It follows the entry
+ * when its file moves.
+ */
+export type ModelRead = { beside: string | null; digest: string }
 
 type CanvasesState = { entries: Record<string, CanvasEntry> }
 
@@ -82,13 +93,18 @@ let readings = 0
 /**
  * A picture as its file was just read: a fresh history, clean — unsaved when `unsaved`, held as
  * its file is not —, its pixels waiting for an engine, under a generation of its own, so a tab
- * already open on it rebuilds its engine; its one layer named `flatName` by that reading.
+ * already open on it rebuilds its engine; its one layer named `flatName` by that reading, and what
+ * its model said of it (`model`) when it is a model's image.
  */
 export function holdCanvas(
   path: string,
   state: CanvasState,
   pixels: readonly LayerPixels[],
-  { unsaved = false, flatName = null }: { unsaved?: boolean; flatName?: string | null } = {},
+  {
+    unsaved = false,
+    flatName = null,
+    model = null,
+  }: { unsaved?: boolean; flatName?: string | null; model?: ModelRead | null } = {},
 ): void {
   readings += 1
   fieldGestures.delete(path)
@@ -100,6 +116,7 @@ export function holdCanvas(
     generation: readings,
     ready: false,
     flatName,
+    model,
   })
 }
 
@@ -294,9 +311,21 @@ export function markCanvasReady(generation: number): void {
   if (path) patchEntry(path, entry => ({ ...entry, ready: true, pixels: [] }))
 }
 
-/** The file now holds the picture as it stood at `mark`: dirty is measured from there. */
-export function markCanvasSaved(path: string, mark: Command<CanvasState> | null): void {
-  patchEntry(path, entry => ({ ...entry, savedMark: mark }))
+/**
+ * The file now holds the picture as it stood at `mark`: dirty is measured from there. A save into
+ * its model says what the model holds now (`model`); a save that made it a picture of its own, null;
+ * left out, it stays.
+ */
+export function markCanvasSaved(
+  path: string,
+  mark: Command<CanvasState> | null,
+  model?: ModelRead | null,
+): void {
+  patchEntry(path, entry => ({
+    ...entry,
+    savedMark: mark,
+    model: model === undefined ? entry.model : model,
+  }))
 }
 
 /** Let go: the file is read again the next time it is opened. */
@@ -307,7 +336,8 @@ export function forgetCanvas(path: string): void {
 
 /**
  * What is held of `from` — stack, history, whether it is modified, the engine bound to its
- * generation and the name its reading gave its layer — taken to `to`, its file having moved.
+ * generation, the name its reading gave its layer and what its model said of it — taken to `to`,
+ * its file having moved.
  */
 export function moveCanvas(from: string, to: string): void {
   const entry = get().entries[from]

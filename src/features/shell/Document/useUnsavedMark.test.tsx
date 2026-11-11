@@ -6,25 +6,21 @@ import { emptyLevel } from '@/model/factory'
 import { closeLevel, editLevel, openLevel } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { act, renderHook } from '@/testing/library-fixtures'
-import { documentsCentre } from '@/testing/documentsCentre-fixtures'
+import { documentsCentre, SCENE } from '@/testing/documentsCentre-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import { documentId, openDocument, setDocumentsApi } from '../documents'
+import { documentId, setDocumentsApi } from '../documents'
 import { useUnsavedMark } from './useUnsavedMark'
 
-const SCENE = 'Scenes/Main.scene.json'
 const GRAPH = 'Animations/character.anim.json'
-
-/** A live centre where no document's view ever mounts, as behind: the level's tab, a graph's. */
-function centre(): void {
-  documentsCentre()
-  openDocument('level', SCENE)
-  openDocument('animationGraph', GRAPH)
-}
 
 beforeEach(() => {
   const graph = JSON.stringify(animationGraphPreset('character'))
   useProjectStore.setState({ fs: memoryFileSystem({ [GRAPH]: graph }), roles: {} })
-  centre()
+  // Where no document's view ever mounts, as behind: the level's tab, a graph's.
+  documentsCentre([
+    ['level', SCENE],
+    ['animationGraph', GRAPH],
+  ])
 })
 
 afterEach(() => {
