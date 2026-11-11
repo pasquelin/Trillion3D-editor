@@ -21,6 +21,7 @@ import {
   type LayerLocks,
   type LayerStyleKind,
   type LayerStyles,
+  type Rect,
   type ShapeLayer,
   type Subpath,
   type TextLayer,
@@ -28,8 +29,8 @@ import {
 } from './canvasState'
 import { collapseLayers, restructure } from './commandsStructure'
 import { applyTo, invert, layerMatrix, placementOf, vectorBy } from './layerSpace'
-import { outlineOf } from './shapeGeometry'
-import { contourBounds, contoursOf, mapSubpaths } from './vectorPath'
+import { outlineOf, pathBox } from './shapeGeometry'
+import { mapSubpaths } from './vectorPath'
 
 /** The history id of the step that added layer `id` — what tells a caption just opened apart. */
 export const addLayerId = (id: string): string => commandId('layer:add', [id])
@@ -293,47 +294,91 @@ export function setLayerShape(
 }
 
 /**
+ * The engine's half of a shape laid from another corner under a linked mask: the mask's pixels
+ * moved by `by`, whole pixels, on the engine brought to `state` first — the stack the step starts
+ * from, which a redo or a jump reaches before the store hands it over.
+ */
+export type MaskShiftPort = (state: CanvasState, layerId: string, by: Point) => void
+
+/**
  * A shape layer's outline set anchor by anchor, given in the document's pixels (`outlineOf` reads
  * it so): written in the layer's own space — a live shape becoming a path shape, as Photoshop's
- * does once its anchors move (`outlined`). One id for a drag's steps.
+ * does once its anchors move (`outlined`). One id for a drag's steps, which merge: each apply and
+ * each revert moves a linked mask by what the layer's own space moved from the state it is handed
+ * (`maskShiftOf`), so the merged step's first revert and last apply hold it on the shape too.
  */
-export const setShapeOutline = (id: string, outline: readonly Subpath[]): Command<CanvasState> =>
-  remap(`layer:outline:${id}`, id, (layer, state) =>
+export function setShapeOutline(
+  id: string,
+  outline: readonly Subpath[],
+  shiftMask?: MaskShiftPort,
+): Command<CanvasState> {
+  const laid = remap(`layer:outline:${id}`, id, (layer, state) =>
     layer.kind === 'shape' ? outlined(state, layer, outline) : layer,
   )
+  const followed = (state: CanvasState, next: CanvasState): CanvasState => {
+    const by = maskShiftOf(state, next, id)
+    if (by) shiftMask?.(state, id, by)
+    return next
+  }
+  return {
+    id: laid.id,
+    apply: state => followed(state, laid.apply(state)),
+    revert: state => followed(state, laid.revert(state)),
+  }
+}
 
 /**
  * `layer` with `outline` (document pixels) as its path, laid from its box's corner again, with room
- * for its stroke, as a path made a shape is: an anchor pulled past that corner would fall off its
- * surface. The layer's place takes up the shift, so nothing moves on the page — but for a linked
- * mask, placed by that same place while its pixels stay: it would slide off the shape, so the
- * outline keeps the layer's own corner then, as Photoshop leaves a shape's mask where it is.
+ * for its stroke, as a path made a shape is (`pathBox`): an anchor pulled past that corner would
+ * fall off its surface. The layer's place takes up the shift, so nothing moves on the page.
  */
 function outlined(state: CanvasState, layer: ShapeLayer, outline: readonly Subpath[]): ShapeLayer {
   const back = invert(placementOf(state, layer))
   // Crushed onto a line, the layer has no space to write the outline in.
   if (!back) return layer
   const local = mapSubpaths(outline, point => applyTo(back, point))
-  const bounds = contourBounds(contoursOf(local))
-  const margin = Math.max(1, layer.stroke?.width ?? 0)
-  const far = bounds
-    ? { x: bounds.x + bounds.width + margin, y: bounds.y + bounds.height + margin }
-    : { x: 0, y: 0 }
-  const corner =
-    bounds && !layer.mask?.linked ? { x: bounds.x - margin, y: bounds.y - margin } : { x: 0, y: 0 }
+  const laid = pathBox(local, layer.stroke?.width ?? 0, layer.mask?.linked ? outward : undefined)
+  const corner = laid?.corner ?? { x: 0, y: 0 }
   const shift = vectorBy(layerMatrix(layer.transform, state), corner)
   return {
     ...layer,
     shape: 'path',
     from: { x: 0, y: 0 },
-    to: { x: far.x - corner.x, y: far.y - corner.y },
-    subpaths: mapSubpaths(local, point => ({ x: point.x - corner.x, y: point.y - corner.y })),
+    to: laid ? { x: laid.size.width, y: laid.size.height } : { x: 0, y: 0 },
+    subpaths: laid?.subpaths ?? local,
     transform: {
       ...layer.transform,
       x: layer.transform.x + shift.x,
       y: layer.transform.y + shift.y,
     },
   }
+}
+
+/**
+ * The corner a shape under a linked mask is laid from: its own, moved out only, to the whole pixel
+ * its box reaches past it. The mask's pixels move the other way (`maskShiftOf`): moved in, the
+ * corner would push those at the surface's near edge, under the shape, off it — lost for the undo
+ * and for the rest of the drag —, and moved by a fraction, it would resample them all.
+ */
+const outward = (box: Rect): Point => ({
+  x: Math.min(0, Math.floor(box.x)),
+  y: Math.min(0, Math.floor(box.y)),
+})
+
+/**
+ * How far layer `id`'s linked mask moves, in its own whole pixels, as the layer goes from `from` to
+ * `to`: where its own space's corner in `from` lies in `to`'s, so the mask stays where it lies on
+ * the page. Null when it does not move, or it has no linked mask.
+ */
+function maskShiftOf(from: CanvasState, to: CanvasState, id: string): Point | null {
+  const before = layerById(from, id)
+  const after = layerById(to, id)
+  const back = after && invert(layerMatrix(after.transform, to))
+  if (!before?.mask?.linked || !back) return null
+  const corner = applyTo(back, applyTo(layerMatrix(before.transform, from), { x: 0, y: 0 }))
+  // `|| 0`: a rounded -0 made a plain 0.
+  const by = { x: Math.round(corner.x) || 0, y: Math.round(corner.y) || 0 }
+  return by.x === 0 && by.y === 0 ? null : by
 }
 
 /** A shape layer's outline in the document's pixels: what the pen edits of it (`outlineOf`). */

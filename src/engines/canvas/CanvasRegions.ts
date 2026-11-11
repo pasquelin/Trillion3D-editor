@@ -244,8 +244,9 @@ export abstract class CanvasRegions extends CanvasPictures {
     const refused = colourReadRule(state, layer, sampleAll, this.gradesPixels())
     if (refused) return refused
     if (sampleAll) {
-      // A picture still pouring into its layers would be read blank, and kept so.
-      const pouring = this.pendingSnapshots.size > 0 || this.pendingPictures.size > 0
+      // A picture still pouring into its layers — its saved pixels waiting or on their way, a
+      // picture held for a surface — would be read blank, and kept so.
+      const pouring = this.incomingBytes.size > 0 || this.pendingPictures.size > 0
       if (!renderer || pouring) return 'readBusy'
       if (!cells || !wanted) return null
       return { cells, picture: { ...cells, pixels: this.seenPixels(renderer, cells) } }

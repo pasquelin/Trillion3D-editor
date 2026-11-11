@@ -1,10 +1,17 @@
 import type { PathPort, SlicePort } from '@/engines/canvas/CanvasEngine'
 import type { Rect, Subpath } from '@/engines/canvas/canvasState'
-import { setEntry, setShapeOutline, type EntryField, type EntryOf } from '@/engines/canvas/commands'
+import {
+  setEntry,
+  setShapeOutline,
+  type EntryField,
+  type EntryOf,
+  type MaskShiftPort,
+} from '@/engines/canvas/commands'
 import { newId } from '@/helpers/ids'
 import { canvasEntryOf } from '@/stores/canvases'
 import { useCanvasViews } from '@/stores/canvasViews'
 import { canvasDrag } from './canvasDrag'
+import { canvasHost } from './canvasHosts'
 import { numberedName } from './components/layerWords'
 
 /** What a new entry of each list is named after: « Path n », « Slice n ». */
@@ -48,6 +55,19 @@ function entryPort<F extends EntryField, Drawn>(
 }
 
 /**
+ * The engine's half of a shape's outline laid from a corner further out (`MaskShiftPort`): its
+ * linked mask moved, on the engine brought to the stack the step starts from. Read at each call,
+ * as `structurePort` reads it: an undo may reach an engine built since.
+ */
+export const maskShifter =
+  (path: () => string): MaskShiftPort =>
+  (state, layerId, by) => {
+    const host = canvasHost(path())
+    host?.stepTo(state)
+    host?.shiftMask(layerId, by)
+  }
+
+/**
  * What the pen may do to the vector paths of one picture (`entryPort`), and to a shape layer's
  * outline, a step of the same gesture.
  */
@@ -58,9 +78,10 @@ export function pathPort(path: () => string): PathPort {
     name,
     subpaths: [...subpaths],
   })
+  const shiftMask = maskShifter(path)
   return {
     ...entryPort(path, 'paths', made, drag),
-    outline: (layerId, subpaths) => drag.run(setShapeOutline(layerId, subpaths)),
+    outline: (layerId, subpaths) => drag.run(setShapeOutline(layerId, subpaths, shiftMask)),
   }
 }
 

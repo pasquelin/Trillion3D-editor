@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { defined } from '@shared/guards'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
+import type { Command } from '@/core/history'
 import type { BrushSettings } from '@/engines/canvas/brush'
 import {
   addLayer,
@@ -14,20 +15,19 @@ import {
   layerById,
   shapeLayer,
   TEXT_SIDES,
+  type CanvasState,
   type PathAnchor,
   type ShapeLayer,
   type Subpath,
   type TextLayer,
 } from '@/engines/canvas/canvasState'
-import { penTargetOf, targetKey, type PenAim } from '@/engines/canvas/penEdits'
+import { outlineLocked, targetKey, type PenAim } from '@/engines/canvas/penEdits'
 import { pathSelection, SELECTION_MODES, combineSelections } from '@/engines/canvas/selectionOps'
 import { MAX_REFINE, refineSelection } from '@/engines/canvas/selectionRefine'
 import { antiAliasedSelection } from '@/engines/canvas/wand'
-import { shapePaint } from '@/engines/canvas/shapeGeometry'
+import { pathBox, shapePaint } from '@/engines/canvas/shapeGeometry'
 import {
-  contourBounds,
   contoursOf,
-  mapSubpaths,
   movedAnchors,
   namesAnchors,
   regionsOf,
@@ -46,6 +46,7 @@ import {
   engineOf,
   HARDNESS,
   LAYER_ID,
+  layerOf,
   openPathOf,
   PATH_ID,
   POINT,
@@ -61,6 +62,7 @@ import { needLight, TEXT_STYLE, textChanges } from './drawActions'
 import { canvasHost, type CanvasHost } from './canvasHosts'
 import { cleared, pathRefusal, throwRefusal } from './layerRules'
 import { selected } from './selectionActions'
+import { maskShifter } from './vectorPorts'
 
 /**
  * The picture's vector paths as agents drive them — Photoshop's Paths panel and its pen: a path
@@ -137,16 +139,19 @@ const OUTLINE_OF = LAYER_ID.describe(
   'A shape layer, whose outline is edited instead of a vector path — a live shape (rectangle, ellipse…) becoming a path shape',
 )
 
-/** What a call edits the anchors of: a vector path, or a shape layer's outline on the page. */
-type Aimed = PenAim & { name: string }
+/**
+ * What a call edits the anchors of — a vector path, or a shape layer's outline on the page — and
+ * how what it leaves is written there: the path as it was read, its subpaths replaced, or the
+ * shape's outline (`setShapeOutline`), its linked mask moved with it.
+ */
+type Aimed = PenAim & { name: string; written: (subpaths: Subpath[]) => Command<CanvasState> }
 
-/** A shape layer whose outline a call may edit: named, a shape, its pixels and place unlocked. */
+/** The layer `layerId` when a call may edit its outline: a shape, its outline unlocked. */
 function outlineLayer(path: string, layerId: string): ShapeLayer {
-  const layer = layerById(stackOf(path), layerId)
-  if (!layer) throw new Error(`No layer ${layerId} in ${path}`)
+  const layer = layerOf(path, layerId)
   if (layer.kind !== 'shape')
     throw new Error(`${layer.name} is not a shape layer: it has no outline`)
-  if (layer.locked.pixels || layer.locked.position)
+  if (outlineLocked(layer))
     throw new Error(
       `${layer.name} is locked: unlock its pixels and its place first (image.setLayer)`,
     )
@@ -156,23 +161,31 @@ function outlineLayer(path: string, layerId: string): ShapeLayer {
 /**
  * What the anchors a call names are anchors of: the shape layer `layerId`, the path `pathId`; with
  * neither, what the pen edits (`penTargetOf`) — the active path, else the active shape layer, a
- * locked one refused with its reason.
+ * locked one refused with its reason. `at` reads the picture's path at each call, as a port does.
  */
-function aimedAt(path: string, pathId: string | undefined, layerId: string | undefined): Aimed {
+function aimedAt(at: () => string, pathId: string | undefined, layerId: string | undefined): Aimed {
+  const path = at()
   const state = stackOf(path)
   const shapeOf = (layer: ShapeLayer): Aimed => ({
     target: { kind: 'shape', layerId: layer.id },
     name: layer.name,
     subpaths: outlineOnPage(state, layer),
+    written: subpaths => setShapeOutline(layer.id, subpaths, maskShifter(at)),
   })
   if (layerId !== undefined) return shapeOf(outlineLayer(path, layerId))
   const active = layerById(state, state.activeLayerId)
-  const pen = penTargetOf(state, activeOf(useCanvasViews.getState(), path, 'paths', state))
-  // The pen's shape — or the active shape its rule turns down, which `outlineLayer` says why of.
-  if (pathId === undefined && active?.kind === 'shape' && pen?.target.kind !== 'path')
+  // The active shape with no path active — or one its lock turns the pen down on, which
+  // `outlineLayer` says why of.
+  const pathActive = activeOf(useCanvasViews.getState(), path, 'paths', state) !== null
+  if (pathId === undefined && active?.kind === 'shape' && !pathActive)
     return shapeOf(outlineLayer(path, active.id))
   const held = entryOf('paths', path, pathId)
-  return { target: { kind: 'path', id: held.id }, name: held.name, subpaths: held.subpaths }
+  return {
+    target: { kind: 'path', id: held.id },
+    name: held.name,
+    subpaths: held.subpaths,
+    written: subpaths => setEntry('paths', { ...held, subpaths }),
+  }
 }
 
 /** The anchors a call names, or those the pen has selected on what it aims at; each one there. */
@@ -191,11 +204,28 @@ function anchorsOf(path: string, aimed: Aimed, given: AnchorRef[] | undefined): 
   return anchors
 }
 
-/** `subpaths` written to what `aimed` is: the path, or the shape layer's outline. */
-const written = (path: string, aimed: Aimed, subpaths: Subpath[]) =>
-  aimed.target.kind === 'shape'
-    ? setShapeOutline(aimed.target.layerId, subpaths)
-    : setEntry('paths', { ...entryOf('paths', path, aimed.target.id), subpaths })
+/** What a call editing anchors names: the picture, the path or the shape layer, the anchors. */
+type AnchorCall = {
+  path?: string
+  pathId?: string
+  layerId?: string
+  anchors?: AnchorRef[]
+}
+
+/**
+ * The anchors a call names — or the pen's — of what it aims at (`aimedAt`), changed by `change`
+ * and written back as one undo step.
+ */
+async function editAnchors(
+  { path, pathId, layerId, anchors }: AnchorCall,
+  change: (subpaths: Subpath[], picked: AnchorRef[]) => Subpath[],
+) {
+  const edit = await editing(path)
+  const aimed = aimedAt(edit.at, pathId, layerId)
+  const changed = change(aimed.subpaths, anchorsOf(edit.at(), aimed, anchors))
+  edit.step(() => aimed.written(changed), `${aimed.name} did not change`)
+  return report(edit.at())
+}
 
 /** A path's subpaths as runs a stroke follows, a closed one back to its start. */
 const runsOf = (subpaths: readonly Subpath[]) =>
@@ -375,13 +405,7 @@ export const PATH_ACTIONS: ActionDef[] = [
     input: withPath({ pathId: PATH_ID, layerId: OUTLINE_OF, anchors: ANCHOR_REFS }),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, pathId, layerId, anchors }) => {
-      const edit = await editing(path)
-      const aimed = aimedAt(edit.at(), pathId, layerId)
-      const left = withoutAnchors(aimed.subpaths, anchorsOf(edit.at(), aimed, anchors))
-      edit.step(() => written(edit.at(), aimed, left), `${aimed.name} did not change`)
-      return report(edit.at())
-    },
+    run: call => editAnchors(call, withoutAnchors),
   }),
   defineAction({
     name: 'image.moveAnchors',
@@ -396,14 +420,8 @@ export const PATH_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, pathId, layerId, anchors, by }) => {
-      const edit = await editing(path)
-      const aimed = aimedAt(edit.at(), pathId, layerId)
-      const picked = anchorsOf(edit.at(), aimed, anchors)
-      const moved = movedAnchors(aimed.subpaths, picked, by.x, by.y)
-      edit.step(() => written(edit.at(), aimed, moved), `${aimed.name} did not change`)
-      return report(edit.at())
-    },
+    run: ({ by, ...call }) =>
+      editAnchors(call, (subpaths, picked) => movedAnchors(subpaths, picked, by.x, by.y)),
   }),
   defineAction({
     name: 'image.endSubpath',
@@ -432,25 +450,22 @@ export const PATH_ACTIONS: ActionDef[] = [
       const edit = await editing(path)
       const held = entryOf('paths', edit.at(), pathId)
       throwRefusal(pathRefusal(held, 'segment'), null)
-      const contours = contoursOf(held.subpaths)
-      const bounds = contourBounds(contours)
-      if (!bounds) throw new Error(`${held.name} has no anchor to make a shape of`)
       const { brush } = toolOf(useCanvasViews.getState(), edit.at())
-      const fills = regionsOf(contours).length > 0
+      const fills = regionsOf(contoursOf(held.subpaths)).length > 0
       const paint = fills
         ? { fill: brush.color, stroke: null }
         : shapePaint('line', brush.color, brush.size)
       // Drawn from its box's corner, as every shape is, with room for its stroke.
-      const margin = Math.max(1, paint.stroke?.width ?? 0)
-      const at = { x: bounds.x - margin, y: bounds.y - margin }
+      const laid = pathBox(held.subpaths, paint.stroke?.width ?? 0)
+      if (!laid) throw new Error(`${held.name} has no anchor to make a shape of`)
       const id = newId()
-      const layer = shapeLayer(id, name ?? held.name, at, {
+      const layer = shapeLayer(id, name ?? held.name, laid.corner, {
         shape: 'path',
         from: { x: 0, y: 0 },
-        to: { x: bounds.width + margin * 2, y: bounds.height + margin * 2 },
+        to: { x: laid.size.width, y: laid.size.height },
         sides: DEFAULT_SHAPE_SIDES,
         ...paint,
-        subpaths: mapSubpaths(held.subpaths, point => ({ x: point.x - at.x, y: point.y - at.y })),
+        subpaths: laid.subpaths,
       })
       edit.step(() => addLayer(layer), 'The shape could not be added')
       return { layerId: id, ...(await report(edit.at())) }

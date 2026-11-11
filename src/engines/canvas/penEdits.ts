@@ -48,9 +48,13 @@ export type PenAim = { target: PenTarget; subpaths: Subpath[] }
 export const targetKey = (target: PenTarget): string =>
   target.kind === 'path' ? target.id : `shape:${target.layerId}`
 
-/** Whether the pen may edit `layer`'s outline: a shape whose pixels and place are not locked. */
+/** Whether a shape's outline is locked: by its pixels, which it draws, or by its place. */
+export const outlineLocked = (layer: ShapeLayer): boolean =>
+  layer.locked.pixels || layer.locked.position
+
+/** Whether the pen may edit `layer`'s outline: a shape whose outline is not locked. */
 const editsOutline = (layer: Layer | null): layer is ShapeLayer =>
-  layer?.kind === 'shape' && !layer.locked.pixels && !layer.locked.position
+  layer?.kind === 'shape' && !outlineLocked(layer)
 
 /** Each stack's active shape outline on the page, mapped once: the pen asks at every move. */
 const OUTLINES = new WeakMap<CanvasState, Subpath[]>()
@@ -111,12 +115,12 @@ const resumed = (subpaths: Subpath[], at: number): PenPress => ({
  */
 function pickedWith(selected: readonly AnchorRef[], hit: AnchorRef, adding: boolean): AnchorRef[] {
   const ref = { subpath: hit.subpath, index: hit.index }
-  const held = holdsRef(selected, ref.subpath, ref.index)
+  const already = holdsRef(selected, ref.subpath, ref.index)
   if (adding)
-    return held
+    return already
       ? selected.filter(one => one.subpath !== ref.subpath || one.index !== ref.index)
       : [...selected, ref]
-  return held ? [...selected] : [ref]
+  return already ? [...selected] : [ref]
 }
 
 /**
