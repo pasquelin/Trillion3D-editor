@@ -51,6 +51,16 @@ export function isMaskKey(key: string): boolean {
 /** The layer wearing the mask a mask key names. */
 export const maskWearer = (key: string): string => key.slice(0, -MASK_SUFFIX.length)
 
+/** The layer a surface key is one of: the layer wearing a mask, or the layer itself. */
+export const surfaceLayer = (key: string): string => (isMaskKey(key) ? maskWearer(key) : key)
+
+/**
+ * The surfaces `layer` holds: its own, and its mask's — by its presence, not `enabled`: unticking
+ * the box hides a mask, it does not erase it.
+ */
+export const surfaceKeysOf = (layer: Layer): string[] =>
+  layer.mask ? [layer.id, maskKey(layer.id)] : [layer.id]
+
 /**
  * Whether a layer that draws is drawn in a node of its own, its sprite laid normal inside, which
  * carries its mask, its adjustments and its blend as passes, the blend last, over the stack: an
