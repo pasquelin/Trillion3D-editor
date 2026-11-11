@@ -247,6 +247,7 @@
     "noLevel": "Apri una scena per vederne il contenuto.",
     "newFolder": "Nuova cartella",
     "newFolderHint": "Crea un gruppo alla radice della scena, o attorno alla selezione se ce n’è una, poi apre il suo nome. Un gruppo contiene attori: spostarlo sposta tutti.",
+    "searchHint": "Mostra solo gli attori il cui nome contiene queste lettere, con i gruppi e gli attori che li contengono, aperti. La scena stessa non cambia.",
     "filters": "Filtri",
     "filtersHint": "Tiene nell’albero solo certi tipi di attore, la selezione o ciò che è nascosto, e aggiunge dopo ogni nome il suo tipo o il suo identificatore. I genitori di ciò che resta sono conservati per collocarlo.",
     "filterKindHint": "Mostra gli attori di questo tipo. Più tipi possono essere spuntati insieme.",

@@ -1,7 +1,8 @@
 {
   "collection": {
     "search": "Suchen…",
-    "searchHint": "Filtert die Sammlung nach Namen",
+    "searchHint": "Behält nur, was jedes eingegebene Wort enthält, in beliebiger Reihenfolge",
+    "categorySearchHint": "Behält nur die Zeilen, deren Name, Beschreibung oder Kategorie jedes eingegebene Wort enthält; ↑ ↓ wechseln von Zeile zu Zeile, Eingabe übernimmt die markierte.",
     "sort": "Sortieren",
     "sortHint": "Ändert die Reihenfolge, in der die Elemente aufgelistet werden",
     "gridView": "Symbole",

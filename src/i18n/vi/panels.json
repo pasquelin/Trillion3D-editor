@@ -247,6 +247,7 @@
     "noLevel": "Mở một cảnh để xem nội dung của nó.",
     "newFolder": "Thư mục mới",
     "newFolderHint": "Tạo một nhóm ở gốc cảnh, hoặc bao quanh vùng chọn nếu có, rồi mở ô tên của nó. Một nhóm chứa các actor: di chuyển nhóm là di chuyển tất cả chúng.",
+    "searchHint": "Chỉ hiển thị các actor có tên chứa những chữ cái này, cùng các nhóm và actor chứa chúng, đều đã mở. Bản thân cảnh không thay đổi.",
     "filters": "Bộ lọc",
     "filtersHint": "Chỉ giữ trong cây một số loại actor, phần đã chọn hoặc phần đang ẩn, và thêm sau mỗi tên actor loại hoặc định danh của nó. Các cha của những gì còn lại được giữ lại để định vị nó.",
     "filterKindHint": "Hiện các actor thuộc loại này. Có thể chọn nhiều loại cùng lúc.",

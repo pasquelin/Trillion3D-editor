@@ -2,6 +2,7 @@
 import '@/testing/setup-fixtures'
 import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { i18n } from '@/i18n/i18n'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import type { Actor } from '@/model/level'
 import { openLevel, selectActors } from '@/stores/level'
@@ -40,6 +41,13 @@ beforeEach(() => {
 })
 
 describe('the Outliner’s search', () => {
+  // The bar's default read « Filter the collection by name »: a scene holds actors, not a collection.
+  it('says it narrows the actors, the scene unchanged', () => {
+    render(<Outliner />)
+    expect(document.body.innerHTML).toContain(i18n.t('outliner.searchHint'))
+    expect(document.body.innerHTML).not.toContain(i18n.t('collection.searchHint'))
+  })
+
   it('shows a match inside a folded group, the group’s fold kept once it is cleared', () => {
     render(<Outliner />)
     fold('Props')

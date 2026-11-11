@@ -1,7 +1,8 @@
 {
   "collection": {
     "search": "Rechercher…",
-    "searchHint": "Filtrer la collection par nom",
+    "searchHint": "Ne garde que ce qui contient chacun des mots tapés, dans n’importe quel ordre",
+    "categorySearchHint": "Ne garde que les lignes dont le nom, la description ou la catégorie contient chacun des mots tapés ; ↑ ↓ passent d’une ligne à l’autre, Entrée prend celle qui est éclairée.",
     "sort": "Trier",
     "sortHint": "Change l’ordre dans lequel les éléments sont rangés",
     "gridView": "Icônes",

@@ -436,6 +436,7 @@
     "unfavouriteHint": "La estrella de la cabecera del panel ya no mostrará esta propiedad",
     "favouritesOnly": "Solo favoritos",
     "favouritesOnlyHint": "Muestra solo las propiedades favoritas, con todas las secciones abiertas; un clic derecho sobre una propiedad la añade o la retira",
+    "searchHint": "Solo conserva las propiedades cuyo nombre contiene cada palabra escrita, con todas las secciones abiertas; una sección sin propiedades encontradas se oculta.",
     "favouritesNone": "Ninguna propiedad favorita aquí: un clic derecho sobre el nombre de una propiedad la añade a favoritos.",
     "copySection": "Copiar sección",
     "copySectionHint": "Conserva todos los valores de esta sección, para pegarlos en una sección del mismo tipo, aquí o en otro actor",

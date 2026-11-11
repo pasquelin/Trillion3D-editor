@@ -38,6 +38,7 @@ const DetailsBar = memo(function DetailsBar({
       scId="details"
       state={{ ...LIST_ONLY, search }}
       onChange={next => act('details.search', { text: next.search }, 'ui')}
+      hints={{ search: t('details.searchHint') }}
       layout="inline"
       growSearch
       display={false}

@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { fireEvent, render, screen } from '@/testing/library-fixtures'
+import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import userEvent from '@/testing/userEvent-fixtures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useLevelStore } from '@/stores/level'
-import { PlaceActors } from './PlaceActors'
+import { i18n } from '@/i18n/i18n'
+import { emptyLevel } from '@/model/factory'
+import { closeLevel, openLevel, useLevelStore } from '@/stores/level'
+import { PlaceActors, PlaceActorsActions } from './PlaceActors'
 import { recentItems } from './placeItems'
 
 const added = vi.hoisted(() => vi.fn())
@@ -47,5 +49,29 @@ describe('Place Actors', () => {
     expect(added).toHaveBeenCalledOnce()
     expect(recentItems().map(item => item.key)).toEqual(['mesh:box'])
     expect(offered()).toContain('Placés récemment')
+  })
+})
+
+describe('Place Actors’ fold button', () => {
+  const t = (key: string) => i18n.t(key)
+
+  // No scene, no categories drawn: the button read « Unfold everything », lit, for nothing.
+  it('greys until a scene shows the categories, then says it folds them', () => {
+    act(() => closeLevel())
+    render(
+      <>
+        <PlaceActorsActions />
+        <PlaceActors />
+      </>,
+    )
+    const greyed = screen.getByRole('button', { name: t('inspector.unfoldAll') })
+    expect(greyed.getAttribute('aria-disabled')).toBe('true')
+    expect(greyed.getAttribute('data-tooltip-content')).toContain(t('common.needs.openScene'))
+
+    act(() => openLevel('Scenes/Main.scene.json', emptyLevel('Main')))
+
+    const lit = screen.getByRole('button', { name: t('inspector.foldAll') })
+    expect(lit.getAttribute('aria-disabled')).not.toBe('true')
+    expect(lit.getAttribute('data-tooltip-content')).toContain(t('inspector.foldCategoriesHint'))
   })
 })

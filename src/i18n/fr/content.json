@@ -230,6 +230,7 @@
       "cancel": "Ne pas importer ce fichier"
     },
     "sortHint": "Range les fichiers par nom, sorte, taille ou date de modification ; les dossiers restent en tête",
+    "searchHint": "Cherche dans tout le projet, pas seulement le dossier ouvert : ne garde que les fichiers dont le nom contient chacun des mots tapés. Les filtres de type s’y ajoutent.",
     "gridViewHint": "Montre les fichiers en vignettes, avec l’aperçu des images",
     "listViewHint": "Montre les fichiers en liste, un par ligne",
     "smallerHint": "Des vignettes plus petites, pour voir plus de fichiers à la fois",

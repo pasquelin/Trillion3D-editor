@@ -11,7 +11,8 @@ d'être écrit.
 1. **Ligne de titre.** Le nom, quelques boutons (`ToolButton` en variante `header`), puis ✕.
    Jamais de filet sous le titre. Source : `ExplorerActions.tsx`, `PanelHeader`.
 2. **Barre de recherche et de filtres.** Toujours `CollectionBar` : recherche, filtres et tri sur
-   une seule ligne, jamais empilés.
+   une seule ligne, jamais empilés. La bulle de la recherche dit ce qu'elle garde
+   (`hints.search`) ; celle par défaut ne vaut que pour une liste sans rien de plus à dire.
    - Panneau de côté : la barre est une ligne à elle, sous le titre (`layout="inline"`).
    - Panneau de la bande du bas : la barre est dans la ligne de titre (`layout="header"`), dans le
      même ordre partout : les outils du panneau (`start`), la recherche, les facettes, puis en fin
@@ -30,7 +31,9 @@ d'être écrit.
 4. **Sections.** Un corps découpé en groupes utilise `PropertySection` ou `PropertySectionHead`
    (chevron, titre en capitales, filet entre deux sections). Un panneau en sections a le bouton
    « Tout replier / Tout déplier » (`TreeFoldButton`) dans son titre, qui ne replie que ce panneau
-   (`SectionFoldScope`). Source : `InspectorActions`.
+   (`SectionFoldScope`). Source : `InspectorActions`. Un panneau à arbre ou à catégories a le même
+   (`PanelFoldButton`) : sa bulle nomme ce qu'il replie (`folds`), et il est grisé, sa bulle disant
+   pourquoi (`absent`), tant qu'aucun arbre n'est dessiné pour l'entendre (`useFoldOrder`).
 5. **Listes.** `Collection` et `Row` ; une liste à colonnes, un `Tree` sous `TreeColumnHead`
    (`TreeColumns.tsx`). Un panneau d'éléments à ajouter par catégorie (acteurs, nœuds)
    est `CategoryPanel`, et rien d'autre : barre, sections pliables, lignes pastille + nom +
@@ -84,6 +87,16 @@ d'être écrit.
 | Éditeur d'interface | Zoom avant, arrière, ajuster et taille réelle sont des outils de sa barre, pas le `ZoomBar` partagé | —     | Adopter `ZoomBar` dans un coin du canevas, avec ses commandes `gui.*` (à faire) |
 
 ## Corrigé le 11 novembre 2026 (éditeur d'image)
+
+- « Tout replier / Tout déplier » des panneaux à arbre (`PanelFoldButton`) : sans arbre dessiné —
+  pas de scène pour l'Outliner et Placer des acteurs, une matière qui s'ouvre pour la Palette —, il
+  disait « Tout déplier », allumé, et son clic se perdait ; il est grisé, la raison dans sa bulle
+  (`useTreeFolds`, chaque arbre s'y inscrit). Sa bulle nomme ce qu'il replie : dossiers (Navigateur
+  de contenu), catégories (Placer des acteurs, Palette, Bibliothèque), groupes et acteurs parents
+  (Outliner), groupes (Calques).
+- Recherche : la bulle par défaut de `CollectionBar` disait « Filtrer la collection par nom »
+  partout. L'Outliner, le Navigateur de contenu, Détails, les panneaux par catégorie et la
+  Bibliothèque disent ce que la leur garde ; le défaut ne parle plus de collection.
 
 - Calques : la recherche de l'Organiseur, `CollectionBar` en `layout="inline"` sous le titre, filtre
   les nœuds avant `Tree` (`searchedLayers`) : les calques dont le nom contient les lettres, leurs

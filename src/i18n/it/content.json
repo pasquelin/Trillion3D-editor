@@ -230,6 +230,7 @@
       "cancel": "Non importare questo file"
     },
     "sortHint": "Ordina i file per nome, tipo, dimensione o data di modifica; le cartelle restano in testa",
+    "searchHint": "Cerca in tutto il progetto, non solo nella cartella aperta: mantiene solo i file il cui nome contiene ogni parola digitata. I filtri per tipo si applicano sopra.",
     "gridViewHint": "Mostra i file come miniature, con l’anteprima delle immagini",
     "listViewHint": "Mostra i file in elenco, uno per riga",
     "smallerHint": "Miniature più piccole, per vedere più file insieme",

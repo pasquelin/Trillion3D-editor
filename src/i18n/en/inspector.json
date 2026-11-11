@@ -43,6 +43,12 @@
     "foldAllHint": "Folds every group at once, to get back to the top of the panel",
     "unfoldAll": "Unfold everything",
     "unfoldAllHint": "Opens every group again at once",
+    "foldFoldersHint": "Folds every folder of the tree at once, to get back to the top of the list",
+    "unfoldFoldersHint": "Opens again at once every folder that holds others",
+    "foldCategoriesHint": "Folds every category at once, to get back to the top of the list",
+    "unfoldCategoriesHint": "Opens every category again at once",
+    "foldBranchesHint": "Folds at once the groups and the actors that carry others, to see only the top of the scene",
+    "unfoldBranchesHint": "Opens again at once the groups and the actors that carry others",
     "fields": {
       "width": "Width (m)",
       "height": "Height (m)",

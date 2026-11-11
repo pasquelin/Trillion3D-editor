@@ -1,7 +1,8 @@
 {
   "collection": {
     "search": "Ara…",
-    "searchHint": "Koleksiyonu ada göre filtreler",
+    "searchHint": "Yazılan her sözcüğü, hangi sırayla olursa olsun içeren şeyleri tutar",
+    "categorySearchHint": "Adı, açıklaması ya da kategorisi yazılan her sözcüğü içeren satırları tutar; ↑ ↓ satırdan satıra geçer, Enter vurgulananı seçer.",
     "sort": "Sırala",
     "sortHint": "Öğelerin listelenme sırasını değiştirir",
     "gridView": "Simgeler",

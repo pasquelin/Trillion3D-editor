@@ -436,6 +436,7 @@
     "unfavouriteHint": "The star at the head of the panel will no longer show this property",
     "favouritesOnly": "Favorites only",
     "favouritesOnlyHint": "Shows only your favourite properties, every section open; a right-click on a property adds or removes it",
+    "searchHint": "Keeps only the properties whose name holds every word typed, every section opened; a section with none found is hidden.",
     "favouritesNone": "No favourite property here: a right-click on the name of a property adds it to the favourites.",
     "copySection": "Copy Section",
     "copySectionHint": "Keeps every value of this section, to paste them onto a section of the same kind, here or on another actor",

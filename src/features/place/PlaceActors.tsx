@@ -17,9 +17,10 @@ import {
   placeableIn,
 } from './placeItems'
 
-/** The panel's title row. */
+/** The panel's title row: its categories fold, once a scene shows them. */
 export function PlaceActorsActions() {
-  return <PanelFoldButton panel="place" />
+  const { t } = useTranslation()
+  return <PanelFoldButton panel="place" folds="categories" absent={t('common.needs.openScene')} />
 }
 
 const dragActor = (item: PlaceItem, event: DragEvent) => {

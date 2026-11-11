@@ -8,6 +8,7 @@
     "pickHint": "Scegli una tessera per vedere cosa fa",
     "startTitle": "Per iniziare, scegliete un modello",
     "createHint": "Crea il documento da questo modello, nella cartella del suo tipo, come fa un doppio clic sulla sua tessera",
+    "searchHint": "Mantiene solo i modelli il cui nome, descrizione, famiglia o tipo contiene ogni parola digitata.",
     "dropNeedsActor": "Rilascia «{{name}}» su un attore della scena che può portarlo",
     "dropMissed": "«{{name}}» non è stato posizionato: la scena è cambiata, oppure la vista non ha potuto dire dove cadeva. Non è stato creato nulla: trascinalo di nuovo.",
     "families": {

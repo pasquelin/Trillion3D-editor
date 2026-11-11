@@ -230,6 +230,7 @@
       "cancel": "Bu dosyayı içe aktarma"
     },
     "sortHint": "Dosyaları ada, türe, boyuta ya da değiştirilme tarihine göre sıralar; klasörler başta kalır",
+    "searchHint": "Yalnızca açık klasörde değil, tüm projede arar: adı yazılan her sözcüğü içeren dosyaları tutar. Tür filtreleri bunun üzerine uygulanır.",
     "gridViewHint": "Dosyaları görüntülerin önizlemeleriyle küçük resim olarak gösterir",
     "listViewHint": "Dosyaları liste halinde, her satırda bir tane olacak şekilde gösterir",
     "smallerHint": "Küçük resimleri küçültür, aynı anda daha çok dosya görmek için",

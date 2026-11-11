@@ -1,7 +1,8 @@
 {
   "collection": {
     "search": "Tìm kiếm…",
-    "searchHint": "Lọc bộ sưu tập theo tên",
+    "searchHint": "Chỉ giữ lại những gì chứa mọi từ đã gõ, theo thứ tự bất kỳ",
+    "categorySearchHint": "Chỉ giữ các dòng có tên, mô tả hoặc danh mục chứa mọi từ đã gõ; ↑ ↓ di chuyển từ dòng này sang dòng khác, Enter chọn dòng đang sáng.",
     "sort": "Sắp xếp",
     "sortHint": "Thay đổi thứ tự liệt kê các mục",
     "gridView": "Biểu tượng",

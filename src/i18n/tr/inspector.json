@@ -43,6 +43,12 @@
     "foldAllHint": "Panelin başına dönmek için tüm grupları tek seferde daraltır",
     "unfoldAll": "Tümünü genişlet",
     "unfoldAllHint": "Tüm grupları tek seferde yeniden açar",
+    "foldFoldersHint": "Ağaçtaki tüm klasörleri bir kerede kapatır, listenin başına dönmek için",
+    "unfoldFoldersHint": "İçinde başka öğeler bulunan tüm klasörleri bir kerede yeniden açar",
+    "foldCategoriesHint": "Tüm kategorileri bir kerede kapatır, listenin başına dönmek için",
+    "unfoldCategoriesHint": "Tüm kategorileri bir kerede yeniden açar",
+    "foldBranchesHint": "Başka öğeler taşıyan grupları ve aktörleri bir kerede kapatır, sahnenin yalnızca üst kısmını görmek için",
+    "unfoldBranchesHint": "Başka öğeler taşıyan grupları ve aktörleri bir kerede yeniden açar",
     "fields": {
       "width": "Genişlik (m)",
       "height": "Yükseklik (m)",

@@ -247,6 +247,7 @@
     "noLevel": "Abre una escena para ver su contenido.",
     "newFolder": "Nueva carpeta",
     "newFolderHint": "Crea un grupo en la raíz de la escena, o alrededor de la selección si hay una, y luego abre su nombre. Un grupo reúne actores: moverlo los mueve a todos.",
+    "searchHint": "Muestra solo los actores cuyo nombre contiene estas letras, con los grupos y los actores que los contienen, abiertos. La escena en sí no cambia.",
     "filters": "Filtros",
     "filtersHint": "Solo conserva en el árbol algunos tipos de actor, la selección o lo que está oculto, y añade tras cada nombre su tipo o su identificador. Se conservan los padres de lo que queda, para situarlo.",
     "filterKindHint": "Muestra los actores de este tipo. Varios tipos pueden marcarse a la vez.",

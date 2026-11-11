@@ -436,6 +436,7 @@
     "unfavouriteHint": "面板顶部的星标将不再显示此属性。",
     "favouritesOnly": "仅收藏夹",
     "favouritesOnlyHint": "仅显示你收藏的属性，并展开所有分区；右键单击某个属性即可将其添加到收藏夹或从中移除。",
+    "searchHint": "只保留名称包含所输入每个词的属性，并展开所有分组；未找到属性的分组会隐藏。",
     "favouritesNone": "此处没有收藏的属性：右键单击某个属性的名称即可将其添加到收藏夹。",
     "copySection": "复制分区",
     "copySectionHint": "保存此分区的所有值，以便粘贴到同类分区上，可以是这里，也可以是另一个 Actor 上。",

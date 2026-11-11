@@ -43,6 +43,12 @@
     "foldAllHint": "Repliega todos los grupos de una vez, para volver al principio del panel",
     "unfoldAll": "Desplegar todo",
     "unfoldAllHint": "Vuelve a abrir todos los grupos de una vez",
+    "foldFoldersHint": "Pliega de golpe todas las carpetas del árbol, para volver al principio de la lista",
+    "unfoldFoldersHint": "Vuelve a abrir de golpe todas las carpetas que contienen otras",
+    "foldCategoriesHint": "Pliega de golpe todas las categorías, para volver al principio de la lista",
+    "unfoldCategoriesHint": "Vuelve a abrir de golpe todas las categorías",
+    "foldBranchesHint": "Pliega de golpe los grupos y los actores que contienen otros, para ver solo la parte superior de la escena",
+    "unfoldBranchesHint": "Vuelve a abrir de golpe los grupos y los actores que contienen otros",
     "fields": {
       "width": "Ancho (m)",
       "height": "Alto (m)",

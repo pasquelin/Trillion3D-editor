@@ -247,6 +247,7 @@
     "noLevel": "İçeriğini görmek için bir sahne açın.",
     "newFolder": "Yeni klasör",
     "newFolderHint": "Sahnenin kökünde, varsa seçimin etrafında bir grup oluşturur, ardından adını yazmanız için açar. Bir grup aktörleri toplar: onu taşımak hepsini taşır.",
+    "searchHint": "Adı bu harfleri içeren aktörleri, onları tutan grup ve aktörlerle birlikte açık olarak gösterir. Sahnenin kendisi değişmez.",
     "filters": "Filtreler",
     "filtersHint": "Ağaçta yalnızca belirli türdeki aktörleri, seçimi ya da gizlenmiş olanları tutar; her aktörün adının yanına türünü ya da tanımlayıcısını ekler. Kalanların üst öğeleri, yerini belirlemek için tutulur.",
     "filterKindHint": "Bu türdeki aktörleri gösterir. Birkaç tür birlikte işaretlenebilir.",

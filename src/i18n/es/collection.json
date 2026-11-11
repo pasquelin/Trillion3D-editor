@@ -1,7 +1,8 @@
 {
   "collection": {
     "search": "Buscar…",
-    "searchHint": "Filtra la colección por nombre",
+    "searchHint": "Solo conserva lo que contiene cada palabra escrita, en cualquier orden",
+    "categorySearchHint": "Solo conserva las filas cuyo nombre, descripción o categoría contiene cada palabra escrita; ↑ ↓ pasan de una fila a otra, Intro toma la iluminada.",
     "sort": "Ordenar",
     "sortHint": "Cambia el orden en el que se enumeran los elementos",
     "gridView": "Iconos",

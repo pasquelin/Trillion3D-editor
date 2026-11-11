@@ -64,6 +64,7 @@ export function LibraryWindow({ kind, value, onClose }: LibraryWindowProps) {
             scId="library"
             state={{ ...LIST_ONLY, search }}
             onChange={next => setSearch(next.search)}
+            hints={{ search: t('library.searchHint') }}
             layout="inline"
             growSearch
             display={false}

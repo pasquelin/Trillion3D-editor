@@ -247,6 +247,7 @@
     "noLevel": "Öffnen Sie eine Szene, um ihren Inhalt zu sehen.",
     "newFolder": "Neuer Ordner",
     "newFolderHint": "Erstellt eine Gruppe an der Wurzel der Szene oder um die Auswahl, falls es eine gibt, und öffnet dann ihren Namen. Eine Gruppe ordnet Akteure: Sie zu verschieben, verschiebt sie alle.",
+    "searchHint": "Zeigt nur die Akteure, deren Name diese Buchstaben enthält, zusammen mit den Gruppen und Akteuren, die sie enthalten, geöffnet. Die Szene selbst ändert sich nicht.",
     "filters": "Filter",
     "filtersHint": "Zeigt im Baum nur bestimmte Arten von Akteuren, die Auswahl oder das Ausgeblendete, und hängt hinter jeden Namen seine Art oder Kennung. Die übergeordneten Akteure des Verbleibenden bleiben erhalten, um es einzuordnen.",
     "filterKindHint": "Zeigt die Akteure dieser Art. Mehrere Arten können gleichzeitig angehakt werden.",

@@ -247,6 +247,7 @@
     "noLevel": "Buka adegan untuk melihat isinya.",
     "newFolder": "Folder baru",
     "newFolderHint": "Membuat grup di akar adegan, atau di sekitar seleksi jika ada, lalu membuka namanya. Grup menampung aktor: memindahkannya berarti memindahkan semuanya.",
+    "searchHint": "Hanya menampilkan aktor yang namanya memuat huruf-huruf ini, dengan grup dan aktor yang memuatnya, terbuka. Adegan itu sendiri tidak berubah.",
     "filters": "Filter",
     "filtersHint": "Hanya menyimpan jenis aktor tertentu di pohon, pilihan, atau yang disembunyikan, dan menambahkan jenis atau pengidentifikasi tiap aktor setelah namanya. Induk dari yang tersisa tetap disimpan, agar posisinya jelas.",
     "filterKindHint": "Menampilkan aktor dengan jenis ini. Beberapa jenis bisa dicentang sekaligus.",

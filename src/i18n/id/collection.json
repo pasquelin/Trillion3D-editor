@@ -1,7 +1,8 @@
 {
   "collection": {
     "search": "Cari…",
-    "searchHint": "Memfilter koleksi menurut nama",
+    "searchHint": "Hanya menyimpan yang memuat setiap kata yang diketik, dalam urutan apa pun",
+    "categorySearchHint": "Hanya menyimpan baris yang nama, deskripsi atau kategorinya memuat setiap kata yang diketik; ↑ ↓ berpindah dari baris ke baris, Enter mengambil baris yang disorot.",
     "sort": "Urutkan",
     "sortHint": "Mengubah urutan item ditampilkan",
     "gridView": "Ikon",

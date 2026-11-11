@@ -230,6 +230,7 @@
       "cancel": "Jangan impor file ini"
     },
     "sortHint": "Mengurutkan file menurut nama, jenis, ukuran, atau tanggal diubah; folder tetap di atas",
+    "searchHint": "Mencari di seluruh proyek, bukan hanya folder yang dibuka: hanya menyimpan file yang namanya memuat setiap kata yang diketik. Filter jenis berlaku di atasnya.",
     "gridViewHint": "Menampilkan file sebagai thumbnail, dengan pratinjau gambar",
     "listViewHint": "Menampilkan file dalam daftar, satu per baris",
     "smallerHint": "Thumbnail lebih kecil, untuk melihat lebih banyak file sekaligus",

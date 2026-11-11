@@ -8,6 +8,7 @@
     "pickHint": "Ne yaptığını görmek için bir karo seçin",
     "startTitle": "Başlamak için bir şablon seçin",
     "createHint": "Bu şablondan, türünün klasöründe, karoya çift tıklamakla aynı şekilde belge oluşturur",
+    "searchHint": "Adı, açıklaması, ailesi ya da türü yazılan her sözcüğü içeren şablonları tutar.",
     "dropNeedsActor": "“{{name}}” öğesini sahnedeki onu taşıyabilecek bir aktörün üzerine bırakın",
     "dropMissed": "“{{name}}” yerleştirilmedi: sahne değişti ya da görünüm nereye düştüğünü belirleyemedi. Hiçbir şey oluşturulmadı: yeniden bırakın.",
     "families": {
