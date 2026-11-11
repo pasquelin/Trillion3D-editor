@@ -1,4 +1,5 @@
 import { markOf } from '@/core/history'
+import { keyedRuns } from '@/helpers/keyedRuns'
 import { emptyLevel } from '@/model/factory'
 import { parseLevel, type Level } from '@/model/level'
 import { documentStemOf, SCENE_EXTENSION } from '@/model/project'
@@ -52,16 +53,15 @@ export async function openLevelFile(
   return level
 }
 
-/** The scene file a save of the editor's own is writing, while it writes. */
-let saving: string | null = null
+/** The scene files the editor's own saves are writing, while they write. */
+const saving = keyedRuns()
 
 /**
  * Whether the editor's own save is writing `path`: what it writes is what it holds, camera aside,
  * so the open scene is not read back over its history.
  */
-export const isSavingLevel = (path: string): boolean => saving === path
+export const isSavingLevel = (path: string): boolean => saving.has(path)
 
-/** Saves the open scene where it was read from, with the editor camera where it stands. */
 /**
  * The scene as its file holds it: a part of a model pasted into it keeps neither the geometry nor
  * the shared material its model's document holds — ids of this visit —, and draws its box.
@@ -76,22 +76,20 @@ const asSceneFile = (level: Level): Level => ({
   }),
 })
 
+/** Saves the open scene where it was read from, with the editor camera where it stands. */
 export async function saveLevel(): Promise<string> {
   const { path } = useLevelStore.getState()
   if (!path) throw new Error('No scene is open')
   const camera = currentViewport()?.cameraPose()
-  saving = path
-  try {
-    await writeOpenLevel(level =>
+  await saving.during(path, () =>
+    writeOpenLevel(level =>
       writeJson(
         projectFs(),
         path,
         asSceneFile(camera ? { ...level, editorCamera: camera } : level),
       ),
-    )
-  } finally {
-    saving = null
-  }
+    ),
+  )
   return path
 }
 
