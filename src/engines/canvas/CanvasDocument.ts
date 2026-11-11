@@ -37,7 +37,19 @@ export abstract class CanvasDocument extends CanvasStateBinding {
 
   protected abstract measure(): void
 
-  protected abstract reconcile(): void
+  /**
+   * The stack made real on the GPU, each class adding its part (`syncStage`), then what waited for
+   * the pixels the stage brought in (`drainAwaited`): last, after the most derived part — the stage
+   * whole, the mask's view back on top of it —, so no class has to remember it.
+   */
+  protected reconcile(): void {
+    this.syncStage()
+    this.drainAwaited()
+  }
+
+  protected abstract syncStage(): void
+
+  protected abstract drainAwaited(): boolean
 
   protected abstract render(): void
 

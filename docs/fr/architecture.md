@@ -1367,16 +1367,21 @@ cette même place, le coin ne recule que vers l'extérieur, d'un nombre entier d
 moteur décale les pixels du masque d'autant dans l'autre sens (`MaskShiftPort`, `maskShifter`,
 `CanvasMasks.shiftMask`), dans le même pas que le contour : chaque application et chaque retour
 le posent à l'écart dont la place a bougé depuis que le geste l'a trouvé (`maskOffsetOf`), depuis
-la copie que l'entrée en garde, prise au premier décalage (`keptBy`, au nom de l'entrée ; un
-`gesture` par glissement, dont l'entrée fusionnée possède la copie ; chaque décalage un pas du
-budget de la carte, que `shiftMask` ouvre) : l'annulation la repose telle quelle, pixels poussés
-au-delà du bord opposé compris, un rendu par mouvement et aucune texture de plus. Copie perdue
-au-delà du budget, le masque est décalé depuis là où il est, jamais gardé de nouveau une fois
-décalé ; l'historique ne peut le dire sans empêcher les pas d'un glissement de fusionner. Ce qu'on
-demande à un masque dont les pixels ne sont pas arrivés — son remplissage, son décalage, les
+la copie que l'entrée en garde, prise au premier décalage (`keptBy`, au nom de l'entrée ; le port
+d'un glissement est fait de son geste, `canvasDrag.gesture`, celui qui fusionne ses pas : une seule
+source dit à quel glissement un pas appartient, un appel d'agent ayant le sien, `newEditGesture` ;
+chaque décalage un pas du budget de la carte, que `shiftMask` ouvre) : l'annulation la repose
+telle quelle, pixels poussés au-delà du bord opposé compris, un rendu par mouvement et aucune
+texture de plus. Copie perdue au-delà du budget — le glissement fini, son pas n'étant plus le plus
+récent —, l'annulation s'arrête à ce pas, comme tout pas qui garde des pixels (`holdsMask`) ; la
+vérification est celle du geste (`MaskShiftPort.failed`), la même pour tous ses pas, et
+`runCoalescing` fusionne des pas qui partagent la leur. Le masque n'est décalé depuis là où il est
+que pour un pas dont l'entrée a quitté l'historique, jamais gardé de nouveau une fois décalé. Ce
+qu'on demande à un masque dont les pixels ne sont pas arrivés — son remplissage, son décalage, les
 mouvements d'un glissement n'en faisant qu'un — attend qu'ils arrivent et que la scène soit
-réconciliée, dans l'ordre demandé (`afterPixels`) — sa copie pesée à la place du pas qui l'a
-demandée —, et part avec le masque qui quitte la pile. La bande qui entre est blanche, comme naît
+réconciliée, dans l'ordre demandé (`afterPixels`, que `CanvasDocument.reconcile` vide après la part
+de chaque classe, `syncStage`) — sa copie pesée à la place du pas qui l'a demandée —, et part avec
+le masque qui quitte la pile. La bande qui entre est blanche, comme naît
 un masque ; un coin rentré pousserait hors de la surface les pixels du masque sous la forme, et un
 coin fractionnaire les rééchantillonnerait tous. Elle garde les points sélectionnés (`penPicked`,
 avec le nombre de points de chaque sous-tracé : un tracé changé sous eux par une annulation n'en a
