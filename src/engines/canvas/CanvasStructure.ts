@@ -284,10 +284,10 @@ export abstract class CanvasStructure extends CanvasPicking {
       [maskKey(sourceId), maskKey(targetId)],
     ]
     for (const [from, to] of pairs) {
-      const saved = this.decodingSnapshots.get(from) ?? this.pendingSnapshots.get(from)
+      const saved = this.incomingBytes.get(from)
       if (saved) {
         this.dropPending(to)
-        this.pendingSnapshots.set(to, saved)
+        this.incomingBytes.set(to, { bytes: saved.bytes, loading: false })
         continue
       }
       const source = this.surfaces.get(from)

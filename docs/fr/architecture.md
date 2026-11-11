@@ -414,12 +414,14 @@ lumière en flottants (`Ink.light`, `inkPass`, `inkFilter.ts`), dans le mode de 
 Un texte et une forme, que Pixi dessine lui-même, le sont de même : en blanc, une passe posant
 la lumière de chaque couleur par-dessus (`inkOf` sur `pixelInk`, que `laidOn` partage ; `lightUp`)
 — l'intérieur et le contour d'une forme dessinés à part, chacun dans sa lumière, par deux passes
-que le moteur garde et vise à nouveau à chaque dessin (`inks`, `aimInk`) : un texte est redessiné
-à chaque touche. Leur intensité (`Intensity`, en diaphs, ±10,
-`INTENSITY_RANGE`) multiplie cette lumière par 2^intensité : au-dessus de 0, un texte ou une forme
-brille au-delà du blanc, comme l'intensité d'une couleur HDR ; une image en octets n'en a pas, et
-`image.addText`, `image.setText`, `image.addShape`, `image.setShape` et `image.addTextOnPath` la
-refusent (`needLight`) ; le panneau Texte et Détails › Forme ne montrent son champ qu'en flottants
+que le moteur garde et vise à nouveau à chaque dessin (`inks.fill`, `inks.stroke` ; `aimInk`
+écrit leurs uniformes en place) : un texte est redessiné à chaque touche. Sur une image en
+octets, sans lumière à poser, un seul dessin prend l'intérieur puis le contour. Leur intensité
+(`Intensity`, en diaphs, ±10, `INTENSITY_RANGE`) multiplie cette lumière par 2^intensité :
+au-dessus de 0, un texte ou une forme brille au-delà du blanc, comme l'intensité d'une couleur
+HDR ; une image en octets n'en a pas, et `image.addText`, `image.setText`, `image.addShape`,
+`image.setShape` et `image.addTextOnPath` la refusent (`needLight`) ; le panneau Texte et
+Détails › Forme ne montrent son champ qu'en flottants
 (`IntensityRow`). Un remplissage, celui d'un tracé compris, passe par `flood`, qui pose sa
 feuille par `inked` : jamais le blanc de la couverture écrit comme lumière. Une image en octets
 posée sur une image en flottants — une image placée, le PNG d'un calque — est décodée en lumière
@@ -659,7 +661,8 @@ découpée selon la couverture (mode `destination-in`) dans la texture de travai
 (l'empreinte ; la source du correcteur) sont agrandies quand il le faut et gardées d'un trait à
 l'autre tant qu'elles ne dépassent pas une tuile (`keptSmall`). Une passe lâche ce qu'elle a lu dès
 sa touche dessinée, le blanc de Pixi lié à la place (`unbind`, par `release`, `unweigh`,
-`MeshPasses.run`) :
+`MeshPasses.run`), toujours par `drawAimed` — viser, dessiner, lâcher, le lâcher dans un
+`finally` : un dessin qui lève ne laisse rien lié, une passe ajoutée plus tard non plus — :
 une pointe lâchée, une lecture agrandie ou une surface détruite pendant qu'une passe la tenait
 faisait avertir Pixi (« destroyed while still bound to a shader »), et la table des tons d'un
 réglage est déliée avant de partir avec sa passe. Le lecteur y pose la surface à la
@@ -1347,9 +1350,15 @@ tranches nommées (`canvasOverlayChrome.ts`). La plume modifie ce que `penTarget
 seule règle, que les actions des points suivent aussi (`targetKey` les compare) : le
 tracé actif, ou sans lui le contour du calque de forme actif, porté sur la page (`outlineOf`,
 `outlineOnPage`) et écrit par `PathPort.outline` (`setShapeOutline`, qui le repose depuis le coin
-de sa boîte et fait porter le décalage à la place du calque : une forme simple devient une forme
-de tracé ; sous un masque lié, placé par cette même place sans que ses pixels bougent, le contour
-garde le coin du calque). Elle garde les points sélectionnés (`penPicked`, avec le nombre de
+de sa boîte, la même règle qu'une forme faite d'un tracé, `pathBox`, et fait porter le décalage à
+la place du calque : une forme simple devient une forme de tracé). Sous un masque lié, placé par
+cette même place, le coin ne recule que vers l'extérieur, d'un nombre entier de pixels, et le
+moteur décale les pixels du masque d'autant dans l'autre sens (`MaskShiftPort`, `maskShifter`,
+`CanvasMasks.shiftMask`), dans le même pas que le contour : chaque application et chaque retour
+le décalent de ce dont la place a bougé depuis l'état reçu, si bien que le pas fusionné d'un
+glissement le tient aussi. La bande qui entre est blanche, comme naît un masque ; un coin rentré
+pousserait hors de la surface les pixels du masque sous la forme, et un coin fractionnaire les
+rééchantillonnerait tous. Elle garde les points sélectionnés (`penPicked`, avec le nombre de
 points de chaque
 sous-tracé : un tracé changé sous eux par une annulation n'en a plus) ; Suppr les supprime
 (`deletionOf` dans `imageKeys.ts`, `image.removeAnchors`, `withoutAnchors`), ⌘ les déplace
@@ -1378,10 +1387,13 @@ et une image décodée après les pixels enregistrés du calque, à la réouvert
 dessus. Chaque image en attente d'une surface (`pendingPictures`) dit si elle porte la
 revendication de son calque : un aplatissement, le double d'un calque placé (`copyInto`, sa copie
 revendiquée comme l'original), la copie qu'un ⌘Z rend (`restoreSurfaces`, revendiquée comme la
-surface copiée) ; l'image n'est pas redessinée par-dessus. Un double fait pendant que les pixels
-enregistrés de l'original se décodent encore (`decodingSnapshots`) — sa surface vide, mais déjà
-revendiquée — reçoit ces octets à décoder lui-même (`pendingSnapshots`) : sa copie restait vide
-pour de bon. Le cadre du déplacement d'un calque
+surface copiée) ; l'image n'est pas redessinée par-dessus. Les pixels enregistrés pas encore dans
+leur surface tiennent dans une seule table (`incomingBytes`) : en attente de la surface, ou en
+route vers elle (`loading`), retirés quand ils s'y posent (`loadPixelsInto`). Un double fait
+pendant que ceux de l'original se décodent encore — sa surface vide, mais déjà revendiquée —
+reçoit ces octets à décoder lui-même : sa copie restait vide pour de bon. Une lecture de l'image
+entière attend qu'ils soient tous posés (`readBusy`), comme elle attend une image en attente :
+elle lisait le calque vide. Le cadre du déplacement d'un calque
 de pixels vient de ses pixels, `contents` n'en est que la mémoire : l'image placée y pose son
 rectangle jusqu'à la première écriture du calque, un texte ses mots après chaque dessin ; chaque
 écriture d'un calque, quel qu'il soit encore dans la pile (trait, remplissage, filtre, fusion

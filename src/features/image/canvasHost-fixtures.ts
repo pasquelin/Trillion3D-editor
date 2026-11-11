@@ -58,6 +58,7 @@ export function fakeCanvasHost(calls: HostCalls = [], over: Partial<CanvasHost> 
     cropSurfaces: note('cropSurfaces', undefined),
     recutSurfaces: note('recutSurfaces', undefined),
     resampleSurfaces: note('resampleSurfaces', undefined),
+    shiftMask: note('shiftMask', undefined),
     turnQuarter: note('turnQuarter', undefined),
     pickAt: note('pickAt', { color: 0xff8000, light: null }),
     lightPicture: () => null,
