@@ -397,7 +397,7 @@ export function skyPathOfLink(link: string, documentPath: string): string | null
   const target = link.replaceAll('\\', '/')
   if (target.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(target)) return null
   const decoded = target.split('/').map(decodedSegment).join('/')
-  return pathFrom(dirname(documentPath), decoded) || null
+  return pathFrom(dirname(documentPath), decoded)
 }
 
 function readSun(raw: unknown): SkyboxContent['sun'] {

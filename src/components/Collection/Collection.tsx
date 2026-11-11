@@ -44,6 +44,11 @@ export type CollectionProps<
   onDropRoot?: (ids: readonly string[]) => void
   foreign?: {
     carries: (event: DragLike) => boolean
+    /**
+     * Whether the blank takes what comes from elsewhere now — the trash takes nothing: refused,
+     * the hover answers in the refusal's tone, as a tree's blank does. Absent: it takes it.
+     */
+    accepts?: () => boolean
     onDrop: (event: DragEvent<HTMLElement>) => void
   }
   onContextMenuRoot?: () => void
@@ -193,8 +198,11 @@ export function Collection<
       }}
       onDragOver={event => {
         if (!onBlank(event)) return
+        const elsewhere = foreign?.carries(event) ?? false
+        const takes = foreign?.accepts?.() ?? true
         offerBlankDrop(event, {
-          copies: foreign?.carries(event) ?? false,
+          copies: elsewhere && takes,
+          refuses: elsewhere && !takes,
           moves: onDropRoot !== undefined && rowDrag.carries(event),
         })
       }}

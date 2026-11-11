@@ -5,11 +5,14 @@ import type { CommandScope } from '@shared/domain/command'
 import { UI_RESOLUTIONS, isUiResolutionId, uiResolutionOf } from '@shared/domain/uiResolution'
 import { PANE_TOOLBAR_COLUMN } from '@/components/styles'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
+import { ZoomBar } from '@/components/ZoomBar'
+import { ZOOM_COMMANDS, ZOOM_STEPS } from '@/components/zoomSteps'
 import { act } from '@/core/actions/registry'
-import { markDocumentModified, useFrontPath, type DocumentParams } from '@/features/shell/documents'
+import { useFrontPath, type DocumentParams } from '@/features/shell/documents'
 import { DocumentsMessage } from '@/features/shell/Documents/DocumentsMessage'
 import { useDocumentKeys, type DocumentKeys } from '@/hooks/useDocumentKeys'
-import { guiOf, isGuiDirty, useGuis } from '@/stores/gui'
+import { guiOf, useGuis } from '@/stores/gui'
+import { guiViewportOf, useGuiViews } from '@/stores/guiViews'
 import { ensureGui } from './guiFiles'
 import { GuiStage } from './GuiStage'
 import { GUI_ADD_TOOL, GUI_RESOLUTION_TOOL, GUI_TOOLS, type GuiActionId } from './guiTools'
@@ -23,10 +26,6 @@ const ACTS: Record<GuiActionId, { action: string; input?: Record<string, unknown
   'gui.group': { action: 'gui.groupElements' },
   'gui.delete': { action: 'gui.removeElements' },
   'gui.lock': { action: 'gui.setFlag', input: { flag: 'locked' } },
-  'gui.zoomIn': { action: 'gui.view', input: { zoom: 'in' } },
-  'gui.zoomOut': { action: 'gui.view', input: { zoom: 'out' } },
-  'gui.fit': { action: 'gui.view', input: { zoom: 'fit' } },
-  'gui.actual': { action: 'gui.view', input: { zoom: 'actual' } },
 }
 
 const isActionId = (id: string): id is GuiActionId => Object.hasOwn(ACTS, id)
@@ -42,9 +41,13 @@ const KEYS: DocumentKeys = {
   'scene.duplicate': { action: 'gui.duplicateElements' },
   'scene.delete': { action: 'gui.removeElements' },
   'scene.deselect': { action: 'gui.select', input: { ids: [] } },
+  // The zoom bar's keys, a picture's: each the step its button takes (`ZoomBar` shows them).
+  ...Object.fromEntries(
+    ZOOM_STEPS.map(zoom => [ZOOM_COMMANDS[zoom], { action: 'gui.view', input: { zoom } }]),
+  ),
 }
 
-const SCOPES: readonly CommandScope[] = ['gui', 'global', 'scene']
+const SCOPES: readonly CommandScope[] = ['gui', 'global', 'scene', 'canvas']
 
 type Phase = 'loading' | 'ready' | 'missing'
 
@@ -58,7 +61,7 @@ export function GuiDocument({ params }: IDockviewPanelProps<DocumentParams>) {
   const [phase, setPhase] = useState<Phase>('loading')
   const front = useFrontPath('gui') === path
   const design = useGuis(state => guiOf(state, path).document.design)
-  const dirty = useGuis(state => isGuiDirty(state, path))
+  const scale = useGuiViews(state => guiViewportOf(state, path).scale)
 
   useEffect(() => {
     let alive = true
@@ -75,8 +78,6 @@ export function GuiDocument({ params }: IDockviewPanelProps<DocumentParams>) {
       alive = false
     }
   }, [path])
-
-  useEffect(() => markDocumentModified('gui', path, dirty), [path, dirty])
 
   useDocumentKeys(front && phase === 'ready', path, SCOPES, KEYS)
 
@@ -111,6 +112,11 @@ export function GuiDocument({ params }: IDockviewPanelProps<DocumentParams>) {
           act(action, { path, ...input }, 'ui')
         }}
         onMode={onMode}
+      />
+      <ZoomBar
+        scale={scale}
+        onZoom={zoom => act('gui.view', { path, zoom }, 'ui')}
+        hints={{ fit: t('guiTools.fitHint'), actual: t('guiTools.actualHint') }}
       />
     </div>
   )

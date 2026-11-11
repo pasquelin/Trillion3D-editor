@@ -105,6 +105,38 @@ describe('a compiled model in a listing', () => {
   })
 })
 
+describe('a walk of the project while a folder moves', () => {
+  // A move's last step takes the old folder away: a walk that had found it, listing it next,
+  // failed whole, and the Content Browser wrote the error to the Output Log.
+  it('leaves out a folder gone under it, rather than failing', async () => {
+    const files = memoryFileSystem({
+      'Models/Hero/native/full/manifest.json': '{}',
+      'Models/Hero/native/objects/a.bin': 'page',
+      'Models/robot.glb': 'glb',
+      'Vehicles/Car/native/full/manifest.json': '{}',
+    })
+    const fs = {
+      ...files,
+      list: async (dir: string) => {
+        const listed = await files.list(dir)
+        // Gone between the walk finding it and listing it.
+        if (dir === 'Models') await files.remove('Models/Hero')
+        return listed
+      },
+    }
+
+    const all = await listEntries(fs, '', { recursive: true, groupModels: true })
+
+    expect(all.map(entry => entry.path)).toEqual([
+      'Models',
+      'Vehicles',
+      'Models/robot.glb',
+      'Vehicles/Car',
+    ])
+    await expect(listEntries(fs, 'Models/Hero', { recursive: true })).rejects.toThrow()
+  })
+})
+
 describe('the trash', () => {
   const now = new Date(2026, 10, 5, 14, 3, 22)
 

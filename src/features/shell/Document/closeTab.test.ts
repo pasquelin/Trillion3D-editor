@@ -13,6 +13,8 @@ import {
   setDocumentsApi,
   useFrontDocument,
 } from '../documents'
+import { RefusalForPerson } from '@/core/actions/registry'
+import { i18n } from '@/i18n/i18n'
 import { useLogStore } from '@/stores/editor'
 import { closeTabAsking, frontSave } from './closeTab'
 
@@ -267,5 +269,26 @@ describe('saving the tab in front', () => {
     await new Promise(resolve => setTimeout(resolve, 0))
 
     expect(useLogStore.getState().entries).toEqual([])
+  })
+
+  // Told as a leave and an export tell theirs: the save's reason in the person's words, once.
+  it('says a save that did not write once, in the words its save gave', async () => {
+    centre()
+    editedScripts.add(SCRIPT)
+    useFrontDocument.setState({ id: documentId('code', SCRIPT) })
+    useLogStore.setState({ entries: [] })
+    saveCodeFile.mockRejectedValueOnce(new RefusalForPerson('disk full', ['Le disque est plein.']))
+
+    frontSave()?.()
+    await vi.waitFor(() => expect(useLogStore.getState().entries).not.toEqual([]))
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(useLogStore.getState().entries).toEqual([
+      expect.objectContaining({
+        level: 'error',
+        source: 'documents',
+        text: i18n.t('documents.saveFailed', { path: SCRIPT, error: 'Le disque est plein.' }),
+      }),
+    ])
   })
 })

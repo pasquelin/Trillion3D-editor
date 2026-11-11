@@ -27,6 +27,7 @@ import {
   failedSaveLine,
   holdsUnsavedWork,
   saveDocument,
+  SavesFailed,
   type SaidChoice,
   type SaveFailure,
   type TabClosing,
@@ -184,20 +185,6 @@ export const heldAmong = (
   documents: readonly HeldDocument[],
   among: readonly HeldDocument[],
 ): HeldDocument[] => documents.filter(document => among.some(one => holdsStill(one, document)))
-
-/**
- * A leave or an export stopped by saves that did not write: the agent's sentence, `lead` and
- * `tail` around it, and each failure told to a person in their language — none for work a save
- * wrote beside, which it said itself.
- */
-class SavesFailed extends RefusalForPerson {
-  constructor(failures: readonly SaveFailure[], lead: string, tail: string) {
-    super(
-      `${lead}${failedSaid(failures)}.${tail}`,
-      failures.flatMap(failure => failedSaveLine(failure) ?? []),
-    )
-  }
-}
 
 /** Documents an agent saved that took new work meanwhile: its answer was about the work before. */
 const cameAgainSaid = (documents: readonly HeldDocument[]): string =>
