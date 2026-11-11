@@ -38,9 +38,9 @@ export function madeAfresh(family: Family, kind: string, like: Target): Target
 export function madeAfresh(family: Family, kind = '', like?: Target): Target {
   const engine = loadedEngine()
   if (family === 'object')
-    return engine.object.mesh(engine.geometry.box(1, 1, 1), engine.material.meshBasic({}))
+    return engine.object.mesh(engine.geometry.box(1, 1, 1), engine.material.meshBasic())
   const make: unknown = Reflect.get(engine[family], kind)
-  // Given nothing at all: a build always gives its parameters, a trial none.
+  // Given nothing at all: a material a level or a material file builds is given its parameters.
   // `as`: a light's or a material's maker by its kind's name, its parameters optional.
   if (typeof make === 'function') return (make as () => Target)()
   // A kind no maker names (a shader material), as the engine makes one: its class, given its kind
