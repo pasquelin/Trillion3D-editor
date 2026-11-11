@@ -658,7 +658,8 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   / Tout déplier » plie ou ouvre d'un coup tous les groupes et les réglages rangés sous les
   calques. La recherche, sous le titre, ne garde que les calques dont le nom contient les lettres
   tapées (majuscules ou non), avec leurs réglages et les groupes qui les tiennent, montrés ouverts
-  le temps de la recherche sans que la pile change ; un glisser y range un calque dans un groupe,
+  le temps de la recherche sans que la pile change — la recherche de l'Outliner fait de même pour
+  un acteur rangé dans un groupe replié ; un glisser y range un calque dans un groupe,
   mais ne le place pas entre deux lignes, qui ne sont plus ses voisines.
 - **Verrous** (Détails › Verrous) : **Pixels** empêche de peindre sur le calque ; **Position**
   empêche de le déplacer ; **Transparence** (« Verrouiller les pixels transparents » de

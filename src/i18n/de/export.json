@@ -14,7 +14,8 @@
       "exportAnyway": "Ohne Speichern exportieren",
       "again": "Bereits während dieses Exports gespeichert, haben sie während des Schreibens neue Änderungen erhalten: {{files}}.",
       "againBeside": "„Alles speichern“ schreibt erneut eine neue Datei neben diese Dateien und behält die bereits geschriebene: {{files}}.",
-      "beside": "Diese Dateien werden nicht in ihrem Format zurückgeschrieben ({{files}}) — ein komprimierter Ton, ein Bild, das kein PNG ist: Ihre Bearbeitungen gehen in eine neue Datei daneben (eine WAV, ein PNG), und das exportierte Spiel verwendet weiterhin das Original."
+      "beside": "Diese Dateien werden nicht in ihrem Format zurückgeschrieben ({{files}}) — ein komprimierter Ton, ein Bild, das kein PNG ist: Ihre Bearbeitungen gehen in eine neue Datei daneben (eine WAV, ein PNG), und das exportierte Spiel verwendet weiterhin das Original.",
+      "besideReduced": "Diese Bilder wurden verkleinert geöffnet ({{files}}): Ihre Bearbeitungen gehen in ein neues Bild daneben, in der verkleinerten Größe, und das exportierte Spiel verwendet weiterhin das Original in voller Größe."
     },
     "player": {
       "loading": "Wird geladen…",

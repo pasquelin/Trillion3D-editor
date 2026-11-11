@@ -30,7 +30,6 @@ import {
 import { isGltfPath, openGltf, type GltfFile } from '@/runtime/gltfContainer'
 import { writeLog } from '@/stores/editor'
 import { projectFs } from '@/stores/project'
-import { asStored } from './pictureSize'
 
 /**
  * The images a glTF model carries, as the image editor opens and saves them
@@ -153,7 +152,7 @@ function sameKind(model: string, index: number, now: string | null, mime: string
  * The image a document path names, as its model holds it now, with its name in the model and the
  * picture beside a `.gltf` that keeps it, when one does. Refused when the image is gone, cannot be
  * written back, or is no longer of the kind its path says: the path would write it in the wrong one.
- * Its pixels as stored (`asStored`): the model maps them so by UV, and a JPEG turned by its EXIF
+ * Its pixels as stored (`imageBytesOf`): the model maps them so by UV, and a JPEG turned by its EXIF
  * would be painted turned, then saved turned — no encoder writes the tag back — over its model.
  */
 export async function readModelPicture(
@@ -166,7 +165,7 @@ export async function readModelPicture(
   sameKind(model, index, imageMime(image, bytes), mime)
   const { place } = image
   return {
-    bytes: asStored(new Uint8Array(bytes)),
+    bytes,
     name: image.name,
     beside: place.kind === 'file' ? besidePath(model, place.uri) : null,
   }

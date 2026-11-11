@@ -61,7 +61,6 @@ export function GuiDocument({ params }: IDockviewPanelProps<DocumentParams>) {
   const [phase, setPhase] = useState<Phase>('loading')
   const front = useFrontPath('gui') === path
   const design = useGuis(state => guiOf(state, path).document.design)
-  const scale = useGuiViews(state => guiViewportOf(state, path).scale)
 
   useEffect(() => {
     let alive = true
@@ -113,11 +112,23 @@ export function GuiDocument({ params }: IDockviewPanelProps<DocumentParams>) {
         }}
         onMode={onMode}
       />
-      <ZoomBar
-        scale={scale}
-        onZoom={zoom => act('gui.view', { path, zoom }, 'ui')}
-        hints={{ fit: t('guiTools.fitHint'), actual: t('guiTools.actualHint') }}
-      />
+      <GuiZoom path={path} />
     </div>
+  )
+}
+
+/**
+ * The interface's zoom bar, on its own: a wheel or a pinch changes the scale up to sixty times a
+ * second, and only the readout has anything to draw for it — not the tool bar, nor the page.
+ */
+function GuiZoom({ path }: { path: string }) {
+  const { t } = useTranslation()
+  const scale = useGuiViews(state => guiViewportOf(state, path).scale)
+  return (
+    <ZoomBar
+      scale={scale}
+      onZoom={zoom => act('gui.view', { path, zoom }, 'ui')}
+      hints={{ fit: t('guiTools.fitHint'), actual: t('guiTools.actualHint') }}
+    />
   )
 }

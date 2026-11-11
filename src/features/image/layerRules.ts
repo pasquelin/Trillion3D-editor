@@ -523,6 +523,12 @@ export function nudgedSelection(path: string): CanvasSelection {
 }
 
 /**
+ * Whether a picture holds light in floats, past white — a `.hdr`, an `.exr` —, rather than bytes:
+ * what its view's exposure and tone map, and a caption's or a shape's intensity, are for.
+ */
+export const holdsLight = (state: Pick<CanvasState, 'depth'>): boolean => state.depth !== undefined
+
+/**
  * A layer drawn as a flat picture shows it: shown, opaque, normal, unmasked, unclipped, without an
  * adjustment, no style drawn, unmoved. What it is called, what it locks and the styles it keeps
  * switched off are not drawn — a save asks those apart (`needsLayers`).

@@ -34,7 +34,6 @@ import { useCommandKey } from '@/hooks/useShortcutLabel'
 import {
   canvasEntryOf,
   discardLastCanvasStep,
-  heldAsNoFile,
   runCanvasCommand,
   useCanvases,
 } from '@/stores/canvases'
@@ -47,12 +46,13 @@ import {
   useCanvasViews,
 } from '@/stores/canvasViews'
 import {
+  besideReason,
   ensurePicture,
   keepPicture,
   MAX_PICTURE_SIDE,
   PictureTooLarge,
   releasePicture,
-  savesBeside,
+  type BesideReason,
 } from '../imageFiles'
 import { IMAGE_KEYS } from '../imageKeys'
 import { onPictureChange, PICTURE_STORES } from '../imageMenus'
@@ -138,8 +138,8 @@ function ImageStage({ path, front }: { path: string; front: boolean }) {
   const caption = useTypedCaption(path)
   const width = useCanvases(state => state.entries[path]?.state.width ?? 0)
   const height = useCanvases(state => state.entries[path]?.state.height ?? 0)
-  // Read reduced, never saved: ⌘S writes a new picture beside it, which the readout says.
-  const reduced = useCanvases(() => heldAsNoFile(path))
+  // ⌘S writes a new picture beside it — not a PNG, or read reduced and never saved —: said here.
+  const beside = useCanvases(() => besideReason(path))
   const keyOf = useCommandKey()
   // What the rulers take from the top and the left when they are on, and nothing when they are off.
   // The LEFT in every language: the canvas draws them there, so a margin-left clears them for
@@ -218,9 +218,7 @@ function ImageStage({ path, front }: { path: string; front: boolean }) {
         <CanvasReadout
           facts={[
             t('content.image.pixels', { width, height }),
-            reduced
-              ? t('image.savesReduced', { max: MAX_PICTURE_SIDE })
-              : savesBeside(path) && t('image.savesBeside'),
+            beside && t(BESIDE_WORDS[beside], { max: MAX_PICTURE_SIDE }),
           ]}
           style={ruled}
         />
@@ -228,6 +226,12 @@ function ImageStage({ path, front }: { path: string; front: boolean }) {
       </div>
     </div>
   )
+}
+
+/** What the readout says of a save beside, by why (`besideReason`). */
+const BESIDE_WORDS: Record<BesideReason, string> = {
+  format: 'image.savesBeside',
+  reduced: 'image.savesReduced',
 }
 
 /**

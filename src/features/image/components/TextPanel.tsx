@@ -20,6 +20,7 @@ import { ChoiceRow, ColorRow, NumberRow } from '@/features/details/fields'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { MAX_PICTURE_SIDE } from '../imageFiles'
+import { holdsLight } from '../layerRules'
 import { useFrontPicture, usePictureStack } from './frontPicture'
 import { IntensityRow } from './IntensityRow'
 import { TextParagraphSection } from './TextParagraphSection'
@@ -58,7 +59,7 @@ export function TextPanel() {
 
   return (
     <div className={PANEL_SCROLL}>
-      <CharacterSection path={path} layer={armed} light={state.depth !== undefined} />
+      <CharacterSection path={path} layer={armed} light={holdsLight(state)} />
       {/* Words on a path run on one line along it: they have no box, and wrap nowhere. */}
       {armed.along ? (
         <TextAlongSection path={path} layer={armed} along={armed.along} />

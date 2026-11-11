@@ -14,7 +14,8 @@
       "exportAnyway": "Export without saving",
       "again": "Already saved during this export, they took new edits while being written: {{files}}.",
       "againBeside": "Save all will write yet another new file beside these, keeping the one already written: {{files}}.",
-      "beside": "These files are not written back in their format ({{files}}) — a compressed sound, a picture that is not a PNG: their edits go to a new file beside each (a WAV, a PNG), and the exported game still uses the original."
+      "beside": "These files are not written back in their format ({{files}}) — a compressed sound, a picture that is not a PNG: their edits go to a new file beside each (a WAV, a PNG), and the exported game still uses the original.",
+      "besideReduced": "These pictures were opened reduced ({{files}}): their edits go to a new picture beside each, at the reduced size, and the exported game still uses the original at full size."
     },
     "player": {
       "loading": "Loading…",

@@ -100,24 +100,60 @@ export async function writeJson(fs: FileSystem, path: string, value: unknown): P
   await fs.write(path, `${JSON.stringify(value, null, 2)}\n`)
 }
 
-/** Every file and folder under `dir`, recursively, hidden ones included, by path. */
+/**
+ * Whether `error`, a read's failure, says that what it asked for is not there: a file or a folder
+ * gone — removed, or moved — between finding it and reading it. Every store says it as a handle
+ * does (`NotFoundError`).
+ */
+export const isGone = (error: unknown): boolean =>
+  error instanceof DOMException && error.name === 'NotFoundError'
+
+/** `null` for an entry gone between finding it and reading it (`isGone`); any other failure stays. */
+export function goneOrThrow(error: unknown): null {
+  if (isGone(error)) return null
+  throw error
+}
+
+/**
+ * One depth of a walk, its folders listed together rather than one after the other. The folder a
+ * walk is asked for is listed or fails; a folder it `found` under it that is gone before its
+ * listing is null — a move under way, a copy whose last step takes the old folder, or a delete:
+ * left out of the walk rather than failing it, as `list` leaves out a file gone between its
+ * listing and its read (`goneOrThrow`). The change that took it has the walk read again.
+ */
+export const listLevel = (
+  fs: FileSystem,
+  folders: readonly string[],
+  found: boolean,
+): Promise<(FileEntry[] | null)[]> =>
+  Promise.all(folders.map(folder => (found ? fs.list(folder).catch(goneOrThrow) : fs.list(folder))))
+
+/**
+ * Every file and folder under `dir`, recursively, hidden ones included, by path; a folder gone
+ * while it was walked left out, with what it held (`listLevel`).
+ */
 export async function walkEntries(
   fs: FileSystem,
   dir = '',
   enters: (folder: FileEntry) => boolean = () => true,
 ): Promise<FileEntry[]> {
   const entries: FileEntry[] = []
-  // One depth at a time, its folders listed together rather than one after the other.
+  const gone = new Set<string>()
   let level = [dir]
-  while (level.length) {
-    const listed = await Promise.all(level.map(folder => fs.list(folder)))
-    level = []
-    for (const entry of listed.flat()) {
-      entries.push(entry)
-      if (entry.kind === 'folder' && enters(entry)) level.push(entry.path)
-    }
+  for (let found = false; level.length; found = true) {
+    const listed = await listLevel(fs, level, found)
+    const next: string[] = []
+    level.forEach((folder, at) => {
+      const children = listed[at]
+      if (!children) return void gone.add(folder)
+      for (const entry of children) {
+        entries.push(entry)
+        if (entry.kind === 'folder' && enters(entry)) next.push(entry.path)
+      }
+    })
+    level = next
   }
-  return entries.sort((a, b) => a.path.localeCompare(b.path))
+  return entries.filter(entry => !gone.has(entry.path)).sort((a, b) => a.path.localeCompare(b.path))
 }
 
 /** Every file under `dir`, recursively, folders left out, in the folders `enters` lets in. */

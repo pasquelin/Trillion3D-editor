@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { createDockview, type DockviewApi } from 'dockview-react'
+import type { DockviewApi } from 'dockview-react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { startPlay, stopPlay } from '@/features/play/play'
 import { emptyLevel } from '@/model/factory'
+import { documentsCentre } from '@/testing/documentsCentre-fixtures'
 import { act, renderHook } from '@/testing/library-fixtures'
 import { closeLevel, openLevel } from '@/stores/level'
 import {
@@ -10,19 +11,11 @@ import {
   fileTitleOf,
   layoutDocuments,
   openDocument,
-  setDocumentsApi,
   showDocumentTab,
   useFrontDocument,
   useTabToRename,
 } from './documents'
 import { followDocuments, panelsStore, usePanelState } from './panels'
-
-// Dockview watches its host's size; jsdom has no observer, and nothing here is measured.
-globalThis.ResizeObserver ??= class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
 
 const SCENE = 'Scenes/Main.scene.json'
 const MATERIAL = 'Materials/Plain.mtlx'
@@ -30,10 +23,7 @@ const SEQUENCE = documentId('levelSequence', 'Sequences/Intro.otio')
 
 /** A live centre, its tabs bare elements: the level's tab with a material opened in front of it. */
 function centre(): DockviewApi {
-  const dock = createDockview(document.createElement('div'), {
-    createComponent: () => ({ element: document.createElement('div'), init: () => undefined }),
-  })
-  setDocumentsApi(dock)
+  const dock = documentsCentre()
   openDocument('level', SCENE)
   openDocument('material', MATERIAL)
   return dock
@@ -280,10 +270,7 @@ describe('a tab of the centre', () => {
     async function pressLevelTab(holdsDocument: boolean): Promise<DockviewApi> {
       const host = document.createElement('div')
       document.body.append(host)
-      const dock = createDockview(host, {
-        createComponent: () => ({ element: document.createElement('div'), init: () => undefined }),
-      })
-      setDocumentsApi(dock)
+      const dock = documentsCentre(host)
       openDocument('level', SCENE)
       openDocument('material', MATERIAL)
       const tab = host.querySelector('.dv-tab')

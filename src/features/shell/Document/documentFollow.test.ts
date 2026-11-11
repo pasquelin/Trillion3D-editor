@@ -1,26 +1,15 @@
 // @vitest-environment jsdom
-import { createDockview } from 'dockview-react'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { documentId, openDocument, openDocumentIds, setDocumentsApi } from '../documents'
+import { documentsCentre } from '@/testing/documentsCentre-fixtures'
+import { documentId, openDocument, openDocumentIds } from '../documents'
 import { followDocument, followOpenDocuments } from './documentFollow'
-
-// Dockview watches its host's size; jsdom has no observer, and nothing here is measured.
-globalThis.ResizeObserver ??= class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
 
 const MATERIAL = 'Materials/Plain.mtlx'
 const IMAGE = 'Images/Moss.png'
 
 describe('a file thrown away', () => {
   beforeEach(() => {
-    setDocumentsApi(
-      createDockview(document.createElement('div'), {
-        createComponent: () => ({ element: document.createElement('div'), init: () => undefined }),
-      }),
-    )
+    documentsCentre()
     openDocument('level', 'Scenes/Main.scene.json')
     openDocument('material', MATERIAL)
     openDocument('image', IMAGE)
@@ -72,11 +61,7 @@ describe('one document following its file', () => {
   const PNG = 'Images/Photo.png'
 
   beforeEach(() => {
-    setDocumentsApi(
-      createDockview(document.createElement('div'), {
-        createComponent: () => ({ element: document.createElement('div'), init: () => undefined }),
-      }),
-    )
+    documentsCentre()
     openDocument('image', PHOTO)
   })
 

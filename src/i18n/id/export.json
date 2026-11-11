@@ -14,7 +14,8 @@
       "exportAnyway": "Ekspor tanpa menyimpan",
       "again": "Sudah disimpan selama ekspor ini, file-file ini menerima perubahan baru saat sedang ditulis: {{files}}.",
       "againBeside": "Simpan semua akan menulis lagi file baru di sebelah file-file ini, dengan tetap menyimpan yang sudah ditulis: {{files}}.",
-      "beside": "File-file ini tidak ditulis ulang dalam formatnya ({{files}}) — suara terkompresi, gambar yang bukan PNG: suntingannya akan masuk ke file baru di sebelah masing-masing (WAV, PNG), dan game yang diekspor tetap memakai file asli."
+      "beside": "File-file ini tidak ditulis ulang dalam formatnya ({{files}}) — suara terkompresi, gambar yang bukan PNG: suntingannya akan masuk ke file baru di sebelah masing-masing (WAV, PNG), dan game yang diekspor tetap memakai file asli.",
+      "besideReduced": "Gambar-gambar ini dibuka dalam ukuran dikecilkan ({{files}}): suntingannya akan masuk ke gambar baru di sebelah masing-masing, dalam ukuran yang dikecilkan, dan game yang diekspor tetap memakai gambar asli ukuran penuh."
     },
     "player": {
       "loading": "Memuat…",

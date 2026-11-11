@@ -311,12 +311,16 @@ qui tient (`fittedSize`, `reducedBytes`) : des octets par le navigateur en la d�
 linéaire, l'alpha avec eux, chaque couleur rendue droite (`reduceLinear` en `'straight'` : un
 `.exr` garde sa transparence) et réécrits dans leur format. Elle est tenue non enregistrée
 (`holdCanvas` et `unsaved`, `heldAsNoFile`), et son fichier n'est jamais écrit : le premier ⌘S
-l'écrit à côté, sous son nom et la limite (`freeBeside` : `Mur-2048.png`, puis `-2048 2`… quand le
+l'écrit à côté (`besideReason` `'reduced'` : la même raison, lue une fois, pour l'enregistrement,
+le bandeau de l'onglet et l'avertissement d'un export, qui dit que le jeu garde l'original), sous
+son nom et la limite (`freeBeside` : `Mur-2048.png`, puis `-2048 2`… quand le
 PNG ou son `.ora` est pris ; un `.hdr` ou un `.exr` dans son format ; l'image d'un modèle à côté
 du modèle, `savesIntoModel` faux), avec son `.ora` quand la pile en demande un. L'onglet suit ce
 fichier comme un enregistrement à côté (`Beside` `'reduced'`, `followDocument`), sans que les
 documents qui nommaient l'original le quittent (`repoint` n'est pas appelé), et son calque garde le
-nom que sa lecture lui a donné (`readNames`, `flatLayerName`) : une image plate le reste, sans
+nom que sa lecture lui a donné : chaque lecture l'inscrit sur l'entrée de l'image (`flatName` de
+`holdCanvas`, lu par `flatLayerName`), qui le porte quand son fichier bouge (`moveCanvas`) — un
+renommage dans le Content Browser aussi — et le perd avec elle : une image plate le reste, sans
 `.ora` pour un nom. Deux lectures demandées en même temps, entière et réduite, se font chacune
 (`opening.whole`, `opening.reduced`), la première arrivée gardée. Un `.ora` trop grand est refusé
 de même, lu sur sa pile avant qu'un calque soit décompressé ; réduit, il s'ouvre comme l'image
@@ -419,7 +423,9 @@ que le moteur garde et vise à nouveau à chaque dessin (`inks`, `aimInk`) : un 
 `INTENSITY_RANGE`) multiplie cette lumière par 2^intensité : au-dessus de 0, un texte ou une forme
 brille au-delà du blanc, comme l'intensité d'une couleur HDR ; une image en octets n'en a pas, et
 `image.addText`, `image.setText`, `image.addShape`, `image.setShape` et `image.addTextOnPath` la
-refusent (`needLight`) ; le panneau Texte et Détails › Forme ne montrent son champ qu'en flottants
+refusent (`needLight`, sur `needFloats`, la seule garde de ce qu'une image en flottants a seule,
+qui sert aussi l'exposition et le tone mapping de la vue ; `holdsLight` le dit aux actions comme
+aux panneaux) ; le panneau Texte et Détails › Forme ne montrent son champ qu'en flottants
 (`IntensityRow`). Un remplissage, celui d'un tracé compris, passe par `flood`, qui pose sa
 feuille par `inked` : jamais le blanc de la couverture écrit comme lumière. Une image en octets
 posée sur une image en flottants — une image placée, le PNG d'un calque — est décodée en lumière
@@ -514,8 +520,10 @@ la montrent, chemin à ouvrir, refus par genre — `compressed`, `unknown`, `unw
 `.ora` : le modèle ne garde que l'image, nommant son calque ; telle que ses pixels sont rangés,
 `asStored` remettant à 1 l'orientation EXIF d'un JPEG — le navigateur la suit en décodant, même
 avec `imageOrientation: 'none'` (Chrome 156), et le compilateur du moteur ne la suit pas : peinte
-tournée, elle était réécrite tournée sur le modèle ; sa taille est lue de même,
-`pictureSizeOf(…, 'stored')` ; les onglets d'un même modèle relus
+tournée, elle était réécrite tournée sur le modèle. Les octets sont mis ainsi une fois, là où ils
+entrent dans l'éditeur (`imageBytesOf`, `heldPicture`, l'image à côté que lit `imageFacts`), dans
+la copie que l'éditeur possède, jamais dans le modèle ou le fichier lus ; sa taille se lit donc
+sur eux comme celle de toute image (`pictureSizeOf`) ; les onglets d'un même modèle relus
 ensemble le lisent une fois), et l'écriture : ⌘S aplatit dans le format du chemin (`flatten` en PNG,
 JPEG ou WebP à `LOSSY_QUALITY`, 90 %), refuse ce que le navigateur a encodé dans un autre format
 (`pictureKindOf`), puis `writeModelPicture` réécrit le fichier dans le tour de sa source
@@ -578,7 +586,8 @@ onglet ou un autre (`drawnFiles`, `useViewport.ts`), la vue recharge les acteurs
 (`levelSync.fileChanged`). Une écriture du modèle, ou de l'image à côté, venue d'ailleurs la relit
 quand rien n'est modifié : `heldIn` d'un genre de document (`modelPicturesIn` pour les images) dit
 les documents qu'un fichier porte, `startDocumentKinds` les relit, jamais pendant une sauvegarde de
-l'éditeur (`writing`). `modelReads` retient, pour chaque image lue, l'image à côté qui la garde et
+l'éditeur (`writing`, compté par fichier, `keyedRuns` : de deux sauvegardes d'une image à la fois,
+la première finie ne rend pas le fichier que la seconde écrit encore). `modelReads` retient, pour chaque image lue, l'image à côté qui la garde et
 l'empreinte de ses octets, comparée dès la lecture : une écriture du modèle qui les laisse tels
 quels (un matériau enregistré) ne décode rien, ne reconstruit pas l'onglet et garde son historique.
 Le cas d'un document qui n'est pas un fichier tient dans un seul crochet du genre de document,
@@ -1596,6 +1605,13 @@ Un fichier ne bouge que d'une façon, celle d'ADS (`project/fileOps.ts`, portage
 corbeille et la restauration, la migration. `apply` fait chaque déplacement, `follow` passe ce
 qui a bougé à `pathsChanged`, puis efface le journal. Ni l'OPFS ni un dossier choisi ne savent
 renommer : chaque fichier est copié, relu et comparé avant que l'original parte, huit à la fois.
+Une marche du projet faite pendant ce temps (`walkEntries`, sous les Références, les sources des
+modèles, la fenêtre de compilation ; `listEntries`, sous le Content Browser) laisse de côté un
+dossier qu'elle a trouvé et qui est parti avant d'être listé, avec ce qu'il tenait, plutôt que
+d'échouer toute : le pendant, pour un dossier, de `list` qui laisse un fichier parti entre sa liste
+et sa lecture (`listLevel`). L'absence se reconnaît d'une seule façon, `NotFoundError`, que chaque
+stockage dit (`isGone`, `goneOrThrow`) ; le dossier demandé est listé ou la marche échoue, et le
+changement qui a pris l'autre fait relire.
 Le lot est écrit d'abord dans `.index/pending-files.ndjson`, le journal d'ADS (`fileJournal.ts`) ;
 ADS l'écrit après son `rename`, l'éditeur avant, parce qu'un déplacement coupé en deux ne peut être
 fini que par qui sait où il allait : l'ouverture suivante le finit (`finishMoves`). `pathsChanged`

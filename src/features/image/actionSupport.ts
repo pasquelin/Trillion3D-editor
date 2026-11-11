@@ -62,6 +62,7 @@ import { modelPictureKind } from './modelPictures'
 import {
   cleared,
   GESTURE_WAIT,
+  holdsLight,
   maskRefusal,
   throwRefusal,
   type PictureOperationId,
@@ -234,13 +235,13 @@ export function needActiveMask(path: string): void {
 }
 
 /**
- * Refuses what only a float picture has — its view's exposure and tone map — on a picture of bytes,
- * shown as its bytes are.
+ * Refuses `what` — what only a float picture has (`holdsLight`): its view's exposure and tone map, a
+ * caption's or a shape's intensity — on a picture of bytes, whose white is the most light it holds.
  */
-export function needFloats(path: string): void {
-  if (!stackOf(path).depth)
+export function needFloats(path: string, what: string): void {
+  if (!holdsLight(stackOf(path)))
     throw new Error(
-      `${path} holds bytes, shown as they are: exposure and toneMap show the light of a float picture (.hdr, .exr)`,
+      `${path} holds bytes, white the most light it shows: ${what} is for a float picture (.hdr, .exr)`,
     )
 }
 
@@ -697,10 +698,17 @@ export async function report(path: string, read?: CanvasState) {
     brush: { ...brush, color: colourOf(brush.color) },
     zoom: viewport.scale,
     // A float picture's light shown through its exposure and tone map (image.setView).
-    view: { rulers, guides, snap, grid, maskAlone, ...(state.depth ? { exposure, toneMap } : {}) },
+    view: {
+      rulers,
+      guides,
+      snap,
+      grid,
+      maskAlone,
+      ...(holdsLight(state) ? { exposure, toneMap } : {}),
+    },
     // Bytes, or half or full floats in linear light (a .hdr, a .exr), and the light the eyedropper
     // took last on one.
     depth: state.depth ?? 'bytes',
-    ...(state.depth ? { pickedLight: pickedLightOf(views, path) } : {}),
+    ...(holdsLight(state) ? { pickedLight: pickedLightOf(views, path) } : {}),
   }
 }

@@ -1,5 +1,6 @@
 import {
   basename,
+  goneOrThrow,
   joinPath,
   normalizePath,
   type FileEntry,
@@ -88,12 +89,6 @@ export function handleFileSystem(
       await (await folder(dir, false)).removeEntry(name, { recursive: true })
     },
   }
-}
-
-/** `null` for an entry that vanished between the listing and its read; any other failure stays. */
-function goneOrThrow(error: unknown): null {
-  if (error instanceof DOMException && error.name === 'NotFoundError') return null
-  throw error
 }
 
 function byFolderThenName(a: FileEntry, b: FileEntry): number {

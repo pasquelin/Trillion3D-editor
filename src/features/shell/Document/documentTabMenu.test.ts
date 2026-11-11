@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { createDockview } from 'dockview-react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { documentId, openDocument, setDocumentsApi } from '../documents'
+import { documentId, openDocument } from '../documents'
+import { documentsCentre } from '@/testing/documentsCentre-fixtures'
 import { tabMenuRows } from '@/testing/tabMenu-fixtures'
 
 const { deleteEntries } = vi.hoisted(() => ({ deleteEntries: vi.fn() }))
@@ -12,20 +12,9 @@ vi.mock('@/features/content/contentCommands', async original => ({
   deleteEntries,
 }))
 
-// Dockview watches its host's size; jsdom has no observer, and nothing here is measured.
-globalThis.ResizeObserver ??= class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-
 beforeEach(() => {
   deleteEntries.mockReset()
-  setDocumentsApi(
-    createDockview(document.createElement('div'), {
-      createComponent: () => ({ element: document.createElement('div'), init: () => undefined }),
-    }),
-  )
+  documentsCentre()
 })
 
 describe('the menu of an image a model carries', () => {

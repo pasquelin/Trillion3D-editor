@@ -1,5 +1,6 @@
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { pictureHeader } from '@/features/image/canvasHost-fixtures'
+import { exifSegment, withSegment } from '@/features/image/exif-fixtures'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { modelSourceFacts } from './modelSource'
@@ -144,6 +145,35 @@ describe('a glTF source, read for what its compile keeps by number', () => {
     )
 
     expect(facts?.images[0]?.size).toEqual({ width: 4096, height: 2048 })
+  })
+
+  // The model maps a JPEG as stored, whatever its EXIF says, and the image editor opens it so: a
+  // phone's portrait is 3 × 2 here, not the 2 × 3 the browser would turn it to.
+  it('gives a JPEG’s size as stored, held or beside, the file beside left as it is', async () => {
+    const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, 0, 2, 0, 3, 3, 1, 2, 3, 4])
+    const turned = withSegment(jpeg, exifSegment(6))
+    const fs = memoryFileSystem({ 'Imports/Chest/maps/Wood.jpg': turned })
+    useProjectStore.setState({ fs })
+    onTestFinished(() => useProjectStore.setState({ fs: null }))
+
+    const held = await modelSourceFacts(
+      glb(
+        {
+          images: [{ bufferView: 0, mimeType: 'image/jpeg' }],
+          bufferViews: [{ byteOffset: 0, byteLength: turned.length }],
+        },
+        turned,
+      ),
+      'Models/Crate.glb',
+    )
+    const beside = await modelSourceFacts(
+      gltfText({ images: [{ uri: 'maps/Wood.jpg' }] }),
+      'Imports/Chest/Chest.gltf',
+    )
+
+    expect(held?.images[0]?.size).toEqual({ width: 3, height: 2 })
+    expect(beside?.images[0]?.size).toEqual({ width: 3, height: 2 })
+    expect(await fs.read('Imports/Chest/maps/Wood.jpg')).toEqual(withSegment(jpeg, exifSegment(6)))
   })
 
   it('reads the names of a .gltf whose buffer is in another file, and its pictures beside it', async () => {

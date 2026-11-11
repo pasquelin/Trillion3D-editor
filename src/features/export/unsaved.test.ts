@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions } from '@/core/actions/registry'
 import { emptyLevel } from '@/model/factory'
-import { forgetCanvas } from '@/stores/canvases'
+import { DEFAULT_CANVAS } from '@/engines/canvas/canvasState'
+import { forgetCanvas, holdCanvas } from '@/stores/canvases'
 import { paintedPicture } from '@/testing/picture-fixtures'
 import { sceneSaveEditedMeanwhile } from '@/testing/scene-fixtures'
 import { i18n } from '@/i18n/i18n'
@@ -154,6 +155,42 @@ describe('an export with unsaved documents', () => {
     closeLevel()
     await expect(settleUnsavedBeforeExport('menu', SAID)).resolves.toBe(true)
     expect(hooks.ask).not.toHaveBeenCalled()
+  })
+})
+
+// A picture past the largest side opens reduced: its file keeps it whole, and ⌘S writes the
+// reduced one beside it — an export with it unsaved ships the original, which went unsaid.
+describe('an export with a picture opened reduced', () => {
+  const PHOTO = 'Textures/Photo.png'
+
+  beforeEach(() => {
+    closeLevel()
+    holdCanvas(PHOTO, DEFAULT_CANVAS, [], { unsaved: true })
+  })
+
+  afterEach(() => forgetCanvas(PHOTO))
+
+  it('tells an agent the export ships the original, its edits going beside it at that size', async () => {
+    await expect(settleUnsavedBeforeExport('mcp', SAID)).rejects.toThrow(
+      /Photo\.png: they were opened reduced/,
+    )
+  })
+
+  it('tells a person the same before asking', async () => {
+    hooks.ask.mockResolvedValueOnce('cancel')
+
+    await settleUnsavedBeforeExport('menu', SAID)
+
+    expect(hooks.ask).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.stringContaining(i18n.t('export.unsaved.besideReduced', { files: PHOTO })),
+      expect.anything(),
+    )
+    expect(hooks.ask).not.toHaveBeenCalledWith(
+      expect.anything(),
+      expect.stringContaining(i18n.t('export.unsaved.beside', { files: PHOTO })),
+      expect.anything(),
+    )
   })
 })
 

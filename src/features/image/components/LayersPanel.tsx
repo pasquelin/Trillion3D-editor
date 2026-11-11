@@ -24,6 +24,7 @@ import { allLayers, folded, folds, isGroup, layerById } from '@/engines/canvas/c
 import { hearKey } from '@/features/shell/shortcuts'
 import { LIST_ONLY, type CollectionState } from '@/helpers/collectionState'
 import { actedOn, applySelection } from '@/helpers/selection'
+import { useSearchFolds } from '@/helpers/treeExpansion'
 import { HINT_RIGHT, TIP_BOTTOM } from '@/helpers/tooltip'
 import { usePointerMenu } from '@/hooks/usePointerMenu'
 import { samePart } from '@/stores/canvasViews'
@@ -76,9 +77,6 @@ export function LayersPanel() {
   return <LayerTree key={path} path={path} state={state} />
 }
 
-/** No group folded by hand during a search. */
-const NONE_SHUT: ReadonlySet<string> = new Set()
-
 function LayerTree({ path, state }: { path: string; state: PictureStack }) {
   const { t, i18n } = useTranslation()
   // Which row has its name open: one at a time, and the menu opens it as well as the row.
@@ -108,21 +106,11 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
       ),
     [state.layers],
   )
-  // The groups a search opens fold by hand in the view alone, for as long as that search stands:
-  // the stack keeps its folds.
-  const [searchShut, setSearchShut] = useState({ term: '', ids: NONE_SHUT })
-  const shut = searchShut.term === term ? searchShut.ids : NONE_SHUT
-  const expandedIds = useMemo(
-    () =>
-      searched ? new Set([...unfolded, ...searched.opened].filter(id => !shut.has(id))) : unfolded,
-    [unfolded, searched, shut],
-  )
+  // The groups a search opens fold by hand in the view alone: the stack keeps its folds.
+  const { expandedIds, toggleOpened } = useSearchFolds(term, searched?.opened ?? null, unfolded)
   const toggle = (id: string): void => {
-    if (!searched?.opened.has(id))
-      return void act('image.foldLayer', { path, layerId: id, collapsed: unfolded.has(id) }, 'ui')
-    const ids = new Set(shut)
-    if (!ids.delete(id)) ids.add(id)
-    setSearchShut({ term, ids })
+    if (!toggleOpened(id))
+      act('image.foldLayer', { path, layerId: id, collapsed: unfolded.has(id) }, 'ui')
   }
   // A part picked is the one row selected: Details shows it, not its layer.
   const selectedIds = useMemo(() => {
@@ -419,7 +407,7 @@ function StackActions({ path, state }: { path: string; state: PictureStack }) {
         variant="header"
         acts
         disabled={cannotRemove !== null}
-        // What Delete takes: the style or adjustment picked, else the selected layers (`removalOf`).
+        // The style or adjustment picked, else the selected layers (`removalOf`).
         onClick={() => act(pictureOperation(removing).action, { path }, 'ui')}
       />
       <MenuButton

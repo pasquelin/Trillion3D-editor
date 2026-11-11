@@ -20,6 +20,7 @@ import {
 import { NumberRow, ToggleRow, Vec2Field } from '@/features/details/fields'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT } from '@/helpers/tooltip'
+import { holdsLight } from '../layerRules'
 import { AdjustmentSettings } from './AdjustmentSettings'
 import { blendHint, blendOptions } from './blendOptions'
 import { usePickedLayers, type PictureStack } from './frontPicture'
@@ -144,7 +145,7 @@ export function LayerDetails({ path, state, layer }: LayerDetailsProps) {
       <LayerMaskSection path={path} layer={layer} />
 
       {layer.kind === 'shape' && (
-        <LayerShapeSection path={path} layer={layer} light={state.depth !== undefined} />
+        <LayerShapeSection path={path} layer={layer} light={holdsLight(state)} />
       )}
 
       {layer.kind === 'adjustment' && (

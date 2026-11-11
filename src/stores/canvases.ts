@@ -43,6 +43,13 @@ type CanvasEntry = {
   generation: number
   /** Whether the mounted engine holds those pixels: what an action waits for before it paints. */
   ready: boolean
+  /**
+   * The name its reading gave the picture's one layer — after its file, or as its model names it —
+   * which follows it when its file moves: a picture renamed, or saved beside, and saved flat under
+   * that name stays flat, with no `.ora` kept for a name (`flatLayerName`). Null when no reading
+   * named it.
+   */
+  flatName: string | null
 }
 
 type CanvasesState = { entries: Record<string, CanvasEntry> }
@@ -75,13 +82,13 @@ let readings = 0
 /**
  * A picture as its file was just read: a fresh history, clean — unsaved when `unsaved`, held as
  * its file is not —, its pixels waiting for an engine, under a generation of its own, so a tab
- * already open on it rebuilds its engine.
+ * already open on it rebuilds its engine; its one layer named `flatName` by that reading.
  */
 export function holdCanvas(
   path: string,
   state: CanvasState,
   pixels: readonly LayerPixels[],
-  { unsaved = false }: { unsaved?: boolean } = {},
+  { unsaved = false, flatName = null }: { unsaved?: boolean; flatName?: string | null } = {},
 ): void {
   readings += 1
   fieldGestures.delete(path)
@@ -92,6 +99,7 @@ export function holdCanvas(
     pixels,
     generation: readings,
     ready: false,
+    flatName,
   })
 }
 
@@ -298,8 +306,8 @@ export function forgetCanvas(path: string): void {
 }
 
 /**
- * What is held of `from` — stack, history, whether it is modified, and the engine bound to its
- * generation — taken to `to`, its file having moved.
+ * What is held of `from` — stack, history, whether it is modified, the engine bound to its
+ * generation and the name its reading gave its layer — taken to `to`, its file having moved.
  */
 export function moveCanvas(from: string, to: string): void {
   const entry = get().entries[from]
