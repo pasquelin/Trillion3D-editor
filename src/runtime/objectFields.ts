@@ -137,7 +137,7 @@ function checkShape(held: unknown, value: unknown, where = ''): void {
     if (!Array.isArray(value)) throw new Error(`${where}expects a list`)
     if (value.length > held.length) throw new Error(`${where}has ${held.length} entries`)
     value.forEach((entry, at) => {
-      if (entry !== null) checkShape(held[at], entry, `entry ${at} `)
+      if (entry !== null) checkShape(held[at], entry, `${where}entry ${at} `)
     })
     return
   }
@@ -148,64 +148,50 @@ function checkShape(held: unknown, value: unknown, where = ''): void {
 }
 
 /**
- * What of the structured setting `held` the value `wrote` names, the same shape (`checkShape`):
- * what a post gives back, so a field it never wrote — one a script changed meanwhile — stays as it
- * is. Null when `wrote` has another shape, which the write refuses: nothing to give back.
+ * What of the structured setting `held` the value `wrote` names, in its shape (`checkShape`): what
+ * a post gives back, so a field it never wrote — one a script changed meanwhile — stays as it is; a
+ * null entry stays null, its own left as it is.
  */
 function namedOf(held: unknown, wrote: unknown): unknown {
-  if (Array.isArray(held)) {
-    if (!Array.isArray(wrote)) return null
-    return wrote.slice(0, held.length).map((entry, at) => namedOf(held[at], entry))
-  }
+  if (Array.isArray(held) && Array.isArray(wrote))
+    return wrote.map((entry, at) => namedOf(held[at], entry))
   if (!isPlainRecord(held) || !isPlainRecord(wrote)) return null
   return Object.fromEntries(
     Object.keys(wrote).flatMap(key => (Object.hasOwn(held, key) ? [[key, held[key]]] : [])),
   )
 }
 
-/** Writes a structured setting through its member, once its shape is checked (`checkShape`). */
-function writeMember(pass: EffectPass, field: string, value: unknown): void {
-  checkShape(Reflect.get(pass, field), value)
-  Reflect.set(pass, field, value)
-}
-
 /**
- * Writes a post's fields on an effect pass (`throughMember`): one refused, or no field of the
- * pass, is said and nothing of it written; one null or absent is left as it is.
+ * Writes a post's fields on an effect pass, a structured setting through its member once its shape
+ * is checked (`throughMember`, `checkShape`), any other by name: one refused, or no field of the
+ * pass, is said and nothing of it written; one null or absent is left as it is. `before` holds what
+ * each field written held, read as it is written back — a structured setting's fields the post
+ * named alone (`namedOf`) —: what the post gives back when it leaves, none it refused or left.
  */
-export function writePassFields(pass: EffectPass, values: Record<string, unknown>): string[] {
+export function writePassFields(
+  pass: EffectPass,
+  values: Record<string, unknown>,
+): { refused: string[]; before: Record<string, unknown> } {
   const byName = fieldsByName()
   const refused: string[] = []
+  const before: Record<string, unknown> = {}
   for (const [field, value] of Object.entries(values)) {
     if (value === null || value === undefined) continue
+    let held: unknown
     const write = throughMember(pass, field)
-      ? () => writeMember(pass, field, value)
-      : () => byName.set(pass, field, value)
-    writeOrNote(write, field, refused)
+      ? () => {
+          const member = Reflect.get(pass, field)
+          checkShape(member, value)
+          held = namedOf(member, value)
+          Reflect.set(pass, field, value)
+        }
+      : () => {
+          held = byName.get(pass, field)
+          byName.set(pass, field, value)
+        }
+    if (writeOrNote(write, field, refused)) before[field] = held
   }
-  return refused
-}
-
-/**
- * A pass's own values of what the post `wrote` names, those it has, read as they are written back
- * (`throughMember`): a structured setting's fields the post wrote alone (`namedOf`).
- */
-export function passValues(
-  pass: EffectPass,
-  wrote: Record<string, unknown>,
-): Record<string, unknown> {
-  const byName = fieldsByName()
-  const values: Record<string, unknown> = {}
-  for (const [field, value] of Object.entries(wrote)) {
-    if (throughMember(pass, field)) values[field] = namedOf(Reflect.get(pass, field), value)
-    else
-      try {
-        values[field] = byName.get(pass, field)
-      } catch {
-        // A name the pass has not: nothing of it to give back.
-      }
-  }
-  return values
+  return { refused, before }
 }
 
 /** The fields each engine object's last write refused (`warnRefused`); let go with the object. */
