@@ -499,6 +499,8 @@ describe('a linked mask moved with its shape', () => {
     decodes.land()
     await restoring
     await flushMicrotasks()
+    // One step more: the step after the landing weighs the card again.
+    engine.holdStep()()
     return token !== null && engine.holdsSurfaces(token)
   }
 
