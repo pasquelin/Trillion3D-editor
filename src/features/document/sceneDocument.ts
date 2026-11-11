@@ -100,8 +100,8 @@ export function sceneDocument(kind: {
    */
   const watched = new Map<string, { wrote: boolean }>()
   const failedNow = (path: string) => failures.getState().keys.has(keyOf(path))
-  /** The keys a tab shows now, by how many tabs (`ask`): a failure that comes meanwhile is seen. */
-  const shown = new Map<string, number>()
+  /** The keys a tab shows now, counted per tab (`ask`): a failure that comes meanwhile is seen. */
+  const shown = keyedRuns()
   /** The failed keys a tab has seen fail, or asked for since (`ask`): not read again by a tab. */
   const answered = new Set<string>()
   function noteFailed(path: string, failed: boolean): void {
@@ -122,16 +122,12 @@ export function sceneDocument(kind: {
    */
   function ask(path: string): () => void {
     const key = keyOf(path)
-    shown.set(key, (shown.get(key) ?? 0) + 1)
+    const leave = shown.hold(key)
     if (!levelDocumentState(key) && !answered.has(key)) {
       if (failedNow(path)) answered.add(key)
       void open(path).catch(() => undefined)
     }
-    return () => {
-      const left = (shown.get(key) ?? 1) - 1
-      if (left > 0) shown.set(key, left)
-      else shown.delete(key)
-    }
+    return leave
   }
 
   /** Each reading's own owner: two of one file never share what they hold. */

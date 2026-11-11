@@ -1,7 +1,9 @@
-/** The keys with a task under way (`during`), and whether one has (`has`). */
+/** The keys with a task under way (`during`), or held (`hold`), and whether one is (`has`). */
 type KeyedRuns = {
   has: (key: string) => boolean
-  /** `task` run with `keys` — one, or several held together — counted under way until it ends. */
+  /** `keys` — one, or several together — counted held until the release it gives is called. */
+  hold: (keys: string | readonly string[]) => () => void
+  /** `task` run with `keys` held until it ends. */
   during: <T>(keys: string | readonly string[], task: () => Promise<T>) => Promise<T>
 }
 
@@ -13,19 +15,26 @@ type KeyedRuns = {
  */
 export function keyedRuns(): KeyedRuns {
   const runs = new Map<string, number>()
+  function hold(keys: string | readonly string[]): () => void {
+    const held = typeof keys === 'string' ? [keys] : keys
+    for (const key of held) runs.set(key, (runs.get(key) ?? 0) + 1)
+    return () => {
+      for (const key of held) {
+        const left = (runs.get(key) ?? 1) - 1
+        if (left > 0) runs.set(key, left)
+        else runs.delete(key)
+      }
+    }
+  }
   return {
     has: key => runs.has(key),
+    hold,
     async during(keys, task) {
-      const held = typeof keys === 'string' ? [keys] : keys
-      for (const key of held) runs.set(key, (runs.get(key) ?? 0) + 1)
+      const release = hold(keys)
       try {
         return await task()
       } finally {
-        for (const key of held) {
-          const left = (runs.get(key) ?? 1) - 1
-          if (left > 0) runs.set(key, left)
-          else runs.delete(key)
-        }
+        release()
       }
     },
   }
