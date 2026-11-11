@@ -258,3 +258,44 @@ describe('a step whose undo depends on what it kept', () => {
     expect(history.past).toHaveLength(2)
   })
 })
+
+describe('the steps of a gesture that share its check', () => {
+  // A shape's outline under a linked mask: whether its undo can lay the mask back is the drag's
+  // check, one for all its steps (`MaskShiftPort.failed`). Kept apart, a drag cost an undo a move.
+  it('merge into one entry that keeps it, the history stopping there when it fails', () => {
+    let holds = true
+    let failing = false
+    const failed = () => failing
+    const set = (n: number): Command<number> => ({
+      id: 'drag',
+      apply: () => {
+        failing = false
+        return n
+      },
+      revert: state => {
+        failing = !holds
+        return failing ? state : 0
+      },
+      failed,
+    })
+    let [state, history] = runCoalescing(0, emptyHistory<number>(), set(1))
+    ;[state, history] = runCoalescing(state, history, set(2))
+    expect(history.past).toHaveLength(1)
+
+    holds = false
+    const [undone, after] = undo(state, history)
+
+    expect(undone).toBe(2)
+    expect(after).toMatchObject({ past: [], future: [], dropped: history.past[0] })
+  })
+
+  it('never merge with a step whose check is its own', () => {
+    const own = (n: number): Command<number> => ({ ...add(n), id: 'drag', failed: () => false })
+    let [state, history] = run(0, emptyHistory<number>(), own(1))
+
+    ;[state, history] = runCoalescing(state, history, own(2))
+
+    expect(state).toBe(3)
+    expect(history.past).toHaveLength(2)
+  })
+})
