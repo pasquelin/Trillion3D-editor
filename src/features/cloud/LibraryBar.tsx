@@ -42,6 +42,7 @@ export function LibraryBar() {
         state={collection}
         facets={facets}
         hints={{
+          search: t('assets.searchHint'),
           grid: t('content.gridViewHint'),
           list: t('content.listViewHint'),
           smaller: t('content.smallerHint'),

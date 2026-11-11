@@ -3,10 +3,11 @@ import '@/testing/setup-fixtures'
 import { act as react, render, screen } from '@/testing/library-fixtures'
 import userEvent from '@/testing/userEvent-fixtures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useTreeFolds } from '@/stores/treeFolds'
-import { newMaterial } from '@/model/materialAsset'
+import { treesShow, useTreeFolds } from '@/stores/treeFolds'
+import { i18n } from '@/i18n/i18n'
+import { newInstance, newMaterial } from '@/model/materialAsset'
 import { materialDocuments } from '../materialDocuments'
-import { MaterialPalettePanel } from './MaterialPalettePanel'
+import { MaterialPaletteActions, MaterialPalettePanel } from './MaterialPalettePanel'
 
 const PATH = 'Materials/Rust.mtlx'
 
@@ -51,13 +52,37 @@ describe('the Palette panel', () => {
 
   it('obeys the title row: every family folds, then every family opens', () => {
     render(<MaterialPalettePanel />)
-    expect(useTreeFolds.getState().palette.anyExpanded).toBe(true)
+    expect(treesShow(useTreeFolds.getState(), 'palette')).toBe('open')
     react(() => useTreeFolds.getState().ask('palette'))
     expect(rows()).toHaveLength(0)
-    expect(useTreeFolds.getState().palette.anyExpanded).toBe(false)
+    expect(treesShow(useTreeFolds.getState(), 'palette')).toBe('folded')
     react(() => useTreeFolds.getState().ask('palette'))
     // Basic repeats the three of them, under their families.
     expect(rows()).toHaveLength(6)
+  })
+
+  // Greyed over an instance, its fold button said the material was still opening.
+  it('says, with its fold button, that an instance has no graph to take nodes from', () => {
+    materialDocuments.useEntries.setState(state => ({
+      entries: {
+        ...state.entries,
+        [PATH]: {
+          ...state.entries[PATH],
+          value: newInstance('Materials/Iron.mtlx'),
+        } as (typeof state.entries)[string],
+      },
+    }))
+    render(
+      <>
+        <MaterialPaletteActions />
+        <MaterialPalettePanel />
+      </>,
+    )
+    const why = i18n.t('material.paletteNeeds.instance')
+    expect(screen.getByText(why)).not.toBeNull()
+    const fold = screen.getByRole('button', { name: i18n.t('inspector.unfoldAll') })
+    expect(fold.getAttribute('aria-disabled')).toBe('true')
+    expect(fold.getAttribute('data-tooltip-content')).toContain(why)
   })
 
   it('opens a folded family while a search runs: what it finds is never hidden', async () => {

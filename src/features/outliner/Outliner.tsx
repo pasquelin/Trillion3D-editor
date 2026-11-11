@@ -150,7 +150,7 @@ function OutlinerTree() {
 
   useFoldOrder(
     'scene',
-    [...expandableIds].some(id => shownOpen.has(id)),
+    { branches: expandableIds.size > 0, open: [...expandableIds].some(id => shownOpen.has(id)) },
     setAll,
   )
 

@@ -45,10 +45,7 @@ describe('the Outliner’s fold button', () => {
   it('leaves a tree as it opens, whatever was asked while none stood', () => {
     act(() => closeLevel())
     render(<Panel />)
-    act(() => {
-      useTreeFolds.getState().note('scene', true)
-      useTreeFolds.getState().ask('scene')
-    })
+    act(() => useTreeFolds.getState().ask('scene'))
 
     act(() => openScene())
 

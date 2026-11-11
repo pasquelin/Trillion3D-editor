@@ -1,6 +1,10 @@
 {
   "material": {
     "loading": "Materyal açılıyor…",
+    "paletteNeeds": {
+      "material": "Bir malzemeyi ya da malzeme işlevini öne getirin: Palet, grafiğinin barındırabileceği düğümleri gösterir.",
+      "instance": "Malzeme örneğinin grafiği yoktur: üst malzemesinin grafiğini kullanır; düğüm eklemek için onu açın."
+    },
     "loadFailed": "Bu materyal okunamadı: MaterialX dosyası eksik ya da okunamıyor.",
     "invalid": "Bu materyal biçime uymuyor: uyana kadar hiçbir şey kaydedilmez.",
     "writeFailed": "Bu materyal diske yazılamadı.",

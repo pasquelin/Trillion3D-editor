@@ -298,6 +298,7 @@
     "noneRemote": "Niente in questa libreria remota. Genera qualcosa per cominciare.",
     "type": "Tipo",
     "typeHint": "Mostra solo gli asset di un tipo: immagini, video, suoni, modelli 3D o cieli",
+    "searchHint": "Cerca queste parole nei prompt e nelle descrizioni di ciò che l’account ha generato o caricato sul cloud.",
     "details": "Dettaglio della riga",
     "sourceName": {
       "mine": "La mia libreria"

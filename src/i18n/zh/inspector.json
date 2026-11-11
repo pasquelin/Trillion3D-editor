@@ -49,6 +49,9 @@
     "unfoldCategoriesHint": "一次重新展开所有类别",
     "foldBranchesHint": "一次折叠包含其他项的组和 Actor，只看场景的顶层",
     "unfoldBranchesHint": "一次重新展开包含其他项的组和 Actor",
+    "nothingFoldsFolders": "无可折叠内容：树中没有任何文件夹包含其他文件夹。",
+    "nothingFoldsCategories": "无可折叠内容：列表中没有任何类别。",
+    "nothingFoldsBranches": "无可折叠内容：只有包含其他项的组和 Actor 可以折叠。",
     "fields": {
       "width": "宽度（m）",
       "height": "高度（m）",

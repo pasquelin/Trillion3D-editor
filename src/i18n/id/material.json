@@ -1,6 +1,10 @@
 {
   "material": {
     "loading": "Membuka material…",
+    "paletteNeeds": {
+      "material": "Jadikan material atau fungsi material di depan: Palette menampilkan node yang dapat ditampung grafnya.",
+      "instance": "Instans material tidak punya grafik: ia memakai grafik material induknya, yang dibuka untuk menambah node."
+    },
     "loadFailed": "Material ini tidak bisa dibaca: file MaterialX hilang atau rusak.",
     "invalid": "Material ini tidak sesuai format: tidak ada yang disimpan sampai ia sesuai.",
     "writeFailed": "Material ini tidak bisa ditulis ke disk.",

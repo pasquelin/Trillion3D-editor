@@ -143,7 +143,7 @@ export function LibraryBrowserActions({
         layout="header"
         display={false}
       />
-      <PanelFoldButton panel={foldSlot} folds="categories" absent={t('common.loading')} />
+      <PanelFoldButton panel={foldSlot} />
     </>
   )
 }

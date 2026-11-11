@@ -1488,6 +1488,7 @@
    "noneRemote": "58c029",
    "type": "766d64",
    "typeHint": "85478c",
+   "searchHint": "53ee89",
    "details": "270721",
    "sourceName": {
     "mine": "133cd8"
@@ -13948,6 +13949,9 @@
    "unfoldCategoriesHint": "52c225",
    "foldBranchesHint": "2d7002",
    "unfoldBranchesHint": "41bf21",
+   "nothingFoldsFolders": "5d1ab4",
+   "nothingFoldsCategories": "2cbf65",
+   "nothingFoldsBranches": "85b558",
    "fields": {
     "width": "dc2b7e",
     "height": "f38fb3",
@@ -14838,6 +14842,10 @@
   },
   "material": {
    "loading": "f05af2",
+   "paletteNeeds": {
+    "material": "69d6ea",
+    "instance": "8bebaf"
+   },
    "loadFailed": "c36eb8",
    "invalid": "8f4af7",
    "writeFailed": "3086e9",

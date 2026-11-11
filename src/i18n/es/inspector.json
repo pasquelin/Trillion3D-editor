@@ -49,6 +49,9 @@
     "unfoldCategoriesHint": "Vuelve a abrir de golpe todas las categorías",
     "foldBranchesHint": "Pliega de golpe los grupos y los actores que contienen otros, para ver solo la parte superior de la escena",
     "unfoldBranchesHint": "Vuelve a abrir de golpe los grupos y los actores que contienen otros",
+    "nothingFoldsFolders": "Nada que plegar: ninguna carpeta del árbol contiene otras.",
+    "nothingFoldsCategories": "Nada que plegar: la lista no muestra ninguna categoría.",
+    "nothingFoldsBranches": "Nada que plegar: solo se pliegan un grupo y un actor que contenga otros.",
     "fields": {
       "width": "Ancho (m)",
       "height": "Alto (m)",

@@ -298,6 +298,7 @@
     "noneRemote": "Bu uzak kitaplıkta hiçbir şey yok. Başlamak için bir şey üretin.",
     "type": "Tür",
     "typeHint": "Yalnızca tek bir türdeki varlıkları gösterir: resimler, videolar, sesler, 3B modeller veya gökyüzleri",
+    "searchHint": "Hesabın bulutta ürettiği veya yüklediği şeylerin istemlerinde ve açıklamalarında bu sözcükleri arar.",
     "details": "Satır ayrıntısı",
     "sourceName": {
       "mine": "Kitaplığım"

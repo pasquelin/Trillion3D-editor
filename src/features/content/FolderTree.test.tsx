@@ -22,7 +22,7 @@ import { setFavorite } from './collectionCommands'
 import { useCollections } from './collectionsStore'
 import { CONTENT_VIEW_ACTIONS } from './viewActions'
 import { viewContent } from './contentCommands'
-import { useTreeFolds } from '@/stores/treeFolds'
+import { treesShow, useTreeFolds } from '@/stores/treeFolds'
 import {
   browsedFolder,
   COLLECTIONS_ROW,
@@ -84,7 +84,7 @@ beforeEach(async () => {
   })
   act(() => {
     setExpandedFolders([])
-    useTreeFolds.setState({ explorer: { stamp: 0, wanted: true, anyExpanded: false, trees: 0 } })
+    useTreeFolds.setState({ explorer: { stamp: 0, wanted: true } })
     viewContent({ folder: 'Audio' })
   })
   await settle()
@@ -192,7 +192,7 @@ describe('the folder list', () => {
     await settle()
 
     expect(useContentStore.getState().expanded).toEqual([FOLDER_ROOT])
-    expect(useTreeFolds.getState().explorer.anyExpanded).toBe(true)
+    expect(treesShow(useTreeFolds.getState(), 'explorer')).toBe('open')
   })
 
   it('expands the folders that hold others, and only those, with the project', async () => {
@@ -203,7 +203,7 @@ describe('the folder list', () => {
     await settle()
 
     expect(useContentStore.getState().expanded).toEqual([FOLDER_ROOT, 'Audio'])
-    expect(useTreeFolds.getState().explorer.anyExpanded).toBe(true)
+    expect(treesShow(useTreeFolds.getState(), 'explorer')).toBe('open')
   })
 })
 

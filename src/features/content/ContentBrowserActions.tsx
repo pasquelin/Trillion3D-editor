@@ -157,7 +157,7 @@ function ContentBar() {
         }}
       />
       {/* Last, as in ADS: the chassis follows the actions with its close button. */}
-      <PanelFoldButton panel="explorer" folds="folders" absent={t('common.loading')} />
+      <PanelFoldButton panel="explorer" />
     </>
   )
 }

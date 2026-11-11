@@ -1,6 +1,10 @@
 {
   "material": {
     "loading": "Đang mở vật liệu…",
+    "paletteNeeds": {
+      "material": "Đưa vật liệu hoặc hàm vật liệu lên trước: Bảng nút hiển thị các nút mà đồ thị của nó có thể chứa.",
+      "instance": "Thể hiện vật liệu không có đồ thị: nó dùng đồ thị của vật liệu cha, mở ra để thêm nút."
+    },
     "loadFailed": "Không thể đọc vật liệu này: tệp MaterialX bị thiếu hoặc không đọc được.",
     "invalid": "Vật liệu này không tuân theo định dạng: không có gì được lưu cho đến khi nó tuân theo.",
     "writeFailed": "Không thể ghi vật liệu này ra đĩa.",

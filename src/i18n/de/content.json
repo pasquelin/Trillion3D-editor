@@ -298,6 +298,7 @@
     "noneRemote": "Nichts in dieser entfernten Bibliothek. Generieren Sie etwas, um zu beginnen.",
     "type": "Typ",
     "typeHint": "Zeigt nur Assets eines Typs: Bilder, Videos, Sounds, 3D-Modelle oder Himmel",
+    "searchHint": "Sucht diese Wörter in den Prompts und Beschreibungen dessen, was das Konto in der Cloud erzeugt oder hochgeladen hat.",
     "details": "Detail der Zeile",
     "sourceName": {
       "mine": "Meine Bibliothek"

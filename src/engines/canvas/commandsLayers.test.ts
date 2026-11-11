@@ -18,6 +18,7 @@ import {
   setShapeOutline,
   ungroupLayer,
   maskShiftPort,
+  type MaskShiftPort,
 } from './commands'
 import {
   cropToRect,
@@ -715,7 +716,7 @@ describe('setShapeOutline', () => {
      * Where the engine is asked to move the mask from and to, each time — offsets from how the
      * gesture found it —, all for the one entry the gesture's steps merge into.
      */
-    const shifts = (holds = true) => {
+    const shifts = ({ holds = true, taken = true } = {}) => {
       const moves: { from: Point; to: Point }[] = []
       const owners = new Set<string>()
       const port = maskShiftPort(1, {
@@ -723,10 +724,25 @@ describe('setShapeOutline', () => {
           expect(layerId).toBe('box')
           owners.add(owner)
           moves.push({ from, to })
+          return taken
         },
         holdsMask: () => holds,
       })
       return { moves, owners, port }
+    }
+    /** A drag of two moves, merged into one entry. */
+    const dragged = (port: MaskShiftPort) => {
+      let [now, history] = runCoalescing(
+        masked,
+        emptyHistory<CanvasState>(),
+        setShapeOutline('box', pulledBy(-3, -2), port),
+      )
+      ;[now, history] = runCoalescing(
+        now,
+        history,
+        setShapeOutline('box', pulledBy(-6.5, -3), port),
+      )
+      return { now, history }
     }
     const pulledBy = (dx: number, dy: number) =>
       movedAnchors(page, [{ subpath: 0, index: 0 }], dx, dy)
@@ -783,17 +799,8 @@ describe('setShapeOutline', () => {
     // Laid back from where the drag left it, without the copy its entry kept, the pixels the move
     // pushed past the far edge came back white.
     it('stops the history at a drag whose mask copy is gone, still merged into one step', () => {
-      const { moves, port } = shifts(false)
-      let [now, history] = runCoalescing(
-        masked,
-        emptyHistory<CanvasState>(),
-        setShapeOutline('box', pulledBy(-3, -2), port),
-      )
-      ;[now, history] = runCoalescing(
-        now,
-        history,
-        setShapeOutline('box', pulledBy(-6.5, -3), port),
-      )
+      const { moves, port } = shifts({ holds: false })
+      const { now, history } = dragged(port)
       const [entry] = history.past
       expect(history.past).toHaveLength(1)
 
@@ -802,6 +809,18 @@ describe('setShapeOutline', () => {
       expect(undone).toBe(now)
       expect(after).toMatchObject({ past: [], future: [], dropped: entry })
       expect(moves).toHaveLength(2)
+    })
+
+    // No engine took its moves: refused, the undo dropped every step under it for nothing.
+    it('undoes a drag no engine moved the mask for, asking for no copy', () => {
+      const { moves, port } = shifts({ holds: false, taken: false })
+      const { now, history } = dragged(port)
+
+      const [undone, after] = undo(now, history)
+
+      expect(shape(undone)).toEqual(shape(masked))
+      expect(after.future).toHaveLength(1)
+      expect(moves).toHaveLength(3)
     })
 
     it('keeps its corner where an anchor is pulled in, the mask left where it is', () => {

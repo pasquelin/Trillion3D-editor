@@ -14,8 +14,12 @@ import { placeInGraph } from '../materialView'
 import { BASIC_SECTION, basicKinds, recentKinds, rememberKind } from '../paletteSections'
 import { PALETTE_MIME } from './MaterialPalette'
 
-/** The kinds the material in front can hold, read alone: an edit of it redraws nothing here. */
-function usePaletteKinds(path: string | null): readonly string[] | null {
+/**
+ * The kinds the material in front can hold, read alone: an edit of it redraws nothing here — or
+ * why there are none, for the panel and its fold button (rule 9): no material in front, an
+ * instance, whose graph is its parent's, or the material or the engine's node table still read.
+ */
+function usePalette(path: string | null): { kinds: readonly string[] } | { absent: string } {
   const type = materialDocuments.useEntries(state =>
     path ? state.entries[path]?.value.type : undefined,
   )
@@ -24,19 +28,21 @@ function usePaletteKinds(path: string | null): readonly string[] | null {
     return asset?.type === 'material' ? asset.domain : 'surface'
   })
   const table = useMaterialNodeTable()
-  return useMemo(
-    () =>
-      table && type && type !== 'instance'
-        ? paletteKinds(table, domain, type === 'function')
-        : null,
-    [domain, table, type],
-  )
+  return useMemo(() => {
+    if (!path) return { absent: 'material.paletteNeeds.material' }
+    if (type === 'instance') return { absent: 'material.paletteNeeds.instance' }
+    if (!table || !type) return { absent: 'material.loading' }
+    return { kinds: paletteKinds(table, domain, type === 'function') }
+  }, [domain, path, table, type])
 }
 
-/** The Palette's title row: its families fold, once the material in front is open. */
+/** The Palette's title row: its families fold once drawn, and it says why they are not. */
 export function MaterialPaletteActions() {
   const { t } = useTranslation()
-  return <PanelFoldButton panel="palette" folds="categories" absent={t('material.loading')} />
+  const palette = usePalette(useFrontPath('material'))
+  return (
+    <PanelFoldButton panel="palette" absent={'absent' in palette ? t(palette.absent) : undefined} />
+  )
 }
 
 /**
@@ -47,16 +53,16 @@ export function MaterialPaletteActions() {
 export function MaterialPalettePanel() {
   const { t } = useTranslation()
   const path = useFrontPath('material')
-  const kinds = usePaletteKinds(path)
+  const palette = usePalette(path)
   const onAdd = useCallback(
     (kind: string) => {
       if (path) placeInGraph(path, kind)
     },
     [path],
   )
-  if (!path || !kinds)
-    return <EmptyState icon={mdiPaletteOutline} message={t('material.loading')} />
-  return <PaletteBrowser key={path} kinds={kinds} onAdd={onAdd} />
+  if ('absent' in palette)
+    return <EmptyState icon={mdiPaletteOutline} message={t(palette.absent)} />
+  return <PaletteBrowser key={path} kinds={palette.kinds} onAdd={onAdd} />
 }
 
 const dragNode = (kind: string, event: DragEvent) => {

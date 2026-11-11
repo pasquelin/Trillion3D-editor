@@ -11,50 +11,62 @@ export type TreeFoldPanel =
   | 'libraryStart'
   | 'layers'
 
-/**
- * A panel's fold button and its tree: the last order (`stamp`, `wanted`), whether the tree draws a
- * branch open, and how many trees are drawn to hear an order — none, a click would be lost.
- */
-type FoldOrder = { stamp: number; wanted: boolean; anyExpanded: boolean; trees: number }
+/** The last order a panel's button gave: bumped per order, and what it asked for. */
+type FoldOrder = { stamp: number; wanted: boolean }
+
+/** What one tree drawn for a panel shows: whether it has a branch to fold, and one open. */
+export type TreeShown = { branches: boolean; open: boolean }
+
 type TreeFoldsState = Record<TreeFoldPanel, FoldOrder> & {
-  note: (panel: TreeFoldPanel, anyExpanded: boolean) => void
+  /** Every tree drawn now, by an id of its own: several may be drawn for one panel. */
+  trees: ReadonlyMap<string, TreeShown & { panel: TreeFoldPanel }>
+  /** Publishes what one tree of `panel` shows, and hands back the way to take it off again. */
+  noteTree: (id: string, panel: TreeFoldPanel, shown: TreeShown) => () => void
   ask: (panel: TreeFoldPanel) => void
-  /** A tree drawn for `panel`, until the release it returns: then nothing of it is open. */
-  mount: (panel: TreeFoldPanel) => () => void
 }
 
-const CLOSED: FoldOrder = { stamp: 0, wanted: true, anyExpanded: false, trees: 0 }
+/**
+ * What a panel's trees show, as its fold button reads it: none drawn to hear it (`absent`), none
+ * with a branch (`bare`), every branch folded, or one open.
+ */
+export type TreesShow = 'absent' | 'bare' | 'folded' | 'open'
 
-/** Bridges a tree body with its button in the panel title row. */
+export function treesShow(state: Pick<TreeFoldsState, 'trees'>, panel: TreeFoldPanel): TreesShow {
+  let show: TreesShow = 'absent'
+  for (const tree of state.trees.values()) {
+    if (tree.panel !== panel) continue
+    if (tree.open) return 'open'
+    if (tree.branches) show = 'folded'
+    else if (show === 'absent') show = 'bare'
+  }
+  return show
+}
+
+const NO_ORDER: FoldOrder = { stamp: 0, wanted: true }
+
+/** Bridges the trees a panel draws with its button in the panel title row. */
 export const useTreeFolds = create<TreeFoldsState>()((set, get) => ({
-  explorer: CLOSED,
-  scene: CLOSED,
-  palette: CLOSED,
-  place: CLOSED,
-  motions: CLOSED,
-  library: CLOSED,
-  libraryWindow: CLOSED,
-  libraryStart: CLOSED,
-  layers: CLOSED,
-  note: (panel, anyExpanded) =>
-    set(state =>
-      state[panel].anyExpanded === anyExpanded
-        ? state
-        : { [panel]: { ...state[panel], anyExpanded } },
-    ),
-  ask: panel =>
-    set(state => ({
-      [panel]: {
-        ...state[panel],
-        stamp: state[panel].stamp + 1,
-        wanted: !state[panel].anyExpanded,
-      },
-    })),
-  mount: panel => {
-    set(state => ({ [panel]: { ...state[panel], trees: state[panel].trees + 1 } }))
-    return () => {
-      const held = get()[panel]
-      set({ [panel]: { ...held, trees: held.trees - 1, anyExpanded: false } })
-    }
+  explorer: NO_ORDER,
+  scene: NO_ORDER,
+  palette: NO_ORDER,
+  place: NO_ORDER,
+  motions: NO_ORDER,
+  library: NO_ORDER,
+  libraryWindow: NO_ORDER,
+  libraryStart: NO_ORDER,
+  layers: NO_ORDER,
+  trees: new Map(),
+  noteTree: (id, panel, shown) => {
+    set(held => ({ trees: new Map(held.trees).set(id, { panel, ...shown }) }))
+    return () =>
+      set(held => {
+        const left = new Map(held.trees)
+        left.delete(id)
+        return { trees: left }
+      })
   },
+  ask: panel =>
+    set(held => ({
+      [panel]: { stamp: held[panel].stamp + 1, wanted: treesShow(get(), panel) !== 'open' },
+    })),
 }))

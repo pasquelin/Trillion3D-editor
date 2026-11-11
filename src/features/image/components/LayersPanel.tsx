@@ -47,7 +47,7 @@ import {
   type LayerNode,
   type LayerPart,
 } from '../layerNodes'
-import { pictureOperation, refusalTip } from '../layerRules'
+import { pictureOperation } from '../layerRules'
 import {
   useFrontPicture,
   usePickedLayers,
@@ -125,12 +125,16 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
     unfolded,
     ownFolds,
   )
-  // The title row's Fold all reads and folds what the list draws, as the Outliner's does.
-  const anyExpanded = useMemo(
-    () => nodes.some(node => node.parentId !== null && expandedIds.has(node.parentId)),
+  // The title row's Fold all reads and folds what the list draws, as the Outliner's does: greyed
+  // when no row of it holds others.
+  const shown = useMemo(
+    () => ({
+      branches: nodes.some(node => node.parentId !== null),
+      open: nodes.some(node => node.parentId !== null && expandedIds.has(node.parentId)),
+    }),
     [nodes, expandedIds],
   )
-  useFoldOrder('layers', anyExpanded, setAll)
+  useFoldOrder('layers', shown, setAll)
   // A part picked is the one row selected: Details shows it, not its layer.
   const selectedIds = useMemo(() => {
     const row = pickedPart
@@ -396,8 +400,6 @@ function StackActions({ path, state }: { path: string; state: PictureStack }) {
   }
   const operations = (close: () => void) =>
     renderMenuRows(stackMenuRows({ path, layerIds: picked, t }), close)
-  // None that folds in the stack greys the fold button. Once a stack: a drag rewrites it every frame.
-  const foldsAny = useMemo(() => allLayers(state.layers).some(folds), [state.layers])
 
   return (
     <>
@@ -455,12 +457,7 @@ function StackActions({ path, state }: { path: string; state: PictureStack }) {
         opensOnClick
         rows={operations}
       />
-      <PanelFoldButton
-        panel="layers"
-        folds="groups"
-        absent={t('imageMenu.needs.loading')}
-        refusal={foldsAny ? undefined : refusalTip({ refusal: 'nothingFolds', layer: null })}
-      />
+      <PanelFoldButton panel="layers" />
     </>
   )
 }

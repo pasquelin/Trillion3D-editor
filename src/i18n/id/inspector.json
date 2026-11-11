@@ -49,6 +49,9 @@
     "unfoldCategoriesHint": "Membuka lagi sekaligus semua kategori",
     "foldBranchesHint": "Melipat sekaligus grup dan aktor yang memuat yang lain, untuk hanya melihat bagian atas adegan",
     "unfoldBranchesHint": "Membuka lagi sekaligus grup dan aktor yang memuat yang lain",
+    "nothingFoldsFolders": "Tidak ada yang dilipat: tidak ada folder di pohon yang berisi folder lain.",
+    "nothingFoldsCategories": "Tidak ada yang dilipat: daftar tidak menampilkan kategori.",
+    "nothingFoldsBranches": "Tidak ada yang dilipat: hanya grup dan aktor yang memuat isi lain yang bisa dilipat.",
     "fields": {
       "width": "Lebar (m)",
       "height": "Tinggi (m)",

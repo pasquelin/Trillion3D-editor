@@ -49,6 +49,9 @@
     "unfoldCategoriesHint": "Opens every category again at once",
     "foldBranchesHint": "Folds at once the groups and the actors that carry others, to see only the top of the scene",
     "unfoldBranchesHint": "Opens again at once the groups and the actors that carry others",
+    "nothingFoldsFolders": "Nothing to fold: no folder of the tree holds others.",
+    "nothingFoldsCategories": "Nothing to fold: the list shows no category.",
+    "nothingFoldsBranches": "Nothing to fold: only a group and an actor carrying others fold.",
     "fields": {
       "width": "Width (m)",
       "height": "Height (m)",

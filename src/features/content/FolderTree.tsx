@@ -204,7 +204,9 @@ export function FolderTree({ folders }: { folders: readonly string[] }) {
 
   // The title row's fold button, as ADS's explorer answers it: one order, every branch.
   const anyExpanded = [...branches].some(id => expandedIds.has(id))
-  useFoldOrder('explorer', anyExpanded, wanted => setExpandedFolders(wanted ? [...branches] : []))
+  useFoldOrder('explorer', { branches: branches.size > 0, open: anyExpanded }, wanted =>
+    setExpandedFolders(wanted ? [...branches] : []),
+  )
 
   const toggleBranch = (id: string) => {
     if (!branches.has(id)) return

@@ -32,8 +32,9 @@ d'être écrit.
    (chevron, titre en capitales, filet entre deux sections). Un panneau en sections a le bouton
    « Tout replier / Tout déplier » (`TreeFoldButton`) dans son titre, qui ne replie que ce panneau
    (`SectionFoldScope`). Source : `InspectorActions`. Un panneau à arbre ou à catégories a le même
-   (`PanelFoldButton`) : sa bulle nomme ce qu'il replie (`folds`), et il est grisé, sa bulle disant
-   pourquoi (`absent`), tant qu'aucun arbre n'est dessiné pour l'entendre (`useFoldOrder`).
+   (`PanelFoldButton`) : sa bulle nomme ce qu'il replie (`PANEL_FOLDS`), et il est grisé, sa bulle
+   disant pourquoi, tant qu'aucun arbre n'est dessiné pour l'entendre ou qu'aucun n'a de branche
+   (chaque arbre s'inscrit par `useFoldOrder`).
 5. **Listes.** `Collection` et `Row` ; une liste à colonnes, un `Tree` sous `TreeColumnHead`
    (`TreeColumns.tsx`). Un panneau d'éléments à ajouter par catégorie (acteurs, nœuds)
    est `CategoryPanel`, et rien d'autre : barre, sections pliables, lignes pastille + nom +
@@ -89,14 +90,16 @@ d'être écrit.
 ## Corrigé le 11 novembre 2026 (éditeur d'image)
 
 - « Tout replier / Tout déplier » des panneaux à arbre (`PanelFoldButton`) : sans arbre dessiné —
-  pas de scène pour l'Outliner et Placer des acteurs, une matière qui s'ouvre pour la Palette —, il
-  disait « Tout déplier », allumé, et son clic se perdait ; il est grisé, la raison dans sa bulle
-  (`useTreeFolds`, chaque arbre s'y inscrit). Sa bulle nomme ce qu'il replie : dossiers (Navigateur
-  de contenu), catégories (Placer des acteurs, Palette, Bibliothèque), groupes et acteurs parents
-  (Outliner), groupes (Calques).
+  pas de scène pour l'Outliner et Placer des acteurs, une matière qui s'ouvre, une instance ou pas
+  de matière pour la Palette —, ou sur un arbre sans branche (scène vide, recherche sans résultat),
+  il disait « Tout déplier », allumé, et son clic se perdait ; il est grisé, la raison dans sa
+  bulle (`useTreeFolds`, chaque arbre s'y inscrit avec ce qu'il montre). Sa bulle nomme ce qu'il
+  replie : dossiers (Navigateur de contenu), catégories (Placer des acteurs, Palette,
+  Bibliothèque), groupes et acteurs parents (Outliner), groupes (Calques).
 - Recherche : la bulle par défaut de `CollectionBar` disait « Filtrer la collection par nom »
-  partout. L'Outliner, le Navigateur de contenu, Détails, les panneaux par catégorie et la
-  Bibliothèque disent ce que la leur garde ; le défaut ne parle plus de collection.
+  partout. L'Outliner, le Navigateur de contenu, Détails, les panneaux par catégorie, la
+  Bibliothèque et la bibliothèque du cloud disent ce que la leur garde ; le défaut ne parle plus de
+  collection.
 
 - Calques : la recherche de l'Organiseur, `CollectionBar` en `layout="inline"` sous le titre, filtre
   les nœuds avant `Tree` (`searchedLayers`) : les calques dont le nom contient les lettres, leurs

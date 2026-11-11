@@ -944,13 +944,15 @@ qu'il est la dernière entrée — jamais celui sur lequel se tient un historiqu
 même règle (`discardLast`, par `undo`) ; ces pas-là (un repère, un calque ajouté) sont simples
 et ne peuvent pas échouer. Un geste (`runCoalescing`) ne fusionne que des pas simples — leur
 `apply` et leur `revert`, rien d'autre : l'entrée garde l'annulation du premier et l'application
-du dernier, et un échec, une copie gardée, un maintien ou des parties se perdraient avec le
-reste. Un pas fait de plusieurs (`composed`) est fait ou défait en entier, jamais à moitié, et ne
-porte `failed`, `canRevert`, `hold`, `discard` et ses `parts` que si une partie en a : un geste
-de parties simples reste simple et fusionne. Une partie qui ne peut pas être faite défait celles faites avant elle — ce qu'elles
-viennent de garder est là, elles le peuvent — et leur fait lâcher ce qu'elles tenaient (`discard`
-: les copies gardées, une image en attente d'un calque qui ne viendra pas, une surface qu'il a
-quittée, `dropPictures`). Avant de défaire, il demande à chaque partie si elle le peut
+du dernier, et une copie gardée, un maintien ou des parties se perdraient avec le reste. Un pas
+qui peut échouer fusionne : l'entrée demande `failed` à la moitié qui a joué en dernier, le
+premier après une annulation, le dernier après un rétablissement (`coalesce`). Un pas fait de
+plusieurs (`composed`) est fait ou défait en entier, jamais à moitié, et ne porte `failed`,
+`canRevert`, `hold`, `discard` et ses `parts` que si une partie en a : un geste de parties simples
+reste simple et fusionne. Une partie qui ne peut pas être faite défait celles faites avant elle — ce
+qu'elles viennent de garder est là, elles le peuvent — et leur fait lâcher ce qu'elles tenaient
+(`discard` : les copies gardées, une image en attente d'un calque qui ne viendra pas, une surface
+qu'il a quittée, `dropPictures`). Avant de défaire, il demande à chaque partie si elle le peut
 (`canRevert` : les copies qu'elle a gardées encore là, `holdsSurfaces`) ; une seule qui ne le
 peut pas, et aucune n'est défaite : le pas reste fait, selon la règle de `failed`. `canRevert`
 n'est demandé qu'à ce qui peut être une partie : un trait ne l'est jamais et n'en a pas. Une
@@ -1373,10 +1375,10 @@ source dit à quel glissement un pas appartient, un appel d'agent ayant le sien,
 chaque décalage un pas du budget de la carte, que `shiftMask` ouvre) : l'annulation la repose
 telle quelle, pixels poussés au-delà du bord opposé compris, un rendu par mouvement et aucune
 texture de plus. Copie perdue au-delà du budget — le glissement fini, son pas n'étant plus le plus
-récent —, l'annulation s'arrête à ce pas, comme tout pas qui garde des pixels (`holdsMask`) ; la
-vérification est celle du geste (`MaskShiftPort.failed`), la même pour tous ses pas, et
-`runCoalescing` fusionne des pas qui partagent la leur. Le masque n'est décalé depuis là où il est
-que pour un pas dont l'entrée a quitté l'historique, jamais gardé de nouveau une fois décalé. Ce
+récent —, l'annulation s'arrête à ce pas, comme tout pas qui garde des pixels (`holdsMask`, que
+le port ne demande qu'une fois qu'un moteur a décalé les pixels pour l'entrée : sans moteur, rien
+n'a bougé). Le masque n'est décalé depuis là où il est que pour un pas dont l'entrée a quitté
+l'historique, jamais gardé de nouveau une fois décalé. Ce
 qu'on demande à un masque dont les pixels ne sont pas arrivés — son remplissage, son décalage, les
 mouvements d'un glissement n'en faisant qu'un — attend qu'ils arrivent et que la scène soit
 réconciliée, dans l'ordre demandé (`afterPixels`, que `CanvasDocument.reconcile` vide après la part
