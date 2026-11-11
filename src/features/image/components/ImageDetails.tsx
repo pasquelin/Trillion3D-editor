@@ -14,7 +14,7 @@ import type { PixelDepth } from '@shared/domain/floatPicture'
 import { canvasViewOf, pickedLightOf, useCanvasViews } from '@/stores/canvasViews'
 import { sameSize, type Size } from '@/engines/core/geometry'
 import { cn } from '@/helpers/cn'
-import { formatDecimal } from '@/helpers/format'
+import { formatDecimal, joinReadings } from '@/helpers/format'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { NumberRow, ToggleRow } from '@/features/details/fields'
 import { MAX_PICTURE_SIDE } from '../imageFiles'
@@ -98,11 +98,11 @@ function LightSection({ path, depth }: { path: string; depth: PixelDepth }) {
       {light && (
         <PropertyRow label={t('imageDetails.pickedLight')}>
           <span className="tabular-nums" {...HINT_LEFT(t('imageDetails.pickedLightHint'))}>
-            {t('imageDetails.pickedLightValue', {
-              red: lightWords(light[0], i18n.language),
-              green: lightWords(light[1], i18n.language),
-              blue: lightWords(light[2], i18n.language),
-            })}
+            {joinReadings([
+              t('imageDetails.pickedRed', { value: lightWords(light[0], i18n.language) }),
+              t('imageDetails.pickedGreen', { value: lightWords(light[1], i18n.language) }),
+              t('imageDetails.pickedBlue', { value: lightWords(light[2], i18n.language) }),
+            ])}
           </span>
         </PropertyRow>
       )}
