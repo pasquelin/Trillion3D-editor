@@ -2110,6 +2110,7 @@
       "preload": "« visible » solo carga los detalles de la cámara actual; « all » descarga de una vez toda la cobertura de la escena, lo que evita esperar a los detalles que llegan más tarde. « visible » por defecto.",
       "stageProfile": "Mide el tiempo de GPU y de CPU de cada etapa del renderizado, para localizar la que ralentiza la imagen; las mediciones pueden consultarse por programa. Desactivado por defecto.",
       "diagnosticDetail": "« summary » solo ofrece estadísticas globales, de bajo coste; « trace » analiza cada imagen en detalle, útil para rastrear un problema concreto, pero más costoso. « summary » por defecto.",
+      "reference": "Desactiva todas las aproximaciones del renderizado: una captura pasa a ser la media de varios fotogramas completos, cada uno desplazado una fracción de píxel. Es la verdad de referencia con la que se compara una técnica de renderizado. Desactivado por defecto.",
       "replicaCount": "Número de copias instanciadas de la escena. Las copias comparten la geometría y los materiales, así que la memoria no se multiplica como con objetos duplicados. Valores posibles: « 1 », « 4 », « 9 » o « 12 ». 1 por defecto.",
       "clearColor": "Color que se muestra detrás de la escena donde no se dibuja ningún objeto, en formato hexadecimal RRGGBB, por ejemplo 000000 para el negro puro. Sirve de fondo uniforme cuando la escena no tiene cielo. Por defecto, lo elige el motor."
     },
@@ -4690,6 +4691,7 @@
         "preload": "Modo de precarga",
         "stageProfile": "Perfilado por etapa",
         "diagnosticDetail": "Nivel de diagnóstico",
+        "reference": "Modo de referencia",
         "replicaCount": "Número de réplicas",
         "clearColor": "Color de fondo"
       },
