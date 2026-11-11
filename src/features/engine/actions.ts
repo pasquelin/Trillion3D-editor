@@ -171,7 +171,9 @@ function checkBody(
     )
       throw new Error('damping is { linear?: number ≥ 0, angular?: number ≥ 0 }, per second')
   }
-  if (engine && isPlainRecord(collision)) {
+  if (isPlainRecord(collision)) {
+    // Loaded by the caller whenever an edit gives a collision: never passed over unchecked.
+    if (!engine) throw new Error('collision: the engine is not loaded to check it')
     try {
       // The engine reads it and refuses any word it does not know: that is the check.
       engine.resolveCollision(collision as Parameters<Engine['resolveCollision']>[0], 'BlockAll')

@@ -10,13 +10,19 @@ import { isMesh } from './actors'
 import {
   applyLightFields,
   applyMaterialFields,
+  fieldOf,
   warnRefused,
   writeObjectFields,
 } from './objectFields'
 import { engineGeometry, heldGeometry } from './geometryBlocks'
 import { wearLightFunction, wearMaterialFile } from './materialFiles'
 import { lightParameters } from './lightParams'
-import { inPlaceFields, materialRecipe } from './materialParams'
+import {
+  inPlaceFields,
+  materialRecipe,
+  MATTER,
+  type MaterialParameterValue,
+} from './materialParams'
 import { placesItsMaps, placeUvs, uvPlacement, type UvPlacement } from './uvTiling'
 import { withoutNulls } from '@shared/collections'
 import { fieldsOutOfKind } from '@/model/engineFields'
@@ -125,6 +131,24 @@ export const poseOf = (object: Object3D): ArrayLike<number> =>
   object.updateWorldMatrix(true, false).matrixWorld.elements
 
 /**
+ * `parameters` without the matter (`MATTER`) the engine refuses by name, tried on a material of its
+ * own: a material holds its matter from its creation alone, and the engine's constructor takes it
+ * unchecked (`docs/fr/ecarts-moteur.md`). The refusal is said with the engine fields written next.
+ */
+function withCheckedMatter(
+  engine: Engine,
+  parameters: Record<string, MaterialParameterValue>,
+): Record<string, MaterialParameterValue> {
+  const given = MATTER.filter(field => field in parameters)
+  if (given.length === 0) return parameters
+  const matter = Object.fromEntries(given.map(field => [field, parameters[field]]))
+  const refused = writeObjectFields(engine.material.meshBasic({}), matter).map(fieldOf)
+  return Object.fromEntries(
+    Object.entries(parameters).filter(([field]) => !refused.includes(field)),
+  )
+}
+
+/**
  * A mesh actor's own material at once, of its kind (`materialParams.ts`), with its engine fields
  * of the material; each map joins it once read, and `loaded` settles when every one has.
  */
@@ -138,7 +162,7 @@ export function meshMaterial(
     actor.shape === 'plane',
     actor.engine?.material,
   )
-  const material = engine.material[member](parameters)
+  const material = engine.material[member](withCheckedMatter(engine, parameters))
   warnRefused(
     material,
     actor.name,
@@ -184,7 +208,7 @@ async function attachMap(
  *  by name with its engine fields (`writeOverrides`), checked, since the engine's constructor takes
  *  what its checks refuse (`docs/fr/ecarts-moteur.md`). */
 function lightOf(engine: Engine, actor: ActorOf<'light'>): Light {
-  return actor.light === 'hemisphere' ? engine.light.hemisphere() : engine.light[actor.light]()
+  return engine.light[actor.light]()
 }
 
 export type BuildOptions = {
