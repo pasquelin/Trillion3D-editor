@@ -12,6 +12,7 @@ import {
   heldCodePaths,
   heldCodeText,
   moveCodeModel,
+  onCodeModelsChange,
   rewriteCodeModel,
   saveCodeFile,
 } from '@/features/code/codeModels'
@@ -139,6 +140,11 @@ export type DocumentKindSpec = {
   held?(): readonly string[]
   /** Whether what it holds of `path` is work its file does not have. */
   isDirty?(path: string): boolean
+  /**
+   * Calls `listener` whenever what `isDirty` reads may have changed, answering what stops it: what
+   * a tab's mark follows, its view drawn or not (`useUnsavedMark`).
+   */
+  watch?(listener: () => void): () => void
   /** What the document of `path` says now, read as its file would be; undefined when none is held. */
   read?(path: string): unknown
   /** What a game reads of `path`, held from then on; `read` where it is absent. */
@@ -204,6 +210,7 @@ function madeFamilyKind<T>(
       const entry = documents.entryOf(path)
       return entry !== null && documents.isDirty(entry)
     },
+    watch: listener => documents.useEntries.subscribe(listener),
     read: path => documents.entryOf(path)?.value,
     move: (from, to) => documents.move(from, to),
     rewrite: (path, follow, written) => documents.rewrite(path, follow, written),
@@ -277,6 +284,7 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     isDirty: path =>
       scenePathOf(useLevelStore.getState()) === path &&
       isDocumentDirty(useLevelStore.getState(), SCENE_DOCUMENT),
+    watch: listener => useLevelStore.subscribe(listener),
     read: path => {
       const scene = levelDocumentState(SCENE_DOCUMENT)
       return scene?.path === path && scene.level ? scene.level : undefined
@@ -305,6 +313,7 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     discard: discardCodeFile,
     held: heldCodePaths,
     isDirty: codeFileIsDirty,
+    watch: onCodeModelsChange,
     read: heldCode,
     move: moveCodeModel,
     rewrite: (path, follow, written) => rewriteCodeModel(path, follow, written),
@@ -322,6 +331,7 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     discard: forgetCanvas,
     held: () => Object.keys(useCanvases.getState().entries),
     isDirty: path => isCanvasDirty(useCanvases.getState(), path),
+    watch: listener => useCanvases.subscribe(listener),
     move: movePicture,
     // Only a picture held for painting is read again (`rereadPicture`): a film holds nothing.
     reread: rereadPicture,
@@ -371,6 +381,14 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     isDirty: path =>
       isDocumentDirty(useLevelStore.getState(), modelDocumentKey(path)) ||
       profileEdits.isDirty(path),
+    watch: listener => {
+      const scenes = useLevelStore.subscribe(listener)
+      const profiles = useProfileEdits.subscribe(listener)
+      return () => {
+        scenes()
+        profiles()
+      }
+    },
     modeHistory: {
       mode: 'animation',
       history: {
@@ -391,6 +409,7 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     closed: pawnScenes.close,
     held: () => openPiecePaths('pawn'),
     isDirty: path => isDocumentDirty(useLevelStore.getState(), pawnDocumentKey(path)),
+    watch: listener => useLevelStore.subscribe(listener),
     read: heldPawn,
     move: pawnScenes.move,
     rewrite: (path, follow, written) =>
@@ -404,6 +423,7 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     discard: forgetGui,
     held: () => Object.keys(useGuis.getState().entries),
     isDirty: path => isGuiDirty(useGuis.getState(), path),
+    watch: listener => useGuis.subscribe(listener),
     // One that did not open holds nothing of its file: what is read is the file.
     read: path => {
       const entry = guiEntryOf(path)
@@ -436,6 +456,7 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     discard: path => audioEdits.forget(path),
     held: () => audioEdits.paths(),
     isDirty: path => audioEdits.isDirty(path),
+    watch: listener => useAudioEdits.subscribe(listener),
     move: (from, to) => audioEdits.move(from, to),
     history: {
       store: useAudioEdits,

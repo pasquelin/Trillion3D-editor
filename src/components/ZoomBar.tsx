@@ -11,6 +11,11 @@ import { ZOOM_COMMANDS, ZOOM_ICONS } from './zoomSteps'
 type ZoomBarProps = {
   scale: number
   onZoom: (step: ZoomStep) => void
+  /**
+   * What fitting and actual size mean for what the canvas shows, already translated: a picture's
+   * pixels where absent, an interface's page in its editor.
+   */
+  hints?: { fit: string; actual: string }
   /** What no class can say — the picture's rulers, which the bar clears on their side. */
   style?: CSSProperties
 }
@@ -27,7 +32,7 @@ function zoomLabel(scale: number, language: string): string {
  * the zoom is already on the picture. Every control is a `ToolButton` of `extras`: the readout is a
  * word, which no `ToolbarItem` can carry, and it sits between out and in as every editor has it.
  */
-export function ZoomBar({ scale, onZoom, style }: ZoomBarProps) {
+export function ZoomBar({ scale, onZoom, hints, style }: ZoomBarProps) {
   const { t, i18n } = useTranslation()
   const keyOf = useCommandKey()
   const tip = tipFor('horizontal')
@@ -62,7 +67,7 @@ export function ZoomBar({ scale, onZoom, style }: ZoomBarProps) {
               every editor has taught. `ToolButton` without an icon renders exactly this. */}
           <ToolButton
             label={t('imageView.zoom', { value: reading })}
-            description={t('imageView.actualHint')}
+            description={hints?.actual ?? t('imageView.actualHint')}
             className="text-muted text-tiny w-auto px-1 tabular-nums"
             {...step('actual')}
           >
@@ -78,7 +83,7 @@ export function ZoomBar({ scale, onZoom, style }: ZoomBarProps) {
           <ToolButton
             icon={ZOOM_ICONS.fit}
             label={t('imageView.fit')}
-            description={t('imageView.fitHint')}
+            description={hints?.fit ?? t('imageView.fitHint')}
             {...step('fit')}
           />
         </>

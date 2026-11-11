@@ -16,7 +16,7 @@ import {
   basename,
   dirname,
   joinPath,
-  normalizePath,
+  projectPathOf,
   readJson,
   readText,
   writeJson,
@@ -98,13 +98,8 @@ type RoleCache = { roles: RoleFolders; absent: readonly FolderRole[] }
  * the root itself, never one under a dot.
  */
 function isInsideProject(folder: string): boolean {
-  try {
-    const clean = normalizePath(folder)
-    return clean.length > 0 && clean === folder && !clean.split('/').some(isHiddenEntry)
-  } catch {
-    // A path climbing out of the project is no folder of it.
-    return false
-  }
+  const clean = projectPathOf(folder)
+  return clean === folder && !clean.split('/').some(isHiddenEntry)
 }
 
 function parseCache(read: unknown): RoleCache {

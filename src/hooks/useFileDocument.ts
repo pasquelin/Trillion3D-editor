@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { CommandScope } from '@shared/domain/command'
 import { heldEditGesture, inEditGesture } from '@/core/gesture'
-import { markDocumentModified, useFrontPath, type DocumentKind } from '@/features/shell/documents'
+import { useFrontPath, type DocumentKind } from '@/features/shell/documents'
 import { useDocumentKeys, type DocumentKeys } from '@/hooks/useDocumentKeys'
 import type { FileDocuments } from '@/stores/fileDocuments'
 
@@ -10,8 +10,7 @@ type FileDocumentPort<T> = {
   /** The family this file is held in — the store its actions edit too. */
   documents: FileDocuments<T>
   /**
-   * The tab kind, which carries the modified mark, and the domain of the actions ⌘Z and ⇧⌘Z run
-   * while this tab is in front: `<kind>.undo`, `<kind>.redo`. ⌘S is `DOCUMENT_KIND_SPECS`'.
+   * The tab kind, the domain of the actions ⌘Z and ⇧⌘Z run while this tab is in front: `<kind>.undo`, `<kind>.redo`. ⌘S is `DOCUMENT_KIND_SPECS`'.
    */
   kind: DocumentKind
   /** The three sentences a file document says about itself, already translated. */
@@ -69,9 +68,6 @@ export function useFileDocument<T>({
       active = false
     }
   }, [documents, path])
-
-  const dirty = entry !== null && documents.isDirty(entry)
-  useEffect(() => markDocumentModified(kind, path, dirty), [dirty, kind, path])
 
   useDocumentKeys(front && loaded, path, SCOPES, keys)
 

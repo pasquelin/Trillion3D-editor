@@ -173,6 +173,7 @@ export function FileArea({ listing }: { listing: ContentListing }) {
             }}
             foreign={{
               carries: event => fromElsewhere(event, carried),
+              accepts: () => folderAccepts(folder),
               onDrop: event => foreignInto(event, folder),
             }}
             onContextMenuRoot={raiseBlankMenu}

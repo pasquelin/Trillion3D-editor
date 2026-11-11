@@ -14,7 +14,7 @@ import {
 } from '@shared/domain/materialX'
 import { readMaterialX, writeMaterialX } from '@shared/domain/materialXFile'
 import { isRecord } from '@shared/guards'
-import { dirname, normalizePath } from '@/vfs/types'
+import { dirname, normalizePath, projectPathOf } from '@/vfs/types'
 import type { MaterialDesc, TextureSlot } from './level'
 import { DEFAULT_SURFACE, MaterialAsset, newMaterial, type MaterialFile } from './materialAsset'
 
@@ -53,13 +53,8 @@ export function linkFrom(folder: string, path: string): string {
 }
 
 /** The project path a link written in `folder` names; `null` for one that climbs out of it. */
-export function pathFrom(folder: string, link: string): string | null {
-  try {
-    return normalizePath(folder ? `${folder}/${link}` : link)
-  } catch {
-    return null
-  }
-}
+export const pathFrom = (folder: string, link: string): string | null =>
+  projectPathOf(`${folder}/${link}`)
 
 const WHITE = '#ffffff'
 

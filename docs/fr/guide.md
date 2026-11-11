@@ -1117,9 +1117,11 @@ modèle (vide, HUD, menu principal, pause, avec ou sans contrôles) ; un double-
 
 - **La barre de gauche** est celle d'ADS : ajouter un élément (panneau, pile, grille, zone
   défilante, écart, texte, image, bouton, jauge, glissière, saisie, case), dupliquer, grouper,
-  supprimer, verrouiller, zoomer, ajuster, taille réelle, résolution.
+  supprimer, verrouiller, résolution.
 - **La page** : un clic sélectionne (⇧ et ⌘ comme dans l'Outliner), un glisser déplace un élément
-  placé librement, la molette fait défiler, ⌘ + molette ou le pincement zoome.
+  placé librement, la molette fait défiler, ⌘ + molette ou le pincement zoome. La barre de zoom en
+  bas à droite est celle de l'éditeur d'images, avec ses touches : ⌘= ⌘- ⌘0 (ajuster) ⌘1 (taille
+  réelle).
 - Tant que l'onglet est devant, **l'Outliner** montre l'arbre de l'interface (glisser pour
   ranger, œil pour cacher) et **Détails** les propriétés de l'élément : placement (ancre, pivot,
   décalage, tailles), style, interaction, propriétés du type, liaisons. Sans sélection, Détails

@@ -2,9 +2,8 @@ import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/EmptyState'
 import { KIND_ICON } from '@/features/content/kindStyle'
-import { markDocumentModified } from '@/features/shell/documents'
 import { SceneView } from '@/features/viewport/LevelDocument'
-import { documentIn, isDocumentDirty, useLevelStore } from '@/stores/level'
+import { documentIn, useLevelStore } from '@/stores/level'
 import type { SceneDocument } from './sceneDocument'
 
 /** What the tab and the panels beside it say while its file is read, and once it could not be. */
@@ -16,21 +15,17 @@ export const SCENE_DOCUMENT_SAID = {
 /**
  * The tab of a file opened as a level document (`sceneDocument`): its scene in the scene editor's
  * own view while the document is held, why not when it cannot be read — at first, or again once
- * its file changed (`reread`) into what it cannot read. Its tab says when it holds edits its file
- * lacks, as a scene's does: its level's, or `modified` beyond them (a model's retarget
- * corrections, which its save files too). A tab drawing over its view (`overlay`, even nothing at
- * times) stands the view in a frame of its own, so the view does not move as the overlay comes
- * and goes.
+ * its file changed (`reread`) into what it cannot read. A tab drawing over its view (`overlay`,
+ * even nothing at times) stands the view in a frame of its own, so the view does not move as the
+ * overlay comes and goes.
  */
 export function SceneDocumentTab({
   scene,
   path,
-  modified = false,
   overlay,
 }: {
   scene: SceneDocument
   path: string
-  modified?: boolean
   overlay?: ReactNode
 }) {
   const { t } = useTranslation()
@@ -41,9 +36,6 @@ export function SceneDocumentTab({
   const held = useLevelStore(state => documentIn(state, key) !== null)
   const failed = scene.useFailed(path)
   const opening = held ? 'open' : failed ? 'failed' : 'reading'
-  const edited = useLevelStore(state => isDocumentDirty(state, key))
-  const dirty = edited || modified
-  useEffect(() => markDocumentModified(kind, path, dirty), [kind, path, dirty])
 
   // Asked for while neither held nor failed; the host says a failure in the log.
   useEffect(() => {

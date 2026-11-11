@@ -1,5 +1,5 @@
 import type { editor } from 'monaco-editor'
-import { markDocumentModified } from '@/features/shell/documents'
+import { listeners } from '@/helpers/listeners'
 import { projectFs } from '@/stores/project'
 import { extname } from '@/vfs/types'
 import type { Monaco } from './monacoSetup'
@@ -29,6 +29,14 @@ export const languageOf = (path: string) => LANGUAGES[extname(path)] ?? 'plainte
 
 const MODELS = new Map<string, HeldModel>()
 
+const changed = listeners()
+
+/**
+ * Calls `listener` whenever a held script's text or what its file holds moves — an edit, a save,
+ * a move —, its tab drawn or not: what the tab's mark follows (`codeFileIsDirty`).
+ */
+export const onCodeModelsChange = changed.on
+
 /** The Monaco the models were made with, once the first one is: what a moved file's is made by. */
 let loaded: Monaco | null = null
 
@@ -36,7 +44,10 @@ function createModel(monaco: Monaco, path: string, text: string): editor.ITextMo
   const uri = monaco.Uri.parse(`file:///${path.split('/').map(encodeURIComponent).join('/')}`)
   // A model left behind by a hot reload still owns the URI, and creating another throws.
   monaco.editor.getModel(uri)?.dispose()
-  return monaco.editor.createModel(text, languageOf(path), uri)
+  const model = monaco.editor.createModel(text, languageOf(path), uri)
+  // Disposed with the model.
+  model.onDidChangeContent(() => changed.emit())
+  return model
 }
 
 export function holdModel(monaco: Monaco, path: string, text: string): HeldModel {
@@ -71,6 +82,7 @@ export function moveCodeModel(from: string, to: string): void {
   MODELS.set(to, { model, saved: -1, holders: 0 })
   MODELS.delete(from)
   held.model.dispose()
+  changed.emit()
 }
 
 /**
@@ -121,7 +133,7 @@ export async function saveCodeFile(path: string): Promise<void> {
   await projectFs().write(path, held.model.getValue())
   held.saved = version
   // Saved from anywhere — ⌘S, File › Save, an export's Save all —, its tab says so.
-  markDocumentModified('code', path, isDirty(held))
+  changed.emit()
 }
 
 /** Don't save: the edits go with the model, and the file is read again on its next opening. */
@@ -129,6 +141,7 @@ export function discardCodeFile(path: string): void {
   const held = MODELS.get(path)
   if (!held) return
   held.saved = held.model.getAlternativeVersionId()
+  changed.emit()
   // Disposed once its last editor lets go of it, which `releaseModel` now allows: it is clean.
   if (held.holders > 0) return
   held.model.dispose()
@@ -141,4 +154,5 @@ export function replaceText(held: HeldModel, text: string): void {
   if (model.getValue() !== text)
     model.pushEditOperations(null, [{ range: model.getFullModelRange(), text }], () => null)
   held.saved = model.getAlternativeVersionId()
+  changed.emit()
 }

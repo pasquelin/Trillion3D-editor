@@ -4,13 +4,11 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { startPlay, stopPlay } from '@/features/play/play'
 import { emptyLevel } from '@/model/factory'
 import { act, renderHook } from '@/testing/library-fixtures'
-import { documentIsMarkedModified } from '@/stores/documentModified'
 import { closeLevel, openLevel } from '@/stores/level'
 import {
   documentId,
   fileTitleOf,
   layoutDocuments,
-  markDocumentModified,
   openDocument,
   setDocumentsApi,
   showDocumentTab,
@@ -350,12 +348,11 @@ describe('a sequence under the level', () => {
 })
 
 describe('a tab’s id', () => {
-  // The mark and every lookup reach the tab whatever way its file is written.
+  // Every lookup reaches the tab whatever way its file is written.
   it('is the one its tab has, its file loosely written', () => {
-    centre()
-    markDocumentModified('material', `./${MATERIAL.replace('/', '//')}`, true)
-
-    expect(documentIsMarkedModified(documentId('material', MATERIAL))).toBe(true)
+    expect(documentId('material', `./${MATERIAL.replace('/', '//')}`)).toBe(
+      documentId('material', MATERIAL),
+    )
   })
 
   // Nothing names a file above the project: what reads that path refuses it, with why.

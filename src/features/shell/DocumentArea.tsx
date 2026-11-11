@@ -7,7 +7,7 @@ import { OPENABLE } from '@/features/document/documentKinds'
 import { isPaintedPicture } from '@/model/project'
 import { LevelDocument } from '@/features/viewport/LevelDocument'
 import { followFrontTab } from '@/features/viewport/frontDocument'
-import { isDocumentDirty, SCENE_DOCUMENT, scenePathOf, useLevelStore } from '@/stores/level'
+import { scenePathOf, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { DocumentOverflow } from './Document/DocumentOverflow'
 import { DocumentTab } from './Document/DocumentTab'
@@ -18,7 +18,6 @@ import { DocumentsIdle } from './Documents/DocumentsIdle'
 import { reopenDocuments } from './documentsMemory'
 import {
   fileTitleOf,
-  markDocumentModified,
   openDocument,
   setDocumentsApi,
   type DocumentKind,
@@ -171,8 +170,6 @@ const onReady = (event: DockviewReadyEvent): void => setDocumentsApi(event.api)
 /** The centre: document tabs. The level tab follows the open level. */
 export function DocumentArea() {
   const path = useLevelStore(scenePathOf)
-  // The scene's own, edited or waiting behind a model open as a scene.
-  const dirty = useLevelStore(state => isDocumentDirty(state, SCENE_DOCUMENT))
   const dock = useRef<HTMLDivElement>(null)
   useDockWithSize(dock)
   useLoneTabGestures(dock)
@@ -182,9 +179,6 @@ export function DocumentArea() {
   useEffect(() => {
     if (path) openDocument('level', path, fileTitleOf(path))
   }, [path])
-  useEffect(() => {
-    if (path) markDocumentModified('level', path, dirty)
-  }, [path, dirty])
 
   // The tabs of the last visit, once its level is open: a sequence docks under it again.
   const projectId = useProjectStore(state => state.project?.id ?? null)

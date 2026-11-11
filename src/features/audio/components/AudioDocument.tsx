@@ -1,8 +1,6 @@
-import { useEffect } from 'react'
 import type { CommandScope } from '@shared/domain/command'
-import { documentId, markDocumentModified, useFrontDocument } from '@/features/shell/documents'
+import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { useDocumentKeys, type DocumentKeys } from '@/hooks/useDocumentKeys'
-import { audioEdits, useAudioEdits } from '../audioEdits'
 import { TakeEditor } from './TakeEditor/TakeEditor'
 
 export type AudioDocumentProps = { path: string }
@@ -22,8 +20,6 @@ const KEYS: DocumentKeys = {
  */
 export function AudioDocument({ path }: AudioDocumentProps) {
   const front = useFrontDocument(state => state.id) === documentId('audio', path)
-  const dirty = useAudioEdits(() => audioEdits.isDirty(path))
-  useEffect(() => markDocumentModified('audio', path, dirty), [dirty, path])
   useDocumentKeys(front, path, SCOPES, KEYS)
 
   return (

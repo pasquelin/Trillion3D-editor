@@ -1,8 +1,14 @@
 import { z } from 'zod'
-import { isPersonSource, refusalOf, runPart, type ActionSource } from '@/core/actions/registry'
+import {
+  isPersonSource,
+  RefusalForPerson,
+  refusalOf,
+  runPart,
+  sayToPerson,
+  type ActionSource,
+} from '@/core/actions/registry'
 import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
 import { i18n } from '@/i18n/i18n'
-import { writeLog } from '@/stores/editor'
 import { askCloseChoice, type CloseChoice } from '../dialogStore'
 import {
   closePanel,
@@ -100,6 +106,20 @@ export function failedSaveLine(
 }
 
 /**
+ * Saves that did not write, as whoever asked them says it — ⌘S, a leave, an export: the agent's
+ * sentence, `lead` and `tail` around it, and each failure told to a person in their language —
+ * none for work a save wrote beside, which it said itself.
+ */
+export class SavesFailed extends RefusalForPerson {
+  constructor(failures: readonly SaveFailure[], lead = '', tail = '') {
+    super(
+      `${lead}${failedSaid(failures)}.${tail}`,
+      failures.flatMap(failure => failedSaveLine(failure) ?? []),
+    )
+  }
+}
+
+/**
  * File › Save and ⌘S on the tab in front when none of its surfaces answers: what closing it would
  * save. Null where there is nothing to save, or for the level, which is its menu row's own action.
  * A save that did not write says why in the Output Log, once.
@@ -112,8 +132,7 @@ export function frontSave(): (() => void) | null {
   if ((!action && !save) || saves?.(path) === false) return null
   return () =>
     void saveDocument(kind, path, 'menu').then(saving => {
-      const line = saving.saved ? null : failedSaveLine(saving.failure)
-      if (line) writeLog('error', 'documents', line)
+      if (!saving.saved) sayToPerson('documents', refusalOf(new SavesFailed([saving.failure])))
     })
 }
 

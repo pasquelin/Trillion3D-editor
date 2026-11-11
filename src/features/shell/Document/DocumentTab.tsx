@@ -14,10 +14,10 @@ import { isHeldElsewhere } from '@/features/document/documentKinds'
 import { cn } from '@/helpers/cn'
 import { HINT_BOTTOM, TIP_BOTTOM } from '@/helpers/tooltip'
 import { useContextMenu } from '@/hooks/useContextMenu'
-import { useDocumentModified } from '@/hooks/useDocumentModified'
 import { assetKindOf } from '@/model/project'
 import { documentOf, useTabToRename } from '../documents'
 import { closeTab, documentTabMenuRows, renameDocument } from './documentTabMenu'
+import { useUnsavedMark } from './useUnsavedMark'
 
 /**
  * The picture in front of a tab's title, and the sentence a reader hears in its place — ADS's
@@ -88,7 +88,7 @@ function glyphOf(documentId: string, t: TFunction): TabGlyph | null {
 export function DocumentTab(props: IDockviewPanelHeaderProps) {
   const { t } = useTranslation()
   const [title, setTitle] = useState(props.api.title ?? '')
-  const modified = useDocumentModified(props.api.id)
+  const modified = useUnsavedMark(props.api.id)
   const [renaming, setRenaming] = useState(false)
   const menu = useContextMenu()
   const glyph = glyphOf(props.api.id, t)

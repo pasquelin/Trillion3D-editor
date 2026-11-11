@@ -21,7 +21,6 @@ import {
 } from '@/features/shell/documents'
 import { createActor, emptyLevel } from '@/model/factory'
 import { forgetCanvas, markCanvasSaved, useCanvases } from '@/stores/canvases'
-import { noteModified } from '@/stores/documentModified'
 import { i18n } from '@/i18n/i18n'
 import { useEditorStore, useLogStore } from '@/stores/editor'
 import { useToolSections } from '@/stores/toolSections'
@@ -324,9 +323,8 @@ describe('closing a tab', () => {
     expect(ask).not.toHaveBeenCalled()
   })
 
-  // An agent no window reaches: never a silent loss, never a question it cannot answer. A tab in
-  // the background draws nothing, and has no mark to say its picture was painted by an agent.
-  it('refuses an agent a picture holding unsaved work, its tab marked or not', async () => {
+  // An agent no window reaches: never a silent loss, never a question it cannot answer.
+  it('refuses an agent a picture holding unsaved work', async () => {
     paintedPicture(PHOTO)
 
     const result = await asAgent('editor.closeDocument', { path: PHOTO })
@@ -335,16 +333,6 @@ describe('closing a tab', () => {
     expect(result).toMatchObject({ error: expect.stringMatching(/saveFirst.*discardUnsaved/) })
     expect(openDocumentIds()).toContain(photoTab)
     expect(ask).not.toHaveBeenCalled()
-  })
-
-  // Saved by an agent while the tab was hidden: the mark its view left is stale, the file is not.
-  it('closes a picture whose file holds its work, a stale mark on its tab notwithstanding', async () => {
-    noteModified(photoTab, true)
-
-    await expect(asAgent('editor.closeDocument', { path: PHOTO })).resolves.toMatchObject({
-      ok: true,
-    })
-    expect(openDocumentIds()).not.toContain(photoTab)
   })
 
   it('drops the edits and closes when told discardUnsaved', async () => {
