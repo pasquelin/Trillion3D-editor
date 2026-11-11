@@ -16,7 +16,7 @@
 import { cachedOn } from '../core/cachedOn'
 import type { Point } from '../core/geometry'
 import type { Subpath } from './canvasLayers'
-import { layerById, type CanvasState, type Layer, type ShapeLayer } from './canvasState'
+import { layerById, type CanvasState, type ShapeLayer } from './canvasState'
 import { outlineOnPage } from './commands'
 import { constrainedTo } from './shapeGeometry'
 import {
@@ -52,25 +52,34 @@ export const targetKey = (target: PenTarget): string =>
 export const outlineLocked = (layer: ShapeLayer): boolean =>
   layer.locked.pixels || layer.locked.position
 
-/** Whether the pen may edit `layer`'s outline: a shape whose outline is not locked. */
-const editsOutline = (layer: Layer | null): layer is ShapeLayer =>
-  layer?.kind === 'shape' && !outlineLocked(layer)
-
 /** Each stack's active shape outline on the page, mapped once: the pen asks at every move. */
 const OUTLINES = new WeakMap<CanvasState, Subpath[]>()
 
 /**
+ * The shape layer whose outline the pen edits in `state`, its outline locked or not: the active
+ * layer when it is a shape and no vector path, `activePathId`, is active — as Photoshop's pen and
+ * direct selection edit a selected shape layer's path. What a call refuses a locked one by.
+ */
+export function penShapeOf(state: CanvasState, activePathId: string | null): ShapeLayer | null {
+  if (state.paths.some(one => one.id === activePathId)) return null
+  const layer = layerById(state, state.activeLayerId)
+  return layer?.kind === 'shape' ? layer : null
+}
+
+/**
  * What the pen edits in `state`: the active vector path, `activePathId`; with none, the active
- * layer's outline when it is a shape the pen may edit (`editsOutline`) — as Photoshop's pen and
- * direct selection edit a selected shape layer's path; else nothing, and a press starts a path.
+ * shape layer's outline when it is not locked (`penShapeOf`); else nothing, and a press starts a
+ * path.
  */
 export function penTargetOf(state: CanvasState, activePathId: string | null): PenAim | null {
+  const shape = penShapeOf(state, activePathId)
+  if (shape) {
+    if (outlineLocked(shape)) return null
+    const subpaths = cachedOn(OUTLINES, state, () => outlineOnPage(state, shape))
+    return { target: { kind: 'shape', layerId: shape.id }, subpaths }
+  }
   const path = state.paths.find(one => one.id === activePathId)
-  if (path) return { target: { kind: 'path', id: path.id }, subpaths: path.subpaths }
-  const layer = layerById(state, state.activeLayerId)
-  if (!editsOutline(layer)) return null
-  const subpaths = cachedOn(OUTLINES, state, () => outlineOnPage(state, layer))
-  return { target: { kind: 'shape', layerId: layer.id }, subpaths }
+  return path ? { target: { kind: 'path', id: path.id }, subpaths: path.subpaths } : null
 }
 
 /** What the drag after a press does to the path. */

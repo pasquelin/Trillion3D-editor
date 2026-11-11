@@ -17,7 +17,7 @@ import {
 } from './canvasState'
 import type { CanvasTool } from './canvasTool'
 import type { PaintRefusal } from './paintRule'
-import { setShapeOutline, type MaskShiftPort } from './commands'
+import { maskShiftPort, setShapeOutline, type MaskShiftPort } from './commands'
 import { REPLACING } from './strokeBlends'
 import { DEFAULT_VIEW, type Viewport } from './viewport'
 
@@ -359,15 +359,18 @@ function heldDecodes(size: Size = { width: 200, height: 100 }) {
 
 /**
  * The port a document hands a shape's outline under a linked mask (`maskShifter`), one per
- * gesture, aimed at `engine` itself.
+ * gesture, aimed at `engine` itself: each move a step of its own for the card's budget.
  */
-const maskPortTo = (engine: Harness['engine'], gesture = 'drag'): MaskShiftPort => ({
-  gesture,
-  shift: (state, layerId, move) => {
-    engine.stepTo(state)
-    engine.shiftMask(layerId, move)
-  },
-})
+const maskPortTo = (engine: Harness['engine'], gesture = 'drag'): MaskShiftPort =>
+  maskShiftPort(gesture, (state, layerId, move) => {
+    const release = engine.holdStep()
+    try {
+      engine.stepTo(state)
+      engine.shiftMask(layerId, move)
+    } finally {
+      release()
+    }
+  })
 
 /** A layer's picture as the page decodes it (`decode`), recorded. */
 function decodedPicture(source: string): Promise<ImageBitmap> {
