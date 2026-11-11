@@ -86,7 +86,7 @@ export async function loadGameData(
 function finder<T>(held: ReadonlyMap<string, T>, extension: string) {
   const stem = (folded: string) =>
     folded.endsWith(extension) ? folded.slice(0, -extension.length) : folded
-  const inData = (path: string) => path.startsWith(`${DATA_FOLDER}/`)
+  const inData = (path: string) => isUnder(path, DATA_FOLDER)
   const named = new Map<string, string>()
   for (const path of held.keys()) {
     const name = stem(basename(path).toLowerCase())

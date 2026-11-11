@@ -10,6 +10,33 @@ import type { Actor, JsonValue } from './level'
 
 export type EngineTarget = keyof NonNullable<Actor['engine']>
 
+/** The engine classes an actor of `kind` may hold fields of: a mesh's object, material, body and
+ *  wheels (kept for when its physics makes it one), a light. */
+export function targetsOfKind(kind: Actor['kind']): EngineTarget[] {
+  if (kind === 'mesh') return ['object', 'material', 'physics', 'vehicle']
+  return kind === 'light' ? ['light'] : []
+}
+
+/**
+ * Why the actor `name`, of `kind`, cannot take `engine`, a change of its engine fields: it gives a
+ * value to a class the kind holds none of. Null when it can; a class taken away whole (null) is
+ * taken from any kind, as what an older file left there.
+ */
+export function engineFieldsRefused(
+  name: string,
+  kind: Actor['kind'],
+  engine: unknown,
+): string | null {
+  if (!isPlainRecord(engine)) return null
+  const taken = targetsOfKind(kind)
+  for (const [target, fields] of Object.entries(engine)) {
+    const sets = isPlainRecord(fields) && Object.values(fields).some(value => value !== null)
+    if (sets && !taken.some(one => one === target))
+      return `${name} is a ${kind}, which takes ${taken.join(', ') || 'no'} engine fields, not ${target}`
+  }
+  return null
+}
+
 /** Channel 0 alone: the engine's default, so that every light lights every object. */
 export const DEFAULT_LIGHTING_CHANNELS: Record<string, boolean> = {
   channel0: true,
@@ -19,6 +46,21 @@ export const DEFAULT_LIGHTING_CHANNELS: Record<string, boolean> = {
 
 /** The engine's three channels, by its names (`LIGHTING_CHANNEL_NAMES`). */
 export const LIGHTING_CHANNELS = Object.keys(DEFAULT_LIGHTING_CHANNELS)
+
+/** An object's or a light's lighting channels, as the engine takes them. */
+export type LightingChannels = { channel0: boolean; channel1: boolean; channel2: boolean }
+
+/** The lighting channels as the engine takes them, `{ channel0, channel1, channel2 }` each true or
+ *  false; null for anything else. */
+export function lightingChannelsOf(value: unknown): LightingChannels | null {
+  if (!isPlainRecord(value) || Object.keys(value).length !== 3) return null
+  const { channel0, channel1, channel2 } = value
+  return typeof channel0 === 'boolean' &&
+    typeof channel1 === 'boolean' &&
+    typeof channel2 === 'boolean'
+    ? { channel0, channel1, channel2 }
+    : null
+}
 
 /** A body's damping when it sets none: the engine's rates, per second. */
 export const DAMPING_DEFAULTS = { linear: 0.01, angular: 0 }

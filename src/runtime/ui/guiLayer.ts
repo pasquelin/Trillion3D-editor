@@ -2,6 +2,7 @@ import type { GameGui, UiActionEvent, UiValue } from '@game'
 import type { UiBoxes, UiDocument, UiElement, UiScreen, UiSize } from '@shared/domain/ui'
 import { uiFromPayload } from '@shared/domain/uiDocument'
 import { messageOf } from '@shared/guards'
+import { isUnder } from '@shared/domain/folder'
 import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
 import { GUI_EXTENSION } from '@/model/project'
 import { clamp } from '@shared/numeric'
@@ -216,7 +217,7 @@ export function createGuiLayer(options: GuiLayerOptions): GuiLayer {
     const named = [...documents.keys()].filter(
       path => basename(path).toLowerCase().slice(0, -GUI_EXTENSION.length) === stem,
     )
-    return named.find(path => path.startsWith(`${DEFAULT_ROLE_PATHS.gui}/`)) ?? named[0] ?? null
+    return named.find(path => isUnder(path, DEFAULT_ROLE_PATHS.gui)) ?? named[0] ?? null
   }
 
   const known = (name: string): string | null => {
