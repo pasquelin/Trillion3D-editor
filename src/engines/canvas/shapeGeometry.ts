@@ -10,11 +10,14 @@ import {
   DEFAULT_SHAPE_SIDES,
   type DrawnShape,
   type LayerShape,
+  type PathAnchor,
   type Rect,
   type ShapeKind,
+  type ShapeLayer,
+  type Subpath,
 } from './canvasState'
 import type { Point } from '../core/geometry'
-import { regionsOf, type Contour } from './vectorPath'
+import { cornerAt, regionsOf, type Contour } from './vectorPath'
 
 export type ShapeGeometry =
   | { kind: 'rectangle'; x: number; y: number; width: number; height: number }
@@ -350,4 +353,77 @@ function ring(centre: Point, edge: Point, count: number, waist: number): Point[]
     const reach = index % 2 === 1 && waist < 1 ? radius * waist : radius
     return { x: centre.x + Math.cos(angle) * reach, y: centre.y + Math.sin(angle) * reach }
   })
+}
+
+/**
+ * How far an ellipse's handles reach along its tangents, a share of its radius: four cubic
+ * quarters drawn so stray from the curve by under 0.03 %.
+ */
+const ELLIPSE_KAPPA = 0.5522847498
+
+/** An ellipse as a path: four smooth anchors, its quarters between them, clockwise on screen. */
+function ellipseRun({
+  x,
+  y,
+  radiusX,
+  radiusY,
+}: {
+  x: number
+  y: number
+  radiusX: number
+  radiusY: number
+}): Subpath {
+  const kx = radiusX * ELLIPSE_KAPPA
+  const ky = radiusY * ELLIPSE_KAPPA
+  const smooth = (at: Point, inward: Point, outward: Point): PathAnchor => ({
+    ...at,
+    in: inward,
+    out: outward,
+    smooth: true,
+  })
+  return {
+    closed: true,
+    anchors: [
+      smooth({ x: x + radiusX, y }, { x: x + radiusX, y: y - ky }, { x: x + radiusX, y: y + ky }),
+      smooth({ x, y: y + radiusY }, { x: x + kx, y: y + radiusY }, { x: x - kx, y: y + radiusY }),
+      smooth({ x: x - radiusX, y }, { x: x - radiusX, y: y + ky }, { x: x - radiusX, y: y - ky }),
+      smooth({ x, y: y - radiusY }, { x: x - kx, y: y - radiusY }, { x: x + kx, y: y - radiusY }),
+    ],
+  }
+}
+
+/**
+ * A shape layer's outline as a path, in its own space — what the pen shows of it and edits: a path
+ * shape's subpaths; a live shape's corners, an ellipse's four smooth quarters, a line's two ends,
+ * an arrow's shaft and head. Edited, a live shape becomes a path shape (`setShapeOutline`), as
+ * Photoshop turns a live shape into a regular path once its anchors move.
+ */
+export function outlineOf(layer: ShapeLayer): Subpath[] {
+  if (layer.shape === 'path') return layer.subpaths ?? []
+  const shape = shapeGeometry(layer.shape, layer.from, layer.to, {
+    sides: layer.sides,
+    constrain: false,
+  })
+  const run = (points: readonly Point[], closed: boolean): Subpath => ({
+    anchors: points.map(cornerAt),
+    closed,
+  })
+  switch (shape.kind) {
+    case 'rectangle':
+      return [run(shapeOutline(shape), true)]
+    case 'polygon':
+    case 'star':
+      return [run(shape.points, true)]
+    case 'line':
+      return [run([shape.from, shape.to], false)]
+    case 'arrow':
+      return [
+        run([shape.from, shape.to], false),
+        run([shape.head[0], shape.to, shape.head[1]], false),
+      ]
+    case 'ellipse':
+      return [ellipseRun(shape)]
+    case 'path':
+      return []
+  }
 }

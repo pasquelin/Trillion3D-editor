@@ -560,8 +560,14 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
     clic suivant en commence un autre dans le même tracé. Sans sous-tracé en cours, un clic sur un
     segment ajoute un point, sur un point le supprime, sur le dernier point d'un sous-tracé ouvert
     reprend le tracé de là ; ⌥ sur un point en fait un angle (un glissement en tire de nouvelles
-    poignées), ⌥ sur une poignée la tire seule, ⌘ déplace un point avec ses poignées, ou une
-    poignée. Le curseur de la plume dit ce que fera le clic (* commencer, + ajouter, − supprimer,
+    poignées), ⌥ sur une poignée la tire seule, ⌘ sélectionne un point (⇧⌘ en ajoute un ou
+    l'enlève) et le déplace avec les autres points sélectionnés et leurs poignées, ou tire une
+    poignée. Le point qu'on vient de poser et ceux qu'on a sélectionnés sont pleins ; Suppr les
+    supprime en un pas d'annulation, leurs voisins rejoints, un sous-tracé resté sans segment avec
+    eux. Sans tracé actif, la plume montre et modifie le contour du calque de forme actif : ses
+    points se déplacent, s'ajoutent et se suppriment de même, et une forme simple (rectangle,
+    ellipse…) devient alors une forme de tracé ; un clic loin du contour commence un tracé. Le
+    curseur de la plume dit ce que fera le clic (* commencer, + ajouter, − supprimer,
     ○ fermer, / reprendre, ^ convertir). Le tracé actif reste affiché sous les autres outils, ses points et
     poignées sous la plume ; la barre d'options règle le pinceau dont on le trace ;
   - **Texte** : T ; un clic pose une ligne, un glissement une zone, et on tape aussitôt sur
@@ -575,9 +581,10 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
     il y a de la matière, sans toucher à la transparence ; la commande Effacer fait de même) ;
     S le **Tampon de duplication** : ⌥-clic choisit d'où copier (une croix le marque), puis un
     trait reproduit sous le pinceau (taille, dureté, opacité) les pixels du calque actif pris à ce
-    décalage, ou les gris de son masque quand on peint le masque. Chaque pixel prend ce que sa
-    source tenait quand le pinceau est passé dessus pour la dernière fois, ce que le trait a déjà
-    posé compris (il peut être recopié), et le garde ensuite. Le décalage fixé au premier trait
+    décalage, ou les gris de son masque quand on peint le masque. La source est lue telle qu'elle
+    était à l'appui : un trait qui repasse sur sa propre source ne recopie pas ce qu'il vient de
+    poser, et ne se répète pas. Chaque pixel garde ce que sa source tenait quand le pinceau est
+    passé dessus pour la dernière fois. Le décalage fixé au premier trait
     reste pour les suivants jusqu'au prochain ⌥-clic ; sans source, rien n'est peint et le journal
     le dit. Dans le même bouton, J le **Correcteur localisé** : un clic sur une poussière, une tache
     ou un petit défaut le fait disparaître, un trait suit une rayure ; chaque touche du pinceau
@@ -937,7 +944,9 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   `removeAdjustment`, `moveAdjustment`, `selectAdjustment`), vue (`image.zoom`, `setView` ; `exposure` et `toneMap` pour une image en flottants), rotation, symétrie et taille (`image.rotate`, `flip`,
   `resizeImage`), tracés (`image.addPath`, `setPath` — points et poignées en pixels de l'image —,
   `removePath`, `selectPath`, `pathToSelection`, `fillPath`, `strokePath`, `pathToShape`,
-  `addTextOnPath`, `endSubpath` comme Échap sous la plume, `paths` et `activePath` dans
+  `addTextOnPath`, `endSubpath` comme Échap sous la plume, `removeAnchors` comme Suppr et
+  `moveAnchors` comme ⌘ sous la plume — sur un tracé ou le contour d'un calque de forme
+  (`layerId`) —, `paths` et `activePath` dans
   `image.get`), image placée (`image.placeImage`),
   tranches (`image.addSlice`, `setSlice`, `removeSlice`, `selectSlice`, `exportSlices`),
   styles de calque (`image.setLayerStyle` : un style ajouté ou réglé, chaque

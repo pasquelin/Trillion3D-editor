@@ -565,6 +565,7 @@
       "sameSize": "图像尺寸将保持不变：没有需要更改的内容。",
       "path": "请先用钢笔绘制路径，或选择一条路径。",
       "subpath": "钢笔当前没有绘制任何子路径。",
+      "anchors": "Select anchor points with the pen first (⌘-click).",
       "pathInside": "该路径没有包围任何区域：至少需要一个包含三个点的子路径。",
       "pathSegment": "该路径没有线段：至少需要两个点。",
       "slice": "请先用切片工具绘制一个切片，或选择一个切片。",

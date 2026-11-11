@@ -50,7 +50,8 @@ export type OverlayColors = {
 export type BrushMark = { radius: number }
 
 /** One anchor of a path on screen, with its handles, in document units. */
-export type AnchorChrome = { at: Point; in: Point | null; out: Point | null }
+/** An anchor as the overlay draws it: where it is, its handles, and whether it is selected. */
+export type AnchorChrome = { at: Point; in: Point | null; out: Point | null; picked: boolean }
 
 /**
  * A vector path as the overlay draws it, in document units: its curves, then — for the one the pen

@@ -22,10 +22,14 @@ import {
   type LayerStyleKind,
   type LayerStyles,
   type ShapeLayer,
+  type Subpath,
   type TextLayer,
   type Transform,
 } from './canvasState'
 import { collapseLayers, restructure } from './commandsStructure'
+import { applyTo, invert, layerMatrix, placementOf, vectorBy } from './layerSpace'
+import { outlineOf } from './shapeGeometry'
+import { contourBounds, contoursOf, mapSubpaths } from './vectorPath'
 
 /** The history id of the step that added layer `id` — what tells a caption just opened apart. */
 export const addLayerId = (id: string): string => commandId('layer:add', [id])
@@ -200,7 +204,16 @@ export function setLayerText(
   changes: Partial<
     Pick<
       TextLayer,
-      'text' | 'font' | 'size' | 'color' | 'box' | 'align' | 'lineHeight' | 'tracking' | 'along'
+      | 'text'
+      | 'font'
+      | 'size'
+      | 'color'
+      | 'intensity'
+      | 'box'
+      | 'align'
+      | 'lineHeight'
+      | 'tracking'
+      | 'along'
     >
   >,
 ): Command<CanvasState> {
@@ -258,7 +271,7 @@ export function resizeCaption(id: string, box: Size, at: Point): Command<CanvasS
 /** The paint of a shape, and how many points it has. Its own command, like a caption's words. */
 export function setLayerShape(
   id: string,
-  changes: Partial<Pick<ShapeLayer, 'sides' | 'fill' | 'stroke'>>,
+  changes: Partial<Pick<ShapeLayer, 'sides' | 'fill' | 'stroke' | 'intensity'>>,
 ): Command<CanvasState> {
   let previous: ShapeLayer | null = null
 
@@ -277,6 +290,63 @@ export function setLayerShape(
       layers: mapLayers(state.layers, layer => (layer.id === id && previous ? previous : layer)),
     }),
   }
+}
+
+/**
+ * A shape layer's outline set anchor by anchor, given in the document's pixels (`outlineOf` reads
+ * it so): written in the layer's own space — a live shape becoming a path shape, as Photoshop's
+ * does once its anchors move — and laid from its box's corner again, with room for its stroke, as
+ * a path made a shape is: an anchor pulled past that corner would fall off its surface. The
+ * layer's place takes up the shift, so nothing moves on the page. One id for a drag's steps.
+ */
+export function setShapeOutline(id: string, outline: readonly Subpath[]): Command<CanvasState> {
+  let previous: ShapeLayer | null = null
+
+  return {
+    id: `layer:outline:${id}`,
+    apply: state => ({
+      ...state,
+      layers: mapLayers(state.layers, layer => {
+        if (layer.id !== id || layer.kind !== 'shape') return layer
+        previous ??= layer
+        return outlined(state, layer, outline)
+      }),
+    }),
+    revert: state => ({
+      ...state,
+      layers: mapLayers(state.layers, layer => (layer.id === id && previous ? previous : layer)),
+    }),
+  }
+}
+
+/** `layer` with `outline` (document pixels) as its path, laid from its box's corner. */
+function outlined(state: CanvasState, layer: ShapeLayer, outline: readonly Subpath[]): ShapeLayer {
+  const back = invert(placementOf(state, layer))
+  // Crushed onto a line, the layer has no space to write the outline in.
+  if (!back) return layer
+  const local = mapSubpaths(outline, point => applyTo(back, point))
+  const bounds = contourBounds(contoursOf(local))
+  const margin = Math.max(1, layer.stroke?.width ?? 0)
+  const corner = bounds ? { x: bounds.x - margin, y: bounds.y - margin } : { x: 0, y: 0 }
+  const shift = vectorBy(layerMatrix(layer.transform, state), corner)
+  return {
+    ...layer,
+    shape: 'path',
+    from: { x: 0, y: 0 },
+    to: bounds ? { x: bounds.width + margin * 2, y: bounds.height + margin * 2 } : { x: 0, y: 0 },
+    subpaths: mapSubpaths(local, point => ({ x: point.x - corner.x, y: point.y - corner.y })),
+    transform: {
+      ...layer.transform,
+      x: layer.transform.x + shift.x,
+      y: layer.transform.y + shift.y,
+    },
+  }
+}
+
+/** A shape layer's outline in the document's pixels: what the pen edits of it (`outlineOf`). */
+export function outlineOnPage(state: CanvasState, layer: ShapeLayer): Subpath[] {
+  const placed = placementOf(state, layer)
+  return mapSubpaths(outlineOf(layer), point => applyTo(placed, point))
 }
 
 /**

@@ -565,6 +565,7 @@
       "sameSize": "Görüntü aynı boyutta kalırdı: değiştirilecek bir şey yok.",
       "path": "Önce kalemle bir yol çizin ya da bir yol seçin.",
       "subpath": "Kalem şu anda hiçbir alt yol çizmiyor.",
+      "anchors": "Select anchor points with the pen first (⌘-click).",
       "pathInside": "Yol hiçbir şeyi çevrelemiyor: en az üç noktalı bir alt yol gerekir.",
       "pathSegment": "Yolun bir kenarı yok: en az iki noktası olmalı.",
       "slice": "Önce Dilim aracıyla bir dilim çizin ya da birini seçin.",

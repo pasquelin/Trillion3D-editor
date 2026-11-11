@@ -239,8 +239,8 @@ function accented(context: OverlayContext, scene: OverlayScene, trace: () => voi
 
 /**
  * A vector path: its curves, then the segment the next press would lay, dashed; then the handles,
- * a line out to a dot, and the anchors, squares — the one under the hand filled, as Photoshop
- * marks a selected anchor.
+ * a line out to a dot, and the anchors, squares — the selected ones and the one under the hand
+ * filled, as Photoshop marks a selected anchor.
  */
 function drawPath(context: OverlayContext, scene: OverlayScene, path: PathChrome): void {
   accented(context, scene, () => {
@@ -271,7 +271,7 @@ function drawPath(context: OverlayContext, scene: OverlayScene, path: PathChrome
   })
   path.anchors.forEach((anchor, index) => {
     const at = toScreen(scene.viewport, anchor.at)
-    const lit = path.lit?.anchor === index && path.lit.end === null
+    const lit = anchor.picked || (path.lit?.anchor === index && path.lit.end === null)
     const left = Math.round(at.x - ANCHOR_HALF)
     const top = Math.round(at.y - ANCHOR_HALF)
     const side = ANCHOR_HALF * 2

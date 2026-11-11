@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CANVAS, pixelLayer, UNLOCKED, type CanvasState } from './canvasState'
 import {
   canvasGpu,
   flushMicrotasks,
   mounted,
   nextFrame,
+  SAVED,
   stacked,
 } from './canvasEngineTest-fixtures'
 import type { BuiltTexture } from './canvasEngineState-fixtures'
@@ -311,6 +312,33 @@ describe('a duplicate’s pixels', () => {
     const painted = (id: number) => canvasGpu().painted.filter(target => target === id).length
     expect(painted(before + 2)).toBe(1)
     expect(painted(before + 3)).toBe(2)
+  })
+
+  // A reopened layer is claimed before its saved pixels decode: a copy made in that window copied
+  // the blank surface with the claim, and never got the pixels.
+  it('gives a copy made while its source decodes its saved pixels those pixels once they land', async () => {
+    const { engine } = await mounted(TWO_LAYERS)
+    const decodes: ((bitmap: ImageBitmap) => void)[] = []
+    vi.stubGlobal(
+      'createImageBitmap',
+      () => new Promise<ImageBitmap>(resolve => decodes.push(resolve)),
+    )
+    const restoring = engine.restoreSnapshot({ layerId: 'ink', mask: false, data: SAVED })
+    engine.copyInto('ink', 'copy')
+    engine.apply({ ...TWO_LAYERS, layers: [...TWO_LAYERS.layers, pixelLayer('copy', 'Copy')] })
+    await nextFrame()
+    const copy = canvasGpu().textures.at(-1)
+    const painted = () => canvasGpu().painted.filter(target => target === copy?.id).length
+    const before = painted()
+
+    // `as`: the engine reads a bitmap's size and closes it, all this one has.
+    const bitmap = { width: 200, height: 100, close: () => undefined } as unknown as ImageBitmap
+    for (const resolve of decodes) resolve(bitmap)
+    await restoring
+    await flushMicrotasks()
+
+    expect(decodes).toHaveLength(2)
+    expect(painted()).toBe(before + 1)
   })
 })
 

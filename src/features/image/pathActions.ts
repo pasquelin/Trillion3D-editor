@@ -2,22 +2,40 @@ import { z } from 'zod'
 import { defined } from '@shared/guards'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import type { BrushSettings } from '@/engines/canvas/brush'
-import { addLayer, removeEntry, setEntry } from '@/engines/canvas/commands'
+import {
+  addLayer,
+  outlineOnPage,
+  removeEntry,
+  setEntry,
+  setShapeOutline,
+} from '@/engines/canvas/commands'
 import {
   DEFAULT_SHAPE_SIDES,
+  layerById,
   shapeLayer,
   TEXT_SIDES,
   type PathAnchor,
+  type ShapeLayer,
   type Subpath,
   type TextLayer,
 } from '@/engines/canvas/canvasState'
+import type { PenTarget } from '@/engines/canvas/penEdits'
 import { pathSelection, SELECTION_MODES, combineSelections } from '@/engines/canvas/selectionOps'
 import { MAX_REFINE, refineSelection } from '@/engines/canvas/selectionRefine'
 import { antiAliasedSelection } from '@/engines/canvas/wand'
 import { shapePaint } from '@/engines/canvas/shapeGeometry'
-import { contourBounds, contoursOf, mapSubpaths, regionsOf } from '@/engines/canvas/vectorPath'
+import {
+  contourBounds,
+  contoursOf,
+  mapSubpaths,
+  movedAnchors,
+  namesAnchors,
+  regionsOf,
+  withoutAnchors,
+  type AnchorRef,
+} from '@/engines/canvas/vectorPath'
 import { newId } from '@/helpers/ids'
-import { selectionOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
+import { activeOf, selectionOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { noProject } from '@/stores/project'
 import {
   BRUSH,
@@ -99,6 +117,87 @@ function subpathsOf(given: GivenSubpaths): Subpath[] {
     })),
   }))
 }
+
+/** Which anchors a call names, each by its subpath and its place in it, as image.get lists them. */
+const ANCHOR_REFS = z
+  .array(
+    z.object({
+      subpath: z.number().int().min(0).max(MAX_SUBPATHS),
+      index: z.number().int().min(0).max(MAX_ANCHORS),
+    }),
+  )
+  .min(1)
+  .max(MAX_ANCHORS)
+  .optional()
+  .describe(
+    'The anchors, each its subpath and its place in it from 0. Default: the ones the pen has selected in the picture’s tab — the anchor it just laid, those ⌘-clicked (⇧⌘ adds one)',
+  )
+
+const OUTLINE_OF = LAYER_ID.describe(
+  'A shape layer, whose outline is edited instead of a vector path — a live shape (rectangle, ellipse…) becoming a path shape',
+)
+
+/** What a call edits the anchors of: a vector path, or a shape layer's outline on the page. */
+type Aimed = { target: PenTarget; name: string; subpaths: Subpath[] }
+
+/** A shape layer whose outline a call may edit: named, a shape, its pixels and place unlocked. */
+function outlineLayer(path: string, layerId: string): ShapeLayer {
+  const layer = layerById(stackOf(path), layerId)
+  if (!layer) throw new Error(`No layer ${layerId} in ${path}`)
+  if (layer.kind !== 'shape')
+    throw new Error(`${layer.name} is not a shape layer: it has no outline`)
+  if (layer.locked.pixels || layer.locked.position)
+    throw new Error(
+      `${layer.name} is locked: unlock its pixels and its place first (image.setLayer)`,
+    )
+  return layer
+}
+
+/**
+ * What the anchors a call names are anchors of: the shape layer `layerId`, the path `pathId`; with
+ * neither, what the pen edits — the active path, else the active layer when it is a shape.
+ */
+function aimedAt(path: string, pathId: string | undefined, layerId: string | undefined): Aimed {
+  const state = stackOf(path)
+  const shapeOf = (layer: ShapeLayer): Aimed => ({
+    target: { kind: 'shape', layerId: layer.id },
+    name: layer.name,
+    subpaths: outlineOnPage(state, layer),
+  })
+  if (layerId !== undefined) return shapeOf(outlineLayer(path, layerId))
+  const active = layerById(state, state.activeLayerId)
+  const pathless =
+    pathId === undefined && !activeOf(useCanvasViews.getState(), path, 'paths', state)
+  if (pathless && active?.kind === 'shape') return shapeOf(outlineLayer(path, active.id))
+  const held = entryOf('paths', path, pathId)
+  return { target: { kind: 'path', id: held.id }, name: held.name, subpaths: held.subpaths }
+}
+
+const sameTarget = (one: PenTarget, other: PenTarget): boolean =>
+  one.kind === 'path'
+    ? other.kind === 'path' && one.id === other.id
+    : other.kind === 'shape' && one.layerId === other.layerId
+
+/** The anchors a call names, or those the pen has selected on what it aims at; each one there. */
+function anchorsOf(path: string, aimed: Aimed, given: AnchorRef[] | undefined): AnchorRef[] {
+  const picked = canvasHost(path)?.penSelection()
+  const anchors = given ?? (picked && sameTarget(picked.target, aimed.target) ? picked.anchors : [])
+  if (anchors.length === 0)
+    throw new Error(
+      `No anchor of ${aimed.name} is selected: select some with the pen (⌘-click, ⇧⌘-click to add), or name them (anchors)`,
+    )
+  if (!namesAnchors(aimed.subpaths, anchors)) {
+    const counts = aimed.subpaths.map(({ anchors: run }, at) => `${at}: ${run.length}`).join(', ')
+    throw new Error(`${aimed.name} has no such anchor: its subpaths hold ${counts || 'none'}`)
+  }
+  return anchors
+}
+
+/** `subpaths` written to what `aimed` is: the path, or the shape layer's outline. */
+const written = (path: string, aimed: Aimed, subpaths: Subpath[]) =>
+  aimed.target.kind === 'shape'
+    ? setShapeOutline(aimed.target.layerId, subpaths)
+    : setEntry('paths', { ...entryOf('paths', path, aimed.target.id), subpaths })
 
 /** A path's subpaths as runs a stroke follows, a closed one back to its start. */
 const runsOf = (subpaths: readonly Subpath[]) =>
@@ -268,6 +367,44 @@ export const PATH_ACTIONS: ActionDef[] = [
       const lay = (host: CanvasHost, brush: BrushSettings, layer: string | null) =>
         host.strokeRuns(runs, tool, brush, layer)
       return stroked(chosen, runs, given, lay, { layerId, stored: true })
+    },
+  }),
+  defineAction({
+    name: 'image.removeAnchors',
+    title: 'actions.image.removeAnchors',
+    description:
+      'Deletes anchors of a vector path (default the active one) — or, layerId given, of a shape layer’s outline; with neither and no path active, of the active shape layer — as Delete does in the picture’s tab while the pen has anchors selected: their neighbours joined, a subpath left with fewer than two anchors deleted with them. Default anchors: the ones the pen has selected there. A live shape (rectangle, ellipse…) becomes a path shape. One undo step.',
+    input: withPath({ pathId: PATH_ID, layerId: OUTLINE_OF, anchors: ANCHOR_REFS }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, pathId, layerId, anchors }) => {
+      const edit = await editing(path)
+      const aimed = aimedAt(edit.at(), pathId, layerId)
+      const left = withoutAnchors(aimed.subpaths, anchorsOf(edit.at(), aimed, anchors))
+      edit.step(() => written(edit.at(), aimed, left), `${aimed.name} did not change`)
+      return report(edit.at())
+    },
+  }),
+  defineAction({
+    name: 'image.moveAnchors',
+    title: 'actions.image.moveAnchors',
+    description:
+      'Moves anchors of a vector path (default the active one) — or, layerId given, of a shape layer’s outline; with neither and no path active, of the active shape layer — by x, y picture pixels, each with its handles, as the pen’s ⌘-drag (the direct selection) does. Default anchors: the ones the pen has selected in the picture’s tab. A live shape (rectangle, ellipse…) becomes a path shape. One undo step.',
+    input: withPath({
+      pathId: PATH_ID,
+      layerId: OUTLINE_OF,
+      anchors: ANCHOR_REFS,
+      by: POINT.describe('How far, in picture pixels'),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, pathId, layerId, anchors, by }) => {
+      const edit = await editing(path)
+      const aimed = aimedAt(edit.at(), pathId, layerId)
+      const picked = anchorsOf(edit.at(), aimed, anchors)
+      const moved = movedAnchors(aimed.subpaths, picked, by.x, by.y)
+      edit.step(() => written(edit.at(), aimed, moved), `${aimed.name} did not change`)
+      return report(edit.at())
     },
   }),
   defineAction({

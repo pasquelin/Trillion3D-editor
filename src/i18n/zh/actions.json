@@ -524,6 +524,8 @@
       "removePath": "删除图像的一条路径",
       "selectPath": "选择图像的当前路径",
       "pathToSelection": "将路径内部设为选区",
+      "removeAnchors": "Delete anchor points",
+      "moveAnchors": "Move anchor points",
       "endSubpath": "结束钢笔的子路径",
       "fillPath": "填充路径",
       "strokePath": "沿路径用画笔描边",

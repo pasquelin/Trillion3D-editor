@@ -524,6 +524,8 @@
       "removePath": "Görüntünün bir yolunu sil",
       "selectPath": "Görüntünün etkin yolunu seç",
       "pathToSelection": "Bir yolun içini seç",
+      "removeAnchors": "Delete anchor points",
+      "moveAnchors": "Move anchor points",
       "endSubpath": "Kalemin alt yolunu bitir",
       "fillPath": "Bir yolu doldur",
       "strokePath": "Fırçayı bir yol boyunca çalıştır",

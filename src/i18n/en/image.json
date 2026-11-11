@@ -565,6 +565,7 @@
       "sameSize": "The picture would keep the same size: there is nothing to change.",
       "path": "Draw a path with the pen first, or choose one.",
       "subpath": "The pen is drawing no subpath right now.",
+      "anchors": "Select anchor points with the pen first (⌘-click).",
       "pathInside": "The path encloses nothing: it needs a subpath of three points at least.",
       "pathSegment": "The path has no segment: it needs two points at least.",
       "slice": "Draw a slice with the Slice tool first, or choose one.",

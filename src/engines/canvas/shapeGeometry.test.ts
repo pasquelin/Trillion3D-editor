@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   MAX_SIDES,
   MIN_SIDES,
+  outlineOf,
   paintShape,
   shapeBounds,
   shapeGeometry,
@@ -11,7 +12,8 @@ import {
   shapePaint,
   type ShapePath,
 } from './shapeGeometry'
-import { SHAPE_KINDS } from './canvasState'
+import { SHAPE_KINDS, shapeLayer, type DrawnShape } from './canvasState'
+import { contourBounds, contoursOf } from './vectorPath'
 
 const FREE = { sides: 5, constrain: false }
 const HELD = { sides: 5, constrain: true }
@@ -208,5 +210,43 @@ describe('tracing a shape', () => {
     paintShape(path, { kind: 'line', from: { x: 0, y: 0 }, to: { x: 10, y: 10 } })
 
     expect(calls).toEqual(['move 0 0', 'line 10 10'])
+  })
+})
+
+describe('a shape’s outline as a path', () => {
+  const drawn = (shape: DrawnShape['shape'], to = { x: 40, y: 20 }): DrawnShape => ({
+    shape,
+    from: { x: 0, y: 0 },
+    to,
+    sides: 5,
+    fill: 0,
+    stroke: null,
+  })
+  const outline = (shape: DrawnShape['shape'], to?: { x: number; y: number }) =>
+    outlineOf(shapeLayer('s', 'Shape', { x: 0, y: 0 }, drawn(shape, to)))
+
+  it('takes a rectangle’s four corners, closed, and a line’s two ends, open', () => {
+    const [box] = outline('rectangle')
+    expect(box?.closed).toBe(true)
+    expect(box?.anchors.map(({ x, y }) => [x, y])).toEqual([
+      [0, 0],
+      [40, 0],
+      [40, 20],
+      [0, 20],
+    ])
+    expect(outline('line').map(({ anchors, closed }) => [anchors.length, closed])).toEqual([
+      [2, false],
+    ])
+    expect(outline('arrow').map(({ anchors }) => anchors.length)).toEqual([2, 3])
+  })
+
+  // Four smooth quarters, as Photoshop makes a live ellipse a path: no polyline of 48 corners.
+  it('takes an ellipse as four smooth anchors that trace its curve', () => {
+    const [ring] = outline('ellipse')
+    expect(ring?.anchors).toHaveLength(4)
+    expect(ring?.anchors.every(anchor => anchor.smooth)).toBe(true)
+    const bounds = contourBounds(contoursOf(ring ? [ring] : []))
+    expect(bounds?.width).toBeCloseTo(40, 1)
+    expect(bounds?.height).toBeCloseTo(20, 1)
   })
 })

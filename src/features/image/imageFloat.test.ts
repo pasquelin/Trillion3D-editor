@@ -297,6 +297,45 @@ describe('the view of a float picture', () => {
   })
 })
 
+describe('light past white on a float picture', () => {
+  it('gives a caption and a shape an intensity, in stops, one undo step each', async () => {
+    await opened(SKY)
+
+    // `as`: what both actions hand back, their new layer's id first.
+    const { layerId: caption } = (await act('image.addText', {
+      path: SKY,
+      text: 'Sun',
+      x: 0,
+      y: 0,
+      intensity: 3,
+    })) as { layerId: string }
+    // `as`: as above.
+    const { layerId: shape } = (await act('image.addShape', {
+      path: SKY,
+      shape: 'rectangle',
+      from: { x: 0, y: 0 },
+      to: { x: 2, y: 2 },
+      intensity: 1,
+    })) as { layerId: string }
+    await act('image.setShape', { path: SKY, layerId: shape, intensity: 2 })
+
+    const layers = canvasEntryOf(SKY)?.state.layers ?? []
+    const intensity = (id: string) => layers.find(layer => layer.id === id)
+    expect([intensity(caption), intensity(shape)]).toMatchObject([
+      { intensity: 3 },
+      { intensity: 2 },
+    ])
+  })
+
+  it('is refused on a picture of bytes, whose white is the most light it holds', async () => {
+    await opened(WALL)
+
+    const sun = { path: WALL, text: 'Sun', x: 0, y: 0, intensity: 1 }
+    expect(await refused('image.addText', sun)).toMatch(/holds bytes.*intensity/)
+    expect(await act('image.addText', { ...sun, intensity: 0 })).toMatchObject({ unsaved: true })
+  })
+})
+
 describe('the eyedropper on a float picture', () => {
   it('answers the light it took, past 1, beside the swatch cut at white', async () => {
     await opened(SKY)

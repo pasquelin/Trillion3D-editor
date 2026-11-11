@@ -524,6 +524,8 @@
       "removePath": "画像のパスを削除",
       "selectPath": "画像のアクティブなパスを選ぶ",
       "pathToSelection": "パスの内側を選択",
+      "removeAnchors": "Delete anchor points",
+      "moveAnchors": "Move anchor points",
       "endSubpath": "ペンのサブパスを終了",
       "fillPath": "パスを塗りつぶす",
       "strokePath": "パスに沿ってブラシを走らせる",

@@ -20,8 +20,14 @@ import {
   VIEW_1_1,
 } from './canvasEngineTest-fixtures'
 // After the fixtures, which double Pixi before the passes pull it in.
-import { layerAdjustment, pixelLayer, type CanvasState } from './canvasState'
-import { linearOf } from './canvasEngineSupport1'
+import {
+  layerAdjustment,
+  pixelLayer,
+  shapeLayer,
+  textLayer,
+  type CanvasState,
+  type Layer,
+} from './canvasState'
 import type { Subpath } from './canvasLayers'
 import { contoursOf, cornerAt } from './vectorPath'
 import { LINEARIZING } from './inkFilter'
@@ -68,6 +74,18 @@ const inksSince = (from: number): Record<string, unknown>[] =>
     const ink = pass.resources.inkUniforms?.uniforms
     return ink ? [ink] : []
   })
+
+/** The light laid by the ink passes hung on what each render since `from` was handed, it included. */
+const inksHungSince = (from: number): Record<string, unknown>[] =>
+  gpu.passes
+    .slice(from)
+    .flatMap(pass => [pass.container, ...pass.children])
+    .flatMap(node => node.filters)
+    .flatMap(filter => {
+      // `as`: the double's filters are the plain objects `Filter.from` built.
+      const ink = (filter as Pass).resources.inkUniforms?.uniforms
+      return ink ? [ink] : []
+    })
 
 /** Whether a picture laid since sprite `from` was laid as linear light (`linearPass`). */
 const linearizedSince = (from: number): boolean =>
@@ -190,7 +208,6 @@ describe('a float picture', () => {
       .flatMap(node => [node, ...node.inner])
     // The coverage drawn white, its light laid by the ink pass hung on it.
     expect(drawn.map(node => node.tint)).not.toContain(0x0a0a0a)
-    expect(drawn.map(node => node.tint)).not.toContain(linearOf(0x0a0a0a))
     // sRGB 10 is linear 0.003035 — not a byte's 1/255.
     expect(inksSince(from)[0]?.uFrom).toEqual([
       0.003035269835488375, 0.003035269835488375, 0.003035269835488375,
@@ -225,6 +242,71 @@ describe('a float picture', () => {
     expect(engine.fillPath(null, contoursOf([square(4)]), 0xff0000)).toBeNull()
 
     expect(inksSince(from).map(ink => ink.uFrom)).toEqual([[1, 0, 0]])
+  })
+
+  // Drawn in a byte a channel, as Pixi carries a fill, a dark caption banded and none went past 1.
+  it('draws a caption in its light, in floats, shining past white by its intensity', async () => {
+    const at = { x: 0, y: 0 }
+    const dark: Layer = { ...textLayer('dark', 'Sun', at), color: 0x0a0a0a }
+    const bright: Layer = { ...textLayer('bright', 'Sun', at), color: 0xffffff, intensity: 2 }
+    const { engine } = await mounted({
+      ...floating(),
+      layers: [pixelLayer('sky', 'Sky'), dark, bright],
+    })
+
+    const dim = 0.003035269835488375
+    // Each drawn again once its face is registered, in the same light.
+    expect(inksHungSince(0).map(ink => ink.uFrom)).toEqual([
+      [dim, dim, dim],
+      [4, 4, 4],
+      [dim, dim, dim],
+      [4, 4, 4],
+    ])
+
+    // Its intensity alone changed, it is drawn again.
+    const from = gpu.passes.length
+    engine.apply({ ...floating(), layers: [pixelLayer('sky', 'Sky'), { ...bright, intensity: 3 }] })
+    expect(inksHungSince(from).map(ink => ink.uFrom)).toContainEqual([8, 8, 8])
+  })
+
+  it('fills and strokes a shape each in its own light, in floats, past white by its intensity', async () => {
+    const shape = shapeLayer(
+      'sun',
+      'Sun',
+      { x: 0, y: 0 },
+      {
+        shape: 'rectangle',
+        from: { x: 0, y: 0 },
+        to: { x: 4, y: 4 },
+        sides: 5,
+        fill: 0xff0000,
+        stroke: { color: 0x0000ff, width: 1 },
+      },
+    )
+    const lit = (intensity: number): CanvasState => ({
+      ...floating(),
+      layers: [pixelLayer('sky', 'Sky'), { ...shape, intensity }],
+    })
+    const { engine } = await mounted(lit(1))
+    expect(inksHungSince(0).map(ink => ink.uFrom)).toEqual([
+      [2, 0, 0],
+      [0, 0, 2],
+    ])
+
+    // Its intensity alone changed, it is drawn again.
+    const from = gpu.passes.length
+    engine.apply(lit(2))
+    expect(inksHungSince(from).map(ink => ink.uFrom)).toEqual([
+      [4, 0, 0],
+      [0, 0, 4],
+    ])
+  })
+
+  it('draws a caption on a picture of bytes in its colour, no light past white', async () => {
+    const caption: Layer = { ...textLayer('words', 'Sun', { x: 0, y: 0 }), intensity: 2 }
+    await mounted({ ...floating(), depth: undefined, layers: [pixelLayer('sky', 'Sky'), caption] })
+
+    expect(inksHungSince(0)).toEqual([])
   })
 
   // Its sRGB bytes poured as they are would show washed out.

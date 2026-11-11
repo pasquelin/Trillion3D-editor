@@ -13,6 +13,7 @@ import {
   nextFrame,
   overlayRecorder,
   padlocked,
+  photographsOf,
   piledInto,
   press,
   readsAndWrites,
@@ -129,17 +130,19 @@ describe('the clone stamp', () => {
       pass.container.blendMode,
       ...pass.drawn.map(node => node.blendMode),
     ])
-    // The source read in place of what was there and cut to the dabs' footprint, in one pass; then
-    // the copy laid back, cut to the coverage — each held, as Pixi lays the node it is handed in
-    // `normal`. Nothing cleared: the read lies inside the surface.
+    // The source read in place of what was there — the press's photographs over it, none yet —
+    // and cut to the dabs' footprint, in one pass; then the copy laid back, cut to the coverage —
+    // each held, as Pixi lays the node it is handed in `normal`. Nothing cleared: the read lies
+    // inside the surface.
     expect(blends).toEqual([
-      ['normal', REPLACING, CUT_TO_SOURCE],
+      ['normal', REPLACING, 'normal', CUT_TO_SOURCE],
       ['normal', REPLACING, CUT_TO_SOURCE],
     ])
     expect(into.some(pass => pass.clear)).toBe(false)
     const [footprint] = footprintsDrawn()
     const [taken] = copiesTaken()
-    expect(into[0]?.drawn[1]?.shows).toBe(footprint?.target)
+    expect(into[0]?.drawn[1]?.inner).toHaveLength(0)
+    expect(into[0]?.drawn[2]?.shows).toBe(footprint?.target)
     expect(taken?.drawn.map(node => node.shows)).toEqual([footprint?.target, read?.into])
     // The copy laid back is the copy's own tile; what the stroke lays shows it, cut, in `normal`.
     expect(into[1]?.drawn[0]?.shows).toBe(taken?.target)
@@ -176,9 +179,10 @@ describe('the clone stamp', () => {
     ])
   })
 
-  // Photoshop's clone stamp reads the layer as it is at each dab: what it has just laid, it can
-  // clone again. A copy taken at the press would hand back the picture from before the stroke.
-  it('reads its source afresh at each dab, after what the dabs before it wrote', async () => {
+  // Read live, a stroke running over its own source cloned what it had just laid, and repeated it
+  // every offset along the way. As GIMP's, it reads the picture as the stroke found it: the undo's
+  // photographs of the tiles it wrote, laid over the read — no copy of the surface.
+  it('reads its source as the press found it: a stroke over its own source does not repeat', async () => {
     const { host } = await mounted(DEFAULT_CANVAS, 'clone')
     sourceFrom(host, 100, 100)
     const textures = texturesFromHere()
@@ -188,10 +192,21 @@ describe('the clone stamp', () => {
     drag(host, 200, 100)
     release(200, 100)
 
-    // Twenty pixels behind each move's box: the second and third read what the first and second
+    // Twenty pixels behind each move's box: the second and third read where the first and second
     // laid. The press's box starts at 104; the move's dabs from 126, then from 162.
-    expect(regionsRead(0).map(read => read.x)).toEqual([84, 90, 126])
+    const reads = regionsRead(0)
+    expect(reads.map(read => read.x)).toEqual([84, 90, 126])
     expect(readsAndWrites()).toEqual(['read', 'write', 'read', 'write', 'read', 'write'])
+    // The press found nothing written; then the tile the stroke wrote, as it was before, laid
+    // where it lies against the read.
+    const pressed = canvasGpu()
+      .passes.filter(pass => pass.drawn.length === 3 && pass.drawn[2]?.blendMode === CUT_TO_SOURCE)
+      .map(pass => pass.drawn[1]?.inner ?? [])
+    expect(pressed.map(layer => layer.length)).toEqual([0, 1, 1])
+    const [shown] = pressed[1] ?? []
+    expect(photographsOf(0).has(shown?.shows ?? -1)).toBe(true)
+    expect(pressed[2]?.[0]?.shows).toBe(shown?.shows)
+    expect(pressed[2]?.[0]).toMatchObject({ x: -(reads[2]?.x ?? 0), y: -(reads[2]?.y ?? 0) })
     expect(noWholeCopy(textures)).toBe(true)
   })
 

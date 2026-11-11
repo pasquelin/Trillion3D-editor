@@ -7,7 +7,9 @@ import {
   Text,
   TextStyle,
 } from 'pixi.js'
+import { colourOf, linearRgbOf } from '@shared/domain/color'
 import { familyStack } from './canvasFonts'
+import { inkPass } from './inkFilter'
 import type { LayerStyler } from './layerStyler'
 import {
   adjustmentsOf,
@@ -26,7 +28,7 @@ import { hasStyles } from './layerStyles'
 import { fillRegions, paintShape } from './shapeGeometry'
 import { contourBounds, lettersAlong, type Placement } from './vectorPath'
 import type { Size } from '../core/geometry'
-import { BLEND_BY_MODE, alignedIn, inkOn, shapeOf, drawingKey } from './canvasEngineSupport1'
+import { BLEND_BY_MODE, alignedIn, shapeOf, drawingKey } from './canvasEngineSupport1'
 import { compose, invert, levelOf, shiftBy, surfaceTransform, type Affine } from './layerSpace'
 import type { LayerSurface } from './canvasEngineSupport1'
 import { matrixOf } from './CanvasDocument'
@@ -297,7 +299,7 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
       style: {
         fontFamily: familyStack(layer.font),
         fontSize: layer.size,
-        fill: this.lightOf(layer.color),
+        fill: this.inkOf(layer.color),
         align: layer.align,
         // A POINT caption never wraps: its line grows, and only a typed return breaks it.
         wordWrap: box !== null,
@@ -317,6 +319,7 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     if (spills) this.overflowing.add(layer.id)
     else this.overflowing.delete(layer.id)
 
+    this.lightUp(text, layer.color, layer.intensity)
     const container = box ? this.boxed(text, box) : text
     renderer.render({ container, target: surface.texture, clear: true })
     if (container !== text) {
@@ -325,7 +328,7 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
       container.removeChild(text)
       container.destroy({ children: true })
     }
-    text.destroy()
+    dropInked(text)
     this.wrote(layer.id)
     this.contents.set(layer.id, words)
     this.render()
@@ -345,7 +348,7 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     const style = new TextStyle({
       fontFamily: familyStack(layer.font),
       fontSize: layer.size,
-      fill: this.lightOf(layer.color),
+      fill: this.inkOf(layer.color),
       letterSpacing: (layer.tracking / 1000) * layer.size,
     })
     const letters = [...layer.text.replace(/\s*\n\s*/g, ' ')]
@@ -383,8 +386,9 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
       glyph.rotation = placed.angle
       holder.addChild(glyph)
     })
+    this.lightUp(holder, layer.color, layer.intensity)
     renderer.render({ container: holder, target: surface.texture, clear: true })
-    holder.destroy({ children: true })
+    dropInked(holder)
     this.wrote(layer.id)
     // What the caption covers stands for its box: what the text tool hits, the move tool frames.
     const covered = contourBounds([{ points: corners, closed: false }])
@@ -396,38 +400,64 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
   /**
    * The shape, drawn into the layer's own texture at the layer's origin. `clear: true`, so
    * recolouring one replaces it rather than laying the new paint over the old. A path's inside is
-   * filled region by region, holes cut out (`fillRegions`), before its outline is traced for the
-   * stroke.
+   * filled region by region, holes cut out (`fillRegions`), then its outline traced for the
+   * stroke — the two drawn apart, each laid in its own light on a float picture (`lightUp`).
    */
   protected drawShape(surface: LayerSurface, layer: ShapeLayer): void {
     const renderer = this.app?.renderer
     if (!renderer) return
 
-    const drawing = new Graphics()
+    const sheet = new Container()
     const shape = shapeOf(layer)
-    if (shape.kind === 'path') {
-      if (layer.fill !== null) fillRegions(drawing, shape.contours, this.lightOf(layer.fill))
-      if (layer.stroke) paintShape(drawing, shape)
-    } else {
-      paintShape(drawing, shape)
-      if (layer.fill !== null) drawing.fill({ color: this.lightOf(layer.fill) })
+    if (layer.fill !== null) {
+      const inside = new Graphics()
+      const color = this.inkOf(layer.fill)
+      if (shape.kind === 'path') fillRegions(inside, shape.contours, color)
+      else {
+        paintShape(inside, shape)
+        inside.fill({ color })
+      }
+      this.lightUp(inside, layer.fill, layer.intensity)
+      sheet.addChild(inside)
     }
     if (layer.stroke) {
-      drawing.stroke({ color: this.lightOf(layer.stroke.color), width: layer.stroke.width })
+      const outline = new Graphics()
+      paintShape(outline, shape)
+      outline.stroke({ color: this.inkOf(layer.stroke.color), width: layer.stroke.width })
+      this.lightUp(outline, layer.stroke.color, layer.intensity)
+      sheet.addChild(outline)
     }
 
-    renderer.render({ container: drawing, target: surface.texture, clear: true })
-    drawing.destroy()
+    renderer.render({ container: sheet, target: surface.texture, clear: true })
+    dropInked(sheet)
     this.wrote(layer.id)
     this.render()
   }
 
   /**
-   * A caption's or a shape's colour as its surface holds it: as it is, or in linear light on a
-   * float picture, which then shows it as its swatch (`linearOf`).
+   * What a caption or a shape is drawn in: its colour on a picture of bytes; white on a float
+   * picture's, a coverage its light is laid on in floats (`lightUp`) — a byte a channel, as Pixi
+   * carries a fill, banded the dark and stopped at white.
    */
-  private lightOf(color: number): number {
-    return inkOn('pixels', color, this.linear)
+  private inkOf(color: number): number {
+    return this.linear ? WHITE : color
+  }
+
+  /**
+   * On a float picture, the pass laying `color`'s light, times 2^`intensity` (`Intensity`), over
+   * what `node` draws in white (`inkOf`): a caption or a shape can shine past white there, as the
+   * stroke, the fill and the gradient lay their ink (`inkPass`). Let go of with the node
+   * (`dropInked`).
+   */
+  private lightUp(node: Container, color: number, intensity = 0): void {
+    if (!this.linear) return
+    const stops = 2 ** intensity
+    node.filters = [
+      inkPass(
+        linearRgbOf(colourOf(color)).map(value => value * stops),
+        'normal',
+      ),
+    ]
   }
 
   /**
@@ -463,4 +493,10 @@ function letterCorners(
     [half, descent],
     [-half, descent],
   ].map(([x = 0, y = 0]) => ({ x: placed.x + x * cos - y * sin, y: placed.y + x * sin + y * cos }))
+}
+
+/** A node drawn once, let go of with its children and the ink passes hung on them (`lightUp`). */
+function dropInked(node: Container): void {
+  for (const one of [node, ...node.children]) for (const pass of one.filters ?? []) pass.destroy()
+  node.destroy({ children: true })
 }

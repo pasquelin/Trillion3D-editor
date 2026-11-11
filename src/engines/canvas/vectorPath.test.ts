@@ -9,6 +9,8 @@ import {
   insidePolygon,
   lettersAlong,
   mapSubpaths,
+  movedAnchors,
+  namesAnchors,
   nearestAlong,
   contourBounds,
   pulled,
@@ -17,6 +19,7 @@ import {
   splitAt,
   withHandle,
   withoutAnchor,
+  withoutAnchors,
 } from './vectorPath'
 
 /** A run of corners, open unless said. */
@@ -134,6 +137,59 @@ describe('what a press near a path takes hold of', () => {
 
   it('leaves the handles out when they are not on screen', () => {
     expect(hitPath(path, { x: 19, y: 0 }, 4, false)?.kind).toBe('segment')
+  })
+})
+
+describe('the selected anchors, deleted and moved', () => {
+  const square = corners(
+    [
+      [0, 0],
+      [10, 0],
+      [10, 10],
+      [0, 10],
+    ],
+    true,
+  )
+  const tail = corners([
+    [20, 0],
+    [30, 0],
+  ])
+
+  // Delete in Photoshop: the neighbours joined, a subpath with no segment left gone with them.
+  it('takes them out, a subpath left with fewer than two anchors going', () => {
+    const left = withoutAnchors(
+      [square, tail],
+      [
+        { subpath: 0, index: 1 },
+        { subpath: 0, index: 2 },
+        { subpath: 1, index: 0 },
+      ],
+    )
+    expect(left).toEqual([
+      corners(
+        [
+          [0, 0],
+          [0, 10],
+        ],
+        true,
+      ),
+    ])
+    expect(withoutAnchors([square], [])).toEqual([square])
+  })
+
+  it('moves them with their handles, and nothing else', () => {
+    const moved = movedAnchors([square, tail], [{ subpath: 1, index: 1 }], 5, -5)
+    expect(moved[0]).toBe(square)
+    expect(moved[1]?.anchors.map(({ x, y }) => [x, y])).toEqual([
+      [20, 0],
+      [35, -5],
+    ])
+  })
+
+  it('says whether each names an anchor there is', () => {
+    expect(namesAnchors([square], [{ subpath: 0, index: 3 }])).toBe(true)
+    expect(namesAnchors([square], [{ subpath: 0, index: 4 }])).toBe(false)
+    expect(namesAnchors([square], [{ subpath: 1, index: 0 }])).toBe(false)
   })
 })
 

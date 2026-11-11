@@ -524,6 +524,8 @@
       "removePath": "Xóa một đường dẫn của hình ảnh",
       "selectPath": "Chọn đường dẫn đang hoạt động của hình ảnh",
       "pathToSelection": "Chọn phần bên trong của một đường dẫn",
+      "removeAnchors": "Delete anchor points",
+      "moveAnchors": "Move anchor points",
       "endSubpath": "Kết thúc đường con của bút",
       "fillPath": "Điền một đường dẫn",
       "strokePath": "Chạy cọ dọc theo một đường dẫn",
