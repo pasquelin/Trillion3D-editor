@@ -1369,17 +1369,18 @@ moteur décale les pixels du masque d'autant dans l'autre sens (`MaskShiftPort`,
 le posent à l'écart dont la place a bougé depuis que le geste l'a trouvé (`maskOffsetOf`), depuis
 la copie que l'entrée en garde, prise au premier décalage (`keptBy`, au nom de l'entrée ; un
 `gesture` par glissement, dont l'entrée fusionnée possède la copie ; chaque décalage un pas du
-budget de la carte, que `maskShifter` ouvre) : l'annulation la repose telle quelle, pixels poussés
+budget de la carte, que `shiftMask` ouvre) : l'annulation la repose telle quelle, pixels poussés
 au-delà du bord opposé compris, un rendu par mouvement et aucune texture de plus. Copie perdue
 au-delà du budget, le masque est décalé depuis là où il est, jamais gardé de nouveau une fois
 décalé ; l'historique ne peut le dire sans empêcher les pas d'un glissement de fusionner. Ce qu'on
 demande à un masque dont les pixels ne sont pas arrivés — son remplissage, son décalage, les
 mouvements d'un glissement n'en faisant qu'un — attend qu'ils arrivent et que la scène soit
-réconciliée, dans l'ordre demandé (`afterPixels`), et part avec le masque qui quitte la pile. La
-bande qui entre est blanche, comme naît un masque ; un coin rentré pousserait hors de la surface
-les pixels du masque sous la forme, et un coin fractionnaire les rééchantillonnerait tous. Elle
-garde les points sélectionnés (`penPicked`, avec le nombre de points de chaque sous-tracé : un
-tracé changé sous eux par une annulation n'en a plus) ; Suppr les supprime
+réconciliée, dans l'ordre demandé (`afterPixels`) — sa copie pesée à la place du pas qui l'a
+demandée —, et part avec le masque qui quitte la pile. La bande qui entre est blanche, comme naît
+un masque ; un coin rentré pousserait hors de la surface les pixels du masque sous la forme, et un
+coin fractionnaire les rééchantillonnerait tous. Elle garde les points sélectionnés (`penPicked`,
+avec le nombre de points de chaque sous-tracé : un tracé changé sous eux par une annulation n'en a
+plus) ; Suppr les supprime
 (`deletionOf` dans `imageKeys.ts`, `image.removeAnchors`, `withoutAnchors`), ⌘ les déplace
 (`image.moveAnchors`, `movedAnchors`). Échap termine le sous-tracé en cours à son tour
 (`image.endSubpath`, `endPenPath`), après un filtre en attente et avant le recadrage et la
