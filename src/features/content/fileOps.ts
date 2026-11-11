@@ -26,7 +26,9 @@ import { exportedFaces } from '@shared/domain/skybox'
 import {
   basename,
   dirname,
+  isGone,
   joinPath,
+  listLevel,
   normalizePath,
   type FileEntry,
   type FileSystem,
@@ -170,28 +172,15 @@ async function compileIn(fs: FileSystem, folder: string): Promise<Compile | null
   return manifest && { manifest, source: await compiledSourceIn(fs, folder) }
 }
 
-/** What a walk reads of a folder gone under it. */
+/** A folder's compile asked as the folder went: it is left out, as a folder gone from a listing. */
 const GONE = Symbol('gone')
 
-/**
- * What `read` finds in `folder`, or `GONE` once the folder went while a walk read it — a move or a
- * delete under way, whose last step takes the old folder: left out of that walk rather than failing
- * it, as `list` leaves out a file gone between its listing and its read. The change that took it
- * has the walk read again. A folder still there throws as it did.
- */
-async function unlessGone<T>(
-  fs: FileSystem,
-  folder: string,
-  read: () => Promise<T>,
-): Promise<T | typeof GONE> {
-  try {
-    return await read()
-  } catch (error) {
-    const there = await fs.stat(folder).catch(() => null)
-    if (there?.kind === 'folder') throw error
-    return GONE
-  }
-}
+/** `compileIn`, or `GONE` once the folder went while it was read (`isGone`). */
+const compileUnlessGone = (fs: FileSystem, folder: string): Promise<Compile | null | typeof GONE> =>
+  compileIn(fs, folder).catch((error: unknown) => {
+    if (isGone(error)) return GONE
+    throw error
+  })
 
 /** A compiled model's folder, as the one asset it is: named by its folder, dated by its manifest. */
 const modelEntry = (folder: FileEntry, { manifest, source }: Compile): ListedEntry => ({
@@ -246,31 +235,28 @@ export async function listEntries(
   // for a model once its own entries are read, the compiler's `native/` among them, rather than
   // by a lookup of `native/` in every folder, refused in all but the models.
   let level: { path: string; at: number }[] = [{ path: root, at: -1 }]
-  while (level.length) {
-    // The folder asked for is listed or fails: only what the walk found under it may have gone.
-    const children = await Promise.all(
-      level.map(folder =>
-        folder.at < 0
-          ? fs.list(folder.path)
-          : unlessGone(fs, folder.path, () => fs.list(folder.path)),
-      ),
+  // The folder asked for is listed or fails: only what the walk found under it may have gone.
+  for (let found = false; level.length; found = true) {
+    const children = await listLevel(
+      fs,
+      level.map(folder => folder.path),
+      found,
     )
     const manifests = await Promise.all(
-      level.map((folder, index) => {
-        const found = children[index]
-        return groupModels && folder.at >= 0 && found !== GONE && found?.some(isNativeFolder)
-          ? unlessGone(fs, folder.path, () => compileIn(fs, folder.path))
-          : null
-      }),
+      level.map((folder, index) =>
+        groupModels && found && children[index]?.some(isNativeFolder)
+          ? compileUnlessGone(fs, folder.path)
+          : null,
+      ),
     )
     const next: typeof level = []
     level.forEach((folder, index) => {
-      const found = children[index]
+      const inside = children[index]
       const manifest = manifests[index]
-      if (found === GONE || manifest === GONE) return void gone.add(folder.at)
+      if (!inside || manifest === GONE) return void gone.add(folder.at)
       const own = out[folder.at]
       if (manifest && own) return void (out[folder.at] = modelEntry(own, manifest))
-      for (const entry of (found ?? []).filter(shown)) {
+      for (const entry of inside.filter(shown)) {
         out.push(listed(entry))
         if (entry.kind === 'folder') next.push({ path: entry.path, at: out.length - 1 })
       }

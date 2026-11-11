@@ -14,7 +14,8 @@
       "exportAnyway": "Exportar sem salvar",
       "again": "Já salvos durante esta exportação, receberam novas alterações enquanto eram gravados: {{files}}.",
       "againBeside": "Salvar tudo gravará mais um novo arquivo ao lado destes, mantendo o que já foi gravado: {{files}}.",
-      "beside": "Estes arquivos não são regravados no seu formato ({{files}}) — um som comprimido, uma imagem que não é PNG: as edições delas vão para um novo arquivo ao lado de cada um (um WAV, um PNG), e o jogo exportado continua usando o original."
+      "beside": "Estes arquivos não são regravados no seu formato ({{files}}) — um som comprimido, uma imagem que não é PNG: as edições delas vão para um novo arquivo ao lado de cada um (um WAV, um PNG), e o jogo exportado continua usando o original.",
+      "besideReduced": "Estas imagens foram abertas reduzidas ({{files}}): as edições delas vão para uma nova imagem ao lado de cada uma, no tamanho reduzido, e o jogo exportado continua usando o original em tamanho completo."
     },
     "player": {
       "loading": "Carregando…",

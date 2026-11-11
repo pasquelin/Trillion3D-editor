@@ -1,3 +1,5 @@
+import { useMemo, useState } from 'react'
+
 export type ParentNode = { id: string; parentId: string | null }
 
 /**
@@ -51,4 +53,36 @@ export function matchesAndAncestors<T extends ParentNode>(
       above.add(up)
   }
   return { matched, above }
+}
+
+/** No branch folded by hand during a search. */
+const NONE_SHUT: ReadonlySet<string> = new Set()
+
+/**
+ * The branches a tree shows open: those open by hand (`expanded`) and, while the search `term`
+ * stands, those above a match (`opened`, `matchesAndAncestors`'s `above`) — a match inside a folded
+ * branch is seen, as a pro editor's outliner shows it, its fold left as it is once the search is
+ * cleared. A branch the search opened folds by hand in the view alone, for as long as that search
+ * stands: `toggleOpened` answers whether it took the click, one it leaves being the tree's own
+ * fold. The Outliner's, the Layers panel's.
+ */
+export function useSearchFolds(
+  term: string,
+  opened: ReadonlySet<string> | null,
+  expanded: ReadonlySet<string>,
+): { expandedIds: ReadonlySet<string>; toggleOpened: (id: string) => boolean } {
+  const [searchShut, setSearchShut] = useState({ term: '', ids: NONE_SHUT })
+  const shut = searchShut.term === term ? searchShut.ids : NONE_SHUT
+  const expandedIds = useMemo(
+    () => (opened ? new Set([...expanded, ...opened].filter(id => !shut.has(id))) : expanded),
+    [expanded, opened, shut],
+  )
+  const toggleOpened = (id: string): boolean => {
+    if (!opened?.has(id)) return false
+    const ids = new Set(shut)
+    if (!ids.delete(id)) ids.add(id)
+    setSearchShut({ term, ids })
+    return true
+  }
+  return { expandedIds, toggleOpened }
 }

@@ -27,18 +27,13 @@ import {
   recordImageActions,
   resetPictures,
   showPicture,
+  tips,
 } from './imagePanels-fixtures'
 import { ImageDetails } from './ImageDetails'
 
 /** The Details face of a picture: its size, then its armed layer. Expected texts are French. */
 
 const t = (key: string) => i18n.t(key)
-
-/** What every tooltip drawn says: a row's sentence sits on its name, not on its control. */
-const tips = () =>
-  [...document.querySelectorAll('[data-tooltip-content]')].map(one =>
-    one.getAttribute('data-tooltip-content'),
-  )
 
 const background = pixelLayer('bg', 'Fond', WHITE)
 const paint = pixelLayer('paint', 'Peinture')
@@ -85,8 +80,7 @@ beforeEach(resetPictures)
 // Each channel a reading of its own: in Arabic its letter, its number and the dot ran into one another.
 describe('the light the eyedropper took', () => {
   it('reads each channel isolated, joined by a dot', () => {
-    holdCanvas(PICTURE, { ...DEFAULT_CANVAS, layers: [background], depth: 'float' }, [])
-    markCanvasReady(canvasEntryOf(PICTURE)?.generation ?? 0)
+    showPicture([background], null, { depth: 'float' })
     act(() => useCanvasViews.getState().setPickedLight(PICTURE, [1.5, 0.25, 0]))
     render(<ImageDetails path={PICTURE} />)
 

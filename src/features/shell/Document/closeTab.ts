@@ -80,7 +80,7 @@ export async function saveDocument(
       return { saved: true, path: held }
     }
     // A save of its own writes edits only: a clean sound would be copied beside itself.
-    if (io.save && io.isDirty?.(path)) await io.save(path, source)
+    if (io.save && io.dirty?.is(path)) await io.save(path, source)
     return { saved: true, path }
   } catch (thrown) {
     const { error, toPerson } = refusalOf(thrown)
@@ -142,7 +142,7 @@ export const discardDocument = (kind: DocumentKind, path: string): void =>
 
 /** Whether a document holds work its file lacks, as its kind tells: what a close asks about. */
 export const holdsUnsavedWork = ({ kind, path }: HeldDocument): boolean =>
-  DOCUMENT_KIND_SPECS[kind].isDirty?.(path) === true
+  DOCUMENT_KIND_SPECS[kind].dirty?.is(path) === true
 
 /** What is done with a tab's unsaved work when it was said beforehand rather than asked. */
 export type SaidChoice = Exclude<CloseChoice, 'cancel'>

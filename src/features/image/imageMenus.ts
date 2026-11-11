@@ -124,12 +124,13 @@ export function refusalAt(
   return refused && refusalTip(refused)
 }
 
-/** What Delete takes: the selected layers, or the style or the adjustment picked under one. */
+/** What the bin takes: the selected layers, or the style or the adjustment picked under one. */
 export type Removal = Extract<PictureOperationId, 'remove' | 'removeStyle' | 'removeAdjustment'>
 
 /**
- * What Delete and the Layers panel's bin take on the picture at `path`: the style or adjustment
- * picked in the panel while one is, else the selected layers.
+ * What the Layers panel's bin takes on the picture at `path` — and Delete, while the pen has no
+ * anchor selected (`imageKeys.ts`): the style or adjustment picked in the panel while one is, else
+ * the selected layers.
  */
 export function removalOf(path: string): Removal {
   const state = canvasEntryOf(path)?.state

@@ -19,7 +19,7 @@ import type { FileSystem } from '@/vfs/types'
 import { IMAGE_ACTIONS } from './actions'
 import { fakeCanvasHost, picture, type HostCalls } from './canvasHost-fixtures'
 import { holdCanvasHost } from './canvasHosts'
-import { ensurePicture, savePicture, savesBeside } from './imageFiles'
+import { besideReason, ensurePicture, savePicture } from './imageFiles'
 import { refusalAt } from './imageMenus'
 import { refusalWords } from './layerRules'
 
@@ -185,7 +185,7 @@ describe('saving a float picture', () => {
 
     const saved = await savePicture(SKY)
 
-    expect(savesBeside(SKY)).toBe(false)
+    expect(besideReason(SKY)).toBeNull()
     expect(saved).toEqual({ path: SKY, png: SKY, layers: null })
     expect(calls.filter(call => call.name === 'flatten').map(call => call.args)).toEqual([['rgbe']])
     expect(await fs.read(SKY)).toEqual(FLATS.rgbe)

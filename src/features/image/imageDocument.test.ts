@@ -28,7 +28,14 @@ import { IMAGE_ACTIONS } from './actions'
 import { fakeCanvasHost, picture } from './canvasHost-fixtures'
 import { holdCanvasHost, type CanvasHost } from './canvasHosts'
 import { editing } from './actionSupport'
-import { ensurePicture, fittedPicture, movePicture, needsLayers, rereadPicture } from './imageFiles'
+import {
+  ensurePicture,
+  fittedPicture,
+  movePicture,
+  needsLayers,
+  rereadPicture,
+  savePicture,
+} from './imageFiles'
 
 const WALL = 'Textures/Wall.png'
 const BRICK = 'Textures/Brick.png'
@@ -99,7 +106,7 @@ describe('opening a picture', () => {
     expect(entry?.state.layers.map(layer => layer.name)).toEqual(['Wall'])
     expect(entry?.pixels[0]?.data).toEqual(picture(4, 2))
     expect(spec.held?.()).toContain(WALL)
-    expect(spec.isDirty?.(WALL)).toBe(false)
+    expect(spec.dirty?.is(WALL)).toBe(false)
   })
 
   it('lets the bytes it read go once the engine holds them', async () => {
@@ -121,11 +128,11 @@ describe('the unsaved state', () => {
   it('is modified once a stroke lands, and clean again once it is undone', async () => {
     await ensurePicture(WALL)
     stroke(WALL)
-    expect(spec.isDirty?.(WALL)).toBe(true)
+    expect(spec.dirty?.is(WALL)).toBe(true)
 
     canvasSteps.undo(WALL)
 
-    expect(spec.isDirty?.(WALL)).toBe(false)
+    expect(spec.dirty?.is(WALL)).toBe(false)
   })
 
   it('lets the edits go on discard: the file is read again on the next opening', async () => {
@@ -159,11 +166,27 @@ describe('a picture whose file moves', () => {
 
     expect(canvasEntryOf(WALL)).toBeNull()
     expect(canvasEntryOf(BRICK)?.history.past).toHaveLength(1)
-    expect(spec.isDirty?.(BRICK)).toBe(true)
+    expect(spec.dirty?.is(BRICK)).toBe(true)
     expect(toolOf(useCanvasViews.getState(), BRICK).armed).toBe('eraser')
     // The engine is the same one, found under the new path: the strokes it holds are not lost.
     await runAction('image.save', { path: BRICK })
     expect(await fs.read(BRICK)).toEqual(FLAT)
+  })
+
+  // A Content Browser rename takes the picture along with no reading of the file: its one layer
+  // is still named as it was read, which the save took for a name of its own, kept in a `.ora`.
+  it('saves flat after a rename, its layer named as it was read, with no .ora', async () => {
+    await ensurePicture(WALL)
+    mountTab(WALL)
+    stroke(WALL)
+    await fs.write(BRICK, await fs.read(WALL))
+    await fs.remove(WALL)
+
+    spec.move?.(WALL, BRICK)
+    await runAction('image.save', { path: BRICK })
+
+    expect(await fs.read(BRICK)).toEqual(FLAT)
+    expect(await fs.stat('Textures/Brick.ora')).toBeNull()
   })
 })
 
@@ -176,8 +199,34 @@ describe('saving a PNG', () => {
     expect(await saveDocument('image', WALL, 'ui')).toEqual({ saved: true, path: WALL })
 
     expect(await fs.read(WALL)).toEqual(FLAT)
-    expect(spec.isDirty?.(WALL)).toBe(false)
+    expect(spec.dirty?.is(WALL)).toBe(false)
     expect(await fs.stat('Textures/Wall.ora')).toBeNull()
+  })
+
+  // ⌘S twice at once, or an agent's save during a person's: the first one done let go of the
+  // file while the second was still writing it, and that write was read back over the tab.
+  it('keeps the file its own while a second save of it is still writing', async () => {
+    await ensurePicture(WALL)
+    mountTab(WALL)
+    stroke(WALL)
+    const gates: (() => void)[] = []
+    const write = fs.write
+    vi.spyOn(fs, 'write').mockImplementation(async (path, data) => {
+      if (path === WALL) await new Promise<void>(resolve => gates.push(resolve))
+      return write(path, data)
+    })
+
+    const first = savePicture(WALL)
+    const second = savePicture(WALL)
+    await vi.waitFor(() => expect(gates).toHaveLength(2))
+    gates[0]?.()
+    await first
+    const generation = canvasEntryOf(WALL)?.generation
+    await rereadPicture(WALL)
+
+    expect(canvasEntryOf(WALL)?.generation).toBe(generation)
+    gates[1]?.()
+    await second
   })
 
   it('writes nothing when nothing is unsaved', async () => {
@@ -365,7 +414,7 @@ describe('saving a picture that is not a PNG', () => {
       saved: true,
       path: 'Textures/Photo.png',
     })
-    expect(spec.isDirty?.('Textures/Photo.png')).toBe(false)
+    expect(spec.dirty?.is('Textures/Photo.png')).toBe(false)
   })
 
   it('takes its history, tool and view to the PNG it wrote, clean there', async () => {
@@ -378,13 +427,13 @@ describe('saving a picture that is not a PNG', () => {
 
     await runAction('image.save', { path: PHOTO })
 
-    expect(spec.isDirty?.(png)).toBe(false)
+    expect(spec.dirty?.is(png)).toBe(false)
     expect(toolOf(useCanvasViews.getState(), png).armed).toBe('eraser')
     expect(canvasViewOf(useCanvasViews.getState(), png).rulers).toBe(false)
     expect(useCanvasViews.getState().sessions[PHOTO]).toBeUndefined()
     // ⌘Z after ⌘S undoes the stroke the save wrote, and the PNG is modified again.
     expect(canvasSteps.undo(png)).toBe('moved')
-    expect(spec.isDirty?.(png)).toBe(true)
+    expect(spec.dirty?.is(png)).toBe(true)
   })
 
   it('writes an edit where the picture went when a save beside moved it during its wait', async () => {
@@ -461,7 +510,7 @@ describe('saving a picture that is not a PNG', () => {
     expect(result).toMatchObject({ ok: true, data: { path: BRICK, png: BRICK } })
     expect(await fs.read(BRICK)).toEqual(FLAT)
     expect(await fs.stat(WALL)).toBeNull()
-    expect(spec.isDirty?.(BRICK)).toBe(false)
+    expect(spec.dirty?.is(BRICK)).toBe(false)
   })
 
   // A tab already stands on the PNG: the picture stays where it was, unsaved, and says so.
@@ -476,7 +525,7 @@ describe('saving a picture that is not a PNG', () => {
 
     expect(result).toMatchObject({ ok: true, data: { path: PHOTO, png } })
     expect(await fs.read(png)).toEqual(FLAT)
-    expect(spec.isDirty?.(PHOTO)).toBe(true)
+    expect(spec.dirty?.is(PHOTO)).toBe(true)
     expect(useLogStore.getState().entries[0]).toMatchObject({ level: 'warn' })
   })
 
@@ -584,7 +633,7 @@ describe('a picture past the largest side', () => {
     const entry = canvasEntryOf(BIG)
     expect(entry?.state).toMatchObject(REDUCED)
     expect(decodePng(entry?.pixels[0]?.data ?? new Uint8Array())).toMatchObject(REDUCED)
-    expect(spec.isDirty?.(BIG)).toBe(true)
+    expect(spec.dirty?.is(BIG)).toBe(true)
     expect(await fs.read(BIG)).toEqual(picture(2100, 50))
   })
 
@@ -601,7 +650,7 @@ describe('a picture past the largest side', () => {
     expect(await fs.stat(COPY_LAYERS)).toBeNull()
     expect(await fs.read(BIG)).toEqual(picture(2100, 50))
     expect(canvasEntryOf(BIG)).toBeNull()
-    expect(spec.isDirty?.(COPY)).toBe(false)
+    expect(spec.dirty?.is(COPY)).toBe(false)
     expect(useLogStore.getState().entries.map(entry => entry.text)).toContain(
       i18n.t('image.savedReduced', { source: BIG, path: COPY, max: 2048 }),
     )
@@ -688,7 +737,7 @@ describe('a picture past the largest side', () => {
     await reduced
 
     expect(canvasEntryOf(WALL)?.generation).toBe(generation)
-    expect(spec.isDirty?.(WALL)).toBe(true)
+    expect(spec.dirty?.is(WALL)).toBe(true)
   })
 
   /** Big saved in layers at its own size, 2100 × 50, then let go: its `.ora`'s bytes. */
@@ -727,7 +776,7 @@ describe('a picture past the largest side', () => {
     await ensurePicture(BIG, true)
 
     expect(canvasEntryOf(BIG)?.state).toMatchObject({ ...REDUCED, layers: [{ name: 'Big' }] })
-    expect(spec.isDirty?.(BIG)).toBe(true)
+    expect(spec.dirty?.is(BIG)).toBe(true)
     expect(await fs.read('Textures/Big.ora')).toEqual(container)
   })
 
@@ -781,7 +830,7 @@ describe('a picture past the largest side', () => {
     await rereadPicture(WALL)
 
     expect(canvasEntryOf(WALL)?.state).toMatchObject(REDUCED)
-    expect(spec.isDirty?.(WALL)).toBe(true)
+    expect(spec.dirty?.is(WALL)).toBe(true)
     expect(useLogStore.getState().entries.map(entry => entry.text)).toContain(
       i18n.t('image.rereadReduced', { path: WALL, width: 2100, height: 50, max: 2048 }),
     )

@@ -1,26 +1,18 @@
 // @vitest-environment jsdom
-import { createDockview } from 'dockview-react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { readStoredJson } from '@/helpers/storage'
 import type { Project } from '@/model/project'
 import { useProjectStore } from '@/stores/project'
+import { documentsCentre } from '@/testing/documentsCentre-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import {
   closePanel,
   documentId,
   openDocument,
   openDocumentIds,
-  setDocumentsApi,
   useFrontDocument,
 } from './documents'
 import { closeTabsOfLeftProject, reopenDocuments } from './documentsMemory'
-
-// Dockview watches its host's size; jsdom has no observer, and nothing here is measured.
-globalThis.ResizeObserver ??= class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
 
 const MATERIAL = documentId('material', 'Materials/Plain.mtlx')
 const FILES = { 'Materials/Plain.mtlx': '', 'GUI/Hud.ui.json': '' }
@@ -35,11 +27,7 @@ describe('a project left', () => {
     localStorage.clear()
     useProjectStore.setState({ project: project('first') })
     await reopenDocuments('first')
-    setDocumentsApi(
-      createDockview(document.createElement('div'), {
-        createComponent: () => ({ element: document.createElement('div'), init: () => undefined }),
-      }),
-    )
+    documentsCentre()
     openDocument('level', 'Scenes/Main.scene.json')
     openDocument('material', 'Materials/Plain.mtlx')
     stop = closeTabsOfLeftProject()

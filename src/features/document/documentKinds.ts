@@ -24,10 +24,11 @@ import { heldPawn, pawnScenes } from '@/features/pawn/pawnScene'
 import { rereadGui } from '@/features/gui/guiFiles'
 import { handsOff } from '@/features/image/actionSupport'
 import {
+  besideReason,
   modelPicturesIn,
   movePicture,
   rereadPicture,
-  savesBeside as pictureSavesBeside,
+  type BesideReason,
 } from '@/features/image/imageFiles'
 import type { HistoryLike, StepTitles } from '@/features/history/historyLabels'
 import { inputMapDocuments } from '@/features/input/inputMapDocuments'
@@ -37,6 +38,7 @@ import { stopPlay } from '@/features/play/play'
 import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
 import { skyboxDocuments } from '@/features/skybox/skyboxDocuments'
 import { DOCUMENT_KINDS, openDocument, type DocumentKind } from '@/features/shell/documents'
+import { followAll } from '@/features/shell/frontVerbs'
 import { modelImageFile } from '@/model/modelImage'
 import { assetKindOf, isFloatPicture, isPaintedPicture, type AssetKind } from '@/model/project'
 import { documentOfText } from '@/runtime/assetRead'
@@ -128,23 +130,23 @@ export type DocumentKindSpec = {
    */
   saves?(path: string): boolean
   /**
-   * Whether a save of `path` writes a new file beside it rather than over it — a compressed sound,
-   * a picture that is not a PNG — so what names the file (a game exported) keeps the original.
+   * Why a save of `path` writes a new file beside it rather than over it, so what names the file
+   * (a game exported) keeps the original: its format is not written back — a compressed sound, a
+   * picture that is not a PNG —, or it was read reduced and its file holds it whole. Null: over it.
    */
-  savesBeside?(path: string): boolean
+  savesBeside?(path: string): BesideReason | null
   /** Its edits thrown away: the file is read again the next time it is opened. */
   discard?(path: string): void
   /** What closing the tab of `path` takes down besides the tab. */
   closed?(path: string): void
   /** The files it holds a document for, a tab open on it or not (an agent edits without one). */
   held?(): readonly string[]
-  /** Whether what it holds of `path` is work its file does not have. */
-  isDirty?(path: string): boolean
   /**
-   * Calls `listener` whenever what `isDirty` reads may have changed, answering what stops it: what
-   * a tab's mark follows, its view drawn or not (`useUnsavedMark`).
+   * Whether what it holds of `path` is work its file does not have (`is`) — what a close asks
+   * about —, and `watch`, which calls `listener` whenever that may have changed, answering what
+   * stops it: what a tab's mark follows, its view drawn or not (`useUnsavedMark`).
    */
-  watch?(listener: () => void): () => void
+  dirty?: { is(path: string): boolean; watch(listener: () => void): () => void }
   /** What the document of `path` says now, read as its file would be; undefined when none is held. */
   read?(path: string): unknown
   /** What a game reads of `path`, held from then on; `read` where it is absent. */
@@ -206,11 +208,13 @@ function madeFamilyKind<T>(
     action: `${kind}.save`,
     discard: path => documents.forget(path),
     held: () => Object.keys(entries()),
-    isDirty: path => {
-      const entry = documents.entryOf(path)
-      return entry !== null && documents.isDirty(entry)
+    dirty: {
+      is: path => {
+        const entry = documents.entryOf(path)
+        return entry !== null && documents.isDirty(entry)
+      },
+      watch: listener => documents.useEntries.subscribe(listener),
     },
-    watch: listener => documents.useEntries.subscribe(listener),
     read: path => documents.entryOf(path)?.value,
     move: (from, to) => documents.move(from, to),
     rewrite: (path, follow, written) => documents.rewrite(path, follow, written),
@@ -281,10 +285,12 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
       const path = scenePathOf(useLevelStore.getState())
       return path ? [path] : []
     },
-    isDirty: path =>
-      scenePathOf(useLevelStore.getState()) === path &&
-      isDocumentDirty(useLevelStore.getState(), SCENE_DOCUMENT),
-    watch: listener => useLevelStore.subscribe(listener),
+    dirty: {
+      is: path =>
+        scenePathOf(useLevelStore.getState()) === path &&
+        isDocumentDirty(useLevelStore.getState(), SCENE_DOCUMENT),
+      watch: listener => useLevelStore.subscribe(listener),
+    },
     read: path => {
       const scene = levelDocumentState(SCENE_DOCUMENT)
       return scene?.path === path && scene.level ? scene.level : undefined
@@ -312,8 +318,7 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     save: saveCodeFile,
     discard: discardCodeFile,
     held: heldCodePaths,
-    isDirty: codeFileIsDirty,
-    watch: onCodeModelsChange,
+    dirty: { is: codeFileIsDirty, watch: onCodeModelsChange },
     read: heldCode,
     move: moveCodeModel,
     rewrite: (path, follow, written) => rewriteCodeModel(path, follow, written),
@@ -327,11 +332,13 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     opens: ['texture', 'video'],
     action: 'image.save',
     saves: isPaintedPicture,
-    savesBeside: pictureSavesBeside,
+    savesBeside: besideReason,
     discard: forgetCanvas,
     held: () => Object.keys(useCanvases.getState().entries),
-    isDirty: path => isCanvasDirty(useCanvases.getState(), path),
-    watch: listener => useCanvases.subscribe(listener),
+    dirty: {
+      is: path => isCanvasDirty(useCanvases.getState(), path),
+      watch: listener => useCanvases.subscribe(listener),
+    },
     move: movePicture,
     // Only a picture held for painting is read again (`rereadPicture`): a film holds nothing.
     reread: rereadPicture,
@@ -378,16 +385,11 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     held: () => [
       ...new Set([...openPiecePaths('model'), ...Object.keys(useProfileEdits.getState().entries)]),
     ],
-    isDirty: path =>
-      isDocumentDirty(useLevelStore.getState(), modelDocumentKey(path)) ||
-      profileEdits.isDirty(path),
-    watch: listener => {
-      const scenes = useLevelStore.subscribe(listener)
-      const profiles = useProfileEdits.subscribe(listener)
-      return () => {
-        scenes()
-        profiles()
-      }
+    dirty: {
+      is: path =>
+        isDocumentDirty(useLevelStore.getState(), modelDocumentKey(path)) ||
+        profileEdits.isDirty(path),
+      watch: listener => followAll([useLevelStore, useProfileEdits], listener),
     },
     modeHistory: {
       mode: 'animation',
@@ -408,8 +410,10 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     discard: path => revertLevelDocument(pawnDocumentKey(path)),
     closed: pawnScenes.close,
     held: () => openPiecePaths('pawn'),
-    isDirty: path => isDocumentDirty(useLevelStore.getState(), pawnDocumentKey(path)),
-    watch: listener => useLevelStore.subscribe(listener),
+    dirty: {
+      is: path => isDocumentDirty(useLevelStore.getState(), pawnDocumentKey(path)),
+      watch: listener => useLevelStore.subscribe(listener),
+    },
     read: heldPawn,
     move: pawnScenes.move,
     rewrite: (path, follow, written) =>
@@ -422,8 +426,10 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     action: 'gui.save',
     discard: forgetGui,
     held: () => Object.keys(useGuis.getState().entries),
-    isDirty: path => isGuiDirty(useGuis.getState(), path),
-    watch: listener => useGuis.subscribe(listener),
+    dirty: {
+      is: path => isGuiDirty(useGuis.getState(), path),
+      watch: listener => useGuis.subscribe(listener),
+    },
     // One that did not open holds nothing of its file: what is read is the file.
     read: path => {
       const entry = guiEntryOf(path)
@@ -452,11 +458,13 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
   audio: {
     opens: ['audio'],
     save: saveAudio,
-    savesBeside: soundSavesBeside,
+    savesBeside: path => (soundSavesBeside(path) ? 'format' : null),
     discard: path => audioEdits.forget(path),
     held: () => audioEdits.paths(),
-    isDirty: path => audioEdits.isDirty(path),
-    watch: listener => useAudioEdits.subscribe(listener),
+    dirty: {
+      is: path => audioEdits.isDirty(path),
+      watch: listener => useAudioEdits.subscribe(listener),
+    },
     move: (from, to) => audioEdits.move(from, to),
     history: {
       store: useAudioEdits,

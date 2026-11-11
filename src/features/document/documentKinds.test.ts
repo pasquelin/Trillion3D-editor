@@ -114,12 +114,12 @@ describe('a kind that saves beside its file', () => {
   // What an export warns of: the game it ships still names the file the edits did not go into.
   it('says so for a compressed sound and a picture that is not a PNG, and only for those', () => {
     const beside = (kind: 'audio' | 'image', path: string) =>
-      DOCUMENT_KIND_SPECS[kind].savesBeside?.(path) === true
+      DOCUMENT_KIND_SPECS[kind].savesBeside?.(path)
 
-    expect(beside('audio', 'Sounds/Hit.mp3')).toBe(true)
-    expect(beside('audio', 'Sounds/Hit.wav')).toBe(false)
-    expect(beside('image', 'Textures/Photo.jpg')).toBe(true)
-    expect(beside('image', 'Textures/Wall.png')).toBe(false)
+    expect(beside('audio', 'Sounds/Hit.mp3')).toBe('format')
+    expect(beside('audio', 'Sounds/Hit.wav')).toBeNull()
+    expect(beside('image', 'Textures/Photo.jpg')).toBe('format')
+    expect(beside('image', 'Textures/Wall.png')).toBeNull()
     expect(DOCUMENT_KIND_SPECS.gui.savesBeside).toBeUndefined()
   })
 })
