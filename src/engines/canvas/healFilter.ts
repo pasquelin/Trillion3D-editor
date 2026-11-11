@@ -6,7 +6,7 @@ import { type Ending, weighedMain } from './gaussian'
 import { FRAGMENT_PRELUDE, PIXEL_HERE } from './shaderPrelude'
 import { REPLACING } from './strokeBlends'
 import { formatOf, isFloatFormat } from './surfaceFormat'
-import { unbind } from './unbind'
+import { drawAimed, unbind } from './unbind'
 import { frameOf, uniformsOf, unweigh, weigh, weighing } from './weighedPass'
 
 /**
@@ -506,25 +506,33 @@ function placePatch(
   const { centre, read, along, ahead } = dab
   const usable = usableOf(tuned, centre, spot.surface, along)
   const passes = [spot.scoring, spot.placing]
-  for (const pass of passes) pass.resources.uSurface = spot.surface.source
-  if (anew || usable !== spot.scoredFor) {
-    const score = uniformsOf(spot.scoring, 'scoreUniforms')
-    if (score) {
-      score.uCentre = [centre.x, centre.y]
-      score.uAhead = wayUniform(ahead)
-      score.uUsable = usable
-    }
-    renderer.render({ container: spot.scored, target: spot.scores, clear: false })
-    spot.scoredFor = usable
-  }
-  const place = uniformsOf(spot.placing, 'placeUniforms')
-  if (place) {
-    place.uCorner = [read.box.x, read.box.y]
-    place.uWidth = read.box.width
-  }
-  spot.placed.setSize(read.view.width, read.view.height)
-  renderer.render({ container: spot.placed, target: read.view, clear: false })
-  for (const pass of passes) unbind(pass, ['uSurface'])
+  drawAimed(
+    () => {
+      for (const pass of passes) pass.resources.uSurface = spot.surface.source
+    },
+    () => {
+      if (anew || usable !== spot.scoredFor) {
+        const score = uniformsOf(spot.scoring, 'scoreUniforms')
+        if (score) {
+          score.uCentre = [centre.x, centre.y]
+          score.uAhead = wayUniform(ahead)
+          score.uUsable = usable
+        }
+        renderer.render({ container: spot.scored, target: spot.scores, clear: false })
+        spot.scoredFor = usable
+      }
+      const place = uniformsOf(spot.placing, 'placeUniforms')
+      if (place) {
+        place.uCorner = [read.box.x, read.box.y]
+        place.uWidth = read.box.width
+      }
+      spot.placed.setSize(read.view.width, read.view.height)
+      renderer.render({ container: spot.placed, target: read.view, clear: false })
+    },
+    () => {
+      for (const pass of passes) unbind(pass, ['uSurface'])
+    },
+  )
 }
 
 /**

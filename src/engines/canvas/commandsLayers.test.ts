@@ -17,6 +17,7 @@ import {
   setLayerVisible,
   setShapeOutline,
   ungroupLayer,
+  type MaskShiftPort,
 } from './commands'
 import {
   cropToRect,
@@ -40,8 +41,9 @@ import {
   textLayer,
   type CanvasState,
 } from './canvasState'
-import { movedAnchors } from './vectorPath'
+import { cornerAt, movedAnchors } from './vectorPath'
 import { applyTo, layerMatrix } from './layerSpace'
+import type { Point } from '../core/geometry'
 
 const second = layerFixture()
 
@@ -703,24 +705,115 @@ describe('setShapeOutline', () => {
     expect(shape(command.revert(command.apply(state)))).toEqual(box)
   })
 
-  // Placed by the layer's place, its pixels never moving: a rebased outline slid it off the shape.
-  it('keeps the layer’s place under a linked mask, the outline where it was drawn', () => {
+  // Placed by the layer's place, a linked mask is moved the other way by the engine (`shiftMask`):
+  // in whole pixels, and only outwards — moved inwards, the pixels under the shape left the
+  // surface.
+  describe('under a linked mask', () => {
     const masked = setLayerMask('box', { enabled: true, linked: true }).apply(state)
-    const pulled = movedAnchors(
-      outlineOnPage(masked, shape(masked)),
-      [{ subpath: 0, index: 2 }],
-      6,
-      4,
-    )
+    const page = outlineOnPage(masked, shape(masked))
+    /** What the engine is asked to move the mask by, each time. */
+    const shifts = () => {
+      const moves: Point[] = []
+      const port: MaskShiftPort = (_, layerId, by) => {
+        expect(layerId).toBe('box')
+        moves.push(by)
+      }
+      return { moves, port }
+    }
+    const pulledBy = (dx: number, dy: number) =>
+      movedAnchors(page, [{ subpath: 0, index: 0 }], dx, dy)
 
-    const after = setShapeOutline('box', pulled).apply(masked)
+    it('moves its corner out to the whole pixel an anchor pulled past it reaches, the mask back', () => {
+      const { moves, port } = shifts()
+      const command = setShapeOutline('box', pulledBy(-6.5, -3), port)
 
-    const outlined = shape(after)
-    expect(outlined).toMatchObject({
-      shape: 'path',
-      transform: { x: 10, y: 20 },
-      to: { x: 47, y: 25 },
+      const after = command.apply(masked)
+
+      expect(shape(after)).toMatchObject({ transform: { x: 2, y: 16 }, to: { x: 49, y: 25 } })
+      expect(outlineOnPage(after, shape(after))).toEqual(pulledBy(-6.5, -3))
+      expect(moves).toEqual([{ x: 8, y: 4 }])
+      expect(shape(command.revert(after))).toEqual(shape(masked))
+      expect(moves).toEqual([
+        { x: 8, y: 4 },
+        { x: -8, y: -4 },
+      ])
     })
-    expect(outlineOnPage(after, outlined)).toEqual(pulled)
+
+    // A drag is one step: its first revert and its last apply each move the mask the whole way.
+    it('holds the mask on the shape through a drag merged into one step, undone and redone', () => {
+      const { moves, port } = shifts()
+      let [now, history] = runCoalescing(
+        masked,
+        emptyHistory<CanvasState>(),
+        setShapeOutline('box', pulledBy(-3, -2), port),
+      )
+      ;[now, history] = runCoalescing(
+        now,
+        history,
+        setShapeOutline('box', pulledBy(-6.5, -3), port),
+      )
+      expect(history.past).toHaveLength(1)
+
+      ;[now, history] = undo(now, history)
+      expect(shape(now)).toEqual(shape(masked))
+      ;[now] = redo(now, history)
+
+      expect(shape(now)).toMatchObject({ transform: { x: 2, y: 16 } })
+      expect(moves).toEqual([
+        { x: 4, y: 3 },
+        { x: 4, y: 1 },
+        { x: -8, y: -4 },
+        { x: 8, y: 4 },
+      ])
+    })
+
+    it('keeps its corner where an anchor is pulled in, the mask left where it is', () => {
+      const laid = shapeLayer(
+        'box',
+        'Box',
+        { x: 10, y: 20 },
+        {
+          shape: 'path',
+          from: { x: 0, y: 0 },
+          to: { x: 42, y: 22 },
+          sides: 5,
+          fill: 0xff0000,
+          stroke: null,
+          subpaths: [
+            {
+              anchors: [
+                { x: 1, y: 1 },
+                { x: 41, y: 1 },
+                { x: 41, y: 21 },
+                { x: 1, y: 21 },
+              ].map(cornerAt),
+              closed: true,
+            },
+          ],
+        },
+      )
+      const bare = addLayer(laid).apply(DEFAULT_CANVAS)
+      const linked = setLayerMask('box', { enabled: true, linked: true }).apply(bare)
+      const pulledIn = (at: CanvasState) =>
+        movedAnchors(
+          outlineOnPage(at, shape(at)),
+          [
+            { subpath: 0, index: 0 },
+            { subpath: 0, index: 3 },
+          ],
+          10,
+          0,
+        )
+      const { moves, port } = shifts()
+
+      const kept = setShapeOutline('box', pulledIn(linked), port).apply(linked)
+
+      expect(shape(kept)).toMatchObject({ transform: { x: 10, y: 20 }, to: { x: 42, y: 22 } })
+      expect(outlineOnPage(kept, shape(kept))).toEqual(pulledIn(linked))
+      expect(moves).toEqual([])
+      // Without a mask the box closes in on the shape.
+      const closed = setShapeOutline('box', pulledIn(bare)).apply(bare)
+      expect(shape(closed)).toMatchObject({ transform: { x: 20, y: 20 }, to: { x: 32, y: 22 } })
+    })
   })
 })
