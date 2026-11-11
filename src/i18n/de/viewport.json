@@ -168,7 +168,7 @@
     "ghostHint": "Die Oberflächen kaum vorhanden, damit die Gelenke darin zu sehen sind",
     "skeleton": "Nur Skelett",
     "skeletonHint": "Überhaupt keine Oberfläche: es bleiben nur die Knochen, um sie ohne Raten zu berichtigen",
-    "skeletonGap": "Noch nicht gezeichnet: Trillion3D hat keine Hilfsanzeige, die die Knochen eines Skeletts zeigt"
+    "skeletonGap": "Noch nicht in der Szene gezeichnet: Öffnen Sie ein Modell, sein Modus Skelett zeigt seine Knochen"
   },
   "engineViews": {
     "title": "Engine-Ansichten",
