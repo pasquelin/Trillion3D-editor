@@ -1,3 +1,4 @@
+import { fieldsWhere } from '@shared/collections'
 import { readNumber } from '@shared/guards'
 import { isVector3 } from '@shared/domain/propertySpec'
 import { actorsById } from './hierarchy'
@@ -29,12 +30,6 @@ export const isPartField = (field: string): boolean =>
 export const partTakes = (kinds: ReadonlySet<unknown>, field: string): boolean =>
   (kinds.has('springArm') && PART_TAKES.springArm(field)) ||
   (kinds.has('bodyCapsule') && PART_TAKES.bodyCapsule(field))
-
-/** `fields` but those `keep` turns away. */
-export const fieldsWhere = <V>(
-  fields: Readonly<Record<string, V>>,
-  keep: (field: string) => boolean,
-): Record<string, V> => Object.fromEntries(Object.entries(fields).filter(([field]) => keep(field)))
 
 /** A game mode's character fields but those a pawn's part holds (`isPartField`): the game mode's. */
 export const withoutParts = <V>(fields: Readonly<Record<string, V>>): Record<string, V> =>
