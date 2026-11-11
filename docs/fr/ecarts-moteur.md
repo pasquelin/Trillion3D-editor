@@ -1377,8 +1377,10 @@ ligne devient vivante d'elle-même le jour où le schéma porte ce nom.
   valeur refusée, l'écriture par nom qui suit n'en disant que le refus.
 - **En attendant** : `runtime/build.ts` fait chaque lumière avec les valeurs du moteur, puis écrit
   toutes les siennes par nom (`writeOverrides`) : une valeur refusée laisse celle du moteur. Un
-  matériau reste fait avec ses paramètres, dont la matière (`physics`, `density`) ne s'écrit qu'à
-  sa création ; ses valeurs viennent de fichiers déjà validés.
+  matériau reste fait avec ses paramètres, dont la matière (`physics`, `density`), qu'il ne prend
+  qu'à sa création : elle est d'abord essayée par nom sur un matériau à part
+  (`withCheckedMatter`), et celle que le moteur refuse est laissée de côté. Ses autres paramètres
+  viennent du schéma du niveau ou du fichier, qui en vérifie les sortes.
 - **À ajouter au moteur** : les constructeurs vérifient leurs options comme `fields().set`, avec
   la même erreur.
 

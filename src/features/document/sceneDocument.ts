@@ -96,10 +96,11 @@ export function sceneDocument(kind: {
   const watched = new Map<string, { wrote: boolean }>()
   const failedNow = (path: string) => failures.getState().keys.has(keyOf(path))
   function noteFailed(path: string, failed: boolean): void {
-    if (failedNow(path) === failed) return
+    const key = keyOf(path)
+    if (failures.getState().keys.has(key) === failed) return
     const keys = new Set(failures.getState().keys)
-    if (failed) keys.add(keyOf(path))
-    else keys.delete(keyOf(path))
+    if (failed) keys.add(key)
+    else keys.delete(key)
     failures.setState({ keys })
   }
 

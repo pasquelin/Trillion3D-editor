@@ -116,6 +116,17 @@ describe('the fields a fresh actor writes', () => {
     expect(warn.mock.calls.join(' ')).toMatch(/outerConeAngle/)
   })
 
+  // Its matter is held from its creation alone, which the engine's constructor does not check.
+  it('never makes a material of a matter the engine refuses, and says it', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const crate = createActor('mesh', { shape: 'box' })
+    const odd = { ...crate, engine: { material: { physics: 'nope', density: 300 } } }
+    const own = ownOf(buildActor(testEngine, odd, NO_ASSETS, { editor: true }))
+    expect(own?.physics).toBeUndefined()
+    expect(own?.density).toBe(300)
+    expect(warn.mock.calls.join(' ')).toMatch(/physics: /)
+  })
+
   it('says the fields an older file left in a class its kind holds none of', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const lamp = { ...createActor('light', { light: 'point' }), engine: { object: { a: 1 } } }

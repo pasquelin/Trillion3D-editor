@@ -98,7 +98,7 @@ export type MaterialRecipe = {
 
 /** The matter a body wearing the material is made of: parameters the engine takes when it makes
  *  the material, never a field to write afterwards (`Material.physics` is declared, not held). */
-const MATTER = ['physics', 'density']
+export const MATTER = ['physics', 'density']
 
 /** `engine` is the actor's engine fields of the material (`actor.engine.material`), whose matter
  *  joins the parameters. */
