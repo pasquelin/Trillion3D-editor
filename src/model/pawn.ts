@@ -3,7 +3,7 @@ import { IDENTITY } from './factory'
 import { isPlainRecord } from '@shared/guards'
 import { orElse } from '@shared/promises'
 import { Actor, isOnFoot, type ActorOf, type Level, type PlayerMode } from './level'
-import { partsOf } from './levelUpgrade'
+import { armsOf, partsOf } from './levelUpgrade'
 import { playerStartOf } from './playerStart'
 
 /**
@@ -18,14 +18,16 @@ export const PAWN_FORMAT = 'trillion3d-pawn'
 /** Where a project keeps its pawns. */
 export const PAWNS_FOLDER = 'Pawns'
 
-/** 2: its spring arm and its capsule are actors of their own (`partsOf`); 1 before. */
-export const PAWN_VERSION = 2
+/** 3: its spring arm's lag and tilt are the engine's fields (`upgradedArm`); 2: its spring arm
+ *  and its capsule are actors of their own (`partsOf`); 1 before. */
+export const PAWN_VERSION = 3
 
-/** A raw pawn of version 1 as version 2 reads it, before the schema checks it. */
-const upgradedPawn = (raw: unknown): unknown =>
-  isPlainRecord(raw) && raw.version === 1 && Array.isArray(raw.actors)
-    ? { ...raw, version: PAWN_VERSION, actors: partsOf(raw.actors, {}) }
-    : raw
+/** A raw pawn of an earlier version as this one reads it, before the schema checks it. */
+function upgradedPawn(raw: unknown): unknown {
+  if (!isPlainRecord(raw) || !Array.isArray(raw.actors)) return raw
+  const parted = raw.version === 1 ? { ...raw, version: 2, actors: partsOf(raw.actors, {}) } : raw
+  return parted.version === 2 ? armsOf(parted, 3) : parted
+}
 
 export const PawnFile = z.preprocess(
   upgradedPawn,

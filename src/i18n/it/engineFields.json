@@ -2385,7 +2385,19 @@
         "armCollision": "Accorcia il braccio quando un muro o un palo si frappone tra il personaggio e la camera, perché questa non li attraversi.",
         "armProbeRadius": "La dimensione della sfera che il braccio fa scorrere verso la camera per trovare gli ostacoli: a quale distanza dal muro la camera si ferma.",
         "armLagSpeed": "Quanto velocemente la camera raggiunge il personaggio, al secondo: più è alto, più resta attaccata. 10 dà un ritardo morbido.",
-        "armLagMaxDistance": "La distanza massima alla quale la camera può restare indietro rispetto al personaggio. 0: nessun limite."
+        "armLagMaxDistance": "La distanza massima alla quale la camera può restare indietro rispetto al personaggio. 0: nessun limite.",
+        "armTargetOffset": "Sposta l’origine del braccio nel mondo, in metri [x, y, z], senza ruotare con il personaggio: per mirare sopra la testa, per esempio.",
+        "armFollowsLook": "Il braccio ruota con lo sguardo del giocatore anziché con il corpo che lo porta: la telecamera segue il mouse o lo stick.",
+        "armInheritPitch": "Spuntato, il braccio si alza e si abbassa con lo sguardo. Deselezionato, mantiene l’inclinazione in cui è posizionata la sua camera, come in una vista dall’alto.",
+        "armInheritYaw": "Il braccio eredita la rotazione sinistra-destra dallo sguardo o dall’oggetto padre. Deselezionato, continua a guardare verso −Z.",
+        "armInheritRoll": "Il braccio eredita l’inclinazione laterale dallo sguardo o dall’oggetto padre. Deselezionato, resta dritto.",
+        "armProbeChannel": "Il canale di collisione in cui la sfera del braccio cerca gli ostacoli: solo gli oggetti che bloccano questo canale accorciano il braccio.",
+        "armLag": "L’origine del braccio resta indietro rispetto al personaggio e poi lo raggiunge, il che addolcisce i movimenti della telecamera, anche in prima persona.",
+        "armRotationLag": "La rotazione del braccio resta indietro rispetto a ciò che segue e poi lo raggiunge: la telecamera ruota dolcemente.",
+        "armRotationLagSpeed": "Quanto velocemente la rotazione del braccio raggiunge ciò che segue, al secondo: più è alto, più aderisce. Predefinito 10.",
+        "armLagSubstepping": "Calcola il ritardo in piccoli passi non più lunghi del passo massimo, così da restare lo stesso qualunque sia la frequenza dei fotogrammi.",
+        "armLagMaxTimeStep": "Il passo più lungo di un piccolo passo di ritardo, in secondi. Più è corto, più il ritardo è regolare, a fronte di un po’ più di calcolo.",
+        "armDrawLagMarkers": "Disegna durante il gioco il perno del braccio (verde), dove lo trattiene il ritardo (giallo), e la linea tra i due (rossa quando la distanza massima lo trattiene): per regolare il ritardo."
       },
       "vehicle": {
         "kind": "La macchina che diventa il corpo: un’auto (tre ruote o più), una moto (due, sta dritta da sola) o un veicolo cingolato (due ruote o più per lato). Ciascuna parte dalla propria macchina reale.",
@@ -4966,7 +4978,19 @@
           "armCollision": "Collisione camera",
           "armProbeRadius": "Dimensione della sonda (m)",
           "armLagSpeed": "Ritardo camera (/s)",
-          "armLagMaxDistance": "Ritardo max (m)"
+          "armLagMaxDistance": "Ritardo max (m)",
+          "armTargetOffset": "Scostamento del bersaglio (m)",
+          "armFollowsLook": "Segui la rotazione del giocatore",
+          "armInheritPitch": "Eredita il beccheggio",
+          "armInheritYaw": "Eredita l’imbardata",
+          "armInheritRoll": "Eredita il rollio",
+          "armProbeChannel": "Canale della sonda",
+          "armLag": "Ritardo camera",
+          "armRotationLag": "Ritardo di rotazione",
+          "armRotationLagSpeed": "Velocità del ritardo di rotazione (/s)",
+          "armLagSubstepping": "Sottopassi del ritardo",
+          "armLagMaxTimeStep": "Passo max. del ritardo (s)",
+          "armDrawLagMarkers": "Mostra i marcatori di ritardo"
         },
         "vehicle": {
           "kind": "Tipo di veicolo",
@@ -5317,6 +5341,18 @@
             "car": "Auto",
             "motorcycle": "Moto",
             "tracked": "Veicolo cingolato"
+          }
+        },
+        "character": {
+          "armProbeChannel": {
+            "worldStatic": "Mondo statico",
+            "worldDynamic": "Mondo dinamico",
+            "pawn": "Personaggio",
+            "visibility": "Visibilità",
+            "camera": "Camera",
+            "physicsBody": "Corpo fisico",
+            "vehicle": "Veicolo",
+            "destructible": "Distruttibile"
           }
         }
       },

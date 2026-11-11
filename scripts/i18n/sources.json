@@ -2134,9 +2134,7 @@
      "pictureCoversColor": "b1a8f6",
      "wired": "458d7c",
      "wirePosition": "891e78",
-     "constrainFirst": "dc52b8",
-     "engineLacks": "98806d",
-     "lagFirst": "3127c8"
+     "constrainFirst": "dc52b8"
     }
    },
    "copyProperty": "310a99",
@@ -2278,46 +2276,6 @@
      "cameraSettings": "011892",
      "lag": "1cbb6e",
      "other": "e7d7b6"
-    },
-    "fields": {
-     "armTargetOffset": "288505",
-     "armProbeChannel": "24997d",
-     "armObstacle": "5056b5",
-     "armFollowsLook": "6ca777",
-     "inheritPitch": "04a9b8",
-     "armInheritYaw": "41100c",
-     "armInheritRoll": "846d04",
-     "armLag": "1c0fc3",
-     "armRotationLag": "60ffac",
-     "armRotationLagSpeed": "f16a78",
-     "armLagSubstepping": "7e6086",
-     "armLagMaxTimeStep": "bd4c59",
-     "armDrawLagMarkers": "7f7372"
-    },
-    "hints": {
-     "armTargetOffset": "dd7c2d",
-     "armProbeChannel": "65953b",
-     "armObstacle": "02daaa",
-     "armFollowsLook": "e35e0e",
-     "inheritPitch": "0965db",
-     "armInheritYaw": "3efc4e",
-     "armInheritRoll": "52534e",
-     "armLag": "0c74d8",
-     "armRotationLag": "985b2c",
-     "armRotationLagSpeed": "93b9ed",
-     "armLagSubstepping": "53d15d",
-     "armLagMaxTimeStep": "b88e19",
-     "armDrawLagMarkers": "2bbab8"
-    },
-    "choices": {
-     "armProbeChannel": {
-      "camera": "d4e15e",
-      "visibility": "098edc"
-     },
-     "armObstacle": {
-      "shorten": "cdc080",
-      "block": "2539ed"
-     }
     }
    },
    "bodyCapsule": {
@@ -7768,7 +7726,19 @@
      "armCollision": "e61e06",
      "armProbeRadius": "4a7118",
      "armLagSpeed": "385448",
-     "armLagMaxDistance": "177e05"
+     "armLagMaxDistance": "177e05",
+     "armTargetOffset": "8c6978",
+     "armFollowsLook": "0fe8c9",
+     "armInheritPitch": "cb7794",
+     "armInheritYaw": "c4d1bb",
+     "armInheritRoll": "6ae77f",
+     "armProbeChannel": "895808",
+     "armLag": "c9bf80",
+     "armRotationLag": "4a37cb",
+     "armRotationLagSpeed": "0bca11",
+     "armLagSubstepping": "3dca64",
+     "armLagMaxTimeStep": "09689a",
+     "armDrawLagMarkers": "6d82fd"
     },
     "vehicle": {
      "kind": "7be9e2",
@@ -10349,7 +10319,19 @@
       "armCollision": "f93479",
       "armProbeRadius": "2a1834",
       "armLagSpeed": "4d8b19",
-      "armLagMaxDistance": "1239a4"
+      "armLagMaxDistance": "1239a4",
+      "armTargetOffset": "288505",
+      "armFollowsLook": "6ca777",
+      "armInheritPitch": "04a9b8",
+      "armInheritYaw": "41100c",
+      "armInheritRoll": "846d04",
+      "armProbeChannel": "24997d",
+      "armLag": "1c0fc3",
+      "armRotationLag": "60ffac",
+      "armRotationLagSpeed": "f16a78",
+      "armLagSubstepping": "7e6086",
+      "armLagMaxTimeStep": "bd4c59",
+      "armDrawLagMarkers": "7f7372"
      },
      "vehicle": {
       "kind": "e7a9bb",
@@ -10700,6 +10682,18 @@
        "car": "80c851",
        "motorcycle": "ca124f",
        "tracked": "52eb96"
+      }
+     },
+     "character": {
+      "armProbeChannel": {
+       "worldStatic": "565b92",
+       "worldDynamic": "32b87b",
+       "pawn": "c2d73d",
+       "visibility": "098edc",
+       "camera": "d4e15e",
+       "physicsBody": "5798ff",
+       "vehicle": "0b0df0",
+       "destructible": "23f41c"
       }
      }
     },

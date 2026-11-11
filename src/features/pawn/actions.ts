@@ -33,7 +33,7 @@ import { pawnScenes } from './pawnScene'
  * scene is.
  */
 
-const PAWN_HINT = `A pawn is a ${PAWN_EXTENSION} (JSON): { format: "${PAWN_FORMAT}", version: ${PAWN_VERSION}, name, actors }, the actors as a scene's (level.find answers them while its tab is in front), its root first: the body that moves — a group at a character's feet, a dynamic mesh for a vehicle — then what it carries: a character's bodyCapsule (its size: character { capsuleHeight, capsuleRadius }) with its model under it, a springArm (character { armLength, armOffset, armCollision, armProbeRadius, armLagSpeed, armLagMaxDistance }, inheritPitch) with its Camera at its socket, scripts as components. A scene spawns it at the Player Start it begins at.`
+const PAWN_HINT = `A pawn is a ${PAWN_EXTENSION} (JSON): { format: "${PAWN_FORMAT}", version: ${PAWN_VERSION}, name, actors }, the actors as a scene's (level.find answers them while its tab is in front), its root first: the body that moves — a group at a character's feet, a dynamic mesh for a vehicle — then what it carries: a character's bodyCapsule (its size: character { capsuleHeight, capsuleRadius }) with its model under it, a springArm (character: the arm's engine fields, by name (engine.schema objects=character, arm…; level.actorSchema)) hung where it stands, its Camera at its socket, scripts as components. A scene spawns it at the Player Start it begins at.`
 
 /** Where an empty pawn's arm hangs: at a standing body's eyes, 1.6 m up. */
 const ARM_AT = at([0, 1.6, 0])

@@ -12,6 +12,7 @@ import {
 } from '@/model/level'
 import { isMesh, isUnder } from './actors'
 import type { WalkerReading } from './animation/modelAnimator'
+import { messageOf } from '@shared/guards'
 import { DEG } from '@shared/vec3'
 import { distanceToBody } from './components'
 import { createHeadMount } from './headMount'
@@ -89,43 +90,56 @@ export function defaultSeatOf(mode: PlayerMode): Vec3 | null {
 
 /**
  * The engine's spring arm (`world.controls.arm…`) that stands the camera where its seat says at
- * the start of play, the look level and the start's way. Third person: the arm reaches back from
- * the eye as far as the seat stands behind it, its end raised and shifted by the rest (the
- * reference editor's socket offset), and turns with the look. Top down: the arm runs from the eye
- * to the seat, held at that tilt, the look turning it about the vertical alone.
+ * the start of play, the look level and the start's way, hanging at `pivot` (both in the start's
+ * frame). Third person: the arm reaches back from the pivot as far as the seat stands behind it,
+ * its end raised and shifted by the rest (the reference editor's socket offset), and turns with
+ * the look. Top down: the arm runs from the pivot to the seat, held at that tilt, the look turning
+ * it about the vertical alone.
  */
 export function armOfSeat(
   mode: PlayerMode,
   seat: Vec3,
-  eyeHeight: number,
+  pivot: Vec3,
 ): { armLength: number; armOffset: Vec3; armPitch: number | null } {
-  const [x, y, z] = seat
-  if (mode === 'topDown') {
-    const rise = y - eyeHeight
-    return { armLength: Math.hypot(rise, z), armOffset: [x, 0, 0], armPitch: -Math.atan2(rise, z) }
-  }
-  return { armLength: Math.max(0, z), armOffset: [x, y - eyeHeight, 0], armPitch: null }
+  const [x, y, z] = [seat[0] - pivot[0], seat[1] - pivot[1], seat[2] - pivot[2]]
+  if (mode === 'topDown')
+    return { armLength: Math.hypot(y, z), armOffset: [x, 0, 0], armPitch: -Math.atan2(y, z) }
+  return { armLength: Math.max(0, z), armOffset: [x, y, 0], armPitch: null }
 }
 
 /**
  * The character's fields a scene and its project set, written on the engine's controls, each only
  * where the controls hold a setting of that name and kind — the engine checks no name, so a field
- * it has not is never written —; answers how to give back what was there. The arm's length, offset
- * and pitch are the seat's (`armOfSeat`), and the controls' own switches are the rig's.
+ * it has not is never written, one it refuses said —; answers how to give back what was there.
+ * The arm's length, offset, pitch and pivot are the seat's (`armOfSeat`), and the controls' own
+ * switches are the rig's.
  */
-function writeCharacter(controls: World['controls'], fields: CharacterFields): () => void {
+function writeCharacter(
+  controls: World['controls'],
+  fields: CharacterFields,
+  warn: (text: string) => void,
+): () => void {
   const before: [string, unknown][] = []
   for (const [field, value] of Object.entries(fields)) {
     if (RIG_OWN.has(field) || !(field in controls)) continue
     const held: unknown = Reflect.get(controls, field)
     // A field held as null is the engine's default: the controls hold it already, the last
     // scene's rig having given back what it wrote.
+    // A text or a point only for the arm's own fields (its channel, its target's offset): never
+    // a controller's own text (`kind`).
+    const armOwn = PART_TAKES.springArm(field)
     const fits =
       (typeof value === 'number' && (typeof held === 'number' || held === null)) ||
-      (typeof value === 'boolean' && typeof held === 'boolean')
+      (typeof value === 'boolean' && typeof held === 'boolean') ||
+      (armOwn && typeof value === 'string' && typeof held === 'string') ||
+      (armOwn && Array.isArray(value) && Array.isArray(held))
     if (!fits) continue
-    before.push([field, held])
-    Reflect.set(controls, field, value)
+    try {
+      Reflect.set(controls, field, value)
+      before.push([field, held])
+    } catch (error) {
+      warn(`${field}: ${messageOf(error)}`)
+    }
   }
   return () => {
     for (const [field, held] of before.reverse()) Reflect.set(controls, field, held)
@@ -159,21 +173,15 @@ function partsOf(
         fieldsWhere(capsule.character ?? {}, PART_TAKES.bodyCapsule)),
       ...(onArm && fieldsWhere(arm.character ?? {}, PART_TAKES.springArm)),
     },
-    tilts: !onArm || arm.inheritPitch !== false,
+    tilts: !onArm || arm.character?.armInheritPitch !== false,
     pivot: onArm ? placeOf(arm.id) : null,
   }
 }
 
-/**
- * The eye height the rig gives the engine so that its arm swings about a spring arm's origin
- * (`pivot`, in the start's frame), null to keep the character's: with no spring arm, or a camera
- * seen through the eyes, whose eye is the body's.
- */
-export const pivotHeightOf = (pivot: Vec3 | null, throughTheEyes: boolean): number | null =>
-  pivot && !throughTheEyes ? pivot[1] : null
-
 /** What the rig writes itself, whatever the character's fields say. */
-const RIG_OWN = new Set([...SEATED_ARM_FIELDS, 'enabled', 'autoUpdate'])
+// Whether the arm tilts with the look is the rig's too: it holds the tilt its camera stands at
+// (`armOfSeat`), never the engine's level one, nor a camera seated at the eyes.
+const RIG_OWN = new Set([...SEATED_ARM_FIELDS, 'armInheritPitch', 'enabled', 'autoUpdate'])
 
 export function createPlayerRig(
   engine: Engine,
@@ -278,7 +286,7 @@ function characterRig(
   level: PlayedLevel,
   marker: Object3D | null,
   start: ActorOf<'playerStart'>,
-  { input, intents, info }: RigControls,
+  { input, intents, info, warn }: RigControls,
   /** Where its camera actor sits on the body, null with none; the body whose head a camera
    *  seated through the eyes hangs from; and the pawn's parts (`partsOf`). */
   { seat: placed, body, parts }: { seat: Vec3 | null; body: readonly Object3D[]; parts: Parts },
@@ -289,7 +297,11 @@ function characterRig(
   const { mode } = player
   controls.kind = 'character'
   // The game mode's moves, and the body's size and the arm's ways from the pawn's own parts.
-  const giveBack = writeCharacter(controls, { ...withoutParts(player.character), ...parts.fields })
+  const giveBack = writeCharacter(
+    controls,
+    { ...withoutParts(player.character), ...parts.fields },
+    warn,
+  )
   // Through the eyes the camera stands at its actor's place when it sits before them, else the
   // eye. Any other camera is on the engine's arm, reaching where its actor stands — a camera
   // placed back on a body seen through the eyes is still a boom's —, else where the mode's
@@ -303,15 +315,14 @@ function characterRig(
     armLength: controls.armLength,
     armOffset: controls.armOffset,
     armPitch: controls.armPitch,
-    eyeHeight: controls.eyeHeight,
+    armPivot: controls.armPivot,
   }
-  // The engine swings its arm about the eye, `eyeHeight` over the feet: a spring arm's own
-  // origin is that point, as the reference editor turns an arm about where it hangs — its
-  // height over the feet made the eye's. Off the body's axis it cannot be: that much is the end's
-  // offset (docs/fr/ecarts-moteur.md, « le pivot du bras hors de l'axe du corps »).
-  const pivot = pivotHeightOf(parts.pivot, seated !== null)
-  if (pivot !== null) controls.eyeHeight = pivot
-  const arm = !seated && outside ? armOfSeat(boom, outside, controls.eyeHeight) : null
+  // The arm hangs where its spring arm stands (`armPivot`, in the body's frame), as the reference
+  // editor turns an arm about where it is placed; with none, or through the eyes, from the eye.
+  const hung = seated ? null : parts.pivot
+  controls.armPivot = hung
+  const pivot: Vec3 = hung ?? [0, controls.eyeHeight, 0]
+  const arm = !seated && outside ? armOfSeat(boom, outside, pivot) : null
   Object.assign(controls, arm ?? { armLength: 0, armOffset: [0, 0, 0], armPitch: null })
   // The engine steps the body, the head and the arm in its frame, before the game's; a camera
   // seated off the eye is the rig's to step (`move`): the engine takes a camera it did not put

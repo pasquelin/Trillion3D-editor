@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Actor, Vec3 } from '@/model/level'
-import { armOfSeat, beforeTheEyes, pivotHeightOf, seatedEye } from './character'
+import { armOfSeat, beforeTheEyes, seatedEye } from './character'
 import { createActor, emptyLevel } from '@/model/factory'
 import { worldTransformOf } from '@/model/playerGround'
 
@@ -47,42 +47,27 @@ describe('a camera at the end of a spring arm, in play', () => {
     return worldTransformOf({ ...emptyLevel('Pawn'), actors: [arm, lens] }, lens).position
   }
 
-  it('swings about the arm’s own origin: its height over the feet made the engine’s eye', () => {
+  it('swings about the arm’s own origin, where the engine hangs it (`armPivot`)', () => {
     const pivot: Vec3 = [0, 2.6, 0]
-    const eye = pivotHeightOf(pivot, false)
-    expect(eye).toBe(2.6)
     // 4 m long, its camera 0.3 m aside and 0.5 m further back than its socket: kept at the end.
-    const arm = armOfSeat('thirdPerson', seatOf(pivot, 4, [0.3, 0, 0.5]), eye ?? 0)
+    const arm = armOfSeat('thirdPerson', seatOf(pivot, 4, [0.3, 0, 0.5]), pivot)
     expect(arm.armLength).toBeCloseTo(4.5, 6)
     close(arm.armOffset, [0.3, 0, 0])
   })
 
-  it('folds an arm hung off the body’s axis into the end’s offset: the engine pivots on it', () => {
+  it('hangs an arm off the body’s axis at its own origin, its end’s offset left alone', () => {
     const pivot: Vec3 = [0.5, 2, -1]
-    const arm = armOfSeat(
-      'thirdPerson',
-      seatOf(pivot, 4, [0, 0, 0]),
-      pivotHeightOf(pivot, false) ?? 0,
-    )
-    expect(arm.armLength).toBeCloseTo(3, 6)
-    close(arm.armOffset, [0.5, 0, 0])
-  })
-
-  it('holds an arm that does not tilt with the look at the tilt it is turned by', () => {
-    // Top down, or `inheritPitch: false`: 1.7 m up, turned 30° down, 8 m long.
-    const pivot: Vec3 = [0, 1.7, 0]
-    const arm = armOfSeat(
-      'topDown',
-      seatOf(pivot, 8, [0, 0, 0], [-30, 0, 0]),
-      pivotHeightOf(pivot, false) ?? 0,
-    )
-    expect(arm.armPitch).toBeCloseTo(-Math.PI / 6, 6)
-    expect(arm.armLength).toBeCloseTo(8, 6)
+    const arm = armOfSeat('thirdPerson', seatOf(pivot, 4, [0, 0, 0]), pivot)
+    expect(arm.armLength).toBeCloseTo(4, 6)
     close(arm.armOffset, [0, 0, 0])
   })
 
-  it('keeps the body’s eye for a camera seen through the eyes, or with no spring arm', () => {
-    expect(pivotHeightOf([0, 2.6, 0], true)).toBeNull()
-    expect(pivotHeightOf(null, false)).toBeNull()
+  it('holds an arm that does not tilt with the look at the tilt it is turned by', () => {
+    // Top down, or `armInheritPitch: false`: 1.7 m up, turned 30° down, 8 m long.
+    const pivot: Vec3 = [0, 1.7, 0]
+    const arm = armOfSeat('topDown', seatOf(pivot, 8, [0, 0, 0], [-30, 0, 0]), pivot)
+    expect(arm.armPitch).toBeCloseTo(-Math.PI / 6, 6)
+    expect(arm.armLength).toBeCloseTo(8, 6)
+    close(arm.armOffset, [0, 0, 0])
   })
 })

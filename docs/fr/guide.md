@@ -1071,16 +1071,15 @@ pion** en crée un, avec une capsule et un bras de 4 m.
   posez la capsule à la moitié de la nouvelle hauteur pour que sa cage le recouvre.
 - **Le Bras ressort** (flèche rouge, dessiné en trait rouge de son origine à son bout) : ce qui pend
   dessous, la caméra, se tient à son bout, à 0 ; déplacer la caméra dans la vue règle donc sa place
-  au bout du bras. En jeu, le bras tourne autour de son origine : montez le bras, le point autour
-  duquel la caméra tourne monte avec lui. Seule limite du moteur : ce point reste sur l'axe du
-  corps ; un bras décalé sur le côté garde son décalage au bout, mais tourne autour de l'axe. Ses Détails reprennent tout le formulaire du bras de l'éditeur de référence :
-  **Caméra** (longueur du bras, décalage du bout, décalage de la cible), **Collision** (tester la
-  collision, taille et canal de la sonde, ce qu'elle fait contre un obstacle), **Réglages caméra** (suivre la rotation du joueur,
-  hériter le tangage, le lacet, le roulis) et **Retard** (retard caméra, sa vitesse et sa distance
-  maximale, retard de rotation, sous-pas, repères). Une ligne grisée est un réglage que le moteur
-  n'a pas encore : sa bulle le dit (voir `docs/fr/ecarts-moteur.md`). Contre un poteau, le bras se
-  raccourcit d'un coup (« Bloquer la caméra », la caméra arrêtée contre le poteau, attend le
-  moteur) ; « Retard caméra » adoucit le reste du mouvement.
+  au bout du bras. En jeu, le bras tourne autour de son origine, là où il est posé, même décalé
+  sur le côté ou vers l'avant : montez le bras, le point autour duquel la caméra tourne monte avec
+  lui. Ses Détails reprennent tout le formulaire du bras de l'éditeur de référence : **Caméra**
+  (longueur du bras, décalage du bout, décalage de la cible), **Collision** (tester la collision,
+  taille et canal de la sonde), **Réglages caméra** (suivre la rotation du joueur, hériter le
+  tangage, le lacet, le roulis) et **Retard** (retard caméra, sa vitesse et sa distance maximale,
+  retard de rotation, sous-pas, repères). Les réglages d'un retard restent grisés tant que ce
+  retard n'est pas coché. Contre un poteau, le bras se raccourcit pour que la caméra passe devant ;
+  « Retard caméra » adoucit le reste du mouvement.
 
 Le **Départ du joueur** n'est qu'un repère : où le pion apparaît, tourné vers où, sous quelle
 étiquette. Une scène peut en avoir plusieurs (l'entrée, la porte du sous-sol) : le jeu fait

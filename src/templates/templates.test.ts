@@ -3,7 +3,7 @@ import en from '@/i18n/en/documents.json'
 import fr from '@/i18n/fr/documents.json'
 import { parseLevel, type Actor, type Level, type Vec3 } from '@/model/level'
 import { worldTransformOf } from '@/model/playerGround'
-import { armOfSeat, pivotHeightOf } from '@/runtime/character'
+import { armOfSeat } from '@/runtime/character'
 import { compileScript } from '@/runtime/compile'
 import schemaText from '../../public/engine/schema.json?raw'
 import { aimed } from './build'
@@ -311,13 +311,13 @@ describe('the levels', () => {
       const [x, y, z] = worldTransformOf(level, named(level, name)).position
       return [x - sx, y - sy, z - sz]
     }
-    const pivot = pivotHeightOf(inStart('SpringArm'), false)
-    expect(pivot).toBeCloseTo(1.7)
+    const pivot = inStart('SpringArm')
+    expect(pivot[1]).toBeCloseTo(1.7)
     const seat = inStart('Camera')
     expect(seat[1]).toBeCloseTo(12)
     expect(seat[2]).toBeCloseTo(4)
     // The view 12 m over the feet and 4 m back, looking down at eye height, as it always did.
-    const played = armOfSeat('topDown', seat, pivot ?? 0)
+    const played = armOfSeat('topDown', seat, pivot)
     expect(played.armPitch).toBeCloseTo(-Math.atan2(12 - 1.7, 4))
     expect(played.armLength).toBeCloseTo(Math.hypot(12 - 1.7, 4))
   })

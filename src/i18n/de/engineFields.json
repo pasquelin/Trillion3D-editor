@@ -2385,7 +2385,19 @@
         "armCollision": "Verkürzt den Arm, wenn eine Wand oder ein Pfosten zwischen Figur und Kamera steht, damit die Kamera nicht hindurchragt.",
         "armProbeRadius": "Die Größe der Kugel, die der Arm zur Kamera hin vorschiebt, um Hindernisse zu finden: wie weit die Kamera vor einer Wand anhält.",
         "armLagSpeed": "Wie schnell die Kamera die Figur pro Sekunde einholt: je höher, desto enger folgt sie. 10 ergibt eine weiche Verzögerung.",
-        "armLagMaxDistance": "Die größte Strecke, die die Kamera hinter der Figur zurückbleiben darf. 0: ohne Grenze."
+        "armLagMaxDistance": "Die größte Strecke, die die Kamera hinter der Figur zurückbleiben darf. 0: ohne Grenze.",
+        "armTargetOffset": "Verschiebt den Ursprung des Arms in der Welt, in Metern [x, y, z], ohne sich mit dem Charakter zu drehen: um zum Beispiel über den Kopf hinaus zu zielen.",
+        "armFollowsLook": "Der Arm dreht sich mit dem Blick des Spielers statt mit dem Körper, der ihn trägt: Die Kamera folgt der Maus oder dem Stick.",
+        "armInheritPitch": "Mit Häkchen neigt sich der Arm mit dem Blick nach oben und unten. Ohne Häkchen behält er die Neigung bei, in der seine Kamera steht, wie bei einer Draufsicht.",
+        "armInheritYaw": "Der Arm übernimmt seine Drehung nach links und rechts vom Blick oder vom übergeordneten Objekt. Ohne Häkchen bleibt er nach −Z ausgerichtet.",
+        "armInheritRoll": "Der Arm übernimmt seine Seitenneigung vom Blick oder vom übergeordneten Objekt. Ohne Häkchen bleibt er aufrecht.",
+        "armProbeChannel": "Der Kollisionskanal, in dem die Kugel des Arms nach Hindernissen sucht: Nur Objekte, die diesen Kanal blockieren, verkürzen den Arm.",
+        "armLag": "Der Ursprung des Arms bleibt hinter dem Charakter zurück und holt dann auf, was die Bewegungen der Kamera weicher macht, auch in der Ich-Perspektive.",
+        "armRotationLag": "Die Drehung des Arms bleibt hinter dem zurück, dem sie folgt, und holt dann auf: Die Kamera dreht sich sanft.",
+        "armRotationLagSpeed": "Wie schnell die Drehung des Arms dem, was sie verfolgt, pro Sekunde aufholt: je höher, desto enger haftet sie daran. Standard 10.",
+        "armLagSubstepping": "Berechnet die Verzögerung in kleinen Schritten von höchstens der maximalen Schrittdauer, damit sie unabhängig von der Bildrate gleich bleibt.",
+        "armLagMaxTimeStep": "Die längste Dauer eines kleinen Verzögerungsschritts in Sekunden. Je kürzer, desto gleichmäßiger die Verzögerung, bei etwas mehr Rechenaufwand.",
+        "armDrawLagMarkers": "Zeichnet während des Spiels den Drehpunkt des Arms (grün), dort, wo die Verzögerung ihn hält (gelb), und die Linie dazwischen (rot, wenn der maximale Abstand ihn hält): zum Einstellen der Verzögerung."
       },
       "vehicle": {
         "kind": "Die Maschine, die der Körper wird: ein Auto (drei Räder oder mehr), ein Motorrad (zwei, es hält sich selbst aufrecht) oder ein Kettenfahrzeug (zwei Räder oder mehr auf jeder Seite). Jede beginnt als ihre eigene echte Maschine.",
@@ -4966,7 +4978,19 @@
           "armCollision": "Kollision prüfen",
           "armProbeRadius": "Größe der Sonde (m)",
           "armLagSpeed": "Verzögerungsgeschwindigkeit (/s)",
-          "armLagMaxDistance": "Max. Verzögerungsabstand (m)"
+          "armLagMaxDistance": "Max. Verzögerungsabstand (m)",
+          "armTargetOffset": "Versatz des Ziels (m)",
+          "armFollowsLook": "Der Drehung des Spielers folgen",
+          "armInheritPitch": "Neigung übernehmen",
+          "armInheritYaw": "Gierwinkel übernehmen",
+          "armInheritRoll": "Rollwinkel übernehmen",
+          "armProbeChannel": "Kanal der Sonde",
+          "armLag": "Kameraverzögerung",
+          "armRotationLag": "Drehverzögerung",
+          "armRotationLagSpeed": "Geschwindigkeit der Drehverzögerung (/s)",
+          "armLagSubstepping": "Unterschritte der Verzögerung",
+          "armLagMaxTimeStep": "Max. Verzögerungsschritt (s)",
+          "armDrawLagMarkers": "Verzögerungsmarkierungen zeichnen"
         },
         "vehicle": {
           "kind": "Fahrzeugtyp",
@@ -5317,6 +5341,18 @@
             "car": "Auto",
             "motorcycle": "Motorrad",
             "tracked": "Kettenfahrzeug"
+          }
+        },
+        "character": {
+          "armProbeChannel": {
+            "worldStatic": "Statische Welt",
+            "worldDynamic": "Dynamische Welt",
+            "pawn": "Charakter",
+            "visibility": "Sichtbarkeit",
+            "camera": "Kamera",
+            "physicsBody": "Physikkörper",
+            "vehicle": "Fahrzeug",
+            "destructible": "Zerstörbar"
           }
         }
       },

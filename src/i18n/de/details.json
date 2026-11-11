@@ -420,9 +420,7 @@
         "pictureCoversColor": "Das Hintergrundbild überdeckt sie: Wählen Sie zuerst „Farbe“ in „Hintergrund“.",
         "wired": "Eine Verbindung liefert diesen Wert bereits: Trennen Sie sie, um ihn hier einzustellen.",
         "wirePosition": "Verbinden Sie zuerst etwas mit dem Eingang Position dieses Knotens.",
-        "constrainFirst": "Ohne Wirkung, solange das Bild die Form des Bildschirms annimmt: Aktivieren Sie zuerst „Proportionen beibehalten“.",
-        "engineLacks": "Die Engine unterstützt das noch nicht: Diese Einstellung des Referenzformulars wartet auf ihre Engine-Version (siehe die Lücken der Engine in der Dokumentation).",
-        "lagFirst": "Ohne Wirkung, solange die Kamera ohne Verzögerung folgt: Aktivieren Sie zuerst „Kameraverzögerung“."
+        "constrainFirst": "Ohne Wirkung, solange das Bild die Form des Bildschirms annimmt: Aktivieren Sie zuerst „Proportionen beibehalten“."
       }
     },
     "copyProperty": "Kopieren",
@@ -564,46 +562,6 @@
         "cameraSettings": "Kameraeinstellungen",
         "lag": "Verzögerung",
         "other": "Sonstiges"
-      },
-      "fields": {
-        "armTargetOffset": "Versatz des Ziels (m)",
-        "armProbeChannel": "Kanal der Sonde",
-        "armObstacle": "Bei einem Hindernis",
-        "armFollowsLook": "Der Drehung der Spielfigur folgen",
-        "inheritPitch": "Neigung übernehmen",
-        "armInheritYaw": "Gierwinkel übernehmen",
-        "armInheritRoll": "Rollwinkel übernehmen",
-        "armLag": "Kameraverzögerung",
-        "armRotationLag": "Drehverzögerung",
-        "armRotationLagSpeed": "Geschwindigkeit der Drehverzögerung (/s)",
-        "armLagSubstepping": "Unterschritte der Verzögerung",
-        "armLagMaxTimeStep": "Max. Zeitschritt (s)",
-        "armDrawLagMarkers": "Verzögerungsmarkierungen zeichnen"
-      },
-      "hints": {
-        "armTargetOffset": "Verschiebt den Punkt, den der Arm anschaut, in der Welt, ohne sich mit ihm zu drehen: über den Kopf zielen, ohne den Drehpunkt zu bewegen.",
-        "armProbeChannel": "Welche Objekte die Sonde des Arms nach Kollisionskanal als Hindernisse sieht.",
-        "armObstacle": "Was die Kamera tut, wenn eine Wand oder ein Pfosten zwischen sie und die Figur gerät. „Arm verkürzen“: Der Arm zieht sich ein, damit die Kamera vor dem Hindernis liegt, was die Engine tut. „Kamera blockieren“: Die Kamera ist eine Kugel, die am Hindernis anhält und daran entlanggleitet; der Arm behält seine Länge.",
-        "armFollowsLook": "Der Arm dreht sich mit dem Blick des Spielers (Maus, rechter Stick). Die Engine macht das immer.",
-        "inheritPitch": "Aktiviert, neigt sich der Arm mit dem Blick nach oben und unten. Deaktiviert behält er die Neigung, in der seine Kamera steht, wie bei einer Draufsicht.",
-        "armInheritYaw": "Der Arm dreht sich mit dem Blick nach links und rechts. Die Engine macht das immer.",
-        "armInheritRoll": "Der Arm neigt sich mit dem Blick zur Seite. Die Engine neigt den Arm nie.",
-        "armLag": "Die Kamera holt die Figur mit einer leichten Verzögerung ein, statt ihr millimetergenau zu folgen: Die Stöße beim Gehen werden geglättet.",
-        "armRotationLag": "Die Kamera holt auch Drehungen mit einer Verzögerung ein, statt sich mit dem Blick sofort zu drehen.",
-        "armRotationLagSpeed": "Wie schnell die Kamera eine Drehung pro Sekunde einholt.",
-        "armLagSubstepping": "Berechnet die Verzögerung in kleinen Schritten, wenn ein Bild lange dauert, damit sie bei niedrigen und hohen Bildraten gleich bleibt.",
-        "armLagMaxTimeStep": "Die längste Dauer eines Verzögerungsschritts, wenn die Verzögerung in Unterschritten berechnet wird.",
-        "armDrawLagMarkers": "Zeichnet im Spiel, wohin der Arm möchte und wo ihn die Verzögerung hält, um die Verzögerung nach Augenmaß einzustellen."
-      },
-      "choices": {
-        "armProbeChannel": {
-          "camera": "Kamera",
-          "visibility": "Sichtbarkeit"
-        },
-        "armObstacle": {
-          "shorten": "Arm verkürzen",
-          "block": "Kamera blockieren"
-        }
       }
     },
     "bodyCapsule": {

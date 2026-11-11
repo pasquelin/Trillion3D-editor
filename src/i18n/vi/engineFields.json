@@ -2385,7 +2385,19 @@
         "armCollision": "Rút ngắn cánh tay khi có tường hoặc cột chắn giữa nhân vật và camera, để camera không xuyên qua.",
         "armProbeRadius": "Kích thước khối cầu mà cánh tay quét về phía camera để tìm vật cản: camera dừng cách tường bao xa.",
         "armLagSpeed": "Camera bắt kịp nhân vật nhanh đến mức nào, tính theo giây: càng cao thì càng sát. 10 cho một độ trễ mềm.",
-        "armLagMaxDistance": "Khoảng cách xa nhất mà camera có thể kéo lại phía sau nhân vật. 0: không giới hạn."
+        "armLagMaxDistance": "Khoảng cách xa nhất mà camera có thể kéo lại phía sau nhân vật. 0: không giới hạn.",
+        "armTargetOffset": "Dịch chuyển gốc của cánh tay trong thế giới, tính bằng mét [x, y, z], mà không xoay theo nhân vật: ví dụ để ngắm phía trên đầu.",
+        "armFollowsLook": "Cánh tay xoay theo tầm nhìn của người chơi thay vì theo thân nhân vật mang nó: camera theo chuột hoặc cần analog.",
+        "armInheritPitch": "Được chọn: cánh tay nghiêng lên xuống theo tầm nhìn. Bỏ chọn: nó giữ độ nghiêng mà camera đang đặt, như góc nhìn từ trên xuống.",
+        "armInheritYaw": "Cánh tay lấy độ xoay trái-phải từ tầm nhìn hoặc từ đối tượng cha. Khi bỏ chọn, nó giữ hướng về −Z.",
+        "armInheritRoll": "Cánh tay lấy độ nghiêng sang bên từ tầm nhìn hoặc từ đối tượng cha. Khi bỏ chọn, nó giữ thẳng đứng.",
+        "armProbeChannel": "Kênh va chạm mà quả cầu của cánh tay dùng để tìm chướng ngại: chỉ các đối tượng chặn kênh này mới làm ngắn cánh tay.",
+        "armLag": "Gốc cánh tay tụt lại sau nhân vật rồi bắt kịp, giúp chuyển động camera mượt hơn, kể cả ở góc nhìn thứ nhất.",
+        "armRotationLag": "Độ xoay của cánh tay tụt lại sau thứ nó theo rồi bắt kịp: camera xoay mượt.",
+        "armRotationLagSpeed": "Tốc độ độ xoay của cánh tay đuổi kịp thứ nó theo, mỗi giây: càng cao thì càng bám sát. Mặc định 10.",
+        "armLagSubstepping": "Tính độ trễ theo các bước nhỏ không dài hơn bước tối đa, để giữ nguyên dù tốc độ khung hình là bao nhiêu.",
+        "armLagMaxTimeStep": "Bước nhỏ dài nhất của một độ trễ, tính bằng giây. Càng ngắn thì độ trễ càng ổn định, đổi lại tốn thêm chút tính toán.",
+        "armDrawLagMarkers": "Vẽ khi chơi trục xoay của cánh tay (xanh lá), nơi độ trễ giữ nó (vàng), và đường nối giữa hai điểm (đỏ khi khoảng cách tối đa đang giữ nó): để chỉnh độ trễ."
       },
       "vehicle": {
         "kind": "Máy mà body trở thành: ô tô (ba bánh trở lên), xe máy (hai bánh, tự giữ thăng bằng) hoặc xe bánh xích (hai bánh trở lên mỗi bên). Mỗi loại bắt đầu từ máy thực của riêng nó.",
@@ -4966,7 +4978,19 @@
           "armCollision": "Va chạm camera",
           "armProbeRadius": "Bán kính dò (m)",
           "armLagSpeed": "Độ trễ camera (/s)",
-          "armLagMaxDistance": "Độ trễ tối đa (m)"
+          "armLagMaxDistance": "Độ trễ tối đa (m)",
+          "armTargetOffset": "Độ lệch mục tiêu (m)",
+          "armFollowsLook": "Theo góc xoay của người chơi",
+          "armInheritPitch": "Kế thừa độ cúi (pitch)",
+          "armInheritYaw": "Kế thừa độ xoay (yaw)",
+          "armInheritRoll": "Kế thừa độ nghiêng (roll)",
+          "armProbeChannel": "Kênh đầu dò",
+          "armLag": "Độ trễ camera",
+          "armRotationLag": "Độ chậm trễ xoay",
+          "armRotationLagSpeed": "Tốc độ trễ xoay (/giây)",
+          "armLagSubstepping": "Chia nhỏ bước trễ",
+          "armLagMaxTimeStep": "Bước trễ tối đa (s)",
+          "armDrawLagMarkers": "Vẽ điểm đánh dấu độ trễ"
         },
         "vehicle": {
           "kind": "Loại phương tiện",
@@ -5317,6 +5341,18 @@
             "car": "Ô tô",
             "motorcycle": "Xe máy",
             "tracked": "Xe bánh xích"
+          }
+        },
+        "character": {
+          "armProbeChannel": {
+            "worldStatic": "Thế giới tĩnh",
+            "worldDynamic": "Thế giới động",
+            "pawn": "Nhân vật",
+            "visibility": "Tầm nhìn",
+            "camera": "Camera",
+            "physicsBody": "Vật thể vật lý",
+            "vehicle": "Phương tiện",
+            "destructible": "Phá hủy được"
           }
         }
       },

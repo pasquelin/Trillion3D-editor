@@ -418,9 +418,7 @@
         "pictureCoversColor": "The backdrop picture covers it: choose “Colour” in “Background” first.",
         "wired": "A wire already gives this value: unplug it to set it here.",
         "wirePosition": "Wire something to this node’s Position input first.",
-        "constrainFirst": "No effect while the picture takes the screen’s shape: tick « Constrain aspect ratio » first.",
-        "engineLacks": "The engine does not handle it yet: this row of the reference form waits for its engine version (see the engine gaps in the documentation).",
-        "lagFirst": "No effect while the camera follows without lag: tick « Camera lag » first."
+        "constrainFirst": "No effect while the picture takes the screen’s shape: tick « Constrain aspect ratio » first."
       }
     },
     "multiple_many": "{{count, number}} actors selected: a value you enter applies to all of them",
@@ -564,46 +562,6 @@
         "cameraSettings": "Camera settings",
         "lag": "Lag",
         "other": "Other"
-      },
-      "fields": {
-        "armTargetOffset": "Target offset (m)",
-        "armProbeChannel": "Probe channel",
-        "armObstacle": "Against an obstacle",
-        "armFollowsLook": "Follow the player's rotation",
-        "inheritPitch": "Inherit pitch",
-        "armInheritYaw": "Inherit yaw",
-        "armInheritRoll": "Inherit roll",
-        "armLag": "Camera lag",
-        "armRotationLag": "Rotation lag",
-        "armRotationLagSpeed": "Rotation lag speed (/s)",
-        "armLagSubstepping": "Lag substepping",
-        "armLagMaxTimeStep": "Max time step (s)",
-        "armDrawLagMarkers": "Draw lag markers"
-      },
-      "hints": {
-        "armTargetOffset": "Moves the point the arm looks at, in the world, without turning with it: aiming above the head without moving the pivot.",
-        "armProbeChannel": "Which objects the arm's probe sees as obstacles, by collision channel.",
-        "armObstacle": "What the camera does when a wall or a post comes between it and the character. « Shorten the arm »: the arm draws in so that the camera passes in front of the obstacle, what the engine does. « Block the camera »: the camera is a ball that stops against the obstacle and slides along it, the arm keeping its length.",
-        "armFollowsLook": "The arm turns with the player's look (mouse, right stick). The engine always does.",
-        "inheritPitch": "On, the arm tilts up and down with the look. Off, it keeps the tilt its camera is placed at, as a top-down view.",
-        "armInheritYaw": "The arm turns left and right with the look. The engine always does.",
-        "armInheritRoll": "The arm leans sideways with the look. The engine never leans the arm.",
-        "armLag": "The camera catches up with the character with a slight lag instead of following it to the millimetre: the jolts of walking are smoothed.",
-        "armRotationLag": "The camera also catches up with turns with a lag, instead of turning at once with the look.",
-        "armRotationLagSpeed": "How fast the camera catches up with a turn, per second.",
-        "armLagSubstepping": "Works the lag out in small steps when a frame lasts long, so that it stays the same at low and high frame rates.",
-        "armLagMaxTimeStep": "The longest a lag step lasts when the lag is worked out in substeps.",
-        "armDrawLagMarkers": "Draws in play where the arm would be and where the lag holds it, to tune the lag by eye."
-      },
-      "choices": {
-        "armProbeChannel": {
-          "camera": "Camera",
-          "visibility": "Visibility"
-        },
-        "armObstacle": {
-          "shorten": "Shorten the arm",
-          "block": "Block the camera"
-        }
       }
     },
     "bodyCapsule": {

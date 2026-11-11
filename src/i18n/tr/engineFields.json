@@ -2385,7 +2385,19 @@
         "armCollision": "Bir duvar ya da direk karakterle kamera arasına girdiğinde kolu kısaltır; kamera içinden geçmez.",
         "armProbeRadius": "Engelleri bulmak için kolun kameraya doğru süpürdüğü kürenin boyutu: kameranın bir duvardan ne kadar uzakta durduğu.",
         "armLagSpeed": "Kameranın karakteri saniyede ne kadar hızla yakaladığı: değer yükseldikçe daha sıkı yapışır. 10 yumuşak bir gecikme verir.",
-        "armLagMaxDistance": "Kameranın karakterin gerisinde en fazla ne kadar geride kalabileceği. 0: sınır yok."
+        "armLagMaxDistance": "Kameranın karakterin gerisinde en fazla ne kadar geride kalabileceği. 0: sınır yok.",
+        "armTargetOffset": "Dünyada kolun başlangıç noktasını [x, y, z] metre cinsinden kaydırır; karakterle birlikte dönmez: örneğin başın üstüne nişan almak için.",
+        "armFollowsLook": "Kol, onu taşıyan gövdeyle değil, oyuncunun bakışıyla döner: kamera fareyi ya da çubuğu izler.",
+        "armInheritPitch": "İşaretliyse kol, bakışla birlikte yukarı-aşağı eğilir. İşaretsizse, üstten görünümde olduğu gibi kameranın durduğu eğimi korur.",
+        "armInheritYaw": "Kol sol-sağ dönüşünü bakıştan ya da üst nesnesinden alır. İşaretlenmezse −Z’ye bakmaya devam eder.",
+        "armInheritRoll": "Kol yan eğimini bakıştan ya da üst nesnesinden alır. İşaretlenmezse dik kalır.",
+        "armProbeChannel": "Kolun küresinin engel aradığı çarpışma kanalı: yalnızca bu kanalı engelleyen nesneler kolu kısaltır.",
+        "armLag": "Kolun başlangıç noktası karakterin gerisinde kalır, sonra yetişir; bu da kameranın hareketlerini yumuşatır, birinci şahıs görünümde de.",
+        "armRotationLag": "Kolun dönüşü takip ettiği şeyin gerisinde kalır, sonra yetişir: kamera yumuşak döner.",
+        "armRotationLagSpeed": "Kolun dönüşünün takip ettiği şeye saniyede ne kadar hızlı yetiştiği: yükseldikçe daha sıkı yapışır. Varsayılan 10.",
+        "armLagSubstepping": "Gecikmeyi, en uzun adımı aşmayan küçük adımlarla hesaplar; böylece kare hızı ne olursa olsun aynı kalır.",
+        "armLagMaxTimeStep": "Bir gecikme küçük adımının en uzun süresi, saniye cinsinden. Ne kadar kısaysa gecikme o kadar düzenli olur, ama biraz daha fazla hesap gerekir.",
+        "armDrawLagMarkers": "Oyun sırasında kolun pivotunu (yeşil), gecikmenin onu tuttuğu yeri (sarı) ve ikisi arasındaki çizgiyi (en büyük mesafe tutuyorsa kırmızı) çizer: gecikmeyi ayarlamak için."
       },
       "vehicle": {
         "kind": "Gövdenin dönüşeceği makine: araba (üç veya daha çok tekerlek), motosiklet (iki tekerlek, kendi kendine dik durur) veya paletli araç (her yanda iki veya daha çok tekerlek). Her biri kendi gerçek makinesinden başlar.",
@@ -4966,7 +4978,19 @@
           "armCollision": "Kamera çarpışması",
           "armProbeRadius": "Sonda yarıçapı (m)",
           "armLagSpeed": "Kamera gecikmesi (/s)",
-          "armLagMaxDistance": "En büyük gecikme mesafesi (m)"
+          "armLagMaxDistance": "En büyük gecikme mesafesi (m)",
+          "armTargetOffset": "Hedef ofseti (m)",
+          "armFollowsLook": "Oyuncunun dönüşünü takip et",
+          "armInheritPitch": "Eğimi devral",
+          "armInheritYaw": "Sapmayı devral",
+          "armInheritRoll": "Yalpayı devral",
+          "armProbeChannel": "Sonda kanalı",
+          "armLag": "Kamera gecikmesi",
+          "armRotationLag": "Dönüş gecikmesi",
+          "armRotationLagSpeed": "Dönüş gecikmesi hızı (/sn)",
+          "armLagSubstepping": "Gecikme alt adımlaması",
+          "armLagMaxTimeStep": "Maks. gecikme adımı (s)",
+          "armDrawLagMarkers": "Gecikme işaretçilerini çiz"
         },
         "vehicle": {
           "kind": "Araç türü",
@@ -5317,6 +5341,18 @@
             "car": "Araba",
             "motorcycle": "Motosiklet",
             "tracked": "Paletli araç"
+          }
+        },
+        "character": {
+          "armProbeChannel": {
+            "worldStatic": "Statik dünya",
+            "worldDynamic": "Dinamik dünya",
+            "pawn": "Karakter",
+            "visibility": "Görünürlük",
+            "camera": "Kamera",
+            "physicsBody": "Fizik gövdesi",
+            "vehicle": "Araç",
+            "destructible": "Yıkılabilir"
           }
         }
       },
