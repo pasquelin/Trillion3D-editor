@@ -312,10 +312,10 @@ export function upgradedScene(
  */
 function upgradedArm(actor: unknown): unknown {
   if (!isPlainRecord(actor) || actor.kind !== 'springArm') return actor
-  const { inheritPitch, ...rest } = actor
-  const character = lagSwitched(isPlainRecord(actor.character) ? actor.character : {})
-  const tilt = inheritPitch === false ? { ...character, armInheritPitch: false } : character
-  return Object.keys(tilt).length > 0 ? { ...rest, character: tilt } : withoutKey(rest, 'character')
+  const { inheritPitch, character, ...rest } = actor
+  const fields = lagSwitched(isPlainRecord(character) ? character : {})
+  if (inheritPitch === false) fields.armInheritPitch = false
+  return Object.keys(fields).length > 0 ? { ...rest, character: fields } : rest
 }
 
 /**

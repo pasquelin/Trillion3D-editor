@@ -14,8 +14,8 @@ import { SEATED_ARM_FIELDS, type Actor, type Level, type Transform, type Vec3 } 
  * Which of the engine's character fields each part gives the game, and takes from a game mode
  * that held them, by the engine's own names: the spring arm the camera arm's (`arm…`) but its
  * length, offset, pitch, pivot and parent — where it and its camera stand say those
- * (`SEATED_ARM_FIELDS`) —, the
- * capsule the body's size (`capsule…`). A field the engine adds under either name is the part's.
+ * (`SEATED_ARM_FIELDS`) —, the capsule the body's size (`capsule…`). A field the engine adds under
+ * either name is the part's.
  */
 export const PART_TAKES: Record<'springArm' | 'bodyCapsule', (field: string) => boolean> = {
   springArm: field => field.startsWith('arm') && !SEATED_ARM_FIELDS.includes(field),

@@ -48,15 +48,21 @@ const CAPSULE_CATEGORIES: readonly Category[] = [
   { id: 'shape', rows: ['capsuleHeight', 'capsuleRadius'] },
 ]
 
-/** The lag rows that set a lag, each with the lags it sets: greyed while none is on. */
-const LAG_SETTINGS: Readonly<Record<string, readonly string[]>> = {
-  armLagSpeed: ['armLag'],
-  armLagMaxDistance: ['armLag'],
-  armRotationLagSpeed: ['armRotationLag'],
-  armLagSubstepping: ['armLag', 'armRotationLag'],
-  armLagMaxTimeStep: ['armLag', 'armRotationLag'],
+const LAGS = ['armLag', 'armRotationLag']
+
+/**
+ * The rows that wait on switches, as the reference greys them: each on its needs in turn, a need
+ * met by any of its switches on — a lag's settings on that lag, the sub-step's length on the
+ * sub-steps too.
+ */
+const WAITS: Readonly<Record<string, readonly (readonly string[])[]>> = {
+  armLagSpeed: [['armLag']],
+  armLagMaxDistance: [['armLag']],
+  armRotationLagSpeed: [['armRotationLag']],
+  armLagSubstepping: [LAGS],
+  armLagMaxTimeStep: [LAGS, ['armLagSubstepping']],
   // The engine marks where a lag holds the arm's origin: its turn's lag draws none.
-  armDrawLagMarkers: ['armLag'],
+  armDrawLagMarkers: [['armLag']],
 }
 
 /** Where the engine's words for the character's fields are, the game mode's own. */
@@ -111,17 +117,19 @@ function PartCategory({
     [actors],
   )
   const values = part.character ?? NO_VALUES
-  // A lag's settings wait while that lag is off, as the reference greys them: the lag first.
+  // A row waiting on a switch says which to turn on first; one left unset is the engine's default.
   const blocked = useMemo(() => {
-    const said = (lags: readonly string[]) =>
+    const on = (field: string) =>
+      (values[field] ?? engine.objects.character[field]?.default) === true
+    const said = (need: readonly string[]) =>
       needSentence(
         t,
-        { turn: 'on', names: lags.map(field => ({ field, scope: CHARACTER })) },
+        { turn: 'on', names: need.map(field => ({ field, scope: CHARACTER })) },
         engine,
       )
     const waiting = Object.keys(fields).flatMap((name): [string, string][] => {
-      const lags = LAG_SETTINGS[name]
-      return lags?.every(lag => values[lag] !== true) ? [[name, said(lags)]] : []
+      const unmet = WAITS[name]?.find(need => !need.some(on))
+      return unmet ? [[name, said(unmet)]] : []
     })
     return waiting.length ? Object.fromEntries(waiting) : undefined
   }, [fields, values, engine, t])

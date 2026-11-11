@@ -222,9 +222,8 @@ function schemaOf(checker: ts.TypeChecker, type: ts.Type, readonly: boolean): Sc
   // Names, and patterns a project names its own by (a collision channel's `gameTrace${number}`):
   // the names are a form's choices.
   const names = parts.filter(t => t.isStringLiteral())
-  const patterns = parts.filter(t => t.flags & ts.TypeFlags.TemplateLiteral)
-  if (names.length > 1 && names.length + patterns.length === parts.length)
-    return { type: 'string', enum: names.map(t => (t as ts.StringLiteralType).value) } // narrowed by isStringLiteral
+  const named = parts.every(t => t.isStringLiteral() || t.flags & ts.TypeFlags.TemplateLiteral)
+  if (names.length > 1 && named) return { type: 'string', enum: names.map(t => t.value) }
   if (parts.every(t => t.flags & ts.TypeFlags.String)) return { type: 'string' }
   return null
 }

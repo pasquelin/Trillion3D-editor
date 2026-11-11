@@ -31,53 +31,10 @@ export type DescriptorSectionProps = {
   onPatch?: (values: Record<string, FieldValue>) => void
 }
 
-type DescriptorRowsProps = Pick<
-  DescriptorSectionProps,
-  'fields' | 'onChange' | 'onClear' | 'scId' | 'labelPrefix' | 'hintPrefix' | 'actionFor'
->
-
-/**
- * A descriptor's rows alone, the section's body. Each row carries the sentence `hintPrefix` + its
- * name explains it with, never its label again.
- */
-function DescriptorRows({
-  fields,
-  onChange,
-  onClear,
-  scId,
-  labelPrefix = 'inspector.fields.',
-  hintPrefix = 'inspector.fieldHints.',
-  actionFor,
-}: DescriptorRowsProps) {
-  const { t } = useTranslation()
-  return fields.map(field => (
-    <PropertyClipboard
-      key={field.name}
-      field={field}
-      property={`${scId}.${field.name}`}
-      onChange={value => {
-        if (!field.blocked) onChange(field.name, value)
-      }}
-    >
-      <PropertyControl
-        field={field}
-        // The name itself when no translation exists: a parameter under a raw key still says
-        // more than one silently left out.
-        label={t(`${labelPrefix}${field.words ?? field.name}`, field.name)}
-        hint={t(`${hintPrefix}${field.words ?? field.name}`, { defaultValue: '' }) || undefined}
-        blocked={field.blocked && t(field.blocked)}
-        onChange={value => onChange(field.name, value)}
-        onClear={onClear && (() => onClear(field.name))}
-        section={scId}
-        action={actionFor?.(field.name)}
-      />
-    </PropertyClipboard>
-  ))
-}
-
 /**
  * A descriptor, rendered — the studio's `DescriptorSection`: geometry, material, light and camera
- * differ only in which fields they list and which action they end up running.
+ * differ only in which fields they list and which action they end up running. Each row carries
+ * the sentence `hintPrefix` + its name explains it with, never its label again.
  */
 export function DescriptorSection({
   title,
@@ -87,23 +44,38 @@ export function DescriptorSection({
   onClear,
   scId,
   children,
-  labelPrefix,
-  hintPrefix,
+  labelPrefix = 'inspector.fields.',
+  hintPrefix = 'inspector.fieldHints.',
   actionFor,
   defaultOpen,
   onPatch,
 }: DescriptorSectionProps) {
+  const { t } = useTranslation()
   const section = (
     <PropertySection title={title} description={description} scId={scId} defaultOpen={defaultOpen}>
-      <DescriptorRows
-        fields={fields}
-        onChange={onChange}
-        onClear={onClear}
-        scId={scId}
-        labelPrefix={labelPrefix}
-        hintPrefix={hintPrefix}
-        actionFor={actionFor}
-      />
+      {fields.map(field => (
+        <PropertyClipboard
+          key={field.name}
+          field={field}
+          property={`${scId}.${field.name}`}
+          onChange={value => {
+            if (!field.blocked) onChange(field.name, value)
+          }}
+        >
+          <PropertyControl
+            field={field}
+            // The name itself when no translation exists: a parameter under a raw key still says
+            // more than one silently left out.
+            label={t(`${labelPrefix}${field.words ?? field.name}`, field.name)}
+            hint={t(`${hintPrefix}${field.words ?? field.name}`, { defaultValue: '' }) || undefined}
+            blocked={field.blocked && t(field.blocked)}
+            onChange={value => onChange(field.name, value)}
+            onClear={onClear && (() => onClear(field.name))}
+            section={scId}
+            action={actionFor?.(field.name)}
+          />
+        </PropertyClipboard>
+      ))}
       {children}
     </PropertySection>
   )

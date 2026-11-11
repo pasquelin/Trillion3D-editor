@@ -481,7 +481,7 @@ const SpringArmActor = ActorBase.extend({
     .record(z.string(), JsonValue)
     .optional()
     .describe(
-      'The engine character fields of the arm (engine.schema objects=character, arm…), by their engine names: armLength (metres from its origin back to its socket, +Z), armOffset ([x, y, z] metres moving the socket in its frame), armTargetOffset ([x, y, z] metres moving its origin in the world), armCollision (shortens so the camera stops before a wall), armProbeRadius (metres kept from it), armProbeChannel, armFollowsLook, armInheritPitch (false: it holds the tilt its camera stands at, as a top-down view does), armInheritYaw, armInheritRoll, armLag (the camera trails, then catches up; off by default), armLagSpeed (how fast, per second; 10), armLagMaxDistance (metres it may trail; 0 no limit), armRotationLag, armRotationLagSpeed, armLagSubstepping, armLagMaxTimeStep, armDrawLagMarkers. Where it hangs is where it stands. The engine defaults where none is set',
+      'The engine character fields of the arm, by their engine names: every arm… field of engine.schema objects=character, its meaning and default there. Read by the editor its own way: armLength (metres from its origin back to its socket, +Z) and armOffset ([x, y, z] metres moving the socket in its frame) place its children; armInheritPitch false holds the tilt its camera stands at, as a top-down view does; armLag is off until set. It hangs where it stands. The engine defaults where none is set',
     ),
 })
 
