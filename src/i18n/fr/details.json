@@ -418,9 +418,7 @@
         "pictureCoversColor": "L’image du fond la recouvre : choisissez d’abord « Couleur » dans « Fond ».",
         "wired": "Une connexion fournit déjà cette valeur : débranchez-la pour la régler ici.",
         "wirePosition": "Branchez d’abord quelque chose sur l’entrée Position de ce nœud.",
-        "constrainFirst": "Sans effet tant que l’image prend la forme de l’écran : cochez d’abord « Garder les proportions ».",
-        "engineLacks": "Le moteur ne le gère pas encore : ce réglage du formulaire de référence attend sa version du moteur (voir les écarts du moteur dans la documentation).",
-        "lagFirst": "Sans effet tant que la caméra suit sans retard : cochez d’abord « Retard caméra »."
+        "constrainFirst": "Sans effet tant que l’image prend la forme de l’écran : cochez d’abord « Garder les proportions »."
       }
     },
     "multiple_many": "{{count, number}} acteurs sélectionnés : une valeur saisie s’applique à tous",
@@ -563,46 +561,6 @@
         "cameraSettings": "Réglages caméra",
         "lag": "Retard",
         "other": "Autres"
-      },
-      "fields": {
-        "armTargetOffset": "Décalage de la cible (m)",
-        "armProbeChannel": "Canal de la sonde",
-        "armObstacle": "Contre un obstacle",
-        "armFollowsLook": "Suivre la rotation du joueur",
-        "inheritPitch": "Hériter le tangage",
-        "armInheritYaw": "Hériter le lacet",
-        "armInheritRoll": "Hériter le roulis",
-        "armLag": "Retard caméra",
-        "armRotationLag": "Retard de rotation",
-        "armRotationLagSpeed": "Vitesse du retard de rotation (/s)",
-        "armLagSubstepping": "Sous-pas du retard",
-        "armLagMaxTimeStep": "Pas de temps max (s)",
-        "armDrawLagMarkers": "Afficher les repères de retard"
-      },
-      "hints": {
-        "armTargetOffset": "Déplace le point que le bras regarde, dans le monde, sans tourner avec lui : viser au-dessus de la tête sans bouger le pivot.",
-        "armProbeChannel": "Quels objets la sonde du bras voit comme des obstacles, par canal de collision.",
-        "armObstacle": "Ce que fait la caméra quand un mur ou un poteau passe entre elle et le personnage. « Raccourcir le bras » : le bras rentre pour que la caméra passe devant l’obstacle, ce que fait le moteur. « Bloquer la caméra » : la caméra est une boule qui s’arrête contre l’obstacle et glisse le long, le bras gardant sa longueur.",
-        "armFollowsLook": "Le bras tourne avec le regard du joueur (souris, stick droit). Le moteur le fait toujours.",
-        "inheritPitch": "Coché, le bras monte et descend avec le regard. Décoché, il garde l’inclinaison où sa caméra est posée, comme une vue de dessus.",
-        "armInheritYaw": "Le bras tourne à gauche et à droite avec le regard. Le moteur le fait toujours.",
-        "armInheritRoll": "Le bras penche sur le côté avec le regard. Le moteur ne penche jamais le bras.",
-        "armLag": "La caméra rattrape le personnage avec un léger retard au lieu de le suivre au millimètre : les à-coups de la marche sont adoucis.",
-        "armRotationLag": "La caméra rattrape aussi les rotations avec un retard, au lieu de tourner d’un coup avec le regard.",
-        "armRotationLagSpeed": "À quelle vitesse la caméra rattrape une rotation, par seconde.",
-        "armLagSubstepping": "Calcule le retard en petits pas quand une image dure longtemps, pour qu’il reste le même à bas comme à haut débit d’images.",
-        "armLagMaxTimeStep": "La durée la plus longue d’un pas de retard quand le retard est calculé en sous-pas.",
-        "armDrawLagMarkers": "Dessine en jeu où le bras voudrait être et où le retard le tient, pour régler le retard à l’œil."
-      },
-      "choices": {
-        "armProbeChannel": {
-          "camera": "Caméra",
-          "visibility": "Visibilité"
-        },
-        "armObstacle": {
-          "shorten": "Raccourcir le bras",
-          "block": "Bloquer la caméra"
-        }
       }
     },
     "bodyCapsule": {

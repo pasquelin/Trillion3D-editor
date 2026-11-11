@@ -2385,7 +2385,19 @@
         "armCollision": "벽이나 기둥이 캐릭터와 카메라 사이에 들어오면 팔을 줄여, 카메라가 벽을 뚫고 지나가지 않게 합니다.",
         "armProbeRadius": "팔이 장애물을 찾으려고 카메라 쪽으로 미끄러뜨리는 구의 크기입니다. 벽에서 얼마나 떨어진 곳에서 카메라가 멈출지를 정합니다.",
         "armLagSpeed": "카메라가 초당 캐릭터를 얼마나 빨리 따라잡는지입니다. 값이 클수록 캐릭터에 더 바짝 붙습니다. 10이면 부드러운 지연이 생깁니다.",
-        "armLagMaxDistance": "카메라가 캐릭터 뒤로 처질 수 있는 가장 먼 거리입니다. 0이면 제한이 없습니다."
+        "armLagMaxDistance": "카메라가 캐릭터 뒤로 처질 수 있는 가장 먼 거리입니다. 0이면 제한이 없습니다.",
+        "armTargetOffset": "월드에서 팔의 원점을 [x, y, z] 미터 단위로 옮깁니다. 캐릭터와 함께 회전하지는 않습니다: 예를 들어 머리 위를 겨냥하려는 경우에 씁니다.",
+        "armFollowsLook": "팔은 자신을 든 몸이 아니라 플레이어의 시선을 따라 회전합니다: 카메라는 마우스나 스틱을 따릅니다.",
+        "armInheritPitch": "체크하면 팔이 시선에 따라 위아래로 기울어집니다. 체크를 해제하면 탑다운 뷰처럼 카메라가 놓인 기울기를 그대로 유지합니다.",
+        "armInheritYaw": "팔은 좌우 회전을 시선이나 부모 객체에서 받습니다. 체크를 해제하면 −Z를 향한 채로 있습니다.",
+        "armInheritRoll": "팔은 옆으로 기우는 각도를 시선이나 부모 객체에서 받습니다. 체크를 해제하면 똑바로 서 있습니다.",
+        "armProbeChannel": "팔의 구체가 장애물을 찾는 충돌 채널입니다: 이 채널을 막는 객체만 팔을 짧게 만듭니다.",
+        "armLag": "팔의 원점이 캐릭터 뒤에서 뒤처지다가 따라잡아, 카메라의 움직임을 부드럽게 합니다. 1인칭에서도 마찬가지입니다.",
+        "armRotationLag": "팔의 회전은 따라가는 대상 뒤에서 뒤처지다가 따라잡습니다: 카메라가 부드럽게 회전합니다.",
+        "armRotationLagSpeed": "팔의 회전이 따라가는 대상을 초당 얼마나 빨리 따라잡는지 정합니다. 높을수록 더 바싹 붙습니다. 기본값 10.",
+        "armLagSubstepping": "지연을 최대 단계보다 길지 않은 작은 단계로 계산하여, 프레임 속도와 상관없이 같게 유지합니다.",
+        "armLagMaxTimeStep": "지연의 작은 단계 중 가장 긴 길이를 초 단위로 정합니다. 짧을수록 지연이 더 고르지만 계산이 조금 더 필요합니다.",
+        "armDrawLagMarkers": "플레이 중에 팔의 피벗(초록), 지연이 그것을 붙잡는 위치(노랑), 그 사이의 선(최대 거리가 붙잡는 동안 빨강)을 그립니다: 지연을 조정하기 위해서입니다."
       },
       "vehicle": {
         "kind": "바디가 되는 기계: 자동차(바퀴 3개 이상), 오토바이(2개, 스스로 똑바로 섬), 궤도 차량(양쪽에 바퀴 2개 이상). 각각 자기만의 실제 기계에서 시작합니다.",
@@ -4966,7 +4978,19 @@
           "armCollision": "충돌 검사",
           "armProbeRadius": "탐침 크기 (m)",
           "armLagSpeed": "지연 속도 (/s)",
-          "armLagMaxDistance": "최대 지연 거리 (m)"
+          "armLagMaxDistance": "최대 지연 거리 (m)",
+          "armTargetOffset": "대상 오프셋 (m)",
+          "armFollowsLook": "플레이어의 회전 따라가기",
+          "armInheritPitch": "피치 상속",
+          "armInheritYaw": "요 상속",
+          "armInheritRoll": "롤 상속",
+          "armProbeChannel": "프로브 채널",
+          "armLag": "카메라 지연",
+          "armRotationLag": "회전 지연",
+          "armRotationLagSpeed": "회전 지연 속도 (/s)",
+          "armLagSubstepping": "지연 서브스텝",
+          "armLagMaxTimeStep": "최대 지연 단계 (s)",
+          "armDrawLagMarkers": "지연 마커 그리기"
         },
         "vehicle": {
           "kind": "차량 종류",
@@ -5317,6 +5341,18 @@
             "car": "자동차",
             "motorcycle": "오토바이",
             "tracked": "궤도 차량"
+          }
+        },
+        "character": {
+          "armProbeChannel": {
+            "worldStatic": "정적 월드",
+            "worldDynamic": "동적 월드",
+            "pawn": "캐릭터",
+            "visibility": "가시성",
+            "camera": "카메라",
+            "physicsBody": "물리 바디",
+            "vehicle": "차량",
+            "destructible": "파괴 가능"
           }
         }
       },
