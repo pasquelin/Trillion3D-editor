@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createActor } from '@/model/factory'
-import { LightType, MATERIAL_KINDS } from '@/model/level'
+import { LightType, MATERIAL_KINDS, type MaterialKind } from '@/model/level'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine } from '@/testing/engine-fixtures'
 import { ownOf } from './actors'
@@ -8,6 +8,8 @@ import { applyValues, buildActor } from './build'
 import {
   applyLightFields,
   applyMaterialFields,
+  checkedParameters,
+  fieldOf,
   writeObjectFields,
   writePassFields,
 } from './objectFields'
@@ -140,6 +142,29 @@ describe('the fields a fresh actor writes', () => {
       expect(Reflect.get(object, 'width')).toBe(engineDefault)
       expect(Reflect.get(object, 'intensity')).toBe(lamp.kind === 'light' ? lamp.intensity : 0)
     }
+  })
+
+  // One engine class makes every kind of light, and of material: the default is its kind's.
+  it("falls back to its own kind's default, a light's and a material's", () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const sun = createActor('light', { light: 'directional' })
+    const wide = { ...sun, engine: { light: { angularRadius: 'wide' } } }
+    const lit = buildActor(testEngine, wide, NO_ASSETS, { editor: true })
+    expect(Reflect.get(lit, 'angularRadius')).toBe(testEngine.light.directional().angularRadius)
+
+    const crate = createActor('mesh', { shape: 'box' })
+    const kind: MaterialKind = 'phong'
+    const phong =
+      crate.kind === 'mesh' ? { ...crate, material: { ...crate.material, kind } } : crate
+    const shiny = { ...phong, engine: { material: { shininess: 'shiny' } } }
+    const own = ownOf(buildActor(testEngine, shiny, NO_ASSETS, { editor: true }))
+    expect(own && Reflect.get(own, 'shininess')).toBe(testEngine.material.meshPhong({}).shininess)
+  })
+
+  it('makes a material of the parameters the engine takes alone, and says the others', () => {
+    const checked = checkedParameters('meshStandard', { roughness: 0.4, side: 'nowhere' })
+    expect(checked.parameters).toEqual({ roughness: 0.4 })
+    expect(checked.refused.map(fieldOf)).toEqual(['side'])
   })
 
   it('says the fields an older file left in a class its kind holds none of', () => {

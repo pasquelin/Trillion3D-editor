@@ -28,8 +28,8 @@ export async function servedFolder(dir: string): Promise<string[]> {
   return listed.filter(name => name !== FILE_LIST)
 }
 
+let engine: Engine | null = null
 let byName: Fields | null = null
-let loaded = false
 /** The address the next load reads: the last one asked until one has loaded. */
 let asked = ''
 let load: (() => Promise<Engine>) | null = null
@@ -41,15 +41,32 @@ let load: (() => Promise<Engine>) | null = null
  * fields wrong until each actor is edited. A load that failed, either part, is tried again by the
  * next call, at the address that call asks for.
  */
-export function loadEngine(url = editorUrl('engine/engine.js')): Promise<Engine> {
-  if (!loaded) asked = url
+export function loadEngine(url?: string): Promise<Engine> {
+  // The editor's own address is worked out only while one is to load: a page that has its engine
+  // may have no address of its own (a test).
+  if (!engine) asked = url ?? editorUrl('engine/engine.js')
   load ??= keptOnce(async () => {
-    const engine: Engine = await import(/* @vite-ignore */ asked)
-    byName = await engine.fields()
-    loaded = true
-    return engine
+    for (;;) {
+      const tried = asked
+      try {
+        const loaded: Engine = await import(/* @vite-ignore */ tried)
+        byName = await loaded.fields()
+        engine = loaded
+        return loaded
+      } catch (error) {
+        // Another address asked while this one was read: that one is tried before saying so.
+        if (asked === tried) throw error
+      }
+    }
   })
   return load()
+}
+
+/** The engine, loaded (`loadEngine`): what a write that needs one of its objects made afresh
+ *  reads, after the load. */
+export function loadedEngine(): Engine {
+  if (!engine) throw new Error('The engine is not loaded')
+  return engine
 }
 
 /**
