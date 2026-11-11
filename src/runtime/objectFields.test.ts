@@ -1,0 +1,149 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createActor } from '@/model/factory'
+import { LightType, MATERIAL_KINDS } from '@/model/level'
+import { NO_ASSETS } from '@/testing/assets-fixtures'
+import { testEngine } from '@/testing/engine-fixtures'
+import { ownOf } from './actors'
+import { applyValues, buildActor } from './build'
+import { applyLightFields, applyMaterialFields, writeObjectFields } from './objectFields'
+
+const standard = () => testEngine.material.meshStandard({})
+
+describe('fields written by their names, through the engine', () => {
+  it('writes a field the engine reads but only declares on a material', () => {
+    const material = standard()
+    const refused = applyMaterialFields(
+      material,
+      { translucentDirectionalLightShadowQuality: 0.7, roughness: 0.2 },
+      {},
+    )
+    expect(refused).toEqual([])
+    expect(material.roughness).toBe(0.2)
+    expect(Reflect.get(material, 'translucentDirectionalLightShadowQuality')).toBe(0.7)
+  })
+
+  it('sets a colour in place from its text', () => {
+    const light = testEngine.light.point()
+    const color = light.color
+    expect(writeObjectFields(light, { color: '#ff0000' })).toEqual([])
+    expect(light.color).toBe(color)
+    expect([color.r, color.g, color.b]).toEqual([1, 0, 0])
+  })
+
+  it('says each refused name and value, writes nothing of them, and the rest', () => {
+    const material = standard()
+    const refused = applyMaterialFields(
+      material,
+      { nothing: 1, roughness: 'rough', metalness: 1 },
+      {},
+    )
+    expect(refused).toHaveLength(2)
+    expect(refused[0]).toMatch(/^nothing: /)
+    expect(refused[1]).toMatch(/^roughness: /)
+    expect(material.metalness).toBe(1)
+  })
+
+  it('leaves a field given null as it is', () => {
+    const material = standard()
+    const before = material.roughness
+    expect(applyMaterialFields(material, { roughness: null }, {})).toEqual([])
+    expect(material.roughness).toBe(before)
+  })
+
+  it("narrows a spot's cone, its outer angle written before its inner one", () => {
+    const light = testEngine.light.spot()
+    const degrees = Math.PI / 180
+    const cone = (outer: number, inner: number) =>
+      applyLightFields(light, 'spot', {
+        outerConeAngle: outer * degrees,
+        innerConeAngle: inner * degrees,
+      })
+    expect(cone(60, 50)).toEqual([])
+    expect(cone(30, 18)).toEqual([])
+    expect(light.outerConeAngle / degrees).toBeCloseTo(30)
+    expect(light.innerConeAngle / degrees).toBeCloseTo(18)
+  })
+
+  it('never hands a light a pair the engine refuses (drawableFields)', () => {
+    const light = testEngine.light.point()
+    light.radius = 0
+    expect(applyLightFields(light, 'point', { intensityUnits: 'nits' })).toEqual([])
+    expect(light.intensityUnits).toBe('unitless')
+  })
+})
+
+describe('the fields a fresh actor writes', () => {
+  const box = createActor('mesh', { shape: 'box' })
+  const fresh = [
+    ...LightType.options.map(light => createActor('light', { light })),
+    ...MATERIAL_KINDS.map(kind =>
+      box.kind === 'mesh' ? { ...box, name: kind, material: { ...box.material, kind } } : box,
+    ),
+  ]
+
+  afterEach(() => vi.restoreAllMocks())
+
+  it.each(fresh.map(actor => [actor.name, actor]))(
+    'are all taken by the engine: %s',
+    (_, actor) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const object = buildActor(testEngine, actor, NO_ASSETS, { editor: true })
+      applyValues(object, actor, ownOf(object))
+      expect(warn.mock.calls).toEqual([])
+    },
+  )
+
+  it('says a refusal once while each write brings it back, on that object only', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const actor = createActor('mesh', { shape: 'box' })
+    const refusing = { ...actor, engine: { object: { nothingHere: 1 } } }
+    const object = buildActor(testEngine, refusing, NO_ASSETS, { editor: true })
+    applyValues(object, refusing, ownOf(object))
+    applyValues(object, refusing, ownOf(object))
+    expect(warn).toHaveBeenCalledTimes(1)
+    buildActor(testEngine, refusing, NO_ASSETS, { editor: true })
+    expect(warn).toHaveBeenCalledTimes(2)
+  })
+
+  it('says a field refused once while a slider gives it value after value', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const actor = createActor('mesh', { shape: 'box' })
+    const object = buildActor(testEngine, actor, NO_ASSETS, { editor: true })
+    for (const renderCustomDepth of [1, 2, 3]) {
+      const scrubbed = { ...actor, engine: { object: { renderCustomDepth } } }
+      applyValues(object, scrubbed, ownOf(object))
+    }
+    expect(warn).toHaveBeenCalledTimes(1)
+  })
+
+  it('says a field refused again once a write of it was taken between', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const actor = createActor('mesh', { shape: 'box' })
+    const object = buildActor(testEngine, actor, NO_ASSETS, { editor: true })
+    for (const renderCustomDepth of [1, true, 2]) {
+      const written = { ...actor, engine: { object: { renderCustomDepth } } }
+      applyValues(object, written, ownOf(object))
+    }
+    expect(warn).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('the lighting channels', () => {
+  const channels = { channel0: false, channel1: true, channel2: false }
+
+  it('are written on a mesh and a light through their member', () => {
+    const mesh = testEngine.object.mesh(testEngine.geometry.box(1, 1, 1), standard())
+    const light = testEngine.light.point()
+    expect(writeObjectFields(mesh, { lightingChannels: channels })).toEqual([])
+    expect(writeObjectFields(light, { lightingChannels: channels })).toEqual([])
+    expect({ ...mesh.lightingChannels }).toEqual(channels)
+    expect({ ...light.lightingChannels }).toEqual(channels)
+  })
+
+  it('refuse anything but three switches', () => {
+    const light = testEngine.light.point()
+    const refused = writeObjectFields(light, { lightingChannels: { channel0: 1 } })
+    expect(refused).toHaveLength(1)
+    expect(refused[0]).toMatch(/^lightingChannels: /)
+  })
+})

@@ -2,7 +2,7 @@ import type { QualityResolution as EngineResolution, World } from 'trillion3d'
 import type { EngineSettings, JsonValue, Level, QualityResolution } from '@/model/level'
 import type { Project } from '@/model/project'
 import { sameValues } from '@/helpers/objects'
-import { messageOf } from '@shared/guards'
+import { writeOrNote } from '@shared/guards'
 import { familyOf, type SettingsSchema } from './engineSchema'
 
 /**
@@ -166,7 +166,12 @@ export function applyEngineSettings(
   ]
   const followingPreset = new Set(groups.filter(([, level]) => level === 'preset').map(([g]) => g))
   const setGroup = (group: string, level: string) =>
-    write(() => world.quality.set(group as never, level as never), `quality.${group}`, refused) // checked by the engine, which refuses an unknown name
+    writeOrNote(
+      // `as`: checked by the engine, which refuses an unknown name.
+      () => world.quality.set(group as never, level as never),
+      `quality.${group}`,
+      refused,
+    )
   // The order matters, and is these phases' order: giving a group back to the preset clears what the
   // page wrote of its settings, so it comes before the values; a level of its own writes over them,
   // so it comes after.
@@ -176,7 +181,8 @@ export function applyEngineSettings(
       run: () => {
         // A preset no longer asked gives the world back the engine's own.
         const preset = quality?.preset ?? (before.quality?.preset ? ENGINE_PRESET : null)
-        if (preset) write(() => (world.quality.preset = preset as never), 'quality.preset', refused) // same: the engine checks the name
+        if (preset)
+          writeOrNote(() => (world.quality.preset = preset as never), 'quality.preset', refused) // same: the engine checks the name
       },
     },
     {
@@ -218,7 +224,7 @@ export function applyEngineSettings(
     )
   // A world starts at the engine's own resolution, so an absent one is written only once removed.
   if (!sameValues(before.quality?.resolution ?? null, quality?.resolution ?? null))
-    write(
+    writeOrNote(
       () => (world.quality.resolution = engineResolution(quality?.resolution)),
       'quality.resolution',
       refused,
@@ -231,7 +237,7 @@ export function applyEngineSettings(
 function writePhysics(world: World, fields: readonly [string, JsonValue][], refused: string[]) {
   const target = world.physics as unknown as Writable // its live fields are members by name
   for (const [field, value] of fields)
-    write(() => (target[field] = value), `physics.${field}`, refused)
+    writeOrNote(() => (target[field] = value), `physics.${field}`, refused)
 }
 
 /** The values by field: a family's together through its world member, the others one by one. A
@@ -256,14 +262,14 @@ function writeValues(
   for (const [field, value] of [...restored, ...Object.entries(values)]) {
     const family = familyOf(schema, field)
     if (!family) {
-      write(() => (target[field] = value), field, refused)
+      writeOrNote(() => (target[field] = value), field, refused)
       continue
     }
     const own = byMember.get(family.member) ?? {}
     own[field] = value
     byMember.set(family.member, own)
   }
-  for (const [member, own] of byMember) write(() => (target[member] = own), member, refused)
+  for (const [member, own] of byMember) writeOrNote(() => (target[member] = own), member, refused)
 }
 
 type QualityGroup = Parameters<World['quality']['get']>[0]
@@ -287,34 +293,3 @@ export function qualityState(world: World, groups: readonly string[], withLevels
 }
 
 export type QualityState = ReturnType<typeof qualityState>
-
-function write(run: () => unknown, name: string, refused: string[]) {
-  try {
-    run()
-  } catch (error) {
-    refused.push(`${name}: ${messageOf(error)}`)
-  }
-}
-
-/** Writes engine fields by name on an engine object (a material, a light, a mesh). A colour field
- *  holds a `Color`, set in place; other fields are assigned. Unknown fields are reported. */
-export function applyFields(target: object, values: EngineValues | undefined): string[] {
-  const refused: string[] = []
-  if (!values) return refused
-  const record = target as Writable // engine objects expose their parameters as fields
-  for (const [field, value] of Object.entries(values)) {
-    if (value === null) continue
-    const current = record[field]
-    if (
-      current &&
-      typeof current === 'object' &&
-      'set' in current &&
-      typeof current.set === 'function' &&
-      typeof value === 'string'
-    ) {
-      write(() => (current.set as (v: string) => unknown)(value), field, refused)
-    } else if (field in record) write(() => (record[field] = value), field, refused)
-    else refused.push(`${field}: not a field of this engine object`)
-  }
-  return refused
-}
