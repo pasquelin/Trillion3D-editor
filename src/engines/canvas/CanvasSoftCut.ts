@@ -21,7 +21,7 @@ type SoftScratch = {
   before: Working | null
   after: Working | null
   cut: Working | null
-  pass: SoftCutPass | null
+  pass: SoftCutPass
   hole: Graphics
   laid: Sprite
   sheet: Container
@@ -102,12 +102,7 @@ export abstract class CanvasSoftCut extends CanvasInput {
       clear: true,
     })
 
-    const { before } = scratch
-    const pass = scratch.pass ?? createSoftCut()
-    if (!scratch.pass) {
-      scratch.pass = pass
-      scratch.laid.filters = [pass.filter]
-    }
+    const { before, pass } = scratch
     scratch.laid.texture = after.view
     scratch.laid.position.set(region.x, region.y)
     scratch.hole.clear()
@@ -127,7 +122,9 @@ export abstract class CanvasSoftCut extends CanvasInput {
     // Emptied, then the fade laid into the hole: laid over what was there, it would be laid twice.
     const hole = new Graphics()
     hole.blendMode = 'erase'
+    const pass = createSoftCut()
     const laid = new Sprite()
+    laid.filters = [pass.filter]
     const sheet = new Container()
     sheet.addChild(hole, laid)
     const scratch: SoftScratch = {
@@ -136,7 +133,7 @@ export abstract class CanvasSoftCut extends CanvasInput {
       before: null,
       after: null,
       cut: null,
-      pass: null,
+      pass,
       hole,
       laid,
       sheet,
@@ -181,8 +178,7 @@ export abstract class CanvasSoftCut extends CanvasInput {
     const scratch = this.softScratch
     this.softScratch = null
     if (!scratch) return
-    // The pass first: a texture freed while the pass still holds it is torn out of its bindings.
-    scratch.pass?.filter.destroy()
+    scratch.pass.filter.destroy()
     // The sprite shows a view of `after`, which goes with it below.
     scratch.sheet.destroy({ children: true, texture: false, textureSource: false })
     scratch.shifted.destroy()

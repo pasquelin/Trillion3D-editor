@@ -712,19 +712,18 @@ describe('setShapeOutline', () => {
     const masked = setLayerMask('box', { enabled: true, linked: true }).apply(state)
     const page = outlineOnPage(masked, shape(masked))
     /**
-     * What the engine is asked to move the mask by, each time — a revert asking for it back, all
-     * for the one entry the gesture's steps merge into.
+     * Where the engine is asked to move the mask from and to, each time — offsets from how the
+     * gesture found it —, all for the one entry the gesture's steps merge into.
      */
     const shifts = () => {
-      const moves: Point[] = []
+      const moves: { from: Point; to: Point }[] = []
       const owners = new Set<string>()
       const port: MaskShiftPort = {
         gesture: 'drag',
-        shift: (_, layerId, { by, owner, undo }) => {
+        shift: (_, layerId, { owner, from, to }) => {
           expect(layerId).toBe('box')
-          expect(undo).toBe(by.x < 0 || by.y < 0)
           owners.add(owner)
-          moves.push(by)
+          moves.push({ from, to })
         },
       }
       return { moves, owners, port }
@@ -740,15 +739,17 @@ describe('setShapeOutline', () => {
 
       expect(shape(after)).toMatchObject({ transform: { x: 2, y: 16 }, to: { x: 49, y: 25 } })
       expect(outlineOnPage(after, shape(after))).toEqual(pulledBy(-6.5, -3))
-      expect(moves).toEqual([{ x: 8, y: 4 }])
+      const nought = { x: 0, y: 0 }
+      expect(moves).toEqual([{ from: nought, to: { x: 8, y: 4 } }])
       expect(shape(command.revert(after))).toEqual(shape(masked))
       expect(moves).toEqual([
-        { x: 8, y: 4 },
-        { x: -8, y: -4 },
+        { from: nought, to: { x: 8, y: 4 } },
+        { from: { x: 8, y: 4 }, to: nought },
       ])
     })
 
-    // A drag is one step: its first revert and its last apply each move the mask the whole way.
+    // A drag is one step: its first revert and its last apply each lay the mask the whole way, from
+    // where the gesture found it.
     it('holds the mask on the shape through a drag merged into one step, undone and redone', () => {
       const { moves, owners, port } = shifts()
       let [now, history] = runCoalescing(
@@ -768,11 +769,12 @@ describe('setShapeOutline', () => {
       ;[now] = redo(now, history)
 
       expect(shape(now)).toMatchObject({ transform: { x: 2, y: 16 } })
+      const nought = { x: 0, y: 0 }
       expect(moves).toEqual([
-        { x: 4, y: 3 },
-        { x: 4, y: 1 },
-        { x: -8, y: -4 },
-        { x: 8, y: 4 },
+        { from: nought, to: { x: 4, y: 3 } },
+        { from: { x: 4, y: 3 }, to: { x: 8, y: 4 } },
+        { from: { x: 8, y: 4 }, to: nought },
+        { from: nought, to: { x: 8, y: 4 } },
       ])
       // The entry's own: what the engine kept for it goes with it, and no other drag's.
       expect([...owners]).toEqual([history.future[0]?.id])

@@ -260,6 +260,12 @@ export type PaintSurface = 'pixels' | 'mask'
 export type MaskFill = 'reveal' | 'hide' | Exclude<CanvasSelection, null>
 
 /**
+ * What waits for a surface's pixels to be in (`afterPixels`): `run`, handed the history entry that
+ * asked — null for none, or once that entry has left the history (`releaseSteps`).
+ */
+export type AwaitingPixels = { run: (owner: string | null) => void; owner: string | null }
+
+/**
  * The grey a colour paints on a mask, which reads one channel: its luma, as image editors turn a
  * colour to grey — a red brush hides as much as a red that dark would. The weights the grading
  * passes read, so a mask painted with a colour and a Threshold over it agree on its grey.

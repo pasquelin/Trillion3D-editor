@@ -369,19 +369,6 @@ export abstract class CanvasPixels extends CanvasBrush {
     this.render()
   }
 
-  /**
-   * A mask that has just come into existence takes the fill it was asked for. A region is kept as
-   * the outline rather than as "the current selection": what a click meant must not change
-   * because the pointer moved between the command and the frame that built the surface.
-   */
-  protected drainPendingMask(layerId: string, mask: LayerSurface): void {
-    const fill = this.pendingMaskFills.get(layerId)
-    if (!fill) return
-
-    this.pendingMaskFills.delete(layerId)
-    this.paintMaskFill(layerId, mask, fill)
-  }
-
   /** A mask filled whole — white shows the layer, black hides it — or with a region. */
   protected paintMaskFill(layerId: string, mask: LayerSurface, fill: MaskFill): void {
     if (fill !== 'reveal' && fill !== 'hide') return this.paintMask(layerId, mask, fill)
@@ -405,11 +392,10 @@ export abstract class CanvasPixels extends CanvasBrush {
     const renderer = this.app?.renderer
     if (!renderer) return
 
-    const sheet = new Graphics()
+    const sheet = this.fillSheet.clear()
     for (const { x, y, width, height } of rects) sheet.rect(x, y, width, height)
     sheet.fill({ color })
     renderer.render({ container: sheet, target: surface.texture, clear: false })
-    sheet.destroy()
   }
 
   /**
