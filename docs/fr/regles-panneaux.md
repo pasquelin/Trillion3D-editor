@@ -82,7 +82,15 @@ d'être écrit.
 | Feuillage           | Phrase libre sous la barre, hors section ; boutons empilés à droite                                 | 4     | À aligner sur Détails après lecture d'AI Desktop Studio                         |
 | Journal de sortie   | Filtres faits à la main dans le titre                                                               | 2     | `CollectionBar` en `layout="header"`, comme le Navigateur de contenu            |
 | Éditeur d'interface | Zoom avant, arrière, ajuster et taille réelle sont des outils de sa barre, pas le `ZoomBar` partagé | —     | Adopter `ZoomBar` dans un coin du canevas, avec ses commandes `gui.*` (à faire) |
-| Calques             | Pas de recherche : `Tree` n'en offre pas                                                            | 2     | À décider : filtrer les nœuds avant `Tree`, comme l'Organiseur                  |
+
+## Corrigé le 11 novembre 2026 (éditeur d'image)
+
+- Calques : la recherche de l'Organiseur, `CollectionBar` en `layout="inline"` sous le titre, filtre
+  les nœuds avant `Tree` (`searchedLayers`) : les calques dont le nom contient les lettres, leurs
+  réglages, et les groupes au-dessus, montrés ouverts le temps de la recherche sans toucher la pile.
+  Sa bulle dit ce qu'elle filtre (`CollectionBarHints.search`) ; rien trouvé, `EmptyState`.
+- Lectures isolées pour l'arabe hors de la barre aussi : la lumière prélevée des Détails
+  (`joinReadings`) et les deux tailles d'Étendre (`isolate`).
 
 ## Corrigé le 9 novembre 2026 (éditeur d'image)
 
