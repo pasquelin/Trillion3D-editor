@@ -222,8 +222,11 @@ describe('a picture painted twice before the world draws', () => {
     const made: Material[] = []
     const build = vi.spyOn(engine.material, 'meshStandard').mockImplementation(parameters => {
       const material = making(parameters)
-      counted(material)
-      made.push(material)
+      // One made with nothing is the one parameters are tried on (`checkedParameters`).
+      if (parameters && Object.keys(parameters).length > 0) {
+        counted(material)
+        made.push(material)
+      }
       return material
     })
 

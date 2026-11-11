@@ -205,7 +205,9 @@ type MaterialBuild = {
 
 /**
  * The engine material of a domain: a surface of the recipe's family, a light function, a
- * post-process material where it joins the image, or a volume voxelised into the fog.
+ * post-process material where it joins the image, or a volume voxelised into the fog. Made of the
+ * parameters the engine takes alone (`checkedParameters`), its constructor checking none: those
+ * refused are said in `refused`. A surface's `fields` were tried already.
  */
 function domainMaterial(
   engine: Engine,
@@ -213,28 +215,40 @@ function domainMaterial(
   fields: Record<string, MaterialParameterValue>,
   member: ReturnType<typeof materialRecipe>['member'],
   graph: MaterialGraph | undefined,
+  refused: string[],
 ): Material {
   const worn = graph ? { graph } : {}
   const { properties, surface } = file
+  const checked = (kind: string, parameters: Record<string, MaterialParameterValue>) => {
+    const tried = checkedParameters(kind, parameters)
+    refused.push(...tried.refused)
+    return tried.parameters
+  }
   switch (file.domain) {
     case 'lightFunction':
       return engine.material.lightFunction({
-        emissive: surface.emissive ?? '#ffffff',
-        emissiveIntensity: surface.emissiveIntensity ?? 1,
+        ...checked('lightFunction', {
+          emissive: surface.emissive ?? '#ffffff',
+          emissiveIntensity: surface.emissiveIntensity ?? 1,
+        }),
         ...worn,
       })
     case 'postProcess':
       return engine.material.postProcess({
-        blendableLocation: properties.blendableLocation,
-        blendablePriority: properties.blendablePriority,
-        blendableOutputAlpha: properties.blendableOutputAlpha,
+        ...checked('postProcess', {
+          blendableLocation: properties.blendableLocation,
+          blendablePriority: properties.blendablePriority,
+          blendableOutputAlpha: properties.blendableOutputAlpha,
+        }),
         ...worn,
       })
     case 'volume':
       return engine.material.volume({
-        albedo: surface.color,
-        emissive: surface.emissive ?? '#000000',
-        emissiveIntensity: surface.emissiveIntensity ?? 1,
+        ...checked('volume', {
+          albedo: surface.color,
+          emissive: surface.emissive ?? '#000000',
+          emissiveIntensity: surface.emissiveIntensity ?? 1,
+        }),
         ...worn,
       })
     case 'surface':
@@ -259,16 +273,22 @@ export async function buildMaterialFile(
       ? { shadingModel: file.properties.shadingModel }
       : {}),
   }
-  // Made of the fields the engine takes alone, its constructor checking none of them: the others
-  // are the file's faults, left to the kind's defaults.
-  const { parameters: fields, refused } = checkedParameters(recipe.member, given)
+  // A surface is made of the fields the engine takes alone, its constructor checking none of them:
+  // the others are the file's faults, left to the kind's defaults. Another domain's material is
+  // made of its own few (`domainMaterial`).
+  const surfaced =
+    file.domain === 'surface'
+      ? checkedParameters(recipe.member, given)
+      : { parameters: given, refused: [] }
+  const fields = surfaced.parameters
   const resolved = file.graph ? resolveGraph(file.graph) : null
   const wanted = [
     ...recipe.maps.map(([, path]) => ({ path, linear: false })),
     ...(resolved ? graphTextures(resolved) : []),
   ]
   const loaded = new Map<string, Texture>()
-  const faults: GraphFault[] = refused.map(message => ({ node: null, output: null, message }))
+  const faults: GraphFault[] = []
+  const refused = [...surfaced.refused]
   // Each picture by the URL it was read at, which carries its file's revision: a picture written
   // since is another shape, so the material is put on again rather than written in place — the
   // in-place write leaves its textures as they were.
@@ -287,7 +307,9 @@ export async function buildMaterialFile(
   const built = resolved ? buildGraph(engine, resolved, file.domain, loaded) : null
   faults.push(...(built?.faults ?? []))
   const graph = built?.graph ?? undefined
-  const material = domainMaterial(engine, file, fields, recipe.member, graph)
+  const material = domainMaterial(engine, file, fields, recipe.member, graph, refused)
+  // What the engine refused of the file, said with its other faults.
+  faults.push(...refused.map(message => ({ node: null, output: null, message })))
   const maps: string[] = []
   for (const [slot, path] of recipe.maps) {
     const texture = loaded.get(textureKey(path, false))

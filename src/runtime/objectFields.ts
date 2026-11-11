@@ -1,5 +1,6 @@
 import type { Color, ColorInput, EffectPass, Fields, Light, Material, Mesh } from 'trillion3d'
 import { writeOrNote } from '@shared/guards'
+import { kept } from '@/helpers/format'
 import { fieldsByName, loadedEngine } from '@/engine/loadEngine'
 import type { EngineValues } from '@/engine/engineSettings'
 import { lightingChannelsOf } from '@/model/engineFields'
@@ -30,27 +31,21 @@ const familyOf = (target: Target): Family =>
  * kind its defaults (a phong's shininess, a directional light's radius): a light and a material
  * of each kind, a mesh.
  */
-function madeAfresh(family: Family, kind: string): Target {
+function madeAfresh(family: Family, kind: string, like?: Target): Target {
   const engine = loadedEngine()
   if (family === 'object')
     return engine.object.mesh(engine.geometry.box(1, 1, 1), engine.material.meshBasic({}))
   const make: unknown = Reflect.get(engine[family], kind)
-  if (typeof make !== 'function') throw new Error(`No ${family} of kind ${kind}`)
   // `as`: a light's or a material's maker by its kind's name, given its parameters.
-  return (make as (parameters: object) => Target)({})
+  if (typeof make === 'function') return (make as (parameters: object) => Target)({})
+  // A kind no maker names: its class, given its kind, as the engine's own makers do.
+  if (!like) throw new Error(`No ${family} of kind ${kind}`)
+  // `as`: an engine object's own class, made of its kind.
+  return Reflect.construct(like.constructor as new (kind: string) => Target, [kind])
 }
 
 /** One fresh object per family and kind, never written: what each field holds before any write. */
 const pristine = new Map<string, Target>()
-/** One more per family and kind, which values are tried on before the scene's object is made. */
-const trials = new Map<string, Target>()
-
-function heldOf(made: Map<string, Target>, family: Family, kind: string): Target {
-  const key = `${family}:${kind}`
-  const held = made.get(key) ?? madeAfresh(family, kind)
-  made.set(key, held)
-  return held
-}
 
 /** A light's or a material's kind; a mesh has one only. */
 const kindOf = (target: Target): string =>
@@ -58,7 +53,9 @@ const kindOf = (target: Target): string =>
 
 /** What the field `name` holds on a fresh object of `target`'s family and kind. */
 function defaultOf(target: Target, name: string, byName: Fields): unknown {
-  const fresh = heldOf(pristine, familyOf(target), kindOf(target))
+  const family = familyOf(target)
+  const kind = kindOf(target)
+  const fresh = kept(pristine, `${family}:${kind}`, () => madeAfresh(family, kind, target))
   // The channels read off their member, as they are written (`writeChannels`).
   return name === 'lightingChannels' && !isMaterial(fresh)
     ? { ...fresh.lightingChannels }
@@ -66,26 +63,19 @@ function defaultOf(target: Target, name: string, byName: Fields): unknown {
 }
 
 /**
- * The refusals `values` meet on an engine object of `family` and `kind` made afresh — what writing
- * them on the scene's would say —, nothing of the scene written: how a value is checked before the
- * engine's constructor takes it unchecked (`docs/fr/ecarts-moteur.md`), or before an edit is kept.
- */
-export function refusedAfresh(family: Family, kind: string, values: EngineValues): string[] {
-  return writeObjectFields(heldOf(trials, family, kind), values)
-}
-
-/**
- * `parameters` a material of kind `member` is made with, each tried first on one of its own
- * (`refusedAfresh`): those refused are left out — the material holds its kind's default — and said.
+ * `parameters` a material of kind `member` is made with, each tried first on one of its own: those
+ * refused are left out — the material holds its kind's default — and said.
  */
 export function checkedParameters<V extends JsonValue>(
   member: string,
   parameters: Record<string, V>,
 ): { parameters: Record<string, V>; refused: string[] } {
-  const refused = refusedAfresh('material', member, parameters)
+  // Tried on a material of its own made afresh, the engine's constructor checking none of them
+  // (`docs/fr/ecarts-moteur.md`): nothing another trial left there weighs on it.
+  const refused = writeObjectFields(madeAfresh('material', member), parameters)
   const left = new Set(refused.map(fieldOf))
-  const kept = Object.entries(parameters).filter(([field]) => !left.has(field))
-  return { parameters: Object.fromEntries(kept), refused }
+  const taken = Object.entries(parameters).filter(([field]) => !left.has(field))
+  return { parameters: Object.fromEntries(taken), refused }
 }
 
 /**
@@ -110,12 +100,12 @@ export function writeObjectFields(
   for (const [name, value] of Object.entries(values ?? {})) {
     if (value === null || writeOrNote(write(name, value), name, refused)) continue
     const below = under[name]
-    const kept =
+    const fellBack =
       below !== undefined &&
       below !== null &&
       below !== value &&
       writeOrNote(write(name, below), name, [])
-    if (!kept) writeOrNote(() => write(name, defaultOf(target, name, byName))(), name, [])
+    if (!fellBack) writeOrNote(() => write(name, defaultOf(target, name, byName))(), name, [])
   }
   return refused
 }

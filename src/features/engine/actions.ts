@@ -16,21 +16,15 @@ import { CLASS_OF } from '@/features/details/engineCategories'
 import { settingFacts } from '@/features/settings/gates/settingFacts'
 import { actorsById } from '@/model/hierarchy'
 import { patchActors, updateSettings } from '@/model/edits'
-import {
-  engineFieldsRefused,
-  lightingChannelsOf,
-  patchedEngineFields,
-  type EngineTarget,
-} from '@/model/engineFields'
+import { engineFieldsRefused, patchedEngineFields, type EngineTarget } from '@/model/engineFields'
 import { JsonValue, type Actor, type EngineSettings } from '@/model/level'
 import { machineOf } from '@/model/machine'
 import { updateProject } from '@/project/projects'
-import { refusedAfresh } from '@/runtime/objectFields'
-import { materialRecipe } from '@/runtime/materialParams'
+import { refusedEdit } from '@/runtime/build'
 import { useEditorStore } from '@/stores/editor'
 import { editLevel, useLevelStore } from '@/stores/level'
 import { noProject, useProjectStore } from '@/stores/project'
-import { withoutNulls } from '@shared/collections'
+import { pickKeys, withoutNulls } from '@shared/collections'
 import { isPlainRecord, messageOf } from '@shared/guards'
 import { nextQuality, qualityProblems, ResolutionChange } from './quality'
 
@@ -120,12 +114,6 @@ function checkVehicle(schema: EngineSchema, actor: Actor, written: Record<string
     )
 }
 
-/** The lighting channels as the engine takes them: `{ channel0, channel1, channel2 }`. */
-function checkChannels(channels: JsonValue | undefined) {
-  if (channels !== undefined && channels !== null && !lightingChannelsOf(channels))
-    throw new Error('lightingChannels is { channel0, channel1, channel2 }, each true or false')
-}
-
 const positive = (value: unknown) => typeof value === 'number' && value > 0
 
 /** A primitive's sizes, and an example of each for the refusal. */
@@ -150,25 +138,6 @@ const SHAPE_SIZES: Record<
     valid: ({ radius, halfHeight }) => positive(radius) && positive(halfHeight),
     example: '{ "type": "cylinder", "radius": 0.5, "halfHeight": 0.5 }',
   },
-}
-
-/**
- * What the engine refuses of `written`, the fields of `actor`'s object of `target`, tried on one of
- * its kind made afresh (`refusedAfresh`): the fields by name check a light, a material or a mesh;
- * a body and wheels are checked by their own rules here.
- */
-function refusedByEngine(
-  actor: Actor,
-  target: EngineTarget,
-  written: Record<string, JsonValue>,
-): string[] {
-  if (target === 'light' && actor.kind === 'light')
-    return refusedAfresh('light', actor.light, written)
-  if (actor.kind !== 'mesh') return []
-  if (target === 'object') return refusedAfresh('object', '', written)
-  if (target !== 'material') return []
-  const { member } = materialRecipe(actor.material, actor.shape === 'plane', actor.engine?.material)
-  return refusedAfresh('material', member, written)
 }
 
 /**
@@ -484,16 +453,16 @@ export const ENGINE_ACTIONS: ActionDef[] = [
         })
         if (wrong.length) throw new Error(wrong.join('\n'))
         if (target === 'physics') checkBody(schema, engine, written)
-        checkChannels(written.lightingChannels)
       }
-      // The schema carries no bounds: what the engine refuses is found by trying it, on an object
-      // of each actor's kind made afresh, and never stored.
       for (const [actor, written] of writes) {
-        const refused = refusedByEngine(actor, target, written)
+        // The schema carries no bounds: what the engine refuses is found by trying it, on an
+        // object of the actor's kind made afresh, and never stored. Only what the edit names: a
+        // refusal an older file left in the actor's other fields stops no edit of it.
+        const named = patch ? pickKeys(written, Object.keys(patch)) : written
+        const refused = refusedEdit(actor, target, named)
         if (refused.length) throw new Error(`${actor.name}: ${refused.join('; ')}`)
+        if (target === 'vehicle') checkVehicle(schema, actor, written)
       }
-      if (target === 'vehicle')
-        for (const [actor, written] of writes) checkVehicle(schema, actor, written)
       inEditGesture(gesture, () =>
         editLevel(`engineFields:${chosen.join(',')}:${target}`, current =>
           patchActors(
