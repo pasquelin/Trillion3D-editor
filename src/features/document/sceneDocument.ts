@@ -4,6 +4,7 @@ import { orElse } from '@shared/promises'
 import { MODEL_LIGHT, PREVIEW_BACKGROUND } from '@/engine/previewStage'
 import { editFrontDocument } from '@/features/viewport/frontDocument'
 import { keyedQueue } from '@/helpers/keyedQueue'
+import { keyedRuns } from '@/helpers/keyedRuns'
 import { emptyLevel } from '@/model/factory'
 import type { Actor, Level } from '@/model/level'
 import { writeLog } from '@/stores/editor'
@@ -68,8 +69,8 @@ export function sceneDocument(kind: {
    * at once read once, and a reading whose token a close or a move took away stands nowhere.
    */
   const readings = new Map<string, { token: object; reading: Promise<void> }>()
-  /** The files written by their own document, with how many of its writes run at once. */
-  const writing = new Map<string, number>()
+  /** The files written by their own document, while it writes them. */
+  const writes = keyedRuns()
   /**
    * The rereads under way, by path (one at a time, `rereadTurns`), each told when its own document
    * writes the file meanwhile: a save made while it was read stands.
@@ -169,7 +170,7 @@ export function sceneDocument(kind: {
     const over = levelDocumentState(key)?.level
     // A save already under way counts as one made meanwhile; one reread per path at a time
     // (`rereadTurns`), so one watch per path.
-    const watch = { wrote: writing.has(path) }
+    const watch = { wrote: writes.has(path) }
     watched.set(path, watch)
     const changed = () => levelDocumentState(key)?.level !== over || watch.wrote
     let reading: { level: Level; owner: string }
@@ -211,21 +212,14 @@ export function sceneDocument(kind: {
     keyOf,
     open,
     useFailed: path => failures(state => state.paths.has(path)),
-    async writing<T>(path: string, write: () => Promise<T>): Promise<T> {
-      writing.set(path, (writing.get(path) ?? 0) + 1)
+    writing<T>(path: string, write: () => Promise<T>): Promise<T> {
       const watch = watched.get(path)
       if (watch) watch.wrote = true
-      try {
-        return await write()
-      } finally {
-        const left = (writing.get(path) ?? 1) - 1
-        if (left > 0) writing.set(path, left)
-        else writing.delete(path)
-      }
+      return writes.during(path, write)
     },
     reread(path: string): Promise<void> {
       // Its own write, told now: read later, it would come back as a change from outside.
-      if (writing.has(path)) return Promise.resolve()
+      if (writes.has(path)) return Promise.resolve()
       const queued = waiting.get(path)
       if (queued) return queued
       const turn = rereadTurns(path, () => {

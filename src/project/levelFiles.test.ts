@@ -15,7 +15,7 @@ import { ProjectChanged, projectFs, useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { openInStore } from '@/testing/project-fixtures'
 import { readJson } from '@/vfs/types'
-import { createLevelFile, saveLevel, saveLevelAs } from './levelFiles'
+import { createLevelFile, isSavingLevel, saveLevel, saveLevelAs } from './levelFiles'
 
 /** A scene saved while the person goes on working: the autosave runs under a gizmo's drag. */
 
@@ -145,6 +145,31 @@ describe('a save', () => {
 
     await expect(saveLevel()).rejects.toThrow('disk full')
     expect(isDirty()).toBe(true)
+  })
+
+  it('stays its own while a second save of the file still writes: it is not read back', async () => {
+    const fs = projectFs()
+    const lands: (() => void)[] = []
+    useProjectStore.setState({
+      fs: {
+        ...fs,
+        write: async (path, data) => {
+          await new Promise<void>(resolve => lands.push(resolve))
+          return fs.write(path, data)
+        },
+      },
+    })
+    const first = saveLevel()
+    const second = saveLevel()
+    await vi.waitFor(() => expect(lands).toHaveLength(2))
+
+    lands[0]?.()
+    await first
+    expect(isSavingLevel(SCENE)).toBe(true)
+
+    lands[1]?.()
+    await second
+    expect(isSavingLevel(SCENE)).toBe(false)
   })
 })
 
