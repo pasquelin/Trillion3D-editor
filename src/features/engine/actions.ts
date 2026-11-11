@@ -24,7 +24,7 @@ import { refusedEdit } from '@/runtime/build'
 import { useEditorStore } from '@/stores/editor'
 import { editLevel, useLevelStore } from '@/stores/level'
 import { noProject, useProjectStore } from '@/stores/project'
-import { pickKeys, withoutNulls } from '@shared/collections'
+import { withoutNulls } from '@shared/collections'
 import { isPlainRecord, messageOf } from '@shared/guards'
 import { nextQuality, qualityProblems, ResolutionChange } from './quality'
 
@@ -456,10 +456,8 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       }
       for (const [actor, written] of writes) {
         // The schema carries no bounds: what the engine refuses is found by trying it, on an
-        // object of the actor's kind made afresh, and never stored. Only what the edit names: a
-        // refusal an older file left in the actor's other fields stops no edit of it.
-        const named = patch ? pickKeys(written, Object.keys(patch)) : written
-        const refused = refusedEdit(actor, target, named)
+        // object of the actor's kind made afresh, and never stored (`refusedEdit`).
+        const refused = refusedEdit(actor, target, written)
         if (refused.length) throw new Error(`${actor.name}: ${refused.join('; ')}`)
         if (target === 'vehicle') checkVehicle(schema, actor, written)
       }

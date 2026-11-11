@@ -1,12 +1,4 @@
-import type {
-  Blendables,
-  Light,
-  Material,
-  MaterialGraph,
-  Mesh,
-  Object3D,
-  Texture,
-} from 'trillion3d'
+import type { Blendables, Light, Material, Mesh, Object3D, Texture } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { cachedOn } from '@/engines/core/cachedOn'
 import type { MaterialDesc } from '@/model/level'
@@ -203,56 +195,53 @@ type MaterialBuild = {
   pictures: string[]
 }
 
+/** A fault of the file itself, on no node of its graph. */
+const fileFault = (message: string): GraphFault => ({ node: null, output: null, message })
+
 /**
- * The engine material of a domain: a surface of the recipe's family, a light function, a
- * post-process material where it joins the image, or a volume voxelised into the fog. Made of the
- * parameters the engine takes alone (`checkedParameters`), its constructor checking none: those
- * refused are said in `refused`. A surface's `fields` were tried already.
+ * The kind of engine material a file of its domain is made as, and the parameters it is made with:
+ * a surface of the recipe's family (`given`), a light function, a post-process material where it
+ * joins the image, or a volume voxelised into the fog, each of its own few. What a build writes in
+ * place, too (`writeInPlace`).
  */
-function domainMaterial(
-  engine: Engine,
+function domainRecipe(
   file: MaterialFile,
-  fields: Record<string, MaterialParameterValue>,
+  given: Record<string, MaterialParameterValue>,
   member: ReturnType<typeof materialRecipe>['member'],
-  graph: MaterialGraph | undefined,
-  refused: string[],
-): Material {
-  const worn = graph ? { graph } : {}
+): {
+  kind: ReturnType<typeof materialRecipe>['member'] | 'lightFunction' | 'postProcess' | 'volume'
+  parameters: Record<string, MaterialParameterValue>
+} {
   const { properties, surface } = file
-  const checked = (kind: string, parameters: Record<string, MaterialParameterValue>) => {
-    const tried = checkedParameters(kind, parameters)
-    refused.push(...tried.refused)
-    return tried.parameters
-  }
   switch (file.domain) {
     case 'lightFunction':
-      return engine.material.lightFunction({
-        ...checked('lightFunction', {
+      return {
+        kind: 'lightFunction',
+        parameters: {
           emissive: surface.emissive ?? '#ffffff',
           emissiveIntensity: surface.emissiveIntensity ?? 1,
-        }),
-        ...worn,
-      })
+        },
+      }
     case 'postProcess':
-      return engine.material.postProcess({
-        ...checked('postProcess', {
+      return {
+        kind: 'postProcess',
+        parameters: {
           blendableLocation: properties.blendableLocation,
           blendablePriority: properties.blendablePriority,
           blendableOutputAlpha: properties.blendableOutputAlpha,
-        }),
-        ...worn,
-      })
+        },
+      }
     case 'volume':
-      return engine.material.volume({
-        ...checked('volume', {
+      return {
+        kind: 'volume',
+        parameters: {
           albedo: surface.color,
           emissive: surface.emissive ?? '#000000',
           emissiveIntensity: surface.emissiveIntensity ?? 1,
-        }),
-        ...worn,
-      })
+        },
+      }
     case 'surface':
-      return engine.material[member]({ ...fields, ...worn })
+      return { kind: member, parameters: given }
   }
 }
 
@@ -273,22 +262,18 @@ export async function buildMaterialFile(
       ? { shadingModel: file.properties.shadingModel }
       : {}),
   }
-  // A surface is made of the fields the engine takes alone, its constructor checking none of them:
-  // the others are the file's faults, left to the kind's defaults. Another domain's material is
-  // made of its own few (`domainMaterial`).
-  const surfaced =
-    file.domain === 'surface'
-      ? checkedParameters(recipe.member, given)
-      : { parameters: given, refused: [] }
-  const fields = surfaced.parameters
+  const made = domainRecipe(file, given, recipe.member)
+  // Made of the parameters the engine takes alone, its constructor checking none of them: the
+  // others are the file's faults, said first, left to the kind's defaults.
+  const checked = checkedParameters(made.kind, made.parameters)
+  const fields = checked.parameters
   const resolved = file.graph ? resolveGraph(file.graph) : null
   const wanted = [
     ...recipe.maps.map(([, path]) => ({ path, linear: false })),
     ...(resolved ? graphTextures(resolved) : []),
   ]
   const loaded = new Map<string, Texture>()
-  const faults: GraphFault[] = []
-  const refused = [...surfaced.refused]
+  const faults = checked.refused.map(fileFault)
   // Each picture by the URL it was read at, which carries its file's revision: a picture written
   // since is another shape, so the material is put on again rather than written in place — the
   // in-place write leaves its textures as they were.
@@ -299,17 +284,17 @@ export async function buildMaterialFile(
         loaded.set(textureKey(path, linear), await textureOf(engine, shelf, path, url, linear))
         return url
       } catch {
-        faults.push({ node: null, output: null, message: `${path} could not be read` })
+        faults.push(fileFault(`${path} could not be read`))
         return null
       }
     }),
   )
   const built = resolved ? buildGraph(engine, resolved, file.domain, loaded) : null
   faults.push(...(built?.faults ?? []))
-  const graph = built?.graph ?? undefined
-  const material = domainMaterial(engine, file, fields, recipe.member, graph, refused)
-  // What the engine refused of the file, said with its other faults.
-  faults.push(...refused.map(message => ({ node: null, output: null, message })))
+  const material = engine.material[made.kind]({
+    ...fields,
+    ...(built?.graph ? { graph: built.graph } : {}),
+  })
   const maps: string[] = []
   for (const [slot, path] of recipe.maps) {
     const texture = loaded.get(textureKey(path, false))
@@ -320,7 +305,7 @@ export async function buildMaterialFile(
   // A switch written in place hides the mesh while the engine seats it again: only numbers and
   // colours are left to the in-place write (`fieldsShape`).
   const shape = JSON.stringify({
-    member: recipe.member,
+    member: made.kind,
     domain: file.domain,
     fields: fieldsShape(fields),
     graph: built?.shape ?? null,
