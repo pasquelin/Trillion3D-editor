@@ -2,6 +2,7 @@ import { dialSetting, readParams, type AdjustmentParams } from './adjustmentPara
 import { BLEND_MODES } from '@shared/domain/canvasBlend'
 import { readFontRef } from '@shared/domain/font'
 import { isRecord, oneOf } from '@shared/guards'
+import { clamp } from '@shared/numeric'
 import type { Point, Size } from '../core/geometry'
 import {
   adjustmentKeys,
@@ -12,6 +13,7 @@ import {
   DEFAULT_TEXT_SIZE,
   GUIDE_AXES,
   IDENTITY,
+  INTENSITY_RANGE,
   isDialKind,
   LAYER_SHAPES,
   TEXT_ALIGNS,
@@ -69,8 +71,15 @@ function reviveText(source: Record<string, unknown>, base: LayerBase): TextLayer
     align: oneOf(TEXT_ALIGNS, source.align, 'left'),
     lineHeight: typeof source.lineHeight === 'number' ? source.lineHeight : DEFAULT_LINE_HEIGHT,
     tracking: typeof source.tracking === 'number' ? source.tracking : 0,
+    ...reviveIntensity(source.intensity),
     ...reviveAlong(source.along),
   }
+}
+
+/** A caption's or a shape's intensity, kept in its range; none, as 0 is, when it is not a number. */
+function reviveIntensity(raw: unknown): { intensity?: number } {
+  if (typeof raw !== 'number' || !Number.isFinite(raw) || raw === 0) return {}
+  return { intensity: clamp(raw, INTENSITY_RANGE.min, INTENSITY_RANGE.max) }
 }
 
 /** A caption's path, kept only when it still has a segment to run along. */
@@ -100,6 +109,7 @@ function reviveShape(source: Record<string, unknown>, base: LayerBase): ShapeLay
     sides: typeof source.sides === 'number' ? sideCount(source.sides) : DEFAULT_SHAPE_SIDES,
     fill: typeof source.fill === 'number' ? source.fill : null,
     stroke: reviveStroke(source.stroke),
+    ...reviveIntensity(source.intensity),
     ...(shape === 'path' ? { subpaths: reviveSubpaths(source.subpaths) } : {}),
   }
 }

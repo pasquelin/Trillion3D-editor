@@ -273,7 +273,8 @@ export abstract class CanvasStructure extends CanvasPicking {
    * The copy carries the source's claim (`pendingPictures`): a duplicate of a placed layer keeps
    * its `source`, which was drawn again over the copied pixels; one made while the original was
    * still decoding draws the picture itself. Its box is read off the copied pixels once poured
-   * (`pixelsWritten`).
+   * (`pixelsWritten`). A source whose saved pixels are still on their way is blank, its claim
+   * already made: the copy is handed those bytes to decode itself, else it stayed blank for good.
    */
   copyInto(sourceId: string, targetId: string): void {
     const renderer = this.app?.renderer
@@ -283,9 +284,16 @@ export abstract class CanvasStructure extends CanvasPicking {
       [maskKey(sourceId), maskKey(targetId)],
     ]
     for (const [from, to] of pairs) {
+      const saved = this.decodingSnapshots.get(from) ?? this.pendingSnapshots.get(from)
+      if (saved) {
+        this.dropPending(to)
+        this.pendingSnapshots.set(to, saved)
+        continue
+      }
       const source = this.surfaces.get(from)
       if (!source) continue
       this.dropPending(to)
+      this.pendingSnapshots.delete(to)
       this.pendingPictures.set(to, {
         picture: copyOf(renderer, source.texture),
         claimed: source.fromDocument,
@@ -301,6 +309,7 @@ export abstract class CanvasStructure extends CanvasPicking {
   dropPictures(layerIds: readonly string[]): void {
     for (const key of layerIds.flatMap(id => [id, maskKey(id)])) {
       this.dropPending(key)
+      this.pendingSnapshots.delete(key)
       this.dropHeld(key)
     }
   }

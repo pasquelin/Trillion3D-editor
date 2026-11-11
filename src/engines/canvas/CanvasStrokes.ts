@@ -163,8 +163,9 @@ function keptSmall(working: Working | null): Working | null {
  */
 function cloningOf(target: BrushTarget, source: Source): Cloning {
   const reader = readerOf(target.surface.texture)
+  const pressed = { layer: new Container(), sprites: [] }
   const cut = spriteIn(CUT_TO_SOURCE)
-  reader.holder.addChild(cut)
+  reader.holder.addChild(pressed.layer, cut)
   const erased = spriteIn('erase')
   const added = spriteIn('add')
   const take = new Container()
@@ -172,6 +173,7 @@ function cloningOf(target: BrushTarget, source: Source): Cloning {
   return {
     source,
     reader,
+    pressed,
     cut,
     take,
     erased,
@@ -597,12 +599,13 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
 
   /**
    * The clone stamp's copy over one tile, where this move's dabs reach and nowhere else: the
-   * surface `offset` away (`sourceRegion`), read as it stands now, what earlier moves laid
-   * included, which is cloned in turn; cut to the dabs' footprint (`footprint`: every pixel they
-   * touch at all) and laid into the copy in place of what it held there. A pixel keeps the colour
-   * its source had when a dab last covered it: read again over the whole coverage at each move, the
-   * copy would take back what the stroke had just laid there and clone it again, smearing along the
-   * stroke.
+   * surface `offset` away (`sourceRegion`), read as the press found it — the tiles the stroke has
+   * written laid over the read as the undo photographed them (`pressedOver`), as the healing brush
+   * reads its source —; cut to the dabs' footprint (`footprint`: every pixel they touch at all) and
+   * laid into the copy in place of what it held there. Read as it stood, a stroke running over its
+   * own source cloned what it had just laid, and repeated it every offset along the way; read
+   * again over the whole coverage at each move, the copy would take back what the stroke had just
+   * laid there, smearing along the stroke.
    */
   private takeCopy(
     renderer: Renderer,
@@ -625,9 +628,12 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     })
 
     // The read cut to the footprint in the same pass: the reader holds the cut after its sprite.
-    const reading = (this.reading = workingFor(this.reading, part, target.surface.texture))
+    const surface = target.surface.texture
+    const reading = (this.reading = workingFor(this.reading, part, surface))
     clone.cut.texture = shaping.view
-    readInto(renderer, clone.reader, sourceRegion(target, clone.source.offset, part), reading.view)
+    const there = sourceRegion(target, clone.source.offset, part)
+    this.pressedOver(clone.pressed, there, surface)
+    readInto(renderer, clone.reader, there, reading.view)
 
     const copy = buffer.copyOf(held)
     clone.erased.texture = shaping.view
@@ -727,7 +733,10 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
 
     const corner = tipCorner(target, tip, point)
     rework.weigh({ tip: tip.texture, corner, strength: settings.strength, read: old })
-    return this.layAt(target, read, sample)
+    const wrote = this.layAt(target, read, sample)
+    // Drawn: a tip or a read let go while the pass still held it is one Pixi warns of.
+    rework.release()
+    return wrote
   }
 
   /**
@@ -836,14 +845,18 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     // The pass draws the dab's box alone, where it writes: what it reads around lies in `reading`.
     frameTo(reading.view, { ...frame, x: frame.x - read.x, y: frame.y - read.y })
     heal.sample.texture = reading.view
-    return this.layAt(target, frame, heal.sample)
+    const wrote = this.layAt(target, frame, heal.sample)
+    // Drawn: a tip or a read let go while the pass still held it is one Pixi warns of.
+    heal.release()
+    return wrote
   }
 
   /**
    * The tiles the stroke has written that `region` reaches, laid over its read as the press found
-   * them — what the undo photographed of each (`PixelPatches.before`): the healing brush takes its
-   * source as it was, never what the stroke itself laid there. Its offset along the stroke and
-   * shorter than it, the brush read its own dabs again, edges and all — an arc every offset.
+   * them — what the undo photographed of each (`PixelPatches.before`): the clone stamp and the
+   * healing brush take their source as it was, never what the stroke itself laid there, as GIMP's
+   * do. Its offset along the stroke and shorter than it, a brush read its own dabs again, edges and
+   * all — a repeat, or an arc, every offset. No copy of the surface: the undo took those already.
    */
   private pressedOver(pressed: Sprites, region: Rect, surface: Size): void {
     pressed.layer.removeChildren()
@@ -874,8 +887,9 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
       stroke.buffer.dispose()
       dropSprites(stroke.stamps, node)
       if (stroke.clone) {
-        const { reader, cut, take, erased, added, shown } = stroke.clone
+        const { reader, pressed, cut, take, erased, added, shown } = stroke.clone
         dropReader(reader)
+        dropSprites(pressed, node)
         for (const held of [cut, take, erased, added, shown]) held.destroy(node)
       }
     } else if (stroke.kind === 'rework') {

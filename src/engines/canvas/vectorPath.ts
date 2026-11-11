@@ -291,6 +291,50 @@ export function withoutAnchor(subpaths: readonly Subpath[], at: number, index: n
   })
 }
 
+/** One anchor of a path: its subpath, and its place in it. */
+export type AnchorRef = { subpath: number; index: number }
+
+const holdsRef = (refs: readonly AnchorRef[], subpath: number, index: number): boolean =>
+  refs.some(ref => ref.subpath === subpath && ref.index === index)
+
+/**
+ * The anchors `refs` names taken out, their neighbours joined, as Delete takes the selected anchors
+ * out of a path; a subpath left with fewer than two anchors — no segment — goes with them.
+ */
+export function withoutAnchors(
+  subpaths: readonly Subpath[],
+  refs: readonly AnchorRef[],
+): Subpath[] {
+  return subpaths.flatMap((subpath, at) => {
+    const anchors = subpath.anchors.filter((_, index) => !holdsRef(refs, at, index))
+    if (anchors.length === subpath.anchors.length) return [subpath]
+    return anchors.length < 2 ? [] : [{ anchors, closed: subpath.closed }]
+  })
+}
+
+/** The anchors `refs` names moved by `dx`, `dy`, each with its handles — the direct selection's drag. */
+export function movedAnchors(
+  subpaths: readonly Subpath[],
+  refs: readonly AnchorRef[],
+  dx: number,
+  dy: number,
+): Subpath[] {
+  return subpaths.map((subpath, at) =>
+    refs.some(ref => ref.subpath === at)
+      ? {
+          ...subpath,
+          anchors: subpath.anchors.map((anchor, index) =>
+            holdsRef(refs, at, index) ? shifted(anchor, dx, dy) : anchor,
+          ),
+        }
+      : subpath,
+  )
+}
+
+/** Whether every one of `refs` names an anchor of `subpaths`. */
+export const namesAnchors = (subpaths: readonly Subpath[], refs: readonly AnchorRef[]): boolean =>
+  refs.every(({ subpath, index }) => subpaths[subpath]?.anchors[index] !== undefined)
+
 /**
  * Segment `index` of subpath `at` cut at `t` by a new anchor, the curve unchanged — Photoshop's
  * Add Anchor Point: de Casteljau's split, each half's handles shortened to keep the shape.

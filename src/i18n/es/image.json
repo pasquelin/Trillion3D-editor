@@ -572,6 +572,7 @@
       "sameSize": "La imagen conservaría el mismo tamaño: no hay nada que cambiar.",
       "path": "Dibuja primero un trazado con la pluma, o elige uno.",
       "subpath": "La pluma no traza ningún subtrazado en este momento.",
+      "anchors": "Select anchor points with the pen first (⌘-click).",
       "pathInside": "El trazado no encierra nada: necesita un subtrazado de al menos tres puntos.",
       "pathSegment": "El trazado no tiene segmento: necesita al menos dos puntos.",
       "slice": "Dibuja primero un sector con la herramienta Sector, o elige uno.",

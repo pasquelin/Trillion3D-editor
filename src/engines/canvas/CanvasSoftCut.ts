@@ -114,6 +114,7 @@ export abstract class CanvasSoftCut extends CanvasInput {
     scratch.hole.clear()
     scratch.hole.rect(region.x, region.y, region.width, region.height).fill({ color: WHITE })
     renderer.render({ container: scratch.sheet, target: target.surface.texture, clear: false })
+    pass.release()
   }
 
   /** The gesture's scratch, its reader aimed at `target`'s surface. */

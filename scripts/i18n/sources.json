@@ -1,6 +1,8 @@
 {
  "pending": {
   "all": [
+   "actions.image.removeAnchors",
+   "actions.image.moveAnchors",
    "image.tooLarge",
    "image.reduceHint",
    "image.rereadReduced",
@@ -11,7 +13,8 @@
    "layers.noMatch",
    "imageDetails.pickedRed",
    "imageDetails.pickedGreen",
-   "imageDetails.pickedBlue"
+   "imageDetails.pickedBlue",
+   "imageMenu.needs.anchors"
   ]
  },
  "stale": {
@@ -593,6 +596,8 @@
     "removePath": "1b6a64",
     "selectPath": "60d391",
     "pathToSelection": "2bd9f9",
+    "removeAnchors": "1b502b",
+    "moveAnchors": "2ae7c3",
     "endSubpath": "0dbbc0",
     "fillPath": "cec0d8",
     "strokePath": "ab54d4",
@@ -13660,6 +13665,7 @@
     "sameSize": "d3a4d0",
     "path": "fedcc1",
     "subpath": "58b5e7",
+    "anchors": "756f59",
     "pathInside": "d14fc4",
     "pathSegment": "ac61a5",
     "slice": "b8faaa",
