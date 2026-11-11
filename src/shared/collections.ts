@@ -68,7 +68,7 @@ export function withoutKey<T>(record: Record<string, T>, key: string): Record<st
   return rest
 }
 
-/** `record` without its keys set to null: a field left null is one left as it stands. */
+/** `record` without its keys set to null; what a null means is its caller's to say. */
 export function withoutNulls<V>(record: Record<string, V | null>): Record<string, V> {
   const kept: Record<string, V> = {}
   for (const [key, value] of Object.entries(record)) if (value !== null) kept[key] = value

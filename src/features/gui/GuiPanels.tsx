@@ -14,7 +14,12 @@ import {
   SequenceDetails,
   useSequenceDetails,
 } from '@/features/sequencer/components/SequenceDetails'
-import { documentIdParts, useFrontDocument, useFrontPath } from '@/features/shell/documents'
+import {
+  documentIdParts,
+  useFrontDocument,
+  useFrontPath,
+  type DocumentKind,
+} from '@/features/shell/documents'
 import { ImageDetails } from '@/features/image/components/ImageDetails'
 import { useFrontPicture } from '@/features/image/components/frontPicture'
 import { Outliner } from '@/features/outliner/Outliner'
@@ -28,16 +33,21 @@ import { levelDocumentOfTab } from '@/features/viewport/frontDocument'
 import { GuiDetails } from './GuiDetails'
 import { GuiOutliner } from './GuiOutliner'
 
+const isSceneKind = (kind: DocumentKind | undefined): kind is SceneDocument['kind'] =>
+  kind === 'model' || kind === 'pawn'
+
 /** The kind of the tab in front whose file opens as a scene not open yet — read still —, so the
  *  panels show nothing of the scene behind it; null otherwise. */
 function useSceneWaiting(): SceneDocument['kind'] | null {
-  const front = useFrontDocument(state => state.id)
+  // A scene's tab only: a switch between two others leaves the panels as they are.
+  const front = useFrontDocument(state =>
+    isSceneKind(documentIdParts(state.id)?.kind) ? state.id : null,
+  )
   const kind = documentIdParts(front)?.kind
   // The tab's level document as the viewport edits it (`levelDocumentOfTab`).
   const key = levelDocumentOfTab(front)
-  const waits = kind === 'model' || kind === 'pawn'
   return useLevelStore(state =>
-    waits && key !== null && documentIn(state, key) === null ? kind : null,
+    isSceneKind(kind) && key !== null && documentIn(state, key) === null ? kind : null,
   )
 }
 

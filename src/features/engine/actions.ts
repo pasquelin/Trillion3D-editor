@@ -12,13 +12,12 @@ import {
 import { mergedSettings, qualityState } from '@/engine/engineSettings'
 import { loadEngine, type Engine } from '@/engine/loadEngine'
 import { requireViewport, viewportUnavailable } from '@/engine/viewportRegistry'
-import { CLASS_OF, targetsOfKind } from '@/features/details/engineCategories'
+import { CLASS_OF } from '@/features/details/engineCategories'
 import { settingFacts } from '@/features/settings/gates/settingFacts'
 import { actorsById } from '@/model/hierarchy'
 import { patchActors, updateSettings } from '@/model/edits'
-import { patchedEngineFields, type EngineTarget } from '@/model/engineFields'
+import { lightingChannelsOf, patchedEngineFields, type EngineTarget } from '@/model/engineFields'
 import { JsonValue, type Actor, type EngineSettings } from '@/model/level'
-import { lightingChannelsOf } from '@/runtime/objectFields'
 import { machineOf } from '@/model/machine'
 import { updateProject } from '@/project/projects'
 import { useEditorStore } from '@/stores/editor'
@@ -428,16 +427,6 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       const held = level && actorsById(level)
       const missing = chosen.find(one => !held?.has(one))
       if (!level || !held || missing) throw new Error(`No actor with id ${missing}`)
-      // Held only by an actor of a kind that has them (`targetsOfKind`); taken away whole (null)
-      // from any: a patch lays its keys into a default structure, which would be a write.
-      const sets = Object.values(values ?? patch ?? {}).some(value => value !== null)
-      const other = chosen
-        .map(one => held.get(one))
-        .find(actor => actor && !targetsOfKind(actor.kind).includes(target))
-      if (sets && other)
-        throw new Error(
-          `${other.name} is a ${other.kind}, which takes ${targetsOfKind(other.kind).join(', ') || 'no'} engine fields, not ${target}: give each kind its own call`,
-        )
       const writes = chosen.map((one): [string, z.infer<typeof Values>] => {
         const actor = held.get(one)
         return [one, patch && actor ? patchedEngineFields(actor, target, patch) : (values ?? {})]
