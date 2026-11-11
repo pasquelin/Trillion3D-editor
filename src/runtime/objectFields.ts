@@ -1,5 +1,5 @@
 import type { EffectPass, Fields, Light, Material, Mesh } from 'trillion3d'
-import { isRecord, writeOrNote } from '@shared/guards'
+import { isPlainRecord, writeOrNote } from '@shared/guards'
 import { kept } from '@/helpers/format'
 import { fieldsByName, loadedEngine } from '@/engine/loadEngine'
 import type { EngineValues } from '@/engine/engineSettings'
@@ -127,21 +127,40 @@ function throughMember(pass: EffectPass, field: string): boolean {
 }
 
 /**
- * Throws unless `value` names only what the structured setting `held` holds — its fields, a list's
- * entries each theirs, no more entries than it has —: its member spreads what it is given over
- * what it holds, so a value of another shape would change nothing without a word.
+ * Throws unless `value` has the shape of the structured setting `held`: only fields it holds, and
+ * for a list no more entries than it has, each with only its entry's fields — a null entry, JSON
+ * having no holes, leaves its own as it is. Its member spreads what it is given over what it
+ * holds, so a value of another shape would change nothing silently.
  */
-function checkShape(held: unknown, value: unknown): void {
+function checkShape(held: unknown, value: unknown, where = ''): void {
   if (Array.isArray(held)) {
-    if (!Array.isArray(value) || value.length > held.length)
-      throw new Error(`expects a list of at most ${held.length} entries`)
-    value.forEach((entry, at) => checkShape(held[at], entry))
+    if (!Array.isArray(value)) throw new Error(`${where}expects a list`)
+    if (value.length > held.length) throw new Error(`${where}has ${held.length} entries`)
+    value.forEach((entry, at) => {
+      if (entry !== null) checkShape(held[at], entry, `entry ${at} `)
+    })
     return
   }
-  if (!isRecord(value) || Array.isArray(value) || !isRecord(held))
-    throw new Error('expects an object of its fields')
-  const unknown = Object.keys(value).filter(key => !(key in held))
-  if (unknown.length) throw new Error(`has no ${unknown.join(', ')}`)
+  if (!isPlainRecord(value) || !isPlainRecord(held))
+    throw new Error(`${where}expects an object of its fields`)
+  const unknown = Object.keys(value).filter(key => !Object.hasOwn(held, key))
+  if (unknown.length) throw new Error(`${where}has no ${unknown.join(', ')}`)
+}
+
+/**
+ * What of the structured setting `held` the value `wrote` names, the same shape (`checkShape`):
+ * what a post gives back, so a field it never wrote — one a script changed meanwhile — stays as it
+ * is. Null when `wrote` has another shape, which the write refuses: nothing to give back.
+ */
+function namedOf(held: unknown, wrote: unknown): unknown {
+  if (Array.isArray(held)) {
+    if (!Array.isArray(wrote)) return null
+    return wrote.slice(0, held.length).map((entry, at) => namedOf(held[at], entry))
+  }
+  if (!isPlainRecord(held) || !isPlainRecord(wrote)) return null
+  return Object.fromEntries(
+    Object.keys(wrote).flatMap(key => (Object.hasOwn(held, key) ? [[key, held[key]]] : [])),
+  )
 }
 
 /** Writes a structured setting through its member, once its shape is checked (`checkShape`). */
@@ -152,35 +171,39 @@ function writeMember(pass: EffectPass, field: string, value: unknown): void {
 
 /**
  * Writes a post's fields on an effect pass (`throughMember`): one refused, or no field of the
- * pass, is said and nothing of it written.
+ * pass, is said and nothing of it written; one null or absent is left as it is.
  */
 export function writePassFields(pass: EffectPass, values: Record<string, unknown>): string[] {
+  const byName = fieldsByName()
   const refused: string[] = []
   for (const [field, value] of Object.entries(values)) {
-    if (value === null) continue
+    if (value === null || value === undefined) continue
     const write = throughMember(pass, field)
       ? () => writeMember(pass, field, value)
-      : () => fieldsByName().set(pass, field, value)
+      : () => byName.set(pass, field, value)
     writeOrNote(write, field, refused)
   }
   return refused
 }
 
-/** A pass's own values of the fields `fields` names, those it has, read as they are written back
- *  (`throughMember`). */
+/**
+ * A pass's own values of what the post `wrote` names, those it has, read as they are written back
+ * (`throughMember`): a structured setting's fields the post wrote alone (`namedOf`).
+ */
 export function passValues(
   pass: EffectPass,
-  fields: Record<string, unknown>,
+  wrote: Record<string, unknown>,
 ): Record<string, unknown> {
+  const byName = fieldsByName()
   const values: Record<string, unknown> = {}
-  for (const field of Object.keys(fields)) {
-    try {
-      values[field] = throughMember(pass, field)
-        ? Reflect.get(pass, field)
-        : fieldsByName().get(pass, field)
-    } catch {
-      // A name the pass has not: nothing of it to give back.
-    }
+  for (const [field, value] of Object.entries(wrote)) {
+    if (throughMember(pass, field)) values[field] = namedOf(Reflect.get(pass, field), value)
+    else
+      try {
+        values[field] = byName.get(pass, field)
+      } catch {
+        // A name the pass has not: nothing of it to give back.
+      }
   }
   return values
 }

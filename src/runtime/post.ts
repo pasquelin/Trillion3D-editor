@@ -27,6 +27,14 @@ type LivePost = {
 
 const isBloom = (pass: EffectPass): pass is Bloom => pass.kind === 'bloom'
 
+/**
+ * Gives a pass back the values a post took from it; one refused — the pass changed meanwhile, by a
+ * script — is said once, no caller left to hear it.
+ */
+function giveBack(pass: EffectPass, who: string, rest: Record<string, unknown>): void {
+  warnRefused(pass, who, writePassFields(pass, rest))
+}
+
 export function createPost(engine: Engine, world: World, assets?: AssetSource): LivePost {
   /** The post-process material files joined to the image, in the post's order. */
   let blended: { path: string; worn: WornBlendable }[] = []
@@ -49,11 +57,10 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
     world.toneMapping = rest.toneMapping
     world.vignette = rest.vignette
     world.sharpness = rest.sharpness
-    // A value given back refused — the pass changed meanwhile, by a script — is said, once.
     const glow = bloom()
-    if (glow) warnRefused(glow, 'post.bloom', writePassFields(glow, bloomRest))
+    if (glow) giveBack(glow, 'post.bloom', bloomRest)
     bloomRest = {}
-    if (lens) warnRefused(lens, 'post.depthOfField', writePassFields(lens, lensRest))
+    if (lens) giveBack(lens, 'post.depthOfField', lensRest)
     lensRest = {}
   }
 
