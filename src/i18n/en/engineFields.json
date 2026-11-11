@@ -2385,7 +2385,19 @@
         "armCollision": "Shortens the arm when a wall or a post comes between the character and the camera, so that it does not pass through.",
         "armProbeRadius": "The size of the sphere the arm sweeps toward the camera to find obstacles: how far from a wall the camera stops.",
         "armLagSpeed": "How fast the camera catches up with the character, per second: the higher, the closer it sticks. 10 gives a soft lag.",
-        "armLagMaxDistance": "The farthest the camera may trail behind the character. 0: no limit."
+        "armLagMaxDistance": "The farthest the camera may trail behind the character. 0: no limit.",
+        "armTargetOffset": "Moves the arm’s origin in the world, in metres [x, y, z], without turning with the character: to aim above the head, for example.",
+        "armFollowsLook": "The arm turns with the player’s look rather than with the body that carries it: the camera follows the mouse or the stick.",
+        "armInheritPitch": "Checked, the arm tilts up and down with the look. Unchecked, it keeps the tilt its camera stands at, as a top-down view does.",
+        "armInheritYaw": "The arm takes its left-right turn from the look or its parent. Unchecked, it keeps facing −Z.",
+        "armInheritRoll": "The arm takes its sideways tilt from the look or its parent. Unchecked, it stays upright.",
+        "armProbeChannel": "The collision channel the arm’s sphere looks for obstacles in: only objects that block this channel shorten the arm.",
+        "armLag": "The arm’s origin trails behind the character then catches up, which smooths the camera’s moves, in first person too.",
+        "armRotationLag": "The arm’s turn trails behind what it follows then catches up: the camera turns smoothly.",
+        "armRotationLagSpeed": "How fast the arm’s turn catches up with what it follows, per second: the higher, the closer it sticks. 10 by default.",
+        "armLagSubstepping": "Works the lag out in small steps no longer than the max step, so it stays the same whatever the frame rate.",
+        "armLagMaxTimeStep": "The longest small step of a lag, in seconds. The shorter, the steadier the lag, for a little more work.",
+        "armDrawLagMarkers": "Draws during play the arm’s pivot (green), where its lag holds it (yellow) and the line between (red while the max distance holds it): to tune the lag."
       },
       "vehicle": {
         "kind": "The machine the body becomes: a car (three wheels or more), a motorcycle (two, it keeps itself upright) or a tracked vehicle (two wheels or more on each side). Each starts as its own real machine.",
@@ -4966,7 +4978,19 @@
           "armCollision": "Do collision test",
           "armProbeRadius": "Probe size (m)",
           "armLagSpeed": "Lag speed (/s)",
-          "armLagMaxDistance": "Max lag distance (m)"
+          "armLagMaxDistance": "Max lag distance (m)",
+          "armTargetOffset": "Target offset (m)",
+          "armFollowsLook": "Follow the player's rotation",
+          "armInheritPitch": "Inherit pitch",
+          "armInheritYaw": "Inherit yaw",
+          "armInheritRoll": "Inherit roll",
+          "armProbeChannel": "Probe channel",
+          "armLag": "Camera lag",
+          "armRotationLag": "Rotation lag",
+          "armRotationLagSpeed": "Rotation lag speed (/s)",
+          "armLagSubstepping": "Lag substepping",
+          "armLagMaxTimeStep": "Max time step (s)",
+          "armDrawLagMarkers": "Draw lag markers"
         },
         "vehicle": {
           "kind": "Vehicle kind",
@@ -5317,6 +5341,18 @@
             "car": "Car",
             "motorcycle": "Motorcycle",
             "tracked": "Tracked vehicle"
+          }
+        },
+        "character": {
+          "armProbeChannel": {
+            "worldStatic": "WorldStatic",
+            "worldDynamic": "WorldDynamic",
+            "pawn": "Character",
+            "visibility": "Visibility",
+            "camera": "Camera",
+            "physicsBody": "PhysicsBody",
+            "vehicle": "Vehicle",
+            "destructible": "Destructible"
           }
         }
       },

@@ -420,9 +420,7 @@
         "pictureCoversColor": "A imagem de fundo a cobre: escolha primeiro “Cor” em “Fundo”.",
         "wired": "Uma conexão já fornece este valor: desconecte-a para ajustá-lo aqui.",
         "wirePosition": "Conecte primeiro algo à entrada Posição deste nó.",
-        "constrainFirst": "Sem efeito enquanto a imagem assumir a forma da tela: marque primeiro “Manter as proporções”.",
-        "engineLacks": "O motor ainda não trata isto: esta linha do formulário de referência aguarda a sua versão do motor (veja as lacunas do motor na documentação).",
-        "lagFirst": "Sem efeito enquanto a câmera seguir sem atraso: marque primeiro “Atraso da câmera”."
+        "constrainFirst": "Sem efeito enquanto a imagem assumir a forma da tela: marque primeiro “Manter as proporções”."
       }
     },
     "copyProperty": "Copiar",
@@ -563,46 +561,6 @@
         "cameraSettings": "Configurações da câmera",
         "lag": "Atraso",
         "other": "Outros"
-      },
-      "fields": {
-        "armTargetOffset": "Deslocamento do alvo (m)",
-        "armProbeChannel": "Canal da sonda",
-        "armObstacle": "Contra um obstáculo",
-        "armFollowsLook": "Seguir a rotação do jogador",
-        "inheritPitch": "Herdar a inclinação",
-        "armInheritYaw": "Herdar a guinada",
-        "armInheritRoll": "Herdar a rolagem",
-        "armLag": "Atraso da câmera",
-        "armRotationLag": "Atraso de rotação",
-        "armRotationLagSpeed": "Velocidade do atraso de rotação (/s)",
-        "armLagSubstepping": "Subpassos do atraso",
-        "armLagMaxTimeStep": "Passo de tempo máx. (s)",
-        "armDrawLagMarkers": "Mostrar marcadores de atraso"
-      },
-      "hints": {
-        "armTargetOffset": "Move o ponto que o braço olha, no mundo, sem girar com ele: mirar acima da cabeça sem mover o pivô.",
-        "armProbeChannel": "Quais objetos a sonda do braço vê como obstáculos, por canal de colisão.",
-        "armObstacle": "O que a câmera faz quando uma parede ou um poste passa entre ela e o personagem. “Encurtar o braço”: o braço recolhe para que a câmera passe na frente do obstáculo, o que o motor faz. “Bloquear a câmera”: a câmera é uma esfera que para contra o obstáculo e desliza ao longo dele, mantendo o braço o seu comprimento.",
-        "armFollowsLook": "O braço gira com o olhar do jogador (mouse, analógico direito). O motor sempre faz isso.",
-        "inheritPitch": "Ligado, o braço sobe e desce com o olhar. Desligado, ele mantém a inclinação em que a câmera está posta, como uma visão de cima.",
-        "armInheritYaw": "O braço gira para a esquerda e para a direita com o olhar. O motor sempre faz isso.",
-        "armInheritRoll": "O braço se inclina para o lado com o olhar. O motor nunca inclina o braço.",
-        "armLag": "A câmera alcança o personagem com um leve atraso em vez de segui-lo milimetricamente: os solavancos da caminhada são suavizados.",
-        "armRotationLag": "A câmera também alcança as curvas com um atraso, em vez de girar de uma vez com o olhar.",
-        "armRotationLagSpeed": "Com que velocidade a câmera alcança uma rotação, por segundo.",
-        "armLagSubstepping": "Calcula o atraso em pequenos passos quando um quadro dura muito, para que ele seja o mesmo em taxas de quadros baixas e altas.",
-        "armLagMaxTimeStep": "A duração mais longa de um passo de atraso quando o atraso é calculado em subpassos.",
-        "armDrawLagMarkers": "Desenha em jogo onde o braço gostaria de estar e onde o atraso o segura, para ajustar o atraso a olho."
-      },
-      "choices": {
-        "armProbeChannel": {
-          "camera": "Câmera",
-          "visibility": "Visibilidade"
-        },
-        "armObstacle": {
-          "shorten": "Encurtar o braço",
-          "block": "Bloquear a câmera"
-        }
       }
     },
     "bodyCapsule": {

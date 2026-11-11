@@ -420,9 +420,7 @@
         "pictureCoversColor": "Arka plan görüntüsü onu kaplıyor: önce “Arka plan” içinden “Renk” seçin.",
         "wired": "Bir bağlantı bu değeri zaten veriyor: burada ayarlamak için bağlantıyı çıkarın.",
         "wirePosition": "Önce bu düğümün Konum girişine bir şey bağlayın.",
-        "constrainFirst": "Görüntü ekranın şeklini aldığı sürece etkisi yok: önce “Oranları koru”yu işaretleyin.",
-        "engineLacks": "Motor bunu henüz işlemiyor: referans formunun bu satırı motorun kendi sürümünü bekliyor (belgelerdeki motor eksiklerine bakın).",
-        "lagFirst": "Kamera gecikmeden izlediği sürece etkisi yok: önce “Kamera gecikmesi”ni işaretleyin."
+        "constrainFirst": "Görüntü ekranın şeklini aldığı sürece etkisi yok: önce “Oranları koru”yu işaretleyin."
       }
     },
     "copyProperty": "Kopyala",
@@ -563,46 +561,6 @@
         "cameraSettings": "Kamera ayarları",
         "lag": "Gecikme",
         "other": "Diğer"
-      },
-      "fields": {
-        "armTargetOffset": "Hedef ofseti (m)",
-        "armProbeChannel": "Sonda kanalı",
-        "armObstacle": "Bir engele karşı",
-        "armFollowsLook": "Oyuncunun bakışını izle",
-        "inheritPitch": "Eğimi devral",
-        "armInheritYaw": "Sapmayı devral",
-        "armInheritRoll": "Yalpayı devral",
-        "armLag": "Kamera gecikmesi",
-        "armRotationLag": "Dönüş gecikmesi",
-        "armRotationLagSpeed": "Dönüş gecikmesi hızı (/sn)",
-        "armLagSubstepping": "Gecikme alt adımlaması",
-        "armLagMaxTimeStep": "Maks. zaman adımı (sn)",
-        "armDrawLagMarkers": "Gecikme işaretçilerini çiz"
-      },
-      "hints": {
-        "armTargetOffset": "Kolun baktığı noktayı dünyada taşır, onunla birlikte dönmeden: pivotu oynatmadan baş üstüne nişan almak.",
-        "armProbeChannel": "Kolun sondasının, çarpışma kanalına göre hangi nesneleri engel gördüğü.",
-        "armObstacle": "Bir duvar ya da direk kamerayla karakter arasına girdiğinde kamera ne yapar. “Kolu kısalt”: kol içeri çekilir, böylece kamera engelin önünde kalır; motorun yaptığı budur. “Kamerayı blokla”: kamera, engele çarpıp onun boyunca kayan bir küredir; kol uzunluğunu korur.",
-        "armFollowsLook": "Kol, oyuncunun bakışıyla (fare, sağ çubuk) döner. Motor her zaman bunu yapar.",
-        "inheritPitch": "Açıkken kol bakışla birlikte yukarı ve aşağı eğilir. Kapalıyken, kameranın yerleştirildiği eğimi korur; üstten görünüm gibi.",
-        "armInheritYaw": "Kol, bakışla birlikte sağa sola döner. Motor her zaman bunu yapar.",
-        "armInheritRoll": "Kol, bakışla birlikte yana yatar. Motor kolu asla yatırmaz.",
-        "armLag": "Kamera, karakteri milimetresine izlemek yerine hafif bir gecikmeyle yakalar: yürümenin sarsıntıları yumuşatılır.",
-        "armRotationLag": "Kamera dönüşleri de gecikmeyle yakalar; bakışla birden dönmek yerine.",
-        "armRotationLagSpeed": "Kamera bir dönüşü saniyede ne kadar hızlı yakalar.",
-        "armLagSubstepping": "Bir kare uzun sürdüğünde gecikmeyi küçük adımlarla hesaplar; böylece düşük ve yüksek kare hızlarında aynı kalır.",
-        "armLagMaxTimeStep": "Gecikme alt adımlarla hesaplandığında bir gecikme adımının alabileceği en uzun süre.",
-        "armDrawLagMarkers": "Oyun içinde kolun nerede olmak istediğini ve gecikmenin onu nerede tuttuğunu çizer; gecikmeyi gözle ayarlamak için."
-      },
-      "choices": {
-        "armProbeChannel": {
-          "camera": "Kamera",
-          "visibility": "Görünürlük"
-        },
-        "armObstacle": {
-          "shorten": "Kolu kısalt",
-          "block": "Kamerayı blokla"
-        }
       }
     },
     "bodyCapsule": {

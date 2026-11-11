@@ -2,6 +2,7 @@ import { fieldsWhere, inBatches } from '@shared/collections'
 import { isRecord } from '@shared/guards'
 import { orElse } from '@shared/promises'
 import { withoutEmptyCharacter } from '@/model/edits'
+import { lagSwitched } from '@/model/levelUpgrade'
 import { gameModeOf } from '@/model/gameMode'
 import { LevelSettings, type Actor, type CharacterFields } from '@/model/level'
 import { isPawnPath, pawnText, readPawn, spawnedPawnFile, type PawnFile } from '@/model/pawn'
@@ -11,10 +12,11 @@ import { readJson, type FileSystem } from '@/vfs/types'
 import { sayPartsLost, scenePathsIn, settlementStopped, withGame } from './gameSettlement'
 import { READ_AT_ONCE } from './storedPaths'
 
-/** A part of the pawn with the game mode's fields it takes, its own winning. */
+/** A part of the pawn with the game mode's fields it takes, its own winning: an arm's lag as the
+ *  game mode played it (`lagSwitched`). */
 function carried(actor: Actor, fields: CharacterFields): Actor {
   if (actor.kind !== 'springArm' && actor.kind !== 'bodyCapsule') return actor
-  const taken = fieldsWhere(fields, PART_TAKES[actor.kind])
+  const taken = lagSwitched(fieldsWhere(fields, PART_TAKES[actor.kind]))
   if (Object.keys(taken).length === 0) return actor
   return { ...actor, character: { ...taken, ...actor.character } }
 }

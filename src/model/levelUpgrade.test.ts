@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEG } from '@shared/vec3'
 import { createActor, emptyLevel } from './factory'
-import { armOfSeat, pivotHeightOf } from '@/runtime/character'
+import { armOfSeat } from '@/runtime/character'
 import { parseLevel, type Actor, type Level, type Vec3 } from './level'
 import { partsOf, upgradedPlayer, upgradedScene } from './levelUpgrade'
 import { worldTransformOf } from './playerGround'
@@ -126,9 +126,9 @@ describe('a scene on foot whose follow camera was numbers', () => {
     close(worldOf(level, camera?.id ?? ''), [0, 1.7 + 10 * Math.sin(Math.PI / 3), 10 * 0.5 + 4])
     // Play swings the arm about its origin, at the pivot the numbers said, and looks down the
     // arm at it: 10 m along a look 60° down, as the numbers played it.
-    const pivot = pivotHeightOf(inStartOf(level, 'start-arm'), false)
-    expect(pivot).toBeCloseTo(1.7)
-    const arm = armOfSeat('topDown', inStartOf(level, camera?.id ?? ''), pivot ?? 0)
+    const pivot = inStartOf(level, 'start-arm')
+    expect(pivot[1]).toBeCloseTo(1.7)
+    const arm = armOfSeat('topDown', inStartOf(level, camera?.id ?? ''), pivot)
     expect(arm.armPitch).toBeCloseTo(-Math.PI / 3)
     expect(arm.armLength).toBeCloseTo(10)
   })
@@ -147,9 +147,9 @@ describe('a scene on foot whose follow camera was numbers', () => {
     // pivot they said, looking down the arm 69° as they did — not from the camera's height.
     const seat = inStartOf(level, 'cam')
     close(seat, [0, 1.7 + 11 * Math.sin(69 * DEG), 11 * Math.cos(69 * DEG)])
-    const pivot = pivotHeightOf(inStartOf(level, 'arm'), false)
-    expect(pivot).toBeCloseTo(1.7)
-    const arm = armOfSeat('topDown', seat, pivot ?? 0)
+    const pivot = inStartOf(level, 'arm')
+    expect(pivot[1]).toBeCloseTo(1.7)
+    const arm = armOfSeat('topDown', seat, pivot)
     expect(arm.armPitch).toBeCloseTo(-69 * DEG)
     expect(arm.armLength).toBeCloseTo(11)
   })
@@ -181,8 +181,7 @@ describe('a scene on foot whose follow camera was numbers', () => {
       // `as`: its transform's triples as JSON holds them, as the body's.
       lens as Actor,
     ])
-    const pivot = pivotHeightOf(inStartOf(level, 'arm'), false)
-    expect(pivot).toBeCloseTo(1.7)
+    expect(inStartOf(level, 'arm')[1]).toBeCloseTo(1.7)
     close(inStartOf(level, 'cam'), [0, 1.7 + 11 * Math.sin(69 * DEG), 11 * Math.cos(69 * DEG)])
     expect(level.actors.find(actor => actor.id === 'arm2')?.transform.position[1]).toBeCloseTo(2)
   })
@@ -325,7 +324,13 @@ describe('a pawn laid before its parts were actors', () => {
     expect(kinds).toEqual(['group', 'bodyCapsule', 'model', 'springArm', 'camera'])
     const spring = parsed.level.actors[3]
     if (spring?.kind !== 'springArm') throw new Error('no spring arm')
-    expect(spring.character).toEqual({ armLength: 4, armOffset: [0.5, 0, 0], armLagSpeed: 10 })
+    // Its lag on, as a speed over 0 played it before the engine's `armLag`.
+    expect(spring.character).toEqual({
+      armLength: 4,
+      armOffset: [0.5, 0, 0],
+      armLag: true,
+      armLagSpeed: 10,
+    })
     const body = parsed.level.actors[1]
     expect(body?.kind === 'bodyCapsule' && body.character).toEqual({ capsuleHeight: 2 })
     // Every actor where it stood, the camera turned as it was.
@@ -357,5 +362,48 @@ describe('a pawn laid before its parts were actors', () => {
       'group',
       'model',
     ])
+  })
+})
+
+describe('a spring arm written before the engine had its lag and tilt switches', () => {
+  const arm = (id: string, extra: Record<string, unknown>) => ({
+    ...createActor('springArm'),
+    id,
+    ...extra,
+  })
+
+  // A lag was on at any speed over 0; the engine's lag is off until `armLag` turns it on.
+  it('keeps its lag on where it lagged, and its tilt as the engine’s field', () => {
+    const level = emptyLevel('Arms')
+    const raw = {
+      ...level,
+      version: 5,
+      actors: [
+        arm('lags', { character: { armLagSpeed: 12.5 }, inheritPitch: false }),
+        arm('still', { character: { armLagSpeed: 0, armLength: 3 } }),
+        arm('bare', { character: undefined }),
+      ],
+    }
+    const parsed = parseLevel(upgradedScene(raw).level)
+    if (!parsed.ok) throw new Error(parsed.error)
+    const [lags, still, bare] = parsed.level.actors
+    expect(parsed.level.version).toBe(6)
+    expect(lags).toHaveProperty('character', {
+      armLag: true,
+      armLagSpeed: 12.5,
+      armInheritPitch: false,
+    })
+    expect(lags).not.toHaveProperty('inheritPitch')
+    expect(still).toHaveProperty('character', { armLength: 3, armLag: false })
+    expect(bare).not.toHaveProperty('character')
+  })
+
+  // Written by this version, a lag left off at a speed stays off.
+  it('leaves a scene of this version as it is', () => {
+    const level = emptyLevel('Arms')
+    const off = arm('off', { character: { armLagSpeed: 5 } })
+    const parsed = parseLevel(upgradedScene({ ...level, actors: [off] }).level)
+    if (!parsed.ok) throw new Error(parsed.error)
+    expect(parsed.level.actors[0]).toHaveProperty('character', { armLagSpeed: 5 })
   })
 })

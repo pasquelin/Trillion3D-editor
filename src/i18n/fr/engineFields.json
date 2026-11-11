@@ -2385,7 +2385,19 @@
         "armCollision": "Raccourcit le bras quand un mur ou un poteau passe entre le personnage et la caméra, pour qu’elle ne passe pas à travers.",
         "armProbeRadius": "La taille de la sphère que le bras fait glisser vers la caméra pour trouver les obstacles : à quelle distance d’un mur la caméra s’arrête.",
         "armLagSpeed": "À quelle vitesse la caméra rattrape le personnage, par seconde : plus c’est haut, plus elle colle. 10 donne un retard souple.",
-        "armLagMaxDistance": "La plus grande distance dont la caméra peut traîner derrière le personnage. 0 : sans limite."
+        "armLagMaxDistance": "La plus grande distance dont la caméra peut traîner derrière le personnage. 0 : sans limite.",
+        "armTargetOffset": "Déplace l’origine du bras dans le monde, en mètres [x, y, z], sans tourner avec le personnage : pour viser plus haut que la tête, par exemple.",
+        "armFollowsLook": "Le bras tourne avec le regard du joueur plutôt qu’avec le corps qui le porte : la caméra suit la souris ou le stick.",
+        "armInheritPitch": "Coché, le bras monte et descend avec le regard. Décoché, il garde l’inclinaison où sa caméra est posée, comme une vue de dessus.",
+        "armInheritYaw": "Le bras prend sa rotation gauche-droite du regard ou de son parent. Décoché, il reste tourné vers −Z.",
+        "armInheritRoll": "Le bras prend sa bascule sur le côté du regard ou de son parent. Décoché, il reste droit.",
+        "armProbeChannel": "Le canal de collision dans lequel la sphère du bras cherche les obstacles : seuls les objets qui bloquent ce canal raccourcissent le bras.",
+        "armLag": "L’origine du bras traîne derrière le personnage puis le rattrape, ce qui adoucit les mouvements de la caméra, même à la première personne.",
+        "armRotationLag": "La rotation du bras traîne derrière ce qu’il suit puis la rattrape : la caméra tourne en douceur.",
+        "armRotationLagSpeed": "À quelle vitesse la rotation du bras rattrape ce qu’il suit, par seconde : plus c’est haut, plus elle colle. 10 par défaut.",
+        "armLagSubstepping": "Calcule le retard en petits pas d’au plus la durée du pas max, pour qu’il reste le même quelle que soit la cadence d’images.",
+        "armLagMaxTimeStep": "La plus longue durée d’un petit pas de retard, en secondes. Plus c’est court, plus le retard est régulier, pour un peu plus de calcul.",
+        "armDrawLagMarkers": "Dessine pendant le jeu le pivot du bras (vert), là où le retard le tient (jaune) et la ligne entre les deux (rouge quand la distance max la retient) : pour régler le retard."
       },
       "vehicle": {
         "kind": "La machine que devient le corps : une voiture (trois roues ou plus), une moto (deux, elle tient debout seule) ou un véhicule à chenilles (deux roues ou plus de chaque côté). Chacune part de sa propre machine réelle.",
@@ -4966,7 +4978,19 @@
           "armCollision": "Tester la collision",
           "armProbeRadius": "Taille de la sonde (m)",
           "armLagSpeed": "Vitesse du retard (/s)",
-          "armLagMaxDistance": "Distance max du retard (m)"
+          "armLagMaxDistance": "Distance max du retard (m)",
+          "armTargetOffset": "Décalage de la cible (m)",
+          "armFollowsLook": "Suivre la rotation du joueur",
+          "armInheritPitch": "Hériter le tangage",
+          "armInheritYaw": "Hériter le lacet",
+          "armInheritRoll": "Hériter le roulis",
+          "armProbeChannel": "Canal de la sonde",
+          "armLag": "Retard caméra",
+          "armRotationLag": "Retard de rotation",
+          "armRotationLagSpeed": "Vitesse du retard de rotation (/s)",
+          "armLagSubstepping": "Sous-pas du retard",
+          "armLagMaxTimeStep": "Pas de temps max (s)",
+          "armDrawLagMarkers": "Afficher les repères de retard"
         },
         "vehicle": {
           "kind": "Type de véhicule",
@@ -5317,6 +5341,18 @@
             "car": "Voiture",
             "motorcycle": "Moto",
             "tracked": "Véhicule à chenilles"
+          }
+        },
+        "character": {
+          "armProbeChannel": {
+            "worldStatic": "Monde statique",
+            "worldDynamic": "Monde dynamique",
+            "pawn": "Personnage",
+            "visibility": "Visibilité",
+            "camera": "Caméra",
+            "physicsBody": "Corps physique",
+            "vehicle": "Véhicule",
+            "destructible": "Destructible"
           }
         }
       },

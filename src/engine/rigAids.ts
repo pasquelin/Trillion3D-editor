@@ -138,8 +138,8 @@ export function rigAidsOf(
   const { capsuleHeight: height, capsuleRadius: radius } = defaults
   const cage = hasCapsule ? null : { centre: add(feet, [0, height / 2, 0]), height, radius }
 
-  // The arm swings about the eye in every mode on foot (the engine's `characterArm.ts`), to where
-  // the start's camera actor sits.
+  // With no spring arm, the arm swings about the eye in every mode on foot (the engine's
+  // `characterArm.ts`), to where the start's camera actor sits; a spring arm draws its own.
   const eyeHeight = characterNumber(player.character, 'eyeHeight') ?? defaults.eyeHeight
   const eye = add(feet, [0, eyeHeight, 0])
   const seated = own && placed.positionOf(own.id)

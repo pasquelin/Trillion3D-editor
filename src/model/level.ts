@@ -21,9 +21,19 @@ export const LEVEL_FORMAT = 't3d-level'
  * below and no interface — and are read so (`parseLevel`), so an old scene plays as it was
  * written wherever it lands, an import into a project of another mode included. 5: a pawn's
  * spring arm and capsule are actors of their own (`springArm`, `bodyCapsule`), holding the
- * settings a game mode held before.
+ * settings a game mode held before; its Player Starts are marks, its pawns files of their own
+ * (`PAWN_LEVEL_VERSION`). 6: a spring arm's lag is turned on by `armLag`, and whether it tilts
+ * with the look is `armInheritPitch`, the engine's fields (`upgradedArm`).
  */
-export const LEVEL_VERSION = 5
+export const LEVEL_VERSION = 6
+
+/** The first version whose spring arm and capsule are actors and whose Player Starts are marks:
+ *  a scene of an earlier one is laid again by the project's migrations (`pawnMigration.ts`). */
+const PAWN_LEVEL_VERSION = 5
+
+/** Whether a scene file of `version` is laid out with pawns (`PAWN_LEVEL_VERSION`). */
+export const laidAsPawns = (version: unknown): boolean =>
+  typeof version === 'number' && version >= PAWN_LEVEL_VERSION
 
 export const Vec3 = z.tuple([z.number(), z.number(), z.number()])
 export type Vec3 = z.infer<typeof Vec3>
@@ -471,13 +481,7 @@ const SpringArmActor = ActorBase.extend({
     .record(z.string(), JsonValue)
     .optional()
     .describe(
-      'The engine character fields of the arm (engine.schema objects=character, arm…), by their engine names: armLength (metres from its origin back to its socket, +Z), armOffset ([x, y, z] metres moving the socket in its frame), armCollision (shortens so the camera stops before a wall), armProbeRadius (metres kept from it), armLagSpeed (how fast the camera catches up, per second; 0 no lag), armLagMaxDistance (metres it may trail; 0 no limit). The engine defaults where none is set',
-    ),
-  inheritPitch: z
-    .boolean()
-    .optional()
-    .describe(
-      'true (default): the arm tilts with the look up and down; false: it holds the tilt its camera stands at, as a top-down view does',
+      'The engine character fields of the arm (engine.schema objects=character, arm…), by their engine names: armLength (metres from its origin back to its socket, +Z), armOffset ([x, y, z] metres moving the socket in its frame), armTargetOffset ([x, y, z] metres moving its origin in the world), armCollision (shortens so the camera stops before a wall), armProbeRadius (metres kept from it), armProbeChannel, armFollowsLook, armInheritPitch (false: it holds the tilt its camera stands at, as a top-down view does), armInheritYaw, armInheritRoll, armLag (the camera trails, then catches up; off by default), armLagSpeed (how fast, per second; 10), armLagMaxDistance (metres it may trail; 0 no limit), armRotationLag, armRotationLagSpeed, armLagSubstepping, armLagMaxTimeStep, armDrawLagMarkers. Where it hangs is where it stands. The engine defaults where none is set',
     ),
 })
 
@@ -823,9 +827,15 @@ export const isOnFoot = (mode: PlayerMode | undefined): boolean =>
 export const CharacterFields = z.record(z.string(), JsonValue)
 export type CharacterFields = z.infer<typeof CharacterFields>
 
-/** The arm's length, offset and pitch: where the pawn's camera actor stands says them
- *  (`armOfSeat`), so neither a row nor a setting does. */
-export const SEATED_ARM_FIELDS: readonly string[] = ['armLength', 'armOffset', 'armPitch']
+/** The arm's length, offset, pitch, pivot and parent: where the spring arm and the pawn's camera
+ *  actor stand say them (`armOfSeat`), so neither a row nor a setting does. */
+export const SEATED_ARM_FIELDS: readonly string[] = [
+  'armLength',
+  'armOffset',
+  'armPitch',
+  'armPivot',
+  'armParent',
+]
 
 /** A number field of the character, as set; undefined where none is, or not a number. */
 export function characterNumber(
