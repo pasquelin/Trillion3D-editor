@@ -125,6 +125,16 @@ describe('engine fields on an actor of a kind that holds none', () => {
     expect(engineOf('c')).toBeUndefined()
   })
 
+  it('says its kind first, before any check of a body or wheels it never has', async () => {
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [camera()] })
+    const refused = await runAction('engine.setActorFields', {
+      id: 'c',
+      target: 'vehicle',
+      values: { mass: 900 },
+    })
+    expect(refused.ok ? '' : refused.error).toMatch(/a camera, which takes no engine fields/)
+  })
+
   it('takes away only whole fields from it, never laying keys into a default', async () => {
     const left = camera({ physics: { collision: { responses: { camera: 'block' } } } })
     openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [left] })
