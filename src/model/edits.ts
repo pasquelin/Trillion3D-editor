@@ -10,7 +10,7 @@ import {
   type MaterialDesc,
   type Transform,
 } from './level'
-import { mergedInto } from './engineFields'
+import { engineFieldsRefused, mergedInto } from './engineFields'
 import { lightTypePatch, newId, uniqueName } from './factory'
 import {
   actorById,
@@ -94,6 +94,8 @@ export function patchActors(
  * a new actor's `{ material: { color } }` keeps the other defaults.
  */
 export function patchedActor(actor: Actor, given: Record<string, unknown>): Actor {
+  const refused = engineFieldsRefused(actor.name, actor.kind, given.engine)
+  if (refused) throw new Error(refused)
   const merged: Record<string, unknown> = { ...actor }
   // A light turned into another type takes the unit that type reads, unless the patch names one.
   const retyped =

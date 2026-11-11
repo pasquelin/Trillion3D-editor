@@ -1,21 +1,10 @@
 import type { Color, ColorInput, EffectPass, Light, Material, Mesh } from 'trillion3d'
-import { isPlainRecord, writeOrNote } from '@shared/guards'
+import { writeOrNote } from '@shared/guards'
 import { fieldsByName } from '@/engine/loadEngine'
 import type { EngineValues } from '@/engine/engineSettings'
+import { lightingChannelsOf } from '@/model/engineFields'
 import type { JsonValue, LightType } from '@/model/level'
 import { drawableLightFields, drawableMaterialFields } from './drawableFields'
-
-/** The lighting channels as the engine takes them, `{ channel0, channel1, channel2 }` each true or
- *  false; null for anything else. */
-export function lightingChannelsOf(value: unknown): Mesh['lightingChannels'] | null {
-  if (!isPlainRecord(value) || Object.keys(value).length !== 3) return null
-  const { channel0, channel1, channel2 } = value
-  return typeof channel0 === 'boolean' &&
-    typeof channel1 === 'boolean' &&
-    typeof channel2 === 'boolean'
-    ? { channel0, channel1, channel2 }
-    : null
-}
 
 /** Writes an object's or a light's lighting channels through their member: `fields()` lists no
  *  structure yet (`docs/fr/ecarts-moteur.md`). */

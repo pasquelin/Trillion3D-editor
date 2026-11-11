@@ -234,8 +234,6 @@ export function buildActor(
   object.userData[ACTOR_ID] = actor.id
   object.visible = actor.visible
   applyTransform(object, actor.transform)
-  // The actor's engine fields set by name (Details > Engine) on the mesh or the light; those of a
-  // mesh's material are set as it is made (`meshMaterial`).
   writeOverrides(object, actor)
   // Hung nowhere yet: where it stands is its own pose. A parent's is read once it hangs under it.
   if (actor.kind === 'mesh' && isMesh(object) && uvPlacement(actor.material).mode === 'world')

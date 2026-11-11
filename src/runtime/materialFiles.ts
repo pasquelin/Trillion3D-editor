@@ -372,8 +372,9 @@ type Round = {
   build: MaterialBuild
   /** The surface it was built from, a script's overrides on this wearer included. */
   surface: MaterialDesc
-  /** Each material its values were written into, with the fields the engine refused there. */
-  written: WeakMap<Material, readonly string[]>
+  /** Each material its values were written into, with the fields it holds since: the build's, any
+   *  the engine refused there kept as they were. */
+  written: WeakMap<Material, Record<string, MaterialParameterValue>>
   told: boolean
 }
 
@@ -400,6 +401,29 @@ function changedFields(
   next: Record<string, MaterialParameterValue>,
 ): Record<string, MaterialParameterValue> {
   return Object.fromEntries(Object.entries(next).filter(([key, value]) => held[key] !== value))
+}
+
+/**
+ * `next`'s values written into the material `held` wears, nothing compiled: its changed fields —
+ * the pairs read against `next`'s, which they join — and its graph's values. The fields the
+ * material holds since: `next`'s, any the engine refused kept as they were, so the next edit of
+ * one writes it again; none refused, the usual case, the wearers share `next`'s.
+ */
+function writeInPlace(
+  held: MaterialBuild,
+  next: MaterialBuild,
+  path: string,
+): Record<string, MaterialParameterValue> {
+  const changed = changedFields(held.fields, next.fields)
+  const refused = applyMaterialFields(held.material, changed, next.fields)
+  warnRefused(held.material, path, refused)
+  const graph = held.material.graph
+  for (const [name, value] of next.values) graph?.set(name, value)
+  const kept = refused
+    .map(fieldOf)
+    .filter(name => name in held.fields)
+    .map(name => [name, held.fields[name]])
+  return kept.length ? { ...next.fields, ...Object.fromEntries(kept) } : next.fields
 }
 
 /** The wearer's file read (or, `reread` false, the one it last read) and built. */
@@ -487,22 +511,8 @@ async function rebuild(wearer: Wearer, reread = true): Promise<void> {
   if (held && held.shape === next.shape) {
     // Values alone moved: written into the material the wearers already hold, once for all of
     // them, nothing compiled.
-    if (!round.written.has(held.material)) {
-      // The pairs read against the new build's fields, which its changed ones join.
-      const fields = changedFields(held.fields, next.fields)
-      const refused = applyMaterialFields(held.material, fields, next.fields)
-      warnRefused(held.material, wearer.path, refused)
-      round.written.set(held.material, refused.map(fieldOf))
-      const graph = held.material.graph
-      for (const [name, value] of next.values) graph?.set(name, value)
-    }
-    // A field the engine refused keeps what the material holds: the next edit of it is written.
-    // None refused, the usual case: every wearer shares the build's fields, none copies them.
-    const unwritten = round.written.get(held.material) ?? []
-    const kept = unwritten
-      .filter(name => name in held.fields)
-      .map(name => [name, held.fields[name]])
-    const fields = kept.length ? { ...next.fields, ...Object.fromEntries(kept) } : next.fields
+    const fields = round.written.get(held.material) ?? writeInPlace(held, next, wearer.path)
+    round.written.set(held.material, fields)
     wearer.built = { ...next, fields, material: held.material }
     release(next.material)
     return
