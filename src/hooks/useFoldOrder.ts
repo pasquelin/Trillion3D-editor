@@ -1,12 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { useTreeFolds, type TreeFoldPanel } from '@/stores/treeFolds'
 import { useLatest } from './useLatest'
 
 /**
  * A tree's side of its panel's title-row fold button (`PanelFoldButton`): it says whether any
- * branch it draws is open (`anyExpanded`), which the button's word follows, and each new order calls
- * `apply` with whether every branch should open, `apply` as it stands NOW. An order issued before
- * this panel mounted is not replayed, and a change of `apply` alone never re-applies the last order.
+ * branch it draws is open (`anyExpanded`), which the button's word follows — nothing once it is
+ * gone —, and each order issued while it stands calls `apply`, as it stands NOW, with whether every
+ * branch should open. The orders are heard, never read: the tree is not drawn again for the store's
+ * changes, and one issued before it mounted is never played.
  */
 export function useFoldOrder(
   panel: TreeFoldPanel,
@@ -14,11 +15,13 @@ export function useFoldOrder(
   apply: (wanted: boolean) => void,
 ): void {
   useEffect(() => useTreeFolds.getState().note(panel, anyExpanded), [panel, anyExpanded])
-  const order = useTreeFolds(state => state[panel])
-  const initialStamp = useRef(order.stamp)
+  useEffect(() => () => useTreeFolds.getState().note(panel, false), [panel])
   const latest = useLatest(apply)
-  useEffect(() => {
-    if (initialStamp.current === order.stamp) return
-    latest.current(order.wanted)
-  }, [order.stamp, order.wanted, latest])
+  useEffect(
+    () =>
+      useTreeFolds.subscribe((now, before) => {
+        if (now[panel].stamp !== before[panel].stamp) latest.current(now[panel].wanted)
+      }),
+    [panel, latest],
+  )
 }

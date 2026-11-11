@@ -111,10 +111,11 @@ export function useSearchFolds(
   folds: TreeFolds,
 ): SearchFolds {
   const [searchShut, setSearchShut] = useState<SearchShut>({ term: '', ids: NONE_SHUT })
-  // The tree's own folds as last drawn: a branch the search opened that they open or fold since
-  // shows so, its fold in the view let go or taken.
+  // The tree's own folds as last drawn, kept while their members stay — a drag that rewrites a
+  // picture's stack every frame hands a new set each time: a branch the search opened that they
+  // open or fold since shows so, its fold in the view let go or taken.
   const [seen, setSeen] = useState(expanded)
-  if (seen !== expanded) {
+  if (seen !== expanded && !sameMembers(seen, expanded)) {
     setSeen(expanded)
     if (opened)
       setSearchShut(shut =>
@@ -129,10 +130,10 @@ export function useSearchFolds(
   }
   const shut = searchShut.term === term ? searchShut.ids : NONE_SHUT
   const expandedIds = useMemo(
-    () => (opened ? new Set([...expanded, ...opened].filter(id => !shut.has(id))) : expanded),
-    [expanded, opened, shut],
+    () => (opened ? new Set([...seen, ...opened].filter(id => !shut.has(id))) : seen),
+    [seen, opened, shut],
   )
-  const latest = useLatest({ term, opened, expanded, folds })
+  const latest = useLatest({ term, opened, expanded: seen, folds })
   /** `change` made to the branches this search shut, as they stand: none while no search stands. */
   const shutting = useCallback(
     (change: (ids: Set<string>, opened: ReadonlySet<string>) => void): void => {
