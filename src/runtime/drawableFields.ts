@@ -5,7 +5,7 @@ import type { LightType } from '@/model/level'
  * frame. A person reaches them one row at a time, and a file or an agent can hold them: the stored
  * values stay, and what is drawn meanwhile is what the engine can draw.
  *
- * Reached only through `applyMaterialFields` and `applyLightFields` (`declaredFields.ts`), and by
+ * Reached only through `applyMaterialFields` and `applyLightFields` (`objectFields.ts`), and by
  * the material file's creation, which keeps the corrected fields it diffs against. Removable once the
  * engine degrades such a pair instead of stopping (`validate.ts:65`, `plan.ts:41`).
  */

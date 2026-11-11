@@ -5162,6 +5162,7 @@
       "ragdoll": {
         "part": {
           "bone": "Osso",
+          "boneName": "Nome dell’osso",
           "parent": "Parte padre",
           "role": "Ruolo",
           "side": "Lato",
@@ -6504,7 +6505,8 @@
     },
     "ragdoll": {
       "part": {
-        "bone": "L’osso che questa parte muove, secondo il suo rango nello scheletro: una parte per osso.",
+        "bone": "L’osso che questa parte muove, secondo il suo rango nello scheletro: è il rango a legarla quando non nomina il suo osso. Una parte per osso.",
+        "boneName": "Il nome dell’osso che questa parte muove: è lui a legarla a qualsiasi scheletro, qualunque sia il rango dell’osso lì (un file salvato di nuovo rinumera i suoi nodi). Se vuoto, lega solo il rango.",
         "parent": "La parte a cui è agganciata, secondo il suo rango, sempre prima di lei; −1 per la radice, la prima parte (di solito il bacino).",
         "role": "Ciò che la parte è nel corpo: i riflessi vi trovano il bacino, la testa, le mani e i piedi.",
         "side": "Il lato del corpo: sinistra, destra o centro. I riflessi lo usano per sapere quale mano o quale piede muovere.",

@@ -5162,6 +5162,7 @@
       "ragdoll": {
         "part": {
           "bone": "Bone",
+          "boneName": "Bone name",
           "parent": "Parent part",
           "role": "Role",
           "side": "Side",
@@ -6504,7 +6505,8 @@
     },
     "ragdoll": {
       "part": {
-        "bone": "The bone this part moves, by its rank in the skeleton: one part per bone.",
+        "bone": "The bone this part moves, by its rank in the skeleton: what binds it when it names no bone. One part per bone.",
+        "boneName": "The name of the bone this part moves: it binds the part on any skeleton, whatever rank the bone has there (a file saved again numbers its nodes anew). Left empty, the rank alone binds it.",
         "parent": "The part it hangs from, by its rank, always before it; −1 for the root, the first part (usually the pelvis).",
         "role": "What the part is in the body: the reflexes find the pelvis, the head, the hands and the feet by it.",
         "side": "The side of the body: left, right or middle. The reflexes use it to know which hand or foot to move.",

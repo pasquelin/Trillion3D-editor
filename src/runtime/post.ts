@@ -1,11 +1,11 @@
 import type { Post } from '@game'
 import type { Bloom, DepthOfField, EffectPass, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import { applyFields } from '@/engine/engineSettings'
 import type { JsonValue, PostSettings } from '@/model/level'
-import { messageOf } from '@shared/guards'
+import { writeOrNote } from '@shared/guards'
 import type { AssetSource } from './build'
 import { wearBlendable, type WornBlendable } from './materialFiles'
+import { writePassFields } from './objectFields'
 
 /**
  * A level's `settings.post` on a world — its exposure, display curve, vignette and sharpening,
@@ -50,9 +50,9 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
     world.vignette = rest.vignette
     world.sharpness = rest.sharpness
     const glow = bloom()
-    if (glow) applyFields(glow, bloomRest)
+    if (glow) writePassFields(glow, bloomRest)
     bloomRest = {}
-    if (lens) applyFields(lens, lensRest)
+    if (lens) writePassFields(lens, lensRest)
     lensRest = {}
   }
 
@@ -84,13 +84,7 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
     apply(post) {
       reset()
       const refused: string[] = []
-      const set = (name: string, write: () => void) => {
-        try {
-          write()
-        } catch (error) {
-          refused.push(`${name}: ${messageOf(error)}`)
-        }
-      }
+      const set = (name: string, write: () => void) => writeOrNote(write, name, refused)
       const { exposure, toneMapping, vignette, sharpness, depthOfField } = post ?? {}
       if (exposure !== undefined) set('exposure', () => (world.exposure = exposure))
       if (toneMapping !== undefined) set('toneMapping', () => (world.toneMapping = toneMapping))
@@ -99,7 +93,7 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       const glow = bloom()
       if (glow && post?.bloom) {
         bloomRest = ownValues(glow, post.bloom)
-        refused.push(...applyFields(glow, post.bloom).map(reason => `bloom.${reason}`))
+        refused.push(...writePassFields(glow, post.bloom).map(reason => `bloom.${reason}`))
       }
       if (depthOfField) {
         if (!lens) {
@@ -107,7 +101,7 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
           world.effects.add(lens)
         }
         lensRest = ownValues(lens, depthOfField)
-        refused.push(...applyFields(lens, depthOfField).map(reason => `depthOfField.${reason}`))
+        refused.push(...writePassFields(lens, depthOfField).map(reason => `depthOfField.${reason}`))
       } else dropLens()
       blend(post?.materials ?? [])
       return refused
@@ -146,7 +140,7 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
   }
 }
 
-/** A pass's own values of the fields a post writes, by name: what `applyFields` writes back. */
+/** A pass's own values of the fields a post writes, by name: what `writePassFields` writes back. */
 function ownValues(pass: object, fields: Record<string, unknown>): Record<string, JsonValue> {
   const values: Record<string, JsonValue> = {}
   for (const field of Object.keys(fields)) {
