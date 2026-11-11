@@ -252,7 +252,8 @@ describe('a float picture', () => {
       layers: [pixelLayer('sky', 'Sky'), dark, bright],
     })
 
-    const dim = 0.003035269835488375
+    // In floats, as the kept pass holds it (`keptInk`).
+    const dim = Math.fround(0.003035269835488375)
     // Each drawn again once its face is registered, in the same light.
     expect(inksHungSince(0).map(ink => ink.uFrom)).toEqual([
       [dim, dim, dim],

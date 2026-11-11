@@ -16,8 +16,16 @@ import {
   type ShapeLayer,
   type Subpath,
 } from './canvasState'
-import type { Point, Size } from '../core/geometry'
-import { cornerAt, mapSubpaths, pathBounds, regionsOf, type Contour } from './vectorPath'
+import type { Point } from '../core/geometry'
+import { grownBy } from './tiles'
+import {
+  contourBounds,
+  cornerAt,
+  mapSubpaths,
+  pathBounds,
+  regionsOf,
+  type Contour,
+} from './vectorPath'
 
 export type ShapeGeometry =
   | { kind: 'rectangle'; x: number; y: number; width: number; height: number }
@@ -217,54 +225,35 @@ export function localShape(
 
 /** What a shape dirties, widened by the stroke it is drawn with — the undo tiles need it. */
 export function shapeBounds(shape: ShapeGeometry, width: number): Rect {
-  const outline = shapeOutline(shape)
-  const xs = outline.map(point => point.x)
-  const ys = outline.map(point => point.y)
-  const left = Math.min(...xs)
-  const top = Math.min(...ys)
-  return shapeBox(
-    { x: left, y: top, width: Math.max(...xs) - left, height: Math.max(...ys) - top },
-    width,
-  )
+  const outline = contourBounds([{ points: shapeOutline(shape), closed: false }])
+  return shapeBox(outline ?? { x: 0, y: 0, width: 0, height: 0 }, width)
 }
 
 /**
  * `bounds` with room on every side for a stroke `strokeWidth` wide — a pixel at least, for the
  * edge a fill is smoothed over: the box a shape is laid in from its corner, and what it dirties.
  */
-export function shapeBox(bounds: Rect, strokeWidth: number): Rect {
-  const margin = Math.max(1, strokeWidth)
-  return {
-    x: bounds.x - margin,
-    y: bounds.y - margin,
-    width: bounds.width + margin * 2,
-    height: bounds.height + margin * 2,
-  }
+function shapeBox(bounds: Rect, strokeWidth: number): Rect {
+  return grownBy(bounds, Math.max(1, strokeWidth))
 }
-
-/** Subpaths laid as a shape is: where its box's corner is, the box's size, and them from there. */
-export type PathBox = { corner: Point; size: Size; subpaths: Subpath[] }
 
 /**
  * `subpaths` laid as a shape: from the corner of their box with room for the stroke (`shapeBox`)
- * — or from the one `cornerOf` picks from that box, which the size then reaches from — moved so
- * that corner is the origin. Null for none with an anchor.
+ * — or from the one `cornerOf` picks from that box — moved so that corner is the origin; `to`, the
+ * box's far corner from there. Null for none with an anchor.
  */
 export function pathBox(
   subpaths: readonly Subpath[],
   strokeWidth: number,
   cornerOf?: (box: Rect) => Point,
-): PathBox | null {
+): { corner: Point; to: Point; subpaths: Subpath[] } | null {
   const bounds = pathBounds(subpaths)
   if (!bounds) return null
   const box = shapeBox(bounds, strokeWidth)
-  const picked = cornerOf?.(box)
-  const corner = picked ?? { x: box.x, y: box.y }
+  const corner = cornerOf?.(box) ?? { x: box.x, y: box.y }
   return {
     corner,
-    size: picked
-      ? { width: box.x + box.width - picked.x, height: box.y + box.height - picked.y }
-      : { width: box.width, height: box.height },
+    to: { x: box.x + box.width - corner.x, y: box.y + box.height - corner.y },
     subpaths: mapSubpaths(subpaths, point => ({ x: point.x - corner.x, y: point.y - corner.y })),
   }
 }

@@ -6,8 +6,8 @@ import { type Ending, weighedMain } from './gaussian'
 import { FRAGMENT_PRELUDE, PIXEL_HERE } from './shaderPrelude'
 import { REPLACING } from './strokeBlends'
 import { formatOf, isFloatFormat } from './surfaceFormat'
-import { drawAimed, unbind } from './unbind'
-import { frameOf, uniformsOf, unweigh, weigh, weighing } from './weighedPass'
+import { drawBound } from './unbind'
+import { frameOf, uniformsOf, weigh, weighing } from './weighedPass'
 
 /**
  * The healing brushes' passes. Each dab is a small Poisson repair, solved exactly on its disc: what
@@ -314,18 +314,17 @@ type Spot = {
  * softener is: the sprite the repair is drawn over (`sample`) — what a dab read, framed on where it
  * writes; `start`, which sets them for a stroke on `surface` — `straight` on locked transparency,
  * the healed colour laid at each pixel's own alpha (`weighing`); `tune`, which sets them for a
- * ring of `ring` surface pixels; `aim`, which aims them at a dab (`HealDab`) and draws, for the
+ * ring of `ring` surface pixels; `drawHealed`, which aims them at a dab (`HealDab`), draws, for the
  * spot healing brush, the patch beside its box into the read's view (`besideOf`) — its patches
- * scored again when `anew`, or when the ones it may take have changed —; `release`, which lets go
- * of the textures the dab was aimed at once it is drawn (`unweigh`); and `destroy`, which lets go
- * of all of it.
+ * scored again when `anew`, or when the ones it may take have changed —, then `draw`, and lets go
+ * of the textures the dab was aimed at once drawn (`drawBound`); and `destroy`, which lets go of
+ * all of it.
  */
 export type Heal = {
   sample: Sprite
   start: (surface: Texture, straight: boolean) => void
   tune: (ring: number) => void
-  aim: (renderer: Renderer, dab: HealDab, anew: boolean) => void
-  release: () => void
+  drawHealed: (renderer: Renderer, dab: HealDab, anew: boolean, draw: () => boolean) => boolean
   destroy: () => void
 }
 
@@ -471,22 +470,28 @@ function tuneRing(filter: Filter, spot: Spot | null, { ring, shifts }: Tuned): v
   if (place) place.uPatches = shifts
 }
 
-/** Aims the repair at `dab`. */
-function aimRepair(filter: Filter, dab: HealDab): void {
+/** Aims the repair at `dab`: its uniforms set, and the textures it reads returned (`drawBound`). */
+function aimRepair(filter: Filter, dab: HealDab) {
   const { tip, corner, centre, read, source, ahead } = dab
   const { box } = read
-  weigh(filter, { tip, corner, strength: 1, read: { texture: read.texture, x: box.x, y: box.y } })
+  const weighed = weigh(filter, {
+    tip,
+    corner,
+    strength: 1,
+    read: { texture: read.texture, x: box.x, y: box.y },
+  })
   // The spot healing brush's patch lies past the read's box, as if that were the box itself.
   const sourced = source ?? { texture: read.texture, box }
   const sourceCorner = source ? box : { x: box.x - box.width, y: box.y }
-  filter.resources.uSource = sourced.texture.source
   const heal = uniformsOf(filter, 'healUniforms')
-  if (!heal) return
-  heal.uSourceFrame = frameOf(sourced.texture, sourceCorner)
-  heal.uSourceBox = centresOf(sourced.box)
-  heal.uReadBox = centresOf(box)
-  heal.uCentre = [centre.x, centre.y]
-  heal.uAhead = wayUniform(ahead)
+  if (heal) {
+    heal.uSourceFrame = frameOf(sourced.texture, sourceCorner)
+    heal.uSourceBox = centresOf(sourced.box)
+    heal.uReadBox = centresOf(box)
+    heal.uCentre = [centre.x, centre.y]
+    heal.uAhead = wayUniform(ahead)
+  }
+  return { ...weighed, uSource: sourced.texture }
 }
 
 /**
@@ -505,33 +510,27 @@ function placePatch(
 ): void {
   const { centre, read, along, ahead } = dab
   const usable = usableOf(tuned, centre, spot.surface, along)
-  const passes = [spot.scoring, spot.placing]
-  drawAimed(
-    () => {
-      for (const pass of passes) pass.resources.uSurface = spot.surface.source
-    },
-    () => {
-      if (anew || usable !== spot.scoredFor) {
-        const score = uniformsOf(spot.scoring, 'scoreUniforms')
-        if (score) {
-          score.uCentre = [centre.x, centre.y]
-          score.uAhead = wayUniform(ahead)
-          score.uUsable = usable
-        }
-        renderer.render({ container: spot.scored, target: spot.scores, clear: false })
-        spot.scoredFor = usable
-      }
-      const place = uniformsOf(spot.placing, 'placeUniforms')
-      if (place) {
-        place.uCorner = [read.box.x, read.box.y]
-        place.uWidth = read.box.width
-      }
-      spot.placed.setSize(read.view.width, read.view.height)
-      renderer.render({ container: spot.placed, target: read.view, clear: false })
-    },
-    () => {
-      for (const pass of passes) unbind(pass, ['uSurface'])
-    },
+  const surface = { uSurface: spot.surface }
+  if (anew || usable !== spot.scoredFor) {
+    const score = uniformsOf(spot.scoring, 'scoreUniforms')
+    if (score) {
+      score.uCentre = [centre.x, centre.y]
+      score.uAhead = wayUniform(ahead)
+      score.uUsable = usable
+    }
+    drawBound(spot.scoring, surface, () =>
+      renderer.render({ container: spot.scored, target: spot.scores, clear: false }),
+    )
+    spot.scoredFor = usable
+  }
+  const place = uniformsOf(spot.placing, 'placeUniforms')
+  if (place) {
+    place.uCorner = [read.box.x, read.box.y]
+    place.uWidth = read.box.width
+  }
+  spot.placed.setSize(read.view.width, read.view.height)
+  drawBound(spot.placing, surface, () =>
+    renderer.render({ container: spot.placed, target: read.view, clear: false }),
   )
 }
 
@@ -579,14 +578,11 @@ export function createHeal(spot: boolean): Heal {
       tuned = { ring, shifts: patchesAround(ring) }
       tuneRing(filter, own, tuned)
     },
-    aim: (renderer, dab, anew) => {
-      aimRepair(filter, dab)
-      if (own) placePatch(renderer, own, tuned, dab, anew)
-    },
-    release: () => {
-      unweigh(filter)
-      unbind(filter, ['uSource'])
-    },
+    drawHealed: (renderer, dab, anew, draw) =>
+      drawBound(filter, aimRepair(filter, dab), () => {
+        if (own) placePatch(renderer, own, tuned, dab, anew)
+        return draw()
+      }),
     destroy: () => {
       // Each node once, never its texture: what the sample shows is the engine's, the white pixel
       // Pixi's own.

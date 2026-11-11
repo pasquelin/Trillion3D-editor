@@ -11,7 +11,8 @@ import {
 import type { RetouchEffect } from './retouch'
 import { FRAGMENT_PRELUDE } from './shaderPrelude'
 import { REPLACING } from './strokeBlends'
-import { uniformsOf, unweigh, weigh, weighing, type Weight } from './weighedPass'
+import { drawBound } from './unbind'
+import { uniformsOf, weigh, weighing, type Weight } from './weighedPass'
 
 /**
  * How far one stroke over a spot spreads the blur — two standard deviations — as a fraction of the
@@ -102,16 +103,15 @@ export type Tuned = { reach: number; grain: number }
 /**
  * The passes the blur or the sharpen draws what a dab read through, in order; `tune`, which sets
  * them for a brush of `size` (document pixels) drawn at `scale` surface pixels to one (`Tuned`);
- * `weigh`, which aims the last pass at a dab, and `release`, which lets go of what it was aimed at
- * once the dab is drawn (`unweigh`); and whether that pass needs the dab's read beside its input
+ * `drawWeighed`, which draws with the last pass aimed at a dab (`weigh`) and lets go of what it
+ * read once drawn (`drawBound`); and whether that pass needs the dab's read beside its input
  * (`readsOld`). None is clipped to what it draws into, as Pixi clips a pass by default:
  * the margin read around the dab would be cut off.
  */
 export type Rework = {
   filters: readonly Filter[]
   tune: (size: number, scale: number) => Tuned
-  weigh: (weight: Weight) => void
-  release: () => void
+  drawWeighed: (weight: Weight, draw: () => boolean) => boolean
   readsOld: boolean
 }
 
@@ -132,8 +132,7 @@ export function createRetouch(effect: RetouchEffect, straight: boolean, light = 
     filters,
     tune,
     readsOld,
-    weigh: weight => weigh(last, weight),
-    release: () => unweigh(last),
+    drawWeighed: (weight, draw) => drawBound(last, weigh(last, weight), draw),
   }
 }
 
