@@ -70,7 +70,7 @@ export const maskShifter = (
     shiftMask: (...move) => {
       const host = canvasHost(path())
       host?.shiftMask(...move)
-      return host !== undefined
+      return host !== null
     },
     holdsMask: (...asked) => canvasHost(path())?.holdsMask(...asked) ?? false,
   })
