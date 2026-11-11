@@ -420,9 +420,7 @@
         "pictureCoversColor": "背景图片覆盖了它：请先在“背景”中选择“颜色”",
         "wired": "已有连线提供此值：断开它才能在此处设置",
         "wirePosition": "请先将某个东西连接到此节点的“位置”输入",
-        "constrainFirst": "在画面按屏幕形状显示时不起作用。请先勾选“保持比例”。",
-        "engineLacks": "引擎尚未处理此项：参考表单中的这一设置正在等待引擎的对应版本（参见文档中的引擎差距）。",
-        "lagFirst": "摄像机没有延迟跟随时此项无效：请先勾选“摄像机延迟”。"
+        "constrainFirst": "在画面按屏幕形状显示时不起作用。请先勾选“保持比例”。"
       }
     },
     "copyProperty": "复制",
@@ -564,46 +562,6 @@
         "cameraSettings": "摄像机设置",
         "lag": "延迟",
         "other": "其他"
-      },
-      "fields": {
-        "armTargetOffset": "目标偏移（m）",
-        "armProbeChannel": "探针通道",
-        "armObstacle": "遇到障碍物时",
-        "armFollowsLook": "跟随玩家旋转",
-        "inheritPitch": "继承俯仰",
-        "armInheritYaw": "继承偏航",
-        "armInheritRoll": "继承翻滚",
-        "armLag": "摄像机延迟",
-        "armRotationLag": "旋转延迟",
-        "armRotationLagSpeed": "旋转延迟速度（/s）",
-        "armLagSubstepping": "延迟子步进",
-        "armLagMaxTimeStep": "最大时间步长（s）",
-        "armDrawLagMarkers": "绘制延迟标记"
-      },
-      "hints": {
-        "armTargetOffset": "在世界中移动臂所注视的点，它不会随臂一起转动。无需移动支点即可瞄准头顶上方。",
-        "armProbeChannel": "按碰撞通道指定臂的探针将哪些对象视为障碍物。",
-        "armObstacle": "当墙或柱子位于摄像机与角色之间时摄像机的行为。“缩短臂”：与引擎一致，臂收缩，使摄像机位于障碍物前方。“阻挡摄像机”：摄像机是一个球，停在障碍物前并沿其表面滑动，臂保持原有长度。",
-        "armFollowsLook": "臂随玩家的视线（鼠标、右摇杆）转动。引擎始终如此。",
-        "inheritPitch": "开启时，臂随视线上下倾斜。关闭时，它保持摄像机所处的倾斜角度，形成俯视视角。",
-        "armInheritYaw": "臂随视线左右转动。引擎始终如此。",
-        "armInheritRoll": "臂随视线向一侧倾斜。引擎从不使臂倾斜。",
-        "armLag": "摄像机不再精确地跟随角色，而是稍有延迟地追赶它。行走时的颠簸会被平滑。",
-        "armRotationLag": "摄像机在追赶转向时也有延迟，而不是随视线立即转动。",
-        "armRotationLagSpeed": "摄像机每秒追赶转向的速度。",
-        "armLagSubstepping": "当一帧持续较长时，以小步计算延迟，使其在低帧率和高帧率下保持一致。",
-        "armLagMaxTimeStep": "延迟以子步计算时，单个延迟步骤的最长时长。",
-        "armDrawLagMarkers": "在运行时绘制臂本应所在的位置以及延迟将其保持的位置，便于凭目测调整延迟。"
-      },
-      "choices": {
-        "armProbeChannel": {
-          "camera": "相机",
-          "visibility": "可见性"
-        },
-        "armObstacle": {
-          "shorten": "缩短臂",
-          "block": "阻挡摄像机"
-        }
       }
     },
     "bodyCapsule": {

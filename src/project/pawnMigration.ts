@@ -3,6 +3,7 @@ import { isRecord } from '@shared/guards'
 import { orElse } from '@shared/promises'
 import {
   isOnFoot,
+  laidAsPawns,
   LEVEL_VERSION,
   parseLevel,
   type Actor,
@@ -117,11 +118,11 @@ export async function settlePawns(
 }
 
 /**
- * The scenes whose file is of an earlier version, or was until the game mode's settlement
- * (`lifted`), read as they play: their own mode, else the project's (`upgradedScene`) — the arm's
- * and the body's settings of their own that no part took kept, to be said —; on foot, each
- * Player Start that holds something split into mark and pawn. One that cannot be read stays as
- * it is: opening it says why.
+ * The scenes whose file was laid before pawns (`laidAsPawns`), or was until the game mode's
+ * settlement (`lifted`), read as they play: their own mode, else the project's (`upgradedScene`)
+ * — the arm's and the body's settings of their own that no part took kept, to be said —; on
+ * foot, each Player Start that holds something split into mark and pawn. One that cannot be read
+ * stays as it is: opening it says why.
  */
 async function oldScenes(
   fs: FileSystem,
@@ -132,7 +133,7 @@ async function oldScenes(
   const projectMode = project.game?.player?.mode
   const read = await inBatches(paths, READ_AT_ONCE, async (path): Promise<Old | null> => {
     const file = await orElse(readJson(fs, path), null)
-    if (!isRecord(file) || (file.version === LEVEL_VERSION && !lifted.has(path))) return null
+    if (!isRecord(file) || (laidAsPawns(file.version) && !lifted.has(path))) return null
     const { level: upgraded, dropped } = upgradedScene(file, projectMode)
     const parsed = parseLevel(upgraded)
     if (!parsed.ok) return null

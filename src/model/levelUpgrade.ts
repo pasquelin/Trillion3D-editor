@@ -300,8 +300,44 @@ export function upgradedScene(
   const { level: onFoot, eye } =
     level.version === 1 || level.version === 2 ? characterOf(level, projectMode) : { level }
   const driven = onFoot.version === 3 ? machinesOnPawn(onFoot) : onFoot
-  return driven.version === 4 ? partsOfScene(driven, eye) : { level: driven, dropped: [] }
+  const parted = driven.version === 4 ? partsOfScene(driven, eye) : { level: driven, dropped: [] }
+  return parted.level.version === 5 ? { ...parted, level: armsOf(parted.level, 6) } : parted
 }
+
+/**
+ * A spring arm of a scene before version 6, or of a pawn before version 3, as the engine's arm
+ * reads it: its lag was on at any speed over 0, which the engine's `armLag` says now (off by
+ * default, at a speed of 10 where none is said), and `inheritPitch: false` is the engine's
+ * `armInheritPitch`. Any other actor as it is.
+ */
+function upgradedArm(actor: unknown): unknown {
+  if (!isPlainRecord(actor) || actor.kind !== 'springArm') return actor
+  const { inheritPitch, ...rest } = actor
+  const character = lagSwitched(isPlainRecord(actor.character) ? actor.character : {})
+  const tilt = inheritPitch === false ? { ...character, armInheritPitch: false } : character
+  return Object.keys(tilt).length > 0 ? { ...rest, character: tilt } : withoutKey(rest, 'character')
+}
+
+/**
+ * An arm's fields written before the engine's `armLag`, its lag on at any speed over 0, as the
+ * engine reads them now: on where a speed over 0 is set; off, said so, at a speed of 0, dropped —
+ * a game mode's lag never wins over an arm's own « none » (`settleParts`). A game mode's arm
+ * fields too, which only ever held them so.
+ */
+export function lagSwitched<V>(fields: Readonly<Record<string, V>>): Record<string, V | boolean> {
+  const speed = fields.armLagSpeed
+  if (typeof speed !== 'number' || fields.armLag !== undefined) return { ...fields }
+  return speed > 0
+    ? { ...fields, armLag: true }
+    : { ...withoutKey(fields, 'armLagSpeed'), armLag: false }
+}
+
+/** A scene's or a pawn's actors with their spring arms upgraded (`upgradedArm`), at `version`. */
+export const armsOf = (file: Raw, version: number): Raw => ({
+  ...file,
+  version,
+  actors: Array.isArray(file.actors) ? file.actors.map(upgradedArm) : file.actors,
+})
 
 /** `upgradedScene`'s scene alone, read where the project is not seen. */
 export const upgradedLevel = (level: unknown): unknown => upgradedScene(level).level

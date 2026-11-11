@@ -420,9 +420,7 @@
         "pictureCoversColor": "L’immagine di sfondo la copre: scegli prima «Colore» in «Sfondo».",
         "wired": "Un filo fornisce già questo valore: scollegalo per impostarlo qui.",
         "wirePosition": "Collega prima qualcosa all’ingresso Posizione di questo nodo.",
-        "constrainFirst": "Nessun effetto finché l’immagine assume la forma dello schermo: spunta prima «Mantieni le proporzioni».",
-        "engineLacks": "Il motore non lo gestisce ancora: questa riga del modulo di riferimento attende la sua versione del motore (vedi le lacune del motore nella documentazione).",
-        "lagFirst": "Senza effetto finché la camera segue senza ritardo: spunta prima «Ritardo camera»."
+        "constrainFirst": "Nessun effetto finché l’immagine assume la forma dello schermo: spunta prima «Mantieni le proporzioni»."
       }
     },
     "copyProperty": "Copia",
@@ -564,46 +562,6 @@
         "cameraSettings": "Impostazioni camera",
         "lag": "Ritardo",
         "other": "Altri"
-      },
-      "fields": {
-        "armTargetOffset": "Scostamento del bersaglio (m)",
-        "armProbeChannel": "Canale della sonda",
-        "armObstacle": "Contro un ostacolo",
-        "armFollowsLook": "Segui la rotazione del giocatore",
-        "inheritPitch": "Eredita il beccheggio",
-        "armInheritYaw": "Eredita l’imbardata",
-        "armInheritRoll": "Eredita il rollio",
-        "armLag": "Ritardo camera",
-        "armRotationLag": "Ritardo di rotazione",
-        "armRotationLagSpeed": "Velocità del ritardo di rotazione (/s)",
-        "armLagSubstepping": "Sottopassi del ritardo",
-        "armLagMaxTimeStep": "Passo temporale max. (s)",
-        "armDrawLagMarkers": "Mostra i marcatori di ritardo"
-      },
-      "hints": {
-        "armTargetOffset": "Sposta il punto che il braccio guarda, nel mondo, senza ruotare con lui: mirare sopra la testa senza spostare il perno.",
-        "armProbeChannel": "Quali oggetti la sonda del braccio vede come ostacoli, per canale di collisione.",
-        "armObstacle": "Che cosa fa la camera quando un muro o un palo si frappone tra essa e il personaggio. «Accorcia il braccio»: il braccio rientra perché la camera passi davanti all’ostacolo, come fa il motore. «Blocca la camera»: la camera è una sfera che si ferma contro l’ostacolo e vi scivola lungo, mantenendo il braccio la sua lunghezza.",
-        "armFollowsLook": "Il braccio ruota con lo sguardo del giocatore (mouse, stick destro). Il motore lo fa sempre.",
-        "inheritPitch": "Attivo, il braccio sale e scende con lo sguardo. Disattivo, mantiene l’inclinazione in cui è posata la sua camera, come una vista dall’alto.",
-        "armInheritYaw": "Il braccio ruota a sinistra e a destra con lo sguardo. Il motore lo fa sempre.",
-        "armInheritRoll": "Il braccio si inclina di lato con lo sguardo. Il motore non inclina mai il braccio.",
-        "armLag": "La camera raggiunge il personaggio con un leggero ritardo invece di seguirlo al millimetro: gli scossoni del passo vengono attenuati.",
-        "armRotationLag": "La camera raggiunge anche le rotazioni con un ritardo, invece di girare subito con lo sguardo.",
-        "armRotationLagSpeed": "Quanto velocemente la camera raggiunge una rotazione, al secondo.",
-        "armLagSubstepping": "Calcola il ritardo a piccoli passi quando un fotogramma dura a lungo, perché resti uguale con frequenze di fotogrammi basse e alte.",
-        "armLagMaxTimeStep": "La durata massima di un passo di ritardo quando il ritardo è calcolato a sottopassi.",
-        "armDrawLagMarkers": "Disegna in gioco dove il braccio vorrebbe essere e dove lo trattiene il ritardo, per regolare il ritardo a occhio."
-      },
-      "choices": {
-        "armProbeChannel": {
-          "camera": "Camera",
-          "visibility": "Visibilità"
-        },
-        "armObstacle": {
-          "shorten": "Accorcia il braccio",
-          "block": "Blocca la camera"
-        }
       }
     },
     "bodyCapsule": {

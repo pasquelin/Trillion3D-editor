@@ -420,9 +420,7 @@
         "pictureCoversColor": "Gambar latar menutupinya: pilih dulu “Warna” di “Latar”.",
         "wired": "Sebuah sambungan sudah memberi nilai ini: lepaskan sambungannya untuk mengaturnya di sini.",
         "wirePosition": "Hubungkan dulu sesuatu ke masukan Position simpul ini.",
-        "constrainFirst": "Tidak berpengaruh selama gambar mengikuti bentuk layar: centang dulu “Pertahankan proporsi”.",
-        "engineLacks": "Mesin belum menanganinya: baris ini di formulir acuan menunggu versi mesinnya (lihat celah mesin di dokumentasi).",
-        "lagFirst": "Tidak berpengaruh selama kamera mengikuti tanpa tundaan: centang “Tundaan kamera” dulu."
+        "constrainFirst": "Tidak berpengaruh selama gambar mengikuti bentuk layar: centang dulu “Pertahankan proporsi”."
       }
     },
     "copyProperty": "Salin",
@@ -564,46 +562,6 @@
         "cameraSettings": "Pengaturan kamera",
         "lag": "Tundaan",
         "other": "Lainnya"
-      },
-      "fields": {
-        "armTargetOffset": "Offset target (m)",
-        "armProbeChannel": "Kanal probe",
-        "armObstacle": "Terhadap rintangan",
-        "armFollowsLook": "Ikuti rotasi pemain",
-        "inheritPitch": "Warisi pitch",
-        "armInheritYaw": "Warisi yaw",
-        "armInheritRoll": "Warisi roll",
-        "armLag": "Tundaan kamera",
-        "armRotationLag": "Tundaan rotasi",
-        "armRotationLagSpeed": "Kecepatan tundaan rotasi (/dtk)",
-        "armLagSubstepping": "Substepping tundaan",
-        "armLagMaxTimeStep": "Langkah waktu maks. (dtk)",
-        "armDrawLagMarkers": "Gambar penanda tundaan"
-      },
-      "hints": {
-        "armTargetOffset": "Memindahkan titik yang dilihat lengan, di dunia, tanpa ikut berputar bersamanya: membidik di atas kepala tanpa menggeser pivot.",
-        "armProbeChannel": "Objek mana yang dilihat probe lengan sebagai rintangan, berdasarkan kanal tabrakan.",
-        "armObstacle": "Apa yang dilakukan kamera ketika dinding atau tiang berada di antara kamera dan karakter. “Pendekkan lengan”: lengan ditarik masuk agar kamera berada di depan rintangan, yang dilakukan mesin. “Blokir kamera”: kamera adalah bola yang berhenti di rintangan dan meluncur di sepanjangnya, lengan tetap dengan panjangnya.",
-        "armFollowsLook": "Lengan berputar mengikuti pandangan pemain (mouse, stik kanan). Mesin selalu melakukannya.",
-        "inheritPitch": "Jika aktif, lengan naik dan turun mengikuti pandangan. Jika mati, lengan mempertahankan kemiringan tempat kameranya diletakkan, seperti tampilan dari atas.",
-        "armInheritYaw": "Lengan berputar ke kiri dan kanan mengikuti pandangan. Mesin selalu melakukannya.",
-        "armInheritRoll": "Lengan miring ke samping mengikuti pandangan. Mesin tidak pernah memiringkan lengan.",
-        "armLag": "Kamera mengejar karakter dengan sedikit tundaan, alih-alih mengikutinya hingga milimeter: getaran saat berjalan dihaluskan.",
-        "armRotationLag": "Kamera juga mengejar putaran dengan tundaan, alih-alih berputar sekaligus mengikuti pandangan.",
-        "armRotationLagSpeed": "Seberapa cepat kamera mengejar satu putaran, per detik.",
-        "armLagSubstepping": "Menghitung tundaan dalam langkah kecil saat satu frame berlangsung lama, agar tetap sama pada frame rate rendah maupun tinggi.",
-        "armLagMaxTimeStep": "Langkah tundaan terpanjang saat tundaan dihitung dalam substep.",
-        "armDrawLagMarkers": "Menggambar di dalam game tempat lengan ingin berada dan tempat tundaan menahannya, untuk menyetel tundaan dengan mata."
-      },
-      "choices": {
-        "armProbeChannel": {
-          "camera": "Kamera",
-          "visibility": "Visibilitas"
-        },
-        "armObstacle": {
-          "shorten": "Pendekkan lengan",
-          "block": "Blokir kamera"
-        }
       }
     },
     "bodyCapsule": {
