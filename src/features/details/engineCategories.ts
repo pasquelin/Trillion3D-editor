@@ -1059,17 +1059,21 @@ function hiddenOf(schema: EngineSchema, actor: Actor, target: EngineTarget) {
   return (name: string) => ignored === undefined || name in ignored || table.has(name)
 }
 
-/** The engine classes an actor has fields of. */
+/** The engine classes an actor of `kind` may hold fields of: a mesh's object, material and body
+ *  (kept for when its physics makes it one), a light. */
+export function targetsOfKind(kind: Actor['kind']): EngineTarget[] {
+  if (kind === 'mesh') return ['object', 'material', 'physics', 'vehicle']
+  return kind === 'light' ? ['light'] : []
+}
+
+/** The engine classes an actor has fields of now, which Details draws: a mesh's body only once its
+ *  physics makes it one, and wheels only under a dynamic one. */
 export function targetsOf(actor: Actor): EngineTarget[] {
-  if (actor.kind === 'mesh') {
-    if (actor.physics === 'none') return ['object', 'material']
-    // Only a dynamic body is carried on wheels.
-    return actor.physics === 'dynamic'
-      ? ['object', 'material', 'physics', 'vehicle']
-      : ['object', 'material', 'physics']
-  }
-  if (actor.kind === 'light') return ['light']
-  return []
+  return targetsOfKind(actor.kind).filter(target => {
+    if (actor.kind !== 'mesh') return true
+    if (target === 'physics') return actor.physics !== 'none'
+    return target !== 'vehicle' || actor.physics === 'dynamic'
+  })
 }
 
 export type PlacedFields = {

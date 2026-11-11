@@ -54,7 +54,7 @@ export { CLOUD_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/clouds.
 export { CLOUD_MATERIAL_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/cloudMaterial.ts'
 export { ATMOSPHERE_DEFAULTS } from '${ENGINE}/packages/sdk-core/src/scene/core/atmosphere.ts'
 export { HEIGHT_FOG_DEFAULTS } from '${ENGINE}/packages/sdk-core/src/scene/core/fogHeight.ts'
-export { COLLISION_CHANNELS, COLLISION_PROFILES, ENABLED, RESPONSE, defaultProfile } from '${ENGINE}/packages/sdk-core/src/physics/collisionChannels.ts'
+export { COLLISION_CHANNELS, COLLISION_PROFILES, RESPONSE, defaultProfile } from '${ENGINE}/packages/sdk-core/src/physics/collisionChannels.ts'
 export { HUMAN_BODY } from '${ENGINE}/packages/sdk-core/src/collision/characterSettings.ts'
 export { HEAD_DEFAULTS } from '${ENGINE}/packages/sdk-browser/src/camera/controls/look.ts'
 export { ARM_DEFAULTS } from '${ENGINE}/packages/sdk-browser/src/camera/controls/characterArm.ts'
@@ -66,7 +66,6 @@ export { IGNORED } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicle
  *  listed without asking the engine to publish them (an engine gap, `docs/fr/ecarts-moteur.md`). */
 const PRIVATE_TABLES: Record<string, string> = {
   'scene/core/atmosphere.ts': 'ATMOSPHERE_DEFAULTS',
-  'physics/collisionChannels.ts': 'ENABLED',
   'physics/vehicle/vehicle.ts': 'IGNORED',
 }
 const PRIVATE_FILTER = new RegExp(
@@ -145,6 +144,12 @@ function declared({ program }: Declarations, file: string, name: string): ts.Nod
   visit(source)
   if (!found) throw new Error(`No ${name} in ${file}`)
   return found
+}
+
+/** `names`, refused when the engine's type listed none: a schema with no choice is no schema. */
+function nonEmpty(names: string[], type: string): string[] {
+  if (names.length === 0) throw new Error(`${type} lists no name: has the engine widened it?`)
+  return names
 }
 
 /** The string literals of a union type alias, or of its members' `key` property (a tagged union). */
@@ -417,6 +422,7 @@ async function main() {
     arm: 'sdk-browser/src/camera/controls/characterArm.d.ts',
     vehicleSpec: 'sdk-core/src/physics/vehicle/vehicleSpec.d.ts',
     vehicle: 'sdk-core/src/physics/vehicle/vehicle.d.ts',
+    collision: 'sdk-core/src/physics/collisionChannels.d.ts',
   }
   const path = (file: string) => resolve(ENGINE_TYPES, file)
   const types = declarations(Object.values(FILES).map(path))
@@ -476,7 +482,10 @@ async function main() {
         sensor: tables.defaultProfile('static', true),
       },
       responses: Object.keys(tables.RESPONSE),
-      enabled: Object.keys(tables.ENABLED),
+      enabled: nonEmpty(
+        literalsOf(types, path(FILES.collision), 'CollisionEnabled'),
+        'CollisionEnabled',
+      ),
       shapes: literalsOf(types, path(FILES.body), 'PhysicsShape', 'type'),
     },
     objects: {

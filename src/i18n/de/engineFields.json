@@ -5162,6 +5162,7 @@
       "ragdoll": {
         "part": {
           "bone": "Knochen",
+          "boneName": "Name des Knochens",
           "parent": "Übergeordneter Teil",
           "role": "Rolle",
           "side": "Seite",
@@ -6504,7 +6505,8 @@
     },
     "ragdoll": {
       "part": {
-        "bone": "Der Knochen, den dieser Teil bewegt, nach seinem Rang im Skelett: ein Teil pro Knochen.",
+        "bone": "Der Knochen, den dieser Teil bewegt, nach seinem Rang im Skelett: Der Rang bindet den Teil, wenn er keinen Knochen nennt. Ein Teil pro Knochen.",
+        "boneName": "Der Name des Knochens, den dieser Teil bewegt: Er bindet den Teil an jedes Skelett, unabhängig vom Rang des Knochens dort (eine neu gespeicherte Datei nummeriert ihre Knoten neu). Ist er leer, bindet allein der Rang.",
         "parent": "Der Teil, an dem er hängt, nach seinem Rang, immer vor ihm; −1 für die Wurzel, den ersten Teil (meist das Becken).",
         "role": "Was der Teil im Körper ist: Reflexe finden über ihn das Becken, den Kopf, die Hände und die Füße.",
         "side": "Die Körperseite: links, rechts oder Mitte. Die Reflexe nutzen sie, um zu wissen, welche Hand oder welcher Fuß bewegt werden soll.",
