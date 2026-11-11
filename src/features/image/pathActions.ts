@@ -21,7 +21,7 @@ import {
   type Subpath,
   type TextLayer,
 } from '@/engines/canvas/canvasState'
-import { outlineLocked, penTargetOf, targetKey, type PenAim } from '@/engines/canvas/penEdits'
+import { outlineLocked, targetKey, type PenAim } from '@/engines/canvas/penEdits'
 import { pathSelection, SELECTION_MODES, combineSelections } from '@/engines/canvas/selectionOps'
 import { MAX_REFINE, refineSelection } from '@/engines/canvas/selectionRefine'
 import { antiAliasedSelection } from '@/engines/canvas/wand'
@@ -160,9 +160,9 @@ function outlineLayer(path: string, layerId: string): ShapeLayer {
 
 /**
  * What the anchors a call names are anchors of: the shape layer `layerId`, the path `pathId`; with
- * neither, what the pen edits (`penTargetOf`) — the active path, else the active shape layer, a
- * locked one refused with its reason (`outlineLayer`). `at` reads the picture's path at each call,
- * as a port does.
+ * neither, what the pen edits (`penTargetOf`'s rule) — the active path, else the active shape
+ * layer, a locked one refused with its reason (`outlineLayer`). `at` reads the picture's path at
+ * each call, as a port does.
  */
 function aimedAt(at: () => string, pathId: string | undefined, layerId: string | undefined): Aimed {
   const path = at()
@@ -174,14 +174,11 @@ function aimedAt(at: () => string, pathId: string | undefined, layerId: string |
     written: subpaths => setShapeOutline(layer.id, subpaths, maskShifter(at)),
   })
   if (layerId !== undefined) return shapeOf(outlineLayer(path, layerId))
-  const pen =
-    pathId === undefined
-      ? penTargetOf(state, activeOf(useCanvasViews.getState(), path, 'paths', state))
-      : null
-  if (pen?.target.kind === 'shape') return shapeOf(outlineLayer(path, pen.target.layerId))
-  // No path active, and the active shape is one the pen turns down: its lock, said.
+  // No path active, the active shape — or, its outline locked, why the pen turns it down.
   const active = layerById(state, state.activeLayerId)
-  if (pathId === undefined && !pen && active?.kind === 'shape') outlineLayer(path, active.id)
+  const pathActive = activeOf(useCanvasViews.getState(), path, 'paths', state) !== null
+  if (pathId === undefined && active?.kind === 'shape' && !pathActive)
+    return shapeOf(outlineLayer(path, active.id))
   const held = entryOf('paths', path, pathId)
   return {
     target: { kind: 'path', id: held.id },

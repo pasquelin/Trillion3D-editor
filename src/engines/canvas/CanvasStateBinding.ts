@@ -26,11 +26,11 @@ import { DEFAULT_BRUSH, type BrushSettings } from './brush'
 import type { CanvasTool } from './canvasTool'
 import { DEFAULT_VIEW, type CanvasView, type Viewport } from './viewport'
 import type {
+  AwaitingPixels,
   CanvasEngineOptions,
   HeldPicture,
   IncomingBytes,
   LayerSurface,
-  MaskFill,
   PaintSurface,
   AdjustPass,
 } from './canvasEngineSupport1'
@@ -135,8 +135,11 @@ export abstract class CanvasStateBinding {
   /** What each drawn layer — a caption, a shape — was last rasterized from, so a redraw is rare. */
   protected readonly drawings = new Map<string, string>()
 
-  /** Fills asked of masks that did not exist yet — see `fillMask`. */
-  protected readonly pendingMaskFills = new Map<string, MaskFill>()
+  /**
+   * What was asked of surfaces whose pixels are not in yet — a mask's fill, its move —, by surface,
+   * in the order asked (`afterPixels`).
+   */
+  protected readonly awaitingPixels = new Map<string, AwaitingPixels[]>()
 
   /**
    * Pictures composed for layers that do not exist yet — see `flattenInto` —, each with whether it
@@ -157,6 +160,9 @@ export abstract class CanvasStateBinding {
 
   /** The disc a tip is drawn from (`tipFor`), softened by `softener` when the tip is soft. */
   protected readonly disc = new Graphics()
+
+  /** What `fill` paints with, traced again at each use: a mask's strips at every move of a drag. */
+  protected readonly fillSheet = new Graphics()
 
   /**
    * What softens the edge of a tip. One instance, tuned when a tip is drawn and never per dab: a

@@ -284,11 +284,10 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
 
     this.place(mask.sprite, surfaceTransform(layer, true), mask.texture)
     if (!bornMasked) return
-    // Kept pixels first (an undo giving a deleted mask back), then what it was asked to hold.
+    // Kept pixels first (an undo giving a deleted mask back), then its saved ones. What it was
+    // asked to hold waits for both, and for the stage reconciled whole (`afterPixels`).
     this.drainPendingPicture(maskKey(layer.id), mask)
-    this.drainPendingMask(layer.id, mask)
     this.drainPendingSnapshot(maskKey(layer.id), mask)
-    this.pixelsLanded(maskKey(layer.id))
   }
 
   /**
