@@ -933,7 +933,6 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   image fermée entre-temps ne reçoit rien : le résultat reste dans `Images/` et le journal le dit.
   Grisées, ces lignes disent pourquoi : pas de clé, une image en flottants (.hdr, .exr : les modèles
   prennent et rendent des octets), pas de sélection pour Régénérer.
-
 - Avec une image au premier plan, la section **Sources** du panneau Génération a une ligne **Image
   ouverte** : Aucune, **L'image entière** (aplatie, telle qu'elle s'affiche) ou **Le calque actif**
   seul, pour une image vers image, une référence ou un guidage. Elle est reprise au moment de
