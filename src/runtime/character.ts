@@ -111,8 +111,7 @@ export function armOfSeat(
  * The character's fields a scene and its project set, written on the engine's controls, each only
  * where the controls hold a setting of that name and kind — the engine checks no name, so a field
  * it has not is never written, one it refuses said —; answers how to give back what was there.
- * The arm's length, offset, pitch and pivot are the seat's (`armOfSeat`), and the controls' own
- * switches are the rig's.
+ * What the rig writes itself (`RIG_OWN`) is skipped.
  */
 function writeCharacter(
   controls: World['controls'],
@@ -154,8 +153,7 @@ type Parts = { fields: CharacterFields; tilts: boolean; pivot: Vec3 | null }
 
 /**
  * The parts of the pawn under a start (`under`, its subtree): the spring arm its camera `own`
- * hangs from, giving the arm's fields but those the rig writes itself (`RIG_OWN`), and its
- * capsule, giving the body's size.
+ * hangs from, giving the arm's fields (`PART_TAKES`), and its capsule, giving the body's size.
  */
 function partsOf(
   level: PlayedLevel,
