@@ -36,8 +36,11 @@ export type SceneDocument = {
    * it cannot read is said in the log, and its tab says so (`useSceneOpening`).
    */
   open: (path: string) => Promise<void>
-  /** What a tab showing `path` asks as it shows it: a reading, at most once per refusal. */
-  ask: (path: string) => void
+  /**
+   * What a tab showing `path` asks as it shows it, and as its state moves: a reading, at most once
+   * per refusal. Gives what the tab does as it stops showing it.
+   */
+  ask: (path: string) => () => void
   /** `write`, the file `path` written by its own document: no change from outside (`reread`). */
   writing: <T>(path: string, write: () => Promise<T>) => Promise<T>
   /**
@@ -53,11 +56,8 @@ export type SceneDocument = {
   close: (path: string) => void
 }
 
-/** The level documents, by key, whose file's last reading failed — every kind's —, each saying
- *  whether a tab showing it has asked for it since (`ask`). */
-const failures = create<{ keys: ReadonlyMap<string, { answered: boolean }> }>(() => ({
-  keys: new Map(),
-}))
+/** The keys of the level documents whose file's last reading failed, every kind's. */
+const failures = create<{ keys: ReadonlySet<string> }>(() => ({ keys: new Set() }))
 
 /**
  * Where the level document `key` of a file stands, followed: open, refused at its last reading,
@@ -100,32 +100,34 @@ export function sceneDocument(kind: {
    */
   const watched = new Map<string, { wrote: boolean }>()
   const failedNow = (path: string) => failures.getState().keys.has(keyOf(path))
-  /** The keys a tab is reading now (`ask`): their failure is answered as it comes. */
-  const asking = new Set<string>()
+  /** The keys a tab shows now, counted per tab (`ask`): a failure that comes meanwhile is seen. */
+  const shown = keyedRuns()
+  /** The failed keys a tab has seen fail, or asked for since (`ask`): not read again by a tab. */
+  const answered = new Set<string>()
   function noteFailed(path: string, failed: boolean): void {
     const key = keyOf(path)
     if (failedNow(path) === failed) return
-    const keys = new Map(failures.getState().keys)
-    if (failed) keys.set(key, { answered: asking.has(key) })
+    const keys = new Set(failures.getState().keys)
+    if (failed) keys.add(key)
     else keys.delete(key)
+    if (failed && shown.has(key)) answered.add(key)
+    else answered.delete(key)
     failures.setState({ keys })
   }
 
   /**
-   * What a tab showing `path` asks: read while it is neither open nor refused; a refusal no tab has
-   * answered — an agent's open, a reread — read once more, its file perhaps fixed since without a
-   * word. Coming back to the tab reads nothing again.
+   * What a tab showing `path` asks: read while it is neither open nor refused; a refusal no tab saw
+   * — an agent's open, a reread while no tab showed it — read once more, its file perhaps fixed
+   * since without a word. One seen by a tab, coming back to it included, is not read again.
    */
-  function ask(path: string): void {
+  function ask(path: string): () => void {
     const key = keyOf(path)
-    if (levelDocumentState(key)) return
-    const failure = failures.getState().keys.get(key)
-    if (failure?.answered) return
-    if (failure) failure.answered = true
-    asking.add(key)
-    void open(path)
-      .catch(() => undefined)
-      .finally(() => asking.delete(key))
+    const leave = shown.hold(key)
+    if (!levelDocumentState(key) && !answered.has(key)) {
+      if (failedNow(path)) answered.add(key)
+      void open(path).catch(() => undefined)
+    }
+    return leave
   }
 
   /** Each reading's own owner: two of one file never share what they hold. */

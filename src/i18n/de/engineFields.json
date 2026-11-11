@@ -2110,6 +2110,7 @@
       "preload": "„visible“ lädt nur die Details der aktuellen Kamera; „all“ lädt sofort die gesamte Abdeckung der Szene herunter, sodass nicht auf später eintreffende Details gewartet werden muss. Standardmäßig „visible“.",
       "stageProfile": "Misst die GPU- und CPU-Zeit jeder Renderstufe, um diejenige zu finden, die das Bild verlangsamt; die Messungen sind per Programm abrufbar. Standardmäßig deaktiviert.",
       "diagnosticDetail": "„summary“ liefert nur globale Statistiken, die wenig kosten; „trace“ analysiert jedes Bild im Detail, nützlich, um ein bestimmtes Problem aufzuspüren, aber teurer. Standardmäßig „summary“.",
+      "reference": "Schaltet alle Näherungen des Renderings ab: Eine Aufnahme wird zum Mittelwert mehrerer ganzer Bilder, die jeweils um einen Bruchteil eines Pixels verschoben sind. Sie ist die Referenzwahrheit, mit der eine Rendertechnik verglichen wird. Standardmäßig deaktiviert.",
       "replicaCount": "Anzahl der instanziierten Kopien der Szene. Die Kopien teilen sich Geometrie und Materialien, sodass sich der Speicher nicht vervielfacht wie bei duplizierten Objekten. Mögliche Werte: „1“, „4“, „9“ oder „12“. Standardmäßig 1.",
       "clearColor": "Farbe, die hinter der Szene dort angezeigt wird, wo kein Objekt gezeichnet ist, im Hexadezimalformat RRGGBB, zum Beispiel 000000 für reines Schwarz. Sie dient als einfarbiger Hintergrund, wenn die Szene keinen Himmel hat. Standardmäßig wählt die Engine den Wert."
     },
@@ -4690,6 +4691,7 @@
         "preload": "Vorlademodus",
         "stageProfile": "Profiling pro Renderstufe",
         "diagnosticDetail": "Diagnosedetail",
+        "reference": "Referenzmodus",
         "replicaCount": "Anzahl der Replikate",
         "clearColor": "Hintergrundfarbe"
       },

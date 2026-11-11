@@ -9,7 +9,7 @@
 épinglé (`docs/sdk/material-graph*`, `world/material/graph`).
 
 **Lecture.** Une ligne par fonction de l'éditeur de référence. _État_ : **fait** (avant ce lot), **ajouté** (ce lot),
-**partiel**, **à faire**, **manque au moteur** (voir `ecarts-moteur.md`, « Graphe de matériau »).
+**partiel**, **à faire**, **manque au moteur** (voir `ecarts-moteur.md` et son historique dans git).
 
 ## Le format : `.mtlx` (MaterialX 1.39), celui d’ADS
 

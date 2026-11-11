@@ -69,6 +69,20 @@ describe('the tab of a file opened as a level document', () => {
     await pawnScenes.reread(HERO)
     await waitFor(() => screen.getByTestId('view'))
   })
+
+  // Its reread failed in front of the tab: seen there, it is not read a second time, nor logged.
+  it('reads it no second time once a reread failed in front of it', async () => {
+    render(<SceneDocumentTab scene={pawnScenes} path={HERO} />)
+    await waitFor(() => screen.getByTestId('view'))
+    await fs.write(HERO, '{ not json')
+    const read = vi.spyOn(fs, 'read')
+
+    await pawnScenes.reread(HERO).catch(() => undefined)
+    expect(await screen.findByText(i18n.t('documents.pawn.notOpened'))).toBeTruthy()
+    await new Promise(resolve => setTimeout(resolve, 20))
+
+    expect(read).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('a tab opened on a file refused before it came', () => {
