@@ -1,6 +1,8 @@
 import { loadEngine, type Engine } from '@/engine/loadEngine'
 
-const BUNDLE = new URL('../../public/engine/engine.js', import.meta.url).href
+/** The bundle beside the sources, by their own file's address: under jsdom, `new URL` would read
+ *  a relative path against the page's address, which no module loader takes. */
+const BUNDLE = `${import.meta.url.slice(0, import.meta.url.lastIndexOf('/src/'))}/public/engine/engine.js`
 
 /**
  * The engine's own runtime, from the bundle the editor serves (`pnpm engine:build`): what a suite

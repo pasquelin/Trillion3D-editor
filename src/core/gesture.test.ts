@@ -1,3 +1,4 @@
+import '@/testing/engine-fixtures'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { ENGINE_ACTIONS } from '@/features/engine/actions'

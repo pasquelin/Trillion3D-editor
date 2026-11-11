@@ -25,6 +25,8 @@ import {
 import { JsonValue, type Actor, type EngineSettings } from '@/model/level'
 import { machineOf } from '@/model/machine'
 import { updateProject } from '@/project/projects'
+import { refusedAfresh } from '@/runtime/objectFields'
+import { materialRecipe } from '@/runtime/materialParams'
 import { useEditorStore } from '@/stores/editor'
 import { editLevel, useLevelStore } from '@/stores/level'
 import { noProject, useProjectStore } from '@/stores/project'
@@ -151,13 +153,32 @@ const SHAPE_SIZES: Record<
 }
 
 /**
+ * What the engine refuses of `written`, the fields of `actor`'s object of `target`, tried on one of
+ * its kind made afresh (`refusedAfresh`): the fields by name check a light, a material or a mesh;
+ * a body and wheels are checked by their own rules here.
+ */
+function refusedByEngine(
+  actor: Actor,
+  target: EngineTarget,
+  written: Record<string, JsonValue>,
+): string[] {
+  if (target === 'light' && actor.kind === 'light')
+    return refusedAfresh('light', actor.light, written)
+  if (actor.kind !== 'mesh') return []
+  if (target === 'object') return refusedAfresh('object', '', written)
+  if (target !== 'material') return []
+  const { member } = materialRecipe(actor.material, actor.shape === 'plane', actor.engine?.material)
+  return refusedAfresh('material', member, written)
+}
+
+/**
  * Refuses a collision or a shape the engine would refuse when the game starts. The collision goes
  * through the engine's own `resolveCollision`: its profiles, channels and responses are the
- * engine's words, not a copy of them. `engine` is loaded when the edit gives a collision.
+ * engine's words, not a copy of them.
  */
 function checkBody(
   schema: EngineSchema,
-  engine: Engine | null,
+  engine: Engine,
   { collision, shape, damping }: Record<string, JsonValue>,
 ) {
   if (damping !== undefined && damping !== null) {
@@ -176,8 +197,6 @@ function checkBody(
     if (value !== undefined && value !== null && !isPlainRecord(value))
       throw new Error(`${name} is an object (engine.schema collision=true lists its words)`)
   if (isPlainRecord(collision)) {
-    // Loaded by the caller whenever an edit gives a collision: never passed over unchecked.
-    if (!engine) throw new Error('collision: the engine is not loaded to check it')
     try {
       // The engine reads it and refuses any word it does not know: that is the check.
       engine.resolveCollision(collision as Parameters<Engine['resolveCollision']>[0], 'BlockAll')
@@ -432,11 +451,9 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       // A Details scrub stays one step of its gesture across the schema's read.
       const gesture = currentEditGesture()
       const schema = await loadEngineSchema()
-      // A body's collision is checked by the engine, loaded before the level is read: nothing
-      // waits between reading what each actor holds and writing the edit into it.
-      const asked = values ?? patch ?? {}
-      const engine =
-        target === 'physics' && isPlainRecord(asked.collision) ? await loadEngine() : null
+      // The values are tried by the engine, loaded before the level is read: nothing waits
+      // between reading what each actor holds and writing the edit into it.
+      const engine = await loadEngine()
       const fields = schema.objects[CLASS_OF[target]]
       // Read once the schema is in: an edit is laid into what each actor holds as it lands.
       const level = useLevelStore.getState().level
@@ -468,6 +485,12 @@ export const ENGINE_ACTIONS: ActionDef[] = [
         if (wrong.length) throw new Error(wrong.join('\n'))
         if (target === 'physics') checkBody(schema, engine, written)
         checkChannels(written.lightingChannels)
+      }
+      // The schema carries no bounds: what the engine refuses is found by trying it, on an object
+      // of each actor's kind made afresh, and never stored.
+      for (const [actor, written] of writes) {
+        const refused = refusedByEngine(actor, target, written)
+        if (refused.length) throw new Error(`${actor.name}: ${refused.join('; ')}`)
       }
       if (target === 'vehicle')
         for (const [actor, written] of writes) checkVehicle(schema, actor, written)

@@ -1,3 +1,4 @@
+import '@/testing/engine-fixtures'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { ENGINE_ACTIONS } from '@/features/engine/actions'

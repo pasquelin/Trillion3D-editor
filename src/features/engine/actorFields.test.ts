@@ -1,3 +1,4 @@
+import '@/testing/engine-fixtures'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
@@ -13,11 +14,6 @@ import { ENGINE_ACTIONS } from './actions'
  * Several actors' engine fields edited at once: what the action does with them is what the Details
  * panel and an agent both get — a value set whole, or the keys named laid into each actor's own.
  */
-
-// The engine reads a collision to check its words; these suites check what is written.
-vi.mock('@/engine/loadEngine', () => ({
-  loadEngine: async () => ({ resolveCollision: () => ({}) }),
-}))
 
 const body = (id: string, physics: Actor['engine']): Actor => ({
   ...meshActor('box', id),
@@ -119,6 +115,22 @@ describe('engine fields edited on several actors at once', () => {
     })
     expect(engineOf('a')?.physics?.collision).toEqual({ profile: 'NoCollision' })
     expect(engineOf('b')?.physics?.collision).toEqual({ profile: 'NoCollision' })
+  })
+})
+
+describe('engine fields the engine refuses', () => {
+  // The schema carries no bounds: the engine's own check, on a light of its kind made afresh.
+  it('are never stored: a light area with no width', async () => {
+    const panel = { ...createActor('light', { light: 'rectArea' }), id: 'p' }
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [panel] })
+    const before = engineOf('p')
+    const refused = await runAction('engine.setActorFields', {
+      id: 'p',
+      target: 'light',
+      values: { width: -1 },
+    })
+    expect(refused.ok ? '' : refused.error).toMatch(/width/)
+    expect(engineOf('p')).toEqual(before)
   })
 })
 
