@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createActor } from '@/model/factory'
 import { buildActor } from '@/runtime/build'
+import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine } from '@/testing/engine-fixtures'
 import {
   GIZMO_CUBE_SCALE,
@@ -19,9 +20,6 @@ const { Box3, Camera, Vector3 } = testEngine
 
 const lens = (fov: number) => new Camera('perspective', { fov })
 const flat = () => new Camera('orthographic', { left: -2, right: 2, top: 1, bottom: -1 })
-/** A camera actor loads nothing. */
-const NO_ASSETS = { url: async (path: string) => path, read: async () => null }
-
 /** Ported from AI Desktop Studio's `gizmoSize.test.ts`, on the engine's cameras and boxes. */
 describe('gizmoSizeFor', () => {
   /**

@@ -43,6 +43,13 @@ export type ActorWorld = {
 export const isMesh = (object: Object3D): object is Mesh =>
   'isMesh' in object && object.isMesh === true
 
+/** The material a mesh was built in: its own, before a material file covers it. */
+export function ownOf(object: Object3D): Material | null {
+  if (!isMesh(object)) return null
+  const material = object.material
+  return Array.isArray(material) ? null : material
+}
+
 export const isLight = (object: Object3D): object is Light =>
   'isLight' in object && object.isLight === true
 
