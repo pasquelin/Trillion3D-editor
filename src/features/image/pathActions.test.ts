@@ -9,8 +9,9 @@ import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { decoder } from '@/vfs/types'
 import { IMAGE_ACTIONS } from './actions'
 import { fakeCanvasHost, picture, pictureHeader, type HostCalls } from './canvasHost-fixtures'
-import { holdCanvasHost } from './canvasHosts'
+import { holdCanvasHost, type CanvasHost } from './canvasHosts'
 import { ensurePicture } from './imageFiles'
+import { IMAGE_KEYS } from './imageKeys'
 import { refusalAt } from './imageMenus'
 import { slicePort } from './vectorPorts'
 
@@ -134,6 +135,115 @@ describe('vector paths by call', () => {
     await act('image.removePath')
     expect(stack().paths).toEqual([])
     expect(steps()).toBe(2)
+  })
+})
+
+describe('anchors by call, and by Delete', () => {
+  const pathOf = async () =>
+    // `as`: what image.addPath hands back, the new path's id first.
+    ((await act('image.addPath', { subpaths: [square(0, 0, 10)] })) as { pathId: string }).pathId
+  const at = (index: number) => ({ subpath: 0, index })
+  /** The tab's engine with `selection` as the pen's selected anchors. */
+  const selecting = (selection: ReturnType<CanvasHost['penSelection']>) => {
+    const entry = canvasEntryOf(SHEET)
+    if (!entry) throw new Error('not held')
+    const host = fakeCanvasHost(calls, { penSelection: () => selection })
+    releases.push(holdCanvasHost(entry.generation, host))
+  }
+
+  it('deletes anchors it names, their neighbours joined, as one undo step', async () => {
+    await pathOf()
+    const before = steps()
+
+    await act('image.removeAnchors', { anchors: [at(1), at(2)] })
+
+    expect(stack().paths[0]?.subpaths).toEqual([
+      {
+        anchors: [cornerAt({ x: 0, y: 0 }), cornerAt({ x: 0, y: 10 })],
+        closed: true,
+      },
+    ])
+    expect(steps()).toBe(before + 1)
+    canvasSteps.undo(SHEET)
+    expect(stack().paths[0]?.subpaths).toEqual([asSubpath(square(0, 0, 10))])
+  })
+
+  it('takes a subpath left with fewer than two anchors away with them', async () => {
+    await pathOf()
+
+    await act('image.removeAnchors', { anchors: [at(0), at(1), at(2)] })
+
+    expect(stack().paths[0]?.subpaths).toEqual([])
+  })
+
+  it('deletes the anchors the pen selected, which Delete then takes', async () => {
+    const pathId = await pathOf()
+    selecting({ target: { kind: 'path', id: pathId }, anchors: [at(3)] })
+
+    expect(refusalAt(SHEET, 'removeAnchors')).toBeNull()
+    const deletion = IMAGE_KEYS['scene.delete']
+    expect(deletion && 'aims' in deletion ? deletion.aims?.(SHEET) : null).toBe(
+      'image.removeAnchors',
+    )
+    await act('image.removeAnchors')
+
+    expect(stack().paths[0]?.subpaths[0]?.anchors).toHaveLength(3)
+  })
+
+  it('is refused with no anchor selected, Delete then deleting the layer', async () => {
+    await pathOf()
+
+    await expect(act('image.removeAnchors')).rejects.toThrow(/No anchor of .* is selected/)
+    expect(refusalAt(SHEET, 'removeAnchors')).not.toBeNull()
+    const deletion = IMAGE_KEYS['scene.delete']
+    expect(deletion && 'aims' in deletion ? deletion.aims?.(SHEET) : null).toBe('image.removeLayer')
+    await expect(
+      act('image.removeAnchors', { anchors: [{ subpath: 2, index: 0 }] }),
+    ).rejects.toThrow(/no such anchor: its subpaths hold 0: 4/)
+  })
+
+  // What the pen edits with no path active: the active shape layer, which the shape just made is.
+  it('edits the active shape layer’s outline when no path is active', async () => {
+    // `as`: as image.addPath.
+    const { layerId } = (await act('image.addShape', {
+      shape: 'rectangle',
+      from: { x: 10, y: 10 },
+      to: { x: 20, y: 20 },
+      fill: '#ff0000',
+      stroke: null,
+    })) as { layerId: string }
+
+    await act('image.removeAnchors', { anchors: [at(3)] })
+
+    const shape = layerById(stack(), layerId)
+    expect(shape?.kind === 'shape' ? shape.subpaths?.[0]?.anchors : []).toHaveLength(3)
+  })
+
+  it('moves anchors with their handles, a shape’s outline too, its live shape a path', async () => {
+    await pathOf()
+    await act('image.moveAnchors', { anchors: [at(0)], by: { x: -2, y: 3 } })
+    expect(stack().paths[0]?.subpaths[0]?.anchors[0]).toMatchObject({ x: -2, y: 3 })
+
+    // `as`: as image.addPath.
+    const { layerId } = (await act('image.addShape', {
+      shape: 'rectangle',
+      from: { x: 10, y: 10 },
+      to: { x: 20, y: 20 },
+      fill: '#ff0000',
+      stroke: null,
+    })) as { layerId: string }
+    await act('image.moveAnchors', { layerId, anchors: [at(2)], by: { x: 5, y: 5 } })
+
+    const shape = layerById(stack(), layerId)
+    expect(shape).toMatchObject({ kind: 'shape', shape: 'path' })
+    const corners = shape?.kind === 'shape' ? shape.subpaths?.[0]?.anchors : []
+    // Laid from its box's corner, a pixel of room around it: 10, 10 is 1, 1 of its own.
+    expect(corners?.map(({ x, y }) => [x, y])).toEqual([
+      [1, 1],
+      [11, 1],
+      [16, 16],
+      [1, 11],
+    ])
   })
 })
 

@@ -189,6 +189,14 @@ export type AdjustmentLayer = LayerBase & {
  */
 export type TextAlign = 'left' | 'center' | 'right' | 'justify'
 
+/**
+ * How bright a caption's or a shape's colours shine on a float picture (`CanvasState.depth`), in
+ * stops — the intensity of an HDR colour picker: each colour's light times 2^intensity, so one
+ * above 0 carries light past white, as a sun or a neon sign does. Absent, 0: the colour as its
+ * swatch shows. A picture of bytes holds no light past white, and draws its colours as they are.
+ */
+export type Intensity = number
+
 export type TextLayer = LayerBase & {
   kind: 'text'
   text: string
@@ -202,6 +210,8 @@ export type TextLayer = LayerBase & {
   size: number
   /** Packed RGB, the form Pixi takes. */
   color: number
+  /** How far past its colour its light goes on a float picture — see `Intensity`. */
+  intensity?: Intensity
   /**
    * What the words wrap inside, in document units — a PARAGRAPH caption. What outgrows it in
    * height is hidden rather than spilled, and the box says so; nothing is lost, and widening it
@@ -290,6 +300,8 @@ export type ShapeLayer = LayerBase & {
   /** `null` leaves the inside empty, which is what an outlined rectangle is. */
   fill: number | null
   stroke: ShapeStroke | null
+  /** How far past its colours their light goes on a float picture — see `Intensity`. */
+  intensity?: Intensity
   /** A path shape's outline, in the layer's own space; the drawn kinds have none. */
   subpaths?: Subpath[]
 }

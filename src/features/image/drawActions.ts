@@ -17,6 +17,7 @@ import {
   layerById,
   PARAGRAPH_BOX,
   SHAPE_KINDS,
+  INTENSITY_RANGE,
   shapeLayer,
   TEXT_ALIGNS,
   TEXT_RANGE,
@@ -77,11 +78,30 @@ const FONT = z
   .optional()
   .describe(`The typeface, one the editor ships with: ${FONT_FAMILIES.join(', ')}`)
 
+/** How far past its colours a caption's or a shape's light goes (`Intensity`). */
+const INTENSITY = z
+  .number()
+  .min(INTENSITY_RANGE.min)
+  .max(INTENSITY_RANGE.max)
+  .optional()
+  .describe(
+    'On a float picture (.hdr, .exr): its colours’ light times 2^intensity, in stops — above 0, light past white, as a sun or a neon sign. Default 0, the colour as its swatch shows',
+  )
+
+/** Refuses an intensity on a picture of bytes, whose white is the most light it holds. */
+function needLight(path: string, intensity: number | undefined): void {
+  if (intensity === undefined || intensity === 0 || stackOf(path).depth) return
+  throw new Error(
+    `${path} holds bytes, white the most light it shows: intensity is for a float picture (.hdr, .exr)`,
+  )
+}
+
 /** How a caption is set, each value optional: what is left out is kept (or the default). */
 export const TEXT_STYLE = z.object({
   font: FONT,
   size: z.number().min(1).max(MAX_PICTURE_SIDE).optional().describe('Body size in picture pixels'),
   color: COLOUR.optional(),
+  intensity: INTENSITY,
   align: z.enum(TEXT_ALIGNS).optional(),
   lineHeight: z
     .number()
@@ -103,7 +123,10 @@ const STROKE = z.object({ color: COLOUR, width: z.number().min(1).max(MAX_PICTUR
 export function textChanges(
   given: z.infer<typeof TEXT_STYLE> & { text?: string },
 ): Partial<
-  Pick<TextLayer, 'text' | 'font' | 'size' | 'color' | 'align' | 'lineHeight' | 'tracking'>
+  Pick<
+    TextLayer,
+    'text' | 'font' | 'size' | 'color' | 'intensity' | 'align' | 'lineHeight' | 'tracking'
+  >
 > {
   const { font, color, ...rest } = given
   const packed = color === undefined ? null : packedColour(color)
@@ -310,7 +333,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
     name: 'image.addText',
     title: 'actions.image.addText',
     description:
-      'Adds a text layer to a picture, above the active layer, its top-left corner at x, y (picture pixels): a single line that grows with its words, or with width and height a paragraph box its lines wrap in. Default colour: the brush’s. One undo step. Returns its id.',
+      'Adds a text layer to a picture, above the active layer, its top-left corner at x, y (picture pixels): a single line that grows with its words, or with width and height a paragraph box its lines wrap in. Default colour: the brush’s; intensity, on a float picture only, makes it shine past white. One undo step. Returns its id.',
     input: withPath({
       text: z.string().min(1),
       x: COORDINATE,
@@ -324,6 +347,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: async ({ path, text, x, y, width, height, name, ...style }) => {
       const edit = await editing(path)
+      needLight(edit.at(), style.intensity)
       const id = newId()
       const box = width !== undefined && height !== undefined ? { width, height } : null
       const color = brushWith(edit.at(), { color: style.color }).color
@@ -340,7 +364,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
     name: 'image.setText',
     title: 'actions.image.setText',
     description:
-      'Sets a text layer of a picture (default the active one): its words, typeface, size, colour, alignment, line height, tracking, and its box — width and height for a paragraph, point true to make it a single line again; for a caption on a path (image.addTextOnPath), where its first letter stands along it (offset, in pixels) and on which side (side). What is left out is kept. One undo step.',
+      'Sets a text layer of a picture (default the active one): its words, typeface, size, colour, intensity (a float picture’s light past white), alignment, line height, tracking, and its box — width and height for a paragraph, point true to make it a single line again; for a caption on a path (image.addTextOnPath), where its first letter stands along it (offset, in pixels) and on which side (side). What is left out is kept. One undo step.',
     input: withPath({
       layerId: LAYER_ID,
       text: z.string().optional(),
@@ -366,6 +390,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
       const chosen = edit.at()
       const layer = layerOf(chosen, layerId)
       if (layer.kind !== 'text') throw new Error(`${layer.name} is not a text layer`)
+      needLight(chosen, given.intensity)
       const placed = defined({ offset, side })
       if (Object.keys(placed).length > 0 && !layer.along)
         throw new Error(
@@ -395,7 +420,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'image.addShape',
     title: 'actions.image.addShape',
-    description: `Adds a shape layer to a picture, above the active layer — ${SHAPE_KINDS.join(', ')} — drawn from one point to another in picture pixels (two opposite corners of a rectangle's or an ellipse's box, the two ends of a line or an arrow, the centre then one point of a polygon or a star), with sides for a polygon or a star. Its paint: fill (a colour or null) and stroke ({ color, width } or null); default, a closed shape filled and a line stroked with the brush’s colour. It stays editable (image.setShape). One undo step. Returns its id.`,
+    description: `Adds a shape layer to a picture, above the active layer — ${SHAPE_KINDS.join(', ')} — drawn from one point to another in picture pixels (two opposite corners of a rectangle's or an ellipse's box, the two ends of a line or an arrow, the centre then one point of a polygon or a star), with sides for a polygon or a star. Its paint: fill (a colour or null) and stroke ({ color, width } or null); default, a closed shape filled and a line stroked with the brush’s colour; intensity, on a float picture only, makes them shine past white. It stays editable (image.setShape). One undo step. Returns its id.`,
     input: withPath({
       shape: z.enum(SHAPE_KINDS),
       from: POINT,
@@ -403,13 +428,15 @@ export const DRAW_ACTIONS: ActionDef[] = [
       sides: z.number().int().min(MIN_SIDES).max(MAX_SIDES).optional(),
       fill: COLOUR.nullable().optional(),
       stroke: STROKE.nullable().optional(),
+      intensity: INTENSITY,
       name: z.string().min(1).optional(),
     }),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, shape, from, to, sides, fill, stroke, name }) => {
+    run: async ({ path, shape, from, to, sides, fill, stroke, intensity, name }) => {
       const edit = await editing(path)
       const chosen = edit.at()
+      needLight(chosen, intensity)
       const held = toolOf(useCanvasViews.getState(), chosen)
       const corners = sides ?? held.sides
       const paint = {
@@ -419,13 +446,16 @@ export const DRAW_ACTIONS: ActionDef[] = [
       throwUnpainted(shape, paint)
       const local = localShape(shape, from, to, corners, paint.stroke?.width ?? 0)
       const id = newId()
-      const layer = shapeLayer(id, name ?? shapeName(shape), local.at, {
-        shape,
-        from: local.from,
-        to: local.to,
-        sides: corners,
-        ...paint,
-      })
+      const layer = {
+        ...shapeLayer(id, name ?? shapeName(shape), local.at, {
+          shape,
+          from: local.from,
+          to: local.to,
+          sides: corners,
+          ...paint,
+        }),
+        ...defined({ intensity }),
+      }
       edit.step(() => addLayer(layer), 'The shape could not be added')
       return { layerId: id, ...(await report(edit.at())) }
     },
@@ -434,21 +464,23 @@ export const DRAW_ACTIONS: ActionDef[] = [
     name: 'image.setShape',
     title: 'actions.image.setShape',
     description:
-      'Sets the paint of a shape layer of a picture (default the active one): fill (a colour, or null for none — lines and arrows have none), stroke ({ color, width }, or null), sides of a polygon or a star. A shape keeps a fill or a stroke. One undo step.',
+      'Sets the paint of a shape layer of a picture (default the active one): fill (a colour, or null for none — lines and arrows have none), stroke ({ color, width }, or null), sides of a polygon or a star, intensity (a float picture’s light past white). A shape keeps a fill or a stroke. One undo step.',
     input: withPath({
       layerId: LAYER_ID,
       fill: COLOUR.nullable().optional(),
       stroke: STROKE.nullable().optional(),
       sides: z.number().int().min(MIN_SIDES).max(MAX_SIDES).optional(),
+      intensity: INTENSITY,
     }),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, layerId, fill, stroke, sides }) => {
+    run: async ({ path, layerId, fill, stroke, sides, intensity }) => {
       const edit = await editing(path)
       const chosen = edit.at()
       const layer = layerOf(chosen, layerId)
       if (layer.kind !== 'shape') throw new Error(`${layer.name} is not a shape layer`)
-      const changes = { ...paintOf(fill, stroke), ...(sides === undefined ? {} : { sides }) }
+      needLight(chosen, intensity)
+      const changes = { ...paintOf(fill, stroke), ...defined({ sides, intensity }) }
       throwUnpainted(layer.shape, { fill: layer.fill, stroke: layer.stroke, ...changes })
       if (Object.keys(changes).length === 0) return report(edit.at())
       edit.step(() => setLayerShape(layer.id, changes), `${layer.name} did not change`)

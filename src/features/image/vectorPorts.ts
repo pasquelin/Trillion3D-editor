@@ -1,6 +1,6 @@
 import type { PathPort, SlicePort } from '@/engines/canvas/CanvasEngine'
 import type { Rect, Subpath } from '@/engines/canvas/canvasState'
-import { setEntry, type EntryField, type EntryOf } from '@/engines/canvas/commands'
+import { setEntry, setShapeOutline, type EntryField, type EntryOf } from '@/engines/canvas/commands'
 import { newId } from '@/helpers/ids'
 import { canvasEntryOf } from '@/stores/canvases'
 import { useCanvasViews } from '@/stores/canvasViews'
@@ -41,18 +41,27 @@ function entryPort<F extends EntryField, Drawn>(
       drag.run(setEntry(field, made(id, name, drawn)))
     },
     select,
+    run: drag.run,
     beginDrag: drag.begin,
     endDrag: drag.end,
   }
 }
 
-/** What the pen may do to the vector paths of one picture (`entryPort`). */
-export const pathPort = (path: () => string): PathPort =>
-  entryPort(path, 'paths', (id, name, subpaths: readonly Subpath[]) => ({
+/**
+ * What the pen may do to the vector paths of one picture (`entryPort`), and to a shape layer's
+ * outline, a step of the same gesture.
+ */
+export function pathPort(path: () => string): PathPort {
+  const port = entryPort(path, 'paths', (id, name, subpaths: readonly Subpath[]) => ({
     id,
     name,
     subpaths: [...subpaths],
   }))
+  return {
+    ...port,
+    outline: (layerId, subpaths) => port.run(setShapeOutline(layerId, subpaths)),
+  }
+}
 
 /** What the slice tool may do to the slices of one picture (`entryPort`). */
 export const slicePort = (path: () => string): SlicePort =>

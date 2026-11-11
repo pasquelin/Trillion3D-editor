@@ -17,6 +17,7 @@ import {
 } from './canvasState'
 import type { CanvasTool } from './canvasTool'
 import type { PaintRefusal } from './paintRule'
+import { setShapeOutline } from './commands'
 import { REPLACING } from './strokeBlends'
 import { DEFAULT_VIEW, type Viewport } from './viewport'
 
@@ -234,6 +235,10 @@ async function mounted(
         write: (id, subpaths: readonly Subpath[]) => {
           const path = held.paths.find(one => one.id === id) ?? { id, name: id, subpaths: [] }
           laid({ ...held, paths: upserted(held.paths, { ...path, subpaths: [...subpaths] }) })
+        },
+        outline: (layerId, subpaths: readonly Subpath[]) => {
+          vectors.push(`outline:${layerId}`)
+          laid(setShapeOutline(layerId, subpaths).apply(held))
         },
         beginDrag: () => vectors.push('begin'),
         endDrag: () => vectors.push('end'),
@@ -543,7 +548,13 @@ function silentOptions(): ConstructorParameters<typeof CanvasEngine>[0] {
     onTextAlong: nothing,
     guides: { add: () => '', move: nothing, remove: nothing, beginDrag: nothing, endDrag: nothing },
     layers: { translate: nothing, transform: nothing, beginDrag: nothing, endDrag: nothing },
-    paths: { create: () => '', write: nothing, beginDrag: nothing, endDrag: nothing },
+    paths: {
+      create: () => '',
+      write: nothing,
+      outline: nothing,
+      beginDrag: nothing,
+      endDrag: nothing,
+    },
     slices: {
       create: () => '',
       write: nothing,
@@ -755,7 +766,7 @@ function readsShowing(size: Size, shown: readonly Rect[]): void {
 }
 
 export type { FilterPass } from './canvasEnginePixiTest-fixtures'
-export { uniformsOf } from './canvasEnginePixiTest-fixtures'
+export { boundAt, uniformsOf, WHITE_SOURCE } from './canvasEnginePixiTest-fixtures'
 
 export {
   alphaLocked,

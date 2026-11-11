@@ -44,7 +44,7 @@ function pressWith(
   host: HTMLElement,
   x: number,
   y: number,
-  keys: { altKey?: boolean; metaKey?: boolean },
+  keys: { altKey?: boolean; metaKey?: boolean; shiftKey?: boolean },
 ) {
   host.dispatchEvent(
     new PointerEvent('pointerdown', { clientX: x, clientY: y, button: 0, ...keys }),
@@ -201,6 +201,115 @@ describe('the pen', () => {
     await nextFrame()
     expect(squares()).toHaveLength(0)
     expect(recorder.corners).toContainEqual([100, 100])
+  })
+
+  it('selects the anchor it lays, and those ⌘ and ⇧⌘ press, for Delete', async () => {
+    const harness = await mounted(DEFAULT_CANVAS, 'pen')
+    click(harness.host, 100, 100)
+    click(harness.host, 200, 100)
+    const path = { kind: 'path', id: 'path-1' }
+    expect(harness.engine.penSelection()).toEqual({
+      target: path,
+      anchors: [{ subpath: 0, index: 1 }],
+    })
+
+    pressWith(harness.host, 100, 100, { metaKey: true })
+    release(100, 100)
+    pressWith(harness.host, 200, 100, { metaKey: true, shiftKey: true })
+    release(200, 100)
+    expect(harness.engine.penSelection()?.anchors).toEqual([
+      { subpath: 0, index: 0 },
+      { subpath: 0, index: 1 },
+    ])
+
+    // Another tool armed, Delete deletes what it deletes there: no anchor is selected for it.
+    harness.engine.setTool('brush')
+    expect(harness.engine.penSelection()).toBeNull()
+  })
+
+  it('selects no anchor of a path that changed under it, nor once Esc lets the path go', async () => {
+    const harness = await mounted(DEFAULT_CANVAS, 'pen')
+    click(harness.host, 100, 100)
+    click(harness.host, 200, 100)
+    const [drawn] = harness.stack().paths
+    if (!drawn) throw new Error('no path')
+
+    // An undo of the second anchor: the one selected is no longer there.
+    harness.engine.apply({
+      ...harness.stack(),
+      paths: [{ ...drawn, subpaths: [square(0, 0, 10)] }],
+    })
+    expect(harness.engine.penSelection()).toBeNull()
+
+    harness.engine.apply({ ...harness.stack(), paths: [drawn] })
+    click(harness.host, 300, 100)
+    expect(harness.engine.endPenPath()).toBe(true)
+    expect(harness.engine.penSelection()).toBeNull()
+  })
+
+  // Photoshop's pen and direct selection edit a selected shape layer's path; a live rectangle
+  // becomes a path once one of its corners moves.
+  it('edits the active shape layer’s outline when no path is active, a live shape becoming a path', async () => {
+    const recorder = overlayRecorder()
+    const box = shapeLayer(
+      'box',
+      'Box',
+      { x: 100, y: 100 },
+      {
+        shape: 'rectangle',
+        from: { x: 0, y: 0 },
+        to: { x: 100, y: 50 },
+        sides: 5,
+        fill: 0xff0000,
+        stroke: null,
+      },
+    )
+    const harness = await mounted(stacked([box]), 'pen')
+    await nextFrame()
+    // Its four corners, as squares on screen at 1:1.
+    const squares = recorder.fills.filter(([, , width, height]) => width === 7 && height === 7)
+    expect(squares.slice(-4).map(([x, y]) => [x, y])).toEqual([
+      [97, 97],
+      [197, 97],
+      [197, 147],
+      [97, 147],
+    ])
+
+    pressWith(harness.host, 200, 150, { metaKey: true })
+    drag(harness.host, 220, 170)
+    release(220, 170)
+
+    const moved = harness.stack().layers.find(layer => layer.id === 'box')
+    expect(moved).toMatchObject({ shape: 'path', transform: { x: 99, y: 99 } })
+    expect(harness.vectors).toEqual(['begin', 'outline:box', 'end'])
+    expect(harness.engine.penSelection()).toEqual({
+      target: { kind: 'shape', layerId: 'box' },
+      anchors: [{ subpath: 0, index: 2 }],
+    })
+  })
+
+  it('starts a path, not a subpath of the shape, on a press away from its outline', async () => {
+    const box = shapeLayer(
+      'box',
+      'Box',
+      { x: 100, y: 100 },
+      {
+        shape: 'rectangle',
+        from: { x: 0, y: 0 },
+        to: { x: 100, y: 50 },
+        sides: 5,
+        fill: 0xff0000,
+        stroke: null,
+      },
+    )
+    const harness = await mounted(stacked([box]), 'pen')
+
+    click(harness.host, 400, 400)
+
+    expect(harness.vectors).toEqual(['begin', 'new:path-1', 'end'])
+    expect(harness.stack().layers.find(layer => layer.id === 'box')).toMatchObject({
+      shape: 'rectangle',
+    })
   })
 })
 

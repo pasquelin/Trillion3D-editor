@@ -1,14 +1,30 @@
 import type { Point } from '../core/geometry'
 import type { CanvasTool } from './canvasTool'
-import type { Rect, Slice, VectorPath } from './canvasState'
+import {
+  layerById,
+  type CanvasState,
+  type Layer,
+  type Rect,
+  type Slice,
+  type Subpath,
+  type VectorPath,
+} from './canvasState'
+import { outlineOnPage } from './commands'
 import { CanvasFilters } from './CanvasFilters'
 import type { AnchorChrome, PathChrome, SliceChrome } from './CanvasOverlay'
 import { cropRect, keptInside, resizeCrop } from './crop'
 import { penCursor, resizeCursor, UPRIGHT } from './cursors'
 import { cornersOfRect, HANDLE_GRAB, hitTest } from './handles'
-import { penDrag, penMark, penPress, type PenKeys } from './penEdits'
+import { penDrag, penMark, penPress, type PenKeys, type PenTarget } from './penEdits'
 import { toDocument } from './viewport'
-import { cachedContours, hitPath, nearestAlong, type PathHit } from './vectorPath'
+import {
+  cachedContours,
+  hitPath,
+  namesAnchors,
+  nearestAlong,
+  type AnchorRef,
+  type PathHit,
+} from './vectorPath'
 
 /** How far a press may stray, in screen pixels, and still be a click: the pen's corner. */
 const CLICK_SLOP = 2
@@ -19,6 +35,20 @@ const SCREEN_STEP = 2
 /** Whether two hits of a path take hold of the same thing. */
 const sameHit = (one: PathHit | null, other: PathHit | null): boolean =>
   JSON.stringify(one) === JSON.stringify(other)
+
+/**
+ * What the pen edits, as it stands: which (`PenTarget`), the key its subpath under way and its
+ * selected anchors are kept by, and its subpaths in the document's pixels.
+ */
+type Edited = { target: PenTarget; key: string; subpaths: Subpath[] }
+
+/** The anchor count of each subpath: what a selection of anchors was picked on. */
+const countsOf = (subpaths: readonly Subpath[]): string =>
+  subpaths.map(subpath => subpath.anchors.length).join()
+
+/** Whether the pen may edit `layer`'s outline: a shape whose pixels and place are not locked. */
+const editsOutline = (layer: Layer | null): layer is Extract<Layer, { kind: 'shape' }> =>
+  layer?.kind === 'shape' && !layer.locked.pixels && !layer.locked.position
 
 const holds = (rect: Rect, point: Point): boolean =>
   point.x >= rect.x &&
@@ -38,9 +68,21 @@ export abstract class CanvasVectors extends CanvasFilters {
     if (id === this.activePath) return
     this.activePath = id
     // Another path, another subpath: the one under way was the last one's.
-    if (this.penOpen?.pathId !== id) this.penOpen = null
+    if (this.penOpen?.target !== id) this.penOpen = null
     this.forgetHover()
     this.overlay.invalidate()
+  }
+
+  /**
+   * The anchors the pen has selected, and what they are anchors of — the active path, or the active
+   * shape layer's outline (`penTarget`): what Delete takes out (`image.removeAnchors`). Null when
+   * none is, the pen not armed included: Delete then deletes what it does under any other tool.
+   */
+  penSelection(): { target: PenTarget; anchors: AnchorRef[] } | null {
+    if (this.tool !== 'pen') return null
+    const edited = this.penTarget()
+    const anchors = this.pickedOn(edited)
+    return edited && anchors.length > 0 ? { target: edited.target, anchors } : null
   }
 
   setTool(tool: CanvasTool): void {
@@ -63,24 +105,83 @@ export abstract class CanvasVectors extends CanvasFilters {
   endPenPath(): boolean {
     const drawing = this.penDrawing()
     this.penOpen = null
+    // The path let go of, as Photoshop's Esc deselects it: Delete no longer takes its last anchor.
+    if (drawing) this.penPicked = null
     if (drawing) this.overlay.invalidate()
     return drawing
   }
 
   /** Whether the pen draws a subpath — still there and open — that Esc would end. */
   penDrawing(): boolean {
-    return this.penOpen !== null && this.openOn(this.pathNamed(this.penOpen.pathId)) !== null
+    return this.penOpen !== null && this.openOn(this.penTarget()) !== null
   }
 
   private pathNamed(id: string | null): VectorPath | null {
     return this.state?.paths.find(path => path.id === id) ?? null
   }
 
-  /** The subpath the pen goes on drawing on `path`, while it is still there and open. */
-  private openOn(path: VectorPath | null): number | null {
+  /**
+   * What the pen edits: the active vector path; with none, the active layer's outline when it is a
+   * shape the pen may edit (`editsOutline`) — as Photoshop's pen and direct selection edit a
+   * selected shape layer's path; else nothing, and its press starts a path.
+   */
+  private penTarget(): Edited | null {
+    const path = this.pathNamed(this.activePath)
+    if (path)
+      return { target: { kind: 'path', id: path.id }, key: path.id, subpaths: path.subpaths }
+    const state = this.state
+    const layer = state && layerById(state, state.activeLayerId)
+    if (!state || !editsOutline(layer)) return null
+    return {
+      target: { kind: 'shape', layerId: layer.id },
+      key: `shape:${layer.id}`,
+      subpaths: this.outlineShown(state, layer),
+    }
+  }
+
+  /** The last outline mapped onto the page, kept while the stack is the same object. */
+  private outlined: { layers: CanvasState['layers']; id: string; subpaths: Subpath[] } | null = null
+
+  /** A shape layer's outline in the document's pixels (`outlineOnPage`), mapped once a stack. */
+  private outlineShown(state: CanvasState, layer: Extract<Layer, { kind: 'shape' }>): Subpath[] {
+    const held = this.outlined
+    if (held?.layers === state.layers && held.id === layer.id) return held.subpaths
+    const subpaths = outlineOnPage(state, layer)
+    this.outlined = { layers: state.layers, id: layer.id, subpaths }
+    return subpaths
+  }
+
+  /** The subpath the pen goes on drawing on `edited`, while it is still there and open. */
+  private openOn(edited: Edited | null): number | null {
     const open = this.penOpen
-    if (!open || !path || open.pathId !== path.id) return null
-    return path.subpaths[open.subpath]?.closed === false ? open.subpath : null
+    if (!open || !edited || open.target !== edited.key) return null
+    return edited.subpaths[open.subpath]?.closed === false ? open.subpath : null
+  }
+
+  /** The anchors selected on `edited`, none when they were picked on what it no longer is. */
+  private pickedOn(edited: Edited | null): AnchorRef[] {
+    const picked = this.penPicked
+    if (!picked || !edited || picked.target !== edited.key) return []
+    if (picked.counts !== countsOf(edited.subpaths)) return []
+    return namesAnchors(edited.subpaths, picked.anchors) ? picked.anchors : []
+  }
+
+  /** `anchors` of `subpaths`, what `key` names, held as the pen's selection. */
+  private pickAnchors(key: string, subpaths: readonly Subpath[], anchors: AnchorRef[]): void {
+    this.penPicked =
+      anchors.length > 0 ? { target: key, anchors, counts: countsOf(subpaths) } : null
+  }
+
+  /** A path the pen starts, held as the session's active one (`PathPort.create`). */
+  private pathMade(): Edited {
+    const id = this.options.paths.create()
+    return { target: { kind: 'path', id }, key: id, subpaths: [] }
+  }
+
+  /** What the pen laid or pulled, written to what it edits as a step of the drag open. */
+  private writePen(target: PenTarget, subpaths: Subpath[]): void {
+    if (target.kind === 'path') this.options.paths.write(target.id, subpaths)
+    else this.options.paths.outline(target.layerId, subpaths)
   }
 
   /** How near a press must land to take a path or a slice: the same on screen at any zoom. */
@@ -94,26 +195,32 @@ export abstract class CanvasVectors extends CanvasFilters {
    * canvas only lets go of the subpath under way.
    */
   protected startPen(event: PointerEvent, point: Point): void {
-    const path = this.pathNamed(this.activePath)
-    const subpaths = path?.subpaths ?? []
-    const hit = path && hitPath(subpaths, point, this.grab())
-    const press = penPress(subpaths, hit, this.openOn(path), point, event)
+    const aimed = this.penTarget()
+    const hit = aimed && hitPath(aimed.subpaths, point, this.grab())
+    const open = this.openOn(aimed)
+    // A shape's outline is edited where it lies; a press away from it starts a path, as before.
+    const edited = aimed?.target.kind === 'shape' && !hit && open === null ? null : aimed
+    const subpaths = edited?.subpaths ?? []
+    const press = penPress(subpaths, edited && hit, open, point, event, this.pickedOn(edited))
     if (!press) return
     const changes = press.subpaths !== subpaths
     if (!changes && press.edit.kind === 'none') {
-      this.penOpen = path && press.open !== null ? { pathId: path.id, subpath: press.open } : null
+      this.penOpen =
+        edited && press.open !== null ? { target: edited.key, subpath: press.open } : null
+      if (edited) this.pickAnchors(edited.key, press.subpaths, press.selected)
       this.overlay.invalidate()
       return
     }
     this.options.paths.beginDrag()
-    const id = path?.id ?? this.options.paths.create()
-    this.activePath = id
-    if (changes) this.options.paths.write(id, press.subpaths)
-    this.penOpen = press.open === null ? null : { pathId: id, subpath: press.open }
+    const { target, key } = edited ?? this.pathMade()
+    if (target.kind === 'path') this.activePath = target.id
+    if (changes) this.writePen(target, press.subpaths)
+    this.penOpen = press.open === null ? null : { target: key, subpath: press.open }
+    this.pickAnchors(key, press.subpaths, press.selected)
     this.penLit = null
     this.gesture = {
       kind: 'pen',
-      pathId: id,
+      target,
       base: press.subpaths,
       edit: press.edit,
       from: point,
@@ -176,7 +283,7 @@ export abstract class CanvasVectors extends CanvasFilters {
     }
     const dragged = penDrag(gesture.base, gesture.edit, gesture.from, point, keys)
     gesture.edit = dragged.edit
-    this.options.paths.write(gesture.pathId, dragged.subpaths)
+    this.writePen(gesture.target, dragged.subpaths)
   }
 
   /** A slice drawn from its press, pulled by a grip, or carried by its inside — whole pixels. */
@@ -220,10 +327,10 @@ export abstract class CanvasVectors extends CanvasFilters {
   }
 
   private hoverPen(point: Point, keys: Pick<PenKeys, 'altKey' | 'metaKey'>): void {
-    const path = this.pathNamed(this.activePath)
-    const subpaths = path?.subpaths ?? []
-    const hit = path && hitPath(subpaths, point, this.grab())
-    const open = this.openOn(path)
+    const edited = this.penTarget()
+    const subpaths = edited?.subpaths ?? []
+    const hit = edited && hitPath(subpaths, point, this.grab())
+    const open = this.openOn(edited)
     const mark = penMark(subpaths, hit, open, keys)
     const lit = hit && hit.kind !== 'segment' ? hit : null
     if (!sameHit(lit, this.penLit)) {
@@ -251,41 +358,50 @@ export abstract class CanvasVectors extends CanvasFilters {
 
   /**
    * The paths on screen: the active one's curves whatever the tool — Photoshop shows the path it
-   * edits until it is let go — and, under the pen, its anchors and handles, the one under the hand
-   * lit, and the segment the next press would lay. The text on path tool shows every path, any of
-   * which a click sets words on.
+   * edits until it is let go — and, under the pen, what it edits (`penTarget`, a shape layer's
+   * outline when no path is active): its anchors and handles, the selected ones and the one under
+   * the hand lit, and the segment the next press would lay. The text on path tool shows every
+   * path, any of which a click sets words on.
    */
   protected pathChrome(): PathChrome[] {
     const state = this.state
     if (!state) return []
     const step = SCREEN_STEP / this.view.viewport.scale
-    const curves = (path: VectorPath): PathChrome => ({
-      contours: cachedContours(path.subpaths, step),
+    const curves = (subpaths: readonly Subpath[]): PathChrome => ({
+      contours: cachedContours(subpaths, step),
       anchors: [],
       lit: null,
       next: null,
     })
-    if (this.tool === 'textPath') return state.paths.map(curves)
+    if (this.tool === 'textPath') return state.paths.map(path => curves(path.subpaths))
+    if (this.tool === 'pen') {
+      const edited = this.penTarget()
+      return edited ? [{ ...curves(edited.subpaths), ...this.anchorsOf(edited) }] : []
+    }
     const path = this.pathNamed(this.activePath)
-    if (!path) return []
-    if (this.tool !== 'pen') return [curves(path)]
-    return [{ ...curves(path), ...this.anchorsOf(path) }]
+    return path ? [curves(path.subpaths)] : []
   }
 
-  /** The active path's anchors, the one lit, and the segment under way, for the pen. */
-  private anchorsOf(path: VectorPath): Pick<PathChrome, 'anchors' | 'lit' | 'next'> {
+  /** The anchors of what the pen edits, the selected ones, the one lit, and the segment under way. */
+  private anchorsOf(edited: Edited): Pick<PathChrome, 'anchors' | 'lit' | 'next'> {
     const anchors: AnchorChrome[] = []
     let lit: PathChrome['lit'] = null
-    path.subpaths.forEach((subpath, at) => {
+    const picked = this.pickedOn(edited)
+    edited.subpaths.forEach((subpath, at) => {
       subpath.anchors.forEach((anchor, index) => {
         const hit = this.penLit
         if (hit && hit.subpath === at && hit.index === index && hit.kind !== 'segment')
           lit = { anchor: anchors.length, end: hit.kind === 'handle' ? hit.end : null }
-        anchors.push({ at: { x: anchor.x, y: anchor.y }, in: anchor.in, out: anchor.out })
+        anchors.push({
+          at: { x: anchor.x, y: anchor.y },
+          in: anchor.in,
+          out: anchor.out,
+          picked: picked.some(one => one.subpath === at && one.index === index),
+        })
       })
     })
-    const open = this.openOn(path)
-    const last = open === null ? undefined : path.subpaths[open]?.anchors.at(-1)
+    const open = this.openOn(edited)
+    const last = open === null ? undefined : edited.subpaths[open]?.anchors.at(-1)
     const next =
       last && this.pointer && this.gesture.kind === 'none'
         ? { from: { x: last.x, y: last.y }, to: toDocument(this.view.viewport, this.pointer) }
