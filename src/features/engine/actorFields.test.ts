@@ -97,6 +97,20 @@ describe('engine fields edited on several actors at once', () => {
     expect(engineOf('a')?.physics?.shape).toEqual({ type: 'sphere', radius: 0.5 })
   })
 
+  // Stored, a word where the engine reads a structure would only be refused when the game starts.
+  it.each(['collision', 'shape'])('refuses a %s that is no object', async name => {
+    const refused = await runAction('engine.setActorFields', {
+      id: 'a',
+      target: 'physics',
+      values: { [name]: 'BlockAll' },
+    })
+    expect(refused.ok ? '' : refused.error).toMatch(new RegExp(`${name} is an object`))
+    expect(engineOf('a')?.physics?.collision).toEqual({
+      profile: 'BlockAll',
+      responses: { visibility: 'overlap' },
+    })
+  })
+
   it('sets a value whole on every actor, their other keys dropped', async () => {
     await runAction('engine.setActorFields', {
       ids: ['a', 'b'],

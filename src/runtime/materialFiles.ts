@@ -415,7 +415,8 @@ function writeInPlace(
   path: string,
 ): Record<string, MaterialParameterValue> {
   const changed = changedFields(held.fields, next.fields)
-  const refused = applyMaterialFields(held.material, changed, next.fields)
+  // A refused field keeps what the material held (`kept` below says so to the next round).
+  const refused = applyMaterialFields(held.material, changed, next.fields, held.fields)
   warnRefused(held.material, path, refused)
   const graph = held.material.graph
   for (const [name, value] of next.values) graph?.set(name, value)

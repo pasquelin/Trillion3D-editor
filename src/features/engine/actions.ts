@@ -171,6 +171,10 @@ function checkBody(
     )
       throw new Error('damping is { linear?: number ≥ 0, angular?: number ≥ 0 }, per second')
   }
+  // Each a structure the engine reads whole: anything else would be stored, and refused at play.
+  for (const [name, value] of Object.entries({ collision, shape }))
+    if (value !== undefined && value !== null && !isPlainRecord(value))
+      throw new Error(`${name} is an object (engine.schema collision=true lists its words)`)
   if (isPlainRecord(collision)) {
     // Loaded by the caller whenever an edit gives a collision: never passed over unchecked.
     if (!engine) throw new Error('collision: the engine is not loaded to check it')

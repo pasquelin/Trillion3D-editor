@@ -31,12 +31,14 @@ export function messageOf(error: unknown): string {
 }
 
 /** Runs `write`; where it throws, notes `name` and why in `refused` instead: how a write of many
- *  fields says each one refused and goes on with the rest. */
-export function writeOrNote(write: () => unknown, name: string, refused: string[]): void {
+ *  fields says each one refused and goes on with the rest. Whether it was written. */
+export function writeOrNote(write: () => unknown, name: string, refused: string[]): boolean {
   try {
     write()
+    return true
   } catch (error) {
     refused.push(`${name}: ${messageOf(error)}`)
+    return false
   }
 }
 

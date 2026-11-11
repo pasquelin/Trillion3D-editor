@@ -1,6 +1,8 @@
 import type { Color, ColorInput, EffectPass, Light, Material, Mesh } from 'trillion3d'
 import { writeOrNote } from '@shared/guards'
+import { cachedOn } from '@/engines/core/cachedOn'
 import { fieldsByName } from '@/engine/loadEngine'
+import type { Fields } from 'trillion3d'
 import type { EngineValues } from '@/engine/engineSettings'
 import { lightingChannelsOf } from '@/model/engineFields'
 import type { JsonValue, LightType } from '@/model/level'
@@ -16,26 +18,52 @@ function writeChannels(target: Light | Mesh, value: unknown): void {
 
 const isMaterial = (target: Material | Light | Mesh): target is Material => 'isMaterial' in target
 
+type Target = Material | Light | Mesh
+
+/** A fresh object of each engine class fields are written on: what each field holds before any
+ *  write. */
+const pristine = new WeakMap<object, Target>()
+
+/** Puts the field `name` of `target` back to what a fresh object of its class holds. */
+function writeDefault(target: Target, name: string, byName: Fields): void {
+  const fresh = cachedOn(pristine, target.constructor, () =>
+    // `as`: an engine object's own class, which makes one with its defaults (lights, materials
+    // and meshes alike).
+    Reflect.construct(target.constructor as new () => Target, []),
+  )
+  if (name === 'lightingChannels' && !isMaterial(target) && !isMaterial(fresh))
+    target.lightingChannels = { ...fresh.lightingChannels }
+  else byName.set(target, name, byName.get(fresh, name))
+}
+
 /**
  * Writes `values` on a material, a light or a mesh by their names, through the engine's fields
  * (`fieldsByName`): each checked, a colour set in place. A value left `null` is not written. Each
- * one the engine refuses — no field of that name, a value it does not take — is said with why,
- * and nothing of it is written.
+ * one the engine refuses — no field of that name, a value it does not take — is said with why; the
+ * field then holds what an object made afresh would — the value `under` it, else the engine's
+ * default —, whichever path wrote it, a build or an edit.
  */
 export function writeObjectFields(
-  target: Material | Light | Mesh,
+  target: Target,
   values: EngineValues | undefined,
+  under: Readonly<Record<string, unknown>> = {},
 ): string[] {
   const refused: string[] = []
   // Outside the notes: a page that writes before its engine loaded is a fault, not a refusal.
   const byName = fieldsByName()
+  const write = (name: string, value: unknown) => () =>
+    name === 'lightingChannels' && !isMaterial(target)
+      ? writeChannels(target, value)
+      : byName.set(target, name, value)
   for (const [name, value] of Object.entries(values ?? {})) {
-    if (value === null) continue
-    const write =
-      name === 'lightingChannels' && !isMaterial(target)
-        ? () => writeChannels(target, value)
-        : () => byName.set(target, name, value)
-    writeOrNote(write, name, refused)
+    if (value === null || writeOrNote(write(name, value), name, refused)) continue
+    const below = under[name]
+    const kept =
+      below !== undefined &&
+      below !== null &&
+      below !== value &&
+      writeOrNote(write(name, below), name, [])
+    if (!kept) writeOrNote(() => writeDefault(target, name, byName), name, [])
   }
   return refused
 }
@@ -56,15 +84,25 @@ export function writePassFields(pass: EffectPass, values: Record<string, JsonVal
   for (const [field, value] of Object.entries(values)) {
     if (value === null) continue
     const current = record[field]
-    // A method is a member, not a field: assigning it would break the pass.
-    if (!(field in record) || typeof current === 'function')
-      refused.push(`${field}: not a field of this effect pass`)
+    if (!isPassField(pass, field)) refused.push(`${field}: not a field of this effect pass`)
     else if (isColor(current))
       // `as`: a colour of the post's JSON — text, a number or channels —, which `set` checks.
       writeOrNote(() => current.set(value as ColorInput), field, refused)
     else writeOrNote(() => (record[field] = value), field, refused)
   }
   return refused
+}
+
+/**
+ * Whether `field` is one of a pass's parameters: a member its class gives a setter. Its own state
+ * (`kind`, `stage`, its chain) and its methods are not, and writing them would break the pass.
+ */
+function isPassField(pass: EffectPass, field: string): boolean {
+  for (let at: object | null = Object.getPrototypeOf(pass); at; at = Object.getPrototypeOf(at)) {
+    const member = Object.getOwnPropertyDescriptor(at, field)
+    if (member) return member.set !== undefined
+  }
+  return false
 }
 
 /** A pass's own values of the fields `fields` names: what `writePassFields` writes back, a colour
@@ -75,6 +113,7 @@ export function passValues(
 ): Record<string, JsonValue> {
   const values: Record<string, JsonValue> = {}
   for (const field of Object.keys(fields)) {
+    if (!isPassField(pass, field)) continue
     const before: unknown = Reflect.get(pass, field)
     if (isColor(before)) values[field] = before.toArray()
     else if (
@@ -112,17 +151,20 @@ export function warnRefused(of: object, who: string, reasons: readonly string[])
 /**
  * `writeObjectFields` for a material, never handing the engine a pair it refuses
  * (`drawableFields.ts`): no caller can forget it. `parameters` are the material's own, which the
- * pairs are read against.
+ * pairs are read against and a refused field falls back to, unless `under` says otherwise.
  */
 export const applyMaterialFields = (
   material: Material,
   fields: EngineValues | undefined,
   parameters: Record<string, unknown>,
-): string[] => writeObjectFields(material, drawableMaterialFields(parameters, fields))
+  under: Readonly<Record<string, unknown>> = parameters,
+): string[] => writeObjectFields(material, drawableMaterialFields(parameters, fields), under)
 
-/** `writeObjectFields` for a light, never handing the engine a pair it refuses (`drawableFields.ts`). */
+/** `writeObjectFields` for a light, never handing the engine a pair it refuses (`drawableFields.ts`);
+ *  a refused field falls back to the value `under` it. */
 export const applyLightFields = (
   light: Light,
   type: LightType,
   fields: EngineValues | undefined,
-): string[] => writeObjectFields(light, drawableLightFields(type, fields))
+  under: Readonly<Record<string, unknown>> = {},
+): string[] => writeObjectFields(light, drawableLightFields(type, fields), under)
