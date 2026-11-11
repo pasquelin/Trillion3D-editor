@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_BRUSH } from './brush'
 import {
   DEFAULT_CANVAS,
@@ -14,15 +14,19 @@ import {
   canvasGpu,
   cursorOn,
   drag,
+  drawsTexture,
+  flushMicrotasks,
   mounted,
   nextFrame,
   overlayRecorder,
   press,
   release,
+  SAVED,
   stacked,
 } from './canvasEngineTest-fixtures'
+import { outlineOnPage, setShapeOutline, type MaskShiftPort } from './commands'
 import { layerFixture } from './canvas-fixtures'
-import { contoursOf, cornerAt } from './vectorPath'
+import { contoursOf, cornerAt, movedAnchors } from './vectorPath'
 
 /**
  * The pen, the slice tool and the text on path tool against the Pixi double, and what the engine
@@ -361,6 +365,109 @@ describe('the pen', () => {
     expect(harness.stack().layers.find(layer => layer.id === 'box')).toMatchObject({
       shape: 'rectangle',
     })
+  })
+})
+
+type Engine = Awaited<ReturnType<typeof mounted>>['engine']
+
+/**
+ * A shape laid from a corner further out under a linked mask, as a step of the history moves its
+ * mask (`setShapeOutline`): the engine keeps the mask for the step, gives it back on the undo, and
+ * moves it only once its pixels are in.
+ */
+describe('a linked mask moved with its shape', () => {
+  const box = shapeLayer(
+    'box',
+    'Box',
+    { x: 100, y: 100 },
+    {
+      shape: 'rectangle',
+      from: { x: 0, y: 0 },
+      to: { x: 100, y: 50 },
+      sides: 5,
+      fill: 0xff0000,
+      stroke: null,
+    },
+  )
+  const masked = stacked([{ ...box, mask: { enabled: true, linked: true } }])
+  /** Its first anchor pulled up and left: its corner goes out by 11, 6 (`outward`). */
+  const pulled = movedAnchors(outlineOnPage(masked, box), [{ subpath: 0, index: 0 }], -9.5, -5)
+  const portTo = (engine: Engine): MaskShiftPort => ({
+    gesture: 'drag',
+    shift: (state, layerId, move) => {
+      engine.stepTo(state)
+      engine.shiftMask(layerId, move)
+    },
+  })
+  const shiftedBy = (pass: { at: { x: number; y: number } }) => pass.at.x === 11 && pass.at.y === 6
+
+  // Moved back, the pixels the move pushed past the far edge came back white.
+  it('gives the mask back as the step kept it on its undo, its far edge included', async () => {
+    const { engine } = await mounted(masked, 'pen')
+    const step = setShapeOutline('box', pulled, portTo(engine))
+    const from = canvasGpu().passes.length
+
+    const after = step.apply(masked)
+    engine.apply(after)
+    const applied = canvasGpu().passes.slice(from)
+    const carried = applied.find(shiftedBy)
+    // The mask copied whole before it moved: what the undo pours back.
+    const kept = applied.find(
+      pass =>
+        pass !== carried && pass.clear && pass.container.texture === carried?.container.texture,
+    )
+    const back = canvasGpu().passes.length
+    engine.apply(step.revert(after))
+
+    const undone = canvasGpu().passes.slice(back)
+    expect(undone.filter(pass => pass.target === carried?.target)).toEqual([
+      expect.objectContaining({ clear: true, at: { x: 0, y: 0 } }),
+    ])
+    const [poured] = undone
+    expect(kept && poured && drawsTexture(poured.container, kept.target)).toBe(true)
+  })
+
+  // Moved at once, the blank mask moved, and the pixels landing after it covered it unmoved.
+  it('moves a mask whose saved pixels are still decoding once they land', async () => {
+    const { engine } = await mounted(masked, 'pen')
+    const decodes: ((bitmap: ImageBitmap) => void)[] = []
+    vi.stubGlobal(
+      'createImageBitmap',
+      () => new Promise<ImageBitmap>(resolve => decodes.push(resolve)),
+    )
+    const restoring = engine.restoreSnapshot({ layerId: 'box', mask: true, data: SAVED })
+    const from = canvasGpu().passes.length
+
+    engine.apply(setShapeOutline('box', pulled, portTo(engine)).apply(masked))
+    expect(canvasGpu().passes.slice(from).some(shiftedBy)).toBe(false)
+
+    const landing = canvasGpu().passes.length
+    // `as`: the engine reads a bitmap's size and closes it, all this one has.
+    const bitmap = { width: 1024, height: 1024, close: () => undefined } as unknown as ImageBitmap
+    for (const resolve of decodes) resolve(bitmap)
+    await restoring
+    await flushMicrotasks()
+    vi.unstubAllGlobals()
+
+    const landed = canvasGpu().passes.slice(landing)
+    const laid = landed.findIndex(pass => pass.clear && pass.at.x === 0 && pass.at.y === 0)
+    const moved = landed.findIndex(shiftedBy)
+    expect(laid).toBeGreaterThanOrEqual(0)
+    expect(moved).toBeGreaterThan(laid)
+  })
+
+  it('moves the mask through two textures a drag, not a new one a move', async () => {
+    const harness = await mounted(masked, 'pen')
+
+    pressWith(harness.host, 100, 100, { metaKey: true })
+    // The first move out keeps the mask for the step, and takes the texture it moves into.
+    drag(harness.host, 96.5, 99)
+    const made = canvasGpu().texturesCreated
+    for (const x of [94.5, 92.5, 90.5]) drag(harness.host, x, 99)
+    release(90.5, 99)
+
+    expect(harness.stack().layers[0]).toMatchObject({ transform: { x: 89, y: 98 } })
+    expect(canvasGpu().texturesCreated).toBe(made)
   })
 })
 

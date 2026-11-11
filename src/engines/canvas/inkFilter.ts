@@ -24,38 +24,47 @@ void main(void) {
  * over, in `blend`: the blend what it is hung on would have laid in, which a pass lays its result in
  * (the node itself is drawn into the pass, in its own).
  */
-export function inkPass(
+export const inkPass = (
   from: readonly number[],
   blend: BLEND_MODES,
   to: readonly number[] = from,
-): Filter {
-  return Filter.from({
-    gl: { vertex: defaultFilterVert, fragment: INKING },
-    resources: {
-      inkUniforms: {
-        uFrom: { value: [...from], type: 'vec3<f32>' },
-        uTo: { value: [...to], type: 'vec3<f32>' },
-      },
-    },
-    blendMode: blend,
-  })
-}
+): Filter => inkFilter([...from], [...to], blend)
 
 /** What a caption or a shape lays its ink in, each part its own pass: a fill, a stroke. */
 export type InkPart = 'fill' | 'stroke'
 
 /**
- * `pass` (`inkPass`) aimed at a flat ink's light: kept for what is drawn again and again, its
- * uniforms written in place — a caption is drawn again at every keystroke.
+ * An ink pass (`inkPass`) kept for what is drawn again and again — a caption at every keystroke —
+ * and how it is aimed at a flat ink's light: its uniforms written in place, the group holding
+ * these very arrays.
  */
-export function aimInk(pass: Filter, light: readonly number[]): void {
-  const uniforms = pass.resources.inkUniforms?.uniforms
-  if (!uniforms) return
-  for (const name of ['uFrom', 'uTo']) {
-    const held: unknown = uniforms[name]
-    if (!Array.isArray(held)) uniforms[name] = [...light]
-    else for (const [at, value] of light.entries()) held[at] = value
+export type KeptInk = { filter: Filter; aim: (light: readonly number[]) => void }
+
+export function keptInk(blend: BLEND_MODES): KeptInk {
+  const from = new Float32Array(3)
+  const to = new Float32Array(3)
+  const aim = (light: readonly number[]): void => {
+    from.set(light)
+    to.set(light)
   }
+  return { filter: inkFilter(from, to, blend), aim }
+}
+
+function inkFilter(
+  from: number[] | Float32Array,
+  to: number[] | Float32Array,
+  blend: BLEND_MODES,
+): Filter {
+  return Filter.from({
+    gl: { vertex: defaultFilterVert, fragment: INKING },
+    resources: {
+      inkUniforms: {
+        uFrom: { value: from, type: 'vec3<f32>' },
+        uTo: { value: to, type: 'vec3<f32>' },
+      },
+    },
+    blendMode: blend,
+  })
 }
 
 /**

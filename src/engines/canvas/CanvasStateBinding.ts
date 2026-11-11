@@ -47,7 +47,7 @@ import {
   type FloatRead,
   type ReadOptions,
 } from './readback'
-import { linearPass, type InkPart } from './inkFilter'
+import { linearPass, type InkPart, type KeptInk } from './inkFilter'
 import type { RgbaImage } from '@shared/domain/png'
 import { isFloatFormat, surfaceFormatOf, type SurfaceFormat } from './surfaceFormat'
 import type { ViewTransform } from './viewTransform'
@@ -193,7 +193,7 @@ export abstract class CanvasStateBinding {
    * What lays a caption's or a shape's light on a float picture, one per part drawn in the same
    * render — a caption's words or a shape's inside are its fill (`lightUp`).
    */
-  protected inks: Partial<Record<InkPart, Filter>> = {}
+  protected inks: Partial<Record<InkPart, KeptInk>> = {}
 
   /** What `options` draws, read back straight through the engine's own pass (`straightPixels`). */
   protected readStraight(renderer: Renderer, options: ReadOptions): RgbaImage {

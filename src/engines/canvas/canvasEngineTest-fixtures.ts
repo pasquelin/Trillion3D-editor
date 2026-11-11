@@ -239,9 +239,12 @@ async function mounted(
         outline: (layerId, subpaths: readonly Subpath[]) => {
           vectors.push(`outline:${layerId}`)
           // Its linked mask moved as the document's port moves it (`maskShifter`).
-          const shiftMask: MaskShiftPort = (state, id, by) => {
-            harness.engine.stepTo(state)
-            harness.engine.shiftMask(id, by)
+          const shiftMask: MaskShiftPort = {
+            gesture: 'drag',
+            shift: (state, id, move) => {
+              harness.engine.stepTo(state)
+              harness.engine.shiftMask(id, move)
+            },
           }
           laid(setShapeOutline(layerId, subpaths, shiftMask).apply(held))
         },

@@ -8,7 +8,8 @@ import { LayerStyler } from './layerStyler'
 import { sameSize, type Size } from '../core/geometry'
 import { pour } from './canvasEngineSupport2'
 import { floatSupport, poolHeld, renderInFormat } from './floatSurfaces'
-import { BYTES, isFloatFormat, surfaceFormatOf, textureLike } from './surfaceFormat'
+import { BYTES, formatOf, isFloatFormat, surfaceFormatOf, textureLike } from './surfaceFormat'
+import type { TextureSpares } from './textureSpares'
 import { viewTransform } from './viewTransform'
 import { NO_MAP, type Affine } from './layerSpace'
 import type { LayerSurface } from './canvasEngineSupport1'
@@ -244,21 +245,26 @@ export abstract class CanvasDocument extends CanvasStateBinding {
 
   /**
    * Gives a surface a new texture of `size`, drawn from its old one by `carry` — or left clear for
-   * the caller to fill — and frees the old: a recut, a resample, a quarter turn, a crop undone.
+   * the caller to fill — and frees the old: a recut, a resample, a quarter turn, a crop undone. With
+   * `spares`, the new one is taken from them and the old given back: a mask moved at every move of
+   * a drag (`shiftMask`) swaps two textures, rather than making one a move.
    */
   protected retexture(
     key: string,
     surface: LayerSurface,
     size: Size,
     carry?: (carried: Sprite) => void,
+    spares?: TextureSpares,
   ): void {
     const renderer = this.app?.renderer
     if (!renderer) return
     this.abandonStroke()
-    const texture = textureLike(surface.texture, size)
-    if (carry) pour(renderer, surface.texture, texture, carry)
+    const old = surface.texture
+    const texture = spares?.take(size, formatOf(old)) ?? textureLike(old, size)
+    if (carry) pour(renderer, old, texture, carry)
     surface.sprite.texture = texture
-    surface.texture.destroy(true)
+    if (spares) spares.give(old)
+    else old.destroy(true)
     surface.texture = texture
     this.wrote(key)
   }
