@@ -773,8 +773,8 @@ la surface, ni celui qui est devant la touche sur la direction du trait, à 30°
 derrière reste permis — il est sur ce que le trait a déjà corrigé, et près d'un bord c'est souvent
 le seul propre. Le choix tient pour le trait : noté à l'appui, de nouveau à la deuxième touche, qui
 connaît la direction, puis seulement quand les morceaux permis changent — le long d'un bord, quand
-leurs anneaux entrent sur l'image (`Heal.aim`, `scoredFor`) ; la première touche reprise à la
-fin du trait suit la même règle. Un morceau repris à chaque touche laissait un arc pâle là où
+leurs anneaux entrent sur l'image (`Heal.drawHealed`, `scoredFor`) ; la première touche reprise
+à la fin du trait suit la même règle. Un morceau repris à chaque touche laissait un arc pâle là où
 chaque touche rencontrait la précédente. Une seconde passe (`PLACING`) copie, texel pour texel, la
 boîte de l'anneau de la surface et pose à côté, à droite, le morceau le moins noté, comme s'il
 était à la place de la touche : la réparation l'y lit comme le correcteur lit sa source
@@ -1366,16 +1366,19 @@ de sa boîte, la même règle qu'une forme faite d'un tracé, `pathBox`, et fait
 la place du calque : une forme simple devient une forme de tracé). Sous un masque lié, placé par
 cette même place, le coin ne recule que vers l'extérieur, d'un nombre entier de pixels, et le
 moteur décale les pixels du masque d'autant dans l'autre sens (`MaskShiftPort`, `maskShifter`,
-`CanvasMasks.shiftMask`), dans le même pas que le contour : chaque application le décale de ce
-dont la place a bougé depuis l'état reçu, le masque d'avant gardé la première fois au nom de
-l'entrée (`keepSurfaces` ; un `gesture` par glissement, dont l'entrée fusionnée possède la
-copie) ; l'annulation le reverse tel quel, pixels poussés au-delà du bord opposé compris, et le
-rétablissement le décale de nouveau. Des pixels sauvegardés encore en décodage, le décalage
-attend qu'ils arrivent (`pixelsLanded`) ; pendant un glissement, le masque passe d'une texture à
-une texture de réserve, lâchée avec la main (`shiftSpares`). La bande qui entre est blanche,
-comme naît un masque ; un coin rentré pousserait hors de la surface les pixels du masque sous la
-forme, et un coin fractionnaire les rééchantillonnerait tous. Elle garde les points sélectionnés
-(`penPicked`, avec le nombre de points de chaque sous-tracé : un tracé changé sous eux par une annulation n'en a plus) ; Suppr les supprime
+`CanvasMasks.shiftMask`), dans le même pas que le contour : chaque application et chaque retour
+le posent à l'écart dont la place a bougé depuis que le geste l'a trouvé (`maskOffsetOf`), depuis
+la copie que l'entrée en garde, prise au premier décalage (`keepInStep`, au nom de l'entrée ; un
+`gesture` par glissement, dont l'entrée fusionnée possède la copie) : l'annulation la repose telle
+quelle, pixels poussés au-delà du bord opposé compris, sans texture de plus par mouvement. Copie
+perdue au-delà du budget de la carte, le masque est décalé depuis là où il est, jamais gardé de
+nouveau une fois décalé ; l'historique ne peut le dire sans empêcher les pas d'un glissement de
+fusionner. Ce qu'on demande à un masque dont les pixels ne sont pas arrivés — son remplissage, son
+décalage — attend qu'ils arrivent et que la scène soit réconciliée, dans l'ordre demandé
+(`afterPixels`). La bande qui entre est blanche, comme naît un masque ; un coin rentré pousserait
+hors de la surface les pixels du masque sous la forme, et un coin fractionnaire les
+rééchantillonnerait tous. Elle garde les points sélectionnés (`penPicked`, avec le nombre de points
+de chaque sous-tracé : un tracé changé sous eux par une annulation n'en a plus) ; Suppr les supprime
 (`deletionOf` dans `imageKeys.ts`, `image.removeAnchors`, `withoutAnchors`), ⌘ les déplace
 (`image.moveAnchors`, `movedAnchors`). Échap termine le sous-tracé en cours à son tour
 (`image.endSubpath`, `endPenPath`), après un filtre en attente et avant le recadrage et la

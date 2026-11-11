@@ -1,4 +1,4 @@
-import { type Container, FillGradient, Graphics, Sprite } from 'pixi.js'
+import { type Container, FillGradient, Graphics, Sprite, type Texture } from 'pixi.js'
 import { newId } from '@/helpers/ids'
 import {
   blendOf,
@@ -102,6 +102,43 @@ export abstract class CanvasStructure extends CanvasPicking {
     owner: string,
     departing: readonly string[] = [],
   ): string | null {
+    if (!this.app?.renderer) return null
+    // Kept outside any step, it is a step of its own.
+    const release = this.holdStep()
+    try {
+      return this.keepInStep(layerIds, owner, departing)
+    } finally {
+      release()
+    }
+  }
+
+  /**
+   * Lets go of what the history entries `ids` hold on the GPU — a structural edit's kept surfaces,
+   * a stroke's tiles: they left the history without being undone (Discard History, the step limit,
+   * a step forgotten) and nothing will pour them back. What they asked of pixels not in yet is
+   * still done, as the steps stand, but keeps nothing for them (`afterPixels`).
+   */
+  releaseSteps(ids: readonly string[]): void {
+    const leaving = new Set(ids)
+    for (const [token, kept] of this.keeps) if (leaving.has(kept.owner)) this.dropKeep(token, kept)
+    this.patches?.release(patchId => leaving.has(paintPixelsId(patchId)))
+    for (const waiting of this.awaitingPixels.values())
+      for (const asked of waiting)
+        if (asked.owner !== null && leaving.has(asked.owner)) asked.owner = null
+  }
+
+  /**
+   * The copies of `keepSurfaces`, kept with the step under way — none open, with the last one:
+   * spared with what that step kept, never a step of its own, which would stop sparing it. What a
+   * step asked for and runs later — once its pixels land, the stage reconciled — keeps so
+   * (`shiftMask`): starting a step there, it let the newest step's copies go past the budget, a
+   * crop's, which its ⌘Z then could not pour back.
+   */
+  protected keepInStep(
+    layerIds: readonly string[] | null,
+    owner: string,
+    departing: readonly string[] = [],
+  ): string | null {
     const renderer = this.app?.renderer
     if (!renderer) return null
     const copies: Kept['copies'] = new Map()
@@ -121,22 +158,17 @@ export abstract class CanvasStructure extends CanvasPicking {
       surfaces: new Map(),
       order: stepOrder(),
     })
-    // Kept outside any step, it is a step of its own.
-    const release = this.holdStep()
     this.taking.add(token)
-    release()
+    // Weighed as the step ends; none open, at once.
+    if (this.stepsOpen === 0) this.weigh()
     return token
   }
 
-  /**
-   * Lets go of what the history entries `ids` hold on the GPU — a structural edit's kept surfaces,
-   * a stroke's tiles: they left the history without being undone (Discard History, the step limit,
-   * a step forgotten) and nothing will pour them back.
-   */
-  releaseSteps(ids: readonly string[]): void {
-    const leaving = new Set(ids)
-    for (const [token, kept] of this.keeps) if (leaving.has(kept.owner)) this.dropKeep(token, kept)
-    this.patches?.release(patchId => leaving.has(paintPixelsId(patchId)))
+  /** The copy of surface `key` the history entry `owner` keeps, while it is held (`keepInStep`). */
+  protected keptBy(owner: string, key: string): Texture | null {
+    for (const kept of this.keeps.values())
+      if (kept.owner === owner) return kept.copies.get(key)?.picture ?? null
+    return null
   }
 
   /** Whether the surfaces kept under `token` are still there to pour back (`restoreSurfaces`). */
