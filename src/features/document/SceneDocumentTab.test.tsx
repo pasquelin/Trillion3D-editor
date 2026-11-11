@@ -71,6 +71,18 @@ describe('the tab of a file opened as a level document', () => {
   })
 })
 
+describe('a tab opened on a file refused before it came', () => {
+  // An agent's open failed with no tab; the file was fixed without a word since.
+  it('reads it once more, and shows it fixed', async () => {
+    await fs.write(HERO, '{ not json')
+    await pawnScenes.open(HERO).catch(() => undefined)
+    await fs.write(HERO, hero('Hero'))
+    render(<SceneDocumentTab scene={pawnScenes} path={HERO} />)
+
+    await waitFor(() => screen.getByTestId('view'))
+  })
+})
+
 describe('the panels beside its tab', () => {
   // Refused from the first: the Details say what its tab says, not that it is still read.
   it('say its file could not be opened, as its tab does', async () => {

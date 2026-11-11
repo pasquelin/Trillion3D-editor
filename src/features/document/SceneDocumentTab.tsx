@@ -3,7 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/EmptyState'
 import { KIND_ICON } from '@/features/content/kindStyle'
 import { SceneView } from '@/features/viewport/LevelDocument'
-import { useSceneOpening, type SceneDocument, type SceneOpening } from './sceneDocument'
+import {
+  sceneFailed,
+  useSceneOpening,
+  type SceneDocument,
+  type SceneOpening,
+} from './sceneDocument'
 
 /** What the tab and the panels beside it say while its file is read, and once it could not be. */
 const SCENE_DOCUMENT_SAID = {
@@ -46,6 +51,11 @@ export function SceneDocumentTab({
   useEffect(() => {
     if (opening === 'reading') void scene.open(path).catch(() => undefined)
   }, [scene, path, opening])
+  // Refused before its tab came (an agent's open): asked once more as the tab comes, its file
+  // perhaps fixed since without a word.
+  useEffect(() => {
+    if (sceneFailed(key)) void scene.open(path).catch(() => undefined)
+  }, [scene, path, key])
 
   if (opening === 'open')
     return overlay === undefined ? (

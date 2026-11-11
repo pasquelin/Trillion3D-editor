@@ -1,4 +1,3 @@
-import type { EffectPass } from 'trillion3d'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createActor } from '@/model/factory'
 import { LightType, MATERIAL_KINDS } from '@/model/level'
@@ -127,6 +126,22 @@ describe('the fields a fresh actor writes', () => {
     expect(warn.mock.calls.join(' ')).toMatch(/physics: /)
   })
 
+  // A build and an edit end alike: the actor's own value under a refused field, else the engine's.
+  it('gives a refused light field the same value on a build as on an edit', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const lamp = createActor('light', { light: 'rectArea' })
+    const engineDefault = testEngine.light.rectArea().width
+    const wide = { ...lamp, engine: { light: { width: 2, intensity: 'bright' } } }
+    const wrong = { ...lamp, engine: { light: { width: -1, intensity: 'bright' } } }
+    const built = buildActor(testEngine, wrong, NO_ASSETS, { editor: true })
+    const edited = buildActor(testEngine, wide, NO_ASSETS, { editor: true })
+    applyValues(edited, wrong, null)
+    for (const object of [built, edited]) {
+      expect(Reflect.get(object, 'width')).toBe(engineDefault)
+      expect(Reflect.get(object, 'intensity')).toBe(lamp.kind === 'light' ? lamp.intensity : 0)
+    }
+  })
+
   it('says the fields an older file left in a class its kind holds none of', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const lamp = { ...createActor('light', { light: 'point' }), engine: { object: { a: 1 } } }
@@ -192,12 +207,12 @@ describe('the lighting channels', () => {
 })
 
 describe('the fields of an effect pass', () => {
-  it('refuse a member that is a method, and write the others', () => {
-    const dispose = () => undefined
-    const pass = { strength: 1, dispose }
-    // `as`: a stand-in holding a field and a method, as a pass does.
-    const refused = writePassFields(pass as unknown as EffectPass, { strength: 2, dispose: 1 })
-    expect(refused).toEqual(['dispose: not a field of this effect pass'])
-    expect(pass).toEqual({ strength: 2, dispose })
+  it('are its parameters alone: never its own state or its methods', () => {
+    const bloom = testEngine.effect.bloom()
+    const refused = writePassFields(bloom, { intensity: 2, kind: 'depthOfField', changed: 1 })
+    expect(refused.map(reason => reason.slice(0, reason.indexOf(':')))).toEqual(['kind', 'changed'])
+    expect(bloom.intensity).toBe(2)
+    expect(bloom.kind).toBe('bloom')
+    expect(typeof Reflect.get(bloom, 'changed')).toBe('function')
   })
 })
