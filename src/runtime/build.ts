@@ -1,5 +1,5 @@
 import type { Light, LoadedModel, Material, Mesh, Object3D, Texture } from 'trillion3d'
-import { loadedEngine, type Engine } from '@/engine/loadEngine'
+import type { Engine } from '@/engine/loadEngine'
 import type { EngineValues } from '@/engine/engineSettings'
 import type { Actor, ActorOf, Transform } from '@/model/level'
 import { cameraBody } from '@/engine/cameraBody'
@@ -12,6 +12,8 @@ import {
   applyLightFields,
   applyMaterialFields,
   checkedParameters,
+  fieldOf,
+  madeAfresh,
   warnRefused,
   writeObjectFields,
 } from './objectFields'
@@ -244,27 +246,37 @@ export function buildActor(
 }
 
 /**
- * What the engine refuses of `written`, `actor`'s engine fields of `target`, written as a build
- * writes them on an object of its kind made afresh: how an edit is checked before it is kept (the
- * schema carries no bounds). A body and wheels are checked by their own rules.
+ * What the engine refuses of `written`, `actor`'s engine fields of `target`: the actor's fields
+ * with `written` over them, written as a build writes them on an object of its kind made afresh —
+ * a pair reads its other half, a stored one too. How an edit is checked before it is kept (the
+ * schema carries no bounds); only its own fields are said, a refusal an older file left stopping no
+ * edit. A body and wheels are checked by their own rules.
  */
 export function refusedEdit(actor: Actor, target: EngineTarget, written: EngineValues): string[] {
-  const engine = loadedEngine()
+  const refused = triedAsBuilt(actor, target, { ...actor.engine?.[target], ...written })
+  return refused.filter(reason => Object.hasOwn(written, fieldOf(reason)))
+}
+
+/** `fields`, `actor`'s engine fields of `target`, written as its build writes them on an object of
+ *  its kind made afresh: what the engine refuses. */
+function triedAsBuilt(actor: Actor, target: EngineTarget, fields: EngineValues): string[] {
   if (target === 'light' && actor.kind === 'light')
-    return applyLightFields(lightOf(engine, actor), actor.light, written, lightParameters(actor))
+    return writeLight(madeAfresh('light', actor.light), actor, fields)
   if (actor.kind !== 'mesh') return []
-  if (target === 'object')
-    return writeObjectFields(
-      engine.object.mesh(engine.geometry.box(1, 1, 1), engine.material.meshBasic({})),
-      written,
-    )
+  if (target === 'object') return writeObjectFields(madeAfresh('object'), fields)
   if (target !== 'material') return []
-  const { member, parameters } = materialRecipe(
-    actor.material,
-    actor.shape === 'plane',
-    actor.engine?.material,
-  )
-  return applyMaterialFields(engine.material[member]({}), written, parameters)
+  const { member, parameters } = materialRecipe(actor.material, actor.shape === 'plane', fields)
+  return applyMaterialFields(madeAfresh('material', member), fields, parameters)
+}
+
+/**
+ * Writes a light actor's values on `light` — those its type takes, its engine fields `fields` over
+ * them —, a field left null, or refused, keeping the actor's own value under it. What the engine
+ * refused.
+ */
+function writeLight(light: Light, actor: ActorOf<'light'>, fields: EngineValues = {}): string[] {
+  const own = lightParameters(actor)
+  return applyLightFields(light, actor.light, { ...own, ...withoutNulls(fields) }, own)
 }
 
 /**
@@ -276,13 +288,9 @@ function writeOverrides(object: Object3D, actor: Actor): void {
   const refused = fieldsOutOfKind(actor.kind, actor.engine).map(
     ({ target, field }) => `${field}: a ${actor.kind} holds no engine ${target} fields`,
   )
-  if (actor.kind === 'light') {
-    // A field left null, or refused, keeps the actor's own value under it.
-    const own = lightParameters(actor)
-    const values = { ...own, ...withoutNulls(actor.engine?.light ?? {}) }
-    // `as`: what `lightOf` built for this light actor.
-    refused.push(...applyLightFields(object as Light, actor.light, values, own))
-  }
+  // `as`: what `lightOf` built for this light actor.
+  if (actor.kind === 'light')
+    refused.push(...writeLight(object as Light, actor, actor.engine?.light))
   // `as`: what `buildBody` built for this mesh actor.
   if (actor.kind === 'mesh')
     refused.push(...writeObjectFields(object as Mesh, actor.engine?.object))
