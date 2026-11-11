@@ -39,7 +39,8 @@ export function OutlinerActions() {
         disabled={!open}
         onClick={() => void newFolder()}
       />
-      <PanelFoldButton panel="scene" />
+      {/* No scene, no tree: greyed, saying why, as on a tree with nothing to fold. */}
+      <PanelFoldButton panel="scene" refusal={open ? undefined : t('common.needs.openScene')} />
     </>
   )
 }

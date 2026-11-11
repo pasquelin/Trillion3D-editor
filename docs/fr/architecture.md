@@ -327,7 +327,7 @@ de même, lu sur sa pile avant qu'un calque soit décompressé ; réduit, il s'o
 qu'il montre, le `.ora` laissé tel quel, puisque rien n'est écrit à côté de l'original. Un
 fichier réécrit du dehors au-delà de la limite est relu réduit,
 non enregistré, et le journal le dit (`rereadPicture`). Une image de modèle glTF suit le même
-chemin ; sa taille est un fait de `listModelImages` et d'`ImageFacts`, montré avant de l'ouvrir.
+chemin ; sa taille est un fait de `listModelImages` (`imageEntry`), montré avant de l'ouvrir.
 Un calque né d'une source (Placer, le résultat d'un modèle, un calque dont les pixels enregistrés
 ne se décodent pas) la décode de la seule lecture de son fichier, déjà réduite si elle est plus
 grande — un GIF ou un AVIF, dont l'en-tête ne dit pas la taille, réduit une fois décodé
