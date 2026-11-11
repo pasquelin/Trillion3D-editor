@@ -774,7 +774,8 @@ function halfTable(): Float32Array {
 const word = new DataView(new ArrayBuffer(4))
 
 /**
- * The half float nearest `value`, as its sixteen bits, ties to even — the inverse of `halfTable`
+ * The half float nearest `value` taken as a float32 (every sample written is one), as its
+ * sixteen bits, ties to even — the inverse of `halfTable`
  * for every value a half holds, so half floats read then written come back bit for bit. Past the
  * largest half (65504) is infinity, as a GPU writes it; a NaN stays one.
  */
