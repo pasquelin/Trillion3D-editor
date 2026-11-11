@@ -305,14 +305,15 @@ describe('the fields of an effect pass', () => {
   it('says what each field it wrote held before, none it refused or left', () => {
     const outline = testEngine.effect.outline()
     const thickness = outline.thickness
+    const color = fieldsByName().get(outline, 'color')
     const { before } = writePassFields(outline, {
       color: [1, 0, 0],
       thickness: thickness + 1,
       nothing: 1,
-      width: null,
     })
-    expect(Object.keys(before).sort()).toEqual(['color', 'thickness'])
-    expect(before.thickness).toBe(thickness)
-    expect(Array.isArray(before.color)).toBe(true)
+    expect(before).toEqual({ color, thickness })
+    const bloom = testEngine.effect.bloom()
+    const left = writePassFields(bloom, { intensity: null, threshold: bloom.threshold })
+    expect(Object.keys(left.before)).toEqual(['threshold'])
   })
 })
