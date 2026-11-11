@@ -18,23 +18,34 @@ export function targetsOfKind(kind: Actor['kind']): EngineTarget[] {
 }
 
 /**
- * Why the actor `name`, of `kind`, cannot take `engine`, a change of its engine fields: it gives a
- * value to a class the kind holds none of. Null when it can; a class taken away whole (null) is
- * taken from any kind, as what an older file left there.
+ * The fields `engine` gives a value in a class an actor of `kind` holds none of, each with its
+ * class: none where a class is taken away whole (null), as from what an older file left there.
  */
-export function engineFieldsRefused(
-  name: string,
+export function fieldsOutOfKind(
   kind: Actor['kind'],
   engine: unknown,
-): string | null {
-  if (!isPlainRecord(engine)) return null
+): { target: string; field: string }[] {
+  if (!isPlainRecord(engine)) return []
   const taken = targetsOfKind(kind)
-  for (const [target, fields] of Object.entries(engine)) {
-    const sets = isPlainRecord(fields) && Object.values(fields).some(value => value !== null)
-    if (sets && !taken.some(one => one === target))
-      return `${name} is a ${kind}, which takes ${taken.join(', ') || 'no'} engine fields, not ${target}`
-  }
-  return null
+  return Object.entries(engine).flatMap(([target, fields]) =>
+    isPlainRecord(fields) && !taken.some(one => one === target)
+      ? Object.keys(fields)
+          .filter(field => fields[field] !== null)
+          .map(field => ({ target, field }))
+      : [],
+  )
+}
+
+/** Why `actor` cannot take `engine`, a change of its engine fields (`fieldsOutOfKind`); null
+ *  when it can. */
+export function engineFieldsRefused(
+  actor: Pick<Actor, 'name' | 'kind'>,
+  engine: unknown,
+): string | null {
+  const [first] = fieldsOutOfKind(actor.kind, engine)
+  if (!first) return null
+  const taken = targetsOfKind(actor.kind).join(', ') || 'no'
+  return `${actor.name} is a ${actor.kind}, which takes ${taken} engine fields, not ${first.target}`
 }
 
 /** Channel 0 alone: the engine's default, so that every light lights every object. */
@@ -48,7 +59,7 @@ export const DEFAULT_LIGHTING_CHANNELS: Record<string, boolean> = {
 export const LIGHTING_CHANNELS = Object.keys(DEFAULT_LIGHTING_CHANNELS)
 
 /** An object's or a light's lighting channels, as the engine takes them. */
-export type LightingChannels = { channel0: boolean; channel1: boolean; channel2: boolean }
+type LightingChannels = { channel0: boolean; channel1: boolean; channel2: boolean }
 
 /** The lighting channels as the engine takes them, `{ channel0, channel1, channel2 }` each true or
  *  false; null for anything else. */

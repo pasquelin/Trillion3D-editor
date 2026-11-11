@@ -41,7 +41,7 @@ export function writeObjectFields(
 }
 
 /** Whether `value` is an engine `Color`, which a field holds and is set in place. */
-export const isColor = (value: unknown): value is Color =>
+const isColor = (value: unknown): value is Color =>
   value instanceof Object && 'isColor' in value && value.isColor === true
 
 /**
@@ -65,6 +65,26 @@ export function writePassFields(pass: EffectPass, values: Record<string, JsonVal
     else writeOrNote(() => (record[field] = value), field, refused)
   }
   return refused
+}
+
+/** A pass's own values of the fields `fields` names: what `writePassFields` writes back, a colour
+ *  as its linear channels. */
+export function passValues(
+  pass: EffectPass,
+  fields: Record<string, unknown>,
+): Record<string, JsonValue> {
+  const values: Record<string, JsonValue> = {}
+  for (const field of Object.keys(fields)) {
+    const before: unknown = Reflect.get(pass, field)
+    if (isColor(before)) values[field] = before.toArray()
+    else if (
+      typeof before === 'number' ||
+      typeof before === 'string' ||
+      typeof before === 'boolean'
+    )
+      values[field] = before
+  }
+  return values
 }
 
 /** The fields each engine object's last write refused (`warnRefused`); let go with the object. */

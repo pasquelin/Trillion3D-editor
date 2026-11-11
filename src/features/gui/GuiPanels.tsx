@@ -1,6 +1,3 @@
-import { useTranslation } from 'react-i18next'
-import { EmptyState } from '@/components/EmptyState'
-import { KIND_ICON } from '@/features/content/kindStyle'
 import { Details } from '@/features/details/Details'
 import { DetailsSearchFrame } from '@/features/details/DetailsSearchFrame'
 import { FoliageDetails, useFoliageDetails } from '@/features/foliage/FoliageDetails'
@@ -25,10 +22,9 @@ import { useFrontPicture } from '@/features/image/components/frontPicture'
 import { Outliner } from '@/features/outliner/Outliner'
 import { OutlinerActions } from '@/features/outliner/OutlinerActions'
 import { useEditorStore } from '@/stores/editor'
-import { documentIn, useLevelStore } from '@/stores/level'
 import { MotionDetails } from '@/features/character/components/MotionDetails'
-import { SCENE_DOCUMENT_SAID } from '@/features/document/SceneDocumentTab'
-import type { SceneDocument } from '@/features/document/sceneDocument'
+import { SceneNotOpen } from '@/features/document/SceneDocumentTab'
+import type { SceneDocument, SceneOpening } from '@/features/document/sceneDocument'
 import { modelScenes } from '@/features/model/modelScene'
 import { pawnScenes } from '@/features/pawn/pawnScene'
 import { GuiDetails } from './GuiDetails'
@@ -43,8 +39,8 @@ const SCENES = { model: modelScenes, pawn: pawnScenes } satisfies Record<
 const isSceneKind = (kind: DocumentKind | undefined): kind is SceneDocument['kind'] =>
   kind !== undefined && kind in SCENES
 
-/** A scene's tab in front whose file is not open: read still, or refused (`failed`). */
-type SceneWaiting = { kind: SceneDocument['kind']; failed: boolean }
+/** A scene's tab in front whose file is not open: read still, or refused. */
+type SceneWaiting = { kind: SceneDocument['kind']; opening: Exclude<SceneOpening, 'open'> }
 
 /** The tab in front whose file opens as a scene not open yet, so the panels show nothing of the
  *  scene behind it; null otherwise. */
@@ -55,14 +51,11 @@ function useSceneWaiting(): SceneWaiting | null {
   )
   const parts = documentIdParts(front)
   const kind = parts?.kind
+  const sceneKind = isSceneKind(kind) ? kind : null
   const path = parts?.path ?? null
-  // The hooks run on every render: with no scene's tab, a model's on no file.
-  const scene = SCENES[isSceneKind(kind) ? kind : 'model']
-  const failed = scene.useFailed(path ?? '')
-  const open = useLevelStore(
-    state => path !== null && documentIn(state, scene.keyOf(path)) !== null,
-  )
-  return isSceneKind(kind) && path !== null && !open ? { kind, failed } : null
+  // A hook runs on every render: with no scene's tab, a model's on no file.
+  const opening = SCENES[sceneKind ?? 'model'].useOpening(path ?? '')
+  return sceneKind && path !== null && opening !== 'open' ? { kind: sceneKind, opening } : null
 }
 
 /**
@@ -84,7 +77,6 @@ export function OutlinerPanelActions() {
 }
 
 export function DetailsPanel() {
-  const { t } = useTranslation()
   const gui = useFrontPath('gui')
   // A material's tab in front: its properties, parameters and picked node.
   const material = useFrontPath('material')
@@ -98,7 +90,7 @@ export function DetailsPanel() {
   const dataTable = useFrontPath('dataTable')
   // A model or a pawn not open — read still, or refused — has no details of its own, and shows
   // no one else's.
-  const reading = useSceneWaiting()
+  const waiting = useSceneWaiting()
   const model = useFrontPath('model')
   const animating = useEditorStore(state => state.mode === 'animation')
   // A picture's tab in front: the picture, then its armed layer.
@@ -117,15 +109,7 @@ export function DetailsPanel() {
   // whose rest pose is the Skeleton mode's to edit.
   if (animating && model)
     return <Details alone above={<MotionDetails key={model} path={model} />} />
-  if (reading !== null) {
-    const said = SCENE_DOCUMENT_SAID[reading.kind]
-    return (
-      <EmptyState
-        icon={KIND_ICON[reading.kind]}
-        message={t(reading.failed ? said.failed : said.reading)}
-      />
-    )
-  }
+  if (waiting !== null) return <SceneNotOpen kind={waiting.kind} opening={waiting.opening} />
   // The actor's and the scene's face wear the frame themselves: an actor offers favourites.
   const face = gui ? (
     <GuiDetails key={gui} documentId={gui} />

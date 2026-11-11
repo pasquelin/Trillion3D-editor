@@ -429,20 +429,18 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       const fields = schema.objects[CLASS_OF[target]]
       // Read once the schema is in: an edit is laid into what each actor holds as it lands.
       const level = useLevelStore.getState().level
-      const held = level && actorsById(level)
-      const missing = chosen.find(one => !held?.has(one))
-      if (!level || !held || missing) throw new Error(`No actor with id ${missing}`)
-      const writes = chosen.map((one): [string, z.infer<typeof Values>] => {
+      if (!level) throw new Error('No scene is open')
+      const held = actorsById(level)
+      const writes = chosen.map((one): [Actor, z.infer<typeof Values>] => {
         const actor = held.get(one)
-        return [one, patch && actor ? patchedEngineFields(actor, target, patch) : (values ?? {})]
-      })
-      // An actor of a kind that holds none of them is said first (`patchedActor` refuses it too):
-      // the checks below would speak of a body or wheels it never has.
-      for (const [one, written] of writes) {
-        const actor = held.get(one)
-        const refused = actor && engineFieldsRefused(actor.name, actor.kind, { [target]: written })
+        if (!actor) throw new Error(`No actor with id ${one}`)
+        const written = patch ? patchedEngineFields(actor, target, patch) : (values ?? {})
+        // An actor of a kind that holds none of them is said first (`patchedActor` refuses it
+        // too): the checks below would speak of a body or wheels it never has.
+        const refused = engineFieldsRefused(actor, { [target]: written })
         if (refused) throw new Error(refused)
-      }
+        return [actor, written]
+      })
       // Set whole, every actor is handed the same value: checked once, not once per actor.
       for (const written of new Set(writes.map(([, written]) => written))) {
         const unknown = Object.keys(written).filter(
@@ -461,15 +459,12 @@ export const ENGINE_ACTIONS: ActionDef[] = [
         checkChannels(written.lightingChannels)
       }
       if (target === 'vehicle')
-        for (const [one, written] of writes) {
-          const actor = held.get(one)
-          if (actor) checkVehicle(schema, actor, written)
-        }
+        for (const [actor, written] of writes) checkVehicle(schema, actor, written)
       inEditGesture(gesture, () =>
         editLevel(`engineFields:${chosen.join(',')}:${target}`, current =>
           patchActors(
             current,
-            writes.map(([one, written]) => [one, { engine: { [target]: written } }]),
+            writes.map(([actor, written]) => [actor.id, { engine: { [target]: written } }]),
           ),
         ),
       )
