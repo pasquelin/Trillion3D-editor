@@ -255,7 +255,8 @@ function writeOverrides(object: Object3D, actor: Actor): void {
     return said(applyLightFields(object as Light, actor.light, values))
   }
   const fields = actor.engine?.object
-  if (actor.kind === 'mesh' && isMesh(object)) return said(writeObjectFields(object, fields))
+  // `as`: what `buildBody` built for this mesh actor.
+  if (actor.kind === 'mesh') return said(writeObjectFields(object as Mesh, fields))
   const held = Object.keys(withoutNulls(fields ?? {}))
   said(held.map(name => `${name}: a ${actor.kind} holds no engine object fields`))
 }

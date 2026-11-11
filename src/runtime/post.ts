@@ -5,7 +5,7 @@ import type { JsonValue, PostSettings } from '@/model/level'
 import { writeOrNote } from '@shared/guards'
 import type { AssetSource } from './build'
 import { wearBlendable, type WornBlendable } from './materialFiles'
-import { writePassFields } from './objectFields'
+import { isColor, writePassFields } from './objectFields'
 
 /**
  * A level's `settings.post` on a world — its exposure, display curve, vignette and sharpening,
@@ -145,7 +145,13 @@ function ownValues(pass: object, fields: Record<string, unknown>): Record<string
   const values: Record<string, JsonValue> = {}
   for (const field of Object.keys(fields)) {
     const before: unknown = Reflect.get(pass, field)
-    if (typeof before === 'number' || typeof before === 'string' || typeof before === 'boolean')
+    // A colour as its linear channels, which `writePassFields` sets it back from.
+    if (isColor(before)) values[field] = before.toArray()
+    else if (
+      typeof before === 'number' ||
+      typeof before === 'string' ||
+      typeof before === 'boolean'
+    )
       values[field] = before
   }
   return values

@@ -16,7 +16,12 @@ import { CLASS_OF } from '@/features/details/engineCategories'
 import { settingFacts } from '@/features/settings/gates/settingFacts'
 import { actorsById } from '@/model/hierarchy'
 import { patchActors, updateSettings } from '@/model/edits'
-import { lightingChannelsOf, patchedEngineFields, type EngineTarget } from '@/model/engineFields'
+import {
+  engineFieldsRefused,
+  lightingChannelsOf,
+  patchedEngineFields,
+  type EngineTarget,
+} from '@/model/engineFields'
 import { JsonValue, type Actor, type EngineSettings } from '@/model/level'
 import { machineOf } from '@/model/machine'
 import { updateProject } from '@/project/projects'
@@ -431,6 +436,13 @@ export const ENGINE_ACTIONS: ActionDef[] = [
         const actor = held.get(one)
         return [one, patch && actor ? patchedEngineFields(actor, target, patch) : (values ?? {})]
       })
+      // An actor of a kind that holds none of them is said first (`patchedActor` refuses it too):
+      // the checks below would speak of a body or wheels it never has.
+      for (const [one, written] of writes) {
+        const actor = held.get(one)
+        const refused = actor && engineFieldsRefused(actor.name, actor.kind, { [target]: written })
+        if (refused) throw new Error(refused)
+      }
       // Set whole, every actor is handed the same value: checked once, not once per actor.
       for (const written of new Set(writes.map(([, written]) => written))) {
         const unknown = Object.keys(written).filter(

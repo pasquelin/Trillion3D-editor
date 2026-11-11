@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DetailsPanel } from '@/features/gui/GuiPanels'
 import { pawnScenes } from '@/features/pawn/pawnScene'
+import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { i18n } from '@/i18n/i18n'
 import { createActor } from '@/model/factory'
 import { pawnFileOf, pawnText } from '@/model/pawn'
@@ -66,5 +68,19 @@ describe('the tab of a file opened as a level document', () => {
     await fs.write(HERO, hero('Hero'))
     await pawnScenes.reread(HERO)
     await waitFor(() => screen.getByTestId('view'))
+  })
+})
+
+describe('the panels beside its tab', () => {
+  // Refused from the first: the Details say what its tab says, not that it is still read.
+  it('say its file could not be opened, as its tab does', async () => {
+    await fs.write(HERO, '{ not json')
+    useFrontDocument.setState({ id: documentId('pawn', HERO) })
+    await pawnScenes.open(HERO).catch(() => undefined)
+    render(<DetailsPanel />)
+
+    expect(await screen.findByText(i18n.t('documents.pawn.notOpened'))).toBeTruthy()
+    expect(screen.queryByText(i18n.t('documents.pawn.reading'))).toBeNull()
+    useFrontDocument.setState({ id: null })
   })
 })

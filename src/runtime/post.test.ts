@@ -139,3 +139,18 @@ describe("a level's post on the image", () => {
     dispose.mockRestore()
   })
 })
+
+describe('the fields a post writes on a pass', () => {
+  it('puts a colour back as it was once a post leaves it', () => {
+    const { world } = image()
+    const tint = testEngine.light.point().color
+    // `as`: a bloom holding a colour field, which the engine's has none of yet.
+    world.effects.add({ kind: 'bloom', tint } as unknown as EffectPass)
+    const post = createPost(testEngine, world)
+
+    expect(post.apply({ bloom: { tint: '#ff0000' } })).toEqual([])
+    expect([tint.r, tint.g, tint.b]).toEqual([1, 0, 0])
+    post.apply({})
+    expect([tint.r, tint.g, tint.b]).toEqual([1, 1, 1])
+  })
+})

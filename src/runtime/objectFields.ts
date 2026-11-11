@@ -41,7 +41,7 @@ export function writeObjectFields(
 }
 
 /** Whether `value` is an engine `Color`, which a field holds and is set in place. */
-const isColor = (value: unknown): value is Color =>
+export const isColor = (value: unknown): value is Color =>
   value instanceof Object && 'isColor' in value && value.isColor === true
 
 /**
