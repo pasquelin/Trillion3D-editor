@@ -1,6 +1,8 @@
+import '@/testing/engine-fixtures'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
+import type { EngineTarget } from '@/model/engineFields'
 import type { Actor } from '@/model/level'
 import { openLevel, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
@@ -12,11 +14,6 @@ import { ENGINE_ACTIONS } from './actions'
  * Several actors' engine fields edited at once: what the action does with them is what the Details
  * panel and an agent both get — a value set whole, or the keys named laid into each actor's own.
  */
-
-// The engine reads a collision to check its words; these suites check what is written.
-vi.mock('@/engine/loadEngine', () => ({
-  loadEngine: async () => ({ resolveCollision: () => ({}) }),
-}))
 
 const body = (id: string, physics: Actor['engine']): Actor => ({
   ...meshActor('box', id),
@@ -96,6 +93,20 @@ describe('engine fields edited on several actors at once', () => {
     expect(engineOf('a')?.physics?.shape).toEqual({ type: 'sphere', radius: 0.5 })
   })
 
+  // Stored, a word where the engine reads a structure would only be refused when the game starts.
+  it.each(['collision', 'shape'])('refuses a %s that is no object', async name => {
+    const refused = await runAction('engine.setActorFields', {
+      id: 'a',
+      target: 'physics',
+      values: { [name]: 'BlockAll' },
+    })
+    expect(refused.ok ? '' : refused.error).toMatch(new RegExp(`${name} is an object`))
+    expect(engineOf('a')?.physics?.collision).toEqual({
+      profile: 'BlockAll',
+      responses: { visibility: 'overlap' },
+    })
+  })
+
   it('sets a value whole on every actor, their other keys dropped', async () => {
     await runAction('engine.setActorFields', {
       ids: ['a', 'b'],
@@ -107,6 +118,36 @@ describe('engine fields edited on several actors at once', () => {
   })
 })
 
+describe('engine fields the engine refuses', () => {
+  // The schema carries no bounds: the engine's own check, on a light of its kind made afresh.
+  it('are never stored: a light area with no width', async () => {
+    const panel = { ...createActor('light', { light: 'rectArea' }), id: 'p' }
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [panel] })
+    const before = engineOf('p')
+    const refused = await runAction('engine.setActorFields', {
+      id: 'p',
+      target: 'light',
+      values: { width: -1 },
+    })
+    expect(refused.ok ? '' : refused.error).toMatch(/width/)
+    expect(engineOf('p')).toEqual(before)
+  })
+
+  // An older file's refused value is the build's to say: it stops no edit of another field.
+  it('stop no edit of another field of the actor', async () => {
+    const panel = { ...createActor('light', { light: 'rectArea' }), id: 'p' }
+    const left = { ...panel, engine: { light: { width: -1 } } }
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [left] })
+    const edited = await runAction('engine.setActorFields', {
+      id: 'p',
+      target: 'light',
+      patch: { height: 2 },
+    })
+    expect(edited.ok).toBe(true)
+    expect(engineOf('p')?.light?.height).toBe(2)
+  })
+})
+
 describe('engine fields on an actor of a kind that holds none', () => {
   const camera = (engine?: Actor['engine']): Actor => ({
     ...createActor('camera'),
@@ -114,14 +155,16 @@ describe('engine fields on an actor of a kind that holds none', () => {
     engine,
   })
 
-  it('refuses them, naming what each kind takes', async () => {
+  // Its kind said first: the checks of a body or wheels would speak of what it never has.
+  it.each<[EngineTarget, Record<string, unknown>]>([
+    ['object', { renderCustomDepth: true }],
+    ['vehicle', { mass: 900 }],
+  ])('refuses those of %s, naming what its kind takes', async (target, values) => {
     openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [camera()] })
-    const refused = await runAction('engine.setActorFields', {
-      id: 'c',
-      target: 'object',
-      values: { renderCustomDepth: true },
-    })
-    expect(refused.ok).toBe(false)
+    const refused = await runAction('engine.setActorFields', { id: 'c', target, values })
+    expect(refused.ok ? '' : refused.error).toMatch(
+      new RegExp(`a camera, which takes no engine fields, not ${target}`),
+    )
     expect(engineOf('c')).toBeUndefined()
   })
 

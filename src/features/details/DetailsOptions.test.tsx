@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
+import '@/testing/engine-fixtures'
 import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions } from '@/core/actions/registry'

@@ -168,7 +168,7 @@
     "ghostHint": "Yüzeyleri neredeyse burada, içerildeki eklemi görmek için",
     "skeleton": "Sadece iskelet",
     "skeletonHint": "Hiçbir yüzey yok: sadece kemikler kalır, hiçbir şeyi tahmin etmeden düzeltilecek",
-    "skeletonGap": "Henüz çizilmiyor: Trillion3D’de bir iskeletin kemiklerini gösteren bir yardımcı yok"
+    "skeletonGap": "Sahnede henüz çizilmiyor: bir model açın, İskelet modu kemiklerini gösterir"
   },
   "engineViews": {
     "title": "Motor görünümleri",

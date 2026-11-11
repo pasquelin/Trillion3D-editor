@@ -168,7 +168,7 @@
     "ghostHint": "Las superficies apenas presentes, para poder ver las articulaciones de dentro",
     "skeleton": "Solo el esqueleto",
     "skeletonHint": "Ninguna superficie: solo quedan los huesos, para corregirlos sin adivinar nada",
-    "skeletonGap": "Aún no se dibuja: Trillion3D no tiene ninguna ayuda que muestre los huesos de un esqueleto"
+    "skeletonGap": "Aún no se dibuja en la escena: abra un modelo, su modo Esqueleto muestra sus huesos"
   },
   "engineViews": {
     "title": "Vistas del motor",
