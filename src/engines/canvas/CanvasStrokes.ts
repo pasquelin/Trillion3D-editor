@@ -57,6 +57,7 @@ import { gaussianReach, tuneGaussian } from './gaussian'
 import { type Laid, type Reached, StrokeBuffer } from './strokeBuffer'
 import { CUT_TO_SOURCE, REPLACING } from './strokeBlends'
 import { CanvasSelectionDrawing } from './CanvasSelectionDrawing'
+import { drawAimed } from './unbind'
 
 /**
  * A stroke that lays what it piles up, one that reworks what lies under each dab, one that heals.
@@ -732,11 +733,12 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     } else frameTo(source.view, read)
 
     const corner = tipCorner(target, tip, point)
-    rework.weigh({ tip: tip.texture, corner, strength: settings.strength, read: old })
-    const wrote = this.layAt(target, read, sample)
-    // Drawn: a tip or a read let go while the pass still held it is one Pixi warns of.
-    rework.release()
-    return wrote
+    // Let go of once drawn: a tip or a read freed while a pass still holds it, Pixi warns of.
+    return drawAimed(
+      () => rework.weigh({ tip: tip.texture, corner, strength: settings.strength, read: old }),
+      () => this.layAt(target, read, sample),
+      rework.release,
+    )
   }
 
   /**
@@ -840,15 +842,18 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     const corner = tipCorner(target, tip, point)
     const dab = { tip: tip.texture, corner, centre, along: way.along, ahead: way.ahead }
     const readOf = { texture: reading.texture, view: reading.view, box: read }
-    heal.aim(renderer, { ...dab, read: readOf, source: sourced }, way.anew)
-
-    // The pass draws the dab's box alone, where it writes: what it reads around lies in `reading`.
-    frameTo(reading.view, { ...frame, x: frame.x - read.x, y: frame.y - read.y })
-    heal.sample.texture = reading.view
-    const wrote = this.layAt(target, frame, heal.sample)
-    // Drawn: a tip or a read let go while the pass still held it is one Pixi warns of.
-    heal.release()
-    return wrote
+    // Let go of once drawn: a tip or a read freed while a pass still holds it, Pixi warns of.
+    return drawAimed(
+      () => {
+        heal.aim(renderer, { ...dab, read: readOf, source: sourced }, way.anew)
+        // The pass draws the dab's box alone, where it writes: what it reads around lies in
+        // `reading`.
+        frameTo(reading.view, { ...frame, x: frame.x - read.x, y: frame.y - read.y })
+        heal.sample.texture = reading.view
+      },
+      () => this.layAt(target, frame, heal.sample),
+      heal.release,
+    )
   }
 
   /**

@@ -152,6 +152,42 @@ export function contourBounds(contours: readonly Contour[]): Rect | null {
   return left > right ? null : { x: left, y: top, width: right - left, height: bottom - top }
 }
 
+/**
+ * The box a path's curves fill — not its handles — read off each segment's ends and the points
+ * where it turns back along an axis: exact, and no polyline made for it, which a drag of the pen
+ * would make at every move. Null for none with an anchor.
+ */
+export function pathBounds(subpaths: readonly Subpath[]): Rect | null {
+  const points: Point[] = []
+  for (const subpath of subpaths) {
+    const first = subpath.anchors[0]
+    if (first) points.push(first)
+    for (const cubic of segmentsOf(subpath)) {
+      points.push(cubic[3])
+      if (isStraight(cubic)) continue
+      for (const t of [...turnsAlong(cubic, 'x'), ...turnsAlong(cubic, 'y')])
+        points.push(cubicAt(cubic, t))
+    }
+  }
+  return contourBounds([{ points, closed: false }])
+}
+
+/**
+ * Where a cubic turns back along `axis`, strictly between its ends: the roots in (0, 1) of its
+ * derivative there, `a t² + b t + c` once divided by 3.
+ */
+function turnsAlong([start, one, two, end]: Cubic, axis: 'x' | 'y'): number[] {
+  const a = -start[axis] + 3 * one[axis] - 3 * two[axis] + end[axis]
+  const b = 2 * (start[axis] - 2 * one[axis] + two[axis])
+  const c = one[axis] - start[axis]
+  const inside = (t: number): boolean => t > 0 && t < 1
+  if (Math.abs(a) < SAME) return Math.abs(b) < SAME ? [] : [-c / b].filter(inside)
+  const square = b * b - 4 * a * c
+  if (square < 0) return []
+  const root = Math.sqrt(square)
+  return [(-b + root) / (2 * a), (-b - root) / (2 * a)].filter(inside)
+}
+
 /** A path carried through a map of its space — a turn, a resample, a crop: every point mapped. */
 export function mapSubpaths(subpaths: readonly Subpath[], map: (point: Point) => Point): Subpath[] {
   const handle = (point: Point | null): Point | null => point && map(point)
@@ -294,9 +330,26 @@ export function withoutAnchor(subpaths: readonly Subpath[], at: number, index: n
 /** One anchor of a path: its subpath, and its place in it. */
 export type AnchorRef = { subpath: number; index: number }
 
-/** Whether `refs` names anchor `index` of subpath `subpath`. */
+/**
+ * Whether `refs` names anchor `index` of subpath `subpath`: one question — a walk of every anchor
+ * asks `refsBySubpath`.
+ */
 export const holdsRef = (refs: readonly AnchorRef[], subpath: number, index: number): boolean =>
   refs.some(ref => ref.subpath === subpath && ref.index === index)
+
+/**
+ * The places `refs` names in each subpath, by subpath: what a walk of every anchor asks of, one
+ * lookup an anchor rather than a walk of every ref — a path of thousands, all of them selected.
+ */
+export function refsBySubpath(refs: readonly AnchorRef[]): Map<number, Set<number>> {
+  const held = new Map<number, Set<number>>()
+  for (const { subpath, index } of refs) {
+    const places = held.get(subpath) ?? new Set<number>()
+    places.add(index)
+    held.set(subpath, places)
+  }
+  return held
+}
 
 /**
  * The anchors `refs` names taken out, their neighbours joined, as Delete takes the selected anchors
@@ -306,8 +359,11 @@ export function withoutAnchors(
   subpaths: readonly Subpath[],
   refs: readonly AnchorRef[],
 ): Subpath[] {
+  const named = refsBySubpath(refs)
   return subpaths.flatMap((subpath, at) => {
-    const anchors = subpath.anchors.filter((_, index) => !holdsRef(refs, at, index))
+    const places = named.get(at)
+    if (!places) return [subpath]
+    const anchors = subpath.anchors.filter((_, index) => !places.has(index))
     if (anchors.length === subpath.anchors.length) return [subpath]
     return anchors.length < 2 ? [] : [{ anchors, closed: subpath.closed }]
   })
@@ -320,16 +376,17 @@ export function movedAnchors(
   dx: number,
   dy: number,
 ): Subpath[] {
-  return subpaths.map((subpath, at) =>
-    refs.some(ref => ref.subpath === at)
-      ? {
-          ...subpath,
-          anchors: subpath.anchors.map((anchor, index) =>
-            holdsRef(refs, at, index) ? shifted(anchor, dx, dy) : anchor,
-          ),
-        }
-      : subpath,
-  )
+  const named = refsBySubpath(refs)
+  return subpaths.map((subpath, at) => {
+    const places = named.get(at)
+    if (!places) return subpath
+    return {
+      ...subpath,
+      anchors: subpath.anchors.map((anchor, index) =>
+        places.has(index) ? shifted(anchor, dx, dy) : anchor,
+      ),
+    }
+  })
 }
 
 /** Whether every one of `refs` names an anchor of `subpaths`. */

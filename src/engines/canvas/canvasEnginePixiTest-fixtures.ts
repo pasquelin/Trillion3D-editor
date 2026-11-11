@@ -331,6 +331,22 @@ const blendPassDoubles = Object.fromEntries(
 /** The blends Pixi lays the node a render is handed in: its own, `inherit` by default, or none. */
 const LAID_AS_NORMAL: ReadonlySet<string> = new Set(['normal', 'inherit'])
 
+/** The uniforms of a resource that is a uniform group; null for a texture's source. */
+const uniformsIn = (resource: unknown): Record<string, unknown> | null =>
+  isRecord(resource) && isRecord(resource.uniforms) ? resource.uniforms : null
+
+/**
+ * A group's uniforms as they stand, an array's values with them: a pass aimed again writes its
+ * arrays in place (`aimInk`), which a copy holding the same arrays would show for every draw.
+ */
+const uniformsNow = (uniforms: Record<string, unknown>): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(uniforms).map(([name, value]) => [
+      name,
+      Array.isArray(value) ? [...value] : value,
+    ]),
+  )
+
 /**
  * A mesh's shader as the pass drew with it: its uniforms and textures copied then, as the next pass
  * through the same mesh changes them.
@@ -338,11 +354,10 @@ const LAID_AS_NORMAL: ReadonlySet<string> = new Set(['normal', 'inherit'])
 function drawnWith(node: object): { fragment: string; resources: Record<string, unknown> } | null {
   if (!(node instanceof Mesh)) return null
   const resources = Object.fromEntries(
-    Object.entries(node.shader.resources).map(([name, value]) =>
-      isRecord(value) && isRecord(value.uniforms)
-        ? [name, { uniforms: { ...value.uniforms } }]
-        : [name, value],
-    ),
+    Object.entries(node.shader.resources).map(([name, value]) => {
+      const uniforms = uniformsIn(value)
+      return [name, uniforms ? { uniforms: uniformsNow(uniforms) } : value]
+    }),
   )
   return { fragment: node.shader.glProgram.fragment, resources }
 }
@@ -354,9 +369,10 @@ type Groups = Record<string, Record<string, unknown>>
 function groupsOf(filter: unknown): Groups {
   if (!isRecord(filter) || !isRecord(filter.resources)) return {}
   return Object.fromEntries(
-    Object.entries(filter.resources).flatMap(([name, group]) =>
-      isRecord(group) && isRecord(group.uniforms) ? [[name, { ...group.uniforms }]] : [],
-    ),
+    Object.entries(filter.resources).flatMap(([name, group]) => {
+      const uniforms = uniformsIn(group)
+      return uniforms ? [[name, uniformsNow(uniforms)]] : []
+    }),
   )
 }
 
@@ -384,17 +400,23 @@ export function boundAt(filter: { resources: Record<string, unknown> }): Record<
 }
 
 /**
- * Each pass hung in `node`'s tree, its resources noted as they stand (`boundAt`) — a case may hand
- * a render a node of its own, which holds neither.
+ * One walk of the tree a render is handed: each pass hung in it, its resources noted as they stand
+ * (`boundAt`), and the uniform groups of those hung on `node` and on its children (`hung`), in
+ * order — a case may hand a render a node of its own, which holds neither.
  */
-function noteBound(node: Placed): void {
+function passesIn(node: Placed, depth = 0): Groups[] {
   const filters: unknown = node.filters
   const children: unknown = node.children
+  const hung: Groups[] = []
   if (Array.isArray(filters))
-    for (const filter of filters)
+    for (const filter of filters) {
       if (isRecord(filter) && isRecord(filter.resources))
         boundAtDraw.set(filter, { ...filter.resources })
-  if (Array.isArray(children)) for (const child of children) noteBound(child)
+      if (depth < 2) hung.push(groupsOf(filter))
+    }
+  if (Array.isArray(children))
+    for (const child of children) hung.push(...passesIn(child, depth + 1))
+  return hung
 }
 
 /** The uniforms of `resources`' group `name`, as a pass ran with them — none when it has no such. */
@@ -402,8 +424,7 @@ export function uniformsOf(
   resources: Record<string, unknown>,
   name: string,
 ): Record<string, unknown> {
-  const group = resources[name]
-  return isRecord(group) && isRecord(group.uniforms) ? group.uniforms : {}
+  return uniformsIn(resources[name]) ?? {}
 }
 
 const pixiDouble = {
@@ -425,7 +446,7 @@ const pixiDouble = {
         const root = options?.container?.blendMode ?? 'normal'
         if (!LAID_AS_NORMAL.has(root)) throw new Error(`A render handed a node in ${root}`)
         const target = options?.target && targetOf(options.target)
-        if (options?.container) noteBound(options.container)
+        const hung = options?.container ? passesIn(options.container) : []
         gpu.drawing?.(target)
         if (options?.target && target !== undefined) {
           gpu.painted.push(target)
@@ -440,10 +461,7 @@ const pixiDouble = {
               drawn: children.map(drawnNow),
               clear: options.clear ?? false,
               shader: drawnWith(options.container),
-              // A case may hand a render a node of its own, which holds no filters.
-              hung: [options.container, ...children]
-                .flatMap((node): unknown[] => node.filters ?? [])
-                .map(groupsOf),
+              hung,
             })
           }
         } else gpu.screen.push('frame')

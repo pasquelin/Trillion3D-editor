@@ -174,6 +174,24 @@ describe('the blur brush', () => {
     })
   })
 
+  // Let go of in a `finally` (`drawAimed`): a throw on the way left them bound, and Pixi warned
+  // once they were freed.
+  it('lets go of its tip and its read when a dab’s draw throws', async () => {
+    const { engine } = await mounted(DEFAULT_CANVAS, 'move')
+    canvasGpu().drawing = target => {
+      if (target === 0) throw new Error('The context was lost')
+    }
+
+    expect(() => engine.retouchAlong([{ x: 100, y: 100 }], 'blur', DEFAULT_BRUSH, 0.5)).toThrow(
+      'The context was lost',
+    )
+
+    canvasGpu().drawing = null
+    const last = passesShown().at(-1)
+    expect(last && boundAt(last).uTip).not.toBe(WHITE_SOURCE)
+    expect([last?.resources.uTip, last?.resources.uOld]).toEqual([WHITE_SOURCE, WHITE_SOURCE])
+  })
+
   // The disc was drawn and softened again for every dab, and the alpha read back twice.
   it('draws its tip once a stroke, then two passes a dab: its read and its write', async () => {
     const { host } = await mounted(DEFAULT_CANVAS, 'blur')

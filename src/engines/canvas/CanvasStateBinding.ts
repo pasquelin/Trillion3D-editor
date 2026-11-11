@@ -28,6 +28,7 @@ import { DEFAULT_VIEW, type CanvasView, type Viewport } from './viewport'
 import type {
   CanvasEngineOptions,
   HeldPicture,
+  IncomingBytes,
   LayerSurface,
   MaskFill,
   PaintSurface,
@@ -46,7 +47,7 @@ import {
   type FloatRead,
   type ReadOptions,
 } from './readback'
-import { linearPass } from './inkFilter'
+import { linearPass, type InkPart } from './inkFilter'
 import type { RgbaImage } from '@shared/domain/png'
 import { isFloatFormat, surfaceFormatOf, type SurfaceFormat } from './surfaceFormat'
 import type { ViewTransform } from './viewTransform'
@@ -146,17 +147,13 @@ export abstract class CanvasStateBinding {
   protected readonly pendingPictures = new Map<string, HeldPicture>()
 
   /**
-   * Saved pixels waiting for the surface they belong to. The document layer writes the stack into
-   * the store, and the engine only hears about it a React commit later — so a picture read off the
-   * disk almost always arrives before the layer it fills.
+   * Saved pixels not in their surface yet, by surface: waiting for it — the document layer writes
+   * the stack into the store, and the engine only hears about it a React commit later, so a picture
+   * read off the disk almost always arrives before the layer it fills — or `loading`, on their way
+   * into it (`loadPixelsInto`), which is blank until they land. A duplicate made meanwhile decodes
+   * the same bytes itself (`copyInto`), and a read of the whole picture waits for them all.
    */
-  protected readonly pendingSnapshots = new Map<string, Uint8Array<ArrayBuffer>>()
-
-  /**
-   * Saved pixels on their way into the surface they belong to (`loadPixelsInto`): that surface is
-   * still blank, so a duplicate made meanwhile decodes these bytes itself (`copyInto`).
-   */
-  protected readonly decodingSnapshots = new Map<string, Uint8Array<ArrayBuffer>>()
+  protected readonly incomingBytes = new Map<string, IncomingBytes>()
 
   /** The disc a tip is drawn from (`tipFor`), softened by `softener` when the tip is soft. */
   protected readonly disc = new Graphics()
@@ -192,8 +189,11 @@ export abstract class CanvasStateBinding {
   /** What a picture of bytes is laid through on a float picture's light (`drawTexture`). */
   protected readonly linearizing = linearPass()
 
-  /** What lays a caption's or a shape's light on a float picture, one per part (`lightUp`). */
-  protected readonly inks: Filter[] = []
+  /**
+   * What lays a caption's or a shape's light on a float picture, one per part drawn in the same
+   * render — a caption's words or a shape's inside are its fill (`lightUp`).
+   */
+  protected inks: Partial<Record<InkPart, Filter>> = {}
 
   /** What `options` draws, read back straight through the engine's own pass (`straightPixels`). */
   protected readStraight(renderer: Renderer, options: ReadOptions): RgbaImage {
