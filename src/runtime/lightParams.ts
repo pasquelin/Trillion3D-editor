@@ -4,11 +4,13 @@ import { DEG } from '@shared/vec3'
 /** The ground a hemisphere light bounces up: a warm earth rather than the engine's black. */
 const HEMISPHERE_GROUND = '#3a3226'
 
-/** What a light actor sets on its engine light beside its colour: made with, then written in place. */
-function lightValues(actor: ActorOf<'light'>) {
+/** What the editor writes by name on a light actor's engine light, under its engine fields
+ *  (`writeOverrides`): what Details shows on a row nothing has set. */
+export function lightParameters(actor: ActorOf<'light'>) {
   const reaches = actor.light === 'point' || actor.light === 'spot' || actor.light === 'rectArea'
   const outer = actor.angle ?? 30
-  return {
+  const values = {
+    color: actor.color,
     intensity: actor.intensity,
     castShadow: actor.castShadow,
     ...(reaches ? { distance: actor.distance ?? 0 } : {}),
@@ -19,11 +21,5 @@ function lightValues(actor: ActorOf<'light'>) {
         }
       : {}),
   }
-}
-
-/** Everything the editor makes a light actor's engine light with, before its engine fields: what
- *  Details shows on a row nothing has set. */
-export function lightParameters(actor: ActorOf<'light'>) {
-  const values = { color: actor.color, ...lightValues(actor) }
   return actor.light === 'hemisphere' ? { ...values, groundColor: HEMISPHERE_GROUND } : values
 }

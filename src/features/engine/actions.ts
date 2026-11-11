@@ -12,18 +12,19 @@ import {
 import { mergedSettings, qualityState } from '@/engine/engineSettings'
 import { loadEngine, type Engine } from '@/engine/loadEngine'
 import { requireViewport, viewportUnavailable } from '@/engine/viewportRegistry'
-import { CLASS_OF, targetsOfKind } from '@/features/details/engineCategories'
+import { CLASS_OF } from '@/features/details/engineCategories'
 import { settingFacts } from '@/features/settings/gates/settingFacts'
 import { actorsById } from '@/model/hierarchy'
 import { patchActors, updateSettings } from '@/model/edits'
-import { patchedEngineFields, type EngineTarget } from '@/model/engineFields'
+import { engineFieldsRefused, patchedEngineFields, type EngineTarget } from '@/model/engineFields'
 import { JsonValue, type Actor, type EngineSettings } from '@/model/level'
-import { lightingChannelsOf } from '@/runtime/objectFields'
 import { machineOf } from '@/model/machine'
 import { updateProject } from '@/project/projects'
+import { refusedEdit } from '@/runtime/build'
 import { useEditorStore } from '@/stores/editor'
 import { editLevel, useLevelStore } from '@/stores/level'
 import { noProject, useProjectStore } from '@/stores/project'
+import { pickKeys, withoutNulls } from '@shared/collections'
 import { isPlainRecord, messageOf } from '@shared/guards'
 import { nextQuality, qualityProblems, ResolutionChange } from './quality'
 
@@ -80,12 +81,8 @@ async function writeSettings(
 }
 
 function clean(settings: EngineSettings): EngineSettings {
-  const values = Object.fromEntries(
-    Object.entries(settings.values ?? {}).filter(([, v]) => v !== null),
-  )
-  const physics = Object.fromEntries(
-    Object.entries(settings.physics ?? {}).filter(([, v]) => v !== null),
-  )
+  const values = withoutNulls(settings.values ?? {})
+  const physics = withoutNulls(settings.physics ?? {})
   return { ...settings, values, physics }
 }
 
@@ -115,12 +112,6 @@ function checkVehicle(schema: EngineSchema, actor: Actor, written: Record<string
     throw new Error(
       `A ${kind} reads no ${refused.map(field => `${field} (${known.ignored[field]})`).join(', ')}`,
     )
-}
-
-/** The lighting channels as the engine takes them: `{ channel0, channel1, channel2 }`. */
-function checkChannels(channels: JsonValue | undefined) {
-  if (channels !== undefined && channels !== null && !lightingChannelsOf(channels))
-    throw new Error('lightingChannels is { channel0, channel1, channel2 }, each true or false')
 }
 
 const positive = (value: unknown) => typeof value === 'number' && value > 0
@@ -154,8 +145,9 @@ const SHAPE_SIZES: Record<
  * through the engine's own `resolveCollision`: its profiles, channels and responses are the
  * engine's words, not a copy of them.
  */
-async function checkBody(
+function checkBody(
   schema: EngineSchema,
+  engine: Engine,
   { collision, shape, damping }: Record<string, JsonValue>,
 ) {
   if (damping !== undefined && damping !== null) {
@@ -169,8 +161,11 @@ async function checkBody(
     )
       throw new Error('damping is { linear?: number ≥ 0, angular?: number ≥ 0 }, per second')
   }
+  // Each a structure the engine reads whole: anything else would be stored, and refused at play.
+  for (const [name, value] of Object.entries({ collision, shape }))
+    if (value !== undefined && value !== null && !isPlainRecord(value))
+      throw new Error(`${name} is an object (engine.schema collision=true lists its words)`)
   if (isPlainRecord(collision)) {
-    const engine = await loadEngine()
     try {
       // The engine reads it and refuses any word it does not know: that is the check.
       engine.resolveCollision(collision as Parameters<Engine['resolveCollision']>[0], 'BlockAll')
@@ -425,25 +420,23 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       // A Details scrub stays one step of its gesture across the schema's read.
       const gesture = currentEditGesture()
       const schema = await loadEngineSchema()
+      // The values are tried by the engine, loaded before the level is read: nothing waits
+      // between reading what each actor holds and writing the edit into it.
+      const engine = await loadEngine()
       const fields = schema.objects[CLASS_OF[target]]
       // Read once the schema is in: an edit is laid into what each actor holds as it lands.
       const level = useLevelStore.getState().level
-      const held = level && actorsById(level)
-      const missing = chosen.find(one => !held?.has(one))
-      if (!level || !held || missing) throw new Error(`No actor with id ${missing}`)
-      // Held only by an actor of a kind that has them (`targetsOfKind`); taken away whole (null)
-      // from any: a patch lays its keys into a default structure, which would be a write.
-      const sets = Object.values(values ?? patch ?? {}).some(value => value !== null)
-      const other = chosen
-        .map(one => held.get(one))
-        .find(actor => actor && !targetsOfKind(actor.kind).includes(target))
-      if (sets && other)
-        throw new Error(
-          `${other.name} is a ${other.kind}, which takes ${targetsOfKind(other.kind).join(', ') || 'no'} engine fields, not ${target}: give each kind its own call`,
-        )
-      const writes = chosen.map((one): [string, z.infer<typeof Values>] => {
+      if (!level) throw new Error('No scene is open')
+      const held = actorsById(level)
+      const writes = chosen.map((one): [Actor, z.infer<typeof Values>] => {
         const actor = held.get(one)
-        return [one, patch && actor ? patchedEngineFields(actor, target, patch) : (values ?? {})]
+        if (!actor) throw new Error(`No actor with id ${one}`)
+        const written = patch ? patchedEngineFields(actor, target, patch) : (values ?? {})
+        // An actor of a kind that holds none of them is said first (`patchedActor` refuses it
+        // too): the checks below would speak of a body or wheels it never has.
+        const refused = engineFieldsRefused(actor, { [target]: written })
+        if (refused) throw new Error(refused)
+        return [actor, written]
       })
       // Set whole, every actor is handed the same value: checked once, not once per actor.
       for (const written of new Set(writes.map(([, written]) => written))) {
@@ -459,19 +452,22 @@ export const ENGINE_ACTIONS: ActionDef[] = [
           return problem ? [`${field} ${problem}`] : []
         })
         if (wrong.length) throw new Error(wrong.join('\n'))
-        if (target === 'physics') await checkBody(schema, written)
-        checkChannels(written.lightingChannels)
+        if (target === 'physics') checkBody(schema, engine, written)
       }
-      if (target === 'vehicle')
-        for (const [one, written] of writes) {
-          const actor = held.get(one)
-          if (actor) checkVehicle(schema, actor, written)
-        }
+      for (const [actor, written] of writes) {
+        // The schema carries no bounds: what the engine refuses is found by trying it, on an
+        // object of the actor's kind made afresh, and never stored. Only what the edit names: a
+        // refusal an older file left in the actor's other fields stops no edit of it.
+        const named = patch ? pickKeys(written, Object.keys(patch)) : written
+        const refused = refusedEdit(actor, target, named)
+        if (refused.length) throw new Error(`${actor.name}: ${refused.join('; ')}`)
+        if (target === 'vehicle') checkVehicle(schema, actor, written)
+      }
       inEditGesture(gesture, () =>
         editLevel(`engineFields:${chosen.join(',')}:${target}`, current =>
           patchActors(
             current,
-            writes.map(([one, written]) => [one, { engine: { [target]: written } }]),
+            writes.map(([actor, written]) => [actor.id, { engine: { [target]: written } }]),
           ),
         ),
       )

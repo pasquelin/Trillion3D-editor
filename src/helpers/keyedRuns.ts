@@ -1,5 +1,5 @@
 /** The keys with a task under way (`during`), and whether one has (`has`). */
-export type KeyedRuns = {
+type KeyedRuns = {
   has: (key: string) => boolean
   /** `task` run with `keys` — one, or several held together — counted under way until it ends. */
   during: <T>(keys: string | readonly string[], task: () => Promise<T>) => Promise<T>
