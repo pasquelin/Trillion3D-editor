@@ -266,18 +266,6 @@ l'éditeur compris ; l'historique est dans git.
   jusqu'à ce que l'ajout ait rejoint, comme `47396316b6` le fait pour un maillage.
 - **Statut** : en cours.
 
-## Champs par nom que `fields()` ne prend pas
-
-- **Constat** : `fields()` refuse les effets ajoutés à l'image (`Bloom`, `DepthOfField`) et ne
-  liste pas `lightingChannels` d'un maillage ou d'une lumière.
-- **En attendant** : `src/runtime/objectFields.ts` écrit les champs d'un effet (`writePassFields`,
-  pour `runtime/post.ts`, qui en garde les valeurs par `passValues` ; un champ est un membre à
-  mutateur, ou une couleur que l'effet tient, `isPassField`) et les canaux d'éclairage
-  (`writeChannels`), sans les vérifications de `fields()`.
-- **À ajouter au moteur** : les effets de post-process dans `fields()`, avec leurs bornes ; les
-  canaux d'éclairage d'un maillage et d'une lumière.
-- **Statut** : en cours.
-
 ## Réglages du monde par nom : aucun monde de test
 
 - **Constat** : `fields().settings` et `fields().physics` refusent tout monde que `createWorld` n'a

@@ -1,19 +1,10 @@
-import type { Color, ColorInput, EffectPass, Fields, Light, Material, Mesh } from 'trillion3d'
+import type { EffectPass, Fields, Light, Material, Mesh } from 'trillion3d'
 import { writeOrNote } from '@shared/guards'
 import { kept } from '@/helpers/format'
 import { fieldsByName, loadedEngine } from '@/engine/loadEngine'
 import type { EngineValues } from '@/engine/engineSettings'
-import { lightingChannelsOf } from '@/model/engineFields'
-import type { JsonValue, LightType } from '@/model/level'
+import { JsonValue, type LightType } from '@/model/level'
 import { drawableLightFields, drawableMaterialFields } from './drawableFields'
-
-/** Writes an object's or a light's lighting channels through their member: `fields()` lists no
- *  structure yet (`docs/fr/ecarts-moteur.md`). */
-function writeChannels(target: Light | Mesh, value: unknown): void {
-  const channels = lightingChannelsOf(value)
-  if (!channels) throw new TypeError('{ channel0, channel1, channel2 }, each true or false')
-  target.lightingChannels = channels
-}
 
 type Target = Material | Light | Mesh
 
@@ -62,10 +53,7 @@ function defaultOf(target: Target, name: string, byName: Fields): unknown {
   const family = familyOf(target)
   const kind = kindOf(target)
   const fresh = kept(pristine, `${family}:${kind}`, () => madeAfresh(family, kind, target))
-  // The channels read off their member, as they are written (`writeChannels`).
-  return name === 'lightingChannels' && !isMaterial(fresh)
-    ? { ...fresh.lightingChannels }
-    : byName.get(fresh, name)
+  return byName.get(fresh, name)
 }
 
 /**
@@ -99,10 +87,7 @@ export function writeObjectFields(
   const refused: string[] = []
   // Outside the notes: a page that writes before its engine loaded is a fault, not a refusal.
   const byName = fieldsByName()
-  const write = (name: string, value: unknown) => () =>
-    name === 'lightingChannels' && !isMaterial(target)
-      ? writeChannels(target, value)
-      : byName.set(target, name, value)
+  const write = (name: string, value: unknown) => () => byName.set(target, name, value)
   for (const [name, value] of Object.entries(values ?? {})) {
     if (value === null || writeOrNote(write(name, value), name, refused)) continue
     const below = under[name]
@@ -116,62 +101,38 @@ export function writeObjectFields(
   return refused
 }
 
-/** Whether `value` is an engine `Color`, which a field holds and is set in place. */
-const isColor = (value: unknown): value is Color =>
-  value instanceof Object && 'isColor' in value && value.isColor === true
-
 /**
- * Writes a post's fields on an effect pass by name: a colour field holds a `Color`, set in place
- * from any colour it takes; the others are assigned; an unknown one is said. The engine's fields
- * by name (`fieldsByName`) take a material, a light or a mesh, no effect pass yet
- * (`docs/fr/ecarts-moteur.md`).
+ * Writes a post's fields on an effect pass by name (`fieldsByName`): each checked by the rules its
+ * members read, a colour set in place; one refused, or no field of the pass, is said and nothing
+ * of it written.
  */
 export function writePassFields(pass: EffectPass, values: Record<string, JsonValue>): string[] {
   const refused: string[] = []
-  const record = pass as unknown as Record<string, unknown> // a pass exposes its parameters as fields
+  const byName = fieldsByName()
   for (const [field, value] of Object.entries(values)) {
-    if (value === null) continue
-    const current = record[field]
-    if (!isPassField(pass, field)) refused.push(`${field}: not a field of this effect pass`)
-    else if (isColor(current))
-      // `as`: a colour of the post's JSON — text, a number or channels —, which `set` checks.
-      writeOrNote(() => current.set(value as ColorInput), field, refused)
-    else writeOrNote(() => (record[field] = value), field, refused)
+    if (value !== null) writeOrNote(() => byName.set(pass, field, value), field, refused)
   }
   return refused
 }
 
-/**
- * Whether `field` is one of a pass's parameters: a member its class gives a setter, or a colour it
- * holds itself and sets in place (an outline's `color`). Its other own state (`kind`, `stage`, its
- * chain) and its methods are not, and writing them would break the pass.
- */
-function isPassField(pass: EffectPass, field: string): boolean {
-  if (Object.hasOwn(pass, field)) return isColor(Reflect.get(pass, field))
-  for (let at: object | null = Object.getPrototypeOf(pass); at; at = Object.getPrototypeOf(at)) {
-    const member = Object.getOwnPropertyDescriptor(at, field)
-    if (member) return member.set !== undefined
-  }
-  return false
-}
-
-/** A pass's own values of the fields `fields` names: what `writePassFields` writes back, a colour
- *  as its linear channels. */
+/** A pass's own values of the fields `fields` names, those it has: what `writePassFields` writes
+ *  back, a colour as its linear channels. */
 export function passValues(
   pass: EffectPass,
   fields: Record<string, unknown>,
 ): Record<string, JsonValue> {
+  const byName = fieldsByName()
   const values: Record<string, JsonValue> = {}
   for (const field of Object.keys(fields)) {
-    if (!isPassField(pass, field)) continue
-    const before: unknown = Reflect.get(pass, field)
-    if (isColor(before)) values[field] = before.toArray()
-    else if (
-      typeof before === 'number' ||
-      typeof before === 'string' ||
-      typeof before === 'boolean'
-    )
-      values[field] = before
+    let before: unknown
+    try {
+      before = byName.get(pass, field)
+    } catch {
+      // A name the pass has not: nothing of it to give back.
+      continue
+    }
+    const read = JsonValue.safeParse(before)
+    if (read.success) values[field] = read.data
   }
   return values
 }

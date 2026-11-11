@@ -11,6 +11,7 @@ import {
   checkedParameters,
   fieldOf,
   writeObjectFields,
+  passValues,
   writePassFields,
 } from './objectFields'
 
@@ -240,5 +241,21 @@ describe('the fields of an effect pass', () => {
     expect(bloom.intensity).toBe(2)
     expect(bloom.kind).toBe('bloom')
     expect(typeof Reflect.get(bloom, 'changed')).toBe('function')
+  })
+
+  // Held to the rules its members read: a refused value leaves the pass as it was.
+  it('refuses what the pass refuses, and writes nothing of it', () => {
+    const bloom = testEngine.effect.bloom()
+    const before = bloom.intensity
+    expect(writePassFields(bloom, { intensity: -1 })).toHaveLength(1)
+    expect(bloom.intensity).toBe(before)
+  })
+
+  it('gives back what it holds, a colour as its channels', () => {
+    const outline = testEngine.effect.outline()
+    expect(passValues(outline, { color: null, thickness: null, nothing: null })).toMatchObject({
+      thickness: outline.thickness,
+    })
+    expect(Array.isArray(passValues(outline, { color: null }).color)).toBe(true)
   })
 })

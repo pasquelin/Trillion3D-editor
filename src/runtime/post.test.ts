@@ -141,17 +141,20 @@ describe("a level's post on the image", () => {
 })
 
 describe('the fields a post writes on a pass', () => {
-  it('puts a colour back as it was once a post leaves it', () => {
+  it('puts a field back as it was once a post leaves it, and says what the pass refuses', () => {
     const { world } = image()
-    const tint = testEngine.light.point().color
-    // `as`: a bloom holding a colour of its own, set in place as an outline's `color` is — the
-    // engine's bloom has none yet.
-    world.effects.add({ kind: 'bloom', tint } as unknown as EffectPass)
+    const glow = testEngine.effect.bloom()
+    world.effects.add(glow)
+    const before = glow.intensity
     const post = createPost(testEngine, world)
 
-    expect(post.apply({ bloom: { tint: '#ff0000' } })).toEqual([])
-    expect([tint.r, tint.g, tint.b]).toEqual([1, 0, 0])
+    expect(post.apply({ bloom: { intensity: before + 1 } })).toEqual([])
+    expect(glow.intensity).toBe(before + 1)
     post.apply({})
-    expect([tint.r, tint.g, tint.b]).toEqual([1, 1, 1])
+    expect(glow.intensity).toBe(before)
+    expect(post.apply({ bloom: { intensity: -1 } })).toEqual([
+      expect.stringMatching(/^bloom\.intensity: /),
+    ])
+    expect(glow.intensity).toBe(before)
   })
 })
