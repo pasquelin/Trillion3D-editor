@@ -171,4 +171,19 @@ describe('the fields a post writes on a pass', () => {
     post.apply({})
     expect(glow.convolution.intensity).toBe(before)
   })
+
+  // A field of it the post never wrote — one a script changed meanwhile — stays as it is.
+  it('gives back only the fields of a structured setting the post wrote', () => {
+    const { world } = image()
+    const glow = testEngine.effect.bloom()
+    world.effects.add(glow)
+    const before = glow.convolution.intensity
+    const post = createPost(testEngine, world)
+
+    post.apply({ bloom: { convolution: { intensity: before + 1 } } })
+    glow.convolution = { size: glow.convolution.size / 2 }
+    const scripted = glow.convolution.size
+    post.apply({})
+    expect(glow.convolution).toMatchObject({ intensity: before, size: scripted })
+  })
 })
