@@ -1,6 +1,10 @@
 {
   "material": {
     "loading": "Ouverture de la matière…",
+    "paletteNeeds": {
+      "material": "Mettez une matière ou une fonction de matière au premier plan : la Palette montre les nœuds que son graphe peut tenir.",
+      "instance": "Une instance de matière n’a pas de graphe : elle reprend celui de sa matière parente, qu’on ouvre pour y poser des nœuds."
+    },
     "loadFailed": "Cette matière n’a pas pu être lue : le fichier MaterialX est absent ou illisible.",
     "invalid": "Cette matière ne suit pas le format : rien n’est enregistré tant qu’elle ne le suit pas.",
     "writeFailed": "Cette matière n’a pas pu être écrite sur le disque.",

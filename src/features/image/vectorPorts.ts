@@ -67,7 +67,11 @@ export const maskShifter = (
   gesture: EditGesture = newEditGesture(),
 ): MaskShiftPort =>
   maskShiftPort(gesture, {
-    shiftMask: (...move) => canvasHost(path())?.shiftMask(...move),
+    shiftMask: (...move) => {
+      const host = canvasHost(path())
+      host?.shiftMask(...move)
+      return host !== undefined
+    },
     holdsMask: (...asked) => canvasHost(path())?.holdsMask(...asked) ?? false,
   })
 

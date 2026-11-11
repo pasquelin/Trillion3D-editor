@@ -49,6 +49,9 @@
     "unfoldCategoriesHint": "모든 카테고리를 한 번에 다시 펼칩니다",
     "foldBranchesHint": "다른 항목을 담은 그룹과 액터를 한 번에 접어, 씬의 맨 위만 보이게 합니다",
     "unfoldBranchesHint": "다른 항목을 담은 그룹과 액터를 한 번에 다시 펼칩니다",
+    "nothingFoldsFolders": "접을 항목 없음: 트리의 어떤 폴더에도 다른 폴더가 없습니다.",
+    "nothingFoldsCategories": "접을 항목 없음: 목록에 카테고리가 없습니다.",
+    "nothingFoldsBranches": "접을 항목 없음: 다른 항목을 담고 있는 그룹과 액터만 접힙니다.",
     "fields": {
       "width": "너비 (m)",
       "height": "높이 (m)",

@@ -1,6 +1,10 @@
 {
   "material": {
     "loading": "Abriendo el material…",
+    "paletteNeeds": {
+      "material": "Ponga un material o una función de material en primer plano: la Paleta muestra los nodos que puede contener su grafo.",
+      "instance": "Una instancia de material no tiene grafo: toma el de su material padre, que se abre para añadir nodos."
+    },
     "loadFailed": "No se pudo leer este material: el archivo MaterialX falta o es ilegible.",
     "invalid": "Este material no respeta el formato: no se guarda nada hasta que lo respete.",
     "writeFailed": "No se pudo escribir este material en el disco.",

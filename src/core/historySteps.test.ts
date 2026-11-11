@@ -5,6 +5,7 @@ import {
   emptyHistory,
   markOf,
   run,
+  redo,
   runCoalescing,
   undo,
   type Command,
@@ -259,43 +260,57 @@ describe('a step whose undo depends on what it kept', () => {
   })
 })
 
-describe('the steps of a gesture that share its check', () => {
-  // A shape's outline under a linked mask: whether its undo can lay the mask back is the drag's
-  // check, one for all its steps (`MaskShiftPort.failed`). Kept apart, a drag cost an undo a move.
-  it('merge into one entry that keeps it, the history stopping there when it fails', () => {
-    let holds = true
+describe('the steps of a gesture that may fail', () => {
+  /**
+   * A step setting `n`, whose undo cannot be done while `stuck.revert` and whose redo cannot while
+   * `stuck.apply`: a shape's outline under a linked mask, its copy gone.
+   */
+  const stuck = { apply: false, revert: false }
+  const set = (n: number): Command<number> => {
     let failing = false
-    const failed = () => failing
-    const set = (n: number): Command<number> => ({
+    return {
       id: 'drag',
-      apply: () => {
-        failing = false
-        return n
+      apply: state => {
+        failing = stuck.apply
+        return failing ? state : n
       },
       revert: state => {
-        failing = !holds
+        failing = stuck.revert
         return failing ? state : 0
       },
-      failed,
-    })
+      failed: () => failing,
+    }
+  }
+  const drag = () => {
+    stuck.apply = false
+    stuck.revert = false
     let [state, history] = runCoalescing(0, emptyHistory<number>(), set(1))
     ;[state, history] = runCoalescing(state, history, set(2))
+    return { state, history }
+  }
+
+  // Kept apart, a drag cost an undo a move.
+  it('merge into one entry, the history stopping there when its undo cannot be done', () => {
+    const { state, history } = drag()
     expect(history.past).toHaveLength(1)
 
-    holds = false
+    stuck.revert = true
     const [undone, after] = undo(state, history)
 
     expect(undone).toBe(2)
     expect(after).toMatchObject({ past: [], future: [], dropped: history.past[0] })
   })
 
-  it('never merge with a step whose check is its own', () => {
-    const own = (n: number): Command<number> => ({ ...add(n), id: 'drag', failed: () => false })
-    let [state, history] = run(0, emptyHistory<number>(), own(1))
+  // Asked of the first step, which ran no apply since, the redo that failed read as done.
+  it('ask the half that ran last whether it could be done', () => {
+    const { state, history } = drag()
+    const [undone, back] = undo(state, history)
+    expect(undone).toBe(0)
 
-    ;[state, history] = runCoalescing(state, history, own(2))
+    stuck.apply = true
+    const [redone, after] = redo(undone, back)
 
-    expect(state).toBe(3)
-    expect(history.past).toHaveLength(2)
+    expect(redone).toBe(0)
+    expect(after).toMatchObject({ past: [], future: [] })
   })
 })

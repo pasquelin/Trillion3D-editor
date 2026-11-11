@@ -326,8 +326,8 @@ export function useCategoryFolds(
   searching: boolean,
 ) {
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set())
-  const anyExpanded = groups.some(group => !folded.has(group.id))
-  useFoldOrder(panel, anyExpanded, wanted =>
+  const open = groups.some(group => !folded.has(group.id))
+  useFoldOrder(panel, { branches: groups.length > 0, open }, wanted =>
     setFolded(wanted ? new Set() : new Set(groups.map(group => group.id))),
   )
   const toggle = (id: string) =>

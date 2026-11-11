@@ -10,42 +10,68 @@ import { PanelFoldButton } from './TreeFoldButton'
 
 const t = (key: string) => i18n.t(key)
 
-/** A tree of one branch, open, which hears its panel's orders. */
-function Tree() {
-  const [open, setOpen] = useState(true)
-  useFoldOrder('layers', open, setOpen)
+/** A tree of the folder list, open or not, with a branch or none, which hears its orders. */
+function Tree({ open: opened = true, branches = true }: { open?: boolean; branches?: boolean }) {
+  const [open, setOpen] = useState(opened)
+  useFoldOrder('explorer', { branches, open: branches && open }, setOpen)
   return <p>{open ? 'open' : 'folded'}</p>
 }
 
-/** The title row's button, and the tree under it while `drawn`. */
-const Panel = ({ drawn }: { drawn: boolean }) => (
-  <>
-    <PanelFoldButton panel="layers" folds="folders" absent="No picture" />
-    {drawn && <Tree />}
-  </>
-)
+const button = (name: string) => screen.getByRole('button', { name: t(name) })
+const greyed = (name: string) => button(name).getAttribute('aria-disabled') === 'true'
+const tip = (name: string) => button(name).getAttribute('data-tooltip-content') ?? ''
 
 describe('a panel’s fold button', () => {
   // With no tree drawn it read « Unfold everything », lit, and its click was lost: orders are
   // never played to a tree that comes later.
   it('greys while no tree is drawn to hear it, saying why, and lights with one', () => {
-    const { rerender } = render(<Panel drawn={false} />)
-    const greyed = screen.getByRole('button', { name: t('inspector.unfoldAll') })
-    expect(greyed.getAttribute('aria-disabled')).toBe('true')
-    expect(greyed.getAttribute('data-tooltip-content')).toContain('No picture')
-    fireEvent.click(greyed)
-    expect(useTreeFolds.getState().layers.stamp).toBe(0)
+    const { rerender } = render(<PanelFoldButton panel="explorer" absent="No project" />)
+    expect(greyed('inspector.unfoldAll')).toBe(true)
+    expect(tip('inspector.unfoldAll')).toContain('No project')
+    fireEvent.click(button('inspector.unfoldAll'))
+    expect(useTreeFolds.getState().explorer.stamp).toBe(0)
 
-    rerender(<Panel drawn />)
-    const lit = screen.getByRole('button', { name: t('inspector.foldAll') })
-    expect(lit.getAttribute('aria-disabled')).not.toBe('true')
+    rerender(
+      <>
+        <PanelFoldButton panel="explorer" absent="No project" />
+        <Tree />
+      </>,
+    )
+    expect(greyed('inspector.foldAll')).toBe(false)
     // What it folds, named: the panel's own rows.
-    expect(lit.getAttribute('data-tooltip-content')).toContain(t('inspector.foldFoldersHint'))
-    act(() => fireEvent.click(lit))
+    expect(tip('inspector.foldAll')).toContain(t('inspector.foldFoldersHint'))
+    act(() => fireEvent.click(button('inspector.foldAll')))
     expect(screen.queryByText('folded')).not.toBeNull()
+  })
 
-    rerender(<Panel drawn={false} />)
-    const gone = screen.getByRole('button', { name: t('inspector.unfoldAll') })
-    expect(gone.getAttribute('aria-disabled')).toBe('true')
+  // A list with nothing that folds left the button lit, its click doing nothing.
+  it('greys over trees with no branch, saying nothing folds there', () => {
+    render(
+      <>
+        <PanelFoldButton panel="explorer" />
+        <Tree branches={false} />
+      </>,
+    )
+    expect(greyed('inspector.unfoldAll')).toBe(true)
+    expect(tip('inspector.unfoldAll')).toContain(t('inspector.nothingFoldsFolders'))
+  })
+
+  // One tree going said « nothing open » for every tree of the panel: the button offered to
+  // unfold over open branches, and its click opened them instead of folding.
+  it('follows the trees still drawn when one of them goes', () => {
+    const { rerender } = render(
+      <>
+        <PanelFoldButton panel="explorer" />
+        <Tree />
+        <Tree open={false} />
+      </>,
+    )
+    rerender(
+      <>
+        <PanelFoldButton panel="explorer" />
+        <Tree />
+      </>,
+    )
+    expect(greyed('inspector.foldAll')).toBe(false)
   })
 })

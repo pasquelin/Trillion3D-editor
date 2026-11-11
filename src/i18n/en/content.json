@@ -298,6 +298,7 @@
     "noneRemote": "Nothing in this remote library. Generate something to get started.",
     "type": "Type",
     "typeHint": "Shows assets of one type only: images, videos, sounds, 3D models or skies",
+    "searchHint": "Looks for these words in the prompts and descriptions of what the account generated or uploaded on the cloud.",
     "details": "Row detail",
     "sourceName": {
       "mine": "My library"

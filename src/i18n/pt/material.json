@@ -1,6 +1,10 @@
 {
   "material": {
     "loading": "Abrindo o material…",
+    "paletteNeeds": {
+      "material": "Traga um material ou uma função de material para a frente: a Paleta mostra os nós que o grafo dele pode conter.",
+      "instance": "Uma instância de material não tem grafo: ela usa o do material pai, que se abre para adicionar nós."
+    },
     "loadFailed": "Este material não pôde ser lido: o arquivo MaterialX está ausente ou ilegível.",
     "invalid": "Este material não segue o formato: nada é salvo enquanto ele não o seguir.",
     "writeFailed": "Este material não pôde ser gravado no disco.",

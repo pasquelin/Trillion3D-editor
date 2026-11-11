@@ -49,6 +49,9 @@
     "unfoldCategoriesHint": "すべてのカテゴリーを一度に開きます",
     "foldBranchesHint": "下位の項目を持つグループとアクターを一度に折りたたみ、シーンの上位部分だけを表示します",
     "unfoldBranchesHint": "下位の項目を持つグループとアクターを一度に開きます",
+    "nothingFoldsFolders": "折りたたむものがありません：ツリーのどのフォルダーも他のフォルダーを含んでいません。",
+    "nothingFoldsCategories": "折りたたむものがありません：リストにカテゴリーは表示されていません。",
+    "nothingFoldsBranches": "折りたたむものがありません：他の要素を含むグループとアクターだけが折りたたまれます。",
     "fields": {
       "width": "幅（m）",
       "height": "高さ（m）",

@@ -49,6 +49,9 @@
     "unfoldCategoriesHint": "Öffnet alle Kategorien auf einmal wieder",
     "foldBranchesHint": "Klappt die Gruppen und die Akteure, die andere enthalten, auf einmal zu, um nur den oberen Teil der Szene zu sehen",
     "unfoldBranchesHint": "Öffnet die Gruppen und die Akteure, die andere enthalten, auf einmal wieder",
+    "nothingFoldsFolders": "Nichts zum Einklappen: Kein Ordner im Baum enthält andere.",
+    "nothingFoldsCategories": "Nichts zum Einklappen: Die Liste zeigt keine Kategorie.",
+    "nothingFoldsBranches": "Nichts zum Einklappen: Nur eine Gruppe und ein Akteur, der weitere enthält, lassen sich einklappen.",
     "fields": {
       "width": "Breite (m)",
       "height": "Höhe (m)",

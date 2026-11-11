@@ -40,7 +40,7 @@ export function OutlinerActions() {
         onClick={() => void newFolder()}
       />
       {/* No tree drawn — no scene, or one on its way —: greyed, saying why. */}
-      <PanelFoldButton panel="scene" folds="branches" absent={t('common.needs.openScene')} />
+      <PanelFoldButton panel="scene" />
     </>
   )
 }

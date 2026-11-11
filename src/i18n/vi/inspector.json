@@ -49,6 +49,9 @@
     "unfoldCategoriesHint": "Mở lại cùng lúc mọi danh mục",
     "foldBranchesHint": "Thu gọn cùng lúc các nhóm và actor có chứa thành phần khác, để chỉ thấy phần trên của cảnh",
     "unfoldBranchesHint": "Mở lại cùng lúc các nhóm và actor có chứa thành phần khác",
+    "nothingFoldsFolders": "Không có gì để thu gọn: không thư mục nào trong cây chứa thư mục khác.",
+    "nothingFoldsCategories": "Không có gì để thu gọn: danh sách không hiển thị danh mục nào.",
+    "nothingFoldsBranches": "Không có gì để thu gọn: chỉ nhóm và actor có chứa phần tử khác mới thu gọn được.",
     "fields": {
       "width": "Độ rộng (m)",
       "height": "Chiều cao (m)",

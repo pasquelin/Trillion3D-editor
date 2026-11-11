@@ -303,10 +303,11 @@ export type MaskShift = { owner: string; from: Point; to: Point }
 
 /**
  * What a mask port asks of the picture's engine (`CanvasMasks`): to lay the mask as a step moves
- * it, and whether the entry `owner` can still lay it back as it found it (`holdsMask`).
+ * it — false when no engine was there to take it —, and whether the entry `owner` can still lay
+ * it back as it found it (`holdsMask`).
  */
-export type MaskMover = {
-  shiftMask: (state: CanvasState, layerId: string, move: MaskShift) => void
+type MaskMover = {
+  shiftMask: (state: CanvasState, layerId: string, move: MaskShift) => boolean
   holdsMask: (layerId: string, owner: string) => boolean
 }
 
@@ -321,8 +322,9 @@ export type MaskShiftPort = {
   /**
    * Lays layer `layerId`'s linked mask where a step from `state` to `next` leaves its layer's own
    * space, for the entry `owner` — on the stack the step starts from. False, nothing laid, when an
-   * undo (`back`) cannot lay it back as the entry found it: moved, only the copy the entry kept
-   * holds what the move pushed past the far edge, and that copy is gone (`holdsMask`).
+   * undo (`back`) cannot lay it back as the entry found it: an engine moved its pixels, only the
+   * copy the entry kept holds what a move pushed past the far edge, and that copy is gone
+   * (`holdsMask`).
    */
   follow: (
     state: CanvasState,
@@ -331,31 +333,27 @@ export type MaskShiftPort = {
     owner: string,
     back: boolean,
   ) => boolean
-  /**
-   * Whether the last `follow` failed. The gesture's, not a step's: one check for all its steps,
-   * which still merge into one entry (`runCoalescing`).
-   */
-  failed: () => boolean
 }
 
 /** A gesture's port (`MaskShiftPort`): the stack its first step is handed held for the rest. */
 export function maskShiftPort(gesture: EditGesture, mover: MaskMover): MaskShiftPort {
   let started: CanvasState | null = null
-  let failed = false
+  // Whether an engine has moved the mask's pixels for the entry: none did, an undo moves nothing
+  // that a copy would have to give back.
+  let shifted = false
   return {
     gesture,
     follow: (state, next, layerId, owner, back) => {
       started ??= state
       const from = maskOffsetOf(started, state, layerId)
       const to = maskOffsetOf(started, next, layerId)
-      failed = false
       if (!from || !to || (from.x === to.x && from.y === to.y)) return true
       // From the mask as it was found, nothing past the far edge is lost: it is kept afresh.
-      failed = back && (from.x !== 0 || from.y !== 0) && !mover.holdsMask(layerId, owner)
-      if (!failed) mover.shiftMask(state, layerId, { owner, from, to })
-      return !failed
+      const found = from.x === 0 && from.y === 0
+      if (back && shifted && !found && !mover.holdsMask(layerId, owner)) return false
+      if (mover.shiftMask(state, layerId, { owner, from, to })) shifted = true
+      return true
     },
-    failed: () => failed,
   }
 }
 
@@ -379,18 +377,21 @@ export function setShapeOutline(
   if (!mask) return laid
   // The gesture's own: what the engine keeps is let go with this entry, and no other.
   const owner = commandId(laid.id, [String(mask.gesture)])
+  let failed = false
   return {
     id: owner,
     apply: state => {
       const next = laid.apply(state)
+      failed = false
       mask.follow(state, next, id, owner, false)
       return next
     },
     revert: state => {
       const back = laid.revert(state)
-      return mask.follow(state, back, id, owner, true) ? back : state
+      failed = !mask.follow(state, back, id, owner, true)
+      return failed ? state : back
     },
-    failed: mask.failed,
+    failed: () => failed,
   }
 }
 

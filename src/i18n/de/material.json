@@ -1,6 +1,10 @@
 {
   "material": {
     "loading": "Material wird geöffnet…",
+    "paletteNeeds": {
+      "material": "Stellen Sie ein Material oder eine Materialfunktion in den Vordergrund: Die Knotenpalette zeigt die Knoten, die ihr Graph aufnehmen kann.",
+      "instance": "Eine Materialinstanz hat keinen Graphen: Sie übernimmt den ihres übergeordneten Materials, das man öffnet, um dort Knoten hinzuzufügen."
+    },
     "loadFailed": "Dieses Material konnte nicht gelesen werden: Die MaterialX-Datei fehlt oder ist unlesbar.",
     "invalid": "Dieses Material entspricht nicht dem Format: Es wird nichts gespeichert, solange es ihm nicht entspricht.",
     "writeFailed": "Dieses Material konnte nicht auf die Festplatte geschrieben werden.",

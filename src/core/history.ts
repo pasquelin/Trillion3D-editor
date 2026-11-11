@@ -257,9 +257,8 @@ export function runCoalescing<S>(
 
   const last = history.past.at(-1)
   // Only plain commands merge: the entry keeps the first one's revert and the last one's apply,
-  // and nothing else — a keep, a hold or a part would be lost with the rest; a failure too, unless
-  // both say it by the one check their gesture shares.
-  if (!last || last.id !== command.id || !continues(last, command))
+  // and nothing else — a keep, a hold or a part would be lost with the rest.
+  if (!last || last.id !== command.id || ![command, last].every(plain))
     return run(state, history, command)
 
   const next = command.apply(state)
@@ -276,26 +275,33 @@ export function runCoalescing<S>(
 }
 
 /**
- * Whether `command` continues `last` as one entry: each is its apply and its revert, nothing else
- * to keep with it, and sets a value rather than moving by a step (`relative`) — and both say
- * whether they could be done by the same check, or by none: one a gesture shares among its steps
- * (`MaskShiftPort.failed`), which the entry keeps.
+ * Whether a command is its apply and its revert, nothing else to keep with it, and sets a value
+ * rather than moving by a step (`relative`). One that may fail still is: the entry it merges into
+ * asks the half it ran last (`coalesce`).
  */
-const continues = <S>(last: Command<S>, command: Command<S>): boolean =>
-  [last, command].every(plain) && last.failed === command.failed
-
 const plain = <S>(command: Command<S>): boolean =>
   !command.canRevert && !command.hold && !command.discard && !command.parts && !command.relative
 
 /**
  * Applies where the gesture has got to, reverts where it began: the first command captured the
  * original value as it ran, and every command that merges into it sets an absolute value rather
- * than a step — so the last one alone describes the whole gesture forwards. The check both share,
- * if any, says whether the last move of either could be done (`continues`).
+ * than a step — so the last one alone describes the whole gesture forwards. Whether a move could
+ * be done is asked of the half that made it: the first one's revert, the last one's apply.
  */
 function coalesce<S>(first: Command<S>, second: Command<S>): Command<S> {
-  const merged = { id: first.id, apply: second.apply, revert: first.revert }
-  return first.failed ? { ...merged, failed: first.failed } : merged
+  let moved = second
+  return {
+    id: first.id,
+    apply: state => {
+      moved = second
+      return second.apply(state)
+    },
+    revert: state => {
+      moved = first
+      return first.revert(state)
+    },
+    failed: () => moved.failed?.() === true,
+  }
 }
 
 export function undo<S>(state: S, history: History<S>): [S, History<S>] {
