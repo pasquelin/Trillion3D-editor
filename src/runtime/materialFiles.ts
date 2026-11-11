@@ -497,9 +497,12 @@ async function rebuild(wearer: Wearer, reread = true): Promise<void> {
       for (const [name, value] of next.values) graph?.set(name, value)
     }
     // A field the engine refused keeps what the material holds: the next edit of it is written.
-    const refused = round.written.get(held.material) ?? []
-    const kept = refused.filter(name => name in held.fields).map(name => [name, held.fields[name]])
-    const fields = { ...next.fields, ...Object.fromEntries(kept) }
+    // None refused, the usual case: every wearer shares the build's fields, none copies them.
+    const unwritten = round.written.get(held.material) ?? []
+    const kept = unwritten
+      .filter(name => name in held.fields)
+      .map(name => [name, held.fields[name]])
+    const fields = kept.length ? { ...next.fields, ...Object.fromEntries(kept) } : next.fields
     wearer.built = { ...next, fields, material: held.material }
     release(next.material)
     return

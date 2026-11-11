@@ -1,3 +1,4 @@
+import { withoutNulls } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
 import {
   Actor,
@@ -388,7 +389,3 @@ function mergeTwoDeep(current: Record<string, unknown>, patch: Record<string, un
   }
   return out
 }
-
-/** A field patched to null is a field put back to the engine's default. */
-const withoutNulls = (record: Record<string, unknown>) =>
-  Object.fromEntries(Object.entries(record).filter(([, value]) => value !== null))

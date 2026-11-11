@@ -1351,12 +1351,23 @@ ligne devient vivante d'elle-même le jour où le schéma porte ce nom.
   d'une lumière ou d'un maillage, des réglages du monde et de sa physique, mais pas ceux d'un
   effet ajouté à l'image (`Bloom`, `DepthOfField`) : il refuse toute autre cible. Il ne liste pas
   non plus `lightingChannels` d'un maillage ou d'une lumière, une structure.
-- **En attendant** : `runtime/post.ts` écrit les champs d'un effet lui-même (`writePassFields` :
-  une couleur posée en place, les autres assignés, un nom inconnu signalé), sans les bornes ni les
-  sortes que `fields()` vérifie ; `runtime/objectFields.ts` écrit les canaux d'éclairage par leur
-  membre, après avoir vérifié leurs trois interrupteurs.
+- **En attendant** : `runtime/objectFields.ts` écrit les champs d'un effet lui-même pour
+  `runtime/post.ts` (`writePassFields` : une couleur posée en place, les autres assignés, un nom
+  inconnu signalé), sans les bornes ni les sortes que `fields()` vérifie ; il écrit aussi les
+  canaux d'éclairage par leur membre, après avoir vérifié leurs trois interrupteurs.
 - **À ajouter au moteur** : les effets de post-process dans `fields()`, avec leurs bornes ; les
   canaux d'éclairage d'un maillage et d'une lumière.
+
+## Réglages du monde par nom : aucun monde de test
+
+- **Constat** (moteur `0debe9036a`) : `fields().settings` et `fields().physics` écrivent par leur
+  nom les réglages d'un monde et de sa physique, mais refusent tout monde que `createWorld` n'a
+  pas fait ; or `createWorld` veut un GPU, que les tests de l'éditeur n'ont pas.
+- **En attendant** : `engine/engineSettings.ts` écrit encore les réglages par les membres du monde
+  (`writeValues`, `writePhysics`), sans les vérifications de `fields()`. Un réglage retiré y
+  revient à la valeur par défaut du schéma, là où `null` le rendrait au préréglage de qualité.
+- **À ajouter au moteur** : un monde de test public, sans GPU, que `fields()` accepte ; l'éditeur
+  écrira alors ses réglages par `fields().settings` et `fields().physics`.
 
 ## Image de fond et ciel généré
 
