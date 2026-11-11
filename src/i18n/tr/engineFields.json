@@ -2110,6 +2110,7 @@
       "preload": "“visible”, yalnızca mevcut kameranın ayrıntılarını yükler; “all” ise sahnenin tüm kapsamını baştan indirir, böylece sonradan gelecek ayrıntıları beklemek gerekmez. Varsayılan olarak “visible”.",
       "stageProfile": "İşleme her aşamasının GPU ve CPU süresini ölçer; karenin hangi aşamada yavaşladığını görmek için. Ölçümler program aracılığıyla okunabilir. Varsayılan olarak kapalı.",
       "diagnosticDetail": "“summary” yalnızca genel, düşük maliyetli istatistikler sunar; “trace” her kareyi ayrıntılı çözümler, belirli bir sorunu avlamak için faydalıdır ama daha pahalıdır. Varsayılan olarak “summary”.",
+      "reference": "Render işlemindeki tüm yaklaşımları kapatır: bir yakalama, her biri bir pikselin kesri kadar kaydırılmış birkaç tam karenin ortalaması olur. Bir işleme tekniğinin karşılaştırıldığı gerçek referanstır. Varsayılan olarak kapalıdır.",
       "replicaCount": "Sahnenin örneklenmiş kopyalarının sayısı. Kopyalar geometriyi ve malzemeleri paylaşır, bu yüzden bellek, çoğaltılmış nesnelerdeki gibi katlanmaz. Olası değerler: “1”, “4”, “9” veya “12”. Varsayılan olarak 1.",
       "clearColor": "Hiçbir nesnenin çizilmediği yerlerde sahnenin arkasında gösterilen renk, RRGGBB onaltılık biçiminde; örneğin saf siyah için 000000. Sahnede gökyüzü yoksa düz arka plan olarak kullanılır. Varsayılan olarak motor seçer."
     },
@@ -4690,6 +4691,7 @@
         "preload": "Ön yükleme kipi",
         "stageProfile": "Aşama bazında profilleme",
         "diagnosticDetail": "Tanılama düzeyi",
+        "reference": "Referans kipi",
         "replicaCount": "Kopya sayısı",
         "clearColor": "Arka plan rengi"
       },

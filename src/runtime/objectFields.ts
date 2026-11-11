@@ -29,16 +29,22 @@ const familyOf = (target: Target): Family =>
 /**
  * An engine object of `family` and `kind` made afresh by its family's maker, which alone gives a
  * kind its defaults (a phong's shininess, a directional light's radius): a light and a material
- * of each kind, a mesh.
+ * of each kind, a mesh. What a trial is written on, and a default read off.
  */
-function madeAfresh(family: Family, kind: string, like?: Target): Target {
+export function madeAfresh(family: 'material', kind: string): Material
+export function madeAfresh(family: 'light', kind: string): Light
+export function madeAfresh(family: 'object'): Mesh
+export function madeAfresh(family: Family, kind: string, like: Target): Target
+export function madeAfresh(family: Family, kind = '', like?: Target): Target {
   const engine = loadedEngine()
   if (family === 'object')
-    return engine.object.mesh(engine.geometry.box(1, 1, 1), engine.material.meshBasic({}))
+    return engine.object.mesh(engine.geometry.box(1, 1, 1), engine.material.meshBasic())
   const make: unknown = Reflect.get(engine[family], kind)
-  // `as`: a light's or a material's maker by its kind's name, given its parameters.
-  if (typeof make === 'function') return (make as (parameters: object) => Target)({})
-  // A kind no maker names: its class, given its kind, as the engine's own makers do.
+  // Given nothing at all: a material a level or a material file builds is given its parameters.
+  // `as`: a light's or a material's maker by its kind's name, its parameters optional.
+  if (typeof make === 'function') return (make as () => Target)()
+  // A kind no maker names (a shader material), as the engine makes one: its class, given its kind
+  // alone, with no defaults of a kind's own (`createShader`, a light's `clone`).
   if (!like) throw new Error(`No ${family} of kind ${kind}`)
   // `as`: an engine object's own class, made of its kind.
   return Reflect.construct(like.constructor as new (kind: string) => Target, [kind])
