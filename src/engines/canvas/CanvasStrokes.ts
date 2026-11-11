@@ -743,7 +743,7 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
    * stroke's way from the dab before (`wayOf`) — none at the press — and the first is kept: it is
    * healed again as the stroke ends (`settleHeal`). The spot healing brush scores its patches at
    * the press, then once the stroke has a way (`anew`), and keeps its choice after that — see
-   * `Heal.aim`. Whether any wrote.
+   * `Heal.drawHealed`. Whether any wrote.
    */
   private healAll(renderer: Renderer, stroke: Healed, points: readonly Point[]): boolean {
     const { heal } = stroke
@@ -796,7 +796,7 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
    * ring read into what strokes read into (`healReadOf`), with its source — the healing brush's
    * read the offset away (`sourceRegion`) into a texture beside, as the press found it
    * (`pressedOver`); the spot healing brush's patch laid past the box in the same read
-   * (`Heal.aim`, scored again when `anew`) — then the dab's own box alone drawn through the
+   * (`Heal.drawHealed`, scored again when `anew`) — then the dab's own box alone drawn through the
    * repair, which lays `mix(old, healed, k)` there, k the tip at full strength — the stroke's way
    * (`along`) and the way ahead, whose arc of the ring it leaves out, as `way` says. Only that box
    * is written, and kept by the undo.

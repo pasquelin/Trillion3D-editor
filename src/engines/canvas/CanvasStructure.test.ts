@@ -5,6 +5,7 @@ import { DEFAULT_CANVAS, pixelLayer, UNLOCKED, type CanvasState } from './canvas
 import {
   canvasGpu,
   flushMicrotasks,
+  heldDecodes,
   mounted,
   nextFrame,
   SAVED,
@@ -336,11 +337,7 @@ describe('a duplicate’s pixels', () => {
   // the blank surface with the claim, and never got the pixels.
   it('gives a copy made while its source decodes its saved pixels those pixels once they land', async () => {
     const { engine } = await mounted(TWO_LAYERS)
-    const decodes: ((bitmap: ImageBitmap) => void)[] = []
-    vi.stubGlobal(
-      'createImageBitmap',
-      () => new Promise<ImageBitmap>(resolve => decodes.push(resolve)),
-    )
+    const decodes = heldDecodes()
     const restoring = engine.restoreSnapshot({ layerId: 'ink', mask: false, data: SAVED })
     engine.copyInto('ink', 'copy')
     engine.apply({ ...TWO_LAYERS, layers: [...TWO_LAYERS.layers, pixelLayer('copy', 'Copy')] })
@@ -349,13 +346,11 @@ describe('a duplicate’s pixels', () => {
     const painted = () => canvasGpu().painted.filter(target => target === copy?.id).length
     const before = painted()
 
-    // `as`: the engine reads a bitmap's size and closes it, all this one has.
-    const bitmap = { width: 200, height: 100, close: () => undefined } as unknown as ImageBitmap
-    for (const resolve of decodes) resolve(bitmap)
+    decodes.land()
     await restoring
     await flushMicrotasks()
 
-    expect(decodes).toHaveLength(2)
+    expect(decodes.waiting).toHaveLength(2)
     expect(painted()).toBe(before + 1)
   })
 })

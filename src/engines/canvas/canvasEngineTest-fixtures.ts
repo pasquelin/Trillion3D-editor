@@ -192,6 +192,9 @@ async function mounted(
   const vectors: string[] = []
   const alongs: Harness['alongs'] = []
   let held = state
+  // A drag's own, as the document's port makes one a drag (`pathPort`).
+  let drags = 0
+  let shiftMask: MaskShiftPort | null = null
   // What the document does with what the ports write: the stack changed, and handed back.
   const laid = (next: CanvasState): void => {
     held = next
@@ -239,16 +242,14 @@ async function mounted(
         outline: (layerId, subpaths: readonly Subpath[]) => {
           vectors.push(`outline:${layerId}`)
           // Its linked mask moved as the document's port moves it (`maskShifter`).
-          const shiftMask: MaskShiftPort = {
-            gesture: 'drag',
-            shift: (state, id, move) => {
-              harness.engine.stepTo(state)
-              harness.engine.shiftMask(id, move)
-            },
-          }
+          shiftMask ??= maskPortTo(harness.engine, `drag-${drags}`)
           laid(setShapeOutline(layerId, subpaths, shiftMask).apply(held))
         },
-        beginDrag: () => vectors.push('begin'),
+        beginDrag: () => {
+          vectors.push('begin')
+          drags += 1
+          shiftMask = null
+        },
         endDrag: () => vectors.push('end'),
       },
       slices: {
@@ -331,9 +332,42 @@ async function finishMount(harness: Harness, state: CanvasState, tool: CanvasToo
  */
 async function bitmapDouble(): Promise<ImageBitmap> {
   if (gpu.refuseLoad) throw new Error('gone')
-  // `as`: the double reads a bitmap's size and closes it, all this one has.
-  return { width: 200, height: 100, close: () => undefined } as unknown as ImageBitmap
+  return bitmapOf({ width: 200, height: 100 })
 }
+
+// `as`: the engine reads a bitmap's size and closes it, all this one has.
+const bitmapOf = ({ width, height }: Size): ImageBitmap =>
+  ({ width, height, close: () => undefined }) as unknown as ImageBitmap
+
+/**
+ * Saved pixels the page decodes only when told: each decode asked waits (`waiting`) until `land`
+ * hands every one a bitmap of `size` — what a case asks of pixels on their way, then lets land.
+ */
+function heldDecodes(size: Size = { width: 200, height: 100 }) {
+  const waiting: ((bitmap: ImageBitmap) => void)[] = []
+  vi.stubGlobal(
+    'createImageBitmap',
+    () => new Promise<ImageBitmap>(resolve => waiting.push(resolve)),
+  )
+  return {
+    waiting,
+    land: () => {
+      for (const resolve of waiting) resolve(bitmapOf(size))
+    },
+  }
+}
+
+/**
+ * The port a document hands a shape's outline under a linked mask (`maskShifter`), one per
+ * gesture, aimed at `engine` itself.
+ */
+const maskPortTo = (engine: Harness['engine'], gesture = 'drag'): MaskShiftPort => ({
+  gesture,
+  shift: (state, layerId, move) => {
+    engine.stepTo(state)
+    engine.shiftMask(layerId, move)
+  },
+})
 
 /** A layer's picture as the page decodes it (`decode`), recorded. */
 function decodedPicture(source: string): Promise<ImageBitmap> {
@@ -794,6 +828,8 @@ export {
   fallbackColors,
   flushMicrotasks,
   groupContainer,
+  heldDecodes,
+  maskPortTo,
   mounted,
   mountedWithoutFace,
   mutationsCounted,
