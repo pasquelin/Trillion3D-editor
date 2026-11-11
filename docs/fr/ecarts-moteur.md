@@ -1333,16 +1333,31 @@ ligne devient vivante d'elle-même le jour où le schéma porte ce nom.
   répétition des textures, une couleur, une transparence et trois changements de forme ; caché
   20 images, il manque bien 22 images à la mesure. Un objet neuf mis à la place d'un ancien dans
   la même image laisse encore une image sans l'un ni l'autre.
+- **Fait** (moteur `47396316b6`, épingle `0debe9036a`, mesuré le 11 novembre 2026 dans le
+  viewport, trois pixels lus à chaque image dessinée) : la première édition de couleur d'un cube
+  peint comme un autre, et celle d'un fichier de matériau que portent deux cubes, sont dessinées
+  dès l'image suivante, sans aucune image où un cube manque. L'éditeur ne tient plus chaque
+  matériau à part : `runtime/apartShare.ts` et sa part d'émission sont retirés.
 - **En attendant** : l'éditeur habille le maillage lui-même (`runtime/levelSync.ts`,
-  `runtime/build.ts`). Un objet refait (autre type de lampe, autre modèle) est construit caché à
-  côté de l'ancien et prend sa place quand `world.awaitPages` se résout (`engine/viewport.ts`).
-  Le matériau propre de chaque maillage reste tenu à part (une part d'émission d'au plus 1e-4,
-  `meshMaterial`, et `runtime/apartShare.ts` pour les fichiers de matériau), contre la copie
-  d'une entrée partagée qui faisait disparaître le maillage quatre à sept images : à remesurer sur
-  cette épingle avant de le retirer.
-- **À ajouter au moteur** : garder dessiné un objet retiré dans la même image qu'un ajout jusqu'à
-  ce que l'ajout ait rejoint (en cours dans le moteur) ; dire si la copie d'une entrée de matériau
-  partagée garde elle aussi le maillage dessiné.
+  `runtime/build.ts`). Un objet refait (autre type de lampe, autre modèle) est encore construit
+  caché à côté de l'ancien et prend sa place quand `world.awaitPages` se résout
+  (`engine/viewport.ts`) : le moteur ne couvre pas encore un modèle chargé.
+- **À ajouter au moteur** : garder dessiné un modèle chargé retiré dans la même image qu'un ajout,
+  jusqu'à ce que l'ajout ait rejoint, comme `47396316b6` le fait pour un maillage.
+
+## Champs par nom que `fields()` ne prend pas
+
+- **Constat** (moteur `0debe9036a`) : `fields()` écrit par leur nom les champs d'un matériau,
+  d'une lumière ou d'un maillage, des réglages du monde et de sa physique, mais pas ceux d'un
+  effet ajouté à l'image (`Bloom`, `DepthOfField`) : il refuse toute autre cible. Il ne liste pas
+  non plus `lightingChannels` d'un maillage ou d'une lumière, une structure.
+- **En attendant** : `runtime/post.ts` écrit les champs d'un effet lui-même (`writePassFields` :
+  une couleur posée en place, les autres assignés, un nom inconnu signalé), sans les bornes ni les
+  sortes que `fields()` vérifie ; `runtime/objectFields.ts` écrit les canaux d'éclairage par leur
+  membre, après avoir vérifié leurs trois interrupteurs.
+- **À ajouter au moteur** : les effets de post-process dans `fields()`, avec leurs bornes ; les
+  canaux d'éclairage d'un maillage et d'une lumière.
+
 ## Image de fond et ciel généré
 
 - **Constat** : une image ou une vidéo de fond est une grande sphère vue de l’intérieur, non

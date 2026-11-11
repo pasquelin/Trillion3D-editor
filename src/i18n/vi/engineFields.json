@@ -5162,6 +5162,7 @@
       "ragdoll": {
         "part": {
           "bone": "Xương",
+          "boneName": "Tên xương",
           "parent": "Phần cha",
           "role": "Vai trò",
           "side": "Phía",
@@ -6504,7 +6505,8 @@
     },
     "ragdoll": {
       "part": {
-        "bone": "Xương mà phần này làm chuyển động, theo thứ tự của nó trong bộ xương: mỗi xương một phần.",
+        "bone": "Xương mà phần này làm chuyển động, theo thứ tự của nó trong bộ xương: thứ tự này là thứ liên kết phần đó khi nó không nêu tên xương. Mỗi xương một phần.",
+        "boneName": "Tên của xương mà phần này làm chuyển động: chính tên này liên kết phần đó với bất kỳ bộ xương nào, dù thứ tự của xương ở đó là gì (tệp được lưu lại sẽ đánh số lại các nút của nó). Để trống thì chỉ thứ tự liên kết phần đó.",
         "parent": "Phần mà nó treo vào, theo thứ tự, luôn đứng trước nó; −1 cho gốc, phần đầu tiên (thường là hông).",
         "role": "Phần này là gì trong cơ thể: các phản xạ nhờ nó mà tìm thấy hông, đầu, tay và chân.",
         "side": "Phía của cơ thể: trái, phải hoặc giữa. Các phản xạ dựa vào đó để biết tay hoặc chân nào cần cử động.",

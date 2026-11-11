@@ -30,6 +30,16 @@ export function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
+/** Runs `write`; where it throws, notes `name` and why in `refused` instead: how a write of many
+ *  fields says each one refused and goes on with the rest. */
+export function writeOrNote(write: () => unknown, name: string, refused: string[]): void {
+  try {
+    write()
+  } catch (error) {
+    refused.push(`${name}: ${messageOf(error)}`)
+  }
+}
+
 /** `NaN` and `Infinity` are refused: `JSON.stringify` writes both as `null`. */
 export function readNumber(source: Record<string, unknown>, key: string, fallback: number): number {
   const value = source[key]

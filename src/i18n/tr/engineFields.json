@@ -5162,6 +5162,7 @@
       "ragdoll": {
         "part": {
           "bone": "Kemik",
+          "boneName": "Kemik adı",
           "parent": "Üst parça",
           "role": "Rol",
           "side": "Taraf",
@@ -6504,7 +6505,8 @@
     },
     "ragdoll": {
       "part": {
-        "bone": "Bu parçanın hareket ettirdiği kemik, iskeletteki sırasına göre: her kemik için tek bir parça.",
+        "bone": "Bu parçanın hareket ettirdiği kemik, iskeletteki sırasına göre: kemiğin adı verilmediğinde parçayı bağlayan bu sıradır. Her kemik için tek bir parça.",
+        "boneName": "Bu parçanın hareket ettirdiği kemiğin adı: parçayı, kemiğin o iskeletteki sırası ne olursa olsun, herhangi bir iskelete bağlar (yeniden kaydedilen bir dosya düğümlerini baştan numaralandırır). Boş bırakılırsa parçayı yalnızca sıra bağlar.",
         "parent": "Bu parçanın bağlı olduğu parça, sırasına göre; her zaman ondan önce gelir; kök için −1, yani ilk parça (genellikle kalça).",
         "role": "Parçanın vücuttaki rolü: refleksler kalçayı, kafayı, elleri ve ayakları bununla bulur.",
         "side": "Vücudun tarafı: sol, sağ veya orta. Refleksler hangi eli veya ayağı oynatacaklarını bununla bilir.",

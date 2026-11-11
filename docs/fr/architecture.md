@@ -1540,9 +1540,8 @@ de l’éditeur (`model/materialAsset.ts`) voyage dans l’attribut du studio (`
 - `runtime/materialGraph.ts` : le graphe de l’éditeur en `MaterialGraph` du moteur (interrupteurs
   statiques résolus, paramètres donnés par `set`) ; `runtime/materialFiles.ts` : la chaîne
   d’instances résolue, le matériau construit une fois pour les porteurs (maillages, lampes) du même
-  fichier et de la même face habillés ensemble, chaque construction tenue à part dans l’éditeur
-  (`runtime/apartShare.ts`), et reconstruit quand un fichier de sa chaîne change
-  (ses fonctions comprises) ; un script y change
+  fichier et de la même face habillés ensemble, et reconstruit quand un fichier de sa chaîne
+  change (ses fonctions comprises) ; un script y change
   les paramètres d’un porteur seul (`wornMaterial`, `self.material`) ; une matière de post-process
   rejoint l’image par `wearBlendable` (`runtime/post.ts`). Le jeu exporté lit le `.mtlx` par
   `fetch`.

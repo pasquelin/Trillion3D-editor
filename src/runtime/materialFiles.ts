@@ -24,8 +24,7 @@ import {
   withOverrides,
   type MaterialParameter,
 } from '@/model/materialParameters'
-import { apartFields, keepApart } from './apartShare'
-import { applyMaterialFields } from './declaredFields'
+import { applyMaterialFields, fieldOf, warnRefused } from './objectFields'
 import type { AssetSource } from './build'
 import { drawableMaterialFields } from './drawableFields'
 import {
@@ -331,8 +330,6 @@ type Wearer = {
   shelf: TextureShelf
   /** Bumped by every build asked, so a slow one never overwrites a newer one. */
   asked: number
-  /** Each build it is given kept apart from every other (`apartShare.ts`): the editor's. */
-  apart: boolean
   /** Told the surface of each file read: where a mesh's maps go is its geometry's, no material's. */
   read?: (surface: MaterialDesc) => void
   wear(material: Material): void
@@ -375,7 +372,8 @@ type Round = {
   build: MaterialBuild
   /** The surface it was built from, a script's overrides on this wearer included. */
   surface: MaterialDesc
-  written: WeakSet<Material>
+  /** Each material its values were written into, with the fields the engine refused there. */
+  written: WeakMap<Material, readonly string[]>
   told: boolean
 }
 
@@ -415,7 +413,7 @@ async function built(wearer: Wearer, reread: boolean, shelf: TextureShelf): Prom
       : resolved.file
   const build = await buildMaterialFile(engine, file, assets, wearer.doubleSided, shelf)
   build.faults.unshift(...resolved.faults)
-  return { resolved, build, surface: file.surface, written: new WeakSet(), told: false }
+  return { resolved, build, surface: file.surface, written: new WeakMap(), told: false }
 }
 
 /**
@@ -490,19 +488,22 @@ async function rebuild(wearer: Wearer, reread = true): Promise<void> {
     // Values alone moved: written into the material the wearers already hold, once for all of
     // them, nothing compiled.
     if (!round.written.has(held.material)) {
-      round.written.add(held.material)
+      // The pairs read against the new build's fields, which its changed ones join.
       const fields = changedFields(held.fields, next.fields)
-      applyMaterialFields(held.material, apartFields(held.material, fields), held.fields)
+      const refused = applyMaterialFields(held.material, fields, next.fields)
+      warnRefused(held.material, wearer.path, refused)
+      round.written.set(held.material, refused.map(fieldOf))
       const graph = held.material.graph
       for (const [name, value] of next.values) graph?.set(name, value)
     }
-    wearer.built = { ...next, material: held.material }
+    // A field the engine refused keeps what the material holds: the next edit of it is written.
+    const refused = round.written.get(held.material) ?? []
+    const kept = refused.filter(name => name in held.fields).map(name => [name, held.fields[name]])
+    const fields = { ...next.fields, ...Object.fromEntries(kept) }
+    wearer.built = { ...next, fields, material: held.material }
     release(next.material)
     return
   }
-  // Built apart from any other, or another mesh's build of the same fields would be one engine
-  // entry with it, and the file's next value edit would hide one of the two.
-  if (wearer.apart) keepApart(next.material)
   wearer.built = next
   wearer.wear(next.material)
   if (held) release(held.material)
@@ -535,7 +536,6 @@ function startWearing(
   doubleSided: boolean,
   assets: AssetSource,
   wear: (material: Material) => void,
-  apart = false,
   read?: (surface: MaterialDesc) => void,
 ): () => void {
   const wearer: Wearer = {
@@ -550,7 +550,6 @@ function startWearing(
     built: null,
     shelf: new Map(),
     asked: 0,
-    apart,
     read,
     wear,
     alive: object ? () => attached(object) : () => true,
@@ -560,23 +559,19 @@ function startWearing(
   return () => drop(wearer)
 }
 
-/**
- * A mesh dressed in a material file once it is built; its own material shows until then. `wear`
- * puts each build on; the editor also keeps each build `apart` (`apartShare.ts`).
- */
+/** A mesh dressed in a material file once it is built; its own material shows until then. */
 export function wearMaterialFile(
   engine: Engine,
   mesh: Mesh,
   path: string,
   doubleSided: boolean,
   assets: AssetSource,
-  wear: (material: Material) => void = material => {
-    mesh.material = material
-  },
-  apart = false,
   read?: (surface: MaterialDesc) => void,
 ): void {
-  startWearing(engine, mesh, path, doubleSided, assets, wear, apart, read)
+  const wear = (material: Material) => {
+    mesh.material = material
+  }
+  startWearing(engine, mesh, path, doubleSided, assets, wear, read)
 }
 
 /** Lets go of the material file `mesh` wears, which stays in the scene: another file, or its own

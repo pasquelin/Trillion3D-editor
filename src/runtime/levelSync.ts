@@ -3,7 +3,7 @@ import type { Engine } from '@/engine/loadEngine'
 import { parentsFirst } from '@/model/hierarchy'
 import type { Actor, ActorOf, Level } from '@/model/level'
 import { hungTransform, socketOf } from '@/model/pawnParts'
-import { isMesh } from './actors'
+import { isMesh, ownOf } from './actors'
 import {
   ACTOR_ID,
   applyTransform,
@@ -73,13 +73,6 @@ const builtKey = (actor: Actor): string =>
 
 const readsWorld = (actor: Actor): boolean =>
   actor.kind === 'mesh' && uvPlacement(actor.material).mode === 'world'
-
-/** The material a mesh was built in: its own, before a material file covers it. */
-function ownOf(object: Object3D): Material | null {
-  if (!isMesh(object)) return null
-  const material = object.material
-  return Array.isArray(material) ? null : material
-}
 
 /** The body's fields — `physics`, `mass`, and `engine.physics` — which the play session reads and
  *  the drawn object does not: changing a collision must not rebuild a mesh. A model's animation
@@ -327,7 +320,7 @@ export function createLevelSync(
    * The one it replaces is freed once no longer worn; one overtaken meanwhile, too.
    */
   const refreshOwn = (entry: Entry, actor: ActorOf<'mesh'>, mesh: Mesh) => {
-    const made = meshMaterial(engine, actor, assets, options.editor)
+    const made = meshMaterial(engine, actor, assets)
     if (entry.own) entry.stale.set(entry.own, made.slots)
     entry.own = made.material
     const covered = () => entry.actor.kind === 'mesh' && entry.actor.materialFile !== undefined

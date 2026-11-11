@@ -4,12 +4,12 @@ import { patchedActor } from '@/model/edits'
 import { createActor, emptyLevel } from '@/model/factory'
 import { newMaterial } from '@/model/materialAsset'
 import type { Actor, Level } from '@/model/level'
+import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine as engine } from '@/testing/engine-fixtures'
 import { isMesh } from './actors'
 import type { SyncOptions } from './levelSync'
 import { createLevelSync } from './levelSync'
 
-const NO_ASSETS = { url: async (path: string) => path, read: async () => null }
 const NO_MODELS = { load: () => Promise.reject(new Error('no model in these tests')) }
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0))
@@ -93,17 +93,13 @@ describe('createLevelSync', () => {
     for (const spy of made) expect(spy).not.toHaveBeenCalled()
   })
 
-  it('keeps two meshes painted alike apart, so the first edit of either is written in place', () => {
+  it('writes the first edit of a mesh painted like another in place, on its own material', () => {
     const { sync } = view({ editor: true, ready: heldWorld().ready })
     const one = createActor('mesh', { shape: 'cylinder' })
     const other = createActor('mesh', { shape: 'cylinder' })
     sync.sync(levelOf(one, other))
     const mesh = sync.objectOf(one.id)
     const own = wornBy(mesh)
-    const others = wornBy(sync.objectOf(other.id))
-    // Fields the engine would fold into one entry, and the first write copy away from the other.
-    expect(own.emissiveIntensity).not.toBe(others.emissiveIntensity)
-    expect(Math.abs(own.emissiveIntensity - 1)).toBeLessThanOrEqual(1e-4)
 
     const made = [vi.spyOn(engine.object, 'mesh'), vi.spyOn(engine.material, 'meshStandard')]
     const red = patchedActor(one, { material: { color: '#ff0000', emissiveIntensity: 2 } })
@@ -111,8 +107,8 @@ describe('createLevelSync', () => {
     expect(sync.objectOf(one.id)).toBe(mesh)
     expect(wornBy(mesh)).toBe(own)
     expect(own.color.getHexString()).toBe('ff0000')
-    expect(Math.abs(own.emissiveIntensity - 2)).toBeLessThanOrEqual(1e-4)
-    expect(own.emissiveIntensity).not.toBe(2)
+    expect(own.emissiveIntensity).toBe(2)
+    expect(wornBy(sync.objectOf(other.id)).color.getHexString()).not.toBe('ff0000')
     for (const spy of made) expect(spy).not.toHaveBeenCalled()
   })
 

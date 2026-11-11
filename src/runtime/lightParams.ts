@@ -5,7 +5,7 @@ import { DEG } from '@shared/vec3'
 const HEMISPHERE_GROUND = '#3a3226'
 
 /** What a light actor sets on its engine light beside its colour: made with, then written in place. */
-export function lightValues(actor: ActorOf<'light'>) {
+function lightValues(actor: ActorOf<'light'>) {
   const reaches = actor.light === 'point' || actor.light === 'spot' || actor.light === 'rectArea'
   const outer = actor.angle ?? 30
   return {

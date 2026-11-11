@@ -5162,6 +5162,7 @@
       "ragdoll": {
         "part": {
           "bone": "Hueso",
+          "boneName": "Nombre del hueso",
           "parent": "Parte padre",
           "role": "Rol",
           "side": "Lado",
@@ -6504,7 +6505,8 @@
     },
     "ragdoll": {
       "part": {
-        "bone": "El hueso que mueve esta parte, según su rango en el esqueleto: una parte por hueso.",
+        "bone": "El hueso que mueve esta parte, según su rango en el esqueleto: el rango es lo que la ata cuando no nombra su hueso. Una parte por hueso.",
+        "boneName": "El nombre del hueso que mueve esta parte: es lo que la ata a cualquier esqueleto, sea cual sea el rango del hueso allí (un archivo guardado de nuevo renumera sus nodos). Si está vacío, solo el rango la ata.",
         "parent": "La parte de la que cuelga, según su rango, siempre antes que ella; −1 para la raíz, la primera parte (la pelvis, en general).",
         "role": "Lo que la parte es en el cuerpo: los reflejos encuentran por ella la pelvis, la cabeza, las manos y los pies.",
         "side": "El lado del cuerpo: izquierda, derecha o centro. Los reflejos lo usan para saber qué mano o qué pie mover.",

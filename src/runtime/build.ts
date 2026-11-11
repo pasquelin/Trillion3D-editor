@@ -2,17 +2,20 @@ import type { Light, LoadedModel, Material, Mesh, Object3D, Texture } from 'tril
 import type { Engine } from '@/engine/loadEngine'
 import type { Actor, ActorOf, Transform } from '@/model/level'
 import { cameraBody } from '@/engine/cameraBody'
-import { applyFields } from '@/engine/engineSettings'
 import { asMarker, markerTokens } from '@/engine/markerPaint'
 import { playerStartBody } from '@/engine/startBody'
 import { capsuleSizeOf, socketOf } from '@/model/pawnParts'
 import { isMaterialPath } from '@/model/materialAsset'
 import { isMesh } from './actors'
-import { apartFields, keepApart } from './apartShare'
-import { applyLightFields, applyMaterialFields } from './declaredFields'
+import {
+  applyLightFields,
+  applyMaterialFields,
+  warnRefused,
+  writeObjectFields,
+} from './objectFields'
 import { engineGeometry, heldGeometry } from './geometryBlocks'
 import { wearLightFunction, wearMaterialFile } from './materialFiles'
-import { lightParameters, lightValues } from './lightParams'
+import { lightParameters } from './lightParams'
 import { inPlaceFields, materialRecipe } from './materialParams'
 import { placesItsMaps, placeUvs, uvPlacement, type UvPlacement } from './uvTiling'
 import { DEG } from '@shared/vec3'
@@ -121,14 +124,12 @@ export const poseOf = (object: Object3D): ArrayLike<number> =>
 
 /**
  * A mesh actor's own material at once, of its kind (`materialParams.ts`), with its engine fields
- * of the material, kept apart from every other in the editor (`apart`); each map joins it once
- * read, and `loaded` settles when every one has.
+ * of the material; each map joins it once read, and `loaded` settles when every one has.
  */
 export function meshMaterial(
   engine: Engine,
   actor: ActorOf<'mesh'>,
   assets: AssetSource,
-  apart: boolean,
 ): { material: Material; loaded: Promise<unknown>; slots: string[] } {
   const { member, parameters, maps } = materialRecipe(
     actor.material,
@@ -136,9 +137,11 @@ export function meshMaterial(
     actor.engine?.material,
   )
   const material = engine.material[member](parameters)
-  for (const reason of applyMaterialFields(material, actor.engine?.material, parameters))
-    console.warn(`[trillion3d-editor] ${actor.name}: ${reason}`)
-  if (apart) keepApart(material)
+  warnRefused(
+    material,
+    actor.name,
+    applyMaterialFields(material, actor.engine?.material, parameters),
+  )
   const loaded = Promise.all(
     maps.map(([slot, path]) => attachMap(engine, material, slot, path, assets)),
   )
@@ -175,7 +178,9 @@ async function attachMap(
   }
 }
 
-/** The engine light an actor stands for, before its engine fields. */
+/** The engine light an actor stands for, made with its values together — no field checked against
+ *  one not written yet —; they are written again by name with its engine fields (`overridesOf`),
+ *  so the checks of an edit say at its build what they refuse. */
 function lightOf(engine: Engine, actor: ActorOf<'light'>): Light {
   const values = lightParameters(actor)
   if (actor.light === 'hemisphere') return engine.light.hemisphere(values)
@@ -199,7 +204,6 @@ export type BuildOptions = {
  * that are plain assignments. Nothing here asks for a new object, geometry or material.
  */
 export function applyValues(object: Object3D, actor: Actor, own: Material | null): void {
-  const refused: string[] = []
   if (actor.kind === 'mesh' && own) {
     const { parameters } = materialRecipe(
       actor.material,
@@ -207,21 +211,14 @@ export function applyValues(object: Object3D, actor: Actor, own: Material | null
       actor.engine?.material,
     )
     const fields = inPlaceFields({ ...parameters, ...actor.engine?.material })
-    refused.push(...applyMaterialFields(own, apartFields(own, fields), parameters))
+    warnRefused(own, actor.name, applyMaterialFields(own, fields, parameters))
     object.castShadow = actor.castShadow
   }
-  if (actor.kind === 'light') {
+  if (actor.kind === 'light' && actor.lightFunctionScale) {
     const light = object as Light // what `lightOf` built for this light actor
-    light.color.set(actor.color)
-    refused.push(...applyFields(light, lightValues(actor)))
-    if (actor.lightFunctionScale) light.lightFunctionScale.set(...actor.lightFunctionScale)
+    light.lightFunctionScale.set(...actor.lightFunctionScale)
   }
-  refused.push(
-    ...(actor.kind === 'light'
-      ? applyLightFields(object, actor.light, actor.engine?.light)
-      : applyFields(object, actor.engine?.object)),
-  )
-  for (const reason of refused) console.warn(`[trillion3d-editor] ${actor.name}: ${reason}`)
+  warnRefused(object, actor.name, overridesOf(object, actor))
 }
 
 /** The engine object for one actor, its own transform applied; children are attached by the caller. */
@@ -236,31 +233,39 @@ export function buildActor(
   object.userData[ACTOR_ID] = actor.id
   object.visible = actor.visible
   applyTransform(object, actor.transform)
-  applyOverrides(object, actor)
+  // The actor's engine fields set by name (Details > Engine) on the mesh or the light; those of a
+  // mesh's material are set as it is made (`meshMaterial`).
+  warnRefused(object, actor.name, overridesOf(object, actor))
   // Hung nowhere yet: where it stands is its own pose. A parent's is read once it hangs under it.
   if (actor.kind === 'mesh' && isMesh(object) && uvPlacement(actor.material).mode === 'world')
     object.geometry = meshGeometry(engine, actor, undefined, poseOf(object))
   return object
 }
 
-/** The actor's engine fields set by name (Details > Engine) on the mesh or the light; those of a
- *  mesh's material are set as it is made (`meshMaterial`). */
-function applyOverrides(object: Object3D, actor: Actor) {
-  const overrides = actor.engine
-  if (!overrides) return
-  const refused =
-    actor.kind === 'light'
-      ? applyLightFields(object, actor.light, overrides.light)
-      : applyFields(object, overrides.object)
-  for (const reason of refused) console.warn(`[trillion3d-editor] ${actor.name}: ${reason}`)
+/**
+ * Writes the actor's values and engine fields by name on its light — the values its type takes,
+ * its fields over them — or its engine fields on its mesh: the only kinds that hold them
+ * (`targetsOfKind`). Returns those refused, all of them on any other kind.
+ */
+function overridesOf(object: Object3D, actor: Actor): string[] {
+  if (actor.kind === 'light') {
+    // A field left null keeps the actor's value under it.
+    const fields = Object.entries(actor.engine?.light ?? {}).filter(([, value]) => value !== null)
+    const values = { ...lightParameters(actor), ...Object.fromEntries(fields) }
+    // `as`: what `lightOf` built for this light actor.
+    return applyLightFields(object as Light, actor.light, values)
+  }
+  const fields = actor.engine?.object
+  if (actor.kind === 'mesh' && isMesh(object)) return writeObjectFields(object, fields)
+  const held = Object.entries(fields ?? {}).filter(([, value]) => value !== null)
+  return held.map(([name]) => `${name}: a ${actor.kind} holds no engine object fields`)
 }
 
 /**
- * The material file a mesh actor names, put on as each build of it lands, kept apart in the
- * editor; the mesh's own material shows until the first, the engine drawing it until the new one
- * is ready. Where the
- * file places its maps it speaks for the mesh's geometry, each time it is read: told to whoever
- * keeps the mesh in step, or written at once on a mesh no one does (a spawned one).
+ * The material file a mesh actor names, put on as each build of it lands; the mesh's own material
+ * shows until the first, the engine drawing it until the new one is ready. Where the file places
+ * its maps it speaks for the mesh's geometry, each time it is read: told to whoever keeps the mesh
+ * in step, or written at once on a mesh no one does (a spawned one).
  */
 export function wearActorFile(
   engine: Engine,
@@ -275,17 +280,8 @@ export function wearActorFile(
     ((worn: Mesh, placement: UvPlacement | null) => {
       if (placement) worn.geometry = meshGeometry(engine, actor, placement, poseOf(worn))
     })
-  wearMaterialFile(
-    engine,
-    mesh,
-    actor.materialFile,
-    actor.shape === 'plane',
-    assets,
-    material => {
-      mesh.material = material
-    },
-    options.editor,
-    surface => placed(mesh, placesItsMaps(surface) ? uvPlacement(surface) : null),
+  wearMaterialFile(engine, mesh, actor.materialFile, actor.shape === 'plane', assets, surface =>
+    placed(mesh, placesItsMaps(surface) ? uvPlacement(surface) : null),
   )
 }
 
@@ -299,7 +295,7 @@ function buildBody(
     case 'mesh': {
       const mesh = engine.object.mesh(
         meshGeometry(engine, actor),
-        meshMaterial(engine, actor, assets, options.editor).material,
+        meshMaterial(engine, actor, assets).material,
       )
       mesh.castShadow = actor.castShadow
       wearActorFile(engine, mesh, actor, assets, options)
