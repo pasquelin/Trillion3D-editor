@@ -5,7 +5,7 @@ import { createActor, emptyLevel } from '@/model/factory'
 import { newMaterial } from '@/model/materialAsset'
 import type { Actor, Level } from '@/model/level'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
-import { testEngine as engine } from '@/testing/engine-fixtures'
+import { isTrial, testEngine as engine } from '@/testing/engine-fixtures'
 import { isMesh } from './actors'
 import type { SyncOptions } from './levelSync'
 import { createLevelSync } from './levelSync'
@@ -222,8 +222,7 @@ describe('a picture painted twice before the world draws', () => {
     const made: Material[] = []
     const build = vi.spyOn(engine.material, 'meshStandard').mockImplementation(parameters => {
       const material = making(parameters)
-      // One made with nothing is the one parameters are tried on (`checkedParameters`).
-      if (parameters && Object.keys(parameters).length > 0) {
+      if (!isTrial(parameters)) {
         counted(material)
         made.push(material)
       }

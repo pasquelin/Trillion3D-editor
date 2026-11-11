@@ -2110,6 +2110,7 @@
       "preload": "« visible » carrega apenas os detalhes da câmera atual; « all » baixa de imediato toda a cobertura da cena, evitando esperar pelos detalhes que chegam mais tarde. « visible » por padrão.",
       "stageProfile": "Mede o tempo de GPU e de CPU de cada etapa da renderização, para identificar a que desacelera o quadro; as medições podem ser consultadas por programa. Desativado por padrão.",
       "diagnosticDetail": "« summary » fornece apenas estatísticas globais, pouco custosas; « trace » analisa cada quadro em detalhe, útil para rastrear um problema preciso, mas mais custoso. « summary » por padrão.",
+      "reference": "Desativa todas as aproximações da renderização: uma captura passa a ser a média de vários quadros inteiros, cada um deslocado por uma fração de pixel. É a referência verdadeira com a qual se compara uma técnica de renderização. Desativado por padrão.",
       "replicaCount": "Número de cópias instanciadas da cena. As cópias compartilham a geometria e os materiais, então a memória não se multiplica como ocorre com objetos duplicados. Valores possíveis: « 1 », « 4 », « 9 » ou « 12 ». 1 por padrão.",
       "clearColor": "Cor exibida atrás da cena onde nenhum objeto é desenhado, no formato hexadecimal RRGGBB, por exemplo 000000 para o preto puro. Serve de fundo uniforme quando a cena não tem céu. Por padrão, o motor escolhe."
     },
@@ -4690,6 +4691,7 @@
         "preload": "Modo de pré-carregamento",
         "stageProfile": "Perfil por etapa",
         "diagnosticDetail": "Nível de diagnóstico",
+        "reference": "Modo de referência",
         "replicaCount": "Número de réplicas",
         "clearColor": "Cor de fundo"
       },

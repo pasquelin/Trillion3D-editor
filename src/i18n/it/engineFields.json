@@ -2110,6 +2110,7 @@
       "preload": "« visible » carica solo i dettagli della camera attuale; « all » scarica subito tutta la copertura della scena, evitando di attendere i dettagli che arrivano più tardi. « visible » per impostazione predefinita.",
       "stageProfile": "Misura il tempo GPU e CPU di ogni fase del rendering, per individuare quella che rallenta il fotogramma; le misure sono consultabili via programma. Disattivato per impostazione predefinita.",
       "diagnosticDetail": "« summary » fornisce solo statistiche globali, poco costose; « trace » analizza ogni fotogramma in dettaglio, utile per rintracciare un problema preciso ma più costoso. « summary » per impostazione predefinita.",
+      "reference": "Disattiva tutte le approssimazioni del rendering: una cattura diventa la media di diversi fotogrammi interi, ciascuno spostato di una frazione di pixel. È l’immagine di riferimento esatta con cui si confronta una tecnica di rendering. Disattivato per impostazione predefinita.",
       "replicaCount": "Numero di copie istanziate della scena. Le copie condividono geometria e materiali, quindi la memoria non si moltiplica come per oggetti duplicati. Valori possibili: « 1 », « 4 », « 9 » o « 12 ». 1 per impostazione predefinita.",
       "clearColor": "Colore mostrato dietro la scena dove non viene disegnato alcun oggetto, in formato esadecimale RRGGBB, ad esempio 000000 per il nero puro. Serve da sfondo uniforme quando la scena non ha cielo. Per impostazione predefinita, sceglie il motore."
     },
@@ -4690,6 +4691,7 @@
         "preload": "Modalità di precaricamento",
         "stageProfile": "Profilazione per fase",
         "diagnosticDetail": "Livello di diagnostica",
+        "reference": "Modalità riferimento",
         "replicaCount": "Numero di repliche",
         "clearColor": "Colore di sfondo"
       },

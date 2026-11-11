@@ -68,10 +68,11 @@ export function withoutKey<T>(record: Record<string, T>, key: string): Record<st
   return rest
 }
 
-/** `record`'s entries whose key is one of `keys`. */
-export function pickKeys<V>(record: Record<string, V>, keys: readonly string[]): Record<string, V> {
-  return Object.fromEntries(Object.entries(record).filter(([key]) => keys.includes(key)))
-}
+/** `fields` but those `keep` turns away. */
+export const fieldsWhere = <V>(
+  fields: Readonly<Record<string, V>>,
+  keep: (field: string) => boolean,
+): Record<string, V> => Object.fromEntries(Object.entries(fields).filter(([field]) => keep(field)))
 
 /** `record` without its keys set to null; what a null means is its caller's to say. */
 export function withoutNulls<V>(record: Record<string, V | null>): Record<string, V> {

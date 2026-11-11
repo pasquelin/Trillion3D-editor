@@ -14,7 +14,7 @@ import {
 import { functionPins } from '@/model/materialFunctions'
 import { addNode, callFunction, connect, withStarterGraph } from '@/model/materialGraphEdits'
 import { MaterialNodeTable } from '@/model/materialNodeTable'
-import { testEngine } from '@/testing/engine-fixtures'
+import { isTrial, testEngine } from '@/testing/engine-fixtures'
 import type { AssetSource } from './build'
 import {
   buildMaterialFile,
@@ -88,10 +88,6 @@ function counting(path: string) {
 }
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 20))
-
-/** Whether a material was made with parameters: one made with nothing is a trial. */
-const isMadeWith = (parameters: object | undefined) =>
-  parameters !== undefined && Object.keys(parameters).length > 0
 
 afterEach(() => {
   holding(null)
@@ -280,6 +276,26 @@ describe('material files worn by the scene', () => {
     expect(blendables.entries[0]?.weight).toBe(0.5)
     worn.release()
     expect(blendables.size).toBe(0)
+  })
+
+  // A domain's own few fields are what its build writes: an edit of one reaches the image.
+  it('follows an edit of a post-process file’s own fields', async () => {
+    const blendables = new testEngine.Blendables()
+    const grade = (blendablePriority: number): MaterialFile => ({
+      ...starter(),
+      domain: 'postProcess',
+      properties: MaterialProperties.parse({ blendablePriority }),
+    })
+    const files: Record<string, MaterialAsset> = { 'Materials/Grade.mtlx': grade(1) }
+    holding(reading(files))
+    const worn = wearBlendable(testEngine, blendables, 'Materials/Grade.mtlx', 1, assets)
+    await expect.poll(() => blendables.entries[0]?.material.blendablePriority).toBe(1)
+
+    files['Materials/Grade.mtlx'] = grade(3)
+    materialChanged('Materials/Grade.mtlx')
+
+    await expect.poll(() => blendables.entries[0]?.material.blendablePriority).toBe(3)
+    worn.release()
   })
 
   it('draws the blend modes and domains with the engine’s fields', async () => {
@@ -510,8 +526,7 @@ describe('one material file worn by several meshes of one world', () => {
     materialChanged(ROCK)
     await expect.poll(() => worn(first).side).toBe('double')
     for (const mesh of meshes) await expect.poll(() => worn(mesh)).toBe(worn(first))
-    // A material made with nothing is the one its parameters are tried on (`checkedParameters`).
-    expect(made.mock.calls.filter(([parameters]) => isMadeWith(parameters))).toHaveLength(1)
+    expect(made.mock.calls.filter(([parameters]) => !isTrial(parameters))).toHaveLength(1)
     made.mockRestore()
     loads.mockRestore()
   })
