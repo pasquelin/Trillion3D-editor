@@ -5,7 +5,7 @@ import type { PostSettings } from '@/model/level'
 import { writeOrNote } from '@shared/guards'
 import type { AssetSource } from './build'
 import { wearBlendable, type WornBlendable } from './materialFiles'
-import { passValues, warnRefused, writePassFields } from './objectFields'
+import { warnRefused, writePassFields } from './objectFields'
 
 /**
  * A level's `settings.post` on a world — its exposure, display curve, vignette and sharpening,
@@ -32,7 +32,7 @@ const isBloom = (pass: EffectPass): pass is Bloom => pass.kind === 'bloom'
  * script — is said once, no caller left to hear it.
  */
 function giveBack(pass: EffectPass, who: string, rest: Record<string, unknown>): void {
-  warnRefused(pass, who, writePassFields(pass, rest))
+  warnRefused(pass, who, writePassFields(pass, rest).refused)
 }
 
 export function createPost(engine: Engine, world: World, assets?: AssetSource): LivePost {
@@ -100,16 +100,18 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       if (sharpness !== undefined) set('sharpness', () => (world.sharpness = sharpness))
       const glow = bloom()
       if (glow && post?.bloom) {
-        bloomRest = passValues(glow, post.bloom)
-        refused.push(...writePassFields(glow, post.bloom).map(reason => `bloom.${reason}`))
+        const wrote = writePassFields(glow, post.bloom)
+        bloomRest = wrote.before
+        refused.push(...wrote.refused.map(reason => `bloom.${reason}`))
       }
       if (depthOfField) {
         if (!lens) {
           lens = engine.effect.depthOfField()
           world.effects.add(lens)
         }
-        lensRest = passValues(lens, depthOfField)
-        refused.push(...writePassFields(lens, depthOfField).map(reason => `depthOfField.${reason}`))
+        const wrote = writePassFields(lens, depthOfField)
+        lensRest = wrote.before
+        refused.push(...wrote.refused.map(reason => `depthOfField.${reason}`))
       } else dropLens()
       blend(post?.materials ?? [])
       return refused
