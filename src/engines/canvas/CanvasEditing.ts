@@ -6,7 +6,7 @@ import { type CanvasSelection, type SelectionShape } from './canvasSelection'
 import { type SelectionMode } from './selectionOps'
 import type { WandOptions } from './wand'
 import type { GradientStyle } from './gradient'
-import { isMaskKey, maskKey, maskWearer } from './compositor'
+import { maskKey, surfaceKeysOf, surfaceLayer } from './compositor'
 import type {
   AwaitingPixels,
   LayerSurface,
@@ -191,15 +191,9 @@ export abstract class CanvasEditing extends CanvasPixels {
     return asked
   }
 
-  /** Last, the stage whole: what waited for a surface born in it (`afterPixels`). */
-  protected reconcile(): void {
-    super.reconcile()
-    this.drainAwaited()
-  }
-
   /**
    * What waited for the pixels of each surface they are in now, done in the order asked — where
-   * pixels land: their saved ones decoded, the stage reconciled. What waited for a surface whose
+   * pixels land: their saved ones decoded, the stage reconciled (`CanvasMasks.reconcile`). What waited for a surface whose
    * layer, or mask, has left the stack goes with it: one born again under its key — the mask given
    * back, another given — is not the one it was asked of. Whether anything was done.
    */
@@ -216,10 +210,10 @@ export abstract class CanvasEditing extends CanvasPixels {
     return ran
   }
 
-  /** Whether the stack holds surface `key`'s layer — and, for a mask's, the mask. */
+  /** Whether the stack holds surface `key` (`surfaceKeysOf`). */
   private inStack(key: string): boolean {
-    const layer = this.state && layerById(this.state, isMaskKey(key) ? maskWearer(key) : key)
-    return isMaskKey(key) ? Boolean(layer?.mask) : Boolean(layer)
+    const layer = this.state && layerById(this.state, surfaceLayer(key))
+    return Boolean(layer && surfaceKeysOf(layer).includes(key))
   }
 
   /** Whether surface `key`'s pixels are in: the surface built, none of its saved ones on their way. */
