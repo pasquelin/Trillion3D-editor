@@ -1,12 +1,9 @@
 import { mdiShapePlusOutline } from '@mdi/js'
 import { useCallback, useMemo, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  CategoryFoldButton,
-  CategoryPanel,
-  type CategorySection,
-} from '@/components/CategoryPanel/CategoryPanel'
+import { CategoryPanel, type CategorySection } from '@/components/CategoryPanel/CategoryPanel'
 import { EmptyState } from '@/components/EmptyState'
+import { PanelFoldButton } from '@/components/TreeFoldButton'
 import { act } from '@/core/actions/registry'
 import { KIND_TINTS } from '@/features/outliner/actorIcons'
 import { editsModelFile, useLevelStore } from '@/stores/level'
@@ -22,7 +19,7 @@ import {
 
 /** The panel's title row. */
 export function PlaceActorsActions() {
-  return <CategoryFoldButton panel="place" />
+  return <PanelFoldButton panel="place" />
 }
 
 const dragActor = (item: PlaceItem, event: DragEvent) => {

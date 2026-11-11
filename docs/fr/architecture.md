@@ -514,17 +514,16 @@ refusée aussi.
 Dans un `.gltf`, une adresse `data:` est remplacée là où elle est écrite, le reste du texte intact.
 `gltfMaterials` donne la table des cartes de chaque matériau, la source propre de la texture avant
 celle d'une extension ; les `uses` d'une image en sont le regroupement, et les Détails la prennent
-telle quelle. `character/modelSource.ts` lit les images d'une source par ce même module :
-`readImageFacts` dit d'une image ce que `model.listImages` en dit (ses octets, son format lu au
-besoin sur eux, ceux de l'image à côté compris, sa taille, son chemin, son refus). `features/image/modelPictures.ts`
-fait le lien avec le projet : `model.listImages` (rang, nom, format, taille, rangement, cartes qui
+telle quelle. `features/image/modelPictures.ts` lit les images d'une source par ce même module
+et fait le lien avec le projet : `model.listImages` (`imageEntry` : rang, nom, format — lu au
+besoin sur ses octets, ceux de l'image à côté compris —, taille, rangement, cartes qui
 la montrent, chemin à ouvrir, refus par genre — `compressed`, `unknown`, `unwritable` — et en mots),
 `modelFileOf` par `resolveModel`, la lecture (`imageFiles.ts` la prend par `pictureBytes`, sans
 `.ora` : le modèle ne garde que l'image, nommant son calque ; telle que ses pixels sont rangés,
 `asStored` remettant à 1 l'orientation EXIF d'un JPEG — le navigateur la suit en décodant, même
 avec `imageOrientation: 'none'` (Chrome 156), et le compilateur du moteur ne la suit pas : peinte
 tournée, elle était réécrite tournée sur le modèle. Les octets sont lus tels que le modèle les
-tient, sans copie (`imageBytesOf`) : sa taille et son format s'y lisent (`readImageFacts`), la
+tient, sans copie (`imageBytesOf`) : sa taille et son format s'y lisent (`imageEntry`), la
 taille telle que rangée (`storedSizeOf`) ; seuls ceux que l'éditeur ouvre sont mis ainsi
 (`readModelPicture`) — `asStored` copie le JPEG qu'il remet, sans jamais écrire les octets reçus,
 et une vue dans le binaire du modèle est copiée (`ownBytes`), qui le garderait entier en mémoire ;

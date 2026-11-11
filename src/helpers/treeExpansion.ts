@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import { sameMembers } from '@shared/collections'
 import { useLatest } from '@/hooks/useLatest'
 
 export type ParentNode = { id: string; parentId: string | null }
@@ -70,7 +71,7 @@ function shutWith(shut: SearchShut, term: string, change: (ids: Set<string>) => 
   const now = shut.term === term ? shut.ids : NONE_SHUT
   const ids = new Set(now)
   change(ids)
-  return ids.size === now.size && [...ids].every(id => now.has(id)) ? shut : { term, ids }
+  return sameMembers(ids, now) ? shut : { term, ids }
 }
 
 /** How a tree changes the folds it keeps of its own: the Outliner's, a picture's stack. */

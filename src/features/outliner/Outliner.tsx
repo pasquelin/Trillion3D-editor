@@ -29,7 +29,6 @@ import { samePosesAside } from '@/model/sameButPose'
 import { currentOverrides } from '@/stores/bindings'
 import { KIND_ICON } from '@/features/content/kindStyle'
 import { editsModel, editsModelFile, useLevelStore } from '@/stores/level'
-import { useTreeFolds } from '@/stores/treeFolds'
 import { useEditorStore } from '@/stores/editor'
 import { useActorClipboard } from '@/features/level/clipboardActions'
 import { LEVEL_ORDER, nameTitleSort, outlinerColumns, useOutlinerColumns } from './outlinerColumns'
@@ -149,9 +148,11 @@ function OutlinerTree() {
   useSearchHighlight(holder, collection.search.trim(), language)
   useOutlinerJump(holder, shownItems, shownOpen, open)
 
-  const anyExpanded = [...expandableIds].some(id => shownOpen.has(id))
-  useEffect(() => useTreeFolds.getState().note('scene', anyExpanded), [anyExpanded])
-  useFoldOrder('scene', null, (_, wanted) => setAll(wanted))
+  useFoldOrder(
+    'scene',
+    [...expandableIds].some(id => shownOpen.has(id)),
+    setAll,
+  )
 
   /**
    * What the two halves of the drag share: where the batch aims, and opening what it lands in.

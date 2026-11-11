@@ -1,11 +1,10 @@
 import { mdiFolderPlusOutline } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import { ToolButton } from '@/components/ToolButton'
-import { TreeFoldButton } from '@/components/TreeFoldButton'
+import { PanelFoldButton } from '@/components/TreeFoldButton'
 import { runAction } from '@/core/actions/registry'
 import { TIP_BOTTOM } from '@/helpers/tooltip'
 import { useLevelStore } from '@/stores/level'
-import { useTreeFolds } from '@/stores/treeFolds'
 import { openRename } from './outlinerRename'
 
 /**
@@ -27,8 +26,6 @@ async function newFolder(): Promise<void> {
 export function OutlinerActions() {
   const { t } = useTranslation()
   const open = useLevelStore(state => state.level !== null)
-  const expanded = useTreeFolds(state => state.scene.anyExpanded)
-  const ask = useTreeFolds(state => state.ask)
 
   return (
     <>
@@ -42,11 +39,7 @@ export function OutlinerActions() {
         disabled={!open}
         onClick={() => void newFolder()}
       />
-      <TreeFoldButton
-        expanded={expanded}
-        onFold={() => ask('scene')}
-        onUnfold={() => ask('scene')}
-      />
+      <PanelFoldButton panel="scene" />
     </>
   )
 }

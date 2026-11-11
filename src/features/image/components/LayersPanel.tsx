@@ -6,15 +6,9 @@ import {
   mdiTrashCanOutline,
   mdiTune,
 } from '@mdi/js'
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-  type KeyboardEvent,
-} from 'react'
+import { useCallback, useMemo, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import type { TFunction } from 'i18next'
+import { sameMembers } from '@shared/collections'
 import { useTranslation } from 'react-i18next'
 import { CollectionBar } from '@/components/CollectionBar/CollectionBar'
 import { ContextMenu } from '@/components/ContextMenu'
@@ -24,7 +18,7 @@ import { closingRow } from '@/components/closingRow'
 import { renderMenuRows } from '@/components/menuRows'
 import { ToolButton } from '@/components/ToolButton'
 import { Tree } from '@/components/Tree'
-import { TreeFoldButton } from '@/components/TreeFoldButton'
+import { PanelFoldButton } from '@/components/TreeFoldButton'
 import { VisibilityToggle } from '@/components/VisibilityToggle'
 import { act } from '@/core/actions/registry'
 import { allLayers, folded, folds, isGroup, layerById } from '@/engines/canvas/canvasState'
@@ -36,7 +30,6 @@ import { HINT_RIGHT, TIP_BOTTOM } from '@/helpers/tooltip'
 import { useFoldOrder } from '@/hooks/useFoldOrder'
 import { usePointerMenu } from '@/hooks/usePointerMenu'
 import { samePart } from '@/stores/canvasViews'
-import { useTreeFolds } from '@/stores/treeFolds'
 import {
   ADJUSTMENT_ENTRIES,
   onPictureChange,
@@ -105,8 +98,10 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
   )
   const nodes = searched?.nodes ?? stack
   const byId = useMemo(() => new Map(stack.map(node => [node.id, node])), [stack])
-  // Folding lives on the layer itself, so the set is read off the stack, never held beside it.
-  const unfolded = useMemo(
+  // Folding lives on the layer itself, so the set is read off the stack, never held beside it —
+  // the same set while its members stay: a drag rewrites the stack every frame, and a new one would
+  // have the list's folds read again each time.
+  const unfoldedNow = useMemo(
     () =>
       new Set(
         allLayers(state.layers)
@@ -115,6 +110,8 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
       ),
     [state.layers],
   )
+  const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(unfoldedNow)
+  if (unfolded !== unfoldedNow && !sameMembers(unfolded, unfoldedNow)) setUnfolded(unfoldedNow)
   // The stack's folds change through the action an agent runs.
   const ownFolds = useMemo<TreeFolds>(
     () => ({
@@ -138,8 +135,7 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
     () => nodes.some(node => node.parentId !== null && expandedIds.has(node.parentId)),
     [nodes, expandedIds],
   )
-  useEffect(() => useTreeFolds.getState().note('layers', anyExpanded), [anyExpanded])
-  useFoldOrder('layers', null, (_, wanted) => setAll(wanted))
+  useFoldOrder('layers', anyExpanded, setAll)
   // A part picked is the one row selected: Details shows it, not its layer.
   const selectedIds = useMemo(() => {
     const row = pickedPart
@@ -405,10 +401,7 @@ function StackActions({ path, state }: { path: string; state: PictureStack }) {
   }
   const operations = (close: () => void) =>
     renderMenuRows(stackMenuRows({ path, layerIds: picked, t }), close)
-  // What the list draws open says the button's word, the list folding or opening it all; none that
-  // folds in the stack greys it. Once a stack: a drag rewrites it every frame.
-  const expanded = useTreeFolds(folding => folding.layers.anyExpanded)
-  const ask = useTreeFolds(folding => folding.ask)
+  // None that folds in the stack greys the fold button. Once a stack: a drag rewrites it every frame.
   const foldsAny = useMemo(() => allLayers(state.layers).some(folds), [state.layers])
 
   return (
@@ -467,10 +460,8 @@ function StackActions({ path, state }: { path: string; state: PictureStack }) {
         opensOnClick
         rows={operations}
       />
-      <TreeFoldButton
-        expanded={expanded}
-        onFold={() => ask('layers')}
-        onUnfold={() => ask('layers')}
+      <PanelFoldButton
+        panel="layers"
         refusal={foldsAny ? undefined : refusalTip({ refusal: 'nothingFolds', layer: null })}
       />
     </>

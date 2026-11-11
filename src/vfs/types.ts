@@ -171,7 +171,9 @@ export async function walkEntries(
         gone.add(folder.path)
         return []
       }
-      entries.push(...children)
+      // One at a time: a folder of a few hundred thousand files is past what a call's arguments
+      // hold.
+      for (const entry of children) entries.push(entry)
       return children.filter(entry => entry.kind === 'folder' && enters(entry))
     }),
   )

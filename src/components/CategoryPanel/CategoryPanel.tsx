@@ -7,7 +7,6 @@ import { IconTile } from '@/components/IconTile'
 import { PANEL_SCROLL } from '@/components/panelStyles'
 import { Row } from '@/components/Row'
 import { rowSkin } from '@/components/styles'
-import { TreeFoldButton } from '@/components/TreeFoldButton'
 import { cn } from '@/helpers/cn'
 import {
   LIST_ONLY,
@@ -19,7 +18,7 @@ import { useFoldOrder } from '@/hooks/useFoldOrder'
 import { useLatest } from '@/hooks/useLatest'
 import { useLitRow } from '@/hooks/useLitRow'
 import { sameValues } from '@/helpers/objects'
-import { useTreeFolds, type TreeFoldPanel } from '@/stores/treeFolds'
+import type { TreeFoldPanel } from '@/stores/treeFolds'
 import { foldForSearch } from '@shared/text'
 import { CategoryRows } from './CategoryRows'
 import { foundSections } from './foundSections'
@@ -40,7 +39,7 @@ export type CategoryLook = {
 export type CategorySection<T> = { id: string; title: string; items: readonly T[] }
 
 type CategoryPanelProps<T> = {
-  /** Whose « fold everything » this panel obeys (`CategoryFoldButton`). */
+  /** Whose « fold everything » this panel obeys (`PanelFoldButton`). */
   panel: TreeFoldPanel
   /** The handle the MCP reaches the bar and the sections by. Never a translated word. */
   scId: string
@@ -327,9 +326,8 @@ export function useCategoryFolds(
 ) {
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set())
   const anyExpanded = groups.some(group => !folded.has(group.id))
-  useEffect(() => useTreeFolds.getState().note(panel, anyExpanded), [panel, anyExpanded])
-  useFoldOrder(panel, groups, (shown, wanted) =>
-    setFolded(wanted ? new Set() : new Set(shown.map(group => group.id))),
+  useFoldOrder(panel, anyExpanded, wanted =>
+    setFolded(wanted ? new Set() : new Set(groups.map(group => group.id))),
   )
   const toggle = (id: string) =>
     setFolded(current => {
@@ -339,13 +337,4 @@ export function useCategoryFolds(
     })
   // A search opens every section: what it found is never folded away.
   return { folded: searching ? NOTHING_FOLDED : folded, toggle }
-}
-
-/** The button such a panel publishes on its title row: fold or unfold every section. */
-export function CategoryFoldButton({ panel }: { panel: TreeFoldPanel }) {
-  const expanded = useTreeFolds(state => state[panel].anyExpanded)
-  const ask = useTreeFolds(state => state.ask)
-  return (
-    <TreeFoldButton expanded={expanded} onFold={() => ask(panel)} onUnfold={() => ask(panel)} />
-  )
 }

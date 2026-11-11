@@ -13,12 +13,11 @@ import type { BarItem } from '@/components/CollectionBar/barTools'
 import { CollectionBar } from '@/components/CollectionBar/CollectionBar'
 import { MenuButton } from '@/components/MenuButton'
 import { renderMenuRows } from '@/components/menuRows'
-import { TreeFoldButton } from '@/components/TreeFoldButton'
+import { PanelFoldButton } from '@/components/TreeFoldButton'
 import { LibraryBar } from '@/features/cloud/LibraryBar'
 import { FOLDER_SORTS, folderSortOf } from '@/helpers/folderSort'
 import { TIP_BOTTOM } from '@/helpers/tooltip'
 import { useProjectStore } from '@/stores/project'
-import { useTreeFolds } from '@/stores/treeFolds'
 import { deleteEntries, viewContent } from './contentCommands'
 import { browsedFolder, useContentStore } from './contentStore'
 import { ContentFilterMenu } from './ContentFilterMenu'
@@ -47,15 +46,12 @@ function ContentBar() {
   const selection = useContentStore(state => state.selection)
   const collection = useContentStore(state => state.collection)
   const showTrash = useContentStore(state => state.showTrash)
-  const expanded = useTreeFolds(state => state.explorer.anyExpanded)
-  const ask = useTreeFolds(state => state.ask)
   const trashable = selection.length > 0 && selection.every(isMovable)
   const sorts = useMemo(
     () => FOLDER_SORTS.map(value => ({ value, label: t(`explorer.sort.${value}`) })),
     [t],
   )
   const adds = creationRows(folder, t)
-  const foldTree = () => ask('explorer')
 
   const start: BarItem[] = [
     {
@@ -160,7 +156,7 @@ function ContentBar() {
         }}
       />
       {/* Last, as in ADS: the chassis follows the actions with its close button. */}
-      <TreeFoldButton expanded={expanded} onFold={foldTree} onUnfold={foldTree} />
+      <PanelFoldButton panel="explorer" />
     </>
   )
 }
