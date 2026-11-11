@@ -43,6 +43,12 @@
     "foldAllHint": "一次折叠所有分组，以回到面板顶部",
     "unfoldAll": "全部展开",
     "unfoldAllHint": "一次重新展开所有分组",
+    "foldFoldersHint": "一次折叠树中的所有文件夹，以回到列表顶部",
+    "unfoldFoldersHint": "一次重新展开所有包含其他项的文件夹",
+    "foldCategoriesHint": "一次折叠所有类别，以回到列表顶部",
+    "unfoldCategoriesHint": "一次重新展开所有类别",
+    "foldBranchesHint": "一次折叠包含其他项的组和 Actor，只看场景的顶层",
+    "unfoldBranchesHint": "一次重新展开包含其他项的组和 Actor",
     "fields": {
       "width": "宽度（m）",
       "height": "高度（m）",

@@ -230,6 +230,7 @@
       "cancel": "Không nhập tệp này"
     },
     "sortHint": "Sắp xếp các tệp theo tên, loại, dung lượng hoặc ngày sửa đổi; thư mục vẫn đứng đầu",
+    "searchHint": "Tìm trong toàn bộ dự án, không chỉ thư mục đang mở: chỉ giữ các tệp có tên chứa mọi từ đã gõ. Bộ lọc loại được áp dụng thêm lên trên.",
     "gridViewHint": "Hiển thị các tệp dạng ảnh thu nhỏ, có xem trước hình ảnh",
     "listViewHint": "Hiển thị các tệp dạng danh sách, mỗi dòng một tệp",
     "smallerHint": "Ảnh thu nhỏ nhỏ hơn, để xem nhiều tệp cùng lúc hơn",

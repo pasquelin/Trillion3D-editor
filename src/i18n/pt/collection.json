@@ -1,7 +1,8 @@
 {
   "collection": {
     "search": "Buscar…",
-    "searchHint": "Filtra a coleção por nome",
+    "searchHint": "Mantém apenas o que contém cada palavra digitada, em qualquer ordem",
+    "categorySearchHint": "Mantém apenas as linhas cujo nome, descrição ou categoria contém cada palavra digitada; ↑ ↓ passam de uma linha para a outra, Enter escolhe a destacada.",
     "sort": "Ordenar",
     "sortHint": "Altera a ordem em que os itens são listados",
     "gridView": "Ícones",

@@ -43,6 +43,12 @@
     "foldAllHint": "Replie tous les groupes d’un coup, pour retrouver le début du panneau",
     "unfoldAll": "Tout déplier",
     "unfoldAllHint": "Rouvre tous les groupes d’un coup",
+    "foldFoldersHint": "Replie d’un coup tous les dossiers de l’arbre, pour retrouver le début de la liste",
+    "unfoldFoldersHint": "Rouvre d’un coup tous les dossiers qui en contiennent d’autres",
+    "foldCategoriesHint": "Replie d’un coup toutes les catégories, pour retrouver le début de la liste",
+    "unfoldCategoriesHint": "Rouvre d’un coup toutes les catégories",
+    "foldBranchesHint": "Replie d’un coup les groupes et les acteurs qui en portent d’autres, pour ne voir que le haut de la scène",
+    "unfoldBranchesHint": "Rouvre d’un coup les groupes et les acteurs qui en portent d’autres",
     "fields": {
       "width": "Largeur (m)",
       "height": "Hauteur (m)",

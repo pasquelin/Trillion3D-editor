@@ -33,9 +33,10 @@ function usePaletteKinds(path: string | null): readonly string[] | null {
   )
 }
 
-/** The Palette's title row. */
+/** The Palette's title row: its families fold, once the material in front is open. */
 export function MaterialPaletteActions() {
-  return <PanelFoldButton panel="palette" />
+  const { t } = useTranslation()
+  return <PanelFoldButton panel="palette" folds="categories" absent={t('material.loading')} />
 }
 
 /**

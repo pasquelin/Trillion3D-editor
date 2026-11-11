@@ -43,6 +43,12 @@
     "foldAllHint": "Lipat semua grup sekaligus, untuk kembali ke awal panel",
     "unfoldAll": "Buka semua lipatan",
     "unfoldAllHint": "Buka kembali semua grup sekaligus",
+    "foldFoldersHint": "Melipat sekaligus semua folder di pohon, untuk kembali ke awal daftar",
+    "unfoldFoldersHint": "Membuka lagi sekaligus semua folder yang berisi folder lain",
+    "foldCategoriesHint": "Melipat sekaligus semua kategori, untuk kembali ke awal daftar",
+    "unfoldCategoriesHint": "Membuka lagi sekaligus semua kategori",
+    "foldBranchesHint": "Melipat sekaligus grup dan aktor yang memuat yang lain, untuk hanya melihat bagian atas adegan",
+    "unfoldBranchesHint": "Membuka lagi sekaligus grup dan aktor yang memuat yang lain",
     "fields": {
       "width": "Lebar (m)",
       "height": "Tinggi (m)",

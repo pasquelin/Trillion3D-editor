@@ -1,7 +1,8 @@
 {
   "collection": {
     "search": "검색…",
-    "searchHint": "이름으로 컬렉션을 필터링합니다",
+    "searchHint": "입력한 모든 단어가 어떤 순서로든 들어 있는 것만 남깁니다",
+    "categorySearchHint": "이름, 설명 또는 카테고리에 입력한 모든 단어가 들어 있는 행만 남깁니다. ↑ ↓로 행을 옮기고, Enter로 강조된 행을 고릅니다.",
     "sort": "정렬",
     "sortHint": "항목이 나열되는 순서를 바꿉니다",
     "gridView": "아이콘",

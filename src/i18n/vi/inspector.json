@@ -43,6 +43,12 @@
     "foldAllHint": "Gấp tất cả các nhóm cùng một lúc, để quay lại đầu bảng",
     "unfoldAll": "Mở tất cả",
     "unfoldAllHint": "Mở lại tất cả các nhóm cùng một lúc",
+    "foldFoldersHint": "Thu gọn cùng lúc mọi thư mục trong cây, để quay về đầu danh sách",
+    "unfoldFoldersHint": "Mở lại cùng lúc mọi thư mục có chứa thư mục khác",
+    "foldCategoriesHint": "Thu gọn cùng lúc mọi danh mục, để quay về đầu danh sách",
+    "unfoldCategoriesHint": "Mở lại cùng lúc mọi danh mục",
+    "foldBranchesHint": "Thu gọn cùng lúc các nhóm và actor có chứa thành phần khác, để chỉ thấy phần trên của cảnh",
+    "unfoldBranchesHint": "Mở lại cùng lúc các nhóm và actor có chứa thành phần khác",
     "fields": {
       "width": "Độ rộng (m)",
       "height": "Chiều cao (m)",

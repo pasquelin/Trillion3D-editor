@@ -1,7 +1,8 @@
 {
   "collection": {
     "search": "Cerca…",
-    "searchHint": "Filtra la collezione per nome",
+    "searchHint": "Mantiene solo ciò che contiene ogni parola digitata, in qualsiasi ordine",
+    "categorySearchHint": "Mantiene solo le righe il cui nome, descrizione o categoria contiene ogni parola digitata; ↑ ↓ passano da una riga all’altra, Invio prende quella evidenziata.",
     "sort": "Ordina",
     "sortHint": "Cambia l’ordine in cui sono elencati gli elementi",
     "gridView": "Icone",

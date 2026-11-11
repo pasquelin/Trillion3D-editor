@@ -8,6 +8,7 @@
     "pickHint": "Chọn một thẻ để xem nó làm gì",
     "startTitle": "Để bắt đầu, hãy chọn một mẫu",
     "createHint": "Tạo tài liệu từ mẫu này, trong thư mục theo loại của nó, giống như nhấp đúp vào thẻ của mẫu",
+    "searchHint": "Chỉ giữ các mẫu có tên, mô tả, họ hoặc loại chứa mọi từ đã gõ.",
     "dropNeedsActor": "Thả “{{name}}” lên một actor trong cảnh có thể mang nó",
     "dropMissed": "“{{name}}” chưa được đặt: cảnh đã thay đổi, hoặc chế độ xem không xác định được nó rơi vào đâu. Chưa có gì được tạo: hãy thả lại.",
     "families": {

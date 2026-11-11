@@ -43,6 +43,12 @@
     "foldAllHint": "Ripiega tutti i gruppi in una volta, per tornare all’inizio del pannello",
     "unfoldAll": "Dispiega tutto",
     "unfoldAllHint": "Riapre tutti i gruppi in una volta",
+    "foldFoldersHint": "Chiude in una volta sola tutte le cartelle dell’albero, per tornare all’inizio dell’elenco",
+    "unfoldFoldersHint": "Riapre in una volta sola tutte le cartelle che ne contengono altre",
+    "foldCategoriesHint": "Chiude in una volta sola tutte le categorie, per tornare all’inizio dell’elenco",
+    "unfoldCategoriesHint": "Riapre in una volta sola tutte le categorie",
+    "foldBranchesHint": "Chiude in una volta sola i gruppi e gli attori che ne contengono altri, per vedere solo la parte alta della scena",
+    "unfoldBranchesHint": "Riapre in una volta sola i gruppi e gli attori che ne contengono altri",
     "fields": {
       "width": "Larghezza (m)",
       "height": "Altezza (m)",

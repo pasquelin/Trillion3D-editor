@@ -247,6 +247,7 @@
     "noLevel": "Open a scene to see its contents.",
     "newFolder": "New folder",
     "newFolderHint": "Creates a group at the root of the scene, or around the selection if there is one, then opens its name. A group holds actors: moving it moves them all.",
+    "searchHint": "Shows only the actors whose name holds these letters, with the groups and the actors that hold them, opened. The scene itself does not change.",
     "filters": "Filters",
     "filtersHint": "Keeps only some kinds of actor in the tree, the selection, or what is hidden, and adds each actor’s kind or identifier after its name. The parents of what is kept stay, to place it.",
     "filterKindHint": "Shows the actors of this kind. Several kinds can be ticked together.",

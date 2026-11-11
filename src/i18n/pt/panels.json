@@ -247,6 +247,7 @@
     "noLevel": "Abra uma cena para ver seu conteúdo.",
     "newFolder": "Nova pasta",
     "newFolderHint": "Cria um grupo na raiz da cena, ou em torno da seleção se houver uma, e então abre o seu nome. Um grupo organiza atores: movê-lo move todos eles.",
+    "searchHint": "Mostra apenas os atores cujo nome contém estas letras, com os grupos e os atores que os contêm, abertos. A própria cena não muda.",
     "filters": "Filtros",
     "filtersHint": "Mantém na árvore só alguns tipos de ator, a seleção ou o que está oculto, e acrescenta depois de cada nome o seu tipo ou identificador. Os pais do que sobra ficam, para situá-lo.",
     "filterKindHint": "Mostra os atores deste tipo. Vários tipos podem ser marcados juntos.",
