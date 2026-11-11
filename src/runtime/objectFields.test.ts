@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createActor, meshActor } from '@/model/factory'
 import { LightType, MATERIAL_KINDS, type Actor } from '@/model/level'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
+import { fieldsByName } from '@/engine/loadEngine'
 import { testEngine } from '@/testing/engine-fixtures'
 import { ownOf } from './actors'
 import { applyValues, buildActor } from './build'
@@ -249,6 +250,33 @@ describe('the fields of an effect pass', () => {
     expect(writePassFields(bloom, { convolution: { intensity: 2 } })).toEqual([])
     expect(bloom.convolution.intensity).toBe(2)
     expect(writePassFields(bloom, { matteBox: [] })).toHaveLength(1)
+    const lens = testEngine.effect.depthOfField()
+    expect(writePassFields(lens, { matteBox: [{ pitch: 5 }] })).toEqual([])
+    expect(lens.matteBox[0].pitch).toBe(5)
+  })
+
+  // Its member spreads what it is given: a value of another shape is refused, not lost.
+  it.each([
+    ['convolution', 5],
+    ['convolution', { nothing: 1 }],
+    ['levels', {}],
+    ['levels', [{ nothing: 1 }]],
+  ])('refuses a %s shaped as %j, and writes nothing of it', (field, value) => {
+    const bloom = testEngine.effect.bloom()
+    const before = JSON.stringify(Reflect.get(bloom, field))
+    expect(writePassFields(bloom, { [field]: value })).toHaveLength(1)
+    expect(JSON.stringify(Reflect.get(bloom, field))).toBe(before)
+  })
+
+  // Fails once the engine lists them: then `STRUCTURED_PASS_SETTINGS` goes, and its gap section.
+  it.each([
+    ['bloom', 'levels'],
+    ['bloom', 'convolution'],
+    ['bloom', 'dirtMask'],
+    ['depthOfField', 'matteBox'],
+  ])('finds no name for a %s’s %s in the engine yet', (kind, field) => {
+    const pass = kind === 'bloom' ? testEngine.effect.bloom() : testEngine.effect.depthOfField()
+    expect(() => fieldsByName().get(pass, field)).toThrow()
   })
 
   // Held to the rules its members read: a refused value leaves the pass as it was.
