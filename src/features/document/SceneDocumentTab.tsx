@@ -7,8 +7,8 @@ import { SceneView } from '@/features/viewport/LevelDocument'
 import { documentIn, isDocumentDirty, useLevelStore } from '@/stores/level'
 import type { SceneDocument } from './sceneDocument'
 
-/** What the tab says while its file is read, and once it could not be. */
-const SAID = {
+/** What the tab and the panels beside it say while its file is read, and once it could not be. */
+export const SCENE_DOCUMENT_SAID = {
   model: { reading: 'documents.model.reading', failed: 'documents.model.notOpened' },
   pawn: { reading: 'documents.pawn.reading', failed: 'documents.pawn.notOpened' },
 } satisfies Record<SceneDocument['kind'], { reading: string; failed: string }>
@@ -59,10 +59,5 @@ export function SceneDocumentTab({
         {overlay}
       </div>
     )
-  return (
-    <EmptyState
-      icon={KIND_ICON[kind]}
-      message={t(opening === 'failed' ? SAID[kind].failed : SAID[kind].reading)}
-    />
-  )
+  return <EmptyState icon={KIND_ICON[kind]} message={t(SCENE_DOCUMENT_SAID[kind][opening])} />
 }

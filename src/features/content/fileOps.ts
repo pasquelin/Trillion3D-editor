@@ -95,9 +95,6 @@ export const isPrivatePath = (path: string): boolean =>
 export const isMovable = (path: string): boolean =>
   !isFixedFolder(path) && !isInTrash(path) && !isPrivatePath(path)
 
-/** The same rule as `isAtOrUnder`, kept under the name the document-follow module imports. */
-export { isAtOrUnder as isInside }
-
 /**
  * `brick.png` → `['brick', '.png']`; a document keeps its double extension: `['Main', '.scene.json']`,
  * `['HUD', '.ui.json']` — cut at the last dot, a copy came out `HUD.ui 2.json`.

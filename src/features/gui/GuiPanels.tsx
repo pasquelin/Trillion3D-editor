@@ -20,18 +20,22 @@ import { useFrontPicture } from '@/features/image/components/frontPicture'
 import { Outliner } from '@/features/outliner/Outliner'
 import { OutlinerActions } from '@/features/outliner/OutlinerActions'
 import { useEditorStore } from '@/stores/editor'
-import { documentIn, modelDocumentKey, useLevelStore } from '@/stores/level'
+import { documentIn, modelDocumentKey, pawnDocumentKey, useLevelStore } from '@/stores/level'
 import { MotionDetails } from '@/features/character/components/MotionDetails'
+import { SCENE_DOCUMENT_SAID } from '@/features/document/SceneDocumentTab'
+import type { SceneDocument } from '@/features/document/sceneDocument'
 import { GuiDetails } from './GuiDetails'
 import { GuiOutliner } from './GuiOutliner'
 
-/** A model's tab in front whose scene is not open yet — read still —: the panels show nothing of
- *  the scene behind it. */
-function useModelWaiting(): boolean {
+/** The kind of the model's or pawn's tab in front whose scene is not open yet — read still —, so
+ *  the panels show nothing of the scene behind it; null otherwise. */
+function useSceneWaiting(): SceneDocument['kind'] | null {
   const model = useFrontPath('model')
-  return useLevelStore(
-    state => model !== null && documentIn(state, modelDocumentKey(model)) === null,
-  )
+  const pawn = useFrontPath('pawn')
+  return useLevelStore(state => {
+    if (model !== null && documentIn(state, modelDocumentKey(model)) === null) return 'model'
+    return pawn !== null && documentIn(state, pawnDocumentKey(pawn)) === null ? 'pawn' : null
+  })
 }
 
 /**
@@ -41,10 +45,10 @@ function useModelWaiting(): boolean {
  */
 export function OutlinerPanel() {
   const gui = useFrontPath('gui')
-  const waiting = useModelWaiting()
+  const waiting = useSceneWaiting()
   // `key`: the tree's fold state opens on the root's id, which differs per interface.
   if (gui) return <GuiOutliner key={gui} documentId={gui} />
-  return waiting ? null : <Outliner />
+  return waiting !== null ? null : <Outliner />
 }
 
 /** The level's folder and fold buttons; nothing while an interface is in front. */
@@ -65,8 +69,8 @@ export function DetailsPanel() {
   const skybox = useFrontPath('skybox')
   // A data table's tab in front: the picked row and the columns.
   const dataTable = useFrontPath('dataTable')
-  // A model still read has no details of its own, and shows no one else's.
-  const reading = useModelWaiting()
+  // A model or a pawn still read has no details of its own, and shows no one else's.
+  const reading = useSceneWaiting()
   const model = useFrontPath('model')
   const animating = useEditorStore(state => state.mode === 'animation')
   // A picture's tab in front: the picture, then its armed layer.
@@ -85,7 +89,10 @@ export function DetailsPanel() {
   // whose rest pose is the Skeleton mode's to edit.
   if (animating && model)
     return <Details alone above={<MotionDetails key={model} path={model} />} />
-  if (reading) return <EmptyState icon={KIND_ICON.model} message={t('documents.model.reading')} />
+  if (reading !== null)
+    return (
+      <EmptyState icon={KIND_ICON[reading]} message={t(SCENE_DOCUMENT_SAID[reading].reading)} />
+    )
   // The actor's and the scene's face wear the frame themselves: an actor offers favourites.
   const face = gui ? (
     <GuiDetails key={gui} documentId={gui} />

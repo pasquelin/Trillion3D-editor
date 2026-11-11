@@ -1,4 +1,5 @@
 import { ANIMATION_GRAPH_EXTENSION } from '@shared/domain/animationGraph'
+import { isUnder } from '@shared/domain/folder'
 import { SEQUENCE_EXTENSION } from '@/model/sequence'
 import { libraryPath } from '@/runtime/animation/modelClips'
 import { decoder } from '@/vfs/types'
@@ -21,7 +22,7 @@ export async function libraryClipsFor(
   const texts: string[] = []
   const held = new Set<string>()
   for (const [path, bytes] of files) {
-    if (!path.startsWith(`${game}/`)) continue
+    if (!isUnder(path, game)) continue
     const lower = path.toLowerCase()
     if (/\/animations\/[^/]+\.glb$/i.test(lower)) held.add(lower.split('/').pop() ?? '')
     if (NAMING.some(extension => lower.endsWith(extension))) texts.push(decoder.decode(bytes))

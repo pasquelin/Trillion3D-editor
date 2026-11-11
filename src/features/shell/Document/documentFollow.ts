@@ -1,6 +1,7 @@
 import type { PathChange } from '@shared/domain/fileOp'
 import { DOCUMENT_KIND_SPECS, documentFileOf, heldPaths } from '@/features/document/documentKinds'
-import { isInside, isInTrash } from '@/features/content/fileOps'
+import { isAtOrUnder } from '@shared/domain/folder'
+import { isInTrash } from '@/features/content/fileOps'
 import { storedPathCodec, type Follow } from '@/project/storedPaths'
 import {
   DOCUMENT_KINDS,
@@ -24,7 +25,7 @@ import { dropTab } from './closeTab'
  * (`documentFileOf`: itself, or the model that carries an image) is `from` or lies in it.
  */
 const goesWith = (kind: DocumentKind, path: string, from: string): boolean =>
-  isInside(documentFileOf(kind, path), from)
+  isAtOrUnder(documentFileOf(kind, path), from)
 
 /**
  * The tabs of what went to the trash go with it, their edits too: a tab over a file that is gone
