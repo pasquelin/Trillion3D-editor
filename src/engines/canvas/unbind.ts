@@ -11,15 +11,25 @@ export function unbind(shader: Shader, names: readonly string[]): void {
 }
 
 /**
- * A pass aimed, drawn with, and let go of: `release` — what unbinds the textures `aim` bound —
- * runs however the draw ends, a throw included, so no pass can leave a texture bound, one added
- * later included. The shape every pass is drawn in, `MeshPasses.run` the first.
+ * `draw` run with `shader` aimed at `textures`, by the name each is read under — one left out
+ * (undefined) is not bound —, and those it bound let go of however the draw ends, a throw
+ * included (`unbind`): what is let go of is what was bound, so no pass can leave one bound. The
+ * shape every pass is drawn in, `MeshPasses.run` the first.
  */
-export function drawAimed<T>(aim: () => void, draw: () => T, release: () => void): T {
+export function drawBound<T>(
+  shader: Shader,
+  textures: Readonly<Record<string, Texture | undefined>>,
+  draw: () => T,
+): T {
+  const bound: string[] = []
   try {
-    aim()
+    for (const [name, texture] of Object.entries(textures)) {
+      if (!texture) continue
+      shader.resources[name] = texture.source
+      bound.push(name)
+    }
     return draw()
   } finally {
-    release()
+    unbind(shader, bound)
   }
 }

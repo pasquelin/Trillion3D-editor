@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
-import type { Texture } from 'pixi.js'
 
 /** Every program `Filter.from` was handed, as each pass of the canvas builds one. */
 const programs: { vertex: string; fragment: string }[] = []
@@ -63,9 +62,7 @@ function buildEveryPass(): void {
   straighteningPass()
   viewTransform()
   inkPass([0.5, 0.25, 0], 'normal', [1, 2, 4])
-  // `as`: the pass reads no more of a texture than its source and its size.
-  const scratch = { source: {}, width: 1, height: 1 } as unknown as Texture
-  createSoftCut(scratch, scratch)
+  createSoftCut()
 }
 
 describe('the passes of the canvas', () => {

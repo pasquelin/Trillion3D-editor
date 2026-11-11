@@ -711,14 +711,23 @@ describe('setShapeOutline', () => {
   describe('under a linked mask', () => {
     const masked = setLayerMask('box', { enabled: true, linked: true }).apply(state)
     const page = outlineOnPage(masked, shape(masked))
-    /** What the engine is asked to move the mask by, each time. */
+    /**
+     * What the engine is asked to move the mask by, each time — a revert asking for it back, all
+     * for the one entry the gesture's steps merge into.
+     */
     const shifts = () => {
       const moves: Point[] = []
-      const port: MaskShiftPort = (_, layerId, by) => {
-        expect(layerId).toBe('box')
-        moves.push(by)
+      const owners = new Set<string>()
+      const port: MaskShiftPort = {
+        gesture: 'drag',
+        shift: (_, layerId, { by, owner, undo }) => {
+          expect(layerId).toBe('box')
+          expect(undo).toBe(by.x < 0 || by.y < 0)
+          owners.add(owner)
+          moves.push(by)
+        },
       }
-      return { moves, port }
+      return { moves, owners, port }
     }
     const pulledBy = (dx: number, dy: number) =>
       movedAnchors(page, [{ subpath: 0, index: 0 }], dx, dy)
@@ -741,7 +750,7 @@ describe('setShapeOutline', () => {
 
     // A drag is one step: its first revert and its last apply each move the mask the whole way.
     it('holds the mask on the shape through a drag merged into one step, undone and redone', () => {
-      const { moves, port } = shifts()
+      const { moves, owners, port } = shifts()
       let [now, history] = runCoalescing(
         masked,
         emptyHistory<CanvasState>(),
@@ -765,6 +774,8 @@ describe('setShapeOutline', () => {
         { x: -8, y: -4 },
         { x: 8, y: 4 },
       ])
+      // The entry's own: what the engine kept for it goes with it, and no other drag's.
+      expect([...owners]).toEqual([history.future[0]?.id])
     })
 
     it('keeps its corner where an anchor is pulled in, the mask left where it is', () => {

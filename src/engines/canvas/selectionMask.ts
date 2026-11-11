@@ -1,8 +1,8 @@
-import { defaultFilterVert, Filter, Sprite, type Texture } from 'pixi.js'
+import { defaultFilterVert, Filter, Sprite, Texture } from 'pixi.js'
 import type { RasterSelection } from './canvasSelection'
 import { FRAGMENT_PRELUDE, PIXEL_HERE } from './shaderPrelude'
 import { textureOfPixels } from './surfaceFormat'
-import { unbind } from './unbind'
+import { drawBound } from './unbind'
 
 /**
  * A soft selection as the GPU reads it: a texture of its cells, white, each cell's share its
@@ -52,34 +52,34 @@ void main(void) {
 }
 `
 
-/** The soft cut's pass, how it is aimed at a write's scratch textures, and let go of them. */
+/**
+ * The soft cut's pass, and how it draws: aimed at a write's scratch textures — what was there,
+ * and the selection laid over it —, its sizes written in place, then let go of them once drawn
+ * (`drawBound`).
+ */
 export type SoftCutPass = {
   filter: Filter
-  aim: (before: Texture, cut: Texture) => void
-  release: () => void
+  drawCut: (before: Texture, cut: Texture, draw: () => void) => void
 }
 
-export function createSoftCut(before: Texture, cut: Texture): SoftCutPass {
+export function createSoftCut(): SoftCutPass {
   // Written in place as the scratch grows: the group holds these very arrays.
   const sizes = { uBeforeSize: new Float32Array(2), uCutSize: new Float32Array(2) }
   const filter = Filter.from({
     gl: { vertex: defaultFilterVert, fragment: SOFT_CUT },
     resources: {
-      uBefore: before.source,
-      uCut: cut.source,
+      uBefore: Texture.WHITE.source,
+      uCut: Texture.WHITE.source,
       softUniforms: {
         uBeforeSize: { value: sizes.uBeforeSize, type: 'vec2<f32>' },
         uCutSize: { value: sizes.uCutSize, type: 'vec2<f32>' },
       },
     },
   })
-  const aim = (into: Texture, over: Texture): void => {
-    filter.resources.uBefore = into.source
-    filter.resources.uCut = over.source
-    sizes.uBeforeSize.set([into.width, into.height])
-    sizes.uCutSize.set([over.width, over.height])
+  const drawCut = (before: Texture, cut: Texture, draw: () => void): void => {
+    sizes.uBeforeSize.set([before.width, before.height])
+    sizes.uCutSize.set([cut.width, cut.height])
+    drawBound(filter, { uBefore: before, uCut: cut }, draw)
   }
-  aim(before, cut)
-  const release = (): void => unbind(filter, ['uBefore', 'uCut'])
-  return { filter, aim, release }
+  return { filter, drawCut }
 }

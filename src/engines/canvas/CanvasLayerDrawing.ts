@@ -8,7 +8,7 @@ import {
   TextStyle,
 } from 'pixi.js'
 import { familyStack } from './canvasFonts'
-import { aimInk, inkPass, type InkPart } from './inkFilter'
+import { keptInk, type InkPart } from './inkFilter'
 import type { LayerStyler } from './layerStyler'
 import {
   adjustmentsOf,
@@ -288,6 +288,7 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     this.drainPendingPicture(maskKey(layer.id), mask)
     this.drainPendingMask(layer.id, mask)
     this.drainPendingSnapshot(maskKey(layer.id), mask)
+    this.pixelsLanded(maskKey(layer.id))
   }
 
   /**
@@ -458,14 +459,14 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
   /**
    * The pass laying `ink`'s light over what `node` draws in white — none on a picture of bytes: a
    * caption or a shape can shine past white there, as the stroke, the fill and the gradient lay
-   * their ink (`inkPass`). Kept, one per part drawn in the same render (`part`: a fill, a stroke),
+   * their ink (`keptInk`). Kept, one per part drawn in the same render (`part`: a fill, a stroke),
    * and aimed again at each drawing: a caption is drawn again at every keystroke.
    */
   private lightUp(node: Container, { light }: Ink, part: InkPart): void {
     if (!light) return
-    const pass = (this.inks[part] ??= inkPass(light, 'normal'))
-    aimInk(pass, light)
-    node.filters = [pass]
+    const ink = (this.inks[part] ??= keptInk('normal'))
+    ink.aim(light)
+    node.filters = [ink.filter]
   }
 
   /**
