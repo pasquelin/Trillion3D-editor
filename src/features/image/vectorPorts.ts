@@ -57,24 +57,11 @@ function entryPort<F extends EntryField, Drawn>(
 
 /**
  * The engine's half of a shape's outline laid from a corner further out (`MaskShiftPort`), for one
- * gesture: its linked mask moved, or given back, on the engine brought to the stack the step
- * starts from. Read at each call, as `structurePort` reads it: an undo may reach an engine built
- * since.
+ * gesture: its linked mask moved, or given back (`CanvasMasks.shiftMask`). Read at each call, as
+ * `structurePort` reads it: an undo may reach an engine built since.
  */
 export const maskShifter = (path: () => string): MaskShiftPort =>
-  maskShiftPort(newId(), (state, layerId, move) => {
-    const host = canvasHost(path())
-    if (!host) return
-    // A step of its own for the card's budget, as `structurePort.hold` makes one — not the
-    // command's `hold`, which would keep a drag's steps from merging.
-    const release = host.holdStep()
-    try {
-      host.stepTo(state)
-      host.shiftMask(layerId, move)
-    } finally {
-      release()
-    }
-  })
+  maskShiftPort(newId(), (...move) => canvasHost(path())?.shiftMask(...move))
 
 /**
  * What the pen may do to the vector paths of one picture (`entryPort`), and to a shape layer's

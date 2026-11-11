@@ -17,7 +17,7 @@ import {
   type TurnPort,
 } from './commandsStructure'
 import type { Size } from '../core/geometry'
-import { maskKey } from './compositor'
+import { maskKey, surfaceKeysOf } from './compositor'
 import { reframed, type Carries } from './reframe'
 
 /**
@@ -115,7 +115,7 @@ function departingOf(before: CanvasState, after: CanvasState): string[] {
   const staying = new Set(allLayers(after.layers).map(layer => layer.id))
   return allLayers(before.layers)
     .filter(layer => !staying.has(layer.id))
-    .flatMap(layer => (layer.mask ? [layer.id, maskKey(layer.id)] : [layer.id]))
+    .flatMap(surfaceKeysOf)
 }
 
 /**

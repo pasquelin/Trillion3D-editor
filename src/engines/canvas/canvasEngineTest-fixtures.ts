@@ -359,18 +359,10 @@ function heldDecodes(size: Size = { width: 200, height: 100 }) {
 
 /**
  * The port a document hands a shape's outline under a linked mask (`maskShifter`), one per
- * gesture, aimed at `engine` itself: each move a step of its own for the card's budget.
+ * gesture, aimed at `engine` itself.
  */
 const maskPortTo = (engine: Harness['engine'], gesture = 'drag'): MaskShiftPort =>
-  maskShiftPort(gesture, (state, layerId, move) => {
-    const release = engine.holdStep()
-    try {
-      engine.stepTo(state)
-      engine.shiftMask(layerId, move)
-    } finally {
-      release()
-    }
-  })
+  maskShiftPort(gesture, (...move) => engine.shiftMask(...move))
 
 /** A layer's picture as the page decodes it (`decode`), recorded. */
 function decodedPicture(source: string): Promise<ImageBitmap> {

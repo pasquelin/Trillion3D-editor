@@ -474,10 +474,13 @@ describe('a linked mask moved with its shape', () => {
     expect(copies.at(-1)?.every(copy => copy.destroyed)).toBe(false)
   })
 
-  // Run once its pixels land, as a step of its own it stopped sparing the last one, whose ⌘Z then
-  // lost its copies.
-  it('keeps a move run once its pixels land with the last step, a crop’s copies spared', async () => {
-    // Fifty surfaces of 2048² in bytes, 16 MiB each: past the card's budget whole.
+  /**
+   * A crop's copies, past the card's budget whole, kept after a move of a mask whose pixels are
+   * on their way — and, `stepAfter`, a step after the crop keeping nothing — then the pixels landed:
+   * whether the crop can still be undone.
+   */
+  async function cropKeptPastLanding(stepAfter: boolean): Promise<boolean> {
+    // Fifty surfaces of 2048² in bytes, 16 MiB each.
     const washes = Array.from({ length: 48 }, (_, n) => pixelLayer(`wash-${n}`, `Wash ${n}`))
     const big: CanvasState = {
       ...stacked([...washes, ...MASKED_BOX.layers]),
@@ -491,12 +494,23 @@ describe('a linked mask moved with its shape', () => {
     const crop = engine.holdStep()
     const token = engine.keepSurfaces(null, 'canvas:crop')
     crop()
+    if (stepAfter) engine.holdStep()()
 
     decodes.land()
     await restoring
     await flushMicrotasks()
+    return token !== null && engine.holdsSurfaces(token)
+  }
 
-    expect(token !== null && engine.holdsSurfaces(token)).toBe(true)
+  // Run once its pixels land, as a step of its own it stopped sparing the last one, whose ⌘Z then
+  // lost its copies.
+  it('keeps a move run once its pixels land with the last step, a crop’s copies spared', async () => {
+    expect(await cropKeptPastLanding(false)).toBe(true)
+  })
+
+  // Weighed as the newest step, it pushed out the crop made after the move that asked for it.
+  it('weighs a copy kept once its pixels land in the place of the step that asked', async () => {
+    expect(await cropKeptPastLanding(true)).toBe(true)
   })
 
   // Asked of a mask whose adding was undone before the stage built it, a fill was laid over the

@@ -82,6 +82,11 @@ export abstract class CanvasStructure extends CanvasPicking {
   /** How many holds of a step are open (`holdStep`): one entry being applied or reverted. */
   private stepsOpen = 0
   /**
+   * Whether the step open changes what the card weighs — it kept something, or stopped sparing
+   * what the last one kept: weighed as it ends then, never for a drag's moves that keep nothing.
+   */
+  private weighOwed = false
+  /**
    * What the last step kept — every part of one entry —, spared until the next step starts
    * (`holdStep`): its own rollback, or the ⌘Z right after it, pours it back at once. Moved by a
    * later part of the same step, an earlier part's copies were gone for that rollback. One step
@@ -130,7 +135,7 @@ export abstract class CanvasStructure extends CanvasPicking {
   /**
    * The copies of `keepSurfaces`, kept with the step under way — none open, with the last one:
    * spared with what that step kept, never a step of its own, which would stop sparing it. What a
-   * step asked for runs in it (`maskShifter` holds one); what runs later — once its pixels land,
+   * step asked for runs in it (`shiftMask` holds one); what runs later — once its pixels land,
    * the stage reconciled — joins the last step so (`afterPixels`): starting a step there, it let
    * the newest step's copies go past the budget, a crop's, which its ⌘Z then could not pour back.
    */
@@ -138,6 +143,7 @@ export abstract class CanvasStructure extends CanvasPicking {
     layerIds: readonly string[] | null,
     owner: string,
     departing: readonly string[] = [],
+    order = stepOrder(),
   ): string | null {
     const renderer = this.app?.renderer
     if (!renderer) return null
@@ -156,24 +162,24 @@ export abstract class CanvasStructure extends CanvasPicking {
       copies,
       departing: new Set(departing),
       surfaces: new Map(),
-      order: stepOrder(),
+      order,
     })
     this.taking.add(token)
     // Weighed as the step ends; none open, at once.
     if (this.stepsOpen === 0) this.weigh()
+    else this.weighOwed = true
     return token
   }
 
   /**
-   * The copy of surface `key` the history entry `owner` keeps, while it is held — kept now, when it
-   * has none and `keepNow` (`keepInStep`).
+   * The copy of surface `key` the history entry `owner` keeps, while it is held — kept now when it
+   * has none and `order` is given, weighed in that place among the card's steps (`keepInStep`).
    */
-  protected keptBy(owner: string, key: string, keepNow: boolean): Texture | null {
+  protected keptBy(owner: string, key: string, order?: number): Texture | null {
     for (const kept of this.keeps.values())
       if (kept.owner === owner) return kept.copies.get(key)?.picture ?? null
-    if (!keepNow) return null
-    const token = this.keepInStep([key], owner)
-    return token === null ? null : (this.keeps.get(token)?.copies.get(key)?.picture ?? null)
+    if (order === undefined || this.keepInStep([key], owner, [], order) === null) return null
+    return this.keptBy(owner, key)
   }
 
   /** Whether the surfaces kept under `token` are still there to pour back (`restoreSurfaces`). */
@@ -226,16 +232,20 @@ export abstract class CanvasStructure extends CanvasPicking {
   /**
    * Holds a step open — an entry's apply or revert — until the release it returns: what it keeps
    * is spared by the budget until the next step starts. Held again from inside (a part of a held
-   * entry), it is still one step. Let go, the card is weighed (`weighCard`): one step heavier than
-   * the whole budget stays while it is the newest, and the steps under it go.
+   * entry), it is still one step. Let go, the card is weighed (`weighCard`) if the step changed what
+   * it weighs (`weighOwed`): one step heavier than the whole budget stays while it is the newest,
+   * and the steps under it go.
    */
   holdStep(): () => void {
-    // A step starts: the one before it is no longer spared.
-    if (this.stepsOpen === 0) this.taking.clear()
+    // A step starts: the one before it is no longer spared — what the card weighs then changes.
+    if (this.stepsOpen === 0) {
+      this.weighOwed = this.taking.size > 0
+      this.taking.clear()
+    }
     this.stepsOpen += 1
     return () => {
       this.stepsOpen -= 1
-      if (this.stepsOpen === 0) this.weigh()
+      if (this.stepsOpen === 0 && this.weighOwed) this.weigh()
     }
   }
 
