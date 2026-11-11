@@ -933,6 +933,7 @@ Un agent écrit les mêmes champs : `uvMode` (`stretch`, `repeat`, `world`), `ti
   image fermée entre-temps ne reçoit rien : le résultat reste dans `Images/` et le journal le dit.
   Grisées, ces lignes disent pourquoi : pas de clé, une image en flottants (.hdr, .exr : les modèles
   prennent et rendent des octets), pas de sélection pour Régénérer.
+
 - Avec une image au premier plan, la section **Sources** du panneau Génération a une ligne **Image
   ouverte** : Aucune, **L'image entière** (aplatie, telle qu'elle s'affiche) ou **Le calque actif**
   seul, pour une image vers image, une référence ou un guidage. Elle est reprise au moment de
@@ -1078,8 +1079,9 @@ pion** en crée un, avec une capsule et un bras de 4 m.
   taille et canal de la sonde), **Réglages caméra** (suivre la rotation du joueur, hériter le
   tangage, le lacet, le roulis) et **Retard** (retard caméra, sa vitesse et sa distance maximale,
   retard de rotation, sous-pas, repères). Les réglages d'un retard restent grisés tant que ce
-  retard n'est pas coché. Contre un poteau, le bras se raccourcit pour que la caméra passe devant ;
-  « Retard caméra » adoucit le reste du mouvement.
+  retard n'est pas coché, et le pas de temps max tant que les sous-pas sont décochés. Contre un
+  poteau, le bras se raccourcit pour que la caméra passe devant ; « Retard caméra » adoucit le
+  reste du mouvement.
 
 Le **Départ du joueur** n'est qu'un repère : où le pion apparaît, tourné vers où, sous quelle
 étiquette. Une scène peut en avoir plusieurs (l'entrée, la porte du sous-sol) : le jeu fait

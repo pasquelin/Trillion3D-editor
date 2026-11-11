@@ -154,8 +154,8 @@ type Parts = { fields: CharacterFields; tilts: boolean; pivot: Vec3 | null }
 
 /**
  * The parts of the pawn under a start (`under`, its subtree): the spring arm its camera `own`
- * hangs from, giving the arm's fields but its length, offset and pitch — where the camera stands
- * says those —, and its capsule, giving the body's size.
+ * hangs from, giving the arm's fields but those the rig writes itself (`RIG_OWN`), and its
+ * capsule, giving the body's size.
  */
 function partsOf(
   level: PlayedLevel,
@@ -178,9 +178,11 @@ function partsOf(
   }
 }
 
-/** What the rig writes itself, whatever the character's fields say. */
-// Whether the arm tilts with the look is the rig's too: it holds the tilt its camera stands at
-// (`armOfSeat`), never the engine's level one, nor a camera seated at the eyes.
+/**
+ * What the rig writes itself, whatever the character's fields say: the arm where it and its camera
+ * stand (`SEATED_ARM_FIELDS`), and whether it tilts with the look — a held tilt (`armOfSeat`),
+ * never the engine's level one, nor a camera seated at the eyes.
+ */
 const RIG_OWN = new Set([...SEATED_ARM_FIELDS, 'armInheritPitch', 'enabled', 'autoUpdate'])
 
 export function createPlayerRig(
