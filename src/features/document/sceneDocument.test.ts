@@ -119,8 +119,11 @@ describe('a file opened as a level document', () => {
     await scenes.reread('A')
     end()
     await second
-
     expect(read).toHaveBeenCalledOnce()
+
+    // Both done: a write from outside is read again.
+    await scenes.reread('A')
+    expect(read).toHaveBeenCalledTimes(2)
   })
 
   // Saved meanwhile: the file holds the save, never the reading of the write before it.
@@ -139,6 +142,21 @@ describe('a file opened as a level document', () => {
 
     expect(levelDocumentState(A)?.level).toBe(before)
     expect(closed).toHaveBeenCalledWith(read.mock.lastCall?.[1])
+  })
+
+  it('stays open when its file cannot be read once its own save was made meanwhile', async () => {
+    const { scenes, read } = counted()
+    await scenes.open('A')
+    let fail = (_error: Error) => {}
+    read.mockImplementationOnce(() => new Promise<Level>((_resolve, reject) => (fail = reject)))
+
+    const rereading = scenes.reread('A')
+    await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
+    await scenes.writing('A', () => Promise.resolve())
+    fail(new Error('A is no pawn'))
+
+    await expect(rereading).rejects.toThrow('A is no pawn')
+    expect(levelDocumentState(A)).not.toBeNull()
   })
 
   it('stays open when its file cannot be read while it holds edits', async () => {

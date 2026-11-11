@@ -167,7 +167,9 @@ export function sceneDocument(kind: {
   async function replace(path: string): Promise<void> {
     const key = keyOf(path)
     const over = levelDocumentState(key)?.level
-    const watch = { wrote: false }
+    // A save already under way counts as one made meanwhile; one reread per path at a time
+    // (`rereadTurns`), so one watch per path.
+    const watch = { wrote: writing.has(path) }
     watched.set(path, watch)
     const changed = () => levelDocumentState(key)?.level !== over || watch.wrote
     let reading: { level: Level; owner: string }
