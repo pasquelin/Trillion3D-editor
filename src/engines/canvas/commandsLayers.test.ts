@@ -17,7 +17,7 @@ import {
   setLayerVisible,
   setShapeOutline,
   ungroupLayer,
-  type MaskShiftPort,
+  maskShiftPort,
 } from './commands'
 import {
   cropToRect,
@@ -718,14 +718,11 @@ describe('setShapeOutline', () => {
     const shifts = () => {
       const moves: { from: Point; to: Point }[] = []
       const owners = new Set<string>()
-      const port: MaskShiftPort = {
-        gesture: 'drag',
-        shift: (_, layerId, { owner, from, to }) => {
-          expect(layerId).toBe('box')
-          owners.add(owner)
-          moves.push({ from, to })
-        },
-      }
+      const port = maskShiftPort('drag', (_, layerId, { owner, from, to }) => {
+        expect(layerId).toBe('box')
+        owners.add(owner)
+        moves.push({ from, to })
+      })
       return { moves, owners, port }
     }
     const pulledBy = (dx: number, dy: number) =>

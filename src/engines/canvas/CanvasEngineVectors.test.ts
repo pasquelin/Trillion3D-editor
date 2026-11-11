@@ -29,6 +29,7 @@ import {
 import { outlineOnPage, setShapeOutline } from './commands'
 import { layerFixture } from './canvas-fixtures'
 import { contoursOf, cornerAt, movedAnchors } from './vectorPath'
+import type { BuiltTexture } from './canvasEngineState-fixtures'
 
 /**
  * The pen, the slice tool and the text on path tool against the Pixi double, and what the engine
@@ -62,6 +63,17 @@ const BOX = shapeLayer(
 
 /** The rectangle under a linked mask, alone on the stack. */
 const MASKED_BOX = stacked([{ ...BOX, mask: { enabled: true, linked: true } }])
+
+type Pass = ReturnType<typeof canvasGpu>['passes'][number]
+
+/** What `pass` laid a texture with — a mask's copy —, where, and what it shows. */
+const copyIn = (pass: Pass | undefined) => pass?.drawn.find(node => node.shows !== null)
+
+/** Whether `pass` laid a mask's copy moved by 11, 6: the corner these cases pull out. */
+const shiftedBy = (pass: Pass): boolean => {
+  const laid = copyIn(pass)
+  return laid?.x === 11 && laid.y === 6
+}
 
 /** A press with the keys a pen gesture reads. */
 function pressWith(
@@ -322,13 +334,11 @@ describe('the pen', () => {
     expect(drawn.length).toBeGreaterThan(0)
     expect(Math.min(...drawn.map(point => point.x))).toBe(1.5)
     expect(Math.min(...drawn.map(point => point.y))).toBe(1)
-    // The mask laid from the copy the step keeps, moved by as much as the layer's own space moved.
-    const carried = gpu.passes.find(pass => pass.at.x === 11 && pass.at.y === 6)
+    // The mask laid from the copy the step keeps, moved by as much as the layer's own space moved,
+    // the strips it leaves white in the same render.
+    const carried = gpu.passes.find(shiftedBy)
     expect(carried?.clear).toBe(true)
-    const strips = gpu.passes.find(
-      pass => pass.target === carried?.target && !pass.clear,
-    )?.container
-    expect(strips && 'rects' in strips && strips.rects).toEqual([
+    expect(carried?.drawn.flatMap(node => node.rects)).toEqual([
       { x: 0, y: 0, width: 11, height: 1024 },
       { x: 0, y: 0, width: 1024, height: 6 },
     ])
@@ -356,7 +366,6 @@ describe('a linked mask moved with its shape', () => {
   const page = outlineOnPage(MASKED_BOX, BOX)
   /** Its first anchor pulled up and left: its corner goes out by 11, 6 (`outward`). */
   const pulled = movedAnchors(page, [corner], -9.5, -5)
-  const shiftedBy = (pass: { at: { x: number; y: number } }) => pass.at.x === 11 && pass.at.y === 6
   /** What the textures made since `made` and `freed` were counted still hold: none, or a copy. */
   const heldSince = (made: number, freed: number) =>
     canvasGpu().texturesCreated - made - (canvasGpu().texturesDestroyed - freed)
@@ -373,11 +382,13 @@ describe('a linked mask moved with its shape', () => {
     const back = canvasGpu().passes.length
     engine.apply(step.revert(after))
 
-    const undone = canvasGpu()
+    const [undone, ...more] = canvasGpu()
       .passes.slice(back)
       .filter(pass => pass.target === carried?.target)
-    expect(undone).toEqual([expect.objectContaining({ clear: true, at: { x: 0, y: 0 } })])
-    expect(undone[0]?.container.texture).toBe(carried?.container.texture)
+    expect(more).toEqual([])
+    expect(undone?.clear).toBe(true)
+    expect(copyIn(undone)).toMatchObject({ x: 0, y: 0, shows: copyIn(carried)?.shows })
+    expect(undone?.drawn.flatMap(node => node.rects)).toEqual([])
   })
 
   // Moved at once, the blank mask moved, and the pixels landing after it covered it unmoved.
@@ -440,24 +451,65 @@ describe('a linked mask moved with its shape', () => {
     expect(heldSince(made, freed)).toBe(0)
   })
 
-  // Kept as a step of its own, it stopped sparing the step before it, whose ⌘Z then lost its copies.
-  it('keeps the mask with the last step’s copies spared, a crop’s past the budget', async () => {
-    // Seventeen layers of 2048² in floats and the mask, 64 MiB each: past the card's budget whole.
-    const washes = Array.from({ length: 16 }, (_, n) => pixelLayer(`wash-${n}`, `Wash ${n}`))
+  // Each step's copy spared as the last step's, thirty drags held thirty masks on the card.
+  it('lets a step’s copy go past the budget once later steps are newer', async () => {
+    // A mask of 2048² in floats, 64 MiB a copy: twelve fill the card's budget.
+    const big: CanvasState = { ...MASKED_BOX, width: 2048, height: 2048, depth: 'float' }
+    const { engine } = await mounted(big, 'pen')
+    let now = big
+    const copies: BuiltTexture[][] = []
+
+    for (let step = 0; step < 13; step += 1) {
+      const from = canvasGpu().textures.length
+      const box = now.layers.find(layer => layer.id === 'box')
+      const pulledOut =
+        box?.kind === 'shape' ? movedAnchors(outlineOnPage(now, box), [corner], -2, 0) : []
+      now = setShapeOutline('box', pulledOut, maskPortTo(engine, `step-${step}`)).apply(now)
+      engine.apply(now)
+      copies.push(canvasGpu().textures.slice(from))
+    }
+
+    expect(copies.map(made => made.length)).toEqual(copies.map(() => 1))
+    expect(copies[0]?.every(copy => copy.destroyed)).toBe(true)
+    expect(copies.at(-1)?.every(copy => copy.destroyed)).toBe(false)
+  })
+
+  // Run once its pixels land, as a step of its own it stopped sparing the last one, whose ⌘Z then
+  // lost its copies.
+  it('keeps a move run once its pixels land with the last step, a crop’s copies spared', async () => {
+    // Fifty surfaces of 2048² in bytes, 16 MiB each: past the card's budget whole.
+    const washes = Array.from({ length: 48 }, (_, n) => pixelLayer(`wash-${n}`, `Wash ${n}`))
     const big: CanvasState = {
-      ...stacked([...washes, { ...BOX, mask: { enabled: true, linked: true } }]),
+      ...stacked([...washes, ...MASKED_BOX.layers]),
       width: 2048,
       height: 2048,
-      depth: 'float',
     }
     const { engine } = await mounted(big, 'pen')
+    const decodes = heldDecodes({ width: 2048, height: 2048 })
+    const restoring = engine.restoreSnapshot({ layerId: 'box', mask: true, data: SAVED })
+    engine.apply(setShapeOutline('box', pulled, maskPortTo(engine)).apply(big))
     const crop = engine.holdStep()
     const token = engine.keepSurfaces(null, 'canvas:crop')
     crop()
 
-    engine.apply(setShapeOutline('box', pulled, maskPortTo(engine)).apply(big))
+    decodes.land()
+    await restoring
+    await flushMicrotasks()
 
     expect(token !== null && engine.holdsSurfaces(token)).toBe(true)
+  })
+
+  // Asked of a mask whose adding was undone before the stage built it, a fill was laid over the
+  // next mask given.
+  it('forgets what waited for a mask that left the stack before its pixels were in', async () => {
+    const { engine } = await mounted(stacked([BOX]), 'pen')
+    engine.fillMask('box', 'hide')
+    engine.apply(stacked([BOX]))
+    const fills = canvasGpu().fills.length
+
+    engine.apply(MASKED_BOX)
+
+    expect(canvasGpu().fills.slice(fills)).not.toContainEqual({ color: 0x000000 })
   })
 
   it('moves the mask from one copy a drag, no texture a move', async () => {
