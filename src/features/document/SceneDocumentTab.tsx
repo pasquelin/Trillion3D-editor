@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/EmptyState'
 import { KIND_ICON } from '@/features/content/kindStyle'
 import { SceneView } from '@/features/viewport/LevelDocument'
-import type { SceneDocument, SceneOpening } from './sceneDocument'
+import { useSceneOpening, type SceneDocument, type SceneOpening } from './sceneDocument'
 
 /** What the tab and the panels beside it say while its file is read, and once it could not be. */
 const SCENE_DOCUMENT_SAID = {
@@ -40,7 +40,7 @@ export function SceneDocumentTab({
   overlay?: ReactNode
 }) {
   const key = scene.keyOf(path)
-  const opening = scene.useOpening(path)
+  const opening = useSceneOpening(key)
 
   // Asked for while neither held nor failed; the host says a failure in the log.
   useEffect(() => {

@@ -106,6 +106,16 @@ describe('the fields a fresh actor writes', () => {
     expect(Reflect.get(object, 'intensity')).toBe(5)
   })
 
+  // The engine's constructor takes what its checks refuse: a light is made with its defaults.
+  it('never holds a value of a light the engine refuses, its default kept', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const spot = { ...createActor('light', { light: 'spot' }), angle: -10 }
+    const object = buildActor(testEngine, spot, NO_ASSETS, { editor: true })
+    const made = testEngine.light.spot()
+    expect(Reflect.get(object, 'outerConeAngle')).toBe(made.outerConeAngle)
+    expect(warn.mock.calls.join(' ')).toMatch(/outerConeAngle/)
+  })
+
   it('says the fields an older file left in a class its kind holds none of', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const lamp = { ...createActor('light', { light: 'point' }), engine: { object: { a: 1 } } }

@@ -33,12 +33,9 @@ export type SceneDocument = {
   keyOf: (path: string) => string
   /**
    * `path` opened, read once while it stays open; edited at once when its tab is in front. A file
-   * it cannot read is said in the log, and its tab says so (`useOpening`).
+   * it cannot read is said in the log, and its tab says so (`useSceneOpening`).
    */
   open: (path: string) => Promise<void>
-  /** Where `path` stands, followed: open, refused at its last reading, or read still — what its
-   *  tab and the panels beside it say. */
-  useOpening: (path: string) => SceneOpening
   /** `write`, the file `path` written by its own document: no change from outside (`reread`). */
   writing: <T>(path: string, write: () => Promise<T>) => Promise<T>
   /**
@@ -52,6 +49,22 @@ export type SceneDocument = {
   move: (from: string, to: string) => void
   /** `path` closed, what it holds let go. */
   close: (path: string) => void
+}
+
+/** The level documents, by key, whose file's last reading failed: every kind's. */
+const failures = create<{ keys: ReadonlySet<string> }>(() => ({ keys: new Set() }))
+
+/**
+ * Where the level document `key` of a file stands, followed: open, refused at its last reading,
+ * or read still; null for no key. The store says whether it is open: a tab coming back to it draws
+ * it at once, and its view stays up while a write from outside is read again in place (`reread`).
+ */
+export function useSceneOpening(key: string): SceneOpening
+export function useSceneOpening(key: string | null): SceneOpening | null
+export function useSceneOpening(key: string | null): SceneOpening | null {
+  const held = useLevelStore(state => key !== null && documentIn(state, key) !== null)
+  const failed = failures(state => key !== null && state.keys.has(key))
+  return key === null ? null : held ? 'open' : failed ? 'failed' : 'reading'
 }
 
 /** A kind of file opened as a level document: how it is keyed, read, let go and carried along. */
@@ -81,15 +94,13 @@ export function sceneDocument(kind: {
    * writes the file meanwhile: a save made while it was read stands.
    */
   const watched = new Map<string, { wrote: boolean }>()
-  /** The files whose last reading failed. */
-  const failures = create<{ paths: ReadonlySet<string> }>(() => ({ paths: new Set() }))
-  const failedNow = (path: string) => failures.getState().paths.has(path)
+  const failedNow = (path: string) => failures.getState().keys.has(keyOf(path))
   function noteFailed(path: string, failed: boolean): void {
     if (failedNow(path) === failed) return
-    const paths = new Set(failures.getState().paths)
-    if (failed) paths.add(path)
-    else paths.delete(path)
-    failures.setState({ paths })
+    const keys = new Set(failures.getState().keys)
+    if (failed) keys.add(keyOf(path))
+    else keys.delete(keyOf(path))
+    failures.setState({ keys })
   }
 
   /** Each reading's own owner: two of one file never share what they hold. */
@@ -216,13 +227,6 @@ export function sceneDocument(kind: {
     kind: kind.kind,
     keyOf,
     open,
-    useOpening(path) {
-      // The store says whether it is open: a tab coming back to it draws it at once, and its view
-      // stays up while a write from outside is read again in place (`reread`).
-      const held = useLevelStore(state => documentIn(state, keyOf(path)) !== null)
-      const failed = failures(state => state.paths.has(path))
-      return held ? 'open' : failed ? 'failed' : 'reading'
-    },
     writing<T>(path: string, write: () => Promise<T>): Promise<T> {
       const watch = watched.get(path)
       if (watch) watch.wrote = true
