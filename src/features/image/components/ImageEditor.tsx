@@ -34,6 +34,7 @@ import { useCommandKey } from '@/hooks/useShortcutLabel'
 import {
   canvasEntryOf,
   discardLastCanvasStep,
+  heldAsNoFile,
   isCanvasDirty,
   runCanvasCommand,
   useCanvases,
@@ -138,6 +139,8 @@ function ImageStage({ path, front }: { path: string; front: boolean }) {
   const caption = useTypedCaption(path)
   const width = useCanvases(state => state.entries[path]?.state.width ?? 0)
   const height = useCanvases(state => state.entries[path]?.state.height ?? 0)
+  // Read reduced, never saved: ⌘S writes a new picture beside it, which the readout says.
+  const reduced = useCanvases(() => heldAsNoFile(path))
   const keyOf = useCommandKey()
   // What the rulers take from the top and the left when they are on, and nothing when they are off.
   // The LEFT in every language: the canvas draws them there, so a margin-left clears them for
@@ -216,7 +219,9 @@ function ImageStage({ path, front }: { path: string; front: boolean }) {
         <CanvasReadout
           facts={[
             t('content.image.pixels', { width, height }),
-            savesBeside(path) && t('image.savesBeside'),
+            reduced
+              ? t('image.savesReduced', { max: MAX_PICTURE_SIDE })
+              : savesBeside(path) && t('image.savesBeside'),
           ]}
           style={ruled}
         />

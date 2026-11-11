@@ -30,10 +30,13 @@ import { jobById, patchJob, useCompileStore } from '@/features/compile/compileSt
 import { EXPORT_ACTIONS } from '@/features/export/actions'
 import { compileJob } from '@/testing/compileJob-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { stubOffscreenCanvas } from '@/testing/offscreenCanvas-fixtures'
 import { decoder, type FileSystem } from '@/vfs/types'
 import { IMAGE_ACTIONS } from './actions'
 import { fakeCanvasHost, picture } from './canvasHost-fixtures'
 import { holdCanvasHost } from './canvasHosts'
+import { exifSegment, withSegment } from './exif-fixtures'
+import { pictureSizeOf } from './pictureSize'
 import { LOSSY_QUALITY } from '@/helpers/pictureEncoding'
 
 const exporting = vi.hoisted(() => ({ buildGame: vi.fn(), folder: vi.fn() }))
@@ -68,16 +71,16 @@ const pad4 = (bytes: Uint8Array) => {
 }
 
 /** A `.glb` holding a PNG and a JPEG in its binary chunk, and a KTX2 in a data address. */
-function crate(png = PNG): Uint8Array {
+function crate(png = PNG, jpeg = JPEG): Uint8Array {
   const first = pad4(png)
-  const bin = new Uint8Array([...first, ...pad4(JPEG), 7, 7, 7, 7])
+  const bin = new Uint8Array([...first, ...pad4(jpeg), 7, 7, 7, 7])
   const json = {
     asset: { version: '2.0' },
     buffers: [{ byteLength: bin.length }],
     bufferViews: [
       { buffer: 0, byteOffset: 0, byteLength: png.length },
-      { buffer: 0, byteOffset: first.length, byteLength: JPEG.length },
-      { buffer: 0, byteOffset: first.length + pad4(JPEG).length, byteLength: 4 },
+      { buffer: 0, byteOffset: first.length, byteLength: jpeg.length },
+      { buffer: 0, byteOffset: first.length + pad4(jpeg).length, byteLength: 4 },
     ],
     images: [
       { bufferView: 0, mimeType: 'image/png', name: 'Wood' },
@@ -246,6 +249,75 @@ describe('model.listImages', () => {
 
     expect(nothing).toMatchObject({ ok: false, error: expect.stringContaining('No model at') })
     expect(robot).toMatchObject({ ok: false, error: expect.stringContaining('no glTF source') })
+  })
+})
+
+// The browser turns a JPEG as its EXIF says as it decodes it, even asked not to; the engine's
+// compiler maps it as stored. Painted turned, it was saved turned — no encoder writes the tag back —
+// and the model wore its texture a quarter round, its sides swapped.
+describe('a JPEG of a model its EXIF turns a quarter', () => {
+  /** The crate's JPEG, 3 × 2 as stored, under orientation 6, as a phone writes it. */
+  const TURNED = withSegment(JPEG, exifSegment(6))
+
+  beforeEach(() => fs.write(SOURCE, crate(PNG, TURNED)))
+
+  it('opens as its pixels are stored, its tag alone set back, as the model maps it', async () => {
+    await runAction('image.open', { path: JPEG_PATH })
+
+    const entry = canvasEntryOf(JPEG_PATH)
+    expect(entry?.state).toMatchObject({ width: 3, height: 2 })
+    // What the tab's engine decodes: the browser turns it no more.
+    expect(entry?.pixels[0]?.data).toEqual(withSegment(JPEG, exifSegment(1)))
+  })
+
+  it('is listed at the size it opens at', async () => {
+    const answer = await runAction('model.listImages', { model: SOURCE })
+
+    expect(answer).toMatchObject({
+      ok: true,
+      data: { images: [{}, { mime: 'image/jpeg', width: 3, height: 2 }, {}] },
+    })
+  })
+
+  it('is written back as painted, never turned, its tag gone with the encoder', async () => {
+    await opened(JPEG_PATH)
+    stroke(JPEG_PATH)
+
+    await runAction('image.save', { path: JPEG_PATH })
+
+    const saved = imagesIn(await fs.read(SOURCE))[1]
+    expect(saved).toEqual(FLAT_JPEG)
+    expect(saved && pictureSizeOf(saved)).toEqual(saved && pictureSizeOf(saved, 'stored'))
+  })
+})
+
+describe("a model's image read reduced", () => {
+  const BIG = picture(2100, 50)
+  const COPY = 'Models/Crate 0-2048.png'
+
+  beforeEach(() => {
+    // The browser's canvas reduces it; jsdom has none.
+    stubOffscreenCanvas()
+    return fs.write(SOURCE, crate(BIG))
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  // Written back, the model's own picture was replaced by one a fraction of its size, for good.
+  it('is saved as a picture beside its model, followed there, the model untouched', async () => {
+    const before = await fs.read(SOURCE)
+    await runAction('image.open', { path: PNG_PATH, reduce: true })
+    mountTab(PNG_PATH)
+    stroke(PNG_PATH)
+
+    expect(await runAction('image.save', { path: PNG_PATH })).toMatchObject({
+      ok: true,
+      data: { path: COPY, png: COPY, layers: null, written: true },
+    })
+    expect(await fs.read(COPY)).toEqual(FLAT)
+    expect(await fs.read(SOURCE)).toEqual(before)
+    expect(rebuilt).not.toHaveBeenCalled()
+    expect(canvasEntryOf(PNG_PATH)).toBeNull()
+    expect(DOCUMENT_KIND_SPECS.image.isDirty?.(COPY)).toBe(false)
   })
 })
 
