@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { readStoredJson } from '@/helpers/storage'
 import type { Project } from '@/model/project'
 import { useProjectStore } from '@/stores/project'
-import { documentsCentre } from '@/testing/documentsCentre-fixtures'
+import { documentsCentre, LEVEL_AND_MATERIAL } from '@/testing/documentsCentre-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import {
   closePanel,
@@ -27,9 +27,7 @@ describe('a project left', () => {
     localStorage.clear()
     useProjectStore.setState({ project: project('first') })
     await reopenDocuments('first')
-    documentsCentre()
-    openDocument('level', 'Scenes/Main.scene.json')
-    openDocument('material', 'Materials/Plain.mtlx')
+    documentsCentre(LEVEL_AND_MATERIAL)
     stop = closeTabsOfLeftProject()
   })
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { fireEvent, render, screen } from '@/testing/library-fixtures'
+import { fireEvent, render, screen, tipOf } from '@/testing/library-fixtures'
 import { DEFAULT_BRUSH } from '@/engines/canvas/brush'
 import { pixelLayer } from '@/engines/canvas/canvasState'
 import type { SelectionMode } from '@/engines/canvas/selectionOps'
@@ -17,7 +17,6 @@ import {
   recordImageActions,
   resetPictures,
   showPicture,
-  tipOf,
 } from './imagePanels-fixtures'
 import { ImageToolOptions } from './ImageToolOptions'
 

@@ -119,21 +119,38 @@ function OutlinerTree() {
     collection.search.trim() === '' &&
     !narrows(view) &&
     !modeNarrows
+  // A search opens the branches above its matches; one it opened folds in the view alone. What
+  // the tree draws is what every fold reads and changes: the jump, the drop, Collapse all.
+  const {
+    expandedIds: shownOpen,
+    toggleOpened,
+    reopen,
+    shutAll,
+  } = useSearchFolds(collection.search.trim(), opened, expandedIds)
+  const open = useCallback(
+    (ids: readonly string[]) => {
+      setExpandedIds(current => new Set([...current, ...ids]))
+      reopen(ids)
+    },
+    [reopen],
+  )
   useSearchHighlight(holder, collection.search.trim(), language)
-  useOutlinerJump(holder, shownItems, expandedIds, setExpandedIds)
+  useOutlinerJump(holder, shownItems, shownOpen, open)
 
   const expandableIds = useMemo(() => {
     const parents = new Set(shownItems.flatMap(item => (item.parentId ? [item.parentId] : [])))
     return new Set(shownItems.filter(item => parents.has(item.id)).map(item => item.id))
   }, [shownItems])
-  const anyExpanded = [...expandableIds].some(id => expandedIds.has(id))
+  const anyExpanded = [...expandableIds].some(id => shownOpen.has(id))
   useEffect(() => useTreeFolds.getState().note('scene', anyExpanded), [anyExpanded])
-  useFoldOrder('scene', expandableIds, (ids, wanted) =>
-    setExpandedIds(wanted ? new Set(ids) : new Set()),
-  )
+  useFoldOrder('scene', expandableIds, (ids, wanted) => {
+    setExpandedIds(wanted ? new Set(ids) : new Set())
+    shutAll(!wanted)
+  })
 
-  const foldByHand = useCallback(
+  const toggle = useCallback(
     (id: string) => {
+      if (toggleOpened(id)) return
       setExpandedIds(current => {
         const next = new Set(current)
         if (!next.delete(id)) {
@@ -143,13 +160,8 @@ function OutlinerTree() {
         return foldTreeBranch(items, current, id)
       })
     },
-    [items],
+    [items, toggleOpened],
   )
-  // A search opens the branches above its matches; one it opened folds in the view alone.
-  const searchFolds = useSearchFolds(collection.search.trim(), opened, expandedIds)
-  const toggle = (id: string): void => {
-    if (!searchFolds.toggleOpened(id)) foldByHand(id)
-  }
 
   /**
    * What the two halves of the drag share: where the batch aims, and opening what it lands in.
@@ -168,7 +180,7 @@ function OutlinerTree() {
 
     run(allowed, wanted)
     // Opened, or the actors just moved would vanish into a folded branch.
-    if (wanted) setExpandedIds(current => new Set(current).add(wanted))
+    if (wanted) open([wanted])
   }
 
   // F2 renames while the Outliner holds the focus: the name is typed here.
@@ -221,7 +233,7 @@ function OutlinerTree() {
           nodes={shownItems}
           label={t('panels.outliner')}
           selectedIds={selection}
-          expandedIds={searchFolds.expandedIds}
+          expandedIds={shownOpen}
           // The root is a row but not an actor: clicking it selects nothing, and a range that
           // spans it steps over it.
           selectable={item => item.actor !== null}

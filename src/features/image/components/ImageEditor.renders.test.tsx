@@ -2,7 +2,7 @@
 import '@/testing/setup-fixtures'
 import { createElement, Profiler } from 'react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen, waitFor } from '@/testing/library-fixtures'
+import { act, fireEvent, render, screen, waitFor, tipOf } from '@/testing/library-fixtures'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { DEFAULT_BRUSH } from '@/engines/canvas/brush'
 import { pixelLayer } from '@/engines/canvas/canvasState'
@@ -15,7 +15,7 @@ import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { stubOffscreenCanvas } from '@/testing/offscreenCanvas-fixtures'
 import { IMAGE_ACTIONS } from '../actions'
 import { picture } from '../canvasHost-fixtures'
-import { PICTURE, resetPictures, showPicture, tipOf } from './imagePanels-fixtures'
+import { PICTURE, resetPictures, showPicture } from './imagePanels-fixtures'
 import { ImageEditor } from './ImageEditor'
 
 /**

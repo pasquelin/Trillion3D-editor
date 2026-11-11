@@ -20,7 +20,7 @@ import { useEditorStore, writeLog } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
 import { needsScene } from '@/features/shell/menuRefusals'
 import { useProjectStore, type FileChange } from '@/stores/project'
-import type { FileSystem } from '@/vfs/types'
+import { isGone, type FileSystem } from '@/vfs/types'
 import { chooseSource, useCompileStore } from './compileStore'
 
 /**
@@ -46,8 +46,7 @@ function useModelSources(): readonly string[] {
         if (alive()) setRead({ fs: from, sources })
       } catch (error) {
         // A file removed during the walk: the change wakes the next walk, which sees it.
-        if (!(error instanceof DOMException && error.name === 'NotFoundError'))
-          writeLog('warning', 'compile', String(error))
+        if (!isGone(error)) writeLog('warning', 'compile', String(error))
       }
     },
     [],

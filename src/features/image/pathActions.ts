@@ -58,7 +58,7 @@ import {
   withPath,
 } from './actionSupport'
 import { captionAlong, numberedName } from './components/layerWords'
-import { needLight, TEXT_STYLE, textChanges } from './drawActions'
+import { TEXT_STYLE, textChanges } from './drawActions'
 import { canvasHost, type CanvasHost } from './canvasHosts'
 import { cleared, pathRefusal, throwRefusal } from './layerRules'
 import { selected } from './selectionActions'
@@ -498,7 +498,6 @@ export const PATH_ACTIONS: ActionDef[] = [
       ...style
     }) => {
       const edit = await editing(path)
-      needLight(edit.at(), style.intensity)
       const held = entryOf('paths', edit.at(), pathId)
       const run = held.subpaths[subpath]
       if (!run || run.anchors.length < 2)
@@ -509,7 +508,7 @@ export const PATH_ACTIONS: ActionDef[] = [
       const color = brushWith(edit.at(), { color: style.color }).color
       const layer: TextLayer = {
         ...captionAlong(id, text, run, { offset, side }, color),
-        ...textChanges({ ...style, color: undefined }),
+        ...textChanges(edit.at(), { ...style, color: undefined }),
         ...defined({ name }),
       }
       edit.step(() => addLayer(layer), 'The text could not be added')

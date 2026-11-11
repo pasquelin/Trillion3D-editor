@@ -13,6 +13,7 @@ import { PNG } from '@/helpers/pictureEncoding'
 import { composedRule } from '@/engines/canvas/paintRule'
 import { isModelImage } from '@/model/modelImage'
 import { canvasHost } from './canvasHosts'
+import { holdsLight } from './layerRules'
 
 /**
  * How long a picture's edits must have settled before its look is shown in the scene: a slider of
@@ -52,7 +53,7 @@ async function show(path: string, at: Showing): Promise<void> {
   if (!host || !entry?.ready || !isCanvasDirty(useCanvases.getState(), path)) return
   // A float picture shows live in a sky alone, which reads its light as painted: one nothing hangs
   // costs nothing.
-  const light = entry.state.depth !== undefined
+  const light = holdsLight(entry.state)
   if (light && !isHung(path)) return
   // Drawn without the gradings it shows, the scene would take a picture the tab does not: its
   // file instead, a live picture shown before let go, said once.

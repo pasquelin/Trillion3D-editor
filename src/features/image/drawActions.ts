@@ -89,11 +89,10 @@ const INTENSITY = z
   )
 
 /**
- * An intensity past 0 refused on a picture of bytes (`needFloats`): every call that sets a
- * caption's or a shape's (`TEXT_STYLE`, `image.addShape`, `image.setShape`, the caption along a
- * path's in `pathActions.ts`).
+ * An intensity past 0 refused on a picture of bytes (`needFloats`): where a caption's or a shape's
+ * enters, `textChanges` and `paintOf`.
  */
-export function needLight(path: string, intensity: number | undefined): void {
+function needLight(path: string, intensity: number | undefined): void {
   if (intensity) needFloats(path, 'intensity')
 }
 
@@ -120,8 +119,12 @@ export const TEXT_STYLE = z.object({
 
 const STROKE = z.object({ color: COLOUR, width: z.number().min(1).max(MAX_PICTURE_SIDE) })
 
-/** The fields of a caption a call sets, in the layer's own terms. */
+/**
+ * The fields of a caption of the picture `path` a call sets, in the layer's own terms: what every
+ * call that sets one goes through, its intensity refused past 0 on a picture of bytes (`needLight`).
+ */
 export function textChanges(
+  path: string,
   given: z.infer<typeof TEXT_STYLE> & { text?: string },
 ): Partial<
   Pick<
@@ -129,6 +132,7 @@ export function textChanges(
     'text' | 'font' | 'size' | 'color' | 'intensity' | 'align' | 'lineHeight' | 'tracking'
   >
 > {
+  needLight(path, given.intensity)
   const { font, color, ...rest } = given
   const packed = color === undefined ? null : packedColour(color)
   return defined({
@@ -149,17 +153,31 @@ function throwUnpainted(shape: LayerShape, paint: Pick<ShapeLayer, 'fill' | 'str
     throw new Error(`A ${shape} has no inside to fill: set its stroke`)
 }
 
-/** A shape's paint as a call gives it: a colour, none (null), or the layer's own (absent). */
+/**
+ * A shape's paint as a call gives it — a colour, none (null), or the layer's own (absent) — and how
+ * far past white it shines, refused past 0 on a picture of bytes (`needLight`): where the two
+ * actions that paint a shape of the picture `path` take its paint in.
+ */
 function paintOf(
-  fill: string | null | undefined,
-  stroke: { color: string; width: number } | null | undefined,
-): Partial<Pick<ShapeLayer, 'fill' | 'stroke'>> {
+  path: string,
+  {
+    fill,
+    stroke,
+    intensity,
+  }: {
+    fill?: string | null
+    stroke?: { color: string; width: number } | null
+    intensity?: number
+  },
+): Partial<Pick<ShapeLayer, 'fill' | 'stroke' | 'intensity'>> {
+  needLight(path, intensity)
   const packed = (hex: string) => packedColour(hex) ?? 0
   return {
     ...(fill === undefined ? {} : { fill: fill === null ? null : packed(fill) }),
     ...(stroke === undefined
       ? {}
       : { stroke: stroke === null ? null : { color: packed(stroke.color), width: stroke.width } }),
+    ...defined({ intensity }),
   }
 }
 
@@ -348,13 +366,12 @@ export const DRAW_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: async ({ path, text, x, y, width, height, name, ...style }) => {
       const edit = await editing(path)
-      needLight(edit.at(), style.intensity)
       const id = newId()
       const box = width !== undefined && height !== undefined ? { width, height } : null
       const color = brushWith(edit.at(), { color: style.color }).color
       const layer: TextLayer = {
         ...newCaption(id, text, { x, y }, box, color),
-        ...textChanges({ ...style, color: undefined }),
+        ...textChanges(edit.at(), { ...style, color: undefined }),
         ...defined({ name }),
       }
       edit.step(() => addLayer(layer), 'The text could not be added')
@@ -391,7 +408,6 @@ export const DRAW_ACTIONS: ActionDef[] = [
       const chosen = edit.at()
       const layer = layerOf(chosen, layerId)
       if (layer.kind !== 'text') throw new Error(`${layer.name} is not a text layer`)
-      needLight(chosen, given.intensity)
       const placed = defined({ offset, side })
       if (Object.keys(placed).length > 0 && !layer.along)
         throw new Error(
@@ -412,7 +428,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
                 },
               }
             : {}
-      const changes = { ...textChanges(given), ...sized, ...along }
+      const changes = { ...textChanges(chosen, given), ...sized, ...along }
       if (Object.keys(changes).length === 0) return report(edit.at())
       edit.step(() => setLayerText(layer.id, changes), `${layer.name} did not change`)
       return report(edit.at())
@@ -437,13 +453,10 @@ export const DRAW_ACTIONS: ActionDef[] = [
     run: async ({ path, shape, from, to, sides, fill, stroke, intensity, name }) => {
       const edit = await editing(path)
       const chosen = edit.at()
-      needLight(chosen, intensity)
       const held = toolOf(useCanvasViews.getState(), chosen)
       const corners = sides ?? held.sides
-      const paint = {
-        ...shapePaint(shape, held.brush.color, held.brush.size),
-        ...paintOf(fill, stroke),
-      }
+      const { intensity: light, ...given } = paintOf(chosen, { fill, stroke, intensity })
+      const paint = { ...shapePaint(shape, held.brush.color, held.brush.size), ...given }
       throwUnpainted(shape, paint)
       const local = localShape(shape, from, to, corners, paint.stroke?.width ?? 0)
       const id = newId()
@@ -455,7 +468,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
           sides: corners,
           ...paint,
         }),
-        ...defined({ intensity }),
+        ...defined({ intensity: light }),
       }
       edit.step(() => addLayer(layer), 'The shape could not be added')
       return { layerId: id, ...(await report(edit.at())) }
@@ -480,8 +493,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
       const chosen = edit.at()
       const layer = layerOf(chosen, layerId)
       if (layer.kind !== 'shape') throw new Error(`${layer.name} is not a shape layer`)
-      needLight(chosen, intensity)
-      const changes = { ...paintOf(fill, stroke), ...defined({ sides, intensity }) }
+      const changes = { ...paintOf(chosen, { fill, stroke, intensity }), ...defined({ sides }) }
       throwUnpainted(layer.shape, { fill: layer.fill, stroke: layer.stroke, ...changes })
       if (Object.keys(changes).length === 0) return report(edit.at())
       edit.step(() => setLayerShape(layer.id, changes), `${layer.name} did not change`)

@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next'
 import { BLEND_MODES, type BlendMode } from '@shared/domain/canvasBlend'
 import type { SelectOption } from '@/components/SelectField'
 import type { CanvasState } from '@/engines/canvas/canvasState'
-import { blendRefusal, refusalWords } from '../layerRules'
+import { blendRefusal, holdsLight, refusalWords } from '../layerRules'
 import { BLEND_NAMES } from './layerWords'
 
 /**
@@ -24,4 +24,4 @@ export const blendOptions = (
 
 /** A blend's hint, the float picture's rule said after it. */
 export const blendHint = (hint: string, state: Pick<CanvasState, 'depth'>): string =>
-  [hint, state.depth && refusalWords('floatBlend')].filter(Boolean).join(' ')
+  [hint, holdsLight(state) && refusalWords('floatBlend')].filter(Boolean).join(' ')
