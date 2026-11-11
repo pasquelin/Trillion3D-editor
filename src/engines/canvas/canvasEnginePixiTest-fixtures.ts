@@ -350,6 +350,16 @@ function drawnWith(node: object): { fragment: string; resources: Record<string, 
 /** Uniform groups by name, each a value per uniform name: what a case reads of a pass. */
 type Groups = Record<string, Record<string, unknown>>
 
+/** The uniform groups of a pass, each copied as it stands; none for what is no pass. */
+function groupsOf(filter: unknown): Groups {
+  if (!isRecord(filter) || !isRecord(filter.resources)) return {}
+  return Object.fromEntries(
+    Object.entries(filter.resources).flatMap(([name, group]) =>
+      isRecord(group) && isRecord(group.uniforms) ? [[name, { ...group.uniforms }]] : [],
+    ),
+  )
+}
+
 /**
  * A pass as the double's `Filter.from` builds it — what it was built from, how it is hung, and
  * each group of its resources as uniforms, a value per name — `U` naming the groups a case reads.
@@ -430,6 +440,10 @@ const pixiDouble = {
               drawn: children.map(drawnNow),
               clear: options.clear ?? false,
               shader: drawnWith(options.container),
+              // A case may hand a render a node of its own, which holds no filters.
+              hung: [options.container, ...children]
+                .flatMap((node): unknown[] => node.filters ?? [])
+                .map(groupsOf),
             })
           }
         } else gpu.screen.push('frame')

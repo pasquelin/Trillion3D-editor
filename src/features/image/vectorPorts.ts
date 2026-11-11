@@ -19,14 +19,15 @@ const NEW_NAMES: Record<EntryField, 'imageTools.pathName' | 'imageTools.sliceNam
  * picture's history knows what that means. A press and its drag are one gesture, every step the
  * whole entry, so they merge into one history entry; an entry made is the session's active one.
  *
- * `path` is read at each call: the picture's file can move under its engine.
+ * `path` is read at each call: the picture's file can move under its engine; `drag` is handed in
+ * when its caller runs other steps in the same gesture.
  */
 function entryPort<F extends EntryField, Drawn>(
   path: () => string,
   field: F,
   made: (id: string, name: string, drawn: Drawn) => EntryOf<F>,
+  drag = canvasDrag(path),
 ) {
-  const drag = canvasDrag(path)
   const select = (id: string): void => useCanvasViews.getState().setActive(path(), field, id)
   return {
     create: () => {
@@ -41,7 +42,6 @@ function entryPort<F extends EntryField, Drawn>(
       drag.run(setEntry(field, made(id, name, drawn)))
     },
     select,
-    run: drag.run,
     beginDrag: drag.begin,
     endDrag: drag.end,
   }
@@ -52,14 +52,15 @@ function entryPort<F extends EntryField, Drawn>(
  * outline, a step of the same gesture.
  */
 export function pathPort(path: () => string): PathPort {
-  const port = entryPort(path, 'paths', (id, name, subpaths: readonly Subpath[]) => ({
+  const drag = canvasDrag(path)
+  const made = (id: string, name: string, subpaths: readonly Subpath[]) => ({
     id,
     name,
     subpaths: [...subpaths],
-  }))
+  })
   return {
-    ...port,
-    outline: (layerId, subpaths) => port.run(setShapeOutline(layerId, subpaths)),
+    ...entryPort(path, 'paths', made, drag),
+    outline: (layerId, subpaths) => drag.run(setShapeOutline(layerId, subpaths)),
   }
 }
 

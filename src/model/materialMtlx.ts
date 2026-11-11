@@ -14,7 +14,7 @@ import {
 } from '@shared/domain/materialX'
 import { readMaterialX, writeMaterialX } from '@shared/domain/materialXFile'
 import { isRecord } from '@shared/guards'
-import { dirname, normalizePath, projectPathOf } from '@/vfs/types'
+import { dirname, linkFrom, pathFrom } from '@/vfs/types'
 import type { MaterialDesc, TextureSlot } from './level'
 import { DEFAULT_SURFACE, MaterialAsset, newMaterial, type MaterialFile } from './materialAsset'
 
@@ -42,19 +42,6 @@ const INPUT_BY_SLOT: Partial<
   normalMap: { input: MTLX_NORMAL, type: 'vector3', colour: false },
   emissiveMap: { input: MTLX_EMISSION_COLOR, type: 'color3', colour: true },
 }
-
-/** `../Images/rock.png` for `Images/rock.png` read from `Materials/`: how ADS names a picture. */
-export function linkFrom(folder: string, path: string): string {
-  const from = folder ? normalizePath(folder).split('/') : []
-  const to = normalizePath(path).split('/')
-  let shared = 0
-  while (shared < from.length && shared < to.length - 1 && from[shared] === to[shared]) shared++
-  return [...from.slice(shared).map(() => '..'), ...to.slice(shared)].join('/')
-}
-
-/** The project path a link written in `folder` names; `null` for one that climbs out of it. */
-export const pathFrom = (folder: string, link: string): string | null =>
-  projectPathOf(`${folder}/${link}`)
 
 const WHITE = '#ffffff'
 

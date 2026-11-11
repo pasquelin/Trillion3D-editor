@@ -300,9 +300,18 @@ export function laidOn(target: BrushTarget, color: number | null, background: nu
   const ink = color ?? (target.paints === 'mask' || target.keepsAlpha ? background : null)
   if (ink === null) return { color: WHITE, blend: 'erase', light: null }
   const blend = blendOf(target)
-  if (target.linear && target.paints === 'pixels')
-    return { color: WHITE, blend, light: linearRgbOf(colourOf(ink)) }
+  if (target.paints === 'pixels') return pixelInk(ink, target.linear, blend)
   return { color: inkOn(target.paints, ink), blend, light: null }
+}
+
+/**
+ * `color` as it is laid on a picture's pixels, in `blend`: itself on bytes; on floats white, its
+ * light beside it, times `stops` doublings — a caption's or a shape's intensity (`Intensity`).
+ */
+export function pixelInk(color: number, linear: boolean, blend: BLEND_MODES, stops = 0): Ink {
+  if (!linear) return { color, blend, light: null }
+  const scale = 2 ** stops
+  return { color: WHITE, blend, light: linearRgbOf(colourOf(color)).map(value => value * scale) }
 }
 
 /**

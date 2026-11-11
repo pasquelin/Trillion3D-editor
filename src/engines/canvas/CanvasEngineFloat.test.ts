@@ -75,17 +75,15 @@ const inksSince = (from: number): Record<string, unknown>[] =>
     return ink ? [ink] : []
   })
 
-/** The light laid by the ink passes hung on what each render since `from` was handed, it included. */
+/**
+ * The light laid by the ink passes hung on what each render since `from` was handed, it included,
+ * as it was laid then: the engine keeps a caption's pass and aims it again.
+ */
 const inksHungSince = (from: number): Record<string, unknown>[] =>
   gpu.passes
     .slice(from)
-    .flatMap(pass => [pass.container, ...pass.children])
-    .flatMap(node => node.filters)
-    .flatMap(filter => {
-      // `as`: the double's filters are the plain objects `Filter.from` built.
-      const ink = (filter as Pass).resources.inkUniforms?.uniforms
-      return ink ? [ink] : []
-    })
+    .flatMap(pass => pass.hung)
+    .flatMap(groups => (groups.inkUniforms ? [groups.inkUniforms] : []))
 
 /** Whether a picture laid since sprite `from` was laid as linear light (`linearPass`). */
 const linearizedSince = (from: number): boolean =>
@@ -300,6 +298,9 @@ describe('a float picture', () => {
       [4, 0, 0],
       [0, 0, 4],
     ])
+    // Its two passes kept and aimed again, none built for each drawing.
+    const hung = gpu.passes.flatMap(pass => [pass.container, ...pass.children])
+    expect(new Set(hung.flatMap(node => node.filters)).size).toBe(2)
   })
 
   it('draws a caption on a picture of bytes in its colour, no light past white', async () => {

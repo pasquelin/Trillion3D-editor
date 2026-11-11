@@ -55,6 +55,24 @@ describe('keeping surfaces for an undo', () => {
     expect(engine.restoreSurfaces('gone')).toBe(false)
   })
 
+  // Both wait for the surface to come back: the older, poured after the newer, laid it over them.
+  it('pours a layer back from its copy, not from saved pixels held for it before', async () => {
+    const { engine } = await mounted(TWO_LAYERS)
+    const token = engine.keepSurfaces(['ink'], 'layer:remove')
+    engine.apply(DEFAULT_CANVAS)
+    await nextFrame()
+    await engine.restoreSnapshot({ layerId: 'ink', mask: false, data: SAVED })
+    const decode = vi.fn(() => new Promise<ImageBitmap>(() => undefined))
+    vi.stubGlobal('createImageBitmap', decode)
+
+    expect(token && engine.restoreSurfaces(token)).toBe(true)
+    engine.apply(TWO_LAYERS)
+    await nextFrame()
+
+    expect(decode).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+
   it('grows a surface cropped since back to the size it was kept at', async () => {
     const { engine } = await mounted(TWO_LAYERS)
     const token = engine.keepSurfaces(null, 'canvas:crop')

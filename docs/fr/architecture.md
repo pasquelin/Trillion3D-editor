@@ -311,7 +311,7 @@ qui tient (`fittedSize`, `reducedBytes`) : des octets par le navigateur en la d�
 linéaire, l'alpha avec eux, chaque couleur rendue droite (`reduceLinear` en `'straight'` : un
 `.exr` garde sa transparence) et réécrits dans leur format. Elle est tenue non enregistrée
 (`holdCanvas` et `unsaved`, `heldAsNoFile`), et son fichier n'est jamais écrit : le premier ⌘S
-l'écrit à côté, sous son nom et la limite (`freeReduced` : `Mur-2048.png`, puis `-2048-2`… quand le
+l'écrit à côté, sous son nom et la limite (`freeReduced` : `Mur-2048.png`, puis `-2048 2`… quand le
 PNG ou son `.ora` est pris ; un `.hdr` ou un `.exr` dans son format ; l'image d'un modèle à côté
 du modèle, `savesIntoModel` faux), avec son `.ora` quand la pile en demande un. L'onglet suit ce
 fichier comme un enregistrement à côté (`Beside` `'reduced'`, `followDocument`), sans que les
@@ -412,11 +412,15 @@ qui baguait un dégradé sombre : un trait, un remplissage et un dégradé sont 
 — blanc pour une couverture, de blanc à noir pour la rampe d'un dégradé — et une passe pose la
 lumière en flottants (`Ink.light`, `inkPass`, `inkFilter.ts`), dans le mode de fusion de l'encre.
 Un texte et une forme, que Pixi dessine lui-même, le sont de même : en blanc, une passe posant
-la lumière de chaque couleur par-dessus (`inkOf`, `lightUp`) — l'intérieur et le contour d'une
-forme dessinés à part, chacun dans sa lumière. Leur intensité (`Intensity`, en diaphs, ±10,
+la lumière de chaque couleur par-dessus (`inkOf` sur `pixelInk`, que `laidOn` partage ; `lightUp`)
+— l'intérieur et le contour d'une forme dessinés à part, chacun dans sa lumière, par deux passes
+que le moteur garde et vise à nouveau à chaque dessin (`inks`, `aimInk`) : un texte est redessiné
+à chaque touche. Leur intensité (`Intensity`, en diaphs, ±10,
 `INTENSITY_RANGE`) multiplie cette lumière par 2^intensité : au-dessus de 0, un texte ou une forme
 brille au-delà du blanc, comme l'intensité d'une couleur HDR ; une image en octets n'en a pas, et
-`image.addText`, `image.setText`, `image.addShape` et `image.setShape` la refusent. Un remplissage, celui d'un tracé compris, passe par `flood`, qui pose sa
+`image.addText`, `image.setText`, `image.addShape`, `image.setShape` et `image.addTextOnPath` la
+refusent (`needLight`) ; le panneau Texte et Détails › Forme ne montrent son champ qu'en flottants
+(`IntensityRow`). Un remplissage, celui d'un tracé compris, passe par `flood`, qui pose sa
 feuille par `inked` : jamais le blanc de la couverture écrit comme lumière. Une image en octets
 posée sur une image en flottants — une image placée, le PNG d'un calque — est décodée en lumière
 linéaire au moment où elle est dessinée dans la surface (`drawTexture`, `linearizing`, une
@@ -654,7 +658,8 @@ découpée selon la couverture (mode `destination-in`) dans la texture de travai
 (`reading`), et posée par-dessus ce que la surface tenait à l'appui. `reading` et `aside`
 (l'empreinte ; la source du correcteur) sont agrandies quand il le faut et gardées d'un trait à
 l'autre tant qu'elles ne dépassent pas une tuile (`keptSmall`). Une passe lâche ce qu'elle a lu dès
-sa touche dessinée, le blanc de Pixi lié à la place (`release`, `unweigh`, comme `MeshPasses.run`) :
+sa touche dessinée, le blanc de Pixi lié à la place (`unbind`, par `release`, `unweigh`,
+`MeshPasses.run`) :
 une pointe lâchée, une lecture agrandie ou une surface détruite pendant qu'une passe la tenait
 faisait avertir Pixi (« destroyed while still bound to a shader »), et la table des tons d'un
 réglage est déliée avant de partir avec sa passe. Le lecteur y pose la surface à la
@@ -1338,11 +1343,14 @@ lettres le long d'un tracé ; les contours d'un tracé, gardés par tableau de s
 classe du moteur qui lit la main pour la plume, la découpe et le texte sur tracé, et écrit par ses
 ports (`PathPort`, `SlicePort`, un même `entryPort` dans `vectorPorts.ts`) ; la superposition
 dessine le tracé actif, ses points et poignées, le segment que poserait le prochain clic, et les
-tranches nommées (`canvasOverlayChrome.ts`). La plume modifie ce que `penTarget` désigne : le
+tranches nommées (`canvasOverlayChrome.ts`). La plume modifie ce que `penTargetOf` désigne — une
+seule règle, que les actions des points suivent aussi (`targetKey` les compare) : le
 tracé actif, ou sans lui le contour du calque de forme actif, porté sur la page (`outlineOf`,
 `outlineOnPage`) et écrit par `PathPort.outline` (`setShapeOutline`, qui le repose depuis le coin
 de sa boîte et fait porter le décalage à la place du calque : une forme simple devient une forme
-de tracé). Elle garde les points sélectionnés (`penPicked`, avec le nombre de points de chaque
+de tracé ; sous un masque lié, placé par cette même place sans que ses pixels bougent, le contour
+garde le coin du calque). Elle garde les points sélectionnés (`penPicked`, avec le nombre de
+points de chaque
 sous-tracé : un tracé changé sous eux par une annulation n'en a plus) ; Suppr les supprime
 (`deletionOf` dans `imageKeys.ts`, `image.removeAnchors`, `withoutAnchors`), ⌘ les déplace
 (`image.moveAnchors`, `movedAnchors`). Échap termine le sous-tracé en cours à son tour

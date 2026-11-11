@@ -14,7 +14,7 @@ import { VisibilityToggle } from '@/components/VisibilityToggle'
 import { act, actionNamed } from '@/core/actions/registry'
 import { LIST_ONLY, type CollectionState } from '@/helpers/collectionState'
 import { IS_MAC } from '@/helpers/platform'
-import { foldTreeBranch } from '@/helpers/treeExpansion'
+import { foldTreeBranch, matchesAndAncestors } from '@/helpers/treeExpansion'
 import { takesKey } from '@/helpers/typing'
 import { useFoldOrder } from '@/hooks/useFoldOrder'
 import { usePointerMenu } from '@/hooks/usePointerMenu'
@@ -344,18 +344,16 @@ function filteredItems(
   const narrowed = term !== '' || filter !== null
   if (!narrowed && collection.sort === LEVEL_ORDER) return [...items]
 
-  const kept = new Set<string>([LEVEL_ROOT])
-  const byId = new Map(items.map(item => [item.id, item]))
-  for (const item of items) {
-    const name = item.actor?.name ?? ''
-    if (!item.actor || (term && !name.toLocaleLowerCase(language).includes(term))) continue
-    if (filter && !filter(item.actor)) continue
-    for (let current: OutlinerItem | undefined = item; current;) {
-      kept.add(current.id)
-      current = current.parentId ? byId.get(current.parentId) : undefined
-    }
-  }
-  const shown = items.filter(item => !narrowed || kept.has(item.id))
+  const { matched, above } = matchesAndAncestors(
+    items,
+    ({ actor }) =>
+      actor !== null &&
+      (!term || actor.name.toLocaleLowerCase(language).includes(term)) &&
+      (!filter || filter(actor)),
+  )
+  const kept = (item: OutlinerItem) =>
+    item.id === LEVEL_ROOT || matched.has(item.id) || above.has(item.id)
+  const shown = items.filter(item => !narrowed || kept(item))
   if (collection.sort === LEVEL_ORDER) return shown
   const direction = collection.sort === 'nameDesc' ? -1 : 1
   return shown.sort(

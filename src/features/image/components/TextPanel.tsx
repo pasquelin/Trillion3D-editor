@@ -21,6 +21,7 @@ import { HINT_LEFT } from '@/helpers/tooltip'
 import { toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { MAX_PICTURE_SIDE } from '../imageFiles'
 import { useFrontPicture, usePictureStack } from './frontPicture'
+import { IntensityRow } from './IntensityRow'
 import { TextParagraphSection } from './TextParagraphSection'
 
 /**
@@ -57,7 +58,7 @@ export function TextPanel() {
 
   return (
     <div className={PANEL_SCROLL}>
-      <CharacterSection path={path} layer={armed} />
+      <CharacterSection path={path} layer={armed} light={state.depth !== undefined} />
       {/* Words on a path run on one line along it: they have no box, and wrap nowhere. */}
       {armed.along ? (
         <TextAlongSection path={path} layer={armed} along={armed.along} />
@@ -107,8 +108,19 @@ function TextAlongSection({
   )
 }
 
-/** What a letter is drawn with: its face, its body, its leading, its tracking and its ink. */
-function CharacterSection({ path, layer }: { path: string; layer: TextLayer }) {
+/**
+ * What a letter is drawn with: its face, its body, its leading, its tracking and its ink — on a
+ * float picture (`light`), how far past white its light goes too.
+ */
+function CharacterSection({
+  path,
+  layer,
+  light,
+}: {
+  path: string
+  layer: TextLayer
+  light: boolean
+}) {
   const { t } = useTranslation()
   const set = (fields: Record<string, unknown>) =>
     act('image.setText', { path, layerId: layer.id, ...fields }, 'ui')
@@ -164,6 +176,13 @@ function CharacterSection({ path, layer }: { path: string; layer: TextLayer }) {
         scId="text.colour"
         onChange={color => set({ color })}
       />
+      {light && (
+        <IntensityRow
+          value={layer.intensity}
+          scId="text.intensity"
+          onChange={intensity => set({ intensity })}
+        />
+      )}
     </PropertySection>
   )
 }
