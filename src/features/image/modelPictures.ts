@@ -2,6 +2,7 @@ import {
   besidePath,
   imageBytesOf,
   imageFacts,
+  keptImage,
   type ImageFacts,
 } from '@/features/character/modelSource'
 import {
@@ -99,13 +100,13 @@ export async function modelFileOf(model: string): Promise<string> {
   return source
 }
 
-/** Every image of the glTF file `model`, read out of it. */
+/** Every image of the glTF file `model`, read out of it: its header, none of it copied. */
 export async function listModelImages(model: string): Promise<ModelImageEntry[]> {
   const file = await openedModel(model)
   return Promise.all(
     gltfImages(file).map(async image => {
       const bytes = await imageBytesOf(model, file, image).catch(() => null)
-      const { mime, beside, path, refusal, size } = await imageFacts(model, file, image, bytes)
+      const { mime, beside, path, refusal, size } = imageFacts(model, file, image, bytes)
       return {
         index: image.index,
         name: image.name,
@@ -152,7 +153,7 @@ function sameKind(model: string, index: number, now: string | null, mime: string
  * The image a document path names, as its model holds it now, with its name in the model and the
  * picture beside a `.gltf` that keeps it, when one does. Refused when the image is gone, cannot be
  * written back, or is no longer of the kind its path says: the path would write it in the wrong one.
- * Its pixels as stored (`imageBytesOf`): the model maps them so by UV, and a JPEG turned by its EXIF
+ * Its pixels as stored (`keptImage`): the model maps them so by UV, and a JPEG turned by its EXIF
  * would be painted turned, then saved turned — no encoder writes the tag back — over its model.
  */
 export async function readModelPicture(
@@ -161,7 +162,7 @@ export async function readModelPicture(
   const { model, index, mime } = imageRef(path)
   const file = await openedModel(model)
   const image = gltfImage(file, index)
-  const bytes = await imageBytesOf(model, file, image)
+  const bytes = keptImage(await imageBytesOf(model, file, image))
   sameKind(model, index, imageMime(image, bytes), mime)
   const { place } = image
   return {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { fireEvent, render, screen } from '@/testing/library-fixtures'
+import { fireEvent, render, screen, tipOf } from '@/testing/library-fixtures'
 import { i18n } from '@/i18n/i18n'
 import { pixelLayer } from '@/engines/canvas/canvasState'
 import { ImageColors } from './ImageColors'
@@ -12,7 +12,6 @@ import {
   recordImageActions,
   resetPictures,
   showPicture,
-  tipOf,
 } from './imagePanels-fixtures'
 
 /** The colour pair at the foot of the tool column. Expected texts are French. */

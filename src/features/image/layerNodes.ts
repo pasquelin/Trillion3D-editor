@@ -92,7 +92,7 @@ function partNodes(layer: Layer): LayerNode[] {
 }
 
 /** What a search of the Layers panel keeps of its rows, and the groups it shows open. */
-export type SearchedLayers = { nodes: LayerNode[]; opened: ReadonlySet<string> }
+type SearchedLayers = { nodes: LayerNode[]; opened: ReadonlySet<string> }
 
 /**
  * The rows a search of the Layers panel keeps — Photoshop's filter by name, the Outliner's search:

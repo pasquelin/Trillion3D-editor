@@ -1,7 +1,8 @@
 /** The keys with a task under way (`during`), and whether one has (`has`). */
 export type KeyedRuns = {
   has: (key: string) => boolean
-  during: <T>(key: string, task: () => Promise<T>) => Promise<T>
+  /** `task` run with `keys` — one, or several held together — counted under way until it ends. */
+  during: <T>(keys: string | readonly string[], task: () => Promise<T>) => Promise<T>
 }
 
 /**
@@ -14,14 +15,17 @@ export function keyedRuns(): KeyedRuns {
   const runs = new Map<string, number>()
   return {
     has: key => runs.has(key),
-    async during(key, task) {
-      runs.set(key, (runs.get(key) ?? 0) + 1)
+    async during(keys, task) {
+      const held = typeof keys === 'string' ? [keys] : keys
+      for (const key of held) runs.set(key, (runs.get(key) ?? 0) + 1)
       try {
         return await task()
       } finally {
-        const left = (runs.get(key) ?? 1) - 1
-        if (left > 0) runs.set(key, left)
-        else runs.delete(key)
+        for (const key of held) {
+          const left = (runs.get(key) ?? 1) - 1
+          if (left > 0) runs.set(key, left)
+          else runs.delete(key)
+        }
       }
     },
   }

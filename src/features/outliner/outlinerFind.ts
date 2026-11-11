@@ -1,4 +1,4 @@
-import { useEffect, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import { flattenTree } from '@/components/Tree'
 import type { TreeNode } from '@/components/treeTypes'
 import { useLatest } from '@/hooks/useLatest'
@@ -59,29 +59,30 @@ export function useSearchHighlight(
 /**
  * The Outliner frames the selection on every pick: the branches above the actor just chosen
  * open, and the list scrolls until its row is in sight. On a change of
- * the chosen actor only — a fold or a scroll of the hand's own is never undone.
+ * the chosen actor only — a fold or a scroll of the hand's own is never undone. `expanded` is what
+ * the tree draws open, `open` what opens branches in it, a search's folds included.
  */
 export function useOutlinerJump(
   holder: RefObject<HTMLElement | null>,
   shown: readonly TreeNode[],
   expanded: ReadonlySet<string>,
-  setExpanded: Dispatch<SetStateAction<ReadonlySet<string>>>,
+  open: (ids: readonly string[]) => void,
 ): void {
   const anchor = useLevelStore(state => state.selection.at(-1) ?? null)
   const rowPixels = useRowHeight('control')
-  const seen = useLatest({ shown, expanded })
+  const seen = useLatest({ shown, expanded, open })
   /** The actor whose row is still to be brought into sight, once its branches are open. */
   const pending = useRef<string | null>(null)
 
   useEffect(() => {
     pending.current = anchor
     if (!anchor) return
-    const { shown: nodes, expanded: open } = seen.current
+    const { shown: nodes, expanded: drawn, open: opening } = seen.current
     const parents = new Map(nodes.map(node => [node.id, node.parentId]))
     const above: string[] = []
     for (let at = parents.get(anchor); at; at = parents.get(at)) above.push(at)
-    if (above.some(id => !open.has(id))) setExpanded(current => new Set([...current, ...above]))
-  }, [anchor, seen, setExpanded])
+    if (above.some(id => !drawn.has(id))) opening(above)
+  }, [anchor, seen])
 
   useEffect(() => {
     const wanted = pending.current

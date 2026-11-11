@@ -288,7 +288,7 @@ describe('a JPEG of a model its EXIF turns a quarter', () => {
     const saved = imagesIn(await fs.read(SOURCE))[1]
     expect(saved).toEqual(FLAT_JPEG)
     // Nothing turns it: as stored already, its bytes left as they are.
-    expect(saved && asStored(new Uint8Array(saved))).toEqual(saved)
+    expect(saved && asStored(saved)).toBe(saved)
   })
 })
 

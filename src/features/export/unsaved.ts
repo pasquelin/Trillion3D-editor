@@ -73,10 +73,7 @@ function askToExport(
   const notes = [
     i18n.t('export.unsaved.body', { files: unsavedList(unsaved) }),
     ...note(again, files => i18n.t('export.unsaved.again', { files })),
-    ...note(besideOf(unsaved, 'format'), files => i18n.t('export.unsaved.beside', { files })),
-    ...note(besideOf(unsaved, 'reduced'), files =>
-      i18n.t('export.unsaved.besideReduced', { files }),
-    ),
+    ...besideNotes(unsaved).map(({ words, files }) => i18n.t(words.person, { files })),
     ...note(againBeside, files => i18n.t('export.unsaved.againBeside', { files })),
   ]
   return askCloseChoice(i18n.t('export.unsaved.title'), notes.join(' '), {
@@ -90,26 +87,33 @@ const besideWhy = ({ kind, path }: HeldDocument): BesideReason | null =>
   DOCUMENT_KIND_SPECS[kind].savesBeside?.(path) ?? null
 
 /**
- * Those saved as a new file beside them for `reason` — a compressed sound as a WAV, a JPEG as a
- * PNG, a picture read reduced at its reduced size: the game keeps reading the file it names.
+ * What is said of those saved as a new file beside them, by why — a compressed sound as a WAV, a
+ * JPEG as a PNG, a picture read reduced at its reduced size: the game keeps reading the file it
+ * names. A person's words (`person`, their key), an agent's (`agent`).
  */
-const besideOf = (unsaved: readonly HeldDocument[], reason: BesideReason): HeldDocument[] =>
-  unsaved.filter(document => besideWhy(document) === reason)
-
-/** What an agent is told of those saved beside, by why. */
-const BESIDE_WHY: Record<BesideReason, string> = {
-  format:
-    'their format is not written back (a compressed sound, a picture that is not a PNG), their edits are saved as a new file beside each (a .wav, a .png) and the exported game still uses the original.',
-  reduced:
-    'they were opened reduced, their edits are saved as a new picture beside each at the reduced size, and the exported game still uses the original at full size.',
+const BESIDE: Record<BesideReason, { person: string; agent: string }> = {
+  format: {
+    person: 'export.unsaved.beside',
+    agent:
+      'their format is not written back (a compressed sound, a picture that is not a PNG), their edits are saved as a new file beside each (a .wav, a .png) and the exported game still uses the original.',
+  },
+  reduced: {
+    person: 'export.unsaved.besideReduced',
+    agent:
+      'they were opened reduced, their edits are saved as a new picture beside each at the reduced size, and the exported game still uses the original at full size.',
+  },
 }
+
+/** Each reason some of `unsaved` is saved beside, its words with the list of those it holds for. */
+const besideNotes = (unsaved: readonly HeldDocument[]) =>
+  Object.entries(BESIDE).flatMap(([reason, words]) => {
+    const beside = unsaved.filter(document => besideWhy(document) === reason)
+    return beside.length ? [{ words, files: unsavedList(beside) }] : []
+  })
 
 /** An agent's export with unsaved work it said nothing about. */
 function unsaidExport(unsaved: readonly HeldDocument[]): Error {
-  const notes = (['format', 'reduced'] satisfies BesideReason[]).flatMap(reason => {
-    const beside = besideOf(unsaved, reason)
-    return beside.length ? [` ${unsavedList(beside)}: ${BESIDE_WHY[reason]}`] : []
-  })
+  const notes = besideNotes(unsaved).map(({ words, files }) => ` ${files}: ${words.agent}`)
   return unsaidRefusal(
     unsaved,
     `ignoreUnsaved: true to export the files as they are saved.${notes.join('')}`,

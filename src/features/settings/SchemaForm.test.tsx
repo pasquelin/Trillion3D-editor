@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { fireEvent, render, screen } from '@/testing/library-fixtures'
+import { fireEvent, render, screen, tips } from '@/testing/library-fixtures'
 import { describe, expect, it, vi } from 'vitest'
 import { PropertyClipboard } from '@/components/PropertyClipboard'
 import type { FieldSchema } from '@/engine/engineSchema'
@@ -81,19 +81,13 @@ describe('an engine form’s choices', () => {
   it('explain the one in hand after what the row does', () => {
     draw(side)
 
-    const tips = [...document.querySelectorAll('[data-tooltip-content]')].map(one =>
-      one.getAttribute('data-tooltip-content'),
-    )
-    expect(tips).toContain('Quelles faces sont dessinées. Le dos est dessiné aussi.')
+    expect(tips()).toContain('Quelles faces sont dessinées. Le dos est dessiné aussi.')
   })
 
   it('stay with what the row does when the one in hand needs no sentence', () => {
     draw(side, { side: 'front' })
 
-    const tips = [...document.querySelectorAll('[data-tooltip-content]')].map(one =>
-      one.getAttribute('data-tooltip-content'),
-    )
-    expect(tips).toContain('Quelles faces sont dessinées.')
+    expect(tips()).toContain('Quelles faces sont dessinées.')
   })
 })
 

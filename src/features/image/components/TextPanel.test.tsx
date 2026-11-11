@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
+import { act, fireEvent, render, screen, tips } from '@/testing/library-fixtures'
 import { i18n } from '@/i18n/i18n'
 import { pixelLayer, TEXT_RANGE, textLayer, WHITE } from '@/engines/canvas/canvasState'
 import { useCanvasViews } from '@/stores/canvasViews'
@@ -14,7 +14,6 @@ import {
   recordImageActions,
   resetPictures,
   showPicture,
-  tips,
 } from './imagePanels-fixtures'
 import { TextPanel } from './TextPanel'
 

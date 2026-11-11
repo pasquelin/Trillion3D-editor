@@ -44,6 +44,7 @@ import {
   markCanvasSaved,
   moveCanvas,
   useCanvases,
+  type ModelRead,
 } from '@/stores/canvases'
 import { useCanvasViews } from '@/stores/canvasViews'
 import { writeLog } from '@/stores/editor'
@@ -52,7 +53,7 @@ import { basename, dirname, extname, joinPath, type FileEntry, type FileSystem }
 import { modelImageFile, isModelImage, modelImageOf } from '@/model/modelImage'
 import { followPicture, readyCanvasHost } from './canvasHosts'
 import { keyedRuns } from '@/helpers/keyedRuns'
-import { drawsPlain } from './layerRules'
+import { drawsPlain, holdsLight } from './layerRules'
 import type { Recompiled } from '@/features/character/sourceFile'
 import { modelPictureKind, readModelPicture, writeModelPicture } from './modelPictures'
 import { LOSSY_QUALITY } from '@/helpers/pictureEncoding'
@@ -105,7 +106,7 @@ type SavePlan = {
 function savePlanOf(state: CanvasState, path: string): SavePlan {
   const format = floatFormatOf(extname(path))
   const kind = extname(path) || 'file'
-  if (state.depth)
+  if (holdsLight(state))
     return {
       encoding: format ?? 'exr',
       refused: format
@@ -300,17 +301,6 @@ async function layeredBeside(
 export async function readPictureStack(path: string): Promise<CanvasState> {
   return (await readPicture(path, { stackOnly: true })).state
 }
-
-/**
- * What a model image held for painting was last read or saved as: the picture beside a `.gltf`
- * that keeps it, when one does — a write of it from outside reads the image again
- * (`modelPicturesIn`), as a write of the model does —, and the digest of its bytes: a write of the
- * model that leaves them as they were (a material saved) does not read it again over its undo
- * steps.
- */
-type ModelRead = { beside: string | null; digest: string }
-
-const modelReads = new Map<string, ModelRead>()
 
 /**
  * A picture read as a stack, with what its model said of it when it is a model's image, the size
@@ -519,8 +509,7 @@ const letGo = new Set<string>()
  * and no save writes over it (`savePlace`) —, its layer named as the reading names it.
  */
 function holdRead(path: string, { state, pixels, model, reduced, flatName }: Read): void {
-  holdCanvas(path, state, pixels, { unsaved: reduced !== null, flatName })
-  if (model) modelReads.set(path, model)
+  holdCanvas(path, state, pixels, { unsaved: reduced !== null, flatName, model })
 }
 
 /**
@@ -558,7 +547,6 @@ export function releasePicture(path: string): void {
   queueMicrotask(() => {
     if (!leaving.delete(path)) return
     letGo.add(path)
-    modelReads.delete(path)
     forgetCanvas(path)
     useCanvasViews.getState().forget(path)
   })
@@ -753,10 +741,6 @@ function drawnToSave<T>(at: string, bytes: T | null): T {
   return bytes
 }
 
-/** `run`, with `paths` marked as written by a save of ours: none of them is read back over it. */
-const whileWriting = <T>(paths: readonly string[], run: () => Promise<T>): Promise<T> =>
-  paths.reduce<() => Promise<T>>((inner, path) => () => writing.during(path, inner), run)()
-
 /**
  * A model's image written back into its model, in its own kind — a JPEG stays a JPEG — and the
  * model compiled again (`writeModelPicture`). The model holds the picture alone: a save of more
@@ -784,16 +768,15 @@ async function saveModelPicture(path: string): Promise<SavedPicture> {
     )
   if (!isOnePlainLayer(entry.state))
     writeLog('info', 'image', i18n.t('image.modelImageFlat', { path: at() }))
+  // What the model holds once written is what was saved: a write around it later reads nothing
+  // again.
+  const digest = await hexDigest(bytes)
   const target = at()
   const model = modelImageFile(target)
-  const held = modelReads.get(target)
-  const beside = held?.beside
-  const compiles = await whileWriting([target, model, ...(beside ? [beside] : [])], () =>
-    writeModelPicture(target, bytes, () => markCanvasSaved(at(), mark)),
+  const beside = canvasEntryOf(target)?.model?.beside ?? null
+  const compiles = await writing.during([target, model, ...(beside ? [beside] : [])], () =>
+    writeModelPicture(target, bytes, () => markCanvasSaved(at(), mark, { beside, digest })),
   )
-  // What the model holds now is what was saved: a write around it later reads nothing again.
-  const digest = await hexDigest(bytes)
-  if (canvasEntryOf(at())) modelReads.set(at(), { beside: beside ?? null, digest })
   // The picture beside a `.gltf` was written while marked ours: its own tab, and another model's
   // image of it, read it now — they would show, and save back, what it held before.
   if (beside)
@@ -859,7 +842,7 @@ export async function savePicture(path: string): Promise<SavedPicture> {
   const { path: target, layers, beside, stale } = await plannedAt(place, at(), layered)
 
   const fs = projectFs()
-  await whileWriting([target], async () => {
+  await writing.during(target, async () => {
     if (stale) await fs.remove(stale)
     if (!(await stillHolds(fs, target, merged))) {
       await fs.write(target, merged)
@@ -890,10 +873,7 @@ export async function savePicture(path: string): Promise<SavedPicture> {
   // unsaved, and that is what is answered. Followed, it is a picture of its own there, no model's
   // image: its layer keeps the name its reading gave it (`flatLayerName`).
   const followed = followDocument('image', source, target)
-  if (followed) {
-    markCanvasSaved(target, mark)
-    modelReads.delete(target)
-  }
+  if (followed) markCanvasSaved(target, mark, null)
   const note = BESIDE_NOTES[beside]
   writeLog(
     followed ? 'info' : 'warning',
@@ -944,9 +924,6 @@ async function repoint(source: string, target: string): Promise<void> {
 export function movePicture(from: string, to: string): void {
   moveCanvas(from, to)
   useCanvasViews.getState().move(from, to)
-  const read = modelReads.get(from)
-  modelReads.delete(from)
-  if (read) modelReads.set(to, read)
 }
 
 /** Whether `path` is held with nothing unsaved and no save of ours writing it: read it again. */
@@ -966,7 +943,7 @@ export async function rereadPicture(path: string): Promise<void> {
       const { picture, model } = await readModelImage(path)
       // A model written around an image left as it was: its tab stays as it is, undo steps and
       // all — nothing decoded.
-      if (model.digest === modelReads.get(path)?.digest) return
+      if (model.digest === canvasEntryOf(path)?.model?.digest) return
       read = await modelStack(path, picture, model, true)
     } else read = await readPicture(path, { reduce: true })
   } catch {
@@ -996,7 +973,7 @@ export async function rereadPicture(path: string): Promise<void> {
  */
 export function modelPicturesIn(file: string): string[] {
   if (writing.has(file)) return []
-  return Object.keys(useCanvases.getState().entries).filter(
-    path => modelImageOf(path)?.model === file || modelReads.get(path)?.beside === file,
+  return Object.entries(useCanvases.getState().entries).flatMap(([path, entry]) =>
+    modelImageOf(path)?.model === file || entry.model?.beside === file ? [path] : [],
   )
 }

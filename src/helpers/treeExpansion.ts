@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useLatest } from '@/hooks/useLatest'
 
 export type ParentNode = { id: string; parentId: string | null }
 
@@ -58,31 +59,76 @@ export function matchesAndAncestors<T extends ParentNode>(
 /** No branch folded by hand during a search. */
 const NONE_SHUT: ReadonlySet<string> = new Set()
 
+/** The folds a tree draws while a search stands (`useSearchFolds`), and what changes them. */
+type SearchFolds = {
+  /** The branches shown open: what the tree draws, and what tells whether any is. */
+  expandedIds: ReadonlySet<string>
+  /** Folds or opens a branch the search opened, answering whether it was one (`useSearchFolds`). */
+  toggleOpened: (id: string) => boolean
+  /** Shows `ids` open again where the search shut them: what opens them by hand opens them too. */
+  reopen: (ids: readonly string[]) => void
+  /** Every branch the search opened shut — Collapse all — or none — Expand all. */
+  shutAll: (shut: boolean) => void
+}
+
 /**
  * The branches a tree shows open: those open by hand (`expanded`) and, while the search `term`
  * stands, those above a match (`opened`, `matchesAndAncestors`'s `above`) — a match inside a folded
  * branch is seen, as a pro editor's outliner shows it, its fold left as it is once the search is
  * cleared. A branch the search opened folds by hand in the view alone, for as long as that search
  * stands: `toggleOpened` answers whether it took the click, one it leaves being the tree's own
- * fold. The Outliner's, the Layers panel's.
+ * fold. Its changes are stable, each made off the folds as they stand when it lands: two in one
+ * batch both count. The Outliner's, the Layers panel's.
  */
 export function useSearchFolds(
   term: string,
   opened: ReadonlySet<string> | null,
   expanded: ReadonlySet<string>,
-): { expandedIds: ReadonlySet<string>; toggleOpened: (id: string) => boolean } {
+): SearchFolds {
   const [searchShut, setSearchShut] = useState({ term: '', ids: NONE_SHUT })
   const shut = searchShut.term === term ? searchShut.ids : NONE_SHUT
   const expandedIds = useMemo(
     () => (opened ? new Set([...expanded, ...opened].filter(id => !shut.has(id))) : expanded),
     [expanded, opened, shut],
   )
-  const toggleOpened = (id: string): boolean => {
-    if (!opened?.has(id)) return false
-    const ids = new Set(shut)
-    if (!ids.delete(id)) ids.add(id)
-    setSearchShut({ term, ids })
-    return true
-  }
-  return { expandedIds, toggleOpened }
+  const search = useLatest({ term, opened })
+  /** `change` made to the branches this search shut, as they stand: none while no search stands. */
+  const shutting = useCallback(
+    (change: (ids: Set<string>, opened: ReadonlySet<string>) => void): void => {
+      const { term: now, opened: open } = search.current
+      if (!open) return
+      setSearchShut(current => {
+        const ids = new Set(current.term === now ? current.ids : NONE_SHUT)
+        change(ids, open)
+        return { term: now, ids }
+      })
+    },
+    [search],
+  )
+  const toggleOpened = useCallback(
+    (id: string): boolean => {
+      if (!search.current.opened?.has(id)) return false
+      shutting(ids => {
+        if (!ids.delete(id)) ids.add(id)
+      })
+      return true
+    },
+    [search, shutting],
+  )
+  const reopen = useCallback(
+    (ids: readonly string[]) =>
+      shutting(shutIds => {
+        for (const id of ids) shutIds.delete(id)
+      }),
+    [shutting],
+  )
+  const shutAll = useCallback(
+    (all: boolean) =>
+      shutting((ids, open) => {
+        ids.clear()
+        if (all) for (const id of open) ids.add(id)
+      }),
+    [shutting],
+  )
+  return { expandedIds, toggleOpened, reopen, shutAll }
 }

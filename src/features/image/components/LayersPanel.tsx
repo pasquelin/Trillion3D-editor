@@ -107,11 +107,18 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
     [state.layers],
   )
   // The groups a search opens fold by hand in the view alone: the stack keeps its folds.
-  const { expandedIds, toggleOpened } = useSearchFolds(term, searched?.opened ?? null, unfolded)
-  const toggle = (id: string): void => {
-    if (!toggleOpened(id))
-      act('image.foldLayer', { path, layerId: id, collapsed: unfolded.has(id) }, 'ui')
-  }
+  const { expandedIds, toggleOpened, reopen } = useSearchFolds(
+    term,
+    searched?.opened ?? null,
+    unfolded,
+  )
+  const toggle = useCallback(
+    (id: string) => {
+      if (!toggleOpened(id))
+        act('image.foldLayer', { path, layerId: id, collapsed: unfolded.has(id) }, 'ui')
+    },
+    [path, toggleOpened, unfolded],
+  )
   // A part picked is the one row selected: Details shows it, not its layer.
   const selectedIds = useMemo(() => {
     const row = pickedPart
@@ -138,9 +145,11 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
       },
       'ui',
     )
-    // Opened, or a layer dropped into a folded group vanishes from the list.
-    if (parentId !== null)
+    // Opened, or a layer dropped into a folded group vanishes from the list — a search's fold too.
+    if (parentId !== null) {
       act('image.foldLayer', { path, layerId: parentId, collapsed: false }, 'ui')
+      reopen([parentId])
+    }
   }
 
   // ⌘A here picks every layer — the picture's own ⌘A, its marquee, stays the canvas's.

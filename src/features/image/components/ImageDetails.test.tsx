@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { act, fireEvent, render, screen, within } from '@/testing/library-fixtures'
+import { act, fireEvent, render, screen, within, tips } from '@/testing/library-fixtures'
 import { i18n } from '@/i18n/i18n'
 import { isolate } from '@/helpers/format'
 import {
@@ -27,7 +27,6 @@ import {
   recordImageActions,
   resetPictures,
   showPicture,
-  tips,
 } from './imagePanels-fixtures'
 import { ImageDetails } from './ImageDetails'
 

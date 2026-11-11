@@ -135,6 +135,32 @@ describe('a walk of the project while a folder moves', () => {
     ])
     await expect(listEntries(fs, 'Models/Hero', { recursive: true })).rejects.toThrow()
   })
+
+  it('leaves out a folder a file now stands in for, its compile read or its listing', async () => {
+    const files = memoryFileSystem({
+      'Models/Hero/native/full/manifest.json': '{}',
+      'Models/robot.glb': 'glb',
+      'Props/Crate/a.glb': 'glb',
+    })
+    // A file took both folders meanwhile: one listed, the model's compile read inside the other.
+    const mismatch = () => new DOMException('A file is there', 'TypeMismatchError')
+    const inFile = (path: string) => path === 'Props/Crate' || path.startsWith('Models/Hero/')
+    const fs = {
+      ...files,
+      list: async (dir: string) => {
+        if (inFile(dir)) throw mismatch()
+        return files.list(dir)
+      },
+      stat: async (path: string) => {
+        if (inFile(path)) throw mismatch()
+        return files.stat(path)
+      },
+    }
+
+    const all = await listEntries(fs, '', { recursive: true, groupModels: true })
+
+    expect(all.map(entry => entry.path)).toEqual(['Models', 'Props', 'Models/robot.glb'])
+  })
 })
 
 describe('the trash', () => {

@@ -424,11 +424,11 @@ octets, sans lumière à poser, un seul dessin prend l'intérieur puis le contou
 (`Intensity`, en diaphs, ±10, `INTENSITY_RANGE`) multiplie cette lumière par 2^intensité :
 au-dessus de 0, un texte ou une forme brille au-delà du blanc, comme l'intensité d'une couleur
 HDR ; une image en octets n'en a pas, et `image.addText`, `image.setText`, `image.addShape`,
-`image.setShape` et `image.addTextOnPath` la refusent (`needLight`, sur `needFloats`, la seule
-garde de ce qu'une image en flottants a seule, qui sert aussi l'exposition et le tone mapping de
-la vue ; `holdsLight` le dit aux actions comme aux panneaux) ; le panneau Texte et Détails ›
-Forme ne montrent son champ qu'en flottants
-(`IntensityRow`). Un remplissage, celui d'un tracé compris, passe par `flood`, qui pose sa
+`image.setShape` et `image.addTextOnPath` la refusent là où elle entre (`textChanges`, `paintOf`,
+par `needLight`, sur `needFloats`, la seule garde de ce qu'une image en flottants a seule, qui sert
+aussi l'exposition et le tone mapping de la vue ; `holdsLight` le dit aux actions comme aux
+panneaux) ; le panneau Texte et Détails › Forme ne montrent son champ qu'en flottants, que
+`IntensityRow` lit lui-même. Un remplissage, celui d'un tracé compris, passe par `flood`, qui pose sa
 feuille par `inked` : jamais le blanc de la couverture écrit comme lumière. Une image en octets
 posée sur une image en flottants — une image placée, le PNG d'un calque — est décodée en lumière
 linéaire au moment où elle est dessinée dans la surface (`drawTexture`, `linearizing`, une
@@ -522,11 +522,12 @@ la montrent, chemin à ouvrir, refus par genre — `compressed`, `unknown`, `unw
 `.ora` : le modèle ne garde que l'image, nommant son calque ; telle que ses pixels sont rangés,
 `asStored` remettant à 1 l'orientation EXIF d'un JPEG — le navigateur la suit en décodant, même
 avec `imageOrientation: 'none'` (Chrome 156), et le compilateur du moteur ne la suit pas : peinte
-tournée, elle était réécrite tournée sur le modèle. Les octets sont mis ainsi une fois, là où ils
-entrent dans l'éditeur (`imageBytesOf`, `heldPicture`, l'image à côté que lit `imageFacts`), dans
-la copie que l'éditeur possède, jamais dans le modèle ou le fichier lus ; sa taille se lit donc
-sur eux comme celle de toute image (`pictureSizeOf`) ; les onglets d'un même modèle relus
-ensemble le lisent une fois), et l'écriture : ⌘S aplatit dans le format du chemin (`flatten` en PNG,
+tournée, elle était réécrite tournée sur le modèle. Les octets sont lus tels que le modèle les
+tient, sans copie (`imageBytesOf`) : sa taille et son format s'y lisent (`imageFacts`), la taille
+telle que rangée (`storedSizeOf`) ; seuls ceux que l'éditeur garde, décode ou peint sont mis ainsi
+(`keptImage`) — `asStored` copie le JPEG qu'il remet, sans jamais écrire les octets reçus, et une
+vue dans le binaire du modèle est copiée, qui le garderait entier en mémoire ; les onglets d'un
+même modèle relus ensemble le lisent une fois), et l'écriture : ⌘S aplatit dans le format du chemin (`flatten` en PNG,
 JPEG ou WebP à `LOSSY_QUALITY`, 90 %), refuse ce que le navigateur a encodé dans un autre format
 (`pictureKindOf`), puis `writeModelPicture` réécrit le fichier dans le tour de sa source
 (`inSourceTurn`, `sourceFile.ts`, la même clé pour une image, des matériaux, les notifies d'un
@@ -589,8 +590,9 @@ onglet ou un autre (`drawnFiles`, `useViewport.ts`), la vue recharge les acteurs
 quand rien n'est modifié : `heldIn` d'un genre de document (`modelPicturesIn` pour les images) dit
 les documents qu'un fichier porte, `startDocumentKinds` les relit, jamais pendant une sauvegarde de
 l'éditeur (`writing`, compté par fichier, `keyedRuns` : de deux sauvegardes d'une image à la fois,
-la première finie ne rend pas le fichier que la seconde écrit encore). `modelReads` retient, pour chaque image lue, l'image à côté qui la garde et
-l'empreinte de ses octets, comparée dès la lecture : une écriture du modèle qui les laisse tels
+la première finie ne rend pas le fichier que la seconde écrit encore). L'entrée de l'image
+(`canvases.ts`, `model`) retient l'image à côté qui la garde et l'empreinte de ses octets, la suit
+quand son fichier bouge, et l'empreinte est comparée dès la lecture : une écriture du modèle qui les laisse tels
 quels (un matériau enregistré) ne décode rien, ne reconstruit pas l'onglet et garde son historique.
 Le cas d'un document qui n'est pas un fichier tient dans un seul crochet du genre de document,
 `fileOf` (`documentKinds.ts`, lu par `documentFileOf`) : l'image suit son modèle quand il bouge et
@@ -1621,9 +1623,10 @@ Une marche du projet faite pendant ce temps (`walkEntries`, sous les Référence
 modèles, la fenêtre de compilation ; `listEntries`, sous le Content Browser) laisse de côté un
 dossier qu'elle a trouvé et qui est parti avant d'être listé, avec ce qu'il tenait, plutôt que
 d'échouer toute : le pendant, pour un dossier, de `list` qui laisse un fichier parti entre sa liste
-et sa lecture (`listLevel`). L'absence se reconnaît d'une seule façon, `NotFoundError`, que chaque
-stockage dit (`isGone`, `goneOrThrow`) ; le dossier demandé est listé ou la marche échoue, et le
-changement qui a pris l'autre fait relire.
+et sa lecture (`listLevel`). Un dossier qui n'en est plus un se reconnaît à ce que chaque stockage
+dit : parti (`NotFoundError`, `isGone`, `goneOrThrow`), ou un fichier à sa place
+(`TypeMismatchError`, `isNoFolder`) ; le dossier demandé est listé à part, avant, ou la marche
+échoue, et le changement qui a pris l'autre fait relire.
 Le lot est écrit d'abord dans `.index/pending-files.ndjson`, le journal d'ADS (`fileJournal.ts`) ;
 ADS l'écrit après son `rename`, l'éditeur avant, parce qu'un déplacement coupé en deux ne peut être
 fini que par qui sait où il allait : l'ouverture suivante le finit (`finishMoves`). `pathsChanged`

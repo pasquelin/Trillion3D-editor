@@ -3,7 +3,12 @@ import type { DockviewApi } from 'dockview-react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { startPlay, stopPlay } from '@/features/play/play'
 import { emptyLevel } from '@/model/factory'
-import { documentsCentre } from '@/testing/documentsCentre-fixtures'
+import {
+  documentsCentre,
+  LEVEL_AND_MATERIAL,
+  MATERIAL,
+  SCENE,
+} from '@/testing/documentsCentre-fixtures'
 import { act, renderHook } from '@/testing/library-fixtures'
 import { closeLevel, openLevel } from '@/stores/level'
 import {
@@ -17,17 +22,7 @@ import {
 } from './documents'
 import { followDocuments, panelsStore, usePanelState } from './panels'
 
-const SCENE = 'Scenes/Main.scene.json'
-const MATERIAL = 'Materials/Plain.mtlx'
 const SEQUENCE = documentId('levelSequence', 'Sequences/Intro.otio')
-
-/** A live centre, its tabs bare elements: the level's tab with a material opened in front of it. */
-function centre(): DockviewApi {
-  const dock = documentsCentre()
-  openDocument('level', SCENE)
-  openDocument('material', MATERIAL)
-  return dock
-}
 
 /** The tab its group shows: what is seen of that group, whichever group is active. */
 const shownBeside = (dock: DockviewApi, id: string) => dock.getPanel(id)?.group.activePanel?.id
@@ -69,7 +64,7 @@ describe('a tab of the centre', () => {
   })
 
   it('changes nothing on the press, Dockview reading it as cancelled', () => {
-    const dock = centre()
+    const dock = documentsCentre(LEVEL_AND_MATERIAL)
 
     expect(press(tabHolding('level'))).toBe(true)
 
@@ -78,14 +73,14 @@ describe('a tab of the centre', () => {
   })
 
   it('leaves the browser a plain press, which is what starts a drag', () => {
-    centre()
+    documentsCentre(LEVEL_AND_MATERIAL)
     const event = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 })
 
     expect(tabHolding('level').dispatchEvent(event)).toBe(true)
   })
 
   it('comes forward at the end of its click', () => {
-    const dock = centre()
+    const dock = documentsCentre(LEVEL_AND_MATERIAL)
     const tab = tabHolding('level')
     press(tab)
 
@@ -96,7 +91,7 @@ describe('a tab of the centre', () => {
   })
 
   it('stays behind when its cross stopped the click', () => {
-    const dock = centre()
+    const dock = documentsCentre(LEVEL_AND_MATERIAL)
     const tab = tabHolding('level')
     tab.addEventListener('click', event => event.stopPropagation())
 
@@ -109,20 +104,20 @@ describe('a tab of the centre', () => {
     ['the right button', { button: 2 }],
     ['shift, which floats the tab', { shiftKey: true }],
   ])('leaves Dockview a press with %s', (_, init) => {
-    centre()
+    documentsCentre(LEVEL_AND_MATERIAL)
 
     expect(press(tabHolding('level'), init)).toBe(false)
   })
 
   it('leaves Dockview the tabs that hold no document', () => {
-    centre()
+    documentsCentre(LEVEL_AND_MATERIAL)
 
     expect(press(tabHolding(null))).toBe(false)
   })
 
   describe('and the arrangement around it', () => {
     it('follows at the click itself: no moment with the other document’s panels', () => {
-      const dock = centre()
+      const dock = documentsCentre(LEVEL_AND_MATERIAL)
       const stop = followDocuments()
       const { result, unmount } = renderHook(() => usePanelState())
       const material = panelsStore.getState().view
@@ -153,7 +148,7 @@ describe('a tab of the centre', () => {
     }
 
     it('has it over its group at once, no frame later', () => {
-      const dock = centre()
+      const dock = documentsCentre(LEVEL_AND_MATERIAL)
       showDocumentTab('level')
       const overlay = overlayOfLevel(dock)
 
@@ -166,7 +161,7 @@ describe('a tab of the centre', () => {
     })
 
     it('leaves it where it is behind another tab: nothing is seen of it', () => {
-      const dock = centre()
+      const dock = documentsCentre(LEVEL_AND_MATERIAL)
       const overlay = overlayOfLevel(dock)
 
       layoutDocuments(1800, 900)
@@ -207,7 +202,7 @@ describe('a tab of the centre', () => {
     })
 
     it('renames it, and touches nothing of what took its place', () => {
-      centre()
+      documentsCentre(LEVEL_AND_MATERIAL)
       const when = clickTab('level')
       const { under, heard } = underPointer()
 
@@ -220,7 +215,7 @@ describe('a tab of the centre', () => {
     })
 
     it('leaves a third click to the field the double-click opened', () => {
-      centre()
+      documentsCentre(LEVEL_AND_MATERIAL)
       clickTab('level')
       const second = new MouseEvent('click', {
         bubbles: true,
@@ -238,7 +233,7 @@ describe('a tab of the centre', () => {
     })
 
     it('asks nothing of a tab gone in between, and leaves the click alone', () => {
-      const dock = centre()
+      const dock = documentsCentre(LEVEL_AND_MATERIAL)
       const when = clickTab('level')
       dock.getPanel('level')?.api.close()
       const { under, heard } = underPointer()
@@ -253,7 +248,7 @@ describe('a tab of the centre', () => {
       ['too late', 100, 20, 1000],
       ['somewhere else', 300, 20, 150],
     ])('leaves alone a click that comes %s', (_case, x, y, after) => {
-      centre()
+      documentsCentre(LEVEL_AND_MATERIAL)
       const when = clickTab('level')
       const { under, heard } = underPointer()
 
@@ -270,9 +265,7 @@ describe('a tab of the centre', () => {
     async function pressLevelTab(holdsDocument: boolean): Promise<DockviewApi> {
       const host = document.createElement('div')
       document.body.append(host)
-      const dock = documentsCentre(host)
-      openDocument('level', SCENE)
-      openDocument('material', MATERIAL)
+      const dock = documentsCentre(LEVEL_AND_MATERIAL, host)
       const tab = host.querySelector('.dv-tab')
       if (holdsDocument) {
         const held = document.createElement('span')
@@ -303,7 +296,7 @@ describe('a tab of the centre', () => {
   })
 
   it('tells at once what brings a tab forward by other means', () => {
-    const dock = centre()
+    const dock = documentsCentre(LEVEL_AND_MATERIAL)
 
     dock.getPanel('level')?.api.setActive()
 
@@ -313,7 +306,7 @@ describe('a tab of the centre', () => {
 
 describe('a sequence under the level', () => {
   it('opens under the level’s viewport, not under the material in front of it', () => {
-    const dock = centre()
+    const dock = documentsCentre(LEVEL_AND_MATERIAL)
 
     openDocument('levelSequence', 'Sequences/Intro.otio')
 
@@ -323,7 +316,7 @@ describe('a sequence under the level', () => {
   })
 
   it('brings the level back above it when it is brought forward again', () => {
-    const dock = centre()
+    const dock = documentsCentre(LEVEL_AND_MATERIAL)
     openDocument('levelSequence', 'Sequences/Intro.otio')
     openDocument('material', MATERIAL)
 
@@ -351,7 +344,7 @@ describe('a tab’s id', () => {
 describe('Play', () => {
   // The game plays in the level's tab: a material left in front of it would hide it.
   it('brings the level’s tab to the front from a sequence opened over a material', () => {
-    const dock = centre()
+    const dock = documentsCentre(LEVEL_AND_MATERIAL)
     openDocument('levelSequence', 'Sequences/Intro.otio')
     openLevel(SCENE, emptyLevel('Main'))
 

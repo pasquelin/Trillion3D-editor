@@ -115,18 +115,32 @@ export function goneOrThrow(error: unknown): null {
 }
 
 /**
- * One depth of a walk, its folders listed together rather than one after the other. The folder a
- * walk is asked for is listed or fails; a folder it `found` under it that is gone before its
- * listing is null — a move under way, a copy whose last step takes the old folder, or a delete:
- * left out of the walk rather than failing it, as `list` leaves out a file gone between its
- * listing and its read (`goneOrThrow`). The change that took it has the walk read again.
+ * Whether `error`, a read in a folder a walk found, says it is no longer one: gone (`isGone`) — a
+ * move under way, a copy whose last step takes the old folder, a delete —, or a file now standing
+ * where it was (`TypeMismatchError`).
+ */
+export const isNoFolder = (error: unknown): boolean =>
+  isGone(error) || (error instanceof DOMException && error.name === 'TypeMismatchError')
+
+/**
+ * One depth of a walk, its folders listed together rather than one after the other. A folder the
+ * walk found that is no longer one when listed (`isNoFolder`) is null, left out of the walk rather
+ * than failing it, as `list` leaves out a file gone between its listing and its read
+ * (`goneOrThrow`): the change that took it has the walk read again. The folder a walk is asked for
+ * is listed on its own, before: it is there, or the walk fails.
  */
 export const listLevel = (
   fs: FileSystem,
   folders: readonly string[],
-  found: boolean,
 ): Promise<(FileEntry[] | null)[]> =>
-  Promise.all(folders.map(folder => (found ? fs.list(folder).catch(goneOrThrow) : fs.list(folder))))
+  Promise.all(
+    folders.map(folder =>
+      fs.list(folder).catch((error: unknown) => {
+        if (isNoFolder(error)) return null
+        throw error
+      }),
+    ),
+  )
 
 /**
  * Every file and folder under `dir`, recursively, hidden ones included, by path; a folder gone
@@ -140,8 +154,8 @@ export async function walkEntries(
   const entries: FileEntry[] = []
   const gone = new Set<string>()
   let level = [dir]
-  for (let found = false; level.length; found = true) {
-    const listed = await listLevel(fs, level, found)
+  let listed: (FileEntry[] | null)[] = [await fs.list(dir)]
+  while (level.length > 0) {
     const next: string[] = []
     level.forEach((folder, at) => {
       const children = listed[at]
@@ -152,6 +166,7 @@ export async function walkEntries(
       }
     })
     level = next
+    listed = await listLevel(fs, level)
   }
   return entries.filter(entry => !gone.has(entry.path)).sort((a, b) => a.path.localeCompare(b.path))
 }

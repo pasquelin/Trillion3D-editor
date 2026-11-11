@@ -1,5 +1,7 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { foldTreeBranch, matchesAndAncestors } from './treeExpansion'
+import { act, renderHook } from '@/testing/library-fixtures'
+import { foldTreeBranch, matchesAndAncestors, useSearchFolds } from './treeExpansion'
 
 const nodes = [
   { id: 'parent', parentId: null },
@@ -40,5 +42,32 @@ describe('matchesAndAncestors', () => {
       matched: new Set(['parent']),
       above: new Set(),
     })
+  })
+})
+
+describe('useSearchFolds', () => {
+  const opened = new Set(['parent', 'child'])
+  const byHand = new Set<string>()
+
+  // Each fold lands on the folds as they stand: one read at the render lost the first of two.
+  it('folds two branches the search opened in one batch, neither lost', () => {
+    const { result } = renderHook(() => useSearchFolds('leaf', opened, byHand))
+
+    act(() => {
+      result.current.toggleOpened('parent')
+      result.current.toggleOpened('child')
+    })
+
+    expect([...result.current.expandedIds]).toEqual([])
+  })
+
+  it('shuts every branch it opened, and shows them again', () => {
+    const { result } = renderHook(() => useSearchFolds('leaf', opened, byHand))
+
+    act(() => result.current.shutAll(true))
+    expect([...result.current.expandedIds]).toEqual([])
+
+    act(() => result.current.reopen(['child']))
+    expect([...result.current.expandedIds]).toEqual(['child'])
   })
 })

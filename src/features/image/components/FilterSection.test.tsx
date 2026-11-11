@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { fireEvent, render, within } from '@/testing/library-fixtures'
+import { fireEvent, render, within, tipOf } from '@/testing/library-fixtures'
 import { pixelLayer } from '@/engines/canvas/canvasState'
 import { i18n } from '@/i18n/i18n'
 import { useCanvasViews } from '@/stores/canvasViews'
@@ -16,7 +16,6 @@ import {
   recordImageActions,
   resetPictures,
   showPicture,
-  tipOf,
 } from './imagePanels-fixtures'
 import { ImageDetails } from './ImageDetails'
 

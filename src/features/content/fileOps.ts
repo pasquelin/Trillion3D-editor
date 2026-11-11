@@ -26,7 +26,7 @@ import { exportedFaces } from '@shared/domain/skybox'
 import {
   basename,
   dirname,
-  isGone,
+  isNoFolder,
   joinPath,
   listLevel,
   normalizePath,
@@ -175,10 +175,10 @@ async function compileIn(fs: FileSystem, folder: string): Promise<Compile | null
 /** A folder's compile asked as the folder went: it is left out, as a folder gone from a listing. */
 const GONE = Symbol('gone')
 
-/** `compileIn`, or `GONE` once the folder went while it was read (`isGone`). */
+/** `compileIn`, or `GONE` once the folder is no longer one when read (`isNoFolder`). */
 const compileUnlessGone = (fs: FileSystem, folder: string): Promise<Compile | null | typeof GONE> =>
   compileIn(fs, folder).catch((error: unknown) => {
-    if (isGone(error)) return GONE
+    if (isNoFolder(error)) return GONE
     throw error
   })
 
@@ -235,16 +235,13 @@ export async function listEntries(
   // for a model once its own entries are read, the compiler's `native/` among them, rather than
   // by a lookup of `native/` in every folder, refused in all but the models.
   let level: { path: string; at: number }[] = [{ path: root, at: -1 }]
-  // The folder asked for is listed or fails: only what the walk found under it may have gone.
-  for (let found = false; level.length; found = true) {
-    const children = await listLevel(
-      fs,
-      level.map(folder => folder.path),
-      found,
-    )
+  // The folder asked for is listed or fails, and read whole: only what the walk found under it may
+  // have gone, or be a model.
+  let children: (FileEntry[] | null)[] = [await fs.list(root)]
+  while (level.length > 0) {
     const manifests = await Promise.all(
       level.map((folder, index) =>
-        groupModels && found && children[index]?.some(isNativeFolder)
+        groupModels && folder.at >= 0 && children[index]?.some(isNativeFolder)
           ? compileUnlessGone(fs, folder.path)
           : null,
       ),
@@ -262,6 +259,10 @@ export async function listEntries(
       }
     })
     level = next
+    children = await listLevel(
+      fs,
+      level.map(folder => folder.path),
+    )
   }
   return gone.size ? out.filter((_, at) => !gone.has(at)) : out
 }

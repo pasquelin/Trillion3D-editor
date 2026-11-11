@@ -1,18 +1,14 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest'
-import { documentsCentre } from '@/testing/documentsCentre-fixtures'
+import { documentsCentre, LEVEL_AND_MATERIAL, MATERIAL } from '@/testing/documentsCentre-fixtures'
 import { documentId, openDocument, openDocumentIds } from '../documents'
 import { followDocument, followOpenDocuments } from './documentFollow'
 
-const MATERIAL = 'Materials/Plain.mtlx'
 const IMAGE = 'Images/Moss.png'
 
 describe('a file thrown away', () => {
   beforeEach(() => {
-    documentsCentre()
-    openDocument('level', 'Scenes/Main.scene.json')
-    openDocument('material', MATERIAL)
-    openDocument('image', IMAGE)
+    documentsCentre([...LEVEL_AND_MATERIAL, ['image', IMAGE]])
   })
 
   it('takes its tab with it', () => {
@@ -61,8 +57,7 @@ describe('one document following its file', () => {
   const PNG = 'Images/Photo.png'
 
   beforeEach(() => {
-    documentsCentre()
-    openDocument('image', PHOTO)
+    documentsCentre([['image', PHOTO]])
   })
 
   // A picture saved as a PNG beside it goes there as a renamed one does.

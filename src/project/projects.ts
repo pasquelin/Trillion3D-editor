@@ -26,7 +26,7 @@ import {
   persistStorage,
   pickFolder,
 } from '@/vfs/handleFs'
-import { readJson, writeJson, type FileSystem, type StorageKind } from '@/vfs/types'
+import { isGone, readJson, writeJson, type FileSystem, type StorageKind } from '@/vfs/types'
 import { finishMoves } from './fileOps'
 import { editJsonFile } from './jsonFile'
 import { settleGameMode } from './gameModeMigration'
@@ -172,8 +172,7 @@ async function newFolder(parent: FileSystemDirectoryHandle, name: string) {
     try {
       await parent.getDirectoryHandle(candidate)
     } catch (error) {
-      if (error instanceof DOMException && error.name === 'NotFoundError')
-        return parent.getDirectoryHandle(candidate, { create: true })
+      if (isGone(error)) return parent.getDirectoryHandle(candidate, { create: true })
       throw error
     }
   }

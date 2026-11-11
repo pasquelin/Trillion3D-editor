@@ -333,6 +333,11 @@ describe('light past white on a float picture', () => {
     const sun = { path: WALL, text: 'Sun', x: 0, y: 0, intensity: 1 }
     expect(await refused('image.addText', sun)).toMatch(/holds bytes.*intensity/)
     expect(await act('image.addText', { ...sun, intensity: 0 })).toMatchObject({ unsaved: true })
+    // Refused where a shape's paint is taken in, as a caption's style is.
+    const disc = { path: WALL, shape: 'ellipse', from: { x: 0, y: 0 }, to: { x: 4, y: 4 } }
+    expect(await refused('image.addShape', { ...disc, intensity: 1 })).toMatch(
+      /holds bytes.*intensity/,
+    )
   })
 })
 
