@@ -24,6 +24,7 @@ import { updateProject } from '@/project/projects'
 import { useEditorStore } from '@/stores/editor'
 import { editLevel, useLevelStore } from '@/stores/level'
 import { noProject, useProjectStore } from '@/stores/project'
+import { withoutNulls } from '@shared/collections'
 import { isPlainRecord, messageOf } from '@shared/guards'
 import { nextQuality, qualityProblems, ResolutionChange } from './quality'
 
@@ -80,12 +81,8 @@ async function writeSettings(
 }
 
 function clean(settings: EngineSettings): EngineSettings {
-  const values = Object.fromEntries(
-    Object.entries(settings.values ?? {}).filter(([, v]) => v !== null),
-  )
-  const physics = Object.fromEntries(
-    Object.entries(settings.physics ?? {}).filter(([, v]) => v !== null),
-  )
+  const values = withoutNulls(settings.values ?? {})
+  const physics = withoutNulls(settings.physics ?? {})
   return { ...settings, values, physics }
 }
 
