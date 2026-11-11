@@ -5,8 +5,8 @@ import { keyedQueue } from '@/helpers/keyedQueue'
 import { i18n } from '@/i18n/i18n'
 import { keptOriginalIn, modelFolderOfManifest } from '@/model/compiledModel'
 import { projectFs } from '@/stores/project'
+import { isGltfPath } from '@/runtime/gltfContainer'
 import { extname, normalizePath } from '@/vfs/types'
-import { gltfSourceOf } from './modelSource'
 
 /**
  * A model's edits reach its SOURCE file — its materials, an image painted into it, a motion's
@@ -25,6 +25,14 @@ const turns = keyedQueue()
  */
 export const inSourceTurn = <T>(source: string, task: () => Promise<T>): Promise<T> =>
   turns(normalizePath(source), task)
+
+/** The glTF file a model is compiled from, as its compile settings name it; null for another kind. */
+async function gltfSourceOf(manifest: string): Promise<string | null> {
+  // Imported on the way: the compile's modules arrive with the first call, not with the catalogue.
+  const { readModelSettings } = await import('@/features/compile/modelSettings')
+  const { source } = await readModelSettings(modelFolderOfManifest(manifest))
+  return source && isGltfPath(source) ? source : null
+}
 
 /**
  * `task`, told the source the model `manifest` is compiled from, in that source's turn: its

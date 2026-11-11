@@ -8,7 +8,6 @@ import {
 } from '@mdi/js'
 import { useCallback, useMemo, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import type { TFunction } from 'i18next'
-import { sameMembers } from '@shared/collections'
 import { useTranslation } from 'react-i18next'
 import { CollectionBar } from '@/components/CollectionBar/CollectionBar'
 import { ContextMenu } from '@/components/ContextMenu'
@@ -98,10 +97,8 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
   )
   const nodes = searched?.nodes ?? stack
   const byId = useMemo(() => new Map(stack.map(node => [node.id, node])), [stack])
-  // Folding lives on the layer itself, so the set is read off the stack, never held beside it —
-  // the same set while its members stay: a drag rewrites the stack every frame, and a new one would
-  // have the list's folds read again each time.
-  const unfoldedNow = useMemo(
+  // Folding lives on the layer itself, so the set is read off the stack, never held beside it.
+  const unfolded = useMemo(
     () =>
       new Set(
         allLayers(state.layers)
@@ -110,8 +107,6 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
       ),
     [state.layers],
   )
-  const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(unfoldedNow)
-  if (unfolded !== unfoldedNow && !sameMembers(unfolded, unfoldedNow)) setUnfolded(unfoldedNow)
   // The stack's folds change through the action an agent runs.
   const ownFolds = useMemo<TreeFolds>(
     () => ({
