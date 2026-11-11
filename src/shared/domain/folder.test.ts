@@ -181,7 +181,8 @@ describe('the folders leading to one', () => {
 })
 
 describe('isAtOrUnder', () => {
-  // The rule `isInside` (content/fileOps) and the inline copies had, kept as the proof they agree.
+  // The rule the former `isInside` (content/fileOps) and the inline copies had, kept as the proof
+  // they agree.
   const legacy = (path: string, folder: string) =>
     folder === '' || path === folder || path.startsWith(`${folder}/`)
   const paths = ['', 'a', 'a/b', 'ab', 'a/', 'A', 'A/b', 'b/a']
