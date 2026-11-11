@@ -259,14 +259,14 @@ export abstract class CanvasLayerGradings extends CanvasLayerTree {
   }
 
   /**
-   * Every layer syncs in `super.reconcile`, touching the passes and the node it is drawn with: what
+   * Every layer syncs in `super.syncStage`, touching the passes and the node it is drawn with: what
    * none touched left with its adjustment, its mask or its layer, or stopped showing — its sprite
    * is drawn without it now. Swept over what is held, never over the stack: a drag reconciles
    * sixty times a second, and most pictures hold nothing here.
    */
-  protected reconcile(): void {
+  protected syncStage(): void {
     this.sweep += 1
-    super.reconcile()
+    super.syncStage()
     this.dropUnseen()
   }
 

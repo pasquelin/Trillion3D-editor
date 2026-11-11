@@ -1,7 +1,8 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { layerById, type CanvasState, type Subpath } from '@/engines/canvas/canvasState'
-import { cornerAt } from '@/engines/canvas/vectorPath'
+import { outlineOnPage } from '@/engines/canvas/commands'
+import { cornerAt, movedAnchors } from '@/engines/canvas/vectorPath'
 import { canvasEntryOf, canvasSteps, forgetCanvas, markCanvasReady } from '@/stores/canvases'
 import { selectionOf, toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { useProjectStore } from '@/stores/project'
@@ -13,7 +14,7 @@ import { holdCanvasHost, type CanvasHost } from './canvasHosts'
 import { ensurePicture } from './imageFiles'
 import { IMAGE_KEYS } from './imageKeys'
 import { refusalAt } from './imageMenus'
-import { slicePort } from './vectorPorts'
+import { pathPort, slicePort } from './vectorPorts'
 
 const SHEET = 'Sprites/Sheet.png'
 const COIN = 'Sprites/Coin.png'
@@ -277,6 +278,50 @@ describe('a masked shape’s outline by call', () => {
       [state, layerId, { owner, from: nought, to: out }],
       [state, layerId, { owner, from: out, to: nought }],
     ])
+  })
+})
+
+describe('a masked shape’s outline pulled with the pen', () => {
+  // The drag's own gesture names its entry and what the engine keeps for it: a drag is one step
+  // owning its mask's moves, the next drag another, an agent's call between them a third.
+  it('makes each drag one step, owner of its mask’s moves, named after its gesture', async () => {
+    // `as`: as image.addPath.
+    const { layerId } = (await act('image.addShape', {
+      shape: 'rectangle',
+      from: { x: 10, y: 10 },
+      to: { x: 20, y: 20 },
+      fill: '#ff0000',
+      stroke: null,
+    })) as { layerId: string }
+    await act('image.addMask', { layerId })
+    const port = pathPort(() => SHEET)
+    const corner = { subpath: 0, index: 0 }
+    const pulled = (dx: number) => {
+      const shape = layerById(stack(), layerId)
+      if (shape?.kind !== 'shape') throw new Error('no shape')
+      return movedAnchors(outlineOnPage(stack(), shape), [corner], dx, 0)
+    }
+    const drag = (...moves: number[]) => {
+      port.beginDrag()
+      const from = pulled(0)
+      for (const dx of moves) port.outline(layerId, movedAnchors(from, [corner], dx, 0))
+      port.endDrag()
+    }
+    const before = steps()
+
+    drag(-2, -4, -6)
+    await act('image.moveAnchors', { layerId, anchors: [corner], by: { x: -2, y: 0 } })
+    drag(-3)
+
+    const entries = canvasEntryOf(SHEET)
+      ?.history.past.slice(before)
+      .map(entry => entry.id)
+    expect(entries).toHaveLength(3)
+    const owners = called('shiftMask').map(([, , move]) =>
+      typeof move === 'object' && move !== null && 'owner' in move ? move.owner : null,
+    )
+    expect(owners).toEqual([entries?.[0], entries?.[0], entries?.[0], entries?.[1], entries?.[2]])
+    expect(new Set(entries).size).toBe(3)
   })
 })
 

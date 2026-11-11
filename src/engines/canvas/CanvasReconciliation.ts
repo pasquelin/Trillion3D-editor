@@ -97,7 +97,7 @@ export abstract class CanvasReconciliation extends CanvasDocument {
   }
 
   /** The stack, made real on the GPU: one texture per paintable layer, in the stack's order. */
-  protected reconcile(): void {
+  protected syncStage(): void {
     const state = this.state
     if (!state) return
 

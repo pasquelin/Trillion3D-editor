@@ -118,10 +118,29 @@ export abstract class CanvasMasks extends CanvasStructure {
   }
 
   /**
+   * Whether the history entry `owner` can lay layer `layerId`'s mask back as it found it
+   * (`shiftMask`): the copy it kept is held, or the move it asked still waits for the mask's pixels
+   * — an undo then joins it there. What an outline's undo asks first (`MaskShiftPort.follow`): its
+   * copy let go past the card's budget, the history stops at its step. Laid back from where it
+   * lies, the pixels a move pushed past the far edge came back white.
+   */
+  holdsMask(layerId: string, owner: string): boolean {
+    const key = maskKey(layerId)
+    const waiting = this.awaitingPixels.get(key) ?? []
+    return (
+      waiting.some(asked => this.movesWaiting.get(asked)?.owner === owner) ||
+      this.keptBy(owner, key) !== null
+    )
+  }
+
+  /**
    * `shiftMask` on pixels in: from the copy the entry `owner` keeps — taken now if it has none and
    * the mask lies as it found it —, else from the mask as it lies, what goes past the far edge
-   * lost: no entry to keep it for any more (`releaseSteps`), or its copy let go past the card's
-   * budget — kept again from a moved mask, its undo would lay that.
+   * lost. Never on a drag's moves, nor on an undo: the copy is the newest step's while the drag
+   * lasts, which the card's budget spares, and an undo without it stops (`holdsMask`). Only once
+   * the entry has left the history while a step of it still runs — a move that waited for the
+   * pixels, a drag going on after its history was discarded —, never kept again from a moved
+   * mask, whose undo would lay that.
    */
   private moveMask(key: string, owner: string | null, { from, to, order }: WaitingMove): void {
     const mask = this.surfaces.get(key)
@@ -193,13 +212,11 @@ export abstract class CanvasMasks extends CanvasStructure {
     }
   }
 
-  protected reconcile(): void {
-    super.reconcile()
+  protected syncStage(): void {
+    super.syncStage()
     // After the tree: restacking the world takes every child off, the view of the mask included.
     // Drawn by whoever reconciled.
     this.showMaskAlone()
-    // Last, the stage whole, the mask's view back: what waited for a surface born in it.
-    this.drainAwaited()
   }
 
   /**

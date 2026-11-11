@@ -435,6 +435,32 @@ describe('a linked mask moved with its shape', () => {
     expect(heldSince(made, freed)).toBe(0)
   })
 
+  // Asked by the step's undo first: laid back from where it lies, the pixels the move pushed past
+  // the far edge came back white.
+  it('says whether a step still holds its copy, or a move of it waits for the pixels', async () => {
+    const { engine } = await mounted(MASKED_BOX, 'pen')
+    const decodes = heldDecodes({ width: 1024, height: 1024 })
+    const restoring = engine.restoreSnapshot({ layerId: 'box', mask: true, data: SAVED })
+    const step = setShapeOutline('box', pulled, maskPortTo(engine))
+    const after = step.apply(MASKED_BOX)
+    engine.apply(after)
+    expect(engine.holdsMask('box', step.id)).toBe(true)
+
+    decodes.land()
+    await restoring
+    await flushMicrotasks()
+    expect(engine.holdsMask('box', step.id)).toBe(true)
+    expect(engine.holdsMask('box', 'another step')).toBe(false)
+
+    // Its copy let go, as past the card's budget: the undo lays nothing, and says so.
+    engine.releaseSteps([step.id])
+    const from = canvasGpu().passes.length
+    expect(engine.holdsMask('box', step.id)).toBe(false)
+    expect(step.revert(after)).toBe(after)
+    expect(step.failed?.()).toBe(true)
+    expect(canvasGpu().passes.slice(from).some(shiftedBy)).toBe(false)
+  })
+
   // Kept again from a mask moved already, its undo laid the mask still moved by the first part.
   it('never keeps a moved mask for its step once the copy it kept is gone', async () => {
     const { engine } = await mounted(MASKED_BOX, 'pen')
@@ -464,7 +490,7 @@ describe('a linked mask moved with its shape', () => {
       const box = now.layers.find(layer => layer.id === 'box')
       const pulledOut =
         box?.kind === 'shape' ? movedAnchors(outlineOnPage(now, box), [corner], -2, 0) : []
-      now = setShapeOutline('box', pulledOut, maskPortTo(engine, `step-${step}`)).apply(now)
+      now = setShapeOutline('box', pulledOut, maskPortTo(engine, step)).apply(now)
       engine.apply(now)
       copies.push(canvasGpu().textures.slice(from))
     }

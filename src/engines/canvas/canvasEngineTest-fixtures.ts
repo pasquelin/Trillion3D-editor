@@ -192,7 +192,7 @@ async function mounted(
   const vectors: string[] = []
   const alongs: Harness['alongs'] = []
   let held = state
-  // A drag's own, as the document's port makes one a drag (`pathPort`).
+  // A drag's own, as the document's port makes one of the drag's gesture (`pathPort`).
   let drags = 0
   let shiftMask: MaskShiftPort | null = null
   // What the document does with what the ports write: the stack changed, and handed back.
@@ -242,13 +242,12 @@ async function mounted(
         outline: (layerId, subpaths: readonly Subpath[]) => {
           vectors.push(`outline:${layerId}`)
           // Its linked mask moved as the document's port moves it (`maskShifter`).
-          shiftMask ??= maskPortTo(harness.engine, `drag-${drags}`)
+          if (shiftMask?.gesture !== drags) shiftMask = maskShiftPort(drags, harness.engine)
           laid(setShapeOutline(layerId, subpaths, shiftMask).apply(held))
         },
         beginDrag: () => {
           vectors.push('begin')
           drags += 1
-          shiftMask = null
         },
         endDrag: () => vectors.push('end'),
       },
@@ -361,8 +360,8 @@ function heldDecodes(size: Size = { width: 200, height: 100 }) {
  * The port a document hands a shape's outline under a linked mask (`maskShifter`), one per
  * gesture, aimed at `engine` itself.
  */
-const maskPortTo = (engine: Harness['engine'], gesture = 'drag'): MaskShiftPort =>
-  maskShiftPort(gesture, (...move) => engine.shiftMask(...move))
+const maskPortTo = (engine: Harness['engine'], gesture = 1): MaskShiftPort =>
+  maskShiftPort(gesture, engine)
 
 /** A layer's picture as the page decodes it (`decode`), recorded. */
 function decodedPicture(source: string): Promise<ImageBitmap> {

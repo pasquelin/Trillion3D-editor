@@ -715,13 +715,16 @@ describe('setShapeOutline', () => {
      * Where the engine is asked to move the mask from and to, each time — offsets from how the
      * gesture found it —, all for the one entry the gesture's steps merge into.
      */
-    const shifts = () => {
+    const shifts = (holds = true) => {
       const moves: { from: Point; to: Point }[] = []
       const owners = new Set<string>()
-      const port = maskShiftPort('drag', (_, layerId, { owner, from, to }) => {
-        expect(layerId).toBe('box')
-        owners.add(owner)
-        moves.push({ from, to })
+      const port = maskShiftPort(1, {
+        shiftMask: (_, layerId, { owner, from, to }) => {
+          expect(layerId).toBe('box')
+          owners.add(owner)
+          moves.push({ from, to })
+        },
+        holdsMask: () => holds,
       })
       return { moves, owners, port }
     }
@@ -775,6 +778,30 @@ describe('setShapeOutline', () => {
       ])
       // The entry's own: what the engine kept for it goes with it, and no other drag's.
       expect([...owners]).toEqual([history.future[0]?.id])
+    })
+
+    // Laid back from where the drag left it, without the copy its entry kept, the pixels the move
+    // pushed past the far edge came back white.
+    it('stops the history at a drag whose mask copy is gone, still merged into one step', () => {
+      const { moves, port } = shifts(false)
+      let [now, history] = runCoalescing(
+        masked,
+        emptyHistory<CanvasState>(),
+        setShapeOutline('box', pulledBy(-3, -2), port),
+      )
+      ;[now, history] = runCoalescing(
+        now,
+        history,
+        setShapeOutline('box', pulledBy(-6.5, -3), port),
+      )
+      const [entry] = history.past
+      expect(history.past).toHaveLength(1)
+
+      const [undone, after] = undo(now, history)
+
+      expect(undone).toBe(now)
+      expect(after).toMatchObject({ past: [], future: [], dropped: entry })
+      expect(moves).toHaveLength(2)
     })
 
     it('keeps its corner where an anchor is pulled in, the mask left where it is', () => {

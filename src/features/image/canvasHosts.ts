@@ -36,6 +36,7 @@ export type CanvasHost = Pick<
   | 'recutSurfaces'
   | 'resampleSurfaces'
   | 'shiftMask'
+  | 'holdsMask'
   | 'turnQuarter'
   | 'pickAt'
   | 'fillLayer'
