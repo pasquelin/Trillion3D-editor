@@ -142,16 +142,6 @@ const pictureStanding = () =>
   })
 
 /**
- * Where the first save of a picture read reduced lands, never over its file: beside it, under its
- * name and the largest side — `Wall-2048.png`, then `Wall-2048 2.png`… as every copy is numbered
- * (`freePicture`); a model's image beside its model, named after both.
- */
-function freeReduced(path: string, extension: string): Promise<string> {
-  const { folder, stem } = madeBeside(path)
-  return freePicture(joinPath(folder, `${stem}-${MAX_PICTURE_SIDE}${extension}`))
-}
-
-/**
  * A path beside `path`, under its name with `extension`, where a new picture can be written
  * (`freePicture`): `Wall.jpg` saved is `Wall.png`, exported `Wall 2.png` when that one is taken.
  */
@@ -176,7 +166,7 @@ export function madeBeside(path: string): { folder: string; stem: string } {
  * at that size: 16 MiB a layer in bytes, 64 in floats, so a picture of twenty layers and its undo
  * fit the card, and nothing on the way needs a mode of its own for larger ones. A larger file
  * opens only reduced, asked for (`image.open { reduce: true }`), unsaved, and its first ⌘S writes
- * a new picture beside it (`freeReduced`): the file keeps its full size.
+ * a new picture beside it (`freeBeside`, under its name and the largest side: `Wall-2048.png`, then `Wall-2048 2.png`…): the file keeps its full size.
  */
 export const MAX_PICTURE_SIDE = 2048
 
@@ -540,7 +530,7 @@ function holdRead(path: string, { state, pixels, model, reduced }: Read): void {
 /**
  * Holds `path` as its file says, unless it is held already. Past the largest side it is refused
  * (`PictureTooLarge`) — unless `reduce`: held then at the largest size that fits, unsaved, its
- * file never written — its first save goes beside it (`freeReduced`).
+ * file never written — its first save goes beside it (`freeBeside`).
  */
 export function ensurePicture(path: string, reduce = false): Promise<void> {
   letGo.delete(path)
@@ -694,11 +684,15 @@ type SavePlace = { path: string; beside: Beside | null; layers: 'none' | 'own' |
 
 /**
  * Over a PNG, or beside any other picture under a name free for the PNG and its layers alike; a
- * picture read reduced, never saved since, beside it under its reduced name (`freeReduced`).
+ * picture read reduced, never saved since, beside it under its reduced name (`freeBeside`).
  */
 async function savePlace(path: string, plan: SavePlan): Promise<SavePlace> {
   if (heldAsNoFile(path))
-    return { path: await freeReduced(path, plan.extension), beside: 'reduced', layers: 'none' }
+    return {
+      path: await freeBeside(path, `-${MAX_PICTURE_SIDE}${plan.extension}`),
+      beside: 'reduced',
+      layers: 'none',
+    }
   if (!plan.beside) return { path, beside: null, layers: await layersThere(path) }
   return { path: await freeBeside(path, plan.extension), beside: 'format', layers: 'none' }
 }
@@ -825,7 +819,7 @@ async function saveModelPicture(path: string): Promise<SavedPicture> {
 
 /**
  * Whether a save of `path` writes into its model: a model's image, unless it was read reduced —
- * the model keeps its own, whole, and the save goes beside it (`freeReduced`).
+ * the model keeps its own, whole, and the save goes beside it (`freeBeside`).
  */
 const savesIntoModel = (path: string): boolean => isModelImage(path) && !heldAsNoFile(path)
 

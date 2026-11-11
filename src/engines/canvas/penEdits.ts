@@ -13,6 +13,7 @@
  * anchor just laid is the one selected, as Photoshop shows it filled: Delete takes the selected
  * anchors out (`withoutAnchors`).
  */
+import { cachedOn } from '../core/cachedOn'
 import type { Point } from '../core/geometry'
 import type { Subpath } from './canvasLayers'
 import { layerById, type CanvasState, type Layer, type ShapeLayer } from './canvasState'
@@ -64,8 +65,7 @@ export function penTargetOf(state: CanvasState, activePathId: string | null): Pe
   if (path) return { target: { kind: 'path', id: path.id }, subpaths: path.subpaths }
   const layer = layerById(state, state.activeLayerId)
   if (!editsOutline(layer)) return null
-  const subpaths = OUTLINES.get(state) ?? outlineOnPage(state, layer)
-  OUTLINES.set(state, subpaths)
+  const subpaths = cachedOn(OUTLINES, state, () => outlineOnPage(state, layer))
   return { target: { kind: 'shape', layerId: layer.id }, subpaths }
 }
 
@@ -114,7 +114,7 @@ function pickedWith(selected: readonly AnchorRef[], hit: AnchorRef, adding: bool
   const held = holdsRef(selected, ref.subpath, ref.index)
   if (adding)
     return held
-      ? selected.filter(one => !holdsRef([ref], one.subpath, one.index))
+      ? selected.filter(one => one.subpath !== ref.subpath || one.index !== ref.index)
       : [...selected, ref]
   return held ? [...selected] : [ref]
 }
