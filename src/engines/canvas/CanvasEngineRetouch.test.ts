@@ -174,7 +174,7 @@ describe('the blur brush', () => {
     })
   })
 
-  // Let go of in a `finally` (`drawAimed`): a throw on the way left them bound, and Pixi warned
+  // Let go of in a `finally` (`drawBound`): a throw on the way left them bound, and Pixi warned
   // once they were freed.
   it('lets go of its tip and its read when a dab’s draw throws', async () => {
     const { engine } = await mounted(DEFAULT_CANVAS, 'move')

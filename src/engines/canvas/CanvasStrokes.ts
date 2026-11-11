@@ -57,7 +57,6 @@ import { gaussianReach, tuneGaussian } from './gaussian'
 import { type Laid, type Reached, StrokeBuffer } from './strokeBuffer'
 import { CUT_TO_SOURCE, REPLACING } from './strokeBlends'
 import { CanvasSelectionDrawing } from './CanvasSelectionDrawing'
-import { drawAimed } from './unbind'
 
 /**
  * A stroke that lays what it piles up, one that reworks what lies under each dab, one that heals.
@@ -734,11 +733,8 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
 
     const corner = tipCorner(target, tip, point)
     // Let go of once drawn: a tip or a read freed while a pass still holds it, Pixi warns of.
-    return drawAimed(
-      () => rework.weigh({ tip: tip.texture, corner, strength: settings.strength, read: old }),
-      () => this.layAt(target, read, sample),
-      rework.release,
-    )
+    const weight = { tip: tip.texture, corner, strength: settings.strength, read: old }
+    return rework.drawWeighed(weight, () => this.layAt(target, read, sample))
   }
 
   /**
@@ -843,17 +839,13 @@ export abstract class CanvasStrokes extends CanvasSelectionDrawing {
     const dab = { tip: tip.texture, corner, centre, along: way.along, ahead: way.ahead }
     const readOf = { texture: reading.texture, view: reading.view, box: read }
     // Let go of once drawn: a tip or a read freed while a pass still holds it, Pixi warns of.
-    return drawAimed(
-      () => {
-        heal.aim(renderer, { ...dab, read: readOf, source: sourced }, way.anew)
-        // The pass draws the dab's box alone, where it writes: what it reads around lies in
-        // `reading`.
-        frameTo(reading.view, { ...frame, x: frame.x - read.x, y: frame.y - read.y })
-        heal.sample.texture = reading.view
-      },
-      () => this.layAt(target, frame, heal.sample),
-      heal.release,
-    )
+    return heal.drawHealed(renderer, { ...dab, read: readOf, source: sourced }, way.anew, () => {
+      // The pass draws the dab's box alone, where it writes: what it reads around lies in
+      // `reading`.
+      frameTo(reading.view, { ...frame, x: frame.x - read.x, y: frame.y - read.y })
+      heal.sample.texture = reading.view
+      return this.layAt(target, frame, heal.sample)
+    })
   }
 
   /**

@@ -2,7 +2,6 @@ import { type Filter, Texture } from 'pixi.js'
 import type { Point } from '../core/geometry'
 import type { Finish } from './gaussian'
 import { PIXEL_HERE } from './shaderPrelude'
-import { unbind } from './unbind'
 
 /**
  * The last pass of a dab that reworks what it covers in place — the blur's, the sharpen's, the
@@ -115,16 +114,19 @@ export type Weight = {
   read: { texture: Texture; x: number; y: number } | null
 }
 
-/** Lets go of the textures `last` was aimed at (`weigh`) once its dab is drawn (`unbind`). */
-export const unweigh = (last: Filter): void => unbind(last, ['uTip', 'uOld'])
+/** The textures a dab's last pass reads: its tip, and the read the old pixel lies in, if any. */
+type WeighedTextures = { uTip: Texture; uOld: Texture | undefined }
 
-/** Aims `last` — the pass that ends with `weighed` — at a dab. */
-export function weigh(last: Filter, { tip, corner, strength, read }: Weight): void {
-  last.resources.uTip = tip.source
-  if (read) last.resources.uOld = read.texture.source
+/**
+ * Aims `last` — the pass that ends with `weighed` — at a dab: its uniforms set, and the textures it
+ * reads returned, for the draw to bind while it lasts (`drawBound`).
+ */
+export function weigh(last: Filter, { tip, corner, strength, read }: Weight): WeighedTextures {
   const uniforms = uniformsOf(last, 'weighUniforms')
-  if (!uniforms) return
-  uniforms.uTipFrame = frameOf(tip, corner)
-  if (read) uniforms.uOldFrame = frameOf(read.texture, read)
-  uniforms.uWeight = strength
+  if (uniforms) {
+    uniforms.uTipFrame = frameOf(tip, corner)
+    if (read) uniforms.uOldFrame = frameOf(read.texture, read)
+    uniforms.uWeight = strength
+  }
+  return { uTip: tip, uOld: read?.texture }
 }

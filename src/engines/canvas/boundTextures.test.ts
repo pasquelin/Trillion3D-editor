@@ -55,9 +55,8 @@ describe('the textures a pass reads', () => {
     const [surface, tip, read, source] = [texture(), texture(), texture(), texture()]
     heal.start(surface, false)
     heal.tune(4)
-    heal.aim(renderer, dabOn(tip, read, source), false)
+    heal.drawHealed(renderer, dabOn(tip, read, source), false, () => true)
 
-    heal.release()
     for (const one of [tip, read, source, surface]) one.destroy(true)
 
     expect(destroyedBound()).toEqual([])
@@ -69,8 +68,7 @@ describe('the textures a pass reads', () => {
     const [surface, tip, read] = [texture(), texture(), texture(32)]
     heal.start(surface, false)
     heal.tune(4)
-    heal.aim(renderer, dabOn(tip, read, null), true)
-    heal.release()
+    heal.drawHealed(renderer, dabOn(tip, read, null), true, () => true)
 
     surface.destroy(true)
 
@@ -81,9 +79,9 @@ describe('the textures a pass reads', () => {
   it('are let go of by the blur once its dab is drawn', () => {
     const blur = createRetouch('blur', false)
     const [tip, read] = [texture(), texture()]
-    blur.weigh({ tip, corner: { x: 0, y: 0 }, strength: 1, read: { texture: read, x: 0, y: 0 } })
+    const weight = { tip, corner: { x: 0, y: 0 }, strength: 1, read: { texture: read, x: 0, y: 0 } }
+    blur.drawWeighed(weight, () => true)
 
-    blur.release()
     for (const one of [tip, read]) one.destroy(true)
 
     expect(destroyedBound()).toEqual([])
@@ -92,9 +90,9 @@ describe('the textures a pass reads', () => {
 
   it('are let go of by the soft cut once it has laid its fade', () => {
     const [before, cut] = [texture(), texture()]
-    const pass = createSoftCut(before, cut)
+    const pass = createSoftCut()
+    pass.drawCut(before, cut, () => undefined)
 
-    pass.release()
     for (const one of [before, cut]) one.destroy(true)
 
     expect(destroyedBound()).toEqual([])

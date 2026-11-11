@@ -55,21 +55,24 @@ function entryPort<F extends EntryField, Drawn>(
 }
 
 /**
- * The engine's half of a shape's outline laid from a corner further out (`MaskShiftPort`): its
- * linked mask moved, on the engine brought to the stack the step starts from. Read at each call,
- * as `structurePort` reads it: an undo may reach an engine built since.
+ * The engine's half of a shape's outline laid from a corner further out (`MaskShiftPort`), for one
+ * gesture: its linked mask moved, or given back, on the engine brought to the stack the step
+ * starts from. Read at each call, as `structurePort` reads it: an undo may reach an engine built
+ * since.
  */
-export const maskShifter =
-  (path: () => string): MaskShiftPort =>
-  (state, layerId, by) => {
+export const maskShifter = (path: () => string): MaskShiftPort => ({
+  gesture: newId(),
+  shift: (state, layerId, move) => {
     const host = canvasHost(path())
     host?.stepTo(state)
-    host?.shiftMask(layerId, by)
-  }
+    host?.shiftMask(layerId, move)
+  },
+})
 
 /**
  * What the pen may do to the vector paths of one picture (`entryPort`), and to a shape layer's
- * outline, a step of the same gesture.
+ * outline, a step of the same gesture — each drag its own mask port, so its steps merge into one
+ * entry that owns what the engine keeps of the mask.
  */
 export function pathPort(path: () => string): PathPort {
   const drag = canvasDrag(path)
@@ -78,9 +81,14 @@ export function pathPort(path: () => string): PathPort {
     name,
     subpaths: [...subpaths],
   })
-  const shiftMask = maskShifter(path)
+  const paths = entryPort(path, 'paths', made, drag)
+  let shiftMask = maskShifter(path)
   return {
-    ...entryPort(path, 'paths', made, drag),
+    ...paths,
+    beginDrag: () => {
+      shiftMask = maskShifter(path)
+      paths.beginDrag()
+    },
     outline: (layerId, subpaths) => drag.run(setShapeOutline(layerId, subpaths, shiftMask)),
   }
 }

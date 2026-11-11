@@ -294,36 +294,50 @@ export function setLayerShape(
 }
 
 /**
- * The engine's half of a shape laid from another corner under a linked mask: the mask's pixels
- * moved by `by`, whole pixels, on the engine brought to `state` first — the stack the step starts
- * from, which a redo or a jump reaches before the store hands it over.
+ * What a step of a shape's outline asks of its linked mask (`CanvasMasks.shiftMask`): its pixels
+ * moved by `by`, whole pixels, for the history entry `owner`, which keeps them as they were before
+ * the first move — or, `undo`, given back as that entry kept them.
  */
-export type MaskShiftPort = (state: CanvasState, layerId: string, by: Point) => void
+export type MaskShift = { by: Point; owner: string; undo: boolean }
+
+/**
+ * The engine's half of a shape laid from another corner under a linked mask, one per gesture: its
+ * steps share `gesture`, and the one entry they merge into owns what the engine keeps for it. Each
+ * shift runs on the engine brought to `state` first — the stack the step starts from, which a redo
+ * or a jump reaches before the store hands it over.
+ */
+export type MaskShiftPort = {
+  gesture: string
+  shift: (state: CanvasState, layerId: string, move: MaskShift) => void
+}
 
 /**
  * A shape layer's outline set anchor by anchor, given in the document's pixels (`outlineOf` reads
  * it so): written in the layer's own space — a live shape becoming a path shape, as Photoshop's
- * does once its anchors move (`outlined`). One id for a drag's steps, which merge: each apply and
- * each revert moves a linked mask by what the layer's own space moved from the state it is handed
- * (`maskShiftOf`), so the merged step's first revert and last apply hold it on the shape too.
+ * does once its anchors move (`outlined`). One id for a drag's steps, which merge: each apply moves
+ * a linked mask by what the layer's own space moved from the state it is handed (`maskShiftOf`),
+ * its pixels before the first kept by the entry; each revert gives them back as kept — exact, the
+ * pixels a move pushed past the far edge included.
  */
 export function setShapeOutline(
   id: string,
   outline: readonly Subpath[],
-  shiftMask?: MaskShiftPort,
+  mask?: MaskShiftPort,
 ): Command<CanvasState> {
   const laid = remap(`layer:outline:${id}`, id, (layer, state) =>
     layer.kind === 'shape' ? outlined(state, layer, outline) : layer,
   )
-  const followed = (state: CanvasState, next: CanvasState): CanvasState => {
+  // The gesture's own: what the engine keeps is let go with this entry, and no other.
+  const owner = mask ? commandId(laid.id, [mask.gesture]) : laid.id
+  const followed = (state: CanvasState, next: CanvasState, undo: boolean): CanvasState => {
     const by = maskShiftOf(state, next, id)
-    if (by) shiftMask?.(state, id, by)
+    if (by) mask?.shift(state, id, { by, owner, undo })
     return next
   }
   return {
-    id: laid.id,
-    apply: state => followed(state, laid.apply(state)),
-    revert: state => followed(state, laid.revert(state)),
+    id: owner,
+    apply: state => followed(state, laid.apply(state), false),
+    revert: state => followed(state, laid.revert(state), true),
   }
 }
 
@@ -338,14 +352,16 @@ function outlined(state: CanvasState, layer: ShapeLayer, outline: readonly Subpa
   if (!back) return layer
   const local = mapSubpaths(outline, point => applyTo(back, point))
   const laid = pathBox(local, layer.stroke?.width ?? 0, layer.mask?.linked ? outward : undefined)
-  const corner = laid?.corner ?? { x: 0, y: 0 }
-  const shift = vectorBy(layerMatrix(layer.transform, state), corner)
+  // No anchor left: nothing to lay from a corner.
+  if (!laid)
+    return { ...layer, shape: 'path', from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, subpaths: local }
+  const shift = vectorBy(layerMatrix(layer.transform, state), laid.corner)
   return {
     ...layer,
     shape: 'path',
     from: { x: 0, y: 0 },
-    to: laid ? { x: laid.size.width, y: laid.size.height } : { x: 0, y: 0 },
-    subpaths: laid?.subpaths ?? local,
+    to: laid.to,
+    subpaths: laid.subpaths,
     transform: {
       ...layer.transform,
       x: layer.transform.x + shift.x,
