@@ -168,7 +168,7 @@
     "ghostHint": "Các bề mặt chỉ hiện rất nhạt, để nhìn thấy các khớp bên trong",
     "skeleton": "Chỉ bộ xương",
     "skeletonHint": "Không còn bề mặt nào: chỉ còn lại các xương, để sửa cho đúng mà không phải đoán",
-    "skeletonGap": "Chưa được vẽ: Trillion3D chưa có công cụ hỗ trợ hiển thị xương của bộ xương"
+    "skeletonGap": "Chưa vẽ trong cảnh: mở một mô hình, chế độ Bộ xương sẽ hiển thị các xương của nó"
   },
   "engineViews": {
     "title": "Chế độ xem của engine",

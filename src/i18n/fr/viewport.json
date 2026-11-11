@@ -168,7 +168,7 @@
     "ghostHint": "Les surfaces à peine posées, pour voir les articulations à l’intérieur",
     "skeleton": "Squelette seul",
     "skeletonHint": "Plus aucune surface — il ne reste que les os, pour les corriger sans rien deviner",
-    "skeletonGap": "Pas encore dessiné : Trillion3D n’a pas d’aide pour montrer les os d’un squelette"
+    "skeletonGap": "Pas encore dessiné dans la scène : ouvrez un modèle, son mode Squelette montre ses os"
   },
   "engineViews": {
     "title": "Vues du moteur",

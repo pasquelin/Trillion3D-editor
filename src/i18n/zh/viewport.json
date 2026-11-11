@@ -168,7 +168,7 @@
     "ghostHint": "表面几乎不显，好让里面的关节看得见",
     "skeleton": "仅骨架",
     "skeletonHint": "完全没有表面——只剩下骨骼，可以不靠猜地把它们改对",
-    "skeletonGap": "尚未绘制：Trillion3D 没有显示骨架骨骼的辅助工具"
+    "skeletonGap": "尚未在场景中绘制：打开一个模型，其骨架模式会显示骨骼"
   },
   "engineViews": {
     "title": "引擎视图",
