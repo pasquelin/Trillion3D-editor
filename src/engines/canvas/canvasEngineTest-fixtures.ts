@@ -17,7 +17,7 @@ import {
 } from './canvasState'
 import type { CanvasTool } from './canvasTool'
 import type { PaintRefusal } from './paintRule'
-import { setShapeOutline } from './commands'
+import { setShapeOutline, type MaskShiftPort } from './commands'
 import { REPLACING } from './strokeBlends'
 import { DEFAULT_VIEW, type Viewport } from './viewport'
 
@@ -238,7 +238,12 @@ async function mounted(
         },
         outline: (layerId, subpaths: readonly Subpath[]) => {
           vectors.push(`outline:${layerId}`)
-          laid(setShapeOutline(layerId, subpaths).apply(held))
+          // Its linked mask moved as the document's port moves it (`maskShifter`).
+          const shiftMask: MaskShiftPort = (state, id, by) => {
+            harness.engine.stepTo(state)
+            harness.engine.shiftMask(id, by)
+          }
+          laid(setShapeOutline(layerId, subpaths, shiftMask).apply(held))
         },
         beginDrag: () => vectors.push('begin'),
         endDrag: () => vectors.push('end'),

@@ -246,6 +246,33 @@ describe('anchors by call, and by Delete', () => {
   })
 })
 
+describe('a masked shape’s outline by call', () => {
+  // Laid from a corner further out, its own space moves: the engine moves its linked mask back by
+  // as much in the same step (`maskShifter`), and again on its undo.
+  it('moves the linked mask by as much as the corner goes out, and back on the undo', async () => {
+    // `as`: as image.addPath.
+    const { layerId } = (await act('image.addShape', {
+      shape: 'rectangle',
+      from: { x: 10, y: 10 },
+      to: { x: 20, y: 20 },
+      fill: '#ff0000',
+      stroke: null,
+    })) as { layerId: string }
+    await act('image.addMask', { layerId })
+
+    // Its corner, 1, 1 of its own, pulled to -3.5, -1: its box, a pixel of room around, from -5, -2.
+    const corner = { subpath: 0, index: 0 }
+    await act('image.moveAnchors', { layerId, anchors: [corner], by: { x: -4.5, y: -2 } })
+    expect(called('shiftMask')).toEqual([[layerId, { x: 5, y: 2 }]])
+
+    canvasSteps.undo(SHEET)
+    expect(called('shiftMask')).toEqual([
+      [layerId, { x: 5, y: 2 }],
+      [layerId, { x: -5, y: -2 }],
+    ])
+  })
+})
+
 describe('what a path is for', () => {
   beforeEach(async () => {
     await act('image.addPath', { subpaths: [square(4, 4, 20)] })

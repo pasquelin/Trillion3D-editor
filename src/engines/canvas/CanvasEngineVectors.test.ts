@@ -293,6 +293,52 @@ describe('the pen', () => {
     expect(harness.engine.penSelection()).toBeNull()
   })
 
+  // Laid from a corner further out, the shape's own space moves: its linked mask is moved back by
+  // as much, so it stays on the page under the shape, the strip it brings in white — shown.
+  it('drags an anchor up and left past a masked shape’s corner, nothing clipped, the mask kept', async () => {
+    const box = shapeLayer(
+      'box',
+      'Box',
+      { x: 100, y: 100 },
+      {
+        shape: 'rectangle',
+        from: { x: 0, y: 0 },
+        to: { x: 100, y: 50 },
+        sides: 5,
+        fill: 0xff0000,
+        stroke: null,
+      },
+    )
+    const harness = await mounted(
+      stacked([{ ...box, mask: { enabled: true, linked: true } }]),
+      'pen',
+    )
+    const gpu = canvasGpu()
+    gpu.passes = []
+    gpu.polygons = []
+
+    pressWith(harness.host, 100, 100, { metaKey: true })
+    drag(harness.host, 90.5, 95)
+    release(90.5, 95)
+
+    expect(harness.stack().layers[0]).toMatchObject({ transform: { x: 89, y: 94 } })
+    // Every point of the outline inside the layer's own surface, none cut off past its corner.
+    const drawn = gpu.polygons.flat()
+    expect(drawn.length).toBeGreaterThan(0)
+    expect(Math.min(...drawn.map(point => point.x))).toBe(1.5)
+    expect(Math.min(...drawn.map(point => point.y))).toBe(1)
+    // The mask carried into a texture of its own by as much as the layer's own space moved.
+    const carried = gpu.passes.find(pass => pass.at.x === 11 && pass.at.y === 6)
+    expect(carried?.clear).toBe(true)
+    const strips = gpu.passes.find(
+      pass => pass.target === carried?.target && !pass.clear,
+    )?.container
+    expect(strips && 'rects' in strips && strips.rects).toEqual([
+      { x: 0, y: 0, width: 11, height: 1024 },
+      { x: 0, y: 0, width: 1024, height: 6 },
+    ])
+  })
+
   it('starts a path, not a subpath of the shape, on a press away from its outline', async () => {
     const box = shapeLayer(
       'box',
@@ -450,6 +496,10 @@ describe('what is drawn of a path', () => {
     expect(canvasGpu().polygons).toHaveLength(2)
     expect(canvasGpu().cuts).toBe(1)
     expect(canvasGpu().strokes).toContainEqual({ color: 0x0000ff, width: 3 })
+    // On a picture of bytes, one drawing takes the fill and the stroke: no light to lay apart.
+    const drawn = canvasGpu().passes.filter(pass => pass.target === 0)
+    expect(drawn.length).toBeGreaterThan(0)
+    for (const pass of drawn) expect(pass.children).toEqual([])
   })
 
   it('lays the words of a caption on a path letter by letter, what does not fit left out', async () => {

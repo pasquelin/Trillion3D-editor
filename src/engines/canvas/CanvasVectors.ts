@@ -20,9 +20,8 @@ import { toDocument } from './viewport'
 import {
   cachedContours,
   hitPath,
-  holdsRef,
-  namesAnchors,
   nearestAlong,
+  refsBySubpath,
   type AnchorRef,
   type PathHit,
 } from './vectorPath'
@@ -100,8 +99,10 @@ export abstract class CanvasVectors extends CanvasFilters {
     const drawing = this.penDrawing()
     this.penOpen = null
     // The path let go of, as Photoshop's Esc deselects it: Delete no longer takes its last anchor.
-    if (drawing) this.penPicked = null
-    if (drawing) this.overlay.invalidate()
+    if (drawing) {
+      this.penPicked = null
+      this.overlay.invalidate()
+    }
     return drawing
   }
 
@@ -127,12 +128,14 @@ export abstract class CanvasVectors extends CanvasFilters {
     return edited.subpaths[open.subpath]?.closed === false ? open.subpath : null
   }
 
-  /** The anchors selected on `edited`, none when they were picked on what it no longer is. */
+  /**
+   * The anchors selected on `edited`, none when they were picked on what it no longer is: another
+   * target, or other anchor counts — the same counts name the same anchors.
+   */
   private pickedOn(edited: Edited | null): AnchorRef[] {
     const picked = this.penPicked
     if (!picked || !edited || picked.target !== edited.key) return []
-    if (picked.counts !== countsOf(edited.subpaths)) return []
-    return namesAnchors(edited.subpaths, picked.anchors) ? picked.anchors : []
+    return picked.counts === countsOf(edited.subpaths) ? picked.anchors : []
   }
 
   /** `anchors` of `subpaths`, what `key` names, held as the pen's selection. */
@@ -170,7 +173,7 @@ export abstract class CanvasVectors extends CanvasFilters {
     // A shape's outline is edited where it lies; a press away from it starts a path, as before.
     const edited = aimed?.target.kind === 'shape' && !hit && open === null ? null : aimed
     const subpaths = edited?.subpaths ?? []
-    const press = penPress(subpaths, edited && hit, open, point, event, this.pickedOn(edited))
+    const press = penPress(subpaths, hit, open, point, event, this.pickedOn(edited))
     if (!press) return
     const changes = press.subpaths !== subpaths
     if (!changes && press.edit.kind === 'none') {
@@ -357,8 +360,9 @@ export abstract class CanvasVectors extends CanvasFilters {
   private anchorsOf(edited: Edited): Pick<PathChrome, 'anchors' | 'lit' | 'next'> {
     const anchors: AnchorChrome[] = []
     let lit: PathChrome['lit'] = null
-    const picked = this.pickedOn(edited)
+    const picked = refsBySubpath(this.pickedOn(edited))
     edited.subpaths.forEach((subpath, at) => {
+      const places = picked.get(at)
       subpath.anchors.forEach((anchor, index) => {
         const hit = this.penLit
         if (hit && hit.subpath === at && hit.index === index && hit.kind !== 'segment')
@@ -367,7 +371,7 @@ export abstract class CanvasVectors extends CanvasFilters {
           at: { x: anchor.x, y: anchor.y },
           in: anchor.in,
           out: anchor.out,
-          picked: holdsRef(picked, at, index),
+          picked: places?.has(index) === true,
         })
       })
     })

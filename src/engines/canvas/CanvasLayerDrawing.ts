@@ -8,7 +8,7 @@ import {
   TextStyle,
 } from 'pixi.js'
 import { familyStack } from './canvasFonts'
-import { aimInk, inkPass } from './inkFilter'
+import { aimInk, inkPass, type InkPart } from './inkFilter'
 import type { LayerStyler } from './layerStyler'
 import {
   adjustmentsOf,
@@ -326,7 +326,7 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
     if (spills) this.overflowing.add(layer.id)
     else this.overflowing.delete(layer.id)
 
-    this.lightUp(text, ink, 0)
+    this.lightUp(text, ink, 'fill')
     const container = box ? this.boxed(text, box) : text
     renderer.render({ container, target: surface.texture, clear: true })
     if (container !== text) {
@@ -394,7 +394,7 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
       glyph.rotation = placed.angle
       holder.addChild(glyph)
     })
-    this.lightUp(holder, ink, 0)
+    this.lightUp(holder, ink, 'fill')
     renderer.render({ container: holder, target: surface.texture, clear: true })
     holder.destroy({ children: true })
     this.wrote(layer.id)
@@ -409,34 +409,37 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
    * The shape, drawn into the layer's own texture at the layer's origin. `clear: true`, so
    * recolouring one replaces it rather than laying the new paint over the old. A path's inside is
    * filled region by region, holes cut out (`fillRegions`), then its outline traced for the
-   * stroke — the two drawn apart, each laid in its own light on a float picture (`lightUp`).
+   * stroke — in one drawing on a picture of bytes; in two on a float picture's, each laid in its
+   * own light (`lightUp`).
    */
   protected drawShape(surface: LayerSurface, layer: ShapeLayer): void {
     const renderer = this.app?.renderer
     if (!renderer) return
 
-    const sheet = new Container()
     const shape = shapeOf(layer)
+    const inside = new Graphics()
+    const outline = this.linear ? new Graphics() : inside
     if (layer.fill !== null) {
-      const inside = new Graphics()
       const ink = this.inkOf(layer.fill, layer.intensity)
       if (shape.kind === 'path') fillRegions(inside, shape.contours, ink.color)
       else {
         paintShape(inside, shape)
         inside.fill({ color: ink.color })
       }
-      this.lightUp(inside, ink, 0)
-      sheet.addChild(inside)
+      this.lightUp(inside, ink, 'fill')
     }
     if (layer.stroke) {
-      const outline = new Graphics()
       const ink = this.inkOf(layer.stroke.color, layer.intensity)
       paintShape(outline, shape)
       outline.stroke({ color: ink.color, width: layer.stroke.width })
-      this.lightUp(outline, ink, 1)
-      sheet.addChild(outline)
+      this.lightUp(outline, ink, 'stroke')
     }
 
+    let sheet: Container = inside
+    if (outline !== inside) {
+      sheet = new Container()
+      sheet.addChild(inside, outline)
+    }
     renderer.render({ container: sheet, target: surface.texture, clear: true })
     sheet.destroy({ children: true })
     this.wrote(layer.id)
@@ -458,7 +461,7 @@ export abstract class CanvasLayerDrawing extends CanvasSurface {
    * their ink (`inkPass`). Kept, one per part drawn in the same render (`part`: a fill, a stroke),
    * and aimed again at each drawing: a caption is drawn again at every keystroke.
    */
-  private lightUp(node: Container, { light }: Ink, part: number): void {
+  private lightUp(node: Container, { light }: Ink, part: InkPart): void {
     if (!light) return
     const pass = (this.inks[part] ??= inkPass(light, 'normal'))
     aimInk(pass, light)

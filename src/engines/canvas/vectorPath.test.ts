@@ -13,6 +13,7 @@ import {
   namesAnchors,
   nearestAlong,
   contourBounds,
+  pathBounds,
   pulled,
   regionsOf,
   segmentsOf,
@@ -101,6 +102,26 @@ describe('a path’s curves', () => {
     expect(box?.width).toBe(100)
     near(box?.y ?? 0, -37.5, 0.5)
     expect(contourBounds([])).toBeNull()
+  })
+
+  // Read off the curve's turning points, none flattened: exact, and past what a polyline reaches.
+  it('boxes a path exactly from its anchors and where its curves turn, never its handles', () => {
+    expect(pathBounds([arch])).toEqual({ x: 0, y: -37.5, width: 100, height: 37.5 })
+    // An S: each half turns back along x past both its anchors.
+    const wave: Subpath = {
+      closed: false,
+      anchors: [
+        { x: 0, y: 0, in: null, out: { x: 40, y: 0 }, smooth: false },
+        { x: 0, y: 40, in: { x: -40, y: 40 }, out: null, smooth: false },
+      ],
+    }
+    const box = pathBounds([wave])
+    const flat = contourBounds(contoursOf([wave], 0.01))
+    near(box?.x ?? 0, flat?.x ?? 1, 1e-3)
+    near(box?.width ?? 0, flat?.width ?? 0, 1e-3)
+    expect(box).toMatchObject({ y: 0, height: 40 })
+    expect(pathBounds([corners([[3, 4]])])).toEqual({ x: 3, y: 4, width: 0, height: 0 })
+    expect(pathBounds([])).toBeNull()
   })
 
   it('carries anchors and handles through a map, a straight end staying straight', () => {

@@ -16,8 +16,8 @@ import {
   type ShapeLayer,
   type Subpath,
 } from './canvasState'
-import type { Point } from '../core/geometry'
-import { cornerAt, regionsOf, type Contour } from './vectorPath'
+import type { Point, Size } from '../core/geometry'
+import { cornerAt, mapSubpaths, pathBounds, regionsOf, type Contour } from './vectorPath'
 
 export type ShapeGeometry =
   | { kind: 'rectangle'; x: number; y: number; width: number; height: number }
@@ -220,15 +220,52 @@ export function shapeBounds(shape: ShapeGeometry, width: number): Rect {
   const outline = shapeOutline(shape)
   const xs = outline.map(point => point.x)
   const ys = outline.map(point => point.y)
-  const margin = Math.max(1, width)
+  const left = Math.min(...xs)
+  const top = Math.min(...ys)
+  return shapeBox(
+    { x: left, y: top, width: Math.max(...xs) - left, height: Math.max(...ys) - top },
+    width,
+  )
+}
 
-  const left = Math.min(...xs) - margin
-  const top = Math.min(...ys) - margin
+/**
+ * `bounds` with room on every side for a stroke `strokeWidth` wide — a pixel at least, for the
+ * edge a fill is smoothed over: the box a shape is laid in from its corner, and what it dirties.
+ */
+export function shapeBox(bounds: Rect, strokeWidth: number): Rect {
+  const margin = Math.max(1, strokeWidth)
   return {
-    x: left,
-    y: top,
-    width: Math.max(...xs) + margin - left,
-    height: Math.max(...ys) + margin - top,
+    x: bounds.x - margin,
+    y: bounds.y - margin,
+    width: bounds.width + margin * 2,
+    height: bounds.height + margin * 2,
+  }
+}
+
+/** Subpaths laid as a shape is: where its box's corner is, the box's size, and them from there. */
+export type PathBox = { corner: Point; size: Size; subpaths: Subpath[] }
+
+/**
+ * `subpaths` laid as a shape: from the corner of their box with room for the stroke (`shapeBox`)
+ * — or from the one `cornerOf` picks from that box, which the size then reaches from — moved so
+ * that corner is the origin. Null for none with an anchor.
+ */
+export function pathBox(
+  subpaths: readonly Subpath[],
+  strokeWidth: number,
+  cornerOf?: (box: Rect) => Point,
+): PathBox | null {
+  const bounds = pathBounds(subpaths)
+  if (!bounds) return null
+  const box = shapeBox(bounds, strokeWidth)
+  const picked = cornerOf?.(box)
+  const corner = picked ?? { x: box.x, y: box.y }
+  return {
+    corner,
+    size: picked
+      ? { width: box.x + box.width - picked.x, height: box.y + box.height - picked.y }
+      : { width: box.width, height: box.height },
+    subpaths: mapSubpaths(subpaths, point => ({ x: point.x - corner.x, y: point.y - corner.y })),
   }
 }
 
@@ -409,21 +446,17 @@ export function outlineOf(layer: ShapeLayer): Subpath[] {
     closed,
   })
   switch (shape.kind) {
-    case 'rectangle':
-      return [run(shapeOutline(shape), true)]
-    case 'polygon':
-    case 'star':
-      return [run(shape.points, true)]
-    case 'line':
-      return [run([shape.from, shape.to], false)]
+    case 'ellipse':
+      return [ellipseRun(shape)]
+    // Its shaft and its head apart: `shapeOutline` runs them as one line, back through the tip.
     case 'arrow':
       return [
         run([shape.from, shape.to], false),
         run([shape.head[0], shape.to, shape.head[1]], false),
       ]
-    case 'ellipse':
-      return [ellipseRun(shape)]
     case 'path':
       return []
+    default:
+      return [run(shapeOutline(shape), !isOpenShape(layer.shape))]
   }
 }
