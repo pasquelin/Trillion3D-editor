@@ -511,8 +511,9 @@ async function rebuild(wearer: Wearer, reread = true): Promise<void> {
   if (held && held.shape === next.shape) {
     // Values alone moved: written into the material the wearers already hold, once for all of
     // them, nothing compiled.
-    const fields = round.written.get(held.material) ?? writeInPlace(held, next, wearer.path)
-    round.written.set(held.material, fields)
+    const fields = cachedOn(round.written, held.material, () =>
+      writeInPlace(held, next, wearer.path),
+    )
     wearer.built = { ...next, fields, material: held.material }
     release(next.material)
     return

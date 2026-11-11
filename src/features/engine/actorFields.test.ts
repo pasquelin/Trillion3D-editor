@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
+import type { EngineTarget } from '@/model/engineFields'
 import type { Actor } from '@/model/level'
 import { openLevel, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
@@ -114,25 +115,17 @@ describe('engine fields on an actor of a kind that holds none', () => {
     engine,
   })
 
-  it('refuses them, naming what each kind takes', async () => {
+  // Its kind said first: the checks of a body or wheels would speak of what it never has.
+  it.each<[EngineTarget, Record<string, unknown>]>([
+    ['object', { renderCustomDepth: true }],
+    ['vehicle', { mass: 900 }],
+  ])('refuses those of %s, naming what its kind takes', async (target, values) => {
     openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [camera()] })
-    const refused = await runAction('engine.setActorFields', {
-      id: 'c',
-      target: 'object',
-      values: { renderCustomDepth: true },
-    })
-    expect(refused.ok).toBe(false)
+    const refused = await runAction('engine.setActorFields', { id: 'c', target, values })
+    expect(refused.ok ? '' : refused.error).toMatch(
+      new RegExp(`a camera, which takes no engine fields, not ${target}`),
+    )
     expect(engineOf('c')).toBeUndefined()
-  })
-
-  it('says its kind first, before any check of a body or wheels it never has', async () => {
-    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [camera()] })
-    const refused = await runAction('engine.setActorFields', {
-      id: 'c',
-      target: 'vehicle',
-      values: { mass: 900 },
-    })
-    expect(refused.ok ? '' : refused.error).toMatch(/a camera, which takes no engine fields/)
   })
 
   it('takes away only whole fields from it, never laying keys into a default', async () => {

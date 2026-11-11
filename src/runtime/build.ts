@@ -19,6 +19,7 @@ import { lightParameters } from './lightParams'
 import { inPlaceFields, materialRecipe } from './materialParams'
 import { placesItsMaps, placeUvs, uvPlacement, type UvPlacement } from './uvTiling'
 import { withoutNulls } from '@shared/collections'
+import { fieldsOutOfKind } from '@/model/engineFields'
 import { DEG } from '@shared/vec3'
 
 /**
@@ -243,22 +244,23 @@ export function buildActor(
 
 /**
  * Writes the actor's values and engine fields by name on its light — the values its type takes,
- * its fields over them — or its engine fields on its mesh: the only kinds that hold them
- * (`targetsOfKind`). Says those refused (`warnRefused`), all of them on any other kind.
+ * its fields over them — or its engine fields on its mesh. Says those refused (`warnRefused`),
+ * with any its kind holds none of, which an older file may have left (`fieldsOutOfKind`).
  */
 function writeOverrides(object: Object3D, actor: Actor): void {
-  const said = (refused: string[]) => warnRefused(object, actor.name, refused)
+  const refused = fieldsOutOfKind(actor.kind, actor.engine).map(
+    ({ target, field }) => `${field}: a ${actor.kind} holds no engine ${target} fields`,
+  )
   if (actor.kind === 'light') {
     // A field left null keeps the actor's value under it.
     const values = { ...lightParameters(actor), ...withoutNulls(actor.engine?.light ?? {}) }
     // `as`: what `lightOf` built for this light actor.
-    return said(applyLightFields(object as Light, actor.light, values))
+    refused.push(...applyLightFields(object as Light, actor.light, values))
   }
-  const fields = actor.engine?.object
   // `as`: what `buildBody` built for this mesh actor.
-  if (actor.kind === 'mesh') return said(writeObjectFields(object as Mesh, fields))
-  const held = Object.keys(withoutNulls(fields ?? {}))
-  said(held.map(name => `${name}: a ${actor.kind} holds no engine object fields`))
+  if (actor.kind === 'mesh')
+    refused.push(...writeObjectFields(object as Mesh, actor.engine?.object))
+  warnRefused(object, actor.name, refused)
 }
 
 /**
