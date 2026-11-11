@@ -91,20 +91,39 @@ describe('a file opened as a level document', () => {
     expect(closed).toHaveBeenCalledWith(read.mock.lastCall?.[1])
   })
 
-  // Two writes from outside in a row: read one after the other, the last write read last.
-  it('reads two writes from outside one after the other', async () => {
+  // Writes from outside while one is read: they wait for it, then one reading takes them all.
+  it('reads the writes told while one is read once it is done, all in one reading', async () => {
     const { scenes, read } = counted()
     await scenes.open('A')
     let first = (_level: Level) => {}
     read.mockImplementationOnce(() => new Promise<Level>(resolve => (first = resolve)))
 
-    const both = Promise.all([scenes.reread('A'), scenes.reread('A')])
+    const running = scenes.reread('A')
     await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
+    const later = Promise.all([scenes.reread('A'), scenes.reread('A')])
     first(studioLevel('First', []))
-    await both
+    await Promise.all([running, later])
 
     expect(read).toHaveBeenCalledTimes(3)
     expect(levelDocumentState(A)?.level?.name).toBe(read.mock.lastCall?.[1])
+  })
+
+  // Saved meanwhile: the file holds the save, never the reading of the write before it.
+  it('keeps what its own save wrote while its file was read again', async () => {
+    const { scenes, read, closed } = counted()
+    await scenes.open('A')
+    let land = (_level: Level) => {}
+    read.mockImplementationOnce(() => new Promise<Level>(resolve => (land = resolve)))
+    const before = levelDocumentState(A)?.level
+
+    const rereading = scenes.reread('A')
+    await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
+    await scenes.writing('A', () => Promise.resolve())
+    land(studioLevel('Read', []))
+    await rereading
+
+    expect(levelDocumentState(A)?.level).toBe(before)
+    expect(closed).toHaveBeenCalledWith(read.mock.lastCall?.[1])
   })
 
   it('stays open when its file cannot be read while it holds edits', async () => {
@@ -145,7 +164,7 @@ describe('a file opened as a level document', () => {
     const opening = scenes.open('A')
     scenes.close('A')
     land(studioLevel('Late', []))
-    await opening
+    await expect(opening).rejects.toThrow('closed or moved while it was read')
 
     expect(levelDocumentState(A)).toBeNull()
     expect(closed).toHaveBeenLastCalledWith(read.mock.lastCall?.[1])
