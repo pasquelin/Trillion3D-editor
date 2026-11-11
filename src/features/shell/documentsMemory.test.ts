@@ -3,7 +3,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { readStoredJson } from '@/helpers/storage'
 import type { Project } from '@/model/project'
 import { useProjectStore } from '@/stores/project'
-import { documentsCentre, LEVEL_AND_MATERIAL } from '@/testing/documentsCentre-fixtures'
+import {
+  documentsCentre,
+  LEVEL_AND_MATERIAL,
+  MATERIAL,
+  SCENE,
+} from '@/testing/documentsCentre-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import {
   closePanel,
@@ -14,8 +19,8 @@ import {
 } from './documents'
 import { closeTabsOfLeftProject, reopenDocuments } from './documentsMemory'
 
-const MATERIAL = documentId('material', 'Materials/Plain.mtlx')
-const FILES = { 'Materials/Plain.mtlx': '', 'GUI/Hud.ui.json': '' }
+const MATERIAL_TAB = documentId('material', MATERIAL)
+const FILES = { [MATERIAL]: '', 'GUI/Hud.ui.json': '' }
 
 // `as`: only its id counts here, and a whole project document would say nothing more.
 const project = (id: string) => ({ id }) as Project
@@ -40,37 +45,37 @@ describe('a project left', () => {
     useProjectStore.setState({ project: project('second') })
 
     expect(openDocumentIds()).toEqual(['level'])
-    expect(readStoredJson('trillion3d.openDocuments.first')).toEqual([MATERIAL])
+    expect(readStoredJson('trillion3d.openDocuments.first')).toEqual([MATERIAL_TAB])
   })
 
   it('keeps what it remembers when it is left before its tabs came back', async () => {
     useProjectStore.setState({ project: project('third') })
-    localStorage.setItem('trillion3d.openDocuments.third', JSON.stringify([MATERIAL]))
+    localStorage.setItem('trillion3d.openDocuments.third', JSON.stringify([MATERIAL_TAB]))
 
     useProjectStore.setState({ project: project('second') })
 
-    expect(readStoredJson('trillion3d.openDocuments.third')).toEqual([MATERIAL])
+    expect(readStoredJson('trillion3d.openDocuments.third')).toEqual([MATERIAL_TAB])
   })
 
   it('gives back the tab that was in front, not the last one reopened', async () => {
     localStorage.setItem(
       'trillion3d.openDocuments.fourth',
-      JSON.stringify([MATERIAL, documentId('gui', 'GUI/Hud.ui.json')]),
+      JSON.stringify([MATERIAL_TAB, documentId('gui', 'GUI/Hud.ui.json')]),
     )
     localStorage.setItem('trillion3d.openDocuments.fourth.front', 'level')
     useProjectStore.setState({ project: project('fourth'), fs: memoryFileSystem(FILES) })
 
     await reopenDocuments('fourth')
 
-    expect(openDocumentIds()).toEqual(['level', MATERIAL, documentId('gui', 'GUI/Hud.ui.json')])
+    expect(openDocumentIds()).toEqual(['level', MATERIAL_TAB, documentId('gui', 'GUI/Hud.ui.json')])
     expect(useFrontDocument.getState().id).toBe('level')
   })
 
   it('gives back the very tab in front, beside another view of the same file', async () => {
-    const code = documentId('code', 'Materials/Plain.mtlx')
+    const code = documentId('code', MATERIAL)
     localStorage.setItem(
       'trillion3d.openDocuments.fifth',
-      JSON.stringify([MATERIAL, code, documentId('gui', 'GUI/Hud.ui.json')]),
+      JSON.stringify([MATERIAL_TAB, code, documentId('gui', 'GUI/Hud.ui.json')]),
     )
     localStorage.setItem('trillion3d.openDocuments.fifth.front', code)
     useProjectStore.setState({ project: project('fifth'), fs: memoryFileSystem(FILES) })
@@ -81,7 +86,7 @@ describe('a project left', () => {
   })
 
   it('brings none of them forward on the way, so none is drawn for nothing', async () => {
-    localStorage.setItem('trillion3d.openDocuments.sixth', JSON.stringify([MATERIAL]))
+    localStorage.setItem('trillion3d.openDocuments.sixth', JSON.stringify([MATERIAL_TAB]))
     useProjectStore.setState({ project: project('sixth'), fs: memoryFileSystem(FILES) })
     const front = useFrontDocument.getState().id
     const fronts: (string | null)[] = []
@@ -90,26 +95,26 @@ describe('a project left', () => {
     await reopenDocuments('sixth')
     stopWatching()
 
-    expect(openDocumentIds()).toContain(MATERIAL)
+    expect(openDocumentIds()).toContain(MATERIAL_TAB)
     expect(fronts.filter(id => id !== front)).toEqual([])
   })
 
   it('still gives it back when the scene’s own tab comes forward meanwhile', async () => {
-    localStorage.setItem('trillion3d.openDocuments.eighth', JSON.stringify([MATERIAL]))
-    localStorage.setItem('trillion3d.openDocuments.eighth.front', MATERIAL)
+    localStorage.setItem('trillion3d.openDocuments.eighth', JSON.stringify([MATERIAL_TAB]))
+    localStorage.setItem('trillion3d.openDocuments.eighth.front', MATERIAL_TAB)
     useProjectStore.setState({ project: project('eighth'), fs: memoryFileSystem(FILES) })
     closePanel('level')
 
     const reopening = reopenDocuments('eighth')
-    openDocument('level', 'Scenes/Main.scene.json')
+    openDocument('level', SCENE)
     await reopening
 
-    expect(useFrontDocument.getState().id).toBe(MATERIAL)
+    expect(useFrontDocument.getState().id).toBe(MATERIAL_TAB)
   })
 
   it('still gives it back when the first tab laid in an empty centre came forward by itself', async () => {
     const hud = documentId('gui', 'GUI/Hud.ui.json')
-    localStorage.setItem('trillion3d.openDocuments.ninth', JSON.stringify([MATERIAL, hud]))
+    localStorage.setItem('trillion3d.openDocuments.ninth', JSON.stringify([MATERIAL_TAB, hud]))
     localStorage.setItem('trillion3d.openDocuments.ninth.front', hud)
     useProjectStore.setState({ project: project('ninth'), fs: memoryFileSystem(FILES) })
     closePanel('level')
@@ -121,8 +126,8 @@ describe('a project left', () => {
 
   it('leaves a tab the person brought forward meanwhile', async () => {
     const hud = documentId('gui', 'GUI/Hud.ui.json')
-    localStorage.setItem('trillion3d.openDocuments.seventh', JSON.stringify([MATERIAL]))
-    localStorage.setItem('trillion3d.openDocuments.seventh.front', MATERIAL)
+    localStorage.setItem('trillion3d.openDocuments.seventh', JSON.stringify([MATERIAL_TAB]))
+    localStorage.setItem('trillion3d.openDocuments.seventh.front', MATERIAL_TAB)
     useProjectStore.setState({ project: project('seventh'), fs: memoryFileSystem(FILES) })
 
     const reopening = reopenDocuments('seventh')
@@ -141,6 +146,6 @@ describe('a project left', () => {
   it('leaves them when the same project is opened again', () => {
     useProjectStore.setState({ project: project('first') })
 
-    expect(openDocumentIds()).toEqual(['level', MATERIAL])
+    expect(openDocumentIds()).toEqual(['level', MATERIAL_TAB])
   })
 })
