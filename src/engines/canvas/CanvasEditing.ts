@@ -158,17 +158,48 @@ export abstract class CanvasEditing extends CanvasPixels {
       // Not other bytes, handed in since: those are still to come.
       if (this.incomingBytes.get(key)?.bytes === bytes) {
         this.incomingBytes.delete(key)
-        this.pixelsLanded(key)
+        if (this.drainAwaited()) this.render()
       }
     }
   }
 
   /**
-   * Told when the pixels on their way into the surface `key` have landed — its saved pixels drawn,
-   * or given up on; what was held for it poured as it is born —: what was asked of them meanwhile
-   * can be done now (`shiftMask`).
+   * `run` done on surface `key`'s pixels: at once when they are in — the surface built, none of its
+   * saved pixels on their way —, else once they are, after what was asked of them before
+   * (`drainAwaited`): done before they land, it was covered by them. `owner`, the history entry
+   * asking, is handed to `run` — null once that entry has left the history (`releaseSteps`).
    */
-  protected pixelsLanded(_key: string): void {}
+  protected afterPixels(
+    key: string,
+    run: (owner: string | null) => void,
+    owner: string | null = null,
+  ): void {
+    const waiting = this.awaitingPixels.get(key)
+    if (!waiting && this.pixelsIn(key)) return run(owner)
+    const asked = { run, owner }
+    if (waiting) waiting.push(asked)
+    else this.awaitingPixels.set(key, [asked])
+  }
+
+  /**
+   * What waited for the pixels of each surface they are in now, done in the order asked — where
+   * pixels land: their saved ones decoded, the stage reconciled. Whether anything was.
+   */
+  protected drainAwaited(): boolean {
+    let ran = false
+    for (const [key, waiting] of this.awaitingPixels) {
+      if (!this.pixelsIn(key)) continue
+      this.awaitingPixels.delete(key)
+      for (const { run, owner } of waiting) run(owner)
+      ran = true
+    }
+    return ran
+  }
+
+  /** Whether surface `key`'s pixels are in: the surface built, none of its saved ones on their way. */
+  private pixelsIn(key: string): boolean {
+    return this.surfaces.has(key) && !this.incomingBytes.has(key)
+  }
 
   /**
    * A float picture's file — a `.hdr`, a `.exr` — decoded off the page's thread (`decodeOffThread`,
