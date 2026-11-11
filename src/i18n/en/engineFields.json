@@ -2110,6 +2110,7 @@
       "preload": "Preloading mode: 'visible' (streams detail for current camera) or 'all' (eager full cover download).",
       "stageProfile": "Enables per-stage GPU/CPU timing accessible via explorer.stageProfile().",
       "diagnosticDetail": "Diagnostic verbosity: 'summary' (aggregate telemetry) or 'trace' (full per-frame scanning).",
+      "reference": "Turns off every rendering approximation: a capture becomes the mean of several whole frames, each shifted by a fraction of a pixel. It is the ground truth a rendering technique is compared with. Off by default.",
       "replicaCount": "Number of instanced scene replicas (sharing underlying geometry and materials).",
       "clearColor": "Clear color in 0xRRGGBB hexadecimal format (e.g., 0x000000 for pure black)."
     },
@@ -4690,6 +4691,7 @@
         "preload": "Preloading Mode",
         "stageProfile": "Stage Profiling",
         "diagnosticDetail": "Diagnostic Detail",
+        "reference": "Reference Mode",
         "replicaCount": "Replica Count",
         "clearColor": "Clear Color"
       },
