@@ -168,7 +168,7 @@
     "ghostHint": "Surfaces barely there, so the joints inside can be seen",
     "skeleton": "Skeleton only",
     "skeletonHint": "No surface at all: the bones are all that is left, to be put right without guessing",
-    "skeletonGap": "Not drawn yet: Trillion3D has no helper that shows the bones of a skeleton"
+    "skeletonGap": "Not drawn in the scene yet: open a model, its Skeleton mode shows its bones"
   },
   "engineViews": {
     "title": "Engine views",
