@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { DEFAULT_CANVAS, pixelLayer, UNLOCKED, type CanvasState } from './canvasState'
 import {
   canvasGpu,
@@ -63,15 +63,13 @@ describe('keeping surfaces for an undo', () => {
     engine.apply(DEFAULT_CANVAS)
     await nextFrame()
     await engine.restoreSnapshot({ layerId: 'ink', mask: false, data: SAVED })
-    const decode = vi.fn(() => new Promise<ImageBitmap>(() => undefined))
-    vi.stubGlobal('createImageBitmap', decode)
+    const decodes = heldDecodes()
 
     expect(token && engine.restoreSurfaces(token)).toBe(true)
     engine.apply(TWO_LAYERS)
     await nextFrame()
 
-    expect(decode).not.toHaveBeenCalled()
-    vi.unstubAllGlobals()
+    expect(decodes.waiting).toEqual([])
   })
 
   it('grows a surface cropped since back to the size it was kept at', async () => {
