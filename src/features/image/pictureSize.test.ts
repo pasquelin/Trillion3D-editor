@@ -58,7 +58,7 @@ describe('a picture’s size read off its header', () => {
       )
 
       expect(pictureSizeOf(turned)).toEqual(size)
-      expect(pictureSizeOf(turned, 'stored')).toEqual({ width: 300, height: 17 })
+      expect(pictureSizeOf(asStored(turned))).toEqual({ width: 300, height: 17 })
     },
   )
 
@@ -68,15 +68,16 @@ describe('a picture’s size read off its header', () => {
     { orientation: 6, little: true },
     { orientation: 3, little: false },
   ])(
-    'gives a JPEG under orientation $orientation as stored, its tag alone set back to 1',
+    'gives a JPEG under orientation $orientation as stored, its tag alone set back to 1 in place',
     ({ orientation, little }) => {
       const jpeg = bytesOf(HEADERS.baselineJpeg ?? '')
       const turned = withSegment(jpeg, exifSegment(orientation, little))
 
       const stored = asStored(turned)
 
+      // The caller's own copy, never copied again: a model's image entering the editor is one.
+      expect(stored).toBe(turned)
       expect(stored).toEqual(withSegment(jpeg, exifSegment(1, little)))
-      expect(turned).toEqual(withSegment(jpeg, exifSegment(orientation, little)))
     },
   )
 

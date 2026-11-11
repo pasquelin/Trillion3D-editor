@@ -51,6 +51,7 @@ import { fileRevision, projectFs } from '@/stores/project'
 import { basename, dirname, extname, joinPath, type FileEntry, type FileSystem } from '@/vfs/types'
 import { modelImageFile, isModelImage, modelImageOf } from '@/model/modelImage'
 import { followPicture, readyCanvasHost } from './canvasHosts'
+import { keyedRuns } from '@/helpers/keyedRuns'
 import { drawsPlain } from './layerRules'
 import type { Recompiled } from '@/features/character/sourceFile'
 import { modelPictureKind, readModelPicture, writeModelPicture } from './modelPictures'
@@ -65,12 +66,20 @@ import { pictureSizeOf } from './pictureSize'
  */
 
 /**
- * Whether ⌘S writes a PNG beside the picture rather than over it: only a PNG is written back — and
- * a model's image, into its model in its own kind, and a float picture (`.hdr`, `.exr`), in its own
- * format and depth, which a PNG would cut to bytes.
+ * Why ⌘S writes a new picture beside the one held rather than over it, null when over it — what the
+ * save, the tab's readout and an export's warning all read:
+ * - `reduced`: read reduced past the largest side and never saved since (`heldAsNoFile`): its file,
+ *   or its model, holds it whole and is never written over;
+ * - `format`: only a PNG is written back — and a model's image, into its model in its own kind, and
+ *   a float picture (`.hdr`, `.exr`), in its own format and depth, which a PNG would cut to bytes.
  */
-export const savesBeside = (path: string): boolean =>
-  extname(path) !== '.png' && !isModelImage(path) && !isFloatPicture(path)
+export type BesideReason = 'format' | 'reduced'
+
+export function besideReason(path: string): BesideReason | null {
+  if (heldAsNoFile(path)) return 'reduced'
+  const writtenBack = extname(path) === '.png' || isModelImage(path) || isFloatPicture(path)
+  return writtenBack ? null : 'format'
+}
 
 /**
  * How a save writes `state`, a picture at `path` — decided here, once, from the picture, never from
@@ -80,7 +89,6 @@ export const savesBeside = (path: string): boolean =>
  * - `refused`: why it cannot be saved under that name, the picture renamed since it was read — a sky
  *   saved as a `.png` would lose its light past 1, bytes saved as a `.hdr` would be read as light;
  *   renaming it back saves it;
- * - `beside`: a PNG beside the picture rather than over it (`savesBeside`);
  * - `extension`: what a file written beside it ends in — a PNG, or a float picture's own;
  * - `layered`: an OpenRaster beside the PNG, never for a float picture (`needsLayers`), its one
  *   layer told by the name its reading gave it (`flatLayerName`);
@@ -89,7 +97,6 @@ export const savesBeside = (path: string): boolean =>
 type SavePlan = {
   encoding: PictureEncoding | FloatFormat
   refused: string | null
-  beside: boolean
   extension: string
   layered: boolean
   told: (path: string, file: FloatFile | null) => void
@@ -104,7 +111,6 @@ function savePlanOf(state: CanvasState, path: string): SavePlan {
       refused: format
         ? null
         : `${path} holds light in floats, past 1, which a ${kind} cuts to bytes: rename it .hdr or .exr to save it`,
-      beside: false,
       extension: extname(path),
       layered: false,
       told: (at, file) => toldFloatSave(state, at, format, file),
@@ -114,7 +120,6 @@ function savePlanOf(state: CanvasState, path: string): SavePlan {
     refused: format
       ? `${path} holds bytes, not light in floats, which a ${kind} holds: rename it .png to save it`
       : null,
-    beside: savesBeside(path),
     extension: '.png',
     layered: needsLayers(state, flatLayerName(path)),
     told: () => undefined,
@@ -132,14 +137,14 @@ export const stemOf = (path: string): string => splitName(basename(path))[0]
  * the layers it may keep beside it go (`layersFileOf`) — a `.ora` standing there is someone else's,
  * which its first layered save would write over.
  */
-export const freePicture = (path: string): Promise<string> => freePath(pictureStanding(), path)
-
-/** What stands at a place for a new picture: a file there, or at the layers it may keep beside it. */
-const pictureStanding = () =>
-  takenWith(onDisk(projectFs()), async place => {
-    const layers = layersFileOf(place)
-    return layers ? [layers] : []
-  })
+export const freePicture = (path: string): Promise<string> =>
+  freePath(
+    takenWith(onDisk(projectFs()), async place => {
+      const layers = layersFileOf(place)
+      return layers ? [layers] : []
+    }),
+    path,
+  )
 
 /**
  * A path beside `path`, under its name with `extension`, where a new picture can be written
@@ -299,55 +304,46 @@ export async function readPictureStack(path: string): Promise<CanvasState> {
 /**
  * What a model image held for painting was last read or saved as: the picture beside a `.gltf`
  * that keeps it, when one does — a write of it from outside reads the image again
- * (`modelPicturesIn`), as a write of the model does —, the digest of its bytes: a write of the
+ * (`modelPicturesIn`), as a write of the model does —, and the digest of its bytes: a write of the
  * model that leaves them as they were (a material saved) does not read it again over its undo
- * steps — and the name its model gives it, which its one layer takes (`flatLayerName`).
+ * steps.
  */
-type ModelRead = { beside: string | null; digest: string; name: string }
+type ModelRead = { beside: string | null; digest: string }
 
 const modelReads = new Map<string, ModelRead>()
 
 /**
- * A picture read as a stack, with what its model said of it when it is a model's image, and the
- * size its file has when it was read reduced (`flatStack`), else null.
+ * A picture read as a stack, with what its model said of it when it is a model's image, the size
+ * its file has when it was read reduced (`flatStack`), else null, and the name the reading gives
+ * its one layer read flat (`flatLayerName`).
  */
-type Read = ReadPicture & { model: ModelRead | null; reduced: Size | null }
+type Read = ReadPicture & { model: ModelRead | null; reduced: Size | null; flatName: string }
 
 /** A model's image read out of its model now, with what tells a later read whether it changed. */
 async function readModelImage(path: string) {
   const picture = await readModelPicture(path)
-  const model: ModelRead = {
-    beside: picture.beside,
-    digest: await hexDigest(picture.bytes),
-    name: picture.name ?? stemOf(path),
-  }
+  const model: ModelRead = { beside: picture.beside, digest: await hexDigest(picture.bytes) }
   return { picture, model }
 }
 
 /** A model's image as a stack: one layer holding its bytes, named as its model names it. */
 async function modelStack(
   path: string,
-  bytes: Uint8Array<ArrayBuffer>,
+  picture: { bytes: Uint8Array<ArrayBuffer>; name: string | null },
   model: ModelRead,
   reduce = false,
 ): Promise<Read> {
-  return { ...(await flatStack(path, bytes, model.name, reduce)), model }
+  const flatName = picture.name ?? stemOf(path)
+  return { ...(await flatStack(path, picture.bytes, flatName, reduce)), model, flatName }
 }
 
 /**
- * The name its reading gave a picture's one layer, for a picture held at another file than the one
- * it was read from — a save beside, whose tab followed the file written (`heldAsCopy`): saved flat
- * there, under its reading's name, it stays flat, with no `.ora` for a name.
+ * The name a picture's one layer takes, as the reading of the picture held named it — a model's
+ * image as its model names it, any other picture after the file it was read from (`holdCanvas`'s
+ * `flatName`), kept when its file moves or it is saved beside: saved flat under that name, it
+ * stays flat, with no `.ora` for a name. After its file for a picture no reading named.
  */
-const readNames = new Map<string, string>()
-
-/**
- * The name a picture's one layer takes, as reading its file names it: a model's image as its model
- * names it, a picture followed to a file written beside it as its reading named it (`readNames`),
- * any other picture after its file.
- */
-export const flatLayerName = (path: string): string =>
-  readNames.get(path) ?? modelReads.get(path)?.name ?? stemOf(path)
+export const flatLayerName = (path: string): string => canvasEntryOf(path)?.flatName ?? stemOf(path)
 
 /** A picture file's bytes, on a buffer of their own, as a `Blob` the engine makes of them takes. */
 async function fileBytes(path: string): Promise<Uint8Array<ArrayBuffer>> {
@@ -496,12 +492,13 @@ async function flatStack(
 async function readPicture(path: string, reading: Reading = {}): Promise<Read> {
   if (isModelImage(path)) {
     const { picture, model } = await readModelImage(path)
-    return modelStack(path, picture.bytes, model, reading.reduce)
+    return modelStack(path, picture, model, reading.reduce)
   }
   const bytes = await fileBytes(path)
+  const flatName = stemOf(path)
   const layered = await layeredBeside(path, bytes, reading)
-  if (layered) return { ...layered, model: null, reduced: null }
-  return { ...(await flatStack(path, bytes, stemOf(path), reading.reduce)), model: null }
+  if (layered) return { ...layered, model: null, reduced: null, flatName }
+  return { ...(await flatStack(path, bytes, flatName, reading.reduce)), model: null, flatName }
 }
 
 /**
@@ -521,9 +518,8 @@ const letGo = new Set<string>()
  * `read` held at `path` as its file was just read: unsaved when reduced — its file holds it whole,
  * and no save writes over it (`savePlace`) —, its layer named as the reading names it.
  */
-function holdRead(path: string, { state, pixels, model, reduced }: Read): void {
-  holdCanvas(path, state, pixels, { unsaved: reduced !== null })
-  readNames.delete(path)
+function holdRead(path: string, { state, pixels, model, reduced, flatName }: Read): void {
+  holdCanvas(path, state, pixels, { unsaved: reduced !== null, flatName })
   if (model) modelReads.set(path, model)
 }
 
@@ -563,7 +559,6 @@ export function releasePicture(path: string): void {
     if (!leaving.delete(path)) return
     letGo.add(path)
     modelReads.delete(path)
-    readNames.delete(path)
     forgetCanvas(path)
     useCanvasViews.getState().forget(path)
   })
@@ -641,8 +636,13 @@ function plainLayerOf({ layers }: CanvasState): Layer | null {
   return plain ? only : null
 }
 
-/** The files a save of the editor's own is writing, while it writes: not read back over the work. */
-const writing = new Set<string>()
+/**
+ * The files a save of the editor's own is writing, while it writes: not read back over the work.
+ * Counted (`keyedRuns`): of two saves of one picture at once — ⌘S twice, an agent's during a
+ * person's —, the first done leaves the file held until the second is, whose write would otherwise
+ * be read back over the tab as if it came from outside.
+ */
+const writing = keyedRuns()
 
 /**
  * What each save wrote, by the bytes it wrote: the flatten's own, handed back by its cache while
@@ -673,11 +673,10 @@ async function layersThere(png: string): Promise<'none' | 'own' | 'theirs'> {
 }
 
 /**
- * Why a save writes a picture beside the one held rather than over it: the picture is not a PNG,
- * its layers would go over someone else's `.ora`, or it was read reduced and its file holds it
- * whole (`heldAsNoFile`).
+ * Why a save writes a picture beside the one held rather than over it: as the picture says
+ * (`besideReason`), or its layers would go over someone else's `.ora`.
  */
-type Beside = 'format' | 'layers' | 'reduced'
+type Beside = BesideReason | 'layers'
 
 /** Where a save of a picture lands before its stack is taken: the PNG, and the `.ora` there. */
 type SavePlace = { path: string; beside: Beside | null; layers: 'none' | 'own' | 'theirs' }
@@ -687,14 +686,10 @@ type SavePlace = { path: string; beside: Beside | null; layers: 'none' | 'own' |
  * picture read reduced, never saved since, beside it under its reduced name (`freeBeside`).
  */
 async function savePlace(path: string, plan: SavePlan): Promise<SavePlace> {
-  if (heldAsNoFile(path))
-    return {
-      path: await freeBeside(path, `-${MAX_PICTURE_SIDE}${plan.extension}`),
-      beside: 'reduced',
-      layers: 'none',
-    }
-  if (!plan.beside) return { path, beside: null, layers: await layersThere(path) }
-  return { path: await freeBeside(path, plan.extension), beside: 'format', layers: 'none' }
+  const beside = besideReason(path)
+  if (!beside) return { path, beside: null, layers: await layersThere(path) }
+  const reduced = beside === 'reduced' ? `-${MAX_PICTURE_SIDE}` : ''
+  return { path: await freeBeside(path, `${reduced}${plan.extension}`), beside, layers: 'none' }
 }
 
 /** What a save writes: the PNG, the `.ora` beside it when a PNG cannot hold the stack, and why beside. */
@@ -759,14 +754,8 @@ function drawnToSave<T>(at: string, bytes: T | null): T {
 }
 
 /** `run`, with `paths` marked as written by a save of ours: none of them is read back over it. */
-async function whileWriting<T>(paths: readonly string[], run: () => Promise<T>): Promise<T> {
-  for (const path of paths) writing.add(path)
-  try {
-    return await run()
-  } finally {
-    for (const path of paths) writing.delete(path)
-  }
-}
+const whileWriting = <T>(paths: readonly string[], run: () => Promise<T>): Promise<T> =>
+  paths.reduce<() => Promise<T>>((inner, path) => () => writing.during(path, inner), run)()
 
 /**
  * A model's image written back into its model, in its own kind — a JPEG stays a JPEG — and the
@@ -804,8 +793,7 @@ async function saveModelPicture(path: string): Promise<SavedPicture> {
   )
   // What the model holds now is what was saved: a write around it later reads nothing again.
   const digest = await hexDigest(bytes)
-  const name = held?.name ?? stemOf(at())
-  if (canvasEntryOf(at())) modelReads.set(at(), { beside: beside ?? null, digest, name })
+  if (canvasEntryOf(at())) modelReads.set(at(), { beside: beside ?? null, digest })
   // The picture beside a `.gltf` was written while marked ours: its own tab, and another model's
   // image of it, read it now — they would show, and save back, what it held before.
   if (beside)
@@ -821,7 +809,7 @@ async function saveModelPicture(path: string): Promise<SavedPicture> {
  * Whether a save of `path` writes into its model: a model's image, unless it was read reduced —
  * the model keeps its own, whole, and the save goes beside it (`freeBeside`).
  */
-const savesIntoModel = (path: string): boolean => isModelImage(path) && !heldAsNoFile(path)
+const savesIntoModel = (path: string): boolean => isModelImage(path) && !besideReason(path)
 
 /** What the log says of a save beside, by why, as it followed the PNG or stayed. */
 const BESIDE_NOTES: Record<Beside, { followed: string; stays: string }> = {
@@ -898,13 +886,13 @@ export async function savePicture(path: string): Promise<SavedPicture> {
   // reaches them.
   const { followDocument } = await import('@/features/shell/Document/documentFollow')
   const source = at()
-  const name = flatLayerName(source)
   // Refused when a tab or a picture already stands at the PNG: the source stays where it is,
-  // unsaved, and that is what is answered.
+  // unsaved, and that is what is answered. Followed, it is a picture of its own there, no model's
+  // image: its layer keeps the name its reading gave it (`flatLayerName`).
   const followed = followDocument('image', source, target)
   if (followed) {
     markCanvasSaved(target, mark)
-    heldAsCopy(target, name)
+    modelReads.delete(target)
   }
   const note = BESIDE_NOTES[beside]
   writeLog(
@@ -959,18 +947,6 @@ export function movePicture(from: string, to: string): void {
   const read = modelReads.get(from)
   modelReads.delete(from)
   if (read) modelReads.set(to, read)
-  const name = readNames.get(from)
-  readNames.delete(from)
-  if (name !== undefined) readNames.set(to, name)
-}
-
-/**
- * The picture followed to `path`, a file its save wrote beside the one it was read from: a picture
- * of its own there, no model's image, its one layer named `name` as its reading named it.
- */
-function heldAsCopy(path: string, name: string): void {
-  modelReads.delete(path)
-  readNames.set(path, name)
 }
 
 /** Whether `path` is held with nothing unsaved and no save of ours writing it: read it again. */
@@ -991,7 +967,7 @@ export async function rereadPicture(path: string): Promise<void> {
       // A model written around an image left as it was: its tab stays as it is, undo steps and
       // all — nothing decoded.
       if (model.digest === modelReads.get(path)?.digest) return
-      read = await modelStack(path, picture.bytes, model, true)
+      read = await modelStack(path, picture, model, true)
     } else read = await readPicture(path, { reduce: true })
   } catch {
     // Broken or gone from outside: the picture stays as it is shown.

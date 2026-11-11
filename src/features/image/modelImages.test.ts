@@ -36,7 +36,7 @@ import { IMAGE_ACTIONS } from './actions'
 import { fakeCanvasHost, picture } from './canvasHost-fixtures'
 import { holdCanvasHost } from './canvasHosts'
 import { exifSegment, withSegment } from './exif-fixtures'
-import { pictureSizeOf } from './pictureSize'
+import { asStored } from './pictureSize'
 import { LOSSY_QUALITY } from '@/helpers/pictureEncoding'
 
 const exporting = vi.hoisted(() => ({ buildGame: vi.fn(), folder: vi.fn() }))
@@ -287,7 +287,8 @@ describe('a JPEG of a model its EXIF turns a quarter', () => {
 
     const saved = imagesIn(await fs.read(SOURCE))[1]
     expect(saved).toEqual(FLAT_JPEG)
-    expect(saved && pictureSizeOf(saved)).toEqual(saved && pictureSizeOf(saved, 'stored'))
+    // Nothing turns it: as stored already, its bytes left as they are.
+    expect(saved && asStored(new Uint8Array(saved))).toEqual(saved)
   })
 })
 
@@ -317,7 +318,7 @@ describe("a model's image read reduced", () => {
     expect(await fs.read(SOURCE)).toEqual(before)
     expect(rebuilt).not.toHaveBeenCalled()
     expect(canvasEntryOf(PNG_PATH)).toBeNull()
-    expect(DOCUMENT_KIND_SPECS.image.isDirty?.(COPY)).toBe(false)
+    expect(DOCUMENT_KIND_SPECS.image.dirty?.is(COPY)).toBe(false)
   })
 })
 
@@ -327,7 +328,7 @@ describe("a model's image in the image editor", () => {
 
     const entry = canvasEntryOf(PNG_PATH)
     expect(entry?.state).toMatchObject({ width: 2, height: 2 })
-    expect(DOCUMENT_KIND_SPECS.image.isDirty?.(PNG_PATH)).toBe(false)
+    expect(DOCUMENT_KIND_SPECS.image.dirty?.is(PNG_PATH)).toBe(false)
   })
 
   // Flattened, its one layer is named as its model names the image — as it was read — never « 0 ».
@@ -350,7 +351,7 @@ describe("a model's image in the image editor", () => {
     const before = await fs.read(SOURCE)
     await opened(PNG_PATH)
     stroke(PNG_PATH)
-    expect(DOCUMENT_KIND_SPECS.image.isDirty?.(PNG_PATH)).toBe(true)
+    expect(DOCUMENT_KIND_SPECS.image.dirty?.is(PNG_PATH)).toBe(true)
 
     const answer = await runAction('image.save', { path: PNG_PATH })
 
@@ -371,7 +372,7 @@ describe("a model's image in the image editor", () => {
     expect(rebuilt).toHaveBeenCalledWith('Models/Crate')
     // The source as it first was, the way back.
     expect(await fs.read('Models/Crate/.original.glb')).toEqual(before)
-    expect(DOCUMENT_KIND_SPECS.image.isDirty?.(PNG_PATH)).toBe(false)
+    expect(DOCUMENT_KIND_SPECS.image.dirty?.is(PNG_PATH)).toBe(false)
     expect(canvasEntryOf(PNG_PATH)?.history.past).toHaveLength(1)
   })
 
@@ -398,7 +399,7 @@ describe("a model's image in the image editor", () => {
       error: expect.stringContaining('encodes image/png when asked for image/jpeg'),
     })
     expect(await fs.read(SOURCE)).toEqual(before)
-    expect(DOCUMENT_KIND_SPECS.image.isDirty?.(JPEG_PATH)).toBe(true)
+    expect(DOCUMENT_KIND_SPECS.image.dirty?.is(JPEG_PATH)).toBe(true)
   })
 
   it('compiles every model made from the file, wherever it stands, each keeping it as it was', async () => {
@@ -524,7 +525,7 @@ describe("a model's image in the image editor", () => {
     expect(answer).toMatchObject({ ok: false, error: expect.stringContaining('image/jpeg now') })
     expect(await fs.read(SOURCE)).toEqual(replaced)
     expect(rebuilt).not.toHaveBeenCalled()
-    expect(DOCUMENT_KIND_SPECS.image.isDirty?.(PNG_PATH)).toBe(true)
+    expect(DOCUMENT_KIND_SPECS.image.dirty?.is(PNG_PATH)).toBe(true)
   })
 
   it('writes nothing when no compile can run, and stays unsaved', async () => {
@@ -537,7 +538,7 @@ describe("a model's image in the image editor", () => {
 
     expect(answer).toMatchObject({ ok: false, error: expect.stringContaining('No compiler here') })
     expect(await fs.read(SOURCE)).toEqual(before)
-    expect(DOCUMENT_KIND_SPECS.image.isDirty?.(PNG_PATH)).toBe(true)
+    expect(DOCUMENT_KIND_SPECS.image.dirty?.is(PNG_PATH)).toBe(true)
   })
 
   it('writes a model nothing was compiled from, and compiles nothing', async () => {
@@ -652,7 +653,7 @@ describe("a model's image in the image editor", () => {
     followOpenDocuments([{ from: SOURCE, to: 'Models/Box.glb' }], null, [])
 
     expect(canvasEntryOf(PNG_PATH)).toBeNull()
-    expect(DOCUMENT_KIND_SPECS.image.isDirty?.('Models/Box.glb#images/0.png')).toBe(true)
+    expect(DOCUMENT_KIND_SPECS.image.dirty?.is('Models/Box.glb#images/0.png')).toBe(true)
   })
 })
 

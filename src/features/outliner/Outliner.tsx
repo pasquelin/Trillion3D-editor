@@ -14,7 +14,7 @@ import { VisibilityToggle } from '@/components/VisibilityToggle'
 import { act, actionNamed } from '@/core/actions/registry'
 import { LIST_ONLY, type CollectionState } from '@/helpers/collectionState'
 import { IS_MAC } from '@/helpers/platform'
-import { foldTreeBranch, matchesAndAncestors } from '@/helpers/treeExpansion'
+import { foldTreeBranch, matchesAndAncestors, useSearchFolds } from '@/helpers/treeExpansion'
 import { takesKey } from '@/helpers/typing'
 import { useFoldOrder } from '@/hooks/useFoldOrder'
 import { usePointerMenu } from '@/hooks/usePointerMenu'
@@ -105,7 +105,7 @@ function OutlinerTree() {
   const byMode = useMemo(() => modeShows(mode, modelFile), [mode, modelFile])
   // The mode leaves some of the model out: its tree is a part of the level's order.
   const modeNarrows = byMode !== null && actors.some(actor => !byMode(actor))
-  const shownItems = useMemo(() => {
+  const { shown: shownItems, opened } = useMemo(() => {
     const picked = new Set(selectedForFilter)
     const filtered = narrows(view) ? (actor: Actor) => keeps(view, actor, picked, isolation) : null
     const kept =
@@ -132,7 +132,7 @@ function OutlinerTree() {
     setExpandedIds(wanted ? new Set(ids) : new Set()),
   )
 
-  const toggle = useCallback(
+  const foldByHand = useCallback(
     (id: string) => {
       setExpandedIds(current => {
         const next = new Set(current)
@@ -145,6 +145,11 @@ function OutlinerTree() {
     },
     [items],
   )
+  // A search opens the branches above its matches; one it opened folds in the view alone.
+  const searchFolds = useSearchFolds(collection.search.trim(), opened, expandedIds)
+  const toggle = (id: string): void => {
+    if (!searchFolds.toggleOpened(id)) foldByHand(id)
+  }
 
   /**
    * What the two halves of the drag share: where the batch aims, and opening what it lands in.
@@ -216,7 +221,7 @@ function OutlinerTree() {
           nodes={shownItems}
           label={t('panels.outliner')}
           selectedIds={selection}
-          expandedIds={expandedIds}
+          expandedIds={searchFolds.expandedIds}
           // The root is a row but not an actor: clicking it selects nothing, and a range that
           // spans it steps over it.
           selectable={item => item.actor !== null}
@@ -332,17 +337,21 @@ function useActorsPosesAside(): readonly Actor[] {
   })
 }
 
-/** AI Desktop Studio's `filteredSceneItems`: a match keeps its ancestors, the sort is by name. */
+/**
+ * AI Desktop Studio's `filteredSceneItems`: a match keeps its ancestors, the sort is by name. With
+ * the rows shown, the branches a search opens above its matches (`useSearchFolds`); null with no
+ * search.
+ */
 function filteredItems(
   items: readonly OutlinerItem[],
   collection: CollectionState,
   language: string,
   /** The view's filters (`outlinerView.ts`), or `null` while none narrows the tree. */
   filter: ((actor: Actor) => boolean) | null,
-): OutlinerItem[] {
+): { shown: OutlinerItem[]; opened: ReadonlySet<string> | null } {
   const term = collection.search.trim().toLocaleLowerCase(language)
   const narrowed = term !== '' || filter !== null
-  if (!narrowed && collection.sort === LEVEL_ORDER) return [...items]
+  if (!narrowed && collection.sort === LEVEL_ORDER) return { shown: [...items], opened: null }
 
   const { matched, above } = matchesAndAncestors(
     items,
@@ -354,10 +363,12 @@ function filteredItems(
   const kept = (item: OutlinerItem) =>
     item.id === LEVEL_ROOT || matched.has(item.id) || above.has(item.id)
   const shown = items.filter(item => !narrowed || kept(item))
-  if (collection.sort === LEVEL_ORDER) return shown
+  const opened = term === '' ? null : above
+  if (collection.sort === LEVEL_ORDER) return { shown, opened }
   const direction = collection.sort === 'nameDesc' ? -1 : 1
-  return shown.sort(
+  shown.sort(
     (one, other) =>
       direction * (one.actor?.name ?? '').localeCompare(other.actor?.name ?? '', language),
   )
+  return { shown, opened }
 }

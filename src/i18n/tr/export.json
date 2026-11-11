@@ -14,7 +14,8 @@
       "exportAnyway": "Kaydetmeden dışa aktar",
       "again": "Bu dışa aktarma sırasında zaten kaydedilmiş olan bu dosyalar, yazılırken yeni düzenlemeler aldı: {{files}}.",
       "againBeside": "Tümünü kaydet, bunların yanına yine yeni bir dosya yazar ve daha önce yazılmış olanı korur: {{files}}.",
-      "beside": "Bu dosyalar kendi biçimlerinde geri yazılmaz ({{files}}) — sıkıştırılmış bir ses, PNG olmayan bir resim: her birinin yanına yeni bir dosyaya (bir WAV, bir PNG) düzenlemeleri gider ve dışa aktarılan oyun hâlâ özgün dosyayı kullanır."
+      "beside": "Bu dosyalar kendi biçimlerinde geri yazılmaz ({{files}}) — sıkıştırılmış bir ses, PNG olmayan bir resim: her birinin yanına yeni bir dosyaya (bir WAV, bir PNG) düzenlemeleri gider ve dışa aktarılan oyun hâlâ özgün dosyayı kullanır.",
+      "besideReduced": "Bu resimler küçültülmüş olarak açıldı ({{files}}): düzenlemeleri her birinin yanına, küçültülmüş boyutta yeni bir resme gider ve dışa aktarılan oyun hâlâ tam boyuttaki özgün resmi kullanır."
     },
     "player": {
       "loading": "Yükleniyor…",

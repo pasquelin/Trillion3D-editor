@@ -2,24 +2,19 @@ import { PICTURE_MIMES, pictureKindOf } from '@shared/domain/pictureKind'
 import type { Size } from '@/engines/core/geometry'
 
 /**
- * How a picture's size is read: as it is shown — a JPEG turned as its EXIF says, as the browser
- * decodes it —, or as its pixels are stored, as a glTF model's texture maps them by UV.
- */
-type Facing = 'shown' | 'stored'
-
-/**
  * A picture's size read off its header, without decoding a pixel: an 8K photo decoded only to
- * learn it is too large to open would ask for a quarter of a gigabyte first. PNG, JPEG and WebP —
- * what a game's pictures are —, and KTX2, which a glTF compresses for the graphics card; null for
- * any other, or a header this cannot read.
+ * learn it is too large to open would ask for a quarter of a gigabyte first. As the browser
+ * decodes it — a JPEG turned as its EXIF says; a model's image, normalised as it enters the editor
+ * (`asStored`), says no turn. PNG, JPEG and WebP — what a game's pictures are —, and KTX2, which a
+ * glTF compresses for the graphics card; null for any other, or a header this cannot read.
  */
-export function pictureSizeOf(bytes: Uint8Array, facing: Facing = 'shown'): Size | null {
+export function pictureSizeOf(bytes: Uint8Array): Size | null {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   switch (pictureKindOf(bytes)) {
     case PICTURE_MIMES.png:
       return view.byteLength >= 24 ? sized(view.getUint32(16), view.getUint32(20)) : null
     case PICTURE_MIMES.jpeg:
-      return jpegSize(view, facing)
+      return jpegSize(view)
     case PICTURE_MIMES.webp:
       return webpSize(view)
     case PICTURE_MIMES.ktx2:
@@ -30,18 +25,17 @@ export function pictureSizeOf(bytes: Uint8Array, facing: Facing = 'shown'): Size
 }
 
 /**
- * `bytes` as their pixels are stored: a JPEG whose EXIF turns or mirrors it, copied with its
- * orientation set back to 1 — the browser turns it as it decodes, even asked not to
- * (`imageOrientation: 'none'`, Chrome 156), while a glTF model's texture is mapped as stored (the
- * engine's compiler never turns it); any other picture as it is.
+ * `bytes`, a copy the caller owns, as their pixels are stored: a JPEG whose EXIF turns or mirrors
+ * it has its orientation set back to 1, in place — the browser turns it as it decodes, even asked
+ * not to (`imageOrientation: 'none'`, Chrome 156), while a glTF model's texture is mapped as stored
+ * (the engine's compiler never turns it); any other picture is left as it is.
  */
-export function asStored(bytes: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> {
+export function asStored<T extends Uint8Array>(bytes: T): T {
   if (pictureKindOf(bytes) !== PICTURE_MIMES.jpeg) return bytes
-  const { orientation } = jpegHead(new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength))
-  if (!orientation || orientation.value === 1) return bytes
-  const copy = new Uint8Array(bytes)
-  new DataView(copy.buffer).setUint16(orientation.at, 1, orientation.little)
-  return copy
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const { orientation } = jpegHead(view)
+  if (orientation && orientation.value !== 1) view.setUint16(orientation.at, 1, orientation.little)
+  return bytes
 }
 
 /** A size worth answering: a header that says zero leaves the decoder to tell. */
@@ -89,12 +83,12 @@ function jpegHead(view: DataView): { size: Size | null; orientation: Orientation
 }
 
 /**
- * A JPEG's size, as shown its sides swapped when its EXIF turns it a quarter — 5 to 8, a transpose
- * or a turn of 90° either way —, as the browser decodes it: a phone's portrait is stored lying down.
+ * A JPEG's size, its sides swapped when its EXIF turns it a quarter — 5 to 8, a transpose or a
+ * turn of 90° either way —, as the browser decodes it: a phone's portrait is stored lying down.
  */
-function jpegSize(view: DataView, facing: Facing): Size | null {
+function jpegSize(view: DataView): Size | null {
   const { size, orientation } = jpegHead(view)
-  const turned = facing === 'shown' && orientation !== null && orientation.value >= 5
+  const turned = orientation !== null && orientation.value >= 5
   return size && turned ? { width: size.height, height: size.width } : size
 }
 

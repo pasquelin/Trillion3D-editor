@@ -69,7 +69,7 @@ describe('a pawn file', () => {
       ...level,
       actors: level.actors.map(actor => (actor.id === 'body' ? { ...actor, name: 'Hull' } : actor)),
     }))
-    expect(DOCUMENT_KIND_SPECS.pawn.isDirty?.(HERO)).toBe(true)
+    expect(DOCUMENT_KIND_SPECS.pawn.dirty?.is(HERO)).toBe(true)
     // What Play reads of it: its unsaved edits.
     expect(DOCUMENT_KIND_SPECS.pawn.read?.(HERO)).toMatchObject({
       actors: [{ id: 'feet' }, { id: 'body', name: 'Hull' }],

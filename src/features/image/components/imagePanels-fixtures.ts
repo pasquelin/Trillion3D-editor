@@ -64,6 +64,12 @@ export function control(handle: string): HTMLElement {
   return found
 }
 
+/** What every tooltip drawn says: a row's sentence sits on its name, not on its control. */
+export const tips = (): (string | null)[] =>
+  [...document.querySelectorAll('[data-tooltip-content]')].map(one =>
+    one.getAttribute('data-tooltip-content'),
+  )
+
 /** What a control's tooltip says: the sentence that explains it. */
 export const tipOf = (element: Element | null): string =>
   element?.getAttribute('data-tooltip-content') ?? ''

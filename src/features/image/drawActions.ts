@@ -89,14 +89,12 @@ const INTENSITY = z
   )
 
 /**
- * Refuses an intensity on a picture of bytes, whose white is the most light it holds: every call
- * that sets a caption's or a shape's (`TEXT_STYLE`, `image.addShape`, `image.setShape`).
+ * An intensity past 0 refused on a picture of bytes (`needFloats`): every call that sets a
+ * caption's or a shape's (`TEXT_STYLE`, `image.addShape`, `image.setShape`, the caption along a
+ * path's in `pathActions.ts`).
  */
 export function needLight(path: string, intensity: number | undefined): void {
-  if (intensity === undefined || intensity === 0 || stackOf(path).depth) return
-  throw new Error(
-    `${path} holds bytes, white the most light it shows: intensity is for a float picture (.hdr, .exr)`,
-  )
+  if (intensity) needFloats(path, 'intensity')
 }
 
 /** How a caption is set, each value optional: what is left out is kept (or the default). */
@@ -589,7 +587,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
     run: ({ path, rulers, guides, snap, grid, maskAlone, exposure, toneMap }) => {
       const chosen = openPathOf(path)
       if (maskAlone === true) needActiveMask(chosen)
-      if (exposure !== undefined || toneMap !== undefined) needFloats(chosen)
+      if (exposure !== undefined || toneMap !== undefined) needFloats(chosen, 'exposure or toneMap')
       // What is left out is kept: the store writes the defined fields only.
       useCanvasViews
         .getState()

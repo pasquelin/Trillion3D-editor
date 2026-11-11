@@ -7,6 +7,9 @@ import {
   type FileSystem,
 } from '@/vfs/types'
 
+/** Nothing at a path, said as a handle of the browser's says it: what `isGone` reads. */
+const notFound = (message: string): DOMException => new DOMException(message, 'NotFoundError')
+
 /** A project's files in memory, for the suites that need a store without touching one. */
 export function memoryFileSystem(seed: Record<string, Uint8Array | string> = {}): FileSystem {
   const files = new Map<string, { data: Uint8Array; modified: number }>()
@@ -49,7 +52,7 @@ export function memoryFileSystem(seed: Record<string, Uint8Array | string> = {})
     storage: 'memory',
     async list(dir) {
       const clean = normalizePath(dir)
-      if (!folders.has(clean)) throw new Error(`No folder ${dir}`)
+      if (!folders.has(clean)) throw notFound(`No folder ${dir}`)
       const names = new Set<string>()
       for (const path of [...files.keys(), ...folders])
         if (path && dirname(path) === clean) names.add(path)
@@ -65,7 +68,7 @@ export function memoryFileSystem(seed: Record<string, Uint8Array | string> = {})
     },
     async read(path) {
       const file = files.get(normalizePath(path))
-      if (!file) throw new Error(`No file ${path}`)
+      if (!file) throw notFound(`No file ${path}`)
       return file.data
     },
     async write(path, data) {

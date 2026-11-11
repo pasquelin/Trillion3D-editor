@@ -17,7 +17,7 @@ import {
 import { isGltfPath, openGltf, type GltfFile } from '@/runtime/gltfContainer'
 import { projectFs, useProjectStore } from '@/stores/project'
 import type { Size } from '@/engines/core/geometry'
-import { pictureSizeOf } from '@/features/image/pictureSize'
+import { asStored, pictureSizeOf } from '@/features/image/pictureSize'
 import { modelFolderOfManifest } from '@/model/compiledModel'
 
 /** A map a material may wear, by what it does. */
@@ -55,16 +55,21 @@ const MAP_SLOTS: readonly MapSlot[] = [
   'emissive',
 ]
 
-/** The bytes of a picture the file holds; null for one it names beside it, or cannot read. */
+/**
+ * The bytes of a picture the file holds, as stored (`asStored`); null for one it names beside it,
+ * or cannot read.
+ */
 function heldPicture(file: GltfFile, image: GltfImage): Uint8Array<ArrayBuffer> | null {
   try {
     const held = heldImage(file, image.place)
     if (!held) return null
     // Copied out of a buffer view: a view would keep the whole file in memory for as long as the
     // panel lives. A data address's bytes are their own buffer already.
-    return image.place.kind !== 'view' && held.buffer instanceof ArrayBuffer
-      ? new Uint8Array(held.buffer, held.byteOffset, held.byteLength)
-      : new Uint8Array(held)
+    return asStored(
+      image.place.kind !== 'view' && held.buffer instanceof ArrayBuffer
+        ? new Uint8Array(held.buffer, held.byteOffset, held.byteLength)
+        : new Uint8Array(held),
+    )
   } catch {
     // A data address that does not read, a view past its buffer: no picture, the rest still is.
     return null
@@ -79,18 +84,22 @@ export function besidePath(source: string, uri: string): string {
 }
 
 /**
- * The bytes of an image of `source`: the file holds them, or names the picture beside it that does.
- * Refused, saying why, when they cannot be read.
+ * The bytes of an image of `source`: the file holds them, or names the picture beside it that does
+ * — a copy of their own, as stored (`asStored`): what the model wears, and the image editor
+ * paints. Refused, saying why, when they cannot be read.
  */
 export async function imageBytesOf(
   source: string,
   file: GltfFile,
   { place }: GltfImage,
-): Promise<Uint8Array> {
-  if (place.kind === 'file') return projectFs().read(besidePath(source, place.uri))
-  const held = heldImage(file, place)
-  if (!held) throw new Error(`${source}: ${unwritable(file, place) ?? 'the image cannot be read'}`)
-  return held
+): Promise<Uint8Array<ArrayBuffer>> {
+  const read =
+    place.kind === 'file'
+      ? await projectFs().read(besidePath(source, place.uri))
+      : heldImage(file, place)
+  if (!read) throw new Error(`${source}: ${unwritable(file, place) ?? 'the image cannot be read'}`)
+  // Copied: its tag is set back in the editor's own bytes, never in the model or the file read.
+  return asStored(new Uint8Array(read))
 }
 
 /** What the editor says of an image of a glTF file: the Details' textures and `model.listImages`. */
@@ -105,16 +114,17 @@ export type ImageFacts = {
   /**
    * Its size, off its header, or null when it cannot be read: a fact before it is opened — the
    * image editor holds pictures up to 2048 a side, and opens a larger one reduced, asked. As its
-   * pixels are stored, never turned by an EXIF orientation: as the model maps it, and the editor
-   * opens it (`readModelPicture`).
+   * pixels are stored (`asStored`), never turned by an EXIF orientation: as the model maps it, and
+   * the editor opens it (`readModelPicture`).
    */
   size: Size | null
 }
 
 /**
- * The facts of image `image` of the glTF file `source`, from `bytes` when they were read; a picture
- * beside a `.gltf` whose kind nothing names is told by its own first bytes — one reading for the
- * Details and for `model.listImages`, which then never disagree.
+ * The facts of image `image` of the glTF file `source`, from `bytes` when they were read, as stored
+ * (`imageBytesOf`, `heldPicture`); a picture beside a `.gltf` whose kind nothing names is told by
+ * its own first bytes — one reading for the Details and for `model.listImages`, which then never
+ * disagree.
  */
 export async function imageFacts(
   source: string,
@@ -127,7 +137,14 @@ export async function imageFacts(
   // A picture beside a `.gltf` read for its size, and for its kind when nothing names it: none
   // without a project to read it in.
   const files = useProjectStore.getState().fs
-  const read = bytes ?? (beside && files ? await files.read(beside).catch(() => null) : null)
+  const read =
+    bytes ??
+    (beside && files
+      ? await files.read(beside).then(
+          picture => asStored(new Uint8Array(picture)),
+          () => null,
+        )
+      : null)
   const mime = imageMime(image, read)
   const held =
     place.kind === 'file' && !beside
@@ -138,7 +155,7 @@ export async function imageFacts(
     mime,
     beside,
     path: modelImagePath(source, image.index, mime),
-    size: read && pictureSizeOf(read, 'stored'),
+    size: read && pictureSizeOf(read),
     refusal:
       held !== null
         ? { kind: 'unwritable', reason: held }

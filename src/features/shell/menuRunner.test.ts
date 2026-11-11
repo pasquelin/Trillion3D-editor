@@ -91,7 +91,8 @@ describe('File › Save', () => {
   ])('saves a %s tab holding edits, as closing it would', async (kind, path) => {
     const spec = DOCUMENT_KIND_SPECS[kind]
     const save = vi.spyOn(spec, 'save').mockResolvedValue()
-    const isDirty = vi.spyOn(spec, 'isDirty').mockReturnValue(true)
+    if (!spec.dirty) throw new Error(`${kind} holds no unsaved work`)
+    const isDirty = vi.spyOn(spec.dirty, 'is').mockReturnValue(true)
     inFront(kind, path)
 
     expect(entryUnavailable(saveRow())).toBeNull()

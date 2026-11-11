@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createDockview, type DockviewApi } from 'dockview-react'
+import type { DockviewApi } from 'dockview-react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import {
@@ -16,7 +16,6 @@ import {
   moveDocumentTab,
   openDocument,
   openDocumentIds,
-  setDocumentsApi,
   useFrontDocument,
 } from '@/features/shell/documents'
 import { createActor, emptyLevel } from '@/model/factory'
@@ -35,6 +34,7 @@ import {
   showLevelDocument,
   useLevelStore,
 } from '@/stores/level'
+import { documentsCentre } from '@/testing/documentsCentre-fixtures'
 import { paintedPicture } from '@/testing/picture-fixtures'
 import {
   OTHER_SCENE,
@@ -64,22 +64,12 @@ vi.mock('@/features/code/codeModels', async importOriginal => ({
   discardCodeFile: (path: string) => discardCodeFile(path),
 }))
 
-// Dockview watches its host's size; jsdom has no observer, and nothing here is measured.
-globalThis.ResizeObserver ??= class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-
 const SCENE = 'Scenes/Main.scene.json'
 const MATERIAL = 'Materials/Plain.mtlx'
 
 /** A live centre, its tabs bare elements: the level's tab with a material opened in front of it. */
 function centre(): DockviewApi {
-  const dock = createDockview(document.createElement('div'), {
-    createComponent: () => ({ element: document.createElement('div'), init: () => undefined }),
-  })
-  setDocumentsApi(dock)
+  const dock = documentsCentre()
   openDocument('level', SCENE)
   openDocument('material', MATERIAL)
   return dock

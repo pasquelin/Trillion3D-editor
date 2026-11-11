@@ -14,18 +14,13 @@ import {
   recordImageActions,
   resetPictures,
   showPicture,
+  tips,
 } from './imagePanels-fixtures'
 import { TextPanel } from './TextPanel'
 
 /** The Text panel over the armed caption of the picture in front. Expected texts are French. */
 
 const t = (key: string) => i18n.t(key)
-
-/** What every tooltip drawn says: a row's sentence sits on its name, not on its control. */
-const tips = () =>
-  [...document.querySelectorAll('[data-tooltip-content]')].map(one =>
-    one.getAttribute('data-tooltip-content'),
-  )
 
 const background = pixelLayer('bg', 'Fond', WHITE)
 const point = textLayer('point', 'Bonjour', { x: 10, y: 20 })
