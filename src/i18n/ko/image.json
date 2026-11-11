@@ -565,6 +565,7 @@
       "sameSize": "이미지 크기가 그대로 유지되어 바꿀 것이 없습니다.",
       "path": "먼저 펜으로 패스를 그리거나 패스를 고르세요.",
       "subpath": "지금 펜은 서브패스를 그리고 있지 않아요.",
+      "anchors": "Select anchor points with the pen first (⌘-click).",
       "pathInside": "패스가 아무것도 둘러싸지 않습니다. 점이 세 개 이상인 하위 패스가 필요합니다.",
       "pathSegment": "패스에 선분이 없습니다. 점이 두 개 이상 필요합니다.",
       "slice": "먼저 슬라이스 도구로 슬라이스를 그리거나 하나를 고르세요.",

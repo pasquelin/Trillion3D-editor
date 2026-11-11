@@ -524,6 +524,8 @@
       "removePath": "Hapus lintasan gambar",
       "selectPath": "Pilih lintasan aktif gambar",
       "pathToSelection": "Pilih bagian dalam lintasan",
+      "removeAnchors": "Delete anchor points",
+      "moveAnchors": "Move anchor points",
       "endSubpath": "Akhiri sub-lintasan pena",
       "fillPath": "Isi lintasan",
       "strokePath": "Jalankan kuas sepanjang lintasan",

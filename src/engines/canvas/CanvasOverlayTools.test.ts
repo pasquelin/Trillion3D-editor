@@ -415,8 +415,8 @@ describe('a vector path and the slices', () => {
       },
     ],
     anchors: [
-      { at: { x: 0, y: 0 }, in: null, out: null },
-      { at: { x: 10, y: 0 }, in: { x: 5, y: 5 }, out: { x: 15, y: -5 } },
+      { at: { x: 0, y: 0 }, in: null, out: null, picked: false },
+      { at: { x: 10, y: 0 }, in: { x: 5, y: 5 }, out: { x: 15, y: -5 }, picked: false },
     ],
     lit: { anchor: 1, end: null },
     next: { from: { x: 10, y: 0 }, to: { x: 20, y: 10 } },
@@ -434,6 +434,18 @@ describe('a vector path and the slices', () => {
     const inks = opsOf(calls, 'fillStyle').map(([ink]) => ink)
     expect(inks.at(-1)).toBe('#accent')
     expect(inks.at(-2)).toBe('#light')
+  })
+
+  // As Photoshop marks the anchors Delete would take out.
+  it('fills the selected anchors as it fills the lit one', () => {
+    const { context, calls } = recorder()
+    const [first, second] = path.anchors
+    if (!first || !second) throw new Error('no anchors')
+    const picked = { ...path, anchors: [{ ...first, picked: true }, second], lit: null }
+    drawOverlay(context, toolScene({ paths: [picked] }))
+
+    const inks = opsOf(calls, 'fillStyle').map(([ink]) => ink)
+    expect(inks.slice(-2)).toEqual(['#accent', '#light'])
   })
 
   it('draws each handle as a dot at the end of a line, and dashes the segment to come', () => {

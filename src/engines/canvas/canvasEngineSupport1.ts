@@ -67,6 +67,11 @@ export type PathPort = {
   create: () => string
   /** The path written whole, as a step of the drag open — made when none holds `id`. */
   write: (id: string, subpaths: readonly Subpath[]) => void
+  /**
+   * A shape layer's outline written whole, in the document's pixels, as a step of the drag open
+   * (`setShapeOutline`): what the pen edits of a shape layer.
+   */
+  outline: (layerId: string, subpaths: readonly Subpath[]) => void
   /** Both ends of a press and its drag: everything between them is one history entry. */
   beginDrag: () => void
   endDrag: () => void
@@ -265,23 +270,14 @@ export function greyOf(color: number): number {
 }
 
 /**
- * What `color` paints on `surface`: itself on the pixels — in linear light on a float picture's
- * (`linear`), so a swatch painted shows as the swatch at an exposure of 0 —, its grey on a mask
- * (`greyOf`), a coverage, which no light is.
+ * What `color` paints on `surface` in bytes: itself on the pixels, its grey on a mask (`greyOf`), a
+ * coverage, which no light is. A float picture's pixels take their light in floats instead
+ * (`Ink.light`, `inkPass`): a byte a channel, as Pixi's fills carry colours, the darkest swatches,
+ * under 1/255 once linear, drew black.
  */
-export function inkOn(surface: PaintSurface, color: number, linear = false): number {
-  if (surface === 'mask') return greyOf(color)
-  return linear ? linearOf(color) : color
+export function inkOn(surface: PaintSurface, color: number): number {
+  return surface === 'mask' ? greyOf(color) : color
 }
-
-/**
- * A packed sRGB colour as the packed colour of the same light in linear light: what a float
- * picture's texts and shapes are drawn in. A byte a channel, as Pixi's fills carry colours: the
- * darkest swatches, under 1/255 once linear, draw black — a stroke, a fill and a gradient lay
- * theirs in floats instead (`Ink.light`, `inkPass`).
- */
-export const linearOf = (color: number): number =>
-  linearRgbOf(colourOf(color)).reduce((packed, value) => packed * 256 + Math.round(value * 255), 0)
 
 /** Light in a float picture (linear, past 1 kept) as the swatch that shows it: sRGB, cut at 1. */
 export const swatchOf = (light: readonly number[]): number =>
@@ -414,6 +410,7 @@ export function drawingKey(layer: Layer): string | null {
       layer.align,
       layer.lineHeight,
       layer.tracking,
+      layer.intensity,
       layer.along && identityOf(layer.along),
     ].join('|')
   }
@@ -429,6 +426,7 @@ export function drawingKey(layer: Layer): string | null {
     layer.fill,
     layer.stroke?.color,
     layer.stroke?.width,
+    layer.intensity,
     layer.subpaths && identityOf(layer.subpaths),
   ].join('|')
 }

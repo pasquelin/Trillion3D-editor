@@ -565,6 +565,7 @@
       "sameSize": "A imagem ficaria do mesmo tamanho: não há nada a alterar.",
       "path": "Desenhe primeiro um caminho com a caneta, ou escolha um.",
       "subpath": "A caneta não está traçando nenhum subcaminho neste momento.",
+      "anchors": "Select anchor points with the pen first (⌘-click).",
       "pathInside": "O caminho não envolve nada: ele precisa de um subcaminho de pelo menos três pontos.",
       "pathSegment": "O caminho não tem segmento: ele precisa de pelo menos dois pontos.",
       "slice": "Desenhe primeiro uma fatia com a ferramenta Fatia, ou escolha uma.",

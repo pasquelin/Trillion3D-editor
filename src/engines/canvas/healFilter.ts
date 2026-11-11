@@ -6,7 +6,7 @@ import { type Ending, weighedMain } from './gaussian'
 import { FRAGMENT_PRELUDE, PIXEL_HERE } from './shaderPrelude'
 import { REPLACING } from './strokeBlends'
 import { formatOf, isFloatFormat } from './surfaceFormat'
-import { frameOf, uniformsOf, weigh, weighing } from './weighedPass'
+import { frameOf, uniformsOf, unweigh, weigh, weighing } from './weighedPass'
 
 /**
  * The healing brushes' passes. Each dab is a small Poisson repair, solved exactly on its disc: what
@@ -303,7 +303,8 @@ type Spot = {
   scores: RenderTexture
   scored: Sprite
   placed: Sprite
-  surface: Size
+  /** What its passes read, bound only while they draw (`placePatch`). */
+  surface: Texture
   scoredFor: number | null
 }
 
@@ -314,14 +315,16 @@ type Spot = {
  * the healed colour laid at each pixel's own alpha (`weighing`); `tune`, which sets them for a
  * ring of `ring` surface pixels; `aim`, which aims them at a dab (`HealDab`) and draws, for the
  * spot healing brush, the patch beside its box into the read's view (`besideOf`) — its patches
- * scored again when `anew`, or when the ones it may take have changed — and `destroy`, which lets
- * go of all of it.
+ * scored again when `anew`, or when the ones it may take have changed —; `release`, which lets go
+ * of the textures the dab was aimed at once it is drawn (`unweigh`); and `destroy`, which lets go
+ * of all of it.
  */
 export type Heal = {
   sample: Sprite
   start: (surface: Texture, straight: boolean) => void
   tune: (ring: number) => void
   aim: (renderer: Renderer, dab: HealDab, anew: boolean) => void
+  release: () => void
   destroy: () => void
 }
 
@@ -434,15 +437,14 @@ function createSpot(): Spot {
   })
   const scored = passOver(scoring)
   scored.setSize(PATCHES, 1)
-  const surface = { width: 1, height: 1 }
+  const surface = Texture.WHITE
   return { scoring, placing, scores, scored, placed: passOver(placing), surface, scoredFor: null }
 }
 
 /** Sets the spot healing brush's passes for a stroke on `surface`. */
 function startSpot(spot: Spot, surface: Texture): void {
-  spot.surface = { width: surface.width, height: surface.height }
+  spot.surface = surface
   const size = [surface.width, surface.height]
-  for (const pass of [spot.scoring, spot.placing]) pass.resources.uSurface = surface.source
   const score = uniformsOf(spot.scoring, 'scoreUniforms')
   const place = uniformsOf(spot.placing, 'placeUniforms')
   for (const uniforms of [score, place]) if (uniforms) uniforms.uSurfaceSize = size
@@ -502,6 +504,8 @@ function placePatch(
 ): void {
   const { centre, read, along, ahead } = dab
   const usable = usableOf(tuned, centre, spot.surface, along)
+  const passes = [spot.scoring, spot.placing]
+  for (const pass of passes) pass.resources.uSurface = spot.surface.source
   if (anew || usable !== spot.scoredFor) {
     const score = uniformsOf(spot.scoring, 'scoreUniforms')
     if (score) {
@@ -519,6 +523,8 @@ function placePatch(
   }
   spot.placed.setSize(read.view.width, read.view.height)
   renderer.render({ container: spot.placed, target: read.view, clear: false })
+  // Let go of once drawn: a surface destroyed while a pass still holds it is one Pixi warns of.
+  for (const pass of passes) pass.resources.uSurface = Texture.WHITE.source
 }
 
 /**
@@ -568,6 +574,10 @@ export function createHeal(spot: boolean): Heal {
     aim: (renderer, dab, anew) => {
       aimRepair(filter, dab)
       if (own) placePatch(renderer, own, tuned, dab, anew)
+    },
+    release: () => {
+      unweigh(filter)
+      filter.resources.uSource = Texture.WHITE.source
     },
     destroy: () => {
       // Each node once, never its texture: what the sample shows is the engine's, the white pixel

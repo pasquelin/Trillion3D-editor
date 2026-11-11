@@ -167,6 +167,12 @@ export const TEXT_RANGE = {
   tracking: { min: -400, max: 400 },
 }
 
+/**
+ * How far a caption's or a shape's intensity swings, in stops (`Intensity`): 1024 times its
+ * colour's light at the most — well inside what a half float holds, 65504 — and as far below.
+ */
+export const INTENSITY_RANGE = { min: -10, max: 10 }
+
 /** A frame with no surface is not a frame. */
 export function sided(value: number): number {
   return Math.max(1, Math.round(value))

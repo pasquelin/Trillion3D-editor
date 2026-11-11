@@ -404,8 +404,12 @@ masque, qui est une couverture. Pixi porte une teinte ou un remplissage sur un o
 qui baguait un dégradé sombre : un trait, un remplissage et un dégradé sont donc dessinés en gris
 — blanc pour une couverture, de blanc à noir pour la rampe d'un dégradé — et une passe pose la
 lumière en flottants (`Ink.light`, `inkPass`, `inkFilter.ts`), dans le mode de fusion de l'encre.
-Un texte et une forme, que Pixi dessine lui-même, gardent une couleur linéaire sur un octet
-(`inkOn`, `linearOf`). Un remplissage, celui d'un tracé compris, passe par `flood`, qui pose sa
+Un texte et une forme, que Pixi dessine lui-même, le sont de même : en blanc, une passe posant
+la lumière de chaque couleur par-dessus (`inkOf`, `lightUp`) — l'intérieur et le contour d'une
+forme dessinés à part, chacun dans sa lumière. Leur intensité (`Intensity`, en diaphs, ±10,
+`INTENSITY_RANGE`) multiplie cette lumière par 2^intensité : au-dessus de 0, un texte ou une forme
+brille au-delà du blanc, comme l'intensité d'une couleur HDR ; une image en octets n'en a pas, et
+`image.addText`, `image.setText`, `image.addShape` et `image.setShape` la refusent. Un remplissage, celui d'un tracé compris, passe par `flood`, qui pose sa
 feuille par `inked` : jamais le blanc de la couverture écrit comme lumière. Une image en octets
 posée sur une image en flottants — une image placée, le PNG d'un calque — est décodée en lumière
 linéaire au moment où elle est dessinée dans la surface (`drawTexture`, `linearizing`, une
@@ -627,8 +631,8 @@ la surface comme son disque (`surfaceSpread`). Le moteur garde les deux dernièr
 pointe plus grande qu'une tuile part avec son trait.
 
 Le tampon garde sa copie, tuile par tuile (`copyOf`) : à chaque mouvement, il lit la surface au
-décalage (ce que le trait a posé avant compris), sous l'empreinte des touches de ce mouvement
-seulement — chaque pixel qu'elles touchent, rendu entier (`footprinting`) — et la pose dans la copie
+décalage telle qu'elle était à l'appui, comme le correcteur (`pressedOver`, ci-dessous), sous
+l'empreinte des touches de ce mouvement seulement — chaque pixel qu'elles touchent, rendu entier (`footprinting`) — et la pose dans la copie
 à la place de ce qu'elle tenait là (empreinte effacée, lecture ajoutée). Un pixel garde ainsi ce que
 sa source tenait quand une touche l'a couvert pour la dernière fois : relue sur toute la couverture
 à chaque mouvement, la copie reprendrait ce que le trait vient de poser, et le trait baverait. La
@@ -638,7 +642,11 @@ les lectures d'un mouvement passent avant sa première écriture ; puis, part pa
 découpée selon la couverture (mode `destination-in`) dans la texture de travail du moteur
 (`reading`), et posée par-dessus ce que la surface tenait à l'appui. `reading` et `aside`
 (l'empreinte ; la source du correcteur) sont agrandies quand il le faut et gardées d'un trait à
-l'autre tant qu'elles ne dépassent pas une tuile (`keptSmall`). Le lecteur y pose la surface à la
+l'autre tant qu'elles ne dépassent pas une tuile (`keptSmall`). Une passe lâche ce qu'elle a lu dès
+sa touche dessinée, le blanc de Pixi lié à la place (`release`, `unweigh`, comme `MeshPasses.run`) :
+une pointe lâchée, une lecture agrandie ou une surface détruite pendant qu'une passe la tenait
+faisait avertir Pixi (« destroyed while still bound to a shader »), et la table des tons d'un
+réglage est déliée avant de partir avec sa passe. Le lecteur y pose la surface à la
 place de ce qui y est (`copy`), sans effacer d'abord : un effacement prend toute la texture, quelle
 que soit la vue ; il n'efface que quand la source du tampon sort de la surface. Le sprite qui lit
 est tenu par un conteneur (`readerOf`) : Pixi pose en `normal` le nœud qu'on lui donne à dessiner,
@@ -701,8 +709,8 @@ source telle qu'elle était à l'appui : sur la lecture de la surface, les tuile
 écrites et qu'elle atteint sont reposées telles que l'annulation les a photographiées
 (`pressedOver`, `PixelPatches.before`), dans la même passe, après le sprite du lecteur. Décalée le
 long du trait et plus courte que lui, la source relisait les touches du trait lui-même, bords
-compris : un arc à chaque décalage. Le tampon, lui, garde sa règle (il recopie ce qu'il a posé). À
-l'appui, la boîte que l'anneau de la première touche lit à la source doit tenir entière sur la
+compris : un arc à chaque décalage — et le tampon les recopiait, le motif répété à chaque
+décalage. Aucune copie de la surface : l'annulation a déjà photographié ces tuiles. À l'appui, la boîte que l'anneau de la première touche lit à la source doit tenir entière sur la
 surface du calque visé, à travers sa place et ses groupes (`sourceFits`, dans `openStroke`) :
 au-delà, la lecture était tenue au bord — sa dernière rangée étalée sur la source, en rayures —, ou
 ne trouvait rien, et le trait corrigeait sans grain. Le trait est alors refusé (`sourceOff`), à la
@@ -1319,7 +1327,14 @@ lettres le long d'un tracé ; les contours d'un tracé, gardés par tableau de s
 classe du moteur qui lit la main pour la plume, la découpe et le texte sur tracé, et écrit par ses
 ports (`PathPort`, `SlicePort`, un même `entryPort` dans `vectorPorts.ts`) ; la superposition
 dessine le tracé actif, ses points et poignées, le segment que poserait le prochain clic, et les
-tranches nommées (`canvasOverlayChrome.ts`). Échap termine le sous-tracé en cours à son tour
+tranches nommées (`canvasOverlayChrome.ts`). La plume modifie ce que `penTarget` désigne : le
+tracé actif, ou sans lui le contour du calque de forme actif, porté sur la page (`outlineOf`,
+`outlineOnPage`) et écrit par `PathPort.outline` (`setShapeOutline`, qui le repose depuis le coin
+de sa boîte et fait porter le décalage à la place du calque : une forme simple devient une forme
+de tracé). Elle garde les points sélectionnés (`penPicked`, avec le nombre de points de chaque
+sous-tracé : un tracé changé sous eux par une annulation n'en a plus) ; Suppr les supprime
+(`deletionOf` dans `imageKeys.ts`, `image.removeAnchors`, `withoutAnchors`), ⌘ les déplace
+(`image.moveAnchors`, `movedAnchors`). Échap termine le sous-tracé en cours à son tour
 (`image.endSubpath`, `endPenPath`), après un filtre en attente et avant le recadrage et la
 désélection (`IN_TURN`). Un tracé devient une sélection (`pathSelection`, `selectionOps.ts` : un
 lasso exact pour une région sans trou, la grille des combinaisons sinon — le modèle de toutes les
@@ -1344,7 +1359,10 @@ et une image décodée après les pixels enregistrés du calque, à la réouvert
 dessus. Chaque image en attente d'une surface (`pendingPictures`) dit si elle porte la
 revendication de son calque : un aplatissement, le double d'un calque placé (`copyInto`, sa copie
 revendiquée comme l'original), la copie qu'un ⌘Z rend (`restoreSurfaces`, revendiquée comme la
-surface copiée) ; l'image n'est pas redessinée par-dessus. Le cadre du déplacement d'un calque
+surface copiée) ; l'image n'est pas redessinée par-dessus. Un double fait pendant que les pixels
+enregistrés de l'original se décodent encore (`decodingSnapshots`) — sa surface vide, mais déjà
+revendiquée — reçoit ces octets à décoder lui-même (`pendingSnapshots`) : sa copie restait vide
+pour de bon. Le cadre du déplacement d'un calque
 de pixels vient de ses pixels, `contents` n'en est que la mémoire : l'image placée y pose son
 rectangle jusqu'à la première écriture du calque, un texte ses mots après chaque dessin ; chaque
 écriture d'un calque, quel qu'il soit encore dans la pile (trait, remplissage, filtre, fusion
