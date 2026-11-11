@@ -108,6 +108,21 @@ describe('a file opened as a level document', () => {
     expect(levelDocumentState(A)?.level?.name).toBe(read.mock.lastCall?.[1])
   })
 
+  // Two saves at once: the first done, the second's own write is still no change from outside.
+  it('is not read again for its own write while another of its writes ended', async () => {
+    const { scenes, read } = counted()
+    await scenes.open('A')
+    let end = () => {}
+    const second = scenes.writing('A', () => new Promise<void>(resolve => (end = resolve)))
+
+    await scenes.writing('A', () => Promise.resolve())
+    await scenes.reread('A')
+    end()
+    await second
+
+    expect(read).toHaveBeenCalledOnce()
+  })
+
   // Saved meanwhile: the file holds the save, never the reading of the write before it.
   it('keeps what its own save wrote while its file was read again', async () => {
     const { scenes, read, closed } = counted()
