@@ -5,6 +5,7 @@ import type { MaterialDesc } from '@/model/level'
 import {
   MaterialAsset,
   propertiesOver,
+  type MaterialDomain,
   type MaterialFile,
   type ParameterValue,
 } from '@/model/materialAsset'
@@ -26,7 +27,12 @@ import {
   textureKey,
   type GraphFault,
 } from './materialGraph'
-import { fieldsShape, materialRecipe, type MaterialParameterValue } from './materialParams'
+import {
+  fieldsShape,
+  materialRecipe,
+  type MaterialMember,
+  type MaterialParameterValue,
+} from './materialParams'
 import { messageOf } from '@shared/guards'
 
 /**
@@ -207,9 +213,9 @@ const fileFault = (message: string): GraphFault => ({ node: null, output: null, 
 function domainRecipe(
   file: MaterialFile,
   given: Record<string, MaterialParameterValue>,
-  member: ReturnType<typeof materialRecipe>['member'],
+  member: MaterialMember,
 ): {
-  kind: ReturnType<typeof materialRecipe>['member'] | 'lightFunction' | 'postProcess' | 'volume'
+  kind: MaterialMember | Exclude<MaterialDomain, 'surface'>
   parameters: Record<string, MaterialParameterValue>
 } {
   const { properties, surface } = file
@@ -500,7 +506,7 @@ async function rebuild(wearer: Wearer, reread = true): Promise<void> {
   } catch (error) {
     if (asked !== wearer.asked) return
     const message = messageOf(error)
-    for (const listener of listeners) listener(wearer.path, [{ node: null, output: null, message }])
+    for (const listener of listeners) listener(wearer.path, [fileFault(message)])
     console.warn(`[trillion3d-editor] material ${wearer.path}: ${message}`)
     return
   }

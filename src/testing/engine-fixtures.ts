@@ -14,6 +14,7 @@ const BUNDLE = `${import.meta.url.slice(0, import.meta.url.lastIndexOf('/src/'))
 export const testEngine: Engine = await import(/* @vite-ignore */ BUNDLE)
 await loadEngine(BUNDLE)
 
-/** Whether a maker was called with nothing at all: an object made to try fields on or to read a
- *  default off (`madeAfresh`), never a build's, which always gives its parameters. */
+/** Whether a material's maker was called with nothing at all: one made to try fields on or to read
+ *  a default off (`madeAfresh`), never one a level or a material file builds, which is given its
+ *  parameters. */
 export const isTrial = (parameters: object | undefined): boolean => parameters === undefined

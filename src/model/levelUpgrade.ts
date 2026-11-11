@@ -1,8 +1,7 @@
-import { withoutKey } from '@shared/collections'
+import { fieldsWhere, withoutKey } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
 import { DEG } from '@shared/vec3'
 import { DEFAULT_PLAYER_MODE, type CharacterFields, type Vec3 } from './level'
-import { fieldsWhere } from '@shared/collections'
 import { isPartField, PART_TAKES, partTakes, withoutParts } from './pawnParts'
 import { quatOf, rotated } from './transforms'
 
