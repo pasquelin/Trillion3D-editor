@@ -161,7 +161,10 @@ export abstract class CanvasStateBinding {
   /** The disc a tip is drawn from (`tipFor`), softened by `softener` when the tip is soft. */
   protected readonly disc = new Graphics()
 
-  /** What `fill` paints with, traced again at each use: a mask's strips at every move of a drag. */
+  /**
+   * What `fill` paints with, and a moved mask's strips (`shiftMask`), traced again at each use: the
+   * strips at every move of a drag.
+   */
   protected readonly fillSheet = new Graphics()
 
   /**

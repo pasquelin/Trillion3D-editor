@@ -130,11 +130,11 @@ export abstract class CanvasStructure extends CanvasPicking {
   /**
    * The copies of `keepSurfaces`, kept with the step under way — none open, with the last one:
    * spared with what that step kept, never a step of its own, which would stop sparing it. What a
-   * step asked for and runs later — once its pixels land, the stage reconciled — keeps so
-   * (`shiftMask`): starting a step there, it let the newest step's copies go past the budget, a
-   * crop's, which its ⌘Z then could not pour back.
+   * step asked for runs in it (`maskShifter` holds one); what runs later — once its pixels land,
+   * the stage reconciled — joins the last step so (`afterPixels`): starting a step there, it let
+   * the newest step's copies go past the budget, a crop's, which its ⌘Z then could not pour back.
    */
-  protected keepInStep(
+  private keepInStep(
     layerIds: readonly string[] | null,
     owner: string,
     departing: readonly string[] = [],
@@ -164,11 +164,16 @@ export abstract class CanvasStructure extends CanvasPicking {
     return token
   }
 
-  /** The copy of surface `key` the history entry `owner` keeps, while it is held (`keepInStep`). */
-  protected keptBy(owner: string, key: string): Texture | null {
+  /**
+   * The copy of surface `key` the history entry `owner` keeps, while it is held — kept now, when it
+   * has none and `keepNow` (`keepInStep`).
+   */
+  protected keptBy(owner: string, key: string, keepNow: boolean): Texture | null {
     for (const kept of this.keeps.values())
       if (kept.owner === owner) return kept.copies.get(key)?.picture ?? null
-    return null
+    if (!keepNow) return null
+    const token = this.keepInStep([key], owner)
+    return token === null ? null : (this.keeps.get(token)?.copies.get(key)?.picture ?? null)
   }
 
   /** Whether the surfaces kept under `token` are still there to pour back (`restoreSurfaces`). */
@@ -296,6 +301,7 @@ export abstract class CanvasStructure extends CanvasPicking {
     for (const { picture } of kept.copies.values()) picture.destroy(true)
     for (const surface of kept.surfaces.values()) this.drop(surface)
     this.keeps.delete(token)
+    this.taking.delete(token)
   }
 
   /**

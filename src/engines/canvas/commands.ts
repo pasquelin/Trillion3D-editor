@@ -1,7 +1,6 @@
 import type { BlendMode } from '@shared/domain/canvasBlend'
 import { blendCutsFloat, styleCutsFloat } from './floatRules'
 import { commandId, fieldsId, replaceField, type Command } from '@/core/history'
-import { cachedOn } from '../core/cachedOn'
 import type { Point, Size } from '../core/geometry'
 import { readParams, type AdjustmentParams } from './adjustmentParams'
 import {
@@ -302,21 +301,24 @@ export function setLayerShape(
 export type MaskShift = { owner: string; from: Point; to: Point }
 
 /**
- * The engine's half of a shape laid from another corner under a linked mask, one per gesture: its
- * steps share `gesture`, and the one entry they merge into owns what the engine keeps for it. Each
- * shift runs on the engine brought to `state` first — the stack the step starts from, which a redo
- * or a jump reaches before the store hands it over.
+ * The engine's half of a shape laid from another corner under a linked mask, one per gesture
+ * (`maskShiftPort`): its steps share `gesture`, and the one entry they merge into owns what the
+ * engine keeps for it. `startedOn` is the stack the gesture's first step was applied to — where
+ * the entry found the mask, every offset counted from there, a redo's too. Each shift runs on the
+ * engine brought to `state` first — the stack the step starts from, which a redo or a jump reaches
+ * before the store hands it over.
  */
 export type MaskShiftPort = {
   gesture: string
+  startedOn: (state: CanvasState) => CanvasState
   shift: (state: CanvasState, layerId: string, move: MaskShift) => void
 }
 
-/**
- * The stack each gesture's first step was applied to: where its entry found the mask, every
- * offset it is laid at counted from there — the same for a redo, which lays it from that stack.
- */
-const FOUND = new WeakMap<MaskShiftPort, CanvasState>()
+/** A gesture's port (`MaskShiftPort`), the stack its first step is handed held for the rest. */
+export function maskShiftPort(gesture: string, shift: MaskShiftPort['shift']): MaskShiftPort {
+  let started: CanvasState | null = null
+  return { gesture, startedOn: state => (started ??= state), shift }
+}
 
 /**
  * A shape layer's outline set anchor by anchor, given in the document's pixels (`outlineOf` reads
@@ -338,7 +340,7 @@ export function setShapeOutline(
   const owner = mask ? commandId(laid.id, [mask.gesture]) : laid.id
   const followed = (state: CanvasState, next: CanvasState): CanvasState => {
     if (!mask) return next
-    const found = cachedOn(FOUND, mask, () => state)
+    const found = mask.startedOn(state)
     const from = maskOffsetOf(found, state, id)
     const to = maskOffsetOf(found, next, id)
     if (from && to && (from.x !== to.x || from.y !== to.y))

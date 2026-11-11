@@ -1359,7 +1359,7 @@ classe du moteur qui lit la main pour la plume, la découpe et le texte sur trac
 ports (`PathPort`, `SlicePort`, un même `entryPort` dans `vectorPorts.ts`) ; la superposition
 dessine le tracé actif, ses points et poignées, le segment que poserait le prochain clic, et les
 tranches nommées (`canvasOverlayChrome.ts`). La plume modifie ce que `penTargetOf` désigne — une
-seule règle, que les actions des points suivent aussi (`targetKey` les compare) : le
+seule règle, que les actions des points suivent aussi (`penShapeOf`, `targetKey` les compare) : le
 tracé actif, ou sans lui le contour du calque de forme actif, porté sur la page (`outlineOf`,
 `outlineOnPage`) et écrit par `PathPort.outline` (`setShapeOutline`, qui le repose depuis le coin
 de sa boîte, la même règle qu'une forme faite d'un tracé, `pathBox`, et fait porter le décalage à
@@ -1368,17 +1368,19 @@ cette même place, le coin ne recule que vers l'extérieur, d'un nombre entier d
 moteur décale les pixels du masque d'autant dans l'autre sens (`MaskShiftPort`, `maskShifter`,
 `CanvasMasks.shiftMask`), dans le même pas que le contour : chaque application et chaque retour
 le posent à l'écart dont la place a bougé depuis que le geste l'a trouvé (`maskOffsetOf`), depuis
-la copie que l'entrée en garde, prise au premier décalage (`keepInStep`, au nom de l'entrée ; un
-`gesture` par glissement, dont l'entrée fusionnée possède la copie) : l'annulation la repose telle
-quelle, pixels poussés au-delà du bord opposé compris, sans texture de plus par mouvement. Copie
-perdue au-delà du budget de la carte, le masque est décalé depuis là où il est, jamais gardé de
-nouveau une fois décalé ; l'historique ne peut le dire sans empêcher les pas d'un glissement de
-fusionner. Ce qu'on demande à un masque dont les pixels ne sont pas arrivés — son remplissage, son
-décalage — attend qu'ils arrivent et que la scène soit réconciliée, dans l'ordre demandé
-(`afterPixels`). La bande qui entre est blanche, comme naît un masque ; un coin rentré pousserait
-hors de la surface les pixels du masque sous la forme, et un coin fractionnaire les
-rééchantillonnerait tous. Elle garde les points sélectionnés (`penPicked`, avec le nombre de points
-de chaque sous-tracé : un tracé changé sous eux par une annulation n'en a plus) ; Suppr les supprime
+la copie que l'entrée en garde, prise au premier décalage (`keptBy`, au nom de l'entrée ; un
+`gesture` par glissement, dont l'entrée fusionnée possède la copie ; chaque décalage un pas du
+budget de la carte, que `maskShifter` ouvre) : l'annulation la repose telle quelle, pixels poussés
+au-delà du bord opposé compris, un rendu par mouvement et aucune texture de plus. Copie perdue
+au-delà du budget, le masque est décalé depuis là où il est, jamais gardé de nouveau une fois
+décalé ; l'historique ne peut le dire sans empêcher les pas d'un glissement de fusionner. Ce qu'on
+demande à un masque dont les pixels ne sont pas arrivés — son remplissage, son décalage, les
+mouvements d'un glissement n'en faisant qu'un — attend qu'ils arrivent et que la scène soit
+réconciliée, dans l'ordre demandé (`afterPixels`), et part avec le masque qui quitte la pile. La
+bande qui entre est blanche, comme naît un masque ; un coin rentré pousserait hors de la surface
+les pixels du masque sous la forme, et un coin fractionnaire les rééchantillonnerait tous. Elle
+garde les points sélectionnés (`penPicked`, avec le nombre de points de chaque sous-tracé : un
+tracé changé sous eux par une annulation n'en a plus) ; Suppr les supprime
 (`deletionOf` dans `imageKeys.ts`, `image.removeAnchors`, `withoutAnchors`), ⌘ les déplace
 (`image.moveAnchors`, `movedAnchors`). Échap termine le sous-tracé en cours à son tour
 (`image.endSubpath`, `endPenPath`), après un filtre en attente et avant le recadrage et la
