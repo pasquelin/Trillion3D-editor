@@ -11,7 +11,6 @@ import {
 } from '@/features/document/documentKinds'
 import { followOpenDocuments } from '@/features/shell/Document/documentFollow'
 import { gltfImages, heldImage } from '@/runtime/gltfImages'
-import { modelSourceFacts } from '@/features/character/modelSource'
 import { restoreOriginal, rewriteSource } from '@/features/character/sourceFile'
 import { followStoredPaths } from '@/project/storedPaths'
 import { addNotify } from '@/features/character/motionNotifies'
@@ -35,7 +34,8 @@ import { decoder, type FileSystem } from '@/vfs/types'
 import { IMAGE_ACTIONS } from './actions'
 import { fakeCanvasHost, picture } from './canvasHost-fixtures'
 import { holdCanvasHost } from './canvasHosts'
-import { exifSegment, withSegment } from './exif-fixtures'
+import { exifSegment, JPEG_HEAD, withSegment } from './exif-fixtures'
+import { modelPicturesIn, movePicture } from './imageFiles'
 import { asStored } from './pictureSize'
 import { LOSSY_QUALITY } from '@/helpers/pictureEncoding'
 
@@ -57,8 +57,6 @@ const JPEG_PATH = 'Models/Crate.glb#images/1.jpg'
 const KTX2_PATH = 'Models/Crate.glb#images/2.ktx2'
 
 const PNG = picture(2, 2, 10)
-/** A JPEG's head as far as its frame, 3 × 2: enough to be measured, not to be decoded. */
-const JPEG = Uint8Array.from([0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, 0, 2, 0, 3, 3, 1, 2, 3, 4])
 const KTX2 = Uint8Array.from([0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb, 13, 10, 26, 10])
 /** What the engine double hands back as the flatten, in whatever kind it is asked for. */
 const FLAT = picture(2, 2, 200)
@@ -71,7 +69,7 @@ const pad4 = (bytes: Uint8Array) => {
 }
 
 /** A `.glb` holding a PNG and a JPEG in its binary chunk, and a KTX2 in a data address. */
-function crate(png = PNG, jpeg = JPEG): Uint8Array {
+function crate(png = PNG, jpeg = JPEG_HEAD): Uint8Array {
   const first = pad4(png)
   const bin = new Uint8Array([...first, ...pad4(jpeg), 7, 7, 7, 7])
   const json = {
@@ -178,18 +176,19 @@ afterEach(() => {
 })
 
 describe('model.listImages', () => {
-  it('tells a picture beside a .gltf by its bytes when nothing names its kind, as the Details do', async () => {
+  it('tells a picture beside a .gltf by its bytes when nothing names its kind', async () => {
     const model = 'Imports/Chest.gltf'
     const text = JSON.stringify({ asset: { version: '2.0' }, images: [{ uri: 'maps/wood' }] })
     await fs.write(model, new TextEncoder().encode(text))
     await fs.write('Imports/maps/wood', PNG)
 
     const answer = await runAction('model.listImages', { model })
-    const details = await modelSourceFacts(await fs.read(model), model)
 
     const path = 'Imports/Chest.gltf#images/0.png'
-    expect(answer).toMatchObject({ ok: true, data: { images: [{ mime: 'image/png', path }] } })
-    expect(details?.images[0]).toMatchObject({ mime: 'image/png', path, refusal: null })
+    expect(answer).toMatchObject({
+      ok: true,
+      data: { images: [{ mime: 'image/png', path, refusal: null }] },
+    })
   })
 
   it('reads no size off a DDS header, which it does not know', async () => {
@@ -257,7 +256,7 @@ describe('model.listImages', () => {
 // and the model wore its texture a quarter round, its sides swapped.
 describe('a JPEG of a model its EXIF turns a quarter', () => {
   /** The crate's JPEG, 3 × 2 as stored, under orientation 6, as a phone writes it. */
-  const TURNED = withSegment(JPEG, exifSegment(6))
+  const TURNED = withSegment(JPEG_HEAD, exifSegment(6))
 
   beforeEach(() => fs.write(SOURCE, crate(PNG, TURNED)))
 
@@ -267,7 +266,7 @@ describe('a JPEG of a model its EXIF turns a quarter', () => {
     const entry = canvasEntryOf(JPEG_PATH)
     expect(entry?.state).toMatchObject({ width: 3, height: 2 })
     // What the tab's engine decodes: the browser turns it no more.
-    expect(entry?.pixels[0]?.data).toEqual(withSegment(JPEG, exifSegment(1)))
+    expect(entry?.pixels[0]?.data).toEqual(withSegment(JPEG_HEAD, exifSegment(1)))
   })
 
   it('is listed at the size it opens at', async () => {
@@ -366,7 +365,7 @@ describe("a model's image in the image editor", () => {
     })
     const [png, jpeg, ktx2] = imagesIn(await fs.read(SOURCE))
     expect(png).toEqual(FLAT)
-    expect(jpeg).toEqual(JPEG)
+    expect(jpeg).toEqual(JPEG_HEAD)
     expect(ktx2).toEqual(KTX2)
     expect(flattened).toEqual([undefined])
     expect(rebuilt).toHaveBeenCalledWith('Models/Crate')
@@ -654,6 +653,23 @@ describe("a model's image in the image editor", () => {
 
     expect(canvasEntryOf(PNG_PATH)).toBeNull()
     expect(DOCUMENT_KIND_SPECS.image.dirty?.is('Models/Box.glb#images/0.png')).toBe(true)
+  })
+
+  // Its folder renamed, the `.gltf` names the picture beside it where it went: a write there is
+  // the one that reads it again, and a save marks that one as its own.
+  it('follows the picture beside its .gltf when the model’s folder is renamed', async () => {
+    const model = 'Imports/Chest/Chest.gltf'
+    const text = JSON.stringify({ asset: { version: '2.0' }, images: [{ uri: 'maps/wood.png' }] })
+    await fs.write(model, new TextEncoder().encode(text))
+    await fs.write('Imports/Chest/maps/wood.png', PNG)
+    await opened(`${model}#images/0.png`)
+
+    movePicture(`${model}#images/0.png`, 'Imports/Trunk/Chest.gltf#images/0.png')
+
+    expect(modelPicturesIn('Imports/Trunk/maps/wood.png')).toEqual([
+      'Imports/Trunk/Chest.gltf#images/0.png',
+    ])
+    expect(modelPicturesIn('Imports/Chest/maps/wood.png')).toEqual([])
   })
 })
 

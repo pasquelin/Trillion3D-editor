@@ -6,7 +6,14 @@ import {
   mdiTrashCanOutline,
   mdiTune,
 } from '@mdi/js'
-import { useCallback, useMemo, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+} from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { CollectionBar } from '@/components/CollectionBar/CollectionBar'
@@ -24,10 +31,12 @@ import { allLayers, folded, folds, isGroup, layerById } from '@/engines/canvas/c
 import { hearKey } from '@/features/shell/shortcuts'
 import { LIST_ONLY, type CollectionState } from '@/helpers/collectionState'
 import { actedOn, applySelection } from '@/helpers/selection'
-import { useSearchFolds } from '@/helpers/treeExpansion'
+import { useSearchFolds, type TreeFolds } from '@/helpers/treeExpansion'
 import { HINT_RIGHT, TIP_BOTTOM } from '@/helpers/tooltip'
+import { useFoldOrder } from '@/hooks/useFoldOrder'
 import { usePointerMenu } from '@/hooks/usePointerMenu'
 import { samePart } from '@/stores/canvasViews'
+import { useTreeFolds } from '@/stores/treeFolds'
 import {
   ADJUSTMENT_ENTRIES,
   onPictureChange,
@@ -106,19 +115,31 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
       ),
     [state.layers],
   )
+  // The stack's folds change through the action an agent runs.
+  const ownFolds = useMemo<TreeFolds>(
+    () => ({
+      open: ids => {
+        for (const id of ids) act('image.foldLayer', { path, layerId: id, collapsed: false }, 'ui')
+      },
+      fold: id => act('image.foldLayer', { path, layerId: id, collapsed: true }, 'ui'),
+      all: open => act('image.foldLayer', { path, all: true, collapsed: !open }, 'ui'),
+    }),
+    [path],
+  )
   // The groups a search opens fold by hand in the view alone: the stack keeps its folds.
-  const { expandedIds, toggleOpened, reopen } = useSearchFolds(
+  const { expandedIds, toggle, open, setAll } = useSearchFolds(
     term,
     searched?.opened ?? null,
     unfolded,
+    ownFolds,
   )
-  const toggle = useCallback(
-    (id: string) => {
-      if (!toggleOpened(id))
-        act('image.foldLayer', { path, layerId: id, collapsed: unfolded.has(id) }, 'ui')
-    },
-    [path, toggleOpened, unfolded],
+  // The title row's Fold all reads and folds what the list draws, as the Outliner's does.
+  const anyExpanded = useMemo(
+    () => nodes.some(node => node.parentId !== null && expandedIds.has(node.parentId)),
+    [nodes, expandedIds],
   )
+  useEffect(() => useTreeFolds.getState().note('layers', anyExpanded), [anyExpanded])
+  useFoldOrder('layers', null, (_, wanted) => setAll(wanted))
   // A part picked is the one row selected: Details shows it, not its layer.
   const selectedIds = useMemo(() => {
     const row = pickedPart
@@ -146,10 +167,7 @@ function LayerTree({ path, state }: { path: string; state: PictureStack }) {
       'ui',
     )
     // Opened, or a layer dropped into a folded group vanishes from the list — a search's fold too.
-    if (parentId !== null) {
-      act('image.foldLayer', { path, layerId: parentId, collapsed: false }, 'ui')
-      reopen([parentId])
-    }
+    if (parentId !== null) open([parentId])
   }
 
   // ⌘A here picks every layer — the picture's own ⌘A, its marquee, stays the canvas's.
@@ -387,14 +405,11 @@ function StackActions({ path, state }: { path: string; state: PictureStack }) {
   }
   const operations = (close: () => void) =>
     renderMenuRows(stackMenuRows({ path, layerIds: picked, t }), close)
-  // Read off the stack, where folding lives: one group or adjustments open is something to fold,
-  // and none that folds at all greys the button. Once a stack: a drag rewrites it every frame.
-  const folding = useMemo(() => {
-    const foldable = allLayers(state.layers).filter(folds)
-    return { any: foldable.length > 0, unfolded: foldable.some(layer => !folded(layer)) }
-  }, [state.layers])
-  const foldAll = (collapsed: boolean) =>
-    act('image.foldLayer', { path, all: true, collapsed }, 'ui')
+  // What the list draws open says the button's word, the list folding or opening it all; none that
+  // folds in the stack greys it. Once a stack: a drag rewrites it every frame.
+  const expanded = useTreeFolds(folding => folding.layers.anyExpanded)
+  const ask = useTreeFolds(folding => folding.ask)
+  const foldsAny = useMemo(() => allLayers(state.layers).some(folds), [state.layers])
 
   return (
     <>
@@ -453,10 +468,10 @@ function StackActions({ path, state }: { path: string; state: PictureStack }) {
         rows={operations}
       />
       <TreeFoldButton
-        expanded={folding.unfolded}
-        onFold={() => foldAll(true)}
-        onUnfold={() => foldAll(false)}
-        refusal={folding.any ? undefined : refusalTip({ refusal: 'nothingFolds', layer: null })}
+        expanded={expanded}
+        onFold={() => ask('layers')}
+        onUnfold={() => ask('layers')}
+        refusal={foldsAny ? undefined : refusalTip({ refusal: 'nothingFolds', layer: null })}
       />
     </>
   )

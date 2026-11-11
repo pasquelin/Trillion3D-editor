@@ -2,6 +2,7 @@ import type { DockviewApi } from 'dockview-react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CloseChoice } from '../dialogStore'
 import { forgetCanvas } from '@/stores/canvases'
+import { SCENE } from '@/testing/documentsCentre-fixtures'
 import { paintedPicture } from '@/testing/picture-fixtures'
 import { emptyLevel } from '@/model/factory'
 import { editLevel, markLevelSaved, openLevel } from '@/stores/level'
@@ -51,7 +52,6 @@ vi.mock('@/stores/level', async importOriginal => ({
 vi.mock('@/features/play/play', () => ({ stopPlay: () => undefined }))
 
 const SCRIPT = 'Scripts/Spin.ts'
-const SCENE = 'Scenes/Main.scene.json'
 
 /** Asked by a person, nothing said beforehand: what the tab's cross does. */
 function closeAsPerson(id: string) {

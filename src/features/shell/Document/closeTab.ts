@@ -7,7 +7,7 @@ import {
   sayToPerson,
   type ActionSource,
 } from '@/core/actions/registry'
-import { DOCUMENT_KIND_SPECS } from '@/features/document/documentKinds'
+import { DOCUMENT_KIND_SPECS, holdsUnsavedWork } from '@/features/document/documentKinds'
 import { i18n } from '@/i18n/i18n'
 import { askCloseChoice, type CloseChoice } from '../dialogStore'
 import {
@@ -139,10 +139,6 @@ export function frontSave(): (() => void) | null {
 /** Don't save: the edits go, and the file is read again on its next opening. */
 export const discardDocument = (kind: DocumentKind, path: string): void =>
   DOCUMENT_KIND_SPECS[kind].discard?.(path)
-
-/** Whether a document holds work its file lacks, as its kind tells: what a close asks about. */
-export const holdsUnsavedWork = ({ kind, path }: HeldDocument): boolean =>
-  DOCUMENT_KIND_SPECS[kind].dirty?.is(path) === true
 
 /** What is done with a tab's unsaved work when it was said beforehand rather than asked. */
 export type SaidChoice = Exclude<CloseChoice, 'cancel'>

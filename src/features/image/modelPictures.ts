@@ -1,8 +1,7 @@
 import {
   besidePath,
   imageBytesOf,
-  imageFacts,
-  keptImage,
+  readImageFacts,
   type ImageFacts,
 } from '@/features/character/modelSource'
 import {
@@ -31,6 +30,8 @@ import {
 import { isGltfPath, openGltf, type GltfFile } from '@/runtime/gltfContainer'
 import { writeLog } from '@/stores/editor'
 import { projectFs } from '@/stores/project'
+import { ownBytes } from '@shared/bytes'
+import { asStored } from './pictureSize'
 
 /**
  * The images a glTF model carries, as the image editor opens and saves them
@@ -105,8 +106,7 @@ export async function listModelImages(model: string): Promise<ModelImageEntry[]>
   const file = await openedModel(model)
   return Promise.all(
     gltfImages(file).map(async image => {
-      const bytes = await imageBytesOf(model, file, image).catch(() => null)
-      const { mime, beside, path, refusal, size } = imageFacts(model, file, image, bytes)
+      const { bytes, mime, beside, path, refusal, size } = await readImageFacts(model, file, image)
       return {
         index: image.index,
         name: image.name,
@@ -153,8 +153,10 @@ function sameKind(model: string, index: number, now: string | null, mime: string
  * The image a document path names, as its model holds it now, with its name in the model and the
  * picture beside a `.gltf` that keeps it, when one does. Refused when the image is gone, cannot be
  * written back, or is no longer of the kind its path says: the path would write it in the wrong one.
- * Its pixels as stored (`keptImage`): the model maps them so by UV, and a JPEG turned by its EXIF
- * would be painted turned, then saved turned — no encoder writes the tag back — over its model.
+ * Its pixels as stored (`asStored`): the model maps them so by UV, and a JPEG turned by its EXIF
+ * would be painted turned, then saved turned — no encoder writes the tag back — over its model. On
+ * a buffer of their own (`ownBytes`): a view into the model's binary would keep it whole in memory
+ * for as long as the tab holds them.
  */
 export async function readModelPicture(
   path: string,
@@ -162,7 +164,7 @@ export async function readModelPicture(
   const { model, index, mime } = imageRef(path)
   const file = await openedModel(model)
   const image = gltfImage(file, index)
-  const bytes = keptImage(await imageBytesOf(model, file, image))
+  const bytes = ownBytes(asStored(await imageBytesOf(model, file, image)))
   sameKind(model, index, imageMime(image, bytes), mime)
   const { place } = image
   return {

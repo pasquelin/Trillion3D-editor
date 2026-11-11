@@ -313,19 +313,15 @@ export function markCanvasReady(generation: number): void {
 
 /**
  * The file now holds the picture as it stood at `mark`: dirty is measured from there. A save into
- * its model says what the model holds now (`model`); a save that made it a picture of its own, null;
- * left out, it stays.
+ * its model says what the model holds now (`model`); any other leaves a picture of its own — a
+ * model's image read reduced, saved beside, is one from then on.
  */
 export function markCanvasSaved(
   path: string,
   mark: Command<CanvasState> | null,
-  model?: ModelRead | null,
+  model: ModelRead | null = null,
 ): void {
-  patchEntry(path, entry => ({
-    ...entry,
-    savedMark: mark,
-    model: model === undefined ? entry.model : model,
-  }))
+  patchEntry(path, entry => ({ ...entry, savedMark: mark, model }))
 }
 
 /** Let go: the file is read again the next time it is opened. */
@@ -336,13 +332,18 @@ export function forgetCanvas(path: string): void {
 
 /**
  * What is held of `from` — stack, history, whether it is modified, the engine bound to its
- * generation, the name its reading gave its layer and what its model said of it — taken to `to`,
- * its file having moved.
+ * generation, the name its reading gave its layer — taken to `to`, its file having moved, with what
+ * its model says of it from there (`model`, as it was when left out).
  */
-export function moveCanvas(from: string, to: string): void {
-  const entry = get().entries[from]
-  if (!entry) return
+export function moveCanvas(
+  from: string,
+  to: string,
+  model?: (held: ModelRead | null) => ModelRead | null,
+): void {
+  const held = get().entries[from]
+  if (!held) return
   fieldGestures.delete(from)
+  const entry = model ? { ...held, model: model(held.model) } : held
   // One write: an entry missing for an instant is a picture let go, and its engine with it.
   useCanvases.setState(state => ({ entries: { ...withoutKey(state.entries, from), [to]: entry } }))
 }
