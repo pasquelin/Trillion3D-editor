@@ -1369,6 +1369,19 @@ ligne devient vivante d'elle-même le jour où le schéma porte ce nom.
 - **À ajouter au moteur** : un monde de test public, sans GPU, que `fields()` accepte ; l'éditeur
   écrira alors ses réglages par `fields().settings` et `fields().physics`.
 
+## Un constructeur prend ce que `fields()` refuse
+
+- **Constat** (moteur `0debe9036a`) : `light.spot({ outerConeAngle: -1 })`, `light.rectArea({
+  width: -1 })` ou `material.meshStandard({ side: 'nope', roughness: NaN })` sont faits sans un
+  mot, alors que `fields().set` refuse chacune de ces valeurs. Une lumière faite ainsi gardait la
+  valeur refusée, l'écriture par nom qui suit n'en disant que le refus.
+- **En attendant** : `runtime/build.ts` fait chaque lumière avec les valeurs du moteur, puis écrit
+  toutes les siennes par nom (`writeOverrides`) : une valeur refusée laisse celle du moteur. Un
+  matériau reste fait avec ses paramètres, dont la matière (`physics`, `density`) ne s'écrit qu'à
+  sa création ; ses valeurs viennent de fichiers déjà validés.
+- **À ajouter au moteur** : les constructeurs vérifient leurs options comme `fields().set`, avec
+  la même erreur.
+
 ## Image de fond et ciel généré
 
 - **Constat** : une image ou une vidéo de fond est une grande sphère vue de l’intérieur, non

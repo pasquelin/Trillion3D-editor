@@ -24,7 +24,11 @@ import { OutlinerActions } from '@/features/outliner/OutlinerActions'
 import { useEditorStore } from '@/stores/editor'
 import { MotionDetails } from '@/features/character/components/MotionDetails'
 import { SceneNotOpen } from '@/features/document/SceneDocumentTab'
-import type { SceneDocument, SceneOpening } from '@/features/document/sceneDocument'
+import {
+  useSceneOpening,
+  type SceneDocument,
+  type SceneOpening,
+} from '@/features/document/sceneDocument'
 import { modelScenes } from '@/features/model/modelScene'
 import { pawnScenes } from '@/features/pawn/pawnScene'
 import { GuiDetails } from './GuiDetails'
@@ -53,9 +57,8 @@ function useSceneWaiting(): SceneWaiting | null {
   const kind = parts?.kind
   const sceneKind = isSceneKind(kind) ? kind : null
   const path = parts?.path ?? null
-  // A hook runs on every render: with no scene's tab, a model's on no file.
-  const opening = SCENES[sceneKind ?? 'model'].useOpening(path ?? '')
-  return sceneKind && path !== null && opening !== 'open' ? { kind: sceneKind, opening } : null
+  const opening = useSceneOpening(sceneKind && path !== null ? SCENES[sceneKind].keyOf(path) : null)
+  return sceneKind && opening !== null && opening !== 'open' ? { kind: sceneKind, opening } : null
 }
 
 /**

@@ -180,13 +180,11 @@ async function attachMap(
   }
 }
 
-/** The engine light an actor stands for, made with its values together — no field checked against
- *  one not written yet —; they are written again by name with its engine fields (`writeOverrides`),
- *  so the checks of an edit say at its build what they refuse. */
+/** The engine light an actor stands for, made with the engine's defaults: its values are written
+ *  by name with its engine fields (`writeOverrides`), checked, since the engine's constructor takes
+ *  what its checks refuse (`docs/fr/ecarts-moteur.md`). */
 function lightOf(engine: Engine, actor: ActorOf<'light'>): Light {
-  const values = lightParameters(actor)
-  if (actor.light === 'hemisphere') return engine.light.hemisphere(values)
-  return engine.light[actor.light](values)
+  return actor.light === 'hemisphere' ? engine.light.hemisphere() : engine.light[actor.light]()
 }
 
 export type BuildOptions = {
