@@ -12,7 +12,6 @@ import {
   checkedParameters,
   fieldOf,
   writeObjectFields,
-  passValues,
   writePassFields,
 } from './objectFields'
 
@@ -237,7 +236,7 @@ describe('the lighting channels', () => {
 describe('the fields of an effect pass', () => {
   it('are its parameters alone: never its own state or its methods', () => {
     const bloom = testEngine.effect.bloom()
-    const refused = writePassFields(bloom, { intensity: 2, kind: 'depthOfField', changed: 1 })
+    const { refused } = writePassFields(bloom, { intensity: 2, kind: 'depthOfField', changed: 1 })
     expect(refused.map(reason => reason.slice(0, reason.indexOf(':')))).toEqual(['kind', 'changed'])
     expect(bloom.intensity).toBe(2)
     expect(bloom.kind).toBe('bloom')
@@ -247,12 +246,12 @@ describe('the fields of an effect pass', () => {
   // Not listed by name yet: written through its member, which takes the fields it names.
   it('writes a structured setting through its member', () => {
     const bloom = testEngine.effect.bloom()
-    expect(writePassFields(bloom, { convolution: { intensity: 2 } })).toEqual([])
+    expect(writePassFields(bloom, { convolution: { intensity: 2 } }).refused).toEqual([])
     expect(bloom.convolution.intensity).toBe(2)
-    expect(writePassFields(bloom, { matteBox: [] })).toHaveLength(1)
+    expect(writePassFields(bloom, { matteBox: [] }).refused).toHaveLength(1)
     const lens = testEngine.effect.depthOfField()
     // JSON has no holes: a null entry leaves its own as it is.
-    expect(writePassFields(lens, { matteBox: [null, { pitch: 5 }] })).toEqual([])
+    expect(writePassFields(lens, { matteBox: [null, { pitch: 5 }] }).refused).toEqual([])
     expect(lens.matteBox[1].pitch).toBe(5)
   })
 
@@ -270,13 +269,13 @@ describe('the fields of an effect pass', () => {
   ])('refuses a %s’s %s shaped as %j, and writes nothing of it', (kind, field, value) => {
     const pass = kind === 'bloom' ? testEngine.effect.bloom() : testEngine.effect.depthOfField()
     const before = JSON.stringify(Reflect.get(pass, field))
-    expect(writePassFields(pass, { [field]: value })).toHaveLength(1)
+    expect(writePassFields(pass, { [field]: value }).refused).toHaveLength(1)
     expect(JSON.stringify(Reflect.get(pass, field))).toBe(before)
   })
 
   it('says which entry of a list it refuses', () => {
     const bloom = testEngine.effect.bloom()
-    expect(writePassFields(bloom, { levels: [{}, { nothing: 1 }] })).toEqual([
+    expect(writePassFields(bloom, { levels: [{}, { nothing: 1 }] }).refused).toEqual([
       'levels: entry 1 has no nothing',
     ])
   })
@@ -298,15 +297,22 @@ describe('the fields of an effect pass', () => {
   it('refuses what the pass refuses, and writes nothing of it', () => {
     const bloom = testEngine.effect.bloom()
     const before = bloom.intensity
-    expect(writePassFields(bloom, { intensity: -1 })).toHaveLength(1)
+    expect(writePassFields(bloom, { intensity: -1 }).refused).toHaveLength(1)
     expect(bloom.intensity).toBe(before)
   })
 
-  it('gives back what it holds, a colour as its channels', () => {
+  // What a post gives back: the fields it wrote alone, as they were, a colour as its channels.
+  it('says what each field it wrote held before, none it refused or left', () => {
     const outline = testEngine.effect.outline()
-    expect(passValues(outline, { color: null, thickness: null, nothing: null })).toMatchObject({
-      thickness: outline.thickness,
+    const thickness = outline.thickness
+    const { before } = writePassFields(outline, {
+      color: [1, 0, 0],
+      thickness: thickness + 1,
+      nothing: 1,
+      width: null,
     })
-    expect(Array.isArray(passValues(outline, { color: null }).color)).toBe(true)
+    expect(Object.keys(before).sort()).toEqual(['color', 'thickness'])
+    expect(before.thickness).toBe(thickness)
+    expect(Array.isArray(before.color)).toBe(true)
   })
 })
