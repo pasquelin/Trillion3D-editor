@@ -1,12 +1,17 @@
 import { ColorMatrixFilter, Container, Graphics, Sprite, type Texture } from 'pixi.js'
 import type { Point } from '../core/geometry'
-import { layerById, WHITE } from './canvasState'
+import { layerById, type Rect, WHITE } from './canvasState'
 import { isMaskKey, maskKey, maskWearer } from './compositor'
 import type { LayerSurface, MaskFill } from './canvasEngineSupport1'
 import type { CanvasView } from './viewport'
 import { matrixOf } from './CanvasDocument'
 import { CanvasStructure } from './CanvasStructure'
 import { copyOf, pour } from './canvasEngineSupport2'
+import type { MaskShift } from './commands'
+import { TextureSpares } from './textureSpares'
+
+/** A move of a mask waiting for its pixels (`shiftMask`): by how much, for which entry. */
+type WaitingShift = Pick<MaskShift, 'by' | 'owner'>
 
 /**
  * The editor's addition to ADS's masks, which only took a selection: a mask filled as it is given
@@ -16,6 +21,15 @@ import { copyOf, pour } from './canvasEngineSupport2'
 export abstract class CanvasMasks extends CanvasStructure {
   /** The view of the active layer's mask alone, over the picture, while the view asks for it. */
   private maskAlone: Container | null = null
+
+  /** The token of the mask pixels each history entry kept before it first moved one (`shiftMask`). */
+  private readonly shiftKeeps = new Map<string, string>()
+
+  /** The moves asked of each mask, by its key, whose saved pixels are still on their way. */
+  private readonly waitingShifts = new Map<string, readonly WaitingShift[]>()
+
+  /** The texture a mask is moved into, and the one it left, swapped at each move (`shiftPixels`). */
+  private readonly shiftSpares = new TextureSpares()
 
   /**
    * Fills a layer's mask whole or with a region: the pixel half of giving a layer its mask, run
@@ -71,25 +85,114 @@ export abstract class CanvasMasks extends CanvasStructure {
   }
 
   /**
-   * Moves layer `layerId`'s mask by `by`, whole pixels of its surface, inside that surface: what
-   * keeps a linked mask where it lies on the page while its shape is laid from a corner further out
-   * (`setShapeOutline`), and back on the undo. What comes in past the surface's edge is white, as a
-   * mask is born — shown: the shape grown there shows as Photoshop's endless mask lets it; what
-   * goes out past the far edge, beyond the shape, is lost.
+   * Moves layer `layerId`'s mask by `by`, whole pixels of its surface, inside that surface, for the
+   * history entry `owner` — or, `undo`, gives it back as that entry kept it: what keeps a linked
+   * mask where it lies on the page while its shape is laid from a corner further out
+   * (`setShapeOutline`). What comes in past the surface's edge is white, as a mask is born — shown:
+   * the shape grown there shows as Photoshop's endless mask lets it. What goes out past the far
+   * edge is kept with the rest by the entry, the first time it moves the mask (`keepSurfaces`):
+   * its undo pours the mask back as it was, pixel for pixel, and its redo moves that again. Asked
+   * while the mask's saved pixels are still on their way, the move waits for them to land
+   * (`pixelsLanded`): moved now, it moved a blank mask, which they then covered.
    */
-  shiftMask(layerId: string, by: Point): void {
+  shiftMask(layerId: string, { by, owner, undo }: MaskShift): void {
+    if (by.x === 0 && by.y === 0) return
     const key = maskKey(layerId)
+    const waiting = this.waitingShifts.get(key) ?? []
+    if (undo) {
+      // Never done: the pixels it waits for have not landed, and there is nothing to give back.
+      const left = waiting.filter(shift => shift.owner !== owner)
+      if (left.length < waiting.length) return this.waitFor(key, left)
+      const token = this.shiftKeeps.get(owner)
+      this.shiftKeeps.delete(owner)
+      if (token !== undefined && this.restoreSurfaces(token)) return
+      // Nothing kept — no renderer — or let go past the card's budget: moved back, what went past
+      // the far edge coming back white.
+      return this.shiftPixels(key, by)
+    }
+    if (!this.surfaces.has(key) || this.incomingBytes.has(key)) {
+      // A drag's steps move it outwards only: one move by their sum is theirs.
+      const last = waiting.at(-1)
+      const merged = last?.owner === owner && {
+        owner,
+        by: { x: last.by.x + by.x, y: last.by.y + by.y },
+      }
+      return this.waitFor(
+        key,
+        merged ? [...waiting.slice(0, -1), merged] : [...waiting, { owner, by }],
+      )
+    }
+    this.shiftKept(key, { owner, by })
+  }
+
+  /** Lets go, besides, of the mask pixels kept for the entries `ids` (`shiftMask`). */
+  releaseSteps(ids: readonly string[]): void {
+    super.releaseSteps(ids)
+    for (const id of ids) this.shiftKeeps.delete(id)
+  }
+
+  dispose(): void {
+    this.waitingShifts.clear()
+    this.shiftKeeps.clear()
+    this.letGo.delete(this.dropShiftSpares)
+    this.shiftSpares.release()
+    super.dispose()
+  }
+
+  /** The moves asked of a mask whose pixels were on their way, done in order once they are in. */
+  protected pixelsLanded(key: string): void {
+    super.pixelsLanded(key)
+    const waiting = this.waitingShifts.get(key)
+    if (!waiting || !this.surfaces.has(key) || this.incomingBytes.has(key)) return
+    this.waitingShifts.delete(key)
+    for (const shift of waiting) this.shiftKept(key, shift)
+    this.render()
+  }
+
+  /** `shifts` as what waits for mask `key`'s pixels, none forgotten. */
+  private waitFor(key: string, shifts: readonly WaitingShift[]): void {
+    if (shifts.length > 0) this.waitingShifts.set(key, shifts)
+    else this.waitingShifts.delete(key)
+  }
+
+  /**
+   * Moves mask `key` by `by` for the entry `owner`, its pixels kept for that entry first — once:
+   * the steps of a drag merge into one entry, whose undo gives back the mask as the drag found it.
+   */
+  private shiftKept(key: string, { owner, by }: WaitingShift): void {
+    const kept = this.shiftKeeps.get(owner)
+    if (kept === undefined || !this.holdsSurfaces(kept)) {
+      const token = this.keepSurfaces([key], owner)
+      if (token !== null) this.shiftKeeps.set(owner, token)
+    }
+    this.shiftPixels(key, by)
+  }
+
+  /**
+   * Mask `key`'s pixels moved by `by` inside its surface, the strips that come in white. Through a
+   * spare texture, kept for the next move of the hand's drag and let go once the hand is: a texture
+   * a drag, not one a move.
+   */
+  private shiftPixels(key: string, by: Point): void {
     const mask = this.surfaces.get(key)
-    const renderer = this.app?.renderer
-    if (!renderer || !mask || (by.x === 0 && by.y === 0)) return
+    if (!mask) return
     const { width, height } = mask.texture
-    this.retexture(key, mask, { width, height }, carried => carried.position.set(by.x, by.y))
-    const strips = new Graphics()
-    if (by.x !== 0) strips.rect(by.x > 0 ? 0 : width + by.x, 0, Math.abs(by.x), height)
-    if (by.y !== 0) strips.rect(0, by.y > 0 ? 0 : height + by.y, width, Math.abs(by.y))
-    strips.fill({ color: WHITE })
-    renderer.render({ container: strips, target: mask.texture, clear: false })
-    strips.destroy()
+    const carry = (carried: Sprite) => carried.position.set(by.x, by.y)
+    this.retexture(key, mask, { width, height }, carry, this.shiftSpares)
+    const strips: Rect[] = []
+    if (by.x !== 0)
+      strips.push({ x: by.x > 0 ? 0 : width + by.x, y: 0, width: Math.abs(by.x), height })
+    if (by.y !== 0)
+      strips.push({ x: 0, y: by.y > 0 ? 0 : height + by.y, width, height: Math.abs(by.y) })
+    this.fill(mask, WHITE, strips)
+    if (this.gesture.kind === 'none') this.shiftSpares.release()
+    else this.letGo.add(this.dropShiftSpares)
+  }
+
+  /** Lets go of the shift's spare once the hand's drag is over: told as a gesture closes. */
+  private readonly dropShiftSpares = (): void => {
+    this.letGo.delete(this.dropShiftSpares)
+    this.shiftSpares.release()
   }
 
   setView(view: CanvasView): void {
