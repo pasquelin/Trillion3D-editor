@@ -298,6 +298,7 @@
     "noneRemote": "Tidak ada apa pun di pustaka jarak jauh ini. Buat sesuatu untuk memulai.",
     "type": "Jenis",
     "typeHint": "Hanya menampilkan aset dari satu jenis: gambar, video, suara, model 3D, atau langit",
+    "searchHint": "Mencari kata-kata ini dalam prompt dan deskripsi apa yang dibuat atau diunggah akun di cloud.",
     "details": "Detail baris",
     "sourceName": {
       "mine": "Pustaka saya"

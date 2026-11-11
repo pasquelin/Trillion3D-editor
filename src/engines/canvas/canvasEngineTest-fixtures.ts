@@ -242,7 +242,7 @@ async function mounted(
         outline: (layerId, subpaths: readonly Subpath[]) => {
           vectors.push(`outline:${layerId}`)
           // Its linked mask moved as the document's port moves it (`maskShifter`).
-          if (shiftMask?.gesture !== drags) shiftMask = maskShiftPort(drags, harness.engine)
+          if (shiftMask?.gesture !== drags) shiftMask = maskPortTo(harness.engine, drags)
           laid(setShapeOutline(layerId, subpaths, shiftMask).apply(held))
         },
         beginDrag: () => {
@@ -361,7 +361,13 @@ function heldDecodes(size: Size = { width: 200, height: 100 }) {
  * gesture, aimed at `engine` itself.
  */
 const maskPortTo = (engine: Harness['engine'], gesture = 1): MaskShiftPort =>
-  maskShiftPort(gesture, engine)
+  maskShiftPort(gesture, {
+    shiftMask: (...move) => {
+      engine.shiftMask(...move)
+      return true
+    },
+    holdsMask: (...asked) => engine.holdsMask(...asked),
+  })
 
 /** A layer's picture as the page decodes it (`decode`), recorded. */
 function decodedPicture(source: string): Promise<ImageBitmap> {

@@ -1,6 +1,10 @@
 {
   "material": {
     "loading": "Opening the material…",
+    "paletteNeeds": {
+      "material": "Bring a material or a material function to the front: the Palette shows the nodes its graph can hold.",
+      "instance": "A material instance has no graph: it takes its parent material’s, which you open to add nodes."
+    },
     "loadFailed": "This material could not be read: the MaterialX file is missing or unreadable.",
     "invalid": "This material does not follow the format: nothing is saved until it does.",
     "writeFailed": "This material could not be written to disk.",

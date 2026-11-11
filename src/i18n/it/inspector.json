@@ -49,6 +49,9 @@
     "unfoldCategoriesHint": "Riapre in una volta sola tutte le categorie",
     "foldBranchesHint": "Chiude in una volta sola i gruppi e gli attori che ne contengono altri, per vedere solo la parte alta della scena",
     "unfoldBranchesHint": "Riapre in una volta sola i gruppi e gli attori che ne contengono altri",
+    "nothingFoldsFolders": "Niente da chiudere: nessuna cartella dell’albero ne contiene altre.",
+    "nothingFoldsCategories": "Niente da chiudere: l’elenco non mostra alcuna categoria.",
+    "nothingFoldsBranches": "Niente da chiudere: si chiudono solo un gruppo e un attore che ne contiene altri.",
     "fields": {
       "width": "Larghezza (m)",
       "height": "Altezza (m)",

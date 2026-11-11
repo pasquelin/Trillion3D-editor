@@ -298,6 +298,7 @@
     "noneRemote": "Không có gì trong thư viện từ xa này. Tạo thứ gì đó để bắt đầu.",
     "type": "Loại",
     "typeHint": "Chỉ hiển thị asset thuộc một loại: hình ảnh, video, âm thanh, mô hình 3D hoặc bầu trời",
+    "searchHint": "Tìm các từ này trong câu lệnh và mô tả những gì tài khoản đã tạo hoặc tải lên trên đám mây.",
     "details": "Chi tiết dòng",
     "sourceName": {
       "mine": "Thư viện của tôi"

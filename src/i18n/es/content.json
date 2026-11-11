@@ -298,6 +298,7 @@
     "noneRemote": "No hay nada en esta biblioteca remota. Genera algo para empezar.",
     "type": "Tipo",
     "typeHint": "Muestra solo los assets de un tipo: imágenes, vídeos, sonidos, modelos 3D o cielos",
+    "searchHint": "Busca estas palabras en las indicaciones y descripciones de lo que la cuenta generó o subió a la nube.",
     "details": "Detalle de la fila",
     "sourceName": {
       "mine": "Mi biblioteca"

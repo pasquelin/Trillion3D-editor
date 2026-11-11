@@ -6,7 +6,7 @@ import { i18n } from '@/i18n/i18n'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import type { Actor } from '@/model/level'
 import { openLevel, selectActors } from '@/stores/level'
-import { useTreeFolds } from '@/stores/treeFolds'
+import { treesShow, useTreeFolds } from '@/stores/treeFolds'
 import { Outliner } from './Outliner'
 import { DEFAULT_OUTLINER_VIEW, useOutlinerView } from './outlinerView'
 
@@ -85,11 +85,11 @@ describe('the Outliner’s search', () => {
   it('tells the fold button a branch it opened is open', () => {
     render(<Outliner />)
     act(() => useTreeFolds.getState().ask('scene'))
-    expect(useTreeFolds.getState().scene.anyExpanded).toBe(false)
+    expect(treesShow(useTreeFolds.getState(), 'scene')).toBe('folded')
 
     search('crat')
 
-    expect(useTreeFolds.getState().scene.anyExpanded).toBe(true)
+    expect(treesShow(useTreeFolds.getState(), 'scene')).toBe('open')
   })
 
   it('opens a branch it opened and was folded, to show the actor picked', () => {

@@ -298,6 +298,7 @@
     "noneRemote": "Rien dans cette bibliothèque distante. Générez quelque chose pour commencer.",
     "type": "Type",
     "typeHint": "Ne montre que les assets d’un type : images, vidéos, sons, modèles 3D ou ciels",
+    "searchHint": "Cherche ces mots dans les invites et les descriptions de ce que le compte a généré ou importé sur le cloud.",
     "details": "Détail de la ligne",
     "sourceName": {
       "mine": "Ma bibliothèque"

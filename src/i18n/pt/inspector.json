@@ -49,6 +49,9 @@
     "unfoldCategoriesHint": "Reabre de uma vez todas as categorias",
     "foldBranchesHint": "Recolhe de uma vez os grupos e os atores que contêm outros, para ver só o topo da cena",
     "unfoldBranchesHint": "Reabre de uma vez os grupos e os atores que contêm outros",
+    "nothingFoldsFolders": "Nada para recolher: nenhuma pasta da árvore contém outras.",
+    "nothingFoldsCategories": "Nada para recolher: a lista não mostra nenhuma categoria.",
+    "nothingFoldsBranches": "Nada para recolher: só recolhem um grupo e um ator que contenha outros.",
     "fields": {
       "width": "Largura (m)",
       "height": "Altura (m)",

@@ -1,6 +1,10 @@
 {
   "material": {
     "loading": "Apertura del materiale…",
+    "paletteNeeds": {
+      "material": "Porta in primo piano un materiale o una funzione di materiale: la Palette mostra i nodi che il suo grafo può contenere.",
+      "instance": "Un’istanza di materiale non ha grafo: usa quello del materiale padre, che si apre per aggiungere nodi."
+    },
     "loadFailed": "Non è stato possibile leggere questo materiale: il file MaterialX è assente o illeggibile.",
     "invalid": "Questo materiale non rispetta il formato: non viene salvato nulla finché non lo rispetta.",
     "writeFailed": "Non è stato possibile scrivere questo materiale sul disco.",

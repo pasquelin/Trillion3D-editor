@@ -49,6 +49,9 @@
     "unfoldCategoriesHint": "Rouvre d’un coup toutes les catégories",
     "foldBranchesHint": "Replie d’un coup les groupes et les acteurs qui en portent d’autres, pour ne voir que le haut de la scène",
     "unfoldBranchesHint": "Rouvre d’un coup les groupes et les acteurs qui en portent d’autres",
+    "nothingFoldsFolders": "Rien à replier : aucun dossier de l’arbre n’en contient d’autres.",
+    "nothingFoldsCategories": "Rien à replier : la liste ne montre aucune catégorie.",
+    "nothingFoldsBranches": "Rien à replier : seuls un groupe et un acteur qui en porte d’autres se replient.",
     "fields": {
       "width": "Largeur (m)",
       "height": "Hauteur (m)",

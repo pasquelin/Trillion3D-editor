@@ -49,6 +49,9 @@
     "unfoldCategoriesHint": "Tüm kategorileri bir kerede yeniden açar",
     "foldBranchesHint": "Başka öğeler taşıyan grupları ve aktörleri bir kerede kapatır, sahnenin yalnızca üst kısmını görmek için",
     "unfoldBranchesHint": "Başka öğeler taşıyan grupları ve aktörleri bir kerede yeniden açar",
+    "nothingFoldsFolders": "Daraltılacak bir şey yok: ağaçtaki hiçbir klasör başka klasör içermiyor.",
+    "nothingFoldsCategories": "Daraltılacak bir şey yok: listede hiçbir kategori gösterilmiyor.",
+    "nothingFoldsBranches": "Daraltılacak bir şey yok: yalnızca başka öğe taşıyan bir grup ve aktör daraltılır.",
     "fields": {
       "width": "Genişlik (m)",
       "height": "Yükseklik (m)",
