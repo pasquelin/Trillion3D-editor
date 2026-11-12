@@ -5246,13 +5246,13 @@
             "planeHalfCone": "Salınım 2 (°)",
             "twistMin": "Min. burulma (°)",
             "twistMax": "Maks. burulma (°)",
-            "normalCentre": "Koni merkezi 2 (rad)",
-            "planeCentre": "Koni merkezi 1 (rad)",
+            "normalCentre": "Koni merkezi 2 (°)",
+            "planeCentre": "Koni merkezi 1 (°)",
             "soft": "Yumuşak sınır",
             "softFields": {
               "damping": "Sönümleme",
               "frequency": "Frekans (Hz)",
-              "margin": "Marj (rad)"
+              "margin": "Marj (°)"
             }
           }
         },
@@ -5283,7 +5283,7 @@
           "linear": "Doğrusal sönüm",
           "angular": "Açısal sönüm",
           "tumble": "Takla sönümü",
-          "tumbleAbove": "Takla eşiği (rad/s)"
+          "tumbleAbove": "Takla eşiği (°/s)"
         },
         "shot": {
           "arms": "Vurulunca kollar",
@@ -5306,11 +5306,12 @@
         "tuning": {
           "body": "Gövde",
           "bodyFields": {
-            "reaction": "Tepki süresi (s)"
+            "reaction": "Tepki süresi (s)",
+            "ease": "Geçiş süresi (s)"
           },
           "balance": "Denge",
           "balanceFields": {
-            "hipSpeed": "Kalça hızı (rad/s)",
+            "hipSpeed": "Kalça hızı (°/s)",
             "legReach": "Bacak uzanması",
             "hipSide": "Yana eğilme",
             "hipBack": "Geriye eğilme"
@@ -5323,83 +5324,241 @@
           },
           "overWall": "Duvarın üstünden geçmek",
           "overWallFields": {
-            "bend": "Gövde bükülmesi (rad)",
-            "low": "En düşük üst kenar (bacaklar)",
-            "push": "Taşıma",
             "reach": "Duvara erişim (bacaklar)",
-            "spin": "En büyük dönüş hızı (rad/s)",
+            "low": "En düşük üst kenar (bacaklar)",
+            "bend": "Gövde bükülmesi (°)",
+            "spin": "En büyük dönüş hızı (°/s)",
+            "push": "Taşıma",
             "time": "En uzun deneme (s)"
           },
           "windmill": "Kol değirmeni",
           "windmillFields": {
-            "fast": "En hızlı (rad/s)",
             "gain": "Kazanç",
-            "phase": "Kollar arası gecikme (rad)",
+            "slow": "En yavaş (°/s)",
+            "fast": "En hızlı (°/s)",
             "reach": "El erişimi (kollar)",
-            "slow": "En yavaş (rad/s)",
-            "spread": "Daire yayılması (rad)"
+            "phase": "Kollar arası gecikme (°)",
+            "spread": "Daire yayılması (°)"
           },
           "look": "Bakış",
           "lookFields": {
-            "behind": "Arkada tutulan yan (rad)",
-            "most": "En büyük dönüş (rad)",
+            "most": "En büyük dönüş (°)",
+            "speed": "Hız (°/s)",
             "neck": "Boyun payı",
             "pitch": "Yukarı aşağı eğilme",
-            "speed": "Hız (rad/s)"
+            "behind": "Arkada tutulan yan (°)"
           },
           "aim": "Nişan alma",
           "aimFields": {
             "reach": "Kol erişimi (kollar)",
-            "rise": "İvmelenme süresi (s)",
+            "speed": "Hız (°/s)",
             "shouldered": "Dayanakla erişim (kollar)",
-            "speed": "Hız (rad/s)"
+            "rise": "İvmelenme süresi (s)"
           },
           "grab": "Kavrama",
           "grabFields": {
-            "apart": "Ellerin açıklığı (kollar)",
-            "hang": "Asılma gücü",
+            "reach": "Erişim (kollar)",
             "near": "Tutunma mesafesi (kollar)",
-            "reach": "Erişim (kollar)"
+            "apart": "Ellerin açıklığı (kollar)",
+            "hang": "Asılma gücü"
           },
           "shot": "Atış",
           "shotFields": {
-            "gutsBend": "Karın atışında bükülme (rad)",
-            "gutsTime": "Karın atışında süre (s)",
-            "holdWound": "Kolların süresi (s)",
-            "kneelFold": "Dizlerin katlanma süresi (s)",
-            "kneelSit": "Uyluklar geride (rad)",
-            "kneelStoop": "Gövde eğikliği (rad)",
-            "kneelTime": "Dizlerde kalma süresi (s)",
-            "kneesAfter": "Dizlere çökmeden önce gecikme (s)",
-            "lookWound": "Yaraya bakış süresi (s)",
-            "snapAngle": "İrkilme açısı (rad)",
+            "snapAngle": "İrkilme açısı (°)",
             "snapTime": "İrkilmenin zirvesi (s)",
             "spinGain": "Dönme kazancı",
-            "spinMost": "En büyük dönüş hızı (rad/s)",
+            "spinMost": "En büyük dönüş hızı (°/s)",
             "spinTime": "Dönme süresi (s)",
-            "turnBack": "Yön geri dönüşü (rad/s)"
+            "gutsBend": "Karın atışında bükülme (°)",
+            "gutsTime": "Karın atışında süre (s)",
+            "kneesAfter": "Dizlere çökmeden önce gecikme (s)",
+            "kneelFold": "Dizlerin katlanma süresi (s)",
+            "kneelTime": "Dizlerde kalma süresi (s)",
+            "kneelSit": "Uyluklar geride (°)",
+            "kneelStoop": "Gövde eğikliği (°)",
+            "holdWound": "Kolların süresi (s)",
+            "lookWound": "Yaraya bakış süresi (s)",
+            "turnBack": "Yön geri dönüşü (°/s)"
           },
           "getUp": "Kalkmak",
           "getUpFields": {
-            "blend": "Kalkış geçişi (s)",
-            "wait": "Yerde bekleme (s)"
+            "wait": "Yerde bekleme (s)",
+            "blend": "Kalkış geçişi (s)"
           },
           "writhe": "Yerde çırpınmak",
           "writheFields": {
-            "angle": "Genlik (rad)",
-            "period": "Periyot (s)",
             "time": "Süre (s)",
+            "angle": "Genlik (°)",
+            "period": "Periyot (s)",
             "tone": "Gerginlik"
           },
           "stagger": "Darbeleri karşılamak",
           "staggerFields": {
+            "time": "Süre (s)",
             "speed": "Tam etki hızı (bacaklar/s)",
-            "struck": "Vuruş eşiği",
-            "time": "Süre (s)"
+            "struck": "Vuruş eşiği"
           },
           "fall": "Düşme",
           "fallFields": {
-            "landStill": "Yere inişte duruş (bacaklar/s)"
+            "landStill": "Yere inişte duruş (bacaklar/s)",
+            "land": "İniş yüksekliği (bacaklar)"
+          },
+          "muscle": "Kaslar",
+          "muscleFields": {
+            "frequency": "Frekans (Hz)",
+            "damping": "Sönümleme"
+          },
+          "step": "Adım",
+          "stepFields": {
+            "reach": "Adım uzunluğu",
+            "time": "Adımlar arası gecikme",
+            "shortest": "En kısa adım (s)",
+            "longest": "En uzun adım (s)",
+            "lift": "Ayak kaldırma",
+            "most": "En çok adım"
+          },
+          "lean": "Eğilme",
+          "leanFields": {
+            "reach": "Erişim (bacaklar)",
+            "bend": "Kalça bükülmesi (°)",
+            "force": "İtme",
+            "period": "Periyot (s)",
+            "into": "İtişe yaslanma (bacaklar)"
+          },
+          "crouch": "Çömelme",
+          "crouchFields": {
+            "depth": "Derinlik (bacaklar)",
+            "fold": "Gövde bükülmesi (°)"
+          },
+          "curl": "Kıvrılma",
+          "curlFields": {
+            "spine": "Omurga (°)",
+            "neck": "Boyun (°)",
+            "hips": "Kalçalar (°)",
+            "knees": "Dizler (°)",
+            "tone": "Gerginlik"
+          },
+          "pedal": "Pedal çevirme",
+          "pedalFields": {
+            "rate": "Hız (°/s)",
+            "hip": "Kalçalar (°)",
+            "knee": "Dizler (°)",
+            "tone": "Gerginlik"
+          },
+          "circle": "Kollarla daire çizme",
+          "circleFields": {
+            "rate": "Hız (°/s)",
+            "reach": "El erişimi (kollar)",
+            "spread": "Daire yayılması (°)",
+            "phase": "Kollar arası gecikme (°)"
+          },
+          "shiver": "Titreme",
+          "shiverFields": {
+            "angle": "Genlik (°)",
+            "rate": "Hız (°/s)",
+            "tone": "Gerginlik"
+          },
+          "spasm": "Kasılma",
+          "spasmFields": {
+            "angle": "Genlik (°)",
+            "rate": "Hız (°/s)",
+            "tone": "Gerginlik",
+            "arch": "Sırt kavisi (°)"
+          },
+          "flail": "Çırpınma",
+          "flailFields": {
+            "beat": "Vuruş aralığı (s)",
+            "tone": "Gerginlik",
+            "run": "Sendeleyen itme",
+            "roll": "Gövde dönüşü (°/s)"
+          },
+          "sway": "Sallanma",
+          "swayFields": {
+            "reach": "Genlik (bacaklar)",
+            "period": "Periyot (s)",
+            "droop": "Çökme (°)",
+            "slack": "Gevşeme",
+            "slow": "Yavaşlama"
+          },
+          "flinch": "İrkilme",
+          "flinchFields": {
+            "time": "Süre (s)",
+            "bend": "Gövde bükülmesi (°)",
+            "duck": "Kalça düşüşü (bacaklar)"
+          },
+          "dodge": "Savuşturma",
+          "dodgeFields": {
+            "time": "Süre (s)",
+            "speed": "Hız (bacak/s)",
+            "push": "İtme süresi (s)",
+            "bend": "Gövde bükülmesi (°)",
+            "duck": "Kalça düşüşü (bacaklar)"
+          },
+          "pull": "Çekme",
+          "pullFields": {
+            "force": "Güç",
+            "time": "Süre (s)",
+            "give": "Esneme",
+            "lift": "Varsayılan kaldırma (boy)"
+          },
+          "blast": "Patlama",
+          "blastFields": {
+            "reach": "Yarı itme mesafesi (boy)",
+            "lift": "Kaldırma",
+            "stun": "Sersemleme (s)"
+          },
+          "stream": "Akım",
+          "streamFields": {
+            "density": "Yoğunluk (kg/m³)"
+          },
+          "weightless": "Ağırlıksızlık",
+          "weightlessFields": {
+            "tone": "Gerginlik",
+            "arms": "Kollar (°)",
+            "knees": "Dizler (°)"
+          },
+          "recoil": "Geri tepme",
+          "recoilFields": {
+            "give": "Esneme",
+            "climb": "Yükselme",
+            "time": "Süre (s)"
+          },
+          "health": "Can",
+          "healthFields": {
+            "floor": "En düşük güç",
+            "slow": "Yavaşlama",
+            "sag": "Çökme (bacaklar)"
+          },
+          "avoid": "Kaçınma",
+          "avoidFields": {
+            "margin": "Marj (kollar)"
+          },
+          "injured": "Yaralı",
+          "injuredFields": {
+            "weak": "Güç kaybı",
+            "lean": "Yana yaslanma (bacaklar)"
+          },
+          "fatigue": "Yorgunluk",
+          "fatigueFields": {
+            "weak": "Güç kaybı",
+            "sag": "Çökme (bacaklar)",
+            "stoop": "Kambur sırt (°)"
+          },
+          "water": "Su",
+          "waterFields": {
+            "density": "Yoğunluk (kg/m³)"
+          },
+          "strike": "Vurma",
+          "strikeFields": {
+            "time": "Süre (s)",
+            "tone": "Gerginlik",
+            "lean": "Yaslanma (bacaklar)"
+          },
+          "fracture": "Kırılma",
+          "fractureFields": {
+            "strength": "Eklem sağlamlığı (MPa)",
+            "give": "Esneme (°)",
+            "time": "Darbe süresi (s)"
           }
         },
         "measures": {
@@ -5429,6 +5588,9 @@
         },
         "budget": {
           "ragdolls": "Aynı anda ragdoll sayısı"
+        },
+        "acts": {
+          "name": "Eylem"
         }
       },
       "cameraPost": {
@@ -6755,13 +6917,13 @@
           "planeHalfCone": "Burulma ekseninin diğer yöne, iki eksene de dik olarak ne kadar eğilebileceği, derece cinsinden.",
           "twistMin": "Burulma ekseni etrafında izin verilen en küçük burulma, derece cinsinden.",
           "twistMax": "Burulma ekseni etrafında izin verilen en büyük burulma, derece cinsinden; hiçbir zaman minimumun altında olmaz.",
-          "normalCentre": "Salınım konisinin, diğer eksen etrafında radyan cinsinden döndürülmüş orta noktası; düzlem merkezinden önce uygulanır. Eklem dinlenme duruşu etrafında bükülmediğinde koniyi kaydırır.",
-          "planeCentre": "Düzlem ekseni etrafında radyan cinsinden döndürülmüş salınım konisinin orta noktası. Bir yönde 140° bükülen diz, orta noktası bükülmenin 70° içinde olan 70° açılı bir koni demektir.",
+          "normalCentre": "Salınım konisinin, diğer eksen etrafında derece cinsinden döndürülmüş orta noktası; düzlem merkezinden önce uygulanır. Eklem dinlenme duruşu etrafında bükülmediğinde koniyi kaydırır.",
+          "planeCentre": "Düzlem ekseni etrafında derece cinsinden döndürülmüş salınım konisinin orta noktası. Bir yönde 140° bükülen diz, orta noktası bükülmenin 70° içinde olan 70° açılı bir koni demektir.",
           "soft": "Sınırlara yakın bir yay: uzuv oraya varırken çarpmak yerine yavaşlar. Sınırlar sert kalır; bu ayar olmadan yalnızca sınırlar uzvu durdurur.",
           "softFields": {
             "damping": "Yayın sönümlemesi. Yüksek olduğunda uzuv sınırına daha yumuşak oturur; çok düşükse zıplar.",
             "frequency": "Yayın sertliği, hertz cinsinden. Yüksek oldukça uzvu o kadar ani frenler.",
-            "margin": "Yayın başladığı, bir sınırdan önceki mesafe, radyan cinsinden. Büyük oldukça frenleme o kadar erken başlar."
+            "margin": "Yayın başladığı, bir sınırdan önceki mesafe, derece cinsinden. Büyük oldukça frenleme o kadar erken başlar."
           }
         }
       },
@@ -6792,7 +6954,7 @@
         "linear": "Her parçanın saniyede kaybettiği hızın payı. Yüksek oldukça gövde havada ve yerde daha çabuk yavaşlar, kalın bir sıvı içindeymiş gibi.",
         "angular": "Her parçanın saniyede kaybettiği dönüşün payı. Yüksek oldukça uzuvlar kendi etrafında daha çabuk dönmeyi bırakır.",
         "tumble": "Eşiğin üstünde, tüm gövdenin merkezi etrafındaki dönüşünün saniyede kaybettiği pay: takla, tekerlek çevirme. 0 gövdenin serbestçe takla atmasına izin verir.",
-        "tumbleAbove": "Takla sönümünün devreye girdiği dönüş hızı, radyan cinsinden saniyede. Bunun altında gövde bu şekilde yavaşlatılmadan döner."
+        "tumbleAbove": "Takla sönümünün devreye girdiği dönüş hızı, derece cinsinden saniyede. Bunun altında gövde bu şekilde yavaşlatılmadan döner."
       },
       "shot": {
         "arms": "Bir atıştan sonra kolların ne yaptığı: yaraya bastırılmış, düşüşü yumuşatmak için uzatılmış, değirmen gibi dönen, nişanda tutulan ya da animasyon. Silah ya da tutunma tutan el onu tutmayı sürdürür.",
@@ -6815,11 +6977,12 @@
       "tuning": {
         "body": "Gövdenin davranışını boyutuna uyduran değerler.",
         "bodyFields": {
-          "reaction": "Gövdeye olan şeyle ilk kasıtlı tepkisi arasındaki gecikme: kendini toparlamak için bir adım, kolları başa, bir elle yaraya, başın dönmesi. İnsan 0,15 ile 0,25 s arasında tepki verir; yüksek oldukça karakter geç tepki verir."
+          "reaction": "Gövdeye olan şeyle ilk kasıtlı tepkisi arasındaki gecikme: kendini toparlamak için bir adım, kolları başa, bir elle yaraya, başın dönmesi. İnsan 0,15 ile 0,25 s arasında tepki verir; yüksek oldukça karakter geç tepki verir.",
+          "ease": "Bir eylemin devreye girmesi ve bırakıldığında sönmesi için geçen süre: bir eğilme, bir çömelme, bir kıvrılma yumuşakça girer, asla fırlatılmaz; varsayılan 0,25 s. Yüksek oldukça eylemler daha yavaş başlar ve durur."
         },
         "balance": "Dengeyi gövdeye uyduran değerler.",
         "balanceFields": {
-          "hipSpeed": "Ağırlığı ayakların üstünde tutmak için kalçaların gövdeyi en hızlı büktüğü hız. Yüksek oldukça gövde o kadar çabuk toparlanır.",
+          "hipSpeed": "Kalçaların, ağırlığı ayakların üzerinde tutmak için gövdeyi büktüğü en yüksek hız; varsayılan 172 °/s (bir insanın gövdesi kendini toparlarken 115 ile 230 °/s arasında sallanır). Yüksek oldukça gövde o kadar çabuk toparlanır.",
           "legReach": "Destek bacağın topuğunu, bacak uzunluğunun payı olarak, ne kadar uzattığı. 1’e yakın olduğunda bacak neredeyse düzdür; daha düşükte diz daha bükülü kalır.",
           "hipSide": "Kalçaların gövdeyi yana ne kadar büktüğü, öne eğilmenin payı olarak. Yüksek oldukça gövde kendini toparlamak için yana o kadar çok sallanır.",
           "hipBack": "Kalçaların gövdeyi geriye ne kadar büktüğü, öne eğilmenin payı olarak. Yüksek oldukça gövde kendini toparlamak için geriye o kadar çok yaslanır."
@@ -6832,83 +6995,241 @@
         },
         "overWall": "Gövdenin bir duvarın üstünden geçmesini ayarlayan değerler.",
         "overWallFields": {
-          "bend": "Gövdenin duvarın üst kısmı üzerinde ne kadar büküldüğü. Yüksek oldukça gövde ona o kadar sarkar.",
-          "low": "Gövdenin geçtiği, ayakların üstündeki en alçak duvar üstü: bundan alçaksa basılır ya da üzerine takılınır. Bacak uzunlukları cinsinden.",
-          "push": "Düşüşü boyunca gövdeyi taşıyan şey, ağırlığının payı olarak. Yüksek oldukça öbür tarafa o kadar uzağa atılır.",
           "reach": "Düşüş boyunca, kalçanın ne kadar önünde bir duvarla karşılaşılacağı, bacak uzunlukları cinsinden.",
+          "low": "Gövdenin geçtiği, ayakların üstündeki en alçak duvar üstü: bundan alçaksa basılır ya da üzerine takılınır. Bacak uzunlukları cinsinden.",
+          "bend": "Gövdenin duvarın üst kısmı üzerinde ne kadar büküldüğü. Yüksek oldukça gövde ona o kadar sarkar.",
           "spin": "Gövdenin duvar üstü etrafında döndürüldüğü en yüksek hız.",
+          "push": "Düşüşü boyunca gövdeyi taşıyan şey, ağırlığının payı olarak. Yüksek oldukça öbür tarafa o kadar uzağa atılır.",
           "time": "Gövdenin duvarı aşmaya çalıştığı en uzun süre."
         },
         "windmill": "Değirmen hareketini gövdeye uyduran değerler.",
         "windmillFields": {
-          "fast": "Kolların değirmen gibi döndüğü en hızlı hız; bir insan saniyede 1 ile 2,2 tur atar.",
-          "gain": "Gövdenin her saniyede bir radyan döndüğünde kolların ne kadar hızlandığı. Yüksek oldukça gövde dönünce kollar o kadar çılgınlaşır.",
-          "phase": "Değirmen sırasında bir kolun diğerinin ne kadar gerisinde koştuğu. 0 ikisini birlikte döndürür.",
+          "gain": "Kolların, gövdenin her dönüş hızı birimi başına ne kadar hızlı döndüğü: 2 olduğunda, en yavaş ve en hızlı oranlar arasında tutularak, gövdenin dönüşünün iki katı hızla dönerler. Yüksek oldukça gövde savrulurken kollar o kadar çılgınca döner.",
+          "slow": "Kolların değirmen gibi en yavaş döndüğü hız; varsayılan 360 °/s, saniyede bir tur (bir insan saniyede 1 ile 2,2 tur atar).",
+          "fast": "Kolların değirmen gibi en hızlı döndüğü hız; varsayılan 800 °/s, saniyede 2,2 tur, bir insanın aralığının üst sınırı.",
           "reach": "Ellerin çemberlerini nişanladığı, omuzdan ne kadar uzakta, kol uzunlukları cinsinden. Hızlı döndürülünce kollar tam uzunluklarına kadar açılır.",
-          "slow": "Kolların değirmen gibi döndüğü en yavaş hız; bir insan saniyede 1 ile 2,2 tur atar.",
+          "phase": "Değirmen sırasında bir kolun diğerinin ne kadar gerisinde koştuğu. 0 ikisini birlikte döndürür.",
           "spread": "Her çemberin gövdenin yanından ne kadar dışarı açıldığı."
         },
         "look": "Bakışı gövdeye uyduran değerler.",
         "lookFields": {
-          "behind": "Hedef gövdenin tam arkasındayken, başın döndüğü tarafı ne kadar yakın tutar: hedef başın arkasından geçerken baş öbür yöne dönmez.",
-          "most": "Başın, canlandırılmış dönüşünden en uzağa ne kadar döndüğü.",
+          "most": "Başın, canlandırılmış dönüşünden en uzak ne kadar döndüğü, derece cinsinden; varsayılan 69°.",
+          "speed": "Başın en hızlı döndüğü hız; bir insanın başı yaklaşık 290 ile 460 °/s yapar.",
           "neck": "Gövdede boyun varsa, dönüşün boyunun aldığı pay; kalanı baş alır.",
           "pitch": "Baş, en büyük dönüşün payı olarak ne kadar kalkar ya da eğilir. Yüksek oldukça yukarıdaki ya da aşağıdaki hedefi o kadar takip eder.",
-          "speed": "Başın en hızlı döndüğü hız; bir insanın başı 5 ile 8 rad/s yapar."
+          "behind": "Hedef gövdenin tam arkasındayken, başın döndüğü tarafı ne kadar yakın tutar: hedef başın arkasından geçerken baş öbür yöne dönmez."
         },
         "aim": "Nişan almayı gövdeye uyduran değerler.",
         "aimFields": {
           "reach": "Nişan alınırken el gövdeden ne kadar uzakta tutulur, kol uzunlukları cinsinden. 1’e yakın olduğunda kol neredeyse düzdür.",
-          "rise": "Kolun tarama hızına ulaşması ve ondan yavaşlaması için geçen süre: nişan alan kol hızlanır, sonra yumuşakça yavaşlar.",
+          "speed": "Kolun hedefine doğru tarama yaptığı en hızlı hız.",
           "shouldered": "Öbür el, nişan aldığı şeyi desteklerken el gövdeden ne kadar uzakta tutulur, kol uzunlukları cinsinden.",
-          "speed": "Kolun hedefine doğru tarama yaptığı en hızlı hız."
+          "rise": "Kolun tarama hızına ulaşması ve ondan yavaşlaması için geçen süre: nişan alan kol hızlanır, sonra yumuşakça yavaşlar."
         },
         "grab": "Tutmayı gövdeye uyduran değerler.",
         "grabFields": {
-          "apart": "Her biri yarısını tutan iki el arasındaki aralık, aynı noktayı tutarken, kol uzunlukları cinsinden.",
-          "hang": "Tam çekişte kavrayan kolların kası, sayfadaki değerin katı olarak: gövdeyi kaldıran odur. Yüksek oldukça kendini o kadar çok kaldırır.",
+          "reach": "Bir elin noktasına ne kadar uzanacağı, kol uzunlukları cinsinden.",
           "near": "El ucunun tutunmak için noktaya ne kadar yakın gelmesi gerektiği, kol uzunlukları cinsinden.",
-          "reach": "Bir elin noktasına ne kadar uzanacağı, kol uzunlukları cinsinden."
+          "apart": "Her biri yarısını tutan iki el arasındaki aralık, aynı noktayı tutarken, kol uzunlukları cinsinden.",
+          "hang": "Tam çekişte kavrayan kolların kas gücü, ragdoll’un kas gücünün katı olarak: gövdeyi kaldıran odur. Yükseldikçe gövde kendini o kadar çok kaldırır."
         },
         "shot": "Vücudun atışa verdiği tepkileri ayarlayan değerler.",
         "shotFields": {
-          "gutsBend": "Karın atışından sonra gövdenin ne kadar ikiye katlandığı.",
-          "gutsTime": "Karın atışından sonra gövdenin ikiye katlı kalma süresi.",
-          "holdWound": "Kolların atışa ne kadar süre tepki verdiği (yaraya bir el, ikisi açık, değirmen), gövde tepkisinden itibaren: beşte bir saniyede girerler ve son üç onda çıkarlar.",
-          "kneelFold": "Dizlerin bükülmesi için geçen süre.",
-          "kneelSit": "Dizler üstündeyken uyluklar dik duruştan ne kadar geriye eğilir: 0 dik diz çöker, daha fazlası vücudu topuklarına doğru geriye oturtur.",
-          "kneelStoop": "Diz çökmüşken gövdenin ne kadar öne eğildiği.",
-          "kneelTime": "Tam diz çökmede vücudun dizleri üzerinde ne kadar kaldığı.",
-          "kneesAfter": "Vücudun dizlerinin üstüne çökmeden önce ne kadar süre ayakta kaldığı; dengesi kaybedilirse daha erken.",
-          "lookWound": "Baş, merminin geldiği yöne dönmeden önce ne kadar süre yarada kalır.",
           "snapAngle": "Tam irkilmenin doruğunda vurulan eklemin ne kadar geri savrulduğu; yaklaşık on derece. Kalçaya kadar her eklem öbür yönde daha az savrulur.",
           "snapTime": "İrkilmenin merminin ardından ne zaman doruğa ulaştığı; yaklaşık beş kat sonra sönmüş olur.",
           "spinGain": "Mermi dönüşünün, gövde ekseni etrafındaki kısmının, yerdeki bir ayak aracılığıyla bütün gövdeye verilen payı: tam dönüşte yarısı.",
           "spinMost": "Gövdenin bu şekilde döndürüldüğü en yüksek hız.",
           "spinTime": "Dönüşün verildiği süre.",
+          "gutsBend": "Karın atışından sonra gövdenin ne kadar ikiye katlandığı.",
+          "gutsTime": "Karın atışından sonra gövdenin ikiye katlı kalma süresi.",
+          "kneesAfter": "Vücudun dizlerinin üstüne çökmeden önce ne kadar süre ayakta kaldığı; dengesi kaybedilirse daha erken.",
+          "kneelFold": "Dizlerin bükülmesi için geçen süre.",
+          "kneelTime": "Tam diz çökmede vücudun dizleri üzerinde ne kadar kaldığı.",
+          "kneelSit": "Dizler üstündeyken uyluklar dik duruştan ne kadar geriye eğilir: 0 dik diz çöker, daha fazlası vücudu topuklarına doğru geriye oturtur.",
+          "kneelStoop": "Diz çökmüşken gövdenin ne kadar öne eğildiği.",
+          "holdWound": "Kolların atışa ne kadar süre tepki verdiği (yaraya bir el, ikisi açık, değirmen), gövde tepkisinden itibaren: beşte bir saniyede girerler ve son üç onda çıkarlar.",
+          "lookWound": "Baş, merminin geldiği yöne dönmeden önce ne kadar süre yarada kalır.",
           "turnBack": "Ayaktayken, dönüşü verilmişken, duruşun animasyonun yönüne geri döndüğü en yüksek hız; yerinde dönen bir insan gibi."
         },
         "getUp": "Kalkmayı vücuda uyduran değerler.",
         "getUpFields": {
-          "blend": "Çizilen duruşun, vücudun kalktığı animasyona karışması için geçen süre.",
-          "wait": "Kalkmadan önce yerde dinlenme süresi; kalkış ayarına göre kısalır: 1’de hiç beklenmez."
+          "wait": "Kalkmadan önce yerde dinlenme süresi; kalkış ayarına göre kısalır: 1’de hiç beklenmez.",
+          "blend": "Çizilen duruşun, vücudun kalktığı animasyona karışması için geçen süre."
         },
         "writhe": "Yerde kıvranmayı vücuda uyduran değerler.",
         "writheFields": {
+          "time": "Tam ayarda bu zayıf hareketin ne kadar sürdüğü; vücut gevşemeden önce sönerek.",
           "angle": "Kıvranmanın başında her eklemin, vücudun yattığı duruş etrafında ne kadar sallandığı.",
           "period": "En yavaş eklemin sallanma süresi; diğer eklemler iki kata kadar hızlı sallanır.",
-          "time": "Tam ayarda bu zayıf hareketin ne kadar sürdüğü; vücut gevşemeden önce sönerek.",
-          "tone": "Tam kıvranmada kasın gücü, sayfadaki değerin payı olarak; hareketle birlikte söner."
+          "tone": "Tam kıvranmada kasın gücü, ragdoll’un kas gücünün payı olarak; hareketle birlikte söner."
         },
         "stagger": "Darbelere tepkiyi vücuda uyduran değerler.",
         "staggerFields": {
+          "time": "Vurulan parçanın kendini toparlaması için geçen süre; çökmesi sönerek.",
           "speed": "Bir darbenin vurulan parçaya verdiği hız; bu hızda parça ve ondan sarkan parçalar tamamen çöker, saniyede bacak uzunluğu cinsinden. Düşük oldukça vücut o kadar kolay çöker.",
-          "struck": "Hareket eden bir gövdenin vurduğu parçaya bu hızdan vermesi gereken pay, darbe sayılması için; bunun altında kalırsa bu bir sıyırma, bir sandığa basan bir ayaktır. Düşük oldukça o kadar hafif bir sıyırma sayılır.",
-          "time": "Vurulan parçanın kendini toparlaması için geçen süre; çökmesi sönerek."
+          "struck": "Hareket eden bir gövdenin vurduğu parçaya bu hızdan vermesi gereken pay, darbe sayılması için; bunun altında kalırsa bu bir sıyırma, bir sandığa basan bir ayaktır. Düşük oldukça o kadar hafif bir sıyırma sayılır."
         },
         "fall": "Düşmeyi vücuda uyduran değerler.",
         "fallFields": {
-          "landStill": "Ayaklarının dışında (bir duvarın, bir korkuluğun, bir araba kaputunun üstünde), kütle merkezinin ne kadar yavaş hareket etmesi gerektiği; hızlanmadan, çeyrek saniye boyunca, düşüş bitsin diye, nerede durursa dursun. Saniyede bacak uzunluğu cinsinden."
+          "landStill": "Ayaklarının dışında (bir duvarın, bir korkuluğun, bir araba kaputunun üstünde), kütle merkezinin ne kadar yavaş hareket etmesi gerektiği; hızlanmadan, çeyrek saniye boyunca, düşüş bitsin diye, nerede durursa dursun. Saniyede bacak uzunluğu cinsinden.",
+          "land": "Ayaklarının üzerine indiği en yüksek düşme, bacak uzunluğu cinsinden; varsayılan 0,5 (yetişkin için yaklaşık 0,45 m). Yerden ayrıkken, hiçbir ayak bu yükseklikteki bir düşmenin sürdüğü süreden daha uzun süre yere değmediğinde denge kaybedilir: bir basamak, bir kaldırım, atlanmış alçak bir duvar karşılanır, bacaklar çöker. Bu düşmenin karşılanabileceğinden hızlı fırlatılırsa, zıplama geçer geçmez denge kaybedilir, tıpkı 0 değerinde olduğu gibi."
+        },
+        "muscle": "Kasları gövdeye uyduran değerler.",
+        "muscleFields": {
+          "frequency": "Kasların sertliği, hertz cinsinden; varsayılan 4 Hz. Yüksek oldukça gövde animasyonlu duruşa o kadar çabuk ve sıkı döner.",
+          "damping": "Kasların sönümlemesi; varsayılan 1. Yüksek oldukça gövde duruşa o kadar yumuşak döner; çok düşükse salınır."
+        },
+        "step": "Kendini toparlama adımını gövdeye uyduran değerler.",
+        "stepFields": {
+          "reach": "Bir adımın ağırlığı yakalamak için ne kadar gittiği, bacak uzunluğunun payı olarak; varsayılan 0,8. Yüksek oldukça adım o kadar büyük olur.",
+          "time": "Bir adımın süresi, gövdenin sarkaç düşüş süresinin katları olarak (√(merkezinin yüksekliği ÷ yerçekimi), yetişkin için yaklaşık 0,3 s); varsayılan 0,9. Sonuç en kısa ve en uzun adım arasında tutulur.",
+          "shortest": "Sarkaç düşüş süresi ne verirse versin, bir adımın tutulabileceği en kısa süre, saniye cinsinden; varsayılan 0,2 s.",
+          "longest": "Sarkaç düşüş süresi ne verirse versin, bir adımın tutulabileceği en uzun süre, saniye cinsinden; varsayılan 0,45 s.",
+          "lift": "Adım atarken ayağın ne kadar kalktığı, bacak uzunluğunun payı olarak; varsayılan 0,08.",
+          "most": "Düşmeden önce gövdenin art arda attığı kendini toparlama adımı sayısı; varsayılan 4. 0 olduğunda hiçbir şey yakalanmaz."
+        },
+        "lean": "Eğilmeyi gövdeye uyduran değerler.",
+        "leanFields": {
+          "reach": "Ağırlığın ayakların ne kadar ilerisine geçebileceği, bacak uzunluğu cinsinden; varsayılan 0,12. Yüksek oldukça gövde düşmeden o kadar çok eğilir.",
+          "bend": "Kalçaların gövdeyi nişan alınan yöne doğru ne kadar eğdiği, derece cinsinden; varsayılan 14°.",
+          "force": "Zorlanmış bir eğilmede gövdeyi iten şey, gövdenin ağırlığının payı olarak; varsayılan 0,06. Ayak bileklerinin ve kalçaların tutabildiğinin ötesinde, gövde o yöne bir adım atar.",
+          "period": "Gövdenin kendi seçtiği bir eğilmenin, başkasını seçmeden önce ne kadar korunduğu, saniye cinsinden; varsayılan 1,5 s. Yüksek oldukça yan değiştirmesi o kadar yavaş olur.",
+          "into": "En fazla, ağırlık sürekli itene (bir kuvvet, bir akıntı) bacak uzunlukları cinsinden ne kadar yaslanır; varsayılan 0,3 (yetişkin için yaklaşık 0,28 m). Bunun ötesinde itiş ağır basar ve gövde bir adım atar."
+        },
+        "crouch": "Çömelmeyi gövdeye uyduran değerler.",
+        "crouchFields": {
+          "depth": "Kalçanın ne kadar indiği, bacak uzunluğu cinsinden; varsayılan 0,3. Yüksek oldukça gövde o kadar alçak çömelir.",
+          "fold": "Çömelirken gövdenin öne ne kadar eğildiği, derece cinsinden; varsayılan 20°."
+        },
+        "curl": "Kıvrılmayı gövdeye uyduran değerler.",
+        "curlFields": {
+          "spine": "Gövde kıvrılınca sırtın ne kadar yuvarlandığı, derece cinsinden; varsayılan 52°.",
+          "neck": "Gövde kıvrılınca boynun başı ne kadar aşağı indirdiği, derece cinsinden; varsayılan 29°.",
+          "hips": "Gövde kıvrılınca kalçaların ne kadar büküldüğü, derece cinsinden; varsayılan 109°. Yüksek oldukça uyluklar karnına o kadar yaklaşır.",
+          "knees": "Gövde kıvrılınca dizlerin ne kadar büküldüğü, derece cinsinden; varsayılan 126°.",
+          "tone": "Kıvrılmış pozu tutan kasların gücü, ragdoll’un kas gücünün katı olarak; varsayılan 1,5. Yükseldikçe gövde kendisine yapılana daha çok direnir."
+        },
+        "pedal": "Pedal çevirmeyi gövdeye uyduran değerler.",
+        "pedalFields": {
+          "rate": "Pedal çevirme hızı, derece cinsinden saniyede; varsayılan yaklaşık 460 °/s, saniyede bir tur ve çeyrek.",
+          "hip": "Her pedal vuruşunda kalçaların ne kadar büküldüğü, derece cinsinden; varsayılan 52°.",
+          "knee": "Her pedal vuruşunda dizlerin ne kadar büküldüğü, derece cinsinden; varsayılan 74°.",
+          "tone": "Pedal çevirirken bacak kaslarının gücü, ragdoll’un kas gücünün katı olarak; varsayılan 1,5."
+        },
+        "circle": "Kolların daire çizişini gövdeye uyduran değerler.",
+        "circleFields": {
+          "rate": "Kolların ne kadar hızlı döndüğü, derece cinsinden saniyede; varsayılan yaklaşık 520 °/s, saniyede bir buçuk tur.",
+          "reach": "Ellerin çemberlerini omuzdan ne kadar uzakta çizdiği, kol uzunlukları cinsinden; varsayılan 0,85. Yüksek oldukça çemberler o kadar büyük olur.",
+          "spread": "Her çemberin gövdenin yanına doğru ne kadar açıldığı, derece cinsinden; varsayılan 20°. Yüksek oldukça kollar o kadar geniş açılır.",
+          "phase": "Çemberler sırasında bir kolun diğerinin ne kadar gerisinde koştuğu, derece cinsinden; varsayılan 180°, biri yukarıdayken öteki aşağıda. 0 ikisini birlikte döndürür."
+        },
+        "shiver": "Titremeyi gövdeye uyduran değerler.",
+        "shiverFields": {
+          "angle": "Her eklemin ne kadar titrediği, derece cinsinden; varsayılan yaklaşık 5°. Yüksek oldukça titreme o kadar belli olur.",
+          "rate": "Titremenin hızı, derece cinsinden saniyede; varsayılan yaklaşık 3.440 °/s, saniyede neredeyse on tur.",
+          "tone": "Titreme sırasında kasların gücü, ragdoll’un kas gücünün katı olarak; varsayılan 3."
+        },
+        "spasm": "Kasılmayı gövdeye uyduran değerler.",
+        "spasmFields": {
+          "angle": "Her eklemin ne kadar kasıldığı, derece cinsinden; varsayılan 20°. Yüksek oldukça kasılma o kadar şiddetli olur.",
+          "rate": "Sarsıntıların hızı, derece cinsinden saniyede; varsayılan yaklaşık 5.160 °/s, saniyede neredeyse on beş tur.",
+          "tone": "Kramp sırasında kasların gücü, ragdoll’un kas gücünün katı olarak; varsayılan 3.",
+          "arch": "Kasılma sırasında sırtın ne kadar kavis yaptığı, derece cinsinden; varsayılan 17°."
+        },
+        "flail": "Çırpınmayı gövdeye uyduran değerler.",
+        "flailFields": {
+          "beat": "Çırpınan uzuvların iki sarsıntısı arasındaki süre, saniye cinsinden; varsayılan 0,22 s. Düşük oldukça daha hızlı çırpınırlar.",
+          "tone": "Gövde çırpınırken kasların gücü, ragdoll’un kas gücünün katı olarak; varsayılan 2,5. Yükseldikçe hareketler daha sert olur.",
+          "run": "Çırpınırken gövdeyi ayakları üzerinde sürükleyen şey, ağırlığının payı olarak, 0 ile 1 arasında; varsayılan 0,1.",
+          "roll": "Gövdenin çırpınırken kendi etrafında ne kadar hızla yuvarlandığı, derece cinsinden saniyede; varsayılan yaklaşık 230 °/s."
+        },
+        "sway": "Sallanmayı gövdeye uyduran değerler.",
+        "swayFields": {
+          "reach": "Ağırlığın bir yandan öteki yana ne kadar kaydığı, bacak uzunluğu cinsinden; varsayılan 0,07.",
+          "period": "Bir tam sallanmanın süresi, saniye cinsinden; varsayılan 2,6 s. Yüksek oldukça yavaşlar.",
+          "droop": "Gövde sallanırken başın ne kadar sarktığı, derece cinsinden; varsayılan 26°.",
+          "slack": "Sallanma sırasında kasların gücünden bıraktıkları pay, 0 ile 1 arasında; varsayılan 0,6. Yüksek oldukça gövde o kadar gevşek olur.",
+          "slow": "Sersemlemişken gövdenin kaç kat daha yavaş tepki verdiği; varsayılan 2, iki kat daha yavaş. 1 olduğunda hiçbir şey değişmez."
+        },
+        "flinch": "İrkilmeyi gövdeye uyduran değerler.",
+        "flinchFields": {
+          "time": "İrkilmenin, gövde gevşemeden önce ne kadar sürdüğü, saniye cinsinden; varsayılan 0,7 s.",
+          "bend": "Gövdenin irkilmede ne kadar büküldüğü, derece cinsinden; varsayılan 17°.",
+          "duck": "İrkilmede kalçanın ne kadar alçaldığı, bacak uzunlukları cinsinden; varsayılan 0,08."
+        },
+        "dodge": "Savuşturmayı gövdeye uyduran değerler.",
+        "dodgeFields": {
+          "time": "Tüm savuşturmanın, gövdenin doğrulmadan önce ne kadar sürdüğü, saniye cinsinden; varsayılan 0,7 s.",
+          "speed": "Gövdenin ne kadar hızla yana kaydığı, bacak uzunluğu cinsinden saniyede; varsayılan 1,1. Yüksek oldukça savuşturma o kadar çevik olur.",
+          "push": "Savuşturmanın başında gövdenin kendini yana ittiği süre, saniye cinsinden; varsayılan 0,18 s.",
+          "bend": "Savuşturmak için gövdenin ne kadar büküldüğü, derece cinsinden; varsayılan 26°. Yüksek oldukça savuşturma o kadar geniş olur.",
+          "duck": "Savuşturma sırasında kalçanın ne kadar alçaldığı, bacak uzunlukları cinsinden; varsayılan 0,15."
+        },
+        "pull": "Çekmeyi gövdeye uyduran değerler.",
+        "pullFields": {
+          "force": "Parça üzerindeki en büyük çekme, gövdenin ağırlığının payı olarak; varsayılan 1,6. Yüksek oldukça gövde o kadar sert çekilir.",
+          "time": "Bir çekişin ne kadar sürdüğü, saniye cinsinden; varsayılan 0,25 s.",
+          "give": "Çekilen uzvun ne kadar teslim olduğu, 0 ile 1 arasında: kasları direnmek yerine uzamaya bırakır; varsayılan 0,7.",
+          "lift": "Bir kaldırmanın, kendisine ne nokta ne de yön verilmediğinde parçasını ne kadar yükselttiği, vücut boyu cinsinden; varsayılan 0,25."
+        },
+        "blast": "Bir patlamanın itmesini gövdeye uyduran değerler.",
+        "blastFields": {
+          "reach": "Patlama noktasından itmenin yarıya düştüğü mesafe, vücut boyu cinsinden; varsayılan 2. İtme, bir sınırda durmak yerine mesafeyle zayıflar.",
+          "lift": "Patlama itmesinin, gövdeyi düz itmek yerine kaldıran payı; varsayılan 0,35. Yüksek oldukça zeminden o kadar çok kopar.",
+          "stun": "Patlamadan sonra gövdenin ne kadar sersemlediği, saniye cinsinden; varsayılan 1,2 s. Yüksek oldukça toparlanması o kadar uzun sürer."
+        },
+        "stream": "Hava ya da su akıntısını gövdeye uyduran değerler.",
+        "streamFields": {
+          "density": "Gövdeyi iten akıntının yoğunluğu, metreküp başına kilogram cinsinden; varsayılan 1,2, havanınki. Yüksek oldukça o kadar sert iter."
+        },
+        "weightless": "Ağırlıksızlığı gövdeye uyduran değerler.",
+        "weightlessFields": {
+          "tone": "Ağırlıksızlıkta pozu tutan kasların gücü, ragdoll’un kas gücünün payı olarak; varsayılan 0,35. Düştükçe gövde daha gevşek süzülür.",
+          "arms": "Ağırlıksızlıkta kolların ne kadar kalktığı, derece cinsinden; varsayılan 34°.",
+          "knees": "Ağırlıksızlıkta dizlerin ne kadar büküldüğü, derece cinsinden; varsayılan 29°."
+        },
+        "recoil": "Geri tepmeyi gövdeye uyduran değerler.",
+        "recoilFields": {
+          "give": "Ateş eden kolun geri tepmeye ne kadar teslim olduğu, 0 ile 1 arasında; varsayılan 0,6. 0 olduğunda sert kalır.",
+          "climb": "Geri tepmenin nişanı yukarı kaldırdığı pay; varsayılan 0,3. Yüksek oldukça her atışta nişan o kadar yükselir.",
+          "time": "Geri tepmeden sonra kolun geri gelmesi için geçen süre, saniye cinsinden; varsayılan 0,3 s."
+        },
+        "health": "Canı gövdeye uyduran değerler.",
+        "healthFields": {
+          "floor": "Can sıfırken bile kasların koruduğu güç payı, 0 ile 1 arasında; varsayılan 0,35. Düşük oldukça gövde o kadar çöker.",
+          "slow": "Canı kalmadığında gövdenin kaç kat daha yavaş tepki verdiği; varsayılan 3, üç kat daha yavaş.",
+          "sag": "Canı sıfırken kalçanın ne kadar çöktüğü, bacak uzunlukları cinsinden; varsayılan 0,1."
+        },
+        "avoid": "Kaçınmayı gövdeye uyduran değerler.",
+        "avoidFields": {
+          "margin": "Uzanan bir elin gövdeden ve kafadan ne kadar uzakta tutulduğu, kol uzunlukları cinsinden; varsayılan 0,08. Yüksek oldukça eller gövdeden o kadar geniş uzak durur."
+        },
+        "injured": "Yaralı bir uzvu gövdeye uyduran değerler.",
+        "injuredFields": {
+          "weak": "Yaralı uzvun gücünden kaybettiği pay, 0 ile 1 arasında; varsayılan 0,85. 1 olduğunda hiçbir güç kalmadan sarkar.",
+          "lean": "Bir uzuv yaralandığında ağırlığın öbür bacağa ne kadar kaydığı, bacak uzunluğu cinsinden; varsayılan 0,06."
+        },
+        "fatigue": "Yorgunluğu gövdeye uyduran değerler.",
+        "fatigueFields": {
+          "weak": "Tam yorgunlukta kasların gücünden kaybettiği pay, 0 ile 1 arasında; varsayılan 0,6. 1 olduğunda gövde hiç ayakta duramaz.",
+          "sag": "Gövde tükendiğinde kalçanın ne kadar çöktüğü, bacak uzunlukları cinsinden; varsayılan 0,12.",
+          "stoop": "Gövde tükendiğinde sırtın ne kadar kambur olduğu, derece cinsinden; varsayılan 17°."
+        },
+        "water": "Suyu gövdeye uyduran değerler.",
+        "waterFields": {
+          "density": "Gövdeyi suda yavaşlatan şey, metreküp başına kilogram cinsinden; varsayılan 1.000, su; çamur yaklaşık 1.700. Yüzeyin altındaki her parça, yan yüzünün alanına ve bu sıvıdaki hızının karesine göre yavaşlatılır."
+        },
+        "strike": "Vurmayı gövdeye uyduran değerler.",
+        "strikeFields": {
+          "time": "Vuruşun, hazırlanmadan geri dönüşe kadar ne kadar sürdüğü, saniye cinsinden; varsayılan 0,4 s.",
+          "tone": "Vuran kolun kası, ragdoll’un kas gücünün katı olarak: eli fırlatan; varsayılan 6. Yükseldikçe kol daha sert kamçılar.",
+          "lean": "Vuruşun arkasına ağırlığın ne kadar gittiği, bacak uzunlukları cinsinden; varsayılan 0,06."
+        },
+        "fracture": "Kemik kırılmasını gövdeye uyduran değerler.",
+        "fractureFields": {
+          "strength": "Eklemlerin dayandığı eğilme, megapaskal cinsinden (bir eklemin birleştirdiği iki parçadan ince olanı kadar kalın yuvarlak bir kirişteki gerilim); varsayılan 0, hiçbir şey kırılmaz ve kırılmış olan yeniden bütün olur. 2 olduğunda bir yetişkinin dirseği yaklaşık 100 N·m’de, dizi 200’de, kalçası 800’de kırılır.",
+          "give": "Kırık bir eklemin, sınırlarının her birinin ötesinde ne kadar döndüğü, derece cinsinden; varsayılan 57°. Yüksek oldukça uzuv o kadar görünür biçimde bükülür.",
+          "time": "Bir eklemin bir darbeyi ne kadar sürede emdiği, saniye cinsinden; varsayılan 0,05 s: sınırlarının tuttuğu şey bu süre boyunca yumuşatılır; tek bir fizik adımında yapılan sert bir durma, bu uzunlukta bir darbe olarak okunur."
         }
       },
       "measures": {
@@ -6938,6 +7259,9 @@
       },
       "budget": {
         "ragdolls": "Aynı anda simüle edilen ragdoll sayısı: bu sayı aşılırsa kameraya en uzak olanlar bırakılır (“Etkin” olan animasyonu izler, “Gevşek” olan uyur); simülasyon menzilinin dışındakiler de öyle."
+      },
+      "acts": {
+        "name": "Ragdoll’dan istenen eylem: eğilmek, çömelmek, titremek, savuşturmak, bir patlamanın itmesini karşılamak, vurmak… “Etkin” bir ragdoll hepsini alır; “Pasif” olan yalnızca denge gerektirmeyenleri. Birkaç eylem aynı anda çalışabilir."
       }
     },
     "cameraPost": {

@@ -5246,13 +5246,13 @@
             "planeHalfCone": "Balancement 2 (°)",
             "twistMin": "Torsion min. (°)",
             "twistMax": "Torsion max. (°)",
-            "normalCentre": "Centre du cône 2 (rad)",
-            "planeCentre": "Centre du cône 1 (rad)",
+            "normalCentre": "Centre du cône 2 (°)",
+            "planeCentre": "Centre du cône 1 (°)",
             "soft": "Limite douce",
             "softFields": {
               "damping": "Amortissement",
               "frequency": "Fréquence (Hz)",
-              "margin": "Marge (rad)"
+              "margin": "Marge (°)"
             }
           }
         },
@@ -5283,7 +5283,7 @@
           "linear": "Frein linéaire",
           "angular": "Frein de rotation",
           "tumble": "Frein des culbutes",
-          "tumbleAbove": "Seuil des culbutes (rad/s)"
+          "tumbleAbove": "Seuil des culbutes (°/s)"
         },
         "shot": {
           "arms": "Bras touchés",
@@ -5306,11 +5306,12 @@
         "tuning": {
           "body": "Corps",
           "bodyFields": {
-            "reaction": "Temps de réaction (s)"
+            "reaction": "Temps de réaction (s)",
+            "ease": "Durée de fondu (s)"
           },
           "balance": "Équilibre",
           "balanceFields": {
-            "hipSpeed": "Vitesse des hanches (rad/s)",
+            "hipSpeed": "Vitesse des hanches (°/s)",
             "legReach": "Tension de la jambe",
             "hipSide": "Flexion latérale",
             "hipBack": "Flexion arrière"
@@ -5323,83 +5324,241 @@
           },
           "overWall": "Passer par-dessus un mur",
           "overWallFields": {
-            "bend": "Pliure du tronc (rad)",
-            "low": "Hauteur minimale (jambes)",
-            "push": "Entraînement",
             "reach": "Portée du mur (jambes)",
-            "spin": "Rotation maximale (rad/s)",
+            "low": "Hauteur minimale (jambes)",
+            "bend": "Pliure du tronc (°)",
+            "spin": "Rotation maximale (°/s)",
+            "push": "Entraînement",
             "time": "Durée maximale (s)"
           },
           "windmill": "Moulinet des bras",
           "windmillFields": {
-            "fast": "Vitesse maximale (rad/s)",
             "gain": "Gain",
-            "phase": "Décalage entre bras (rad)",
+            "slow": "Vitesse minimale (°/s)",
+            "fast": "Vitesse maximale (°/s)",
             "reach": "Portée des mains (bras)",
-            "slow": "Vitesse minimale (rad/s)",
-            "spread": "Écartement des cercles (rad)"
+            "phase": "Décalage entre bras (°)",
+            "spread": "Écartement des cercles (°)"
           },
           "look": "Regard",
           "lookFields": {
-            "behind": "Côté gardé derrière (rad)",
-            "most": "Rotation maximale (rad)",
+            "most": "Rotation maximale (°)",
+            "speed": "Vitesse (°/s)",
             "neck": "Part du cou",
             "pitch": "Hausse et baisse de la tête",
-            "speed": "Vitesse (rad/s)"
+            "behind": "Côté gardé derrière (°)"
           },
           "aim": "Visée",
           "aimFields": {
             "reach": "Portée du bras (bras)",
-            "rise": "Temps d’accélération (s)",
+            "speed": "Vitesse (°/s)",
             "shouldered": "Portée avec appui (bras)",
-            "speed": "Vitesse (rad/s)"
+            "rise": "Temps d’accélération (s)"
           },
           "grab": "Prise",
           "grabFields": {
-            "apart": "Écart des mains (bras)",
-            "hang": "Force de suspension",
+            "reach": "Portée (bras)",
             "near": "Distance d’agrippe (bras)",
-            "reach": "Portée (bras)"
+            "apart": "Écart des mains (bras)",
+            "hang": "Force de suspension"
           },
           "shot": "Tir",
           "shotFields": {
-            "gutsBend": "Pliure au ventre (rad)",
-            "gutsTime": "Durée pliée (s)",
-            "holdWound": "Durée des bras (s)",
-            "kneelFold": "Pliage des genoux (s)",
-            "kneelSit": "Cuisses en arrière (rad)",
-            "kneelStoop": "Dos penché (rad)",
-            "kneelTime": "Durée à genoux (s)",
-            "kneesAfter": "Délai avant les genoux (s)",
-            "lookWound": "Regard sur la blessure (s)",
-            "snapAngle": "Angle du sursaut (rad)",
+            "snapAngle": "Angle du sursaut (°)",
             "snapTime": "Instant du sursaut (s)",
             "spinGain": "Gain de rotation",
-            "spinMost": "Rotation maximale (rad/s)",
+            "spinMost": "Rotation maximale (°/s)",
             "spinTime": "Durée de rotation (s)",
-            "turnBack": "Retour de cap (rad/s)"
+            "gutsBend": "Pliure au ventre (°)",
+            "gutsTime": "Durée pliée (s)",
+            "kneesAfter": "Délai avant les genoux (s)",
+            "kneelFold": "Pliage des genoux (s)",
+            "kneelTime": "Durée à genoux (s)",
+            "kneelSit": "Cuisses en arrière (°)",
+            "kneelStoop": "Dos penché (°)",
+            "holdWound": "Durée des bras (s)",
+            "lookWound": "Regard sur la blessure (s)",
+            "turnBack": "Retour de cap (°/s)"
           },
           "getUp": "Se relever",
           "getUpFields": {
-            "blend": "Fondu du relevé (s)",
-            "wait": "Attente au sol (s)"
+            "wait": "Attente au sol (s)",
+            "blend": "Fondu du relevé (s)"
           },
           "writhe": "Se débattre au sol",
           "writheFields": {
-            "angle": "Amplitude (rad)",
-            "period": "Période (s)",
             "time": "Durée (s)",
+            "angle": "Amplitude (°)",
+            "period": "Période (s)",
             "tone": "Tonus"
           },
           "stagger": "Encaisser les coups",
           "staggerFields": {
+            "time": "Durée (s)",
             "speed": "Vitesse de plein effet (jambes/s)",
-            "struck": "Seuil de coup",
-            "time": "Durée (s)"
+            "struck": "Seuil de coup"
           },
           "fall": "Chute",
           "fallFields": {
-            "landStill": "Immobilité à l’arrivée (jambes/s)"
+            "landStill": "Immobilité à l’arrivée (jambes/s)",
+            "land": "Hauteur de réception (jambes)"
+          },
+          "muscle": "Muscles",
+          "muscleFields": {
+            "frequency": "Fréquence (Hz)",
+            "damping": "Amortissement"
+          },
+          "step": "Pas",
+          "stepFields": {
+            "reach": "Longueur du pas",
+            "time": "Délai entre pas",
+            "shortest": "Pas le plus court (s)",
+            "longest": "Pas le plus long (s)",
+            "lift": "Hauteur du pied",
+            "most": "Pas maximum"
+          },
+          "lean": "Se pencher",
+          "leanFields": {
+            "reach": "Portée (jambes)",
+            "bend": "Pliure des hanches (°)",
+            "force": "Poussée",
+            "period": "Période (s)",
+            "into": "Appui sur la poussée (jambes)"
+          },
+          "crouch": "S’accroupir",
+          "crouchFields": {
+            "depth": "Profondeur (jambes)",
+            "fold": "Pliure du tronc (°)"
+          },
+          "curl": "Se recroqueviller",
+          "curlFields": {
+            "spine": "Colonne (°)",
+            "neck": "Cou (°)",
+            "hips": "Hanches (°)",
+            "knees": "Genoux (°)",
+            "tone": "Tonus"
+          },
+          "pedal": "Pédaler",
+          "pedalFields": {
+            "rate": "Vitesse (°/s)",
+            "hip": "Hanches (°)",
+            "knee": "Genoux (°)",
+            "tone": "Tonus"
+          },
+          "circle": "Bras en cercle",
+          "circleFields": {
+            "rate": "Vitesse (°/s)",
+            "reach": "Portée des mains (bras)",
+            "spread": "Écartement des cercles (°)",
+            "phase": "Décalage entre bras (°)"
+          },
+          "shiver": "Frissonner",
+          "shiverFields": {
+            "angle": "Amplitude (°)",
+            "rate": "Vitesse (°/s)",
+            "tone": "Tonus"
+          },
+          "spasm": "Spasme",
+          "spasmFields": {
+            "angle": "Amplitude (°)",
+            "rate": "Vitesse (°/s)",
+            "tone": "Tonus",
+            "arch": "Cambrure (°)"
+          },
+          "flail": "Gesticuler",
+          "flailFields": {
+            "beat": "Cadence (s)",
+            "tone": "Tonus",
+            "run": "Poussée titubante",
+            "roll": "Rotation du corps (°/s)"
+          },
+          "sway": "Se balancer",
+          "swayFields": {
+            "reach": "Amplitude (jambes)",
+            "period": "Période (s)",
+            "droop": "Affaissement (°)",
+            "slack": "Relâchement",
+            "slow": "Ralentissement"
+          },
+          "flinch": "Sursaut",
+          "flinchFields": {
+            "time": "Durée (s)",
+            "bend": "Pliure du tronc (°)",
+            "duck": "Baisse du bassin (jambes)"
+          },
+          "dodge": "Esquive",
+          "dodgeFields": {
+            "time": "Durée (s)",
+            "speed": "Vitesse (jambes/s)",
+            "push": "Durée de la poussée (s)",
+            "bend": "Pliure du tronc (°)",
+            "duck": "Baisse du bassin (jambes)"
+          },
+          "pull": "Traction",
+          "pullFields": {
+            "force": "Force",
+            "time": "Durée (s)",
+            "give": "Cédage",
+            "lift": "Soulèvement par défaut (tailles)"
+          },
+          "blast": "Souffle",
+          "blastFields": {
+            "reach": "Distance à demi-poussée (tailles)",
+            "lift": "Soulèvement",
+            "stun": "Étourdissement (s)"
+          },
+          "stream": "Courant",
+          "streamFields": {
+            "density": "Densité (kg/m³)"
+          },
+          "weightless": "Apesanteur",
+          "weightlessFields": {
+            "tone": "Tonus",
+            "arms": "Bras (°)",
+            "knees": "Genoux (°)"
+          },
+          "recoil": "Recul",
+          "recoilFields": {
+            "give": "Cédage",
+            "climb": "Remontée",
+            "time": "Durée (s)"
+          },
+          "health": "Santé",
+          "healthFields": {
+            "floor": "Force minimale",
+            "slow": "Ralentissement",
+            "sag": "Affaissement (jambes)"
+          },
+          "avoid": "Éviter",
+          "avoidFields": {
+            "margin": "Marge (bras)"
+          },
+          "injured": "Blessé",
+          "injuredFields": {
+            "weak": "Perte de force",
+            "lean": "Appui de côté (jambes)"
+          },
+          "fatigue": "Fatigue",
+          "fatigueFields": {
+            "weak": "Perte de force",
+            "sag": "Affaissement (jambes)",
+            "stoop": "Dos voûté (°)"
+          },
+          "water": "Eau",
+          "waterFields": {
+            "density": "Densité (kg/m³)"
+          },
+          "strike": "Frapper",
+          "strikeFields": {
+            "time": "Durée (s)",
+            "tone": "Tonus",
+            "lean": "Appui (jambes)"
+          },
+          "fracture": "Fracture",
+          "fractureFields": {
+            "strength": "Solidité des articulations (MPa)",
+            "give": "Cédage (°)",
+            "time": "Durée du choc (s)"
           }
         },
         "measures": {
@@ -5429,6 +5588,9 @@
         },
         "budget": {
           "ragdolls": "Ragdolls simultanés"
+        },
+        "acts": {
+          "name": "Acte"
         }
       },
       "cameraPost": {
@@ -6755,13 +6917,13 @@
           "planeHalfCone": "Jusqu’où l’axe de torsion peut pencher dans l’autre sens, perpendiculaire aux deux axes, en degrés.",
           "twistMin": "La plus petite torsion permise autour de l’axe de torsion, en degrés.",
           "twistMax": "La plus grande torsion permise autour de l’axe de torsion, en degrés ; jamais en dessous du minimum.",
-          "normalCentre": "Le milieu du cône de balancement tourné autour de l’autre axe, en radians, appliqué avant le centre du plan. Décale le cône quand l’articulation ne plie pas autour de sa position de repos.",
-          "planeCentre": "Le milieu du cône de balancement tourné autour de l’axe du plan, en radians. Un genou qui plie de 140° d’un seul côté est un cône de 70° dont le milieu est à 70°.",
+          "normalCentre": "Le milieu du cône de balancement tourné autour de l’autre axe, en degrés, appliqué avant le centre du plan. Décale le cône quand l’articulation ne plie pas autour de sa position de repos.",
+          "planeCentre": "Le milieu du cône de balancement tourné autour de l’axe du plan, en degrés. Un genou qui plie de 140° d’un seul côté est un cône de 70° dont le milieu est à 70°.",
           "soft": "Un ressort près des limites : un membre ralentit en y arrivant au lieu de buter. Les limites restent dures ; sans ce réglage, elles seules arrêtent le membre.",
           "softFields": {
             "damping": "L’amortissement du ressort. Plus c’est haut, plus le membre se pose doucement contre sa limite ; trop bas, il rebondit.",
             "frequency": "La raideur du ressort, en hertz. Plus c’est haut, plus il freine le membre brusquement.",
-            "margin": "La distance avant la limite où le ressort commence, en radians. Plus elle est grande, plus le freinage commence tôt."
+            "margin": "La distance avant la limite où le ressort commence, en degrés. Plus elle est grande, plus le freinage commence tôt."
           }
         }
       },
@@ -6792,7 +6954,7 @@
         "linear": "La part de sa vitesse que chaque partie perd par seconde. Plus c’est haut, plus le corps ralentit vite en l’air et au sol, comme dans un fluide épais.",
         "angular": "La part de sa rotation que chaque partie perd par seconde. Plus c’est haut, plus les membres cessent vite de tourner sur eux-mêmes.",
         "tumble": "La part par seconde que le corps entier perd de sa rotation autour de son centre, au-delà du seuil : une culbute, une roue. 0 laisse le corps tourner librement.",
-        "tumbleAbove": "La vitesse de rotation au-dessus de laquelle le frein des culbutes s’applique, en radians par seconde. En dessous, le corps tourne sans être freiné de cette façon."
+        "tumbleAbove": "La vitesse de rotation au-dessus de laquelle le frein des culbutes s’applique, en degrés par seconde. En dessous, le corps tourne sans être freiné de cette façon."
       },
       "shot": {
         "arms": "Ce que font les bras après un tir : sur la blessure, tendus pour amortir la chute, en moulinet, sur la visée, ou comme l’animation. Une main qui tient une arme ou une prise la garde.",
@@ -6815,11 +6977,12 @@
       "tuning": {
         "body": "Les valeurs qui ajustent le comportement du corps à sa taille.",
         "bodyFields": {
-          "reaction": "Le délai entre ce qui arrive au corps et sa première réponse voulue : un pas pour se rattraper, les bras vers la tête, une main sur la blessure, la tête qui se tourne. Une personne met 0,15 à 0,25 s ; plus c’est haut, plus le personnage réagit avec retard."
+          "reaction": "Le délai entre ce qui arrive au corps et sa première réponse voulue : un pas pour se rattraper, les bras vers la tête, une main sur la blessure, la tête qui se tourne. Une personne met 0,15 à 0,25 s ; plus c’est haut, plus le personnage réagit avec retard.",
+          "ease": "Le temps que met un acte à s’installer, et à s’effacer une fois relâché : une inclinaison, un accroupissement, un recroquevillement se fondent, jamais lancés ; 0,25 s par défaut. Plus c’est haut, plus les actes démarrent et s’arrêtent lentement."
         },
         "balance": "Les valeurs qui ajustent l’équilibre au corps.",
         "balanceFields": {
-          "hipSpeed": "La vitesse maximale à laquelle les hanches fléchissent le tronc pour garder le poids au-dessus des pieds. Plus c’est haut, plus le corps se rattrape vivement.",
+          "hipSpeed": "La vitesse maximale à laquelle les hanches fléchissent le tronc pour garder le poids au-dessus des pieds ; 172 °/s par défaut (le tronc d’une personne oscille de 115 à 230 °/s en se rattrapant). Plus c’est haut, plus le corps se rattrape vivement.",
           "legReach": "Jusqu’où une jambe d’appui étend sa cheville, en part de sa longueur. Proche de 1, la jambe est presque tendue ; plus bas, le genou reste plus fléchi.",
           "hipSide": "De combien les hanches penchent le tronc sur le côté, en part de la flexion vers l’avant. Plus c’est haut, plus le tronc se balance de côté pour se rattraper.",
           "hipBack": "De combien les hanches penchent le tronc en arrière, en part de la flexion vers l’avant. Plus c’est haut, plus le tronc se renverse pour se rattraper."
@@ -6832,83 +6995,241 @@
         },
         "overWall": "Les valeurs qui ajustent le passage par-dessus un mur au corps.",
         "overWallFields": {
-          "bend": "De combien le tronc se plie sur le haut du mur. Plus c’est haut, plus le corps s’affale dessus.",
-          "low": "Le haut de mur le plus bas, au-dessus des pieds, que le corps franchit : en dessous, il est enjambé ou on trébuche dessus. En longueurs de jambe.",
-          "push": "Ce qui porte le corps le long de sa chute, en part de son poids. Plus c’est haut, plus il est projeté de l’autre côté.",
           "reach": "À quelle distance devant le bassin, le long de la chute, un mur est rencontré, en longueurs de jambe.",
+          "low": "Le haut de mur le plus bas, au-dessus des pieds, que le corps franchit : en dessous, il est enjambé ou on trébuche dessus. En longueurs de jambe.",
+          "bend": "De combien le tronc se plie sur le haut du mur. Plus c’est haut, plus le corps s’affale dessus.",
           "spin": "La vitesse maximale à laquelle le corps est tourné autour du haut du mur.",
+          "push": "Ce qui porte le corps le long de sa chute, en part de son poids. Plus c’est haut, plus il est projeté de l’autre côté.",
           "time": "Le temps le plus long que le corps essaie de passer le mur."
         },
         "windmill": "Les valeurs qui ajustent le moulinet au corps.",
         "windmillFields": {
-          "fast": "La vitesse la plus rapide des bras en moulinet ; une personne fait 1 à 2,2 tours par seconde.",
-          "gain": "La vitesse des bras pour chaque radian par seconde dont le corps tourne. Plus c’est haut, plus les bras s’emballent quand le corps tournoie.",
-          "phase": "De combien un bras court derrière l’autre pendant le moulinet. 0 les fait tourner ensemble.",
+          "gain": "La vitesse des bras pour chaque unité de vitesse de rotation du corps : à 2, ils vont deux fois plus vite que le corps ne tourne, entre la vitesse minimale et la maximale. Plus c’est haut, plus les bras s’emballent quand le corps tournoie.",
+          "slow": "La vitesse la plus lente des bras en moulinet ; 360 °/s par défaut, un tour par seconde (une personne fait 1 à 2,2 tours).",
+          "fast": "La vitesse la plus rapide des bras en moulinet ; 800 °/s par défaut, 2,2 tours par seconde, le haut de la plage d’une personne.",
           "reach": "À quelle distance de l’épaule les mains visent leurs cercles, en longueurs de bras. Lancés vite, les bras volent jusqu’à leur longueur.",
-          "slow": "La vitesse la plus lente des bras en moulinet ; une personne fait 1 à 2,2 tours par seconde.",
+          "phase": "De combien un bras court derrière l’autre pendant le moulinet. 0 les fait tourner ensemble.",
           "spread": "De combien chaque cercle s’écarte du côté du corps."
         },
         "look": "Les valeurs qui ajustent le regard au corps.",
         "lookFields": {
-          "behind": "À quel point d’être juste derrière le corps la cible garde le côté vers lequel la tête est tournée : la tête ne fait pas volte-face quand la cible passe derrière elle.",
-          "most": "Le plus loin que la tête se tourne de sa rotation animée.",
+          "most": "Le plus loin que la tête se tourne de sa rotation animée, en degrés ; 69° par défaut.",
+          "speed": "La vitesse maximale à laquelle la tête se tourne ; celle d’une personne est d’environ 290 à 460 °/s.",
           "neck": "La part de la rotation que prend le cou, quand le corps en a un ; le reste va à la tête.",
           "pitch": "De combien la tête se lève ou s’incline, en part de la rotation maximale. Plus c’est haut, plus elle suit une cible en hauteur.",
-          "speed": "La vitesse maximale à laquelle la tête se tourne ; celle d’une personne est de 5 à 8 rad/s."
+          "behind": "À quel point d’être juste derrière le corps la cible garde le côté vers lequel la tête est tournée : la tête ne fait pas volte-face quand la cible passe derrière elle."
         },
         "aim": "Les valeurs qui ajustent la visée au corps.",
         "aimFields": {
           "reach": "À quelle distance du corps la main est tenue en visant, en longueurs de bras. Proche de 1, le bras est presque tendu.",
-          "rise": "Le temps que met le bras à atteindre la vitesse de son balayage, et à ralentir ensuite : un bras qui vise accélère puis ralentit en douceur.",
+          "speed": "La vitesse maximale à laquelle le bras balaie vers sa cible.",
           "shouldered": "À quelle distance du corps la main est tenue quand l’autre main soutient ce qu’elle vise, en longueurs de bras.",
-          "speed": "La vitesse maximale à laquelle le bras balaie vers sa cible."
+          "rise": "Le temps que met le bras à atteindre la vitesse de son balayage, et à ralentir ensuite : un bras qui vise accélère puis ralentit en douceur."
         },
         "grab": "Les valeurs qui ajustent la prise au corps.",
         "grabFields": {
-          "apart": "L’écart entre deux mains qui prennent un même point, chacune à sa moitié, en longueurs de bras.",
-          "hang": "La force des muscles des bras qui serrent, à pleine traction, en multiple de celle de la page : c’est ce qui hisse le corps. Plus c’est haut, plus il se soulève.",
+          "reach": "Jusqu’où une main va chercher son point, en longueurs de bras.",
           "near": "À quelle distance du point le bout de la main doit venir pour agripper, en longueurs de bras.",
-          "reach": "Jusqu’où une main va chercher son point, en longueurs de bras."
+          "apart": "L’écart entre deux mains qui prennent un même point, chacune à sa moitié, en longueurs de bras.",
+          "hang": "La force des muscles des bras qui serrent, à pleine traction, en multiple de la Force des muscles du ragdoll : c’est ce qui hisse le corps. Plus c’est haut, plus il se soulève."
         },
         "shot": "Les valeurs qui ajustent les réactions au tir au corps.",
         "shotFields": {
-          "gutsBend": "De combien le tronc se plie en deux après un tir au ventre.",
-          "gutsTime": "Combien de temps le tronc reste plié après un tir au ventre.",
-          "holdWound": "Combien de temps les bras réagissent au tir (une main sur la blessure, les deux tendus, en moulinet), à partir de la réaction du corps : ils y entrent en un cinquième de seconde et en sortent sur les trois derniers dixièmes.",
-          "kneelFold": "Le temps que mettent les genoux à se plier.",
-          "kneelSit": "De combien les cuisses se penchent en arrière depuis la verticale, à genoux : 0 reste droit, plus asseoit le corps vers ses talons.",
-          "kneelStoop": "De combien le tronc se penche en avant, à genoux.",
-          "kneelTime": "Combien de temps le corps reste à genoux, à pleine chute à genoux.",
-          "kneesAfter": "Combien de temps le corps tient encore debout avant de tomber à genoux ; moins si son équilibre est perdu.",
-          "lookWound": "Combien de temps la tête reste sur la blessure avant de se tourner vers l’origine de la balle.",
           "snapAngle": "De combien l’articulation touchée se rejette au sommet du sursaut, à plein sursaut ; environ dix degrés. Chaque articulation jusqu’au bassin bouge moins, dans l’autre sens.",
           "snapTime": "Quand le sursaut atteint son sommet après la balle ; il est éteint environ cinq fois plus tard.",
           "spinGain": "La part de la rotation de la balle autour de l’axe du corps qui est donnée au corps entier par un pied au sol : la moitié à pleine rotation.",
           "spinMost": "La vitesse maximale à laquelle le corps est ainsi tourné.",
           "spinTime": "Le temps sur lequel la rotation est donnée.",
+          "gutsBend": "De combien le tronc se plie en deux après un tir au ventre.",
+          "gutsTime": "Combien de temps le tronc reste plié après un tir au ventre.",
+          "kneesAfter": "Combien de temps le corps tient encore debout avant de tomber à genoux ; moins si son équilibre est perdu.",
+          "kneelFold": "Le temps que mettent les genoux à se plier.",
+          "kneelTime": "Combien de temps le corps reste à genoux, à pleine chute à genoux.",
+          "kneelSit": "De combien les cuisses se penchent en arrière depuis la verticale, à genoux : 0 reste droit, plus asseoit le corps vers ses talons.",
+          "kneelStoop": "De combien le tronc se penche en avant, à genoux.",
+          "holdWound": "Combien de temps les bras réagissent au tir (une main sur la blessure, les deux tendus, en moulinet), à partir de la réaction du corps : ils y entrent en un cinquième de seconde et en sortent sur les trois derniers dixièmes.",
+          "lookWound": "Combien de temps la tête reste sur la blessure avant de se tourner vers l’origine de la balle.",
           "turnBack": "Debout, la rotation donnée, la vitesse maximale à laquelle la position se retourne vers le cap de l’animation, comme une personne qui pivote sur place."
         },
         "getUp": "Les valeurs qui ajustent le relevé au corps.",
         "getUpFields": {
-          "blend": "Le temps que met la pose dessinée à se fondre dans l’animation par laquelle le corps se relève.",
-          "wait": "Le temps de repos au sol avant de se relever, réduit selon le réglage de relevé : nul à 1."
+          "wait": "Le temps de repos au sol avant de se relever, réduit selon le réglage de relevé : nul à 1.",
+          "blend": "Le temps que met la pose dessinée à se fondre dans l’animation par laquelle le corps se relève."
         },
         "writhe": "Les valeurs qui ajustent le débattement au sol au corps.",
         "writheFields": {
+          "time": "Combien de temps dure ce faible mouvement, à plein réglage, en s’éteignant, avant que le corps se relâche.",
           "angle": "De combien chaque articulation se balance autour de la pose où le corps est couché, au début du débattement.",
           "period": "Le temps que prend le balancement de l’articulation la plus lente ; les autres vont jusqu’à deux fois plus vite.",
-          "time": "Combien de temps dure ce faible mouvement, à plein réglage, en s’éteignant, avant que le corps se relâche.",
-          "tone": "La force du muscle à plein débattement, en part de celle de la page ; elle s’éteint avec le mouvement."
+          "tone": "La force du muscle à plein débattement, en part de la Force des muscles du ragdoll ; elle s’éteint avec le mouvement."
         },
         "stagger": "Les valeurs qui ajustent la réaction aux coups au corps.",
         "staggerFields": {
+          "time": "Le temps que met la partie touchée à se reprendre, son relâchement s’effaçant.",
           "speed": "La vitesse qu’un coup donnerait à la partie touchée à laquelle elle et celles qui en pendent cèdent complètement, en longueurs de jambe par seconde. Plus c’est bas, plus le corps cède facilement.",
-          "struck": "La part de cette vitesse qu’un corps en mouvement doit donner à la partie touchée pour compter comme un coup ; en dessous, c’est un effleurement, un pied posé sur une caisse. Plus c’est bas, plus un frôlement suffit.",
-          "time": "Le temps que met la partie touchée à se reprendre, son relâchement s’effaçant."
+          "struck": "La part de cette vitesse qu’un corps en mouvement doit donner à la partie touchée pour compter comme un coup ; en dessous, c’est un effleurement, un pied posé sur une caisse. Plus c’est bas, plus un frôlement suffit."
         },
         "fall": "Les valeurs qui ajustent la chute au corps.",
         "fallFields": {
-          "landStill": "Hors de ses pieds (sur un mur, une rambarde, un capot), la lenteur à laquelle son centre de masse doit bouger, sans accélérer, pendant un quart de seconde pour que la chute soit finie, quelle que soit la hauteur où il repose. En longueurs de jambe par seconde."
+          "landStill": "Hors de ses pieds (sur un mur, une rambarde, un capot), la lenteur à laquelle son centre de masse doit bouger, sans accélérer, pendant un quart de seconde pour que la chute soit finie, quelle que soit la hauteur où il repose. En longueurs de jambe par seconde.",
+          "land": "La plus haute chute que le corps reçoit sur ses pieds, en longueurs de jambe ; 0,5 par défaut (environ 0,45 m pour un adulte). Hors du sol, l’équilibre est perdu dès qu’aucun pied n’a touché terre depuis plus longtemps que dure une chute de cette hauteur : une marche, un trottoir, un muret sauté sont reçus, les jambes cédant. Lancé plus vite qu’une telle chute ne se reçoit, l’équilibre est perdu dès que le saut est passé, comme à 0."
+        },
+        "muscle": "Les valeurs qui ajustent les muscles au corps.",
+        "muscleFields": {
+          "frequency": "La raideur des muscles, en hertz ; 4 Hz par défaut. Plus c’est haut, plus le corps revient vite et fermement vers la pose animée.",
+          "damping": "L’amortissement des muscles ; 1 par défaut. Plus c’est haut, plus le corps revient doucement vers la pose ; trop bas, il oscille."
+        },
+        "step": "Les valeurs qui ajustent le pas de rattrapage au corps.",
+        "stepFields": {
+          "reach": "Jusqu’où un pas va chercher le poids, en part de la longueur de la jambe ; 0,8 par défaut. Plus c’est haut, plus le pas est grand.",
+          "time": "La durée d’un pas, en multiples du temps de chute du pendule du corps (√(hauteur de son centre ÷ gravité), environ 0,3 s pour un adulte) ; 0,9 par défaut. Le résultat est tenu entre le pas le plus court et le plus long.",
+          "shortest": "La durée la plus courte d’un pas, en secondes, quel que soit le temps de chute ; 0,2 s par défaut.",
+          "longest": "La durée la plus longue d’un pas, en secondes, quel que soit le temps de chute ; 0,45 s par défaut.",
+          "lift": "De combien le pied se lève pour faire un pas, en part de la longueur de la jambe ; 0,08 par défaut.",
+          "most": "Le nombre de pas de rattrapage que le corps enchaîne avant de tomber ; 4 par défaut. À 0, il ne rattrape rien."
+        },
+        "lean": "Les valeurs qui ajustent l’inclinaison au corps.",
+        "leanFields": {
+          "reach": "De combien le poids peut dépasser les pieds, en longueurs de jambe ; 0,12 par défaut. Plus c’est haut, plus le corps penche sans tomber.",
+          "bend": "De combien les hanches penchent le tronc vers la direction visée, en degrés ; 14° par défaut.",
+          "force": "Ce qui pousse le tronc dans une inclinaison forcée, en part du poids du corps ; 0,06 par défaut. Au-delà de ce que tiennent chevilles et hanches, le corps fait un pas de ce côté.",
+          "period": "Le temps pendant lequel le corps garde une inclinaison qu’il a choisie avant d’en prendre une autre, en secondes ; 1,5 s par défaut. Plus c’est haut, plus il change lentement de côté.",
+          "into": "Au plus, de combien le poids s’appuie sur ce qui pousse le corps de façon continue (une force, un courant), en longueurs de jambe ; 0,3 par défaut (environ 0,28 m pour un adulte). Au-delà, la poussée l’emporte et il fait un pas."
+        },
+        "crouch": "Les valeurs qui ajustent l’accroupissement au corps.",
+        "crouchFields": {
+          "depth": "De combien le bassin descend, en longueurs de jambe ; 0,3 par défaut. Plus c’est haut, plus le corps s’accroupit bas.",
+          "fold": "De combien le tronc se penche en avant en s’accroupissant, en degrés ; 20° par défaut."
+        },
+        "curl": "Les valeurs qui ajustent le recroquevillement au corps.",
+        "curlFields": {
+          "spine": "De combien le dos s’arrondit quand le corps se recroqueville, en degrés ; 52° par défaut.",
+          "neck": "De combien le cou baisse la tête quand le corps se recroqueville, en degrés ; 29° par défaut.",
+          "hips": "De combien les hanches se plient quand le corps se recroqueville, en degrés ; 109° par défaut. Plus c’est haut, plus les cuisses montent vers le ventre.",
+          "knees": "De combien les genoux se plient quand le corps se recroqueville, en degrés ; 126° par défaut.",
+          "tone": "La force des muscles qui tiennent la position recroquevillée, en multiple de la Force des muscles du ragdoll ; 1,5 par défaut. Plus c’est haut, plus le corps résiste à ce qu’on lui fait."
+        },
+        "pedal": "Les valeurs qui ajustent le pédalage au corps.",
+        "pedalFields": {
+          "rate": "La vitesse du pédalage, en degrés par seconde ; environ 460 °/s par défaut, un tour et quart par seconde.",
+          "hip": "De combien les hanches se plient à chaque coup de pédale, en degrés ; 52° par défaut.",
+          "knee": "De combien les genoux se plient à chaque coup de pédale, en degrés ; 74° par défaut.",
+          "tone": "La force des muscles des jambes pendant qu’elles pédalent, en multiple de la Force des muscles du ragdoll ; 1,5 par défaut."
+        },
+        "circle": "Les valeurs qui ajustent les bras en cercle au corps.",
+        "circleFields": {
+          "rate": "La vitesse à laquelle les bras tournent, en degrés par seconde ; environ 520 °/s par défaut, soit un tour et demi par seconde.",
+          "reach": "À quelle distance de l’épaule les mains décrivent leurs cercles, en longueurs de bras ; 0,85 par défaut. Plus c’est haut, plus les cercles sont grands.",
+          "spread": "De combien chaque cercle s’écarte du côté du corps, en degrés ; 20° par défaut. Plus c’est haut, plus les bras s’ouvrent.",
+          "phase": "De combien un bras court derrière l’autre pendant les cercles, en degrés ; 180° par défaut, un bras en haut quand l’autre est en bas. 0 les fait tourner ensemble."
+        },
+        "shiver": "Les valeurs qui ajustent le frisson au corps.",
+        "shiverFields": {
+          "angle": "De combien chaque articulation tremble, en degrés ; environ 5° par défaut. Plus c’est haut, plus le frisson se voit.",
+          "rate": "La vitesse du tremblement, en degrés par seconde ; environ 3 440 °/s par défaut, près de dix tours par seconde.",
+          "tone": "La force des muscles pendant le frisson, en multiple de la Force des muscles du ragdoll ; 3 par défaut."
+        },
+        "spasm": "Les valeurs qui ajustent le spasme au corps.",
+        "spasmFields": {
+          "angle": "De combien chaque articulation se contracte, en degrés ; 20° par défaut. Plus c’est haut, plus le spasme est violent.",
+          "rate": "La vitesse des secousses, en degrés par seconde ; environ 5 160 °/s par défaut, près de quinze tours par seconde.",
+          "tone": "La force des muscles pendant le spasme, en multiple de la Force des muscles du ragdoll ; 3 par défaut.",
+          "arch": "De combien le dos se cambre pendant le spasme, en degrés ; 17° par défaut."
+        },
+        "flail": "Les valeurs qui ajustent la gesticulation au corps.",
+        "flailFields": {
+          "beat": "Le temps entre deux secousses des membres qui s’agitent, en secondes ; 0,22 s par défaut. Plus c’est bas, plus ça s’agite vite.",
+          "tone": "La force des muscles pendant que le corps s’agite, en multiple de la Force des muscles du ragdoll ; 2,5 par défaut. Plus c’est haut, plus les mouvements sont brusques.",
+          "run": "Ce qui entraîne le corps sur ses pieds pendant qu’il se débat, en part de son poids, de 0 à 1 ; 0,1 par défaut.",
+          "roll": "La vitesse à laquelle le corps roule sur lui-même en se débattant, en degrés par seconde ; environ 230 °/s par défaut."
+        },
+        "sway": "Les valeurs qui ajustent le balancement au corps.",
+        "swayFields": {
+          "reach": "De combien le poids se déporte d’un côté à l’autre, en longueurs de jambe ; 0,07 par défaut.",
+          "period": "Le temps d’un balancement complet, en secondes ; 2,6 s par défaut. Plus c’est haut, plus il est lent.",
+          "droop": "De combien la tête pend pendant que le corps vacille, en degrés ; 26° par défaut.",
+          "slack": "La part de leur force que les muscles lâchent pendant le balancement, de 0 à 1 ; 0,6 par défaut. Plus c’est haut, plus le corps est mou.",
+          "slow": "Combien de fois plus lentement le corps réagit quand il est sonné ; 2 par défaut, deux fois plus lentement. À 1, rien ne change."
+        },
+        "flinch": "Les valeurs qui ajustent le sursaut au corps.",
+        "flinchFields": {
+          "time": "Le temps que dure le sursaut avant que le corps se détende, en secondes ; 0,7 s par défaut.",
+          "bend": "De combien le tronc se courbe au sursaut, en degrés ; 17° par défaut.",
+          "duck": "De combien le bassin s’abaisse au sursaut, en longueurs de jambe ; 0,08 par défaut."
+        },
+        "dodge": "Les valeurs qui ajustent l’esquive au corps.",
+        "dodgeFields": {
+          "time": "Le temps que dure toute l’esquive avant que le corps se redresse, en secondes ; 0,7 s par défaut.",
+          "speed": "La vitesse à laquelle le corps s’écarte, en longueurs de jambe par seconde ; 1,1 par défaut. Plus c’est haut, plus l’esquive est vive.",
+          "push": "Le temps pendant lequel le corps se pousse de côté au début de l’esquive, en secondes ; 0,18 s par défaut.",
+          "bend": "De combien le tronc se penche pour esquiver, en degrés ; 26° par défaut. Plus c’est haut, plus l’esquive est ample.",
+          "duck": "De combien le bassin s’abaisse pendant l’esquive, en longueurs de jambe ; 0,15 par défaut."
+        },
+        "pull": "Les valeurs qui ajustent la traction au corps.",
+        "pullFields": {
+          "force": "Le maximum de la traction sur la partie, en part du poids du corps ; 1,6 par défaut. Plus c’est haut, plus le corps est tiré brutalement.",
+          "time": "Le temps que dure une secousse, en secondes ; 0,25 s par défaut.",
+          "give": "De combien le membre tiré cède, de 0 à 1 : ses muscles se laissent étirer au lieu de résister ; 0,7 par défaut.",
+          "lift": "La hauteur dont un soulèvement lève sa partie quand on ne lui donne ni point ni direction, en tailles du corps ; 0,25 par défaut."
+        },
+        "blast": "Les valeurs qui ajustent le souffle d’une explosion au corps.",
+        "blastFields": {
+          "reach": "La distance au point du souffle où la poussée est tombée de moitié, en tailles du corps ; 2 par défaut. La poussée faiblit avec la distance au lieu de s’arrêter net.",
+          "lift": "La part de la poussée du souffle qui soulève le corps au lieu de le pousser à plat ; 0,35 par défaut. Plus c’est haut, plus il décolle du sol.",
+          "stun": "Combien de temps le corps reste sonné après le souffle, en secondes ; 1,2 s par défaut. Plus c’est haut, plus il met de temps à se reprendre."
+        },
+        "stream": "Les valeurs qui ajustent un courant d’air ou d’eau au corps.",
+        "streamFields": {
+          "density": "La densité du courant qui pousse le corps, en kilogrammes par mètre cube ; 1,2 par défaut, celle de l’air. Plus c’est haut, plus il pousse fort."
+        },
+        "weightless": "Les valeurs qui ajustent l’apesanteur au corps.",
+        "weightlessFields": {
+          "tone": "La force des muscles qui tiennent la pose en apesanteur, en part de la Force des muscles du ragdoll ; 0,35 par défaut. Plus c’est bas, plus le corps flotte mollement.",
+          "arms": "De combien les bras se lèvent en apesanteur, en degrés ; 34° par défaut.",
+          "knees": "De combien les genoux se plient en apesanteur, en degrés ; 29° par défaut."
+        },
+        "recoil": "Les valeurs qui ajustent le recul au corps.",
+        "recoilFields": {
+          "give": "De combien le bras qui tire cède au recul, de 0 à 1 ; 0,6 par défaut. À 0, il reste rigide.",
+          "climb": "La part du recul qui fait remonter la visée ; 0,3 par défaut. Plus c’est haut, plus la visée monte à chaque tir.",
+          "time": "Le temps que met le bras à revenir après le recul, en secondes ; 0,3 s par défaut."
+        },
+        "health": "Les valeurs qui ajustent la santé au corps.",
+        "healthFields": {
+          "floor": "La part de leur force que les muscles gardent même à santé nulle, de 0 à 1 ; 0,35 par défaut. Plus c’est bas, plus le corps s’effondre.",
+          "slow": "Combien de fois plus lentement le corps réagit quand il ne lui reste plus de santé ; 3 par défaut, trois fois plus lentement.",
+          "sag": "De combien le bassin s’affaisse à santé nulle, en longueurs de jambe ; 0,1 par défaut."
+        },
+        "avoid": "Les valeurs qui ajustent l’évitement au corps.",
+        "avoidFields": {
+          "margin": "À quelle distance du tronc et de la tête une main qui se tend est tenue, en longueurs de bras ; 0,08 par défaut. Plus c’est haut, plus les mains évitent le corps largement."
+        },
+        "injured": "Les valeurs qui ajustent un membre blessé au corps.",
+        "injuredFields": {
+          "weak": "La part de sa force que le membre blessé perd, de 0 à 1 ; 0,85 par défaut. À 1, il pend sans aucune force.",
+          "lean": "De combien le poids se reporte sur l’autre jambe quand un membre est blessé, en longueurs de jambe ; 0,06 par défaut."
+        },
+        "fatigue": "Les valeurs qui ajustent la fatigue au corps.",
+        "fatigueFields": {
+          "weak": "La part de leur force que les muscles perdent à pleine fatigue, de 0 à 1 ; 0,6 par défaut. À 1, le corps ne tient plus du tout.",
+          "sag": "De combien le bassin s’affaisse quand le corps est épuisé, en longueurs de jambe ; 0,12 par défaut.",
+          "stoop": "De combien le dos se voûte quand le corps est épuisé, en degrés ; 17° par défaut."
+        },
+        "water": "Les valeurs qui ajustent l’eau au corps.",
+        "waterFields": {
+          "density": "Ce qui freine le corps dans l’eau, en kilogrammes par mètre cube ; 1 000 par défaut, l’eau ; la boue fait environ 1 700. Chaque partie sous la surface est freinée selon l’aire de son côté et le carré de sa vitesse dans le liquide."
+        },
+        "strike": "Les valeurs qui ajustent le coup porté au corps.",
+        "strikeFields": {
+          "time": "Le temps que dure le coup, de l’élan au retour, en secondes ; 0,4 s par défaut.",
+          "tone": "Le muscle du bras qui frappe, en multiple de la Force des muscles du ragdoll : ce qui lance la main ; 6 par défaut. Plus c’est haut, plus le bras fouette.",
+          "lean": "De combien le poids se porte derrière le coup, en longueurs de jambe ; 0,06 par défaut."
+        },
+        "fracture": "Les valeurs qui ajustent la fracture des os au corps.",
+        "fractureFields": {
+          "strength": "La flexion que tiennent les articulations, en mégapascals (la contrainte d’une poutre ronde aussi épaisse que la plus fine des deux parties qu’une articulation joint) ; 0 par défaut, rien ne casse et ce qui était cassé est de nouveau entier. À 2, le coude d’un adulte casse vers 100 N·m, un genou vers 200, une hanche vers 800.",
+          "give": "De combien une articulation cassée tourne au-delà de chacune de ses limites, en degrés ; 57° par défaut. Plus c’est haut, plus le membre plie de façon visible.",
+          "time": "Le temps que met une articulation à encaisser un choc, en secondes ; 0,05 s par défaut : ce que ses limites retiennent est lissé sur cette durée, un arrêt dur en un seul pas de physique est lu comme un choc de cette longueur."
         }
       },
       "measures": {
@@ -6938,6 +7259,9 @@
       },
       "budget": {
         "ragdolls": "Le nombre de ragdolls simulés en même temps : au-delà, les plus loin de la caméra sont lâchés (un « Actif » suit l’animation, un « Inerte » s’endort), comme ceux hors de la portée de la simulation."
+      },
+      "acts": {
+        "name": "L’acte demandé au ragdoll : se pencher, s’accroupir, frissonner, esquiver, encaisser un souffle, frapper… Un ragdoll « Actif » les prend tous ; un « Inerte » seulement ceux qui n’ont pas besoin d’équilibre. Plusieurs actes peuvent tourner à la fois."
       }
     },
     "cameraPost": {
