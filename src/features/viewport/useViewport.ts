@@ -120,7 +120,6 @@ export function useViewport(
   const [status, setStatus] = useState<ViewportStatus>('starting')
   const [marquee] = useState(marqueeSource)
   const placed = useRef<string | null>(null)
-  /** The opening the view last followed: a file read again gives its actors new ids. */
   const edited = useLevelStore(state => state.document === document)
 
   useEffect(() => {

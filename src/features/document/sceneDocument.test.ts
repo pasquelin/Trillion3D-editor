@@ -196,7 +196,10 @@ describe('a file opened as a level document', () => {
 
     await rereading
     expect(levelDocumentState(A)?.level?.name).toBe('Edited')
-    expect(said()).toEqual(['A: A is no pawn'])
+    // A warning, as the tab stays open refusing nothing: no error the log and the tab disagree on.
+    expect(said()).toEqual([])
+    const warned = useLogStore.getState().entries.filter(entry => entry.level === 'warn')
+    expect(warned.map(entry => entry.text)).toEqual(['A: A is no pawn, kept as edited'])
   })
 
   it('is closed once its file can no longer be read, then read again once fixed', async () => {

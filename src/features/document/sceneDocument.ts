@@ -204,6 +204,7 @@ export function sceneDocument(kind: {
     drop(path)
     noteFailed(path, false)
     saved.delete(path)
+    told.delete(path)
   }
 
   /**
@@ -222,10 +223,11 @@ export function sceneDocument(kind: {
       reading = await staged(path)
     } catch (error) {
       if (!levelDocumentState(key)) return
-      if (!changed()) {
-        drop(path)
-        noteFailed(path, true)
-      }
+      // Kept as the person has it: said as a warning, the tab still open and refusing nothing.
+      if (changed())
+        return writeLog('warning', kind.kind, `${path}: ${messageOf(error)}, kept as edited`)
+      drop(path)
+      noteFailed(path, true)
       return sayUnread(path, error)
     }
     if (changed()) return kind.closed?.(reading.owner)
@@ -290,6 +292,7 @@ export function sceneDocument(kind: {
       kind.moved?.(keyOf(from), keyOf(to))
       noteFailed(from, false)
       saved.delete(from)
+      told.delete(from)
     },
     close,
   }
