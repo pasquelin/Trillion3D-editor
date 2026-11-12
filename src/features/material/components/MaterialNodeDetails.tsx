@@ -21,6 +21,7 @@ import {
 import { specOf, type MaterialNodeTable } from '@/model/materialNodeTable'
 import { TEXTURE_NODES } from '@/runtime/materialGraph'
 import {
+  choiceWord,
   nodePropChoices,
   nodePropMeans,
   nodePropTrack,
@@ -36,13 +37,22 @@ function choicesOf(
   node: GraphNodeDoc,
   prop: string,
 ): readonly string[] | null {
-  if (prop === 'noiseFunction') return table.noiseFunctions
+  if (prop === 'noiseFunction')
+    return node.kind === 'vectorNoise' ? table.vectorNoiseFunctions : table.noiseFunctions
   if (prop === 'id') return table.sceneTextures
   return nodePropChoices(node, prop)
 }
 
 /** Properties counted, not measured. */
-const WHOLE = new Set(['index', 'levels', 'quality', 'repeatSize', 'constCoordinate', 'attributes'])
+const WHOLE = new Set([
+  'index',
+  'levels',
+  'quality',
+  'repeatSize',
+  'tileSize',
+  'constCoordinate',
+  'attributes',
+])
 
 const CHANNELS = ['r', 'g', 'b', 'a']
 
@@ -70,18 +80,18 @@ export function MaterialNodeDetails({ path, node, table, fault }: MaterialNodeDe
   const scId = (prop: string) => `material.node.${prop}`
   const label = (prop: string) => t(`material.props.${prop}`)
   const pin = FUNCTION_PINS.has(node.kind)
+  /** A property's explanation; a few say what they are on one kind of node alone. */
+  const hintKey = (prop: string) => {
+    if (pin && prop === 'name') return 'material.propHints.pinName'
+    if (pin && prop === 'value') return 'material.propHints.pinValue'
+    // A vector noise's functions are its own two, not a noise's lattice.
+    if (node.kind === 'vectorNoise' && prop === 'noiseFunction')
+      return 'material.propHints.vectorNoiseFunction'
+    return `material.propHints.${prop}`
+  }
   const hint = (prop: string) => {
     const waits = nodePropWaitsOn(node, prop)
-    return tipOf(
-      t(
-        pin && prop === 'name'
-          ? 'material.propHints.pinName'
-          : pin && prop === 'value'
-            ? 'material.propHints.pinValue'
-            : `material.propHints.${prop}`,
-      ),
-      waits && needSentence(t, waits, null),
-    )
+    return tipOf(t(hintKey(prop)), waits && needSentence(t, waits, null))
   }
 
   const field = (prop: string, value: NodeProp) => {
@@ -98,7 +108,7 @@ export function MaterialNodeDetails({ path, node, table, fault }: MaterialNodeDe
           value={value}
           options={choices.map(choice => ({
             value: choice,
-            label: t(`material.choices.${prop}.${choice}`),
+            label: choiceWord(t, prop, choice),
           }))}
           onChange={next => setProps({ [prop]: next })}
         />

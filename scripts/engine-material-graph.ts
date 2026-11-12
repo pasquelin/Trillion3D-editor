@@ -6,7 +6,8 @@
  *   it starts with, the component masks of its outputs, and the engine's sentence for its call;
  * - `outputs`: every output of a graph (`GRAPH_OUTPUTS`), its type and the value it falls back to;
  * - `domains`: the outputs each domain reads (`DOMAIN_OUTPUTS`);
- * - `shadingModels`, `noiseFunctions`, `sceneTextures`: the words a property may take.
+ * - `shadingModels`, `noiseFunctions`, `vectorNoiseFunctions`, `sceneTextures`: the words a
+ *   property may take.
  *
  *   node scripts/engine-material-graph.ts
  */
@@ -22,7 +23,7 @@ const SCRATCH = resolve(ROOT, 'node_modules/.cache/engine-material-graph')
 const GRAPH = 'packages/sdk-core/src/world/material/graph'
 
 const ENTRY = `
-export { NODE_SPECS, NOISE_FUNCTIONS } from '${ENGINE}/${GRAPH}/nodeSpecs.ts'
+export { NODE_SPECS, NOISE_FUNCTIONS, VECTOR_NOISE_FUNCTIONS } from '${ENGINE}/${GRAPH}/nodeSpecs.ts'
 export { GRAPH_OUTPUTS, DOMAIN_OUTPUTS, GRAPH_SHADING_MODELS } from '${ENGINE}/${GRAPH}/outputs.ts'
 `
 
@@ -109,6 +110,7 @@ async function main(): Promise<void> {
     domains: plain(tables.DOMAIN_OUTPUTS),
     shadingModels: plain(tables.GRAPH_SHADING_MODELS),
     noiseFunctions: plain(tables.NOISE_FUNCTIONS),
+    vectorNoiseFunctions: plain(tables.VECTOR_NOISE_FUNCTIONS),
     sceneTextures: literals(program, POST, 'SceneTextureId'),
   }
   await writeFile(OUT, `${JSON.stringify(out)}\n`)

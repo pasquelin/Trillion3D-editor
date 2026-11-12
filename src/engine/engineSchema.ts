@@ -103,7 +103,7 @@ export type EngineSchema = {
   descriptions?: string
   objects: Record<EngineObjectClass, Record<string, FieldSchema>>
   /** Each kind of vehicle: the machine it starts as (`VEHICLE_SPECS`), and the fields it never
-   *  reads, with why (`IGNORED`); the engine refuses them on it. */
+   *  reads, with why (`VEHICLE_UNREAD_OPTIONS`); the engine refuses them on it. */
   vehicleKinds: Record<string, VehicleKind>
   /** What a fresh object of each type and kind holds (`OBJECT_DEFAULTS_SCHEMA`). */
   objectDefaults?: ObjectDefaults

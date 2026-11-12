@@ -30,6 +30,9 @@ export const MaterialNodeTable = z.object({
   domains: z.record(z.string(), z.array(z.string())),
   shadingModels: z.record(z.string(), z.number()),
   noiseFunctions: z.array(z.string()),
+  /** A vector noise's own: its cells as colours, or the nearest of their points. */
+  // Absent from a table written before it: that node's menu empty, not every graph refused.
+  vectorNoiseFunctions: z.array(z.string()).default([]),
   sceneTextures: z.array(z.string()),
 })
 export type MaterialNodeTable = z.infer<typeof MaterialNodeTable>

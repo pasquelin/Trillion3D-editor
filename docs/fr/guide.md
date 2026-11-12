@@ -1428,18 +1428,19 @@ réencodé tel quel (en qualité 90 %), et les calques sont aplatis — le modè
 Le modèle — et tout autre modèle compilé depuis ce fichier, où qu'il ait été compilé — est alors
 recompilé, et la scène montre la nouvelle image dès la fin de la compilation (moins d'une seconde
 pour un petit modèle) ; un export attend la fin de toute compilation en cours, si bien que le jeu
-exporté porte la nouvelle image. Tant qu'elle n'est pas enregistrée, la scène garde
-l'ancienne : le moteur ne sait pas encore changer l'image d'un modèle compilé en place
-(`ecarts-moteur.md`). Comme pour les
-matériaux, chaque modèle compilé depuis ce fichier garde caché le `.glb` ou le `.gltf` d'avant la
-première modification, et **Revenir à l'original**, depuis n'importe lequel, le remet et les
+exporté porte la nouvelle image. Avant même ⌘S, la scène montre l'image telle qu'on la peint, sur
+chaque copie du modèle — la maquette lointaine de son HLOD garde l'image cuite —, un instant après
+chaque trait, et la garde tant que son onglet reste ouvert, enregistrée ou non. Fermer l'onglet
+rend au modèle son image cuite : celle d'avant tant que la compilation n'est pas finie. Comme pour
+les matériaux, chaque modèle compilé depuis ce fichier garde caché le `.glb` ou le `.gltf` d'avant
+la première modification, et **Revenir à l'original**, depuis n'importe lequel, le remet et les
 recompile tous ; une image rangée à côté du `.gltf` est, elle, écrite par-dessus comme toute image
 du projet. Un navigateur qui ne sait pas encoder le format de l'image (Safari pour le WebP) refuse
 l'enregistrement plutôt que d'écrire un autre format. Ne se peint pas, et l'éditeur dit pourquoi,
-une image compressée pour la carte graphique (KTX2, Basis, DDS), d'un format inconnu, ou rangée
-dans un fichier `.bin` que le `.gltf` partage avec ses maillages (enregistrez alors le modèle en un
-seul `.glb`). Un onglet d'image de modèle ne se renomme pas et ne se supprime pas : c'est le modèle
-qui porte le nom et le fichier. Un agent fait de même avec `model.listImages`, puis `image.open` et
+une image compressée pour la carte graphique (KTX2, Basis, DDS), d'un format inconnu, ou rangée dans
+un fichier `.bin` que le `.gltf` partage avec ses maillages (enregistrez alors le modèle en un seul
+`.glb`). Un onglet d'image de modèle ne se renomme pas et ne se supprime pas : c'est le modèle qui
+porte le nom et le fichier. Un agent fait de même avec `model.listImages`, puis `image.open` et
 `image.save` sur le chemin qu'elle donne.
 
 ## Exporter

@@ -81,6 +81,7 @@
     },
     "choices": {
       "noiseFunction": {
+        "cellnoise": "Coloured cells",
         "simplex": "Simplex",
         "gradient": "Gradient",
         "fastGradient": "Fast gradient",
@@ -198,6 +199,7 @@
       "sceneTexture": "Scene Texture",
       "sceneTextureSize": "Scene Texture Size",
       "noise": "Noise",
+      "vectorNoise": "Vector Noise",
       "add": "Add",
       "subtract": "Subtract",
       "multiply": "Multiply",
@@ -266,6 +268,7 @@
       "sceneTexture": "An image of the scene (colour, depth, stencil): post-process only",
       "sceneTextureSize": "The size in pixels of an image of the scene: post-process only",
       "noise": "A noise of the position, the sum of several finer and finer levels",
+      "vectorNoise": "A noise of the position that gives a colour: a random one per cell (“Coloured cells”) or the nearest point and its distance (“Voronoi”)",
       "add": "A + B; an unwired input takes its constant",
       "subtract": "A − B",
       "multiply": "A × B: tinting a colour, scaling an intensity",
@@ -417,6 +420,7 @@
       "levelScale": "Level Scale",
       "tiling": "Tiling",
       "repeatSize": "Repeat Size",
+      "tileSize": "Tile Size",
       "r": "R",
       "g": "G",
       "b": "B",
@@ -480,8 +484,9 @@
       "outputMin": "The result’s low value",
       "outputMax": "The result’s high value",
       "levelScale": "How much finer each level is than the one before",
-      "tiling": "Makes the noise repeat every repeat size",
+      "tiling": "Makes the noise repeat: its pattern comes back the same after the repeat size (or a vector noise’s tile size), for a texture that tiles without a seam.",
       "repeatSize": "The number of cells after which the noise repeats",
+      "tileSize": "The number of cells after which the noise repeats, when tiling is on",
       "r": "Keeps the first component",
       "g": "Keeps the second component",
       "b": "Keeps the third component",
@@ -498,7 +503,8 @@
       "type": "The input’s kind of value: a number, a vector of two, three or four components, or a texture; a wider value is cut, a number repeated",
       "usePreviewValueAsDefault": "When a call wires nothing to this input, it reads its preview value; unchecked, such a call is refused",
       "called": "Set by the engine when it unfolds a call: the input then reads what the call wires to it, not its preview",
-      "collection": "The parameter collection this node reads the named value from: changing it there changes every material that reads it"
+      "collection": "The parameter collection this node reads the named value from: changing it there changes every material that reads it",
+      "vectorNoiseFunction": "What the vector noise gives: “Coloured cells” gives each cell of the lattice a random colour; “Voronoi”, the nearest of the points scattered in the cells, and its distance."
     },
     "outputInactive": "No effect in this blend mode — {{hint}}",
     "functionDescription": "A graph other materials call: its Function Input nodes are the pins a call feeds, its Function Output nodes the ones it gives.",

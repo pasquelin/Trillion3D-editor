@@ -34,6 +34,11 @@ describe('a material node’s properties that wait on something, greyed', () => 
       turn: 'on',
       names: [{ key: 'material.props.tiling' }],
     })
+    expect(nodePropWaitsOn(node('vectorNoise'), 'tileSize')).toEqual({
+      turn: 'on',
+      names: [{ key: 'material.props.tiling' }],
+    })
+    expect(nodePropWaitsOn(node('vectorNoise', { tiling: true }), 'tileSize')).toBeUndefined()
     expect(nodePropWaitsOn(node('noise'), 'relativeToCamera')).toEqual({ say: 'wirePosition' })
   })
 

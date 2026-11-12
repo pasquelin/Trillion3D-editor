@@ -5,13 +5,15 @@ import {
   showLivePicture,
   isHung,
 } from '@/stores/livePictures'
-import { isCanvasDirty, useCanvases } from '@/stores/canvases'
+import { heldAsNoFile, isCanvasDirty, useCanvases } from '@/stores/canvases'
 import { onProjectChange } from '@/stores/project'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
 import { PNG } from '@/helpers/pictureEncoding'
 import { composedRule } from '@/engines/canvas/paintRule'
-import { isModelImage } from '@/model/modelImage'
+import { isModelImage, modelImageOf, type ModelImageRef } from '@/model/modelImage'
+import { modelsCompiledFrom } from '@/features/compile/sourceModels'
+import { endModelImage, forgetLoadedModels, showModelImage } from '@/runtime/liveModelImages'
 import { canvasHost } from './canvasHosts'
 import { holdsLight } from './layerRules'
 
@@ -41,7 +43,59 @@ const showing = new Map<string, Showing>()
  */
 const toldUngraded = new Set<string>()
 
-/** Shows the picture at `path` as its tab draws it, while it is unsaved; else its file again. */
+/**
+ * Whether the picture at `path`, `dirty` or not, shows as its tab draws it: while it is unsaved —
+ * and a model's image, once painted (`showing` holds it), for as long as its tab is open, saved or
+ * not: its file reaches the scene only through a compile, which only the painted picture is sure to
+ * match (`runtime/liveModelImages`); never one read reduced (`heldAsNoFile`), saved beside the
+ * model, never into it.
+ */
+function shows(path: string, dirty: boolean): boolean {
+  if (!isModelImage(path)) return dirty
+  // Read reduced, it is no picture of the model's: saved beside it, never into it.
+  if (heldAsNoFile(path)) return false
+  return dirty || showing.has(path)
+}
+
+/** The picture at `path` shown as its file again. */
+function unshow(path: string): void {
+  if (isModelImage(path)) void endModelImage(path)
+  else endLivePicture(path)
+}
+
+/**
+ * Shows `png` as `image`, the image of a model `path` names, in every model compiled from its file
+ * now, decoded as the engine reads it — neither premultiplied nor turned —; not when it stopped
+ * showing meanwhile (`current`). Whether it was shown.
+ */
+async function showModelPicture(
+  path: string,
+  image: ModelImageRef,
+  png: Uint8Array<ArrayBuffer>,
+  current: () => boolean,
+): Promise<boolean> {
+  const [decoded, models] = await Promise.allSettled([
+    createImageBitmap(new Blob([png], { type: 'image/png' }), {
+      premultiplyAlpha: 'none',
+      colorSpaceConversion: 'none',
+      imageOrientation: 'none',
+    }),
+    // Read at each step: a model compiled from the file since is reached too.
+    modelsCompiledFrom(image.model),
+  ])
+  const picture = decoded.status === 'fulfilled' ? decoded.value : null
+  // Refused — an engine going down, a read failing —, or no longer shown: the next step tries.
+  if (!picture || models.status === 'rejected' || !current()) {
+    picture?.close()
+    return false
+  }
+  await showModelImage(path, models.value, image.index, picture)
+  return true
+}
+
+/**
+ * Shows the picture at `path` as its tab draws it, while it shows (`shows`); else its file again.
+ */
 async function show(path: string, at: Showing): Promise<void> {
   at.timer = null
   if (at.making) {
@@ -50,10 +104,12 @@ async function show(path: string, at: Showing): Promise<void> {
   }
   const host = canvasHost(path)
   const entry = useCanvases.getState().entries[path]
-  if (!host || !entry?.ready || !isCanvasDirty(useCanvases.getState(), path)) return
-  // A float picture shows live in a sky alone, which reads its light as painted: one nothing hangs
-  // costs nothing.
-  const light = holdsLight(entry.state)
+  const wanted = () => shows(path, isCanvasDirty(useCanvases.getState(), path))
+  if (!host || !entry?.ready || !wanted()) return
+  // A float picture shows live in a sky alone, which reads its light as painted — a model's image
+  // on its models, whatever its depth —: one nothing hangs costs nothing.
+  const image = modelImageOf(path)
+  const light = !image && holdsLight(entry.state)
   if (light && !isHung(path)) return
   // Drawn without the gradings it shows, the scene would take a picture the tab does not: its
   // file instead, a live picture shown before let go, said once.
@@ -61,13 +117,13 @@ async function show(path: string, at: Showing): Promise<void> {
     if (!toldUngraded.has(path)) writeLog('warning', 'image', i18n.t('layers.gradeNoWebGL'))
     toldUngraded.add(path)
     at.shown = null
-    endLivePicture(path)
+    unshow(path)
     return
   }
   toldUngraded.delete(path)
   at.making = true
-  // Saved or let go meanwhile: its file speaks for it again.
-  const current = () => showing.get(path) === at && isCanvasDirty(useCanvases.getState(), path)
+  // Let go meanwhile — or saved, a picture not a model's —: its file speaks for it again.
+  const current = () => showing.get(path) === at && wanted()
   try {
     if (light) {
       // Its light, past 1, handed to the skies as it is.
@@ -81,14 +137,17 @@ async function show(path: string, at: Showing): Promise<void> {
     // The flatten a save writes, kept by the engine: the save that follows encodes nothing more.
     const png = await host.flatten(PNG)
     if (png && png !== at.shown && current()) {
-      at.shown = png
-      showLivePicture(path, png)
+      if (!image) {
+        at.shown = png
+        showLivePicture(path, png)
+      } else if (await showModelPicture(path, image, png, current)) at.shown = png
     }
   } catch {
     // An engine going down mid-read: the next edit shows it, the file meanwhile.
   } finally {
     at.making = false
-    if (at.again) {
+    // Let go meanwhile — its tab closed —: nothing to show again.
+    if (at.again && showing.get(path) === at) {
       at.again = false
       schedule(path)
     }
@@ -106,7 +165,7 @@ function stop(path: string): void {
   const at = showing.get(path)
   if (at?.timer) clearTimeout(at.timer)
   showing.delete(path)
-  endLivePicture(path)
+  unshow(path)
 }
 
 let started = false
@@ -115,7 +174,8 @@ let started = false
  * What the image editor paints shows in the scene before it is saved: each picture held unsaved
  * shows its tab's flatten (`stores/livePictures`), a moment after each step — a stroke, an undo, a
  * layer hidden — and its file again once saved, let go, or moved away from. A float picture shows
- * in the skies that hang it, its light handed over as painted (`showLiveLight`).
+ * in the skies that hang it, its light handed over as painted (`showLiveLight`); a model's image in
+ * every model compiled from its file (`showModelPicture`), until its tab is closed.
  */
 export function startLivePictures(): void {
   if (started) return
@@ -123,10 +183,7 @@ export function startLivePictures(): void {
   useCanvases.subscribe((state, previous) => {
     if (state.entries === previous.entries) return
     for (const [path, entry] of Object.entries(state.entries)) {
-      // Nothing draws a model's image by its path: the scene draws the model's compile, which only
-      // a save and a compile change (`ecarts-moteur.md`, « Image d'un modèle compilé »).
-      if (isModelImage(path)) continue
-      if (!isCanvasDirty(state, path)) {
+      if (!shows(path, isCanvasDirty(state, path))) {
         if (showing.has(path)) stop(path)
         continue
       }
@@ -139,6 +196,8 @@ export function startLivePictures(): void {
   })
   onProjectChange(() => {
     for (const path of [...showing.keys()]) stop(path)
+    // Another project's models, under paths this one may hold too.
+    forgetLoadedModels()
   })
   // A sky starting to hang a float picture painted unsaved shows it as painted.
   onSkyHang(path => {

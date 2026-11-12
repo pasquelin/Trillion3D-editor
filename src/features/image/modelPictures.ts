@@ -38,8 +38,8 @@ import { asStored, storedSizeOf } from './pictureSize'
  * (`model/modelImage.ts`): read out of the model file — its `.glb`'s binary, a `.gltf`'s data
  * address or buffer, or the file a `.gltf` names beside it —, and written back into it in their
  * own kind, PNG, JPEG or WebP. The scene draws a model from its compile, which keeps its pictures
- * by itself: a save recompiles the models made from the file, and the scene shows the new picture
- * once those compiles are done (`ecarts-moteur.md`, « Image d'un modèle compilé »).
+ * by itself: a save recompiles the models made from the file, whose new picture the scene loads
+ * once those compiles are done; meanwhile it shows the picture as painted (`livePublisher.ts`).
  */
 
 /**

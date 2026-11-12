@@ -25,6 +25,7 @@ import { placesItsMaps, placeUvs, uvPlacement, type UvPlacement } from './uvTili
 import { withoutNulls } from '@shared/collections'
 import { fieldsOutOfKind, type EngineTarget } from '@/model/engineFields'
 import { DEG } from '@shared/vec3'
+import { modelLoaded } from './liveModelImages'
 
 /**
  * A level's actors as engine objects. Shared by the editor's viewport, the play mode and every
@@ -435,6 +436,7 @@ export async function loadModel(
   try {
     const model = await scene.load(await assets.url(source))
     group.add(model)
+    modelLoaded(source, model)
   } catch (error) {
     console.warn(`[trillion3d-editor] model ${source} could not be loaded`, error)
   }

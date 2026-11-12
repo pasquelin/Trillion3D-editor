@@ -1,6 +1,7 @@
 import { mdiAlertCircle } from '@mdi/js'
 import { memo, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { UiIcon } from '@/components/UiIcon'
 import { cn } from '@/helpers/cn'
 import { sameValues } from '@/helpers/objects'
@@ -32,6 +33,7 @@ import {
 } from '../materialGraphLayout'
 import { basename } from '@/vfs/types'
 import { familyLook } from '../materialFamilies'
+import { choiceWord } from '../materialNodeProps'
 
 /** The pin's word: a channel in capitals, the whole value unnamed — a mask's usual label. */
 const outputLabel = (mask: string): string => mask.toUpperCase()
@@ -64,13 +66,16 @@ export function valueText(value: NodeProp | undefined): string {
 }
 
 /** What a node holds, under its title: a constant's value, a mask's channels, an image. */
-function subtitleOf(node: GraphNodeDoc): string {
+function subtitleOf(node: GraphNodeDoc, t: TFunction): string {
   if (node.kind === 'componentMask')
     return ['r', 'g', 'b', 'a']
       .filter(channel => node.props[channel] === true)
       .join('')
       .toUpperCase()
-  if (node.kind === 'noise') return String(node.props.noiseFunction ?? '')
+  const fn = node.props.noiseFunction
+  // A noise's function, by the word its Details menu names it by; none, nothing.
+  if (node.kind === 'noise' || node.kind === 'vectorNoise')
+    return typeof fn === 'string' && fn ? choiceWord(t, 'noiseFunction', fn) : ''
   if (node.kind === FUNCTION_CALL)
     return node.function ? basename(node.function).replace(MATERIAL_EXTENSION, '') : ''
   const named = nameOf(node)
@@ -336,7 +341,7 @@ export const MaterialGraphNode = memo(function MaterialGraphNode({
     ? value
       ? t('material.paramValue', { value })
       : t('material.paramLine')
-    : subtitleOf(node)
+    : subtitleOf(node, t)
   const swatch = swatchOf(node)
   const inline = outputsInline(box.inputs, box.outputs)
   const rows = Math.max(box.inputs.length, box.outputs.length, 1)
