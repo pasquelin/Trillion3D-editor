@@ -3,15 +3,15 @@ import { NEUTRAL_ADJUSTMENTS, type AdjustmentStack } from '@shared/domain/adjust
 import type { Engine } from '@/engine/loadEngine'
 import { createHungPanorama, type PaintedSkies } from './hungPanorama'
 
-/** What the dome was asked, in order: the dome draws on the engine, and is tested in the app. */
-const dome = vi.hoisted(() => ({ log: [] as unknown[][] }))
+/** What the backdrop was asked, in order: it draws on the engine, and is tested in the app. */
+const backdrop = vi.hoisted(() => ({ log: [] as unknown[][] }))
 
-vi.mock('./skyDome', () => ({
-  createSkyDome: () => ({
-    mesh: {},
+vi.mock('./skyBackdrop', () => ({
+  createSkyBackdrop: () => ({
+    part: () => null,
     hang: (source: { path?: string } | null, stack: unknown) =>
-      dome.log.push(['hang', source?.path ?? null, stack]),
-    setAdjustments: (stack: unknown) => dome.log.push(['grade', stack]),
+      backdrop.log.push(['hang', source?.path ?? null, stack]),
+    setAdjustments: (stack: unknown) => backdrop.log.push(['grade', stack]),
     dispose: () => undefined,
   }),
 }))
@@ -37,12 +37,12 @@ const B = 'Images/b.png'
 function setup(settleGrade = false, painted?: PaintedSkies) {
   const reads = vi.fn(async (_path: string) => new Uint8Array())
   const watchers: ((path: string) => void)[] = []
-  // `as`: the dome is mocked, so nothing here reaches the engine.
+  // `as`: the backdrop is mocked, so nothing here reaches the engine.
   const hung = createHungPanorama({} as Engine, {
-    radius: 1,
     maxWidth: 4,
     read: reads,
     onFrame: () => undefined,
+    onBackdrop: () => undefined,
     onHung: () => undefined,
     onLight: () => undefined,
     onProblem: () => undefined,
@@ -61,9 +61,9 @@ const graded = (patch: Partial<AdjustmentStack>): AdjustmentStack => ({
   ...patch,
 })
 
-describe('a file hung on a dome', () => {
+describe('a file hung as the backdrop', () => {
   beforeEach(() => {
-    dome.log.length = 0
+    backdrop.log.length = 0
   })
   afterEach(() => vi.useRealTimers())
 
@@ -101,7 +101,7 @@ describe('a file hung on a dome', () => {
     hung.load(A)
     await hung.settled()
     expect(reads).not.toHaveBeenCalled()
-    expect(dome.log.at(-1)?.[1]).toBe('painted')
+    expect(backdrop.log.at(-1)?.[1]).toBe('painted')
     // Read again as it changes: held once all the same.
     watchers[0](A)
     expect(held).toEqual([A])
@@ -119,7 +119,7 @@ describe('a file hung on a dome', () => {
     hung.load(A)
     await hung.settled()
     hung.grade(graded({ exposure: 1 }))
-    expect(dome.log.at(-1)).toEqual(['grade', graded({ exposure: 1 })])
+    expect(backdrop.log.at(-1)).toEqual(['grade', graded({ exposure: 1 })])
     hung.dispose()
   })
 
@@ -128,12 +128,12 @@ describe('a file hung on a dome', () => {
     const { hung } = setup(true)
     hung.load(A)
     await hung.settled()
-    dome.log.length = 0
+    backdrop.log.length = 0
 
     hung.grade(graded({ exposure: 1, rotationY: 0.5 }))
-    expect(dome.log).toEqual([['grade', graded({ rotationY: 0.5 })]])
+    expect(backdrop.log).toEqual([['grade', graded({ rotationY: 0.5 })]])
     vi.advanceTimersByTime(120)
-    expect(dome.log.at(-1)).toEqual(['grade', graded({ exposure: 1, rotationY: 0.5 })])
+    expect(backdrop.log.at(-1)).toEqual(['grade', graded({ exposure: 1, rotationY: 0.5 })])
     hung.dispose()
   })
 
@@ -143,12 +143,12 @@ describe('a file hung on a dome', () => {
     hung.load(A)
     await hung.settled()
     hung.grade(graded({ exposure: 2 }))
-    dome.log.length = 0
+    backdrop.log.length = 0
 
     hung.load(B)
     await hung.settled()
     // Handed with the grade, not taken down first: the canvas the last picture held is kept.
-    expect(dome.log).toEqual([['hang', B, graded({ exposure: 2 })]])
+    expect(backdrop.log).toEqual([['hang', B, graded({ exposure: 2 })]])
     hung.dispose()
   })
 
@@ -163,15 +163,15 @@ describe('a file hung on a dome', () => {
     )
     // A drag's quiet still waiting as another file is asked for, with a grade of its own.
     hung.grade(graded({ exposure: 1 }))
-    dome.log.length = 0
+    backdrop.log.length = 0
     hung.load(B)
     hung.grade(graded({ exposure: 2 }))
 
     vi.advanceTimersByTime(1000)
-    expect(dome.log).toEqual([])
+    expect(backdrop.log).toEqual([])
     arrive()
     await hung.settled()
-    expect(dome.log).toEqual([['hang', B, graded({ exposure: 2 })]])
+    expect(backdrop.log).toEqual([['hang', B, graded({ exposure: 2 })]])
     hung.dispose()
   })
 })

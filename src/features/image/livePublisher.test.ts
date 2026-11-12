@@ -153,7 +153,7 @@ describe('a float picture painted and not saved yet', () => {
     runCanvasCommand(SKY, renameLayer('layer-1', 'Dusk'))
     await vi.advanceTimersByTimeAsync(300)
     expect(told).toEqual([SKY])
-    // A second dome hanging it reads nothing more: the light is the same.
+    // A second sky hanging it reads nothing more: the light is the same.
     const read = reads.light
     const second = PAINTED_SKIES.hang(SKY)
     await vi.advanceTimersByTimeAsync(300)

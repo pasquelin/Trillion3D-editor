@@ -1,6 +1,6 @@
 import { messageOf } from '@shared/guards'
 import { isAtOrUnder } from '@shared/domain/folder'
-import type { Object3D, World } from 'trillion3d'
+import type { Texture, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { LevelSettings, Sky } from '@/model/level'
 import { isSkyDocument } from '@/model/skybox'
@@ -18,14 +18,7 @@ import {
   type SkyDress,
 } from './skyDress'
 import type { SkyCube } from './skyLight'
-
-/**
- * Metres. A sky material is drawn after the opaque surfaces with no depth of its own: the air, the
- * fog and the clouds lie over it at any distance (measured), and only what stands beyond it is
- * covered. A perspective camera draws to infinity, whatever its `far`; an orthographic one stops at
- * its plane, so a side view of the quad layout shows no dome.
- */
-const DOME_RADIUS = 100_000
+import { withBackdrop } from './skyBackdrop'
 
 /**
  * How wide a level's picture hangs. Twice what the sky's viewer works at: a game looks at a quarter
@@ -42,7 +35,7 @@ type LevelSkyHost = {
    * editor's alone: a game's files do not change, and Play plays the level as it stood.
    */
   watch?: (listen: (path: string) => void) => () => void
-  /** The editor's float pictures painted unsaved, which its dome shows as painted. */
+  /** The editor's float pictures painted unsaved, which its backdrop shows as painted. */
   painted?: PaintedSkies
 }
 
@@ -53,9 +46,10 @@ type Hanging = {
 }
 
 /**
- * A level's sky for the life of a world: the module's parts, and beside them what the level hangs
- * (`LevelSettings.skybox`) on a dome that follows the camera, with its grading, its sun and the
- * light it gives the module's sky light. The one writer of `scene.sky` and `scene.background`.
+ * A level's sky for the life of a world: the module's parts, and among them what the level hangs
+ * (`LevelSettings.skybox`) as the module's backdrop, drawn at infinity, with its grading, its sun
+ * and the light it gives the module's sky light. The one writer of `scene.sky` and
+ * `scene.background`.
  *
  * What hangs is built with the first level that hangs something and goes with the last: a level
  * without a skybox holds nothing more than its parts.
@@ -72,19 +66,27 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
   let reading: Promise<void> = Promise.resolve()
   let writtenKey: string | null = null
   let writtenCube: SkyCube | null = null
-  /** The dome turns at once; the light, which costs a rebuild, once the hand settles. */
+  let writtenMap: Texture | null = null
+  /** The backdrop turns at once; the light, which costs a rebuild, once the hand settles. */
   let settledTurn = 0
 
-  /** Written on a change only: `scene.sky` rebuilds the module. */
+  /**
+   * Written on a change only: `scene.sky` rebuilds the module. What hangs is its backdrop, the
+   * module on for it alone where the level switches every other part off.
+   */
   const writeSky = () => {
     const cube = hanging?.panorama.cube() ?? null
     const light = cube && dress && { intensity: dress.intensity, rotationY: settledTurn }
-    // The cube by identity: a million numbers say nothing a key could hold.
-    const key = JSON.stringify([parts, light])
-    if (key === writtenKey && cube === writtenCube) return
+    const backdrop = hanging?.panorama.backdrop.part() ?? null
+    const map = backdrop?.map ?? null
+    // The cube and the picture by identity: a million numbers say nothing a key could hold.
+    const key = JSON.stringify([parts, light, backdrop && { ...backdrop, map: null }])
+    if (key === writtenKey && cube === writtenCube && map === writtenMap) return
     writtenKey = key
     writtenCube = cube
-    scene.sky = skyLitBy(parts, cube && light && { cube, ...light })
+    writtenMap = map
+    const lit = skyLitBy(parts, cube && light && { cube, ...light })
+    scene.sky = withBackdrop(lit, backdrop)
     world.invalidate()
   }
 
@@ -94,13 +96,13 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
       import('./skySun'),
     ])
     const panorama = createHungPanorama(engine, {
-      radius: DOME_RADIUS,
       maxWidth: LEVEL_SKY_WIDTH,
       read: async path => fetchBytes(await assets.url(path)),
-      // A film behind a hidden dome has nothing to draw; its light follows through `onLight`.
+      // A film behind a hidden backdrop has nothing to draw; its light follows through `onLight`.
       onFrame: () => {
-        if (panorama.dome.mesh.visible) world.invalidate()
+        if (panorama.backdrop.part()?.visible) world.invalidate()
       },
+      onBackdrop: () => writeSky(),
       onHung: () => world.invalidate(),
       onLight: () => {
         settledTurn = dress?.adjustments.rotationY ?? 0
@@ -112,20 +114,11 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
       settleGrade: true,
       painted,
     })
-    scene.add(panorama.dome.mesh)
     const sun = createSkySun(engine, scene)
-    let at: { x: number; y: number; z: number } | null = null
-    const stopFollowing = world.beforeFrame(() => {
-      const { x, y, z } = world.camera.getWorldPosition()
-      if (at?.x === x && at.y === y && at.z === z) return
-      at = { x, y, z }
-      panorama.dome.follow(x, y, z)
-    })
     return {
       panorama,
       applySun: worn => sun.apply(dressSun(parts, worn)),
       letGo() {
-        stopFollowing()
         panorama.dispose()
         sun.dispose()
       },
@@ -148,8 +141,8 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
     }
     hanging.applySun(next)
     const { panorama } = hanging
-    panorama.dome.setIntensity(next.intensity)
-    panorama.dome.setVisible(next.showBackground)
+    panorama.backdrop.setIntensity(next.intensity)
+    panorama.backdrop.setVisible(next.showBackground)
     // Asked for first, so a grade that comes with another file waits for it rather than regrading
     // the picture on its way out.
     panorama.load(next.source)
@@ -185,10 +178,6 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
   })
 
   return {
-    /** What a ray through the level must pass by: what hangs is no surface of it. */
-    surfaces(): Object3D[] {
-      return hanging ? [hanging.panorama.dome.mesh] : []
-    },
     /**
      * The level's backdrop as its settings say. `sky` is for a view that takes a part away, the
      * Fog show flag; a game passes the level's own.
