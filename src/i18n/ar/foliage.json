@@ -289,7 +289,7 @@
     "addBlocking": "إضافة حجم حاجب",
     "addBlockingHint": "يضع صندوقًا لا تنمو فيه الأحجام الإجرائية شيئًا عند إعادة محاكاتها التالية، أو لا ينمو فيه إلا ما يُبقيه منحنى «تخفيف الكثافة» الخاص به",
     "filterTranslucent": "شبه شفاف",
-    "filterTranslucentHint": "يمكن للنباتات أن تستقر أيضًا على الأجسام الشفافة في المشهد (عتامة أقل من 1، أو خامة شبه شفافة، أو إضافية، أو مضاعَفة)؛ وعند إلغاء التحديد تمرّ عبرها حتى ما تحتها",
+    "filterTranslucentHint": "Foliage can also land on the scene’s see-through objects (opacity under 1, a translucent, additive, modulate, Alpha Composite or Alpha Holdout material); unticked, it goes through them to what lies below",
     "typeActions": "إجراءات النوع",
     "typeActionsHint": "تحديد مثيلات هذا النوع، أو إزالته من اللوحة؛ ويعمل ذلك أيضًا بالنقر بالزر الأيمن على السطر",
     "selectInstances": "تحديد المثيلات",

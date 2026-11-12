@@ -58,6 +58,8 @@
     "fallbackHint": "在此处未接入任何连线时材质提供的值：即其基础属性（在细节中设置）",
     "statsNodesHint": "输出能够到达的节点，占图中全部节点的部分：其余节点不产生任何开销",
     "statsSamplesHint": "节点图中能到达的纹理读取次数，以及它读取的不同纹理数量",
+    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
+    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
     "statsStateHint": "引擎编译器对所绘节点图的说明",
     "statsFaultHint": "在节点图中选中此节点：细节面板会显示其设置",
     "statsNodes_one": "{{count}} / {{total}} 个节点",
@@ -122,13 +124,15 @@
       "volume": "体积"
     },
     "blendMode": "混合模式",
-    "blendModeHint": "表面与其后方内容的混合方式。遮罩会去除低于阈值的像素，使其后方内容显露，适用于植被或栅栏。半透明可透视并呈现不透明度；叠加会加上其光亮；调制会使其变暗",
+    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
     "blendModes": {
       "opaque": "不透明",
       "masked": "遮罩",
       "translucent": "半透明",
       "additive": "叠加",
-      "modulate": "调制"
+      "modulate": "调制",
+      "alphaComposite": "Alpha Composite",
+      "alphaHoldout": "Alpha Holdout"
     },
     "twoSided": "双面",
     "twoSidedHint": "同时绘制面的背面，适用于从两侧都能看到的树叶或布料",
@@ -144,6 +148,7 @@
       "texture": "图表中的一张贴图，使用此名称：实例可以替换它",
       "switch": "静态开关：它选择图表中的一个分支；更改它会重新构建材质"
     },
+    "vectorAxis": "{{name}} — {{axis}}",
     "vectorAlpha": "{{name}} — A",
     "vectorAlphaHint": "向量的第四个分量，与其颜色分开",
     "parent": "父材质",
@@ -589,6 +594,7 @@
     "alignNeeds": "至少需要选中 {{least}} 个节点；注释框不计入",
     "outputInactiveUnlit": "对无光照材质无效 — {{hint}}",
     "outputInactiveTranslucent": "对半透明材质无效 — {{hint}}",
-    "outputInactiveModel": "着色模型未来自图表时无效 — {{hint}}"
+    "outputInactiveModel": "着色模型未来自图表时无效 — {{hint}}",
+    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
   }
 }

@@ -1,6 +1,6 @@
 import type { GraphProblem, GraphReadingOptions, MaterialGraph } from 'trillion3d'
 import { describe, expect, it, vi } from 'vitest'
-import { checkMaterial } from '@/engine/materialCheck'
+import { costMaterial, inspectMaterial } from '@/engine/materialCheck'
 import {
   MaterialAsset,
   newMaterial,
@@ -16,6 +16,9 @@ import {
   templateAsset,
   templateDomain,
 } from '../materialTemplates'
+
+/** The counts the mocked engine was asked for. */
+const counted = vi.hoisted(() => ({ asked: 0 }))
 
 /** The engine's own check, from its pinned sources, with no GPU: what `material.check` runs. */
 vi.mock('@/engine/loadEngine', async () => {
@@ -34,6 +37,10 @@ vi.mock('@/engine/loadEngine', async () => {
       graph: (domain: string) => new Graph(domain),
       check: async (graph: MaterialGraph, options: GraphReadingOptions = {}) =>
         checkGraph(graph, options),
+      cost: async () => {
+        counted.asked += 1
+        return { counted: counted.asked }
+      },
     },
     texture: { data: () => new Texture() },
   }
@@ -95,26 +102,44 @@ describe('the domain a template says it has', () => {
   })
 })
 
+/** A graph the real compiler refuses: a noise read at two numbers. */
+function noiseAtTwoNumbers(): MaterialFile {
+  return {
+    ...newMaterial(),
+    graph: {
+      nodes: [
+        { id: 'n1', kind: 'texCoord', x: 0, y: 0, props: {}, inputs: {} },
+        {
+          id: 'n2',
+          kind: 'noise',
+          x: 0,
+          y: 0,
+          props: { ...TABLE.nodes.noise?.props },
+          inputs: { position: { node: 'n1', output: 0 } },
+        },
+      ],
+      outputs: { baseColor: { node: 'n2', output: 0 } },
+    },
+  }
+}
+
 describe('the material library', () => {
   it('is checked by the real compiler, which refuses a noise read at two numbers', async () => {
-    const wrong: MaterialFile = {
-      ...newMaterial(),
-      graph: {
-        nodes: [
-          { id: 'n1', kind: 'texCoord', x: 0, y: 0, props: {}, inputs: {} },
-          {
-            id: 'n2',
-            kind: 'noise',
-            x: 0,
-            y: 0,
-            props: { ...TABLE.nodes.noise?.props },
-            inputs: { position: { node: 'n1', output: 0 } },
-          },
-        ],
-        outputs: { baseColor: { node: 'n2', output: 0 } },
-      },
-    }
-    expect((await checkMaterial(wrong)).length).toBe(1)
+    const wrong = noiseAtTwoNumbers()
+    expect((await inspectMaterial(wrong)).length).toBe(1)
+  })
+
+  it('counts a clean file once, from the build its check kept, a faulty one never', async () => {
+    const clean = templateAsset('graph', TABLE, 'Parent.mtlx')
+    if (clean.type !== 'material') throw new Error('Not a material')
+    const before = counted.asked
+    // Never checked: counted after its check, once however often it is asked.
+    const first = await costMaterial(clean)
+    expect(await costMaterial(clean)).toBe(first)
+    expect(counted.asked - before).toBe(1)
+    const faulty = noiseAtTwoNumbers()
+    expect(await costMaterial(faulty)).toBeNull()
+    expect(counted.asked - before).toBe(1)
   })
 
   it('offers at least 150 templates', () => {
@@ -172,7 +197,7 @@ describe('the material library', () => {
   })
 
   it.each(graphs)('$id compiles with the engine', async ({ file }) => {
-    expect(await checkMaterial(file)).toEqual([])
+    expect(await inspectMaterial(file)).toEqual([])
   })
 
   it('cuts its masks with what a raster has', () => {

@@ -289,7 +289,7 @@
     "addBlocking": "Add Blocking Volume",
     "addBlockingHint": "Places a box where the procedural volumes grow nothing at their next resimulation, or only what its Density falloff’s curve lets through",
     "filterTranslucent": "Translucent",
-    "filterTranslucentHint": "Foliage can also land on the scene’s see-through objects (opacity under 1, a translucent, additive or modulate material); unticked, it goes through them to what lies below",
+    "filterTranslucentHint": "Foliage can also land on the scene’s see-through objects (opacity under 1, a translucent, additive, modulate, Alpha Composite or Alpha Holdout material); unticked, it goes through them to what lies below",
     "typeActions": "Type actions",
     "typeActionsHint": "Select this type’s instances, or remove it from the palette; also on a right-click on the row",
     "selectInstances": "Select Instances",

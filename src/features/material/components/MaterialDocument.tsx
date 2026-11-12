@@ -1,10 +1,13 @@
 import { mdiAlertCircle, mdiTextureBox } from '@mdi/js'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useStore } from 'zustand'
 import { EmptyState } from '@/components/EmptyState'
 import { UiIcon } from '@/components/UiIcon'
 import { useMaterialNodeTable } from '@/engine/materialNodes'
 import { DocumentsMessage } from '@/features/shell/Documents/DocumentsMessage'
+import { useFrontPath } from '@/features/shell/documents'
+import { isShownIn, panelsStore } from '@/features/shell/panels'
 import { HINT_TOP } from '@/helpers/tooltip'
 import { useFileDocument } from '@/hooks/useFileDocument'
 import { shownGraph } from '@/model/materialDrawn'
@@ -12,7 +15,7 @@ import { materialDocuments } from '../materialDocuments'
 import { dropReadout, publishReadout } from '../materialReadout'
 import { graphViewOf, useMaterialViews } from '../materialView'
 import { useNodePreviews } from '../useNodePreviews'
-import { useDrawnMaterial, useGraphFaults } from '../useDrawnMaterial'
+import { useDrawnMaterial, useGraphCheck } from '../useDrawnMaterial'
 import { MaterialGraphCanvas } from './MaterialGraphCanvas'
 import { MaterialPreviewStage } from './MaterialPreviewStage'
 
@@ -41,12 +44,17 @@ export function MaterialDocument({ path }: { path: string }) {
   // Its previews switch alone: a pan or a zoom of the graph is the canvas's, not this document's.
   const showPreviews = useMaterialViews(state => graphViewOf(state, path).previews)
   const previews = useNodePreviews(asset, showPreviews)
-  const faults = useGraphFaults(path, drawn)
+  // The engine counts the cost with a second pass: asked only while Statistiques shows it, and
+  // for the document in front (the panel reads that one).
+  const statsShown = useStore(panelsStore, state => isShownIn(state, 'stats'))
+  const inFront = useFrontPath('material') === path
+  const costShown = statsShown && inFront
+  const { faults, cost } = useGraphCheck(path, drawn, costShown)
   const problem = drawn.problem ?? file.error
   // What Details and Statistiques read: the graph compiled once, here. `shownGraph` keeps one
   // object per file read, so an unchanged readout is not published again.
   const counted = drawn.file && table ? shownGraph(drawn.file, table) : drawn.file
-  useEffect(() => publishReadout(path, { file: counted, faults, problem }))
+  useEffect(() => publishReadout(path, { file: counted, faults, problem, cost }))
   useEffect(() => () => dropReadout(path), [path])
 
   if (!asset) return <DocumentsMessage message={file.error ?? t('material.loading')} />

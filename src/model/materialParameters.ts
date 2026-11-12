@@ -1,10 +1,14 @@
+import { linearRgbOf } from '@shared/domain/color'
 import { kindOf, kindReads, shadingReads, slotsOf } from '@/runtime/materialParams'
 import type { MaterialDesc } from './level'
 import {
   STATIC_SWITCH,
   type GraphNodeDoc,
   type MaterialFile,
+  type NodeProp,
   type ParameterValue,
+  VECTOR_FEWEST,
+  VECTOR_MOST,
 } from './materialAsset'
 
 /**
@@ -50,7 +54,7 @@ function nodeValue(node: GraphNodeDoc, type: ParameterType): ParameterValue {
   if (type === 'texture') return node.texture ?? ''
   const value = node.props.value
   if (type === 'switch') return value === true
-  if (type === 'vector') return Array.isArray(value) ? value : [0, 0, 0, 1]
+  if (type === 'vector') return vectorValue(value, widthOf(node))
   return typeof value === 'number' ? value : 0
 }
 
@@ -172,8 +176,29 @@ export function parametersOf(file: MaterialFile): MaterialParameter[] {
   return parameters
 }
 
+/**
+ * Why `value` is no vector for a parameter declared as `declared` (whose length it keeps), or
+ * null: the program is made on that length, and a write of another is refused. At the current
+ * engine pin every vector parameter is compiled as a four-number slot; the engine's next pin sizes
+ * it by its count and `graph.set` refuses another length by name. The declared width, this refusal
+ * and the recompile on a width change prepare for that.
+ */
+function vectorFault(value: ParameterValue, declared?: ParameterValue): string | null {
+  if (!Array.isArray(value)) return 'it takes an array of numbers'
+  if (!value.every(Number.isFinite)) return 'its numbers must be finite'
+  if (value.length < VECTOR_FEWEST || value.length > VECTOR_MOST)
+    return `it takes ${VECTOR_FEWEST} to ${VECTOR_MOST} numbers`
+  if (Array.isArray(declared) && value.length !== declared.length)
+    return `it needs ${declared.length} numbers`
+  return null
+}
+
 /** Whether `value` fits a parameter of `type`: what an override is checked against. */
-export function fitsParameter(type: ParameterType, value: ParameterValue): boolean {
+export function fitsParameter(
+  type: ParameterType,
+  value: ParameterValue,
+  declared?: ParameterValue,
+): boolean {
   switch (type) {
     case 'scalar':
       return typeof value === 'number' && Number.isFinite(value)
@@ -184,13 +209,70 @@ export function fitsParameter(type: ParameterType, value: ParameterValue): boole
     case 'texture':
       return typeof value === 'string'
     case 'vector':
-      return (
-        Array.isArray(value) &&
-        value.length >= 1 &&
-        value.length <= 4 &&
-        value.every(Number.isFinite)
-      )
+      return vectorFault(value, declared) === null
   }
+}
+
+/** A vector parameter node's width: the one it declares, else four (what a file without one
+ *  always meant). */
+export const widthOf = (node: Pick<GraphNodeDoc, 'width'>): number => node.width ?? 4
+
+/** The numbers a value holds: a lone number is the first, numbers are themselves, else none. */
+const numbersOf = (value: unknown): readonly number[] =>
+  Array.isArray(value) ? value : typeof value === 'number' ? [value] : []
+
+/** A vector parameter's value as its program uses it (`buildGraph` draws the same): a number is
+ *  its first component, and the numbers are cut or padded to its `width`. */
+export const vectorValue = (value: NodeProp | readonly number[] | undefined, width = 4): number[] =>
+  fitVector(numbersOf(value), width)
+
+/** A colour (`#rrggbb`) written into a vector of `current`'s length: its linear red, green and
+ *  blue, then `current`'s alpha if it has one; a pair keeps its first two. */
+export const colourVector = (hex: string, current: readonly number[]): number[] =>
+  fitVector([...linearRgbOf(hex), current[3] ?? 1], current.length)
+
+/** A parameter's value as the list of numbers a vector is: a list is itself, else the lone number
+ *  (or nothing) it stands for at the default width. */
+export const vectorOf = (value: ParameterValue): readonly number[] =>
+  Array.isArray(value) ? value : vectorValue(value)
+
+/** `value` cut or padded to `length` numbers: a missing one is 0, a missing fourth 1 (alpha). */
+export const fitVector = (value: readonly number[], length: number): number[] =>
+  Array.from({ length }, (_, at) => value[at] ?? (at === 3 ? 1 : 0))
+
+/**
+ * An override as the parameter it is over draws it. Files are fitted when read, so an old file
+ * keeps drawing: a vector of another length than the declared one (or a lone number) keeps its
+ * numbers, cut or padded to it; any other value that does not fit is `undefined`. Only an
+ * explicit write refuses (`refusedValue`).
+ */
+function fittedOverride(
+  type: ParameterType,
+  value: ParameterValue,
+  declared: ParameterValue,
+): ParameterValue | undefined {
+  if (type === 'vector' && Array.isArray(declared)) {
+    const numbers = numbersOf(value)
+    return numbers.length > 0 && numbers.every(Number.isFinite)
+      ? fitVector(numbers, declared.length)
+      : undefined
+  }
+  return fitsParameter(type, value, declared) ? value : undefined
+}
+
+/** Why `value` is refused for `parameter` (an explicit write, as an action or a script makes it),
+ *  or null; `declared` is the vector whose length it must keep. Only the true reason is said. */
+export function refusedValue(
+  parameter: Pick<MaterialParameter, 'name' | 'type'>,
+  value: ParameterValue,
+  declared?: ParameterValue,
+): string | null {
+  if (fitsParameter(parameter.type, value, declared)) return null
+  const what = `"${parameter.name}" is a ${parameter.type} parameter`
+  if (parameter.type === 'scalar' && typeof value === 'number')
+    return `${what}: its number must be finite`
+  const fault = parameter.type === 'vector' ? vectorFault(value, declared) : null
+  return fault ? `${what}: ${fault}` : what
 }
 
 function nodeWith(node: GraphNodeDoc, type: ParameterType, value: ParameterValue): GraphNodeDoc {
@@ -209,9 +291,10 @@ export function withOverrides(
   overrides: Readonly<Record<string, ParameterValue>>,
 ): MaterialFile {
   const parameters = new Map(parametersOf(file).map(one => [one.name, one]))
-  const fitting = Object.entries(overrides).filter(([name, value]) => {
+  const fitting = Object.entries(overrides).flatMap(([name, value]): [string, ParameterValue][] => {
     const parameter = parameters.get(name)
-    return parameter !== undefined && fitsParameter(parameter.type, value)
+    const fit = parameter && fittedOverride(parameter.type, value, parameter.value)
+    return fit === undefined ? [] : [[name, fit]]
   })
   if (fitting.length === 0) return file
   const values = new Map(fitting)

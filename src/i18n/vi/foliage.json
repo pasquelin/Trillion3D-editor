@@ -289,7 +289,7 @@
     "addBlocking": "Thêm một khối chặn",
     "addBlockingHint": "Đặt một hộp nơi các khối thủ tục sẽ không làm gì mọc ở lần mô phỏng lại tiếp theo, hoặc chỉ những gì đường cong Suy giảm của nó cho qua",
     "filterTranslucent": "Bán trong suốt",
-    "filterTranslucentHint": "Thảm thực vật cũng có thể đặt lên các đối tượng trong suốt của cảnh (độ mờ đục dưới 1, vật liệu bán trong suốt, cộng hoặc nhân); khi bỏ chọn, nó xuyên qua chúng tới những gì ở bên dưới",
+    "filterTranslucentHint": "Foliage can also land on the scene’s see-through objects (opacity under 1, a translucent, additive, modulate, Alpha Composite or Alpha Holdout material); unticked, it goes through them to what lies below",
     "typeActions": "Hành động của loại",
     "typeActionsHint": "Chọn các instance của loại này, hoặc gỡ nó khỏi bảng; cũng có thể nhấp chuột phải vào dòng",
     "selectInstances": "Chọn các instance",

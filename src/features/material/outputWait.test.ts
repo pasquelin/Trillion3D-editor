@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MaterialProperties, type MaterialDomain } from '@/model/materialAsset'
+import { MaterialProperties, type BlendMode, type MaterialDomain } from '@/model/materialAsset'
 import { outputWait, type OutputReading } from './outputWait'
 
 const reading = (
@@ -97,5 +97,14 @@ describe('what a material’s output waits on', () => {
 
   it('says nothing of the other domains, which read what they list', () => {
     expect(outputWait('emissive', reading({}, [], { domain: 'lightFunction' }))).toBeNull()
+  })
+
+  // A shadow catcher is always blended: the Blend Mode row cannot change what waits on a blend.
+  const MODES: BlendMode[] = ['masked', 'translucent']
+  it.each(MODES)('a shadow catcher %s waits on its surface', mode => {
+    const catcher = reading({ blendMode: mode }, [], { surface: { kind: 'shadow' } })
+    expect(outputWait('opacityMask', catcher)).toBe('shadow')
+    expect(outputWait('cloth', catcher)).toBe('translucent')
+    expect(outputWait('opacity', catcher)).toBeNull()
   })
 })

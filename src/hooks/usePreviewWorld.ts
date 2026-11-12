@@ -11,7 +11,7 @@ type PreviewWorld = { resize(): void; dispose(): void }
 
 /**
  * How long a tab put behind another keeps its world: a glance at the other tab and back finds it
- * as it was, and past that its WebGPU device is given back.
+ * as it was, and past that its allocations (sessions, shadow maps, targets) are given back.
  */
 const BEHIND_MS = 10_000
 
@@ -20,8 +20,8 @@ const BEHIND_MS = 10_000
  * once WebGPU and the engine are there and the canvas has a size: the engine refuses to open a
  * world on a canvas still being laid out, and never tries again. Drawn at the canvas's size as
  * the layout changes it. Let go when the tab closes or has stayed behind a while, since every
- * world holds a WebGPU device of its own; the tab shown again opens another. `deps` are what
- * makes it another world.
+ * world allocates its own on the engine's one device; the tab shown again opens another. `deps`
+ * are what makes it another world.
  */
 export function usePreviewWorld<P extends PreviewWorld>(
   canvas: RefObject<HTMLCanvasElement | null>,
