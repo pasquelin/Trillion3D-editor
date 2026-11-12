@@ -11,12 +11,13 @@ import { ToggleField } from '@/components/ToggleField'
 import { ToolButton } from '@/components/ToolButton'
 import { act, runAction } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
-import { asBuilt, ENGINE_CHAIN, gridsOf, type Options } from '@/features/compile/hlodModel'
+import { asBuilt, gridsOf, type Options } from '@/features/compile/hlodModel'
 import {
   levelFactor,
   stageBounds,
   stageEnd,
   stageOwnEnd,
+  stagesOf,
   withStageEnd,
 } from '@/features/compile/hlodStages'
 import { gridCountsOf, streamingWaits } from '@/features/compile/loadingDistances'
@@ -91,15 +92,14 @@ export function useSceneChain(options: Options, layer: string | null = null) {
       }),
     [layers, used],
   )
-  // Stage `level + 1` is HLOD level `level`; a chain that is named counts what is read of it.
-  // A layer not yet listed counts one past the one before it: stages only ever grow along a chain.
-  // Named by none, the chain is the engine's, read from no file: `chain` is then empty.
-  const stages: number[] = own === null ? ENGINE_CHAIN.map((_, level) => level + 1) : []
-  for (const link of chain)
-    stages.push(Math.max(levels.get(link.path) ?? 0, stages.at(-1) ?? 0) + 1)
+  const { stages, layers: stageLayers } = useMemo(
+    () => stagesOf(own, chain, levels),
+    [own, chain, levels],
+  )
   const end = stages.at(-1) ?? 0
   return {
     paths: chain.map(link => link.path),
+    layers: stageLayers,
     complete,
     broken,
     stages,
@@ -211,18 +211,18 @@ export type StageRowsProps = {
  */
 export function StageRows({ options, chain, rank, waits, id, endless, eyes }: StageRowsProps) {
   const { t } = useTranslation()
-  const { paths, stages, end, scale, forever, named } = chain
+  const { paths, stages, end, scale, forever, named, layers } = chain
   const setGrids = (next: Options) => GRID_EDITS.setGrids(gridsOf(next))
-  const endOf = (stage: number) => stageEnd(options, stage, rank)
-  const own = (stage: number) => stageOwnEnd(options, stage, rank)
+  const endOf = (stage: number) => stageEnd(options, stage, rank, layers)
+  const own = (stage: number) => stageOwnEnd(options, stage, rank, layers)
   const setEnd = (stage: number, value: number | null) =>
-    setGrids(withStageEnd(options, stage, value, rank))
+    setGrids(withStageEnd(options, stage, value, rank, layers))
 
   // Row 0 is the object itself, each other one a layer of the chain at its stage: `level + 1`
   // for HLOD level `level` (`hlodStages`). At any distance the last end is hidden, « infinie »:
   // it bounds none of the others, unless another chain of the scene goes on past it.
   const bounds = (stage: number) =>
-    stageBounds(options, forever && end === scale ? scale - 1 : scale, stage, rank)
+    stageBounds(options, forever && end === scale ? scale - 1 : scale, stage, rank, layers)
   const levelLabel = (stage: number) => t('details.hlod.stages.level', { level: stage })
   // A layer's row, `place` its place in the chain: the engine chain's by its word, another's by its
   // level.

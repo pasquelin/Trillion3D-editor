@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { JsonValue } from '@/model/level'
-import { documentStemOf } from '@/model/project'
-import { dirname, joinPath } from '@/vfs/types'
+import { hlodFolderOf } from '@shared/domain/companions'
 
 /**
  * A scene built as one world (`.t3dworld`, the engine's world driver): its model actors placed by
@@ -32,6 +31,15 @@ export type WorldActorEntry = z.infer<typeof WorldActorEntry>
 
 const WorldFile = z.object({ format: z.literal(WORLD_FORMAT), actors: z.array(WorldActorEntry) })
 
+/**
+ * What a world's job is handed besides the project's files: the glTFs the editor writes itself,
+ * by their path in the world (`meshWorld.ts`), and the project images its material graphs read.
+ */
+export type WorldExtras = {
+  files: ReadonlyMap<string, Uint8Array>
+  project: readonly string[]
+}
+
 /** The actors of the world file `world`, as the editor writes them. */
 export const worldActorsIn = (world: string): WorldActorEntry[] =>
   WorldFile.parse(JSON.parse(world)).actors
@@ -46,5 +54,8 @@ export const worldSources = (world: string): string[] => [
 ]
 
 /** Where a scene's build is written: a folder beside the scene, named after it. */
-export const sceneHlodFolder = (scene: string): string =>
-  joinPath(dirname(scene), `${documentStemOf(scene)}_HLOD`)
+export function sceneHlodFolder(scene: string): string {
+  const folder = hlodFolderOf(scene)
+  if (folder === null) throw new Error(`${scene} is not a scene: it has no HLOD folder`)
+  return folder
+}

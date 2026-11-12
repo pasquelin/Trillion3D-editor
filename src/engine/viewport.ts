@@ -26,6 +26,7 @@ import { readableSkyState } from '@/runtime/sky/skyDress'
 import { currentScheme } from '@/stores/bindings'
 import { useEditorStore, writeLog } from '@/stores/editor'
 import { listeners } from '@/helpers/listeners'
+import { changedMembers } from '@shared/collections'
 import { DEFAULT_SETTINGS } from '@shared/domain/settings'
 import { messageOf } from '@shared/guards'
 import { showEngineStats, watchFrames } from './frameReadout'
@@ -178,10 +179,18 @@ export function createViewport(
     editor: true,
     world,
     landed: () => relanded(),
-    skipsModel: id => builtWorld.covers(id),
+    drawnElsewhere: id => builtWorld.covers(id),
+    // A selected mesh is drawn too, whatever draws it: the engine outlines what a view drew, and
+    // cannot hide one object of a built world (`docs/fr/ecarts-moteur.md`).
+    hiddenByWorld: id => builtWorld.hides(id) && !selection.has(id),
   })
   /** The scene's built HLOD, drawn in place of the model actors it holds. */
-  const builtWorld = createBuiltWorldView(world, assets, ids => levelSync.rebuildActors(ids))
+  const builtWorld = createBuiltWorldView(
+    world,
+    assets,
+    ids => levelSync.rebuildActors(ids),
+    ids => levelSync.coverActors(ids),
+  )
   /** Actors in no scene file, built for a sequence's preview (its spawnables), by id. */
   const spawned = new Map<string, Object3D>()
   /**
@@ -340,7 +349,12 @@ export function createViewport(
   let surfaceSeeking = false
   /** Unknown until the editor first says: the world starts with whatever its options gave it. */
   let statsShown: boolean | null = null
-  let selection: string[] = []
+  /** The selected actors' ids, in the order they were picked; a new set at each change. */
+  let selection = new Set<string>()
+  // The same as a list and as one text, made when asked after a change: the follow tick asks every
+  // frame.
+  let chosenAs: { list: string[]; key: string } | null = null
+  const chosen = () => (chosenAs ??= { list: [...selection], key: [...selection].join(',') })
   let lastMetrics: unknown = null
   let drawnSize = ''
   const resized = listeners()
@@ -366,7 +380,9 @@ export function createViewport(
   }
 
   const selectedObjects = (): Object3D[] =>
-    selection.map(id => levelSync.objectOf(id)).filter((o): o is Object3D => o !== null)
+    chosen()
+      .list.map(id => levelSync.objectOf(id))
+      .filter((o): o is Object3D => o !== null)
   /** Where an actor hangs: under its parent actor, or the level's root — never the bare scene. */
   const parentObjectOf = (id: string): Object3D => {
     const parentId = levelSync.actorOf(id)?.parentId
@@ -733,7 +749,7 @@ export function createViewport(
     // The main view's own rectangle: the whole canvas, or the first pane of the quad layout.
     area: () => world.viewport ?? null,
     objectOf: levelSync.objectOf,
-    selection: () => selection,
+    selection: () => chosen().list,
   })
 
   const quad = createQuadView(engine, world, canvas, {
@@ -1017,7 +1033,7 @@ export function createViewport(
     const held = followed
     const centre = held && selectionCentre()
     if (!held || !centre) return
-    const ids = selection.join(',')
+    const ids = chosen().key
     if (ids !== held.ids) {
       followed = { centre, ids }
       return
@@ -1086,7 +1102,11 @@ export function createViewport(
     applyPost(level)
     synced = level
     applyVisibility()
-    selection = [...nextSelection]
+    const before = selection
+    selection = new Set(nextSelection)
+    chosenAs = null
+    // A mesh the built world draws is shown while it is selected, and hidden again after.
+    levelSync.coverActors(changedMembers(before, selection))
     refreshSelection()
     drawBounds()
     world.invalidate()
@@ -1116,7 +1136,7 @@ export function createViewport(
       gameMode = next
       if (!synced) return
       const aids = rigAidsOf(synced, placed, world.controls, next, events.pawn)
-      rigAids.show(aids, rigAidsSelected(synced, aids, selection))
+      rigAids.show(aids, rigAidsSelected(synced, aids, chosen().list))
       world.invalidate()
     },
     /** What the view hides over the level: AI Desktop Studio's isolation (`isolation.ts`). */
@@ -1165,9 +1185,9 @@ export function createViewport(
         return
       }
       if (followed) return
-      this.frame(selection)
+      this.frame(chosen().list)
       const centre = selectionCentre()
-      followed = centre ? { centre, ids: selection.join(',') } : null
+      followed = centre ? { centre, ids: chosen().key } : null
     },
     /**
      * Pilot: the camera jumps to the actor, looking where it faces, and from then on the actor

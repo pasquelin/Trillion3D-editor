@@ -30,3 +30,10 @@ export function foldForFileName(name: string): string {
   // NFC (`T` with a combining diaeresis) compose anew, and folded twice would read as another.
   return name.toLowerCase().normalize('NFC')
 }
+
+/** `2026-11-05_14-03-22`: sortable, and a valid name in every store. */
+export function trashStamp(now: Date): string {
+  const two = (value: number) => String(value).padStart(2, '0')
+  const day = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
+  return `${day}_${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`
+}

@@ -108,22 +108,23 @@ async function described(folder: string, settings: ModelSettings, source: string
 }
 
 /**
- * The objects `key` names in the model's listing, refused when it holds none; null when no listing
- * can be read here.
+ * The objects `key` names in the model's listing, refused when it holds none, and the whole
+ * listing, whose nodes' extras name grids too; null when no listing can be read here.
  */
 async function checkObject(
   source: string | null,
   key: ObjectKey,
   options: Options,
-): Promise<ModelObject[] | null> {
+): Promise<{ found: ModelObject[]; all: ModelObject[] } | null> {
   if (!source || (await pageBlock())) return null
   const { readModelObjects } = await import('./sourceObjects')
-  const found = (await readModelObjects(source, options)).filter(one =>
+  const all = await readModelObjects(source, options)
+  const found = all.filter(one =>
     'index' in key ? one.index === key.index : one.name === key.node,
   )
   if (!found.length)
     throw new Error(`${source} holds no ${keyText(key)} (compile.listObjects lists its objects)`)
-  return found
+  return { found, all }
 }
 
 /**
@@ -303,7 +304,7 @@ export const MODEL_ACTIONS: ActionDef[] = [
     run: async ({ model, node, index, ...patch }) => {
       const { ref, effectiveOptions, readModelSettings, changeOptions } = await modelOf(model)
       const key: ObjectKey = index === undefined ? { node: node ?? '' } : { index }
-      const objects = await checkObject(
+      const listed = await checkObject(
         ref.source,
         key,
         effectiveOptions(await readModelSettings(ref.folder)),
@@ -316,12 +317,27 @@ export const MODEL_ACTIONS: ActionDef[] = [
         // What it draws at besides its own rule, which an end typed alone keeps: from the rules
         // naming it when it is listed, else from the setting for every object (the default).
         const besides = patch.drawDistance
-          ? besidesOf(held, key, objects, patch.drawDistance)
+          ? besidesOf(held, key, listed?.found ?? null, patch.drawDistance)
           : undefined
         const next = withObjectSettings(held, key, patch, besides)
         // And the one it left, when no object loads on it any more, in the same step.
         const left = objectSettingsOf(effective, key).runtimeGrid
-        return { ...current, options: withGridsLeft(next, left ? [left] : [], ruleGrids(next)) }
+        // Without a listing (the page is blocked, or the model has no source) the nodes' own extras
+        // cannot be read, and one may still name the grid: none is let go.
+        return {
+          ...current,
+          options: listed
+            ? withGridsLeft(
+                next,
+                left ? [left] : [],
+                // Every node's extras: one may name a grid too.
+                ruleGrids(
+                  next,
+                  listed.all.map(one => one.extras),
+                ),
+              )
+            : next,
+        }
       })
       return {
         model: ref.folder,
