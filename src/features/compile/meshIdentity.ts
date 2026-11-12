@@ -144,7 +144,8 @@ const placedByWorld = (actor: ActorOf<'mesh'>, files: ReadonlyMap<string, boolea
 export function meshKeyOf(actor: ActorOf<'mesh'>): string {
   const known = keys.get(actor)
   const block = heldBlockOf(actor)
-  if (known && (known.block?.deref() ?? null) === block) return known.key
+  // The same block still held, or none then and now: a block collected since is not `null`.
+  if (known && (known.block ? known.block.deref() === block : block === null)) return known.key
   const key = digest(madeOf(actor))
   keys.set(actor, { key, block: block && new WeakRef(block) })
   return key
