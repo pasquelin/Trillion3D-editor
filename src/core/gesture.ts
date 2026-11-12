@@ -10,6 +10,9 @@
  * carries none is its own step, wherever it lands.
  */
 
+import { listeners } from '@/helpers/listeners'
+import { settledWithin } from '@/helpers/settledWithin'
+
 export type EditGesture = number
 
 let serial = 0
@@ -17,6 +20,8 @@ let serial = 0
 let held: EditGesture | null = null
 /** What had the focus as it began: a field removed with the focus gets no blur to end it. */
 let holder: Element | null = null
+/** Whether the held gesture has written a step yet: a caret only in a box has not. */
+let heldWrote = false
 /** The gesture of the edit being written now. */
 let writing: EditGesture | null = null
 
@@ -29,12 +34,81 @@ export function newEditGesture(): EditGesture {
 export function beginEditGesture(): void {
   held = newEditGesture()
   holder = globalThis.document?.activeElement ?? null
+  heldWrote = false
 }
 
 export function endEditGesture(): void {
   held = null
   holder = null
+  heldWrote = false
+  ended.emit()
 }
+
+/**
+ * A store pushed or merged a step in `gesture`: the gesture its field holds has written, from now
+ * on a drag that agents wait for (`holdsAgents`). Answers `gesture`, what the store tags it with.
+ */
+export function steppedIn(gesture: EditGesture | null): EditGesture | null {
+  if (gesture !== null && gesture === held) heldWrote = true
+  return gesture
+}
+
+/** Whether `gesture` is the one a field holds now. */
+export const isHeld = (gesture: EditGesture | null): boolean =>
+  gesture !== null && gesture === heldEditGesture()
+
+const ended = listeners()
+/** A gesture nobody lets go of must not hold an agent's action forever. */
+const WAIT_FOR_GESTURE_MS = 3000
+/** The gesture an agent's wait last ran out on: a field held on and on — a box typed in at length
+ *  — holds the agents once, not at each of their calls. */
+let waitedOut: EditGesture | null = null
+
+/** Whether an agent's edit asked now waits for a field's gesture: one is held that has written (a
+ *  drag, a box typed in; not a caret only), and no wait ran out on it yet. */
+export function holdsAgents(): boolean {
+  const gesture = heldEditGesture()
+  return gesture !== null && heldWrote && gesture !== waitedOut
+}
+
+/**
+ * Resolves once the gesture a field holds is over, or after a few seconds, from when on it holds
+ * no agent (`holdsAgents`). An agent's edit asked in the middle of a drag waits for it: its own
+ * step, written after the drag's, which stays one step instead of two halves with the agent's
+ * between them.
+ */
+export function heldGestureEnded(): Promise<unknown> {
+  const gesture = held
+  return settledWithin(
+    WAIT_FOR_GESTURE_MS,
+    ended.on,
+    // `held`, not `heldEditGesture()`: a check must not end a gesture while `ended` is told.
+    () => (held === gesture ? undefined : true),
+    () => {
+      waitedOut = gesture
+      return true
+    },
+  )
+}
+
+/** The gesture a ⌘Z cut short: its hand goes on holding it, but nothing it writes lands. */
+let cancelled: EditGesture | null = null
+
+/**
+ * A move along a history (⌘Z, ⇧⌘Z, a jump) that took back the step a held drag wrote
+ * (`createKeyedHistory`): the drag is closed as the one step it is, so the move takes it back
+ * whole, and the pointer's later values land nowhere — the drag ends without a second step.
+ */
+export function cancelHeldGesture(): void {
+  cancelled = heldEditGesture()
+}
+
+/** Whether `gesture` is one a history move cancelled: what it writes is dropped. */
+export const isCancelled = (gesture: EditGesture | null): boolean =>
+  gesture !== null && gesture === cancelled
+
+/** Whether the edit being written is one of a gesture a history move cancelled (to be dropped). */
+export const writingCancelled = (): boolean => isCancelled(writing)
 
 /**
  * The gesture a field holds now: what an edit its hand asks for carries (`act`). A field gone is
@@ -68,6 +142,13 @@ export const ownGesture =
   <T>(onChange: (value: T) => void): ((value: T) => void) =>
   value =>
     inEditGesture(newEditGesture(), () => onChange(value))
+
+/**
+ * Runs `edit` in the gesture under way, or in one of its own: an edit whose id alone would merge
+ * it with the next one of that id (two clicks on « Add ») stays its own step.
+ */
+export const inOwnGesture = <T>(edit: () => T): T =>
+  inEditGesture(writing ?? newEditGesture(), edit)
 
 /** The gesture of the edit under way, or null: what a store tags the entry it pushes with. */
 export const currentEditGesture = (): EditGesture | null => writing

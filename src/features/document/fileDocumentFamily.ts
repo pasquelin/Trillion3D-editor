@@ -1,8 +1,7 @@
 import { z } from 'zod'
 import { isUnder } from '@shared/domain/folder'
 import { messageOf } from '@shared/guards'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { currentEditGesture, inEditGesture } from '@/core/gesture'
+import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
 import { frontPathOf, openDocument, type DocumentKind } from '@/features/shell/documents'
 import { sameValues } from '@/helpers/objects'
 import type { FileDocuments } from '@/stores/fileDocuments'
@@ -148,10 +147,10 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
     next: (held: T) => T,
     show = true,
   ): Promise<string> {
-    const gesture = currentEditGesture()
+    const within = editContext()
     const at = await target(path, show)
     readBackTyped(at)
-    inEditGesture(gesture, () => documents.change(at, next(value(at))))
+    within(() => documents.change(at, next(value(at))))
     return at
   }
 
@@ -171,7 +170,7 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
    * a file that did not parse has nothing to undo back to.
    */
   async function replace(path: string, whole: T): Promise<{ path: string; saved: boolean }> {
-    const gesture = currentEditGesture()
+    const within = editContext()
     const chosen = pathOf(path)
     try {
       await target(chosen)
@@ -191,7 +190,7 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
     // A text that reads stays one undo away; one that does not is what this replaces, and the way
     // out for an agent, who has no tab to fix it in.
     documents.adopt(chosen)
-    inEditGesture(gesture, () => documents.change(chosen, whole))
+    within(() => documents.change(chosen, whole))
     return { path: chosen, saved: false }
   }
 
