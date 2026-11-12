@@ -556,7 +556,8 @@ const attached = (object: Object3D): boolean => sceneOf(object) !== null
 
 /**
  * Starts wearing `path`: built now, and again whenever a file of its chain changes, while `object`
- * hangs in a scene — an image's material, with none, until let go. Returns what lets it go at once.
+ * hangs in a scene — an image's material, with none, until let go. Returns what lets it go at once
+ * and the first build, which settles whatever it makes of it.
  */
 function startWearing(
   engine: Engine,
@@ -566,7 +567,14 @@ function startWearing(
   assets: AssetSource,
   wear: (material: Material) => void,
   read?: (surface: MaterialDesc) => void,
-): () => void {
+  /** Not hung yet is not gone: the object is placed after its other files are read (a light). */
+  awaitsPlace = false,
+): { letGo: () => void; built: Promise<void> } {
+  let placed = false
+  const alive = (object: Object3D): boolean => {
+    if (attached(object)) return (placed = true)
+    return awaitsPlace && !placed && object._alive
+  }
   const wearer: Wearer = {
     path,
     doubleSided,
@@ -581,11 +589,10 @@ function startWearing(
     asked: 0,
     read,
     wear,
-    alive: object ? () => attached(object) : () => true,
+    alive: object ? () => alive(object) : () => true,
   }
   wearers.add(wearer)
-  void rebuild(wearer)
-  return () => drop(wearer)
+  return { letGo: () => drop(wearer), built: rebuild(wearer) }
 }
 
 /** A mesh dressed in a material file once it is built; its own material shows until then. */
@@ -605,8 +612,8 @@ export function wearMaterialFile(
 
 /** Lets go of the material file `mesh` wears, which stays in the scene: another file, or its own
  *  material, takes its place. */
-export function unwearMaterialFile(mesh: Mesh): void {
-  for (const wearer of [...wearers]) if (wearer.object === mesh) drop(wearer)
+export function unwearMaterialFile(object: Object3D): void {
+  for (const wearer of [...wearers]) if (wearer.object === object) drop(wearer)
 }
 
 /** A light's light function from a material file of that domain. */
@@ -615,10 +622,19 @@ export function wearLightFunction(
   light: Light,
   path: string,
   assets: AssetSource,
-): void {
-  startWearing(engine, light, path, false, assets, material => {
-    light.lightFunction = material
-  })
+): Promise<void> {
+  return startWearing(
+    engine,
+    light,
+    path,
+    false,
+    assets,
+    material => {
+      light.lightFunction = material
+    },
+    undefined,
+    true,
+  ).built
 }
 
 /** A post-process material file joined to an image, until it is let go. */
@@ -654,7 +670,7 @@ export function wearBlendable(
     worn = null
   }
   // An image's material is there until `release` lets it go.
-  const letGo = startWearing(engine, null, path, false, assets, material => {
+  const { letGo } = startWearing(engine, null, path, false, assets, material => {
     leave()
     join(material)
   })

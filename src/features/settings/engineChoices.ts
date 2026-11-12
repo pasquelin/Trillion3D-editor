@@ -2,7 +2,7 @@ import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { COMPILER_ITEMS } from '@/features/compile/compilerItems'
 import { childScope } from './fieldWords'
 import { schemaRuns } from './search'
-import { simpleOf } from './schemaControl'
+import { isSection, simpleOf } from './schemaControl'
 
 /** One menu of the engine's fields: where its words live, its field, and the values it offers. */
 export type EngineChoice = {
@@ -23,7 +23,7 @@ function collectChoices(
     const simple = simpleOf(schema)
     if (simple.enum) into.push({ surface, scope, field, values: simple.enum.map(String) })
     // A group of fields is a section of its own, its words under its own scope (`SchemaForm`).
-    else if (simple.type === 'object' && simple.properties)
+    else if (isSection(simple))
       collectChoices(surface, childScope(scope, field), simple.properties, into)
   }
 }

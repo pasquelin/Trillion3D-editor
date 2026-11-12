@@ -1,4 +1,4 @@
-import { memo, useState } from 'react'
+import { memo, useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ColorField } from '@/components/ColorField'
 import { PropertyClipboard, type ClipboardField } from '@/components/PropertyClipboard'
@@ -8,6 +8,7 @@ import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { JsonField } from '@/components/JsonField'
+import { useLatest } from '@/hooks/useLatest'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { tipOf } from '@/components/fieldDisabled'
@@ -31,7 +32,14 @@ import {
   fieldWords,
   type FieldWords,
 } from './fieldWords'
-import { controlOf, fromShown, shownField, simpleOf, type ControlRules } from './schemaControl'
+import {
+  controlOf,
+  fromShown,
+  isSection,
+  shownField,
+  simpleOf,
+  type ControlRules,
+} from './schemaControl'
 
 /**
  * Any JSON-schema object as the studio's property rows: what draws every engine setting, the
@@ -59,6 +67,10 @@ export type SchemaFormProps = {
    * greyed, taking no change, the sentence opening their tooltip.
    */
   blocked?: Readonly<Record<string, string>>
+  /** Where this form sits in the one `blocked` map: a section's children are `section.child`. */
+  path?: string
+  /** What the section holding this form waits on itself: all its fields wait on it too. */
+  waiting?: string
 }
 
 export const SchemaForm = memo(function SchemaForm({
@@ -71,8 +83,20 @@ export const SchemaForm = memo(function SchemaForm({
   words,
   mixed,
   blocked,
+  path = '',
+  waiting,
 }: SchemaFormProps) {
   const { t } = useTranslation()
+  // Which fields draw as sections, once per set of fields: only they read the whole gate map.
+  const sections = useMemo(
+    () =>
+      new Set(
+        Object.entries(fields)
+          .filter(([, schema]) => isSection(simpleOf(schema)))
+          .map(([name]) => name),
+      ),
+    [fields],
+  )
   const entries = Object.entries(fields).filter(
     ([name, schema]) => !filter || fieldSearchText(t, name, schema, words).includes(filter),
   )
@@ -88,7 +112,10 @@ export const SchemaForm = memo(function SchemaForm({
           scId={scId}
           words={words}
           mixed={mixed?.has(name) === true}
-          blocked={blocked?.[name]}
+          blocked={waiting ?? blocked?.[`${path}${name}`]}
+          // Only a section reads the whole map, so a gate changing redraws no other row.
+          blockedMap={sections.has(name) ? blocked : undefined}
+          path={path}
           onChange={onChange}
           onPaste={onPaste}
         />
@@ -112,6 +139,8 @@ const SchemaRow = memo(function SchemaRow({
   words,
   mixed,
   blocked,
+  blockedMap,
+  path,
   onChange,
   onPaste,
 }: RowProps) {
@@ -132,7 +161,7 @@ const SchemaRow = memo(function SchemaRow({
       field={clipboardFieldOf(name, schema, value)}
       property={`${scId}.${name}`}
       onChange={next => {
-        if (!blocked) take(next, onPaste)
+        if (!blocked) take(pastedInto(value, next, blockedMap, `${path}${name}.`), onPaste)
       }}
     >
       <SchemaField
@@ -144,6 +173,8 @@ const SchemaRow = memo(function SchemaRow({
         words={words}
         mixed={mixed}
         blocked={blocked}
+        blockedMap={blockedMap}
+        path={path}
         onChange={next => take(next, onChange)}
       />
     </PropertyClipboard>
@@ -159,7 +190,87 @@ type FieldProps = {
   words?: FieldWords
   mixed: boolean
   blocked?: string
+  /** A section's: the form's whole map of what waits, which its children read by path. */
+  blockedMap?: Readonly<Record<string, string>>
+  /** The path of the form this row sits in, empty at the top. */
+  path: string
   onChange: (value: unknown) => void
+}
+
+/**
+ * What a paste writes over a section: what was copied, but for the children that wait on
+ * something (`blockedMap`, by path under `prefix`), which keep the value they hold.
+ */
+function pastedInto(
+  current: unknown,
+  pasted: unknown,
+  blockedMap: Readonly<Record<string, string>> | undefined,
+  prefix: string,
+): unknown {
+  if (!blockedMap || !isPlainRecord(pasted)) return pasted
+  const held = isPlainRecord(current) ? current : {}
+  const next: Record<string, unknown> = {}
+  // Every key either side names: a gated child keeps what it holds, named by the clipboard or not.
+  for (const key of new Set([...Object.keys(pasted), ...Object.keys(held)])) {
+    const at = `${prefix}${key}`
+    if (blockedMap[at] !== undefined) {
+      if (key in held) next[key] = held[key]
+    } else if (key in pasted) next[key] = pastedInto(held[key], pasted[key], blockedMap, `${at}.`)
+  }
+  return next
+}
+
+type SectionFieldProps = {
+  name: string
+  fields: Record<string, FieldSchema>
+  value: unknown
+  label: string
+  described?: string
+  scId: string
+  words?: FieldWords
+  blocked?: string
+  blockedMap?: Readonly<Record<string, string>>
+  path: string
+  onChange: (value: unknown) => void
+}
+
+/** A nested object: its fields as a form of their own, which hands back the section whole. */
+function SectionField({
+  name,
+  fields,
+  value,
+  label,
+  described,
+  scId,
+  words,
+  blocked,
+  blockedMap,
+  path,
+  onChange,
+}: SectionFieldProps) {
+  const inner = isPlainRecord(value) ? value : NO_VALUES
+  // The form below is memoised: its change handler keeps its identity across renders.
+  const latest = useLatest({ inner, onChange })
+  const onInnerChange = useCallback(
+    (field: string, next: unknown) =>
+      latest.current.onChange(withField(latest.current.inner, field, next)),
+    [latest],
+  )
+  return (
+    <PropertySection title={label} description={described} scId={scId} defaultOpen={false}>
+      <SchemaForm
+        fields={fields}
+        values={inner}
+        scId={scId}
+        // Its fields under their own scope: `<name>` itself holds the section's own words.
+        words={words && fieldWords(childScope(words.scope, name))}
+        blocked={blockedMap}
+        path={`${path}${name}.`}
+        waiting={blocked}
+        onChange={onInnerChange}
+      />
+    </PropertySection>
+  )
 }
 
 function SchemaField({
@@ -171,6 +282,8 @@ function SchemaField({
   words,
   mixed,
   blocked,
+  blockedMap,
+  path,
   onChange,
 }: FieldProps) {
   // `schema` comes plain (`simpleOf`) and as the row shows it (`shownField`): `SchemaRow`.
@@ -185,28 +298,23 @@ function SchemaField({
   // What the rows of one value take alike: words, greying, « Multiple Values » and reset.
   const row = { label, hint, scId, disabled, mixed, onReset: reset }
   const control = controlOf(schema, current, ROW_RULES)
-
   switch (control.kind) {
-    case 'section': {
-      const inner = isPlainRecord(value) ? value : {}
+    case 'section':
       return (
-        <PropertySection title={label} description={described} scId={scId} defaultOpen={false}>
-          <SchemaForm
-            fields={control.fields}
-            values={inner}
-            scId={scId}
-            // Its fields under their own scope: `<name>` itself holds the section's own words.
-            words={words && fieldWords(childScope(words.scope, name))}
-            blocked={
-              blocked === undefined
-                ? undefined
-                : Object.fromEntries(Object.keys(control.fields).map(field => [field, blocked]))
-            }
-            onChange={(field, next) => onChange(withField(inner, field, next))}
-          />
-        </PropertySection>
+        <SectionField
+          name={name}
+          fields={control.fields}
+          value={value}
+          label={label}
+          described={described}
+          scId={scId}
+          words={words}
+          blocked={blocked}
+          blockedMap={blockedMap}
+          path={path}
+          onChange={onChange}
+        />
       )
-    }
     case 'choice': {
       const options = control.options.map(option => ({
         value: String(option),
@@ -426,6 +534,9 @@ function UnsetNumber({
     />
   )
 }
+
+/** A section with nothing set: the same object each render, for the memoised form. */
+const NO_VALUES: Record<string, unknown> = {}
 
 /** The notch of a number of a list whose schema names none: they hold fine factors. */
 const LIST_STEP = 0.01

@@ -1,5 +1,6 @@
 import { isPlainRecord } from '@shared/guards'
-import type { Actor, JsonValue } from './level'
+import { extname } from '@/vfs/types'
+import type { Actor, ActorOf, JsonValue, LightType } from './level'
 
 /**
  * An actor's engine fields edited by the keys a change names, the others its own: how
@@ -37,6 +38,33 @@ export function fieldsOutOfKind(
   )
 }
 
+/**
+ * The engine's light fields that a project file feeds — a flat list, only lights have any: the
+ * actor's own field names the file and the build reads it into the engine (`iesProfile`). The
+ * engine's field takes an id of a profile read, which nothing in the editor can give, and two
+ * writers of one field leave the last to run the winner: so the actor's field is the only one.
+ * Read by the parse (dropped from an older file), the engine-field check (refused) and Details
+ * (never drawn as an engine row).
+ */
+export const LIGHT_FILE_FIELDS: readonly string[] = ['iesProfile']
+
+/** The kind of light that takes a source picture. */
+export const takesSourceTexture = (light: LightType): boolean => light === 'rectArea'
+
+/** The kinds of light that wear an IES profile: those with a position to measure it from. */
+export const takesIesProfile = (light: LightType): boolean => light === 'point' || light === 'spot'
+
+/** A measured light shape a point or a spot light takes: an IES file. */
+export const isIesPath = (path: string): boolean => extname(path).toLowerCase() === '.ies'
+
+/** The IES file a light wears: its own, for the kinds that take one. */
+export const iesFileOf = (actor: ActorOf<'light'>): string | undefined =>
+  takesIesProfile(actor.light) ? actor.iesProfile : undefined
+
+/** The picture a rectangle light is multiplied by: its own, for the kind that takes one. */
+export const sourceFileOf = (actor: ActorOf<'light'>): string | undefined =>
+  takesSourceTexture(actor.light) ? actor.sourceTexture : undefined
+
 /** Why `actor` cannot take `engine`, a change of its engine fields (`fieldsOutOfKind`); null
  *  when it can. */
 export function engineFieldsRefused(
@@ -44,9 +72,21 @@ export function engineFieldsRefused(
   engine: unknown,
 ): string | null {
   const [first] = fieldsOutOfKind(actor.kind, engine)
-  if (!first) return null
-  const taken = targetsOfKind(actor.kind).join(', ') || 'no'
-  return `${actor.name} is a ${actor.kind}, which takes ${taken} engine fields, not ${first.target}`
+  if (first) {
+    const taken = targetsOfKind(actor.kind).join(', ') || 'no'
+    return (
+      `${actor.name} is a ${actor.kind}, which takes ${taken} engine fields, ` +
+      `not ${first.target}`
+    )
+  }
+  const light = isPlainRecord(engine) ? engine.light : undefined
+  const file = isPlainRecord(light)
+    ? LIGHT_FILE_FIELDS.find(name => light[name] !== undefined && light[name] !== null)
+    : undefined
+  return file === undefined
+    ? null
+    : `${actor.name}: ${file} is the actor's own field, a project file: set it with ` +
+        `level.updateActor { ${file} }, it is not an engine field`
 }
 
 /** Channel 0 alone: the engine's default, so that every light lights every object. */

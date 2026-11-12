@@ -397,6 +397,7 @@
         "colorImage": "Sans effet sans image : choisissez-en d’abord une dans « Couleur de base ».",
         "hiddenActor": "Sans effet tant que l’objet est visible : masquez-le d’abord, ou rangez-le sous un groupe.",
         "lightFunction": "Choisissez d’abord une « Image projetée », juste au-dessus.",
+        "iesProfile": "Choisissez d’abord un « Profil IES » pour cette lampe : sans fichier, il n’y a pas de luminosité à lire. Cette ligne attend le fichier nommé, pas sa lecture : un fichier illisible la laisse sans effet.",
         "emissiveColor": "Le noir n’émet rien : choisissez d’abord une autre couleur dans « Émission ».",
         "emissiveStrengthFirst": "Montez d’abord « Force d’émission » au-dessus de 0.",
         "subsurfaceColor": "Le noir ne laisse rien passer : choisissez d’abord une autre « Couleur interne ».",

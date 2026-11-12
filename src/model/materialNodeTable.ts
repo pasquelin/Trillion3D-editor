@@ -131,8 +131,7 @@ const UNOFFERED = new Set([
 
 /**
  * The engine's own functions and parameter collections, which the editor still resolves itself
- * before the engine (`materialFunctions.ts`, « Instances de matière et collections de paramètres »
- * in `docs/fr/ecarts-moteur.md`): offered once the editor hands them to the engine.
+ * before the engine (`materialFunctions.ts`): offered once the editor hands them to the engine.
  */
 const RESOLVED_BY_THE_EDITOR = new Set(['call', 'collectionParameter', FUNCTION_INPUT])
 

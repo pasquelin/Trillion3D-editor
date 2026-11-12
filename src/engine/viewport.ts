@@ -17,6 +17,7 @@ import type { GameMode } from '@/model/gameMode'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
 import { hungTransform } from '@/model/pawnParts'
 import { actorIdOf, applyTransform, buildActor, loadModel, type AssetSource } from '@/runtime/build'
+import { disposeWorldLights, releaseObject } from '@/runtime/lightFiles'
 import { createLevelSync } from '@/runtime/levelSync'
 import { createPost } from '@/runtime/post'
 import type { PaintedSkies } from '@/runtime/sky/hungPanorama'
@@ -175,6 +176,7 @@ export function createViewport(
   // outline, handles, bounds and display mode then take it.
   const levelSync = createLevelSync(engine, scene, root, assets, {
     editor: true,
+    world,
     landed: () => relanded(),
     skipsModel: id => builtWorld.covers(id),
   })
@@ -1253,13 +1255,13 @@ export function createViewport(
      * previewed: a spawnable stands in the editor's world only then.
      */
     spawnPreview(actor: Actor): () => void {
-      const object = buildActor(engine, actor, assets, { editor: true })
+      const object = buildActor(engine, actor, assets, { editor: true, world })
       root.add(object)
       spawned.set(actor.id, object)
       void loadModel(scene, object, assets)
       world.invalidate()
       return () => {
-        object.removeFromParent()
+        releaseObject(object, world)
         if (spawned.get(actor.id) === object) spawned.delete(actor.id)
         world.invalidate()
       }
@@ -1454,6 +1456,8 @@ export function createViewport(
       }
     },
     dispose() {
+      // A rebuild still on its way is dropped, not placed in a world that is going.
+      levelSync.stop()
       stopWatching()
       stopFiles()
       surface.removeEventListener('pointerdown', noteAlt, { capture: true })
@@ -1479,6 +1483,9 @@ export function createViewport(
       synced = null
       levelSky.dispose()
       world.dispose()
+      // After the world: its device gave back what the GPU holds; what the lights read, in the
+      // scene or on its way, is freed now, and what lands later as it lands.
+      disposeWorldLights(world)
     },
   }
 }
