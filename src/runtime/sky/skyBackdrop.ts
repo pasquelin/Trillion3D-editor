@@ -4,7 +4,7 @@ import { partsOf } from '@/model/skyParts'
 import { NEUTRAL_ADJUSTMENTS, type AdjustmentStack } from '@shared/domain/adjustments'
 import { TO_DEGREES } from '@shared/vec3'
 import { gradeForDisplay, gradeLinear, samePixels, type GradeScratch } from './grading'
-import type { PanoramaImage } from './panorama'
+import { isLinear, type LinearPanorama, type PanoramaImage } from './panorama'
 import {
   readableContext,
   videoFramePixels,
@@ -109,19 +109,18 @@ export function createSkyWrites(write: () => void) {
 /** How wide a graded video is redrawn: a frame must fit in a video frame's time. */
 const VIDEO_WIDTH = 1280
 
-/** A canvas and the texture that shows it. Of one size: the engine keeps a texture's first size. */
-type GradedSurface = { context: OffscreenCanvasRenderingContext2D; texture: Texture }
+/**
+ * A canvas and the texture that shows it, made once the canvas is the backdrop's map (a picture
+ * of range paints its canvas for flat views alone). Of one size: the engine keeps a texture's
+ * first size.
+ */
+type GradedSurface = { context: OffscreenCanvasRenderingContext2D; texture: Texture | null }
 
 /**
  * The float texels of a picture of range and the texture that reads them. Of one size, as a data
  * texture's first size is kept: the engine copies the texels again at `needsUpdate`.
  */
-type FloatSurface = {
-  pixels: Float32Array<ArrayBuffer>
-  width: number
-  height: number
-  texture: Texture
-}
+type FloatSurface = LinearPanorama & { texture: Texture }
 
 export function createSkyBackdrop(
   engine: Engine,
@@ -170,10 +169,7 @@ export function createSkyBackdrop(
   }
 
   const surfaceOf = (width: number, height: number): GradedSurface => {
-    if (!surface) {
-      const context = readableContext(width, height)
-      surface = { context, texture: engine.texture.canvas(context.canvas) }
-    }
+    surface ??= { context: readableContext(width, height), texture: null }
     // A canvas of another size: the engine reads it again, size included, at the next update.
     const { canvas } = surface.context
     if (canvas.width !== width) canvas.width = width
@@ -181,8 +177,11 @@ export function createSkyBackdrop(
     return surface
   }
 
-  /** The source is a picture of range: the backdrop shows float texels, the canvas is for flat views. */
-  const isRange = () => source?.kind === 'picture' && source.image.pixels instanceof Float32Array
+  /** The picture of range the source is: the backdrop shows its float texels, the canvas is for
+   *  flat views. Null for any other source. */
+  const rangeImage = (): LinearPanorama | null =>
+    source?.kind === 'picture' && isLinear(source.image) ? source.image : null
+  const isRange = () => rangeImage() !== null
 
   /** The float texels, let go once the map is another. */
   const dropFloats = () => {
@@ -194,11 +193,12 @@ export function createSkyBackdrop(
   const paintGraded = () => {
     canvasStale = false
     if (!graded) return
-    const { context, texture } = surfaceOf(graded.width, graded.height)
-    context.putImageData(new ImageData(graded.pixels, graded.width), 0, 0)
-    texture.needsUpdate = true
+    const held = surfaceOf(graded.width, graded.height)
+    held.context.putImageData(new ImageData(graded.pixels, graded.width), 0, 0)
     if (isRange()) return
-    wear(texture)
+    if (held.texture) held.texture.needsUpdate = true
+    else held.texture = engine.texture.canvas(held.context.canvas)
+    wear(held.texture)
     dropFloats()
   }
 
@@ -209,15 +209,16 @@ export function createSkyBackdrop(
    */
   const paintFloats = () => {
     floatStale = false
-    if (source?.kind !== 'picture' || !(source.image.pixels instanceof Float32Array)) return
-    const { width, height } = source.image
+    const image = rangeImage()
+    if (!image) return
+    const { width, height } = image
     if (floats && floats.width === width && floats.height === height) {
-      gradeLinear(source.image, stack, floats.pixels)
+      gradeLinear(image, stack, floats.pixels)
       floats.texture.needsUpdate = true
       wear(floats.texture)
       return
     }
-    const pixels = gradeLinear(source.image, stack)
+    const pixels = gradeLinear(image, stack)
     const previous = floats
     const texture = engine.texture.data(pixels, width, height, 'rgba32f')
     // The rows come top first, as the canvas backdrop's do: read turned like it (the engine reads
@@ -243,7 +244,7 @@ export function createSkyBackdrop(
    * them: after the backdrop's map is another, so the sky never reads a texture that was forgotten.
    */
   const dropGraded = () => {
-    surface?.texture.dispose()
+    surface?.texture?.dispose()
     surface = null
     graded = null
     gradeStale = false
@@ -288,7 +289,7 @@ export function createSkyBackdrop(
     serial++
     gradeStale = true
     canvasStale = true
-    floatStale = isRange()
+    floatStale = true
     // A picture of range shows its floats: its bytes wait for a flat view (`shown`, `drawable`).
     if (wanted) catchUp()
   }
@@ -377,9 +378,8 @@ export function createSkyBackdrop(
     drawable() {
       if (!source) return null
       if (source.kind === 'video' && live()) return source.video
-      catchUp()
-      // A picture of range draws its bytes only for a flat view, which asks here.
-      if (isRange()) bytesCatchUp()
+      // A flat view draws the bytes: the hidden backdrop's map waits until it shows.
+      bytesCatchUp()
       return surface?.context.canvas ?? null
     },
     dispose() {
@@ -387,8 +387,7 @@ export function createSkyBackdrop(
       source = null
       // Off the sky first: it never reads a texture that was forgotten.
       wear(null)
-      surface?.texture.dispose()
-      dropFloats()
+      dropGraded()
     },
   }
 }

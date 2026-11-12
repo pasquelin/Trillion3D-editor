@@ -81,43 +81,37 @@ export function createHungPanorama(
   },
 ) {
   /**
-   * While a source is hung, the backdrop's changes and the light's wait (`together`) and reach the
-   * owner once, as a light when it was made and as a backdrop otherwise, rather than a sky written
-   * for each. After `dispose` nothing is told: the owner that let go writes the sky itself when
-   * the world stays, and a world that goes needs no write.
+   * While a source is hung, the backdrop's changes wait (`together`) and reach the owner once, after
+   * the light the hang made — whose write carries them, so the owner's own (`createSkyWrites`)
+   * finds nothing new then. After `dispose` nothing is told: the owner that let go writes the sky
+   * itself when the world stays, and a world that goes needs no write.
    */
   let deferring = false
-  let missed: 'backdrop' | 'light' | null = null
+  let missed = false
   let gone = false
-  const tellBackdrop = () => {
-    if (gone) return
-    if (deferring) missed ??= 'backdrop'
-    else options.onBackdrop()
-  }
-  const tellLight = () => {
-    if (gone) return
-    if (deferring) missed = 'light'
-    else options.onLight()
-  }
   const backdrop = createSkyBackdrop(engine, {
     onFrame: () => {
       options.onFrame()
       followFilm()
     },
-    onChange: tellBackdrop,
+    onChange: () => {
+      if (gone) return
+      if (deferring) missed = true
+      else options.onBackdrop()
+    },
     settleGrade: options.settleGrade,
   })
-  /** `change` made with what it tells held, and told once after it. */
+  /** `change` made with the backdrop's changes told once, after it. */
   const together = (change: () => void) => {
     deferring = true
     try {
       change()
     } finally {
       deferring = false
-      const told = missed
-      missed = null
-      if (told === 'light') options.onLight()
-      else if (told === 'backdrop') options.onBackdrop()
+      if (missed) {
+        missed = false
+        options.onBackdrop()
+      }
     }
   }
 
@@ -167,7 +161,7 @@ export function createHungPanorama(
       const size = source?.kind === 'video' ? VIDEO_LIGHT_CUBE_SIZE : PICTURE_CUBE_SIZE
       cube = panoramaCube({ ...lightImage, pixels: lit }, size)
     }
-    tellLight()
+    options.onLight()
   }
 
   /** Follows a playing film, as often as the light is worth redoing. */

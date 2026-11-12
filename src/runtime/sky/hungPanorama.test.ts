@@ -67,12 +67,11 @@ const graded = (patch: Partial<AdjustmentStack>): AdjustmentStack => ({
 })
 
 describe('a file hung as the backdrop', () => {
-  it('tells its owner once its light is made, not once for each move of the backdrop or the light', async () => {
+  it('tells its owner once its light is made, not once for each move of the backdrop', async () => {
     const { hung, told } = setup()
     hung.load(A)
     await hung.settled()
-    // The light and the backdrop moved together: one word, not two.
-    expect(told).toEqual(['light'])
+    expect(told).toEqual(['light', 'backdrop'])
 
     told.length = 0
     hung.dispose()
