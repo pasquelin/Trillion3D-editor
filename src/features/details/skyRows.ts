@@ -33,8 +33,8 @@ type PartRows = {
 type Entries = readonly Readonly<Record<string, Held>>[]
 
 /**
- * What needs a fog's volume, which no row of the panel sets (`defaultsSchema` drops the object): a
- * template alone gives one.
+ * What needs a fog's volume, which no row of the panel sets — the engine's schema does not publish
+ * it (`ecarts-moteur.md`): a template alone gives one.
  */
 const NO_VOLUME: Entries = [{ 'sky.heightFog.volumetric': null }]
 
@@ -61,6 +61,7 @@ const LAYOUT: Record<SkyPartName, PartRows> = {
           'mieAbsorption',
           'mieScaleHeight',
           'ozoneAbsorption',
+          'ozoneLayer',
           'multiScatteringFactor',
         ],
       },
@@ -68,6 +69,8 @@ const LAYOUT: Record<SkyPartName, PartRows> = {
       { id: 'render', fields: ['sampleCountScale', 'inMainView', 'holdout'] },
     ],
     idle: {
+      // `atmosphere.ts`: the layer only shapes where the ozone absorbs.
+      ozoneLayer: [{ 'ozoneAbsorption[0]': 0, 'ozoneAbsorption[1]': 0, 'ozoneAbsorption[2]': 0 }],
       aerialPerspectiveDistanceScale: [{ inMainView: false }],
       aerialPerspectiveStartDepth: [{ inMainView: false }],
       heightFogContribution: [{ 'sky.heightFog': false }],
@@ -460,10 +463,13 @@ const LAYOUT: Record<SkyPartName, PartRows> = {
     rows: ['baseDensity', 'color', 'falloff', 'baseHeight', 'maxOpacity', 'startDistance'],
     never: [],
     groups: [
+      { id: 'light', fields: ['directional', 'skyLightScattering'] },
       { id: 'reach', fields: ['cutoffDistance', 'horizontalLimit', 'skyContribution'] },
       { id: 'views', fields: ['inMainView', 'inSkyCapture', 'inReflectionCaptures', 'holdout'] },
     ],
     idle: {
+      // `fogHeight.ts:144`: the sky light's capture, read only where the run lets the fog read it.
+      skyLightScattering: [{ 'sky.skyLight': false }, { 'engine.fogReadsSkyLight': false }],
       skyContribution: [{ 'sky.atmosphere': false }],
       inSkyCapture: [
         { 'sky.skyLight': false },

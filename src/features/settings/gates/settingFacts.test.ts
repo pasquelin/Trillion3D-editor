@@ -48,7 +48,8 @@ const SCHEMA = {
     atmosphere: {},
     sun: {
       castCloudShadows: { type: 'boolean', default: false },
-      shadowsClouds: { type: 'boolean', default: false },
+      // The level's default, as the engine's sky schema publishes it.
+      shadowsClouds: { type: 'boolean', default: true },
     },
     skyLight: {},
     heightFog: {},

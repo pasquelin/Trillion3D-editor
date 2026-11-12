@@ -99,7 +99,8 @@
         },
         "heightFog": {
           "reach": "Alcance",
-          "views": "Onde é desenhada"
+          "views": "Onde é desenhada",
+          "light": "Luz"
         },
         "clouds": {
           "storm": "Tempestade e relâmpagos",
@@ -130,7 +131,8 @@
         },
         "heightFog": {
           "reach": "Até onde a névoa vai ao longe, e a cor que ela recebe da atmosfera.",
-          "views": "As vistas que mostram a névoa, e seu recorte para composição."
+          "views": "As vistas que mostram a névoa, e seu recorte para composição.",
+          "light": "A luz que a névoa recebe: o brilho do sol e a imagem do céu captada pela luz do céu."
         },
         "clouds": {
           "storm": "A cor das nuvens de tempestade e dos relâmpagos. Para um céu ameaçador.",

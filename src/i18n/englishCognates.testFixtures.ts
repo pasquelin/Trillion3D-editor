@@ -190,6 +190,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'engineFields.labels.cameraPost.vignette',
     'engineFields.labels.compilerLayer.approximationFields.multiSampling',
     'engineFields.labels.compilerLayer.mapSizesFields.normal',
+    'engineFields.labels.sky.heightFog.skyLightScatteringFields.roughness',
     'engineViews.modes.surface-cache-albedo.label',
     'explorer.newFolderName',
     'families.video',

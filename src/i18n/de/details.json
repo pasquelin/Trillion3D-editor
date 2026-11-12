@@ -99,7 +99,8 @@
         },
         "heightFog": {
           "reach": "Reichweite",
-          "views": "Wo er gezeichnet wird"
+          "views": "Wo er gezeichnet wird",
+          "light": "Licht"
         },
         "clouds": {
           "storm": "Gewitter und Blitze",
@@ -130,7 +131,8 @@
         },
         "heightFog": {
           "reach": "Wo der Nebel in der Ferne aufhört und die Farbe, die er von der Atmosphäre erhält.",
-          "views": "Die Ansichten, die den Nebel zeigen, und sein Ausschnitt für die Komposition."
+          "views": "Die Ansichten, die den Nebel zeigen, und sein Ausschnitt für die Komposition.",
+          "light": "Das Licht, das der Nebel empfängt: der Glanz der Sonne und das Bild des Himmels, das das Himmelslicht erfasst."
         },
         "clouds": {
           "storm": "Die Farbe der Gewitterwolken und die Blitze. Für einen bedrohlichen Himmel.",

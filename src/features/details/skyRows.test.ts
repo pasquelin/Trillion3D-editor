@@ -50,6 +50,21 @@ describe('a sky part’s rows', () => {
     }
   })
 
+  it('draw the engine’s own groups of fields: the ozone layer, the fog’s sun glow and sky light', () => {
+    expect(drawn('atmosphere')).toContain('ozoneLayer')
+    expect(drawn('heightFog')).toContain('directional')
+    expect(drawn('heightFog')).toContain('skyLightScattering')
+    // The fog's sky light reads the sky light's capture, where the run lets the fog read it.
+    const lit: Sky = { heightFog: {}, skyLight: {} }
+    const reads = { fogReadsSkyLight: true }
+    expect(waits('heightFog', 'skyLightScattering', {}, reads, lit)).toBeUndefined()
+    expect(waits('heightFog', 'skyLightScattering', {}, {}, lit)).toBeDefined()
+    const unlit: Sky = { ...lit, skyLight: false }
+    expect(waits('heightFog', 'skyLightScattering', {}, reads, unlit)).toBeDefined()
+    expect(waits('atmosphere', 'ozoneLayer', { ozoneAbsorption: [0, 0, 0] })).toBeDefined()
+    expect(waits('atmosphere', 'ozoneLayer')).toBeUndefined()
+  })
+
   it('draw a field a newer engine adds, in the first rows', () => {
     const grown: EngineSchema = {
       ...schema,

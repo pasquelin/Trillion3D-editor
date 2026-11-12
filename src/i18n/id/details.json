@@ -99,7 +99,8 @@
         },
         "heightFog": {
           "reach": "Jangkauan",
-          "views": "Tempat digambarnya"
+          "views": "Tempat digambarnya",
+          "light": "Lampu"
         },
         "clouds": {
           "storm": "Badai dan kilat",
@@ -130,7 +131,8 @@
         },
         "heightFog": {
           "reach": "Tempat kabut berhenti di kejauhan, dan warna yang diterimanya dari atmosfer.",
-          "views": "Tampilan yang menunjukkan kabut, dan potongannya untuk komposisi."
+          "views": "Tampilan yang menunjukkan kabut, dan potongannya untuk komposisi.",
+          "light": "Cahaya yang diterima kabut: pendar matahari, dan gambar langit yang ditangkap cahaya langit."
         },
         "clouds": {
           "storm": "Warna awan badai dan kilat. Untuk langit yang tampak mengancam.",

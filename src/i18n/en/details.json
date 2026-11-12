@@ -99,7 +99,8 @@
         },
         "heightFog": {
           "reach": "Reach",
-          "views": "Where it is drawn"
+          "views": "Where it is drawn",
+          "light": "Light"
         },
         "clouds": {
           "storm": "Storm and lightning",
@@ -130,7 +131,8 @@
         },
         "heightFog": {
           "reach": "Where the fog stops in the distance, and the colour it gets from the atmosphere.",
-          "views": "The views that show the fog, and its cut-out for compositing."
+          "views": "The views that show the fog, and its cut-out for compositing.",
+          "light": "The light the fog receives: the sun’s glow, and the picture of the sky the sky light captures."
         },
         "clouds": {
           "storm": "The colour of storm clouds and the lightning. For a threatening sky.",

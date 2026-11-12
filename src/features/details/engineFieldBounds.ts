@@ -1,7 +1,7 @@
 import type { FieldSchema } from '@/engine/engineSchema'
 import { DEG } from '@shared/vec3'
 
-type Bounds = { min?: number; max?: number; step?: number; default?: unknown }
+type Bounds = { min?: number; max?: number; step?: number }
 
 /**
  * The ranges the engine honours where its schema declares none (the classes of `objects`, many of
@@ -9,9 +9,6 @@ type Bounds = { min?: number; max?: number; step?: number; default?: unknown }
  * end a bounded number; `step` is the notch, where the form's share of the span would be too coarse
  * for the values the field really takes. A few sky rows have no clamp but a span past which nothing
  * more shows (`coverageBias`, `stormAmount`), and are given it so a hand can reach what matters.
- *
- * `default` corrects the schema where the sky module sets a value over the rule the schema reads:
- * `sunPart.ts` (`LEVEL_FIELDS`), `descriptor.ts` (`HEIGHT_FOG_LEVEL`).
  */
 const ENGINE_BOUNDS: Record<string, Record<string, Bounds>> = {
   'sky.atmosphere': {
@@ -44,7 +41,6 @@ const ENGINE_BOUNDS: Record<string, Record<string, Bounds>> = {
     shaftBloomScale: { min: 0, step: 0.05 },
     shaftBloomThreshold: { min: 0, step: 0.1 },
     shaftBloomMaxBrightness: { min: 0, step: 1 },
-    shaftOcclusion: { default: true },
     shaftOcclusionDarkness: { min: 0, max: 1, step: 0.01 },
     shaftOcclusionDepthRange: { min: 0.01, step: 10 },
     cloudShadowStrength: { min: 0, step: 0.05 },
@@ -53,7 +49,6 @@ const ENGINE_BOUNDS: Record<string, Record<string, Bounds>> = {
     cloudShadowExtentKm: { min: 1, step: 10 },
     cloudShadowResolutionScale: { min: 0.25, max: 4, step: 0.25 },
     cloudShadowRaySamplesScale: { min: 0.25, max: 8, step: 0.25 },
-    shadowsClouds: { default: true },
   },
   'sky.skyLight': {
     volumetricScatteringIntensity: { min: 0, step: 0.1 },
@@ -70,9 +65,8 @@ const ENGINE_BOUNDS: Record<string, Record<string, Bounds>> = {
     samplesPerPixel: { min: 2, step: 1 },
   },
   'sky.heightFog': {
-    baseDensity: { min: 0, step: 0.001, default: 0.00436 },
+    baseDensity: { min: 0, step: 0.001 },
     falloff: { min: 0, step: 0.005 },
-    baseHeight: { default: -68.5 },
     maxOpacity: { min: 0, max: 1, step: 0.01 },
     startDistance: { min: 0, step: 1 },
     cutoffDistance: { min: 0, step: 10 },
@@ -201,8 +195,7 @@ export function boundedFields(
       const bounds = known[name]
       if (!bounds) return [name, schema]
       const { min = schema.minimum, max = schema.maximum, step = schema.step } = bounds
-      const fresh = bounds.default === undefined ? schema.default : bounds.default
-      return [name, { ...schema, minimum: min, maximum: max, step, default: fresh }]
+      return [name, { ...schema, minimum: min, maximum: max, step }]
     }),
   )
 }

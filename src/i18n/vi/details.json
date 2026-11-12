@@ -99,7 +99,8 @@
         },
         "heightFog": {
           "reach": "Phạm vi",
-          "views": "Nơi nó được vẽ"
+          "views": "Nơi nó được vẽ",
+          "light": "Đèn"
         },
         "clouds": {
           "storm": "Giông bão và sét",
@@ -130,7 +131,8 @@
         },
         "heightFog": {
           "reach": "Nơi sương mù dừng lại ở xa, và màu nó nhận từ khí quyển.",
-          "views": "Các góc nhìn thể hiện sương mù, và phần cắt của nó để ghép hình."
+          "views": "Các góc nhìn thể hiện sương mù, và phần cắt của nó để ghép hình.",
+          "light": "Ánh sáng mà sương mù nhận được: quầng sáng của mặt trời và hình ảnh bầu trời mà ánh sáng bầu trời thu lại."
         },
         "clouds": {
           "storm": "Màu của mây bão và sét. Dành cho bầu trời đe dọa.",

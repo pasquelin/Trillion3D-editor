@@ -99,7 +99,8 @@
         },
         "heightFog": {
           "reach": "Portata",
-          "views": "Dove viene disegnata"
+          "views": "Dove viene disegnata",
+          "light": "Luce"
         },
         "clouds": {
           "storm": "Temporale e fulmini",
@@ -130,7 +131,8 @@
         },
         "heightFog": {
           "reach": "Dove si ferma la nebbia in lontananza, e il colore che riceve dall’atmosfera.",
-          "views": "Le viste che mostrano la nebbia, e il suo ritaglio per la composizione."
+          "views": "Le viste che mostrano la nebbia, e il suo ritaglio per la composizione.",
+          "light": "La luce che riceve la nebbia: il bagliore del sole e l’immagine del cielo che cattura la luce del cielo."
         },
         "clouds": {
           "storm": "Il colore delle nuvole temporalesche e i fulmini. Per un cielo minaccioso.",

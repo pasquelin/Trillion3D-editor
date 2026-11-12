@@ -23,7 +23,13 @@
         "minSunElevation": "Sous cette hauteur, la lumière du soleil cesse de s’assombrir et de rougir en traversant l’air, comme s’il s’arrêtait là. À monter pour garder de la lumière après le coucher ; à -90 il n’y a pas de limite.",
         "sampleCountScale": "Nombre de pas du calcul de l’air : sous 1 c’est plus rapide et plus grossier, au-dessus plus fin, dans la limite des plafonds de qualité du moteur. À baisser si le ciel coûte trop cher, à monter si des bandes apparaissent.",
         "inMainView": "Dessine le ciel, le disque du soleil et la brume à l’écran. Éteint, le ciel est noir et les réglages de brume disparaissent, mais l’air colore toujours le soleil et nourrit la lumière du ciel.",
-        "holdout": "Dessine le ciel en noir et le perce dans l’alpha de l’image (holdout), pour la composer ensuite sur une autre image. Demande les réglages moteur de film qui gardent l’alpha."
+        "holdout": "Dessine le ciel en noir et le perce dans l’alpha de l’image (holdout), pour la composer ensuite sur une autre image. Demande les réglages moteur de film qui gardent l’alpha.",
+        "ozoneLayer": "Où se trouve l’ozone qui bleuit le ciel au crépuscule : son altitude, son épaisseur et sa densité.",
+        "ozoneLayerFields": {
+          "altitude": "L’altitude, en kilomètres, où la couche d’ozone est la plus dense ; 25 par défaut.",
+          "width": "La distance, en kilomètres, du pic de la couche jusqu’à l’endroit où elle s’arrête ; 15 par défaut.",
+          "peak": "La densité au pic, en part du coefficient d’absorption de l’ozone ; 1 par défaut. 0 retire l’ozone."
+        }
       },
       "sun": {
         "intensity": "Force de la lumière du soleil au-dessus de l’air, que l’air atténue et teinte ensuite en descendant. Le ciel s’éclaircit avec elle ; l’exposition décide de ce que l’œil en voit.",
@@ -108,7 +114,18 @@
         "inMainView": "Montre le brouillard à l’écran. Éteint, il peut encore teinter la lumière ambiante par la capture du ciel.",
         "inSkyCapture": "Pose le brouillard lointain sur le ciel dans la capture en direct, si bien qu’il teinte aussi la lumière ambiante de la scène. À couper si le brouillard salit l’éclairage.",
         "inReflectionCaptures": "Montre le brouillard dans la scène que la lumière du ciel capture quand sa source est une scène capturée.",
-        "holdout": "Dessine le brouillard en noir et le perce dans l’alpha de l’image (holdout), pour la composer ensuite sur une autre image. Demande les réglages moteur de film qui gardent l’alpha."
+        "holdout": "Dessine le brouillard en noir et le perce dans l’alpha de l’image (holdout), pour la composer ensuite sur une autre image. Demande les réglages moteur de film qui gardent l’alpha.",
+        "directional": "Le halo que le soleil allume dans le brouillard quand on regarde vers lui : sa netteté, où il commence et sa couleur.",
+        "directionalFields": {
+          "exponent": "La netteté du halo, au-dessus de 0 : plus c’est haut, plus il se resserre autour du soleil ; 4 par défaut.",
+          "startDistance": "La distance, en mètres, avant laquelle le brouillard ne diffuse pas la lumière du soleil ; 100 par défaut.",
+          "color": "La lumière diffusée vers le soleil, multipliée par celle du soleil. Noir : seule l’atmosphère éclaire le brouillard."
+        },
+        "skyLightScattering": "Le brouillard éclairé par l’image du ciel que capture la lumière du ciel, plutôt que par sa seule couleur.",
+        "skyLightScatteringFields": {
+          "strength": "Combien la couleur du brouillard vient de la lumière du ciel plutôt que de la sienne, de 0 à 1 ; 0 par défaut.",
+          "roughness": "Le flou avec lequel l’image du ciel est lue, de 0 à 1 : plus c’est haut, plus la lumière est douce ; 0,15 par défaut."
+        }
       },
       "clouds": {
         "baseAltitudeKm": "Hauteur du bas des nuages au-dessus du sol. À baisser pour des nuages bas, que le joueur peut traverser.",
@@ -2643,7 +2660,13 @@
           "minSunElevation": "Soleil mini (°)",
           "sampleCountScale": "Finesse du calcul",
           "inMainView": "Dans la vue",
-          "holdout": "Découpe alpha"
+          "holdout": "Découpe alpha",
+          "ozoneLayer": "Couche d’ozone",
+          "ozoneLayerFields": {
+            "altitude": "Altitude (km)",
+            "width": "Demi-épaisseur (km)",
+            "peak": "Densité au pic"
+          }
         },
         "sun": {
           "intensity": "Intensité (lux)",
@@ -2728,7 +2751,18 @@
           "inMainView": "Dans la vue",
           "inSkyCapture": "Dans la capture",
           "inReflectionCaptures": "Scène capturée",
-          "holdout": "Découpe alpha"
+          "holdout": "Découpe alpha",
+          "directional": "Halo du soleil",
+          "directionalFields": {
+            "exponent": "Netteté",
+            "startDistance": "Départ (m)",
+            "color": "Couleur"
+          },
+          "skyLightScattering": "Lumière du ciel",
+          "skyLightScatteringFields": {
+            "strength": "Part du ciel",
+            "roughness": "Flou"
+          }
         },
         "clouds": {
           "baseAltitudeKm": "Altitude (km)",

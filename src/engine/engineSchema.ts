@@ -23,7 +23,8 @@ export type EngineObjectClass = z.infer<typeof EngineObjectClass>
 
 export type FieldSchema = {
   type?: 'boolean' | 'number' | 'integer' | 'string' | 'object' | 'array'
-  format?: 'color'
+  /** A colour a person picks (`color`), or a coefficient or scale per channel (`linear-rgb`). */
+  format?: 'color' | 'linear-rgb'
   /**
    * The unit the engine counts it in (its `SettingUnit`: `metres`, `seconds`, `radians`…), none for
    * a factor or a count; a form shows and takes an angle counted in radians in degrees.

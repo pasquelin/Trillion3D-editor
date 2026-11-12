@@ -23,7 +23,13 @@
         "minSunElevation": "低于此高度时，太阳光穿过空气时不再变暗和变红，仿佛太阳停在了那里。想在日落后保留一些光时调高；设为 -90 则没有限制",
         "sampleCountScale": "计算空气时使用的步数：小于 1 更快但更粗糙，大于 1 更精细，但不超过引擎的质量上限。天空开销过大时调低，出现条纹时调高",
         "inMainView": "在屏幕上绘制天空、太阳圆盘和雾霾。关闭时天空为黑色，雾霾设置随之消失，但空气仍会为太阳着色，并为天空光提供光照",
-        "holdout": "把天空绘制为黑色，并将其从图像的 Alpha 中挖去（挖空），以便之后将其合成到另一张图像上。需要引擎中保留 Alpha 的胶片设置"
+        "holdout": "把天空绘制为黑色，并将其从图像的 Alpha 中挖去（挖空），以便之后将其合成到另一张图像上。需要引擎中保留 Alpha 的胶片设置",
+        "ozoneLayer": "黄昏时让天空变蓝的臭氧所在的位置：它的高度、厚度和密度。",
+        "ozoneLayerFields": {
+          "altitude": "臭氧层最致密处的高度，单位为千米；默认 25。",
+          "width": "从层的峰值到其终止处的距离，单位为千米；默认 15。",
+          "peak": "峰值处的密度，以臭氧吸收系数的比例表示；默认 1。0 移除臭氧。"
+        }
       },
       "sun": {
         "intensity": "大气层以上太阳光的强度，空气随后在其下行途中使其减弱并着色。天空随之变亮；曝光决定眼睛看到多少",
@@ -108,7 +114,18 @@
         "inMainView": "在屏幕上显示雾。关闭后，它仍可通过天空捕获为环境光着色",
         "inSkyCapture": "在实时天空捕获中将远处的雾叠加到天空上，使其也为场景的环境光着色。若雾使光照变脏，请关闭",
         "inReflectionCaptures": "当天空光的来源为捕获场景时，在其所捕获的场景中显示雾",
-        "holdout": "把雾绘制为黑色，并将其从图像的 Alpha 中挖去（挖空），以便之后将其合成到另一张图像上。需要引擎中保留 Alpha 的胶片设置"
+        "holdout": "把雾绘制为黑色，并将其从图像的 Alpha 中挖去（挖空），以便之后将其合成到另一张图像上。需要引擎中保留 Alpha 的胶片设置",
+        "directional": "望向太阳时，太阳在雾中点亮的光晕：它的锐度、起始位置和颜色。",
+        "directionalFields": {
+          "exponent": "光晕的锐度，大于 0：越高，越紧密地聚集在太阳周围；默认 4。",
+          "startDistance": "雾开始散射太阳光之前的距离，单位为米；默认 100。",
+          "color": "射向太阳的散射光，乘以太阳自身的光。黑色：只有大气照亮雾。"
+        },
+        "skyLightScattering": "雾由天空光捕捉的天空图像照亮，而不仅仅是由其自身颜色照亮。",
+        "skyLightScatteringFields": {
+          "strength": "雾的颜色有多少来自天空光而非其自身，范围 0 到 1；默认 0。",
+          "roughness": "读取天空图像时的模糊程度，范围 0 到 1：越高，光线越柔和；默认 0.15。"
+        }
       },
       "clouds": {
         "baseAltitudeKm": "云层底部离地面的高度。调低可得到玩家能穿过的低云",
@@ -2643,7 +2660,13 @@
           "minSunElevation": "太阳最低高度（°）",
           "sampleCountScale": "计算精细度",
           "inMainView": "在视图中",
-          "holdout": "Alpha 遮挡"
+          "holdout": "Alpha 遮挡",
+          "ozoneLayer": "臭氧层",
+          "ozoneLayerFields": {
+            "altitude": "高度 (km)",
+            "width": "半厚度 (km)",
+            "peak": "峰值密度"
+          }
         },
         "sun": {
           "intensity": "强度（lux）",
@@ -2728,7 +2751,18 @@
           "inMainView": "在视图中",
           "inSkyCapture": "在天空捕获中",
           "inReflectionCaptures": "在反射捕获中",
-          "holdout": "Alpha 遮挡"
+          "holdout": "Alpha 遮挡",
+          "directional": "太阳光晕",
+          "directionalFields": {
+            "exponent": "锐度",
+            "startDistance": "起始 (m)",
+            "color": "颜色"
+          },
+          "skyLightScattering": "天空光",
+          "skyLightScatteringFields": {
+            "strength": "天空占比",
+            "roughness": "模糊"
+          }
         },
         "clouds": {
           "baseAltitudeKm": "底部高度（km）",

@@ -23,7 +23,13 @@
         "minSunElevation": "Abaixo desta elevação, em graus, a luz do sol deixa de escurecer e de avermelhar ao atravessar o ar, como se o sol parasse ali: suba-a para manter alguma luz depois do pôr do sol; em -90 não há limite.",
         "sampleCountScale": "Número de passos com que o ar é calculado: abaixo de 1 é mais rápido e mais grosseiro, acima mais fino, dentro dos limites de qualidade do motor. Reduza-o se o céu custar caro demais, aumente-o se aparecerem faixas.",
         "inMainView": "Desenha o céu, o disco do sol e a bruma na tela. Desligado, o céu fica preto e os ajustes de bruma desaparecem, mas o ar continua colorindo o sol e alimentando a luz do céu.",
-        "holdout": "Desenha o céu em preto e o recorta do alfa da imagem (holdout), para compô-lo depois sobre outra imagem. Exige os ajustes de filme do motor que mantêm o alfa."
+        "holdout": "Desenha o céu em preto e o recorta do alfa da imagem (holdout), para compô-lo depois sobre outra imagem. Exige os ajustes de filme do motor que mantêm o alfa.",
+        "ozoneLayer": "Onde está o ozônio que deixa o céu azul ao entardecer: sua altitude, sua espessura e sua densidade.",
+        "ozoneLayerFields": {
+          "altitude": "A altitude, em quilômetros, onde a camada de ozônio é mais densa; 25 por padrão.",
+          "width": "A distância, em quilômetros, do pico da camada até onde ela termina; 15 por padrão.",
+          "peak": "A densidade no pico, como parte do coeficiente de absorção do ozônio; 1 por padrão. 0 remove o ozônio."
+        }
       },
       "sun": {
         "intensity": "Força da luz do sol acima do ar, que o ar depois escurece e tinge na descida. O céu clareia com ela; a exposição decide o que o olho vê dela.",
@@ -108,7 +114,18 @@
         "inMainView": "Mostra a névoa na tela. Desligada, ela ainda pode tingir a luz ambiente pela captura do céu.",
         "inSkyCapture": "Coloca a névoa distante sobre o céu na captura ao vivo, para que ela também tinja a luz ambiente da cena. Desligue-a se a névoa sujar a iluminação.",
         "inReflectionCaptures": "Mostra a névoa na cena que a luz do céu captura quando sua fonte é uma cena capturada.",
-        "holdout": "Desenha a névoa em preto e a recorta do alfa da imagem (holdout), para compô-la depois sobre outra imagem. Exige os ajustes de filme do motor que mantêm o alfa."
+        "holdout": "Desenha a névoa em preto e a recorta do alfa da imagem (holdout), para compô-la depois sobre outra imagem. Exige os ajustes de filme do motor que mantêm o alfa.",
+        "directional": "O halo que o sol acende na névoa quando se olha em direção a ele: sua nitidez, onde começa e sua cor.",
+        "directionalFields": {
+          "exponent": "A nitidez do halo, acima de 0: quanto maior, mais ele se concentra em torno do sol; 4 por padrão.",
+          "startDistance": "A distância, em metros, antes da qual a névoa não espalha luz do sol; 100 por padrão.",
+          "color": "A luz espalhada em direção ao sol, multiplicada pela do próprio sol. Preto: só a atmosfera ilumina a névoa."
+        },
+        "skyLightScattering": "A névoa iluminada pela imagem do céu que a luz do céu captura, e não apenas pela sua própria cor.",
+        "skyLightScatteringFields": {
+          "strength": "Quanto da cor da névoa vem da luz do céu e não da sua própria, de 0 a 1; 0 por padrão.",
+          "roughness": "O desfoque com que a imagem do céu é lida, de 0 a 1: quanto maior, mais suave a luz; 0,15 por padrão."
+        }
       },
       "clouds": {
         "baseAltitudeKm": "Altura da base das nuvens acima do solo. Diminua-a para nuvens baixas, que o jogador pode atravessar ou sobrevoar.",
@@ -2643,7 +2660,13 @@
           "minSunElevation": "Sol mínimo (°)",
           "sampleCountScale": "Qualidade do cálculo",
           "inMainView": "Na vista",
-          "holdout": "Recorte alfa"
+          "holdout": "Recorte alfa",
+          "ozoneLayer": "Camada de ozônio",
+          "ozoneLayerFields": {
+            "altitude": "Altitude (km)",
+            "width": "Meia espessura (km)",
+            "peak": "Densidade no pico"
+          }
         },
         "sun": {
           "intensity": "Intensidade (lux)",
@@ -2728,7 +2751,18 @@
           "inMainView": "Na vista",
           "inSkyCapture": "Na captura do céu",
           "inReflectionCaptures": "Na captura da cena",
-          "holdout": "Recorte alfa"
+          "holdout": "Recorte alfa",
+          "directional": "Brilho do sol",
+          "directionalFields": {
+            "exponent": "Nitidez",
+            "startDistance": "Início (m)",
+            "color": "Cor"
+          },
+          "skyLightScattering": "Luz do céu",
+          "skyLightScatteringFields": {
+            "strength": "Parte do céu",
+            "roughness": "Desfoque"
+          }
         },
         "clouds": {
           "baseAltitudeKm": "Altitude da base (km)",

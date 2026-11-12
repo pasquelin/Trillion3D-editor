@@ -99,7 +99,8 @@
         },
         "heightFog": {
           "reach": "Alcance",
-          "views": "Dónde se dibuja"
+          "views": "Dónde se dibuja",
+          "light": "Luz"
         },
         "clouds": {
           "storm": "Tormenta y relámpagos",
@@ -130,7 +131,8 @@
         },
         "heightFog": {
           "reach": "Dónde se detiene la niebla a lo lejos, y el color que recibe de la atmósfera.",
-          "views": "Las vistas que muestran la niebla, y su recorte para la composición."
+          "views": "Las vistas que muestran la niebla, y su recorte para la composición.",
+          "light": "La luz que recibe la niebla: el resplandor del sol y la imagen del cielo que capta la luz del cielo."
         },
         "clouds": {
           "storm": "El color de las nubes de tormenta y los relámpagos. Para un cielo amenazante.",
