@@ -95,7 +95,7 @@ export const DEFAULT_LAYER_INFO = LayerInfo.omit({ terrainId: true, channel: tru
 })
 
 /** One list for every level without Layer Infos: compared by identity. */
-export const NO_INFOS: readonly LayerInfo[] = []
+export const NO_INFOS: readonly LayerInfo[] = Object.freeze([])
 
 /** The Layer Infos of a level: `NO_INFOS` for one without, so the list compares by identity. */
 export const infosOf = (level: Pick<Level, 'landscape'>): readonly LayerInfo[] =>

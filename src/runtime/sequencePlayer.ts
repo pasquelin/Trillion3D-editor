@@ -6,10 +6,11 @@ import type { Sequence } from '@/model/sequence'
 import { usToSeconds } from '@shared/domain/time'
 import { messageOf } from '@shared/guards'
 import { clamp } from '@shared/numeric'
+import { listeners } from '@/helpers/listeners'
 import { guarded, type ScriptLog } from './scripting'
 import { createCutCameras } from './sequenceCameras'
 import { composeSequence, type SequenceLookup } from './sequenceCompose'
-import type { SequenceVoices } from './sequenceVoice'
+import { soundKey, type SequenceVoices } from './sequenceVoice'
 import { loopCountOf, modelWaits, specOf, type BoundActor, type ModelSource } from './sequenceSpec'
 
 /**
@@ -74,7 +75,7 @@ export function createSequencePlayer(
   const bound = (actorId: string) => spawned.get(actorId) ?? host.bound(actorId)
   const cameras = createCutCameras(engine, bound)
   const voices = host.voices?.() ?? null
-  const finished = new Set<() => void>()
+  const finished = listeners()
   let loop = sequence.loop
   let made: EngineSequence | null = null
   let disposed = false
@@ -111,18 +112,19 @@ export function createSequencePlayer(
     }
   }
 
-  /** Lets the engine's sequence go with its cameras and sounds; the spawns stay. */
+  /** Lets the engine's sequence go with its cameras; its sounds, kept by key, are taken over by
+   *  the one made again, and the spawns stay. */
   const release = () => {
     made?.dispose()
     made = null
     cameras.dispose()
-    voices?.stopAll()
   }
 
   /** The sequence let go with all it brought: the engine's, its cameras, sounds and spawns. */
   const teardown = () => {
     waiting.release()
     release()
+    voices?.stopAll()
     for (const built of spawned.values()) built.remove()
     spawned.clear()
   }
@@ -136,7 +138,9 @@ export function createSequencePlayer(
       view: world,
       completion: 'keep',
       model: waiting.model,
-      voice: sound => voices?.voice(sound.path, sound.group ?? null, sound.loop === true) ?? null,
+      voice: sound =>
+        voices?.voice(sound.path, sound.group ?? null, sound.loop === true, soundKey(sound)) ??
+        null,
     })
     if (disposed) {
       teardown()
@@ -165,7 +169,7 @@ export function createSequencePlayer(
     next.onFinished(() => {
       // Ended, the engine gives back what it wrote, unless it was asked to hold its last frame.
       held = sequence.pauseAtEnd
-      for (const listener of [...finished]) guarded(`${name}.onFinished`, listener, host.log)
+      finished.emit()
       host.emit('SequenceFinished', { sequence: name })
     })
     return next
@@ -279,10 +283,7 @@ export function createSequencePlayer(
         held = true
       })
     },
-    onFinished(listener) {
-      finished.add(listener)
-      return () => void finished.delete(listener)
-    },
+    onFinished: listener => finished.on(() => guarded(`${name}.onFinished`, listener, host.log)),
   }
 
   return {
