@@ -53,11 +53,12 @@ describe('the readout of the frames', () => {
     expect(readFrames(0.5).fps).toBeNull()
   })
 
-  it('takes the busiest world, and adds up the memory of them all', () => {
-    watching().draw(30, 100)
-    watching().draw(10, 50)
+  it('takes the busiest world, and the one device’s memory once however many worlds tell it', () => {
+    watching().draw(30, 150)
+    watching().draw(10, 140)
 
-    expect(readFrames(0.5)).toEqual({ fps: 60, gpuBytes: 150 })
+    // The device's latest measure, by the world that drew last: not 290.
+    expect(readFrames(0.5)).toEqual({ fps: 60, gpuBytes: 140 })
   })
 
   it('keeps the memory of a world that draws nothing now', () => {

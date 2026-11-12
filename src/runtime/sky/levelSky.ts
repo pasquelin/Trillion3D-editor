@@ -193,8 +193,11 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
     dispose() {
       reads++
       stopWatching?.()
-      hanging?.letGo()
-      hanging = null
+      // The world may outlive it (a game started again): its sky never names a texture let go.
+      writes.together(() => {
+        hanging?.letGo()
+        hanging = null
+      })
       writes.forget()
     },
   }

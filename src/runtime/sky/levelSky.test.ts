@@ -63,6 +63,9 @@ vi.mock('./hungPanorama', () => ({
       dispose: () => {
         stopWatching?.()
         one.disposed = true
+        // What it hung goes with it, as the panorama's own does.
+        one.part = null
+        one.cube = null
       },
     }
   },
@@ -285,6 +288,19 @@ describe('a level’s sky', () => {
     held.made[0].part = null
     held.made[0].onBackdrop()
     expect(scene.sky).toBe(false)
+  })
+
+  it('takes its picture and its cube off the sky as it goes: the world may outlive it', async () => {
+    const { sky, scene } = setup()
+    sky.apply(settings({ skybox: PICTURE, sky: { sun: false } }))
+    await sky.settled()
+    held.made[0].cube = CUBE
+    held.made[0].part = { map: {}, intensity: 1, rotation: -90, visible: true }
+    held.made[0].onLight()
+    expect(scene.sky).toHaveProperty('backdrop')
+
+    sky.dispose()
+    expect(scene.sky).toEqual({ sun: false })
   })
 
   it('swaps one file for another without building it all again', async () => {

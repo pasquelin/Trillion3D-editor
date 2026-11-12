@@ -19,7 +19,6 @@ import type {
 import type { ActorOf } from '@/model/level'
 import { physicsAssetOf, type PhysicsAsset } from '@/model/physicsAsset'
 import { messageOf } from '@shared/guards'
-import { isTriple } from '@shared/vec3'
 import type { ScriptLog } from './scripting'
 
 /** What `self.ragdoll` drives (`game.d.ts`, `RagdollHandle`). */
@@ -87,6 +86,13 @@ const busName = (event: RagdollEvent) => `Ragdoll${event[0]?.toUpperCase()}${eve
 const xyz = (value: readonly number[]) => ({ x: value[0] ?? 0, y: value[1] ?? 0, z: value[2] ?? 0 })
 
 /**
+ * Three numbers, finite or not: the shape of a point or a way a script writes `[x, y, z]`. Not the
+ * shared finite guard: a point that is not finite is the engine's to refuse, by its value.
+ */
+const isPointShape = (value: unknown): value is readonly number[] =>
+  Array.isArray(value) && value.length === 3 && value.every(item => typeof item === 'number')
+
+/**
  * A script's options as the engine takes them, each `[x, y, z]` a point or a way: the engine checks
  * every option (`RangeError` for one an act, a behaviour or a grip does not take).
  */
@@ -94,7 +100,7 @@ function engineFields<T>(options: Readonly<Record<string, unknown>> | undefined)
   if (!options) return undefined
   const fields = Object.entries(options).map(([key, value]) => [
     key,
-    isTriple(value) ? xyz(value) : value,
+    isPointShape(value) ? xyz(value) : value,
   ])
   // `as`: the engine's own check of each option, as the comment above says.
   return Object.fromEntries(fields) as T

@@ -107,6 +107,16 @@ export function createSkyboxStage(
     onChange: () => world.invalidate(),
     onProblem: report,
   })
+  /** Written when it moved (`createSkyWrites`); read when called, the panorama made below. */
+  function writeSky() {
+    const cube: SkyCube | null = panorama.cube()
+    const { rotationY } = stack
+    const part = backdrop.part()
+    if (!writes.due(cube && { intensity, rotationY }, cube, part)) return
+    world.scene.sky = withBackdrop(cube ? panoramaSky(cube, { intensity, rotationY }) : false, part)
+    world.invalidate()
+  }
+  const writes = createSkyWrites(writeSky)
   const panorama = createHungPanorama(engine, {
     maxWidth: WORKING_WIDTH,
     read: options.readFile,
@@ -123,9 +133,8 @@ export function createSkyboxStage(
       syncView()
       options.onSourceProblem(null)
     },
-    // Read when called: `writes` is made below, with what it writes.
-    onLight: () => writes.request(),
-    onBackdrop: () => writes.request(),
+    onLight: writes.request,
+    onBackdrop: writes.request,
     // The document names a file that cannot be shown: the previous sky came down first.
     onProblem: (_path, problem, message) => {
       options.onProblem(message)
@@ -151,17 +160,6 @@ export function createSkyboxStage(
     world.camera.lookAt(x, EYE_HEIGHT + y, z)
     world.invalidate()
   }
-
-  /** Written when it moved (`createSkyWrites`). */
-  const writeSky = () => {
-    const cube: SkyCube | null = panorama.cube()
-    const { rotationY } = stack
-    const part = backdrop.part()
-    if (!writes.due(cube && { intensity, rotationY }, cube, part)) return
-    world.scene.sky = withBackdrop(cube ? panoramaSky(cube, { intensity, rotationY }) : false, part)
-    world.invalidate()
-  }
-  const writes = createSkyWrites(writeSky)
 
   /** Shown when the setting asks for them AND there is a sky to judge, in the immersive view. */
   const syncProbes = () => {

@@ -32,6 +32,22 @@ describe('the writes of a sky', () => {
     expect(written.mock.calls).toEqual([[0], [20]])
   })
 
+  it('write what moved before a change that threw', () => {
+    let rotation = 0
+    const written = vi.fn()
+    const writes = createSkyWrites(() => {
+      if (writes.due(null, null, part(rotation))) written(rotation)
+    })
+    writes.request()
+    expect(() =>
+      writes.together(() => {
+        rotation = 5
+        throw new RangeError('a sun field')
+      }),
+    ).toThrow(RangeError)
+    expect(written.mock.calls).toEqual([[0], [5]])
+  })
+
   it('write again for another cube of the same numbers, and after forgetting', () => {
     let cube = {}
     const written = vi.fn()
