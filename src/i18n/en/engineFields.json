@@ -2330,8 +2330,20 @@
       },
       "physicsWorld": {
         "simulationRange": "Metres around the camera within which bodies are simulated (`world.physics.simulationRange`); `null` follows `camera.far`.",
-        "step": "Seconds of one fixed step: the simulation’s clock, whatever the display’s rate. Read once, when the physics starts.",
-        "restitutionThreshold": "The acceleration below which a contact does not bounce, m/s²: a landing slower than it times the step rebounds not at all. Read once, when the physics starts."
+        "step": "Seconds of one fixed step: the simulation’s clock, whatever the display’s rate. Changed during a game, the next step takes it, nothing made again. 1/60 s by default.",
+        "restitutionThreshold": "The acceleration below which a contact does not bounce, m/s²: a landing slower than it times the step rebounds not at all. Changed during a game, the next step reads it. 10 m/s² by default.",
+        "budget": "The simulation’s fixed envelopes: how many bodies, pairs, contacts, how much memory and how many threads it holds at once. Changed during a game, a different budget opens the physics again, the bodies kept where they were. The engine’s defaults suit most games.",
+        "budgetFields": {
+          "bodies": "Bodies of every kind simulated at once. 16,384 by default.",
+          "decorative": "Decorative bodies at once. 1,024 by default.",
+          "ragdolls": "Ragdolls simulated at once: past it, the farthest from the camera are let go, animated or asleep where they lie, until they are among the nearest again. 8 by default.",
+          "memoryBytes": "The physics module’s memory, in bytes: a ceiling it never grows past. Half of it holds the static collision, loaded around the camera. 128 MiB by default.",
+          "bodyPairs": "Pairs of bodies whose boxes overlap in one step. A dense pile holds about four per body; past it, contacts are missed. 65,536 by default.",
+          "contactConstraints": "Touching pairs solved in one step. A settled pile holds about two per body; past it, contacts are missed. 32,768 by default.",
+          "contactEvents": "Contact events (enter, leave) reported in one step: an enter past it is dropped and counted. 4,096 by default.",
+          "threads": "Threads that step the simulation, the worker’s included. Above 1 the page must be cross-origin isolated (shared memory), and never more than the machine’s cores minus the page’s own. 8 by default.",
+          "softVertices": "Vertices of every soft body at once (cloths, ropes, volumes). Each is solved every step: the step grows with them. A soft body past it is refused. 16,384 by default."
+        }
       },
       "character": {
         "groundFriction": "How fast, per second, the body takes the wanted direction on the ground, and how much speed it loses once no key is held. 8 by default: higher turns and stops it more sharply.",
@@ -4932,7 +4944,19 @@
         "physicsWorld": {
           "simulationRange": "Simulation Range",
           "step": "Simulation Step",
-          "restitutionThreshold": "Restitution Threshold"
+          "restitutionThreshold": "Restitution Threshold",
+          "budget": "Physics budget",
+          "budgetFields": {
+            "bodies": "Bodies",
+            "decorative": "Decorative bodies",
+            "ragdolls": "Ragdolls",
+            "memoryBytes": "Memory (bytes)",
+            "bodyPairs": "Body pairs",
+            "contactConstraints": "Contacts solved",
+            "contactEvents": "Contact events",
+            "threads": "Threads",
+            "softVertices": "Soft body vertices"
+          }
         },
         "character": {
           "groundFriction": "Ground friction",

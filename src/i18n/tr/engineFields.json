@@ -2330,8 +2330,20 @@
       },
       "physicsWorld": {
         "simulationRange": "Kameranın etrafında, gövdelerin simüle edildiği metre cinsinden mesafe; ötesinde simüle edilmezler. Varsayılan olarak kameranın bitiş mesafesini izler.",
-        "step": "Simülasyonun sabit bir adımının saniye cinsinden süresi; ekranın kare hızı ne olursa olsun fiziğin saati olarak görev yapar. Yalnızca fizik başladığında bir kez okunur. Varsayılan 1/60 s.",
-        "restitutionThreshold": "Bir temasın zıplamadığı ivme, m/s² cinsinden: bu eşik çarpı adımdan daha yavaş olan bir iniş hiç zıplamaz. Yalnızca fizik başladığında bir kez okunur. Varsayılan 10 m/s²."
+        "step": "Simülasyonun sabit bir adımının saniye cinsinden süresi; ekranın kare hızı ne olursa olsun fiziğin saati olarak görev yapar. Oyun sırasında değiştirilirse bir sonraki adımda uygulanır, hiçbir şey yeniden oluşturulmaz. Varsayılan 1/60 s.",
+        "restitutionThreshold": "Bir temasın zıplamadığı ivme, m/s² cinsinden: bu eşik çarpı adımdan daha yavaş bir iniş hiç zıplamaz. Oyun sırasında değiştirilirse bir sonraki adımda uygulanır. Varsayılan 10 m/s².",
+        "budget": "Simülasyonun sabit zarfları: aynı anda kaç gövde, çift, temas, bellek ve iş parçacığı tuttuğu. Oyun sırasında değiştirildiğinde farklı bir bütçe fiziği yeniden açar, gövdeler bulundukları yerde kalır. Motorun varsayılan değerleri çoğu oyuna yeter.",
+        "budgetFields": {
+          "bodies": "Aynı anda simüle edilen her türden gövde sayısı. Varsayılan 16.384.",
+          "decorative": "Aynı anda dekoratif gövde sayısı. Varsayılan 1.024.",
+          "ragdolls": "Aynı anda simüle edilen ragdoll sayısı: bu sayının üstünde, kameraya en uzak olanlar bırakılır, canlandırılır ya da bulundukları yerde uyutulur; en yakınlar arasına yeniden girene kadar. Varsayılan 8.",
+          "memoryBytes": "Fizik modülünün belleği, bayt cinsinden: asla aşmadığı bir tavan. Yarısı, kameranın çevresinde yüklenen statik çarpışmayı tutar. Varsayılan 128 MiB.",
+          "bodyPairs": "Bir adımda kutuları üst üste binen gövde çiftleri. Sıkı bir yığın gövde başına yaklaşık dört sayar; bu sayının üstünde temaslar kaçırılır. Varsayılan 65.536.",
+          "contactConstraints": "Bir adımda çözülen temas halindeki çiftler. Oturmuş bir yığın gövde başına yaklaşık iki sayar; bu sayının üstünde temaslar kaçırılır. Varsayılan 32.768.",
+          "contactEvents": "Bir adımda bildirilen temas olayları (giriş, çıkış): bu sayının üstündeki bir giriş düşürülür ve sayılır. Varsayılan 4.096.",
+          "threads": "Simülasyonu ilerleten iş parçacıkları, worker’ınki dahil. 1’in üstünde sayfa çapraz kökenli yalıtılmış olmalıdır (paylaşılan bellek) ve iş parçacığı sayısı asla makinenin çekirdek sayısından sayfanın kendi çekirdekleri düşüldükten sonra kalandan fazla olmamalıdır. Varsayılan 8.",
+          "softVertices": "Aynı anda tüm yumuşak gövdelerin köşe noktaları (kumaşlar, halatlar, hacimler). Her biri her adımda çözülür: adım onlarla birlikte büyür. Bu sayının üstündeki yumuşak gövde reddedilir. Varsayılan 16.384."
+        }
       },
       "character": {
         "groundFriction": "Gövdenin zeminde istenen yönü saniyede ne kadar hızla aldığı ve hiçbir tuşa basılmadığında ne kadar hız kaybettiği. Varsayılan 8: yüksek değer daha çabuk dönmesini ve daha keskin durmasını sağlar.",
@@ -4932,7 +4944,19 @@
         "physicsWorld": {
           "simulationRange": "Simülasyon menzili",
           "step": "Simülasyon adımı",
-          "restitutionThreshold": "Zıplama eşiği"
+          "restitutionThreshold": "Zıplama eşiği",
+          "budget": "Fizik bütçesi",
+          "budgetFields": {
+            "bodies": "Gövdeler",
+            "decorative": "Dekoratif gövdeler",
+            "ragdolls": "Ragdoll’lar",
+            "memoryBytes": "Bellek (bayt)",
+            "bodyPairs": "Gövde çiftleri",
+            "contactConstraints": "Çözülen temaslar",
+            "contactEvents": "Temas olayları",
+            "threads": "İş parçacıkları",
+            "softVertices": "Yumuşak gövdelerin köşe noktaları"
+          }
         },
         "character": {
           "groundFriction": "Zemin sürtünmesi",

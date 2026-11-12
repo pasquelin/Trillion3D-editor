@@ -187,7 +187,7 @@ async function readEngineSchema(): Promise<EngineSchema> {
 const Descriptions = z.record(z.string(), z.string())
 
 /** What writing settings reads of a field's schema: its default. */
-const DefaultOf = z.object({ default: z.unknown().optional(), defaultText: z.string().optional() })
+const DefaultOf = z.object({ default: z.unknown().optional() })
 
 /**
  * What writing settings on a world reads of the engine's schema (`applyEngineSettings`): the

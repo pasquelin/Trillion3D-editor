@@ -2330,8 +2330,20 @@
       },
       "physicsWorld": {
         "simulationRange": "Distancia, en metros alrededor de la cámara, dentro de la cual se simulan los cuerpos; fuera de ella, no. Por defecto, sigue la distancia de fin de la cámara.",
-        "step": "Duración, en segundos, de un paso fijo de la simulación, que sirve de reloj a la física sea cual sea la frecuencia de imágenes de la pantalla. Se lee una sola vez, al arrancar la física. 1/60 s por defecto.",
-        "restitutionThreshold": "Aceleración, en m/s², por debajo de la cual un contacto no rebota: un aterrizaje más lento que este umbral multiplicado por el paso no rebota en absoluto. Se lee una sola vez, al arrancar la física. 10 m/s² por defecto."
+        "step": "Duración, en segundos, de un paso fijo de la simulación, que sirve de reloj a la física sea cual sea la frecuencia de imágenes de la pantalla. Si se cambia durante una partida, se aplica al paso siguiente, sin recrear nada. 1/60 s por defecto.",
+        "restitutionThreshold": "Aceleración, en m/s², por debajo de la cual un contacto no rebota: un aterrizaje más lento que este umbral multiplicado por el paso no rebota en absoluto. Si se cambia durante una partida, se aplica al paso siguiente. 10 m/s² por defecto.",
+        "budget": "Los sobres fijos de la simulación: cuántos cuerpos, pares, contactos, memoria e hilos sostiene a la vez. Si se cambia durante una partida, un presupuesto distinto reabre la física, manteniéndose los cuerpos donde estaban. Los valores por defecto del motor bastan para la mayoría de los juegos.",
+        "budgetFields": {
+          "bodies": "Número de cuerpos de cualquier tipo simulados a la vez. 16.384 por defecto.",
+          "decorative": "Número de cuerpos decorativos a la vez. 1.024 por defecto.",
+          "ragdolls": "Número de ragdolls simulados a la vez: por encima, los más alejados de la cámara se sueltan, se animan o se duermen donde yacen, hasta volver a estar entre los más cercanos. 8 por defecto.",
+          "memoryBytes": "Memoria del módulo físico, en bytes: un techo que nunca supera. La mitad sostiene la colisión estática, cargada alrededor de la cámara. 128 MiB por defecto.",
+          "bodyPairs": "Pares de cuerpos cuyas cajas se solapan en un paso. Una pila apretada cuenta unos cuatro por cuerpo; por encima, se pierden contactos. 65.536 por defecto.",
+          "contactConstraints": "Pares en contacto resueltos en un paso. Una pila asentada cuenta unos dos por cuerpo; por encima, se pierden contactos. 32.768 por defecto.",
+          "contactEvents": "Eventos de contacto (entrada, salida) notificados en un paso: una entrada por encima se descarta y se cuenta. 4.096 por defecto.",
+          "threads": "Hilos que hacen avanzar la simulación, incluido el del worker. Por encima de 1, la página debe estar aislada entre orígenes (memoria compartida), y nunca más que los núcleos de la máquina menos los de la propia página. 8 por defecto.",
+          "softVertices": "Vértices de todos los cuerpos blandos a la vez (telas, cuerdas, volúmenes). Cada uno se resuelve en cada paso: el paso crece con ellos. Un cuerpo blando por encima se rechaza. 16.384 por defecto."
+        }
       },
       "character": {
         "groundFriction": "Qué tan rápido, por segundo, el cuerpo toma la dirección deseada en el suelo, y cuánta velocidad pierde cuando ya no se mantiene ninguna tecla pulsada. 8 por defecto: un valor mayor lo hace girar y frenar más en seco.",
@@ -4932,7 +4944,19 @@
         "physicsWorld": {
           "simulationRange": "Alcance de simulación",
           "step": "Paso de simulación",
-          "restitutionThreshold": "Umbral de rebote"
+          "restitutionThreshold": "Umbral de rebote",
+          "budget": "Presupuesto físico",
+          "budgetFields": {
+            "bodies": "Cuerpos",
+            "decorative": "Cuerpos decorativos",
+            "ragdolls": "Ragdolls",
+            "memoryBytes": "Memoria (bytes)",
+            "bodyPairs": "Pares de cuerpos",
+            "contactConstraints": "Contactos resueltos",
+            "contactEvents": "Eventos de contacto",
+            "threads": "Hilos de cálculo",
+            "softVertices": "Vértices de los cuerpos blandos"
+          }
         },
         "character": {
           "groundFriction": "Fricción en el suelo",

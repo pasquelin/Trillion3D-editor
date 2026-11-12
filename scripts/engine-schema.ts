@@ -164,12 +164,13 @@ function literalsOf(types: Declarations, file: string, name: string, key?: strin
 }
 
 /** The writable, plainly typed fields of a declared class or interface, with their docs; with
- *  `meanings`, the others too, as their docs alone. */
+ *  `meanings`, the others too, as their docs alone; with `defaults`, each one's `@defaultValue`. */
 function declaredFields(
   types: Declarations,
   file: string,
   name: string,
   meanings = false,
+  defaults = false,
 ): Record<string, Schema> {
   const { program, checker } = types
   const source = program.getSourceFile(file)
@@ -198,7 +199,11 @@ function declaredFields(
           .displayPartsToString(symbol.getDocumentationComment(checker))
           .replace(/\s+/g, ' ')
           .trim()
-        const said = { description, ...unitOf(symbol, checker) }
+        const said = {
+          description,
+          ...unitOf(symbol, checker),
+          ...(defaults ? defaultOf(symbol, checker) : {}),
+        }
         const schema = schemaOf(checker, fieldType, readonly)
         if (schema) fields[symbol.name] = { ...schema, ...said }
         else if (meanings) fields[symbol.name] = said
@@ -218,6 +223,18 @@ function unitOf(symbol: ts.Symbol, checker: ts.TypeChecker): { unit?: string } {
   const tag = symbol.getJsDocTags(checker).find(one => one.name === 'unit')
   const unit = tag?.text ? ts.displayPartsToString(tag.text).trim() : ''
   return unit ? { unit } : {}
+}
+
+/** A field's `@defaultValue`, as the JSON its declaration writes it; none where it is no JSON. */
+function defaultOf(symbol: ts.Symbol, checker: ts.TypeChecker): { default?: Json } {
+  const tag = symbol.getJsDocTags(checker).find(one => one.name === 'defaultValue')
+  if (!tag?.text) return {}
+  try {
+    const value = asJson(JSON.parse(ts.displayPartsToString(tag.text)))
+    return value === undefined ? {} : { default: value }
+  } catch {
+    return {}
+  }
 }
 
 /** The unit `schema` is counted in, to lay over another schema of the same field. */
@@ -328,6 +345,29 @@ function defaultsSchema(defaults: Record<string, unknown>, docs: Record<string, 
       }
   }
   return out
+}
+
+/**
+ * The physics world's options with their defaults — what a scene that leaves one out gives the
+ * running world back —, its budget the struct of named numbers the engine publishes, its default
+ * each envelope's. The gravity is the level's own (its World Settings): left out.
+ */
+function physicsWorldSchema(
+  declared: Record<string, Schema>,
+  budget: Schema,
+): Record<string, Schema> {
+  const { gravity: _level, budget: said, ...fields } = declared
+  const envelopes = isPlainRecord(budget.properties) ? budget.properties : {}
+  const fallback = Object.fromEntries(
+    Object.entries(envelopes).flatMap(([name, envelope]) =>
+      isPlainRecord(envelope) && envelope.default !== undefined ? [[name, envelope.default]] : [],
+    ),
+  )
+  const { nullable: _none, ...struct } = budget
+  return {
+    ...fields,
+    budget: { ...struct, description: said?.description ?? '', default: fallback },
+  }
 }
 
 /**
@@ -543,7 +583,10 @@ async function main() {
       light: fields(FILES.light, 'Light'),
       object: fields(FILES.mesh, 'Mesh'),
       body: fields(FILES.body, 'PhysicsBodyOptions'),
-      physicsWorld: fields(FILES.physicsWorld, 'WorldPhysicsOptions'),
+      physicsWorld: physicsWorldSchema(
+        declaredFields(types, path(FILES.physicsWorld), 'WorldPhysicsOptions', true, true),
+        tables.OBJECT_DEFAULTS_SCHEMA.fields.WorldPhysicsOptions.budget,
+      ),
       character: {
         ...defaultsSchema(tables.HUMAN_BODY, fields(FILES.character, 'CharacterSettings')),
         ...defaultsSchema(tables.HEAD_DEFAULTS, fields(FILES.head, 'HeadSettings')),

@@ -186,9 +186,9 @@ garde sa scène ouverte. `game.saved` y a sa propre sauvegarde, à part de celle
 gardée d'une partie à l'autre ; l'action `play.clearSave` l'efface.
 
 Les réglages du moteur d'une scène (Paramètres du projet › Moteur, au-dessus des siens) passent
-au monde en changeant de scène. Les options de la physique que le moteur lit une fois, au
-démarrage de sa physique (`budget`, `step`, `restitutionThreshold`), restent celles de la
-première scène, et le Journal le dit (`docs/fr/ecarts-moteur.md`).
+au monde en changeant de scène, ceux de la physique compris : le pas (`step`) et le seuil de
+rebond (`restitutionThreshold`) au pas suivant, un budget différent en rouvrant la physique, les
+corps gardés où ils étaient.
 
 ## Les interfaces (GUI)
 

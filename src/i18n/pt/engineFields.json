@@ -2330,8 +2330,20 @@
       },
       "physicsWorld": {
         "simulationRange": "Distância, em metros em torno da câmera, dentro da qual os corpos são simulados; além dela, não são. Por padrão, segue a distância de fim da câmera.",
-        "step": "Duração, em segundos, de um passo fixo da simulação, que serve de relógio para a física qualquer que seja a taxa de quadros da tela. Lida uma única vez, no início da física. 1/60 s por padrão.",
-        "restitutionThreshold": "Aceleração, em m/s², abaixo da qual um contato não quica: um pouso mais lento que esse limiar multiplicado pelo passo não quica de jeito nenhum. Lido uma única vez, no início da física. 10 m/s² por padrão."
+        "step": "Duração, em segundos, de um passo fixo da simulação, que serve de relógio para a física qualquer que seja a taxa de quadros da tela. Se for alterada durante uma partida, aplica-se ao passo seguinte, sem recriar nada. 1/60 s por padrão.",
+        "restitutionThreshold": "Aceleração, em m/s², abaixo da qual um contato não quica: um pouso mais lento que esse limiar multiplicado pelo passo não quica de jeito nenhum. Se for alterada durante uma partida, aplica-se ao passo seguinte. 10 m/s² por padrão.",
+        "budget": "Os envelopes fixos da simulação: quantos corpos, pares, contatos, quanta memória e quantas threads ela comporta ao mesmo tempo. Alterado durante uma partida, um orçamento diferente reabre a física, com os corpos mantidos onde estavam. Os valores padrão do motor atendem à maioria dos jogos.",
+        "budgetFields": {
+          "bodies": "Número de corpos de todo tipo simulados ao mesmo tempo. 16.384 por padrão.",
+          "decorative": "Número de corpos decorativos ao mesmo tempo. 1.024 por padrão.",
+          "ragdolls": "Número de ragdolls simulados ao mesmo tempo: acima disso, os mais distantes da câmera são soltos, animados ou adormecidos onde estão, até voltarem a estar entre os mais próximos. 8 por padrão.",
+          "memoryBytes": "Memória do módulo de física, em bytes: um teto que ela nunca ultrapassa. A metade guarda a colisão estática, carregada ao redor da câmera. 128 MiB por padrão.",
+          "bodyPairs": "Pares de corpos cujas caixas se sobrepõem em um passo. Uma pilha densa conta cerca de quatro por corpo; acima disso, contatos são perdidos. 65.536 por padrão.",
+          "contactConstraints": "Pares em contato resolvidos em um passo. Uma pilha assentada conta cerca de dois por corpo; acima disso, contatos são perdidos. 32.768 por padrão.",
+          "contactEvents": "Eventos de contato (entrada, saída) reportados em um passo: uma entrada acima disso é descartada e contada. 4.096 por padrão.",
+          "threads": "Threads que avançam a simulação, incluindo a do worker. Acima de 1, a página precisa ser isolada entre origens (memória compartilhada), e nunca mais que os núcleos da máquina menos os da própria página. 8 por padrão.",
+          "softVertices": "Vértices de todos os corpos moles ao mesmo tempo (tecidos, cordas, volumes). Cada um é resolvido a cada passo: o passo cresce com eles. Um corpo mole acima disso é recusado. 16.384 por padrão."
+        }
       },
       "character": {
         "groundFriction": "Quão rápido, por segundo, o corpo assume a direção desejada no chão, e quanta velocidade perde quando nenhuma tecla está mais pressionada. 8 por padrão: um valor maior faz girar e parar com mais brusquidão.",
@@ -4932,7 +4944,19 @@
         "physicsWorld": {
           "simulationRange": "Alcance da simulação",
           "step": "Passo da simulação",
-          "restitutionThreshold": "Limiar de quique"
+          "restitutionThreshold": "Limiar de quique",
+          "budget": "Orçamento físico",
+          "budgetFields": {
+            "bodies": "Corpos",
+            "decorative": "Corpos decorativos",
+            "ragdolls": "Ragdolls",
+            "memoryBytes": "Memória (bytes)",
+            "bodyPairs": "Pares de corpos",
+            "contactConstraints": "Contatos resolvidos",
+            "contactEvents": "Eventos de contato",
+            "threads": "Threads de cálculo",
+            "softVertices": "Vértices dos corpos moles"
+          }
         },
         "character": {
           "groundFriction": "Atrito no chão",

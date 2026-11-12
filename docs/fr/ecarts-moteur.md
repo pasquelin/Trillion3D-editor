@@ -356,13 +356,3 @@ l'éditeur compris ; l'historique est dans git.
   1. un changement de topologie qui ne redécoupe que ce qui change, et dès le trait ;
   2. un squelette dynamique : une pose de référence réécrite que les os plient encore.
 - **Statut** : en partie fait.
-
-## Physique d'une scène où le jeu arrive
-
-- **Constat** : `budget`, `step` et `restitutionThreshold` (`WorldPhysicsOptions`) ne sont lus
-  qu'au démarrage de la physique : une scène où le jeu arrive ne peut pas les changer.
-- **En attendant** : `src/runtime/game.ts` (`creationPhysicsChanged`) garde ceux de la première
-  scène et le dit dans le Journal de sortie.
-- **À ajouter au moteur** : relire ces options sur un monde vivant, quitte à rouvrir sa session de
-  physique.
-- **Statut** : ouvert.

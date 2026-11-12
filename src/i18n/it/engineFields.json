@@ -2330,8 +2330,20 @@
       },
       "physicsWorld": {
         "simulationRange": "Distanza, in metri attorno alla camera, entro cui i corpi vengono simulati; oltre, non lo sono. Per impostazione predefinita, segue la distanza di fine della camera.",
-        "step": "Durata, in secondi, di un passo fisso della simulazione, che fa da orologio alla fisica indipendentemente dalla frequenza di aggiornamento dello schermo. Letta una sola volta, all’avvio della fisica. 1/60 s per impostazione predefinita.",
-        "restitutionThreshold": "Accelerazione, in m/s², sotto la quale un contatto non rimbalza: un atterraggio più lento di questa soglia moltiplicata per il passo non rimbalza affatto. Letta una sola volta, all’avvio della fisica. 10 m/s² per impostazione predefinita."
+        "step": "Durata, in secondi, di un passo fisso della simulazione, che fa da orologio alla fisica indipendentemente dalla frequenza di aggiornamento dello schermo. Se cambiata durante una partita, si applica al passo successivo, senza ricreare nulla. 1/60 s per impostazione predefinita.",
+        "restitutionThreshold": "Accelerazione, in m/s², sotto la quale un contatto non rimbalza: un atterraggio più lento di questa soglia moltiplicata per il passo non rimbalza affatto. Se cambiata durante una partita, si applica al passo successivo. 10 m/s² per impostazione predefinita.",
+        "budget": "Gli involucri fissi della simulazione: quanti corpi, coppie, contatti, quanta memoria e quanti thread tiene insieme alla volta. Se modificato durante una partita, un budget diverso riapre la fisica, con i corpi che restano dove si trovavano. I valori predefiniti del motore bastano alla maggior parte dei giochi.",
+        "budgetFields": {
+          "bodies": "Numero di corpi di ogni tipo simulati alla volta. 16.384 per impostazione predefinita.",
+          "decorative": "Numero di corpi decorativi alla volta. 1.024 per impostazione predefinita.",
+          "ragdolls": "Numero di ragdoll simulati alla volta: oltre, quelli più lontani dalla camera vengono lasciati andare, animati o addormentati dove giacciono, finché non tornano tra i più vicini. 8 per impostazione predefinita.",
+          "memoryBytes": "Memoria del modulo fisico, in byte: un tetto che non supera mai. Metà contiene la collisione statica, caricata intorno alla camera. 128 MiB per impostazione predefinita.",
+          "bodyPairs": "Coppie di corpi le cui scatole si sovrappongono in un passo. Una pila compatta ne conta circa quattro per corpo; oltre, dei contatti vengono persi. 65.536 per impostazione predefinita.",
+          "contactConstraints": "Coppie in contatto risolte in un passo. Una pila assestata ne conta circa due per corpo; oltre, dei contatti vengono persi. 32.768 per impostazione predefinita.",
+          "contactEvents": "Eventi di contatto (ingresso, uscita) segnalati in un passo: un ingresso oltre il limite viene scartato e conteggiato. 4.096 per impostazione predefinita.",
+          "threads": "Thread che fanno avanzare la simulazione, incluso quello del worker. Sopra 1, la pagina deve essere isolata tra origini (memoria condivisa), e mai più dei core della macchina meno quelli della pagina stessa. 8 per impostazione predefinita.",
+          "softVertices": "Vertici di tutti i corpi morbidi alla volta (tessuti, corde, volumi). Ognuno è risolto a ogni passo: il passo cresce con loro. Un corpo morbido oltre il limite viene rifiutato. 16.384 per impostazione predefinita."
+        }
       },
       "character": {
         "groundFriction": "Quanto rapidamente, al secondo, il corpo assume la direzione voluta a terra, e quanta velocità perde quando non è più tenuto premuto alcun tasto. 8 di default: un valore più alto lo fa girare e fermare più bruscamente.",
@@ -4932,7 +4944,19 @@
         "physicsWorld": {
           "simulationRange": "Portata della simulazione",
           "step": "Passo di simulazione",
-          "restitutionThreshold": "Soglia di rimbalzo"
+          "restitutionThreshold": "Soglia di rimbalzo",
+          "budget": "Budget fisico",
+          "budgetFields": {
+            "bodies": "Corpi",
+            "decorative": "Corpi decorativi",
+            "ragdolls": "Ragdoll",
+            "memoryBytes": "Memoria (byte)",
+            "bodyPairs": "Coppie di corpi",
+            "contactConstraints": "Contatti risolti",
+            "contactEvents": "Eventi di contatto",
+            "threads": "Thread di calcolo",
+            "softVertices": "Vertici dei corpi morbidi"
+          }
         },
         "character": {
           "groundFriction": "Attrito a terra",
