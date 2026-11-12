@@ -1814,7 +1814,8 @@
      },
      "heightFog": {
       "reach": "7d8fc3",
-      "views": "f0d2c2"
+      "views": "f0d2c2",
+      "light": "c740f2"
      },
      "clouds": {
       "storm": "6bc164",
@@ -1845,7 +1846,8 @@
      },
      "heightFog": {
       "reach": "63de89",
-      "views": "fbffa4"
+      "views": "fbffa4",
+      "light": "7ce96e"
      },
      "clouds": {
       "storm": "bdd102",
@@ -5359,7 +5361,13 @@
      "minSunElevation": "172fd1",
      "sampleCountScale": "78b081",
      "inMainView": "85f627",
-     "holdout": "f0d821"
+     "holdout": "f0d821",
+     "ozoneLayer": "325227",
+     "ozoneLayerFields": {
+      "altitude": "939a08",
+      "width": "0d4699",
+      "peak": "87ce91"
+     }
     },
     "sun": {
      "intensity": "eaef13",
@@ -5444,7 +5452,18 @@
      "inMainView": "ae95f8",
      "inSkyCapture": "030b49",
      "inReflectionCaptures": "40b685",
-     "holdout": "4f6459"
+     "holdout": "4f6459",
+     "directional": "d6b48a",
+     "directionalFields": {
+      "exponent": "b5aa4e",
+      "startDistance": "42688c",
+      "color": "298cba"
+     },
+     "skyLightScattering": "186dc6",
+     "skyLightScatteringFields": {
+      "strength": "8148fb",
+      "roughness": "e442f3"
+     }
     },
     "clouds": {
      "baseAltitudeKm": "cbdf40",
@@ -7979,7 +7998,13 @@
       "minSunElevation": "3aad89",
       "sampleCountScale": "2f96d3",
       "inMainView": "c8a059",
-      "holdout": "b9b87e"
+      "holdout": "b9b87e",
+      "ozoneLayer": "c053c9",
+      "ozoneLayerFields": {
+       "altitude": "b703eb",
+       "width": "0ff0a8",
+       "peak": "0734f8"
+      }
      },
      "sun": {
       "intensity": "f8825b",
@@ -8064,7 +8089,18 @@
       "inMainView": "c8a059",
       "inSkyCapture": "0c59d0",
       "inReflectionCaptures": "0d2e08",
-      "holdout": "b9b87e"
+      "holdout": "b9b87e",
+      "directional": "ee32ee",
+      "directionalFields": {
+       "exponent": "5aba81",
+       "startDistance": "248083",
+       "color": "f1c410"
+      },
+      "skyLightScattering": "92e9ba",
+      "skyLightScatteringFields": {
+       "strength": "b24be0",
+       "roughness": "d13c9e"
+      }
      },
      "clouds": {
       "baseAltitudeKm": "b703eb",

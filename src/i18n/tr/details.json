@@ -99,7 +99,8 @@
         },
         "heightFog": {
           "reach": "Menzil",
-          "views": "Nerede çizilir"
+          "views": "Nerede çizilir",
+          "light": "Işık"
         },
         "clouds": {
           "storm": "Fırtına ve şimşek",
@@ -130,7 +131,8 @@
         },
         "heightFog": {
           "reach": "Sisin uzakta nerede durduğu ve atmosferden aldığı renk.",
-          "views": "Sisi gösteren görünümler ve kompozisyon için kesimi."
+          "views": "Sisi gösteren görünümler ve kompozisyon için kesimi.",
+          "light": "Sisin aldığı ışık: güneşin parıltısı ve gökyüzü ışığının yakaladığı gökyüzü görüntüsü."
         },
         "clouds": {
           "storm": "Fırtına bulutlarının rengi ve şimşekler. Tehdit edici bir gökyüzü için.",

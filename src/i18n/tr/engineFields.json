@@ -23,7 +23,13 @@
         "minSunElevation": "Güneşin hava içinden geçen ışığının hesaplandığı en düşük yükseliş açısı, derece cinsinden: bunun altında güneş ışığı havadan geçerken kararmayı ve kızarmayı bırakır, sanki güneş orada duruyormuş gibi. Gün batımından sonra biraz ışık kalması için yükseltin; -90’da sınır yoktur.",
         "sampleCountScale": "Havanın hesaplandığı adım sayısının ölçeği, en az 0,25: 1’in altı daha hızlı ve daha kaba, üstü daha ince sonuç verir; motorun kalite sınırlarına kadar. Gökyüzü çok pahalıysa azaltın, bantlar görünürse artırın.",
         "inMainView": "Gökyüzünü, güneş diskini ve pusu ekranda çizer; kapalıyken gökyüzü siyah olur ve pus ayarları kaybolur, ama hava yine de güneşi renklendirir ve gökyüzü ışığını besler.",
-        "holdout": "Gökyüzünü siyah çizer ve görüntünün alfasından keser (alfa kesimi), sonradan başka bir görüntünün üzerine yerleştirmek için. Alfayı koruyan motor film ayarlarını gerektirir."
+        "holdout": "Gökyüzünü siyah çizer ve görüntünün alfasından keser (alfa kesimi), sonradan başka bir görüntünün üzerine yerleştirmek için. Alfayı koruyan motor film ayarlarını gerektirir.",
+        "ozoneLayer": "Alacakaranlıkta gökyüzünü maviye çeviren ozonun nerede durduğu: yüksekliği, kalınlığı ve yoğunluğu.",
+        "ozoneLayerFields": {
+          "altitude": "Ozon tabakasının en yoğun olduğu, kilometre cinsinden yükseklik; varsayılan 25.",
+          "width": "Tabakanın zirvesinden bittiği yere kadar, kilometre cinsinden mesafe; varsayılan 15.",
+          "peak": "Zirvedeki yoğunluk, ozonun soğurma katsayısının bir payı olarak; varsayılan 1. 0 ozonu kaldırır."
+        }
       },
       "sun": {
         "intensity": "Güneşin atmosferin üstündeki aydınlanma şiddeti, lüks cinsinden (varsayılan 6); hava onu aşağı inerken zayıflatır ve renklendirir. Gökyüzü onunla birlikte aydınlanır; pozlama gözün ne göreceğine karar verir.",
@@ -108,7 +114,18 @@
         "inMainView": "Sisi ekranda gösterir. Kapalıyken yine de gökyüzü yakalamasıyla ortam ışığını renklendirebilir.",
         "inSkyCapture": "Gökyüzü ışığının canlı yakalamasında uzak sisi gökyüzünün üzerine serer; böylece sis sahnenin ortam ışığını da renklendirir. Sis aydınlatmayı kirletiyorsa kapatın.",
         "inReflectionCaptures": "Sisi, gökyüzü ışığının kendi yerinden yakaladığı sahnede gösterir (“Yakalanmış sahne” kaynağı).",
-        "holdout": "Sisi aydınlatmak yerine siyah çizer ve görüntünün alfasından keser, kompozitleme için; yalnızca görüntü alfasını koruduğunda çalışır."
+        "holdout": "Sisi aydınlatmak yerine siyah çizer ve görüntünün alfasından keser, kompozitleme için; yalnızca görüntü alfasını koruduğunda çalışır.",
+        "directional": "Güneşe bakıldığında güneşin sisin içinde yaktığı hale: keskinliği, nerede başladığı ve rengi.",
+        "directionalFields": {
+          "exponent": "Halenin keskinliği, 0’ın üzerinde: yükseldikçe güneşin çevresinde daha sıkı toplanır; varsayılan 4.",
+          "startDistance": "Metre cinsinden, sisin güneş ışığını saçmadığı önceki mesafe; varsayılan 100.",
+          "color": "Güneşe doğru saçılan ışık, güneşin kendi ışığıyla çarpılmış hali. Siyah: sisi yalnızca atmosfer aydınlatır."
+        },
+        "skyLightScattering": "Sisin yalnızca kendi rengiyle değil, gökyüzü ışığının yakaladığı gökyüzü görüntüsüyle aydınlatılması.",
+        "skyLightScatteringFields": {
+          "strength": "Sis renginin ne kadarının kendisinden değil gökyüzü ışığından geldiği, 0 ile 1 arasında; varsayılan 0.",
+          "roughness": "Gökyüzü görüntüsünün ne kadar bulanık okunduğu, 0 ile 1 arasında: yükseldikçe ışık daha yumuşak; varsayılan 0,15."
+        }
       },
       "clouds": {
         "baseAltitudeKm": "Bulut katmanının alt kısmının zeminden irtifası, kilometre cinsinden (varsayılan 5). Oyuncunun içinden yürüyüp uçabileceği alçak bulutlar için düşürün.",
@@ -2643,7 +2660,13 @@
           "minSunElevation": "En düşük güneş (°)",
           "sampleCountScale": "Hesaplama kalitesi",
           "inMainView": "Ana görünümde",
-          "holdout": "Alfa deliği"
+          "holdout": "Alfa deliği",
+          "ozoneLayer": "Ozon tabakası",
+          "ozoneLayerFields": {
+            "altitude": "Yükseklik (km)",
+            "width": "Yarı kalınlık (km)",
+            "peak": "Zirve yoğunluğu"
+          }
         },
         "sun": {
           "intensity": "Şiddet (lüks)",
@@ -2728,7 +2751,18 @@
           "inMainView": "Ana görünümde",
           "inSkyCapture": "Gökyüzü yakalamasında",
           "inReflectionCaptures": "Sahne yakalamasında",
-          "holdout": "Alfa deliği"
+          "holdout": "Alfa deliği",
+          "directional": "Güneş parıltısı",
+          "directionalFields": {
+            "exponent": "Keskinlik",
+            "startDistance": "Başlangıç (m)",
+            "color": "Renk"
+          },
+          "skyLightScattering": "Gökyüzü ışığı",
+          "skyLightScatteringFields": {
+            "strength": "Gökyüzü payı",
+            "roughness": "Bulanıklık"
+          }
         },
         "clouds": {
           "baseAltitudeKm": "Taban irtifası (km)",

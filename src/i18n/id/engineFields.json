@@ -23,7 +23,13 @@
         "minSunElevation": "Di bawah ketinggian ini, cahaya matahari berhenti menggelap dan memerah saat melintasi udara, seolah matahari berhenti di sana. Naikkan untuk mempertahankan cahaya setelah matahari terbenam; pada -90 tidak ada batas.",
         "sampleCountScale": "Jumlah langkah perhitungan udara: di bawah 1 lebih cepat dan lebih kasar, di atasnya lebih halus, dalam batas kualitas mesin. Turunkan bila langit terlalu mahal dihitung, naikkan bila muncul pita.",
         "inMainView": "Menggambar langit, piringan matahari, dan kabut tipis di layar. Jika mati, langit menjadi hitam dan pengaturan kabut tipis menghilang, tetapi udara tetap mewarnai matahari dan memasok cahaya langit.",
-        "holdout": "Menggambar langit hitam dan melubangi alfa gambar (holdout), untuk nanti dikomposisikan di atas gambar lain. Memerlukan pengaturan mesin film yang mempertahankan alfa."
+        "holdout": "Menggambar langit hitam dan melubangi alfa gambar (holdout), untuk nanti dikomposisikan di atas gambar lain. Memerlukan pengaturan mesin film yang mempertahankan alfa.",
+        "ozoneLayer": "Tempat ozon berada, yang membuat langit biru saat senja: ketinggiannya, ketebalannya, dan kepadatannya.",
+        "ozoneLayerFields": {
+          "altitude": "Ketinggian, dalam kilometer, tempat lapisan ozon paling padat; bawaan 25.",
+          "width": "Jarak, dalam kilometer, dari puncak lapisan sampai tempat ia berakhir; bawaan 15.",
+          "peak": "Kepadatan di puncak, sebagai bagian dari koefisien serap ozon; bawaan 1. 0 menghapus ozon."
+        }
       },
       "sun": {
         "intensity": "Kekuatan cahaya matahari di atas atmosfer, yang lalu diredupkan dan diwarnai atmosfer saat turun. Langit ikut lebih terang; eksposur menentukan apa yang dilihat mata.",
@@ -108,7 +114,18 @@
         "inMainView": "Menampilkan kabut di layar. Saat mati, ia masih dapat mewarnai cahaya ambien lewat tangkapan langit.",
         "inSkyCapture": "Meletakkan kabut jauh di atas langit dalam tangkapan langsung, sehingga ia juga mewarnai cahaya ambien adegan. Matikan bila kabut mengotori pencahayaan.",
         "inReflectionCaptures": "Menampilkan kabut di adegan yang ditangkap cahaya langit bila sumbernya adegan yang ditangkap.",
-        "holdout": "Menggambar kabut hitam dan memotongnya dari alfa gambar (holdout), untuk dikomposisikan nanti di atas gambar lain. Memerlukan pengaturan film mesin yang mempertahankan alfa."
+        "holdout": "Menggambar kabut hitam dan memotongnya dari alfa gambar (holdout), untuk dikomposisikan nanti di atas gambar lain. Memerlukan pengaturan film mesin yang mempertahankan alfa.",
+        "directional": "Halo yang dinyalakan matahari di dalam kabut saat kamu menatap ke arahnya: ketajamannya, tempat mulainya, dan warnanya.",
+        "directionalFields": {
+          "exponent": "Ketajaman halo, di atas 0: makin tinggi, makin rapat ia berkumpul di sekitar matahari; bawaan 4.",
+          "startDistance": "Jarak, dalam meter, sebelum itu kabut tidak menyebarkan cahaya matahari; bawaan 100.",
+          "color": "Cahaya yang disebarkan ke arah matahari, dikali cahaya matahari itu sendiri. Hitam: hanya atmosfer yang menerangi kabut."
+        },
+        "skyLightScattering": "Kabut yang diterangi gambar langit yang ditangkap cahaya langit, bukan hanya oleh warnanya sendiri.",
+        "skyLightScatteringFields": {
+          "strength": "Seberapa besar warna kabut berasal dari cahaya langit dan bukan dari warnanya sendiri, dari 0 sampai 1; bawaan 0.",
+          "roughness": "Seberapa buram gambar langit dibaca, dari 0 sampai 1: makin tinggi, makin lembut cahayanya; bawaan 0,15."
+        }
       },
       "clouds": {
         "baseAltitudeKm": "Ketinggian bagian bawah awan di atas tanah. Turunkan untuk awan rendah, yang dapat dilintasi pemain.",
@@ -2643,7 +2660,13 @@
           "minSunElevation": "Matahari min. (°)",
           "sampleCountScale": "Ketelitian perhitungan",
           "inMainView": "Dalam tampilan",
-          "holdout": "Pemotongan alfa"
+          "holdout": "Pemotongan alfa",
+          "ozoneLayer": "Lapisan ozon",
+          "ozoneLayerFields": {
+            "altitude": "Ketinggian (km)",
+            "width": "Setengah ketebalan (km)",
+            "peak": "Kepadatan puncak"
+          }
         },
         "sun": {
           "intensity": "Intensitas (lux)",
@@ -2728,7 +2751,18 @@
           "inMainView": "Dalam tampilan",
           "inSkyCapture": "Dalam tangkapan langit",
           "inReflectionCaptures": "Adegan dalam tangkapan",
-          "holdout": "Pemotongan alfa"
+          "holdout": "Pemotongan alfa",
+          "directional": "Pendar matahari",
+          "directionalFields": {
+            "exponent": "Ketajaman",
+            "startDistance": "Mulai (m)",
+            "color": "Warna"
+          },
+          "skyLightScattering": "Cahaya langit",
+          "skyLightScatteringFields": {
+            "strength": "Bagian langit",
+            "roughness": "Blur"
+          }
         },
         "clouds": {
           "baseAltitudeKm": "Ketinggian (km)",

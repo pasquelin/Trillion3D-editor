@@ -23,7 +23,13 @@
         "minSunElevation": "Below this height the sun’s light stops darkening and reddening through the air, as if the sun stopped there. Raise it to keep some light after sunset; at -90 there is no limit.",
         "sampleCountScale": "Number of steps the air is worked out with: below 1 is faster and coarser, above 1 finer, up to the engine’s quality caps. Lower it if the sky costs too much, raise it if bands appear.",
         "inMainView": "Draws the sky, the sun’s disk and the haze on screen. Off, the sky is black and the haze settings go away, but the air still colours the sun and feeds the sky light.",
-        "holdout": "Draws the sky black and cuts it out of the image’s alpha (holdout), to compose it later over another image. Needs the engine’s film settings that keep the alpha."
+        "holdout": "Draws the sky black and cuts it out of the image’s alpha (holdout), to compose it later over another image. Needs the engine’s film settings that keep the alpha.",
+        "ozoneLayer": "Where the ozone that turns the sky blue at dusk lies: its altitude, its thickness and its density.",
+        "ozoneLayerFields": {
+          "altitude": "The altitude, in kilometres, where the ozone layer is densest; 25 by default.",
+          "width": "The distance, in kilometres, from the layer’s peak to where it ends; 15 by default.",
+          "peak": "The density at the peak, as a share of the ozone’s absorption coefficient; 1 by default. 0 removes the ozone."
+        }
       },
       "sun": {
         "intensity": "Strength of the sun’s light above the air, which the air then dims and tints on its way down. The sky brightens with it; the exposure decides what the eye sees of it.",
@@ -108,7 +114,18 @@
         "inMainView": "Shows the fog on screen. Off, it can still tint the ambient light through the sky capture.",
         "inSkyCapture": "Lays the distant fog over the sky in the live capture, so that it also tints the scene’s ambient light. Turn it off if the fog dirties the lighting.",
         "inReflectionCaptures": "Shows the fog in the scene the sky light captures when its source is a captured scene.",
-        "holdout": "Draws the fog black and cuts it out of the image’s alpha (holdout), to compose it later over another image. Needs the engine’s film settings that keep the alpha."
+        "holdout": "Draws the fog black and cuts it out of the image’s alpha (holdout), to compose it later over another image. Needs the engine’s film settings that keep the alpha.",
+        "directional": "The glow the sun lights in the fog when you look toward it: its sharpness, where it starts and its colour.",
+        "directionalFields": {
+          "exponent": "The glow’s sharpness, above 0: the higher, the tighter it gathers round the sun; 4 by default.",
+          "startDistance": "The distance, in metres, before which the fog scatters none of the sun’s light; 100 by default.",
+          "color": "The light scattered toward the sun, times the sun’s own. Black: only the atmosphere lights the fog."
+        },
+        "skyLightScattering": "The fog lit by the picture of the sky the sky light captures, rather than by its own colour alone.",
+        "skyLightScatteringFields": {
+          "strength": "How much of the fog’s colour comes from the sky light rather than its own, 0 to 1; 0 by default.",
+          "roughness": "How blurred the sky’s picture is read, 0 to 1: the higher, the softer the light; 0.15 by default."
+        }
       },
       "clouds": {
         "baseAltitudeKm": "Height of the bottom of the clouds above the ground. Lower it for low clouds the player can walk or fly through.",
@@ -2643,7 +2660,13 @@
           "minSunElevation": "Min sun (°)",
           "sampleCountScale": "Sky quality",
           "inMainView": "In view",
-          "holdout": "Alpha holdout"
+          "holdout": "Alpha holdout",
+          "ozoneLayer": "Ozone layer",
+          "ozoneLayerFields": {
+            "altitude": "Altitude (km)",
+            "width": "Half-thickness (km)",
+            "peak": "Peak density"
+          }
         },
         "sun": {
           "intensity": "Intensity (lux)",
@@ -2728,7 +2751,18 @@
           "inMainView": "In view",
           "inSkyCapture": "In sky capture",
           "inReflectionCaptures": "In scene capture",
-          "holdout": "Alpha holdout"
+          "holdout": "Alpha holdout",
+          "directional": "Sun glow",
+          "directionalFields": {
+            "exponent": "Sharpness",
+            "startDistance": "Start (m)",
+            "color": "Colour"
+          },
+          "skyLightScattering": "Sky light",
+          "skyLightScatteringFields": {
+            "strength": "Sky share",
+            "roughness": "Blur"
+          }
         },
         "clouds": {
           "baseAltitudeKm": "Altitude (km)",

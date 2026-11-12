@@ -23,7 +23,13 @@
         "minSunElevation": "Por debajo de esta altura, la luz del sol deja de oscurecerse y enrojecerse al atravesar el aire, como si se detuviera ahí. Súbela para conservar algo de luz tras la puesta de sol; en -90 no hay límite.",
         "sampleCountScale": "Número de pasos del cálculo del aire: por debajo de 1 es más rápido y más tosco, por encima más fino, dentro de los límites de calidad del motor. Bájalo si el cielo cuesta demasiado, súbelo si aparecen bandas.",
         "inMainView": "Dibuja el cielo, el disco del sol y la bruma en pantalla. Desactivado, el cielo es negro y los ajustes de bruma desaparecen, pero el aire sigue tiñendo el sol y alimentando la luz del cielo.",
-        "holdout": "Dibuja el cielo en negro y lo recorta en el alfa de la imagen (holdout), para componerlo después sobre otra imagen. Requiere los ajustes de motor de película que conservan el alfa."
+        "holdout": "Dibuja el cielo en negro y lo recorta en el alfa de la imagen (holdout), para componerlo después sobre otra imagen. Requiere los ajustes de motor de película que conservan el alfa.",
+        "ozoneLayer": "Dónde está el ozono que vuelve azul el cielo al atardecer: su altitud, su grosor y su densidad.",
+        "ozoneLayerFields": {
+          "altitude": "La altitud, en kilómetros, donde la capa de ozono es más densa; 25 por defecto.",
+          "width": "La distancia, en kilómetros, desde el pico de la capa hasta donde termina; 15 por defecto.",
+          "peak": "La densidad en el pico, como parte del coeficiente de absorción del ozono; 1 por defecto. 0 quita el ozono."
+        }
       },
       "sun": {
         "intensity": "Fuerza de la luz del sol por encima del aire, que el aire atenúa y tiñe después al bajar. El cielo se aclara con ella; la exposición decide lo que el ojo ve de ella.",
@@ -108,7 +114,18 @@
         "inMainView": "Muestra la niebla en pantalla. Apagada, aún puede teñir la luz ambiental mediante la captura del cielo.",
         "inSkyCapture": "Pone la niebla lejana sobre el cielo en la captura en directo, de modo que también tiñe la luz ambiental de la escena. Desactívela si la niebla ensucia la iluminación.",
         "inReflectionCaptures": "Muestra la niebla en la escena que la luz del cielo captura cuando su origen es una escena capturada.",
-        "holdout": "Dibuja la niebla en negro y la recorta del alfa de la imagen (holdout), para componerla después sobre otra imagen. Requiere los ajustes de película del motor que conservan el alfa."
+        "holdout": "Dibuja la niebla en negro y la recorta del alfa de la imagen (holdout), para componerla después sobre otra imagen. Requiere los ajustes de película del motor que conservan el alfa.",
+        "directional": "El halo que el sol enciende en la niebla cuando se mira hacia él: su nitidez, dónde empieza y su color.",
+        "directionalFields": {
+          "exponent": "La nitidez del halo, por encima de 0: cuanto más alto, más se concentra alrededor del sol; 4 por defecto.",
+          "startDistance": "La distancia, en metros, antes de la cual la niebla no dispersa la luz del sol; 100 por defecto.",
+          "color": "La luz dispersada hacia el sol, multiplicada por la del propio sol. Negro: solo la atmósfera ilumina la niebla."
+        },
+        "skyLightScattering": "La niebla iluminada por la imagen del cielo que capta la luz del cielo, en lugar de solo por su color.",
+        "skyLightScatteringFields": {
+          "strength": "Cuánto del color de la niebla viene de la luz del cielo y no del suyo propio, de 0 a 1; 0 por defecto.",
+          "roughness": "El desenfoque con el que se lee la imagen del cielo, de 0 a 1: cuanto más alto, más suave es la luz; 0,15 por defecto."
+        }
       },
       "clouds": {
         "baseAltitudeKm": "Altitud de la base de las nubes sobre el suelo. Bájala para tener nubes bajas, que el jugador puede atravesar.",
@@ -2643,7 +2660,13 @@
           "minSunElevation": "Sol mín. (°)",
           "sampleCountScale": "Calidad del cálculo",
           "inMainView": "En la vista",
-          "holdout": "Recorte alfa"
+          "holdout": "Recorte alfa",
+          "ozoneLayer": "Capa de ozono",
+          "ozoneLayerFields": {
+            "altitude": "Altitud (km)",
+            "width": "Semiespesor (km)",
+            "peak": "Densidad en el pico"
+          }
         },
         "sun": {
           "intensity": "Intensidad (lux)",
@@ -2728,7 +2751,18 @@
           "inMainView": "En la vista",
           "inSkyCapture": "En la captura",
           "inReflectionCaptures": "Escena capturada",
-          "holdout": "Recorte alfa"
+          "holdout": "Recorte alfa",
+          "directional": "Resplandor del sol",
+          "directionalFields": {
+            "exponent": "Nitidez",
+            "startDistance": "Inicio (m)",
+            "color": "Color"
+          },
+          "skyLightScattering": "Luz del cielo",
+          "skyLightScatteringFields": {
+            "strength": "Parte del cielo",
+            "roughness": "Desenfoque"
+          }
         },
         "clouds": {
           "baseAltitudeKm": "Altitud (km)",

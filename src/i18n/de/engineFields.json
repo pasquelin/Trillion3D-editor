@@ -23,7 +23,13 @@
         "minSunElevation": "Unterhalb dieser Höhe hört das Sonnenlicht auf, sich beim Durchqueren der Luft abzudunkeln und zu röten, als bliebe die Sonne dort stehen. Erhöhen Sie sie, um nach dem Untergang etwas Licht zu behalten; bei -90 gibt es keine Grenze.",
         "sampleCountScale": "Anzahl der Schritte, mit denen die Luft berechnet wird: Unter 1 ist es schneller und gröber, darüber feiner, bis zu den Qualitätsobergrenzen der Engine. Senken Sie sie, wenn der Himmel zu teuer wird, erhöhen Sie sie, wenn Streifen auftreten.",
         "inMainView": "Zeichnet den Himmel, die Sonnenscheibe und den Dunst auf dem Bildschirm. Ausgeschaltet ist der Himmel schwarz und die Dunsteinstellungen verschwinden, aber die Luft färbt weiterhin die Sonne und speist das Himmelslicht.",
-        "holdout": "Zeichnet den Himmel schwarz und stanzt ihn aus dem Alpha des Bildes aus (Holdout), um ihn später über ein anderes Bild zu legen. Verlangt die Film-Einstellungen der Engine, die das Alpha behalten."
+        "holdout": "Zeichnet den Himmel schwarz und stanzt ihn aus dem Alpha des Bildes aus (Holdout), um ihn später über ein anderes Bild zu legen. Verlangt die Film-Einstellungen der Engine, die das Alpha behalten.",
+        "ozoneLayer": "Wo das Ozon liegt, das den Himmel in der Dämmerung blau färbt: seine Höhe, seine Dicke und seine Dichte.",
+        "ozoneLayerFields": {
+          "altitude": "Die Höhe in Kilometern, in der die Ozonschicht am dichtesten ist; Standard 25.",
+          "width": "Die Entfernung in Kilometern vom Scheitel der Schicht bis zu dem Punkt, an dem sie endet; Standard 15.",
+          "peak": "Die Dichte am Scheitel, als Anteil am Absorptionskoeffizienten des Ozons; Standard 1. 0 entfernt das Ozon."
+        }
       },
       "sun": {
         "intensity": "Stärke des Sonnenlichts über der Luft, die die Luft auf ihrem Weg nach unten dämpft und einfärbt. Der Himmel wird damit heller; die Belichtung entscheidet, was das Auge davon sieht.",
@@ -108,7 +114,18 @@
         "inMainView": "Zeigt den Nebel auf dem Bildschirm. Ausgeschaltet kann er über die Erfassung des Himmels noch das Umgebungslicht färben.",
         "inSkyCapture": "Legt den fernen Nebel in der Live-Erfassung über den Himmel, sodass er auch das Umgebungslicht der Szene färbt. Abschalten, wenn der Nebel die Beleuchtung verschmutzt.",
         "inReflectionCaptures": "Zeigt den Nebel in der Szene, die das Himmelslicht erfasst, wenn seine Quelle eine erfasste Szene ist.",
-        "holdout": "Zeichnet den Nebel schwarz und schneidet ihn aus dem Alpha des Bildes aus (Holdout), um ihn später über ein anderes Bild zu legen. Erfordert die Film-Einstellungen der Engine, die das Alpha behalten."
+        "holdout": "Zeichnet den Nebel schwarz und schneidet ihn aus dem Alpha des Bildes aus (Holdout), um ihn später über ein anderes Bild zu legen. Erfordert die Film-Einstellungen der Engine, die das Alpha behalten.",
+        "directional": "Der Glanz, den die Sonne im Nebel entzündet, wenn man zu ihr hinsieht: seine Schärfe, wo er beginnt und seine Farbe.",
+        "directionalFields": {
+          "exponent": "Die Schärfe des Glanzes, über 0: je höher, desto enger sammelt er sich um die Sonne; Standard 4.",
+          "startDistance": "Die Entfernung in Metern, vor der der Nebel kein Sonnenlicht streut; Standard 100.",
+          "color": "Das zur Sonne gestreute Licht, multipliziert mit dem Licht der Sonne selbst. Schwarz: nur die Atmosphäre beleuchtet den Nebel."
+        },
+        "skyLightScattering": "Der Nebel, der vom Bild des Himmels beleuchtet wird, das das Himmelslicht erfasst, und nicht nur von seiner eigenen Farbe.",
+        "skyLightScatteringFields": {
+          "strength": "Wie viel der Nebelfarbe vom Himmelslicht stammt statt von ihm selbst, von 0 bis 1; Standard 0.",
+          "roughness": "Die Unschärfe, mit der das Bild des Himmels gelesen wird, von 0 bis 1: je höher, desto weicher das Licht; Standard 0,15."
+        }
       },
       "clouds": {
         "baseAltitudeKm": "Höhe der Unterseite der Wolken über dem Boden. Niedriger setzen für tiefe Wolken, die der Spieler durchqueren kann.",
@@ -2643,7 +2660,13 @@
           "minSunElevation": "Mindesthöhe der Sonne (°)",
           "sampleCountScale": "Rechenqualität",
           "inMainView": "In der Ansicht",
-          "holdout": "Alpha-Ausschnitt"
+          "holdout": "Alpha-Ausschnitt",
+          "ozoneLayer": "Ozonschicht",
+          "ozoneLayerFields": {
+            "altitude": "Höhe (km)",
+            "width": "Halbe Dicke (km)",
+            "peak": "Dichte am Scheitel"
+          }
         },
         "sun": {
           "intensity": "Intensität (lux)",
@@ -2728,7 +2751,18 @@
           "inMainView": "In der Ansicht",
           "inSkyCapture": "In der Aufnahme",
           "inReflectionCaptures": "In der Szenenaufnahme",
-          "holdout": "Alpha-Ausschnitt"
+          "holdout": "Alpha-Ausschnitt",
+          "directional": "Sonnenglanz",
+          "directionalFields": {
+            "exponent": "Schärfe",
+            "startDistance": "Beginn (m)",
+            "color": "Farbe"
+          },
+          "skyLightScattering": "Himmelslicht",
+          "skyLightScatteringFields": {
+            "strength": "Himmelsanteil",
+            "roughness": "Weichzeichnen"
+          }
         },
         "clouds": {
           "baseAltitudeKm": "Höhe (km)",
