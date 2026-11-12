@@ -289,7 +289,7 @@
     "addBlocking": "Ajouter un volume bloquant",
     "addBlockingHint": "Pose une boîte où les volumes procéduraux ne font rien pousser à leur prochaine resimulation, ou seulement ce que la courbe de son Atténuation laisse",
     "filterTranslucent": "Translucides",
-    "filterTranslucentHint": "Le feuillage peut aussi se poser sur les objets transparents de la scène (opacité sous 1, matière translucide, additive ou multiplicative) ; décoché, il passe au travers jusqu’à ce qui est dessous",
+    "filterTranslucentHint": "Le feuillage peut aussi se poser sur les objets transparents de la scène (opacité sous 1, matière translucide, additive, multiplicative, composition alpha ou réserve alpha) ; décoché, il passe au travers jusqu’à ce qui est dessous",
     "typeActions": "Actions du type",
     "typeActionsHint": "Choisir les instances de ce type, ou le retirer de la palette ; aussi au clic droit sur la ligne",
     "selectInstances": "Sélectionner les instances",

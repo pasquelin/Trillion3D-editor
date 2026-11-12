@@ -1,9 +1,10 @@
+import type { GraphCost } from 'trillion3d'
 import { useEffect, useMemo, useState } from 'react'
 import { messageOf } from '@shared/guards'
-import { checkMaterial } from '@/engine/materialCheck'
+import { costMaterial, holdCheck, inspectMaterial } from '@/engine/materialCheck'
 import { sameValues } from '@/helpers/objects'
 import type { MaterialFile } from '@/model/materialAsset'
-import type { GraphFault } from '@/runtime/materialGraph'
+import type { GraphFault } from '@/model/materialInspection'
 import { resolveMaterial } from '@/runtime/materialFiles'
 import { editorAssets } from '@/vfs/projectUrls'
 import { materialDocuments } from './materialDocuments'
@@ -37,9 +38,19 @@ export function useDrawnMaterial(path: string | null): DrawnMaterial {
       return
     }
     let live = true
+    // A reread of the same content is the same file, for every consumer: what keys on the file
+    // (the engine's check, the count) does not start again.
+    const settle = (next: DrawnMaterial) =>
+      setDrawn(held => {
+        const same = sameValues(held.file, next.file)
+        const file = same ? held.file : next.file
+        const unchanged =
+          same && held.problem === next.problem && sameValues(held.faults, next.faults)
+        return unchanged ? held : { ...next, file }
+      })
     resolveMaterial(path, editorAssets).then(
-      resolved => live && setDrawn({ file: resolved.file, problem: null, faults: resolved.faults }),
-      error => live && setDrawn({ file: null, problem: messageOf(error), faults: NOTHING }),
+      resolved => live && settle({ file: resolved.file, problem: null, faults: resolved.faults }),
+      error => live && settle({ file: null, problem: messageOf(error), faults: NOTHING }),
     )
     return () => {
       live = false
@@ -48,28 +59,52 @@ export function useDrawnMaterial(path: string | null): DrawnMaterial {
   return drawn
 }
 
+/** What was last said of a file: its faults, and the file they are of. */
+type Checked = { of: MaterialFile | null; faults: readonly GraphFault[] }
+
+/** What was last counted of a file. */
+type Counted = { of: MaterialFile | null; cost: GraphCost | null }
+
 /**
- * What is wrong with a material's graph: the engine compiler's answer for the graph as drawn, and
- * what the last build in a world found (an image that would not load), each once — the same list
- * from one render to the next until one of them changes.
+ * What the engine says of a material's graph, a moment after an edit: its compiler's faults for
+ * the graph as drawn, with what the last build in a world found (an image that would not load),
+ * each once (the same list from one render to the next until one of them changes), and, where
+ * `withCost` (the Statistics panel is shown), what the graph costs.
+ *
+ * Two effects. The check, keyed on the file alone, inspects it once; an answer for a file edited
+ * since is let go. The count, keyed on the file and the panel, only asks: whether the file may be
+ * counted (it is checked first, and a faulty one has no cost) is decided where the build is kept,
+ * which also counts a file once however often the panel hides and shows. The panel hiding only
+ * hides the cost, and a file of new content shows none of the old one's. A closed document asks
+ * nothing more. Whether a cost is shown beside faults is the readout's rule (`hasFault`).
  */
-export function useGraphFaults(path: string, drawn: DrawnMaterial): readonly GraphFault[] {
-  const file = drawn.file
-  const [checked, setChecked] = useState<readonly GraphFault[]>(NOTHING)
+export function useGraphCheck(
+  path: string,
+  drawn: DrawnMaterial,
+  withCost: boolean,
+): { faults: readonly GraphFault[]; cost: GraphCost | null } {
+  const { file } = drawn
+  const [checked, setChecked] = useState<Checked>({ of: null, faults: NOTHING })
+  const [counted, setCounted] = useState<Counted>({ of: null, cost: null })
   const built = useMaterialFaults(state => state[path])
+  // The build kept for the check and the count lives while a material document is open.
+  useEffect(() => holdCheck(), [])
   useEffect(() => {
-    // The same answer again keeps the list it gave: no render of the graph for it.
-    const answer = (next: readonly GraphFault[]) =>
-      setChecked(held => (sameValues(held, next) ? held : next))
     if (!file?.graph) {
-      answer(NOTHING)
+      setChecked({ of: file, faults: NOTHING })
       return
     }
     let live = true
     const timer = setTimeout(() => {
-      checkMaterial(file).then(
-        faults => live && answer(faults),
-        error => live && answer([{ node: null, output: null, message: messageOf(error) }]),
+      const said = (faults: readonly GraphFault[]) => {
+        // The same answer again keeps the object it gave: nothing renders for it.
+        if (live)
+          setChecked(held =>
+            held.of === file && sameValues(held.faults, faults) ? held : { of: file, faults },
+          )
+      }
+      inspectMaterial(file).then(said, error =>
+        said([{ node: null, output: null, message: messageOf(error) }]),
       )
     }, CHECK_DELAY_MS)
     return () => {
@@ -77,13 +112,30 @@ export function useGraphFaults(path: string, drawn: DrawnMaterial): readonly Gra
       clearTimeout(timer)
     }
   }, [file])
-  return useMemo(() => {
+  useEffect(() => {
+    if (!file || !withCost) return
+    let live = true
+    costMaterial(file).then(
+      cost => {
+        if (live)
+          setCounted(held => (held.of === file && held.cost === cost ? held : { of: file, cost }))
+      },
+      error => console.warn(`[trillion3d-editor] material cost: ${messageOf(error)}`),
+    )
+    return () => {
+      live = false
+    }
+  }, [file, withCost])
+  const faults = useMemo(() => {
     const seen = new Set<string>()
-    return [...drawn.faults, ...checked, ...(built ?? [])].filter(fault => {
+    return [...drawn.faults, ...checked.faults, ...(built ?? [])].filter(fault => {
       const key = `${fault.node}|${fault.output}|${fault.message}`
       if (seen.has(key)) return false
       seen.add(key)
       return true
     })
-  }, [built, checked, drawn.faults])
+  }, [built, checked.faults, drawn.faults])
+  // A cost kept for the panel hidden shows again; one counted for another file never shows.
+  const cost = withCost && counted.of === file ? counted.cost : null
+  return { faults, cost }
 }

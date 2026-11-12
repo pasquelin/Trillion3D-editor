@@ -289,7 +289,7 @@
     "addBlocking": "Aggiungi volume bloccante",
     "addBlockingHint": "Posiziona una scatola in cui i volumi procedurali non faranno crescere nulla alla loro prossima risimulazione, o solo ciò che lascia la curva della sua Attenuazione",
     "filterTranslucent": "Traslucidi",
-    "filterTranslucentHint": "Il fogliame può anche posarsi sugli oggetti semitrasparenti della scena (opacità sotto 1, materiale traslucido, additivo o moltiplicato); deselezionata, lo attraversa fino a ciò che sta sotto",
+    "filterTranslucentHint": "Foliage can also land on the scene’s see-through objects (opacity under 1, a translucent, additive, modulate, Alpha Composite or Alpha Holdout material); unticked, it goes through them to what lies below",
     "typeActions": "Azioni del tipo",
     "typeActionsHint": "Seleziona le istanze di questo tipo, o rimuovilo dalla tavolozza; anche con clic destro sulla riga",
     "selectInstances": "Seleziona istanze",

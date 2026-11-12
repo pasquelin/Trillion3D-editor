@@ -23,7 +23,9 @@ import { graphViewOf, patchGraphView, useMaterialViews } from '../materialView'
 import { MaterialGraphCanvas } from './MaterialGraphCanvas'
 import { wireInk } from './MaterialGraphNode'
 
-vi.mock('@/engine/materialCheck', () => ({ checkMaterial: async () => [] }))
+vi.mock('@/engine/materialCheck', async () =>
+  (await import('@/testing/materialCheck-fixtures')).materialCheckMock(),
+)
 // The node table a page fetches, read from the file here.
 vi.mock('@/engine/materialNodes', async original => {
   const { MaterialNodeTable: Table } = await import('@/model/materialNodeTable')

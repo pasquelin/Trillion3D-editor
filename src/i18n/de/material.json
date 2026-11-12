@@ -58,6 +58,8 @@
     "fallbackHint": "Was das Material hier liefert, solange keine Verbindung angeschlossen ist: sein Grundattribut, eingestellt in Details",
     "statsNodesHint": "Die Knoten, die die Ausgänge erreichen, von allen Knoten des Graphen: die übrigen kosten nichts",
     "statsSamplesHint": "Die Texturabtastungen, die der erreichte Teil des Graphen ausführt, und die verschiedenen Texturen, die er liest",
+    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
+    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
     "statsStateHint": "Was der Compiler der Engine über den Graphen sagt, so wie er gezeichnet ist",
     "statsFaultHint": "Wählt diesen Knoten im Graphen aus: Details zeigt seine Einstellungen",
     "statsNodes_one": "{{count}} Knoten von {{total}}",
@@ -122,13 +124,15 @@
       "volume": "Volumen"
     },
     "blendMode": "Mischmodus",
-    "blendModeHint": "Wie sich die Oberfläche mit dem vermischt, was dahinter liegt. Ausschnitt entfernt die Pixel unter einem Schwellenwert, sodass dann Löcher sichtbar werden, etwa für Blattwerk oder einen Zaun. Durchscheinend lässt hindurchsehen und macht die Deckkraft sichtbar; Additiv addiert sein Licht; Multipliziert verdunkelt",
+    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
     "blendModes": {
       "opaque": "Undurchsichtig",
       "masked": "Ausschnitt",
       "translucent": "Durchscheinend",
       "additive": "Additiv",
-      "modulate": "Multipliziert"
+      "modulate": "Multipliziert",
+      "alphaComposite": "Alpha Composite",
+      "alphaHoldout": "Alpha Holdout"
     },
     "twoSided": "Beidseitig",
     "twoSidedHint": "Zeichnet auch die Rückseite der Flächen, für ein Blatt oder einen Stoff, der von beiden Seiten zu sehen ist",
@@ -144,6 +148,7 @@
       "texture": "Ein Bild des Graphen unter diesem Namen: Eine Instanz kann es ersetzen",
       "switch": "Ein statischer Schalter: Er wählt einen Zweig des Graphen aus; wird er geändert, wird das Material neu erstellt"
     },
+    "vectorAxis": "{{name}} — {{axis}}",
     "vectorAlpha": "{{name}} — A",
     "vectorAlphaHint": "Die vierte Komponente des Vektors, getrennt von seiner Farbe",
     "parent": "Übergeordnetes Material",
@@ -589,6 +594,7 @@
     "alignNeeds": "Mindestens {{least}} ausgewählte Knoten nötig; Kommentarfelder zählen nicht",
     "outputInactiveUnlit": "Ohne Wirkung auf ein unbeleuchtetes Material — {{hint}}",
     "outputInactiveTranslucent": "Ohne Wirkung auf ein transluzentes Material — {{hint}}",
-    "outputInactiveModel": "Ohne Wirkung, solange das Shading-Modell nicht aus dem Graphen kommt — {{hint}}"
+    "outputInactiveModel": "Ohne Wirkung, solange das Shading-Modell nicht aus dem Graphen kommt — {{hint}}",
+    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
   }
 }
