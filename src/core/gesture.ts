@@ -10,6 +10,8 @@
  * carries none is its own step, wherever it lands.
  */
 
+import { listeners } from '@/helpers/listeners'
+
 export type EditGesture = number
 
 let serial = 0
@@ -34,7 +36,46 @@ export function beginEditGesture(): void {
 export function endEditGesture(): void {
   held = null
   holder = null
+  ended.emit()
 }
+
+const ended = listeners()
+/** A gesture nobody lets go of must not hold an agent's action forever. */
+const WAIT_FOR_GESTURE_MS = 3000
+
+/**
+ * Resolves once the gesture a field holds is over (or after a few seconds); null when none is held,
+ * so a caller with nothing to wait for does not wait a turn. An agent's edit asked in the middle of
+ * a drag waits for it: its own step, written after the drag's, which stays one step instead of two
+ * halves with the agent's between them.
+ */
+export function heldGestureEnded(): Promise<void> | null {
+  if (heldEditGesture() === null) return null
+  return new Promise(resolve => {
+    const done = () => {
+      clearTimeout(timer)
+      off()
+      resolve()
+    }
+    const timer = setTimeout(done, WAIT_FOR_GESTURE_MS)
+    const off = ended.on(done)
+  })
+}
+
+/** The gesture a ⌘Z cut short: its hand goes on holding it, but nothing it writes lands. */
+let cancelled: EditGesture | null = null
+
+/**
+ * A move along a history (⌘Z, ⇧⌘Z, a jump) made in the middle of a drag: the drag is closed as the
+ * one step it is, so the move takes it back whole, and the pointer's later values land nowhere —
+ * the drag ends without a second step. Nothing happens when no gesture is held.
+ */
+export function cancelHeldGesture(): void {
+  cancelled = heldEditGesture()
+}
+
+/** Whether the edit being written is one of a gesture a history move cancelled (to be dropped). */
+export const writingCancelled = (): boolean => writing !== null && writing === cancelled
 
 /**
  * The gesture a field holds now: what an edit its hand asks for carries (`act`). A field gone is

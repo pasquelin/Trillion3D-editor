@@ -1,6 +1,5 @@
 import { z } from 'zod'
-import { defineAction, runPart, type ActionDef } from '@/core/actions/registry'
-import { currentEditGesture, inEditGesture } from '@/core/gesture'
+import { defineAction, editContext, runPart, type ActionDef } from '@/core/actions/registry'
 import { checkBuilder, checkLayerSettings } from '@/features/compile/hlodInput'
 import { partitionOf, sceneLayerOf } from '@/features/level/partitionRule'
 import { UNNAMED } from '@/features/library/templateWords'
@@ -188,7 +187,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     risk: 'files',
     unavailable: noProject,
     run: async ({ folder, take }, source) => {
-      const gesture = currentEditGesture()
+      const within = editContext()
       const opened = aimAtLevel()
       return inTurn(CHAIN_TURN, async () => {
         const paths = await createHlodChain(folder)
@@ -197,9 +196,7 @@ const EDIT_ACTIONS: ActionDef[] = [
         // the scene it was asked in, never one opened while the files were written.
         const taken = take && first !== undefined && !noLevel() && opened()
         if (taken)
-          await inEditGesture(gesture, () =>
-            runPart('level.setDefaultHlodLayer', { layer: first }, source),
-          )
+          await within(() => runPart('level.setDefaultHlodLayer', { layer: first }, source))
         return { paths, taken }
       })
     },
@@ -238,7 +235,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: async ({ path, builder, parent, settings, open }) => {
       // Taken before the awaits, which leave it: a drag's steps are one undo step.
-      const gesture = currentEditGesture()
+      const within = editContext()
       const at = await family.target(path, open)
       if (builder !== undefined) await checkBuilder(builder)
       // A field taken back with null may be one the engine no longer lists: that is how it goes.
@@ -248,7 +245,7 @@ const EDIT_ACTIONS: ActionDef[] = [
         )
       return withCheckedParent(at, parent, async () =>
         answer(
-          await inEditGesture(gesture, () =>
+          await within(() =>
             family.edit(
               at,
               layer => {
@@ -272,7 +269,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     risk: 'files',
     unavailable: noScene,
     run: async ({ on }, source) => {
-      const gesture = currentEditGesture()
+      const within = editContext()
       // The scene asked about: once another is opened while the files are read, nothing more is
       // written for it. A chain already made stays, free for the next call to take.
       const scene = useLevelStore.getState().path
@@ -314,7 +311,7 @@ const EDIT_ACTIONS: ActionDef[] = [
           // Each save waits: another scene or project opened meanwhile is said as that.
           stillOpen()
           const dirty = family.held(path).dirty
-          await inEditGesture(gesture, () =>
+          await within(() =>
             family.edit(
               path,
               layer =>
@@ -332,9 +329,7 @@ const EDIT_ACTIONS: ActionDef[] = [
           // A layer the scene was given meanwhile is someone's choice, never replaced.
           if (sceneLayerOf(partitionOf(requireLevel())) !== null)
             throw new Error("The scene's HLOD layer was chosen meanwhile: call again")
-          await inEditGesture(gesture, () =>
-            runPart('level.setDefaultHlodLayer', { layer: chain[0] }, source),
-          )
+          await within(() => runPart('level.setDefaultHlodLayer', { layer: chain[0] }, source))
         }
         return { layer: end, on, saved }
       }

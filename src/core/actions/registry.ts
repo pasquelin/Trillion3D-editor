@@ -3,6 +3,7 @@ import { messageOf } from '@shared/guards'
 import {
   currentEditGesture,
   heldEditGesture,
+  heldGestureEnded,
   inEditGesture,
   type EditGesture,
 } from '@/core/gesture'
@@ -126,6 +127,12 @@ export async function runAction(
   const part = running !== null
   const asked = source ?? running?.source ?? 'ui'
   const step = gesture === undefined ? defaultGesture(asked) : gesture
+  // An agent's edit asked in the middle of a drag comes after it: its own step, the drag one.
+  const drag =
+    !part && step === null && !PERSON.has(asked) && ACTIONS.get(name)?.risk !== 'read'
+      ? heldGestureEnded()
+      : null
+  if (drag) await drag
   const result = await answer(name, input, asked, step)
   if (!result.ok && !part && PERSON.has(asked)) sayRefusal(name, result, step)
   return result

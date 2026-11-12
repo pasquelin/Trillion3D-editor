@@ -7,7 +7,7 @@ import {
   type Command,
   type History,
 } from '@/core/history'
-import { currentEditGesture, mergesInto } from '@/core/gesture'
+import { currentEditGesture, mergesInto, writingCancelled } from '@/core/gesture'
 import { createKeyedHistory } from '@/core/historySteps'
 import { setUiSelection } from '@/engines/gui/guiCommands'
 import { newGui, type GuiState } from '@/engines/gui/guiState'
@@ -79,6 +79,8 @@ const gestures = new Map<string, number | null>()
 export function runGuiCommand(path: string, command: Command<GuiState>, coalesce = false): boolean {
   const entry = get().entries[path]
   if (!entry) throw new Error(`The interface ${path} is not open`)
+  // The rest of a drag a ⌘Z took back lands nowhere.
+  if (writingCancelled()) return false
   // ADS's rule: a field's steps merge inside its gesture and never across two of them.
   const merging = coalesce && mergesInto(gestures.get(path) ?? null)
   const [state, history] = (merging ? runCoalescing : run)(entry.state, entry.history, command)
