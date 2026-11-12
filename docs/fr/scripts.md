@@ -93,18 +93,18 @@ Sur un modèle : `self.anim`, ce qu'il joue (voir [Les animations](#les-animatio
 
 ## La pause
 
-`game.pause()` met le jeu en pause : `game.time`, `onUpdate`, `game.after`, le joueur,
-la physique, les animations, les séquences, les effets de particules (rien n'est plus émis) et tous
-les sons (sons ambiants, `playSound`, sons du Sequencer) s'arrêtent là où ils sont, jusqu'à
-`game.resume()`. Le mode Jeu de l'éditeur
-(`play.pause`, le bouton des erreurs) et le jeu exporté (onglet caché) mettent la même pause.
+`game.pause()` met le jeu en pause : l'horloge du monde s'arrête (`world.clock`), et avec elle
+`game.time`, `onUpdate`, `game.after`, le joueur, la physique, les animations, les séquences, les
+particules (celles en vol comprises), le `time` des matières et tous les sons (sons ambiants,
+`playSound`, sons du Sequencer), là où ils sont, jusqu'à `game.resume()`. Le monde reste dessiné.
+Le mode Jeu de l'éditeur (`play.pause`, le bouton des erreurs) et le jeu exporté (onglet caché)
+mettent la même pause.
 
 Les interfaces continuent : leurs liaisons se mettent à jour, et leurs gestes arrivent aux scripts,
 par `onUiAction` et `game.on('UiAction' | 'UiOpened' | 'UiClosed', …)`, ainsi que tout écouteur
 de `game.on`. C'est par là qu'un menu de pause reprend la partie : `onUpdate` ne tourne plus, une
 touche lue dans `onUpdate` ne peut donc pas la reprendre, son bouton Reprendre le peut. Un son
-joué pendant la pause commence à la reprise. Les particules déjà en vol et le `time` des matières
-continuent : le moteur n'a pas encore de pause du monde (`docs/fr/ecarts-moteur.md`).
+joué pendant la pause commence à la reprise.
 
 ## Les commandes : actions et contextes
 

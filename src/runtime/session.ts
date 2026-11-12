@@ -78,11 +78,6 @@ export type Session = {
   /** What its sounds play now, heard from its camera (`sound.status`). */
   sounds(): ReturnType<ReturnType<typeof createSessionSounds>['readings']>
   step(dt: number): void
-  /**
-   * The game's pause, for what the engine moves on the world's frames, not on `step`: its
-   * particle pools stop spawning (those in flight still move: `docs/fr/ecarts-moteur.md`).
-   */
-  hold(held: boolean): void
   dispose(): void
 }
 
@@ -450,7 +445,6 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       if (left) releaseDetachedMaterials()
       left = false
     },
-    hold: held => effects.hold(held),
     dispose() {
       host.gui.end()
       cinematics?.dispose()

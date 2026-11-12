@@ -15,7 +15,7 @@ import type { SessionHost } from './session'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 
 /**
- * The game's pause (`game.pause()`): the level's steps, its physics and the page's sound
+ * The game's pause (`game.pause()`): the level's steps, the world's clock and the page's sound
  * held together, a few frames let through on demand, and everything given back at the end.
  */
 
@@ -24,7 +24,6 @@ const run = vi.hoisted(() => {
   const held: {
     steps: number
     host: SessionHost | null
-    held: boolean
     /** The levels the game started, in order. */
     levels: Level[]
     /** How many runs were stopped. */
@@ -34,7 +33,6 @@ const run = vi.hoisted(() => {
   } = {
     steps: 0,
     host: null,
-    held: false,
     levels: [],
     stopped: 0,
     views: [],
@@ -86,7 +84,6 @@ vi.mock('./session', () => ({
       time: 0,
       sounds: () => [],
       step: () => void (run.steps += 1),
-      hold: (held: boolean) => void (run.held = held),
       dispose: () => {
         view.controls.eyeHeight = eye
         run.stopped += 1
@@ -150,16 +147,18 @@ const PROJECT = Project.parse({
   template: 'blank',
 })
 
-type FrameHook = (frame: { delta: number }) => void
+type FrameHook = (frame: { delta: number; realDelta: number }) => void
 
 function world() {
   let hook: FrameHook = () => {}
   return {
     camera: { fov: 50, near: 0.1, far: 2000, zoom: 1 },
     controls: { kind: 'none', eyeHeight: 1.6 },
-    physics: { paused: false },
+    clock: { paused: false },
     /** One frame of the world's loop, a sixtieth of a second long. */
-    frame: () => hook({ delta: 1 / 60 }),
+    frame: () => hook({ delta: 1 / 60, realDelta: 1 / 60 }),
+    /** One frame of a world whose clock stands: none of its seconds, the page's still going. */
+    stoodFrame: () => hook({ delta: 0, realDelta: 1 / 60 }),
     beforeFrame(next: FrameHook) {
       hook = next
       return () => {}
@@ -201,7 +200,7 @@ async function started(
   await vi.waitFor(() => expect(run.host).not.toBeNull())
   shown.frame()
   await game.ready
-  return { game, frame: shown.frame, physics: shown.physics }
+  return { game, frame: shown.frame, clock: shown.clock }
 }
 
 let context: FakeContext
@@ -213,7 +212,6 @@ beforeEach(() => {
   context = made as unknown as FakeContext
   run.steps = 0
   run.host = null
-  run.held = false
   run.levels = []
   run.stopped = 0
   run.views = []
@@ -249,27 +247,27 @@ describe('a game’s data', () => {
 })
 
 describe('a paused game', () => {
-  it('steps nothing, holds its physics and its sound, and runs the frames asked of it', async () => {
+  it('steps nothing, holds its world’s clock and its sound, and runs the frames asked of it', async () => {
     const onPause = vi.fn()
-    const { game, frame, physics } = await started(onPause)
+    const { game, frame, clock } = await started(onPause)
     const before = run.steps
 
     game.paused = true
     frame()
     frame()
     expect(run.steps).toBe(before)
-    expect(physics.paused).toBe(true)
+    expect(clock.paused).toBe(true)
     expect(context.state).toBe('suspended')
     expect(onPause).toHaveBeenLastCalledWith(true)
 
     const stepped = game.step(2)
-    expect(physics.paused).toBe(false)
+    expect(clock.paused).toBe(false)
     frame()
     frame()
     frame()
     expect(await stepped).toBe(2)
     expect(run.steps).toBe(before + 2)
-    expect(physics.paused).toBe(true)
+    expect(clock.paused).toBe(true)
     expect(context.state).toBe('suspended')
 
     game.paused = false
@@ -277,22 +275,6 @@ describe('a paused game', () => {
     expect(run.steps).toBe(before + 3)
     expect(context.state).toBe('running')
     expect(onPause).toHaveBeenLastCalledWith(false)
-    game.dispose()
-  })
-
-  it("holds the level's particles with its physics, and lets them run the frames asked", async () => {
-    const { game, frame } = await started(() => {})
-
-    game.paused = true
-    expect(run.held).toBe(true)
-    const stepped = game.step(1)
-    expect(run.held).toBe(false)
-    frame()
-    frame()
-    await stepped
-    expect(run.held).toBe(true)
-    game.paused = false
-    expect(run.held).toBe(false)
     game.dispose()
   })
 
@@ -342,7 +324,7 @@ describe('a game of several scenes', () => {
       await vi.waitFor(() => expect(run.levels.length).toBeGreaterThan(0))
       await new Promise(resolve => setTimeout(resolve, 0))
     }
-    return { game, said, frame }
+    return { game, said, frame, stoodFrame: shown.stoodFrame }
   }
 
   it('goes to another scene by name, between two frames, at the start asked', async () => {
@@ -403,6 +385,20 @@ describe('a game of several scenes', () => {
     const { game } = await playing({ ...scenes(), start: 'Porte' })
     await game.restart()
     expect(run.levels.map(level => level.settings.player.start)).toEqual(['Porte', 'Porte'])
+  })
+
+  it('writes what a paused game saved within a second, its world’s clock standing', async () => {
+    const saveKey = gameSaveKey(PROJECT.id, 'game')
+    try {
+      const { game, stoodFrame } = await playing({ save: readGameSave(saveKey) })
+      game.paused = true
+      run.host?.saved.set('score', 7)
+      for (let i = 0; i < 61; i++) stoodFrame()
+      expect(readGameSave(saveKey).file?.values).toMatchObject({ score: 7 })
+      game.dispose()
+    } finally {
+      localStorage.clear()
+    }
   })
 
   it('builds nothing and saves nothing once stopped during a change', async () => {

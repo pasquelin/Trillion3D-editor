@@ -194,14 +194,6 @@ describe('a particle effect instance', () => {
     expect(live()[0]?.spawn.direction).toEqual([-1, 0, 0])
   })
 
-  it('stands still, its particles in flight too, while the game is paused', () => {
-    const { live, instance } = playing(plain())
-    instance.hold(true)
-    expect(live()[0]?.spawn).toMatchObject({ paused: true, active: false })
-    instance.hold(false)
-    expect(live()[0]?.spawn).toMatchObject({ paused: false, active: true })
-  })
-
   it('scales its forces’ places with the actor, and clears a force taken away', () => {
     const attraction: ModuleOf<'pointAttractionForce'> = {
       ...newModule('pointAttractionForce'),

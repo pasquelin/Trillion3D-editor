@@ -208,16 +208,6 @@ l'éditeur compris ; l'historique est dans git.
   ralenti du monde.
 - **Statut** : en partie fait.
 
-## Son : écouteur, sources spatiales, horloge et occlusion
-
-- **Constat** : le monde n'a ni pause (le `time` des graphes de matériau continue) ni horloge
-  publique à laquelle lier un son (pause, reprise, ralenti, `seek` exact).
-- **En attendant** : `src/runtime/audio/` joue les sons par Web Audio sur un contexte de la page ;
-  à la pause du jeu, `src/runtime/session.ts` (`hold`) arrête l'émission des particules, celles en
-  vol bougent encore.
-- **À ajouter au moteur** : une pause du monde et une horloge du monde publique.
-- **Statut** : en partie fait.
-
 ## Vignettes du Navigateur de contenu : un rendu hors écran
 
 - **Constat** : une vignette demande un monde et un canevas ; une capture rend une couleur à alpha

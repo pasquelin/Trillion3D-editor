@@ -116,7 +116,6 @@ export function createGameEffects(deps: {
     },
     /** One frame of the run's effects: the game's step, which its pause stops. */
     step: effects.step,
-    hold: effects.hold,
     dispose() {
       effects.clear()
       handles.clear()
