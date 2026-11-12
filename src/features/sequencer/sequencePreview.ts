@@ -1,93 +1,137 @@
-import type { Object3D } from 'trillion3d'
+import type { Object3D, Sequence as EngineSequence } from 'trillion3d'
 import type { Viewport } from '@/engine/viewport'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor, Level } from '@/model/level'
+import type { SequenceAudio } from '@/model/sequence'
 import { pageMixer } from '@/runtime/audio/pageMixer'
 import { pageContext, soundLoader } from '@/runtime/audio/pageContext'
-import { createSequenceSounds } from '@/runtime/sequenceAudio'
-import { composedFrameAt, type ComposedSequence } from '@/runtime/sequenceCompose'
-import { editorAssets } from '@/vfs/projectUrls'
-import {
-  animateFrame,
-  applyFrame,
-  createCutEye,
-  restoreActor,
-  type BoundActor,
-} from '@/runtime/sequencePlayer'
+import type { ComposedSequence } from '@/runtime/sequenceCompose'
+import { createCutCameras } from '@/runtime/sequenceCameras'
+import { modelWaits, specOf, type BoundActor, type ModelSource } from '@/runtime/sequenceSpec'
+import { worldPace } from '@/runtime/sequencePace'
+import { createSequenceVoices } from '@/runtime/sequenceVoice'
 import { sequenceViewportModel } from '@/features/animation/viewportAnimation'
 import { writeLog } from '@/stores/editor'
-import { sameOrder } from '@shared/collections'
-import type { Us } from '@shared/domain/time'
+import { messageOf } from '@shared/guards'
+import { secondsToUs, usToSeconds, type Us } from '@shared/domain/time'
+import { nextFrame } from '@/helpers/nextFrame'
+import { editorAssets } from '@/vfs/projectUrls'
 
 /**
- * A Level Sequence previewed in the level's viewport, as a sequencer drives the editor's
- * world: the frame under the head written on the actors' engine objects — never on the scene
- * document — and, while the cuts are locked, the view seen through the camera on air. The actors
- * it carries (spawnables) stand in the view while it previews. Ended, it puts every object back
- * as the scene file has it, takes its spawnables away and gives the editor its own eye again.
+ * A Level Sequence previewed in the level's viewport, on the engine's own sequence player: the
+ * document is compiled to the engine's sequence (`sequenceSpec.ts`), which writes the frame under
+ * the head on the actors' engine objects — never on the scene document — and, while the cuts are
+ * locked, looks through the camera on air. The actors it carries (spawnables) stand in the view
+ * while it previews. Ended, the engine's sequence completes its tracks, which gives every object
+ * back as the scene file has it; the preview takes its spawnables away and gives the editor its
+ * own eye again.
  */
-export type PreviewFrame = {
+type PreviewFrame = {
   /** The sequence with its sub-sequences (`sequenceCompose.ts`). */
   composed: ComposedSequence
   time: Us
   level: Level
   lockCuts: boolean
-  /** Whether the head runs: the sounds play then, never under a scrub. */
+  /** Whether the head runs: the engine plays it, the sounds with it. */
   playing: boolean
+  /** Whether `time` is a head the engine told the transport: not a scrub. */
+  fromEngine: boolean
+  /** The sequence could not be made: playback stops. */
+  onFailed(): void
+  /** The head the engine reached while it plays, which the transport shows. */
+  onHead(time: Us): void
+  /** The head reached the end of a sequence that does not loop. */
+  onEnd(time: Us): void
+}
+
+/** What a compiled sequence was made from: any change of it makes it again. */
+type Made = {
+  composed: ComposedSequence
+  lockCuts: boolean
+  objects: readonly (Object3D | null)[]
+  /** The animators of the models it animates: one rebuilt on the same object is not the same. */
+  sources: readonly (ModelSource | null)[]
 }
 
 export function createSequencePreview(viewport: Viewport) {
   const { engine, world } = viewport
-  const sounds = createSequenceSounds(
+  /**
+   * The sounds, for the preview's life: a sequence made again while it plays (an edit) takes the
+   * sounds over, kept by what each is (`soundKey`), instead of restarting the dialogue.
+   */
+  const voices = createSequenceVoices(
     pageContext,
     soundLoader(editorAssets),
     text => writeLog('warning', 'engine', text),
     // Through the project's sound classes, as the game plays them.
     group => pageMixer()?.input(group) ?? null,
+    // At the pace of the viewport's world, as the game's sounds are.
+    worldPace(world),
   )
-  const eye = createCutEye(engine, world)
-  /** What was written, so it can be put back — and rewritten when the scene rebuilt an object. */
-  let written = new Map<string, Object3D>()
+  /** A sound of a sequence, for what makes it the same one: its file, and where it plays. */
+  const soundKey = (sound: SequenceAudio) => `${sound.id}|${sound.start}|${sound.offset}`
+  const soundKeys = (composed: ComposedSequence): ReadonlySet<string> =>
+    new Set(composed.audio.map(soundKey))
   let wanted: PreviewFrame | null = null
-  let dirty = false
+  /** The engine's sequence and what it was made from; null until the first one is ready. */
+  let current: {
+    sequence: EngineSequence
+    made: Made
+    cameras: ReturnType<typeof createCutCameras>
+    free: () => void
+    /** The sounds it plays (`soundKey`). */
+    sounds: ReadonlySet<string>
+    /** Whether it was moved since it was made: a new one writes nothing until it is. */
+    written: boolean
+  } | null = null
+  /**
+   * The last head known: the engine's, as it reported it, or the one this preview sought to. A
+   * frame at another head is a scrub; a sequence just made stands there.
+   */
+  let head: Us | null = null
+  /** Bumped by every build: an answer for an older one is let go. */
+  let generation = 0
+  /**
+   * The build under way, or the one that failed (so the same input is not tried, and warned of,
+   * every frame): what it was made from.
+   */
+  let attempt: { made: Made; state: 'building' | 'failed' } | null = null
+  let scheduled = false
+  /** A model loaded since the standing sequence was made: the next build makes it again. */
+  let refreshing = false
   /** The spawnables standing in the view, each with the template it was built from. */
   const spawned = new Map<string, { actor: Actor; remove: () => void }>()
-  /** The models whose animation the preview holds: given back when it ends. */
-  let animated = new Set<string>()
-  /** The view's markers, walked once per scene and spawnables rather than on each frame. */
-  let markers: { level: Level; spawns: readonly Actor[]; held: Object3D[] } | null = null
-
-  /**
-   * Who an actor id is for one frame, each answered once: the frame, its animation and its cut
-   * each ask for every binding.
-   */
-  const boundIn = (level: Level, spawns: readonly Actor[]) => {
-    const held = new Map<string, BoundActor | null>()
-    return (actorId: string): BoundActor | null => {
-      const known = held.get(actorId)
-      if (known !== undefined) return known
-      const actor = actorsById(level).get(actorId) ?? spawns.find(one => one.id === actorId)
-      const object = actor ? viewport.objectOf(actor.id) : null
-      const bound: BoundActor | null =
-        actor && object
-          ? { actor, object, animate: input => sequenceViewportModel(viewport, actorId, input) }
-          : null
-      held.set(actorId, bound)
-      return bound
-    }
+  const boundIn = (level: Level, spawns: readonly Actor[]) => (actorId: string) => {
+    const actor = actorsById(level).get(actorId) ?? spawns.find(one => one.id === actorId)
+    const object = actor ? viewport.objectOf(actor.id) : null
+    return actor && object ? ({ actor, object } satisfies BoundActor) : null
   }
 
-  const markersOf = (level: Level, spawns: readonly Actor[]): Object3D[] => {
-    if (markers?.level !== level || markers.spawns !== spawns)
-      markers = { level, spawns, held: viewport.markers() }
-    return markers.held
+  const madeFrom = (frame: PreviewFrame): Made => ({
+    composed: frame.composed,
+    lockCuts: frame.lockCuts,
+    objects: [...frame.composed.actorIds].map(id => viewport.objectOf(id)),
+    sources: [...frame.composed.animatedIds].map(id => sequenceViewportModel(viewport, id)),
+  })
+
+  /** Whether `made` is still what the frame asks for, the scene's objects the same: no copy. */
+  const matches = (made: Made | null, frame: PreviewFrame): boolean => {
+    if (!made || made.composed !== frame.composed || made.lockCuts !== frame.lockCuts) return false
+    let at = 0
+    for (const id of frame.composed.actorIds)
+      if (viewport.objectOf(id) !== made.objects[at++]) return false
+    if (at !== made.objects.length) return false
+    let animated = 0
+    for (const id of frame.composed.animatedIds)
+      if (sequenceViewportModel(viewport, id) !== made.sources[animated++]) return false
+    return animated === made.sources.length
   }
 
   /** The view holds the spawnables `spawns` says, each built again when its template changed. */
   const respawn = (spawns: readonly Actor[]) => {
-    for (const [id, made] of spawned)
-      if (!spawns.includes(made.actor)) {
-        made.remove()
+    for (const [id, built] of spawned)
+      if (!spawns.includes(built.actor)) {
+        built.remove()
         spawned.delete(id)
       }
     for (const actor of spawns)
@@ -95,77 +139,189 @@ export function createSequencePreview(viewport: Viewport) {
         spawned.set(actor.id, { actor, remove: viewport.spawnPreview(actor) })
   }
 
-  const giveBack = () => {
-    eye.giveBack()
-    viewport.setGameView(false)
+  /** Lets the engine's sequence go: its tracks complete, every object is the file's again. */
+  const letGo = () => {
+    if (!current) return
+    current.sequence.dispose()
+    current.free()
+    current = null
   }
 
-  const putBack = (level: Level | null, keep: ReadonlySet<string>) => {
-    const byId = level ? actorsById(level) : null
-    for (const [actorId, object] of written) {
-      if (keep.has(actorId)) continue
-      const actor = byId?.get(actorId)
-      // An object the scene has rebuilt since is the file's already.
-      if (actor && viewport.objectOf(actorId) === object) restoreActor({ actor, object })
-      written.delete(actorId)
+  const build = async (frame: PreviewFrame, made: Made) => {
+    const mine = ++generation
+    attempt = { made, state: 'building' }
+    const bound = boundIn(frame.level, frame.composed.spawns)
+    const cameras = createCutCameras(engine, bound)
+    /** The view's markers, walked once per build rather than on each frame. */
+    const hidden = viewport.markers()
+    const offs: (() => void)[] = []
+    /** All a build holds, let go: what it listens to and its cameras (the sounds outlive it). */
+    const free = () => {
+      for (const stop of offs) stop()
+      cameras.dispose()
+    }
+    /** Still the build asked for, none newer having replaced it. */
+    const stands = () => mine === generation
+    let late = false
+    /** The models still loading: the sequence is made again once one has. */
+    const waiting = modelWaits(
+      id => sequenceViewportModel(viewport, id),
+      () => {
+        // Only if this build is still the one asked for; before it stands, once it does.
+        if (!stands()) return
+        if (current?.made === made) {
+          refreshing = true
+          rebuild()
+        } else late = true
+      },
+    )
+    offs.push(waiting.release)
+    try {
+      const spec = await specOf(frame.composed, {
+        bound,
+        camera: id => {
+          const camera = cameras.camera(id)
+          if (camera) camera.hidden = hidden
+          return camera
+        },
+        completion: 'restore',
+        ...(frame.lockCuts ? { view: world } : {}),
+        model: waiting.model,
+        voice: sound =>
+          voices.voice(sound.path, sound.group ?? null, sound.loop === true, soundKey(sound)),
+      })
+      // Held on its last frame at the end: the view shows the pose the head stopped on.
+      const sequence = await engine.animation.sequence(world.scene, { ...spec, pauseAtEnd: true })
+      if (!stands()) {
+        sequence.dispose()
+        free()
+        voices.keepOnly(current?.sounds ?? new Set())
+        return
+      }
+      // The old one first: it gives back what it found, which the new one then finds.
+      letGo()
+      offs.push(
+        sequence.onFinished(() => {
+          // Paused at its end or ended: the head is where it stopped either way.
+          head = secondsToUs(sequence.time)
+          wanted?.onEnd(head)
+        }),
+      )
+      const sounds = soundKeys(frame.composed)
+      current = { sequence, made, cameras, free, sounds, written: false }
+      voices.keepOnly(sounds)
+      attempt = null
+      if (late) {
+        refreshing = true
+        rebuild()
+      }
+    } catch (error) {
+      free()
+      voices.keepOnly(current?.sounds ?? new Set())
+      // A build another has replaced is no one's failure: it is not remembered, nor told.
+      if (stands()) {
+        attempt = { made, state: 'failed' }
+        writeLog('warning', 'engine', `Sequence preview: ${messageOf(error)}`)
+        // Nothing plays: the transport stops as it does on Stop, rather than run on a frozen head.
+        wanted?.onFailed()
+      }
+    } finally {
+      if (stands() && attempt?.state === 'building') attempt = null
     }
   }
 
-  /** Whether the scene rebuilt an object the preview had written on: it shows the file again. */
-  const rebuilt = () => {
-    // Asked before every drawn frame while a sequence tab is open: no copy of the map.
-    for (const [id, object] of written) if (viewport.objectOf(id) !== object) return true
-    return false
-  }
-
-  const write = (frame: PreviewFrame) => {
-    const { composed } = frame
-    respawn(composed.spawns)
-    const bound = boundIn(frame.level, composed.spawns)
-    const keep = composed.actorIds
-    putBack(frame.level, keep)
-    const read = composedFrameAt(composed, frame.time)
-    applyFrame(read, bound)
-    animated = animateFrame(read, bound, animated)
-    sounds.sync(composed.audio, frame.time, frame.playing)
-    written = new Map()
-    for (const id of keep) {
-      const object = viewport.objectOf(id)
-      if (object) written.set(id, object)
+  /** The engine's sequence made to say what the frame asks: the head, playing or not. */
+  const apply = (frame: PreviewFrame) => {
+    if (!current) return
+    const { sequence } = current
+    // A sequence just made writes nothing until it is moved (only `seek`, `pause` and `update`
+    // write): it is moved once to the head, if the frame leaves it where it stands.
+    const fresh = !current.written
+    current.written = true
+    if (frame.playing) {
+      // A head the engine told, handed back by the store a frame late, is not a scrub. A sequence
+      // just made stands where the old one was when it was let go, not where the store was.
+      if (!sequence.playing || !frame.fromEngine) {
+        const at = !sequence.playing && frame.fromEngine && head !== null ? head : frame.time
+        sequence.seek(usToSeconds(at))
+        head = at
+        if (!sequence.playing) sequence.play()
+      }
+    } else {
+      if (sequence.playing) sequence.pause()
+      if (fresh || (frame.time !== head && frame.time !== secondsToUs(sequence.time))) {
+        sequence.seek(usToSeconds(frame.time))
+        head = frame.time
+      }
     }
-    const lens = frame.lockCuts ? eye.show(read, bound) : null
-    if (!lens) return giveBack()
-    // Seen through a cut, the view is the game's: no marker, its own camera's least of all.
-    const hidden = markersOf(frame.level, composed.spawns)
-    if (!sameOrder(hidden, lens.hidden)) lens.hidden = hidden
-    viewport.setGameView(true)
+    world.invalidate()
   }
 
-  // Before each drawn frame: after the scene has synced its objects, before they are drawn. One
-  // preview per viewport, for that viewport's life: the hook goes with its world.
+  /** Makes the sequence again if what it was made from changed — at most once a frame. */
+  const rebuild = () => {
+    if (scheduled) return
+    scheduled = true
+    nextFrame(() => {
+      scheduled = false
+      const frame = wanted
+      if (!frame) return
+      // A build that did not happen (one under way, one that failed) leaves the view as it is.
+      void makeIfStale(frame).then(made => made && wanted && apply(wanted))
+    })
+  }
+
+  /** Makes the sequence the frame asks for if it is not made; whether the view is to be written. */
+  const makeIfStale = async (frame: PreviewFrame): Promise<boolean> => {
+    respawn(frame.composed.spawns)
+    // What is being made, and what failed to be made, is not made again: the view stays as it is,
+    // the last sequence that was good shown (the failure told once, by the build).
+    if (matches(attempt?.made ?? null, frame)) return false
+    // What stands is not, unless a model it waited for has loaded since.
+    if (!refreshing && matches(current?.made ?? null, frame)) return true
+    refreshing = false
+    await build(frame, madeFrom(frame))
+    return true
+  }
+
+  // Before each drawn frame: the head the engine moved is told to the transport, and the view
+  // goes through the camera on air. One preview per viewport, for that viewport's life.
   world.beforeFrame(() => {
-    if (!wanted || (!dirty && !rebuilt())) return
-    // Written again because the scene rebuilt an object, which may carry a marker of its own.
-    if (!dirty) markers = null
-    dirty = false
-    write(wanted)
+    if (!wanted || !current) return
+    const { sequence } = current
+    // The head is told whether or not the sequence is about to be made again: the old one plays on
+    // until the new one stands, and the transport follows it, or the new one would be seeked back
+    // to the head the transport stopped at.
+    if (sequence.playing) {
+      head = secondsToUs(sequence.time)
+      wanted.onHead(head)
+    }
+    // The scene rebuilt an object: the sequence is made again on the new one — unless that was
+    // tried and failed, and the last good one stays until what is asked changes.
+    const failed = attempt?.state === 'failed' && matches(attempt.made, wanted)
+    if (!failed && (refreshing || !matches(current.made, wanted))) return rebuild()
+    // The cut cameras stand where their actors are now, moved by hand or by the scene.
+    current.cameras.follow(world.camera)
+    viewport.setGameView(wanted.lockCuts && current.cameras.has(world.camera))
   })
 
   return {
     show(frame: PreviewFrame) {
       wanted = frame
-      dirty = true
-      world.invalidate()
+      // The same sequence, another head: no wait. Anything else is made again, once a frame.
+      if (matches(current?.made ?? null, frame)) apply(frame)
+      else rebuild()
     },
     /** The objects as the scene file has them, and the editor's own eye. */
-    end(level: Level | null) {
+    end() {
       wanted = null
-      sounds.stop()
-      for (const id of animated) sequenceViewportModel(viewport, id, null)
-      animated = new Set()
-      putBack(level, new Set())
+      generation++
+      attempt = null
+      head = null
+      refreshing = false
+      letGo()
+      voices.stopAll()
       respawn([])
-      giveBack()
+      viewport.setGameView(false)
       world.invalidate()
     },
   }

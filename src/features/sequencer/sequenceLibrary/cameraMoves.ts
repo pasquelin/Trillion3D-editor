@@ -1,4 +1,4 @@
-import { clamp } from '@shared/numeric'
+import { clamp, lerp } from '@shared/numeric'
 import { TO_DEGREES } from '@shared/vec3'
 import type { Vec3 } from '@/model/level'
 import { distance, ZERO } from '@/runtime/animation/quat'
@@ -9,7 +9,6 @@ import {
   camerawards,
   film,
   lensFov,
-  lerp,
   orbit,
   slide,
   smooth,

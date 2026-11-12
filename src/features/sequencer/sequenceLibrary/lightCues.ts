@@ -1,8 +1,9 @@
+import { lerp } from '@shared/numeric'
 import { createRandom } from '@shared/random'
 import type { ActorOf, LightType } from '@/model/level'
 import type { Interpolation } from '@/model/sequence'
 import { ownChannels, type Draft, type Setup } from './draft'
-import { cue, lerp, lightShare, noise, wave, type Recipes } from './moves'
+import { cue, lightShare, noise, wave, type Recipes } from './moves'
 import type { Look } from './pose'
 import { LAMPS } from './stage'
 

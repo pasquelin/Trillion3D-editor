@@ -115,3 +115,18 @@ describe('a sequence with sub-sequences', () => {
     expect(composeSequence(master(), spawning).spawns.map(actor => actor.id)).toEqual([box.id])
   })
 })
+
+describe('a repeater of a sub-sequence', () => {
+  it('that starts before the section and runs into it is cut to the section', () => {
+    const inner = putEvent(shot(), { id: 'rep', at: 0, name: 'Hum', until: 2 * SECOND })
+    const outer = putSub(
+      { ...emptySequence('cinematic', 'level'), end: 10 * SECOND },
+      { id: 'sub', path: 'Video/Shot.otio', start: 4 * SECOND, duration: SECOND, offset: SECOND },
+    )
+    const composed = composeSequence(outer, path => (path === 'Video/Shot.otio' ? inner : null))
+    const repeater = composed.events.find(event => event.name === 'Hum')
+    // Its own 0–2 s lies at 3–5 s on the outer clock: the section keeps 4–5 s.
+    // The section ends at 5 s, not included: the last repeat is just before it.
+    expect(repeater).toMatchObject({ at: 4 * SECOND, until: 5 * SECOND - 1 })
+  })
+})

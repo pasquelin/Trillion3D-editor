@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { createActor } from '@/model/factory'
 import type { ActorOf } from '@/model/level'
 import { emptyParticleSystem, newEmitter, type ParticleSystem } from '@/model/particleSystem'
-import { applyFrame } from '../sequencePlayer'
+import { emptySequence } from '@/model/sequence'
+import { ensureTrack, setKeys } from '@/model/sequenceEdits'
+import { composeSequence } from '../sequenceCompose'
+import { specOf } from '../sequenceSpec'
 import { anchorOf, createEffects, effectAt } from './effects'
 
 type Node = {
@@ -174,13 +177,30 @@ describe('the effects of a world', () => {
     const actor = effectActor('A')
     effects.syncActors([{ actor, object }])
     await settle()
-    const frame = (on: number) => ({
-      bindings: [{ actorId: actor.id, values: { active: [on] } }],
-      cut: null,
-    })
-    applyFrame(frame(0), () => ({ actor, object }))
+    const keyed = ensureTrack(
+      { ...emptySequence('custom', 'level'), end: 2_000_000 },
+      actor,
+      'active',
+      () => 't',
+    )
+    const sequence = setKeys(keyed.sequence, keyed.trackId, 0, [1], 'constant')
+    const spec = await specOf(
+      composeSequence(sequence, () => null),
+      {
+        bound: () => ({ actor, object }),
+        camera: () => null,
+        completion: 'keep',
+        model: () => null,
+        voice: () => null,
+      },
+    )
+    const track = spec.tracks[0]
+    if (track?.kind !== 'bool') throw new Error('a bool track')
+    // The engine writes the field the track names: the effect follows it.
+    const target = track.target as { active: boolean }
+    target.active = false
     expect(effects.instanceOf(actor.id)?.active).toBe(false)
-    applyFrame(frame(1), () => ({ actor, object }))
+    target.active = true
     expect(effects.instanceOf(actor.id)?.active).toBe(true)
   })
 })

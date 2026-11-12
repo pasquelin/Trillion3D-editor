@@ -3,6 +3,11 @@ export function clamp(value: number, low: number, high: number): number {
   return Math.min(high, Math.max(low, value))
 }
 
+/** The point `by` of the way from `from` to `to`: `from` at 0, `to` at 1. */
+export function lerp(from: number, to: number, by: number): number {
+  return from + (to - from) * by
+}
+
 /**
  * `clamp` where the floor wins: bounds that cross answer `low`, never a `high` below it. A span
  * narrower than its content produces exactly that — a surface wider than its window, a fade longer

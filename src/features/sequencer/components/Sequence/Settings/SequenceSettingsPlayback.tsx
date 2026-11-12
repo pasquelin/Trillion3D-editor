@@ -9,7 +9,7 @@ import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
 import { tipOf } from '@/components/fieldDisabled'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
-import { MAX_FPS, MIN_FPS, type Sequence } from '@/model/sequence'
+import { MAX_FPS, MAX_PLAY_RATE, MIN_FPS, type Sequence } from '@/model/sequence'
 import { useLevelStore } from '@/stores/level'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { TIME_STEP } from './SequenceTimeFields'
@@ -54,6 +54,24 @@ export function SequenceSettingsPlayback({ path, sequence }: { path: string; seq
         scId="sequencer.loop"
         value={sequence.loop}
         onChange={loop => set({ loop })}
+      />
+      <NumberField
+        {...EDIT_GESTURE}
+        label={t('sequencer.sequenceRate')}
+        hint={HINT_LEFT(t('sequencer.sequenceRateHint'))}
+        scId="sequencer.playRate"
+        value={sequence.playRate}
+        min={0.1}
+        max={MAX_PLAY_RATE}
+        step={0.1}
+        onChange={playRate => set({ playRate })}
+      />
+      <ToggleField
+        label={t('sequencer.holdEnd')}
+        hint={HINT_LEFT(t('sequencer.holdEndHint'))}
+        scId="sequencer.pauseAtEnd"
+        value={sequence.pauseAtEnd}
+        onChange={pauseAtEnd => set({ pauseAtEnd })}
       />
       {/* It plays in its own scene alone (`createGameSequences`): without one, the box would do
           nothing until the scene row gives it one. */}

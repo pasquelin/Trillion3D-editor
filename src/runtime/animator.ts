@@ -12,7 +12,7 @@ import {
   type WalkerReading,
 } from './animation/modelAnimator'
 import type { ScriptLog } from './scripting'
-import type { SequencedAnimation } from './sequenceAnimation'
+import type { ModelSource } from './sequenceSpec'
 
 /** An `.anim.json` as the game's files say it: held in the editor, unsaved edits included. */
 export const readAnimationGraph = async (
@@ -64,9 +64,9 @@ export function createAnimators(deps: {
     },
     /** A model the game builds later (a sequence's spawnable); the answer takes it away. */
     adopt,
-    /** A Level Sequence's Skeletal Animation track laid on a model; null gives its own back. */
-    sequence(id: string, input: SequencedAnimation | null) {
-      animators.get(id)?.animator.sequence(input)
+    /** What a Level Sequence's Skeletal Animation track plays on a model; null for another actor. */
+    sequenceModel(id: string): ModelSource | null {
+      return animators.get(id)?.animator.sequenceModel ?? null
     },
     /** What `self.anim` drives on a model actor; null for any other actor. */
     control(id: string): AnimControl | null {

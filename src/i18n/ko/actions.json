@@ -329,6 +329,7 @@
       "undo": "시퀀스 편집 실행 취소",
       "redo": "시퀀스 편집 다시 실행",
       "settings": "시퀀스 설정",
+      "trackSettings": "Set what a track does at the end",
       "rangeToPlayhead": "재생 범위를 재생 헤드에 맞추기",
       "bind": "시퀀스에 액터 추가",
       "unbind": "시퀀스에서 액터 제거",

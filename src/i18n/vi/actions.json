@@ -329,6 +329,7 @@
       "undo": "Hoàn tác trong chuỗi",
       "redo": "Làm lại trong chuỗi",
       "settings": "Chỉnh chuỗi",
+      "trackSettings": "Set what a track does at the end",
       "rangeToPlayhead": "Căn phạm vi theo đầu đọc",
       "bind": "Thêm actor vào chuỗi",
       "unbind": "Gỡ actor khỏi chuỗi",

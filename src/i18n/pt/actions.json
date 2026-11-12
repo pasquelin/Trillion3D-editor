@@ -329,6 +329,7 @@
       "undo": "Desfazer na sequência",
       "redo": "Refazer na sequência",
       "settings": "Configurar a sequência",
+      "trackSettings": "Set what a track does at the end",
       "rangeToPlayhead": "Alinhar o intervalo ao cursor de reprodução",
       "bind": "Adicionar atores à sequência",
       "unbind": "Remover atores da sequência",

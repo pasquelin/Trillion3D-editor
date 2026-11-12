@@ -329,6 +329,7 @@
       "undo": "Sekansta geri al",
       "redo": "Sekansta yinele",
       "settings": "Sekansı ayarla",
+      "trackSettings": "Set what a track does at the end",
       "rangeToPlayhead": "Oynatma aralığını oynatma kafasına hizala",
       "bind": "Sekansa aktör ekle",
       "unbind": "Sekanstan aktörleri kaldır",

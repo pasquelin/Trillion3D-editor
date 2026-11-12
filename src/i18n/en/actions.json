@@ -329,6 +329,7 @@
       "undo": "Undo sequence edit",
       "redo": "Redo sequence edit",
       "settings": "Set up the sequence",
+      "trackSettings": "Set what a track does at the end",
       "rangeToPlayhead": "Set range to playhead",
       "bind": "Add actors to the sequence",
       "unbind": "Remove actors from the sequence",

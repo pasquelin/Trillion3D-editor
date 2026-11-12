@@ -9,7 +9,7 @@ import {
   type ModelAnimatorDeps,
 } from '@/runtime/animation/modelAnimator'
 import { createMotionLibrary } from '@/runtime/animation/modelClips'
-import type { SequencedAnimation } from '@/runtime/sequenceAnimation'
+import type { ModelSource } from '@/runtime/sequenceSpec'
 import { onPawnPreview, shownLevel } from '@/features/pawn/pawnPreview'
 import { useEditorStore, writeLog } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
@@ -26,23 +26,16 @@ import { publishClips } from './viewportClips'
  * included. « Temps réel » off, each holds its pose. While a game runs they stop: the game plays
  * its own.
  */
-/** Each viewport's way in for the Sequencer's preview: a model's Skeletal Animation track. */
-const sequencers = new WeakMap<
-  Viewport,
-  (actorId: string, input: SequencedAnimation | null) => void
->()
+/** Each viewport's way in for the Sequencer's preview: what a model's animation track plays on. */
+const sequencers = new WeakMap<Viewport, (actorId: string) => ModelSource | null>()
 
 /**
- * Lays a Level Sequence's Skeletal Animation track over a model of the level's view, at the
- * preview's head — the Sequencer scrubbing a skinned model in the editor world; null gives
- * the model back what its Details › Animation say.
+ * What a Level Sequence's Skeletal Animation track plays on, for a model of the level's view —
+ * the engine's sequence lays its clips over what the model plays itself; null for an actor that
+ * is no model of the view.
  */
-export function sequenceViewportModel(
-  viewport: Viewport,
-  actorId: string,
-  input: SequencedAnimation | null,
-): void {
-  sequencers.get(viewport)?.(actorId, input)
+export function sequenceViewportModel(viewport: Viewport, actorId: string): ModelSource | null {
+  return sequencers.get(viewport)?.(actorId) ?? null
 }
 
 export function attachViewportAnimation(viewport: Viewport): () => void {
@@ -56,14 +49,7 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
     changed: () => wake(),
   }
   const animators = new Map<string, { object: Object3D; animator: ModelAnimator }>()
-  /** What the Sequencer's preview lays on each model, kept for a model built again. */
-  const sequenced = new Map<string, SequencedAnimation>()
-  sequencers.set(viewport, (actorId, input) => {
-    if (input) sequenced.set(actorId, input)
-    else sequenced.delete(actorId)
-    animators.get(actorId)?.animator.sequence(input)
-    wake()
-  })
+  sequencers.set(viewport, actorId => animators.get(actorId)?.animator.sequenceModel ?? null)
   /** Frames to draw on a still view: the pose a change asked for, then rest. */
   let settling = 0
 
@@ -92,7 +78,6 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
       else {
         held?.animator.dispose()
         const animator = createModelAnimator(actor, object, deps)
-        animator.sequence(sequenced.get(actor.id) ?? null)
         animators.set(actor.id, { object, animator })
       }
     }

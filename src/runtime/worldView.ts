@@ -42,7 +42,7 @@ export function keptView(world: World): () => void {
   // Whether the controls step themselves: the orbit and follow rigs set it, and give nothing back.
   const autoUpdate = world.controls.autoUpdate
   return () => {
-    // A sequence's camera cut replaced it (`createCutEye`).
+    // A sequence's camera cut replaced it (the engine's camera cut track, `sequenceSpec.ts`).
     if (world.camera !== camera) world.camera = camera
     restore(camera, optics)
     if (world.controls.kind !== kind) world.controls.kind = kind

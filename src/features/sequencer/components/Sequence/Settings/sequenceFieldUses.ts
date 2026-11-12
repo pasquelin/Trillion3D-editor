@@ -1,15 +1,12 @@
 import { usToSeconds, type Us } from '@shared/domain/time'
-import type {
-  SequenceAnimLane,
-  SequenceAnimSection,
-  SequenceAnimTrack,
-  SequenceTrack,
-} from '@/model/sequence'
+import type { SequenceAnimSection, SequenceTrack } from '@/model/sequence'
+import { computes, segmentKind } from '@/runtime/sequenceCurve'
 
 /**
  * Which fields of a pick change anything on screen, read as the runtime reads them, so a row that
  * would do nothing is greyed with what to do first: `segmentAt` (`runtime/sequenceCurve.ts`) for
- * a key, `sequencedPosesAt` (`runtime/sequenceAnimation.ts`) for an animation section.
+ * a key, and the engine's animation track for an animation section (a loop reads past the clip's
+ * end only; the fades always ease the weight over the model's own animation).
  */
 
 /**
@@ -19,93 +16,94 @@ import type {
 export type KeyWait = 'nextKey' | 'previousKey' | 'cubicBefore' | 'cubicHere' | 'autoSlope'
 
 /** Each row of a key, and what it waits on; `null` where it changes something now. */
-export type KeyWaits = Record<
-  'interpolation' | 'tangents' | 'slope' | 'arrive' | 'leave',
+type KeyWaits = Record<
+  'interpolation' | 'tangents' | 'slope' | 'arrive' | 'leave' | 'weights',
   KeyWait | null
 >
 
 type Picked = { track: SequenceTrack; time: Us }
 
 /**
- * A segment goes from a key to the next one, shaped by the first key's interpolation; only a cubic
- * segment reads slopes, the first key's `leave` and the next key's `arrive`. So the last key's
- * interpolation is never read, and a key's `arrive` only counts behind a cubic key. An auto key's
- * slope is the editor's (`settledKeys`): it waits for another mode.
+ * A row waits only where the engine never reads it. A segment goes from a key to the next one,
+ * shaped by the first key's interpolation, and only a cubic segment reads slopes: the first key's
+ * `leave` and the next key's `arrive` — a linear key before a cubic one is a cubic segment too, so
+ * that cubic key's interpolation and `arrive` count. The ends of a channel are read only by its
+ * extrapolation: a `linear` one past the last key reads that key's interpolation and `leave`, and
+ * a `linear` one before the first reads its `arrive`. A linear key's slopes are its chords, never
+ * read, and an auto key's are the engine's own (`computes`): its slope row waits for another mode.
  */
 function waitsOf({ track, time }: Picked): KeyWaits {
-  let next = false
+  let reads = false
+  let ahead = false
   let previous = false
   let leaves = false
   let arrives = false
+  let linearIn = false
   let auto = false
-  for (const { keys } of track.channels) {
+  for (const channel of track.channels) {
+    const { keys } = channel
     const at = keys.findIndex(key => key.time === time)
     const key = keys[at]
     if (!key) continue
-    auto ||= key.tangentMode === 'auto'
-    next ||= keys[at + 1] !== undefined
-    previous ||= at > 0
-    leaves ||= keys[at + 1] !== undefined && key.interpolation === 'cubic'
-    arrives ||= keys[at - 1]?.interpolation === 'cubic'
+    const after = keys[at + 1]
+    const before = keys[at - 1]
+    // The channel's extrapolation reads the key at its end, as the engine's `extended` does.
+    const goesOn = after === undefined && channel.postInfinity === 'linear'
+    const comesIn = before === undefined && channel.preInfinity === 'linear'
+    linearIn ||= comesIn
+    auto ||= computes(key)
+    ahead ||= after !== undefined || goesOn
+    previous ||= before !== undefined
+    reads ||= ahead || comesIn || before?.interpolation === 'linear'
+    leaves ||= key.interpolation === 'cubic' && (after !== undefined || goesOn)
+    arrives ||=
+      key.interpolation !== 'linear' &&
+      ((before !== undefined && segmentKind(before, key) === 'cubic') ||
+        (comesIn && key.interpolation === 'cubic'))
   }
-  const ahead: KeyWait = next ? 'cubicHere' : 'nextKey'
   const tangents =
-    leaves || arrives ? null : next ? 'cubicHere' : previous ? 'cubicBefore' : 'nextKey'
+    leaves || arrives ? null : ahead ? 'cubicHere' : previous ? 'cubicBefore' : 'nextKey'
+  const slope = tangents ?? (auto ? 'autoSlope' : null)
   return {
-    interpolation: next ? null : 'nextKey',
+    interpolation: reads ? null : 'nextKey',
     tangents,
-    slope: tangents ?? (auto ? 'autoSlope' : null),
-    arrive: arrives ? null : previous ? 'cubicBefore' : 'previousKey',
-    leave: leaves ? null : ahead,
+    slope,
+    // Weights count where the slopes do: the same wait, but freed by any key picked.
+    weights: slope,
+    arrive: arrives ? null : previous ? 'cubicBefore' : linearIn ? 'cubicHere' : 'previousKey',
+    leave: leaves ? null : ahead ? 'cubicHere' : 'nextKey',
   }
 }
 
 /**
- * The rows of the first key picked. A change of transition or of slope mode goes to every key
- * picked, so those two rows are free when any of them uses them; the slopes are the first's alone.
+ * The rows of the first key picked. A change of transition, of slope mode or of weight mode goes
+ * to every key picked, so those rows are free when any of them uses them; the slopes are the
+ * first's alone.
  */
 export function keyWaits(picked: readonly [Picked, ...Picked[]]): KeyWaits {
   const [first] = picked
   const all = picked.map(waitsOf)
   const own = waitsOf(first)
-  const freed = (row: 'interpolation' | 'tangents') =>
+  const freed = (row: 'interpolation' | 'tangents' | 'weights') =>
     all.some(waits => waits[row] === null) ? null : own[row]
-  return { ...own, interpolation: freed('interpolation'), tangents: freed('tangents') }
+  return {
+    ...own,
+    interpolation: freed('interpolation'),
+    tangents: freed('tangents'),
+    weights: freed('weights'),
+  }
 }
 
 /**
- * A loop only reads past the clip's end (`sectionClipTime`, `wrapClipTime`): a section that stops
+ * A loop only reads past the clip's end (the engine's `loop` of a section): a section that stops
  * inside its clip plays the same either way. `length`: the clip's, in seconds; a motion file's is
  * not known without reading it, and then nothing proves the loop does nothing.
  */
 export function sectionReachesClipEnd(section: SequenceAnimSection, length: number | undefined) {
   if (length === undefined) return true
-  return usToSeconds(section.offset) + usToSeconds(section.duration) * section.playRate >= length
-}
-
-export type FadeUses = { fadeIn: boolean; fadeOut: boolean }
-
-const endOf = (section: SequenceAnimSection): Us => section.start + section.duration
-
-const overlap = (one: SequenceAnimSection, other: SequenceAnimSection): boolean =>
-  one.start < endOf(other) && other.start < endOf(one)
-
-/**
- * A fade crosses with another section of the lane while they overlap; apart, the lane gives what the
- * fade leaves to the section itself (`holdingAt`), which then plays whole. The first section's
- * fade in and the last one's fade out cross with the model's own animation instead (`trackWeight`).
- */
-export function sectionFadeUses(
-  track: SequenceAnimTrack,
-  lane: SequenceAnimLane,
-  section: SequenceAnimSection,
-): FadeUses {
-  const crosses = lane.sections.some(other => other.id !== section.id && overlap(section, other))
-  const sections = track.lanes.flatMap(one => one.sections)
-  const first = sections.reduce((one, other) => (other.start < one.start ? other : one), section)
-  const last = sections.reduce((one, other) => (endOf(other) > endOf(one) ? other : one), section)
-  return {
-    fadeIn: crosses || first.start === section.start,
-    fadeOut: crosses || endOf(last) === endOf(section),
-  }
+  // The cut clip's end is the clip's, less what is cut at its end; the first lap starts into it.
+  const played =
+    usToSeconds(section.duration) * section.playRate +
+    usToSeconds(section.firstLoopStartOffset ?? 0)
+  return played >= length - usToSeconds(section.offset) - usToSeconds(section.endOffset ?? 0)
 }
