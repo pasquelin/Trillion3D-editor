@@ -61,6 +61,11 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
   let wanted: string | null = null
   let dress: SkyDress | null = null
   let hanging: Hanging | null = null
+  /** The panorama hung let go, none left hanging. */
+  const takeDown = () => {
+    hanging?.letGo()
+    hanging = null
+  }
   /** Bumped by every read of what the level names, and by `dispose`: an older one lands nowhere. */
   let reads = 0
   let reading: Promise<void> = Promise.resolve()
@@ -126,12 +131,7 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
     dress = next
     const worn = hanging
     if (!worn) return writeSky()
-    if (!next) {
-      return writes.together(() => {
-        worn.letGo()
-        hanging = null
-      })
-    }
+    if (!next) return writes.together(takeDown)
     const { panorama } = worn
     // One sky for all of it: each write has the engine read the light's whole cube again.
     writes.together(() => {
@@ -193,11 +193,9 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
     dispose() {
       reads++
       stopWatching?.()
-      // The world may outlive it (a game started again): its sky never names a texture let go.
-      writes.together(() => {
-        hanging?.letGo()
-        hanging = null
-      })
+      // The world may outlive it (a game started again), and its own dispose may still read its
+      // sky: the sky never names a texture let go — written bare, then the textures go.
+      writes.together(takeDown)
       writes.forget()
     },
   }

@@ -3,8 +3,8 @@ import type { Engine } from '@/engine/loadEngine'
 import { partsOf } from '@/model/skyParts'
 import { NEUTRAL_ADJUSTMENTS, type AdjustmentStack } from '@shared/domain/adjustments'
 import { TO_DEGREES } from '@shared/vec3'
-import { gradeForDisplay, samePixels, type GradeScratch } from './grading'
-import type { PanoramaImage } from './panorama'
+import { gradeForDisplay, gradeLinear, samePixels, type GradeScratch } from './grading'
+import { isLinear, type LinearPanorama, type PanoramaImage } from './panorama'
 import {
   readableContext,
   videoFramePixels,
@@ -15,7 +15,9 @@ import {
 /**
  * A panorama as the sky module's backdrop (`scene.sky = { backdrop }`, the engine's HDRI Backdrop):
  * drawn at infinity behind every surface, with no mesh, the fog and the clouds laid over it — it
- * shows what the file holds. A picture is graded onto a canvas; a video with nothing to grade goes
+ * shows what the file holds. A picture is graded onto a canvas; a picture of range (HDR, EXR) is
+ * graded in linear light into float texels the engine takes as they are (`texture.data`,
+ * `rgba32f`), so what is past white stays past white; a video with nothing to grade goes
  * straight to the engine's live texture, and a graded one is redrawn onto a smaller canvas at each
  * new frame. Its owner writes `part()` into `scene.sky` each time it is told it changed.
  */
@@ -107,8 +109,18 @@ export function createSkyWrites(write: () => void) {
 /** How wide a graded video is redrawn: a frame must fit in a video frame's time. */
 const VIDEO_WIDTH = 1280
 
-/** A canvas and the texture that shows it. Of one size: the engine keeps a texture's first size. */
-type GradedSurface = { context: OffscreenCanvasRenderingContext2D; texture: Texture }
+/**
+ * A canvas and the texture that shows it, made once the canvas is the backdrop's map (a picture
+ * of range paints its canvas for flat views alone). Of one size: the engine keeps a texture's
+ * first size.
+ */
+type GradedSurface = { context: OffscreenCanvasRenderingContext2D; texture: Texture | null }
+
+/**
+ * The float texels of a picture of range and the texture that reads them. Of one size, as a data
+ * texture's first size is kept: the engine copies the texels again at `needsUpdate`.
+ */
+type FloatSurface = LinearPanorama & { texture: Texture }
 
 export function createSkyBackdrop(
   engine: Engine,
@@ -128,6 +140,7 @@ export function createSkyBackdrop(
   let intensity = 1
 
   let surface: GradedSurface | null = null
+  let floats: FloatSurface | null = null
   let reader: OffscreenCanvasRenderingContext2D | null = null
   let source: PanoramaSource | null = null
   let videoTexture: Texture | null = null
@@ -142,6 +155,8 @@ export function createSkyBackdrop(
   let gradeStale = false
   /** The canvas lags: painted once the backdrop shows or a flat view draws it, not for `shown`. */
   let canvasStale = false
+  /** The float texels lag the source or the grade: written once the backdrop shows. */
+  let floatStale = false
 
   // The owner reads `part()` and writes it (`createSkyWrites`): told only when something moved, as
   // a graded film paints the same texture at each frame.
@@ -154,10 +169,7 @@ export function createSkyBackdrop(
   }
 
   const surfaceOf = (width: number, height: number): GradedSurface => {
-    if (!surface) {
-      const context = readableContext(width, height)
-      surface = { context, texture: engine.texture.canvas(context.canvas) }
-    }
+    surface ??= { context: readableContext(width, height), texture: null }
     // A canvas of another size: the engine reads it again, size included, at the next update.
     const { canvas } = surface.context
     if (canvas.width !== width) canvas.width = width
@@ -165,14 +177,64 @@ export function createSkyBackdrop(
     return surface
   }
 
-  /** `graded` on the canvas, the backdrop's map. */
+  /** The picture of range the source is: the backdrop shows its float texels, the canvas is for
+   *  flat views. Null for any other source. */
+  const rangeImage = (): LinearPanorama | null =>
+    source?.kind === 'picture' && isLinear(source.image) ? source.image : null
+  const isRange = () => rangeImage() !== null
+
+  /** The canvas's texture, let go once the map is the floats. */
+  const dropCanvasTexture = () => {
+    surface?.texture?.dispose()
+    if (surface) surface.texture = null
+  }
+
+  /** The float texels, let go once the map is another. */
+  const dropFloats = () => {
+    floats?.texture.dispose()
+    floats = null
+  }
+
+  /** `graded` on the canvas: the backdrop's map, unless a picture of range wears the floats. */
   const paintGraded = () => {
     canvasStale = false
     if (!graded) return
-    const { context, texture } = surfaceOf(graded.width, graded.height)
-    context.putImageData(new ImageData(graded.pixels, graded.width), 0, 0)
-    texture.needsUpdate = true
-    wear(texture)
+    const held = surfaceOf(graded.width, graded.height)
+    held.context.putImageData(new ImageData(graded.pixels, graded.width), 0, 0)
+    if (isRange()) return
+    if (held.texture) held.texture.needsUpdate = true
+    else held.texture = engine.texture.canvas(held.context.canvas)
+    wear(held.texture)
+    dropFloats()
+  }
+
+  /**
+   * The source graded in linear light into the float texels, the backdrop's map: no byte between,
+   * so light past white reaches the sky. Written in place for a picture of the same size, which
+   * is how a live retouch lands.
+   */
+  const paintFloats = () => {
+    floatStale = false
+    const image = rangeImage()
+    if (!image) return
+    const { width, height } = image
+    if (floats && floats.width === width && floats.height === height) {
+      gradeLinear(image, stack, floats.pixels)
+      floats.texture.needsUpdate = true
+      wear(floats.texture)
+      return
+    }
+    const pixels = gradeLinear(image, stack)
+    const previous = floats
+    const texture = engine.texture.data(pixels, width, height, 'rgba32f')
+    // The rows come top first, as the canvas backdrop's do: read turned like it (the engine reads
+    // a data texture unturned, `flipY` false), or the sky stands upside down.
+    texture.flipY = true
+    floats = { pixels, width, height, texture }
+    wear(floats.texture)
+    previous?.texture.dispose()
+    // The canvas a picture before this one showed is the flat views' alone now: no texture of it.
+    dropCanvasTexture()
   }
 
   /** The working size of a video, and a frame of it read at that size. */
@@ -190,11 +252,13 @@ export function createSkyBackdrop(
    * them: after the backdrop's map is another, so the sky never reads a texture that was forgotten.
    */
   const dropGraded = () => {
-    surface?.texture.dispose()
+    surface?.texture?.dispose()
     surface = null
     graded = null
     gradeStale = false
     canvasStale = false
+    floatStale = false
+    dropFloats()
     scratch.bytes = undefined
     scratch.linear = undefined
   }
@@ -214,9 +278,15 @@ export function createSkyBackdrop(
   }
 
   /** What lags caught up: the grade, then the canvas. */
-  const catchUp = () => {
+  const bytesCatchUp = () => {
     if (gradeStale) gradeSource()
     if (canvasStale) paintGraded()
+  }
+
+  /** What the backdrop shows: the floats of a picture of range, the canvas otherwise. */
+  const catchUp = () => {
+    if (!isRange()) return bytesCatchUp()
+    if (floatStale) paintFloats()
   }
 
   /**
@@ -227,6 +297,8 @@ export function createSkyBackdrop(
     serial++
     gradeStale = true
     canvasStale = true
+    floatStale = true
+    // A picture of range shows its floats: its bytes wait for a flat view (`shown`, `drawable`).
     if (wanted) catchUp()
   }
 
@@ -314,7 +386,8 @@ export function createSkyBackdrop(
     drawable() {
       if (!source) return null
       if (source.kind === 'video' && live()) return source.video
-      catchUp()
+      // A flat view draws the bytes: the hidden backdrop's map waits until it shows.
+      bytesCatchUp()
       return surface?.context.canvas ?? null
     },
     dispose() {
@@ -322,7 +395,7 @@ export function createSkyBackdrop(
       source = null
       // Off the sky first: it never reads a texture that was forgotten.
       wear(null)
-      surface?.texture.dispose()
+      dropGraded()
     },
   }
 }
