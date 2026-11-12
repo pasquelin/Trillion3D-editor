@@ -1,5 +1,6 @@
 import type { World } from 'trillion3d'
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import schemaText from '../../../public/engine/schema.json?raw'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { noteEngineSettings } from '@/engine/engineSettings'
 import { emptyLevel } from '@/model/factory'
@@ -27,7 +28,10 @@ const PROJECT = Project.parse({
   template: 'blank',
 })
 
-beforeAll(() => registerActions(ENGINE_ACTIONS))
+beforeAll(() => {
+  registerActions(ENGINE_ACTIONS)
+  vi.stubGlobal('fetch', () => Promise.resolve(new Response(schemaText)))
+})
 
 beforeEach(() => {
   useProjectStore.setState({ project: PROJECT, fs: memoryFileSystem() })
@@ -63,6 +67,16 @@ describe("the physics world's options", () => {
 
     expect(result.ok).toBe(true)
     expect(physicsOfLevel()).toEqual({ simulationRange: 80 })
+  })
+
+  it('refuse a budget the engine bounds otherwise, whole', async () => {
+    const result = await runAction('engine.setPhysicsWorld', {
+      scope: 'level',
+      values: { budget: { threads: 0 }, step: 1 / 120 },
+    })
+
+    expect(result.ok ? '' : result.error).toMatch(/budget/)
+    expect(physicsOfLevel()).toEqual({})
   })
 
   it("leave the game the level's gravity alone", () => {
