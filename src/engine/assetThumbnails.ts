@@ -6,7 +6,7 @@ import { createRandom } from '@shared/random'
 import { particleSystemOf } from '@/model/particleSystem'
 import { fetchedDocument } from '@/runtime/assetRead'
 import { buildMaterialFile, resolveMaterial, type TextureShelf } from '@/runtime/materialFiles'
-import { createEffectInstance } from '@/runtime/particles/effectInstance'
+import { createEffectInstance, VIEWER_STEP } from '@/runtime/particles/effectInstance'
 import { anchorOf } from '@/runtime/particles/effects'
 import { momentOf, planSystem } from '@/runtime/particles/plan'
 import { editorAssets } from '@/vfs/projectUrls'
@@ -155,7 +155,7 @@ export function particleThumbnail(path: string): Promise<Uint8Array | null> {
       const reached = await framesUntil(
         world,
         delta => {
-          instance.step(delta)
+          instance.step(Math.min(delta, VIEWER_STEP))
           return instance.time >= moment
         },
         EFFECT_TIMEOUT_MS,

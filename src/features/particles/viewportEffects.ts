@@ -1,5 +1,6 @@
 import type { Viewport } from '@/engine/viewport'
 import type { ActorOf, Level } from '@/model/level'
+import { VIEWER_STEP } from '@/runtime/particles/effectInstance'
 import { createEffects, readSystems } from '@/runtime/particles/effects'
 import { useEditorStore, writeLog } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
@@ -18,7 +19,9 @@ export function attachViewportEffects(viewport: Viewport): () => void {
     load: readSystems(editorAssets),
     warn: text => writeLog('warning', 'engine', text),
   })
-  const offFrames = viewport.world.onFrame(frame => effects.step(frame.delta))
+  const offFrames = viewport.world.onFrame(frame =>
+    effects.step(Math.min(frame.delta, VIEWER_STEP)),
+  )
 
   let shown: { level: Level | null; playing: boolean } | null = null
   const sync = () => {

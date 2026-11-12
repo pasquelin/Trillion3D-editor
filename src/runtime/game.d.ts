@@ -497,7 +497,8 @@ declare module '@game' {
 
   /**
    * A sound as a script drives it: a « Son ambiant » actor of the scene (`game.sound`), or one
-   * `game.playSound` started. The listener is the game's camera.
+   * `game.playSound` started. The listener is `world.listener.node`, the game's camera when it is
+   * unset or detached.
    */
   export type SoundHandle = {
     readonly name: string
@@ -547,6 +548,9 @@ declare module '@game' {
     fadeIn?: number
     /** How it fades with distance, when it has a place. */
     attenuation?: SoundAttenuation
+    /** An interface sound (a button's click): it plays at real time, whatever `game.timeDilation`
+     *  makes of the world's; false. It is held with the rest while the game is paused. */
+    ui?: boolean
   }
 
   /**
@@ -678,6 +682,13 @@ declare module '@game' {
      */
     pause(): void
     resume(): void
+    /**
+     * How fast the game's time runs against the real one: 0.25 is a slow motion, 2 twice as fast,
+     * from 0.0001 to 20; 1 again after a change of scene. A script gets the dilated `dt` of one
+     * frame, and a moving emitter's bursts of one frame share its place (see « Le ralenti » in
+     * scripts.md for what follows it).
+     */
+    timeDilation: number
     /** Runs `callback` once, `seconds` from now. */
     after(seconds: number, callback: () => void): void
     /**
