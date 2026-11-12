@@ -19,12 +19,14 @@ import { fakeCanvasHost } from './canvasHost-fixtures'
 import { holdCanvasHost } from './canvasHosts'
 import { startLivePictures } from './livePublisher'
 import { modelImagePath } from '@/model/modelImage'
-import { endModelImage, showModelImage } from '@/runtime/liveModelImages'
+import { endModelImage, showModelImage } from './liveModelImages'
 
 vi.mock('@/features/compile/sourceModels', () => ({
-  modelsCompiledFrom: vi.fn(async () => ['Models/Crate/manifest.json']),
+  cachesCompiledFrom: vi.fn(async () => ['Models/Crate/manifest.json']),
 }))
-vi.mock('@/runtime/liveModelImages', () => ({
+vi.mock('./liveModelImages', () => ({
+  followLoadedModels: vi.fn(),
+  forgetLoadedModels: vi.fn(),
   showModelImage: vi.fn(async () => undefined),
   endModelImage: vi.fn(async () => undefined),
 }))
@@ -300,5 +302,32 @@ describe("a model's image painted", () => {
     expect(showModelImage).not.toHaveBeenCalled()
     forgetCanvas(CRATE)
     expect(endModelImage).not.toHaveBeenCalled()
+  })
+
+  // A saved JPEG drops alpha: the live picture is the JPEG, as it will be written.
+  it('shows a JPEG image as its save writes it, without alpha', async () => {
+    const jpeg = modelImagePath('Models/Crate.glb', 3, 'image/jpeg')
+    const asked: unknown[] = []
+    holdCanvas(jpeg, DEFAULT_CANVAS, [])
+    const entry = canvasEntryOf(jpeg)
+    if (!entry) throw new Error('not held')
+    const off = holdCanvasHost(
+      entry.generation,
+      fakeCanvasHost([], {
+        flatten: async encoding => (asked.push(encoding), new Uint8Array([1])),
+      }),
+    )
+    markCanvasReady(entry.generation)
+
+    runCanvasCommand(jpeg, setLayerOpacity('layer-1', 0.5))
+    await vi.advanceTimersByTimeAsync(300)
+
+    expect(asked).toEqual([{ type: 'image/jpeg', quality: 0.9 }])
+    expect(createImageBitmap).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'image/jpeg' }),
+      expect.anything(),
+    )
+    off()
+    forgetCanvas(jpeg)
   })
 })

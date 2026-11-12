@@ -235,7 +235,7 @@ l'éditeur compris ; l'historique est dans git.
 - **Constat** : `LoadedModel.setImage` montre l'image peinte sur chaque copie du modèle, mais pas
   sur les acteurs lointains du HLOD de sa compilation, qui dessinent leurs propres images aplaties
   (`image-override-not-drawn`).
-- **En attendant** : `src/runtime/liveModelImages.ts` ne montre l'image en direct que de près ; la
+- **En attendant** : `src/features/image/liveModelImages.ts` ne montre l'image en direct que de près ; la
   maquette lointaine garde l'image cuite jusqu'à la recompilation que lance ⌘S.
 - **À ajouter au moteur** : l'image aplatie du HLOD refaite depuis l'image en direct, ou celle-ci
   lue par les acteurs lointains.

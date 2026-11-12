@@ -58,13 +58,13 @@ export const isCompiledManifest = (path: string): boolean =>
 export const compiledManifestPath = (folder: string): string =>
   joinPath(folder, NATIVE_FOLDER, FULL, MANIFEST)
 
-/** The manifest of the model `folder` holds — `native/<cache>/manifest.json` — or null. */
-export async function compiledManifestIn(
-  fs: FileSystem,
-  folder: string,
-): Promise<FileEntry | null> {
+/**
+ * Every manifest of the model `folder` holds — one per compiled cache under `native/` —, its full
+ * cache's first.
+ */
+export async function compiledManifestsIn(fs: FileSystem, folder: string): Promise<FileEntry[]> {
   const native = joinPath(folder, NATIVE_FOLDER)
-  if ((await fs.stat(native))?.kind !== 'folder') return null
+  if ((await fs.stat(native))?.kind !== 'folder') return []
   const caches = (await fs.list(native))
     .filter(entry => entry.kind === 'folder' && !isHiddenEntry(entry.name))
     .sort(
@@ -72,11 +72,16 @@ export async function compiledManifestIn(
         Number(other.name === FULL) - Number(one.name === FULL) ||
         one.name.localeCompare(other.name),
     )
-  for (const cache of caches) {
-    const manifest = await fs.stat(joinPath(cache.path, MANIFEST))
-    if (manifest?.kind === 'file') return manifest
-  }
-  return null
+  const manifests = await Promise.all(caches.map(cache => fs.stat(joinPath(cache.path, MANIFEST))))
+  return manifests.flatMap(manifest => (manifest?.kind === 'file' ? [manifest] : []))
+}
+
+/** The manifest of the model `folder` holds — `native/<cache>/manifest.json` — or null. */
+export async function compiledManifestIn(
+  fs: FileSystem,
+  folder: string,
+): Promise<FileEntry | null> {
+  return (await compiledManifestsIn(fs, folder))[0] ?? null
 }
 
 /**

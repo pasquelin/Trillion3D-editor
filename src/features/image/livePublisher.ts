@@ -9,11 +9,16 @@ import { heldAsNoFile, isCanvasDirty, useCanvases } from '@/stores/canvases'
 import { onProjectChange } from '@/stores/project'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
-import { PNG } from '@/helpers/pictureEncoding'
+import { LOSSY_QUALITY, PNG, type PictureEncoding } from '@/helpers/pictureEncoding'
 import { composedRule } from '@/engines/canvas/paintRule'
 import { isModelImage, modelImageOf, type ModelImageRef } from '@/model/modelImage'
-import { modelsCompiledFrom } from '@/features/compile/sourceModels'
-import { endModelImage, forgetLoadedModels, showModelImage } from '@/runtime/liveModelImages'
+import { cachesCompiledFrom } from '@/features/compile/sourceModels'
+import {
+  endModelImage,
+  followLoadedModels,
+  forgetLoadedModels,
+  showModelImage,
+} from './liveModelImages'
 import { canvasHost } from './canvasHosts'
 import { holdsLight } from './layerRules'
 
@@ -22,6 +27,9 @@ import { holdsLight } from './layerRules'
  * an adjustment pushes a step every frame, and each look is a whole picture read back.
  */
 const SETTLE_MS = 250
+
+/** How a model's JPEG image is written (`saveModelPicture`). */
+const JPEG: PictureEncoding = { type: 'image/jpeg', quality: LOSSY_QUALITY }
 
 type Showing = {
   timer: ReturnType<typeof setTimeout> | null
@@ -47,7 +55,7 @@ const toldUngraded = new Set<string>()
  * Whether the picture at `path`, `dirty` or not, shows as its tab draws it: while it is unsaved —
  * and a model's image, once painted (`showing` holds it), for as long as its tab is open, saved or
  * not: its file reaches the scene only through a compile, which only the painted picture is sure to
- * match (`runtime/liveModelImages`); never one read reduced (`heldAsNoFile`), saved beside the
+ * match (`liveModelImages`); never one read reduced (`heldAsNoFile`), saved beside the
  * model, never into it.
  */
 function shows(path: string, dirty: boolean): boolean {
@@ -66,22 +74,23 @@ function unshow(path: string): void {
 /**
  * Shows `png` as `image`, the image of a model `path` names, in every model compiled from its file
  * now, decoded as the engine reads it — neither premultiplied nor turned —; not when it stopped
- * showing meanwhile (`current`). Whether it was shown.
+ * showing meanwhile (`current`). `bytes` are `type`'s. Whether it was shown.
  */
 async function showModelPicture(
   path: string,
   image: ModelImageRef,
-  png: Uint8Array<ArrayBuffer>,
+  bytes: Uint8Array<ArrayBuffer>,
+  type: PictureEncoding['type'],
   current: () => boolean,
 ): Promise<boolean> {
   const [decoded, models] = await Promise.allSettled([
-    createImageBitmap(new Blob([png], { type: 'image/png' }), {
+    createImageBitmap(new Blob([bytes], { type }), {
       premultiplyAlpha: 'none',
       colorSpaceConversion: 'none',
       imageOrientation: 'none',
     }),
     // Read at each step: a model compiled from the file since is reached too.
-    modelsCompiledFrom(image.model),
+    cachesCompiledFrom(image.model),
   ])
   const picture = decoded.status === 'fulfilled' ? decoded.value : null
   // Refused — an engine going down, a read failing —, or no longer shown: the next step tries.
@@ -89,7 +98,9 @@ async function showModelPicture(
     picture?.close()
     return false
   }
-  await showModelImage(path, models.value, image.index, picture)
+  await showModelImage(path, models.value, image.index, picture, () =>
+    cachesCompiledFrom(image.model),
+  )
   return true
 }
 
@@ -135,12 +146,14 @@ async function show(path: string, at: Showing): Promise<void> {
       return
     }
     // The flatten a save writes, kept by the engine: the save that follows encodes nothing more.
-    const png = await host.flatten(PNG)
+    // A JPEG keeps no alpha: shown as its save will write it, not as the layers draw it.
+    const encoding = image?.mime === 'image/jpeg' ? JPEG : PNG
+    const png = await host.flatten(encoding)
     if (png && png !== at.shown && current()) {
       if (!image) {
         at.shown = png
         showLivePicture(path, png)
-      } else if (await showModelPicture(path, image, png, current)) at.shown = png
+      } else if (await showModelPicture(path, image, png, encoding.type, current)) at.shown = png
     }
   } catch {
     // An engine going down mid-read: the next edit shows it, the file meanwhile.
@@ -180,6 +193,7 @@ let started = false
 export function startLivePictures(): void {
   if (started) return
   started = true
+  followLoadedModels()
   useCanvases.subscribe((state, previous) => {
     if (state.entries === previous.entries) return
     for (const [path, entry] of Object.entries(state.entries)) {

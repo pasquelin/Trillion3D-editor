@@ -27,6 +27,7 @@ import { createGuiLayer } from './ui/guiLayer'
 import { hangsUnder } from './audio/worldEars'
 import { keptView } from './worldView'
 import { disposeWorldLights } from './lightFiles'
+import { worldClosed } from './modelLoadHook'
 
 /**
  * A game: its own world on the canvas given, the level run in it (`session.ts`), the HUD over it
@@ -540,6 +541,7 @@ export function createGame(options: GameOptions): RunningGame {
       hud.dispose()
       if (canvas.ownerDocument.pointerLockElement === canvas) canvas.ownerDocument.exitPointerLock()
       world.dispose()
+      worldClosed(world.scene)
       // After the world: what its lights read is freed now, and what lands later as it lands.
       disposeWorldLights(world)
     },
