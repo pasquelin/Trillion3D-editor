@@ -22,7 +22,8 @@
    "material.blendModes.alphaComposite",
    "material.blendModes.alphaHoldout",
    "material.vectorAxis",
-   "material.outputInactiveShadow"
+   "material.outputInactiveShadow",
+   "actions.play.timeDilation"
   ]
  },
  "stale": {
@@ -324,6 +325,7 @@
     "pause": "e5415b",
     "resume": "4fc3f1",
     "step": "1c1f0d",
+    "timeDilation": "d471eb",
     "clearSave": "e42b1f"
    },
    "inputMap": {

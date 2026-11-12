@@ -261,6 +261,7 @@
       "pause": "게임 일시 정지",
       "resume": "게임 재개",
       "step": "게임 스텝 진행",
+      "timeDilation": "Set the game's pace",
       "clearSave": "게임 저장 지우기"
     },
     "inputMap": {

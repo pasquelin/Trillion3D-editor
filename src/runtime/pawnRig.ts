@@ -129,6 +129,7 @@ export function pawnRig(
   }
 
   return {
+    pawn: body,
     handle: { exists: true, getPosition: where, setPosition: place, respawn },
     feet: () => {
       const [x, y, z] = where()

@@ -162,6 +162,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
 
   const owned: Object3D[] = [root]
   const cores = new Map<string, ActorCore>()
+  /** The objects that are an actor's own, for the sounds' rays to tell an actor by. */
+  const actorObjects = new Set<Object3D>()
   /** The handles `game.find` gives out, with no props. */
   const handles = new Map<string, ActorHandle>()
   const handleOf = (id: string | null) => (id ? (handles.get(id) ?? null) : null)
@@ -200,6 +202,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     }
     const handle = createActorHandle(core, actorWorld, {})
     cores.set(actor.id, core)
+    actorObjects.add(object)
     handles.set(actor.id, handle)
     return handle
   }
@@ -231,6 +234,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
   const destroy = (core: ActorCore) => {
     if (!core.alive) return
     core.alive = false
+    actorObjects.delete(core.object)
     scripts?.destroyed(core)
     vehicles.remove(core.id)
     streaming?.remove(core)
@@ -300,6 +304,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     log,
     audio: host.audio,
     actors: () => cores.values(),
+    actorObjects,
+    pawn: () => rig.pawn,
     objectOf: actor =>
       alive().find(core => (typeof actor === 'string' ? core.name === actor : core.id === actor.id))
         ?.object ?? null,
@@ -460,7 +466,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       // An effect spawns where its actor ended the frame, a sequence's Active track applied.
       effects.step(dt)
       // Last: the listener stands where the camera ended the frame.
-      sounds.step(dt)
+      sounds.step()
       // Once a frame, however many actors the scripts destroyed in it.
       if (left) releaseDetachedMaterials()
       left = false

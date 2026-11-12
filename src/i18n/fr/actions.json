@@ -261,6 +261,7 @@
       "pause": "Mettre la partie en pause",
       "resume": "Reprendre la partie",
       "step": "Avancer d’un pas",
+      "timeDilation": "Régler le rythme du jeu",
       "clearSave": "Effacer la sauvegarde du jeu"
     },
     "inputMap": {

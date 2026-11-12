@@ -261,6 +261,7 @@
       "pause": "ゲームを一時停止",
       "resume": "ゲームを再開",
       "step": "ゲームをステップ",
+      "timeDilation": "Set the game's pace",
       "clearSave": "ゲームのセーブを消去"
     },
     "inputMap": {

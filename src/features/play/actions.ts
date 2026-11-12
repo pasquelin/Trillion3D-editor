@@ -5,6 +5,7 @@ import { clearPlaySave } from '@/runtime/gameSave'
 import { noScene } from '@/stores/level'
 import { noProject, useProjectStore } from '@/stores/project'
 import {
+  dilatePlay,
   isPlaying,
   pausePlay,
   playState,
@@ -18,6 +19,15 @@ import {
 
 /** The first visit of the page measures the GPU for several seconds before the first frame. */
 const START_WAIT = 30_000
+
+/** Waits for the game to have started, applies `change` to it (false: there is none), and says
+ *  where it stands: what `play.pause` and `play.timeDilation` share (`play.resume` needs no
+ *  wait). */
+async function onceStarted(change: () => boolean) {
+  await untilSettled(START_WAIT)
+  if (!change()) throw new Error('The game is not running yet')
+  return playState()
+}
 
 const notPlaying = () => (isPlaying() ? null : 'No game is running; call play.start')
 
@@ -69,11 +79,7 @@ export const PLAY_ACTIONS: ActionDef[] = [
     input: z.object({}),
     risk: 'read',
     unavailable: notPlaying,
-    run: async () => {
-      await untilSettled(START_WAIT)
-      if (!pausePlay(true)) throw new Error('The game is not running yet')
-      return playState()
-    },
+    run: () => onceStarted(() => pausePlay(true)),
   }),
   defineAction({
     name: 'play.resume',
@@ -104,10 +110,22 @@ export const PLAY_ACTIONS: ActionDef[] = [
     },
   }),
   defineAction({
+    name: 'play.timeDilation',
+    title: 'actions.play.timeDilation',
+    description:
+      "Sets the running game's pace against the real time, as a script's game.timeDilation does (see the scripts' reference): 0.25 is a slow motion, 1 the normal pace, 2 twice as fast, within the engine's bounds for world.clock.timeDilation (an error names them). Returns play.state, which reads it (timeDilation).",
+    // The bounds are the engine's: its clock refuses a value outside them with a TypeError that
+    // names them (`world.clock.timeDilation must be a number from 0.0001 to 20, not …`).
+    input: z.object({ dilation: z.number() }),
+    risk: 'read',
+    unavailable: notPlaying,
+    run: ({ dilation }) => onceStarted(() => dilatePlay(dilation)),
+  }),
+  defineAction({
     name: 'play.state',
     title: 'actions.play.state',
     description:
-      'Whether a game runs, whether it is paused, whether it has started, seconds since Play (elapsed) and of game time, and the last script errors (newest last).',
+      'Whether a game runs, whether it is paused, its time dilation, whether it has started, seconds since Play (elapsed) and of game time, and the last script errors (newest last).',
     input: z.object({}),
     risk: 'read',
     run: playState,

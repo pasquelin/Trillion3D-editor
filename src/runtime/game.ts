@@ -1,5 +1,5 @@
 import type { GameData, Ui } from '@game'
-import type { World } from 'trillion3d'
+import type { Object3D, World } from 'trillion3d'
 import {
   applyEngineSettings,
   mergedSettings,
@@ -24,6 +24,7 @@ import { holdPageAudio } from './audio/pageContext'
 import { loadSequences, type SequenceModule } from './sequences'
 import { startSession, type Session } from './session'
 import { createGuiLayer } from './ui/guiLayer'
+import { hangsUnder } from './audio/worldEars'
 import { keptView } from './worldView'
 import { disposeWorldLights } from './lightFiles'
 
@@ -52,7 +53,20 @@ export type RunningGame = GameHandle & {
   step(frames: number): Promise<number>
 }
 
-/** A frame longer than this (a tab in the background, a pause) counts as this. */
+/** The listener's fields a scene may change and a change of scene gives back. */
+const LISTENER_FIELDS: readonly (
+  'volume' | 'paused' | 'timeScale' | 'maxVoices' | 'occlusionTraces' | 'hrtf'
+)[] = ['volume', 'paused', 'timeScale', 'maxVoices', 'occlusionTraces', 'hrtf']
+
+/** `target`'s `field` as it stands, and the closure that writes it back. */
+function keep<T, K extends keyof T>(target: T, field: K): () => void {
+  const value = target[field]
+  return () => {
+    target[field] = value
+  }
+}
+
+/** A real frame longer than this (a tab in the background, a pause) counts as this, seconds. */
 const MAX_STEP = 0.1
 
 /** The most frames one `step` runs, as ADS caps its fixed steps. */
@@ -135,6 +149,39 @@ export function createGame(options: GameOptions): RunningGame {
   const hold = (held: boolean) => {
     world.clock.paused = held
   }
+
+  /** Warns of a write the engine refused: it must neither skip the others nor keep a scene from
+   *  being entered. */
+  const guarded = (what: string, write: () => void) => {
+    try {
+      write()
+    } catch (refused) {
+      warn(`${what} could not be written: ${messageOf(refused)}`)
+    }
+  }
+  /**
+   * The world's clock dilation and the listener's fields as they stand now, and the way back to
+   * them: the engine's own fields, each kept by one typed pair (`keep`), each written on its own.
+   */
+  const readPace = () => {
+    const { clock, listener } = world
+    const restores = [
+      keep(clock, 'timeDilation'),
+      ...LISTENER_FIELDS.map(field => keep(listener, field)),
+    ]
+    return () => {
+      for (const restore of restores) guarded('The pace', restore)
+    }
+  }
+  /** The listener's node set, or none: one a scene set points into its session. */
+  const setEarsNode = (node: Object3D | null) =>
+    guarded('The listener’s node', () => (world.listener.node = node))
+  /**
+   * The pace as the game starts, before any script ran: what a change of scene gives back, so a
+   * scene leaves no slow motion nor listener setting behind (the engine's own defaults, without
+   * copying them here).
+   */
+  const restoreStartingPace = readPace()
 
   const setPaused = (next: boolean) => {
     if (disposed || next === paused) return
@@ -275,10 +322,16 @@ export function createGame(options: GameOptions): RunningGame {
       }
       if (disposed) return
       const left = current
-      // The scene starts running: a change leaves no pause behind.
+      // The scene starts running: a change leaves no pause, slow motion nor listener setting.
       setPaused(false)
+      const kept = readPace()
+      const keptNode = world.listener.node
+      // Disposed first: a script's onDestroy may write the pace, which must not reach the next.
       session?.dispose()
       session = null
+      // A scene starts with no listener node: the one a scene set points into its session.
+      restoreStartingPace()
+      setEarsNode(null)
       hud.clear()
       const undo = leaving()
       try {
@@ -287,6 +340,10 @@ export function createGame(options: GameOptions): RunningGame {
         log('error', `${failure}: ${messageOf(error)}`)
         undo()
         if (disposed) return
+        // The scene entered again is the one left: it keeps the pace it had.
+        kept()
+        // Its node only if it still stands in the scene: else it belonged to the disposed session.
+        setEarsNode(keptNode && hangsUnder(keptNode, world.scene) ? keptNode : null)
         try {
           await enter(left)
         } catch (again) {
@@ -368,7 +425,9 @@ export function createGame(options: GameOptions): RunningGame {
   const stopFrames = world.beforeFrame(({ delta, realDelta }) => {
     world.invalidate()
     firstFrame()
-    const dt = Math.min(delta, MAX_STEP)
+    // The engine's own dilated delta, capped as a real frame of MAX_STEP would be (a tab in the
+    // background): scripts, effects and physics stay on one clock.
+    const dt = Math.min(delta, MAX_STEP * world.clock.timeDilation)
     // The last stepped frame ran with the world's clock going: held again from this one on.
     if (stepping?.left === 0) {
       hold(true)

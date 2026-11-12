@@ -261,6 +261,7 @@
       "pause": "Oyunu duraklat",
       "resume": "Oyunu sürdür",
       "step": "Oyunu adımla",
+      "timeDilation": "Set the game's pace",
       "clearSave": "Oyun kaydını sil"
     },
     "inputMap": {
