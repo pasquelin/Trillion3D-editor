@@ -48,6 +48,19 @@ l'éditeur compris ; l'historique est dans git.
   la construction est dessiné par lui-même jusqu'à la suivante, et une note dit de reconstruire.
 - **À ajouter au moteur** : cacher ou remplacer un acteur dans les substituts du HLOD sans
   recompiler ; un clic sur un substitut qui nomme l'acteur du monde.
+- **Constat (maillages posés)** : un maillage posé à la main entre dans le monde comme un glTF
+  (`src/features/compile/meshWorld.ts`). Ses champs moteur de matériau et d'objet
+  (`engine.material`, `engine.object`) et son `castShadow` n'ont pas de place dans un glTF : le
+  HLOD ne les voit pas, et la clef du glTF n'en tient pas compte.
+- **À ajouter au moteur (maillages)** : un réglage du job qui nomme ces champs par acteur.
+- **Constat (maillage couvert)** : un maillage que le monde construit dessine est caché par
+  `onlyOwnerSee`, mais le moteur ne contourne pas une racine qu'aucune vue ne dessine (pas de
+  contour, ni au survol ni au rectangle), et un objet du monde construit ne peut pas être caché :
+  un nœud placé par une cellule d'une partition n'est pas atteignable.
+- **En attendant** : `src/engine/viewport.ts` (`hiddenByWorld`) redessine le maillage tant qu'il
+  est sélectionné, en double avec le monde.
+- **À ajouter au moteur (contour)** : un contour pour une racine que la vue ne dessine pas, et
+  cacher un objet d'un monde construit (par nœud, nom ou identifiant).
 - **Statut** : en partie fait.
 
 ## Machine à états d'animation et fondus

@@ -33,7 +33,9 @@ export const sceneLayerOf = (options: Options): string | null =>
   typeof options.hlodLayer === 'string' ? options.hlodLayer : null
 
 /** What the build will take: anything else, the engine has not said it can stream or replace. */
-export const entersPartition = (actor: Actor): boolean =>
+export type PlacedActor = ActorOf<'model'> | ActorOf<'mesh'>
+
+export const entersPartition = (actor: Actor): actor is PlacedActor =>
   actor.kind === 'mesh' || actor.kind === 'model'
 
 /**

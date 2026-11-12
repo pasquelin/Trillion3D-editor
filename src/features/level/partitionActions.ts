@@ -252,6 +252,8 @@ export const PARTITION_ACTIONS: ActionDef[] = [
         held,
         gridsOfActors(level.actors.filter(actor => chosen.has(actor.id))),
         // Named by an actor still, or by the scene's own setting for every object and its rules.
+        // The nodes' own extras of the scene's models are not listed here, a scene's models being
+        // read by the build alone: a grid only they name is not known to be used.
         [...gridsOfActors(actors), ...ruleGrids(held)],
       )
       const next = commitPartition(

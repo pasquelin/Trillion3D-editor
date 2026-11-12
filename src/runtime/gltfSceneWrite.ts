@@ -29,6 +29,14 @@ export type ModelSceneParts = {
   pictures: ReadonlyMap<string, PictureBytes>
   /** The node of the file an actor was read from: what the file's animations name it by. */
   nodeOf: (actorId: string) => number | null
+  /**
+   * Where the file a picture is lies from the written file, when it is not laid into it: a world's
+   * meshes share the project's one file instead of each holding a copy. Undefined lays it in.
+   */
+  pictureUri?: (picture: string) => string | undefined
+  /** What a mesh's glTF material holds over its own fields — its name, its mode, its sidedness —:
+   *  a world's mesh is named by the material file it wears. */
+  materialBase?: (actor: ActorOf<'mesh'>) => Json | undefined
 }
 
 const FLOAT = 5126
@@ -292,7 +300,12 @@ export function writeModelScene(
     if (own?.model === path && own.index < images.length) return own.index
     const read = parts.pictures.get(picture)
     if (!read) return null
-    images.push({ mimeType: read.mime, bufferView: lay(read.bytes) })
+    const uri = parts.pictureUri?.(picture)
+    images.push(
+      uri === undefined
+        ? { mimeType: read.mime, bufferView: lay(read.bytes) }
+        : { mimeType: read.mime, uri },
+    )
     mimeOf.push(read.mime)
     imageAt.set(picture, images.length - 1)
     return images.length - 1
@@ -333,7 +346,13 @@ export function writeModelScene(
     if (known !== undefined) return known
     const share = Number(actor.materialShare)
     const base = Number.isInteger(share) ? (jsonRecords(source.materials)[share] ?? {}) : {}
-    materials.push(gltfMaterial({ name: actor.name, ...base }, actor.material, tools))
+    materials.push(
+      gltfMaterial(
+        { name: actor.name, ...base, ...parts.materialBase?.(actor) },
+        actor.material,
+        tools,
+      ),
+    )
     materialAt.set(key, materials.length - 1)
     return materials.length - 1
   }
