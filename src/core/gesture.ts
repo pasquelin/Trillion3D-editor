@@ -153,16 +153,6 @@ export const inOwnGesture = <T>(edit: () => T): T =>
 /** The gesture of the edit under way, or null: what a store tags the entry it pushes with. */
 export const currentEditGesture = (): EditGesture | null => writing
 
-/**
- * Whether an edit merges into the entry before it, which carried `previous`: inside a gesture,
- * only into that same gesture's entry; outside any, as the store's own ids say — a gizmo drag or
- * a brush stroke names its own gesture in the command id, and an entry a field gesture made is
- * never extended by what comes after it.
- */
-export function mergesInto(previous: EditGesture | null): boolean {
-  return writing === null ? previous === null : previous === writing
-}
-
 let named: { name: string; serial: number } | null = null
 
 /**

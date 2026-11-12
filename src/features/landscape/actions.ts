@@ -281,7 +281,7 @@ export const TERRAIN_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noLevel,
     run: async ({ id, locked, ...patch }) => {
-      // Read only for a grain: a field's scrub writes before any await, inside its gesture.
+      // Read only for a grain, its write inside the gesture taken before the read (`editContext`).
       const within = editContext()
       if (patch.grain !== undefined) await (await ops()).checkGrain(id, patch.grain)
       const held = terrainOf(requireLevel(), id)

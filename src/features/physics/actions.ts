@@ -1,6 +1,6 @@
 import type { LoadedModel } from 'trillion3d'
 import { z } from 'zod'
-import { defineAction, runAction, type ActionDef } from '@/core/actions/registry'
+import { defineAction, editContext, runAction, type ActionDef } from '@/core/actions/registry'
 import { capture } from '@/engine/captureStage'
 import { SHOT_LOOKS } from '@/engine/assetThumbnails'
 import { checkValue, loadEngineSchema, type FieldSchema } from '@/engine/engineSchema'
@@ -203,6 +203,8 @@ export const PHYSICS_ASSET_ACTIONS: ActionDef[] = [
     run: async ({ path, part, values }) => {
       if ('bone' in values || 'parent' in values)
         throw new Error('bone and parent hold the tree: a part is moved by refitting it')
+      // Taken before the reads: a field's scrub stays one step of its gesture, named after this.
+      const within = editContext()
       const fields = (await loadEngineSchema()).ragdoll.part ?? {}
       checkFields(values, fields)
       const target = await family.target(path, false)
@@ -214,10 +216,14 @@ export const PHYSICS_ASSET_ACTIONS: ActionDef[] = [
       const fit = resets(values)
         ? (await compiledRagdoll(before.model)).find(one => one.bone === bone)
         : undefined
-      const at = await family.edit(target, asset => ({
-        ...asset,
-        parts: asset.parts.map((one, rank) => (rank === part ? withValues(one, values, fit) : one)),
-      }))
+      const at = await within(() =>
+        family.edit(target, asset => ({
+          ...asset,
+          parts: asset.parts.map((one, rank) =>
+            rank === part ? withValues(one, values, fit) : one,
+          ),
+        })),
+      )
       const asset = family.value(at)
       return { ...answer(at), problems: await problemsOf(asset) }
     },

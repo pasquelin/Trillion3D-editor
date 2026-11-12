@@ -7,7 +7,6 @@ import {
   type Command,
   type History,
 } from '@/core/history'
-import { currentEditGesture, mergesInto, steppedIn, writingCancelled } from '@/core/gesture'
 import { createKeyedHistory } from '@/core/historySteps'
 import { setUiSelection } from '@/engines/gui/guiCommands'
 import { newGui, type GuiState } from '@/engines/gui/guiState'
@@ -69,9 +68,6 @@ export function holdGui(
   useGuis.setState(current => ({ entries: { ...current.entries, [path]: entry } }))
 }
 
-/** The field gesture (`core/gesture.ts`) each interface's last entry was pushed in. */
-const gestures = new Map<string, number | null>()
-
 /**
  * One undoable edit. `coalesce` merges it into the step before when both carry the same id — a
  * field typed or scrubbed is one ⌘Z, as in the level's Details. False when nothing changed.
@@ -79,13 +75,11 @@ const gestures = new Map<string, number | null>()
 export function runGuiCommand(path: string, command: Command<GuiState>, coalesce = false): boolean {
   const entry = get().entries[path]
   if (!entry) throw new Error(`The interface ${path} is not open`)
-  // The rest of a drag a ⌘Z took back lands nowhere: done, not refused.
-  if (writingCancelled()) return true
   // ADS's rule: a field's steps merge inside its gesture and never across two of them.
-  const merging = coalesce && mergesInto(gestures.get(path) ?? null)
+  const merging = guiHistory.merges(path, true) && coalesce
   const [state, history] = (merging ? runCoalescing : run)(entry.state, entry.history, command)
   if (history === entry.history) return false
-  gestures.set(path, steppedIn(currentEditGesture()))
+  guiHistory.pushed(path)
   patchEntry(path, held => ({ ...held, state, history }))
   return true
 }
@@ -93,7 +87,6 @@ export function runGuiCommand(path: string, command: Command<GuiState>, coalesce
 const guiHistory = createKeyedHistory<string, GuiState>(
   path => get().entries[path] ?? null,
   (path, state, history) => patchEntry(path, held => ({ ...held, state, history })),
-  path => gestures.get(path) ?? null,
 )
 
 export const undoGui = guiHistory.undo

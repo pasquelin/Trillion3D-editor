@@ -7,14 +7,7 @@ import {
   type Command,
   type History,
 } from '@/core/history'
-import {
-  currentEditGesture,
-  inEditGesture,
-  mergesInto,
-  newEditGesture,
-  steppedIn,
-  writingCancelled,
-} from '@/core/gesture'
+import { inEditGesture, newEditGesture } from '@/core/gesture'
 import { createKeyedHistory } from '@/core/historySteps'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { i18n } from '@/i18n/i18n'
@@ -188,7 +181,7 @@ function beEdited(
   parked: Readonly<Record<string, ParkedDocument>>,
 ): void {
   savedLevel = saved
-  lastGesture = null
+  levelHistory.forget()
   const { [next.document]: _edited, ...others } = parked
   set({ ...next, parked: others }, true)
 }
@@ -385,9 +378,6 @@ export function actorsAsked(ids: readonly string[] | undefined, verb: string): s
   return [...chosen]
 }
 
-/** The field gesture (`core/gesture.ts`) the last entry was pushed in, null for none. */
-let lastGesture: number | null = null
-
 /**
  * What may take an edit before it lands in the level — the Sequencer's Auto Key, which turns a
  * bound actor's move into a key of its sequence — and hands back the level without what it took.
@@ -403,20 +393,20 @@ export function takeLevelEdits(next: LevelEditTaker | null): void {
 export function editLevel(id: string, change: (level: Level) => Level): Level {
   const { level, history, selection } = get()
   if (!level) throw new Error('No scene is open')
-  // The rest of a drag a ⌘Z took back lands nowhere.
-  if (writingCancelled()) return level
+  // ADS's rule: a field's steps merge inside its gesture and never across two of them; the rest of
+  // a drag a ⌘Z took back is refused here (`GestureCancelled`).
+  const merges = levelHistory.merges(undefined, true)
   const changed = change(level)
   const after = taker && changed !== level ? taker(id, level, changed) : changed
   // All of it taken: the level has nothing to undo.
   if (after === level && changed !== level) return level
-  // ADS's rule: a field's steps merge inside its gesture and never across two of them.
-  const merge = mergesInto(lastGesture) ? runCoalescing : run
+  const merge = merges ? runCoalescing : run
   const [next, nextHistory] = merge(
     level,
     history,
     levelEdit(id, () => after),
   )
-  if (nextHistory !== history) lastGesture = steppedIn(currentEditGesture())
+  if (nextHistory !== history) levelHistory.pushed()
   set({ level: next, history: nextHistory, selection: kept(next, selection) })
   return next
 }
@@ -428,7 +418,6 @@ const levelHistory = createKeyedHistory<void, Level>(
     return level ? { state: level, history } : null
   },
   (_, level, history) => set({ level, history, selection: kept(level, get().selection) }),
-  () => lastGesture,
 )
 
 export const undoLevel = (): boolean => levelHistory.undo()

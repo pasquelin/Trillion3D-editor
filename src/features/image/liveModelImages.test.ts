@@ -67,7 +67,7 @@ describe('a model image shown live', () => {
     for (const one of [gone, off, first, second, other, without]) load(CRATE, one.loaded)
     const given = picture()
 
-    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(given))
+    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(given), async () => [CRATE])
 
     expect(gone.fake.setImage).not.toHaveBeenCalled()
     expect(off.fake.setImage).not.toHaveBeenCalled()
@@ -78,13 +78,13 @@ describe('a model image shown live', () => {
     expect(given.close).not.toHaveBeenCalled()
 
     // The next picture in, the one before is let go.
-    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()))
+    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()), async () => [CRATE])
     expect(given.close).toHaveBeenCalled()
   })
 
   it('reaches a record loaded while it shows once, and none once it ended', async () => {
     const shown = picture()
-    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(shown))
+    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(shown), async () => [CRATE])
     const world = {}
     const later = model(world, [0])
     const copy = model(world, [0])
@@ -105,10 +105,10 @@ describe('a model image shown live', () => {
   it('reaches a record whose copies are all off their scene, and lets it go at the end', async () => {
     const lone = model({}, [0], 'detached')
     load(CRATE, lone.loaded)
-    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()))
+    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()), async () => [CRATE])
     expect(lone.fake.setImage).toHaveBeenCalledTimes(1)
     // Its manifest no longer listed: the record it reached is reached again.
-    await live.showModelImage(PAINTED, [], 0, asBitmap(picture()))
+    await live.showModelImage(PAINTED, [], 0, asBitmap(picture()), async () => [])
     expect(lone.fake.setImage).toHaveBeenCalledTimes(2)
     await live.endModelImage(PAINTED)
     expect(lone.fake.resetImage).toHaveBeenCalledWith(0)
@@ -117,7 +117,7 @@ describe('a model image shown live', () => {
   it('reaches no model of another manifest', async () => {
     const elsewhere = model({}, [0])
     load('Models/Barrel/manifest.json', elsewhere.loaded)
-    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()))
+    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()), async () => [CRATE])
     expect(elsewhere.fake.setImage).not.toHaveBeenCalled()
   })
 
@@ -130,7 +130,7 @@ describe('a model image shown live', () => {
     load(CRATE, refusing.loaded)
     load(CRATE, taking.loaded)
 
-    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()))
+    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()), async () => [CRATE])
 
     expect(taking.fake.setImage).toHaveBeenCalled()
     expect(warn).toHaveBeenCalledTimes(1)
@@ -149,7 +149,7 @@ describe('a model image shown live', () => {
     load(CRATE, kept.loaded)
     hook.worldClosed(scene)
 
-    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()))
+    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()), async () => [CRATE])
 
     // An older compile still drawn (a foliage cell read before the recompile): its images keep
     // their place, so it shows the picture too.
