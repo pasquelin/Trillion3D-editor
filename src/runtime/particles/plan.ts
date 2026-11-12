@@ -1,5 +1,5 @@
 import { linearRgbOf } from '@shared/domain/color'
-import { DEG } from '@shared/vec3'
+import { DEG, isTriple } from '@shared/vec3'
 import type { Vec3 } from '@/model/level'
 import type { CurvePoint } from '@/model/curve'
 import type {
@@ -98,8 +98,6 @@ const HEADROOM = 1.15
 const MIN_CAPACITY = 16
 const MAX_CAPACITY = 1_000_000
 
-const isVec3 = (value: unknown): value is Vec3 =>
-  Array.isArray(value) && value.length === 3 && value.every(Number.isFinite)
 const isColor = (value: unknown): value is string =>
   typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value)
 
@@ -115,7 +113,7 @@ function reader(system: ParticleSystem, values: ParameterValues) {
       parameter.type === 'float'
         ? typeof value === 'number' && Number.isFinite(value)
         : parameter.type === 'vector'
-          ? isVec3(value)
+          ? isTriple(value)
           : isColor(value)
     return fits ? value : parameter.value
   }
@@ -126,7 +124,7 @@ function reader(system: ParticleSystem, values: ParameterValues) {
     },
     vector(module: { links?: Record<string, string> }, input: string, own: Vec3): Vec3 {
       const value = linked(module, input)
-      return isVec3(value) ? value : own
+      return isTriple(value) ? value : own
     },
     color(module: { links?: Record<string, string> }, input: string, own: string): string {
       const value = linked(module, input)
