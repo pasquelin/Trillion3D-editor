@@ -1,6 +1,8 @@
 import { inBatches } from '@shared/collections'
 import { emptyLevel, IDENTITY } from '@/model/factory'
-import { JsonValue, TEXTURE_SLOTS, type ActorOf, type Transform } from '@/model/level'
+import { JsonValue, mapsOf, type ActorOf, type Transform } from '@/model/level'
+import { urlPath } from '@/features/export/layout'
+import { blendReadingOf } from '@/runtime/blendReading'
 import { glb } from '@/runtime/gltfContainer'
 import { writeModelScene, type PictureBytes } from '@/runtime/gltfSceneWrite'
 import { normalizePath } from '@/vfs/types'
@@ -40,7 +42,7 @@ async function meshFileOf(
   const look = file ? await parts.look(file) : null
   const surface = look?.surface ?? actor.material
   // The pictures the project holds files of are linked from the glTF and handed to the job once.
-  const paths = [...new Set(TEXTURE_SLOTS.flatMap(slot => surface[slot] ?? []))]
+  const paths = [...new Set(mapsOf(surface))]
   const [geometry, baked, reads] = await Promise.all([
     parts.geometry(actor, place, surface),
     look && file ? parts.graph(file) : null,
@@ -76,18 +78,23 @@ async function meshFileOf(
   }
   const level = { ...emptyLevel('Mesh'), actors: [alone] }
   const properties = look?.properties
+  // How the runtime draws it, the shadow catcher's rule included (`blendReading.ts`).
+  const blend = look ? blendReadingOf(look) : 'opaque'
   const bytes = writeModelScene(EMPTY_GLB, source, level, {
     geometryOf: () => geometry,
     pictures,
     // The glTF stands at the world's top: the file's project path is its URI, percent-encoded.
-    pictureUri: picture => linked.get(picture)?.split('/').map(encodeURIComponent).join('/'),
+    pictureUri: picture => {
+      const path = linked.get(picture)
+      return path && urlPath(path)
+    },
     nodeOf: () => null,
     materialBase: () => ({
       name: material,
       // The pass the runtime draws it by, which the bake reads the graph through.
-      ...(properties?.blendMode === 'masked'
+      ...(properties && blend === 'mask'
         ? { alphaMode: 'MASK', alphaCutoff: properties.opacityMaskClipValue }
-        : properties && properties.blendMode !== 'opaque'
+        : blend !== 'opaque'
           ? { alphaMode: 'BLEND' }
           : {}),
       ...(properties?.twoSided ? { doubleSided: true } : {}),
@@ -103,7 +110,7 @@ async function meshFileOf(
           graph: saved.graph,
           textures: saved.textures,
           // The material's own clip value, which its HLOD cuts a mask at.
-          ...(properties?.blendMode === 'masked'
+          ...(properties && blend === 'mask'
             ? { opacityMaskClipValue: properties.opacityMaskClipValue }
             : {}),
         }

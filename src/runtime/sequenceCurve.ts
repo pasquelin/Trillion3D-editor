@@ -163,6 +163,19 @@ export function defaultHandle(from: SequenceKey, to: SequenceKey, tangent: numbe
   return Math.hypot(span, tangent * span) / 3
 }
 
+/** The default length of the handle on `side` of the key at `at` (`key`, or the one shown in its
+ *  place), at that side's slope `tangent`, across its segment; none at an end of the curve. */
+export function sideHandle(
+  keys: readonly SequenceKey[],
+  at: number,
+  side: HandleSide,
+  tangent: number,
+  key: SequenceKey | undefined = keys[at],
+): number | undefined {
+  const [from, to] = side === 'arrive' ? [keys[at - 1], key] : [key, keys[at + 1]]
+  return from && to ? defaultHandle(from, to, tangent) : undefined
+}
+
 /** The tangents the engine reads at the two ends of a segment: a linear key's is its chord. */
 function tangentsOf(from: SequenceKey, to: SequenceKey) {
   const chord = slope(from, to)
@@ -337,10 +350,10 @@ export function weightedPiece(
 }
 
 /** A channel's keys moved by `by` microseconds: a curve travelling with its block. */
-export const movedChannel = (channel: SequenceChannel, by: Us): SequenceChannel => ({
-  ...channel,
-  keys: channel.keys.map(key => ({ ...key, time: key.time + by })),
-})
+export const movedChannel = (channel: SequenceChannel, by: Us): SequenceChannel =>
+  by === 0
+    ? channel
+    : { ...channel, keys: channel.keys.map(key => ({ ...key, time: key.time + by })) }
 
 /** Seconds of a segment's length, held above zero as the engine holds it. */
 const LEAST_STEP = 1e-4 / 24_000
@@ -510,8 +523,8 @@ export function lapOf(
 }
 
 /** A channel with its keys settled (`settledKeys`), its extrapolations kept. */
-export function settledChannel(channel: SequenceChannel, linear = false): SequenceChannel {
-  const keys = settledKeys(channel.keys, linear)
+export function settledChannel(channel: SequenceChannel): SequenceChannel {
+  const keys = settledKeys(channel.keys)
   // The same channel when its keys were settled already: nothing is copied for nothing.
   return sameOrder(keys, channel.keys) ? channel : { ...channel, keys }
 }

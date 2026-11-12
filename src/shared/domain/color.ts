@@ -43,7 +43,7 @@ export function colourOf(packed: number): string {
 }
 
 /** One channel of a packed `0xrrggbb`, from 0 to 1: red is 0. */
-export const channelOf = (packed: number, index: number): number =>
+const channelOf = (packed: number, index: number): number =>
   ((packed >> (16 - index * 8)) & 255) / 255
 
 /** `0xrrggbb` as its three channels, from 0 to 1: what a shader and a colour track take. */

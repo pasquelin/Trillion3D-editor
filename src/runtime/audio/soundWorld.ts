@@ -163,10 +163,7 @@ export function createSoundWorld(deps: SoundWorldDeps) {
     held?.room?.wet.disconnect()
     if (held) held.room = null
   }
-  const ambient = new Map<
-    string,
-    { key: string; instance: SoundInstance; request: SoundRequest; object?: Object3D }
-  >()
+  const ambient = new Map<string, { key: string; instance: SoundInstance; request: SoundRequest }>()
   let listenerAt: Vec3 | null = null
   /** The place of a sound that has none of its own, reused: it is the listener's. */
   const atListener: Pose = { position: [0, 0, 0], quaternion: IDENTITY }
@@ -495,17 +492,16 @@ export function createSoundWorld(deps: SoundWorldDeps) {
         if (held?.key === key) {
           // Its node rebuilt with the same sound (a reparent): the sound follows the new one, and
           // its owner is the new one, without starting over.
-          if (held.object !== entry.object) {
+          if (held.request.owner !== entry.object) {
             held.request.at = entry.pose
             held.request.owner = entry.object
-            held.object = entry.object
           }
           continue
         }
         held?.instance.stop()
         const request = requestOfAmbient(entry)
         const instance = play(request)
-        ambient.set(entry.actor.id, { key, instance, request, object: entry.object })
+        ambient.set(entry.actor.id, { key, instance, request })
         if (entry.actor.sound && entry.actor.autoActivate !== false) instance.play()
       }
       for (const [id, held] of ambient)
