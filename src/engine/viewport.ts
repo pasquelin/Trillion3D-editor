@@ -19,6 +19,7 @@ import { hungTransform } from '@/model/pawnParts'
 import { actorIdOf, applyTransform, buildActor, loadModel, type AssetSource } from '@/runtime/build'
 import { disposeWorldLights, releaseObject } from '@/runtime/lightFiles'
 import { createLevelSync } from '@/runtime/levelSync'
+import { worldClosed } from '@/runtime/modelLoadHook'
 import { createPost } from '@/runtime/post'
 import type { PaintedSkies } from '@/runtime/sky/hungPanorama'
 import { createLevelSky } from '@/runtime/sky/levelSky'
@@ -1503,6 +1504,7 @@ export function createViewport(
       synced = null
       levelSky.dispose()
       world.dispose()
+      worldClosed(world.scene)
       // After the world: its device gave back what the GPU holds; what the lights read, in the
       // scene or on its way, is freed now, and what lands later as it lands.
       disposeWorldLights(world)

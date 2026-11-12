@@ -1,6 +1,7 @@
 import { isAtOrUnder, isPrivatePath } from '@shared/domain/folder'
 import {
   compiledManifestIn,
+  compiledManifestsIn,
   compiledSourceIn,
   isInCompiledCache,
   MODEL_SETTINGS_FILE,
@@ -68,13 +69,34 @@ const settingsOf = untilFilesChange(
   },
 )
 
-/** The manifests of the models compiled from `source`, wherever they are in the project, sorted. */
-export async function modelsCompiledFrom(source: string): Promise<string[]> {
-  const fs = projectFs()
+/** The model folders compiled from `source`. */
+async function foldersCompiledFrom(source: string): Promise<string[]> {
   const wanted = projectPathOf(source)
-  const folders = [...(await settingsOf(fs))]
+  return [...(await settingsOf(projectFs()))]
     .filter(([, named]) => named === wanted)
     .map(([folder]) => folder)
-  const manifests = await Promise.all(folders.map(folder => compiledManifestIn(fs, folder)))
+}
+
+/**
+ * The manifests of the models compiled from `source`, wherever they are in the project, sorted:
+ * the first cache of each folder — the full one when there is one.
+ */
+export async function modelsCompiledFrom(source: string): Promise<string[]> {
+  const fs = projectFs()
+  const manifests = await Promise.all(
+    (await foldersCompiledFrom(source)).map(folder => compiledManifestIn(fs, folder)),
+  )
   return manifests.flatMap(manifest => (manifest ? [manifest.path] : [])).sort()
+}
+
+/**
+ * Every manifest of every cache of the models compiled from `source` (a scene may hold an actor
+ * on a reduced cache, not the full one), sorted.
+ */
+export async function cachesCompiledFrom(source: string): Promise<string[]> {
+  const fs = projectFs()
+  const caches = await Promise.all(
+    (await foldersCompiledFrom(source)).map(folder => compiledManifestsIn(fs, folder)),
+  )
+  return caches.flatMap(found => found.map(manifest => manifest.path)).sort()
 }
