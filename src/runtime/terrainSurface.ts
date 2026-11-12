@@ -1,7 +1,13 @@
 import type { Material, Object3D, Terrain, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
+import { NO_INFOS, type LayerInfo } from '@/model/landscape'
 import type { ReliefLayer, TerrainEditLayer, WorldLayer } from '@/model/world'
-import type { GroundPaint } from '@/shared/domain/groundPaint'
+import {
+  joinPixelRects,
+  paintLayersOf,
+  type GroundPaint,
+  type PixelRect,
+} from '@/shared/domain/groundPaint'
 import type { HeightmapSamples } from '@/shared/domain/heightmap'
 import {
   chunkLayout,
@@ -20,6 +26,7 @@ import { clamp } from '@/shared/numeric'
 import type { AssetSource } from './build'
 import { blendChanged, dirtiedChunks, paintedWeights } from './reliefSurfaceEdits'
 import { changedRect, expandRect, grownTo, wholeRect, type SampleRect } from './terrainGeometry'
+import { engineGround, type EngineGround } from './groundLayers'
 import type { TerrainFiles } from './terrainFiles'
 import { engineGrid, heightsOver, paddingHoles, type EngineTerrainGrid } from './terrainGrid'
 import {
@@ -28,6 +35,7 @@ import {
   type TerrainMaterial,
   type TerrainTint,
 } from './terrainMaterial'
+import { createTerrainWeights, gridOf, type WeightsView } from './terrainWeights'
 
 /**
  * The terrains a level draws, each the engine's own terrain (`engine.terrain`): components drawn at
@@ -71,22 +79,29 @@ type Held = {
 /** The editor's tint, its bytes the brush rewrites in place. */
 type TintPicture = TerrainTint & { pixels: Uint8Array; tinted: boolean }
 
-type TerrainView = {
+type TerrainView = WeightsView & {
   /** Where the engine's terrain hangs, once made: named after the layer, under the level's root. */
   holder: Object3D
-  /** The terrain drawn, and its grid: kept until another one asked for is in. */
+  /** The terrain drawn, and its grid and layers: kept until another one asked for is in. */
   terrain: Terrain | null
-  drawnGrid: EngineTerrainGrid | null
+  drawn: { grid: EngineTerrainGrid; ground: EngineGround } | null
   /** Bumped by each terrain asked for, and when the view goes: an older one lands nowhere. */
   serial: number
   /** The terrain asked for and its grid, until it is in. */
-  making: Promise<void> | null
-  makingGrid: EngineTerrainGrid | null
+  making: { promise: Promise<void>; grid: EngineTerrainGrid; ground: EngineGround } | null
   /** What the engine last said refusing a terrain: said once, however often it is asked again. */
   refused: string | null
+  /** The layers the engine refused to make a terrain with: asked again only for other ones. */
+  refusedGround: string | null
   held: Held | null
-  /** The layer `held` was built from: the same one again is nothing to do. */
-  applied: ReliefLayer | null
+  /** The layers last asked for and what they came from, so the same inputs ask nothing again. */
+  asked: {
+    materials: ReliefLayer['groundMaterials']
+    infos: readonly LayerInfo[]
+    ground: EngineGround
+  } | null
+  /** The Layer Infos the level holds now, for a heightmap that lands later. */
+  infos: readonly LayerInfo[]
   loading: string | null
   wanted: ReliefLayer | null
   look: TerrainMaterial | null
@@ -97,6 +112,9 @@ type TerrainView = {
   /** The lowest and highest height written: a ray and the rings march within it. */
   range: { min: number; max: number }
 }
+
+/** The layers of a view until its first apply: none. */
+const NO_GROUND: EngineGround = { layers: [], reading: paintLayersOf([]), key: '' }
 
 /** The painted-mask tint: the host's accent, mixed this far over white where a mask is full. */
 const TINT_RATIO = 0.55
@@ -126,6 +144,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
 
   const drop = (id: string, view: TerrainView) => {
     view.serial++
+    view.alive = false
     letGo(view.terrain)
     view.terrain = null
     view.look?.dispose()
@@ -140,13 +159,22 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
     if (held) return held
     const made: TerrainView = {
       holder: engine.object.group(),
+      alive: true,
+      name: `relief-${layer.id}`,
       terrain: null,
-      drawnGrid: null,
+      drawn: null,
       serial: 0,
       making: null,
-      makingGrid: null,
       refused: null,
+      refusedGround: null,
       held: null,
+      ground: NO_GROUND,
+      infos: NO_INFOS,
+      asked: null,
+      weights: undefined,
+      weightsLoading: null,
+      weightsFailed: null,
+      live: null,
       applied: null,
       loading: null,
       wanted: null,
@@ -156,19 +184,20 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
       tint: null,
       range: { min: 0, max: 0 },
     }
-    made.holder.name = `relief-${layer.id}`
+    made.holder.name = made.name
     group.add(made.holder)
     views.set(layer.id, made)
     return made
   }
 
-  const sync = (layers: readonly WorldLayer[]) => {
+  const sync = (layers: readonly WorldLayer[], infos: readonly LayerInfo[]) => {
     const wanted = enabledTerrains(layers)
     const ids = new Set(wanted.map(layer => layer.id))
     for (const [id, view] of [...views]) if (!ids.has(id)) drop(id, view)
     for (const layer of wanted) {
       const view = viewOf(layer)
       view.wanted = layer
+      view.infos = infos
       const path = layer.heightmap.assetId
       const samples = host.files.heightmap(path)
       if (samples) {
@@ -198,9 +227,22 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
   }
 
   const apply = (view: TerrainView, layer: ReliefLayer, samples: HeightmapSamples) => {
-    // Another layer of the list changed: this terrain keeps its reader and its decoded chunks.
-    if (view.applied === layer && view.held?.samples === samples) return
+    // The layers asked for, found again only when what they come from changed.
+    const from = view.asked
+    const asked =
+      from && from.materials === layer.groundMaterials && from.infos === view.infos
+        ? from.ground
+        : engineGround(layer, view.infos, !host.editor)
+    view.asked = { materials: layer.groundMaterials, infos: view.infos, ground: asked }
+    // Layers the engine refused are not asked for again until the Layer Infos ask for others; what
+    // is drawn stays the terrain strokes are written into.
+    const ground = asked.key === view.refusedGround && view.drawn ? view.drawn.ground : asked
+    // Another layer of the list changed, or a Layer Info that draws nothing different: this
+    // terrain keeps its reader and its decoded chunks, and nothing is done.
+    if (view.applied === layer && view.held?.samples === samples && sameGround(view.ground, ground))
+      return
     view.applied = layer
+    view.ground = ground
     if (host.editor) tintFor(view, samples)
     const signature = groundSignature(layer)
     if (signature !== view.signature || !view.look) {
@@ -208,6 +250,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
       view.pending = null
       view.signature = signature
       view.look = wear(view, lookOf(view, layer, host.onChange))
+      if (view.terrain && view.drawn) view.look.attach(view.terrain, view.drawn.ground.key)
     }
     // Where it lies and its tint: parameters of its graph, nothing read again.
     view.look.place(layer, view.tint)
@@ -224,11 +267,12 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
     const grid = engineGrid(samples, extent, layer.grain)
     // None settled on this grid and none asked for — the last one refused, an older grid still
     // drawn or none —: asked for again at each change, which may mend what was refused.
-    if (rebuild || (!view.making && !settledOn(view, grid))) {
+    if (rebuild || (!beingMade(view, grid) && !drawnFor(view, grid))) {
       build(view, held, layer, grid, view.look.material)
     } else if (before) {
       patch(view, before, held, layer, grid)
     }
+    groundWeights.sync(view, grid)
   }
 
   /** `look` in place of the view's own, which goes, on the terrain drawn: what to hold it by. */
@@ -239,9 +283,21 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
   }
 
   /** Its look, wearing its tint: put on its terrain's components by the caller. */
-  const lookOf = (view: TerrainView, layer: ReliefLayer, onReady: () => void) =>
+  const lookOf = (
+    view: TerrainView,
+    layer: ReliefLayer,
+    onReady: () => void,
+    onFailed?: () => void,
+  ) =>
     createTerrainMaterial(
-      { engine, assets: host.assets, files: host.files, tint: view.tint, onReady, warn: host.warn },
+      {
+        engine,
+        assets: host.assets,
+        tint: view.tint,
+        onReady,
+        onFailed,
+        warn: host.warn,
+      },
       layer,
     )
 
@@ -257,9 +313,24 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
     view.tint = { texture, width, height, pixels, tinted: false }
   }
 
-  /** The terrain drawn when it is laid on `grid` and no other is asked for: one to write into. */
-  const settledOn = (view: TerrainView, grid: EngineTerrainGrid): Terrain | null =>
-    !view.making && view.drawnGrid && sameGrid(view.drawnGrid, grid) ? view.terrain : null
+  /**
+   * The terrain drawn when it is laid on `grid` with the layers asked for and no other is being
+   * made: the one to write into. A write meanwhile would land in a terrain about to go; the one
+   * that lands is given everything.
+   */
+  const drawnFor = (view: TerrainView, grid: EngineTerrainGrid): Terrain | null =>
+    !view.making &&
+    view.drawn &&
+    sameGround(view.drawn.ground, view.ground) &&
+    sameGrid(view.drawn.grid, grid)
+      ? view.terrain
+      : null
+
+  const groundWeights = createTerrainWeights<TerrainView>(host, drawnFor)
+
+  /** Whether a terrain on this grid with the layers asked for is already being made. */
+  const beingMade = (view: TerrainView, grid: EngineTerrainGrid): boolean =>
+    !!view.making && sameGrid(view.making.grid, grid) && sameGround(view.making.ground, view.ground)
 
   const build = (
     view: TerrainView,
@@ -272,12 +343,12 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
     writeTint(view, layer, samples, [wholeRect(samples)])
     // Being made on this grid: written, placed and ranged as `held` says once it lands — a
     // rebuild brings a reader of its own, which the landing reads whole (`.catch`, if refused).
-    if (view.makingGrid && sameGrid(view.makingGrid, grid)) return
-    const all = heightsOver(grid, wholeRect(samples), held.read, extent.elevation)
+    if (beingMade(view, grid)) return
+    const all = wholeHeights(grid, held)
     // What a ray marches within is `held`'s, whatever terrain is drawn.
     view.range = all.range
     // Drawn on this grid, nothing else asked for: its heights written in place.
-    const terrain = settledOn(view, grid)
+    const terrain = drawnFor(view, grid)
     if (terrain) {
       terrain.writeHeights(all.region, all.heights)
       place(terrain, extent, grid)
@@ -287,46 +358,89 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
     }
     // Another grid: made beside the one drawn, which goes once this one is in.
     const serial = ++view.serial
-    view.makingGrid = grid
-    view.making = engine.terrain
+    const ground = view.ground
+    const promise = engine.terrain
       .create(host.world, {
         components: grid.components,
         grain: grid.grain,
         quad: grid.quad,
         heights: all.heights,
         material,
+        layers: ground.layers,
         collision: !host.editor,
       })
-      .then(made => {
-        // Another asked for since, or the view dropped (which bumps it): let go.
-        if (serial !== view.serial) return made.dispose()
-        try {
-          land(view, made, grid, held.read)
-        } catch (error) {
-          // Already in the world's scene: let go, not left drawn at its root.
-          made.dispose()
-          throw error
-        }
-        host.onChange()
-      })
-      .catch(error => {
-        if (serial !== view.serial) return
-        // Nothing lands to range what a ray marches within: `held` as it stands, read whole.
-        const now = view.held
-        if (now) {
-          const whole = wholeRect(now.samples)
-          view.range = heightsOver(grid, whole, now.read, now.extent.elevation).range
-        }
-        const said = `terrain ${layer.name}: ${messageOf(error)}`
-        if (said !== view.refused) host.warn(said)
-        view.refused = said
-      })
-      .finally(() => {
-        if (serial === view.serial) {
+      .then(
+        made => {
+          // Another asked for since, or the view dropped (which bumps it): let go.
+          if (serial !== view.serial) return made.dispose()
+          // In, no longer being made: its weights are written at landing, which a make refuses.
           view.making = null
-          view.makingGrid = null
-        }
-      })
+          // Landed with the layers kept after a refusal: the refusal stands. With any others, it
+          // is over and the layers asked for are asked again.
+          if (ground.key !== view.refusedGround && ground.key !== view.drawn?.ground.key)
+            view.refusedGround = null
+          try {
+            land(view, made, grid, ground, held.read)
+          } catch (error) {
+            // Already in the world's scene: let go, not left drawn at its root. The layers are not
+            // to blame: the next apply asks again.
+            made.dispose()
+            fail(view, layer, grid, error)
+            return
+          }
+          host.onChange()
+        },
+        // Only the engine's refusal of the terrain itself says anything about its layers.
+        error => {
+          if (serial !== view.serial) return
+          view.making = null
+          fail(view, layer, grid, error, ground)
+        },
+      )
+    view.making = { promise, grid, ground }
+  }
+
+  /**
+   * A terrain that could not be made or put in: said once. What is drawn stays the terrain strokes
+   * are written into, whatever was asked for, and shows the dabs and undos made meanwhile. The
+   * engine's refusal (`refused`, the layers it was asked for) blames them only when the drawn grid
+   * is the one asked for.
+   */
+  const fail = (
+    view: TerrainView,
+    layer: ReliefLayer,
+    grid: EngineTerrainGrid,
+    error: unknown,
+    refused?: EngineGround,
+  ) => {
+    // Nothing lands to range what a ray marches within: `held` as it stands, read whole.
+    if (view.held) view.range = wholeHeights(grid, view.held).range
+    if (view.drawn) {
+      if (refused && sameGrid(view.drawn.grid, grid)) view.refusedGround = refused.key
+      view.ground = view.drawn.ground
+      rewriteHeights(view)
+      groundWeights.syncSafely(view)
+    }
+    const said = `terrain ${layer.name}: ${messageOf(error)}`
+    if (said !== view.refused) host.warn(said)
+    view.refused = said
+  }
+
+  /** The heights of `held` over the whole of `grid`, in metres, with the range they span. */
+  const wholeHeights = (grid: EngineTerrainGrid, held: Held) =>
+    heightsOver(grid, wholeRect(held.samples), held.read, held.extent.elevation)
+
+  /** The heights of `held` written whole into the drawn terrain, when it lies on the same grid. */
+  const rewriteHeights = (view: TerrainView) => {
+    const { held, terrain, drawn } = view
+    if (!held || !terrain || !drawn || !sameGrid(drawn.grid, gridOf(held))) return
+    try {
+      const all = wholeHeights(drawn.grid, held)
+      terrain.writeHeights(all.region, all.heights)
+      view.range = all.range
+    } catch (error) {
+      host.warn(`terrain ${view.holder.name}: heights not drawn (${String(error)})`)
+    }
   }
 
   /**
@@ -372,25 +486,45 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
     view: TerrainView,
     made: Terrain,
     grid: EngineTerrainGrid,
+    ground: EngineGround,
     madeFrom: ReliefRead,
   ) => {
     const now = view.held
     if (!now) return made.dispose()
     for (const { region, holes } of paddingHoles(grid)) made.writeHoles(region, holes)
     // Stretched as `held` lies now: a grid alike in quads may have changed its stretch meanwhile.
-    place(made, now.extent, engineGrid(now.samples, now.extent, now.grain))
+    const placed = engineGrid(now.samples, now.extent, now.grain)
+    place(made, now.extent, placed)
     if (view.look) made.material = view.look.material
     if (now.read !== madeFrom) {
-      const fresh = heightsOver(grid, wholeRect(now.samples), now.read, now.extent.elevation)
+      const fresh = wholeHeights(grid, now)
       made.writeHeights(fresh.region, fresh.heights)
       view.range = fresh.range
     }
-    letGo(view.terrain)
+    // The old one goes only once the new one is in and recorded: a throw before leaves the view
+    // on a terrain still alive.
+    const old = view.terrain
     made.name = view.holder.name
     view.holder.add(made)
     view.terrain = made
-    view.drawnGrid = grid
+    view.drawn = { grid: placed, ground }
     view.refused = null
+    // Its own failure leaves the new one drawn, said.
+    try {
+      letGo(old)
+    } catch (error) {
+      host.warn(`terrain ${view.holder.name}: the old terrain was not let go (${String(error)})`)
+    }
+    // Swapped in: it is never let go from here on, whatever goes wrong below.
+    try {
+      view.look?.attach(made, ground.key)
+      view.pending?.attach(made, ground.key)
+    } catch (error) {
+      host.warn(`terrain ${view.holder.name}: look not attached (${String(error)})`)
+    }
+    // Its weights are its own, written whole: the first layer alone, or the picture's.
+    view.weights = undefined
+    groundWeights.syncSafely(view)
   }
 
   const patch = (
@@ -402,7 +536,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
   ) => {
     const { samples, extent, read: after } = held
     // A terrain asked for writes `held` whole once it lands: nothing to write meanwhile.
-    const terrain = settledOn(view, grid)
+    const terrain = drawnFor(view, grid)
     let moved = false
     // Moved: placed again, nothing read or written.
     if (terrain && !sameOrigin(before.extent, extent)) {
@@ -488,18 +622,23 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
   return {
     sync,
     /** Every enabled terrain made: what the play mode waits for before it walks on them. */
-    async ready(layers: readonly WorldLayer[]): Promise<void> {
+    async ready(layers: readonly WorldLayer[], infos: readonly LayerInfo[]): Promise<void> {
       const paths = enabledTerrains(layers).map(layer => layer.heightmap.assetId)
       await Promise.allSettled(paths.map(path => host.files.loadHeightmap(path)))
-      sync(layers)
+      sync(layers, infos)
       // A terrain asked for again while one was awaited is awaited in its turn.
       for (;;) {
-        const making = [...views.values()].flatMap(view => (view.making ? [view.making] : []))
+        const making = [...views.values()].flatMap(view =>
+          view.making ? [view.making.promise] : [],
+        )
         if (making.length === 0) break
         await Promise.allSettled(making)
       }
       await Promise.all(
-        [...views.values()].flatMap(view => (view.terrain ? [built(view.terrain)] : [])),
+        [...views.values()].flatMap(view => [
+          ...(view.terrain ? [built(view.terrain)] : []),
+          ...(view.weightsLoading ? [view.weightsLoading.until] : []),
+        ]),
       )
     },
     /** The nearest terrain the ray meets, from the samples (`reliefRay.ts`). */
@@ -537,22 +676,41 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
         const reads = applied?.groundMaterials.some(ground => ground.albedo.assetId === path)
         if (!applied || !view.look || !reads) continue
         view.pending?.dispose()
-        const next: TerrainMaterial = lookOf(view, applied, () => {
-          if (view.pending !== next || !view.applied) return
-          // Placed as the terrain stands now, which it may have moved since it was asked for.
-          next.place(view.applied, view.tint)
-          view.pending = null
-          view.look = wear(view, next)
-          host.onChange()
-        })
+        const next: TerrainMaterial = lookOf(
+          view,
+          applied,
+          () => {
+            if (view.pending !== next || !view.applied) return
+            // Placed as the terrain stands now, which it may have moved since it was asked for.
+            next.place(view.applied, view.tint)
+            view.pending = null
+            view.look = wear(view, next)
+            host.onChange()
+          },
+          () => {
+            // Let go: the look worn stays.
+            if (view.pending !== next) return
+            view.pending = null
+            next.dispose()
+          },
+        )
         view.pending = next
+        // The drawn terrain's layers are what the new look blends.
+        if (view.terrain && view.drawn) next.attach(view.terrain, view.drawn.ground.key)
       }
     },
-    /** Live ground weights, written by the paint brush before the stroke is saved. */
-    paintGround(terrainId: string, paint: GroundPaint): boolean {
-      const done = views.get(terrainId)?.look?.paint(paint) ?? false
-      if (done) host.onChange()
-      return done
+    /**
+     * Live ground weights, written by the paint brush before the stroke is saved: over `pixels`,
+     * the ones its dabs reach, or where the picture differs from the last written when none.
+     */
+    paintGround(terrainId: string, paint: GroundPaint, pixels?: PixelRect): boolean {
+      const view = views.get(terrainId)
+      return view ? groundWeights.paint(view, paint, pixels) : false
+    },
+    /** A stroke that could not be saved: the terrain draws the document's picture again. */
+    releaseGround(terrainId: string): void {
+      const view = views.get(terrainId)
+      if (view) groundWeights.release(view)
     },
     dispose() {
       for (const [id, view] of [...views]) drop(id, view)
@@ -566,6 +724,10 @@ function place(terrain: Terrain, extent: ReliefExtent, grid: EngineTerrainGrid):
   terrain.position.set(extent.origin.x, 0, extent.origin.z)
   terrain.scale.set(grid.scaleX, 1, grid.scaleZ)
 }
+
+/** Whether two sets of engine layers are made alike. */
+const sameGround = (one: EngineGround | null, other: EngineGround | null): boolean =>
+  !!one && !!other && one.key === other.key
 
 function sameGrid(one: EngineTerrainGrid, other: EngineTerrainGrid): boolean {
   return (
@@ -626,15 +788,6 @@ const offset = (rect: SampleRect, by: { minX: number; minZ: number }): SampleRec
 
 const byte = (value: number) => Math.round(clamp(value, 0, 1) * 255)
 
-function unionOf(one: SampleRect, other: SampleRect): SampleRect {
-  return {
-    minX: Math.min(one.minX, other.minX),
-    maxX: Math.max(one.maxX, other.maxX),
-    minZ: Math.min(one.minZ, other.minZ),
-    maxZ: Math.max(one.maxZ, other.maxZ),
-  }
-}
-
 /**
  * Per chunk, chunk-local, the samples whose deltas moved between two edit lists: `heights`, sculpt
  * or painted mask — the combined height can move nowhere else (a slope mask aside, one sample
@@ -677,7 +830,7 @@ function movedSamples(
       if (!rect) continue
       for (const moved of into) {
         const own = moved.get(key)
-        moved.set(key, own ? unionOf(own, rect) : rect)
+        moved.set(key, joinPixelRects(own ?? null, rect))
       }
     }
   }

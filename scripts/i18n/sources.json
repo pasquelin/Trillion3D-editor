@@ -1,5 +1,18 @@
 {
- "pending": {},
+ "pending": {
+  "all": [
+   "world.layerBlend",
+   "world.layerBlendHint",
+   "world.layerBlend_weight",
+   "world.layerBlend_height",
+   "world.layerBlend_alpha",
+   "world.layerFriction",
+   "world.layerFrictionHint",
+   "world.layerRestitution",
+   "world.layerRestitutionHint",
+   "world.needPhysicalMaterial"
+  ]
+ },
  "stale": {},
  "sources": {
   "actions": {
@@ -15384,6 +15397,15 @@
    "layerHardnessHint": "a447c6",
    "layerMinimumWeight": "be3600",
    "layerMinimumWeightHint": "8f2bd4",
+   "layerBlend": "ee2904",
+   "layerBlendHint": "0f8aa4",
+   "layerBlend_weight": "cb2e83",
+   "layerBlend_height": "6ea56f",
+   "layerBlend_alpha": "67513f",
+   "layerFriction": "4f1c8a",
+   "layerFrictionHint": "1f1be4",
+   "layerRestitution": "31981b",
+   "layerRestitutionHint": "2d8c01",
    "erosionUseLayerHardness": "bf8788",
    "erosionUseLayerHardnessHint": "9779b5",
    "detailSmooth": "db058f",
@@ -15432,6 +15454,7 @@
    "needGroundUnder": "cbfbfb",
    "needGroundPaint": "158dac",
    "needErosionHardness": "596a21",
+   "needPhysicalMaterial": "791023",
    "needPaintLayer": "66e0a3",
    "needLayer": "8ed15f",
    "paintLayersFull": "03c56d",

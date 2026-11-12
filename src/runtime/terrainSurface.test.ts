@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Engine } from '@/engine/loadEngine'
+import { NO_INFOS, type LayerInfo } from '@/model/landscape'
 import type { ReliefLayer } from '@/model/world'
 import { packDeltas } from '@/shared/domain/relief'
 import type { AssetSource } from './build'
@@ -19,6 +20,9 @@ type FakeTerrain = {
   at: number[]
   stretch: number[]
   writes: number
+  /** The layers it was made with, and the weights written into them. */
+  layers: { name: string; blend?: string; physicalMaterial?: { name: string } }[]
+  weightWrites: { layer: number; region: Region; weights: Float32Array }[]
   /** Tells its listeners a component was loaded or let go. */
   tell(): void
 }
@@ -27,7 +31,18 @@ type FakeTerrain = {
  * What the fake engine was handed — its tint pictures' bytes —, whether a make or a graph
  * should fail, and the level its components report.
  */
-type Seen = { tints: Uint8Array[]; refuse: boolean; levels: number; refuseGraph?: boolean }
+type Seen = {
+  tints: Uint8Array[]
+  refuse: boolean
+  levels: number
+  refuseGraph?: boolean
+  /** How many terrains the engine was asked for. */
+  asked?: number
+  /** Holds every make until it settles. */
+  hold?: Promise<void>
+  /** Makes the terrain fail to be put in place, after it was made. */
+  failPlace?: boolean
+}
 
 /** The engine members a terrain reaches, its terrains made when `land` says so. */
 function fakeEngine(
@@ -65,14 +80,22 @@ function fakeEngine(
     terrain: {
       async create(
         _world: unknown,
-        options: { components: [number, number]; grain: number; heights: Float32Array },
+        options: {
+          components: [number, number]
+          grain: number
+          heights: Float32Array
+          layers?: FakeTerrain['layers']
+        },
       ) {
         await land
+        await seen.hold
+        if (seen.asked !== undefined) seen.asked++
         if (seen.refuse) throw new Error('INVALID_TERRAIN')
         const samplesX = options.components[0] * options.grain + 1
         const heard: (() => void)[] = []
         const holes: Region[] = []
         const material: unknown = null
+        const weightWrites: FakeTerrain['weightWrites'] = []
         const terrain = {
           samplesX,
           heights: Float32Array.from(options.heights),
@@ -82,6 +105,12 @@ function fakeEngine(
           at: [NaN, NaN],
           stretch: [NaN, NaN],
           writes: 0,
+          layers: options.layers ?? [],
+          weightWrites,
+          blendLayers: () => ({}),
+          writeWeights(layer: number, region: Region, weights: Float32Array) {
+            terrain.weightWrites.push({ layer, region, weights })
+          },
           name: '',
           position: {
             set(x: number, _y: number, z: number) {
@@ -90,6 +119,7 @@ function fakeEngine(
           },
           scale: {
             set(x: number, _y: number, z: number) {
+              if (seen.failPlace) throw new Error('PLACE_FAILED')
               terrain.stretch = [x, z]
             },
           },
@@ -173,13 +203,14 @@ function surfaceOver(
   assets: AssetSource = {} as AssetSource,
   editor = false,
   warn: (text: string) => void = () => {},
+  terrainFiles: TerrainFiles = files,
 ) {
   // as: a fake group stands for the engine node the terrains hang under
   return createTerrainSurface(engine.object.group() as never, {
     engine,
     world: { invalidate() {} } as never, // as: the fake engine makes its terrains without a world
     assets,
-    files,
+    files: terrainFiles,
     editor,
     accent: '#000000',
     onChange() {},
@@ -196,12 +227,12 @@ describe('a terrain on the engine’s', () => {
   it('holds after a stroke the heights a terrain made afresh holds, padding included', async () => {
     const patched: FakeTerrain[] = []
     const surface = surfaceOver(fakeEngine(patched))
-    surface.sync([terrainWith(() => 0)])
+    surface.sync([terrainWith(() => 0)], NO_INFOS)
     await settle()
-    surface.sync([terrainWith(hill)])
+    surface.sync([terrainWith(hill)], NO_INFOS)
 
     const built: FakeTerrain[] = []
-    surfaceOver(fakeEngine(built)).sync([terrainWith(hill)])
+    surfaceOver(fakeEngine(built)).sync([terrainWith(hill)], NO_INFOS)
     await settle()
 
     expect(patched).toHaveLength(1)
@@ -214,14 +245,14 @@ describe('a terrain on the engine’s', () => {
     let landed = () => {}
     const made: FakeTerrain[] = []
     const surface = surfaceOver(fakeEngine(made, new Promise(resolve => (landed = resolve))))
-    surface.sync([terrainWith(() => 0)])
-    surface.sync([terrainWith(hill)])
+    surface.sync([terrainWith(() => 0)], NO_INFOS)
+    surface.sync([terrainWith(hill)], NO_INFOS)
     landed()
     await settle()
 
     const built: FakeTerrain[] = []
     const afresh = surfaceOver(fakeEngine(built))
-    afresh.sync([terrainWith(hill)])
+    afresh.sync([terrainWith(hill)], NO_INFOS)
     await settle()
     expect([...(made[0]?.heights ?? [])]).toEqual([...(built[0]?.heights ?? [])])
     // A ray marches within the heights the stroke reached.
@@ -232,8 +263,8 @@ describe('a terrain on the engine’s', () => {
     let landed = () => {}
     const made: FakeTerrain[] = []
     const surface = surfaceOver(fakeEngine(made, new Promise(resolve => (landed = resolve))))
-    surface.sync([terrainWith(() => 0)])
-    surface.sync([])
+    surface.sync([terrainWith(() => 0)], NO_INFOS)
+    surface.sync([], NO_INFOS)
     landed()
     await settle()
     expect(made.map(one => one.disposed)).toEqual([true])
@@ -245,11 +276,11 @@ describe('a terrain the engine is slow or refuses to make', () => {
     const made: FakeTerrain[] = []
     const seen: Seen = { tints: [], refuse: true, levels: 0 }
     const surface = surfaceOver(fakeEngine(made, Promise.resolve(), seen))
-    surface.sync([terrainWith(() => 0)])
+    surface.sync([terrainWith(() => 0)], NO_INFOS)
     await settle()
     expect(made).toHaveLength(0)
     seen.refuse = false
-    surface.sync([terrainWith(hill)])
+    surface.sync([terrainWith(hill)], NO_INFOS)
     await settle()
     expect(made).toHaveLength(1)
   })
@@ -263,9 +294,9 @@ describe('a terrain the engine is slow or refuses to make', () => {
       false,
       text => warned.push(text),
     )
-    surface.sync([terrainWith(() => 0)])
+    surface.sync([terrainWith(() => 0)], NO_INFOS)
     await settle()
-    surface.sync([terrainWith(hill)])
+    surface.sync([terrainWith(hill)], NO_INFOS)
     await settle()
     expect(warned).toEqual(['terrain Hills: INVALID_TERRAIN'])
   })
@@ -274,15 +305,15 @@ describe('a terrain the engine is slow or refuses to make', () => {
     const made: FakeTerrain[] = []
     const seen: Seen = { tints: [], refuse: false, levels: 0 }
     const surface = surfaceOver(fakeEngine(made, Promise.resolve(), seen))
-    surface.sync([terrainWith(() => 0)])
+    surface.sync([terrainWith(() => 0)], NO_INFOS)
     await settle()
     const drawn = [...(made[0]?.heights ?? [])]
     seen.refuse = true
     const wider = { size: { x: 64, z: 64 } }
-    surface.sync([{ ...terrainWith(() => 0), ...wider }])
+    surface.sync([{ ...terrainWith(() => 0), ...wider }], NO_INFOS)
     await settle()
     seen.refuse = false
-    surface.sync([{ ...terrainWith(hill), ...wider }])
+    surface.sync([{ ...terrainWith(hill), ...wider }], NO_INFOS)
     await settle()
     expect([...(made[0]?.heights ?? [])]).toEqual(drawn)
     expect(made).toHaveLength(2)
@@ -299,10 +330,10 @@ describe('a terrain the engine is slow or refuses to make', () => {
       return create(world, options)
     }
     const surface = surfaceOver(engine)
-    surface.sync([terrainWith(() => 0)])
+    surface.sync([terrainWith(() => 0)], NO_INFOS)
     await settle()
     gate.wait = new Promise(resolve => (landed = resolve))
-    surface.sync([{ ...terrainWith(() => 0), size: { x: 64, z: 64 } }])
+    surface.sync([{ ...terrainWith(() => 0), size: { x: 64, z: 64 } }], NO_INFOS)
     await settle()
     expect(made.map(one => one.disposed)).toEqual([false])
     landed()
@@ -315,7 +346,7 @@ describe('a terrain the engine is slow or refuses to make', () => {
     const seen: Seen = { tints: [], refuse: false, levels: -1 }
     const surface = surfaceOver(fakeEngine(made, Promise.resolve(), seen))
     let started = false
-    const ready = surface.ready([terrainWith(() => 0)]).then(() => (started = true))
+    const ready = surface.ready([terrainWith(() => 0)], NO_INFOS).then(() => (started = true))
     await settle()
     expect(started).toBe(false)
     seen.levels = 0
@@ -330,10 +361,10 @@ describe('a terrain moved, stretched or let go', () => {
     const made: FakeTerrain[] = []
     const surface = surfaceOver(fakeEngine(made))
     const layer = terrainWith(() => 0)
-    surface.sync([layer])
+    surface.sync([layer], NO_INFOS)
     await settle()
     const writes = made[0]?.writes
-    surface.sync([{ ...layer, origin: { x: 5, z: -3 } }])
+    surface.sync([{ ...layer, origin: { x: 5, z: -3 } }], NO_INFOS)
     await settle()
     expect(made).toHaveLength(1)
     expect(made[0]?.writes).toBe(writes)
@@ -345,9 +376,9 @@ describe('a terrain moved, stretched or let go', () => {
     const made: FakeTerrain[] = []
     const surface = surfaceOver(fakeEngine(made, new Promise<void>(go => (landed = go))))
     const layer = terrainWith(() => 0)
-    surface.sync([layer])
+    surface.sync([layer], NO_INFOS)
     // Twice as wide, its quad alike: the same grid, stretched along x.
-    surface.sync([{ ...layer, size: { x: layer.size.x * 2, z: layer.size.z } }])
+    surface.sync([{ ...layer, size: { x: layer.size.x * 2, z: layer.size.z } }], NO_INFOS)
     landed()
     await settle()
     expect(made).toHaveLength(1)
@@ -359,10 +390,10 @@ describe('a terrain moved, stretched or let go', () => {
     const seen: Seen = { tints: [], refuse: false, levels: -1 }
     const surface = surfaceOver(fakeEngine(made, Promise.resolve(), seen))
     let started = false
-    const ready = surface.ready([terrainWith(() => 0)]).then(() => (started = true))
+    const ready = surface.ready([terrainWith(() => 0)], NO_INFOS).then(() => (started = true))
     await settle()
     expect(started).toBe(false)
-    surface.sync([])
+    surface.sync([], NO_INFOS)
     await ready
     expect(started).toBe(true)
   })
@@ -378,7 +409,7 @@ describe('a terrain’s painted-mask tint', () => {
       true,
       text => warned.push(text),
     )
-    expect(() => surface.sync([terrainWith(() => 0)])).not.toThrow()
+    expect(() => surface.sync([terrainWith(() => 0)], NO_INFOS)).not.toThrow()
     expect(warned).toHaveLength(1)
   })
 
@@ -390,10 +421,13 @@ describe('a terrain’s painted-mask tint', () => {
     const [edit] = painted.edits
     const weights = terrainWith(sx => (sx < 20 ? 1 : 0)).edits[0]?.sculpt
     if (!edit || !weights) throw new Error('no edit')
-    surface.sync([{ ...painted, edits: [{ ...edit, mask: { kind: 'painted', weights } }] }])
+    surface.sync(
+      [{ ...painted, edits: [{ ...edit, mask: { kind: 'painted', weights } }] }],
+      NO_INFOS,
+    )
     const pixels = seen.tints[0] ?? new Uint8Array()
     expect(pixels.some(byte => byte < 255)).toBe(true)
-    surface.sync([{ ...painted, edits: [edit] }])
+    surface.sync([{ ...painted, edits: [edit] }], NO_INFOS)
     expect(pixels.every(byte => byte === 255)).toBe(true)
   })
 })
@@ -419,12 +453,15 @@ describe('a terrain whose ground picture is written', () => {
       read: async () => null,
     })
     const grass = { assetId: 'Images/Grass.png' }
-    surface.sync([
-      {
-        ...terrainWith(() => 0),
-        groundMaterials: [{ albedo: grass, normal: null, channel: 'r' }],
-      },
-    ])
+    surface.sync(
+      [
+        {
+          ...terrainWith(() => 0),
+          groundMaterials: [{ albedo: grass, normal: null, channel: 'r' }],
+        },
+      ],
+      NO_INFOS,
+    )
     await settle()
 
     surface.pictureChanged('Images/Rock.png')
@@ -436,5 +473,329 @@ describe('a terrain whose ground picture is written', () => {
     expect(looks).toHaveLength(2)
     // The terrain wears the look read again.
     expect(made[0]?.material).toBe(looks[1])
+  })
+})
+
+describe('a terrain whose ground is the engine’s layers', () => {
+  /** A 9 × 9 weights picture: red on the left, blue in the middle column, green on the right,
+   *  nothing on the bottom row. */
+  const paint = (() => {
+    const pixels = new Uint8ClampedArray(9 * 9 * 4)
+    for (let z = 0; z < 8; z++)
+      for (let x = 0; x < 9; x++) {
+        const color = x < 4 ? [255, 0, 0, 0] : x === 4 ? [0, 0, 255, 0] : [0, 255, 0, 0]
+        pixels.set(color, (z * 9 + x) * 4)
+      }
+    return { width: 9, height: 9, pixels }
+  })()
+  const grass = { assetId: 'Images/Grass.png' }
+  const rock = { assetId: 'Images/Rock.png' }
+  const ground: ReliefLayer = {
+    ...terrainWith(() => 0),
+    groundMaterials: [
+      { albedo: grass, normal: null, channel: 'r' },
+      { albedo: rock, normal: null, channel: 'g' },
+    ],
+    groundWeights: { assetId: 'Terrain/weights.png' },
+  }
+  const infos: LayerInfo[] = [
+    {
+      terrainId: 't',
+      channel: 'g',
+      physicalMaterial: 'Gravel',
+      hardness: 0,
+      minimumWeight: 0.2,
+      blend: 'height',
+      friction: 0.9,
+      restitution: 0.1,
+    },
+  ]
+  // as: only the url is read
+  const assets = {
+    url: async (path: string) => path,
+    read: async () => null,
+  } as unknown as AssetSource
+  const paintFiles = (held: { current: typeof paint }) =>
+    ({
+      ...files,
+      groundPaint: () => held.current,
+      loadGroundPaint: async () => held.current,
+    }) as unknown as TerrainFiles // as: the reads a ground needs
+  const surfaceOverSeen = (made: FakeTerrain[], seen: Seen) =>
+    surfaceOver(
+      fakeEngine(made, Promise.resolve(), seen),
+      assets,
+      false,
+      undefined,
+      paintFiles({ current: paint }),
+    )
+  const over = (made: FakeTerrain[], editor = false) =>
+    surfaceOver(fakeEngine(made), assets, editor, undefined, paintFiles({ current: paint }))
+
+  it('makes the terrain with a layer a channel, its Layer Info on it', async () => {
+    const made: FakeTerrain[] = []
+    const surface = over(made)
+    surface.sync([ground], infos)
+    await settle()
+    expect(made[0]?.layers).toEqual([
+      { name: 'r', blend: 'weight', minimumWeight: 0 },
+      {
+        name: 'g',
+        blend: 'height',
+        minimumWeight: 0.2,
+        physicalMaterial: { name: 'Gravel', friction: 0.9, restitution: 0.1 },
+      },
+    ])
+  })
+
+  it('writes the weights summed to 1, the first layer where nothing is painted', async () => {
+    const made: FakeTerrain[] = []
+    const surface = over(made)
+    surface.sync([ground], infos)
+    await settle()
+    const [red, green] = made[0]?.weightWrites ?? []
+    // Whole terrain, one write a layer.
+    expect(red?.region).toMatchObject({ x: 0, z: 0, width: 33, depth: 33 })
+    expect(red?.weights[0]).toBe(1)
+    expect(green?.weights[0]).toBe(0)
+    // The bottom row holds nothing: the first layer takes it.
+    expect(red?.weights[33 * 33 - 1]).toBe(1)
+    expect(red?.weights[32 * 33]).toBe(1)
+    // The middle column is blue, no layer here: it holds nothing of red or green either.
+    expect(red?.weights[16]).toBe(1)
+  })
+
+  it('writes a stroke’s rows alone', async () => {
+    const made: FakeTerrain[] = []
+    const surface = over(made)
+    surface.sync([ground], infos)
+    await settle()
+    const before = made[0]?.weightWrites.length ?? 0
+    const stroked = { ...paint, pixels: paint.pixels.slice() }
+    stroked.pixels.set([0, 255, 0, 0], 0)
+    expect(surface.paintGround('t', stroked)).toBe(true)
+    const written = made[0]?.weightWrites.slice(before) ?? []
+    expect(written).toHaveLength(2)
+    // The first pixel only: the samples it reaches, not the whole terrain.
+    expect(written[0]?.region.width).toBeLessThan(33)
+    expect(written[0]?.region.depth).toBeLessThan(33)
+    // The same picture again is nothing to write.
+    expect(surface.paintGround('t', stroked)).toBe(false)
+    // A brush that says which pixels it dabbed is believed, the picture not compared.
+    const dabbed = { ...paint, pixels: paint.pixels.slice() }
+    dabbed.pixels.set([0, 0, 0, 0], 8 * 4)
+    const count = made[0]?.weightWrites.length ?? 0
+    expect(surface.paintGround('t', dabbed, { minX: 8, maxX: 8, minZ: 0, maxZ: 0 })).toBe(true)
+    expect(made[0]?.weightWrites.slice(count)[0]?.region.width).toBeLessThan(33)
+    expect(written[1]?.weights[0]).toBe(1)
+  })
+
+  it('keeps what is shown while the file is read, and follows the live stroke', async () => {
+    const made: FakeTerrain[] = []
+    const held = { current: paint }
+    let landed = () => {}
+    let arrived = false
+    const files = {
+      ...paintFiles(held),
+      groundPaint: () => (arrived ? held.current : undefined),
+      loadGroundPaint: () =>
+        new Promise(resolve => {
+          landed = () => {
+            arrived = true
+            resolve(held.current)
+          }
+        }),
+    } as unknown as TerrainFiles // as: the reads a ground needs
+    const surface = surfaceOver(fakeEngine(made), assets, false, undefined, files)
+    surface.sync([ground], infos)
+    await settle()
+    const first = made[0]?.weightWrites.length ?? 0
+    // Written once, the first layer alone: a later apply writes nothing over it meanwhile.
+    expect(first).toBe(2)
+    surface.sync([{ ...ground, name: 'Again' }], infos)
+    expect(made[0]?.weightWrites.length).toBe(first)
+    landed()
+    await settle()
+    expect(made[0]?.weightWrites.length).toBeGreaterThan(first)
+    // A stroke live: an apply meanwhile follows the live picture, not the saved one.
+    const live = { ...paint, pixels: paint.pixels.slice() }
+    live.pixels.set([0, 255, 0, 0], 0)
+    surface.paintGround('t', live, { minX: 0, maxX: 0, minZ: 0, maxZ: 0 })
+    const count = made[0]?.weightWrites.length ?? 0
+    surface.sync([{ ...ground, name: 'Third' }], infos)
+    expect(made[0]?.weightWrites.length).toBe(count)
+  })
+
+  it('says a weights file that cannot be read once', async () => {
+    const made: FakeTerrain[] = []
+    let reads = 0
+    const files = {
+      ...paintFiles({ current: paint }),
+      groundPaint: () => undefined,
+      loadGroundPaint: async () => {
+        reads++
+        throw new Error('GONE')
+      },
+    } as unknown as TerrainFiles // as: the reads a ground needs
+    const said: string[] = []
+    const surface = surfaceOver(fakeEngine(made), assets, false, said.push.bind(said), files)
+    surface.sync([ground], infos)
+    await settle()
+    surface.sync([{ ...ground, name: 'Again' }], infos)
+    await settle()
+    expect(reads).toBe(1)
+    expect(said.filter(text => text.includes('could not be read'))).toHaveLength(1)
+  })
+
+  it('does not ask again for layers the engine refused, until others are asked', async () => {
+    const made: FakeTerrain[] = []
+    const seen: Seen = { tints: [], refuse: false, levels: 0, asked: 0 }
+    const surface = surfaceOverSeen(made, seen)
+    surface.sync([ground], infos)
+    await settle()
+    const [one] = infos
+    if (!one) throw new Error('no info')
+    seen.refuse = true
+    const alpha: LayerInfo[] = [{ ...one, blend: 'alpha' }]
+    surface.sync([ground], alpha)
+    await settle()
+    const asked = seen.asked ?? 0
+    surface.sync([{ ...ground, name: 'Again' }], alpha)
+    await settle()
+    expect(seen.asked).toBe(asked)
+  })
+
+  it('keeps the latest stroke drawn while the document moves to an earlier save', async () => {
+    const made: FakeTerrain[] = []
+    const surface = over(made)
+    surface.sync([ground], infos)
+    await settle()
+    const first = { ...paint, pixels: paint.pixels.slice() }
+    first.pixels.set([0, 255, 0, 0], 0)
+    const second = { ...paint, pixels: first.pixels.slice() }
+    second.pixels.set([0, 0, 255, 0], 4)
+    surface.paintGround('t', first, { minX: 0, maxX: 0, minZ: 0, maxZ: 0 })
+    surface.paintGround('t', second, { minX: 1, maxX: 1, minZ: 0, maxZ: 0 })
+    const count = made[0]?.weightWrites.length ?? 0
+    // The first stroke’s slow save lands: the document points at its file, not the second’s.
+    surface.sync([{ ...ground, groundWeights: { assetId: 'Terrain/first.png' } }], infos)
+    expect(made[0]?.weightWrites.length).toBe(count)
+  })
+
+  it('draws the document’s picture again, where it differs, once a stroke is released', async () => {
+    const made: FakeTerrain[] = []
+    const surface = over(made)
+    surface.sync([ground], infos)
+    await settle()
+    const stroked = { ...paint, pixels: paint.pixels.slice() }
+    stroked.pixels.set([0, 255, 0, 0], 0)
+    surface.paintGround('t', stroked, { minX: 0, maxX: 0, minZ: 0, maxZ: 0 })
+    const count = made[0]?.weightWrites.length ?? 0
+    surface.releaseGround('t')
+    const written = made[0]?.weightWrites.slice(count) ?? []
+    expect(written).toHaveLength(2)
+    // Only what the stroke changed is written again, not the whole terrain.
+    expect(written[0]?.region).toMatchObject({ x: 0, z: 0 })
+    expect(written[0]?.region.width).toBeLessThan(33)
+    // The document’s first pixel is red again, not the stroke’s green.
+    expect(written[0]?.weights[0]).toBe(1)
+  })
+
+  it('ends on the asked layers when they change back while a remake is in flight', async () => {
+    const made: FakeTerrain[] = []
+    const seen: Seen = { tints: [], refuse: false, levels: 0 }
+    const surface = surfaceOverSeen(made, seen)
+    surface.sync([ground], infos)
+    await settle()
+    const [one] = infos
+    if (!one) throw new Error('no info')
+    let release = () => {}
+    seen.hold = new Promise(resolve => (release = resolve))
+    const alpha: LayerInfo[] = [{ ...one, blend: 'alpha' }]
+    surface.sync([ground], alpha)
+    // An undo of the blend while that remake is in flight.
+    surface.sync([ground], infos)
+    release()
+    await settle()
+    await settle()
+    const last = made[made.length - 1]
+    expect(last?.layers.map(layer => layer.blend)).toEqual(['weight', 'height'])
+    expect(last?.disposed).toBe(false)
+    const stroked = { ...paint, pixels: paint.pixels.slice() }
+    stroked.pixels.set([0, 255, 0, 0], 0)
+    expect(surface.paintGround('t', stroked)).toBe(true)
+  })
+
+  it('asks again at the next change for layers whose terrain failed to land', async () => {
+    const made: FakeTerrain[] = []
+    const seen: Seen = { tints: [], refuse: false, levels: 0, failPlace: true }
+    const said: string[] = []
+    const surface = surfaceOver(
+      fakeEngine(made, Promise.resolve(), seen),
+      assets,
+      false,
+      said.push.bind(said),
+      paintFiles({ current: paint }),
+    )
+    surface.sync([ground], infos)
+    await settle()
+    expect(made[0]?.disposed).toBe(true)
+    expect(said.some(text => text.includes('PLACE_FAILED'))).toBe(true)
+    // Nothing blames the layers: the same ones are made at the next change.
+    seen.failPlace = false
+    surface.sync([{ ...ground, name: 'Again' }], infos)
+    await settle()
+    expect(made).toHaveLength(2)
+    expect(made[1]?.layers).toHaveLength(2)
+  })
+
+  it('keeps writing strokes into the terrain drawn when a remake is refused', async () => {
+    const made: FakeTerrain[] = []
+    const seen: Seen = { tints: [], refuse: false, levels: 0 }
+    const surface = surfaceOverSeen(made, seen)
+    surface.sync([ground], infos)
+    await settle()
+    const [one] = infos
+    if (!one) throw new Error('no info')
+    seen.refuse = true
+    surface.sync([ground], [{ ...one, blend: 'alpha' }])
+    await settle()
+    const count = made[0]?.weightWrites.length ?? 0
+    const stroked = { ...paint, pixels: paint.pixels.slice() }
+    stroked.pixels.set([0, 255, 0, 0], 0)
+    expect(surface.paintGround('t', stroked)).toBe(true)
+    expect(made[0]?.weightWrites.length).toBeGreaterThan(count)
+  })
+
+  it('remakes the terrain for a Layer Info that changes its blend, in the editor too', async () => {
+    const made: FakeTerrain[] = []
+    const surface = over(made, true)
+    surface.sync([ground], infos)
+    await settle()
+    const [one] = infos
+    if (!one) throw new Error('no info')
+    surface.sync([ground], [{ ...one, blend: 'alpha' }])
+    await settle()
+    expect(made).toHaveLength(2)
+    expect(made[1]?.layers.map(layer => layer.blend)).toEqual(['weight', 'alpha'])
+  })
+
+  it('leaves the editor’s terrain alone for what only a body reads, not a game’s', async () => {
+    const [one] = infos
+    if (!one) throw new Error('no info')
+    const slid = [{ ...one, friction: 0.3, minimumWeight: 0.5, hardness: 0.4 }]
+    const cases: [boolean, number][] = [
+      [true, 1],
+      [false, 2],
+    ]
+    for (const [editor, terrains] of cases) {
+      const made: FakeTerrain[] = []
+      const surface = over(made, editor)
+      surface.sync([ground], infos)
+      await settle()
+      surface.sync([ground], slid)
+      await settle()
+      expect(made).toHaveLength(terrains)
+    }
   })
 })

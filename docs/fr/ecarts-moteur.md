@@ -128,23 +128,41 @@ l'éditeur compris ; l'historique est dans git.
   - le niveau de détail et `loadingRange` comptent en unités du terrain, sans l'échelle de son
     nœud : un terrain aux échantillons non carrés s'étire sur un axe ;
   - un composant qui contient le contour d'un trou garde son niveau le plus fin, de très loin ;
-  - `surfaceAt` rend encore le dernier quad un quad au-delà du bord lointain, au lieu de rien ;
+  - `surfaceAt` rend encore le dernier quad un quad au-delà du bord lointain, au lieu de rien
+    (gardé côté éditeur) ;
   - un rayon touche le maillage interne d'un composant, jamais le terrain ni son quad ;
   - le terrain est de la géométrie dynamique : ni champ de distance ni triangles tracés, donc pas
     d'éclairage indirect (non vu à l'écran) ;
   - il veut exactement `composants · grain + 1` échantillons de côté, un seul grain pour x et z
     (`terrain.ts`, `grid.ts`) : un terrain d'une autre taille se complète en trous ;
   - rien ne dit quand tous ses composants sont construits, collision comprise : ils le sont au fil
-    des images (`builds.ts`).
+    des images (`builds.ts`) ;
+  - `blendLayers` n'existe que sur un terrain déjà fait (`terrain.blendLayers`) : le graphe du sol
+    ne se construit qu'une fois un terrain là ;
+  - les couches d'un terrain (nombre, mélange, matière physique, poids minimal) se fixent à la
+    création, sans réglage après coup : un changement refait le terrain ;
+  - le mélange par poids ne normalise pas : l'éditeur écrit lui-même des poids de somme 1 ;
+  - le mélange « hauteur » n'a pas de hauteur par couche dans les données du document : il n'agit
+    que comme renormalisation ;
+  - `surfaceAt` ne dit pas le poids de la couche, seulement laquelle domine.
 - **En attendant** : `src/runtime/terrainGrid.ts` prend pour `quad` le plus court des deux pas et
   étire l'autre ; il choisit un grain qui divise les côtés du terrain, et ne complète en trous
   qu'en dernier recours ; le pinceau garde le rayon de l'éditeur sur ses propres hauteurs
-  (`reliefRay.ts`) ; la matière d'un point vient encore de l'éditeur (`groundLayers.ts`) ; le jeu
-  attend que chaque composant ait un niveau (`levelOf`, `onStreaming`), 20 s au plus.
+  (`reliefRay.ts`) ; le sol est les couches du moteur (`engineGround`, `groundWeightReader`) : les
+  poids sont écrits par région (un coup de pinceau n'écrit que ses lignes, `changedWeightsRect`), le
+  graphe est celui de `terrain.blendLayers` ; l'éditeur ne dessine qu'avec le mélange et les noms
+  des couches, et ne refait le terrain que pour eux (une matière physique ou un poids minimal ne
+  dessine rien) ; le jeu les passe aussi, et un changement le refait ; `game.surfaceAt` et l'action
+  `terrain.surfaceAt` répondent du document seul (le terrain le plus haut au point, la couche
+  dominante selon la règle du moteur, `dominantLayer`) : le document ne porte aucun trou, seuls
+  ceux du remplissage (`paddingHoles`) passent par `writeHoles` ; le jeu attend que chaque composant
+  ait un niveau (`levelOf`, `onStreaming`), 20 s au plus.
 - **À ajouter au moteur** : le niveau de détail et la distance à l'échelle du nœud ; `surfaceAt`
   borné au terrain ; un impact qui nomme le terrain et son quad ; l'éclairage indirect du terrain ;
   un nombre d'échantillons quelconque, le bord laissé hors du terrain par le moteur ; une promesse
-  « construit » (tous les composants chargés, collision comprise).
+  « construit » (tous les composants chargés, collision comprise) ; des couches réglables après la
+  création et un `blendLayers` sans terrain ; le poids de la couche dans la réponse de `surfaceAt` ;
+  une hauteur par couche pour le mélange « hauteur ».
   En file sur la branche `1286-editor-gaps`.
 - **Statut** : en cours.
 

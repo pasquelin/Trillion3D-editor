@@ -52,6 +52,8 @@ type Stroke = {
   /** Lays dabs at `share` of the strength: less for the idle ones. */
   run: (dabs: readonly XZ[], share: number) => Promise<unknown>
   end?: () => Promise<unknown>
+  /** Drops the stroke without its end: the brush goes while the pointer is down. */
+  cancel?: () => void
   queue: StrokeQueue
   /** Whether the pointer moved since the last idle tick, and that tick's timer. */
   moved?: boolean
@@ -214,6 +216,8 @@ export function createTerrainView(
           (await ground).dab({ channel, dabs, erase, ...shape(share) }),
         ),
         end: async () => (await ground).end(),
+        // A session that never started has nothing to drop.
+        cancel: () => void ground.then(session => session.abandon()).catch(() => undefined),
       }
     }
     if (target.kind !== 'relief' || target.id !== hit.terrainId) return null
@@ -409,6 +413,9 @@ export function createTerrainView(
       layers.terrain.pictureChanged(path)
     },
     dispose() {
+      // A stroke the pointer still holds never reaches its end.
+      if (stroke?.idle) window.clearInterval(stroke.idle)
+      stroke?.cancel?.()
       window.removeEventListener('keydown', key, { capture: true })
       window.removeEventListener('pointerdown', press, { capture: true })
       canvas.removeEventListener('pointermove', move)
