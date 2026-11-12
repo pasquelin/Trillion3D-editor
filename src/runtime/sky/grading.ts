@@ -19,7 +19,7 @@ import type { LinearPanorama, PanoramaImage } from './panorama'
  * the CPU: exposure, then temperature and tint, then contrast around the pivot, then saturation,
  * all in linear light. A description applied on the way to the screen: the file is never rewritten.
  *
- * Rotation is not a pixel rewrite here: a dome turns, a flat view and an export read further along
+ * Rotation is not a pixel rewrite here: a backdrop turns, a flat view and an export read further along
  * the row (`turnOf`).
  */
 

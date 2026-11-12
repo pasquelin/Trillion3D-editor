@@ -14,7 +14,7 @@ export type SkyDress = {
   source: string | null
   adjustments: AdjustmentStack
   sun: SunSettings | null
-  /** Multiplies what the dome shows and what the sky light gives. */
+  /** Multiplies what the backdrop shows and what the sky light gives. */
   intensity: number
   showBackground: boolean
 }

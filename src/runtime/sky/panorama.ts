@@ -5,8 +5,8 @@ import { clamp } from '@shared/numeric'
  * One equirectangular picture of every direction, in memory, and how a direction lands on it.
  *
  * The mapping is AI Desktop Studio's: three.js's `equirectUv`, copied rather than approximated, so
- * a sky keeps the same rotation from one app to the other. `u` is `atan2(z, x) / 2π + 0.5`, half a
- * turn from the engine's own sphere (`DOME_BASE_TURN`, `skyDome.ts`, makes up for it).
+ * a sky keeps the same rotation from one app to the other. `u` is `atan2(z, x) / 2π + 0.5`, a
+ * quarter of a turn from the engine's backdrop (`BASE_TURN`, `skyBackdrop.ts`, makes up for it).
  */
 export type PanoramaImage = {
   width: number

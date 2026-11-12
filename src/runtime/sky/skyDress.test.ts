@@ -139,7 +139,7 @@ describe('the sky module beside a panorama', () => {
     })
   })
 
-  it('turns the cube opposite to the dome, as the sky’s viewer does', () => {
+  it('turns the cube opposite to the backdrop, as the sky’s viewer does', () => {
     expect(skyLitBy(true, { ...lit, rotationY: Math.PI / 2 })).toMatchObject({
       skyLight: { sourceCubemapAngle: expect.closeTo(-90) },
     })

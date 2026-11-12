@@ -90,16 +90,23 @@ l'éditeur compris ; l'historique est dans git.
 
 ## Des angles sans unité publiée
 
-- **Constat** : le moteur publie l'unité de chaque nombre, sauf de quelques-uns comptés en radians
-  dont seule la phrase le dit : le centre des cônes d'une articulation de ragdoll (`planeCentre`,
-  `normalCentre`) et sa marge souple (`soft.margin`), `ragdoll.damping.tumbleAbove`, les réglages
-  de `ragdoll.tuning` en radians ou en radians par seconde, et la rotation de
+- **Constat** : le moteur publie l'unité de chaque nombre, sauf de la rotation de
   `sky.clouds.placement`, quatrième nombre d'une liste. La sensibilité du regard (`lookSpeed`, en
   radians par pixel) n'en a pas par choix : le moteur ne publie aucune unité par pixel.
-- **En attendant** : ces champs s'affichent en radians, leur libellé le dit (« rad »), à côté des
+- **En attendant** : cette rotation s'affiche en radians, son libellé le dit (« rad »), à côté des
   angles en degrés (`shownField`, `src/features/settings/schemaControl.ts`).
-- **À ajouter au moteur** : leur `unit` (`withUnits` de `ragdollSchema.ts`) ; l'unité de chaque
-  nombre d'une liste.
+- **À ajouter au moteur** : l'unité de chaque nombre d'une liste.
+- **Statut** : en cours.
+
+## Le sens des réglages d'un ragdoll
+
+- **Constat** : `RAGDOLL_SCHEMA` publie pour chaque réglage de `tuning` son unité et ses bornes,
+  mais pas ce qu'il fait : sa phrase dit seulement « values fitting X to the body ». Le sens est
+  dans les commentaires de `ragdollTuning.ts`, qu'un agent qui lit `engine.schema` ne voit pas.
+- **En attendant** : les bulles de l'éditeur (`engineFields.ragdoll.tuning`) sont écrites d'après
+  ces commentaires.
+- **À ajouter au moteur** : la phrase de chaque réglage de `tuning` dans le schéma publié, celle de
+  son commentaire.
 - **Statut** : ouvert.
 
 ## Le pion : avion, bateau, sous-marin et fusée
@@ -268,34 +275,18 @@ l'éditeur compris ; l'historique est dans git.
 - **À ajouter au moteur** : exporter `ATMOSPHERE_DEFAULTS`, à côté des autres tables du ciel.
 - **Statut** : ouvert.
 
-## Image de fond et ciel généré
-
-- **Constat** : une image ou une vidéo de fond est une grande sphère vue de l'intérieur : ce qui est
-  plus loin qu'elle est caché, alors qu'un fond n'a pas de distance.
-- **En attendant** : `src/runtime/sky/skyDome.ts` lui donne un rayon entre le plan lointain et ce
-  qu'il entoure.
-- **À ajouter au moteur** : un vrai fond à l'infini.
-- **Statut** : en cours.
-
-## Une image de ciel à côté du module
-
-- **Constat** : la première image d'un dôme d'image (`material.meshBasic({ sky: true })`) tarde
-  parfois plus de 3 s.
-- **À ajouter au moteur** : une première image du dôme sans retard.
-- **Statut** : en partie fait.
-
 ## Un ciel en flottants retouché dans l'éditeur d'images
 
-- **Constat** : le fond du ciel passe par un canevas en octets sRGB : ce qui passe le blanc s'arrête
-  au blanc avant l'exposition. Rien ne dit qu'une texture tirée d'un `Float32Array` reste en
-  flottants et se réécrit en place, ni n'en réécrit une seule région.
-- **En attendant** : `src/runtime/sky/skyDome.ts` écrit l'image sur `texture.canvas` ; la lumière du
-  ciel garde la lumière entière (`skyLight.ts`) ; `livePublisher.ts` publie au plus une image par
-  quart de seconde (`SETTLE_MS`).
-- **À ajouter au moteur** : une texture en flottants tirée de données de la page, documentée, que la
-  carte d'un `meshBasic({ sky: true })` porte et que `needsUpdate` réécrit en place ; l'écriture
-  d'une région seulement.
-- **Statut** : en cours.
+- **Constat** : le fond du ciel (`scene.sky.backdrop`) prend désormais une texture en flottants,
+  lue en lumière linéaire ; rien ne dit qu'elle se réécrit en place, ni n'en réécrit une seule
+  région.
+- **En attendant** : `src/runtime/sky/skyBackdrop.ts` écrit encore l'image sur `texture.canvas`, en
+  octets sRGB : ce qui passe le blanc s'arrête au blanc ; la lumière du ciel garde la lumière
+  entière (`skyLight.ts`) ; `livePublisher.ts` publie au plus une image par quart de seconde
+  (`SETTLE_MS`).
+- **À ajouter au moteur** : une texture en flottants réécrite en place par `needsUpdate`,
+  documentée ; l'écriture d'une région seulement.
+- **Statut** : en partie fait.
 
 ## Réglages de la fenêtre Paramètres que rien n'atteint
 

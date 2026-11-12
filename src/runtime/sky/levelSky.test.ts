@@ -6,7 +6,7 @@ import { emptyLevel } from '@/model/factory'
 import type { LevelSettings } from '@/model/level'
 import { createLevelSky } from './levelSky'
 
-/** What hangs, as the test holds it: the dome and its file are the engine's, and tested apart. */
+/** What hangs, as the test holds it: the backdrop and its file are the engine's, tested apart. */
 const held = vi.hoisted(() => ({
   made: [] as {
     loaded: (string | null)[]
@@ -16,7 +16,9 @@ const held = vi.hoisted(() => ({
     cube: unknown
     intensity: number | null
     visible: boolean | null
+    part: unknown
     onLight: () => void
+    onBackdrop: () => void
   }[],
   suns: [] as { applied: unknown[]; disposed: boolean }[],
 }))
@@ -26,6 +28,7 @@ vi.mock('./hungPanorama', () => ({
     _engine: unknown,
     options: {
       onLight: () => void
+      onBackdrop: () => void
       watch?: (listen: (path: string) => void) => () => void
       settleGrade?: boolean
     },
@@ -38,14 +41,15 @@ vi.mock('./hungPanorama', () => ({
       cube: null as unknown,
       intensity: null as number | null,
       visible: null as boolean | null,
+      part: null as unknown,
       onLight: options.onLight,
+      onBackdrop: options.onBackdrop,
     }
     held.made.push(one)
     const stopWatching = options.watch?.(path => one.told.push(path))
     return {
-      dome: {
-        mesh: { hanging: true },
-        follow: vi.fn(),
+      backdrop: {
+        part: () => one.part,
         setIntensity: (value: number) => (one.intensity = value),
         setVisible: (value: boolean) => (one.visible = value),
       },
@@ -148,7 +152,7 @@ describe('a level’s sky', () => {
   })
 
   it('hangs a picture as it is, reading no document for it', async () => {
-    const { sky, scene, reads } = setup()
+    const { sky, reads } = setup()
     sky.apply(settings({ skybox: PICTURE, sky: { sun: false } }))
     await sky.settled()
     expect(reads).not.toHaveBeenCalled()
@@ -156,7 +160,6 @@ describe('a level’s sky', () => {
     expect(held.made[0].intensity).toBe(1)
     expect(held.made[0].visible).toBe(true)
     expect(held.suns[0].applied.at(-1)).toBeNull()
-    expect(scene.add).toHaveBeenCalledWith({ hanging: true })
   })
 
   it('takes what a sky document says, and hangs the picture it names', async () => {
@@ -250,28 +253,38 @@ describe('a level’s sky', () => {
   })
 
   it('lets everything go when the setting empties, and writes the parts back', async () => {
-    const { sky, scene, frames } = setup()
+    const { sky, scene } = setup()
     sky.apply(settings({ skybox: PICTURE, sky: { sun: false } }))
     await sky.settled()
     held.made[0].cube = CUBE
     held.made[0].onLight()
-    expect(frames).toHaveLength(1)
 
     sky.apply(settings({ skybox: null, sky: { sun: false } }))
     await sky.settled()
     expect(held.made[0].disposed).toBe(true)
     expect(held.suns[0].disposed).toBe(true)
-    expect(frames).toHaveLength(0)
     expect(scene.sky).toEqual({ sun: false })
-    expect(sky.surfaces()).toEqual([])
   })
 
-  it('names what hangs for a ray to pass by', async () => {
-    const { sky } = setup()
-    expect(sky.surfaces()).toEqual([])
-    sky.apply(settings({ skybox: PICTURE }))
+  it('writes what hangs as the module’s backdrop, the module on for it alone', async () => {
+    const { sky, scene } = setup()
+    sky.apply(settings({ skybox: PICTURE, sky: false }))
     await sky.settled()
-    expect(sky.surfaces()).toEqual([{ hanging: true }])
+    const part = { map: {}, intensity: 1, rotation: -90, visible: true }
+    held.made[0].part = part
+    held.made[0].onBackdrop()
+    expect(scene.sky).toEqual({
+      atmosphere: false,
+      sun: false,
+      skyLight: false,
+      heightFog: false,
+      clouds: false,
+      backdrop: part,
+    })
+
+    held.made[0].part = null
+    held.made[0].onBackdrop()
+    expect(scene.sky).toBe(false)
   })
 
   it('swaps one file for another without building it all again', async () => {
@@ -285,7 +298,7 @@ describe('a level’s sky', () => {
   })
 
   it('lets go on dispose, and a read landing after it lands nowhere', async () => {
-    const { sky, watchers, frames } = setup()
+    const { sky, watchers } = setup()
     sky.apply(settings({ skybox: PICTURE }))
     await sky.settled()
     sky.apply(settings({ skybox: SKY }))
@@ -294,7 +307,6 @@ describe('a level’s sky', () => {
     expect(held.made[0].disposed).toBe(true)
     expect(held.suns[0].disposed).toBe(true)
     expect(watchers).toEqual([])
-    expect(frames).toEqual([])
   })
 
   it('builds nothing when the world went while what hangs was being fetched', async () => {
@@ -303,6 +315,5 @@ describe('a level’s sky', () => {
     sky.dispose()
     await sky.settled()
     expect(held.made.every(one => one.disposed)).toBe(true)
-    expect(sky.surfaces()).toEqual([])
   })
 })

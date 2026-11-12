@@ -2,7 +2,7 @@ import type { SkyboxContent } from '@shared/domain/skybox'
 import { SKY_PARTS, type LevelSettings, type Sky } from '@/model/level'
 import { isOn, partsOf, partsTakenDown, physicalSkyOn, pictureAlone } from '@/model/skyParts'
 
-/** What stands behind the scene: the engine's sky, a file hung on a dome, or one colour. */
+/** What stands behind the scene: the engine's sky, a file hung as its backdrop, or one colour. */
 export type Backdrop = 'sky' | 'skybox' | 'color'
 export const BACKDROPS: readonly Backdrop[] = ['sky', 'skybox', 'color']
 

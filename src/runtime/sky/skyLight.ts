@@ -46,8 +46,8 @@ export function panoramaCube(image: LinearPanorama, size: number): SkyCube {
 /**
  * What `world.scene.sky` holds for a sky lit by a picture and nothing else: the air, the module's
  * sun, the fog and the clouds off, each named because a part left unnamed stays on. The cube's
- * angle is the opposite of the dome's: the light reads the cube AT the turned direction, where the
- * dome carries its picture TO it.
+ * angle is the opposite of the backdrop's: the light reads the cube AT the turned direction, where
+ * the backdrop carries its picture TO it.
  */
 export function panoramaSky(
   cube: SkyCube,

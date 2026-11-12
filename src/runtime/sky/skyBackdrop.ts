@@ -1,6 +1,8 @@
-import type { Material, Mesh, Texture } from 'trillion3d'
+import type { Texture } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
+import { partsOf } from '@/model/skyParts'
 import { NEUTRAL_ADJUSTMENTS, type AdjustmentStack } from '@shared/domain/adjustments'
+import { TO_DEGREES } from '@shared/vec3'
 import { gradeForDisplay, samePixels, type GradeScratch } from './grading'
 import type { PanoramaImage } from './panorama'
 import {
@@ -11,29 +13,27 @@ import {
 } from './panoramaSource'
 
 /**
- * A panorama on a great sphere seen from inside, as the engine's own examples hang a picture or a
- * 360° video: it shows what the file holds. A sky material, so the engine draws it as its sky: the
- * atmosphere adds none of its own there, fog and clouds lie over it, and the real-time sky light
- * sees it. A picture is graded onto a canvas; a video with nothing to grade goes straight to the
- * engine's live texture, and a graded one is redrawn onto a smaller canvas at each new frame.
+ * A panorama as the sky module's backdrop (`scene.sky = { backdrop }`, the engine's HDRI Backdrop):
+ * drawn at infinity behind every surface, with no mesh, the fog and the clouds laid over it — it
+ * shows what the file holds. A picture is graded onto a canvas; a video with nothing to grade goes
+ * straight to the engine's live texture, and a graded one is redrawn onto a smaller canvas at each
+ * new frame. Its owner writes `part()` into `scene.sky` each time it is told it changed.
  */
-type SkyDome = {
-  /** Take it into the scene; a pick that must pass through the sky names it in its `skip`. */
-  readonly mesh: Mesh
+type SkyBackdrop = {
+  /** The backdrop part `scene.sky` is given; none while no picture is worn. */
+  part(): BackdropPart | null
   /**
    * Hangs a source, which stays the caller's to release; `null` takes the picture down. Under
    * `adjustments` when given: what lands is painted once, under the grade it is meant to wear, on
    * the canvas the last picture held when it is of the same size.
    */
   hang(source: PanoramaSource | null, adjustments?: AdjustmentStack): void
-  /** Turns the dome at once, and regrades only when the pixels would change. */
+  /** Turns the picture at once, and regrades only when the pixels would change. */
   setAdjustments(stack: AdjustmentStack): void
-  /** Multiplies what the dome shows, as a scene's background intensity does. */
+  /** Multiplies what the backdrop shows, as a scene's background intensity does. */
   setIntensity(intensity: number): void
   /** Hidden, it grades nothing: what moved meanwhile is graded once read, painted once shown. */
   setVisible(visible: boolean): void
-  /** Centres it on the camera, so it never comes closer or goes farther. */
-  follow(x: number, y: number, z: number): void
   /** The picture as shown, for what draws it elsewhere; a video's current frame is read here. */
   shown(): PanoramaImage | null
   /** Moves on every new pixel: what caches what it drew from `shown` compare. */
@@ -43,10 +43,27 @@ type SkyDome = {
   dispose(): void
 }
 
-/** Half a turn: the engine's sphere lays the picture half a turn from AI Desktop Studio's mapping. */
-const DOME_BASE_TURN = Math.PI
+/** The sky module's backdrop part, as `scene.sky` takes it (`BACKDROP_RULES`): degrees. */
+export type BackdropPart = { map: Texture; intensity: number; rotation: number; visible: boolean }
 
-const DOME_SEGMENTS: readonly [number, number] = [96, 48]
+/**
+ * Degrees the backdrop turns by under a picture not turned: the engine faces a picture's centre to
+ * -z (`atan2(x, -z)`), AI Desktop Studio's mapping to +x (`atan2(z, x)`, `panorama.ts`), a quarter
+ * of a turn the same way round: no mirror.
+ */
+const BASE_TURN = -90
+
+/** The backdrop's turn for a picture turned `rotationY` radians, as the light's cube reads it. */
+const turnOf = (rotationY: number) => rotationY * TO_DEGREES + BASE_TURN
+
+/**
+ * `sky`, what `scene.sky` is given, with `part` as its backdrop: the module switched on for it
+ * alone where `sky` switches every part off — never for a picture hidden. `sky` as it is with none.
+ */
+export function withBackdrop<T extends object>(sky: boolean | T, part: BackdropPart | null) {
+  if (!part || (sky === false && !part.visible)) return sky
+  return { ...(typeof sky === 'boolean' ? partsOf(sky) : sky), backdrop: part }
+}
 
 /** How wide a graded video is redrawn: a frame must fit in a video frame's time. */
 const VIDEO_WIDTH = 1280
@@ -54,28 +71,24 @@ const VIDEO_WIDTH = 1280
 /** A canvas and the texture that shows it. Of one size: the engine keeps a texture's first size. */
 type GradedSurface = { context: OffscreenCanvasRenderingContext2D; texture: Texture }
 
-export function createSkyDome(
+export function createSkyBackdrop(
   engine: Engine,
   options: {
-    /** Metres. Inside the camera's far plane, and past everything the sky stands behind. */
-    radius: number
     /** A video presented a frame: the world has one more to draw. */
     onFrame: () => void
+    /** The part moved — another texture, a turn, an intensity, shown or not —: `part()` anew. */
+    onChange: () => void
     /**
      * A still is regraded once the hand settles, not at each step of a drag: its buffer of linear
      * light, four times the picture, goes once it is painted.
      */
     settleGrade?: boolean
   },
-): SkyDome {
-  const material: Material = engine.material.meshBasic({ sky: true, side: engine.side.back })
-  const geometry = engine.geometry.sphere(options.radius, ...DOME_SEGMENTS)
-  const mesh = engine.object.mesh(geometry, material)
-  mesh.castShadow = false
-  // A shell around everything must not stand between a surface and the sky light in its fields.
-  mesh.affectDistanceFieldLighting = false
-  mesh.visible = false
-  mesh.rotation.y = DOME_BASE_TURN
+): SkyBackdrop {
+  let map: Texture | null = null
+  let intensity = 1
+  let rotation = turnOf(0)
+  let visible = false
 
   let surface: GradedSurface | null = null
   let reader: OffscreenCanvasRenderingContext2D | null = null
@@ -88,17 +101,32 @@ export function createSkyDome(
   let graded: (PanoramaImage & { pixels: Uint8ClampedArray<ArrayBuffer> }) | null = null
   const scratch: GradeScratch = {}
   let serial = 0
-  /** `graded` lags the source or the grade, moved while the dome was hidden: graded once read. */
+  /** `graded` lags the source or the grade, moved while the backdrop hid: graded once read. */
   let gradeStale = false
-  /** The canvas lags: painted once the dome shows or a flat view draws it, never for `shown`. */
+  /** The canvas lags: painted once the backdrop shows or a flat view draws it, not for `shown`. */
   let canvasStale = false
 
-  const wear = (map: Texture | null) => {
-    if (material.map !== map) material.map = map
+  /** Told once a change lands: the owner reads `part()` and writes it. */
+  const changed = () => options.onChange()
+
+  const wear = (next: Texture | null) => {
+    if (map === next) return
+    map = next
+    changed()
+  }
+
+  const turn = (rotationY: number) => {
+    const next = turnOf(rotationY)
+    if (next === rotation) return
+    rotation = next
+    changed()
   }
 
   const reveal = () => {
-    mesh.visible = wanted && source !== null
+    const next = wanted && source !== null
+    if (next === visible) return
+    visible = next
+    changed()
   }
 
   const surfaceOf = (width: number, height: number): GradedSurface => {
@@ -168,7 +196,7 @@ export function createSkyDome(
   }
 
   /**
-   * New pixels to show. Behind a hidden dome they wait for `setVisible`, `shown` or `drawable`: a
+   * New pixels to show. Behind a hidden backdrop they wait for `setVisible`, `shown`, `drawable`: a
    * level's sky at 4096, or a film at each frame, graded for nobody is time a frame does not have.
    */
   const regrade = () => {
@@ -207,21 +235,21 @@ export function createSkyDome(
       source.video.cancelVideoFrameCallback(frameRequest)
     }
     frameRequest = null
-    // Taken off first: what replaces it may wait for the dome to show, and a material never reads
+    // Taken off first: what replaces it may wait for the backdrop to show, and the sky never reads
     // a texture that was forgotten.
-    if (videoTexture && material.map === videoTexture) wear(null)
+    if (videoTexture && map === videoTexture) wear(null)
     videoTexture?.dispose()
     videoTexture = null
   }
 
   return {
-    mesh,
+    part: () => map && { map, intensity, rotation, visible },
     hang(next, adjustments = stack) {
       dropVideo()
       source = next
       graded = null
       stack = adjustments
-      mesh.rotation.y = DOME_BASE_TURN + adjustments.rotationY
+      turn(adjustments.rotationY)
       // The film's reader is worth keeping only while a film hangs.
       if (next?.kind !== 'video') reader = null
       show()
@@ -230,25 +258,24 @@ export function createSkyDome(
       }
     },
     setAdjustments(next) {
-      const changed = !samePixels(stack, next)
+      const moved = !samePixels(stack, next)
       stack = next
-      mesh.rotation.y = DOME_BASE_TURN + next.rotationY
-      if (changed && source) show()
+      turn(next.rotationY)
+      if (moved && source) show()
     },
-    setIntensity(intensity) {
-      material.color.setRGB(intensity, intensity, intensity)
+    setIntensity(next) {
+      if (next === intensity) return
+      intensity = next
+      changed()
     },
     setVisible(visible) {
       wanted = visible
       if (visible) catchUp()
       reveal()
     },
-    follow(x, y, z) {
-      mesh.position.set(x, y, z)
-    },
     shown() {
       if (source?.kind === 'video' && live()) return frameOf(source)
-      // A flat view reads the pixels, never the hidden dome's canvas: that waits until it shows.
+      // A flat view reads the pixels, never the hidden backdrop's canvas: it waits until it shows.
       if (gradeStale) gradeSource()
       return graded
     },
@@ -262,9 +289,8 @@ export function createSkyDome(
     dispose() {
       dropVideo()
       source = null
-      mesh.destroy()
-      material.dispose()
-      geometry.dispose()
+      // Off the sky first: it never reads a texture that was forgotten.
+      wear(null)
       surface?.texture.dispose()
     },
   }
