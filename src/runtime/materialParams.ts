@@ -7,6 +7,7 @@ import {
   type ShadingModel,
   type TextureSlot,
 } from '@/model/level'
+import { isLit } from './blendReading'
 
 /**
  * A level's material as the engine's: which `material.<member>` makes it, the parameters it is
@@ -52,7 +53,7 @@ export function kindReads(kind: MaterialKind): KindReads {
     metalRough: kind === 'standard' || kind === 'physical' || kind === 'toon',
     shininess: kind === 'phong',
     emission: kind !== 'shadow',
-    lit: kind !== 'basic',
+    lit: isLit(kind),
     physical: kind === 'physical',
     shading: kind === 'standard' || kind === 'physical',
   }

@@ -3,7 +3,13 @@ import tableJson from '../../public/engine/material-graph.json'
 import { newMaterial, STATIC_SWITCH, type NodeProp } from './materialAsset'
 import { addNode, setNode } from './materialGraphEdits'
 import { MaterialNodeTable } from './materialNodeTable'
-import { fitsParameter, parametersOf, withOverrides } from './materialParameters'
+import {
+  fitsParameter,
+  parametersOf,
+  refusedValue,
+  withOverrides,
+  type MaterialParameter,
+} from './materialParameters'
 
 const table = MaterialNodeTable.parse(tableJson)
 
@@ -87,5 +93,52 @@ describe('the parameters of a material', () => {
     expect(fitsParameter('color', 'red')).toBe(false)
     expect(fitsParameter('vector', [1, 2, 3, 4, 5])).toBe(false)
     expect(fitsParameter('switch', 0)).toBe(false)
+  })
+
+  it('refuse a vector of another length than the one declared, with the reason', () => {
+    expect(fitsParameter('vector', [1, 2, 3], [0, 0, 0, 1])).toBe(false)
+    expect(fitsParameter('vector', [1, 2, 3, 0.5], [0, 0, 0, 1])).toBe(true)
+    expect(refusedValue({ name: 'Tint', type: 'vector' }, [1, 2], [0, 0, 0, 1])).toContain(
+      'needs 4 numbers',
+    )
+    expect(refusedValue({ name: 'Rough', type: 'scalar' }, 'x')).toBe(
+      '"Rough" is a scalar parameter',
+    )
+  })
+
+  it('report a vector as its program uses it, and say the true reason of a refusal', () => {
+    const old = (value: NodeProp) => {
+      const props = { name: 'Tint', value }
+      const { file } = addNode(newMaterial(), table, 'vectorParameter', { x: 0, y: 0 }, props)
+      return parametersOf(file)[0]
+    }
+    expect(old([0.5])?.value).toEqual([0.5, 0, 0, 1])
+    expect(old(0.5)?.value).toEqual([0.5, 0, 0, 1])
+    expect(old([1, 2, 3, 4, 5])?.value).toEqual([1, 2, 3, 4])
+    const parameter: Pick<MaterialParameter, 'name' | 'type'> = { name: 'Tint', type: 'vector' }
+    expect(refusedValue(parameter, [1, Number.NaN], [0, 0])).toContain('finite')
+    expect(refusedValue(parameter, [1], [0, 0])).toContain('2 to 4')
+    expect(refusedValue(parameter, [1, 2, 3], [0, 0])).toContain('needs 2 numbers')
+    expect(refusedValue({ name: 'R', type: 'scalar' }, Number.NaN)).toContain('finite')
+    expect(refusedValue(parameter, [1, 2], [0, 0])).toBeNull()
+  })
+
+  it('report a declared width, and a vector without one as four numbers', () => {
+    const props = { name: 'Tint', value: [0.2, 0.4, 0.6, 0.8] }
+    const { file, id } = addNode(newMaterial(), table, 'vectorParameter', { x: 0, y: 0 }, props)
+    const wide = (width: number, from = file) => setNode(from, table, id, { width })
+    expect(parametersOf(wide(2))[0]?.value).toEqual([0.2, 0.4])
+    expect(parametersOf(wide(3))[0]?.value).toEqual([0.2, 0.4, 0.6])
+    expect(parametersOf(wide(4, wide(2)))[0]?.value).toEqual([0.2, 0.4, 0, 1])
+    expect(() => wide(5)).toThrow()
+  })
+
+  it('fit an instance’s vector override to the declared length, keeping its numbers', () => {
+    const tint = (overrides: Record<string, number | number[]>) =>
+      parametersOf(withOverrides(graphed(), overrides)).find(one => one.name === 'Tint')?.value
+    expect(tint({ Tint: [0.5] })).toEqual([0.5, 0, 0, 1])
+    expect(tint({ Tint: [0.1, 0.2, 0.3, 0.4, 0.5] })).toEqual([0.1, 0.2, 0.3, 0.4])
+    expect(tint({ Tint: [] })).toEqual([1, 0, 0, 1])
+    expect(tint({ Tint: 0.5 })).toEqual([0.5, 0, 0, 1])
   })
 })

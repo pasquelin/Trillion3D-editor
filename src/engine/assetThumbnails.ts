@@ -1,14 +1,14 @@
 import type { Object3D } from 'trillion3d'
 import { encodePng } from '@shared/domain/png'
 import { THUMBNAIL_SIZE } from '@shared/domain/project'
-import { orElse } from '@shared/promises'
 import { createRandom } from '@shared/random'
 import { particleSystemOf } from '@/model/particleSystem'
 import { fetchedDocument } from '@/runtime/assetRead'
-import { buildMaterialFile, resolveMaterial, type TextureShelf } from '@/runtime/materialFiles'
+import { buildMaterialFile, resolveMaterial } from '@/runtime/materialFiles'
 import { createEffectInstance } from '@/runtime/particles/effectInstance'
 import { anchorOf } from '@/runtime/particles/effects'
 import { momentOf, planSystem } from '@/runtime/particles/plan'
+import { disposeMaterial } from '@/runtime/textureShelf'
 import { editorAssets } from '@/vfs/projectUrls'
 import { capture, clearedPixels, type CaptureLook, type CaptureStage } from './captureStage'
 import { poseTriple as triple } from './poseTriple'
@@ -101,16 +101,16 @@ export function materialThumbnail(path: string): Promise<Uint8Array | null> {
     const { engine, world } = current
     const resolved = await resolveMaterial(path, editorAssets)
     if (resolved.file.domain !== 'surface') return null
-    const shelf: TextureShelf = new Map()
-    const built = await buildMaterialFile(engine, resolved.file, editorAssets, false, shelf)
-    const sphere = engine.object.mesh(engine.geometry.sphere(0.5, 64, 32), built.material)
-    world.scene.add(sphere)
+    const built = await buildMaterialFile(engine, resolved.file, editorAssets, false)
+    let sphere: Object3D | undefined
     try {
+      sphere = engine.object.mesh(engine.geometry.sphere(0.5, 64, 32), built.material)
+      world.scene.add(sphere)
       return await picture(current, sphere, SPHERE_VIEW)
     } finally {
-      sphere.destroy()
-      built.material.dispose()
-      for (const texture of shelf.values()) (await orElse(texture, null))?.dispose()
+      sphere?.destroy()
+      // Its textures are the shelf's: gone only if no other world wears them.
+      disposeMaterial(built.material)
     }
   })
 }

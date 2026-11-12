@@ -11,7 +11,9 @@ import { materialDocuments } from './materialDocuments'
 vi.mock('@/engine/materialNodes', async () => ({
   loadMaterialNodes: async () => MaterialNodeTable.parse(tableJson),
 }))
-vi.mock('@/engine/materialCheck', async () => ({ checkMaterial: async () => [] }))
+vi.mock('@/engine/materialCheck', async () =>
+  (await import('@/testing/materialCheck-fixtures')).materialCheckMock(),
+)
 
 /** A slider dragged on a material is one ⌘Z, whatever else writes while the hand holds it. */
 

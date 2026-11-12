@@ -17,8 +17,10 @@ import {
   FUNCTION_OUTPUT,
   type GraphNodeDoc,
   type NodeProp,
+  VECTOR_WIDTHS,
 } from '@/model/materialAsset'
 import { specOf, type MaterialNodeTable } from '@/model/materialNodeTable'
+import { colourVector, vectorValue, widthOf } from '@/model/materialParameters'
 import { TEXTURE_NODES } from '@/runtime/materialGraph'
 import {
   choiceWord,
@@ -29,7 +31,7 @@ import {
 } from '../materialNodeProps'
 import { CALLABLE } from '../useMaterialTypes'
 import { MaterialFileField } from './MaterialFileField'
-import { colourFromLinearRgb, linearRgbOf } from '@shared/domain/color'
+import { colourFromLinearRgb } from '@shared/domain/color'
 
 /** The words a property may take, from the engine's own lists where it has one. */
 function choicesOf(
@@ -95,6 +97,10 @@ export function MaterialNodeDetails({ path, node, table, fault }: MaterialNodeDe
   }
 
   const field = (prop: string, value: NodeProp) => {
+    // Whatever its stored value holds (a lone number in an old file), a vector parameter is a
+    // vector, at its declared width.
+    if (node.kind === 'vectorParameter' && prop === 'value')
+      return vectorField(prop, vectorValue(value, widthOf(node)))
     const choices = choicesOf(table, node, prop)
     const disabled = nodePropWaitsOn(node, prop) !== undefined
     if (choices && typeof value === 'string')
@@ -172,48 +178,59 @@ export function MaterialNodeDetails({ path, node, table, fault }: MaterialNodeDe
     return vectorField(prop, value)
   }
 
-  /** A list of numbers: a vector parameter's colour and alpha, a constant's one to four values. */
+  /** A list of numbers: a vector parameter's colour, a constant's one to four values. */
   const vectorField = (prop: string, value: readonly number[]) => {
-    if (node.kind === 'vectorParameter' && prop === 'value')
-      return (
-        <ColorField
-          key={prop}
-          label={label('color')}
-          hint={hint('color')}
-          scId={scId(prop)}
-          value={colourFromLinearRgb(value)}
-          onChange={colour => setProps({ value: [...linearRgbOf(colour), value[3] ?? 1] })}
-          {...EDIT_GESTURE}
-        />
-      )
+    const parameter = node.kind === 'vectorParameter' && prop === 'value'
+    const resizable = parameter || node.kind === 'constant' || node.kind === FUNCTION_INPUT
+    /** A parameter's width reaches every vector parameter of its name (`setNode`); a constant or
+     *  a function input is cut, or padded with zeros: an alpha of one (`fitVector`) would be a
+     *  value of its own there. */
+    const widthSelect = () => (
+      <SelectField
+        label={t('material.props.width')}
+        hint={hint('width')}
+        scId={scId('width')}
+        value={String(value.length)}
+        options={(parameter ? VECTOR_WIDTHS : [1, ...VECTOR_WIDTHS]).map(one => ({
+          value: String(one),
+          label: String(one),
+        }))}
+        onChange={next =>
+          parameter
+            ? act('material.setNode', { path, id: node.id, width: Number(next) }, 'ui')
+            : setProps({ [prop]: Array.from({ length: Number(next) }, (_, at) => value[at] ?? 0) })
+        }
+      />
+    )
     return (
       <div key={prop} className="flex flex-col">
-        {(node.kind === 'constant' || node.kind === FUNCTION_INPUT) && (
-          <SelectField
-            label={t('material.props.width')}
-            hint={hint('width')}
-            scId={scId('width')}
-            value={String(value.length)}
-            options={[1, 2, 3, 4].map(width => ({ value: String(width), label: String(width) }))}
-            onChange={width =>
-              setProps({
-                [prop]: Array.from({ length: Number(width) }, (_, at) => value[at] ?? 0),
-              })
-            }
-          />
-        )}
-        {value.map((component, at) => (
-          <NumberField
-            key={at}
-            label={`${label(prop)} ${CHANNELS[at]?.toUpperCase() ?? at}`}
-            hint={hint(prop)}
-            scId={`${scId(prop)}.${at}`}
-            value={component}
-            step={0.01}
-            onChange={next => setProps({ [prop]: value.map((one, i) => (i === at ? next : one)) })}
+        {resizable && widthSelect()}
+        {parameter && value.length > 2 ? (
+          // Written at that width: a colour of a vec3 has no alpha; a vec2 is no colour.
+          <ColorField
+            label={label('color')}
+            hint={hint('color')}
+            scId={scId(prop)}
+            value={colourFromLinearRgb(value)}
+            onChange={colour => setProps({ [prop]: colourVector(colour, value) })}
             {...EDIT_GESTURE}
           />
-        ))}
+        ) : (
+          value.map((component, at) => (
+            <NumberField
+              key={at}
+              label={`${label(prop)} ${CHANNELS[at]?.toUpperCase() ?? at}`}
+              hint={hint(prop)}
+              scId={`${scId(prop)}.${at}`}
+              value={component}
+              step={0.01}
+              onChange={next =>
+                setProps({ [prop]: value.map((one, i) => (i === at ? next : one)) })
+              }
+              {...EDIT_GESTURE}
+            />
+          ))
+        )}
       </div>
     )
   }

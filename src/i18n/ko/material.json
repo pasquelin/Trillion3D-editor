@@ -58,6 +58,8 @@
     "fallbackHint": "연결된 선이 없을 때 머티리얼이 여기서 내는 값입니다. 디테일에서 설정하는 기본 속성입니다",
     "statsNodesHint": "출력이 도달하는 노드입니다. 그래프 전체 중에서 셉니다. 나머지 노드는 비용이 들지 않습니다",
     "statsSamplesHint": "그래프가 도달하는 텍스처 읽기 횟수와, 그래프가 읽는 서로 다른 텍스처 수입니다",
+    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
+    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
     "statsStateHint": "엔진의 컴파일러가 지금 그려진 그래프에 대해 하는 말입니다",
     "statsFaultHint": "이 노드를 그래프에서 선택합니다. 디테일에 설정이 나타납니다",
     "statsNodes_one": "{{total}}개 중 {{count}}개 노드",
@@ -122,13 +124,15 @@
       "volume": "부피"
     },
     "blendMode": "블렌드 모드",
-    "blendModeHint": "표면이 뒤에 있는 것과 섞이는 방식입니다. 마스크는 임계값 아래의 픽셀을 제거하여 뒤가 보이게 하며, 폴리지나 울타리 같은 곳에 씁니다. 반투명은 뒤가 비쳐 보이게 하고 불투명도를 드러내며, 가산은 빛을 더하고, 곱하기는 어둡게 합니다",
+    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
     "blendModes": {
       "opaque": "불투명",
       "masked": "마스크",
       "translucent": "반투명",
       "additive": "가산",
-      "modulate": "곱하기"
+      "modulate": "곱하기",
+      "alphaComposite": "Alpha Composite",
+      "alphaHoldout": "Alpha Holdout"
     },
     "twoSided": "양면",
     "twoSidedHint": "면의 뒷면도 함께 그립니다. 양쪽에서 보이는 잎이나 천에 쓰입니다.",
@@ -144,6 +148,7 @@
       "texture": "이 이름의 그래프 이미지입니다. 인스턴스가 교체할 수 있습니다.",
       "switch": "정적 스위치입니다. 그래프의 분기 하나를 고르며, 바꾸면 머티리얼을 다시 빌드합니다."
     },
+    "vectorAxis": "{{name}} — {{axis}}",
     "vectorAlpha": "{{name}} — A",
     "vectorAlphaHint": "벡터의 네 번째 성분이며, 색상과는 별개입니다.",
     "parent": "부모 머티리얼",
@@ -589,6 +594,7 @@
     "alignNeeds": "선택한 노드가 최소 {{least}}개 필요합니다. 코멘트 상자는 셈에 넣지 않습니다",
     "outputInactiveUnlit": "무조명 머티리얼에는 효과가 없습니다 — {{hint}}",
     "outputInactiveTranslucent": "반투명 머티리얼에는 효과가 없습니다 — {{hint}}",
-    "outputInactiveModel": "셰이딩 모델이 그래프에서 오지 않는 동안에는 효과가 없습니다 — {{hint}}"
+    "outputInactiveModel": "셰이딩 모델이 그래프에서 오지 않는 동안에는 효과가 없습니다 — {{hint}}",
+    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
   }
 }

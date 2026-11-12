@@ -289,7 +289,7 @@
     "addBlocking": "Tambahkan volume pemblokir",
     "addBlockingHint": "Menempatkan kotak tempat volume prosedural tidak menumbuhkan apa pun pada simulasi ulang berikutnya, atau hanya apa yang dibiarkan kurva Redaman kepadatannya",
     "filterTranslucent": "Tembus cahaya",
-    "filterTranslucentHint": "Vegetasi juga bisa jatuh di atas objek transparan adegan (opasitas di bawah 1, material tembus cahaya, aditif, atau dikalikan); jika tidak dicentang, vegetasi tembus melewatinya sampai ke yang ada di bawahnya",
+    "filterTranslucentHint": "Foliage can also land on the scene’s see-through objects (opacity under 1, a translucent, additive, modulate, Alpha Composite or Alpha Holdout material); unticked, it goes through them to what lies below",
     "typeActions": "Tindakan jenis",
     "typeActionsHint": "Pilih instans jenis ini, atau hapus dari palet; juga dengan klik kanan pada baris",
     "selectInstances": "Pilih instans",

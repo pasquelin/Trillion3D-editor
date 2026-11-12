@@ -26,12 +26,12 @@ const checked = vi.hoisted(() => {
   const kinds: string[] = []
   return { kinds }
 })
-vi.mock('@/engine/materialCheck', async () => ({
-  checkMaterial: async (file: MaterialFile) => {
+vi.mock('@/engine/materialCheck', async () => {
+  const { materialCheckMock } = await import('@/testing/materialCheck-fixtures')
+  return materialCheckMock(file => {
     checked.kinds = file.graph?.nodes.map(node => node.kind) ?? []
-    return []
-  },
-}))
+  })
+})
 
 const ok = async (name: string, input: unknown) => {
   const result = await runAction(name, input)
@@ -240,7 +240,7 @@ describe('the material actions', () => {
       from: { node: id, output: 0 },
       to: { output: 'emissive' },
     })
-    expect(await ok('material.check', { path })).toMatchObject({ faults: [] })
+    expect(await ok('material.check', { path })).toMatchObject({ faults: [], cost: null })
     // The call is checked as the nodes of its function, beside the material's own parameters.
     expect(checked.kinds).toContain('constant')
     expect(checked.kinds).not.toContain('functionCall')

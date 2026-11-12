@@ -1,5 +1,5 @@
 import type { MaterialHandle, MaterialValue } from '@game'
-import { linearRgbOf } from '@shared/domain/color'
+import { colourVector, vectorOf } from '@/model/materialParameters'
 import { messageOf } from '@shared/guards'
 import type { WornMaterial } from './materialFiles'
 
@@ -29,8 +29,10 @@ export function materialHandle(worn: WornMaterial, warn: (text: string) => void)
       const held = find(name)
       // A vector parameter holds linear numbers; a plain material's colour holds the hex itself.
       if (held?.type === 'vector') {
-        const alpha = Array.isArray(held.value) ? (held.value[3] ?? 1) : 1
-        set('setColor', name, [...linearRgbOf(String(hex)), alpha])
+        // Written at the length of the program built (`worn.parameters`): a vec3 takes no alpha,
+        // a vec2 two components.
+        const own = vectorOf(held.value)
+        set('setColor', name, colourVector(String(hex), own))
       } else set('setColor', name, String(hex))
     },
     setTexture: (name, path) => set('setTexture', name, String(path)),

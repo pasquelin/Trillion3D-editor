@@ -58,6 +58,8 @@
     "fallbackHint": "Ce que la matière donne ici tant qu’aucun fil n’y est branché : son attribut de base, réglé dans les Détails",
     "statsNodesHint": "Les nœuds que les sorties atteignent, sur tous ceux du graphe : les autres ne coûtent rien",
     "statsSamplesHint": "Les lectures de texture que fait le graphe atteint, et les textures différentes qu’il lit",
+    "statsCostHint": "Ce que le compilateur du moteur compte du graphe compilé : les opérations évaluées à chaque pixel puis à chaque sommet (une lecture de texture ou un bruit n’en compte qu’une), et les échantillonneurs lus sur le maximum qu’un étage accorde",
+    "statsCost": "{{pixel}} ops pixel, {{vertex}} ops sommet, {{samplers}}/{{maxSamplers}} échantillonneurs",
     "statsStateHint": "Ce que le compilateur du moteur dit du graphe tel qu’il est dessiné",
     "statsFaultHint": "Sélectionne ce nœud dans le graphe : les Détails montrent ses réglages",
     "statsNodes_one": "{{count}} nœud sur {{total}}",
@@ -122,13 +124,15 @@
       "volume": "Volume"
     },
     "blendMode": "Mode de fusion",
-    "blendModeHint": "Comment la surface se mêle à ce qui est derrière. Découpe supprime les pixels sous un seuil, qui apparaît alors, pour un feuillage ou un grillage. Translucide laisse voir à travers et fait apparaître l’opacité ; Additif ajoute sa lumière ; Multiplié assombrit",
+    "blendModeHint": "Comment la surface se mêle à ce qui est derrière. Découpe supprime les pixels sous un seuil, qui apparaît alors, pour un feuillage ou un grillage. Translucide laisse voir à travers et fait apparaître l’opacité ; Additif ajoute sa lumière ; Multiplié assombrit. Composition alpha sert à une couleur déjà multipliée par son opacité : elle recouvre ce qui est derrière comme Translucide. Réserve alpha efface ce qui est derrière selon l’opacité, sans rien ajouter",
     "blendModes": {
       "opaque": "Opaque",
       "masked": "Découpe",
       "translucent": "Translucide",
       "additive": "Additif",
-      "modulate": "Multiplié"
+      "modulate": "Multiplié",
+      "alphaComposite": "Composition alpha",
+      "alphaHoldout": "Réserve alpha"
     },
     "twoSided": "Double face",
     "twoSidedHint": "Dessine aussi l’envers des faces, pour une feuille ou un tissu vus des deux côtés",
@@ -144,6 +148,7 @@
       "texture": "Une image du graphe, sous ce nom : une instance peut la remplacer",
       "switch": "Un interrupteur statique : il choisit une branche du graphe ; le changer reconstruit la matière"
     },
+    "vectorAxis": "{{name}} — {{axis}}",
     "vectorAlpha": "{{name}} — A",
     "vectorAlphaHint": "La quatrième composante du vecteur, à part de sa couleur",
     "parent": "Matière parente",
@@ -589,6 +594,7 @@
     "alignNeeds": "Il faut au moins {{least}} nœuds sélectionnés ; les commentaires ne comptent pas",
     "outputInactiveUnlit": "Sans effet sur une matière non éclairée — {{hint}}",
     "outputInactiveTranslucent": "Sans effet sur une matière translucide — {{hint}}",
-    "outputInactiveModel": "Sans effet tant que le modèle d’éclairage ne vient pas du graphe — {{hint}}"
+    "outputInactiveModel": "Sans effet tant que le modèle d’éclairage ne vient pas du graphe — {{hint}}",
+    "outputInactiveShadow": "Sans effet sur un receveur d’ombre : son mélange est fixé par la matière, pas par le mode de fusion — {{hint}}"
   }
 }

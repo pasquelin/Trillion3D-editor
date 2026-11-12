@@ -248,6 +248,32 @@ l'éditeur compris ; l'historique est dans git.
 - **À ajouter au moteur** : un interrupteur statique.
 - **Statut** : en partie fait (instances de matière).
 
+## Glissement et rotation des textures : ils restent dans les UV
+
+- **Constat** : `Texture.transform` (répétition, décalage, rotation) est celle d'une texture, pas
+  d'un acteur. Les nœuds de graphe qui lisent d'autres coordonnées que l'UV0 ne la suivent pas
+  comme le glissement le demande, un modèle enregistré ne porte pas de `KHR_texture_transform`,
+  et une même texture lue par plusieurs acteurs glissés différemment imposerait un clone par
+  acteur, donc une copie de plus sur le GPU et la relecture de chaque carte à chaque cran de
+  curseur (`engine.loader.texture` ne met rien en cache).
+- **En attendant** : `src/runtime/uvTiling.ts` (`turnAndSlide`) glisse et tourne les UV de la
+  géométrie, comme le font déjà les modes de répétition et d'alignement sur le monde.
+- **À ajouter au moteur** : une transformation d'UV par matériau (ou par emplacement de carte),
+  lue par les nœuds de graphe sur leurs coordonnées, et écrite par l'export glTF.
+- **Statut** : ouvert.
+
+## Un matériau ne dit pas quand il est libéré
+
+- **Constat** : `Material` n'a ni événement `dispose` ni crochet : `dispose()` n'oublie que ses
+  porteurs, et le monde garde ses matériaux dans sa table tant qu'il vit. Écrire sur
+  `material.dispose` passerait par le proxy du matériau et serait copié par `clone()`.
+- **En attendant** : `src/runtime/textureShelf.ts` compte les porteurs de chaque texture ; les
+  chemins de l'éditeur libèrent par `disposeMaterial`, et un `FinalizationRegistry` ne rattrape
+  qu'à la collecte du matériau ce qu'un chemin aurait oublié.
+- **À ajouter au moteur** : un événement `dispose` (ou un crochet) sur `Material`, et la libération
+  d'un matériau par le monde qui n'en a plus besoin.
+- **Statut** : ouvert.
+
 ## Un appareil WebGPU par monde
 
 - **Constat** : un monde d'aperçu alloue bien plus qu'il ne dessine (937 Mio pour un canvas de

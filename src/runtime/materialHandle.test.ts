@@ -40,4 +40,18 @@ describe('self.material in a script', () => {
     expect(material.parameters).toEqual(['Glow', 'color'])
     expect(material.get('color')).toBe('#ffffff')
   })
+
+  it('sets a colour at the length of the vector parameter it paints', () => {
+    const { worn, set } = wornWith([
+      { name: 'Rgb', type: 'vector', value: [0, 0, 0] },
+      { name: 'Pair', type: 'vector', value: [0, 0] },
+    ])
+    const material = materialHandle(worn, () => {})
+    material.setColor('Rgb', '#ffffff')
+    material.setColor('Pair', '#ffffff')
+    expect(set).toEqual([
+      ['Rgb', [1, 1, 1]],
+      ['Pair', [1, 1]],
+    ])
+  })
 })

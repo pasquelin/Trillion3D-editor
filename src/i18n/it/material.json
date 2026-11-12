@@ -58,6 +58,8 @@
     "fallbackHint": "Ciò che il materiale dà qui finché nessun filo è collegato: il suo attributo di base, impostato nei Dettagli",
     "statsNodesHint": "I nodi che raggiungono le uscite, su tutti quelli del grafo: gli altri non costano nulla",
     "statsSamplesHint": "Le letture di texture che fa il grafo raggiunto, e le texture diverse che legge",
+    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
+    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
     "statsStateHint": "Ciò che il compilatore del motore dice del grafo così come è disegnato",
     "statsFaultHint": "Seleziona questo nodo nel grafo: i Dettagli mostrano le sue impostazioni",
     "statsNodes_one": "{{count}} nodo su {{total}}",
@@ -122,13 +124,15 @@
       "volume": "Volume"
     },
     "blendMode": "Modalità fusione",
-    "blendModeHint": "Come la superficie si mescola con ciò che le sta dietro. Ritaglio elimina i pixel sotto una soglia, lasciando così apparire lo sfondo, per il fogliame o una rete metallica. Traslucido lascia vedere attraverso e fa emergere l’opacità; Additivo aggiunge la sua luce; Moltiplicato scurisce",
+    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
     "blendModes": {
       "opaque": "Opaco",
       "masked": "Ritaglio",
       "translucent": "Traslucido",
       "additive": "Additivo",
-      "modulate": "Moltiplicato"
+      "modulate": "Moltiplicato",
+      "alphaComposite": "Alpha Composite",
+      "alphaHoldout": "Alpha Holdout"
     },
     "twoSided": "Doppia faccia",
     "twoSidedHint": "Disegna anche il retro delle facce, per una foglia o un tessuto visti da entrambi i lati",
@@ -144,6 +148,7 @@
       "texture": "Un’immagine del grafo, con questo nome: un’istanza può sostituirla",
       "switch": "Un interruttore statico: sceglie un ramo del grafo; cambiarlo ricostruisce il materiale"
     },
+    "vectorAxis": "{{name}} — {{axis}}",
     "vectorAlpha": "{{name}} — A",
     "vectorAlphaHint": "La quarta componente del vettore, separata dal suo colore",
     "parent": "Materiale genitore",
@@ -589,6 +594,7 @@
     "alignNeeds": "Servono almeno {{least}} nodi selezionati; i riquadri di commento non contano",
     "outputInactiveUnlit": "Nessun effetto su un materiale non illuminato — {{hint}}",
     "outputInactiveTranslucent": "Nessun effetto su un materiale traslucido — {{hint}}",
-    "outputInactiveModel": "Nessun effetto finché il modello di shading non viene dal grafo — {{hint}}"
+    "outputInactiveModel": "Nessun effetto finché il modello di shading non viene dal grafo — {{hint}}",
+    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
   }
 }

@@ -289,7 +289,7 @@
     "addBlocking": "ब्लॉकिंग वॉल्यूम जोड़ें",
     "addBlockingHint": "एक बॉक्स रखता है जहां प्रोसीजरल वॉल्यूम अगली रीसिमुलेशन पर कुछ नहीं उगाते, या सिर्फ़ वह जो उसकी घनत्व की क्षीणता का कर्व आने देता है",
     "filterTranslucent": "पारभासी",
-    "filterTranslucentHint": "वनस्पति सीन के पारदर्शी ऑब्जेक्ट्स पर भी बैठ सकती है (ओपैसिटी 1 से कम, या पारभासी, एडिटिव या गुणित मैटीरियल); बंद होने पर वह उनके आर-पार होकर नीचे की चीज़ तक जाती है",
+    "filterTranslucentHint": "Foliage can also land on the scene’s see-through objects (opacity under 1, a translucent, additive, modulate, Alpha Composite or Alpha Holdout material); unticked, it goes through them to what lies below",
     "typeActions": "प्रकार की क्रियाएं",
     "typeActionsHint": "इस प्रकार के इंस्टेंस चुनें, या इसे पैलेट से हटाएं; पंक्ति पर राइट-क्लिक से भी",
     "selectInstances": "इंस्टेंस चुनें",

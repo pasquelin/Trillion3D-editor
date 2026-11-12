@@ -1,5 +1,6 @@
 import { materialFields } from '@/features/details/propertyFields'
 import type { MaterialFile } from '@/model/materialAsset'
+import { blendsOwnWay } from '@/runtime/blendReading'
 
 /** What a volume without a graph is made of: its albedo, and the light it gives per metre. */
 const VOLUME_FIELDS = new Set(['color', 'emissive', 'emissiveIntensity'])
@@ -40,6 +41,3 @@ export function surfaceFields(file: MaterialFile) {
       )
     : fields
 }
-
-/** Whether the blend mode counts: a shadow catcher is always blended (`materialFiles.ts`, `blendFields`). */
-export const blendsOwnWay = (file: Pick<MaterialFile, 'surface'>) => file.surface.kind !== 'shadow'

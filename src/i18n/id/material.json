@@ -58,6 +58,8 @@
     "fallbackHint": "Apa yang diberikan material di sini selama tidak ada kabel yang terhubung: atribut dasarnya, diatur di Detail",
     "statsNodesHint": "Simpul yang dicapai output, dari seluruh isi graf: yang lain tidak membebani apa pun",
     "statsSamplesHint": "Pembacaan tekstur yang dilakukan graf yang dicapai, dan tekstur berbeda yang dibacanya",
+    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
+    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
     "statsStateHint": "Apa yang dikatakan kompilator mesin tentang graf sebagaimana digambar",
     "statsFaultHint": "Memilih simpul ini di graf: Detail menampilkan pengaturannya",
     "statsNodes_one": "{{count}} simpul dari {{total}}",
@@ -122,13 +124,15 @@
       "volume": "Volume"
     },
     "blendMode": "Mode campur",
-    "blendModeHint": "Cara permukaan bercampur dengan apa yang ada di belakangnya. Dimasker menghapus piksel di bawah ambang, yang lalu tampak, untuk vegetasi atau pagar. Transparan membiarkan melihat tembus dan memunculkan opasitas; Aditif menambahkan cahayanya; Dikalikan menggelapkan",
+    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
     "blendModes": {
       "opaque": "Opak",
       "masked": "Dimasker",
       "translucent": "Transparan",
       "additive": "Aditif",
-      "modulate": "Dikalikan"
+      "modulate": "Dikalikan",
+      "alphaComposite": "Alpha Composite",
+      "alphaHoldout": "Alpha Holdout"
     },
     "twoSided": "Dua sisi",
     "twoSidedHint": "Juga menggambar bagian belakang permukaan, untuk daun atau kain yang terlihat dari kedua sisi",
@@ -144,6 +148,7 @@
       "texture": "Gambar dari grafik, dengan nama ini: instans dapat menggantinya",
       "switch": "Sakelar statis: memilih satu cabang grafik; mengubahnya membangun ulang material"
     },
+    "vectorAxis": "{{name}} — {{axis}}",
     "vectorAlpha": "{{name}} — A",
     "vectorAlphaHint": "Komponen keempat vektor, terpisah dari warnanya",
     "parent": "Material induk",
@@ -589,6 +594,7 @@
     "alignNeeds": "Perlu minimal {{least}} simpul yang dipilih; kotak komentar tidak dihitung",
     "outputInactiveUnlit": "Tidak berpengaruh pada material yang tidak diterangi — {{hint}}",
     "outputInactiveTranslucent": "Tidak berpengaruh pada material translusen — {{hint}}",
-    "outputInactiveModel": "Tidak berpengaruh selama model shading tidak berasal dari graf — {{hint}}"
+    "outputInactiveModel": "Tidak berpengaruh selama model shading tidak berasal dari graf — {{hint}}",
+    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
   }
 }

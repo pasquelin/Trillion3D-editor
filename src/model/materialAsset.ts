@@ -31,10 +31,19 @@ export type MaterialDomain = z.infer<typeof MaterialDomain>
 
 /**
  * The blend modes as the engine draws them: opaque, masked (cut where the opacity mask is
- * under the clip value), translucent (mixed by opacity), additive and modulate (multiplies what is
- * behind).
+ * under the clip value), translucent (mixed by opacity), additive, modulate (multiplies what is
+ * behind), alphaComposite (a colour already multiplied by its opacity) and alphaHoldout (holds out
+ * what lies behind, its opacity alone read).
  */
-export const BlendMode = z.enum(['opaque', 'masked', 'translucent', 'additive', 'modulate'])
+export const BlendMode = z.enum([
+  'opaque',
+  'masked',
+  'translucent',
+  'additive',
+  'modulate',
+  'alphaComposite',
+  'alphaHoldout',
+])
 export const BLEND_MODES = BlendMode.options
 export type BlendMode = z.infer<typeof BlendMode>
 
@@ -149,6 +158,15 @@ export const FUNCTION_CALL = 'functionCall'
 
 const ImagePath = z.string().describe('A project path to an image (`Images/...`)')
 
+/** A vector parameter is this many numbers wide at least, and at most (its default). */
+export const VECTOR_FEWEST = 2
+export const VECTOR_MOST = 4
+/** The widths a vector parameter may have: 2, 3 or 4. */
+export const VECTOR_WIDTHS: readonly number[] = Array.from(
+  { length: VECTOR_MOST - VECTOR_FEWEST + 1 },
+  (_, at) => VECTOR_FEWEST + at,
+)
+
 export const GraphNodeDoc = z.object({
   id: z.string().min(1),
   /** An engine node kind (`public/engine/material-graph.json`) or `staticSwitch`. */
@@ -164,6 +182,11 @@ export const GraphNodeDoc = z.object({
   colorSpace: z.enum(['srgb', 'linear']).optional(),
   /** The parameter's Group: where the parameter is listed in Details and in an instance. */
   group: z.string().optional(),
+  /**
+   * A vector parameter's width when it is not four numbers (a vec2 or a vec3): absent means 4, as
+   * every file written before it meant, whatever its value held. The value is fitted to it.
+   */
+  width: z.number().int().min(VECTOR_FEWEST).lt(VECTOR_MOST).optional(),
   /** A function call's function, a `.mtlx` project path. */
   function: z.string().optional(),
   /** A function call's pins as its function last named them, for the canvas to draw. */
