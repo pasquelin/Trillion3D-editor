@@ -1,6 +1,6 @@
 import type { GroundMaterialChannel } from './world'
 import {
-  DEFAULT_LAYER_INFO,
+  layerInfoIn,
   type LandscapeSpline,
   type LayerInfo,
   type LevelLandscape,
@@ -126,10 +126,7 @@ export function layerInfoOf(
   terrainId: string,
   channel: GroundMaterialChannel,
 ): LayerInfo {
-  const held = landscapeOf(level).layerInfos.find(
-    info => info.terrainId === terrainId && info.channel === channel,
-  )
-  return held ?? { terrainId, channel, ...DEFAULT_LAYER_INFO }
+  return layerInfoIn(landscapeOf(level).layerInfos, terrainId, channel)
 }
 
 export function setLayerInfo(
