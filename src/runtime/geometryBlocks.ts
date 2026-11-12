@@ -46,6 +46,64 @@ export function renameGeometryOwner(from: string, to: string): void {
   for (const entry of blocks.values()) if (entry.owner === from) entry.owner = to
 }
 
+/** An engine geometry's numbers, as a block the writer lays into the file. */
+export function blockOf(geometry: Geometry): GeometryBlock {
+  const read = (name: string): Float32Array | null => {
+    const attribute = geometry.attributes[name]
+    if (!attribute) return null
+    const values = new Float32Array(attribute.count * attribute.itemSize)
+    for (let at = 0; at < attribute.count; at++)
+      for (let part = 0; part < attribute.itemSize; part++)
+        values[at * attribute.itemSize + part] = attribute.getComponent(at, part)
+    return values
+  }
+  const index = geometry.index
+  return {
+    positions: read('position') ?? new Float32Array(),
+    normals: read('normal'),
+    uvs: read('uv'),
+    indices: index
+      ? Uint32Array.from({ length: index.count }, (_, at) => index.getComponent(at, 0))
+      : null,
+    // A shape made in the editor: no bone bends it.
+    joints: null,
+    weights: null,
+  }
+}
+
+const digests = new WeakMap<GeometryBlock, string>()
+
+/**
+ * A block's content as a short text — its vertices, normals, coordinates and indices, hashed in
+ * 64 bits (two 32-bit accumulators over the 32-bit words, one pass) once per block, which never
+ * changes once held: the same text for the same geometry in any session, which a held block's id
+ * is not. A few ms for a million vertices.
+ */
+export function blockDigest(block: GeometryBlock): string {
+  const known = digests.get(block)
+  if (known !== undefined) return known
+  let low = 0x811c9dc5
+  let high = 0x9e3779b9
+  const sums: number[] = []
+  for (const part of [block.positions, block.normals, block.uvs, block.indices]) {
+    sums.push(part?.length ?? -1)
+    if (!part) continue
+    const words = new Uint32Array(part.buffer, part.byteOffset, part.byteLength >> 2)
+    for (let at = 0; at < words.length; at++) {
+      const word = words[at] ?? 0
+      low = Math.imul(low ^ word, 0x01000193)
+      high = Math.imul(high ^ word, 0x85ebca6b)
+      // Folded: a flipped sign bit (a reflection) would otherwise stay in the top bit alone.
+      low ^= low >>> 15
+      high ^= high >>> 15
+    }
+  }
+  const hex = (half: number) => (half >>> 0).toString(16).padStart(8, '0')
+  const text = `${hex(high)}${hex(low)}.${sums.join('.')}`
+  digests.set(block, text)
+  return text
+}
+
 /** The box around a block's vertices: its least and its greatest corner. */
 export function geometryBounds({ positions }: GeometryBlock): { min: number[]; max: number[] } {
   const min = [Infinity, Infinity, Infinity]

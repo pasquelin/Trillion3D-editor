@@ -7,6 +7,7 @@ import {
   hlodRefusal,
   loopsBack,
   NO_SETTINGS,
+  mergedMaterials,
   objectRulesOf,
   objectSettingsOf,
   othersMaySet,
@@ -534,5 +535,48 @@ describe('the rules of a model’s objects', () => {
     expect(withLayers({ hlod: { default: 'hlod0' } }, [{ name: 'hlod0' }]).hlod).toEqual({
       layers: [{ name: 'hlod0' }],
     })
+  })
+
+  it("read a node's own extras as the third source, after the rules and the scene", () => {
+    const rules = objectRulesOf({
+      farField: true,
+      objects: [{ match: { node: 'Rock' }, runtimeGrid: 'Rocks' }],
+    })
+    const rock = (extras: unknown) => ({ index: 0, name: 'Rock', extras })
+    const flat = rules.of(
+      rock({ runtimeGrid: 'Own', spatiallyLoaded: false, farField: false, hlod: 'x' }),
+    )
+    // The rule wins for the grid, the scene for the far field; only what neither names comes from
+    // the node: its streaming. Its HLOD mark is no setting here.
+    expect(flat.settings.runtimeGrid).toBe('Rocks')
+    expect(flat.settings.farField).toBe(true)
+    expect(flat.settings.spatiallyLoaded).toBe(false)
+    expect(flat.settings.hlodLayer).toBeNull()
+    const bare = rules.of({
+      index: 1,
+      name: 'Tree',
+      extras: { hlodInclude: false, hlodInstance: true },
+    })
+    expect(bare.settings.includeInHlod).toBe(false)
+    expect(bare.settings.keepAsInstance).toBe(true)
+    // A listing that gives no extras sets nothing.
+    expect(rules.of({ index: 2, name: 'Bush' }).settings.includeInHlod).toBeNull()
+    expect(
+      rules.inherited(rock({ runtimeGrid: 'Own' }), { node: 'Rock' }).settings.runtimeGrid,
+    ).toBe('Own')
+  })
+
+  it('layers a job’s materials, defaults then scene then graphs, entry by entry', () => {
+    expect(
+      mergedMaterials(
+        { Rust: { responsive: true, sky: false }, Sand: { sky: true } },
+        { Rust: { sky: true } },
+        { Rust: { graph: { domain: 'surface' } } },
+      ),
+    ).toEqual({
+      Rust: { responsive: true, sky: true, graph: { domain: 'surface' } },
+      Sand: { sky: true },
+    })
+    expect(mergedMaterials(undefined, undefined)).toBeUndefined()
   })
 })
