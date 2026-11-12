@@ -19,6 +19,7 @@ import type {
 import type { ActorOf } from '@/model/level'
 import { physicsAssetOf, type PhysicsAsset } from '@/model/physicsAsset'
 import { messageOf } from '@shared/guards'
+import { isTriple } from '@shared/vec3'
 import type { ScriptLog } from './scripting'
 
 /** What `self.ragdoll` drives (`game.d.ts`, `RagdollHandle`). */
@@ -85,16 +86,19 @@ const busName = (event: RagdollEvent) => `Ragdoll${event[0]?.toUpperCase()}${eve
 
 const xyz = (value: readonly number[]) => ({ x: value[0] ?? 0, y: value[1] ?? 0, z: value[2] ?? 0 })
 
-/** Three numbers: a point or a way a script writes `[x, y, z]`. */
-const isTriple = (value: unknown): value is readonly number[] =>
-  Array.isArray(value) && value.length === 3 && value.every(item => typeof item === 'number')
-
-/** A script's options as the engine takes them: each `[x, y, z]` a point or a way. */
-const engineFields = (options: Readonly<Record<string, unknown>> | undefined) =>
-  options &&
-  Object.fromEntries(
-    Object.entries(options).map(([key, value]) => [key, isTriple(value) ? xyz(value) : value]),
-  )
+/**
+ * A script's options as the engine takes them, each `[x, y, z]` a point or a way: the engine checks
+ * every option (`RangeError` for one an act, a behaviour or a grip does not take).
+ */
+function engineFields<T>(options: Readonly<Record<string, unknown>> | undefined): T | undefined {
+  if (!options) return undefined
+  const fields = Object.entries(options).map(([key, value]) => [
+    key,
+    isTriple(value) ? xyz(value) : value,
+  ])
+  // `as`: the engine's own check of each option, as the comment above says.
+  return Object.fromEntries(fields) as T
+}
 
 type Held = {
   actor: ActorOf<'model'>
@@ -232,24 +236,19 @@ export function createRagdolls(deps: {
       const said = reactions as Partial<RagdollShotReactions> | undefined
       return ragdoll.shot(xyz(point), xyz(impulse), said, part).index
     },
-    // `as`, here and below: a name the engine lacks is refused by it (`RangeError`), as are the
-    // options an act, a behaviour or a grip does not take.
+    // `as`, here and below: a name the engine lacks is refused by it (`RangeError`).
     act: (name, options) =>
       ragdoll.act(
         name as RagdollActName,
-        options === null ? null : (engineFields(options) as RagdollActOptions | undefined),
+        options === null ? null : engineFields<RagdollActOptions>(options),
       ),
     acting: name => ragdoll.acting(name as RagdollActName),
     perform: (id, params) =>
-      ragdoll.perform(
-        id as RagdollBehaviourId,
-        engineFields(params) as RagdollPerformParams | undefined,
-      ),
+      ragdoll.perform(id as RagdollBehaviourId, engineFields<RagdollPerformParams>(params)),
     is: state => ragdoll.is(state as RagdollState),
     lookAt: point => ragdoll.lookAt(point && xyz(point)),
     aim: (point, side) => ragdoll.aim(point && xyz(point), side),
-    grab: (point, options) =>
-      ragdoll.grab(xyz(point), engineFields(options) as RagdollGrabOptions | undefined),
+    grab: (point, options) => ragdoll.grab(xyz(point), engineFields<RagdollGrabOptions>(options)),
     release: side => ragdoll.release(side),
     get gripping() {
       return ragdoll.gripping

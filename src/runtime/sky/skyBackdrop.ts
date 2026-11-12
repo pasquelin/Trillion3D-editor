@@ -65,6 +65,44 @@ export function withBackdrop<T extends object>(sky: boolean | T, part: BackdropP
   return { ...(typeof sky === 'boolean' ? partsOf(sky) : sky), backdrop: part }
 }
 
+/**
+ * When a sky's owner writes `scene.sky`, which rebuilds the module and has the engine read its
+ * light's whole cube again (`ecarts-moteur.md`): on a change only — the cube and the picture by
+ * identity, a million numbers saying nothing a key could hold, the rest by value —, and once for
+ * changes made together (`together`), as a level's sky worn moves its light, picture and grade.
+ */
+export function createSkyWrites(write: () => void) {
+  let last: { key: string; cube: object | null; map: Texture | null } | null = null
+  let holding = 0
+  return {
+    /** Something moved: written now, or once the changes made together are done. */
+    request() {
+      if (holding === 0) write()
+    },
+    together(change: () => void) {
+      holding++
+      try {
+        change()
+      } finally {
+        holding--
+      }
+      if (holding === 0) write()
+    },
+    /** Whether `settings`, `cube` and `part` differ from what was last written; noted as written. */
+    due(settings: unknown, cube: object | null, part: BackdropPart | null): boolean {
+      const map = part?.map ?? null
+      const key = JSON.stringify([settings, part && { ...part, map: null }])
+      if (last && last.key === key && last.cube === cube && last.map === map) return false
+      last = { key, cube, map }
+      return true
+    },
+    /** Lets go of what was last written, its cube and its picture with it. */
+    forget() {
+      last = null
+    },
+  }
+}
+
 /** How wide a graded video is redrawn: a frame must fit in a video frame's time. */
 const VIDEO_WIDTH = 1280
 
@@ -87,8 +125,6 @@ export function createSkyBackdrop(
 ): SkyBackdrop {
   let map: Texture | null = null
   let intensity = 1
-  let rotation = turnOf(0)
-  let visible = false
 
   let surface: GradedSurface | null = null
   let reader: OffscreenCanvasRenderingContext2D | null = null
@@ -106,26 +142,11 @@ export function createSkyBackdrop(
   /** The canvas lags: painted once the backdrop shows or a flat view draws it, not for `shown`. */
   let canvasStale = false
 
-  /** Told once a change lands: the owner reads `part()` and writes it. */
-  const changed = () => options.onChange()
+  // Told of each change, the owner reads `part()` and writes it when it moved (`createSkyWrites`).
+  const changed = options.onChange
 
   const wear = (next: Texture | null) => {
-    if (map === next) return
     map = next
-    changed()
-  }
-
-  const turn = (rotationY: number) => {
-    const next = turnOf(rotationY)
-    if (next === rotation) return
-    rotation = next
-    changed()
-  }
-
-  const reveal = () => {
-    const next = wanted && source !== null
-    if (next === visible) return
-    visible = next
     changed()
   }
 
@@ -141,7 +162,7 @@ export function createSkyBackdrop(
     return surface
   }
 
-  /** `graded` on the canvas, and the material wearing it. */
+  /** `graded` on the canvas, the backdrop's map. */
   const paintGraded = () => {
     canvasStale = false
     if (!graded) return
@@ -163,7 +184,7 @@ export function createSkyBackdrop(
 
   /**
    * The graded canvas, its texture and the grade's buffers, let go once nothing is painted on
-   * them: after what the material wears instead, which never reads a texture that was forgotten.
+   * them: after the backdrop's map is another, so the sky never reads a texture that was forgotten.
    */
   const dropGraded = () => {
     surface?.texture.dispose()
@@ -214,7 +235,7 @@ export function createSkyBackdrop(
     options.onFrame()
   }
 
-  /** What the material wears for the source and the stack as they stand. */
+  /** The backdrop's map for the source and the stack as they stand. */
   const show = () => {
     if (source?.kind === 'video' && live()) {
       videoTexture ??= engine.texture.video(source.video)
@@ -227,7 +248,6 @@ export function createSkyBackdrop(
       wear(null)
       dropGraded()
     }
-    reveal()
   }
 
   const dropVideo = () => {
@@ -243,35 +263,41 @@ export function createSkyBackdrop(
   }
 
   return {
-    part: () => map && { map, intensity, rotation, visible },
+    part: () =>
+      map && {
+        map,
+        intensity,
+        rotation: turnOf(stack.rotationY),
+        visible: wanted && source !== null,
+      },
     hang(next, adjustments = stack) {
       dropVideo()
       source = next
       graded = null
       stack = adjustments
-      turn(adjustments.rotationY)
       // The film's reader is worth keeping only while a film hangs.
       if (next?.kind !== 'video') reader = null
       show()
       if (next?.kind === 'video') {
         frameRequest = next.video.requestVideoFrameCallback(frameArrived)
       }
+      // Its turn and whether it shows moved too, painted or not behind a hidden backdrop.
+      changed()
     },
     setAdjustments(next) {
       const moved = !samePixels(stack, next)
       stack = next
-      turn(next.rotationY)
       if (moved && source) show()
+      changed()
     },
     setIntensity(next) {
-      if (next === intensity) return
       intensity = next
       changed()
     },
     setVisible(visible) {
       wanted = visible
       if (visible) catchUp()
-      reveal()
+      changed()
     },
     shown() {
       if (source?.kind === 'video' && live()) return frameOf(source)

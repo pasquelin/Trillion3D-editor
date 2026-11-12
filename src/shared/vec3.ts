@@ -12,6 +12,10 @@ export const DEG = Math.PI / 180
 /** Radians to degrees. */
 export const TO_DEGREES = 180 / Math.PI
 
+/** Three finite numbers: a point, a way or a size written `[x, y, z]`. */
+export const isTriple = (value: unknown): value is [number, number, number] =>
+  Array.isArray(value) && value.length === 3 && value.every(Number.isFinite)
+
 const v3 = (x: number, y: number, z: number): V3 => ({ x, y, z })
 export const add = (a: V3, b: V3): V3 => v3(a.x + b.x, a.y + b.y, a.z + b.z)
 export const sub = (a: V3, b: V3): V3 => v3(a.x - b.x, a.y - b.y, a.z - b.z)

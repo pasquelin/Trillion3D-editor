@@ -110,6 +110,21 @@ l'éditeur compris ; l'historique est dans git.
   géométries qui tiennent un même tableau ; en cours sur la branche `1286-editor-gaps`.
 - **Statut** : en cours.
 
+## Une écriture du ciel relit tout son cube
+
+- **Constat** : chaque `scene.sky = …` passe par `partsKey` (`modules/manager.ts`), qui sérialise
+  les parties triées clé par clé. Un `skyLight.cubemap` donné en données (`{ size, texels }`) y est
+  parcouru nombre par nombre : à 256 de côté, 1,18 million de clés à chaque écriture, même quand le
+  cube n'a pas changé. Rien ne règle à l'exécution la rotation ou l'intensité du fond
+  (`backdrop`) sans réécrire tout le module.
+- **En attendant** : `createSkyWrites` (`src/runtime/sky/skyBackdrop.ts`) n'écrit le ciel que s'il
+  a bougé, et une seule fois pour un changement fait d'un coup (une image accrochée, un niveau
+  appliqué). Un glissé de rotation ou d'intensité réécrit encore le ciel à chaque pas.
+- **À ajouter au moteur** : une clé qui ne parcourt jamais une donnée volumineuse (tableau typé,
+  image) ; une écriture de `backdrop.rotation` ou `intensity` seule qui ne regarde pas le cube. En
+  cours sur la branche `1286-editor-gaps`.
+- **Statut** : en cours.
+
 ## Le sens des réglages d'un ragdoll
 
 - **Constat** : `RAGDOLL_SCHEMA` publie pour chaque réglage de `tuning` son unité et ses bornes,

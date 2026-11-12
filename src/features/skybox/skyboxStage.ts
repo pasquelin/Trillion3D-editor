@@ -1,4 +1,3 @@
-import type { Texture } from 'trillion3d'
 import { messageOf } from '@shared/guards'
 import { directionFromAngles, type SphericalAngles } from '@shared/domain/angles'
 import { NEUTRAL_ADJUSTMENTS, type AdjustmentStack } from '@shared/domain/adjustments'
@@ -18,7 +17,7 @@ import {
   type PanoramaProblem,
 } from '@/runtime/sky/hungPanorama'
 import { faceTables, type PanoramaImage } from '@/runtime/sky/panorama'
-import { withBackdrop } from '@/runtime/sky/skyBackdrop'
+import { createSkyWrites, withBackdrop } from '@/runtime/sky/skyBackdrop'
 import { panoramaSky, type SkyCube } from '@/runtime/sky/skyLight'
 import { createSkySun } from '@/runtime/sky/skySun'
 import { createSkyboxPointer } from './skyboxPointer'
@@ -124,8 +123,9 @@ export function createSkyboxStage(
       syncView()
       options.onSourceProblem(null)
     },
-    onLight: () => writeSky(),
-    onBackdrop: () => writeSky(),
+    // Read when called: `writes` is made below, with what it writes.
+    onLight: () => writes.request(),
+    onBackdrop: () => writes.request(),
     // The document names a file that cannot be shown: the previous sky came down first.
     onProblem: (_path, problem, message) => {
       options.onProblem(message)
@@ -152,21 +152,16 @@ export function createSkyboxStage(
     world.invalidate()
   }
 
-  /** What `scene.sky` was last given: it rebuilds the module, so it is written on a change only. */
-  let written: { cube: SkyCube | null; map: Texture | null; key: string } | null = null
-
+  /** Written when it moved (`createSkyWrites`). */
   const writeSky = () => {
-    const cube = panorama.cube()
+    const cube: SkyCube | null = panorama.cube()
     const { rotationY } = stack
     const part = backdrop.part()
-    // The cube and the picture by identity: a million numbers say nothing a key could hold.
-    const key = JSON.stringify([cube && { intensity, rotationY }, part && { ...part, map: null }])
-    const map = part?.map ?? null
-    if (written?.cube === cube && written.map === map && written.key === key) return
-    written = { cube, map, key }
+    if (!writes.due(cube && { intensity, rotationY }, cube, part)) return
     world.scene.sky = withBackdrop(cube ? panoramaSky(cube, { intensity, rotationY }) : false, part)
     world.invalidate()
   }
+  const writes = createSkyWrites(writeSky)
 
   /** Shown when the setting asks for them AND there is a sky to judge, in the immersive view. */
   const syncProbes = () => {
@@ -336,28 +331,31 @@ export function createSkyboxStage(
         world.invalidate()
       }
 
-      const environmentMoved = previous?.environment !== content.environment
-      if (environmentMoved) {
-        intensity = content.environment.intensity
-        backgroundWanted = content.environment.showBackground
-        backdrop.setIntensity(intensity)
-      }
+      // One sky for all of it, its light's intensity included: each write has the engine read the
+      // light's whole cube again.
+      writes.together(() => {
+        const environmentMoved = previous?.environment !== content.environment
+        if (environmentMoved) {
+          intensity = content.environment.intensity
+          backgroundWanted = content.environment.showBackground
+          backdrop.setIntensity(intensity)
+        }
 
-      const graded = previous?.adjustments !== content.adjustments
-      if (graded) stack = content.adjustments
+        const graded = previous?.adjustments !== content.adjustments
+        if (graded) stack = content.adjustments
 
-      // Before `syncView`, which reads the sky through the probes.
-      const skyMoved = panorama.load(content.source?.path ?? null)
+        // Before `syncView`, which reads the sky through the probes.
+        const skyMoved = panorama.load(content.source?.path ?? null)
 
-      if (environmentMoved || skyMoved) syncView()
-      if (environmentMoved && panorama.cube()) writeSky()
+        if (environmentMoved || skyMoved) syncView()
 
-      // Instant on the picture; what the surfaces receive catches up once the hand settles.
-      if (graded) {
-        panorama.grade(stack)
-        world.invalidate()
-        if (view !== 'immersive') queueFlat()
-      }
+        // Instant on the picture; what the surfaces receive catches up once the hand settles.
+        if (graded) {
+          panorama.grade(stack)
+          world.invalidate()
+          if (view !== 'immersive') queueFlat()
+        }
+      })
     },
     setView(next) {
       if (next === view) return
