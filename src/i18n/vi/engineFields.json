@@ -23,7 +23,13 @@
         "minSunElevation": "Dưới độ cao này, ánh sáng mặt trời ngừng tối đi và đỏ lên khi xuyên qua không khí, như thể mặt trời dừng lại ở đó. Hãy nâng nó để giữ chút ánh sáng sau hoàng hôn; ở -90 thì không có giới hạn.",
         "sampleCountScale": "Số bước tính toán của không khí: dưới 1 thì nhanh hơn và thô hơn, trên 1 thì mịn hơn, trong giới hạn chất lượng của engine. Hãy hạ nó nếu bầu trời tốn quá nhiều, nâng nó nếu xuất hiện các dải.",
         "inMainView": "Vẽ bầu trời, đĩa mặt trời và sương mù lên màn hình. Khi tắt, bầu trời đen và các cài đặt sương mù biến mất, nhưng không khí vẫn nhuộm màu mặt trời và nuôi ánh sáng bầu trời.",
-        "holdout": "Vẽ bầu trời màu đen và cắt nó khỏi alpha của ảnh (holdout), để ghép sau này lên một ảnh khác. Cần các cài đặt phim của engine giữ alpha."
+        "holdout": "Vẽ bầu trời màu đen và cắt nó khỏi alpha của ảnh (holdout), để ghép sau này lên một ảnh khác. Cần các cài đặt phim của engine giữ alpha.",
+        "ozoneLayer": "Vị trí của tầng ozon làm bầu trời xanh lên lúc hoàng hôn: độ cao, độ dày và mật độ của nó.",
+        "ozoneLayerFields": {
+          "altitude": "Độ cao, tính bằng kilômét, nơi tầng ozon dày đặc nhất; mặc định 25.",
+          "width": "Khoảng cách, tính bằng kilômét, từ đỉnh tầng đến nơi nó kết thúc; mặc định 15.",
+          "peak": "Mật độ tại đỉnh, tính theo phần của hệ số hấp thụ của ozon; mặc định 1. 0 sẽ xóa ozon."
+        }
       },
       "sun": {
         "intensity": "Độ mạnh của ánh sáng mặt trời phía trên không khí; không khí sau đó làm nó dịu đi và nhuộm màu khi đi xuống. Bầu trời sáng lên theo nó; phơi sáng quyết định mắt thấy được bao nhiêu",
@@ -108,7 +114,18 @@
         "inMainView": "Hiện sương mù trên màn hình. Khi tắt, nó vẫn có thể nhuộm ánh sáng môi trường qua ảnh chụp bầu trời.",
         "inSkyCapture": "Đặt sương mù xa lên bầu trời trong ảnh chụp trực tiếp, để nó cũng nhuộm ánh sáng môi trường của cảnh. Tắt đi nếu sương mù làm bẩn ánh sáng.",
         "inReflectionCaptures": "Hiện sương mù trong cảnh mà ánh sáng bầu trời chụp khi nguồn của nó là một cảnh được chụp.",
-        "holdout": "Vẽ sương mù màu đen và cắt nó khỏi alpha của ảnh (holdout), để ghép sau này lên một ảnh khác. Cần các cài đặt phim của engine giữ alpha."
+        "holdout": "Vẽ sương mù màu đen và cắt nó khỏi alpha của ảnh (holdout), để ghép sau này lên một ảnh khác. Cần các cài đặt phim của engine giữ alpha.",
+        "directional": "Quầng sáng mà mặt trời chiếu lên trong sương mù khi nhìn về phía nó: độ sắc nét, nơi nó bắt đầu và màu của nó.",
+        "directionalFields": {
+          "exponent": "Độ sắc nét của quầng sáng, trên 0: càng cao, quầng càng co lại quanh mặt trời; mặc định 4.",
+          "startDistance": "Khoảng cách, tính bằng mét, trước đó sương mù không tán xạ ánh sáng mặt trời; mặc định 100.",
+          "color": "Ánh sáng tán xạ về phía mặt trời, nhân với ánh sáng của chính mặt trời. Đen: chỉ khí quyển chiếu sáng sương mù."
+        },
+        "skyLightScattering": "Sương mù được chiếu sáng bởi hình ảnh bầu trời mà ánh sáng bầu trời thu lại, chứ không chỉ bởi màu riêng của nó.",
+        "skyLightScatteringFields": {
+          "strength": "Màu sương mù đến từ ánh sáng bầu trời bao nhiêu thay vì từ màu riêng của nó, từ 0 đến 1; mặc định 0.",
+          "roughness": "Độ mờ khi đọc hình ảnh bầu trời, từ 0 đến 1: càng cao, ánh sáng càng dịu; mặc định 0,15."
+        }
       },
       "clouds": {
         "baseAltitudeKm": "Độ cao của đáy mây so với mặt đất. Hãy hạ nó để có mây thấp mà người chơi có thể đi xuyên qua hoặc bay qua.",
@@ -2643,7 +2660,13 @@
           "minSunElevation": "Mặt trời tối thiểu (°)",
           "sampleCountScale": "Chất lượng tính toán",
           "inMainView": "Trong khung nhìn",
-          "holdout": "Cắt alpha"
+          "holdout": "Cắt alpha",
+          "ozoneLayer": "Tầng ozon",
+          "ozoneLayerFields": {
+            "altitude": "Độ cao (km)",
+            "width": "Nửa độ dày (km)",
+            "peak": "Mật độ tại đỉnh"
+          }
         },
         "sun": {
           "intensity": "Cường độ (lux)",
@@ -2728,7 +2751,18 @@
           "inMainView": "Trong khung nhìn",
           "inSkyCapture": "Trong chụp bầu trời",
           "inReflectionCaptures": "Trong chụp cảnh",
-          "holdout": "Cắt alpha"
+          "holdout": "Cắt alpha",
+          "directional": "Quầng sáng mặt trời",
+          "directionalFields": {
+            "exponent": "Độ sắc nét",
+            "startDistance": "Bắt đầu (m)",
+            "color": "Màu"
+          },
+          "skyLightScattering": "Ánh sáng bầu trời",
+          "skyLightScatteringFields": {
+            "strength": "Phần bầu trời",
+            "roughness": "Mờ"
+          }
         },
         "clouds": {
           "baseAltitudeKm": "Độ cao đáy (km)",

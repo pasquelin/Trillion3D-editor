@@ -100,15 +100,27 @@ l'éditeur compris ; l'historique est dans git.
 
 ## Deux géométries sur les mêmes nombres
 
-- **Constat** : deux `Geometry` posées sur le même `Float32Array` partagent leurs pages : en lâcher
-  une lâche celles de l'autre. La session du monde échoue alors (`PAGE_STREAM_FAILED …
-  HELD_PAGE_RELEASED`), et la vue ne dessine plus rien. Retiré à tort le 11/11 : le moteur
-  confirme qu'aucun commit ni test ne couvre ce cas à `2d50a600bb`.
+- **Constat** : deux `Geometry` posées sur le même `Float32Array` partageaient leurs pages : en
+  lâcher une lâchait celles de l'autre, et la session du monde échouait (`PAGE_STREAM_FAILED …
+  HELD_PAGE_RELEASED`). Le moteur dit l'avoir corrigé par 406f40a31a (pages nommées par leur
+  contenu, dans l'épingle `2d50a600bb`), prouvé par ses tests, pas encore vu dans l'éditeur.
 - **En attendant** : `engineGeometry` (`src/runtime/geometryBlocks.ts`) donne à chaque géométrie sa
   propre copie des nombres du bloc : N nœuds qui dessinent un même maillage en tiennent N copies.
-- **À ajouter au moteur** : tenir les pages par géométrie, pas par tableau, ou compter les
-  géométries qui tiennent un même tableau ; en cours sur la branche `1286-editor-gaps`.
-- **Statut** : en cours.
+- **À faire dans l'éditeur** : retirer les copies, puis vérifier dans le viewport qu'aucune
+  session n'échoue en reconstruisant un modèle ouvert en scène.
+- **Statut** : à vérifier.
+
+## Le brouillard : quatre réglages que le schéma ne publie pas
+
+- **Constat** : `SceneHeightFog` a `secondLayer`, `cubemap`, `volumetric` et
+  `screenSpaceScattering`, mais `SKY_SCHEMA` les laisse de côté (`PublishedFog`,
+  `llm/atmosphereMeanings.ts`) : ni le panneau ni un agent ne les atteignent. La part de la lumière
+  du ciel dans le brouillard (`skyLightScattering.strength`, de 0 à 1) n'a pas de maximum publié.
+- **En attendant** : rien ne les règle ; les lignes qui attendent le volume du brouillard le disent
+  (`NO_VOLUME`, `src/features/details/skyRows.ts`).
+- **À ajouter au moteur** : ces quatre objets dans le schéma publié, comme `directional`, et le
+  maximum de `strength`.
+- **Statut** : à demander.
 
 ## Une écriture du ciel relit tout son cube
 
@@ -293,14 +305,6 @@ l'éditeur compris ; l'historique est dans git.
   valeur par défaut d'un champ pour la sorte d'un objet, par exemple
   `fields().defaultOf(objet, nom)`.
 - **Statut** : en file d'attente.
-
-## Valeurs par défaut de l'atmosphère
-
-- **Constat** : `ATMOSPHERE_DEFAULTS` (`scene/core/atmosphere.ts`) n'est pas exporté.
-- **En attendant** : `scripts/engine-schema.ts` l'exporte pour sa seule construction
-  (`PRIVATE_TABLES`) et l'écrit dans le schéma.
-- **À ajouter au moteur** : exporter `ATMOSPHERE_DEFAULTS`, à côté des autres tables du ciel.
-- **Statut** : ouvert.
 
 ## Un ciel en flottants retouché dans l'éditeur d'images
 

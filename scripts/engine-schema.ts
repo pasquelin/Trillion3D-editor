@@ -17,10 +17,11 @@
  */
 import { build } from 'esbuild'
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
+import { fieldsWhere } from '../src/shared/collections.ts'
 import { isPlainRecord } from '../src/shared/guards.ts'
 import { ENGINE, ENGINE_TYPES, ROOT } from './engine.ts'
 
@@ -48,14 +49,6 @@ export { RAGDOLL_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/ragdollSchem
 export { STRUCTURED_FIELDS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/structuredFieldsSchema.ts'
 export { CAMERA_POST_PROCESS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/cameraPostProcessSchema.ts'
 export { WORLD_SETTINGS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/worldSettingsSchema.ts'
-export { SUN_LIGHT_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/sunPart.ts'
-export { LIGHT_SHAFT_LIGHT_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/lightShafts.ts'
-export { CLOUD_SHADOW_LIGHT_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/cloudShadow.ts'
-export { SKY_LIGHT_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/skyLight.ts'
-export { CLOUD_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/clouds.ts'
-export { CLOUD_MATERIAL_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/cloudMaterial.ts'
-export { ATMOSPHERE_DEFAULTS } from '${ENGINE}/packages/sdk-core/src/scene/core/atmosphere.ts'
-export { HEIGHT_FOG_DEFAULTS } from '${ENGINE}/packages/sdk-core/src/scene/core/fogHeight.ts'
 export { COLLISION_CHANNELS, COLLISION_PROFILES, RESPONSE, defaultProfile } from '${ENGINE}/packages/sdk-core/src/physics/collisionChannels.ts'
 export { HUMAN_BODY } from '${ENGINE}/packages/sdk-core/src/collision/characterSettings.ts'
 export { HEAD_DEFAULTS } from '${ENGINE}/packages/sdk-browser/src/camera/controls/look.ts'
@@ -63,32 +56,6 @@ export { ARM_DEFAULTS } from '${ENGINE}/packages/sdk-browser/src/camera/controls
 export { STREAMING_SOURCE_RULES, STREAMING_SHAPE_RULES } from '${ENGINE}/packages/sdk-core/src/contracts/streamingSourceOptions.ts'
 export { VEHICLE_SPECS, VEHICLE_UNREAD_OPTIONS } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicleSpec.ts'
 `
-
-/** Tables the engine keeps module-private: exported for this build only, so their fields can be
- *  listed without asking the engine to publish them (an engine gap, `docs/fr/ecarts-moteur.md`). */
-const PRIVATE_TABLES: Record<string, string> = {
-  'scene/core/atmosphere.ts': 'ATMOSPHERE_DEFAULTS',
-}
-const PRIVATE_FILTER = new RegExp(
-  `sdk-core/src/(${Object.keys(PRIVATE_TABLES)
-    .map(file => file.replace(/[.]ts$/, ''))
-    .join('|')})\\.ts$`,
-)
-const exposePrivate = {
-  name: 'expose-private-tables',
-  setup(bundler: {
-    onLoad: (
-      options: { filter: RegExp },
-      run: (args: { path: string }) => Promise<{ contents: string; loader: 'ts' } | undefined>,
-    ) => void
-  }) {
-    bundler.onLoad({ filter: PRIVATE_FILTER }, async ({ path }) => {
-      const table = Object.entries(PRIVATE_TABLES).find(([file]) => path.endsWith(file))?.[1]
-      if (!table) return undefined
-      return { contents: `${await readFile(path, 'utf8')}\nexport { ${table} }\n`, loader: 'ts' }
-    })
-  },
-}
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json }
 type Schema = { [key: string]: Json }
@@ -114,7 +81,6 @@ async function engineTables() {
     format: 'esm',
     platform: 'node',
     logLevel: 'warning',
-    plugins: [exposePrivate],
   })
   return import(`${pathToFileURL(out).href}?t=${Date.now()}`)
 }
@@ -290,39 +256,6 @@ function rulesSchema(
 
 const bounded = (value: Json | undefined): value is number =>
   typeof value === 'number' && Math.abs(value) < Number.MAX_SAFE_INTEGER
-
-/**
- * A sky field as the engine's own sky schema publishes it: a colour a person picks marked so
- * (`format: 'color'`, 0 to 1; a coefficient or a scale is `linear-rgb`, never a picker), counted in
- * the unit (`unit`) given it, and said in the engine's sentence.
- */
-function markedField(schema: Schema, engine: Schema | undefined): Schema {
-  const said = engine?.description || schema.description
-  return {
-    ...schema,
-    ...(engine?.format === 'color' && { format: 'color' }),
-    ...unitIn(engine),
-    ...(said && { description: said }),
-  }
-}
-
-/** The sky's parts, each field marked as the engine's own sky schema publishes it (`markedField`). */
-function markedSky(
-  marked: Record<string, Record<string, Schema>>,
-  parts: Record<string, Record<string, Schema>>,
-) {
-  return Object.fromEntries(
-    Object.entries(parts).map(([part, fields]) => [
-      part,
-      Object.fromEntries(
-        Object.entries(fields).map(([field, schema]) => [
-          field,
-          markedField(schema, marked[part]?.[field]),
-        ]),
-      ),
-    ]),
-  )
-}
 
 /** Defaults written as plain values: each field's kind read from its default. */
 function defaultsSchema(defaults: Record<string, unknown>, docs: Record<string, Schema> = {}) {
@@ -507,8 +440,6 @@ async function main() {
     ),
   )
   const FILES = {
-    atmosphere: 'sdk-core/src/scene/core/atmosphere.d.ts',
-    fog: 'sdk-core/src/scene/core/fogHeight.d.ts',
     material: 'sdk-core/src/world/material/material.d.ts',
     light: 'sdk-core/src/world/light/light.d.ts',
     mesh: 'sdk-core/src/world/object/mesh.d.ts',
@@ -550,23 +481,10 @@ async function main() {
     ragdoll: tables.RAGDOLL_SCHEMA,
     // A camera's own post-process (`Camera.postProcessSettings`): each field, its family, its blend.
     cameraPostProcess: tables.CAMERA_POST_PROCESS_SCHEMA,
-    sky: markedSky(tables.SKY_SCHEMA, {
-      atmosphere: defaultsSchema(
-        tables.ATMOSPHERE_DEFAULTS,
-        fields(FILES.atmosphere, 'SceneAtmosphere'),
-      ),
-      sun: {
-        ...rulesSchema(tables.ruleSchema, tables.SUN_LIGHT_RULES),
-        ...rulesSchema(tables.ruleSchema, tables.LIGHT_SHAFT_LIGHT_RULES),
-        ...rulesSchema(tables.ruleSchema, tables.CLOUD_SHADOW_LIGHT_RULES),
-      },
-      skyLight: rulesSchema(tables.ruleSchema, tables.SKY_LIGHT_RULES),
-      heightFog: defaultsSchema(tables.HEIGHT_FOG_DEFAULTS, fields(FILES.fog, 'SceneHeightFog')),
-      clouds: {
-        ...rulesSchema(tables.ruleSchema, tables.CLOUD_RULES),
-        ...rulesSchema(tables.ruleSchema, tables.CLOUD_MATERIAL_RULES),
-      },
-    }),
+    // The sky module's parts as the engine publishes them, each field's kind, bounds, the level's
+    // defaults, colours, unit and sentence; the backdrop is the level's picture (`levelSky.ts`),
+    // no form's.
+    sky: fieldsWhere<Record<string, Schema>>(tables.SKY_SCHEMA, part => part !== 'backdrop'),
     // The collision tables, all from the engine: its 64 channels (the first eight its own), its
     // profiles, the profile a body gets when it names none, the responses and the shapes.
     collision: {

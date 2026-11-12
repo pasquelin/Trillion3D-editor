@@ -99,7 +99,8 @@
         },
         "heightFog": {
           "reach": "Portée",
-          "views": "Où il se dessine"
+          "views": "Où il se dessine",
+          "light": "Lumière"
         },
         "clouds": {
           "storm": "Orage et éclairs",
@@ -130,7 +131,8 @@
         },
         "heightFog": {
           "reach": "Où le brouillard s’arrête au loin, et la couleur qu’il reçoit de l’atmosphère.",
-          "views": "Les vues qui montrent le brouillard, et sa découpe pour la composition."
+          "views": "Les vues qui montrent le brouillard, et sa découpe pour la composition.",
+          "light": "La lumière que le brouillard reçoit : le halo du soleil, et l’image du ciel captée par la lumière du ciel."
         },
         "clouds": {
           "storm": "La couleur des nuages d’orage et les éclairs. Pour un ciel menaçant.",

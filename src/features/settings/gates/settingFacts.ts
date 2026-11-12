@@ -66,11 +66,6 @@ const ALWAYS_WRITTEN: Readonly<Record<string, readonly string[]>> = {
   viewDistance: ['pixelError'],
 }
 
-/** The level's sun turns these on over the light's default (`modules/sky/sunPart.ts`). */
-const LEVEL_SKY_DEFAULTS: Partial<Record<SkyPartName, Readonly<Record<string, unknown>>>> = {
-  sun: { shaftOcclusion: true, shadowsClouds: true },
-}
-
 /** What the level's post-process starts on: the engine's own, where the level sets nothing. */
 const POST_DEFAULTS: Readonly<Record<string, unknown>> = {
   exposure: 'auto',
@@ -270,9 +265,8 @@ export function settingFacts(schema: EngineSchema, sources: FactSources): Settin
   const skyField: SettingFacts['skyField'] = (part, field) => {
     if (!world.skyHas(part)) return undefined
     return (
-      fieldsOf(partsOf(drawn)[part])[field] ??
-      LEVEL_SKY_DEFAULTS[part]?.[field] ??
-      schema.sky[part]?.[field]?.default
+      // The schema's default is the level's own (`SKY_SCHEMA` reads it over the light's rule).
+      fieldsOf(partsOf(drawn)[part])[field] ?? schema.sky[part]?.[field]?.default
     )
   }
   const lamps = lampsOfTheAir(sources.level?.actors)

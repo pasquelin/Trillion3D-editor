@@ -23,7 +23,13 @@
         "minSunElevation": "Sotto questa altezza, la luce del sole smette di scurirsi e di arrossarsi attraversando l’aria, come se si fermasse lì. Da alzare per conservare un po’ di luce dopo il tramonto; a -90 non c’è limite.",
         "sampleCountScale": "Numero di passi del calcolo dell’aria: sotto 1 è più rapido e più grossolano, sopra più fine, entro i limiti massimi di qualità del motore. Da abbassare se il cielo costa troppo, da alzare se compaiono delle bande.",
         "inMainView": "Disegna il cielo, il disco del sole e la foschia sullo schermo. Spento, il cielo è nero e le impostazioni della foschia spariscono, ma l’aria continua a tingere il sole e ad alimentare la luce del cielo.",
-        "holdout": "Disegna il cielo in nero e lo ritaglia nell’alfa dell’immagine (holdout), per comporlo poi su un’altra immagine. Richiede le impostazioni della pellicola del motore che conservano l’alfa."
+        "holdout": "Disegna il cielo in nero e lo ritaglia nell’alfa dell’immagine (holdout), per comporlo poi su un’altra immagine. Richiede le impostazioni della pellicola del motore che conservano l’alfa.",
+        "ozoneLayer": "Dove si trova l’ozono che fa virare il cielo al blu al crepuscolo: la sua altitudine, il suo spessore e la sua densità.",
+        "ozoneLayerFields": {
+          "altitude": "L’altitudine, in chilometri, dove lo strato di ozono è più denso; 25 per impostazione predefinita.",
+          "width": "La distanza, in chilometri, dal picco dello strato fino al punto in cui finisce; 15 per impostazione predefinita.",
+          "peak": "La densità al picco, come quota del coefficiente di assorbimento dell’ozono; 1 per impostazione predefinita. 0 rimuove l’ozono."
+        }
       },
       "sun": {
         "intensity": "Intensità della luce del sole sopra l’aria, che l’aria poi attenua e tinge scendendo. Il cielo si schiarisce con essa; l’esposizione decide cosa ne vede l’occhio.",
@@ -108,7 +114,18 @@
         "inMainView": "Mostra la nebbia sullo schermo. Spenta, può ancora tingere la luce ambientale tramite la cattura del cielo.",
         "inSkyCapture": "Posa la nebbia lontana sul cielo nella cattura in diretta, così tinge anche la luce ambientale della scena. Da disattivare se la nebbia sporca l’illuminazione.",
         "inReflectionCaptures": "Mostra la nebbia nella scena che la luce del cielo cattura quando la sua sorgente è una scena catturata.",
-        "holdout": "Disegna la nebbia in nero e la ritaglia nell’alfa dell’immagine (holdout), per comporla poi su un’altra immagine. Richiede le impostazioni film del motore che conservano l’alfa."
+        "holdout": "Disegna la nebbia in nero e la ritaglia nell’alfa dell’immagine (holdout), per comporla poi su un’altra immagine. Richiede le impostazioni film del motore che conservano l’alfa.",
+        "directional": "L’alone che il sole accende nella nebbia quando si guarda verso di lui: la sua nitidezza, dove inizia e il suo colore.",
+        "directionalFields": {
+          "exponent": "La nitidezza dell’alone, sopra 0: più è alta, più si stringe attorno al sole; 4 per impostazione predefinita.",
+          "startDistance": "La distanza, in metri, prima della quale la nebbia non diffonde la luce del sole; 100 per impostazione predefinita.",
+          "color": "La luce diffusa verso il sole, moltiplicata per quella del sole stesso. Nero: solo l’atmosfera illumina la nebbia."
+        },
+        "skyLightScattering": "La nebbia illuminata dall’immagine del cielo che cattura la luce del cielo, invece che dal solo colore.",
+        "skyLightScatteringFields": {
+          "strength": "Quanto del colore della nebbia viene dalla luce del cielo invece che dal proprio, da 0 a 1; 0 per impostazione predefinita.",
+          "roughness": "La sfocatura con cui si legge l’immagine del cielo, da 0 a 1: più è alta, più la luce è morbida; 0,15 per impostazione predefinita."
+        }
       },
       "clouds": {
         "baseAltitudeKm": "Altezza della base delle nuvole sopra il suolo. Abbassala per avere nuvole basse che il giocatore può attraversare.",
@@ -2643,7 +2660,13 @@
           "minSunElevation": "Sole min. (°)",
           "sampleCountScale": "Finezza del calcolo",
           "inMainView": "Nella vista",
-          "holdout": "Ritaglio alpha"
+          "holdout": "Ritaglio alpha",
+          "ozoneLayer": "Strato di ozono",
+          "ozoneLayerFields": {
+            "altitude": "Altitudine (km)",
+            "width": "Mezzo spessore (km)",
+            "peak": "Densità al picco"
+          }
         },
         "sun": {
           "intensity": "Intensità (lux)",
@@ -2728,7 +2751,18 @@
           "inMainView": "Nella vista",
           "inSkyCapture": "Nella cattura",
           "inReflectionCaptures": "Scena catturata",
-          "holdout": "Ritaglio alpha"
+          "holdout": "Ritaglio alpha",
+          "directional": "Bagliore del sole",
+          "directionalFields": {
+            "exponent": "Nitidezza",
+            "startDistance": "Inizio (m)",
+            "color": "Colore"
+          },
+          "skyLightScattering": "Luce del cielo",
+          "skyLightScatteringFields": {
+            "strength": "Quota del cielo",
+            "roughness": "Sfocatura"
+          }
         },
         "clouds": {
           "baseAltitudeKm": "Altitudine (km)",
