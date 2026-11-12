@@ -67,12 +67,13 @@ export function createKeyedHistory<K, S>(
   write: (key: K, state: S, history: History<S>) => void,
 ) {
   const moved = (key: K, move: (state: S, history: History<S>) => [S, History<S>]) => {
-    // Mid-drag, the drag closes as one step and this takes it back whole (`cancelHeldGesture`).
-    cancelHeldGesture()
     const held = read(key)
     if (!held) return false
     const [state, history] = move(held.state, held.history)
     if (history === held.history) return false
+    // Mid-drag, the drag closes as one step and this takes it back whole (`cancelHeldGesture`):
+    // only a move that took something back, not one aimed at nothing.
+    cancelHeldGesture()
     write(key, state, history)
     return true
   }

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
 import { newId, uniqueName } from '@/model/factory'
 import {
   DEFAULT_SPLINE,
@@ -172,12 +172,15 @@ export const SPLINE_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noLevel,
     run: async ({ splineId, points, ...patch }) => {
+      const within = editContext()
       const held = splineOf(requireLevel(), splineId)
       const placed: SplinePoint[] | undefined = points ? [] : undefined
       for (const [index, point] of (points ?? []).entries())
         placed?.push(await laid(held.terrainId, point, held.points[index] ?? DEFAULT_SPLINE_POINT))
-      const next = editLevel(`terrain:spline:${splineId}:${Object.keys(patch).join(',')}`, level =>
-        patchSpline(level, splineId, { ...patch, ...(placed ? { points: placed } : {}) }),
+      const next = within(() =>
+        editLevel(`terrain:spline:${splineId}:${Object.keys(patch).join(',')}`, level =>
+          patchSpline(level, splineId, { ...patch, ...(placed ? { points: placed } : {}) }),
+        ),
       )
       return summaryOf(splineOf(next, splineId))
     },

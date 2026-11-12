@@ -11,6 +11,7 @@
  */
 
 import { listeners } from '@/helpers/listeners'
+import { settledWithin } from '@/helpers/settledWithin'
 
 export type EditGesture = number
 
@@ -42,24 +43,35 @@ export function endEditGesture(): void {
 const ended = listeners()
 /** A gesture nobody lets go of must not hold an agent's action forever. */
 const WAIT_FOR_GESTURE_MS = 3000
+/** The gesture an agent's wait last ran out on: a field held on and on — a caret left in a box —
+ *  holds the agents once, not at each of their calls. */
+let waitedOut: EditGesture | null = null
+
+/** Whether an agent's edit asked now waits for a field's gesture: one is held, and no wait ran
+ *  out on it yet. */
+export function holdsAgents(): boolean {
+  const gesture = heldEditGesture()
+  return gesture !== null && gesture !== waitedOut
+}
 
 /**
- * Resolves once the gesture a field holds is over (or after a few seconds); null when none is held,
- * so a caller with nothing to wait for does not wait a turn. An agent's edit asked in the middle of
- * a drag waits for it: its own step, written after the drag's, which stays one step instead of two
- * halves with the agent's between them.
+ * Resolves once the gesture a field holds is over, or after a few seconds, from when on it holds
+ * no agent (`holdsAgents`). An agent's edit asked in the middle of a drag waits for it: its own
+ * step, written after the drag's, which stays one step instead of two halves with the agent's
+ * between them.
  */
-export function heldGestureEnded(): Promise<void> | null {
-  if (heldEditGesture() === null) return null
-  return new Promise(resolve => {
-    const done = () => {
-      clearTimeout(timer)
-      off()
-      resolve()
-    }
-    const timer = setTimeout(done, WAIT_FOR_GESTURE_MS)
-    const off = ended.on(done)
-  })
+export function heldGestureEnded(): Promise<unknown> {
+  const gesture = held
+  return settledWithin(
+    WAIT_FOR_GESTURE_MS,
+    ended.on,
+    // `held`, not `heldEditGesture()`: a check must not end a gesture while `ended` is told.
+    () => (held === gesture ? undefined : true),
+    () => {
+      waitedOut = gesture
+      return true
+    },
+  )
 }
 
 /** The gesture a ⌘Z cut short: its hand goes on holding it, but nothing it writes lands. */
@@ -74,8 +86,12 @@ export function cancelHeldGesture(): void {
   cancelled = heldEditGesture()
 }
 
+/** Whether `gesture` is one a history move cancelled: what it writes is dropped. */
+export const isCancelled = (gesture: EditGesture | null): boolean =>
+  gesture !== null && gesture === cancelled
+
 /** Whether the edit being written is one of a gesture a history move cancelled (to be dropped). */
-export const writingCancelled = (): boolean => writing !== null && writing === cancelled
+export const writingCancelled = (): boolean => isCancelled(writing)
 
 /**
  * The gesture a field holds now: what an edit its hand asks for carries (`act`). A field gone is
@@ -109,6 +125,13 @@ export const ownGesture =
   <T>(onChange: (value: T) => void): ((value: T) => void) =>
   value =>
     inEditGesture(newEditGesture(), () => onChange(value))
+
+/**
+ * Runs `edit` in the gesture under way, or in one of its own: an edit whose id alone would merge
+ * it with the next one of that id (two clicks on « Add ») stays its own step.
+ */
+export const inOwnGesture = <T>(edit: () => T): T =>
+  inEditGesture(writing ?? newEditGesture(), edit)
 
 /** The gesture of the edit under way, or null: what a store tags the entry it pushes with. */
 export const currentEditGesture = (): EditGesture | null => writing

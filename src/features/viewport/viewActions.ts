@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
 import { hideIn, isolating, NOTHING_ISOLATED } from '@/engines/scene/isolation'
 import { currentViewport, requireViewport, viewportUnavailable } from '@/engine/viewportRegistry'
 import { setTransforms } from '@/model/edits'
@@ -250,9 +250,12 @@ export const VIEW_ACTIONS: ActionDef[] = [
     unavailable: noViewport,
     run: async ({ ids }) => {
       const roots = topmost(requireLevel(), actorsAsked(ids, 'move to the camera'))
+      const within = editContext()
       const moves = (await requireViewport()).cameraMoves(roots)
       if (moves.size > 0)
-        editLevel(`toView:${[...moves.keys()].join(',')}`, level => setTransforms(level, moves))
+        within(() =>
+          editLevel(`toView:${[...moves.keys()].join(',')}`, level => setTransforms(level, moves)),
+        )
       return Object.fromEntries(moves)
     },
   }),
