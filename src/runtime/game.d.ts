@@ -213,7 +213,7 @@ declare module '@game' {
     /** Whether a hand grips. */
     readonly gripping: boolean
     /** Its tuning, group by group (`fall`, `step`, `fracture`…), each value in its unit: read
-     *  whole, a copy a change in place leaves as it was; written as a patch:
+     *  whole, frozen: a change in place throws (`TypeError`); written as a patch:
      *  `self.ragdoll.tuning = { fall: { land: 0.6 } }`. */
     get tuning(): Readonly<Record<string, Readonly<Record<string, number>>>>
     set tuning(patch: Record<string, Record<string, number>>)

@@ -145,9 +145,9 @@ function blendFields(file: MaterialFile): Record<string, MaterialParameterValue>
 
 /**
  * The textures a scene's wearers have read, by image, colour space and URL — kept across their
- * rebuilds, so a parameter moved does not read its images again. Never shared between scenes:
- * each world draws on its own device, and an engine object worn in two worlds is drawn in one of
- * them only (`ecarts-moteur.md`).
+ * rebuilds, so a parameter moved does not read its images again. One shelf a scene: the engine
+ * draws a texture in every world that wears it, but its `dispose` takes it from all of them, so
+ * each scene reads and lets go of its own.
  */
 export type TextureShelf = Map<string, Promise<Texture>>
 
@@ -324,9 +324,9 @@ export async function buildMaterialFile(
 
 /**
  * Something that wears a material file — a mesh, or a light as its light function. The material
- * is shared with the wearers of the same file and sidedness in its scene, never across scenes:
- * each world draws on its own device, and a material worn in two would be dark in one of them.
- * A wearer that scripts changed has one of its own.
+ * is shared with the wearers of the same file and sidedness in its scene, not across scenes: each
+ * scene builds and lets go of its own, as its textures (`TextureShelf`). A wearer that scripts
+ * changed has one of its own.
  */
 type Wearer = {
   path: string

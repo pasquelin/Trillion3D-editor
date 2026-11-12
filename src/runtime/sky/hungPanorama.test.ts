@@ -7,10 +7,14 @@ import { createHungPanorama, type PaintedSkies } from './hungPanorama'
 const backdrop = vi.hoisted(() => ({ log: [] as unknown[][] }))
 
 vi.mock('./skyBackdrop', () => ({
-  createSkyBackdrop: () => ({
+  createSkyBackdrop: (_engine: unknown, options: { onChange: () => void }) => ({
     part: () => null,
-    hang: (source: { path?: string } | null, stack: unknown) =>
-      backdrop.log.push(['hang', source?.path ?? null, stack]),
+    // A hang moves its map, its turn and whether it shows: told as each moves.
+    hang: (source: { path?: string } | null, stack: unknown) => {
+      backdrop.log.push(['hang', source?.path ?? null, stack])
+      options.onChange()
+      options.onChange()
+    },
     setAdjustments: (stack: unknown) => backdrop.log.push(['grade', stack]),
     dispose: () => undefined,
   }),
@@ -37,14 +41,15 @@ const B = 'Images/b.png'
 function setup(settleGrade = false, painted?: PaintedSkies) {
   const reads = vi.fn(async (_path: string) => new Uint8Array())
   const watchers: ((path: string) => void)[] = []
+  const told: string[] = []
   // `as`: the backdrop is mocked, so nothing here reaches the engine.
   const hung = createHungPanorama({} as Engine, {
     maxWidth: 4,
     read: reads,
     onFrame: () => undefined,
-    onBackdrop: () => undefined,
+    onBackdrop: () => told.push('backdrop'),
     onHung: () => undefined,
-    onLight: () => undefined,
+    onLight: () => told.push('light'),
     onProblem: () => undefined,
     watch: listen => {
       watchers.push(listen)
@@ -53,7 +58,7 @@ function setup(settleGrade = false, painted?: PaintedSkies) {
     settleGrade,
     painted,
   })
-  return { hung, reads, watchers }
+  return { hung, reads, watchers, told }
 }
 
 const graded = (patch: Partial<AdjustmentStack>): AdjustmentStack => ({
@@ -62,6 +67,17 @@ const graded = (patch: Partial<AdjustmentStack>): AdjustmentStack => ({
 })
 
 describe('a file hung as the backdrop', () => {
+  it('tells its owner once its light is made, not once for each move of the backdrop', async () => {
+    const { hung, told } = setup()
+    hung.load(A)
+    await hung.settled()
+    expect(told).toEqual(['light', 'backdrop'])
+
+    told.length = 0
+    hung.dispose()
+    expect(told).toEqual([])
+  })
+
   beforeEach(() => {
     backdrop.log.length = 0
   })
