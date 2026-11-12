@@ -5246,13 +5246,13 @@
             "planeHalfCone": "Schwenken 2 (°)",
             "twistMin": "Verdrehung min. (°)",
             "twistMax": "Verdrehung max. (°)",
-            "normalCentre": "Kegelmitte 2 (rad)",
-            "planeCentre": "Kegelmitte 1 (rad)",
+            "normalCentre": "Kegelmitte 2 (°)",
+            "planeCentre": "Kegelmitte 1 (°)",
             "soft": "Weiche Grenze",
             "softFields": {
               "damping": "Dämpfung",
               "frequency": "Frequenz (Hz)",
-              "margin": "Spielraum (rad)"
+              "margin": "Spielraum (°)"
             }
           }
         },
@@ -5283,7 +5283,7 @@
           "linear": "Lineare Dämpfung",
           "angular": "Winkeldämpfung",
           "tumble": "Überschlag-Dämpfung",
-          "tumbleAbove": "Schwelle für Überschläge (rad/s)"
+          "tumbleAbove": "Schwelle für Überschläge (°/s)"
         },
         "shot": {
           "arms": "Getroffene Arme",
@@ -5306,11 +5306,12 @@
         "tuning": {
           "body": "Körper",
           "bodyFields": {
-            "reaction": "Reaktionszeit (s)"
+            "reaction": "Reaktionszeit (s)",
+            "ease": "Überblendzeit (s)"
           },
           "balance": "Gleichgewicht",
           "balanceFields": {
-            "hipSpeed": "Hüftgeschwindigkeit (rad/s)",
+            "hipSpeed": "Hüftgeschwindigkeit (°/s)",
             "legReach": "Beinstreckung",
             "hipSide": "Seitliche Beugung",
             "hipBack": "Rückwärtsbeugung"
@@ -5323,83 +5324,241 @@
           },
           "overWall": "Über eine Mauer steigen",
           "overWallFields": {
-            "bend": "Rumpfbeugung (rad)",
-            "low": "Niedrigste Oberkante (Beine)",
-            "push": "Mitführen",
             "reach": "Reichweite zur Mauer (Beine)",
-            "spin": "Höchste Drehung (rad/s)",
+            "low": "Niedrigste Oberkante (Beine)",
+            "bend": "Rumpfbeugung (°)",
+            "spin": "Höchste Drehung (°/s)",
+            "push": "Mitführen",
             "time": "Maximale Dauer (s)"
           },
           "windmill": "Armwindmühle",
           "windmillFields": {
-            "fast": "Höchstgeschwindigkeit (rad/s)",
             "gain": "Gain",
-            "phase": "Versatz zwischen den Armen (rad)",
+            "slow": "Mindestgeschwindigkeit (°/s)",
+            "fast": "Höchstgeschwindigkeit (°/s)",
             "reach": "Handreichweite (Arme)",
-            "slow": "Mindestgeschwindigkeit (rad/s)",
-            "spread": "Abstand der Kreise (rad)"
+            "phase": "Versatz zwischen den Armen (°)",
+            "spread": "Abstand der Kreise (°)"
           },
           "look": "Blick",
           "lookFields": {
-            "behind": "Seite hinten gehalten (rad)",
-            "most": "Höchste Drehung (rad)",
+            "most": "Höchste Drehung (°)",
+            "speed": "Geschwindigkeit (°/s)",
             "neck": "Anteil des Halses",
             "pitch": "Kopfneigung",
-            "speed": "Geschwindigkeit (rad/s)"
+            "behind": "Seite hinten gehalten (°)"
           },
           "aim": "Zielen",
           "aimFields": {
             "reach": "Armreichweite (Arme)",
-            "rise": "Anlaufzeit (s)",
+            "speed": "Geschwindigkeit (°/s)",
             "shouldered": "Reichweite mit Abstützung (Arme)",
-            "speed": "Geschwindigkeit (rad/s)"
+            "rise": "Anlaufzeit (s)"
           },
           "grab": "Griff",
           "grabFields": {
-            "apart": "Handabstand (Arme)",
-            "hang": "Haltekraft",
+            "reach": "Reichweite (Arme)",
             "near": "Greifabstand (Arme)",
-            "reach": "Reichweite (Arme)"
+            "apart": "Handabstand (Arme)",
+            "hang": "Haltekraft"
           },
           "shot": "Schuss",
           "shotFields": {
-            "gutsBend": "Bauchbeugung (rad)",
-            "gutsTime": "Dauer der Beugung (s)",
-            "holdWound": "Dauer der Arme (s)",
-            "kneelFold": "Beugen der Knie (s)",
-            "kneelSit": "Oberschenkel nach hinten (rad)",
-            "kneelStoop": "Vorgebeugter Rumpf (rad)",
-            "kneelTime": "Dauer auf den Knien (s)",
-            "kneesAfter": "Verzögerung vor dem Knien (s)",
-            "lookWound": "Blick auf die Wunde (s)",
-            "snapAngle": "Winkel des Zuckens (rad)",
+            "snapAngle": "Winkel des Zuckens (°)",
             "snapTime": "Zeitpunkt des Zuckens (s)",
             "spinGain": "Drehverstärkung",
-            "spinMost": "Höchste Drehung (rad/s)",
+            "spinMost": "Höchste Drehung (°/s)",
             "spinTime": "Dauer der Drehung (s)",
-            "turnBack": "Rückkehr zur Richtung (rad/s)"
+            "gutsBend": "Bauchbeugung (°)",
+            "gutsTime": "Dauer der Beugung (s)",
+            "kneesAfter": "Verzögerung vor dem Knien (s)",
+            "kneelFold": "Beugen der Knie (s)",
+            "kneelTime": "Dauer auf den Knien (s)",
+            "kneelSit": "Oberschenkel nach hinten (°)",
+            "kneelStoop": "Vorgebeugter Rumpf (°)",
+            "holdWound": "Dauer der Arme (s)",
+            "lookWound": "Blick auf die Wunde (s)",
+            "turnBack": "Rückkehr zur Richtung (°/s)"
           },
           "getUp": "Aufstehen",
           "getUpFields": {
-            "blend": "Überblendung beim Aufstehen (s)",
-            "wait": "Wartezeit am Boden (s)"
+            "wait": "Wartezeit am Boden (s)",
+            "blend": "Überblendung beim Aufstehen (s)"
           },
           "writhe": "Am Boden zappeln",
           "writheFields": {
-            "angle": "Auslenkung (rad)",
-            "period": "Periode (s)",
             "time": "Dauer (s)",
+            "angle": "Auslenkung (°)",
+            "period": "Periode (s)",
             "tone": "Muskelspannung"
           },
           "stagger": "Treffer einstecken",
           "staggerFields": {
+            "time": "Dauer (s)",
             "speed": "Geschwindigkeit bei voller Wirkung (Beine/s)",
-            "struck": "Trefferschwelle",
-            "time": "Dauer (s)"
+            "struck": "Trefferschwelle"
           },
           "fall": "Fallen",
           "fallFields": {
-            "landStill": "Ruhigstellung bei der Landung (Beine/s)"
+            "landStill": "Ruhigstellung bei der Landung (Beine/s)",
+            "land": "Landehöhe (Beine)"
+          },
+          "muscle": "Muskeln",
+          "muscleFields": {
+            "frequency": "Frequenz (Hz)",
+            "damping": "Dämpfung"
+          },
+          "step": "Schritt",
+          "stepFields": {
+            "reach": "Schrittlänge",
+            "time": "Pause zwischen Schritten",
+            "shortest": "Kürzester Schritt (s)",
+            "longest": "Längster Schritt (s)",
+            "lift": "Fußhub",
+            "most": "Maximale Schrittzahl"
+          },
+          "lean": "Sich neigen",
+          "leanFields": {
+            "reach": "Reichweite (Beine)",
+            "bend": "Hüftbeugung (°)",
+            "force": "Schub",
+            "period": "Periode (s)",
+            "into": "Abstützen am Schub (Beine)"
+          },
+          "crouch": "Hocken",
+          "crouchFields": {
+            "depth": "Tiefe (Beine)",
+            "fold": "Rumpfbeugung (°)"
+          },
+          "curl": "Sich zusammenrollen",
+          "curlFields": {
+            "spine": "Wirbelsäule (°)",
+            "neck": "Hals (°)",
+            "hips": "Hüften (°)",
+            "knees": "Knie (°)",
+            "tone": "Muskelspannung"
+          },
+          "pedal": "Strampeln",
+          "pedalFields": {
+            "rate": "Geschwindigkeit (°/s)",
+            "hip": "Hüften (°)",
+            "knee": "Knie (°)",
+            "tone": "Muskelspannung"
+          },
+          "circle": "Arme kreisen",
+          "circleFields": {
+            "rate": "Geschwindigkeit (°/s)",
+            "reach": "Reichweite der Hände (Arme)",
+            "spread": "Abstand der Kreise (°)",
+            "phase": "Versatz zwischen den Armen (°)"
+          },
+          "shiver": "Zittern",
+          "shiverFields": {
+            "angle": "Auslenkung (°)",
+            "rate": "Geschwindigkeit (°/s)",
+            "tone": "Muskelspannung"
+          },
+          "spasm": "Krampf",
+          "spasmFields": {
+            "angle": "Auslenkung (°)",
+            "rate": "Geschwindigkeit (°/s)",
+            "tone": "Muskelspannung",
+            "arch": "Krümmung (°)"
+          },
+          "flail": "Herumfuchteln",
+          "flailFields": {
+            "beat": "Takt (s)",
+            "tone": "Muskelspannung",
+            "run": "Taumelnder Stoß",
+            "roll": "Körperrollen (°/s)"
+          },
+          "sway": "Schwanken",
+          "swayFields": {
+            "reach": "Amplitude (Beine)",
+            "period": "Periode (s)",
+            "droop": "Absacken (°)",
+            "slack": "Lockerung",
+            "slow": "Verlangsamung"
+          },
+          "flinch": "Zucken",
+          "flinchFields": {
+            "time": "Dauer (s)",
+            "bend": "Rumpfbeugung (°)",
+            "duck": "Absenkung des Beckens (Beine)"
+          },
+          "dodge": "Ausweichen",
+          "dodgeFields": {
+            "time": "Dauer (s)",
+            "speed": "Geschwindigkeit (Beine/s)",
+            "push": "Dauer des Stoßes (s)",
+            "bend": "Rumpfbeugung (°)",
+            "duck": "Absenkung des Beckens (Beine)"
+          },
+          "pull": "Zug",
+          "pullFields": {
+            "force": "Kraft",
+            "time": "Dauer (s)",
+            "give": "Nachgeben",
+            "lift": "Standardanhebung (Größen)"
+          },
+          "blast": "Druckwelle",
+          "blastFields": {
+            "reach": "Abstand bei halbem Stoß (Größen)",
+            "lift": "Anhebung",
+            "stun": "Betäubung (s)"
+          },
+          "stream": "Strömung",
+          "streamFields": {
+            "density": "Dichte (kg/m³)"
+          },
+          "weightless": "Schwerelosigkeit",
+          "weightlessFields": {
+            "tone": "Muskelspannung",
+            "arms": "Arme (°)",
+            "knees": "Knie (°)"
+          },
+          "recoil": "Rückstoß",
+          "recoilFields": {
+            "give": "Nachgeben",
+            "climb": "Aufrichtung",
+            "time": "Dauer (s)"
+          },
+          "health": "Gesundheit",
+          "healthFields": {
+            "floor": "Mindestkraft",
+            "slow": "Verlangsamung",
+            "sag": "Absacken (Beine)"
+          },
+          "avoid": "Vermeiden",
+          "avoidFields": {
+            "margin": "Abstand (Arme)"
+          },
+          "injured": "Verletzt",
+          "injuredFields": {
+            "weak": "Kraftverlust",
+            "lean": "Seitlich abstützen (Beine)"
+          },
+          "fatigue": "Erschöpfung",
+          "fatigueFields": {
+            "weak": "Kraftverlust",
+            "sag": "Absacken (Beine)",
+            "stoop": "Gebeugter Rücken (°)"
+          },
+          "water": "Wasser",
+          "waterFields": {
+            "density": "Dichte (kg/m³)"
+          },
+          "strike": "Schlagen",
+          "strikeFields": {
+            "time": "Dauer (s)",
+            "tone": "Muskelspannung",
+            "lean": "Abstützen (Beine)"
+          },
+          "fracture": "Bruch",
+          "fractureFields": {
+            "strength": "Festigkeit der Gelenke (MPa)",
+            "give": "Nachgeben (°)",
+            "time": "Dauer des Stoßes (s)"
           }
         },
         "measures": {
@@ -5429,6 +5588,9 @@
         },
         "budget": {
           "ragdolls": "Gleichzeitige Ragdolls"
+        },
+        "acts": {
+          "name": "Akt"
         }
       },
       "cameraPost": {
@@ -6755,13 +6917,13 @@
           "planeHalfCone": "Wie weit die Drehachse in die andere Richtung geneigt werden darf, senkrecht zu beiden Achsen, in Grad.",
           "twistMin": "Die kleinste erlaubte Verdrehung um die Drehachse, in Grad.",
           "twistMax": "Die größte erlaubte Verdrehung um die Drehachse, in Grad; nie unter dem Minimum.",
-          "normalCentre": "Der Mittelpunkt des Schwenkkegels, um die andere Achse gedreht, in Radiant; er wird vor dem Mittelpunkt der Ebene angewendet. Verschiebt den Kegel, wenn das Gelenk nicht um seine Ruhestellung herum biegt.",
-          "planeCentre": "Der Mittelpunkt des Schwenkkegels, um die Ebenenachse gedreht, in Radiant. Ein Knie, das sich um 140° nach einer Seite beugt, ist ein Kegel von 70°, dessen Mitte bei 70° in der Beugung liegt.",
+          "normalCentre": "Die Mitte des Schwenkkegels, um die andere Achse gedreht, in Grad, angewendet vor dem Mittelpunkt der Ebene. Verschiebt den Kegel, wenn das Gelenk nicht um seine Ruhelage biegt.",
+          "planeCentre": "Die Mitte des Schwenkkegels, um die Ebenenachse gedreht, in Grad. Ein Knie, das um 140° in eine Richtung beugt, ist ein Kegel von 70°, dessen Mitte bei 70° in der Beugung liegt.",
           "soft": "Eine Feder nahe den Grenzen: Ein Glied verlangsamt sich, wenn es sie erreicht, statt anzustoßen. Die Grenzen bleiben hart; ohne diese Einstellung halten allein sie das Glied an.",
           "softFields": {
             "damping": "Die Dämpfung der Feder. Je höher sie ist, desto sanfter setzt sich das Glied an seiner Grenze ab; zu niedrig, und es prallt zurück.",
             "frequency": "Die Steifigkeit der Feder, in Hertz. Je höher sie ist, desto abrupter bremst sie das Glied.",
-            "margin": "Der Abstand vor einer Grenze, ab dem die Feder beginnt, in Radiant. Je größer er ist, desto früher beginnt die Bremsung."
+            "margin": "Der Abstand vor einer Grenze, ab dem die Feder beginnt, in Grad. Je größer er ist, desto früher beginnt die Bremsung."
           }
         }
       },
@@ -6792,7 +6954,7 @@
         "linear": "Der Anteil seiner Geschwindigkeit, den jeder Teil pro Sekunde verliert. Je höher, desto schneller bremst der Körper in der Luft und am Boden, als bewege er sich durch eine zähe Flüssigkeit.",
         "angular": "Der Anteil seiner Drehung, den jeder Teil pro Sekunde verliert. Je höher, desto schneller hören die Glieder auf, sich zu drehen.",
         "tumble": "Der Anteil pro Sekunde, den der ganze Körper von seiner Drehung um seinen Mittelpunkt verliert, oberhalb der Schwelle: ein Salto, ein Rad. 0 lässt den Körper frei taumeln.",
-        "tumbleAbove": "Die Drehgeschwindigkeit, ab der die Dämpfung der Überschläge greift, in Radiant pro Sekunde. Darunter dreht sich der Körper, ohne auf diese Weise gebremst zu werden."
+        "tumbleAbove": "Die Drehgeschwindigkeit, ab der die Dämpfung der Überschläge greift, in Grad pro Sekunde. Darunter dreht sich der Körper, ohne auf diese Weise gebremst zu werden."
       },
       "shot": {
         "arms": "Was die Arme nach einem Schuss tun: auf die Wunde gedrückt, zum Abfangen des Sturzes ausgestreckt, kreisend, auf das Ziel gerichtet oder wie in der Animation. Eine Hand, die eine Waffe oder einen Griff hält, behält ihn.",
@@ -6815,11 +6977,12 @@
       "tuning": {
         "body": "Die Werte, die das Verhalten des Körpers an seine Größe anpassen.",
         "bodyFields": {
-          "reaction": "Die Verzögerung zwischen dem, was dem Körper widerfährt, und seiner ersten gewollten Reaktion: ein Schritt, um sich zu fangen, die Arme zum Kopf, eine Hand auf der Wunde, der Kopf, der sich dreht. Ein Mensch braucht 0,15 bis 0,25 s; je höher der Wert, desto später reagiert die Figur."
+          "reaction": "Die Verzögerung zwischen dem, was dem Körper widerfährt, und seiner ersten gewollten Reaktion: ein Schritt, um sich zu fangen, die Arme zum Kopf, eine Hand auf der Wunde, der Kopf, der sich dreht. Ein Mensch braucht 0,15 bis 0,25 s; je höher der Wert, desto später reagiert die Figur.",
+          "ease": "Die Zeit, die ein Akt zum Einsetzen braucht und zum Abklingen, wenn er losgelassen wird: Neigung, Hocken und Zusammenrollen werden eingeblendet, nie geschleudert; standardmäßig 0,25 s. Je höher, desto langsamer beginnen und enden die Akte."
         },
         "balance": "Die Werte, die das Gleichgewicht an den Körper anpassen.",
         "balanceFields": {
-          "hipSpeed": "Die höchste Geschwindigkeit, mit der die Hüften den Rumpf beugen, um das Gewicht über den Füßen zu halten. Je höher, desto energischer fängt sich der Körper.",
+          "hipSpeed": "Die höchste Geschwindigkeit, mit der die Hüften den Rumpf beugen, um das Gewicht über den Füßen zu halten; standardmäßig 172 °/s (der Rumpf eines Menschen schwingt beim Auffangen mit 115 bis 230 °/s). Je höher, desto energischer fängt sich der Körper.",
           "legReach": "Wie weit ein stützendes Bein seinen Knöchel streckt, als Anteil seiner Länge. Nahe 1 ist das Bein fast gestreckt; darunter bleibt das Knie stärker gebeugt.",
           "hipSide": "Wie weit die Hüften den Rumpf seitlich beugen, als Anteil der Vorwärtsbeugung. Je höher, desto mehr schwankt der Rumpf seitlich, um sich zu fangen.",
           "hipBack": "Wie weit die Hüften den Rumpf nach hinten beugen, als Anteil der Vorwärtsbeugung. Je höher, desto stärker lehnt sich der Rumpf zurück, um sich zu fangen."
@@ -6832,83 +6995,241 @@
         },
         "overWall": "Die Werte, die das Übersteigen einer Mauer an den Körper anpassen.",
         "overWallFields": {
-          "bend": "Wie weit sich der Rumpf über die Mauerkante beugt. Je höher, desto mehr legt sich der Körper darüber.",
-          "low": "Die niedrigste Mauerkante über den Füßen, die der Körper übersteigt: Darunter wird sie übertreten, oder man stolpert darüber. In Beinlängen.",
-          "push": "Was den Körper während seines Sturzes trägt, als Anteil seines Gewichts. Je höher, desto weiter wird er auf die andere Seite geschleudert.",
           "reach": "Wie weit vor dem Becken, entlang des Sturzes, eine Mauer erreicht wird, in Beinlängen.",
+          "low": "Die niedrigste Mauerkante über den Füßen, die der Körper übersteigt: Darunter wird sie übertreten, oder man stolpert darüber. In Beinlängen.",
+          "bend": "Wie weit sich der Rumpf über die Mauerkante beugt. Je höher, desto mehr legt sich der Körper darüber.",
           "spin": "Die höchste Geschwindigkeit, mit der der Körper um die Mauerkante gedreht wird.",
+          "push": "Was den Körper während seines Sturzes trägt, als Anteil seines Gewichts. Je höher, desto weiter wird er auf die andere Seite geschleudert.",
           "time": "Die längste Zeit, die der Körper versucht, die Mauer zu überwinden."
         },
         "windmill": "Die Werte, die das Armkreisen an den Körper anpassen.",
         "windmillFields": {
-          "fast": "Die höchste Geschwindigkeit der kreisenden Arme; ein Mensch macht 1 bis 2,2 Umdrehungen pro Sekunde.",
-          "gain": "Die Geschwindigkeit der Arme für jedes Radiant pro Sekunde, um das sich der Körper dreht. Je höher, desto wilder kreisen die Arme, wenn sich der Körper dreht.",
-          "phase": "Wie weit ein Arm dem anderen beim Armkreisen hinterherläuft. 0 lässt sie gemeinsam kreisen.",
+          "gain": "Wie schnell die Arme pro Einheit der Drehgeschwindigkeit des Körpers kreisen: Bei 2 drehen sie sich doppelt so schnell, wie sich der Körper dreht, zwischen der niedrigsten und der höchsten Rate gehalten. Je höher, desto wilder kreisen die Arme, wenn der Körper wirbelt.",
+          "slow": "Die niedrigste Geschwindigkeit, mit der die Arme kreisen; standardmäßig 360 °/s, eine Umdrehung pro Sekunde (ein Mensch schafft 1 bis 2,2).",
+          "fast": "Die höchste Geschwindigkeit, mit der die Arme kreisen; standardmäßig 800 °/s, 2,2 Umdrehungen pro Sekunde, das obere Ende des Bereichs eines Menschen.",
           "reach": "Wie weit von der Schulter entfernt die Hände ihre Kreise anlegen, in Armlängen. Bei schnellem Kreisen strecken sich die Arme bis zu ihrer vollen Länge aus.",
-          "slow": "Die niedrigste Geschwindigkeit der kreisenden Arme; ein Mensch macht 1 bis 2,2 Umdrehungen pro Sekunde.",
+          "phase": "Wie weit ein Arm dem anderen beim Armkreisen hinterherläuft. 0 lässt sie gemeinsam kreisen.",
           "spread": "Wie weit jeder Kreis seitlich vom Körper nach außen weicht."
         },
         "look": "Die Werte, die den Blick an den Körper anpassen.",
         "lookFields": {
-          "behind": "Wie nah knapp hinter dem Körper ein Ziel die Seite behält, zu der der Kopf gedreht ist: Der Kopf schwenkt nicht in die andere Richtung herum, wenn das Ziel hinter ihm vorbeizieht.",
-          "most": "Die größte Abweichung des Kopfes von seiner animierten Drehung.",
+          "most": "Wie weit sich der Kopf von seiner animierten Drehung wegdreht, in Grad; standardmäßig 69°.",
+          "speed": "Die höchste Geschwindigkeit, mit der sich der Kopf dreht; der Kopf eines Menschen schafft etwa 290 bis 460 °/s.",
           "neck": "Der Anteil der Drehung, den der Hals übernimmt, sofern der Körper einen Hals hat; der Rest geht an den Kopf.",
           "pitch": "Wie weit der Kopf gehoben oder gesenkt wird, als Anteil der größten Drehung. Je höher, desto stärker folgt er einem Ziel nach oben oder unten.",
-          "speed": "Die höchste Geschwindigkeit, mit der sich der Kopf dreht; der Kopf eines Menschen schafft 5 bis 8 rad/s."
+          "behind": "Wie nah knapp hinter dem Körper ein Ziel die Seite behält, zu der der Kopf gedreht ist: Der Kopf schwenkt nicht in die andere Richtung herum, wenn das Ziel hinter ihm vorbeizieht."
         },
         "aim": "Die Werte, die das Zielen an den Körper anpassen.",
         "aimFields": {
           "reach": "Wie weit vom Körper entfernt die Hand beim Zielen gehalten wird, in Armlängen. Nahe 1 ist der Arm fast gestreckt.",
-          "rise": "Wie lange der Arm braucht, um auf die Geschwindigkeit seines Schwenks zu kommen, und um davon wieder abzubremsen: Ein zielender Arm beschleunigt und bremst sanft ab.",
+          "speed": "Die höchste Geschwindigkeit, mit der der Arm auf sein Ziel schwenkt.",
           "shouldered": "Wie weit vom Körper entfernt die Hand gehalten wird, wenn die andere Hand das stützt, worauf sie zielt, in Armlängen.",
-          "speed": "Die höchste Geschwindigkeit, mit der der Arm auf sein Ziel schwenkt."
+          "rise": "Wie lange der Arm braucht, um auf die Geschwindigkeit seines Schwenks zu kommen, und um davon wieder abzubremsen: Ein zielender Arm beschleunigt und bremst sanft ab."
         },
         "grab": "Die Werte, die das Greifen an den Körper anpassen.",
         "grabFields": {
-          "apart": "Der Abstand zwischen zwei Händen, die einen Punkt fassen, jede bis zur Hälfte, in Armlängen.",
-          "hang": "Die Muskelkraft der greifenden Arme bei voller Zugkraft, als Vielfaches des Wertes auf der Seite: Sie hebt den Körper. Je höher, desto mehr hebt er sich selbst.",
+          "reach": "Wie weit eine Hand nach ihrem Punkt greift, in Armlängen.",
           "near": "Wie nah die Handspitze an den Punkt kommen muss, um zu greifen, in Armlängen.",
-          "reach": "Wie weit eine Hand nach ihrem Punkt greift, in Armlängen."
+          "apart": "Der Abstand zwischen zwei Händen, die einen Punkt fassen, jede bis zur Hälfte, in Armlängen.",
+          "hang": "Die Muskelstärke der greifenden Arme bei voller Zugkraft, als Vielfaches der Muskelstärke des Ragdolls: Sie hebt den Körper. Je höher, desto mehr hebt er sich selbst."
         },
         "shot": "Die Werte, die die Reaktionen des Körpers auf einen Schuss anpassen.",
         "shotFields": {
-          "gutsBend": "Wie weit sich der Rumpf nach einem Bauchtreffer zusammenkrümmt.",
-          "gutsTime": "Wie lange der Rumpf nach einem Bauchtreffer gekrümmt bleibt.",
-          "holdWound": "Wie lange die Arme auf den Schuss reagieren (eine Hand auf der Wunde, beide ausgestreckt, kreisend), vom Moment der Körperreaktion an: Sie setzen über eine Fünftelsekunde ein und klingen über die letzten drei Zehntel wieder ab.",
-          "kneelFold": "Wie lange die Knie zum Einknicken brauchen.",
-          "kneelSit": "Wie weit die Oberschenkel beim Knien von der Senkrechten nach hinten geneigt sind: 0 kniet aufrecht, je mehr, desto weiter setzt sich der Körper auf die Fersen zurück.",
-          "kneelStoop": "Wie weit sich der Rumpf im Knien nach vorn beugt.",
-          "kneelTime": "Wie lange der Körper bei vollem Sturz auf die Knie auf den Knien bleibt.",
-          "kneesAfter": "Wie lange der Körper noch steht, bevor er auf die Knie fällt; kürzer, wenn sein Gleichgewicht verloren geht.",
-          "lookWound": "Wie lange der Kopf auf der Wunde bleibt, bevor er sich zum Ursprung der Kugel dreht.",
           "snapAngle": "Wie weit das getroffene Gelenk im Höhepunkt eines vollen Zuckens zurückschnellt; etwa zehn Grad. Jedes Gelenk bis zum Becken zuckt weniger, in die andere Richtung.",
           "snapTime": "Wann das Zucken nach der Kugel seinen Höhepunkt erreicht; etwa fünfmal später ist es abgeklungen.",
           "spinGain": "Der Anteil der Drehung der Kugel um die Körperachse, der über einen Fuß am Boden auf den ganzen Körper übertragen wird: die Hälfte davon bei voller Drehung.",
           "spinMost": "Die höchste Geschwindigkeit, mit der der Körper auf diese Weise gedreht wird.",
           "spinTime": "Die Zeit, über die die Drehung verteilt wird.",
+          "gutsBend": "Wie weit sich der Rumpf nach einem Bauchtreffer zusammenkrümmt.",
+          "gutsTime": "Wie lange der Rumpf nach einem Bauchtreffer gekrümmt bleibt.",
+          "kneesAfter": "Wie lange der Körper noch steht, bevor er auf die Knie fällt; kürzer, wenn sein Gleichgewicht verloren geht.",
+          "kneelFold": "Wie lange die Knie zum Einknicken brauchen.",
+          "kneelTime": "Wie lange der Körper bei vollem Sturz auf die Knie auf den Knien bleibt.",
+          "kneelSit": "Wie weit die Oberschenkel beim Knien von der Senkrechten nach hinten geneigt sind: 0 kniet aufrecht, je mehr, desto weiter setzt sich der Körper auf die Fersen zurück.",
+          "kneelStoop": "Wie weit sich der Rumpf im Knien nach vorn beugt.",
+          "holdWound": "Wie lange die Arme auf den Schuss reagieren (eine Hand auf der Wunde, beide ausgestreckt, kreisend), vom Moment der Körperreaktion an: Sie setzen über eine Fünftelsekunde ein und klingen über die letzten drei Zehntel wieder ab.",
+          "lookWound": "Wie lange der Kopf auf der Wunde bleibt, bevor er sich zum Ursprung der Kugel dreht.",
           "turnBack": "Im Stand, mit der gegebenen Drehung: die höchste Geschwindigkeit, mit der sich die Haltung zur Richtung der Animation zurückdreht, wie eine Person, die sich auf der Stelle umdreht."
         },
         "getUp": "Die Werte, die das Aufstehen an den Körper anpassen.",
         "getUpFields": {
-          "blend": "Wie lange die gezeichnete Pose braucht, um in die Animation überzugehen, mit der sich der Körper aufrichtet.",
-          "wait": "Die Ruhezeit am Boden, bevor sich der Körper aufrichtet; sie wird durch die Einstellung des Aufstehens verkürzt: keine bei 1."
+          "wait": "Die Ruhezeit am Boden, bevor sich der Körper aufrichtet; sie wird durch die Einstellung des Aufstehens verkürzt: keine bei 1.",
+          "blend": "Wie lange die gezeichnete Pose braucht, um in die Animation überzugehen, mit der sich der Körper aufrichtet."
         },
         "writhe": "Die Werte, die das Zappeln am Boden an den Körper anpassen.",
         "writheFields": {
+          "time": "Wie lange diese schwache Bewegung bei voller Einstellung dauert, ausklingend, bevor sich der Körper entspannt.",
           "angle": "Wie weit jedes Gelenk um die Lage schwingt, in der der Körper liegt, zu Beginn des Zappelns.",
           "period": "Wie lange die Schwingung des langsamsten Gelenks dauert; die anderen Gelenke schwingen bis zu doppelt so schnell.",
-          "time": "Wie lange diese schwache Bewegung bei voller Einstellung dauert, ausklingend, bevor sich der Körper entspannt.",
-          "tone": "Die Muskelkraft bei vollem Zappeln, als Anteil des Wertes auf der Seite; sie klingt mit der Bewegung ab."
+          "tone": "Die Kraft des Muskels bei vollem Zappeln, als Anteil der Muskelstärke des Ragdolls; sie klingt mit der Bewegung ab."
         },
         "stagger": "Die Werte, die die Reaktion auf Treffer an den Körper anpassen.",
         "staggerFields": {
+          "time": "Wie lange das getroffene Teil braucht, um sich wieder zu fassen, während sein Nachgeben abklingt.",
           "speed": "Die Geschwindigkeit, die ein Schlag dem getroffenen Teil gäbe, bei der es und die daran hängenden Teile ganz nachgeben, in Beinlängen pro Sekunde. Je niedriger, desto leichter gibt der Körper nach.",
-          "struck": "Der Anteil dieser Geschwindigkeit, den der Schlag eines bewegten Körpers dem getroffenen Teil geben muss, damit er als Treffer zählt; darunter ist es eine Berührung, etwa ein Fuß, der auf eine Kiste gesetzt wird. Je niedriger, desto leichter zählt ein Streifen.",
-          "time": "Wie lange das getroffene Teil braucht, um sich wieder zu fassen, während sein Nachgeben abklingt."
+          "struck": "Der Anteil dieser Geschwindigkeit, den der Schlag eines bewegten Körpers dem getroffenen Teil geben muss, damit er als Treffer zählt; darunter ist es eine Berührung, etwa ein Fuß, der auf eine Kiste gesetzt wird. Je niedriger, desto leichter zählt ein Streifen."
         },
         "fall": "Die Werte, die das Fallen an den Körper anpassen.",
         "fallFields": {
-          "landStill": "Außerhalb seiner Füße (auf einer Mauer, einem Geländer, einer Motorhaube): wie langsam sich sein Schwerpunkt bewegen muss, ohne Geschwindigkeit aufzunehmen, eine Viertelsekunde lang, damit der Sturz beendet ist, wie hoch er auch liegt. In Beinlängen pro Sekunde."
+          "landStill": "Außerhalb seiner Füße (auf einer Mauer, einem Geländer, einer Motorhaube): wie langsam sich sein Schwerpunkt bewegen muss, ohne Geschwindigkeit aufzunehmen, eine Viertelsekunde lang, damit der Sturz beendet ist, wie hoch er auch liegt. In Beinlängen pro Sekunde.",
+          "land": "Der höchste Fall, den der Körper auf seinen Füßen abfängt, in Beinlängen; standardmäßig 0,5 (etwa 0,45 m bei einem Erwachsenen). Außerhalb des Bodens geht das Gleichgewicht verloren, sobald kein Fuß länger aufgesetzt hat, als ein Fall dieser Höhe dauert: Ein Schritt nach unten, ein Bordstein oder eine niedrige Mauer, von der gesprungen wird, werden abgefangen, wobei die Beine nachgeben. Wird er schneller hochgeschleudert, als ein solcher Fall abgefangen wird, geht das Gleichgewicht verloren, sobald der Sprung vorbei ist, wie bei 0."
+        },
+        "muscle": "Die Werte, die die Muskeln an den Körper anpassen.",
+        "muscleFields": {
+          "frequency": "Die Steifigkeit der Muskeln, in Hertz; standardmäßig 4 Hz. Je höher, desto schneller und fester kehrt der Körper in die animierte Pose zurück.",
+          "damping": "Die Dämpfung der Muskeln; standardmäßig 1. Je höher, desto sanfter kehrt der Körper in die Pose zurück; zu niedrig, und er schwingt."
+        },
+        "step": "Die Werte, die den Ausgleichsschritt an den Körper anpassen.",
+        "stepFields": {
+          "reach": "Wie weit ein Schritt das Gewicht abfängt, als Anteil der Beinlänge; standardmäßig 0,8. Je höher, desto größer der Schritt.",
+          "time": "Die Dauer eines Schritts, als Vielfaches der Fallzeit des Körperpendels (√(Höhe seines Schwerpunkts ÷ Schwerkraft), etwa 0,3 s bei einem Erwachsenen); standardmäßig 0,9. Das Ergebnis wird zwischen dem kürzesten und dem längsten Schritt gehalten.",
+          "shortest": "Die kürzeste Dauer eines Schritts in Sekunden, unabhängig von der Fallzeit; standardmäßig 0,2 s.",
+          "longest": "Die längste Dauer eines Schritts in Sekunden, unabhängig von der Fallzeit; standardmäßig 0,45 s.",
+          "lift": "Wie hoch der Fuß für einen Schritt gehoben wird, als Anteil der Beinlänge; standardmäßig 0,08.",
+          "most": "Die Anzahl der Ausgleichsschritte, die der Körper aneinanderreiht, bevor er fällt; standardmäßig 4. Bei 0 fängt er nichts ab."
+        },
+        "lean": "Die Werte, die die Neigung an den Körper anpassen.",
+        "leanFields": {
+          "reach": "Wie weit das Gewicht über die Füße hinausgehen darf, in Beinlängen; standardmäßig 0,12. Je höher, desto stärker neigt sich der Körper, ohne zu fallen.",
+          "bend": "Wie weit die Hüften den Rumpf zur angezielten Richtung neigen, in Grad; standardmäßig 14°.",
+          "force": "Was den Rumpf bei einer erzwungenen Neigung antreibt, als Anteil am Körpergewicht; standardmäßig 0,06. Über das hinaus, was Knöchel und Hüften halten, macht der Körper in diese Richtung einen Schritt.",
+          "period": "Die Zeit, in der der Körper eine selbst gewählte Neigung hält, bevor er eine andere einnimmt, in Sekunden; standardmäßig 1,5 s. Je höher, desto langsamer wechselt er die Seite.",
+          "into": "Höchstens so weit, wie das Gewicht sich in das stützt, was den Körper dauerhaft schiebt (eine Kraft, ein Strom), in Beinlängen; standardmäßig 0,3 (etwa 0,28 m bei einem Erwachsenen). Darüber hinaus trägt der Schub den Körper, und er macht einen Schritt."
+        },
+        "crouch": "Die Werte, die das Hocken an den Körper anpassen.",
+        "crouchFields": {
+          "depth": "Wie weit das Becken absinkt, in Beinlängen; standardmäßig 0,3. Je höher, desto tiefer hockt der Körper.",
+          "fold": "Wie weit sich der Rumpf beim Hocken nach vorn neigt, in Grad; standardmäßig 20°."
+        },
+        "curl": "Die Werte, die das Sich-Zusammenrollen an den Körper anpassen.",
+        "curlFields": {
+          "spine": "Wie weit sich der Rücken rundet, wenn sich der Körper zusammenrollt, in Grad; standardmäßig 52°.",
+          "neck": "Wie weit der Hals den Kopf senkt, wenn sich der Körper zusammenrollt, in Grad; standardmäßig 29°.",
+          "hips": "Wie weit sich die Hüften beugen, wenn sich der Körper zusammenrollt, in Grad; standardmäßig 109°. Je höher, desto näher kommen die Oberschenkel dem Bauch.",
+          "knees": "Wie weit sich die Knie beugen, wenn sich der Körper zusammenrollt, in Grad; standardmäßig 126°.",
+          "tone": "Die Muskelstärke der Muskeln, die die eingerollte Haltung halten, als Vielfaches der Muskelstärke des Ragdolls; Standardwert 1,5. Je höher, desto mehr widersteht der Körper dem, was man ihm antut."
+        },
+        "pedal": "Die Werte, die das Strampeln an den Körper anpassen.",
+        "pedalFields": {
+          "rate": "Die Geschwindigkeit des Strampelns in Grad pro Sekunde; standardmäßig etwa 460 °/s, eineinviertel Umdrehungen pro Sekunde.",
+          "hip": "Wie weit sich die Hüften bei jedem Tritt beugen, in Grad; standardmäßig 52°.",
+          "knee": "Wie weit sich die Knie bei jedem Tritt beugen, in Grad; standardmäßig 74°.",
+          "tone": "Die Muskelstärke der Beinmuskeln beim Strampeln, als Vielfaches der Muskelstärke des Ragdolls; Standardwert 1,5."
+        },
+        "circle": "Die Werte, die das Armkreisen an den Körper anpassen.",
+        "circleFields": {
+          "rate": "Wie schnell sich die Arme drehen, in Grad pro Sekunde; standardmäßig etwa 520 °/s, also eineinhalb Umdrehungen pro Sekunde.",
+          "reach": "Wie weit von der Schulter entfernt die Hände ihre Kreise ziehen, in Armlängen; standardmäßig 0,85. Je höher, desto größer die Kreise.",
+          "spread": "Wie weit jeder Kreis seitlich vom Körper wegwandert, in Grad; standardmäßig 20°. Je höher, desto weiter öffnen sich die Arme.",
+          "phase": "Wie weit ein Arm während der Kreise dem anderen hinterherläuft, in Grad; standardmäßig 180°, ein Arm oben, während der andere unten ist. 0 lässt sie gemeinsam drehen."
+        },
+        "shiver": "Die Werte, die das Zittern an den Körper anpassen.",
+        "shiverFields": {
+          "angle": "Wie weit jedes Gelenk zittert, in Grad; standardmäßig etwa 5°. Je höher, desto sichtbarer das Zittern.",
+          "rate": "Die Geschwindigkeit des Zitterns in Grad pro Sekunde; standardmäßig etwa 3.440 °/s, fast zehn Umdrehungen pro Sekunde.",
+          "tone": "Die Muskelstärke beim Zittern, als Vielfaches der Muskelstärke des Ragdolls; Standardwert 3."
+        },
+        "spasm": "Die Werte, die das Krampfen an den Körper anpassen.",
+        "spasmFields": {
+          "angle": "Wie weit sich jedes Gelenk zusammenzieht, in Grad; standardmäßig 20°. Je höher, desto heftiger der Krampf.",
+          "rate": "Die Geschwindigkeit der Zuckungen in Grad pro Sekunde; standardmäßig etwa 5.160 °/s, fast fünfzehn Umdrehungen pro Sekunde.",
+          "tone": "Die Muskelstärke beim Krampf, als Vielfaches der Muskelstärke des Ragdolls; Standardwert 3.",
+          "arch": "Wie weit sich der Rücken während des Krampfs krümmt, in Grad; standardmäßig 17°."
+        },
+        "flail": "Die Werte, die das Herumfuchteln an den Körper anpassen.",
+        "flailFields": {
+          "beat": "Die Zeit zwischen zwei Rucken der wild bewegten Glieder, in Sekunden; standardmäßig 0,22 s. Je niedriger, desto schneller fuchteln sie.",
+          "tone": "Die Muskelstärke, während der Körper um sich schlägt, als Vielfaches der Muskelstärke des Ragdolls; Standardwert 2,5. Je höher, desto heftiger die Bewegungen.",
+          "run": "Was den Körper beim Herumfuchteln auf den Füßen vorantreibt, als Anteil seines Gewichts, von 0 bis 1; standardmäßig 0,1.",
+          "roll": "Wie schnell sich der Körper beim Herumfuchteln um sich selbst rollt, in Grad pro Sekunde; standardmäßig etwa 230 °/s."
+        },
+        "sway": "Die Werte, die das Schwanken an den Körper anpassen.",
+        "swayFields": {
+          "reach": "Wie weit sich das Gewicht von einer Seite zur anderen verlagert, in Beinlängen; standardmäßig 0,07.",
+          "period": "Die Zeit einer vollen Schwingung in Sekunden; standardmäßig 2,6 s. Je höher, desto langsamer.",
+          "droop": "Wie weit der Kopf herabhängt, während der Körper schwankt, in Grad; standardmäßig 26°.",
+          "slack": "Der Anteil ihrer Kraft, den die Muskeln während des Schwankens loslassen, von 0 bis 1; standardmäßig 0,6. Je höher, desto schlaffer der Körper.",
+          "slow": "Wie viel Mal langsamer der Körper reagiert, während er benommen ist; standardmäßig 2, also doppelt so langsam. Bei 1 ändert sich nichts."
+        },
+        "flinch": "Die Werte, die das Zucken an den Körper anpassen.",
+        "flinchFields": {
+          "time": "Wie lange das Zucken dauert, bevor sich der Körper entspannt, in Sekunden; standardmäßig 0,7 s.",
+          "bend": "Wie stark sich der Rumpf beim Zucken krümmt, in Grad; standardmäßig 17°.",
+          "duck": "Wie weit das Becken beim Zucken absinkt, in Beinlängen; standardmäßig 0,08."
+        },
+        "dodge": "Die Werte, die das Ausweichen an den Körper anpassen.",
+        "dodgeFields": {
+          "time": "Wie lange das gesamte Ausweichen dauert, bevor sich der Körper aufrichtet, in Sekunden; standardmäßig 0,7 s.",
+          "speed": "Die Geschwindigkeit, mit der sich der Körper zur Seite bewegt, in Beinlängen pro Sekunde; standardmäßig 1,1. Je höher, desto schneller das Ausweichen.",
+          "push": "Wie lange sich der Körper zu Beginn des Ausweichens seitlich abstößt, in Sekunden; standardmäßig 0,18 s.",
+          "bend": "Wie weit sich der Rumpf zum Ausweichen neigt, in Grad; standardmäßig 26°. Je höher, desto weiter das Ausweichen.",
+          "duck": "Wie weit das Becken während des Ausweichens absinkt, in Beinlängen; standardmäßig 0,15."
+        },
+        "pull": "Die Werte, die das Ziehen an den Körper anpassen.",
+        "pullFields": {
+          "force": "Die größte Zugkraft auf den Teil, als Anteil des Körpergewichts; standardmäßig 1,6. Je höher, desto brutaler wird der Körper gezogen.",
+          "time": "Wie lange ein Ruck dauert, in Sekunden; standardmäßig 0,25 s.",
+          "give": "Wie stark das gezogene Glied nachgibt, von 0 bis 1: Seine Muskeln lassen sich dehnen, statt zu widerstehen; standardmäßig 0,7.",
+          "lift": "Wie hoch ein Anheben seinen Teil hebt, in Körpergrößen, wenn ihm weder ein Punkt noch eine Richtung gegeben ist; standardmäßig 0,25."
+        },
+        "blast": "Die Werte, die die Druckwelle einer Explosion an den Körper anpassen.",
+        "blastFields": {
+          "reach": "Die Entfernung vom Mittelpunkt der Druckwelle, in der der Stoß auf die Hälfte abgefallen ist, in Körpergrößen; standardmäßig 2. Der Stoß schwächt sich mit der Entfernung ab, statt an einer Grenze abrupt zu enden.",
+          "lift": "Der Anteil des Stoßes der Druckwelle, der den Körper anhebt, statt ihn flach zu schieben; standardmäßig 0,35. Je höher, desto stärker löst er sich vom Boden.",
+          "stun": "Wie lange der Körper nach der Druckwelle benommen bleibt, in Sekunden; standardmäßig 1,2 s. Je höher, desto länger braucht er, um sich zu erholen."
+        },
+        "stream": "Die Werte, die einen Luft- oder Wasserstrom an den Körper anpassen.",
+        "streamFields": {
+          "density": "Die Dichte des Stroms, der den Körper schiebt, in Kilogramm pro Kubikmeter; standardmäßig 1,2, die von Luft. Je höher, desto stärker schiebt er."
+        },
+        "weightless": "Die Werte, die die Schwerelosigkeit an den Körper anpassen.",
+        "weightlessFields": {
+          "tone": "Die Muskelstärke, die die Haltung in der Schwerelosigkeit hält, als Anteil der Muskelstärke des Ragdolls; Standardwert 0,35. Je niedriger, desto schlaffer schwebt der Körper.",
+          "arms": "Wie weit sich die Arme in der Schwerelosigkeit heben, in Grad; standardmäßig 34°.",
+          "knees": "Wie weit sich die Knie in der Schwerelosigkeit beugen, in Grad; standardmäßig 29°."
+        },
+        "recoil": "Die Werte, die den Rückstoß an den Körper anpassen.",
+        "recoilFields": {
+          "give": "Wie stark der schießende Arm dem Rückstoß nachgibt, von 0 bis 1; standardmäßig 0,6. Bei 0 bleibt er starr.",
+          "climb": "Der Anteil des Rückstoßes, der die Zielrichtung nach oben zieht; standardmäßig 0,3. Je höher, desto stärker steigt das Ziel bei jedem Schuss.",
+          "time": "Wie lange der Arm nach dem Rückstoß zum Zurückkehren braucht, in Sekunden; standardmäßig 0,3 s."
+        },
+        "health": "Die Werte, die die Gesundheit an den Körper anpassen.",
+        "healthFields": {
+          "floor": "Der Anteil ihrer Kraft, den die Muskeln auch bei null Gesundheit behalten, von 0 bis 1; standardmäßig 0,35. Je niedriger, desto stärker bricht der Körper zusammen.",
+          "slow": "Wie viel Mal langsamer der Körper reagiert, wenn ihm keine Gesundheit mehr bleibt; standardmäßig 3, also dreimal so langsam.",
+          "sag": "Wie weit das Becken bei null Gesundheit absinkt, in Beinlängen; standardmäßig 0,1."
+        },
+        "avoid": "Die Werte, die das Vermeiden an den Körper anpassen.",
+        "avoidFields": {
+          "margin": "Wie weit eine ausgestreckte Hand von Rumpf und Kopf entfernt gehalten wird, in Armlängen; standardmäßig 0,08. Je höher, desto weiter halten die Hände Abstand zum Körper."
+        },
+        "injured": "Die Werte, die ein verletztes Glied an den Körper anpassen.",
+        "injuredFields": {
+          "weak": "Der Anteil seiner Kraft, den das verletzte Glied verliert, von 0 bis 1; standardmäßig 0,85. Bei 1 hängt es ganz ohne Kraft herab.",
+          "lean": "Wie weit sich das Gewicht bei einem verletzten Glied auf das andere Bein verlagert, in Beinlängen; standardmäßig 0,06."
+        },
+        "fatigue": "Die Werte, die die Erschöpfung an den Körper anpassen.",
+        "fatigueFields": {
+          "weak": "Der Anteil ihrer Kraft, den die Muskeln bei voller Erschöpfung verlieren, von 0 bis 1; standardmäßig 0,6. Bei 1 hält der Körper gar nicht mehr.",
+          "sag": "Wie weit das Becken bei Erschöpfung absinkt, in Beinlängen; standardmäßig 0,12.",
+          "stoop": "Wie weit sich der Rücken bei Erschöpfung vorbeugt, in Grad; standardmäßig 17°."
+        },
+        "water": "Die Werte, die das Wasser an den Körper anpassen.",
+        "waterFields": {
+          "density": "Was den Körper im Wasser bremst, in Kilogramm pro Kubikmeter; standardmäßig 1.000, Wasser; Schlamm liegt bei etwa 1.700. Jeder Teil unter der Oberfläche wird je nach der Fläche seiner Seite und dem Quadrat seiner Geschwindigkeit in der Flüssigkeit gebremst."
+        },
+        "strike": "Die Werte, die den Schlag an den Körper anpassen.",
+        "strikeFields": {
+          "time": "Wie lange der Schlag dauert, vom Ausholen bis zur Rückkehr, in Sekunden; standardmäßig 0,4 s.",
+          "tone": "Der Muskel des schlagenden Arms, als Vielfaches der Muskelstärke des Ragdolls: Er schleudert die Hand; Standardwert 6. Je höher, desto heftiger peitscht der Arm.",
+          "lean": "Wie weit das Gewicht hinter den Schlag verlagert wird, in Beinlängen; standardmäßig 0,06."
+        },
+        "fracture": "Die Werte, die den Knochenbruch an den Körper anpassen.",
+        "fractureFields": {
+          "strength": "Die Biegung, die die Gelenke aushalten, in Megapascal (die Spannung in einem runden Balken, so dick wie der dünnere der beiden Teile, die ein Gelenk verbindet); standardmäßig 0, nichts bricht, und was gebrochen war, ist wieder ganz. Bei 2 bricht der Ellbogen eines Erwachsenen bei etwa 100 N·m, ein Knie bei etwa 200 und eine Hüfte bei etwa 800.",
+          "give": "Wie weit eine gebrochene Gelenkverbindung über jede ihrer Grenzen hinaus dreht, in Grad; standardmäßig 57°. Je höher, desto sichtbarer biegt sich das Glied.",
+          "time": "Die Zeit, in der ein Gelenk einen Stoß verarbeitet, in Sekunden; standardmäßig 0,05 s. Was seine Grenzen halten, wird über diese Dauer geglättet: Ein harter Halt in einem einzigen Physikschritt wird als Stoß dieser Länge gelesen."
         }
       },
       "measures": {
@@ -6938,6 +7259,9 @@
       },
       "budget": {
         "ragdolls": "Wie viele Ragdolls gleichzeitig simuliert werden: darüber hinaus werden die von der Kamera am weitesten entfernten losgelassen (ein „Aktiver“ folgt der Animation, ein „Schlaffer“ schläft ein), ebenso die außerhalb der Reichweite der Simulation."
+      },
+      "acts": {
+        "name": "Die vom Ragdoll verlangte Handlung: sich neigen, hocken, zittern, ausweichen, eine Druckwelle abfangen, schlagen … Ein „Aktives“ Ragdoll führt alle aus; ein „Schlaffes“ nur die, die kein Gleichgewicht brauchen. Mehrere Akte können gleichzeitig laufen."
       }
     },
     "cameraPost": {

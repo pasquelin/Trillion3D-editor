@@ -5246,13 +5246,13 @@
             "planeHalfCone": "Lắc 2 (°)",
             "twistMin": "Xoắn tối thiểu (°)",
             "twistMax": "Xoắn tối đa (°)",
-            "normalCentre": "Tâm nón 2 (rad)",
-            "planeCentre": "Tâm nón 1 (rad)",
+            "normalCentre": "Tâm nón 2 (°)",
+            "planeCentre": "Tâm nón 1 (°)",
             "soft": "Giới hạn mềm",
             "softFields": {
               "damping": "Giảm chấn",
               "frequency": "Tần số (Hz)",
-              "margin": "Biên (rad)"
+              "margin": "Biên (°)"
             }
           }
         },
@@ -5283,7 +5283,7 @@
           "linear": "Giảm chấn tuyến tính",
           "angular": "Giảm chấn góc",
           "tumble": "Giảm chấn lộn nhào",
-          "tumbleAbove": "Ngưỡng lộn nhào (rad/s)"
+          "tumbleAbove": "Ngưỡng lộn nhào (°/s)"
         },
         "shot": {
           "arms": "Tay khi bị bắn",
@@ -5306,11 +5306,12 @@
         "tuning": {
           "body": "Thân",
           "bodyFields": {
-            "reaction": "Thời gian phản ứng (s)"
+            "reaction": "Thời gian phản ứng (s)",
+            "ease": "Thời gian chuyển tiếp (s)"
           },
           "balance": "Thăng bằng",
           "balanceFields": {
-            "hipSpeed": "Tốc độ hông (rad/s)",
+            "hipSpeed": "Tốc độ hông (°/s)",
             "legReach": "Duỗi chân",
             "hipSide": "Nghiêng hông sang bên",
             "hipBack": "Ngả hông ra sau"
@@ -5323,83 +5324,241 @@
           },
           "overWall": "Vượt qua tường",
           "overWallFields": {
-            "bend": "Uốn thân (rad)",
-            "low": "Mép trên thấp nhất (chân)",
-            "push": "Mang theo",
             "reach": "Tầm với tường (chân)",
-            "spin": "Xoay nhanh nhất (rad/s)",
+            "low": "Mép trên thấp nhất (chân)",
+            "bend": "Uốn thân (°)",
+            "spin": "Xoay nhanh nhất (°/s)",
+            "push": "Mang theo",
             "time": "Thử lâu nhất (s)"
           },
           "windmill": "Tay quay",
           "windmillFields": {
-            "fast": "Nhanh nhất (rad/s)",
             "gain": "Gain",
-            "phase": "Tay lệch pha (rad)",
+            "slow": "Chậm nhất (°/s)",
+            "fast": "Nhanh nhất (°/s)",
             "reach": "Tầm với bàn tay (tay)",
-            "slow": "Chậm nhất (rad/s)",
-            "spread": "Độ tách của vòng quay (rad)"
+            "phase": "Tay lệch pha (°)",
+            "spread": "Độ tách vòng quay (°)"
           },
           "look": "Nhìn",
           "lookFields": {
-            "behind": "Phía giữ ở phía sau (rad)",
-            "most": "Xoay lớn nhất (rad)",
+            "most": "Xoay lớn nhất (°)",
+            "speed": "Tốc độ (°/s)",
             "neck": "Phần cổ",
             "pitch": "Ngẩng và cúi đầu",
-            "speed": "Tốc độ (rad/s)"
+            "behind": "Phía giữ ở sau (°)"
           },
           "aim": "Ngắm",
           "aimFields": {
             "reach": "Tầm với cánh tay (tay)",
-            "rise": "Thời gian tăng tốc (s)",
+            "speed": "Tốc độ (°/s)",
             "shouldered": "Tầm với có chống đỡ (tay)",
-            "speed": "Tốc độ (rad/s)"
+            "rise": "Thời gian tăng tốc (s)"
           },
           "grab": "Nắm",
           "grabFields": {
-            "apart": "Khoảng cách hai tay (tay)",
-            "hang": "Lực treo",
+            "reach": "Tầm với (tay)",
             "near": "Khoảng cách bám (tay)",
-            "reach": "Tầm với (tay)"
+            "apart": "Khoảng cách hai tay (tay)",
+            "hang": "Lực treo"
           },
           "shot": "Bắn",
           "shotFields": {
-            "gutsBend": "Gập bụng khi trúng đạn (rad)",
-            "gutsTime": "Thời gian gập bụng (s)",
-            "holdWound": "Thời gian tay (s)",
-            "kneelFold": "Gập gối (s)",
-            "kneelSit": "Đùi ra sau (rad)",
-            "kneelStoop": "Thân cúi (rad)",
-            "kneelTime": "Thời gian quỳ (s)",
-            "kneesAfter": "Thời gian trước khi quỳ (s)",
-            "lookWound": "Nhìn vết thương (s)",
-            "snapAngle": "Góc giật mình (rad)",
+            "snapAngle": "Góc giật mình (°)",
             "snapTime": "Thời điểm đỉnh giật mình (s)",
             "spinGain": "Hệ số xoay",
-            "spinMost": "Xoay nhanh nhất (rad/s)",
+            "spinMost": "Xoay nhanh nhất (°/s)",
             "spinTime": "Thời gian xoay (s)",
-            "turnBack": "Quay lại hướng (rad/s)"
+            "gutsBend": "Gập bụng (°)",
+            "gutsTime": "Thời gian gập bụng (s)",
+            "kneesAfter": "Thời gian trước khi quỳ (s)",
+            "kneelFold": "Gập gối (s)",
+            "kneelTime": "Thời gian quỳ (s)",
+            "kneelSit": "Đùi ra sau (°)",
+            "kneelStoop": "Thân cúi (°)",
+            "holdWound": "Thời gian tay (s)",
+            "lookWound": "Nhìn vết thương (s)",
+            "turnBack": "Quay lại hướng (°/s)"
           },
           "getUp": "Đứng dậy",
           "getUpFields": {
-            "blend": "Thời gian chuyển tiếp khi đứng dậy (s)",
-            "wait": "Chờ trên đất (s)"
+            "wait": "Chờ trên đất (s)",
+            "blend": "Thời gian chuyển tiếp khi đứng dậy (s)"
           },
           "writhe": "Vùng vẫy trên đất",
           "writheFields": {
-            "angle": "Biên độ (rad)",
-            "period": "Chu kỳ (s)",
             "time": "Thời gian (s)",
+            "angle": "Biên độ (°)",
+            "period": "Chu kỳ (s)",
             "tone": "Trương lực"
           },
           "stagger": "Chịu đòn",
           "staggerFields": {
+            "time": "Thời gian (s)",
             "speed": "Tốc độ đạt hiệu lực đầy đủ (chân/s)",
-            "struck": "Ngưỡng trúng đòn",
-            "time": "Thời gian (s)"
+            "struck": "Ngưỡng trúng đòn"
           },
           "fall": "Rơi",
           "fallFields": {
-            "landStill": "Đứng yên khi tiếp đất (chân/s)"
+            "landStill": "Đứng yên khi tiếp đất (chân/s)",
+            "land": "Độ cao tiếp đất (chân)"
+          },
+          "muscle": "Cơ bắp",
+          "muscleFields": {
+            "frequency": "Tần số (Hz)",
+            "damping": "Giảm chấn"
+          },
+          "step": "Bước",
+          "stepFields": {
+            "reach": "Độ dài bước",
+            "time": "Thời gian giữa các bước",
+            "shortest": "Bước ngắn nhất (s)",
+            "longest": "Bước dài nhất (s)",
+            "lift": "Độ nhấc chân",
+            "most": "Số bước tối đa"
+          },
+          "lean": "Nghiêng",
+          "leanFields": {
+            "reach": "Tầm với (chân)",
+            "bend": "Độ uốn hông (°)",
+            "force": "Lực đẩy",
+            "period": "Chu kỳ (s)",
+            "into": "Tựa vào lực đẩy (chân)"
+          },
+          "crouch": "Ngồi xổm",
+          "crouchFields": {
+            "depth": "Độ sâu (chân)",
+            "fold": "Gập thân (°)"
+          },
+          "curl": "Co người",
+          "curlFields": {
+            "spine": "Cột sống (°)",
+            "neck": "Cổ (°)",
+            "hips": "Hông (°)",
+            "knees": "Đầu gối (°)",
+            "tone": "Trương lực"
+          },
+          "pedal": "Đạp xe",
+          "pedalFields": {
+            "rate": "Tốc độ (°/s)",
+            "hip": "Hông (°)",
+            "knee": "Đầu gối (°)",
+            "tone": "Trương lực"
+          },
+          "circle": "Vung tay tròn",
+          "circleFields": {
+            "rate": "Tốc độ (°/s)",
+            "reach": "Tầm với bàn tay (tay)",
+            "spread": "Độ tách vòng quay (°)",
+            "phase": "Tay lệch pha (°)"
+          },
+          "shiver": "Run rẩy",
+          "shiverFields": {
+            "angle": "Biên độ (°)",
+            "rate": "Tốc độ (°/s)",
+            "tone": "Trương lực"
+          },
+          "spasm": "Co giật",
+          "spasmFields": {
+            "angle": "Biên độ (°)",
+            "rate": "Tốc độ (°/s)",
+            "tone": "Trương lực",
+            "arch": "Cong lưng (°)"
+          },
+          "flail": "Quẫy đạp",
+          "flailFields": {
+            "beat": "Nhịp (s)",
+            "tone": "Trương lực",
+            "run": "Lực đẩy loạng choạng",
+            "roll": "Lăn thân (°/s)"
+          },
+          "sway": "Lắc lư",
+          "swayFields": {
+            "reach": "Biên độ (chân)",
+            "period": "Chu kỳ (s)",
+            "droop": "Cụp xuống (°)",
+            "slack": "Thả lỏng",
+            "slow": "Làm chậm"
+          },
+          "flinch": "Giật mình",
+          "flinchFields": {
+            "time": "Thời gian (s)",
+            "bend": "Uốn thân (°)",
+            "duck": "Hạ hông (chân)"
+          },
+          "dodge": "Né",
+          "dodgeFields": {
+            "time": "Thời gian (s)",
+            "speed": "Tốc độ (chân/s)",
+            "push": "Thời gian đẩy (s)",
+            "bend": "Uốn thân (°)",
+            "duck": "Hạ hông (chân)"
+          },
+          "pull": "Kéo",
+          "pullFields": {
+            "force": "Lực",
+            "time": "Thời gian (s)",
+            "give": "Nhường",
+            "lift": "Nâng mặc định (chiều cao)"
+          },
+          "blast": "Sóng nổ",
+          "blastFields": {
+            "reach": "Khoảng cách nửa lực đẩy (chiều cao)",
+            "lift": "Nâng",
+            "stun": "Choáng (s)"
+          },
+          "stream": "Dòng chảy",
+          "streamFields": {
+            "density": "Mật độ (kg/m³)"
+          },
+          "weightless": "Không trọng lực",
+          "weightlessFields": {
+            "tone": "Trương lực",
+            "arms": "Tay (°)",
+            "knees": "Đầu gối (°)"
+          },
+          "recoil": "Giật lùi",
+          "recoilFields": {
+            "give": "Nhường",
+            "climb": "Leo lên",
+            "time": "Thời gian (s)"
+          },
+          "health": "Sức khỏe",
+          "healthFields": {
+            "floor": "Lực tối thiểu",
+            "slow": "Làm chậm",
+            "sag": "Chùng xuống (chân)"
+          },
+          "avoid": "Né tránh",
+          "avoidFields": {
+            "margin": "Biên (tay)"
+          },
+          "injured": "Bị thương",
+          "injuredFields": {
+            "weak": "Mất sức",
+            "lean": "Nghiêng sang bên (chân)"
+          },
+          "fatigue": "Mệt mỏi",
+          "fatigueFields": {
+            "weak": "Mất sức",
+            "sag": "Chùng xuống (chân)",
+            "stoop": "Lưng còng (°)"
+          },
+          "water": "Nước",
+          "waterFields": {
+            "density": "Mật độ (kg/m³)"
+          },
+          "strike": "Đánh",
+          "strikeFields": {
+            "time": "Thời gian (s)",
+            "tone": "Trương lực",
+            "lean": "Nghiêng (chân)"
+          },
+          "fracture": "Gãy xương",
+          "fractureFields": {
+            "strength": "Độ bền khớp (MPa)",
+            "give": "Nhường (°)",
+            "time": "Thời gian va chạm (s)"
           }
         },
         "measures": {
@@ -5429,6 +5588,9 @@
         },
         "budget": {
           "ragdolls": "Số ragdoll cùng lúc"
+        },
+        "acts": {
+          "name": "Hành động"
         }
       },
       "cameraPost": {
@@ -6755,13 +6917,13 @@
           "planeHalfCone": "Trục xoắn được nghiêng theo hướng ngược lại tối đa bao nhiêu, vuông góc với cả hai trục, tính bằng độ.",
           "twistMin": "Độ xoắn nhỏ nhất được phép quanh trục xoắn, tính bằng độ.",
           "twistMax": "Độ xoắn lớn nhất được phép quanh trục xoắn, tính bằng độ; không bao giờ thấp hơn mức tối thiểu.",
-          "normalCentre": "Tâm của nón lắc, xoay quanh trục kia, theo radian, áp dụng trước tâm mặt phẳng. Làm lệch nón khi khớp không uốn quanh tư thế nghỉ của nó.",
-          "planeCentre": "Tâm nón lắc, xoay quanh trục mặt phẳng, theo radian. Đầu gối gập 140° về một phía là một nón 70° có tâm nằm 70° vào trong chỗ gập.",
+          "normalCentre": "Tâm của nón đong đưa, xoay quanh trục kia và tính bằng độ, được áp dụng trước tâm mặt phẳng. Làm lệch nón khi khớp không gập quanh tư thế nghỉ của nó.",
+          "planeCentre": "Tâm của nón đong đưa, xoay quanh trục mặt phẳng và tính bằng độ. Một đầu gối gập 140° về một phía là một nón 70° có tâm nằm 70° vào trong chỗ gập.",
           "soft": "Một lò xo gần các giới hạn: chi chậm lại khi tới đó thay vì va vào. Giới hạn vẫn cứng; không có cài đặt này, chỉ các giới hạn mới dừng được chi.",
           "softFields": {
             "damping": "Giảm chấn của lò xo. Càng cao, chi càng đặt xuống giới hạn một cách nhẹ nhàng; quá thấp thì nảy lên.",
             "frequency": "Độ cứng của lò xo, theo hertz. Càng cao, nó hãm chi càng đột ngột.",
-            "margin": "Khoảng cách trước một giới hạn nơi lò xo bắt đầu tác dụng, theo radian. Càng lớn, hãm càng bắt đầu sớm."
+            "margin": "Khoảng cách trước một giới hạn nơi lò xo bắt đầu, tính bằng độ. Càng lớn, hãm càng bắt đầu sớm."
           }
         }
       },
@@ -6792,7 +6954,7 @@
         "linear": "Phần tốc độ mà mỗi bộ phận mất đi mỗi giây. Càng cao, cơ thể chậm lại càng nhanh trong không khí và trên đất, như thể đi qua chất lỏng đặc.",
         "angular": "Phần vòng xoay mà mỗi bộ phận mất đi mỗi giây. Càng cao, các chi càng sớm ngừng xoay quanh chính mình.",
         "tumble": "Phần mỗi giây mà toàn thân mất đi từ vòng xoay quanh tâm, trên ngưỡng: một cú lộn nhào, một cú quay bánh xe. 0 để cơ thể quay tự do.",
-        "tumbleAbove": "Tốc độ quay mà trên đó giảm chấn lộn nhào được áp dụng, theo radian mỗi giây. Dưới đó cơ thể quay mà không bị hãm theo cách này."
+        "tumbleAbove": "Tốc độ quay trên mức này thì giảm chấn lộn nhào được áp dụng, tính bằng độ mỗi giây. Dưới đó, cơ thể quay mà không bị hãm theo cách này."
       },
       "shot": {
         "arms": "Tay làm gì sau khi bị bắn: ép lên vết thương, duỗi ra để giảm chấn ngã, quay tròn, giữ theo hướng ngắm, hoặc theo hoạt ảnh. Bàn tay đang cầm vũ khí hoặc đang nắm thì giữ nguyên.",
@@ -6815,11 +6977,12 @@
       "tuning": {
         "body": "Các giá trị điều chỉnh hành vi của cơ thể theo kích thước của nó.",
         "bodyFields": {
-          "reaction": "Độ trễ giữa điều xảy ra với cơ thể và phản ứng cố ý đầu tiên của nó: một bước để tự đỡ, tay đưa lên đầu, một tay lên vết thương, đầu quay. Người thật mất 0,15 đến 0,25 s; càng cao, nhân vật phản ứng càng muộn."
+          "reaction": "Độ trễ giữa điều xảy ra với cơ thể và phản ứng cố ý đầu tiên của nó: một bước để tự đỡ, tay đưa lên đầu, một tay lên vết thương, đầu quay. Người thật mất 0,15 đến 0,25 s; càng cao, nhân vật phản ứng càng muộn.",
+          "ease": "Thời gian để một hành động bắt đầu có hiệu lực, và để dừng lại khi thả ra: nghiêng, khom hay cuộn tròn đều được chuyển dần, không bao giờ bật đột ngột; mặc định 0,25 s. Càng cao, các hành động bắt đầu và kết thúc càng chậm."
         },
         "balance": "Các giá trị điều chỉnh thăng bằng theo cơ thể.",
         "balanceFields": {
-          "hipSpeed": "Tốc độ tối đa mà hông uốn thân để giữ trọng lượng trên bàn chân. Càng cao, cơ thể tự đỡ càng nhanh.",
+          "hipSpeed": "Tốc độ tối đa mà hông uốn thân để giữ trọng lượng trên hai chân; mặc định 172 °/s (thân người lắc từ 115 đến 230 °/s khi tự đỡ lấy mình). Càng cao, cơ thể tự đỡ càng nhanh.",
           "legReach": "Chân trụ duỗi mắt cá đến đâu, theo tỷ lệ của chiều dài nó. Gần 1, chân gần như thẳng; thấp hơn, đầu gối vẫn gập nhiều hơn.",
           "hipSide": "Hông nghiêng thân sang bên bao nhiêu, theo tỷ lệ của độ gập về phía trước. Càng cao, thân lắc sang bên càng nhiều để đỡ.",
           "hipBack": "Hông ngả thân ra sau bao nhiêu, theo tỷ lệ của độ gập về phía trước. Càng cao, thân ngả ra sau càng nhiều để đỡ."
@@ -6832,83 +6995,241 @@
         },
         "overWall": "Các giá trị điều chỉnh việc vượt qua tường theo cơ thể.",
         "overWallFields": {
-          "bend": "Thân uốn trên đỉnh tường bao nhiêu. Càng cao, cơ thể càng phủ lên tường.",
-          "low": "Đỉnh tường thấp nhất phía trên chân mà cơ thể vượt qua: thấp hơn thế thì bị giẫm lên hoặc vấp phải. Theo chiều dài chân.",
-          "push": "Điều mang cơ thể theo suốt cú rơi, theo tỷ lệ trọng lượng của nó. Càng cao, cơ thể bị ném càng xa sang bên kia.",
           "reach": "Trên đường rơi, tường được gặp cách xương chậu phía trước bao xa, theo chiều dài chân.",
+          "low": "Đỉnh tường thấp nhất phía trên chân mà cơ thể vượt qua: thấp hơn thế thì bị giẫm lên hoặc vấp phải. Theo chiều dài chân.",
+          "bend": "Thân uốn trên đỉnh tường bao nhiêu. Càng cao, cơ thể càng phủ lên tường.",
           "spin": "Tốc độ tối đa mà cơ thể được xoay quanh đỉnh tường.",
+          "push": "Điều mang cơ thể theo suốt cú rơi, theo tỷ lệ trọng lượng của nó. Càng cao, cơ thể bị ném càng xa sang bên kia.",
           "time": "Thời gian dài nhất cơ thể cố vượt qua tường."
         },
         "windmill": "Các giá trị điều chỉnh tay quay theo cơ thể.",
         "windmillFields": {
-          "fast": "Tốc độ nhanh nhất của tay quay; người thật quay từ 1 đến 2,2 vòng mỗi giây.",
-          "gain": "Tay chuyển động nhanh bao nhiêu cho mỗi rad/s mà cơ thể xoay. Càng cao, tay càng quay điên cuồng khi cơ thể xoay tròn.",
-          "phase": "Một tay chạy trước tay kia bao nhiêu trong lúc quay. 0 khiến chúng quay cùng nhau.",
+          "gain": "Tay quay nhanh bao nhiêu cho mỗi đơn vị tốc độ xoay của cơ thể: ở mức 2, tay quay nhanh gấp hai lần cơ thể xoay, được giữ trong khoảng giữa tốc độ chậm nhất và nhanh nhất. Càng cao, tay càng quay điên cuồng khi cơ thể xoay tròn.",
+          "slow": "Tốc độ chậm nhất của tay quay vòng; mặc định 360 °/s, một vòng mỗi giây (người thật quay từ 1 đến 2,2 vòng).",
+          "fast": "Tốc độ nhanh nhất của tay quay vòng; mặc định 800 °/s, 2,2 vòng mỗi giây, mức cao nhất của người thật.",
           "reach": "Bàn tay nhắm vòng quay của nó ở cách vai bao xa, theo chiều dài tay. Quay nhanh thì tay xòe ra hết chiều dài.",
-          "slow": "Tốc độ chậm nhất của tay quay; người thật quay từ 1 đến 2,2 vòng mỗi giây.",
+          "phase": "Một tay chạy trước tay kia bao nhiêu trong lúc quay. 0 khiến chúng quay cùng nhau.",
           "spread": "Mỗi vòng xòe ra khỏi bên thân bao nhiêu."
         },
         "look": "Các giá trị điều chỉnh tầm nhìn theo cơ thể.",
         "lookFields": {
-          "behind": "Mục tiêu đứng gần thẳng sau cơ thể đến đâu thì đầu giữ bên mà nó đang quay về; đầu không quay vòng khi mục tiêu đi qua phía sau.",
-          "most": "Đầu quay xa đến đâu so với vòng xoay hoạt hình của nó.",
+          "most": "Đầu quay xa nhất khỏi góc quay hoạt hình của nó, tính bằng độ; mặc định 69°.",
+          "speed": "Tốc độ tối đa mà đầu quay; đầu người thật quay khoảng 290 đến 460 °/s.",
           "neck": "Phần vòng xoay mà cổ nhận, khi cơ thể có cổ; phần còn lại thuộc về đầu.",
           "pitch": "Đầu ngẩng hoặc cúi bao nhiêu, theo tỷ lệ của vòng xoay lớn nhất. Càng cao, càng bám theo mục tiêu lên hoặc xuống.",
-          "speed": "Tốc độ tối đa mà đầu quay; đầu người thật quay từ 5 đến 8 rad/s."
+          "behind": "Mục tiêu đứng gần thẳng sau cơ thể đến đâu thì đầu giữ bên mà nó đang quay về; đầu không quay vòng khi mục tiêu đi qua phía sau."
         },
         "aim": "Các giá trị điều chỉnh ngắm theo cơ thể.",
         "aimFields": {
           "reach": "Tay được giữ cách cơ thể bao xa khi ngắm, theo chiều dài cánh tay. Gần 1, cánh tay gần như thẳng.",
-          "rise": "Thời gian cánh tay đạt tốc độ quét của nó, và chậm lại từ tốc độ đó: cánh tay đang chỉ tăng tốc rồi giảm đều.",
+          "speed": "Tốc độ tối đa mà cánh tay quét về phía mục tiêu.",
           "shouldered": "Tay được giữ cách cơ thể bao xa khi tay kia đỡ thứ nó đang ngắm, theo chiều dài cánh tay.",
-          "speed": "Tốc độ tối đa mà cánh tay quét về phía mục tiêu."
+          "rise": "Thời gian cánh tay đạt tốc độ quét của nó, và chậm lại từ tốc độ đó: cánh tay đang chỉ tăng tốc rồi giảm đều."
         },
         "grab": "Các giá trị điều chỉnh việc nắm theo cơ thể.",
         "grabFields": {
-          "apart": "Khoảng cách giữa hai bàn tay cùng nắm một điểm, mỗi tay nắm một nửa, theo chiều dài cánh tay.",
-          "hang": "Lực cơ của các cánh tay đang nắm khi kéo hết mức, theo bội số của lực trong trang: đó là thứ nhấc cơ thể lên. Càng cao, nó càng tự nhấc lên nhiều.",
+          "reach": "Bàn tay với tới điểm của nó xa bao nhiêu, theo chiều dài cánh tay.",
           "near": "Đầu bàn tay phải tới gần điểm bao nhiêu để nắm, theo chiều dài cánh tay.",
-          "reach": "Bàn tay với tới điểm của nó xa bao nhiêu, theo chiều dài cánh tay."
+          "apart": "Khoảng cách giữa hai bàn tay cùng nắm một điểm, mỗi tay nắm một nửa, theo chiều dài cánh tay.",
+          "hang": "Lực cơ của các cánh tay đang nắm khi kéo hết mức, theo bội số của lực cơ ragdoll: đó là thứ nhấc cơ thể lên. Càng cao, nó càng tự nhấc lên nhiều."
         },
         "shot": "Các giá trị điều chỉnh phản ứng với phát bắn theo cơ thể.",
         "shotFields": {
-          "gutsBend": "Thân gập đôi bao nhiêu sau một phát bắn vào bụng.",
-          "gutsTime": "Thân giữ gập đôi bao lâu sau một phát bắn vào bụng.",
-          "holdWound": "Cánh tay phản ứng với phát bắn trong bao lâu (một tay đặt lên vết thương, hai tay duỗi, quay vòng), tính từ phản ứng của cơ thể: vào trong một phần năm giây và ra trong ba phần mười cuối.",
-          "kneelFold": "Thời gian đầu gối gập lại.",
-          "kneelSit": "Khi quỳ, đùi ngả ra sau so với thẳng đứng bao nhiêu: 0 quỳ thẳng, nhiều hơn thì ngồi lùi cơ thể về phía gót chân.",
-          "kneelStoop": "Thân cúi về phía trước bao nhiêu khi quỳ.",
-          "kneelTime": "Cơ thể ở trên đầu gối bao lâu khi quỳ hoàn toàn.",
-          "kneesAfter": "Cơ thể còn đứng bao lâu trước khi khuỵu gối; sớm hơn nếu mất thăng bằng.",
-          "lookWound": "Đầu ở trên vết thương bao lâu trước khi quay về nơi viên đạn đến.",
           "snapAngle": "Khớp bị trúng bị giật đi bao nhiêu ở đỉnh một cú giật đầy đủ: khoảng mười độ. Mỗi khớp đến hông giật ít hơn, theo chiều ngược lại.",
           "snapTime": "Thời điểm cú giật đạt đỉnh sau viên đạn; nó tắt sau khoảng năm lần lâu hơn.",
           "spinGain": "Phần xoay của viên đạn quanh trục cơ thể được truyền cho cả cơ thể qua một bàn chân trên đất: một nửa khi xoay hết mức.",
           "spinMost": "Tốc độ tối đa mà cơ thể được xoay như vậy.",
           "spinTime": "Thời gian mà vòng xoay được truyền đi.",
+          "gutsBend": "Thân gập đôi bao nhiêu sau một phát bắn vào bụng.",
+          "gutsTime": "Thân giữ gập đôi bao lâu sau một phát bắn vào bụng.",
+          "kneesAfter": "Cơ thể còn đứng bao lâu trước khi khuỵu gối; sớm hơn nếu mất thăng bằng.",
+          "kneelFold": "Thời gian đầu gối gập lại.",
+          "kneelTime": "Cơ thể ở trên đầu gối bao lâu khi quỳ hoàn toàn.",
+          "kneelSit": "Khi quỳ, đùi ngả ra sau so với thẳng đứng bao nhiêu: 0 quỳ thẳng, nhiều hơn thì ngồi lùi cơ thể về phía gót chân.",
+          "kneelStoop": "Thân cúi về phía trước bao nhiêu khi quỳ.",
+          "holdWound": "Cánh tay phản ứng với phát bắn trong bao lâu (một tay đặt lên vết thương, hai tay duỗi, quay vòng), tính từ phản ứng của cơ thể: vào trong một phần năm giây và ra trong ba phần mười cuối.",
+          "lookWound": "Đầu ở trên vết thương bao lâu trước khi quay về nơi viên đạn đến.",
           "turnBack": "Khi đứng, với vòng xoay đã được truyền, tốc độ tối đa mà tư thế quay về hướng hoạt ảnh, như người quay tại chỗ."
         },
         "getUp": "Các giá trị điều chỉnh việc đứng dậy theo cơ thể.",
         "getUpFields": {
-          "blend": "Thời gian tư thế đã vẽ hòa vào hoạt ảnh mà cơ thể đứng dậy theo.",
-          "wait": "Thời gian nằm nghỉ trên đất trước khi đứng dậy, rút ngắn theo cài đặt đứng dậy: không có khi ở mức 1."
+          "wait": "Thời gian nằm nghỉ trên đất trước khi đứng dậy, rút ngắn theo cài đặt đứng dậy: không có khi ở mức 1.",
+          "blend": "Thời gian tư thế đã vẽ hòa vào hoạt ảnh mà cơ thể đứng dậy theo."
         },
         "writhe": "Các giá trị điều chỉnh việc vùng vẫy trên đất theo cơ thể.",
         "writheFields": {
+          "time": "Chuyển động yếu này kéo dài bao lâu ở cài đặt đầy đủ, tắt dần, trước khi cơ thể thả lỏng.",
           "angle": "Khi bắt đầu vùng vẫy, mỗi khớp đung đưa bao nhiêu quanh tư thế cơ thể đang nằm.",
           "period": "Thời gian đung đưa của khớp chậm nhất; các khớp khác đung đưa nhanh gấp đôi.",
-          "time": "Chuyển động yếu này kéo dài bao lâu ở cài đặt đầy đủ, tắt dần, trước khi cơ thể thả lỏng.",
-          "tone": "Sức mạnh cơ khi vùng vẫy đầy đủ, theo tỷ lệ của trang; nó tắt dần cùng chuyển động."
+          "tone": "Lực cơ khi vùng vẫy đầy đủ, theo tỷ lệ của lực cơ ragdoll; nó tắt dần cùng chuyển động."
         },
         "stagger": "Các giá trị điều chỉnh phản ứng với đòn đánh theo cơ thể.",
         "staggerFields": {
+          "time": "Thời gian phần bị đánh lấy lại thế, sự nhường của nó tan dần.",
           "speed": "Tốc độ một cú đánh tạo cho phần bị đánh, tại đó nó và các phần treo vào nó hoàn toàn nhường; theo chiều dài chân mỗi giây. Càng thấp, cơ thể càng dễ nhường.",
-          "struck": "Phần tốc độ đó mà cú đánh của một cơ thể đang chuyển động phải truyền cho phần nó đánh để tính là một cú trúng; dưới mức đó là chạm nhẹ, như một bàn chân đặt lên thùng. Càng thấp, một cú quệt nhẹ càng được tính.",
-          "time": "Thời gian phần bị đánh lấy lại thế, sự nhường của nó tan dần."
+          "struck": "Phần tốc độ đó mà cú đánh của một cơ thể đang chuyển động phải truyền cho phần nó đánh để tính là một cú trúng; dưới mức đó là chạm nhẹ, như một bàn chân đặt lên thùng. Càng thấp, một cú quệt nhẹ càng được tính."
         },
         "fall": "Các giá trị điều chỉnh việc rơi theo cơ thể.",
         "fallFields": {
-          "landStill": "Ngoài chân nó (trên một bức tường, lan can, nắp capô xe), trọng tâm phải chuyển động chậm đến mức nào, không tăng tốc, trong một phần tư giây để cú rơi kết thúc, bất kể nó nằm cao đến đâu. Theo chiều dài chân mỗi giây."
+          "landStill": "Ngoài chân nó (trên một bức tường, lan can, nắp capô xe), trọng tâm phải chuyển động chậm đến mức nào, không tăng tốc, trong một phần tư giây để cú rơi kết thúc, bất kể nó nằm cao đến đâu. Theo chiều dài chân mỗi giây.",
+          "land": "Cú rơi cao nhất mà cơ thể còn tiếp đất bằng chân, tính theo chiều dài chân; mặc định 0,5 (khoảng 0,45 m với người lớn). Khi lơ lửng, cơ thể mất thăng bằng ngay khi không chân nào chạm đất lâu hơn thời gian một cú rơi cao như thế kéo dài: bước xuống bậc, mép vỉa hè hay bức tường thấp nhảy xuống thì vẫn tiếp đất được, chân khuỵu xuống. Bị ném lên nhanh hơn mức một cú rơi như vậy có thể tiếp đất thì mất thăng bằng ngay khi cú nhảy qua đi, như khi đặt bằng 0."
+        },
+        "muscle": "Các giá trị điều chỉnh cơ bắp theo cơ thể.",
+        "muscleFields": {
+          "frequency": "Độ cứng của cơ, tính bằng héc; mặc định 4 Hz. Càng cao, cơ thể càng nhanh và chắc chắn trở về tư thế hoạt hình.",
+          "damping": "Giảm chấn của cơ; mặc định 1. Càng cao, cơ thể trở về tư thế càng êm; quá thấp thì nó dao động."
+        },
+        "step": "Các giá trị điều chỉnh bước đỡ theo cơ thể.",
+        "stepFields": {
+          "reach": "Bước đi xa đến đâu để đỡ lấy trọng lượng, theo tỷ lệ chiều dài chân; mặc định 0,8. Càng cao, bước càng lớn.",
+          "time": "Thời gian một bước kéo dài, theo bội số thời gian rơi của con lắc cơ thể (√(độ cao trọng tâm ÷ trọng lực), khoảng 0,3 s với người lớn); mặc định 0,9. Kết quả được giữ trong khoảng giữa bước ngắn nhất và dài nhất.",
+          "shortest": "Thời gian ngắn nhất của một bước, tính bằng giây, bất kể thời gian rơi là bao nhiêu; mặc định 0,2 s.",
+          "longest": "Thời gian dài nhất của một bước, tính bằng giây, bất kể thời gian rơi là bao nhiêu; mặc định 0,45 s.",
+          "lift": "Chân nhấc lên cao bao nhiêu khi bước, theo tỷ lệ chiều dài chân; mặc định 0,08.",
+          "most": "Số bước đỡ mà cơ thể thực hiện liên tiếp trước khi ngã; mặc định 4. Ở mức 0, cơ thể không đỡ được gì."
+        },
+        "lean": "Các giá trị điều chỉnh nghiêng theo cơ thể.",
+        "leanFields": {
+          "reach": "Trọng lượng có thể vượt qua chân bao xa, tính theo chiều dài chân; mặc định 0,12. Càng cao, cơ thể nghiêng càng nhiều mà không ngã.",
+          "bend": "Hông nghiêng thân về hướng đang ngắm bao nhiêu, tính bằng độ; mặc định 14°.",
+          "force": "Lực đẩy thân trong thế nghiêng bị ép, theo tỷ lệ trọng lượng cơ thể; mặc định 0,06. Vượt quá mức mắt cá và hông chịu được, cơ thể bước sang phía đó.",
+          "period": "Thời gian cơ thể giữ một thế nghiêng tự chọn trước khi chọn thế khác, tính bằng giây; mặc định 1,5 s. Càng cao, cơ thể đổi bên càng chậm.",
+          "into": "Mức tối đa mà trọng lượng tựa vào thứ đẩy cơ thể liên tục (một lực, một dòng chảy), tính theo chiều dài chân; mặc định 0,3 (khoảng 0,28 m với người lớn). Vượt mức đó, lực đẩy thắng thế và cơ thể bước một bước."
+        },
+        "crouch": "Các giá trị điều chỉnh ngồi xổm theo cơ thể.",
+        "crouchFields": {
+          "depth": "Hông hạ xuống bao nhiêu, tính theo chiều dài chân; mặc định 0,3. Càng cao, cơ thể ngồi xổm càng thấp.",
+          "fold": "Thân cúi về phía trước bao nhiêu khi ngồi xổm, tính bằng độ; mặc định 20°."
+        },
+        "curl": "Các giá trị điều chỉnh co người theo cơ thể.",
+        "curlFields": {
+          "spine": "Lưng cong tròn bao nhiêu khi cơ thể co người, tính bằng độ; mặc định 52°.",
+          "neck": "Cổ cúi đầu xuống bao nhiêu khi cơ thể co người, tính bằng độ; mặc định 29°.",
+          "hips": "Hông gập bao nhiêu khi cơ thể co người, tính bằng độ; mặc định 109°. Càng cao, đùi càng áp sát bụng.",
+          "knees": "Đầu gối gập bao nhiêu khi cơ thể co người, tính bằng độ; mặc định 126°.",
+          "tone": "Lực của các cơ giữ tư thế co quắp, theo bội số của lực cơ ragdoll; mặc định 1,5. Càng cao, cơ thể càng chống lại những gì bị tác động vào nó."
+        },
+        "pedal": "Các giá trị điều chỉnh đạp xe theo cơ thể.",
+        "pedalFields": {
+          "rate": "Tốc độ đạp, tính bằng độ mỗi giây; mặc định khoảng 460 °/s, tức một vòng và một phần tư mỗi giây.",
+          "hip": "Hông gập bao nhiêu ở mỗi cú đạp, tính bằng độ; mặc định 52°.",
+          "knee": "Đầu gối gập bao nhiêu ở mỗi cú đạp, tính bằng độ; mặc định 74°.",
+          "tone": "Lực cơ chân khi đạp, theo bội số của lực cơ ragdoll; mặc định 1,5."
+        },
+        "circle": "Các giá trị điều chỉnh vung tay tròn theo cơ thể.",
+        "circleFields": {
+          "rate": "Tốc độ tay xoay, tính bằng độ mỗi giây; mặc định khoảng 520 °/s, tức một vòng rưỡi mỗi giây.",
+          "reach": "Bàn tay vẽ vòng tròn cách vai bao xa, tính theo chiều dài tay; mặc định 0,85. Càng cao, các vòng càng lớn.",
+          "spread": "Mỗi vòng dạt ra bên hông cơ thể bao nhiêu, tính bằng độ; mặc định 20°. Càng cao, hai tay càng dang rộng.",
+          "phase": "Một tay chạy sau tay kia trong lúc vung tròn bao nhiêu, tính bằng độ; mặc định 180°, tức một tay lên khi tay kia xuống. Giá trị 0 làm hai tay xoay cùng nhau."
+        },
+        "shiver": "Các giá trị điều chỉnh run rẩy theo cơ thể.",
+        "shiverFields": {
+          "angle": "Mỗi khớp run bao nhiêu, tính bằng độ; mặc định khoảng 5°. Càng cao, cơn run càng rõ.",
+          "rate": "Tốc độ run, tính bằng độ mỗi giây; mặc định khoảng 3.440 °/s, gần mười vòng mỗi giây.",
+          "tone": "Lực cơ khi run, theo bội số của lực cơ ragdoll; mặc định 3."
+        },
+        "spasm": "Các giá trị điều chỉnh co giật theo cơ thể.",
+        "spasmFields": {
+          "angle": "Mỗi khớp co lại bao nhiêu, tính bằng độ; mặc định 20°. Càng cao, cơn co giật càng dữ dội.",
+          "rate": "Tốc độ giật, tính bằng độ mỗi giây; mặc định khoảng 5.160 °/s, gần mười lăm vòng mỗi giây.",
+          "tone": "Lực cơ khi co giật, theo bội số của lực cơ ragdoll; mặc định 3.",
+          "arch": "Lưng cong ra sau bao nhiêu trong lúc co giật, tính bằng độ; mặc định 17°."
+        },
+        "flail": "Các giá trị điều chỉnh quẫy đạp theo cơ thể.",
+        "flailFields": {
+          "beat": "Thời gian giữa hai cú giật của các chi đang quẫy, tính bằng giây; mặc định 0,22 s. Càng thấp, chúng quẫy càng nhanh.",
+          "tone": "Lực cơ khi cơ thể quẫy đạp, theo bội số của lực cơ ragdoll; mặc định 2,5. Càng cao, chuyển động càng dữ dội.",
+          "run": "Lực đưa cơ thể loạng choạng trên hai chân trong lúc quẫy, theo tỷ lệ trọng lượng, từ 0 đến 1; mặc định 0,1.",
+          "roll": "Tốc độ cơ thể lăn quanh chính nó khi quẫy, tính bằng độ mỗi giây; mặc định khoảng 230 °/s."
+        },
+        "sway": "Các giá trị điều chỉnh lắc lư theo cơ thể.",
+        "swayFields": {
+          "reach": "Trọng lượng dịch chuyển từ bên này sang bên kia bao nhiêu, tính theo chiều dài chân; mặc định 0,07.",
+          "period": "Thời gian của một nhịp lắc đầy đủ, tính bằng giây; mặc định 2,6 s. Càng cao, nhịp càng chậm.",
+          "droop": "Đầu rũ xuống bao nhiêu trong lúc cơ thể lắc lư, tính bằng độ; mặc định 26°.",
+          "slack": "Phần sức mạnh mà cơ thả lỏng trong lúc lắc lư, từ 0 đến 1; mặc định 0,6. Càng cao, cơ thể càng mềm oặt.",
+          "slow": "Cơ thể phản ứng chậm hơn bao nhiêu lần khi choáng; mặc định 2, tức chậm gấp đôi. Ở mức 1 thì không có gì thay đổi."
+        },
+        "flinch": "Các giá trị điều chỉnh giật mình theo cơ thể.",
+        "flinchFields": {
+          "time": "Cơn giật mình kéo dài bao lâu trước khi cơ thể thả lỏng, tính bằng giây; mặc định 0,7 s.",
+          "bend": "Thân cong bao nhiêu khi giật mình, tính bằng độ; mặc định 17°.",
+          "duck": "Hông hạ xuống bao nhiêu khi giật mình, tính theo chiều dài chân; mặc định 0,08."
+        },
+        "dodge": "Các giá trị điều chỉnh né tránh theo cơ thể.",
+        "dodgeFields": {
+          "time": "Toàn bộ cú né kéo dài bao lâu trước khi cơ thể đứng thẳng lại, tính bằng giây; mặc định 0,7 s.",
+          "speed": "Tốc độ cơ thể né sang bên, tính theo chiều dài chân mỗi giây; mặc định 1,1. Càng cao, cú né càng nhanh gọn.",
+          "push": "Thời gian cơ thể tự đẩy sang bên ngay khi bắt đầu né, tính bằng giây; mặc định 0,18 s.",
+          "bend": "Thân nghiêng bao nhiêu để né, tính bằng độ; mặc định 26°. Càng cao, cú né càng rộng.",
+          "duck": "Hông hạ xuống bao nhiêu trong lúc né, tính theo chiều dài chân; mặc định 0,15."
+        },
+        "pull": "Các giá trị điều chỉnh kéo theo cơ thể.",
+        "pullFields": {
+          "force": "Lực kéo tối đa lên bộ phận, theo tỷ lệ trọng lượng cơ thể; mặc định 1,6. Càng cao, cơ thể bị kéo càng mạnh.",
+          "time": "Thời gian kéo giật một cái, tính bằng giây; mặc định 0,25 s.",
+          "give": "Chi bị kéo nhường bao nhiêu, từ 0 đến 1: cơ của nó để bị kéo giãn thay vì chống lại; mặc định 0,7.",
+          "lift": "Độ cao mà một lần nâng nhấc đưa bộ phận lên khi không được cho điểm hay hướng, tính theo chiều cao cơ thể; mặc định 0,25."
+        },
+        "blast": "Các giá trị điều chỉnh sóng nổ theo cơ thể.",
+        "blastFields": {
+          "reach": "Khoảng cách từ điểm nổ đến nơi lực đẩy giảm còn một nửa, tính theo chiều cao cơ thể; mặc định 2. Lực đẩy yếu dần theo khoảng cách thay vì dừng hẳn ở một giới hạn.",
+          "lift": "Phần lực đẩy của sóng nổ nhấc cơ thể lên thay vì đẩy phẳng nó đi; mặc định 0,35. Càng cao, cơ thể càng rời khỏi mặt đất.",
+          "stun": "Cơ thể choáng bao lâu sau sóng nổ, tính bằng giây; mặc định 1,2 s. Càng cao, càng lâu mới hồi lại."
+        },
+        "stream": "Các giá trị điều chỉnh dòng khí hoặc nước theo cơ thể.",
+        "streamFields": {
+          "density": "Mật độ của dòng đẩy cơ thể, tính bằng kilôgam trên mét khối; mặc định 1,2, tức mật độ của không khí. Càng cao, dòng đẩy càng mạnh."
+        },
+        "weightless": "Các giá trị điều chỉnh trạng thái không trọng lực theo cơ thể.",
+        "weightlessFields": {
+          "tone": "Lực cơ giữ tư thế khi không trọng lượng, theo tỷ lệ của lực cơ ragdoll; mặc định 0,35. Càng thấp, cơ thể trôi càng rũ.",
+          "arms": "Tay nhấc lên bao nhiêu khi không trọng lực, tính bằng độ; mặc định 34°.",
+          "knees": "Đầu gối gập bao nhiêu khi không trọng lực, tính bằng độ; mặc định 29°."
+        },
+        "recoil": "Các giá trị điều chỉnh giật lùi theo cơ thể.",
+        "recoilFields": {
+          "give": "Tay bắn nhường bao nhiêu trước cú giật, từ 0 đến 1; mặc định 0,6. Ở mức 0, tay giữ cứng.",
+          "climb": "Phần giật lùi làm tầm ngắm nhô lên; mặc định 0,3. Càng cao, tầm ngắm càng nhô lên ở mỗi phát bắn.",
+          "time": "Thời gian để tay quay lại sau cú giật, tính bằng giây; mặc định 0,3 s."
+        },
+        "health": "Các giá trị điều chỉnh sức khỏe theo cơ thể.",
+        "healthFields": {
+          "floor": "Phần sức mạnh mà cơ vẫn giữ được ngay cả khi sức khỏe bằng 0, từ 0 đến 1; mặc định 0,35. Càng thấp, cơ thể càng đổ sập.",
+          "slow": "Cơ thể phản ứng chậm hơn bao nhiêu lần khi không còn sức khỏe; mặc định 3, tức chậm gấp ba.",
+          "sag": "Hông chùng xuống bao nhiêu khi sức khỏe bằng 0, tính theo chiều dài chân; mặc định 0,1."
+        },
+        "avoid": "Các giá trị điều chỉnh tránh né theo cơ thể.",
+        "avoidFields": {
+          "margin": "Tay vươn ra được giữ cách thân và đầu bao xa, tính theo chiều dài tay; mặc định 0,08. Càng cao, tay càng tránh xa cơ thể."
+        },
+        "injured": "Các giá trị điều chỉnh chi bị thương theo cơ thể.",
+        "injuredFields": {
+          "weak": "Phần sức của chi bị thương bị mất, từ 0 đến 1; mặc định 0,85. Ở mức 1, chi thõng xuống không còn chút sức nào.",
+          "lean": "Trọng lượng dồn sang chân kia bao nhiêu khi một chi bị thương, tính theo chiều dài chân; mặc định 0,06."
+        },
+        "fatigue": "Các giá trị điều chỉnh mệt mỏi theo cơ thể.",
+        "fatigueFields": {
+          "weak": "Phần sức mà cơ mất khi mệt tối đa, từ 0 đến 1; mặc định 0,6. Ở mức 1, cơ thể không còn trụ nổi.",
+          "sag": "Hông chùng xuống bao nhiêu khi cơ thể kiệt sức, tính theo chiều dài chân; mặc định 0,12.",
+          "stoop": "Lưng còng xuống bao nhiêu khi cơ thể kiệt sức, tính bằng độ; mặc định 17°."
+        },
+        "water": "Các giá trị điều chỉnh nước theo cơ thể.",
+        "waterFields": {
+          "density": "Lực cản làm cơ thể chậm lại trong nước, tính bằng kilôgam trên mét khối; mặc định 1.000 cho nước, bùn khoảng 1.700. Mỗi phần dưới mặt nước bị cản theo diện tích mặt của nó và bình phương tốc độ đi qua chất lỏng."
+        },
+        "strike": "Các giá trị điều chỉnh đòn đánh theo cơ thể.",
+        "strikeFields": {
+          "time": "Thời gian kéo dài cú đánh, từ lúc vung đà đến lúc thu về, tính bằng giây; mặc định 0,4 s.",
+          "tone": "Cơ của cánh tay đang đánh, theo bội số của lực cơ ragdoll: thứ quăng bàn tay; mặc định 6. Càng cao, cánh tay quất càng mạnh.",
+          "lean": "Trọng lượng dồn ra sau cú đánh bao nhiêu, tính theo chiều dài chân; mặc định 0,06."
+        },
+        "fracture": "Các giá trị điều chỉnh gãy xương theo cơ thể.",
+        "fractureFields": {
+          "strength": "Độ uốn mà các khớp chịu được, tính bằng mêgapascal (ứng suất của một thanh tròn dày bằng phần mỏng hơn trong hai đoạn mà một khớp nối); mặc định 0, tức không gì gãy và thứ đã gãy trở lại nguyên vẹn. Ở mức 2, khuỷu tay người lớn gãy khoảng 100 N·m, đầu gối khoảng 200, hông khoảng 800.",
+          "give": "Khớp đã gãy xoay quá mỗi giới hạn của nó bao nhiêu, tính bằng độ; mặc định 57°. Càng cao, chi uốn cong càng rõ.",
+          "time": "Thời gian khớp hấp thụ một va chạm, tính bằng giây; mặc định 0,05 s: những gì giới hạn của khớp giữ lại được dàn đều trong khoảng thời gian này, nên một điểm dừng cứng trong một bước vật lý được đọc như một va chạm dài bằng vậy."
         }
       },
       "measures": {
@@ -6938,6 +7259,9 @@
       },
       "budget": {
         "ragdolls": "Số ragdoll được mô phỏng cùng lúc: vượt quá thì những cái xa camera nhất được buông (“Hoạt động” bám theo hoạt ảnh, “Mềm oặt” ngủ), cùng những cái nằm ngoài phạm vi mô phỏng."
+      },
+      "acts": {
+        "name": "Hành động được yêu cầu từ ragdoll: nghiêng, ngồi xổm, run rẩy, né tránh, chịu sóng nổ, đánh… Một ragdoll “Chủ động” thực hiện tất cả; một ragdoll “Mềm oặt” chỉ thực hiện những hành động không cần giữ thăng bằng. Có thể nhiều hành động chạy cùng lúc."
       }
     },
     "cameraPost": {
