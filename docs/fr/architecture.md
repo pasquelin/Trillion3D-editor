@@ -1754,7 +1754,7 @@ Pour traduire des lignes nouvelles :
    parties d'environ 4 200 caractères, chacune avec le glossaire (`scripts/i18n/glossary.json`), les
    lignes voisines déjà traduites et l'ancienne traduction ; une passe en cours n'est jamais
    écrasée (sauf `--force`) ;
-4. traduire : un sous-agent **Haiku** par langue et par partie (la règle de l'auteur), avec pour
+4. traduire : un sous-agent **Sonnet** par langue et par partie (la règle de l'auteur), avec pour
    consigne « Lis `scripts/i18n/TRANSLATOR.md`, puis traduis `.i18n-round/parts/<lang>/<part>.json` ».
    Il écrit `.i18n-round/out/<lang>/<part>.json` et relance `node scripts/i18n/check.ts <lang>
 <part>` jusqu'à `0 missing, 0 problems` ;
