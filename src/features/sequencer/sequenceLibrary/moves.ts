@@ -1,4 +1,4 @@
-import { clamp } from '@shared/numeric'
+import { clamp, lerp } from '@shared/numeric'
 import { createRandom } from '@shared/random'
 import { DEG } from '@shared/vec3'
 import type { Actor, ActorOf, Vec3 } from '@/model/level'
@@ -21,8 +21,6 @@ export const easeOut: Ease = share => 1 - (1 - share) ** 3
 export const swell: Ease = share => Math.sin(Math.PI * share)
 /** Strong at once, dying away. */
 export const fading: Ease = share => (1 - share) ** 2
-
-export const lerp = (from: number, to: number, share: number): number => from + (to - from) * share
 
 const TAU = Math.PI * 2
 /** A wave of `turns` whole periods over a share: it ends where it starts, so a loop has no seam. */

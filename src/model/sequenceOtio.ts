@@ -16,6 +16,8 @@ import { STUDIO_METADATA_KEY } from '@shared/domain/studioMetadata'
 import { isRecord } from '@shared/guards'
 import { SECOND, type Us } from '@shared/domain/time'
 import { isMotionPath, motionNameOf } from '@/runtime/animation/motionPath'
+import { sameOrder } from '@shared/collections'
+import { settledChannel } from '@/runtime/sequenceCurve'
 import {
   CameraCut,
   Sequence,
@@ -203,6 +205,20 @@ function laidTrack<T extends { start: Us; duration: Us }, C>(
   return track(head, children)
 }
 
+/**
+ * The fields only the engine's sequence reads (curves, eases, repeaters…), kept whole in the
+ * studio metadata under `engine` and checked again by the schema when read back.
+ */
+function engineFields<T extends object>(item: T, names: readonly (keyof T)[]): object {
+  const kept = Object.fromEntries(
+    names.flatMap(name => (item[name] === undefined ? [] : [[name, item[name]]])),
+  )
+  return Object.keys(kept).length > 0 ? { engine: kept } : {}
+}
+
+const engineOf = (own: Record<string, unknown>): Record<string, unknown> =>
+  isRecord(own.engine) ? own.engine : {}
+
 const cutClip = (cut: CameraCut, name: string, rate: number): OtioClip =>
   clipOf(
     name,
@@ -224,7 +240,12 @@ function soundClip(sound: SequenceAudio, rate: number): OtioClip {
   const name = nameOf(sound.path)
   return clipOf(
     name,
-    studio({ id: sound.id, volume: sound.volume, group: sound.group }),
+    studio({
+      id: sound.id,
+      volume: sound.volume,
+      group: sound.group,
+      ...engineFields(sound, ['loop', 'easeIn', 'easeOut', 'volumeCurve', 'pitch']),
+    }),
     range(sound.offset, sound.duration, rate),
     externalReference(name, sound.path),
   )
@@ -280,6 +301,7 @@ function sectionClip(section: SequenceAnimSection, rate: number): OtioClip {
       loop: section.loop,
       fadeIn: section.fadeIn,
       fadeOut: section.fadeOut,
+      ...engineFields(section, ['endOffset', 'firstLoopStartOffset', 'reverse', 'weight']),
     }),
     range(section.offset, section.duration, rate),
     isMotionPath(section.clip) ? externalReference(name, section.clip) : missingReference(name),
@@ -349,7 +371,11 @@ function nestedStack(sub: SequenceSub, rate: number): OtioNestedStack {
 const marker = (event: SequenceEvent, rate: number): OtioMarker => ({
   OTIO_SCHEMA: 'Marker.2',
   name: event.name,
-  metadata: studio({ id: event.id, ...(event.payload ? { payload: event.payload } : {}) }),
+  metadata: studio({
+    id: event.id,
+    ...(event.payload ? { payload: event.payload } : {}),
+    ...engineFields(event, ['until', 'fireForwards', 'fireBackwards']),
+  }),
   marked_range: range(event.at, 0, rate),
   color: 'RED',
   comment: '',
@@ -363,13 +389,28 @@ type SequenceOtioOptions = {
 }
 
 export function sequenceToOtio(sequence: Sequence, options: SequenceOtioOptions): SequenceOtio {
-  const { cuts: _cuts, events, audio: _audio, subs: _subs, bindings, ...rest } = sequence
+  const {
+    cuts: _cuts,
+    events,
+    audio: _audio,
+    subs: _subs,
+    bindings,
+    playRate,
+    pauseAtEnd,
+    ...rest
+  } = sequence
   return {
     OTIO_SCHEMA: 'Timeline.1',
     name: options.name,
     metadata: studio({
       kind: KIND,
-      levelSequence: { ...rest, bindings: bindings.map(bindingShell) },
+      levelSequence: {
+        ...rest,
+        // Written only once set, so a sequence that never used them is the file it always was.
+        ...(playRate === 1 ? {} : { playRate }),
+        ...(pauseAtEnd ? { pauseAtEnd } : {}),
+        bindings: bindings.map(bindingShell),
+      },
     }),
     global_start_time: time(0, sequence.fps),
     tracks: {
@@ -462,6 +503,8 @@ const soundsOf = (track: unknown): SequenceAudio[] =>
     'Clip.1',
     ({ at, duration, offset, own, url }) =>
       SequenceAudio.safeParse({
+        // The engine's own fields first: what the file's core says cannot be overridden by them.
+        ...engineOf(own),
         id: typeof own.id === 'string' ? own.id : `sound-${at}`,
         path: url,
         start: at,
@@ -505,6 +548,8 @@ function sectionsOf(track: unknown): PlacedSection[] {
   const { bindingId, laneId } = lane
   return placedItems(track, 'Clip.1', ({ item, at, duration, offset, own, url }) => {
     const read = SequenceAnimSection.safeParse({
+      // The engine's own fields first: what the file's core says cannot be overridden by them.
+      ...engineOf(own),
       id: typeof own.id === 'string' ? own.id : `section-${at}`,
       clip: typeof own.clip === 'string' ? own.clip : (url ?? item.name),
       start: at,
@@ -553,6 +598,8 @@ function eventsOf(markers: unknown): SequenceEvent[] {
     if (!isRecord(item) || typeof item.name !== 'string' || !item.name) return []
     const own = studioOf(item)
     const read = SequenceEvent.safeParse({
+      // The engine's own fields first: what the file's core says cannot be overridden by them.
+      ...engineOf(own),
       id: typeof own.id === 'string' ? own.id : `event-${index + 1}`,
       at: isRecord(item.marked_range) ? usOf(item.marked_range.start_time) : 0,
       name: item.name,
@@ -584,13 +631,74 @@ export function sequenceFromOtio(value: unknown): Sequence {
   return read.data
 }
 
+/** `items` changed by `change`, the same array where none was: a settled document is not copied. */
+function mapped<T>(items: readonly T[], change: (item: T) => T): readonly T[] {
+  const next = items.map(change)
+  return sameOrder(next, items) ? items : next
+}
+
+/** `original` where nothing changed, else what `copy` makes of it. */
+const sameOr = <T>(original: T, same: boolean, copy: () => T): T => (same ? original : copy())
+
+/**
+ * The sequence with the tangents of every curve settled, as the editor settles them when it edits:
+ * a file written outside the editor holds slopes nobody worked out, and must draw as it plays. The
+ * same sequence where nothing needs settling: a document already settled is not copied.
+ */
+function settledSequence(sequence: Sequence): Sequence {
+  const bindings = mapped(sequence.bindings, binding => {
+    const tracks = mapped(binding.tracks, track => {
+      const channels = mapped(track.channels, channel => settledChannel(channel))
+      return sameOr(track, channels === track.channels, () => ({
+        ...track,
+        channels: [...channels],
+      }))
+    })
+    const animation = binding.animation
+    const lanes =
+      animation &&
+      mapped(animation.lanes, lane => {
+        const sections = mapped(lane.sections, section =>
+          section.weight ? { ...section, weight: settledChannel(section.weight) } : section,
+        )
+        return sameOr(lane, sections === lane.sections, () => ({
+          ...lane,
+          sections: [...sections],
+        }))
+      })
+    return sameOr(
+      binding,
+      tracks === binding.tracks && (!animation || lanes === animation.lanes),
+      () => ({
+        ...binding,
+        tracks: [...tracks],
+        ...(animation && lanes ? { animation: { ...animation, lanes: [...lanes] } } : {}),
+      }),
+    )
+  })
+  const audio = mapped(sequence.audio, sound => {
+    const volumeCurve = sound.volumeCurve && settledChannel(sound.volumeCurve)
+    const pitch = sound.pitch && settledChannel(sound.pitch)
+    return sameOr(sound, volumeCurve === sound.volumeCurve && pitch === sound.pitch, () => ({
+      ...sound,
+      ...(volumeCurve ? { volumeCurve } : {}),
+      ...(pitch ? { pitch } : {}),
+    }))
+  })
+  return sameOr(sequence, bindings === sequence.bindings && audio === sequence.audio, () => ({
+    ...sequence,
+    bindings: [...bindings],
+    audio: [...audio],
+  }))
+}
+
 /**
  * What a document of the family is read from: the file (OTIO), or the held value itself — the
  * JSON an edit, an agent's `levelSequence.set` or the store's own check hands back.
  */
 export function sequenceOf(value: unknown): Sequence {
-  if (isOtioTimeline(value)) return sequenceFromOtio(value)
+  if (isOtioTimeline(value)) return settledSequence(sequenceFromOtio(value))
   const read = Sequence.safeParse(value)
   if (!read.success) throw new Error(z.prettifyError(read.error))
-  return read.data
+  return settledSequence(read.data)
 }

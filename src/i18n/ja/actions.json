@@ -328,6 +328,7 @@
       "undo": "シーケンスの編集を取り消し",
       "redo": "シーケンスの編集をやり直し",
       "settings": "シーケンスを設定",
+      "trackSettings": "Set what a track does at the end",
       "rangeToPlayhead": "再生範囲を再生ヘッドに設定",
       "bind": "シーケンスにアクターを追加",
       "unbind": "シーケンスからアクターを削除",

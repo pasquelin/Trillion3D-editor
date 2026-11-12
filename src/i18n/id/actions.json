@@ -328,6 +328,7 @@
       "undo": "Batalkan edit sekuens",
       "redo": "Ulangi edit sekuens",
       "settings": "Atur sekuens",
+      "trackSettings": "Set what a track does at the end",
       "rangeToPlayhead": "Atur rentang ke penanda waktu",
       "bind": "Tambahkan aktor ke sekuens",
       "unbind": "Lepaskan aktor dari sekuens",

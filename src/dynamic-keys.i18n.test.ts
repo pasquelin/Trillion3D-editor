@@ -100,7 +100,13 @@ import {
 } from '@/model/particleSystem'
 import { entriesOf, familiesOf, familyKey, LIBRARY_KINDS } from '@/features/library/libraryCatalog'
 import { PARTICLE_TEMPLATES } from '@/model/particleTemplates'
-import { INTERPOLATIONS, TANGENT_MODES, TRACK_FACTS, TRACK_PROPERTIES } from '@/model/sequence'
+import {
+  INTERPOLATIONS,
+  TANGENT_MODES,
+  TRACK_FACTS,
+  TRACK_PROPERTIES,
+  WEIGHT_MODES,
+} from '@/model/sequence'
 import { COMMAND_SCOPES } from '@shared/domain/command'
 import { FLY_MODES, NAVIGATION_PRESETS } from '@shared/domain/navigationPreset'
 import { REAPPLY_FLAGS } from '@/features/foliage/foliageStore'
@@ -493,6 +499,10 @@ const COMPOSED_KEYS: readonly string[] = [
   ...TANGENT_MODES.flatMap(value => [
     `sequencer.tangentModes.${value}`,
     `sequencer.tangentModes.${value}Hint`,
+  ]),
+  ...WEIGHT_MODES.flatMap(value => [
+    `sequencer.weightModes.${value}`,
+    `sequencer.weightModes.${value}Hint`,
   ]),
 ]
 

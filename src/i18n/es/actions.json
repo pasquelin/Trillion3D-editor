@@ -328,6 +328,7 @@
       "undo": "Deshacer en la secuencia",
       "redo": "Rehacer en la secuencia",
       "settings": "Ajustar la secuencia",
+      "trackSettings": "Set what a track does at the end",
       "rangeToPlayhead": "Ajustar el rango al cabezal",
       "bind": "Añadir actores a la secuencia",
       "unbind": "Retirar actores de la secuencia",

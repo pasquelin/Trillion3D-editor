@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
-import type { Camera, Object3D, World } from 'trillion3d'
+import type { Object3D, SequenceSpec, World } from 'trillion3d'
 import { SECOND } from '@shared/domain/time'
 import type { Engine } from '@/engine/loadEngine'
 import type { Viewport } from '@/engine/viewport'
@@ -18,10 +18,6 @@ import { createSequencePreview } from '../sequencePreview'
 import { quatOf, rotated } from '@/model/transforms'
 import { forwardOf, lookAt, lookOf } from './pose'
 import { SEQUENCE_FAMILIES, SEQUENCE_PRESETS, SequencePreset } from '.'
-
-vi.mock('@/runtime/sequenceAudio', () => ({
-  createSequenceSounds: () => ({ sync: () => undefined, stop: () => undefined }),
-}))
 
 const scene = (actors: Actor[]): Level => ({ ...emptyLevel('Test'), actors })
 
@@ -399,37 +395,63 @@ function fakeObject(): Object3D {
     position: { x: 0, y: 0, z: 0, set: vi.fn() },
     rotation: { x: 0, y: 0, z: 0, set: vi.fn() },
     scale: { x: 1, y: 1, z: 1, set: vi.fn() },
-    quaternion: { x: 0, y: 0, z: 0, w: 1, set: vi.fn(), copy: vi.fn() },
+    quaternion: { set: vi.fn() },
     visible: true,
     hidden: [],
-    projection: 'perspective',
     fov: 50,
-    near: 0.1,
-    far: 2000,
-    zoom: 1,
+    add: vi.fn(),
+    removeFromParent: vi.fn(),
     updateWorldMatrix: vi.fn(),
     updateMatrixWorld: vi.fn(),
-    getWorldPosition: () => ({ x: 1, y: 2, z: 3 }),
-    getWorldQuaternion: () => ({ x: 0, y: 0, z: 0, w: 1 }),
+    // The engine writes the pose into the vector it is given.
+    getWorldPosition: (out: { set(...values: number[]): void }) => out.set(0, 0, 0),
+    getWorldQuaternion: (out: { set(...values: number[]): void }) => out.set(0, 0, 0, 1),
   }
   // `as`: a stand-in carrying only the members they touch.
   return pose as unknown as Object3D
+}
+
+/** The engine's sequence as a recorder: the specs it was made from, and whether it was let go. */
+function fakeAnimation() {
+  const specs: SequenceSpec[] = []
+  const disposed = vi.fn()
+  const sequence = {
+    playing: false,
+    time: 0,
+    play: vi.fn(),
+    pause: vi.fn(),
+    stop: vi.fn(),
+    seek: vi.fn(),
+    onEvent: vi.fn(),
+    onFinished: vi.fn(() => () => undefined),
+    dispose: disposed,
+  }
+  const animation = {
+    sequence: async (_root: unknown, spec: SequenceSpec) => {
+      specs.push(spec)
+      return sequence
+    },
+  }
+  return { specs, disposed, animation }
 }
 
 describe('a camera the sequence carries', () => {
   const sequence = templateSequence('orbitFull', scene([]), [])
   const eyeId = sequence.cuts[0]?.cameraId ?? ''
 
-  it('goes on air in the game', () => {
-    // `as`: a camera stand-in, the same shape the player poses.
-    const gameEye = fakeObject() as unknown as Camera
-    const world = { camera: gameEye }
+  it('is built and put on air through the engine’s camera cut track in the game', async () => {
+    const world = { scene: {}, camera: fakeObject() }
     const built: string[] = []
+    const engine = fakeAnimation()
     const player = createSequencePlayer('Orbit', sequence, {
       // `as`: stand-ins for the engine module and the world, as above.
-      engine: { camera: { perspective: () => fakeObject() } } as unknown as Engine,
+      engine: {
+        camera: { perspective: () => fakeObject() },
+        animation: engine.animation,
+      } as unknown as Engine,
       world: world as unknown as World,
       bound: () => null,
+      model: () => null,
       emit: () => undefined,
       log: vi.fn(),
       spawn: actor => {
@@ -438,26 +460,24 @@ describe('a camera the sequence carries', () => {
       },
     })
     player.handle.play()
-    player.step(0.5)
+    await new Promise<void>(done => setTimeout(done, 50))
     expect(built).toContain(eyeId)
-    expect(world.camera).not.toBe(gameEye)
-    player.handle.stop()
-    expect(world.camera).toBe(gameEye)
+    expect(engine.specs[0]?.tracks.some(track => track.kind === 'cameraCut')).toBe(true)
   })
 
-  it('goes on air in the viewport’s preview', () => {
+  it('stands in the viewport’s preview, which the engine’s cut track looks through', async () => {
     const objects = new Map<string, Object3D>()
-    const before: (() => void)[] = []
-    // `as`: a camera stand-in, the same shape the preview poses.
-    const editorEye = fakeObject() as unknown as Camera
+    const engine = fakeAnimation()
     const world = {
-      camera: editorEye,
-      beforeFrame: (hook: () => void) => void before.push(hook),
+      scene: {},
+      camera: fakeObject(),
+      beforeFrame: () => () => undefined,
+      clock: { paused: false, timeDilation: 1, onChange: () => () => undefined },
+      listener: { volume: 1, paused: false, timeScale: 1 },
       invalidate: vi.fn(),
     }
-    const setGameView = vi.fn()
     const viewport = {
-      engine: { camera: { perspective: () => fakeObject() } },
+      engine: { camera: { perspective: () => fakeObject() }, animation: engine.animation },
       world,
       objectOf: (id: string) => objects.get(id) ?? null,
       spawnPreview: (actor: Actor) => {
@@ -465,24 +485,26 @@ describe('a camera the sequence carries', () => {
         return () => void objects.delete(actor.id)
       },
       markers: () => [],
-      setGameView,
+      setGameView: vi.fn(),
     }
     // `as`: the members of a viewport a preview uses.
     const preview = createSequencePreview(viewport as unknown as Viewport)
-    const level = scene([])
     preview.show({
       composed: composeSequence(sequence, () => null),
       time: SECOND,
-      level,
+      level: scene([]),
       lockCuts: true,
       playing: false,
+      fromEngine: false,
+      onFailed: vi.fn(),
+      onHead: vi.fn(),
+      onEnd: vi.fn(),
     })
-    for (const hook of before) hook()
+    await new Promise<void>(done => setTimeout(done, 50))
     expect(objects.has(eyeId)).toBe(true)
-    expect(world.camera).not.toBe(editorEye)
-    expect(setGameView).toHaveBeenLastCalledWith(true)
-    preview.end(level)
+    expect(engine.specs[0]?.tracks.some(track => track.kind === 'cameraCut')).toBe(true)
+    preview.end()
     expect(objects.has(eyeId)).toBe(false)
-    expect(world.camera).toBe(editorEye)
+    expect(engine.disposed).toHaveBeenCalled()
   })
 })
