@@ -1,7 +1,8 @@
 import { loadEngine } from '@/engine/loadEngine'
+import { orElse } from '@shared/promises'
 import { onceByKey } from '@/helpers/onceByKey'
 import { applyTransform, meshGeometry, poseOf } from '@/runtime/build'
-import { blockOf, heldGeometry } from '@/runtime/geometryBlocks'
+import { blockOf } from '@/runtime/geometryBlocks'
 import { graphTextures, resolveGraph, savedGraph } from '@/runtime/materialGraph'
 import { resolveMaterial } from '@/runtime/materialFiles'
 import { uvPlacement } from '@/runtime/uvTiling'
@@ -10,11 +11,11 @@ import { contentTypeOf, editorAssets, projectFileBytes } from '@/vfs/projectUrls
 import { normalizePath, readText } from '@/vfs/types'
 import type { AssetSource } from '@/runtime/build'
 import { documentOfText } from '@/runtime/assetRead'
-import { TEXTURE_SLOTS } from '@/model/level'
+import { mapsOf } from '@/model/level'
 import { modelImageFile } from '@/model/modelImage'
 import { writeLog } from '@/stores/editor'
 import { messageOf } from '@shared/guards'
-import type { MeshWorldParts } from './meshIdentity'
+import { heldBlockOf, type MeshWorldParts } from './meshIdentity'
 
 /**
  * What a scene's meshes are written from, in the editor: the geometry the viewport draws — a held
@@ -35,12 +36,12 @@ export function engineMeshParts(files: 'saved' | 'open'): MeshWorldParts {
   const source: AssetSource = files === 'open' ? editorAssets : { ...editorAssets, ...saved }
   // A file's entry, asked once: the picture and its stamp both look.
   const stats = onceByKey((path: string) => projectFs().stat(path))
-  const statOf = (path: string) => stats.get(normalizePath(path)).catch(() => null)
+  const statOf = (path: string) => orElse(stats.get(normalizePath(path)), null)
   const resolved = onceByKey(path => resolveMaterial(path, source))
   const read = (path: string) => resolved.get(path)
   return {
     geometry: async (actor, place, surface) => {
-      const held = actor.geometry ? heldGeometry(actor.geometry) : null
+      const held = heldBlockOf(actor)
       if (held) return held
       const engine = await loadEngine()
       // World-placed maps lie by the pose the mesh will stand at: made on a node posed there.
@@ -73,7 +74,7 @@ export function engineMeshParts(files: 'saved' | 'open'): MeshWorldParts {
       try {
         const { file, faults, chain } = await read(path)
         const graph = file.graph ? resolveGraph(file.graph) : null
-        const maps = TEXTURE_SLOTS.flatMap(slot => file.surface[slot] ?? [])
+        const maps = mapsOf(file.surface)
         return {
           surface: file.surface,
           properties: file.properties,

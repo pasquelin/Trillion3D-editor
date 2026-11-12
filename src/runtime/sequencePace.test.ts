@@ -13,9 +13,14 @@ function fakeWorld() {
     },
   }
   const listener = { volume: 1, paused: false, timeScale: 1 }
+  let frame: () => void = () => undefined
+  const onFrame = (listener: () => void) => {
+    frame = listener
+    return vi.fn()
+  }
   // `as`: the pace reads only these members of the world.
-  const world = { clock, listener } as never
-  return { world, clock, listener, change: () => told() }
+  const world = { clock, listener, onFrame } as never
+  return { world, clock, listener, change: () => told(), frame: () => frame() }
 }
 
 describe('the pace the world sets its sounds at', () => {
@@ -48,6 +53,21 @@ describe('the pace the world sets its sounds at', () => {
     listener.paused = false
     clock.paused = true
     expect(pace.rate()).toBe(0)
+  })
+
+  it('tells a change of the listener at the next frame, once', () => {
+    const { world, listener, frame } = fakeWorld()
+    const told = vi.fn()
+    worldPace(world).onChange(told)
+    frame()
+    expect(told).not.toHaveBeenCalled()
+    listener.volume = 0.5
+    frame()
+    frame()
+    expect(told).toHaveBeenCalledTimes(1)
+    listener.paused = true
+    frame()
+    expect(told).toHaveBeenCalledTimes(2)
   })
 
   it('is as loud as the listener', () => {

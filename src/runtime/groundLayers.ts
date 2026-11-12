@@ -25,6 +25,7 @@ import {
   type ReliefRead,
 } from '@/shared/domain/relief'
 import { fastReliefReader } from '@/shared/domain/reliefFastRead'
+import { SLOPE_REACH, slopeFrom } from '@/shared/domain/scatterGround'
 import { enabledTerrains } from '@/shared/domain/world'
 import { clamp } from '@/shared/numeric'
 import type { TerrainFiles } from './terrainFiles'
@@ -208,31 +209,40 @@ export function dominantLayer(
 }
 
 /**
- * The readers of the terrains' combined heights, by edit list then by heightmap, with the grain
- * and extent they were made for: kept across the document's other edits.
+ * The reader of each heightmap's combined heights, for the edit list, grain and extent it was last
+ * asked with: one per heightmap, so the edit lists an undo history holds keep no decoded copy.
  */
 const heightReaders = new WeakMap<
-  readonly ReliefOverlay[],
-  WeakMap<HeightmapSamples, { grain: number; extent: ReliefExtent; read: ReliefRead }>
+  HeightmapSamples,
+  { edits: readonly ReliefOverlay[]; grain: number; extent: ReliefExtent; read: ReliefRead }
 >()
 
 /** World Y of `terrain` at (x, z) from its decoded `samples`, bilinear, through a kept reader. */
 function heightOn(terrain: ReliefLayer, samples: HeightmapSamples, x: number, z: number): number {
-  const { origin, size, elevation } = terrain
+  const { origin, size, elevation, edits, grain } = terrain
   const extent: ReliefExtent = { origin, size, elevation }
-  let byMap = heightReaders.get(terrain.edits)
-  if (!byMap) heightReaders.set(terrain.edits, (byMap = new WeakMap()))
-  let held = byMap.get(samples)
-  if (!held || held.grain !== terrain.grain || !sameExtent(held.extent, extent)) {
-    held = {
-      grain: terrain.grain,
-      extent,
-      read: fastReliefReader(samples, terrain.grain, terrain.edits, extent),
-    }
-    byMap.set(samples, held)
+  let held = heightReaders.get(samples)
+  if (!held || held.edits !== edits || held.grain !== grain || !sameExtent(held.extent, extent)) {
+    held = { edits, grain, extent, read: fastReliefReader(samples, grain, edits, extent) }
+    heightReaders.set(samples, held)
   }
   return bilinearHeight(held.read, samples, extent, x, z)
 }
+
+/** The topmost terrain at a point (`topmostTerrainAt`). */
+export type TopTerrain = { terrain: ReliefLayer; height: number; samples: HeightmapSamples }
+
+/** The slope of the ground `top` stands on at (x, z), read on that terrain alone: its height
+ *  where it ends past the point. */
+export function slopeOn({ terrain, height, samples }: TopTerrain, x: number, z: number) {
+  const near = (atX: number, atZ: number) =>
+    containsXZ(terrain, atX, atZ) ? heightOn(terrain, samples, atX, atZ) : height
+  return slopeFrom(height, near(x + SLOPE_REACH, z), near(x, z + SLOPE_REACH))
+}
+
+/** The weights picture painted on `terrain`, if decoded in `files`; null for none. */
+export const paintOf = (terrain: ReliefLayer, files: TerrainFiles): GroundPaint | null =>
+  terrain.groundWeights ? (files.groundPaint(terrain.groundWeights.assetId) ?? null) : null
 
 /**
  * The terrain at world (x, z) as the game stands on it: the topmost among `terrains` containing
@@ -245,8 +255,8 @@ export function topmostTerrainAt(
   files: TerrainFiles,
   x: number,
   z: number,
-): { terrain: ReliefLayer; height: number; samples: HeightmapSamples } | null {
-  let top: { terrain: ReliefLayer; height: number; samples: HeightmapSamples } | null = null
+): TopTerrain | null {
+  let top: TopTerrain | null = null
   for (const terrain of terrains) {
     if (!containsXZ(terrain, x, z)) continue
     const samples = files.heightmap(terrain.heightmap.assetId)
@@ -275,10 +285,7 @@ export function groundSurfaceAt(
   const top = topmostTerrainAt(enabledTerrains(layers), files, x, z)
   if (!top) return null
   const { terrain, height, samples } = top
-  const paint = terrain.groundWeights
-    ? (files.groundPaint(terrain.groundWeights.assetId) ?? null)
-    : null
-  const layer = dominantLayer(terrain, paint, infos, samples, x, z)
+  const layer = dominantLayer(terrain, paintOf(terrain, files), infos, samples, x, z)
   return {
     terrain: terrain.name,
     height,

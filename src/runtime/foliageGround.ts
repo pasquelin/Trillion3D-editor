@@ -5,14 +5,12 @@ import { readMaterialText } from '@/model/materialMtlx'
 import type { GroundMaterialChannel } from '@/model/world'
 import { layersOf } from '@/model/worldEdits'
 import { paintWeightAt, settledWeightsAt } from '@/shared/domain/groundPaint'
-import type { ReliefHeightLayer } from '@/shared/domain/relief'
-import { scatterGroundOf } from '@/shared/domain/scatterGround'
 import { enabledTerrains } from '@/shared/domain/world'
 import { messageOf } from '@shared/guards'
 import type { V3 } from '@shared/vec3'
 import { drawsSeeThrough } from './blendReading'
 import type { WorldBox } from './foliageMath'
-import { paintLayersFor, topmostTerrainAt } from './groundLayers'
+import { paintLayersFor, paintOf, slopeOn, topmostTerrainAt } from './groundLayers'
 import type { TerrainFiles } from './terrainFiles'
 import { boxBlocked, ownTranslucency, staticColliders, traceStatic } from './foliageTrace'
 
@@ -131,14 +129,6 @@ const LANDSCAPE = 'landscape'
 
 export function foliageGroundOf(level: Level, files: TerrainFiles): FoliageGround {
   const terrains = enabledTerrains(layersOf(level))
-  // Each terrain's own ground, for the slope under the height the topmost one gives.
-  const surfaces = new Map(
-    terrains.flatMap(terrain => {
-      const samples = files.heightmap(terrain.heightmap.assetId)
-      const layer: ReliefHeightLayer | null = samples ? { ...terrain, samples } : null
-      return layer ? [[terrain.id, scatterGroundOf([layer])] as const] : []
-    }),
-  )
   const colliders = staticColliders(level, translucentActor)
   const infos = infosOf(level)
 
@@ -156,8 +146,8 @@ export function foliageGroundOf(level: Level, files: TerrainFiles): FoliageGroun
     trace(x, z, filters): GroundHit | null {
       let best: GroundHit | null = null
       const top = filters.landscape ? topAt(x, z).top : null
-      const slope = top && surfaces.get(top.terrain.id)?.slopeAt(x, z)
-      if (top && slope) {
+      if (top) {
+        const slope = slopeOn(top, x, z)
         best = {
           y: top.height,
           normal: { x: slope.nx, y: slope.ny, z: slope.nz },
@@ -181,9 +171,7 @@ export function foliageGroundOf(level: Level, files: TerrainFiles): FoliageGroun
       if (!here.top) return null
       const { terrain } = here.top
       const layers = paintLayersFor(terrain, infos)
-      const paint = terrain.groundWeights
-        ? (files.groundPaint(terrain.groundWeights.assetId) ?? null)
-        : null
+      const paint = paintOf(terrain, files)
       const at = layers.channels.indexOf(channel)
       // A channel that is none of the terrain's layers is read as painted.
       if (at < 0) return paint ? paintWeightAt(paint, terrain, channel, x, z) : 0

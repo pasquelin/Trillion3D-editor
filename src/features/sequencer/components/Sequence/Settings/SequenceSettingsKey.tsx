@@ -21,7 +21,7 @@ import {
   type WeightMode,
 } from '@/model/sequence'
 import { trackById, type KeyAt } from '@/model/sequenceEdits'
-import { defaultHandle } from '@/runtime/sequenceCurve'
+import { sideHandle } from '@/runtime/sequenceCurve'
 import { usToSeconds } from '@shared/domain/time'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { keyWaits, type KeyWait } from './sequenceFieldUses'
@@ -161,8 +161,8 @@ export function SequenceSettingsKey({
     // A side with no length of its own has the engine's: a third of the segment's line.
     const along = track.channels[shownChannel]?.keys ?? []
     const index = along.findIndex(key => key.time === first.time)
-    const [from, to] = arrives ? [along[index - 1], shown] : [shown, along[index + 1]]
-    const standard = from && to ? defaultHandle(from, to, arrives ? shown.arrive : shown.leave) : 0
+    const standard =
+      sideHandle(along, index, side, arrives ? shown.arrive : shown.leave, shown) ?? 0
     const row = arrives
       ? { label: 'sequencer.arriveWeight', hint: 'sequencer.arriveWeightHint' }
       : { label: 'sequencer.leaveWeight', hint: 'sequencer.leaveWeightHint' }

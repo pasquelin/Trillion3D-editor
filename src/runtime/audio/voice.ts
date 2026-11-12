@@ -42,9 +42,6 @@ export const OPEN_ZONE: Surroundings['zone'] = {
   cutoffTime: 0,
 }
 
-/** The samples of a curved fade, as many as `fadeSamples` makes by default. */
-const SAMPLES = 64
-
 /** The longest a timer waits, in milliseconds (the browsers' signed 32 bits): past it a timer
  *  fires at once, so a longer wait is cut and asked again when it is over. */
 const MAX_TIMER = 2 ** 31 - 1
@@ -62,7 +59,7 @@ export function createVoice(mixer: Mixer, spec: VoiceSpec, onEnded: () => void) 
   const rate = () => spec.pitch * pace()
   /** Its level: the sound's times the listener's, none while the world holds it (pace 0), for the
    *  rate alone would leave the sample it stands on sounding. */
-  const levelOf = () => (!spec.ui && spec.hearing.pace <= 0 ? 0 : spec.volume * spec.hearing.volume)
+  const levelOf = () => (pace() <= 0 ? 0 : spec.volume * spec.hearing.volume)
   const source = context.createBufferSource()
   source.buffer = spec.buffer
   source.loop = spec.loop
@@ -169,16 +166,12 @@ export function createVoice(mixer: Mixer, spec: VoiceSpec, onEnded: () => void) 
     const param = fader.gain
     const share = running.lived / running.total
     const here = fadeAt(running.curve, running.from, fadeLevel, share)
-    if (running.pace <= 0) {
-      param.cancelScheduledValues(now)
-      param.setValueAtTime(here, now)
-      return
-    }
+    if (running.pace <= 0) return rampTo(param, here, now, 0)
     const span = (running.total - running.lived) / running.pace
     if (running.curve === 'linear') rampTo(param, fadeLevel, now, span, here)
     else {
       param.cancelScheduledValues(now)
-      samples = fadeSamples(running.curve, running.from, fadeLevel, share, SAMPLES, samples)
+      samples = fadeSamples(running.curve, running.from, fadeLevel, share, undefined, samples)
       param.setValueCurveAtTime(samples, now, span)
     }
     if (running.then === 'stop') stopAt(now + span)
@@ -220,8 +213,7 @@ export function createVoice(mixer: Mixer, spec: VoiceSpec, onEnded: () => void) 
       clearStop()
       if (seconds <= 0) {
         fade = null
-        fader.gain.cancelScheduledValues(now)
-        fader.gain.setValueAtTime(target, now)
+        rampTo(fader.gain, target, now, 0)
         if (then === 'stop') stop()
         return
       }

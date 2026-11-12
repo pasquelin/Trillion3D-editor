@@ -24,6 +24,7 @@ import { lightParameters } from './lightParams'
 import { inPlaceFields, materialRecipe } from './materialParams'
 import { placesItsMaps, placeUvs, uvPlacement, type UvPlacement } from './uvTiling'
 import { withoutNulls } from '@shared/collections'
+import { allWarned } from '@shared/promises'
 import { fieldsOutOfKind, iesFileOf, sourceFileOf, type EngineTarget } from '@/model/engineFields'
 import { DEG } from '@shared/vec3'
 import { modelLoaded } from './liveModelImages'
@@ -343,14 +344,13 @@ function buildBody(
       // Read before `loadModel` hands the light back, so it is swapped in with its files on.
       // Settled whatever each read does: `lightReady` means every file is on or given up.
       const wearing: Promise<void>[] = []
-      const reads = Promise.allSettled([
-        attachLightFunction(engine, light, actor, assets, wearing),
-        attachLightFiles(engine, light, actor, assets),
-      ]).then(results => {
-        for (const result of results)
-          if (result.status === 'rejected')
-            console.warn(`[trillion3d-editor] light files of ${actor.name} failed`, result.reason)
-      })
+      const reads = allWarned(
+        [
+          attachLightFunction(engine, light, actor, assets, wearing),
+          attachLightFiles(engine, light, actor, assets),
+        ],
+        `light files of ${actor.name} failed`,
+      )
       // Settled too: a function that fails to build is said once and never stops the level.
       const placed = Promise.all(wearing).then(
         () => undefined,

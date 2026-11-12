@@ -104,3 +104,13 @@ export function waitUntil(
     if (!settled) wake()
   })
 }
+
+/** Waits for every one of `promises`; each one refused is warned of as `what`, none stops the
+ *  rest. */
+export async function allWarned(
+  promises: readonly Promise<unknown>[],
+  what: string,
+): Promise<void> {
+  for (const result of await Promise.allSettled(promises))
+    if (result.status === 'rejected') console.warn(`[trillion3d-editor] ${what}`, result.reason)
+}

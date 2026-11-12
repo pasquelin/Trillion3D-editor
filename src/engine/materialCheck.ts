@@ -1,4 +1,5 @@
 import type { GraphCost, Texture } from 'trillion3d'
+import { orElse } from '@shared/promises'
 import type { MaterialFile } from '@/model/materialAsset'
 import type { GraphFault } from '@/model/materialInspection'
 import { readingOf } from '@/runtime/blendReading'
@@ -76,7 +77,7 @@ async function make(file: MaterialFile): Promise<Kept> {
 function builtOf(file: MaterialFile): Promise<Kept> {
   const last = kept
   kept = (async () => {
-    const one = await last?.catch(() => undefined)
+    const one = await orElse<Kept | undefined>(last ?? undefined, undefined)
     if (one?.file === file) return one
     if (one) retire(one)
     return make(file)

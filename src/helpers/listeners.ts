@@ -5,6 +5,8 @@
 export function listeners<T = void>(): {
   on(listener: (value: T) => void): () => void
   emit(value: T): void
+  /** Takes every listener off. */
+  clear(): void
 } {
   const set = new Set<(value: T) => void>()
   return {
@@ -16,5 +18,6 @@ export function listeners<T = void>(): {
     emit(value) {
       for (const listener of [...set]) listener(value)
     },
+    clear: () => set.clear(),
   }
 }
