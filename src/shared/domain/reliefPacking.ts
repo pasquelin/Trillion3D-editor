@@ -78,6 +78,9 @@ function denseOf(deltas: Float32Array): Uint8Array {
   return out
 }
 
+/** The key a chunk is found by in a map of chunks: its column and row. */
+export const chunkKey = (column: number, row: number): string => `${column}:${row}`
+
 export function payloadsOf(sculpt: ReliefSculpt | undefined): Map<string, PackedReliefChunk> {
-  return new Map((sculpt?.chunks ?? []).map(chunk => [`${chunk.column}:${chunk.row}`, chunk]))
+  return new Map((sculpt?.chunks ?? []).map(chunk => [chunkKey(chunk.column, chunk.row), chunk]))
 }

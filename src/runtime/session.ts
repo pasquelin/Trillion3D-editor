@@ -104,10 +104,11 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
   world.physics.gravity = { x: 0, y: -level.settings.gravity, z: 0 }
   const sync = createLevelSync(engine, scene, root, host.assets, { editor: false })
   sync.sync(level)
-  // The terrains and scatters, walked on: each chunk a static body once its heightmap is read.
+  // The terrains and scatters, walked on: each terrain's components height fields once it is made.
   const terrainFiles = terrainFilesOf(host.assets)
   const landscape = createWorldLayersSync(root, {
     engine,
+    world,
     scene,
     assets: host.assets,
     files: terrainFiles,
@@ -116,9 +117,12 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     warn: text => log('warning', text),
   })
   landscape.sync(level)
-  await landscape.makeBodies(level).catch(error => log('warning', `Terrain: ${messageOf(error)}`))
-  // What `game.surfaceAt` reads at once: the weights pictures, beside the heightmaps.
-  await loadGroundFiles(level.world?.layers ?? [], terrainFiles)
+  // The terrains solid underfoot, and what `game.surfaceAt` reads at once: the weights pictures,
+  // read while the components are built.
+  await Promise.all([
+    landscape.ready(level).catch(error => log('warning', `Terrain: ${messageOf(error)}`)),
+    loadGroundFiles(level.world?.layers ?? [], terrainFiles),
+  ])
   // The painted foliage, streamed round the camera as the editor draws it.
   const foliage = createFoliageSurface(root, {
     engine,

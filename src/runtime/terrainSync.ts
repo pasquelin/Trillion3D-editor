@@ -19,7 +19,7 @@ export function createWorldLayersSync(root: Object3D, host: WorldLayersHost) {
   return {
     terrain,
     scatter,
-    /** Cheap when nothing moved: the layers list is compared by identity, as every edit replaces it. */
+    /** Cheap when nothing moved: the layers list is compared by identity (an edit replaces it). */
     sync(level: Level) {
       const layers = level.world?.layers ?? []
       if (layers === applied) return
@@ -27,15 +27,8 @@ export function createWorldLayersSync(root: Object3D, host: WorldLayersHost) {
       terrain.sync(layers)
       scatter.sync(layers)
     },
-    /**
-     * Waits for the terrains, then makes each chunk a static body of the world's physics: the
-     * engine has no heightfield shape yet, so a chunk is felt by its own triangles.
-     */
-    async makeBodies(level: Level): Promise<void> {
-      await terrain.ready(level.world?.layers ?? [])
-      for (const mesh of terrain.meshes())
-        mesh.physics = { type: 'static', shape: { type: 'triangles' } }
-    },
+    /** Waits for the terrains to be made: in a game, their components are what bodies stand on. */
+    ready: (level: Level): Promise<void> => terrain.ready(level.world?.layers ?? []),
     dispose() {
       terrain.dispose()
       scatter.dispose()

@@ -1,6 +1,6 @@
 import { clamp } from '../numeric'
 import type { HeightmapSamples } from './heightmap'
-import { packDeltas, payloadsOf, unpackDeltas } from './reliefPacking'
+import { chunkKey, packDeltas, payloadsOf, unpackDeltas } from './reliefPacking'
 import type { PackedReliefChunk, ReliefSculpt } from './reliefPacking'
 import { chunkCountAlong, chunkLayout, RELIEF_CHUNK_TEXELS, texelStep } from './reliefMetrics'
 import type { ReliefChunkLayout, ReliefExtent } from './reliefMetrics'
@@ -271,7 +271,7 @@ function addDiskDeltas(
   }
   for (let row = rowFrom; row < rowTo; row += 1) {
     for (let column = 0; column < chunkCountAlong(samples.width, grain); column += 1) {
-      const key = `${column}:${row}`
+      const key = chunkKey(column, row)
       const payload = raisedChunk(context, column, row, key)
       if (payload === null) continue
       touched.add(key)
@@ -279,7 +279,7 @@ function addDiskDeltas(
     }
   }
   const chunks = (sculpt?.chunks ?? []).flatMap(chunk => {
-    const key = `${chunk.column}:${chunk.row}`
+    const key = chunkKey(chunk.column, chunk.row)
     const replacement = updated.get(key)
     updated.delete(key)
     return replacement ? [replacement] : touched.has(key) ? [] : [chunk]
