@@ -121,7 +121,6 @@ export function useViewport(
   const [marquee] = useState(marqueeSource)
   const placed = useRef<string | null>(null)
   /** The opening the view last followed: a file read again gives its actors new ids. */
-  const opened = useRef<number | null>(null)
   const edited = useLevelStore(state => state.document === document)
 
   useEffect(() => {
@@ -200,7 +199,7 @@ export function useViewport(
     const sync = () => {
       const state = levelDocumentState(document)
       if (!state?.level) return
-      const { level, selection, path, opening } = state
+      const { level, selection, path } = state
       // The store also holds the padlocks and the history: the view follows the level alone, with
       // the pawn its start shows (`pawnPreview.ts`) — the same object while neither changed.
       const shown = previewedLevel(level, openGameMode())
@@ -208,13 +207,6 @@ export function useViewport(
         return
       synced = { shown, selection }
       viewport.sync(shown, selection)
-      // The same file read again (`sceneDocument.reread`): what named the old actors names
-      // nothing now; the camera stays. Taken once this document is the edited one, which owns
-      // those ways of looking.
-      if (opening !== opened.current && isEdited(document)) {
-        if (opened.current !== null && path === placed.current) resetLooking()
-        opened.current = opening
-      }
       // A level just opened puts the camera where it was saved, and shows all of itself.
       if (path !== placed.current) {
         placed.current = path

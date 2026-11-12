@@ -14,7 +14,7 @@ import { i18n } from '@/i18n/i18n'
 import { withAxisLock, type AxisLock } from '@/model/axisLocks'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor, ActorKind, ActorOf, Level } from '@/model/level'
-import { writeLog } from '@/stores/editor'
+import { resetLooking, writeLog } from '@/stores/editor'
 import { noProject } from '@/stores/project'
 
 /** One level document: its file, its level, its undo history and its selection. */
@@ -502,24 +502,36 @@ export function markLevelSaved(): void {
 }
 
 /**
- * The open level put in its file by `write`, then marked saved as it was handed over, not as the
- * store holds it by then: an edit made during the write is not on disk, and stays unsaved. A scene
- * opened meanwhile has a saved state of its own.
+ * The level document `key` — the scene, a model open as one, a pawn — put in its file by `write`,
+ * then marked saved as it was handed over, not as the store holds it by then: an edit made during
+ * the write is not on disk, and stays unsaved. One opened again meanwhile has a saved state of its
+ * own. Answers what `write` answers.
  */
-export async function writeOpenLevel(write: (level: Level) => Promise<void>): Promise<void> {
-  const { level, history, document, opening } = get()
-  if (!level) throw new Error('No scene is open')
-  const mark = markOf(history)
+export async function writeLevelDocument<T>(
+  key: string,
+  write: (level: Level) => Promise<T>,
+): Promise<T> {
+  const held = documentIn(get(), key)
+  if (!held?.level) throw new Error(`${key} is not open`)
+  const { level, opening } = held
+  const mark = markOf(held.history)
   const save = { level }
   writing.add(save)
+  let written: T
   try {
-    await write(level)
+    written = await write(level)
   } finally {
     writing.delete(save)
   }
   // Its own document, edited or parked behind another meanwhile; not one opened in its place.
-  if (documentIn(get(), document)?.opening === opening)
-    markLevelDocumentSaved(document, save.level, mark)
+  if (documentIn(get(), key)?.opening === opening) markLevelDocumentSaved(key, save.level, mark)
+  return written
+}
+
+/** The open level put in its file (`writeLevelDocument`). */
+export async function writeOpenLevel(write: (level: Level) => Promise<void>): Promise<void> {
+  if (!get().level) throw new Error('No scene is open')
+  await writeLevelDocument(get().document, write)
 }
 
 /**
@@ -583,3 +595,17 @@ export function revertLevel(): void {
     selection: kept(saved, state.selection),
   })
 }
+
+/**
+ * The opening each document had when it was last the edited one. One read again since — while
+ * edited, or parked behind another — holds new actor ids, which what isolates, hides, follows or
+ * pilots them no longer names: put back as it comes to the front again (`resetLooking`), before
+ * the person looks anew, whatever view draws it.
+ */
+const seenOpenings = new Map<string, number>()
+useLevelStore.subscribe(({ document, opening }) => {
+  const seen = seenOpenings.get(document)
+  if (seen === opening) return
+  seenOpenings.set(document, opening)
+  if (seen !== undefined) resetLooking()
+})
