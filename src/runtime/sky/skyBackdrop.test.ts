@@ -3,6 +3,7 @@ import type { Texture } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { createSkyBackdrop, createSkyWrites, type BackdropPart } from './skyBackdrop'
 import type { PanoramaSource } from './panoramaSource'
+import { testEngine } from '@/testing/engine-fixtures'
 
 // The engine's texture, reduced to its identity: the writes compare it, never read it.
 const picture = {} as Texture
@@ -66,10 +67,9 @@ describe('the writes of a sky', () => {
 })
 
 describe('the backdrop of a picture of range', () => {
-  const texels = (value: number) => new Float32Array(2 * 1 * 4).fill(value)
-  const rangeSource = (value: number): PanoramaSource => ({
+  const rangeSource = (value: number, width = 2): PanoramaSource => ({
     kind: 'picture',
-    image: { width: 2, height: 1, pixels: texels(value) },
+    image: { width, height: 1, pixels: new Float32Array(width * 4).fill(value) },
     release: () => undefined,
   })
 
@@ -91,9 +91,8 @@ describe('the backdrop of a picture of range', () => {
             flipY: false,
             needsUpdate: false,
             disposed: false,
-            dispose: () => {},
+            dispose: () => void (texture.disposed = true),
           }
-          texture.dispose = () => (texture.disposed = true)
           made.push(texture)
           return texture
         },
@@ -104,6 +103,11 @@ describe('the backdrop of a picture of range', () => {
     const backdrop = createSkyBackdrop(engine as unknown as Engine, { onFrame: () => {}, onChange })
     return { backdrop, made, onChange }
   }
+
+  // What the stand-in below copies, and the turn the backdrop gives depends on: the engine's own.
+  it('is handed a data texture the engine reads unturned', () => {
+    expect(testEngine.texture.data(new Float32Array(4), 1, 1, 'rgba32f').flipY).toBe(false)
+  })
 
   it('hands the engine float texels past white, with no canvas between', () => {
     const { backdrop, made } = setup()
@@ -125,11 +129,7 @@ describe('the backdrop of a picture of range', () => {
     expect(made[0].needsUpdate).toBe(true)
     expect(made[0].pixels[0]).toBe(8)
 
-    backdrop.hang({
-      kind: 'picture',
-      image: { width: 1, height: 1, pixels: new Float32Array(4).fill(1) },
-      release: () => undefined,
-    })
+    backdrop.hang(rangeSource(1, 1))
     expect(made).toHaveLength(2)
     expect(made[0].disposed).toBe(true)
   })

@@ -17,6 +17,10 @@ export type PanoramaImage = {
 
 export type LinearPanorama = PanoramaImage & { pixels: Float32Array<ArrayBuffer> }
 
+/** Whether a panorama holds linear light past white (an HDR or EXR picture): float texels. */
+export const isLinear = (image: PanoramaImage): image is LinearPanorama =>
+  image.pixels instanceof Float32Array
+
 /** A panorama place: `u` across, `down` from the top row, both in [0, 1]. */
 function panoramaPlace(x: number, y: number, z: number): { u: number; down: number } {
   const length = Math.hypot(x, y, z)
