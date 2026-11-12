@@ -17,9 +17,8 @@ import {
 } from '@/stores/level'
 import { duplicateActors, setTransforms } from '@/model/edits'
 import { EDITOR_LOOK } from '@/model/factory'
-import { NOTHING_ISOLATED } from '@/engines/scene/isolation'
 import { useSettings } from '@/stores/appearance'
-import { NO_HLOD_VIEW, useEditorStore, writeLog } from '@/stores/editor'
+import { NO_HLOD_VIEW, resetLooking, useEditorStore, writeLog } from '@/stores/editor'
 import { editorAssets } from '@/vfs/projectUrls'
 import { attachViewportEffects } from '@/features/particles/viewportEffects'
 import { attachViewportAnimation } from '@/features/animation/viewportAnimation'
@@ -121,6 +120,8 @@ export function useViewport(
   const [status, setStatus] = useState<ViewportStatus>('starting')
   const [marquee] = useState(marqueeSource)
   const placed = useRef<string | null>(null)
+  /** The opening the view last followed: a file read again gives its actors new ids. */
+  const opened = useRef<number | null>(null)
   const edited = useLevelStore(state => state.document === document)
 
   useEffect(() => {
@@ -199,7 +200,7 @@ export function useViewport(
     const sync = () => {
       const state = levelDocumentState(document)
       if (!state?.level) return
-      const { level, selection, path } = state
+      const { level, selection, path, opening } = state
       // The store also holds the padlocks and the history: the view follows the level alone, with
       // the pawn its start shows (`pawnPreview.ts`) — the same object while neither changed.
       const shown = previewedLevel(level, openGameMode())
@@ -207,21 +208,17 @@ export function useViewport(
         return
       synced = { shown, selection }
       viewport.sync(shown, selection)
+      // The same file read again (`sceneDocument.reread`): what named the old actors names
+      // nothing now; the camera stays. Taken once this document is the edited one, which owns
+      // those ways of looking.
+      if (opening !== opened.current && isEdited(document)) {
+        if (opened.current !== null && path === placed.current) resetLooking()
+        opened.current = opening
+      }
       // A level just opened puts the camera where it was saved, and shows all of itself.
       if (path !== placed.current) {
         placed.current = path
-        const editor = useEditorStore.getState()
-        const flat = editor.projection !== 'perspective'
-        const looking =
-          editor.isolation !== NOTHING_ISOLATED || editor.following || editor.piloting !== null
-        if (looking || flat || editor.hlodView !== NO_HLOD_VIEW)
-          useEditorStore.setState({
-            isolation: NOTHING_ISOLATED,
-            following: false,
-            piloting: null,
-            projection: 'perspective',
-            hlodView: NO_HLOD_VIEW,
-          })
+        resetLooking(true)
         // One with no eye of its own — a model open as a scene, a pawn — is framed whole from a
         // new scene's three-quarter view, a pawn from before it (`PAWN_LOOK`), never from wherever
         // the engine's eye starts: as F frames its root, framed again once its models have landed

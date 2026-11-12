@@ -51,4 +51,14 @@ describe('keyedRuns', () => {
     ).rejects.toThrow('disk full')
     expect([runs.has('a'), runs.has('b')]).toEqual([false, false])
   })
+
+  it('counts the tasks ended without failing, none for a task that failed', async () => {
+    const runs = keyedRuns()
+    expect(runs.completed('a')).toBe(0)
+
+    await runs.during(['a', 'b'], () => Promise.resolve())
+    await expect(runs.during('a', () => Promise.reject(new Error('no')))).rejects.toThrow('no')
+
+    expect([runs.completed('a'), runs.completed('b'), runs.completed('c')]).toEqual([1, 1, 0])
+  })
 })

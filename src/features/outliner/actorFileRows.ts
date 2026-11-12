@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { sameOrder } from '@shared/collections'
 import { isUnder } from '@shared/domain/folder'
 import { INDEX_FOLDER } from '@shared/domain/project'
@@ -20,7 +20,8 @@ import { assetKindOf, type AssetKind } from '@/model/project'
 import { projectAssetsNow, referenceKindOf, type ProjectAssets } from '@/project/references'
 import { writeLog } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
-import { useOpenGameMode } from '@/stores/project'
+import { useOpenGameMode, useProjectStore } from '@/stores/project'
+import type { FileSystem } from '@/vfs/types'
 
 /** A file an actor is made of that a tab opens: what its Outliner row offers to open. */
 export type ActorFile = {
@@ -78,9 +79,15 @@ function samePaths(held: ProjectAssets | null, next: ProjectAssets | null): bool
  * redraws nothing. A Player Start offers its pawn before the files are read.
  */
 export function useActorFiles(): (actor: Actor) => readonly ActorFile[] {
+  // The project whose files could not be read: its start offers no pawn it cannot vouch for.
+  const [unread, setUnread] = useState<FileSystem | null>(null)
+  const fs = useProjectStore(state => state.fs)
   const assets: ProjectAssets | null = useFilesAnswer<ProjectAssets | null>(projectAssetsNow, {
     none: null,
-    failed: error => writeLog('error', 'outliner', messageOf(error)),
+    failed: error => {
+      writeLog('error', 'outliner', messageOf(error))
+      setUnread(useProjectStore.getState().fs)
+    },
     // A write over a file the answer holds makes no path, nor does any in the index (thumbnails,
     // caches): read again for one made, moved or thrown away alone.
     touches: ({ path, kind }): boolean =>
@@ -89,9 +96,10 @@ export function useActorFiles(): (actor: Actor) => readonly ActorFile[] {
   })
   const game = useOpenGameMode()
   // The pawn's path alone: a slider dragged in the scene's settings changes them every frame.
-  const pawn = useLevelStore(state =>
+  const named = useLevelStore(state =>
     state.level ? startPawnOf(game, state.level.settings) : undefined,
   )
+  const pawn = assets === null && unread === fs ? undefined : named
   const kept = useMemo(() => new WeakMap<Actor, readonly ActorFile[]>(), [assets])
   return useMemo(() => {
     // Another pawn changes the starts' files alone: every other row keeps its list.

@@ -26,7 +26,8 @@ import { playerStartOf } from '@/model/playerStart'
 import { isScenePath, type Project } from '@/model/project'
 import { readJson, writeJson, type FileSystem } from '@/vfs/types'
 import { projectPathsIn, sayPartsLost, settlementStopped, withGame } from './gameSettlement'
-import { laidRoleFolder, readRoles } from './roleFolders'
+import { resolveRoleFolders } from './folderRoles'
+import { laidRoleFolder } from './roleFolders'
 import { READ_AT_ONCE } from './storedPaths'
 
 /**
@@ -70,9 +71,12 @@ export async function settlePawns(
     const taken = new Set(known.map(([path]) => path))
     const shapes = new Map(known.flatMap(([path, pawn]) => (pawn ? [[shapeOf(pawn), path]] : [])))
     // A new one goes into the pawns' folder, found — or laid with its marker, and recorded — as
-    // `pawn.create` finds it (`folderFor`); none is laid when every pawn held is there already.
+    // `pawn.create` finds it (`folderFor`); the roles are resolved, not read (`readRoles`), as
+    // laying the folder writes the cache once itself; none is laid when every pawn held is there already.
     const fresh = splits.some(split => !shapes.has(shapeOf(split.pawn)))
-    const folder = fresh ? await laidRoleFolder(fs, await readRoles(fs), 'pawns') : PAWNS_FOLDER
+    const folder = fresh
+      ? await laidRoleFolder(fs, (await resolveRoleFolders(fs)).roles, 'pawns')
+      : PAWNS_FOLDER
     const written = new Map<string, PawnFile>()
     const pathOf = (pawn: PawnFile): string => {
       const key = shapeOf(pawn)

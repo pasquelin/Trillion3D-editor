@@ -3,6 +3,7 @@ import { messageOf } from '@shared/guards'
 import { orElse } from '@shared/promises'
 import { MODEL_LIGHT, PREVIEW_BACKGROUND } from '@/engine/previewStage'
 import { editFrontDocument } from '@/features/viewport/frontDocument'
+import { keyedInflight } from '@/helpers/keyedInflight'
 import { keyedQueue } from '@/helpers/keyedQueue'
 import { keyedRuns } from '@/helpers/keyedRuns'
 import { emptyLevel } from '@/model/factory'
@@ -15,6 +16,8 @@ import {
   levelDocumentState,
   moveLevelDocument,
   parkLevelDocument,
+  pieceKey,
+  revertLevelDocument,
   useLevelStore,
 } from '@/stores/level'
 
@@ -41,13 +44,18 @@ export type SceneDocument = {
    * per refusal. Gives what the tab does as it stops showing it.
    */
   ask: (path: string) => () => void
+  /** Whether `path` holds edits its file lacks. */
+  isDirty: (path: string) => boolean
+  /** `path`'s edits given up: it shows what its file holds again, with a fresh history. */
+  discard: (path: string) => void
   /** `write`, the file `path` written by its own document: no change from outside (`reread`). */
   writing: <T>(path: string, write: () => Promise<T>) => Promise<T>
   /**
    * `path` read again once its file was written from outside, unless it holds edits its file
    * lacks: those stay, as a scene's do. Read before anything is let go: the document is replaced
-   * in place, its view kept, or closed when its file can no longer be read. One that failed is
-   * read again too: fixed, its tab shows it.
+   * in place, its view kept — its history and selection start anew, its actors being new ones —,
+   * or closed when its file can no longer be read. One that failed is read again too: fixed, its
+   * tab shows it. A file it cannot read is said in the log like an opening's, never thrown.
    */
   reread: (path: string) => Promise<void>
   /** The document open from `from`, its file moved to `to`: the same document, keyed anew. */
@@ -75,7 +83,6 @@ export function useSceneOpening(key: string | null): SceneOpening | null {
 /** A kind of file opened as a level document: how it is keyed, read, let go and carried along. */
 export function sceneDocument(kind: {
   kind: SceneDocument['kind']
-  keyOf: (path: string) => string
   /**
    * The level `path` is edited as, read from its file, what it holds beside held for `owner`;
    * throws, saying why, for a file it cannot read.
@@ -86,19 +93,19 @@ export function sceneDocument(kind: {
   /** What `from` held beside its level, held for `to`. */
   moved?: (from: string, to: string) => void
 }): SceneDocument {
-  const { keyOf } = kind
+  const keyOf = (path: string) => pieceKey(kind.kind, path)
   /**
-   * The first readings under way, by path, each with a token of its own: a tab and an action asking
-   * at once read once, and a reading whose token a close or a move took away stands nowhere.
+   * The first readings under way, by path: a tab and an action asking at once read once, and a
+   * reading a close or a move released stands nowhere.
    */
-  const readings = new Map<string, { token: object; reading: Promise<void> }>()
-  /** The files written by their own document, while it writes them. */
+  const readings = keyedInflight<void>()
+  /**
+   * The files written by their own document, while it writes them, and the writes ended: a reread
+   * that finds one more than it started with, or one under way, leaves what the save made.
+   */
   const writes = keyedRuns()
-  /**
-   * The rereads under way, by path (one at a time, `rereadTurns`), each told when its own document
-   * writes the file meanwhile: a save made while it was read stands.
-   */
-  const watched = new Map<string, { wrote: boolean }>()
+  /** What each failed reading said, until the file reads or its document goes: said once. */
+  const said = new Map<string, string>()
   const failedNow = (path: string) => failures.getState().keys.has(keyOf(path))
   /** The keys a tab shows now, counted per tab (`ask`): a failure that comes meanwhile is seen. */
   const shown = keyedRuns()
@@ -113,6 +120,13 @@ export function sceneDocument(kind: {
     if (failed && shown.has(key)) answered.add(key)
     else answered.delete(key)
     failures.setState({ keys })
+  }
+  /** A file that could not be read, said in the log — an opening's and a reread's alike. */
+  function sayUnread(path: string, error: unknown): void {
+    const text = `${path}: ${messageOf(error)}`
+    if (said.get(keyOf(path)) === text) return
+    said.set(keyOf(path), text)
+    writeLog('error', kind.kind, text)
   }
 
   /**
@@ -152,17 +166,17 @@ export function sceneDocument(kind: {
     parkLevelDocument(key, path, level)
     kind.closed?.(key)
     kind.moved?.(owner, key)
+    said.delete(key)
   }
 
-  async function read(path: string, token: object): Promise<void> {
-    const current = () => readings.get(path)?.token === token
+  async function read(path: string, current: () => boolean): Promise<void> {
     let reading: { level: Level; owner: string }
     try {
       reading = await staged(path)
     } catch (error) {
       if (current()) {
         noteFailed(path, true)
-        writeLog('error', kind.kind, `${path}: ${messageOf(error)}`)
+        sayUnread(path, error)
       }
       throw error
     }
@@ -177,17 +191,8 @@ export function sceneDocument(kind: {
 
   function open(path: string): Promise<void> {
     if (levelDocumentState(keyOf(path))) return Promise.resolve()
-    const known = readings.get(path)
-    if (known) return known.reading
-    const token = {}
-    const reading = read(path, token)
-    readings.set(path, { token, reading })
     // Settled, the document open answers for it — or nothing does, and the next asks read again.
-    const settled = () => {
-      if (readings.get(path)?.token === token) readings.delete(path)
-    }
-    reading.then(settled, settled)
-    return reading
+    return readings.share(path, current => read(path, current))
   }
 
   /** The document `path` and what it holds let go. */
@@ -197,36 +202,37 @@ export function sceneDocument(kind: {
   }
 
   function close(path: string): void {
-    readings.delete(path)
+    readings.release(path)
     drop(path)
     noteFailed(path, false)
+    said.delete(keyOf(path))
   }
 
   /**
    * The open document `path` read again, then put in place of the one held — unless the person
-   * edited, saved, closed or reopened it meanwhile (its level no longer the one read over, or its
-   * own write made): what they did stands. A file it can no longer read closes it, its caller saying
-   * why (`holdReread`); nothing is said for a document gone meanwhile.
+   * edited, saved, closed, moved or reopened it meanwhile (its level no longer the one read over,
+   * a write of its own ended or under way): what they did stands, and what the save reads stays
+   * held. A file it can no longer read closes it, said in the log; nothing is said for a document
+   * gone meanwhile.
    */
   async function replace(path: string): Promise<void> {
     const key = keyOf(path)
     const over = levelDocumentState(key)?.level
-    // A save already under way counts as one made meanwhile; one reread per path at a time
-    // (`rereadTurns`), so one watch per path.
-    const watch = { wrote: writes.has(path) }
-    watched.set(path, watch)
-    const changed = () => levelDocumentState(key)?.level !== over || watch.wrote
+    const ended = writes.completed(path)
+    const changed = () =>
+      levelDocumentState(key)?.level !== over ||
+      writes.completed(path) !== ended ||
+      writes.has(path)
     let reading: { level: Level; owner: string }
     try {
       reading = await staged(path)
     } catch (error) {
+      if (!levelDocumentState(key)) return
       if (!changed()) {
         drop(path)
         noteFailed(path, true)
-      } else if (!levelDocumentState(key)) return
-      throw error
-    } finally {
-      watched.delete(path)
+      }
+      return sayUnread(path, error)
     }
     if (changed()) return kind.closed?.(reading.owner)
     stand(path, reading.level, reading.owner)
@@ -234,7 +240,7 @@ export function sceneDocument(kind: {
 
   async function rereadNow(path: string): Promise<void> {
     // Its first reading under way may have read the bytes before this write: once it is done.
-    await orElse(readings.get(path)?.reading, undefined)
+    await orElse(readings.get(path), undefined)
     const key = keyOf(path)
     // Its failure already said by its opening: fixed or not, the log has it.
     if (!levelDocumentState(key)) return failedNow(path) ? orElse(open(path), undefined) : undefined
@@ -248,36 +254,41 @@ export function sceneDocument(kind: {
    * The reread of each path waiting its turn: writes told meanwhile join it, one reading for them
    * all, at most two in a row.
    */
-  const waiting = new Map<string, Promise<void>>()
+  const waiting = keyedInflight<void>()
+  /** The saves of each path ended when its last write from outside was told. */
+  const told = new Map<string, number>()
 
   return {
     kind: kind.kind,
     keyOf,
     open,
     ask,
-    writing<T>(path: string, write: () => Promise<T>): Promise<T> {
-      const watch = watched.get(path)
-      if (watch) watch.wrote = true
-      return writes.during(path, write)
-    },
+    isDirty: path => isDocumentDirty(useLevelStore.getState(), keyOf(path)),
+    discard: path => revertLevelDocument(keyOf(path)),
+    writing: (path, write) => writes.during(path, write),
     reread(path: string): Promise<void> {
       // Its own write, told now: read later, it would come back as a change from outside.
       if (writes.has(path)) return Promise.resolve()
-      const queued = waiting.get(path)
-      if (queued) return queued
-      const turn = rereadTurns(path, () => {
-        waiting.delete(path)
-        return rereadNow(path)
-      })
-      waiting.set(path, turn)
-      return turn
+      told.set(path, writes.completed(path))
+      return waiting.share(path, () =>
+        rereadTurns(path, () => {
+          // Its turn came: later writes start another reread. A save of its own that ended or began
+          // since the write was told wrote the file after it, so the file holds that save.
+          waiting.release(path)
+          const heard = told.get(path)
+          told.delete(path)
+          if (writes.completed(path) !== heard || writes.has(path)) return Promise.resolve()
+          return rereadNow(path)
+        }),
+      )
     },
     move(from: string, to: string): void {
       // A reading of `from` under way stands nowhere: the tab now asks for `to`.
-      readings.delete(from)
+      readings.release(from)
       moveLevelDocument(keyOf(from), to)
       kind.moved?.(keyOf(from), keyOf(to))
       noteFailed(from, false)
+      said.delete(keyOf(from))
     },
     close,
   }
