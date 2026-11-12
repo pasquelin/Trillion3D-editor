@@ -1,6 +1,7 @@
 import type { Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { Actor } from '@/model/level'
+import { firstUp, isUnder } from '../actors'
 import { AT_THE_LISTENER, blankPose, SHORT_OF_SOUND, type Pose, type Vec3 } from './attenuation'
 import { followPose, poseInto, type PoseScratch } from './gameSounds'
 import type { AmbientEntry, Hearing, VolumeEntry } from './soundWorld'
@@ -23,73 +24,47 @@ export const ambientEntries = (placed: readonly Placed[]): AmbientEntry[] =>
 /** The Audio Volumes among `placed`, as the sound world reads them. */
 export const volumeEntries = (engine: Engine, placed: readonly Placed[]): VolumeEntry[] =>
   placed.flatMap(({ actor, object }) =>
-    actor.kind === 'audioVolume'
-      ? [
-          {
-            actor,
-            contains: volumeContains(engine, object, actor.extent),
-            // A volume a script destroyed refuses to be read: it holds nothing, the frame goes on.
-            refresh: () => {
-              try {
-                object.updateWorldMatrix(true, false)
-              } catch {
-                // Destroyed.
-              }
-            },
-          },
-        ]
-      : [],
+    actor.kind === 'audioVolume' ? [{ actor, ...volumeBox(engine, object, actor.extent) }] : [],
   )
 
 /**
- * Whether `point` stands inside an Audio Volume's box, read in its object's own frame — its
- * turn and its scale included — once its matrix is fresh (`refresh`, once a frame).
+ * Whether a point stands inside an Audio Volume's box, read in its object's own frame — its turn
+ * and its scale included —: the frame is turned round once a frame (`refresh`), and each ask is
+ * then one product. A volume a script destroyed refuses to be read: it holds nothing, the frame
+ * goes on.
  */
-function volumeContains(engine: Engine, object: Object3D, extent: Vec3) {
-  // One vector for every ask: made at the first, rewritten after.
+function volumeBox(engine: Engine, object: Object3D, extent: Vec3) {
+  // One vector for every ask and one matrix for every frame: made at the first, rewritten after.
   let scratch: ReturnType<Engine['math']['vector3']> | null = null
-  return (point: Vec3): boolean => {
-    try {
+  let inverse: Object3D['matrixWorld'] | null = null
+  return {
+    refresh() {
+      try {
+        object.updateWorldMatrix(true, false)
+        inverse ??= object.matrixWorld.clone()
+        inverse.copy(object.matrixWorld).invert()
+      } catch {
+        inverse = null
+      }
+    },
+    contains(point: Vec3): boolean {
+      if (!inverse) return false
       scratch ??= engine.math.vector3(...point)
-      scratch.set(...point)
-      const local = object.worldToLocal(scratch)
+      const local = scratch.set(...point).applyMatrix4(inverse)
       return (
         Math.abs(local.x) <= extent[0] &&
         Math.abs(local.y) <= extent[1] &&
         Math.abs(local.z) <= extent[2]
       )
-    } catch {
-      return false
-    }
+    },
   }
-}
-
-/** Whether `node` is `ancestor` or hangs under it: a destroyed node refuses to be read, which
- *  ends the walk, and a detached one does not reach it. */
-export function hangsUnder(node: Object3D, ancestor: Object3D): boolean {
-  try {
-    for (let up: Object3D | null = node; up; up = up.parent) if (up === ancestor) return true
-  } catch {
-    // Destroyed: nothing above it counts.
-  }
-  return false
-}
-
-/** The nearest node from `node` upward (itself included) among `roots`, none if none is. */
-function rootAmong(node: Object3D, roots: ReadonlySet<Object3D>): Object3D | null {
-  try {
-    for (let up: Object3D | null = node; up; up = up.parent) if (roots.has(up)) return up
-  } catch {
-    // Destroyed: nothing above it counts.
-  }
-  return null
 }
 
 /** The node the world is heard from: the listener's while it stands in the scene, else the
  *  world's camera, as the engine does (a detached or destroyed node falls back). */
 function earsNodeOf(world: World): Object3D {
   const { node } = world.listener
-  return node && hangsUnder(node, world.scene) ? node : world.camera
+  return node && isUnder(node, world.scene) ? node : world.camera
 }
 
 /** What the ears' owner tells of the game: its actors' own objects, the pawn the player is, and
@@ -125,13 +100,13 @@ export function earsFor(world: World, options: EarsOptions = {}) {
       node = earsNodeOf(world)
       passed.length = 0
       const { actors } = options
-      const root = actors ? rootAmong(node, actors) : null
+      const root = actors ? firstUp(node, up => actors.has(up)) : null
       passed.push(root ?? node)
       // Only a living pawn: a destroyed node in the list would make every ray throw.
       const pawn = options.pawn?.()
       // Alive as the engine says: still under the scene (a destroyed or detached node is not).
-      const living = pawn && hangsUnder(pawn, world.scene)
-      if (pawn && living && pawn !== root && (node === world.camera || hangsUnder(node, pawn)))
+      const living = pawn && isUnder(pawn, world.scene)
+      if (pawn && living && pawn !== root && (node === world.camera || isUnder(node, pawn)))
         passed.push(pawn)
     },
     pose: (): Pose => poseInto(node, pose, scratch),
@@ -139,7 +114,7 @@ export function earsFor(world: World, options: EarsOptions = {}) {
     // asked only when a trace runs.
     skip: (owner?: Object3D): Object3D[] => [
       // A destroyed owner in the list would make the ray throw.
-      ...(owner && hangsUnder(owner, world.scene) ? [owner] : []),
+      ...(owner && isUnder(owner, world.scene) ? [owner] : []),
       ...passed,
       ...(options.extra?.() ?? []),
     ],
@@ -152,7 +127,7 @@ export function earsFor(world: World, options: EarsOptions = {}) {
  * frame. One object, rewritten at each read. The game's own pause is not read here: it suspends
  * the page's audio context.
  */
-export function hearingFor({ listener, clock }: World) {
+export function hearingFor({ listener, clock }: Pick<World, 'listener' | 'clock'>) {
   const heard: Hearing = { pace: 1, volume: 1, traces: 0 }
   return (): Hearing => {
     heard.pace = listener.paused ? 0 : listener.timeScale * clock.timeDilation

@@ -20,11 +20,11 @@ import { loadInputMaps, playedInputMaps, type ControlMaps } from './inputMap'
 import { messageOf } from '@shared/guards'
 import { orElse } from '@shared/promises'
 import { installGameModule } from './scripting'
+import { isUnder } from './actors'
 import { holdPageAudio } from './audio/pageContext'
 import { loadSequences, type SequenceModule } from './sequences'
 import { startSession, type Session } from './session'
 import { createGuiLayer } from './ui/guiLayer'
-import { hangsUnder } from './audio/worldEars'
 import { keptView } from './worldView'
 import { disposeWorldLights } from './lightFiles'
 
@@ -343,7 +343,7 @@ export function createGame(options: GameOptions): RunningGame {
         // The scene entered again is the one left: it keeps the pace it had.
         kept()
         // Its node only if it still stands in the scene: else it belonged to the disposed session.
-        setEarsNode(keptNode && hangsUnder(keptNode, world.scene) ? keptNode : null)
+        setEarsNode(keptNode && isUnder(keptNode, world.scene) ? keptNode : null)
         try {
           await enter(left)
         } catch (again) {
