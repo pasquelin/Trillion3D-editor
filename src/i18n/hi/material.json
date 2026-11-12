@@ -58,8 +58,8 @@
     "fallbackHint": "जब तक यहां कोई वायर नहीं जुड़ता, मैटीरियल यहां यही देती है: उसका बेस एट्रिब्यूट, जो विवरण में सेट होता है",
     "statsNodesHint": "ग्राफ़ के सभी नोड में से वे नोड जहां आउटपुट पहुंचते हैं; बाकी कुछ खर्च नहीं करते",
     "statsSamplesHint": "वे टेक्स्चर सैंपल जो पहुंचा हुआ ग्राफ़ लेता है, और वे अलग-अलग टेक्स्चर जिन्हें वह पढ़ता है",
-    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
-    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
+    "statsCostHint": "इंजन का कंपाइलर कंपाइल किए गए ग्राफ़ में क्या गिनता है: हर पिक्सल पर, फिर हर वर्टेक्स पर की जाने वाली क्रियाएं (एक टेक्सचर रीड या नॉइज़ एक ही गिना जाता है), और किसी स्टेज को मिलने वाली अधिकतम सीमा में से पढ़े गए सैंपलर",
+    "statsCost": "{{pixel}} पिक्सल क्रियाएं, {{vertex}} वर्टेक्स क्रियाएं, {{samplers}}/{{maxSamplers}} सैंपलर",
     "statsStateHint": "जैसा बनाया गया है उस ग्राफ़ के बारे में इंजन का कंपाइलर जो कहता है",
     "statsFaultHint": "ग्राफ़ में यह नोड चुनता है: विवरण इसकी सेटिंग दिखाता है",
     "statsNodes_one": "{{total}} में से {{count}} नोड",
@@ -124,15 +124,15 @@
       "volume": "आयतन"
     },
     "blendMode": "ब्लेंड मोड",
-    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
+    "blendModeHint": "सतह उसके पीछे की चीज़ों से कैसे मिलती है। कटआउट एक सीमा से नीचे के पिक्सल हटाता है, जिससे वनस्पति या जाली जैसी चीज़ों के लिए छेद दिखते हैं। पारभासी के ज़रिए देखा जा सकता है और अपारदर्शिता उभरती है; एडिटिव अपनी रोशनी जोड़ता है; गुणित अंधेरा करता है। अल्फ़ा कंपोज़िशन उस रंग के लिए है जो पहले से अपनी अपारदर्शिता से गुणित है: वह पीछे की चीज़ों को पारभासी की तरह ढकता है। अल्फ़ा होल्डआउट पीछे की चीज़ों को अपारदर्शिता के अनुपात में मिटाता है, कुछ जोड़े बिना",
     "blendModes": {
       "opaque": "अपारदर्शी",
       "masked": "कटआउट",
       "translucent": "पारभासी",
       "additive": "एडिटिव",
       "modulate": "गुणित",
-      "alphaComposite": "Alpha Composite",
-      "alphaHoldout": "Alpha Holdout"
+      "alphaComposite": "अल्फ़ा कंपोज़िशन",
+      "alphaHoldout": "अल्फ़ा होल्डआउट"
     },
     "twoSided": "दो-तरफ़ा",
     "twoSidedHint": "उल्टी तरफ़ के फलक भी बनाता है, किसी पत्ते या कपड़े के लिए जो दोनों तरफ़ से दिखता है",
@@ -595,6 +595,6 @@
     "outputInactiveUnlit": "अनलिट मैटीरियल पर कोई असर नहीं — {{hint}}",
     "outputInactiveTranslucent": "पारदर्शी मैटीरियल पर कोई असर नहीं — {{hint}}",
     "outputInactiveModel": "कोई असर नहीं जब तक शेडिंग मॉडल ग्राफ़ से न आए — {{hint}}",
-    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
+    "outputInactiveShadow": "शैडो कैचर पर इसका कोई असर नहीं: उसका ब्लेंड मैटीरियल से तय होता है, ब्लेंड मोड से नहीं — {{hint}}"
   }
 }

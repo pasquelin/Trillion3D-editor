@@ -289,7 +289,7 @@
     "addBlocking": "Blockiervolumen hinzufügen",
     "addBlockingHint": "Platziert eine Box, in der die prozeduralen Volumen bei ihrer nächsten Neusimulation nichts wachsen lassen, oder nur, was die Kurve ihrer Dichteabnahme durchlässt",
     "filterTranslucent": "Transluzent",
-    "filterTranslucentHint": "Foliage can also land on the scene’s see-through objects (opacity under 1, a translucent, additive, modulate, Alpha Composite or Alpha Holdout material); unticked, it goes through them to what lies below",
+    "filterTranslucentHint": "Das Blattwerk kann sich auch auf den durchsichtigen Objekten der Szene absetzen (Deckkraft unter 1, transluzentes, additives, multipliziertes Material, Alpha-Komposition oder Alpha-Reserve); deaktiviert geht es hindurch bis zu dem, was darunter liegt",
     "typeActions": "Aktionen des Typs",
     "typeActionsHint": "Die Instanzen dieses Typs auswählen oder diesen Typ aus der Palette entfernen; auch per Rechtsklick auf die Zeile",
     "selectInstances": "Instanzen auswählen",

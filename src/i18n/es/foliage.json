@@ -289,7 +289,7 @@
     "addBlocking": "Añadir volumen bloqueante",
     "addBlockingHint": "Coloca una caja donde los volúmenes procedimentales no hacen crecer nada en su próxima resimulación, o solo lo que deja la curva de su atenuación",
     "filterTranslucent": "Translúcidos",
-    "filterTranslucentHint": "Foliage can also land on the scene’s see-through objects (opacity under 1, a translucent, additive, modulate, Alpha Composite or Alpha Holdout material); unticked, it goes through them to what lies below",
+    "filterTranslucentHint": "El follaje también puede posarse sobre los objetos transparentes de la escena (opacidad inferior a 1, material translúcido, aditivo, multiplicado, composición alfa o reserva alfa); desmarcado, lo atraviesa hasta lo que hay debajo",
     "typeActions": "Acciones del tipo",
     "typeActionsHint": "Elija las instancias de este tipo, o quítelo de la paleta; también con clic derecho en la fila",
     "selectInstances": "Seleccionar instancias",

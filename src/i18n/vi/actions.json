@@ -261,7 +261,7 @@
       "pause": "Tạm dừng game",
       "resume": "Tiếp tục game",
       "step": "Bước game",
-      "timeDilation": "Set the game's pace",
+      "timeDilation": "Chỉnh nhịp độ của game",
       "clearSave": "Xóa bản lưu của trò chơi"
     },
     "inputMap": {
@@ -329,7 +329,7 @@
       "undo": "Hoàn tác trong chuỗi",
       "redo": "Làm lại trong chuỗi",
       "settings": "Chỉnh chuỗi",
-      "trackSettings": "Set what a track does at the end",
+      "trackSettings": "Chỉnh cách kết thúc của một track",
       "rangeToPlayhead": "Căn phạm vi theo đầu đọc",
       "bind": "Thêm actor vào chuỗi",
       "unbind": "Gỡ actor khỏi chuỗi",

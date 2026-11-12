@@ -58,8 +58,8 @@
     "fallbackHint": "ワイヤーが接続されていない間、マテリアルがここで出す値：詳細で設定するベース属性です。",
     "statsNodesHint": "出力が到達するノード数（グラフ内の全ノードのうち）。それ以外のノードはコストがかかりません。",
     "statsSamplesHint": "到達するグラフが行うテクスチャ読み取りの数と、読み取る異なるテクスチャの数。",
-    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
-    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
+    "statsCostHint": "エンジンのコンパイラが、コンパイル済みグラフについて数えるもの：ピクセルごと、次いで頂点ごとに評価される演算（テクスチャの読み取りやノイズは1つと数えます）と、ステージに許される最大数までに読み取られるサンプラー。",
+    "statsCost": "ピクセル演算 {{pixel}}、頂点演算 {{vertex}}、サンプラー {{samplers}}/{{maxSamplers}}",
     "statsStateHint": "描かれたままのグラフについて、エンジンのコンパイラーが報告する内容。",
     "statsFaultHint": "このノードをグラフ内で選択します。詳細に設定が表示されます。",
     "statsNodes_one": "{{count}} / {{total}} ノード",
@@ -124,15 +124,15 @@
       "volume": "体積"
     },
     "blendMode": "ブレンドモード",
-    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
+    "blendModeHint": "表面が背後とどう混ざるかを決めます。カットアウトはしきい値未満のピクセルを取り除き、その下が見えるようにします（フォリッジや金網など向け）。半透明は向こうを透かし、不透明度を際立たせます。加算は光を加え、乗算は暗くします。アルファ合成は、不透明度で既に乗算された色向けです：半透明と同じく背後を覆います。アルファ抜きは不透明度に応じて背後を消し、何も加えません",
     "blendModes": {
       "opaque": "不透明",
       "masked": "カットアウト",
       "translucent": "半透明",
       "additive": "加算",
       "modulate": "乗算",
-      "alphaComposite": "Alpha Composite",
-      "alphaHoldout": "Alpha Holdout"
+      "alphaComposite": "アルファ合成",
+      "alphaHoldout": "アルファ抜き"
     },
     "twoSided": "両面",
     "twoSidedHint": "面の裏側も描画します。葉や布のように両側から見える場合に使います。",
@@ -595,6 +595,6 @@
     "outputInactiveUnlit": "アンリットのマテリアルには効果がありません — {{hint}}",
     "outputInactiveTranslucent": "半透明のマテリアルには効果がありません — {{hint}}",
     "outputInactiveModel": "シェーディング モデルがグラフから来ていない間は効果がありません — {{hint}}",
-    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
+    "outputInactiveShadow": "シャドウキャッチャーでは効果がありません：そのブレンドはブレンドモードではなく、マテリアルで固定されています — {{hint}}"
   }
 }

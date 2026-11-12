@@ -58,8 +58,8 @@
     "fallbackHint": "Apa yang diberikan material di sini selama tidak ada kabel yang terhubung: atribut dasarnya, diatur di Detail",
     "statsNodesHint": "Simpul yang dicapai output, dari seluruh isi graf: yang lain tidak membebani apa pun",
     "statsSamplesHint": "Pembacaan tekstur yang dilakukan graf yang dicapai, dan tekstur berbeda yang dibacanya",
-    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
-    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
+    "statsCostHint": "Yang dihitung kompilator mesin dari grafik terkompilasi: operasi yang dievaluasi di setiap piksel lalu di setiap vertex (pembacaan tekstur atau noise hanya dihitung satu), dan sampler yang dibaca dari jumlah maksimum yang diberikan suatu tahap",
+    "statsCost": "{{pixel}} operasi piksel, {{vertex}} operasi vertex, {{samplers}}/{{maxSamplers}} sampler",
     "statsStateHint": "Apa yang dikatakan kompilator mesin tentang graf sebagaimana digambar",
     "statsFaultHint": "Memilih simpul ini di graf: Detail menampilkan pengaturannya",
     "statsNodes_one": "{{count}} simpul dari {{total}}",
@@ -124,15 +124,15 @@
       "volume": "Volume"
     },
     "blendMode": "Mode campur",
-    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
+    "blendModeHint": "Cara permukaan bercampur dengan apa yang ada di belakangnya. Dimasker menghapus piksel di bawah ambang, yang lalu tampak, untuk vegetasi atau pagar. Transparan membiarkan melihat tembus dan memunculkan opasitas; Aditif menambahkan cahayanya; Dikalikan menggelapkan. Komposisi alfa dipakai untuk warna yang sudah dikalikan opasitasnya: ia menutupi apa yang di belakang seperti Transparan. Cadangan alfa menghapus apa yang di belakang sesuai opasitas, tanpa menambahkan apa pun",
     "blendModes": {
       "opaque": "Opak",
       "masked": "Dimasker",
       "translucent": "Transparan",
       "additive": "Aditif",
       "modulate": "Dikalikan",
-      "alphaComposite": "Alpha Composite",
-      "alphaHoldout": "Alpha Holdout"
+      "alphaComposite": "Komposisi alfa",
+      "alphaHoldout": "Cadangan alfa"
     },
     "twoSided": "Dua sisi",
     "twoSidedHint": "Juga menggambar bagian belakang permukaan, untuk daun atau kain yang terlihat dari kedua sisi",
@@ -595,6 +595,6 @@
     "outputInactiveUnlit": "Tidak berpengaruh pada material yang tidak diterangi — {{hint}}",
     "outputInactiveTranslucent": "Tidak berpengaruh pada material translusen — {{hint}}",
     "outputInactiveModel": "Tidak berpengaruh selama model shading tidak berasal dari graf — {{hint}}",
-    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
+    "outputInactiveShadow": "Tanpa efek pada penerima bayangan: campurannya ditetapkan oleh material, bukan oleh mode campur — {{hint}}"
   }
 }
