@@ -1,5 +1,5 @@
 import '@/testing/engine-fixtures'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { SECOND } from '@shared/domain/time'
 import { defineAction, registerActions, runAction, actionNamed } from '@/core/actions/registry'
@@ -13,7 +13,7 @@ import { ensureTrack, setKeys } from '@/model/sequenceEdits'
 import { openLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
-import schema from '../../../public/engine/schema.json'
+import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { stepFacts } from './historyLabels'
 import { nameAllSteps } from './historySources'
 
@@ -25,8 +25,19 @@ const settled = () => new Promise(resolve => setTimeout(resolve, 0))
 
 let release = () => {}
 
+/** `first` raced by an editing action that is still in flight when it writes: the action the top
+ *  step of `past()` is named after, once both are done. */
+async function namedAfter(first: Promise<unknown>, past: () => readonly { id: string }[]) {
+  const other = runAction('test.slowEdit', {})
+  await settled()
+  release()
+  await Promise.all([first, other])
+  const top = past().at(-1)
+  return top === undefined ? undefined : stepFacts(top, {}).action
+}
+
 describe('the action a step is named after, across an await', () => {
-  beforeAll(() => {
+  beforeAll(async () => {
     if (!actionNamed('engine.setActorFields')) registerActions(ENGINE_ACTIONS)
     if (!actionNamed('levelSequence.editKeys')) registerActions(SEQUENCE_ACTIONS)
     registerActions([
@@ -39,7 +50,7 @@ describe('the action a step is named after, across an await', () => {
         run: () => new Promise<void>(resolve => (release = resolve)),
       }),
     ])
-    vi.stubGlobal('fetch', async () => new Response(JSON.stringify(schema)))
+    await serveEngineSchema()
     nameAllSteps()
   })
 
@@ -54,12 +65,9 @@ describe('the action a step is named after, across an await', () => {
       target: 'physics',
       values: { damping: { linear: 0.5 } },
     })
-    const other = runAction('test.slowEdit', {})
-    await settled()
-    release()
-    await Promise.all([first, other])
-    const top = useLevelStore.getState().history.past.at(-1)
-    expect(top && stepFacts(top, {}).action).toBe('engine.setActorFields')
+    expect(await namedAfter(first, () => useLevelStore.getState().history.past)).toBe(
+      'engine.setActorFields',
+    )
   })
 
   it('names a file document edit after the action that read first (levelSequence.editKeys)', async () => {
@@ -70,11 +78,8 @@ describe('the action a step is named after, across an await', () => {
       keys: [{ trackId: made.trackId, time: 1 }],
       value: 6,
     })
-    const other = runAction('test.slowEdit', {})
-    await settled()
-    release()
-    await Promise.all([first, other])
-    const top = sequenceDocuments.held(PATH).history.past.at(-1)
-    expect(top && stepFacts(top, {}).action).toBe('levelSequence.editKeys')
+    expect(await namedAfter(first, () => sequenceDocuments.held(PATH).history.past)).toBe(
+      'levelSequence.editKeys',
+    )
   })
 })
