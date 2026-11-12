@@ -187,9 +187,24 @@ export async function sceneWorldOf(
     (actor): actor is ActorOf<'mesh'> =>
       actor.kind === 'mesh' && parts !== null && reasons.get(actor.id) === null,
   )
-  const { placed, stamps } = parts
-    ? await stampsFor(meshes, parts)
-    : { placed: new Map<string, boolean>(), stamps: new Map<string, MeshStamp>() }
+  // Each model folder's source looked up once, beside the stamps: instances share their folder.
+  const folders = new Set(
+    placedActors.flatMap(actor =>
+      actor.kind === 'model' && actor.source && reasons.get(actor.id) === null
+        ? [modelFolderOfManifest(actor.source)]
+        : [],
+    ),
+  )
+  const sourceOf = async (folder: string): Promise<[string, string | null]> => [
+    folder,
+    await modelSourceIn(fs, folder, list),
+  ]
+  const [{ placed, stamps }, sources] = await Promise.all([
+    parts
+      ? stampsFor(meshes, parts)
+      : { placed: new Map<string, boolean>(), stamps: new Map<string, MeshStamp>() },
+    Promise.all([...folders].map(sourceOf)).then(found => new Map(found)),
+  ])
   const written = new Map<string, MeshToWrite>()
   for (const actor of placedActors) {
     const reason = reasons.get(actor.id) ?? null
@@ -200,7 +215,7 @@ export async function sceneWorldOf(
     const place = worldPlaceOf(actor, byId)
     let source: string | null = null
     if (actor.kind === 'model') {
-      if (actor.source) source = await modelSourceIn(fs, modelFolderOfManifest(actor.source), list)
+      if (actor.source) source = sources.get(modelFolderOfManifest(actor.source)) ?? null
     } else {
       // Actors drawing the same geometry in the same material share one glTF.
       const stamp = stamps.get(stampKeyOf(actor))
