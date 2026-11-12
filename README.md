@@ -26,8 +26,8 @@ models, materials, lights, sky, physics, scripts, GUI, play mode and export.
 - **The whole engine.** Forms draw from `public/engine/schema.json`, generated from the engine's own
   tables, never from a hand-written list. What the engine lacks is listed in
   [`docs/fr/ecarts-moteur.md`](docs/fr/ecarts-moteur.md).
-- **The look of AI Desktop Studio.** The same components, tokens and behaviours, and the same 15
-  languages (ar de en es fr hi id it ja ko pt ru tr vi zh).
+- **A look of its own.** Shared components, one pattern for every panel, and 15 languages (ar de en
+  es fr hi id it ja ko pt ru tr vi zh).
 - **The document is the truth.** The level file (`src/model/level.ts`) is the single source; the
   engine scene is its projection. An edit is an action, an action is one undo step.
 

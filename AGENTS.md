@@ -2,7 +2,7 @@
 
 A game editor that runs as a web page (React, no Electron) on the Trillion3D WebGPU engine:
 A professional game editor's layout and power, a clear look of its own, and every capability open to AI
-agents first. These instructions apply to Claude Code, Codex and any other agent.
+agents first. These instructions apply to every agent.
 
 ## The goal
 
@@ -42,18 +42,11 @@ What the author asked for, and what every change is measured against:
 
 ## Commands
 
-| Command                                         | What it does                                                                                          |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                                      | Prepares the runtime (engine checkout, engine bundle, schema, player) then Vite on :5199              |
-| `pnpm dev:fast`                                 | Vite only, when the runtime is already prepared                                                       |
-| `pnpm engine:schema`                            | Regenerates `public/engine/schema.json` from the engine tables                                        |
-| `pnpm bridge` / `pnpm mcp`                      | The MCP bridge on 127.0.0.1:5198 (HTTP) / over stdio                                                  |
-| `pnpm typecheck`                                | `src` and node configs                                                                                |
-| `pnpm test`                                     | vitest (the `.engine` checkout is excluded)                                                           |
-| `pnpm check:joined`                             | no spread, `Object.keys` or JSON of an engine object (its members are on its prototype)               |
-| `pnpm validate`                                 | typecheck, the joined-object check, tests, prettier check                                             |
-| `pnpm i18n:assemble`                            | Builds the 13 translated languages from fr + en; a new or changed line reads English until translated |
-| `pnpm i18n:round` / `i18n:check` / `i18n:apply` | Translates those lines: parts for Haiku sub-agents, the checker, the merge back                       |
+The commands are listed in `README.md` ("Quick start"); the gate is rule 4 of the Protocol.
+`pnpm dev` prepares the runtime (engine checkout, engine bundle, schema, player) then serves Vite
+on :5199; `pnpm dev:fast` is Vite only, when the runtime is already prepared. The MCP bridge is
+`pnpm bridge` (HTTP, 127.0.0.1:5198) or `pnpm mcp` (stdio). `pnpm check:joined` refuses a spread,
+an `Object.keys` or a JSON of an engine object: its members are on its prototype.
 
 Vite serves with `COOP: same-origin` and `COEP: credentialless` (the engine's threaded physics
 needs cross-origin isolation). The first visit runs a GPU benchmark: the canvas stays blank a
@@ -63,15 +56,57 @@ server and `vite build` rebuild it from the sources whenever its stamp is stale
 
 ## Protocol
 
-1. Do not commit or push unless the author asks.
-2. One Vite server only, on port 5199; never kill a process you did not start (find yours by PID).
-3. In Chrome, work in your own tab and close it when done. `window.trillion3d.runAction(name,
-input)` drives the editor like an agent does. Projects live in the browser (OPFS + IndexedDB)
-   and are shared between tabs: never delete one you did not create.
-4. Verify in the real app what a test cannot prove (look, layout, engine rendering).
-5. Keep the request's scope; note follow-ups instead of widening it.
-6. Report in short, simple French: result first, then what is measured, assumed or unverified.
-7. Before finishing a batch: `/simplify` and a code review for duplicates and dead code.
+What stands is written here; an order the author gives in a session holds for that mission and
+wins over this file. He judges what he sees in the editor, and decides the missions, a push, a
+release. Every technical choice is the lead session's alone: take the best, say it in one line, go
+on.
+
+**The machine** is one computer and one GPU for every session and the author's own work; overload
+has crashed it. One heavy job at a time (the gate, a test run, a build, Chrome), and none while
+another session times the GPU: it asks for a quiet machine and says when the GPU is free. Every
+vitest run is capped: four workers for the lead, one for a sub-agent. One Vite server, on port
+5199: the author's when it runs, reused and never killed. In Chrome, one tab of your own with the
+engine in it, never several, closed when read.
+
+**Sub-agents** each write one small lot, its files named: ten at most, none for what the lead does
+in a few steps, none to wait. A lot is written in the main checkout; lots written at once each
+take a light tree, `.worktrees/lot-<name>` on a branch `lot-<name>` cut from `develop`
+(dependencies and the engine linked, nothing installed there), which goes with its branch the
+moment the lot merges or stops. No tree for a test, a review or a reference. An agent codes and
+writes its tests, runs the type check and the test files it touched (`--maxWorkers=1`), and
+commits nothing: the lead reviews, runs the gate, commits and merges. Every launch names the
+model: `opus` for code and its reviews; `sonnet` for research, wording and mechanical work (a
+rebase, a fix already described); `haiku` for translations (`scripts/i18n/TRANSLATOR.md`) and
+small tasks that judge no code. Never the lead's top model (`fable`), so never a fork, which takes
+the lead's plan for its own: a reviewer is a fresh agent told to review only.
+
+1. A lot that is clean (rule 7) is committed and merged onto local `develop` at once, its tree and
+   branch removed. Nothing is pushed, opened as a pull request or released without the author's
+   word. Commits carry no trailer, co-author, tool name or forced identity.
+2. Kill only your own processes, by PID; never `pkill`, `killall` or a pattern.
+3. `window.trillion3d.runAction(name, input)` drives the editor like an agent does. Projects live
+   in the browser (OPFS + IndexedDB) and are shared between tabs: never delete one you did not
+   create.
+4. **Tests and checks are few.** Reading the code finds a cause; a run only confirms a change
+   already built. While a lot is written, its own test files are the only tests run. The gate runs
+   once per lot, on the head that merges:
+   `pnpm typecheck && pnpm check:joined && pnpm test --maxWorkers=4 && pnpm format:check`
+   (`pnpm validate`, with the cap). What passed is not run again unless its code changed. What a
+   test cannot prove (look, layout, engine rendering) is checked in the real app, once, by the
+   lead, when the lot is ready.
+5. Keep the request's scope; note follow-ups instead of widening it. A defect is no follow-up: one
+   seen is fixed, with a test seen red then green.
+6. Report in short, simple French: the result first, what he will see, then what is measured,
+   assumed or unverified. A step that did not run is never called done.
+7. **Before a lot merges**, on its whole diff: the `simplify` skill, then the `code-review` skill,
+   by agents that wrote none of it. Every defect a round finds is fixed; the rounds repeat while
+   one finds a serious defect (a crash, lost data, a visibly wrong result), then stop. Keep lots
+   small: a big lot's review never comes back empty. Then the gate (rule 4) and the merge (rule
+   1); the new lines are translated in one round, on `develop`, once the lots are in.
+
+A rule keeps its number: other files may cite it. Before you stop, nothing of yours is left: trees,
+merged branches, your processes and your Chrome tab go; unmerged work stays on its branch, named
+in your last word to the author.
 
 ## Engine
 
@@ -79,8 +114,11 @@ input)` drives the editor like an agent does. Projects live in the browser (OPFS
   (sparse) into `.engine/` and emits its types into `.engine-types/` (mapped as `trillion3d`).
   Never edit `.engine/` or `.engine-types/`: they are rebuilt.
 - The engine repository is `/Users/pasquelin/Applications/Trillion3D` and has its own
-  `AGENTS.md` (issues through `/t3d-writer`, branches `<issue>-<name>` in `.worktrees/`, never on
-  `develop` or `main`). An engine addition goes there, then the pin moves here.
+  `AGENTS.md`. An engine addition or cure goes there, under those rules, asked of the session that
+  holds the engine when one runs; then the pin moves here.
+- A workaround here for what the engine lacks is an engine defect: listed in
+  `docs/fr/ecarts-moteur.md`, asked of the engine, and removed with its entry the day the pin
+  carries the cure.
 - The runtime bundle is `public/engine/engine.js`, loaded with `loadEngine()`.
 - Settings are written through the engine's own surfaces: `world.<member> = { field: value }`
   for families, `createWorld` options, `world.quality`, `world.modules` (`stats`, `sky`),
@@ -113,7 +151,8 @@ store.
 - TypeScript strict: no `any`, `type` rather than `interface`, no `as const`, every `as` carries
   a comment giving its reason.
 - Prettier: 2 spaces, single quotes, no semicolons, width 100, `arrowParens: avoid`.
-- Code and comments in English; every UI string through i18n, in the 15 languages
+- Code and comments in English, and what an agent reads over MCP (an action's or a schema field's
+  description); every UI string through i18n, in the 15 languages
   (`src/i18n/<language>/<section>.json`, one root per section, `fr` the reference): a new key is
   written in fr and en only, then `pnpm i18n:assemble`, a round translated by Haiku sub-agents
   (`scripts/i18n/TRANSLATOR.md`), `pnpm i18n:apply` — the flow is in `docs/fr/architecture.md`
@@ -134,14 +173,9 @@ The engine's own documentation is https://www.trillion3d.com: `#/fr/learn` (cour
 with their code), `#/fr/sandbox`. The Help menu and the `editor.help` action open them; read
 them before guessing an engine API.
 
-- `docs/fr/regles-panneaux.md` — the one visual pattern every panel follows (title row, bar,
-  rule, sections, lists, empty state) and the gaps still open. Read it before touching a panel:
-  no hand-written UI, shared components only; anything new is asked of the author first.
-- `docs/fr/dependances.md` — what is greyed and why (rule 9), and where each rule lives.
-- `docs/fr/guide.md` — using the editor.
-- `docs/fr/bibliotheque.md` — the template library: every starting point, by kind and family.
-- `docs/fr/architecture.md` — how it is built, for contributors.
-- `docs/fr/scripts.md` — the `@game` script API.
-- `docs/fr/mcp.md`, `docs/en/mcp.md` — connecting an AI.
-- `docs/fr/ecarts-moteur.md` — what the engine lacks.
-- `docs/fr/audit-parite.md` — desktop ↔ web parity, plan in phases.
+The editor's documents are in `docs/fr/`, listed in `README.md`. Read
+`docs/fr/regles-panneaux.md` before touching a panel: one visual pattern (title row, bar, rule,
+sections, lists, empty state), shared components only, no hand-written UI; anything new is asked
+of the author first. `docs/fr/dependances.md` says what is greyed and why (rule 9 of that
+pattern); `docs/fr/ecarts-moteur.md`, what the engine lacks; `docs/fr/architecture.md`, how the
+editor is built; `docs/fr/audit-*.md`, the audits, one per domain.

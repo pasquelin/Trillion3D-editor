@@ -7,8 +7,9 @@ change has to respect, and how it comes in.
 
 - **Every capability is an action.** A button calls an action of the registry (`src/core/actions`);
   nothing the interface can do is out of an agent's reach.
-- **The look of AI Desktop Studio.** Before any interface work, open the same screen there, compare,
-  and copy it. Known differences are listed in [`docs/fr/audit-iso.md`](docs/fr/audit-iso.md).
+- **A look of its own.** AI Desktop Studio, which the editor began as a port of, is a reference
+  worth reading, never a model to copy: what makes the editor clearer wins. Where the two differ is
+  listed in [`docs/fr/audit-iso.md`](docs/fr/audit-iso.md).
 - **One pattern for panels.** Shared components only, by the rules of
   [`docs/fr/regles-panneaux.md`](docs/fr/regles-panneaux.md). Anything new in the interface is asked of
   the author first.
@@ -30,6 +31,9 @@ change has to respect, and how it comes in.
   layout, engine rendering.
 
 ## Contribution workflow
+
+The path of a change through GitHub. A session on the author's machine lands its work on local
+`develop` instead, as the Protocol of [`AGENTS.md`](AGENTS.md) says.
 
 1. Open an issue from the template, or name the one the change closes.
 2. Run `pnpm validate`: types, tests and format.
