@@ -210,6 +210,24 @@ type LogState = {
 }
 
 /**
+ * The ways of looking that name actors put back: what isolates, hides, follows or pilots them
+ * means nothing once the document they were in is read again (their ids are new). `whole` also
+ * puts back the projection and the HLOD view, as a document just opened shows all of itself.
+ */
+export function resetLooking(whole = false): void {
+  const { isolation, following, piloting, projection, hlodView } = useEditorStore.getState()
+  const named = isolation !== NOTHING_ISOLATED || following || piloting !== null
+  const wide = whole && (projection !== 'perspective' || hlodView !== NO_HLOD_VIEW)
+  if (!named && !wide) return
+  useEditorStore.setState({
+    isolation: NOTHING_ISOLATED,
+    following: false,
+    piloting: null,
+    ...(whole ? { projection: 'perspective', hlodView: NO_HLOD_VIEW } : {}),
+  })
+}
+
+/**
  * The Output Log, in a store of its own: inside the editor's, a game logging every frame asked
  * every panel watching a tool or a toggle about each line, and the status line recounted 500.
  */

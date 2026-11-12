@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { markOf } from '@/core/history'
 import { openDocument } from '@/features/shell/documents'
 import { at, createActor, IDENTITY } from '@/model/factory'
 import { actorsById, subtreeIds } from '@/model/hierarchy'
@@ -19,10 +18,10 @@ import { createFromTemplate, writeText } from '@/project/createFromTemplate'
 import {
   editedPieceFile,
   levelDocumentState,
-  markLevelDocumentSaved,
   pawnDocumentKey,
   SCENE_DOCUMENT,
   useLevelStore,
+  writeLevelDocument,
 } from '@/stores/level'
 import { noProject, projectFs } from '@/stores/project'
 import { pawnScenes } from './pawnScene'
@@ -106,15 +105,14 @@ const SAVE: ActionDef = defineAction({
     const file = path ?? editedPieceFile(useLevelStore.getState(), 'pawn')
     if (!file) throw new Error('No pawn is open in front: name its path, or pawn.open it')
     const key = pawnDocumentKey(file)
-    const state = levelDocumentState(key)
-    if (!state?.level) throw new Error(`${file} is not open: pawn.open opens it`)
-    const { level } = state
-    if (level.actors.length === 0)
-      throw new Error(`${file} holds no actor: a pawn holds at least its root`)
-    const mark = markOf(state.history)
-    const pawn = pawnFileOf(level.name, level.actors)
-    await pawnScenes.writing(file, () => projectFs().write(file, pawnText(pawn)))
-    markLevelDocumentSaved(key, level, mark)
+    if (!levelDocumentState(key)?.level) throw new Error(`${file} is not open: pawn.open opens it`)
+    await pawnScenes.writing(file, () =>
+      writeLevelDocument(key, held => {
+        if (held.actors.length === 0)
+          throw new Error(`${file} holds no actor: a pawn holds at least its root`)
+        return projectFs().write(file, pawnText(pawnFileOf(held.name, held.actors)))
+      }),
+    )
     return { path: file }
   },
 })

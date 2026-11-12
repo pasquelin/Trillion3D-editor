@@ -75,7 +75,9 @@ export async function folderFor(role: FolderRole, fs: FileSystem = projectFs()):
   const there = known === undefined ? null : await fs.stat(known)
   // The folder the store names, still standing, is the role's: no second look at it.
   if (known !== undefined && there?.kind === 'folder') return known
-  return laidRoleFolder(fs, known !== undefined && !there ? await readRoles(fs) : current, role)
+  // Resolved, not read (`readRoles`): laying the folder writes the cache once itself.
+  const held = known !== undefined && !there ? (await resolveRoleFolders(fs)).roles : current
+  return laidRoleFolder(fs, held, role)
 }
 
 /**

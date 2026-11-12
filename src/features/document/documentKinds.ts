@@ -66,7 +66,6 @@ import {
   isDocumentDirty,
   isLevelDirty,
   levelDocumentState,
-  modelDocumentKey,
   moveLevelDocument,
   openLevel,
   openPiecePaths,
@@ -378,7 +377,7 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     opens: ['model'],
     action: 'model.save',
     discard: path => {
-      revertLevelDocument(modelDocumentKey(path))
+      modelScenes.discard(path)
       profileEdits.forget(path)
     },
     move: (from, to) => {
@@ -391,9 +390,7 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
       ...new Set([...openPiecePaths('model'), ...Object.keys(useProfileEdits.getState().entries)]),
     ],
     dirty: {
-      is: path =>
-        isDocumentDirty(useLevelStore.getState(), modelDocumentKey(path)) ||
-        profileEdits.isDirty(path),
+      is: path => modelScenes.isDirty(path) || profileEdits.isDirty(path),
       watch: listener => followAll([useLevelStore, useProfileEdits], listener),
     },
     modeHistory: {
@@ -412,11 +409,11 @@ export const DOCUMENT_KIND_SPECS: Record<DocumentKind, DocumentKindSpec> = {
     opens: ['pawn'],
     creates: 'pawn',
     action: 'pawn.save',
-    discard: path => revertLevelDocument(pawnDocumentKey(path)),
+    discard: pawnScenes.discard,
     closed: pawnScenes.close,
     held: () => openPiecePaths('pawn'),
     dirty: {
-      is: path => isDocumentDirty(useLevelStore.getState(), pawnDocumentKey(path)),
+      is: pawnScenes.isDirty,
       watch: listener => useLevelStore.subscribe(listener),
     },
     read: heldPawn,

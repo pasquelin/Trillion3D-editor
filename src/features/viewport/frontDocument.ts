@@ -2,8 +2,7 @@ import { documentIdParts, frontKind, useFrontDocument } from '@/features/shell/d
 import { actorsById } from '@/model/hierarchy'
 import { useEditorStore, type EditorMode } from '@/stores/editor'
 import {
-  modelDocumentKey,
-  pawnDocumentKey,
+  pieceKey,
   SCENE_DOCUMENT,
   selectActors,
   showLevelDocument,
@@ -26,8 +25,7 @@ function levelDocumentOfTab(id: string | null): string | null {
   const parts = documentIdParts(id)
   if (parts?.kind === 'level' || parts?.kind === 'levelSequence') return SCENE_DOCUMENT
   if (!parts?.path) return null
-  if (parts.kind === 'model') return modelDocumentKey(parts.path)
-  return parts.kind === 'pawn' ? pawnDocumentKey(parts.path) : null
+  return parts.kind === 'model' || parts.kind === 'pawn' ? pieceKey(parts.kind, parts.path) : null
 }
 
 /**

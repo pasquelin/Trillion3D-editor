@@ -12,7 +12,6 @@ import { readJson } from '@/vfs/types'
  */
 export const pawnScenes = sceneDocument({
   kind: 'pawn',
-  keyOf: pawnDocumentKey,
   read: async path => {
     const parsed = PawnFile.safeParse(await readJson(projectFs(), path))
     if (!parsed.success) throw new Error(`${path} is no pawn: ${z.prettifyError(parsed.error)}`)
