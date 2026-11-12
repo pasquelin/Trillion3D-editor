@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { useProjectStore, watchedFileSystem } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import type { FileSystem } from '@/vfs/types'
-import { modelsCompiledFrom } from './sourceModels'
+import { cachesCompiledFrom, modelsCompiledFrom } from './sourceModels'
 
 const SOURCE = 'Models/Crate.glb'
 const CRATE = 'Models/Crate/native/full/manifest.json'
@@ -51,5 +51,13 @@ describe('the models compiled from a source, kept as files change', () => {
     await write(compiled('.trash/CrateHi'))
     await fs.remove('Levels/Props')
     expect(await modelsCompiledFrom(SOURCE)).toEqual([CRATE])
+  })
+
+  it('lists every cache of a model folder for the live pictures, the first alone otherwise', async () => {
+    const LOW = 'Models/Crate/native/low/manifest.json'
+    await write({ [LOW]: '{}' })
+
+    expect(await modelsCompiledFrom(SOURCE)).toEqual([CRATE])
+    expect(await cachesCompiledFrom(SOURCE)).toEqual([LOW, CRATE].sort())
   })
 })

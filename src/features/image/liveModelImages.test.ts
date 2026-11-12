@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LoadedModel } from 'trillion3d'
 
 type Live = typeof import('./liveModelImages')
+type Hook = typeof import('@/runtime/modelLoadHook')
 
 const CRATE = 'Models/Crate/manifest.json'
 const PAINTED = 'Models/Crate.glb#image/0.png'
@@ -14,9 +15,11 @@ function model(
   record: object,
   images: number[],
   state: 'standing' | 'destroyed' | 'detached' = 'standing',
+  manifestUrl = 'a?r=1',
 ) {
   const fake = {
     record: Object.assign(record, {
+      manifestUrl,
       metadata: { texturePreviews: images.map(image => ({ image })) },
     }),
     _alive: state !== 'destroyed',
@@ -35,10 +38,17 @@ const asBitmap = (fake: ReturnType<typeof picture>) => fake as unknown as ImageB
 
 /** The module afresh for each test: what a test loaded or showed stays in it. */
 let live: Live
+let hook: Hook
+/** A model loaded into a world's scene, as the runtime says it. */
+const load = (manifest: string, loaded: LoadedModel, scene: object = WORLD) =>
+  hook.modelLoaded(manifest, loaded, scene)
+const WORLD = {}
 
 beforeEach(async () => {
   vi.resetModules()
   live = await import('./liveModelImages')
+  hook = await import('@/runtime/modelLoadHook')
+  live.followLoadedModels()
 })
 
 afterEach(() => vi.restoreAllMocks())
@@ -52,8 +62,7 @@ describe('a model image shown live', () => {
     const second = model(world, [0])
     const other = model({}, [0])
     const without = model({}, [1])
-    for (const one of [gone, off, first, second, other, without])
-      live.modelLoaded(CRATE, one.loaded)
+    for (const one of [gone, off, first, second, other, without]) load(CRATE, one.loaded)
     const given = picture()
 
     await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(given))
@@ -77,8 +86,8 @@ describe('a model image shown live', () => {
     const world = {}
     const later = model(world, [0])
     const copy = model(world, [0])
-    live.modelLoaded(CRATE, later.loaded)
-    live.modelLoaded(CRATE, copy.loaded)
+    load(CRATE, later.loaded)
+    load(CRATE, copy.loaded)
     expect(later.fake.setImage).toHaveBeenCalledWith(0, shown)
     // Its record wears the picture already: a copy loaded after asks nothing more.
     expect(copy.fake.setImage).not.toHaveBeenCalled()
@@ -87,13 +96,13 @@ describe('a model image shown live', () => {
     expect(later.fake.resetImage).toHaveBeenCalledWith(0)
     expect(shown.close).toHaveBeenCalled()
     const after = model({}, [0])
-    live.modelLoaded(CRATE, after.loaded)
+    load(CRATE, after.loaded)
     expect(after.fake.setImage).not.toHaveBeenCalled()
   })
 
   it('reaches a record whose copies are all off their scene, and lets it go at the end', async () => {
     const lone = model({}, [0], 'detached')
-    live.modelLoaded(CRATE, lone.loaded)
+    load(CRATE, lone.loaded)
     await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()))
     expect(lone.fake.setImage).toHaveBeenCalledTimes(1)
     // Its manifest no longer listed: the record it reached is reached again.
@@ -105,7 +114,7 @@ describe('a model image shown live', () => {
 
   it('reaches no model of another manifest', async () => {
     const elsewhere = model({}, [0])
-    live.modelLoaded('Models/Barrel/manifest.json', elsewhere.loaded)
+    load('Models/Barrel/manifest.json', elsewhere.loaded)
     await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()))
     expect(elsewhere.fake.setImage).not.toHaveBeenCalled()
   })
@@ -116,12 +125,53 @@ describe('a model image shown live', () => {
     const refusing = model({}, [0])
     refusing.fake.setImage.mockRejectedValueOnce(new Error('gone'))
     const taking = model({}, [0])
-    live.modelLoaded(CRATE, refusing.loaded)
-    live.modelLoaded(CRATE, taking.loaded)
+    load(CRATE, refusing.loaded)
+    load(CRATE, taking.loaded)
 
     await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()))
 
     expect(taking.fake.setImage).toHaveBeenCalled()
     expect(warn).toHaveBeenCalledTimes(1)
+  })
+
+  it('forgets a revision a recompile replaced, and a world once it is disposed', async () => {
+    const old = model({}, [0], 'standing', 'a?r=1')
+    const closing = model({}, [0])
+    const scene = {}
+    load(CRATE, old.loaded)
+    load(CRATE, closing.loaded, scene)
+    // The recompiled model, another revision of the same manifest, loaded in the other world.
+    const fresh = model({}, [0], 'standing', 'a?r=2')
+    const kept = model(fresh.fake.record, [0], 'standing', 'a?r=2')
+    load(CRATE, fresh.loaded)
+    load(CRATE, kept.loaded)
+    hook.worldClosed(scene)
+
+    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()))
+
+    expect(old.fake.setImage).not.toHaveBeenCalled()
+    expect(closing.fake.setImage).not.toHaveBeenCalled()
+    // The revision of the other world, and its copy of the same record, once.
+    expect(fresh.fake.setImage).toHaveBeenCalledTimes(1)
+    expect(kept.fake.setImage).not.toHaveBeenCalled()
+  })
+
+  it('shows the picture at once on a model compiled after the last stroke', async () => {
+    const compiled = ['Models/Crate/native/low/manifest.json']
+    await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()), async () => [
+      CRATE,
+      ...compiled,
+    ])
+    const late = model({}, [0])
+    const elsewhere = model({}, [0])
+    load(compiled[0] ?? '', late.loaded)
+    load('Models/Barrel/manifest.json', elsewhere.loaded)
+    await vi.waitFor(() => expect(late.fake.setImage).toHaveBeenCalledTimes(1))
+    expect(elsewhere.fake.setImage).not.toHaveBeenCalled()
+  })
+
+  it('follows nothing once the models are not watched', () => {
+    hook.watchModels(null)
+    expect(() => load(CRATE, model({}, [0]).loaded)).not.toThrow()
   })
 })

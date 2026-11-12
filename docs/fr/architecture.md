@@ -597,7 +597,7 @@ laisse toutes aller. Une image à côté du `.gltf` est écrite par-dessus, le `
 (`editSource` ne copie rien quand l'édition rend `null`), puis l'onglet de cette image, ou celui
 d'un autre modèle qui la nomme, la relit. Peinte, elle est publiée en direct
 (`livePublisher.ts`, `showModelPicture`) : son aplat, décodé sans prémultiplier ni tourner, est
-donné tel quel par `runtime/liveModelImages.ts` à `LoadedModel.setImage`, pour un modèle vivant
+donné tel quel par `features/image/liveModelImages.ts` à `LoadedModel.setImage`, pour un modèle vivant
 de chaque enregistrement — un manifeste dans un monde —, de préférence un posé dans sa scène pour
 que le moteur redessine, compilé depuis son fichier (`modelsCompiledFrom`, relu à chaque trait),
 et à un modèle chargé après, une fois par enregistrement (`modelLoaded`, depuis `loadModel` et une
