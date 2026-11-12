@@ -303,6 +303,20 @@ describe('a level’s sky', () => {
     expect(scene.sky).toEqual({ sun: false })
   })
 
+  it('writes no sky on a dispose where the world goes with it', async () => {
+    const { sky, world } = setup()
+    sky.apply(settings({ skybox: PICTURE, sky: { sun: false } }))
+    await sky.settled()
+    held.made[0].cube = CUBE
+    held.made[0].part = { map: {}, intensity: 1, rotation: -90, visible: true }
+    held.made[0].onLight()
+    const before = world.scene.sky
+
+    sky.dispose(true)
+    expect(held.made[0].disposed).toBe(true)
+    expect(world.scene.sky).toBe(before)
+  })
+
   it('swaps one file for another without building it all again', async () => {
     const { sky } = setup()
     sky.apply(settings({ skybox: PICTURE }))
