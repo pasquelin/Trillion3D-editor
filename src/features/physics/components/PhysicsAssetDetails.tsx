@@ -10,6 +10,7 @@ import { ToolButton } from '@/components/ToolButton'
 import { Tree } from '@/components/Tree'
 import { act } from '@/core/actions/registry'
 import type { FieldSchema } from '@/engine/engineSchema'
+import { boundedFields } from '@/features/details/engineFieldBounds'
 import { fieldWords } from '@/features/settings/fieldWords'
 import { SchemaForm } from '@/features/settings/SchemaForm'
 import { TIP_BOTTOM } from '@/helpers/tooltip'
@@ -88,9 +89,12 @@ export function PhysicsAssetDetails({ path }: { path: string }) {
   )
   const fields = useMemo(
     () =>
-      Object.fromEntries(
-        Object.entries(schema?.ragdoll.part ?? {}).filter(([name]) => !TREE_FIELDS.has(name)),
-      ) satisfies Record<string, FieldSchema>,
+      boundedFields(
+        'ragdoll.part',
+        Object.fromEntries(
+          Object.entries(schema?.ragdoll.part ?? {}).filter(([name]) => !TREE_FIELDS.has(name)),
+        ) satisfies Record<string, FieldSchema>,
+      ),
     [schema],
   )
   if (!asset) return null
