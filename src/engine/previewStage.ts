@@ -4,6 +4,7 @@ import { framingOf, planSystem } from '@/runtime/particles/plan'
 import { createEditStreaming } from './editStreaming'
 import { followEngineStats, watchFrames } from './frameReadout'
 import type { Engine } from './loadEngine'
+import { pictureAspect } from './navigationMath'
 import { poseTriple } from './poseTriple'
 import { AXIS_COLOR } from './viewAids'
 
@@ -223,9 +224,8 @@ export function createPreviewStage(
       // The picture's own shape: a tall, narrow tab fits by its width.
       const pose = engine.pose.fromBounds(box, {
         direction: engine.math.vector3(0.6, 0.25, 1),
-        ...(canvas.clientWidth > 0 && canvas.clientHeight > 0
-          ? { aspect: canvas.clientWidth / canvas.clientHeight }
-          : {}),
+        fov: world.camera.fov,
+        aspect: pictureAspect(canvas),
       })
       const [x, y, z] = poseTriple(pose.position)
       const target = poseTriple(pose.target)

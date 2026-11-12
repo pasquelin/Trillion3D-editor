@@ -98,6 +98,18 @@ l'éditeur compris ; l'historique est dans git.
 - **À ajouter au moteur** : l'unité de chaque nombre d'une liste.
 - **Statut** : en cours.
 
+## Deux géométries sur les mêmes nombres
+
+- **Constat** : deux `Geometry` posées sur le même `Float32Array` partagent leurs pages : en lâcher
+  une lâche celles de l'autre. La session du monde échoue alors (`PAGE_STREAM_FAILED …
+  HELD_PAGE_RELEASED`), et la vue ne dessine plus rien. Retiré à tort le 11/11 : le moteur
+  confirme qu'aucun commit ni test ne couvre ce cas à `2d50a600bb`.
+- **En attendant** : `engineGeometry` (`src/runtime/geometryBlocks.ts`) donne à chaque géométrie sa
+  propre copie des nombres du bloc : N nœuds qui dessinent un même maillage en tiennent N copies.
+- **À ajouter au moteur** : tenir les pages par géométrie, pas par tableau, ou compter les
+  géométries qui tiennent un même tableau ; en cours sur la branche `1286-editor-gaps`.
+- **Statut** : en cours.
+
 ## Le sens des réglages d'un ragdoll
 
 - **Constat** : `RAGDOLL_SCHEMA` publie pour chaque réglage de `tuning` son unité et ses bornes,

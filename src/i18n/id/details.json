@@ -273,12 +273,6 @@
       "perspective": "Perspektif",
       "orthographic": "Ortografis"
     },
-    "damping": {
-      "linear": "Redaman linear",
-      "linearHint": "Bagian kecepatannya yang hilang dengan sendirinya setiap detik, seperti diperlambat udara (redaman linear): 0 membiarkannya utuh",
-      "angular": "Redaman sudut",
-      "angularHint": "Bagian putarannya yang hilang dengan sendirinya setiap detik: makin tinggi, makin cepat benda berhenti berputar"
-    },
     "categories": {
       "materialOverrides": "Pengaturan material",
       "translucency": "Translusensi",

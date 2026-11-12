@@ -273,12 +273,6 @@
       "perspective": "パースペクティブ",
       "orthographic": "正投影"
     },
-    "damping": {
-      "linear": "速度の減衰",
-      "linearHint": "空気に減速されるように、剛体が毎秒みずから失う速度の割合です（線形減衰）。0 にすると、速度はすべて保たれます。",
-      "angular": "回転の減衰",
-      "angularHint": "その回転のうち、剛体が毎秒みずから失う割合です。大きいほど、回転がより早く止まります。"
-    },
     "categories": {
       "materialOverrides": "マテリアルの設定",
       "translucency": "半透明",

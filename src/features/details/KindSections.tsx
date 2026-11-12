@@ -14,13 +14,11 @@ import { ToggleField } from '@/components/ToggleField'
 import { act } from '@/core/actions/registry'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { PHYSICS, SIX_DOF_AXES, type Actor, type ActorOf, type Level } from '@/model/level'
-import { DAMPING_DEFAULTS } from '@/model/engineFields'
 import { actorById } from '@/model/hierarchy'
 import { playerStartOf } from '@/model/playerStart'
 import { kindOf, kindReads, slotsOf } from '@/runtime/materialParams'
 import { editsModel, editsModelFile, useLevelStore } from '@/stores/level'
 import type { FieldValue, PropertyField, PropertySpec } from '@shared/domain/propertySpec'
-import { isPlainRecord } from '@shared/guards'
 import { entersPartition } from '@/features/level/partitionRule'
 import { ActorPartitionSection } from './ActorPartitionSection'
 import { ChangeSceneSection } from './ChangeSceneSection'
@@ -29,7 +27,7 @@ import { EngineFields } from './EngineSections'
 import { LightingChannelsRow } from './LightingChannelsRow'
 import { BodyCapsuleSections, SpringArmSections } from './PawnPartSections'
 import { MachineRow, MachineSections } from './MachineSections'
-import { NumberRow, Vec3Field } from './fields'
+import { Vec3Field } from './fields'
 import { ParticleEffectSection } from './ParticleEffectSection'
 import { ModelAnimationSection } from '@/features/character/components/ModelAnimationSection'
 import { ModelRagdollSection } from '@/features/ragdoll/components/ModelRagdollSection'
@@ -58,7 +56,6 @@ import {
   sharedFields,
   useCommonFields,
   useDetailsTargets,
-  useEngineWrite,
   useKindPeers,
   usePatch,
 } from './detailsTargets'
@@ -237,49 +234,10 @@ function PhysicsSection({ actor }: { actor: ActorOf<'mesh'> }) {
       onPatch={patch}
     >
       {actor.physics === 'dynamic' && <MachineRow actor={actor} />}
-      {actor.physics === 'dynamic' && <DampingRows actor={actor} />}
       <EngineFields actor={actor} place="physics" />
     </DescriptorSection>
   )
 }
-
-/** The engine's body damping, a pair the schema cannot list: linear and angular damping. */
-const dampingOf = (actor: ActorOf<'mesh'>) => {
-  const set = actor.engine?.physics?.damping
-  return { ...DAMPING_DEFAULTS, ...(isPlainRecord(set) ? numbersOf(set) : {}) }
-}
-
-function DampingRows({ actor }: { actor: ActorOf<'mesh'> }) {
-  const { t } = useTranslation()
-  const peers = useKindPeers(actor)
-  const damping = dampingOf(actor)
-  // The engine takes the pair whole: the action gives each body the half touched, its other half
-  // its own.
-  const writeDamping = useEngineWrite(actor, 'physics')
-  const write = (axis: keyof typeof DAMPING_DEFAULTS, value: number) =>
-    writeDamping.edit({ damping: { [axis]: value } })
-  return (
-    <>
-      {(['linear', 'angular'] satisfies (keyof typeof DAMPING_DEFAULTS)[]).map(axis => (
-        <NumberRow
-          key={axis}
-          label={t(`details.damping.${axis}`)}
-          hint={t(`details.damping.${axis}Hint`)}
-          value={damping[axis]}
-          fallback={DAMPING_DEFAULTS[axis]}
-          mixed={peers.some(peer => dampingOf(peer)[axis] !== damping[axis])}
-          min={0}
-          step={0.01}
-          scId={`physics.damping.${axis}`}
-          onChange={value => write(axis, value)}
-        />
-      ))}
-    </>
-  )
-}
-
-const numbersOf = (record: Record<string, unknown>) =>
-  Object.fromEntries(Object.entries(record).filter(([, value]) => typeof value === 'number'))
 
 const MASS: PropertySpec = { control: 'number', min: 0.01, step: 0.5 }
 

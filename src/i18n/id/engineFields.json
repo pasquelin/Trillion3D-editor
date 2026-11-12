@@ -2326,7 +2326,14 @@
         "friction": "Gesekan badan ini, dari 0 (meluncur) sampai 1 dan lebih (mencengkeram), menggantikan gesekan materialnya. Sebuah kontak memakai nilai rata-rata kedua badan: dengan 0 di atas lantai bernilai 1, nilainya menjadi 0,5.",
         "restitution": "Bagian kecepatan yang dikembalikan saat memantul, dari 0 (mati) sampai 1, menggantikan nilai materialnya. Sebuah kontak memakai rata-rata kedua badan: untuk memantul dengan jelas, lantainya juga harus memantul.",
         "maxAngularVelocity": "Kecepatan putar tertinggi yang diizinkan simulasi untuk benda ini, dalam derajat per detik: roda atau baling-baling cepat butuh lebih. Bawaan 3.600, sepuluh putaran per detik.",
-        "startAwake": "Benda disimulasikan sejak awal permainan. Jika tidak dicentang, benda diam sampai sesuatu menyentuh atau mendorongnya, sehingga simulasi terhindar dari tumpukan objek diam."
+        "startAwake": "Benda disimulasikan sejak awal permainan. Jika tidak dicentang, benda diam sampai sesuatu menyentuh atau mendorongnya, sehingga simulasi terhindar dari tumpukan objek diam.",
+        "damping": "Apa yang dikehilangkan badan dengan sendirinya setiap detik dari kecepatan dan putarannya, seperti diperlambat udara atau saat menggelinding. Diambil saat badan dibuat.",
+        "dampingFields": {
+          "linear": "Bagian kecepatannya yang dikehilangkan badan dengan sendirinya setiap detik (redaman linear): 0 mempertahankan seluruhnya; 0,01 secara default.",
+          "angular": "Bagian putarannya yang dikehilangkan badan dengan sendirinya setiap detik: makin tinggi, makin cepat ia berhenti berputar; 0 secara default."
+        },
+        "centerOfMassOffset": "Memindahkan pusat massa badan, dalam meter, di kerangka objek sebelum skalanya: badan berputar mengelilingi titik itu. Makin rendah, kendaraan makin sulit terguling. Diambil saat badan dibuat.",
+        "inertiaScale": "Inersia badan seolah bentuknya diregangkan sebesar [x, y, z] sepanjang sumbu objek pada massa yang sama: di atas 1, badan makin sulit berputar mengelilingi dua sumbu lainnya. Setiap nilai di atas 0; 1 secara default."
       },
       "physicsWorld": {
         "simulationRange": "Jarak, dalam meter, di sekitar kamera tempat badan disimulasikan; di luar itu, tidak. Secara bawaan, mengikuti jarak akhir kamera.",
@@ -4939,7 +4946,14 @@
           "friction": "Gesekan",
           "restitution": "Pantulan",
           "maxAngularVelocity": "Putaran maks. (°/s)",
-          "startAwake": "Aktif saat mulai"
+          "startAwake": "Aktif saat mulai",
+          "damping": "Redaman",
+          "dampingFields": {
+            "linear": "Redaman kecepatan",
+            "angular": "Redaman putaran"
+          },
+          "centerOfMassOffset": "Pergeseran pusat massa (m)",
+          "inertiaScale": "Skala inersia"
         },
         "physicsWorld": {
           "simulationRange": "Jangkauan simulasi",

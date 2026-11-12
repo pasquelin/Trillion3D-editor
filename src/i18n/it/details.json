@@ -273,12 +273,6 @@
       "perspective": "Prospettiva",
       "orthographic": "Ortografica"
     },
-    "damping": {
-      "linear": "Smorzamento della velocità",
-      "linearHint": "La quota di velocità che il corpo perde da solo ogni secondo, come frenato dall’aria (smorzamento lineare): 0 la conserva tutta",
-      "angular": "Smorzamento della rotazione",
-      "angularHint": "La quota di rotazione che il corpo perde da solo ogni secondo: più è alta, prima smette di girare"
-    },
     "categories": {
       "materialOverrides": "Impostazioni del materiale",
       "translucency": "Translucenza",

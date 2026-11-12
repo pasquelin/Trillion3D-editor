@@ -64,7 +64,7 @@ describe('engine fields edited on several actors at once', () => {
     expect(engineOf('b')?.physics?.collision).toEqual({ enabled: 'queryOnly' })
   })
 
-  it('starts a structure the engine takes whole from its default', async () => {
+  it('starts a structure the engine takes whole from its default, a damping half as it is', async () => {
     await runAction('engine.setActorFields', {
       ids: ['a', 'b'],
       target: 'physics',
@@ -76,7 +76,8 @@ describe('engine fields edited on several actors at once', () => {
       patch: { lightingChannels: { channel1: true } },
     })
 
-    expect(engineOf('a')?.physics?.damping).toEqual({ linear: 0.5, angular: 0 })
+    // The engine fills the other half itself, a soft body's its own way.
+    expect(engineOf('a')?.physics?.damping).toEqual({ linear: 0.5 })
     expect(engineOf('b')?.object?.lightingChannels).toEqual({
       channel0: true,
       channel1: true,

@@ -901,6 +901,12 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     { place: 'physics', fields: ['decorative'], when: dynamicBody },
     // `bodyInstance.ts:4`: the simulation spins and wakes what it moves.
     { place: 'physics', fields: ['maxAngularVelocity', 'startAwake'], when: dynamicBody },
+    // `objectPhysics.ts:121`: what slows, weighs and turns a body the simulation moves.
+    {
+      place: 'physics',
+      fields: ['damping', 'centerOfMassOffset', 'inertiaScale'],
+      when: dynamicBody,
+    },
     { place: 'collision', fields: ['sensor'] },
     { place: 'collision', fields: ['ccd'], when: dynamicBody, needs: [NOT_SENSOR] },
   ],

@@ -273,12 +273,6 @@
       "perspective": "Perspektif",
       "orthographic": "Ortografik"
     },
-    "damping": {
-      "linear": "Doğrusal sönümleme",
-      "linearHint": "Hava direncinin yavaşlattığı gibi, cismin her saniye kendiliğinden kaybettiği hızın payı: 0 hepsini korur",
-      "angular": "Açısal sönümleme",
-      "angularHint": "Cismin dönüşünden her saniye kendiliğinden kaybettiği pay: yüksek oldukça cisim daha çabuk dönmeyi bırakır"
-    },
     "categories": {
       "materialOverrides": "Materyal ayarları",
       "translucency": "Yarı saydamlık",

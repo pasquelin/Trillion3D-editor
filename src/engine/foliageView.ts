@@ -49,7 +49,7 @@ import {
 import { createFoliageGizmo } from './foliageGizmo'
 import { holdFoliageView } from './foliageViewRegistry'
 import type { Engine } from './loadEngine'
-import { framingSideOf, groundDistance } from './navigationMath'
+import { framingSideOf, groundDistance, pictureAspect } from './navigationMath'
 import { poseTriple } from './poseTriple'
 import { currentTerrainView } from './terrainViewRegistry'
 import { accentInk, createGuideSet, GUIDE_COLOR, pathSegments, ringSegments } from './viewAids'
@@ -141,7 +141,12 @@ export function createFoliageView(
     box.max.set(bounds.max.x, bounds.max.y, bounds.max.z)
     const target = world.controls.target ?? { x: 0, y: 0, z: 0 }
     const direction = framingSideOf(main.position, target)
-    const pose = engine.pose.fromBounds(box, { direction })
+    // The camera's lens and the canvas's shape: the engine frames a square at its default lens.
+    const pose = engine.pose.fromBounds(box, {
+      direction,
+      fov: main.fov,
+      aspect: pictureAspect(canvas, world.viewport),
+    })
     act('viewport.setCamera', {
       position: poseTriple(pose.position),
       target: poseTriple(pose.target),
