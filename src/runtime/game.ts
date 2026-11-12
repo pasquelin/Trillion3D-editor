@@ -126,10 +126,13 @@ export function createGame(options: GameOptions): RunningGame {
     stepping = null
   }
 
-  /** What runs on the world's frames rather than on `session.step`: the physics, the particles. */
+  /**
+   * The game's pause on what runs on the world's frames rather than on `session.step`: its clock
+   * stands (`world.clock`), every clocked part of it with it — the physics, the particles born and
+   * in flight, the clips, the material graphs' time —, the world still drawn.
+   */
   const hold = (held: boolean) => {
-    world.physics.paused = held
-    session?.hold(held)
+    world.clock.paused = held
   }
 
   const setPaused = (next: boolean) => {
@@ -187,8 +190,6 @@ export function createGame(options: GameOptions): RunningGame {
     )
     if (disposed) return next.dispose()
     session = next
-    // The game paused while the level was starting (a hidden tab).
-    if (paused && !stepping) next.hold(true)
     world.invalidate()
   }
 
@@ -360,11 +361,12 @@ export function createGame(options: GameOptions): RunningGame {
   // The world rests when nothing changes; a game changes every frame, so each frame asks for the next.
   let firstFrame = () => {}
   const framing = new Promise<void>(resolve => (firstFrame = resolve))
-  const stopFrames = world.beforeFrame(({ delta }) => {
+  // `delta` is the world's seconds, none while its clock stands; the page's own run on `realDelta`.
+  const stopFrames = world.beforeFrame(({ delta, realDelta }) => {
     world.invalidate()
     firstFrame()
     const dt = Math.min(delta, MAX_STEP)
-    // The last stepped frame's physics ran with it: held again from this one on.
+    // The last stepped frame ran with the world's clock going: held again from this one on.
     if (stepping?.left === 0) {
       hold(true)
       endStep()
@@ -382,10 +384,11 @@ export function createGame(options: GameOptions): RunningGame {
     }
     input.endFrame()
     gui.update()
-    hud.update(dt)
+    // A message counts down in page time: one shown as the game pauses goes on its own.
+    hud.update(Math.min(realDelta, MAX_STEP))
     // What the scripts saved, written at most once a second: a script saving its place every
     // frame would block the page. A change of scene, a Stop and a page left write it at once.
-    sinceFlush += delta
+    sinceFlush += realDelta
     if (sinceFlush >= FLUSH_EVERY) {
       sinceFlush = 0
       save.flush()

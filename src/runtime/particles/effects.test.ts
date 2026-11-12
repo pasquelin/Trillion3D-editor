@@ -159,24 +159,6 @@ describe('the effects of a world', () => {
     expect(fake.added).toEqual([])
   })
 
-  it('spawns nothing while held, an effect started then too, and spawns again once let go', async () => {
-    const fake = fakeWorld()
-    const effects = createEffects({ world: fake.world, load: async () => SYSTEM, warn: () => {} })
-    effects.syncActors([{ actor: effectActor('A'), object: asObject(node(fake.scene)) }])
-    await settle()
-    effects.step(FRAME)
-    expect(fake.added.map(pool => pool.spawning)).toEqual([true])
-
-    effects.hold(true)
-    effects.spawn('B', asObject(node(fake.scene)), { autoActivate: true, autoDestroy: false })
-    await settle()
-    effects.step(FRAME)
-    expect(fake.added.map(pool => pool.spawning)).toEqual([false, false])
-
-    effects.hold(false)
-    expect(fake.added.map(pool => pool.spawning)).toEqual([true, true])
-  })
-
   it('stops an effect whose node left the scene', () => {
     const scene = node(null)
     const inside = node(scene)
