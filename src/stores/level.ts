@@ -54,12 +54,12 @@ let openings = 0
 export const SCENE_DOCUMENT = 'level'
 
 /** What a level document beside the scene is: a glTF model open as a scene, or a pawn. */
-type LevelPiece = 'model' | 'pawn'
+export type LevelPiece = 'model' | 'pawn'
 
 const PIECES: readonly LevelPiece[] = ['model', 'pawn']
 
 /** The document key of the `piece` whose file is `path`: its tab's id. */
-const pieceKey = (piece: LevelPiece, path: string): string => `${piece}:${path}`
+export const pieceKey = (piece: LevelPiece, path: string): string => `${piece}:${path}`
 
 /** The document key of the model `path` open as a scene: its tab's id. */
 export const modelDocumentKey = (path: string): string => pieceKey('model', path)

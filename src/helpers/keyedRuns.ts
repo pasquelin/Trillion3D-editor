@@ -5,6 +5,8 @@ type KeyedRuns = {
   hold: (keys: string | readonly string[]) => () => void
   /** `task` run with `keys` held until it ends. */
   during: <T>(keys: string | readonly string[], task: () => Promise<T>) => Promise<T>
+  /** How many tasks run with `during` on `key` have ended without failing: a count to compare. */
+  completed: (key: string) => number
 }
 
 /**
@@ -15,6 +17,7 @@ type KeyedRuns = {
  */
 export function keyedRuns(): KeyedRuns {
   const runs = new Map<string, number>()
+  const ends = new Map<string, number>()
   function hold(keys: string | readonly string[]): () => void {
     const held = typeof keys === 'string' ? [keys] : keys
     for (const key of held) runs.set(key, (runs.get(key) ?? 0) + 1)
@@ -28,11 +31,15 @@ export function keyedRuns(): KeyedRuns {
   }
   return {
     has: key => runs.has(key),
+    completed: key => ends.get(key) ?? 0,
     hold,
     async during(keys, task) {
       const release = hold(keys)
       try {
-        return await task()
+        const done = await task()
+        for (const key of typeof keys === 'string' ? [keys] : keys)
+          ends.set(key, (ends.get(key) ?? 0) + 1)
+        return done
       } finally {
         release()
       }

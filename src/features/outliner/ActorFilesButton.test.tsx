@@ -196,4 +196,21 @@ describe('the files each row is handed', () => {
 
     expect(files()).toBe(before)
   })
+
+  // Before the files are read the pawn is offered; once they could not be, nothing vouches for it.
+  it('offers a Player Start its pawn until the files could not be read, then not', async () => {
+    const files = memoryFileSystem({ [PAWN]: '{}' })
+    let broken = false
+    useProjectStore.setState({
+      fs: watchedFileSystem({
+        ...files,
+        list: dir => (broken ? Promise.reject(new Error('unreadable')) : files.list(dir)),
+      }),
+    })
+    broken = true
+    const { result } = renderHook(() => useActorFiles())
+    expect(result.current?.(start).map(file => file.path)).toEqual([PAWN])
+
+    await waitFor(() => expect(result.current?.(start)).toEqual([]))
+  })
 })

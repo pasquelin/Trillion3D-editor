@@ -33,7 +33,6 @@ export function writtenNodes(path: string, level: Level): void {
  */
 export const modelScenes = sceneDocument({
   kind: 'model',
-  keyOf: modelDocumentKey,
   read: async (path, owner) => {
     const nodes = new Map<string, number>()
     const actors = readModelScene(
