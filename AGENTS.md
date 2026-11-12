@@ -75,10 +75,11 @@ take a light tree, `.worktrees/lot-<name>` on a branch `lot-<name>` cut from `de
 moment the lot merges or stops. No tree for a test, a review or a reference. An agent codes and
 writes its tests, runs the type check and the test files it touched (`--maxWorkers=1`), and
 commits nothing: the lead reviews, runs the gate, commits and merges. Every launch names the
-model: `opus` for code and its reviews; `sonnet` for research, wording and mechanical work (a
-rebase, a fix already described); `haiku` for translations (`scripts/i18n/TRANSLATOR.md`) and
-small tasks that judge no code. Never the lead's top model (`fable`), so never a fork, which takes
-the lead's plan for its own: a reviewer is a fresh agent told to review only.
+model: `opus` for code and its reviews; `sonnet` for research, mechanical work (a rebase, a fix
+already described) and every word a person reads, wording and translations
+(`scripts/i18n/TRANSLATOR.md`); `haiku` only for small tasks that judge nothing (a list, a count,
+a sort). Never the lead's top model (`fable`), so never a fork, which takes the lead's plan for
+its own: a reviewer is a fresh agent told to review only.
 
 1. A lot that is clean (rule 7) is committed and merged onto local `develop` at once, its tree and
    branch removed. Nothing is pushed, opened as a pull request or released without the author's
@@ -154,7 +155,7 @@ store.
 - Code and comments in English, and what an agent reads over MCP (an action's or a schema field's
   description); every UI string through i18n, in the 15 languages
   (`src/i18n/<language>/<section>.json`, one root per section, `fr` the reference): a new key is
-  written in fr and en only, then `pnpm i18n:assemble`, a round translated by Haiku sub-agents
+  written in fr and en only, then `pnpm i18n:assemble`, a round translated by Sonnet sub-agents
   (`scripts/i18n/TRANSLATOR.md`), `pnpm i18n:apply` — the flow is in `docs/fr/architecture.md`
   (« Les langues »). The 13 others are built: edit them by hand only to correct a translation.
   The guards are `src/i18n/*.test.ts`, `src/known-keys.i18n.test.ts`,

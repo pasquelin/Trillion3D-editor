@@ -1,6 +1,6 @@
 /**
  * Builds a translation round: every line `assemble.ts` leaves in English, per language, cut into
- * parts a translator takes whole — one Haiku sub-agent per language and part, briefed by
+ * parts a translator takes whole — one Sonnet sub-agent per language and part, briefed by
  * `TRANSLATOR.md`. Assembles first, so the round starts from bundles up to date.
  *
  *   node scripts/i18n/round.ts [--force]
@@ -372,7 +372,7 @@ if (isMain(import.meta.url)) {
       console.table(summary)
       console.log(
         [
-          `Round written to ${shown(round)}/. One Haiku sub-agent per language and part, told:`,
+          `Round written to ${shown(round)}/. One Sonnet sub-agent per language and part, told:`,
           `  Read scripts/i18n/TRANSLATOR.md, then translate ${shown(round)}/parts/<lang>/<part>.json`,
           `  into ${shown(round)}/out/<lang>/<part>.json, until \`node scripts/i18n/check.ts <lang> <part>${at}\` says 0 problems.`,
           `Then: pnpm i18n:check all${at}, and pnpm i18n:apply${at}.`,
