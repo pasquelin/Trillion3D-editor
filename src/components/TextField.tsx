@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/helpers/cn'
 import { greyed } from './fieldDisabled'
@@ -30,6 +30,11 @@ export type TextFieldProps = GestureProps &
     autoFocus?: boolean
     /** Greyed, with no change taken; `hint` says what it waits on (`fieldDisabled`). */
     disabled?: boolean
+    /**
+     * Why what is typed is not taken as it stands — a JSON draft that does not parse —, said
+     * under the field (`FieldAlert`).
+     */
+    invalid?: string
   }
 
 /**
@@ -50,15 +55,19 @@ export function TextField({
   type = 'text',
   autoFocus,
   disabled,
+  invalid,
 }: TextFieldProps) {
   const { t } = useTranslation()
   const grey = greyed(!!disabled, hint)
+  const alertId = useId()
   return (
     // The explanation is worn by the ROW, so pointing at the name explains the field as well.
     <PropertyLine
       label={label}
       root="label"
       hint={hint}
+      alert={invalid}
+      alertId={alertId}
       actions={
         <>
           {actions}
@@ -76,6 +85,8 @@ export function TextField({
           if (!disabled) onChange(event.target.value)
         }}
         readOnly={disabled}
+        aria-invalid={invalid ? true : undefined}
+        aria-describedby={invalid ? alertId : undefined}
         {...grey}
         // One entry per session at the field, not one per keystroke.
         onFocus={() => {
@@ -85,7 +96,7 @@ export function TextField({
         onBlur={() => {
           onGestureEnd?.()
         }}
-        className={cn('flex-1', grey.className)}
+        className={cn('flex-1', invalid && 'border-error', grey.className)}
       />
     </PropertyLine>
   )

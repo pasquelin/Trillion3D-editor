@@ -195,7 +195,9 @@ async function settle(
   }
   inFlight.push(asked)
   try {
-    const data = await inEditGesture(gesture, () => runAs(asked, def, parsed.data, source))
+    const data = await inEditGesture(gesture, () =>
+      asRunning(running ?? asked, () => def.run(parsed.data, source)),
+    )
     // `null` is an answer (no price, nothing armed); only an action returning nothing is done.
     return { ok: true, data: data === undefined ? { done: true } : data }
   } catch (error) {
@@ -227,19 +229,27 @@ const inFlight: RunningAction[] = []
 export const actionInProgress = (): RunningAction | null =>
   running ?? inFlight.findLast(one => one.risk === 'edit') ?? null
 
-function runAs(
-  asked: RunningAction,
-  def: ActionDef,
-  input: unknown,
-  source: ActionSource,
-): unknown {
+/** Runs `run` as `action` asked it: what `actionInProgress` says meanwhile. */
+function asRunning<T>(action: RunningAction | null, run: () => T): T {
   const outer = running
-  running = outer ?? asked
+  running = action
   try {
-    return def.run(input, source)
+    return run()
   } finally {
     running = outer
   }
+}
+
+/**
+ * What an action that awaits before it writes takes first, before its first await: the gesture its
+ * edit carries and the action the Undo History names its step after, as they are now — after the
+ * await, another action may be running, or the call came through `runPart`. The edit given to the
+ * answer runs inside both again.
+ */
+export function editContext(): <T>(edit: () => T) => T {
+  const gesture = currentEditGesture()
+  const asked = actionInProgress()
+  return edit => inEditGesture(gesture, () => asRunning(asked, edit))
 }
 
 /**

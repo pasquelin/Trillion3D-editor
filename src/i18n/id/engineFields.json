@@ -194,7 +194,7 @@
         "worldStreamingSortByExtent": "Memuat lebih dulu sel yang paling lebar, diukur dari setengah sisinya; nonaktif, sel diurutkan menurut tingkatnya pada kisi. Aktif secara default.",
         "worldStreamingSortByPriority": "Prioritas kisi sebuah sel (kisi utama, atau 100 ditambah tingkatnya untuk kisi HLOD) mendahului jaraknya dalam pengurutan; jika nonaktif, prioritas itu berada setelah jarak. Aktif secara default.",
         "worldStreamingUseGridRange": "Lingkaran pemuatan tampilan memakai jangkauan pemuatan masing-masing kisi, dikali skala jangkauan; nonaktif, ia memakai jari-jari yang sama untuk semua kisi. Aktif secara default.",
-        "worldStreamingCameraSource": "Kamera berfungsi sebagai sumber streaming, seperti pengontrol pemain secara default di editor referensi: saat aktif, sel dalam jangkauan setiap kisi di sekitar tampilan dimuat; saat nonaktif, sel dan potongan Terrain hanya dimuat di sekitar aktor yang membawa sumber streaming, dan tidak ada yang dimuat selama tidak ada aktor seperti itu. Aktif secara default.",
+        "worldStreamingCameraSource": "Kamera berfungsi sebagai sumber streaming, seperti pengontrol pemain secara default di editor referensi: saat aktif, sel dalam jangkauan setiap kisi di sekitar tampilan dimuat; saat nonaktif, sel hanya dimuat di sekitar aktor yang membawa sumber streaming, dan tidak ada yang dimuat selama tidak ada aktor seperti itu. Aktif secara default.",
         "worldStreamingRangeScale": "Faktor yang dikalikan ke jangkauan pemuatan setiap kisi saat lingkaran pemuatan tampilan memakainya; tidak berpengaruh jika lingkaran itu tidak memakai jangkauan apa pun. 1 secara default.",
         "worldStreamingRadius": "Jari-jari, dalam meter, lingkaran pemuatan tampilan untuk semua kisi, dipakai saat tampilan tidak memakai jangkauan kisi mana pun. Semakin besar, semakin banyak sel yang dimuat di sekitar kamera. 100 m secara default.",
         "worldStreamingSector": "Hanya memuat sel dalam satu sektor lingkaran pemuatan di sekitar arah pandang, bukan di seluruh lingkaran. Nonaktif secara default.",
@@ -2430,6 +2430,13 @@
         "brakeGrip": "Cengkeraman tempat rem mengunci roda: 1 di aspal kering. Rem tangan menahan roda belakang dua kali lebih kuat.",
         "maxLean": "Kemiringan terbesar sepeda motor di tikungan, dalam derajat.",
         "trackTurn": "Saat berbelok sambil berjalan, kecepatan rantai dalam dibandingkan rantai luar; saat diam, kendaraan berputar di tempat."
+      },
+      "streamingSource": {
+        "priority": "Dari 0, tertinggi, sampai 255, terendah: sel yang diminta beberapa sumber dimuat menurut prioritas tertinggi dari mereka, sebelum tingkatnya dan jaraknya. 128 secara bawaan.",
+        "targetState": "Apa yang diminta sumber dari sel yang dijangkaunya: “Diaktifkan” memuatnya dan menggambarnya, “Hanya dimuat” menyimpannya di memori, siap ditampilkan, tanpa menggambarnya. “Diaktifkan” secara bawaan.",
+        "targetBehavior": "Cara membaca daftar kisi target: “Hanya ini” memuat kisi yang disebutkannya, semua kisi jika kosong; “Semua kecuali ini” memuat semua kisi lainnya. “Hanya ini” secara bawaan.",
+        "targetGrids": "Nama kisi adegan yang sudah dibangun yang dimuat atau dibiarkan oleh sumber, tanpa membedakan huruf besar: kisi utama bernama MainPartition, atau MainGrid pada skema kisi spasial, jika tidak ada pengaturan yang menamainya. Kosong secara bawaan: semua kisi.",
+        "shapes": "Area di sekitar aktor tempat sumber memuat, masing-masing berupa bola atau sektor yang diposisikan relatif terhadapnya (jangkauan tiap kisi atau radius sendiri, skala, pusat, sumbu, sudut). Kosong secara bawaan: satu bola sebesar jarak muat tiap kisi."
       }
     },
     "compiler": {
@@ -5024,6 +5031,13 @@
           "brakeGrip": "Cengkeraman rem",
           "maxLean": "Kemiringan maks (°)",
           "trackTurn": "Rasio belok rantai"
+        },
+        "streamingSource": {
+          "priority": "Prioritas",
+          "targetState": "Status target",
+          "targetBehavior": "Daftar kisi dibaca sebagai",
+          "targetGrids": "Kisi target",
+          "shapes": "Bentuk"
         }
       },
       "compiler": {
@@ -5355,6 +5369,16 @@
             "physicsBody": "Badan fisika",
             "vehicle": "Kendaraan",
             "destructible": "Dapat dihancurkan"
+          }
+        },
+        "streamingSource": {
+          "targetState": {
+            "activated": "Diaktifkan",
+            "loaded": "Hanya dimuat"
+          },
+          "targetBehavior": {
+            "include": "Hanya ini",
+            "exclude": "Semua kecuali ini"
           }
         }
       },

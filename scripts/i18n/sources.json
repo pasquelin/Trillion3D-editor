@@ -1177,7 +1177,8 @@
    "rejected": "dc98a0",
    "storage": "955ded",
    "unexpected": "59291a",
-   "invalidValue": "77cf3f"
+   "invalidValue": "77cf3f",
+   "notJson": "13acae"
   },
   "a11y": {
    "namedValue": "d0ef87"
@@ -2204,6 +2205,7 @@
      "animated": "d1905c",
      "scripted": "544fc1",
      "moving": "83ee65",
+     "source": "69f141",
      "graphMaterial": "23c48b"
     }
    },
@@ -5535,7 +5537,7 @@
      "worldStreamingSortByExtent": "f0c0d1",
      "worldStreamingSortByPriority": "518c61",
      "worldStreamingUseGridRange": "ea16cb",
-     "worldStreamingCameraSource": "fff760",
+     "worldStreamingCameraSource": "aba342",
      "worldStreamingRangeScale": "da1903",
      "worldStreamingRadius": "bcc09b",
      "worldStreamingSector": "081db4",
@@ -7771,6 +7773,13 @@
      "brakeGrip": "19c8ac",
      "maxLean": "158a2d",
      "trackTurn": "0605c7"
+    },
+    "streamingSource": {
+     "priority": "7d0553",
+     "targetState": "bf2b48",
+     "targetBehavior": "8e7171",
+     "targetGrids": "8a7878",
+     "shapes": "bb16fd"
     }
    },
    "compiler": {
@@ -10365,6 +10374,13 @@
       "brakeGrip": "335c4e",
       "maxLean": "a23a46",
       "trackTurn": "d88dfe"
+     },
+     "streamingSource": {
+      "priority": "776ec9",
+      "targetState": "3c2177",
+      "targetBehavior": "b8481c",
+      "targetGrids": "4db119",
+      "shapes": "5377b6"
      }
     },
     "compiler": {
@@ -10696,6 +10712,16 @@
        "physicsBody": "5798ff",
        "vehicle": "0b0df0",
        "destructible": "23f41c"
+      }
+     },
+     "streamingSource": {
+      "targetState": {
+       "activated": "15f10f",
+       "loaded": "6fd8e1"
+      },
+      "targetBehavior": {
+       "include": "642bd3",
+       "exclude": "eb10c3"
       }
      }
     },
@@ -16352,6 +16378,10 @@
     "oscillator": {
      "title": "c8086a",
      "description": "292dfd"
+    },
+    "streamingSource": {
+     "title": "f62c6d",
+     "description": "59237d"
     }
    },
    "fields": {

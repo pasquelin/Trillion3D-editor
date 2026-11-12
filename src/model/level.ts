@@ -220,7 +220,7 @@ export const JsonValue: z.ZodType<JsonValue> = z.lazy(() =>
   ]),
 )
 
-export const ComponentType = z.enum(['script', 'rotator', 'oscillator'])
+export const ComponentType = z.enum(['script', 'rotator', 'oscillator', 'streamingSource'])
 export const COMPONENTS = ComponentType.options
 export type ComponentType = z.infer<typeof ComponentType>
 

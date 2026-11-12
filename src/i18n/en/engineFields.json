@@ -194,7 +194,7 @@
         "worldStreamingSortByExtent": "Whether the wider cells load first by their half side; false, by their level on their grid.",
         "worldStreamingSortByPriority": "Whether a cell’s grid priority (the main grid’s, an HLOD grid’s 100 plus its level) ranks it before its distance; false, after.",
         "worldStreamingUseGridRange": "Whether the view’s streaming circle takes each grid’s own loading range, times worldStreamingRangeScale; false, worldStreamingRadius for every grid.",
-        "worldStreamingCameraSource": "The camera is a streaming source, as the player controller is by default in the reference editor: on, the cells within each grid’s range of the view load; off, cells and terrain pieces load only around the actors that carry a streaming source, and nothing loads while there is none. On by default.",
+        "worldStreamingCameraSource": "The camera is a streaming source, as the player controller is by default in the reference editor: on, the cells within each grid’s range of the view load; off, cells load only around the actors that carry a streaming source, and nothing loads while there is none. On by default.",
         "worldStreamingRangeScale": "Scale of each grid’s loading range the view’s streaming circle takes, while it takes the grids' ranges.",
         "worldStreamingRadius": "Radius in metres of the view’s streaming circle for every grid, while it takes no grid’s range.",
         "worldStreamingSector": "Whether only a sector of the view’s streaming circle around its heading streams cells.",
@@ -2430,6 +2430,13 @@
         "brakeGrip": "The grip at which the brakes lock the wheels: 1 on dry asphalt. The handbrake holds the rear wheels twice as hard.",
         "maxLean": "The motorcycle’s greatest lean in a turn, in degrees.",
         "trackTurn": "While turning on the move, the inner track’s speed over the outer’s; at a standstill the vehicle pivots on the spot."
+      },
+      "streamingSource": {
+        "priority": "From 0, the highest, to 255, the lowest: a cell several sources ask for loads by the highest of their priorities, before its level and its distance. 128 by default.",
+        "targetState": "What the source asks of the cells it reaches: Activated loads and draws them, Loaded only keeps them in memory, ready to show, without drawing them. Activated by default.",
+        "targetBehavior": "How the target grid list reads: Only these loads the grids it names, every grid when it is empty; All but these loads every other grid. Only these by default.",
+        "targetGrids": "The names of the built scene’s grids the source loads or leaves, case aside: the main grid is MainPartition, or MainGrid under the spatial grid scheme, when no setting names it. Empty by default: every grid.",
+        "shapes": "The areas around the actor where the source loads, each a sphere or a sector placed relative to it (each grid’s range or a radius of its own, a scale, a centre, an axis, an angle). Empty by default: one sphere of each grid’s loading distance."
       }
     },
     "compiler": {
@@ -5024,6 +5031,13 @@
           "brakeGrip": "Brake grip",
           "maxLean": "Max lean (°)",
           "trackTurn": "Track turn ratio"
+        },
+        "streamingSource": {
+          "priority": "Priority",
+          "targetState": "Target state",
+          "targetBehavior": "Grid list reads as",
+          "targetGrids": "Target grids",
+          "shapes": "Shapes"
         }
       },
       "compiler": {
@@ -5355,6 +5369,16 @@
             "physicsBody": "PhysicsBody",
             "vehicle": "Vehicle",
             "destructible": "Destructible"
+          }
+        },
+        "streamingSource": {
+          "targetState": {
+            "activated": "Activated",
+            "loaded": "Loaded only"
+          },
+          "targetBehavior": {
+            "include": "Only these",
+            "exclude": "All but these"
           }
         }
       },

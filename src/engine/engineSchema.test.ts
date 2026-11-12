@@ -1,9 +1,12 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { isRecord } from '@shared/guards'
 import schemaText from '../../public/engine/schema.json?raw'
 import wordsText from '../../public/engine/schema-descriptions.json?raw'
 import {
+  checkValue,
+  EngineObjectClass,
   engineSchema,
+  type FieldSchema,
   loadEngineDescriptions,
   loadEngineSchema,
   onEngineSchema,
@@ -34,6 +37,8 @@ describe('the fields’ sentences, apart from the schema', () => {
       families: [{ name: 'bloom', member: 'bloom', group: null, fields: { bloomCross: {} } }],
       world: {},
       compiler: { properties: {} },
+      // Every class: a schema that lacks one is refused as written before it.
+      objects: Object.fromEntries(EngineObjectClass.options.map(name => [name, {}])),
       descriptions: 'schema-descriptions.json?v=1',
     }
     const served: Record<string, unknown> = {
@@ -53,5 +58,52 @@ describe('the fields’ sentences, apart from the schema', () => {
     expect(heard).toHaveBeenCalledTimes(2)
     stop()
     vi.unstubAllGlobals()
+  })
+})
+
+describe('a value checked against its field', () => {
+  const shape: FieldSchema = {
+    type: 'object',
+    properties: { radius: { type: 'number', minimum: 0 }, axis: { type: 'array' } },
+  }
+  const shapes: FieldSchema = { type: 'array', items: shape, maxItems: 2 }
+
+  it('takes a null as the default of a setting or of a field of a record', () => {
+    expect(checkValue(shapes, null)).toBeNull()
+    expect(checkValue(shape, { radius: null })).toBeNull()
+  })
+
+  it('reads a list item by item, a null in it at any depth refused', () => {
+    expect(checkValue(shapes, [{ radius: 5 }])).toBeNull()
+    expect(checkValue(shapes, 'round')).toBe('must be a list')
+    expect(checkValue(shapes, [{}, {}, {}])).toBe('must hold at most 2 items')
+    expect(checkValue(shapes, [null])).toBe('item 0 must not be null')
+    expect(checkValue(shapes, [{ radius: null }])).toBe('item 0 radius must not be null')
+    expect(checkValue(shapes, [{ radius: -1 }])).toBe('item 0 radius must be at least 0')
+  })
+
+  it('refuses a field a record does not name, where it names its fields', () => {
+    expect(checkValue(shapes, [{ radus: 5 }])).toBe(
+      'item 0 radus is not one of its fields: radius, axis',
+    )
+    expect(checkValue({ type: 'object' }, { anything: 1 })).toBeNull()
+    expect(checkValue(shape, [1])).toBe('must be a record')
+  })
+})
+
+describe('the schema a check cannot wait for', () => {
+  it('is refused while on its way, then with why it could not be read', async () => {
+    vi.resetModules()
+    const fresh = await import('./engineSchema')
+    vi.stubGlobal('fetch', async () => new Response('', { status: 404 }))
+    onTestFinished(() => {
+      vi.unstubAllGlobals()
+    })
+    expect(() => fresh.requireEngineSchema()).toThrow('still loading')
+    await vi.waitFor(() =>
+      expect(() => fresh.requireEngineSchema()).toThrow(
+        'could not be read: The engine schema is missing',
+      ),
+    )
   })
 })

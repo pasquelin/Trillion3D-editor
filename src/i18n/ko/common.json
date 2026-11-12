@@ -77,7 +77,8 @@
     "rejected": "생성에 실패했습니다.",
     "storage": "결과를 디스크에 저장하지 못했습니다.",
     "unexpected": "예기치 않은 오류가 발생했습니다.",
-    "invalidValue": "값이 올바르지 않습니다."
+    "invalidValue": "값이 올바르지 않습니다.",
+    "notJson": "이 텍스트는 JSON이 아니므로 적용되지 않습니다. 각 텍스트를 곧은 큰따옴표로 감싸세요."
   },
   "a11y": {
     "namedValue": "{{value}} — {{name}}"

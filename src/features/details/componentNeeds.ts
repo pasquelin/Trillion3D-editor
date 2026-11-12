@@ -21,6 +21,14 @@ export function componentWaitsOn(component: Component, key: string): ComponentWa
     oscillatorOf(component).offset.every(axis => axis === 0)
   )
     return needChange('game.fields.offset')
+  // `sourceSet.ts` (engine): with no grid listed, include and exclude both stream every grid.
+  const grids = component.props.targetGrids
+  if (
+    component.type === 'streamingSource' &&
+    key === 'targetBehavior' &&
+    !(Array.isArray(grids) && grids.length > 0)
+  )
+    return { turn: 'change', names: [{ field: 'targetGrids', scope: 'objects.streamingSource' }] }
   // `attachScripts` (`sessionScripts.ts`) runs nothing for a component that names no file.
   const source = component.props[SCRIPT_SOURCE]
   if (

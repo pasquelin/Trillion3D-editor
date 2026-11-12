@@ -49,6 +49,10 @@
       "oscillator": {
         "title": "Bolak-balik",
         "description": "Mengayunkan aktor ke kedua sisi tempatnya, tanpa henti, selama game berjalan — platform, piston, pintu."
+      },
+      "streamingSource": {
+        "title": "Sumber pemuatan",
+        "description": "Memuat sel adegan yang dibangun sebagai dunia di sekitar aktor selama permainan, serta di sekitar kamera: pemain yang terlihat dari jauh, kendaraan, tempat yang akan segera dicapai permainan."
       }
     },
     "fields": {

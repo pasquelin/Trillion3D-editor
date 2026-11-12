@@ -49,6 +49,10 @@
       "oscillator": {
         "title": "Vaivém",
         "description": "Balança o ator de um lado e do outro do seu lugar, sem fim, enquanto o jogo roda: uma plataforma, um pistão, uma porta."
+      },
+      "streamingSource": {
+        "title": "Fonte de carregamento",
+        "description": "Carrega durante a partida, ao redor do ator, as células de uma cena construída como mundo, além de ao redor da câmera: um jogador visto de longe, um veículo, um lugar que o jogo está prestes a alcançar."
       }
     },
     "fields": {
