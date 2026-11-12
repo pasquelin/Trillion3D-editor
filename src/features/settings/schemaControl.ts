@@ -39,10 +39,15 @@ export type ControlRules = {
   colourAsList: boolean
 }
 
+/** Whether a field draws as a section of its own fields: the one rule, for the form and its rows. */
+export const isSection = (
+  schema: FieldSchema,
+): schema is FieldSchema & { properties: Record<string, FieldSchema> } =>
+  schema.type === 'object' && schema.properties !== undefined
+
 /** The control for a field of `schema` (`simpleOf` it first) holding `value`, else its default. */
 export function controlOf(schema: FieldSchema, value: unknown, rules: ControlRules): FieldControl {
-  if (schema.type === 'object' && schema.properties)
-    return { kind: 'section', fields: schema.properties }
+  if (isSection(schema)) return { kind: 'section', fields: schema.properties }
   if (schema.enum) return { kind: 'choice', options: schema.enum }
   if (schema.type === 'boolean') return { kind: 'toggle' }
   if (schema.type === 'number' || schema.type === 'integer')

@@ -399,6 +399,7 @@
         "colorImage": "画像がないと効果がありません。先に「ベースカラー」で画像を選んでください。",
         "hiddenActor": "オブジェクトが表示されている間は効果がありません。先に非表示にするか、グループの下に入れてください。",
         "lightFunction": "先に、すぐ上の「投影画像」を選んでください。",
+        "iesProfile": "Choose an “IES profile” for this lamp first: with no file there is no brightness to read. This row waits on the file named, not on its being read: an unreadable file leaves it with no effect.",
         "emissiveColor": "黒では何も放射されません。先に「放射」で別の色を選んでください。",
         "emissiveStrengthFirst": "先に「放射の強度」を 0 より上に上げてください。",
         "subsurfaceColor": "黒では何も通しません。先に別の「内部の色」を選んでください。",

@@ -301,29 +301,81 @@ function fieldsProblem(
 }
 
 /**
- * Whether `value` is one the field takes; the reason in English when it is not. A null is the
- * field's default, taken back — but not in a list (`inList`), where there is none to go back to.
+ * Why a value is not one a field takes: a `code` and its `bound` (the choices, the number it fell
+ * short of) for a screen to say in the reader's words, and the reason in English (`text`) for an
+ * agent, and for what only a sentence can say (a list, a record: code `other`).
  */
-export function checkValue(schema: FieldSchema, value: unknown, inList = false): string | null {
-  if (value === null) return inList ? 'must not be null' : null
-  if (schema.enum)
-    return schema.enum.includes(value) ? null : `must be one of ${schema.enum.join(', ')}`
-  if (schema.type === 'boolean') return typeof value === 'boolean' ? null : 'must be true or false'
+export type Refusal = {
+  code: 'choice' | 'boolean' | 'number' | 'whole' | 'min' | 'above' | 'max' | 'text' | 'other'
+  bound?: string | number
+  text: string
+}
+
+const REFUSAL_KEYS: Record<Exclude<Refusal['code'], 'other'>, string> = {
+  choice: 'settings.refusal.choice',
+  boolean: 'settings.refusal.boolean',
+  number: 'settings.refusal.number',
+  whole: 'settings.refusal.whole',
+  min: 'settings.refusal.min',
+  above: 'settings.refusal.above',
+  max: 'settings.refusal.max',
+  text: 'settings.refusal.text',
+}
+
+/** A refusal in the reader's words; the engine's own sentence where only a sentence can say it. */
+export function refusalSentence(
+  { code, bound, text }: Refusal,
+  t: (key: string, values: { bound?: string | number }) => string,
+): string {
+  return code === 'other' ? text : t(REFUSAL_KEYS[code], { bound })
+}
+
+/**
+ * Whether `value` is one the field takes; the refusal when it is not. A null is the field's
+ * default, taken back — but not in a list (`inList`), where there is none to go back to.
+ */
+export function valueRefusal(schema: FieldSchema, value: unknown, inList = false): Refusal | null {
+  const other = (text: string): Refusal => ({ code: 'other', text })
+  if (value === null) return inList ? other('must not be null') : null
+  if (schema.enum) {
+    const choices = schema.enum.join(', ')
+    return schema.enum.includes(value)
+      ? null
+      : { code: 'choice', bound: choices, text: `must be one of ${choices}` }
+  }
+  if (schema.type === 'boolean')
+    return typeof value === 'boolean' ? null : { code: 'boolean', text: 'must be true or false' }
   if (schema.type === 'number' || schema.type === 'integer') {
-    if (typeof value !== 'number' || !Number.isFinite(value)) return 'must be a number'
-    if (schema.type === 'integer' && !Number.isInteger(value)) return 'must be a whole number'
+    if (typeof value !== 'number' || !Number.isFinite(value))
+      return { code: 'number', text: 'must be a number' }
+    if (schema.type === 'integer' && !Number.isInteger(value))
+      return { code: 'whole', text: 'must be a whole number' }
     if (schema.minimum !== undefined && value < schema.minimum)
-      return `must be at least ${schema.minimum}`
+      return { code: 'min', bound: schema.minimum, text: `must be at least ${schema.minimum}` }
     if (schema.exclusiveMinimum !== undefined && value <= schema.exclusiveMinimum)
-      return `must be above ${schema.exclusiveMinimum}`
+      return {
+        code: 'above',
+        bound: schema.exclusiveMinimum,
+        text: `must be above ${schema.exclusiveMinimum}`,
+      }
     if (schema.maximum !== undefined && value > schema.maximum)
-      return `must be at most ${schema.maximum}`
+      return { code: 'max', bound: schema.maximum, text: `must be at most ${schema.maximum}` }
     return null
   }
-  if (schema.type === 'string') return typeof value === 'string' ? null : 'must be text'
-  if (schema.type === 'array') return listProblem(schema, value)
-  if (schema.type === 'object' || schema.properties) return recordProblem(schema, value, inList)
-  return null
+  if (schema.type === 'string')
+    return typeof value === 'string' ? null : { code: 'text', text: 'must be text' }
+  const sentence =
+    schema.type === 'array'
+      ? listProblem(schema, value)
+      : schema.type === 'object' || schema.properties
+        ? recordProblem(schema, value, inList)
+        : null
+  return sentence === null ? null : other(sentence)
+}
+
+/** The reason in English `valueRefusal` gives, for an agent; null when the value is taken. */
+export function checkValue(schema: FieldSchema, value: unknown, inList = false): string | null {
+  return valueRefusal(schema, value, inList)?.text ?? null
 }
 
 /** Why a list is not one `schema` takes: its length, or an item of it. */

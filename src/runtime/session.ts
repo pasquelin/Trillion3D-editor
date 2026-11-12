@@ -11,6 +11,7 @@ import { createRagdolls } from './ragdolls'
 import { createGameEffects } from './particles/gameEffects'
 import { createSessionSounds } from './audio/sessionSounds'
 import { actorIdOf, buildActor, loadModel, type AssetSource } from './build'
+import { dropLights, releaseObject } from './lightFiles'
 import { createPlayerRig } from './character'
 import { createIntents } from './intents'
 import { makeJoints } from './joints'
@@ -70,6 +71,8 @@ export type SessionHost = {
   /** The game's pause (`game.paused`), which the game holds over every run. */
   paused(): boolean
   pause(paused: boolean): void
+  /** Whether the game still wants this run: false once it was disposed while the run was made. */
+  wanted(): boolean
 }
 
 export type Session = {
@@ -87,7 +90,7 @@ const SPAWNED_MASS = 1
 const vec3 = (object: Object3D): Vec3 => [object.position.x, object.position.y, object.position.z]
 
 /** `level` as `playedLevel` settled it: the game mode its project gives it is in it already. */
-export async function startSession(host: SessionHost, level: PlayedLevel): Promise<Session> {
+export async function startSession(host: SessionHost, level: PlayedLevel): Promise<Session | null> {
   const { engine, world, log } = host
   const { scene } = world
   const root = engine.object.group()
@@ -102,8 +105,21 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
   for (const reason of post.apply(level.settings.post))
     log('warning', `Level post setting refused: ${reason}`)
   world.physics.gravity = { x: 0, y: -level.settings.gravity, z: 0 }
-  const sync = createLevelSync(engine, scene, root, host.assets, { editor: false })
+  const sync = createLevelSync(engine, scene, root, host.assets, { editor: false, world })
   sync.sync(level)
+  // The level's lights are handed over with their files on: play starts once they are read —
+  // not once every model has streamed.
+  await sync.lightsReady()
+  // The game was disposed while the files were read: what was made goes, and nothing more is built
+  // on a world that is going.
+  if (!host.wanted()) {
+    sync.stop()
+    sync.clear()
+    levelSky.dispose()
+    post.undo()
+    root.destroy()
+    return null
+  }
   // The terrains and scatters, walked on: each terrain's components height fields once it is made.
   const terrainFiles = terrainFilesOf(host.assets)
   const landscape = createWorldLayersSync(root, {
@@ -219,7 +235,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     vehicles.remove(core.id)
     streaming?.remove(core)
     for (const child of cores.values()) if (child.actor.parentId === core.id) destroy(child)
-    core.object.removeFromParent()
+    releaseObject(core.object, world)
   }
 
   const spawn = (shape: Parameters<Game['spawn']>[0], options: SpawnOptions): ActorHandle => {
@@ -248,7 +264,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       mass: options.mass !== undefined && options.mass > 0 ? options.mass : SPAWNED_MASS,
       tags: options.tags ?? [],
     }
-    const object = buildActor(engine, actor, host.assets, { editor: false })
+    const object = buildActor(engine, actor, host.assets, { editor: false, world })
     scene.add(object)
     makeBody(scene, object, actor)
     owned.push(object)
@@ -343,7 +359,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       ),
     // A spawnable is drawn and animated; scripts and physics know the scene's actors only.
     spawn: actor => {
-      const object = buildActor(engine, actor, host.assets, { editor: false })
+      const object = buildActor(engine, actor, host.assets, { editor: false, world })
       scene.add(object)
       void loadModel(scene, object, host.assets)
       // A spawned model plays its own animation and the sequence's track, as a placed one does.
@@ -357,7 +373,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         animate: input => animators.sequence(actor.id, input),
         remove: () => {
           for (const drop of drops) drop()
-          object.removeFromParent()
+          releaseObject(object, world)
         },
       }
     },
@@ -450,6 +466,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       left = false
     },
     dispose() {
+      // Models still streaming must not land in a level that is going (a restart).
+      sync.stop()
       host.gui.end()
       cinematics?.dispose()
       scripts?.stop()
@@ -467,7 +485,12 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       stopFoliage()
       stopScatter()
       foliage.dispose()
-      for (const object of owned) object.destroy()
+      // The files are taken before `destroy()`, and freed after the world's next frame (it may go
+      // on drawing, on a restart): `disposeWorldLights` frees them at once if it is going.
+      for (const object of owned) {
+        dropLights(object, world)
+        object.destroy()
+      }
       // A game never edits a material file: nothing else would let this run's wearers go.
       releaseDetachedMaterials()
     },

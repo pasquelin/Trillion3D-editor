@@ -185,6 +185,17 @@
     "results": "Ergebnisse",
     "sections": "Abschnitte der Einstellungen",
     "sectionHint": "Zeigt die Einstellungen dieses Abschnitts",
+    "refusal": {
+      "choice": "must be one of {{bound}}",
+      "boolean": "must be true or false",
+      "number": "must be a number",
+      "whole": "must be a whole number",
+      "min": "must be at least {{bound}}",
+      "above": "must be above {{bound}}",
+      "max": "must be at most {{bound}}",
+      "text": "must be text"
+    },
+    "valueRefused": "“{{name}}” was not applied: {{reason}}",
     "modified": "Geändert, noch nicht angewendet",
     "sectionStagedHint": "Dieser Abschnitt hat Änderungen, die nicht angewendet wurden",
     "searchSectionHint": "Öffnet den ganzen Abschnitt statt nur des einen Treffers",

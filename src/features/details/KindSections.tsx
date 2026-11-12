@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { MODELS, PAWNS } from '@shared/domain/asset'
+import { MODELS, PAWNS, type AssetType } from '@shared/domain/asset'
 import { AssetField } from '@/components/AssetField/AssetField'
-import { COMPILED_MODELS } from '@/hooks/useProjectAssets'
+import { COMPILED_MODELS, type AssetListing } from '@/hooks/useProjectAssets'
 import { gameModeOf } from '@/model/gameMode'
 import { isPawnPath } from '@/model/pawn'
+import { isIesPath, takesIesProfile, takesSourceTexture } from '@/model/engineFields'
 import { useOpenGameMode } from '@/stores/project'
 import { useShallow } from 'zustand/react/shallow'
 import { DescriptorSection } from '@/components/DescriptorSection'
@@ -314,6 +315,10 @@ function CameraSection({ actor }: { actor: ActorOf<'camera'> }) {
   )
 }
 
+/** What the IES row lists: the project's IES files, which it files as `other`. */
+const IES_FILES: readonly AssetType[] = ['other']
+const IES_LISTING: AssetListing = { key: 'ies', keep: isIesPath }
+
 function LightSection({ actor }: { actor: ActorOf<'light'> }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
@@ -326,6 +331,26 @@ function LightSection({ actor }: { actor: ActorOf<'light'> }) {
       onChange={(name, value) => patch({ [name]: value })}
       onPatch={patch}
     >
+      {takesIesProfile(actor.light) && (
+        <AssetField
+          label={t('inspector.fields.iesProfile')}
+          hint={HINT_LEFT(t('inspector.fieldHints.iesProfile'))}
+          scId="light.iesProfile"
+          value={actor.iesProfile ?? null}
+          accepts={IES_FILES}
+          only={IES_LISTING}
+          onChange={path => patch({ iesProfile: path })}
+        />
+      )}
+      {takesSourceTexture(actor.light) && (
+        <PictureField
+          label={t('inspector.fields.sourceTexture')}
+          hint={t('inspector.fieldHints.sourceTexture')}
+          value={actor.sourceTexture ?? null}
+          scId="light.sourceTexture"
+          onChange={path => patch({ sourceTexture: path })}
+        />
+      )}
       <EngineFields actor={actor} place="light" />
       {actor.light !== 'ambient' && actor.light !== 'hemisphere' && (
         <LightingChannelsRow actor={actor} />

@@ -185,6 +185,17 @@
     "results": "Résultats",
     "sections": "Sections de réglages",
     "sectionHint": "Affiche les réglages de cette section",
+    "refusal": {
+      "choice": "doit être l’un de : {{bound}}",
+      "boolean": "doit être vrai ou faux",
+      "number": "doit être un nombre",
+      "whole": "doit être un nombre entier",
+      "min": "doit valoir au moins {{bound}}",
+      "above": "doit être supérieur à {{bound}}",
+      "max": "doit valoir au plus {{bound}}",
+      "text": "doit être du texte"
+    },
+    "valueRefused": "« {{name}} » n’est pas appliqué : {{reason}}",
     "modified": "Modifié, pas encore appliqué",
     "sectionStagedHint": "Cette section a des changements non appliqués",
     "searchSectionHint": "Ouvre la section entière, au lieu du seul résultat",

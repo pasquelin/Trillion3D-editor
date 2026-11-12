@@ -75,4 +75,16 @@ describe('drawnChange', () => {
     const longer = patchedActor(arm, { character: { armLength: 6 } })
     expect(drawnChange(arm, longer, false)).toEqual(NOTHING)
   })
+
+  it('rebuilds a lamp whose IES file or source picture changes, for the kinds that read it', () => {
+    const spot = createActor('light', { light: 'spot' })
+    const rect = createActor('light', { light: 'rectArea' })
+    const object = { ...NOTHING, object: true }
+    expect(change({ iesProfile: 'Lights/Downlight.ies' }, spot)).toEqual(object)
+    expect(change({ sourceTexture: 'Images/Window.png' }, rect)).toEqual(object)
+    // A file a kind never reads is never read: nothing to build again.
+    expect(change({ sourceTexture: 'Images/Window.png' }, spot)).toEqual(NOTHING)
+    expect(change({ iesProfile: 'Lights/Downlight.ies' }, rect)).toEqual(NOTHING)
+    expect(change({ intensity: 3 }, spot)).toEqual(NOTHING)
+  })
 })

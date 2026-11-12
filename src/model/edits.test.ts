@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { z } from 'zod'
 import {
   duplicateActors,
   groupActors,
@@ -11,7 +12,7 @@ import {
 } from './edits'
 import { createActor, emptyLevel, meshActor } from './factory'
 import { actorById, actorsById } from './hierarchy'
-import type { Actor, Level } from './level'
+import { Actor, LightActor, type Level } from './level'
 
 describe('patchedActor', () => {
   it('keeps the material defaults a partial material leaves out', () => {
@@ -26,6 +27,43 @@ describe('patchedActor', () => {
     })
     const next = patchedActor(crate, { engine: { physics: { friction: 0.2 } } })
     expect(next.engine).toEqual({ object: { castShadow: false }, physics: { friction: 0.2 } })
+  })
+
+  it('takes a light’s IES file or source image off with null, over MCP', () => {
+    const spot = patchedActor(createActor('light', { light: 'spot' }), { iesProfile: 'A.ies' })
+    expect(spot.kind === 'light' && spot.iesProfile).toBe('A.ies')
+    const bare = patchedActor(spot, { iesProfile: null })
+    expect(bare.kind === 'light' && bare.iesProfile).toBeUndefined()
+  })
+
+  it('says in its input schema that the two light files are text or null', () => {
+    const { properties } = z.toJSONSchema(LightActor, { io: 'input', unrepresentable: 'any' })
+    for (const name of ['iesProfile', 'sourceTexture'])
+      expect(properties?.[name]).toMatchObject({ type: ['string', 'null'] })
+  })
+
+  it('never keeps a null file: an added actor and an update both clear it', () => {
+    const added = patchedActor(createActor('light', { light: 'rectArea' }), {
+      sourceTexture: null,
+      iesProfile: null,
+    })
+    // Absent, not null and not undefined.
+    expect('sourceTexture' in added).toBe(false)
+    expect('iesProfile' in added).toBe(false)
+  })
+
+  it('drops a key that holds undefined, in every actor an Actor parse hands back', () => {
+    const spot = createActor('light', { light: 'spot' })
+    const parsed = Actor.parse({ ...spot, iesProfile: null })
+    expect('iesProfile' in parsed).toBe(false)
+  })
+
+  it('refuses an IES profile that is not an .ies file, and says so', () => {
+    const spot = createActor('light', { light: 'spot' })
+    expect(() => patchedActor(spot, { iesProfile: 'Audio/Steps.ogg' })).toThrow(/\.ies/)
+    expect(patchedActor(spot, { iesProfile: 'Lights/Down.IES' })).toMatchObject({
+      iesProfile: 'Lights/Down.IES',
+    })
   })
 
   it('refuses a change that leaves an invalid actor, naming the field', () => {
