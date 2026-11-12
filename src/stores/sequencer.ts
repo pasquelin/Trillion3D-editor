@@ -9,7 +9,7 @@ import { DEFAULT_VIEWPORT } from '@/engines/timeline/viewport'
  * the camera cuts. Not the document: none of it is saved, and ⌘Z never gives a scrub back — the
  * reason ADS keeps a scene's playhead out of the scene (`AnimationTimeline`).
  */
-export type SequencerView = {
+type SequencerView = {
   playhead: Us
   playing: boolean
   viewport: Viewport
@@ -25,6 +25,11 @@ export type SequencerView = {
   normalized: boolean
   /** Auto Key: an edit of a bound actor in the scene keys it at the head instead. */
   autoKey: boolean
+  /**
+   * The head the engine's sequence player last told, written with `playhead` in one patch: a
+   * playhead equal to it came from the engine, any other from a hand or an agent (a scrub).
+   */
+  engineHead: number | null
 }
 
 const NEW_VIEW: SequencerView = {
@@ -37,6 +42,7 @@ const NEW_VIEW: SequencerView = {
   curves: false,
   normalized: false,
   autoKey: false,
+  engineHead: null,
 }
 
 type SequencerState = {

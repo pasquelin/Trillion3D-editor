@@ -1,3 +1,4 @@
+import { lerp } from '@shared/numeric'
 import { ZERO } from '@/runtime/animation/quat'
 import { ownChannels } from './draft'
 import {
@@ -6,7 +7,6 @@ import {
   fading,
   film,
   lensFov,
-  lerp,
   lightShare,
   noise,
   shake,

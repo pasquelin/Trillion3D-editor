@@ -328,6 +328,7 @@
       "undo": "Sequenz rückgängig",
       "redo": "Sequenz wiederholen",
       "settings": "Sequenz einrichten",
+      "trackSettings": "Set what a track does at the end",
       "rangeToPlayhead": "Bereich auf Abspielkopf setzen",
       "bind": "Akteure zur Sequenz hinzufügen",
       "unbind": "Akteure aus der Sequenz entfernen",

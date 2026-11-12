@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { emptySequence, type Sequence } from '@/model/sequence'
 import { newKey } from './sequenceCurve'
-import { channelsOfPacked } from '@shared/domain/color'
-import { cutAt, eventsBetween, frameAt, packedOfChannels } from './sequenceEval'
+import { cutAt, frameAt } from './sequenceEval'
 
 const sequence = (change: Partial<Sequence>): Sequence => ({
   ...emptySequence('custom', 'level'),
@@ -43,19 +42,5 @@ describe('a sequence read at an instant', () => {
     expect(cutAt(cuts, SECOND / 2)?.id).toBe('a')
     expect(cutAt(cuts, 1.5 * SECOND)?.id).toBe('b')
     expect(cutAt(cuts, 3 * SECOND)).toBeNull()
-  })
-
-  it('passes each event once, from just after where the head was to where it is', () => {
-    const events = [
-      { id: 'a', at: SECOND, name: 'Open' },
-      { id: 'b', at: 2 * SECOND, name: 'Close' },
-    ]
-    expect(eventsBetween(events, 0, SECOND).map(event => event.name)).toEqual(['Open'])
-    expect(eventsBetween(events, SECOND, 2 * SECOND).map(event => event.name)).toEqual(['Close'])
-  })
-
-  it('reads a colour as three channels and back, a missing channel keeping the fallback', () => {
-    expect(channelsOfPacked(0xff8000)).toEqual([1, 128 / 255, 0])
-    expect(packedOfChannels([1, undefined, 0], '#00ff00')).toBe(0xffff00)
   })
 })

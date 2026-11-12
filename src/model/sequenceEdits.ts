@@ -1,16 +1,25 @@
 import { sameOrder } from '@shared/collections'
 import { frameDuration, type Us } from '@shared/domain/time'
-import { newKey, settledKeys } from '@/runtime/sequenceCurve'
+import {
+  defaultHandle,
+  keepsWeights,
+  movedChannel,
+  newKey,
+  settledChannel,
+} from '@/runtime/sequenceCurve'
 import type { Actor } from './level'
 import {
   emptyChannels,
+  isAutoMode,
   TRACK_FACTS,
   type CameraCut,
+  type HandleSide,
   type Interpolation,
   type Sequence,
   type SequenceAnimLane,
   type SequenceAnimSection,
   type SequenceAnimTrack,
+  type SequenceChannel,
   type SequenceAudio,
   type SequenceBinding,
   type SequenceEvent,
@@ -18,6 +27,9 @@ import {
   type SequenceSub,
   type SequenceTrack,
   type TangentMode,
+  type WeightMode,
+  type Completion,
+  type Extrapolation,
   type TrackProperty,
 } from './sequence'
 
@@ -34,7 +46,7 @@ import {
 export type KeyAt = { trackId: string; time: Us; channel?: number }
 
 /** An actor as a binding names it. */
-export type ActorRef = { id: string; name: string }
+type ActorRef = { id: string; name: string }
 
 const withBindings = (sequence: Sequence, bindings: SequenceBinding[]): Sequence => ({
   ...sequence,
@@ -59,6 +71,34 @@ function placedById<T extends { id: string }>(
 }
 
 const startOf = (clip: { start: Us }) => clip.start
+
+/**
+ * `block` put elsewhere (`before` is the block it replaces), its curves (`fields`) moved with it
+ * unless the edit changed the curve itself, which is then already where it should be. They move
+ * with the block's place on the clock: a move shifts them by the move of its start. Trimming the
+ * start edge moves the start and the offset together (the offset by the trim times the rate): the
+ * content stays where it is, and so do its curves. An edit of the rate or of the offset alone
+ * moves nothing.
+ */
+function withTravelled<
+  K extends string,
+  T extends { start: Us; offset: Us; playRate?: number } & Partial<Record<K, SequenceChannel>>,
+>(block: T, before: T | undefined, fields: readonly K[]): T {
+  if (!before) return block
+  const moved = block.start - before.start
+  const trimmed = block.offset - before.offset
+  const rate = block.playRate ?? 1
+  // A rounded offset is a microsecond off the trim it follows.
+  const trim = trimmed !== 0 && Math.abs(trimmed - moved * rate) <= 1
+  const by = trim ? 0 : moved
+  if (by === 0) return block
+  const travelled: Partial<Record<K, SequenceChannel>> = {}
+  for (const field of fields) {
+    const curve = block[field]
+    if (curve && curve === before[field]) travelled[field] = movedChannel(curve, by)
+  }
+  return { ...block, ...travelled }
+}
 
 /** A clip held to the clock: never before zero, never into its file before it begins, never empty. */
 function heldClip<T extends { start: Us; offset: Us; duration: Us }>(
@@ -237,7 +277,9 @@ export function putSection(
   laneId: string,
   section: SequenceAnimSection,
 ): Sequence {
-  const held = heldSection(sequence, section)
+  const before = sectionById(sequence, section.id)?.section
+  const placed = heldSection(sequence, section)
+  const held = withTravelled(placed, before, ['weight'])
   return mapAnimTrack(sequence, trackId, track => {
     if (!track.lanes.some(lane => lane.id === laneId))
       throw new Error(`No lane ${laneId} on animation track ${trackId}`)
@@ -312,9 +354,9 @@ const settled = (
   keysOf: (keys: readonly SequenceKey[], channel: number) => SequenceKey[],
 ): SequenceTrack => ({
   ...track,
-  channels: track.channels.map((channel, index) => ({
-    keys: settledKeys(keysOf(channel.keys, index)),
-  })),
+  channels: track.channels.map((channel, index) =>
+    settledChannel({ ...channel, keys: keysOf(channel.keys, index) }),
+  ),
 })
 
 /**
@@ -399,6 +441,14 @@ export type KeyChange = {
   arrive?: number
   leave?: number
   value?: number
+  /**
+   * Which tangents carry a handle of their own length. Turned on, a handle not yet given a length
+   * takes the engine's own — a third of its segment's length in seconds and values; `none` clears
+   * the mode and both lengths.
+   */
+  weightMode?: WeightMode
+  arriveWeight?: number
+  leaveWeight?: number
   /** Only that channel of the track (0 = x of a location, r of a colour); absent, all of them. */
   channel?: number
 }
@@ -411,21 +461,47 @@ export function editKeys(sequence: Sequence, refs: readonly KeyAt[], change: Key
     if (!times) return track
     const holds = TRACK_FACTS[track.property].holds === true
     return settled(track, (keys, index) =>
-      keys.map(key => {
+      keys.map((key, at) => {
         if (!picks(times, key, index) || (change.channel !== undefined && change.channel !== index))
           return key
         const slopes = change.arrive !== undefined || change.leave !== undefined
         const tangentMode =
-          change.tangentMode ?? (slopes && key.tangentMode === 'auto' ? 'user' : key.tangentMode)
+          change.tangentMode ?? (slopes && isAutoMode(key.tangentMode) ? 'user' : key.tangentMode)
         // A user key has ONE slope: whichever side is given sets both.
         const one = change.arrive ?? change.leave ?? key.leave
+        const arrive = tangentMode === 'user' ? one : (change.arrive ?? key.arrive)
+        const leave = tangentMode === 'user' ? one : (change.leave ?? key.leave)
+        const interpolation = holds ? 'constant' : (change.interpolation ?? key.interpolation)
+        // Weights are the engine's only on a key that keeps them: a linear key, or one whose
+        // slopes the engine works out, takes none, and is left as it is.
+        const counts = keepsWeights({ ...key, interpolation, tangentMode })
+        const weightMode = !counts
+          ? key.weightMode
+          : change.weightMode === 'none'
+            ? undefined
+            : (change.weightMode ?? key.weightMode)
+        /** A side's weight: asked, else held, else the default length across its segment. */
+        const weightOf = (side: HandleSide): number | undefined => {
+          const arrives = side === 'arrive'
+          const held = arrives ? key.arriveWeight : key.leaveWeight
+          if (!counts) return held
+          if (weightMode !== 'both' && weightMode !== side) return undefined
+          const asked = arrives ? change.arriveWeight : change.leaveWeight
+          if (asked !== undefined || held !== undefined) return asked ?? held
+          const [from, to] = arrives ? [keys[at - 1], key] : [key, keys[at + 1]]
+          return from && to ? defaultHandle(from, to, arrives ? arrive : leave) : undefined
+        }
         return {
           ...key,
           value: change.value ?? key.value,
-          interpolation: holds ? 'constant' : (change.interpolation ?? key.interpolation),
+          interpolation,
           tangentMode,
-          arrive: tangentMode === 'user' ? one : (change.arrive ?? key.arrive),
-          leave: tangentMode === 'user' ? one : (change.leave ?? key.leave),
+          arrive,
+          leave,
+          // Set back to none, a key holds no weights at all.
+          weightMode,
+          arriveWeight: weightOf('arrive'),
+          leaveWeight: weightOf('leave'),
         }
       }),
     )
@@ -494,10 +570,15 @@ export const removeCuts = (sequence: Sequence, cutIds: readonly string[]): Seque
   cuts: withoutIds(sequence.cuts, cutIds),
 })
 
-export const putEvent = (sequence: Sequence, event: SequenceEvent): Sequence => ({
-  ...sequence,
-  events: placedById(sequence.events, event, one => one.at),
-})
+export function putEvent(sequence: Sequence, event: SequenceEvent, moveEnd = true): Sequence {
+  const before = sequence.events.find(one => one.id === event.id)
+  // A repeater's end goes with its start — unless the edit set the end itself (`moveEnd` false).
+  const moved =
+    moveEnd && before?.until !== undefined && event.until === before.until
+      ? { ...event, until: before.until + (event.at - before.at) }
+      : event
+  return { ...sequence, events: placedById(sequence.events, moved, one => one.at) }
+}
 
 export const removeEvents = (sequence: Sequence, eventIds: readonly string[]): Sequence => ({
   ...sequence,
@@ -505,10 +586,12 @@ export const removeEvents = (sequence: Sequence, eventIds: readonly string[]): S
 })
 
 /** A sound put on the clock, or the one of that id replaced. */
-export const putAudio = (sequence: Sequence, sound: SequenceAudio): Sequence => ({
-  ...sequence,
-  audio: placedById(sequence.audio, heldClip(sequence, sound), startOf),
-})
+export function putAudio(sequence: Sequence, sound: SequenceAudio): Sequence {
+  const before = sequence.audio.find(one => one.id === sound.id)
+  const placed = heldClip(sequence, sound)
+  const held = withTravelled(placed, before, ['volumeCurve', 'pitch'])
+  return { ...sequence, audio: placedById(sequence.audio, held, startOf) }
+}
 
 export const removeAudio = (sequence: Sequence, audioIds: readonly string[]): Sequence => ({
   ...sequence,
@@ -549,4 +632,44 @@ export function possessActors(sequence: Sequence, actorIds: readonly string[]): 
       return possessed
     }),
   }
+}
+
+type TrackSettings = {
+  completion?: Completion
+  /** What its channels give before their first key and after their last. */
+  preInfinity?: Extrapolation
+  postInfinity?: Extrapolation
+}
+
+/**
+ * A track's completion, and the extrapolations of every channel of a property track. A
+ * Skeletal Animation track has a completion only: its blocks are not curves.
+ */
+export function setTrackSettings(
+  sequence: Sequence,
+  trackId: string,
+  change: TrackSettings,
+): Sequence {
+  const { completion, preInfinity, postInfinity } = change
+  const kept = completion ? { completion } : {}
+  if (animTrackById(sequence, trackId)) {
+    if (preInfinity !== undefined || postInfinity !== undefined)
+      throw new Error('A Skeletal Animation track has no curves to extrapolate')
+    return mapAnimTrack(sequence, trackId, track => ({ ...track, ...kept }))
+  }
+  if (!sequence.bindings.some(binding => binding.tracks.some(one => one.id === trackId)))
+    throw new Error(`No track ${trackId} in this sequence`)
+  return mapTracks(sequence, track =>
+    track.id !== trackId
+      ? track
+      : {
+          ...track,
+          ...kept,
+          channels: track.channels.map(channel => ({
+            ...channel,
+            ...(preInfinity ? { preInfinity } : {}),
+            ...(postInfinity ? { postInfinity } : {}),
+          })),
+        },
+  )
 }
