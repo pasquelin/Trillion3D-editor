@@ -77,7 +77,7 @@ async function make(file: MaterialFile): Promise<Kept> {
 function builtOf(file: MaterialFile): Promise<Kept> {
   const last = kept
   kept = (async () => {
-    const one = await orElse<Kept | undefined>(last ?? undefined, undefined)
+    const one = await orElse(last, undefined)
     if (one?.file === file) return one
     if (one) retire(one)
     return make(file)

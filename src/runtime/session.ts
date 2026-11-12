@@ -474,8 +474,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       left = false
     },
     dispose() {
-      // Models still streaming must not land in a level that is going (a restart).
-      sync.stop()
+      // First: models still streaming must not land in a level that is going (a restart).
+      unbuild()
       host.gui.end()
       cinematics?.dispose()
       scripts?.stop()
@@ -487,7 +487,6 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       rig.dispose()
       vehicles.dispose()
       api.clear()
-      unbuild()
       stopFoliage()
       stopScatter()
       foliage.dispose()

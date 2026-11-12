@@ -209,22 +209,28 @@ export function dominantLayer(
 }
 
 /**
- * The reader of each heightmap's combined heights, for the edit list, grain and extent it was last
- * asked with: one per heightmap, so the edit lists an undo history holds keep no decoded copy.
+ * The reader of each terrain's combined heights, by its heightmap then by its id, for the edit
+ * list, grain and extent it was last asked with: one per terrain (two may share a heightmap), so
+ * the edit lists an undo history holds keep no decoded copy.
  */
 const heightReaders = new WeakMap<
   HeightmapSamples,
-  { edits: readonly ReliefOverlay[]; grain: number; extent: ReliefExtent; read: ReliefRead }
+  Map<
+    string,
+    { edits: readonly ReliefOverlay[]; grain: number; extent: ReliefExtent; read: ReliefRead }
+  >
 >()
 
 /** World Y of `terrain` at (x, z) from its decoded `samples`, bilinear, through a kept reader. */
 function heightOn(terrain: ReliefLayer, samples: HeightmapSamples, x: number, z: number): number {
   const { origin, size, elevation, edits, grain } = terrain
   const extent: ReliefExtent = { origin, size, elevation }
-  let held = heightReaders.get(samples)
+  let byTerrain = heightReaders.get(samples)
+  if (!byTerrain) heightReaders.set(samples, (byTerrain = new Map()))
+  let held = byTerrain.get(terrain.id)
   if (!held || held.edits !== edits || held.grain !== grain || !sameExtent(held.extent, extent)) {
     held = { edits, grain, extent, read: fastReliefReader(samples, grain, edits, extent) }
-    heightReaders.set(samples, held)
+    byTerrain.set(terrain.id, held)
   }
   return bilinearHeight(held.read, samples, extent, x, z)
 }

@@ -12,6 +12,7 @@ import { infosOf } from '@/model/landscape'
 import { reserveSplineEdit, splineEditOf, splinesOn } from '@/model/landscapeEdits'
 import { paintedTerrainUnder } from './groundMaterials'
 import { paintLayersFor, softnessReader } from '@/runtime/groundLayers'
+import { grownTo } from '@/runtime/terrainGeometry'
 import {
   addTerrainEdit,
   addWorldLayer,
@@ -32,7 +33,6 @@ import {
 import {
   emptyGroundWeights,
   groundDabRect,
-  joinPixelRects,
   paintGroundChannelDisk,
   paintGroundDisk,
   paintWeightAt,
@@ -937,7 +937,7 @@ export function startGroundStroke(terrainId: string) {
         }
         const reach = groundDabRect(current, extent, disk)
         if (!reach) continue
-        reached = joinPixelRects(reached, reach)
+        reached = grownTo(grownTo(reached, reach.minX, reach.minZ), reach.maxX, reach.maxZ)
         if (mode) current = groundModeDab(current, extent, disk, stroke.channel, mode, reach)
         else if (stroke.erase || settings.weightTargetUse) {
           const color: [number, number, number, number] = [0, 0, 0, 0]
