@@ -273,12 +273,6 @@
       "perspective": "透视",
       "orthographic": "正交"
     },
-    "damping": {
-      "linear": "线性阻尼",
-      "linearHint": "物体每秒自身损失的速度比例，如同被空气减速（线性阻尼）：0 则保留全部速度",
-      "angular": "角阻尼",
-      "angularHint": "物体每秒自身损失的旋转比例：越高，它停止转动得越快"
-    },
     "categories": {
       "materialOverrides": "材质设置",
       "translucency": "半透明",

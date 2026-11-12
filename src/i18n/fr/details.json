@@ -273,12 +273,6 @@
       "perspective": "Perspective",
       "orthographic": "Orthographique"
     },
-    "damping": {
-      "linear": "Frein de vitesse",
-      "linearHint": "La part de sa vitesse que le corps perd de lui-même chaque seconde, comme freiné par l’air (amortissement linéaire) : 0 la garde entière",
-      "angular": "Frein de rotation",
-      "angularHint": "La part de sa rotation que le corps perd de lui-même chaque seconde : plus elle est haute, plus vite il cesse de tourner"
-    },
     "categories": {
       "materialOverrides": "Réglages du matériau",
       "translucency": "Translucidité",

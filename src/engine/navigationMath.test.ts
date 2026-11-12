@@ -17,6 +17,7 @@ import {
   lookRotation,
   orbitAround,
   panBy,
+  pictureAspect,
   PIVOT_AHEAD,
   pivotFor,
   walkBy,
@@ -170,6 +171,16 @@ describe('moving the camera', () => {
     const step = flightStep(new Set(['forward']), quaternion, 0.5, 4)
     close(step, { x: 0, y: 0, z: -2 })
     close(flightStep(new Set(['boost']), quaternion, 1, 4), { x: 0, y: 0, z: 0 })
+  })
+})
+
+describe('framing a box', () => {
+  it('fits the pane’s or the canvas’s shape, the engine’s square while not laid out', () => {
+    expect(pictureAspect({ clientWidth: 1600, clientHeight: 800 })).toBe(2)
+    expect(pictureAspect({ clientWidth: 0, clientHeight: 800 })).toBeUndefined()
+    // The quad layout's first pane, not the whole canvas.
+    const pane = { width: 600, height: 400 }
+    expect(pictureAspect({ clientWidth: 1600, clientHeight: 800 }, pane)).toBe(1.5)
   })
 })
 

@@ -2326,7 +2326,14 @@
         "friction": "Bu gövdenin tutuşu: 0 (kayar) ile 1 ve üstü (tutar) arasında, malzemesinin yerine. Bir temas iki gövdenin ortalamasını alır: 1’lik bir zeminde 0 iken 0,5 kalır.",
         "restitution": "Sekmede geri verilen hızın payı: 0 (ölü) ile 1 arasında, malzemesinin yerine. Bir temas iki gövdenin ortalamasını alır: iyi sekmek için zemin de sekmelidir.",
         "maxAngularVelocity": "Simülasyonun cisme izin verdiği en yüksek dönüş hızı, saniyede derece cinsinden: hızlı bir tekerlek ya da pervane daha fazlasını ister. Varsayılan 3.600, saniyede on tur.",
-        "startAwake": "Cisim oyunun başından itibaren simüle edilir. İşaretsizken bir şey ona dokunana ya da onu itene kadar hareketsiz kalır; bu, simülasyonu bir yığın duran nesneden kurtarır."
+        "startAwake": "Cisim oyunun başından itibaren simüle edilir. İşaretsizken bir şey ona dokunana ya da onu itene kadar hareketsiz kalır; bu, simülasyonu bir yığın duran nesneden kurtarır.",
+        "damping": "Cismin hava ya da yuvarlanma yüzünden kendiliğinden her saniye hız ve dönüşünden kaybettiği miktar. Cisim oluşturulurken alınır.",
+        "dampingFields": {
+          "linear": "Cismin her saniye kendiliğinden kaybettiği hız payı (doğrusal sönümleme): 0 hepsini korur; varsayılan 0,01.",
+          "angular": "Cismin her saniye kendiliğinden kaybettiği dönüş payı: yüksek oldukça daha çabuk dönmeyi bırakır; varsayılan 0."
+        },
+        "centerOfMassOffset": "Cismin kütle merkezini, nesnenin kendi koordinat sisteminde ölçeklenmeden önce, metre cinsinden kaydırır: cisim bu nokta etrafında döner. Düşük olduğunda araç daha az devrilir. Cisim oluşturulurken alınır.",
+        "inertiaScale": "Cismin eylemsizliği, eşit kütlede şekli nesnenin eksenleri boyunca [x, y, z] kadar uzatılmış gibi: 1’in üstünde diğer iki eksen etrafında daha zor döner. Her değer 0’ın üstünde; varsayılan 1."
       },
       "physicsWorld": {
         "simulationRange": "Kameranın etrafında, gövdelerin simüle edildiği metre cinsinden mesafe; ötesinde simüle edilmezler. Varsayılan olarak kameranın bitiş mesafesini izler.",
@@ -4939,7 +4946,14 @@
           "friction": "Sürtünme",
           "restitution": "Geri sekme",
           "maxAngularVelocity": "Maks. dönüş (°/s)",
-          "startAwake": "Başlangıçta uyanık"
+          "startAwake": "Başlangıçta uyanık",
+          "damping": "Sönümleme",
+          "dampingFields": {
+            "linear": "Hız sönümlemesi",
+            "angular": "Dönüş sönümlemesi"
+          },
+          "centerOfMassOffset": "Kütle merkezi kayması (m)",
+          "inertiaScale": "Eylemsizlik ölçeği"
         },
         "physicsWorld": {
           "simulationRange": "Simülasyon menzili",

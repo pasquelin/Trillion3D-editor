@@ -58,7 +58,7 @@ async function picture(
   direction: [number, number, number],
 ): Promise<Uint8Array | null> {
   const box = engine.math.box3().setFromObject(subject)
-  const pose = engine.pose.fromBounds(box, { direction, aspect: 1 })
+  const pose = engine.pose.fromBounds(box, { direction, fov: world.camera.fov, aspect: 1 })
   const [px, py, pz] = triple(pose.position)
   const [tx, ty, tz] = triple(pose.target)
   world.camera.position.set(px, py, pz)

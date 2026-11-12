@@ -273,12 +273,6 @@
       "perspective": "Phối cảnh",
       "orthographic": "Trực giao"
     },
-    "damping": {
-      "linear": "Hãm vận tốc",
-      "linearHint": "Phần vận tốc mà vật tự mất đi mỗi giây, như bị không khí cản lại (giảm chấn tuyến tính): 0 giữ lại toàn bộ",
-      "angular": "Hãm xoay",
-      "angularHint": "Phần chuyển động quay mà vật tự mất đi mỗi giây: càng cao, vật càng nhanh ngừng quay"
-    },
     "categories": {
       "materialOverrides": "Cài đặt vật liệu",
       "translucency": "Bán trong suốt",
