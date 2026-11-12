@@ -9,6 +9,7 @@ import { useLatest } from '@/hooks/useLatest'
 import type { ActorOf } from '@/model/level'
 import { PART_TAKES } from '@/model/pawnParts'
 import { mixedKeys, useDetailsTargets, usePatch } from './detailsTargets'
+import { boundedFields } from './engineFieldBounds'
 import { needSentence } from './fieldNeeds'
 
 /**
@@ -160,7 +161,7 @@ function PartSections({ part, words }: { part: Part; words: Words }) {
   const engine = useEngineSchema()
   const schema = engine?.objects.character
   const categories = useMemo(
-    () => (schema ? categoriesOf(part.kind, schema) : []),
+    () => (schema ? categoriesOf(part.kind, boundedFields(CHARACTER, schema)) : []),
     [part.kind, schema],
   )
   if (!engine) return null

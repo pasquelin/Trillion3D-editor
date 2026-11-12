@@ -17,8 +17,7 @@ import { parseDecimal } from '@/helpers/format'
 import { isPlainRecord } from '@shared/guards'
 import { hexToLinear } from '@shared/color'
 import { colourFromLinearRgb } from '@shared/domain/color'
-import { snap, withinBounds } from '@shared/numeric'
-import { DEG, TO_DEGREES } from '@shared/vec3'
+import { withinBounds } from '@shared/numeric'
 import { withField } from '@shared/collections'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { fieldSearchText } from './fieldSearch'
@@ -32,7 +31,7 @@ import {
   fieldWords,
   type FieldWords,
 } from './fieldWords'
-import { controlOf, simpleOf, type ControlRules } from './schemaControl'
+import { controlOf, fromShown, shownField, simpleOf, type ControlRules } from './schemaControl'
 
 /**
  * Any JSON-schema object as the studio's property rows: what draws every engine setting, the
@@ -116,6 +115,16 @@ const SchemaRow = memo(function SchemaRow({
   onChange,
   onPaste,
 }: RowProps) {
+  // An angle counted in radians, shown, typed and copied in degrees.
+  const simple = simpleOf(schema)
+  const shown = shownField(simple, value)
+  // What a control or a paste hands back, as the engine counts it; an exclusive lowest — where a
+  // control stops, a track's end — is no value the engine takes, and nothing is written.
+  const take = (next: unknown, send: (field: string, value: unknown) => void) => {
+    const taken = fromShown(simple, next)
+    const lowest = simple.exclusiveMinimum
+    if (typeof taken !== 'number' || lowest === undefined || taken > lowest) send(name, taken)
+  }
   return (
     // The right-click on a property: Copy, Paste, and a favourite where the panel keeps them —
     // the value as the row shows it, its default where none is set.
@@ -123,19 +132,19 @@ const SchemaRow = memo(function SchemaRow({
       field={clipboardFieldOf(name, schema, value)}
       property={`${scId}.${name}`}
       onChange={next => {
-        if (!blocked) onPaste(name, next)
+        if (!blocked) take(next, onPaste)
       }}
     >
       <SchemaField
         name={name}
-        schema={schema}
-        value={value}
+        schema={shown.schema}
+        value={shown.value}
         set={set}
         scId={`${scId}.${name}`}
         words={words}
         mixed={mixed}
         blocked={blocked}
-        onChange={next => onChange(name, next)}
+        onChange={next => take(next, onChange)}
       />
     </PropertyClipboard>
   )
@@ -153,40 +162,7 @@ type FieldProps = {
   onChange: (value: unknown) => void
 }
 
-function SchemaField(props: FieldProps) {
-  const { schema, value, onChange } = props
-  if (schema.format !== 'angle') return <SchemaFieldShown {...props} />
-  // An angle the engine counts in radians, shown and typed in degrees; null stays null (reset).
-  return (
-    <SchemaFieldShown
-      {...props}
-      schema={inDegrees(schema)}
-      value={typeof value === 'number' ? toDegrees(value) : value}
-      onChange={next => onChange(typeof next === 'number' ? next * DEG : next)}
-    />
-  )
-}
-
-/** Radians as degrees read: to the hundredth, where the engine's poles and slopes fall between. */
-const toDegrees = (radians: number) => snap(radians * TO_DEGREES, 0.01)
-
-/** An angle's schema in degrees: its default and bounds turned, its notch a degree. */
-function inDegrees(schema: FieldSchema): FieldSchema {
-  const turned = (value: unknown) => (typeof value === 'number' ? toDegrees(value) : value)
-  const { format: _radians, ...rest } = schema
-  return {
-    ...rest,
-    default: turned(schema.default),
-    ...(schema.minimum !== undefined && { minimum: schema.minimum * TO_DEGREES }),
-    ...(schema.maximum !== undefined && { maximum: schema.maximum * TO_DEGREES }),
-    ...(schema.exclusiveMinimum !== undefined && {
-      exclusiveMinimum: schema.exclusiveMinimum * TO_DEGREES,
-    }),
-    step: schema.step === undefined ? 1 : schema.step * TO_DEGREES,
-  }
-}
-
-function SchemaFieldShown({
+function SchemaField({
   name,
   schema,
   value,
@@ -197,6 +173,7 @@ function SchemaFieldShown({
   blocked,
   onChange,
 }: FieldProps) {
+  // `schema` comes plain (`simpleOf`) and as the row shows it (`shownField`): `SchemaRow`.
   const { t } = useTranslation()
   const label = fieldLabel(t, name, words)
   const described = fieldHint(t, name, schema, words)
@@ -204,11 +181,10 @@ function SchemaFieldShown({
   const disabled = blocked !== undefined
   // A field set away from its default reads at its reset button.
   const reset = set ? () => onChange(null) : undefined
-  const simple = simpleOf(schema)
-  const current = value ?? simple.default
+  const current = value ?? schema.default
   // What the rows of one value take alike: words, greying, « Multiple Values » and reset.
   const row = { label, hint, scId, disabled, mixed, onReset: reset }
-  const control = controlOf(simple, current, ROW_RULES)
+  const control = controlOf(schema, current, ROW_RULES)
 
   switch (control.kind) {
     case 'section': {
@@ -285,9 +261,9 @@ function SchemaFieldShown({
                   key={at}
                   label={channel}
                   value={number}
-                  min={simple.minimum}
-                  max={simple.maximum}
-                  step={simple.step ?? LIST_STEP}
+                  min={schema.minimum}
+                  max={schema.maximum}
+                  step={schema.step ?? LIST_STEP}
                   hint={hint}
                   scId={`${scId}.${at}`}
                   disabled={disabled}
@@ -307,7 +283,7 @@ function SchemaFieldShown({
             value={{ x, y, ...(numbers.length === 3 ? { z } : {}) }}
             // The engine's own values, for the row's reset: what it holds until one is typed.
             defaults={
-              Array.isArray(simple.default) && defaults?.length === numbers.length
+              Array.isArray(schema.default) && defaults?.length === numbers.length
                 ? {
                     x: defaults[0] ?? 0,
                     y: defaults[1] ?? 0,
@@ -315,7 +291,7 @@ function SchemaFieldShown({
                   }
                 : undefined
             }
-            step={simple.step ?? 0.1}
+            step={schema.step ?? 0.1}
             hint={hint}
             scId={scId}
             disabled={disabled}
@@ -393,12 +369,15 @@ export function clipboardFieldOf(
   schema: FieldSchema,
   value: unknown,
 ): ClipboardField<unknown> {
+  // As the row shows it, an angle in degrees, unrounded: a paste takes it back (`fromShown`). A
+  // default of none holds no value: a row left unset takes any of its shape.
   const simple = simpleOf(schema)
+  const shown = shownField(simple, value ?? simple.default ?? undefined, true)
   return {
     name,
-    value: value ?? simple.default,
-    choices: simple.enum,
-    shape: shapeOfSchema(simple.type),
+    value: shown.value,
+    choices: shown.schema.enum,
+    shape: shapeOfSchema(shown.schema.type),
   }
 }
 

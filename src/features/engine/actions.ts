@@ -47,6 +47,8 @@ const brief = (schema: FieldSchema): Record<string, unknown> => ({
   ...(schema.default !== undefined ? { default: schema.default } : {}),
   ...(schema.minimum !== undefined ? { min: schema.minimum } : {}),
   ...(schema.maximum !== undefined ? { max: schema.maximum } : {}),
+  // The unit the engine counts it in, values written in it: an angle in radians.
+  ...(schema.unit ? { unit: schema.unit } : {}),
   // What a list holds and the fields of what is held: a source's shapes, each its own settings.
   ...(schema.items ? { items: brief(schema.items) } : {}),
   ...(schema.properties ? { fields: briefs(schema.properties) } : {}),
@@ -196,7 +198,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'engine.schema',
     title: 'actions.engine.schema',
-    description: `Describes the engine settings. No input: the families (rendering features such as shadows, bloom, volumetricFog, cut, streaming…) with their field counts, the quality presets/groups, and the object kinds. family: every field of that family with type, default, range and meaning. search: fields whose name or meaning holds the words. objects: ${EngineObjectClass.options.join(' | ')} lists the engine fields of that class. compiler: the model compiler options (HLOD…). diagnostics: every debug view. collision: the collision channels, profiles (presets), responses and shapes. ragdoll: a ragdoll's controls (mode, strength, hold), a part's controls, a recovery, the budget, and its asset's part and joint fields.`,
+    description: `Describes the engine settings. No input: the families (rendering features such as shadows, bloom, volumetricFog, cut, streaming…) with their field counts, the quality presets/groups, and the object kinds. family: every field of that family with type, default, range, unit (the engine's, which values are written in: radians for an angle, metres…) and meaning. search: fields whose name or meaning holds the words. objects: ${EngineObjectClass.options.join(' | ')} lists the engine fields of that class. compiler: the model compiler options (HLOD…). diagnostics: every debug view. collision: the collision channels, profiles (presets), responses and shapes. ragdoll: a ragdoll's controls (mode, strength, hold), a part's controls, a recovery, the budget, and its asset's part and joint fields.`,
     input: z.object({
       family: z.string().optional(),
       search: z.string().optional(),

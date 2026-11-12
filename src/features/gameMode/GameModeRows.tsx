@@ -12,6 +12,7 @@ import type { FieldSchema } from '@/engine/engineSchema'
 import { useSettingChange } from '@/features/compile/compilerItems'
 import { SchemaForm } from '@/features/settings/SchemaForm'
 import { fieldWords } from '@/features/settings/fieldWords'
+import { boundedFields } from '@/features/details/engineFieldBounds'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { useWriteOnRelease } from '@/hooks/useWriteOnRelease'
 import { HINT_LEFT } from '@/helpers/tooltip'
@@ -66,8 +67,9 @@ type GameModeRowsProps = {
   write: (change: GameModeChange) => Promise<ActionResult> | void
 }
 
+const CHARACTER = 'objects.character'
 /** The engine's words for the character's fields, under `engineFields.…objects.character`. */
-const CHARACTER_WORDS = fieldWords('objects.character')
+const CHARACTER_WORDS = fieldWords(CHARACTER)
 
 /** The machines the mode may drive or fly, by the name the scene stores: its vehicles, else its
  *  aeroplanes (Details › Physics › Machine). */
@@ -235,7 +237,10 @@ function CharacterRows(props: GameModeRowsProps) {
   const { inherited } = character
   // Held across renders: a scrub redraws its own row of the memoised forms, not every other one.
   const groups = useMemo(
-    () => (fields ? characterGroupsOf(withInheritedDefaults(fields, inherited)) : []),
+    () =>
+      fields
+        ? characterGroupsOf(withInheritedDefaults(boundedFields(CHARACTER, fields), inherited))
+        : [],
     [fields, inherited],
   )
   const onChange = useSettingChange((name, value) => write({ field: 'character', name, value }))

@@ -1,4 +1,5 @@
 import type { FieldSchema } from '@/engine/engineSchema'
+import { DEG } from '@shared/vec3'
 
 type Bounds = { min?: number; max?: number; step?: number; default?: unknown }
 
@@ -126,6 +127,10 @@ const ENGINE_BOUNDS: Record<string, Record<string, Bounds>> = {
     customDepthStencilValue: { min: 0, max: 255, step: 1 },
     renderOrder: { min: -32768, max: 32767, step: 1 },
   },
+  'objects.character': {
+    // Radians a pixel, a few thousandths: a whole notch would round it to none, the head still.
+    lookSpeed: { min: 0, step: 0.0001 },
+  },
   'objects.body': {
     restitution: { min: 0, max: 1, step: 0.01 },
     friction: { min: 0, step: 0.05 },
@@ -137,7 +142,8 @@ const ENGINE_BOUNDS: Record<string, Record<string, Bounds>> = {
     tubeLength: { min: 0, step: 0.05 },
     width: { min: 0.01, step: 0.05 },
     height: { min: 0.01, step: 0.05 },
-    angularRadius: { min: 0, max: 1.57, step: 0.0005 },
+    // In radians, shown in degrees (`unit`): below a right angle, a hundredth of a degree a notch.
+    angularRadius: { min: 0, max: 89.95 * DEG, step: 0.01 * DEG },
     softAngle: { min: 0, max: 179, step: 1 },
     temperatureKelvin: { min: 1000, max: 15000, step: 100 },
     indirectLightingIntensity: { min: 0, step: 0.1 },

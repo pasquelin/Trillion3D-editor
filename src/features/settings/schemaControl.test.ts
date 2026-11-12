@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { FieldSchema } from '@/engine/engineSchema'
-import { controlOf, simpleOf, type ControlRules } from './schemaControl'
+import { controlOf, fromShown, shownField, simpleOf, type ControlRules } from './schemaControl'
 
 // The rules each form draws by, as `SchemaForm` and `SettingSchemaList` hold them.
 const ROW: ControlRules = { mostNotches: 1000, colourAsList: true }
@@ -156,5 +156,36 @@ describe('a field with alternatives', () => {
       description: 'Le tout.',
       default: 'high',
     })
+  })
+})
+
+describe('a field the engine counts in a unit', () => {
+  it('shows an angle in radians in degrees, its bounds too, and takes it back; a reset stays one', () => {
+    const cone: FieldSchema = { type: 'number', unit: 'radians', maximum: Math.PI, default: 0 }
+    const shown = shownField(cone, Math.PI / 8)
+    expect(shown.value).toBe(22.5)
+    expect(shown.schema.maximum).toBeCloseTo(180)
+    expect(shown.schema.unit).toBeUndefined()
+    expect(fromShown(cone, 90)).toBeCloseTo(Math.PI / 2)
+    expect(fromShown(cone, null)).toBeNull()
+    // A copy keeps the angle, without the float's noise: pasted back, it is the same.
+    expect(shownField(cone, 30 * (Math.PI / 180), true).value).toBe(30)
+    expect(fromShown(cone, shownField(cone, 0.7812981174487247, true).value)).toBeCloseTo(
+      0.7812981174487247,
+      12,
+    )
+  })
+
+  it('leaves any other unit, and a list, as the engine counts them', () => {
+    const metres: FieldSchema = { type: 'number', unit: 'metres' }
+    expect(shownField(metres, 2)).toEqual({ schema: metres, value: 2 })
+    const turns: FieldSchema = { type: 'array', items: { type: 'number' }, unit: 'radians' }
+    expect(shownField(turns, [1, 2]).value).toEqual([1, 2])
+    expect(fromShown(turns, [1, 2])).toEqual([1, 2])
+  })
+
+  it('keeps its unit through its alternatives', () => {
+    const tilt: FieldSchema = { unit: 'radians', anyOf: [{ type: 'number' }, { type: 'string' }] }
+    expect(simpleOf(tilt).unit).toBe('radians')
   })
 })
