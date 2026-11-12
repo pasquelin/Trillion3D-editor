@@ -7,7 +7,6 @@ import {
   type Command,
   type History,
 } from '@/core/history'
-import { currentEditGesture, steppedIn, writingCancelled } from '@/core/gesture'
 import { createKeyedHistory } from '@/core/historySteps'
 import { withoutKey } from '@shared/collections'
 import { sameValues } from '@/helpers/objects'
@@ -102,15 +101,13 @@ export function createFileDocuments<T>({ parse, afterSave, write, text }: FileDo
     entries: {},
   }))
   const reading = new Map<string, Promise<FileDocumentEntry<T>>>()
-  /** The field gesture each file's last entry was pushed in: its steps are one ⌘Z, as in ADS. */
-  const gestures = new Map<string, number | null>()
   // Another project open, or none: the reads under way are that project's, refused as they end
   // (`readHeld`); the next ask reads the open project's file. What is held is let go of by the
   // documents' own pass (`startDocumentKinds`), whose `held` names every entry.
   onProjectChange(() => {
     reading.clear()
     // A gesture of the last project's never runs on into a fresh entry at the same path.
-    gestures.clear()
+    history.forgetAll()
   })
 
   const entryOf = (path: string): FileDocumentEntry<T> | null =>
@@ -199,8 +196,8 @@ export function createFileDocuments<T>({ parse, afterSave, write, text }: FileDo
 
   /** One undoable step: the value replaced whole. A value equal to the held one is no step. */
   function change(path: string, next: T): void {
-    // The rest of a drag a ⌘Z took back lands nowhere.
-    if (writingCancelled()) return
+    // ADS's rule, the rest of a drag a ⌘Z took back refused (`GestureCancelled`).
+    const merging = history.merges(path)
     const entry = held(path)
     const previous = entry.value
     const command: Command<T> = {
@@ -209,13 +206,11 @@ export function createFileDocuments<T>({ parse, afterSave, write, text }: FileDo
       revert: () => previous,
       refuses: state => sameValues(state, next),
     }
-    const gesture = currentEditGesture()
-    const merging = gesture !== null && gestures.get(path) === gesture
-    const [value, history] = (merging ? runCoalescing : run)(entry.value, entry.history, command)
-    if (history !== entry.history) gestures.set(path, steppedIn(gesture))
+    const [value, steps] = (merging ? runCoalescing : run)(entry.value, entry.history, command)
+    if (steps !== entry.history) history.pushed(path)
     patch(path, {
       value,
-      history,
+      history: steps,
       source: formatted(value),
       ahead: false,
       trouble: null,
@@ -301,7 +296,6 @@ export function createFileDocuments<T>({ parse, afterSave, write, text }: FileDo
           ? { history: steps }
           : { value, history: steps, source: formatted(value), ahead: false, trouble: null },
       ),
-    path => gestures.get(path) ?? null,
   )
 
   /**

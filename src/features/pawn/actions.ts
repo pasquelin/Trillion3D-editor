@@ -21,7 +21,6 @@ import {
   pawnDocumentKey,
   SCENE_DOCUMENT,
   useLevelStore,
-  writeLevelDocument,
 } from '@/stores/level'
 import { noProject, projectFs } from '@/stores/project'
 import { pawnScenes } from './pawnScene'
@@ -106,13 +105,11 @@ const SAVE: ActionDef = defineAction({
     if (!file) throw new Error('No pawn is open in front: name its path, or pawn.open it')
     const key = pawnDocumentKey(file)
     if (!levelDocumentState(key)?.level) throw new Error(`${file} is not open: pawn.open opens it`)
-    await pawnScenes.writing(file, () =>
-      writeLevelDocument(key, held => {
-        if (held.actors.length === 0)
-          throw new Error(`${file} holds no actor: a pawn holds at least its root`)
-        return projectFs().write(file, pawnText(pawnFileOf(held.name, held.actors)))
-      }),
-    )
+    await pawnScenes.save(file, held => {
+      if (held.actors.length === 0)
+        throw new Error(`${file} holds no actor: a pawn holds at least its root`)
+      return projectFs().write(file, pawnText(pawnFileOf(held.name, held.actors)))
+    })
     return { path: file }
   },
 })

@@ -10,9 +10,8 @@ import { onProjectChange } from '@/stores/project'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
 import { encodingOf, PNG, type PictureEncoding } from '@/helpers/pictureEncoding'
-import { isPaintedKind } from '@/model/modelImage'
 import { composedRule } from '@/engines/canvas/paintRule'
-import { isModelImage, modelImageOf, type ModelImageRef } from '@/model/modelImage'
+import { isModelImage, isPaintedKind, modelImageOf, type ModelImageRef } from '@/model/modelImage'
 import { cachesCompiledFrom } from '@/features/compile/sourceModels'
 import {
   endModelImage,

@@ -12,7 +12,10 @@ type Inflight<T> = {
   release: (key: string) => void
 }
 
-/** Keyed in-flight reads, coalesced: how a file asked for at once is read once. */
+/**
+ * Keyed in-flight reads, coalesced: how a file asked for at once is read once. Unlike `onceByKey`,
+ * which keeps a read for every later ask, nothing is held once the read settles.
+ */
 export function keyedInflight<T>(): Inflight<T> {
   const reads = new Map<string, { token: object; read: Promise<T> }>()
   return {
