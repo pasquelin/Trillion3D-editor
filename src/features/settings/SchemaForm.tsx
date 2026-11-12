@@ -264,6 +264,7 @@ function SchemaField({
                   min={schema.minimum}
                   max={schema.maximum}
                   step={schema.step ?? LIST_STEP}
+                  exactTyping
                   hint={hint}
                   scId={`${scId}.${at}`}
                   disabled={disabled}
@@ -292,6 +293,7 @@ function SchemaField({
                 : undefined
             }
             step={schema.step ?? 0.1}
+            exactTyping
             hint={hint}
             scId={scId}
             disabled={disabled}
@@ -336,6 +338,8 @@ function SchemaField({
           min={control.min}
           max={control.max}
           step={control.step}
+          // The notch is a drag's and the arrows': a value typed is kept, a whole one for a count.
+          exactTyping={schema.type !== 'integer'}
           onChange={onChange}
         />
       )
