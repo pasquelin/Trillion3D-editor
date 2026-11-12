@@ -406,20 +406,22 @@ export abstract class CanvasPixels extends CanvasBrush {
     const state = this.state
     if (!frame || !state) return null
 
-    // Kept one per kind of encoding — a PNG whatever quality an export passes, which a PNG does not
-    // read —: a lossy export between two saves leaves the PNG kept, and what a live model image
-    // shows, its save writes byte for byte.
-    const how = encoding.type === PNG.type ? PNG.type : `${encoding.type}|${encoding.quality}`
+    // Two kept: the PNG — whatever quality an export passes, which a PNG does not read — and the
+    // last lossy one, by its kind and quality: a lossy export between two saves leaves the PNG
+    // kept, and what a live JPEG model image shows, its save writes byte for byte.
+    const png = encoding.type === PNG.type
+    const slot = png ? 'png' : 'lossy'
+    const how = png ? '' : `${encoding.type}|${encoding.quality}|`
     const taken = this.asDocument(() => {
-      const key = this.flattenKey(state)
-      const kept = this.flattened.get(how)
+      const key = `${how}${this.flattenKey(state)}`
+      const kept = this.flattened.get(slot)
       if (kept?.key === key) return kept
       const canvas = this.extracted(this.world, encoding, rectangleOf(frame))
       return canvas && { key, canvas }
     })
     if (!taken || 'data' in taken) return taken?.data ?? null
     const data = await encodePicture(taken.canvas, encoding)
-    this.flattened.set(how, { key: taken.key, data })
+    this.flattened.set(slot, { key: taken.key, data })
     return data
   }
 
@@ -490,7 +492,10 @@ export abstract class CanvasPixels extends CanvasBrush {
   }
 
   /** The PNG `flatten` made last, and what it was made of (`flattenKey`). */
-  private readonly flattened = new Map<string, { key: string; data: Uint8Array<ArrayBuffer> }>()
+  private readonly flattened = new Map<
+    'png' | 'lossy',
+    { key: string; data: Uint8Array<ArrayBuffer> }
+  >()
 
   /** The float picture's file `flattenFloat` made last, and what it was made of. */
   private flattenedFloat: { key: string; file: FloatFile } | null = null

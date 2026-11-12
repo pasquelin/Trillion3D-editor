@@ -28,7 +28,6 @@ vi.mock('./liveModelImages', () => ({
   followLoadedModels: vi.fn(),
   forgetLoadedModels: vi.fn(),
   showModelImage: vi.fn(async () => undefined),
-  isShownLive: vi.fn(() => false),
   endModelImage: vi.fn(async () => undefined),
 }))
 

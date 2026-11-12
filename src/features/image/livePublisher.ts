@@ -10,7 +10,7 @@ import { onProjectChange } from '@/stores/project'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
 import { encodingOf, PNG, type PictureEncoding } from '@/helpers/pictureEncoding'
-import { modelPictureKind } from './modelPictures'
+import { isPaintedKind } from '@/model/modelImage'
 import { composedRule } from '@/engines/canvas/paintRule'
 import { isModelImage, modelImageOf, type ModelImageRef } from '@/model/modelImage'
 import { cachesCompiledFrom } from '@/features/compile/sourceModels'
@@ -18,7 +18,6 @@ import {
   endModelImage,
   followLoadedModels,
   forgetLoadedModels,
-  isShownLive,
   showModelImage,
 } from './liveModelImages'
 import { canvasHost } from './canvasHosts'
@@ -88,8 +87,8 @@ async function showModelPicture(
       colorSpaceConversion: 'none',
       imageOrientation: 'none',
     }),
-    // Read at the first step: later, a model compiled from the file since is reached as it loads.
-    isShownLive(path) ? [] : cachesCompiledFrom(image.model),
+    // Read at each step: a model compiled from the file since is reached too.
+    cachesCompiledFrom(image.model),
   ])
   const picture = decoded.status === 'fulfilled' ? decoded.value : null
   // Refused — an engine going down, a read failing —, or no longer shown: the next step tries.
@@ -147,7 +146,7 @@ async function show(path: string, at: Showing): Promise<void> {
     // The flatten a save writes, kept: the save that follows encodes nothing more. A model's
     // JPEG or WebP is shown as its save will write it (a JPEG keeps no alpha), not as the layers
     // draw it.
-    const encoding = image ? encodingOf(modelPictureKind(path)) : PNG
+    const encoding = image && isPaintedKind(image.mime) ? encodingOf(image.mime) : PNG
     const flat = await host.flatten(encoding)
     if (flat && flat !== at.shown && current()) {
       if (!image) {
