@@ -261,7 +261,7 @@
       "pause": "ゲームを一時停止",
       "resume": "ゲームを再開",
       "step": "ゲームをステップ",
-      "timeDilation": "Set the game's pace",
+      "timeDilation": "ゲームのペースを設定",
       "clearSave": "ゲームのセーブを消去"
     },
     "inputMap": {
@@ -329,7 +329,7 @@
       "undo": "シーケンスの編集を取り消し",
       "redo": "シーケンスの編集をやり直し",
       "settings": "シーケンスを設定",
-      "trackSettings": "Set what a track does at the end",
+      "trackSettings": "トラックの終わりの動作を設定",
       "rangeToPlayhead": "再生範囲を再生ヘッドに設定",
       "bind": "シーケンスにアクターを追加",
       "unbind": "シーケンスからアクターを削除",

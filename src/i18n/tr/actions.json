@@ -261,7 +261,7 @@
       "pause": "Oyunu duraklat",
       "resume": "Oyunu sürdür",
       "step": "Oyunu adımla",
-      "timeDilation": "Set the game's pace",
+      "timeDilation": "Oyunun temposunu ayarla",
       "clearSave": "Oyun kaydını sil"
     },
     "inputMap": {
@@ -329,7 +329,7 @@
       "undo": "Sekansta geri al",
       "redo": "Sekansta yinele",
       "settings": "Sekansı ayarla",
-      "trackSettings": "Set what a track does at the end",
+      "trackSettings": "Bir izin sonunu ayarla",
       "rangeToPlayhead": "Oynatma aralığını oynatma kafasına hizala",
       "bind": "Sekansa aktör ekle",
       "unbind": "Sekanstan aktörleri kaldır",

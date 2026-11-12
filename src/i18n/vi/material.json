@@ -58,8 +58,8 @@
     "fallbackHint": "Thứ mà vật liệu cho ra ở đây khi chưa có dây nào được cắm vào: thuộc tính cơ bản của nó, đặt trong Chi tiết",
     "statsNodesHint": "Các nút mà đầu ra chạm tới, trong số tất cả những nút đồ thị có; các nút khác không tốn gì",
     "statsSamplesHint": "Các lần đọc texture mà phần đồ thị tiếp cận thực hiện, và các texture khác nhau mà nó đọc",
-    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
-    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
+    "statsCostHint": "Những gì bộ biên dịch của engine đếm trong đồ thị đã biên dịch: các phép tính được đánh giá tại mỗi điểm ảnh rồi tại mỗi đỉnh (một lần đọc texture hoặc một nhiễu chỉ được tính một lần), và các bộ lấy mẫu được đọc, theo số tối đa mà một giai đoạn cho phép",
+    "statsCost": "{{pixel}} phép tính điểm ảnh, {{vertex}} phép tính đỉnh, {{samplers}}/{{maxSamplers}} bộ lấy mẫu",
     "statsStateHint": "Điều trình biên dịch của động cơ nói về đồ thị như đang được vẽ",
     "statsFaultHint": "Chọn nút này trong đồ thị: Chi tiết hiển thị cài đặt của nó",
     "statsNodes_one": "{{count}} nút trên {{total}}",
@@ -124,15 +124,15 @@
       "volume": "Khối lượng"
     },
     "blendMode": "Chế độ hòa trộn",
-    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
+    "blendModeHint": "Cách bề mặt hòa trộn với những gì ở phía sau. Được che loại bỏ các điểm ảnh dưới một ngưỡng, phần đó lộ ra, dùng cho thảm thực vật hoặc hàng rào lưới. Trong mờ cho nhìn xuyên qua và làm nổi độ mờ đục; Cộng thêm ánh sáng của nó; Nhân làm tối đi. Ghép alpha dùng cho một màu đã được nhân với độ mờ đục của nó: nó phủ lên những gì ở phía sau như Trong mờ. Giữ chỗ alpha xóa những gì ở phía sau theo độ mờ đục, không thêm gì",
     "blendModes": {
       "opaque": "Đục",
       "masked": "Được che",
       "translucent": "Trong mờ",
       "additive": "Cộng",
       "modulate": "Nhân",
-      "alphaComposite": "Alpha Composite",
-      "alphaHoldout": "Alpha Holdout"
+      "alphaComposite": "Ghép alpha",
+      "alphaHoldout": "Giữ chỗ alpha"
     },
     "twoSided": "Hai mặt",
     "twoSidedHint": "Cũng vẽ mặt sau của các mặt, cho một chiếc lá hoặc một tấm vải được nhìn từ hai phía",
@@ -595,6 +595,6 @@
     "outputInactiveUnlit": "Không có tác dụng với vật liệu không chiếu sáng — {{hint}}",
     "outputInactiveTranslucent": "Không có tác dụng với vật liệu bán trong suốt — {{hint}}",
     "outputInactiveModel": "Không có tác dụng chừng nào mô hình đổ bóng không đến từ đồ thị — {{hint}}",
-    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
+    "outputInactiveShadow": "Không có tác dụng trên bộ nhận bóng: hòa trộn của nó do vật liệu quyết định, không do chế độ hòa trộn — {{hint}}"
   }
 }

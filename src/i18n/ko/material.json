@@ -58,8 +58,8 @@
     "fallbackHint": "연결된 선이 없을 때 머티리얼이 여기서 내는 값입니다. 디테일에서 설정하는 기본 속성입니다",
     "statsNodesHint": "출력이 도달하는 노드입니다. 그래프 전체 중에서 셉니다. 나머지 노드는 비용이 들지 않습니다",
     "statsSamplesHint": "그래프가 도달하는 텍스처 읽기 횟수와, 그래프가 읽는 서로 다른 텍스처 수입니다",
-    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
-    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
+    "statsCostHint": "엔진 컴파일러가 컴파일된 그래프에서 세는 항목입니다. 픽셀마다, 그다음 정점마다 계산되는 연산(텍스처 읽기나 노이즈는 하나로 셉니다), 그리고 한 단계가 허용하는 최대치 안에서 읽는 샘플러 수입니다.",
+    "statsCost": "픽셀 연산 {{pixel}}, 정점 연산 {{vertex}}, 샘플러 {{samplers}}/{{maxSamplers}}",
     "statsStateHint": "엔진의 컴파일러가 지금 그려진 그래프에 대해 하는 말입니다",
     "statsFaultHint": "이 노드를 그래프에서 선택합니다. 디테일에 설정이 나타납니다",
     "statsNodes_one": "{{total}}개 중 {{count}}개 노드",
@@ -124,15 +124,15 @@
       "volume": "부피"
     },
     "blendMode": "블렌드 모드",
-    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
+    "blendModeHint": "표면이 뒤에 있는 것과 섞이는 방식입니다. 마스크는 임계값 아래의 픽셀을 제거하여 뒤가 보이게 하며, 폴리지나 울타리 같은 곳에 씁니다. 반투명은 뒤가 비쳐 보이게 하고 불투명도를 드러내며, 가산은 빛을 더하고, 곱하기는 어둡게 합니다. 알파 컴포지트는 이미 불투명도를 곱한 색에 쓰며, 반투명처럼 뒤를 덮습니다. 알파 홀드아웃은 불투명도만큼 뒤를 지우고 아무것도 더하지 않습니다.",
     "blendModes": {
       "opaque": "불투명",
       "masked": "마스크",
       "translucent": "반투명",
       "additive": "가산",
       "modulate": "곱하기",
-      "alphaComposite": "Alpha Composite",
-      "alphaHoldout": "Alpha Holdout"
+      "alphaComposite": "알파 컴포지트",
+      "alphaHoldout": "알파 홀드아웃"
     },
     "twoSided": "양면",
     "twoSidedHint": "면의 뒷면도 함께 그립니다. 양쪽에서 보이는 잎이나 천에 쓰입니다.",
@@ -595,6 +595,6 @@
     "outputInactiveUnlit": "무조명 머티리얼에는 효과가 없습니다 — {{hint}}",
     "outputInactiveTranslucent": "반투명 머티리얼에는 효과가 없습니다 — {{hint}}",
     "outputInactiveModel": "셰이딩 모델이 그래프에서 오지 않는 동안에는 효과가 없습니다 — {{hint}}",
-    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
+    "outputInactiveShadow": "그림자 수신체에는 효과가 없습니다. 이 머티리얼이 혼합 방식을 고정하므로 블렌드 모드로는 바뀌지 않습니다 — {{hint}}"
   }
 }

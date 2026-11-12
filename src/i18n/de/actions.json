@@ -261,7 +261,7 @@
       "pause": "Das Spiel pausieren",
       "resume": "Das Spiel fortsetzen",
       "step": "Das Spiel im Einzelschritt weiterführen",
-      "timeDilation": "Set the game's pace",
+      "timeDilation": "Spieltempo festlegen",
       "clearSave": "Spielstand löschen"
     },
     "inputMap": {
@@ -329,7 +329,7 @@
       "undo": "Sequenz rückgängig",
       "redo": "Sequenz wiederholen",
       "settings": "Sequenz einrichten",
-      "trackSettings": "Set what a track does at the end",
+      "trackSettings": "Festlegen, was eine Spur am Ende tut",
       "rangeToPlayhead": "Bereich auf Abspielkopf setzen",
       "bind": "Akteure zur Sequenz hinzufügen",
       "unbind": "Akteure aus der Sequenz entfernen",

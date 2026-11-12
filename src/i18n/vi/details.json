@@ -399,7 +399,7 @@
         "colorImage": "Không có tác dụng khi không có ảnh: hãy chọn một ảnh trong “Màu cơ sở” trước.",
         "hiddenActor": "Không có tác dụng khi vật còn hiển thị: hãy ẩn nó trước, hoặc đưa nó vào một nhóm.",
         "lightFunction": "Hãy chọn một “Hình ảnh chiếu” trước, ngay phía trên.",
-        "iesProfile": "Choose an “IES profile” for this lamp first: with no file there is no brightness to read. This row waits on the file named, not on its being read: an unreadable file leaves it with no effect.",
+        "iesProfile": "Hãy chọn “Hồ sơ IES” cho đèn này trước: không có tệp thì không có độ sáng nào để đọc. Dòng này chờ tệp được nêu tên, không chờ việc đọc nó: một tệp không đọc được thì nó không có tác dụng.",
         "emissiveColor": "Màu đen không phát ra gì: hãy chọn một màu khác trong “Phát xạ” trước.",
         "emissiveStrengthFirst": "Hãy nâng “Cường độ phát xạ” lên trên 0 trước.",
         "subsurfaceColor": "Màu đen không cho gì xuyên qua: hãy chọn một “Màu bên trong” khác trước.",

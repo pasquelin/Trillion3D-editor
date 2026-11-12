@@ -58,8 +58,8 @@
     "fallbackHint": "Lo que da el material aquí mientras no haya ningún cable conectado: su atributo base, ajustado en Detalles",
     "statsNodesHint": "Los nodos que alcanzan las salidas, de entre todos los del grafo: los demás no cuestan nada",
     "statsSamplesHint": "Las lecturas de textura que hace el grafo alcanzado, y las texturas distintas que lee",
-    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
-    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
+    "statsCostHint": "Lo que cuenta el compilador del motor del grafo compilado: las operaciones evaluadas en cada píxel y luego en cada vértice (una lectura de textura o un ruido cuenta como una), y los muestreadores leídos sobre el máximo que concede una etapa",
+    "statsCost": "{{pixel}} operaciones de píxel, {{vertex}} operaciones de vértice, {{samplers}}/{{maxSamplers}} muestreadores",
     "statsStateHint": "Lo que dice el compilador del motor sobre el grafo tal como está dibujado",
     "statsFaultHint": "Selecciona este nodo en el grafo: Detalles muestra sus ajustes",
     "statsNodes_one": "{{count}} nodo de {{total}}",
@@ -124,15 +124,15 @@
       "volume": "Volumen"
     },
     "blendMode": "Modo de fusión",
-    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
+    "blendModeHint": "Cómo se mezcla la superficie con lo que hay detrás. Recorte elimina los píxeles por debajo de un umbral, que entonces aparecen, para un follaje o una valla. Translúcido deja ver a través y hace aparecer la opacidad; Aditivo suma su luz; Multiplicado oscurece. Composición alfa sirve para un color ya multiplicado por su opacidad: cubre lo que hay detrás como Translúcido. Reserva alfa borra lo que hay detrás según la opacidad, sin añadir nada",
     "blendModes": {
       "opaque": "Opaco",
       "masked": "Recorte",
       "translucent": "Translúcido",
       "additive": "Aditivo",
       "modulate": "Multiplicado",
-      "alphaComposite": "Alpha Composite",
-      "alphaHoldout": "Alpha Holdout"
+      "alphaComposite": "Composición alfa",
+      "alphaHoldout": "Reserva alfa"
     },
     "twoSided": "Doble cara",
     "twoSidedHint": "Dibuja también el reverso de las caras, para una hoja o una tela vistas por ambos lados",
@@ -595,6 +595,6 @@
     "outputInactiveUnlit": "Sin efecto en un material sin iluminación — {{hint}}",
     "outputInactiveTranslucent": "Sin efecto en un material translúcido — {{hint}}",
     "outputInactiveModel": "Sin efecto mientras el modelo de sombreado no venga del grafo — {{hint}}",
-    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
+    "outputInactiveShadow": "Sin efecto sobre un receptor de sombra: su mezcla la fija el material, no el modo de fusión — {{hint}}"
   }
 }

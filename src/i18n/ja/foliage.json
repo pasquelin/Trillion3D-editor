@@ -289,7 +289,7 @@
     "addBlocking": "ブロッキング ボリュームを追加",
     "addBlockingHint": "次回の再シミュレーションでプロシージャル ボリュームが何も生えなくなるボックスを配置します。ただし、その減衰のカーブが許すものだけは生えます",
     "filterTranslucent": "半透明",
-    "filterTranslucentHint": "Foliage can also land on the scene’s see-through objects (opacity under 1, a translucent, additive, modulate, Alpha Composite or Alpha Holdout material); unticked, it goes through them to what lies below",
+    "filterTranslucentHint": "フォリッジは、シーン内の透明なオブジェクト（不透明度1未満、半透明、加算、乗算、アルファ合成、またはアルファ抜きのマテリアル）にも配置できます。チェックを外すと、それらを通り抜け、その下にあるものに配置されます。",
     "typeActions": "タイプの操作",
     "typeActionsHint": "このタイプのインスタンスを選択するか、パレットから外します。行の右クリックからも行えます。",
     "selectInstances": "インスタンスを選択",

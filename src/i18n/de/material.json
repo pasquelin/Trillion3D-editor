@@ -58,8 +58,8 @@
     "fallbackHint": "Was das Material hier liefert, solange keine Verbindung angeschlossen ist: sein Grundattribut, eingestellt in Details",
     "statsNodesHint": "Die Knoten, die die Ausgänge erreichen, von allen Knoten des Graphen: die übrigen kosten nichts",
     "statsSamplesHint": "Die Texturabtastungen, die der erreichte Teil des Graphen ausführt, und die verschiedenen Texturen, die er liest",
-    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
-    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
+    "statsCostHint": "Was der Compiler der Engine am kompilierten Graphen zählt: die Operationen, die je Pixel und dann je Vertex ausgewertet werden (eine Texturlesung oder ein Rauschen zählt als eine), und die Sampler, gelesen bis zum Maximum, das eine Stufe gewährt",
+    "statsCost": "{{pixel}} Pixel-Operationen, {{vertex}} Vertex-Operationen, {{samplers}}/{{maxSamplers}} Sampler",
     "statsStateHint": "Was der Compiler der Engine über den Graphen sagt, so wie er gezeichnet ist",
     "statsFaultHint": "Wählt diesen Knoten im Graphen aus: Details zeigt seine Einstellungen",
     "statsNodes_one": "{{count}} Knoten von {{total}}",
@@ -124,15 +124,15 @@
       "volume": "Volumen"
     },
     "blendMode": "Mischmodus",
-    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
+    "blendModeHint": "Wie sich die Oberfläche mit dem vermischt, was dahinter liegt. Ausschnitt entfernt die Pixel unter einem Schwellenwert, sodass dann Löcher sichtbar werden, etwa für Blattwerk oder einen Zaun. Durchscheinend lässt hindurchsehen und macht die Deckkraft sichtbar; Additiv addiert sein Licht; Multipliziert verdunkelt. Alpha-Komposition ist für eine Farbe gedacht, die schon mit ihrer Deckkraft multipliziert ist: Sie überdeckt, was dahinter liegt, wie Durchscheinend es tut. Alpha-Reserve löscht, was dahinter liegt, je nach Deckkraft, ohne etwas hinzuzufügen",
     "blendModes": {
       "opaque": "Undurchsichtig",
       "masked": "Ausschnitt",
       "translucent": "Durchscheinend",
       "additive": "Additiv",
       "modulate": "Multipliziert",
-      "alphaComposite": "Alpha Composite",
-      "alphaHoldout": "Alpha Holdout"
+      "alphaComposite": "Alpha-Komposition",
+      "alphaHoldout": "Alpha-Reserve"
     },
     "twoSided": "Beidseitig",
     "twoSidedHint": "Zeichnet auch die Rückseite der Flächen, für ein Blatt oder einen Stoff, der von beiden Seiten zu sehen ist",
@@ -595,6 +595,6 @@
     "outputInactiveUnlit": "Ohne Wirkung auf ein unbeleuchtetes Material — {{hint}}",
     "outputInactiveTranslucent": "Ohne Wirkung auf ein transluzentes Material — {{hint}}",
     "outputInactiveModel": "Ohne Wirkung, solange das Shading-Modell nicht aus dem Graphen kommt — {{hint}}",
-    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
+    "outputInactiveShadow": "Ohne Wirkung auf einen Schattenempfänger: Sein Mischmodus ist vom Material festgelegt, nicht vom Mischmodus — {{hint}}"
   }
 }

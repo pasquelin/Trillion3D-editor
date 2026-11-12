@@ -399,7 +399,7 @@
         "colorImage": "Görüntü olmadan etkisi yok: önce “Temel renk” içinden bir tane seçin.",
         "hiddenActor": "Nesne görünürken etkisi yok: önce gizleyin ya da bir Grup’un altına yerleştirin.",
         "lightFunction": "Önce hemen yukarıdan bir “Yansıtılan görüntü” seçin.",
-        "iesProfile": "Choose an “IES profile” for this lamp first: with no file there is no brightness to read. This row waits on the file named, not on its being read: an unreadable file leaves it with no effect.",
+        "iesProfile": "Önce bu lamba için bir “IES profili” seçin: dosya yoksa okunacak parlaklık yoktur. Bu satır adlandırılan dosyayı bekler, okunmasını değil: okunamayan bir dosya onu etkisiz bırakır.",
         "emissiveColor": "Siyah hiçbir şey yaymaz: önce “Işıma” içinden başka bir renk seçin.",
         "emissiveStrengthFirst": "Önce “Işıma şiddeti”ni 0’ın üzerine çıkarın.",
         "subsurfaceColor": "Siyah hiçbir şeyi geçirmez: önce başka bir “İç renk” seçin.",

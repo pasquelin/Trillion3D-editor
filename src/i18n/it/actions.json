@@ -261,7 +261,7 @@
       "pause": "Metti il gioco in pausa",
       "resume": "Riprendi il gioco",
       "step": "Avanza il gioco di un passo",
-      "timeDilation": "Set the game's pace",
+      "timeDilation": "Imposta il ritmo del gioco",
       "clearSave": "Cancella il salvataggio del gioco"
     },
     "inputMap": {
@@ -329,7 +329,7 @@
       "undo": "Annulla nella sequenza",
       "redo": "Ripristina nella sequenza",
       "settings": "Imposta la sequenza",
-      "trackSettings": "Set what a track does at the end",
+      "trackSettings": "Imposta la fine di una traccia",
       "rangeToPlayhead": "Allinea l’intervallo alla testina",
       "bind": "Aggiungi degli attori alla sequenza",
       "unbind": "Rimuovi degli attori dalla sequenza",
