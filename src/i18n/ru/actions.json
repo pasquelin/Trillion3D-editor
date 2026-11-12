@@ -261,6 +261,7 @@
       "pause": "Поставить игру на паузу",
       "resume": "Продолжить игру",
       "step": "Продвинуть игру на шаг",
+      "timeDilation": "Set the game's pace",
       "clearSave": "Очистить сохранение игры"
     },
     "inputMap": {

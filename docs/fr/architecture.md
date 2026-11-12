@@ -1558,8 +1558,12 @@ Le jeu les entend par Web Audio, le moteur n'ayant pas de son (`src/runtime/audi
 - `mixer.ts`, `pageMixer.ts` : les classes Master, Music, SFX, Voice sur le contexte unique de la
   page, réglées par Paramètres du projet › Audio (`project.audio`) et surchargées par `game.audio` ;
 - `voice.ts` : un son qui joue, sa chaîne de nœuds ; `soundWorld.ts` : les sons d'un monde,
-  l'écouteur sur la caméra, la concurrence des classes, les Volumes audio (réverbération, zones),
-  l'occlusion ; `reverb.ts` : la pièce d'un volume ;
+  l'écouteur du moteur (`world.listener` : son nœud, sinon la caméra), la concurrence des classes,
+  les Volumes audio (réverbération, zones), l'occlusion et le rythme (`hearing`, `hearingFor` de
+  `worldEars.ts`, lu à chaque image : `timeScale` de l'écouteur × `timeDilation` de l'horloge, son
+  volume, son budget de traces → vitesse de lecture, niveau, rayons par image). L'occlusion est un
+  rayon de `world.raycast` (`drawnBetween`), qui passe par l'acteur du son et celui de l'écouteur
+  en jeu, par les marqueurs de l'éditeur dans la vue ; `reverb.ts` : la pièce d'un volume ;
 - `sessionSounds.ts`, `gameSounds.ts` : une partie (mode Jeu et jeu exporté), ses Sons ambiants et
   `game.sound`, `game.playSound`, `game.audio`.
 

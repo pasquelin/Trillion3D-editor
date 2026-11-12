@@ -85,6 +85,12 @@ function logText(value: unknown): string {
   }
 }
 
+/** The one writer of a game's pace (a script's `game.timeDilation`, `play.timeDilation`). The
+ *  engine refuses a value outside its bounds, naming them: the caller's guard says so. */
+export function dilate(world: World, dilation: number): void {
+  world.clock.timeDilation = dilation
+}
+
 export function createGameApi(deps: GameApiDeps): GameApi {
   const listeners = new Map<string, Set<(data: unknown) => void>>()
   let timers: Timer[] = []
@@ -124,6 +130,12 @@ export function createGameApi(deps: GameApiDeps): GameApi {
     },
     pause: () => deps.pause(true),
     resume: () => deps.pause(false),
+    get timeDilation() {
+      return deps.world.clock.timeDilation
+    },
+    set timeDilation(dilation) {
+      dilate(deps.world, Number(dilation))
+    },
     sequence: name => deps.sequence(String(name)),
     effect: name => deps.effects.effect(String(name)),
     spawnEffect: (system, options) => deps.effects.spawn(String(system), options),

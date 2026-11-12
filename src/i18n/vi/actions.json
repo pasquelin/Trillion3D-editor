@@ -261,6 +261,7 @@
       "pause": "Tạm dừng game",
       "resume": "Tiếp tục game",
       "step": "Bước game",
+      "timeDilation": "Set the game's pace",
       "clearSave": "Xóa bản lưu của trò chơi"
     },
     "inputMap": {

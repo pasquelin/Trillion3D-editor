@@ -89,6 +89,7 @@ Sur un modèle : `self.anim`, ce qu'il joue (voir [Les animations](#les-animatio
 | `loadScene(scène, { start })`                         | Aller dans une autre scène, par son nom (`'Maison'`) ou son chemin, au Départ du joueur `start` (voir plus bas)                                                                                                                                           |
 | `newGame()`                                           | Oublier les valeurs gardées et repartir de la scène de départ du jeu                                                                                                                                                                                      |
 | `pause()`, `resume()`, `paused`                       | Mettre la partie en pause, la reprendre, savoir si elle l'est (voir plus bas)                                                                                                                                                                             |
+| `timeDilation`                                        | Lire ou régler le rythme du jeu : 0,25 ralentit, 2 accélère (voir plus bas)                                                                                                                                                                               |
 | `world`, `engine`                                     | Le monde et le module Trillion3D, en accès direct                                                                                                                                                                                                         |
 
 ## La pause
@@ -105,6 +106,38 @@ par `onUiAction` et `game.on('UiAction' | 'UiOpened' | 'UiClosed', …)`, ainsi 
 de `game.on`. C'est par là qu'un menu de pause reprend la partie : `onUpdate` ne tourne plus, une
 touche lue dans `onUpdate` ne peut donc pas la reprendre, son bouton Reprendre le peut. Un son
 joué pendant la pause commence à la reprise.
+
+## Le ralenti
+
+`game.timeDilation` lit ou règle le rythme du jeu face au temps réel (`world.clock.timeDilation`) :
+1 par défaut, 0,25 pour un ralenti, 2 pour une accélération ; le moteur refuse toute valeur hors de
+0,0001 à 20 (l'erreur est dite dans le journal). `game.time`, le `dt` d'`onUpdate`, `game.after`, le
+joueur, les animations, les séquences, les particules et les sons le suivent. Un script reçoit le
+`dt` dilaté d'une image : une image réelle de 0,1 s au plus, fois le rythme, soit jusqu'à 2 s à 20 ;
+c'est ce `dt` qu'il applique à ce qu'il déplace. Le joueur reçoit ce pas en un seul appel, et la
+physique suit le pas du moteur lui-même, qui ne rattrape qu'un nombre borné de pas par image :
+au-delà d'environ 4× elle avance moins vite que l'horloge. À un rythme élevé, les rafales d'un
+émetteur qui bouge, pour une même image, partent toutes de sa place d'alors ; si la boucle d'un
+émetteur est plus courte que l'image, seules les rafales du tour quitté et du tour où l'image finit
+partent, la phase avançant sur les tours entre les deux. Les sons suivent aussi, la hauteur avec eux
+(leurs fondus s'allongent d'autant) ; l'écouteur du moteur y joint, pour les sons seuls, son
+`timeScale`, sa pause et son volume. Les interfaces restent en temps réel, et un son joué avec `ui:
+true` aussi, sauf pendant la pause du jeu, qui suspend le son de la page ; il ignore aussi
+`timeScale` et la pause de l'écouteur, comme les sons `ui` du moteur. Un changement de scène remet
+le rythme à 1. L'action `play.timeDilation` le règle de même pendant une partie (`play.state` le
+lit).
+
+## L'écoute : l'écouteur et l'occlusion
+
+Les sons s'entendent depuis l'écouteur du moteur (`world.listener`) : le nœud qu'on lui donne, sinon
+la caméra du jeu (aussi quand ce nœud n'est plus dans la scène). L'occlusion
+(`attenuation.occlusion`) lance un rayon de la requête du moteur (`world.raycast`) de l'écouteur au
+son, une image après l'autre : ce qui est dessiné entre eux couvre le son, que ce soit un corps
+physique ou non. Le rayon passe par l'acteur du son lui-même (le nœud où il est accroché et ce qui
+en fait partie, les roues d'une voiture) et par celui de l'écouteur (le pion tout entier, sa
+capsule) ; l'acteur qui les contient, une maison ou la coque d'un navire, couvre bien le son. Seule
+la géométrie pleine dessinée couvre : ni les lignes ; l'herbe, le feuillage et les maillages
+instanciés sont passés par. L'éditeur, dans sa vue, passe de même ses propres marqueurs.
 
 ## Les commandes : actions et contextes
 
@@ -480,11 +513,12 @@ export default defineScript({
 | `onFinished(écouteur)`                        | Appelé à chaque fin ou arrêt ; le résultat arrête d'écouter                                        |
 | `playing`, `name`, `sound`, `group`           | Joue-t-il (ou se charge-t-il), son nom, son fichier, sa classe                                     |
 
-Les courbes des fondus : `linear`, `logarithmic`, `sCurve`, `sin`. Les options
-de `playSound` : `position`, `attachTo`, `volume`, `pitch`, `startTime`, `loop` (faux par défaut),
-`group` (`music`, `sfx`, `voice` ; sans, Master seul), `fadeIn`, et `attenuation` quand il a une
-place : `{ radius: 4, falloffDistance: 36, curve: 'linear', shape: 'sphere', … }`, chaque champ
-absent gardant sa valeur par défaut (en mètres et en degrés ; voir `game.d.ts`).
+Les courbes des fondus : `linear`, `logarithmic`, `sCurve`, `sin`. Les options de `playSound` :
+`position`, `attachTo`, `volume`, `pitch`, `startTime`, `loop` (faux par défaut), `group` (`music`,
+`sfx`, `voice` ; sans, Master seul), `fadeIn`, `ui` (un son d'interface, qui garde le temps réel),
+et `attenuation` quand il a une place : `{ radius: 4, falloffDistance: 36, curve: 'linear', shape:
+'sphere', … }`, chaque champ absent gardant sa valeur par défaut (en mètres et en degrés ; voir
+`game.d.ts`).
 
 `game.audio` règle les classes de son (Paramètres du projet › Audio) un temps :
 `getVolume(classe)`, `setVolume(classe, volume, secondes = 1)` (`master`, `music`, `sfx`

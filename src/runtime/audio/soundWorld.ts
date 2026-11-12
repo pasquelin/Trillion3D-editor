@@ -1,3 +1,4 @@
+import type { Object3D } from 'trillion3d'
 import { listeners } from '@/helpers/listeners'
 import type { ActorOf } from '@/model/level'
 import {
@@ -7,17 +8,25 @@ import {
   type MixGroup,
   type SoundGroup,
 } from '@/model/sound'
-import { distanceBetween, listenerAxes, type Pose, type Vec3 } from './attenuation'
+import {
+  AT_THE_LISTENER,
+  distanceBetween,
+  IDENTITY,
+  listenerAxes,
+  type Pose,
+  type Vec3,
+} from './attenuation'
 import type { FadeCurve } from './fades'
-import type { Mixer } from './mixer'
+import { aim, easeOver, GLIDE, type Mixer } from './mixer'
 import { createReverb, reverbSettingsOf, wetLevel } from './reverb'
-import { createVoice, OPEN_ZONE, type Surroundings, type Voice } from './voice'
+import { createVoice, OPEN_ZONE, type Surroundings, type Voice, type VoiceHearing } from './voice'
 
 /**
- * The sounds of one world: the listener copied from the camera every frame, the scene's Ambient
- * Sounds and the sounds scripts start, each attenuated round the listener; the concurrency of the
- * sound classes; the Audio Volumes' reverb on the listener and their walls on the sounds. Shared
- * by the editor's viewport, the play mode and the exported game.
+ * The sounds of one world: the listener on the engine's (`world.listener`) every frame, the
+ * scene's Ambient Sounds and the sounds scripts start, each attenuated round the listener, paced
+ * and levelled by the world's listener; the concurrency of the sound classes; the Audio Volumes'
+ * reverb on the listener and their walls on the sounds. Shared by the editor's viewport, the play
+ * mode and the exported game.
  */
 
 export type SoundWorldDeps = {
@@ -26,11 +35,21 @@ export type SoundWorldDeps = {
   /** A sound file of the project, decoded. */
   load: (path: string) => Promise<AudioBuffer>
   warn: (text: string) => void
-  /** Where the ears are: the camera the world is seen through. */
+  /** Where the ears are: the engine's listener (its node, else the camera the world is seen
+   *  through). */
   listener: () => Pose | null
-  /** Whether geometry stands between two points (occlusion), asked a few times a second. */
-  blocked?: (from: Vec3, to: Vec3) => Promise<boolean>
+  /** Whether geometry stands between two points (occlusion), asked of the sounds that want it
+   *  within the listener's budget a frame; `owner` is the node the sound hangs on, if any. */
+  blocked?: (from: Vec3, to: Vec3, owner?: Object3D) => Promise<boolean>
+  /** What the world's listener asks of its sounds, read every frame. */
+  hearing: () => Hearing
+  /** Called first in each `frame`: what the other dependencies read once a frame is made ready. */
+  beforeFrame?: () => void
 }
+
+/** The world listener's pace and level for the sounds, and how many occlusion traces it allows
+ *  a frame. */
+export type Hearing = VoiceHearing & { traces: number }
 
 /** What starts a sound: at a place, attached to an actor, or in 2D. */
 export type SoundRequest = {
@@ -44,6 +63,10 @@ export type SoundRequest = {
   /** Seconds it fades in over, along `fadeCurve`. */
   fadeIn?: number
   fadeCurve?: FadeCurve
+  /** An interface sound: it plays at real time, whatever the world's pace. */
+  ui?: boolean
+  /** The node it hangs on, which never occludes it (`blocked`). */
+  owner?: Object3D
   /** Null: 2D. */
   attenuation?: AttenuationSettings | null
   /** Where it stands, read every frame; absent with an attenuation, at the listener. */
@@ -57,12 +80,22 @@ export type SoundInstance = ReturnType<SoundWorld['play']>
 export type SoundWorld = ReturnType<typeof createSoundWorld>
 
 /** An Audio Volume, and how to tell whether a point stands in it. */
-export type VolumeEntry = { actor: ActorOf<'audioVolume'>; contains: (point: Vec3) => boolean }
+export type VolumeEntry = {
+  actor: ActorOf<'audioVolume'>
+  contains: (point: Vec3) => boolean
+  /** Called once a frame, before any `contains`: the volume's place is read then, not per sound. */
+  refresh?: () => void
+}
 
 /** An Ambient Sound actor and where it stands. */
-export type AmbientEntry = { actor: ActorOf<'ambientSound'>; pose: () => Pose | null }
+export type AmbientEntry = {
+  actor: ActorOf<'ambientSound'>
+  pose: () => Pose | null
+  /** The node it hangs on, which never occludes it. */
+  object?: Object3D
+}
 
-/** Seconds between two occlusion traces of one sound. */
+/** Seconds, in real time, before a sound's occlusion is asked again. */
 const OCCLUSION_INTERVAL = 0.1
 
 type Playing = {
@@ -70,9 +103,14 @@ type Playing = {
   request: SoundRequest
   order: number
   occluded: boolean
+  /** Where it stands at this frame; none for a 2D sound. */
+  at: Pose | null
   tracedAt: number
   tracing: boolean
 }
+
+/** The real time in seconds: it runs while a game is paused, the audio clock does not. */
+const now = () => performance.now() / 1000
 
 /** What restarts an Ambient Sound when it changes: all but where it stands and what it is called. */
 function ambientKey(actor: ActorOf<'ambientSound'>): string {
@@ -93,19 +131,45 @@ function requestOfAmbient(entry: AmbientEntry): SoundRequest {
     attenuation: attenuationOf(actor.attenuation),
     at: entry.pose,
     name: actor.name,
+    ...(entry.object && { owner: entry.object }),
   }
 }
+
+/** A copy of what the listener asks, which its source rewrites at each read. */
+const pulled = ({ pace, volume }: Hearing): VoiceHearing => ({ pace, volume })
 
 export function createSoundWorld(deps: SoundWorldDeps) {
   /** The files that could not be played, said once each. */
   const unplayable = new Set<string>()
   const playing = new Set<Playing>()
   let order = 0
-  let clock = 0
+  /** What the sounds were last paced and levelled by (`deps.hearing`). */
+  let hearing: VoiceHearing = pulled(deps.hearing())
   let volumes: readonly VolumeEntry[] = []
-  const reverbs = new Map<string, { key: string; wet: GainNode; convolver: ConvolverNode }>()
-  const ambient = new Map<string, { key: string; instance: SoundInstance }>()
+  /** Each Audio Volume's reverb: its settings and the key that tells a change (worked out when
+   *  its actor changes, not at every frame), and the room built from them once the listener
+   *  stands in it. */
+  type Reverb = {
+    source: unknown
+    settings: ReturnType<typeof reverbSettingsOf>
+    key: string
+    room: { wet: GainNode; convolver: ConvolverNode; bus: AudioNode } | null
+  }
+  const reverbs = new Map<string, Reverb>()
+  const dropRoom = (held: Reverb | undefined) => {
+    // The bus's edge to the convolver too: left, every dropped room would stay fed.
+    held?.room?.bus.disconnect(held.room.convolver)
+    held?.room?.convolver.disconnect()
+    held?.room?.wet.disconnect()
+    if (held) held.room = null
+  }
+  const ambient = new Map<
+    string,
+    { key: string; instance: SoundInstance; request: SoundRequest; object?: Object3D }
+  >()
   let listenerAt: Vec3 | null = null
+  /** The place of a sound that has none of its own, reused: it is the listener's. */
+  const atListener: Pose = { position: [0, 0, 0], quaternion: IDENTITY }
 
   /** Asked at each start: the page's cache answers at once for a file unchanged since. */
   const bufferOf = (path: string): Promise<AudioBuffer | null> =>
@@ -115,8 +179,10 @@ export function createSoundWorld(deps: SoundWorldDeps) {
       return null
     })
 
-  const positionOf = (request: SoundRequest): Vec3 | null =>
-    request.attenuation ? (request.at?.()?.position ?? listenerAt) : null
+  /** Where a sound stands: its own place, else the listener's when it has an attenuation; none
+   *  for a 2D sound. */
+  const placeOf = (request: SoundRequest): Pose | null =>
+    request.attenuation ? (request.at?.() ?? (listenerAt ? atListener : null)) : null
 
   /** The voice that gives way to a newcomer past a class's count, or `newcomer` for « none ». */
   function victimOf(
@@ -202,7 +268,8 @@ export function createSoundWorld(deps: SoundWorldDeps) {
       if (attempt !== mine) return
       if (!mixer || !buffer) return done()
       mixer.wake()
-      if (!admit(request.group ?? null, positionOf(request), mixer)) return done()
+      const place = placeOf(request)
+      if (!admit(request.group ?? null, place?.position ?? null, mixer)) return done()
       const voice = createVoice(
         mixer,
         {
@@ -211,6 +278,8 @@ export function createSoundWorld(deps: SoundWorldDeps) {
           loop: request.loop ?? false,
           volume,
           pitch,
+          hearing,
+          ui: request.ui ?? false,
           attenuation: request.attenuation ?? null,
         },
         () => {
@@ -222,7 +291,8 @@ export function createSoundWorld(deps: SoundWorldDeps) {
         request,
         order: order++,
         occluded: false,
-        tracedAt: -1,
+        at: place,
+        tracedAt: -OCCLUSION_INTERVAL,
         tracing: false,
       }
       entry = own
@@ -232,7 +302,8 @@ export function createSoundWorld(deps: SoundWorldDeps) {
         voice.setFader(0)
         voice.fade(fade.level, fade.seconds, fade.curve, 'hold')
       } else voice.setFader(fade.level)
-      voice.hear(request.at?.() ?? null, listenerAt, around(own))
+      if (!fresh) readVolumes()
+      voice.hear(place, listenerAt, around(own))
       voice.start(offset)
     }
 
@@ -304,7 +375,7 @@ export function createSoundWorld(deps: SoundWorldDeps) {
    * `ear` the volume the listener stands in, found once a frame for every sound.
    */
   function around(entry: Playing, ear = volumeAt(listenerAt)): Surroundings {
-    const at = positionOf(entry.request)
+    const at = entry.at?.position ?? null
     const mouth = volumeAt(at)
     let zone = OPEN_ZONE
     if (at && ear && ear !== mouth) {
@@ -327,40 +398,81 @@ export function createSoundWorld(deps: SoundWorldDeps) {
     return { occluded: entry.occluded, zone }
   }
 
-  function trace(entry: Playing, at: Vec3) {
-    if (!deps.blocked || !listenerAt || entry.tracing) return
-    if (clock - entry.tracedAt < OCCLUSION_INTERVAL) return
+  /** How many occlusion traces the listener allows a frame, as of the last frame. */
+  let budget = 0
+  /** Whether the Audio Volumes' places were read since they were given: a frame reads them, and
+   *  a sound that starts before any frame reads them once (`readVolumes`). */
+  let fresh = false
+  const readVolumes = () => {
+    for (const one of volumes) one.refresh?.()
+    fresh = true
+  }
+  /** A sound that has a place of its own and an occlusion to trace. */
+  type Located = Playing & { at: Pose }
+  /** The sounds that ask a trace this frame, reused. */
+  const asking: Located[] = []
+
+  /** Whether the sound wants a trace now: it has an occlusion and a place of its own (one at the
+   *  listener has nothing between), none is under way, and its interval has passed. */
+  const traceable = (entry: Playing): entry is Located =>
+    entry.at !== null &&
+    listenerAt !== null &&
+    entry.request.attenuation?.occlusion === true &&
+    distanceBetween(entry.at.position, listenerAt) >= AT_THE_LISTENER
+  /** Whether a traceable sound is due: none under way, and its interval has passed. */
+  const due = (entry: Playing, at: number) =>
+    !entry.tracing && at - entry.tracedAt >= OCCLUSION_INTERVAL
+
+  /** Asks whether geometry blocks the line from the listener to the sound, at `real` time. */
+  function trace(
+    entry: Located,
+    blocked: NonNullable<SoundWorldDeps['blocked']>,
+    from: Vec3,
+    real: number,
+  ) {
     entry.tracing = true
-    entry.tracedAt = clock
-    deps
-      .blocked(listenerAt, at)
-      .then(blocked => (entry.occluded = blocked))
-      .catch(() => (entry.occluded = false))
+    entry.tracedAt = real
+    // Copies: the ears' place and the sound's pose are rewritten each frame, and a `blocked` may
+    // read them after an await.
+    blocked([...from], [...entry.at.position], entry.request.owner)
+      // An answer that lands once the sound can no longer be traced, or the listener allows
+      // none, is not true. A trace that fails is no answer: what was known stands.
+      .then(isBlocked => (entry.occluded = isBlocked && traceable(entry) && budget > 0))
+      .catch(() => undefined)
       .finally(() => (entry.tracing = false))
+  }
+
+  function reverbOf(actor: ActorOf<'audioVolume'>): Reverb {
+    const known = reverbs.get(actor.id)
+    // An actor with no reverb has `undefined` for a source, as a miss has no entry: told apart.
+    if (known && known.source === actor.reverb) return known
+    const settings = reverbSettingsOf(actor.reverb)
+    const key = JSON.stringify(settings)
+    if (known && known.key === key) {
+      known.source = actor.reverb
+      return known
+    }
+    dropRoom(known)
+    const made: Reverb = { source: actor.reverb, settings, key, room: null }
+    reverbs.set(actor.id, made)
+    return made
   }
 
   /** The reverb of the volume the listener stands in heard, every other one faded out. */
   function hearRooms(mixer: Mixer, ear: VolumeEntry | null) {
-    const now = mixer.context.currentTime
+    const audioNow = mixer.context.currentTime
     for (const one of volumes) {
-      const settings = reverbSettingsOf(one.actor.reverb)
-      const key = JSON.stringify(settings)
-      let room = reverbs.get(one.actor.id)
-      if (room && room.key !== key) {
-        room.convolver.disconnect()
-        room.wet.disconnect()
-        room = undefined
-      }
-      if (!room && one === ear && settings.apply) {
+      const held = reverbOf(one.actor)
+      const { settings } = held
+      if (!held.room && one === ear && settings.apply) {
         const convolver = createReverb(mixer.context, settings)
         const wet = mixer.context.createGain()
         wet.gain.value = 0
         mixer.reverbBus.connect(convolver).connect(wet).connect(mixer.output)
-        room = { key, wet, convolver }
-        reverbs.set(one.actor.id, room)
+        held.room = { wet, convolver, bus: mixer.reverbBus }
       }
       const level = one === ear && one.actor.enabled !== false ? wetLevel(settings) : 0
-      room?.wet.gain.setTargetAtTime(level, now, Math.max(0.01, settings.fadeTime / 3))
+      if (held.room) aim(held.room.wet.gain, level, audioNow, easeOver(settings.fadeTime, 0.01))
     }
   }
 
@@ -380,10 +492,20 @@ export function createSoundWorld(deps: SoundWorldDeps) {
         kept.add(entry.actor.id)
         const key = ambientKey(entry.actor)
         const held = ambient.get(entry.actor.id)
-        if (held?.key === key) continue
+        if (held?.key === key) {
+          // Its node rebuilt with the same sound (a reparent): the sound follows the new one, and
+          // its owner is the new one, without starting over.
+          if (held.object !== entry.object) {
+            held.request.at = entry.pose
+            held.request.owner = entry.object
+            held.object = entry.object
+          }
+          continue
+        }
         held?.instance.stop()
-        const instance = play(requestOfAmbient(entry))
-        ambient.set(entry.actor.id, { key, instance })
+        const request = requestOfAmbient(entry)
+        const instance = play(request)
+        ambient.set(entry.actor.id, { key, instance, request, object: entry.object })
         if (entry.actor.sound && entry.actor.autoActivate !== false) instance.play()
       }
       for (const [id, held] of ambient)
@@ -410,32 +532,57 @@ export function createSoundWorld(deps: SoundWorldDeps) {
     },
     syncVolumes(entries: readonly VolumeEntry[]) {
       volumes = entries
+      fresh = false
       const kept = new Set(entries.map(one => one.actor.id))
-      for (const [id, room] of reverbs)
-        if (!kept.has(id)) {
-          room.convolver.disconnect()
-          room.wet.disconnect()
-          reverbs.delete(id)
-        }
+      for (const [id, held] of reverbs) {
+        if (kept.has(id)) continue
+        dropRoom(held)
+        reverbs.delete(id)
+      }
     },
-    /** The listener on the camera, every sound heard from it: one call a frame. */
-    frame(dt: number) {
-      clock += dt
+    /**
+     * The listener's ears on the engine's (`listener`: its node, else the camera), every sound
+     * heard from it, paced and levelled by the world's listener, a few occlusion traces asked:
+     * one call a frame.
+     */
+    frame() {
+      deps.beforeFrame?.()
       const mixer = deps.mixer()
       const ear = deps.listener()
       listenerAt = ear?.position ?? null
+      if (listenerAt) atListener.position = listenerAt
       if (!mixer) return
-      if (ear) placeListener(mixer.context.listener, ear, mixer.context.currentTime)
-      const room = volumeAt(listenerAt)
-      for (const entry of playing) {
-        const { request } = entry
-        // A sound with an attenuation and no place of its own stands at the listener.
-        const at = request.attenuation
-          ? (request.at?.() ?? (listenerAt ? { position: listenerAt, quaternion: IDENTITY } : null))
-          : null
-        if (at && request.attenuation?.occlusion) trace(entry, at.position)
-        entry.voice.hear(at, listenerAt, around(entry, room))
+      const audioTime = mixer.context.currentTime
+      if (ear) placeListener(mixer.context.listener, ear, audioTime)
+      const heard = deps.hearing()
+      if (heard.pace !== hearing.pace || heard.volume !== hearing.volume) {
+        hearing = pulled(heard)
+        for (const one of playing) one.voice.setHearing(hearing)
       }
+      readVolumes()
+      const room = volumeAt(listenerAt)
+      // A listener that allows no trace has none to be behind a wall of.
+      budget = Math.max(0, Math.floor(heard.traces))
+      const { blocked } = deps
+      const real = now()
+      asking.length = 0
+      // One walk: each sound's place, its occlusion cleared if it can no longer be traced, and
+      // the ones that ask a trace now.
+      for (const entry of playing) {
+        entry.at = placeOf(entry.request)
+        if (!traceable(entry) || budget === 0) entry.occluded = false
+        else if (blocked && due(entry, real)) asking.push(entry)
+      }
+      if (blocked && listenerAt && asking.length > 0) {
+        // The listener's budget a frame: the longest waiting first, so sounds that start together
+        // are traced over a few frames and none waits for ever.
+        if (asking.length > budget) {
+          asking.sort((a, b) => a.tracedAt - b.tracedAt)
+          asking.length = budget
+        }
+        for (const entry of asking) trace(entry, blocked, listenerAt, real)
+      }
+      for (const entry of playing) entry.voice.hear(entry.at, listenerAt, around(entry, room))
       hearRooms(mixer, room)
     },
     /** What plays now, for `sound.status`. */
@@ -448,7 +595,10 @@ export function createSoundWorld(deps: SoundWorldDeps) {
         ...one.voice.reading(),
       })),
     /** The Audio Volumes' rooms made so far, and how loud each plays now. */
-    rooms: () => [...reverbs].map(([volume, room]) => ({ volume, wet: room.wet.gain.value })),
+    rooms: () =>
+      [...reverbs].flatMap(([volume, held]) =>
+        held.room ? [{ volume, wet: held.room.wet.gain.value }] : [],
+      ),
     get listener() {
       return listenerAt
     },
@@ -456,33 +606,26 @@ export function createSoundWorld(deps: SoundWorldDeps) {
     stopAll,
     dispose() {
       stopAll()
-      for (const room of reverbs.values()) {
-        room.convolver.disconnect()
-        room.wet.disconnect()
-      }
+      for (const held of reverbs.values()) dropRoom(held)
       reverbs.clear()
     },
   }
 }
-
-const IDENTITY = { x: 0, y: 0, z: 0, w: 1 }
-
-const GLIDE = 0.03
 
 /** The ears where the camera is, facing where it looks (Web Audio's listener, or its older API). */
 function placeListener(listener: AudioListener, pose: Pose, now: number) {
   const { forward, up } = listenerAxes(pose.quaternion)
   const [x, y, z] = pose.position
   if (listener.positionX) {
-    listener.positionX.setTargetAtTime(x, now, GLIDE)
-    listener.positionY.setTargetAtTime(y, now, GLIDE)
-    listener.positionZ.setTargetAtTime(z, now, GLIDE)
-    listener.forwardX.setTargetAtTime(forward[0], now, GLIDE)
-    listener.forwardY.setTargetAtTime(forward[1], now, GLIDE)
-    listener.forwardZ.setTargetAtTime(forward[2], now, GLIDE)
-    listener.upX.setTargetAtTime(up[0], now, GLIDE)
-    listener.upY.setTargetAtTime(up[1], now, GLIDE)
-    listener.upZ.setTargetAtTime(up[2], now, GLIDE)
+    aim(listener.positionX, x, now, GLIDE)
+    aim(listener.positionY, y, now, GLIDE)
+    aim(listener.positionZ, z, now, GLIDE)
+    aim(listener.forwardX, forward[0], now, GLIDE)
+    aim(listener.forwardY, forward[1], now, GLIDE)
+    aim(listener.forwardZ, forward[2], now, GLIDE)
+    aim(listener.upX, up[0], now, GLIDE)
+    aim(listener.upY, up[1], now, GLIDE)
+    aim(listener.upZ, up[2], now, GLIDE)
     return
   }
   listener.setPosition(x, y, z)

@@ -1,5 +1,9 @@
 {
- "pending": {},
+ "pending": {
+  "all": [
+   "actions.play.timeDilation"
+  ]
+ },
  "stale": {},
  "sources": {
   "actions": {
@@ -264,6 +268,7 @@
     "pause": "e5415b",
     "resume": "4fc3f1",
     "step": "1c1f0d",
+    "timeDilation": "d471eb",
     "clearSave": "e42b1f"
    },
    "inputMap": {

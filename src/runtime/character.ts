@@ -38,6 +38,9 @@ import type { PlayedLevel } from './gameSettings'
  */
 export type PlayerRig = {
   readonly handle: PlayerHandle
+  /** The object the player is, which the game actually runs now (a vehicle or flown pawn, the
+   *  Player Start the character walks under); null with no body. Sounds pass it by. */
+  readonly pawn: Object3D | null
   /** The character's feet, in the world; null without a character. */
   feet(): Vec3 | null
   readonly height: number
@@ -428,6 +431,7 @@ function characterRig(
   placeBody()
 
   return {
+    pawn: marker,
     handle: {
       exists: true,
       getPosition: feet,
@@ -517,6 +521,7 @@ function viewRig(world: World, step: () => void): PlayerRig {
   const { camera } = world
   const at = (): Vec3 => [camera.position.x, camera.position.y, camera.position.z]
   return {
+    pawn: null,
     handle: {
       exists: false,
       getPosition: at,

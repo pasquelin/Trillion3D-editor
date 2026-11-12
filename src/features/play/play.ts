@@ -1,3 +1,4 @@
+import { dilate } from '@/runtime/gameApi'
 import type { GameLogLevel } from '@/runtime/contract'
 import type { RunningGame } from '@/runtime/game'
 import { listeners } from '@/helpers/listeners'
@@ -58,6 +59,14 @@ export function pausePlay(paused: boolean): boolean {
   return true
 }
 
+/** Sets the running game's time dilation; whether there was a game to. */
+export function dilatePlay(dilation: number): boolean {
+  const game = run?.game
+  if (!game) return false
+  dilate(game.world, dilation)
+  return true
+}
+
 /** The game paused or resumed, by the editor or by a script: the bar and the actions follow. */
 export function gamePaused(paused: boolean): void {
   useEditorStore.setState({ playPaused: paused })
@@ -103,6 +112,7 @@ export function playState() {
   return {
     playing: isPlaying(),
     paused: run?.game?.paused ?? false,
+    timeDilation: run?.game?.world.clock.timeDilation ?? 1,
     ready: run?.ready ?? false,
     elapsed: run ? Math.round((Date.now() - run.started) / 100) / 10 : 0,
     gameTime: Math.round((run?.game?.time ?? 0) * 10) / 10,

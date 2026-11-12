@@ -1,14 +1,20 @@
 import { createSoundAids } from '@/engine/soundAids'
 import type { Viewport } from '@/engine/viewport'
-import type { ActorOf, Level } from '@/model/level'
+import type { Level } from '@/model/level'
 import { isSoundPath } from '@/model/project'
 import { attenuationOf } from '@/model/sound'
-import { poseOf } from '@/runtime/audio/gameSounds'
+import { followPose } from '@/runtime/audio/gameSounds'
 import { soundLoader } from '@/runtime/audio/pageContext'
 import { pageMixer, setPageAudio } from '@/runtime/audio/pageMixer'
-import { drawnBetween, volumeContains } from '@/runtime/audio/sessionSounds'
 import { forgetSound } from '@/runtime/audio/soundBuffers'
 import { createSoundWorld, type SoundWorld } from '@/runtime/audio/soundWorld'
+import {
+  ambientEntries,
+  drawnBetween,
+  earsFor,
+  hearingFor,
+  volumeEntries,
+} from '@/runtime/audio/worldEars'
 import { useEditorStore, writeLog } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
 import { onFileChange, useProjectStore } from '@/stores/project'
@@ -28,19 +34,20 @@ export const viewportSounds = (): SoundWorld | null => heard
  */
 export function attachViewportSounds(viewport: Viewport): () => void {
   const aids = createSoundAids(viewport.world)
+  // The editor's own bodies (this speaker's among them) are no walls.
+  const ears = earsFor(viewport.world, { extra: () => viewport.markers() })
   const sounds = createSoundWorld({
     mixer: pageMixer,
     load: soundLoader(editorAssets),
     warn: text => writeLog('warning', 'engine', text),
-    listener: () => poseOf(viewport.world.camera),
-    // The editor's own bodies (this speaker's among them) are no walls.
-    blocked: drawnBetween(viewport.engine, viewport.world, () => viewport.markers()),
+    listener: ears.pose,
+    beforeFrame: ears.refresh,
+    blocked: drawnBetween(viewport.engine, viewport.world, ears.skip),
+    hearing: hearingFor(viewport.world),
   })
   let frame = 0
-  let last = 0
-  const tick = (stamp: number) => {
-    sounds.frame(last ? Math.min(0.1, (stamp - last) / 1000) : 0)
-    last = stamp
+  const tick = () => {
+    sounds.frame()
     frame = requestAnimationFrame(tick)
   }
   const run = (on: boolean) => {
@@ -49,30 +56,30 @@ export function attachViewportSounds(viewport: Viewport): () => void {
     else {
       cancelAnimationFrame(frame)
       frame = 0
-      last = 0
     }
   }
 
-  const ambientOf = (level: Level) =>
+  /** The level's sound actors (Ambient Sounds, Audio Volumes) that stand in the viewport, with
+   *  their nodes: the kind is looked at before the node is asked for. */
+  const placedOf = (level: Level) =>
     level.actors.flatMap(actor => {
-      if (actor.kind !== 'ambientSound') return []
+      if (actor.kind !== 'ambientSound' && actor.kind !== 'audioVolume') return []
       const object = viewport.objectOf(actor.id)
-      return object ? [{ actor: actor satisfies ActorOf<'ambientSound'>, object }] : []
+      return object ? [{ actor, object }] : []
     })
 
   const sync = () => {
     const { level, selection } = useLevelStore.getState()
     const { play, realtimeAudio } = useEditorStore.getState()
     const editing = play === 'editing'
-    const placed = level ? ambientOf(level) : []
+    const placed = level ? placedOf(level) : []
     aids.show(
       editing
-        ? placed
-            .filter(({ actor }) => selection.includes(actor.id))
-            .map(({ actor, object }) => ({
-              settings: attenuationOf(actor.attenuation),
-              pose: poseOf(object),
-            }))
+        ? placed.flatMap(({ actor, object }) =>
+            actor.kind === 'ambientSound' && selection.includes(actor.id)
+              ? [{ settings: attenuationOf(actor.attenuation), pose: followPose(object)() }]
+              : [],
+          )
         : [],
     )
     const hearing = editing && realtimeAudio && level !== null
@@ -81,15 +88,8 @@ export function attachViewportSounds(viewport: Viewport): () => void {
       heard = null
       return run(false)
     }
-    sounds.syncAmbient(placed.map(({ actor, object }) => ({ actor, pose: () => poseOf(object) })))
-    sounds.syncVolumes(
-      level.actors.flatMap(actor => {
-        const object = actor.kind === 'audioVolume' ? viewport.objectOf(actor.id) : null
-        return actor.kind === 'audioVolume' && object
-          ? [{ actor, contains: volumeContains(viewport.engine, object, actor.extent) }]
-          : []
-      }),
-    )
+    sounds.syncAmbient(ambientEntries(placed))
+    sounds.syncVolumes(volumeEntries(viewport.engine, placed))
     heard = sounds
     run(true)
   }
