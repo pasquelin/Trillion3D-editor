@@ -65,7 +65,7 @@ import {
 import { soundDuration } from '@/runtime/audio/soundBuffers'
 import { composedFrameAt } from '@/runtime/sequenceCompose'
 import { cutAt, sectionsAt } from '@/runtime/sequenceEval'
-import { newKey, settledKeys } from '@/runtime/sequenceCurve'
+import { newKey, settledChannel } from '@/runtime/sequenceCurve'
 import { editorAssets } from '@/vfs/projectUrls'
 import { currentValues } from '@/runtime/sequenceValues'
 import { addActors, removeActors } from '@/model/edits'
@@ -113,13 +113,11 @@ function channelOf(
 ): SequenceChannel | undefined {
   if (!keys || keys.length === 0) return undefined
   const { preInfinity, postInfinity } = held ?? {}
-  return {
-    keys: settledKeys(
-      keys.map(key => newKey(secondsToUs(key.time), key.value, key.interpolation ?? 'cubic')),
-    ),
+  return settledChannel({
+    keys: keys.map(key => newKey(secondsToUs(key.time), key.value, key.interpolation ?? 'cubic')),
     ...(preInfinity ? { preInfinity } : {}),
     ...(postInfinity ? { postInfinity } : {}),
-  }
+  })
 }
 
 const EVENT_FIELDS = {

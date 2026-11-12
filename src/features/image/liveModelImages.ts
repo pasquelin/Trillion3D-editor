@@ -1,5 +1,6 @@
 import type { LoadedModel } from 'trillion3d'
 import { watchModels } from '@/runtime/modelLoadHook'
+import { allWarned } from '@shared/promises'
 import { projectPathOf } from '@/vfs/types'
 
 /**
@@ -87,11 +88,8 @@ function recordsOf(manifests: ReadonlySet<string>, index: number): LoadedModel[]
  * Settles once each call is answered; one refused is said, the others shown: a world closing
  * meanwhile, a model replaced by a compile.
  */
-async function eachModel<T>(items: readonly T[], call: (item: T) => Promise<void>): Promise<void> {
-  for (const result of await Promise.allSettled(items.map(call)))
-    if (result.status === 'rejected')
-      console.warn('[trillion3d-editor] a live model image was refused', result.reason)
-}
+const eachModel = <T>(items: readonly T[], call: (item: T) => Promise<void>): Promise<void> =>
+  allWarned(items.map(call), 'a live model image was refused')
 
 /**
  * Shows `picture` as image `index` of every model loaded from one of `manifests` — project paths —

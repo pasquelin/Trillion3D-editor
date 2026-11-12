@@ -1,4 +1,5 @@
 import type { SequenceSoundVoice } from 'trillion3d'
+import type { SequenceAudio } from '@/model/sequence'
 import type { SoundGroup } from '@/model/sound'
 import { messageOf } from '@shared/guards'
 import { wakePageAudio } from './audio/pageContext'
@@ -15,6 +16,10 @@ import type { Pace } from './sequencePace'
  * sequence it was made for (see `SequenceVoices.voice`). Shared by the editor's preview, play mode
  * and the exported game.
  */
+
+/** A sound of a sequence, for what makes it the same one: its file, and where it plays. The
+ *  `keep` key of its voice, so a sequence made again while it plays does not restart it. */
+export const soundKey = (sound: SequenceAudio) => `${sound.id}|${sound.start}|${sound.offset}`
 
 /** What this needs of Web Audio: one context's sources and gains. */
 type AudioOut = {
@@ -190,12 +195,9 @@ export function createSequenceVoices(
       wakePageAudio()
       const now = out()?.currentTime ?? 0
       // Sounding about there already: re-timed from now on, not restarted.
-      if (standsNear(offset, now)) {
-        asked = { offset, at: now }
-        return
-      }
+      const near = standsNear(offset, now)
       asked = { offset, at: now }
-      start()
+      if (!near) start()
     }
 
     return line

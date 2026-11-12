@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { orElse } from '@shared/promises'
 import { runQuietly } from '@/core/actions/registry'
 import { i18n } from '@/i18n/i18n'
 import {
@@ -651,7 +652,7 @@ async function readWorld(
   for (const { paths } of listed) for (const path of paths) wanted.set(normalizePath(path), false)
   let done = 0
   await inBatches([...wanted], AT_ONCE, async ([path, optional]) => {
-    const bytes = optional ? await fs.read(path).catch(() => null) : await fs.read(path)
+    const bytes = optional ? await orElse(fs.read(path), null) : await fs.read(path)
     if (bytes) files.set(path, bytes)
     onRead(++done, wanted.size)
   })
@@ -1046,7 +1047,7 @@ onBeforeMove(async changes => {
   }
   // The move waits for each to stop (a bound for one that does not): none writes into the folder
   // that goes. A job cleared from the list meanwhile is stopped too.
-  await Promise.all(running.map(job => waitForJob(job.id, STOP_WAIT_MS).catch(() => undefined)))
+  await Promise.all(running.map(job => orElse(waitForJob(job.id, STOP_WAIT_MS), undefined)))
 })
 // Another project, or none: what was kept or run for the one left goes. A bridge compile would run
 // minutes for nothing, and a page compile falling back to the bridge would upload a project no

@@ -311,23 +311,33 @@ export type Refusal = {
   text: string
 }
 
-const REFUSAL_KEYS: Record<Exclude<Refusal['code'], 'other'>, string> = {
-  choice: 'settings.refusal.choice',
-  boolean: 'settings.refusal.boolean',
-  number: 'settings.refusal.number',
-  whole: 'settings.refusal.whole',
-  min: 'settings.refusal.min',
-  above: 'settings.refusal.above',
-  max: 'settings.refusal.max',
-  text: 'settings.refusal.text',
+type Coded = Exclude<Refusal['code'], 'other'>
+
+/** Each coded refusal: its key in the reader's words, and its sentence in English. */
+const REFUSALS: Record<Coded, { key: string; english: (bound?: string | number) => string }> = {
+  choice: { key: 'settings.refusal.choice', english: bound => `must be one of ${bound}` },
+  boolean: { key: 'settings.refusal.boolean', english: () => 'must be true or false' },
+  number: { key: 'settings.refusal.number', english: () => 'must be a number' },
+  whole: { key: 'settings.refusal.whole', english: () => 'must be a whole number' },
+  min: { key: 'settings.refusal.min', english: bound => `must be at least ${bound}` },
+  above: { key: 'settings.refusal.above', english: bound => `must be above ${bound}` },
+  max: { key: 'settings.refusal.max', english: bound => `must be at most ${bound}` },
+  text: { key: 'settings.refusal.text', english: () => 'must be text' },
 }
+
+/** A coded refusal, its English sentence said from its code. */
+const refused = (code: Coded, bound?: string | number): Refusal => ({
+  code,
+  ...(bound === undefined ? {} : { bound }),
+  text: REFUSALS[code].english(bound),
+})
 
 /** A refusal in the reader's words; the engine's own sentence where only a sentence can say it. */
 export function refusalSentence(
   { code, bound, text }: Refusal,
   t: (key: string, values: { bound?: string | number }) => string,
 ): string {
-  return code === 'other' ? text : t(REFUSAL_KEYS[code], { bound })
+  return code === 'other' ? text : t(REFUSALS[code].key, { bound })
 }
 
 /**
@@ -337,33 +347,21 @@ export function refusalSentence(
 export function valueRefusal(schema: FieldSchema, value: unknown, inList = false): Refusal | null {
   const other = (text: string): Refusal => ({ code: 'other', text })
   if (value === null) return inList ? other('must not be null') : null
-  if (schema.enum) {
-    const choices = schema.enum.join(', ')
-    return schema.enum.includes(value)
-      ? null
-      : { code: 'choice', bound: choices, text: `must be one of ${choices}` }
-  }
-  if (schema.type === 'boolean')
-    return typeof value === 'boolean' ? null : { code: 'boolean', text: 'must be true or false' }
+  if (schema.enum)
+    return schema.enum.includes(value) ? null : refused('choice', schema.enum.join(', '))
+  if (schema.type === 'boolean') return typeof value === 'boolean' ? null : refused('boolean')
   if (schema.type === 'number' || schema.type === 'integer') {
-    if (typeof value !== 'number' || !Number.isFinite(value))
-      return { code: 'number', text: 'must be a number' }
-    if (schema.type === 'integer' && !Number.isInteger(value))
-      return { code: 'whole', text: 'must be a whole number' }
+    if (typeof value !== 'number' || !Number.isFinite(value)) return refused('number')
+    if (schema.type === 'integer' && !Number.isInteger(value)) return refused('whole')
     if (schema.minimum !== undefined && value < schema.minimum)
-      return { code: 'min', bound: schema.minimum, text: `must be at least ${schema.minimum}` }
+      return refused('min', schema.minimum)
     if (schema.exclusiveMinimum !== undefined && value <= schema.exclusiveMinimum)
-      return {
-        code: 'above',
-        bound: schema.exclusiveMinimum,
-        text: `must be above ${schema.exclusiveMinimum}`,
-      }
+      return refused('above', schema.exclusiveMinimum)
     if (schema.maximum !== undefined && value > schema.maximum)
-      return { code: 'max', bound: schema.maximum, text: `must be at most ${schema.maximum}` }
+      return refused('max', schema.maximum)
     return null
   }
-  if (schema.type === 'string')
-    return typeof value === 'string' ? null : { code: 'text', text: 'must be text' }
+  if (schema.type === 'string') return typeof value === 'string' ? null : refused('text')
   const sentence =
     schema.type === 'array'
       ? listProblem(schema, value)

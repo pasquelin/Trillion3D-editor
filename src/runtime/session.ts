@@ -109,19 +109,6 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
   world.physics.gravity = { x: 0, y: -level.settings.gravity, z: 0 }
   const sync = createLevelSync(engine, scene, root, host.assets, { editor: false, world })
   sync.sync(level)
-  // The level's lights are handed over with their files on: play starts once they are read —
-  // not once every model has streamed.
-  await sync.lightsReady()
-  // The game was disposed while the files were read: what was made goes, and nothing more is built
-  // on a world that is going.
-  if (!host.wanted()) {
-    sync.stop()
-    sync.clear()
-    levelSky.dispose()
-    post.undo()
-    root.destroy()
-    return null
-  }
   // The terrains and scatters, walked on: each terrain's components height fields once it is made.
   const terrainFiles = terrainFilesOf(host.assets)
   const landscape = createWorldLayersSync(root, {
@@ -135,12 +122,30 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     warn: text => log('warning', text),
   })
   landscape.sync(level)
-  // The terrains solid underfoot, and what `game.surfaceAt` reads at once: the weights pictures,
-  // read while the components are built.
+  /** What the run built on the world before its first wait, undone by its dispose or by a run let
+   *  go during that wait: one list, whatever is added before it. */
+  const unbuild = () => {
+    sync.stop()
+    post.undo()
+    levelSky.dispose()
+    landscape.dispose()
+  }
+  // Read together: the level's lights with their files on, the terrains solid underfoot and what
+  // `game.surfaceAt` reads at once (the weights pictures). Play starts once they are — not once
+  // every model has streamed.
   await Promise.all([
+    sync.lightsReady(),
     landscape.ready(level).catch(error => log('warning', `Terrain: ${messageOf(error)}`)),
     loadGroundFiles(level.world?.layers ?? [], terrainFiles),
   ])
+  // The game was disposed while the files were read: what was made goes, and nothing more is built
+  // on a world that is going.
+  if (!host.wanted()) {
+    unbuild()
+    sync.clear()
+    root.destroy()
+    return null
+  }
   // The painted foliage, streamed round the camera as the editor draws it.
   const foliage = createFoliageSurface(root, {
     engine,
@@ -469,8 +474,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       left = false
     },
     dispose() {
-      // Models still streaming must not land in a level that is going (a restart).
-      sync.stop()
+      // First: models still streaming must not land in a level that is going (a restart).
+      unbuild()
       host.gui.end()
       cinematics?.dispose()
       scripts?.stop()
@@ -481,10 +486,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       sounds.dispose()
       rig.dispose()
       vehicles.dispose()
-      post.undo()
-      levelSky.dispose()
       api.clear()
-      landscape.dispose()
       stopFoliage()
       stopScatter()
       foliage.dispose()
