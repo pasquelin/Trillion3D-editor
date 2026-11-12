@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { CLIP_SPEED } from '@shared/domain/sceneModel'
 import { withoutKey } from '@shared/collections'
+import { defined } from '@shared/guards'
 import { isIesPath, LIGHT_FILE_FIELDS } from './engineFields'
 import { LevelFoliage } from './foliage'
 import { LevelLandscape } from './landscape'
@@ -112,6 +113,10 @@ export const TEXTURE_SLOTS = [
   'emissiveMap',
 ] satisfies (keyof MaterialDesc)[]
 export type TextureSlot = (typeof TEXTURE_SLOTS)[number]
+
+/** The pictures a surface's maps name, in slot order. */
+export const mapsOf = (surface: Pick<MaterialDesc, TextureSlot>): string[] =>
+  TEXTURE_SLOTS.flatMap(slot => surface[slot] ?? [])
 
 /** The maps only the physical kind reads: its varnish, its cloth and its specular. */
 export const PHYSICAL_SLOTS = [
@@ -809,10 +814,8 @@ const ActorUnion = z.discriminatedUnion('kind', [
  * is false whichever is parsed.
  */
 function withoutUndefinedKeys<T extends object>(actor: T): T {
-  const entries = Object.entries(actor)
-  if (entries.every(([, value]) => value !== undefined)) return actor
   // as: the same actor, minus the keys that hold nothing
-  return Object.fromEntries(entries.filter(([, value]) => value !== undefined)) as T
+  return Object.values(actor).includes(undefined) ? (defined(actor) as T) : actor
 }
 
 export const Actor = ActorUnion.transform(withoutUndefinedKeys)
