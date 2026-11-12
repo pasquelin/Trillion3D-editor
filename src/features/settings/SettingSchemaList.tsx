@@ -8,7 +8,7 @@ import { SettingRowTextControl } from '@/components/Setting/SettingRowTextContro
 import { SETTING_COLUMN } from '@/components/Setting/settingStyles'
 import { Toggle } from '@/components/Toggle'
 import { WINDOW_HELP } from '@/components/windowStyles'
-import type { FieldSchema } from '@/engine/engineSchema'
+import { valueRefusal, type FieldSchema } from '@/engine/engineSchema'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import {
@@ -16,6 +16,7 @@ import {
   useSettingsDraft,
   useSettingStaged,
   type DraftTarget,
+  type StagedSetting,
 } from '@/stores/settingsDraft'
 import { hexToLinear } from '@shared/color'
 import { colourFromLinearRgb } from '@shared/domain/color'
@@ -69,25 +70,47 @@ function useLevelOwnFields(source: FieldSource, scope: Scope): Readonly<Record<s
   return (source === 'settings' ? level?.values : level?.physics) ?? NOTHING_OWN
 }
 
-function draftOf(source: FieldSource, scope: Scope, name: string): [string, DraftTarget] {
-  switch (source) {
-    case 'settings':
-      return [
-        `engine.${scope}.${name}`,
-        { action: 'engine.setSettings', input: { scope }, field: ['values', name] },
-      ]
-    case 'physics':
-      return [
-        `physics.${scope}.${name}`,
-        { action: 'engine.setPhysicsWorld', input: { scope }, field: ['values', name] },
-      ]
-    case 'compiler':
-      return [
-        `compiler.${name}`,
-        { action: 'compile.setDefaults', input: {}, field: ['options', name] },
-      ]
+/**
+ * How each source of fields is written once applied: the action, where the value sits in its
+ * input, and whether it is written at a scope (the engine's two, which check the value as
+ * `valueRefusal` of its schema does — Apply runs that first, `DraftTarget.check`).
+ */
+type Write = { prefix: string; action: string; group: string; scoped: boolean }
+const WRITES: Record<FieldSource, Write> = {
+  settings: { prefix: 'engine', action: 'engine.setSettings', group: 'values', scoped: true },
+  physics: { prefix: 'physics', action: 'engine.setPhysicsWorld', group: 'values', scoped: true },
+  compiler: { prefix: 'compiler', action: 'compile.setDefaults', group: 'options', scoped: false },
+}
+
+/** The name a row's staged value is kept under: what it is read back by. */
+function draftKey(source: FieldSource, scope: Scope, name: string): string {
+  const { prefix, scoped } = WRITES[source]
+  return scoped ? `${prefix}.${scope}.${name}` : `${prefix}.${name}`
+}
+
+/** Where a row's value is written once applied, built when it is staged, never per render. */
+function draftTarget(
+  source: FieldSource,
+  scope: Scope,
+  name: string,
+  schema: FieldSchema,
+): DraftTarget {
+  const { action, group, scoped } = WRITES[source]
+  return {
+    action,
+    input: scoped ? { scope } : {},
+    field: [group, name],
+    ...(scoped && { check: (value: unknown) => valueRefusal(schema, value) }),
   }
 }
+
+/** A value staged for a row, built when it is staged and never for each row at each render. */
+const stagedValue = (
+  section: SettingsSectionId,
+  label: string,
+  target: DraftTarget,
+  value: unknown,
+): StagedSetting => ({ section, label, value, target })
 
 /**
  * Fields of a JSON schema — the engine's, the compiler's — as the settings window lays a setting
@@ -151,12 +174,12 @@ const SchemaLine = memo(function SchemaLine({
   levelStored,
 }: LineProps) {
   const { t } = useTranslation()
-  const [key, target] = draftOf(source, scope, name)
+  const key = draftKey(source, scope, name)
   const value = useDraftValue(key, stored)
   const staged = useSettingStaged(key)
   const stage = useSettingsDraft(state => state.stage)
   // What the level will hold once applied: a value staged on its screen counts, `null` frees it.
-  const levelValue = useDraftValue(draftOf(source, 'level', name)[0], levelStored)
+  const levelValue = useDraftValue(draftKey(source, 'level', name), levelStored)
   const levelOwns = scope === 'project' && levelValue !== undefined && levelValue !== null
   const simple = simpleOf(schema)
   const title = fieldLabel(t, name, words)
@@ -172,6 +195,9 @@ const SchemaLine = memo(function SchemaLine({
   // Tied to the sentence only where there is one: a reference to nothing is read out as nothing.
   const describedBy = help || note ? `${id}-help` : ''
   const reason = waitsOn === undefined ? null : t(waitsOn)
+  // Built when a value is staged, never per render.
+  const stageAs = (next: unknown) =>
+    stage(key, stagedValue(section, title, draftTarget(source, scope, name, schema), next))
   const control = (
     <SchemaControl
       schema={simple}
@@ -182,7 +208,7 @@ const SchemaLine = memo(function SchemaLine({
       scId={key}
       describedBy={describedBy}
       onChange={next => {
-        if (reason === null) stage(key, { section, value: next, target })
+        if (reason === null) stageAs(next)
       }}
     />
   )
@@ -205,7 +231,7 @@ const SchemaLine = memo(function SchemaLine({
       }
       restorable={set !== undefined}
       restoreOf={title}
-      onRestore={() => stage(key, { section, value: null, target })}
+      onRestore={() => stageAs(null)}
     />
   )
 })

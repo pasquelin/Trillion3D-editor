@@ -178,7 +178,7 @@ export function createMaterialPreview(
         groundColor: '#3a3226',
       })
       stage.add(floor, wall, spot, spot.target, fill)
-      wearLightFunction(engine, spot, path, assets)
+      void wearLightFunction(engine, spot, path, assets)
       subject = stage
     } else {
       // The plain material it wears until the file's build lands.

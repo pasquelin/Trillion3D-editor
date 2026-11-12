@@ -208,6 +208,12 @@ function defaultOf(symbol: ts.Symbol, checker: ts.TypeChecker): { default?: Json
 const unitIn = (schema: Schema | undefined): { unit?: string } =>
   typeof schema?.unit === 'string' ? { unit: schema.unit } : {}
 
+/** `schema` with the registry's meaning of the field where it carries none of its own. */
+const withRegistryDescription = (schema: Schema, registry: Schema | undefined): Schema =>
+  schema.description || !registry?.description
+    ? schema
+    : { ...schema, description: registry.description }
+
 /** A field's kind, when it is one a form can draw; a colour is a readonly `Color` set in place. */
 function schemaOf(checker: ts.TypeChecker, type: ts.Type, readonly: boolean): Schema | null {
   const text = checker.typeToString(type)
@@ -416,13 +422,16 @@ function descriptionsIn(
 async function main() {
   const tables = await engineTables()
   // The explorer's options are a tool's parameters, which carry no unit: each world setting's is
-  // in the engine's own schema of them (`WORLD_SETTINGS_SCHEMA`).
+  // in the engine's own schema of them (`WORLD_SETTINGS_SCHEMA`), which also words a field the
+  // option leaves undescribed.
   const settings: Record<string, { property: Schema }> = tables.WORLD_SETTINGS_SCHEMA
   const explorer: Record<string, Schema> = Object.fromEntries(
-    Object.entries<Schema>(tables.EXPLORER_OPTIONS_SCHEMA.properties).map(([field, schema]) => [
-      field,
-      { ...schema, ...unitIn(settings[field]?.property) },
-    ]),
+    Object.entries<Schema>(tables.EXPLORER_OPTIONS_SCHEMA.properties).map(
+      ([field, schema]): [string, Schema] => {
+        const registry = settings[field]?.property
+        return [field, withRegistryDescription({ ...schema, ...unitIn(registry) }, registry)]
+      },
+    ),
   )
   const families: Record<string, Family> = tables.SETTING_FAMILIES
   const inFamilies = new Set<string>()
@@ -430,7 +439,8 @@ async function main() {
     const fields: Record<string, Schema> = {}
     for (const field of Object.keys(family.rules)) {
       inFamilies.add(field)
-      fields[field] = explorer[field] ?? { description: '' }
+      fields[field] =
+        explorer[field] ?? withRegistryDescription({ description: '' }, settings[field]?.property)
     }
     return { name, member: tables.memberOf(name), group: family.group, fields }
   })

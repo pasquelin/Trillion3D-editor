@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { isMesh } from '@/runtime/actors'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine as engine } from '@/testing/engine-fixtures'
+import { NO_WORLD } from '@/testing/world-fixtures'
 import { createActor } from '@/model/factory'
 import { buildActor } from '@/runtime/build'
 import { lightBody } from './lightBodies'
@@ -45,6 +46,9 @@ function hueAndSaturationOf(hex: number): [number, number] {
   const h = d === 0 ? 0 : max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4
   return [h / 6, s]
 }
+
+const EDITING = { editor: true, world: NO_WORLD }
+const PLAYING = { editor: false, world: NO_WORLD }
 
 describe('solid', () => {
   /**
@@ -106,7 +110,7 @@ describe('lit', () => {
 describe('markers in a level', () => {
   const built = (kind: 'camera' | 'trigger' | 'playerStart') => {
     const root = engine.object.group()
-    root.add(buildActor(engine, createActor(kind), NO_ASSETS, { editor: true }))
+    root.add(buildActor(engine, createActor(kind), NO_ASSETS, EDITING))
     return root
   }
 
@@ -152,19 +156,19 @@ describe('markers in a level', () => {
   it('answers what a walk finds as actors come, go and are built again', () => {
     const root = engine.object.group()
     const other = engine.object.group()
-    const camera = buildActor(engine, createActor('camera'), NO_ASSETS, { editor: true })
-    const trigger = buildActor(engine, createActor('trigger'), NO_ASSETS, { editor: true })
+    const camera = buildActor(engine, createActor('camera'), NO_ASSETS, EDITING)
+    const trigger = buildActor(engine, createActor('trigger'), NO_ASSETS, EDITING)
     const lamp = engine.object.group()
     lamp.add(lightBody(engine, { kind: 'point', color: '#ffcc00' }, FILL, EDGE))
     root.add(camera, trigger, lamp)
-    other.add(buildActor(engine, createActor('playerStart'), NO_ASSETS, { editor: true }))
+    other.add(buildActor(engine, createActor('playerStart'), NO_ASSETS, EDITING))
     expect(new Set(markersIn(root))).toEqual(walked(root))
 
     trigger.removeFromParent()
     expect(new Set(markersIn(root))).toEqual(walked(root))
 
     camera.removeFromParent()
-    root.add(buildActor(engine, createActor('camera'), NO_ASSETS, { editor: true }))
+    root.add(buildActor(engine, createActor('camera'), NO_ASSETS, EDITING))
     expect(new Set(markersIn(root))).toEqual(walked(root))
     expect(markersIn(root)).toHaveLength(walked(root).size)
     expect(new Set(markersIn(other))).toEqual(walked(other))
@@ -174,7 +178,7 @@ describe('markers in a level', () => {
   it('builds no marker at all for a game', () => {
     const kinds: ('camera' | 'trigger' | 'playerStart')[] = ['camera', 'trigger', 'playerStart']
     for (const kind of kinds) {
-      const object = buildActor(engine, createActor(kind), NO_ASSETS, { editor: false })
+      const object = buildActor(engine, createActor(kind), NO_ASSETS, PLAYING)
 
       expect(markersIn(object)).toEqual([])
       expect(object.children).toEqual([])

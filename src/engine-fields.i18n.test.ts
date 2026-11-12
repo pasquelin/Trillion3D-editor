@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { COMPILER_ITEMS } from '@/features/compile/compilerItems'
 import { childScope, fieldWords } from '@/features/settings/fieldWords'
-import { simpleOf } from '@/features/settings/schemaControl'
+import { isSection, simpleOf } from '@/features/settings/schemaControl'
 import { schemaRuns } from '@/features/settings/search'
 import { TRANSLATIONS } from '@/i18n'
 import { ENGLISH_COGNATES } from '@/i18n/englishCognates.testFixtures'
@@ -34,9 +34,9 @@ function wordsOf(scope: string, fields: Record<string, FieldSchema>, opens: bool
   const { labelPrefix, hintPrefix } = fieldWords(scope)
   return Object.entries(fields).flatMap(([name, field]) => {
     const own = { label: `${labelPrefix}.${name}`, hint: `${hintPrefix}.${name}` }
-    const { type, properties } = simpleOf(field)
-    return opens && type === 'object' && properties
-      ? [own, ...wordsOf(childScope(scope, name), properties, true)]
+    const simple = simpleOf(field)
+    return opens && isSection(simple)
+      ? [own, ...wordsOf(childScope(scope, name), simple.properties, true)]
       : [own]
   })
 }

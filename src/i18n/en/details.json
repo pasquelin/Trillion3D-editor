@@ -397,6 +397,7 @@
         "colorImage": "No effect without an image: choose one in “Base colour” first.",
         "hiddenActor": "No effect while the object is visible: hide it first, or put it under a group.",
         "lightFunction": "Choose a “Projected image” first, just above.",
+        "iesProfile": "Choose an “IES profile” for this lamp first: with no file there is no brightness to read. This row waits on the file named, not on its being read: an unreadable file leaves it with no effect.",
         "emissiveColor": "Black gives off nothing: choose another colour in “Emission” first.",
         "emissiveStrengthFirst": "Raise “Emission strength” above 0 first.",
         "subsurfaceColor": "Black lets nothing through: choose another “Inner colour” first.",
