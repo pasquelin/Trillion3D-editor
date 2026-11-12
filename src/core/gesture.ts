@@ -20,6 +20,8 @@ let serial = 0
 let held: EditGesture | null = null
 /** What had the focus as it began: a field removed with the focus gets no blur to end it. */
 let holder: Element | null = null
+/** Whether the held gesture has written a step yet: a caret only in a box has not. */
+let heldWrote = false
 /** The gesture of the edit being written now. */
 let writing: EditGesture | null = null
 
@@ -32,26 +34,41 @@ export function newEditGesture(): EditGesture {
 export function beginEditGesture(): void {
   held = newEditGesture()
   holder = globalThis.document?.activeElement ?? null
+  heldWrote = false
 }
 
 export function endEditGesture(): void {
   held = null
   holder = null
+  heldWrote = false
   ended.emit()
 }
+
+/**
+ * A store pushed or merged a step in `gesture`: the gesture its field holds has written, from now
+ * on a drag that agents wait for (`holdsAgents`). Answers `gesture`, what the store tags it with.
+ */
+export function steppedIn(gesture: EditGesture | null): EditGesture | null {
+  if (gesture !== null && gesture === held) heldWrote = true
+  return gesture
+}
+
+/** Whether `gesture` is the one a field holds now. */
+export const isHeld = (gesture: EditGesture | null): boolean =>
+  gesture !== null && gesture === heldEditGesture()
 
 const ended = listeners()
 /** A gesture nobody lets go of must not hold an agent's action forever. */
 const WAIT_FOR_GESTURE_MS = 3000
-/** The gesture an agent's wait last ran out on: a field held on and on — a caret left in a box —
- *  holds the agents once, not at each of their calls. */
+/** The gesture an agent's wait last ran out on: a field held on and on — a box typed in at length
+ *  — holds the agents once, not at each of their calls. */
 let waitedOut: EditGesture | null = null
 
-/** Whether an agent's edit asked now waits for a field's gesture: one is held, and no wait ran
- *  out on it yet. */
+/** Whether an agent's edit asked now waits for a field's gesture: one is held that has written (a
+ *  drag, a box typed in; not a caret only), and no wait ran out on it yet. */
 export function holdsAgents(): boolean {
   const gesture = heldEditGesture()
-  return gesture !== null && gesture !== waitedOut
+  return gesture !== null && heldWrote && gesture !== waitedOut
 }
 
 /**
@@ -78,9 +95,9 @@ export function heldGestureEnded(): Promise<unknown> {
 let cancelled: EditGesture | null = null
 
 /**
- * A move along a history (⌘Z, ⇧⌘Z, a jump) made in the middle of a drag: the drag is closed as the
- * one step it is, so the move takes it back whole, and the pointer's later values land nowhere —
- * the drag ends without a second step. Nothing happens when no gesture is held.
+ * A move along a history (⌘Z, ⇧⌘Z, a jump) that took back the step a held drag wrote
+ * (`createKeyedHistory`): the drag is closed as the one step it is, so the move takes it back
+ * whole, and the pointer's later values land nowhere — the drag ends without a second step.
  */
 export function cancelHeldGesture(): void {
   cancelled = heldEditGesture()
