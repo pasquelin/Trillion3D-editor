@@ -531,8 +531,7 @@ export function createGame(options: GameOptions): RunningGame {
       setPaused(false)
       disposed = true
       stopFrames()
-      // Its world is disposed below: the session writes nothing more on it.
-      session?.dispose(true)
+      session?.dispose()
       session = null
       save.flush()
       view?.removeEventListener('pagehide', save.flush)

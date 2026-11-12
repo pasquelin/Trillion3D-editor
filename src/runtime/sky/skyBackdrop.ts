@@ -183,6 +183,12 @@ export function createSkyBackdrop(
     source?.kind === 'picture' && isLinear(source.image) ? source.image : null
   const isRange = () => rangeImage() !== null
 
+  /** The canvas's texture, let go once the map is the floats. */
+  const dropCanvasTexture = () => {
+    surface?.texture?.dispose()
+    if (surface) surface.texture = null
+  }
+
   /** The float texels, let go once the map is another. */
   const dropFloats = () => {
     floats?.texture.dispose()
@@ -227,6 +233,8 @@ export function createSkyBackdrop(
     floats = { pixels, width, height, texture }
     wear(floats.texture)
     previous?.texture.dispose()
+    // The canvas a picture before this one showed is the flat views' alone now: no texture of it.
+    dropCanvasTexture()
   }
 
   /** The working size of a video, and a frame of it read at that size. */
