@@ -80,6 +80,7 @@ export function createTerrainView(
 ) {
   const layers: WorldLayersSync = createWorldLayersSync(root, {
     engine,
+    world,
     scene,
     assets: editorAssets,
     files: editorTerrainFiles,

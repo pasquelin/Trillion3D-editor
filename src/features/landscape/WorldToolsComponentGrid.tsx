@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { NumberField } from '@/components/NumberField'
 import { SelectField } from '@/components/SelectField'
 import { HINT_LEFT } from '@/helpers/tooltip'
-import { COMPONENT_SIZES, mostComponents } from './landscapeComponents'
+import { COMPONENT_SIZES } from '@/shared/domain/reliefMetrics'
+import { mostComponents } from './landscapeComponents'
 
 type Count = { x: number; z: number }
 

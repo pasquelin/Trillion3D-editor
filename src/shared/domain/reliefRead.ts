@@ -1,6 +1,6 @@
 import { clamp } from '../numeric'
 import type { HeightmapSamples } from './heightmap'
-import { unpackDeltas } from './reliefPacking'
+import { chunkKey, unpackDeltas } from './reliefPacking'
 import type { ReliefSculpt } from './reliefPacking'
 import { chunkCountAlong, chunkLayout, texelStep, worldY } from './reliefMetrics'
 import type { ReliefChunkKey, ReliefChunkLayout, ReliefExtent } from './reliefMetrics'
@@ -130,7 +130,7 @@ export function overlayDeltaReader(
   return (sx, sz) => {
     const column = chunkIndexAt(sx, samples.width, grain)
     const row = chunkIndexAt(sz, samples.height, grain)
-    const key = `${column}:${row}`
+    const key = chunkKey(column, row)
     let held = live.get(key)
     if (held === undefined) {
       held = decodedChunk(samples, sculpt, grain, { column, row })

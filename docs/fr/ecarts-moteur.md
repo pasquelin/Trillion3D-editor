@@ -122,6 +122,32 @@ l'éditeur compris ; l'historique est dans git.
   maximum de `strength`.
 - **Statut** : à demander.
 
+## Le terrain du moteur : ce que l'éditeur ne peut pas encore faire
+
+- **Constat** (lu dans le code du moteur à `2d50a600bb`, par sa session, non mesuré) :
+  - le niveau de détail et `loadingRange` comptent en unités du terrain, sans l'échelle de son
+    nœud : un terrain aux échantillons non carrés s'étire sur un axe ;
+  - un composant qui contient le contour d'un trou garde son niveau le plus fin, de très loin ;
+  - `surfaceAt` rend encore le dernier quad un quad au-delà du bord lointain, au lieu de rien ;
+  - un rayon touche le maillage interne d'un composant, jamais le terrain ni son quad ;
+  - le terrain est de la géométrie dynamique : ni champ de distance ni triangles tracés, donc pas
+    d'éclairage indirect (non vu à l'écran) ;
+  - il veut exactement `composants · grain + 1` échantillons de côté, un seul grain pour x et z
+    (`terrain.ts`, `grid.ts`) : un terrain d'une autre taille se complète en trous ;
+  - rien ne dit quand tous ses composants sont construits, collision comprise : ils le sont au fil
+    des images (`builds.ts`).
+- **En attendant** : `src/runtime/terrainGrid.ts` prend pour `quad` le plus court des deux pas et
+  étire l'autre ; il choisit un grain qui divise les côtés du terrain, et ne complète en trous
+  qu'en dernier recours ; le pinceau garde le rayon de l'éditeur sur ses propres hauteurs
+  (`reliefRay.ts`) ; la matière d'un point vient encore de l'éditeur (`groundLayers.ts`) ; le jeu
+  attend que chaque composant ait un niveau (`levelOf`, `onStreaming`), 20 s au plus.
+- **À ajouter au moteur** : le niveau de détail et la distance à l'échelle du nœud ; `surfaceAt`
+  borné au terrain ; un impact qui nomme le terrain et son quad ; l'éclairage indirect du terrain ;
+  un nombre d'échantillons quelconque, le bord laissé hors du terrain par le moteur ; une promesse
+  « construit » (tous les composants chargés, collision comprise).
+  En file sur la branche `1286-editor-gaps`.
+- **Statut** : en cours.
+
 ## Une écriture du ciel relit tout son cube
 
 - **Constat** : chaque `scene.sky = …` passe par `partsKey` (`modules/manager.ts`), qui sérialise

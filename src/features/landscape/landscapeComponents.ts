@@ -7,9 +7,6 @@ import { RELIEF_CHUNK_TEXELS } from '@shared/domain/reliefMetrics'
  * asking for it.
  */
 
-/** Quads per component side: powers of two, where the usual 63, 127… leave out the seam. */
-export const COMPONENT_SIZES: readonly number[] = [16, 32, 64, 128, 256]
-
 /** The heightmap's own limit, samples per side (`terrain.create`). */
 export const MOST_SAMPLES = 2049
 

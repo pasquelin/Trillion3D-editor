@@ -3,6 +3,7 @@
  * and patching the chunks it dirtied.
  */
 import { changedChunks } from '@/shared/domain/relief'
+import { chunkKey } from '@/shared/domain/reliefPacking'
 import type { ReliefChunkKey, ReliefMask, ReliefSculpt } from '@/shared/domain/relief'
 import type { TerrainEditLayer } from '@/model/world'
 
@@ -40,11 +41,11 @@ export function dirtiedChunks(
       ...changedChunks(left?.sculpt, right?.sculpt ?? { chunks: [] }),
       ...changedChunks(paintedWeights(left?.mask), paintedWeights(right?.mask) ?? { chunks: [] }),
     ]
-    for (const chunk of moved) keys.set(`${chunk.column}:${chunk.row}`, chunk)
+    for (const chunk of moved) keys.set(chunkKey(chunk.column, chunk.row), chunk)
   }
   return [...keys.values()]
 }
 
-function paintedWeights(mask: ReliefMask | undefined): ReliefSculpt | undefined {
+export function paintedWeights(mask: ReliefMask | undefined): ReliefSculpt | undefined {
   return mask?.kind === 'painted' ? mask.weights : undefined
 }

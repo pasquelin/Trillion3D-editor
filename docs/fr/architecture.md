@@ -153,6 +153,16 @@ est traversé, en mode Jeu comme dans le jeu exporté, puis la hauteur de chute 
 personnage au départ. `model/playerGround.ts` le repère avant de jouer (une ligne du panneau
 Problèmes) et le journal du jeu le redit au démarrage, puis à chaque chute.
 
+Un terrain est celui du moteur (`engine.terrain`, `runtime/terrainSurface.ts`) : des composants
+dessinés au niveau de détail que leur taille à l'écran demande, raccordés à leurs voisins, et en
+jeu solides, chacun un champ de hauteurs. L'éditeur garde le document du relief (la carte de
+hauteurs, les couches d'édition par morceau, l'annulation) et sa lecture combinée : il écrit dans
+le terrain les hauteurs du rectangle qu'un coup de pinceau a bougé (`terrainGrid.ts`), et son
+rayon CPU répond au pinceau sur l'événement même du pointeur (`reliefRay.ts`). Un terrain dont les
+échantillons ne tombent pas sur le grain du moteur est complété au bord, la bande en trop en trous.
+Les images du sol et la teinte des masques peints sont lues là où le point se tient sur le terrain
+(`terrainMaterial.ts`).
+
 ## La bibliothèque de modèles
 
 Un modèle de départ est de la donnée, jamais du code spécial : `particleSystem.create { template }`
