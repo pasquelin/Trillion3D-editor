@@ -1,6 +1,5 @@
-import type { LoadedModel, Object3D, World } from 'trillion3d'
+import type { Object3D, World } from 'trillion3d'
 import type { AssetSource } from '@/runtime/build'
-import { modelLoaded } from '@/runtime/modelLoadHook'
 import { writeLog } from '@/stores/editor'
 import { changedMembers } from '@shared/collections'
 import { messageOf } from '@shared/guards'
@@ -51,7 +50,7 @@ export function createBuiltWorldView(
 
   /** The world `built` loaded and added, unless another was asked since; none stays on a failure. */
   const draw = async (built: BuiltWorldShown, mine: number) => {
-    let drawn: LoadedModel
+    let drawn: Object3D
     try {
       drawn = await world.scene.load(await assets.url(built.manifest))
     } catch (error) {
@@ -65,8 +64,6 @@ export function createBuiltWorldView(
     try {
       model = drawn
       world.scene.add(drawn)
-      // The user sees it: a picture painted live on its models shows here too.
-      modelLoaded(built.manifest, drawn, world.scene)
       // Models went at show; only the meshes follow the load.
       cover([...covered])
       world.invalidate()

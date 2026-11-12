@@ -1,5 +1,6 @@
 import { isAtOrUnder, isPrivatePath } from '@shared/domain/folder'
 import {
+  compiledManifestIn,
   compiledManifestsIn,
   compiledSourceIn,
   isInCompiledCache,
@@ -83,9 +84,7 @@ async function foldersCompiledFrom(source: string): Promise<string[]> {
 export async function modelsCompiledFrom(source: string): Promise<string[]> {
   const fs = projectFs()
   const manifests = await Promise.all(
-    (await foldersCompiledFrom(source)).map(
-      async folder => (await compiledManifestsIn(fs, folder))[0],
-    ),
+    (await foldersCompiledFrom(source)).map(folder => compiledManifestIn(fs, folder)),
   )
   return manifests.flatMap(manifest => (manifest ? [manifest.path] : [])).sort()
 }

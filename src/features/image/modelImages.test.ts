@@ -367,7 +367,7 @@ describe("a model's image in the image editor", () => {
     expect(png).toEqual(FLAT)
     expect(jpeg).toEqual(JPEG_HEAD)
     expect(ktx2).toEqual(KTX2)
-    expect(flattened).toEqual([undefined])
+    expect(flattened).toEqual([{ type: 'image/png' }])
     expect(rebuilt).toHaveBeenCalledWith('Models/Crate')
     // The source as it first was, the way back.
     expect(await fs.read('Models/Crate/.original.glb')).toEqual(before)

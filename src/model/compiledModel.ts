@@ -58,30 +58,37 @@ export const isCompiledManifest = (path: string): boolean =>
 export const compiledManifestPath = (folder: string): string =>
   joinPath(folder, NATIVE_FOLDER, FULL, MANIFEST)
 
-/**
- * Every manifest of the model `folder` holds — one per compiled cache under `native/` —, its full
- * cache's first.
- */
-export async function compiledManifestsIn(fs: FileSystem, folder: string): Promise<FileEntry[]> {
+/** The compiled caches of the model `folder` holds under `native/`, its full cache first. */
+async function cachesIn(fs: FileSystem, folder: string): Promise<FileEntry[]> {
   const native = joinPath(folder, NATIVE_FOLDER)
   if ((await fs.stat(native))?.kind !== 'folder') return []
-  const caches = (await fs.list(native))
+  return (await fs.list(native))
     .filter(entry => entry.kind === 'folder' && !isHiddenEntry(entry.name))
     .sort(
       (one, other) =>
         Number(other.name === FULL) - Number(one.name === FULL) ||
         one.name.localeCompare(other.name),
     )
+}
+
+/** Every manifest of the model `folder` holds — one per compiled cache —, its full cache's first. */
+export async function compiledManifestsIn(fs: FileSystem, folder: string): Promise<FileEntry[]> {
+  const caches = await cachesIn(fs, folder)
   const manifests = await Promise.all(caches.map(cache => fs.stat(joinPath(cache.path, MANIFEST))))
   return manifests.flatMap(manifest => (manifest?.kind === 'file' ? [manifest] : []))
 }
 
-/** The manifest of the model `folder` holds — `native/<cache>/manifest.json` — or null. */
+/** The manifest of the model `folder` holds — `native/<cache>/manifest.json` — or null: the first
+ *  cache that has one, the others not looked at. */
 export async function compiledManifestIn(
   fs: FileSystem,
   folder: string,
 ): Promise<FileEntry | null> {
-  return (await compiledManifestsIn(fs, folder))[0] ?? null
+  for (const cache of await cachesIn(fs, folder)) {
+    const manifest = await fs.stat(joinPath(cache.path, MANIFEST))
+    if (manifest?.kind === 'file') return manifest
+  }
+  return null
 }
 
 /**

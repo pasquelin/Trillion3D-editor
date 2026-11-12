@@ -9,7 +9,8 @@ import { heldAsNoFile, isCanvasDirty, useCanvases } from '@/stores/canvases'
 import { onProjectChange } from '@/stores/project'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
-import { LOSSY_QUALITY, PNG, type PictureEncoding } from '@/helpers/pictureEncoding'
+import { encodingOf, PNG, type PictureEncoding } from '@/helpers/pictureEncoding'
+import { modelPictureKind } from './modelPictures'
 import { composedRule } from '@/engines/canvas/paintRule'
 import { isModelImage, modelImageOf, type ModelImageRef } from '@/model/modelImage'
 import { cachesCompiledFrom } from '@/features/compile/sourceModels'
@@ -17,6 +18,7 @@ import {
   endModelImage,
   followLoadedModels,
   forgetLoadedModels,
+  isShownLive,
   showModelImage,
 } from './liveModelImages'
 import { canvasHost } from './canvasHosts'
@@ -27,9 +29,6 @@ import { holdsLight } from './layerRules'
  * an adjustment pushes a step every frame, and each look is a whole picture read back.
  */
 const SETTLE_MS = 250
-
-/** How a model's JPEG image is written (`saveModelPicture`). */
-const JPEG: PictureEncoding = { type: 'image/jpeg', quality: LOSSY_QUALITY }
 
 type Showing = {
   timer: ReturnType<typeof setTimeout> | null
@@ -89,8 +88,8 @@ async function showModelPicture(
       colorSpaceConversion: 'none',
       imageOrientation: 'none',
     }),
-    // Read at each step: a model compiled from the file since is reached too.
-    cachesCompiledFrom(image.model),
+    // Read at the first step: later, a model compiled from the file since is reached as it loads.
+    isShownLive(path) ? [] : cachesCompiledFrom(image.model),
   ])
   const picture = decoded.status === 'fulfilled' ? decoded.value : null
   // Refused — an engine going down, a read failing —, or no longer shown: the next step tries.
@@ -145,15 +144,16 @@ async function show(path: string, at: Showing): Promise<void> {
       }
       return
     }
-    // The flatten a save writes, kept by the engine: the save that follows encodes nothing more.
-    // A JPEG keeps no alpha: shown as its save will write it, not as the layers draw it.
-    const encoding = image?.mime === 'image/jpeg' ? JPEG : PNG
-    const png = await host.flatten(encoding)
-    if (png && png !== at.shown && current()) {
+    // The flatten a save writes, kept: the save that follows encodes nothing more. A model's
+    // JPEG or WebP is shown as its save will write it (a JPEG keeps no alpha), not as the layers
+    // draw it.
+    const encoding = image ? encodingOf(modelPictureKind(path)) : PNG
+    const flat = await host.flatten(encoding)
+    if (flat && flat !== at.shown && current()) {
       if (!image) {
-        at.shown = png
-        showLivePicture(path, png)
-      } else if (await showModelPicture(path, image, png, encoding.type, current)) at.shown = png
+        at.shown = flat
+        showLivePicture(path, flat)
+      } else if (await showModelPicture(path, image, flat, encoding.type, current)) at.shown = flat
     }
   } catch {
     // An engine going down mid-read: the next edit shows it, the file meanwhile.

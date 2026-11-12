@@ -1,6 +1,6 @@
 import type { LoadedModel } from 'trillion3d'
 import { watchModels } from '@/runtime/modelLoadHook'
-import { allWarned } from '@shared/promises'
+import { allWarned, orElse } from '@shared/promises'
 import { projectPathOf } from '@/vfs/types'
 
 /**
@@ -19,32 +19,38 @@ import { projectPathOf } from '@/vfs/types'
  * A picture shown live: the image `index` of the models of `manifests`, given as decoded
  * (unpremultiplied, as the engine reads it), held until the next one is in or it is let go.
  * `compiledFrom` lists the manifests now compiled from its model, asked when a model loads from a
- * path it does not know yet — one compiled since the last stroke.
+ * path it does not know yet — one compiled since the last stroke —, once a path for each picture.
  */
 type Shown = {
   manifests: ReadonlySet<string>
   index: number
   picture: ImageBitmap
   compiledFrom: () => Promise<readonly string[]>
-  /** The list being asked, shared by the models that load meanwhile. */
-  asking: Promise<void> | null
+  /** The paths a load asked `compiledFrom` for already. */
+  asked: Set<string>
 }
 
 /** Each picture shown, by the key its painter names it by. */
 const shown = new Map<string, Shown>()
 
 /**
- * The models loaded from a manifest: weakly, a world closing lets go of its own; swept as they
- * double (`swept`, how many were held then) of those collected or destroyed, so a game spawning a
- * model per shot holds those still alive, not every one it made.
+ * The models loaded from a manifest, at the revision of it read last (`?r=` of their URL): weakly,
+ * a world closing lets go of its own; swept as they double (`swept`, how many were held then) of
+ * those collected or destroyed, so a game spawning a model per shot holds those still alive.
  */
-type Loaded = { refs: Set<WeakRef<LoadedModel>>; swept: number }
+type Loaded = { refs: Set<WeakRef<LoadedModel>>; swept: number; revision: number }
 
 /** The models loaded, by their manifest's path. */
 const loaded = new Map<string, Loaded>()
 
 /** The scene each loaded model was put in, to let go of a world's models when it is disposed. */
 const owners = new WeakMap<LoadedModel, object>()
+
+/** The revision a model's manifest was read at (`projectUrl`'s `?r=`); 0 for a file without. */
+function revisionOf(model: LoadedModel): number {
+  const query = model.record.manifestUrl.split('?')[1] ?? ''
+  return Number(new URLSearchParams(query).get('r') ?? 0) || 0
+}
 
 /**
  * Whether `model`'s compile kept image `index`: one no material samples has none to show. Read off
@@ -53,18 +59,23 @@ const owners = new WeakMap<LoadedModel, object>()
 const hasImage = (model: LoadedModel, index: number): boolean =>
   model.record.metadata.texturePreviews?.some(preview => preview.image === index) ?? false
 
-/** The alive models of `manifest`, those collected or destroyed forgotten. */
-function aliveOf(manifest: string, models: Loaded): LoadedModel[] {
-  const alive: LoadedModel[] = []
+/** The models of `path` kept but those `gone` says, which are forgotten; the path with them when
+ *  none is left. */
+function prune(path: string, models: Loaded, gone: (model: LoadedModel) => boolean): LoadedModel[] {
+  const kept: LoadedModel[] = []
   for (const ref of models.refs) {
     const model = ref.deref()
-    if (model?._alive) alive.push(model)
+    if (model && !gone(model)) kept.push(model)
     else models.refs.delete(ref)
   }
   models.swept = models.refs.size
-  if (models.swept === 0) loaded.delete(manifest)
-  return alive
+  if (models.swept === 0) loaded.delete(path)
+  return kept
 }
+
+/** The alive models of `manifest`, those collected or destroyed forgotten. */
+const aliveOf = (manifest: string, models: Loaded): LoadedModel[] =>
+  prune(manifest, models, model => !model._alive)
 
 /**
  * One alive model of each record loaded from one of `manifests` that has image `index`: one on its
@@ -109,12 +120,15 @@ export async function showModelImage(
     index,
     picture,
     compiledFrom,
-    asking: null,
+    asked: new Set(),
   }
   shown.set(key, now)
   await eachModel(recordsOf(now.manifests, index), model => model.setImage(index, picture))
   before?.picture.close()
 }
+
+/** Whether the picture `key` is shown: its manifests are known, a later stroke needs none. */
+export const isShownLive = (key: string): boolean => shown.has(key)
 
 /** The picture `key` shown no more: every model it reached reads its cooked image again. */
 export async function endModelImage(key: string): Promise<void> {
@@ -131,17 +145,13 @@ export async function endModelImage(key: string): Promise<void> {
  * stroke.
  */
 async function reachIfCompiled(key: string, at: Shown, path: string, model: LoadedModel) {
-  at.asking ??= at
-    .compiledFrom()
-    .then(found => {
-      // Let go or replaced meanwhile: the list is no longer this picture's to grow.
-      if (shown.get(key) !== at) return
-      at.manifests = new Set([...at.manifests, ...found])
-    })
-    .finally(() => {
-      at.asking = null
-    })
-  await at.asking
+  if (at.asked.has(path)) return
+  at.asked.add(path)
+  // A list that cannot be read reaches nothing more; the next stroke asks again.
+  const found = await orElse(at.compiledFrom(), [])
+  // Let go or replaced meanwhile: the list is no longer this picture's to grow.
+  if (shown.get(key) !== at) return
+  at.manifests = new Set([...at.manifests, ...found])
   if (
     shown.get(key) !== at ||
     !at.manifests.has(path) ||
@@ -155,18 +165,19 @@ async function reachIfCompiled(key: string, at: Shown, path: string, model: Load
 /**
  * A model loaded from `manifest` into the scene `owner`: shown each picture painted for it, once
  * per record — when no other copy of its record is alive, its record having let go of what it
- * showed —, and asked of a picture that does not list its path yet. A model of the same path
- * read at another revision (`manifestUrl`) is a record the file has left: forgotten.
+ * showed —, and asked of a picture that does not list its path yet. A newer revision of the file
+ * (`revisionOf`) leaves the records of the older ones, whose images may be numbered otherwise:
+ * forgotten; a load of an older one landing late is not followed.
  */
 function modelLoaded(manifest: string, model: LoadedModel, owner: object): void {
   // A path out of the project names no model a picture is painted for.
   const path = projectPathOf(manifest)
   if (!path) return
-  const models = loaded.get(path) ?? { refs: new Set(), swept: 0 }
-  for (const ref of models.refs) {
-    const other = ref.deref()
-    if (other && other.record.manifestUrl !== model.record.manifestUrl) models.refs.delete(ref)
-  }
+  const revision = revisionOf(model)
+  const held = loaded.get(path)
+  if (held && revision < held.revision) return
+  const models: Loaded =
+    held && revision === held.revision ? held : { refs: new Set(), swept: 0, revision }
   const wanted = [...shown.values()].filter(
     ({ manifests, index }) => manifests.has(path) && hasImage(model, index),
   )
@@ -184,19 +195,13 @@ function modelLoaded(manifest: string, model: LoadedModel, owner: object): void 
 
 /** The models of the world whose scene is `owner` forgotten: it was disposed. */
 function worldClosed(owner: object): void {
-  for (const [path, models] of loaded) {
-    for (const ref of models.refs) {
-      const model = ref.deref()
-      if (!model || owners.get(model) === owner) models.refs.delete(ref)
-    }
-    if (models.refs.size === 0) loaded.delete(path)
-  }
+  for (const [path, models] of loaded) prune(path, models, model => owners.get(model) === owner)
 }
 
-/** Starts following the models the runtime loads (`runtime/modelLoadHook`). */
-export function followLoadedModels(): void {
+/** Starts following the models the runtime loads (`runtime/modelLoadHook`); the call it answers
+ *  stops. */
+export const followLoadedModels = (): (() => void) =>
   watchModels({ loaded: modelLoaded, closed: worldClosed })
-}
 
 /** The models loaded forgotten: another project's, its paths free to name others. */
 export function forgetLoadedModels(): void {

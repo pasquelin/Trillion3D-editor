@@ -65,7 +65,7 @@ import { keyedRuns } from '@/helpers/keyedRuns'
 import { drawsPlain, holdsLight } from './layerRules'
 import type { Recompiled } from '@/features/character/sourceFile'
 import { modelPictureKind, readModelPicture, writeModelPicture } from './modelPictures'
-import { LOSSY_QUALITY } from '@/helpers/pictureEncoding'
+import { encodingOf } from '@/helpers/pictureEncoding'
 import { pictureSizeOf } from './pictureSize'
 
 /**
@@ -759,10 +759,7 @@ async function saveModelPicture(path: string): Promise<SavedPicture> {
   const entry = heldToSave(path, at())
   const mark = markOf(entry.history)
   const type = modelPictureKind(at())
-  const bytes = drawnToSave(
-    at(),
-    await host.flatten(type === 'image/png' ? undefined : { type, quality: LOSSY_QUALITY }),
-  )
+  const bytes = drawnToSave(at(), await host.flatten(encodingOf(type)))
   // A browser that cannot encode a kind answers a PNG instead, silently (WebP in Safari): the
   // model would hold one kind of picture where it says another.
   const made = pictureKindOf(bytes)
