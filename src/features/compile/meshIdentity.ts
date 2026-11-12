@@ -1,6 +1,6 @@
 import { modelImageFile } from '@/model/modelImage'
 import { onceByKey } from '@/helpers/onceByKey'
-import { TEXTURE_SLOTS, type ActorOf, type MaterialDesc, type Transform } from '@/model/level'
+import { mapsOf, type ActorOf, type MaterialDesc, type Transform } from '@/model/level'
 import type { MaterialProperties } from '@/model/materialAsset'
 import { blockDigest, heldGeometry, type GeometryBlock } from '@/runtime/geometryBlocks'
 import type { SavedGraph } from '@/runtime/materialGraph'
@@ -92,9 +92,13 @@ export function onceParts(parts: MeshWorldParts): MeshWorldParts {
 export const fileOf = (actor: ActorOf<'mesh'>): string | null =>
   actor.materialFile ? normalizePath(actor.materialFile) : null
 
+/** The block `actor` holds, null when it holds none or it was let go. */
+export const heldBlockOf = (actor: ActorOf<'mesh'>): GeometryBlock | null =>
+  actor.geometry ? heldGeometry(actor.geometry) : null
+
 /** Whether `actor` holds a block with no vertex: it draws nothing, where a shape always draws. */
 export function meshDrawsNothing(actor: ActorOf<'mesh'>): boolean {
-  const block = actor.geometry ? heldGeometry(actor.geometry) : null
+  const block = heldBlockOf(actor)
   return block !== null && block.positions.length === 0
 }
 
@@ -117,13 +121,10 @@ function madeOf(actor: ActorOf<'mesh'>): string {
 
 /**
  * Each key, by its actor object: a drag of one actor asks for every other's. One made of a block's
- * content is kept with the block it was read for: a block let go draws its box, another key.
+ * content is kept with the block it was read for, held weakly (a history keeps actor objects long
+ * after their block is let go): a block let go draws its box, another key.
  */
-const keys = new WeakMap<ActorOf<'mesh'>, { key: string; block: GeometryBlock | null }>()
-
-/** The block `actor` holds, null when it holds none or it was let go. */
-const heldBlockOf = (actor: ActorOf<'mesh'>): GeometryBlock | null =>
-  actor.geometry ? heldGeometry(actor.geometry) : null
+const keys = new WeakMap<ActorOf<'mesh'>, { key: string; block: WeakRef<GeometryBlock> | null }>()
 
 /**
  * Whether the maps of `actor` lie by the world: by the surface it draws with — its material file's
@@ -143,9 +144,9 @@ const placedByWorld = (actor: ActorOf<'mesh'>, files: ReadonlyMap<string, boolea
 export function meshKeyOf(actor: ActorOf<'mesh'>): string {
   const known = keys.get(actor)
   const block = heldBlockOf(actor)
-  if (known && known.block === block) return known.key
+  if (known && (known.block?.deref() ?? null) === block) return known.key
   const key = digest(madeOf(actor))
-  keys.set(actor, { key, block })
+  keys.set(actor, { key, block: block && new WeakRef(block) })
   return key
 }
 
@@ -206,11 +207,16 @@ export type MeshStamp = { stamp: string; files: string[] }
  * What a mesh's stamp is of: its material file (normalised), or the pictures of its own material.
  * Not its pose nor its shape: dragging a mesh never reads a material again.
  */
-export const stampKeyOf = (actor: ActorOf<'mesh'>): string =>
-  fileOf(actor) ??
-  `own:${TEXTURE_SLOTS.flatMap(slot => actor.material[slot] ?? [])
-    .map(normalizePath)
-    .join('|')}`
+export function stampKeyOf(actor: ActorOf<'mesh'>): string {
+  const known = stampKeys.get(actor)
+  if (known !== undefined) return known
+  const key = fileOf(actor) ?? `own:${mapsOf(actor.material).map(normalizePath).join('|')}`
+  stampKeys.set(actor, key)
+  return key
+}
+
+/** Each stamp key, by its actor object: a drag asks for every built mesh's at each frame. */
+const stampKeys = new WeakMap<ActorOf<'mesh'>, string>()
 
 /**
  * The stamp of each material the meshes of `actors` wear, by `stampKeyOf`, each read once. It is
@@ -228,9 +234,7 @@ async function meshStampsOf(
   const stampOf = async (actor: ActorOf<'mesh'>): Promise<MeshStamp> => {
     const file = fileOf(actor)
     const look = file ? await parts.look(file) : null
-    const pictures = (
-      look?.pictures ?? TEXTURE_SLOTS.flatMap(slot => actor.material[slot] ?? [])
-    ).map(normalizePath)
+    const pictures = (look?.pictures ?? mapsOf(actor.material)).map(normalizePath)
     const files = [
       ...(file ? [file] : []),
       ...(look?.files ?? []).map(normalizePath),
