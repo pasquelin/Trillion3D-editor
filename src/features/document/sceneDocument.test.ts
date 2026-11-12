@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createActor } from '@/model/factory'
 import type { Level } from '@/model/level'
-import { useLogStore } from '@/stores/editor'
+import { clearLog, useLogStore } from '@/stores/editor'
 import {
   closeLevelDocuments,
   editLevel,
@@ -14,7 +14,7 @@ import {
 } from '@/stores/level'
 import { sceneDocument, studioLevel } from './sceneDocument'
 
-beforeEach(() => useLogStore.setState({ entries: [], unread: [], failures: 0 }))
+beforeEach(() => clearLog())
 afterEach(() => closeLevelDocuments())
 
 /** What the log says of a file, as `source level: text` pairs reduced to the text, oldest first. */
@@ -34,6 +34,20 @@ const OWNED = new RegExp(`^${A}#\\d+$`)
  * A kind of file whose reading is counted, keyed as pawns are: `broken` paths cannot be read, and
  * each reading is named after the owner it was read for.
  */
+/** The next reading of `read` held until the test lands it or fails it. */
+function heldRead(read: ReturnType<typeof counted>['read']) {
+  let land = (_level: Level) => {}
+  let fail = (_error: Error) => {}
+  read.mockImplementationOnce(
+    () =>
+      new Promise<Level>((resolve, reject) => {
+        land = resolve
+        fail = reject
+      }),
+  )
+  return { land: (level: Level) => land(level), fail: (error: Error) => fail(error) }
+}
+
 function counted() {
   const broken = new Set<string>()
   const read = vi.fn((path: string, owner: string): Promise<Level> => {
@@ -92,8 +106,7 @@ describe('a file opened as a level document', () => {
     const { scenes, read, closed } = counted()
     await scenes.open('A')
     showLevelDocument(A)
-    let land = (_level: Level) => {}
-    read.mockImplementationOnce(() => new Promise<Level>(resolve => (land = resolve)))
+    const { land } = heldRead(read)
 
     const rereading = scenes.reread('A')
     await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
@@ -109,8 +122,7 @@ describe('a file opened as a level document', () => {
   it('reads the writes told while one is read once it is done, all in one reading', async () => {
     const { scenes, read } = counted()
     await scenes.open('A')
-    let first = (_level: Level) => {}
-    read.mockImplementationOnce(() => new Promise<Level>(resolve => (first = resolve)))
+    const { land: first } = heldRead(read)
 
     const running = scenes.reread('A')
     await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
@@ -144,8 +156,7 @@ describe('a file opened as a level document', () => {
   it('keeps what its own save wrote while its file was read again', async () => {
     const { scenes, read, closed } = counted()
     await scenes.open('A')
-    let land = (_level: Level) => {}
-    read.mockImplementationOnce(() => new Promise<Level>(resolve => (land = resolve)))
+    const { land } = heldRead(read)
     const before = levelDocumentState(A)?.level
 
     const rereading = scenes.reread('A')
@@ -161,8 +172,7 @@ describe('a file opened as a level document', () => {
   it('stays open when its file cannot be read once its own save was made meanwhile', async () => {
     const { scenes, read } = counted()
     await scenes.open('A')
-    let fail = (_error: Error) => {}
-    read.mockImplementationOnce(() => new Promise<Level>((_resolve, reject) => (fail = reject)))
+    const { fail } = heldRead(read)
 
     const rereading = scenes.reread('A')
     await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
@@ -177,8 +187,7 @@ describe('a file opened as a level document', () => {
     const { scenes, read } = counted()
     await scenes.open('A')
     showLevelDocument(A)
-    let fail = (_error: Error) => {}
-    read.mockImplementationOnce(() => new Promise<Level>((_resolve, reject) => (fail = reject)))
+    const { fail } = heldRead(read)
 
     const rereading = scenes.reread('A')
     await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
@@ -208,8 +217,7 @@ describe('a file opened as a level document', () => {
   // Its tab closed before its file was read: no document without a tab, nothing held for it.
   it('stands nowhere once closed while it was read', async () => {
     const { scenes, read, closed } = counted()
-    let land = (_level: Level) => {}
-    read.mockImplementationOnce(() => new Promise<Level>(resolve => (land = resolve)))
+    const { land } = heldRead(read)
 
     const opening = scenes.open('A')
     scenes.close('A')
@@ -256,8 +264,7 @@ describe('a file opened as a level document', () => {
   it('does not read back its own save made while a reread waited its turn', async () => {
     const { scenes, read } = counted()
     await scenes.open('A')
-    let land = (_level: Level) => {}
-    read.mockImplementationOnce(() => new Promise<Level>(resolve => (land = resolve)))
+    const { land } = heldRead(read)
     const running = scenes.reread('A')
     await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
 
@@ -272,8 +279,7 @@ describe('a file opened as a level document', () => {
   it('is still read again when a save failed meanwhile: the file did not change', async () => {
     const { scenes, read } = counted()
     await scenes.open('A')
-    let land = (_level: Level) => {}
-    read.mockImplementationOnce(() => new Promise<Level>(resolve => (land = resolve)))
+    const { land } = heldRead(read)
     const rereading = scenes.reread('A')
     await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
 
@@ -291,8 +297,7 @@ describe('a file opened as a level document', () => {
     const { scenes, read, closed } = counted()
     await scenes.open('A')
     const before = levelDocumentState(A)?.level
-    let land = (_level: Level) => {}
-    read.mockImplementationOnce(() => new Promise<Level>(resolve => (land = resolve)))
+    const { land } = heldRead(read)
     const rereading = scenes.reread('A')
     await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
     let end = () => {}
@@ -311,8 +316,7 @@ describe('a file opened as a level document', () => {
     const { scenes, read, closed } = counted()
     await scenes.open('A')
     const before = levelDocumentState(A)?.level
-    let land = (_level: Level) => {}
-    read.mockImplementationOnce(() => new Promise<Level>(resolve => (land = resolve)))
+    const { land } = heldRead(read)
     const rereading = scenes.reread('A')
     await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
 
@@ -328,8 +332,7 @@ describe('a file opened as a level document', () => {
   it('says nothing for a document gone while its file was read again', async () => {
     const { scenes, read } = counted()
     await scenes.open('A')
-    let fail = (_error: Error) => {}
-    read.mockImplementationOnce(() => new Promise<Level>((_resolve, reject) => (fail = reject)))
+    const { fail } = heldRead(read)
     const rereading = scenes.reread('A')
     await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
 
@@ -344,8 +347,7 @@ describe('a file opened as a level document', () => {
   it('reads again after a hung reread was released, its waiting reread not kept', async () => {
     const { scenes, read } = counted()
     await scenes.open('A')
-    let first = (_level: Level) => {}
-    read.mockImplementationOnce(() => new Promise<Level>(resolve => (first = resolve)))
+    const { land: first } = heldRead(read)
     const hung = scenes.reread('A')
     await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2))
     const behind = scenes.reread('A')
