@@ -84,11 +84,12 @@ export function createSkyWrites(write: () => void) {
       try {
         change()
       } finally {
+        // Written whatever came of it: what moved before a throw still reaches the sky.
         holding--
+        if (holding === 0) write()
       }
-      if (holding === 0) write()
     },
-    /** Whether `settings`, `cube` and `part` differ from what was last written; noted as written. */
+    /** Whether `settings`, `cube` and `part` moved since the last write; noted as written. */
     due(settings: unknown, cube: object | null, part: BackdropPart | null): boolean {
       const map = part?.map ?? null
       const key = JSON.stringify([settings, part && { ...part, map: null }])
@@ -142,10 +143,12 @@ export function createSkyBackdrop(
   /** The canvas lags: painted once the backdrop shows or a flat view draws it, not for `shown`. */
   let canvasStale = false
 
-  // Told of each change, the owner reads `part()` and writes it when it moved (`createSkyWrites`).
+  // The owner reads `part()` and writes it (`createSkyWrites`): told only when something moved, as
+  // a graded film paints the same texture at each frame.
   const changed = options.onChange
 
   const wear = (next: Texture | null) => {
+    if (map === next) return
     map = next
     changed()
   }
@@ -291,13 +294,15 @@ export function createSkyBackdrop(
       changed()
     },
     setIntensity(next) {
+      if (next === intensity) return
       intensity = next
       changed()
     },
     setVisible(visible) {
+      const moved = visible !== wanted
       wanted = visible
       if (visible) catchUp()
-      changed()
+      if (moved) changed()
     },
     shown() {
       if (source?.kind === 'video' && live()) return frameOf(source)

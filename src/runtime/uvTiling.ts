@@ -22,9 +22,10 @@ import { DEG } from '@shared/vec3'
  *
  * Applied to the GEOMETRY's UVs rather than to the textures: every map of the material then
  * repeats, slides and turns alike, and the actor's scale is not read (a stretched primitive wears
- * stretched squares). The slide and the turn too, though `Texture.offset` and `Texture.rotation`
- * exist: the engine does not turn a normal map's frame with its texture (`ecarts-moteur.md`), and
- * a material file's textures are one record per image among all its wearers.
+ * stretched squares). The slide and the turn too, though `Texture.transform` places a map (its
+ * normal map's frame turned with it): a scene's textures are one record per image among all the
+ * materials that read it (`TextureShelf`), each placed its own way, and the world-aligned modes
+ * need the geometry anyway.
  */
 
 /** What a material says of where its maps go, every field read. */

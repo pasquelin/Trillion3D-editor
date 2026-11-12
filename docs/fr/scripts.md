@@ -416,7 +416,7 @@ Un modèle compilé avant que le moteur ajuste les ragdolls n'en a pas : le reco
 | `is(état)`                   | Vrai dans cet état : `'standing'`, `'stumbling'`, `'fallen'`, `'gripping'`, `'acting'`, `'floating'`, `'hanging'`, `'pulled'`, `'broken'`, `'animated'`… |
 | `lookAt(point)`, `aim(point, côté?)` | Tourne la tête, pointe un bras (-1 gauche, 1 droit, 0 les deux) vers `point` ; `null` rend la main à l'animation |
 | `grab(point, options?)`, `release(côté?)`, `gripping` | Tend les mains vers `point` et s'y agrippe ; lâche ; vrai tant qu'une main tient |
-| `tuning`, `resetTuning()`    | Ses réglages groupe par groupe (`fall`, `step`, `fracture`…), chacun dans son unité ; lus, une copie (la changer ne change rien), écrits comme un correctif : `self.ragdoll.tuning = { fall: { land: 0.6 } }` ; `resetTuning()` oublie ceux des scripts |
+| `tuning`, `resetTuning()`    | Ses réglages groupe par groupe (`fall`, `step`, `fracture`…), chacun dans son unité ; lus, figés (les changer sur place lève une `TypeError`), écrits comme un correctif : `self.ragdoll.tuning = { fall: { land: 0.6 } }` ; `resetTuning()` oublie ceux des scripts |
 | `reflexes`                   | Ses réflexes, chacun de 0 (coupé) à 1, en direct : `balance`, `brace`, `protectHead`, `writhe`, `getUp`, `stagger` |
 | `fallen`, `settled`          | À terre (bassin sous la moitié de sa hauteur debout) ; toutes ses parties au repos                |
 

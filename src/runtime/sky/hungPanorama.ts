@@ -80,20 +80,35 @@ export function createHungPanorama(
   },
 ) {
   /**
-   * While a source is hung or let go, the backdrop's changes wait: its picture, its turn and its
-   * light reach the owner once, by `onLight`, rather than a sky written with the old cube each.
+   * While a source is hung or let go, the backdrop's changes wait (`together`) and reach the owner
+   * once its light is made or gone, rather than a sky written with the old cube for each.
    */
   let holding = false
+  let missed = false
   const backdrop = createSkyBackdrop(engine, {
     onFrame: () => {
       options.onFrame()
       followFilm()
     },
     onChange: () => {
-      if (!holding) options.onBackdrop()
+      if (holding) missed = true
+      else options.onBackdrop()
     },
     settleGrade: options.settleGrade,
   })
+  /** `change` made with the backdrop's changes told once, after it. */
+  const together = (change: () => void) => {
+    holding = true
+    try {
+      change()
+    } finally {
+      holding = false
+      if (missed) {
+        missed = false
+        options.onBackdrop()
+      }
+    }
+  }
 
   let path: string | null = null
   /** The painted picture this backdrop holds hung, and how to let it go. */
@@ -116,7 +131,8 @@ export function createHungPanorama(
    * painted and lit under it (`hang`), and the picture on its way out is worth no regrade.
    */
   let awaited = false
-  let filmReadAt = 0
+  /** When a film's light was last read: never, so a film hung has its first frame read at once. */
+  let filmReadAt = Number.NEGATIVE_INFINITY
   let filmContext: OffscreenCanvasRenderingContext2D | null = null
 
   const showGrade = (next: AdjustmentStack) => {
@@ -167,18 +183,15 @@ export function createHungPanorama(
     awaited = false
     // What lands is painted once, under the grade asked for, not the one the last picture wore.
     shownStack = stack
-    holding = true
-    try {
+    together(() => {
       backdrop.hang(next, stack)
-    } finally {
-      holding = false
-    }
-    previous?.release()
-    cube = null
-    filmReadAt = 0
-    lightImage = next?.kind === 'picture' ? reduceLinear(next.image, LIGHT_WIDTH) : null
-    if (next?.kind === 'video') followFilm()
-    else remakeLight()
+      previous?.release()
+      cube = null
+      filmReadAt = Number.NEGATIVE_INFINITY
+      lightImage = next?.kind === 'picture' ? reduceLinear(next.image, LIGHT_WIDTH) : null
+      if (next?.kind === 'video') followFilm()
+      else remakeLight()
+    })
     options.onHung()
   }
 
@@ -263,14 +276,15 @@ export function createHungPanorama(
       holdPainted(null)
       stopWatching?.()
       clearTimeout(quiet)
-      // The owner writes the sky without it: no sky with the old cube on the way out.
-      holding = true
-      backdrop.dispose()
-      source?.release()
-      source = null
-      lightImage = null
-      cube = null
-      cubeStack = null
+      // Told once its picture and its cube are gone: no sky with the old cube on the way out.
+      together(() => {
+        backdrop.dispose()
+        source?.release()
+        source = null
+        lightImage = null
+        cube = null
+        cubeStack = null
+      })
     },
   }
 }
