@@ -54,11 +54,13 @@ describe('a scene as one world', () => {
 
   it('leaves out, with the reason, what it cannot place', async () => {
     const hidden = { ...model('hidden', 'Shop'), visible: false }
-    const level = scene(meshActor('box', 'Crate'), hidden, model('lost', 'Nowhere'))
+    // A mesh wearing a material graph is left out as any mesh is.
+    const rust = { ...meshActor('box', 'Rust'), materialFile: 'Materials/Rust.mtlx' }
+    const level = scene(meshActor('box', 'Crate'), rust, hidden, model('lost', 'Nowhere'))
     const built = await sceneWorldOf(files(), level)
 
     expect(built.actors).toEqual([])
-    expect(built.leftOut.map(one => one.reason)).toEqual(['mesh', 'hidden', 'unsourced'])
+    expect(built.leftOut.map(one => one.reason)).toEqual(['mesh', 'mesh', 'hidden', 'unsourced'])
   })
 
   it('writes an actor’s rule under the world’s names, its layer as hlod', () => {

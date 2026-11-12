@@ -490,8 +490,7 @@
         "animated": "Animasyonlu bir model kendi başına bir nesnedir: henüz bölgelere göre yüklemeye ve HLOD’a girmez. Motor bunun üzerinde çalışıyor.",
         "scripted": "Bir betik taşıyan ya da onu hareket ettiren bir bileşen içeren nesne kendi başına bir nesnedir: henüz bölgelere göre yüklemeye ve HLOD’a girmez. Motor bunun üzerinde çalışıyor.",
         "moving": "Fizik tarafından hareket ettirilen bir nesne kendi başına bir nesnedir: henüz bölgelere göre yüklemeye ve HLOD’a girmez. Motor bunun üzerinde çalışıyor.",
-        "source": "Akış kaynağı taşıyan bir nesne, çevresindeki bölgelerin yüklenebilmesi için her zaman yüklü kalır: bölge bazlı yükleme ve HLOD dışında, kendi başına bir nesne olarak kalır.",
-        "graphMaterial": "Malzemesi bir graf; motor bunu henüz uzak model için resimlere pişiremiyor, bu yüzden nesne bu arada ayrı kalır. Motor bunun üzerinde çalışıyor."
+        "source": "Akış kaynağı taşıyan bir nesne, çevresindeki bölgelerin yüklenebilmesi için her zaman yüklü kalır: bölge bazlı yükleme ve HLOD dışında, kendi başına bir nesne olarak kalır."
       }
     },
     "hlod": {
