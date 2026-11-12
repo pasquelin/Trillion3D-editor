@@ -1,7 +1,13 @@
-import type { PartitionSource, PartitionSourceByName, World } from 'trillion3d'
+import type {
+  Object3D,
+  PartitionSource,
+  PartitionSourceByName,
+  World,
+  WorldPartition,
+} from 'trillion3d'
 import { messageOf, writeOrNote } from '@shared/guards'
 import { fieldsByName } from '@/engine/loadEngine'
-import type { JsonValue } from '@/model/level'
+import type { Actor, JsonValue } from '@/model/level'
 import { componentsOf, type ActorCore } from './actors'
 
 /**
@@ -22,61 +28,112 @@ function writeSetting(
   if (!Reflect.set(source, name, value)) throw new TypeError(`${name} cannot be written`)
 }
 
-/** The sources of a game: one leaves with its actor, all with the game. */
-export type StreamingSources = { remove(core: ActorCore): void; dispose(): void }
+/** What a source stands at: an actor's components, its name, its node, and whether it stands. */
+type Streamer = Pick<ActorCore, 'actor' | 'name' | 'object' | 'alive'>
 
-const NONE: StreamingSources = { remove: () => undefined, dispose: () => undefined }
+/** The streaming of a game: its sources, one leaving with its actor, all with the game. */
+export type StreamingSources = {
+  /**
+   * Stands a source at each streaming source component a scene's actor carries. One no longer
+   * alive when the partition is ready, or a game ended, stands for nothing.
+   */
+  attach(core: ActorCore): Promise<void>
+  /** As `attach`, for an actor a sequence carries in: its sources go with the call answered. */
+  adopt(actor: Actor, object: Object3D): () => void
+  /** The world's partition, its code fetched on the first ask; null when it cannot be. */
+  partition(): Promise<WorldPartition | null>
+  /** The partition once `partition()` has answered — null when it cannot be had —, undefined
+   *  until then. */
+  ready(): WorldPartition | null | undefined
+  /** The sources standing at `cores`, for a question about those actors alone. */
+  sourcesOf(cores: Iterable<Streamer>): PartitionSource[]
+  remove(core: Streamer): void
+  dispose(): void
+}
 
 /**
  * The streaming source components of a game, each a source of its world's partition at its actor
  * for the session (`world.partition()`, `addSource`): a scene built as a world — any model
  * compiled with a partition — loads its cells around it as around the camera. Each setting is
  * written as the engine checks it; one refused is said through `warn`, the source holding the
- * engine's default. The partition's code is fetched for a game that holds one only; fetched in
- * vain, the game plays without them, which is said.
+ * engine's default. The partition's code is fetched on the first use only (a game holding a
+ * source, or a script asking); fetched in vain, the game plays without it, which is said.
  */
-export async function addStreamingSources(
+export function createStreamingSources(
   world: World,
-  cores: Iterable<ActorCore>,
   warn: (text: string) => void,
-): Promise<StreamingSources> {
-  const held = [...cores].flatMap(core =>
-    componentsOf(core, 'streamingSource').map(component => ({ core, component })),
-  )
-  if (held.length === 0) return NONE
-  const partition = await world.partition().catch((error: unknown) => {
-    warn(`Streaming sources left out: ${messageOf(error)}`)
-    return null
-  })
-  if (!partition) return NONE
-  // Outside the notes: a game that starts before its engine loaded is a fault, not a refusal.
-  const byName = fieldsByName().partitionSource
+): StreamingSources {
+  let asked: Promise<WorldPartition | null> | null = null
+  let loaded: WorldPartition | null = null
+  let answered = false
+  let ended = false
+  const partition = () =>
+    (asked ??= world.partition().then(
+      found => {
+        answered = true
+        return (loaded = found)
+      },
+      (error: unknown) => {
+        answered = true
+        warn(`The level's streaming is not available: ${messageOf(error)}`)
+        return null
+      },
+    ))
   // A list, not a map by actor: an actor may carry two sources.
-  // An actor destroyed while the partition was fetched stands for nothing.
-  let sources = held
-    .filter(({ core }) => core.alive)
-    .flatMap(({ core, component }) => {
-      const said = (reason: string) => warn(`${core.name}, streaming source: ${reason}`)
+  let sources: { core: Streamer; source: PartitionSource }[] = []
+  const removed = (keep: (core: Streamer) => boolean) => {
+    // Most games hold none: an actor destroyed costs nothing then.
+    if (sources.length === 0) return
+    for (const { core, source } of sources) if (!keep(core)) loaded?.removeSource(source)
+    sources = sources.filter(({ core }) => keep(core))
+  }
+  const attach = async (core: Streamer) => {
+    const components = componentsOf(core, 'streamingSource')
+    if (components.length === 0) return
+    const found = await partition()
+    // An actor destroyed while the partition was fetched stands for nothing.
+    if (!found || ended || !core.alive) return
+    // Outside the notes: a game that starts before its engine loaded is a fault, not a refusal.
+    const byName = fieldsByName().partitionSource
+    const said = (reason: string) => warn(`${core.name}, streaming source: ${reason}`)
+    for (const component of components) {
       // A node the partition refuses is said, as a setting is: the others still stand.
       let source: PartitionSource
       try {
-        source = partition.addSource({ object: core.object })
+        source = found.addSource({ object: core.object })
       } catch (error) {
         said(messageOf(error))
-        return []
+        continue
       }
       const refused: string[] = []
       for (const [name, value] of Object.entries(component.props))
         writeOrNote(() => writeSetting(byName, source, name, value), name, refused)
       refused.forEach(said)
-      return [{ core, source }]
-    })
-  const removed = (keep: (core: ActorCore) => boolean) => {
-    for (const { core, source } of sources) if (!keep(core)) partition.removeSource(source)
-    sources = sources.filter(({ core }) => keep(core))
+      sources.push({ core, source })
+    }
   }
   return {
+    attach,
+    adopt(actor, object) {
+      const held: Streamer = { actor, name: actor.name, object, alive: true }
+      attach(held).catch((error: unknown) =>
+        warn(`${actor.name}, streaming source: ${messageOf(error)}`),
+      )
+      return () => {
+        held.alive = false
+        removed(core => core !== held)
+      }
+    },
+    partition,
+    ready: () => (answered ? loaded : undefined),
+    sourcesOf: cores => {
+      const wanted = new Set(cores)
+      return sources.filter(({ core }) => wanted.has(core)).map(({ source }) => source)
+    },
     remove: gone => removed(core => core !== gone),
-    dispose: () => removed(() => false),
+    dispose() {
+      ended = true
+      removed(() => false)
+    },
   }
 }
