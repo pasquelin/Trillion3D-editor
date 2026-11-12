@@ -4,10 +4,10 @@ import type { Engine } from '@/engine/loadEngine'
 import { at, meshActor, uniqueName } from '@/model/factory'
 import type { Actor, ActorOf } from '@/model/level'
 import type { ProjectAudio } from '@/model/sound'
-import { createActorHandle, type ActorCore, type ActorWorld } from './actors'
+import { componentsOf, createActorHandle, modelIn, type ActorCore, type ActorWorld } from './actors'
 import { makeBody } from './bodies'
 import { createAnimators } from './animator'
-import { createRagdolls, modelIn } from './ragdolls'
+import { createRagdolls } from './ragdolls'
 import { createGameEffects } from './particles/gameEffects'
 import { createSessionSounds } from './audio/sessionSounds'
 import { actorIdOf, buildActor, loadModel, type AssetSource } from './build'
@@ -198,24 +198,16 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     animation: id => animators.control(id),
     ragdoll: id => ragdolls.control(id),
   }
-  const coreOf = (actor: Actor, object: Object3D): ActorCore => ({
-    id: actor.id,
-    name: actor.name,
-    tags: actor.tags,
-    actor,
-    object,
-    start: vec3(object),
-    alive: true,
-  })
-  /** A source for an actor that appears during play, as the start gives the scene's. */
-  const attachStreaming = (core: ActorCore) =>
-    streaming
-      .attach(core)
-      .catch((error: unknown) =>
-        log('warning', `${core.name}, streaming source: ${messageOf(error)}`),
-      )
   const addCore = (actor: Actor, object: Object3D) => {
-    const core = coreOf(actor, object)
+    const core: ActorCore = {
+      id: actor.id,
+      name: actor.name,
+      tags: actor.tags,
+      actor,
+      object,
+      start: vec3(object),
+      alive: true,
+    }
     const handle = createActorHandle(core, actorWorld, {})
     cores.set(actor.id, core)
     actorObjects.add(object)
@@ -288,13 +280,20 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     scene.add(object)
     makeBody(scene, object, actor)
     owned.push(object)
-    const handle = addCore(actor, object)
-    const core = cores.get(actor.id)
-    if (core) void attachStreaming(core)
-    return handle
+    return addCore(actor, object)
   }
 
   const alive = () => [...cores.values()].filter(core => core.alive)
+  /** The actor standing that a script names, by name (the first) or by handle. */
+  const coreNamed = (actor: unknown): ActorCore | null => {
+    if (typeof actor === 'string') {
+      for (const core of cores.values()) if (core.alive && core.name === actor) return core
+      return null
+    }
+    if (typeof actor !== 'object' || actor === null || !('id' in actor)) return null
+    const core = typeof actor.id === 'string' ? cores.get(actor.id) : undefined
+    return core?.alive ? core : null
+  }
   const rig = createPlayerRig(engine, world, level, id => cores.get(id)?.object ?? null, {
     input: host.input,
     intents,
@@ -313,14 +312,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     assets: host.assets,
     log,
     actors: [...cores.values()].flatMap(core => effectOf(core) ?? []),
-    find: name => effectOf(alive().find(core => core.name === name)),
+    find: name => effectOf(coreNamed(name) ?? undefined),
   })
-  /** The actor standing that a script names, by name or by handle. */
-  const coreNamed = (actor: unknown): ActorCore | null => {
-    if (typeof actor === 'string') return alive().find(core => core.name === actor) ?? null
-    if (typeof actor !== 'object' || actor === null || !('id' in actor)) return null
-    return alive().find(core => core.id === actor.id) ?? null
-  }
   const objectOfActor = (actor: unknown) => coreNamed(actor)?.object ?? null
   // The scene's Ambient Sounds and Audio Volumes, heard from the game's camera.
   const sounds = createSessionSounds({
@@ -337,13 +330,12 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
   const gameStreaming = createGameStreaming({
     streaming,
     log,
-    coreOf: coreNamed,
+    coreNamed,
     modelOf: core => (core.actor.kind === 'model' ? modelIn(core.object) : null),
+    // Up its parents to the actor's group: no walk of every actor at each cell.
     actorOfModel: model => {
-      for (const core of alive())
-        if (core.actor.kind === 'model' && modelIn(core.object) === model)
-          return handles.get(core.id) ?? null
-      return null
+      const id = actorIdOf(model)
+      return id && cores.get(id)?.alive ? handleOf(id) : null
     },
   })
   const api = createGameApi({
@@ -356,7 +348,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     post: post.handle,
     log,
     clock: () => time,
-    find: name => handleOf(alive().find(core => core.name === name)?.id ?? null),
+    find: name => handleOf(coreNamed(name)?.id ?? null),
     findAll: tag =>
       alive().flatMap(core => (core.tags.includes(tag) ? (handles.get(core.id) ?? []) : [])),
     spawn,
@@ -401,20 +393,18 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       const object = buildActor(engine, actor, host.assets, { editor: false, world })
       scene.add(object)
       void loadModel(scene, object, host.assets)
-      // A spawned model plays its own animation and the sequence's track, as a placed one does.
-      const drops =
-        actor.kind === 'model'
+      // A spawned model plays its own animation and the sequence's track, as a placed one does;
+      // not an actor of the scene's (no handle, no script), but a source as the start gives one.
+      const drops = [
+        streaming.adopt(actor, object),
+        ...(actor.kind === 'model'
           ? [animators.adopt(actor, object), ragdolls.adopt(actor, object)]
-          : []
-      // Not an actor of the scene's (no handle, no script), but a source as the start gives one.
-      const core = coreOf(actor, object)
-      void attachStreaming(core)
+          : []),
+      ]
       return {
         actor,
         object,
         remove: () => {
-          core.alive = false
-          streaming.remove(core)
           for (const drop of drops) drop()
           releaseObject(object, world)
         },
@@ -441,7 +431,11 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
   })
   // Side by side: the sources' code is fetched while the scripts compile. Held as soon as they
   // stand, so an actor destroyed meanwhile takes its own away; a refusal is said where awaited.
-  const added = Promise.all([...cores.values()].map(core => streaming.attach(core)))
+  const added = Promise.all(
+    [...cores.values()]
+      .filter(core => componentsOf(core, 'streamingSource').length > 0)
+      .map(core => streaming.attach(core)),
+  )
   added.catch(() => undefined)
   try {
     scripts = await attachScripts({
@@ -473,7 +467,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     scripts.start()
   } catch (error) {
     // The world outlives a start that fails: the sources it stood there leave with it.
-    void added.then(streaming.dispose, streaming.dispose)
+    streaming.dispose()
     throw error
   }
 

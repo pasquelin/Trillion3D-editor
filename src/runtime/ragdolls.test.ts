@@ -42,7 +42,7 @@ function fakeRagdoll() {
 
 /** An actor's group with its model loaded under it, or not yet. */
 function scene(answer: Promise<unknown>) {
-  const model = { skeleton: {}, ragdoll: vi.fn(() => answer) }
+  const model = { isLoadedModel: true, skeleton: {}, ragdoll: vi.fn(() => answer) }
   const group = { children: [] as unknown[] }
   return {
     // The engine's object, reduced to what the ragdolls read of it.

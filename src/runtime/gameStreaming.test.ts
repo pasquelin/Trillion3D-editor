@@ -40,7 +40,7 @@ function setup(ready: boolean) {
   const game = createGameStreaming({
     streaming,
     log,
-    coreOf: actor => (actor === 'City' || actor === handle ? core : null),
+    coreNamed: actor => (actor === 'City' || actor === handle ? core : null),
     modelOf: () => model,
     actorOfModel: () => handle,
   })

@@ -9,11 +9,11 @@ type Deps = {
   streaming: StreamingSources
   log: ScriptLog
   /** The actor a script names by handle or by name, when it stands. */
-  coreOf(actor: unknown): ActorCore | null
+  coreNamed(actor: unknown): ActorCore | null
   /** The model `scene.load` hung under a model actor, once it has. */
   modelOf(core: ActorCore): LoadedModel | null
   /** The handle of the model actor that holds `model`, or one of its placements. */
-  actorOfModel(model: object): ActorHandle | null
+  actorOfModel(model: LoadedModel): ActorHandle | null
 }
 
 /**
@@ -34,20 +34,19 @@ export function createGameStreaming(deps: Deps): GameStreaming & { dispose(): vo
         return false
       }
       if (!actors) return partition.isStreamingComplete()
-      const cores = actors.flatMap(actor => deps.coreOf(actor) ?? [])
+      const cores = actors.flatMap(actor => deps.coreNamed(actor) ?? [])
       return partition.isStreamingComplete(deps.streaming.sourcesOf(cores))
     },
     onCell(listener) {
       let stop: (() => void) | null = null
-      let stopped = false
       const forget = () => {
-        stopped = true
         stop?.()
         stops.delete(forget)
       }
       stops.add(forget)
       void deps.streaming.partition().then(partition => {
-        if (!partition || stopped || ended) return
+        // Forgotten meanwhile, or the game over: nothing to listen for.
+        if (!partition || ended || !stops.has(forget)) return
         stop = partition.onCell(({ model, ...event }) => {
           const told: StreamingCellEvent = { actor: deps.actorOfModel(model), ...event }
           guarded('game.streaming.onCell', () => listener(told), deps.log)
@@ -57,10 +56,11 @@ export function createGameStreaming(deps: Deps): GameStreaming & { dispose(): vo
     },
     grids(actor) {
       const partition = deps.streaming.ready()
-      const core = deps.coreOf(actor)
-      const model = core && partition ? deps.modelOf(core) : null
+      if (!partition) return []
+      const core = deps.coreNamed(actor)
+      const model = core && deps.modelOf(core)
       // The engine's grids are live, and read as a `StreamingGridHandle` is.
-      return partition && model ? [...partition.grids(model)] : []
+      return model ? [...partition.grids(model)] : []
     },
     dispose() {
       ended = true
