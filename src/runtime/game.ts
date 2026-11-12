@@ -13,7 +13,7 @@ import { documentStemOf } from '@/model/project'
 import type { GameHandle, GameOptions } from './contract'
 import { createGameData, loadGameData, NO_GAME_DATA } from './gameData'
 import { createGameSave } from './gameSave'
-import { creationPhysicsChanged, gameSettings, playedLevel, type PlayedLevel } from './gameSettings'
+import { gameSettings, playedLevel, type PlayedLevel } from './gameSettings'
 import { createHud } from './hud'
 import { createInput } from './input'
 import { loadInputMaps, playedInputMaps, type ControlMaps } from './inputMap'
@@ -214,18 +214,13 @@ export function createGame(options: GameOptions): RunningGame {
    * The engine settings of the scene changed to, written on the running world where they differ
    * from what it holds (`writtenOn`, the one record of it) — what they leave out back to the
    * engine's own (`applyEngineSettings`): the engine takes them in place, and opens its session
-   * again for the few it cannot. The physics read at creation stay the first scene's. Not
+   * again for the few it cannot — a physics budget among them, the world carried over. Not
    * written — the schema could not be read —, the world still holds what it held, and the next
    * scene is weighed against that.
    */
   const settle = async (to: Level) => {
     const after = mergedSettings(options.project, to)
     if (sameValues(writtenOn(world) ?? {}, after)) return
-    const fixed = creationPhysicsChanged(setup.engine.physics, after.physics)
-    if (fixed.length)
-      warn(
-        `${to.name}: the physics' ${fixed.join(', ')} are read when the world is made: the game keeps those of ${options.level.name}`,
-      )
     const schema = await orElse(options.engineSchema(), null)
     // Stopped meanwhile: the world is gone.
     if (disposed) return

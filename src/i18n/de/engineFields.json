@@ -2330,8 +2330,20 @@
       },
       "physicsWorld": {
         "simulationRange": "Entfernung in Metern rund um die Kamera, in der die Körper simuliert werden; darüber hinaus nicht. Standardmäßig folgt sie der Endentfernung der Kamera.",
-        "step": "Dauer in Sekunden eines festen Schritts der Simulation, der der Physik als Takt dient, unabhängig von der Bildrate des Bildschirms. Wird nur einmal gelesen, beim Start der Physik. Standardmäßig 1/60 s.",
-        "restitutionThreshold": "Beschleunigung in m/s², unterhalb der ein Kontakt nicht zurückprallt: Eine Landung, die langsamer ist als diese Schwelle multipliziert mit dem Schritt, prallt überhaupt nicht zurück. Wird nur einmal gelesen, beim Start der Physik. Standardmäßig 10 m/s²."
+        "step": "Dauer in Sekunden eines festen Simulationsschritts; er dient der Physik als Takt, unabhängig von der Bildrate des Bildschirms. Wird während des Spiels geändert, gilt die Änderung für den nächsten Schritt, ohne dass etwas neu erstellt wird. Standardmäßig 1/60 s.",
+        "restitutionThreshold": "Beschleunigung in m/s², unterhalb der ein Kontakt nicht zurückprallt: Eine Landung, die langsamer ist als dieser Schwellenwert multipliziert mit dem Schritt, prallt überhaupt nicht zurück. Wird während des Spiels geändert, gilt die Änderung für den nächsten Schritt. Standardmäßig 10 m/s².",
+        "budget": "Die festen Puffer der Simulation: wie viele Körper, Paare, Kontakte, wie viel Speicher und wie viele Threads sie gleichzeitig hält. Während des Spiels geändert, öffnet ein anderes Budget die Physik neu, wobei die Körper dort bleiben, wo sie waren. Die Standardwerte der Engine reichen für die meisten Spiele.",
+        "budgetFields": {
+          "bodies": "Gleichzeitig simulierte Körper aller Art. Standardmäßig 16.384.",
+          "decorative": "Gleichzeitig dekorative Körper. Standardmäßig 1.024.",
+          "ragdolls": "Gleichzeitig simulierte Ragdolls: Darüber hinaus werden die von der Kamera am weitesten entfernten losgelassen, animiert oder dort schlafen gelegt, wo sie liegen, bis sie wieder zu den nächsten gehören. Standardmäßig 8.",
+          "memoryBytes": "Speicher des Physikmoduls in Byte: eine Obergrenze, die er nie überschreitet. Die Hälfte hält die statische Kollision, die rund um die Kamera geladen wird. Standardmäßig 128 MiB.",
+          "bodyPairs": "Körperpaare, deren Boxen sich in einem Schritt überlappen. Ein dichter Haufen zählt etwa vier pro Körper; darüber hinaus werden Kontakte verpasst. Standardmäßig 65.536.",
+          "contactConstraints": "In einem Schritt gelöste Berührungspaare. Ein ruhender Haufen zählt etwa zwei pro Körper; darüber hinaus werden Kontakte verpasst. Standardmäßig 32.768.",
+          "contactEvents": "Kontaktereignisse (Eintritt, Austritt), die in einem Schritt gemeldet werden: Ein Eintritt darüber hinaus geht verloren und wird gezählt. Standardmäßig 4.096.",
+          "threads": "Threads, die die Simulation vorantreiben, der des Workers eingeschlossen. Über 1 muss die Seite cross-origin isoliert sein (gemeinsamer Speicher), und es dürfen niemals mehr sein als die Kerne des Rechners minus die der Seite selbst. Standardmäßig 8.",
+          "softVertices": "Scheitelpunkte aller weichen Körper gleichzeitig (Stoffe, Seile, Volumen). Jeder wird bei jedem Schritt gelöst, der Schritt wächst also mit ihnen. Ein weicher Körper darüber hinaus wird abgelehnt. Standardmäßig 16.384."
+        }
       },
       "character": {
         "groundFriction": "Wie schnell der Körper am Boden pro Sekunde die gewünschte Richtung einnimmt und wie viel Tempo er verliert, sobald keine Taste mehr gedrückt wird. Standard 8: Ein höherer Wert dreht und stoppt ihn schärfer.",
@@ -4932,7 +4944,19 @@
         "physicsWorld": {
           "simulationRange": "Simulationsreichweite",
           "step": "Simulationsschritt",
-          "restitutionThreshold": "Rückprallschwelle"
+          "restitutionThreshold": "Rückprallschwelle",
+          "budget": "Physikbudget",
+          "budgetFields": {
+            "bodies": "Körper",
+            "decorative": "Dekorative Körper",
+            "ragdolls": "Ragdolls",
+            "memoryBytes": "Speicher (Byte)",
+            "bodyPairs": "Körperpaare",
+            "contactConstraints": "Gelöste Kontakte",
+            "contactEvents": "Kontaktereignisse",
+            "threads": "Rechenthreads",
+            "softVertices": "Scheitelpunkte der weichen Körper"
+          }
         },
         "character": {
           "groundFriction": "Reibung am Boden",

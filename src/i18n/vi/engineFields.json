@@ -2330,8 +2330,20 @@
       },
       "physicsWorld": {
         "simulationRange": "Khoảng cách, tính bằng mét quanh máy quay, trong đó các thân được mô phỏng; vượt quá, chúng không được mô phỏng. Mặc định: theo khoảng cách kết thúc của máy quay.",
-        "step": "Thời lượng, tính bằng giây, của một bước cố định của mô phỏng, làm đồng hồ cho vật lý bất kể tốc độ khung hình của màn hình. Chỉ đọc một lần, khi vật lý khởi động. Mặc định: 1/60 s.",
-        "restitutionThreshold": "Gia tốc, tính bằng m/s², dưới đó một tiếp xúc không nảy: một cú chạm chậm hơn ngưỡng này nhân với bước thì không nảy chút nào. Chỉ đọc một lần, khi vật lý khởi động. Mặc định: 10 m/s²."
+        "step": "Thời lượng, tính bằng giây, của một bước cố định của mô phỏng, làm đồng hồ cho vật lý bất kể tốc độ khung hình của màn hình. Nếu đổi trong lúc chơi, bước kế tiếp sẽ áp dụng, không cần tạo lại gì. Mặc định: 1/60 s.",
+        "restitutionThreshold": "Gia tốc, tính bằng m/s², dưới đó một tiếp xúc không nảy: một cú chạm chậm hơn ngưỡng này nhân với bước thì không nảy chút nào. Nếu đổi trong lúc chơi, bước kế tiếp sẽ áp dụng. Mặc định: 10 m/s².",
+        "budget": "Các giới hạn cố định của mô phỏng: số vật thể, cặp vật thể, tiếp xúc, bộ nhớ và số luồng nó chứa cùng lúc. Thay đổi khi đang chơi, một hạn mức khác sẽ mở lại vật lý, các vật thể giữ nguyên vị trí. Giá trị mặc định của engine phù hợp với đa số trò chơi.",
+        "budgetFields": {
+          "bodies": "Số vật thể mọi loại được mô phỏng cùng lúc. Mặc định: 16.384.",
+          "decorative": "Số vật thể trang trí được mô phỏng cùng lúc. Mặc định: 1.024.",
+          "ragdolls": "Số ragdoll được mô phỏng cùng lúc: vượt quá, những ragdoll xa camera nhất sẽ bị thả, được chuyển theo hoạt ảnh hoặc ngủ ngay tại chỗ, cho đến khi chúng lại nằm trong số gần nhất. Mặc định: 8.",
+          "memoryBytes": "Bộ nhớ của mô-đun vật lý, tính bằng byte: một trần mà nó không bao giờ vượt qua. Một nửa dành cho va chạm tĩnh, được tải quanh camera. Mặc định: 128 MiB.",
+          "bodyPairs": "Cặp vật thể có hộp giao nhau trong một bước. Một đống dày đặc có khoảng bốn cặp mỗi vật thể; vượt quá, các tiếp xúc bị bỏ sót. Mặc định: 65.536.",
+          "contactConstraints": "Cặp đang tiếp xúc được giải trong một bước. Một đống đã ổn định có khoảng hai cặp mỗi vật thể; vượt quá, các tiếp xúc bị bỏ sót. Mặc định: 32.768.",
+          "contactEvents": "Sự kiện tiếp xúc (vào, ra) được báo cáo trong một bước: một sự kiện vào vượt quá sẽ bị bỏ và được đếm. Mặc định: 4.096.",
+          "threads": "Luồng làm mô phỏng tiến lên, kể cả luồng của worker. Trên 1, trang phải được cách ly theo nguồn gốc chéo (bộ nhớ dùng chung), và không bao giờ nhiều hơn số lõi của máy trừ đi số lõi của chính trang. Mặc định: 8.",
+          "softVertices": "Đỉnh của mọi vật thể mềm cùng lúc (vải, dây, khối). Mỗi đỉnh được giải ở mỗi bước: bước tăng theo chúng. Vật thể mềm vượt quá sẽ bị từ chối. Mặc định: 16.384."
+        }
       },
       "character": {
         "groundFriction": "Tốc độ (mỗi giây) mà cơ thể xoay về hướng mong muốn trên mặt đất, và lượng tốc độ nó mất khi không còn phím nào được giữ. Mặc định là 8: giá trị càng cao thì quay và dừng càng dứt khoát.",
@@ -4932,7 +4944,19 @@
         "physicsWorld": {
           "simulationRange": "Phạm vi mô phỏng",
           "step": "Bước mô phỏng",
-          "restitutionThreshold": "Ngưỡng nảy"
+          "restitutionThreshold": "Ngưỡng nảy",
+          "budget": "Hạn mức vật lý",
+          "budgetFields": {
+            "bodies": "Vật thể",
+            "decorative": "Vật thể trang trí",
+            "ragdolls": "Ragdoll",
+            "memoryBytes": "Bộ nhớ (byte)",
+            "bodyPairs": "Cặp vật thể",
+            "contactConstraints": "Tiếp xúc đã giải",
+            "contactEvents": "Sự kiện tiếp xúc",
+            "threads": "Luồng",
+            "softVertices": "Đỉnh vật thể mềm"
+          }
         },
         "character": {
           "groundFriction": "Ma sát mặt đất",

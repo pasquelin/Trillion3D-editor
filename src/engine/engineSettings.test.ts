@@ -139,6 +139,12 @@ describe('applyEngineSettings', () => {
         set simulationRange(value: unknown) {
           calls.push(`physics simulationRange ${String(value)}`)
         },
+        set fixedStep(value: unknown) {
+          calls.push(`physics fixedStep ${String(value)}`)
+        },
+        set budget(value: unknown) {
+          calls.push(`physics budget ${JSON.stringify(value)}`)
+        },
       },
     } as unknown as World // a stand-in recording the members the call writes
     return { world, calls }
@@ -149,7 +155,13 @@ describe('applyEngineSettings', () => {
 
   const PHYSICS_SCHEMA = {
     ...SCHEMA,
-    objects: { physicsWorld: { simulationRange: { type: 'number', defaultText: 'null' } } },
+    objects: {
+      physicsWorld: {
+        simulationRange: { type: 'number', default: null },
+        step: { type: 'number', default: 1 / 60 },
+        budget: { type: 'object', default: { bodies: 16384, threads: 8 } },
+      },
+    },
   } as unknown as EngineSchema // only the physics world's defaults are read
 
   it('gives the preset, a group and a live physics field the next settings leave out back to the engine', () => {
@@ -171,24 +183,34 @@ describe('applyEngineSettings', () => {
     expect(calls).toEqual([])
   })
 
-  it('knows what a world was made with, writes only its live physics, and gives it back when left out', () => {
+  it('knows what a world was made with, writes its live physics, and gives it back when left out', () => {
     const { world, calls } = recordingWorld()
     noteEngineSettings(world, {
       quality: { preset: 'smooth', resolution: { mode: 'native', scale: 0.5 } },
       physics: { simulationRange: 40, step: 0.01 },
     })
-    // `createWorld` took the rest; a field read only at creation is no live member.
-    expect(calls).toEqual(['physics simulationRange 40'])
+    // `createWorld` took the rest; the step is the live world's `fixedStep`.
+    expect(calls).toEqual(['physics simulationRange 40', 'physics fixedStep 0.01'])
     calls.length = 0
     applyEngineSettings(world, PHYSICS_SCHEMA, {}, GAME)
     expect(calls).toEqual([
       'preset auto',
       'physics simulationRange null',
+      `physics fixedStep ${1 / 60}`,
       'resolution {"mode":"native","standard":true}',
     ])
   })
 
-  it('reports a physics field the world has no live member for, and leaves the ones read at creation', () => {
+  it('gives a budget a scene leaves out back to the engine’s whole one', () => {
+    const { world, calls } = recordingWorld()
+    applyEngineSettings(world, PHYSICS_SCHEMA, { physics: { budget: { bodies: 100 } } }, GAME)
+    expect(calls).toContain('physics budget {"bodies":100}')
+    calls.length = 0
+    applyEngineSettings(world, PHYSICS_SCHEMA, {}, GAME)
+    expect(calls).toContain('physics budget {"bodies":16384,"threads":8}')
+  })
+
+  it('reports a physics field the world has no live member for, and writes the step live', () => {
     const { world } = recordingWorld()
     expect(noteEngineSettings(world, { physics: { step: 0.01, drag: 2 } })).toEqual([
       "physics.drag: not a live field of the world's physics",
@@ -210,6 +232,13 @@ describe('applyEngineSettings', () => {
 describe('the part of the schema a game writes settings by', () => {
   it('reads from the schema the engine ships', () => {
     expect(SettingsSchema.safeParse(shipped).success).toBe(true)
+  })
+
+  it('knows the physics defaults a scene leaving one out goes back to', () => {
+    const physics = SettingsSchema.parse(shipped).objects.physicsWorld
+    expect(physics.step?.default).toBeCloseTo(1 / 60)
+    expect(physics.restitutionThreshold?.default).toBe(10)
+    expect(physics.simulationRange?.default).toBeNull()
   })
 
   it('refuses a file cut short or of another kind', () => {
