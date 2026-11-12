@@ -439,7 +439,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
       terrain.writeHeights(all.region, all.heights)
       view.range = all.range
     } catch (error) {
-      host.warn(`terrain ${view.holder.name}: heights not drawn (${String(error)})`)
+      host.warn(`terrain ${view.name}: heights not drawn (${String(error)})`)
     }
   }
 
@@ -504,7 +504,7 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
     // The old one goes only once the new one is in and recorded: a throw before leaves the view
     // on a terrain still alive.
     const old = view.terrain
-    made.name = view.holder.name
+    made.name = view.name
     view.holder.add(made)
     view.terrain = made
     view.drawn = { grid: placed, ground }
@@ -513,14 +513,14 @@ export function createTerrainSurface(root: Object3D, host: TerrainSurfaceHost) {
     try {
       letGo(old)
     } catch (error) {
-      host.warn(`terrain ${view.holder.name}: the old terrain was not let go (${String(error)})`)
+      host.warn(`terrain ${view.name}: the old terrain was not let go (${String(error)})`)
     }
     // Swapped in: it is never let go from here on, whatever goes wrong below.
     try {
       view.look?.attach(made, ground.key)
       view.pending?.attach(made, ground.key)
     } catch (error) {
-      host.warn(`terrain ${view.holder.name}: look not attached (${String(error)})`)
+      host.warn(`terrain ${view.name}: look not attached (${String(error)})`)
     }
     // Its weights are its own, written whole: the first layer alone, or the picture's.
     view.weights = undefined
@@ -726,8 +726,7 @@ function place(terrain: Terrain, extent: ReliefExtent, grid: EngineTerrainGrid):
 }
 
 /** Whether two sets of engine layers are made alike. */
-const sameGround = (one: EngineGround | null, other: EngineGround | null): boolean =>
-  !!one && !!other && one.key === other.key
+const sameGround = (one: EngineGround, other: EngineGround): boolean => one.key === other.key
 
 function sameGrid(one: EngineTerrainGrid, other: EngineTerrainGrid): boolean {
   return (

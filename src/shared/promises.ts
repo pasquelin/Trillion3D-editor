@@ -9,14 +9,15 @@
  *
  * Two things it deliberately does, both visible at the call site:
  *
- * `undefined` in also answers `fallback`. Almost every caller reaches through an optional bridge
- * (`getBridge()?.…`), where a window with no bridge and a bridge that refused are the same
- * outcome — a value nobody could read. Callers that need to tell them apart have a `try/catch`.
+ * `undefined` or `null` in also answers `fallback`. Almost every caller reaches through an
+ * optional bridge (`getBridge()?.…`), where a window with no bridge and a bridge that refused are
+ * the same outcome — a value nobody could read. Callers that need to tell them apart have a
+ * `try/catch`.
  *
  * `fallback` is a VALUE, evaluated whether or not it is needed. A fallback expensive enough to
  * mind is a sign the caller wants a `try/catch`, not this.
  */
-export async function orElse<T>(promise: Promise<T> | undefined, fallback: T): Promise<T> {
+export async function orElse<T>(promise: Promise<T> | null | undefined, fallback: T): Promise<T> {
   if (!promise) return fallback
 
   try {
@@ -103,4 +104,14 @@ export function waitUntil(
     // otherwise wait for a wake-up that has already been and gone.
     if (!settled) wake()
   })
+}
+
+/** Waits for every one of `promises`; each one refused is warned of as `what`, none stops the
+ *  rest. */
+export async function allWarned(
+  promises: readonly Promise<unknown>[],
+  what: string,
+): Promise<void> {
+  for (const result of await Promise.allSettled(promises))
+    if (result.status === 'rejected') console.warn(`[trillion3d-editor] ${what}`, result.reason)
 }
