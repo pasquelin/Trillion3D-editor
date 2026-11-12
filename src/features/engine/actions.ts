@@ -381,15 +381,24 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     name: 'engine.setPhysicsWorld',
     title: 'actions.engine.setPhysicsWorld',
     description:
-      "Sets the physics world options a game plays with, for the project or the open level over it (fields of engine.schema objects=physicsWorld: simulationRange, step, restitutionThreshold; and budget). null removes one. Gravity is not one of them: it is the level's World Settings (World Settings › Gravity, AI Desktop Studio's scene gravity), set with level.updateSettings { gravity } in m/s² downward; a gravity given here is refused, gravity: null takes away one stored before.",
+      "Sets the physics world options a game plays with, for the project or the open level over it (fields of engine.schema objects=physicsWorld: simulationRange, step, restitutionThreshold, and budget, a struct of named numbers; each checked against its bounds). null removes one. Gravity is not one of them: it is the level's World Settings (World Settings › Gravity, AI Desktop Studio's scene gravity), set with level.updateSettings { gravity } in m/s² downward; a gravity given here is refused, gravity: null takes away one stored before.",
     input: z.object({ scope: Scope.default('project'), values: Values }),
     risk: 'edit',
     unavailable: noProject,
-    run: ({ scope, values }) => {
+    run: async ({ scope, values }) => {
       if (values.gravity !== undefined && values.gravity !== null)
         throw new Error(
           "gravity is the level's World Settings, not a physics world option: level.updateSettings { gravity } in m/s², downward (9.81 is Earth's)",
         )
+      // Checked as the engine bounds them: a budget out of bounds would stop the game's world from
+      // being made. A live member the schema does not list is the running physics' to judge.
+      const fields = (await loadEngineSchema()).objects.physicsWorld
+      const problems = Object.entries(values).flatMap(([field, value]) => {
+        const known = Object.hasOwn(fields, field) ? fields[field] : undefined
+        const problem = known && value !== null ? checkValue(known, value) : null
+        return problem ? [`${field} ${problem}`] : []
+      })
+      if (problems.length) throw new Error(problems.join('\n'))
       return writeSettings(scope, current => ({
         ...current,
         physics: { ...current.physics, ...values },
