@@ -18,12 +18,13 @@ import {
   writeObjectFields,
 } from './objectFields'
 import { engineGeometry, heldGeometry } from './geometryBlocks'
+import { keep, lightReady, registerLight, type LightWorld } from './lightFiles'
 import { wearLightFunction, wearMaterialFile } from './materialFiles'
 import { lightParameters } from './lightParams'
 import { inPlaceFields, materialRecipe } from './materialParams'
 import { placesItsMaps, placeUvs, uvPlacement, type UvPlacement } from './uvTiling'
 import { withoutNulls } from '@shared/collections'
-import { fieldsOutOfKind, type EngineTarget } from '@/model/engineFields'
+import { fieldsOutOfKind, iesFileOf, sourceFileOf, type EngineTarget } from '@/model/engineFields'
 import { DEG } from '@shared/vec3'
 import { modelLoaded } from './liveModelImages'
 
@@ -179,11 +180,8 @@ async function attachMap(
   path: string,
   assets: AssetSource,
 ) {
-  try {
-    material[slot] = await engine.loader.texture(await assets.url(path))
-  } catch (error) {
-    console.warn(`[trillion3d-editor] texture ${path} could not be read`, error)
-  }
+  const map = await readAsset('texture', path, assets, url => engine.loader.texture(url))
+  if (map) material[slot] = map
 }
 
 /** The engine light an actor stands for, made with the engine's defaults: its values are written
@@ -196,6 +194,8 @@ function lightOf(engine: Engine, actor: ActorOf<'light'>): Light {
 export type BuildOptions = {
   /** The editor draws what a game never shows: triggers, player starts, cameras. */
   editor: boolean
+  /** The world that draws these objects: what their lights read is freed with it. */
+  world: LightWorld
   /** What a material file a mesh wears says of where its maps go, at each read: `null`, nothing. */
   placedByFile?: (mesh: Mesh, placement: UvPlacement | null) => void
 }
@@ -340,7 +340,23 @@ function buildBody(
       // The target rides with the light, one metre ahead on its -Z: rotating the actor aims it.
       light.target.position.set(0, 0, -1)
       light.add(light.target)
-      if (actor.lightFunction) void attachLightFunction(engine, light, actor, assets)
+      // Read before `loadModel` hands the light back, so it is swapped in with its files on.
+      // Settled whatever each read does: `lightReady` means every file is on or given up.
+      const wearing: Promise<void>[] = []
+      const reads = Promise.allSettled([
+        attachLightFunction(engine, light, actor, assets, wearing),
+        attachLightFiles(engine, light, actor, assets),
+      ]).then(results => {
+        for (const result of results)
+          if (result.status === 'rejected')
+            console.warn(`[trillion3d-editor] light files of ${actor.name} failed`, result.reason)
+      })
+      // Settled too: a function that fails to build is said once and never stops the level.
+      const placed = Promise.all(wearing).then(
+        () => undefined,
+        error => console.warn(`[trillion3d-editor] light function of ${actor.name} failed`, error),
+      )
+      registerLight(light, options.world, reads, placed)
       return light
     }
     case 'trigger': {
@@ -421,21 +437,44 @@ const MODEL_SOURCE = 't3dModelSource'
 
 /**
  * Streams a compiled model into its actor's group, once the group is in a world's scene:
- * `scene.load` belongs to the world, which `buildActor` does not know.
+ * `scene.load` belongs to the world, which `buildActor` does not know. A light's files are read
+ * first by the same call, so what waits on it (a swap, a capture) waits on them.
  */
 export async function loadModel(
   scene: { load(url: string): Promise<LoadedModel> },
   group: Object3D,
   assets: AssetSource,
+  wanted: () => boolean = () => true,
 ): Promise<void> {
+  await lightReady(group)
   const source = group.userData[MODEL_SOURCE]
-  if (typeof source !== 'string' || !source) return
+  if (typeof source !== 'string' || !source || !wanted()) return
   try {
     const model = await scene.load(await assets.url(source))
+    // The view went while the model streamed: it lands in a world that is going.
+    if (!wanted()) return
     group.add(model)
     modelLoaded(source, model)
   } catch (error) {
     console.warn(`[trillion3d-editor] model ${source} could not be loaded`, error)
+  }
+}
+
+/**
+ * What a file read for an actor gives, or null where it could not be read (said once): a map, a
+ * light's file. Each goes through here with its own `load` of the URL the project path stands for.
+ */
+async function readAsset<T>(
+  label: string,
+  path: string,
+  assets: AssetSource,
+  load: (url: string) => Promise<T>,
+): Promise<T | null> {
+  try {
+    return await load(await assets.url(path))
+  } catch (error) {
+    console.warn(`[trillion3d-editor] ${label} ${path} could not be read`, error)
+    return null
   }
 }
 
@@ -448,17 +487,46 @@ async function attachLightFunction(
   light: Light,
   actor: ActorOf<'light'>,
   assets: AssetSource,
+  wearing: Promise<void>[],
 ) {
   const path = actor.lightFunction
   if (!path) return
   if (actor.lightFunctionScale) light.lightFunctionScale.set(...actor.lightFunctionScale)
-  if (isMaterialPath(path)) return wearLightFunction(engine, light, path, assets)
-  try {
-    const emissiveMap = await engine.loader.texture(await assets.url(path))
-    light.lightFunction = engine.material.lightFunction({ emissiveMap })
-    if (actor.lightFunctionScale) light.lightFunctionScale.set(...actor.lightFunctionScale)
-  } catch (error) {
-    console.warn(`[trillion3d-editor] light function ${path} could not be read`, error)
+  // From a material file: worn once the light hangs in a scene, which is `lightPlaced`'s to await.
+  if (isMaterialPath(path)) return void wearing.push(wearLightFunction(engine, light, path, assets))
+  const emissiveMap = await readAsset('light function', path, assets, url =>
+    engine.loader.texture(url),
+  )
+  if (!emissiveMap) return
+  const material = engine.material.lightFunction({ emissiveMap })
+  if (keep(light, [material, emissiveMap])) light.lightFunction = material
+}
+
+/**
+ * The files a lamp reads its light from: an IES profile for a point or a spot
+ * (`loader.lightProfile`, the measured shape of its light), a picture for a rectangle
+ * (`loader.texture`, what its light is multiplied by). A file that cannot be read leaves the lamp
+ * as it is, and says so. The loader holds a profile weakly, so it needs no freeing.
+ */
+async function attachLightFiles(
+  engine: Engine,
+  light: Light,
+  actor: ActorOf<'light'>,
+  assets: AssetSource,
+) {
+  const iesProfile = iesFileOf(actor)
+  const sourceTexture = sourceFileOf(actor)
+  if (iesProfile) {
+    const profile = await readAsset('IES profile', iesProfile, assets, url =>
+      engine.loader.lightProfile(url),
+    )
+    if (profile) light.iesProfile = profile
+  }
+  if (sourceTexture) {
+    const picture = await readAsset('source image', sourceTexture, assets, url =>
+      engine.loader.texture(url),
+    )
+    if (picture && keep(light, [picture])) light.sourceTexture = picture
   }
 }
 

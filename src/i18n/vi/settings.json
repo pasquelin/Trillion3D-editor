@@ -185,6 +185,17 @@
     "results": "Kết quả",
     "sections": "Các mục cài đặt",
     "sectionHint": "Hiện các cài đặt của phần này",
+    "refusal": {
+      "choice": "must be one of {{bound}}",
+      "boolean": "must be true or false",
+      "number": "must be a number",
+      "whole": "must be a whole number",
+      "min": "must be at least {{bound}}",
+      "above": "must be above {{bound}}",
+      "max": "must be at most {{bound}}",
+      "text": "must be text"
+    },
+    "valueRefused": "“{{name}}” was not applied: {{reason}}",
     "modified": "Đã thay đổi, chưa áp dụng",
     "sectionStagedHint": "Phần này có thay đổi chưa được áp dụng",
     "searchSectionHint": "Mở toàn bộ phần, thay vì chỉ một kết quả",

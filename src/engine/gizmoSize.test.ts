@@ -3,6 +3,7 @@ import { createActor } from '@/model/factory'
 import { buildActor } from '@/runtime/build'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine } from '@/testing/engine-fixtures'
+import { NO_WORLD } from '@/testing/world-fixtures'
 import {
   GIZMO_CUBE_SCALE,
   GIZMO_TIP_SCALE,
@@ -21,6 +22,8 @@ const { Box3, Camera, Vector3 } = testEngine
 const lens = (fov: number) => new Camera('perspective', { fov })
 const flat = () => new Camera('orthographic', { left: -2, right: 2, top: 1, bottom: -1 })
 /** Ported from AI Desktop Studio's `gizmoSize.test.ts`, on the engine's cameras and boxes. */
+const EDITING = { editor: true, world: NO_WORLD }
+
 describe('gizmoSizeFor', () => {
   /**
    * The whole point, and what the first attempt got wrong: it took the outermost handle for a
@@ -87,7 +90,7 @@ describe('heldRadius', () => {
    * 0.545 m, lens and magazine included). The editor's marker hangs the same way, near that size.
    */
   it('measures a camera actor by the body it wears, as ADS measures its own', () => {
-    const camera = buildActor(testEngine, createActor('camera'), NO_ASSETS, { editor: true })
+    const camera = buildActor(testEngine, createActor('camera'), NO_ASSETS, EDITING)
 
     expect(heldRadius(new Box3().setFromObject(camera), new Vector3())).toBeCloseTo(0.345, 1)
   })

@@ -185,6 +185,17 @@
     "results": "结果",
     "sections": "设置分区",
     "sectionHint": "显示本节的设置",
+    "refusal": {
+      "choice": "must be one of {{bound}}",
+      "boolean": "must be true or false",
+      "number": "must be a number",
+      "whole": "must be a whole number",
+      "min": "must be at least {{bound}}",
+      "above": "must be above {{bound}}",
+      "max": "must be at most {{bound}}",
+      "text": "must be text"
+    },
+    "valueRefused": "“{{name}}” was not applied: {{reason}}",
     "modified": "已更改，尚未应用",
     "sectionStagedHint": "本节有尚未应用的更改",
     "searchSectionHint": "打开整节，而不是单个结果",

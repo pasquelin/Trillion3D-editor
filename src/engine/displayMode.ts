@@ -178,8 +178,8 @@ export function createDisplay(engine: Engine, world: World, root: Object3D): Dis
         mesh.material = stand ?? worn.get(mesh) ?? mesh.material
       }
     }
-    // The studio's light stands in for the level's own. `studio` would also drop the level's
-    // environment, as the studio does: the engine cannot swap it at run time (`ecarts-moteur.md`).
+    // The studio's light stands in for the level's own lamps. The level's sky light still adds to
+    // it: dropping that too means rewriting `scene.sky`, which the level sync owns, so it is left.
     if (dark && !studio.parent) world.scene.add(studio)
     if (!dark && studio.parent) world.scene.remove(studio)
     dressed = mode !== 'shaded'

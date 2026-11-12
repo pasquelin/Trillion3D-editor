@@ -226,29 +226,25 @@ function bulb(parts: Parts, colour: string): Object3D {
 
 const GLOBE_RADIUS = 0.105
 
-/** A quarter of a circle from `from` to `to` (radians off +Y), as a lathe profile turns it. */
-function arc(from: number, to: number): [number, number][] {
-  const steps = 6
-  return Array.from({ length: steps + 1 }, (_, at) => {
-    const polar = from + ((to - from) * at) / steps
-    return [Math.max(Math.sin(polar) * GLOBE_RADIUS, 1e-4), Math.cos(polar) * GLOBE_RADIUS]
-  })
-}
-
 /**
  * A globe halved: sky above, ground below, an equator between them. The only marker that shows
- * two colours, because a hemisphere lamp is the only one that HAS two. The engine's sphere has no
- * opening, so each half is a lathe of a quarter circle.
+ * two colours, because a hemisphere lamp is the only one that HAS two. Each half is a partial
+ * sphere of the engine: the north cap from the pole to the equator, the south one from there down.
  */
 function skyGlobe(parts: Parts, skyColour: string, groundColour: string): Object3D {
   const { geometry: g } = parts
   const body = parts.marker()
 
-  const sky = parts.glowing(g.lathe(arc(0, Math.PI / 2), 16), skyColour, SKY)
-  const ground = parts.glowing(g.lathe(arc(Math.PI / 2, Math.PI), 16), groundColour, GROUND)
-  // Both faces: which way a lathe winds is the profile's to decide, and a half seen from inside
-  // would vanish.
-  for (const half of [sky, ground]) if (!Array.isArray(half.material)) half.material.side = 'double'
+  const half = Math.PI / 2
+  const sky = parts.glowing(g.sphere(GLOBE_RADIUS, 16, 6, 0, Math.PI * 2, 0, half), skyColour, SKY)
+  const ground = parts.glowing(
+    g.sphere(GLOBE_RADIUS, 16, 6, 0, Math.PI * 2, half, half),
+    groundColour,
+    GROUND,
+  )
+
+  // Both faces: a cap seen from inside, through its open side, would vanish.
+  for (const cap of [sky, ground]) if (!Array.isArray(cap.material)) cap.material.side = 'double'
 
   const equator = parts.flat(g.torus(GLOBE_RADIUS + 0.004, RING_TUBE, 4, RING_SEGMENTS), parts.edge)
   equator.rotation.x = Math.PI / 2

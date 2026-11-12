@@ -1,7 +1,13 @@
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { kept } from '@/helpers/format'
-import { targetsOfKind, type EngineTarget } from '@/model/engineFields'
+import {
+  LIGHT_FILE_FIELDS,
+  iesFileOf,
+  takesIesProfile,
+  targetsOfKind,
+  type EngineTarget,
+} from '@/model/engineFields'
 import type { Actor, ActorOf, LightType, SkyPartName } from '@/model/level'
 import { machineOf } from '@/model/machine'
 import { SKY_PART_NEEDS } from '@/model/skyDrawn'
@@ -178,6 +184,14 @@ const HAS_UNIT: Requirement = {
 const FUNCTIONED: Requirement = {
   holds: actor => actor.kind === 'light' && !!actor.lightFunction,
   need: { say: 'lightFunction' },
+}
+/** The lights that take an IES profile (`takesIesProfile`). */
+const WEARS_IES = (actor: Actor): actor is ActorOf<'light'> =>
+  actor.kind === 'light' && takesIesProfile(actor.light)
+/** A point or spot light wearing an IES file: its brightness rows act. */
+const HAS_IES_PROFILE: Requirement = {
+  holds: actor => actor.kind === 'light' && !!iesFileOf(actor),
+  need: { say: 'iesProfile' },
 }
 const SKY_SUN = lightOn('atmosphereSun', true)
 /** `sunPart.ts`, `atmosphereSun.ts`: what the air reads of a sun, and what the clouds read. */
@@ -381,6 +395,18 @@ const RULES: Record<EngineTarget, readonly Rule[]> = {
     // section models.
     { place: 'light', fields: ['intensityUnits'], when: LOCAL, needs: [HAS_UNIT] },
     { place: 'light', fields: ['groundColor'], when: lightIs('hemisphere') },
+    {
+      place: 'light',
+      fields: ['useIesBrightness'],
+      when: WEARS_IES,
+      needs: [HAS_IES_PROFILE],
+    },
+    {
+      place: 'light',
+      fields: ['iesBrightnessScale'],
+      when: WEARS_IES,
+      needs: [HAS_IES_PROFILE, lightOn('useIesBrightness')],
+    },
     { place: 'light', fields: ['width', 'height'], when: lightIs('rectArea') },
     { place: 'light', fields: ['angularRadius'], when: SUN },
     { place: 'light', fields: ['useTemperature'], when: LAMP },
@@ -985,11 +1011,9 @@ const HIDDEN: Record<EngineTarget, ReadonlySet<string>> = {
     'visibleInReflections',
     'visibleInRayTracing',
     'affectIndirectLighting',
-    // A profile is an id the compiler writes from an IES file, which the editor imports none of yet;
-    // its brightness rows read it.
-    'iesProfile',
-    'useIesBrightness',
-    'iesBrightnessScale',
+    // A file is the actor's own field (the light's IES row), the one writer of the engine's id
+    // of it; `iesBrightness` is the brightness the engine reads from that file, never typed.
+    ...LIGHT_FILE_FIELDS,
     'iesBrightness',
     // The editor's own word for its markers (`object3d.ts:367`), never a person's.
     'editorHelper',
