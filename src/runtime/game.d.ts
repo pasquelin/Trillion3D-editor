@@ -181,9 +181,44 @@ declare module '@game' {
     fall(): void
     /** Gets up: back to the animation, the pose blended over `seconds` (0.5 by default). */
     recover(seconds?: number): void
-    /** Pushes the part nearest `point` (world, metres) by `impulse` (N·s, world). An `'animated'`
-     *  ragdoll turns `'active'` first: a body struck reacts. */
-    hit(point: Vec3, impulse: Vec3): void
+    /** Pushes the part nearest `point` (world, metres) — or the part of rank `part` — by `impulse`
+     *  (N·s, world); the rank of the part struck. An `'animated'` ragdoll turns `'active'` first: a
+     *  body struck reacts. */
+    hit(point: Vec3, impulse: Vec3, part?: number): number
+    /** A bullet: as `hit`, and the body reacts as a shot one — `reactions` (each 0 to 1: its arms,
+     *  a fall to its knees, its head looking, its guts, a spin, a snap) over the defaults. */
+    shot(point: Vec3, impulse: Vec3, reactions?: Record<string, unknown>, part?: number): number
+    /** Asks an act (32 of them, `engine.schema ragdoll=true`: `'lean'`, `'crouch'`, `'curl'`,
+     *  `'shiver'`, `'dodge'`, `'drag'`, `'blast'`, `'health'`…) with its options — numbers, words
+     *  and points `[x, y, z]`; an `object` option names no actor a script holds —; `null` lets go
+     *  of it. Several at once, each eased in and out. */
+    act(name: string, options?: Record<string, unknown> | null): void
+    /** Whether the act `name` is held. */
+    acting(name: string): boolean
+    /** Plays a behaviour of the catalogue (97 of them, `engine.schema ragdoll=true`: a catch step,
+     *  a fall over a wall, a stagger…) with its parameters. */
+    perform(id: string, params?: Record<string, unknown>): void
+    /** Whether it is in a state: `'standing'`, `'stumbling'`, `'teetering'`, `'lostBalance'`,
+     *  `'braced'`, `'kneeling'`, `'overWall'`, `'fallen'`, `'faceDown'`, `'settled'`, `'gripping'`,
+     *  `'acting'`, `'floating'`, `'hanging'`, `'pulled'`, `'broken'`, `'animated'`. */
+    is(state: string): boolean
+    /** Turns its head toward `point` (world), until `null`. */
+    lookAt(point: Vec3 | null): void
+    /** Points the arm on `side` (-1 left, 1 right, 0 both) at `point`, until `null`. */
+    aim(point: Vec3 | null, side?: -1 | 0 | 1): void
+    /** Reaches for `point` with its hands and grips it once one touches. */
+    grab(point: Vec3, options?: Record<string, unknown>): void
+    /** Lets go of what the hand on `side` grips (0, both, by default). */
+    release(side?: -1 | 0 | 1): void
+    /** Whether a hand grips. */
+    readonly gripping: boolean
+    /** Its tuning, group by group (`fall`, `step`, `fracture`…), each value in its unit: read
+     *  whole, a copy a change in place leaves as it was; written as a patch:
+     *  `self.ragdoll.tuning = { fall: { land: 0.6 } }`. */
+    get tuning(): Readonly<Record<string, Readonly<Record<string, number>>>>
+    set tuning(patch: Record<string, Record<string, number>>)
+    /** Forgets every tuning value the scripts set. */
+    resetTuning(): void
   }
 
   /** What catches a ragdoll, each 0 (off) to 1. */
