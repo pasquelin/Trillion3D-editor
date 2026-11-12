@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ROLE_MARKER } from '@shared/domain/folderRole'
+import { ROLE_CACHE_FILE } from '@shared/domain/project'
 import { createActor, emptyLevel } from '@/model/factory'
 import { LEVEL_VERSION, parseLevel, type Actor, type Level } from '@/model/level'
 import { PAWNS_FOLDER, PawnFile } from '@/model/pawn'
@@ -210,6 +211,26 @@ describe('settlePawns', () => {
     const { roles, walked } = await resolveRoleFolders(fs)
     expect(roles.pawns).toBe(PAWNS_FOLDER)
     expect(walked).toBe(false)
+  })
+
+  // The roles resolved by a walk are not written by a read and written again by laying the folder.
+  it('writes the roles’ cache once when it lays the pawns’ folder', async () => {
+    const files = memoryFileSystem({
+      [PROJECT_FILE]: JSON.stringify(project()),
+      [MAIN]: scene('Main', module('main', [0, 1.6, 4])),
+    })
+    const cacheWrites: string[] = []
+    const counting = {
+      ...files,
+      write: async (path: string, data: Uint8Array | string) => {
+        if (path === ROLE_CACHE_FILE) cacheWrites.push(path)
+        await files.write(path, data)
+      },
+    }
+
+    await settlePawns(counting, PROJECT_FILE, project())
+
+    expect(cacheWrites).toHaveLength(1)
   })
 
   it('lays no pawns’ folder when every pawn its starts hold is a file already', async () => {
