@@ -540,8 +540,8 @@ l'éditeur compris ; l'historique est dans git.
   (`update(0)`, les événements de ce second passage ignorés), et les caméras des plans suivent
   leur acteur au même moment. Les sons d'une séquence sont des sources Web Audio de la page
   (classes du projet) : ils suivent le rythme du monde — horloge, dilatation, pause — par
-  `sequencePace.ts`, mais le volume et la pause du listener ne sont lus qu'au départ d'un son, le
-  listener n'ayant pas d'événement de changement.
+  `sequencePace.ts`, et le listener, qui n'a pas d'événement de changement, y est relu à chaque
+  image, comme pour les sons du monde.
   Une séquence refaite en cours de lecture (un modèle chargé, une modification) est replacée à sa
   tête, et le lecteur ignore une fois les événements qui y sont posés, déjà dits par l'ancienne.
 - **À ajouter au moteur** :
