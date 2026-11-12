@@ -1,4 +1,6 @@
 import type { FieldSchema } from '@/engine/engineSchema'
+import { snap } from '@shared/numeric'
+import { DEG, TO_DEGREES } from '@shared/vec3'
 
 /**
  * What a schema field is drawn as, decided once for the two forms that draw the engine's fields:
@@ -98,11 +100,65 @@ export function simpleOf(schema: FieldSchema): FieldSchema {
   const plain = schema.anyOf.find(
     option => option.type && option.type !== 'array' && option.type !== 'object',
   )
-  return plain
-    ? {
-        ...plain,
-        description: schema.description ?? plain.description,
-        default: schema.default ?? plain.default,
-      }
-    : schema
+  if (!plain) return schema
+  const unit = schema.unit ?? plain.unit
+  return {
+    ...plain,
+    description: schema.description ?? plain.description,
+    default: schema.default ?? plain.default,
+    ...(unit && { unit }),
+  }
 }
+
+/** The units of an angle, or of a turn's speed, a form shows and takes in degrees. */
+const RADIANS: ReadonlySet<string | undefined> = new Set(['radians', 'radiansPerSecond'])
+
+/** Radians as degrees read: to the thousandth, where the engine's poles and slopes fall between. */
+const toDegrees = (radians: number) => snap(radians * TO_DEGREES, 0.001)
+
+/**
+ * Radians as degrees copied: to 15 digits, the float's own noise left out — 30° stored copies 30,
+ * not 29.999999999999996 —, pasted back to the same radians.
+ */
+const exactDegrees = (radians: number) => Number((radians * TO_DEGREES).toPrecision(15))
+
+/** An angle's schema in degrees: its default and bounds turned, its notch a degree. */
+function inDegrees(schema: FieldSchema): FieldSchema {
+  const turned = (value: unknown) => (typeof value === 'number' ? toDegrees(value) : value)
+  const { unit: _radians, ...rest } = schema
+  return {
+    ...rest,
+    default: turned(schema.default),
+    ...(schema.minimum !== undefined && { minimum: schema.minimum * TO_DEGREES }),
+    ...(schema.maximum !== undefined && { maximum: schema.maximum * TO_DEGREES }),
+    ...(schema.exclusiveMinimum !== undefined && {
+      exclusiveMinimum: schema.exclusiveMinimum * TO_DEGREES,
+    }),
+    step: schema.step === undefined ? 1 : schema.step * TO_DEGREES,
+  }
+}
+
+/** Whether a form shows `schema`'s number in degrees: an angle, or a turn's speed, in radians. */
+const inDegreesShown = (schema: FieldSchema): boolean =>
+  (schema.type === 'number' || schema.type === 'integer') && RADIANS.has(schema.unit)
+
+/**
+ * A field of `schema` (`simpleOf` it first) holding `value` as both forms show it, and their rows'
+ * clipboard holds it: an angle the engine counts in radians (its `unit`) in degrees, its value,
+ * default and bounds turned — `exact`, its value unrounded, as a copy pastes it back —; any other
+ * as it is, the same objects handed back.
+ */
+export function shownField(
+  schema: FieldSchema,
+  value: unknown,
+  exact = false,
+): { schema: FieldSchema; value: unknown } {
+  if (!inDegreesShown(schema)) return { schema, value }
+  const turned = typeof value !== 'number' ? value : exact ? exactDegrees(value) : toDegrees(value)
+  return { schema: inDegrees(schema), value: turned }
+}
+
+/** A value of `schema` typed or pasted as shown (`shownField`), as the engine counts it; null, a
+ *  reset, stays null. */
+export const fromShown = (schema: FieldSchema, shown: unknown): unknown =>
+  inDegreesShown(schema) && typeof shown === 'number' ? shown * DEG : shown

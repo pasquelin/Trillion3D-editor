@@ -23,8 +23,12 @@ export type EngineObjectClass = z.infer<typeof EngineObjectClass>
 
 export type FieldSchema = {
   type?: 'boolean' | 'number' | 'integer' | 'string' | 'object' | 'array'
-  /** `angle`: a number the engine counts in radians, which a form shows and takes in degrees. */
-  format?: 'color' | 'angle'
+  format?: 'color'
+  /**
+   * The unit the engine counts it in (its `SettingUnit`: `metres`, `seconds`, `radians`…), none for
+   * a factor or a count; a form shows and takes an angle counted in radians in degrees.
+   */
+  unit?: string
   description?: string
   default?: unknown
   minimum?: number

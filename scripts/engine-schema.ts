@@ -46,6 +46,7 @@ export { SKY_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/skySchema.ts'
 export { OBJECT_DEFAULTS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/objectDefaultsSchema.ts'
 export { RAGDOLL_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/ragdollSchema.ts'
 export { CAMERA_POST_PROCESS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/cameraPostProcessSchema.ts'
+export { WORLD_SETTINGS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/worldSettingsSchema.ts'
 export { SUN_LIGHT_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/sunPart.ts'
 export { LIGHT_SHAFT_LIGHT_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/lightShafts.ts'
 export { CLOUD_SHADOW_LIGHT_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/cloudShadow.ts'
@@ -197,9 +198,10 @@ function declaredFields(
           .displayPartsToString(symbol.getDocumentationComment(checker))
           .replace(/\s+/g, ' ')
           .trim()
+        const said = { description, ...unitOf(symbol, checker) }
         const schema = schemaOf(checker, fieldType, readonly)
-        if (schema) fields[symbol.name] = { ...schema, description }
-        else if (meanings) fields[symbol.name] = { description }
+        if (schema) fields[symbol.name] = { ...schema, ...said }
+        else if (meanings) fields[symbol.name] = said
       }
     }
     ts.forEachChild(node, visit)
@@ -207,6 +209,20 @@ function declaredFields(
   visit(source)
   return fields
 }
+
+/**
+ * The unit a field is counted in (the engine's `SettingUnit`: `radians`, `metres`…), by its
+ * declaration's `@unit` tag; none for a factor, a share or a count.
+ */
+function unitOf(symbol: ts.Symbol, checker: ts.TypeChecker): { unit?: string } {
+  const tag = symbol.getJsDocTags(checker).find(one => one.name === 'unit')
+  const unit = tag?.text ? ts.displayPartsToString(tag.text).trim() : ''
+  return unit ? { unit } : {}
+}
+
+/** The unit `schema` is counted in, to lay over another schema of the same field. */
+const unitIn = (schema: Schema | undefined): { unit?: string } =>
+  typeof schema?.unit === 'string' ? { unit: schema.unit } : {}
 
 /** A field's kind, when it is one a form can draw; a colour is a readonly `Color` set in place. */
 function schemaOf(checker: ts.TypeChecker, type: ts.Type, readonly: boolean): Schema | null {
@@ -245,6 +261,7 @@ function rulesSchema(
     const { minimum, maximum, ...rest } = schema
     return {
       ...rest,
+      ...unitIn(docs[name]),
       ...(bounded(minimum) ? { minimum } : {}),
       ...(bounded(maximum) ? { maximum } : {}),
       ...(value !== undefined ? { default: value } : {}),
@@ -258,9 +275,10 @@ const bounded = (value: Json | undefined): value is number =>
 
 /**
  * The sky's parts, each field the engine's own sky schema marks a colour a person picks
- * (`format: 'color'`, 0 to 1; a coefficient or a scale is `linear-rgb`, never a picker) marked so.
+ * (`format: 'color'`, 0 to 1; a coefficient or a scale is `linear-rgb`, never a picker) marked so,
+ * and each counted in a unit (`unit`) given it.
  */
-function colouredSky(
+function markedSky(
   marked: Record<string, Record<string, Schema>>,
   parts: Record<string, Record<string, Schema>>,
 ) {
@@ -268,10 +286,17 @@ function colouredSky(
     Object.entries(parts).map(([part, fields]) => [
       part,
       Object.fromEntries(
-        Object.entries(fields).map(([field, schema]) => [
-          field,
-          marked[part]?.[field]?.format === 'color' ? { ...schema, format: 'color' } : schema,
-        ]),
+        Object.entries(fields).map(([field, schema]) => {
+          const engine = marked[part]?.[field]
+          return [
+            field,
+            {
+              ...schema,
+              ...(engine?.format === 'color' && { format: 'color' }),
+              ...unitIn(engine),
+            },
+          ]
+        }),
       ),
     ]),
   )
@@ -286,7 +311,8 @@ function defaultsSchema(defaults: Record<string, unknown>, docs: Record<string, 
     if (value === null && docs[field]) out[field] = { ...docs[field], default: null }
     else if (typeof value === 'boolean')
       out[field] = { type: 'boolean', default: value, description }
-    else if (typeof value === 'number') out[field] = { type: 'number', default: value, description }
+    else if (typeof value === 'number')
+      out[field] = { type: 'number', default: value, description, ...unitIn(docs[field]) }
     // A text among the declaration's names keeps them as its choices (`schemaOf`).
     else if (typeof value === 'string') {
       const names = docs[field]?.enum
@@ -298,24 +324,10 @@ function defaultsSchema(defaults: Record<string, unknown>, docs: Record<string, 
         minItems: value.length,
         default: value,
         description,
+        ...unitIn(docs[field]),
       }
   }
   return out
-}
-
-/**
- * Fields each marked `format: 'angle'` where the engine counts it in radians: a form shows and
- * takes it in degrees, the value kept the engine's.
- */
-function withAngles(...parts: Record<string, Schema>[]): Record<string, Schema> {
-  return Object.fromEntries(
-    parts
-      .flatMap(part => Object.entries(part))
-      .map(([field, schema]) => [
-        field,
-        /radian/i.test(String(schema.description ?? '')) ? { ...schema, format: 'angle' } : schema,
-      ]),
-  )
 }
 
 /**
@@ -370,7 +382,7 @@ function vehicleSchema(
       : { type: 'number' }
     return { ...declared, type: 'array', items: item, minItems: 1 }
   }
-  return withAngles({
+  return {
     kind: {
       type: 'string',
       enum: kinds,
@@ -385,7 +397,7 @@ function vehicleSchema(
     ...Object.fromEntries(
       Object.entries(car).map(([field, value]) => [field, kindOf(field, value)]),
     ),
-  })
+  }
 }
 
 /**
@@ -425,7 +437,15 @@ function descriptionsIn(
 
 async function main() {
   const tables = await engineTables()
-  const explorer: Record<string, Schema> = tables.EXPLORER_OPTIONS_SCHEMA.properties
+  // The explorer's options are a tool's parameters, which carry no unit: each world setting's is
+  // in the engine's own schema of them (`WORLD_SETTINGS_SCHEMA`).
+  const settings: Record<string, { property: Schema }> = tables.WORLD_SETTINGS_SCHEMA
+  const explorer: Record<string, Schema> = Object.fromEntries(
+    Object.entries<Schema>(tables.EXPLORER_OPTIONS_SCHEMA.properties).map(([field, schema]) => [
+      field,
+      { ...schema, ...unitIn(settings[field]?.property) },
+    ]),
+  )
   const families: Record<string, Family> = tables.SETTING_FAMILIES
   const inFamilies = new Set<string>()
   const familyList = Object.entries(families).map(([name, family]) => {
@@ -485,7 +505,7 @@ async function main() {
     ragdoll: tables.RAGDOLL_SCHEMA,
     // A camera's own post-process (`Camera.postProcessSettings`): each field, its family, its blend.
     cameraPostProcess: tables.CAMERA_POST_PROCESS_SCHEMA,
-    sky: colouredSky(tables.SKY_SCHEMA, {
+    sky: markedSky(tables.SKY_SCHEMA, {
       atmosphere: defaultsSchema(
         tables.ATMOSPHERE_DEFAULTS,
         fields(FILES.atmosphere, 'SceneAtmosphere'),
@@ -524,11 +544,11 @@ async function main() {
       object: fields(FILES.mesh, 'Mesh'),
       body: fields(FILES.body, 'PhysicsBodyOptions'),
       physicsWorld: fields(FILES.physicsWorld, 'WorldPhysicsOptions'),
-      character: withAngles(
-        defaultsSchema(tables.HUMAN_BODY, fields(FILES.character, 'CharacterSettings')),
-        defaultsSchema(tables.HEAD_DEFAULTS, fields(FILES.head, 'HeadSettings')),
-        defaultsSchema(tables.ARM_DEFAULTS, fields(FILES.arm, 'CharacterArmSettings')),
-      ),
+      character: {
+        ...defaultsSchema(tables.HUMAN_BODY, fields(FILES.character, 'CharacterSettings')),
+        ...defaultsSchema(tables.HEAD_DEFAULTS, fields(FILES.head, 'HeadSettings')),
+        ...defaultsSchema(tables.ARM_DEFAULTS, fields(FILES.arm, 'CharacterArmSettings')),
+      },
       vehicle: vehicleSchema(
         tables.VEHICLE_SPECS,
         declaredFields(types, path(FILES.vehicleSpec), 'VehicleSpec', true),

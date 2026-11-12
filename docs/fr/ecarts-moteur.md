@@ -88,13 +88,18 @@ l'éditeur compris ; l'historique est dans git.
   caméra accrochée à un os du modèle.
 - **Statut** : en partie fait.
 
-## L'unité d'un angle
+## Des angles sans unité publiée
 
-- **Constat** : les tables du moteur ne disent pas l'unité d'un champ ; seule sa phrase dit
-  « radian ».
-- **En attendant** : `scripts/engine-schema.ts` (`withAngles`) marque `format: 'angle'` les champs
-  dont la phrase anglaise dit « radian » : une phrase reformulée changerait l'unité sans bruit.
-- **À ajouter au moteur** : l'unité de chaque champ dans ses tables.
+- **Constat** : le moteur publie l'unité de chaque nombre, sauf de quelques-uns comptés en radians
+  dont seule la phrase le dit : le centre des cônes d'une articulation de ragdoll (`planeCentre`,
+  `normalCentre`) et sa marge souple (`soft.margin`), `ragdoll.damping.tumbleAbove`, les réglages
+  de `ragdoll.tuning` en radians ou en radians par seconde, et la rotation de
+  `sky.clouds.placement`, quatrième nombre d'une liste. La sensibilité du regard (`lookSpeed`, en
+  radians par pixel) n'en a pas par choix : le moteur ne publie aucune unité par pixel.
+- **En attendant** : ces champs s'affichent en radians, leur libellé le dit (« rad »), à côté des
+  angles en degrés (`shownField`, `src/features/settings/schemaControl.ts`).
+- **À ajouter au moteur** : leur `unit` (`withUnits` de `ragdollSchema.ts`) ; l'unité de chaque
+  nombre d'une liste.
 - **Statut** : ouvert.
 
 ## Le pion : avion, bateau, sous-marin et fusée

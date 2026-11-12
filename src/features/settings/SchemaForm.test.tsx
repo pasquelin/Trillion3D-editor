@@ -7,7 +7,7 @@ import { heldEditGesture } from '@/core/gesture'
 import type { FieldSchema } from '@/engine/engineSchema'
 import { i18n } from '@/i18n/i18n'
 import { fieldWords } from './fieldWords'
-import { SchemaForm } from './SchemaForm'
+import { clipboardFieldOf, SchemaForm } from './SchemaForm'
 
 // Each row drawn, counted by the clipboard every row is wrapped in.
 vi.mock('@/components/PropertyClipboard', async importOriginal => {
@@ -439,5 +439,54 @@ describe('a list written as JSON', () => {
     expect(input).toHaveProperty('value', '["')
     type(input, '["A"]')
     expect(sent).toHaveBeenCalledWith('grids', ['A'])
+  })
+})
+
+describe('a number the engine counts in a unit', () => {
+  const scope = fieldWords('objects.unit')
+  const draw = (field: FieldSchema, value: number, changed = vi.fn()) => {
+    render(
+      <SchemaForm
+        fields={{ field }}
+        values={{ field: value }}
+        onChange={changed}
+        scId="t"
+        words={scope}
+      />,
+    )
+    return { input: screen.getByRole('spinbutton'), changed }
+  }
+
+  it('shows and takes an angle counted in radians in degrees, written back in radians', () => {
+    const { input, changed } = draw({ type: 'number', unit: 'radians' }, Math.PI / 4)
+    expect(input).toHaveProperty('value', '45')
+
+    fireEvent.change(input, { target: { value: '90' } })
+    expect(changed.mock.calls.at(-1)?.[1]).toBeCloseTo(Math.PI / 2)
+  })
+
+  it('copies an angle as the row shows it, in degrees, and takes a paste back in radians', () => {
+    const { changed } = draw({ type: 'number', unit: 'radians' }, Math.PI / 4)
+    const menu = vi.mocked(PropertyClipboard).mock.calls.at(-1)?.[0]
+    expect(menu?.field.value).toBeCloseTo(45)
+
+    act(() => menu?.onChange(90))
+    expect(changed.mock.calls.at(-1)?.[1]).toBeCloseTo(Math.PI / 2)
+  })
+
+  it('writes nothing at an exclusive lowest, which the engine refuses', () => {
+    const { input, changed } = draw({ type: 'number', exclusiveMinimum: 0 }, 2)
+    fireEvent.change(input, { target: { value: '0' } })
+    expect(changed).not.toHaveBeenCalled()
+  })
+
+  it('offers an unset row whose default is none to any number pasted', () => {
+    const field = clipboardFieldOf('speed', { type: 'number', default: null }, undefined)
+    expect(field).toMatchObject({ value: undefined, shape: 'number' })
+  })
+
+  it('shows any other unit as the engine counts it', () => {
+    const { input } = draw({ type: 'number', unit: 'metres' }, 2)
+    expect(input).toHaveProperty('value', '2')
   })
 })

@@ -120,7 +120,9 @@ Le `risk` dit ce qu'une action peut faire :
   (`SchemaForm`, `SettingSchemaList`) et l'action `engine.schema` lisent ce fichier. Les phrases
   anglaises des champs sont à part (`schema-descriptions.json`, 3/4 du poids) : le démarrage s'en
   passe, le premier formulaire qui dessine un champ et `engine.schema` les chargent
-  (`loadEngineDescriptions`).
+  (`loadEngineDescriptions`). Chaque nombre porte l'unité que le moteur publie (`unit` : son
+  `@unit`, ou ses tables des réglages et du ciel) ; un formulaire montre et prend en degrés un
+  angle compté en radians.
 - **Application des réglages** : `src/engine/engineSettings.ts` fusionne le projet et la scène,
   puis écrit chaque famille par `world.<membre> = { champ: valeur }`.
 

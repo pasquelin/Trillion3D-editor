@@ -8,6 +8,7 @@ import { useLatest } from '@/hooks/useLatest'
 import type { Actor } from '@/model/level'
 import { fieldWords } from '@/features/settings/fieldWords'
 import { clipboardFieldOf, SchemaForm } from '@/features/settings/SchemaForm'
+import { fromShown, simpleOf } from '@/features/settings/schemaControl'
 import { foldForSearch } from '@shared/text'
 import {
   CATEGORIES,
@@ -191,7 +192,20 @@ function CategoryClipboard({
     .filter(([name]) => !group.blocked?.[name])
     .map(([name, schema]) => clipboardFieldOf(name, schema, values[name]))
   return (
-    <SectionClipboard fields={fields} onPatch={write.set}>
+    <SectionClipboard
+      // Copied as the rows show them (`clipboardFieldOf`): an angle taken back in radians.
+      onPatch={patch =>
+        write.set(
+          Object.fromEntries(
+            Object.entries(patch).map(([name, value]) => {
+              const schema = group.fields[name]
+              return [name, schema ? fromShown(simpleOf(schema), value) : value]
+            }),
+          ),
+        )
+      }
+      fields={fields}
+    >
       {children}
     </SectionClipboard>
   )
