@@ -42,7 +42,7 @@ function fakeRagdoll() {
 
 /** An actor's group with its model loaded under it, or not yet. */
 function scene(answer: Promise<unknown>) {
-  const model = { skeleton: {}, ragdoll: vi.fn(() => answer) }
+  const model = { isLoadedModel: true, skeleton: {}, ragdoll: vi.fn(() => answer) }
   const group = { children: [] as unknown[] }
   return {
     // The engine's object, reduced to what the ragdolls read of it.
@@ -69,6 +69,7 @@ describe("the game's ragdolls", () => {
       log: vi.fn(),
       read: vi.fn(),
       emit: vi.fn(),
+      objectOf: () => null,
       models: [{ actor, object: place.group }],
     })
     ragdolls.step()
@@ -114,6 +115,7 @@ describe("the game's ragdolls", () => {
       log: vi.fn(),
       read,
       emit: vi.fn(),
+      objectOf: () => null,
       models: [{ actor, object: place.group }],
     })
     ragdolls.step()
@@ -130,6 +132,7 @@ describe("the game's ragdolls", () => {
       log: vi.fn(),
       read: vi.fn(),
       emit: vi.fn(),
+      objectOf: () => null,
       models: [{ actor, object: place.group }],
     })
     ragdolls.step()
@@ -147,6 +150,7 @@ describe("the game's ragdolls", () => {
       log: vi.fn(),
       read: vi.fn(),
       emit,
+      objectOf: () => null,
       models: [{ actor, object: place.group }],
     })
     ragdolls.step()
@@ -166,6 +170,7 @@ describe("the game's ragdolls", () => {
       log: vi.fn(),
       read: vi.fn(),
       emit: vi.fn(),
+      objectOf: () => null,
       models: [{ actor, object: place.group }],
     })
     ragdolls.step()
@@ -189,6 +194,31 @@ describe("the game's ragdolls", () => {
     ])
   })
 
+  it('turns an object option, an actor by handle or by name, into its node', async () => {
+    const { ragdoll } = fakeRagdoll()
+    const place = scene(Promise.resolve(ragdoll))
+    place.load()
+    const actor = hero({})
+    // The engine's node of the other actor, which the ragdolls only pass on.
+    const crate = { name: 'crate node' } as unknown as Object3D
+    const ragdolls = createRagdolls({
+      log: vi.fn(),
+      read: vi.fn(),
+      emit: vi.fn(),
+      objectOf: named => (named === 'Crate' ? crate : null),
+      models: [{ actor, object: place.group }],
+    })
+    ragdolls.step()
+    await settle()
+    const control = ragdolls.control(actor.id)
+    control?.act('lean', { object: 'Crate', at: [0, 1, 0] })
+    expect(ragdoll.acts.at(-1)).toEqual(['lean', { object: crate, at: { x: 0, y: 1, z: 0 } }])
+    expect(() => control?.act('lean', { object: 'Nobody' })).toThrow(TypeError)
+    // Left out, as the engine reads an object not given: the point stays where it is.
+    control?.act('lean', { object: null, at: [0, 1, 0] })
+    expect(ragdoll.acts.at(-1)).toEqual(['lean', { at: { x: 0, y: 1, z: 0 } }])
+  })
+
   it('says why a model has none, and gives a late one back when the game is gone', async () => {
     const log = vi.fn()
     const refused = scene(
@@ -205,6 +235,7 @@ describe("the game's ragdolls", () => {
       log,
       read: vi.fn(),
       emit: vi.fn(),
+      objectOf: () => null,
       models: [
         { actor: hero({}), object: refused.group },
         { actor: hero({}), object: slow.group },
