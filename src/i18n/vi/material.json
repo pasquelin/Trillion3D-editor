@@ -81,6 +81,7 @@
     },
     "choices": {
       "noiseFunction": {
+        "cellnoise": "Ô màu",
         "simplex": "Simplex",
         "gradient": "Dải gradient",
         "fastGradient": "Dải gradient nhanh",
@@ -198,6 +199,7 @@
       "sceneTexture": "Texture cảnh",
       "sceneTextureSize": "Kích thước texture cảnh",
       "noise": "Tiếng ồn",
+      "vectorNoise": "Nhiễu vector",
       "add": "Cộng",
       "subtract": "Trừ",
       "multiply": "Nhân",
@@ -266,6 +268,7 @@
       "sceneTexture": "Một ảnh của cảnh (màu, độ sâu, stencil): chỉ dùng trong hậu xử lý",
       "sceneTextureSize": "Kích thước tính bằng điểm ảnh của một ảnh của cảnh: chỉ dùng trong hậu xử lý",
       "noise": "Tiếng ồn của vị trí, tổng của nhiều mức ngày càng mịn",
+      "vectorNoise": "Một nhiễu theo vị trí cho ra một màu: một giá trị ngẫu nhiên cho mỗi ô (“Ô màu”), hoặc điểm gần nhất và khoảng cách của nó (“Nhiễu Voronoi”)",
       "add": "A + B; một đầu vào chưa nối nhận hằng số của nó",
       "subtract": "A − B",
       "multiply": "A × B: nhuộm màu, chỉnh cường độ",
@@ -417,6 +420,7 @@
       "levelScale": "Bước các mức",
       "tiling": "Cho phép lát",
       "repeatSize": "Kích thước lát",
+      "tileSize": "Kích thước mẫu",
       "r": "R",
       "g": "Lục",
       "b": "Dưới",
@@ -480,8 +484,9 @@
       "outputMin": "Giá trị thấp của kết quả",
       "outputMax": "Giá trị cao của kết quả",
       "levelScale": "Mỗi cấp mịn hơn cấp trước bao nhiêu",
-      "tiling": "Làm nhiễu lặp lại theo mỗi kích thước lặp lại",
+      "tiling": "Làm nhiễu lặp lại theo mỗi kích thước lặp lại: mẫu của nó trở lại y hệt (hoặc theo kích thước ô lát của nhiễu vectơ), cho một kết cấu ghép liền mạch không có đường nối.",
       "repeatSize": "Số ô sau đó nhiễu lặp lại",
+      "tileSize": "Số ô sau đó nhiễu lặp lại, khi lát gạch được bật",
       "r": "Giữ thành phần thứ nhất",
       "g": "Giữ thành phần thứ hai",
       "b": "Giữ thành phần thứ ba",
@@ -498,7 +503,8 @@
       "type": "Loại giá trị của đầu vào: một số, một vectơ hai, ba hoặc bốn thành phần, hay một texture; giá trị rộng hơn bị cắt, một số được lặp lại",
       "usePreviewValueAsDefault": "Khi một lệnh gọi không nối gì vào đầu vào này, nó đọc giá trị xem trước; bỏ chọn thì lệnh gọi như vậy bị từ chối",
       "called": "Do engine đặt khi nó mở một lệnh gọi: đầu vào khi đó đọc những gì lệnh gọi nối vào, không phải giá trị xem trước",
-      "collection": "Bộ sưu tập tham số mà nút này đọc giá trị có tên: đổi nó ở đó sẽ đổi mọi vật liệu đọc nó"
+      "collection": "Bộ sưu tập tham số mà nút này đọc giá trị có tên: đổi nó ở đó sẽ đổi mọi vật liệu đọc nó",
+      "vectorNoiseFunction": "Nhiễu vectơ cho ra: “Ô màu” gán cho mỗi ô của lưới một màu ngẫu nhiên; “Nhiễu Voronoi”, điểm gần nhất trong số các điểm rải trong ô, và khoảng cách của nó."
     },
     "outputInactive": "Không có tác dụng trong chế độ hòa trộn này — {{hint}}",
     "functionDescription": "Một đồ thị mà các vật liệu khác gọi: các nút Đầu vào hàm là những chân mà một lời gọi cung cấp, các nút Đầu ra hàm là những chân nó trả về.",

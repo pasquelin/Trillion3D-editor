@@ -5221,7 +5221,15 @@
             "normalHalfCone": "Swing 1 (rad)",
             "planeHalfCone": "Swing 2 (rad)",
             "twistMin": "Twist min (rad)",
-            "twistMax": "Twist max (rad)"
+            "twistMax": "Twist max (rad)",
+            "normalCentre": "Cone centre 2 (rad)",
+            "planeCentre": "Cone centre 1 (rad)",
+            "soft": "Soft limit",
+            "softFields": {
+              "damping": "Damping",
+              "frequency": "Frequency (Hz)",
+              "margin": "Margin (rad)"
+            }
           }
         },
         "ragdoll": {
@@ -5236,16 +5244,148 @@
         "recover": {
           "seconds": "Get-up time (s)"
         },
-        "budget": {
-          "ragdolls": "Ragdolls at once"
-        },
         "reflexes": {
           "balance": "Balance",
           "brace": "Hands out",
           "protectHead": "Protect the head",
           "writhe": "Writhe on the ground",
           "getUp": "Get up",
-          "stagger": "Take hits"
+          "stagger": "Take hits",
+          "overWall": "Go over a wall",
+          "teeter": "Teeter at an edge",
+          "windmill": "Windmill arms"
+        },
+        "damping": {
+          "linear": "Linear damping",
+          "angular": "Angular damping",
+          "tumble": "Tumble damping",
+          "tumbleAbove": "Tumble threshold (rad/s)"
+        },
+        "shot": {
+          "arms": "Arms when shot",
+          "guts": "Gut shot",
+          "knees": "Fall to knees",
+          "look": "Look at the wound",
+          "snap": "Flinch on impact",
+          "spin": "Spin"
+        },
+        "grab": {
+          "hands": "Hands",
+          "strength": "Grip strength (N)",
+          "pull": "Pull"
+        },
+        "weapon": {
+          "muzzle": "Muzzle (m)",
+          "direction": "Fire direction",
+          "support": "Support hand (m)"
+        },
+        "tuning": {
+          "body": "Body",
+          "bodyFields": {
+            "reaction": "Reaction time (s)"
+          },
+          "balance": "Balance",
+          "balanceFields": {
+            "hipSpeed": "Hip speed (rad/s)",
+            "legReach": "Leg extension",
+            "hipSide": "Sideways bend",
+            "hipBack": "Backward bend"
+          },
+          "teeter": "Teeter",
+          "teeterFields": {
+            "drop": "Drop depth (legs)",
+            "lean": "Weight pulled back (legs)",
+            "reach": "Overhang allowed (legs)"
+          },
+          "overWall": "Over a wall",
+          "overWallFields": {
+            "bend": "Trunk bend (rad)",
+            "low": "Lowest top (legs)",
+            "push": "Carry",
+            "reach": "Wall reach (legs)",
+            "spin": "Greatest spin (rad/s)",
+            "time": "Longest try (s)"
+          },
+          "windmill": "Windmill",
+          "windmillFields": {
+            "fast": "Fastest (rad/s)",
+            "gain": "Gain",
+            "phase": "Arm lag (rad)",
+            "reach": "Hand reach (arms)",
+            "slow": "Slowest (rad/s)",
+            "spread": "Circle spread (rad)"
+          },
+          "look": "Look",
+          "lookFields": {
+            "behind": "Side held behind (rad)",
+            "most": "Greatest turn (rad)",
+            "neck": "Neck share",
+            "pitch": "Head tilt",
+            "speed": "Speed (rad/s)"
+          },
+          "aim": "Aim",
+          "aimFields": {
+            "reach": "Arm reach (arms)",
+            "rise": "Ease time (s)",
+            "shouldered": "Supported reach (arms)",
+            "speed": "Speed (rad/s)"
+          },
+          "grab": "Grab",
+          "grabFields": {
+            "apart": "Hands apart (arms)",
+            "hang": "Hang strength",
+            "near": "Grip distance (arms)",
+            "reach": "Reach (arms)"
+          },
+          "shot": "Shot",
+          "shotFields": {
+            "gutsBend": "Gut-shot bend (rad)",
+            "gutsTime": "Gut-shot time (s)",
+            "holdWound": "Arms time (s)",
+            "kneelFold": "Knees folding (s)",
+            "kneelSit": "Thighs back (rad)",
+            "kneelStoop": "Trunk stoop (rad)",
+            "kneelTime": "Kneel time (s)",
+            "kneesAfter": "Delay before kneeling (s)",
+            "lookWound": "Look at wound (s)",
+            "snapAngle": "Flinch angle (rad)",
+            "snapTime": "Flinch peak (s)",
+            "spinGain": "Spin gain",
+            "spinMost": "Greatest spin (rad/s)",
+            "spinTime": "Spin time (s)",
+            "turnBack": "Turn back (rad/s)"
+          },
+          "getUp": "Get up",
+          "getUpFields": {
+            "blend": "Get-up blend (s)",
+            "wait": "Wait on the ground (s)"
+          },
+          "writhe": "Writhe",
+          "writheFields": {
+            "angle": "Swing (rad)",
+            "period": "Period (s)",
+            "time": "Time (s)",
+            "tone": "Tone"
+          },
+          "stagger": "Stagger",
+          "staggerFields": {
+            "speed": "Full-effect speed (legs/s)",
+            "struck": "Hit threshold",
+            "time": "Time (s)"
+          },
+          "fall": "Fall",
+          "fallFields": {
+            "landStill": "Stillness on landing (legs/s)"
+          }
+        },
+        "measures": {
+          "height": "Height (m)",
+          "leg": "Leg (m)",
+          "arm": "Arm (m)"
+        },
+        "behaviours": {
+          "id": "Behaviour",
+          "state": "State"
         },
         "getUpClips": {
           "faceUp": "Get-up from the back",
@@ -5262,6 +5402,9 @@
           "joint": "Joints",
           "selected": "Picked part",
           "hovered": "Hovered part"
+        },
+        "budget": {
+          "ragdolls": "Ragdolls at once"
         }
       },
       "cameraPost": {
@@ -6587,7 +6730,15 @@
           "normalHalfCone": "How far the twist axis may lean toward the plane axis, in radians: half the cone’s opening that way.",
           "planeHalfCone": "How far the twist axis may lean the other way, normal to both axes, in radians.",
           "twistMin": "The least twist allowed about the twist axis, in radians.",
-          "twistMax": "The most twist allowed about the twist axis, in radians; never below the minimum."
+          "twistMax": "The most twist allowed about the twist axis, in radians; never below the minimum.",
+          "normalCentre": "The swing cone’s middle turned about the other axis, in radians, applied before the plane centre. Offsets the cone when the joint does not bend around its rest pose.",
+          "planeCentre": "The swing cone’s middle turned about the plane axis, in radians. A knee bending 140° one way is a cone of 70° whose middle sits 70° into the bend.",
+          "soft": "A spring near the limits: a limb slows down as it reaches them instead of hitting them. The limits stay hard; without it, they alone stop the limb.",
+          "softFields": {
+            "damping": "The spring’s damping. The higher it is, the more gently the limb settles against its limit; too low and it bounces.",
+            "frequency": "The spring’s stiffness, in hertz. The higher it is, the more abruptly it brakes the limb.",
+            "margin": "The distance before a limit where the spring starts, in radians. The larger it is, the earlier the braking begins."
+          }
         }
       },
       "ragdoll": {
@@ -6602,16 +6753,148 @@
       "recover": {
         "seconds": "The time, in seconds, the drawn pose takes to blend smoothly back into the animation when the character gets up."
       },
-      "budget": {
-        "ragdolls": "How many ragdolls are simulated at once: past it, the farthest from the camera are let go (an « Active » one follows the animation, a « Limp » one sleeps), as are those beyond the simulation’s range."
-      },
       "reflexes": {
         "balance": "In « Active », keeps the body’s weight over its feet (ankles, hips, then a step where its momentum carries it); past what a step catches, it loses its balance and falls. 0 turns it off.",
         "brace": "Falling, reaches its hands for where it will strike, elbows soft, to soften the fall. 0 turns it off.",
         "protectHead": "Falling head first or hit on the head, brings its arms beside the head, chin down. 0 turns it off.",
         "writhe": "Once down, moves weakly where it fell for a few seconds, then relaxes. 0 leaves it limp.",
         "getUp": "In « Active », at rest after a fall, gets up by itself (sooner the stronger), through its get-up clips if it has some, else in place. 0 leaves it down.",
-        "stagger": "A hit makes the part struck and those hanging from it yield, and the balance steps to catch the push; only a hard hit fells it. 0 turns it off."
+        "stagger": "A hit makes the part struck and those hanging from it yield, and the balance steps to catch the push; only a hard hit fells it. 0 turns it off.",
+        "overWall": "When balance is lost against a wall, the body tips over it instead of crashing into it: trunk bent across the top, legs lifted after.",
+        "teeter": "At the edge of a drop, the body holds itself back, leaning away with arms out, until it steadies or its momentum carries it over.",
+        "windmill": "In a long fall or at an edge, the arms circle the way the body tips, until the hands brace for the impact."
+      },
+      "damping": {
+        "linear": "The share of its speed each part loses per second. The higher it is, the faster the body slows down, as if moving through a thick fluid.",
+        "angular": "The share of its spin each part loses per second. The higher it is, the sooner limbs stop spinning.",
+        "tumble": "The share per second the whole body loses of its spin about its centre, above the threshold: a somersault, a cartwheel. 0 lets it tumble freely.",
+        "tumbleAbove": "The spin speed above which tumble damping applies, in radians per second. Below it the body spins without being slowed this way."
+      },
+      "shot": {
+        "arms": "What the arms do after a shot: pressed on the wound, held out to break the fall, circling, kept on their aim, or as the animation. A hand that holds a weapon or a grip keeps it.",
+        "guts": "A hit in the belly, from the front, doubles the body over: spine and neck bent forward, knees giving.",
+        "knees": "A moment after the shot, or as balance is lost, the body drops to its knees and stays there briefly before going limp and collapsing. A hard shove topples it.",
+        "look": "The head turns to the wound, then to where the shot came from. Below 1, it covers that share of the way from its current look.",
+        "snap": "As the bullet lands, the struck joint twitches away from the shot and the others, less and less up to the pelvis, the other way; no momentum is added.",
+        "spin": "A hit off the body’s axis turns it about itself, more the farther off, then the legs bring the stance back to the animation’s heading. In the air, only the bullet’s push turns it."
+      },
+      "grab": {
+        "hands": "The hand that reaches: -1 the left, 1 the right, 0 both.",
+        "strength": "The pull, in newtons, beyond which a gripping hand lets go. 0 never lets go.",
+        "pull": "How far the arms bend to lift the body: 0 lets it hang at arm’s length, 1 makes it a pull-up."
+      },
+      "weapon": {
+        "muzzle": "Where the line of fire leaves the weapon, in metres, in its object’s frame.",
+        "direction": "The way the weapon’s line of fire goes, in its object’s frame.",
+        "support": "Where the other hand holds the weapon, in metres, such as a rifle’s fore-end. Left out, one hand alone holds it."
+      },
+      "tuning": {
+        "body": "The values that fit the body’s behaviour to its size.",
+        "bodyFields": {
+          "reaction": "The delay between what happens to the body and its first deliberate answer: a step to catch itself, the arms to the head, a hand to a wound, the head turning. A person takes 0.15 to 0.25 s; the higher it is, the later the character reacts."
+        },
+        "balance": "The values that fit balance to the body.",
+        "balanceFields": {
+          "hipSpeed": "The fastest the hips bend the trunk to keep its weight over the feet. The higher it is, the more briskly the body catches itself.",
+          "legReach": "How far a standing leg stretches its ankle, as a share of its length. Near 1 the leg is almost straight; lower, the knee stays more bent.",
+          "hipSide": "How far the hips bend the trunk to the side, as a share of the forward bend. The higher it is, the more the trunk sways sideways to recover.",
+          "hipBack": "How far the hips bend the trunk backward, as a share of the forward bend. The higher it is, the more the trunk leans back to recover."
+        },
+        "teeter": "The values that fit teetering to the body.",
+        "teeterFields": {
+          "drop": "How far below the feet the ground must be missing to count as an edge, in the body’s own leg lengths. Less than that is a step down.",
+          "lean": "How far the body throws its weight back, away from the edge, in leg lengths.",
+          "reach": "How far past the feet the weight may run before the body goes over, in leg lengths. The higher it is, the longer it holds on."
+        },
+        "overWall": "The values that fit going over a wall to the body.",
+        "overWallFields": {
+          "bend": "How far the trunk bends over the top of the wall. The higher it is, the more the body drapes over it.",
+          "low": "The lowest wall top above the feet that the body goes over: lower than that is stepped on or tripped over. In leg lengths.",
+          "push": "What carries the body along its fall, as a share of its weight. The higher it is, the further it is thrown over.",
+          "reach": "How far ahead of the pelvis, along the fall, a wall is met, in leg lengths.",
+          "spin": "The fastest the body is turned about the top of the wall.",
+          "time": "The longest the body tries to get over the wall."
+        },
+        "windmill": "The values that fit the windmill to the body.",
+        "windmillFields": {
+          "fast": "The fastest the arms circle; a person does 1 to 2.2 turns a second.",
+          "gain": "How fast the arms go for each rad/s the body spins. The higher it is, the wilder the arms when the body twirls.",
+          "phase": "How far one arm runs behind the other during the windmill. 0 makes them circle together.",
+          "reach": "How far from the shoulder the hands aim their circles, in arm lengths. Spun fast, the arms fly out to their full length.",
+          "slow": "The slowest the arms circle; a person does 1 to 2.2 turns a second.",
+          "spread": "How far each circle leans out from the side of the body."
+        },
+        "look": "The values that fit the look to the body.",
+        "lookFields": {
+          "behind": "How near straight behind the body a target keeps the side the head is turned to: the head does not swing round the other way as the target crosses behind it.",
+          "most": "The furthest the head turns from its animated turn.",
+          "neck": "The share of the turn the neck takes, where the body has one; the rest goes to the head.",
+          "pitch": "How far the head is raised or bowed, as a share of the greatest turn. The higher it is, the more it follows a target up or down.",
+          "speed": "The fastest the head turns; a person’s head does 5 to 8 rad/s."
+        },
+        "aim": "The values that fit aiming to the body.",
+        "aimFields": {
+          "reach": "How far from the body the hand is held when aiming, in arm lengths. Near 1 the arm is almost straight.",
+          "rise": "How long the arm takes to come up to its sweep’s speed, and to slow from it: a pointing arm speeds up and slows down smoothly.",
+          "shouldered": "How far from the body the hand is held when the other hand supports what it aims with, in arm lengths.",
+          "speed": "The fastest the arm sweeps to its aim."
+        },
+        "grab": "The values that fit grabbing to the body.",
+        "grabFields": {
+          "apart": "The gap between two hands taking one point, each to its half, in arm lengths.",
+          "hang": "The muscle of the gripping arms at full pull, as a multiple of the page’s: it is what lifts the body. The higher it is, the more it lifts itself.",
+          "near": "How near the hand’s tip must come to grip, in arm lengths.",
+          "reach": "How far a hand reaches for its point, in arm lengths."
+        },
+        "shot": "The values that fit the reactions to a shot to the body.",
+        "shotFields": {
+          "gutsBend": "How far the trunk doubles over after a hit in the belly.",
+          "gutsTime": "How long the trunk stays doubled over after a hit in the belly.",
+          "holdWound": "How long the arms react to the shot (a hand on the wound, both out, circling), from the body’s reaction on: they come in over a fifth of a second and go out over the last three tenths.",
+          "kneelFold": "How long the knees take to fold.",
+          "kneelSit": "How far the thighs lean back from upright while kneeling: 0 kneels tall, more sits the body back toward its heels.",
+          "kneelStoop": "How far the trunk stoops forward while kneeling.",
+          "kneelTime": "How long the body stays on its knees, at full knees.",
+          "kneesAfter": "How long the body still stands before dropping to its knees; sooner if its balance is lost.",
+          "lookWound": "How long the head stays on the wound before turning to where the bullet came from.",
+          "snapAngle": "How far the struck joint jerks at the peak of a full flinch, some ten degrees. Each joint up to the pelvis jerks less, the other way.",
+          "snapTime": "When the flinch peaks after the bullet; it has died away about five times later.",
+          "spinGain": "The share of the bullet’s turn about the body’s axis given to the whole body through a foot on the ground: half of it at full spin.",
+          "spinMost": "The fastest the body is turned this way.",
+          "spinTime": "The time the turn is given over.",
+          "turnBack": "Standing, with its spin given, the fastest the stance turns back to the animation’s heading, like a person turning on the spot."
+        },
+        "getUp": "The values that fit getting up to the body.",
+        "getUpFields": {
+          "blend": "How long the drawn pose takes to blend into the animation the body rises by.",
+          "wait": "How long the body lies at rest before it rises, shortened by the get-up setting: none at 1."
+        },
+        "writhe": "The values that fit writhing on the ground to the body.",
+        "writheFields": {
+          "angle": "How far each joint swings about the pose the body lies in as the writhing begins.",
+          "period": "How long the slowest joint’s swing takes; the other joints swing up to twice as fast.",
+          "time": "How long this weak motion lasts at full setting, fading away, before the body relaxes.",
+          "tone": "The muscle’s strength at full writhing, as a share of the page’s; it fades with the motion."
+        },
+        "stagger": "The values that fit the reaction to hits to the body.",
+        "staggerFields": {
+          "speed": "The speed a blow would give the struck part at which it and those hanging from it give fully, in leg lengths per second. The lower it is, the more easily the body gives.",
+          "struck": "The share of that speed a moving body’s blow must give the part it strikes to count as a hit; below it, it is a touch, a foot set on a crate. The lower it is, the lighter a graze that counts.",
+          "time": "How long the struck part takes to gather itself, its give fading away."
+        },
+        "fall": "The values that fit falling to the body.",
+        "fallFields": {
+          "landStill": "Off its feet (across a wall, a rail, a car’s bonnet), how slowly its centre of mass must move, gathering no speed, for a quarter second for the fall to be over however high it lies. In leg lengths per second."
+        }
+      },
+      "measures": {
+        "height": "The body’s height at rest, from its lowest capsule to the top of the head, in metres. The fine settings measured in heights scale with it.",
+        "leg": "The length from the hip to the sole, averaged over both legs, in metres. Settings given in legs scale with it; 0.53 of the height for a body with no leg.",
+        "arm": "The length from the shoulder to the hand’s tip, averaged over both arms, in metres. Settings given in arms scale with it; 0.44 of the height for a body with no arm."
+      },
+      "behaviours": {
+        "id": "A behaviour from the catalogue. perform starts it through its trigger (a reflex’s weight, a shot, a call, a setting), with the parameters given or the defaults; show plays it whole: the reflexes it asks for, its trigger, then what it does to the body. attach is a joint the page adds to the world: neither perform nor show accepts it.",
+        "state": "What the ragdoll’s state test reads: standing while it is on its feet, neither limp, fallen, off balance nor on its knees; otherwise what its reflexes report. A show behaviour ends in the state its row names."
       },
       "getUpClips": {
         "faceUp": "The animation played to get up when it lies on its back, from its first frame.",
@@ -6628,6 +6911,9 @@
         "joint": "The colour of the joints’ cones in the view.",
         "selected": "The colour of the picked part, capsule or cone.",
         "hovered": "The colour of the part under the pointer."
+      },
+      "budget": {
+        "ragdolls": "How many ragdolls are simulated at once: past it, the farthest from the camera are let go (an « Active » one follows the animation, a « Limp » one sleeps), as are those beyond the simulation’s range."
       }
     },
     "cameraPost": {

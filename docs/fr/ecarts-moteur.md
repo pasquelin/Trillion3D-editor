@@ -101,15 +101,6 @@ l'éditeur compris ; l'historique est dans git.
   caméra accrochée à un os du modèle.
 - **Statut** : en partie fait.
 
-## Ce qu'un type de véhicule ne lit pas
-
-- **Constat** : la table `IGNORED` (`physics/vehicle/vehicle.ts`), qui dit les options qu'un type
-  de véhicule ne lit pas, n'est pas exportée.
-- **En attendant** : `scripts/engine-schema.ts` l'exporte pour sa seule construction
-  (`PRIVATE_TABLES`) et l'écrit dans `vehicleKinds` du schéma.
-- **À ajouter au moteur** : exporter `IGNORED`, à côté de `VEHICLE_SPECS`.
-- **Statut** : ouvert.
-
 ## L'unité d'un angle
 
 - **Constat** : les tables du moteur ne disent pas l'unité d'un champ ; seule sa phrase dit
@@ -144,6 +135,17 @@ l'éditeur compris ; l'historique est dans git.
 - **À ajouter au moteur** : `match: { path }`, un nœud par son chemin (une piste).
 - **Statut** : ouvert.
 
+## Image peinte d'un modèle dans son HLOD
+
+- **Constat** : `LoadedModel.setImage` montre l'image peinte sur chaque copie du modèle, mais pas
+  sur les acteurs lointains du HLOD de sa compilation, qui dessinent leurs propres images aplaties
+  (`image-override-not-drawn`).
+- **En attendant** : `src/runtime/liveModelImages.ts` ne montre l'image en direct que de près ; la
+  maquette lointaine garde l'image cuite jusqu'à la recompilation que lance ⌘S.
+- **À ajouter au moteur** : l'image aplatie du HLOD refaite depuis l'image en direct, ou celle-ci
+  lue par les acteurs lointains.
+- **Statut** : ouvert.
+
 ## Paramètres de matériau qu'un matériau de page ne lit pas
 
 - **Constat** : `iridescence` n'est pas dessinée, et aucune table publique ne dit quels paramètres
@@ -174,17 +176,6 @@ l'éditeur compris ; l'historique est dans git.
   - un groupe de qualité « Feuillage » ;
   - les états de découpe d'un placement (`CutReadiness`) rendus quand le monde l'oublie.
 - **Statut** : en cours.
-
-## Image d'un modèle compilé
-
-- **Constat** : l'image d'un modèle est cuite en chaîne de niveaux que le texturage virtuel lit
-  depuis le cache ; rien de public ne la remplace en place pour toutes les copies du modèle.
-- **En attendant** : `src/features/image/livePublisher.ts` ne publie rien en direct pour elle : ⌘S
-  l'écrit dans le modèle, le recompile, et la scène recharge les acteurs qui le portent.
-- **À ajouter au moteur** : `LoadedModel.setImage(index, ImageBitmap)`, qui remplace la chaîne cuite
-  comme une texture vivante, et `LoadedModel.resetImage(index)`. Le repli existe déjà :
-  `model.setMaterial` (`04e3245f97`).
-- **Statut** : en partie fait.
 
 ## Instances de matière et collections de paramètres
 
@@ -296,6 +287,14 @@ l'éditeur compris ; l'historique est dans git.
   valeur par défaut d'un champ pour la sorte d'un objet, par exemple
   `fields().defaultOf(objet, nom)`.
 - **Statut** : en file d'attente.
+
+## Valeurs par défaut de l'atmosphère
+
+- **Constat** : `ATMOSPHERE_DEFAULTS` (`scene/core/atmosphere.ts`) n'est pas exporté.
+- **En attendant** : `scripts/engine-schema.ts` l'exporte pour sa seule construction
+  (`PRIVATE_TABLES`) et l'écrit dans le schéma.
+- **À ajouter au moteur** : exporter `ATMOSPHERE_DEFAULTS`, à côté des autres tables du ciel.
+- **Statut** : ouvert.
 
 ## Image de fond et ciel généré
 

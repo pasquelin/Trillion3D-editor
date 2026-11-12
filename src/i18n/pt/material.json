@@ -81,6 +81,7 @@
     },
     "choices": {
       "noiseFunction": {
+        "cellnoise": "Células coloridas",
         "simplex": "Simplex",
         "gradient": "Gradiente",
         "fastGradient": "Gradiente rápido",
@@ -198,6 +199,7 @@
       "sceneTexture": "Textura de cena",
       "sceneTextureSize": "Tamanho da textura de cena",
       "noise": "Ruído",
+      "vectorNoise": "Ruído vetorial",
       "add": "Adição",
       "subtract": "Subtração",
       "multiply": "Multiplicação",
@@ -266,6 +268,7 @@
       "sceneTexture": "Uma imagem da cena (cor, profundidade, stencil): somente em pós-processamento",
       "sceneTextureSize": "O tamanho em pixels de uma imagem da cena: somente em pós-processamento",
       "noise": "Um ruído da posição, soma de vários níveis cada vez mais finos",
+      "vectorNoise": "Um ruído da posição que dá uma cor: um valor aleatório por célula (“Células coloridas”) ou o ponto mais próximo e a sua distância (“Voronói”).",
       "add": "A + B; uma entrada não conectada usa a sua constante",
       "subtract": "A − B",
       "multiply": "A × B: tingir uma cor, ajustar uma intensidade",
@@ -417,6 +420,7 @@
       "levelScale": "Passo dos níveis",
       "tiling": "Repetível",
       "repeatSize": "Tamanho da repetição",
+      "tileSize": "Tamanho do padrão",
       "r": "R",
       "g": "V",
       "b": "I",
@@ -480,8 +484,9 @@
       "outputMin": "O valor baixo do resultado",
       "outputMax": "O valor alto do resultado",
       "levelScale": "Quanto cada nível é mais fino que o anterior",
-      "tiling": "Faz o ruído se repetir a cada tamanho de repetição",
+      "tiling": "Faz o ruído se repetir: seu padrão volta igual após o tamanho de repetição (ou o tamanho do bloco de um ruído vetorial), para uma textura que se repete sem emendas.",
       "repeatSize": "O número de células após o qual o ruído se repete",
+      "tileSize": "O número de células após o qual o ruído se repete, quando a repetição está ativa.",
       "r": "Mantém a primeira componente",
       "g": "Mantém a segunda componente",
       "b": "Mantém a terceira componente",
@@ -498,7 +503,8 @@
       "type": "O tipo de valor da entrada: um número, um vetor de dois, três ou quatro componentes, ou uma textura; um valor mais largo é cortado, um número repetido",
       "usePreviewValueAsDefault": "Quando uma chamada não liga nada a esta entrada, ela lê seu valor de prévia; desmarcado, essa chamada é recusada",
       "called": "Definido pelo motor quando ele desdobra uma chamada: a entrada passa a ler o que a chamada liga a ela, não sua prévia",
-      "collection": "A coleção de parâmetros da qual este nó lê o valor nomeado: mudá-lo lá muda todos os materiais que o leem"
+      "collection": "A coleção de parâmetros da qual este nó lê o valor nomeado: mudá-lo lá muda todos os materiais que o leem",
+      "vectorNoiseFunction": "O que o ruído vetorial produz: “Células coloridas” dá a cada célula da rede uma cor aleatória; “Voronói”, o ponto mais próximo entre os semeados nas células, e a sua distância."
     },
     "outputInactive": "Sem efeito neste modo de mesclagem — {{hint}}",
     "functionDescription": "Um grafo que outros materiais chamam: seus nós Entrada da função são os pinos que uma chamada alimenta, e seus nós Saída da função são os que ela devolve.",

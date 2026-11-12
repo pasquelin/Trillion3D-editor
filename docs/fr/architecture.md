@@ -582,11 +582,20 @@ pont qui s'en va fait échouer ses travaux (`onBridgeLink`), et un travail qui �
 copie de n'importe lequel (un modèle compilé après la première modification n'en a pas) et les
 laisse toutes aller. Une image à côté du `.gltf` est écrite par-dessus, le `.gltf` inchangé
 (`editSource` ne copie rien quand l'édition rend `null`), puis l'onglet de cette image, ou celui
-d'un autre modèle qui la nomme, la relit. Le moteur ne remplaçant pas l'image d'un modèle compilé
-(`ecarts-moteur.md`), rien n'est publié en direct pour elle (`livePublisher.ts`) : la scène la
-montre quand la compilation finit : le manifeste écrit, dernier fichier d'une compilation, dans cet
-onglet ou un autre (`drawnFiles`, `useViewport.ts`), la vue recharge les acteurs qui le portent
-(`levelSync.fileChanged`). Une écriture du modèle, ou de l'image à côté, venue d'ailleurs la relit
+d'un autre modèle qui la nomme, la relit. Peinte, elle est publiée en direct
+(`livePublisher.ts`, `showModelPicture`) : son aplat, décodé sans prémultiplier ni tourner, est
+donné tel quel par `runtime/liveModelImages.ts` à `LoadedModel.setImage`, pour un modèle vivant
+de chaque enregistrement — un manifeste dans un monde —, de préférence un posé dans sa scène pour
+que le moteur redessine, compilé depuis son fichier (`modelsCompiledFrom`, relu à chaque trait),
+et à un modèle chargé après, une fois par enregistrement (`modelLoaded`, depuis `loadModel` et une
+copie par cellule du feuillage) ; l'image d'avant est fermée une fois la suivante prise.
+Enregistrée, elle reste montrée tant que son onglet est ouvert : seule l'image peinte est sûre
+d'être celle que montre la scène, une compilation pouvant encore lire une version d'avant ; le
+manifeste écrit, dernier fichier d'une compilation, dans cet onglet ou un autre (`drawnFiles`,
+`useViewport.ts`), la vue recharge les acteurs qui le portent (`levelSync.fileChanged`), et la
+dernière copie détruite laisse aller l'image vivante ; l'onglet fermé, `resetImage` rend l'image
+cuite.
+Une écriture du modèle, ou de l'image à côté, venue d'ailleurs la relit
 quand rien n'est modifié : `heldIn` d'un genre de document (`modelPicturesIn` pour les images) dit
 les documents qu'un fichier porte, `startDocumentKinds` les relit, jamais pendant une sauvegarde de
 l'éditeur (`writing`, compté par fichier, `keyedRuns` : de deux sauvegardes d'une image à la fois,

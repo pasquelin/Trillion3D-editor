@@ -10564,7 +10564,15 @@
        "normalHalfCone": "911735",
        "planeHalfCone": "d96599",
        "twistMin": "7bd8e6",
-       "twistMax": "4d77d3"
+       "twistMax": "4d77d3",
+       "normalCentre": "efa193",
+       "planeCentre": "5a9d5f",
+       "soft": "0261db",
+       "softFields": {
+        "damping": "93349d",
+        "frequency": "2c8ac6",
+        "margin": "0ae0f8"
+       }
       }
      },
      "ragdoll": {
@@ -10579,16 +10587,148 @@
      "recover": {
       "seconds": "cd26e4"
      },
-     "budget": {
-      "ragdolls": "65f82c"
-     },
      "reflexes": {
       "balance": "bb4bb6",
       "brace": "0e7cc4",
       "protectHead": "17bda2",
       "writhe": "2e1f59",
       "getUp": "0f6022",
-      "stagger": "5dff18"
+      "stagger": "5dff18",
+      "overWall": "2fbc39",
+      "teeter": "aa156b",
+      "windmill": "01da21"
+     },
+     "damping": {
+      "linear": "6aa63f",
+      "angular": "6782ed",
+      "tumble": "8c40f1",
+      "tumbleAbove": "0e3baa"
+     },
+     "shot": {
+      "arms": "b36374",
+      "guts": "4255b6",
+      "knees": "77b78a",
+      "look": "23a0ba",
+      "snap": "cb3482",
+      "spin": "152122"
+     },
+     "grab": {
+      "hands": "ba0f5c",
+      "strength": "94a9e2",
+      "pull": "8ce358"
+     },
+     "weapon": {
+      "muzzle": "780bfe",
+      "direction": "599fcd",
+      "support": "6e176b"
+     },
+     "tuning": {
+      "body": "3e8645",
+      "bodyFields": {
+       "reaction": "3da26d"
+      },
+      "balance": "bb4bb6",
+      "balanceFields": {
+       "hipSpeed": "d26f49",
+       "legReach": "1b5804",
+       "hipSide": "8e8297",
+       "hipBack": "cf2271"
+      },
+      "teeter": "014104",
+      "teeterFields": {
+       "drop": "f91883",
+       "lean": "23bbbc",
+       "reach": "ff38ed"
+      },
+      "overWall": "ec17c3",
+      "overWallFields": {
+       "bend": "8f917b",
+       "low": "84345c",
+       "push": "9b409b",
+       "reach": "411046",
+       "spin": "93e6ff",
+       "time": "6a1f7a"
+      },
+      "windmill": "160e43",
+      "windmillFields": {
+       "fast": "e879bf",
+       "gain": "248cf4",
+       "phase": "f5a5df",
+       "reach": "2c13ed",
+       "slow": "b8eb05",
+       "spread": "9e8c93"
+      },
+      "look": "e3635a",
+      "lookFields": {
+       "behind": "1fe228",
+       "most": "eb2ef2",
+       "neck": "97f103",
+       "pitch": "edf1b9",
+       "speed": "7c24a7"
+      },
+      "aim": "8c0d21",
+      "aimFields": {
+       "reach": "2f9b4c",
+       "rise": "c9fe98",
+       "shouldered": "3af731",
+       "speed": "7c24a7"
+      },
+      "grab": "099e12",
+      "grabFields": {
+       "apart": "6cc83a",
+       "hang": "13d26d",
+       "near": "a4e92b",
+       "reach": "f6e317"
+      },
+      "shot": "b31acf",
+      "shotFields": {
+       "gutsBend": "576cda",
+       "gutsTime": "1276d5",
+       "holdWound": "606d1b",
+       "kneelFold": "3577f1",
+       "kneelSit": "5f32ce",
+       "kneelStoop": "d1bdbd",
+       "kneelTime": "16b1d6",
+       "kneesAfter": "fb5c25",
+       "lookWound": "a8a09d",
+       "snapAngle": "206a8e",
+       "snapTime": "52e54d",
+       "spinGain": "a8c9fe",
+       "spinMost": "93e6ff",
+       "spinTime": "01688e",
+       "turnBack": "f7096d"
+      },
+      "getUp": "0f6022",
+      "getUpFields": {
+       "blend": "49a111",
+       "wait": "de4ee9"
+      },
+      "writhe": "9fff13",
+      "writheFields": {
+       "angle": "cc990b",
+       "period": "ff26b9",
+       "time": "b26aa4",
+       "tone": "a2f674"
+      },
+      "stagger": "5320dc",
+      "staggerFields": {
+       "speed": "264b41",
+       "struck": "4d9eb7",
+       "time": "b26aa4"
+      },
+      "fall": "8e14c9",
+      "fallFields": {
+       "landStill": "f3a00d"
+      }
+     },
+     "measures": {
+      "height": "f38fb3",
+      "leg": "680900",
+      "arm": "b0dba0"
+     },
+     "behaviours": {
+      "id": "de4560",
+      "state": "6d4507"
      },
      "getUpClips": {
       "faceUp": "4b425c",
@@ -10605,6 +10745,9 @@
       "joint": "be6d45",
       "selected": "387f4c",
       "hovered": "b2b612"
+     },
+     "budget": {
+      "ragdolls": "65f82c"
      }
     },
     "cameraPost": {
@@ -11930,7 +12073,15 @@
       "normalHalfCone": "fc569e",
       "planeHalfCone": "473f8b",
       "twistMin": "2ef3f6",
-      "twistMax": "ca7502"
+      "twistMax": "ca7502",
+      "normalCentre": "18344d",
+      "planeCentre": "3042f7",
+      "soft": "0fdb1f",
+      "softFields": {
+       "damping": "70d9bc",
+       "frequency": "151ba8",
+       "margin": "cb75e9"
+      }
      }
     },
     "ragdoll": {
@@ -11945,16 +12096,148 @@
     "recover": {
      "seconds": "7906ee"
     },
-    "budget": {
-     "ragdolls": "a34212"
-    },
     "reflexes": {
      "balance": "7d32f8",
      "brace": "0540d2",
      "protectHead": "fcee9c",
      "writhe": "106a25",
      "getUp": "6251c6",
-     "stagger": "997e13"
+     "stagger": "997e13",
+     "overWall": "42f82f",
+     "teeter": "ba88bc",
+     "windmill": "fa8304"
+    },
+    "damping": {
+     "linear": "211053",
+     "angular": "d38c31",
+     "tumble": "2d6aea",
+     "tumbleAbove": "1a30e5"
+    },
+    "shot": {
+     "arms": "b3a498",
+     "guts": "b14b07",
+     "knees": "84332b",
+     "look": "80c639",
+     "snap": "e207fd",
+     "spin": "b690b7"
+    },
+    "grab": {
+     "hands": "3041a4",
+     "strength": "be7faf",
+     "pull": "011221"
+    },
+    "weapon": {
+     "muzzle": "8beaea",
+     "direction": "a10478",
+     "support": "6f5e07"
+    },
+    "tuning": {
+     "body": "201ccd",
+     "bodyFields": {
+      "reaction": "779876"
+     },
+     "balance": "8efc62",
+     "balanceFields": {
+      "hipSpeed": "685e49",
+      "legReach": "9eb842",
+      "hipSide": "f45bf2",
+      "hipBack": "fbd121"
+     },
+     "teeter": "b56b47",
+     "teeterFields": {
+      "drop": "17b74e",
+      "lean": "4d980a",
+      "reach": "75fbce"
+     },
+     "overWall": "0565b3",
+     "overWallFields": {
+      "bend": "8d1646",
+      "low": "b88fb6",
+      "push": "19f85c",
+      "reach": "4960ba",
+      "spin": "476870",
+      "time": "c62681"
+     },
+     "windmill": "4299d6",
+     "windmillFields": {
+      "fast": "9d892c",
+      "gain": "4558a3",
+      "phase": "3f3168",
+      "reach": "ebef5e",
+      "slow": "94d0ee",
+      "spread": "8534b6"
+     },
+     "look": "eb9d3a",
+     "lookFields": {
+      "behind": "af9133",
+      "most": "dd641c",
+      "neck": "ced23b",
+      "pitch": "c5a0ca",
+      "speed": "97b695"
+     },
+     "aim": "efc83f",
+     "aimFields": {
+      "reach": "162600",
+      "rise": "77f8f2",
+      "shouldered": "da72df",
+      "speed": "2c8773"
+     },
+     "grab": "348a95",
+     "grabFields": {
+      "apart": "cda03b",
+      "hang": "c6b264",
+      "near": "282d46",
+      "reach": "844ed4"
+     },
+     "shot": "0871e5",
+     "shotFields": {
+      "gutsBend": "58c5ae",
+      "gutsTime": "3c141c",
+      "holdWound": "b1168b",
+      "kneelFold": "00d0a3",
+      "kneelSit": "cfd529",
+      "kneelStoop": "02a48e",
+      "kneelTime": "42d4c5",
+      "kneesAfter": "97d028",
+      "lookWound": "45c900",
+      "snapAngle": "0bfc55",
+      "snapTime": "d06109",
+      "spinGain": "d847f8",
+      "spinMost": "713ebf",
+      "spinTime": "67cb17",
+      "turnBack": "15acd4"
+     },
+     "getUp": "c7845e",
+     "getUpFields": {
+      "blend": "c2c29f",
+      "wait": "91e319"
+     },
+     "writhe": "3df1b4",
+     "writheFields": {
+      "angle": "e6d6d9",
+      "period": "4e4751",
+      "time": "81fed6",
+      "tone": "fa01d7"
+     },
+     "stagger": "2ea7e0",
+     "staggerFields": {
+      "speed": "64e35d",
+      "struck": "20d8fe",
+      "time": "dc38b6"
+     },
+     "fall": "471813",
+     "fallFields": {
+      "landStill": "61294e"
+     }
+    },
+    "measures": {
+     "height": "1d97f6",
+     "leg": "d0dfe6",
+     "arm": "c08584"
+    },
+    "behaviours": {
+     "id": "bb7ae2",
+     "state": "55ee2b"
     },
     "getUpClips": {
      "faceUp": "cc8c06",
@@ -11971,6 +12254,9 @@
      "joint": "4081d7",
      "selected": "bbdcc6",
      "hovered": "a42fc8"
+    },
+    "budget": {
+     "ragdolls": "a34212"
     }
    },
    "cameraPost": {
@@ -14946,6 +15232,7 @@
    },
    "choices": {
     "noiseFunction": {
+     "cellnoise": "9165bc",
      "simplex": "3f504c",
      "gradient": "a8fbde",
      "fastGradient": "99f0da",
@@ -15063,6 +15350,7 @@
     "sceneTexture": "89db97",
     "sceneTextureSize": "884042",
     "noise": "8e3ca2",
+    "vectorNoise": "8c69f7",
     "add": "b46af7",
     "subtract": "a6c3bf",
     "multiply": "4c980e",
@@ -15131,6 +15419,7 @@
     "sceneTexture": "316bdb",
     "sceneTextureSize": "262de6",
     "noise": "425785",
+    "vectorNoise": "d20283",
     "add": "dc4428",
     "subtract": "4d4a70",
     "multiply": "4f446a",
@@ -15282,6 +15571,7 @@
     "levelScale": "a2f748",
     "tiling": "aacc35",
     "repeatSize": "6f5635",
+    "tileSize": "945fcb",
     "r": "426b6d",
     "g": "553f45",
     "b": "ea1650",
@@ -15345,8 +15635,9 @@
     "outputMin": "da8f1f",
     "outputMax": "33df1f",
     "levelScale": "716785",
-    "tiling": "f590e9",
+    "tiling": "3716b5",
     "repeatSize": "bbf99a",
+    "tileSize": "2a2ef7",
     "r": "e75477",
     "g": "d7e47a",
     "b": "e2d9f9",
@@ -15363,7 +15654,8 @@
     "type": "0c1636",
     "usePreviewValueAsDefault": "5d3ca4",
     "called": "c1d735",
-    "collection": "c9e28f"
+    "collection": "c9e28f",
+    "vectorNoiseFunction": "a31f05"
    },
    "outputInactive": "d26887",
    "functionDescription": "8fa6b0",
