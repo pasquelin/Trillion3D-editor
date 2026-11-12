@@ -39,6 +39,8 @@ const asBitmap = (fake: ReturnType<typeof picture>) => fake as unknown as ImageB
 /** The module afresh for each test: what a test loaded or showed stays in it. */
 let live: Live
 let hook: Hook
+/** Lets go of the models followed. */
+let unfollow = () => {}
 /** A model loaded into a world's scene, as the runtime says it. */
 const load = (manifest: string, loaded: LoadedModel, scene: object = WORLD) =>
   hook.modelLoaded(manifest, loaded, scene)
@@ -48,7 +50,7 @@ beforeEach(async () => {
   vi.resetModules()
   live = await import('./liveModelImages')
   hook = await import('@/runtime/modelLoadHook')
-  live.followLoadedModels()
+  unfollow = live.followLoadedModels()
 })
 
 afterEach(() => vi.restoreAllMocks())
@@ -171,7 +173,7 @@ describe('a model image shown live', () => {
   })
 
   it('follows nothing once the models are not watched', () => {
-    hook.watchModels(null)
+    unfollow()
     expect(() => load(CRATE, model({}, [0]).loaded)).not.toThrow()
   })
 })
