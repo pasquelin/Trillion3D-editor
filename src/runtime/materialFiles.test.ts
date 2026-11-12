@@ -8,10 +8,12 @@ import {
   newInstance,
   newMaterial,
   STATIC_SWITCH,
+  type BlendMode,
   type MaterialAsset,
   type MaterialFile,
 } from '@/model/materialAsset'
 import { functionPins } from '@/model/materialFunctions'
+import { fitsParameter } from '@/model/materialParameters'
 import { addNode, callFunction, connect, withStarterGraph } from '@/model/materialGraphEdits'
 import { MaterialNodeTable } from '@/model/materialNodeTable'
 import { isTrial, testEngine } from '@/testing/engine-fixtures'
@@ -94,6 +96,17 @@ afterEach(() => {
   forgetMaterials()
 })
 
+/** A graph of one vector parameter holding `value` (of `width`, or four), built: only the nodes
+ *  an output reaches are. */
+function vectorGraph(value: number[], width?: 2 | 3) {
+  const node = { id: 'wet', kind: 'vectorParameter', x: 0, y: 0, inputs: {}, width }
+  const graph = {
+    nodes: [{ ...node, props: { name: 'wet', value } }],
+    outputs: { baseColor: { node: 'wet', output: 0 } },
+  }
+  return buildGraph(testEngine, resolveGraph(graph), 'surface', new Map())
+}
+
 describe('a material file’s graph for the engine', () => {
   it('resolves a static switch to the side it picks, and leaves out what no output reaches', () => {
     let file = newMaterial()
@@ -131,6 +144,65 @@ describe('a material file’s graph for the engine', () => {
       new Map(),
     )
     expect(other.shape).toBe(built.shape)
+  })
+
+  it('makes a vector parameter on a neutral value of its declared width', () => {
+    const widths: [2 | 3 | undefined, number][] = [
+      [2, 2],
+      [3, 3],
+      [undefined, 4],
+    ]
+    for (const [width, length] of widths) {
+      const built = vectorGraph([0.5, 0.5, 0.5, 0.5], width)
+      expect(built.faults).toEqual([])
+      expect(built.graph?.nodes[0]?.props.value).toEqual(
+        Array.from({ length }, (_, at) => (length === 4 && at === 3 ? 1 : 0)),
+      )
+      expect(Object.fromEntries(built.values).wet).toHaveLength(length)
+    }
+    // What `fitsParameter` takes is what a program is made of: two to four numbers.
+    expect(fitsParameter('vector', [0.5])).toBe(false)
+    expect(fitsParameter('vector', [0.5, 0.5, 0.5, 0.5, 0.5])).toBe(false)
+  })
+
+  it('refuses two vector parameters of one name and different widths', () => {
+    const node = (id: string, width?: 2 | 3) => ({
+      id,
+      kind: 'vectorParameter',
+      x: 0,
+      y: 0,
+      inputs: {},
+      width,
+      props: { name: 'wet', value: [0, 0, 0, 1] },
+    })
+    const graph = {
+      nodes: [node('a'), node('b', 3)],
+      outputs: { baseColor: { node: 'a', output: 0 }, emissive: { node: 'b', output: 0 } },
+    }
+    const built = buildGraph(testEngine, resolveGraph(graph), 'surface', new Map())
+    expect(built.graph).toBeNull()
+    expect(built.faults.at(-1)).toMatchObject({ node: 'b' })
+    expect(built.faults.at(-1)?.message).toContain('one name has one width')
+  })
+
+  it('keeps an old vector parameter four numbers wide, whatever its value holds', () => {
+    const cases: [number[], number[]][] = [
+      [[0.3], [0.3, 0, 0, 1]],
+      [
+        [0.1, 0.2, 0.3],
+        [0.1, 0.2, 0.3, 1],
+      ],
+      [
+        [0.1, 0.2, 0.3, 0.4, 0.5],
+        [0.1, 0.2, 0.3, 0.4],
+      ],
+    ]
+    for (const [value, expected] of cases) {
+      const built = vectorGraph(value)
+      expect(built.faults).toEqual([])
+      expect(Object.fromEntries(built.values).wet).toEqual(expected)
+      expect(built.graph?.nodes[0]?.props.value).toHaveLength(4)
+    }
   })
 
   it('names the node or the output the engine refuses, and leaves the graph out', () => {
@@ -326,6 +398,17 @@ describe('material files worn by the scene', () => {
     )
     expect(glass.material.transparent).toBe(true)
     expect(glass.material.blending).toBe('additive')
+    const composed: BlendMode[] = ['alphaComposite', 'alphaHoldout']
+    for (const blendMode of composed) {
+      const built = await buildMaterialFile(
+        testEngine,
+        { ...newMaterial(), properties: MaterialProperties.parse({ blendMode }) },
+        assets,
+        false,
+      )
+      expect(built.material.transparent).toBe(true)
+      expect(built.material.blending).toBe(blendMode)
+    }
     const light = await buildMaterialFile(
       testEngine,
       { ...starter(), domain: 'lightFunction', graph: undefined },

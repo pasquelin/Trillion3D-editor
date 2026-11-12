@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { drawnKeyOf } from '@/model/materialDrawn'
-import type { GraphFault } from '@/runtime/materialGraph'
+import type { GraphFault } from '@/model/materialInspection'
 import {
   forgetMaterials,
   materialChanged,

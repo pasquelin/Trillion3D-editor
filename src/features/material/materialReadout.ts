@@ -1,8 +1,9 @@
+import type { GraphCost } from 'trillion3d'
 import { create } from 'zustand'
 import { withoutKey } from '@shared/collections'
 import { sameValues } from '@/helpers/objects'
 import type { MaterialFile } from '@/model/materialAsset'
-import type { GraphFault } from '@/runtime/materialGraph'
+import { hasFault, type GraphFault } from '@/model/materialInspection'
 
 /**
  * What the material editor has worked out of each file it shows — the material as it draws, the
@@ -13,21 +14,26 @@ type MaterialReadout = {
   file: MaterialFile | null
   faults: readonly GraphFault[]
   problem: string | null
+  /** What the engine counts of the graph compiled; null where it does not compile. */
+  cost: GraphCost | null
 }
 
 export const useMaterialReadouts = create<Record<string, MaterialReadout>>(() => ({}))
 
 /** Written by the editor on every render: only what changed reaches the panels. */
-export function publishReadout(path: string, readout: MaterialReadout): void {
+export function publishReadout(path: string, given: MaterialReadout): void {
+  // No cost beside a fault or a notice: the one place that rule is held.
+  const cost = hasFault(given.faults, given.problem) ? null : given.cost
   const held = useMaterialReadouts.getState()[path]
   if (
     held &&
-    held.file === readout.file &&
-    held.problem === readout.problem &&
-    sameValues(held.faults, readout.faults)
+    held.file === given.file &&
+    held.problem === given.problem &&
+    sameValues(held.cost, cost) &&
+    sameValues(held.faults, given.faults)
   )
     return
-  useMaterialReadouts.setState({ [path]: readout })
+  useMaterialReadouts.setState({ [path]: { ...given, cost } })
 }
 
 /** The editor closed: what it worked out goes with it, never shown stale when it opens again. */

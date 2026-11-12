@@ -36,7 +36,7 @@ import type { GraphedMaterial } from '@/model/materialDrawn'
 import type { MaterialDesc } from '@/model/level'
 import { RESULT_NODE, type WireEnd } from '@/model/materialGraphEdits'
 import { paletteKinds, specOf, type MaterialNodeTable } from '@/model/materialNodeTable'
-import type { GraphFault } from '@/runtime/materialGraph'
+import type { GraphFault } from '@/model/materialInspection'
 import { basename } from '@/vfs/types'
 import { outputWait, type OutputWait } from '../outputWait'
 import { ALIGN_LEAST, alignOfKey, type AlignHow } from '../materialGraphAlign'
@@ -1152,6 +1152,7 @@ const OUTPUT_WAIT_WORDS: Record<OutputWait, string> = {
   unlit: 'material.outputInactiveUnlit',
   translucent: 'material.outputInactiveTranslucent',
   model: 'material.outputInactiveModel',
+  shadow: 'material.outputInactiveShadow',
 }
 
 /** A base attribute as the material's node draws it beside an output nothing is wired into. */

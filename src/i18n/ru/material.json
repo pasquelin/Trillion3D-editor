@@ -58,6 +58,8 @@
     "fallbackHint": "Что материал даёт здесь, пока ни один провод не подключён: его базовый атрибут, задаваемый в Деталях",
     "statsNodesHint": "Узлы, до которых доходят выходы, из всех узлов графа: остальные ничего не стоят",
     "statsSamplesHint": "Выборки текстур, которые делает достигнутая часть графа, и различные текстуры, которые он читает",
+    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
+    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
     "statsStateHint": "Что компилятор движка говорит о графе в том виде, в каком он нарисован",
     "statsFaultHint": "Выделяет этот узел в графе: в Деталях видны его настройки",
     "statsNodes_one": "{{count}} узел из {{total}}",
@@ -124,13 +126,15 @@
       "volume": "Объём"
     },
     "blendMode": "Режим наложения",
-    "blendModeHint": "Как поверхность смешивается с тем, что позади неё. Вырезка удаляет пиксели ниже порога, которые тогда становятся видны, для растительности или сетки. Полупрозрачный позволяет видеть сквозь поверхность и проявляет её непрозрачность; Аддитивный добавляет свой свет; Умножение затемняет",
+    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
     "blendModes": {
       "opaque": "Непрозрачный",
       "masked": "Вырезка",
       "translucent": "Полупрозрачный",
       "additive": "Аддитивный",
-      "modulate": "Умножение"
+      "modulate": "Умножение",
+      "alphaComposite": "Alpha Composite",
+      "alphaHoldout": "Alpha Holdout"
     },
     "twoSided": "Двусторонний",
     "twoSidedHint": "Также рисует обратные стороны граней — для листа или ткани, видимых с обеих сторон",
@@ -146,6 +150,7 @@
       "texture": "Текстура из графа под этим именем: экземпляр может её заменить",
       "switch": "Статический переключатель: выбирает ветку графа; при его изменении материал пересобирается"
     },
+    "vectorAxis": "{{name}} — {{axis}}",
     "vectorAlpha": "{{name}} — A",
     "vectorAlphaHint": "Четвёртая компонента вектора, отдельно от его цвета",
     "parent": "Родительский материал",
@@ -591,6 +596,7 @@
     "alignNeeds": "Нужно выделить не меньше {{least}} узлов; комментарии не считаются",
     "outputInactiveUnlit": "Без эффекта для материала без освещения — {{hint}}",
     "outputInactiveTranslucent": "Без эффекта для полупрозрачного материала — {{hint}}",
-    "outputInactiveModel": "Без эффекта, пока модель затенения не берётся из графа — {{hint}}"
+    "outputInactiveModel": "Без эффекта, пока модель затенения не берётся из графа — {{hint}}",
+    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
   }
 }

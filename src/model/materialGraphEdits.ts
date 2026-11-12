@@ -11,9 +11,11 @@ import {
   type MaterialFile,
   type MaterialGraphDoc,
   type NodeProp,
+  VECTOR_MOST,
+  VECTOR_WIDTHS,
 } from './materialAsset'
 import { uniqueName } from './factory'
-import { parameterNameOf } from './materialParameters'
+import { parameterNameOf, vectorValue, widthOf } from './materialParameters'
 import { inputsOf, outputsOf, specOf, type MaterialNodeTable } from './materialNodeTable'
 
 /**
@@ -227,21 +229,27 @@ export function disconnectFrom(file: MaterialFile, from: GraphPin): MaterialFile
 
 /**
  * Properties of a node written over its own, checked against its kind; `texture` sets the image a
- * texture node reads (`null` clears it), `group` its parameter Group. A wire held by an output the
+ * texture node reads (`null` clears it), `group` its parameter Group, `width` a vector
+ * parameter's width (2, 3 or 4: its value is fitted to it). A wire held by an output the
  * node no longer gives (a constant made shorter) is let go.
  */
 export function setNode(
   file: MaterialFile,
   table: MaterialNodeTable,
   id: string,
-  change: { props?: Record<string, NodeProp>; texture?: string | null; group?: string | null },
+  change: {
+    props?: Record<string, NodeProp>
+    texture?: string | null
+    group?: string | null
+    width?: number
+  },
 ): MaterialFile {
   const graph = graphOf(file)
   const node = nodeIn(graph, id)
   const spec = specOf(table, node.kind)
   for (const name of Object.keys(change.props ?? {}))
     if (!spec || !(name in spec.props)) throw new Error(`${node.kind} has no property "${name}"`)
-  const next: GraphNodeDoc = { ...node, props: { ...node.props, ...change.props } }
+  let next: GraphNodeDoc = { ...node, props: { ...node.props, ...change.props } }
   if (change.texture !== undefined) {
     if (change.texture) next.texture = change.texture
     else delete next.texture
@@ -250,11 +258,46 @@ export function setNode(
     if (change.group) next.group = change.group
     else delete next.group
   }
+  if (change.width !== undefined && node.kind !== 'vectorParameter')
+    throw new Error(`${node.kind} has no width`)
+  if (change.width !== undefined && !VECTOR_WIDTHS.includes(change.width))
+    throw new Error(`A vector is ${VECTOR_WIDTHS.join(', ')} numbers wide`)
+  // One name has one width (the engine sets a parameter by name): a width given reaches every
+  // vector parameter of the name, and a node renamed onto a name takes that name's width.
+  const peers = node.kind === 'vectorParameter' ? vectorsNamed(graph, next.props.name, id) : []
+  const width = change.width ?? (isRenamed(node, next) && peers[0] ? widthOf(peers[0]) : undefined)
+  const refit = new Set<string>(change.width === undefined ? [] : peers.map(one => one.id))
+  if (width !== undefined) next = withWidth(next, width)
   const count = outputsOf(table, next.kind, next.props, next.pins).length
   const kept = wiresKept(graph, pin => pin.node !== id || pin.output < count)
   return {
     ...file,
-    graph: { ...kept, nodes: kept.nodes.map(one => (one.id === id ? next : one)) },
+    graph: {
+      ...kept,
+      nodes: kept.nodes.map(one => {
+        if (one.id === id) return next
+        return refit.has(one.id) && width !== undefined ? withWidth(one, width) : one
+      }),
+    },
+  }
+}
+
+/** The vector parameters of the name `name`, but for the node `but`. */
+const vectorsNamed = (graph: MaterialGraphDoc, name: NodeProp | undefined, but: string) =>
+  graph.nodes.filter(
+    one => one.id !== but && one.kind === 'vectorParameter' && one.props.name === name,
+  )
+
+const isRenamed = (before: GraphNodeDoc, after: GraphNodeDoc): boolean =>
+  before.props.name !== after.props.name
+
+/** `node` at `width`: its value fitted to it, and none declared at the default four. */
+function withWidth(node: GraphNodeDoc, width: number): GraphNodeDoc {
+  const { width: _was, ...rest } = node
+  return {
+    ...rest,
+    ...(width === VECTOR_MOST ? {} : { width }),
+    props: { ...node.props, value: vectorValue(node.props.value, width) },
   }
 }
 

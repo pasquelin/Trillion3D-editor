@@ -6,9 +6,10 @@ import {
 } from '#engine/packages/sdk-core/src/world/material/graph/outputs.ts'
 import type { MaterialDesc } from '@/model/level'
 import type { MaterialDomain, MaterialProperties } from '@/model/materialAsset'
+import { blendKindOf, drawsSeeThrough, isLit } from '@/runtime/blendReading'
 
 /** What the sentence of a greyed output says: what makes the output dead. */
-export type OutputWait = 'blend' | 'unlit' | 'translucent' | 'model'
+export type OutputWait = 'blend' | 'unlit' | 'translucent' | 'model' | 'shadow'
 
 export type OutputReading = {
   properties: MaterialProperties
@@ -59,19 +60,22 @@ export function outputWait(
   if (domain !== 'surface') return null
   if (output === 'shadingModel')
     return properties.shadingModel === 'fromMaterialExpression' ? null : 'model'
-  const { blendMode, shadingModel } = properties
+  const { shadingModel } = properties
+  const file = { properties, surface }
+  const { kind, reading: blend } = blendKindOf(file)
+  // What waits on the blend waits on the Blend Mode row, but for a shadow catcher: its blend is
+  // fixed by its surface.
+  const onBlend = kind === 'shadow' ? 'shadow' : 'blend'
   // The mask is the material's own switch here: `masked` is what cuts it (`materialFiles.ts`).
-  if (output === 'opacityMask' && blendMode !== 'masked') return 'blend'
+  if (output === 'opacityMask' && blend !== 'mask') return onBlend
 
   const outputs = Object.fromEntries([...wired, output].map(name => [name, true]))
   const water = isWaterGraph(outputs)
-  const blended =
-    blendMode === 'translucent' || blendMode === 'additive' || blendMode === 'modulate'
-  const translucent = blended || water || (surface.transmission ?? 0) > 0
+  const translucent = drawsSeeThrough(file) || water || (surface.transmission ?? 0) > 0
   // `basic` is the engine's unlit surface (`scene/host/prepared/materials.ts`).
-  const lit = surface.kind !== 'basic'
+  const lit = isLit(surface.kind)
   const read = outputActive('surface', output as GraphOutput /* the domain's own list */, {
-    blend: blendMode === 'masked' ? 'mask' : blended ? 'blend' : 'opaque',
+    blend,
     lit,
     translucent,
     models: shadingModel === 'fromMaterialExpression' && wired.has('shadingModel'),
@@ -80,7 +84,7 @@ export function outputWait(
   })
   if (!read) {
     if (!lit) return 'unlit'
-    return translucent && OPAQUE_PASS.has(output) ? 'translucent' : 'blend'
+    return translucent && OPAQUE_PASS.has(output) ? 'translucent' : onBlend
   }
   return shadingModel === 'unlit' && LIGHT_ONLY.has(output) ? 'unlit' : null
 }
