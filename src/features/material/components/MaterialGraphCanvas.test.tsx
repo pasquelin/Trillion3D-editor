@@ -21,7 +21,9 @@ import { materialDocuments } from '../materialDocuments'
 import { graphViewOf, patchGraphView, useMaterialViews } from '../materialView'
 import { MaterialDocument } from './MaterialDocument'
 
-vi.mock('@/engine/materialCheck', () => ({ checkMaterial: async () => [] }))
+vi.mock('@/engine/materialCheck', async () =>
+  (await import('@/testing/materialCheck-fixtures')).materialCheckMock(),
+)
 // The node table a page fetches, read from the file here.
 vi.mock('@/engine/materialNodes', async original => {
   const { MaterialNodeTable: Table } = await import('@/model/materialNodeTable')

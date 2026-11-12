@@ -289,7 +289,7 @@
     "addBlocking": "添加阻挡体积",
     "addBlockingHint": "放置一个盒体：下次重新模拟时，程序化体积在其中不再生长任何内容，或只保留其“密度衰减”曲线允许的部分。",
     "filterTranslucent": "半透明",
-    "filterTranslucentHint": "植被也可以落在场景中的透明物体上（不透明度低于 1，或材质为半透明、叠加或调制）；取消勾选时，植被会穿过这些物体，落到其下方的物体上。",
+    "filterTranslucentHint": "Foliage can also land on the scene’s see-through objects (opacity under 1, a translucent, additive, modulate, Alpha Composite or Alpha Holdout material); unticked, it goes through them to what lies below",
     "typeActions": "类型操作",
     "typeActionsHint": "选择此类型的实例，或将其从调色板中移除；也可在该行上右键单击。",
     "selectInstances": "选择实例",

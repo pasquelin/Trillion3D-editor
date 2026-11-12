@@ -1,6 +1,8 @@
 import type { MaterialGraph, Texture } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { messageOf } from '@shared/guards'
+import type { GraphFault } from '@/model/materialInspection'
+import { fitVector, vectorValue, widthOf } from '@/model/materialParameters'
 import {
   REROUTE,
   STATIC_SWITCH,
@@ -21,13 +23,6 @@ import {
  * part of the program's text, and a slider moved in Details or in an instance repaints without the
  * engine compiling anything again.
  */
-
-export type GraphFault = {
-  /** The editor node it is about, or `null` for the graph as a whole or one of its outputs. */
-  node: string | null
-  output: string | null
-  message: string
-}
 
 export type ResolvedGraph = {
   /** The nodes the outputs reach, each after every node it reads; no switch among them. */
@@ -116,10 +111,15 @@ export function resolveGraph(doc: MaterialGraphDoc): ResolvedGraph {
 /** The texture nodes, which read an image the build loads first. */
 export const TEXTURE_NODES = new Set(['textureSample', 'textureObject', 'textureParameter'])
 
-/** The value a parameter node is made on: none of the program's text depends on it. */
-const NEUTRAL: Record<string, NodeProp> = {
-  scalarParameter: 0,
-  vectorParameter: [0, 0, 0, 1],
+/**
+ * The value a parameter node is made on: none of the program's text depends on it. A vector is
+ * made on as many numbers as its width, which its value is fitted to: the program and its value
+ * always agree on a length, and a file that declares none is four numbers, as it always was.
+ */
+function neutralValue(node: GraphNodeDoc): NodeProp | undefined {
+  if (node.kind === 'scalarParameter') return 0
+  if (node.kind !== 'vectorParameter') return undefined
+  return fitVector([], widthOf(node))
 }
 
 /** The images a resolved graph reads, with how each is read, keyed as `textureKey` keys them. */
@@ -163,6 +163,8 @@ export function buildGraph(
   const ranks: string[] = []
   const rankOf = new Map<string, number>()
   const values: [string, number | number[]][] = []
+  /** The width each vector parameter's name was first given: the program's shape holds them. */
+  const widths = new Map<string, number>()
   const faults = [...resolved.faults]
   const fail = (fault: GraphFault): BuiltGraph => ({
     graph: null,
@@ -174,11 +176,24 @@ export function buildGraph(
 
   for (const node of resolved.nodes) {
     const props: Record<string, NodeProp> = { ...node.props }
-    const neutral = NEUTRAL[node.kind]
+    const neutral = neutralValue(node)
     const name = node.props.name
     if (neutral !== undefined && typeof name === 'string') {
       const value = node.props.value
-      if (typeof value === 'number' || Array.isArray(value)) values.push([name, value])
+      // The value is the program's length (an old file may hold another): the two always agree.
+      if (node.kind === 'vectorParameter') {
+        // The engine sets a parameter by name: one name has one width.
+        const width = widthOf(node)
+        const was = widths.get(name)
+        if (was !== undefined && was !== width)
+          return fail({
+            node: node.id,
+            output: null,
+            message: `"${name}" is ${was} numbers wide on another node: one name has one width`,
+          })
+        widths.set(name, width)
+        values.push([name, vectorValue(value, width)])
+      } else if (typeof value === 'number' || Array.isArray(value)) values.push([name, value])
       props.value = neutral
     }
     const wired: Record<string, { node: number; output: number }> = {}
@@ -215,5 +230,5 @@ export function buildGraph(
     }
   }
   for (const [name, value] of values) graph.set(name, value)
-  return { graph, faults, ranks, shape: graph.signature(), values }
+  return { graph, faults, ranks, shape: `${graph.signature()}|${[...widths]}`, values }
 }

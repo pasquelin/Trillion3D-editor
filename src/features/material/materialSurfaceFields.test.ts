@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { newMaterial, type MaterialFile } from '@/model/materialAsset'
-import { blendsOwnWay, surfaceFields } from './materialSurfaceFields'
+import { blendsOwnWay } from '@/runtime/blendReading'
+import { surfaceFields } from './materialSurfaceFields'
 
 const file = (change: Partial<MaterialFile> = {}): MaterialFile => ({
   ...newMaterial(),

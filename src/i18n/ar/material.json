@@ -58,6 +58,8 @@
     "fallbackHint": "ما تعطيه الخامة هنا ما دام لا يوجد سلك موصول: خاصيتها الأساسية، المضبوطة في التفاصيل",
     "statsNodesHint": "العقد التي تصل إليها المخرجات، من بين كل ما يحتويه المخطط: الباقية لا تكلّف شيئًا",
     "statsSamplesHint": "قراءات النسيج التي يُجريها المخطط الواصل، والأنسجة المختلفة التي يقرؤها",
+    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
+    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
     "statsStateHint": "ما يقوله مصرّف المحرّك عن المخطط كما هو مرسوم",
     "statsFaultHint": "يحدد هذه العقدة في المخطط: تعرض التفاصيل إعداداتها",
     "statsNodes_zero": "{{count}} من {{total}} عقدة",
@@ -128,13 +130,15 @@
       "volume": "حجم"
     },
     "blendMode": "وضع المزج",
-    "blendModeHint": "كيف يمتزج السطح بما خلفه. المُقنَّع يزيل البكسلات تحت عتبة فيظهر ما خلفها، للنباتات أو سياج شبكي. شبه الشفاف يترك الرؤية تنفذ عبره ويُبرز العتامة؛ والإضافي يضيف ضوءه؛ والمضاعَف يُعتّم",
+    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
     "blendModes": {
       "opaque": "معتم",
       "masked": "مُقنَّع",
       "translucent": "شبه شفاف",
       "additive": "إضافي",
-      "modulate": "مضاعَف"
+      "modulate": "مضاعَف",
+      "alphaComposite": "Alpha Composite",
+      "alphaHoldout": "Alpha Holdout"
     },
     "twoSided": "وجهان",
     "twoSidedHint": "يرسم أيضاً الوجه الخلفي للأسطح، لورقة أو قماش يُريان من الجهتين",
@@ -150,6 +154,7 @@
       "texture": "صورة في المخطط، تحت هذا الاسم: يمكن للمثيل استبدالها",
       "switch": "مُبدِّل ثابت: يختار فرعاً من المخطط؛ تغييره يعيد بناء الخامة"
     },
+    "vectorAxis": "{{name}} — {{axis}}",
     "vectorAlpha": "{{name}} — ألفا",
     "vectorAlphaHint": "المكوّن الرابع للمتجه، منفصلاً عن لونه",
     "parent": "الخامة الأصل",
@@ -595,6 +600,7 @@
     "alignNeeds": "يلزم على الأقل {{least}} من العقد المحدّدة؛ صناديق التعليقات لا تُحسب",
     "outputInactiveUnlit": "بلا تأثير على خامة غير مُضاءة — {{hint}}",
     "outputInactiveTranslucent": "بلا تأثير على خامة شبه شفافة — {{hint}}",
-    "outputInactiveModel": "بلا تأثير ما دام نموذج التظليل لا يأتي من المخطط — {{hint}}"
+    "outputInactiveModel": "بلا تأثير ما دام نموذج التظليل لا يأتي من المخطط — {{hint}}",
+    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
   }
 }

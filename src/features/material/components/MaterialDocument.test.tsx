@@ -10,7 +10,9 @@ import { materialDocuments } from '../materialDocuments'
 import { useMaterialReadouts } from '../materialReadout'
 import { MaterialDocument } from './MaterialDocument'
 
-vi.mock('@/engine/materialCheck', () => ({ checkMaterial: async () => [] }))
+vi.mock('@/engine/materialCheck', async () =>
+  (await import('@/testing/materialCheck-fixtures')).materialCheckMock(),
+)
 
 globalThis.ResizeObserver ??= class {
   observe() {}

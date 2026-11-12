@@ -5,7 +5,7 @@ import { newMaterial } from '@/model/materialAsset'
 import { fireEvent, render, screen } from '@/testing/library-fixtures'
 import { useMaterialReadouts } from '../materialReadout'
 import { graphViewOf, useMaterialViews } from '../materialView'
-import { MaterialStatsPanel } from './MaterialStatsPanel'
+import { MaterialStatsActions, MaterialStatsPanel } from './MaterialStatsPanel'
 
 const PATH = 'Materials/Faulty.mtlx'
 
@@ -26,6 +26,7 @@ function publish() {
         },
       },
       problem: null,
+      cost: null,
       faults: [
         { node: 'n1', output: null, message: 'A refused node' },
         { node: null, output: null, message: 'A refused material' },
@@ -59,5 +60,27 @@ describe('the faults in Statistiques', () => {
     expect(graphViewOf(useMaterialViews.getState(), PATH).selected).toEqual(['n1'])
     expect(row('A refused material')).toHaveAttribute('aria-disabled', 'true')
     mounted.unmount()
+  })
+})
+
+describe('the cost in the readings', () => {
+  it('says the instructions and samplers the engine counts, once the graph compiles', () => {
+    const readout = useMaterialReadouts.getState()[PATH]
+    if (!readout) throw new Error('No readout')
+    const stage = { instructions: 0, textureReads: 0, outputs: [] }
+    useMaterialReadouts.setState({
+      [PATH]: {
+        ...readout,
+        faults: [],
+        cost: {
+          pixel: { ...stage, instructions: 42 },
+          vertex: { ...stage, instructions: 7 },
+          samplers: { used: 1, max: 16 },
+          textures: { used: 2, max: 64 },
+        },
+      },
+    })
+    render(<MaterialStatsActions />)
+    expect(screen.getByText(/42 ops pixel, 7 ops sommet, 1\/16 échantillonneurs/)).toBeTruthy()
   })
 })

@@ -1,4 +1,5 @@
 import type { Actor, Level } from '@/model/level'
+import type { BlendMode } from '@/model/materialAsset'
 import { readMaterialText } from '@/model/materialMtlx'
 import type { GroundMaterialChannel, ReliefLayer } from '@/model/world'
 import { layersOf } from '@/model/worldEdits'
@@ -6,7 +7,9 @@ import { paintWeightAt } from '@/shared/domain/groundPaint'
 import { containsXZ, type ReliefHeightLayer } from '@/shared/domain/relief'
 import { scatterGroundOf } from '@/shared/domain/scatterGround'
 import { enabledTerrains } from '@/shared/domain/world'
+import { messageOf } from '@shared/guards'
 import type { V3 } from '@shared/vec3'
+import { drawsSeeThrough } from './blendReading'
 import type { WorldBox } from './foliageMath'
 import type { TerrainFiles } from './terrainFiles'
 import { boxBlocked, ownTranslucency, staticColliders, traceStatic } from './foliageTrace'
@@ -70,24 +73,44 @@ export async function loadFoliageGround(
 /** What `loadFoliageGround` found of each material file: whether it draws see-through. */
 const translucentFiles = new Map<string, boolean>()
 
-/** The see-through blend modes: those drawn over what is behind. */
-const SEE_THROUGH: ReadonlySet<string> = new Set(['translucent', 'additive', 'modulate'])
+/** The instances whose parent could not be read, said once each until it reads again. */
+const unreadParents = new Set<string>()
+
 /** Parents followed before a file is taken for opaque. */
 const MOST_PARENTS = 16
 
-/** A material file's blend, its instances' overrides over their parents', as the game draws it. */
+/**
+ * A material file's blend, its instances' overrides over their parents', as the game draws it:
+ * the nearest instance's mode (`own`) over the material's, whose surface decides a shadow catcher.
+ */
 async function fileTranslucency(
   path: string,
   read: (path: string) => Promise<string>,
   depth = 0,
+  own?: BlendMode,
 ): Promise<boolean> {
   const { asset } = readMaterialText(await read(path), path)
   if (asset.type === 'material')
-    return asset.surface.kind === 'shadow' || SEE_THROUGH.has(asset.properties.blendMode)
+    return drawsSeeThrough({
+      surface: asset.surface,
+      properties: { blendMode: own ?? asset.properties.blendMode },
+    })
   if (asset.type !== 'instance') return false
-  const own = asset.properties.blendMode
-  if (own) return SEE_THROUGH.has(own)
-  return depth < MOST_PARENTS ? fileTranslucency(asset.parent, read, depth + 1) : false
+  const mode = own ?? asset.properties.blendMode
+  // An instance whose own mode already sees through needs no parent; one that does not may still
+  // be a shadow catcher by its parent's surface, and decides alone where that cannot be read.
+  const alone = mode !== undefined && drawsSeeThrough({ properties: { blendMode: mode } })
+  if (alone || depth >= MOST_PARENTS) return alone
+  try {
+    const seen = await fileTranslucency(asset.parent, read, depth + 1, mode)
+    // Read again: a later failure is news again.
+    unreadParents.delete(path)
+    return seen
+  } catch (error) {
+    if (!unreadParents.has(path)) console.warn(`[trillion3d-editor] ${path}: ${messageOf(error)}`)
+    unreadParents.add(path)
+    return alone
+  }
 }
 
 /** Whether a mesh is drawn see-through: its material file's blend, else its own material. */

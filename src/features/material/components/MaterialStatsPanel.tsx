@@ -7,7 +7,8 @@ import { useFrontPath } from '@/features/shell/documents'
 import { cn } from '@/helpers/cn'
 import { HINT_BOTTOM } from '@/helpers/tooltip'
 import { RESULT_NODE } from '@/model/materialGraphEdits'
-import { resolveGraph, TEXTURE_NODES, type GraphFault } from '@/runtime/materialGraph'
+import type { GraphFault } from '@/model/materialInspection'
+import { resolveGraph, TEXTURE_NODES } from '@/runtime/materialGraph'
 import { faultNode, useMaterialReadouts } from '../materialReadout'
 import { patchGraphView } from '../materialView'
 import { nodeTitle } from './MaterialGraphNode'
@@ -52,6 +53,16 @@ export function MaterialStatsActions() {
       <span className="truncate" {...HINT_BOTTOM(t('material.statsSamplesHint'))}>
         {t('material.statsSamples', { count: samples, textures })}
       </span>
+      {readout.cost && (
+        <span className="truncate" {...HINT_BOTTOM(t('material.statsCostHint'))}>
+          {t('material.statsCost', {
+            pixel: readout.cost.pixel.instructions,
+            vertex: readout.cost.vertex.instructions,
+            samplers: readout.cost.samplers.used,
+            maxSamplers: readout.cost.samplers.max,
+          })}
+        </span>
+      )}
       <span
         className={cn('truncate', faults.length ? 'text-error' : 'text-success')}
         {...HINT_BOTTOM(t('material.statsStateHint'))}
