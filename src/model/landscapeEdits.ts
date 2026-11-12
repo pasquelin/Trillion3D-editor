@@ -1,6 +1,7 @@
 import type { GroundMaterialChannel } from './world'
 import {
   layerInfoIn,
+  NO_INFOS,
   type LandscapeSpline,
   type LayerInfo,
   type LevelLandscape,
@@ -17,7 +18,7 @@ import type { Level } from './level'
 const NONE: LevelLandscape = Object.freeze({
   splines: Object.freeze([]),
   splineEdits: Object.freeze([]),
-  layerInfos: Object.freeze([]),
+  layerInfos: NO_INFOS,
 })
 
 export const landscapeOf = (level: Level): LevelLandscape => level.landscape ?? NONE

@@ -209,11 +209,11 @@ function weightsOf(key: SequenceKey, scale: number) {
  * a manual key with the tangents the Curves panel draws, for curves where keys are added around
  * it that must not make the engine settle it again.
  */
-function keyOf(key: SequenceKey, shift: Us, scale: number, given = false): CurveKey {
+function keyOf(key: SequenceKey, scale: number, given = false): CurveKey {
   const computed = computes(key)
   const none = computed && !given
   return {
-    time: usToSeconds(key.time + shift),
+    time: usToSeconds(key.time),
     value: key.value * scale,
     interpolation: key.interpolation,
     // The document's tangent modes are the engine's, by name.
@@ -413,7 +413,7 @@ function curveOf(
       postInfinity: 'none',
     }
   return {
-    keys: keys.map(key => keyOf(key, 0, scale)),
+    keys: keys.map(key => keyOf(key, scale)),
     ...defined({ preInfinity: channel.preInfinity, postInfinity: channel.postInfinity }),
   }
 }
@@ -466,6 +466,7 @@ function propertyTracks(
   const { actor, object } = bound
   if (!hasKeys(track)) return []
   const c = track.channels
+  const light = actor.kind === 'light' ? lightOf(object) : null
   switch (property) {
     case 'transform': {
       const axes = (at: number) => {
@@ -491,7 +492,6 @@ function propertyTracks(
     }
     case 'lightIntensity': {
       const channel = curveOf(c[0], window)
-      const light = actor.kind === 'light' ? lightOf(object) : null
       return channel && light
         ? [
             {
@@ -504,8 +504,7 @@ function propertyTracks(
           ]
         : []
     }
-    case 'lightColor': {
-      const light = actor.kind === 'light' ? lightOf(object) : null
+    case 'lightColor':
       return light
         ? [
             {
@@ -517,17 +516,17 @@ function propertyTracks(
             },
           ]
         : []
+    case 'materialColor': {
+      if (actor.kind !== 'mesh') return []
+      const channels = colourChannels(track, window)
+      return materialsOf(object).map(material => ({
+        kind: 'color',
+        target: heldColour(material.color),
+        property: 'color',
+        channels,
+        completion,
+      }))
     }
-    case 'materialColor':
-      return actor.kind === 'mesh'
-        ? materialsOf(object).map(material => ({
-            kind: 'color',
-            target: heldColour(material.color),
-            property: 'color',
-            channels: colourChannels(track, window),
-            completion,
-          }))
-        : []
     case 'fov': {
       const channel = curveOf(c[0], window)
       return channel && camera
@@ -821,13 +820,13 @@ function volumeOf(sound: SequenceAudio): CurveSpec | undefined {
   if (!curve || !first || !last) return undefined
   const before = curve.preInfinity === 'none' && first.time > sound.start
   const after = curve.postInfinity === 'none' && last.time < sound.start + sound.duration
-  const outside = (time: Us) => keyOf(newKey(time, 1, 'constant'), 0, sound.volume)
+  const outside = (time: Us) => keyOf(newKey(time, 1, 'constant'), sound.volume)
   const preInfinity = before ? 'constant' : curve.preInfinity
   const postInfinity = after ? 'constant' : curve.postInfinity
   return {
     keys: [
       ...(before ? [outside(sound.start)] : []),
-      ...keys.map(key => keyOf(key, 0, sound.volume, before || after)),
+      ...keys.map(key => keyOf(key, sound.volume, before || after)),
       ...(after ? [outside(last.time + AFTER)] : []),
     ],
     ...defined({ preInfinity, postInfinity }),
