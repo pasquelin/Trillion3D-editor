@@ -42,12 +42,8 @@ import { currentTerrainView } from '@/engine/terrainViewRegistry'
 import { SCATTER_DRAW_CAP, terrainHeightAt } from '@/runtime/scatterSurface'
 import { editLevel, noLevel, requireLevel, useLevelStore } from '@/stores/level'
 import { showToolSection } from '@/stores/toolSections'
-import {
-  COMPONENT_SIZES,
-  DEFAULT_COMPONENTS,
-  MOST_SAMPLES,
-  mostComponents,
-} from './landscapeComponents'
+import { DEFAULT_COMPONENTS, MOST_SAMPLES, mostComponents } from './landscapeComponents'
+import { COMPONENT_SIZES } from '@/shared/domain/reliefMetrics'
 import {
   ArmedWorld,
   BRUSH,
