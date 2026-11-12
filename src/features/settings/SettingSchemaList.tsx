@@ -24,7 +24,7 @@ import { fieldChoice, fieldHint, fieldLabel, type FieldWords } from './fieldWord
 import { gateKey } from './gates/gate'
 import { useGateReasons } from './gates/gateContext'
 import { SESSION_NOTES } from './gates/tables/sessionNotes'
-import { controlOf, simpleOf, type ControlRules } from './schemaControl'
+import { controlOf, fromShown, shownField, simpleOf, type ControlRules } from './schemaControl'
 import { GateableLine } from './Setting/GateableLine'
 import { SettingRowControl } from './Setting/SettingRowControl'
 import type { Scope, SettingsSectionId } from './sections'
@@ -228,16 +228,11 @@ type ControlProps = {
 const LINE_RULES: ControlRules = { mostNotches: Number.POSITIVE_INFINITY, colourAsList: false }
 
 /** The control a field's kind brings with it — the same ones `SettingRowControl` draws. */
-function SchemaControl({
-  schema,
-  name,
-  words,
-  value,
-  id,
-  scId,
-  describedBy,
-  onChange,
-}: ControlProps) {
+function SchemaControl(props: ControlProps) {
+  const { name, words, id, scId, describedBy } = props
+  // An angle counted in radians, shown and typed in degrees.
+  const { schema, value } = shownField(props.schema, props.value)
+  const onChange = (next: unknown) => props.onChange(fromShown(props.schema, next))
   const { t } = useTranslation()
   const labelled = { id, 'data-sc': fieldHandle(scId), 'aria-describedby': describedBy }
   const control = controlOf(schema, value, LINE_RULES)
