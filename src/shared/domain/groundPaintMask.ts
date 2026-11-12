@@ -1,39 +1,43 @@
-import { paintWeightAt, type GroundPaint } from './groundPaint'
+import { settledWeightAt, type GroundPaint, type PaintLayers } from './groundPaint'
 import { chunkLayout, packDeltas, type ReliefSculpt } from './relief'
 import type { GroundMaterialChannel } from '@/model/world'
 import { SCATTER_MASK_TEXELS } from './scatter'
 
 export type PaintExtent = { origin: { x: number; z: number }; size: { x: number; z: number } }
 
+/**
+ * The weights of `channel`, settled among the terrain's `layers` as the drawing settles them, laid
+ * over the scatter layer `target` as a painted mask; 0 where the picture does not reach.
+ */
 export function scatterMaskFromGroundPaint(
   paint: GroundPaint,
   source: PaintExtent,
   target: PaintExtent,
   grain: number,
-  channel: GroundMaterialChannel = 'g',
+  channel: GroundMaterialChannel,
+  layers: PaintLayers,
 ): ReliefSculpt {
   const weights = new Float32Array(SCATTER_MASK_TEXELS * SCATTER_MASK_TEXELS)
+  const last = SCATTER_MASK_TEXELS - 1
   for (let z = 0; z < SCATTER_MASK_TEXELS; z += 1) {
+    const worldZ = target.origin.z + (z / last) * target.size.z
+    const v = (worldZ - source.origin.z) / source.size.z
+    if (v < 0 || v > 1) continue
     for (let x = 0; x < SCATTER_MASK_TEXELS; x += 1) {
-      const worldX = target.origin.x + (x / (SCATTER_MASK_TEXELS - 1)) * target.size.x
-      const worldZ = target.origin.z + (z / (SCATTER_MASK_TEXELS - 1)) * target.size.z
-      weights[z * SCATTER_MASK_TEXELS + x] = paintedWeightAt(paint, source, worldX, worldZ, channel)
+      const worldX = target.origin.x + (x / last) * target.size.x
+      const u = (worldX - source.origin.x) / source.size.x
+      if (u < 0 || u > 1) continue
+      weights[z * SCATTER_MASK_TEXELS + x] = settledWeightAt(
+        paint,
+        source,
+        layers,
+        channel,
+        worldX,
+        worldZ,
+      )
     }
   }
   return packedWeights(weights, grain)
-}
-
-function paintedWeightAt(
-  paint: GroundPaint,
-  extent: PaintExtent,
-  worldX: number,
-  worldZ: number,
-  channel: GroundMaterialChannel,
-): number {
-  const u = (worldX - extent.origin.x) / extent.size.x
-  const v = (worldZ - extent.origin.z) / extent.size.z
-  if (u < 0 || u > 1 || v < 0 || v > 1) return 0
-  return paintWeightAt(paint, extent, channel, worldX, worldZ)
 }
 
 /**

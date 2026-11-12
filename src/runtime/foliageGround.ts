@@ -1,13 +1,15 @@
 import type { Actor, Level } from '@/model/level'
+import { infosOf } from '@/model/landscape'
 import { readMaterialText } from '@/model/materialMtlx'
-import type { GroundMaterialChannel, ReliefLayer } from '@/model/world'
+import type { GroundMaterialChannel } from '@/model/world'
 import { layersOf } from '@/model/worldEdits'
-import { paintWeightAt } from '@/shared/domain/groundPaint'
-import { containsXZ, type ReliefHeightLayer } from '@/shared/domain/relief'
+import { paintWeightAt, settledWeightsAt } from '@/shared/domain/groundPaint'
+import type { ReliefHeightLayer } from '@/shared/domain/relief'
 import { scatterGroundOf } from '@/shared/domain/scatterGround'
 import { enabledTerrains } from '@/shared/domain/world'
 import type { V3 } from '@shared/vec3'
 import type { WorldBox } from './foliageMath'
+import { paintLayersFor, topmostTerrainAt } from './groundLayers'
 import type { TerrainFiles } from './terrainFiles'
 import { boxBlocked, ownTranslucency, staticColliders, traceStatic } from './foliageTrace'
 
@@ -34,7 +36,8 @@ export type GroundHit = {
 export type FoliageGround = {
   /** The highest surface the filters allow under (x, z), or null. */
   trace(x: number, z: number, filters: FoliageFilters): GroundHit | null
-  /** A paint layer's weight at (x, z), 0..1, or null off every painted terrain. */
+  /** A paint layer's weight at (x, z), 0..1, or null off every terrain; unpainted ground weighs
+   *  as its first layer, as the drawing shows it. */
   layerWeight(x: number, z: number, channel: GroundMaterialChannel): number | null
   /** Whether a box overlaps a scene mesh; absent, nothing blocks. */
   blocked?(box: WorldBox): boolean
@@ -105,22 +108,38 @@ const LANDSCAPE = 'landscape'
 
 export function foliageGroundOf(level: Level, files: TerrainFiles): FoliageGround {
   const terrains = enabledTerrains(layersOf(level))
-  const heights: ReliefHeightLayer[] = terrains.flatMap(terrain => {
-    const samples = files.heightmap(terrain.heightmap.assetId)
-    return samples ? [{ ...terrain, samples }] : []
-  })
-  const surface = heights.length ? scatterGroundOf(heights) : null
+  // Each terrain's own ground, for the slope under the height the topmost one gives.
+  const surfaces = new Map(
+    terrains.flatMap(terrain => {
+      const samples = files.heightmap(terrain.heightmap.assetId)
+      const layer: ReliefHeightLayer | null = samples ? { ...terrain, samples } : null
+      return layer ? [[terrain.id, scatterGroundOf([layer])] as const] : []
+    }),
+  )
   const colliders = staticColliders(level, translucentActor)
+  const infos = infosOf(level)
+
+  // The terrain the game stands on at a point, found once: `trace` asks it for the height, and
+  // `layerWeight` for the layers, of the same point, each channel of a type in a row.
+  type Here = { x: number; z: number; top: ReturnType<typeof topmostTerrainAt>; weights?: number[] }
+  let last: Here | null = null
+  const topAt = (x: number, z: number): Here => {
+    if (last?.x === x && last.z === z) return last
+    last = { x, z, top: topmostTerrainAt(terrains, files, x, z) }
+    return last
+  }
 
   return {
     trace(x, z, filters): GroundHit | null {
       let best: GroundHit | null = null
-      if (filters.landscape && surface) {
-        const y = surface.heightAt(x, z)
-        if (y !== null) {
-          const slope = surface.slopeAt(x, z)
-          const normal = { x: slope.nx, y: slope.ny, z: slope.nz }
-          best = { y, normal, surface: 'landscape', component: LANDSCAPE }
+      const top = filters.landscape ? topAt(x, z).top : null
+      const slope = top && surfaces.get(top.terrain.id)?.slopeAt(x, z)
+      if (top && slope) {
+        best = {
+          y: top.height,
+          normal: { x: slope.nx, y: slope.ny, z: slope.nz },
+          surface: 'landscape',
+          component: LANDSCAPE,
         }
       }
       if (filters.staticMesh) {
@@ -133,24 +152,20 @@ export function foliageGroundOf(level: Level, files: TerrainFiles): FoliageGroun
     },
     blocked: box => boxBlocked(colliders, box),
     layerWeight(x, z, channel) {
-      for (const terrain of terrains) {
-        const weight = weightOn(terrain, files, x, z, channel)
-        if (weight !== null) return weight
-      }
-      return null
+      // The terrain the game stands on there, its layers settled as the drawing settles them,
+      // once for the point whichever channel is asked.
+      const here = topAt(x, z)
+      if (!here.top) return null
+      const { terrain } = here.top
+      const layers = paintLayersFor(terrain, infos)
+      const paint = terrain.groundWeights
+        ? (files.groundPaint(terrain.groundWeights.assetId) ?? null)
+        : null
+      const at = layers.channels.indexOf(channel)
+      // A channel that is none of the terrain's layers is read as painted.
+      if (at < 0) return paint ? paintWeightAt(paint, terrain, channel, x, z) : 0
+      here.weights ??= [...settledWeightsAt(paint, terrain, layers, x, z)]
+      return here.weights[at] ?? 0
     },
   }
-}
-
-/** A paint layer's weight on one terrain, or null off it or where nothing was painted yet. */
-function weightOn(
-  terrain: ReliefLayer,
-  files: TerrainFiles,
-  x: number,
-  z: number,
-  channel: GroundMaterialChannel,
-): number | null {
-  if (!terrain.groundWeights || !containsXZ(terrain, x, z)) return null
-  const paint = files.groundPaint(terrain.groundWeights.assetId)
-  return paint ? paintWeightAt(paint, terrain, channel, x, z) : null
 }

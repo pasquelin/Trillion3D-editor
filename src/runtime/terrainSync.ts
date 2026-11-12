@@ -1,5 +1,6 @@
 import type { Object3D } from 'trillion3d'
 import type { Level } from '@/model/level'
+import { infosOf, type LayerInfo } from '@/model/landscape'
 import type { WorldLayer } from '@/model/world'
 import { createScatterSurface } from './scatterSurface'
 import { createTerrainSurface, type TerrainSurfaceHost } from './terrainSurface'
@@ -15,20 +16,28 @@ export function createWorldLayersSync(root: Object3D, host: WorldLayersHost) {
   const terrain = createTerrainSurface(root, host)
   const scatter = createScatterSurface(root, host)
   let applied: readonly WorldLayer[] | null = null
+  let appliedInfos: readonly LayerInfo[] | null = null
 
   return {
     terrain,
     scatter,
-    /** Cheap when nothing moved: the layers list is compared by identity (an edit replaces it). */
+    /**
+     * Cheap when nothing moved: the layers list and the Layer Infos are compared by identity (an
+     * edit replaces them). The infos name the terrain's paint layers' blend and physical material.
+     */
     sync(level: Level) {
       const layers = level.world?.layers ?? []
-      if (layers === applied) return
+      const infos = infosOf(level)
+      if (layers === applied && infos === appliedInfos) return
+      const sameLayers = layers === applied
       applied = layers
-      terrain.sync(layers)
-      scatter.sync(layers)
+      appliedInfos = infos
+      terrain.sync(layers, infos)
+      if (!sameLayers) scatter.sync(layers)
     },
     /** Waits for the terrains to be made: in a game, their components are what bodies stand on. */
-    ready: (level: Level): Promise<void> => terrain.ready(level.world?.layers ?? []),
+    ready: (level: Level): Promise<void> =>
+      terrain.ready(level.world?.layers ?? [], infosOf(level)),
     dispose() {
       terrain.dispose()
       scatter.dispose()

@@ -1,25 +1,22 @@
-import type { Material, Pin, Texture } from 'trillion3d'
+import type { Material, Pin, Terrain, Texture } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import type { GroundPaint } from '@/shared/domain/groundPaint'
-import { GROUND_MATERIAL_CHANNELS, type GroundMaterialLayer, type ReliefLayer } from '@/model/world'
+import type { ReliefLayer } from '@/model/world'
 import type { AssetSource } from './build'
-import type { TerrainFiles } from './terrainFiles'
+import { orderedLayers } from './groundLayers'
 
 type Graph = ReturnType<Engine['material']['graph']>
 
 /**
- * A terrain's look: one material the engine's terrain dresses all its components in. Ported from
- * AI Desktop Studio's `reliefGroundMaterial.ts` and `reliefSplatShader.ts`, where three.js gets a
- * patched shader; the engine has a material graph instead, so the four ground materials are
- * blended by a graph that samples the weights picture (normalised, all-zero = the first material,
- * as the studio does).
+ * A terrain's look: one material the engine's terrain dresses all its components in. The ground's
+ * materials are the terrain's own layers (`TerrainOptions.layers`), which the engine blends by the
+ * weights it holds (`terrain.blendLayers`); the editor writes those weights (`terrainSurface.ts`),
+ * all-zero = the first material, as the studio does.
  *
  * - no ground material: a plain matte surface;
- * - materials and no weights: the first albedo alone (the studio's single-material path);
- * - materials and weights: the splat graph. The weights are a data texture the brush writes in
- *   place (`paint`), so a stroke repaints without a new texture or a new program.
+ * - ground materials: the albedos blended by the terrain's weights, once the pictures are read
+ *   and a terrain is in (`attach`) — its layers are what the blend reads.
  *
- * Every picture is read where the point stands over the terrain (`worldPosition`), stretched once
+ * Every albedo is read where the point stands over the terrain (`worldPosition`), stretched once
  * over it as the studio's mesh coordinates read it: a component's own coordinates span only
  * itself. In the editor the painted-mask tint is a picture of one texel a sample, multiplied in.
  * Where the terrain lies and its tint are parameters of the graph (`place`): a terrain moved,
@@ -31,8 +28,8 @@ const ROUGHNESS = 0.9
 
 export type TerrainMaterial = {
   material: Material
-  /** Writes painted weights into the live texture; false when this terrain has no splat. */
-  paint(paint: GroundPaint): boolean
+  /** The terrain wearing it: its layers are what the blend reads. Called again for another one. */
+  attach(terrain: Terrain, key: string): void
   /** Where the terrain lies, and its tint picture: its graph's parameters, set again. */
   place(span: Span, tint: TerrainTint | null): void
   dispose(): void
@@ -44,10 +41,11 @@ export type TerrainTint = { texture: Texture; width: number; height: number }
 type MaterialHost = {
   engine: Engine
   assets: AssetSource
-  files: TerrainFiles
   /** The editor's tint of the painted masks and the region; none in a game. */
   tint: TerrainTint | null
   onReady(): void
+  /** The look cannot be shown (its pictures unread, its graph refused): the caller lets it go. */
+  onFailed?(): void
   warn(text: string): void
 }
 
@@ -63,23 +61,14 @@ const TINT_SIZE = 'terrainTintSize'
 /** Where the graph reads them from, as they stand. */
 type Placement = { span: Span; tint: TerrainTint | null }
 
-/** What a ground of materials reads: its albedos, and the weights picture that blends them. */
-type Ground = {
-  albedos: readonly Texture[]
-  weights?: Texture
-  layers?: readonly GroundMaterialLayer[]
-}
+/** What a ground of materials reads: its albedos, and the terrain whose layers they are. */
+type Ground = { albedos: readonly Texture[]; terrain: Terrain }
 
-/** What decides the material: the files it reads, in channel order. */
+/** What decides the material: the albedo files it reads, in channel order. */
 export function groundSignature(layer: ReliefLayer): string {
-  return [
-    layer.groundWeights?.assetId ?? '',
-    ...orderedLayers(layer.groundMaterials).flatMap(item => [
-      item.channel,
-      item.albedo.assetId,
-      item.normal?.assetId ?? '',
-    ]),
-  ].join('|')
+  return orderedLayers(layer.groundMaterials)
+    .flatMap(item => [item.channel, item.albedo.assetId, item.normal?.assetId ?? ''])
+    .join('|')
 }
 
 export function createTerrainMaterial(host: MaterialHost, layer: ReliefLayer): TerrainMaterial {
@@ -91,9 +80,15 @@ export function createTerrainMaterial(host: MaterialHost, layer: ReliefLayer): T
   })
   const placement: Placement = { span: layer, tint: host.tint }
   const owned: Texture[] = []
-  let weights: { texture: Texture; pixels: Uint8Array; width: number; height: number } | null = null
   let disposed = false
   let graph: Graph | null = null
+  let albedos: Texture[] | null = null
+  let terrain: Terrain | null = null
+  // The key of the terrain's layers (`EngineGround.key`): another key, another graph.
+  let key = ''
+  // The key of the layers the graph was last tried for: other layers, another graph. A key the
+  // engine refused is not tried again (the plain colour shows); it is said once.
+  let tried: string | null = null
 
   // The editor's tint over the plain colour, until a ground of materials brings its own graph; a
   // graph the engine refuses leaves the plain colour, untinted.
@@ -106,9 +101,7 @@ export function createTerrainMaterial(host: MaterialHost, layer: ReliefLayer): T
   }
 
   const layers = orderedLayers(layer.groundMaterials)
-  const first = layers[0]
-  if (first && !layer.groundWeights) void single(first)
-  if (first && layer.groundWeights) void splat(layer.groundWeights.assetId)
+  if (layers.length > 0) void load()
 
   /** The graph's colour alone: white under it, as the studio's splat path sets. */
   function dress(next: Graph) {
@@ -123,44 +116,59 @@ export function createTerrainMaterial(host: MaterialHost, layer: ReliefLayer): T
     return loaded
   }
 
-  async function single(albedo: GroundMaterialLayer): Promise<void> {
+  async function load(): Promise<void> {
     try {
-      const map = await texture(albedo.albedo.assetId)
+      const read = await Promise.all(layers.map(item => texture(item.albedo.assetId)))
       if (disposed) return
-      // Built before the material changes: a graph the engine refuses leaves the plain colour.
-      dress(groundGraph(engine, placement, { albedos: [map] }))
-      host.onReady()
+      albedos = read
+      ground()
     } catch (error) {
-      host.warn(`terrain ground ${albedo.albedo.assetId} could not be read (${String(error)})`)
+      host.warn(`terrain ground could not be read (${String(error)})`)
+      host.onFailed?.()
     }
   }
 
-  async function splat(weightsPath: string): Promise<void> {
+  /** The blend of the albedos, once the pictures and a terrain are both in. */
+  function ground(): void {
+    if (disposed || !albedos || !terrain) return
+    if (tried === key) return
+    tried = key
     try {
-      const [paint, ...albedos] = await Promise.all([
-        host.files.loadGroundPaint(weightsPath),
-        ...layers.map(item => texture(item.albedo.assetId)),
-      ])
-      if (disposed) return
-      const pixels = Uint8Array.from(paint.pixels)
-      const live = engine.texture.data(pixels, paint.width, paint.height, 'rgba')
-      owned.push(live)
-      const made = groundGraph(engine, placement, { albedos, weights: live, layers })
-      weights = { texture: live, pixels, width: paint.width, height: paint.height }
-      dress(made)
-      host.onReady()
+      // Built before the material changes: a graph the engine refuses changes nothing.
+      dress(groundGraph(engine, placement, { albedos, terrain }))
+      // The components wear an instance holding their weights: dressed again by the new graph.
+      terrain.material = material
     } catch (error) {
-      host.warn(`terrain ground weights ${weightsPath} could not be shown (${String(error)})`)
+      host.warn(`terrain ground could not be shown (${String(error)})`)
+      host.onFailed?.()
+      // A look let go has nothing to show; one worn falls back to the plain colour on the terrain.
+      if (disposed) return
+      try {
+        dress(groundGraph(engine, placement, null))
+        terrain.material = material
+      } catch (fallback) {
+        host.warn(`terrain plain colour refused (${String(fallback)})`)
+      }
+      return
     }
+    host.onReady()
   }
 
   return {
     material,
-    paint(paint) {
-      if (!weights || paint.width !== weights.width || paint.height !== weights.height) return false
-      weights.pixels.set(paint.pixels)
-      weights.texture.needsUpdate = true
-      return true
+    attach(next, nextKey) {
+      // One layer a material, by channel: a terrain of other layers is the old one, about to be
+      // replaced, and the next to land is the one this look blends for.
+      // The blend reads only the terrain's layers (`blendLayers`) and names its weights' texture
+      // parameters, never the instance: a new terrain of the same layers keeps the graph.
+      if (
+        next.layers.length !== layers.length ||
+        next.layers.some((one, index) => one.name !== layers[index]?.channel)
+      )
+        return
+      terrain = next
+      key = nextKey
+      ground()
     },
     place(span, tint) {
       placement.span = span
@@ -176,8 +184,7 @@ export function createTerrainMaterial(host: MaterialHost, layer: ReliefLayer): T
 }
 
 /**
- * The ground's colour: Σ albedo_i × weight_i over the weights normalised to one, where no channel
- * holds anything the first material, as the studio's shader reads it; one albedo alone; or the
+ * The ground's colour: the albedos blended by the terrain's weights (`terrain.blendLayers`), or the
  * plain colour. Times the editor's tint where it has one.
  */
 function groundGraph(engine: Engine, placement: Placement, ground: Ground | null) {
@@ -216,27 +223,11 @@ function setPlacement(graph: Graph, placement: Placement): void {
   graph.set(TINT_SIZE, [tint.width, tint.height])
 }
 
-function groundColor(g: Graph, uv: Pin, ground: Ground): Pin {
-  const { albedos, weights, layers } = ground
-  const fallback = albedos[0]
-  if (!weights || !layers || !fallback) {
-    return fallback ? g.channel(g.textureSample(fallback, { uv }), 'rgb') : g.constant(1, 1, 1)
-  }
-  const rgba = g.channel(g.textureSample(weights, { uv }), 'rgba')
-  const sum = g.dot(rgba, g.constant(1, 1, 1, 1))
-  const share = g.divide(1, g.max(sum, 1e-4))
-  // 1 where no channel holds anything, 0 elsewhere: the red channel's material takes it.
-  const none = g.subtract(1, g.clamp(g.multiply(sum, 1e4)))
-  let color = g.constant(0, 0, 0)
-  for (const channel of GROUND_MATERIAL_CHANNELS) {
-    const index = layers.findIndex(item => item.channel === channel)
-    const albedo = albedos[index] ?? fallback
-    const own = g.multiply(g.channel(rgba, channel), share)
-    const weight = channel === 'r' ? g.add(own, none) : own
-    const sample = g.channel(g.textureSample(albedo, { uv }), 'rgb')
-    color = g.add(color, g.multiply(sample, weight))
-  }
-  return color
+function groundColor(g: Graph, uv: Pin, { albedos, terrain }: Ground): Pin {
+  return terrain.blendLayers(
+    g,
+    albedos.map(albedo => g.channel(g.textureSample(albedo, { uv }), 'rgb')),
+  )
 }
 
 /** The plain colour as the graph multiplies it: the material's `color`, linear. */
@@ -254,11 +245,4 @@ function planeOf(g: Graph): Pin {
 /** `uv` over a picture of one texel a sample, `size` texels: sample i at the middle of texel i. */
 function texelUv(g: Graph, uv: Pin, size: Pin): Pin {
   return g.divide(g.add(g.multiply(uv, g.subtract(size, 1)), 0.5), size)
-}
-
-function orderedLayers(layers: readonly GroundMaterialLayer[]): readonly GroundMaterialLayer[] {
-  return GROUND_MATERIAL_CHANNELS.flatMap(channel => {
-    const found = layers.find(candidate => candidate.channel === channel)
-    return found ? [found] : []
-  })
 }
