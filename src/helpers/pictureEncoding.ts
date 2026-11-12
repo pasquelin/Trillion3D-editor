@@ -88,3 +88,7 @@ export async function filledPng(
 
 /** The quality a JPEG or a WebP is encoded at when none is asked: an export's, a model image's. */
 export const LOSSY_QUALITY = 0.9
+
+/** How a picture of `type` is written: a PNG as it is, a JPEG or a WebP at `LOSSY_QUALITY`. */
+export const encodingOf = (type: PictureEncoding['type']): PictureEncoding =>
+  type === PNG.type ? PNG : { type, quality: LOSSY_QUALITY }
