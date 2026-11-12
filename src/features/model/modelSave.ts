@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { markOf } from '@/core/history'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { loadEngine } from '@/engine/loadEngine'
 import { editSource, inSourceTurn, rewriteSource } from '@/features/character/sourceFile'
@@ -13,10 +12,9 @@ import { writeModelScene, type ModelSceneParts, type PictureBytes } from '@/runt
 import {
   editedPieceFile,
   levelDocumentState,
-  markLevelDocumentSaved,
-  isDocumentDirty,
   modelDocumentKey,
   useLevelStore,
+  writeLevelDocument,
 } from '@/stores/level'
 import { writeLog } from '@/stores/editor'
 import { saveProfiles } from '@/features/character/characterMapping'
@@ -65,21 +63,24 @@ async function partsOf(level: Level, model: string): Promise<ModelSceneParts> {
  */
 const saveIn = (path: string) =>
   modelScenes.writing(path, () => {
-    const key = modelDocumentKey(path)
-    const state = levelDocumentState(key)
-    if (!state?.level) throw new Error(`${path} is not open as a scene: model.open opens it`)
-    const { level } = state
-    const mark = markOf(state.history)
-    return inSourceTurn(path, async () => {
-      const parts = await partsOf(level, path)
-      const compiles = await rewriteSource(path, undefined, models =>
-        editSource(path, models, bytes => writeModelScene(bytes, path, level, parts)),
-      )
-      writtenNodes(path, level)
-      markLevelDocumentSaved(key, level, mark)
-      return { path, compiles, level }
-    })
+    openScene(path)
+    return writeLevelDocument(modelDocumentKey(path), level =>
+      inSourceTurn(path, async () => {
+        const parts = await partsOf(level, path)
+        const compiles = await rewriteSource(path, undefined, models =>
+          editSource(path, models, bytes => writeModelScene(bytes, path, level, parts)),
+        )
+        writtenNodes(path, level)
+        return { path, compiles, level }
+      }),
+    )
   })
+
+/** Refused unless `path` is open as a scene, as `model.open` opens it. */
+function openScene(path: string): void {
+  if (!levelDocumentState(modelDocumentKey(path))?.level)
+    throw new Error(`${path} is not open as a scene: model.open opens it`)
+}
 
 /** The actors a glTF file holds as they are: a group, a bone, a mesh. */
 const WRITTEN: ReadonlySet<string> = new Set(['group', 'bone', 'mesh'])
@@ -98,14 +99,12 @@ const SAVE: ActionDef = defineAction({
     const file = path ?? editedPieceFile(useLevelStore.getState(), 'model')
     if (!file)
       throw new Error('No model is open as a scene in front: name its path, or model.open it')
-    const key = modelDocumentKey(file)
-    const state = levelDocumentState(key)
-    if (!state?.level) throw new Error(`${file} is not open as a scene: model.open opens it`)
+    openScene(file)
     // The retarget corrections its Animation mode made: unsaved work of its tab, filed with it.
     const profiled = profileEdits.isDirty(file)
     const profiles = profiled ? await saveProfiles(file) : undefined
     // Corrections alone write no model and recompile nothing.
-    if (profiled && !isDocumentDirty(useLevelStore.getState(), key))
+    if (profiled && !modelScenes.isDirty(file))
       return { path: file, compiles: [], leftOut: [], profiles }
     const { level, ...result } = await withProgress(
       `${i18n.t('actions.model.save')} · ${basename(file)}`,

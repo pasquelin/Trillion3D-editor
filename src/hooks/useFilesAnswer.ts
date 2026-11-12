@@ -6,8 +6,8 @@ import { useFilesSettled } from './useFilesSettled'
 type FilesAnswerOptions<T> = {
   /** What is said until the open project's first answer: another project's is not this one's. */
   none: T
-  /** Told a read that failed; the last answer stays on screen. */
-  failed: (error: unknown) => void
+  /** Told a read that failed, with the project read; the last answer stays on screen. */
+  failed: (error: unknown, from: FileSystem) => void
   /** What `read` asks of besides the files, as `useFilesSettled` takes them. */
   deps?: DependencyList
   /** Only the changes it keeps read again (`useFilesSettled`). */
@@ -38,7 +38,8 @@ export function useFilesAnswer<T>(
             held?.fs === from && same(held.answer, answer) ? held : { fs: from, answer },
           )
       } catch (error) {
-        failed(error)
+        // Told with the project read: one closed meanwhile is no one's failure now.
+        if (alive()) failed(error, from)
       }
     },
     deps,

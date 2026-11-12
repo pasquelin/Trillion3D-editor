@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { NOTHING_ISOLATED } from '@/engines/scene/isolation'
 import { NO_HLOD_VIEW, resetLooking, useEditorStore } from '@/stores/editor'
+import { emptyLevel } from '@/model/factory'
+import {
+  modelDocumentKey,
+  openLevel,
+  parkLevelDocument,
+  showLevelDocument,
+  SCENE_DOCUMENT,
+} from '@/stores/level'
 
 afterEach(() =>
   useEditorStore.setState({
@@ -48,5 +56,36 @@ describe('resetLooking', () => {
     resetLooking(true)
 
     expect(useEditorStore.getState()).toBe(before)
+  })
+})
+
+describe('a document read again', () => {
+  const MODEL = 'Models/Crate.glb'
+  const isolated = () => useEditorStore.getState().isolation !== NOTHING_ISOLATED
+
+  it('puts back what named its actors as it comes to the front, read while parked', () => {
+    openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+    parkLevelDocument(modelDocumentKey(MODEL), MODEL, emptyLevel('Crate'))
+    showLevelDocument(modelDocumentKey(MODEL))
+    showLevelDocument(SCENE_DOCUMENT)
+    // The model read again behind the scene: its actors' ids are new.
+    parkLevelDocument(modelDocumentKey(MODEL), MODEL, emptyLevel('Crate'))
+    looking()
+    expect(isolated()).toBe(true)
+    showLevelDocument(modelDocumentKey(MODEL))
+    expect(isolated()).toBe(false)
+  })
+
+  it('keeps it on a document only switched to, never read again', () => {
+    openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+    showLevelDocument(SCENE_DOCUMENT)
+    parkLevelDocument(modelDocumentKey(MODEL), MODEL, emptyLevel('Crate'))
+    showLevelDocument(modelDocumentKey(MODEL))
+    showLevelDocument(SCENE_DOCUMENT)
+    // Both seen as they are: going back and forth puts nothing back.
+    looking()
+    showLevelDocument(modelDocumentKey(MODEL))
+    showLevelDocument(SCENE_DOCUMENT)
+    expect(isolated()).toBe(true)
   })
 })

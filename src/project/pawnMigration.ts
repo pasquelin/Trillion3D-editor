@@ -71,8 +71,8 @@ export async function settlePawns(
     const taken = new Set(known.map(([path]) => path))
     const shapes = new Map(known.flatMap(([path, pawn]) => (pawn ? [[shapeOf(pawn), path]] : [])))
     // A new one goes into the pawns' folder, found — or laid with its marker, and recorded — as
-    // `pawn.create` finds it (`folderFor`); the roles are resolved, not read (`readRoles`), as
-    // laying the folder writes the cache once itself; none is laid when every pawn held is there already.
+    // `pawn.create` finds it (`folderFor`, the roles resolved as it resolves them); none is laid
+    // when every pawn held is there already.
     const fresh = splits.some(split => !shapes.has(shapeOf(split.pawn)))
     const folder = fresh
       ? await laidRoleFolder(fs, (await resolveRoleFolders(fs)).roles, 'pawns')

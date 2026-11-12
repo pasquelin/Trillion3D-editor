@@ -84,9 +84,9 @@ export function useActorFiles(): (actor: Actor) => readonly ActorFile[] {
   const fs = useProjectStore(state => state.fs)
   const assets: ProjectAssets | null = useFilesAnswer<ProjectAssets | null>(projectAssetsNow, {
     none: null,
-    failed: error => {
+    failed: (error, from) => {
       writeLog('error', 'outliner', messageOf(error))
-      setUnread(useProjectStore.getState().fs)
+      setUnread(from)
     },
     // A write over a file the answer holds makes no path, nor does any in the index (thumbnails,
     // caches): read again for one made, moved or thrown away alone.
