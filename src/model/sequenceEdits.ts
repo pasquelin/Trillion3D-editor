@@ -1,7 +1,7 @@
 import { sameOrder } from '@shared/collections'
 import { frameDuration, type Us } from '@shared/domain/time'
 import {
-  defaultHandle,
+  sideHandle,
   keepsWeights,
   movedChannel,
   newKey,
@@ -488,8 +488,7 @@ export function editKeys(sequence: Sequence, refs: readonly KeyAt[], change: Key
           if (weightMode !== 'both' && weightMode !== side) return undefined
           const asked = arrives ? change.arriveWeight : change.leaveWeight
           if (asked !== undefined || held !== undefined) return asked ?? held
-          const [from, to] = arrives ? [keys[at - 1], key] : [key, keys[at + 1]]
-          return from && to ? defaultHandle(from, to, arrives ? arrive : leave) : undefined
+          return sideHandle(keys, at, side, arrives ? arrive : leave)
         }
         return {
           ...key,

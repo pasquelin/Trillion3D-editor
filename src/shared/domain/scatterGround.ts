@@ -27,16 +27,23 @@ export function scatterGroundOf(terrains: readonly ReliefHeightLayer[]): Scatter
 }
 
 /** Metres between the two samples a slope is read from. */
-const SLOPE_REACH = 0.5
+export const SLOPE_REACH = 0.5
 
-function slopeAt(
-  terrains: readonly ReliefHeightLayer[],
-  x: number,
-  z: number,
-): { degrees: number; nx: number; ny: number; nz: number } {
+function slopeAt(terrains: readonly ReliefHeightLayer[], x: number, z: number) {
   const height = getHeightAt(terrains, x, z) ?? 0
-  const east = getHeightAt(terrains, x + SLOPE_REACH, z) ?? height
-  const north = getHeightAt(terrains, x, z + SLOPE_REACH) ?? height
+  return slopeFrom(
+    height,
+    getHeightAt(terrains, x + SLOPE_REACH, z) ?? height,
+    getHeightAt(terrains, x, z + SLOPE_REACH) ?? height,
+  )
+}
+
+/** The slope a point's height makes with the heights `SLOPE_REACH` east and north of it. */
+export function slopeFrom(
+  height: number,
+  east: number,
+  north: number,
+): { degrees: number; nx: number; ny: number; nz: number } {
   // Divided by the reach: read as a rise over one metre, a true 45° slope came back as 26.57°.
   const nx = (height - east) / SLOPE_REACH
   const nz = (height - north) / SLOPE_REACH

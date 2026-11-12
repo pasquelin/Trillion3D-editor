@@ -2,14 +2,13 @@ import type { Object3D, Sequence as EngineSequence } from 'trillion3d'
 import type { Viewport } from '@/engine/viewport'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor, Level } from '@/model/level'
-import type { SequenceAudio } from '@/model/sequence'
 import { pageMixer } from '@/runtime/audio/pageMixer'
 import { pageContext, soundLoader } from '@/runtime/audio/pageContext'
 import type { ComposedSequence } from '@/runtime/sequenceCompose'
 import { createCutCameras } from '@/runtime/sequenceCameras'
 import { modelWaits, specOf, type BoundActor, type ModelSource } from '@/runtime/sequenceSpec'
 import { worldPace } from '@/runtime/sequencePace'
-import { createSequenceVoices } from '@/runtime/sequenceVoice'
+import { createSequenceVoices, soundKey } from '@/runtime/sequenceVoice'
 import { sequenceViewportModel } from '@/features/animation/viewportAnimation'
 import { writeLog } from '@/stores/editor'
 import { messageOf } from '@shared/guards'
@@ -68,8 +67,6 @@ export function createSequencePreview(viewport: Viewport) {
     // At the pace of the viewport's world, as the game's sounds are.
     worldPace(world),
   )
-  /** A sound of a sequence, for what makes it the same one: its file, and where it plays. */
-  const soundKey = (sound: SequenceAudio) => `${sound.id}|${sound.start}|${sound.offset}`
   const soundKeys = (composed: ComposedSequence): ReadonlySet<string> =>
     new Set(composed.audio.map(soundKey))
   let wanted: PreviewFrame | null = null

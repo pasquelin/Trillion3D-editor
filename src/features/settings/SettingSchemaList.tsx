@@ -16,7 +16,6 @@ import {
   useSettingsDraft,
   useSettingStaged,
   type DraftTarget,
-  type StagedSetting,
 } from '@/stores/settingsDraft'
 import { hexToLinear } from '@shared/color'
 import { colourFromLinearRgb } from '@shared/domain/color'
@@ -104,14 +103,6 @@ function draftTarget(
   }
 }
 
-/** A value staged for a row, built when it is staged and never for each row at each render. */
-const stagedValue = (
-  section: SettingsSectionId,
-  label: string,
-  target: DraftTarget,
-  value: unknown,
-): StagedSetting => ({ section, label, value, target })
-
 /**
  * Fields of a JSON schema — the engine's, the compiler's — as the settings window lays a setting
  * out (ADS's `SettingRow`): its name, its control on the right, its meaning beneath, a dot while
@@ -197,7 +188,13 @@ const SchemaLine = memo(function SchemaLine({
   const reason = waitsOn === undefined ? null : t(waitsOn)
   // Built when a value is staged, never per render.
   const stageAs = (next: unknown) =>
-    stage(key, stagedValue(section, title, draftTarget(source, scope, name, schema), next))
+    // Built when it is staged, never for each row at each render.
+    stage(key, {
+      section,
+      label: title,
+      value: next,
+      target: draftTarget(source, scope, name, schema),
+    })
   const control = (
     <SchemaControl
       schema={simple}

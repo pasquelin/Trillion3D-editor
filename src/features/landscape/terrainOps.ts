@@ -12,6 +12,7 @@ import { infosOf } from '@/model/landscape'
 import { reserveSplineEdit, splineEditOf, splinesOn } from '@/model/landscapeEdits'
 import { paintedTerrainUnder } from './groundMaterials'
 import { paintLayersFor, softnessReader } from '@/runtime/groundLayers'
+import { grownTo } from '@/runtime/terrainGeometry'
 import {
   addTerrainEdit,
   addWorldLayer,
@@ -36,6 +37,7 @@ import {
   paintGroundDisk,
   paintWeightAt,
   type GroundPaint,
+  type PixelRect,
 } from '@/shared/domain/groundPaint'
 import { scatterMaskFromGroundPaint } from '@/shared/domain/groundPaintMask'
 import { flatHeightmap, type HeightmapSamples } from '@/shared/domain/heightmap'
@@ -822,11 +824,11 @@ function groundDabMode(settings: SculptSettings, level: number | null): GroundDa
  * picture every stroke paints on and the next one starts from, so none depends on a save and two
  * at once drop nothing of each other. A stroke's end changes the document at once — the new file's
  * path reserved and its picture kept decoded under it, the file written after —, so an undo and the
- * stale check see one order. `paths` are the weights files the document may hold while the picture
- * stands for it: the current one, which the last end reserved. Any other (an undo, an agent's edit)
- * and it is stale. `open` counts the strokes that may still dab.
+ * stale check see one order. `path` is the weights file the document holds while the picture
+ * stands for it, which the last end reserved; any other (an undo, an agent's edit) and it is
+ * stale. `open` counts the strokes that may still dab.
  */
-type GroundSlot = { paint: GroundPaint | null; paths: Set<string | null>; open: number }
+type GroundSlot = { paint: GroundPaint | null; path: string | null; open: number }
 const groundSlots = new Map<string, GroundSlot>()
 
 /** What the document holds of the terrain's weights now: its path, or null. */
@@ -840,7 +842,7 @@ function slotOf(level: Level, terrainId: string): { key: string; slot: GroundSlo
   const key = `${level.id}:${terrainId}`
   let slot = groundSlots.get(key)
   if (!slot) {
-    slot = { paint: null, paths: new Set([weightsPathOf(level, terrainId)]), open: 0 }
+    slot = { paint: null, path: weightsPathOf(level, terrainId), open: 0 }
     groundSlots.set(key, slot)
   }
   return { key, slot }
@@ -853,25 +855,24 @@ function slotOf(level: Level, terrainId: string): { key: string; slot: GroundSlo
  */
 export function startGroundStroke(terrainId: string) {
   /** Open until it ends or is dropped; then it dabs no more, however many dabs are queued. */
-  let state: 'open' | 'ended' | 'abandoned' = 'open'
+  let open = true
   /** The terrain's slot, once a dab passed the lock: from then on this stroke counts as open. */
   let held: { key: string; slot: GroundSlot } | null = null
   let dabbed = false
   /** What a Flatten of the weights levels to: the weight under the stroke's first dab. */
   let level: number | null = null
 
-  /** Ends the stroke as `next`; with no stroke left, the viewport shows the document alone. */
-  const close = (next: 'ended' | 'abandoned'): boolean => {
-    if (state !== 'open') return false
-    state = next
-    if (!held) return true
+  /** Ends the stroke; with no stroke left, the viewport shows the document alone. */
+  const close = () => {
+    if (!open) return
+    open = false
+    if (!held) return
     const { key, slot } = held
     slot.open--
     if (slot.open === 0) {
       if (groundSlots.get(key) === slot) groundSlots.delete(key)
       currentTerrainView()?.layers.terrain.releaseGround(terrainId)
     }
-    return true
   }
 
   /** The picture to paint on, read from the document when none is under way. */
@@ -886,11 +887,11 @@ export function startGroundStroke(terrainId: string) {
     const { slot } = held
     // The document moved by another hand since the picture was painted: it is no longer ours.
     // The dabs of the strokes still open on it go with it; the ended ones are in the document.
-    if (slot.paint && !slot.paths.has(weightsPathOf(now, terrainId))) slot.paint = null
+    if (slot.paint && slot.path !== weightsPathOf(now, terrainId)) slot.paint = null
     let loaded = false
     if (!slot.paint) {
       loaded = true
-      slot.paths = new Set([weightsPathOf(now, terrainId)])
+      slot.path = weightsPathOf(now, terrainId)
       const terrain = terrainOf(now, terrainId)
       try {
         slot.paint ??= terrain.groundWeights
@@ -898,7 +899,7 @@ export function startGroundStroke(terrainId: string) {
           : emptyGroundWeights(SCATTER_MASK_TEXELS, SCATTER_MASK_TEXELS)
       } catch (error) {
         // Nothing to paint on: the stroke is over, and must not hold the terrain open.
-        close('abandoned')
+        close()
         throw error
       }
     }
@@ -907,9 +908,9 @@ export function startGroundStroke(terrainId: string) {
 
   return {
     async dab(stroke: GroundStroke): Promise<number> {
-      if (state !== 'open') return 0
+      if (!open) return 0
       const base = await picture()
-      if (state !== 'open' || !held) return 0
+      if (!open || !held) return 0
       let current = base.paint
       const terrain = terrainOf(requireLevel(), terrainId)
       const { dabs } = stroke
@@ -923,11 +924,8 @@ export function startGroundStroke(terrainId: string) {
           paintWeightAt(current, extent, stroke.channel, first[0], first[1]) * 255,
         )
       const mode = groundDabMode(settings, level)
-      // The pixels the dabs reach, found once each and joined without another rect.
-      let minX = Infinity
-      let maxX = -Infinity
-      let minZ = Infinity
-      let maxZ = -Infinity
+      // The pixels the dabs reach, found once each.
+      let reached: PixelRect | null = null
       for (const [index, [x, z]] of dabs.entries()) {
         const size = 'sizes' in stroke ? stroke.sizes[index] : stroke
         const disk = {
@@ -939,10 +937,7 @@ export function startGroundStroke(terrainId: string) {
         }
         const reach = groundDabRect(current, extent, disk)
         if (!reach) continue
-        minX = Math.min(minX, reach.minX)
-        maxX = Math.max(maxX, reach.maxX)
-        minZ = Math.min(minZ, reach.minZ)
-        maxZ = Math.max(maxZ, reach.maxZ)
+        reached = grownTo(grownTo(reached, reach.minX, reach.minZ), reach.maxX, reach.maxZ)
         if (mode) current = groundModeDab(current, extent, disk, stroke.channel, mode, reach)
         else if (stroke.erase || settings.weightTargetUse) {
           const color: [number, number, number, number] = [0, 0, 0, 0]
@@ -951,16 +946,15 @@ export function startGroundStroke(terrainId: string) {
         } else current = paintGroundChannelDisk(current, extent, disk, stroke.channel, reach)
       }
       held.slot.paint = current
-      const touched = minX <= maxX
-      if (touched) dabbed = true
+      if (reached) dabbed = true
       // The viewport writes the pixels the dabs reach, not the whole picture; none reached, and
       // the picture is as it was: nothing is compared. A picture read afresh differs from the one
       // drawn anywhere: all of it is compared.
-      if (touched || base.loaded)
+      if (reached || base.loaded)
         currentTerrainView()?.layers.terrain.paintGround(
           terrainId,
           current,
-          base.loaded || !touched ? undefined : { minX, maxX, minZ, maxZ },
+          base.loaded || !reached ? undefined : reached,
         )
       return dabs.length
     },
@@ -971,19 +965,19 @@ export function startGroundStroke(terrainId: string) {
     async end(gesture?: string): Promise<string | null> {
       const painted = held?.slot.paint
       if (!held || !dabbed || !painted) {
-        close('ended')
+        close()
         return null
       }
       const { slot } = held
-      if (state !== 'open') return null
+      if (!open) return null
       const terrain = terrainOf(requireLevel(), terrainId)
       const before = weightsPathOf(requireLevel(), terrainId)
       const reserved = reserveGroundWeights(dirname(terrain.heightmap.assetId), painted)
-      slot.paths = new Set([reserved.path])
+      slot.path = reserved.path
       editLevel(gesture ?? `terrain:${terrainId}:groundWeights:${reserved.path}`, level =>
         patchTerrain(level, terrainId, { groundWeights: { assetId: reserved.path } }),
       )
-      close('ended')
+      close()
       try {
         await reserved.written
       } catch (error) {
@@ -993,7 +987,7 @@ export function startGroundStroke(terrainId: string) {
             patchTerrain(level, terrainId, { groundWeights: before ? { assetId: before } : null }),
           )
           slot.paint = null
-          slot.paths = new Set([before])
+          slot.path = before
           currentTerrainView()?.layers.terrain.releaseGround(terrainId)
         }
         throw error
@@ -1002,7 +996,7 @@ export function startGroundStroke(terrainId: string) {
     },
     /** The stroke is dropped without its end (the viewport goes): it dabs no more. */
     abandon(): void {
-      close('abandoned')
+      close()
     },
   }
 }
