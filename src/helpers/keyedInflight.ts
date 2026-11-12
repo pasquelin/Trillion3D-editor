@@ -21,10 +21,13 @@ export function keyedInflight<T>(): Inflight<T> {
       const known = reads.get(key)
       if (known) return known.read
       const token = {}
-      const current = () => reads.get(key)?.token === token
+      let started = false
+      // Current while `start` runs before its first await (no release can come then), and after
+      // while the entry is this read's.
+      const current = () => !started || reads.get(key)?.token === token
       const read = start(current)
-      // `current` is asked once `start` has awaited: the entry is set by then.
       reads.set(key, { token, read })
+      started = true
       const settled = () => {
         if (current()) reads.delete(key)
       }
