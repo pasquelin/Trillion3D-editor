@@ -190,7 +190,11 @@ function ActorSimpleFields({ options, own, differ, waits, set, eyesOf }: ActorSi
             : chain.forever
               ? t('details.hlod.always')
               : t('details.hlod.untilLast', {
-                  distance: distanceText(t, stageEnd(options, chain.end, grid), i18n.language),
+                  distance: distanceText(
+                    t,
+                    stageEnd(options, chain.end, grid, chain.layers),
+                    i18n.language,
+                  ),
                 }),
           { always: value === ALWAYS, language: i18n.language },
         )}

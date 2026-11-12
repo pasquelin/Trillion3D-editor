@@ -4,6 +4,7 @@ import type { CompileLogLevel } from '@/mcp/protocol'
 import type { JsonValue } from '@/model/level'
 import { isOpenProject, type ProjectAim } from '@/stores/project'
 import type { Runner } from './compileRoute'
+import type { WorldExtras } from './worldFile'
 
 /**
  * Model compile jobs of this editor page, and which compile window is open. The jobs live as long
@@ -47,6 +48,8 @@ export type CompileJob = {
   world?: string
   /** A scene's build: the scene's HLOD settings it was built with, kept beside its world. */
   worldSettings?: string
+  /** A scene's build: the glTFs written for its meshes and the project images its graphs read. */
+  worldExtras?: WorldExtras
   state: CompileJobState
   /** The compiler's phase (`import`, `primitive`, `textures`…), or the editor's own step. */
   phase: string
@@ -67,6 +70,8 @@ export type CompileJob = {
   /** Failed by no fault of its own — its project left, the bridge gone —: a scene's opening tries
    *  it again, where a stop or a compiler's failure stays as it is (`prepareModels`). */
   interrupted?: boolean
+  /** A scene's build stopped because its scene, or the folder it writes, was moved or trashed. */
+  moved?: boolean
   /** The compiled model's manifest, the `source` of a model actor, once written. */
   manifest: string | null
   files: number

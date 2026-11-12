@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { JsonValue } from '@/model/level'
-import type { Options } from './hlodModel'
-import { stageBounds, stageEnd, withStageEnd } from './hlodStages'
+import { ENGINE_CHAIN, type Options } from './hlodModel'
+import { stageBounds, stageEnd, stageOwnEnd, stagesOf, withStageEnd } from './hlodStages'
 import { MAX_LOADING_RANGE } from './loadingDistances'
 
 const LEVELS = 4
@@ -75,5 +75,102 @@ describe('the HLOD stages', () => {
 
     expect(stageEnd(options, 2)).toBe(900)
     expect(stageEnd(withStageEnd(options, 2, null), 2)).toBe(1024)
+  })
+})
+
+describe("the HLOD stages with the chain's layers", () => {
+  const layers = new Map([
+    [1, { name: 'Near.hlod.json', loadingRange: 700 }],
+    [2, { name: 'Far.hlod.json' }],
+  ])
+
+  it("read a layer's own range after its grid's level", () => {
+    const own: Options = { partitionGrids: [{ loadingRange: 100 }] }
+    expect(stageEnd(own, 1, 0, layers)).toBe(700)
+    expect(stageEnd(own, 2, 0, layers)).toBe(400)
+    const level: Options = {
+      partitionGrids: [{ loadingRange: 100, hlodGrids: [{ loadingRange: 900 }] }],
+    }
+    expect(stageEnd(level, 1, 0, layers)).toBe(900)
+  })
+
+  it('read the range of the hlodLayerGrids entry naming the layer first', () => {
+    const options: Options = {
+      partitionGrids: [
+        {
+          loadingRange: 100,
+          hlodGrids: [{ loadingRange: 900 }],
+          hlodLayerGrids: [
+            { layers: ['Near.hlod.json'], loadingRange: 1200 },
+            { layers: ['Far.hlod.json'] },
+          ],
+        },
+      ],
+    }
+    expect(stageEnd(options, 1, 0, layers)).toBe(1200)
+    // An entry naming no range leaves the level's, then the default.
+    expect(stageEnd(options, 2, 0, layers)).toBe(400)
+    expect(stageEnd(options, 1)).toBe(900)
+  })
+
+  it('count only what the project sets over the layer as an own end', () => {
+    const options: Options = { partitionGrids: [{ loadingRange: 100 }] }
+    // The layer's own range is its file's: no reset takes it away.
+    expect(stageOwnEnd(options, 1, 0, layers)).toBe(false)
+    const set: Options = {
+      partitionGrids: [{ loadingRange: 100, hlodGrids: [{ loadingRange: 5 }] }],
+    }
+    expect(stageOwnEnd(set, 1, 0, layers)).toBe(true)
+  })
+
+  it('write a stage end where it is read from, so a reset takes it away', () => {
+    const entry: Options = {
+      partitionGrids: [
+        { loadingRange: 100, hlodLayerGrids: [{ layers: ['Near.hlod.json'], loadingRange: 1200 }] },
+      ],
+    }
+    const moved = withStageEnd(entry, 1, 800, 0, layers)
+    expect(stageEnd(moved, 1, 0, layers)).toBe(800)
+    expect(JSON.stringify(moved)).not.toContain('hlodGrids"')
+    const reset = withStageEnd(moved, 1, null, 0, layers)
+    expect(stageEnd(reset, 1, 0, layers)).toBe(700)
+    expect(stageOwnEnd(reset, 1, 0, layers)).toBe(false)
+
+    // The layer's own range is overridden by the level's, and a reset gives it back.
+    const own: Options = { partitionGrids: [{ loadingRange: 100 }] }
+    const over = withStageEnd(own, 1, 900, 0, layers)
+    expect(stageEnd(over, 1, 0, layers)).toBe(900)
+    expect(stageEnd(withStageEnd(over, 1, null, 0, layers), 1, 0, layers)).toBe(700)
+  })
+
+  it('clear every override of a stage at once: one reset, not two', () => {
+    const both: Options = {
+      partitionGrids: [
+        {
+          loadingRange: 100,
+          hlodGrids: [{ loadingRange: 900 }],
+          hlodLayerGrids: [{ layers: ['Near.hlod.json'], loadingRange: 1200 }],
+        },
+      ],
+    }
+    const reset = withStageEnd(both, 1, null, 0, layers)
+    expect(stageOwnEnd(reset, 1, 0, layers)).toBe(false)
+    expect(stageEnd(reset, 1, 0, layers)).toBe(700)
+  })
+})
+
+describe('the stages of a chain', () => {
+  it('number the engine’s chain from 1, and a file chain past the levels it is read at', () => {
+    const engine = stagesOf(null, [], new Map())
+    expect(engine.stages).toEqual(ENGINE_CHAIN.map((_, level) => level + 1))
+
+    const chain = [
+      { path: 'A.hlod.json', layer: { loadingRange: 600 } },
+      { path: 'B.hlod.json', layer: {} },
+    ]
+    const file = stagesOf('A.hlod.json', chain, new Map([['A.hlod.json', 2]]))
+    expect(file.stages).toEqual([3, 4])
+    expect(file.layers.get(3)).toEqual({ name: 'A.hlod.json', loadingRange: 600 })
+    expect(file.layers.get(4)?.loadingRange).toBeNull()
   })
 })

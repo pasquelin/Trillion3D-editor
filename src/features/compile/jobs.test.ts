@@ -23,6 +23,7 @@ import {
   startWorldCompile,
   waitForJob,
 } from './jobs'
+import { moveFiles } from '@/project/fileOps'
 import { jobSummary } from './jobSummary'
 import { worldFileOf } from './worldFile'
 
@@ -370,6 +371,7 @@ describe('the page queue', () => {
       scene: 'Scenes/Main.scene.json',
       world: worldFileOf([]),
       settings: '{}',
+      extras: { files: new Map(), project: [] },
       target: 'Scenes/Main_HLOD',
       options: {},
     })
@@ -387,6 +389,26 @@ describe('the page queue', () => {
           }),
         ),
     )
+  })
+
+  it('cancels the build of a scene that is moved, so it never writes the old folder', async () => {
+    const fs = memoryFileSystem({ 'Scenes/Main.scene.json': '{}', [SOURCE]: 'a source' })
+    openInStore(fs, 'a')
+    // A compile that stops when its signal says so, as the engine's does: the queue then goes on.
+    mocks.compileInPage.mockImplementationOnce(
+      (run: { signal: AbortSignal }) =>
+        new Promise<BrowserCompilation>((_, reject) =>
+          run.signal.addEventListener('abort', () => reject(run.signal.reason)),
+        ),
+    )
+    const building = await sceneBuild()
+    await vi.waitFor(() => expect(mocks.compileInPage).toHaveBeenCalledTimes(1))
+
+    await moveFiles(fs, [{ from: 'Scenes/Main.scene.json', to: 'Scenes/Town.scene.json' }])
+
+    expect(await finished(building.id)).toMatchObject({ state: 'cancelled' })
+    // It would write the old folder again: refused, the scene is built again.
+    expect(() => retryCompile(building.id)).toThrow(/moved or trashed/)
   })
 
   // Each takes every core and up to 3.5 GB: two at once could end the tab.

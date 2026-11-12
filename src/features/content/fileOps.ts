@@ -1,3 +1,4 @@
+import { trashStamp } from '@shared/domain/fileName'
 import { isAtOrUnder, isHiddenEntry, isUnder } from '@shared/domain/folder'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { kept } from '@/helpers/format'
@@ -521,13 +522,6 @@ export async function projectPathsKept(
 export function outermost(paths: readonly string[]): string[] {
   const clean = [...new Set(paths.map(normalizePath))]
   return clean.filter(path => !clean.some(other => other !== path && isAtOrUnder(path, other)))
-}
-
-/** `2026-11-05_14-03-22`: sortable, and a valid name in every store. */
-function trashStamp(now: Date): string {
-  const two = (value: number) => String(value).padStart(2, '0')
-  const day = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
-  return `${day}_${two(now.getHours())}-${two(now.getMinutes())}-${two(now.getSeconds())}`
 }
 
 /**

@@ -1,11 +1,12 @@
 import type { PathChange } from '@shared/domain/fileOp'
-import { foldForFileName, isSameFileName } from '@shared/domain/fileName'
-import { companionChanges } from '@shared/domain/companions'
+import { foldForFileName, isSameFileName, trashStamp } from '@shared/domain/fileName'
+import { companionPlans, type CompanionChange } from '@shared/domain/companions'
 import { isAtOrUnder, isUnder } from '@shared/domain/folder'
 import { PENDING_FILES_FILE } from '@shared/domain/project'
 import { inBatches } from '@shared/collections'
 import { messageOf } from '@shared/guards'
 import { kept } from '@/helpers/format'
+import { TRASH } from '@/model/project'
 import { keyedQueue } from '@/helpers/keyedQueue'
 import {
   basename,
@@ -301,7 +302,7 @@ export const onDisk =
     (await fs.stat(path)) !== null
 
 /**
- * THE rule of a free place for a file and the files that go with it (`companionChanges`), read
+ * THE rule of a free place for a file and the files that go with it (`companionPlans`), read
  * by every gesture that lands one — a move, a copy, a restore, a picture saved: the first of
  * `places` something stands on. A file there is never written over, and a picture never lands
  * without its companions — a PNG beside someone else's `.ora`, or without its own, reopens with
@@ -324,28 +325,52 @@ export const takenWith =
   async place =>
     (await firstTaken([place, ...(await beside(place))], standing)) !== undefined
 
-/**
- * What goes with `from` wherever it lands: each companion standing beside it, named after the
- * destination (`companionChanges`). A folder carries its own. Each is looked for once, however
- * many destinations are tried — a copy asks `Wall 2.png`, then `Wall 3.png`…
- */
-type Going = (to: string) => Promise<PathChange[]>
+/** A companion of a file: where it lands, whether it stands beside the file, and whether a build of
+ *  an old scene stands where it lands (only a companion that replaces one can). */
+type Plan = CompanionChange & { present: boolean; standing: boolean }
 
-export function goingWith(fs: FileSystem, from: string): Going {
+/**
+ * What goes with `from` wherever it lands: each companion, named after the destination
+ * (`companionPlans`), with whether it stands beside the file (`present`) and what stands where it
+ * lands (`standing`, decided here, once). A folder carries its own. Each is looked for once,
+ * however many destinations are tried — a copy asks `Wall 2.png`, then `Wall 3.png`…
+ */
+type Going = (to: string) => Promise<Plan[]>
+
+export function goingWith(fs: FileSystem, from: string, gesture: 'move' | 'copy' = 'move'): Going {
   const files = new Map<string, Promise<boolean>>()
   const isFile = (path: string) =>
     kept(files, path, async () => (await fs.stat(path))?.kind === 'file')
+  // A companion may be a folder (a scene's HLOD build): its own cache, for what is there at all.
+  const present = new Map<string, Promise<boolean>>()
+  const exists = (path: string) => kept(present, path, async () => (await fs.stat(path)) !== null)
   return async to => {
-    const changes = companionChanges(from, to)
-    if (!changes.length || !(await isFile(from))) return []
-    const found = await Promise.all(changes.map(change => isFile(change.from)))
-    return changes.filter((_, at) => found[at])
+    const plans = companionPlans(from, to, gesture)
+    if (!plans.length || !(await isFile(from))) return []
+    return Promise.all(
+      plans.map(async plan => ({
+        ...plan,
+        present: await exists(plan.from),
+        // Not the file's own build on a store that folds case, nor one the file has none for: a
+        // never-built scene renamed onto an old scene's name finds that build all the same.
+        standing: plan.replaces && !isSameFileName(plan.from, plan.to) && (await exists(plan.to)),
+      })),
+    )
   }
 }
 
+/** The companions that go with the file: those standing beside it. */
+const carried = (plans: readonly Plan[]): Plan[] => plans.filter(plan => plan.present)
+
+/**
+ * The companions that must find their place free: one that replaces what stands there (a build
+ * left by an old scene) never clashes — it is trashed first (`withCompanions`).
+ */
+const clashing = (plans: readonly Plan[]): Plan[] => carried(plans).filter(plan => !plan.replaces)
+
 /** A place taken for a file and what goes with it (`goingWith`), on the disk as it stands. */
 export const takenFor = (fs: FileSystem, going: Going): Standing =>
-  takenWith(onDisk(fs), async place => (await going(place)).map(change => change.to))
+  takenWith(onDisk(fs), async place => clashing(await going(place)).map(change => change.to))
 
 /** Why nothing was done: a file stands at `place`, where the file or one going with it lands. */
 function clashError(place: string, companions: readonly PathChange[], gesture: string): Error {
@@ -370,18 +395,25 @@ function clashError(place: string, companions: readonly PathChange[], gesture: s
 async function withCompanions(
   fs: FileSystem,
   changes: readonly PathChange[],
-): Promise<PathChange[]> {
+): Promise<{ batch: PathChange[]; orphans: PathChange[] }> {
   // Each looked for at once: a batch of a hundred PNGs is a hundred stats, not a hundred turns.
-  const found = await Promise.all(
-    changes.map(({ from, to }) => (to ? goingWith(fs, from)(to) : [])),
-  )
-  const going = found.flat()
+  const plans = (
+    await Promise.all(changes.map(({ from, to }) => (to ? goingWith(fs, from)(to) : [])))
+  ).flat()
+  const going = carried(plans)
   const led = changes.map(change => going.find(one => one.from === change.from) ?? change)
   const companions = going.filter(one => !changes.some(change => change.from === one.from))
-  const batch = [...led, ...companions]
+  const plain = (change: PathChange): PathChange => ({ from: change.from, to: change.to })
+  const batch = [...led, ...companions].map(plain)
+  // A build of an old scene standing where this scene's lands goes to the trash first, never in
+  // the way (and never a « goes with its picture » refusal).
+  const stamp = trashStamp(new Date())
+  const orphans = plans
+    .filter(plan => plan.standing && !changes.some(change => change.from === plan.from))
+    .map(plan => ({ from: plan.to, to: joinPath(TRASH, stamp, plan.to) }))
   // A change of case lands on the file itself.
   const landing = [
-    ...companions,
+    ...clashing(companions),
     ...led.filter((change, at) => change.to !== changes[at]?.to),
   ].filter(({ from, to }) => !isSameFileName(from, to))
   const landsTwice = (path: string) =>
@@ -391,7 +423,7 @@ async function withCompanions(
     async path => landsTwice(path) || (await onDisk(fs)(path)),
   )
   if (clash !== undefined) throw clashError(clash, landing, 'moved')
-  return batch
+  return { batch, orphans }
 }
 
 /**
@@ -405,11 +437,27 @@ export async function copyWithCompanions(
   to: string,
   going: Going,
 ): Promise<void> {
-  const companions = await going(to)
-  const clash = await firstTaken([to, ...companions.map(companion => companion.to)], onDisk(fs))
+  const companions = carried(await going(to))
+  const clash = await firstTaken(
+    [to, ...clashing(companions).map(companion => companion.to)],
+    onDisk(fs),
+  )
   if (clash !== undefined) throw clashError(clash, companions, 'copied')
   await copyPath(fs, from, to)
   await Promise.all(companions.map(companion => copyPath(fs, companion.from, companion.to)))
+}
+
+const beforeMoves = new Set<(changes: readonly PathChange[]) => void | Promise<void>>()
+
+/**
+ * Hears every batch of moves, the companions in it, before it is made; the move waits for what a
+ * listener returns: what runs on a file stops first.
+ */
+export function onBeforeMove(
+  listener: (changes: readonly PathChange[]) => void | Promise<void>,
+): () => void {
+  beforeMoves.add(listener)
+  return () => void beforeMoves.delete(listener)
 }
 
 const batches = keyedQueue()
@@ -431,9 +479,13 @@ export function moveFiles(
   pathsChanged: PathsChanged = followStoredPaths,
 ): Promise<MoveOutcome> {
   return inTurn(async () => {
-    const batch = await withCompanions(fs, changes)
-    await appendMoves(fs, batch)
-    return follow(fs, await apply(fs, batch), pathsChanged)
+    const { batch, orphans } = await withCompanions(fs, changes)
+    // Told first: a build of a scene on its way out must stop, or it would write its old folder.
+    await Promise.all([...beforeMoves].map(listener => listener(batch)))
+    // One journal and one follow for all; the orphans first, so the builds land where they left.
+    await appendMoves(fs, [...orphans, ...batch])
+    const trashed = await apply(fs, orphans)
+    return follow(fs, [...trashed, ...(await apply(fs, batch))], pathsChanged)
   })
 }
 

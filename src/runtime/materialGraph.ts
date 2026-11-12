@@ -1,5 +1,6 @@
-import type { MaterialGraph, Texture } from 'trillion3d'
+import type { GraphData, MaterialGraph, Texture } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
+import { normalizePath } from '@/vfs/types'
 import { messageOf } from '@shared/guards'
 import {
   REROUTE,
@@ -150,14 +151,15 @@ export type BuiltGraph = {
 }
 
 /**
- * The engine graph of a resolved graph, on the textures loaded for it. A node or an output the
- * engine refuses is named, and the graph left out.
+ * The engine graph of a resolved graph, on the textures loaded for it; `null` makes it without
+ * any, as a saved graph holds none (`savedGraph`). A node or an output the engine refuses is
+ * named, and the graph left out.
  */
 export function buildGraph(
   engine: Engine,
   resolved: ResolvedGraph,
   domain: MaterialDomain,
-  textures: ReadonlyMap<string, Texture>,
+  textures: ReadonlyMap<string, Texture> | null,
 ): BuiltGraph {
   const graph = engine.material.graph(domain)
   const ranks: string[] = []
@@ -186,10 +188,11 @@ export function buildGraph(
       const rank = rankOf.get(pin.node)
       if (rank !== undefined) wired[input] = { node: rank, output: pin.output }
     }
-    const texture = node.texture
-      ? textures.get(textureKey(node.texture, node.colorSpace === 'linear'))
-      : undefined
-    if (TEXTURE_NODES.has(node.kind) && node.texture && !texture)
+    const texture =
+      textures && node.texture
+        ? textures.get(textureKey(node.texture, node.colorSpace === 'linear'))
+        : undefined
+    if (textures && TEXTURE_NODES.has(node.kind) && node.texture && !texture)
       return fail({ node: node.id, output: null, message: `${node.texture} could not be read` })
     try {
       // The engine's own kinds: `resolveGraph` took the editor's switches away.
@@ -216,4 +219,43 @@ export function buildGraph(
   }
   for (const [name, value] of values) graph.set(name, value)
   return { graph, faults, ranks, shape: graph.signature(), values }
+}
+
+/** A graph as a compile job names it (`materials.<name>.graph`): its saved form and the image each
+ *  texture node reads, by the node's rank. */
+export type SavedGraph = {
+  graph: GraphData
+  textures: Record<
+    number,
+    { image: string; colorSpace: 'srgb' | 'linear'; wrapS: 'repeat'; wrapT: 'repeat' }
+  >
+}
+
+/**
+ * The graph of `resolved` as a compile job takes it, the HLOD baking it (the engine's
+ * `materials.<name>.graph`): its saved form, which holds no texture, and the image of each texture
+ * node by rank. A node or an output the engine refuses gives the faults instead.
+ */
+export function savedGraph(
+  engine: Engine,
+  resolved: ResolvedGraph,
+  domain: MaterialDomain,
+): SavedGraph | { faults: GraphFault[] } {
+  const built = buildGraph(engine, resolved, domain, null)
+  if (!built.graph) return { faults: built.faults }
+  const textures: SavedGraph['textures'] = {}
+  const byId = new Map(resolved.nodes.map(node => [node.id, node]))
+  built.ranks.forEach((id, rank) => {
+    const node = byId.get(id)
+    if (node?.texture && TEXTURE_NODES.has(node.kind))
+      textures[rank] = {
+        // As the job's file map keys the project's files.
+        image: normalizePath(node.texture),
+        colorSpace: node.colorSpace === 'linear' ? 'linear' : 'srgb',
+        // As the editor loads every graph texture (`textureOf`): a tiled one must not clamp.
+        wrapS: 'repeat',
+        wrapT: 'repeat',
+      }
+  })
+  return { graph: built.graph.toJSON(), textures }
 }

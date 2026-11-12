@@ -220,7 +220,7 @@ export const FILE_WRITE_ACTIONS: ActionDef[] = [
     name: 'files.move',
     title: 'actions.files.move',
     description:
-      "Renames or moves a file or folder. to is the new path; when to is an existing folder, the entry moves into it keeping its name. from may also list several paths (as AI Desktop Studio's files.move takes paths): they move together into the folder to, in one batch — a folder and a file inside it move as the folder, an entry already in to stays, and one that cannot move is listed in failed while the others move. Refused when the destination exists; a name differing only in case is the same file renamed, never a duplicate (as on macOS and Windows), and one that differs from another entry only in case is taken. Every document naming a moved path follows it: scenes (model sources, script components, material textures), interfaces, control maps, animation graphs, a model's .compile.json (its source), the project manifest (its start scene) and the quoted paths of .ts scripts; followed lists the documents rewritten. An open document follows its file, its tab, unsaved edits and undo history with it, and the paths it stores follow too, in one undo step. A folder that serves a role (Scenes, Scripts, Images…) keeps serving it under its new name or place: its role marker moves with it. Each file is copied, read back and compared before its original goes, and the move is written down first, so one cut short is finished when the project next opens.",
+      "Renames or moves a file or folder. to is the new path; when to is an existing folder, the entry moves into it keeping its name. from may also list several paths (as AI Desktop Studio's files.move takes paths): they move together into the folder to, in one batch — a folder and a file inside it move as the folder, an entry already in to stays, and one that cannot move is listed in failed while the others move. A scene takes its HLOD build with it (Main_HLOD beside Main.scene.json), a build already standing at the destination being an orphan that goes to the trash; a build still running for it is cancelled. Refused when the destination exists; a name differing only in case is the same file renamed, never a duplicate (as on macOS and Windows), and one that differs from another entry only in case is taken. Every document naming a moved path follows it: scenes (model sources, script components, material textures), interfaces, control maps, animation graphs, a model's .compile.json (its source), the project manifest (its start scene) and the quoted paths of .ts scripts; followed lists the documents rewritten. An open document follows its file, its tab, unsaved edits and undo history with it, and the paths it stores follow too, in one undo step. A folder that serves a role (Scenes, Scripts, Images…) keeps serving it under its new name or place: its role marker moves with it. Each file is copied, read back and compared before its original goes, and the move is written down first, so one cut short is finished when the project next opens.",
     input: z.object({
       from: z
         .union([z.string().min(1), Paths])
@@ -289,7 +289,7 @@ export const FILE_WRITE_ACTIONS: ActionDef[] = [
     name: 'files.copy',
     title: 'actions.files.copy',
     description:
-      'Copies a file or a folder with everything in it — a PNG with the layers file kept beside it (Wall.ora), under the copy’s name. to is the new path; when to is an existing folder, the copy goes into it under a name free for the file and its layers file ("brick 2.png" if needed). Refused when to is an existing file, or when a layers file already stands where the copy’s would land. Returns the path of the copy.',
+      'Copies a file or a folder with everything in it — a PNG with the layers file kept beside it (Wall.ora), under the copy’s name. to is the new path; when to is an existing folder, the copy goes into it under a name free for the file and its layers file ("brick 2.png" if needed). A scene’s HLOD build is not copied: the copy builds its own at its first save. Refused when to is an existing file, or when a layers file already stands where the copy’s would land. Returns the path of the copy.',
     input: z.object({ from: z.string().min(1), to: z.string() }),
     risk: 'files',
     unavailable: noProject,
@@ -301,7 +301,7 @@ export const FILE_WRITE_ACTIONS: ActionDef[] = [
       const into = !clean || (await fs.stat(clean))?.kind === 'folder'
       // A layered picture keeps its layers: its `.ora` comes along under the copy's name — found
       // once, for every name tried — and nothing is copied when a file stands where either lands.
-      const going = goingWith(fs, source)
+      const going = goingWith(fs, source, 'copy')
       const target = into
         ? await freePath(takenFor(fs, going), editablePath(joinPath(clean, basename(source))))
         : editablePath(clean)
@@ -315,7 +315,7 @@ export const FILE_WRITE_ACTIONS: ActionDef[] = [
     name: 'files.delete',
     title: 'actions.files.delete',
     description:
-      'Deletes files or folders by moving them to .trash/<date>/<their path>: nothing is erased (files.restore brings them back, files.emptyTrash erases for good). A compiled model takes with it the source file only it was compiled from. Refused for .project.json, the open scene and the start scene. A tab open on a deleted file stays open with what it holds, as in AI Desktop Studio: saving it writes the file back where it was. What names a deleted file keeps its path, so a restore makes it whole again. A role folder thrown away is laid down again, empty, by the next file written for that role. Returns where each went, and failed for any that could not go.',
+      'Deletes files or folders by moving them to .trash/<date>/<their path>: nothing is erased (files.restore brings them back, files.emptyTrash erases for good). A compiled model takes with it the source file only it was compiled from. Refused for .project.json, the open scene and the start scene. A tab open on a deleted file stays open with what it holds, as in AI Desktop Studio: saving it writes the file back where it was. What names a deleted file keeps its path, so a restore makes it whole again. A scene takes its HLOD build (Main_HLOD) with it, and a build running for it is cancelled. A role folder thrown away is laid down again, empty, by the next file written for that role. Returns where each went, and failed for any that could not go.',
     input: z.object({ paths: Paths }),
     risk: 'destructive',
     unavailable: noProject,
@@ -337,7 +337,7 @@ export const FILE_WRITE_ACTIONS: ActionDef[] = [
     name: 'files.restore',
     title: 'actions.files.restore',
     description:
-      'Puts entries of the trash (paths under .trash/<date>/, see files.list with includeTrash) back where they were deleted from, under a free name when that place is taken again. Returns where each went, and failed for any that could not.',
+      'Puts entries of the trash (paths under .trash/<date>/, see files.list with includeTrash) back where they were deleted from, under a free name when that place is taken again. A scene brings its HLOD build back with it. Returns where each went, and failed for any that could not.',
     input: z.object({ paths: Paths }),
     risk: 'files',
     unavailable: noProject,

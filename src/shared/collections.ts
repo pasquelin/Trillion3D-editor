@@ -46,6 +46,11 @@ export function sameMembers<T>(one: ReadonlySet<T>, other: ReadonlySet<T>): bool
   return one.size === other.size && [...one].every(member => other.has(member))
 }
 
+/** The members of exactly one of the two sets: what changed from one to the other. */
+export function changedMembers<T>(one: ReadonlySet<T>, other: ReadonlySet<T>): T[] {
+  return [...one, ...other].filter(member => one.has(member) !== other.has(member))
+}
+
 /**
  * The list with its `at`-th item replaced, or without it when the row answers `null` — the one
  * move every « change or remove this row » handler of an expert editor makes.

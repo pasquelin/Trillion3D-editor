@@ -19,6 +19,7 @@ import {
   loadingRangeOf,
   missingPresets,
   OFFERED_PRESETS,
+  ruleGrids,
   visibleChoices,
   visibleOf,
   withGridsLeft,
@@ -160,5 +161,17 @@ describe('the loading distances', () => {
     expect(withGridsLeft(made, ['Far'], [])).toEqual({})
     expect(withGridsLeft(made, ['Far'], ['far'])).toBe(made)
     expect(withGridsLeft(edited, ['Far'], [])).toBe(edited)
+  })
+
+  it("count the grids a node's own extras name among the grids objects load on", () => {
+    const options: Options = {
+      objectSettings: { runtimeGrid: 'A', objects: [{ runtimeGrid: 'B' }] },
+    }
+    expect(ruleGrids(options)).toEqual(['A', 'B'])
+    expect(ruleGrids(options, [{ runtimeGrid: 'C' }, null, { spatiallyLoaded: false }])).toEqual([
+      'A',
+      'B',
+      'C',
+    ])
   })
 })

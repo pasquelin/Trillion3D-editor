@@ -1,4 +1,3 @@
-import type { Geometry } from 'trillion3d'
 import { z } from 'zod'
 import { markOf } from '@/core/history'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
@@ -9,7 +8,7 @@ import { i18n } from '@/i18n/i18n'
 import { TEXTURE_SLOTS, type Level } from '@/model/level'
 import { modelImageOf } from '@/model/modelImage'
 import { meshGeometry } from '@/runtime/build'
-import { heldGeometry, type GeometryBlock } from '@/runtime/geometryBlocks'
+import { blockOf, heldGeometry, type GeometryBlock } from '@/runtime/geometryBlocks'
 import { writeModelScene, type ModelSceneParts, type PictureBytes } from '@/runtime/gltfSceneWrite'
 import {
   editedPieceFile,
@@ -26,31 +25,6 @@ import { modelScenes, sourceNodeOf, writtenNodes } from './modelScene'
 import { noProject } from '@/stores/project'
 import { projectFileBytes } from '@/vfs/projectUrls'
 import { basename } from '@/vfs/types'
-
-/** An engine geometry's numbers, as a block the writer lays into the file. */
-function blockOf(geometry: Geometry): GeometryBlock {
-  const read = (name: string): Float32Array | null => {
-    const attribute = geometry.attributes[name]
-    if (!attribute) return null
-    const values = new Float32Array(attribute.count * attribute.itemSize)
-    for (let at = 0; at < attribute.count; at++)
-      for (let part = 0; part < attribute.itemSize; part++)
-        values[at * attribute.itemSize + part] = attribute.getComponent(at, part)
-    return values
-  }
-  const index = geometry.index
-  return {
-    positions: read('position') ?? new Float32Array(),
-    normals: read('normal'),
-    uvs: read('uv'),
-    indices: index
-      ? Uint32Array.from({ length: index.count }, (_, at) => index.getComponent(at, 0))
-      : null,
-    // A shape made in the editor: no bone bends it.
-    joints: null,
-    weights: null,
-  }
-}
 
 /**
  * What the writer needs beside the document: each mesh's geometry — its block, or a shape added

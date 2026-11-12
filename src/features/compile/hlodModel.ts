@@ -1,5 +1,5 @@
 import { MERGED_LAYER } from '@/model/hlodLayer'
-import type { JsonValue } from '@/model/level'
+import { JsonValue } from '@/model/level'
 import { withField, withoutKey } from '@shared/collections'
 import { isPlainRecord } from '@shared/guards'
 import { sameValues } from '@/helpers/objects'
@@ -19,6 +19,7 @@ export type Options = Record<string, JsonValue>
 export const NO_OPTIONS: Options = {}
 type JsonRecord = { [key: string]: JsonValue }
 
+/** `isPlainRecord`, narrowed to what a JSON value holds: the options' members are read by it. */
 export const isRecord = (value: JsonValue | undefined): value is JsonRecord => isPlainRecord(value)
 
 const records = (value: JsonValue | undefined): JsonRecord[] =>
@@ -539,18 +540,32 @@ function distanceOf(value: JsonValue | undefined): DrawDistance | false | null {
   }
 }
 
+/**
+ * The compiler's name of each setting a rule or a node's `extras` holds, the HLOD layer apart: the
+ * one list `settingsOfRule` reads and a world actor's settings are written from.
+ */
+const RULE_FIELD = {
+  includeInHlod: 'hlodInclude',
+  keepAsInstance: 'hlodInstance',
+  spatiallyLoaded: 'spatiallyLoaded',
+  runtimeGrid: 'runtimeGrid',
+  drawDistance: 'drawDistance',
+  farField: 'farField',
+}
+export const OBJECT_SETTING_FIELDS: readonly string[] = Object.values(RULE_FIELD)
+
 /** A rule's settings; `layer` when another rule names it, as a compiled model's `hlod.assign`. */
 export const settingsOfRule = (
   rule: JsonRecord | undefined,
   layer = text(rule?.hlodLayer),
 ): ObjectSettings => ({
   hlodLayer: layer,
-  includeInHlod: flag(rule?.hlodInclude),
-  keepAsInstance: flag(rule?.hlodInstance),
-  spatiallyLoaded: flag(rule?.spatiallyLoaded),
-  runtimeGrid: text(rule?.runtimeGrid),
-  drawDistance: distanceOf(rule?.drawDistance),
-  farField: flag(rule?.farField),
+  includeInHlod: flag(rule?.[RULE_FIELD.includeInHlod]),
+  keepAsInstance: flag(rule?.[RULE_FIELD.keepAsInstance]),
+  spatiallyLoaded: flag(rule?.[RULE_FIELD.spatiallyLoaded]),
+  runtimeGrid: text(rule?.[RULE_FIELD.runtimeGrid]),
+  drawDistance: distanceOf(rule?.[RULE_FIELD.drawDistance]),
+  farField: flag(rule?.[RULE_FIELD.farField]),
 })
 
 export const objectSettingsOf = (options: Options, key: ObjectKey): ObjectSettings =>
@@ -699,6 +714,25 @@ function anyOf(
 /** No setting named: what an object with no rule sets for itself. */
 export const NO_SETTINGS: ObjectSettings = settingsOfRule(undefined)
 
+/**
+ * What a node's own glTF `extras` set, under the compiler's names: the third source of each
+ * setting, after the rules and the setting for every object. Its HLOD mark (`hlod`) is no setting
+ * of this kind — it wins over the rules, assigning the layer — and is left to `hlod.assign`; an
+ * object whose listing gives no `extras` sets nothing here.
+ */
+function extrasSettingsOf(extras: unknown): ObjectSettings {
+  // Most nodes name none: asked of every object at each step of a drag.
+  if (!isPlainRecord(extras) || !OBJECT_SETTING_FIELDS.some(field => field in extras))
+    return NO_SETTINGS
+  // Each setting read as JSON apart: the listing hands `extras` as the source wrote them.
+  const named: JsonRecord = {}
+  for (const field of OBJECT_SETTING_FIELDS) {
+    const read = JsonValue.safeParse(extras[field])
+    if (read.success) named[field] = read.data
+  }
+  return settingsOfRule(named, null)
+}
+
 /** Each setting from `own` where it names one, else from `under`: the compiler's precedence. */
 const settingsOver = (own: ObjectSettings, under: ObjectSettings): ObjectSettings => ({
   hlodLayer: own.hlodLayer ?? under.hlodLayer,
@@ -709,6 +743,25 @@ const settingsOver = (own: ObjectSettings, under: ObjectSettings): ObjectSetting
   drawDistance: own.drawDistance ?? under.drawDistance,
   farField: own.farField ?? under.farField,
 })
+
+/**
+ * The job's `materials` setting from its layers, later over earlier, entry by entry: the settings
+ * the project's defaults give a material stay beside those the scene gives it, and its graph.
+ */
+export function mergedMaterials(
+  ...layers: readonly (JsonValue | undefined)[]
+): Record<string, JsonValue> | undefined {
+  let merged: Record<string, JsonValue> | undefined
+  for (const layer of layers) {
+    if (!isRecord(layer)) continue
+    merged ??= {}
+    for (const [name, entry] of Object.entries(layer)) {
+      const was = merged[name]
+      merged[name] = isRecord(was) && isRecord(entry) ? { ...was, ...entry } : entry
+    }
+  }
+  return merged
+}
 
 /** What `objectSettings` sets for every object, under each object's rules. */
 export const everyObjectOf = (options: Options): ObjectSettings =>
@@ -731,8 +784,8 @@ const namedFields = (settings: ObjectSettings) =>
  * `objectSettings` read once, as the compiler resolves it for each object (`objects.rs`): each
  * setting from the first rule naming the object, in order — its own rule, which the editor writes
  * first —, then the one for every object. Each rule's match is compiled once: a model of thousands
- * of objects is counted at each step of a drag. The settings a node writes in its own `extras`,
- * read after, are not read here.
+ * of objects is counted at each step of a drag. The settings a node writes in its own `extras`
+ * come after, as the third source (`extrasSettingsOf`), for an object whose listing gives them.
  */
 export function objectRulesOf(objectSettings: JsonValue | undefined) {
   const settings = isRecord(objectSettings) ? objectSettings : undefined
@@ -781,7 +834,12 @@ export function objectRulesOf(objectSettings: JsonValue | undefined) {
         if (at !== ownAt) for (const field of rule.fields) settled.add(field)
       }
     })
-    return { settings: settingsOver(taken, every), over, unsure }
+    // The node's own extras come last: they set what no rule and no scene setting did.
+    return {
+      settings: settingsOver(settingsOver(taken, every), extrasSettingsOf(object.extras)),
+      over,
+      unsure,
+    }
   }
 
   return {

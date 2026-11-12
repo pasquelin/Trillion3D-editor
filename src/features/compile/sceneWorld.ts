@@ -6,6 +6,7 @@ import {
   partitionRefusal,
   sceneLayerOf,
   type PartitionRefusal,
+  type PlacedActor,
 } from '@/features/level/partitionRule'
 import { actorsById } from '@/model/hierarchy'
 import { modelFolderOfManifest } from '@/model/compiledModel'
@@ -14,16 +15,35 @@ import type { Actor, ActorOf, JsonValue, Level, Transform } from '@/model/level'
 import { composedTransform, quatOf } from '@/model/transforms'
 import type { FileSystem } from '@/vfs/types'
 import { withoutKey } from '@shared/collections'
-import { ENGINE_CHAIN, isRecord, type HlodLayer, type Options } from './hlodModel'
+import {
+  ENGINE_CHAIN,
+  isRecord,
+  OBJECT_SETTING_FIELDS,
+  type HlodLayer,
+  type Options,
+} from './hlodModel'
 import { listedOnce, modelSourceIn } from './modelSource'
+import {
+  meshDrawsNothing,
+  meshKeyOf,
+  meshPoseOf,
+  meshSourceOf,
+  onceParts,
+  stampKeyOf,
+  stampsFor,
+  type MeshStamp,
+  type MeshWorldParts,
+} from './meshIdentity'
+import type { MeshFiles, MeshToWrite } from './meshWorld'
 import { worldFileOf, type WorldActorEntry } from './worldFile'
 
 /**
  * A scene as the world its HLOD is built from (`docs/compiler/input-formats.md` « World files »):
  * each model actor placed by its source, under its own id, at its place in the world, with its
  * rule; the scene's grids and HLOD chain as the job's options, its layer files turned into the
- * compiler's layers, each named by its path. A model's own `.compile.json` is not read: the world
- * names everything.
+ * compiler's layers, each named by its path. A hand-placed mesh actor goes in as a glTF the editor
+ * writes (`meshWorld.ts`), its material graph named in the job's `materials`. A model's own
+ * `.compile.json` is not read: the world names everything.
  */
 
 /** Why an actor that could stream is not in the world: the compiler's reasons, or the editor's. */
@@ -36,37 +56,35 @@ export type SceneWorld = {
   actors: string[]
   leftOut: { id: string; reason: LeftOutReason }[]
   options: Options
+  /**
+   * Writes the meshes' glTFs and names their graphs: what the job is handed besides the project's
+   * files, with `materials` for its options. Called once the build will run, so a world that has
+   * not changed writes nothing.
+   */
+  meshes: () => Promise<MeshFiles>
 }
-
-/** What an actor's rule says of it, under the names a world actor's `settings` take; the layer
- *  apart, as `hlod`. */
-const RULE_SETTINGS = [
-  'hlodInclude',
-  'hlodInstance',
-  'spatiallyLoaded',
-  'runtimeGrid',
-  'drawDistance',
-  'farField',
-]
 
 /** A world actor's settings from its rule: what it names, none when it names nothing. */
 export function worldSettingsOf(rule: Options | undefined): Record<string, JsonValue> | undefined {
   const settings: Record<string, JsonValue> = {}
   if (typeof rule?.hlodLayer === 'string') settings.hlod = rule.hlodLayer
-  for (const field of RULE_SETTINGS) {
+  for (const field of OBJECT_SETTING_FIELDS) {
     const value = rule?.[field]
     if (value !== undefined && value !== null) settings[field] = value
   }
   return Object.keys(settings).length ? settings : undefined
 }
 
-/** Why `actor` stays out of the world, or null when it goes in by `source`. */
-function leftOutOf(actor: Actor, source: string | null): LeftOutReason | null {
+/**
+ * Why `actor` stays out of the world whatever its source, or null: what the game drives, a hidden
+ * actor, a mesh the glTF cannot hold — one bound to bones is the game's to bend — or that draws
+ * nothing. A built world is stale for an actor that has come to have one.
+ */
+export function leftOutReason(actor: PlacedActor): LeftOutReason | null {
   const refused = partitionRefusal(actor)
   if (refused) return refused
   if (!actor.visible) return 'hidden'
-  if (actor.kind !== 'model') return 'mesh'
-  return source ? null : 'unsourced'
+  return actor.kind === 'mesh' && (actor.skin || meshDrawsNothing(actor)) ? 'mesh' : null
 }
 
 /**
@@ -107,7 +125,7 @@ async function worldOptionsOf(level: Level, actorLayers: readonly string[]): Pro
 }
 
 /** Where `actor` stands in the world: its pose folded through every parent above it. */
-function worldPlaceOf(actor: Actor, byId: ReadonlyMap<string, Actor>): Transform {
+export function worldPlaceOf(actor: Actor, byId: ReadonlyMap<string, Actor>): Transform {
   const chain: Actor[] = []
   for (
     let at: Actor | undefined = actor;
@@ -131,12 +149,10 @@ function worldPlaceOf(actor: Actor, byId: ReadonlyMap<string, Actor>): Transform
  * What the world says of the model actor `actor` but its source: its place in the world, and its
  * rule. A build writes it with the source; the edit view compares it with the built one.
  */
-export function sceneWorldEntryOf(
-  level: Level,
-  actor: ActorOf<'model'>,
-  byId: ReadonlyMap<string, Actor> = actorsById(level),
+export function worldEntryAt(
+  actor: PlacedActor,
+  place: Transform,
 ): Omit<WorldActorEntry, 'source'> {
-  const place = worldPlaceOf(actor, byId)
   const settings = worldSettingsOf(actor.partition)
   return {
     id: actor.id,
@@ -147,25 +163,57 @@ export function sceneWorldEntryOf(
   }
 }
 
-/** The open scene `level` as a world, its models' sources looked up in `fs`. */
-export async function sceneWorldOf(fs: FileSystem, level: Level): Promise<SceneWorld> {
+/**
+ * The open scene `level` as a world, its models' sources looked up in `fs`. Given `given`, its
+ * hand-placed mesh actors are placed in it too, each by a glTF `SceneWorld.meshes` writes; without,
+ * they are left out.
+ */
+export async function sceneWorldOf(
+  fs: FileSystem,
+  level: Level,
+  given?: MeshWorldParts,
+): Promise<SceneWorld> {
   const list = listedOnce(fs)
   const byId = actorsById(level)
   const entries: WorldActorEntry[] = []
   const leftOut: SceneWorld['leftOut'] = []
   const layers = new Set<string>()
-  for (const actor of level.actors) {
-    if (!entersPartition(actor)) continue
-    const source =
-      actor.kind === 'model' && actor.source
-        ? await modelSourceIn(fs, modelFolderOfManifest(actor.source), list)
-        : null
-    const reason = leftOutOf(actor, source)
-    if (reason || !source || actor.kind !== 'model') {
-      leftOut.push({ id: actor.id, reason: reason ?? 'unsourced' })
+  // Each material file and picture read once for the meshes sharing them; stamped before any
+  // glTF is made, so a world that has not changed makes none.
+  const parts = given ? onceParts(given) : null
+  const placedActors = level.actors.filter(entersPartition)
+  const reasons = new Map(placedActors.map(actor => [actor.id, leftOutReason(actor)]))
+  const meshes = placedActors.filter(
+    (actor): actor is ActorOf<'mesh'> =>
+      actor.kind === 'mesh' && parts !== null && reasons.get(actor.id) === null,
+  )
+  const { placed, stamps } = parts
+    ? await stampsFor(meshes, parts)
+    : { placed: new Map<string, boolean>(), stamps: new Map<string, MeshStamp>() }
+  const written = new Map<string, MeshToWrite>()
+  for (const actor of placedActors) {
+    const reason = reasons.get(actor.id) ?? null
+    if (reason !== null) {
+      leftOut.push({ id: actor.id, reason })
       continue
     }
-    const entry = { ...sceneWorldEntryOf(level, actor, byId), source }
+    const place = worldPlaceOf(actor, byId)
+    let source: string | null = null
+    if (actor.kind === 'model') {
+      if (actor.source) source = await modelSourceIn(fs, modelFolderOfManifest(actor.source), list)
+    } else {
+      // Actors drawing the same geometry in the same material share one glTF.
+      const stamp = stamps.get(stampKeyOf(actor))
+      if (stamp) {
+        source = meshSourceOf(meshKeyOf(actor), meshPoseOf(actor, place, placed), stamp.stamp)
+        if (!written.has(source)) written.set(source, { actor, place })
+      }
+    }
+    if (source === null) {
+      leftOut.push({ id: actor.id, reason: actor.kind === 'mesh' ? 'mesh' : 'unsourced' })
+      continue
+    }
+    const entry = { ...worldEntryAt(actor, place), source }
     if (typeof entry.settings?.hlod === 'string') layers.add(entry.settings.hlod)
     entries.push(entry)
   }
@@ -174,5 +222,7 @@ export async function sceneWorldOf(fs: FileSystem, level: Level): Promise<SceneW
     actors: entries.map(entry => entry.id),
     leftOut,
     options: await worldOptionsOf(level, [...layers]),
+    // The glTF writer is loaded when a build asks for the files, never to compare a scene.
+    meshes: async () => (await import('./meshWorld')).meshFilesOf(written, parts),
   }
 }
