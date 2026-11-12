@@ -95,7 +95,7 @@ describe('what the scene is told', () => {
     expect(sky.skyLight.cubemap).toBe(cube)
   })
 
-  it('carries the intensity, and turns against the dome, in degrees', () => {
+  it('carries the intensity, and turns against the backdrop, in degrees', () => {
     const sky = panoramaSky(cube, { intensity: 2.5, rotationY: Math.PI / 2 })
     expect(sky.skyLight.intensity).toBe(2.5)
     expect(sky.skyLight.sourceCubemapAngle).toBeCloseTo(-90, 5)

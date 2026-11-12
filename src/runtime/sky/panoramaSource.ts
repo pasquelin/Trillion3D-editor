@@ -114,7 +114,7 @@ async function filmStill(path: string, bytes: Uint8Array): Promise<PanoramaImage
 /**
  * The still picture a sky's file holds: a film's first frame, a Radiance or OpenEXR file by what it
  * opens on, anything else as the browser decodes it. `maxWidth` is for a viewer, which has no use
- * for an 8K picture on a 2048-wide dome; an export asks for all of it. Each picture's reader
+ * for an 8K picture on a 2048-wide backdrop; an export asks for all of it. Each picture's reader
  * reduces as it decodes, so an 8K picture of range is never held whole for a viewer. A film's
  * still is only asked by the export, at its full size: a viewer plays the film (`openPanorama`).
  */
@@ -132,7 +132,7 @@ export async function openPicture(
 /**
  * A float picture being painted, hung as it stands: its light straight from the image editor, no
  * file written and read between — at most 2048 wide, as every picture the editor paints, no wider
- * than any dome — and opaque, as a sky reads a file. Its pixels are the sky's from then on.
+ * than any backdrop — and opaque, as a sky reads a file. Its pixels are the sky's from then on.
  */
 export function paintedPanorama(light: FloatImage): PanoramaPicture {
   for (let at = 3; at < light.pixels.length; at += 4) light.pixels[at] = 1

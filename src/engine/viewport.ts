@@ -154,12 +154,8 @@ export function createViewport(
     watch: events.watchSky,
     painted: events.paintedSkies,
   })
-  /** What a ray through the level passes by, `extra` with it: the editor's bodies, what hangs. */
-  const passedBy = (...extra: Object3D[]): Object3D[] => [
-    ...extra,
-    ...markersIn(root),
-    ...levelSky.surfaces(),
-  ]
+  /** What a ray through the level passes by, `extra` with it: the editor's bodies. */
+  const passedBy = (...extra: Object3D[]): Object3D[] => [...extra, ...markersIn(root)]
   const display = createDisplay(engine, world, root)
   /** The debug view asked; the wireframe display draws over it while it is on. */
   let diagnosticAsked = 'beauty'

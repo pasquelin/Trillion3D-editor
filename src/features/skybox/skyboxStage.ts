@@ -1,3 +1,4 @@
+import type { Texture } from 'trillion3d'
 import { messageOf } from '@shared/guards'
 import { directionFromAngles, type SphericalAngles } from '@shared/domain/angles'
 import { NEUTRAL_ADJUSTMENTS, type AdjustmentStack } from '@shared/domain/adjustments'
@@ -17,6 +18,7 @@ import {
   type PanoramaProblem,
 } from '@/runtime/sky/hungPanorama'
 import { faceTables, type PanoramaImage } from '@/runtime/sky/panorama'
+import { withBackdrop } from '@/runtime/sky/skyBackdrop'
 import { panoramaSky, type SkyCube } from '@/runtime/sky/skyLight'
 import { createSkySun } from '@/runtime/sky/skySun'
 import { createSkyboxPointer } from './skyboxPointer'
@@ -49,8 +51,6 @@ type SkyboxStage = {
 const EYE_HEIGHT = 1.6
 /** How far in front the probes float: clear of the camera, close enough to read. */
 const PROBE_DISTANCE = 5
-/** Metres, as the engine's video panorama: past the forty-metre ground, inside the far plane. */
-const DOME_RADIUS = 100
 /** ADS's cap on a graded sky: its viewport works no finer than this. */
 const WORKING_WIDTH = 2048
 /** A cell of a flat view is worth no more than a quarter of the working width. */
@@ -109,15 +109,14 @@ export function createSkyboxStage(
     onProblem: report,
   })
   const panorama = createHungPanorama(engine, {
-    radius: DOME_RADIUS,
     maxWidth: WORKING_WIDTH,
     read: options.readFile,
     watch: options.watch,
     painted: options.painted,
-    // A film behind a hidden dome has nothing to draw there; a flat view draws it itself, its faces
-    // only as often as they are laid out again.
+    // A film behind a hidden backdrop has nothing to draw there; a flat view draws it itself, its
+    // faces only as often as they are laid out again.
     onFrame: () => {
-      if (dome.mesh.visible) world.invalidate()
+      if (backdrop.part()?.visible) world.invalidate()
       if (view === 'equirect' || (view !== 'immersive' && filmAtlasDue(performance.now())))
         queueFlat()
     },
@@ -126,15 +125,14 @@ export function createSkyboxStage(
       options.onSourceProblem(null)
     },
     onLight: () => writeSky(),
+    onBackdrop: () => writeSky(),
     // The document names a file that cannot be shown: the previous sky came down first.
     onProblem: (_path, problem, message) => {
       options.onProblem(message)
       options.onSourceProblem(problem)
     },
   })
-  const { dome } = panorama
-  dome.follow(0, EYE_HEIGHT, 0)
-  world.scene.add(dome.mesh)
+  const { backdrop } = panorama
 
   let look: SphericalAngles = { elevation: 0, azimuth: 0 }
   let sun: SphericalAngles = { elevation: DEFAULT_SUN.elevation, azimuth: DEFAULT_SUN.azimuth }
@@ -155,19 +153,18 @@ export function createSkyboxStage(
   }
 
   /** What `scene.sky` was last given: it rebuilds the module, so it is written on a change only. */
-  let written: { cube: SkyCube | null; intensity: number; rotationY: number } | null = null
+  let written: { cube: SkyCube | null; map: Texture | null; key: string } | null = null
 
   const writeSky = () => {
     const cube = panorama.cube()
     const { rotationY } = stack
-    // The cube by identity: a million numbers say nothing a key could hold.
-    if (
-      written?.cube === cube &&
-      (!cube || (written.intensity === intensity && written.rotationY === rotationY))
-    )
-      return
-    written = { cube, intensity, rotationY }
-    world.scene.sky = cube ? panoramaSky(cube, { intensity, rotationY }) : false
+    const part = backdrop.part()
+    // The cube and the picture by identity: a million numbers say nothing a key could hold.
+    const key = JSON.stringify([cube && { intensity, rotationY }, part && { ...part, map: null }])
+    const map = part?.map ?? null
+    if (written?.cube === cube && written.map === map && written.key === key) return
+    written = { cube, map, key }
+    world.scene.sky = withBackdrop(cube ? panoramaSky(cube, { intensity, rotationY }) : false, part)
     world.invalidate()
   }
 
@@ -182,7 +179,7 @@ export function createSkyboxStage(
     syncProbes()
     // Off behind a flat view on purpose: the immersive sky in the bars of the letterbox would read
     // as part of what is being judged.
-    dome.setVisible(immersive && backgroundWanted)
+    backdrop.setVisible(immersive && backgroundWanted)
     flat.style.display = immersive ? 'none' : ''
     if (!immersive) queueFlat()
     world.invalidate()
@@ -257,7 +254,7 @@ export function createSkyboxStage(
     const box = fitted(frameWidth, frameHeight, LAYOUT_ASPECT[view])
 
     if (view === 'equirect') {
-      const drawable = dome.drawable()
+      const drawable = backdrop.drawable()
       if (!drawable) return
       const sourceWidth =
         drawable instanceof HTMLVideoElement ? drawable.videoWidth : drawable.width
@@ -283,13 +280,13 @@ export function createSkyboxStage(
     const wanted = Math.ceil(box.width / columns / CELL_STEP) * CELL_STEP
     const cell = Math.max(CELL_STEP, Math.min(CELL_LIMIT, wanted))
     const key = `${view}:${cell}:${turnOf(stack)}`
-    const version = dome.version()
+    const version = backdrop.version()
     const now = performance.now()
     // A new frame of a film waits its turn; anything else is laid out at once.
     const due =
       version !== atlasVersion && (panorama.source()?.kind !== 'video' || filmAtlasDue(now))
     if (key !== atlasKey || due) {
-      const shown = dome.shown()
+      const shown = backdrop.shown()
       if (!shown) return
       paintAtlas(view, cell, shown)
       atlasKey = key
@@ -343,7 +340,7 @@ export function createSkyboxStage(
       if (environmentMoved) {
         intensity = content.environment.intensity
         backgroundWanted = content.environment.showBackground
-        dome.setIntensity(intensity)
+        backdrop.setIntensity(intensity)
       }
 
       const graded = previous?.adjustments !== content.adjustments

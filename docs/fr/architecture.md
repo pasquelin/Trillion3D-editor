@@ -479,9 +479,9 @@ demi-flottant lu bit pour bit : une image ouverte puis enregistrée garde chaque
 touché.
 
 Une image en flottants n'est montrée vivante que dans un ciel qui la pend (`livePublisher.ts`) : le
-dôme d'un niveau et l'onglet d'un ciel tiennent les chemins qu'ils pendent (`PAINTED_SKIES.hang`,
+fond d'un niveau et l'onglet d'un ciel tiennent les chemins qu'ils pendent (`PAINTED_SKIES.hang`,
 `stores/livePictures.ts`), et une image que nul ne pend ne coûte aucune lecture. Pendue, sa lumière
-est lue à chaque étape, à sa taille (2048 × 1024 au plus : rien à réduire pour le dôme,
+est lue à chaque étape, à sa taille (2048 × 1024 au plus : rien à réduire pour le fond,
 `lightPicture`), et remise telle quelle au ciel (`showLiveLight`, `paintedPanorama`), sans fichier
 écrit puis relu entre les deux. Le moteur garde la dernière
 lecture tant que rien de dessiné ne change : une étape qui ne dessine rien (un nom, un verrou, un

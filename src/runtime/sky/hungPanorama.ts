@@ -12,7 +12,7 @@ import {
   videoFramePixels,
   type PanoramaSource,
 } from './panoramaSource'
-import { createSkyDome } from './skyDome'
+import { createSkyBackdrop } from './skyBackdrop'
 import { panoramaCube, PICTURE_CUBE_SIZE, type SkyCube } from './skyLight'
 
 /** What the light is computed from: a cube of 256 reads no finer than this, and it is quick. */
@@ -27,12 +27,12 @@ const LIGHT_QUIET_MS = 120
 export type HungPanorama = ReturnType<typeof createHungPanorama>
 
 /**
- * What a dome reads the editor's painted float pictures through: a picture's light as painted, or
- * nothing (its file then); and each path it hangs, held until the release it answers.
+ * What a backdrop reads the editor's painted float pictures through: a picture's light as
+ * painted, or nothing (its file then); and each path it hangs, held until the release it answers.
  */
 export type PaintedSkies = {
   lightOf: (path: string) => FloatImage | undefined
-  /** `path` hung by a dome, until the release it answers. */
+  /** `path` hung by a backdrop, until the release it answers. */
   hang: (path: string) => () => void
 }
 
@@ -40,20 +40,21 @@ export type PaintedSkies = {
 export type PanoramaProblem = 'missing' | 'unreadable'
 
 /**
- * A file hung on a dome and the cube it lights with, as the sky's viewer and a level both hang one:
- * the file opened and let go, read again when it is written or taken away, a late read landing
- * nowhere, the light following the grade once the hand settles and a film about once a second.
+ * A file hung as the sky's backdrop and the cube it lights with, as the sky's viewer and a level
+ * both hang one: the file opened and let go, read again when it is written or taken away, a late
+ * read landing nowhere, the light following the grade once the hand settles and a film about once
+ * a second.
  */
 export function createHungPanorama(
   engine: Engine,
   options: {
-    /** Metres. */
-    radius: number
     /** What a picture is reduced to before it is graded and shown. */
     maxWidth: number
     read: (path: string) => Promise<Uint8Array>
     /** A video presented a frame: the world has one more to draw. */
     onFrame: () => void
+    /** The backdrop part moved: `backdrop.part()` is written into `scene.sky` again. */
+    onBackdrop: () => void
     /** A source landed, or went. */
     onHung: () => void
     /** The cube moved, or the quiet after a grade ended and its angle may have. */
@@ -67,7 +68,7 @@ export function createHungPanorama(
     watch?: (listen: (path: string) => void) => () => void
     /**
      * The picture regraded once the hand settles, with the light, rather than at each step; it
-     * turns at once. For a level's dome, twice as wide as the sky's tab whose sliders move it.
+     * turns at once. For a level's backdrop, twice as wide as the sky's tab whose sliders move it.
      */
     settleGrade?: boolean
     /**
@@ -78,17 +79,17 @@ export function createHungPanorama(
     painted?: PaintedSkies
   },
 ) {
-  const dome = createSkyDome(engine, {
-    radius: options.radius,
+  const backdrop = createSkyBackdrop(engine, {
     onFrame: () => {
       options.onFrame()
       followFilm()
     },
+    onChange: () => options.onBackdrop(),
     settleGrade: options.settleGrade,
   })
 
   let path: string | null = null
-  /** The painted picture this dome holds hung, and how to let it go. */
+  /** The painted picture this backdrop holds hung, and how to let it go. */
   let held: { path: string; letGo: () => void } | null = null
   let source: PanoramaSource | null = null
   /** Bumped by every request for a source, and by `dispose`: an older read lands nowhere. */
@@ -96,7 +97,7 @@ export function createHungPanorama(
   let landing: Promise<void> = Promise.resolve()
 
   let stack: AdjustmentStack = NEUTRAL_ADJUSTMENTS
-  /** The grade the dome shows: behind `stack` while a settling grade waits for the quiet. */
+  /** The grade the backdrop shows: behind `stack` while a settling grade waits for the quiet. */
   let shownStack: AdjustmentStack = NEUTRAL_ADJUSTMENTS
   /** The picture reduced for the light, once a source; its cube, once a grade. */
   let lightImage: LinearPanorama | null = null
@@ -113,7 +114,7 @@ export function createHungPanorama(
 
   const showGrade = (next: AdjustmentStack) => {
     shownStack = next
-    dome.setAdjustments(next)
+    backdrop.setAdjustments(next)
   }
 
   /**
@@ -159,7 +160,7 @@ export function createHungPanorama(
     awaited = false
     // What lands is painted once, under the grade asked for, not the one the last picture wore.
     shownStack = stack
-    dome.hang(next, stack)
+    backdrop.hang(next, stack)
     previous?.release()
     cube = null
     filmReadAt = 0
@@ -217,7 +218,7 @@ export function createHungPanorama(
   })
 
   return {
-    dome,
+    backdrop,
     /** Hangs the file at `wanted`, or nothing; `false` when it is what already hangs. */
     load(wanted: string | null): boolean {
       if (wanted === path) return false
@@ -250,7 +251,7 @@ export function createHungPanorama(
       holdPainted(null)
       stopWatching?.()
       clearTimeout(quiet)
-      dome.dispose()
+      backdrop.dispose()
       source?.release()
       source = null
     },
