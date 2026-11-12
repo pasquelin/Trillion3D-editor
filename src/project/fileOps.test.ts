@@ -501,3 +501,64 @@ describe('a move cut short', () => {
     )
   })
 })
+
+describe('a scene’s HLOD build', () => {
+  const scenes = () =>
+    memoryFileSystem({
+      'Scenes/Main.scene.json': '{}',
+      'Scenes/Main_HLOD/world.t3dworld': 'built',
+      'Scenes/Main_HLOD/native/full/manifest.json': '{}',
+    })
+
+  it('moves with its scene, replacing an orphan build standing at the destination', async () => {
+    const fs = scenes()
+    await fs.write('Scenes/Town_HLOD/world.t3dworld', 'old scene')
+
+    const outcome = await moveFiles(fs, [
+      { from: 'Scenes/Main.scene.json', to: 'Scenes/Town.scene.json' },
+    ])
+
+    expect(outcome.failed).toEqual([])
+    expect(await readText(fs, 'Scenes/Town_HLOD/world.t3dworld')).toBe('built')
+    expect(await fs.stat('Scenes/Main_HLOD')).toBeNull()
+    const trashed = (await walkFiles(fs, '.trash')).map(file => file.path)
+    expect(trashed.some(path => path.endsWith('Scenes/Town_HLOD/world.t3dworld'))).toBe(true)
+  })
+
+  it('is not copied with its scene', async () => {
+    const fs = scenes()
+    await copyWithCompanions(
+      fs,
+      'Scenes/Main.scene.json',
+      'Scenes/Copy.scene.json',
+      goingWith(fs, 'Scenes/Main.scene.json', 'copy'),
+    )
+    expect(await fs.stat('Scenes/Copy.scene.json')).not.toBeNull()
+    expect(await fs.stat('Scenes/Copy_HLOD')).toBeNull()
+  })
+
+  it('does not take for an orphan the build of a scene renamed only by case', async () => {
+    const { fs } = caseFoldingFileSystem({
+      'Scenes/Main.scene.json': '{}',
+      'Scenes/Main_HLOD/world.t3dworld': 'built',
+    })
+
+    await moveFiles(fs, [{ from: 'Scenes/Main.scene.json', to: 'Scenes/main.scene.json' }])
+
+    expect(await fs.stat('.trash')).toBeNull()
+    expect(await readText(fs, 'Scenes/main_HLOD/world.t3dworld')).toBe('built')
+  })
+
+  it('trashes an orphan build at the destination even when the moving scene has none', async () => {
+    const fs = memoryFileSystem({
+      'Scenes/Fresh.scene.json': '{}',
+      'Scenes/Town_HLOD/world.t3dworld': 'old scene',
+    })
+
+    await moveFiles(fs, [{ from: 'Scenes/Fresh.scene.json', to: 'Scenes/Town.scene.json' }])
+
+    expect(await fs.stat('Scenes/Town_HLOD')).toBeNull()
+    const trashed = (await walkFiles(fs, '.trash')).map(file => file.path)
+    expect(trashed.some(path => path.endsWith('Scenes/Town_HLOD/world.t3dworld'))).toBe(true)
+  })
+})

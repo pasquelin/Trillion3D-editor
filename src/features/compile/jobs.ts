@@ -53,11 +53,13 @@ import type { BrowserCompilation, CompiledNodeList } from 'trillion3d'
 import { compilerOnly, followEvents } from '@shared/compilerOutput'
 import { inBatches, partition, withoutNulls } from '@shared/collections'
 import { isPlainRecord, messageOf } from '@shared/guards'
+import { onBeforeMove } from '@/project/fileOps'
+import { isAtOrUnder } from '@shared/domain/folder'
 import { settledWithin } from '@/helpers/settledWithin'
 import { bridgeCompiler, pageBlock } from './compileAvailability'
 import { routeCompile, type BridgeReason, type Runner } from './compileRoute'
-import { checkHlod, hlodForm } from './hlodModel'
-import { BUILT_SETTINGS_FILE, BUILT_WORLD_FILE, worldSources } from './worldFile'
+import { checkHlod, hlodForm, mergedMaterials } from './hlodModel'
+import { BUILT_SETTINGS_FILE, BUILT_WORLD_FILE, worldSources, type WorldExtras } from './worldFile'
 import { COMPILE_FILE, readModelSettings, updateModelSettings } from './modelSettings'
 import { projectDefaults } from './options'
 import {
@@ -157,7 +159,29 @@ const projectChanged = (): string => i18n.t('compile.projectChanged')
  * into another project would replace and prune that project's model of the same name; and a job
  * stops when its project closes or another opens (`onProjectChange`, at the end).
  */
+/** How long a move waits for the builds it cancelled to stop, milliseconds. */
+const STOP_WAIT_MS = 30_000
+
 const jobFiles = (project: ProjectAim): FileSystem => writableWhileOpen(project, projectChanged())
+
+/**
+ * The job's writes and removals, each looking at the signal first: a scene moved meanwhile
+ * (`onBeforeMove`) waits for this job to stop, which it must before it writes a file more into the
+ * folder that goes.
+ */
+function guardedFiles(project: ProjectAim, signal?: AbortSignal) {
+  const out = jobFiles(project)
+  return {
+    async write(path: string, data: Uint8Array | string) {
+      signal?.throwIfAborted()
+      await out.write(path, data)
+    },
+    async remove(path: string) {
+      signal?.throwIfAborted()
+      await out.remove(path)
+    },
+  }
+}
 
 /** A job as it starts, in the page's queue: what a model's and a scene's builds share. */
 const newJob = (
@@ -261,6 +285,10 @@ type WorldRequest = {
   world: string
   /** The scene's HLOD settings, as Details edits them: kept beside the build once it lands. */
   settings: string
+  /** The graph each material of its meshes names: layered over the options' `materials`. */
+  graphs?: Record<string, JsonValue>
+  /** What the build is handed besides the project's files (`SceneWorld.meshes`); none for none. */
+  extras?: WorldExtras
   target: string
   options: Record<string, JsonValue>
 }
@@ -272,7 +300,13 @@ type WorldRequest = {
  */
 export async function startWorldCompile(request: WorldRequest): Promise<CompileJob> {
   const project = aimAtProject()
-  const options = { ...projectDefaults(), ...request.options }
+  const defaults = projectDefaults()
+  const materials = mergedMaterials(defaults.materials, request.options.materials, request.graphs)
+  const options: Record<string, JsonValue> = {
+    ...defaults,
+    ...request.options,
+    ...(materials ? { materials } : {}),
+  }
   checkHlod(options.hlod)
   const route = routeCompile({
     asked: 'page',
@@ -287,6 +321,7 @@ export async function startWorldCompile(request: WorldRequest): Promise<CompileJ
     ...newJob(request.scene, normalizePath(request.target), project, options),
     world: request.world,
     worldSettings: request.settings,
+    worldExtras: request.extras,
     asked: 'page',
   }
   useCompileStore.setState(state => ({ jobs: [job, ...state.jobs] }))
@@ -464,14 +499,22 @@ async function download(id: string, event: Extract<BridgeEvent, { type: 'compile
 
 /** The compiled folder is in its project: the job is done, the model remembers its source, and
  *  lands in the scene when asked. */
-async function landed(job: CompileJob, manifest: string, files: number, bytes: number) {
+async function landed(
+  job: CompileJob,
+  manifest: string,
+  files: number,
+  bytes: number,
+  signal?: AbortSignal,
+) {
   // A scene's build keeps the world it compiled: what tells which actors changed since.
   if (job.world !== undefined) {
-    const files = jobFiles(job.project)
-    await files.write(joinPath(job.target, BUILT_WORLD_FILE), job.world)
-    await files.write(joinPath(job.target, BUILT_SETTINGS_FILE), job.worldSettings ?? '{}')
+    const out = guardedFiles(job.project, signal)
+    await out.write(joinPath(job.target, BUILT_WORLD_FILE), job.world)
+    await out.write(joinPath(job.target, BUILT_SETTINGS_FILE), job.worldSettings ?? '{}')
   }
-  patchJob(job.id, { manifest, files, bytes })
+  signal?.throwIfAborted()
+  // Landed, the build's generated glTFs are no one's: released with the job's other buffers.
+  patchJob(job.id, { manifest, files, bytes, worldExtras: undefined })
   finish(job.id, 'done', null)
   // A model remembers its source; a scene's build has none of its own.
   if (job.world === undefined) await recordSource(job)
@@ -583,18 +626,34 @@ async function readSource(
  *  model's source under it at its project path. */
 const WORLD_MAIN = 'scene.t3dworld'
 
-/** A scene's build's files: its world file, and each model's source with the files beside it. */
+/**
+ * A scene's build's files: its world file, each model's source with the files beside it, the glTFs
+ * the editor wrote for its meshes (`extras.files`, no file of the project) and the images its
+ * graphs read.
+ */
 async function readWorld(
   fs: FileSystem,
   world: string,
+  extras: WorldExtras | undefined,
   onRead: (done: number, total: number) => void,
 ) {
-  const listed = await Promise.all(worldSources(world).map(source => sourceFiles(fs, source)))
-  const paths = [...new Set(listed.flatMap(({ paths }) => paths))]
-  const files = new Map<string, Uint8Array>([[WORLD_MAIN, new TextEncoder().encode(world)]])
-  await inBatches(paths, AT_ONCE, async path => {
-    files.set(normalizePath(path), await fs.read(path))
-    onRead(files.size - 1, paths.length)
+  const sources = worldSources(world).filter(source => !extras?.files.has(source))
+  const listed = await Promise.all(sources.map(source => sourceFiles(fs, source)))
+  const files = new Map<string, Uint8Array>([
+    [WORLD_MAIN, new TextEncoder().encode(world)],
+    ...(extras?.files ?? []),
+  ])
+  // The models' files and the images the graphs read, read together. An image the project lacks is
+  // no fault of the build: the compiler refuses that graph, naming it, and bakes the material as
+  // its glTF holds it. Each file asked is one step, found or not.
+  const wanted = new Map<string, boolean>()
+  for (const path of (extras?.project ?? []).map(normalizePath)) wanted.set(path, true)
+  for (const { paths } of listed) for (const path of paths) wanted.set(normalizePath(path), false)
+  let done = 0
+  await inBatches([...wanted], AT_ONCE, async ([path, optional]) => {
+    const bytes = optional ? await fs.read(path).catch(() => null) : await fs.read(path)
+    if (bytes) files.set(path, bytes)
+    onRead(++done, wanted.size)
   })
   return { files, main: WORLD_MAIN }
 }
@@ -716,7 +775,7 @@ async function compileJobInPage(id: string, controller: AbortController) {
     const { files, main } =
       job.world === undefined
         ? await readSource(fs, job.source, onRead)
-        : await readWorld(fs, job.world, onRead)
+        : await readWorld(fs, job.world, job.worldExtras, onRead)
     const cache = await readFolder(fs, joinPath(job.target, NATIVE_FOLDER), job.target)
     const converted = conversionOf(job.project, job.source)
     if (converted.size) conversion = null
@@ -786,7 +845,7 @@ async function writeInPage(
   const manifest = result.pointer.replace(/^\/cache\//, '')
   if (!result.files.has(manifest)) throw new Error(`The compiler wrote no manifest (${manifest})`)
   const { write, remove } = folderChanges(result.files, previous)
-  const out = jobFiles(job.project)
+  const out = guardedFiles(job.project, signal)
   const metrics = result.metrics
   const wallMs =
     isPlainRecord(metrics) && typeof metrics.wallMs === 'number' ? metrics.wallMs : null
@@ -810,7 +869,7 @@ async function writeInPage(
   for (const path of remove) await out.remove(joinPath(job.target, path))
   const served = [...result.files].filter(([path]) => !compilerOnly(path))
   const bytes = served.reduce((sum, [, file]) => sum + file.length, 0)
-  await landed(job, joinPath(job.target, manifest), served.length, bytes)
+  await landed(job, joinPath(job.target, manifest), served.length, bytes, signal)
 }
 
 /** The model remembers what it was compiled from, so Recompile finds it again: in its project,
@@ -885,11 +944,22 @@ export function retryCompile(id: string): Promise<CompileJob> {
     throw new Error(
       `Compile job ${id} was asked in another project: open that project again to retry it`,
     )
+  // A build stopped by a move of its scene or its folder would write the old place again; and a
+  // done one has released the glTFs it placed: the scene is built again (level.buildHlod).
+  if (job.world !== undefined && job.moved)
+    throw new Error(
+      `Compile job ${id} was stopped because its scene or its HLOD folder was moved or trashed: build the scene's HLOD again (level.buildHlod)`,
+    )
+  if (job.world !== undefined && job.state === 'done')
+    throw new Error(
+      `Compile job ${id} is done and has released what it built from: build the scene's HLOD again (level.buildHlod)`,
+    )
   if (job.world !== undefined)
     return startWorldCompile({
       scene: job.source,
       world: job.world,
       settings: job.worldSettings ?? '{}',
+      extras: job.worldExtras,
       target: job.target,
       options: job.options,
     })
@@ -959,6 +1029,25 @@ function onEvent(event: BridgeEvent) {
 // From the module's first import on: a job only exists once this module runs, fetched with the
 // first compile rather than at start-up.
 onBridgeEvent(onEvent)
+// A scene moved, renamed or trashed: the build running for it would write the old folder at
+// landing, which a new scene of the old name would inherit.
+onBeforeMove(async changes => {
+  const moved = (path: string) =>
+    changes.some(change => change.to !== change.from && isAtOrUnder(path, change.from))
+  // The scene going, or the folder its build is written to (the move of `Main_HLOD` itself).
+  const running = useCompileStore
+    .getState()
+    .jobs.filter(
+      job => job.world !== undefined && !isFinal(job) && (moved(job.source) || moved(job.target)),
+    )
+  for (const job of running) {
+    patchJob(job.id, { moved: true })
+    cancelCompile(job.id)
+  }
+  // The move waits for each to stop (a bound for one that does not): none writes into the folder
+  // that goes. A job cleared from the list meanwhile is stopped too.
+  await Promise.all(running.map(job => waitForJob(job.id, STOP_WAIT_MS).catch(() => undefined)))
+})
 // Another project, or none: what was kept or run for the one left goes. A bridge compile would run
 // minutes for nothing, and a page compile falling back to the bridge would upload a project no
 // longer open; what is already on its way down meets `jobFiles`. The same project opened again

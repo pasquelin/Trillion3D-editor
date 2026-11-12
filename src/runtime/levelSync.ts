@@ -51,10 +51,15 @@ export type SyncOptions = BuildOptions & {
   /** A look or an object put on after the sync that asked for it: the view draws again. */
   landed?: () => void
   /**
-   * A model actor something else draws — the scene's built world —: its object stays, to be
-   * picked and moved, its model is not loaded.
+   * An actor something else draws — the scene's built world —: its object stays, to be picked and
+   * moved; its model is not loaded.
    */
-  skipsModel?: (id: string) => boolean
+  drawnElsewhere?: (id: string) => boolean
+  /**
+   * A mesh actor the scene's built world draws: its own mesh draws nothing (`onlyOwnerSee`). Left
+   * out, as in a game, none is touched.
+   */
+  hiddenByWorld?: (id: string) => boolean
 }
 
 const placedKey = (
@@ -195,8 +200,21 @@ export function createLevelSync(
   const hungOf = (actor: Actor) =>
     hungTransform(actor.parentId ? entries.get(actor.parentId)?.actor : undefined, actor.transform)
 
+  /**
+   * Hides a mesh the built world draws from every view, itself alone (`onlyOwnerSee`, which no
+   * camera of the editor owns): its children stay drawn and it stays pickable, which
+   * `visible = false` would not leave it. The actor's own `onlyOwnerSee` is kept: the object is
+   * hidden for either reason. Written when it changes, and only where the editor asks for it.
+   */
+  const cover = (actor: Actor, object: Object3D) => {
+    if (actor.kind !== 'mesh' || !options.hiddenByWorld) return
+    const hidden = actor.engine?.object?.onlyOwnerSee === true || options.hiddenByWorld(actor.id)
+    if (object.onlyOwnerSee !== hidden) object.onlyOwnerSee = hidden
+  }
+
   const add = (actor: Actor, shape: string, transform: string): Entry => {
     const object = buildActor(engine, actor, assets, building)
+    cover(actor, object)
     const entry: Entry = {
       actor,
       object,
@@ -211,7 +229,7 @@ export function createLevelSync(
       onWorld: readsWorld(actor),
     }
     entries.set(actor.id, entry)
-    if (!options.skipsModel?.(actor.id)) track(loadModel(scene, object, assets))
+    if (!options.drawnElsewhere?.(actor.id)) track(loadModel(scene, object, assets))
     return entry
   }
 
@@ -235,6 +253,7 @@ export function createLevelSync(
     old.removeFromParent()
     left = true
     entry.object = object
+    cover(entry.actor, object)
     entry.own = own
     entry.placed = builtKey(actor)
     fit(entry)
@@ -251,7 +270,7 @@ export function createLevelSync(
   const rebuild = (entry: Entry, actor: Actor) => {
     const object = buildActor(engine, actor, assets, building)
     const own = ownOf(object)
-    const load = options.skipsModel?.(actor.id)
+    const load = options.drawnElsewhere?.(actor.id)
       ? Promise.resolve()
       : loadModel(scene, object, assets)
     if (!options.editor) {
@@ -300,6 +319,8 @@ export function createLevelSync(
       }
     }
     applyValues(object, to, entry.own)
+    // Last: writing the object's fields may have set `onlyOwnerSee` the actor's own way.
+    cover(to, object)
   }
 
   /** The own materials `mesh` no longer wears, freed with their pictures. */
@@ -380,6 +401,7 @@ export function createLevelSync(
         }
         entry.object.name = actor.name
         entry.object.visible = actor.visible
+        cover(actor, entry.object)
       }
       // Under a spring arm, at its socket, which its length and offset move: put back every pass,
       // the arm's numbers changed or not — an arm holds a camera or two, never a crowd.
@@ -440,11 +462,18 @@ export function createLevelSync(
         else if (drawsFile(actor, path, !exact)) rebuild(entry, actor)
       }
     },
-    /** The actors `ids` built again: what draws their models changed (`skipsModel`). */
+    /** The model actors `ids` built again: what draws their models changed (`drawnElsewhere`). */
     rebuildActors(ids: Iterable<string>) {
       for (const id of ids) {
         const entry = entries.get(id)
-        if (entry) rebuild(entry, entry.actor)
+        if (entry && entry.actor.kind !== 'mesh') rebuild(entry, entry.actor)
+      }
+    },
+    /** The mesh actors `ids` covered or uncovered as `hiddenByWorld` now says, built again never. */
+    coverActors(ids: Iterable<string>) {
+      for (const id of ids) {
+        const entry = entries.get(id)
+        if (entry) cover(entry.actor, entry.object)
       }
     },
     /** Settles once every model asked for so far has loaded, or failed (which the log reports). */
