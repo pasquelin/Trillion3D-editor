@@ -1,292 +1,63 @@
 import type { SequenceHandle } from '@game'
-import type { Camera, Light, Object3D, World } from 'trillion3d'
+import type { Sequence as EngineSequence, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { Actor } from '@/model/level'
-import type { Sequence, TrackProperty } from '@/model/sequence'
-import { channelsOfPacked, packedColour } from '@shared/domain/color'
-import { secondsToUs, usToSeconds, type Us } from '@shared/domain/time'
-import { DEG } from '@shared/vec3'
-import { isMesh } from './actors'
-import { applyTransform } from './build'
-import { applyLens, lensOf } from './lens'
-import { effectAt } from './particles/effects'
+import type { Sequence } from '@/model/sequence'
+import { usToSeconds } from '@shared/domain/time'
+import { messageOf } from '@shared/guards'
+import { clamp } from '@shared/numeric'
 import { guarded, type ScriptLog } from './scripting'
-import type { SequenceSounds } from './sequenceAudio'
-import type { SequencedAnimation } from './sequenceAnimation'
-import { createSequenceClock } from './sequenceClock'
-import { composedFrameAt, composeSequence, type SequenceLookup } from './sequenceCompose'
-import {
-  eventsBetween,
-  headAfter,
-  packedOfChannels,
-  withinRange,
-  type ChannelValues,
-  type SequenceFrame,
-} from './sequenceEval'
+import { createCutCameras } from './sequenceCameras'
+import { composeSequence, type SequenceLookup } from './sequenceCompose'
+import type { SequenceVoices } from './sequenceVoice'
+import { loopCountOf, modelWaits, specOf, type BoundActor, type ModelSource } from './sequenceSpec'
 
 /**
- * A sequence played on engine objects — a Level Sequence player. The editor's preview
- * writes a frame with `applyFrame`, play mode and the exported game run a `SequencePlayer`.
+ * A sequence played on engine objects — a Level Sequence player, on the engine's own
+ * (`animation.sequence`): `sequenceSpec.ts` turns the document into what the engine plays, and
+ * the engine's frames move its head, write its tracks, tell its events and sound its voices.
  * Nothing here knows React or the editor: it ships in the exported player.
  */
-
-/**
- * An actor of the scene and the engine object that stands for it; a model also takes a Skeletal
- * Animation track over its own animation (`animate`, null to give it back).
- */
-export type BoundActor = {
-  actor: Actor
-  object: Object3D
-  animate?: (input: SequencedAnimation | null) => void
-}
-
-const materialsOf = (object: Object3D) => {
-  if (!isMesh(object)) return []
-  return Array.isArray(object.material) ? object.material : [object.material]
-}
-
-// A light actor's object is the engine light itself (`buildBody`).
-const lightOf = ({ actor, object }: BoundActor) =>
-  actor.kind === 'light' ? (object as Light) : null
-
-/** One property's channels written on the object; a channel with no key keeps the actor's value. */
-function applyProperty(bound: BoundActor, property: TrackProperty, values: ChannelValues): void {
-  const { actor, object } = bound
-  switch (property) {
-    case 'transform': {
-      const { position, rotation, scale } = actor.transform
-      const own = [...position, ...rotation, ...scale]
-      const at = (index: number) => values[index] ?? own[index] ?? 0
-      object.position.set(at(0), at(1), at(2))
-      object.rotation.set(at(3) * DEG, at(4) * DEG, at(5) * DEG)
-      object.scale.set(at(6), at(7), at(8))
-      return
-    }
-    case 'visible': {
-      const shown = values[0]
-      object.visible = shown === undefined ? actor.visible : shown >= 0.5
-      return
-    }
-    case 'lightIntensity': {
-      const light = lightOf(bound)
-      const intensity = values[0]
-      if (light && actor.kind === 'light')
-        light.intensity = Math.max(0, intensity ?? actor.intensity)
-      return
-    }
-    // Packed rather than `#rrggbb`: a colour keyed every frame builds no string to parse back.
-    case 'lightColor': {
-      const light = lightOf(bound)
-      if (light && actor.kind === 'light') light.color.setHex(packedOfChannels(values, actor.color))
-      return
-    }
-    case 'materialColor': {
-      if (actor.kind !== 'mesh') return
-      const colour = packedOfChannels(values, actor.material.color)
-      for (const material of materialsOf(object)) material.color.setHex(colour)
-      return
-    }
-    // A camera's lens is read by the camera cut that puts it on air (`cutLens`).
-    case 'fov':
-      return
-    // A particle effect's track: a key at 1 activates, at 0 deactivates; no key leaves it to play.
-    case 'active': {
-      const on = values[0]
-      const effect = effectAt(object)
-      if (on !== undefined && effect) {
-        if (on >= 0.5) effect.activate()
-        else effect.deactivate()
-      }
-      return
-    }
-  }
-}
-
-/** Every track of the frame written on its actor; an actor not in the scene is passed over. */
-export function applyFrame(frame: SequenceFrame, bound: (actorId: string) => BoundActor | null) {
-  for (const binding of frame.bindings) {
-    const target = bound(binding.actorId)
-    if (!target) continue
-    for (const [property, values] of Object.entries(binding.values)) {
-      // `as`: `Object.entries` widens the keys of `Partial<Record<TrackProperty, …>>` to string.
-      if (values) applyProperty(target, property as TrackProperty, values)
-    }
-  }
-}
-
-/**
- * Each bound model's Skeletal Animation track handed to it at the frame's head, and the models
- * animated at the frame before but no more given back their own. Answers those it animated.
- */
-export function animateFrame(
-  frame: SequenceFrame,
-  bound: (actorId: string) => BoundActor | null,
-  before: ReadonlySet<string>,
-): Set<string> {
-  const now = new Set<string>()
-  for (const binding of frame.bindings) {
-    if (!binding.animation) continue
-    const target = bound(binding.actorId)
-    if (!target?.animate) continue
-    target.animate(binding.animation)
-    now.add(binding.actorId)
-  }
-  for (const id of before) if (!now.has(id)) bound(id)?.animate?.(null)
-  return now
-}
-
-/** The object as the scene file has it again: what the editor puts back when a preview ends. */
-export function restoreActor(bound: BoundActor): void {
-  const { actor, object } = bound
-  applyTransform(object, actor.transform)
-  object.visible = actor.visible
-  const light = lightOf(bound)
-  if (light && actor.kind === 'light') {
-    light.intensity = actor.intensity
-    light.color.set(actor.color)
-  }
-  if (actor.kind === 'mesh')
-    for (const material of materialsOf(object)) material.color.set(actor.material.color)
-  if (actor.kind === 'particleEffect') {
-    const effect = effectAt(object)
-    if (actor.autoActivate === false) effect?.deactivate()
-    else effect?.activate()
-  }
-}
-
-const round = (value: number) => Math.round(value * 10_000) / 10_000
-
-/**
- * What the object shows now, one number per channel — what « Add key » keys, as a sequencer keys the
- * actor as it stands in the viewport. Without an object (no viewport), the scene file's values.
- */
-export function currentValues(property: TrackProperty, actor: Actor, object: Object3D | null) {
-  switch (property) {
-    case 'transform': {
-      if (!object) {
-        const { position, rotation, scale } = actor.transform
-        return [...position, ...rotation, ...scale]
-      }
-      const { position: p, rotation: r, scale: s } = object
-      return [p.x, p.y, p.z, r.x / DEG, r.y / DEG, r.z / DEG, s.x, s.y, s.z].map(round)
-    }
-    case 'visible':
-      return [(object ? object.visible : actor.visible) ? 1 : 0]
-    case 'lightIntensity': {
-      if (actor.kind !== 'light') return [0]
-      const light = object ? lightOf({ actor, object }) : null
-      return [light ? light.intensity : actor.intensity]
-    }
-    case 'lightColor': {
-      if (actor.kind !== 'light') return [1, 1, 1]
-      const light = object ? lightOf({ actor, object }) : null
-      const colour = light ? light.color.getHex() : (packedColour(actor.color) ?? 0)
-      return channelsOfPacked(colour).map(round)
-    }
-    case 'materialColor': {
-      if (actor.kind !== 'mesh') return [1, 1, 1]
-      const material = object ? materialsOf(object)[0] : undefined
-      const colour = material ? material.color.getHex() : (packedColour(actor.material.color) ?? 0)
-      return channelsOfPacked(colour).map(round)
-    }
-    case 'fov':
-      return [actor.kind === 'camera' ? actor.fov : 60]
-    case 'active': {
-      const effect = object ? effectAt(object) : null
-      if (effect) return [effect.active ? 1 : 0]
-      return [actor.kind === 'particleEffect' && actor.autoActivate === false ? 0 : 1]
-    }
-  }
-}
-
-/**
- * The eye a cut looks through, posed where its camera actor stands, with its lens — the fov
- * track of that camera's binding when it has one. Null when the camera is not in the scene.
- */
-function cutLens(
-  lens: Camera,
-  frame: SequenceFrame,
-  bound: (actorId: string) => BoundActor | null,
-): Camera | null {
-  const cut = frame.cut
-  const target = cut ? bound(cut.cameraId) : null
-  if (!cut || !target || target.actor.kind !== 'camera') return null
-  const keyed = frame.bindings.find(binding => binding.actorId === cut.cameraId)?.values.fov?.[0]
-  applyLens(lens, { ...lensOf(target.actor), fov: keyed ?? target.actor.fov })
-  const { object } = target
-  object.updateWorldMatrix(true, false)
-  const position = object.getWorldPosition()
-  const turn = object.getWorldQuaternion()
-  lens.position.set(position.x, position.y, position.z)
-  lens.quaternion.set(turn.x, turn.y, turn.z, turn.w)
-  lens.updateMatrixWorld()
-  return lens
-}
-
-/**
- * The world's eye lent to the camera cut on air, and given back between cuts and at the end: the
- * eye it drew through before the first cut is the one put back.
- */
-export function createCutEye(engine: Engine, world: World) {
-  const lens: Camera = engine.camera.perspective({ fov: 60 })
-  let lent: Camera | null = null
-  const giveBack = () => {
-    if (lent && world.camera === lens) world.camera = lent
-    lent = null
-  }
-  return {
-    /** Looks through the frame's cut; null, and the eye given back, when none is on air. */
-    show(frame: SequenceFrame, bound: (actorId: string) => BoundActor | null): Camera | null {
-      if (!cutLens(lens, frame, bound)) {
-        giveBack()
-        return null
-      }
-      if (world.camera !== lens) {
-        lent ??= world.camera
-        world.camera = lens
-      }
-      return lens
-    },
-    giveBack,
-  }
-}
 
 export type SequencePlayerHost = {
   engine: Engine
   world: World
   bound(actorId: string): BoundActor | null
+  /** What a model's Skeletal Animation track plays on; null for an actor that is no model. */
+  model(actorId: string): ModelSource | null
   /** Puts an event on the game's bus (`game.emit`). */
   emit(event: string, data: unknown): void
   log: ScriptLog
   /** Where the sounds play: absent, the sequence is silent (a test, a page with no Web Audio). */
-  sounds?: () => SequenceSounds
+  voices?: () => SequenceVoices
   /** Builds an actor the sequence carries (a spawnable) in the world; absent, none is built. */
   spawn?: (actor: Actor) => SpawnedActor | null
 }
 
 /** An actor a sequence built: bound as a scene's actor is, taken away when the sequence stops. */
-export type SpawnedActor = BoundActor & { remove(): void }
+type SpawnedActor = BoundActor & { remove(): void }
 
 /** The other sequences of the game, for the sub-sequences one plays, and the file it is. */
-export type SequenceNesting = { lookup: SequenceLookup; path: string }
+type SequenceNesting = { lookup: SequenceLookup; path: string }
 
 export type SequencePlayer = {
   readonly handle: SequenceHandle
   /**
-   * Moves the head on and writes the frame it reached: by `dt` seconds, the game's step — or as
-   * far as its sounds have played while they run, which a long frame clamped in `dt` does not stop.
+   * Writes the frame again where it stands: the engine's frames write a sequence before the
+   * game's scripts and rig, and a bound actor and the cut camera are the sequence's to leave.
    */
-  step(dt: number): void
-  /** The camera handed back: the game's own eye draws again. */
+  rewrite(): void
+  /** The sequence let go: the camera handed back, the sounds silenced, the spawns taken away. */
   dispose(): void
 }
 
 /**
- * One sequence of the game, on its own clock. It writes its actors only when its clock moves —
- * a paused sequence leaves them to the scripts — and lends the world its cut camera while one is
- * on air, giving the game's camera back between cuts and when it stops or ends. At the end the
- * actors keep their last pose (« Keep State »). The actors it carries (spawnables) are
- * built at its first play or seek and taken away by a stop. Its sub-sequences play inside it.
+ * One sequence of the game: the engine's sequence, made on the first play or seek — its model
+ * clips are read on demand — and every call before that kept in order. A paused sequence leaves
+ * its actors to the scripts. It lends the world its cut camera while one is on air, giving the
+ * game's camera back between cuts and when it stops or ends. At the end the actors keep their
+ * last pose (« Keep State »). The actors it carries (spawnables) are built at its first play or
+ * seek and taken away by a stop. Its sub-sequences play inside it.
  */
 export function createSequencePlayer(
   name: string,
@@ -301,94 +72,171 @@ export function createSequencePlayer(
   /** The spawnables standing in the world, built at the first play, taken away by a stop. */
   const spawned = new Map<string, SpawnedActor>()
   const bound = (actorId: string) => spawned.get(actorId) ?? host.bound(actorId)
+  const cameras = createCutCameras(engine, bound)
+  const voices = host.voices?.() ?? null
+  const finished = new Set<() => void>()
+  let loop = sequence.loop
+  let made: EngineSequence | null = null
+  let disposed = false
+  /** The models still loading: the sequence is made again once one has. */
+  const waiting = modelWaits(host.model, () => remake())
+  /** Whether the sequence is to be made again: the models that loaded since come in one go. */
+  let remaking = false
+  /** Whether a frame is being written again: the events it would tell were told already. */
+  let rewriting = false
+  /**
+   * Whether the sequence holds a frame it wrote: played or sought, not stopped, nor ended where it
+   * lets go of what it wrote. Only such a sequence writes the scene when it is made again.
+   */
+  let held = false
+  /**
+   * The head a remake sought a playing sequence to: the old one told the events standing on it,
+   * and the new one's first sweep would tell them again. Cleared once the head has moved on.
+   */
+  let silentAt: number | null = null
+  /**
+   * What the calls waiting in the queue ask — whether it plays, where its head is — until the
+   * engine's sequence has caught up; null when the queue is empty.
+   */
+  let pending: { playing: boolean; time: number | null } | null = null
+  let queued = 0
+  /** The calls in the order they came: each waits for the engine's sequence to exist. */
+  let calls: Promise<void> = Promise.resolve()
+
   const spawnAll = () => {
     for (const actor of composed.spawns) {
       if (spawned.has(actor.id)) continue
-      const made = host.spawn?.(actor)
-      if (made) spawned.set(actor.id, made)
+      const built = host.spawn?.(actor)
+      if (built) spawned.set(actor.id, built)
     }
   }
-  const despawnAll = () => {
-    for (const made of spawned.values()) made.remove()
+
+  /** Lets the engine's sequence go with its cameras and sounds; the spawns stay. */
+  const release = () => {
+    made?.dispose()
+    made = null
+    cameras.dispose()
+    voices?.stopAll()
+  }
+
+  /** The sequence let go with all it brought: the engine's, its cameras, sounds and spawns. */
+  const teardown = () => {
+    waiting.release()
+    release()
+    for (const built of spawned.values()) built.remove()
     spawned.clear()
   }
-  let time: Us = sequence.start
-  let playing = false
-  let loop = sequence.loop
-  /**
-   * The frame to write at the next step: a play or a seek asks for one. False at first — a
-   * sequence nobody played leaves its actors and the camera alone.
-   */
-  let pending = false
-  /** Where the next frame's events start from: just before the start when played from it. */
-  let firedFrom: Us | null = null
-  const eye = createCutEye(engine, world)
-  const giveBack = eye.giveBack
-  const finished = new Set<() => void>()
-  const sounds = host.sounds?.() ?? null
-  /** The game's own time, in milliseconds: its steps added up, what the clock counts without sound. */
-  let stepped = 0
-  const clock = createSequenceClock(
-    () => sounds?.now() ?? null,
-    () => stepped,
-  )
-  /** The models whose animation the sequence holds: given back when it stops. */
-  let animated = new Set<string>()
-  const letGo = () => {
-    for (const id of animated) bound(id)?.animate?.(null)
-    animated = new Set()
-  }
-  /** What a stop and a dispose both leave: nothing playing, the camera, models and spawns given back. */
-  const halt = () => {
-    playing = false
-    giveBack()
-    sounds?.stop()
-    letGo()
-    despawnAll()
-  }
-  const write = () => {
-    const frame = composedFrameAt(composed, time)
-    applyFrame(frame, bound)
-    animated = animateFrame(frame, bound, animated)
-    sounds?.sync(composed.audio, time, playing)
-    eye.show(frame, bound)
-  }
 
-  const fire = (from: Us, to: Us) => {
-    for (const event of eventsBetween(composed.events, from, to))
-      host.emit(event.name, event.payload ?? null)
-  }
-
-  const finish = () => {
-    playing = false
-    write()
-    giveBack()
-    sounds?.stop()
-    for (const listener of [...finished]) guarded(`${name}.onFinished`, listener, host.log)
-    host.emit('SequenceFinished', { sequence: name })
-  }
-
-  const advance = () => {
-    const from = firedFrom ?? time
-    firedFrom = null
-    const head = headAfter(sequence, clock.now(), loop)
-    fire(from, head.wrapped || head.ended ? sequence.end : head.time)
-    // Round the loop: what is played from the start fires its events too.
-    if (head.wrapped) {
-      fire(sequence.start - 1, head.time)
-      clock.start(head.time)
+  const build = async (): Promise<EngineSequence | null> => {
+    if (disposed) return null
+    spawnAll()
+    const spec = await specOf(composed, {
+      bound,
+      camera: cameras.camera,
+      view: world,
+      completion: 'keep',
+      model: waiting.model,
+      voice: sound => voices?.voice(sound.path, sound.group ?? null, sound.loop === true) ?? null,
+    })
+    if (disposed) {
+      teardown()
+      return null
     }
-    time = head.time
-    if (head.ended) finish()
+    // The loop a script set on the handle before this first play wins over the document's.
+    const next = await engine.animation.sequence(world.scene, {
+      ...spec,
+      loopCount: loopCountOf(loop),
+    })
+    if (disposed) {
+      next.dispose()
+      teardown()
+      return null
+    }
+    next.onEvent((event, payload, at) => {
+      if (rewriting) return
+      // A remake seeks to the head the old sequence told its events up to, and the next sweep
+      // tells again what stands exactly on it: told once, a door opens once.
+      if (silentAt !== null) {
+        if (at === silentAt) return
+        if (at > silentAt) silentAt = null
+      }
+      host.emit(event, payload ?? null)
+    })
+    next.onFinished(() => {
+      // Ended, the engine gives back what it wrote, unless it was asked to hold its last frame.
+      held = sequence.pauseAtEnd
+      for (const listener of [...finished]) guarded(`${name}.onFinished`, listener, host.log)
+      host.emit('SequenceFinished', { sequence: name })
+    })
+    return next
+  }
+
+  /** A task after the ones before it, a failure told rather than left to stop the rest. */
+  const enqueue = (task: () => Promise<void>) => {
+    queued += 1
+    calls = calls
+      .then(task)
+      .catch(error => host.log('warning', `${name}: ${messageOf(error)}`))
+      .finally(() => {
+        queued -= 1
+        if (queued === 0) pending = null
+      })
+  }
+
+  /** Notes what a call asks, for the handle to answer until the queue has applied it. */
+  const ask = (change: { playing?: boolean; time?: number }) => {
+    pending = { playing: pending?.playing ?? made?.playing ?? false, time: pending?.time ?? null }
+    if (change.playing !== undefined) pending.playing = change.playing
+    if (change.time !== undefined) pending.time = change.time
+  }
+
+  /** A call on the engine's sequence, made first where it is a play or a seek (`builds`). */
+  const run = (call: (sequence: EngineSequence) => void, builds = true) =>
+    enqueue(async () => {
+      if (!made && !builds) return
+      made ??= await build()
+      if (made) {
+        call(made)
+        // It has written the scene: the cut cameras stand where their actors are.
+        cameras.follow(world.camera)
+      }
+    })
+
+  /** The sequence made again where it stands — a model it waited for has loaded. */
+  const remake = () => {
+    // Several models loading in one tick make the sequence again once.
+    if (remaking) return
+    remaking = true
+    enqueue(async () => {
+      remaking = false
+      if (disposed || !made) return
+      const { time, playing } = made
+      // `held` includes playing: a play holds the frame it writes.
+      const writes = held
+      release()
+      made = await build()
+      // One stopped or ended is rebuilt silent: seeking it would write the scene, and take the
+      // camera, with nobody to give them back.
+      if (!made || !writes) return
+      // Only a playing sequence told the events on its head: a seek tells none.
+      silentAt = playing ? time : null
+      made.seek(time)
+      if (playing) made.play()
+      cameras.follow(world.camera)
+    })
   }
 
   const handle: SequenceHandle = {
     name,
     get playing() {
-      return playing
+      // What was last asked, until the queue has applied it.
+      return pending?.playing ?? made?.playing ?? false
     },
     get time() {
-      return usToSeconds(time)
+      const asked = pending?.time
+      if (asked !== null && asked !== undefined) return asked
+      // From the start of its playback range, as `seek` takes it.
+      return (made?.time ?? usToSeconds(sequence.start)) - usToSeconds(sequence.start)
     },
     get duration() {
       return usToSeconds(sequence.end - sequence.start)
@@ -398,32 +246,38 @@ export function createSequencePlayer(
     },
     set loop(value: boolean) {
       loop = Boolean(value)
+      if (made) made.loopCount = loopCountOf(loop)
     },
-    play() {
-      if (!playing) {
-        // A finished sequence plays again from its start, as a sequence player does.
-        if (time >= sequence.end) time = sequence.start
-        // An event standing on the very frame the head starts from is heard too.
-        firedFrom = time - 1
-        clock.start(time)
-      }
-      spawnAll()
-      playing = true
-      pending = true
+    play: () => {
+      ask({ playing: true })
+      run(one => {
+        one.play()
+        held = true
+      })
     },
-    pause() {
-      playing = false
-      sounds?.stop()
+    pause: () => {
+      ask({ playing: false })
+      run(one => one.pause(), false)
     },
-    stop() {
-      halt()
-      time = sequence.start
+    stop: () => {
+      ask({ playing: false, time: 0 })
+      silentAt = null
+      enqueue(async () => {
+        held = false
+        made?.stop()
+        // What it spawned is gone with the stop, a build that spawned and failed too; the next
+        // play builds it again.
+        if (composed.spawns.length > 0) teardown()
+      })
     },
-    seek(at) {
-      time = withinRange(sequence, sequence.start + secondsToUs(Number.isFinite(at) ? at : 0))
-      clock.start(time)
-      spawnAll()
-      pending = true
+    seek: at => {
+      const into = Number.isFinite(at) ? at : 0
+      ask({ time: clamp(into, 0, usToSeconds(sequence.end - sequence.start)) })
+      silentAt = null
+      run(one => {
+        one.seek(usToSeconds(sequence.start) + into)
+        held = true
+      })
     },
     onFinished(listener) {
       finished.add(listener)
@@ -433,22 +287,24 @@ export function createSequencePlayer(
 
   return {
     handle,
-    step(dt) {
-      stepped += dt * 1000
-      if (!playing) {
-        if (!pending) return
-        pending = false
-        return write()
+    // A step of no time writes the frame without moving the head; the events it would tell again
+    // (a repeater is told at every update) are dropped. Only a sequence that writes the scene.
+    rewrite() {
+      // The head has moved off the one a remake sought to: its first sweep is over.
+      if (silentAt !== null && made && made.time !== silentAt) silentAt = null
+      if (!composed.writes || !made?.playing) return
+      rewriting = true
+      try {
+        made.update(0)
+      } finally {
+        rewriting = false
       }
-      pending = false
-      advance()
-      // `finish` has written the last frame already, unless a listener played or sought since.
-      if (!playing && !pending) return
-      pending = false
-      write()
+      // The cut cameras stand where their actors ended the frame.
+      cameras.follow(world.camera)
     },
     dispose() {
-      halt()
+      disposed = true
+      teardown()
       finished.clear()
     },
   }

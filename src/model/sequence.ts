@@ -30,9 +30,35 @@ export type Interpolation = z.infer<typeof Interpolation>
 export const INTERPOLATIONS = Interpolation.options
 
 /** Who sets a cubic key's slopes. */
-export const TangentMode = z.enum(['auto', 'user', 'break'])
+export const TangentMode = z.enum(['auto', 'user', 'break', 'smartAuto'])
 export type TangentMode = z.infer<typeof TangentMode>
 export const TANGENT_MODES = TangentMode.options
+
+/** Which side of a key a tangent or its handle is on. */
+export type HandleSide = 'arrive' | 'leave'
+
+/** Whether a tangent mode is one the engine works out itself: auto and smart auto. */
+export const isAutoMode = (mode: TangentMode): boolean => mode === 'auto' || mode === 'smartAuto'
+
+/** Which tangents of a cubic key carry a weight of their own, the length of their handle. */
+export const WeightMode = z.enum(['none', 'arrive', 'leave', 'both'])
+export type WeightMode = z.infer<typeof WeightMode>
+export const WEIGHT_MODES = WeightMode.options
+
+/** What a channel gives before its first key and after its last (the engine's extrapolations). */
+export const Extrapolation = z.enum([
+  'constant',
+  'linear',
+  'cycle',
+  'cycleWithOffset',
+  'oscillate',
+  'none',
+])
+export type Extrapolation = z.infer<typeof Extrapolation>
+
+/** What a track leaves once the sequence stops or ends: its last frame, or what it found. */
+export const Completion = z.enum(['keep', 'restore'])
+export type Completion = z.infer<typeof Completion>
 
 export const SequenceKey = z.object({
   time: z.number().int().min(0).describe('Microseconds from the start of the sequence'),
@@ -41,17 +67,26 @@ export const SequenceKey = z.object({
     'How the curve goes to the next key: cubic (smooth), linear (straight), constant (holds, then jumps)',
   ),
   tangentMode: TangentMode.describe(
-    'Cubic keys: auto (the editor smooths and never overshoots), user (one slope you set), break (two slopes)',
+    'Cubic keys: auto (smooths and never overshoots), smartAuto (from the neighbours’ own handles), user (one slope you set), break (two slopes)',
   ),
   /** Slopes in value units per second, as the curve arrives at and leaves the key. */
   arrive: z.number(),
   leave: z.number(),
+  weightMode: WeightMode.optional().describe(
+    'Which tangents carry a weight: none (a third of the segment), arrive, leave or both',
+  ),
+  arriveWeight: z.number().min(0).optional().describe('Length of the arriving handle'),
+  leaveWeight: z.number().min(0).optional().describe('Length of the leaving handle'),
 })
 export type SequenceKey = z.infer<typeof SequenceKey>
 
 /** One number over time — a channel of keys. Keys sorted, one per instant. */
-const SequenceChannel = z.object({ keys: z.array(SequenceKey) })
-type SequenceChannel = z.infer<typeof SequenceChannel>
+export const SequenceChannel = z.object({
+  keys: z.array(SequenceKey),
+  preInfinity: Extrapolation.optional().describe('What it gives before its first key'),
+  postInfinity: Extrapolation.optional().describe('What it gives after its last key'),
+})
+export type SequenceChannel = z.infer<typeof SequenceChannel>
 
 /**
  * What a track drives on its actor. A transform is nine channels; a colour three, in
@@ -119,6 +154,9 @@ export const SequenceTrack = z
     id: z.string().min(1),
     property: TrackProperty,
     channels: z.array(SequenceChannel),
+    completion: Completion.optional().describe(
+      'At the end: keep the last frame or restore what it found; absent, the game keeps and the preview restores',
+    ),
   })
   .refine(track => track.channels.length === TRACK_FACTS[track.property].channels.length, {
     message: 'a track holds one channel per value of its property (transform: 9, colours: 3)',
@@ -150,6 +188,13 @@ export const SequenceAnimSection = z.object({
   /** The ease in and out: the weight rises and falls over these, sections blending. */
   fadeIn: z.number().int().min(0),
   fadeOut: z.number().int().min(0),
+  /** Microseconds of the clip cut at its end. */
+  endOffset: z.number().int().min(0).optional(),
+  /** Microseconds into the cut clip its first lap starts at. */
+  firstLoopStartOffset: z.number().int().min(0).optional(),
+  reverse: z.boolean().optional().describe('Plays the clip backwards'),
+  /** Its weight over time (the engine's Weight channel), 1 where it has no key. */
+  weight: SequenceChannel.optional(),
 })
 export type SequenceAnimSection = z.infer<typeof SequenceAnimSection>
 
@@ -164,6 +209,9 @@ export type SequenceAnimLane = z.infer<typeof SequenceAnimLane>
 export const SequenceAnimTrack = z.object({
   id: z.string().min(1),
   lanes: z.array(SequenceAnimLane).min(1),
+  completion: Completion.optional().describe(
+    'At the end: restore gives the model its own animation back (the default), keep holds the last pose',
+  ),
 })
 export type SequenceAnimTrack = z.infer<typeof SequenceAnimTrack>
 
@@ -199,12 +247,21 @@ export type CameraCut = z.infer<typeof CameraCut>
  * ADS's `TimelineEvent`: a call into the game, never a behaviour of its own — put on the bus
  * under its name when the head passes it, for scripts to hear through `game.on(name)`.
  */
-export const SequenceEvent = z.object({
-  id: z.string().min(1),
-  at: z.number().int().min(0),
-  name: z.string().min(1),
-  payload: z.record(z.string(), JsonValue).optional(),
-})
+export const SequenceEvent = z
+  .object({
+    id: z.string().min(1),
+    at: z.number().int().min(0),
+    name: z.string().min(1),
+    payload: z.record(z.string(), JsonValue).optional(),
+    /** Microseconds: told at every frame from `at` to here (an event repeater); absent, once. */
+    until: z.number().int().min(0).optional(),
+    fireForwards: z.boolean().optional().describe('Told when playing forwards; default true'),
+    fireBackwards: z.boolean().optional().describe('Told when playing backwards; default true'),
+  })
+  // A span that ends before it starts is one the engine refuses, and the sequence with it.
+  .refine(event => event.until === undefined || event.until >= event.at, {
+    message: 'a repeater ends at or after its start',
+  })
 export type SequenceEvent = z.infer<typeof SequenceEvent>
 
 /**
@@ -223,6 +280,13 @@ export const SequenceAudio = z.object({
   volume: z.number().min(0).max(4),
   /** Its sound class (Project Settings › Audio); absent, Master's alone. */
   group: SoundGroup.optional(),
+  loop: z.boolean().optional().describe('The sound loops: it is never resynced'),
+  /** Microseconds its volume rises over from its start, and falls over to its end. */
+  easeIn: z.number().int().min(0).optional(),
+  easeOut: z.number().int().min(0).optional(),
+  /** Its volume over time, times the constant volume; absent, none. */
+  volumeCurve: SequenceChannel.optional(),
+  pitch: SequenceChannel.optional().describe('Its pitch over time, 1 the sound’s own'),
 })
 export type SequenceAudio = z.infer<typeof SequenceAudio>
 
@@ -244,6 +308,9 @@ export type SequenceSub = z.infer<typeof SequenceSub>
 /** What a new event is called until it is renamed: the message a script listens for. */
 export const DEFAULT_EVENT_NAME = 'Event'
 
+/** The fastest a sequence plays: as fast as a model actor's clip. */
+export const MAX_PLAY_RATE = 16
+
 export const MIN_FPS = 1
 export const MAX_FPS = 240
 
@@ -258,6 +325,10 @@ export const Sequence = z
     start: z.number().int().min(0),
     end: z.number().int().positive(),
     loop: z.boolean(),
+    /** How fast the head runs, 1 as the clock does (the engine's `playRate`). */
+    playRate: z.number().gt(0).max(MAX_PLAY_RATE).default(1),
+    /** Whether it holds its last frame at the end, its tracks not completed (`pauseAtEnd`). */
+    pauseAtEnd: z.boolean().default(false),
     /** Auto-play: played as the scene starts, in play mode and in the exported game. */
     playOnStart: z.boolean(),
     bindings: z.array(SequenceBinding),
@@ -283,6 +354,8 @@ export const emptySequence = (template: SequenceTemplate, levelId: string | null
   start: 0,
   end: DEFAULT_SEQUENCE_DURATION,
   loop: false,
+  playRate: 1,
+  pauseAtEnd: false,
   playOnStart: false,
   bindings: [],
   cuts: [],

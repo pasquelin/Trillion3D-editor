@@ -329,6 +329,7 @@
       "undo": "撤销序列编辑",
       "redo": "重做序列编辑",
       "settings": "设置序列",
+      "trackSettings": "Set what a track does at the end",
       "rangeToPlayhead": "将播放范围设为播放头",
       "bind": "将 Actor 添加到序列",
       "unbind": "从序列中移除 Actor",

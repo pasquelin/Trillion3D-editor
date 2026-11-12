@@ -7,7 +7,7 @@
  * « Normalized » view does.
  */
 import { SECOND, type Us } from '@shared/domain/time'
-import type { SequenceKey, SequenceTrack } from '@/model/sequence'
+import type { HandleSide, SequenceChannel, SequenceKey, SequenceTrack } from '@/model/sequence'
 import { valueAt } from '@/runtime/sequenceCurve'
 import { paintRuler, readRulerStyle } from './ruler'
 import { RULER_HEIGHT, timeToX, xToTime, type Viewport } from './timelineGeometry'
@@ -50,7 +50,9 @@ const readPalette = memoPalette((): Palette => ({
 /** What the view's height spans: every key and the curve between them, never a flat zero span. */
 export type ValueRange = { low: number; high: number }
 
-function spanOf(keys: readonly SequenceKey[], from: Us, to: Us) {
+/** What one channel's height spans: its keys, and the curve drawn between `from` and `to`. */
+function spanOf(channel: SequenceChannel, from: Us, to: Us) {
+  const keys = channel.keys
   let low = Number.POSITIVE_INFINITY
   let high = Number.NEGATIVE_INFINITY
   for (const key of keys) {
@@ -58,7 +60,7 @@ function spanOf(keys: readonly SequenceKey[], from: Us, to: Us) {
     high = Math.max(high, key.value)
   }
   for (let step = 0; keys.length > 0 && step <= SAMPLES; step += 1) {
-    const value = valueAt(keys, from + ((to - from) * step) / SAMPLES)
+    const value = valueAt(keys, from + ((to - from) * step) / SAMPLES, channel)
     if (value === undefined) continue
     low = Math.min(low, value)
     high = Math.max(high, value)
@@ -73,7 +75,7 @@ const settled = ({ low, high }: ValueRange): ValueRange => {
 
 /** One scale for every channel: the absolute view. */
 export function valueRange(track: SequenceTrack, from: Us, to: Us): ValueRange {
-  const spans = track.channels.map(channel => spanOf(channel.keys, from, to))
+  const spans = track.channels.map(channel => spanOf(channel, from, to))
   return settled({
     low: Math.min(...spans.map(span => span.low)),
     high: Math.max(...spans.map(span => span.high)),
@@ -91,7 +93,7 @@ export function channelRanges(
     const shared = valueRange(track, from, to)
     return track.channels.map(() => shared)
   }
-  return track.channels.map(channel => settled(spanOf(channel.keys, from, to)))
+  return track.channels.map(channel => settled(spanOf(channel, from, to)))
 }
 
 const yOf = (value: number, range: ValueRange, size: Size) =>
@@ -137,7 +139,7 @@ export function handlesOf(
 export function slopeOfHandle(
   key: SequenceKey,
   point: Point,
-  side: 'arrive' | 'leave',
+  side: HandleSide,
   range: ValueRange,
   viewport: Viewport,
   size: Size,
@@ -150,7 +152,7 @@ export function slopeOfHandle(
   return -dy / pixelsPerValue(range, size) / seconds
 }
 
-export type CurvePaint = {
+type CurvePaint = {
   track: SequenceTrack
   viewport: Viewport
   fps: number
@@ -184,10 +186,18 @@ export function paintCurves(context: CanvasRenderingContext2D, paint: CurvePaint
     context.strokeStyle = channelColour(palette, paint.track, index)
     context.lineWidth = 1.5
     context.beginPath()
+    // Where the channel gives no value (an extrapolation of `none`) the line stops: a gap, not 0.
+    let drawing = false
     for (let x = 0; x <= size.width; x += 2) {
-      const y = yOf(valueAt(channel.keys, xToTime(x, paint.viewport)) ?? 0, range, size)
-      if (x === 0) context.moveTo(x, y)
-      else context.lineTo(x, y)
+      const value = valueAt(channel.keys, xToTime(x, paint.viewport), channel)
+      if (value === undefined) {
+        drawing = false
+        continue
+      }
+      const y = yOf(value, range, size)
+      if (drawing) context.lineTo(x, y)
+      else context.moveTo(x, y)
+      drawing = true
     }
     context.stroke()
     for (const key of channel.keys) {
@@ -232,10 +242,10 @@ function paintHandles(
   }
 }
 
-export type CurveHit =
+type CurveHit =
   | { kind: 'ruler'; time: Us }
   | { kind: 'key'; channel: number; time: Us }
-  | { kind: 'handle'; side: 'arrive' | 'leave'; channel: number; time: Us }
+  | { kind: 'handle'; side: HandleSide; channel: number; time: Us }
   | null
 
 /** What a press lands on: the ruler, the picked key's handles, or the nearest key in reach. */
@@ -253,7 +263,7 @@ export function hitCurves(
   const pickedRange = picked ? ranges[picked.channel] : undefined
   if (picked && pickedKey?.interpolation === 'cubic' && pickedRange) {
     const handles = handlesOf(pickedKey, pickedRange, viewport, size)
-    for (const side of ['arrive', 'leave'] satisfies ('arrive' | 'leave')[])
+    for (const side of ['arrive', 'leave'] satisfies HandleSide[])
       if (Math.hypot(handles[side].x - point.x, handles[side].y - point.y) <= KEY_GRAB)
         return { kind: 'handle', side, ...picked }
   }
