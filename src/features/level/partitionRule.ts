@@ -37,18 +37,11 @@ export const entersPartition = (actor: Actor): boolean =>
   actor.kind === 'mesh' || actor.kind === 'model'
 
 /**
- * Why the scene's build leaves an actor out whole, as the engine's world file refuses it
- * (`docs/compiler/input-formats.md` « World files », engine `40e9f9b6c0`): it stays an object of
- * its own, never streamed nor replaced. Null when it enters. Asked of the engine: every case but
- * `source`, the editor's own and for good (`LASTING`).
+ * Why the scene's build leaves an actor out whole: what the game animates, moves or runs a script
+ * on stays an object of its own, as the game drives it, never streamed nor replaced. Null when it
+ * enters. Only a source's holds for good (`LASTING`); the others are the build's for now.
  */
-export const PartitionRefusal = z.enum([
-  'animated',
-  'moving',
-  'scripted',
-  'source',
-  'graphMaterial',
-])
+export const PartitionRefusal = z.enum(['animated', 'moving', 'scripted', 'source'])
 export type PartitionRefusal = z.infer<typeof PartitionRefusal>
 
 /** Whether a model plays a clip or a graph: an animation set to play nothing leaves it still. */
@@ -79,8 +72,6 @@ export function partitionRefusal(actor: Actor): PartitionRefusal | null {
   if (first) return COMPONENT_REFUSAL[first.type]
   if (actor.kind === 'mesh' && (actor.physics === 'dynamic' || actor.physics === 'kinematic'))
     return 'moving'
-  // A material graph is not compiled yet: the engine is asked to bake it into pictures.
-  if (actor.kind === 'mesh' && actor.materialFile) return 'graphMaterial'
   return null
 }
 

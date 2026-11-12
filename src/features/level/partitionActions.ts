@@ -41,7 +41,7 @@ import {
  * A scene's loading and HLOD, as agents reach them: its grids — the loading distances — and its
  * default HLOD layer (`Level.partition`), and each actor's own rule (`Actor.partition`), under the
  * compiler's names. A layer is a `.hlod.json` file (`hlodLayer.*`), named by its path. Saved and
- * undone with the scene; the scene's build comes next (`ecarts-moteur.md`).
+ * undone with the scene; `level.buildHlod` builds the scene's HLOD from them.
  */
 
 /** Why the build leaves an actor out, in words an agent acts on. */
@@ -51,8 +51,6 @@ const REFUSED: Record<PartitionRefusal, string> = {
   moving: 'its physics moves it, which keeps it an object of its own',
   source:
     'it carries a streaming source, which stays loaded for the cells around it to load: an object of its own',
-  graphMaterial:
-    'its material is a graph (.mtlx), which the compiler cannot bake yet; the engine is asked to',
 }
 
 /** Whether a change only takes settings back to their defaults. */
@@ -122,7 +120,7 @@ export const PARTITION_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'level.getPartition',
     title: 'actions.level.getPartition',
-    description: `Reads the open scene's loading and HLOD: its grids (each a loading distance: name, cellSize, loadingRange in metres) and its default HLOD layer (a ${HLOD_LAYER_EXTENSION} path; null: the engine's default chain), and one actor's own settings when \`id\` is given, with why the build would leave it out (refused). Saved with the scene; the scene's build comes next.`,
+    description: `Reads the open scene's loading and HLOD: its grids (each a loading distance: name, cellSize, loadingRange in metres) and its default HLOD layer (a ${HLOD_LAYER_EXTENSION} path; null: the engine's default chain), and one actor's own settings when \`id\` is given, with why the build would leave it out (refused). Saved with the scene; level.buildHlod builds the scene's HLOD from them.`,
     input: z.object({ id: z.string().optional() }),
     risk: 'read',
     unavailable: noLevel,

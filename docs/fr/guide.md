@@ -1300,8 +1300,8 @@ caméra sert de source** (chargement du monde, dans les réglages) décoché, ri
 qu'autour de ces acteurs. L'acteur qui porte une source reste toujours chargé, hors du chargement
 par zones et du HLOD : sa propre cellule ne peut pas l'emporter.
 
-Un modèle animé, un objet scripté, poussé par la physique ou qui porte un matériau en graphe reste
-à part pour l’instant : ses réglages sont grisés, et leur bulle dit pourquoi.
+Un modèle animé, un objet scripté ou poussé par la physique reste à part pour l’instant : ses
+réglages sont grisés, et leur bulle dit pourquoi.
 
 ## Générer avec une IA
 

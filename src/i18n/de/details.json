@@ -490,8 +490,7 @@
         "animated": "Ein animiertes Modell bleibt ein eigenes Objekt: Es fällt noch nicht unter das Laden nach Zonen oder das HLOD. Die Engine arbeitet daran.",
         "scripted": "Ein Objekt mit einem Skript oder einer Komponente, die es bewegt, bleibt ein eigenes Objekt: Es fällt noch nicht unter das Laden nach Zonen oder das HLOD. Die Engine arbeitet daran.",
         "moving": "Ein Objekt, das die Physik bewegt, bleibt ein eigenes Objekt: Es fällt noch nicht unter das Laden nach Zonen oder das HLOD. Die Engine arbeitet daran.",
-        "source": "Ein Objekt mit einer Ladequelle bleibt immer geladen, damit die Zonen um es herum laden: Es bleibt ein eigenes Objekt, außerhalb des Ladens nach Zonen und des HLOD.",
-        "graphMaterial": "Sein Material ist ein Graph, den die Engine noch nicht in Bildern für das ferne Modell backen kann: Das Objekt bleibt vorerst getrennt. Die Engine arbeitet daran."
+        "source": "Ein Objekt mit einer Ladequelle bleibt immer geladen, damit die Zonen um es herum laden: Es bleibt ein eigenes Objekt, außerhalb des Ladens nach Zonen und des HLOD."
       }
     },
     "hlod": {
