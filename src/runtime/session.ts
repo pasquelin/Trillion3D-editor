@@ -26,6 +26,7 @@ import { createLevelSync } from './levelSync'
 import { releaseDetachedMaterials } from './materialFiles'
 import { groundSurfaceAt, loadGroundFiles } from './groundLayers'
 import { terrainFilesOf } from './terrainFiles'
+import { infosOf } from '@/model/landscape'
 import { createWorldLayersSync } from './terrainSync'
 import { createFoliageSurface, DENSITY_GROUP, densityScaleOf } from './foliageSurface'
 import { createGrassField } from './grassField'
@@ -334,13 +335,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     effects,
     sounds: sounds.api,
     surfaceAt: (x, z) =>
-      groundSurfaceAt(
-        level.world?.layers ?? [],
-        terrainFiles,
-        level.landscape?.layerInfos ?? [],
-        x,
-        z,
-      ),
+      groundSurfaceAt(level.world?.layers ?? [], terrainFiles, infosOf(level), x, z),
   })
   cinematics = createGameSequences(host.sequences ?? [], level.id, {
     engine,

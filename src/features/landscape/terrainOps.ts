@@ -8,9 +8,10 @@ import type {
   ScatterLayer,
   TerrainEditLayer,
 } from '@/model/world'
-import { landscapeOf, reserveSplineEdit, splineEditOf, splinesOn } from '@/model/landscapeEdits'
+import { infosOf } from '@/model/landscape'
+import { reserveSplineEdit, splineEditOf, splinesOn } from '@/model/landscapeEdits'
 import { paintedTerrainUnder } from './groundMaterials'
-import { softnessAt } from '@/runtime/groundLayers'
+import { paintLayersFor, softnessReader } from '@/runtime/groundLayers'
 import {
   addTerrainEdit,
   addWorldLayer,
@@ -30,6 +31,7 @@ import {
 } from '@/model/worldEdits'
 import {
   emptyGroundWeights,
+  groundDabRect,
   paintGroundChannelDisk,
   paintGroundDisk,
   paintWeightAt,
@@ -112,7 +114,7 @@ import {
 import {
   editorTerrainFiles,
   terrainFolder,
-  writeGroundWeights,
+  reserveGroundWeights,
   writeHeightmap,
 } from './terrainProject'
 import { making } from '@/project/documentPaths'
@@ -606,16 +608,10 @@ async function softnessOf(terrainId: string): Promise<(sx: number, sz: number) =
   const paint = terrain.groundWeights
     ? await editorTerrainFiles.loadGroundPaint(terrain.groundWeights.assetId)
     : null
-  const infos = landscapeOf(requireLevel()).layerInfos
+  const infos = infosOf(requireLevel())
   const step = texelStep(terrain.size, samples)
-  return (sx, sz) =>
-    softnessAt(
-      terrain,
-      paint,
-      infos,
-      terrain.origin.x + sx * step.x,
-      terrain.origin.z + sz * step.z,
-    )
+  const softness = softnessReader(terrain, paint, infos)
+  return (sx, sz) => softness(terrain.origin.x + sx * step.x, terrain.origin.z + sz * step.z)
 }
 
 /** The image of an alpha or pattern brush, read once; the circle needs none. */
@@ -822,26 +818,99 @@ function groundDabMode(settings: SculptSettings, level: number | null): GroundDa
 }
 
 /**
- * A ground-paint stroke: dabs written into the weights held in memory and shown live, the picture
- * saved once when it ends (one file, one undo step), as the studio's paint session does.
+ * What the ground strokes of a terrain of a level share while any is under way: the one latest
+ * picture every stroke paints on and the next one starts from, so none depends on a save and two
+ * at once drop nothing of each other. A stroke's end changes the document at once — the new file's
+ * path reserved and its picture kept decoded under it, the file written after —, so an undo and the
+ * stale check see one order. `paths` are the weights files the document may hold while the picture
+ * stands for it: the current one, which the last end reserved. Any other (an undo, an agent's edit)
+ * and it is stale. `open` counts the strokes that may still dab.
+ */
+type GroundSlot = { paint: GroundPaint | null; paths: Set<string | null>; open: number }
+const groundSlots = new Map<string, GroundSlot>()
+
+/** What the document holds of the terrain's weights now: its path, or null. */
+const weightsPathOf = (level: Level, terrainId: string): string | null =>
+  terrainOf(level, terrainId).groundWeights?.assetId ?? null
+
+/** The slot of a terrain of the open level; the slots of other levels belong to closed ones. */
+function slotOf(level: Level, terrainId: string): { key: string; slot: GroundSlot } {
+  for (const key of [...groundSlots.keys()])
+    if (!key.startsWith(`${level.id}:`)) groundSlots.delete(key)
+  const key = `${level.id}:${terrainId}`
+  let slot = groundSlots.get(key)
+  if (!slot) {
+    slot = { paint: null, paths: new Set([weightsPathOf(level, terrainId)]), open: 0 }
+    groundSlots.set(key, slot)
+  }
+  return { key, slot }
+}
+
+/**
+ * A ground-paint stroke: dabs written into the terrain's latest picture, held in memory and shown
+ * live, the picture saved once when it ends (one file, one undo step), as the studio's paint
+ * session does.
  */
 export function startGroundStroke(terrainId: string) {
-  let paint: GroundPaint | null = null
+  /** Open until it ends or is dropped; then it dabs no more, however many dabs are queued. */
+  let state: 'open' | 'ended' | 'abandoned' = 'open'
+  /** The terrain's slot, once a dab passed the lock: from then on this stroke counts as open. */
+  let held: { key: string; slot: GroundSlot } | null = null
+  let dabbed = false
   /** What a Flatten of the weights levels to: the weight under the stroke's first dab. */
   let level: number | null = null
-  const load = async (): Promise<GroundPaint> => {
-    if (paint) return paint
-    const terrain = terrainOf(requireLevel(), terrainId)
-    refuseLockedSculpt(terrain)
-    const held = terrain.groundWeights
-      ? await editorTerrainFiles.loadGroundPaint(terrain.groundWeights.assetId)
-      : emptyGroundWeights(SCATTER_MASK_TEXELS, SCATTER_MASK_TEXELS)
-    paint = held
-    return held
+
+  /** Ends the stroke as `next`; with no stroke left, the viewport shows the document alone. */
+  const close = (next: 'ended' | 'abandoned'): boolean => {
+    if (state !== 'open') return false
+    state = next
+    if (!held) return true
+    const { key, slot } = held
+    slot.open--
+    if (slot.open === 0) {
+      if (groundSlots.get(key) === slot) groundSlots.delete(key)
+      currentTerrainView()?.layers.terrain.releaseGround(terrainId)
+    }
+    return true
   }
+
+  /** The picture to paint on, read from the document when none is under way. */
+  const picture = async (): Promise<{ paint: GroundPaint; loaded: boolean }> => {
+    const now = requireLevel()
+    if (!held) {
+      // A locked terrain refuses every dab, not only the first: counted once the lock allowed it.
+      refuseLockedSculpt(terrainOf(now, terrainId))
+      held = slotOf(now, terrainId)
+      held.slot.open++
+    }
+    const { slot } = held
+    // The document moved by another hand since the picture was painted: it is no longer ours.
+    // The dabs of the strokes still open on it go with it; the ended ones are in the document.
+    if (slot.paint && !slot.paths.has(weightsPathOf(now, terrainId))) slot.paint = null
+    let loaded = false
+    if (!slot.paint) {
+      loaded = true
+      slot.paths = new Set([weightsPathOf(now, terrainId)])
+      const terrain = terrainOf(now, terrainId)
+      try {
+        slot.paint ??= terrain.groundWeights
+          ? await editorTerrainFiles.loadGroundPaint(terrain.groundWeights.assetId)
+          : emptyGroundWeights(SCATTER_MASK_TEXELS, SCATTER_MASK_TEXELS)
+      } catch (error) {
+        // Nothing to paint on: the stroke is over, and must not hold the terrain open.
+        close('abandoned')
+        throw error
+      }
+    }
+    return { paint: slot.paint, loaded }
+  }
+
   return {
     async dab(stroke: GroundStroke): Promise<number> {
-      let current = await load()
+      if (state !== 'open') return 0
+      const base = await picture()
+      if (state !== 'open' || !held) return 0
+      let current = base.paint
       const terrain = terrainOf(requireLevel(), terrainId)
       const { dabs } = stroke
       const settings = stroke.settings ?? sculptSettingsOf(useSculptSettings.getState())
@@ -854,6 +923,11 @@ export function startGroundStroke(terrainId: string) {
           paintWeightAt(current, extent, stroke.channel, first[0], first[1]) * 255,
         )
       const mode = groundDabMode(settings, level)
+      // The pixels the dabs reach, found once each and joined without another rect.
+      let minX = Infinity
+      let maxX = -Infinity
+      let minZ = Infinity
+      let maxZ = -Infinity
       for (const [index, [x, z]] of dabs.entries()) {
         const size = 'sizes' in stroke ? stroke.sizes[index] : stroke
         const disk = {
@@ -863,27 +937,72 @@ export function startGroundStroke(terrainId: string) {
           amount: stroke.amount,
           falloff: size?.falloff ?? 0,
         }
-        if (mode) current = groundModeDab(current, extent, disk, stroke.channel, mode)
+        const reach = groundDabRect(current, extent, disk)
+        if (!reach) continue
+        minX = Math.min(minX, reach.minX)
+        maxX = Math.max(maxX, reach.maxX)
+        minZ = Math.min(minZ, reach.minZ)
+        maxZ = Math.max(maxZ, reach.maxZ)
+        if (mode) current = groundModeDab(current, extent, disk, stroke.channel, mode, reach)
         else if (stroke.erase || settings.weightTargetUse) {
           const color: [number, number, number, number] = [0, 0, 0, 0]
           color[offset] = stroke.erase ? 0 : Math.round(settings.weightTarget * 255)
-          current = paintGroundDisk(current, extent, { ...disk, color }, offset)
-        } else current = paintGroundChannelDisk(current, extent, disk, stroke.channel)
+          current = paintGroundDisk(current, extent, { ...disk, color }, offset, reach)
+        } else current = paintGroundChannelDisk(current, extent, disk, stroke.channel, reach)
       }
-      paint = current
-      currentTerrainView()?.layers.terrain.paintGround(terrainId, current)
+      held.slot.paint = current
+      const touched = minX <= maxX
+      if (touched) dabbed = true
+      // The viewport writes the pixels the dabs reach, not the whole picture; none reached, and
+      // the picture is as it was: nothing is compared. A picture read afresh differs from the one
+      // drawn anywhere: all of it is compared.
+      if (touched || base.loaded)
+        currentTerrainView()?.layers.terrain.paintGround(
+          terrainId,
+          current,
+          base.loaded || !touched ? undefined : { minX, maxX, minZ, maxZ },
+        )
       return dabs.length
     },
-    /** Saves the weights picture and points the terrain at it, in `gesture`'s undo step if given. */
+    /**
+     * Points the terrain at the picture, in `gesture`'s undo step if given, at once; its file is
+     * written after. A file that cannot be written puts the document back where it was.
+     */
     async end(gesture?: string): Promise<string | null> {
-      if (!paint) return null
+      const painted = held?.slot.paint
+      if (!held || !dabbed || !painted) {
+        close('ended')
+        return null
+      }
+      const { slot } = held
+      if (state !== 'open') return null
       const terrain = terrainOf(requireLevel(), terrainId)
-      const folder = dirname(terrain.heightmap.assetId)
-      const path = await writeGroundWeights(folder, paint)
-      editLevel(gesture ?? `terrain:${terrainId}:groundWeights:${path}`, level =>
-        patchTerrain(level, terrainId, { groundWeights: { assetId: path } }),
+      const before = weightsPathOf(requireLevel(), terrainId)
+      const reserved = reserveGroundWeights(dirname(terrain.heightmap.assetId), painted)
+      slot.paths = new Set([reserved.path])
+      editLevel(gesture ?? `terrain:${terrainId}:groundWeights:${reserved.path}`, level =>
+        patchTerrain(level, terrainId, { groundWeights: { assetId: reserved.path } }),
       )
-      return path
+      close('ended')
+      try {
+        await reserved.written
+      } catch (error) {
+        // The document may not point at a file that is not there.
+        if (weightsPathOf(requireLevel(), terrainId) === reserved.path) {
+          editLevel(`terrain:${terrainId}:groundWeights:${reserved.path}:unwritten`, level =>
+            patchTerrain(level, terrainId, { groundWeights: before ? { assetId: before } : null }),
+          )
+          slot.paint = null
+          slot.paths = new Set([before])
+          currentTerrainView()?.layers.terrain.releaseGround(terrainId)
+        }
+        throw error
+      }
+      return reserved.path
+    },
+    /** The stroke is dropped without its end (the viewport goes): it dabs no more. */
+    abandon(): void {
+      close('abandoned')
     },
   }
 }
@@ -946,7 +1065,14 @@ export async function deriveScatterMask(
   if (!terrain?.groundWeights)
     throw new Error('No enabled terrain with painted ground weights lies under this scatter layer')
   const paint = await editorTerrainFiles.loadGroundPaint(terrain.groundWeights.assetId)
-  const weights = scatterMaskFromGroundPaint(paint, terrain, scatter, scatter.grain, channel)
+  const weights = scatterMaskFromGroundPaint(
+    paint,
+    terrain,
+    scatter,
+    scatter.grain,
+    channel,
+    paintLayersFor(terrain, infosOf(requireLevel())),
+  )
   const next = editLevel(`terrain:${scatterId}:mask:derive`, current =>
     patchScatter(current, scatterId, { mask: { kind: 'painted', weights } }),
   )

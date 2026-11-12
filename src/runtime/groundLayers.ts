@@ -1,11 +1,34 @@
 import type { GroundSurface } from '@game'
-import { DEFAULT_LAYER_INFO, type LayerInfo } from '@/model/landscape'
-import type { GroundMaterialChannel, ReliefLayer, WorldLayer } from '@/model/world'
-import { paintPixelAt, type GroundPaint } from '@/shared/domain/groundPaint'
-import { containsXZ } from '@/shared/domain/relief'
-import { enabledTerrains, groundMaterialChannelOffset } from '@/shared/domain/world'
-import { terrainHeightAt } from './scatterSurface'
+import type { TerrainLayer } from 'trillion3d'
+import { layerInfoIn, type LayerInfo } from '@/model/landscape'
+import {
+  GROUND_MATERIAL_CHANNELS,
+  type GroundMaterialChannel,
+  type GroundMaterialLayer,
+  type ReliefLayer,
+  type WorldLayer,
+} from '@/model/world'
+import {
+  paintLayersOf,
+  readSettled,
+  settledWeightsAt,
+  type GroundPaint,
+  type PaintLayers,
+} from '@/shared/domain/groundPaint'
+import type { HeightmapSamples } from '@/shared/domain/heightmap'
+import {
+  bilinearHeight,
+  containsXZ,
+  sameExtent,
+  type ReliefExtent,
+  type ReliefOverlay,
+  type ReliefRead,
+} from '@/shared/domain/relief'
+import { fastReliefReader } from '@/shared/domain/reliefFastRead'
+import { enabledTerrains } from '@/shared/domain/world'
+import { clamp } from '@/shared/numeric'
 import type { TerrainFiles } from './terrainFiles'
+import { engineGrid } from './terrainGrid'
 
 /**
  * What a terrain's paint layers weigh at a point, and which of them is the ground there: the
@@ -14,65 +37,233 @@ import type { TerrainFiles } from './terrainFiles'
  * game, which both hold the weights picture decoded.
  */
 
-/** One paint layer's share of the ground at a point, its weights summed to 1 as they are drawn. */
-export type LayerWeight = { channel: GroundMaterialChannel; weight: number }
-
-/** The paint layers of `terrain` weighed at world (x, z); none off the terrain or without layers. */
-export function layerWeightsAt(
-  terrain: ReliefLayer,
-  paint: GroundPaint | null,
-  x: number,
-  z: number,
-): LayerWeight[] {
-  if (!containsXZ(terrain, x, z)) return []
-  const channels = terrain.groundMaterials.map(material => material.channel)
-  const first = channels[0]
-  if (!first) return []
-  // Without a weights picture the first layer covers the ground, as the studio draws it.
-  if (!paint) return [{ channel: first, weight: 1 }]
-  const at = paintPixelAt(paint, terrain, x, z)
-  const raw = channels.map(channel => ({
-    channel,
-    weight: (paint.pixels[at + groundMaterialChannelOffset(channel)] ?? 0) / 255,
-  }))
-  const total = raw.reduce((sum, layer) => sum + layer.weight, 0)
-  if (total <= 0) return [{ channel: first, weight: 1 }]
-  return raw.map(layer => ({ channel: layer.channel, weight: layer.weight / total }))
+/** The ground materials in channel order, r first: the engine's layers, one each. */
+export function orderedLayers(layers: readonly GroundMaterialLayer[]): GroundMaterialLayer[] {
+  return GROUND_MATERIAL_CHANNELS.flatMap(channel => {
+    const found = layers.find(candidate => candidate.channel === channel)
+    return found ? [found] : []
+  })
 }
 
-const infoOf = (infos: readonly LayerInfo[], terrainId: string, channel: GroundMaterialChannel) =>
-  infos.find(info => info.terrainId === terrainId && info.channel === channel) ?? {
-    terrainId,
-    channel,
-    ...DEFAULT_LAYER_INFO,
-  }
+/** A terrain's paint layers as the engine's terrain holds them (`TerrainOptions.layers`). */
+export type EngineGround = {
+  layers: TerrainLayer[]
+  /** The same layers prepared to read the weights picture by (`paintLayersFor`). */
+  reading: PaintLayers
+  /** What decides the layers: a terrain made with other ones is made again. */
+  key: string
+}
 
 /**
- * The ground at a point: the heaviest paint layer among those painted past their Layer Info's
- * minimum weight, and its physical material (null when it names none).
+ * The engine's layers of `terrain`: its ground materials in channel order, named by their channel,
+ * each with how it blends, which is all the drawing reads. With `physics`, also what only a body
+ * or a ray reads: the least weight that lets the layer dominate a quad, and its physical material
+ * (named, with its friction and restitution; none while it names none). The editor draws without
+ * them, so a Layer Info slider never remakes the terrain it shows.
+ */
+export function engineGround(
+  terrain: ReliefLayer,
+  infos: readonly LayerInfo[],
+  physics: boolean,
+): EngineGround {
+  const { layers: reading } = preparedFor(terrain, infos)
+  const layers = reading.channels.map((channel, index): TerrainLayer => {
+    const info = layerInfoIn(infos, terrain.id, channel)
+    const layer: TerrainLayer = { name: channel, blend: reading.blends[index] }
+    if (!physics) return layer
+    layer.minimumWeight = info.minimumWeight
+    if (info.physicalMaterial)
+      layer.physicalMaterial = {
+        name: info.physicalMaterial,
+        friction: info.friction,
+        restitution: info.restitution,
+      }
+    return layer
+  })
+  return { layers, reading, key: JSON.stringify(layers) }
+}
+
+/** Where terrain sample `sample` of `count` falls on a picture of `pixels`, fractions kept. */
+const samplePixel = (sample: number, count: number, pixels: number): number =>
+  clamp((sample / Math.max(1, count - 1)) * (pixels - 1), 0, pixels - 1)
+
+/**
+ * The weight of each engine layer at terrain sample (sx, sz), written into `out`: the picture read
+ * between its four nearest pixels, settled as the engine's blend reads them (`settleWeights`), and
+ * the first layer alone where nothing is painted or there is no picture. `samples` are the
+ * terrain's own; the picture is stretched over them, its first pixel on the first sample and its
+ * last on the last. The layers are the ones the terrain is drawn with.
+ */
+export function groundWeightReader(
+  paint: GroundPaint | null,
+  samples: { width: number; height: number },
+  { offsets, blends }: PaintLayers,
+): (sx: number, sz: number, out: Float32Array) => void {
+  return (sx, sz, out) =>
+    readSettled(
+      paint,
+      samplePixel(sx, samples.width, paint?.width ?? 1),
+      samplePixel(sz, samples.height, paint?.height ?? 1),
+      offsets,
+      blends,
+      out,
+    )
+}
+
+/** What a terrain's layers are read with, prepared once and kept with its scratch space. */
+type Prepared = {
+  layers: PaintLayers
+  /** Four times each layer's minimum weight: the least a quad's four corners sum to. */
+  least: number[]
+  physical: string[]
+  sums: number[]
+  corner: number[]
+}
+
+/** The prepared layers of each terrain, kept while its materials and the Layer Infos last. */
+const prepared = new WeakMap<ReliefLayer, { infos: readonly LayerInfo[]; held: Prepared }>()
+
+function preparedFor(terrain: ReliefLayer, infos: readonly LayerInfo[]): Prepared {
+  const kept = prepared.get(terrain)
+  if (kept && kept.infos === infos) return kept.held
+  const ordered = orderedLayers(terrain.groundMaterials).map(({ channel }) => ({
+    channel,
+    info: layerInfoIn(infos, terrain.id, channel),
+  }))
+  const held: Prepared = {
+    layers: paintLayersOf(ordered.map(({ channel, info }) => ({ channel, blend: info.blend }))),
+    least: ordered.map(({ info }) => 4 * 255 * info.minimumWeight),
+    physical: ordered.map(({ info }) => info.physicalMaterial),
+    sums: ordered.map(() => 0),
+    corner: ordered.map(() => 0),
+  }
+  prepared.set(terrain, { infos, held })
+  return held
+}
+
+/**
+ * A terrain's paint layers prepared to be read: channel order, each one's blend, settled by it.
+ * Kept per terrain, so a query per point allocates nothing; what a read returns is overwritten by
+ * the next.
+ */
+export const paintLayersFor = (terrain: ReliefLayer, infos: readonly LayerInfo[]): PaintLayers =>
+  preparedFor(terrain, infos).layers
+
+/**
+ * The ground at a point as the engine's terrain decides it for a body or a ray
+ * (`dominantLayer` in the engine): over the quad of the terrain's own `samples` the point is in,
+ * the layer of most weight summed over the quad's four corners — each corner's weights settled and
+ * stored as bytes —, at least four times its minimum weight; and that layer's weight at the point,
+ * read as the drawing reads it, and its physical material (null when it names none). Null where no
+ * layer is painted past its minimum.
  */
 export function dominantLayer(
   terrain: ReliefLayer,
   paint: GroundPaint | null,
   infos: readonly LayerInfo[],
+  samples: { width: number; height: number },
   x: number,
   z: number,
 ): { channel: GroundMaterialChannel; weight: number; physicalMaterial: string | null } | null {
-  let best: LayerWeight | null = null
-  for (const layer of layerWeightsAt(terrain, paint, x, z)) {
-    const info = infoOf(infos, terrain.id, layer.channel)
-    if (layer.weight <= 0 || layer.weight < info.minimumWeight) continue
-    if (!best || layer.weight > best.weight) best = layer
+  if (!containsXZ(terrain, x, z)) return null
+  const { layers, least, physical, sums, corner } = preparedFor(terrain, infos)
+  const { channels, offsets, blends } = layers
+  if (channels.length === 0) return null
+  const lastX = Math.max(1, samples.width - 1)
+  const lastZ = Math.max(1, samples.height - 1)
+  // The quad the point is in, as the engine's `quadAt` finds it on its grid, which is the
+  // terrain's padded to whole components: clamped to that grid's last quad. Its corners past the
+  // terrain's own samples repeat its edge, as the weights written there do.
+  const grid = engineGrid(samples, terrain, terrain.grain)
+  const i = Math.min(
+    Math.floor(((x - terrain.origin.x) / terrain.size.x) * lastX),
+    grid.samplesX - 2,
+  )
+  const j = Math.min(
+    Math.floor(((z - terrain.origin.z) / terrain.size.z) * lastZ),
+    grid.samplesZ - 2,
+  )
+  sums.fill(0)
+  for (let corners = 0; corners < 4; corners++) {
+    const fx = samplePixel(Math.min(i + (corners & 1), lastX), samples.width, paint?.width ?? 1)
+    const fz = samplePixel(Math.min(j + (corners >> 1), lastZ), samples.height, paint?.height ?? 1)
+    readSettled(paint, fx, fz, offsets, blends, corner)
+    for (let layer = 0; layer < sums.length; layer++)
+      sums[layer] = (sums[layer] ?? 0) + Math.round((corner[layer] ?? 0) * 255)
   }
-  if (!best) return null
-  const named = infoOf(infos, terrain.id, best.channel).physicalMaterial
-  return { ...best, physicalMaterial: named || null }
+  let best = -1
+  let most = 0
+  for (let layer = 0; layer < sums.length; layer++) {
+    const sum = sums[layer] ?? 0
+    if (sum > most && sum >= (least[layer] ?? 0)) {
+      best = layer
+      most = sum
+    }
+  }
+  const channel = channels[best]
+  if (!channel) return null
+  // The point's own weights, read once, settled as the drawing settles them.
+  const weight = settledWeightsAt(paint, terrain, layers, x, z)[best] ?? 0
+  return { channel, weight, physicalMaterial: physical[best] || null }
 }
 
 /**
- * What `game.surfaceAt` answers: the terrain at world (x, z) — the first enabled one there, as
- * they are drawn —, its height, and its dominant layer; null off every terrain. The heightmaps
- * and weights pictures must be decoded in `files` first.
+ * The readers of the terrains' combined heights, by edit list then by heightmap, with the grain
+ * and extent they were made for: kept across the document's other edits.
+ */
+const heightReaders = new WeakMap<
+  readonly ReliefOverlay[],
+  WeakMap<HeightmapSamples, { grain: number; extent: ReliefExtent; read: ReliefRead }>
+>()
+
+/** World Y of `terrain` at (x, z) from its decoded `samples`, bilinear, through a kept reader. */
+function heightOn(terrain: ReliefLayer, samples: HeightmapSamples, x: number, z: number): number {
+  const { origin, size, elevation } = terrain
+  const extent: ReliefExtent = { origin, size, elevation }
+  let byMap = heightReaders.get(terrain.edits)
+  if (!byMap) heightReaders.set(terrain.edits, (byMap = new WeakMap()))
+  let held = byMap.get(samples)
+  if (!held || held.grain !== terrain.grain || !sameExtent(held.extent, extent)) {
+    held = {
+      grain: terrain.grain,
+      extent,
+      read: fastReliefReader(samples, terrain.grain, terrain.edits, extent),
+    }
+    byMap.set(samples, held)
+  }
+  return bilinearHeight(held.read, samples, extent, x, z)
+}
+
+/**
+ * The terrain at world (x, z) as the game stands on it: the topmost among `terrains` containing
+ * the point (the first when they are as high), with its height there and its decoded samples; a
+ * terrain whose heightmap is not decoded is skipped. One rule for `game.surfaceAt`, the
+ * `terrain.surfaceAt` action and the foliage.
+ */
+export function topmostTerrainAt(
+  terrains: readonly ReliefLayer[],
+  files: TerrainFiles,
+  x: number,
+  z: number,
+): { terrain: ReliefLayer; height: number; samples: HeightmapSamples } | null {
+  let top: { terrain: ReliefLayer; height: number; samples: HeightmapSamples } | null = null
+  for (const terrain of terrains) {
+    if (!containsXZ(terrain, x, z)) continue
+    const samples = files.heightmap(terrain.heightmap.assetId)
+    if (!samples) continue
+    const height = heightOn(terrain, samples, x, z)
+    if (!top || height > top.height) top = { terrain, height, samples }
+  }
+  return top
+}
+
+/**
+ * What `game.surfaceAt` and the `terrain.surfaceAt` action answer, one answer from the document:
+ * the topmost terrain at world (x, z) among those overlapping there (the first when they are as
+ * high), its height, and the layer that dominates there by the engine's own rule (`dominantLayer`),
+ * its weight and its physical material; null off every terrain. The heightmaps and weights
+ * pictures must be decoded in `files` first; a terrain whose heightmap is not is left out. The
+ * document holds no hole, so every point of a terrain is ground.
  */
 export function groundSurfaceAt(
   layers: readonly WorldLayer[],
@@ -81,21 +272,16 @@ export function groundSurfaceAt(
   x: number,
   z: number,
 ): GroundSurface | null {
-  const terrain = enabledTerrains(layers).find(
-    one =>
-      x >= one.origin.x &&
-      z >= one.origin.z &&
-      x <= one.origin.x + one.size.x &&
-      z <= one.origin.z + one.size.z,
-  )
-  if (!terrain) return null
+  const top = topmostTerrainAt(enabledTerrains(layers), files, x, z)
+  if (!top) return null
+  const { terrain, height, samples } = top
   const paint = terrain.groundWeights
     ? (files.groundPaint(terrain.groundWeights.assetId) ?? null)
     : null
-  const layer = dominantLayer(terrain, paint, infos, x, z)
+  const layer = dominantLayer(terrain, paint, infos, samples, x, z)
   return {
     terrain: terrain.name,
-    height: terrainHeightAt([terrain], files, x, z) ?? terrain.elevation.min,
+    height,
     layer: layer?.channel ?? null,
     weight: layer?.weight ?? 0,
     physicalMaterial: layer?.physicalMaterial ?? null,
@@ -117,17 +303,21 @@ export async function loadGroundFiles(
 
 /**
  * How much the ground at a point gives to the Erosion tool, its Softness: 1 less each layer's
- * weight times its hardness, never below 0.
+ * weight times its hardness, never below 0. The layers and their hardness are prepared once, the
+ * reader allocates nothing per point.
  */
-export function softnessAt(
+export function softnessReader(
   terrain: ReliefLayer,
   paint: GroundPaint | null,
   infos: readonly LayerInfo[],
-  x: number,
-  z: number,
-): number {
-  let softness = 1
-  for (const layer of layerWeightsAt(terrain, paint, x, z))
-    softness -= layer.weight * infoOf(infos, terrain.id, layer.channel).hardness
-  return Math.max(softness, 0)
+): (x: number, z: number) => number {
+  const layers = paintLayersFor(terrain, infos)
+  const hardness = layers.channels.map(channel => layerInfoIn(infos, terrain.id, channel).hardness)
+  return (x, z) => {
+    const weights = settledWeightsAt(paint, terrain, layers, x, z)
+    let softness = 1
+    for (let index = 0; index < hardness.length; index++)
+      softness -= (weights[index] ?? 0) * (hardness[index] ?? 0)
+    return Math.max(softness, 0)
+  }
 }
