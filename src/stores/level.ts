@@ -12,6 +12,7 @@ import {
   inEditGesture,
   mergesInto,
   newEditGesture,
+  steppedIn,
   writingCancelled,
 } from '@/core/gesture'
 import { createKeyedHistory } from '@/core/historySteps'
@@ -418,7 +419,7 @@ export function editLevel(id: string, change: (level: Level) => Level): Level {
     history,
     levelEdit(id, () => after),
   )
-  if (nextHistory !== history) lastGesture = currentEditGesture()
+  if (nextHistory !== history) lastGesture = steppedIn(currentEditGesture())
   set({ level: next, history: nextHistory, selection: kept(next, selection) })
   return next
 }
@@ -430,6 +431,7 @@ const levelHistory = createKeyedHistory<void, Level>(
     return level ? { state: level, history } : null
   },
   (_, level, history) => set({ level, history, selection: kept(level, get().selection) }),
+  () => lastGesture,
 )
 
 export const undoLevel = (): boolean => levelHistory.undo()

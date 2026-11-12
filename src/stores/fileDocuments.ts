@@ -7,7 +7,7 @@ import {
   type Command,
   type History,
 } from '@/core/history'
-import { currentEditGesture, writingCancelled } from '@/core/gesture'
+import { currentEditGesture, steppedIn, writingCancelled } from '@/core/gesture'
 import { createKeyedHistory } from '@/core/historySteps'
 import { withoutKey } from '@shared/collections'
 import { sameValues } from '@/helpers/objects'
@@ -212,7 +212,7 @@ export function createFileDocuments<T>({ parse, afterSave, write, text }: FileDo
     const gesture = currentEditGesture()
     const merging = gesture !== null && gestures.get(path) === gesture
     const [value, history] = (merging ? runCoalescing : run)(entry.value, entry.history, command)
-    if (history !== entry.history) gestures.set(path, gesture)
+    if (history !== entry.history) gestures.set(path, steppedIn(gesture))
     patch(path, {
       value,
       history,
@@ -301,6 +301,7 @@ export function createFileDocuments<T>({ parse, afterSave, write, text }: FileDo
           ? { history: steps }
           : { value, history: steps, source: formatted(value), ahead: false, trouble: null },
       ),
+    path => gestures.get(path) ?? null,
   )
 
   /**
