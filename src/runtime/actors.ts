@@ -81,9 +81,16 @@ export const isUnder = (node: Object3D, root: Object3D): boolean =>
 export const isLoadedModel = (object: Object3D): object is LoadedModel =>
   'isLoadedModel' in object && object.isLoadedModel === true
 
+/** The compiled model `scene.load` hung under an actor's group, once it has. */
+export const modelIn = (group: Object3D): LoadedModel | null =>
+  group.children.find(isLoadedModel) ?? null
+
 export const bodyOf = (object: Object3D) => (isMesh(object) ? object.physics : null)
 
-export const componentsOf = (core: ActorCore, type: Component['type']): Component[] =>
+export const componentsOf = (
+  core: Pick<ActorCore, 'actor'>,
+  type: Component['type'],
+): Component[] =>
   core.actor.components.filter(component => component.type === type && component.enabled)
 
 const isPlayer = (other: ActorHandle | PlayerHandle): other is PlayerHandle => 'respawn' in other
