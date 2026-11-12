@@ -11,7 +11,7 @@ import {
   type ObjectSettings,
   type Options,
 } from '@/features/compile/hlodModel'
-import type { Actor, ActorOf, Level } from '@/model/level'
+import type { Actor, ActorOf, ComponentType, Level } from '@/model/level'
 import { useLevelStore } from '@/stores/level'
 
 /**
@@ -39,9 +39,16 @@ export const entersPartition = (actor: Actor): boolean =>
 /**
  * Why the scene's build leaves an actor out whole, as the engine's world file refuses it
  * (`docs/compiler/input-formats.md` « World files », engine `40e9f9b6c0`): it stays an object of
- * its own, never streamed nor replaced. Null when it enters. Asked of the engine: every case.
+ * its own, never streamed nor replaced. Null when it enters. Asked of the engine: every case but
+ * `source`, the editor's own and for good (`LASTING`).
  */
-export const PartitionRefusal = z.enum(['animated', 'moving', 'scripted', 'graphMaterial'])
+export const PartitionRefusal = z.enum([
+  'animated',
+  'moving',
+  'scripted',
+  'source',
+  'graphMaterial',
+])
 export type PartitionRefusal = z.infer<typeof PartitionRefusal>
 
 /** Whether a model plays a clip or a graph: an animation set to play nothing leaves it still. */
@@ -51,14 +58,36 @@ function playsAnimation(actor: ActorOf<'model'>): boolean {
   return animation.mode === 'graph' || Boolean(animation.clip)
 }
 
+/** The reasons that hold for good, by design: said before those the engine is asked to lift. */
+const LASTING: ReadonlySet<PartitionRefusal | null> = new Set<PartitionRefusal | null>(['source'])
+
+/** Why a component keeps its actor apart: a new type says its own. */
+const COMPONENT_REFUSAL: Record<ComponentType, PartitionRefusal> = {
+  script: 'scripted',
+  rotator: 'scripted',
+  oscillator: 'scripted',
+  // Loaded by its own cell, a source would unload itself: it stays loaded, its actor apart.
+  streamingSource: 'source',
+}
+
 export function partitionRefusal(actor: Actor): PartitionRefusal | null {
+  const { components } = actor
+  const lasting = components.find(one => one.enabled && LASTING.has(COMPONENT_REFUSAL[one.type]))
+  if (lasting) return COMPONENT_REFUSAL[lasting.type]
   if (actor.kind === 'model' && playsAnimation(actor)) return 'animated'
-  if (actor.components.some(component => component.enabled)) return 'scripted'
+  const first = components.find(one => one.enabled)
+  if (first) return COMPONENT_REFUSAL[first.type]
   if (actor.kind === 'mesh' && (actor.physics === 'dynamic' || actor.physics === 'kinematic'))
     return 'moving'
   // A material graph is not compiled yet: the engine is asked to bake it into pictures.
   if (actor.kind === 'mesh' && actor.materialFile) return 'graphMaterial'
   return null
+}
+
+/** Why `actors` are left out together: a reason that holds for good first, as for one. */
+export function partitionRefusalOf(actors: readonly Actor[]): PartitionRefusal | null {
+  const reasons = actors.map(partitionRefusal)
+  return reasons.find(reason => LASTING.has(reason)) ?? reasons.find(Boolean) ?? null
 }
 
 /** Whether the scene's build streams an actor: one it takes and does not leave out. */

@@ -194,7 +194,7 @@
         "worldStreamingSortByExtent": "Önce en geniş hücreleri yükler, yarı kenarlarıyla ölçülür; kapalıyken hücreler ızgaradaki seviyelerine göre sıralanır. Varsayılan olarak etkin.",
         "worldStreamingSortByPriority": "Bir hücrenin ızgara önceliği (ana ızgara için olan ya da HLOD ızgarası için 100 artı seviyesi), sıralamada mesafesinden önce gelir; kapalıyken sonra gelir. Varsayılan olarak etkin.",
         "worldStreamingUseGridRange": "Görünümün yükleme dairesi, her ızgaranın kendi yükleme menzilini, menzil ölçeğiyle çarparak alır; kapalıyken tüm ızgaralar için aynı yarıçapı kullanır. Varsayılan olarak etkin.",
-        "worldStreamingCameraSource": "Kamera, referans editördeki varsayılan oyuncu denetleyicisi gibi bir akış kaynağıdır: açıkken, görünümün çevresindeki her ızgaranın menzili içindeki hücreler yüklenir; kapalıyken hücreler ve arazi parçaları yalnızca bir akış kaynağı taşıyan aktörlerin çevresinde yüklenir ve böyle bir aktör yokken hiçbir şey yüklenmez. Varsayılan olarak açık.",
+        "worldStreamingCameraSource": "Kamera, referans editördeki varsayılan oyuncu denetleyicisi gibi bir akış kaynağıdır: açıkken, görünümün çevresindeki her ızgaranın menzili içindeki hücreler yüklenir; kapalıyken hücreler yalnızca bir akış kaynağı taşıyan aktörlerin çevresinde yüklenir ve böyle bir aktör yokken hiçbir şey yüklenmez. Varsayılan olarak açık.",
         "worldStreamingRangeScale": "Görünümün yükleme dairesi, her ızgaranın yükleme menzilini aldığında bu menzile uygulanan çarpan; daire hiçbir menzil almıyorsa etkisizdir. Varsayılan olarak 1.",
         "worldStreamingRadius": "Görünümün yükleme dairesinin, tüm ızgaralar için metre cinsinden yarıçapı; görünüm hiçbir ızgaranın menzilini almadığında kullanılır. Ne kadar büyükse, kameranın çevresinde o kadar çok hücre yüklenir. Varsayılan olarak 100 m.",
         "worldStreamingSector": "Hücreleri, yükleme dairesinin tamamı yerine, görünümün yönü etrafındaki bir sektörde yükler. Varsayılan olarak kapalıdır.",
@@ -2430,6 +2430,13 @@
         "brakeGrip": "Frenlerin tekerlekleri kilitlediği tutuş: kuru asfaltta 1. El freni arka tekerlekleri iki kat sıkı tutar.",
         "maxLean": "Motosikletin virajda yapabileceği azami yatış, derece cinsinden.",
         "trackTurn": "Hareket halinde dönerken iç paletin hızının dış paletin hızına oranı; durgunken araç yerinde döner."
+      },
+      "streamingSource": {
+        "priority": "0’dan, en yüksek, 255’e, en düşük: birden çok kaynağın istediği bir hücre, kaynakların en yüksek önceliğine göre yüklenir; düzeyinden ve uzaklığından önce. Varsayılan 128.",
+        "targetState": "Kaynağın ulaştığı hücrelerden istediği: “Etkin” onları yükler ve çizer, “Yalnızca yüklü” onları bellekte tutar, gösterilmeye hazır, ama çizmez. Varsayılan “Etkin”.",
+        "targetBehavior": "Hedef ızgara listesinin nasıl okunduğu: “Yalnızca bunlar” adını verdiği ızgaraları yükler, liste boşsa tüm ızgaraları; “Bunlar hariç tümü” diğer tüm ızgaraları yükler. Varsayılan “Yalnızca bunlar”.",
+        "targetGrids": "Kaynağın yüklediği veya bıraktığı, oluşturulmuş sahnenin ızgaralarının adları, büyük küçük harf ayrımı olmadan: ana ızgara, hiçbir ayar adını vermediğinde MainPartition’dır; uzamsal ızgara şemasında ise MainGrid’dir. Varsayılan olarak boş: tüm ızgaralar.",
+        "shapes": "Kaynağın yüklediği, aktörün çevresindeki alanlar; her biri ona göre yerleştirilmiş bir küre ya da bir sektör (her ızgaranın menzili ya da kendi yarıçapı, ölçek, merkez, eksen, açı). Varsayılan olarak boş: her ızgaranın yükleme mesafesinde tek bir küre."
       }
     },
     "compiler": {
@@ -5024,6 +5031,13 @@
           "brakeGrip": "Fren tutuşu",
           "maxLean": "Azami yatış (°)",
           "trackTurn": "Palet dönüş oranı"
+        },
+        "streamingSource": {
+          "priority": "Öncelik",
+          "targetState": "İstenen durum",
+          "targetBehavior": "Izgara listesi şöyle okunur",
+          "targetGrids": "Hedef ızgaralar",
+          "shapes": "Şekiller"
         }
       },
       "compiler": {
@@ -5355,6 +5369,16 @@
             "physicsBody": "Fizik gövdesi",
             "vehicle": "Araç",
             "destructible": "Yıkılabilir"
+          }
+        },
+        "streamingSource": {
+          "targetState": {
+            "activated": "Etkin",
+            "loaded": "Yalnızca yüklü"
+          },
+          "targetBehavior": {
+            "include": "Yalnızca bunlar",
+            "exclude": "Bunlar hariç tümü"
           }
         }
       },

@@ -49,6 +49,10 @@
       "oscillator": {
         "title": "往复运动",
         "description": "让 Actor 在其原位两侧来回摆动，在游戏运行时无休止地进行——平台、活塞、门。"
+      },
+      "streamingSource": {
+        "title": "加载源",
+        "description": "在游戏中，除相机外，还会在 Actor 周围加载以世界形式构建的场景的单元格：从远处看到的玩家、载具，或游戏即将抵达的地点。"
       }
     },
     "fields": {

@@ -3,6 +3,7 @@ import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { currentEditGesture, inEditGesture } from '@/core/gesture'
 import {
   checkValue,
+  EngineObjectClass,
   loadEngineDescriptions,
   loadEngineSchema,
   settingField,
@@ -40,14 +41,20 @@ const Values = z.record(z.string(), JsonValue)
 
 const noLevel = () => noProject() ?? (useLevelStore.getState().level ? null : 'No scene is open')
 
-const brief = (schema: FieldSchema) => ({
+const brief = (schema: FieldSchema): Record<string, unknown> => ({
   type: schema.enum ? 'enum' : (schema.format ?? schema.type ?? 'any'),
   ...(schema.enum ? { values: schema.enum } : {}),
   ...(schema.default !== undefined ? { default: schema.default } : {}),
   ...(schema.minimum !== undefined ? { min: schema.minimum } : {}),
   ...(schema.maximum !== undefined ? { max: schema.maximum } : {}),
+  // What a list holds and the fields of what is held: a source's shapes, each its own settings.
+  ...(schema.items ? { items: brief(schema.items) } : {}),
+  ...(schema.properties ? { fields: briefs(schema.properties) } : {}),
   description: schema.description ?? '',
 })
+
+const briefs = (fields: Record<string, FieldSchema>) =>
+  Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, brief(field)]))
 
 async function checked(values: Record<string, JsonValue>): Promise<Record<string, JsonValue>> {
   const schema = await loadEngineSchema()
@@ -189,12 +196,11 @@ export const ENGINE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'engine.schema',
     title: 'actions.engine.schema',
-    description:
-      "Describes the engine settings. No input: the families (rendering features such as shadows, bloom, volumetricFog, cut, streaming…) with their field counts, the quality presets/groups, and the object kinds. family: every field of that family with type, default, range and meaning. search: fields whose name or meaning holds the words. objects: material | light | object | body | physicsWorld lists the engine fields of that class. compiler: the model compiler options (HLOD…). diagnostics: every debug view. collision: the collision channels, profiles (presets), responses and shapes. ragdoll: a ragdoll's controls (mode, strength, hold), a part's controls, a recovery, the budget, and its asset's part and joint fields.",
+    description: `Describes the engine settings. No input: the families (rendering features such as shadows, bloom, volumetricFog, cut, streaming…) with their field counts, the quality presets/groups, and the object kinds. family: every field of that family with type, default, range and meaning. search: fields whose name or meaning holds the words. objects: ${EngineObjectClass.options.join(' | ')} lists the engine fields of that class. compiler: the model compiler options (HLOD…). diagnostics: every debug view. collision: the collision channels, profiles (presets), responses and shapes. ragdoll: a ragdoll's controls (mode, strength, hold), a part's controls, a recovery, the budget, and its asset's part and joint fields.`,
     input: z.object({
       family: z.string().optional(),
       search: z.string().optional(),
-      objects: z.enum(['material', 'light', 'object', 'body', 'physicsWorld']).optional(),
+      objects: EngineObjectClass.optional(),
       compiler: z.boolean().optional(),
       diagnostics: z.boolean().optional(),
       collision: z.boolean().optional(),
@@ -213,7 +219,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
         return {
           family: found.name,
           qualityGroup: found.group,
-          fields: Object.fromEntries(Object.entries(found.fields).map(([k, v]) => [k, brief(v)])),
+          fields: briefs(found.fields),
         }
       }
       if (search) {
@@ -229,10 +235,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
             hits[name] = { family: 'world', ...brief(field) }
         return Object.fromEntries(Object.entries(hits).slice(0, 80))
       }
-      if (objects)
-        return Object.fromEntries(
-          Object.entries(schema.objects[objects]).map(([k, v]) => [k, brief(v)]),
-        )
+      if (objects) return briefs(schema.objects[objects])
       if (compiler) return schema.compiler
       if (diagnostics) return schema.diagnostics
       if (collision) return schema.collision

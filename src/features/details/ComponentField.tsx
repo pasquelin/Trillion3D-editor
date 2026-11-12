@@ -1,4 +1,5 @@
 import { NumberField } from '@/components/NumberField'
+import { JsonField } from '@/components/JsonField'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { VectorField } from '@/components/VectorField'
@@ -102,15 +103,14 @@ export function ComponentField({
       />
     )
   return (
-    <TextField
-      {...EDIT_GESTURE}
+    <JsonField
       label={label}
-      value={JSON.stringify(value)}
+      value={value}
       hint={tip}
       scId={scId}
       disabled={disabled}
       onReset={onReset}
-      onChange={text => onChange(parsedOr(text, value))}
+      onChange={onChange}
     />
   )
 }
@@ -126,14 +126,4 @@ export function propReset(
 ): (() => void) | undefined {
   if (fallback === undefined || JSON.stringify(value) === JSON.stringify(fallback)) return undefined
   return () => apply(fallback)
-}
-
-function parsedOr(text: string, fallback: JsonValue): JsonValue {
-  try {
-    const parsed: JsonValue = JSON.parse(text)
-    return parsed
-  } catch {
-    // Half-typed JSON: the prop keeps its value until the text parses.
-    return fallback
-  }
 }

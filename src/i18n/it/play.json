@@ -49,6 +49,10 @@
       "oscillator": {
         "title": "Avanti e indietro",
         "description": "Fa oscillare l’attore ai due lati del suo posto, senza fine, durante la partita — una piattaforma, un pistone, una porta."
+      },
+      "streamingSource": {
+        "title": "Sorgente di caricamento",
+        "description": "Carica durante la partita, attorno all’attore oltre che attorno alla camera, le celle di una scena costruita come mondo: un giocatore visto da lontano, un veicolo, un luogo che la partita sta per raggiungere."
       }
     },
     "fields": {

@@ -77,7 +77,8 @@
     "rejected": "La génération a échoué.",
     "storage": "Impossible d’enregistrer le résultat sur le disque.",
     "unexpected": "Une erreur inattendue est survenue.",
-    "invalidValue": "Valeur invalide."
+    "invalidValue": "Valeur invalide.",
+    "notJson": "Ce texte n’est pas du JSON : il n’est pas appliqué. Mettez chaque texte entre guillemets droits."
   },
   "a11y": {
     "namedValue": "{{value}} — {{name}}"

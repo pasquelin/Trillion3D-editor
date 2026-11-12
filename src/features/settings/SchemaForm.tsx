@@ -7,6 +7,7 @@ import { UNCHOSEN } from '@/components/panelStyles'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
+import { JsonField } from '@/components/JsonField'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { tipOf } from '@/components/fieldDisabled'
@@ -380,17 +381,7 @@ function SchemaFieldShown({
       )
   }
   // Anything else, and a list of numbers no row names: written as JSON, which the engine checks.
-  return (
-    <TextField
-      label={label}
-      value={current === undefined ? '' : JSON.stringify(current)}
-      hint={hint}
-      scId={scId}
-      disabled={disabled}
-      onReset={reset}
-      onChange={text => onChange(parsed(text))}
-    />
-  )
+  return <JsonField {...row} value={current} onChange={onChange} />
 }
 
 /**
@@ -461,12 +452,3 @@ const LIST_STEP = 0.01
  * one, and a linear colour reads as the list of numbers it is.
  */
 const ROW_RULES: ControlRules = { mostNotches: 1000, colourAsList: true }
-
-function parsed(text: string): unknown {
-  try {
-    return JSON.parse(text)
-  } catch {
-    // Not JSON yet: kept as text, which the engine checks and may refuse.
-    return text
-  }
-}

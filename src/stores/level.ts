@@ -12,7 +12,7 @@ import { createKeyedHistory } from '@/core/historySteps'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { i18n } from '@/i18n/i18n'
 import { withAxisLock, type AxisLock } from '@/model/axisLocks'
-import { actorById, actorsById } from '@/model/hierarchy'
+import { actorsById } from '@/model/hierarchy'
 import type { Actor, ActorKind, ActorOf, Level } from '@/model/level'
 import { writeLog } from '@/stores/editor'
 import { noProject } from '@/stores/project'
@@ -348,14 +348,20 @@ export function requireLevel(): Level {
   return level
 }
 
-/** The model actor `id` of the open level; throws naming what it is otherwise. */
+/** Whether `actor` is of `kind`. */
 const isActorOf = <K extends ActorKind>(actor: Actor, kind: K): actor is ActorOf<K> =>
   actor.kind === kind
 
+/** The actor `id` of the open scene, read through its cached index: a scrub reads it each move. */
+export function requireActor(id: string): Actor {
+  const actor = actorsById(requireLevel()).get(id)
+  if (!actor) throw new Error(`No actor with id ${id}`)
+  return actor
+}
+
 /** The open level's actor `id`, refused when it is missing or of another kind than `kind`. */
 export function requireActorOf<K extends ActorKind>(id: string, kind: K): ActorOf<K> {
-  const actor = actorById(requireLevel(), id)
-  if (!actor) throw new Error(`No actor with id ${id}`)
+  const actor = requireActor(id)
   if (!isActorOf(actor, kind)) throw new Error(`${actor.name} is a ${actor.kind}, not a ${kind}`)
   return actor
 }

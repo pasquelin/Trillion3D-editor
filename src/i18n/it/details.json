@@ -490,6 +490,7 @@
         "animated": "Un modello animato resta un oggetto a sé: non entra ancora nel caricamento per zone né nell’HLOD. Il motore ci sta lavorando.",
         "scripted": "Un oggetto che porta uno script o un componente che lo muove resta un oggetto a sé: non entra ancora nel caricamento per zone né nell’HLOD. Il motore ci sta lavorando.",
         "moving": "Un oggetto che la fisica muove resta un oggetto a sé: non entra ancora nel caricamento per zone né nell’HLOD. Il motore ci sta lavorando.",
+        "source": "Un oggetto che porta una sorgente di streaming resta sempre caricato, perché le zone si carichino attorno a lui: resta un oggetto a sé, fuori dal caricamento per zone e dall’HLOD.",
         "graphMaterial": "Il suo materiale è un grafo, che il motore non sa ancora precalcolare in immagini per il modello lontano: nel frattempo l’oggetto resta a parte. Il motore ci sta lavorando."
       }
     },

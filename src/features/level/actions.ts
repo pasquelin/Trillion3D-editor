@@ -44,6 +44,7 @@ import {
   noLevel,
   noScene,
   redoLevel,
+  requireActor,
   requireLevel,
   selectActors,
   undoLevel,
@@ -53,6 +54,7 @@ import { noProject } from '@/stores/project'
 import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { i18n } from '@/i18n/i18n'
 import { safeFileName, SKYBOX_EXTENSION, VIDEO_EXTENSIONS } from '@/model/project'
+import { askedPatch, changedProps, checkComponents, storedProps } from './componentObjects'
 
 /** Every edit of the open level an agent or a menu can make. */
 
@@ -94,7 +96,10 @@ const NewActor = z.object({
 })
 type NewActor = z.infer<typeof NewActor>
 
+/** A new actor as `input` asks it, the settings of its engine-object components checked first. */
 function makeActor(input: NewActor): Actor {
+  const { patch, asked } = askedPatch(input.patch ?? {})
+  checkComponents(asked)
   const actor = createActor(input.kind, {
     shape: input.shape,
     light: input.light,
@@ -105,7 +110,7 @@ function makeActor(input: NewActor): Actor {
     rotation: input.rotation ?? actor.transform.rotation,
     scale: input.scale ?? actor.transform.scale,
   }
-  return patchedActor(actor, { ...input.patch, transform, parentId: input.parentId ?? null })
+  return patchedActor(actor, { ...patch, transform, parentId: input.parentId ?? null })
 }
 
 /** Three axes, each a number or null for "keep this one". */
@@ -121,6 +126,14 @@ const summary = (actor: Actor) => ({
   kind: actor.kind,
   parentId: actor.parentId,
 })
+
+/** The actor `id` of the open scene and its component `componentId`, or why there is none. */
+function heldComponent(id: string, componentId: string) {
+  const actor = requireActor(id)
+  const held = actor.components.find(c => c.id === componentId)
+  if (!held) throw new Error(`No component ${componentId} on ${actor.name}`)
+  return { actor, held }
+}
 
 export const LEVEL_ACTIONS: ActionDef[] = [
   defineAction({
@@ -208,12 +221,16 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     run: ({ id, ids, patch }) => {
       const chosen = ids ?? (id ? [id] : [])
       if (chosen.length === 0) throw new Error('Give id or ids')
+      const { patch: stored, asked } = askedPatch(patch, () =>
+        chosen.map(one => requireActor(one).components),
+      )
+      checkComponents(asked)
       const next = editLevel(
         `update:${chosen.join(',')}:${Object.keys(patch).join(',')}`,
         current =>
           patchActors(
             current,
-            chosen.map(one => [one, patch]),
+            chosen.map(one => [one, stored]),
           ),
       )
       if (chosen.length === 1) return actorById(next, chosen[0] ?? '')
@@ -292,9 +309,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
       const { lockedAxes } = useLevelStore.getState()
       const moves = new Map<string, Transform>()
       for (const one of chosen) {
-        const actor = actorById(requireLevel(), one)
-        if (!actor) throw new Error(`No actor with id ${one}`)
-        const from = actor.transform
+        const from = requireActor(one).transform
         const next: Transform = {
           position: withAxes(from.position, position),
           rotation: withAxes(from.rotation, rotation),
@@ -320,7 +335,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     risk: 'read',
     unavailable: noLevel,
     run: ({ id, channel, axis, held }) => {
-      if (!actorById(requireLevel(), id)) throw new Error(`No actor with id ${id}`)
+      requireActor(id)
       holdAxis({ actorId: id, channel, axis }, held)
       return { lockedAxes: useLevelStore.getState().lockedAxes }
     },
@@ -502,7 +517,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     name: 'level.addComponent',
     title: 'actions.level.addComponent',
     description:
-      'Adds a behaviour to an actor. script: props.source is a project path to a .ts script (Scripts/X.ts) plus the script props; rotator: props.speed [x,y,z] deg/s; oscillator: props.offset [x,y,z] m, swung to either side of its place, and props.period, seconds for one full round trip (0 or less falls back to 2). Returns the component id.',
+      'Adds a behaviour to an actor. script: props.source is a project path to a .ts script (Scripts/X.ts) plus the script props; rotator: props.speed [x,y,z] deg/s; oscillator: props.offset [x,y,z] m, swung to either side of its place, and props.period, seconds for one full round trip (0 or less falls back to 2); streamingSource: during the game, the cells of a scene built as a world load around the actor as around the camera, the actor staying loaded, out of the streaming and HLOD of the scene; props are the settings of an engine streaming source, listed with their ranges and defaults by engine.schema { objects: "streamingSource" }, each checked as written, any unset keeping the engine default. Returns the component id.',
     input: z.object({
       id: z.string(),
       type: ComponentType,
@@ -510,10 +525,13 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noLevel,
-    run: ({ id, type, props }) => {
-      const actor = actorById(requireLevel(), id)
-      if (!actor) throw new Error(`No actor with id ${id}`)
-      const component = createComponent(type, (props ?? {}) as Record<string, never>) // validated by patchActor below
+    run: ({ id, type, props = {} }) => {
+      // Refused before its settings: an id that names no actor.
+      const actor = requireActor(id)
+      const own = storedProps(type, props)
+      checkComponents([{ type, props: own }])
+      // `as`: validated by patchActor below.
+      const component = createComponent(type, own as Record<string, never>)
       editLevel(`component:${id}`, current =>
         patchActor(current, id, { components: [...actor.components, component] }),
       )
@@ -523,7 +541,8 @@ export const LEVEL_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'level.updateComponent',
     title: 'actions.level.updateComponent',
-    description: 'Changes a component of an actor: enabled, or props merged over the current ones.',
+    description:
+      'Changes a component of an actor: enabled, or props merged over the current ones. On a component whose props are engine settings (streamingSource), a prop set to null is taken out, back to the engine default.',
     input: z.object({
       id: z.string(),
       componentId: z.string(),
@@ -532,18 +551,15 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     }),
     risk: 'edit',
     unavailable: noLevel,
-    run: ({ id, componentId, enabled, props }) => {
-      const actor = actorById(requireLevel(), id)
-      if (!actor) throw new Error(`No actor with id ${id}`)
-      if (!actor.components.some(c => c.id === componentId))
-        throw new Error(`No component ${componentId} on ${actor.name}`)
-      const components = actor.components.map(c =>
-        c.id === componentId
-          ? { ...c, enabled: enabled ?? c.enabled, props: { ...c.props, ...props } }
-          : c,
-      )
+    run: ({ id, componentId, enabled, props = {} }) => {
+      const { actor, held } = heldComponent(id, componentId)
+      const merged = storedProps(held.type, { ...held.props, ...props })
+      // A setting given back as held is not refused for one the engine has dropped since.
+      checkComponents([{ type: held.type, props: changedProps(held.props, merged) }])
+      const changed = { ...held, enabled: enabled ?? held.enabled, props: merged }
+      const components = actor.components.map(c => (c === held ? changed : c))
       editLevel(`componentEdit:${componentId}`, current => patchActor(current, id, { components }))
-      return components.find(c => c.id === componentId)
+      return changed
     },
   }),
   defineAction({
@@ -554,8 +570,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noLevel,
     run: ({ id, componentId }) => {
-      const actor = actorById(requireLevel(), id)
-      if (!actor) throw new Error(`No actor with id ${id}`)
+      const actor = requireActor(id)
       editLevel(`componentRemove:${componentId}`, current =>
         patchActor(current, id, { components: actor.components.filter(c => c.id !== componentId) }),
       )

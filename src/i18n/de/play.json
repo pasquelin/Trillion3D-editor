@@ -49,6 +49,10 @@
       "oscillator": {
         "title": "Pendelbewegung",
         "description": "Bewegt den Akteur während des Spiels endlos zu beiden Seiten seiner Stelle — eine Plattform, ein Kolben, eine Tür."
+      },
+      "streamingSource": {
+        "title": "Ladequelle",
+        "description": "Lädt während des Spiels die Zellen einer als Welt gebauten Szene rund um den Akteur, zusätzlich zur Kamera: ein aus der Ferne gesehener Spieler, ein Fahrzeug, ein Ort, den das Spiel gleich erreicht."
       }
     },
     "fields": {

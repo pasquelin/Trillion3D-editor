@@ -194,7 +194,7 @@
         "worldStreamingSortByExtent": "Cho các ô rộng nhất tải trước, đo theo nửa cạnh của chúng; tắt đi, chúng được sắp xếp theo mức trên lưới. Mặc định bật.",
         "worldStreamingSortByPriority": "Độ ưu tiên lưới của một ô (của lưới chính, hoặc 100 cộng với mức của nó đối với lưới HLOD) được xét trước khoảng cách khi xếp hạng; tắt đi thì nó được xét sau. Mặc định bật.",
         "worldStreamingUseGridRange": "Vòng tải của khung nhìn lấy phạm vi tải riêng của từng lưới, nhân với tỉ lệ phạm vi; tắt đi, nó lấy cùng một bán kính cho mọi lưới. Mặc định bật.",
-        "worldStreamingCameraSource": "Camera đóng vai trò nguồn tải, giống như bộ điều khiển người chơi mặc định trong trình chỉnh sửa tham chiếu: bật thì các ô trong phạm vi của mỗi lưới quanh khung nhìn được tải; tắt thì ô và mảnh địa hình chỉ được tải quanh các actor có nguồn tải, và không có gì được tải khi không có actor nào như vậy. Mặc định bật.",
+        "worldStreamingCameraSource": "Camera đóng vai trò nguồn tải, giống như bộ điều khiển người chơi mặc định trong trình chỉnh sửa tham chiếu: bật thì các ô trong phạm vi của mỗi lưới quanh khung nhìn được tải; tắt thì ô chỉ được tải quanh các actor có nguồn tải, và không có gì được tải khi không có actor nào như vậy. Mặc định bật.",
         "worldStreamingRangeScale": "Hệ số áp dụng cho phạm vi tải của mỗi lưới khi vòng tải của khung nhìn lấy phạm vi đó; không có tác dụng nếu vòng tải không lấy phạm vi nào. Mặc định là 1.",
         "worldStreamingRadius": "Bán kính, tính bằng mét, của vòng tải của khung nhìn cho mọi lưới, dùng khi khung nhìn không lấy phạm vi của lưới nào. Bán kính càng lớn, càng nhiều ô được tải quanh camera. Mặc định là 100 m.",
         "worldStreamingSector": "Chỉ tải các ô trong một cung của vòng tải quanh hướng nhìn của khung nhìn, thay vì toàn bộ vòng. Mặc định tắt.",
@@ -2430,6 +2430,13 @@
         "brakeGrip": "Độ bám khiến phanh khóa bánh xe: 1 trên nhựa đường khô. Phanh tay giữ các bánh sau mạnh gấp đôi.",
         "maxLean": "Độ nghiêng lớn nhất của xe máy khi vào cua, tính bằng độ.",
         "trackTurn": "Khi rẽ trong lúc đang chạy, tốc độ của xích bên trong so với xích bên ngoài; khi đứng yên, phương tiện xoay tại chỗ."
+      },
+      "streamingSource": {
+        "priority": "Từ 0, cao nhất, đến 255, thấp nhất: một ô mà nhiều nguồn yêu cầu được tải theo mức ưu tiên cao nhất trong số đó, trước mức và khoảng cách của nó. Mặc định 128.",
+        "targetState": "Điều nguồn yêu cầu với các ô nó chạm tới: “Đã kích hoạt” tải và vẽ chúng, “Chỉ đã tải” giữ chúng trong bộ nhớ, sẵn sàng hiển thị, nhưng không vẽ. Mặc định “Đã kích hoạt”.",
+        "targetBehavior": "Cách đọc danh sách lưới đích: “Chỉ những cái này” tải các lưới nó nêu tên, tất cả nếu danh sách trống; “Tất cả trừ những cái này” tải mọi lưới khác. Mặc định “Chỉ những cái này”.",
+        "targetGrids": "Tên các lưới của cảnh đã dựng mà nguồn tải hoặc bỏ qua, không phân biệt hoa thường: lưới chính tên là MainPartition, hoặc MainGrid theo sơ đồ lưới không gian, khi không có cài đặt nào đặt tên. Mặc định để trống: mọi lưới.",
+        "shapes": "Các vùng quanh actor mà nguồn tải, mỗi vùng là một hình cầu hoặc một cung đặt tương đối so với nó (phạm vi của từng lưới hoặc bán kính riêng, tỷ lệ, tâm, trục, góc). Mặc định để trống: một hình cầu ở khoảng cách tải của mỗi lưới."
       }
     },
     "compiler": {
@@ -5024,6 +5031,13 @@
           "brakeGrip": "Độ bám khi phanh",
           "maxLean": "Độ nghiêng tối đa (°)",
           "trackTurn": "Tỉ lệ rẽ của xích"
+        },
+        "streamingSource": {
+          "priority": "Ưu tiên",
+          "targetState": "Trạng thái đích",
+          "targetBehavior": "Cách đọc danh sách lưới",
+          "targetGrids": "Lưới đích",
+          "shapes": "Hình dạng"
         }
       },
       "compiler": {
@@ -5355,6 +5369,16 @@
             "physicsBody": "Vật thể vật lý",
             "vehicle": "Phương tiện",
             "destructible": "Phá hủy được"
+          }
+        },
+        "streamingSource": {
+          "targetState": {
+            "activated": "Đã kích hoạt",
+            "loaded": "Chỉ đã tải"
+          },
+          "targetBehavior": {
+            "include": "Chỉ những cái này",
+            "exclude": "Tất cả trừ những cái này"
           }
         }
       },

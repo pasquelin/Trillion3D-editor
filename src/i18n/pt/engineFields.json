@@ -194,7 +194,7 @@
         "worldStreamingSortByExtent": "Faz carregar primeiro as células mais largas, medidas pelo seu meio-lado; desativado, elas são ordenadas pelo seu nível na grade. Ativado por padrão.",
         "worldStreamingSortByPriority": "A prioridade de grade de uma célula (a da grade principal, ou 100 mais o seu nível para uma grade HLOD) vem antes da sua distância na classificação; desativado, ela vem depois. Ativado por padrão.",
         "worldStreamingUseGridRange": "O círculo de carregamento da vista usa o alcance de carregamento próprio de cada grade, multiplicado pela escala do alcance; desativado, ele usa o mesmo raio para todas as grades. Ativado por padrão.",
-        "worldStreamingCameraSource": "A câmera funciona como fonte de carregamento, assim como o controlador do jogador por padrão no editor de referência: ativado, as células dentro do alcance de cada grade ao redor da vista são carregadas; desativado, células e pedaços de terreno são carregados apenas ao redor dos atores que têm uma fonte de carregamento, e nada é carregado enquanto não houver nenhuma. Ativado por padrão.",
+        "worldStreamingCameraSource": "A câmera funciona como fonte de carregamento, assim como o controlador do jogador por padrão no editor de referência: ativado, as células dentro do alcance de cada grade ao redor da vista são carregadas; desativado, as células são carregadas apenas ao redor dos atores que têm uma fonte de carregamento, e nada é carregado enquanto não houver nenhuma. Ativado por padrão.",
         "worldStreamingRangeScale": "Fator aplicado ao alcance de carregamento de cada grade quando o círculo de carregamento da vista o usa; sem efeito se ele não usar nenhum. 1 por padrão.",
         "worldStreamingRadius": "Raio, em metros, do círculo de carregamento da vista para todas as grades, usado quando a vista não adota o alcance de nenhuma grade. Quanto maior, mais células são carregadas ao redor da câmera. 100 m por padrão.",
         "worldStreamingSector": "Faz carregar as células apenas em um setor do círculo de carregamento em torno do rumo da vista, e não em todo o círculo. Desativado por padrão.",
@@ -2430,6 +2430,13 @@
         "brakeGrip": "A aderência em que os freios travam as rodas: 1 sobre asfalto seco. O freio de mão segura as rodas traseiras duas vezes mais forte.",
         "maxLean": "A inclinação máxima da moto em curva, em graus.",
         "trackTurn": "Em curva com o veículo em movimento, a velocidade da esteira interna em relação à externa; parado, o veículo gira no lugar."
+      },
+      "streamingSource": {
+        "priority": "De 0, o mais alto, a 255, o mais baixo: uma célula que várias fontes pedem é carregada pela mais alta de suas prioridades, antes do seu nível e da sua distância. 128 por padrão.",
+        "targetState": "O que a fonte pede às células que alcança: “Ativadas” as carrega e desenha, “Só carregadas” as mantém na memória, prontas para aparecer, sem desenhá-las. “Ativadas” por padrão.",
+        "targetBehavior": "Como se lê a lista de grades-alvo: “Só estas” carrega as grades que ela nomeia, todas se estiver vazia; “Todas exceto estas” carrega todas as outras. “Só estas” por padrão.",
+        "targetGrids": "Os nomes das grades da cena construída que a fonte carrega ou deixa, sem diferenciar maiúsculas: a grade principal se chama MainPartition, ou MainGrid com o esquema de grade espacial, quando nenhuma configuração a nomeia. Vazio por padrão: todas as grades.",
+        "shapes": "As áreas ao redor do ator onde a fonte carrega, cada uma uma esfera ou um setor posicionado em relação a ele (alcance de cada grade ou raio próprio, escala, centro, eixo, ângulo). Vazio por padrão: uma esfera com a distância de carregamento de cada grade."
       }
     },
     "compiler": {
@@ -5024,6 +5031,13 @@
           "brakeGrip": "Aderência na frenagem",
           "maxLean": "Inclinação máx. (°)",
           "trackTurn": "Relação de giro das esteiras"
+        },
+        "streamingSource": {
+          "priority": "Prioridade",
+          "targetState": "Estado alvo",
+          "targetBehavior": "Leitura das grades",
+          "targetGrids": "Grades alvo",
+          "shapes": "Formas"
         }
       },
       "compiler": {
@@ -5355,6 +5369,16 @@
             "physicsBody": "Corpo físico",
             "vehicle": "Veículo",
             "destructible": "Destrutível"
+          }
+        },
+        "streamingSource": {
+          "targetState": {
+            "activated": "Ativadas",
+            "loaded": "Só carregadas"
+          },
+          "targetBehavior": {
+            "include": "Só estas",
+            "exclude": "Todas exceto estas"
           }
         }
       },

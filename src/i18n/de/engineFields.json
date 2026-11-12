@@ -194,7 +194,7 @@
         "worldStreamingSortByExtent": "Lässt die breitesten Zellen zuerst laden, gemessen an ihrem halben Kantenmaß; ausgeschaltet werden sie nach ihrer Ebene im Raster sortiert. Standardmäßig aktiviert.",
         "worldStreamingSortByPriority": "Die Rasterpriorität einer Zelle (die des Hauptrasters oder 100 plus ihre Ebene bei einem HLOD-Raster) geht bei der Einordnung vor ihrer Distanz; ausgeschaltet kommt sie danach. Standardmäßig aktiviert.",
         "worldStreamingUseGridRange": "Der Ladekreis der Ansicht übernimmt die eigene Ladereichweite jedes Rasters, multipliziert mit der Skalierung der Reichweite; ausgeschaltet hat er für alle Raster denselben Radius. Standardmäßig aktiviert.",
-        "worldStreamingCameraSource": "Die Kamera dient als Streaming-Quelle, wie der Spielercontroller im Referenzeditor standardmäßig: eingeschaltet, laden sich die Zellen innerhalb der Reichweite jedes Rasters um die Ansicht; ausgeschaltet, laden sich Zellen und Geländeteile nur um Akteure mit einer Streaming-Quelle, und nichts lädt, solange keine vorhanden ist. Standardmäßig eingeschaltet.",
+        "worldStreamingCameraSource": "Die Kamera dient als Streaming-Quelle, wie der Spielercontroller im Referenzeditor standardmäßig: eingeschaltet, laden sich die Zellen innerhalb der Reichweite jedes Rasters um die Ansicht; ausgeschaltet, laden sich Zellen nur um Akteure mit einer Streaming-Quelle, und nichts lädt, solange keine vorhanden ist. Standardmäßig eingeschaltet.",
         "worldStreamingRangeScale": "Faktor, der auf die Ladereichweite jedes Rasters angewendet wird, wenn der Ladekreis der Ansicht sie übernimmt; ohne Wirkung, wenn dieser keine übernimmt. Standardmäßig 1.",
         "worldStreamingRadius": "Radius des Ladekreises der Ansicht in Metern für alle Raster; er gilt, wenn die Ansicht keine Reichweite eines Rasters übernimmt. Je größer er ist, desto mehr Zellen laden sich um die Kamera. Standardmäßig 100 m.",
         "worldStreamingSector": "Lädt die Zellen nur in einem Sektor des Ladekreises um die Blickrichtung, nicht im ganzen Kreis. Standardmäßig deaktiviert.",
@@ -2430,6 +2430,13 @@
         "brakeGrip": "Die Haftung, bei der die Bremsen die Räder blockieren: 1 auf trockenem Asphalt. Die Handbremse hält die Hinterräder doppelt so fest.",
         "maxLean": "Die größte Schräglage des Motorrads in Kurven, in Grad.",
         "trackTurn": "Beim Kurvenfahren in Bewegung das Verhältnis der Geschwindigkeit der inneren Kette zu der der äußeren; im Stand dreht sich das Fahrzeug auf der Stelle."
+      },
+      "streamingSource": {
+        "priority": "Von 0, dem höchsten, bis 255, dem niedrigsten: Eine Zelle, die mehrere Quellen anfordern, lädt sich nach der höchsten ihrer Prioritäten, vor ihrer Stufe und ihrer Entfernung. Standardmäßig 128.",
+        "targetState": "Was die Quelle den Zellen abverlangt, die sie erreicht: „Aktiviert“ lädt und zeichnet sie, „Nur geladen“ hält sie im Speicher, bereit zur Anzeige, ohne sie zu zeichnen. Standardmäßig „Aktiviert“.",
+        "targetBehavior": "Wie die Liste der Zielraster gelesen wird: „Nur diese“ lädt die Raster, die sie nennt, alle, wenn sie leer ist; „Alle außer diesen“ lädt alle anderen Raster. Standardmäßig „Nur diese“.",
+        "targetGrids": "Die Namen der Raster der gebauten Szene, die die Quelle lädt oder auslässt, ohne Berücksichtigung der Groß- und Kleinschreibung: Das Hauptraster heißt MainPartition, oder MainGrid bei der räumlichen Rasterung, wenn keine Einstellung es benennt. Standardmäßig leer: alle Raster.",
+        "shapes": "Die Bereiche um den Akteur, in denen die Quelle lädt, jeweils eine Kugel oder ein Sektor, relativ zu ihm platziert (Reichweite jedes Rasters oder ein eigener Radius, eine Skalierung, ein Mittelpunkt, eine Achse, ein Winkel). Standardmäßig leer: eine Kugel mit der Ladedistanz jedes Rasters."
       }
     },
     "compiler": {
@@ -5024,6 +5031,13 @@
           "brakeGrip": "Bremshaftung",
           "maxLean": "Max. Schräglage (°)",
           "trackTurn": "Kurvenverhältnis der Ketten"
+        },
+        "streamingSource": {
+          "priority": "Priorität",
+          "targetState": "Zielzustand",
+          "targetBehavior": "Lesart der Raster",
+          "targetGrids": "Zielraster",
+          "shapes": "Formen"
         }
       },
       "compiler": {
@@ -5355,6 +5369,16 @@
             "physicsBody": "Physikkörper",
             "vehicle": "Fahrzeug",
             "destructible": "Zerstörbar"
+          }
+        },
+        "streamingSource": {
+          "targetState": {
+            "activated": "Aktiviert",
+            "loaded": "Nur geladen"
+          },
+          "targetBehavior": {
+            "include": "Nur diese",
+            "exclude": "Alle außer diesen"
           }
         }
       },

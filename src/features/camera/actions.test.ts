@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
-import { addActors } from '@/model/edits'
+import { inEditGesture, newEditGesture } from '@/core/gesture'
+import { addActors, replaceActor } from '@/model/edits'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { ActorOf } from '@/model/level'
-import { openLevel, undoLevel, useLevelStore } from '@/stores/level'
+import { editLevel, openLevel, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import schemaText from '../../../public/engine/schema.json?raw'
@@ -70,5 +71,16 @@ describe("a camera's own post-process", () => {
     undoLevel()
     expect(camera().postProcess).toBeUndefined()
     expect(camera(other).postProcess).toBeUndefined()
+  })
+
+  it('keeps an edit landing while the schema is read, each gesture its own undo step', async () => {
+    await run({ id, values: { vignette: 0.2 } })
+    await inEditGesture(newEditGesture(), () => run({ id, values: { vignette: 0.5 } }))
+    const pending = inEditGesture(newEditGesture(), () => run({ id, values: { vignette: 0.8 } }))
+    editLevel('rename', level => replaceActor(level, { ...camera(), name: 'Renamed' }))
+    await pending
+    expect(camera()).toMatchObject({ name: 'Renamed', postProcess: { vignette: 0.8 } })
+    undoLevel()
+    expect(camera()).toMatchObject({ name: 'Renamed', postProcess: { vignette: 0.5 } })
   })
 })

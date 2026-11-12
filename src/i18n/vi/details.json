@@ -490,6 +490,7 @@
         "animated": "Mô hình có hoạt ảnh vẫn là một vật thể riêng: nó chưa vào được tải theo vùng hay HLOD. Engine đang xử lý việc này.",
         "scripted": "Vật thể mang script hoặc thành phần làm nó di chuyển vẫn là một vật thể riêng: nó chưa vào được tải theo vùng hay HLOD. Engine đang xử lý việc này.",
         "moving": "Vật thể do vật lý làm di chuyển vẫn là một vật thể riêng: nó chưa vào được tải theo vùng hay HLOD. Engine đang xử lý việc này.",
+        "source": "Đối tượng mang nguồn phát trực tuyến luôn được tải để các vùng xung quanh nó được tải theo: nó vẫn là một đối tượng riêng, nằm ngoài việc tải theo vùng và HLOD.",
         "graphMaterial": "Vật liệu của nó là một đồ thị, mà engine chưa biết nung thành hình ảnh cho mô hình ở xa: trong lúc chờ, vật thể vẫn tách riêng. Engine đang xử lý việc này."
       }
     },

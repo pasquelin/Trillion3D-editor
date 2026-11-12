@@ -1,5 +1,5 @@
 import { mdiPuzzleOutline, mdiPuzzlePlusOutline, mdiTrashCanOutline } from '@mdi/js'
-import { Fragment } from 'react'
+import { Fragment, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
@@ -11,6 +11,12 @@ import { PANEL_GROUP_LABEL_WIDE } from '@/components/styles'
 import { act } from '@/core/actions/registry'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import { assetFromDrag, carriesAsset } from '@/features/content/assetDrag'
+import { useSettingChange } from '@/features/compile/compilerItems'
+import { fieldWords } from '@/features/settings/fieldWords'
+import { SchemaForm } from '@/features/settings/SchemaForm'
+import { useEngineSchema } from '@/hooks/useEngineSchema'
+import type { EngineObjectClass } from '@/engine/engineSchema'
+import { COMPONENT_OBJECTS } from '@/features/level/componentObjects'
 import { COMPONENT_DEFAULTS } from '@/model/factory'
 import { COMPONENTS, type Actor, type Component, type JsonValue } from '@/model/level'
 import { SCRIPT_SOURCE } from '@/runtime/scriptProps'
@@ -85,6 +91,7 @@ function ComponentRows({ actor, component }: { actor: Actor; component: Componen
     act('level.updateComponent', { id: actor.id, componentId: component.id, ...fields }, 'ui')
   const setProp = (key: string, value: JsonValue) => update({ props: { [key]: value } })
   const scId = `components.${component.id}`
+  const object = COMPONENT_OBJECTS[component.type]
 
   return (
     <Fragment>
@@ -135,6 +142,8 @@ function ComponentRows({ actor, component }: { actor: Actor; component: Componen
           />
           <ScriptProps component={component} onChange={setProp} />
         </>
+      ) : object ? (
+        <EngineObjectFields object={object} component={component} scId={scId} onChange={setProp} />
       ) : (
         <BuiltInFields component={component} scId={scId} onChange={setProp} />
       )}
@@ -184,5 +193,48 @@ function BuiltInFields({
         )
       })}
     </>
+  )
+}
+
+/**
+ * The settings of a component whose props are an engine object's (`COMPONENT_OBJECTS`), drawn from
+ * the engine's schema (`objects.<object>`) with its words: what the component holds, else the
+ * engine's default, which a reset (`null`, taken out of the props) gives back.
+ */
+function EngineObjectFields({
+  object,
+  component,
+  scId,
+  onChange,
+}: {
+  object: EngineObjectClass
+  component: Component
+  scId: string
+  onChange: (key: string, value: JsonValue) => void
+}) {
+  const { t } = useTranslation()
+  const fields = useEngineSchema()?.objects[object]
+  const change = useSettingChange(onChange)
+  // Held across renders, as the props are: an edit redraws its own row of the memoised form.
+  const blocked = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.keys(fields ?? {}).flatMap(key => {
+          const why = componentBlocked(t, component, key)
+          return why === undefined ? [] : [[key, why]]
+        }),
+      ),
+    [t, fields, component],
+  )
+  if (!fields) return null
+  return (
+    <SchemaForm
+      fields={fields}
+      values={component.props}
+      scId={scId}
+      words={fieldWords(`objects.${object}`)}
+      blocked={blocked}
+      onChange={change}
+    />
   )
 }

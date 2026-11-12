@@ -194,7 +194,7 @@
         "worldStreamingSortByExtent": "Fait charger en premier les cellules les plus larges, mesurées par leur demi-côté ; désactivé, elles sont triées selon leur niveau sur la grille. Activé par défaut.",
         "worldStreamingSortByPriority": "La priorité de grille d’une cellule (celle de la grille principale, ou 100 plus son niveau pour une grille HLOD) passe avant sa distance pour le classement ; désactivé, elle passe après. Activé par défaut.",
         "worldStreamingUseGridRange": "Le cercle de chargement de la vue prend la portée de chargement propre à chaque grille, multipliée par l’échelle de portée ; désactivé, il prend le même rayon pour toutes les grilles. Activé par défaut.",
-        "worldStreamingCameraSource": "La caméra sert de source de chargement, comme le contrôleur du joueur par défaut dans l’éditeur de référence : activé, les cellules à portée de chaque grille autour de la vue se chargent ; désactivé, les cellules et les morceaux de terrain ne se chargent qu’autour des acteurs qui portent une source de chargement, et rien ne se charge s’il n’y en a aucune. Activé par défaut.",
+        "worldStreamingCameraSource": "La caméra sert de source de chargement, comme le contrôleur du joueur par défaut dans l’éditeur de référence : activé, les cellules à portée de chaque grille autour de la vue se chargent ; désactivé, les cellules ne se chargent qu’autour des acteurs qui portent une source de chargement, et rien ne se charge s’il n’y en a aucune. Activé par défaut.",
         "worldStreamingRangeScale": "Facteur appliqué à la portée de chargement de chaque grille quand le cercle de chargement de la vue la prend ; sans effet si celui-ci n’en prend aucune. 1 par défaut.",
         "worldStreamingRadius": "Rayon, en mètres, du cercle de chargement de la vue pour toutes les grilles, utilisé lorsque la vue ne prend la portée d’aucune grille. Plus il est grand, plus de cellules se chargent autour de la caméra. 100 m par défaut.",
         "worldStreamingSector": "Ne fait charger les cellules que dans un secteur du cercle de chargement autour du cap de la vue, et non dans tout le cercle. Désactivé par défaut.",
@@ -2430,6 +2430,13 @@
         "brakeGrip": "L’adhérence à laquelle les freins bloquent les roues : 1 sur un asphalte sec. Le frein à main tient les roues arrière deux fois plus fort.",
         "maxLean": "L’inclinaison maximale de la moto en virage, en degrés.",
         "trackTurn": "En virage en roulant, la vitesse de la chenille intérieure rapportée à celle de l’extérieure ; à l’arrêt, le véhicule pivote sur place."
+      },
+      "streamingSource": {
+        "priority": "De 0, la plus haute, à 255, la plus basse : une cellule que plusieurs sources demandent se charge selon la plus haute de leurs priorités, avant son niveau et sa distance. 128 par défaut.",
+        "targetState": "Ce que la source demande aux cellules qu’elle atteint : « Activées » les charge et les dessine, « Chargées seulement » les garde en mémoire, prêtes à s’afficher, sans les dessiner. « Activées » par défaut.",
+        "targetBehavior": "Comment se lit la liste des grilles visées : « Seulement celles-ci » charge les grilles qu’elle nomme, toutes si elle est vide ; « Toutes sauf celles-ci » charge toutes les autres. « Seulement celles-ci » par défaut.",
+        "targetGrids": "Les noms des grilles de la scène construite que la source charge ou laisse, sans tenir compte des majuscules : la grille principale s’appelle MainPartition, ou MainGrid avec le découpage en grille spatiale, quand aucun réglage ne la nomme. Vide par défaut : toutes les grilles.",
+        "shapes": "Les zones autour de l’acteur où la source charge, chacune une sphère ou un secteur placé par rapport à lui (portée de chaque grille ou rayon propre, échelle, centre, axe, angle). Vide par défaut : une sphère de la distance de chargement de chaque grille."
       }
     },
     "compiler": {
@@ -5024,6 +5031,13 @@
           "brakeGrip": "Adhérence au freinage",
           "maxLean": "Inclinaison max (°)",
           "trackTurn": "Virage des chenilles"
+        },
+        "streamingSource": {
+          "priority": "Priorité",
+          "targetState": "État demandé",
+          "targetBehavior": "Lecture des grilles",
+          "targetGrids": "Grilles visées",
+          "shapes": "Formes"
         }
       },
       "compiler": {
@@ -5355,6 +5369,16 @@
             "physicsBody": "Corps physique",
             "vehicle": "Véhicule",
             "destructible": "Destructible"
+          }
+        },
+        "streamingSource": {
+          "targetState": {
+            "activated": "Activées",
+            "loaded": "Chargées seulement"
+          },
+          "targetBehavior": {
+            "include": "Seulement celles-ci",
+            "exclude": "Toutes sauf celles-ci"
           }
         }
       },

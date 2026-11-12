@@ -77,7 +77,8 @@
     "rejected": "Tạo thất bại.",
     "storage": "Không thể lưu kết quả vào đĩa.",
     "unexpected": "Một lỗi không mong muốn đã xảy ra.",
-    "invalidValue": "Giá trị không hợp lệ."
+    "invalidValue": "Giá trị không hợp lệ.",
+    "notJson": "Văn bản này không phải JSON: nó không được áp dụng. Hãy đặt mỗi văn bản trong dấu ngoặc kép thẳng."
   },
   "a11y": {
     "namedValue": "{{value}} — {{name}}"

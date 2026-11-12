@@ -490,6 +490,7 @@
         "animated": "Un modèle animé reste un objet à part : il n’entre pas encore dans le chargement par zones ni dans le HLOD. Le moteur y travaille.",
         "scripted": "Un objet qui porte un script ou un composant qui le bouge reste un objet à part : il n’entre pas encore dans le chargement par zones ni dans le HLOD. Le moteur y travaille.",
         "moving": "Un objet que la physique fait bouger reste un objet à part : il n’entre pas encore dans le chargement par zones ni dans le HLOD. Le moteur y travaille.",
+        "source": "Un objet qui porte une source de chargement reste toujours chargé, pour que les zones se chargent autour de lui : il reste un objet à part, hors du chargement par zones et du HLOD.",
         "graphMaterial": "Son matériau est un graphe, que le moteur ne sait pas encore cuire en images pour la maquette lointaine : l’objet reste à part en attendant. Le moteur y travaille."
       }
     },

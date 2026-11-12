@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
-import { addActors } from '@/model/edits'
+import { inEditGesture, newEditGesture } from '@/core/gesture'
+import { addActors, replaceActor } from '@/model/edits'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { ActorOf } from '@/model/level'
-import { openLevel, undoLevel, useLevelStore } from '@/stores/level'
+import { editLevel, openLevel, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import schemaText from '../../../public/engine/schema.json?raw'
@@ -85,5 +86,16 @@ describe("a model actor's ragdoll", () => {
     await run({ ids: [id, other], values: { mode: 'active' } })
     expect(model().ragdoll).toEqual({ mode: 'active' })
     expect(model(other).ragdoll).toEqual({ mode: 'active' })
+  })
+
+  it('keeps an edit landing while the schema is read, each gesture its own undo step', async () => {
+    await run({ id, values: { strength: 1 } })
+    await inEditGesture(newEditGesture(), () => run({ id, values: { strength: 2 } }))
+    const pending = inEditGesture(newEditGesture(), () => run({ id, values: { strength: 3 } }))
+    editLevel('rename', level => replaceActor(level, { ...model(), name: 'Renamed' }))
+    await pending
+    expect(model()).toMatchObject({ name: 'Renamed', ragdoll: { strength: 3 } })
+    undoLevel()
+    expect(model()).toMatchObject({ name: 'Renamed', ragdoll: { strength: 2 } })
   })
 })

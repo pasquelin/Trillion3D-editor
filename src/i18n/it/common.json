@@ -77,7 +77,8 @@
     "rejected": "La generazione non è riuscita.",
     "storage": "Impossibile salvare il risultato sul disco.",
     "unexpected": "Si è verificato un errore imprevisto.",
-    "invalidValue": "Valore non valido."
+    "invalidValue": "Valore non valido.",
+    "notJson": "Questo testo non è JSON: non viene applicato. Racchiudi ogni testo tra virgolette dritte."
   },
   "a11y": {
     "namedValue": "{{value}} — {{name}}"

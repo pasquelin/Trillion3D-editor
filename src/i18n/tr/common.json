@@ -77,7 +77,8 @@
     "rejected": "Üretim başarısız oldu.",
     "storage": "Sonuç diske kaydedilemedi.",
     "unexpected": "Beklenmeyen bir hata oluştu.",
-    "invalidValue": "Geçersiz değer."
+    "invalidValue": "Geçersiz değer.",
+    "notJson": "Bu metin JSON değil: uygulanmaz. Her metni düz çift tırnak içine alın."
   },
   "a11y": {
     "namedValue": "{{value}} — {{name}}"

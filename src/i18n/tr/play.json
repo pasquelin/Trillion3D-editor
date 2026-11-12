@@ -49,6 +49,10 @@
       "oscillator": {
         "title": "Gidip gelme",
         "description": "Aktörü yerinin iki yanına doğru, durmadan, oyun sürerken sallar — bir platform, bir piston, bir kapı."
+      },
+      "streamingSource": {
+        "title": "Yükleme kaynağı",
+        "description": "Oyun sırasında aktörün çevresinde, kameraya ek olarak, dünya olarak kurulmuş bir sahnenin hücrelerini yükler: uzaktan görülen bir oyuncu, bir araç, oyunun birazdan ulaşacağı bir yer."
       }
     },
     "fields": {

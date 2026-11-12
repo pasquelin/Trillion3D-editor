@@ -31,7 +31,7 @@ import { useBuiltWorld } from '@/features/level/builtWorld'
 import { usePartitionMode } from '@/features/level/partitionMode'
 import {
   actorSettingsOf,
-  partitionRefusal,
+  partitionRefusalOf,
   sceneLayerOf,
   useScenePartition,
 } from '@/features/level/partitionRule'
@@ -82,7 +82,7 @@ function ActorPartitionFields({ actor }: { actor: Actor }) {
   const differ = (read: (settings: ObjectSettings) => unknown) =>
     settings.some(one => !sameFieldValue(read(one), read(own)))
   const set = (patch: ObjectPatch) => act('level.setActorPartition', { ids, ...patch }, 'ui')
-  const refused = actors.map(partitionRefusal).find(reason => reason !== null) ?? null
+  const refused = partitionRefusalOf(actors)
   const refusal = refused && t(`details.partition.refused.${refused}`)
   const sceneLayer = sceneLayerOf(options)
   const hlodWaits = streamingWaits(t, options)

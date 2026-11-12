@@ -49,6 +49,10 @@
       "oscillator": {
         "title": "Va-et-vient",
         "description": "Balance l’acteur de part et d’autre de sa place, sans fin, pendant la partie — une plateforme, un piston, une porte."
+      },
+      "streamingSource": {
+        "title": "Source de chargement",
+        "description": "Charge autour de l’acteur, pendant la partie, les cellules d’une scène construite en monde, en plus de la caméra : un joueur vu de loin, un véhicule, un lieu que la partie va atteindre."
       }
     },
     "fields": {

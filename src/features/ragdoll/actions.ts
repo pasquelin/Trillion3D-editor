@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
 import { checkValues, loadEngineSchema } from '@/engine/engineSchema'
 import { replaceActor } from '@/model/edits'
 import { actorById } from '@/model/hierarchy'
@@ -38,8 +38,11 @@ export const RAGDOLL_ACTIONS: ActionDef[] = [
     unavailable: noLevel,
     run: async ({ id, ids, on, values = {}, reflexes = {}, asset }) => {
       const chosen = ids ?? (id ? [id] : [])
-      const actors = chosen.map(requireModelActor)
-      if (!actors.length) throw new Error('Give id or ids')
+      if (!chosen.length) throw new Error('Give id or ids')
+      const actors = () => chosen.map(requireModelActor)
+      // Refused before the fetches: an id that names no model.
+      actors()
+      const within = editContext()
       const { ragdoll: controls = {}, reflexes: reflexFields = {} } = (await loadEngineSchema())
         .ragdoll
       checkValues(values, controls, 'ragdoll control')
@@ -50,23 +53,26 @@ export const RAGDOLL_ACTIONS: ActionDef[] = [
       const named = asset ? await physicsAssetFamily.target(asset, false) : asset
       if (named) {
         const { model } = physicsAssetFamily.value(named)
-        for (const actor of actors) requireSameModel(model, actor.source)
+        for (const actor of actors()) requireSameModel(model, actor.source)
       }
-      const changed = editLevel(`ragdoll:${chosen.join(',')}`, level =>
-        actors.reduce((edited, actor) => {
-          const { ragdoll, physicsAsset, ...bare } = actor
-          const chosen = named === undefined ? physicsAsset : (named ?? undefined)
-          const rest = chosen ? { ...bare, physicsAsset: chosen } : bare
-          // Left unsaid, it stays as it was; values, reflexes or an asset alone turn it on.
-          const kept = on ?? (Boolean(ragdoll) || asked || Boolean(named))
-          if (!kept) return replaceActor(edited, rest)
-          const next = withFields(ragdoll ?? {}, values)
-          const held = next.reflexes
-          const reflexed = withFields(isPlainRecord(held) ? held : {}, reflexes)
-          if (Object.keys(reflexed).length) next.reflexes = reflexed
-          else delete next.reflexes
-          return replaceActor(edited, { ...rest, ragdoll: next })
-        }, level),
+      // Read again: the fetches may have let another edit land meanwhile.
+      const changed = within(() =>
+        editLevel(`ragdoll:${chosen.join(',')}`, level =>
+          actors().reduce((edited, actor) => {
+            const { ragdoll, physicsAsset, ...bare } = actor
+            const chosen = named === undefined ? physicsAsset : (named ?? undefined)
+            const rest = chosen ? { ...bare, physicsAsset: chosen } : bare
+            // Left unsaid, it stays as it was; values, reflexes or an asset alone turn it on.
+            const kept = on ?? (Boolean(ragdoll) || asked || Boolean(named))
+            if (!kept) return replaceActor(edited, rest)
+            const next = withFields(ragdoll ?? {}, values)
+            const held = next.reflexes
+            const reflexed = withFields(isPlainRecord(held) ? held : {}, reflexes)
+            if (Object.keys(reflexed).length) next.reflexes = reflexed
+            else delete next.reflexes
+            return replaceActor(edited, { ...rest, ragdoll: next })
+          }, level),
+        ),
       )
       const read = (one: string) => {
         const after = actorById(changed, one)

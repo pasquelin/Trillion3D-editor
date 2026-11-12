@@ -1291,6 +1291,15 @@ modèles. Une fois construits, elle charge autour de la caméra et les maquettes
 au loin, comme en jeu. La **Vue jeu** (⇧G) rend les distances du jeu,
 pour voir ce que le joueur verra et où les maquettes prennent le relais.
 
+En jeu, la caméra est une source de chargement, comme le contrôleur du joueur de l'éditeur de
+référence : les cellules de la scène construite se chargent autour d'elle. Le composant **Source de
+chargement** (Détails, section Composants) en fait une de plus de n'importe quel acteur — un joueur
+vu de loin, un véhicule, un lieu que la partie va atteindre —, avec sa priorité, l'état qu'elle
+demande (affichées ou seulement chargées), les grilles qu'elle vise et ses formes. Le réglage **La
+caméra sert de source** (chargement du monde, dans les réglages) décoché, rien ne se charge plus
+qu'autour de ces acteurs. L'acteur qui porte une source reste toujours chargé, hors du chargement
+par zones et du HLOD : sa propre cellule ne peut pas l'emporter.
+
 Un modèle animé, un objet scripté, poussé par la physique ou qui porte un matériau en graphe reste
 à part pour l’instant : ses réglages sont grisés, et leur bulle dit pourquoi.
 

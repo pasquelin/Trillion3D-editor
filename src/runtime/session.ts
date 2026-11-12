@@ -32,6 +32,7 @@ import { messageOf } from '@shared/guards'
 import type { ScriptLog } from './scripting'
 import { attachScripts, type ScriptsOfActors } from './sessionScripts'
 import { createMotion } from './sessionMotion'
+import { addStreamingSources, type StreamingSources } from './sessionStreaming'
 import { createGameSequences, type GameSequences, type SequenceModule } from './sequences'
 import { createSequenceSounds } from './sequenceAudio'
 import { pageContext, soundLoader } from './audio/pageContext'
@@ -150,6 +151,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
   const handles = new Map<string, ActorHandle>()
   const handleOf = (id: string | null) => (id ? (handles.get(id) ?? null) : null)
   let scripts: ScriptsOfActors | null = null
+  let streaming: StreamingSources | null = null
   let cinematics: GameSequences | null = null
   let time = 0
   /** An actor left since the material files last let go of what no scene holds. */
@@ -216,6 +218,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     core.alive = false
     scripts?.destroyed(core)
     vehicles.remove(core.id)
+    streaming?.remove(core)
     for (const child of cores.values()) if (child.actor.parentId === core.id) destroy(child)
     core.object.removeFromParent()
   }
@@ -377,32 +380,48 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     emit: (event, data) => api.game.emit(event, data),
     models,
   })
-  scripts = await attachScripts({
-    cores: [...cores.values()],
-    actorWorld,
-    source: host.scripts,
-    game: api.game,
-    rig,
-    log,
-    handleOf: object => handleOf(actorIdOf(object)),
-  })
-  // Before `onStart`: a script that sets an interface's text there finds it open.
-  host.gui.begin(level.settings.gui, {
-    state: api.game.state,
-    component: (entity, component, field) => {
-      const core = cores.get(entity) ?? [...cores.values()].find(one => one.name === entity)
-      const found = core?.actor.components.find(
-        one => one.id === component || one.type === component,
-      )
-      return found?.props[field]
-    },
-    action: event => {
-      scripts?.uiAction(event)
-      api.game.emit('UiAction', event)
-    },
-    emit: (event, data) => api.game.emit(event, data),
-  })
-  scripts.start()
+  // Side by side: the sources' code is fetched while the scripts compile. Held as soon as they
+  // stand, so an actor destroyed meanwhile takes its own away; a refusal is said where awaited.
+  const added = addStreamingSources(world, cores.values(), text => log('warning', text)).then(
+    sources => (streaming = sources),
+  )
+  added.catch(() => undefined)
+  try {
+    scripts = await attachScripts({
+      cores: [...cores.values()],
+      actorWorld,
+      source: host.scripts,
+      game: api.game,
+      rig,
+      log,
+      handleOf: object => handleOf(actorIdOf(object)),
+    })
+    await added
+    // Before `onStart`: a script that sets an interface's text there finds it open.
+    host.gui.begin(level.settings.gui, {
+      state: api.game.state,
+      component: (entity, component, field) => {
+        const core = cores.get(entity) ?? [...cores.values()].find(one => one.name === entity)
+        const found = core?.actor.components.find(
+          one => one.id === component || one.type === component,
+        )
+        return found?.props[field]
+      },
+      action: event => {
+        scripts?.uiAction(event)
+        api.game.emit('UiAction', event)
+      },
+      emit: (event, data) => api.game.emit(event, data),
+    })
+    scripts.start()
+  } catch (error) {
+    // The world outlives a start that fails: the sources it stood there leave with it.
+    void added.then(
+      sources => sources.dispose(),
+      () => undefined,
+    )
+    throw error
+  }
 
   return {
     game: api.game,
@@ -436,6 +455,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       host.gui.end()
       cinematics?.dispose()
       scripts?.stop()
+      streaming?.dispose()
       animators.dispose()
       ragdolls.dispose()
       effects.dispose()

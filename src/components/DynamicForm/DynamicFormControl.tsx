@@ -11,12 +11,12 @@ import {
   randomSeed,
   type FormValues,
 } from '@/helpers/dynamicForm'
-import { cn } from '@/helpers/cn'
 import { parseDecimal } from '@/helpers/format'
 import { sameValues } from '@/helpers/objects'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import { useModelText } from '@/hooks/useModelText'
 import { ColorField } from '../ColorField'
+import { FieldAlert } from '../FieldAlert'
 import { NumberField } from '../NumberField'
 import { PropertyRow } from '../PropertyRow'
 import { SelectField } from '../SelectField'
@@ -25,7 +25,7 @@ import { TextField } from '../TextField'
 import { ToggleField } from '../ToggleField'
 import { ToolButton } from '../ToolButton'
 import { fieldHandle } from '../scHandle'
-import { FIELD_HELP, TONE_TEXT, UNCHOSEN } from '../styles'
+import { FIELD_HELP, UNCHOSEN } from '../styles'
 import { DynamicFormFile } from './DynamicFormFile'
 
 type DynamicFormControlProps = {
@@ -85,11 +85,7 @@ export const DynamicFormControl = memo(function DynamicFormControl({
   return (
     <>
       {editorOf(row)}
-      {fieldState.error && (
-        <span role="alert" className={cn(TONE_TEXT.danger, 'text-tiny')}>
-          {t('errors.invalidValue')}
-        </span>
-      )}
+      {fieldState.error && <FieldAlert>{t('errors.invalidValue')}</FieldAlert>}
     </>
   )
 })

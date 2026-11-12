@@ -490,6 +490,7 @@
         "animated": "Um modelo animado continua sendo um objeto à parte: ele ainda não entra no carregamento por zonas nem no HLOD. O motor está trabalhando nisso.",
         "scripted": "Um objeto que carrega um script ou um componente que o move continua sendo um objeto à parte: ele ainda não entra no carregamento por zonas nem no HLOD. O motor está trabalhando nisso.",
         "moving": "Um objeto movido pela física continua sendo um objeto à parte: ele ainda não entra no carregamento por zonas nem no HLOD. O motor está trabalhando nisso.",
+        "source": "Um objeto que carrega uma fonte de streaming permanece sempre carregado, para que as zonas carreguem ao seu redor: continua sendo um objeto à parte, fora do carregamento por zonas e do HLOD.",
         "graphMaterial": "O material dele é um grafo, que o motor ainda não sabe transformar em imagens para o modelo distante: enquanto isso, o objeto fica à parte. O motor está trabalhando nisso."
       }
     },

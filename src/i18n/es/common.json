@@ -77,7 +77,8 @@
     "rejected": "La generación ha fallado.",
     "storage": "No se ha podido guardar el resultado en el disco.",
     "unexpected": "Se ha producido un error inesperado.",
-    "invalidValue": "Valor no válido."
+    "invalidValue": "Valor no válido.",
+    "notJson": "Este texto no es JSON: no se aplica. Escriba cada texto entre comillas rectas."
   },
   "a11y": {
     "namedValue": "{{value}} — {{name}}"

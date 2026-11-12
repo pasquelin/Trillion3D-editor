@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
 import { checkValues, loadEngineSchema } from '@/engine/engineSchema'
 import { replaceActor } from '@/model/edits'
 import { actorById } from '@/model/hierarchy'
@@ -24,7 +24,10 @@ export const CAMERA_ACTIONS: ActionDef[] = [
     run: async ({ id, ids, values, weight }) => {
       const chosen = ids ?? (id ? [id] : [])
       if (!chosen.length) throw new Error('Give id or ids')
-      const cameras = chosen.map(one => requireActorOf(one, 'camera'))
+      const cameras = () => chosen.map(one => requireActorOf(one, 'camera'))
+      // Refused before the schema's fetch: an id that names no camera.
+      cameras()
+      const within = editContext()
       const fields = Object.fromEntries(
         Object.entries((await loadEngineSchema()).cameraPostProcess).map(([name, field]) => [
           name,
@@ -32,17 +35,20 @@ export const CAMERA_ACTIONS: ActionDef[] = [
         ]),
       )
       checkValues(values, fields, 'camera post-process field')
-      const changed = editLevel(`cameraPost:${chosen.join(',')}`, level =>
-        cameras.reduce((edited, camera) => {
-          const { postProcess, postProcessWeight, ...rest } = camera
-          const post = withFields(postProcess ?? {}, values)
-          const kept = weight === undefined ? postProcessWeight : (weight ?? undefined)
-          return replaceActor(edited, {
-            ...rest,
-            ...(Object.keys(post).length ? { postProcess: post } : {}),
-            ...(kept === undefined ? {} : { postProcessWeight: kept }),
-          })
-        }, level),
+      // Read again: the schema's fetch may have let another edit land meanwhile.
+      const changed = within(() =>
+        editLevel(`cameraPost:${chosen.join(',')}`, level =>
+          cameras().reduce((edited, camera) => {
+            const { postProcess, postProcessWeight, ...rest } = camera
+            const post = withFields(postProcess ?? {}, values)
+            const kept = weight === undefined ? postProcessWeight : (weight ?? undefined)
+            return replaceActor(edited, {
+              ...rest,
+              ...(Object.keys(post).length ? { postProcess: post } : {}),
+              ...(kept === undefined ? {} : { postProcessWeight: kept }),
+            })
+          }, level),
+        ),
       )
       const read = (one: string) => {
         const after = actorById(changed, one)

@@ -49,6 +49,10 @@
       "oscillator": {
         "title": "Dao động qua lại",
         "description": "Đưa actor đung đưa qua lại hai bên vị trí của nó, không ngừng, khi trò chơi chạy: một bục, một pít-tông, một cánh cửa."
+      },
+      "streamingSource": {
+        "title": "Nguồn tải",
+        "description": "Tải quanh actor khi chơi, cùng với camera, các ô của cảnh dựng như một thế giới: một người chơi nhìn từ xa, một phương tiện, một nơi trò chơi sắp tới."
       }
     },
     "fields": {

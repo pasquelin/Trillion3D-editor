@@ -77,7 +77,8 @@
     "rejected": "Pembuatan gagal.",
     "storage": "Hasil tidak dapat disimpan ke disk.",
     "unexpected": "Terjadi kesalahan yang tidak terduga.",
-    "invalidValue": "Nilai tidak valid."
+    "invalidValue": "Nilai tidak valid.",
+    "notJson": "Teks ini bukan JSON: teks tidak diterapkan. Letakkan setiap teks di antara tanda kutip lurus."
   },
   "a11y": {
     "namedValue": "{{value}} — {{name}}"

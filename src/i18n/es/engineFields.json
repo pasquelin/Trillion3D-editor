@@ -194,7 +194,7 @@
         "worldStreamingSortByExtent": "Hace cargar primero las celdas más anchas, medidas por su semilado; desactivado, se ordenan según su nivel en la cuadrícula. Activado por defecto.",
         "worldStreamingSortByPriority": "La prioridad de cuadrícula de una celda (la de la cuadrícula principal, o 100 más su nivel en una cuadrícula HLOD) pasa antes que su distancia en la clasificación; desactivado, pasa después. Activado por defecto.",
         "worldStreamingUseGridRange": "El círculo de carga de la vista toma el alcance de carga propio de cada cuadrícula, multiplicado por la escala de alcance; desactivado, toma el mismo radio para todas las cuadrículas. Activado por defecto.",
-        "worldStreamingCameraSource": "La cámara sirve de fuente de carga, como el controlador del jugador por defecto en el editor de referencia: activada, las celdas dentro del alcance de cada cuadrícula alrededor de la vista se cargan; desactivada, las celdas y las piezas de terreno solo se cargan alrededor de los actores que llevan una fuente de carga, y no se carga nada mientras no haya ninguna. Activada por defecto.",
+        "worldStreamingCameraSource": "La cámara sirve de fuente de carga, como el controlador del jugador por defecto en el editor de referencia: activada, las celdas dentro del alcance de cada cuadrícula alrededor de la vista se cargan; desactivada, las celdas solo se cargan alrededor de los actores que llevan una fuente de carga, y no se carga nada mientras no haya ninguna. Activada por defecto.",
         "worldStreamingRangeScale": "Factor aplicado al alcance de carga de cada cuadrícula cuando el círculo de carga de la vista lo toma; sin efecto si este no toma ninguno. 1 por defecto.",
         "worldStreamingRadius": "Radio, en metros, del círculo de carga de la vista para todas las cuadrículas, usado cuando la vista no toma el alcance de ninguna cuadrícula. Cuanto más grande, más celdas se cargan alrededor de la cámara. 100 m por defecto.",
         "worldStreamingSector": "Solo carga las celdas dentro de un sector del círculo de carga alrededor del rumbo de la vista, y no en todo el círculo. Desactivado por defecto.",
@@ -2430,6 +2430,13 @@
         "brakeGrip": "El agarre al que los frenos bloquean las ruedas: 1 sobre asfalto seco. El freno de mano sujeta las ruedas traseras el doble de fuerte.",
         "maxLean": "La inclinación máxima de la moto en una curva, en grados.",
         "trackTurn": "En curva con el vehículo en movimiento, la velocidad de la oruga interior en relación con la exterior; parado, el vehículo gira sobre sí mismo."
+      },
+      "streamingSource": {
+        "priority": "De 0, la más alta, a 255, la más baja: una celda que varias fuentes piden se carga según la más alta de sus prioridades, antes de su nivel y de su distancia. 128 por defecto.",
+        "targetState": "Lo que la fuente pide a las celdas que alcanza: «Activadas» las carga y las dibuja, «Solo cargadas» las mantiene en memoria, listas para mostrarse, sin dibujarlas. «Activadas» por defecto.",
+        "targetBehavior": "Cómo se lee la lista de cuadrículas objetivo: «Solo estas» carga las cuadrículas que nombra, todas si está vacía; «Todas menos estas» carga todas las demás. «Solo estas» por defecto.",
+        "targetGrids": "Los nombres de las cuadrículas de la escena construida que la fuente carga o deja, sin distinguir mayúsculas: la cuadrícula principal se llama MainPartition, o MainGrid con el esquema de cuadrícula espacial, cuando ningún ajuste la nombra. Vacío por defecto: todas las cuadrículas.",
+        "shapes": "Las zonas alrededor del actor donde la fuente carga, cada una una esfera o un sector colocado en relación con él (alcance de cada cuadrícula o radio propio, escala, centro, eje, ángulo). Vacío por defecto: una esfera con la distancia de carga de cada cuadrícula."
       }
     },
     "compiler": {
@@ -5024,6 +5031,13 @@
           "brakeGrip": "Agarre al frenar",
           "maxLean": "Inclinación máx. (°)",
           "trackTurn": "Relación de giro de las orugas"
+        },
+        "streamingSource": {
+          "priority": "Prioridad",
+          "targetState": "Estado objetivo",
+          "targetBehavior": "Lectura de las cuadrículas",
+          "targetGrids": "Cuadrículas objetivo",
+          "shapes": "Formas"
         }
       },
       "compiler": {
@@ -5355,6 +5369,16 @@
             "physicsBody": "Cuerpo físico",
             "vehicle": "Vehículo",
             "destructible": "Destructible"
+          }
+        },
+        "streamingSource": {
+          "targetState": {
+            "activated": "Activadas",
+            "loaded": "Solo cargadas"
+          },
+          "targetBehavior": {
+            "include": "Solo estas",
+            "exclude": "Todas menos estas"
           }
         }
       },

@@ -1,7 +1,20 @@
 import { z } from 'zod'
-import { isRecord } from '@shared/guards'
+import { isPlainRecord, isRecord, messageOf } from '@shared/guards'
 import { keptOnce } from '@shared/promises'
 import { listeners } from '@/helpers/listeners'
+
+/** The engine's classes whose fields its schema lists (`objects.<class>`). */
+export const EngineObjectClass = z.enum([
+  'material',
+  'light',
+  'object',
+  'body',
+  'physicsWorld',
+  'character',
+  'vehicle',
+  'streamingSource',
+])
+export type EngineObjectClass = z.infer<typeof EngineObjectClass>
 
 /**
  * The engine's settings surface (`public/engine/schema.json`, written by `scripts/engine-schema.ts`
@@ -88,10 +101,7 @@ export type EngineSchema = {
   tools: { name: string; description?: string }[]
   /** The file of the fields' English sentences, beside this one (`loadEngineDescriptions`). */
   descriptions?: string
-  objects: Record<
-    'material' | 'light' | 'object' | 'body' | 'physicsWorld' | 'character' | 'vehicle',
-    Record<string, FieldSchema>
-  >
+  objects: Record<EngineObjectClass, Record<string, FieldSchema>>
   /** Each kind of vehicle: the machine it starts as (`VEHICLE_SPECS`), and the fields it never
    *  reads, with why (`IGNORED`); the engine refuses them on it. */
   vehicleKinds: Record<string, VehicleKind>
@@ -117,28 +127,58 @@ export type VehicleKind = {
 }
 
 let loaded: EngineSchema | null = null
+/** Why the last read of the schema failed, while none has succeeded since. */
+let failed: unknown = null
 const published = listeners()
 
 function publish(schema: EngineSchema): void {
   loaded = schema
+  failed = null
   published.emit()
+}
+
+/**
+ * The schema, for a check that cannot wait: else asked for, and refused — while it is on its way,
+ * or with why it could not be read last time.
+ */
+export function requireEngineSchema(): EngineSchema {
+  if (loaded) return loaded
+  // Said by the next call: this one cannot wait for it.
+  void loadEngineSchema().catch(() => undefined)
+  throw new Error(
+    failed === null
+      ? 'The engine schema is still loading: call again in a moment'
+      : `The engine schema could not be read: ${messageOf(failed)}`,
+  )
 }
 
 /** Where the schema is served, beside the engine: in the editor and in an exported game alike. */
 export const ENGINE_SCHEMA_PATH = 'engine/schema.json'
 
 /** Read once it succeeds: a fetch that failed is tried again by the next caller. */
-export const loadEngineSchema = keptOnce(async (): Promise<EngineSchema> => {
+export const loadEngineSchema = keptOnce(() =>
+  readEngineSchema().catch((error: unknown) => {
+    failed = error
+    throw error
+  }),
+)
+
+async function readEngineSchema(): Promise<EngineSchema> {
   const response = await fetch(`${import.meta.env.BASE_URL}${ENGINE_SCHEMA_PATH}`)
   if (!response.ok) throw new Error('The engine schema is missing: run `pnpm engine:schema`')
   const schema: EngineSchema = await response.json()
+  // One written before a class was listed: said here, once, not as an empty form or a TypeError.
+  // An old file may hold no objects at all.
+  const unlisted = EngineObjectClass.options.filter(name => !schema.objects?.[name])
+  if (unlisted.length)
+    throw new Error(`The engine schema lists no ${unlisted.join(', ')}: run \`pnpm engine:schema\``)
   // The engine's `prepare` defaults to `slice`, but the editor compiles whole models, in the
   // page and on the bridge alike (`pageOptions`): the form shows the default the editor applies.
   const scope = schema.compiler.properties.scope
   if (scope) scope.default = 'full'
   publish(schema)
   return schema
-})
+}
 
 const Descriptions = z.record(z.string(), z.string())
 
@@ -231,17 +271,36 @@ export function checkValues(
   fields: Record<string, FieldSchema>,
   noun: string,
 ): void {
-  for (const [field, value] of Object.entries(values)) {
-    const schema = fields[field]
-    if (!schema) throw new Error(`${field} is no ${noun}: ${Object.keys(fields).join(', ')}`)
-    const problem = checkValue(schema, value)
-    if (problem) throw new Error(`${field} ${problem}`)
-  }
+  const problem = fieldsProblem(values, fields, `is no ${noun}`, false)
+  if (problem) throw new Error(problem)
 }
 
-/** Whether `value` is one the field takes; the reason in English when it is not. */
-export function checkValue(schema: FieldSchema, value: unknown): string | null {
-  if (value === null) return null
+/**
+ * The first of `values` that `fields` refuses, as `<field> <why>`: one they do not name is
+ * `unnamed`, followed by the names they hold.
+ */
+function fieldsProblem(
+  values: Record<string, unknown>,
+  fields: Record<string, FieldSchema>,
+  unnamed: string,
+  inList: boolean,
+): string | null {
+  for (const [field, value] of Object.entries(values)) {
+    const schema = fields[field]
+    const problem = schema
+      ? checkValue(schema, value, inList)
+      : `${unnamed}: ${Object.keys(fields).join(', ')}`
+    if (problem) return `${field} ${problem}`
+  }
+  return null
+}
+
+/**
+ * Whether `value` is one the field takes; the reason in English when it is not. A null is the
+ * field's default, taken back — but not in a list (`inList`), where there is none to go back to.
+ */
+export function checkValue(schema: FieldSchema, value: unknown, inList = false): string | null {
+  if (value === null) return inList ? 'must not be null' : null
   if (schema.enum)
     return schema.enum.includes(value) ? null : `must be one of ${schema.enum.join(', ')}`
   if (schema.type === 'boolean') return typeof value === 'boolean' ? null : 'must be true or false'
@@ -257,5 +316,33 @@ export function checkValue(schema: FieldSchema, value: unknown): string | null {
     return null
   }
   if (schema.type === 'string') return typeof value === 'string' ? null : 'must be text'
+  if (schema.type === 'array') return listProblem(schema, value)
+  if (schema.type === 'object' || schema.properties) return recordProblem(schema, value, inList)
   return null
+}
+
+/** Why a list is not one `schema` takes: its length, or an item of it. */
+function listProblem(schema: FieldSchema, value: unknown): string | null {
+  if (!Array.isArray(value)) return 'must be a list'
+  if (schema.minItems !== undefined && value.length < schema.minItems)
+    return `must hold at least ${schema.minItems} items`
+  if (schema.maxItems !== undefined && value.length > schema.maxItems)
+    return `must hold at most ${schema.maxItems} items`
+  const { items } = schema
+  if (!items) return null
+  for (const [at, item] of value.entries()) {
+    const problem = checkValue(items, item, true)
+    if (problem) return `item ${at} ${problem}`
+  }
+  return null
+}
+
+/**
+ * Why a record is not one `schema` takes: a field of it. Where the schema names its fields, one it
+ * does not name is refused, as `checkValues` refuses a setting; an open record is the engine's.
+ */
+function recordProblem(schema: FieldSchema, value: unknown, inList: boolean): string | null {
+  if (!isPlainRecord(value)) return 'must be a record'
+  const { properties } = schema
+  return properties ? fieldsProblem(value, properties, 'is not one of its fields', inList) : null
 }
