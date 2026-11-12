@@ -128,8 +128,16 @@ const ENGINE_BOUNDS: Record<string, Record<string, Bounds>> = {
     renderOrder: { min: -32768, max: 32767, step: 1 },
   },
   'objects.character': {
-    // Radians a pixel, a few thousandths: a whole notch would round it to none, the head still.
+    // Radians a pixel, a few thousandths: a whole notch would drag or step it a radian a pixel.
     lookSpeed: { min: 0, step: 0.0001 },
+  },
+  // A part's capsule, place and weight, centimetres and kilograms: dragged or stepped a metre or a
+  // kilogram a notch, they would leap past what they hold.
+  'ragdoll.part': {
+    radius: { step: 0.005 },
+    halfHeight: { step: 0.005 },
+    center: { step: 0.005 },
+    mass: { step: 0.1 },
   },
   'objects.body': {
     restitution: { min: 0, max: 1, step: 0.01 },

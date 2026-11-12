@@ -41,6 +41,11 @@ export type NumberFieldProps = NumericBounds &
      * Read greyed, so it is told from one typed; typed or scrubbed, it becomes the field's own.
      */
     follows?: boolean
+    /**
+     * A value typed is kept as typed, within its ends, not put on a notch: the notch is the arrows'
+     * and the drag's. An engine number whose notch is a whole one keeps a typed 0.45.
+     */
+    exactTyping?: boolean
   }
 const DEFAULT_STEP = 0.1
 const SCRUB_SLACK = 4
@@ -153,6 +158,7 @@ export function NumberField({
   mixed,
   unset,
   follows,
+  exactTyping,
 }: NumberFieldProps) {
   const drag = usePointerDrag<Drag>()
   const [typed, setTyped] = useState<string | null>(null)
@@ -161,9 +167,9 @@ export function NumberField({
     mixed || unset
       ? ''
       : formatDecimal(value === 0 ? 0 : value, i18n.language, { digits: 20, grouped: false })
-  const emit = (raw: number): void => {
+  const emit = (raw: number, typedNow = false): void => {
     if (!Number.isFinite(raw)) return
-    const next = bound(raw, { min, max, step })
+    const next = bound(raw, { min, max, step: typedNow && exactTyping ? undefined : step })
     if (next !== value || mixed || unset) onChange(next)
   }
   const startDrag = (event: ReactPointerEvent<Element>): void => {
@@ -263,7 +269,7 @@ export function NumberField({
             : undefined,
         typed,
         setTyped,
-        emit,
+        emit: typedValue => emit(typedValue, true),
         onKeyDown,
         onPointerMove,
         onPointerDown: event => {

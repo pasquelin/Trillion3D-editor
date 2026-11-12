@@ -71,4 +71,21 @@ describe('NumberField', () => {
     fireEvent.keyDown(screen.getByRole('spinbutton'), { key: 'ArrowUp' })
     expect(onChange).not.toHaveBeenCalled()
   })
+
+  it('keeps a value typed off its notch only where it is told to, the arrows still on it', () => {
+    const onChange = vi.fn()
+    const { rerender } = render(
+      <NumberField label="Rayon" value={2} step={1} exactTyping onChange={onChange} />,
+    )
+    const box = screen.getByRole('spinbutton')
+    fireEvent.change(box, { target: { value: '0.45' } })
+    expect(onChange).toHaveBeenLastCalledWith(0.45)
+    fireEvent.keyDown(box, { key: 'ArrowUp' })
+    expect(onChange).toHaveBeenLastCalledWith(3)
+
+    // A count: what is typed lands on its notch.
+    rerender(<NumberField label="Rayon" value={2} step={1} onChange={onChange} />)
+    fireEvent.change(box, { target: { value: '0.45' } })
+    expect(onChange).toHaveBeenLastCalledWith(0)
+  })
 })

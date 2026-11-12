@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { act, fireEvent, render, screen, tips } from '@/testing/library-fixtures'
+import { act, cleanup, fireEvent, render, screen, tips } from '@/testing/library-fixtures'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PropertyClipboard } from '@/components/PropertyClipboard'
 import { heldEditGesture } from '@/core/gesture'
@@ -472,6 +472,17 @@ describe('a number the engine counts in a unit', () => {
 
     act(() => menu?.onChange(90))
     expect(changed.mock.calls.at(-1)?.[1]).toBeCloseTo(Math.PI / 2)
+  })
+
+  it('keeps a number typed between notches, a count rounded to a whole one', () => {
+    const typed = draw({ type: 'number', unit: 'metres' }, 2)
+    fireEvent.change(typed.input, { target: { value: '0.45' } })
+    expect(typed.changed).toHaveBeenLastCalledWith('field', 0.45)
+    cleanup()
+
+    const count = draw({ type: 'integer' }, 2)
+    fireEvent.change(count.input, { target: { value: '3.4' } })
+    expect(count.changed).toHaveBeenLastCalledWith('field', 3)
   })
 
   it('writes nothing at an exclusive lowest, which the engine refuses', () => {

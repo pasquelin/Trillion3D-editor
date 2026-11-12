@@ -37,6 +37,8 @@ export type VectorFieldProps<V extends AxisValue> = NumericBounds &
     onHoldAxis?: (axis: keyof AxisValue, held: boolean) => void
     /** The axes on which the actors edited together disagree: each reads « Multiple Values ». */
     mixedAxes?: readonly (keyof AxisValue)[]
+    /** Each axis typed kept as typed, not put on a notch (`NumberField`). */
+    exactTyping?: boolean
   }
 const XYZ: readonly (keyof AxisValue)[] = ['x', 'y', 'z']
 
@@ -116,6 +118,7 @@ export function VectorField<V extends AxisValue>({
   heldAxes,
   onHoldAxis,
   mixedAxes,
+  exactTyping,
   ...bounds
 }: VectorFieldProps<V>) {
   const { t } = useTranslation()
@@ -186,6 +189,7 @@ export function VectorField<V extends AxisValue>({
       actions={axisAction(axis, layout)}
       onGestureStart={beginGesture}
       onGestureEnd={onGestureEnd}
+      exactTyping={exactTyping}
       {...bounds}
     />
   )
