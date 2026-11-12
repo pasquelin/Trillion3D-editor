@@ -1501,7 +1501,7 @@ export function createViewport(
       for (const one of gizmos()) one.dispose()
       // A look landing later draws nothing more.
       synced = null
-      levelSky.dispose()
+      levelSky.dispose(true)
       world.dispose()
       // After the world: its device gave back what the GPU holds; what the lights read, in the
       // scene or on its way, is freed now, and what lands later as it lands.

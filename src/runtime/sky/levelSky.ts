@@ -190,14 +190,22 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
     },
     /** Once what the level names has been read and hung, or found wanting and said so. */
     settled: () => reading,
-    dispose() {
+    /**
+     * `worldGoes`: the world is disposed with it, so its sky is not written once more. Otherwise
+     * the world may outlive it (a game started again): its sky never names a texture let go.
+     */
+    dispose(worldGoes = false) {
       reads++
       stopWatching?.()
-      // The world may outlive it (a game started again): its sky never names a texture let go.
-      writes.together(() => {
+      if (worldGoes) {
         hanging?.letGo()
         hanging = null
-      })
+      } else {
+        writes.together(() => {
+          hanging?.letGo()
+          hanging = null
+        })
+      }
       writes.forget()
     },
   }
