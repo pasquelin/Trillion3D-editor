@@ -261,6 +261,7 @@
       "pause": "Jeda game",
       "resume": "Lanjutkan game",
       "step": "Langkah game",
+      "timeDilation": "Set the game's pace",
       "clearSave": "Hapus penyimpanan game"
     },
     "inputMap": {

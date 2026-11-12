@@ -261,6 +261,7 @@
       "pause": "暂停游戏",
       "resume": "继续游戏",
       "step": "让游戏单步前进",
+      "timeDilation": "Set the game's pace",
       "clearSave": "清除游戏存档"
     },
     "inputMap": {

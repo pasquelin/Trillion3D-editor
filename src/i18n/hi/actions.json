@@ -261,6 +261,7 @@
       "pause": "गेम ठहराएं",
       "resume": "गेम फिर से चलाएं",
       "step": "गेम को एक स्टेप बढ़ाएं",
+      "timeDilation": "Set the game's pace",
       "clearSave": "गेम का सेव मिटाएं"
     },
     "inputMap": {

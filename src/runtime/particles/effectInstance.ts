@@ -25,8 +25,9 @@ export type EffectAnchor = {
   visible(): boolean
 }
 
-/** The longest step taken, seconds, as the engine's pools take it: a stall flings nothing. */
-const MAX_STEP = 1 / 15
+/** The longest frame a viewer gives an effect, seconds (exported for it): the engine's pools'
+ *  frame, so a stall of the viewer's frames flings no burst. A game caps its own step. */
+export const VIEWER_STEP = 1 / 15
 /** Seconds the pools outlive their longest particle once nothing spawns any more. */
 const RETIRE_MARGIN = 0.1
 /** Before the first instant of a loop, so a burst at 0 fires on the step that reaches it. */
@@ -329,8 +330,21 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
         running.time = loop.duration
         return
       }
-      to -= loop.duration + loop.delay
+      const lap = loop.duration + loop.delay
+      to -= lap
       from = -loop.delay - BEFORE_START
+      // A step of more than one whole extra lap (a loop shorter than a long frame) fires the
+      // bursts of the lap it leaves and of the lap it ends in, not of every lap between: the
+      // phase moves on over them. A lap runs over [-delay, duration), so a step ending in the
+      // next delay has crossed none. A counted loop skips none of its last lap, which fires
+      // before it ends.
+      let skipped = lap > 0 ? Math.floor((to + loop.delay) / lap) : 0
+      if (loop.behavior === 'multiple')
+        skipped = Math.min(skipped, Math.max(0, loop.count - running.loop - 1))
+      if (skipped > 0) {
+        to -= skipped * lap
+        running.loop += skipped
+      }
     }
   }
 
@@ -439,12 +453,16 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
       }
     },
     step(seconds: number) {
-      const dt = Math.min(Math.max(0, seconds), MAX_STEP)
-      now += dt
       const matrix = shownMatrix()
-      const shown = matrix !== null
+      // Finite: an infinite step would never finish a loop.
+      const dt = Number.isFinite(seconds) ? Math.max(0, seconds) : 0
+      // The engine steps the pools' particles itself, on the world's clock (dilation included):
+      // this clock only gates the loops and bursts, which `advance` takes in one pass however
+      // long the step, each burst once per loop crossed. A moving emitter's bursts of one long
+      // step all stand at its place now.
+      now += dt
       for (const running of runnings) {
-        if (!shown) killPool(running)
+        if (!matrix) killPool(running)
         else if (active && !running.done) reconcile(running, matrix)
         if (active) advance(running, dt)
         spawnNow(running)

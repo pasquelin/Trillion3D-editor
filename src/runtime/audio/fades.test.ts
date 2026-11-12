@@ -24,9 +24,16 @@ describe('the fader curves', () => {
   })
 
   it('is handed to Web Audio as samples, first and last exact', () => {
-    const samples = fadeSamples('sCurve', 1, 0, 8)
+    const samples = fadeSamples('sCurve', 1, 0, 0, 8)
     expect(samples).toHaveLength(8)
     expect(samples[0]).toBe(1)
     expect(samples[7]).toBe(0)
+  })
+
+  it('picks a fade up midway on the same curve, from where it stands', () => {
+    const rest = fadeSamples('sin', 0, 1, 0.5, 8)
+    expect(rest[0]).toBeCloseTo(fadeAt('sin', 0, 1, 0.5))
+    expect(rest[7]).toBe(1)
+    expect(rest[3]).toBeCloseTo(fadeAt('sin', 0, 1, 0.5 + (0.5 * 3) / 7))
   })
 })

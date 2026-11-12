@@ -40,16 +40,47 @@ export type Mixer = {
 /** Seconds a volume set from the settings takes: long enough not to click. */
 const SETTLE = 0.02
 
-/** `param` brought to `value` from now, in a straight line over `seconds` (at once for 0). */
-export function rampTo(param: AudioParam, value: number, now: number, seconds: number): void {
+/** Seconds a value read every frame is eased over, so a frame's step is never heard. */
+export const GLIDE = 0.03
+
+/**
+ * `param` brought to `value` from now, in a straight line over `seconds` (at once for 0), from
+ * `from` — where the caller knows it stands, not every browser answering `param.value` with the
+ * rendered value mid-ramp — else from its value.
+ */
+export function rampTo(
+  param: AudioParam,
+  value: number,
+  now: number,
+  seconds: number,
+  from?: number,
+): void {
   param.cancelScheduledValues(now)
   if (seconds <= 0) {
     param.setValueAtTime(value, now)
     return
   }
-  param.setValueAtTime(param.value, now)
+  param.setValueAtTime(from ?? param.value, now)
   param.linearRampToValueAtTime(value, now + seconds)
 }
+
+/** What each parameter was last aimed at: a parameter is its own key, so one map serves all. The
+ *  invariant: a parameter that is aimed has no other writer (no ramp, no direct set), or this
+ *  would skip a value it no longer holds. */
+const aimed = new WeakMap<AudioParam, number>()
+
+/**
+ * `setTargetAtTime` that leaves alone a parameter already aimed at that value: what a frame reads
+ * again and again is asked of the audio thread only when it changed.
+ */
+export function aim(param: AudioParam, value: number, now: number, ease: number): void {
+  if (aimed.get(param) === value) return
+  aimed.set(param, value)
+  param.setTargetAtTime(value, now, ease)
+}
+
+/** The time constant a value takes to come to a target in `seconds`: never under `floor`. */
+export const easeOver = (seconds: number, floor = GLIDE) => Math.max(floor, seconds / 3)
 
 /** `wake` lets a suspended context run again, where its page allows (`pageMixer.ts`). */
 export function createMixer(context: BaseAudioContext, wake?: () => void) {
