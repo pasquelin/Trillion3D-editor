@@ -17,9 +17,7 @@ const NOTHING: FrameReadout = { fps: null, gpuBytes: null, heapBytes: null }
 /** Often enough to follow a change, rarely enough to be read. */
 const PERIOD_MS = 500
 
-/** `at`: when its memory was measured, in the order of every world's measures. */
-type Watched = { frames: number; gpuBytes: number | null; at: number }
-let measures = 0
+type Watched = { frames: number; gpuBytes: number | null }
 const watched = new Set<Watched>()
 
 /** The engine's own panel of statistics on `world`, or none. */
@@ -53,13 +51,15 @@ export function followEngineStats(world: Pick<World, 'modules' | 'invalidate'>) 
 
 /** Counts a world's frames for the readout; the returned function stops it, with the world. */
 export function watchFrames(world: Pick<World, 'onFrame'>): () => void {
-  const entry: Watched = { frames: 0, gpuBytes: null, at: 0 }
+  const entry: Watched = { frames: 0, gpuBytes: null }
   watched.add(entry)
   const stop = world.onFrame(frame => {
     // A held frame shows the last image again: it is no image drawn, as the engine's panel counts.
     if (!frame.metrics.frameHeld) entry.frames += 1
     entry.gpuBytes = frame.metrics.gpuAllocatedBytes ?? null
-    entry.at = ++measures
+    // Moved last: `watched` lists the worlds in the order they measured the device.
+    watched.delete(entry)
+    watched.add(entry)
   })
   return () => {
     stop()
@@ -70,17 +70,18 @@ export function watchFrames(world: Pick<World, 'onFrame'>): () => void {
 /**
  * The frames counted since the last read, over `seconds`: the busiest world's, since two worlds
  * drawing side by side do not make the image twice as fluid. Every world draws on the engine's one
- * device and tells what the whole device holds: the memory is the latest count, never a sum.
+ * device by default (the editor gives none its own) and tells what the whole device holds: the
+ * memory is the latest count, never a sum.
  */
 export function readFrames(seconds: number): Pick<FrameReadout, 'fps' | 'gpuBytes'> {
   let busiest = 0
-  let latest: Watched | null = null
+  let gpuBytes: number | null = null
   for (const entry of watched) {
     busiest = Math.max(busiest, entry.frames)
     entry.frames = 0
-    if (entry.gpuBytes !== null && (!latest || entry.at > latest.at)) latest = entry
+    // The last to measure the device, as `watched` runs in the order of the measures.
+    if (entry.gpuBytes !== null) gpuBytes = entry.gpuBytes
   }
-  const gpuBytes = latest?.gpuBytes ?? null
   return { fps: busiest > 0 ? Math.round(busiest / seconds) : null, gpuBytes }
 }
 

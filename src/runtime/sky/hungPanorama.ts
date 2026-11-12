@@ -21,6 +21,7 @@ const LIGHT_WIDTH = 512
 const VIDEO_LIGHT_WIDTH = 128
 const VIDEO_LIGHT_CUBE_SIZE = 32
 const VIDEO_LIGHT_MS = 1000
+const NEVER = Number.NEGATIVE_INFINITY
 /** ADS's quiet before what the surfaces receive catches up with the picture a slider moved. */
 const LIGHT_QUIET_MS = 120
 
@@ -81,9 +82,11 @@ export function createHungPanorama(
 ) {
   /**
    * While a source is hung or let go, the backdrop's changes wait (`together`) and reach the owner
-   * once its light is made or gone, rather than a sky written with the old cube for each.
+   * once its light is made or gone, rather than a sky written with the old cube for each. Told only
+   * when one was held, unlike an owner's `createSkyWrites`: a panorama let go after its owner left
+   * (a read overtaken) tells nothing to a world that may be gone.
    */
-  let holding = false
+  let deferring = false
   let missed = false
   const backdrop = createSkyBackdrop(engine, {
     onFrame: () => {
@@ -91,18 +94,18 @@ export function createHungPanorama(
       followFilm()
     },
     onChange: () => {
-      if (holding) missed = true
+      if (deferring) missed = true
       else options.onBackdrop()
     },
     settleGrade: options.settleGrade,
   })
   /** `change` made with the backdrop's changes told once, after it. */
   const together = (change: () => void) => {
-    holding = true
+    deferring = true
     try {
       change()
     } finally {
-      holding = false
+      deferring = false
       if (missed) {
         missed = false
         options.onBackdrop()
@@ -131,8 +134,8 @@ export function createHungPanorama(
    * painted and lit under it (`hang`), and the picture on its way out is worth no regrade.
    */
   let awaited = false
-  /** When a film's light was last read: never, so a film hung has its first frame read at once. */
-  let filmReadAt = Number.NEGATIVE_INFINITY
+  /** When a film's light was last read: `NEVER`, so a film hung has its first frame read now. */
+  let filmReadAt = NEVER
   let filmContext: OffscreenCanvasRenderingContext2D | null = null
 
   const showGrade = (next: AdjustmentStack) => {
@@ -187,7 +190,7 @@ export function createHungPanorama(
       backdrop.hang(next, stack)
       previous?.release()
       cube = null
-      filmReadAt = Number.NEGATIVE_INFINITY
+      filmReadAt = NEVER
       lightImage = next?.kind === 'picture' ? reduceLinear(next.image, LIGHT_WIDTH) : null
       if (next?.kind === 'video') followFilm()
       else remakeLight()
