@@ -81,19 +81,21 @@ export function createHungPanorama(
   },
 ) {
   /**
-   * While a source is hung or let go, the backdrop's changes wait (`together`) and reach the owner
-   * once its light is made or gone, rather than a sky written with the old cube for each. Told only
-   * when one was held, unlike an owner's `createSkyWrites`: a panorama let go after its owner left
-   * (a read overtaken) tells nothing to a world that may be gone.
+   * While a source is hung, the backdrop's changes wait (`together`) and reach the owner once, after
+   * the light the hang made — whose write carries them, so the owner's own (`createSkyWrites`)
+   * finds nothing new then. After `dispose` nothing is told: the owner that let go writes the sky
+   * itself when the world stays, and a world that goes needs no write.
    */
   let deferring = false
   let missed = false
+  let gone = false
   const backdrop = createSkyBackdrop(engine, {
     onFrame: () => {
       options.onFrame()
       followFilm()
     },
     onChange: () => {
+      if (gone) return
       if (deferring) missed = true
       else options.onBackdrop()
     },
@@ -276,18 +278,16 @@ export function createHungPanorama(
     settled: () => landing,
     dispose() {
       serial++
+      gone = true
       holdPainted(null)
       stopWatching?.()
       clearTimeout(quiet)
-      // Told once its picture and its cube are gone: no sky with the old cube on the way out.
-      together(() => {
-        backdrop.dispose()
-        source?.release()
-        source = null
-        lightImage = null
-        cube = null
-        cubeStack = null
-      })
+      backdrop.dispose()
+      source?.release()
+      source = null
+      lightImage = null
+      cube = null
+      cubeStack = null
     },
   }
 }
