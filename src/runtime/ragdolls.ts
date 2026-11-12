@@ -1,5 +1,4 @@
 import type {
-  LoadedModel,
   Object3D,
   Ragdoll,
   RagdollActName,
@@ -21,6 +20,7 @@ import { physicsAssetOf, type PhysicsAsset } from '@/model/physicsAsset'
 import { isVector3 } from '@shared/domain/propertySpec'
 import { messageOf } from '@shared/guards'
 import type { ScriptLog } from './scripting'
+import { modelIn } from './actors'
 
 /** What `self.ragdoll` drives (`game.d.ts`, `RagdollHandle`). */
 export type RagdollControl = {
@@ -64,15 +64,6 @@ export const ragdollAssetOf = (asset: PhysicsAsset): RagdollAsset =>
   // Narrowed by the engine's own check at each use, as the comment above says.
   ({ parts: asset.parts }) as RagdollAsset
 
-/** The compiled model `scene.load` hung under an actor's group, once it has. */
-export function modelIn(group: Object3D): LoadedModel | null {
-  for (const child of group.children)
-    if ('ragdoll' in child && typeof child.ragdoll === 'function' && 'skeleton' in child)
-      // A child with the loaded model's `ragdoll` and `skeleton`: the LoadedModel itself.
-      return child as LoadedModel
-  return null
-}
-
 /** What a ragdoll tells, as the game's bus names it: `stumbled` is `RagdollStumbled`. */
 const EVENTS: readonly RagdollEvent[] = [
   'stumbled',
@@ -89,7 +80,7 @@ const xyz = (value: readonly number[]) => ({ x: value[0] ?? 0, y: value[1] ?? 0,
 /** An `object` option as the engine takes it: the node of the actor a script names (its handle or
  *  its name); an actor not standing is refused as the engine refuses an option, by its value. */
 function engineObject(value: unknown, objectOf: (actor: unknown) => Object3D | null): Object3D {
-  const object = value === undefined || value === null ? null : objectOf(value)
+  const object = objectOf(value)
   if (!object) throw new TypeError('object names no actor standing in the game')
   return object
 }
