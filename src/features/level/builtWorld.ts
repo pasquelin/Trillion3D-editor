@@ -1,5 +1,14 @@
 import { create } from 'zustand'
-import { sceneWorldEntryOf } from '@/features/compile/sceneWorld'
+import {
+  meshKeyOf,
+  meshPartsOf,
+  meshPoseOf,
+  onceParts,
+  stampsFor,
+  stampKeyOf,
+} from '@/features/compile/meshIdentity'
+import { leftOutReason, worldEntryAt, worldPlaceOf } from '@/features/compile/sceneWorld'
+import { entersPartition } from '@/features/level/partitionRule'
 import {
   BUILT_SETTINGS_FILE,
   BUILT_WORLD_FILE,
@@ -9,9 +18,14 @@ import {
 } from '@/features/compile/worldFile'
 import { compiledManifestPath, modelFolderOfManifest } from '@/model/compiledModel'
 import { actorsById } from '@/model/hierarchy'
-import type { Level } from '@/model/level'
+import type { ActorOf, Level } from '@/model/level'
+import type { MaterialAsset } from '@/model/materialAsset'
 import { sourceModelName } from '@/model/project'
+import { materialDocuments } from '@/features/material/materialDocuments'
+import { drawnKeyOf } from '@/model/materialDrawn'
 import { levelDocumentState, SCENE_DOCUMENT, useLevelStore } from '@/stores/level'
+import { writeLog } from '@/stores/editor'
+import { messageOf } from '@shared/guards'
 import {
   fileRevision,
   onFileChange,
@@ -20,7 +34,7 @@ import {
   ProjectChanged,
 } from '@/stores/project'
 import { isAtOrUnder } from '@shared/domain/folder'
-import { basename, joinPath, readText } from '@/vfs/types'
+import { basename, joinPath, normalizePath, readText } from '@/vfs/types'
 
 /**
  * The open scene's built HLOD (`level.buildHlod`): the world its build left beside it, which
@@ -47,20 +61,74 @@ export const useBuiltWorld = create<{ built: BuiltWorld | null }>(() => ({ built
 const entryKey = (entry: Omit<WorldActorEntry, 'source'>, model: string): string =>
   JSON.stringify([model, entry.translation, entry.rotation, entry.scale, entry.settings ?? null])
 
-/** The built entries' actors that changed since: their place, their rule or their model. */
-export function staleActors(level: Level, built: readonly WorldActorEntry[]): string[] {
+/** What is known of the built meshes' materials, replaced as a unit (`followBuiltWorld`). */
+type Reading = {
+  /** What it was read for: the build and the materials its meshes wear; '' for nothing asked. */
+  for: string
+  /** Which material files place their maps by the world; null while not read yet. */
+  placed: ReadonlyMap<string, boolean> | null
+  /** Each material's stamp, by `stampKeyOf`. */
+  stamps: ReadonlyMap<string, string>
+  /** The files those stamps come from: a change to one reads them again. */
+  deps: ReadonlySet<string>
+}
+
+/** A reading with every material file's placement known and no stamp: what a test starts from. */
+const KNOWN = { placed: new Map<string, boolean>(), stamps: new Map<string, string>() }
+
+/**
+ * The built entries' actors that changed since: their place, their rule, their model, or a reason
+ * to leave them out (hidden, made skinned or emptied, driven by the game, a model with no source)
+ * that they have come to have. A mesh is compared by what it is made of (`meshKeyOf`) always; its
+ * pose only where its maps lie by the world, which `placed` — which material files place theirs so
+ * — says, and a mesh wearing a material file is taken as built there while `placed` is `null`, not
+ * read yet: opening a scene must not flash such meshes as changed. Its material is read apart
+ * (`stamps`, by the material it wears now): one not read yet is taken as built.
+ */
+export function staleActors(
+  level: Level,
+  built: readonly WorldActorEntry[],
+  reading: Pick<Reading, 'placed' | 'stamps'> = KNOWN,
+): string[] {
+  const { stamps, placed } = reading
   const byId = actorsById(level)
   return built.flatMap(entry => {
     const actor = byId.get(entry.id)
-    const now = actor && actor.kind === 'model' ? sceneWorldEntryOf(level, actor, byId) : null
+    if (!actor || !entersPartition(actor) || leftOutReason(actor) !== null) return [entry.id]
+    const place = worldPlaceOf(actor, byId)
+    const now = worldEntryAt(actor, place)
+    if (actor.kind === 'model') {
+      if (!actor.source) return [entry.id]
+      const model = basename(modelFolderOfManifest(actor.source))
+      return entryKey(now, model) === entryKey(entry, sourceModelName(entry.source))
+        ? []
+        : [entry.id]
+    }
+    const parts = meshPartsOf(entry.source)
+    const poseKnown = placed !== null || actor.materialFile === undefined
     const same =
-      now !== null &&
-      actor?.kind === 'model' &&
-      entryKey(now, basename(modelFolderOfManifest(actor.source))) ===
-        entryKey(entry, sourceModelName(entry.source))
+      parts !== null &&
+      entryKey(now, meshKeyOf(actor)) === entryKey(entry, parts.key) &&
+      (!poseKnown || meshPoseOf(actor, place, placed ?? new Map()) === parts.pose) &&
+      (stamps.get(stampKeyOf(actor)) ?? parts.stamp) === parts.stamp
     return same ? [] : [entry.id]
   })
 }
+
+/** The mesh actors of `built` as `level` has them now. */
+function builtMeshActors(level: Level, built: readonly WorldActorEntry[]): ActorOf<'mesh'>[] {
+  const byId = actorsById(level)
+  return built.flatMap(entry => {
+    const actor = byId.get(entry.id)
+    return actor?.kind === 'mesh' && meshPartsOf(entry.source) ? [actor] : []
+  })
+}
+
+/** The materials a set of built meshes wear, as one text: what the stamps are read for. */
+const stampKeysOf = (meshes: readonly ActorOf<'mesh'>[]): string =>
+  [...new Set(meshes.map(stampKeyOf))].sort().join('\n')
+
+const UNREAD: Reading = { for: '', placed: null, stamps: new Map(), deps: new Set() }
 
 /** The scene, edited or waiting behind a model open as a scene: the one a built world is of. */
 const sceneNow = () => levelDocumentState(SCENE_DOCUMENT)
@@ -78,6 +146,24 @@ export function followBuiltWorld(): () => void {
     settings: string | null
   } | null = null
   let serial = 0
+  let reading = UNREAD
+  let readSerial = 0
+  /** The built meshes of the level last asked, kept while its actors and the build are the same. */
+  let wearing: { actors: Level['actors']; entries: WorldActorEntry[]; wanted: string } | null = null
+  const buildOf = () => (held ? `${held.manifest}?${held.revision}` : '')
+
+  /** What the stamps are wanted for: the build, and the materials its meshes wear now. */
+  const wantedFor = (level: Level): string => {
+    if (!held) return ''
+    if (wearing?.actors !== level.actors || wearing.entries !== held.entries)
+      wearing = {
+        actors: level.actors,
+        entries: held.entries,
+        wanted: `${buildOf()}\n${stampKeysOf(builtMeshActors(level, held.entries))}`,
+      }
+    return wearing.wanted
+  }
+
   const tell = (built: BuiltWorld | null) => {
     const now = useBuiltWorld.getState().built
     if (JSON.stringify(now) !== JSON.stringify(built)) useBuiltWorld.setState({ built })
@@ -90,9 +176,52 @@ export function followBuiltWorld(): () => void {
       manifest: held.manifest,
       revision: held.revision,
       actors: held.entries.map(entry => entry.id),
-      stale: staleActors(level, held.entries),
+      stale: staleActors(level, held.entries, reading),
       settings: held.settings,
     })
+  }
+  /**
+   * Reads the materials again when what they are wanted for changed (an edit of a mesh's
+   * material, another build); the same asked already, running or done, is kept: a drag changes
+   * none, and no read is cancelled.
+   */
+  const ask = () => {
+    const level = sceneNow()?.level ?? null
+    if (level && held && wantedFor(level) !== reading.for) void restamp()
+  }
+  /**
+   * The built meshes' materials read, as the editor holds them (`engineMeshParts('open')`): which
+   * files place their maps by the world, and each material's stamp. A stamp is the material's, not
+   * the pose's: a drag never reads one.
+   */
+  const restamp = async () => {
+    const mine = ++readSerial
+    const level = sceneNow()?.level ?? null
+    if (!level || !held) return
+    const wearers = builtMeshActors(level, held.entries)
+    const wanted = wantedFor(level)
+    reading = { ...reading, for: wanted }
+    if (wearers.length === 0) {
+      reading = { for: wanted, placed: new Map(), stamps: new Map(), deps: new Set() }
+      return
+    }
+    try {
+      const { engineMeshParts } = await import('@/features/compile/meshWorldParts')
+      const read = await stampsFor(wearers, onceParts(engineMeshParts('open')))
+      if (mine !== readSerial) return
+      reading = {
+        for: wanted,
+        placed: read.placed,
+        stamps: new Map([...read.stamps].map(([key, one]) => [key, one.stamp])),
+        deps: new Set([...read.stamps.values()].flatMap(one => one.files)),
+      }
+      compare()
+    } catch (error) {
+      // A project closing, or a file that does not read: the next compare asks again.
+      if (mine === readSerial) reading = { ...reading, for: '' }
+      if (!(error instanceof ProjectChanged))
+        writeLog('warning', 'compile', `A mesh material is not read: ${messageOf(error)}`)
+    }
   }
   const read = async () => {
     const mine = ++serial
@@ -123,7 +252,12 @@ export function followBuiltWorld(): () => void {
       // A world file that does not read is no build; another project opening is no fault.
       if (!(error instanceof ProjectChanged)) held = null
     }
-    if (mine === serial) compare()
+    if (mine !== serial) return
+    // Another build reads its materials afresh; the files written under the folder during one say
+    // nothing of them.
+    if (!reading.for.startsWith(`${buildOf()}\n`)) reading = UNREAD
+    compare()
+    ask()
   }
   void read()
   let seen = sceneNow()
@@ -132,14 +266,35 @@ export function followBuiltWorld(): () => void {
     const [opened, edited] = [now?.opening !== seen?.opening, now?.level !== seen?.level]
     seen = now
     if (opened) void read()
-    else if (edited) compare()
+    else if (edited) {
+      compare()
+      ask()
+    }
   })
   const stopFiles = onFileChange(change => {
     const scene = sceneNow()?.path
     if (scene && isAtOrUnder(change.path, sceneHlodFolder(scene))) void read()
+    else if (reading.deps.has(normalizePath(change.path))) void restamp()
+  })
+  // A material document open changing (before it is saved) or closing without being saved is what
+  // the viewport draws: the mesh wearing it shows live once its stamp differs from the built one,
+  // and the built world comes back when the edit is discarded.
+  const stopMaterials = materialDocuments.useEntries.subscribe(({ entries }, previous) => {
+    const touched = (
+      path: string,
+      before: MaterialAsset | undefined,
+      after: MaterialAsset | undefined,
+    ) =>
+      reading.deps.has(normalizePath(path)) &&
+      before !== after &&
+      (before === undefined || after === undefined || drawnKeyOf(before) !== drawnKeyOf(after))
+    const paths = new Set([...Object.keys(entries), ...Object.keys(previous.entries)])
+    if ([...paths].some(path => touched(path, previous.entries[path]?.value, entries[path]?.value)))
+      void restamp()
   })
   const stopProject = onProjectChange(() => void read())
   return () => {
+    stopMaterials()
     stopLevel()
     stopFiles()
     stopProject()

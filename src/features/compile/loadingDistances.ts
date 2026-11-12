@@ -261,14 +261,15 @@ export function loadingRangeOf(settings: ObjectSettings, options: Options): numb
 }
 
 /**
- * The grid names a model's objects load on by its options: every object's (`objectSettings`) and
- * each rule's. A node's own glTF `extras` are not seen here.
+ * The grid names a model's objects load on: by its options — every object's (`objectSettings`) and
+ * each rule's — and by the `extras` of the nodes `extras` lists, the third source of a setting
+ * (`extrasSettingsOf`). A node whose listing gives none names none.
  */
-export function ruleGrids(options: Options): string[] {
+export function ruleGrids(options: Options, extras: readonly unknown[] = []): string[] {
   const settings = options.objectSettings
-  if (!isPlainRecord(settings)) return []
-  const rules = Array.isArray(settings.objects) ? settings.objects : []
-  return [settings, ...rules].flatMap(rule =>
+  const rules = isPlainRecord(settings) && Array.isArray(settings.objects) ? settings.objects : []
+  const scene = isPlainRecord(settings) ? [settings] : []
+  return [...scene, ...rules, ...extras].flatMap(rule =>
     isPlainRecord(rule) && typeof rule.runtimeGrid === 'string' ? [rule.runtimeGrid] : [],
   )
 }
