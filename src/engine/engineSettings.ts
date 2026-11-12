@@ -83,8 +83,9 @@ export const writtenOn = (world: World): EngineSettings | undefined => lastWritt
 const ENGINE_PRESET = 'auto'
 
 /**
- * The world physics options the engine reads once, when the physics starts
- * (`WorldPhysicsOptions`): `createWorld` takes them, a live world has none of them.
+ * The world physics options `createWorld` takes (`WorldPhysicsOptions`): a world made with them
+ * opens its physics sized and stepped right. A live world takes them too, `step` as its member
+ * `fixedStep` (`LIVE_MEMBER`); a budget that differs opens the physics again, the world carried.
  */
 export const CREATION_PHYSICS: ReadonlySet<string> = new Set([
   'budget',
@@ -92,17 +93,21 @@ export const CREATION_PHYSICS: ReadonlySet<string> = new Set([
   'restitutionThreshold',
 ])
 
+/** A physics option under another name on the live world. */
+const LIVE_MEMBER: Readonly<Record<string, string>> = { step: 'fixedStep' }
+
+const liveMemberOf = (field: string): string => LIVE_MEMBER[field] ?? field
+
 /**
  * The physics fields of `settings` the world reads live, and those it has no live member for —
- * refused, as an unknown value is. Read at creation, the others were `createWorld`'s; the
- * level's gravity is the game's own to write.
+ * refused, as an unknown value is. The level's gravity is the game's own to write.
  */
 function physicsOf(world: World, settings: EngineSettings) {
   const live: EngineValues = {}
   const foreign: string[] = []
   for (const [field, value] of Object.entries(settings.physics ?? {})) {
-    if (field === 'gravity' || CREATION_PHYSICS.has(field)) continue
-    if (world.physics !== undefined && field in world.physics) live[field] = value
+    if (field === 'gravity') continue
+    if (world.physics !== undefined && liveMemberOf(field) in world.physics) live[field] = value
     else foreign.push(`physics.${field}: not a live field of the world's physics`)
   }
   return { live, foreign }
@@ -134,11 +139,9 @@ export function noteEngineSettings(world: World, settings: EngineSettings): stri
   return refused
 }
 
-/** A physics field's engine default, as the schema gives it: its value, or its text when null. */
+/** A physics field's engine default, as the schema gives it (its declaration's). */
 function physicsDefault(schema: SettingsSchema, field: string): JsonValue | undefined {
-  const known = schema.objects.physicsWorld[field]
-  if (known?.default !== undefined) return known.default as JsonValue // a JSON default of the schema
-  return known?.defaultText === 'null' ? null : undefined
+  return schema.objects.physicsWorld[field]?.default as JsonValue | undefined // the schema's JSON
 }
 
 type Writable = Record<string, unknown>
@@ -237,7 +240,7 @@ export function applyEngineSettings(
 function writePhysics(world: World, fields: readonly [string, JsonValue][], refused: string[]) {
   const target = world.physics as unknown as Writable // its live fields are members by name
   for (const [field, value] of fields)
-    writeOrNote(() => (target[field] = value), `physics.${field}`, refused)
+    writeOrNote(() => (target[liveMemberOf(field)] = value), `physics.${field}`, refused)
 }
 
 /** The values by field: a family's together through its world member, the others one by one. A

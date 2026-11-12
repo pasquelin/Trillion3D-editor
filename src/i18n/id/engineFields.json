@@ -2330,8 +2330,20 @@
       },
       "physicsWorld": {
         "simulationRange": "Jarak, dalam meter, di sekitar kamera tempat badan disimulasikan; di luar itu, tidak. Secara bawaan, mengikuti jarak akhir kamera.",
-        "step": "Durasi, dalam detik, satu langkah tetap simulasi, yang berfungsi sebagai jam fisika apa pun laju bingkai layar. Dibaca hanya sekali, saat fisika dimulai. 1/60 s secara bawaan.",
-        "restitutionThreshold": "Percepatan, dalam m/s², di bawahnya kontak tidak memantul: pendaratan yang lebih lambat daripada ambang ini dikalikan langkah tidak memantul sama sekali. Dibaca hanya sekali, saat fisika dimulai. 10 m/s² secara bawaan."
+        "step": "Durasi, dalam detik, satu langkah tetap simulasi, yang berfungsi sebagai jam fisika apa pun laju bingkai layar. Jika diubah saat permainan berjalan, langkah berikutnya yang menerapkannya, tanpa membuat ulang apa pun. 1/60 s secara bawaan.",
+        "restitutionThreshold": "Percepatan, dalam m/s², di bawah nilai ini kontak tidak memantul: pendaratan yang lebih lambat daripada ambang ini dikalikan langkah tidak memantul sama sekali. Jika diubah saat permainan berjalan, langkah berikutnya yang menerapkannya. 10 m/s² secara bawaan.",
+        "budget": "Amplop tetap simulasi: berapa banyak badan, pasangan, kontak, memori, dan thread yang ditampungnya sekaligus. Jika diubah selama permainan, anggaran berbeda akan memulai ulang fisika, dengan badan tetap di tempatnya semula. Nilai bawaan mesin cukup untuk sebagian besar game.",
+        "budgetFields": {
+          "bodies": "Jumlah badan dari semua jenis yang disimulasikan sekaligus. Bawaan 16.384.",
+          "decorative": "Jumlah badan dekoratif sekaligus. Bawaan 1.024.",
+          "ragdolls": "Jumlah ragdoll yang disimulasikan sekaligus: di atas itu, yang paling jauh dari kamera dilepas, dianimasikan, atau dibuat tidur di tempatnya, hingga kembali termasuk yang terdekat. Bawaan 8.",
+          "memoryBytes": "Memori modul fisika, dalam byte: batas atas yang tidak pernah dilampauinya. Separuhnya menampung tabrakan statis, dimuat di sekitar kamera. Bawaan 128 MiB.",
+          "bodyPairs": "Pasangan badan yang kotaknya tumpang tindih dalam satu langkah. Tumpukan padat menghitung sekitar empat per badan; di atas itu, kontak terlewat. Bawaan 65.536.",
+          "contactConstraints": "Pasangan yang bersentuhan dan diselesaikan dalam satu langkah. Tumpukan yang mapan menghitung sekitar dua per badan; di atas itu, kontak terlewat. Bawaan 32.768.",
+          "contactEvents": "Peristiwa kontak (masuk, keluar) yang dilaporkan dalam satu langkah: masuk di atas batas dibuang dan dihitung. Bawaan 4.096.",
+          "threads": "Thread yang menggerakkan simulasi, termasuk milik worker. Di atas 1, halaman harus terisolasi lintas-asal (memori bersama), dan tidak pernah lebih dari inti mesin dikurangi inti yang dipakai halaman. Bawaan 8.",
+          "softVertices": "Titik sudut dari semua badan lunak sekaligus (kain, tali, volume). Setiap titik diselesaikan di tiap langkah: langkah bertambah seiring jumlahnya. Badan lunak di atas batas ditolak. Bawaan 16.384."
+        }
       },
       "character": {
         "groundFriction": "Seberapa cepat, per detik, badan mengambil arah yang diinginkan di tanah, dan berapa kecepatan yang hilang saat tidak ada tombol yang ditahan. Standarnya 8: makin tinggi, badan berbelok dan berhenti lebih tajam.",
@@ -4932,7 +4944,19 @@
         "physicsWorld": {
           "simulationRange": "Jangkauan simulasi",
           "step": "Langkah simulasi",
-          "restitutionThreshold": "Ambang pantulan"
+          "restitutionThreshold": "Ambang pantulan",
+          "budget": "Anggaran fisika",
+          "budgetFields": {
+            "bodies": "Badan",
+            "decorative": "Badan dekoratif",
+            "ragdolls": "Ragdoll",
+            "memoryBytes": "Memori (byte)",
+            "bodyPairs": "Pasangan badan",
+            "contactConstraints": "Kontak diselesaikan",
+            "contactEvents": "Peristiwa kontak",
+            "threads": "Utas komputasi",
+            "softVertices": "Titik sudut badan lunak"
+          }
         },
         "character": {
           "groundFriction": "Gesekan di tanah",

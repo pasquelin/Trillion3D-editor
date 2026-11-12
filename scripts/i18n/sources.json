@@ -7672,8 +7672,20 @@
     },
     "physicsWorld": {
      "simulationRange": "45bdd0",
-     "step": "e60fa1",
-     "restitutionThreshold": "1679dc"
+     "step": "3e6447",
+     "restitutionThreshold": "04048a",
+     "budget": "dd65f2",
+     "budgetFields": {
+      "bodies": "6498f8",
+      "decorative": "2d740e",
+      "ragdolls": "5ac90e",
+      "memoryBytes": "471926",
+      "bodyPairs": "c50e37",
+      "contactConstraints": "8b5957",
+      "contactEvents": "87f595",
+      "threads": "82c186",
+      "softVertices": "ef1042"
+     }
     },
     "character": {
      "groundFriction": "a1008f",
@@ -10274,7 +10286,19 @@
      "physicsWorld": {
       "simulationRange": "56f5dd",
       "step": "9df5e4",
-      "restitutionThreshold": "d9a118"
+      "restitutionThreshold": "d9a118",
+      "budget": "bb8edf",
+      "budgetFields": {
+       "bodies": "bf8e16",
+       "decorative": "dfd697",
+       "ragdolls": "4ce847",
+       "memoryBytes": "3e1513",
+       "bodyPairs": "bc7f23",
+       "contactConstraints": "62c85c",
+       "contactEvents": "b17208",
+       "threads": "3f076d",
+       "softVertices": "1530bd"
+      }
      },
      "character": {
       "groundFriction": "b8f330",

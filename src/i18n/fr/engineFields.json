@@ -2330,8 +2330,20 @@
       },
       "physicsWorld": {
         "simulationRange": "Distance, en mètres autour de la caméra, dans laquelle les corps sont simulés ; au-delà, ils ne le sont pas. Par défaut, elle suit la distance de fin de la caméra.",
-        "step": "Durée, en secondes, d’un pas fixe de la simulation, qui sert d’horloge à la physique quel que soit le taux d’images de l’écran. Lue une seule fois, au démarrage de la physique. 1/60 s par défaut.",
-        "restitutionThreshold": "Accélération, en m/s², sous laquelle un contact ne rebondit pas : un atterrissage plus lent que ce seuil multiplié par le pas ne rebondit pas du tout. Lu une seule fois, au démarrage de la physique. 10 m/s² par défaut."
+        "step": "Durée, en secondes, d’un pas fixe de la simulation, qui sert d’horloge à la physique quel que soit le taux d’images de l’écran. Changée en cours de partie, elle s’applique au pas suivant, sans rien recréer. 1/60 s par défaut.",
+        "restitutionThreshold": "Accélération, en m/s², sous laquelle un contact ne rebondit pas : un atterrissage plus lent que ce seuil multiplié par le pas ne rebondit pas du tout. Changé en cours de partie, il s’applique au pas suivant. 10 m/s² par défaut.",
+        "budget": "Les enveloppes fixes de la simulation : combien de corps, de paires, de contacts, de mémoire et de fils elle tient à la fois. Changé en cours de partie, un budget différent rouvre la physique, les corps gardés où ils étaient. Les valeurs par défaut du moteur suffisent à la plupart des jeux.",
+        "budgetFields": {
+          "bodies": "Nombre de corps de toute sorte simulés à la fois. 16 384 par défaut.",
+          "decorative": "Nombre de corps décoratifs à la fois. 1 024 par défaut.",
+          "ragdolls": "Nombre de ragdolls simulés à la fois : au-delà, les plus loin de la caméra sont lâchés, animés ou endormis là où ils sont, jusqu’à redevenir parmi les plus proches. 8 par défaut.",
+          "memoryBytes": "Mémoire du module physique, en octets : un plafond qu’il ne dépasse jamais. La moitié tient la collision statique, chargée autour de la caméra. 128 Mio par défaut.",
+          "bodyPairs": "Paires de corps dont les boîtes se chevauchent en un pas. Un tas serré en compte environ quatre par corps ; au-delà, des contacts sont manqués. 65 536 par défaut.",
+          "contactConstraints": "Paires en contact résolues en un pas. Un tas posé en compte environ deux par corps ; au-delà, des contacts sont manqués. 32 768 par défaut.",
+          "contactEvents": "Évènements de contact (entrée, sortie) rapportés en un pas : une entrée au-delà est perdue et comptée. 4 096 par défaut.",
+          "threads": "Fils qui font avancer la simulation, celui du worker compris. Au-dessus de 1, la page doit être isolée (mémoire partagée), et jamais plus que les cœurs de la machine moins ceux de la page. 8 par défaut.",
+          "softVertices": "Sommets de tous les corps mous à la fois (tissus, cordes, volumes). Chacun est résolu à chaque pas : le pas grandit avec eux. Un corps mou au-delà est refusé. 16 384 par défaut."
+        }
       },
       "character": {
         "groundFriction": "À quelle vitesse, par seconde, le corps prend la direction voulue au sol, et combien de vitesse il perd quand plus aucune touche n’est tenue. 8 par défaut : plus haut, il tourne et s’arrête plus sec.",
@@ -4932,7 +4944,19 @@
         "physicsWorld": {
           "simulationRange": "Portée de simulation",
           "step": "Pas de simulation",
-          "restitutionThreshold": "Seuil de rebond"
+          "restitutionThreshold": "Seuil de rebond",
+          "budget": "Budget physique",
+          "budgetFields": {
+            "bodies": "Corps",
+            "decorative": "Corps décoratifs",
+            "ragdolls": "Ragdolls",
+            "memoryBytes": "Mémoire (octets)",
+            "bodyPairs": "Paires de corps",
+            "contactConstraints": "Contacts résolus",
+            "contactEvents": "Évènements de contact",
+            "threads": "Fils",
+            "softVertices": "Sommets des corps mous"
+          }
         },
         "character": {
           "groundFriction": "Frottement au sol",
