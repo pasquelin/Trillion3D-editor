@@ -1,5 +1,22 @@
 {
- "pending": {},
+ "pending": {
+  "all": [
+   "details.needs.say.iesProfile",
+   "inspector.fields.iesProfile",
+   "inspector.fields.sourceTexture",
+   "inspector.fieldHints.iesProfile",
+   "inspector.fieldHints.sourceTexture",
+   "settings.refusal.choice",
+   "settings.refusal.boolean",
+   "settings.refusal.number",
+   "settings.refusal.whole",
+   "settings.refusal.min",
+   "settings.refusal.above",
+   "settings.refusal.max",
+   "settings.refusal.text",
+   "settings.valueRefused"
+  ]
+ },
  "stale": {},
  "sources": {
   "actions": {
@@ -2114,6 +2131,7 @@
      "colorImage": "ff4e70",
      "hiddenActor": "53637e",
      "lightFunction": "75e11c",
+     "iesProfile": "4d1a89",
      "emissiveColor": "cb47e7",
      "emissiveStrengthFirst": "ac9494",
      "subsurfaceColor": "c848f9",
@@ -14724,6 +14742,8 @@
     "label": "a3017a",
     "begins": "e558da",
     "lightFunction": "e38bb2",
+    "iesProfile": "5e074c",
+    "sourceTexture": "86a9f8",
     "lightFunctionScale": "c17100",
     "joint": "66135c",
     "actorA": "072429",
@@ -14835,6 +14855,8 @@
     "halfHeight": "e2dfbc",
     "label": "3b77ba",
     "begins": "838782",
+    "iesProfile": "9be061",
+    "sourceTexture": "81528e",
     "lightFunction": "057dc8",
     "lightFunctionScale": "5df0b9",
     "joint": "144b91",
@@ -17795,6 +17817,17 @@
    "results": "00ac37",
    "sections": "064530",
    "sectionHint": "6568c0",
+   "refusal": {
+    "choice": "3225da",
+    "boolean": "edc601",
+    "number": "b0bb30",
+    "whole": "86b2d6",
+    "min": "937487",
+    "above": "5dc987",
+    "max": "17d27f",
+    "text": "eb7476"
+   },
+   "valueRefused": "9abcda",
    "modified": "b5bd62",
    "sectionStagedHint": "255092",
    "searchSectionHint": "7e84bb",

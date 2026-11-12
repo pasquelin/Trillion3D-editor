@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { greyed } from '@/components/fieldDisabled'
 import { ModalWindow, type WindowSize } from '@/components/ModalWindow'
@@ -11,6 +11,7 @@ import { askConfirm } from '@/features/shell/dialogStore'
 import { CLICKABLE } from '@/helpers/appRegion'
 import { cn } from '@/helpers/cn'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
+import { useLatest } from '@/hooks/useLatest'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { isSettingsDraftDirty, useSettingsDraft } from '@/stores/settingsDraft'
@@ -96,20 +97,35 @@ export function SettingsWindow({ section, asked, onClose }: Props) {
     setSelected(id)
   }
 
+  // One way out, one wait: the window's close and OK's both end here. `pending` holds the count
+  // the window was asked at when a close was wanted (null: none); a close waits for a write to end
+  // and, looking again after every wait, is dropped if the window was asked for since.
+  const latest = useLatest(asked)
+  const pending = useRef<number | null>(null)
   // Nothing is written until Apply, so closing on a pending buffer would throw the work away in
   // silence. Two answers, Cancel first and the default, as ADS asks it when its window closes.
   const close = async () => {
-    if (isSettingsDraftDirty(useSettingsDraft.getState())) {
-      const discard = await askConfirm(
-        t('settings.discardTitle'),
-        t('settings.discardBody'),
-        t('settings.discard'),
-        true,
-      )
-      if (!discard) return
-      useSettingsDraft.getState().cancel()
+    const running = pending.current !== null
+    pending.current = latest.current
+    if (running) return
+    try {
+      // A write under way ends first: what it refuses is then asked about with the rest.
+      await useSettingsDraft.getState().idle()
+      if (pending.current !== latest.current) return
+      if (isSettingsDraftDirty(useSettingsDraft.getState())) {
+        const discard = await askConfirm(
+          t('settings.discardTitle'),
+          t('settings.discardBody'),
+          t('settings.discard'),
+          true,
+        )
+        if (pending.current !== latest.current || !discard) return
+        useSettingsDraft.getState().cancel()
+      }
+      onClose()
+    } finally {
+      pending.current = null
     }
-    onClose()
   }
 
   return (
@@ -119,7 +135,7 @@ export function SettingsWindow({ section, asked, onClose }: Props) {
         size={SIZE}
         onClose={() => void close()}
         navLabel={t('settings.sections')}
-        footer={<SettingsWindowDraftBar onClose={onClose} />}
+        footer={<SettingsWindowDraftBar onClose={close} />}
         headerActions={
           (searching || current?.scoped) &&
           hasProject && (

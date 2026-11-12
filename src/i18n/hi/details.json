@@ -399,6 +399,7 @@
         "colorImage": "बिना इमेज कोई असर नहीं: पहले “आधार रंग” में एक चुनें।",
         "hiddenActor": "जब तक ऑब्जेक्ट दिख रहा है, कोई असर नहीं: पहले उसे छिपाएं, या किसी ग्रुप के नीचे रखें।",
         "lightFunction": "पहले ठीक ऊपर से एक “प्रोजेक्टेड इमेज” चुनें।",
+        "iesProfile": "Choose an “IES profile” for this lamp first: with no file there is no brightness to read. This row waits on the file named, not on its being read: an unreadable file leaves it with no effect.",
         "emissiveColor": "काला कुछ नहीं छोड़ता: पहले “एमिशन” में कोई दूसरा रंग चुनें।",
         "emissiveStrengthFirst": "पहले “एमिशन की तीव्रता” को 0 से ऊपर ले जाएं।",
         "subsurfaceColor": "काला कुछ भी पार नहीं जाने देता: पहले कोई दूसरा “सबसर्फ़ेस रंग” चुनें।",

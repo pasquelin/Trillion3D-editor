@@ -405,6 +405,7 @@
         "colorImage": "بلا أثر دون صورة: اختر صورة أولًا في «اللون الأساسي».",
         "hiddenActor": "بلا أثر ما دام الكائن مرئيًا: أخفه أولًا، أو ضعه تحت مجموعة.",
         "lightFunction": "اختر «الصورة المُسقَطة» أولًا، مباشرةً أعلاه.",
+        "iesProfile": "Choose an “IES profile” for this lamp first: with no file there is no brightness to read. This row waits on the file named, not on its being read: an unreadable file leaves it with no effect.",
         "emissiveColor": "الأسود لا ينبعث منه شيء: اختر لونًا آخر أولًا في «انبعاث».",
         "emissiveStrengthFirst": "ارفع «شدة الانبعاث» فوق 0 أولًا.",
         "subsurfaceColor": "الأسود لا يمرّر شيئًا: اختر «لون تحت السطح» آخر أولًا.",

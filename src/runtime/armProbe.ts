@@ -11,7 +11,7 @@ import { ACTOR_ID } from './build'
  *
  * ADS casts a physics sphere that only colliders stop, the subject and the camera ignored. Here
  * the GPU ray query stands in for it — asked every frame, the physics query held the character's
- * steps back and the body stood frozen (docs/fr/ecarts-moteur.md) — so it is told which objects
+ * steps back and the body stood frozen — so it is told which objects
  * collide, and a scenery piece with no collision (a drone that follows, a beacon, a decorative
  * Hero) never pulls the camera in.
  */

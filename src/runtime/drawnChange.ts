@@ -1,5 +1,6 @@
 import { cachedOn } from '@/engines/core/cachedOn'
 import type { Actor } from '@/model/level'
+import { iesFileOf, sourceFileOf } from '@/model/engineFields'
 import { capsuleSizeOf, socketOf } from '@/model/pawnParts'
 import { materialRecipe, materialShape } from './materialParams'
 import { uvPlacement } from './uvTiling'
@@ -27,7 +28,14 @@ type DrawnChange = {
 function objectKey(actor: Actor, editor: boolean): unknown[] {
   switch (actor.kind) {
     case 'light':
-      return [actor.light, actor.lightFunction, actor.lightFunctionScale === undefined]
+      return [
+        actor.light,
+        actor.lightFunction,
+        actor.lightFunctionScale === undefined,
+        // Each file is read as the lamp is built, and only by the kinds that take it.
+        iesFileOf(actor),
+        sourceFileOf(actor),
+      ]
     case 'model':
       return [actor.source]
     case 'trigger':

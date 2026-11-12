@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { CLIP_SPEED } from '@shared/domain/sceneModel'
+import { withoutKey } from '@shared/collections'
+import { isIesPath, LIGHT_FILE_FIELDS } from './engineFields'
 import { LevelFoliage } from './foliage'
 import { LevelLandscape } from './landscape'
 import { upgradedLevel } from './levelUpgrade'
@@ -239,7 +241,11 @@ export type Component = z.infer<typeof Component>
 export const EngineOverrides = z.object({
   object: z.record(z.string(), JsonValue).optional(),
   material: z.record(z.string(), JsonValue).optional(),
-  light: z.record(z.string(), JsonValue).optional(),
+  // A file is the actor's own field: an older file's engine field of that name goes.
+  light: z
+    .record(z.string(), JsonValue)
+    .transform(fields => LIGHT_FILE_FIELDS.reduce((rest, name) => withoutKey(rest, name), fields))
+    .optional(),
   physics: z.record(z.string(), JsonValue).optional(),
   vehicle: z.record(z.string(), JsonValue).optional(),
 })
@@ -368,7 +374,21 @@ export const MeshActor = ActorBase.extend({
     ),
 })
 
-export const LightActor = ActorBase.extend({
+/**
+ * A project path an agent takes off with null. The schema an agent reads says text or null; the
+ * parse turns the null into undefined, and the `Actor` schema's own transform
+ * (`withoutUndefinedKeys`) drops such keys, so no actor that enters the level holds one. The
+ * `.optional()` outside keeps the key optional in the actor's type.
+ */
+type PathRule = { holds: (path: string) => boolean; says: string }
+const clearablePath = (description: string, only?: PathRule) =>
+  (only ? z.string().refine(only.holds, only.says) : z.string())
+    .nullable()
+    .transform(path => path ?? undefined)
+    .optional()
+    .describe(description)
+
+const LightObject = ActorBase.extend({
   kind: z.literal('light'),
   light: LightType,
   color: Color,
@@ -392,10 +412,20 @@ export const LightActor = ActorBase.extend({
     .describe(
       "Light function: a project image (`Images/...`) the light's colour is multiplied by, projected along it, or a material file of the light function domain (`Materials/....mtlx`) whose emission it is",
     ),
+  iesProfile: clearablePath(
+    'Point and spot: a project IES file (`.ies`) whose measured shape the light takes, read toward its direction and round its up; null takes it off',
+    { holds: isIesPath, says: 'iesProfile must be an IES file: a project path ending in .ies' },
+  ),
+  sourceTexture: clearablePath(
+    "Rectangle light: a project image (`Images/...`) the rectangle's light is multiplied by where it lights (a window, a screen, a gobo); its left-to-right runs along the light's x; null takes it off",
+  ),
   lightFunctionScale: Vec3.optional().describe(
     'Metres one tile of the light function image covers: along the light’s up, its right, its direction; 10.24 each by default',
   ),
 })
+
+/** A light as a schema of its own gives it: the keys that hold nothing dropped, as `Actor` does. */
+export const LightActor = LightObject.transform(withoutUndefinedKeys)
 
 const CameraProjection = z.enum(['perspective', 'orthographic'])
 export const CAMERA_PROJECTIONS = CameraProjection.options
@@ -755,9 +785,9 @@ const AudioVolumeActor = ActorBase.extend({
   ),
 })
 
-export const Actor = z.discriminatedUnion('kind', [
+const ActorUnion = z.discriminatedUnion('kind', [
   MeshActor,
-  LightActor,
+  LightObject,
   CameraActor,
   GroupActor,
   BoneActor,
@@ -771,6 +801,21 @@ export const Actor = z.discriminatedUnion('kind', [
   AmbientSoundActor,
   AudioVolumeActor,
 ])
+
+/**
+ * The keys that hold undefined dropped, as if never set (a file an agent took off with null
+ * decodes to undefined). Every actor schema passes it — `Actor`, which every edit, add, paste and
+ * load goes through, and `LightActor`, the one kind with such fields — so `'iesProfile' in actor`
+ * is false whichever is parsed.
+ */
+function withoutUndefinedKeys<T extends object>(actor: T): T {
+  const entries = Object.entries(actor)
+  if (entries.every(([, value]) => value !== undefined)) return actor
+  // as: the same actor, minus the keys that hold nothing
+  return Object.fromEntries(entries.filter(([, value]) => value !== undefined)) as T
+}
+
+export const Actor = ActorUnion.transform(withoutUndefinedKeys)
 export type Actor = z.infer<typeof Actor>
 export type ActorKind = Actor['kind']
 export type MeshActor = z.infer<typeof MeshActor>

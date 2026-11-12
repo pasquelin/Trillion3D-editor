@@ -7,6 +7,7 @@ import type { Actor, Level } from '@/model/level'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { isTrial, testEngine as engine } from '@/testing/engine-fixtures'
 import { isMesh } from './actors'
+import { NO_WORLD } from '@/testing/world-fixtures'
 import type { SyncOptions } from './levelSync'
 import { createLevelSync } from './levelSync'
 
@@ -36,7 +37,7 @@ afterEach(() => {
 
 describe('createLevelSync', () => {
   it('writes a colour into the material the mesh wears: no new mesh, no new material', () => {
-    const { sync } = view({ editor: true })
+    const { sync } = view({ editor: true, world: NO_WORLD })
     let cylinder = createActor('mesh', { shape: 'cylinder' })
     sync.sync(levelOf(cylinder))
     const mesh = sync.objectOf(cylinder.id)
@@ -55,7 +56,7 @@ describe('createLevelSync', () => {
   })
 
   it('writes the first edits of a freshly built level in place: a colour, a roughness, a lamp', () => {
-    const { sync } = view({ editor: true })
+    const { sync } = view({ editor: true, world: NO_WORLD })
     const cylinder = patchedActor(createActor('mesh', { shape: 'cylinder' }), {
       material: { color: '#aa3311' },
     })
@@ -82,7 +83,7 @@ describe('createLevelSync', () => {
   })
 
   it('writes the first edit of a mesh painted like another in place, on its own material', () => {
-    const { sync } = view({ editor: true })
+    const { sync } = view({ editor: true, world: NO_WORLD })
     const one = createActor('mesh', { shape: 'cylinder' })
     const other = createActor('mesh', { shape: 'cylinder' })
     sync.sync(levelOf(one, other))
@@ -101,7 +102,7 @@ describe('createLevelSync', () => {
   })
 
   it('puts a new material kind on the mesh itself: the engine draws the old one until it is ready', async () => {
-    const { scene, sync } = view({ editor: true })
+    const { scene, sync } = view({ editor: true, world: NO_WORLD })
     const sphere = createActor('mesh', { shape: 'sphere' })
     sync.sync(levelOf(sphere))
     const mesh = sync.objectOf(sphere.id)
@@ -115,7 +116,7 @@ describe('createLevelSync', () => {
 
   it('keeps the old light drawn until the new type is built, then hangs its children on it', async () => {
     const landed = vi.fn()
-    const { root, sync } = view({ editor: true, landed })
+    const { root, sync } = view({ editor: true, world: NO_WORLD, landed })
     const lamp = createActor('light', { light: 'point' })
     const child = patchedActor(createActor('mesh'), { parentId: lamp.id })
     sync.sync(levelOf(lamp, child))
@@ -139,7 +140,7 @@ describe('createLevelSync', () => {
     const root = engine.object.group()
     scene.add(root)
     const models = { load: () => new Promise<LoadedModel>(resolve => loads.push(resolve)) }
-    const sync = createLevelSync(engine, models, root, NO_ASSETS, { editor: true })
+    const sync = createLevelSync(engine, models, root, NO_ASSETS, { editor: true, world: NO_WORLD })
     const made = createActor('model', {})
     if (made.kind !== 'model') throw new Error('createActor made no model')
     const crate = { ...made, source: 'Models/Crate/native/full/manifest.json' }
@@ -160,7 +161,7 @@ describe('createLevelSync', () => {
   })
 
   it('in a game, built before it draws, makes the new object at once', () => {
-    const { sync } = view({ editor: false })
+    const { sync } = view({ editor: false, world: NO_WORLD })
     const lamp = createActor('light', { light: 'point' })
     sync.sync(levelOf(lamp))
     const old = sync.objectOf(lamp.id)
@@ -185,7 +186,10 @@ describe('a picture written under the level', () => {
       url: async (path: string) => `${path}?r=${revision}`,
       read: async () => null,
     }
-    const sync = createLevelSync(engine, NO_MODELS, root, assets, { editor: false })
+    const sync = createLevelSync(engine, NO_MODELS, root, assets, {
+      editor: false,
+      world: NO_WORLD,
+    })
     const wall = patchedActor(createActor('mesh', { shape: 'box' }), {
       material: { map: 'Images/Wall.png' },
     })
@@ -215,7 +219,7 @@ describe('a picture painted twice before the world draws', () => {
     const textures = vi
       .spyOn(engine.loader, 'texture')
       .mockImplementation(async () => engine.texture.data(new Uint8Array(4), 1, 1))
-    const { sync } = view({ editor: true })
+    const { sync } = view({ editor: true, world: NO_WORLD })
     const wall = patchedActor(createActor('mesh', { shape: 'box' }), {
       material: { map: 'Images/Wall.png' },
     })
@@ -271,12 +275,12 @@ describe('a mesh whose maps are aligned on the world', () => {
   }
 
   it('reads where it stands as soon as it is built, under its parent too', () => {
-    const { sync } = view({ editor: true })
+    const { sync } = view({ editor: true, world: NO_WORLD })
     const parent = moved(createActor('group', {}), 3)
     const child = { ...aligned(), parentId: parent.id }
     sync.sync(levelOf(parent, child))
 
-    const alone = view({ editor: true })
+    const alone = view({ editor: true, world: NO_WORLD })
     const atOrigin = aligned()
     alone.sync.sync(levelOf(atOrigin))
 
@@ -289,7 +293,7 @@ describe('a mesh whose maps are aligned on the world', () => {
   })
 
   it('asks a new geometry when it moves, and none of a mesh that does not read the world', async () => {
-    const { sync } = view({ editor: true })
+    const { sync } = view({ editor: true, world: NO_WORLD })
     let reads = aligned()
     let plain = createActor('mesh', { shape: 'sphere' })
     sync.sync(levelOf(reads, plain))
@@ -313,7 +317,7 @@ describe('a mesh whose maps are aligned on the world', () => {
   })
 
   it('reads the world again when its parent moves', async () => {
-    const { sync } = view({ editor: true })
+    const { sync } = view({ editor: true, world: NO_WORLD })
     let parent = createActor('group', {})
     const child = { ...aligned(), parentId: parent.id }
     sync.sync(levelOf(parent, child))
@@ -328,7 +332,7 @@ describe('a mesh whose maps are aligned on the world', () => {
   })
 
   it('leaves a body the game moved alone: its pattern rides with it', () => {
-    const { sync } = view({ editor: false })
+    const { sync } = view({ editor: false, world: NO_WORLD })
     const reads = aligned()
     const level = levelOf(reads)
     sync.sync(level)
@@ -360,7 +364,10 @@ describe('a mesh wearing a material file that places its maps', () => {
     const scene = new engine.Scene()
     const root = engine.object.group()
     scene.add(root)
-    const sync = createLevelSync(engine, NO_MODELS, root, placing, { editor: false })
+    const sync = createLevelSync(engine, NO_MODELS, root, placing, {
+      editor: false,
+      world: NO_WORLD,
+    })
     const crate = patchedActor(createActor('mesh', { shape: 'box' }), {
       materialFile: 'Materials/Tiled.mtlx',
     })
@@ -382,7 +389,10 @@ describe('a mesh wearing a material file that places its maps', () => {
       ...placing,
       read: async () => newMaterial(),
     }
-    const sync = createLevelSync(engine, NO_MODELS, root, silent, { editor: false })
+    const sync = createLevelSync(engine, NO_MODELS, root, silent, {
+      editor: false,
+      world: NO_WORLD,
+    })
     const crate = patchedActor(createActor('mesh', { shape: 'box' }), {
       materialFile: 'Materials/Plain.mtlx',
       material: { tilesPerMetre: 2 },
@@ -392,5 +402,29 @@ describe('a mesh wearing a material file that places its maps', () => {
     await settle()
 
     expect(uvSpan(sync.objectOf(crate.id))).toBeCloseTo(2)
+  })
+
+  it('is ready to play even when a light function cannot be read', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const scene = new engine.Scene()
+    const root = engine.object.group()
+    scene.add(root)
+    const assets = {
+      url: async (path: string) => path,
+      read: async (): Promise<never> => {
+        throw new Error('unreadable')
+      },
+    }
+    const sync = createLevelSync(engine, NO_MODELS, root, assets, {
+      editor: false,
+      world: NO_WORLD,
+    })
+    const lamp = patchedActor(createActor('light', { light: 'point' }), {
+      lightFunction: 'Materials/Broken.mtlx',
+    })
+    sync.sync(levelOf(lamp))
+
+    await expect(sync.lightsReady()).resolves.toBeUndefined()
+    warn.mockRestore()
   })
 })
