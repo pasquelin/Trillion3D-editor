@@ -35,6 +35,7 @@ import {
 import type { ModelSource, ModelTracks } from '../sequenceSpec'
 import type { MotionNotify } from './motion'
 import { isMotionPath, motionNameOf } from './motionPath'
+import { listeners } from '@/helpers/listeners'
 
 /**
  * What one model actor plays, as a skinned mesh component does: one clip or an animation
@@ -167,7 +168,7 @@ export function createModelAnimator(
   /** What the built-in parameters remember from the step before. */
   const walked = { airborne: 0, facing: 0 }
   /** Who is told once the model has loaded: a Level Sequence's Skeletal Animation track waits. */
-  const bindings = new Set<() => void>()
+  const bindings = listeners()
   /** The second and later instances of a clip shown twice at once: one engine action each. */
   const twins = new Map<string, Clip>()
   /** The notifies a motion file carries in itself (`motionGlb.ts`), by clip key, once read. */
@@ -256,7 +257,7 @@ export function createModelAnimator(
 
   /** Tells whoever waits for the model, once, and forgets them. */
   const tellBound = () => {
-    for (const told of [...bindings]) told()
+    bindings.emit()
     bindings.clear()
   }
 
@@ -451,8 +452,7 @@ export function createModelAnimator(
     sequenceModel: {
       tracks: (): ModelTracks | null => (bound ? tracksOf(bound) : null),
       onBound(told: () => void) {
-        bindings.add(told)
-        return () => void bindings.delete(told)
+        return bindings.on(told)
       },
     } satisfies ModelSource,
     /** Lets the mixer rest on the pose shown, so a still view stops drawing frames. */

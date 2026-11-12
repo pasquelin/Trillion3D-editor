@@ -6,7 +6,7 @@ import type { ReliefExtent } from '@/shared/domain/relief'
 import { clamp } from '@/shared/numeric'
 import { groundWeightReader, type EngineGround } from './groundLayers'
 import type { TerrainFiles } from './terrainFiles'
-import type { SampleRect } from './terrainGeometry'
+import { grownTo, wholeRect, type SampleRect } from './terrainGeometry'
 import { engineGrid, weightsOver, type EngineTerrainGrid } from './terrainGrid'
 
 /**
@@ -30,7 +30,7 @@ export function changedWeightsRect(
   samples: { width: number; height: number },
   pixels?: PixelRect,
 ): SampleRect | null {
-  const whole = { minX: 0, maxX: samples.width - 1, minZ: 0, maxZ: samples.height - 1 }
+  const whole = wholeRect(samples)
   if (before === undefined) return whole
   if (before === paint) return null
   if (!before || !paint || before.width !== paint.width || before.height !== paint.height)
@@ -53,10 +53,7 @@ export function changedWeightsRect(
 
 /** The pixels where two pictures of one size differ, or null when they do not. */
 function differingPixels(before: GroundPaint, paint: GroundPaint): PixelRect | null {
-  let minX = Infinity
-  let maxX = -Infinity
-  let minZ = Infinity
-  let maxZ = -Infinity
+  let rect: PixelRect | null = null
   for (let at = 0; at < paint.pixels.length; at += 4) {
     if (
       before.pixels[at] === paint.pixels[at] &&
@@ -67,13 +64,9 @@ function differingPixels(before: GroundPaint, paint: GroundPaint): PixelRect | n
       continue
     const pixel = at / 4
     const x = pixel % paint.width
-    const z = (pixel - x) / paint.width
-    if (x < minX) minX = x
-    if (x > maxX) maxX = x
-    if (z < minZ) minZ = z
-    if (z > maxZ) maxZ = z
+    rect = grownTo(rect, x, (pixel - x) / paint.width)
   }
-  return minX > maxX ? null : { minX, maxX, minZ, maxZ }
+  return rect
 }
 
 /** What the weights read of a terrain's view (`terrainSurface.ts`). */

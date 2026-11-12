@@ -1,5 +1,5 @@
 import type { GraphCost } from 'trillion3d'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { messageOf } from '@shared/guards'
 import { costMaterial, holdCheck, inspectMaterial } from '@/engine/materialCheck'
 import { sameValues } from '@/helpers/objects'
@@ -59,9 +59,6 @@ export function useDrawnMaterial(path: string | null): DrawnMaterial {
   return drawn
 }
 
-/** What was last said of a file: its faults, and the file they are of. */
-type Checked = { of: MaterialFile | null; faults: readonly GraphFault[] }
-
 /** What was last counted of a file. */
 type Counted = { of: MaterialFile | null; cost: GraphCost | null }
 
@@ -84,24 +81,21 @@ export function useGraphCheck(
   withCost: boolean,
 ): { faults: readonly GraphFault[]; cost: GraphCost | null } {
   const { file } = drawn
-  const [checked, setChecked] = useState<Checked>({ of: null, faults: NOTHING })
+  const [checked, setChecked] = useState<readonly GraphFault[]>(NOTHING)
   const [counted, setCounted] = useState<Counted>({ of: null, cost: null })
   const built = useMaterialFaults(state => state[path])
   // The build kept for the check and the count lives while a material document is open.
   useEffect(() => holdCheck(), [])
   useEffect(() => {
     if (!file?.graph) {
-      setChecked({ of: file, faults: NOTHING })
+      setChecked(NOTHING)
       return
     }
     let live = true
     const timer = setTimeout(() => {
       const said = (faults: readonly GraphFault[]) => {
-        // The same answer again keeps the object it gave: nothing renders for it.
-        if (live)
-          setChecked(held =>
-            held.of === file && sameValues(held.faults, faults) ? held : { of: file, faults },
-          )
+        // The same answer again keeps the list it gave: nothing renders for it.
+        if (live) setChecked(held => (sameValues(held, faults) ? held : faults))
       }
       inspectMaterial(file).then(said, error =>
         said([{ node: null, output: null, message: messageOf(error) }]),
@@ -112,29 +106,38 @@ export function useGraphCheck(
       clearTimeout(timer)
     }
   }, [file])
+  /** The file the count last ran for: one edited since waits, the panel shown asks at once. */
+  const countedFile = useRef(file)
   useEffect(() => {
+    const edited = countedFile.current !== file
+    countedFile.current = file
     if (!file || !withCost) return
     let live = true
-    costMaterial(file).then(
-      cost => {
-        if (live)
-          setCounted(held => (held.of === file && held.cost === cost ? held : { of: file, cost }))
-      },
-      error => console.warn(`[trillion3d-editor] material cost: ${messageOf(error)}`),
-    )
+    const count = () =>
+      costMaterial(file).then(
+        cost => {
+          if (live)
+            setCounted(held => (held.of === file && held.cost === cost ? held : { of: file, cost }))
+        },
+        error => console.warn(`[trillion3d-editor] material cost: ${messageOf(error)}`),
+      )
+    // As the check, a moment after an edit: a slider dragged counts once it rests.
+    const timer = edited ? setTimeout(count, CHECK_DELAY_MS) : null
+    if (!edited) void count()
     return () => {
       live = false
+      if (timer !== null) clearTimeout(timer)
     }
   }, [file, withCost])
   const faults = useMemo(() => {
     const seen = new Set<string>()
-    return [...drawn.faults, ...checked.faults, ...(built ?? [])].filter(fault => {
+    return [...drawn.faults, ...checked, ...(built ?? [])].filter(fault => {
       const key = `${fault.node}|${fault.output}|${fault.message}`
       if (seen.has(key)) return false
       seen.add(key)
       return true
     })
-  }, [built, checked.faults, drawn.faults])
+  }, [built, checked, drawn.faults])
   // A cost kept for the panel hidden shows again; one counted for another file never shows.
   const cost = withCost && counted.of === file ? counted.cost : null
   return { faults, cost }
