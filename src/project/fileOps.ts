@@ -348,13 +348,15 @@ export function goingWith(fs: FileSystem, from: string, gesture: 'move' | 'copy'
     const plans = companionPlans(from, to, gesture)
     if (!plans.length || !(await isFile(from))) return []
     return Promise.all(
-      plans.map(async plan => ({
-        ...plan,
-        present: await exists(plan.from),
-        // Not the file's own build on a store that folds case, nor one the file has none for: a
-        // never-built scene renamed onto an old scene's name finds that build all the same.
-        standing: plan.replaces && !isSameFileName(plan.from, plan.to) && (await exists(plan.to)),
-      })),
+      plans.map(async plan => {
+        const [present, standing] = await Promise.all([
+          exists(plan.from),
+          // Not the file's own build on a store that folds case, nor one the file has none for: a
+          // never-built scene renamed onto an old scene's name finds that build all the same.
+          plan.replaces && !isSameFileName(plan.from, plan.to) && exists(plan.to),
+        ])
+        return { ...plan, present, standing }
+      }),
     )
   }
 }

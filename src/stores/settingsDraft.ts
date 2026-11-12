@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { isRecord, messageOf } from '@shared/guards'
+import { waitUntil } from '@shared/promises'
 import { runAction } from '@/core/actions/registry'
 import { refusalSentence, type Refusal } from '@/engine/engineSchema'
 import { i18n } from '@/i18n/i18n'
@@ -135,7 +136,7 @@ async function write(staged: Readonly<Record<string, StagedSetting>>): Promise<S
  * panels, the viewport and an agent read what is stored, and none of them has any business
  * seeing what is being typed here.
  */
-export const useSettingsDraft = create<DraftState>()((set, get) => ({
+export const useSettingsDraft = create<DraftState>()((set, get, store) => ({
   staged: {},
   writing: false,
 
@@ -166,15 +167,7 @@ export const useSettingsDraft = create<DraftState>()((set, get) => ({
 
   cancel: () => set({ staged: {} }),
 
-  idle: () =>
-    new Promise(resolve => {
-      if (!get().writing) return resolve()
-      const off = useSettingsDraft.subscribe(state => {
-        if (state.writing) return
-        off()
-        resolve()
-      })
-    }),
+  idle: () => waitUntil(() => !get().writing, [wake => store.subscribe(wake)]),
 }))
 
 /** Whether anything is waiting to be applied. */

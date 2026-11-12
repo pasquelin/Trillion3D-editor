@@ -16,7 +16,6 @@ import { STUDIO_METADATA_KEY } from '@shared/domain/studioMetadata'
 import { isRecord } from '@shared/guards'
 import { SECOND, type Us } from '@shared/domain/time'
 import { isMotionPath, motionNameOf } from '@/runtime/animation/motionPath'
-import { sameOrder } from '@shared/collections'
 import { settledChannel } from '@/runtime/sequenceCurve'
 import {
   CameraCut,
@@ -631,65 +630,37 @@ export function sequenceFromOtio(value: unknown): Sequence {
   return read.data
 }
 
-/** `items` changed by `change`, the same array where none was: a settled document is not copied. */
-function mapped<T>(items: readonly T[], change: (item: T) => T): readonly T[] {
-  const next = items.map(change)
-  return sameOrder(next, items) ? items : next
-}
-
-/** `original` where nothing changed, else what `copy` makes of it. */
-const sameOr = <T>(original: T, same: boolean, copy: () => T): T => (same ? original : copy())
-
 /**
  * The sequence with the tangents of every curve settled, as the editor settles them when it edits:
- * a file written outside the editor holds slopes nobody worked out, and must draw as it plays. The
- * same sequence where nothing needs settling: a document already settled is not copied.
+ * a file written outside the editor holds slopes nobody worked out, and must draw as it plays.
  */
 function settledSequence(sequence: Sequence): Sequence {
-  const bindings = mapped(sequence.bindings, binding => {
-    const tracks = mapped(binding.tracks, track => {
-      const channels = mapped(track.channels, channel => settledChannel(channel))
-      return sameOr(track, channels === track.channels, () => ({
-        ...track,
-        channels: [...channels],
-      }))
-    })
-    const animation = binding.animation
-    const lanes =
-      animation &&
-      mapped(animation.lanes, lane => {
-        const sections = mapped(lane.sections, section =>
-          section.weight ? { ...section, weight: settledChannel(section.weight) } : section,
-        )
-        return sameOr(lane, sections === lane.sections, () => ({
-          ...lane,
-          sections: [...sections],
-        }))
-      })
-    return sameOr(
-      binding,
-      tracks === binding.tracks && (!animation || lanes === animation.lanes),
-      () => ({
-        ...binding,
-        tracks: [...tracks],
-        ...(animation && lanes ? { animation: { ...animation, lanes: [...lanes] } } : {}),
-      }),
-    )
-  })
-  const audio = mapped(sequence.audio, sound => {
-    const volumeCurve = sound.volumeCurve && settledChannel(sound.volumeCurve)
-    const pitch = sound.pitch && settledChannel(sound.pitch)
-    return sameOr(sound, volumeCurve === sound.volumeCurve && pitch === sound.pitch, () => ({
-      ...sound,
-      ...(volumeCurve ? { volumeCurve } : {}),
-      ...(pitch ? { pitch } : {}),
-    }))
-  })
-  return sameOr(sequence, bindings === sequence.bindings && audio === sequence.audio, () => ({
+  return {
     ...sequence,
-    bindings: [...bindings],
-    audio: [...audio],
-  }))
+    bindings: sequence.bindings.map(({ animation, ...binding }) => ({
+      ...binding,
+      tracks: binding.tracks.map(track => ({
+        ...track,
+        channels: track.channels.map(channel => settledChannel(channel)),
+      })),
+      ...(animation && {
+        animation: {
+          ...animation,
+          lanes: animation.lanes.map(lane => ({
+            ...lane,
+            sections: lane.sections.map(section =>
+              section.weight ? { ...section, weight: settledChannel(section.weight) } : section,
+            ),
+          })),
+        },
+      }),
+    })),
+    audio: sequence.audio.map(sound => ({
+      ...sound,
+      ...(sound.volumeCurve && { volumeCurve: settledChannel(sound.volumeCurve) }),
+      ...(sound.pitch && { pitch: settledChannel(sound.pitch) }),
+    })),
+  }
 }
 
 /**

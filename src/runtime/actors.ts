@@ -62,11 +62,20 @@ export const isLight = (object: Object3D): object is Light =>
 /** The engine light a light actor's node is (`buildBody`); null for any other node. */
 export const lightOf = (object: Object3D): Light | null => (isLight(object) ? object : null)
 
-/** Whether `node` is `root`, or hangs anywhere under it. */
-export function isUnder(node: Object3D, root: Object3D): boolean {
-  for (let at: Object3D | null = node; at; at = at.parent) if (at === root) return true
-  return false
+/** The nearest node from `node` upward (itself included) that passes `test`, none if none does:
+ *  a destroyed node refuses to be read, which ends the walk. */
+export function firstUp(node: Object3D, test: (up: Object3D) => boolean): Object3D | null {
+  try {
+    for (let up: Object3D | null = node; up; up = up.parent) if (test(up)) return up
+  } catch {
+    // Destroyed: nothing above it counts.
+  }
+  return null
 }
+
+/** Whether `node` is `root`, or hangs anywhere under it (a destroyed or detached one does not). */
+export const isUnder = (node: Object3D, root: Object3D): boolean =>
+  firstUp(node, up => up === root) !== null
 
 /** A compiled model's placement, told apart from the groups that hold it. */
 export const isLoadedModel = (object: Object3D): object is LoadedModel =>

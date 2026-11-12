@@ -464,13 +464,9 @@ export function createLevelSync(
     },
     /** Resolves once every light's files are read: never waits for a model. */
     async lightsReady() {
-      // One light whose function fails to build must not stop the level: said once, play goes on.
-      const results = await Promise.allSettled(
-        [...entries.values()].map(entry => lightPlaced(entry.object)),
-      )
-      for (const result of results)
-        if (result.status === 'rejected')
-          console.warn('[trillion3d-editor] a light function failed to build', result.reason)
+      // Each light's files settle on their own, a failure said where it is read (`buildBody`): one
+      // light whose function fails to build never stops the level.
+      await Promise.all([...entries.values()].map(entry => lightPlaced(entry.object)))
     },
     clear() {
       for (const id of [...entries.keys()]) remove(id)
