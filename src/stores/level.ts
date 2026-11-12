@@ -21,7 +21,7 @@ import { i18n } from '@/i18n/i18n'
 import { withAxisLock, type AxisLock } from '@/model/axisLocks'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor, ActorKind, ActorOf, Level } from '@/model/level'
-import { writeLog } from '@/stores/editor'
+import { resetLooking, writeLog } from '@/stores/editor'
 import { noProject } from '@/stores/project'
 
 /** One level document: its file, its level, its undo history and its selection. */
@@ -61,12 +61,12 @@ let openings = 0
 export const SCENE_DOCUMENT = 'level'
 
 /** What a level document beside the scene is: a glTF model open as a scene, or a pawn. */
-type LevelPiece = 'model' | 'pawn'
+export type LevelPiece = 'model' | 'pawn'
 
 const PIECES: readonly LevelPiece[] = ['model', 'pawn']
 
 /** The document key of the `piece` whose file is `path`: its tab's id. */
-const pieceKey = (piece: LevelPiece, path: string): string => `${piece}:${path}`
+export const pieceKey = (piece: LevelPiece, path: string): string => `${piece}:${path}`
 
 /** The document key of the model `path` open as a scene: its tab's id. */
 export const modelDocumentKey = (path: string): string => pieceKey('model', path)
@@ -120,7 +120,8 @@ function levelEdit(id: string, change: (level: Level) => Level): Command<Level> 
 let savedLevel: Level | null = null
 
 /** Each save under way, by what it will have written: `savedLevel` to be, taking in the same. */
-const writing = new Set<{ level: Level }>()
+/** The level documents being written, each with its key: what a rebase of one carries along. */
+const writing = new Set<{ key: string; level: Level }>()
 
 /** What document `key` holds in `state`: its own while edited, else as it was parked. */
 export const documentIn = (state: LevelState, key: string): DocumentState | null =>
@@ -293,11 +294,7 @@ export const parkLevelDocument = (key: string, path: string, level: Level): void
  * Document `key` written to its file as `level` stood at history mark `mark`: saved as it was
  * handed over, an edit made during the write staying unsaved — edited now or parked meanwhile.
  */
-export function markLevelDocumentSaved(
-  key: string,
-  level: Level,
-  mark: Command<Level> | null,
-): void {
+function markLevelDocumentSaved(key: string, level: Level, mark: Command<Level> | null): void {
   const state = get()
   if (state.document === key) {
     savedLevel = level
@@ -478,7 +475,9 @@ export function rebaseLevel(key: string, change: (level: Level) => Level): void 
   if (next === level) return
   for (const step of [...history.past, ...history.future]) rebasesOf(step).set(key, change)
   savedLevel = savedLevel && change(savedLevel)
-  for (const save of writing) save.level = change(save.level)
+  // The saves of the document rebased alone: a model's, written meanwhile, holds none of it.
+  const front = get().document
+  for (const save of writing) if (save.key === front) save.level = change(save.level)
   set({ level: next })
 }
 
@@ -512,24 +511,36 @@ export function markLevelSaved(): void {
 }
 
 /**
- * The open level put in its file by `write`, then marked saved as it was handed over, not as the
- * store holds it by then: an edit made during the write is not on disk, and stays unsaved. A scene
- * opened meanwhile has a saved state of its own.
+ * The level document `key` — the scene, a model open as one, a pawn — put in its file by `write`,
+ * then marked saved as it was handed over, not as the store holds it by then: an edit made during
+ * the write is not on disk, and stays unsaved. One opened again meanwhile has a saved state of its
+ * own. Answers what `write` answers.
  */
-export async function writeOpenLevel(write: (level: Level) => Promise<void>): Promise<void> {
-  const { level, history, document, opening } = get()
-  if (!level) throw new Error('No scene is open')
-  const mark = markOf(history)
-  const save = { level }
+export async function writeLevelDocument<T>(
+  key: string,
+  write: (level: Level) => Promise<T>,
+): Promise<T> {
+  const held = documentIn(get(), key)
+  if (!held?.level) throw new Error(`${key} is not open`)
+  const { level, opening } = held
+  const mark = markOf(held.history)
+  const save = { key, level }
   writing.add(save)
+  let written: T
   try {
-    await write(level)
+    written = await write(level)
   } finally {
     writing.delete(save)
   }
   // Its own document, edited or parked behind another meanwhile; not one opened in its place.
-  if (documentIn(get(), document)?.opening === opening)
-    markLevelDocumentSaved(document, save.level, mark)
+  if (documentIn(get(), key)?.opening === opening) markLevelDocumentSaved(key, save.level, mark)
+  return written
+}
+
+/** The open level put in its file (`writeLevelDocument`). */
+export async function writeOpenLevel(write: (level: Level) => Promise<void>): Promise<void> {
+  if (!get().level) throw new Error('No scene is open')
+  await writeLevelDocument(get().document, write)
 }
 
 /**
@@ -593,3 +604,17 @@ export function revertLevel(): void {
     selection: kept(saved, state.selection),
   })
 }
+
+/**
+ * The opening each document had when it was last the edited one. One read again since — while
+ * edited, or parked behind another — holds new actor ids, which what isolates, hides, follows or
+ * pilots them no longer names: put back as it comes to the front again (`resetLooking`), before
+ * the person looks anew, whatever view draws it.
+ */
+const seenOpenings = new Map<string, number>()
+useLevelStore.subscribe(({ document, opening }) => {
+  const seen = seenOpenings.get(document)
+  if (seen === opening) return
+  seenOpenings.set(document, opening)
+  if (seen !== undefined) resetLooking()
+})
