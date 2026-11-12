@@ -85,6 +85,7 @@ Sur un modèle : `self.anim`, ce qu'il joue (voir [Les animations](#les-animatio
 | `effect(nom)`, `spawnEffect(système, options)`        | Un effet de particules de la scène, ou un système joué à un endroit, voir plus bas                                                                                                                                                                        |
 | `sound(nom)`, `playSound(son, options)`, `audio`      | Un son ambiant de la scène, un son joué à un endroit, sur un acteur ou partout, et les volumes des classes de son, voir plus bas                                                                                                                          |
 | `surfaceAt(x, z)`                                     | Le sol en un point d'un terrain : `terrain`, `height`, la couche de peinture la plus peinte (`layer`, `weight`) et son `physicalMaterial` (l'info de couche du mode Paysage), ou `null` hors des terrains ; pour le son d'un pas ou l'adhérence d'un pneu |
+| `streaming`                                           | Le streaming des cellules du monde : `isComplete(acteurs?)`, `onCell(écouteur)`, `grids(acteur)`, `whenReady()` (voir plus bas)                                                                                                                       |
 | `restart()`                                           | Relancer la scène où l'on est, depuis son fichier, au départ par lequel on y est entré (une partie en pause repart)                                                                                                                                       |
 | `loadScene(scène, { start })`                         | Aller dans une autre scène, par son nom (`'Maison'`) ou son chemin, au Départ du joueur `start` (voir plus bas)                                                                                                                                           |
 | `newGame()`                                           | Oublier les valeurs gardées et repartir de la scène de départ du jeu                                                                                                                                                                                      |
@@ -444,11 +445,11 @@ Un modèle compilé avant que le moteur ajuste les ragdolls n'en a pas : le reco
 | `recover(secondes?)`         | Le relève : retour à l'animation en `secondes` (0,5 par défaut)                                   |
 | `hit(point, impulsion, partie?)` | Pousse la partie la plus proche de `point` (monde, mètres), ou celle de rang `partie`, de `impulsion` (N·s) ; rend le rang de la partie touchée ; un corps `'animated'` passe d'abord `'active'` |
 | `shot(point, impulsion, réactions?, partie?)` | Une balle : comme `hit`, et le corps réagit en blessé (bras, genoux, regard, ventre, vrille, secousse : chacune de 0 à 1) |
-| `act(nom, options?)`, `acting(nom)` | Demande un acte (32 : `'lean'`, `'crouch'`, `'curl'`, `'shiver'`, `'dodge'`, `'drag'`, `'blast'`, `'health'`…, liste dans `engine.schema` ragdoll) ; options : nombres, mots et points `[x, y, z]` (une option `object` ne nomme aucun acteur qu'un script tienne) ; `null` le lâche ; `acting` dit s'il tient |
-| `perform(id, paramètres?)`   | Joue un comportement du catalogue (97 : un pas de rattrapage, une chute par-dessus un mur, un vacillement…) |
+| `act(nom, options?)`, `acting(nom)` | Demande un acte (32 : `'lean'`, `'crouch'`, `'curl'`, `'shiver'`, `'dodge'`, `'drag'`, `'blast'`, `'health'`…, liste dans `engine.schema` ragdoll) ; options : nombres, mots et points `[x, y, z]` (une option `object` est un acteur, par sa poignée ou son nom) ; `null` le lâche ; `acting` dit s'il tient |
+| `perform(id, paramètres?)`   | Joue un comportement du catalogue (97 : un pas de rattrapage, une chute par-dessus un mur, un vacillement…) ; `object` est un acteur, par sa poignée ou son nom (une arme, un point d'ancrage) |
 | `is(état)`                   | Vrai dans cet état : `'standing'`, `'stumbling'`, `'fallen'`, `'gripping'`, `'acting'`, `'floating'`, `'hanging'`, `'pulled'`, `'broken'`, `'animated'`… |
 | `lookAt(point)`, `aim(point, côté?)` | Tourne la tête, pointe un bras (-1 gauche, 1 droit, 0 les deux) vers `point` ; `null` rend la main à l'animation |
-| `grab(point, options?)`, `release(côté?)`, `gripping` | Tend les mains vers `point` et s'y agrippe ; lâche ; vrai tant qu'une main tient |
+| `grab(point, options?)`, `release(côté?)`, `gripping` | Tend les mains vers `point` et s'y agrippe ; lâche ; vrai tant qu'une main tient. Options : `object` (l'acteur, par sa poignée ou son nom, dont le corps porte le point), `hands` (-1, 0, 1), `strength` (newtons au-delà desquels il lâche), `pull` (0 à 1) |
 | `tuning`, `resetTuning()`    | Ses réglages groupe par groupe (`fall`, `step`, `fracture`…), chacun dans son unité ; lus, figés (les changer sur place lève une `TypeError`), écrits comme un correctif : `self.ragdoll.tuning = { fall: { land: 0.6 } }` ; `resetTuning()` oublie ceux des scripts |
 | `reflexes`                   | Ses réflexes, chacun de 0 (coupé) à 1, en direct : `balance`, `brace`, `protectHead`, `writhe`, `getUp`, `stagger` |
 | `fallen`, `settled`          | À terre (bassin sous la moitié de sa hauteur debout) ; toutes ses parties au repos                |
@@ -471,6 +472,38 @@ export default defineScript({
       game.after(3, () => body.recover(0.8))
     })
     game.on('RagdollFallen', () => game.log('à terre'))
+  },
+})
+```
+
+## Le streaming du monde
+
+Une scène dont les modèles ont été compilés avec une partition charge ses cellules autour des
+sources de streaming (composant « Source de streaming » d'un acteur) et de la caméra.
+`game.streaming` le rend aux scripts. Le code de la partition ne se charge qu'au premier usage :
+tant que `await game.streaming.whenReady()` n'a pas répondu (`true`, ou `false` si le moteur ne
+peut pas la fournir), `isComplete` dit `false` et `grids` ne rend rien.
+
+| Membre                   | Ce qu'il fait                                                                                                  |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `whenReady()`            | Promesse : le streaming peut être interrogé                                                                    |
+| `isComplete(acteurs?)`   | Vrai quand tout ce que les sources demandent est dans l'état demandé : chaque cellule atteinte montrée (ou chargée, pour une source qui ne demande que cela), aucune page en attente. Avec `acteurs` (poignées ou noms) : les sources de ces acteurs seulement, vrai si aucun n'en porte. Une source ajoutée ou déplacée attend une image ; vrai si aucun modèle n'est partitionné |
+| `onCell(écouteur)`       | Entend chaque cellule chargée, montrée, cachée ou lâchée : d'abord, aussitôt, celles déjà chargées, puis chaque changement dès l'image suivante ; rend de quoi s'arrêter. L'évènement porte `actor` (le modèle, ou `null`), `state` (`'loaded'`, `'shown'`, `'hidden'`, `'unloaded'`), `kind` (`'cell'` ou `'hlod'`), `cell`, `grid` (rang), `level`, `coordinates` et `bounds` |
+| `grids(acteur)`          | Les grilles du modèle d'un acteur (poignée ou nom), les principales d'abord ; aucune pour un modèle compilé sans partition ou pas encore chargé. Chacune : `name`, `rank`, `main`, `level`, `cellSize`, `priority` et `loadingRange` (mètres, lu et écrit en jeu, pris en compte dès l'image suivante ; `null` rend la valeur compilée) |
+
+Les écouteurs sont lâchés à la fin de la scène. Un acteur créé en jeu qui porte un composant
+« Source de streaming » (celui d'une séquence, par exemple) reçoit sa source comme au départ, et la
+perd avec lui ; `game.spawn` ne crée que des formes, sans composant.
+
+```ts
+export default defineScript({
+  async onStart(self, game) {
+    await game.streaming.whenReady()
+    game.streaming.grids('Ville')[0]!.loadingRange = 400
+    game.streaming.onCell(({ state, grid, coordinates }) => game.log(state, grid, coordinates))
+  },
+  onUpdate(self, game) {
+    if (game.streaming.isComplete()) game.player.setPosition(0, 2, 0)
   },
 })
 ```
