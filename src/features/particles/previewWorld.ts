@@ -2,7 +2,11 @@ import type { World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { createPreviewStage, particleFraming } from '@/engine/previewStage'
 import type { ParticleSystem } from '@/model/particleSystem'
-import { createEffectInstance, type EffectInstance } from '@/runtime/particles/effectInstance'
+import {
+  createEffectInstance,
+  VIEWER_STEP,
+  type EffectInstance,
+} from '@/runtime/particles/effectInstance'
 import { anchorOf } from '@/runtime/particles/effects'
 
 /**
@@ -48,7 +52,7 @@ export function createPreviewWorld(
     warn,
   })
   const stopFrames = stage.animate(delta => {
-    instance.step(delta)
+    instance.step(Math.min(delta, VIEWER_STEP))
     // Past its loops too: `finished` is read off the effect's clock, which only frames move, and
     // without them a played-once effect would never end nor play again.
     return instance.running || !instance.finished

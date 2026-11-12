@@ -8,6 +8,11 @@ import { conjugate, rotate, TO_DEGREES, type V3 } from '@shared/vec3'
 
 export type Vec3 = [number, number, number]
 export type Turn = { x: number; y: number; z: number; w: number }
+/** No turn. */
+export const IDENTITY: Turn = Object.freeze({ x: 0, y: 0, z: 0, w: 1 })
+
+/** A pose of its own at the origin, unturned: one a reader rewrites in place. */
+export const blankPose = (): Pose => ({ position: [0, 0, 0], quaternion: { ...IDENTITY } })
 /** Where a sound stands and how it is turned, in the world. */
 export type Pose = { position: Vec3; quaternion: Turn }
 
@@ -143,6 +148,13 @@ export function airCutoff(settings: AttenuationSettings, source: Pose, listener:
     settings.lpfFrequencyAtMin + (settings.lpfFrequencyAtMax - settings.lpfFrequencyAtMin) * share
   return Math.min(OPEN_FILTER, Math.max(MIN_FILTER, cutoff))
 }
+
+/** Nearer than this (metres), a sound is at the listener: nothing stands between them. */
+export const AT_THE_LISTENER = 0.2
+
+/** An occlusion trace stops this far (metres) short of the sound, so the object the sound stands
+ *  on does not hide it. */
+export const SHORT_OF_SOUND = 0.1
 
 /** Metres between two points. */
 export const distanceBetween = (a: Vec3, b: Vec3) => length([a[0] - b[0], a[1] - b[1], a[2] - b[2]])
