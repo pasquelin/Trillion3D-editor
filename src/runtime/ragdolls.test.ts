@@ -214,7 +214,9 @@ describe("the game's ragdolls", () => {
     control?.act('lean', { object: 'Crate', at: [0, 1, 0] })
     expect(ragdoll.acts.at(-1)).toEqual(['lean', { object: crate, at: { x: 0, y: 1, z: 0 } }])
     expect(() => control?.act('lean', { object: 'Nobody' })).toThrow(TypeError)
-    expect(() => control?.act('lean', { object: null })).toThrow(/no actor/)
+    // Left out, as the engine reads an object not given: the point stays where it is.
+    control?.act('lean', { object: null, at: [0, 1, 0] })
+    expect(ragdoll.acts.at(-1)).toEqual(['lean', { at: { x: 0, y: 1, z: 0 } }])
   })
 
   it('says why a model has none, and gives a late one back when the game is gone', async () => {

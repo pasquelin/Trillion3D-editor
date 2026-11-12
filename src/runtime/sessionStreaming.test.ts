@@ -116,7 +116,7 @@ describe('a game’s streaming sources', () => {
   it('play without them, said, when the partition cannot be fetched', async () => {
     const { world: held } = world(Promise.reject(new Error('offline')))
     const sources = await startedSources(held, [core([source()])], warn)
-    expect(warn).toHaveBeenCalledWith('Streaming sources left out: offline')
+    expect(warn).toHaveBeenCalledWith("The level's streaming is not available: offline")
     sources.dispose()
   })
 
@@ -155,7 +155,7 @@ describe('a game’s streaming sources', () => {
   it('fetch the partition for a script asking, once, and say when it cannot be had', async () => {
     const { world: held, asked } = world()
     const sources = createStreamingSources(held, warn)
-    expect(sources.ready()).toBeNull()
+    expect(sources.ready()).toBeUndefined()
     await sources.partition()
     await sources.partition()
     expect(asked).toHaveBeenCalledTimes(1)

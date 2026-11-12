@@ -4,7 +4,7 @@ import type { Engine } from '@/engine/loadEngine'
 import { at, meshActor, uniqueName } from '@/model/factory'
 import type { Actor, ActorOf } from '@/model/level'
 import type { ProjectAudio } from '@/model/sound'
-import { componentsOf, createActorHandle, modelIn, type ActorCore, type ActorWorld } from './actors'
+import { createActorHandle, modelIn, type ActorCore, type ActorWorld } from './actors'
 import { makeBody } from './bodies'
 import { createAnimators } from './animator'
 import { createRagdolls } from './ragdolls'
@@ -431,11 +431,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
   })
   // Side by side: the sources' code is fetched while the scripts compile. Held as soon as they
   // stand, so an actor destroyed meanwhile takes its own away; a refusal is said where awaited.
-  const added = Promise.all(
-    [...cores.values()]
-      .filter(core => componentsOf(core, 'streamingSource').length > 0)
-      .map(core => streaming.attach(core)),
-  )
+  const added = Promise.all([...cores.values()].map(core => streaming.attach(core)))
   added.catch(() => undefined)
   try {
     scripts = await attachScripts({
@@ -467,6 +463,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     scripts.start()
   } catch (error) {
     // The world outlives a start that fails: the sources it stood there leave with it.
+    // Its scripts' listeners on the cells go with it too.
+    gameStreaming.dispose()
     streaming.dispose()
     throw error
   }
