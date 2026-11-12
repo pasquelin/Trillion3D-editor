@@ -10,7 +10,7 @@ import {
   type Command,
   type History,
 } from '@/core/history'
-import { currentEditGesture, mergesInto, type EditGesture } from '@/core/gesture'
+import { currentEditGesture, mergesInto, writingCancelled, type EditGesture } from '@/core/gesture'
 import { createKeyedHistory, reached } from '@/core/historySteps'
 import type { LayerPixels } from '@/engines/canvas/CanvasEngine'
 import type { CanvasState } from '@/engines/canvas/canvasState'
@@ -225,7 +225,8 @@ function rehand(path: string): void {
 export function runCanvasCommand(path: string, command: Command<CanvasState>): boolean {
   return moving(path, () => {
     const entry = get().entries[path]
-    if (!entry) return false
+    // The rest of a drag a ⌘Z took back lands nowhere.
+    if (!entry || writingCancelled()) return false
     const gesture = currentEditGesture()
     const merging = gesture !== null && mergesInto(fieldGestures.get(path) ?? null)
     const [state, history] = merging

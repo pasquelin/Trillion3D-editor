@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
 import { newId } from '@/model/factory'
 import { dropTerrainLandscape } from '@/model/landscapeEdits'
 import {
@@ -282,13 +282,16 @@ export const TERRAIN_ACTIONS: ActionDef[] = [
     unavailable: noLevel,
     run: async ({ id, locked, ...patch }) => {
       // Read only for a grain: a field's scrub writes before any await, inside its gesture.
+      const within = editContext()
       if (patch.grain !== undefined) await (await ops()).checkGrain(id, patch.grain)
       const held = terrainOf(requireLevel(), id)
-      const next = editLevel(`terrain:${id}:${Object.keys(patch).join(',')}`, current =>
-        patchTerrain(current, id, {
-          ...patch,
-          ...(locked ? { locked: { ...held.locked, ...locked } } : {}),
-        }),
+      const next = within(() =>
+        editLevel(`terrain:${id}:${Object.keys(patch).join(',')}`, current =>
+          patchTerrain(current, id, {
+            ...patch,
+            ...(locked ? { locked: { ...held.locked, ...locked } } : {}),
+          }),
+        ),
       )
       return summary(terrainOf(next, id))
     },

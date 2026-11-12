@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
-import { currentEditGesture, inEditGesture, newEditGesture } from '@/core/gesture'
+import { inOwnGesture } from '@/core/gesture'
 import {
   checkGrid,
   checkGrids,
@@ -69,8 +69,8 @@ const sameActors = (level: Level, actors: readonly Actor[]) =>
 /**
  * The level holding `options` and `actors`: itself when that changes nothing, its own list of
  * actors kept when none of them changed — what keys on that list (the grass, the indexes) is not
- * redone at each step of a drag. One undo step of the gesture `within` carries, or of its own: `editLevel` would
- * merge two edits of the same id that carry none, two clicks on « Add ».
+ * redone at each step of a drag. One undo step of the gesture `within` carries, or of its own
+ * (`inOwnGesture`).
  */
 function commitPartition(
   label: string,
@@ -83,7 +83,7 @@ function commitPartition(
   if (same && JSON.stringify(options) === JSON.stringify(partitionOf(level))) return level
   const kept = same ? level.actors : [...actors]
   return within(() =>
-    inEditGesture(currentEditGesture() ?? newEditGesture(), () =>
+    inOwnGesture(() =>
       editLevel(`partition:${label}`, current => ({
         ...current,
         partition: Object.keys(options).length ? options : undefined,
