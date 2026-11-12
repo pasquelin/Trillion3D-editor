@@ -2,10 +2,19 @@ import type {
   LoadedModel,
   Object3D,
   Ragdoll,
+  RagdollActName,
+  RagdollActOptions,
   RagdollAsset,
+  RagdollBehaviourId,
   RagdollEvent,
+  RagdollGrabOptions,
   RagdollMode,
+  RagdollPerformParams,
   RagdollReflexes,
+  RagdollShotReactions,
+  RagdollState,
+  RagdollTuning,
+  RagdollTuningPatch,
 } from 'trillion3d'
 import type { ActorOf } from '@/model/level'
 import { physicsAssetOf, type PhysicsAsset } from '@/model/physicsAsset'
@@ -23,7 +32,26 @@ export type RagdollControl = {
   readonly settled: boolean
   fall(): void
   recover(seconds?: number): void
-  hit(point: readonly number[], impulse: readonly number[]): void
+  /** The rank of the part struck. */
+  hit(point: readonly number[], impulse: readonly number[], part?: number): number
+  shot(
+    point: readonly number[],
+    impulse: readonly number[],
+    reactions?: Readonly<Record<string, unknown>>,
+    part?: number,
+  ): number
+  act(name: string, options?: Readonly<Record<string, unknown>> | null): void
+  acting(name: string): boolean
+  perform(id: string, params?: Readonly<Record<string, unknown>>): void
+  is(state: string): boolean
+  lookAt(point: readonly number[] | null): void
+  aim(point: readonly number[] | null, side?: -1 | 0 | 1): void
+  grab(point: readonly number[], options?: Readonly<Record<string, unknown>>): void
+  release(side?: -1 | 0 | 1): void
+  readonly gripping: boolean
+  /** Live: read whole, written as a patch of groups (`{ fall: { land: 0.6 } }`). */
+  tuning: RagdollTuning
+  resetTuning(): void
 }
 
 /**
@@ -56,6 +84,17 @@ const EVENTS: readonly RagdollEvent[] = [
 const busName = (event: RagdollEvent) => `Ragdoll${event[0]?.toUpperCase()}${event.slice(1)}`
 
 const xyz = (value: readonly number[]) => ({ x: value[0] ?? 0, y: value[1] ?? 0, z: value[2] ?? 0 })
+
+/** Three numbers: a point or a way a script writes `[x, y, z]`. */
+const isTriple = (value: unknown): value is readonly number[] =>
+  Array.isArray(value) && value.length === 3 && value.every(item => typeof item === 'number')
+
+/** A script's options as the engine takes them: each `[x, y, z]` a point or a way. */
+const engineFields = (options: Readonly<Record<string, unknown>> | undefined) =>
+  options &&
+  Object.fromEntries(
+    Object.entries(options).map(([key, value]) => [key, isTriple(value) ? xyz(value) : value]),
+  )
 
 type Held = {
   actor: ActorOf<'model'>
@@ -181,12 +220,48 @@ export function createRagdolls(deps: {
     },
     fall: () => ragdoll.fall(),
     recover: seconds => ragdoll.recover(seconds),
-    hit(point, impulse) {
+    hit(point, impulse, part) {
       // A part the animation moves takes no push: a hit wakes its muscles first, as a person
       // struck reacts rather than shrugging it off.
       if (ragdoll.mode === 'animated') ragdoll.mode = 'active'
-      ragdoll.hit(xyz(point), xyz(impulse))
+      return ragdoll.hit(xyz(point), xyz(impulse), part).index
     },
+    shot(point, impulse, reactions, part) {
+      if (ragdoll.mode === 'animated') ragdoll.mode = 'active'
+      // `as`: the engine checks each reaction, a name or a value it lacks refused (`RangeError`).
+      const said = reactions as Partial<RagdollShotReactions> | undefined
+      return ragdoll.shot(xyz(point), xyz(impulse), said, part).index
+    },
+    // `as`, here and below: a name the engine lacks is refused by it (`RangeError`), as are the
+    // options an act, a behaviour or a grip does not take.
+    act: (name, options) =>
+      ragdoll.act(
+        name as RagdollActName,
+        options === null ? null : (engineFields(options) as RagdollActOptions | undefined),
+      ),
+    acting: name => ragdoll.acting(name as RagdollActName),
+    perform: (id, params) =>
+      ragdoll.perform(
+        id as RagdollBehaviourId,
+        engineFields(params) as RagdollPerformParams | undefined,
+      ),
+    is: state => ragdoll.is(state as RagdollState),
+    lookAt: point => ragdoll.lookAt(point && xyz(point)),
+    aim: (point, side) => ragdoll.aim(point && xyz(point), side),
+    grab: (point, options) =>
+      ragdoll.grab(xyz(point), engineFields(options) as RagdollGrabOptions | undefined),
+    release: side => ragdoll.release(side),
+    get gripping() {
+      return ragdoll.gripping
+    },
+    get tuning() {
+      return ragdoll.tuning
+    },
+    set tuning(patch) {
+      // `as`: written as the engine's patch, each group and value checked by it (`RangeError`).
+      ragdoll.tuning = patch as RagdollTuningPatch
+    },
+    resetTuning: () => ragdoll.resetTuning(),
   })
 
   return {

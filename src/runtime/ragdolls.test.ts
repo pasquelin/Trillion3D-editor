@@ -19,6 +19,15 @@ function fakeRagdoll() {
     recover: vi.fn(),
     hit(point: unknown, impulse: unknown) {
       ragdoll.hits.push([ragdoll.mode, point, impulse])
+      return { index: 3 }
+    },
+    shot(point: unknown, impulse: unknown, reactions: unknown, part: unknown) {
+      ragdoll.hits.push(['shot', ragdoll.mode, point, impulse, reactions, part])
+      return { index: 5 }
+    },
+    acts: [] as unknown[],
+    act(name: string, options: unknown) {
+      ragdoll.acts.push([name, options])
     },
     on(event: string, listener: () => void) {
       heard.set(event, listener)
@@ -142,10 +151,42 @@ describe("the game's ragdolls", () => {
     })
     ragdolls.step()
     await settle()
-    ragdolls.control(actor.id)?.hit([0, 1, 0], [5, 0, 0])
+    expect(ragdolls.control(actor.id)?.hit([0, 1, 0], [5, 0, 0])).toBe(3)
     expect(ragdoll.hits).toEqual([['active', { x: 0, y: 1, z: 0 }, { x: 5, y: 0, z: 0 }]])
     tell('fallen')
     expect(emit).toHaveBeenCalledWith('RagdollFallen', { actor: 'Hero' })
+  })
+
+  it('hands an act its options, a point written [x, y, z] as the engine takes it', async () => {
+    const { ragdoll } = fakeRagdoll()
+    const place = scene(Promise.resolve(ragdoll))
+    place.load()
+    const actor = hero({})
+    const ragdolls = createRagdolls({
+      log: vi.fn(),
+      read: vi.fn(),
+      emit: vi.fn(),
+      models: [{ actor, object: place.group }],
+    })
+    ragdolls.step()
+    await settle()
+    const control = ragdolls.control(actor.id)
+    control?.act('lean', { point: [1, 0, 2], weight: 0.5 })
+    control?.act('lean', null)
+    // A shot wakes an animated body as a hit does, and names the part it struck.
+    expect(control?.shot([0, 1, 0], [9, 0, 0], { arms: 1 }, 2)).toBe(5)
+    expect(ragdoll.hits.at(-1)).toEqual([
+      'shot',
+      'active',
+      { x: 0, y: 1, z: 0 },
+      { x: 9, y: 0, z: 0 },
+      { arms: 1 },
+      2,
+    ])
+    expect(ragdoll.acts).toEqual([
+      ['lean', { point: { x: 1, y: 0, z: 2 }, weight: 0.5 }],
+      ['lean', null],
+    ])
   })
 
   it('says why a model has none, and gives a late one back when the game is gone', async () => {

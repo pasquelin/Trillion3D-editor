@@ -409,7 +409,14 @@ Un modèle compilé avant que le moteur ajuste les ragdolls n'en a pas : le reco
 | `hold`                       | En `'active'`, à quel point le corps tient à la place de l'animation, de 0 à 1                    |
 | `fall()`                     | Le lâche d'un coup : il tombe                                                                     |
 | `recover(secondes?)`         | Le relève : retour à l'animation en `secondes` (0,5 par défaut)                                   |
-| `hit(point, impulsion)`      | Pousse la partie la plus proche de `point` (monde, mètres) de `impulsion` (N·s) ; un corps `'animated'` passe d'abord `'active'` |
+| `hit(point, impulsion, partie?)` | Pousse la partie la plus proche de `point` (monde, mètres), ou celle de rang `partie`, de `impulsion` (N·s) ; rend le rang de la partie touchée ; un corps `'animated'` passe d'abord `'active'` |
+| `shot(point, impulsion, réactions?, partie?)` | Une balle : comme `hit`, et le corps réagit en blessé (bras, genoux, regard, ventre, vrille, secousse : chacune de 0 à 1) |
+| `act(nom, options?)`, `acting(nom)` | Demande un acte (32 : `'lean'`, `'crouch'`, `'curl'`, `'shiver'`, `'dodge'`, `'drag'`, `'blast'`, `'health'`…, liste dans `engine.schema` ragdoll) ; options : nombres, mots et points `[x, y, z]` (une option `object` ne nomme aucun acteur qu'un script tienne) ; `null` le lâche ; `acting` dit s'il tient |
+| `perform(id, paramètres?)`   | Joue un comportement du catalogue (97 : un pas de rattrapage, une chute par-dessus un mur, un vacillement…) |
+| `is(état)`                   | Vrai dans cet état : `'standing'`, `'stumbling'`, `'fallen'`, `'gripping'`, `'acting'`, `'floating'`, `'hanging'`, `'pulled'`, `'broken'`, `'animated'`… |
+| `lookAt(point)`, `aim(point, côté?)` | Tourne la tête, pointe un bras (-1 gauche, 1 droit, 0 les deux) vers `point` ; `null` rend la main à l'animation |
+| `grab(point, options?)`, `release(côté?)`, `gripping` | Tend les mains vers `point` et s'y agrippe ; lâche ; vrai tant qu'une main tient |
+| `tuning`, `resetTuning()`    | Ses réglages groupe par groupe (`fall`, `step`, `fracture`…), chacun dans son unité ; lus, une copie (la changer ne change rien), écrits comme un correctif : `self.ragdoll.tuning = { fall: { land: 0.6 } }` ; `resetTuning()` oublie ceux des scripts |
 | `reflexes`                   | Ses réflexes, chacun de 0 (coupé) à 1, en direct : `balance`, `brace`, `protectHead`, `writhe`, `getUp`, `stagger` |
 | `fallen`, `settled`          | À terre (bassin sous la moitié de sa hauteur debout) ; toutes ses parties au repos                |
 
