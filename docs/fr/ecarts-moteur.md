@@ -50,19 +50,6 @@ l'éditeur compris ; l'historique est dans git.
   recompiler ; un clic sur un substitut qui nomme l'acteur du monde.
 - **Statut** : en partie fait.
 
-## Cuire un matériau en graphe dans un HLOD
-
-- **Constat** : un matériau en graphe (`.mtlx`) ne se compile pas dans un monde : l'objet qui le
-  porte reste hors du monde de la scène et de son HLOD, alors que l'éditeur de matériaux ne fait que
-  des graphes.
-- **En attendant** : `src/features/level/buildHlodAction.ts` laisse les maillages posés à la main
-  hors du monde (`leftOut`, avec la raison).
-- **À ajouter au moteur** : le compilateur évalue le graphe (le même `MaterialGraph` qu'à
-  l'exécution) et le cuit en images dans l'espace UV de la primitive (couleur, normale, rugosité,
-  métal, émission, opacité, occlusion) ; ce qui dépend du temps ou de la caméra est figé, avec un
-  avertissement.
-- **Statut** : en cours.
-
 ## Machine à états d'animation et fondus
 
 - **Constat** : les évènements d'un clip ne sont ni lus ni écrits dans le glTF.

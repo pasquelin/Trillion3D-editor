@@ -490,8 +490,7 @@
         "animated": "Model animasi tetap menjadi objek tersendiri: ia belum masuk pemuatan per zona maupun HLOD. Mesin sedang mengerjakannya.",
         "scripted": "Objek yang membawa skrip, atau komponen yang menggerakkannya, tetap menjadi objek tersendiri: ia belum masuk pemuatan per zona maupun HLOD. Mesin sedang mengerjakannya.",
         "moving": "Objek yang digerakkan fisika tetap menjadi objek tersendiri: ia belum masuk pemuatan per zona maupun HLOD. Mesin sedang mengerjakannya.",
-        "source": "Objek yang membawa sumber streaming selalu tetap dimuat, agar zona di sekitarnya ikut dimuat: ia tetap menjadi objek tersendiri, di luar pemuatan per zona dan HLOD.",
-        "graphMaterial": "Materialnya berupa graf, yang belum bisa dipanggang mesin menjadi gambar untuk model jauh: sementara itu objek tetap terpisah. Mesin sedang mengerjakannya."
+        "source": "Objek yang membawa sumber streaming selalu tetap dimuat, agar zona di sekitarnya ikut dimuat: ia tetap menjadi objek tersendiri, di luar pemuatan per zona dan HLOD."
       }
     },
     "hlod": {
