@@ -516,3 +516,45 @@ l'éditeur compris ; l'historique est dans git.
   6. les réglages du contrôleur gardés par vue ou par contrôleur, qui ne passent pas de l'un à
      l'autre.
 - **Statut** : ouvert.
+
+## Le Sequencer sur les séquences du moteur
+
+- **Constat** : le lecteur du moteur (`animation.sequence`) joue la séquence de l'éditeur, mais il
+  ne sait pas : remplacer les pistes d'une séquence en gardant sa tête (chaque modification
+  recompile tout et remet la tête à la main) ; jouer une piste dans une fenêtre, ou une
+  sous-séquence (les courbes d'un plan sont recoupées à la main) ; écrire une piste de couleur en
+  sRGB (l'éditeur clé en sRGB, le moteur écrit en linéaire) ; lier un plan de caméra à l'acteur
+  caméra (l'éditeur pend une caméra du moteur sous chaque acteur) ; lire une courbe de façon
+  synchrone (`animation.curve` répond par une promesse).
+- **En attendant** : `src/runtime/sequenceSpec.ts` recompile la séquence à chaque changement
+  (une fois par image dans l'aperçu). Faute de courbe fenêtrée, `cutKeys` recoupe à la main la
+  courbe d'un plan aux bords de sa section : des clés aux bords, avec la valeur, la pente et, sur
+  un segment pondéré, les poignées exactes de la partie gardée ; les tours d'un cycle ou d'une
+  oscillation sont posés clé par clé, plafonnés à 500 tours (`MAX_LAPS`) dans la section. Faute
+  d'espace ni de plage de piste, les couleurs restent en sRGB dans les courbes et sont converties
+  en linéaire à l'écriture, par une cible passée à la piste (`heldColour`), et l'intensité d'une
+  lumière (≥ 0) comme les couleurs (0–1) sont bornées par ces cibles (`heldIntensity`,
+  `heldColour`), pas par le moteur. `sequenceCurve.ts` lit les courbes pour le panneau Courbes,
+  « Ajouter une clé » et `levelSequence.evaluate`. En jeu, le moteur joue les séquences avant les
+  scripts et le rig : `sequences.ts` réécrit donc l'image de chaque séquence en cours après eux
+  (`update(0)`, les événements de ce second passage ignorés), et les caméras des plans suivent
+  leur acteur au même moment. Les sons d'une séquence sont des sources Web Audio de la page
+  (classes du projet) : ils suivent le rythme du monde — horloge, dilatation, pause — par
+  `sequencePace.ts`, mais le volume et la pause du listener ne sont lus qu'au départ d'un son, le
+  listener n'ayant pas d'événement de changement.
+  Une séquence refaite en cours de lecture (un modèle chargé, une modification) est replacée à sa
+  tête, et le lecteur ignore une fois les événements qui y sont posés, déjà dits par l'ancienne.
+- **À ajouter au moteur** :
+  1. `setSpec` : remplacer les pistes d'une séquence en place, sa tête gardée, une séquence refaite
+     reprenant sans redire les événements posés sur sa tête ;
+  2. une fenêtre par piste, ou une piste de sous-séquence : la courbe coupée à une section, sans
+     rien écrire hors d'elle, ses tours de cycle compris ;
+  3. un espace de couleur par piste (sRGB ou linéaire) ;
+  4. un plan de caméra lié à l'acteur caméra ;
+  5. une lecture de courbe synchrone ;
+  6. un point d'écriture des séquences au choix de la page (après les scripts et le rig), sans
+     rejouer l'image ni ses événements ;
+  7. une borne minimale et maximale par piste de nombre et de couleur ;
+  8. un événement de changement du listener (volume, pause, rythme), ou des voix de séquence qui
+     passent par les classes et le rythme du moteur.
+- **Statut** : ouvert.

@@ -13,11 +13,15 @@ import {
   INTERPOLATIONS,
   TANGENT_MODES,
   TRACK_FACTS,
+  WEIGHT_MODES,
+  type HandleSide,
   type Interpolation,
   type Sequence,
   type TangentMode,
+  type WeightMode,
 } from '@/model/sequence'
 import { trackById, type KeyAt } from '@/model/sequenceEdits'
+import { defaultHandle } from '@/runtime/sequenceCurve'
 import { usToSeconds } from '@shared/domain/time'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { keyWaits, type KeyWait } from './sequenceFieldUses'
@@ -39,9 +43,17 @@ const KEY_NEEDS: Record<KeyWait, Need> = {
   nextKey: { own: 'sequencer.needs.nextKey' },
 }
 
+/** The same wait for a smart auto key, which names its own mode. */
+const SMART_SLOPE: Need = {
+  turn: 'away',
+  names: [{ key: 'sequencer.tangents' }],
+  from: 'sequencer.tangentModes.smartAuto',
+}
+
 /**
- * The channels with a known range: a colour's, which the runtime holds to 0–1 in sRGB
- * (`packedOfChannels`), and a lens's, the camera actor's own (`CameraActor.fov`, `level.ts`).
+ * The channels with a known range: a colour's, keyed in sRGB from 0 to 1 and held to it where the
+ * engine writes it, converted to linear light there (`heldColour`, `sequenceSpec.ts`), and a
+ * lens's, the camera actor's own (`CameraActor.fov`, `level.ts`).
  */
 const COLOR_CHANNEL = { min: 0, max: 1, step: 0.01 }
 const CHANNEL_RANGE: Readonly<Record<string, { min: number; max: number; step: number }>> = {
@@ -51,7 +63,7 @@ const CHANNEL_RANGE: Readonly<Record<string, { min: number; max: number; step: n
   fov: { min: 10, max: 150, step: 1 },
 }
 
-/** From where a held channel reads as on (`applyProperty`, `sequencePlayer.ts`). */
+/** From where a held channel reads as on (a bool track reads a key at 0.5 or more as on). */
 const HELD_ON = 0.5
 
 /** One channel's value at the key, by the control its range asks. */
@@ -116,6 +128,8 @@ export function SequenceSettingsKey({
   const names = TRACK_FACTS[track.property].channels
   const atKey = track.channels.map(channel => channel.keys.find(key => key.time === first.time))
   const shown = atKey.find(key => key !== undefined)
+  // The channel the key shown stands on: what its weights are written to.
+  const shownChannel = atKey.findIndex(key => key !== undefined)
   if (!shown) return null
   const holds = TRACK_FACTS[track.property].holds === true
   const ref = [{ trackId: first.trackId, time: usToSeconds(first.time) }]
@@ -123,6 +137,8 @@ export function SequenceSettingsKey({
     act('levelSequence.editKeys', { path, ...(only ? { keys: ref } : {}), ...change })
   const interpolations = choicesOf(INTERPOLATIONS, 'sequencer.interpolations.', t)
   const tangentModes = choicesOf(TANGENT_MODES, 'sequencer.tangentModes.', t)
+  const weightModes = choicesOf(WEIGHT_MODES, 'sequencer.weightModes.', t)
+  const weighted = shown.weightMode ?? 'none'
   const others = keys.slice(1).flatMap(key => {
     const at = trackById(sequence, key.trackId)
     return at ? [{ track: at.track, time: key.time }] : []
@@ -130,11 +146,47 @@ export function SequenceSettingsKey({
   const waits = keyWaits([{ track, time: first.time }, ...others])
   const waiting = (row: keyof typeof waits) => {
     const wait = waits[row]
-    return wait ? needSentence(t, KEY_NEEDS[wait], null) : undefined
+    if (!wait) return undefined
+    const smart = wait === 'autoSlope' && shown.tangentMode === 'smartAuto'
+    return needSentence(t, smart ? SMART_SLOPE : KEY_NEEDS[wait], null)
   }
   // A slope is edited on one curve: a track of several channels has them in the curve editor.
   const slopes = names.length === 1
   const twoSlopes = shown.tangentMode === 'break'
+
+  /** The length of a handle, for a side the weight mode counts. */
+  const weightField = (side: HandleSide) => {
+    if (!slopes || holds || (weighted !== side && weighted !== 'both')) return null
+    const arrives = side === 'arrive'
+    // A side with no length of its own has the engine's: a third of the segment's line.
+    const along = track.channels[shownChannel]?.keys ?? []
+    const index = along.findIndex(key => key.time === first.time)
+    const [from, to] = arrives ? [along[index - 1], shown] : [shown, along[index + 1]]
+    const standard = from && to ? defaultHandle(from, to, arrives ? shown.arrive : shown.leave) : 0
+    const row = arrives
+      ? { label: 'sequencer.arriveWeight', hint: 'sequencer.arriveWeightHint' }
+      : { label: 'sequencer.leaveWeight', hint: 'sequencer.leaveWeightHint' }
+    return (
+      <NumberField
+        {...EDIT_GESTURE}
+        label={t(row.label)}
+        hint={tipOf(t(row.hint), waiting('slope'))}
+        disabled={waits.slope !== null}
+        scId={row.label}
+        value={(arrives ? shown.arriveWeight : shown.leaveWeight) ?? standard}
+        min={0.01}
+        step={0.01}
+        onChange={weight =>
+          edit(
+            arrives
+              ? { arriveWeight: weight, channel: shownChannel }
+              : { leaveWeight: weight, channel: shownChannel },
+            true,
+          )
+        }
+      />
+    )
+  }
 
   return (
     <PropertySection title={t('sequencer.key')} scId="sequencer.key">
@@ -166,6 +218,22 @@ export function SequenceSettingsKey({
           onChange={tangentMode => edit({ tangentMode })}
         />
       )}
+      {!holds && (
+        <SelectField<WeightMode>
+          label={t('sequencer.weightMode')}
+          hint={tipOf(
+            `${t('sequencer.weightModeHint')} ${weightModes.hintOf(weighted)}`,
+            waiting('weights'),
+          )}
+          // Greyed only when none of the keys picked uses weights: the engine ignores those of a
+          // key whose slopes it works out itself, and of a linear one.
+          disabled={waits.weights !== null}
+          scId="sequencer.weightMode"
+          value={weighted}
+          options={weightModes.options}
+          onChange={weightMode => edit({ weightMode })}
+        />
+      )}
       {names.map((name, channel) => {
         const key = atKey[channel]
         return key ? (
@@ -190,6 +258,8 @@ export function SequenceSettingsKey({
           onChange={arrive => edit({ arrive, channel: 0 }, true)}
         />
       )}
+      {weightField('arrive')}
+      {weightField('leave')}
       {slopes && !holds && twoSlopes && (
         <>
           <NumberField

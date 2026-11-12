@@ -1,15 +1,16 @@
 import { usToSeconds, type Us } from '@shared/domain/time'
+import { snap } from '@shared/numeric'
 import { runAction } from '@/core/actions/registry'
 import { newEditGesture } from '@/core/gesture'
 import type { CurveKeyRef } from '@/engines/timeline/sequenceCurvePainter'
-import type { Sequence } from '@/model/sequence'
+import type { HandleSide, Sequence } from '@/model/sequence'
 import { editKeys, moveKeys, type KeyChange } from '@/model/sequenceEdits'
 
 /** What a press on the Curve Editor holds until its release. */
 export type CurveGrab =
   | { kind: 'scrub' }
   | { kind: 'key'; ref: CurveKeyRef; at: Us; value: number }
-  | { kind: 'handle'; ref: CurveKeyRef; side: 'arrive' | 'leave'; slope: number }
+  | { kind: 'handle'; ref: CurveKeyRef; side: HandleSide; slope: number }
 
 /** What a drag has made of the sequence so far: the edits its release will commit. */
 export function curveDragged(sequence: Sequence, trackId: string, grab: CurveGrab): Sequence {
@@ -19,8 +20,6 @@ export function curveDragged(sequence: Sequence, trackId: string, grab: CurveGra
   const valued = editKeys(sequence, at, { value: grab.value })
   return moveKeys(valued, at, grab.at - grab.ref.time)
 }
-
-const round = (value: number) => Math.round(value * 10_000) / 10_000
 
 /**
  * A drag released, committed through the actions an agent calls: its value or slope, then its
@@ -37,8 +36,8 @@ export async function commitCurveGrab(
   const keys = [{ trackId, time }]
   const change: KeyChange =
     grab.kind === 'handle'
-      ? { channel, [grab.side]: round(grab.slope) }
-      : { channel, value: round(grab.value) }
+      ? { channel, [grab.side]: snap(grab.slope, 0.0001) }
+      : { channel, value: snap(grab.value, 0.0001) }
   // Value and time are two actions of ONE gesture, which both carry: one undo step, as the drag
   // was one, and no other edit landing between them taken into it.
   const gesture = newEditGesture()

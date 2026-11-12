@@ -43,6 +43,12 @@ export type ActorWorld = {
 export const isMesh = (object: Object3D): object is Mesh =>
   'isMesh' in object && object.isMesh === true
 
+/** Every material of a mesh, whether it has one or a list; none for any other node. */
+export const materialsOf = (object: Object3D): readonly Material[] => {
+  if (!isMesh(object)) return []
+  return Array.isArray(object.material) ? object.material : [object.material]
+}
+
 /** The material a mesh was built in: its own, before a material file covers it. */
 export function ownOf(object: Object3D): Material | null {
   if (!isMesh(object)) return null
@@ -52,6 +58,9 @@ export function ownOf(object: Object3D): Material | null {
 
 export const isLight = (object: Object3D): object is Light =>
   'isLight' in object && object.isLight === true
+
+/** The engine light a light actor's node is (`buildBody`); null for any other node. */
+export const lightOf = (object: Object3D): Light | null => (isLight(object) ? object : null)
 
 /** Whether `node` is `root`, or hangs anywhere under it. */
 export function isUnder(node: Object3D, root: Object3D): boolean {
@@ -199,10 +208,4 @@ function stillAnim(warn: () => void): AnimHandle {
     seek: warn,
     set: warn,
   }
-}
-
-function materialsOf(object: Object3D): Material[] {
-  if (!isMesh(object)) return []
-  const material = object.material
-  return Array.isArray(material) ? material : [material]
 }

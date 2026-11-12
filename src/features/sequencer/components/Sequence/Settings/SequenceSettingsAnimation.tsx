@@ -19,7 +19,7 @@ import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import { clipChoiceOf, useSectionClips } from '@/hooks/useSectionClips'
 import { SECTION_RATE } from '@/model/sequence'
 import type { SectionAt } from '@/model/sequenceEdits'
-import { sectionFadeUses, sectionReachesClipEnd } from './sequenceFieldUses'
+import { sectionReachesClipEnd } from './sequenceFieldUses'
 import { SequenceTimeFields, TIME_STEP } from './SequenceTimeFields'
 
 /** A clip of the project is a glTF of motions (`MODELS`); the field lists the section's own
@@ -32,8 +32,8 @@ const NORMAL_RATE = 1
 /**
  * The picked animation section — its section properties, ADS's block settings: its clip,
  * when it starts, from where in the clip, for how long, how fast, whether it loops, how it blends
- * in and out, and the lane it plays on. A loop that never reaches the clip's end, a fade with no one
- * to cross and a lane with no other to move to are greyed with what to do first.
+ * in and out, and the lane it plays on. A loop that never reaches the clip's end, and
+ * a lane with no other to move to are greyed with what to do first.
  */
 export function SequenceSettingsAnimation({ path, found }: { path: string; found: SectionAt }) {
   const { t } = useTranslation()
@@ -48,7 +48,6 @@ export function SequenceSettingsAnimation({ path, found }: { path: string; found
     () => offered.map(one => clipChoiceOf(one.clip, one.label, { hint: one.hint || undefined })),
     [offered],
   )
-  const fades = sectionFadeUses(track, lane, section)
   const lonely = track.lanes.length < 2
   const ownClips = useViewportClips(state => state.byActor[binding.actorId])
   const loops = sectionReachesClipEnd(
@@ -113,14 +112,37 @@ export function SequenceSettingsAnimation({ path, found }: { path: string; found
         value={section.loop}
         onChange={loop => edit({ loop })}
       />
+      <ToggleField
+        label={t('sequencer.animReverse')}
+        hint={HINT_LEFT(t('sequencer.animReverseHint'))}
+        scId="sequencer.animReverse"
+        value={section.reverse === true}
+        onChange={reverse => edit({ reverse })}
+      />
+      <NumberField
+        {...EDIT_GESTURE}
+        label={t('sequencer.animEndOffset')}
+        hint={HINT_LEFT(t('sequencer.animEndOffsetHint'))}
+        scId="sequencer.animEndOffset"
+        value={usToSeconds(section.endOffset ?? 0)}
+        min={0}
+        step={TIME_STEP}
+        onChange={endOffset => edit({ endOffset })}
+      />
+      <NumberField
+        {...EDIT_GESTURE}
+        label={t('sequencer.animFirstLap')}
+        hint={HINT_LEFT(t('sequencer.animFirstLapHint'))}
+        scId="sequencer.animFirstLap"
+        value={usToSeconds(section.firstLoopStartOffset ?? 0)}
+        min={0}
+        step={TIME_STEP}
+        onChange={firstLoopStartOffset => edit({ firstLoopStartOffset })}
+      />
       <NumberField
         {...EDIT_GESTURE}
         label={t('sequencer.fadeIn')}
-        hint={tipOf(
-          t('sequencer.fadeInHint'),
-          fades.fadeIn ? undefined : t('sequencer.needs.fadeIn'),
-        )}
-        disabled={!fades.fadeIn}
+        hint={HINT_LEFT(t('sequencer.fadeInHint'))}
         scId="sequencer.animFadeIn"
         value={usToSeconds(section.fadeIn)}
         min={0}
@@ -131,11 +153,7 @@ export function SequenceSettingsAnimation({ path, found }: { path: string; found
       <NumberField
         {...EDIT_GESTURE}
         label={t('sequencer.fadeOut')}
-        hint={tipOf(
-          t('sequencer.fadeOutHint'),
-          fades.fadeOut ? undefined : t('sequencer.needs.fadeOut'),
-        )}
-        disabled={!fades.fadeOut}
+        hint={HINT_LEFT(t('sequencer.fadeOutHint'))}
         scId="sequencer.animFadeOut"
         value={usToSeconds(section.fadeOut)}
         min={0}

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Clip, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { createActor } from '@/model/factory'
@@ -177,45 +177,19 @@ describe('a model playing a graph', () => {
 })
 
 describe("a Level Sequence's track over a model", () => {
-  const walk = {
-    id: 'walk',
-    clip: 'Run',
-    start: 0,
-    duration: 1_000_000,
-    offset: 0,
-    playRate: 1,
-    loop: true,
-    fadeIn: 500_000,
-    fadeOut: 0,
-  }
-
-  it("blends its section in over the model's own clip, and lets go of it", async () => {
-    const { animator } = setup({ animation: { mode: 'asset', clip: 'Walk' } })
+  it('lends the mixer and the clips only once the model has loaded, never stopping them', async () => {
+    const { animator, actions } = setup({ animation: { mode: 'asset', clip: 'Walk' } })
+    const told = vi.fn()
+    animator.sequenceModel.onBound(told)
+    expect(animator.sequenceModel.tracks()).toBeNull()
     animator.step(0, null)
     await settle()
-    animator.sequence({ lanes: [{ id: 'l', sections: [walk] }], time: 250_000 })
-    await settle()
-    animator.step(0, null)
-    expect(animator.shown()).toEqual([
-      { key: 'Walk', time: 0, weight: 0.5 },
-      { key: 'Run', time: 0.25, weight: 0.5 },
-    ])
-    animator.sequence(null)
-    animator.step(0, null)
-    expect(animator.shown()).toEqual([{ key: 'Walk', time: 0, weight: 1 }])
-  })
-
-  it('shows one clip twice at once on two engine actions', async () => {
-    const { animator, actions } = setup({ animation: { mode: 'asset', clip: 'Run' } })
-    animator.step(0, null)
-    await settle()
-    animator.sequence({ lanes: [{ id: 'l', sections: [{ ...walk, fadeIn: 0 }] }], time: 0 })
-    animator.step(0, null)
-    animator.sequence({ lanes: [{ id: 'l', sections: [walk] }], time: 250_000 })
-    animator.step(0, null)
-    const playing = actions.filter(action => action.playingNow)
-    expect(playing).toHaveLength(2)
-    expect(new Set(playing.map(action => action.clip))).toHaveProperty('size', 2)
+    expect(told).toHaveBeenCalledOnce()
+    const tracks = animator.sequenceModel.tracks()
+    expect(tracks).not.toBeNull()
+    expect(await tracks?.clip('Run')).not.toBeNull()
+    animator.rest()
+    expect(actions.every(action => !action.playingNow)).toBe(true)
   })
 })
 
