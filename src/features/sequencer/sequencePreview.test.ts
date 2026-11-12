@@ -8,7 +8,8 @@ import { createSequenceVoices } from '@/runtime/sequenceVoice'
 import { useLogStore } from '@/stores/editor'
 import { createSequencePreview } from './sequencePreview'
 
-vi.mock('@/runtime/sequenceVoice', () => ({
+vi.mock('@/runtime/sequenceVoice', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/runtime/sequenceVoice')>()),
   createSequenceVoices: vi.fn(() => ({ voice: vi.fn(), keepOnly: vi.fn(), stopAll: vi.fn() })),
 }))
 
