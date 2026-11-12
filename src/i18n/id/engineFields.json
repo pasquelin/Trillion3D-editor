@@ -5221,7 +5221,15 @@
             "normalHalfCone": "Ayunan 1 (rad)",
             "planeHalfCone": "Ayunan 2 (rad)",
             "twistMin": "Puntir min. (rad)",
-            "twistMax": "Puntir maks. (rad)"
+            "twistMax": "Puntir maks. (rad)",
+            "normalCentre": "Pusat kerucut 2 (rad)",
+            "planeCentre": "Pusat kerucut 1 (rad)",
+            "soft": "Batas lunak",
+            "softFields": {
+              "damping": "Redaman",
+              "frequency": "Frekuensi (Hz)",
+              "margin": "Jarak aman (rad)"
+            }
           }
         },
         "ragdoll": {
@@ -5236,16 +5244,148 @@
         "recover": {
           "seconds": "Durasi bangkit (dtk)"
         },
-        "budget": {
-          "ragdolls": "Ragdoll sekaligus"
-        },
         "reflexes": {
           "balance": "Keseimbangan",
           "brace": "Tangan ke depan",
           "protectHead": "Lindungi kepala",
           "writhe": "Meronta di tanah",
           "getUp": "Bangkit",
-          "stagger": "Menahan pukulan"
+          "stagger": "Menahan pukulan",
+          "overWall": "Melompati tembok",
+          "teeter": "Goyah di tepi",
+          "windmill": "Lengan baling-baling"
+        },
+        "damping": {
+          "linear": "Redaman linear",
+          "angular": "Redaman rotasi",
+          "tumble": "Redaman jungkiran",
+          "tumbleAbove": "Ambang jungkiran (rad/s)"
+        },
+        "shot": {
+          "arms": "Lengan terkena tembakan",
+          "guts": "Tembakan perut",
+          "knees": "Jatuh berlutut",
+          "look": "Kepala menoleh ke luka",
+          "snap": "Tersentak saat terkena",
+          "spin": "Berputar"
+        },
+        "grab": {
+          "hands": "Tangan",
+          "strength": "Kekuatan genggam (N)",
+          "pull": "Tarikan"
+        },
+        "weapon": {
+          "muzzle": "Moncong (m)",
+          "direction": "Arah tembakan",
+          "support": "Tangan penopang (m)"
+        },
+        "tuning": {
+          "body": "Tubuh",
+          "bodyFields": {
+            "reaction": "Waktu reaksi (s)"
+          },
+          "balance": "Keseimbangan",
+          "balanceFields": {
+            "hipSpeed": "Kecepatan pinggul (rad/s)",
+            "legReach": "Regangan kaki",
+            "hipSide": "Tekukan samping",
+            "hipBack": "Tekukan ke belakang"
+          },
+          "teeter": "Goyah di tepi",
+          "teeterFields": {
+            "drop": "Kedalaman jurang (kaki)",
+            "lean": "Berat ditarik ke belakang (kaki)",
+            "reach": "Juluran yang diizinkan (kaki)"
+          },
+          "overWall": "Melompati tembok",
+          "overWallFields": {
+            "bend": "Tekukan badan (rad)",
+            "low": "Tinggi terendah (kaki)",
+            "push": "Dorongan",
+            "reach": "Jangkauan tembok (kaki)",
+            "spin": "Putaran maksimum (rad/s)",
+            "time": "Durasi maksimum (s)"
+          },
+          "windmill": "Lengan baling-baling",
+          "windmillFields": {
+            "fast": "Kecepatan maksimum (rad/s)",
+            "gain": "Gain",
+            "phase": "Selisih antar lengan (rad)",
+            "reach": "Jangkauan tangan (lengan)",
+            "slow": "Kecepatan minimum (rad/s)",
+            "spread": "Penyebaran lingkaran (rad)"
+          },
+          "look": "Pandangan",
+          "lookFields": {
+            "behind": "Sisi ditahan di belakang (rad)",
+            "most": "Putaran maksimum (rad)",
+            "neck": "Porsi leher",
+            "pitch": "Kemiringan kepala",
+            "speed": "Kecepatan (rad/s)"
+          },
+          "aim": "Bidik",
+          "aimFields": {
+            "reach": "Jangkauan lengan (lengan)",
+            "rise": "Waktu percepatan (s)",
+            "shouldered": "Jangkauan dengan tumpuan (lengan)",
+            "speed": "Kecepatan (rad/s)"
+          },
+          "grab": "Cengkeraman",
+          "grabFields": {
+            "apart": "Jarak antar tangan (lengan)",
+            "hang": "Kekuatan gantung",
+            "near": "Jarak cengkeram (lengan)",
+            "reach": "Jangkauan (lengan)"
+          },
+          "shot": "Tembakan",
+          "shotFields": {
+            "gutsBend": "Tekukan saat perut tertembak (rad)",
+            "gutsTime": "Durasi menekuk (s)",
+            "holdWound": "Durasi lengan (s)",
+            "kneelFold": "Lipatan lutut (s)",
+            "kneelSit": "Paha ke belakang (rad)",
+            "kneelStoop": "Punggung membungkuk (rad)",
+            "kneelTime": "Durasi berlutut (s)",
+            "kneesAfter": "Jeda sebelum berlutut (s)",
+            "lookWound": "Menatap luka (s)",
+            "snapAngle": "Sudut tersentak (rad)",
+            "snapTime": "Waktu puncak sentakan (s)",
+            "spinGain": "Penguatan putaran",
+            "spinMost": "Putaran maksimum (rad/s)",
+            "spinTime": "Durasi putaran (s)",
+            "turnBack": "Balik arah (rad/s)"
+          },
+          "getUp": "Bangkit",
+          "getUpFields": {
+            "blend": "Transisi bangkit (s)",
+            "wait": "Jeda di tanah (s)"
+          },
+          "writhe": "Meronta",
+          "writheFields": {
+            "angle": "Amplitudo (rad)",
+            "period": "Periode (s)",
+            "time": "Durasi (s)",
+            "tone": "Ketegangan otot"
+          },
+          "stagger": "Menahan pukulan",
+          "staggerFields": {
+            "speed": "Kecepatan efek penuh (kaki/s)",
+            "struck": "Ambang pukulan",
+            "time": "Durasi (s)"
+          },
+          "fall": "Jatuh",
+          "fallFields": {
+            "landStill": "Diam saat mendarat (kaki/s)"
+          }
+        },
+        "measures": {
+          "height": "Tinggi (m)",
+          "leg": "Kaki (m)",
+          "arm": "Lengan (m)"
+        },
+        "behaviours": {
+          "id": "Perilaku",
+          "state": "Status"
         },
         "getUpClips": {
           "faceUp": "Bangkit dari punggung",
@@ -5262,6 +5402,9 @@
           "joint": "Sendi",
           "selected": "Bagian terpilih",
           "hovered": "Bagian di bawah penunjuk"
+        },
+        "budget": {
+          "ragdolls": "Ragdoll sekaligus"
         }
       },
       "cameraPost": {
@@ -6587,7 +6730,15 @@
           "normalHalfCone": "Seberapa jauh sumbu puntir boleh miring ke arah sumbu bidang, dalam radian: setengah bukaan kerucut ke arah itu.",
           "planeHalfCone": "Seberapa jauh sumbu puntir boleh miring ke arah lain, tegak lurus pada kedua sumbu, dalam radian.",
           "twistMin": "Puntiran terkecil yang diizinkan pada sumbu puntir, dalam radian.",
-          "twistMax": "Puntiran terbesar yang diizinkan pada sumbu puntir, dalam radian; tidak pernah di bawah minimum."
+          "twistMax": "Puntiran terbesar yang diizinkan pada sumbu puntir, dalam radian; tidak pernah di bawah minimum.",
+          "normalCentre": "Titik tengah kerucut ayunan yang diputar mengelilingi sumbu lainnya, dalam radian, diterapkan sebelum pusat bidang. Menggeser kerucut saat sendi tidak menekuk di sekitar pose diamnya.",
+          "planeCentre": "Titik tengah kerucut ayunan yang diputar mengelilingi sumbu bidang, dalam radian. Lutut yang menekuk 140° ke satu arah adalah kerucut 70° yang titik tengahnya berada 70° ke dalam tekukan.",
+          "soft": "Pegas di dekat batas: anggota tubuh melambat saat mendekatinya alih-alih menabraknya. Batas tetap keras; tanpa pengaturan ini, hanya batas yang menghentikan anggota tubuh.",
+          "softFields": {
+            "damping": "Redaman pegas. Makin tinggi, makin lembut anggota tubuh menempel pada batasnya; terlalu rendah membuatnya memantul.",
+            "frequency": "Kekakuan pegas, dalam hertz. Makin tinggi, makin tiba-tiba pegas mengerem anggota tubuh.",
+            "margin": "Jarak sebelum batas tempat pegas mulai bekerja, dalam radian. Makin besar, makin dini pengereman dimulai."
+          }
         }
       },
       "ragdoll": {
@@ -6602,16 +6753,148 @@
       "recover": {
         "seconds": "Waktu, dalam detik, yang dibutuhkan pose yang digambar untuk kembali halus ke animasi saat karakter bangkit."
       },
-      "budget": {
-        "ragdolls": "Berapa banyak ragdoll disimulasikan sekaligus: jika melebihi, yang paling jauh dari kamera dilepas (yang “Aktif” mengikuti animasi, yang “Lemas” tidur), begitu pula yang di luar jangkauan simulasi."
-      },
       "reflexes": {
         "balance": "Dalam mode “Aktif”, menjaga berat badan tetap di atas kaki (pergelangan, pinggul, lalu satu langkah ke tempat momentumnya membawanya); jika satu langkah tidak cukup untuk menahan, ia kehilangan keseimbangan dan jatuh. 0 mematikannya.",
         "brace": "Saat jatuh, mengulurkan tangan ke tempat ia akan membentur, siku dilenturkan untuk meredam jatuhan. 0 mematikannya.",
         "protectHead": "Saat jatuh dengan kepala di depan atau terkena pukulan di kepala, membawa lengan ke dekat kepala, dagu ditarik ke dalam. 0 mematikannya.",
         "writhe": "Setelah terjatuh, bergerak lemah di tempat ia jatuh selama beberapa detik, lalu rileks. 0 membiarkannya lemas.",
         "getUp": "Dalam mode “Aktif”, saat diam setelah jatuh, bangkit sendiri (makin kuat makin cepat), lewat klip bangkitnya jika punya, jika tidak di tempat. 0 membiarkannya tergeletak.",
-        "stagger": "Pukulan membuat bagian yang terkena dan bagian yang menggantung padanya mengalah, dan keseimbangan melangkah untuk menahan dorongan; hanya pukulan keras yang menjatuhkannya. 0 mematikannya."
+        "stagger": "Pukulan membuat bagian yang terkena dan bagian yang menggantung padanya mengalah, dan keseimbangan melangkah untuk menahan dorongan; hanya pukulan keras yang menjatuhkannya. 0 mematikannya.",
+        "overWall": "Saat keseimbangan hilang di dekat tembok, tubuh condong melewatinya alih-alih menabraknya: batang tubuh membungkuk di atas tembok, kaki diangkat sesudahnya.",
+        "teeter": "Di tepi jurang, tubuh menahan diri, condong ke belakang dengan lengan terentang, hingga mantap atau jatuh jika momentumnya membawanya.",
+        "windmill": "Saat jatuh panjang atau di tepi jurang, lengan berputar searah tubuh yang condong, hingga tangan bersiap menghadapi benturan."
+      },
+      "damping": {
+        "linear": "Bagian dari kecepatannya yang hilang pada setiap bagian per detik. Makin tinggi, makin cepat tubuh melambat di udara dan di tanah, seperti bergerak dalam cairan kental.",
+        "angular": "Bagian dari putarannya yang hilang pada setiap bagian per detik. Makin tinggi, makin cepat anggota tubuh berhenti berputar.",
+        "tumble": "Bagian per detik yang hilang dari putaran seluruh tubuh terhadap pusatnya, di atas ambang: salto, roda. 0 membiarkan tubuh berputar bebas.",
+        "tumbleAbove": "Kecepatan putar di atas mana redaman jungkiran berlaku, dalam radian per detik. Di bawahnya, tubuh berputar tanpa diperlambat dengan cara ini."
+      },
+      "shot": {
+        "arms": "Apa yang dilakukan lengan setelah tembakan: menekan luka, terentang untuk meredam jatuh, berputar, tetap pada bidikan, atau mengikuti animasi. Tangan yang memegang senjata atau genggaman tetap memeganginya.",
+        "guts": "Tembakan ke perut dari depan membuat tubuh membungkuk dua kali lipat: tulang belakang dan leher condong ke depan, lutut menekuk.",
+        "knees": "Sesaat setelah tembakan, atau saat keseimbangan hilang, tubuh jatuh berlutut dan bertahan sebentar sebelum melemas dan ambruk. Dorongan keras akan menjatuhkannya.",
+        "look": "Kepala menoleh ke luka, lalu ke arah datangnya tembakan. Di bawah 1, kepala menempuh bagian jarak ini dari pandangannya saat ini.",
+        "snap": "Saat peluru mengenai, sendi yang terkena tersentak menjauhi tembakan, dan sendi lain, makin sedikit hingga panggul, ke arah sebaliknya; tidak ada momentum yang ditambahkan.",
+        "spin": "Tembakan di luar sumbu tubuh membuatnya berputar pada dirinya sendiri, makin besar jika makin jauh dari sumbu; lalu kaki mengembalikan posisi ke arah hadap animasi. Di udara, hanya dorongan peluru yang memutarnya."
+      },
+      "grab": {
+        "hands": "Tangan yang meraih: −1 kiri, 1 kanan, 0 keduanya.",
+        "strength": "Tarikan, dalam newton, di atas mana tangan yang menggenggam melepas. 0: tidak pernah melepas.",
+        "pull": "Seberapa jauh lengan menekuk untuk mengangkat tubuh: 0 membiarkannya menggantung di ujung lengan, 1 membuatnya seperti tarik-naik."
+      },
+      "weapon": {
+        "muzzle": "Tempat, dalam meter, di mana garis tembak meninggalkan senjata, dalam bingkai objeknya.",
+        "direction": "Arah garis tembak senjata, dalam bingkai objeknya.",
+        "support": "Tempat, dalam meter, di mana tangan lain memegang senjata, seperti bagian depan laras senapan. Jika dikosongkan, hanya satu tangan yang memeganginya."
+      },
+      "tuning": {
+        "body": "Nilai yang menyesuaikan perilaku tubuh dengan ukurannya.",
+        "bodyFields": {
+          "reaction": "Jeda antara apa yang terjadi pada tubuh dan jawaban sengaja pertamanya: satu langkah untuk menahan diri, lengan ke kepala, tangan ke luka, kepala berputar. Manusia membutuhkan 0,15 hingga 0,25 s; makin tinggi, makin terlambat karakter bereaksi."
+        },
+        "balance": "Nilai yang menyesuaikan keseimbangan dengan tubuh.",
+        "balanceFields": {
+          "hipSpeed": "Kecepatan maksimum panggul menekuk batang tubuh untuk menjaga berat tetap di atas kaki. Makin tinggi, makin cepat tubuh menahan diri.",
+          "legReach": "Seberapa jauh kaki penopang meluruskan pergelangannya, sebagai bagian dari panjang kaki. Mendekati 1, kaki hampir lurus; makin rendah, lutut tetap lebih menekuk.",
+          "hipSide": "Seberapa jauh pinggul memiringkan batang tubuh ke samping, sebagai bagian dari tekukan ke depan. Makin tinggi, makin batang tubuh berayun ke samping untuk pulih.",
+          "hipBack": "Seberapa jauh pinggul memiringkan batang tubuh ke belakang, sebagai bagian dari tekukan ke depan. Makin tinggi, makin batang tubuh condong ke belakang untuk pulih."
+        },
+        "teeter": "Nilai yang menyesuaikan goyah di tepi dengan tubuh.",
+        "teeterFields": {
+          "drop": "Seberapa dalam di bawah kaki tanah harus hilang agar dihitung sebagai tepi, dalam panjang kaki tubuh itu sendiri. Kurang dari itu adalah undakan yang diturunkan.",
+          "lean": "Seberapa jauh tubuh melemparkan beratnya ke belakang, menjauhi tepi, dalam panjang kaki.",
+          "reach": "Seberapa jauh berat boleh melewati kaki sebelum tubuh jatuh ke jurang, dalam panjang kaki. Makin tinggi, makin lama ia bertahan."
+        },
+        "overWall": "Nilai yang menyesuaikan tubuh untuk melewati tembok.",
+        "overWallFields": {
+          "bend": "Seberapa jauh batang tubuh membungkuk di atas puncak tembok. Makin tinggi, makin tubuh terkulai di atasnya.",
+          "low": "Puncak tembok terendah di atas kaki yang dilewati tubuh: lebih rendah dari itu akan terinjak atau tersandung. Dalam panjang kaki.",
+          "push": "Apa yang membawa tubuh sepanjang jatuhnya, sebagai bagian dari beratnya. Makin tinggi, makin jauh tubuh dilemparkan ke seberang.",
+          "reach": "Seberapa jauh di depan panggul, sepanjang jatuhnya, tembok ditemui, dalam panjang kaki.",
+          "spin": "Kecepatan maksimum tubuh diputar di sekitar puncak tembok.",
+          "time": "Waktu terlama tubuh mencoba melewati tembok."
+        },
+        "windmill": "Nilai yang menyesuaikan baling-baling lengan dengan tubuh.",
+        "windmillFields": {
+          "fast": "Kecepatan tercepat lengan yang berputar seperti baling-baling; manusia berputar 1 hingga 2,2 putaran per detik.",
+          "gain": "Kecepatan lengan untuk setiap rad/s tubuh berputar. Makin tinggi, makin liar lengan saat tubuh berputar.",
+          "phase": "Seberapa jauh satu lengan tertinggal di belakang lengan lainnya saat baling-baling. 0 membuat keduanya berputar bersama.",
+          "reach": "Seberapa jauh dari bahu tangan mengarahkan lingkarannya, dalam panjang lengan. Diputar cepat, lengan terbang hingga panjang penuhnya.",
+          "slow": "Kecepatan terlambat lengan saat baling-baling; manusia berputar 1 hingga 2,2 putaran per detik.",
+          "spread": "Seberapa jauh setiap lingkaran menjauh dari sisi tubuh."
+        },
+        "look": "Nilai yang menyesuaikan pandangan dengan tubuh.",
+        "lookFields": {
+          "behind": "Seberapa dekat lurus di belakang tubuh target mempertahankan sisi tempat kepala menoleh: kepala tidak berbalik arah saat target melintas di belakangnya.",
+          "most": "Seberapa jauh kepala boleh menoleh dari putaran animasinya.",
+          "neck": "Bagian putaran yang diambil leher, jika tubuh memilikinya; sisanya untuk kepala.",
+          "pitch": "Seberapa jauh kepala terangkat atau menunduk, sebagai bagian dari putaran terbesar. Makin tinggi, makin kepala mengikuti target ke atas atau ke bawah.",
+          "speed": "Kecepatan tercepat kepala menoleh; kepala manusia menoleh 5 hingga 8 rad/s."
+        },
+        "aim": "Nilai yang menyesuaikan bidikan dengan tubuh.",
+        "aimFields": {
+          "reach": "Seberapa jauh tangan dipegang dari tubuh saat membidik, dalam panjang lengan. Mendekati 1, lengan hampir lurus.",
+          "rise": "Waktu yang dibutuhkan lengan untuk mencapai kecepatan sapuannya, dan untuk melambat darinya: lengan yang membidik mempercepat lalu melambat dengan halus.",
+          "shouldered": "Seberapa jauh tangan dipegang dari tubuh saat tangan lain menopang apa yang dibidiknya, dalam panjang lengan.",
+          "speed": "Kecepatan tercepat lengan menyapu menuju bidikannya."
+        },
+        "grab": "Nilai yang menyesuaikan cengkeraman dengan tubuh.",
+        "grabFields": {
+          "apart": "Jarak antara dua tangan yang meraih satu titik yang sama, masing-masing ke setengahnya, dalam panjang lengan.",
+          "hang": "Kekuatan otot lengan yang mencengkeram pada tarikan penuh, sebagai kelipatan nilai acuan: inilah yang mengangkat tubuh. Makin tinggi, makin tubuh terangkat sendiri.",
+          "near": "Seberapa dekat ujung tangan harus datang untuk mencengkeram, dalam panjang lengan.",
+          "reach": "Seberapa jauh tangan menjangkau titiknya, dalam panjang lengan."
+        },
+        "shot": "Nilai yang menyesuaikan reaksi tubuh terhadap tembakan.",
+        "shotFields": {
+          "gutsBend": "Seberapa jauh batang tubuh membungkuk dua kali lipat setelah tembakan ke perut.",
+          "gutsTime": "Berapa lama batang tubuh tetap membungkuk dua kali lipat setelah tembakan ke perut.",
+          "holdWound": "Berapa lama lengan bereaksi terhadap tembakan (satu tangan di atas luka, kedua tangan terentang, berputar), dihitung sejak reaksi tubuh: lengan masuk dalam seperlima detik dan keluar selama tiga persepuluh terakhir.",
+          "kneelFold": "Berapa lama lutut membutuhkan waktu untuk menekuk.",
+          "kneelSit": "Seberapa jauh paha condong ke belakang dari tegak saat berlutut: 0 tetap lurus berlutut, makin besar makin tubuh duduk ke arah tumit.",
+          "kneelStoop": "Seberapa jauh batang tubuh membungkuk ke depan saat berlutut.",
+          "kneelTime": "Berapa lama tubuh tetap berlutut, saat jatuh berlutut penuh.",
+          "kneesAfter": "Berapa lama tubuh masih berdiri sebelum jatuh berlutut; lebih singkat jika keseimbangannya hilang.",
+          "lookWound": "Berapa lama kepala tetap menatap luka sebelum menoleh ke arah datangnya peluru.",
+          "snapAngle": "Seberapa jauh sendi yang terkena tersentak di puncak sentakan penuh; sekitar sepuluh derajat. Setiap sendi hingga panggul bergerak lebih sedikit, ke arah sebaliknya.",
+          "snapTime": "Kapan sentakan mencapai puncak setelah peluru; sentakan itu padam sekitar lima kali kemudian.",
+          "spinGain": "Bagian dari putaran peluru terhadap sumbu tubuh yang diberikan kepada seluruh tubuh melalui kaki yang menapak di tanah: setengahnya pada putaran penuh.",
+          "spinMost": "Kecepatan maksimum tubuh diputar dengan cara ini.",
+          "spinTime": "Waktu selama putaran diberikan.",
+          "turnBack": "Saat berdiri, dengan putarannya diberikan, kecepatan maksimum posisi berbalik ke arah hadap animasi, seperti orang yang berbalik di tempat."
+        },
+        "getUp": "Nilai yang menyesuaikan bangkit dengan tubuh.",
+        "getUpFields": {
+          "blend": "Waktu yang dibutuhkan pose yang digambar untuk menyatu dengan animasi saat tubuh bangkit.",
+          "wait": "Waktu istirahat di tanah sebelum bangkit, dipersingkat oleh pengaturan bangkit: nol pada 1."
+        },
+        "writhe": "Nilai yang menyesuaikan meronta di tanah dengan tubuh.",
+        "writheFields": {
+          "angle": "Seberapa jauh setiap sendi berayun di sekitar pose tempat tubuh tergeletak, saat meronta dimulai.",
+          "period": "Waktu yang dibutuhkan ayunan sendi paling lambat; sendi lain berayun hingga dua kali lebih cepat.",
+          "time": "Berapa lama gerakan lemah ini berlangsung pada pengaturan penuh, sambil memudar, sebelum tubuh rileks.",
+          "tone": "Kekuatan otot pada meronta penuh, sebagai bagian dari nilai acuan; kekuatan itu memudar bersama gerakannya."
+        },
+        "stagger": "Nilai yang menyesuaikan reaksi tubuh terhadap pukulan.",
+        "staggerFields": {
+          "speed": "Kecepatan yang akan diberikan pukulan kepada bagian yang terkena, saat bagian itu dan yang menggantung padanya sepenuhnya mengalah, dalam panjang kaki per detik. Makin rendah, makin mudah tubuh mengalah.",
+          "struck": "Bagian dari kecepatan itu yang harus diberikan pukulan tubuh yang bergerak kepada bagian yang terkena agar dihitung sebagai pukulan; di bawahnya, itu sentuhan, kaki yang diletakkan di atas peti. Makin rendah, makin ringan sentuhan yang dihitung.",
+          "time": "Waktu yang dibutuhkan bagian yang terkena untuk pulih, mengalah itu memudar."
+        },
+        "fall": "Nilai yang menyesuaikan jatuh dengan tubuh.",
+        "fallFields": {
+          "landStill": "Di luar kakinya (di atas tembok, pagar, kap mobil), seberapa lambat pusat massanya harus bergerak, tanpa menambah kecepatan, selama seperempat detik agar jatuh selesai, berapa pun tinggi tempat ia terbaring. Dalam panjang kaki per detik."
+        }
+      },
+      "measures": {
+        "height": "Tinggi tubuh saat diam, dari kapsul terendahnya hingga puncak kepala, dalam meter. Pengaturan halus yang diukur dalam tinggi menyesuaikan diri dengannya.",
+        "leg": "Panjang dari pinggul hingga telapak kaki, rata-rata dari kedua kaki, dalam meter. Pengaturan yang dinyatakan dalam kaki menyesuaikan diri dengannya; 0,53 dari tinggi jika tubuh tidak memiliki kaki.",
+        "arm": "Panjang dari bahu hingga ujung tangan, rata-rata dari kedua lengan, dalam meter. Pengaturan yang dinyatakan dalam lengan menyesuaikan diri dengannya; 0,44 dari tinggi jika tubuh tidak memiliki lengan."
+      },
+      "behaviours": {
+        "id": "Perilaku dari katalog. “perform” memulainya melalui pemicunya (berat refleks, tembakan, panggilan, pengaturan), dengan parameter yang diberikan atau bawaan; “show” memainkannya utuh: refleks yang dibutuhkannya, pemicunya, lalu apa yang dilakukannya pada tubuh. “attach” adalah sendi yang ditambahkan halaman ke dunia: tidak “perform” maupun “show” yang menerimanya.",
+        "state": "Apa yang dibaca oleh tes status ragdoll: “standing” (berdiri) selama ia berdiri di atas kakinya, tidak lemas, tidak jatuh, tidak kehilangan keseimbangan, dan tidak berlutut; selain itu, apa yang dilaporkan refleksnya. Perilaku “show” berakhir di status yang disebut barisnya."
       },
       "getUpClips": {
         "faceUp": "Animasi yang dimainkan untuk bangkit saat ia berbaring telentang, dari frame pertamanya.",
@@ -6628,6 +6911,9 @@
         "joint": "Warna kerucut sendi di tampilan.",
         "selected": "Warna bagian terpilih, kapsul atau kerucut.",
         "hovered": "Warna bagian di bawah penunjuk."
+      },
+      "budget": {
+        "ragdolls": "Berapa banyak ragdoll disimulasikan sekaligus: jika melebihi, yang paling jauh dari kamera dilepas (yang “Aktif” mengikuti animasi, yang “Lemas” tidur), begitu pula yang di luar jangkauan simulasi."
       }
     },
     "cameraPost": {

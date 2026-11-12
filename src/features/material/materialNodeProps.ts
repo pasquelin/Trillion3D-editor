@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import type { Need } from '@/features/details/fieldNeeds'
 import type { GraphNodeDoc } from '@/model/materialAsset'
 
@@ -71,7 +72,9 @@ export function nodePropWaitsOn(node: GraphNodeDoc, prop: string): Need | undefi
       return props.overridePeriod === false
         ? { turn: 'on', names: [propRow('overridePeriod')] }
         : undefined
+    // A vector noise's cells repeat, as a noise's lattice does, only when it tiles.
     case 'repeatSize':
+    case 'tileSize':
       return props.tiling === true ? undefined : { turn: 'on', names: [propRow('tiling')] }
     // `NoiseOptions.relativeToCamera`: « whether a wired `position` is relative to the camera ».
     case 'relativeToCamera':
@@ -107,3 +110,10 @@ const TRACKS: Record<string, { min: number; max: number; step: number }> = {
 
 /** The range of a number the engine bounds: what makes its row a slider. */
 export const nodePropTrack = (prop: string) => TRACKS[prop]
+
+/**
+ * The word choice `choice` of `prop` is named by, in Details' menu and under a node's title: as
+ * written where the bundle has none — a word the engine no longer lists.
+ */
+export const choiceWord = (t: TFunction, prop: string, choice: string): string =>
+  t(`material.choices.${prop}.${choice}`, { defaultValue: choice })

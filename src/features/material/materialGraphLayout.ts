@@ -43,6 +43,7 @@ const SUBTITLED = new Set([
   'staticSwitch',
   'componentMask',
   'noise',
+  'vectorNoise',
   'functionCall',
   'functionInput',
   'functionOutput',

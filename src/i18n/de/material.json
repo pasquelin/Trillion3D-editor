@@ -81,6 +81,7 @@
     },
     "choices": {
       "noiseFunction": {
+        "cellnoise": "Farbige Zellen",
         "simplex": "Simplex",
         "gradient": "Verlauf",
         "fastGradient": "Schneller Verlauf",
@@ -198,6 +199,7 @@
       "sceneTexture": "Szenentextur",
       "sceneTextureSize": "Szenentexturgröße",
       "noise": "Rauschen",
+      "vectorNoise": "Vektorrauschen",
       "add": "Addieren",
       "subtract": "Subtrahieren",
       "multiply": "Multiplikation",
@@ -266,6 +268,7 @@
       "sceneTexture": "Ein Bild der Szene (Farbe, Tiefe, Stencil): nur für die Nachbearbeitung",
       "sceneTextureSize": "Die Größe in Pixeln eines Bilds der Szene: nur für die Nachbearbeitung",
       "noise": "Ein Rauschen der Position, die Summe mehrerer, immer feinerer Stufen",
+      "vectorNoise": "Ein Rauschen aus der Position, das eine Farbe liefert: ein Zufallswert pro Zelle („Farbige Zellen“) oder der nächste Punkt und sein Abstand („Voronoï“).",
       "add": "A + B; ein nicht angeschlossener Eingang nimmt seine Konstante",
       "subtract": "A − B",
       "multiply": "A × B: eine Farbe tönen, eine Intensität skalieren",
@@ -417,6 +420,7 @@
       "levelScale": "Stufenskalierung",
       "tiling": "Kachelbar",
       "repeatSize": "Kachelgröße",
+      "tileSize": "Mustergröße",
       "r": "R",
       "g": "G",
       "b": "U",
@@ -480,8 +484,9 @@
       "outputMin": "Der niedrige Wert des Ergebnisses",
       "outputMax": "Der hohe Wert des Ergebnisses",
       "levelScale": "Um wie viel feiner jede Ebene als die vorherige ist",
-      "tiling": "Lässt das Rauschen in Abständen der Wiederholungsgröße wiederkehren",
+      "tiling": "Lässt das Rauschen sich wiederholen: Sein Muster kehrt nach der Wiederholungsgröße (oder der Kachelgröße eines Vektorrauschens) unverändert zurück, für eine Textur, die nahtlos kachelt.",
       "repeatSize": "Die Anzahl der Zellen, nach denen sich das Rauschen wiederholt",
+      "tileSize": "Die Anzahl der Zellen, nach der sich das Rauschen wiederholt, wenn es sich kacheln lässt",
       "r": "Behält die erste Komponente",
       "g": "Behält die zweite Komponente",
       "b": "Behält die dritte Komponente",
@@ -498,7 +503,8 @@
       "type": "Die Werteart des Eingangs: eine Zahl, ein Vektor mit zwei, drei oder vier Komponenten oder eine Textur; ein breiterer Wert wird gekürzt, eine Zahl wiederholt",
       "usePreviewValueAsDefault": "Wenn ein Aufruf nichts mit diesem Eingang verbindet, liest er seinen Vorschauwert; abgewählt wird ein solcher Aufruf abgelehnt",
       "called": "Von der Engine gesetzt, wenn sie einen Aufruf entfaltet: Der Eingang liest dann, was der Aufruf mit ihm verbindet, nicht seine Vorschau",
-      "collection": "Die Parametersammlung, aus der dieser Knoten den benannten Wert liest: Ihn dort zu ändern ändert jedes Material, das ihn liest"
+      "collection": "Die Parametersammlung, aus der dieser Knoten den benannten Wert liest: Ihn dort zu ändern ändert jedes Material, das ihn liest",
+      "vectorNoiseFunction": "Was das Vektorrauschen liefert: „Farbige Zellen“ gibt jeder Zelle des Gitters eine zufällige Farbe; „Voronoï“ den nächsten der in den Zellen verteilten Punkte und dessen Abstand."
     },
     "outputInactive": "Ohne Wirkung in diesem Mischmodus — {{hint}}",
     "functionDescription": "Ein Graph, den andere Materialien aufrufen: Seine Funktionseingabe-Knoten sind die Pins, die ein Aufruf speist, seine Funktionsausgabe-Knoten die, die er liefert.",

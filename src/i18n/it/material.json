@@ -81,6 +81,7 @@
     },
     "choices": {
       "noiseFunction": {
+        "cellnoise": "Celle colorate",
         "simplex": "Simplex",
         "gradient": "Gradiente",
         "fastGradient": "Gradiente rapido",
@@ -198,6 +199,7 @@
       "sceneTexture": "Texture della scena",
       "sceneTextureSize": "Dimensione della texture della scena",
       "noise": "Rumore",
+      "vectorNoise": "Rumore vettoriale",
       "add": "Addizione",
       "subtract": "Sottrazione",
       "multiply": "Moltiplicazione",
@@ -266,6 +268,7 @@
       "sceneTexture": "Un’immagine della scena (colore, profondità, stencil): solo post-elaborazione",
       "sceneTextureSize": "La dimensione in pixel di un’immagine della scena: solo post-elaborazione",
       "noise": "Un rumore della posizione, somma di più livelli sempre più fini",
+      "vectorNoise": "Un rumore della posizione che dà un colore: un caso per cella («Celle colorate») oppure il punto più vicino e la sua distanza («Voronoï»)",
       "add": "A + B; un ingresso non collegato prende la sua costante",
       "subtract": "A − B",
       "multiply": "A × B: per tingere un colore, regolare un’intensità",
@@ -417,6 +420,7 @@
       "levelScale": "Passo dei livelli",
       "tiling": "Ripetibile",
       "repeatSize": "Dimensione di ripetizione",
+      "tileSize": "Dimensione del motivo",
       "r": "R",
       "g": "V",
       "b": "B",
@@ -480,8 +484,9 @@
       "outputMin": "Il valore minimo del risultato",
       "outputMax": "Il valore massimo del risultato",
       "levelScale": "Di quanto ogni livello è più fine del precedente",
-      "tiling": "Fa ripetere il rumore ogni dimensione di ripetizione",
+      "tiling": "Fa ripetere il rumore: il suo motivo torna identico dopo la dimensione di ripetizione (o la dimensione del riquadro di un rumore vettoriale), per una texture che si raccorda senza giunture.",
       "repeatSize": "Il numero di celle dopo il quale il rumore si ripete",
+      "tileSize": "Il numero di celle dopo il quale il rumore si ripete, quando la ripetizione è attiva",
       "r": "Mantiene la prima componente",
       "g": "Mantiene la seconda componente",
       "b": "Mantiene la terza componente",
@@ -498,7 +503,8 @@
       "type": "Il tipo di valore dell’ingresso: un numero, un vettore di due, tre o quattro componenti, o una texture; un valore più ampio viene tagliato, un numero ripetuto",
       "usePreviewValueAsDefault": "Quando una chiamata non collega nulla a questo ingresso, legge il suo valore di anteprima; deselezionato, tale chiamata viene rifiutata",
       "called": "Impostato dal motore quando espande una chiamata: l’ingresso legge allora ciò che la chiamata gli collega, non la sua anteprima",
-      "collection": "La collezione di parametri da cui questo nodo legge il valore con nome: cambiarlo lì cambia tutti i materiali che lo leggono"
+      "collection": "La collezione di parametri da cui questo nodo legge il valore con nome: cambiarlo lì cambia tutti i materiali che lo leggono",
+      "vectorNoiseFunction": "Ciò che restituisce il rumore vettoriale: «Celle colorate» assegna a ogni cella della griglia un colore casuale; «Voronoï», il punto più vicino tra quelli sparsi nelle celle, e la sua distanza."
     },
     "outputInactive": "Senza effetto in questa modalità fusione — {{hint}}",
     "functionDescription": "Un grafo che altri materiali chiamano: i suoi nodi Input di funzione sono i pin che una chiamata alimenta, i suoi nodi Output di funzione quelli che restituisce.",

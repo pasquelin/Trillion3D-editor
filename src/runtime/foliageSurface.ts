@@ -14,6 +14,7 @@ import {
 import { noteModelBox } from '@/model/foliageBounds'
 import { isLoadedModel } from './actors'
 import type { AssetSource } from './build'
+import { modelLoaded } from './liveModelImages'
 
 /**
  * The level's foliage as engine objects: each instance a placement of its type's compiled model
@@ -188,6 +189,8 @@ export function createFoliageSurface(root: Object3D, host: FoliageHost) {
         cell.models.push(...made)
         const [first] = made
         if (first && isLoadedModel(first)) {
+          // One copy a cell is enough for its record to show a picture painted live.
+          modelLoaded(entry.type.mesh, first)
           const { min, max } = first.bounds
           noteModelBox(entry.type.mesh, {
             min: { x: min.x, y: min.y, z: min.z },

@@ -81,6 +81,7 @@
     },
     "choices": {
       "noiseFunction": {
+        "cellnoise": "Renkli hücreler",
         "simplex": "Simplex",
         "gradient": "Gradyan",
         "fastGradient": "Hızlı gradyan",
@@ -198,6 +199,7 @@
       "sceneTexture": "Sahne dokusu",
       "sceneTextureSize": "Sahne doku boyutu",
       "noise": "Gürültü",
+      "vectorNoise": "Vektör Gürültüsü",
       "add": "Toplama",
       "subtract": "Çıkarma",
       "multiply": "Çarpma",
@@ -266,6 +268,7 @@
       "sceneTexture": "Sahnenin bir görüntüsü (renk, derinlik, stencil): yalnızca son işleme",
       "sceneTextureSize": "Sahne görüntüsünün piksel cinsinden boyutu: yalnızca son işleme",
       "noise": "Konumun bir gürültüsü; giderek incelen birkaç düzeyin toplamı",
+      "vectorNoise": "Konumun bir gürültüsü, bir renk verir: her hücre için bir rastgele değer (“Renkli hücreler”) ya da en yakın nokta ve uzaklığı (“Voronoï”)",
       "add": "A + B; bağlanmamış bir girdi kendi sabitini alır",
       "subtract": "A − B",
       "multiply": "A × B: bir rengi tonlamak, bir şiddeti ayarlamak",
@@ -417,6 +420,7 @@
       "levelScale": "Düzey adımı",
       "tiling": "Tekrarlanabilir",
       "repeatSize": "Tekrar boyutu",
+      "tileSize": "Desen boyutu",
       "r": "R",
       "g": "Y",
       "b": "Alt",
@@ -480,8 +484,9 @@
       "outputMin": "Sonucun alt değeri",
       "outputMax": "Sonucun üst değeri",
       "levelScale": "Her düzeyin bir öncekinden ne kadar ince olduğu",
-      "tiling": "Gürültünün her tekrar boyutunda tekrarlanmasını sağlar",
+      "tiling": "Gürültünün her tekrar boyutunda tekrarlanmasını sağlar: deseni tekrar boyutundan (ya da vektör gürültüsünün karo boyutundan) sonra aynen geri döner; dikişsiz döşenen bir doku için.",
       "repeatSize": "Gürültünün tekrarlandığı hücre sayısı",
+      "tileSize": "Döşeme açıkken, gürültünün tekrarlandığı hücre sayısı",
       "r": "İlk bileşeni tutar",
       "g": "İkinci bileşeni tutar",
       "b": "Üçüncü bileşeni tutar",
@@ -498,7 +503,8 @@
       "type": "Girişin değer türü: bir sayı, iki, üç ya da dört bileşenli bir vektör veya bir doku; daha geniş bir değer kesilir, bir sayı tekrarlanır",
       "usePreviewValueAsDefault": "Bir çağrı bu girişe hiçbir şey bağlamadığında giriş önizleme değerini okur; işaretsizken böyle bir çağrı reddedilir",
       "called": "Motor bir çağrıyı açtığında ayarlanır: giriş o zaman çağrının ona bağladığını okur, önizlemesini değil",
-      "collection": "Bu düğümün adlandırılmış değeri okuduğu parametre koleksiyonu: onu orada değiştirmek, onu okuyan her materyali değiştirir"
+      "collection": "Bu düğümün adlandırılmış değeri okuduğu parametre koleksiyonu: onu orada değiştirmek, onu okuyan her materyali değiştirir",
+      "vectorNoiseFunction": "Vektör gürültüsünün ürettiği: “Renkli hücreler” kafesin her hücresine rastgele bir renk verir; “Voronoï”, hücrelere serpiştirilmiş noktalardan en yakın olanı ve onun uzaklığını verir."
     },
     "outputInactive": "Bu karışım modunda etkisi yok — {{hint}}",
     "functionDescription": "Diğer materyallerin çağırdığı bir grafik: Fonksiyon Girişi düğümleri, bir çağrının beslediği uçlardır; Fonksiyon Çıkışı düğümleri ise verdiği uçlardır.",

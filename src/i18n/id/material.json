@@ -81,6 +81,7 @@
     },
     "choices": {
       "noiseFunction": {
+        "cellnoise": "Sel berwarna",
         "simplex": "Simplex",
         "gradient": "Gradien",
         "fastGradient": "Gradien cepat",
@@ -198,6 +199,7 @@
       "sceneTexture": "Tekstur Adegan",
       "sceneTextureSize": "Ukuran Tekstur Adegan",
       "noise": "Kebisingan",
+      "vectorNoise": "Kebisingan vektor",
       "add": "Tambah",
       "subtract": "Pengurangan",
       "multiply": "Perkalian",
@@ -266,6 +268,7 @@
       "sceneTexture": "Gambar adegan (warna, kedalaman, stensil): khusus pascaproses",
       "sceneTextureSize": "Ukuran dalam piksel dari sebuah gambar adegan: khusus pascaproses",
       "noise": "Kebisingan posisi, jumlah beberapa tingkat yang makin halus",
+      "vectorNoise": "Kebisingan dari posisi yang memberi warna: acak per sel (“Sel berwarna”) atau titik terdekat dan jaraknya (“Voronoï”)",
       "add": "A + B; input yang tidak dihubungkan memakai konstantanya",
       "subtract": "A − B",
       "multiply": "A × B: mewarnai sebuah warna, mengatur intensitas",
@@ -417,6 +420,7 @@
       "levelScale": "Skala tingkat",
       "tiling": "Pengubinan",
       "repeatSize": "Ukuran pengubinan",
+      "tileSize": "Ukuran pola",
       "r": "R",
       "g": "H",
       "b": "B",
@@ -480,8 +484,9 @@
       "outputMin": "Nilai rendah hasil",
       "outputMax": "Nilai tinggi hasil",
       "levelScale": "Seberapa halus setiap tingkat dibanding tingkat sebelumnya",
-      "tiling": "Membuat derau berulang setiap ukuran pengulangan",
+      "tiling": "Membuat derau berulang: polanya kembali sama setelah ukuran pengulangan (atau ukuran ubin derau vektor), untuk tekstur yang tersambung tanpa sambungan.",
       "repeatSize": "Jumlah sel setelah itu derau berulang",
+      "tileSize": "Jumlah sel setelah mana kebisingan berulang, jika pengulangan aktif",
       "r": "Mempertahankan komponen pertama",
       "g": "Mempertahankan komponen kedua",
       "b": "Mempertahankan komponen ketiga",
@@ -498,7 +503,8 @@
       "type": "Jenis nilai masukan: angka, vektor dua, tiga, atau empat komponen, atau tekstur; nilai yang lebih lebar dipotong, angka diulang",
       "usePreviewValueAsDefault": "Jika sebuah panggilan tidak menghubungkan apa pun ke masukan ini, masukan membaca nilai pratinjaunya; jika tidak dicentang, panggilan seperti itu ditolak",
       "called": "Diatur oleh mesin saat membuka sebuah panggilan: masukan lalu membaca apa yang dihubungkan panggilan, bukan pratinjaunya",
-      "collection": "Koleksi parameter tempat simpul ini membaca nilai bernama: mengubahnya di sana mengubah setiap material yang membacanya"
+      "collection": "Koleksi parameter tempat simpul ini membaca nilai bernama: mengubahnya di sana mengubah setiap material yang membacanya",
+      "vectorNoiseFunction": "Yang dihasilkan derau vektor: “Sel berwarna” memberi setiap sel kisi warna acak; “Voronoï”, titik terdekat dari titik-titik yang tersebar di dalam sel, dan jaraknya."
     },
     "outputInactive": "Tidak berpengaruh dalam mode campur ini — {{hint}}",
     "functionDescription": "Graf yang dipanggil material lain: simpul Input fungsi-nya adalah pin yang diisi oleh pemanggilan, simpul Output fungsi-nya adalah pin yang dikembalikannya.",

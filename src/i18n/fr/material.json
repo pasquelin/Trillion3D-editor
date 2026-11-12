@@ -81,6 +81,7 @@
     },
     "choices": {
       "noiseFunction": {
+        "cellnoise": "Cellules colorées",
         "simplex": "Simplex",
         "gradient": "Dégradé",
         "fastGradient": "Dégradé rapide",
@@ -198,6 +199,7 @@
       "sceneTexture": "Texture de scène",
       "sceneTextureSize": "Taille de texture de scène",
       "noise": "Bruit",
+      "vectorNoise": "Bruit vectoriel",
       "add": "Addition",
       "subtract": "Soustraction",
       "multiply": "Multiplication",
@@ -266,6 +268,7 @@
       "sceneTexture": "Une image de la scène (couleur, profondeur, stencil) : post-process seulement",
       "sceneTextureSize": "La taille en pixels d’une image de la scène : post-process seulement",
       "noise": "Un bruit de la position, somme de plusieurs niveaux de plus en plus fins",
+      "vectorNoise": "Un bruit de la position qui donne une couleur : un hasard par cellule (« Cellules colorées ») ou le point le plus proche et sa distance (« Voronoï »)",
       "add": "A + B ; une entrée non branchée prend sa constante",
       "subtract": "A − B",
       "multiply": "A × B : teinter une couleur, régler une intensité",
@@ -417,6 +420,7 @@
       "levelScale": "Pas des niveaux",
       "tiling": "Répétable",
       "repeatSize": "Taille de répétition",
+      "tileSize": "Taille du motif",
       "r": "R",
       "g": "V",
       "b": "B",
@@ -480,8 +484,9 @@
       "outputMin": "La valeur basse du résultat",
       "outputMax": "La valeur haute du résultat",
       "levelScale": "De combien chaque niveau est plus fin que le précédent",
-      "tiling": "Fait se répéter le bruit toutes les tailles de répétition",
+      "tiling": "Fait se répéter le bruit : son motif revient à l’identique après la taille de répétition (ou la taille du motif d’un bruit vectoriel), pour une texture qui se raccorde sans couture.",
       "repeatSize": "Le nombre de cellules après lequel le bruit se répète",
+      "tileSize": "Le nombre de cellules après lequel le bruit se répète, quand il est répétable",
       "r": "Garde la première composante",
       "g": "Garde la deuxième composante",
       "b": "Garde la troisième composante",
@@ -498,7 +503,8 @@
       "type": "Le genre de valeur de l’entrée : un nombre, un vecteur de deux, trois ou quatre composantes, ou une texture ; une valeur plus large est coupée, un nombre répété",
       "usePreviewValueAsDefault": "Quand un appel ne relie rien à cette entrée, elle lit sa valeur d’aperçu ; décoché, un tel appel est refusé",
       "called": "Posé par le moteur quand il déplie un appel : l’entrée lit alors ce que l’appel lui relie, et non son aperçu",
-      "collection": "La collection de paramètres où ce nœud lit la valeur nommée : la changer là change toutes les matières qui la lisent"
+      "collection": "La collection de paramètres où ce nœud lit la valeur nommée : la changer là change toutes les matières qui la lisent",
+      "vectorNoiseFunction": "Ce que le bruit vectoriel rend : « Cellules colorées » donne à chaque cellule du réseau une couleur au hasard ; « Voronoï », le point le plus proche parmi ceux semés dans les cellules, et sa distance."
     },
     "outputInactive": "Sans effet dans ce mode de fusion — {{hint}}",
     "functionDescription": "Un graphe que d’autres matières appellent : ses nœuds Entrée de fonction sont les broches qu’un appel alimente, ses nœuds Sortie de fonction celles qu’il donne.",

@@ -11,7 +11,7 @@
  *   (`world.controls` of kind `character`: its body and moves, its head, its spring arm), from the
  *   engine's own defaults (`HUMAN_BODY`, `HEAD_DEFAULTS`, `ARM_DEFAULTS`); and a vehicle's
  *   (`vehicle.car`, `motorcycle`, `tracked`), with `vehicleKinds`: each kind's own machine
- *   (`VEHICLE_SPECS`) and the options it never reads (`IGNORED`).
+ *   (`VEHICLE_SPECS`) and the options it never reads (`VEHICLE_UNREAD_OPTIONS`).
  *
  *   pnpm engine:schema
  */
@@ -59,15 +59,13 @@ export { HUMAN_BODY } from '${ENGINE}/packages/sdk-core/src/collision/characterS
 export { HEAD_DEFAULTS } from '${ENGINE}/packages/sdk-browser/src/camera/controls/look.ts'
 export { ARM_DEFAULTS } from '${ENGINE}/packages/sdk-browser/src/camera/controls/characterArm.ts'
 export { STREAMING_SOURCE_RULES, STREAMING_SHAPE_RULES } from '${ENGINE}/packages/sdk-core/src/contracts/streamingSourceOptions.ts'
-export { VEHICLE_SPECS } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicleSpec.ts'
-export { IGNORED } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicle.ts'
+export { VEHICLE_SPECS, VEHICLE_UNREAD_OPTIONS } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicleSpec.ts'
 `
 
 /** Tables the engine keeps module-private: exported for this build only, so their fields can be
  *  listed without asking the engine to publish them (an engine gap, `docs/fr/ecarts-moteur.md`). */
 const PRIVATE_TABLES: Record<string, string> = {
   'scene/core/atmosphere.ts': 'ATMOSPHERE_DEFAULTS',
-  'physics/vehicle/vehicle.ts': 'IGNORED',
 }
 const PRIVATE_FILTER = new RegExp(
   `sdk-core/src/(${Object.keys(PRIVATE_TABLES)
@@ -390,12 +388,15 @@ function vehicleSchema(
   })
 }
 
-/** Each kind's machine (`VEHICLE_SPECS`) and the options it never reads, with why (`IGNORED`). */
-function vehicleKinds(specs: VehicleKinds, ignored: VehicleKinds) {
+/**
+ * Each kind's machine (`VEHICLE_SPECS`) and the options it never reads, with why
+ * (`VEHICLE_UNREAD_OPTIONS`).
+ */
+function vehicleKinds(specs: VehicleKinds, unread: VehicleKinds) {
   return Object.fromEntries(
     Object.entries(specs).map(([kind, spec]) => [
       kind,
-      { defaults: spec, ignored: ignored[kind] ?? {} },
+      { defaults: spec, ignored: unread[kind] ?? {} },
     ]),
   )
 }
@@ -542,7 +543,7 @@ async function main() {
         declaredFields(types, path(FILES.streamingSource), 'StreamingSourceShape', true),
       ),
     },
-    vehicleKinds: vehicleKinds(tables.VEHICLE_SPECS, tables.IGNORED),
+    vehicleKinds: vehicleKinds(tables.VEHICLE_SPECS, tables.VEHICLE_UNREAD_OPTIONS),
   }
   await mkdir(resolve(OUT, '..'), { recursive: true })
   const words = JSON.stringify(descriptionsIn(schema))

@@ -18,6 +18,16 @@ import { i18n } from '@/i18n/i18n'
 import { fakeCanvasHost } from './canvasHost-fixtures'
 import { holdCanvasHost } from './canvasHosts'
 import { startLivePictures } from './livePublisher'
+import { modelImagePath } from '@/model/modelImage'
+import { endModelImage, showModelImage } from '@/runtime/liveModelImages'
+
+vi.mock('@/features/compile/sourceModels', () => ({
+  modelsCompiledFrom: vi.fn(async () => ['Models/Crate/manifest.json']),
+}))
+vi.mock('@/runtime/liveModelImages', () => ({
+  showModelImage: vi.fn(async () => undefined),
+  endModelImage: vi.fn(async () => undefined),
+}))
 
 const WALL = 'Textures/Wall.png'
 
@@ -200,5 +210,95 @@ describe('a graded picture on a page without WebGL 2', () => {
     await vi.advanceTimersByTimeAsync(300)
 
     expect(told().length - before).toBe(2)
+  })
+})
+
+describe("a model's image painted", () => {
+  const CRATE = modelImagePath('Models/Crate.glb', 2, 'image/png')
+  let releaseCrate = (): void => undefined
+
+  beforeEach(() => {
+    vi.mocked(showModelImage).mockClear()
+    vi.mocked(endModelImage).mockClear()
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async () => ({ width: 1, height: 1, close: vi.fn() })),
+    )
+    holdCanvas(CRATE, DEFAULT_CANVAS, [])
+    const entry = canvasEntryOf(CRATE)
+    if (!entry) throw new Error('not held')
+    releaseCrate = holdCanvasHost(
+      entry.generation,
+      fakeCanvasHost([], { flatten: async () => new Uint8Array([(drawn += 1)]) }),
+    )
+    markCanvasReady(entry.generation)
+  })
+
+  afterEach(() => {
+    releaseCrate()
+    forgetCanvas(CRATE)
+    vi.unstubAllGlobals()
+  })
+
+  // Its file shows only once compiled: kept as painted once saved, until its tab closes.
+  it('shows in the models compiled from its file until its tab closes, saved or not', async () => {
+    runCanvasCommand(CRATE, setLayerOpacity('layer-1', 0.5))
+    await vi.advanceTimersByTimeAsync(300)
+
+    expect(showModelImage).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(showModelImage).mock.calls[0]?.slice(0, 3)).toEqual([
+      CRATE,
+      ['Models/Crate/manifest.json'],
+      2,
+    ])
+    expect(createImageBitmap).toHaveBeenCalledWith(expect.any(Blob), {
+      premultiplyAlpha: 'none',
+      colorSpaceConversion: 'none',
+      imageOrientation: 'none',
+    })
+    expect(livePictureUrl(CRATE)).toBeUndefined()
+
+    const entry = canvasEntryOf(CRATE)
+    markCanvasSaved(CRATE, entry ? markOf(entry.history) : null)
+    expect(endModelImage).not.toHaveBeenCalled()
+
+    // Undone past its save: shown as its tab draws it again.
+    canvasSteps.undo(CRATE)
+    await vi.advanceTimersByTimeAsync(300)
+    expect(showModelImage).toHaveBeenCalledTimes(2)
+
+    forgetCanvas(CRATE)
+    expect(endModelImage).toHaveBeenCalledWith(CRATE)
+  })
+
+  it('shows a stroke saved at once, before its show came', async () => {
+    runCanvasCommand(CRATE, setLayerOpacity('layer-1', 0.5))
+    const entry = canvasEntryOf(CRATE)
+    markCanvasSaved(CRATE, entry ? markOf(entry.history) : null)
+    await vi.advanceTimersByTimeAsync(300)
+
+    expect(showModelImage).toHaveBeenCalledTimes(1)
+    expect(endModelImage).not.toHaveBeenCalled()
+  })
+
+  it('shows nothing of an image read reduced, which is saved beside the model', async () => {
+    releaseCrate()
+    forgetCanvas(CRATE)
+    holdCanvas(CRATE, DEFAULT_CANVAS, [], { unsaved: true })
+    const entry = canvasEntryOf(CRATE)
+    if (!entry) throw new Error('not held')
+    releaseCrate = holdCanvasHost(entry.generation, fakeCanvasHost([]))
+    markCanvasReady(entry.generation)
+    runCanvasCommand(CRATE, setLayerOpacity('layer-1', 0.5))
+    await vi.advanceTimersByTimeAsync(300)
+
+    expect(showModelImage).not.toHaveBeenCalled()
+  })
+
+  it('shows nothing while opened and not painted', async () => {
+    await vi.advanceTimersByTimeAsync(300)
+    expect(showModelImage).not.toHaveBeenCalled()
+    forgetCanvas(CRATE)
+    expect(endModelImage).not.toHaveBeenCalled()
   })
 })

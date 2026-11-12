@@ -340,7 +340,7 @@ const MATERIAL_READ_ACTIONS: ActionDef[] = [
     name: 'material.nodes',
     title: 'actions.material.nodes',
     description:
-      "The node kinds a material graph can hold, from the engine's own table: for each, its category, input wires (required ones must be wired), properties with their defaults (const* are the values of unwired inputs), outputs (by rank: '' is the whole value, rgb/r/g/b/a channels) and what it computes. Also the outputs each domain reads, and the property words (noise functions, shading model numbers).",
+      "The node kinds a material graph can hold, from the engine's own table: for each, its category, input wires (required ones must be wired), properties with their defaults (const* are the values of unwired inputs), outputs (by rank: '' is the whole value, rgb/r/g/b/a channels) and what it computes. Also the outputs each domain reads, and the property words (noise functions — a vectorNoise node takes its own, vectorNoiseFunctions —, shading model numbers).",
     input: z.object({
       domain: MaterialDomain.optional().describe('Only the kinds a graph of this domain can hold'),
     }),
@@ -357,6 +357,7 @@ const MATERIAL_READ_ACTIONS: ActionDef[] = [
         outputs: domain ? table.domains[domain] : table.domains,
         shadingModels: table.shadingModels,
         noiseFunctions: table.noiseFunctions,
+        vectorNoiseFunctions: table.vectorNoiseFunctions,
       }
     },
   }),

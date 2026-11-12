@@ -5221,7 +5221,15 @@
             "normalHalfCone": "Oscilación 1 (rad)",
             "planeHalfCone": "Oscilación 2 (rad)",
             "twistMin": "Torsión mín. (rad)",
-            "twistMax": "Torsión máx. (rad)"
+            "twistMax": "Torsión máx. (rad)",
+            "normalCentre": "Centro del cono 2 (rad)",
+            "planeCentre": "Centro del cono 1 (rad)",
+            "soft": "Límite suave",
+            "softFields": {
+              "damping": "Amortiguación",
+              "frequency": "Frecuencia (Hz)",
+              "margin": "Margen (rad)"
+            }
           }
         },
         "ragdoll": {
@@ -5236,16 +5244,148 @@
         "recover": {
           "seconds": "Duración de la incorporación (s)"
         },
-        "budget": {
-          "ragdolls": "Ragdolls simultáneos"
-        },
         "reflexes": {
           "balance": "Equilibrio",
           "brace": "Manos al frente",
           "protectHead": "Proteger la cabeza",
           "writhe": "Retorcerse en el suelo",
           "getUp": "Levantarse",
-          "stagger": "Recibir golpes"
+          "stagger": "Recibir golpes",
+          "overWall": "Pasar por encima de un muro",
+          "teeter": "Tambalearse al borde",
+          "windmill": "Molinete de brazos"
+        },
+        "damping": {
+          "linear": "Freno lineal",
+          "angular": "Freno de rotación",
+          "tumble": "Freno de volteretas",
+          "tumbleAbove": "Umbral de volteretas (rad/s)"
+        },
+        "shot": {
+          "arms": "Brazos alcanzados",
+          "guts": "Golpe en el vientre",
+          "knees": "Caída de rodillas",
+          "look": "Cabeza hacia la herida",
+          "snap": "Sobresalto al impacto",
+          "spin": "Giro sobre sí mismo"
+        },
+        "grab": {
+          "hands": "Manos",
+          "strength": "Fuerza de agarre (N)",
+          "pull": "Tracción"
+        },
+        "weapon": {
+          "muzzle": "Boca (m)",
+          "direction": "Dirección del disparo",
+          "support": "Mano de apoyo (m)"
+        },
+        "tuning": {
+          "body": "Cuerpo",
+          "bodyFields": {
+            "reaction": "Tiempo de reacción (s)"
+          },
+          "balance": "Equilibrio",
+          "balanceFields": {
+            "hipSpeed": "Velocidad de las caderas (rad/s)",
+            "legReach": "Extensión de la pierna",
+            "hipSide": "Flexión lateral",
+            "hipBack": "Flexión hacia atrás"
+          },
+          "teeter": "Tambalearse",
+          "teeterFields": {
+            "drop": "Profundidad del vacío (piernas)",
+            "lean": "Peso echado atrás (piernas)",
+            "reach": "Voladizo permitido (piernas)"
+          },
+          "overWall": "Sobre un muro",
+          "overWallFields": {
+            "bend": "Flexión del tronco (rad)",
+            "low": "Altura mínima (piernas)",
+            "push": "Arrastre",
+            "reach": "Alcance del muro (piernas)",
+            "spin": "Giro máximo (rad/s)",
+            "time": "Duración máxima (s)"
+          },
+          "windmill": "Molinete",
+          "windmillFields": {
+            "fast": "Velocidad máxima (rad/s)",
+            "gain": "Ganancia",
+            "phase": "Desfase entre brazos (rad)",
+            "reach": "Alcance de las manos (brazos)",
+            "slow": "Velocidad mínima (rad/s)",
+            "spread": "Separación de los círculos (rad)"
+          },
+          "look": "Mirada",
+          "lookFields": {
+            "behind": "Lado mantenido atrás (rad)",
+            "most": "Giro máximo (rad)",
+            "neck": "Parte del cuello",
+            "pitch": "Inclinación de la cabeza",
+            "speed": "Velocidad (rad/s)"
+          },
+          "aim": "Apuntado",
+          "aimFields": {
+            "reach": "Alcance del brazo (brazos)",
+            "rise": "Tiempo de aceleración (s)",
+            "shouldered": "Alcance con apoyo (brazos)",
+            "speed": "Velocidad (rad/s)"
+          },
+          "grab": "Agarre",
+          "grabFields": {
+            "apart": "Separación de las manos (brazos)",
+            "hang": "Fuerza de suspensión",
+            "near": "Distancia de agarre (brazos)",
+            "reach": "Alcance (brazos)"
+          },
+          "shot": "Disparo",
+          "shotFields": {
+            "gutsBend": "Flexión del vientre (rad)",
+            "gutsTime": "Duración doblado (s)",
+            "holdWound": "Duración de los brazos (s)",
+            "kneelFold": "Plegado de las rodillas (s)",
+            "kneelSit": "Muslos hacia atrás (rad)",
+            "kneelStoop": "Espalda inclinada (rad)",
+            "kneelTime": "Duración de rodillas (s)",
+            "kneesAfter": "Retraso antes de las rodillas (s)",
+            "lookWound": "Mirada a la herida (s)",
+            "snapAngle": "Ángulo del sobresalto (rad)",
+            "snapTime": "Momento del sobresalto (s)",
+            "spinGain": "Ganancia de rotación",
+            "spinMost": "Giro máximo (rad/s)",
+            "spinTime": "Duración de la rotación (s)",
+            "turnBack": "Vuelta de rumbo (rad/s)"
+          },
+          "getUp": "Levantarse",
+          "getUpFields": {
+            "blend": "Mezcla de la incorporación (s)",
+            "wait": "Espera en el suelo (s)"
+          },
+          "writhe": "Retorcerse en el suelo",
+          "writheFields": {
+            "angle": "Amplitud (rad)",
+            "period": "Periodo (s)",
+            "time": "Duración (s)",
+            "tone": "Tono"
+          },
+          "stagger": "Recibir golpes",
+          "staggerFields": {
+            "speed": "Velocidad a efecto pleno (piernas/s)",
+            "struck": "Umbral de golpe",
+            "time": "Duración (s)"
+          },
+          "fall": "Caída",
+          "fallFields": {
+            "landStill": "Quietud al aterrizar (piernas/s)"
+          }
+        },
+        "measures": {
+          "height": "Altura (m)",
+          "leg": "Pierna (m)",
+          "arm": "Brazo (m)"
+        },
+        "behaviours": {
+          "id": "Comportamiento",
+          "state": "Estado"
         },
         "getUpClips": {
           "faceUp": "Levantarse boca arriba",
@@ -5262,6 +5402,9 @@
           "joint": "Articulaciones",
           "selected": "Parte elegida",
           "hovered": "Parte bajo el puntero"
+        },
+        "budget": {
+          "ragdolls": "Ragdolls simultáneos"
         }
       },
       "cameraPost": {
@@ -6587,7 +6730,15 @@
           "normalHalfCone": "Cuánto puede inclinarse el eje de torsión hacia el eje del plano, en radianes: la mitad de la apertura del cono en ese sentido.",
           "planeHalfCone": "Cuánto puede inclinarse el eje de torsión en el otro sentido, perpendicular a ambos ejes, en radianes.",
           "twistMin": "La menor torsión permitida alrededor del eje de torsión, en radianes.",
-          "twistMax": "La mayor torsión permitida alrededor del eje de torsión, en radianes; nunca por debajo del mínimo."
+          "twistMax": "La mayor torsión permitida alrededor del eje de torsión, en radianes; nunca por debajo del mínimo.",
+          "normalCentre": "El punto medio del cono de oscilación girado alrededor del otro eje, en radianes, aplicado antes del centro del plano. Desplaza el cono cuando la articulación no se dobla alrededor de su postura de reposo.",
+          "planeCentre": "El punto medio del cono de oscilación girado alrededor del eje del plano, en radianes. Una rodilla que se dobla 140° hacia un lado es un cono de 70° cuyo punto medio está a 70° dentro de la flexión.",
+          "soft": "Un resorte cerca de los límites: un miembro frena al llegar a ellos en lugar de chocar. Los límites siguen siendo duros; sin este ajuste, solo ellos detienen el miembro.",
+          "softFields": {
+            "damping": "La amortiguación del resorte. Cuanto más alta, más suavemente se apoya el miembro contra su límite; si es demasiado baja, rebota.",
+            "frequency": "La rigidez del resorte, en hercios. Cuanto más alta, más bruscamente frena el miembro.",
+            "margin": "La distancia antes de un límite en la que empieza el resorte, en radianes. Cuanto mayor sea, antes empieza el frenado."
+          }
         }
       },
       "ragdoll": {
@@ -6602,16 +6753,148 @@
       "recover": {
         "seconds": "El tiempo, en segundos, que tarda la pose dibujada en volver suavemente a la animación cuando el personaje se levanta."
       },
-      "budget": {
-        "ragdolls": "Cuántos ragdolls se simulan a la vez: más allá, se sueltan los más lejos de la cámara (un «Activo» sigue la animación, un «Inerte» se duerme), así como los que están fuera del alcance de la simulación."
-      },
       "reflexes": {
         "balance": "En el modo «Activo», mantiene el peso del cuerpo sobre sus pies (tobillos, caderas, luego un paso allí donde lo lleve el impulso). Más allá de lo que un paso logra recuperar, pierde el equilibrio y cae. 0 lo desactiva.",
         "brace": "Al caer, extiende las manos hacia el punto del impacto, con los codos flexibles, para amortiguar la caída. 0 lo desactiva.",
         "protectHead": "Al caer de cabeza o al recibir un golpe en la cabeza, lleva los brazos junto a la cabeza, con la barbilla metida. 0 lo desactiva.",
         "writhe": "Una vez en el suelo, se mueve débilmente donde cayó durante unos segundos y luego se relaja. 0 lo deja inerte.",
         "getUp": "En el modo «Activo», en reposo tras una caída, se levanta solo (tanto más rápido cuanto más fuerte sea), con sus clips de incorporación si los tiene, y si no, en el mismo sitio. 0 lo deja en el suelo.",
-        "stagger": "Un golpe hace ceder la parte golpeada y las que cuelgan de ella, y el equilibrio da un paso para compensar el empuje; solo un golpe violento lo derriba. 0 lo desactiva."
+        "stagger": "Un golpe hace ceder la parte golpeada y las que cuelgan de ella, y el equilibrio da un paso para compensar el empuje; solo un golpe violento lo derriba. 0 lo desactiva.",
+        "overWall": "Cuando se pierde el equilibrio contra un muro, el cuerpo se vuelca por encima en lugar de estrellarse: tronco doblado sobre la parte alta y piernas levantadas después.",
+        "teeter": "Al borde de un vacío, el cuerpo se contiene, inclinado hacia atrás con los brazos extendidos, hasta estabilizarse o volcar si el impulso lo lleva.",
+        "windmill": "En una caída larga o al borde de un vacío, los brazos giran en el sentido en que el cuerpo se vuelca, hasta que las manos se preparan para el impacto."
+      },
+      "damping": {
+        "linear": "La parte de su velocidad que cada parte pierde por segundo. Cuanto más alta, más rápido frena el cuerpo en el aire y en el suelo, como si se moviera en un fluido espeso.",
+        "angular": "La parte de su rotación que cada parte pierde por segundo. Cuanto más alta, antes dejan de girar los miembros.",
+        "tumble": "La parte por segundo que el cuerpo entero pierde de su rotación alrededor de su centro, por encima del umbral: una voltereta, una rueda. 0 deja que el cuerpo dé vueltas libremente.",
+        "tumbleAbove": "La velocidad de rotación por encima de la cual se aplica el freno de volteretas, en radianes por segundo. Por debajo, el cuerpo gira sin ser frenado de esta forma."
+      },
+      "shot": {
+        "arms": "Lo que hacen los brazos tras un disparo: sobre la herida, extendidos para amortiguar la caída, en molinete, apuntando o como la animación. Una mano que sostiene un arma o un agarre lo conserva.",
+        "guts": "Un disparo al vientre, de frente, dobla el cuerpo en dos: columna y cuello inclinados hacia delante, rodillas que ceden.",
+        "knees": "Poco después del disparo, o al perder el equilibrio, el cuerpo cae de rodillas y permanece así un instante, antes de quedar flácido y desplomarse. Un empujón fuerte lo derriba.",
+        "look": "La cabeza se gira hacia la herida y luego hacia el origen del disparo. Por debajo de 1, recorre esa parte del camino desde su mirada actual.",
+        "snap": "Al impactar la bala, la articulación alcanzada se aparta del disparo con un tirón, y las demás, cada vez menos hasta la pelvis, en sentido contrario; no se añade cantidad de movimiento.",
+        "spin": "Un disparo fuera del eje del cuerpo lo hace girar sobre sí mismo, tanto más cuanto más excéntrico; luego las piernas devuelven la postura hacia el rumbo de la animación. En el aire, solo el empuje de la bala lo hace girar."
+      },
+      "grab": {
+        "hands": "La mano que agarra: −1 la izquierda, 1 la derecha, 0 ambas.",
+        "strength": "La tracción, en newtons, por encima de la cual una mano que aprieta suelta. 0: nunca suelta.",
+        "pull": "Cuánto se doblan los brazos para izar el cuerpo: 0 lo deja colgar al extremo de los brazos, 1 lo convierte en una dominada."
+      },
+      "weapon": {
+        "muzzle": "El lugar, en metros, donde la línea de tiro sale del arma, en el marco de su objeto.",
+        "direction": "El sentido de la línea de tiro del arma, en el marco de su objeto.",
+        "support": "El lugar, en metros, donde la otra mano sujeta el arma, como el guardamanos de un fusil. Si se omite, una sola mano sujeta el arma."
+      },
+      "tuning": {
+        "body": "Los valores que ajustan el comportamiento del cuerpo a su tamaño.",
+        "bodyFields": {
+          "reaction": "El retraso entre lo que le ocurre al cuerpo y su primera respuesta deliberada: un paso para recuperarse, los brazos a la cabeza, una mano sobre la herida, la cabeza que gira. Una persona tarda de 0,15 a 0,25 s; cuanto más alto, más tarde reacciona el personaje."
+        },
+        "balance": "Los valores que ajustan el equilibrio al cuerpo.",
+        "balanceFields": {
+          "hipSpeed": "La velocidad máxima a la que las caderas doblan el tronco para mantener el peso sobre los pies. Cuanto más alta, más vivamente se recupera el cuerpo.",
+          "legReach": "Hasta dónde estira una pierna de apoyo su tobillo, como parte de su longitud. Cerca de 1, la pierna está casi recta; más abajo, la rodilla sigue más doblada.",
+          "hipSide": "Cuánto doblan las caderas el tronco hacia el costado, como parte de la flexión hacia delante. Cuanto más alto, más se balancea el tronco de lado para recuperarse.",
+          "hipBack": "Cuánto doblan las caderas el tronco hacia atrás, como parte de la flexión hacia delante. Cuanto más alto, más se inclina el tronco hacia atrás para recuperarse."
+        },
+        "teeter": "Los valores que ajustan el tambaleo al cuerpo.",
+        "teeterFields": {
+          "drop": "Cuánto debe faltar el suelo bajo los pies para contar como borde, en longitudes de pierna del propio cuerpo. Menos que eso es un escalón que se baja.",
+          "lean": "Cuánto echa el cuerpo su peso hacia atrás, lejos del borde, en longitudes de pierna.",
+          "reach": "Cuánto puede sobrepasar el peso los pies antes de que el cuerpo caiga al vacío, en longitudes de pierna. Cuanto más alto, más tiempo aguanta."
+        },
+        "overWall": "Los valores que ajustan al cuerpo el paso por encima de un muro.",
+        "overWallFields": {
+          "bend": "Cuánto se dobla el tronco sobre la parte alta del muro. Cuanto más alto, más se deja caer el cuerpo sobre él.",
+          "low": "La parte alta del muro más baja por encima de los pies que el cuerpo franquea: por debajo, se pisa o se tropieza con ella. En longitudes de pierna.",
+          "push": "Lo que arrastra el cuerpo a lo largo de su caída, como parte de su peso. Cuanto más alto, más lejos se lo lanza al otro lado.",
+          "reach": "A qué distancia delante de la pelvis, a lo largo de la caída, se encuentra un muro, en longitudes de pierna.",
+          "spin": "La velocidad máxima a la que el cuerpo gira alrededor de la parte alta del muro.",
+          "time": "El tiempo más largo que el cuerpo intenta pasar el muro."
+        },
+        "windmill": "Los valores que ajustan el molinete al cuerpo.",
+        "windmillFields": {
+          "fast": "La velocidad más rápida de los brazos en molinete; una persona hace de 1 a 2,2 vueltas por segundo.",
+          "gain": "La velocidad de los brazos por cada radián por segundo que gira el cuerpo. Cuanto más alta, más descontrolados se vuelven los brazos cuando el cuerpo da vueltas.",
+          "phase": "Cuánto corre un brazo por detrás del otro durante el molinete. 0 hace que giren juntos.",
+          "reach": "A qué distancia del hombro apuntan las manos sus círculos, en longitudes de brazo. Girando rápido, los brazos se abren hasta su longitud completa.",
+          "slow": "La velocidad más lenta de los brazos en molinete; una persona hace de 1 a 2,2 vueltas por segundo.",
+          "spread": "Cuánto se abre cada círculo hacia fuera desde el costado del cuerpo."
+        },
+        "look": "Los valores que ajustan la mirada al cuerpo.",
+        "lookFields": {
+          "behind": "Cuán cerca justo detrás del cuerpo conserva un objetivo el lado hacia el que se gira la cabeza: la cabeza no da la vuelta en sentido contrario cuando el objetivo pasa por detrás.",
+          "most": "Lo más que gira la cabeza respecto de su giro animado.",
+          "neck": "La parte del giro que toma el cuello, cuando el cuerpo tiene uno; el resto va a la cabeza.",
+          "pitch": "Cuánto se levanta o se inclina la cabeza, como parte del giro máximo. Cuanto más alto, más sigue a un objetivo arriba o abajo.",
+          "speed": "La velocidad máxima a la que gira la cabeza; la de una persona alcanza de 5 a 8 rad/s."
+        },
+        "aim": "Los valores que ajustan el apuntado al cuerpo.",
+        "aimFields": {
+          "reach": "A qué distancia del cuerpo se sostiene la mano al apuntar, en longitudes de brazo. Cerca de 1, el brazo está casi recto.",
+          "rise": "El tiempo que tarda el brazo en alcanzar la velocidad de su barrido, y en frenar desde ella: un brazo que apunta acelera y frena con suavidad.",
+          "shouldered": "A qué distancia del cuerpo se sostiene la mano cuando la otra mano sujeta aquello a lo que apunta, en longitudes de brazo.",
+          "speed": "La velocidad máxima a la que el brazo barre hacia su objetivo."
+        },
+        "grab": "Los valores que ajustan el agarre al cuerpo.",
+        "grabFields": {
+          "apart": "La separación entre dos manos que toman un mismo punto, cada una hasta su mitad, en longitudes de brazo.",
+          "hang": "La fuerza de los músculos de los brazos que aprietan, a tracción completa, como múltiplo de la de la página: es lo que eleva el cuerpo. Cuanto más alto, más se levanta.",
+          "near": "Cuán cerca debe llegar la punta de la mano del punto para agarrar, en longitudes de brazo.",
+          "reach": "Hasta dónde alcanza una mano su punto, en longitudes de brazo."
+        },
+        "shot": "Los valores que ajustan al cuerpo las reacciones a un disparo.",
+        "shotFields": {
+          "gutsBend": "Cuánto se dobla el tronco en dos tras un disparo al vientre.",
+          "gutsTime": "Cuánto tiempo permanece doblado el tronco tras un disparo al vientre.",
+          "holdWound": "Cuánto tiempo reaccionan los brazos al disparo (una mano sobre la herida, ambas extendidas, en molinete), desde la reacción del cuerpo en adelante: entran en un quinto de segundo y salen en los tres últimos décimos.",
+          "kneelFold": "El tiempo que tardan las rodillas en doblarse.",
+          "kneelSit": "Cuánto se inclinan hacia atrás los muslos desde la vertical al arrodillarse: 0 se arrodilla erguido; cuanto más, más se sienta el cuerpo sobre los talones.",
+          "kneelStoop": "Cuánto se inclina el tronco hacia delante estando de rodillas.",
+          "kneelTime": "Cuánto tiempo permanece el cuerpo de rodillas, con la caída completa sobre ellas.",
+          "kneesAfter": "Cuánto tiempo sigue el cuerpo de pie antes de caer de rodillas; menos si pierde el equilibrio.",
+          "lookWound": "Cuánto tiempo permanece la cabeza sobre la herida antes de girarse hacia el origen de la bala.",
+          "snapAngle": "Cuánto se sacude la articulación alcanzada en el punto máximo de un sobresalto completo; unos diez grados. Cada articulación hasta la pelvis se sacude menos, en sentido contrario.",
+          "snapTime": "Cuándo alcanza el sobresalto su punto máximo tras la bala; se extingue unas cinco veces más tarde.",
+          "spinGain": "La parte del giro de la bala alrededor del eje del cuerpo que recibe el cuerpo entero a través de un pie en el suelo: la mitad a rotación completa.",
+          "spinMost": "La velocidad máxima a la que se gira así el cuerpo.",
+          "spinTime": "El tiempo durante el que se aplica el giro.",
+          "turnBack": "De pie, con el giro aplicado: la velocidad máxima a la que la postura vuelve hacia el rumbo de la animación, como una persona que gira en el sitio."
+        },
+        "getUp": "Los valores que ajustan la incorporación al cuerpo.",
+        "getUpFields": {
+          "blend": "Cuánto tarda la pose dibujada en fundirse con la animación con la que el cuerpo se levanta.",
+          "wait": "El tiempo de reposo en el suelo antes de levantarse, reducido según el ajuste de incorporación: nulo en 1."
+        },
+        "writhe": "Los valores que ajustan al cuerpo el retorcerse en el suelo.",
+        "writheFields": {
+          "angle": "Cuánto oscila cada articulación alrededor de la postura en que yace el cuerpo, al inicio del retorcimiento.",
+          "period": "Cuánto tarda la oscilación de la articulación más lenta; las demás llegan hasta el doble de rápido.",
+          "time": "Cuánto dura este movimiento débil con el ajuste al máximo, apagándose, antes de que el cuerpo se relaje.",
+          "tone": "La fuerza del músculo con el retorcimiento al máximo, como parte de la de la página; se apaga con el movimiento."
+        },
+        "stagger": "Los valores que ajustan al cuerpo la reacción a los golpes.",
+        "staggerFields": {
+          "speed": "La velocidad que un golpe daría a la parte alcanzada, a la que ella y las que cuelgan de ella ceden por completo, en longitudes de pierna por segundo. Cuanto más baja, más fácilmente cede el cuerpo.",
+          "struck": "La parte de esa velocidad que el golpe de un cuerpo en movimiento debe dar a la parte alcanzada para contar como golpe; por debajo, es un roce, un pie apoyado en una caja. Cuanto más baja, más basta un rasguño para contar.",
+          "time": "El tiempo que tarda la parte alcanzada en recobrarse, mientras se disipa su cesión."
+        },
+        "fall": "Los valores que ajustan al cuerpo la caída.",
+        "fallFields": {
+          "landStill": "Fuera de sus pies (sobre un muro, una barandilla, un capó): con qué lentitud debe moverse su centro de masa, sin ganar velocidad, durante un cuarto de segundo para que la caída termine, esté donde esté. En longitudes de pierna por segundo."
+        }
+      },
+      "measures": {
+        "height": "La altura del cuerpo en reposo, desde su cápsula más baja hasta la parte superior de la cabeza, en metros. Los ajustes finos en altura se adaptan a ella.",
+        "leg": "La longitud de la cadera a la planta del pie, promedio de ambas piernas, en metros. Los ajustes expresados en piernas se adaptan a ella; 0,53 de la altura si el cuerpo no tiene pierna.",
+        "arm": "La longitud del hombro a la punta de la mano, promedio de ambos brazos, en metros. Los ajustes expresados en brazos se adaptan a ella; 0,44 de la altura si el cuerpo no tiene brazo."
+      },
+      "behaviours": {
+        "id": "Un comportamiento del catálogo. «perform» lo activa mediante su activador (el peso de un reflejo, un disparo, una llamada, un ajuste), con los parámetros indicados o los predeterminados; «show» lo reproduce entero: los reflejos que pide, su activador y luego lo que hace al cuerpo. «attach» es una articulación que la página añade al mundo: ni «perform» ni «show» la aceptan.",
+        "state": "Lo que lee la prueba de estado del ragdoll: «standing» (de pie) mientras se sostiene sobre los pies, sin estar flácido, caído, desequilibrado ni de rodillas; si no, lo que informan sus reflejos. Un comportamiento «show» termina en el estado previsto por su fila."
       },
       "getUpClips": {
         "faceUp": "La animación que se reproduce para levantarse cuando está tumbado boca arriba, desde su primer fotograma.",
@@ -6628,6 +6911,9 @@
         "joint": "El color de los conos de las articulaciones en la vista.",
         "selected": "El color de la parte elegida, cápsula o cono.",
         "hovered": "El color de la parte bajo el puntero."
+      },
+      "budget": {
+        "ragdolls": "Cuántos ragdolls se simulan a la vez: más allá, se sueltan los más lejos de la cámara (un «Activo» sigue la animación, un «Inerte» se duerme), así como los que están fuera del alcance de la simulación."
       }
     },
     "cameraPost": {

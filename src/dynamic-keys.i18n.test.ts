@@ -288,7 +288,9 @@ const COMPOSED_KEYS: readonly string[] = [
   ),
   ...['srgb', 'linear'].map(space => `material.colorSpaces.${space}`),
   // A node's menus, each word of the engine's own list or of `materialNodeProps.ts`.
-  ...MATERIAL_TABLE.noiseFunctions.map(choice => `material.choices.noiseFunction.${choice}`),
+  ...[...MATERIAL_TABLE.noiseFunctions, ...MATERIAL_TABLE.vectorNoiseFunctions].map(
+    choice => `material.choices.noiseFunction.${choice}`,
+  ),
   ...MATERIAL_TABLE.sceneTextures.map(choice => `material.choices.id.${choice}`),
   ...['mipMode', 'address', 'mode'].flatMap(prop =>
     (nodePropChoices(SPARSE_SAMPLE, prop) ?? []).map(
