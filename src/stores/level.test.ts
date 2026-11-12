@@ -6,6 +6,7 @@ import {
   closeLevelDocument,
   closeLevelDocuments,
   editLevel,
+  isDocumentDirty,
   isLevelDirty,
   levelDocumentState,
   markLevelSaved,
@@ -22,6 +23,7 @@ import {
   showLevelDocument,
   undoLevel,
   useLevelStore,
+  writeLevelDocument,
 } from './level'
 
 const rename = (name: string) => editLevel('rename', level => ({ ...level, name }))
@@ -214,5 +216,32 @@ describe('a pawn open beside a model', () => {
 
     expect(useLevelStore.getState().document).toBe(pawnDocumentKey('Pawns/Truck.pawn.json'))
     expect(openPiecePaths('pawn')).toEqual(['Pawns/Truck.pawn.json'])
+  })
+})
+
+describe('a level document written', () => {
+  // A scene's linked file rewritten while a model open as a scene is saved: the model's save is
+  // marked as it was written, the scene's rewrite not carried into it.
+  it('marks saved as written, a rebase of another document left out', async () => {
+    const MODEL = 'Models/Car.glb'
+    const key = modelDocumentKey(MODEL)
+    openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+    parkLevelDocument(key, MODEL, emptyLevel('Car'))
+    let land = () => {}
+    const writing = writeLevelDocument(key, () => new Promise<void>(resolve => (land = resolve)))
+    rebaseLevel('asset', level => ({
+      ...level,
+      settings: { ...level.settings, gui: ['GUI/HUD.ui.json'] },
+    }))
+    land()
+    await writing
+
+    expect(isDocumentDirty(useLevelStore.getState(), key)).toBe(false)
+    // « Don't save » goes back to what was written, which holds nothing of the scene's file.
+    showLevelDocument(key)
+    rename('Edited')
+    revertLevel()
+    expect(useLevelStore.getState().level?.settings.gui).not.toEqual(['GUI/HUD.ui.json'])
+    closeLevelDocuments()
   })
 })

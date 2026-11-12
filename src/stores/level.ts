@@ -113,7 +113,8 @@ function levelEdit(id: string, change: (level: Level) => Level): Command<Level> 
 let savedLevel: Level | null = null
 
 /** Each save under way, by what it will have written: `savedLevel` to be, taking in the same. */
-const writing = new Set<{ level: Level }>()
+/** The level documents being written, each with its key: what a rebase of one carries along. */
+const writing = new Set<{ key: string; level: Level }>()
 
 /** What document `key` holds in `state`: its own while edited, else as it was parked. */
 export const documentIn = (state: LevelState, key: string): DocumentState | null =>
@@ -286,11 +287,7 @@ export const parkLevelDocument = (key: string, path: string, level: Level): void
  * Document `key` written to its file as `level` stood at history mark `mark`: saved as it was
  * handed over, an edit made during the write staying unsaved — edited now or parked meanwhile.
  */
-export function markLevelDocumentSaved(
-  key: string,
-  level: Level,
-  mark: Command<Level> | null,
-): void {
+function markLevelDocumentSaved(key: string, level: Level, mark: Command<Level> | null): void {
   const state = get()
   if (state.document === key) {
     savedLevel = level
@@ -468,7 +465,9 @@ export function rebaseLevel(key: string, change: (level: Level) => Level): void 
   if (next === level) return
   for (const step of [...history.past, ...history.future]) rebasesOf(step).set(key, change)
   savedLevel = savedLevel && change(savedLevel)
-  for (const save of writing) save.level = change(save.level)
+  // The saves of the document rebased alone: a model's, written meanwhile, holds none of it.
+  const front = get().document
+  for (const save of writing) if (save.key === front) save.level = change(save.level)
   set({ level: next })
 }
 
@@ -515,7 +514,7 @@ export async function writeLevelDocument<T>(
   if (!held?.level) throw new Error(`${key} is not open`)
   const { level, opening } = held
   const mark = markOf(held.history)
-  const save = { level }
+  const save = { key, level }
   writing.add(save)
   let written: T
   try {

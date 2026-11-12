@@ -105,15 +105,13 @@ const SAVE: ActionDef = defineAction({
     const file = path ?? editedPieceFile(useLevelStore.getState(), 'pawn')
     if (!file) throw new Error('No pawn is open in front: name its path, or pawn.open it')
     const key = pawnDocumentKey(file)
-    const state = levelDocumentState(key)
-    if (!state?.level) throw new Error(`${file} is not open: pawn.open opens it`)
-    const { level } = state
-    if (level.actors.length === 0)
-      throw new Error(`${file} holds no actor: a pawn holds at least its root`)
+    if (!levelDocumentState(key)?.level) throw new Error(`${file} is not open: pawn.open opens it`)
     await pawnScenes.writing(file, () =>
-      writeLevelDocument(key, held =>
-        projectFs().write(file, pawnText(pawnFileOf(held.name, held.actors))),
-      ),
+      writeLevelDocument(key, held => {
+        if (held.actors.length === 0)
+          throw new Error(`${file} holds no actor: a pawn holds at least its root`)
+        return projectFs().write(file, pawnText(pawnFileOf(held.name, held.actors)))
+      }),
     )
     return { path: file }
   },
