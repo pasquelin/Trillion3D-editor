@@ -432,20 +432,6 @@ l'éditeur compris ; l'historique est dans git.
   `fields().defaultOf(objet, nom)`.
 - **Statut** : en file d'attente.
 
-## Un ciel en flottants retouché dans l'éditeur d'images
-
-- **Constat** : le fond du ciel (`scene.sky.backdrop`) prend désormais une texture en flottants,
-  lue en lumière linéaire ; rien ne dit qu'elle se réécrit en place, ni n'en réécrit une seule
-  région.
-- **En attendant** : `src/runtime/sky/skyBackdrop.ts` donne au fond les flottants d'une image en
-  plage (HDR, EXR) par `texture.data(…, 'rgba32f')`, sans canvas : ce qui passe le blanc reste au
-  delà ; une retouche réécrit le même tampon et pose `needsUpdate`. Une image en octets garde
-  `texture.canvas` ; `livePublisher.ts` publie au plus une image par quart de seconde
-  (`SETTLE_MS`).
-- **À ajouter au moteur** : une texture en flottants réécrite en place par `needsUpdate`,
-  documentée ; l'écriture d'une région seulement.
-- **Statut** : en partie fait.
-
 ## Réglages de la fenêtre Paramètres que rien n'atteint
 
 - **Constat** (lu au commit `b0acd55fdd`) : ces réglages ne sont nommés que dans leur table de

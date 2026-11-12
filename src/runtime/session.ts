@@ -83,7 +83,8 @@ export type Session = {
   /** What its sounds play now, heard from its camera (`sound.status`). */
   sounds(): ReturnType<ReturnType<typeof createSessionSounds>['readings']>
   step(dt: number): void
-  dispose(): void
+  /** `worldGoes`: its world is disposed after it, so nothing is written on it on the way out. */
+  dispose(worldGoes?: boolean): void
 }
 
 /** A spawned body's default kilograms: the engine's density would make a 25 cm ball weigh 65 kg. */
@@ -124,10 +125,10 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
   landscape.sync(level)
   /** What the run built on the world before its first wait, undone by its dispose or by a run let
    *  go during that wait: one list, whatever is added before it. */
-  const unbuild = () => {
+  const unbuild = (worldGoes = false) => {
     sync.stop()
     post.undo()
-    levelSky.dispose()
+    levelSky.dispose(worldGoes)
     landscape.dispose()
   }
   // Read together: the level's lights with their files on, the terrains solid underfoot and what
@@ -473,9 +474,9 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       if (left) releaseDetachedMaterials()
       left = false
     },
-    dispose() {
+    dispose(worldGoes) {
       // First: models still streaming must not land in a level that is going (a restart).
-      unbuild()
+      unbuild(worldGoes)
       host.gui.end()
       cinematics?.dispose()
       scripts?.stop()
