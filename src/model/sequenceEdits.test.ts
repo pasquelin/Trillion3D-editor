@@ -1,17 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { frameDuration, SECOND } from '@shared/domain/time'
-import { emptySequence } from './sequence'
+import { emptySequence, type SequenceChannel } from './sequence'
 import {
   addCut,
   bindActors,
   editCut,
   editKeys,
+  ensureAnimTrack,
   ensureTrack,
   keyTimes,
   moveKeys,
   possessActors,
   putAudio,
   putEvent,
+  putSection,
   putSub,
   removeKeys,
   setKeys,
@@ -150,5 +152,172 @@ describe('spawnables', () => {
     const spawning = spawnActors(bound, [actor])
     expect(spawning.bindings[0]?.spawn).toEqual(actor)
     expect(possessActors(spawning, [actor.id]).bindings[0]).not.toHaveProperty('spawn')
+  })
+})
+
+describe('curves that belong to a block', () => {
+  const curve: SequenceChannel = {
+    keys: [
+      { time: SECOND, value: 1, interpolation: 'linear', tangentMode: 'auto', arrive: 0, leave: 0 },
+    ],
+  }
+
+  it('travel with a sound, a repeater and a section moved on the clock', () => {
+    const base = emptySequence('cinematic', 'level')
+    const sound = putAudio(base, {
+      id: 'a',
+      path: 'Audio/A.wav',
+      start: 0,
+      duration: SECOND,
+      offset: 0,
+      volume: 1,
+      pitch: curve,
+    })
+    const moved = sound.audio[0]
+    if (!moved) throw new Error('a sound')
+    const later = putAudio(sound, { ...moved, start: 2 * SECOND })
+    expect(later.audio[0]?.pitch?.keys[0]?.time).toBe(3 * SECOND)
+    // Trimming the start edge moves the block's start and its offset together: the content, and
+    // the curve keyed on it, stay where they are.
+    const trimmed = putAudio(sound, { ...moved, start: SECOND / 2, offset: SECOND / 2 })
+    expect(trimmed.audio[0]?.pitch?.keys[0]?.time).toBe(SECOND)
+    // A curve the edit itself changed stays where it was put.
+    const set = putAudio(sound, { ...moved, start: 2 * SECOND, pitch: { ...curve } })
+    expect(set.audio[0]?.pitch?.keys[0]?.time).toBe(SECOND)
+
+    const event = putEvent(base, { id: 'e', at: SECOND, name: 'Hum', until: 2 * SECOND })
+    const held = event.events[0]
+    if (!held) throw new Error('an event')
+    const shifted = putEvent(event, { ...held, at: 3 * SECOND })
+    // An end the edit sets itself stays where it was set.
+    const given = putEvent(event, { ...held, at: 3 * SECOND, until: 5 * SECOND }, false)
+    expect(shifted.events[0]?.until).toBe(4 * SECOND)
+    expect(given.events[0]?.until).toBe(5 * SECOND)
+  })
+
+  it('give back a weight set to nothing: a key left unweighted holds none', () => {
+    const made = ensureTrack(
+      emptySequence('cinematic', 'level'),
+      createActor('light', { name: 'L' }),
+      'lightIntensity',
+      ids,
+    )
+    const keyed = setKeys(made.sequence, made.trackId, 0, [1], 'cubic')
+    // By hand: the engine works an auto key's slopes out and ignores its weights.
+    const weighted = editKeys(keyed, [{ trackId: made.trackId, time: 0 }], {
+      tangentMode: 'user',
+      weightMode: 'both',
+      arriveWeight: 0,
+      leaveWeight: 1,
+    })
+    const key = weighted.bindings[0]?.tracks[0]?.channels[0]?.keys[0]
+    expect(key).toMatchObject({ weightMode: 'both', arriveWeight: 0, leaveWeight: 1 })
+    const cleared = editKeys(weighted, [{ trackId: made.trackId, time: 0 }], { weightMode: 'none' })
+    expect(cleared.bindings[0]?.tracks[0]?.channels[0]?.keys[0]?.weightMode).toBeUndefined()
+  })
+})
+
+describe('the weights of a key', () => {
+  const lamp = createActor('light', { name: 'L' })
+  const keyed = () => {
+    const made = ensureTrack(emptySequence('cinematic', 'level'), lamp, 'lightIntensity', ids)
+    let sequence = setKeys(made.sequence, made.trackId, 0, [0], 'cubic')
+    sequence = setKeys(sequence, made.trackId, SECOND, [3], 'cubic')
+    sequence = setKeys(sequence, made.trackId, 2 * SECOND, [0], 'cubic')
+    return { sequence, trackId: made.trackId }
+  }
+  const middle = (sequence: ReturnType<typeof keyed>['sequence']) =>
+    sequence.bindings[0]?.tracks[0]?.channels[0]?.keys[1]
+
+  it('start at the engine’s own handle lengths when a mode is turned on', () => {
+    const { sequence, trackId } = keyed()
+    const set = editKeys(sequence, [{ trackId, time: SECOND }], {
+      weightMode: 'both',
+      tangentMode: 'user',
+      arrive: 3,
+    })
+    // A third of the hypotenuse of a one-second segment and a slope of 3: √(1 + 9) / 3.
+    expect(middle(set)?.arriveWeight).toBeCloseTo(Math.sqrt(10) / 3)
+    expect(middle(set)?.leaveWeight).toBeCloseTo(Math.sqrt(10) / 3)
+  })
+
+  it('are cleared with the mode, and a side the mode leaves out', () => {
+    const { sequence, trackId } = keyed()
+    const both = editKeys(sequence, [{ trackId, time: SECOND }], {
+      weightMode: 'both',
+      tangentMode: 'user',
+    })
+    const arrive = editKeys(both, [{ trackId, time: SECOND }], { weightMode: 'arrive' })
+    expect(middle(arrive)?.leaveWeight).toBeUndefined()
+    const none = editKeys(both, [{ trackId, time: SECOND }], { weightMode: 'none' })
+    expect(middle(none)?.weightMode).toBeUndefined()
+    expect(middle(none)?.arriveWeight).toBeUndefined()
+    expect(middle(none)?.leaveWeight).toBeUndefined()
+  })
+
+  it('are given only to the keys picked that keep them: a linear or auto key takes none', () => {
+    const { sequence, trackId } = keyed()
+    const start = { trackId, time: 0 }
+    const mid = { trackId, time: SECOND }
+    // The key at one second curves by hand; the one at the start stays an auto key.
+    const manual = editKeys(sequence, [mid], { tangentMode: 'user' })
+    const set = editKeys(manual, [start, mid], { weightMode: 'both' })
+    const keys = set.bindings[0]?.tracks[0]?.channels[0]?.keys
+    expect(keys?.[0]?.weightMode).toBeUndefined()
+    expect(keys?.[1]?.weightMode).toBe('both')
+    const linear = editKeys(manual, [mid], { interpolation: 'linear', weightMode: 'both' })
+    expect(middle(linear)?.weightMode).toBeUndefined()
+  })
+})
+
+describe('the weight curve of a section', () => {
+  const curve: SequenceChannel = {
+    keys: [
+      { time: SECOND, value: 1, interpolation: 'linear', tangentMode: 'auto', arrive: 0, leave: 0 },
+    ],
+  }
+
+  it('stays where it is when the start edge is trimmed at a rate other than 1', () => {
+    const made = ensureAnimTrack(
+      emptySequence('cinematic', 'level'),
+      createActor('model', { name: 'M' }),
+      ids,
+    )
+    const laid = putSection(made.sequence, made.trackId, made.laneId, {
+      id: 's',
+      clip: 'Walk',
+      start: 0,
+      duration: 4 * SECOND,
+      offset: 0,
+      playRate: 2,
+      loop: false,
+      fadeIn: 0,
+      fadeOut: 0,
+      weight: curve,
+    })
+    const section = laid.bindings[0]?.animation?.lanes[0]?.sections[0]
+    if (!section) throw new Error('a section')
+    // Trimmed by one second: the clip's start moves two clip-seconds on at twice the rate.
+    const trimmed = putSection(laid, made.trackId, made.laneId, {
+      ...section,
+      start: SECOND,
+      duration: 3 * SECOND,
+      offset: 2 * SECOND,
+    })
+    expect(trimmed.bindings[0]?.animation?.lanes[0]?.sections[0]?.weight?.keys[0]?.time).toBe(
+      SECOND,
+    )
+    // Its rate edited, or its offset alone: the section does not move, nor does its curve.
+    const slower = putSection(laid, made.trackId, made.laneId, { ...section, playRate: 1 })
+    expect(slower.bindings[0]?.animation?.lanes[0]?.sections[0]?.weight?.keys[0]?.time).toBe(SECOND)
+    const shifted = putSection(laid, made.trackId, made.laneId, { ...section, offset: SECOND })
+    expect(shifted.bindings[0]?.animation?.lanes[0]?.sections[0]?.weight?.keys[0]?.time).toBe(
+      SECOND,
+    )
+    // Moved by one second, the clip's place on the clock moves, and the curve with it.
+    const moved = putSection(laid, made.trackId, made.laneId, { ...section, start: SECOND })
+    expect(moved.bindings[0]?.animation?.lanes[0]?.sections[0]?.weight?.keys[0]?.time).toBe(
+      2 * SECOND,
+    )
   })
 })

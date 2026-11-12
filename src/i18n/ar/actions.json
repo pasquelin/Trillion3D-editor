@@ -328,6 +328,7 @@
       "undo": "تراجع في التسلسل",
       "redo": "إعادة في التسلسل",
       "settings": "ضبط التسلسل",
+      "trackSettings": "Set what a track does at the end",
       "rangeToPlayhead": "ضبط النطاق على رأس التشغيل",
       "bind": "إضافة ممثلين إلى التسلسل",
       "unbind": "إزالة ممثلين من التسلسل",

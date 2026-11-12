@@ -34,7 +34,8 @@ import { attachScripts, type ScriptsOfActors } from './sessionScripts'
 import { createMotion } from './sessionMotion'
 import { addStreamingSources, type StreamingSources } from './sessionStreaming'
 import { createGameSequences, type GameSequences, type SequenceModule } from './sequences'
-import { createSequenceSounds } from './sequenceAudio'
+import { worldPace } from './sequencePace'
+import { createSequenceVoices } from './sequenceVoice'
 import { pageContext, soundLoader } from './audio/pageContext'
 import type { GuiLayer } from './ui/guiLayer'
 
@@ -329,17 +330,19 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       return {
         actor: core.actor,
         object: core.object,
-        animate: input => animators.sequence(id, input),
       }
     },
+    model: id => animators.sequenceModel(id),
     emit: (event, data) => api.game.emit(event, data),
     log,
-    sounds: () =>
-      createSequenceSounds(
+    voices: () =>
+      createSequenceVoices(
         pageContext,
         soundLoader(host.assets),
         text => log('warning', text),
         group => sounds.bus(group),
+        // The sounds of a sequence keep its pace: the world's clock, and its ears.
+        worldPace(world),
       ),
     // A spawnable is drawn and animated; scripts and physics know the scene's actors only.
     spawn: actor => {
@@ -354,7 +357,6 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       return {
         actor,
         object,
-        animate: input => animators.sequence(actor.id, input),
         remove: () => {
           for (const drop of drops) drop()
           object.removeFromParent()
@@ -436,8 +438,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       intents.release()
       scripts?.step(dt)
       rig.step(dt)
-      // After the rig and the scripts: a bound actor and the cut camera are the sequence's.
-      cinematics?.step(dt)
+      // After the scripts and the rig: a bound actor and the cut camera are the sequence's.
+      cinematics?.step()
       animators.step(dt, object => rig.readingOf(object))
       ragdolls.step()
       rig.posed?.()

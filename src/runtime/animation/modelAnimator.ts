@@ -21,7 +21,6 @@ import {
   posesOf,
   stopClip,
   type ClipHappening,
-  type ClipLengths,
   type ClipNotify,
   type ClipPlayerState,
   type ClipPose,
@@ -33,7 +32,7 @@ import {
   type ModelClips,
   type MotionLibrary,
 } from './modelClips'
-import { sequencedPosesAt, type SequencedAnimation } from '../sequenceAnimation'
+import type { ModelSource, ModelTracks } from '../sequenceSpec'
 import type { MotionNotify } from './motion'
 import { isMotionPath, motionNameOf } from './motionPath'
 
@@ -167,8 +166,8 @@ export function createModelAnimator(
   const custom: Record<string, number | boolean> = {}
   /** What the built-in parameters remember from the step before. */
   const walked = { airborne: 0, facing: 0 }
-  /** A Level Sequence's Skeletal Animation track, laid over what the actor plays itself. */
-  let sequenced: SequencedAnimation | null = null
+  /** Who is told once the model has loaded: a Level Sequence's Skeletal Animation track waits. */
+  const bindings = new Set<() => void>()
   /** The second and later instances of a clip shown twice at once: one engine action each. */
   const twins = new Map<string, Clip>()
   /** The notifies a motion file carries in itself (`motionGlb.ts`), by clip key, once read. */
@@ -198,7 +197,6 @@ export function createModelAnimator(
     learnNotifies(source, key)
     return source
   }
-  const keyOfClip = (clip: string) => clipKeyOf(sourceOf(clip))
 
   /** A notify on the game's bus: under its own name, and as the `AnimationEvent` naming it. */
   const announce = (name: string, detail: Record<string, unknown>) => {
@@ -256,17 +254,22 @@ export function createModelAnimator(
       .catch(error => warn(`animation graph ${path} (${messageOf(error)})`))
   }
 
-  /** Reads the clips the sequence's sections name, once each; a still view draws them landed. */
-  const resolveSequenced = () => {
-    const clips = bound?.clips
-    if (!clips || !sequenced) return
-    const names = new Set(sequenced.lanes.flatMap(lane => lane.sections.map(one => one.clip)))
-    for (const name of names) {
-      const source = sourceOf(name)
-      if (clips.clip(clipKeyOf(source))) continue
-      void clips.resolve(source).then(clip => clip && deps.changed?.())
-    }
+  /** Tells whoever waits for the model, once, and forgets them. */
+  const tellBound = () => {
+    for (const told of [...bindings]) told()
+    bindings.clear()
   }
+
+  /** Stops the actions this animator made, never a sequence's on the same mixer. */
+  const stopOwn = () => {
+    for (const action of bound?.actions.values() ?? []) action.stop()
+  }
+
+  /** What the engine's sequence needs to play a track on this model: its mixer and its clips. */
+  const tracksOf = (on: Bound): ModelTracks => ({
+    mixer: on.mixer,
+    clip: name => on.clips.resolve(sourceOf(name)),
+  })
 
   const bind = (): Bound | null => {
     const model = loadedIn(group)
@@ -277,7 +280,7 @@ export function createModelAnimator(
       actions: new Map(),
     }
     configure()
-    resolveSequenced()
+    tellBound()
     return bound
   }
 
@@ -441,18 +444,21 @@ export function createModelAnimator(
     /** Reads the graph and the clips again: a file the animator holds was written. */
     reload: () => configure(),
     /**
-     * A Level Sequence's track at its head, laid over the actor's own animation by its weight
-     * (`sequenceAnimation.ts`); null gives the actor back its own (its state restored).
+     * What a Level Sequence's Skeletal Animation track plays on: the mixer and clips, none until
+     * the model has loaded — the sequence is made without the track and again once it is told. The
+     * engine's sequence lays its actions over the actor's own (`sequenceSpec.ts`).
      */
-    sequence(next: SequencedAnimation | null) {
-      // Asked every preview frame, the same lanes at another time: their clips are asked once.
-      const sameLanes = next?.lanes === sequenced?.lanes
-      sequenced = next
-      if (!sameLanes) resolveSequenced()
-    },
+    sequenceModel: {
+      tracks: (): ModelTracks | null => (bound ? tracksOf(bound) : null),
+      onBound(told: () => void) {
+        bindings.add(told)
+        return () => void bindings.delete(told)
+      },
+    } satisfies ModelSource,
     /** Lets the mixer rest on the pose shown, so a still view stops drawing frames. */
     rest() {
-      bound?.mixer.stopAll()
+      // Its own actions only: a sequence's are the engine's to stop.
+      stopOwn()
       shown = []
     },
     /** One frame: `reading` is what the body under the model is doing, null for none. */
@@ -476,16 +482,13 @@ export function createModelAnimator(
           if (one.kind === 'finished')
             deps.emit('AnimationFinished', { actor: actor.name, state: one.state })
           else announce(one.name, { actor: actor.name, state: one.state })
-        show(
-          overlaid(posedClipsOf(layer, machine, lengths, parameters), lengths),
-          graphPaused ? 0 : scaled,
-        )
+        show(posedClipsOf(layer, machine, lengths, parameters), graphPaused ? 0 : scaled)
         return
       }
       const step = advancePlayer(player, scaled, lengths, notifies)
       player = step.next
       tell(step.happened)
-      show(overlaid(posesOf(player, lengths), lengths), player.paused ? 0 : scaled)
+      show(posesOf(player, lengths), player.paused ? 0 : scaled)
     },
     /** The clips showing now: what the editor's view and a test read. */
     shown: () => shown,
@@ -493,23 +496,10 @@ export function createModelAnimator(
     clips: () => bound?.clips ?? null,
     dispose() {
       generation++
-      bound?.mixer.stopAll()
+      // Told with nothing loaded: a sequence waiting on it looks for the animator that replaces it.
+      tellBound()
+      stopOwn()
     },
-  }
-
-  /** The actor's own poses with the sequence's track over them, each at its share. */
-  function overlaid(own: readonly ClipPose[], lengths: ClipLengths) {
-    if (!sequenced) return own
-    const { poses, weight } = sequencedPosesAt(sequenced.lanes, keyOfClip, lengths, sequenced.time)
-    if (weight <= 0) return own
-    const mixed: ClipPose[] = []
-    const lay = (from: readonly ClipPose[], share: number) => {
-      for (const pose of from)
-        if (pose.weight * share > 0) mixed.push({ ...pose, weight: pose.weight * share })
-    }
-    lay(own, 1 - weight)
-    lay(poses, weight)
-    return mixed
   }
 
   /** The graph's built-in parameters, as ADS's animator system reads them off the walker. */

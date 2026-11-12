@@ -1,3 +1,4 @@
+import { lerp } from '@shared/numeric'
 import type { Vec3 } from '@/model/level'
 import {
   aimedPath,
@@ -7,7 +8,6 @@ import {
   easeOut,
   film,
   glide,
-  lerp,
   lightShare,
   noise,
   orbit,

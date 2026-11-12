@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
-import type { SequenceKey, SequenceTrack } from '@/model/sequence'
+import type { SequenceChannel, SequenceKey, SequenceTrack } from '@/model/sequence'
 import { newKey, settledKeys } from '@/runtime/sequenceCurve'
 import {
   channelRanges,
@@ -25,6 +25,18 @@ describe('the curve editor', () => {
     expect(valueRange(track, 0, 2 * SECOND)).toEqual({ low: 2, high: 10 })
     const flat = { ...track, channels: [{ keys: [newKey(0, 3, 'cubic')] }] }
     expect(valueRange(flat, 0, SECOND)).toEqual({ low: 2.5, high: 3.5 })
+  })
+
+  it('spans the curve as it is drawn past its keys: a line goes on, a gap spans nothing', () => {
+    const keys = settledKeys([newKey(0, 0, 'linear'), newKey(SECOND, 10, 'linear')])
+    const ending = (postInfinity: SequenceChannel['postInfinity']): SequenceTrack => ({
+      ...track,
+      channels: [{ keys, postInfinity }],
+    })
+    const going = ending('linear')
+    const gap = ending('none')
+    expect(valueRange(going, 0, 3 * SECOND).high).toBeGreaterThan(10)
+    expect(valueRange(gap, 0, 3 * SECOND)).toEqual({ low: 0, high: 10 })
   })
 
   it('gives each channel its own scale in the normalized view, one shared otherwise', () => {

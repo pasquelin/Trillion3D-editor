@@ -328,6 +328,7 @@
       "undo": "Annuler dans la séquence",
       "redo": "Rétablir dans la séquence",
       "settings": "Régler la séquence",
+      "trackSettings": "Régler la fin d’une piste",
       "rangeToPlayhead": "Caler la plage sur la tête",
       "bind": "Ajouter des acteurs à la séquence",
       "unbind": "Retirer des acteurs de la séquence",

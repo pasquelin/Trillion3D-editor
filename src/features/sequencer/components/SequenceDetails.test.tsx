@@ -279,16 +279,15 @@ describe('what the panel shows of a sequence', () => {
       render(<DetailsPanel />)
     }
 
-    // Nothing to cross: the lane fills what the fade gives up with the block itself.
-    it('greys the fade towards a block laid end to end, and says how to free it', () => {
+    // The engine's track eases a block's weight over the model's own animation: no fade waits.
+    it('never greys the fades: each one eases the block’s weight', () => {
       pick('one', { id: 'lane', sections: [block('one', 0, 2), block('other', 2, 4)] })
 
       expect(greyed('sequencer.animFadeIn')).toBe(false)
-      expect(greyed('sequencer.animFadeOut')).toBe(true)
-      expect(tipOf('sequencer.animFadeOut')).toContain('chevaucher')
+      expect(greyed('sequencer.animFadeOut')).toBe(false)
     })
 
-    // Past its clip's end a block plays it again or holds its last pose (`sectionClipTime`).
+    // Past its clip's end a block plays it again or holds its last pose (the engine's `loop`).
     it('greys the loop of a block that ends inside its clip, and says how to free it', () => {
       useViewportClips.setState({ byActor: { crate: [{ name: 'Walk', duration: 10 }] } })
       pick('one', { id: 'lane', sections: [block('one', 0, 2)] })

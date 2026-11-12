@@ -93,3 +93,50 @@ describe('a sound of a sequence, by action', () => {
     expect(lengths()).toEqual([520_000, 3_210_000])
   })
 })
+
+describe('the engine’s own settings of an event and a sound, by action', () => {
+  const eventsOf = async (path: string) => {
+    // `as`: the summary `levelSequence.get` answers, read for the sequence it holds.
+    const read = (await ok('levelSequence.get', { path })) as { sequence: Sequence }
+    return read.sequence
+  }
+
+  it('refuses a repeater that ends before it starts, which the engine would refuse whole', async () => {
+    const path = await created()
+    await expect(
+      ok('levelSequence.addEvent', { path, name: 'Hum', time: 2, until: 1 }),
+    ).rejects.toThrow('until')
+    // 0 is a time, not "none": it ends before an event at one second.
+    await expect(
+      ok('levelSequence.addEvent', { path, name: 'Hum', time: 1, until: 0 }),
+    ).rejects.toThrow('until')
+    await ok('levelSequence.addEvent', { path, name: 'Hum', time: 1, until: 2 })
+    expect((await eventsOf(path)).events[0]?.until).toBe(2_000_000)
+  })
+
+  it('takes an event back to once, and a flag back to its default', async () => {
+    const path = await created()
+    const made = (await ok('levelSequence.addEvent', {
+      path,
+      name: 'Hum',
+      time: 1,
+      until: 2,
+      fireForwards: false,
+    })) as { eventId: string }
+    await ok('levelSequence.editEvent', {
+      path,
+      eventId: made.eventId,
+      until: null,
+      fireForwards: true,
+    })
+    const [event] = (await eventsOf(path)).events
+    expect(event?.until).toBeUndefined()
+    expect(event?.fireForwards).toBeUndefined()
+  })
+
+  it('refuses to play a sequence of another scene, and says why', async () => {
+    const path = await created()
+    openLevel('Scenes/Other.scene.json', emptyLevel('Other'))
+    await expect(ok('levelSequence.play', { path, playing: true })).rejects.toThrow('another scene')
+  })
+})

@@ -1,0 +1,75 @@
+import { describe, expect, it, vi } from 'vitest'
+import type { Camera, Object3D } from 'trillion3d'
+import type { Engine } from '@/engine/loadEngine'
+import { createActor } from '@/model/factory'
+import { createCutCameras } from './sequenceCameras'
+
+/** A camera as the cut cameras pose it. */
+const fakeCamera = () => ({
+  fov: 60,
+  position: { set: vi.fn() },
+  quaternion: { set: vi.fn() },
+  updateMatrixWorld: vi.fn(),
+  add: vi.fn(),
+})
+
+/** What the engine writes a pose into. */
+type Writes = { set(...values: number[]): void }
+
+describe('the cameras a sequence’s cuts look through', () => {
+  const actor = createActor('camera', { name: 'Cam' })
+
+  function setup() {
+    const made = fakeCamera()
+    const object = {
+      updateWorldMatrix: vi.fn(),
+      // The engine writes the pose into the vector it is given: the camera's own.
+      getWorldPosition: vi.fn((out: Writes) => out.set(1, 2, 3)),
+      getWorldQuaternion: vi.fn((out: Writes) => out.set(0, 0.5, 0, 0.5)),
+      scale: { x: 4, y: 4, z: 4 },
+    }
+    // `as`: the stand-ins carry only the members the cut cameras touch.
+    const engine = { camera: { perspective: () => made } } as unknown as Engine
+    const cameras = createCutCameras(engine, () => ({
+      actor,
+      object: object as unknown as Object3D,
+    }))
+    return { made, object, cameras }
+  }
+
+  it('stands where the actor does, by its world position and rotation, scale left out', () => {
+    const { made, object, cameras } = setup()
+    // `as`: the stand-in is the camera the engine would make.
+    const camera = cameras.camera(actor.id) as unknown as typeof made
+    expect(camera).toBe(made)
+    expect(made.position.set).toHaveBeenLastCalledWith(1, 2, 3)
+    expect(made.quaternion.set).toHaveBeenLastCalledWith(0, 0.5, 0, 0.5)
+    // Not hung under the actor's node: its scale (or a parent's) would skew the view.
+    expect(made.add).not.toHaveBeenCalled()
+    expect(object.scale.x).toBe(4)
+  })
+
+  it('follows the actor as the scripts move it: the camera on air only', () => {
+    const { made, object, cameras } = setup()
+    // `as`: the stand-in is the camera the engine would make.
+    const camera = cameras.camera(actor.id) as unknown as Camera
+    object.getWorldPosition.mockImplementation((out: Writes) => out.set(5, 5, 5))
+    cameras.follow(camera)
+    expect(made.position.set).toHaveBeenLastCalledWith(5, 5, 5)
+    // A camera that is not ours is left where it is.
+    made.position.set.mockClear()
+    // `as`: the game's own camera, which these cameras never made.
+    cameras.follow({} as unknown as Camera)
+    expect(made.position.set).not.toHaveBeenCalled()
+  })
+
+  it('knows its own cameras, and lets them go', () => {
+    const { made, cameras } = setup()
+    // `as`: the stand-in is the camera the engine would make.
+    const camera = cameras.camera(actor.id) as unknown as Camera
+    expect(cameras.has(camera)).toBe(true)
+    expect(cameras.has(made as unknown as Camera)).toBe(true)
+    cameras.dispose()
+    expect(cameras.has(camera)).toBe(false)
+  })
+})

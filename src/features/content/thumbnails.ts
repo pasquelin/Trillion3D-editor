@@ -4,6 +4,7 @@ import { isUnder } from '@shared/domain/folder'
 import { THUMBNAILS_FOLDER } from '@shared/domain/project'
 import { orElse } from '@shared/promises'
 import { cachedToken } from '@/engines/core/palette'
+import { nextFrame } from '@/helpers/nextFrame'
 import { FILES_BURST_MS } from '@/hooks/useFilesSettled'
 import { isCompiledManifest, isInCompiledCache } from '@/model/compiledModel'
 import { parseFoliageTypeAsset } from '@/model/foliageAsset'
@@ -276,11 +277,6 @@ function movedTime(path: string, modified: number, revision: number): number | u
  */
 const landed = new Map<string, string | null>()
 const seenMoved = new Map<string, number>()
-
-const nextFrame = (run: () => void): void => {
-  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run)
-  else setTimeout(run, 0)
-}
 
 /** Asks for the frame that tells what lands, unless one is already asked for. */
 function tellSoon(): void {

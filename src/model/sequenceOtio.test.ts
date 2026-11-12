@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { STUDIO_METADATA_KEY } from '@shared/domain/studioMetadata'
+import { isRecord } from '@shared/guards'
 import { SECOND } from '@shared/domain/time'
 import { createActor } from './factory'
 import { emptySequence, type Sequence } from './sequence'
@@ -14,6 +16,7 @@ import {
   setKeys,
   spawnActors,
 } from './sequenceEdits'
+import { newKey } from '@/runtime/sequenceCurve'
 import { sequenceFromOtio, sequenceOf, sequenceToOtio } from './sequenceOtio'
 import written from './sequenceOtio.rich.otio?raw'
 
@@ -155,5 +158,58 @@ describe('a Level Sequence as OpenTimelineIO', () => {
     expect(() => sequenceFromOtio(montage)).toThrow(/not a Level Sequence/)
     const held = sample()
     expect(sequenceOf(held)).toEqual(held)
+  })
+})
+
+describe('a sequence read from a file', () => {
+  it('has its tangents settled, as the editor settles them: it draws as it plays', () => {
+    const lamp = { ...createActor('light', { name: 'Lamp' }), id: 'lamp' }
+    const made = ensureTrack(
+      emptySequence('cinematic', 'level-1'),
+      lamp,
+      'lightIntensity',
+      () => 't',
+    )
+    // Three rising auto keys with the slopes nobody worked out, as a file written elsewhere has.
+    const unsettled = {
+      ...made.sequence,
+      bindings: made.sequence.bindings.map(binding => ({
+        ...binding,
+        tracks: binding.tracks.map(track => ({
+          ...track,
+          channels: [{ keys: [0, 1, 3].map((value, at) => newKey(at * SECOND, value, 'cubic')) }],
+        })),
+      })),
+    }
+    const read = sequenceOf(JSON.parse(JSON.stringify(unsettled)))
+    const keys = read.bindings[0]?.tracks[0]?.channels[0]?.keys
+    expect(keys?.[1]?.leave).toBeGreaterThan(0)
+  })
+})
+
+describe('the engine’s own fields in a file', () => {
+  it('never override what the file’s core says of an event', () => {
+    const file: unknown = JSON.parse(
+      JSON.stringify(
+        sequenceToOtio(
+          putEvent(emptySequence('custom', 'a'), { id: 'e', at: SECOND, name: 'Door' }),
+          {
+            name: 'Gate',
+            cameraName: id => id,
+          },
+        ),
+      ),
+    )
+    if (!isRecord(file) || !isRecord(file.tracks) || !Array.isArray(file.tracks.markers))
+      throw new Error('an OTIO timeline with markers')
+    const marker: unknown = file.tracks.markers[0]
+    if (!isRecord(marker) || !isRecord(marker.metadata)) throw new Error('a marker')
+    const studio = marker.metadata[STUDIO_METADATA_KEY]
+    if (!isRecord(studio)) throw new Error('studio metadata')
+    studio.engine = { at: 5 * SECOND, name: 'Hijack', until: 7 * SECOND }
+
+    const read = sequenceOf(file)
+
+    expect(read.events[0]).toMatchObject({ at: SECOND, name: 'Door', until: 7 * SECOND })
   })
 })

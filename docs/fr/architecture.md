@@ -248,13 +248,14 @@ les clips de la bibliothèque qu'un graphe, un script ou une séquence nomme (`e
 
 Une séquence anime un modèle par sa piste Skeletal Animation (`SequenceBinding.animation` : des
 sous-pistes de blocs, les `ClipLane` d'ADS ; chaque bloc un clip, son décalage, sa vitesse, sa
-boucle, ses transitions d'entrée et de sortie). `runtime/sequenceAnimation.ts` porte `clipBlendAt`
-d'ADS : à la tête, les poses et leur poids, plus le poids de la piste entière sur l'animation propre
-du modèle (rien avant le premier bloc ni après le dernier, comme le Restore State). Le
-lecteur (`sequencePlayer.ts`, `animateFrame`) les remet à `modelAnimator.sequence` — dans l'aperçu
-(`features/animation/viewportAnimation.ts`, `sequenceViewportModel`), en mode Jeu et dans le jeu
-exporté. Dans le `.otio`, chaque sous-piste est une piste de clips (rôle `skeletalAnimation`), chaque
-bloc un clip qui renvoie à son fichier de mouvement, sa vitesse un `LinearTimeWarp`.
+boucle, ses transitions d'entrée et de sortie). `runtime/sequenceSpec.ts` les traduit en pistes
+d'animation du moteur (`animation.sequence`) : chaque sous-piste devient une piste sur le mélangeur
+du modèle (`modelAnimator.tracks`), au-dessus de son animation propre, et le moteur pose le clip de
+chaque bloc à la tête, pondéré par ses transitions. Hors des blocs, le modèle rejoue son animation
+propre. Même chemin dans l'aperçu (`features/animation/viewportAnimation.ts`,
+`sequenceViewportModel`), en mode Jeu et dans le jeu exporté. Dans le `.otio`, chaque sous-piste
+est une piste de clips (rôle `skeletalAnimation`), chaque bloc un clip qui renvoie à son fichier de
+mouvement, sa vitesse un `LinearTimeWarp`.
 
 ## L'éditeur d'images
 

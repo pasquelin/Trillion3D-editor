@@ -384,7 +384,7 @@ declare module '@game' {
     /** The file name: `'Intro'` for `Sequences/Intro.otio`. */
     readonly name: string
     readonly playing: boolean
-    /** Seconds on the sequence's own clock, the start of its playback range included. */
+    /** Seconds from the start of its playback range, as `seek` takes them. */
     readonly time: number
     /** Seconds from the start of its playback range to its end. */
     readonly duration: number
@@ -396,7 +396,10 @@ declare module '@game' {
     pause(): void
     /** Back to the start, not playing, the game's camera given back. */
     stop(): void
-    /** Jumps to a time in seconds on its clock and shows that frame, playing or not. */
+    /**
+     * Jumps to a time in seconds from the start of its playback range and shows that frame,
+     * playing or not.
+     */
     seek(seconds: number): void
     /** Called each time it reaches its end without looping; the result stops listening. */
     onFinished(listener: () => void): () => void

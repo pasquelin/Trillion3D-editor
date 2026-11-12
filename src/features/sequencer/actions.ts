@@ -11,8 +11,11 @@ import { JsonValue, type Actor, type Level } from '@/model/level'
 import { MixGroup, SoundGroup } from '@/model/sound'
 import {
   appliesTo,
+  Completion,
+  Extrapolation,
   Interpolation,
   MAX_FPS,
+  MAX_PLAY_RATE,
   MIN_FPS,
   SECTION_RATE,
   Sequence,
@@ -21,7 +24,11 @@ import {
   TRACK_FACTS,
   TRACK_PROPERTIES,
   TrackProperty,
+  WeightMode,
   type SequenceAnimSection,
+  type SequenceAudio,
+  type SequenceChannel,
+  type SequenceEvent,
 } from '@/model/sequence'
 import {
   addCut,
@@ -50,16 +57,17 @@ import {
   removeKeys,
   removeTracks,
   setKeys,
+  setTrackSettings,
   trackById,
   unbind,
   type KeyAt,
 } from '@/model/sequenceEdits'
 import { soundDuration } from '@/runtime/audio/soundBuffers'
 import { composedFrameAt } from '@/runtime/sequenceCompose'
-import { cutAt } from '@/runtime/sequenceEval'
+import { cutAt, sectionsAt } from '@/runtime/sequenceEval'
+import { newKey, settledKeys } from '@/runtime/sequenceCurve'
 import { editorAssets } from '@/vfs/projectUrls'
-import { sectionsAt } from '@/runtime/sequenceAnimation'
-import { currentValues } from '@/runtime/sequencePlayer'
+import { currentValues } from '@/runtime/sequenceValues'
 import { addActors, removeActors } from '@/model/edits'
 import { editLevel, requireLevel, useLevelStore } from '@/stores/level'
 import { noProject, projectFs } from '@/stores/project'
@@ -87,11 +95,115 @@ const PATH = z
 
 const SECONDS = z.number().min(0)
 
+/** A curve over the sequence's clock, given as keys; the engine's number tracks read it. */
+const CURVE_KEYS = z
+  .array(
+    z.object({
+      time: SECONDS.describe('Seconds on the sequence clock'),
+      value: z.number(),
+      interpolation: Interpolation.optional().describe('Cubic by default'),
+    }),
+  )
+  .describe('Keys of a curve; an empty list or null clears it')
+
+/** The channel `keys` make, its extrapolations kept; undefined for none. */
+function channelOf(
+  keys: z.infer<typeof CURVE_KEYS> | null,
+  held?: SequenceChannel,
+): SequenceChannel | undefined {
+  if (!keys || keys.length === 0) return undefined
+  const { preInfinity, postInfinity } = held ?? {}
+  return {
+    keys: settledKeys(
+      keys.map(key => newKey(secondsToUs(key.time), key.value, key.interpolation ?? 'cubic')),
+    ),
+    ...(preInfinity ? { preInfinity } : {}),
+    ...(postInfinity ? { postInfinity } : {}),
+  }
+}
+
+const EVENT_FIELDS = {
+  until: z
+    .number()
+    .min(0)
+    .nullable()
+    .optional()
+    .describe('Seconds: told at every frame from its time to here (a repeater); null, once only'),
+  fireForwards: z.boolean().optional().describe('Told when playing forwards; default true'),
+  fireBackwards: z.boolean().optional().describe('Told when playing backwards; default true'),
+}
+
+/**
+ * What an edit says of one optional field: nothing (undefined) keeps what the block held, and a
+ * value that is the field's own default (`clears`) takes the field off, so it can always be put
+ * back as it was.
+ */
+function settleField<T>(
+  asked: T | null | undefined,
+  held: T | undefined,
+  clears: (value: T) => boolean,
+): T | undefined {
+  if (asked === undefined) return held
+  return asked === null || clears(asked) ? undefined : asked
+}
+
+/** Microseconds from seconds, where given. */
+const usIf = (seconds: number | undefined): Us | undefined =>
+  seconds === undefined ? undefined : secondsToUs(seconds)
+
+/** A curve edit: the keys asked over the curve held, which keeps its extrapolations. */
+const curveEdit = (
+  asked: z.infer<typeof CURVE_KEYS> | null | undefined,
+  held: SequenceChannel | undefined,
+) => (asked === undefined ? held : channelOf(asked, held))
+
+/** The engine-only fields of an event at `at`, from what was asked over what it held. */
+function eventExtras(
+  sequence: Sequence,
+  fields: z.infer<z.ZodObject<typeof EVENT_FIELDS>>,
+  at: Us,
+  held?: SequenceEvent,
+) {
+  // null takes the span off; a time, 0 among them, is the end of one.
+  const asked =
+    fields.until === undefined || fields.until === null
+      ? fields.until
+      : timeOf(sequence, fields.until)
+  // A span that ends before it starts is one the engine refuses, and the sequence with it.
+  if (typeof asked === 'number' && asked < at)
+    throw new Error('until must not be before the event’s time')
+  return {
+    until: settleField(asked, held?.until, () => false),
+    fireForwards: settleField(fields.fireForwards, held?.fireForwards, on => on),
+    fireBackwards: settleField(fields.fireBackwards, held?.fireBackwards, on => on),
+  }
+}
+
+const AUDIO_FIELDS = {
+  loop: z.boolean().optional().describe('The sound loops: it is never resynced to the clock'),
+  easeIn: SECONDS.optional().describe('Seconds its volume rises over from its start'),
+  easeOut: SECONDS.optional().describe('Seconds its volume falls over to its end'),
+  pitch: CURVE_KEYS.nullable().optional().describe('Its pitch over the clock, 1 the sound’s own'),
+  volumeCurve: CURVE_KEYS.nullable().optional().describe('Its volume over the clock, times volume'),
+}
+
+/** The engine-only fields of a sound, from what was asked over what it held. */
+function audioExtras(fields: z.infer<z.ZodObject<typeof AUDIO_FIELDS>>, held?: SequenceAudio) {
+  return {
+    loop: settleField(fields.loop, held?.loop, on => !on),
+    easeIn: settleField(usIf(fields.easeIn), held?.easeIn, at => at === 0),
+    easeOut: settleField(usIf(fields.easeOut), held?.easeOut, at => at === 0),
+    // Both curves keep their extrapolations through an edit of their keys.
+    pitch: curveEdit(fields.pitch, held?.pitch),
+    volumeCurve: curveEdit(fields.volumeCurve, held?.volumeCurve),
+  }
+}
+
 const PAYLOAD = z
   .record(z.string(), JsonValue)
   .describe('Data the listeners receive, e.g. { "door": "Gate" }')
 
-const FORMAT_HINT = `A Level Sequence (${SEQUENCE_EXTENSION}, OpenTimelineIO) animates the actors of ONE scene (levelId): bindings (an actor by id) hold tracks — ${TRACK_PROPERTIES.map(property => `${property} (${TRACK_FACTS[property].channels.join(', ')})`).join('; ')} — of keys { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | user | break, arrive, leave (slopes per second) }. Rotation is in degrees, colours 0-1 sRGB, visible 0 or 1. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }] }): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration } say which camera actor the game is seen through; events { at, name, payload } are put on the game's bus (scripts hear game.on(name)). Settings: fps, start / end (the playback range, µs), loop, playOnStart (plays when its scene starts, in play mode and in the exported game). Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / onFinished(fn).`
+const FORMAT_HINT = `A Level Sequence (${SEQUENCE_EXTENSION}, OpenTimelineIO) animates the actors of ONE scene (levelId): bindings (an actor by id) hold tracks — ${TRACK_PROPERTIES.map(property => `${property} (${TRACK_FACTS[property].channels.join(', ')})`).join('; ')} — each track { id, property, channels, completion? }, a channel { keys, preInfinity?, postInfinity? }, a key { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | smartAuto | user | break, arrive, leave (slopes per second), weightMode?: none | arrive | leave | both, arriveWeight?, leaveWeight? (the length of a tangent's handle, in seconds and values; only a cubic user or break key has them, the engine works an auto or smartAuto key's out and a linear key's are its chords) }. A channel goes on past its keys as preInfinity / postInfinity say: constant (the default, held), linear (the end key's slope), cycle, cycleWithOffset (each lap a lap's rise higher), oscillate (every other lap backwards) or none (no value, the actor keeps its own). completion says what a track leaves once the sequence stops or ends: keep (its last frame, the default of the game) or restore (what it found; the editor's preview always restores). Rotation is in degrees, colours 0-1 sRGB, visible 0 or 1. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }], completion? }, restore by default: the model plays its own animation again): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs), endOffset? (µs cut off the clip's end), firstLoopStartOffset? (µs into the cut clip the first lap starts at), reverse?, weight? (a channel: the section's weight over the sequence's clock, 1 where it has no key) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration } say which camera actor the game is seen through; events { at, name, payload, until?, fireForwards?, fireBackwards? } are put on the game's bus (scripts hear game.on(name)) — with until (µs, not before at) an event is told at every frame from at to until, a repeater; fireForwards / fireBackwards (true by default) say whether playing in that direction tells it. Sounds audio { path, start, duration, offset (µs into the file), volume, group?, loop?, easeIn?, easeOut? (µs the volume rises over from the start and falls over to the end), volumeCurve? (a channel, times volume; where it has no value the sound's own volume holds), pitch? (a channel, 1 the sound's own) } and sub-sequences subs { path, start, duration, offset } play on the same clock. Settings: fps, start / end (the playback range, µs), playRate (above 0, 16 at most: how fast the head runs), loop, pauseAtEnd (the sequence stops on its last frame instead of finishing, its tracks not completed), playOnStart (plays when its scene starts, in play mode and in the exported game). Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / onFinished(fn).`
 
 const family = fileFamily({
   kind: 'levelSequence',
@@ -317,6 +429,18 @@ const SETTINGS_INPUT = z.object({
   start: SECONDS.optional().describe('Seconds: where the playback range starts'),
   end: z.number().positive().optional().describe('Seconds: where the playback range ends'),
   loop: z.boolean().optional().describe('Starts over at the end instead of stopping'),
+  playRate: z
+    .number()
+    .gt(0)
+    .max(MAX_PLAY_RATE)
+    .optional()
+    .describe("How fast the head runs, 1 as the clock does (the engine's playRate)"),
+  pauseAtEnd: z
+    .boolean()
+    .optional()
+    .describe(
+      "Holds its last frame at the end, its tracks not completed (the engine's pauseAtEnd)",
+    ),
   playOnStart: z
     .boolean()
     .optional()
@@ -393,6 +517,32 @@ const SECTION_FIELDS = {
   fadeOut: SECONDS.optional().describe(
     "Ease out, seconds: it blends out into the next one, or back to the model's own animation",
   ),
+  endOffset: SECONDS.optional().describe('Seconds of the clip cut at its end'),
+  firstLoopStartOffset: SECONDS.optional().describe(
+    'Seconds into the cut clip where its first lap starts',
+  ),
+  reverse: z.boolean().optional().describe('Plays the clip backwards'),
+  weight: CURVE_KEYS.nullable()
+    .optional()
+    .describe(
+      'The section’s weight over the sequence clock (1 where it has no key); null clears it',
+    ),
+}
+
+type SectionFields = z.infer<z.ZodObject<typeof SECTION_FIELDS>>
+
+/** The engine-only fields of a section, from what was asked over what it held. */
+function sectionExtras(fields: SectionFields, held?: SequenceAnimSection) {
+  return {
+    endOffset: settleField(usIf(fields.endOffset), held?.endOffset, at => at === 0),
+    firstLoopStartOffset: settleField(
+      usIf(fields.firstLoopStartOffset),
+      held?.firstLoopStartOffset,
+      at => at === 0,
+    ),
+    reverse: settleField(fields.reverse, held?.reverse, on => !on),
+    weight: curveEdit(fields.weight, held?.weight),
+  }
 }
 
 /** The track a section is laid on: the model's, made (and bound) when it has none. */
@@ -411,8 +561,7 @@ function trackFor(sequence: Sequence, actorId: string) {
 const framedOr = (sequence: Sequence, seconds: number | undefined, fallback: Us): Us =>
   seconds === undefined ? fallback : timeOf(sequence, seconds)
 
-const usOr = (seconds: number | undefined, fallback: Us): Us =>
-  seconds === undefined ? fallback : secondsToUs(seconds)
+const usOr = (seconds: number | undefined, fallback: Us): Us => usIf(seconds) ?? fallback
 
 const ANIMATION_ACTIONS: ActionDef[] = [
   defineAction({
@@ -457,6 +606,7 @@ const ANIMATION_ACTIONS: ActionDef[] = [
           loop: fields.loop ?? true,
           fadeIn: secondsToUs(fields.fadeIn ?? 0),
           fadeOut: secondsToUs(fields.fadeOut ?? 0),
+          ...sectionExtras(fields),
         })
       })
       patchSequencerView(at, { selected: [clipRef('anim', id)] })
@@ -467,7 +617,7 @@ const ANIMATION_ACTIONS: ActionDef[] = [
     name: 'levelSequence.editAnimation',
     title: 'actions.levelSequence.editAnimation',
     description:
-      "Changes an animation section of a model's Skeletal Animation track (its section properties): clip (as levelSequence.addAnimation takes it), time (moves it), offset, duration, playRate, loop, fadeIn, fadeOut (seconds), laneId (moves it to another lane of its track). One undoable step.",
+      "Changes an animation section of a model's Skeletal Animation track (its section properties): clip (as levelSequence.addAnimation takes it), time (moves it), offset, duration, playRate, loop, fadeIn, fadeOut, endOffset, firstLoopStartOffset (seconds), reverse, weight (a curve of keys), laneId (moves it to another lane of its track). One undoable step.",
     input: z.object({
       path: PATH,
       sectionId: z.string().min(1),
@@ -497,6 +647,7 @@ const ANIMATION_ACTIONS: ActionDef[] = [
           loop: fields.loop ?? section.loop,
           fadeIn: usOr(fields.fadeIn, section.fadeIn),
           fadeOut: usOr(fields.fadeOut, section.fadeOut),
+          ...sectionExtras(fields, section),
         })
       })
       return summary(at)
@@ -545,11 +696,21 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.settings',
     title: 'actions.levelSequence.settings',
     description:
-      "Sets a Level Sequence's frame rate, playback range (seconds), loop, play on start, or makes it animate the open scene. One undoable step; save with levelSequence.save.",
+      "Sets a Level Sequence's frame rate, playback range (seconds), loop, play rate, pause at end, play on start, or makes it animate the open scene. One undoable step; save with levelSequence.save.",
     input: SETTINGS_INPUT,
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, fps, start, end, loop, playOnStart, claimOpenScene }) => {
+    run: async ({
+      path,
+      fps,
+      start,
+      end,
+      loop,
+      playRate,
+      pauseAtEnd,
+      playOnStart,
+      claimOpenScene,
+    }) => {
       const at = await edit(path, sequence => {
         const rate = fps ?? sequence.fps
         const level = claimOpenScene ? useLevelStore.getState().level : null
@@ -560,6 +721,8 @@ const EDIT_ACTIONS: ActionDef[] = [
           start: start === undefined ? sequence.start : snapToFrame(secondsToUs(start), rate),
           end: end === undefined ? sequence.end : snapToFrame(secondsToUs(end), rate),
           loop: loop ?? sequence.loop,
+          playRate: playRate ?? sequence.playRate,
+          pauseAtEnd: pauseAtEnd ?? sequence.pauseAtEnd,
           playOnStart: playOnStart ?? sequence.playOnStart,
           levelId: level ? level.id : sequence.levelId,
         }
@@ -724,7 +887,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.editKeys',
     title: 'actions.levelSequence.editKeys',
     description:
-      "Sets keys' interpolation (cubic, linear, constant), tangent mode (auto, user, break), slopes (arrive, leave, value per second: setting one turns an auto key to user) or value, on every channel of the track or on one (channel: 0 for x / r). Visibility keys always hold. One undoable step.",
+      "Sets keys' interpolation (cubic, linear, constant), tangent mode (auto, smartAuto, user, break), slopes (arrive, leave, value per second: setting one turns an auto key to user), weights (weightMode, arriveWeight, leaveWeight) or value, on every channel of the track or on one (channel: 0 for x / r). Visibility keys always hold. One undoable step.",
     input: z.object({
       path: PATH,
       keys: KEY_REFS,
@@ -733,6 +896,11 @@ const EDIT_ACTIONS: ActionDef[] = [
       arrive: z.number().optional(),
       leave: z.number().optional(),
       value: z.number().optional(),
+      weightMode: WeightMode.optional().describe(
+        'Which tangents carry a weight of their own (the length of their handle): none, arrive, leave, both',
+      ),
+      arriveWeight: z.number().min(0).optional().describe('Length of the arriving handle'),
+      leaveWeight: z.number().min(0).optional().describe('Length of the leaving handle'),
       channel: z.number().int().min(0).optional(),
     }),
     risk: 'edit',
@@ -744,6 +912,23 @@ const EDIT_ACTIONS: ActionDef[] = [
       await inEditGesture(gesture, () => edit(at, edited))
       return summary(at)
     },
+  }),
+  defineAction({
+    name: 'levelSequence.trackSettings',
+    title: 'actions.levelSequence.trackSettings',
+    description:
+      "Sets what a track does at the end — completion: keep holds its last frame, restore gives back what it found (absent: the game keeps, the editor's preview restores; a Skeletal Animation track restores by default) — and, on a property track, what its channels give before their first key and after their last (preInfinity, postInfinity: constant, linear, cycle, cycleWithOffset, oscillate, none). One undoable step.",
+    input: z.object({
+      path: PATH,
+      trackId: z.string().min(1),
+      completion: Completion.optional(),
+      preInfinity: Extrapolation.optional(),
+      postInfinity: Extrapolation.optional(),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, trackId, ...change }) =>
+      summary(await edit(path, sequence => setTrackSettings(sequence, trackId, change))),
   }),
   defineAction({
     name: 'levelSequence.addCut',
@@ -832,20 +1017,23 @@ const EDIT_ACTIONS: ActionDef[] = [
       name: z.string().min(1).describe('The message scripts listen for, e.g. "OpenDoor"'),
       time: SECONDS.optional().describe('Seconds. Default: the playhead'),
       payload: PAYLOAD.optional(),
+      ...EVENT_FIELDS,
     }),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, name, time, payload }) => {
+    run: async ({ path, name, time, payload, ...fields }) => {
       const at = await family.target(path)
       const id = newId()
-      await edit(at, sequence =>
-        putEvent(sequence, {
+      await edit(at, sequence => {
+        const when = framedOr(sequence, time, sequencerViewOf(at).playhead)
+        return putEvent(sequence, {
           id,
           name,
-          at: framedOr(sequence, time, sequencerViewOf(at).playhead),
+          at: when,
           ...(payload ? { payload } : {}),
-        }),
-      )
+          ...eventExtras(sequence, fields, when),
+        })
+      })
       patchSequencerView(at, { selected: [clipRef('event', id)] })
       return { ...summary(at), eventId: id }
     },
@@ -853,26 +1041,35 @@ const EDIT_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.editEvent',
     title: 'actions.levelSequence.editEvent',
-    description: 'Renames, moves (seconds) or changes the payload of an event. One undoable step.',
+    description:
+      'Renames, moves (seconds), changes the payload of an event, makes it a repeater (until: told at every frame up to that second) or sets whether it fires playing forwards or backwards. One undoable step.',
     input: z.object({
       path: PATH,
       eventId: z.string().min(1),
       name: z.string().min(1).optional(),
       time: SECONDS.optional(),
       payload: PAYLOAD.optional(),
+      ...EVENT_FIELDS,
     }),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, eventId, name, time, payload }) => {
+    run: async ({ path, eventId, name, time, payload, ...fields }) => {
       const at = await edit(path, sequence => {
         const event = sequence.events.find(one => one.id === eventId)
         if (!event) throw new Error(`No event ${eventId} in this sequence`)
-        return putEvent(sequence, {
-          ...event,
-          name: name ?? event.name,
-          at: framedOr(sequence, time, event.at),
-          ...(payload ? { payload } : {}),
-        })
+        const when = framedOr(sequence, time, event.at)
+        return putEvent(
+          sequence,
+          {
+            ...event,
+            name: name ?? event.name,
+            at: when,
+            ...(payload ? { payload } : {}),
+            ...eventExtras(sequence, fields, when, event),
+          },
+          // An end the edit gives stays where it was given; else it goes with the start.
+          fields.until === undefined,
+        )
       })
       return summary(at)
     },
@@ -900,10 +1097,11 @@ const EDIT_ACTIONS: ActionDef[] = [
       duration: z.number().positive().optional().describe("Seconds. Default: to the file's end"),
       volume: z.number().min(0).max(4).optional(),
       group: SoundGroup.optional().describe('Its sound class; absent, Master alone'),
+      ...AUDIO_FIELDS,
     }),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, sound, time, offset, duration, volume, group }) => {
+    run: async ({ path, sound, time, offset, duration, volume, group, ...fields }) => {
       const at = await family.target(path)
       const length = await soundLength(sound)
       const id = newId()
@@ -920,6 +1118,7 @@ const EDIT_ACTIONS: ActionDef[] = [
           duration: Math.min(length - into, framedOr(sequence, duration, length)),
           volume: volume ?? 1,
           ...(group ? { group } : {}),
+          ...audioExtras(fields),
         })
       })
       patchSequencerView(at, { selected: [clipRef('audio', id)] })
@@ -930,7 +1129,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.editAudio',
     title: 'actions.levelSequence.editAudio',
     description:
-      'Moves (time), trims (offset, duration, in seconds) or changes the volume or the sound class (group: music, sfx, voice, or master for Master alone) of a sound of the sequence. One undoable step.',
+      'Moves (time), trims (offset, duration, in seconds) or changes the volume, the sound class (group: music, sfx, voice, or master for Master alone), loop, easeIn, easeOut (seconds), pitch or volumeCurve (curves of keys) of a sound of the sequence. One undoable step.',
     input: z.object({
       path: PATH,
       audioId: z.string().min(1),
@@ -939,10 +1138,11 @@ const EDIT_ACTIONS: ActionDef[] = [
       duration: z.number().positive().optional(),
       volume: z.number().min(0).max(4).optional(),
       group: MixGroup.optional().describe('music, sfx, voice; master takes it out of any class'),
+      ...AUDIO_FIELDS,
     }),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, audioId, time, offset, duration, volume, group }) => {
+    run: async ({ path, audioId, time, offset, duration, volume, group, ...fields }) => {
       const at = await edit(path, sequence => {
         const sound = sequence.audio.find(one => one.id === audioId)
         if (!sound) throw new Error(`No sound ${audioId} in this sequence`)
@@ -953,6 +1153,7 @@ const EDIT_ACTIONS: ActionDef[] = [
           duration: framedOr(sequence, duration, sound.duration),
           volume: volume ?? sound.volume,
           group: group === undefined ? sound.group : group === 'master' ? undefined : group,
+          ...audioExtras(fields, sound),
         })
       })
       return summary(at)
@@ -1191,7 +1392,11 @@ const VIEW_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: async ({ path, playing }) => {
       const at = await family.target(path)
-      setPlaying(at, playing ?? !sequencerViewOf(at).playing)
+      const next = playing ?? !sequencerViewOf(at).playing
+      // A sequence of another scene is not previewed here: refused, with the reason, rather than
+      // reported as playing. One of no scene (sounds and events alone) plays on its own.
+      if (next && valueOf(at).levelId) sceneOf(valueOf(at))
+      setPlaying(at, next)
       return {
         playing: sequencerViewOf(at).playing,
         playhead: usToSeconds(sequencerViewOf(at).playhead),

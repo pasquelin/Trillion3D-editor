@@ -1,0 +1,867 @@
+import type {
+  AnimationSection,
+  AudioSection,
+  Camera,
+  Clip,
+  Completion,
+  CurveKey,
+  CurveSpec,
+  Light,
+  Object3D,
+  SequenceMixer,
+  SequenceSoundVoice,
+  SequenceSpec,
+  SequenceTrack as EngineTrack,
+  SequenceView,
+  StepSpec,
+} from 'trillion3d'
+import { toLinear, toSrgb } from '@shared/domain/color'
+import { defined } from '@shared/guards'
+import { clamp } from '@shared/numeric'
+import { SECOND, usToSeconds, type Us } from '@shared/domain/time'
+import type { Actor } from '@/model/level'
+import type {
+  Extrapolation,
+  HandleSide,
+  SequenceAnimLane,
+  SequenceAnimSection,
+  SequenceAudio,
+  SequenceChannel,
+  SequenceEvent,
+  SequenceKey,
+  SequenceTrack,
+  Sequence,
+  TrackProperty,
+} from '@/model/sequence'
+import { lightOf, materialsOf } from './actors'
+import { effectAt } from './particles/effects'
+import type { ComposedSequence } from './sequenceCompose'
+import { lastAtOrBefore } from './animation/curveMath'
+import {
+  computes,
+  isCycling,
+  isWeighted,
+  keepsWeights,
+  keptWeights,
+  lapOf,
+  movedChannel,
+  newKey,
+  readAt,
+  segmentKind,
+  settledKeys,
+  slope,
+  weightedPiece,
+  type Handle,
+} from './sequenceCurve'
+
+/**
+ * A composed sequence (`sequenceCompose.ts`) as the engine's own `SequenceSpec`: the document
+ * stays the truth, the engine's sequence player (`animation.sequence`) evaluates and plays it —
+ * its curves, its head, its events, its sounds, its cuts and its clips. Nothing here knows React
+ * or the editor: it ships in the exported player.
+ *
+ * A sub-sequence's tracks are laid on the outer clock, cut to its section, and written before the
+ * outer sequence's own: of two tracks on one property the later writes last, so the outer one
+ * wins where it has keys, as `composedFrameAt` does.
+ */
+
+/** An actor of the scene and the engine object that stands for it. */
+export type BoundActor = { actor: Actor; object: Object3D }
+
+/** What a model's mixer lends a Skeletal Animation track, once the model has loaded. */
+export type ModelTracks = {
+  mixer: SequenceMixer
+  /** A clip a section names (the model's own, a motion file, the library's); null if unread. */
+  clip(name: string): Promise<Clip | null>
+}
+
+/** A model's animation, which may not have loaded yet: the sequence is made again when it has. */
+export type ModelSource = {
+  /** What the track plays on; null until the model has loaded. */
+  tracks(): ModelTracks | null
+  /** Tells `told` once the model has loaded; the result stops telling. */
+  onBound(told: () => void): () => void
+}
+
+/**
+ * The models a sequence waits for: `model(id)` answers what a model's animation track plays on, or
+ * null while it loads — noting that the sequence is to be made again once it has (`onLoaded`) —,
+ * and `release()` stops waiting. Shared by the game's player and the editor's preview, which
+ * differ only in where a model comes from (`sourceOf`) and what they do when one has loaded.
+ */
+export function modelWaits(
+  sourceOf: (actorId: string) => ModelSource | null,
+  onLoaded: () => void,
+) {
+  const waits = new Map<string, () => void>()
+  return {
+    model(id: string): ModelTracks | null {
+      const source = sourceOf(id)
+      const tracks = source?.tracks() ?? null
+      if (source && !tracks && !waits.has(id))
+        waits.set(
+          id,
+          source.onBound(() => {
+            waits.delete(id)
+            onLoaded()
+          }),
+        )
+      return tracks
+    },
+    release() {
+      for (const stop of waits.values()) stop()
+      waits.clear()
+    },
+  }
+}
+
+/** What the spec reads from the world it plays in. */
+type SpecHost = {
+  bound(actorId: string): BoundActor | null
+  /** The camera a cut looks through for a camera actor, posed with it and with its lens. */
+  camera(actorId: string): Camera | null
+  /**
+   * What a track leaves once the sequence stops or ends: the game keeps the last frame, the
+   * editor's preview gives every object back as the scene file has it.
+   */
+  completion: Completion
+  /** The view the cuts lend their cameras to; absent, the sequence has no camera cut track. */
+  view?: SequenceView
+  /**
+   * What a model's animation track plays on; null for no model, or one still loading (its track is
+   * left out, and the host makes the sequence again when it has loaded).
+   */
+  model(actorId: string): ModelTracks | null
+  /** The voice that plays a sound; null where nothing can sound. */
+  voice(sound: SequenceAudio): SequenceSoundVoice | null
+}
+
+/** The sequence's own clock: a layer's times moved onto its outer one, cut to its section. */
+type Window = { shift: Us; from: Us; to: Us; cut: boolean }
+
+/** The outer sequence itself: nothing moved, nothing cut. */
+const ROOT: Window = { shift: 0, from: 0, to: Infinity, cut: false }
+
+/** Where a block of `start` to `end` stands in the window, on the outer clock; null if outside. */
+function place(window: Window, start: Us, end: Us): { start: Us; end: Us } | null {
+  const placed = {
+    start: Math.max(start + window.shift, window.from),
+    end: Math.min(end + window.shift, window.to),
+  }
+  return placed.end > placed.start ? placed : null
+}
+
+/** What a colour track writes: the engine colour's components, linear. */
+type Rgb = { r: number; g: number; b: number; setRGB(r: number, g: number, b: number): unknown }
+
+/**
+ * A colour as the editor keys it, in sRGB held to 0–1, over the engine's linear one: the engine's
+ * track reads the components it keeps and writes the ones it evaluates through this target, which
+ * converts them and holds them to 0–1 on every write, between keys too, as the game always did.
+ */
+function heldColour(colour: Rgb): { color: Rgb } {
+  const held = (value: number) => toLinear(clamp(value, 0, 1))
+  return {
+    color: {
+      get r() {
+        return toSrgb(colour.r)
+      },
+      get g() {
+        return toSrgb(colour.g)
+      },
+      get b() {
+        return toSrgb(colour.b)
+      },
+      setRGB: (r, g, b) => colour.setRGB(held(r), held(g), held(b)),
+    },
+  }
+}
+
+/** A light's intensity held at zero and up on every write, as the game always held it. */
+function heldIntensity(light: Light): { intensity: number } {
+  return {
+    get intensity() {
+      return light.intensity
+    },
+    set intensity(value: number) {
+      light.intensity = Math.max(0, value)
+    },
+  }
+}
+
+/**
+ * A key's weights as the engine takes them, scaled with the values: a weight is the length of a
+ * handle in the plane of seconds and values, so scaling the values changes it (`scaledHandle`).
+ */
+function weightsOf(key: SequenceKey, scale: number) {
+  const weight = (length: number | undefined, tangent: number) =>
+    length === undefined || scale === 1
+      ? length
+      : scaledHandle({ slope: tangent, weight: length }, scale).weight
+  const arriveWeight = weight(key.arriveWeight, key.arrive)
+  const leaveWeight = weight(key.leaveWeight, key.leave)
+  return defined({ weightMode: key.weightMode, arriveWeight, leaveWeight })
+}
+
+/**
+ * A key as the engine takes it, its values and slopes scaled. A key that computes its tangents is
+ * sent none, for the engine to work out as the editor does (`settledKeys`) — or, with `given`, as
+ * a manual key with the tangents the Curves panel draws, for curves where keys are added around
+ * it that must not make the engine settle it again.
+ */
+function keyOf(key: SequenceKey, shift: Us, scale: number, given = false): CurveKey {
+  const computed = computes(key)
+  const none = computed && !given
+  return {
+    time: usToSeconds(key.time + shift),
+    value: key.value * scale,
+    interpolation: key.interpolation,
+    // The document's tangent modes are the engine's, by name.
+    tangentMode: computed && given ? 'user' : key.tangentMode,
+    arriveTangent: none ? 0 : key.arrive * scale,
+    leaveTangent: none ? 0 : key.leave * scale,
+    ...(keepsWeights(key) ? weightsOf(key, scale) : {}),
+  }
+}
+
+/**
+ * A key inside a cut section (`key` settled, its tangents the engine's own, its weights already
+ * taken off where the engine zeroes them). The engine works the tangents of an auto or linear key
+ * out again from the keys next to it, which a cut changes: so each goes as a cubic key with its
+ * tangents given — a linear segment, tangents equal to its chord, is the same line —, a constant
+ * one staying constant.
+ */
+function cutKey(key: SequenceKey, shift: Us, scale: number): CurveKey {
+  return {
+    time: usToSeconds(key.time + shift),
+    value: key.value * scale,
+    interpolation: key.interpolation === 'constant' ? 'constant' : 'cubic',
+    tangentMode: key.tangentMode === 'break' ? 'break' : 'user',
+    arriveTangent: key.arrive * scale,
+    leaveTangent: key.leave * scale,
+    ...weightsOf(key, scale),
+  }
+}
+
+/** Most laps of a cycling channel laid inside a section: a longer section is cut short here. */
+const MAX_LAPS = 500
+
+/** The handle of the key as the engine takes it, its length scaled with the slope it follows. */
+function scaledHandle(handle: Handle, scale: number): Handle {
+  const across = handle.weight / Math.hypot(1, handle.slope)
+  const rise = handle.slope * scale
+  return { slope: rise, weight: across * Math.hypot(1, rise) }
+}
+
+/** A sent key given a handle on `side`: its tangent and weight, the mode counting the side. */
+function withHandle(key: CurveKey, side: HandleSide, handle: Handle): void {
+  const other: HandleSide = side === 'arrive' ? 'leave' : 'arrive'
+  if (side === 'arrive') {
+    key.arriveTangent = handle.slope
+    key.arriveWeight = handle.weight
+  } else {
+    key.leaveTangent = handle.slope
+    key.leaveWeight = handle.weight
+  }
+  key.weightMode = key.weightMode === 'both' || key.weightMode === other ? 'both' : side
+}
+
+/**
+ * The keys of a channel inside a layer's section: its own keys and, where it cycles, the laps of
+ * them from the one the section starts in to the one it ends in (`lapOf`), each with its tangents
+ * given (`cutKey`); and the section's two edges, keys with the value and the slope the channel has
+ * there (`readAt`) — constant inside a constant segment, and in a weighted one the exact piece of
+ * the curve, handles and weights, split with the keys next to it —, so the curve through the
+ * section is the channel's own, extrapolation included. A segment the engine plays linear is sent
+ * with both ends' tangents the chord. Where the channel goes on from its end held or along its
+ * line, the end key's tangent toward the edge is the edge's slope, which makes that stretch the
+ * straight one it is. Where the channel gives no value (an extrapolation of `none`) no edge is
+ * keyed. The engine writes nothing outside the section: the caller gives the curve no
+ * extrapolation.
+ */
+function cutKeys(
+  channel: SequenceChannel,
+  settled: readonly SequenceKey[],
+  window: Window,
+  scale: number,
+): CurveKey[] {
+  // The weights the engine would zero are taken off first, so that a lap run backwards (which
+  // gives its keys another kind) keeps what the original key's kind decided.
+  const keys = settled.map(keptWeights)
+  const first = keys[0]
+  const last = keys[keys.length - 1]
+  if (!first || !last) return []
+  const pre = channel.preInfinity ?? 'constant'
+  const post = channel.postInfinity ?? 'constant'
+  const span = last.time - first.time
+  const ownFrom = window.from - window.shift
+  const ownTo = window.to - window.shift
+  // The laps the section starts in and ends in, before the keys and after them.
+  const startLap = span > 0 ? Math.floor((ownFrom - first.time) / span) : 0
+  const endLap = span > 0 ? Math.floor((ownTo - first.time) / span) : 0
+  const all: SequenceKey[] = []
+  /** The laps `from` to `to` of a cycling extrapolation (`mode`), laid after the keys so far. */
+  const addLaps = (mode: Extrapolation, from: number, to: number) => {
+    if (isCycling(mode))
+      for (let lap = from; lap <= to; lap += 1) all.push(...lapOf(keys, lap, mode))
+  }
+  addLaps(pre, Math.max(startLap, Math.min(endLap, -1) - MAX_LAPS + 1), Math.min(endLap, -1))
+  all.push(...keys)
+  const afterFrom = Math.max(startLap, 1)
+  addLaps(post, afterFrom, Math.min(endLap, afterFrom + MAX_LAPS - 1))
+  // A segment the engine plays linear has the chord at both its ends, whatever its next key holds.
+  for (let at = 0; at + 1 < all.length; at += 1) {
+    const from = all[at]
+    const to = all[at + 1]
+    if (!from || !to || to.time === from.time || segmentKind(from, to) !== 'linear') continue
+    const chord = slope(from, to)
+    all[at] = { ...from, leave: chord }
+    all[at + 1] = { ...to, arrive: chord }
+  }
+
+  const inside = all.filter(key => key.time >= ownFrom && key.time <= ownTo)
+  const placed = inside.map(key => cutKey(key, window.shift, scale))
+  /** Where the last key placed so far stands on the key's own clock. */
+  const latest = inside[inside.length - 1]?.time ?? ownFrom
+  /** The authored segment around `time`: the key at or before it and the one after. */
+  const around = (time: Us) => {
+    const at = lastAtOrBefore(all.length, index => all[index]?.time ?? 0, time)
+    const from = all[at]
+    const to = all[at + 1]
+    return from && to && from.time <= time && time < to.time ? { from, to } : null
+  }
+  /** The handles of the piece of a weighted segment that `start` to `end` cuts, none otherwise. */
+  const pieceOf = (start: Us, end: Us) => {
+    const segment = around(start)
+    if (!segment || !isWeighted(segment.from, segment.to)) return null
+    return weightedPiece(segment.from, segment.to, start, Math.min(end, segment.to.time))
+  }
+  /** The channel at the section's edge `time`: its value and slope, none where it gives none. */
+  const edge = (time: Us): CurveKey | null => {
+    const own = time - window.shift
+    const read = readAt(keys, own, channel)
+    if (!read) return null
+    // The exact slope of the curve the engine plays there, scaled as the values are.
+    const rise = read.slope * scale
+    const segment = around(own)
+    return {
+      time: usToSeconds(time),
+      value: read.value * scale,
+      // Inside a constant segment the channel holds, and so does the edge.
+      interpolation:
+        segment && segmentKind(segment.from, segment.to) === 'constant' ? 'constant' : 'cubic',
+      // One slope, the engine reading a user key's as both its own.
+      tangentMode: 'user',
+      arriveTangent: rise,
+      leaveTangent: rise,
+    }
+  }
+  /**
+   * Keys the section's `head` or `tail` edge where the keys placed do not already stand on it. A
+   * weighted piece gives the edge and the key next to it the handles that cut it; otherwise, where
+   * the channel goes on held or in a line past its last (or before its first) key, that key's
+   * tangent toward the edge is the edge's slope.
+   */
+  const addEdge = (end: 'head' | 'tail') => {
+    const head = end === 'head'
+    const time = head ? window.from : window.to
+    const next = head ? placed[0] : placed[placed.length - 1]
+    if (next && (head ? next.time <= usToSeconds(time) : next.time >= usToSeconds(time))) return
+    const edged = edge(time)
+    if (!edged) return
+    const piece = head ? pieceOf(ownFrom, ownTo) : pieceOf(latest, ownTo)
+    if (piece) {
+      const onEdge: HandleSide = head ? 'leave' : 'arrive'
+      const onKey: HandleSide = head ? 'arrive' : 'leave'
+      withHandle(edged, onEdge, scaledHandle(piece[onEdge], scale))
+      // The key the piece ends at, if the section holds it, takes the piece's other handle.
+      if (next) withHandle(next, onKey, scaledHandle(piece[onKey], scale))
+    } else if (
+      next &&
+      !isCycling(head ? pre : post) &&
+      (head ? ownFrom < first.time : ownTo > last.time)
+    ) {
+      if (head) next.arriveTangent = edged.leaveTangent
+      else next.leaveTangent = edged.arriveTangent
+    }
+    if (head) placed.unshift(edged)
+    else placed.push(edged)
+  }
+  addEdge('head')
+  addEdge('tail')
+  return placed
+}
+
+/**
+ * One channel as a curve; undefined for one with no key, which leaves the actor its own value.
+ * Inside a layer it is cut to the section and writes nothing outside it (`cutKeys`).
+ */
+function curveOf(
+  channel: SequenceChannel | undefined,
+  window: Window,
+  scale: number = 1,
+): CurveSpec | undefined {
+  // The same keys, one per instant, tangents settled: what the Curves panel draws. A cut section
+  // sends them given, linear keys' too.
+  if (!channel) return undefined
+  const keys = settledKeys(channel.keys, window.cut)
+  if (keys.length === 0) return undefined
+  if (window.cut)
+    return {
+      keys: cutKeys(channel, keys, window, scale),
+      preInfinity: 'none',
+      postInfinity: 'none',
+    }
+  return {
+    keys: keys.map(key => keyOf(key, 0, scale)),
+    ...defined({ preInfinity: channel.preInfinity, postInfinity: channel.postInfinity }),
+  }
+}
+
+const stepsOf = (
+  channel: SequenceChannel | undefined,
+  window: Window,
+): StepSpec<boolean> | undefined => {
+  const curve = curveOf(channel, window)
+  if (!curve) return undefined
+  const { keys, preInfinity, postInfinity } = curve
+  return {
+    keys: keys.map(key => ({ time: key.time, value: key.value >= 0.5 })),
+    ...defined({ preInfinity, postInfinity }),
+  }
+}
+
+/** A particle effect's `active` as the boolean field a bool track writes. */
+function activeOf(object: Object3D): { active: boolean } | null {
+  const effect = effectAt(object)
+  if (!effect) return null
+  return {
+    get active() {
+      return effect.active
+    },
+    set active(on: boolean) {
+      if (on) effect.activate()
+      else effect.deactivate()
+    },
+  }
+}
+
+/** The rgb curves of a colour property, in sRGB as the document keys them. */
+const colourChannels = (track: SequenceTrack, window: Window) => {
+  const [r, g, b] = track.channels.map(channel => curveOf(channel, window))
+  return defined({ r, g, b })
+}
+
+const hasKeys = (track: SequenceTrack) => track.channels.some(channel => channel.keys.length > 0)
+
+/** The tracks one binding's property tracks make on its object. */
+function propertyTracks(
+  property: TrackProperty,
+  track: SequenceTrack,
+  bound: BoundActor,
+  window: Window,
+  camera: Camera | null,
+  completion: Completion,
+): EngineTrack[] {
+  const { actor, object } = bound
+  if (!hasKeys(track)) return []
+  const c = track.channels
+  switch (property) {
+    case 'transform': {
+      const axes = (at: number) => {
+        const [x, y, z] = [0, 1, 2].map(index => curveOf(c[at + index], window))
+        return defined({ x, y, z })
+      }
+      return [
+        {
+          kind: 'transform',
+          target: object,
+          position: axes(0),
+          rotation: axes(3),
+          scale: axes(6),
+          completion,
+        },
+      ]
+    }
+    case 'visible': {
+      const channel = stepsOf(c[0], window)
+      return channel
+        ? [{ kind: 'bool', target: object, property: 'visible', channel, completion }]
+        : []
+    }
+    case 'lightIntensity': {
+      const channel = curveOf(c[0], window)
+      const light = actor.kind === 'light' ? lightOf(object) : null
+      return channel && light
+        ? [
+            {
+              kind: 'number',
+              target: heldIntensity(light),
+              property: 'intensity',
+              channel,
+              completion,
+            },
+          ]
+        : []
+    }
+    case 'lightColor': {
+      const light = actor.kind === 'light' ? lightOf(object) : null
+      return light
+        ? [
+            {
+              kind: 'color',
+              target: heldColour(light.color),
+              property: 'color',
+              channels: colourChannels(track, window),
+              completion,
+            },
+          ]
+        : []
+    }
+    case 'materialColor':
+      return actor.kind === 'mesh'
+        ? materialsOf(object).map(material => ({
+            kind: 'color',
+            target: heldColour(material.color),
+            property: 'color',
+            channels: colourChannels(track, window),
+            completion,
+          }))
+        : []
+    case 'fov': {
+      const channel = curveOf(c[0], window)
+      return channel && camera
+        ? [{ kind: 'number', target: camera, property: 'fov', channel, completion }]
+        : []
+    }
+    case 'active': {
+      const target = activeOf(object)
+      const channel = stepsOf(c[0], window)
+      return target && channel
+        ? [{ kind: 'bool', target, property: 'active', channel, completion }]
+        : []
+    }
+  }
+}
+
+/** How often a weight is sampled where an ease and a weight curve are baked together. */
+const WEIGHT_STEP: Us = SECOND / 30
+
+/**
+ * A section's ease where the window cuts it. The engine eases a section from its (cut) start, from
+ * weight 0, linearly, and its weight curve multiplies that: so what the cut leaves of an ease
+ * would start over from 0 at the cut edge. The part of an ease already over is dropped; the part
+ * still to come — the uncut section weighed this much at the edge — is baked into the weight
+ * curve instead, the ease sent 0 on that side. Exact against a plain section (the ramp is a few
+ * straight keys); against a weight curve of its own, the product is sampled thirty times a second.
+ */
+function easedWeight(section: SequenceAnimSection, window: Window, placed: { start: Us; end: Us }) {
+  const start = section.start + window.shift
+  const end = start + section.duration
+  const cutStart = placed.start - start
+  const cutEnd = end - placed.end
+  const bakesIn = cutStart > 0 && cutStart < section.fadeIn
+  const bakesOut = cutEnd > 0 && cutEnd < section.fadeOut
+  const easeIn = bakesIn ? 0 : Math.max(0, section.fadeIn - cutStart)
+  const easeOut = bakesOut ? 0 : Math.max(0, section.fadeOut - cutEnd)
+  const base = section.weight && movedChannel(section.weight, window.shift)
+  if (!bakesIn && !bakesOut) return { easeIn, easeOut, weight: curveOf(base, ROOT), cutStart }
+  const own = base && settledKeys(base.keys)
+  /** What the uncut section weighs at `time` of the ease(s) baked, times its own curve. */
+  const weighed = (time: Us): number => {
+    const rising = bakesIn ? clamp((time - start) / section.fadeIn, 0, 1) : 1
+    const falling = bakesOut
+      ? 1 - clamp((time - (end - section.fadeOut)) / section.fadeOut, 0, 1)
+      : 1
+    const curve = base && own ? (readAt(own, time, base)?.value ?? 1) : 1
+    return rising * falling * curve
+  }
+  // The ramps' corners, and with a curve of its own every step between.
+  const times = new Set<Us>([placed.start, placed.end])
+  if (bakesIn) times.add(start + section.fadeIn)
+  if (bakesOut) times.add(end - section.fadeOut)
+  if (base) {
+    // A long section is sampled more coarsely: two thousand keys at most.
+    const step = Math.max(WEIGHT_STEP, (placed.end - placed.start) / 2000)
+    for (let at = placed.start; at < placed.end; at += step) times.add(Math.round(at))
+  }
+  const keys: CurveKey[] = [...times]
+    .filter(time => time >= placed.start && time <= placed.end)
+    .sort((one, other) => one - other)
+    .map(time => ({ time: usToSeconds(time), value: weighed(time), interpolation: 'linear' }))
+  const weight: CurveSpec = { keys, preInfinity: 'constant', postInfinity: 'constant' }
+  return { easeIn, easeOut, weight, cutStart }
+}
+
+/** One lane's sections cut to a window, as engine animation sections of the model's clips. */
+async function laneSections(
+  lane: SequenceAnimLane,
+  clips: (name: string) => Promise<Clip | null>,
+  window: Window,
+): Promise<AnimationSection[]> {
+  // Read side by side, laid in order.
+  const read = await Promise.all(lane.sections.map(section => clips(section.clip)))
+  const made: AnimationSection[] = []
+  lane.sections.forEach((section, at) => {
+    const clip = read[at]
+    const placed = clip && place(window, section.start, section.start + section.duration)
+    if (!clip || !placed) return
+    const { easeIn, easeOut, weight, cutStart } = easedWeight(section, window, placed)
+    // The part of the clip a cut-off start skips, at the section's speed, is the first lap's.
+    const skipped = (cutStart / SECOND) * section.playRate
+    made.push({
+      clip,
+      start: usToSeconds(placed.start),
+      end: usToSeconds(placed.end),
+      startOffset: usToSeconds(section.offset),
+      endOffset: usToSeconds(section.endOffset ?? 0),
+      firstLoopStartOffset: usToSeconds(section.firstLoopStartOffset ?? 0) + skipped,
+      playRate: section.playRate,
+      reverse: section.reverse === true,
+      loop: section.loop,
+      easeIn: usToSeconds(easeIn),
+      easeOut: usToSeconds(easeOut),
+      ...defined({ weight }),
+    })
+  })
+  return made
+}
+
+/**
+ * The sequence as the engine plays it. Async because a model's clips are read on demand; the
+ * tracks a sequence cannot play (an actor not in the scene, a model not there or still loading)
+ * are left out, and never keep the others from playing.
+ */
+export async function specOf(composed: ComposedSequence, host: SpecHost): Promise<SequenceSpec> {
+  const tracks: EngineTrack[] = []
+  const shots: Shot[] = []
+  /** Each model's clip reads, by actor then clip: sections of one clip share its read. */
+  const reads = new Map<string, Map<string, Promise<Clip | null>>>()
+  const clipsOf = (actorId: string, model: ModelTracks) => {
+    const held = reads.get(actorId) ?? new Map<string, Promise<Clip | null>>()
+    reads.set(actorId, held)
+    return (name: string) => {
+      let known = held.get(name)
+      if (!known) {
+        known = model.clip(name).catch(() => null)
+        held.set(name, known)
+      }
+      return known
+    }
+  }
+
+  /**
+   * The tracks laid so far, in their order: those made at once, and those waiting for a model's
+   * clips (all read side by side, then put in place).
+   */
+  const laid: (EngineTrack[] | Promise<EngineTrack[]>)[] = []
+  /** Each sequence's tracks, the deepest sub-sequences first so the outer ones write last. */
+  const lay = (inside: ComposedSequence, window: Window): void => {
+    for (const layer of [...inside.layers].sort((a, b) => a.from - b.from)) {
+      const inner: Window = {
+        shift: layer.shift + window.shift,
+        from: Math.max(layer.from + window.shift, window.from),
+        to: Math.min(layer.to + window.shift, window.to),
+        cut: true,
+      }
+      // A section the outer one's own window leaves nothing of plays nothing (as `place` says).
+      if (inner.to > inner.from) lay(layer.composed, inner)
+    }
+    const { sequence } = inside
+    for (const binding of sequence.bindings) {
+      const bound = host.bound(binding.actorId)
+      if (!bound) continue
+      // Its lens is keyed through the engine camera: made only for a field of view that is keyed.
+      const lens =
+        bound.actor.kind === 'camera' && binding.tracks.some(track => track.property === 'fov')
+      const camera = lens ? host.camera(binding.actorId) : null
+      for (const track of binding.tracks) {
+        const completion = completionOf(host, track.completion, 'keep')
+        laid.push(propertyTracks(track.property, track, bound, window, camera, completion))
+      }
+      const animation = binding.animation
+      const model = animation ? host.model(binding.actorId) : null
+      if (animation && model) {
+        const completion = completionOf(host, animation.completion, 'restore')
+        const clips = clipsOf(binding.actorId, model)
+        laid.push(
+          Promise.all(animation.lanes.map(lane => laneSections(lane, clips, window))).then(lanes =>
+            lanes
+              .filter(sections => sections.length > 0)
+              .map((sections): EngineTrack => ({
+                kind: 'animation',
+                mixer: model.mixer,
+                sections,
+                completion,
+              })),
+          ),
+        )
+      }
+    }
+    // Later in the list wins: a sub-sequence's shots first, the outer sequence's over them, and
+    // of two cuts of one sequence the one that starts last (`cutAt`).
+    for (const cut of [...sequence.cuts].sort((a, b) => a.start - b.start)) {
+      const camera = host.camera(cut.cameraId)
+      const placed = place(window, cut.start, cut.start + cut.duration)
+      if (camera && placed)
+        shots.push({ start: usToSeconds(placed.start), end: usToSeconds(placed.end), camera })
+    }
+  }
+  lay(composed, ROOT)
+  tracks.push(...(await Promise.all(laid)).flat())
+
+  if (host.view && shots.length > 0)
+    tracks.push({ kind: 'cameraCut', view: host.view, sections: outerShots(shots) })
+
+  // Events and sounds come composed already: moved onto the outer clock, cut to their sections.
+  tracks.push(...eventTracks(composed.events))
+  const sounds = composed.audio.flatMap(sound => {
+    const voice = host.voice(sound)
+    return voice ? [soundSection(sound, voice)] : []
+  })
+  if (sounds.length > 0) tracks.push({ kind: 'audio', sections: sounds })
+
+  return rangeOf(composed.sequence, tracks)
+}
+
+/**
+ * What a track leaves at the end: the preview gives everything back; the game does what the track
+ * says, `fallback` when it says nothing.
+ */
+const completionOf = (
+  host: SpecHost,
+  own: Completion | undefined,
+  fallback: Completion,
+): Completion => (host.completion === 'restore' ? 'restore' : (own ?? fallback))
+
+type Shot = { start: number; end: number; camera: Camera }
+
+/**
+ * The shots with each one's time taken where a later one lies: the engine keeps the shot already
+ * on air, so overlapping ones are cut here instead, the later in `shots` winning.
+ */
+function outerShots(shots: readonly Shot[]): Shot[] {
+  const taken: [number, number][] = []
+  const cut: Shot[] = []
+  for (const shot of [...shots].reverse()) {
+    let pieces: [number, number][] = [[shot.start, shot.end]]
+    for (const [from, to] of taken) {
+      const left: [number, number][] = []
+      for (const [start, end] of pieces) {
+        if (end <= from || start >= to) left.push([start, end])
+        else {
+          if (start < from) left.push([start, from])
+          if (end > to) left.push([to, end])
+        }
+      }
+      pieces = left
+    }
+    for (const [start, end] of pieces) cut.push({ ...shot, start, end })
+    taken.push([shot.start, shot.end])
+  }
+  return cut
+}
+
+/**
+ * The events as engine event tracks: one for each way of firing, a key told once as the head
+ * passes it, an event with an `until` a repeater told at every frame of its span.
+ */
+function eventTracks(events: readonly SequenceEvent[]): EngineTrack[] {
+  type Way = { fwd: boolean; back: boolean; events: SequenceEvent[] }
+  const ways: Way[] = []
+  for (const event of events) {
+    const fwd = event.fireForwards !== false
+    const back = event.fireBackwards !== false
+    const way = ways.find(one => one.fwd === fwd && one.back === back)
+    if (way) way.events.push(event)
+    else ways.push({ fwd, back, events: [event] })
+  }
+  return ways.map(({ fwd, back, events: group }): EngineTrack => ({
+    kind: 'event',
+    fireForwards: fwd,
+    fireBackwards: back,
+    keys: group
+      .filter(event => event.until === undefined)
+      .map(event => ({
+        time: usToSeconds(event.at),
+        name: event.name,
+        payload: event.payload ?? null,
+      })),
+    repeaters: group.flatMap(event =>
+      event.until === undefined
+        ? []
+        : [
+            {
+              start: usToSeconds(event.at),
+              end: usToSeconds(event.until),
+              name: event.name,
+              payload: event.payload ?? null,
+            },
+          ],
+    ),
+  }))
+}
+
+/** The least time between a volume curve's last key and the one that gives its volume back. */
+const AFTER: Us = 1
+
+/**
+ * A sound's volume curve over the sound's own volume. The engine plays a sound at 1 where its
+ * volume curve gives no value (an extrapolation of `none`), which would lose the volume: a key of
+ * 1 holds the stretch before the first key, and another one, just after the last, gives the
+ * volume back. Keys added around the curve must not change it, so its keys go as the Curves panel
+ * draws them — the tangents of an auto key settled, given as a manual key's — and keep their
+ * kind, the last key's too, which decides the kind of the segment before it.
+ */
+function volumeOf(sound: SequenceAudio): CurveSpec | undefined {
+  const curve = sound.volumeCurve
+  const keys = settledKeys(curve?.keys ?? [])
+  const first = keys[0]
+  const last = keys[keys.length - 1]
+  if (!curve || !first || !last) return undefined
+  const before = curve.preInfinity === 'none' && first.time > sound.start
+  const after = curve.postInfinity === 'none' && last.time < sound.start + sound.duration
+  const outside = (time: Us) => keyOf(newKey(time, 1, 'constant'), 0, sound.volume)
+  const preInfinity = before ? 'constant' : curve.preInfinity
+  const postInfinity = after ? 'constant' : curve.postInfinity
+  return {
+    keys: [
+      ...(before ? [outside(sound.start)] : []),
+      ...keys.map(key => keyOf(key, 0, sound.volume, before || after)),
+      ...(after ? [outside(last.time + AFTER)] : []),
+    ],
+    ...defined({ preInfinity, postInfinity }),
+  }
+}
+
+/** One sound of an audio track: its constant volume over its curve, its eases and its pitch. */
+function soundSection(sound: SequenceAudio, voice: SequenceSoundVoice): AudioSection {
+  const own = volumeOf(sound)
+  const pitch = curveOf(sound.pitch, ROOT)
+  return {
+    start: usToSeconds(sound.start),
+    end: usToSeconds(sound.start + sound.duration),
+    voice,
+    offset: usToSeconds(sound.offset),
+    loop: sound.loop === true,
+    easeIn: usToSeconds(sound.easeIn ?? 0),
+    easeOut: usToSeconds(sound.easeOut ?? 0),
+    volume: own ?? { keys: [], defaultValue: sound.volume },
+    ...defined({ pitch }),
+  }
+}
+
+/** A looping sequence goes round forever, else it plays once (the engine's `loopCount`). */
+export const loopCountOf = (loop: boolean): number => (loop ? -1 : 0)
+
+/** The playback settings the document holds, over the tracks. */
+function rangeOf(sequence: Sequence, tracks: readonly EngineTrack[]): SequenceSpec {
+  return {
+    start: usToSeconds(sequence.start),
+    end: usToSeconds(sequence.end),
+    playRate: sequence.playRate,
+    loopCount: loopCountOf(sequence.loop),
+    pauseAtEnd: sequence.pauseAtEnd,
+    tracks,
+  }
+}

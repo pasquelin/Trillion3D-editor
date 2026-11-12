@@ -41,13 +41,14 @@ export async function loadSequences(
 export type GameSequences = {
   /** `game.sequence`: by file name or project path. */
   find(name: string): SequenceHandle | null
-  step(dt: number): void
+  /** After the scripts and the rig: what the sequences write stands, as the game's last word. */
+  step(): void
   dispose(): void
 }
 
 /**
- * The sequences of one run of a scene, each on its own clock. Those made for this scene with
- * « Play on start » are playing from the first frame, as an auto-play actor is.
+ * The sequences of one run of a scene, each on the engine's own sequence player. Those made for
+ * this scene with « Play on start » are playing from the first frame, as an auto-play actor is.
  */
 export function createGameSequences(
   modules: readonly SequenceModule[],
@@ -68,8 +69,8 @@ export function createGameSequences(
 
   return {
     find: name => named(name)?.handle ?? null,
-    step(dt) {
-      for (const player of players.values()) player.step(dt)
+    step() {
+      for (const player of players.values()) player.rewrite()
     },
     dispose() {
       for (const player of players.values()) player.dispose()

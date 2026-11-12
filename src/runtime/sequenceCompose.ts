@@ -7,6 +7,7 @@ import {
   type SequenceEvent,
   type SequenceSub,
 } from '@/model/sequence'
+import { movedChannel } from './sequenceCurve'
 import { frameAt, type BindingFrame, type SequenceFrame } from './sequenceEval'
 
 /**
@@ -44,6 +45,10 @@ export type ComposedSequence = {
   spawns: readonly Actor[]
   /** Every actor some track of it plays on, its sub-sequences' included. */
   actorIds: ReadonlySet<string>
+  /** The actors a Skeletal Animation track plays on, its sub-sequences' included. */
+  animatedIds: ReadonlySet<string>
+  /** Whether it writes anything of the scene: an actor's tracks or a camera cut. */
+  writes: boolean
 }
 
 /** A sound of a sub-sequence on the outer clock: moved by `shift`, cut to the section. */
@@ -59,6 +64,8 @@ function soundWithin(sound: SequenceAudio, layer: Omit<Layer, 'composed'>): Sequ
       start,
       duration: end - start,
       offset: sound.offset + start - placed,
+      ...(sound.volumeCurve ? { volumeCurve: movedChannel(sound.volumeCurve, layer.shift) } : {}),
+      ...(sound.pitch ? { pitch: movedChannel(sound.pitch, layer.shift) } : {}),
     },
   ]
 }
@@ -90,20 +97,36 @@ export function composeSequence(
   const audio = [...sequence.audio]
   const spawns = sequence.bindings.flatMap(binding => (binding.spawn ? [binding.spawn] : []))
   const actorIds = new Set(sequence.bindings.map(binding => binding.actorId))
+  const animatedIds = new Set(
+    sequence.bindings.flatMap(binding => (binding.animation ? [binding.actorId] : [])),
+  )
+  let writes = actorIds.size > 0 || sequence.cuts.length > 0
   for (const layer of layers) {
     for (const event of layer.composed.events) {
       const at = event.at + layer.shift
-      if (at >= layer.from && at < layer.to)
-        events.push({ ...event, id: `${layer.sub.id}/${event.id}`, at })
+      const until = event.until === undefined ? undefined : event.until + layer.shift
+      // Where a repeater ends, or an event stands: a span that starts before the section and runs
+      // into it is cut to it.
+      const last = until ?? at
+      if (last >= layer.from && at < layer.to)
+        events.push({
+          ...event,
+          id: `${layer.sub.id}/${event.id}`,
+          at: Math.max(at, layer.from),
+          // The engine tells a repeater up to its end, inclusive; the section ends before `to`.
+          ...(until === undefined ? {} : { until: Math.min(until, layer.to - 1) }),
+        })
     }
     audio.push(...layer.composed.audio.flatMap(sound => soundWithin(sound, layer)))
     for (const actor of layer.composed.spawns)
       if (!spawns.some(one => one.id === actor.id)) spawns.push(actor)
     for (const id of layer.composed.actorIds) actorIds.add(id)
+    for (const id of layer.composed.animatedIds) animatedIds.add(id)
+    writes ||= layer.composed.writes
   }
-  // Once here rather than each frame: `eventsBetween` halves through them in this order.
+  // In order of time, as the engine's event track reads them.
   events.sort((one, other) => one.at - other.at)
-  return { sequence, layers, events, audio, spawns, actorIds }
+  return { sequence, layers, events, audio, spawns, actorIds, animatedIds, writes }
 }
 
 /** `over`, with what `under` says wherever `over` is silent — a channel with no key, an actor. */
