@@ -34,23 +34,19 @@ type Shown = {
 const shown = new Map<string, Shown>()
 
 /**
- * The models loaded from a manifest, at the revision of it read last (`?r=` of their URL): weakly,
- * a world closing lets go of its own; swept as they double (`swept`, how many were held then) of
- * those collected or destroyed, so a game spawning a model per shot holds those still alive.
+ * The models loaded from a manifest: weakly, a world closing lets go of its own; swept as they
+ * double (`swept`, how many were held then) of those collected or destroyed, so a game spawning
+ * a model per shot holds those still alive. A model of an older compile is let go by its own
+ * destruction (a view reloading its actors): the editor's images keep their place across compiles
+ * of one source, so one still drawn (a foliage cell read earlier) is shown the picture too.
  */
-type Loaded = { refs: Set<WeakRef<LoadedModel>>; swept: number; revision: number }
+type Loaded = { refs: Set<WeakRef<LoadedModel>>; swept: number }
 
 /** The models loaded, by their manifest's path. */
 const loaded = new Map<string, Loaded>()
 
 /** The scene each loaded model was put in, to let go of a world's models when it is disposed. */
 const owners = new WeakMap<LoadedModel, object>()
-
-/** The revision a model's manifest was read at (`projectUrl`'s `?r=`); 0 for a file without. */
-function revisionOf(model: LoadedModel): number {
-  const query = model.record.manifestUrl.split('?')[1] ?? ''
-  return Number(new URLSearchParams(query).get('r') ?? 0) || 0
-}
 
 /**
  * Whether `model`'s compile kept image `index`: one no material samples has none to show. Read off
@@ -127,9 +123,6 @@ export async function showModelImage(
   before?.picture.close()
 }
 
-/** Whether the picture `key` is shown: its manifests are known, a later stroke needs none. */
-export const isShownLive = (key: string): boolean => shown.has(key)
-
 /** The picture `key` shown no more: every model it reached reads its cooked image again. */
 export async function endModelImage(key: string): Promise<void> {
   const held = shown.get(key)
@@ -144,40 +137,32 @@ export async function endModelImage(key: string): Promise<void> {
  * model now, and shows the picture on it when the path is there — a model compiled after the last
  * stroke.
  */
-async function reachIfCompiled(key: string, at: Shown, path: string, model: LoadedModel) {
+async function reachIfCompiled(key: string, at: Shown, path: string) {
   if (at.asked.has(path)) return
   at.asked.add(path)
   // A list that cannot be read reaches nothing more; the next stroke asks again.
   const found = await orElse(at.compiledFrom(), [])
-  // Let go or replaced meanwhile: the list is no longer this picture's to grow.
-  if (shown.get(key) !== at) return
-  at.manifests = new Set([...at.manifests, ...found])
-  if (
-    shown.get(key) !== at ||
-    !at.manifests.has(path) ||
-    !model._alive ||
-    !hasImage(model, at.index)
+  // The picture as it stands now — a stroke may have replaced it meanwhile —; let go, nothing.
+  const now = shown.get(key)
+  if (!now) return
+  now.manifests = new Set([...now.manifests, ...found])
+  if (!now.manifests.has(path)) return
+  // One call per record of the path, as any stroke makes them.
+  await eachModel(recordsOf(new Set([path]), now.index), model =>
+    model.setImage(now.index, now.picture),
   )
-    return
-  await eachModel([at], ({ index, picture }) => model.setImage(index, picture))
 }
 
 /**
  * A model loaded from `manifest` into the scene `owner`: shown each picture painted for it, once
  * per record — when no other copy of its record is alive, its record having let go of what it
- * showed —, and asked of a picture that does not list its path yet. A newer revision of the file
- * (`revisionOf`) leaves the records of the older ones, whose images may be numbered otherwise:
- * forgotten; a load of an older one landing late is not followed.
+ * showed —, and asked of a picture that does not list its path yet.
  */
 function modelLoaded(manifest: string, model: LoadedModel, owner: object): void {
   // A path out of the project names no model a picture is painted for.
   const path = projectPathOf(manifest)
   if (!path) return
-  const revision = revisionOf(model)
-  const held = loaded.get(path)
-  if (held && revision < held.revision) return
-  const models: Loaded =
-    held && revision === held.revision ? held : { refs: new Set(), swept: 0, revision }
+  const models = loaded.get(path) ?? { refs: new Set(), swept: 0 }
   const wanted = [...shown.values()].filter(
     ({ manifests, index }) => manifests.has(path) && hasImage(model, index),
   )
@@ -189,8 +174,7 @@ function modelLoaded(manifest: string, model: LoadedModel, owner: object): void 
   if (models.refs.size > 2 * models.swept + 16) aliveOf(path, models)
   if (wanted.length && !worn)
     void eachModel(wanted, ({ index, picture }) => model.setImage(index, picture))
-  for (const [key, at] of shown)
-    if (!at.manifests.has(path)) void reachIfCompiled(key, at, path, model)
+  for (const [key, at] of shown) if (!at.manifests.has(path)) void reachIfCompiled(key, at, path)
 }
 
 /** The models of the world whose scene is `owner` forgotten: it was disposed. */

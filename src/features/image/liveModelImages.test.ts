@@ -136,7 +136,7 @@ describe('a model image shown live', () => {
     expect(warn).toHaveBeenCalledTimes(1)
   })
 
-  it('forgets a revision a recompile replaced, and a world once it is disposed', async () => {
+  it('shows every compile still standing, and forgets a world once it is disposed', async () => {
     const old = model({}, [0], 'standing', 'a?r=1')
     const closing = model({}, [0])
     const scene = {}
@@ -151,9 +151,11 @@ describe('a model image shown live', () => {
 
     await live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()))
 
-    expect(old.fake.setImage).not.toHaveBeenCalled()
+    // An older compile still drawn (a foliage cell read before the recompile): its images keep
+    // their place, so it shows the picture too.
+    expect(old.fake.setImage).toHaveBeenCalledTimes(1)
     expect(closing.fake.setImage).not.toHaveBeenCalled()
-    // The revision of the other world, and its copy of the same record, once.
+    // The new compile, and its copy of the same record, once.
     expect(fresh.fake.setImage).toHaveBeenCalledTimes(1)
     expect(kept.fake.setImage).not.toHaveBeenCalled()
   })
