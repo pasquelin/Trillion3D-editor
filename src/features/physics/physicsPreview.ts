@@ -3,7 +3,7 @@ import type { Engine } from '@/engine/loadEngine'
 import { createPreviewStage, groundFor, MODEL_LIGHT, previewFloor } from '@/engine/previewStage'
 import type { AssetSource } from '@/runtime/build'
 import { messageOf } from '@shared/guards'
-import { modelLoaded } from '@/runtime/liveModelImages'
+import { modelLoaded } from '@/runtime/modelLoadHook'
 
 /** A part picked in the view: its rank, and whether its capsule or its joint's cone. */
 export type PhysicsPick = { part: number; kind: RagdollPickKind }
@@ -50,7 +50,7 @@ export function createPhysicsPreview(
     if (disposed) return loaded.destroy()
     world.scene.add(loaded)
     // An image of the model painted live shows on this copy too.
-    modelLoaded(manifest, loaded)
+    modelLoaded(manifest, loaded, world.scene)
     stage.stand(loaded)
     stage.frame(loaded)
     model = loaded

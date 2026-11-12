@@ -406,18 +406,22 @@ export abstract class CanvasPixels extends CanvasBrush {
     const state = this.state
     if (!frame || !state) return null
 
-    // Kept for a PNG alone — what ⌘S and Export PNG both make, byte for byte, whatever quality an
-    // export passes, which a PNG does not read: a JPEG between two saves would push it out.
-    const kept = encoding.type === PNG.type
+    // Two kept: the PNG — whatever quality an export passes, which a PNG does not read — and the
+    // last lossy one, by its kind and quality: a lossy export between two saves leaves the PNG
+    // kept, and what a live JPEG model image shows, its save writes byte for byte.
+    const png = encoding.type === PNG.type
+    const slot = png ? 'png' : 'lossy'
+    const how = png ? '' : `${encoding.type}|${encoding.quality}|`
     const taken = this.asDocument(() => {
-      const key = kept ? this.flattenKey(state) : null
-      if (key !== null && this.flattened?.key === key) return this.flattened
+      const key = `${how}${this.flattenKey(state)}`
+      const kept = this.flattened.get(slot)
+      if (kept?.key === key) return kept
       const canvas = this.extracted(this.world, encoding, rectangleOf(frame))
       return canvas && { key, canvas }
     })
     if (!taken || 'data' in taken) return taken?.data ?? null
     const data = await encodePicture(taken.canvas, encoding)
-    if (taken.key !== null) this.flattened = { key: taken.key, data }
+    this.flattened.set(slot, { key: taken.key, data })
     return data
   }
 
@@ -488,7 +492,10 @@ export abstract class CanvasPixels extends CanvasBrush {
   }
 
   /** The PNG `flatten` made last, and what it was made of (`flattenKey`). */
-  private flattened: { key: string; data: Uint8Array<ArrayBuffer> } | null = null
+  private readonly flattened = new Map<
+    'png' | 'lossy',
+    { key: string; data: Uint8Array<ArrayBuffer> }
+  >()
 
   /** The float picture's file `flattenFloat` made last, and what it was made of. */
   private flattenedFloat: { key: string; file: FloatFile } | null = null
