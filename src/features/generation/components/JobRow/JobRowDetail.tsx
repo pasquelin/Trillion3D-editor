@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { CREDIT_UNIT } from '@shared/domain/credits'
 import type { Job } from '@shared/domain/job'
 import { TONE_TEXT, type StatusTone } from '@/components/styles'
+import { FieldAlert } from '@/components/FieldAlert'
 import { ToolButton } from '@/components/ToolButton'
 import { runAction } from '@/core/actions/registry'
 import { failureMessageKey } from '@/services/failureMessage'
@@ -64,11 +65,7 @@ function JobRowWords({ job }: { job: Job }) {
   const { t, i18n } = useTranslation()
 
   if (job.error) {
-    return (
-      <span role="alert" className={toned('danger')}>
-        {t(failureMessageKey(job.error))}
-      </span>
-    )
+    return <FieldAlert>{t(failureMessageKey(job.error))}</FieldAlert>
   }
 
   if (job.note) {

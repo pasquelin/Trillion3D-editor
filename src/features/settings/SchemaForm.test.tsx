@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { fireEvent, render, screen, tips } from '@/testing/library-fixtures'
-import { describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen, tips } from '@/testing/library-fixtures'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PropertyClipboard } from '@/components/PropertyClipboard'
+import { heldEditGesture } from '@/core/gesture'
 import type { FieldSchema } from '@/engine/engineSchema'
 import { i18n } from '@/i18n/i18n'
 import { fieldWords } from './fieldWords'
@@ -351,5 +352,92 @@ describe('an engine form’s own filter', () => {
     const [found, ...others] = screen.getAllByRole('checkbox')
     expect(found?.getAttribute('data-sc')).toBe('field:t.bloomScreenPercentage')
     expect(others).toEqual([])
+  })
+})
+
+describe('a list written as JSON', () => {
+  const fields: Record<string, FieldSchema> = {
+    grids: { type: 'array', items: { type: 'string' } },
+  }
+  const sent = vi.fn()
+  const view = (grids: string[], mixed?: ReadonlySet<string>) => (
+    <SchemaForm fields={fields} values={{ grids }} mixed={mixed} scId="source" onChange={sent} />
+  )
+  /** The row's text, held by the hand: what a person typing in it does first. */
+  const held = () => {
+    const input = screen.getByRole('textbox')
+    act(() => input.focus())
+    return input
+  }
+  const type = (input: HTMLElement, value: string) => fireEvent.change(input, { target: { value } })
+
+  afterEach(() => sent.mockClear())
+
+  it('sends nothing while half typed, then the value whole, in one gesture', () => {
+    render(view(['MainGrid']))
+    const input = held()
+    expect(heldEditGesture()).not.toBeNull()
+    type(input, '["Main')
+    expect(sent).not.toHaveBeenCalled()
+    expect(input).toHaveProperty('value', '["Main')
+    type(input, '["Main", "HLOD"]')
+    expect(sent).toHaveBeenCalledWith('grids', ['Main', 'HLOD'])
+    act(() => input.blur())
+    expect(heldEditGesture()).toBeNull()
+    expect(input).toHaveProperty('value', '["MainGrid"]')
+  })
+
+  it('sends a value written another way once only', () => {
+    render(view(['A']))
+    const input = held()
+    type(input, '["A", "B"]')
+    type(input, '["A","B"]')
+    type(input, '[ "A", "B" ]')
+    expect(sent).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps a draft that never reads as JSON, said refused, until the value changes elsewhere', () => {
+    const { rerender } = render(view(['MainGrid']))
+    const input = held()
+    type(input, '[MainGrid]')
+    act(() => input.blur())
+    expect(input).toHaveProperty('value', '[MainGrid]')
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(screen.getByRole('alert').textContent).toMatch(/JSON/)
+    rerender(view(['Other']))
+    expect(input).toHaveProperty('value', '["Other"]')
+    expect(input.getAttribute('aria-invalid')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('gives way to a value set elsewhere while held, the next change typed over it', () => {
+    const { rerender } = render(view(['A']))
+    const input = held()
+    type(input, '["A", ')
+    rerender(view(['B']))
+    expect(input).toHaveProperty('value', '["B"]')
+    type(input, '["B", "C"]')
+    expect(sent).toHaveBeenLastCalledWith('grids', ['B', 'C'])
+  })
+
+  it('gives way to an undo back to the value it was typed over, once its own came back', () => {
+    const { rerender } = render(view(['A']))
+    const input = held()
+    type(input, '["A", "B"]')
+    rerender(view(['A', 'B']))
+    type(input, '["A", "B", ')
+    act(() => input.blur())
+    rerender(view(['A']))
+    expect(input).toHaveProperty('value', '["A"]')
+  })
+
+  it('takes a draft typed over « Multiple Values »', () => {
+    render(view(['A'], new Set(['grids'])))
+    const input = held()
+    expect(input).toHaveProperty('value', '')
+    type(input, '["')
+    expect(input).toHaveProperty('value', '["')
+    type(input, '["A"]')
+    expect(sent).toHaveBeenCalledWith('grids', ['A'])
   })
 })

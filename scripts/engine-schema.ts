@@ -58,6 +58,7 @@ export { COLLISION_CHANNELS, COLLISION_PROFILES, RESPONSE, defaultProfile } from
 export { HUMAN_BODY } from '${ENGINE}/packages/sdk-core/src/collision/characterSettings.ts'
 export { HEAD_DEFAULTS } from '${ENGINE}/packages/sdk-browser/src/camera/controls/look.ts'
 export { ARM_DEFAULTS } from '${ENGINE}/packages/sdk-browser/src/camera/controls/characterArm.ts'
+export { STREAMING_SOURCE_RULES, STREAMING_SHAPE_RULES } from '${ENGINE}/packages/sdk-core/src/contracts/streamingSourceOptions.ts'
 export { VEHICLE_SPECS } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicleSpec.ts'
 export { IGNORED } from '${ENGINE}/packages/sdk-core/src/physics/vehicle/vehicle.ts'
 `
@@ -319,6 +320,33 @@ function withAngles(...parts: Record<string, Schema>[]): Record<string, Schema> 
   )
 }
 
+/**
+ * A streaming source's settings (`STREAMING_SOURCE_RULES`) and its two lists — the grids it
+ * targets and its shapes, each a shape's settings (`STREAMING_SHAPE_RULES`) —, with the meanings
+ * the declarations carry: what an actor's streaming source component holds. Its node, its name
+ * and whether it streams are the actor's own — its node, its name, its component's switch —, left
+ * out.
+ */
+function streamingSourceSchema(
+  ruleSchema: (rule: unknown, description: string) => Schema,
+  sourceRules: Rules,
+  shapeRules: Rules,
+  declared: Record<string, Schema>,
+  shapeDeclared: Record<string, Schema>,
+): Record<string, Schema> {
+  const { name: _name, enabled: _enabled, ...own } = sourceRules
+  return {
+    ...rulesSchema(ruleSchema, own, declared),
+    targetGrids: { ...declared.targetGrids, type: 'array', items: { type: 'string' }, default: [] },
+    shapes: {
+      ...declared.shapes,
+      type: 'array',
+      items: { type: 'object', properties: rulesSchema(ruleSchema, shapeRules, shapeDeclared) },
+      default: [],
+    },
+  }
+}
+
 type VehicleKinds = Record<string, Record<string, unknown>>
 
 /**
@@ -426,6 +454,7 @@ async function main() {
     vehicleSpec: 'sdk-core/src/physics/vehicle/vehicleSpec.d.ts',
     vehicle: 'sdk-core/src/physics/vehicle/vehicle.d.ts',
     collision: 'sdk-core/src/physics/collisionChannels.d.ts',
+    streamingSource: 'sdk-core/src/contracts/streamingSourceOptions.d.ts',
   }
   const path = (file: string) => resolve(ENGINE_TYPES, file)
   const types = declarations(Object.values(FILES).map(path))
@@ -504,6 +533,13 @@ async function main() {
         declaredFields(types, path(FILES.vehicleSpec), 'VehicleSpec', true),
         literalsOf(types, path(FILES.vehicle), 'VehicleKind'),
         declaredFields(types, path(FILES.vehicle), 'VehicleOptions', true),
+      ),
+      streamingSource: streamingSourceSchema(
+        tables.ruleSchema,
+        tables.STREAMING_SOURCE_RULES,
+        tables.STREAMING_SHAPE_RULES,
+        declaredFields(types, path(FILES.streamingSource), 'StreamingSourceOptions', true),
+        declaredFields(types, path(FILES.streamingSource), 'StreamingSourceShape', true),
       ),
     },
     vehicleKinds: vehicleKinds(tables.VEHICLE_SPECS, tables.IGNORED),

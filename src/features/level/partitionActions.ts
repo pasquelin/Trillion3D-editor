@@ -49,6 +49,8 @@ const REFUSED: Record<PartitionRefusal, string> = {
   animated: 'it is an animated model, which the scene build leaves as an object of its own',
   scripted: 'a component moves it or runs a script, which keeps it an object of its own',
   moving: 'its physics moves it, which keeps it an object of its own',
+  source:
+    'it carries a streaming source, which stays loaded for the cells around it to load: an object of its own',
   graphMaterial:
     'its material is a graph (.mtlx), which the compiler cannot bake yet; the engine is asked to',
 }

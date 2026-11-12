@@ -77,7 +77,8 @@
     "rejected": "Die Generierung ist fehlgeschlagen.",
     "storage": "Das Ergebnis konnte nicht auf der Festplatte gespeichert werden.",
     "unexpected": "Ein unerwarteter Fehler ist aufgetreten.",
-    "invalidValue": "Ungültiger Wert."
+    "invalidValue": "Ungültiger Wert.",
+    "notJson": "Dieser Text ist kein JSON: Er wird nicht angewendet. Setzen Sie jeden Text in gerade doppelte Anführungszeichen."
   },
   "a11y": {
     "namedValue": "{{value}} — {{name}}"

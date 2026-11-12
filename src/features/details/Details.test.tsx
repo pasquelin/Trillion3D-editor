@@ -3,11 +3,14 @@ import '@/testing/setup-fixtures'
 import { act, cleanup, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
+import { inEditGesture, newEditGesture } from '@/core/gesture'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
 import { emptyLevel, lightActor, meshActor } from '@/model/factory'
-import type { Actor } from '@/model/level'
-import { openLevel, selectActors, useLevelStore } from '@/stores/level'
+import { replaceActor } from '@/model/edits'
+import type { Actor, Component } from '@/model/level'
+import { editLevel, openLevel, selectActors, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
+import { loadEngineSchema } from '@/engine/engineSchema'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { ComponentsSection } from './ComponentsSection'
@@ -40,6 +43,16 @@ function field(handle: string): HTMLInputElement {
   const found = document.querySelector(`[data-sc="field:${handle}"]`)
   if (!(found instanceof HTMLInputElement)) throw new Error(`no field ${handle}`)
   return found
+}
+
+/** The reset of the row `input` stands in: the nearest one up from it, within its row. */
+function resetOf(input: HTMLElement): Element {
+  let row: HTMLElement | null = input
+  for (let up = 0; row && up < 4; up++, row = row.parentElement) {
+    const button = row.querySelector('button[aria-label="Revenir à la valeur par défaut"]')
+    if (button) return button
+  }
+  throw new Error('no reset beside this field')
 }
 
 beforeAll(async () => {
@@ -259,6 +272,107 @@ describe('what the selected actor does while the game runs', () => {
     await settle()
 
     expect(actor('crate')?.components[0]?.props.speed).toEqual([0, 90, 0])
+  })
+
+  it('draws a streaming source from the engine’s schema, a reset giving the engine default back', async () => {
+    await runAction('level.addComponent', {
+      id: 'crate',
+      type: 'streamingSource',
+      props: { priority: 64 },
+    })
+    selectActors(['crate'])
+    const { container } = render(<Details />)
+    await settle()
+    const id = actor('crate')?.components[0]?.id
+    expect(container.textContent).toContain('Source de chargement')
+    expect(document.querySelector(`[data-sc^="field:components.${id}.targetGrids"]`)).not.toBeNull()
+
+    const priority = field(`components.${id}.priority`)
+    expect(priority.value).toBe('64')
+    type(priority, '200')
+    await settle()
+    expect(actor('crate')?.components[0]?.props.priority).toBe(200)
+
+    fireEvent.click(resetOf(priority))
+    await settle()
+    expect(actor('crate')?.components[0]?.props).not.toHaveProperty('priority')
+    const shown = field(`components.${id}.priority`)
+    expect(shown.value).toBe('128')
+    expect(resetOf(shown).getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('refuses a streaming source setting the engine takes none of, as it is written', async () => {
+    const add = (props: Record<string, unknown>) =>
+      runAction('level.addComponent', { id: 'crate', type: 'streamingSource', props })
+    expect(JSON.stringify(await add({ priorty: 3 }))).toMatch(
+      /priorty is no streamingSource setting/,
+    )
+    expect(JSON.stringify(await add({ priority: 900 }))).toMatch(/priority must be at most 255/)
+    expect(actor('crate')?.components).toEqual([])
+  })
+
+  it('checks the settings of a streaming source an actor patch gives whole', async () => {
+    const components = [
+      { id: 'c1', type: 'streamingSource', enabled: true, props: { priority: 900 } },
+    ]
+    const update = await runAction('level.updateActor', { id: 'crate', patch: { components } })
+    expect(JSON.stringify(update)).toMatch(/priority must be at most 255/)
+    const add = await runAction('level.addActor', { kind: 'group', patch: { components } })
+    expect(JSON.stringify(add)).toMatch(/priority must be at most 255/)
+    expect(actor('crate')?.components).toEqual([])
+  })
+
+  it('stores a streaming source an actor patch gives as one is stored, a null taken out', async () => {
+    const source = { id: 'c1', type: 'streamingSource', enabled: true }
+    const props = { priority: 9, targetGrids: null }
+    await runAction('level.updateActor', {
+      id: 'crate',
+      patch: { components: [{ ...source, props }] },
+    })
+    expect(actor('crate')?.components[0]?.props).toEqual({ priority: 9 })
+  })
+
+  it('does not check again a component a patch gives back as the actor holds it', async () => {
+    // Held from before: a bound the engine has since narrowed.
+    const stale: Component = {
+      id: 'c1',
+      type: 'streamingSource',
+      enabled: true,
+      props: { priority: 900 },
+    }
+    const crate = actor('crate')
+    if (!crate) throw new Error('the crate is in the scene')
+    editLevel('stale', level => replaceActor(level, { ...crate, components: [stale] }))
+    const patch = { components: [stale, { id: 'c2', type: 'rotator', enabled: true, props: {} }] }
+    expect((await runAction('level.updateActor', { id: 'crate', patch })).ok).toBe(true)
+    const props = { ...stale.props, targetState: 'loaded' }
+    const update = { id: 'crate', componentId: 'c1', props }
+    expect((await runAction('level.updateComponent', update)).ok).toBe(true)
+  })
+
+  it('adds a streaming source at once once the schema is in', async () => {
+    await loadEngineSchema()
+    const added = runAction('level.addComponent', { id: 'crate', type: 'streamingSource' })
+    expect(actor('crate')?.components).toHaveLength(1)
+    expect((await added).ok).toBe(true)
+  })
+
+  it('keeps two edits of a streaming source in two gestures as two undo steps', async () => {
+    await runAction('level.addComponent', { id: 'crate', type: 'streamingSource' })
+    const componentId = actor('crate')?.components[0]?.id ?? ''
+    for (const priority of [10, 20])
+      await inEditGesture(newEditGesture(), () =>
+        runAction('level.updateComponent', { id: 'crate', componentId, props: { priority } }),
+      )
+    undoLevel()
+    expect(actor('crate')?.components[0]?.props.priority).toBe(10)
+  })
+
+  it('keeps a script setting set to null, a value of its own', async () => {
+    await runAction('level.addComponent', { id: 'crate', type: 'script', props: { target: null } })
+    const componentId = actor('crate')?.components[0]?.id ?? ''
+    await runAction('level.updateComponent', { id: 'crate', componentId, props: { speed: null } })
+    expect(actor('crate')?.components[0]?.props).toMatchObject({ target: null, speed: null })
   })
 
   it('adds a component from the head of the section, and detaches it again', async () => {

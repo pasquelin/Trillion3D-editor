@@ -34,6 +34,17 @@ describe('what a component’s field waits on', () => {
     ).toBeUndefined()
   })
 
+  it('waits on a grid listed for how a streaming source reads its list', () => {
+    const none = createComponent('streamingSource')
+    expect(componentWaitsOn(none, 'targetBehavior')).toEqual({
+      turn: 'change',
+      names: [{ field: 'targetGrids', scope: 'objects.streamingSource' }],
+    })
+    expect(componentWaitsOn(none, 'priority')).toBeUndefined()
+    const listed = createComponent('streamingSource', { targetGrids: ['MainGrid'] })
+    expect(componentWaitsOn(listed, 'targetBehavior')).toBeUndefined()
+  })
+
   it('leaves a turning rotator alone', () => {
     expect(componentWaitsOn(createComponent('rotator'), 'speed')).toBeUndefined()
   })

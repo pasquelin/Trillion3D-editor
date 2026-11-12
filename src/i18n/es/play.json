@@ -49,6 +49,10 @@
       "oscillator": {
         "title": "Vaivén",
         "description": "Balancea al actor a uno y otro lado de su sitio, sin fin, durante la partida — una plataforma, un pistón, una puerta."
+      },
+      "streamingSource": {
+        "title": "Fuente de carga",
+        "description": "Carga durante la partida, alrededor del actor y además de la cámara, las celdas de una escena construida como mundo: un jugador visto de lejos, un vehículo, un lugar que la partida está a punto de alcanzar."
       }
     },
     "fields": {

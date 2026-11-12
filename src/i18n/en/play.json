@@ -49,6 +49,10 @@
       "oscillator": {
         "title": "Back and forth",
         "description": "Swings the actor to either side of its place, endlessly, while the game runs — a platform, a piston, a door."
+      },
+      "streamingSource": {
+        "title": "Streaming source",
+        "description": "Loads the cells of a scene built as a world around the actor during the game, as well as around the camera: a player seen from afar, a vehicle, a place the game is about to reach."
       }
     },
     "fields": {

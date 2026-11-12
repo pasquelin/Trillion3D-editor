@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
 import { beginEditGesture, endEditGesture } from '@/core/gesture'
-import { emptyLevel, meshActor, lightActor } from '@/model/factory'
+import { createComponent, emptyLevel, meshActor, lightActor } from '@/model/factory'
 import { layerFileOf } from '@/model/hlodLayer'
 import type { Options } from '@/features/compile/hlodModel'
 import type { Actor } from '@/model/level'
@@ -211,6 +211,24 @@ describe("an actor's own loading and HLOD", () => {
     const done = await runAction('level.setActorPartition', { id: 'a', spatiallyLoaded: false })
 
     expect(!done.ok && done.error).toContain('physics')
+  })
+
+  it('refuses an actor carrying a streaming source, which stays loaded; one switched off is none', async () => {
+    const source = createComponent('streamingSource')
+    const rotator = createComponent('rotator')
+    openLevel('Scenes/Main.scene.json', {
+      ...emptyLevel('Main'),
+      actors: [
+        { ...meshActor('box', 'a'), id: 'a', components: [rotator, source] },
+        { ...meshActor('box', 'b'), id: 'b', components: [{ ...source, enabled: false }] },
+      ],
+    })
+
+    const done = await runAction('level.setActorPartition', { id: 'a', spatiallyLoaded: false })
+
+    expect(!done.ok && done.error).toContain('streaming source')
+    const off = await runAction('level.setActorPartition', { id: 'b', spatiallyLoaded: false })
+    expect(off.ok).toBe(true)
   })
 
   it('still takes back what an actor set before the build came to leave it out', async () => {

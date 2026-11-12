@@ -215,6 +215,8 @@ export const COMPONENT_DEFAULTS: Record<ComponentType, Component['props']> = {
   script: { source: '' },
   rotator: { speed: [0, 90, 0] },
   oscillator: { offset: [0, 1, 0], period: 2 },
+  // The engine's own defaults (`objects.streamingSource` of its schema): its props hold what moved.
+  streamingSource: {},
 }
 
 export function createComponent(type: ComponentType, props: Component['props'] = {}): Component {

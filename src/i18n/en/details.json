@@ -490,6 +490,7 @@
         "animated": "An animated model stays an object of its own: it does not enter loading by zones nor the HLOD yet. The engine is working on it.",
         "scripted": "An object carrying a script or a component that moves it stays an object of its own: it does not enter loading by zones nor the HLOD yet. The engine is working on it.",
         "moving": "An object moved by physics stays an object of its own: it does not enter loading by zones nor the HLOD yet. The engine is working on it.",
+        "source": "An object carrying a streaming source stays loaded at all times, so the zones load around it: it stays an object of its own, outside loading by zones and the HLOD.",
         "graphMaterial": "Its material is a graph, which the engine cannot bake into pictures for the far model yet: the object stays apart meanwhile. The engine is working on it."
       }
     },

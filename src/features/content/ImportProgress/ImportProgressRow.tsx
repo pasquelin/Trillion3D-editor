@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ProgressRow } from '@/components/ProgressRow'
-import { TONE_TEXT } from '@/components/styles'
+import { FieldAlert } from '@/components/FieldAlert'
 import { cancelImport, type ImportRow } from './importQueue'
 
 export type ImportProgressRowProps = {
@@ -43,9 +43,7 @@ export const ImportProgressRow = memo(function ImportProgressRow({
           })}
       detail={
         failed && entry.reason !== undefined ? (
-          <span role="alert" className={`${TONE_TEXT.danger} text-tiny`}>
-            {t(entry.reason)}
-          </span>
+          <FieldAlert>{t(entry.reason)}</FieldAlert>
         ) : undefined
       }
     />
