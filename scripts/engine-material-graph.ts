@@ -16,6 +16,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
+import { isPlainRecord } from '../src/shared/guards.ts'
 import { ENGINE, ENGINE_TYPES, ROOT } from './engine.ts'
 
 const OUT = resolve(ROOT, 'public/engine/material-graph.json')
@@ -71,10 +72,9 @@ function literals(program: ts.Program, file: string, name: string): string[] {
 const plain = (value: unknown): Json => JSON.parse(JSON.stringify(value))
 
 /** The table `name` of the graph's schema; a schema without it is refused. */
-function tableOf(graph: { [key: string]: Json }, name: string): { [key: string]: Json } {
+function tableOf(graph: Record<string, unknown>, name: string): Record<string, unknown> {
   const table = graph[name]
-  if (!table || typeof table !== 'object' || Array.isArray(table))
-    throw new Error(`MATERIAL_GRAPH_SCHEMA has no ${name}`)
+  if (!isPlainRecord(table)) throw new Error(`MATERIAL_GRAPH_SCHEMA has no ${name}`)
   return table
 }
 
@@ -82,8 +82,7 @@ async function main(): Promise<void> {
   const tables = await engineTables()
   const program = ts.createProgram([POST], { skipLibCheck: true })
   const graph = plain(tables.MATERIAL_GRAPH_SCHEMA)
-  if (!graph || typeof graph !== 'object' || Array.isArray(graph))
-    throw new Error('No graph schema')
+  if (!isPlainRecord(graph)) throw new Error('No graph schema')
   const nodes = tableOf(graph, 'nodes')
   const outputs = tableOf(graph, 'outputs')
   const domains = tableOf(graph, 'domains')

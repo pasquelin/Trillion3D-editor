@@ -79,12 +79,19 @@ export function createHungPanorama(
     painted?: PaintedSkies
   },
 ) {
+  /**
+   * While a source is hung or let go, the backdrop's changes wait: its picture, its turn and its
+   * light reach the owner once, by `onLight`, rather than a sky written with the old cube each.
+   */
+  let holding = false
   const backdrop = createSkyBackdrop(engine, {
     onFrame: () => {
       options.onFrame()
       followFilm()
     },
-    onChange: () => options.onBackdrop(),
+    onChange: () => {
+      if (!holding) options.onBackdrop()
+    },
     settleGrade: options.settleGrade,
   })
 
@@ -160,7 +167,12 @@ export function createHungPanorama(
     awaited = false
     // What lands is painted once, under the grade asked for, not the one the last picture wore.
     shownStack = stack
-    backdrop.hang(next, stack)
+    holding = true
+    try {
+      backdrop.hang(next, stack)
+    } finally {
+      holding = false
+    }
     previous?.release()
     cube = null
     filmReadAt = 0
@@ -251,9 +263,14 @@ export function createHungPanorama(
       holdPainted(null)
       stopWatching?.()
       clearTimeout(quiet)
+      // The owner writes the sky without it: no sky with the old cube on the way out.
+      holding = true
       backdrop.dispose()
       source?.release()
       source = null
+      lightImage = null
+      cube = null
+      cubeStack = null
     },
   }
 }

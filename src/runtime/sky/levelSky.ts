@@ -1,6 +1,6 @@
 import { messageOf } from '@shared/guards'
 import { isAtOrUnder } from '@shared/domain/folder'
-import type { Texture, World } from 'trillion3d'
+import type { World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { LevelSettings, Sky } from '@/model/level'
 import { isSkyDocument } from '@/model/skybox'
@@ -18,7 +18,7 @@ import {
   type SkyDress,
 } from './skyDress'
 import type { SkyCube } from './skyLight'
-import { withBackdrop } from './skyBackdrop'
+import { createSkyWrites, withBackdrop } from './skyBackdrop'
 
 /**
  * How wide a level's picture hangs. Twice what the sky's viewer works at: a game looks at a quarter
@@ -64,31 +64,22 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
   /** Bumped by every read of what the level names, and by `dispose`: an older one lands nowhere. */
   let reads = 0
   let reading: Promise<void> = Promise.resolve()
-  let writtenKey: string | null = null
-  let writtenCube: SkyCube | null = null
-  let writtenMap: Texture | null = null
   /** The backdrop turns at once; the light, which costs a rebuild, once the hand settles. */
   let settledTurn = 0
 
   /**
-   * Written on a change only: `scene.sky` rebuilds the module. What hangs is its backdrop, the
-   * module on for it alone where the level switches every other part off.
+   * Written when it moved (`createSkyWrites`): what hangs is its backdrop, the module on for it
+   * alone where the level switches every other part off.
    */
   const writeSky = () => {
-    const cube = hanging?.panorama.cube() ?? null
+    const cube: SkyCube | null = hanging?.panorama.cube() ?? null
     const light = cube && dress && { intensity: dress.intensity, rotationY: settledTurn }
     const backdrop = hanging?.panorama.backdrop.part() ?? null
-    const map = backdrop?.map ?? null
-    // The cube and the picture by identity: a million numbers say nothing a key could hold.
-    const key = JSON.stringify([parts, light, backdrop && { ...backdrop, map: null }])
-    if (key === writtenKey && cube === writtenCube && map === writtenMap) return
-    writtenKey = key
-    writtenCube = cube
-    writtenMap = map
-    const lit = skyLitBy(parts, cube && light && { cube, ...light })
-    scene.sky = withBackdrop(lit, backdrop)
+    if (!writes.due([parts, light], cube, backdrop)) return
+    scene.sky = withBackdrop(skyLitBy(parts, cube && light && { cube, ...light }), backdrop)
     world.invalidate()
   }
+  const writes = createSkyWrites(writeSky)
 
   const hangingOf = async (): Promise<Hanging> => {
     const [{ createHungPanorama }, { createSkySun }] = await Promise.all([
@@ -102,11 +93,11 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
       onFrame: () => {
         if (panorama.backdrop.part()?.visible) world.invalidate()
       },
-      onBackdrop: () => writeSky(),
+      onBackdrop: writes.request,
       onHung: () => world.invalidate(),
       onLight: () => {
         settledTurn = dress?.adjustments.rotationY ?? 0
-        writeSky()
+        writes.request()
       },
       onProblem: (path, _problem, message) => warn(`The sky ${path} cannot be shown: ${message}`),
       watch,
@@ -133,21 +124,25 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
       hanging = made
     }
     dress = next
-    if (!hanging) return writeSky()
+    const worn = hanging
+    if (!worn) return writeSky()
     if (!next) {
-      hanging.letGo()
-      hanging = null
-      return writeSky()
+      return writes.together(() => {
+        worn.letGo()
+        hanging = null
+      })
     }
-    hanging.applySun(next)
-    const { panorama } = hanging
-    panorama.backdrop.setIntensity(next.intensity)
-    panorama.backdrop.setVisible(next.showBackground)
-    // Asked for first, so a grade that comes with another file waits for it rather than regrading
-    // the picture on its way out.
-    panorama.load(next.source)
-    panorama.grade(next.adjustments)
-    writeSky()
+    const { panorama } = worn
+    // One sky for all of it: each write has the engine read the light's whole cube again.
+    writes.together(() => {
+      worn.applySun(next)
+      panorama.backdrop.setIntensity(next.intensity)
+      panorama.backdrop.setVisible(next.showBackground)
+      // Asked for first, so a grade that comes with another file waits for it rather than
+      // regrading the picture on its way out.
+      panorama.load(next.source)
+      panorama.grade(next.adjustments)
+    })
     world.invalidate()
     await panorama.settled()
   }
@@ -200,6 +195,7 @@ export function createLevelSky(engine: Engine, world: World, host: LevelSkyHost)
       stopWatching?.()
       hanging?.letGo()
       hanging = null
+      writes.forget()
     },
   }
 }
