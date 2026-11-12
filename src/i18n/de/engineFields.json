@@ -2326,7 +2326,14 @@
         "friction": "Haftung dieses Körpers, von 0 (rutscht) bis 1 und mehr (haftet), anstelle der seines Materials. Ein Kontakt nimmt den Mittelwert beider Körper: bei 0 auf einem Boden mit 1 bleiben 0,5.",
         "restitution": "Anteil der Geschwindigkeit, der beim Rückprall zurückgegeben wird, von 0 (tot) bis 1, anstelle des Anteils seines Materials. Ein Kontakt nimmt den Mittelwert beider Körper: Um deutlich abzuprallen, muss auch der Boden abprallen.",
         "maxAngularVelocity": "Die höchste Drehgeschwindigkeit, die die Simulation dem Körper erlaubt, in Grad pro Sekunde: Ein schnelles Rad oder ein Propeller braucht mehr. Standardmäßig 3.600, zehn Umdrehungen pro Sekunde.",
-        "startAwake": "Der Körper wird ab Spielbeginn simuliert. Abgewählt bleibt er still, bis ihn etwas berührt oder stößt, was der Simulation einen Haufen ruhender Objekte erspart."
+        "startAwake": "Der Körper wird ab Spielbeginn simuliert. Abgewählt bleibt er still, bis ihn etwas berührt oder stößt, was der Simulation einen Haufen ruhender Objekte erspart.",
+        "damping": "Was der Körper pro Sekunde von selbst an Geschwindigkeit und Drehung verliert, wie durch Luft oder Rollen abgebremst. Wird bei der Erstellung des Körpers übernommen.",
+        "dampingFields": {
+          "linear": "Der Anteil seiner Geschwindigkeit, den der Körper pro Sekunde von selbst verliert (lineare Dämpfung): 0 behält sie ganz; standardmäßig 0,01.",
+          "angular": "Der Anteil seiner Drehung, den der Körper pro Sekunde von selbst verliert: Je höher, desto schneller hört er auf, sich zu drehen; standardmäßig 0."
+        },
+        "centerOfMassOffset": "Verschiebt den Massenmittelpunkt des Körpers, in Metern, im Koordinatensystem des Objekts vor seiner Skalierung: Er dreht sich um diesen Punkt. Niedriger, ein Fahrzeug kippt seltener um. Wird bei der Erstellung des Körpers übernommen.",
+        "inertiaScale": "Die Trägheit des Körpers, als wäre seine Form bei gleicher Masse entlang der Achsen des Objekts um [x, y, z] gestreckt: Über 1 dreht er sich um die beiden anderen Achsen schwerer. Jeder Wert über 0; standardmäßig 1."
       },
       "physicsWorld": {
         "simulationRange": "Entfernung in Metern rund um die Kamera, in der die Körper simuliert werden; darüber hinaus nicht. Standardmäßig folgt sie der Endentfernung der Kamera.",
@@ -4939,7 +4946,14 @@
           "friction": "Reibung",
           "restitution": "Rückprall",
           "maxAngularVelocity": "Max. Drehung (°/s)",
-          "startAwake": "Wach beim Start"
+          "startAwake": "Wach beim Start",
+          "damping": "Dämpfung",
+          "dampingFields": {
+            "linear": "Geschwindigkeitsdämpfung",
+            "angular": "Drehdämpfung"
+          },
+          "centerOfMassOffset": "Versatz des Massenmittelpunkts (m)",
+          "inertiaScale": "Trägheitsskala"
         },
         "physicsWorld": {
           "simulationRange": "Simulationsreichweite",

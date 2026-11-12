@@ -2326,7 +2326,14 @@
         "friction": "This body’s grip, from 0 (slides) to 1 and up (holds), in place of its material’s. A contact takes the mean of both bodies: at 0 on a floor at 1, it keeps 0.5.",
         "restitution": "The share of speed given back at a bounce, from 0 (dead) to 1, in place of its material’s. A contact takes the mean of both bodies: to bounce well, the floor must bounce too.",
         "maxAngularVelocity": "The fastest spin the simulation allows the body, in degrees per second: a fast wheel or propeller needs more. 3,600 by default, ten turns a second.",
-        "startAwake": "The body is simulated from the start of the game. Unchecked, it stays still until something touches or pushes it, which spares the simulation a pile of resting objects."
+        "startAwake": "The body is simulated from the start of the game. Unchecked, it stays still until something touches or pushes it, which spares the simulation a pile of resting objects.",
+        "damping": "What the body loses by itself, every second, of its speed and its spin, as air or rolling slows it. Taken when the body is made.",
+        "dampingFields": {
+          "linear": "The share of its speed the body loses by itself every second (linear damping): 0 keeps it all; 0.01 by default.",
+          "angular": "The share of its spin the body loses by itself every second: the higher, the sooner it stops turning; 0 by default."
+        },
+        "centerOfMassOffset": "Moves the body’s centre of mass, in metres, in the object’s own frame before its scale: it turns about that point. Lower, a vehicle rolls over less. Taken when the body is made.",
+        "inertiaScale": "The body’s inertia as if its shape were stretched by [x, y, z] along the object’s axes at the same mass: above 1, it turns harder about the other two axes. Each value above 0; 1 by default."
       },
       "physicsWorld": {
         "simulationRange": "Metres around the camera within which bodies are simulated (`world.physics.simulationRange`); `null` follows `camera.far`.",
@@ -4939,7 +4946,14 @@
           "friction": "Friction",
           "restitution": "Bounciness",
           "maxAngularVelocity": "Max spin (°/s)",
-          "startAwake": "Awake at start"
+          "startAwake": "Awake at start",
+          "damping": "Damping",
+          "dampingFields": {
+            "linear": "Linear damping",
+            "angular": "Angular damping"
+          },
+          "centerOfMassOffset": "Centre of mass offset (m)",
+          "inertiaScale": "Inertia scale"
         },
         "physicsWorld": {
           "simulationRange": "Simulation Range",

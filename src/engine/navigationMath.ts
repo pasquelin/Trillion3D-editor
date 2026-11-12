@@ -346,6 +346,20 @@ export function framingSideOf(position: V3, target: V3): [number, number, number
   return length(side) > 0 ? [side.x, side.y, side.z] : undefined
 }
 
+/**
+ * The picture's shape a framing fits (`pose.fromBounds`'s `aspect`): the pane's where the view
+ * draws in one (`world.viewport`, the quad layout), else the canvas's, a tall narrow one fitting by
+ * its width; none while it is not laid out, which leaves the engine's square.
+ */
+export function pictureAspect(
+  canvas: { clientWidth: number; clientHeight: number },
+  pane?: { width: number; height: number },
+): number | undefined {
+  const width = pane?.width ?? canvas.clientWidth
+  const height = pane?.height ?? canvas.clientHeight
+  return width > 0 && height > 0 ? width / height : undefined
+}
+
 // —— Flight —————————————————————————————————————————————————————————————————————————————
 
 /** The step the held directions take over `seconds`, at `speed` metres per second. */

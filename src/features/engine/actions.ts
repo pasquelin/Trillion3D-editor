@@ -422,7 +422,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
         'Set: each field written whole on every actor named, what it held before replaced (a preset, a paste)',
       ),
       patch: Values.optional().describe(
-        "Edit: the keys named laid into each actor's own value of each field, the keys not named kept per actor — collision { responses: { camera: 'block' } } leaves every actor's profile and other channels; null takes a key away. A structure an actor does not hold yet starts from the engine's default (damping, lightingChannels), a shape of another type from the body's own geometry. Give values or patch, not both",
+        "Edit: the keys named laid into each actor's own value of each field, the keys not named kept per actor — collision { responses: { camera: 'block' } } leaves every actor's profile and other channels; null takes a key away. A structure an actor does not hold yet starts from the engine's default (lightingChannels), a damping half left out is the engine's own, a shape of another type starts from the body's own geometry. Give values or patch, not both",
       ),
     }),
     risk: 'edit',

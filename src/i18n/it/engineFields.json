@@ -2326,7 +2326,14 @@
         "friction": "Aderenza di questo corpo, da 0 (scivola) a 1 e oltre (fa presa), al posto di quella del suo materiale. Un contatto prende la media dei due corpi: a 0 su un suolo a 1, mantiene 0,5.",
         "restitution": "Quota della velocità restituita al rimbalzo, da 0 (morto) a 1, al posto di quella del suo materiale. Un contatto prende la media dei due corpi: per rimbalzare con decisione, serve un suolo che rimbalzi anch’esso.",
         "maxAngularVelocity": "La velocità di rotazione più alta che la simulazione concede al corpo, in gradi al secondo: una ruota o un’elica veloce ne richiede di più. Per impostazione predefinita 3.600, dieci giri al secondo.",
-        "startAwake": "Il corpo è simulato dall’inizio del gioco. Deselezionato, resta fermo finché qualcosa non lo tocca o lo spinge, risparmiando alla simulazione un mucchio di oggetti a riposo."
+        "startAwake": "Il corpo è simulato dall’inizio del gioco. Deselezionato, resta fermo finché qualcosa non lo tocca o lo spinge, risparmiando alla simulazione un mucchio di oggetti a riposo.",
+        "damping": "Ciò che il corpo perde da solo, ogni secondo, della sua velocità e della sua rotazione, come lo frenano l’aria o il rotolamento. Viene preso alla creazione del corpo.",
+        "dampingFields": {
+          "linear": "La quota della sua velocità che il corpo perde da solo ogni secondo (smorzamento lineare): 0 la conserva tutta; 0,01 per impostazione predefinita.",
+          "angular": "La quota della sua rotazione che il corpo perde da solo ogni secondo: più è alta, prima smette di ruotare; 0 per impostazione predefinita."
+        },
+        "centerOfMassOffset": "Sposta il centro di massa del corpo, in metri, nel sistema dell’oggetto prima della sua scala: il corpo ruota attorno a quel punto. Più in basso, un veicolo si ribalta meno. Viene preso alla creazione del corpo.",
+        "inertiaScale": "L’inerzia del corpo come se la sua forma fosse allungata di [x, y, z] lungo gli assi dell’oggetto, a parità di massa: sopra 1, ruota più difficilmente attorno agli altri due assi. Ogni valore sopra 0; 1 per impostazione predefinita."
       },
       "physicsWorld": {
         "simulationRange": "Distanza, in metri attorno alla camera, entro cui i corpi vengono simulati; oltre, non lo sono. Per impostazione predefinita, segue la distanza di fine della camera.",
@@ -4939,7 +4946,14 @@
           "friction": "Attrito",
           "restitution": "Restituzione",
           "maxAngularVelocity": "Rotazione max (°/s)",
-          "startAwake": "Sveglio all’avvio"
+          "startAwake": "Sveglio all’avvio",
+          "damping": "Smorzamento",
+          "dampingFields": {
+            "linear": "Smorzamento lineare",
+            "angular": "Smorzamento angolare"
+          },
+          "centerOfMassOffset": "Scostamento del centro di massa (m)",
+          "inertiaScale": "Scala d’inerzia"
         },
         "physicsWorld": {
           "simulationRange": "Portata della simulazione",

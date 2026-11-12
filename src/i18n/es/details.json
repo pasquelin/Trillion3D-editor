@@ -273,12 +273,6 @@
       "perspective": "Perspectiva",
       "orthographic": "Ortográfica"
     },
-    "damping": {
-      "linear": "Freno de velocidad",
-      "linearHint": "La parte de su velocidad que el cuerpo pierde por sí solo cada segundo, como frenado por el aire (amortiguación lineal): 0 la conserva entera",
-      "angular": "Freno de giro",
-      "angularHint": "La parte de su giro que el cuerpo pierde por sí solo cada segundo: cuanto mayor, antes deja de girar"
-    },
     "categories": {
       "materialOverrides": "Ajustes del material",
       "translucency": "Translucidez",

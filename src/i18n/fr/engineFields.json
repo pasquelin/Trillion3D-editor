@@ -2326,7 +2326,14 @@
         "friction": "Adhérence de ce corps, de 0 (glisse) à 1 et plus (accroche), à la place de celle de sa matière. Un contact prend la moyenne des deux corps : à 0 sur un sol à 1, il garde 0,5.",
         "restitution": "Part de la vitesse rendue au rebond, de 0 (mort) à 1, à la place de celle de sa matière. Un contact prend la moyenne des deux corps : pour rebondir franchement, il faut un sol qui rebondit aussi.",
         "maxAngularVelocity": "La vitesse de rotation la plus haute que la simulation laisse au corps, en degrés par seconde : une roue ou une hélice rapide en demande plus. Par défaut 3 600, dix tours par seconde.",
-        "startAwake": "Le corps est simulé dès le début du jeu. Décoché, il reste immobile jusqu’à ce que quelque chose le touche ou le pousse, ce qui épargne la simulation d’un tas d’objets posés."
+        "startAwake": "Le corps est simulé dès le début du jeu. Décoché, il reste immobile jusqu’à ce que quelque chose le touche ou le pousse, ce qui épargne la simulation d’un tas d’objets posés.",
+        "damping": "Ce que le corps perd de lui-même, chaque seconde, de sa vitesse et de sa rotation, comme freiné par l’air ou en roulant. Pris à la création du corps.",
+        "dampingFields": {
+          "linear": "La part de sa vitesse que le corps perd de lui-même chaque seconde (amortissement linéaire) : 0 la garde entière ; 0,01 par défaut.",
+          "angular": "La part de sa rotation que le corps perd de lui-même chaque seconde : plus elle est haute, plus vite il cesse de tourner ; 0 par défaut."
+        },
+        "centerOfMassOffset": "Déplace le centre de masse du corps, en mètres, dans le repère de l’objet avant son échelle : il tourne autour de ce point. Plus bas, un véhicule se renverse moins. Pris à la création du corps.",
+        "inertiaScale": "L’inertie du corps comme si sa forme était étirée de [x, y, z] le long des axes de l’objet, à masse égale : au-dessus de 1, il tourne plus difficilement autour des deux autres axes. Chaque valeur au-dessus de 0 ; 1 par défaut."
       },
       "physicsWorld": {
         "simulationRange": "Distance, en mètres autour de la caméra, dans laquelle les corps sont simulés ; au-delà, ils ne le sont pas. Par défaut, elle suit la distance de fin de la caméra.",
@@ -4939,7 +4946,14 @@
           "friction": "Frottement",
           "restitution": "Rebond",
           "maxAngularVelocity": "Rotation max (°/s)",
-          "startAwake": "Réveillé au départ"
+          "startAwake": "Réveillé au départ",
+          "damping": "Freinage",
+          "dampingFields": {
+            "linear": "Frein de vitesse",
+            "angular": "Frein de rotation"
+          },
+          "centerOfMassOffset": "Décalage du centre de masse (m)",
+          "inertiaScale": "Échelle d’inertie"
         },
         "physicsWorld": {
           "simulationRange": "Portée de simulation",

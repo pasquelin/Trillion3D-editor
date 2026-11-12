@@ -45,6 +45,7 @@ export { ruleSchema } from '${ENGINE}/packages/sdk-core/src/llm/schemaParts.ts'
 export { SKY_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/skySchema.ts'
 export { OBJECT_DEFAULTS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/objectDefaultsSchema.ts'
 export { RAGDOLL_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/ragdollSchema.ts'
+export { STRUCTURED_FIELDS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/structuredFieldsSchema.ts'
 export { CAMERA_POST_PROCESS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/cameraPostProcessSchema.ts'
 export { WORLD_SETTINGS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/worldSettingsSchema.ts'
 export { SUN_LIGHT_RULES } from '${ENGINE}/packages/sdk-core/src/modules/sky/sunPart.ts'
@@ -291,10 +292,21 @@ const bounded = (value: Json | undefined): value is number =>
   typeof value === 'number' && Math.abs(value) < Number.MAX_SAFE_INTEGER
 
 /**
- * The sky's parts, each field the engine's own sky schema marks a colour a person picks
- * (`format: 'color'`, 0 to 1; a coefficient or a scale is `linear-rgb`, never a picker) marked so,
- * and each counted in a unit (`unit`) given it.
+ * A sky field as the engine's own sky schema publishes it: a colour a person picks marked so
+ * (`format: 'color'`, 0 to 1; a coefficient or a scale is `linear-rgb`, never a picker), counted in
+ * the unit (`unit`) given it, and said in the engine's sentence.
  */
+function markedField(schema: Schema, engine: Schema | undefined): Schema {
+  const said = engine?.description || schema.description
+  return {
+    ...schema,
+    ...(engine?.format === 'color' && { format: 'color' }),
+    ...unitIn(engine),
+    ...(said && { description: said }),
+  }
+}
+
+/** The sky's parts, each field marked as the engine's own sky schema publishes it (`markedField`). */
 function markedSky(
   marked: Record<string, Record<string, Schema>>,
   parts: Record<string, Record<string, Schema>>,
@@ -303,17 +315,10 @@ function markedSky(
     Object.entries(parts).map(([part, fields]) => [
       part,
       Object.fromEntries(
-        Object.entries(fields).map(([field, schema]) => {
-          const engine = marked[part]?.[field]
-          return [
-            field,
-            {
-              ...schema,
-              ...(engine?.format === 'color' && { format: 'color' }),
-              ...unitIn(engine),
-            },
-          ]
-        }),
+        Object.entries(fields).map(([field, schema]) => [
+          field,
+          markedField(schema, marked[part]?.[field]),
+        ]),
       ),
     ]),
   )
@@ -582,7 +587,14 @@ async function main() {
       material: fields(FILES.material, 'Material'),
       light: fields(FILES.light, 'Light'),
       object: fields(FILES.mesh, 'Mesh'),
-      body: fields(FILES.body, 'PhysicsBodyOptions'),
+      body: {
+        ...fields(FILES.body, 'PhysicsBodyOptions'),
+        // What the declarations read above leave out, the engine's own schema of each: a body's
+        // damping, its centre of mass and its inertia (its collision and shape have their rows).
+        damping: tables.STRUCTURED_FIELDS_SCHEMA.body.damping,
+        centerOfMassOffset: tables.STRUCTURED_FIELDS_SCHEMA.body.centerOfMassOffset,
+        inertiaScale: tables.STRUCTURED_FIELDS_SCHEMA.body.inertiaScale,
+      },
       physicsWorld: physicsWorldSchema(
         declaredFields(types, path(FILES.physicsWorld), 'WorldPhysicsOptions', true, true),
         tables.OBJECT_DEFAULTS_SCHEMA.fields.WorldPhysicsOptions.budget,

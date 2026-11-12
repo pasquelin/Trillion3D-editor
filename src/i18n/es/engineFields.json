@@ -2326,7 +2326,14 @@
         "friction": "Agarre de este cuerpo, de 0 (resbala) a 1 y más (agarra), en lugar de la de su material. Un contacto toma la media de los dos cuerpos: a 0 sobre un suelo a 1, conserva 0,5.",
         "restitution": "Parte de la velocidad devuelta en el rebote, de 0 (muerto) a 1, en lugar de la de su material. Un contacto toma la media de los dos cuerpos: para rebotar con fuerza, hace falta un suelo que también rebote.",
         "maxAngularVelocity": "La velocidad de giro más alta que la simulación permite al cuerpo, en grados por segundo: una rueda o una hélice rápida necesita más. 3.600 por defecto, diez vueltas por segundo.",
-        "startAwake": "El cuerpo se simula desde el inicio del juego. Desmarcado, se queda quieto hasta que algo lo toca o lo empuja, lo que ahorra a la simulación un montón de objetos en reposo."
+        "startAwake": "El cuerpo se simula desde el inicio del juego. Desmarcado, se queda quieto hasta que algo lo toca o lo empuja, lo que ahorra a la simulación un montón de objetos en reposo.",
+        "damping": "Lo que el cuerpo pierde por sí mismo, cada segundo, de su velocidad y de su giro, como lo frenan el aire o la rodadura. Se toma al crear el cuerpo.",
+        "dampingFields": {
+          "linear": "La parte de su velocidad que el cuerpo pierde por sí mismo cada segundo (amortiguación lineal): 0 la conserva entera; 0,01 por defecto.",
+          "angular": "La parte de su giro que el cuerpo pierde por sí mismo cada segundo: cuanto más alta, antes deja de girar; 0 por defecto."
+        },
+        "centerOfMassOffset": "Desplaza el centro de masa del cuerpo, en metros, en el sistema del objeto antes de su escala: el cuerpo gira alrededor de ese punto. Más bajo, un vehículo se vuelca menos. Se toma al crear el cuerpo.",
+        "inertiaScale": "La inercia del cuerpo como si su forma estuviera estirada [x, y, z] a lo largo de los ejes del objeto, con la misma masa: por encima de 1, gira con más dificultad alrededor de los otros dos ejes. Cada valor por encima de 0; 1 por defecto."
       },
       "physicsWorld": {
         "simulationRange": "Distancia, en metros alrededor de la cámara, dentro de la cual se simulan los cuerpos; fuera de ella, no. Por defecto, sigue la distancia de fin de la cámara.",
@@ -4939,7 +4946,14 @@
           "friction": "Fricción",
           "restitution": "Rebote",
           "maxAngularVelocity": "Giro máx. (°/s)",
-          "startAwake": "Despierto al inicio"
+          "startAwake": "Despierto al inicio",
+          "damping": "Amortiguación",
+          "dampingFields": {
+            "linear": "Amortiguación de velocidad",
+            "angular": "Amortiguación de giro"
+          },
+          "centerOfMassOffset": "Desplazamiento del centro de masa (m)",
+          "inertiaScale": "Escala de inercia"
         },
         "physicsWorld": {
           "simulationRange": "Alcance de simulación",

@@ -273,12 +273,6 @@
       "perspective": "Perspective",
       "orthographic": "Orthographic"
     },
-    "damping": {
-      "linear": "Linear damping",
-      "linearHint": "The share of its speed the body loses by itself every second, as air slows it: 0 keeps it all",
-      "angular": "Angular damping",
-      "angularHint": "The share of its spin the body loses by itself every second: the higher, the sooner it stops turning"
-    },
     "categories": {
       "materialOverrides": "Material settings",
       "translucency": "Translucency",

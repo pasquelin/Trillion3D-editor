@@ -273,12 +273,6 @@
       "perspective": "Perspectiva",
       "orthographic": "Ortográfica"
     },
-    "damping": {
-      "linear": "Amortecimento de velocidade",
-      "linearHint": "A parte da sua velocidade que o corpo perde sozinho a cada segundo, como se o ar o freasse (amortecimento linear): 0 mantém tudo",
-      "angular": "Amortecimento de rotação",
-      "angularHint": "A parte de sua rotação que o corpo perde sozinho a cada segundo: quanto maior, mais cedo ele para de girar"
-    },
     "categories": {
       "materialOverrides": "Ajustes do material",
       "translucency": "Translucidez",

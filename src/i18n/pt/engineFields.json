@@ -2326,7 +2326,14 @@
         "friction": "Aderência deste corpo, de 0 (desliza) a 1 e mais (segura), no lugar da do seu material. Um contato adota a média dos dois corpos: a 0 sobre um piso a 1, fica em 0,5.",
         "restitution": "Parcela da velocidade devolvida no quique, de 0 (sem quique) a 1, no lugar da do seu material. Um contato adota a média dos dois corpos: para quicar bem, o piso também precisa quicar.",
         "maxAngularVelocity": "A maior velocidade de giro que a simulação permite ao corpo, em graus por segundo: uma roda ou hélice rápida precisa de mais. 3.600 por padrão, dez voltas por segundo.",
-        "startAwake": "O corpo é simulado desde o início do jogo. Desmarcado, fica parado até algo tocá-lo ou empurrá-lo, o que poupa a simulação de uma pilha de objetos em repouso."
+        "startAwake": "O corpo é simulado desde o início do jogo. Desmarcado, fica parado até algo tocá-lo ou empurrá-lo, o que poupa a simulação de uma pilha de objetos em repouso.",
+        "damping": "O que o corpo perde por si mesmo, a cada segundo, de sua velocidade e de seu giro, como o ar ou o rolamento o freiam. Definido na criação do corpo.",
+        "dampingFields": {
+          "linear": "A parte da velocidade que o corpo perde por si mesmo a cada segundo (amortecimento linear): 0 mantém tudo; 0,01 por padrão.",
+          "angular": "A parte do giro que o corpo perde por si mesmo a cada segundo: quanto maior, mais cedo ele para de girar; 0 por padrão."
+        },
+        "centerOfMassOffset": "Desloca o centro de massa do corpo, em metros, no referencial do objeto antes da escala: ele gira em torno desse ponto. Mais baixo, um veículo tomba menos. Definido na criação do corpo.",
+        "inertiaScale": "A inércia do corpo como se sua forma fosse esticada em [x, y, z] ao longo dos eixos do objeto, com a mesma massa: acima de 1, ele gira com mais dificuldade em torno dos outros dois eixos. Cada valor acima de 0; 1 por padrão."
       },
       "physicsWorld": {
         "simulationRange": "Distância, em metros em torno da câmera, dentro da qual os corpos são simulados; além dela, não são. Por padrão, segue a distância de fim da câmera.",
@@ -4939,7 +4946,14 @@
           "friction": "Atrito",
           "restitution": "Restituição",
           "maxAngularVelocity": "Giro máx. (°/s)",
-          "startAwake": "Acordado no início"
+          "startAwake": "Acordado no início",
+          "damping": "Amortecimento",
+          "dampingFields": {
+            "linear": "Amortecimento de velocidade",
+            "angular": "Amortecimento de giro"
+          },
+          "centerOfMassOffset": "Deslocamento do centro de massa (m)",
+          "inertiaScale": "Escala de inércia"
         },
         "physicsWorld": {
           "simulationRange": "Alcance da simulação",

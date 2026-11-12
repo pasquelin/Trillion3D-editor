@@ -49,6 +49,7 @@ import { attachNavigation, currentNavigation } from './navigation'
 import {
   cameraPoseOf,
   framingSideOf,
+  pictureAspect,
   gestureOf,
   groundDistance,
   marqueeChordOf,
@@ -1423,7 +1424,12 @@ export function createViewport(
       if (box.isEmpty()) return
       const seen = projection.pose()
       const direction = framingSideOf(seen.position, seen.target)
-      const pose = engine.pose.fromBounds(box, { direction })
+      // The camera's lens and the canvas's shape: the engine frames a square at its default lens.
+      const pose = engine.pose.fromBounds(box, {
+        direction,
+        fov: main.fov,
+        aspect: pictureAspect(canvas, world.viewport),
+      })
       placeCamera(asVec3(pose.position), asVec3(pose.target))
     },
     /** Settles once every model asked for so far has loaded, or failed (which the log reports). */

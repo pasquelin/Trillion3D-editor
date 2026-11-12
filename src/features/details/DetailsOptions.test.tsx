@@ -42,6 +42,12 @@ function control(handle: string): HTMLInputElement | HTMLSelectElement {
   return found
 }
 
+function section(handle: string): HTMLElement {
+  const found = document.querySelector<HTMLElement>(`[data-sc="section:${handle}"]`)
+  if (!found) throw new Error(`no section ${handle}`)
+  return found
+}
+
 function choose(handle: string, value: string) {
   fireEvent.change(control(handle), { target: { value } })
 }
@@ -246,15 +252,16 @@ describe('a camera in Details', () => {
 })
 
 describe('a body in Details', () => {
-  it('sets its damping as the engine takes it', async () => {
+  it('sets one damping half, the engine filling the other its own way', async () => {
     selectActors(['crate'])
     render(<Details />)
     await settle()
 
-    type(control('physics.damping.angular'), '0.5')
+    fireEvent.click(section('details.physics.physics.damping'))
+    type(control('details.physics.physics.damping.angular'), '0.5')
     await settle()
 
-    expect(actor('crate')?.engine?.physics?.damping).toEqual({ linear: 0.01, angular: 0.5 })
+    expect(actor('crate')?.engine?.physics?.damping).toEqual({ angular: 0.5 })
   })
 })
 

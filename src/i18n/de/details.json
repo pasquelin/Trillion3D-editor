@@ -273,12 +273,6 @@
       "perspective": "Perspektive",
       "orthographic": "Orthografisch"
     },
-    "damping": {
-      "linear": "Lineare Dämpfung",
-      "linearHint": "Der Anteil seiner Geschwindigkeit, den der Körper jede Sekunde von selbst verliert, wie von der Luft gebremst (lineare Dämpfung): 0 behält sie ganz",
-      "angular": "Winkeldämpfung",
-      "angularHint": "Der Anteil seiner Drehung, den der Körper jede Sekunde von selbst verliert: je höher, desto schneller hört er auf, sich zu drehen"
-    },
     "categories": {
       "materialOverrides": "Materialeinstellungen",
       "translucency": "Transluzenz",

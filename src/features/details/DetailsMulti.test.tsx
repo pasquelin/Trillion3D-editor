@@ -528,8 +528,13 @@ describe('a multi-edit of a structured row', () => {
     render(<Details />)
     await settle()
 
+    const damping = document.querySelector<HTMLElement>(
+      '[data-sc="section:details.physics.physics.damping"]',
+    )
+    if (!damping) throw new Error('no damping section')
+    act(() => damping.click())
     const angular = document.querySelector<HTMLInputElement>(
-      '[data-sc="field:physics.damping.angular"]',
+      '[data-sc="field:details.physics.physics.damping.angular"]',
     )
     if (!angular) throw new Error('no damping row')
     act(() => {

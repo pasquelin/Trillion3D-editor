@@ -1988,12 +1988,6 @@
     "perspective": "3c79ba",
     "orthographic": "0c49e6"
    },
-   "damping": {
-    "linear": "b788b6",
-    "linearHint": "ff000b",
-    "angular": "6782ed",
-    "angularHint": "925dd8"
-   },
    "categories": {
     "materialOverrides": "52a4ea",
     "translucency": "2f333d",
@@ -7668,7 +7662,14 @@
      "friction": "1b8039",
      "restitution": "ca1dbb",
      "maxAngularVelocity": "82fc5b",
-     "startAwake": "12f76d"
+     "startAwake": "12f76d",
+     "damping": "c4fe70",
+     "dampingFields": {
+      "linear": "e1b92b",
+      "angular": "8d9f95"
+     },
+     "centerOfMassOffset": "4b40f7",
+     "inertiaScale": "55e271"
     },
     "physicsWorld": {
      "simulationRange": "45bdd0",
@@ -10281,7 +10282,14 @@
       "friction": "4f1c8a",
       "restitution": "1a083b",
       "maxAngularVelocity": "53e24a",
-      "startAwake": "3636e9"
+      "startAwake": "3636e9",
+      "damping": "cbc2d8",
+      "dampingFields": {
+       "linear": "b788b6",
+       "angular": "6782ed"
+      },
+      "centerOfMassOffset": "d7f11c",
+      "inertiaScale": "057175"
      },
      "physicsWorld": {
       "simulationRange": "56f5dd",
