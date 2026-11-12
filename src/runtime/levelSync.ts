@@ -98,8 +98,9 @@ function shapeKey(actor: Actor): string {
  * Keeps engine objects in step with a level: an actor added is built, one moved is moved, one
  * removed is taken away, and one edited is redrawn as `drawnChange` says — its values written in
  * place, a mesh's new geometry or material put on it (the engine draws the old look until the new
- * one is ready), or a new object, put in place of the old one once the world draws it
- * (`options.ready`). The editor calls `sync`
+ * one is ready), or a new object, put in place of the old one — in the editor once its model is
+ * in, both changing places in one frame, which the engine draws the old one through until the new
+ * one draws. The editor calls `sync`
  * after every edit; a game calls it once. Objects hang under `root`, parented as the actors are.
  */
 export function createLevelSync(
@@ -242,8 +243,10 @@ export function createLevelSync(
   }
 
   /**
-   * A new object for `actor`: in a game at once; in the editor built hidden beside the one drawn,
-   * which it replaces once the world can draw it, its model loaded. Then the edits made meanwhile.
+   * A new object for `actor`: in a game at once; in the editor once its model is loaded, put in
+   * the place of the one drawn in one frame — the engine draws a loaded model removed in the frame
+   * that adds another until that one draws (`db859d3bee`), and a mesh the same way. Then the edits
+   * made meanwhile.
    */
   const rebuild = (entry: Entry, actor: Actor) => {
     const object = buildActor(engine, actor, assets, building)
@@ -251,29 +254,23 @@ export function createLevelSync(
     const load = options.skipsModel?.(actor.id)
       ? Promise.resolve()
       : loadModel(scene, object, assets)
-    const { ready } = options
-    if (!ready) {
+    if (!options.editor) {
       track(load)
       return replace(entry, object, own, actor)
     }
     entry.building = true
     const turn = ++entry.turn
-    object.visible = false
-    ;(entry.object.parent ?? root).add(object)
     track(
-      // A world that fails to answer still lets the new object in, as a game would build it.
-      Promise.all([load, ready().catch(() => undefined)]).then(() => {
-        // Overtaken by a newer one — a picture painted twice: it lands in its place, not this one.
+      load.then(() => {
+        // Overtaken by a newer one — a picture painted twice: it lands in its place, not this one;
+        // never put in the scene, its materials are let go.
         if (entry.turn !== turn) {
-          object.removeFromParent()
           left = true
           return
         }
         entry.building = false
-        if (entries.get(actor.id) !== entry) {
-          object.removeFromParent()
-          left = true
-        } else {
+        if (entries.get(actor.id) !== entry) left = true
+        else {
           replace(entry, object, own, actor)
           if (entry.actor !== actor) redraw(entry, actor, entry.actor)
         }

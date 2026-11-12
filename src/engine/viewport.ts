@@ -174,12 +174,10 @@ export function createViewport(
   // history — a scene grid cast its lines' shadows across the floor.
   const grid = editorGrid(world)
 
-  // A rebuilt object takes the old one's place once the world draws it, its pages joined; once it
-  // lands, the outline, handles, bounds and display mode take it.
-  const drawsWhatItHolds = () => world.awaitPages()
+  // A rebuilt object lands once its model is in, the engine drawing the old one until it draws; the
+  // outline, handles, bounds and display mode then take it.
   const levelSync = createLevelSync(engine, scene, root, assets, {
     editor: true,
-    ready: drawsWhatItHolds,
     landed: () => relanded(),
     skipsModel: id => builtWorld.covers(id),
   })

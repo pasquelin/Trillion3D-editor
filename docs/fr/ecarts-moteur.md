@@ -219,16 +219,6 @@ l'éditeur compris ; l'historique est dans git.
   lissée.
 - **Statut** : ouvert.
 
-## Un modèle chargé remplacé dans le même changement
-
-- **Constat** : un modèle chargé retiré dans le changement qui ajoute sa nouvelle copie laisse une
-  image sans l'un ni l'autre ; un maillage, lui, reste dessiné jusqu'à l'arrivée du nouveau.
-- **En attendant** : `src/engine/viewport.ts` construit l'objet refait caché à côté de l'ancien et
-  lui donne sa place quand `world.awaitPages` se résout.
-- **À ajouter au moteur** : garder dessiné un modèle chargé retiré dans la même image qu'un ajout,
-  jusqu'à ce que l'ajout ait rejoint, comme `47396316b6` le fait pour un maillage.
-- **Statut** : en cours.
-
 ## Réglages structurés d'un effet par nom
 
 - **Constat** : `fields()` prend les réglages simples d'un effet (`Bloom`, `DepthOfField`,

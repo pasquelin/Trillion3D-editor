@@ -1,4 +1,4 @@
-import type { Material, Object3D } from 'trillion3d'
+import type { LoadedModel, Material, Object3D } from 'trillion3d'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { patchedActor } from '@/model/edits'
 import { createActor, emptyLevel } from '@/model/factory'
@@ -13,18 +13,6 @@ import { createLevelSync } from './levelSync'
 const NO_MODELS = { load: () => Promise.reject(new Error('no model in these tests')) }
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0))
-
-/** A world's word that it draws what it was given, held until the test lets it go. */
-function heldWorld() {
-  const waiting: (() => void)[] = []
-  return {
-    ready: () => new Promise<void>(resolve => waiting.push(resolve)),
-    async draws() {
-      for (const go of waiting.splice(0)) go()
-      await settle()
-    },
-  }
-}
 
 /** A level's root in a scene, kept in step by a sync. */
 function view(options: SyncOptions) {
@@ -48,7 +36,7 @@ afterEach(() => {
 
 describe('createLevelSync', () => {
   it('writes a colour into the material the mesh wears: no new mesh, no new material', () => {
-    const { sync } = view({ editor: true, ready: heldWorld().ready })
+    const { sync } = view({ editor: true })
     let cylinder = createActor('mesh', { shape: 'cylinder' })
     sync.sync(levelOf(cylinder))
     const mesh = sync.objectOf(cylinder.id)
@@ -67,7 +55,7 @@ describe('createLevelSync', () => {
   })
 
   it('writes the first edits of a freshly built level in place: a colour, a roughness, a lamp', () => {
-    const { sync } = view({ editor: true, ready: heldWorld().ready })
+    const { sync } = view({ editor: true })
     const cylinder = patchedActor(createActor('mesh', { shape: 'cylinder' }), {
       material: { color: '#aa3311' },
     })
@@ -94,7 +82,7 @@ describe('createLevelSync', () => {
   })
 
   it('writes the first edit of a mesh painted like another in place, on its own material', () => {
-    const { sync } = view({ editor: true, ready: heldWorld().ready })
+    const { sync } = view({ editor: true })
     const one = createActor('mesh', { shape: 'cylinder' })
     const other = createActor('mesh', { shape: 'cylinder' })
     sync.sync(levelOf(one, other))
@@ -113,8 +101,7 @@ describe('createLevelSync', () => {
   })
 
   it('puts a new material kind on the mesh itself: the engine draws the old one until it is ready', async () => {
-    const world = heldWorld()
-    const { scene, sync } = view({ editor: true, ready: world.ready })
+    const { scene, sync } = view({ editor: true })
     const sphere = createActor('mesh', { shape: 'sphere' })
     sync.sync(levelOf(sphere))
     const mesh = sync.objectOf(sphere.id)
@@ -126,10 +113,9 @@ describe('createLevelSync', () => {
     expect(scene.children).toHaveLength(1)
   })
 
-  it('keeps the old light drawn until the new type can be, then hangs its children on it', async () => {
-    const world = heldWorld()
+  it('keeps the old light drawn until the new type is built, then hangs its children on it', async () => {
     const landed = vi.fn()
-    const { root, sync } = view({ editor: true, ready: world.ready, landed })
+    const { root, sync } = view({ editor: true, landed })
     const lamp = createActor('light', { light: 'point' })
     const child = patchedActor(createActor('mesh'), { parentId: lamp.id })
     sync.sync(levelOf(lamp, child))
@@ -138,13 +124,39 @@ describe('createLevelSync', () => {
     expect(sync.objectOf(lamp.id)).toBe(old)
     expect(old?.parent).toBe(root)
 
-    await world.draws()
+    await settle()
     const now = sync.objectOf(lamp.id)
     expect(now).not.toBe(old)
     expect(old?.parent).toBeNull()
     expect(now?.visible).toBe(true)
     expect(sync.objectOf(child.id)?.parent).toBe(now)
     expect(landed).toHaveBeenCalledTimes(1)
+  })
+
+  it('swaps a model built anew in once its model is in, in one go, the old one drawn till then', async () => {
+    const loads: ((model: LoadedModel) => void)[] = []
+    const scene = new engine.Scene()
+    const root = engine.object.group()
+    scene.add(root)
+    const models = { load: () => new Promise<LoadedModel>(resolve => loads.push(resolve)) }
+    const sync = createLevelSync(engine, models, root, NO_ASSETS, { editor: true })
+    const made = createActor('model', {})
+    if (made.kind !== 'model') throw new Error('createActor made no model')
+    const crate = { ...made, source: 'Models/Crate/native/full/manifest.json' }
+    sync.sync(levelOf(crate))
+    const old = sync.objectOf(crate.id)
+    sync.sync(levelOf({ ...crate, source: 'Models/Box/native/full/manifest.json' }))
+    await settle()
+    // Nothing beside it while the new model loads: the engine holds the old one through the swap.
+    expect(sync.objectOf(crate.id)).toBe(old)
+    expect(root.children).toHaveLength(1)
+
+    // `as`: a stand-in for the model the engine loads, a group the new object wears.
+    for (const loaded of loads.splice(0)) loaded(engine.object.group() as unknown as LoadedModel)
+    await settle()
+    expect(sync.objectOf(crate.id)).not.toBe(old)
+    expect(old?.parent).toBeNull()
+    expect(root.children).toHaveLength(1)
   })
 
   it('in a game, built before it draws, makes the new object at once', () => {
@@ -203,8 +215,7 @@ describe('a picture painted twice before the world draws', () => {
     const textures = vi
       .spyOn(engine.loader, 'texture')
       .mockImplementation(async () => engine.texture.data(new Uint8Array(4), 1, 1))
-    const world = heldWorld()
-    const { sync } = view({ editor: true, ready: world.ready })
+    const { sync } = view({ editor: true })
     const wall = patchedActor(createActor('mesh', { shape: 'box' }), {
       material: { map: 'Images/Wall.png' },
     })
@@ -232,7 +243,7 @@ describe('a picture painted twice before the world draws', () => {
     sync.fileChanged('Images/Wall.png')
     sync.fileChanged('Images/Wall.png')
     await settle()
-    await world.draws()
+    await settle()
     const [middle, last] = made
     if (!middle || !last) throw new Error('two materials expected')
 
@@ -260,12 +271,12 @@ describe('a mesh whose maps are aligned on the world', () => {
   }
 
   it('reads where it stands as soon as it is built, under its parent too', () => {
-    const { sync } = view({ editor: true, ready: heldWorld().ready })
+    const { sync } = view({ editor: true })
     const parent = moved(createActor('group', {}), 3)
     const child = { ...aligned(), parentId: parent.id }
     sync.sync(levelOf(parent, child))
 
-    const alone = view({ editor: true, ready: heldWorld().ready })
+    const alone = view({ editor: true })
     const atOrigin = aligned()
     alone.sync.sync(levelOf(atOrigin))
 
@@ -278,8 +289,7 @@ describe('a mesh whose maps are aligned on the world', () => {
   })
 
   it('asks a new geometry when it moves, and none of a mesh that does not read the world', async () => {
-    const world = heldWorld()
-    const { sync } = view({ editor: true, ready: world.ready })
+    const { sync } = view({ editor: true })
     let reads = aligned()
     let plain = createActor('mesh', { shape: 'sphere' })
     sync.sync(levelOf(reads, plain))
@@ -297,14 +307,13 @@ describe('a mesh whose maps are aligned on the world', () => {
     expect(boxes).toHaveBeenCalledTimes(1)
     expect(plainGeometry).not.toHaveBeenCalled()
 
-    await world.draws()
-    await world.draws()
+    await settle()
+    await settle()
     expect(uvOf(sync.objectOf(reads.id))).not.toEqual(before)
   })
 
   it('reads the world again when its parent moves', async () => {
-    const world = heldWorld()
-    const { sync } = view({ editor: true, ready: world.ready })
+    const { sync } = view({ editor: true })
     let parent = createActor('group', {})
     const child = { ...aligned(), parentId: parent.id }
     sync.sync(levelOf(parent, child))
@@ -312,8 +321,8 @@ describe('a mesh whose maps are aligned on the world', () => {
 
     parent = moved(parent, 1)
     sync.sync(levelOf(parent, child))
-    await world.draws()
-    await world.draws()
+    await settle()
+    await settle()
 
     expect(uvOf(sync.objectOf(child.id))).not.toEqual(before)
   })

@@ -196,9 +196,6 @@ function lightOf(engine: Engine, actor: ActorOf<'light'>): Light {
 export type BuildOptions = {
   /** The editor draws what a game never shows: triggers, player starts, cameras. */
   editor: boolean
-  /** Settles once the world draws what was put in it: a rebuilt object takes the old one's place
-   *  then (`levelSync.ts`). A game, built before it draws, has none. */
-  ready?: () => Promise<void>
   /** What a material file a mesh wears says of where its maps go, at each read: `null`, nothing. */
   placedByFile?: (mesh: Mesh, placement: UvPlacement | null) => void
 }
