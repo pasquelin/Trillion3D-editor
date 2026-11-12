@@ -401,7 +401,7 @@
         "colorImage": "Без изображения не действует: сначала выберите его в «Базовом цвете».",
         "hiddenActor": "Не действует, пока объект виден: сначала скройте его или поместите в группу.",
         "lightFunction": "Сначала выберите «Проецируемое изображение» чуть выше.",
-        "iesProfile": "Choose an “IES profile” for this lamp first: with no file there is no brightness to read. This row waits on the file named, not on its being read: an unreadable file leaves it with no effect.",
+        "iesProfile": "Сначала выберите «Профиль IES» для этой лампы: без файла нет яркости, которую можно считать. Эта строка ждёт именно названный файл, а не его успешного чтения: нечитаемый файл оставляет её без эффекта.",
         "emissiveColor": "Чёрный ничего не излучает: сначала выберите другой цвет в «Излучении».",
         "emissiveStrengthFirst": "Сначала поднимите «Сила излучения» выше 0.",
         "subsurfaceColor": "Чёрный ничего не пропускает: сначала выберите другой «Внутренний цвет».",

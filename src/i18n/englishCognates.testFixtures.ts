@@ -247,6 +247,7 @@ export const ENGLISH_COGNATES: Record<Language, readonly string[]> = {
     'sceneTools.scatter',
     'sequencer.interpolations.linear',
     'sequencer.key',
+    'sequencer.soundLoop',
     'settings.boostFactor.title',
     'settings.inputDevices.keyboard',
     'settings.inputDevices.mouse',

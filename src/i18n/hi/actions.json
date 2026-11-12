@@ -261,7 +261,7 @@
       "pause": "गेम ठहराएं",
       "resume": "गेम फिर से चलाएं",
       "step": "गेम को एक स्टेप बढ़ाएं",
-      "timeDilation": "Set the game's pace",
+      "timeDilation": "गेम की गति सेट करें",
       "clearSave": "गेम का सेव मिटाएं"
     },
     "inputMap": {
@@ -329,7 +329,7 @@
       "undo": "सीक्वेंस में पूर्ववत करें",
       "redo": "सीक्वेंस में फिर से करें",
       "settings": "सीक्वेंस की सेटिंग करें",
-      "trackSettings": "Set what a track does at the end",
+      "trackSettings": "ट्रैक का अंत सेट करें",
       "rangeToPlayhead": "प्लेबैक रेंज को प्लेहेड पर सेट करें",
       "bind": "सीक्वेंस में ऐक्टर जोड़ें",
       "unbind": "सीक्वेंस से ऐक्टर हटाएं",

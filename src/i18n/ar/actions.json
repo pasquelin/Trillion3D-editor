@@ -261,7 +261,7 @@
       "pause": "إيقاف اللعبة مؤقتًا",
       "resume": "استئناف اللعبة",
       "step": "تقديم اللعبة خطوة",
-      "timeDilation": "Set the game's pace",
+      "timeDilation": "ضبط إيقاع اللعبة",
       "clearSave": "مسح حفظ اللعبة"
     },
     "inputMap": {
@@ -329,7 +329,7 @@
       "undo": "تراجع في التسلسل",
       "redo": "إعادة في التسلسل",
       "settings": "ضبط التسلسل",
-      "trackSettings": "Set what a track does at the end",
+      "trackSettings": "ضبط ما يحدث عند نهاية المسار",
       "rangeToPlayhead": "ضبط النطاق على رأس التشغيل",
       "bind": "إضافة ممثلين إلى التسلسل",
       "unbind": "إزالة ممثلين من التسلسل",

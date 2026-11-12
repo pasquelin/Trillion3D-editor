@@ -399,7 +399,7 @@
         "colorImage": "Sem efeito sem imagem: escolha primeiro uma em “Cor base”.",
         "hiddenActor": "Sem efeito enquanto o objeto estiver visível: oculte-o primeiro, ou coloque-o em um grupo.",
         "lightFunction": "Escolha primeiro uma “Imagem projetada”, logo acima.",
-        "iesProfile": "Choose an “IES profile” for this lamp first: with no file there is no brightness to read. This row waits on the file named, not on its being read: an unreadable file leaves it with no effect.",
+        "iesProfile": "Escolha primeiro um “Perfil IES” para esta luminária: sem arquivo não há brilho a ler. Esta linha espera pelo arquivo nomeado, não pela sua leitura: um arquivo ilegível a deixa sem efeito.",
         "emissiveColor": "O preto não emite nada: escolha primeiro outra cor em “Emissão”.",
         "emissiveStrengthFirst": "Eleve primeiro “Intensidade de emissão” acima de 0.",
         "subsurfaceColor": "O preto não deixa passar nada: escolha primeiro outra “Cor interna”.",

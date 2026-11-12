@@ -289,7 +289,7 @@
     "addBlocking": "Adicionar volume de bloqueio",
     "addBlockingHint": "Posiciona uma caixa onde os volumes procedurais não fazem crescer nada na sua próxima resimulação, ou só o que a curva da sua Atenuação deixa passar",
     "filterTranslucent": "Translúcidos",
-    "filterTranslucentHint": "Foliage can also land on the scene’s see-through objects (opacity under 1, a translucent, additive, modulate, Alpha Composite or Alpha Holdout material); unticked, it goes through them to what lies below",
+    "filterTranslucentHint": "A folhagem também pode pousar sobre os objetos transparentes da cena (opacidade abaixo de 1, um material translúcido, aditivo, multiplicado, composição alfa ou reserva alfa); desmarcado, ela os atravessa até o que está por baixo",
     "typeActions": "Ações do tipo",
     "typeActionsHint": "Escolher as instâncias deste tipo, ou removê-lo da paleta; também com um clique com o botão direito na linha",
     "selectInstances": "Selecionar instâncias",

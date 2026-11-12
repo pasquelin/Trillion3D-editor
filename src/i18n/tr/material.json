@@ -58,8 +58,8 @@
     "fallbackHint": "Hiçbir tel takılı değilken materyalin burada verdiği şey: Ayrıntılar’da ayarlanan temel özellik",
     "statsNodesHint": "Çıkışların ulaştığı düğümler, grafikteki tümü arasından; diğerleri hiçbir maliyet getirmez",
     "statsSamplesHint": "Grafiğin ulaştığı doku örneklemeleri ve okuduğu ayrı dokular",
-    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
-    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
+    "statsCostHint": "Derlenmiş düğüm grafiğinde motor derleyicisinin saydıkları: her pikselde, sonra her köşe noktasında değerlendirilen işlemler (bir doku okuması ya da bir gürültü tek sayılır) ve bir aşamanın verdiği en çok sayıda üzerinden okunan örnekleyiciler",
+    "statsCost": "{{pixel}} piksel işlemi, {{vertex}} köşe işlemi, {{samplers}}/{{maxSamplers}} örnekleyici",
     "statsStateHint": "Motor derleyicisinin, grafiğin çizildiği haliyle ilgili bildirdikleri",
     "statsFaultHint": "Bu düğümü grafikte seçer: Ayrıntılar ayarlarını gösterir",
     "statsNodes_one": "{{count}} / {{total}} düğüm",
@@ -124,15 +124,15 @@
       "volume": "Hacim"
     },
     "blendMode": "Karışım modu",
-    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
+    "blendModeHint": "Yüzeyin arkasındakiyle nasıl karıştığı. Maskeli, eşiğin altındaki pikselleri siler; bu, bitki örtüsü ya da tel örgü için kullanılır. Yarı saydam arkasını gösterir ve opaklığı öne çıkarır; Toplamalı ışığını ekler; Çarpımsal karartır. Alfa kompozisyonu, zaten opaklığıyla çarpılmış bir renk içindir: Yarı saydam gibi arkasındakini örter. Alfa rezervi, arkasındakini opaklığa göre siler ve hiçbir şey eklemez",
     "blendModes": {
       "opaque": "Opak",
       "masked": "Maskeli",
       "translucent": "Yarı saydam",
       "additive": "Toplamalı",
       "modulate": "Çarpımsal",
-      "alphaComposite": "Alpha Composite",
-      "alphaHoldout": "Alpha Holdout"
+      "alphaComposite": "Alfa kompozisyonu",
+      "alphaHoldout": "Alfa rezervi"
     },
     "twoSided": "Çift taraflı",
     "twoSidedHint": "Yüzlerin arka tarafını da çizer; iki taraftan görülen bir yaprak ya da kumaş için",
@@ -595,6 +595,6 @@
     "outputInactiveUnlit": "Aydınlatılmamış bir materyalde etkisi yok — {{hint}}",
     "outputInactiveTranslucent": "Yarı saydam bir materyalde etkisi yok — {{hint}}",
     "outputInactiveModel": "Gölgelendirme modeli grafikten gelmediği sürece etkisi yok — {{hint}}",
-    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
+    "outputInactiveShadow": "Gölge alıcısı üzerinde etkisi yok: onun karışımı karışım moduyla değil, materyal tarafından sabitlenir — {{hint}}"
   }
 }

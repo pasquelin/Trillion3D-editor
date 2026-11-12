@@ -289,7 +289,7 @@
     "addBlocking": "차단 볼륨 추가",
     "addBlockingHint": "박스를 배치합니다. 프로시저럴 볼륨은 다음 다시 시뮬레이션 때 이 박스 안에서 아무것도 자라지 않거나, 그 밀도 감쇠 커브가 남기는 것만 자랍니다.",
     "filterTranslucent": "반투명",
-    "filterTranslucentHint": "Foliage can also land on the scene’s see-through objects (opacity under 1, a translucent, additive, modulate, Alpha Composite or Alpha Holdout material); unticked, it goes through them to what lies below",
+    "filterTranslucentHint": "폴리지는 씬의 투명 오브젝트(불투명도 1 미만, 반투명·가산·곱하기 머티리얼, 알파 컴포지트 또는 알파 홀드아웃 머티리얼)에도 놓일 수 있습니다. 체크를 해제하면 그 오브젝트를 통과해 아래에 있는 것까지 내려갑니다.",
     "typeActions": "타입 동작",
     "typeActionsHint": "이 타입의 인스턴스를 선택하거나 팔레트에서 제거합니다. 행을 우클릭해도 같은 동작입니다.",
     "selectInstances": "인스턴스 선택",

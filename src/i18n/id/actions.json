@@ -261,7 +261,7 @@
       "pause": "Jeda game",
       "resume": "Lanjutkan game",
       "step": "Langkah game",
-      "timeDilation": "Set the game's pace",
+      "timeDilation": "Atur tempo permainan",
       "clearSave": "Hapus penyimpanan game"
     },
     "inputMap": {
@@ -329,7 +329,7 @@
       "undo": "Batalkan edit sekuens",
       "redo": "Ulangi edit sekuens",
       "settings": "Atur sekuens",
-      "trackSettings": "Set what a track does at the end",
+      "trackSettings": "Atur apa yang dilakukan trek saat berakhir",
       "rangeToPlayhead": "Atur rentang ke penanda waktu",
       "bind": "Tambahkan aktor ke sekuens",
       "unbind": "Lepaskan aktor dari sekuens",

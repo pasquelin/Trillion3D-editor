@@ -399,7 +399,7 @@
         "colorImage": "Tidak berpengaruh tanpa gambar: pilih dulu gambar di “Warna dasar”.",
         "hiddenActor": "Tidak berpengaruh selama objek terlihat: sembunyikan dulu, atau letakkan di bawah grup.",
         "lightFunction": "Pilih dulu “Gambar yang diproyeksikan”, tepat di atas.",
-        "iesProfile": "Choose an “IES profile” for this lamp first: with no file there is no brightness to read. This row waits on the file named, not on its being read: an unreadable file leaves it with no effect.",
+        "iesProfile": "Pilih dulu “Profil IES” untuk lampu ini: tanpa file, tidak ada kecerahan yang bisa dibaca. Baris ini menunggu file yang disebutkan, bukan pembacaannya: file yang tidak bisa dibaca membuatnya tidak berpengaruh.",
         "emissiveColor": "Hitam tidak memancarkan apa pun: pilih dulu warna lain di “Emisi”.",
         "emissiveStrengthFirst": "Naikkan dulu “Intensitas emisi” di atas 0.",
         "subsurfaceColor": "Hitam tidak melewatkan apa pun: pilih dulu “Warna dalam” lain.",

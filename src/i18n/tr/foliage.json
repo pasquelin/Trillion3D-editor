@@ -289,7 +289,7 @@
     "addBlocking": "Engelleyici hacim ekle",
     "addBlockingHint": "Prosedürel hacimlerin bir sonraki Yeniden simüle et işleminde hiçbir şey büyütmediği bir kutu yerleştirir; ya da yalnızca Zayıflama eğrisinin izin verdiği kadarını büyütür.",
     "filterTranslucent": "Yarı saydam",
-    "filterTranslucentHint": "Foliage can also land on the scene’s see-through objects (opacity under 1, a translucent, additive, modulate, Alpha Composite or Alpha Holdout material); unticked, it goes through them to what lies below",
+    "filterTranslucentHint": "Bitki örtüsü, sahnedeki saydam nesnelerin (opaklığı 1’in altında olan, yarı saydam, toplamalı, çarpımsal, alfa kompozisyonu ya da alfa rezervi materyal) üzerine de konabilir; işaretsizse onların içinden geçer ve altındakine kadar iner",
     "typeActions": "Tür eylemleri",
     "typeActionsHint": "Bu türün örneklerini seçin ya da onu paletten kaldırın; satıra sağ tıklayarak da yapılabilir",
     "selectInstances": "Örnekleri seç",
