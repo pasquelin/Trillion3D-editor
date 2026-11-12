@@ -27,7 +27,7 @@ import { withoutNulls } from '@shared/collections'
 import { allWarned } from '@shared/promises'
 import { fieldsOutOfKind, iesFileOf, sourceFileOf, type EngineTarget } from '@/model/engineFields'
 import { DEG } from '@shared/vec3'
-import { modelLoaded } from './liveModelImages'
+import { modelLoaded } from './modelLoadHook'
 
 /**
  * A level's actors as engine objects. Shared by the editor's viewport, the play mode and every
@@ -454,7 +454,7 @@ export async function loadModel(
     // The view went while the model streamed: it lands in a world that is going.
     if (!wanted()) return
     group.add(model)
-    modelLoaded(source, model)
+    modelLoaded(source, model, scene)
   } catch (error) {
     console.warn(`[trillion3d-editor] model ${source} could not be loaded`, error)
   }
