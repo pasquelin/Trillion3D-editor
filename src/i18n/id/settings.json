@@ -185,6 +185,17 @@
     "results": "Hasil",
     "sections": "Bagian pengaturan",
     "sectionHint": "Menampilkan pengaturan bagian ini",
+    "refusal": {
+      "choice": "must be one of {{bound}}",
+      "boolean": "must be true or false",
+      "number": "must be a number",
+      "whole": "must be a whole number",
+      "min": "must be at least {{bound}}",
+      "above": "must be above {{bound}}",
+      "max": "must be at most {{bound}}",
+      "text": "must be text"
+    },
+    "valueRefused": "“{{name}}” was not applied: {{reason}}",
     "modified": "Diubah, belum diterapkan",
     "sectionStagedHint": "Bagian ini memiliki perubahan yang tidak diterapkan",
     "searchSectionHint": "Membuka seluruh bagian, daripada hasil yang satu",

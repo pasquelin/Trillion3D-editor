@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { act, cleanup, fireEvent, render, screen, tips } from '@/testing/library-fixtures'
+import { act, cleanup, fireEvent, render, screen, tips, within } from '@/testing/library-fixtures'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PropertyClipboard } from '@/components/PropertyClipboard'
 import { heldEditGesture } from '@/core/gesture'
@@ -301,6 +301,96 @@ describe('an engine form’s row that waits on another option', () => {
     vi.mocked(PropertyClipboard).mock.calls.at(-1)?.[0].onChange?.(3)
 
     expect(pasted).not.toHaveBeenCalled()
+  })
+})
+
+describe('an engine form’s nested section', () => {
+  const WHY = 'Turn the film on first.'
+  const film: Record<string, FieldSchema> = {
+    film: {
+      type: 'object',
+      properties: {
+        strength: { type: 'number', minimum: 0, maximum: 1, default: 0 },
+        roughness: { type: 'number', minimum: 0, maximum: 1, default: 0.5 },
+      },
+    },
+  }
+  const draw = (blocked: Record<string, string>, values: Record<string, unknown> = {}) => {
+    const changed = vi.fn()
+    render(
+      <SchemaForm
+        fields={film}
+        values={values}
+        onChange={changed}
+        scId="t"
+        words={words}
+        blocked={blocked}
+      />,
+    )
+    // Folded on sight: its title opens it.
+    fireEvent.click(screen.getByText('Film'))
+    return changed
+  }
+  const handle = (name: string) => document.querySelector(`[data-sc$="t.film.${name}"]`)
+
+  it('greys a child by its own gate, `section.child`, and not its sibling', () => {
+    draw({ 'film.roughness': WHY })
+
+    expect(handle('roughness')?.closest('[aria-disabled="true"]')).not.toBeNull()
+    expect(handle('strength')?.closest('[aria-disabled="true"]')).toBeNull()
+  })
+
+  it('does not take a top-level gate of the same name for a child’s', () => {
+    draw({ strength: WHY })
+
+    expect(handle('roughness')?.closest('[aria-disabled="true"]')).toBeNull()
+    expect(handle('strength')?.closest('[aria-disabled="true"]')).toBeNull()
+  })
+
+  it('greys every child, its own gate or not, when the section itself waits', () => {
+    draw({ film: WHY })
+
+    expect(handle('roughness')?.closest('[aria-disabled="true"]')).not.toBeNull()
+  })
+
+  it('pastes over a section but for the children that wait, which keep what they hold', () => {
+    const changed = draw({ 'film.strength': WHY }, { film: { strength: 0, roughness: 0.2 } })
+    const section = vi
+      .mocked(PropertyClipboard)
+      .mock.calls.map(call => call[0])
+      .filter(props => props.property === 't.film')
+      .at(-1)
+
+    section?.onChange?.({ strength: 1, roughness: 0.9 })
+
+    expect(changed).toHaveBeenCalledWith('film', { strength: 0, roughness: 0.9 })
+  })
+
+  it('keeps a waiting child the clipboard does not name, as it keeps one it does', () => {
+    const changed = draw({ 'film.strength': WHY }, { film: { strength: 0.4, roughness: 0.2 } })
+    const section = vi
+      .mocked(PropertyClipboard)
+      .mock.calls.map(call => call[0])
+      .filter(props => props.property === 't.film')
+      .at(-1)
+
+    section?.onChange?.({ roughness: 0.9 })
+
+    expect(changed).toHaveBeenCalledWith('film', { strength: 0.4, roughness: 0.9 })
+  })
+
+  it('keeps an emptied section as {}, which the engine reads as on', () => {
+    const changed = draw({}, { film: { roughness: 0.2 } })
+
+    // Up from the row's label to the first line that holds a reset: that row's own.
+    let line = screen.getByText('Roughness').parentElement
+    while (line && within(line).queryAllByRole('button', { name: /défaut/i }).length === 0)
+      line = line.parentElement
+    const childReset = line && within(line).getAllByRole('button', { name: /défaut/i })[0]
+    if (!childReset) throw new Error('the roughness row’s reset')
+    fireEvent.click(childReset)
+
+    expect(changed).toHaveBeenCalledWith('film', {})
   })
 })
 

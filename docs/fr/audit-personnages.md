@@ -96,4 +96,5 @@ mélange 1D y est un champ facultatif d'un état (`blend`), qu'ADS ignore et rem
 - Le début et la fin d'une chaîne ne se règlent que par `character.setChain` ; pas de chaînes IK ;
   l'alignement automatique ne traite pas les doigts ; l'os choisi n'est pas montré dans l'aperçu
   (le moteur ne dessine pas de squelette).
-- Montages et slots, affichage du squelette, sockets : moteur (`ecarts-moteur.md`).
+- Montages et slots, affichage du squelette, sockets : le moteur les offre ; l'éditeur ne les
+  expose pas encore.

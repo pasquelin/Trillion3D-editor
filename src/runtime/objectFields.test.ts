@@ -5,6 +5,7 @@ import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { fieldsByName } from '@/engine/loadEngine'
 import { testEngine } from '@/testing/engine-fixtures'
 import { ownOf } from './actors'
+import { NO_WORLD } from '@/testing/world-fixtures'
 import { applyValues, buildActor } from './build'
 import {
   applyLightFields,
@@ -14,6 +15,8 @@ import {
   writeObjectFields,
   writePassFields,
 } from './objectFields'
+
+const EDITING = { editor: true, world: NO_WORLD }
 
 const standard = () => testEngine.material.meshStandard({})
 
@@ -95,7 +98,7 @@ describe('the fields a fresh actor writes', () => {
     'are all taken by the engine: %s',
     (_, actor) => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-      const object = buildActor(testEngine, actor, NO_ASSETS, { editor: true })
+      const object = buildActor(testEngine, actor, NO_ASSETS, EDITING)
       applyValues(object, actor, ownOf(object))
       expect(warn.mock.calls).toEqual([])
     },
@@ -104,7 +107,7 @@ describe('the fields a fresh actor writes', () => {
   it("writes a light actor's engine fields over its values", () => {
     const actor = createActor('light', { light: 'point' })
     const lit = { ...actor, engine: { light: { intensity: 5 } } }
-    const object = buildActor(testEngine, lit, NO_ASSETS, { editor: true })
+    const object = buildActor(testEngine, lit, NO_ASSETS, EDITING)
     expect(Reflect.get(object, 'intensity')).toBe(5)
   })
 
@@ -112,7 +115,7 @@ describe('the fields a fresh actor writes', () => {
   it('never holds a value of a light the engine refuses, its default kept', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const spot = { ...createActor('light', { light: 'spot' }), angle: -10 }
-    const object = buildActor(testEngine, spot, NO_ASSETS, { editor: true })
+    const object = buildActor(testEngine, spot, NO_ASSETS, EDITING)
     const made = testEngine.light.spot()
     expect(Reflect.get(object, 'outerConeAngle')).toBe(made.outerConeAngle)
     expect(warn.mock.calls.join(' ')).toMatch(/outerConeAngle/)
@@ -123,7 +126,7 @@ describe('the fields a fresh actor writes', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const crate = createActor('mesh', { shape: 'box' })
     const odd = { ...crate, engine: { material: { physics: 'nope', density: 300 } } }
-    const own = ownOf(buildActor(testEngine, odd, NO_ASSETS, { editor: true }))
+    const own = ownOf(buildActor(testEngine, odd, NO_ASSETS, EDITING))
     expect(own?.physics).toBeUndefined()
     expect(own?.density).toBe(300)
     expect(warn.mock.calls.join(' ')).toMatch(/physics: /)
@@ -136,8 +139,8 @@ describe('the fields a fresh actor writes', () => {
     const engineDefault = testEngine.light.rectArea().width
     const wide = { ...lamp, engine: { light: { width: 2, intensity: 'bright' } } }
     const wrong = { ...lamp, engine: { light: { width: -1, intensity: 'bright' } } }
-    const built = buildActor(testEngine, wrong, NO_ASSETS, { editor: true })
-    const edited = buildActor(testEngine, wide, NO_ASSETS, { editor: true })
+    const built = buildActor(testEngine, wrong, NO_ASSETS, EDITING)
+    const edited = buildActor(testEngine, wide, NO_ASSETS, EDITING)
     applyValues(edited, wrong, null)
     for (const object of [built, edited]) {
       expect(Reflect.get(object, 'width')).toBe(engineDefault)
@@ -150,7 +153,7 @@ describe('the fields a fresh actor writes', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const sun = createActor('light', { light: 'directional' })
     const wide = { ...sun, engine: { light: { angularRadius: 'wide' } } }
-    const lit = buildActor(testEngine, wide, NO_ASSETS, { editor: true })
+    const lit = buildActor(testEngine, wide, NO_ASSETS, EDITING)
     expect(Reflect.get(lit, 'angularRadius')).toBe(testEngine.light.directional().angularRadius)
 
     const crate = meshActor('box', 'Crate')
@@ -159,7 +162,7 @@ describe('the fields a fresh actor writes', () => {
       material: { ...crate.material, kind: 'phong' },
       engine: { material: { shininess: 'shiny' } },
     }
-    const own = ownOf(buildActor(testEngine, shiny, NO_ASSETS, { editor: true }))
+    const own = ownOf(buildActor(testEngine, shiny, NO_ASSETS, EDITING))
     expect(own && Reflect.get(own, 'shininess')).toBe(testEngine.material.meshPhong({}).shininess)
   })
 
@@ -172,7 +175,7 @@ describe('the fields a fresh actor writes', () => {
   it('says the fields an older file left in a class its kind holds none of', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const lamp = { ...createActor('light', { light: 'point' }), engine: { object: { a: 1 } } }
-    buildActor(testEngine, lamp, NO_ASSETS, { editor: true })
+    buildActor(testEngine, lamp, NO_ASSETS, EDITING)
     expect(warn.mock.calls).toEqual([
       [`[trillion3d-editor] ${lamp.name}: a: a light holds no engine object fields`],
     ])
@@ -182,18 +185,18 @@ describe('the fields a fresh actor writes', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const actor = createActor('mesh', { shape: 'box' })
     const refusing = { ...actor, engine: { object: { nothingHere: 1 } } }
-    const object = buildActor(testEngine, refusing, NO_ASSETS, { editor: true })
+    const object = buildActor(testEngine, refusing, NO_ASSETS, EDITING)
     applyValues(object, refusing, ownOf(object))
     applyValues(object, refusing, ownOf(object))
     expect(warn).toHaveBeenCalledTimes(1)
-    buildActor(testEngine, refusing, NO_ASSETS, { editor: true })
+    buildActor(testEngine, refusing, NO_ASSETS, EDITING)
     expect(warn).toHaveBeenCalledTimes(2)
   })
 
   it('says a field refused once while a slider gives it value after value', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const actor = createActor('mesh', { shape: 'box' })
-    const object = buildActor(testEngine, actor, NO_ASSETS, { editor: true })
+    const object = buildActor(testEngine, actor, NO_ASSETS, EDITING)
     for (const renderCustomDepth of [1, 2, 3]) {
       const scrubbed = { ...actor, engine: { object: { renderCustomDepth } } }
       applyValues(object, scrubbed, ownOf(object))
@@ -204,7 +207,7 @@ describe('the fields a fresh actor writes', () => {
   it('says a field refused again once a write of it was taken between', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const actor = createActor('mesh', { shape: 'box' })
-    const object = buildActor(testEngine, actor, NO_ASSETS, { editor: true })
+    const object = buildActor(testEngine, actor, NO_ASSETS, EDITING)
     for (const renderCustomDepth of [1, true, 2]) {
       const written = { ...actor, engine: { object: { renderCustomDepth } } }
       applyValues(object, written, ownOf(object))

@@ -18,6 +18,7 @@ import {
   type AssetSource,
   type BuildOptions,
 } from './build'
+import { dropLights, lightPlaced, lightReady, releaseObject } from './lightFiles'
 import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
 import { releaseDetachedMaterials, unwearMaterialFile } from './materialFiles'
@@ -127,6 +128,20 @@ export function createLevelSync(
     if (left) releaseDetachedMaterials()
     left = false
   }
+  /** The sync is over (its view goes): nothing lands any more, what is on its way is dropped. */
+  let stopped = false
+
+  /** An object that never entered the scene: what its lights read goes at once. */
+  const discard = (object: Object3D): void => {
+    unwearMaterialFile(object)
+    dropLights(object)
+  }
+
+  /** An object leaves the scene: what its lights read is freed after the world's next frame. */
+  const leave = (object: Object3D) => {
+    left = true
+    releaseObject(object, options.world)
+  }
 
   /** Landings told once a task, after the sync that may be running. */
   let telling = false
@@ -180,12 +195,11 @@ export function createLevelSync(
   const remove = (id: string) => {
     const entry = entries.get(id)
     if (!entry) return
-    left = true
     entries.delete(id)
     // Children re-parent on their own pass; detach them first so they survive the removal.
     for (const child of [...entry.object.children])
       if (typeof child.userData[ACTOR_ID] === 'string') root.add(child)
-    entry.object.removeFromParent()
+    leave(entry.object)
   }
 
   /**
@@ -194,6 +208,13 @@ export function createLevelSync(
    */
   const hungOf = (actor: Actor) =>
     hungTransform(actor.parentId ? entries.get(actor.parentId)?.actor : undefined, actor.transform)
+
+  /** What an object waits on to be whole: its model, else (the model drawn by another) its lights'
+   *  files. Tracked by the add and the rebuild alike, so a capture waits on both. */
+  const loaded = (object: Object3D, actor: Actor): Promise<unknown> =>
+    options.skipsModel?.(actor.id)
+      ? lightReady(object)
+      : loadModel(scene, object, assets, () => !stopped)
 
   const add = (actor: Actor, shape: string, transform: string): Entry => {
     const object = buildActor(engine, actor, assets, building)
@@ -211,7 +232,7 @@ export function createLevelSync(
       onWorld: readsWorld(actor),
     }
     entries.set(actor.id, entry)
-    if (!options.skipsModel?.(actor.id)) track(loadModel(scene, object, assets))
+    track(loaded(object, actor))
     return entry
   }
 
@@ -232,8 +253,7 @@ export function createLevelSync(
     object.name = entry.actor.name
     object.visible = old.visible
     ;(old.parent ?? root).add(object)
-    old.removeFromParent()
-    left = true
+    leave(old)
     entry.object = object
     entry.own = own
     entry.placed = builtKey(actor)
@@ -251,9 +271,7 @@ export function createLevelSync(
   const rebuild = (entry: Entry, actor: Actor) => {
     const object = buildActor(engine, actor, assets, building)
     const own = ownOf(object)
-    const load = options.skipsModel?.(actor.id)
-      ? Promise.resolve()
-      : loadModel(scene, object, assets)
+    const load = loaded(object, actor)
     if (!options.editor) {
       track(load)
       return replace(entry, object, own, actor)
@@ -264,13 +282,18 @@ export function createLevelSync(
       load.then(() => {
         // Overtaken by a newer one — a picture painted twice: it lands in its place, not this one;
         // never put in the scene, its materials are let go.
+        // Never in the scene: its own files go at once, and nothing global is released for it —
+        // after the view's world is disposed, that would reach another world's materials.
+        if (stopped) return discard(object)
         if (entry.turn !== turn) {
           left = true
-          return
+          return discard(object)
         }
         entry.building = false
-        if (entries.get(actor.id) !== entry) left = true
-        else {
+        if (entries.get(actor.id) !== entry) {
+          left = true
+          discard(object)
+        } else {
           replace(entry, object, own, actor)
           if (entry.actor !== actor) redraw(entry, actor, entry.actor)
         }
@@ -352,6 +375,7 @@ export function createLevelSync(
   }
 
   const sync = (level: Level) => {
+    if (stopped) return
     const alive = new Set(level.actors.map(actor => actor.id))
     for (const id of [...entries.keys()]) if (!alive.has(id)) remove(id)
 
@@ -411,6 +435,20 @@ export function createLevelSync(
     settled(id: string) {
       const entry = entries.get(id)
       if (entry) entry.transform = JSON.stringify(entry.actor.transform)
+    },
+    /** Ends the sync: nothing more lands. */
+    stop() {
+      stopped = true
+    },
+    /** Resolves once every light's files are read: never waits for a model. */
+    async lightsReady() {
+      // One light whose function fails to build must not stop the level: said once, play goes on.
+      const results = await Promise.allSettled(
+        [...entries.values()].map(entry => lightPlaced(entry.object)),
+      )
+      for (const result of results)
+        if (result.status === 'rejected')
+          console.warn('[trillion3d-editor] a light function failed to build', result.reason)
     },
     clear() {
       for (const id of [...entries.keys()]) remove(id)

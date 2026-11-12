@@ -470,6 +470,18 @@ describe('wearers that leave the scene', () => {
     dispose.mockRestore()
   })
 
+  it('keeps a light function on a light not placed in a scene yet', async () => {
+    const file: MaterialFile = { ...starter(), domain: 'lightFunction', graph: undefined }
+    holding(reading({ 'Materials/Stripes.mtlx': file }))
+    const spot = testEngine.light.spot({ castShadow: false })
+    const built = counting('Materials/Stripes.mtlx')
+    void wearLightFunction(testEngine, spot, 'Materials/Stripes.mtlx', assets)
+
+    await expect.poll(built.builds).toBe(1)
+    expect(spot.lightFunction).not.toBeNull()
+    built.off()
+  })
+
   it('leaves a light function stage the preview took out of its scene', async () => {
     const file: MaterialFile = { ...starter(), domain: 'lightFunction', graph: undefined }
     holding(reading({ 'Materials/Stripes.mtlx': file }))
@@ -479,7 +491,7 @@ describe('wearers that leave the scene', () => {
     stage.add(spot)
     scene.add(stage)
     const built = counting('Materials/Stripes.mtlx')
-    wearLightFunction(testEngine, spot, 'Materials/Stripes.mtlx', assets)
+    void wearLightFunction(testEngine, spot, 'Materials/Stripes.mtlx', assets)
     await expect.poll(built.builds).toBe(1)
 
     stage.removeFromParent()

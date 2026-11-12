@@ -399,6 +399,7 @@
         "colorImage": "没有图像时无效：请先在“基础颜色”中选择一个。",
         "hiddenActor": "对象可见时无效：请先隐藏它，或将其收入一个组中。",
         "lightFunction": "请先在上方选择一个“投射图像”。",
+        "iesProfile": "Choose an “IES profile” for this lamp first: with no file there is no brightness to read. This row waits on the file named, not on its being read: an unreadable file leaves it with no effect.",
         "emissiveColor": "黑色不会发光：请先在“自发光”中选择其他颜色。",
         "emissiveStrengthFirst": "请先将“自发光强度”调到高于 0。",
         "subsurfaceColor": "黑色不会透过任何光：请先选择其他“内部颜色”。",

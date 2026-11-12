@@ -11,7 +11,9 @@ import {
   loadEngineSchema,
   onEngineSchema,
   settingField,
+  valueRefusal,
 } from './engineSchema'
+import en from '@/i18n/en/settings.json'
 
 const at = (root: unknown, path: string): unknown =>
   path.split('/').reduce<unknown>((value, key) => (isRecord(value) ? value[key] : undefined), root)
@@ -105,5 +107,26 @@ describe('the schema a check cannot wait for', () => {
         'could not be read: The engine schema is missing',
       ),
     )
+  })
+})
+
+describe('the refusal of a value, in the reader’s words', () => {
+  const swap = (text: string, bound: unknown) => text.replace('{{bound}}', String(bound))
+  const cases: [string, FieldSchema, unknown][] = [
+    ['choice', { enum: ['a', 'b'] }, 'c'],
+    ['boolean', { type: 'boolean' }, 1],
+    ['number', { type: 'number' }, 'x'],
+    ['whole', { type: 'integer' }, 1.5],
+    ['min', { type: 'number', minimum: 2 }, 1],
+    ['above', { type: 'number', exclusiveMinimum: 2 }, 2],
+    ['max', { type: 'number', maximum: 2 }, 3],
+    ['text', { type: 'string' }, 4],
+  ]
+
+  it.each(cases)('says %s as the English key does', (code, schema, value) => {
+    const refusal = valueRefusal(schema, value)
+    expect(refusal?.code).toBe(code)
+    const words = en.settings.refusal[code as keyof typeof en.settings.refusal]
+    expect(swap(words, refusal?.bound)).toBe(refusal?.text)
   })
 })

@@ -384,3 +384,35 @@ l'éditeur compris ; l'historique est dans git.
   1. un changement de topologie qui ne redécoupe que ce qui change, et dès le trait ;
   2. un squelette dynamique : une pose de référence réécrite que les os plient encore.
 - **Statut** : en partie fait.
+
+## Matériau d'un modèle par placement
+
+- **Constat** : `world.setMaterial` et `assignMaterial` s'adressent à une primitive du monde, par
+  son nom : ils valent pour tous les placements du même modèle, sans lien à l'un d'eux.
+- **En attendant** : Détails n'offre pas de surcharge de cartes sur un modèle posé.
+- **À ajouter au moteur** : un matériau (ou une surcharge de ses cartes) attaché à un placement,
+  sans toucher aux autres placements du même modèle.
+- **Statut** : ouvert.
+
+## Navigation de la vue : confier au contrôleur d'orbite ce qu'il sait faire
+
+- **Constat** : `world.controls.gestures` dit quel bouton fait quoi, mais l'éditeur ne peut pas
+  s'en servir sans casser le jeu ni la vue en quatre : le contrôleur écoute chaque appui sur le
+  canevas, qu'un autre geste de l'éditeur (marquee, marche, vol) le réclame ou non ; ses réglages
+  (`gestures`, `enableZoom`, `pivot`) sont ceux du monde, pas ceux d'une vue, et ils passent dans
+  le contrôleur d'orbite d'une partie ; sa vitesse se mesure sur tout le canevas, pas sur le
+  rectangle d'une vue ; son ordre de préséance entre deux accords diffère de celui de l'éditeur ;
+  un second bouton de la souris pendant un tour se lit comme un pincement.
+- **En attendant** : `src/engine/navigation.ts` écrit lui-même la rotation, le glissement et la
+  dolly sur `world.camera`, avec le contrôleur sur `none`.
+- **À ajouter au moteur** :
+  1. un droit de veto par appui sur `controls.gestures` (l'hôte dit « pas celui-ci » avant que le
+     contrôleur le prenne) ;
+  2. l'accord à deux boutons (`held` : un bouton déjà enfoncé) ;
+  3. `gestureOf` exporté, ou le geste joué rapporté à l'hôte (pour son `settle` et son compte de
+     mouvements) ;
+  4. un pincement réservé au tactile ;
+  5. une vitesse mesurée sur le rectangle d'une vue (`world.viewport`) ;
+  6. les réglages du contrôleur gardés par vue ou par contrôleur, qui ne passent pas de l'un à
+     l'autre.
+- **Statut** : ouvert.

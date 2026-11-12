@@ -1,6 +1,9 @@
 import { create } from 'zustand'
-import { isRecord } from '@shared/guards'
+import { isRecord, messageOf } from '@shared/guards'
 import { runAction } from '@/core/actions/registry'
+import { refusalSentence, type Refusal } from '@/engine/engineSchema'
+import { i18n } from '@/i18n/i18n'
+import { writeLog } from './editor'
 
 /**
  * Where Apply writes one staged value: through the action an agent would run for it
@@ -15,11 +18,18 @@ export type DraftTarget = {
   input: Readonly<Record<string, unknown>>
   field: readonly string[]
   encode?: (value: unknown) => unknown
+  /**
+   * What the action itself would refuse of a value, said before anything is written — the same
+   * check it runs (`valueRefusal` of the engine's schema): null when the value is good.
+   */
+  check?: (value: unknown) => Refusal | null
 }
 
 export type StagedSetting = {
   /** The section it belongs to: what marks its entry in the column. */
   section: string
+  /** The row's name as the person reads it, for the line said of a value refused. */
+  label?: string
   value: unknown
   target: DraftTarget
 }
@@ -31,9 +41,17 @@ type DraftState = {
    * applied, and the row would otherwise lose its mark halfway through an edit.
    */
   staged: Readonly<Record<string, StagedSetting>>
+  /** A write is under way: one at a time, and Apply, OK and Cancel wait for it. */
+  writing: boolean
   stage: (key: string, entry: StagedSetting) => void
-  apply: () => Promise<void>
+  /**
+   * Writes what is staged; what an action refused stays staged. False while another write runs,
+   * which is no answer about this one.
+   */
+  apply: () => Promise<boolean>
   cancel: () => void
+  /** Resolves once no write is under way. */
+  idle: () => Promise<void>
 }
 
 /** `input` with `value` set at `field`, every branch on the way copied rather than mutated. */
@@ -60,17 +78,53 @@ export function inputFor(
   return withValue(input, target.field, target.encode ? target.encode(value) : value)
 }
 
-/** Writes what was staged, each action once; a refusal is said rather than dropped with the buffer. */
-async function write(entries: readonly StagedSetting[]): Promise<void> {
-  const calls = new Map<string, { action: string; input: Record<string, unknown> }>()
+type Call = {
+  action: string
+  input: Readonly<Record<string, unknown>>
+  keys: string[]
+}
 
-  for (const { value, target } of entries) {
-    const key = `${target.action}\u0000${JSON.stringify(target.input)}`
-    const known = calls.get(key) ?? { action: target.action, input: { ...target.input } }
-    calls.set(key, { ...known, input: inputFor(target, value, known.input) })
+/**
+ * Writes what was staged: a value its action would refuse (`DraftTarget.check`) is not sent but
+ * said in the Output Log; the good ones of an action and one `input` go in ONE call, so one write
+ * and one undo step. Returns the keys that were not written.
+ */
+async function write(staged: Readonly<Record<string, StagedSetting>>): Promise<Set<string>> {
+  const kept = new Set<string>()
+  const calls = new Map<string, Call>()
+
+  for (const [key, entry] of Object.entries(staged)) {
+    const { value, target } = entry
+    const problem = target.check?.(value) ?? null
+    if (problem !== null) {
+      const reason = refusalSentence(problem, (words, values) => i18n.t(words, values))
+      writeLog(
+        'warning',
+        target.action,
+        i18n.t('settings.valueRefused', { name: entry.label ?? key, reason }),
+      )
+      kept.add(key)
+      continue
+    }
+    const group = `${target.action}\u0000${JSON.stringify(target.input)}`
+    const call = calls.get(group) ?? { action: target.action, input: target.input, keys: [] }
+    call.input = inputFor(target, value, call.input)
+    call.keys.push(key)
+    calls.set(group, call)
   }
 
-  for (const { action, input } of calls.values()) await runAction(action, input)
+  for (const { action, input, keys } of calls.values()) {
+    // A call that throws is said and kept staged, alone: the ones before it are written.
+    const written = await runAction(action, input).then(
+      result => result.ok,
+      error => {
+        writeLog('error', action, messageOf(error))
+        return false
+      },
+    )
+    if (!written) for (const key of keys) kept.add(key)
+  }
+  return kept
 }
 
 /**
@@ -83,23 +137,47 @@ async function write(entries: readonly StagedSetting[]): Promise<void> {
  */
 export const useSettingsDraft = create<DraftState>()((set, get) => ({
   staged: {},
+  writing: false,
 
   stage: (key, entry) => set(state => ({ staged: { ...state.staged, [key]: entry } })),
 
   apply: async () => {
-    const entries = Object.values(get().staged)
-    if (entries.length === 0) return
-
-    // Cleared before the write rather than after: a buffer still holding the same values while
-    // the stores answer would keep every row marked as modified.
-    set({ staged: {} })
-    await write(entries)
+    if (get().writing) return false
+    const sent = get().staged
+    if (Object.keys(sent).length === 0) return true
+    set({ writing: true })
+    let kept: Set<string>
+    try {
+      kept = await write(sent)
+    } catch (error) {
+      // Thrown outside the calls (a check, an encoder): nothing is vouched for, all stays.
+      writeLog('error', 'settings', messageOf(error))
+      kept = new Set(Object.keys(sent))
+    }
+    // Only what was sent and written leaves the buffer: an edit made meanwhile stays staged.
+    set(state => ({
+      writing: false,
+      staged: Object.fromEntries(
+        Object.entries(state.staged).filter(([key, entry]) => sent[key] !== entry || kept.has(key)),
+      ),
+    }))
+    return true
   },
 
   cancel: () => set({ staged: {} }),
+
+  idle: () =>
+    new Promise(resolve => {
+      if (!get().writing) return resolve()
+      const off = useSettingsDraft.subscribe(state => {
+        if (state.writing) return
+        off()
+        resolve()
+      })
+    }),
 }))
 
-/** Whether anything is waiting. */
+/** Whether anything is waiting to be applied. */
 export function isSettingsDraftDirty(state: Pick<DraftState, 'staged'>): boolean {
   return Object.keys(state.staged).length > 0
 }

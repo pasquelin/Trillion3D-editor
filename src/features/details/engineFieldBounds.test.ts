@@ -20,4 +20,12 @@ describe('the ranges known where the engine declares none', () => {
     const fields: Record<string, FieldSchema> = { size: { type: 'number' } }
     expect(boundedFields('objects.unknown', fields)).toBe(fields)
   })
+
+  it('touch a section’s children by no bare name: they keep the schema’s own range', () => {
+    const fields: Record<string, FieldSchema> = {
+      cone: { type: 'object', properties: { radius: { type: 'number' } } },
+    }
+    const bounded = boundedFields('objects.light', fields)
+    expect(bounded.cone?.properties?.radius).toEqual({ type: 'number' })
+  })
 })

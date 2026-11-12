@@ -3,8 +3,8 @@ import { gateKey } from '../gate'
 /**
  * What the engine reads nowhere, or what never reaches it, by the code that proves it: not shown, as
  * what does not work is not shown. An agent can still write them (`engine.setSettings`), and the
- * engine still lists them. Each is listed in `docs/fr/ecarts-moteur.md`. Paths are under
- * `.engine/packages/`.
+ * engine still lists them. Each carries its proof below, and `docs/fr/ecarts-moteur.md` keeps the
+ * ones the engine has yet to wire or remove. Paths are under `.engine/packages/`.
  */
 const NEVER_READ: readonly string[] = [
   // World options `session/world/options.ts` `sessionOptions` never passes on to the session.

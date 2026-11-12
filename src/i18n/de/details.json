@@ -399,6 +399,7 @@
         "colorImage": "Ohne Wirkung ohne Bild: wählen Sie zuerst eines in „Basisfarbe“.",
         "hiddenActor": "Ohne Wirkung, solange das Objekt sichtbar ist: blenden Sie es zuerst aus oder legen Sie es unter eine Gruppe.",
         "lightFunction": "Wählen Sie zuerst ein „Projiziertes Bild“, direkt darüber.",
+        "iesProfile": "Choose an “IES profile” for this lamp first: with no file there is no brightness to read. This row waits on the file named, not on its being read: an unreadable file leaves it with no effect.",
         "emissiveColor": "Schwarz sendet nichts aus: wählen Sie zuerst eine andere Farbe in „Emission“.",
         "emissiveStrengthFirst": "Erhöhen Sie zuerst „Emissionsintensität“ über 0.",
         "subsurfaceColor": "Schwarz lässt nichts durch: wählen Sie zuerst eine andere „Subsurface-Farbe“.",
