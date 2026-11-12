@@ -1,4 +1,5 @@
 import { clampAtLeast } from '@shared/numeric'
+import { cancelHeldGesture, isHeld, type EditGesture } from './gesture'
 import { markOf, redo, undo, type History } from './history'
 
 /**
@@ -64,12 +65,20 @@ export function reached<T>(
 export function createKeyedHistory<K, S>(
   read: (key: K) => HeldHistory<S> | null,
   write: (key: K, state: S, history: History<S>) => void,
+  /** The gesture `key`'s last step was pushed in, for a store that merges by gesture: a move cuts
+   *  a held drag only when it takes back that drag's own step. */
+  lastGesture?: (key: K) => EditGesture | null,
 ) {
   const moved = (key: K, move: (state: S, history: History<S>) => [S, History<S>]) => {
+    // Read before the store reads its document, which may forget its gestures (`canvases`).
+    const drags = lastGesture !== undefined && isHeld(lastGesture(key))
     const held = read(key)
     if (!held) return false
     const [state, history] = move(held.state, held.history)
     if (history === held.history) return false
+    // Mid-drag, the drag closes as one step and this takes it back whole (`cancelHeldGesture`):
+    // only a move that took back that drag's own step, on its own document.
+    if (drags) cancelHeldGesture()
     write(key, state, history)
     return true
   }

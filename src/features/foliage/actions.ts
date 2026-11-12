@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { defined } from '@shared/guards'
 import { TO_DEGREES } from '@shared/vec3'
-import { defineAction, runPart, type ActionDef } from '@/core/actions/registry'
+import { defineAction, editContext, runPart, type ActionDef } from '@/core/actions/registry'
 import { newId } from '@/model/factory'
 import { Vec3 } from '@/model/level'
 import {
@@ -261,6 +261,7 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noLevel,
     run: async ({ mesh, asset, name, painting, placement, instance, procedural }) => {
+      const within = editContext()
       const shared = asset ? await readFoliageAsset(asset) : null
       if (asset && foliageOf(requireLevel()).types.some(type => type.asset === asset))
         throw new Error(`${asset} is already in the palette`)
@@ -274,8 +275,15 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
         instance: { ...shared?.instance, ...instance },
         procedural: { ...shared?.procedural, ...procedural },
       })
-      editLevel(`foliage:add:${type.id}`, level => addFoliageType(level, type))
-      useFoliageStore.setState(state => ({ active: [...state.active, type.id], current: type.id }))
+      const next = within(() =>
+        editLevel(`foliage:add:${type.id}`, level => addFoliageType(level, type)),
+      )
+      // Armed only where the level holds it: a write dropped (a drag ⌘Z took back) arms nothing.
+      if (foliageOf(next).types.some(one => one.id === type.id))
+        useFoliageStore.setState(state => ({
+          active: [...state.active, type.id],
+          current: type.id,
+        }))
       return summary(type)
     },
   }),

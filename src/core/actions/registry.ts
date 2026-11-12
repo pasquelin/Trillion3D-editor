@@ -3,7 +3,10 @@ import { messageOf } from '@shared/guards'
 import {
   currentEditGesture,
   heldEditGesture,
+  heldGestureEnded,
+  holdsAgents,
   inEditGesture,
+  isCancelled,
   type EditGesture,
 } from '@/core/gesture'
 import { listeners } from '@/helpers/listeners'
@@ -126,6 +129,10 @@ export async function runAction(
   const part = running !== null
   const asked = source ?? running?.source ?? 'ui'
   const step = gesture === undefined ? defaultGesture(asked) : gesture
+  // An agent's edit asked in the middle of a drag comes after it: its own step, the drag one.
+  const risk = ACTIONS.get(name)?.risk
+  if (!part && step === null && !PERSON.has(asked) && risk && risk !== 'read' && holdsAgents())
+    await heldGestureEnded()
   const result = await answer(name, input, asked, step)
   if (!result.ok && !part && PERSON.has(asked)) sayRefusal(name, result, step)
   return result
@@ -184,6 +191,9 @@ async function settle(
   if (!def) return { ok: false, error: `No action named ${name}. Call editor.listActions.` }
   const unavailable = def.unavailable?.()
   if (unavailable) return { ok: false, error: unavailable }
+  // The rest of a drag a ⌘Z took back: its edits not run at all, they land nowhere
+  // (`cancelHeldGesture`); a read, a save answer as ever.
+  if (def.risk === 'edit' && isCancelled(gesture)) return { ok: true, data: { done: true } }
   const parsed = def.input.safeParse(input ?? {})
   if (!parsed.success) return { ok: false, error: z.prettifyError(parsed.error) }
   const asked: RunningAction = {

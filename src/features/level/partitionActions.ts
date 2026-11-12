@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { currentEditGesture, inEditGesture, newEditGesture } from '@/core/gesture'
+import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
+import { inOwnGesture } from '@/core/gesture'
 import {
   checkGrid,
   checkGrids,
@@ -69,25 +69,27 @@ const sameActors = (level: Level, actors: readonly Actor[]) =>
 /**
  * The level holding `options` and `actors`: itself when that changes nothing, its own list of
  * actors kept when none of them changed — what keys on that list (the grass, the indexes) is not
- * redone at each step of a drag. One undo step of `gesture`, or of its own: `editLevel` would
- * merge two edits of the same id that carry none, two clicks on « Add ».
+ * redone at each step of a drag. One undo step of the gesture `within` carries, or of its own
+ * (`inOwnGesture`).
  */
 function commitPartition(
   label: string,
   options: Options,
   actors: readonly Actor[],
-  gesture = currentEditGesture(),
+  within = editContext(),
 ): Level {
   const level = requireLevel()
   const same = sameActors(level, actors)
   if (same && JSON.stringify(options) === JSON.stringify(partitionOf(level))) return level
   const kept = same ? level.actors : [...actors]
-  return inEditGesture(gesture ?? newEditGesture(), () =>
-    editLevel(`partition:${label}`, current => ({
-      ...current,
-      partition: Object.keys(options).length ? options : undefined,
-      actors: kept,
-    })),
+  return within(() =>
+    inOwnGesture(() =>
+      editLevel(`partition:${label}`, current => ({
+        ...current,
+        partition: Object.keys(options).length ? options : undefined,
+        actors: kept,
+      })),
+    ),
   )
 }
 
@@ -148,12 +150,12 @@ export const PARTITION_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noLevel,
     run: async ({ layer }) => {
-      // Taken before the await, which leaves it (`inEditGesture`), with the scene it is asked of.
-      const gesture = currentEditGesture()
+      // Taken before the await, which leaves it (`editContext`), with the scene it is asked of.
+      const within = editContext()
       const aimed = aimAtLevel()
       const path = layer === null ? null : await checkLayerFile(layer)
       requireAimed(aimed, 'the HLOD layer was read')
-      return inEditGesture(gesture, () =>
+      return within(() =>
         described(
           editPartition('layer', options => withField<JsonValue>(options, 'hlodLayer', path)),
         ),
@@ -210,7 +212,7 @@ export const PARTITION_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noLevel,
     run: async ({ id, ids, ...given }) => {
-      const gesture = currentEditGesture()
+      const within = editContext()
       const aimed = aimAtLevel()
       const chosen = new Set(ids ?? (id ? [id] : []))
       if (chosen.size === 0) throw new Error('Give id or ids')
@@ -260,7 +262,7 @@ export const PARTITION_ACTIONS: ActionDef[] = [
         `actors:${[...chosen].join(',')}:${Object.keys(patch).join(',')}`,
         options,
         actors,
-        gesture,
+        within,
       )
       return {
         grids: described(next).grids,

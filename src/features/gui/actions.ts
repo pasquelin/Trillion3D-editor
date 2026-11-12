@@ -3,8 +3,7 @@ import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { UI_ELEMENT_TYPES, holdsChildren, type UiBinding, type UiElement } from '@shared/domain/ui'
 import { UI_RESOLUTIONS, UI_RESOLUTION_IDS, uiResolutionOf } from '@shared/domain/uiResolution'
 import { uiJsonSchema } from '@shared/domain/uiSchema'
-import { defineAction, runPart, type ActionDef } from '@/core/actions/registry'
-import { currentEditGesture, inEditGesture } from '@/core/gesture'
+import { defineAction, editContext, runPart, type ActionDef } from '@/core/actions/registry'
 import { composed, type Command } from '@/core/history'
 import {
   duplicateUiElements,
@@ -330,12 +329,12 @@ const GUI_EDIT_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, id, patch }) => {
-      const gesture = currentEditGesture()
+      const within = editContext()
       const at = await target(path)
       const before = element(at, id)
       const next = patchedElement(before, patch, newId)
       const command = updateUiElement(before.id, patchKey(patch), next)
-      inEditGesture(gesture, () => runGuiCommand(at, command, true))
+      within(() => runGuiCommand(at, command, true))
       const after = elementById(stateOf(at).document.root, before.id)
       return { element: after ? summary(after) : null }
     },
