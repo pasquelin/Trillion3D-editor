@@ -222,8 +222,6 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
   let values: Record<string, ParticleValue> = {}
   let runnings: Running[] = []
   let active = false
-  /** A paused game's: its pools stand still (`paused`), what they hold drawn as it stands. */
-  let held = false
   let now = 0
   /** When spawning stopped for good: deactivated, or every emitter's loops done. */
   let quietSince: number | null = null
@@ -267,7 +265,6 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
         seed: running.seed,
         rate: 0,
         active: false,
-        paused: held,
         warmup: plan.warmup,
       })
       const { capacity } = plan
@@ -346,7 +343,7 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
     const rate = spawning
       ? plan.rate * (plan.curve ? curveAt(plan.curve, running.time / plan.loop.duration) : 1)
       : 0
-    const on = spawning && rate > 0 && !held
+    const on = spawning && rate > 0
     if (pool.active === on && Math.abs(pool.rate - rate) <= 1e-6) return
     pool.active = on
     pool.rate = rate
@@ -423,17 +420,6 @@ export function createEffectInstance(deps: EffectInstanceDeps) {
       active = false
       quietSince = now
       for (const running of runnings) spawnNow(running)
-    },
-    /** Spawning held while the game is paused, then given back as the loops stand. */
-    hold(next: boolean) {
-      if (held === next) return
-      held = next
-      for (const running of runnings) {
-        // Its particles in flight stand still too, as a paused game's do.
-        const pool = running.pool
-        if (pool) safely(() => pool.handle.update({ paused: next }))
-        spawnNow(running)
-      }
     },
     /** Every particle gone at once, and spawning stopped. */
     kill() {

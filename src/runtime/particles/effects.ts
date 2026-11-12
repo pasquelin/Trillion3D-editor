@@ -101,16 +101,12 @@ export function createEffects(host: EffectsHost) {
       .catch(error => host.warn(`Particle system ${entry.path}: ${messageOf(error)}`))
   }
 
-  let held = false
-
   function make(object: Object3D): EffectInstance {
-    const instance = createEffectInstance({
+    return createEffectInstance({
       sink: host.world.particles,
       anchor: anchorOf(object, host.world.scene),
       warn: host.warn,
     })
-    instance.hold(held)
-    return instance
   }
 
   return {
@@ -129,11 +125,6 @@ export function createEffects(host: EffectsHost) {
       }
       // A loop waiting out its delay or a burst has no particle moving to keep the image coming.
       if (running) host.world.invalidate()
-    },
-    /** A paused game's effects spawn nothing until it runs again, those started meanwhile too. */
-    hold(next: boolean) {
-      held = next
-      for (const entry of entries.values()) entry.instance.hold(next)
     },
     /**
      * The effect actors as they are now, each with the engine node it stands at: added ones start,

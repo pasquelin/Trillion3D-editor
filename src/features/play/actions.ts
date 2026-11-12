@@ -65,7 +65,7 @@ export const PLAY_ACTIONS: ActionDef[] = [
     name: 'play.pause',
     title: 'actions.play.pause',
     description:
-      "Pauses the running game, as a script's game.pause() does: its clock, the scripts' onUpdate and game.after, the player, the physics, the animations, the sequences, the particle effects (nothing more is emitted; particles already in flight finish, the engine has no particle pause) and every sound (the page's audio context is suspended) stand still; the interfaces and their gestures go on. Resume it with play.resume (or play.start), step it with play.step. Returns play.state.",
+      "Pauses the running game, as a script's game.pause() does: the world's clock stands (world.clock), and with it the scripts' onUpdate and game.after, the player, the physics, the animations, the sequences, the particles (those in flight too), the materials' time and every sound (the page's audio context is suspended); the world is still drawn, the interfaces and their gestures go on. Resume it with play.resume (or play.start), step it with play.step. Returns play.state.",
     input: z.object({}),
     risk: 'read',
     unavailable: notPlaying,
