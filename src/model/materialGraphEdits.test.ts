@@ -93,6 +93,38 @@ describe('the material graph edits', () => {
     expect(left.graph?.nodes.find(node => node.id === cut)?.inputs).toEqual({})
   })
 
+  it('keeps a vector parameter’s outputs the engine’s whatever its width', () => {
+    // At the current pin the engine compiles every vector parameter as four numbers wide, with
+    // the colour masks: the width fits the value and the refusal, not the outputs.
+    const { file, ids } = withNodes(['vectorParameter', 'abs'])
+    const [tint = '', abs = ''] = ids
+    const wired = connect(file, table, { node: tint, output: 4 }, { node: abs, input: 'input' })
+    const narrow = setNode(wired, table, tint, { width: 3 })
+    expect(narrow.graph?.nodes[1]?.inputs.input).toEqual({ node: tint, output: 4 })
+    expect(outputsOf(table, 'vectorParameter', {})).toHaveLength(6)
+  })
+
+  it('gives each vector parameter of a name the width one is given, a renamed one its name’s', () => {
+    const { file, ids } = withNodes(['vectorParameter', 'vectorParameter', 'vectorParameter'])
+    const [first = '', second = '', third = ''] = ids
+    const named = [first, second].reduce(
+      (held, id) => setNode(held, table, id, { props: { name: 'Tint' } }),
+      file,
+    )
+    const narrow = setNode(named, table, first, { width: 2 })
+    const widthOfNode = (at: number) => narrow.graph?.nodes[at]?.width
+    expect([widthOfNode(0), widthOfNode(1), widthOfNode(2)]).toEqual([2, 2, undefined])
+    expect(narrow.graph?.nodes[1]?.props.value).toHaveLength(2)
+    // A third node renamed onto the name takes the name's width.
+    const joined = setNode(narrow, table, third, { props: { name: 'Tint' } })
+    expect(joined.graph?.nodes[2]?.width).toBe(2)
+    expect(joined.graph?.nodes[2]?.props.value).toHaveLength(2)
+    // Back to the default four: no width is declared.
+    expect(setNode(joined, table, second, { width: 4 }).graph?.nodes.map(one => one.width)).toEqual(
+      [undefined, undefined, undefined],
+    )
+  })
+
   it('lets go of the wires a constant made shorter no longer gives', () => {
     const { file, ids } = withNodes(['constant', 'abs'])
     const [value = '', abs = ''] = ids

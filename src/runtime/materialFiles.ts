@@ -10,30 +10,33 @@ import {
   type ParameterValue,
 } from '@/model/materialAsset'
 import { callsFunctions, flattenFunctions, functionPreview } from '@/model/materialFunctions'
+import type { GraphFault } from '@/model/materialInspection'
 import { readMaterialText } from '@/model/materialMtlx'
 import {
-  fitsParameter,
   parametersOf,
+  refusedValue,
   withOverrides,
   type MaterialParameter,
 } from '@/model/materialParameters'
+import { messageOf } from '@shared/guards'
 import { applyMaterialFields, checkedParameters, fieldOf, warnRefused } from './objectFields'
+import { blendingOf, blendsOwnWay } from './blendReading'
 import type { AssetSource } from './build'
 import { drawableMaterialFields } from './drawableFields'
-import {
-  buildGraph,
-  graphTextures,
-  resolveGraph,
-  textureKey,
-  type GraphFault,
-} from './materialGraph'
+import { buildGraph, graphTextures, resolveGraph, textureKey } from './materialGraph'
 import {
   fieldsShape,
   materialRecipe,
   type MaterialMember,
   type MaterialParameterValue,
 } from './materialParams'
-import { messageOf } from '@shared/guards'
+import {
+  bindClaim,
+  claimTexture,
+  disposeMaterial,
+  releaseClaim,
+  type TextureClaim,
+} from './textureShelf'
 
 /**
  * Material files worn by the scene — material assets, shared by every mesh that names one: the
@@ -126,67 +129,13 @@ export async function resolveMaterial(
 /** A file's blend mode as the engine's fields: what is drawn through, and how it mixes. */
 function blendFields(file: MaterialFile): Record<string, MaterialParameterValue> {
   const { blendMode, opacityMaskClipValue } = file.properties
-  if (file.surface.kind === 'shadow') return {}
-  switch (blendMode) {
-    case 'opaque':
-      return { transparent: false, alphaTest: 0 }
-    case 'masked':
-      return file.graph
-        ? { transparent: false, alphaTest: 0, opacityMaskClipValue }
-        : { transparent: false, alphaTest: opacityMaskClipValue }
-    case 'translucent':
-      return { transparent: true, blending: 'normal' }
-    case 'additive':
-      return { transparent: true, blending: 'additive' }
-    case 'modulate':
-      return { transparent: true, blending: 'multiply' }
-  }
-}
-
-/**
- * The textures a scene's wearers have read, by image, colour space and URL — kept across their
- * rebuilds, so a parameter moved does not read its images again. One shelf a scene: the engine
- * draws a texture in every world that wears it, but its `dispose` takes it from all of them, so
- * each scene reads and lets go of its own.
- */
-export type TextureShelf = Map<string, Promise<Texture>>
-
-/**
- * Pictures of earlier revisions taken off a shelf: freed once the wearers that read them have
- * been built again from the new one (`pictureChanged`) — freed sooner, a material still drawn
- * would sample nothing for a frame.
- */
-const retired: Promise<Texture>[] = []
-
-/** `url` is the one the build was shaped by (`buildMaterialFile`): the two never disagree. */
-function textureOf(
-  engine: Engine,
-  shelf: TextureShelf,
-  path: string,
-  url: string,
-  linear: boolean,
-): Promise<Texture> {
-  const picture = `${textureKey(path, linear)}@`
-  const key = `${picture}${url}`
-  let loading = shelf.get(key)
-  if (!loading) {
-    // An earlier revision of the picture is no one's to read again once this one is asked for.
-    for (const [held, old] of shelf)
-      if (held.startsWith(picture)) {
-        shelf.delete(held)
-        retired.push(old)
-      }
-    loading = engine.loader.texture(url).then(texture => {
-      texture.wrapS = 'repeat'
-      texture.wrapT = 'repeat'
-      if (linear) texture.colorSpace = 'linear'
-      return texture
-    })
-    // A picture that failed is asked again the next time, not kept as a failure.
-    loading.catch(() => shelf.delete(key))
-    shelf.set(key, loading)
-  }
-  return loading
+  if (!blendsOwnWay(file)) return {}
+  if (blendMode === 'opaque') return { transparent: false, alphaTest: 0 }
+  if (blendMode === 'masked')
+    return file.graph
+      ? { transparent: false, alphaTest: 0, opacityMaskClipValue }
+      : { transparent: false, alphaTest: opacityMaskClipValue }
+  return { transparent: true, blending: blendingOf(blendMode) ?? 'normal' }
 }
 
 type MaterialBuild = {
@@ -199,6 +148,8 @@ type MaterialBuild = {
   values: [string, number | number[]][]
   /** The pictures it reads, read or not: one written builds it again (`pictureChanged`). */
   pictures: string[]
+  /** Its textures on the shared shelf: released with the material (`disposeMaterial`). */
+  textures: TextureClaim
 }
 
 /** A fault of the file itself, on no node of its graph. */
@@ -257,7 +208,6 @@ export async function buildMaterialFile(
   file: MaterialFile,
   assets: AssetSource,
   doubleSided: boolean,
-  shelf: TextureShelf = new Map(),
 ): Promise<MaterialBuild> {
   const recipe = materialRecipe(file.surface, doubleSided || file.properties.twoSided)
   const given: Record<string, MaterialParameterValue> = {
@@ -279,6 +229,7 @@ export async function buildMaterialFile(
     ...(resolved ? graphTextures(resolved) : []),
   ]
   const loaded = new Map<string, Texture>()
+  const textures: TextureClaim = new Set()
   const faults = checked.refused.map(fileFault)
   // Each picture by the URL it was read at, which carries its file's revision: a picture written
   // since is another shape, so the material is put on again rather than written in place — the
@@ -287,7 +238,10 @@ export async function buildMaterialFile(
     wanted.map(async ({ path, linear }) => {
       try {
         const url = await assets.url(path)
-        loaded.set(textureKey(path, linear), await textureOf(engine, shelf, path, url, linear))
+        loaded.set(
+          textureKey(path, linear),
+          await claimTexture(engine, textures, path, url, linear),
+        )
         return url
       } catch {
         faults.push(fileFault(`${path} could not be read`))
@@ -295,19 +249,30 @@ export async function buildMaterialFile(
       }
     }),
   )
-  const built = resolved ? buildGraph(engine, resolved, file.domain, loaded) : null
-  faults.push(...(built?.faults ?? []))
-  const material = engine.material[made.kind]({
-    ...fields,
-    ...(built?.graph ? { graph: built.graph } : {}),
-  })
+  let built: ReturnType<typeof buildGraph> | null
+  let material: Material | undefined
   const maps: string[] = []
-  for (const [slot, path] of recipe.maps) {
-    const texture = loaded.get(textureKey(path, false))
-    if (!texture) continue
-    material[slot] = texture
-    maps.push(`${slot}=${path}`)
+  try {
+    built = resolved ? buildGraph(engine, resolved, file.domain, loaded) : null
+    faults.push(...(built?.faults ?? []))
+    material = engine.material[made.kind]({
+      ...fields,
+      ...(built?.graph ? { graph: built.graph } : {}),
+    })
+    // A slot the engine refuses throws before the claim is bound: the material made so far (it
+    // holds no claim yet) is disposed and the claim given back.
+    for (const [slot, path] of recipe.maps) {
+      const texture = loaded.get(textureKey(path, false))
+      if (!texture) continue
+      material[slot] = texture
+      maps.push(`${slot}=${path}`)
+    }
+  } catch (error) {
+    material?.dispose()
+    releaseClaim(textures)
+    throw error
   }
+  bindClaim(material, textures)
   // A switch written in place hides the mesh while the engine seats it again: only numbers and
   // colours are left to the in-place write (`fieldsShape`).
   const shape = JSON.stringify({
@@ -319,14 +284,14 @@ export async function buildMaterialFile(
     urls,
   })
   const pictures = wanted.map(({ path }) => path)
-  return { material, faults, shape, fields, values: built?.values ?? [], pictures }
+  return { material, faults, shape, fields, values: built?.values ?? [], pictures, textures }
 }
 
 /**
  * Something that wears a material file — a mesh, or a light as its light function. The material
  * is shared with the wearers of the same file and sidedness in its scene, not across scenes: each
- * scene builds and lets go of its own, as its textures (`TextureShelf`). A wearer that scripts
- * changed has one of its own.
+ * scene builds and lets go of its own, while their textures are the one shelf's (`textureShelf`).
+ * A wearer that scripts changed has one of its own.
  */
 type Wearer = {
   path: string
@@ -342,8 +307,6 @@ type Wearer = {
   engine: Engine
   assets: AssetSource
   built: MaterialBuild | null
-  /** Its images while it hangs in no scene, whose shelf it reads otherwise. */
-  shelf: TextureShelf
   /** Bumped by every build asked, so a slow one never overwrites a newer one. */
   asked: number
   /** Told the surface of each file read: where a mesh's maps go is its geometry's, no material's. */
@@ -363,7 +326,7 @@ function release(material: Material): void {
   const left = (holders.get(material) ?? 1) - 1
   if (left > 0) return void holders.set(material, left)
   holders.delete(material)
-  material.dispose()
+  disposeMaterial(material)
 }
 
 /** A wearer let go: no build of it lands any more, and the material built for it is freed. */
@@ -373,11 +336,6 @@ function drop(wearer: Wearer): void {
   if (wearer.built) release(wearer.built.material)
   wearer.built = null
 }
-
-/** Each scene's images, read once for all its wearers. */
-const shelves = new WeakMap<Object3D, TextureShelf>()
-
-const shelfOf = (scene: Object3D): TextureShelf => cachedOn(shelves, scene, () => new Map())
 
 /**
  * A file read and built, as every wearer given it holds it: its values written once into the
@@ -442,7 +400,7 @@ function writeInPlace(
 }
 
 /** The wearer's file read (or, `reread` false, the one it last read) and built. */
-async function built(wearer: Wearer, reread: boolean, shelf: TextureShelf): Promise<Round> {
+async function built(wearer: Wearer, reread: boolean): Promise<Round> {
   const { engine, assets } = wearer
   const resolved =
     reread || !wearer.resolved ? await resolveMaterial(wearer.path, assets) : wearer.resolved
@@ -450,7 +408,7 @@ async function built(wearer: Wearer, reread: boolean, shelf: TextureShelf): Prom
     Object.keys(wearer.overrides).length > 0
       ? withOverrides(resolved.file, wearer.overrides)
       : resolved.file
-  const build = await buildMaterialFile(engine, file, assets, wearer.doubleSided, shelf)
+  const build = await buildMaterialFile(engine, file, assets, wearer.doubleSided)
   build.faults.unshift(...resolved.faults)
   return { resolved, build, surface: file.surface, written: new WeakMap(), told: false }
 }
@@ -462,9 +420,7 @@ async function built(wearer: Wearer, reread: boolean, shelf: TextureShelf): Prom
  */
 function roundOf(wearer: Wearer, reread: boolean): Promise<Round> {
   const scene = sceneOf(wearer.object)
-  const shelf = scene ? shelfOf(scene) : wearer.shelf
-  if (!scene || !reread || Object.keys(wearer.overrides).length > 0)
-    return built(wearer, reread, shelf)
+  if (!scene || !reread || Object.keys(wearer.overrides).length > 0) return built(wearer, reread)
   const inScene = cachedOn(pending, scene, () => new Map<string, Pending>())
   const key = `${wearer.doubleSided}|${wearer.path}`
   const known = inScene.get(key)
@@ -476,7 +432,7 @@ function roundOf(wearer: Wearer, reread: boolean): Promise<Round> {
   const forget = () => {
     if (inScene.get(key)?.round === round) inScene.delete(key)
   }
-  const round = built(wearer, true, shelf).then(
+  const round = built(wearer, true).then(
     made => {
       // Counted before any taker holds it: no one joins once it has landed.
       forget()
@@ -529,7 +485,8 @@ async function rebuild(wearer: Wearer, reread = true): Promise<void> {
     const fields = cachedOn(round.written, held.material, () =>
       writeInPlace(held, next, wearer.path),
     )
-    wearer.built = { ...next, fields, material: held.material }
+    // The textures are those of the material kept, which `next`'s release does not touch.
+    wearer.built = { ...next, fields, material: held.material, textures: held.textures }
     release(next.material)
     return
   }
@@ -585,7 +542,6 @@ function startWearing(
     engine,
     assets,
     built: null,
-    shelf: new Map(),
     asked: 0,
     read,
     wear,
@@ -698,28 +654,19 @@ export function releaseDetachedMaterials(): void {
 export function forgetMaterials(): void {
   generation += 1
   for (const wearer of [...wearers]) drop(wearer)
-  freeRetired()
-}
-
-/** The pictures of earlier revisions, freed: nothing built reads them any more. */
-function freeRetired(): void {
-  for (const old of retired.splice(0))
-    void old.then(
-      texture => texture.dispose(),
-      () => {},
-    )
 }
 
 /** Every wearer `reads` picks, built again — a build under way is no one's to join. */
-function rebuildWhere(reads: (wearer: Wearer) => boolean): Promise<unknown> {
+function rebuildWhere(reads: (wearer: Wearer) => boolean): void {
   generation += 1
   releaseDetachedMaterials()
-  return Promise.allSettled([...wearers].filter(reads).map(wearer => rebuild(wearer)))
+  // Settled, not awaited: a wearer's own failure after its file is read is no one's to catch.
+  void Promise.allSettled([...wearers].filter(reads).map(wearer => rebuild(wearer)))
 }
 
 /** A material file changed: every wearer whose chain holds it is built again, once per scene. */
 export function materialChanged(path: string): void {
-  void rebuildWhere(wearer => wearer.chain.includes(path))
+  rebuildWhere(wearer => wearer.chain.includes(path))
 }
 
 /**
@@ -730,13 +677,8 @@ export function materialChanged(path: string): void {
 export function pictureChanged(path: string): void {
   // One whose first build is still under way may have read it already: built again too.
   const reads = (wearer: Wearer) => wearer.built?.pictures.includes(path) ?? true
-  if (![...wearers].some(reads)) return freeRetired()
-  const settling = rebuildWhere(reads)
-  const asked = generation
-  // A newer change asked builds of its own since: the last one to settle frees what they left.
-  void settling.then(() => {
-    if (generation === asked) freeRetired()
-  })
+  if (![...wearers].some(reads)) return
+  rebuildWhere(reads)
 }
 
 /**
@@ -771,16 +713,23 @@ export function wornMaterial(object: Object3D): WornMaterial | null {
       const file = drawn()
       const parameter = file && parametersOf(file).find(one => one.name === name)
       if (file && !parameter) throw new Error(`${wearer.path} has no parameter "${name}"`)
-      if (parameter && !fitsParameter(parameter.type, value))
-        throw new Error(`"${name}" is a ${parameter.type} parameter`)
+      // One source of truth: the file's declared width, for `parameters()`, this check and the
+      // overrides; the program catches up on its rebuild.
+      const refused = parameter && refusedValue(parameter, value, parameter.value)
+      if (refused) throw new Error(refused)
       wearer.overrides = { ...wearer.overrides, [name]: value }
       const material = wearer.built?.material
       const graph = material?.graph
-      const live = wearer.built?.values.some(([held]) => held === name)
+      const program = wearer.built?.values.find(([held]) => held === name)?.[1]
+      // The program built may not be at the file's width yet: a value of another length waits for
+      // its rebuild rather than being written into it.
+      const fits = Array.isArray(value)
+        ? Array.isArray(program) && program.length === value.length
+        : program !== undefined && !Array.isArray(program)
       // A graph's number or colour goes straight into the material, when this wearer holds it
       // alone: nothing is built. A material its scene shares is left to the others.
       const alone = material !== undefined && !holders.has(material)
-      if (graph && live && alone && (typeof value === 'number' || Array.isArray(value))) {
+      if (graph && fits && alone && (typeof value === 'number' || Array.isArray(value))) {
         graph.set(name, value)
         return
       }

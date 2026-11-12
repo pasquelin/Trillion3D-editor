@@ -8,12 +8,21 @@ import { THUMBNAIL_GROUND } from './thumbnailGround'
 
 /**
  * The one world the editor draws its unwatched pictures in — the Content Browser's thumbnails,
- * the foliage palette's (the same ones) and the material graph's node previews. The engine holds
- * a WebGPU device per world, so they share this one, out of sight: one shot at a time, each under
- * its own look, and the world let go once nothing has been asked for a while.
+ * the foliage palette's (the same ones) and the material graph's node previews. Every world draws
+ * on the engine's one device but allocates its own on it (sessions, shadows, targets), so they
+ * share this one, out of sight: one shot at a time, each under its own look, and the world let
+ * go once nothing has been asked for a while.
  */
 
 export type CaptureStage = { engine: Engine; world: World }
+
+/** What each holder of something kept for a world gives back when the world goes. */
+const closers = new WeakMap<World, (() => void)[]>()
+
+/** Has `giveBack` called once, when this world goes: for what a holder keeps on its account. */
+export function onClosed({ world }: CaptureStage, giveBack: () => void): void {
+  closers.set(world, [...(closers.get(world) ?? []), giveBack])
+}
 
 /**
  * What a shot is drawn under: a held exposure, its display curve (the film's when unsaid), and
@@ -98,6 +107,14 @@ async function release(): Promise<void> {
   const gone = held
   held = null
   const stage = await orElse(gone ?? undefined, null)
+  // Each on its own: one that fails must not keep the others, the world or its host alive.
+  for (const giveBack of (stage && closers.get(stage.world)) ?? []) {
+    try {
+      giveBack()
+    } catch (error) {
+      console.warn('[trillion3d-editor] a hold on the capture world was not given back', error)
+    }
+  }
   stage?.world.dispose()
   stage?.host.remove()
 }

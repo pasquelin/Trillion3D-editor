@@ -289,7 +289,7 @@
     "addBlocking": "Добавить блокирующий объём",
     "addBlockingHint": "Ставит коробку, в которой процедурные объёмы при следующей пересимуляции ничего не выращивают, или только то, что пропускает кривая их «Затухания»",
     "filterTranslucent": "Полупрозрачные",
-    "filterTranslucentHint": "Растительность может ложиться и на прозрачные объекты сцены (непрозрачность меньше 1, полупрозрачный, аддитивный или «Умножение» материал); если снято, она проходит сквозь них до того, что лежит под ними",
+    "filterTranslucentHint": "Foliage can also land on the scene’s see-through objects (opacity under 1, a translucent, additive, modulate, Alpha Composite or Alpha Holdout material); unticked, it goes through them to what lies below",
     "typeActions": "Действия с типом",
     "typeActionsHint": "Выбрать экземпляры этого типа или убрать его из палитры; также по правому щелчку на строке",
     "selectInstances": "Выбрать экземпляры",

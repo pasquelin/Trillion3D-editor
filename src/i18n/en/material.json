@@ -58,6 +58,8 @@
     "fallbackHint": "What the material gives here while no wire is plugged in: its base attribute, set in Details",
     "statsNodesHint": "The nodes the outputs reach, out of all the graph holds: the others cost nothing",
     "statsSamplesHint": "The texture reads the reached graph makes, and the distinct textures it reads",
+    "statsCostHint": "What the engine's compiler counts of the compiled graph: the operations evaluated at each pixel, then at each vertex (a texture read or a noise counts as one), and the samplers read out of the most a stage is granted",
+    "statsCost": "{{pixel}} pixel ops, {{vertex}} vertex ops, {{samplers}}/{{maxSamplers}} samplers",
     "statsStateHint": "What the engine’s compiler says of the graph as drawn",
     "statsFaultHint": "Picks this node in the graph: Details shows its settings",
     "statsNodes_one": "{{count}} of {{total}} nodes",
@@ -122,13 +124,15 @@
       "volume": "Volume"
     },
     "blendMode": "Blend mode",
-    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens",
+    "blendModeHint": "How the surface mixes with what is behind. Cutout removes the pixels under a threshold, which then appears, for foliage or a fence. Translucent lets you see through and brings out the opacity; Additive adds its light; Modulate darkens. Alpha Composite is for a colour already multiplied by its opacity: it covers what is behind as Translucent does. Alpha Holdout clears what is behind by the opacity, adding nothing",
     "blendModes": {
       "opaque": "Opaque",
       "masked": "Cutout",
       "translucent": "Translucent",
       "additive": "Additive",
-      "modulate": "Modulate"
+      "modulate": "Modulate",
+      "alphaComposite": "Alpha Composite",
+      "alphaHoldout": "Alpha Holdout"
     },
     "twoSided": "Two sided",
     "twoSidedHint": "Also draws the back of the faces, for a leaf or a cloth seen from both sides",
@@ -144,6 +148,7 @@
       "texture": "An image of the graph, under this name: an instance can replace it",
       "switch": "A static switch: it picks a branch of the graph; changing it builds the material again"
     },
+    "vectorAxis": "{{name}} — {{axis}}",
     "vectorAlpha": "{{name}} — A",
     "vectorAlphaHint": "The vector’s fourth component, apart from its colour",
     "parent": "Parent material",
@@ -589,6 +594,7 @@
     "alignNeeds": "Needs at least {{least}} selected nodes; comment boxes do not count",
     "outputInactiveUnlit": "No effect on an unlit material — {{hint}}",
     "outputInactiveTranslucent": "No effect on a translucent material — {{hint}}",
-    "outputInactiveModel": "No effect while the shading model does not come from the graph — {{hint}}"
+    "outputInactiveModel": "No effect while the shading model does not come from the graph — {{hint}}",
+    "outputInactiveShadow": "No effect on a shadow catcher: its blend is fixed by the material, not by the blend mode — {{hint}}"
   }
 }
