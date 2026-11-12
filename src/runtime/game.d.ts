@@ -190,13 +190,14 @@ declare module '@game' {
     shot(point: Vec3, impulse: Vec3, reactions?: Record<string, unknown>, part?: number): number
     /** Asks an act (32 of them, `engine.schema ragdoll=true`: `'lean'`, `'crouch'`, `'curl'`,
      *  `'shiver'`, `'dodge'`, `'drag'`, `'blast'`, `'health'`…) with its options — numbers, words
-     *  and points `[x, y, z]`; an `object` option names no actor a script holds —; `null` lets go
-     *  of it. Several at once, each eased in and out. */
+     *  and points `[x, y, z]`; an `object` option is an actor, its handle or its name —; `null`
+     *  lets go of it. Several at once, each eased in and out. */
     act(name: string, options?: Record<string, unknown> | null): void
     /** Whether the act `name` is held. */
     acting(name: string): boolean
     /** Plays a behaviour of the catalogue (97 of them, `engine.schema ragdoll=true`: a catch step,
-     *  a fall over a wall, a stagger…) with its parameters. */
+     *  a fall over a wall, a stagger…) with its parameters; `object` is an actor, its handle or its
+     *  name, for a behaviour that holds a weapon or anchors on something. */
     perform(id: string, params?: Record<string, unknown>): void
     /** Whether it is in a state: `'standing'`, `'stumbling'`, `'teetering'`, `'lostBalance'`,
      *  `'braced'`, `'kneeling'`, `'overWall'`, `'fallen'`, `'faceDown'`, `'settled'`, `'gripping'`,
@@ -206,7 +207,9 @@ declare module '@game' {
     lookAt(point: Vec3 | null): void
     /** Points the arm on `side` (-1 left, 1 right, 0 both) at `point`, until `null`. */
     aim(point: Vec3 | null, side?: -1 | 0 | 1): void
-    /** Reaches for `point` with its hands and grips it once one touches. */
+    /** Reaches for `point` with its hands and grips it once one touches. Options: `object` (the
+     *  actor, handle or name, whose body carries the point), `hands` (-1, 0, 1), `strength`
+     *  (newtons past which it lets go) and `pull` (0 to 1). */
     grab(point: Vec3, options?: Record<string, unknown>): void
     /** Lets go of what the hand on `side` grips (0, both, by default). */
     release(side?: -1 | 0 | 1): void
@@ -219,6 +222,76 @@ declare module '@game' {
     set tuning(patch: Record<string, Record<string, number>>)
     /** Forgets every tuning value the scripts set. */
     resetTuning(): void
+  }
+
+  /**
+   * A grid of a world-partitioned model, as its compile made it: the cells of the model stream by
+   * its loading range. Live: a write shows from the next frame.
+   */
+  export type StreamingGridHandle = {
+    /** Its name (what a streaming source targets it by), or null for a model compiled before
+     *  grids were named. */
+    readonly name: string | null
+    /** Its rank among the model's grids: the main grids first, then the HLOD ones. */
+    readonly rank: number
+    /** Whether objects stream on it (a main grid), not HLOD actors. */
+    readonly main: boolean
+    /** The HLOD level of the actors it streams, 0 for a main grid. */
+    readonly level: number
+    /** Its finest cell's side, metres. */
+    readonly cellSize: number
+    /** The priority its cells load by, the lower the sooner. */
+    readonly priority: number
+    /** Metres from a source within which its cells load, above 0; read and written at run time,
+     *  `null` gives back the compiled one. */
+    get loadingRange(): number
+    set loadingRange(range: number | null)
+  }
+
+  /** A cell of a world-partitioned model that loaded, showed, hid or was let go. */
+  export type StreamingCellEvent = {
+    /** The model actor whose cell it is; null for a cell of a model no actor of the game holds. */
+    readonly actor: ActorHandle | null
+    /** `'loaded'` (its objects are placed), `'shown'` (drawn), `'hidden'`, `'unloaded'` (let go). */
+    readonly state: 'loaded' | 'unloaded' | 'shown' | 'hidden'
+    /** `'cell'`: a cell file of a main grid; `'hlod'`: the HLOD actor standing for a cell. */
+    readonly kind: 'cell' | 'hlod'
+    /** Its rank in the partition (a cell) or in the HLOD chain. */
+    readonly cell: number
+    /** The rank of its grid among the model's (`StreamingGridHandle.rank`). */
+    readonly grid: number
+    /** Its level on its grid, 0 the finest. */
+    readonly level: number
+    /** `[level, x, z]` on its grid; null for an HLOD cell. */
+    readonly coordinates: readonly number[] | null
+    /** `[minX, minY, minZ, maxX, maxY, maxZ]`, metres of the model's frame. */
+    readonly bounds: readonly number[]
+  }
+
+  /**
+   * The streaming of the world's cells, for a scene whose models were compiled with a partition:
+   * the cells load around the streaming sources (Streaming Source components) and the camera.
+   * The engine fetches this code on first use: until `whenReady()` has resolved, `isComplete`
+   * says false and `grids` says none. Listeners are released when the scene ends.
+   */
+  export type GameStreaming = {
+    /** Resolves true once the streaming can be asked (false if the engine cannot provide it). */
+    whenReady(): Promise<boolean>
+    /**
+     * Whether everything the sources wish is in the state they ask: every cell they reach shown
+     * (or loaded, where they ask only that) and no page waiting. With `actors` (handles or names),
+     * the sources standing at those actors only — true when none of them carries one. A source
+     * added or moved waits a frame; true when no model is partitioned.
+     */
+    isComplete(actors?: (ActorHandle | string)[]): boolean
+    /**
+     * Hears each cell load, show, hide or unload: first, at once, those already loaded; then each
+     * change from the next frame. Returns what stops it.
+     */
+    onCell(listener: (event: StreamingCellEvent) => void): () => void
+    /** The grids of a model actor (handle or name), the main grids first; none for a model
+     *  compiled without a partition, one not yet loaded, or before `whenReady()`. */
+    grids(actor: ActorHandle | string): StreamingGridHandle[]
   }
 
   /** What catches a ragdoll, each 0 (off) to 1. */
@@ -720,6 +793,8 @@ declare module '@game' {
      * footstep's sound or a tyre's grip; null off every terrain.
      */
     surfaceAt(x: number, z: number): GroundSurface | null
+    /** The streaming of the world's cells: completeness, cell events, grid ranges. */
+    readonly streaming: GameStreaming
     /** The Trillion3D world and engine module, for anything the API does not cover. */
     readonly world: unknown
     readonly engine: unknown

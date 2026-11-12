@@ -3,7 +3,7 @@ import type { World } from 'trillion3d'
 import { createActor, createComponent } from '@/model/factory'
 import type { Component } from '@/model/level'
 import type { ActorCore } from './actors'
-import { addStreamingSources } from './sessionStreaming'
+import { createStreamingSources } from './sessionStreaming'
 
 // The settings the engine writes by name, a priority past its bounds refused.
 vi.mock('@/engine/loadEngine', () => ({
@@ -52,6 +52,13 @@ function core(components: Component[]): ActorCore {
 const source = (props: Component['props'] = {}) => createComponent('streamingSource', props)
 
 const warn = vi.fn<(text: string) => void>()
+
+/** The streaming of a game that starts with `cores`, as the session starts it. */
+async function addStreamingSources(held: World, cores: ActorCore[], said: (text: string) => void) {
+  const sources = createStreamingSources(held, said)
+  await Promise.all(cores.map(core => sources.attach(core)))
+  return sources
+}
 
 afterEach(() => warn.mockClear())
 
@@ -111,5 +118,47 @@ describe('a game’s streaming sources', () => {
     const sources = await addStreamingSources(held, [core([source()])], warn)
     expect(warn).toHaveBeenCalledWith('Streaming sources left out: offline')
     sources.dispose()
+  })
+
+  it('give an actor spawned later its source, taken away with it', async () => {
+    const { world: held, partition, standing } = world()
+    const sources = createStreamingSources(held, warn)
+    await sources.attach(core([source()]))
+    expect(standing.size).toBe(1)
+
+    const spawned = core([source({ priority: 10 })])
+    await sources.attach(spawned)
+    expect(partition.addSource).toHaveBeenLastCalledWith({ object: spawned.object })
+    expect(standing.size).toBe(2)
+    expect(sources.sourcesOf([spawned])).toHaveLength(1)
+
+    sources.remove(spawned)
+    expect(standing.size).toBe(1)
+    expect(sources.sourcesOf([spawned])).toHaveLength(0)
+  })
+
+  it('give nothing to an actor destroyed, or to a game ended, before the partition came', async () => {
+    const { world: held, standing } = world()
+    const sources = createStreamingSources(held, warn)
+    const gone = core([source()])
+    const late = sources.attach(gone)
+    gone.alive = false
+    await late
+    expect(standing.size).toBe(0)
+
+    const after = core([source()])
+    sources.dispose()
+    await sources.attach(after)
+    expect(standing.size).toBe(0)
+  })
+
+  it('fetch the partition for a script asking, once, and say when it cannot be had', async () => {
+    const { world: held, asked } = world()
+    const sources = createStreamingSources(held, warn)
+    expect(sources.ready()).toBeNull()
+    await sources.partition()
+    await sources.partition()
+    expect(asked).toHaveBeenCalledTimes(1)
+    expect(sources.ready()).not.toBeNull()
   })
 })

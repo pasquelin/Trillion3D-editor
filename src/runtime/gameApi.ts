@@ -4,6 +4,7 @@ import type {
   Game,
   GameAudio,
   GameData,
+  GameStreaming,
   GroundSurface,
   PlaySoundOptions,
   SoundHandle,
@@ -61,6 +62,8 @@ type GameApiDeps = {
   }
   /** `game.surfaceAt`: the terrains' ground at a point (`groundLayers.ts`). */
   surfaceAt(x: number, z: number): GroundSurface | null
+  /** `game.streaming` (`gameStreaming.ts`). */
+  streaming: GameStreaming
 }
 
 type GameApi = {
@@ -143,6 +146,7 @@ export function createGameApi(deps: GameApiDeps): GameApi {
     sound: name => deps.sounds.sound(String(name)),
     playSound: (sound, options) => deps.sounds.playSound(String(sound), options),
     surfaceAt: (x, z) => deps.surfaceAt(Number(x), Number(z)),
+    streaming: deps.streaming,
     after(seconds, callback) {
       const delay = Number.isFinite(seconds) ? Math.max(0, seconds) : 0
       timers.push({ at: deps.clock() + delay, callback })
