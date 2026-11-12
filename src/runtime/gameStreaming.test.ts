@@ -27,13 +27,15 @@ function partition() {
 function setup(ready: boolean) {
   const held = partition()
   let found: WorldPartition | null = null
+  // `as`: the members of the session's sources `game.streaming` reads.
   const streaming = {
     partition: () =>
       Promise.resolve().then(() => {
         found = held.partition
         return found
       }),
-    ready: () => (ready ? held.partition : found),
+    // Undefined until the partition has answered, as the session's sources say.
+    ready: () => (ready ? held.partition : (found ?? undefined)),
     sourcesOf: (cores: Iterable<ActorCore>) => ([...cores].length ? [source] : []),
   } as unknown as StreamingSources
   const log = vi.fn()
@@ -58,12 +60,33 @@ describe('game.streaming', () => {
     expect(game.grids(handle)).toHaveLength(1)
   })
 
-  it('asks for the sources of the actors named only', () => {
-    const { game, held } = setup(true)
+  it('asks for the sources of the actors named only, and is not complete for one standing for none', () => {
+    const { game, held, log } = setup(true)
     expect(game.isComplete(['City'])).toBe(false)
     expect(held.fake.isStreamingComplete).toHaveBeenLastCalledWith([source])
+    held.fake.isStreamingComplete.mockClear()
+    expect(game.isComplete(['Nobody'])).toBe(false)
     game.isComplete(['Nobody'])
-    expect(held.fake.isStreamingComplete).toHaveBeenLastCalledWith([])
+    expect(held.fake.isStreamingComplete).not.toHaveBeenCalled()
+    expect(log).toHaveBeenCalledTimes(1)
+    expect(log).toHaveBeenCalledWith('warning', expect.stringContaining('Nobody'))
+  })
+
+  it('is complete when no partition can be had: nothing streams', () => {
+    // `as`: the members of the session's sources `game.streaming` reads.
+    const streaming = {
+      partition: () => Promise.resolve(null),
+      ready: () => null,
+      sourcesOf: () => [],
+    } as unknown as StreamingSources
+    const game = createGameStreaming({
+      streaming,
+      log: vi.fn(),
+      coreNamed: () => core,
+      modelOf: () => model,
+      actorOfModel: () => handle,
+    })
+    expect(game.isComplete()).toBe(true)
   })
 
   it('tells each cell with its actor, and lets go of every listener with the game', async () => {

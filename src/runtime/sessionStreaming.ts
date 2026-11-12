@@ -42,8 +42,9 @@ export type StreamingSources = {
   adopt(actor: Actor, object: Object3D): () => void
   /** The world's partition, its code fetched on the first ask; null when it cannot be. */
   partition(): Promise<WorldPartition | null>
-  /** The partition once `partition()` has answered, else null. */
-  ready(): WorldPartition | null
+  /** The partition once `partition()` has answered — null when it cannot be had —, undefined
+   *  until then. */
+  ready(): WorldPartition | null | undefined
   /** The sources standing at `cores`, for a question about those actors alone. */
   sourcesOf(cores: Iterable<Streamer>): PartitionSource[]
   remove(core: Streamer): void
@@ -64,12 +65,17 @@ export function createStreamingSources(
 ): StreamingSources {
   let asked: Promise<WorldPartition | null> | null = null
   let loaded: WorldPartition | null = null
+  let answered = false
   let ended = false
   const partition = () =>
     (asked ??= world.partition().then(
-      found => (loaded = found),
+      found => {
+        answered = true
+        return (loaded = found)
+      },
       (error: unknown) => {
-        warn(`Streaming sources left out: ${messageOf(error)}`)
+        answered = true
+        warn(`The level's streaming is not available: ${messageOf(error)}`)
         return null
       },
     ))
@@ -119,7 +125,7 @@ export function createStreamingSources(
       }
     },
     partition,
-    ready: () => loaded,
+    ready: () => (answered ? loaded : undefined),
     sourcesOf: cores => {
       const wanted = new Set(cores)
       return sources.filter(({ core }) => wanted.has(core)).map(({ source }) => source)

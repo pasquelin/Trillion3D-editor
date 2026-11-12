@@ -285,8 +285,9 @@ declare module '@game' {
      */
     isComplete(actors?: (ActorHandle | string)[]): boolean
     /**
-     * Hears each cell load, show, hide or unload: first, at once, those already loaded; then each
-     * change from the next frame. Returns what stops it.
+     * Hears each cell load, show, hide or unload: first, at once, those another listener already
+     * heard loaded; then each change from the next frame. Nothing is followed while no script
+     * listens, so the first listener hears the changes only. Returns what stops it.
      */
     onCell(listener: (event: StreamingCellEvent) => void): () => void
     /** The grids of a model actor (handle or name), the main grids first; none for a model

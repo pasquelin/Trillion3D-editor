@@ -77,9 +77,15 @@ const busName = (event: RagdollEvent) => `Ragdoll${event[0]?.toUpperCase()}${eve
 
 const xyz = (value: readonly number[]) => ({ x: value[0] ?? 0, y: value[1] ?? 0, z: value[2] ?? 0 })
 
-/** An `object` option as the engine takes it: the node of the actor a script names (its handle or
- *  its name); an actor not standing is refused as the engine refuses an option, by its value. */
+/** Whether `value` is a node of the engine's scene, which a script may hand as it is. */
+const isNode = (value: unknown): value is Object3D =>
+  typeof value === 'object' && value !== null && 'isObject3D' in value && value.isObject3D === true
+
+/** An `object` option as the engine takes it: a node as it is, else the node of the actor a script
+ *  names (its handle or its name); an actor not standing is refused as the engine refuses an
+ *  option, by its value. */
 function engineObject(value: unknown, objectOf: (actor: unknown) => Object3D | null): Object3D {
+  if (isNode(value)) return value
   const object = objectOf(value)
   if (!object) throw new TypeError('object names no actor standing in the game')
   return object
@@ -95,10 +101,21 @@ function engineFields<T>(
   objectOf: (actor: unknown) => Object3D | null,
 ): T | undefined {
   if (!options) return undefined
-  const fields = Object.entries(options).map(([key, value]) => [
-    key,
-    key === 'object' ? engineObject(value, objectOf) : isVector3(value) ? xyz(value) : value,
-  ])
+  // An `object` left undefined or null is left out, as the engine reads one not given.
+  const fields = Object.entries(options).flatMap(([key, value]) =>
+    key === 'object' && (value === undefined || value === null)
+      ? []
+      : [
+          [
+            key,
+            key === 'object'
+              ? engineObject(value, objectOf)
+              : isVector3(value)
+                ? xyz(value)
+                : value,
+          ],
+        ],
+  )
   // `as`: the engine's own check of each option, as the comment above says.
   return Object.fromEntries(fields) as T
 }
