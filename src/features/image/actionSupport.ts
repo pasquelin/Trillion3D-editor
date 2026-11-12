@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { colourOf, HEX_COLOR, packedColour } from '@shared/domain/color'
 import { defined } from '@shared/guards'
-import { currentEditGesture, inEditGesture } from '@/core/gesture'
+import { editContext } from '@/core/actions/registry'
 import { commandId, composed, type Command } from '@/core/history'
 import { settingsOf } from '@/engines/canvas/adjustmentParams'
 import type { StructurePort } from '@/engines/canvas/commandsSurfaces'
@@ -422,7 +422,7 @@ type Editing = PictureEngine & {
  * into one ⌘Z.
  */
 export async function editing(path: string | undefined): Promise<Editing> {
-  const gesture = currentEditGesture()
+  const within = editContext()
   const { host, at } = await engineOf(path)
   await handsOff(at())
   return {
@@ -433,8 +433,7 @@ export async function editing(path: string | undefined): Promise<Editing> {
     step: (command, refusal) => {
       const now = at()
       const state = canvasEntryOf(now)?.state
-      const pushed =
-        state !== undefined && inEditGesture(gesture, () => runCanvasCommand(now, command(state)))
+      const pushed = state !== undefined && within(() => runCanvasCommand(now, command(state)))
       if (!pushed) throw new Error(refusal)
     },
   }

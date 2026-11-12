@@ -10,7 +10,13 @@ import {
   type Command,
   type History,
 } from '@/core/history'
-import { currentEditGesture, mergesInto, type EditGesture } from '@/core/gesture'
+import {
+  currentEditGesture,
+  mergesInto,
+  steppedIn,
+  writingCancelled,
+  type EditGesture,
+} from '@/core/gesture'
 import { createKeyedHistory, reached } from '@/core/historySteps'
 import type { LayerPixels } from '@/engines/canvas/CanvasEngine'
 import type { CanvasState } from '@/engines/canvas/canvasState'
@@ -226,6 +232,8 @@ export function runCanvasCommand(path: string, command: Command<CanvasState>): b
   return moving(path, () => {
     const entry = get().entries[path]
     if (!entry) return false
+    // The rest of a drag a ⌘Z took back lands nowhere: done, not refused.
+    if (writingCancelled()) return true
     const gesture = currentEditGesture()
     const merging = gesture !== null && mergesInto(fieldGestures.get(path) ?? null)
     const [state, history] = merging
@@ -236,7 +244,7 @@ export function runCanvasCommand(path: string, command: Command<CanvasState>): b
       return false
     }
     put(path, { ...entry, state, history })
-    fieldGestures.set(path, gesture)
+    fieldGestures.set(path, steppedIn(gesture))
     return true
   })
 }
@@ -357,6 +365,7 @@ const keyedSteps = createKeyedHistory<string, CanvasState>(
     return { state: entry.state, history: entry.history }
   },
   (path, state, history) => patchEntry(path, entry => ({ ...entry, state, history })),
+  path => fieldGestures.get(path) ?? null,
 )
 
 /**

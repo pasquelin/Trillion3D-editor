@@ -87,14 +87,27 @@ describe('an edit that is not the hand’s, landing inside a gesture', () => {
     openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [crate] })
   })
 
-  it('stays its own step in the level, even on the field being scrubbed', async () => {
+  it('stays its own step in the level, after the scrub it waited for, which stays one step', async () => {
     beginEditGesture()
     rename('A')
-    await runAction('level.updateActor', { id: 'crate', patch: { name: 'Agent' } }, 'mcp')
+    const agent = runAction('level.updateActor', { id: 'crate', patch: { name: 'Agent' } }, 'mcp')
     rename('AB')
+    await settled()
+    expect(nameOf()).toBe('AB')
     endEditGesture()
-    undoLevel()
+    await agent
     expect(nameOf()).toBe('Agent')
+    undoLevel()
+    expect(nameOf()).toBe('AB')
+    undoLevel()
+    expect(nameOf()).toBe('Crate')
+  })
+
+  it('does not make an agent that only reads wait for a scrub', async () => {
+    beginEditGesture()
+    const read = await runAction('level.find', {}, 'mcp')
+    expect(read.ok).toBe(true)
+    endEditGesture()
   })
 
   it('leaves a scrub one step when its action writes after the field let go', async () => {
@@ -138,18 +151,57 @@ describe('an edit that is not the hand’s, landing inside a gesture', () => {
     beginEditGesture()
     value(6)
     await settled()
-    await runAction('levelSequence.settings', { path: PATH, loop: true }, 'mcp')
+    const agent = runAction('levelSequence.settings', { path: PATH, loop: true }, 'mcp')
     value(7)
+    await settled()
     endEditGesture()
+    await agent
     beginEditGesture()
     value(8)
     endEditGesture()
     await settled()
     sequenceDocuments.undo(PATH)
-    expect(keyValue()).toBe(7)
+    expect([keyValue(), held().loop]).toEqual([7, true])
     sequenceDocuments.undo(PATH)
-    expect([keyValue(), held().loop]).toEqual([6, true])
+    expect([keyValue(), held().loop]).toEqual([7, false])
     sequenceDocuments.undo(PATH)
-    expect([keyValue(), held().loop]).toEqual([6, false])
+    expect(keyValue()).toBe(5)
+  })
+})
+
+describe('a ⌘Z in the middle of a drag', () => {
+  it('closes the drag as one step and takes it back whole, the pointer’s later values landing nowhere', () => {
+    openLevel('Scenes/Main.scene.json', emptyLevel('Start'))
+    const nameOf = () => useLevelStore.getState().level?.name
+    beginEditGesture()
+    renamed('A')()
+    renamed('AB')()
+    undoLevel()
+    expect(nameOf()).toBe('Start')
+    renamed('ABC')()
+    renamed('ABCD')()
+    endEditGesture()
+    expect(nameOf()).toBe('Start')
+    expect(useLevelStore.getState().history.past).toHaveLength(0)
+    expect(useLevelStore.getState().history.future).toHaveLength(1)
+    // The next drag is a new gesture and lands.
+    beginEditGesture()
+    renamed('B')()
+    endEditGesture()
+    expect(nameOf()).toBe('B')
+  })
+
+  it('does the same in a file document', () => {
+    const documents = createFileDocuments({ parse })
+    documents.hold('a.json', { n: 0 })
+    const change = (n: number) => byHand(() => documents.change('a.json', { n }))()
+    beginEditGesture()
+    change(1)
+    change(2)
+    documents.undo('a.json')
+    change(3)
+    endEditGesture()
+    expect(documents.held('a.json').value).toEqual({ n: 0 })
+    expect(documents.held('a.json').history.past).toHaveLength(0)
   })
 })

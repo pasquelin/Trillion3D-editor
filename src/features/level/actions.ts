@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { upgradedPlayer } from '@/model/levelUpgrade'
 import { GameModeField, inheriting } from '@/model/gameMode'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
 import { KEPT, LeavingAnswer, settleLeaving } from '@/features/shell/Document/unsavedDocuments'
 import { createActor, createComponent } from '@/model/factory'
 import {
@@ -257,22 +257,25 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     run: async ({ id, ids, machine }) => {
       const chosen = ids ?? (id ? [id] : [])
       if (chosen.length === 0) throw new Error('Give id or ids')
+      const within = editContext()
       const { vehicleKinds } = await loadEngineSchema()
       const known = machinesOf(Object.keys(vehicleKinds))
       if (!known.includes(machine))
         throw new Error(`No machine ${machine}: give one of ${known.join(', ')}`)
       const ignoredBy = (kind: string) => vehicleKinds[kind]?.ignored ?? {}
-      const next = editLevel(`machine:${chosen.join(',')}`, current => {
-        const held = actorsById(current)
-        const missing = chosen.find(one => !held.has(one))
-        if (missing) throw new Error(`No actor with id ${missing}`)
-        return {
-          ...current,
-          actors: current.actors.map(actor =>
-            chosen.includes(actor.id) ? machined(actor, machine, ignoredBy) : actor,
-          ),
-        }
-      })
+      const next = within(() =>
+        editLevel(`machine:${chosen.join(',')}`, current => {
+          const held = actorsById(current)
+          const missing = chosen.find(one => !held.has(one))
+          if (missing) throw new Error(`No actor with id ${missing}`)
+          return {
+            ...current,
+            actors: current.actors.map(actor =>
+              chosen.includes(actor.id) ? machined(actor, machine, ignoredBy) : actor,
+            ),
+          }
+        }),
+      )
       return chosen.map(one => actorById(next, one))
     },
   }),
