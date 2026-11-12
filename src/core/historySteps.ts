@@ -1,5 +1,12 @@
 import { clampAtLeast } from '@shared/numeric'
-import { cancelHeldGesture, isHeld, type EditGesture } from './gesture'
+import {
+  cancelHeldGesture,
+  currentEditGesture,
+  isHeld,
+  steppedIn,
+  writingCancelled,
+  type EditGesture,
+} from './gesture'
 import { markOf, redo, undo, type History } from './history'
 
 /**
@@ -58,20 +65,30 @@ export function reached<T>(
 }
 
 /**
+ * The rest of a drag a ⌘Z took back, refused where a store would write it (`merges`): the run
+ * that asked for it stops there, and the registry answers it done (`settle`).
+ */
+export class GestureCancelled extends Error {
+  constructor() {
+    super('The rest of a drag taken back by a move along its history lands nowhere')
+  }
+}
+
+/**
  * The moves along a history every store of documents makes — ⌘Z, ⇧⌘Z, the Undo History's jump
  * and « Discard History » —, over how it reads the document of `key` (null when none is held)
- * and writes one back. Each writes once; the first three answer whether the history moved.
+ * and writes one back. Each writes once; the first three answer whether the history moved. It
+ * keeps the gesture each key's last step was pushed in (ADS's rule: a field's steps merge inside
+ * its gesture, never across two), which a store asks before it pushes (`merges`) and tells after
+ * (`pushed`): a move cuts a held drag only when it takes back that drag's own step.
  */
 export function createKeyedHistory<K, S>(
   read: (key: K) => HeldHistory<S> | null,
   write: (key: K, state: S, history: History<S>) => void,
-  /** The gesture `key`'s last step was pushed in, for a store that merges by gesture: a move cuts
-   *  a held drag only when it takes back that drag's own step. */
-  lastGesture?: (key: K) => EditGesture | null,
 ) {
+  const gestures = new Map<K, EditGesture | null>()
   const moved = (key: K, move: (state: S, history: History<S>) => [S, History<S>]) => {
-    // Read before the store reads its document, which may forget its gestures (`canvases`).
-    const drags = lastGesture !== undefined && isHeld(lastGesture(key))
+    const drags = isHeld(gestures.get(key) ?? null)
     const held = read(key)
     if (!held) return false
     const [state, history] = move(held.state, held.history)
@@ -79,6 +96,8 @@ export function createKeyedHistory<K, S>(
     // Mid-drag, the drag closes as one step and this takes it back whole (`cancelHeldGesture`):
     // only a move that took back that drag's own step, on its own document.
     if (drags) cancelHeldGesture()
+    // The step before is another now: the next one merges into none.
+    gestures.delete(key)
     write(key, state, history)
     return true
   }
@@ -91,6 +110,30 @@ export function createKeyedHistory<K, S>(
     clear(key: K): void {
       const held = read(key)
       if (held) write(key, held.state, cleared(held.history))
+    },
+    /**
+     * Whether a step of `key` asked now merges into the one before: inside a gesture, only into
+     * that gesture's; outside any, only where the store merges by its own ids (`byId`, a gizmo
+     * drag's) and the step before had none. Throws `GestureCancelled` for the rest of a drag a ⌘Z
+     * took back.
+     */
+    merges(key: K, byId = false): boolean {
+      if (writingCancelled()) throw new GestureCancelled()
+      const now = currentEditGesture()
+      const last = gestures.get(key) ?? null
+      return now === null ? byId && last === null : last === now
+    },
+    /** A step of `key` was pushed, in the gesture under way: which has written (`steppedIn`). */
+    pushed(key: K): void {
+      gestures.set(key, steppedIn(currentEditGesture()))
+    },
+    /** `key` holds another document, or none: its next step merges into nothing before it. */
+    forget(key: K): void {
+      gestures.delete(key)
+    },
+    /** As `forget`, for every key: another project. */
+    forgetAll(): void {
+      gestures.clear()
     },
   }
 }

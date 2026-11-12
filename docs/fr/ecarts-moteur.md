@@ -235,8 +235,8 @@ l'éditeur compris ; l'historique est dans git.
 - **Constat** : `LoadedModel.setImage` montre l'image peinte sur chaque copie du modèle, mais pas
   sur les acteurs lointains du HLOD de sa compilation, qui dessinent leurs propres images aplaties
   (`image-override-not-drawn`).
-- **En attendant** : `src/features/image/liveModelImages.ts` ne montre l'image en direct que de près ; la
-  maquette lointaine garde l'image cuite jusqu'à la recompilation que lance ⌘S.
+- **En attendant** : `src/features/image/liveModelImages.ts` ne montre l'image en direct que de
+  près ; la maquette lointaine garde l'image cuite jusqu'à la recompilation que lance ⌘S.
 - **À ajouter au moteur** : l'image aplatie du HLOD refaite depuis l'image en direct, ou celle-ci
   lue par les acteurs lointains.
 - **Statut** : ouvert.
@@ -314,6 +314,18 @@ l'éditeur compris ; l'historique est dans git.
   vignettes.
 - **À ajouter au moteur** : un monde d'aperçu qui n'alloue que ce qu'il dessine.
 - **Statut** : en partie fait.
+
+## Un modèle ne dit pas que son monde est fermé
+
+- **Constat** : `world.dispose()` libère l'appareil mais ne détruit pas les nœuds de sa scène : un
+  modèle chargé dans un monde fermé garde `_alive` à vrai, et rien ne dit à qui le suit qu'il ne
+  sera plus dessiné.
+- **En attendant** : `src/runtime/worldGone.ts` ferme chaque monde de l'éditeur et le dit
+  (`worldClosed`) ; les images peintes en direct (`src/features/image/liveModelImages.ts`)
+  oublient alors les modèles de cette scène, retenus par monde.
+- **À ajouter au moteur** : un modèle (ou un nœud) qui sait que son monde est fermé, ou un
+  événement `dispose` sur le monde.
+- **Statut** : ouvert.
 
 ## Le son : ce que l'éditeur ne peut pas confier au moteur
 

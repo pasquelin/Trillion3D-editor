@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import { currentEditGesture, steppedIn, writingCancelled } from '@/core/gesture'
 import { emptyHistory, run, runCoalescing, type Command, type History } from '@/core/history'
 import { createKeyedHistory } from '@/core/historySteps'
 import { noteMotionFileWritten } from '@/features/animation/motionFiles'
@@ -63,19 +62,14 @@ export async function readSavedProfiles(): Promise<ReadonlyMap<string, RetargetP
   return saved
 }
 
-/** The field gesture each tab's last entry was pushed in: its steps are one ⌘Z, as in ADS. */
-const gestures = new Map<string, number | null>()
-
 /** One step of a tab's history, merged into the last one when the same field gesture made both. */
 function pushed(manifest: string, command: Command<ProfileEdits>): boolean {
-  // The rest of a drag a ⌘Z took back lands nowhere: done, not refused.
-  if (writingCancelled()) return true
+  // ADS's rule, the rest of a drag a ⌘Z took back refused (`GestureCancelled`).
+  const merging = steps.merges(manifest)
   const entry = entryOf(manifest)
-  const gesture = currentEditGesture()
-  const merging = gesture !== null && gestures.get(manifest) === gesture
   const [edits, history] = (merging ? runCoalescing : run)(entry.edits, entry.history, command)
   if (history === entry.history) return false
-  gestures.set(manifest, steppedIn(gesture))
+  steps.pushed(manifest)
   put(manifest, { ...entry, edits, history })
   return true
 }
@@ -110,7 +104,6 @@ const steps = createKeyedHistory<string, ProfileEdits>(
     return entry ? { state: entry.edits, history: entry.history } : null
   },
   (manifest, edits, history) => put(manifest, { ...entryOf(manifest), edits, history }),
-  manifest => gestures.get(manifest) ?? null,
 )
 
 export const profileEdits = {

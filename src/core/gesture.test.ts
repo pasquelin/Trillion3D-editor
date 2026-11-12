@@ -1,4 +1,5 @@
 import '@/testing/engine-fixtures'
+import { GestureCancelled } from './historySteps'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { ENGINE_ACTIONS } from '@/features/engine/actions'
@@ -21,7 +22,15 @@ import { beginEditGesture, endEditGesture, heldEditGesture, inEditGesture } from
 const parse = (value: unknown) => value as { n: number }
 
 /** A write the hand makes straight, as a form does with each value of its field. */
-const byHand = (edit: () => unknown) => () => inEditGesture(heldEditGesture(), edit)
+/** An edit a field's hand makes, as the registry and `useFileDocument` make it: the rest of a drag
+ *  a ⌘Z took back is refused where it is written, and lands nowhere. */
+const byHand = (edit: () => unknown) => () => {
+  try {
+    inEditGesture(heldEditGesture(), edit)
+  } catch (error) {
+    if (!(error instanceof GestureCancelled)) throw error
+  }
+}
 
 const renamed = (name: string) => byHand(() => editLevel('rename', level => ({ ...level, name })))
 

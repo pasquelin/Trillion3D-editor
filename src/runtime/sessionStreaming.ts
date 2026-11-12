@@ -64,19 +64,15 @@ export function createStreamingSources(
   warn: (text: string) => void,
 ): StreamingSources {
   let asked: Promise<WorldPartition | null> | null = null
-  let loaded: WorldPartition | null = null
-  let answered = false
+  /** The partition once asked for and answered — null when it cannot be had —, undefined until. */
+  let settled: WorldPartition | null | undefined
   let ended = false
   const partition = () =>
     (asked ??= world.partition().then(
-      found => {
-        answered = true
-        return (loaded = found)
-      },
+      found => (settled = found),
       (error: unknown) => {
-        answered = true
         warn(`The level's streaming is not available: ${messageOf(error)}`)
-        return null
+        return (settled = null)
       },
     ))
   // A list, not a map by actor: an actor may carry two sources.
@@ -84,7 +80,7 @@ export function createStreamingSources(
   const removed = (keep: (core: Streamer) => boolean) => {
     // Most games hold none: an actor destroyed costs nothing then.
     if (sources.length === 0) return
-    for (const { core, source } of sources) if (!keep(core)) loaded?.removeSource(source)
+    for (const { core, source } of sources) if (!keep(core)) settled?.removeSource(source)
     sources = sources.filter(({ core }) => keep(core))
   }
   const attach = async (core: Streamer) => {
@@ -125,7 +121,7 @@ export function createStreamingSources(
       }
     },
     partition,
-    ready: () => (answered ? loaded : undefined),
+    ready: () => settled,
     sourcesOf: cores => {
       const wanted = new Set(cores)
       return sources.filter(({ core }) => wanted.has(core)).map(({ source }) => source)

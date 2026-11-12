@@ -26,8 +26,7 @@ import { loadSequences, type SequenceModule } from './sequences'
 import { startSession, type Session } from './session'
 import { createGuiLayer } from './ui/guiLayer'
 import { keptView } from './worldView'
-import { disposeWorldLights } from './lightFiles'
-import { worldClosed } from './modelLoadHook'
+import { disposeWorld } from './worldGone'
 
 /**
  * A game: its own world on the canvas given, the level run in it (`session.ts`), the HUD over it
@@ -540,10 +539,7 @@ export function createGame(options: GameOptions): RunningGame {
       gui.dispose()
       hud.dispose()
       if (canvas.ownerDocument.pointerLockElement === canvas) canvas.ownerDocument.exitPointerLock()
-      world.dispose()
-      worldClosed(world.scene)
-      // After the world: what its lights read is freed now, and what lands later as it lands.
-      disposeWorldLights(world)
+      disposeWorld(world)
     },
   }
 }

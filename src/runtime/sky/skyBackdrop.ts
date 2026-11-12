@@ -252,7 +252,7 @@ export function createSkyBackdrop(
    * them: after the backdrop's map is another, so the sky never reads a texture that was forgotten.
    */
   const dropGraded = () => {
-    surface?.texture?.dispose()
+    dropCanvasTexture()
     surface = null
     graded = null
     gradeStale = false

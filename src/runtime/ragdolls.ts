@@ -101,23 +101,15 @@ function engineFields<T>(
   objectOf: (actor: unknown) => Object3D | null,
 ): T | undefined {
   if (!options) return undefined
-  // An `object` left undefined or null is left out, as the engine reads one not given.
-  const fields = Object.entries(options).flatMap(([key, value]) =>
-    key === 'object' && (value === undefined || value === null)
-      ? []
-      : [
-          [
-            key,
-            key === 'object'
-              ? engineObject(value, objectOf)
-              : isVector3(value)
-                ? xyz(value)
-                : value,
-          ],
-        ],
-  )
+  const fields: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(options)) {
+    // An `object` left undefined or null is left out, as the engine reads one not given.
+    if (key === 'object') {
+      if (value !== undefined && value !== null) fields[key] = engineObject(value, objectOf)
+    } else fields[key] = isVector3(value) ? xyz(value) : value
+  }
   // `as`: the engine's own check of each option, as the comment above says.
-  return Object.fromEntries(fields) as T
+  return fields as T
 }
 
 type Held = {

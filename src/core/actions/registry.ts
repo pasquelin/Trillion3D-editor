@@ -9,6 +9,7 @@ import {
   isCancelled,
   type EditGesture,
 } from '@/core/gesture'
+import { GestureCancelled } from '@/core/historySteps'
 import { listeners } from '@/helpers/listeners'
 import type { WireTool } from '@/mcp/protocol'
 import { writeLog } from '@/stores/editor'
@@ -130,9 +131,8 @@ export async function runAction(
   const asked = source ?? running?.source ?? 'ui'
   const step = gesture === undefined ? defaultGesture(asked) : gesture
   // An agent's edit asked in the middle of a drag comes after it: its own step, the drag one.
-  const risk = ACTIONS.get(name)?.risk
-  if (!part && step === null && !PERSON.has(asked) && risk && risk !== 'read' && holdsAgents())
-    await heldGestureEnded()
+  const waits = !part && step === null && !PERSON.has(asked) && holdsAgents()
+  if (waits && (ACTIONS.get(name)?.risk ?? 'read') !== 'read') await heldGestureEnded()
   const result = await answer(name, input, asked, step)
   if (!result.ok && !part && PERSON.has(asked)) sayRefusal(name, result, step)
   return result
@@ -211,6 +211,8 @@ async function settle(
     // `null` is an answer (no price, nothing armed); only an action returning nothing is done.
     return { ok: true, data: data === undefined ? { done: true } : data }
   } catch (error) {
+    // The rest of a drag a ⌘Z took back, refused where it was written: done, as asked.
+    if (error instanceof GestureCancelled) return { ok: true, data: { done: true } }
     return refusalOf(error)
   } finally {
     inFlight.splice(inFlight.indexOf(asked), 1)

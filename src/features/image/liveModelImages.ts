@@ -26,8 +26,8 @@ type Shown = {
   index: number
   picture: ImageBitmap
   compiledFrom: () => Promise<readonly string[]>
-  /** The paths a load asked `compiledFrom` for already. */
-  asked: Set<string>
+  /** What `compiledFrom` answered for this stroke, asked once whatever loads meanwhile. */
+  found: Promise<readonly string[]> | null
 }
 
 /** Each picture shown, by the key its painter names it by. */
@@ -108,7 +108,7 @@ export async function showModelImage(
   manifests: readonly string[],
   index: number,
   picture: ImageBitmap,
-  compiledFrom: () => Promise<readonly string[]> = async () => manifests,
+  compiledFrom: () => Promise<readonly string[]>,
 ): Promise<void> {
   const before = shown.get(key)
   const now: Shown = {
@@ -116,7 +116,7 @@ export async function showModelImage(
     index,
     picture,
     compiledFrom,
-    asked: new Set(),
+    found: null,
   }
   shown.set(key, now)
   await eachModel(recordsOf(now.manifests, index), model => model.setImage(index, picture))
@@ -138,10 +138,10 @@ export async function endModelImage(key: string): Promise<void> {
  * stroke.
  */
 async function reachIfCompiled(key: string, at: Shown, path: string) {
-  if (at.asked.has(path)) return
-  at.asked.add(path)
-  // A list that cannot be read reaches nothing more; the next stroke asks again.
-  const found = await orElse(at.compiledFrom(), [])
+  // One read for every model loaded during the stroke; a list that cannot be read reaches
+  // nothing more, and the next stroke asks again.
+  at.found ??= orElse(at.compiledFrom(), [])
+  const found = await at.found
   // The picture as it stands now — a stroke may have replaced it meanwhile —; let go, nothing.
   const now = shown.get(key)
   if (!now) return

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { GestureCancelled } from '@/core/historySteps'
 import type { CommandScope } from '@shared/domain/command'
 import { heldEditGesture, inEditGesture } from '@/core/gesture'
 import { useFrontPath, type DocumentKind } from '@/features/shell/documents'
@@ -72,9 +73,16 @@ export function useFileDocument<T>({
 
   useDocumentKeys(front && loaded, path, SCOPES, keys)
 
-  // A form writes its document straight, as a step of the gesture its field holds.
+  // A form writes its document straight, as a step of the gesture its field holds; the rest of a
+  // drag a ⌘Z took back lands nowhere.
   const change = useCallback(
-    (value: T) => inEditGesture(heldEditGesture(), () => documents.change(path, value)),
+    (value: T) => {
+      try {
+        inEditGesture(heldEditGesture(), () => documents.change(path, value))
+      } catch (error) {
+        if (!(error instanceof GestureCancelled)) throw error
+      }
+    },
     [documents, path],
   )
   const changeSource = useCallback(

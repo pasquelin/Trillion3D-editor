@@ -20,6 +20,7 @@ import {
   type LevelPiece,
   revertLevelDocument,
   useLevelStore,
+  writeLevelDocument,
 } from '@/stores/level'
 
 /** Where a file opened as a level document stands. */
@@ -51,6 +52,11 @@ export type SceneDocument = {
   discard: (path: string) => void
   /** `write`, the file `path` written by its own document: no change from outside (`reread`). */
   writing: <T>(path: string, write: () => Promise<T>) => Promise<T>
+  /**
+   * `path`'s document put in its file by `write`, handed the level as the write begins, as its own
+   * write (`writing`): marked saved as written, on the same opening (`writeLevelDocument`).
+   */
+  save: <T>(path: string, write: (level: Level) => Promise<T>) => Promise<T>
   /**
    * `path` read again once its file was written from outside, unless it holds edits its file
    * lacks: those stay, as a scene's do. Read before anything is let go: the document is replaced
@@ -199,12 +205,18 @@ export function sceneDocument(kind: {
     kind.closed?.(keyOf(path))
   }
 
-  function close(path: string): void {
+  /** What is known of `path` forgotten — its reading under way, its failure, its saves counted, a
+   *  write told —: its document closed, or gone to another path. */
+  function forget(path: string): void {
     readings.release(path)
-    drop(path)
     noteFailed(path, false)
     saved.delete(path)
     told.delete(path)
+  }
+
+  function close(path: string): void {
+    drop(path)
+    forget(path)
   }
 
   /**
@@ -255,6 +267,15 @@ export function sceneDocument(kind: {
   /** The saves of each path ended when its last write from outside was told. */
   const told = new Map<string, number>()
 
+  /** `write`, counted once it ended before it lets go of the path: a reread then sees the save
+   *  ended, or under way. */
+  const writing = <T>(path: string, write: () => Promise<T>): Promise<T> =>
+    writes.during(path, async () => {
+      const done = await write()
+      saved.set(path, savesOf(path) + 1)
+      return done
+    })
+
   return {
     kind: kind.kind,
     keyOf,
@@ -262,13 +283,8 @@ export function sceneDocument(kind: {
     ask,
     isDirty,
     discard: path => revertLevelDocument(keyOf(path)),
-    // Counted before it lets go of the path: a reread then sees the save ended, or under way.
-    writing: (path, write) =>
-      writes.during(path, async () => {
-        const done = await write()
-        saved.set(path, savesOf(path) + 1)
-        return done
-      }),
+    writing,
+    save: (path, write) => writing(path, () => writeLevelDocument(keyOf(path), write)),
     reread(path: string): Promise<void> {
       // Its own write, told now: read later, it would come back as a change from outside.
       if (writes.has(path)) return Promise.resolve()
@@ -286,13 +302,10 @@ export function sceneDocument(kind: {
       )
     },
     move(from: string, to: string): void {
-      // A reading of `from` under way stands nowhere: the tab now asks for `to`.
-      readings.release(from)
       moveLevelDocument(keyOf(from), to)
       kind.moved?.(keyOf(from), keyOf(to))
-      noteFailed(from, false)
-      saved.delete(from)
-      told.delete(from)
+      // A reading of `from` under way stands nowhere: the tab now asks for `to`.
+      forget(from)
     },
     close,
   }

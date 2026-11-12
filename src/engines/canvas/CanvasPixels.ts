@@ -491,7 +491,8 @@ export abstract class CanvasPixels extends CanvasBrush {
     return file
   }
 
-  /** The PNG `flatten` made last, and what it was made of (`flattenKey`). */
+  /** The pictures `flatten` made last — the PNG and the last lossy one — and what each was made of
+   *  (`flattenKey`). */
   private readonly flattened = new Map<
     'png' | 'lossy',
     { key: string; data: Uint8Array<ArrayBuffer> }

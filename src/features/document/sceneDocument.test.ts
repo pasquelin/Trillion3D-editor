@@ -30,10 +30,6 @@ const B = pawnDocumentKey('B')
 /** A reading's own owner, as `read` was handed it: the document's key and a number. */
 const OWNED = new RegExp(`^${A}#\\d+$`)
 
-/**
- * A kind of file whose reading is counted, keyed as pawns are: `broken` paths cannot be read, and
- * each reading is named after the owner it was read for.
- */
 /** The next reading of `read` held until the test lands it or fails it. */
 function heldRead(read: ReturnType<typeof counted>['read']) {
   let land = (_level: Level) => {}
@@ -48,6 +44,10 @@ function heldRead(read: ReturnType<typeof counted>['read']) {
   return { land: (level: Level) => land(level), fail: (error: Error) => fail(error) }
 }
 
+/**
+ * A kind of file whose reading is counted, keyed as pawns are: `broken` paths cannot be read, and
+ * each reading is named after the owner it was read for.
+ */
 function counted() {
   const broken = new Set<string>()
   const read = vi.fn((path: string, owner: string): Promise<Level> => {

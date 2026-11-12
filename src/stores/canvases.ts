@@ -10,13 +10,6 @@ import {
   type Command,
   type History,
 } from '@/core/history'
-import {
-  currentEditGesture,
-  mergesInto,
-  steppedIn,
-  writingCancelled,
-  type EditGesture,
-} from '@/core/gesture'
 import { createKeyedHistory, reached } from '@/core/historySteps'
 import type { LayerPixels } from '@/engines/canvas/CanvasEngine'
 import type { CanvasState } from '@/engines/canvas/canvasState'
@@ -113,7 +106,7 @@ export function holdCanvas(
   }: { unsaved?: boolean; flatName?: string | null; model?: ModelRead | null } = {},
 ): void {
   readings += 1
-  fieldGestures.delete(path)
+  keyedSteps.forget(path)
   put(path, {
     state,
     history: emptyHistory(),
@@ -145,13 +138,6 @@ export function canvasPathOf(generation: number): string | null {
   const held = Object.entries(get().entries).find(([, entry]) => entry.generation === generation)
   return held?.[0] ?? null
 }
-
-/**
- * The gesture (`core/gesture.ts`) each picture's last entry was pushed in — a slider of a panel, a
- * layer or a guide dragged, a caption typed: its steps are one ⌘Z, and an entry pushed in between,
- * or a ⌘Z, starts a new one rather than being swallowed by it.
- */
-const fieldGestures = new Map<string, EditGesture | null>()
 
 /**
  * What a move along a picture's history did: moved, nothing to move, or stopped short by a step
@@ -232,10 +218,8 @@ export function runCanvasCommand(path: string, command: Command<CanvasState>): b
   return moving(path, () => {
     const entry = get().entries[path]
     if (!entry) return false
-    // The rest of a drag a ⌘Z took back lands nowhere: done, not refused.
-    if (writingCancelled()) return true
-    const gesture = currentEditGesture()
-    const merging = gesture !== null && mergesInto(fieldGestures.get(path) ?? null)
+    // ADS's rule, the rest of a drag a ⌘Z took back refused (`GestureCancelled`).
+    const merging = keyedSteps.merges(path)
     const [state, history] = merging
       ? runCoalescing(entry.state, entry.history, command)
       : run(entry.state, entry.history, command)
@@ -244,7 +228,7 @@ export function runCanvasCommand(path: string, command: Command<CanvasState>): b
       return false
     }
     put(path, { ...entry, state, history })
-    fieldGestures.set(path, steppedIn(gesture))
+    keyedSteps.pushed(path)
     return true
   })
 }
@@ -297,7 +281,7 @@ export function discardLastCanvasStep(path: string, stepId: string): boolean {
     if (!entry || entry.history.past.at(-1)?.id !== stepId) return false
     const [state, history] = discardLast(entry.state, entry.history)
     // The entry a gesture would merge into is gone: what comes next is a step of its own.
-    fieldGestures.delete(path)
+    keyedSteps.forget(path)
     put(path, { ...entry, state, history })
     return true
   })
@@ -334,7 +318,7 @@ export function markCanvasSaved(
 
 /** Let go: the file is read again the next time it is opened. */
 export function forgetCanvas(path: string): void {
-  fieldGestures.delete(path)
+  keyedSteps.forget(path)
   useCanvases.setState(state => ({ entries: withoutKey(state.entries, path) }))
 }
 
@@ -350,7 +334,7 @@ export function moveCanvas(
 ): void {
   const held = get().entries[from]
   if (!held) return
-  fieldGestures.delete(from)
+  keyedSteps.forget(from)
   const entry = model ? { ...held, model: model(held.model) } : held
   // One write: an entry missing for an instant is a picture let go, and its engine with it.
   useCanvases.setState(state => ({ entries: { ...withoutKey(state.entries, from), [to]: entry } }))
@@ -360,12 +344,9 @@ export function moveCanvas(
 const keyedSteps = createKeyedHistory<string, CanvasState>(
   path => {
     const entry = get().entries[path]
-    if (!entry) return null
-    fieldGestures.delete(path)
-    return { state: entry.state, history: entry.history }
+    return entry ? { state: entry.state, history: entry.history } : null
   },
   (path, state, history) => patchEntry(path, entry => ({ ...entry, state, history })),
-  path => fieldGestures.get(path) ?? null,
 )
 
 /**

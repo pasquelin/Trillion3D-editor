@@ -17,9 +17,9 @@ import type { GameMode } from '@/model/gameMode'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
 import { hungTransform } from '@/model/pawnParts'
 import { actorIdOf, applyTransform, buildActor, loadModel, type AssetSource } from '@/runtime/build'
-import { disposeWorldLights, releaseObject } from '@/runtime/lightFiles'
+import { releaseObject } from '@/runtime/lightFiles'
 import { createLevelSync } from '@/runtime/levelSync'
-import { worldClosed } from '@/runtime/modelLoadHook'
+import { disposeWorld } from '@/runtime/worldGone'
 import { createPost } from '@/runtime/post'
 import type { PaintedSkies } from '@/runtime/sky/hungPanorama'
 import { createLevelSky } from '@/runtime/sky/levelSky'
@@ -1503,11 +1503,7 @@ export function createViewport(
       // A look landing later draws nothing more.
       synced = null
       levelSky.dispose()
-      world.dispose()
-      worldClosed(world.scene)
-      // After the world: its device gave back what the GPU holds; what the lights read, in the
-      // scene or on its way, is freed now, and what lands later as it lands.
-      disposeWorldLights(world)
+      disposeWorld(world)
     },
   }
 }
