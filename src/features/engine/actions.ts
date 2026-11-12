@@ -1,6 +1,5 @@
 import { z } from 'zod'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { currentEditGesture, inEditGesture } from '@/core/gesture'
+import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
 import {
   checkValue,
   EngineObjectClass,
@@ -432,7 +431,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       if (chosen.length === 0 || (values === undefined) === (patch === undefined))
         throw new Error('Give id or ids, with values (set) or patch (edit)')
       // A Details scrub stays one step of its gesture across the schema's read.
-      const gesture = currentEditGesture()
+      const within = editContext()
       const schema = await loadEngineSchema()
       // The values are tried by the engine, loaded before the level is read: nothing waits
       // between reading what each actor holds and writing the edit into it.
@@ -475,7 +474,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
         if (refused.length) throw new Error(`${actor.name}: ${refused.join('; ')}`)
         if (target === 'vehicle') checkVehicle(schema, actor, written)
       }
-      inEditGesture(gesture, () =>
+      within(() =>
         editLevel(`engineFields:${chosen.join(',')}:${target}`, current =>
           patchActors(
             current,

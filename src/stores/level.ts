@@ -7,7 +7,13 @@ import {
   type Command,
   type History,
 } from '@/core/history'
-import { currentEditGesture, inEditGesture, mergesInto, newEditGesture } from '@/core/gesture'
+import {
+  currentEditGesture,
+  inEditGesture,
+  mergesInto,
+  newEditGesture,
+  writingCancelled,
+} from '@/core/gesture'
 import { createKeyedHistory } from '@/core/historySteps'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { i18n } from '@/i18n/i18n'
@@ -399,6 +405,8 @@ export function takeLevelEdits(next: LevelEditTaker | null): void {
 export function editLevel(id: string, change: (level: Level) => Level): Level {
   const { level, history, selection } = get()
   if (!level) throw new Error('No scene is open')
+  // The rest of a drag a ⌘Z took back lands nowhere.
+  if (writingCancelled()) return level
   const changed = change(level)
   const after = taker && changed !== level ? taker(id, level, changed) : changed
   // All of it taken: the level has nothing to undo.

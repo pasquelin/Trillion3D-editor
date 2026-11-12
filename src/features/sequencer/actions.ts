@@ -2,8 +2,7 @@ import { z } from 'zod'
 import { UNNAMED } from '@/features/library/templateWords'
 import { orElse } from '@shared/promises'
 import { frameDuration, secondsToUs, snapToFrame, usToSeconds, type Us } from '@shared/domain/time'
-import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { currentEditGesture, inEditGesture } from '@/core/gesture'
+import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
 import { currentViewport } from '@/engine/viewportRegistry'
 import { fileFamily } from '@/features/document/fileDocumentFamily'
 import { newId } from '@/helpers/ids'
@@ -869,7 +868,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, keys, by }) => {
-      const gesture = currentEditGesture()
+      const within = editContext()
       const at = await family.target(path)
       let moved: KeyAt[] = []
       const move = (sequence: Sequence) => {
@@ -878,7 +877,7 @@ const EDIT_ACTIONS: ActionDef[] = [
         moved = refs.map(ref => ({ ...ref, time: Math.max(0, ref.time + delta) }))
         return moveKeys(sequence, refs, delta)
       }
-      await inEditGesture(gesture, () => edit(at, move))
+      await within(() => edit(at, move))
       patchSequencerView(at, { selected: moved.map(ref => keyRef(ref.trackId, ref.time)) })
       return summary(at)
     },
@@ -906,10 +905,10 @@ const EDIT_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, keys, ...change }) => {
-      const gesture = currentEditGesture()
+      const within = editContext()
       const at = await family.target(path)
       const edited = (sequence: Sequence) => editKeys(sequence, keysOf(at, sequence, keys), change)
-      await inEditGesture(gesture, () => edit(at, edited))
+      await within(() => edit(at, edited))
       return summary(at)
     },
   }),
