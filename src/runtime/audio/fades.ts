@@ -31,10 +31,27 @@ export function fadeAt(curve: FadeCurve, from: number, to: number, share: number
   }
 }
 
-/** The fade as samples for `setValueCurveAtTime`, first and last exactly `from` and `to`. */
-export function fadeSamples(curve: FadeCurve, from: number, to: number, count = 64): Float32Array {
-  const samples = new Float32Array(Math.max(2, count))
+/**
+ * The fade as samples for `setValueCurveAtTime`, first and last exactly where it stands at
+ * `startShare` (0 to 1, a fade picked up midway keeps its shape) and at `to`. `out`, a buffer of
+ * that length, is written in place and returned (a voice re-timing its fade keeps one).
+ */
+export function fadeSamples(
+  curve: FadeCurve,
+  from: number,
+  to: number,
+  startShare = 0,
+  count = 64,
+  out?: Float32Array,
+): Float32Array {
+  const length = Math.max(2, count)
+  const samples = out && out.length === length ? out : new Float32Array(length)
   for (let index = 0; index < samples.length; index++)
-    samples[index] = fadeAt(curve, from, to, index / (samples.length - 1))
+    samples[index] = fadeAt(
+      curve,
+      from,
+      to,
+      startShare + ((1 - startShare) * index) / (samples.length - 1),
+    )
   return samples
 }

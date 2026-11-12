@@ -23,6 +23,8 @@ import { NO_ASSETS } from '@/testing/assets-fixtures'
 const run = vi.hoisted(() => {
   const held: {
     steps: number
+    /** The seconds each step of the level was given. */
+    dts: number[]
     host: SessionHost | null
     /** The levels the game started, in order. */
     levels: Level[]
@@ -32,6 +34,7 @@ const run = vi.hoisted(() => {
     views: { eye: unknown; camera: unknown }[]
   } = {
     steps: 0,
+    dts: [],
     host: null,
     levels: [],
     stopped: 0,
@@ -83,7 +86,10 @@ vi.mock('./session', () => ({
       game: {},
       time: 0,
       sounds: () => [],
-      step: () => void (run.steps += 1),
+      step: (dt: number) => {
+        run.steps += 1
+        run.dts.push(dt)
+      },
       dispose: () => {
         view.controls.eyeHeight = eye
         run.stopped += 1
@@ -151,12 +157,34 @@ type FrameHook = (frame: { delta: number; realDelta: number }) => void
 
 function world() {
   let hook: FrameHook = () => {}
+  // The listener as the engine makes it: what a change of scene gives back.
+  const listener: {
+    node: object | null
+    volume: number
+    paused: boolean
+    timeScale: number
+    maxVoices: number
+    occlusionTraces: number
+    hrtf: boolean
+  } = {
+    node: null,
+    volume: 1,
+    paused: false,
+    timeScale: 1,
+    maxVoices: 32,
+    occlusionTraces: 8,
+    hrtf: false,
+  }
   return {
     camera: { fov: 50, near: 0.1, far: 2000, zoom: 1 },
     controls: { kind: 'none', eyeHeight: 1.6 },
-    clock: { paused: false },
+    scene: {},
+    clock: { paused: false, timeDilation: 1 },
+    listener,
     /** One frame of the world's loop, a sixtieth of a second long. */
     frame: () => hook({ delta: 1 / 60, realDelta: 1 / 60 }),
+    /** One frame of `real` seconds, of which the world lived `lived`. */
+    pacedFrame: (real: number, lived: number) => hook({ delta: lived, realDelta: real }),
     /** One frame of a world whose clock stands: none of its seconds, the page's still going. */
     stoodFrame: () => hook({ delta: 0, realDelta: 1 / 60 }),
     beforeFrame(next: FrameHook) {
@@ -200,7 +228,7 @@ async function started(
   await vi.waitFor(() => expect(run.host).not.toBeNull())
   shown.frame()
   await game.ready
-  return { game, frame: shown.frame, clock: shown.clock }
+  return { game, frame: shown.frame, pacedFrame: shown.pacedFrame, clock: shown.clock }
 }
 
 let context: FakeContext
@@ -211,6 +239,7 @@ beforeEach(() => {
   // The fake above is what `pageContext` made, the page's one context.
   context = made as unknown as FakeContext
   run.steps = 0
+  run.dts = []
   run.host = null
   run.levels = []
   run.stopped = 0
@@ -293,6 +322,20 @@ describe('a paused game', () => {
   })
 })
 
+describe('a game’s slow motion', () => {
+  it('gives the level a real frame, capped, times the dilation: a pace of 20 holds', async () => {
+    const { game, pacedFrame, clock } = await started(() => {})
+    clock.timeDilation = 20
+    run.dts = []
+    // A sixtieth of a second at 20 times, then a frame of a background tab (1 s) at 20 times.
+    pacedFrame(1 / 60, 20 / 60)
+    pacedFrame(1, 20)
+    expect(run.dts[0]).toBeCloseTo(20 / 60)
+    expect(run.dts[1]).toBeCloseTo(2)
+    game.dispose()
+  })
+})
+
 describe('a game of several scenes', () => {
   const MAIN = 'Scenes/Main.scene.json'
   const HOUSE = 'Scenes/Maison.scene.json'
@@ -324,7 +367,7 @@ describe('a game of several scenes', () => {
       await vi.waitFor(() => expect(run.levels.length).toBeGreaterThan(0))
       await new Promise(resolve => setTimeout(resolve, 0))
     }
-    return { game, said, frame, stoodFrame: shown.stoodFrame }
+    return { game, said, frame, stoodFrame: shown.stoodFrame, shown }
   }
 
   it('goes to another scene by name, between two frames, at the start asked', async () => {
@@ -335,6 +378,86 @@ describe('a game of several scenes', () => {
     expect(run.stopped).toBe(1)
     expect(run.levels.map(level => level.name)).toEqual(['Main', 'Maison'])
     expect(run.levels[1]?.settings.player.start).toBe('Porte')
+  })
+
+  it('leaves no slow motion nor listener setting behind a change of scene', async () => {
+    const { frame, shown } = await playing(scenes())
+    // What a script may write on the world: the clock's pace and every field of the listener.
+    shown.clock.timeDilation = 0.25
+    Object.assign(shown.listener, {
+      node: {},
+      volume: 0.3,
+      paused: true,
+      timeScale: 0.5,
+      maxVoices: 4,
+      occlusionTraces: 1,
+      hrtf: true,
+    })
+    run.host?.loadScene('Maison')
+    await frame()
+    expect(shown.clock.timeDilation).toBe(1)
+    expect(shown.listener).toEqual({
+      node: null,
+      volume: 1,
+      paused: false,
+      timeScale: 1,
+      maxVoices: 32,
+      occlusionTraces: 8,
+      hrtf: false,
+    })
+  })
+
+  it('gives a scene that could not start its pace back when the old one is entered', async () => {
+    const { frame, shown } = await playing({
+      levelPath: 'Scenes/Main.scene.json',
+      scenes: {
+        list: async () => ['Scenes/Main.scene.json', 'Scenes/Broken.scene.json'],
+        read: async path => emptyLevel(path.includes('Broken') ? 'Broken' : 'Main'),
+      },
+    })
+    shown.clock.timeDilation = 0.25
+    shown.listener.volume = 0.3
+    run.host?.loadScene('Broken')
+    await frame()
+    expect(run.levels.map(level => level.name)).toEqual(['Main', 'Main'])
+    expect(shown.clock.timeDilation).toBe(0.25)
+    expect(shown.listener.volume).toBe(0.3)
+  })
+
+  it('goes back to the scene it left though the pace cannot be written', async () => {
+    const { frame, shown } = await playing({
+      levelPath: 'Scenes/Main.scene.json',
+      scenes: {
+        list: async () => ['Scenes/Main.scene.json', 'Scenes/Broken.scene.json'],
+        read: async path => emptyLevel(path.includes('Broken') ? 'Broken' : 'Main'),
+      },
+    })
+    const node = { parent: shown.scene }
+    shown.listener.node = node
+    Object.defineProperty(shown.clock, 'timeDilation', {
+      get: () => 0.5,
+      set: () => {
+        throw new TypeError('refused')
+      },
+    })
+    run.host?.loadScene('Broken')
+    await frame()
+    expect(run.levels.map(level => level.name)).toEqual(['Main', 'Main'])
+    expect(shown.listener.node).toBe(node)
+  })
+
+  it('does not bring back a listener node that left the scene with a failed change', async () => {
+    const { frame, shown } = await playing({
+      levelPath: 'Scenes/Main.scene.json',
+      scenes: {
+        list: async () => ['Scenes/Main.scene.json', 'Scenes/Broken.scene.json'],
+        read: async path => emptyLevel(path.includes('Broken') ? 'Broken' : 'Main'),
+      },
+    })
+    shown.listener.node = { parent: null }
+    run.host?.loadScene('Broken')
+    await frame()
+    expect(shown.listener.node).toBeNull()
   })
 
   it('says a name it does not know, and leaves the scene playing', async () => {

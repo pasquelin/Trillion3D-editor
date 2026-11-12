@@ -297,12 +297,56 @@ l'éditeur compris ; l'historique est dans git.
 - **À ajouter au moteur** : un monde d'aperçu qui n'alloue que ce qu'il dessine.
 - **Statut** : en partie fait.
 
+## Le son : ce que l'éditeur ne peut pas confier au moteur
+
+- **Constat** : l'éditeur joue ses sons sur son propre contexte audio, avec son propre graphe
+  (`src/runtime/audio/`) ; l'écouteur (`world.listener`), l'occlusion (`listener.trace`) et le
+  rythme (`world.clock.timeDilation`) du moteur ne lui servent qu'en lecture.
+- **En attendant** : le nœud et le rythme de l'écouteur, son volume, sa pause et son budget de
+  traces sont lus à chaque image (`hearingFor`) ; l'occlusion, en jeu comme dans la vue, est un
+  rayon de `world.raycast` sur ce qui est dessiné, qui passe par l'acteur du son et celui de
+  l'écouteur (`skip`) ; les lignes sont écartées (`lineThreshold` 0) et un maillage instancié
+  (herbe, feuillage) est passé par, avec un tir de plus chacun (trois au plus), pour atteindre le
+  mur derrière lui, mais un point dessiné couvre encore : la requête n'a pas de seuil pour eux. Elle
+  ne suit donc pas le canal de visibilité de la physique, que seul `listener.trace` lit, sans liste
+  à ignorer : un mur sans corps couvre le son, une vitre à corps transparent aussi. La pause du jeu
+  suspend le contexte audio de la page, comme avant : un son `ui: true` s'y tait aussi, car les sons
+  des séquences (`sequenceAudio.ts`) et leur tête n'ont pas d'autre moyen de s'arrêter ; les retenir
+  par l'écoute (rythme 0) attend que ces sons la suivent aussi.
+- **À ajouter au moteur** :
+  1. `listener.trace(from, to, { ignore })` avec une liste de nœuds (le son, l'écouteur, les
+     marqueurs de l'éditeur) : l'occlusion suivrait le canal de visibilité de la physique, en un
+     seul rayon ;
+  2. le contexte audio de la page public (`pageAudioContext`), pour que le jeu joue sur le
+     `WorldAudio` du moteur au lieu d'un graphe à lui ;
+  3. le volume, la pause, `maxVoices` et `hrtf` de l'écouteur atteignent les sons de l'éditeur : il
+     lit le volume et la pause, jamais `maxVoices` ni `hrtf`, qui ne règlent que les sons du moteur.
+- **Statut** : en partie fait.
+
+## La physique sous un ralenti accéléré
+
+- **Constat** : la physique du moteur avance par pas fixes (`PHYSICS_STEP`, 1/60 s) et une image
+  en doit au plus `MAX_CATCH_UP_STEPS` (4) : le temps au-delà est abandonné. À un rythme
+  (`world.clock.timeDilation`) supérieur à environ 4 à 60 images par seconde, la physique avance
+  donc moins vite que l'horloge du monde, alors que les scripts, les animations et les particules
+  suivent le `dt` dilaté. Le personnage et la caméra du moteur prennent, eux, les secondes
+  dilatées d'une image sans les découper.
+- **En attendant** : l'éditeur rend à chaque image le `dt` dilaté, plafonné comme une image
+  réelle de 0,1 s l'aurait été (`game.ts`), et n'appelle le joueur (personnage, avion) qu'une fois
+  par image : découper l'appel ferait appliquer ses forces autant de fois sans que la physique
+  avance entre elles.
+- **À ajouter au moteur** : un pas de physique qui suit l'horloge du monde à tout rythme (des pas
+  plus longs, ou un plafond de rattrapage lié à `timeDilation`), et un personnage et des contrôleurs
+  qui découpent un `dt` long.
+- **Statut** : ouvert.
+
 ## Particules
 
 - **Constat** : chaque pool coûte environ 0,08 ms passé une douzaine, quel que soit son nombre de
   particules ; un maillage de particule ne se prend pas directement d'un modèle chargé.
-- **En attendant** : `src/runtime/particles/` fait un pool par émetteur ; les maillages de
-  particule (cube, éclat, gemme, feuille) sont faits par l'éditeur.
+- **En attendant** : `src/runtime/particles/` fait un pool par émetteur ; à un rythme élevé, les
+  rafales d'un émetteur qui bouge, pour une même image, partent toutes de sa place d'alors ; les
+  maillages de particule (cube, éclat, gemme, feuille) sont faits par l'éditeur.
 - **À ajouter au moteur** : plusieurs émetteurs dans un pool, ou un pool qui coûte moins à vide ;
   un maillage de particule pris directement d'un `LoadedModel`.
 - **Statut** : en partie fait.
@@ -315,8 +359,7 @@ l'éditeur compris ; l'historique est dans git.
   rafales ; un flash s'accompagne d'une lumière posée par une séquence (`explosionBeat`).
 - **À ajouter au moteur** : des émetteurs enfants (une traînée par fusée, une explosion en fin de
   vol), des particules éclairées, une lumière émise par un effet ; côté matières, un nœud de
-  dérivée (ddx, ddy), l'identifiant de cellule du bruit Voronoi, un flou de post-traitement ; un
-  ralenti du monde.
+  dérivée (ddx, ddy), l'identifiant de cellule du bruit Voronoi, un flou de post-traitement.
 - **Statut** : en partie fait.
 
 ## Vignettes du Navigateur de contenu : un rendu hors écran

@@ -261,6 +261,7 @@
       "pause": "Pausar o jogo",
       "resume": "Retomar o jogo",
       "step": "Avançar o jogo um passo",
+      "timeDilation": "Set the game's pace",
       "clearSave": "Apagar o salvamento do jogo"
     },
     "inputMap": {

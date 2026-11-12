@@ -11,7 +11,7 @@ import type { ActorOf } from '@/model/level'
 import { AUDIO_EXTENSIONS, isSoundPath } from '@/model/project'
 import { Attenuation, attenuationOf, MixGroup, SoundGroup } from '@/model/sound'
 import type { ScriptLog } from '../scripting'
-import type { Pose } from './attenuation'
+import { blankPose, IDENTITY, type Pose } from './attenuation'
 import { isFadeCurve, type FadeCurve } from './fades'
 import type { Mixer } from './mixer'
 import type { SoundInstance, SoundWorld } from './soundWorld'
@@ -25,12 +25,45 @@ export function soundPathOf(sound: string): string {
   return name.includes('/') ? name : `${SOUNDS_FOLDER}/${name}`
 }
 
-/** Where an engine object stands and how it is turned, in the world. */
-export function poseOf(object: Object3D): Pose {
+/** The scratch vectors the engine writes a world position and turn into, made by its first
+ *  answers and kept: reading a pose again allocates nothing. One holder per reader. */
+export type PoseScratch = {
+  at?: ReturnType<Object3D['getWorldPosition']>
+  turn?: ReturnType<Object3D['getWorldQuaternion']>
+}
+
+/** Writes where an engine object stands and how it is turned, in the world, into `pose`. */
+export function poseInto(object: Object3D, pose: Pose, scratch: PoseScratch = {}): Pose {
   object.updateWorldMatrix(true, false)
-  const p = object.getWorldPosition()
-  const q = object.getWorldQuaternion()
-  return { position: [p.x, p.y, p.z], quaternion: { x: q.x, y: q.y, z: q.z, w: q.w } }
+  const at = object.getWorldPosition(scratch.at)
+  const turn = object.getWorldQuaternion(scratch.turn)
+  scratch.at = at
+  scratch.turn = turn
+  pose.position[0] = at.x
+  pose.position[1] = at.y
+  pose.position[2] = at.z
+  pose.quaternion.x = turn.x
+  pose.quaternion.y = turn.y
+  pose.quaternion.z = turn.z
+  pose.quaternion.w = turn.w
+  return pose
+}
+
+/**
+ * Where an engine object stands, read again at each call into one pose of its own: a sound that
+ * follows a node allocates nothing per frame. A node a script destroyed refuses to be read: the
+ * sound keeps the last place it was heard at, and the frame goes on.
+ */
+export function followPose(object: Object3D): () => Pose {
+  const pose = blankPose()
+  const scratch: PoseScratch = {}
+  return () => {
+    try {
+      return poseInto(object, pose, scratch)
+    } catch {
+      return pose
+    }
+  }
 }
 
 const finite = (value: unknown, fallback: number) =>
@@ -96,7 +129,11 @@ export function createGameSounds(deps: {
         instance.fadeOut(finite(seconds, 0), finite(level, 0), curveOf(curve)),
       adjustVolume: (seconds, level, curve) =>
         instance.adjustVolume(finite(seconds, 0), finite(level, 1), curveOf(curve)),
-      getPosition: () => place.pose()?.position ?? null,
+      getPosition: () => {
+        // Copied: the pose is one the sound rewrites each frame.
+        const at = place.pose()?.position
+        return at ? [...at] : null
+      },
       setPosition(x, y, z) {
         if (!place.move)
           return deps.log('warning', `${instance.name}.setPosition: it has no place of its own`)
@@ -152,7 +189,7 @@ export function createGameSounds(deps: {
       return handle(
         instance,
         {
-          pose: () => poseOf(found.object),
+          pose: followPose(found.object),
           move: ([x, y, z]) => found.object.position.set(x, y, z),
         },
         true,
@@ -171,26 +208,25 @@ export function createGameSounds(deps: {
           'warning',
           `playSound('${sound}'): no actor ${String(typeof options.attachTo === 'string' ? options.attachTo : options.attachTo.name)} to follow`,
         )
-      let point: Vec3 | null = Array.isArray(options.position)
-        ? [
-            finite(options.position[0], 0),
-            finite(options.position[1], 0),
-            finite(options.position[2], 0),
-          ]
+      const { position } = options
+      // A point sound's one pose, moved in place by `setPosition`.
+      const there: Pose | null = Array.isArray(position)
+        ? {
+            position: [finite(position[0], 0), finite(position[1], 0), finite(position[2], 0)],
+            quaternion: IDENTITY,
+          }
         : null
-      const placed = attached !== null || point !== null
-      const pose = (): Pose | null =>
-        attached
-          ? poseOf(attached)
-          : point
-            ? { position: point, quaternion: { x: 0, y: 0, z: 0, w: 1 } }
-            : null
+      const placed = attached !== null || there !== null
+      const followed = attached ? followPose(attached) : null
+      const pose = (): Pose | null => (followed ? followed() : there)
       const instance = deps.world.play({
         sound: path,
         group: groupOf(options.group, `playSound('${sound}')`),
         loop: options.loop === true,
         volume: finite(options.volume, 1),
         pitch: finite(options.pitch, 1),
+        ui: options.ui === true,
+        ...(attached && { owner: attached }),
         startTime: finite(options.startTime, 0),
         fadeIn: finite(options.fadeIn, 0),
         // A 2D sound when it is given no place: heard the same everywhere.
@@ -200,7 +236,7 @@ export function createGameSounds(deps: {
       instance.play()
       return handle(instance, {
         pose,
-        move: point ? at => (point = at) : undefined,
+        move: there ? at => (there.position = at) : undefined,
       })
     },
     dispose() {

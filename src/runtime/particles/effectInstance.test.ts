@@ -71,7 +71,11 @@ const plain = () => emptyParticleSystem([newEmitter('e', 'E')])
 function playing(system: ParticleSystem) {
   const sink = fakeSink()
   const place = fakeAnchor()
-  const instance = createEffectInstance({ sink: sink.sink, anchor: place.anchor, warn: () => {} })
+  const instance = createEffectInstance({
+    sink: sink.sink,
+    anchor: place.anchor,
+    warn: () => {},
+  })
   instance.setSystem(system)
   instance.activate()
   instance.step(1 / 60)
@@ -111,6 +115,76 @@ describe('a particle effect instance', () => {
     expect(pool?.bursts).toEqual([30])
     for (let i = 0; i < 120; i++) instance.step(1 / 60)
     expect(pool?.bursts).toEqual([30, 30])
+  })
+
+  it('ages by the whole of a long step in a game, a fast pace', () => {
+    const { instance } = playing(plain())
+    const before = instance.time
+    instance.step(0.33)
+    expect(instance.time - before).toBeCloseTo(0.33)
+  })
+
+  it('fires a burst a long step passes, once', () => {
+    const system = addModule(plain(), 'e', { ...newModule('spawnBurst'), time: 0.2, count: 7 })
+    const { live, instance } = playing(system)
+    instance.step(0.33)
+    expect(live()[0]?.bursts).toEqual([7])
+  })
+
+  it('puts the bursts of one long step at the emitter’s place now, with one update', () => {
+    const { live, place, instance } = playing(plain())
+    place.state.at = [5, 0, 0]
+    const before = live()[0]?.updates.length ?? 0
+    instance.step(0.33)
+    const updates = (live()[0]?.updates ?? []).slice(before)
+    expect(updates.filter(patch => patch.origin !== undefined)).toHaveLength(1)
+  })
+
+  it('fires the bursts of two laps, not of every lap a long step crosses', () => {
+    const base = addModule(plain(), 'e', { ...newModule('spawnBurst'), time: 0.1, count: 3 })
+    const { live, instance } = playing(base)
+    const pool = live()[0]
+    const before = pool?.bursts.length ?? 0
+    instance.step(1.9)
+    // A 2 s loop with a burst at 0.1 s: a step of 1.9 crosses it once, not many times.
+    expect((pool?.bursts.length ?? 0) - before).toBeLessThanOrEqual(2)
+  })
+
+  it('fires as many bursts in one long step as in small ones, no whole lap between', () => {
+    const base = plain()
+    const timed = patchModule(base, 'e', index(base, 'emitterState'), {
+      loopDuration: 0.2,
+      loopDelay: 0.5,
+    })
+    const system = addModule(timed, 'e', { ...newModule('spawnBurst'), time: 0.1, count: 3 })
+    const long = playing(system)
+    const small = playing(system)
+    long.instance.step(1)
+    for (let i = 0; i < 60; i++) small.instance.step(1 / 60)
+    expect(long.live()[0]?.bursts).toEqual(small.live()[0]?.bursts)
+  })
+
+  it('fires the last lap of a counted loop before it ends, however long the step', () => {
+    const base = plain()
+    const timed = patchModule(base, 'e', index(base, 'emitterState'), {
+      loop: 'multiple',
+      loopCount: 3,
+      loopDuration: 0.1,
+    })
+    const system = addModule(timed, 'e', { ...newModule('spawnBurst'), time: 0.05, count: 3 })
+    const { live, instance } = playing(system)
+    instance.step(1)
+    // The first lap and the last owed one fire; the lap between is skipped.
+    expect(live()[0]?.bursts).toEqual([3, 3])
+    expect(instance.running).toBe(false)
+  })
+
+  it('takes no step of no number for a step, and does not hang on an infinite one', () => {
+    const { instance } = playing(plain())
+    const before = instance.time
+    instance.step(Infinity)
+    instance.step(NaN)
+    expect(instance.time).toBe(before)
   })
 
   it('fires a burst at the loop start on the first step', () => {

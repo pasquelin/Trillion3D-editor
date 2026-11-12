@@ -1,3 +1,5 @@
+import type { Hearing } from './soundWorld'
+
 /**
  * Web Audio as the sound world drives it, without a browser: every node remembers what it is
  * connected to, every parameter jumps at once to where it is asked to go, every source records
@@ -6,11 +8,13 @@
 
 export type FakeParam = {
   value: number
-  setValueAtTime(value: number): FakeParam
-  linearRampToValueAtTime(value: number): FakeParam
+  setValueAtTime(value: number, time?: number): FakeParam
+  linearRampToValueAtTime(value: number, time?: number): FakeParam
   setTargetAtTime(value: number): FakeParam
-  setValueCurveAtTime(curve: Float32Array): FakeParam
-  cancelScheduledValues(): FakeParam
+  setValueCurveAtTime(curve: Float32Array, time?: number, duration?: number): FakeParam
+  cancelScheduledValues(time?: number): FakeParam
+  /** A strict parameter's value as the speakers get it now, ramps included. */
+  rendered?(): number
 }
 
 export type FakeNode = {
@@ -30,6 +34,86 @@ function param(value = 1): FakeParam {
     setValueCurveAtTime: curve => ((self.value = curve[curve.length - 1] ?? self.value), self),
     cancelScheduledValues: () => self,
   }
+  return self
+}
+
+/** A curve handed to a strict parameter: its samples, where it starts and how long it runs. */
+type CurveCall = { values: Float32Array; at: number; duration: number }
+const curveLog = new WeakMap<object, CurveCall[]>()
+
+/** The curves a strict parameter was handed, in order; none for any other. */
+export const curvesOf = (param: unknown): CurveCall[] =>
+  param && typeof param === 'object' ? (curveLog.get(param) ?? []) : []
+
+/**
+ * A parameter that keeps its scheduled events, as a browser does: one set or ramped is a pending
+ * event, and takes effect only once the audio clock has gone past its time — one asked at this
+ * very time is not yet rendered, and a `cancelScheduledValues` of that time takes it off with the
+ * rest. A ramp runs from where the last event left the value. `rendered()` reads what the speakers
+ * get now; `value` is the pessimistic reading, the last event's value with no ramp in it, which
+ * not every browser improves on: code that reads `value` mid-ramp is wrong here. What eases toward
+ * a target (`setTargetAtTime`) jumps there, as in the plain fake.
+ */
+function strictParam(value: number, clock: () => number): FakeParam & { rendered(): number } {
+  type Event = { kind: 'set' | 'ramp'; value: number; time: number }
+  let settled = value
+  let since = 0
+  const events: Event[] = []
+  const calls: CurveCall[] = []
+  const settle = () => {
+    const now = clock()
+    for (let next = events[0]; next && next.time < now; next = events[0]) {
+      events.shift()
+      settled = next.value
+      since = next.time
+    }
+  }
+  const rendered = () => {
+    settle()
+    const ramp = events[0]
+    const now = clock()
+    if (ramp?.kind === 'ramp' && now > since)
+      return settled + ((ramp.value - settled) * (now - since)) / (ramp.time - since)
+    return settled
+  }
+  const self: FakeParam & { rendered(): number } = {
+    get value() {
+      settle()
+      return settled
+    },
+    set value(next: number) {
+      settled = next
+      since = clock()
+      events.length = 0
+    },
+    rendered,
+    setValueAtTime(next: number, time = clock()) {
+      events.push({ kind: 'set', value: next, time })
+      return self
+    },
+    linearRampToValueAtTime(next: number, time = clock()) {
+      events.push({ kind: 'ramp', value: next, time })
+      return self
+    },
+    setTargetAtTime(next: number) {
+      self.value = next
+      return self
+    },
+    setValueCurveAtTime(curve: Float32Array, time = clock(), duration = 0) {
+      calls.push({ values: curve, at: time, duration })
+      const end = curve[curve.length - 1] ?? settled
+      events.push({ kind: 'ramp', value: end, time: time + duration })
+      return self
+    },
+    cancelScheduledValues(time = clock()) {
+      settle()
+      since = clock()
+      const kept = events.filter(event => event.time < time)
+      events.splice(0, events.length, ...kept)
+      return self
+    },
+  }
+  curveLog.set(self, calls)
   return self
 }
 
@@ -59,7 +143,8 @@ export type FakeSource = FakeNode & {
   end(): void
 }
 
-export function fakeContext() {
+/** `strict`: the gains keep their scheduled events (`strictParam`) instead of jumping. */
+export function fakeContext(options: { strict?: boolean } = {}) {
   const sources: FakeSource[] = []
   const gains: FakeNode[] = []
   const panners: FakeNode[] = []
@@ -82,7 +167,9 @@ export function fakeContext() {
       upZ: param(0),
     },
     createGain() {
-      const gain = node('gain', { gain: param(1) })
+      const gain = node('gain', {
+        gain: options.strict ? strictParam(1, () => context.currentTime) : param(1),
+      })
       gains.push(gain)
       return gain
     },
@@ -133,6 +220,16 @@ export function fakeContext() {
   }
   return { context, sources, gains, panners, convolvers, destination }
 }
+
+/** A parameter's value now: what the speakers get from a strict one, else what it holds. */
+export function paramValue(param: unknown): number {
+  const read = param as Partial<FakeParam> | null | undefined // as: a fake gain, read by shape
+  if (!read) return NaN
+  return read.rendered ? read.rendered() : (read.value ?? NaN)
+}
+
+/** What a world's listener asks of its sounds when nothing is asked: they play as they are. */
+export const asTheyAre: Hearing = { pace: 1, volume: 1, traces: 8 }
 
 /** A buffer of `seconds`, as decoded: the voices read its duration only. */
 export const fakeBuffer = (seconds: number) => ({ duration: seconds, sampleRate: 48000 })

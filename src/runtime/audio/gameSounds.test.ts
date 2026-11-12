@@ -2,12 +2,12 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Object3D } from 'trillion3d'
 import { createActor } from '@/model/factory'
 import type { ActorOf } from '@/model/level'
-import { fakeBuffer, fakeContext } from './fakeAudio.testFixtures'
+import { asTheyAre, fakeBuffer, fakeContext } from './fakeAudio.testFixtures'
 import { createGameSounds, soundPathOf } from './gameSounds'
 import { createMixer } from './mixer'
 import { createSoundWorld } from './soundWorld'
 
-/** An engine object standing at `position`, as far as `poseOf` reads one. */
+/** An engine object standing at `position`, as far as `poseInto` reads one. */
 function standing(position: [number, number, number]) {
   const object = {
     position: { set: (x: number, y: number, z: number) => (position = [x, y, z]) },
@@ -29,6 +29,7 @@ function game() {
     load: async () => fakeBuffer(3) as unknown as AudioBuffer,
     warn: vi.fn(),
     listener: () => ({ position: [0, 0, 0], quaternion: { x: 0, y: 0, z: 0, w: 1 } }),
+    hearing: () => asTheyAre,
   })
   const created = createActor('ambientSound', { name: 'Wind' })
   if (created.kind !== 'ambientSound') throw new Error('not a sound')
