@@ -3,8 +3,7 @@ import { orElse } from '@shared/promises'
 import { UNNAMED } from '@/features/library/templateWords'
 import { withField } from '@shared/collections'
 import { defined, messageOf } from '@shared/guards'
-import { defineAction, runPart, type ActionDef } from '@/core/actions/registry'
-import { currentEditGesture, inEditGesture } from '@/core/gesture'
+import { defineAction, editContext, runPart, type ActionDef } from '@/core/actions/registry'
 import { costMaterial, inspectMaterial, releaseCheck } from '@/engine/materialCheck'
 import { loadMaterialNodes } from '@/engine/materialNodes'
 import { fileFamily } from '@/features/document/fileDocumentFamily'
@@ -618,7 +617,7 @@ const MATERIAL_EDIT_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: async ({ path, name, value }) => {
       // Its slider's gesture, kept across the reads before `edit` takes it.
-      const gesture = currentEditGesture()
+      const within = editContext()
       const at = await family.target(path)
       const held = family.value(at)
       const parameters =
@@ -641,7 +640,7 @@ const MATERIAL_EDIT_ACTIONS: ActionDef[] = [
         if (value === null) throw new Error("A material's own parameter cannot be cleared")
         return withOverrides(asMaterial(asset, at), { [name]: value })
       }
-      await inEditGesture(gesture, () => edit(at, set))
+      await within(() => edit(at, set))
       return answer(at)
     },
   }),
