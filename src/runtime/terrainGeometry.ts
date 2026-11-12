@@ -1,3 +1,4 @@
+import type { PixelRect } from '@/shared/domain/groundPaint'
 import type { HeightmapSamples } from '@/shared/domain/heightmap'
 import type { ReliefChunkLayout, ReliefExtent, ReliefRead } from '@/shared/domain/relief'
 import { clamp } from '@/shared/numeric'
@@ -8,7 +9,7 @@ import { clamp } from '@/shared/numeric'
  * heights of that rectangle alone (`terrainSurface.ts`).
  */
 
-export type SampleRect = { minX: number; maxX: number; minZ: number; maxZ: number }
+export type SampleRect = PixelRect
 
 /**
  * The samples whose world position lies within [minX, maxX] × [minZ, maxZ], `margin` samples more

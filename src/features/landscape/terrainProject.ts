@@ -48,10 +48,22 @@ export async function writeHeightmap(folder: string, samples: HeightmapSamples):
   return path
 }
 
-/** Writes the ground weights as an RGBA PNG and keeps them decoded; returns its project path. */
-export async function writeGroundWeights(folder: string, paint: GroundPaint): Promise<string> {
+/**
+ * Reserves a project path for ground weights and keeps them decoded under it at once, so what
+ * reads that path is served from memory while the file is written; `written` settles when it is.
+ */
+export function reserveGroundWeights(
+  folder: string,
+  paint: GroundPaint,
+): { path: string; written: Promise<void> } {
   const path = joinPath(folder, `${newId('weights')}.png`)
   editorTerrainFiles.putGroundPaint(path, paint)
-  await projectFs().write(path, encodePng(paint))
+  return { path, written: projectFs().write(path, encodePng(paint)) }
+}
+
+/** Writes the ground weights as an RGBA PNG and keeps them decoded; returns its project path. */
+export async function writeGroundWeights(folder: string, paint: GroundPaint): Promise<string> {
+  const { path, written } = reserveGroundWeights(folder, paint)
+  await written
   return path
 }

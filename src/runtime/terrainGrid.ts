@@ -81,35 +81,83 @@ type RegionHeights = {
 }
 
 /**
- * The engine's samples of `rect` (the editor's samples) and their heights in metres: a rect on the
- * terrain's last row or column runs on over the padding, which repeats it, so the edge's normals
- * read their true neighbours.
+ * The engine's samples of `rect` (the editor's samples): a rect on the terrain's last row or
+ * column runs on over the padding, which repeats it, so the edge's normals read their true
+ * neighbours.
  */
+function regionOver(grid: EngineTerrainGrid, rect: SampleRect): TerrainRegion {
+  const maxX = rect.maxX >= grid.ownX - 1 ? grid.samplesX - 1 : rect.maxX
+  const maxZ = rect.maxZ >= grid.ownZ - 1 ? grid.samplesZ - 1 : rect.maxZ
+  return { x: rect.minX, z: rect.minZ, width: maxX - rect.minX + 1, depth: maxZ - rect.minZ + 1 }
+}
+
+/**
+ * Each engine sample of `rect`, row by row along x, with its index in the region's lists and the
+ * terrain's own sample it reads: the padding past the terrain repeats its edge.
+ */
+function eachSampleOver(
+  grid: EngineTerrainGrid,
+  rect: SampleRect,
+  region: TerrainRegion,
+  visit: (at: number, sx: number, sz: number) => void,
+): void {
+  for (let z = 0; z < region.depth; z++) {
+    const sz = Math.min(rect.minZ + z, grid.ownZ - 1)
+    for (let x = 0; x < region.width; x++)
+      visit(z * region.width + x, Math.min(rect.minX + x, grid.ownX - 1), sz)
+  }
+}
+
+/** The heights in metres of the engine's samples of `rect`, and the lowest and highest. */
 export function heightsOver(
   grid: EngineTerrainGrid,
   rect: SampleRect,
   read: ReliefRead,
   elevation: ReliefExtent['elevation'],
 ): RegionHeights {
-  const maxX = rect.maxX >= grid.ownX - 1 ? grid.samplesX - 1 : rect.maxX
-  const maxZ = rect.maxZ >= grid.ownZ - 1 ? grid.samplesZ - 1 : rect.maxZ
-  const width = maxX - rect.minX + 1
-  const depth = maxZ - rect.minZ + 1
-  const heights = new Float32Array(width * depth)
+  const region = regionOver(grid, rect)
+  const heights = new Float32Array(region.width * region.depth)
   let min = Infinity
   let max = -Infinity
-  for (let z = 0; z < depth; z++) {
-    const sz = Math.min(rect.minZ + z, grid.ownZ - 1)
-    for (let x = 0; x < width; x++) {
-      const sx = Math.min(rect.minX + x, grid.ownX - 1)
-      const height = worldY(read(sx, sz), elevation)
-      heights[z * width + x] = height
-      if (height < min) min = height
-      if (height > max) max = height
-    }
-  }
+  eachSampleOver(grid, rect, region, (at, sx, sz) => {
+    const height = worldY(read(sx, sz), elevation)
+    heights[at] = height
+    if (height < min) min = height
+    if (height > max) max = height
+  })
   // A rect holds one sample at least: `min` and `max` are heights.
-  return { region: { x: rect.minX, z: rect.minZ, width, depth }, heights, range: { min, max } }
+  return { region, heights, range: { min, max } }
+}
+
+/**
+ * The weight of each of `count` layers over the engine's samples of `rect`, a list per layer, row
+ * by row along x: the padding repeats the terrain's edge, as its heights do. `read` fills the
+ * weights of one of the terrain's own samples. `into` are the lists of an earlier call, reused
+ * when they are the size of this region: what is returned is overwritten by the next call.
+ */
+export function weightsOver(
+  grid: EngineTerrainGrid,
+  rect: SampleRect,
+  count: number,
+  read: (sx: number, sz: number, out: Float32Array) => void,
+  into: readonly Float32Array[] = [],
+): { region: TerrainRegion; weights: Float32Array[] } {
+  const region = regionOver(grid, rect)
+  const cells = region.width * region.depth
+  const weights: Float32Array[] = []
+  for (let layer = 0; layer < count; layer++) {
+    const kept = into[layer]
+    weights.push(kept?.length === cells ? kept : new Float32Array(cells))
+  }
+  const one = new Float32Array(count)
+  eachSampleOver(grid, rect, region, (at, sx, sz) => {
+    read(sx, sz, one)
+    for (let layer = 0; layer < count; layer++) {
+      const list = weights[layer]
+      if (list) list[at] = one[layer] ?? 0
+    }
+  })
+  return { region, weights }
 }
 
 /**

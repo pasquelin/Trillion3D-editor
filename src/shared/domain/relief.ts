@@ -9,7 +9,7 @@ import type { PackedReliefChunk, ReliefSculpt } from './reliefPacking'
 import { chunkLayout, RELIEF_CHUNK_TEXELS, texelStep, worldY } from './reliefMetrics'
 import type { ReliefChunkKey, ReliefExtent } from './reliefMetrics'
 import type { ReliefOverlay } from './reliefOverlay'
-import { reliefReader } from './reliefRead'
+import { reliefReader, type ReliefRead } from './reliefRead'
 
 export { packDeltas, unpackDeltas } from './reliefPacking'
 export type { PackedReliefChunk, ReliefSculpt } from './reliefPacking'
@@ -80,24 +80,33 @@ export function getHeightAt(
 ): number | null {
   const layer = layers.find(one => one.enabled && containsXZ(one, x, z))
   if (!layer) return null
+  const read = reliefReader(layer.samples, layer.grain, layer.edits, layer)
+  return bilinearHeight(read, layer.samples, layer, x, z)
+}
 
-  const { samples } = layer
-  const step = texelStep(layer.size, samples)
-  const tx = (x - layer.origin.x) / step.x
-  const tz = (z - layer.origin.z) / step.z
+/** World Y at (x, z) of a relief read through `read`, bilinear between its four samples. */
+export function bilinearHeight(
+  read: ReliefRead,
+  samples: HeightmapSamples,
+  extent: ReliefExtent,
+  x: number,
+  z: number,
+): number {
+  const step = texelStep(extent.size, samples)
+  const tx = (x - extent.origin.x) / step.x
+  const tz = (z - extent.origin.z) / step.z
   const lastX = samples.width - 1
   const lastZ = samples.height - 1
   const x0 = clamp(Math.floor(tx), 0, lastX)
   const z0 = clamp(Math.floor(tz), 0, lastZ)
   const x1 = Math.min(x0 + 1, lastX)
   const z1 = Math.min(z0 + 1, lastZ)
-  const read = reliefReader(samples, layer.grain, layer.edits, layer)
   const sample = mix(
     mix(read(x0, z0), read(x1, z0), tx - x0),
     mix(read(x0, z1), read(x1, z1), tx - x0),
     tz - z0,
   )
-  return worldY(sample, layer.elevation)
+  return worldY(sample, extent.elevation)
 }
 
 export function withChunkDelta(

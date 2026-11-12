@@ -1,5 +1,10 @@
 import type { GroundMaterialChannel } from '@/model/world'
-import { eachDiskPixel, type GroundPaint, type GroundPaintDisk } from '@/shared/domain/groundPaint'
+import {
+  eachDiskPixel,
+  type GroundPaint,
+  type GroundPaintDisk,
+  type PixelRect,
+} from '@/shared/domain/groundPaint'
 import type { ReliefExtent } from '@/shared/domain/relief'
 import { groundMaterialChannelOffset } from '@/shared/domain/world'
 import { clamp } from '@/shared/numeric'
@@ -30,35 +35,46 @@ export function groundModeDab(
   disk: Omit<GroundPaintDisk, 'color'>,
   channel: GroundMaterialChannel,
   mode: GroundDabMode,
+  reach?: PixelRect,
 ): GroundPaint {
   const offset = groundMaterialChannelOffset(channel)
   const pixels = before.pixels.slice()
   const { width, height } = before
-  eachDiskPixel(before, extent, disk, (px, pz, strength) => {
-    const here = weightAt(before, offset, px, pz)
-    let goal = here
-    if (mode.kind === 'flatten') goal = mode.target
-    else if (mode.kind === 'smooth') {
-      // Read from `before`: a smooth never averages a pixel it has already moved.
-      let sum = 0
-      let count = 0
-      for (let z = Math.max(0, pz - mode.kernel); z <= Math.min(height - 1, pz + mode.kernel); z++)
+  eachDiskPixel(
+    before,
+    extent,
+    disk,
+    (px, pz, strength) => {
+      const here = weightAt(before, offset, px, pz)
+      let goal = here
+      if (mode.kind === 'flatten') goal = mode.target
+      else if (mode.kind === 'smooth') {
+        // Read from `before`: a smooth never averages a pixel it has already moved.
+        let sum = 0
+        let count = 0
         for (
-          let x = Math.max(0, px - mode.kernel);
-          x <= Math.min(width - 1, px + mode.kernel);
-          x++
-        ) {
-          sum += weightAt(before, offset, x, z)
-          count++
-        }
-      goal = sum / count
-    } else {
-      // Weightmap noise: a full-strength dab is a whole weight (255) tall.
-      const amplitude = strength * 255
-      goal = here + noiseOf(mode.mode, amplitude, landscapeNoise(px, pz, mode.scale) * amplitude)
-    }
-    const next = mode.kind === 'noise' ? goal : here + (goal - here) * strength
-    pixels[(pz * width + px) * 4 + offset] = Math.round(clamp(next, 0, 255))
-  })
+          let z = Math.max(0, pz - mode.kernel);
+          z <= Math.min(height - 1, pz + mode.kernel);
+          z++
+        )
+          for (
+            let x = Math.max(0, px - mode.kernel);
+            x <= Math.min(width - 1, px + mode.kernel);
+            x++
+          ) {
+            sum += weightAt(before, offset, x, z)
+            count++
+          }
+        goal = sum / count
+      } else {
+        // Weightmap noise: a full-strength dab is a whole weight (255) tall.
+        const amplitude = strength * 255
+        goal = here + noiseOf(mode.mode, amplitude, landscapeNoise(px, pz, mode.scale) * amplitude)
+      }
+      const next = mode.kind === 'noise' ? goal : here + (goal - here) * strength
+      pixels[(pz * width + px) * 4 + offset] = Math.round(clamp(next, 0, 255))
+    },
+    reach,
+  )
   return { ...before, pixels }
 }

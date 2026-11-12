@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { landscapeOf, layerInfoOf, setLayerInfo } from '@/model/landscapeEdits'
+import { infosOf, LAYER_BLENDS } from '@/model/landscape'
+import { layerInfoOf, setLayerInfo } from '@/model/landscapeEdits'
 import { GroundMaterialChannel } from '@/model/world'
 import { layersOf, terrainOf } from '@/model/worldEdits'
 import { groundSurfaceAt, loadGroundFiles } from '@/runtime/groundLayers'
@@ -17,13 +18,16 @@ export const LAYER_INFO_ACTIONS: ActionDef[] = [
     name: 'terrain.setLayerInfo',
     title: 'actions.terrain.setLayerInfo',
     description:
-      'Sets the Layer Info of one paint layer of a terrain (channel r, g, b or a): physicalMaterial, a name the game reads underfoot with game.surfaceAt (Gravel, Snow…; empty for none); hardness 0 to 1, how much the layer resists the Erosion tool when its erosionUseLayerHardness is on (default 0); minimumWeight 0 to 1, the least weight it needs to count as the ground at a point (default 0). Only the fields given change. One undo step; returns the layer’s info.',
+      'Sets the Layer Info of one paint layer of a terrain (channel r, g, b or a): physicalMaterial, a name the game reads underfoot with game.surfaceAt (Gravel, Snow…; empty for none); hardness 0 to 1, how much the layer resists the Erosion tool when its erosionUseLayerHardness is on (default 0); minimumWeight 0 to 1, the least weight it needs to count as the ground at a point (default 0); blend weight, height or alpha, how the terrain mixes the layer in (weight adds it by its weight; height sharpens its weight against the others so the most painted wins the transitions, no height picture per layer is read yet; alpha lays it over all the other layers, last, by its weight; default weight); friction 0 and up and restitution 0 to 1 of its physical material (default 0.7 and 0, read once physicalMaterial is named). Only the fields given change. One undo step; returns the layer’s info.',
     input: z.object({
       id: z.string(),
       channel: GroundMaterialChannel,
       physicalMaterial: z.string().max(64).optional(),
       hardness: z.number().min(0).max(1).optional(),
       minimumWeight: z.number().min(0).max(1).optional(),
+      blend: z.enum(LAYER_BLENDS).optional(),
+      friction: z.number().min(0).optional(),
+      restitution: z.number().min(0).max(1).optional(),
     }),
     risk: 'edit',
     unavailable: noLevel,
@@ -42,7 +46,7 @@ export const LAYER_INFO_ACTIONS: ActionDef[] = [
     name: 'terrain.surfaceAt',
     title: 'actions.terrain.surfaceAt',
     description:
-      'The ground at world x, z, as a game script reads it with game.surfaceAt: the terrain there, its height in metres, the paint layer most painted (past its Layer Info’s minimumWeight), that layer’s weight and its physicalMaterial (null when it names none); null off every terrain.',
+      'The ground at world x, z, as a game script reads it with game.surfaceAt: the topmost terrain there, its height in metres, the paint layer that dominates (by the engine’s rule: the most weight over the quad’s four corners, at least its Layer Info’s minimumWeight), that layer’s weight and its physicalMaterial (null when it names none); null off every terrain.',
     input: z.object({ x: z.number(), z: z.number() }),
     risk: 'read',
     unavailable: noLevel,
@@ -51,7 +55,7 @@ export const LAYER_INFO_ACTIONS: ActionDef[] = [
       const layers = layersOf(level)
       await loadGroundFiles(layers, editorTerrainFiles)
       return {
-        surface: groundSurfaceAt(layers, editorTerrainFiles, landscapeOf(level).layerInfos, x, at),
+        surface: groundSurfaceAt(layers, editorTerrainFiles, infosOf(level), x, at),
       }
     },
   }),

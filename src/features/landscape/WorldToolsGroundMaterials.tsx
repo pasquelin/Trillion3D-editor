@@ -6,7 +6,7 @@ import { TextField } from '@/components/TextField'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { HINT_LEFT } from '@/helpers/tooltip'
-import { DEFAULT_LAYER_INFO } from '@/model/landscape'
+import { DEFAULT_LAYER_INFO, LAYER_BLENDS } from '@/model/landscape'
 import {
   GROUND_MATERIAL_CHANNELS,
   type GroundMaterialChannel,
@@ -18,6 +18,30 @@ import { activeGround, armGround, writeGround } from './groundMaterials'
 import { useLandscapeStore } from './landscapeStore'
 import { PictureField } from '@/features/details/PictureField'
 import { useSculptSettings } from './sculptSettings'
+
+/** The sliders of a layer's physical material, read once it is named. */
+const PHYSICAL_SLIDERS: readonly {
+  field: 'friction' | 'restitution'
+  labelKey: string
+  hintKey: string
+  max: number
+  step: number
+}[] = [
+  {
+    field: 'friction',
+    labelKey: 'world.layerFriction',
+    hintKey: 'world.layerFrictionHint',
+    max: 2,
+    step: 0.05,
+  },
+  {
+    field: 'restitution',
+    labelKey: 'world.layerRestitution',
+    hintKey: 'world.layerRestitutionHint',
+    max: 1,
+    step: 0.01,
+  },
+]
 
 /**
  * The paint layers of the armed terrain: which one the ground brush paints, and its pictures. AI
@@ -112,6 +136,8 @@ function LayerInfoFields({
     : followed
       ? null
       : 'world.needErosionHardness'
+  // Read by the physics once the layer names a physical material.
+  const physicalWaits = held.physicalMaterial ? null : 'world.needPhysicalMaterial'
   const set = (patch: Record<string, unknown>) =>
     act('terrain.setLayerInfo', { id: terrain.id, channel, ...patch })
   return (
@@ -149,6 +175,33 @@ function LayerInfoFields({
         scId="world.layerMinimumWeight"
         {...EDIT_GESTURE}
       />
+      <SelectField
+        label={t('world.layerBlend')}
+        hint={HINT_LEFT(t('world.layerBlendHint'))}
+        value={held.blend}
+        options={LAYER_BLENDS.map(blend => ({
+          value: blend,
+          label: t(`world.layerBlend_${blend}`),
+        }))}
+        onChange={blend => set({ blend })}
+        scId="world.layerBlend"
+      />
+      {PHYSICAL_SLIDERS.map(({ field, labelKey, hintKey, max, step }) => (
+        <SliderField
+          key={field}
+          label={t(labelKey)}
+          hint={HINT_LEFT(t(physicalWaits ?? hintKey))}
+          disabled={physicalWaits !== null}
+          value={held[field]}
+          min={0}
+          max={max}
+          step={step}
+          onChange={value => set({ [field]: value })}
+          onReset={() => set({ [field]: DEFAULT_LAYER_INFO[field] })}
+          scId={labelKey}
+          {...EDIT_GESTURE}
+        />
+      ))}
     </>
   )
 }

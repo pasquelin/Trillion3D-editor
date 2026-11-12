@@ -1,5 +1,6 @@
 import type { GrassType, GrassVariety } from '@/model/foliage'
 import { cellKey, createCellEdit, FOLIAGE_CELL } from '@/model/foliageInstances'
+import { infosOf } from '@/model/landscape'
 import type { Level } from '@/model/level'
 import type { PackedReliefChunk } from '@/model/world'
 import { layersOf } from '@/model/worldEdits'
@@ -106,7 +107,7 @@ export function createGrassField(files: TerrainFiles, onChange: () => void) {
   let ground: FoliageGround | null = null
   /** Grown cells by `type:variety:column,row`; null where nothing grows. */
   let grown = new Map<string, PackedReliefChunk | null>()
-  let inputs: { grass: unknown; world: unknown; actors: unknown } | null = null
+  let inputs: { grass: unknown; world: unknown; actors: unknown; infos: unknown } | null = null
   let lastEye: { x: number; z: number } | null = null
   let dirty = true
   let serial = 0
@@ -131,12 +132,19 @@ export function createGrassField(files: TerrainFiles, onChange: () => void) {
   return {
     /** The level as it stands: its grass, terrains and paint, read again when one changes. */
     sync(level: Level) {
-      const next = { grass: level.foliage?.grass, world: level.world, actors: level.actors }
+      const next = {
+        grass: level.foliage?.grass,
+        world: level.world,
+        actors: level.actors,
+        // The blends in the Layer Infos settle the weights the grass grows by.
+        infos: infosOf(level),
+      }
       if (
         inputs &&
         inputs.grass === next.grass &&
         inputs.world === next.world &&
-        inputs.actors === next.actors
+        inputs.actors === next.actors &&
+        inputs.infos === next.infos
       )
         return
       inputs = next

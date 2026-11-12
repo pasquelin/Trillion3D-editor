@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyGroundPaint } from './groundPaint'
+import { emptyGroundPaint, paintLayersOf } from './groundPaint'
 import { scatterMaskFromGroundPaint } from './groundPaintMask'
 import { chunkLayout, unpackDeltas } from './relief'
 import { SCATTER_MASK_TEXELS } from './scatter'
@@ -11,14 +11,16 @@ describe('ground paint scatter mask', () => {
     paint.pixels.set([0, 128, 0, 128], 4)
 
     const extent = { origin: { x: 0, z: 0 }, size: { x: 10, z: 10 } }
-    const mask = scatterMaskFromGroundPaint(paint, extent, extent, 64)
+    const mask = scatterMaskFromGroundPaint(paint, extent, extent, 64, 'g', paintLayersOf([]))
     const west = unpackDeltas(mask.chunks[0]?.payload ?? '', 64 * 64)
     const east = unpackDeltas(mask.chunks[3]?.payload ?? '', 64 * 64)
     const south = unpackDeltas(mask.chunks[12]?.payload ?? '', 64 * 64)
 
     expect(west[0]).toBeCloseTo(1)
     expect(east[63]).toBeCloseTo(128 / 255)
-    expect(south[0]).toBe(0)
+    // Three quarters down a column of two pixels, 255 above and 0 below: read between them, as
+    // the drawing reads the weights, 1 - 192 / 255 (the nearest pixel said 0).
+    expect(south[0]).toBeCloseTo(1 - 192 / 255)
   })
 
   it('packs every chunk the width its readers decode it at', () => {
@@ -26,7 +28,7 @@ describe('ground paint scatter mask', () => {
     for (let at = 0; at < 16; at += 1) paint.pixels.set([0, 255, 0, 255], at * 4)
     const extent = { origin: { x: 0, z: 0 }, size: { x: 10, z: 10 } }
 
-    const mask = scatterMaskFromGroundPaint(paint, extent, extent, 64)
+    const mask = scatterMaskFromGroundPaint(paint, extent, extent, 64, 'g', paintLayersOf([]))
 
     // Decoded the way `scatterGenerate` and `scatterFollow` do it: chunks SHARE their edge, so an
     // inner one is `grain + 1` wide. Packed `grain` wide, a uniform paint came back sheared.
