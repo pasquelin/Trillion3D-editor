@@ -5,7 +5,7 @@ import { createActor, emptyLevel } from '@/model/factory'
 import { newMaterial } from '@/model/materialAsset'
 import type { Actor, ActorOf, Level } from '@/model/level'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
-import { isTrial, testEngine as engine } from '@/testing/engine-fixtures'
+import { compiledModel, isTrial, testEngine as engine } from '@/testing/engine-fixtures'
 import { isMesh } from './actors'
 import { NO_WORLD } from '@/testing/world-fixtures'
 import type { LightWorld } from './lightFiles'
@@ -438,14 +438,6 @@ function modelActor(source: string): ActorOf<'model'> {
   const made = createActor('model', {})
   if (made.kind !== 'model') throw new Error('createActor made no model')
   return { ...made, source }
-}
-
-/** A compiled model as the engine tells one (`isLoadedModel`): a group, its destroy heard. */
-function compiledModel() {
-  const group = engine.object.group()
-  Object.defineProperty(group, 'isLoadedModel', { value: true })
-  // `as`: a group standing for the model `scene.load` gives, told apart as one by `isLoadedModel`.
-  return { model: group as unknown as LoadedModel, destroyed: vi.spyOn(group, 'destroy') }
 }
 
 /** A view whose models land when the test says, in the order asked, each hung at the scene's

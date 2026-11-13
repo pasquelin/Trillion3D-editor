@@ -148,7 +148,7 @@ function releaseWaiting(state: WorldLights): void {
 }
 
 /** An object leaves the scene for good: its lights' files are dropped (`dropLights`) with it. */
-export function releaseObject(object: Object3D, world: LightWorld): void {
+export function releaseObject(object: Object3D, world?: LightWorld): void {
   dropLights(object, world)
   object.removeFromParent()
 }
