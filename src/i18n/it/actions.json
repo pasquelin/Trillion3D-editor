@@ -349,6 +349,8 @@
       "seek": "Sposta la testina",
       "selectKeys": "Scegli delle chiavi",
       "lockCameraCuts": "Vedi attraverso gli stacchi di camera",
+      "letterbox": "Bande nere della vista della sequenza",
+      "safeFrames": "Margini di sicurezza della vista della sequenza",
       "showCurves": "Mostra le curve",
       "addAudio": "Aggiungi un suono alla sequenza",
       "editAudio": "Modifica un suono della sequenza",

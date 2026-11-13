@@ -97,7 +97,7 @@ describe('the Landscape column in sections', () => {
   const shows = (name: RegExp) => screen.queryAllByRole('button', { name }).length > 0
 
   it('shows only the tools of the section shown, Manage at first', () => {
-    render(<ViewportToolbar />)
+    render(<ViewportToolbar quad />)
 
     expect(shows(/^Nouveau paysage/)).toBe(true)
     expect(shows(/^Lisser/)).toBe(false)
@@ -107,7 +107,7 @@ describe('the Landscape column in sections', () => {
   })
 
   it('brings Sculpt forward when an agent arms Smooth', async () => {
-    render(<ViewportToolbar />)
+    render(<ViewportToolbar quad />)
 
     await act(() => runAction('terrain.setBrush', { tool: 'smooth', active: true }, 'mcp'))
 
@@ -125,7 +125,7 @@ describe('the Landscape column in sections', () => {
 
   it('keeps the section chosen in the menu while the brush is sized', async () => {
     await runAction('terrain.setBrush', { tool: 'smooth', active: true }, 'mcp')
-    render(<ViewportToolbar />)
+    render(<ViewportToolbar quad />)
 
     await act(() => runAction('editor.setMode', { mode: 'landscape', section: 'paint' }, 'ui'))
     await act(() => runAction('terrain.setBrush', { radius: 4 }, 'ui'))
@@ -140,7 +140,7 @@ describe('the Landscape column in sections', () => {
     openLevel('Scenes/Main.scene.json', terrainLevel([terrainEditLayer({ id: 'e1' })]))
     await runAction('terrain.setBrush', { tool: 'raise', active: true }, 'mcp')
     await runAction('editor.setMode', { mode: 'select' }, 'ui')
-    render(<ViewportToolbar />)
+    render(<ViewportToolbar quad />)
 
     await act(() => runAction('editor.setMode', { mode: 'landscape', section: 'paint' }, 'ui'))
 
@@ -156,7 +156,7 @@ describe('the Landscape column in sections', () => {
   it('arms the first tool of the section the column does not grey', async () => {
     openLevel('Scenes/Main.scene.json', terrainLevel([]))
     await runAction('terrain.setBrush', { tool: 'raise', active: true }, 'mcp')
-    render(<ViewportToolbar />)
+    render(<ViewportToolbar quad />)
 
     await act(() => runAction('editor.setMode', { mode: 'landscape', section: 'paint' }, 'ui'))
 
@@ -174,7 +174,7 @@ describe('the Landscape column in sections', () => {
   // No terrain: every Paint tool is greyed, and Raise does not stay in hand behind them.
   it('puts the tool in hand down when the column greys every tool of the section', async () => {
     await runAction('terrain.setBrush', { tool: 'raise', active: true }, 'mcp')
-    render(<ViewportToolbar />)
+    render(<ViewportToolbar quad />)
 
     await act(() => runAction('editor.setMode', { mode: 'landscape', section: 'paint' }, 'ui'))
 
@@ -225,11 +225,11 @@ describe('the Landscape column in sections', () => {
   })
 
   it('keeps the section across a remount of the column', () => {
-    const { unmount } = render(<ViewportToolbar />)
+    const { unmount } = render(<ViewportToolbar quad />)
     act(() => useToolSections.setState({ shown: { landscape: 'paint' } }))
     unmount()
 
-    render(<ViewportToolbar />)
+    render(<ViewportToolbar quad />)
 
     expect(shows(/^Peindre le sol/)).toBe(true)
     expect(shows(/^Nouveau paysage/)).toBe(false)

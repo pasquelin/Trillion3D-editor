@@ -1,5 +1,5 @@
 import { act, type ActionSource } from '@/core/actions/registry'
-import { currentNavigation } from '@/engine/navigation'
+import { currentNavigation } from '@/engine/viewportRegistry'
 import { rememberPlaced } from '@/features/place/placeItems'
 import { runCommand } from '@/features/shell/commandRunner'
 import { useEditorStore } from '@/stores/editor'

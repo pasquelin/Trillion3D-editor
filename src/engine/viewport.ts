@@ -1,4 +1,5 @@
 import type {
+  Camera,
   EffectPass,
   GuideHandle,
   Object3D,
@@ -48,7 +49,7 @@ import {
   type ScreenBody,
   type ScreenBox,
 } from './marqueeSelection'
-import { attachNavigation, currentNavigation } from './navigation'
+import { attachNavigation, type Navigation } from './navigation'
 import {
   cameraPoseOf,
   framingSideOf,
@@ -78,6 +79,8 @@ import { drawsNode, isolating, NOTHING_ISOLATED, type Isolation } from '@/engine
 import { DEFAULT_SHOW_FLAGS, VOLUME_KINDS, type ShowFlags } from '@/features/viewport/showFlags'
 import { AXIS_COLOR, boxEdges, skyWithoutFog } from './viewAids'
 import { surfaceLift, surfaceRayFrom, surfaceTurn } from './surfaceSnap'
+import { worldSight, type Sight } from './sight'
+import { currentViewport } from './viewportRegistry'
 import { conjugate, multiply, type Quat, type V3 } from '@shared/vec3'
 
 /**
@@ -130,6 +133,46 @@ const round = (value: number) => Math.round(value * 10000) / 10000
 /** An object's raw pose, where a drag found it: what a held axis is put back to. */
 type Pose = Record<AxisLock['channel'], { x: number; y: number; z: number }>
 
+/**
+ * One eye of a scene's world: the world's own view, or one drawn into another canvas
+ * (`addView`) — what it draws through, how its camera is moved, the pointer over it.
+ */
+type Eye = {
+  canvas: HTMLCanvasElement
+  sight: Sight
+  /** The editor's own perspective eye of the view, whatever it draws through now. */
+  own: Camera
+  projection: ReturnType<typeof createMainProjection>
+  navigation: Navigation
+  /** Its panes, the first one first: one, or the quad layout's four. */
+  surfaces(): PaneSurface[]
+  /** The world ray through a point of its canvas, as the pane under it draws it. */
+  rayAt(x: number, y: number): ReturnType<Engine['canvasRay']>
+  /** What it never draws: the sequence's stand-ins, for the scene's own tab. */
+  unseen: readonly Object3D[]
+  /** The rectangle dragged over it, in its CSS pixels, or `null`. */
+  onMarquee(box: ScreenBox | null): void
+  /** Its handles, one per pane, each drawn in its own and reading the pointer there. */
+  handles(): TransformControls[]
+  /** Whether it looks through a sequence's camera cut: its handles hold nothing meanwhile. */
+  aside: boolean
+  /** Lets go of its navigation, its projection, the pointer over it, and what it alone holds. */
+  close(): void
+  /** ADS's frame follow: where the followed selection's centre stood, and which one it was. */
+  followed: { centre: V3; ids: string } | null
+  /** Pilot: the actor its camera carries, the one undo step its moves share, and the pose last
+   *  written to it. */
+  pilot: { id: string; gesture: string; pose: string } | null
+  /** The lens the editor asked of it: a change only is written. */
+  lensAsked: { fov: number | null; near: number | null }
+}
+
+/** What an eye is made of: the rest — its projection, its navigation, its state — is made for it. */
+type EyeSpec = Pick<
+  Eye,
+  'canvas' | 'sight' | 'own' | 'surfaces' | 'rayAt' | 'unseen' | 'onMarquee' | 'handles'
+>
+
 const poseOf = ({ position: p, rotation: r, scale: s }: Object3D): Pose => ({
   position: { x: p.x, y: p.y, z: p.z },
   rotation: { x: r.x, y: r.y, z: r.z },
@@ -143,23 +186,35 @@ export function createViewport(
   events: ViewportEvents,
 ) {
   const world: World = engine.createWorld(canvas, { controls: 'orbit' })
+  // Every gesture is the editor's own (`navigation.ts`): `none` is the engine's word for a page
+  // that poses the camera itself.
+  world.controls.kind = 'none'
   const stopWatching = watchFrames(world)
   const { scene } = world
   /** The editor's own eye. The first pane of the quad layout may look through a side instead. */
   const main = world.camera
-  /** What holds the canvases of the views: the pointer is read here, whichever pane it lands in. */
-  const surface = canvas.parentElement ?? canvas
   const root = engine.object.group()
   root.name = 'Level'
   scene.add(root)
+  /**
+   * A sequence's stand-ins (its spawnables), drawn by the sequence's own view alone (`addView`):
+   * every eye of the scene's own tab leaves them out (`Camera.hidden`), and its clicks, drops and
+   * framing pass them by.
+   */
+  const standInRoot = engine.object.group()
+  standInRoot.name = 'Sequence stand-ins'
+  root.add(standInRoot)
+  const unseenByScene: readonly Object3D[] = [standInRoot]
+  main.hidden = unseenByScene
   const levelSky = createLevelSky(engine, world, {
     assets,
     warn: text => writeLog('warning', 'engine', text),
     watch: events.watchSky,
     painted: events.paintedSkies,
   })
-  /** What a ray through the level passes by, `extra` with it: the editor's bodies. */
-  const passedBy = (...extra: Object3D[]): Object3D[] => [...extra, ...markersIn(root)]
+  /** What a ray through the level passes by, `extra` with it: the editor's bodies, and the
+   *  sequence's stand-ins, which nothing of the level lands on. */
+  const passedBy = (...extra: Object3D[]): Object3D[] => [...extra, ...markersIn(root), standInRoot]
   const display = createDisplay(engine, world, root)
   /** The debug view asked; the wireframe display draws over it while it is on. */
   let diagnosticAsked = 'beauty'
@@ -196,7 +251,7 @@ export function createViewport(
   const standIns = createStandIns({
     engine,
     scene,
-    parent: root,
+    parent: standInRoot,
     assets,
     options: { editor: true, world },
   })
@@ -288,14 +343,16 @@ export function createViewport(
   const gizmo = handlesOn(world)
   /** The handles of the added panes, by pane: each reads the pointer in its own rectangle. */
   const paneGizmos = new Map<number, TransformControls>()
-  const gizmos = (): TransformControls[] => [gizmo, ...paneGizmos.values()]
+  /** Every eye, the world's own first (`mainEye`), then the views of other canvases (`addView`). */
+  const eyes: Eye[] = []
+  const gizmos = (): TransformControls[] => eyes.flatMap(eye => eye.handles())
   const anyDragging = (): boolean => gizmos().some(one => one.dragging)
 
   /** ADS's « Taille des poignées » (`three.gizmoSize`), in three's units: the most they take. */
   let handleSize = DEFAULT_SETTINGS.three.gizmoSize
   const heldBox = engine.math.box3()
   const span = engine.math.vector3()
-  const eye = engine.math.vector3()
+  const eyeAt = engine.math.vector3()
   const ahead = engine.math.vector3()
   const spot = engine.math.vector3()
   /**
@@ -309,13 +366,13 @@ export function createViewport(
     if (!held || !camera || gizmoMode === 'select') return
     heldBox.setFromObject(held)
     camera.updateWorldMatrix(true, false)
-    camera.getWorldPosition(eye)
+    camera.getWorldPosition(eyeAt)
     camera.getWorldDirection(ahead)
     held.getWorldPosition(spot)
     // The MODE decides how far the outermost handle stands: a ring reaches further than an arrow.
-    const factor = screenFactor(camera, eye, spot)
+    const factor = screenFactor(camera, eyeAt, spot)
     const size = gizmoSizeFor(handleSize, heldRadius(heldBox, span), factor, gizmoMode)
-    const share = handleShareOf(size, factor, gizmoMode, viewHeightAt(camera, eye, ahead, spot))
+    const share = handleShareOf(size, factor, gizmoMode, viewHeightAt(camera, eyeAt, ahead, spot))
     // An object at the very eye — piloted, or moved to the camera — has no size on screen: the
     // engine refuses a share of nothing, and the handles keep the one they had.
     if (Number.isFinite(share) && share > 0) handles.setSize(share)
@@ -331,11 +388,8 @@ export function createViewport(
   scene.add(pivot)
 
   let gridShown = true
-  /** Game view: the image as the game shows it, no grid, no handles, no aids. */
+  /** Game view (`scene.gameView`): the image as the game shows it, no grid, no handles, no aids. */
   let gameView = false
-  /** The same, asked by the person (`scene.gameView`) rather than by a sequence's camera cuts. */
-  let gameViewAsked = false
-  const inGameView = (): boolean => gameView || gameViewAsked
   /** What the view hides over the level (`isolation.ts`) and the show flags it honours. */
   let isolation: Isolation = NOTHING_ISOLATED
   let flags: ShowFlags = DEFAULT_SHOW_FLAGS
@@ -481,127 +535,12 @@ export function createViewport(
     events.onMove(landed, ended)
   }
 
-  /** The view a pointer event landed in: the rectangle of the canvas under it, and its eye. */
-  const paneOf = (event: MouseEvent): PaneSurface | null =>
-    event.target !== canvas
-      ? null
-      : (quad
-          .surfaces()
-          .find(pane => !pane.rect || inRect(pane.rect, event.offsetX, event.offsetY)) ?? null)
-
-  // A click selects in the pane it lands in, through that pane's camera (ADS's `cameraInHand`).
-  let pressed: {
-    x: number
-    y: number
-    client: Point
-    moves: number
-    /** It left a click's reach on the way — a walk there and back —: a drag, not a click. */
-    strayed: boolean
-  } | null = null
-  // Read on the way DOWN to the canvas: the handles take the press before anything bubbles.
-  const noteAlt = (event: PointerEvent) => {
-    altPressed = event.button === 0 && event.altKey
-  }
-  /** The person's camera moves so far: a press during which they grew — a flight on the movement
-   *  keys, a turn — moved the view, and selects nothing (`Navigation.moves`). */
-  const movesNow = (): number => currentNavigation()?.moves ?? 0
-  const press = (event: PointerEvent) => {
-    const fair = event.button === 0 && !anyDragging() && paneOf(event) !== null
-    pressed = fair
-      ? {
-          x: event.offsetX,
-          y: event.offsetY,
-          client: { x: event.clientX, y: event.clientY },
-          moves: movesNow(),
-          strayed: false,
-        }
-      : null
-  }
-  const notePressMove = (event: PointerEvent) => {
-    if (pressed && !withinClick(event.clientX - pressed.client.x, event.clientY - pressed.client.y))
-      pressed.strayed = true
-  }
-  const release = (event: PointerEvent) => {
-    const from = pressed
-    const pane = paneOf(event)
-    pressed = null
-    if (!from || from.strayed || !pane || movesNow() !== from.moves) return
-    if (!wasClick(from, { x: event.offsetX, y: event.offsetY })) return
-    void pickAt(pane, event.offsetX, event.offsetY, marqueeAdds(event, spendsCtrl(event)))
-  }
-  /** Picks under a point of the canvas, read in the pane's rectangle through its eye. */
-  const pickAt = async (pane: PaneSurface, x: number, y: number, additive: boolean) => {
-    const mode = useEditorStore.getState().mode
-    // A model's skeleton and motions pick its bones, which no ray meets: by the screen instead.
-    if (events.model && showsBones(mode)) {
-      events.onPick(
-        boneAt(bonesOnScreen(pane), { x: x - (pane.rect?.x ?? 0), y: y - (pane.rect?.y ?? 0) }),
-        additive,
-      )
-      return
-    }
-    // The point stays the canvas's: the engine reads it in the pane's rectangle itself.
-    const ray = engine.canvasRay(pane.camera(), canvas, { x, y }, undefined, pane.rect ?? undefined)
-    const hit = await world.raycast(ray, { objects: [root], skip: markerOutlines(root) })
-    const id = hit ? actorIdOf(hit.object) : null
-    // A model's mesh lists its parts alone: a bone there is no pick.
-    const shows = modeShows(mode, events.model)
-    const actor = id ? levelSync.actorOf(id) : null
-    events.onPick(actor && (!shows || shows(actor)) ? id : null, additive)
-  }
-
-  // —— The marquee: AI Desktop Studio's rectangle selection (`SceneRendererMarquee.ts`) ——
   /** What the level shows, for the marquee: its actors, a group by its origin alone. */
   let shown: { id: string; atOrigin: boolean }[] = []
-  let marquee: {
-    /** The pane it was drawn in: a hand that ends up in another is still selecting in this one. */
-    pane: PaneSurface
-    from: Point
-    to: Point
-    corner: Point
-    /** Where that pane's canvas sits in the viewport: what the drawn rectangle is moved by. */
-    offset: Point
-    additive: boolean
-    /** The Ctrl its chord holds (Ctrl+Alt): spent on drawing, it does not add to the selection. */
-    ctrlSpent: boolean
-    /** The person's camera moves when it began: more of them under it — the keys fly while the
-     *  button is held — make the drag a move of the view, which selects nothing. */
-    moves: number
-    /** Measured once the drag leaves a click: neither the camera nor an actor moves during it. */
-    bodies?: ScreenBody[]
-  } | null = null
-  let marqueeFrame = 0
-
-  /** On the chord the navigation scheme gives it, and the walk's in a flat view. */
-  const marqueeAllowed = (event: PointerEvent, pane: PaneSurface): boolean => {
-    const editor = useEditorStore.getState()
-    return (
-      event.button === 0 &&
-      event.pointerType !== 'touch' &&
-      !anyDragging() &&
-      !currentNavigation()?.navigating &&
-      editor.mode !== 'landscape' &&
-      editor.play !== 'playing' &&
-      gestureOf(event, currentScheme(), pane.camera().projection === 'orthographic') === 'marquee'
-    )
-  }
-
-  /** Whether the rectangle's chord holds Ctrl (Ctrl+Alt): spent on it, Ctrl adds nothing. */
-  const spendsCtrl = (event: PointerEvent): boolean =>
-    marqueeChordOf(event, currentScheme())?.ctrl === true
-
-  /** Whether a rectangle — or a click on its chord — adds to the selection, the Ctrl its chord
-   *  spends left out. */
-  const marqueeAdds = (event: PointerEvent, ctrlSpent: boolean): boolean =>
-    extendsSelection({
-      shiftKey: event.shiftKey,
-      metaKey: event.metaKey,
-      ctrlKey: event.ctrlKey && !ctrlSpent,
-    })
 
   /** How a pane's camera sees the world: what a point is projected on its rectangle by. */
-  const paneView = ({ camera: eye, rect }: PaneSurface): CameraView => {
-    const camera = eye()
+  const paneView = (eye: Eye, { camera: seen, rect }: PaneSurface): CameraView => {
+    const camera = seen()
     return {
       ...cameraPoseOf(camera),
       fov: camera.fov,
@@ -610,15 +549,15 @@ export function createViewport(
         camera.projection === 'orthographic'
           ? (camera.top - camera.bottom) / camera.zoom
           : undefined,
-      width: rect?.width ?? canvas.clientWidth,
-      height: rect?.height ?? canvas.clientHeight,
+      width: rect?.width ?? eye.canvas.clientWidth,
+      height: rect?.height ?? eye.canvas.clientHeight,
     }
   }
 
   /** The skeleton's stretches as a pane sees them: each bone's joint and its child's. */
-  const bonesOnScreen = (pane: PaneSurface): BoneOnScreen[] => {
+  const bonesOnScreen = (eye: Eye, pane: PaneSurface): BoneOnScreen[] => {
     if (!synced) return []
-    const view = paneView(pane)
+    const view = paneView(eye, pane)
     /** Where a bone's joint lands on the pane; null for one hidden — its eye shut or a parent's,
      *  out of an isolation —, which is no pick, or behind the eye. */
     const jointOf = (bone: Actor): Point | null => {
@@ -635,8 +574,8 @@ export function createViewport(
 
   /** Every shown actor as a pane's camera sees it — its world box, or its origin for a group or a
    *  bone. */
-  const screenBodies = (pane: PaneSurface): ScreenBody[] => {
-    const view = paneView(pane)
+  const screenBodies = (eye: Eye, pane: PaneSurface): ScreenBody[] => {
+    const view = paneView(eye, pane)
     const extents: ActorExtent[] = []
     // A model's tab takes what its mode lists: its bones, or its parts.
     const shows = modeShows(useEditorStore.getState().mode, events.model)
@@ -656,112 +595,317 @@ export function createViewport(
     return bodiesOnScreen(extents, view)
   }
 
-  /** What letting go now would select: added to the selection when extending, else alone. */
-  const marqueeTakes = (held: NonNullable<typeof marquee>): string[] =>
-    idsTouching(boxBetween(held.from, held.to), (held.bodies ??= screenBodies(held.pane)))
-
-  const pointOf = (event: PointerEvent, corner: Point): Point => ({
-    x: event.clientX - corner.x,
-    y: event.clientY - corner.y,
-  })
-
-  /** Gives the rectangle up without picking anything, and the outline back to the selection. */
-  const dropMarquee = () => {
-    if (!marquee) return
-    marquee = null
-    if (marqueeFrame) cancelAnimationFrame(marqueeFrame)
-    marqueeFrame = 0
-    events.onMarquee(null)
-    refreshSelection()
-    world.invalidate()
+  /** On the chord the navigation scheme gives it, and the walk's in a flat view. */
+  const marqueeAllowed = (eye: Eye, event: PointerEvent, pane: PaneSurface): boolean => {
+    const editor = useEditorStore.getState()
+    return (
+      event.button === 0 &&
+      event.pointerType !== 'touch' &&
+      !anyDragging() &&
+      !eye.navigation.navigating &&
+      editor.mode !== 'landscape' &&
+      editor.play !== 'playing' &&
+      gestureOf(event, currentScheme(), pane.camera().projection === 'orthographic') === 'marquee'
+    )
   }
 
-  const armMarquee = (event: PointerEvent) => {
-    const pane = paneOf(event)
-    if (!pane || !marqueeAllowed(event, pane)) return
-    const drawn = canvas.getBoundingClientRect()
-    const box = surface.getBoundingClientRect()
-    // The pane's own corner on the page: its rectangle within the canvas.
-    const corner = { x: drawn.left + (pane.rect?.x ?? 0), y: drawn.top + (pane.rect?.y ?? 0) }
-    const offset = { x: corner.x - box.left, y: corner.y - box.top }
-    const at = pointOf(event, corner)
-    const ctrlSpent = spendsCtrl(event)
-    marquee = {
-      pane,
-      from: at,
-      to: at,
-      corner,
-      offset,
-      additive: marqueeAdds(event, ctrlSpent),
-      ctrlSpent,
-      moves: movesNow(),
+  /** Whether the rectangle's chord holds Ctrl (Ctrl+Alt): spent on it, Ctrl adds nothing. */
+  const spendsCtrl = (event: PointerEvent): boolean =>
+    marqueeChordOf(event, currentScheme())?.ctrl === true
+
+  /** Whether a rectangle — or a click on its chord — adds to the selection, the Ctrl its chord
+   *  spends left out. */
+  const marqueeAdds = (event: PointerEvent, ctrlSpent: boolean): boolean =>
+    extendsSelection({
+      shiftKey: event.shiftKey,
+      metaKey: event.metaKey,
+      ctrlKey: event.ctrlKey && !ctrlSpent,
+    })
+
+  /** Picks under a point of an eye's canvas, read in the pane's rectangle through its camera. */
+  const pickAt = async (eye: Eye, pane: PaneSurface, x: number, y: number, additive: boolean) => {
+    const mode = useEditorStore.getState().mode
+    // A model's skeleton and motions pick its bones, which no ray meets: by the screen instead.
+    if (events.model && showsBones(mode)) {
+      events.onPick(
+        boneAt(bonesOnScreen(eye, pane), {
+          x: x - (pane.rect?.x ?? 0),
+          y: y - (pane.rect?.y ?? 0),
+        }),
+        additive,
+      )
+      return
+    }
+    // The point stays the canvas's: the engine reads it in the pane's rectangle itself.
+    const ray = engine.canvasRay(
+      pane.camera(),
+      eye.canvas,
+      { x, y },
+      undefined,
+      pane.rect ?? undefined,
+    )
+    // What the eye does not draw is no pick: the scene's own tab passes a stand-in by.
+    const hit = await world.raycast(ray, {
+      objects: [root],
+      skip: [...markerOutlines(root), ...eye.unseen],
+    })
+    const id = hit ? actorIdOf(hit.object) : null
+    // A model's mesh lists its parts alone: a bone there is no pick.
+    const shows = modeShows(mode, events.model)
+    const actor = id ? levelSync.actorOf(id) : null
+    events.onPick(actor && (!shows || shows(actor)) ? id : null, additive)
+  }
+
+  /**
+   * The pointer over one eye, heard on what holds its canvases, whichever pane a press lands in:
+   * a click picks in the pane it lands in, through that pane's camera (ADS's `cameraInHand`), and
+   * a rectangle selects what it crosses (AI Desktop Studio's `SceneRendererMarquee.ts`). Answers
+   * what stops hearing it.
+   */
+  const hearPointer = (eye: Eye): (() => void) => {
+    /** What holds its canvases: the pointer is read here, whichever pane it lands in. */
+    const surface = eye.canvas.parentElement ?? eye.canvas
+    /** The view a pointer event landed in: the rectangle of the canvas under it, and its eye. */
+    const paneOf = (event: MouseEvent): PaneSurface | null =>
+      event.target !== eye.canvas
+        ? null
+        : (eye
+            .surfaces()
+            .find(pane => !pane.rect || inRect(pane.rect, event.offsetX, event.offsetY)) ?? null)
+
+    let pressed: {
+      x: number
+      y: number
+      client: Point
+      moves: number
+      /** It left a click's reach on the way — a walk there and back —: a drag, not a click. */
+      strayed: boolean
+    } | null = null
+    // Read on the way DOWN to the canvas: the handles take the press before anything bubbles.
+    const noteAlt = (event: PointerEvent) => {
+      altPressed = event.button === 0 && event.altKey
+    }
+    /** The person's camera moves so far: a press during which they grew — a flight on the movement
+     *  keys, a turn — moved the view, and selects nothing (`Navigation.moves`). */
+    const movesNow = (): number => eye.navigation.moves
+    const press = (event: PointerEvent) => {
+      const fair = event.button === 0 && !anyDragging() && paneOf(event) !== null
+      pressed = fair
+        ? {
+            x: event.offsetX,
+            y: event.offsetY,
+            client: { x: event.clientX, y: event.clientY },
+            moves: movesNow(),
+            strayed: false,
+          }
+        : null
+    }
+    const notePressMove = (event: PointerEvent) => {
+      if (
+        pressed &&
+        !withinClick(event.clientX - pressed.client.x, event.clientY - pressed.client.y)
+      )
+        pressed.strayed = true
+    }
+    const release = (event: PointerEvent) => {
+      const from = pressed
+      const pane = paneOf(event)
+      pressed = null
+      if (!from || from.strayed || !pane || movesNow() !== from.moves) return
+      if (!wasClick(from, { x: event.offsetX, y: event.offsetY })) return
+      void pickAt(eye, pane, event.offsetX, event.offsetY, marqueeAdds(event, spendsCtrl(event)))
+    }
+
+    let marquee: {
+      /** The pane it was drawn in: a hand that ends up in another is still selecting in this one. */
+      pane: PaneSurface
+      from: Point
+      to: Point
+      corner: Point
+      /** Where that pane's canvas sits in the viewport: what the drawn rectangle is moved by. */
+      offset: Point
+      additive: boolean
+      /** The Ctrl its chord holds (Ctrl+Alt): spent on drawing, it does not add to the selection. */
+      ctrlSpent: boolean
+      /** The person's camera moves when it began: more of them under it — the keys fly while the
+       *  button is held — make the drag a move of the view, which selects nothing. */
+      moves: number
+      /** Measured once the drag leaves a click: neither the camera nor an actor moves during it. */
+      bodies?: ScreenBody[]
+    } | null = null
+    let marqueeFrame = 0
+
+    /** What letting go now would select: added to the selection when extending, else alone. */
+    const marqueeTakes = (held: NonNullable<typeof marquee>): string[] =>
+      idsTouching(boxBetween(held.from, held.to), (held.bodies ??= screenBodies(eye, held.pane)))
+
+    const pointOf = (event: PointerEvent, corner: Point): Point => ({
+      x: event.clientX - corner.x,
+      y: event.clientY - corner.y,
+    })
+
+    /** Gives the rectangle up without picking anything, and the outline back to the selection. */
+    const dropMarquee = () => {
+      if (!marquee) return
+      marquee = null
+      if (marqueeFrame) cancelAnimationFrame(marqueeFrame)
+      marqueeFrame = 0
+      eye.onMarquee(null)
+      refreshSelection()
+      world.invalidate()
+    }
+
+    const armMarquee = (event: PointerEvent) => {
+      const pane = paneOf(event)
+      if (!pane || !marqueeAllowed(eye, event, pane)) return
+      const drawn = eye.canvas.getBoundingClientRect()
+      const box = surface.getBoundingClientRect()
+      // The pane's own corner on the page: its rectangle within the canvas.
+      const corner = { x: drawn.left + (pane.rect?.x ?? 0), y: drawn.top + (pane.rect?.y ?? 0) }
+      const offset = { x: corner.x - box.left, y: corner.y - box.top }
+      const at = pointOf(event, corner)
+      const ctrlSpent = spendsCtrl(event)
+      marquee = {
+        pane,
+        from: at,
+        to: at,
+        corner,
+        offset,
+        additive: marqueeAdds(event, ctrlSpent),
+        ctrlSpent,
+        moves: movesNow(),
+      }
+    }
+
+    const moveMarquee = (event: PointerEvent) => {
+      const held = marquee
+      if (!held) return
+      // `buttons` is the reading that cannot lie: a release swallowed elsewhere, or a handle that
+      // took the drag, both leave the rectangle hanging otherwise.
+      if (anyDragging() || (event.buttons & 1) === 0 || movesNow() !== held.moves)
+        return dropMarquee()
+      held.to = pointOf(event, held.corner)
+      held.additive = marqueeAdds(event, held.ctrlSpent)
+      // One publication a frame: a pointer reports faster than the screen refreshes.
+      if (marqueeFrame) return
+      marqueeFrame = requestAnimationFrame(() => {
+        marqueeFrame = 0
+        const now = marquee
+        if (!now) return
+        // Still short enough to be a click: no rectangle, so a pick never flashes one.
+        if (wasClick(now.from, now.to)) return eye.onMarquee(null)
+        const { x, y } = now.offset
+        eye.onMarquee(
+          boxBetween(
+            { x: now.from.x + x, y: now.from.y + y },
+            { x: now.to.x + x, y: now.to.y + y },
+          ),
+        )
+        // The outline previews what letting go would select.
+        const ids = now.additive
+          ? [...new Set([...selection, ...marqueeTakes(now)])]
+          : marqueeTakes(now)
+        outline.objects = ids
+          .map(id => levelSync.objectOf(id))
+          .filter((o): o is Object3D => o !== null)
+        world.invalidate()
+      })
+    }
+
+    const endMarquee = (event: PointerEvent) => {
+      const held = marquee
+      if (!held || event.button !== 0) return
+      held.to = pointOf(event, held.corner)
+      dropMarquee()
+      if (movesNow() !== held.moves) return
+      // A rectangle that travelled takes what it crossed, even nothing: that is how a sweep
+      // through the void clears a selection. A short one is a click, which `release` answers.
+      if (wasClick(held.from, held.to)) return
+      events.onMarqueeSelect(marqueeTakes(held), marqueeAdds(event, held.ctrlSpent))
+    }
+
+    surface.addEventListener('pointerdown', noteAlt, { capture: true })
+    surface.addEventListener('pointerdown', press)
+    surface.addEventListener('pointerdown', armMarquee)
+    surface.addEventListener('pointerup', release)
+    window.addEventListener('pointermove', moveMarquee)
+    window.addEventListener('pointermove', notePressMove)
+    window.addEventListener('pointerup', endMarquee)
+    window.addEventListener('pointercancel', dropMarquee)
+    return () => {
+      surface.removeEventListener('pointerdown', noteAlt, { capture: true })
+      surface.removeEventListener('pointerdown', press)
+      surface.removeEventListener('pointerdown', armMarquee)
+      surface.removeEventListener('pointerup', release)
+      window.removeEventListener('pointermove', moveMarquee)
+      window.removeEventListener('pointermove', notePressMove)
+      window.removeEventListener('pointerup', endMarquee)
+      window.removeEventListener('pointercancel', dropMarquee)
+      dropMarquee()
     }
   }
 
-  const moveMarquee = (event: PointerEvent) => {
-    const held = marquee
-    if (!held) return
-    // `buttons` is the reading that cannot lie: a release swallowed elsewhere, or a handle that
-    // took the drag, both leave the rectangle hanging otherwise.
-    if (anyDragging() || (event.buttons & 1) === 0 || movesNow() !== held.moves)
-      return dropMarquee()
-    held.to = pointOf(event, held.corner)
-    held.additive = marqueeAdds(event, held.ctrlSpent)
-    // One publication a frame: a pointer reports faster than the screen refreshes.
-    if (marqueeFrame) return
-    marqueeFrame = requestAnimationFrame(() => {
-      marqueeFrame = 0
-      const now = marquee
-      if (!now) return
-      // Still short enough to be a click: no rectangle, so a pick never flashes one.
-      if (wasClick(now.from, now.to)) return events.onMarquee(null)
-      const { x, y } = now.offset
-      events.onMarquee(
-        boxBetween({ x: now.from.x + x, y: now.from.y + y }, { x: now.to.x + x, y: now.to.y + y }),
-      )
-      // The outline previews what letting go would select.
-      const ids = now.additive
-        ? [...new Set([...selection, ...marqueeTakes(now)])]
-        : marqueeTakes(now)
-      outline.objects = ids
-        .map(id => levelSync.objectOf(id))
-        .filter((o): o is Object3D => o !== null)
-      world.invalidate()
-    })
+  /**
+   * An eye of the world, made from what sets it apart: its projection, its navigation — moved by
+   * the preset's gestures — and the pointer over it heard. `close` runs `before` while all of it
+   * still stands, lets them go, then runs `after`.
+   */
+  const eyeOf = (
+    spec: EyeSpec,
+    { before = () => {}, after = () => {} }: { before?: () => void; after?: () => void } = {},
+  ): Eye => {
+    const { canvas: on, sight, unseen } = spec
+    let open = true
+    const eye: Eye = {
+      canvas: on,
+      sight,
+      own: spec.own,
+      projection: createMainProjection(engine, sight, on, unseen),
+      navigation: attachNavigation(engine, world, on, {
+        root,
+        unseen,
+        // Its own rectangle: the whole canvas, or the first pane of the quad layout.
+        area: () => sight.viewport ?? null,
+        objectOf: levelSync.objectOf,
+        selection: () => chosen().list,
+        sight,
+        edited: () => currentViewport()?.navigation === eye.navigation,
+      }),
+      surfaces: spec.surfaces,
+      rayAt: spec.rayAt,
+      unseen,
+      onMarquee: spec.onMarquee,
+      handles: spec.handles,
+      aside: false,
+      close() {
+        if (!open) return
+        open = false
+        before()
+        unhear()
+        eye.navigation.dispose()
+        eye.projection.dispose()
+        after()
+      },
+      followed: null,
+      pilot: null,
+      lensAsked: { fov: null, near: null },
+    }
+    const unhear = hearPointer(eye)
+    return eye
   }
 
-  const endMarquee = (event: PointerEvent) => {
-    const held = marquee
-    if (!held || event.button !== 0) return
-    held.to = pointOf(event, held.corner)
-    dropMarquee()
-    if (movesNow() !== held.moves) return
-    // A rectangle that travelled takes what it crossed, even nothing: that is how a sweep
-    // through the void clears a selection. A short one is a click, which `release` answers.
-    if (wasClick(held.from, held.to)) return
-    events.onMarqueeSelect(marqueeTakes(held), marqueeAdds(event, held.ctrlSpent))
+  /** What `root` holds that an eye draws, as one box: the level, a stand-in where it is seen. */
+  const levelBox = (unseen: readonly Object3D[]) => {
+    const box = engine.math.box3()
+    const part = engine.math.box3()
+    for (const child of root.children)
+      if (!unseen.includes(child)) box.union(part.setFromObject(child))
+    return box
   }
-
-  // On what holds every pane's canvas: a press is read in whichever view it lands.
-  surface.addEventListener('pointerdown', noteAlt, { capture: true })
-  surface.addEventListener('pointerdown', press)
-  surface.addEventListener('pointerdown', armMarquee)
-  surface.addEventListener('pointerup', release)
-  window.addEventListener('pointermove', moveMarquee)
-  window.addEventListener('pointermove', notePressMove)
-  window.addEventListener('pointerup', endMarquee)
-  window.addEventListener('pointercancel', dropMarquee)
-  const navigation = attachNavigation(engine, world, canvas, {
-    root,
-    // The main view's own rectangle: the whole canvas, or the first pane of the quad layout.
-    area: () => world.viewport ?? null,
-    objectOf: levelSync.objectOf,
-    selection: () => chosen().list,
-  })
 
   const quad = createQuadView(engine, world, canvas, {
     levelSize() {
-      const box = engine.math.box3().setFromObject(root)
+      const box = levelBox(unseenByScene)
       if (box.isEmpty()) return null
       const { x, y, z } = box.getSize()
       return { x, y, z }
@@ -812,15 +956,28 @@ export function createViewport(
         paneGizmos.set(index, handlesOn(host))
       }
     },
+    unseen: unseenByScene,
   })
 
-  const projection = createMainProjection(engine, world, canvas)
+  /** The world's own view: the scene's tab, the whole canvas or the quad layout's four views. */
+  const mainEye = eyeOf({
+    canvas,
+    sight: worldSight(world),
+    own: main,
+    surfaces: () => quad.surfaces(),
+    rayAt: (x, y) => quad.rayAt(x, y),
+    unseen: unseenByScene,
+    onMarquee: events.onMarquee,
+    handles: () => [gizmo, ...paneGizmos.values()],
+  })
+  eyes.push(mainEye)
+
   /** The HLOD level an eye forces, and every model drawn whole while nothing stands in. */
-  const streaming = createEditStreaming(world, { gameView: inGameView })
+  const streaming = createEditStreaming(world, { gameView: () => gameView })
   const hlodViewer = createHlodViewer(world, streaming)
 
   const refreshSelection = () => {
-    const objects = inGameView() ? [] : selectedObjects()
+    const objects = gameView ? [] : selectedObjects()
     outline.objects = objects
     // Nothing is re-aimed mid-gesture: re-centring the pivot while it carries the selection would
     // drag it away, and a detach would swallow the release that hands the selection back.
@@ -834,21 +991,16 @@ export function createViewport(
     if (target.kind === 'pivot') placePivot(pivot, target.objects, target.anchor)
     // Each view its own handles, at its own size and drawn in it alone (the engine sizes and draws
     // a control for its camera); each hears the pointer in its own rectangle only.
-    for (const one of gizmos()) {
-      if (held && one.object !== held) one.attach(held)
-      if (!held && one.object) one.detach()
-      // At once rather than a frame late: an attach and a mode both move where the cap lands.
-      fitHandleSize(one)
+    for (const eye of eyes) {
+      // A view looking through a camera cut holds nothing: its eye is the cut's.
+      const wanted = eye.aside ? null : held
+      for (const one of eye.handles()) {
+        if (wanted && one.object !== wanted) one.attach(wanted)
+        if (!wanted && one.object) one.detach()
+        // At once rather than a frame late: an attach and a mode both move where the cap lands.
+        fitHandleSize(one)
+      }
     }
-  }
-
-  /** The editor's own camera, whatever the first pane of the quad layout looks through. */
-  const placeCamera = (position: Vec3, target: Vec3) => {
-    main.position.set(...position)
-    world.controls.target?.set(...target)
-    main.lookAt(...target)
-    // A flat main view is placed the same: it takes the perspective camera's new placement.
-    projection.followMain()
   }
 
   const surfaceArmed = (): boolean => surfaceSnap.on && gizmoMode === 'translate'
@@ -936,7 +1088,7 @@ export function createViewport(
   const applyVisibility = () => {
     // Nothing hidden now nor by the last pass: the level's own visibility stands, and a drag
     // does not walk the whole scene on every step for nothing.
-    const hides = isolating(isolation) || !flags.icons || !flags.volumes || gameViewAsked
+    const hides = isolating(isolation) || !flags.icons || !flags.volumes || gameView
     if (!hides && !hid) return
     hid = hides
     for (const actor of synced?.actors ?? []) {
@@ -947,7 +1099,7 @@ export function createViewport(
       const id = actorIdOf(marker)
       const kind = id ? levelSync.actorOf(id)?.kind : undefined
       const volume = kind !== undefined && VOLUME_KINDS.has(kind)
-      const flag = !gameViewAsked && (volume ? flags.volumes : flags.icons)
+      const flag = !gameView && (volume ? flags.volumes : flags.icons)
       marker.visible = id && levelSync.objectOf(id) === marker ? marker.visible && flag : flag
     }
   }
@@ -964,7 +1116,7 @@ export function createViewport(
   const drawBounds = () => {
     bounds?.remove()
     bounds = null
-    if (!flags.bounds || inGameView()) return
+    if (!flags.bounds || gameView) return
     const positions: number[] = []
     for (const { id } of shown) {
       const kind = levelSync.actorOf(id)?.kind
@@ -984,8 +1136,8 @@ export function createViewport(
 
   /** The grid, the player's aids, the outline and the handles, as the Game View asks. */
   const applyAids = () => {
-    grid.setVisible(gridShown && !inGameView())
-    rigAids.setVisible(!inGameView())
+    grid.setVisible(gridShown && !gameView)
+    rigAids.setVisible(!gameView)
     refreshSelection()
     applyVisibility()
     drawBounds()
@@ -1029,42 +1181,42 @@ export function createViewport(
     }
   }
 
-  /** ADS's frame follow: where the followed selection's centre stood, and which one it was. */
-  let followed: { centre: V3; ids: string } | null = null
   /**
-   * ADS's `followSelection`: the camera and what it looks at shift together by however far the
-   * selection moved, so the angle and the distance stay the hand's. Another selection is seated
-   * afresh, never leapt to.
+   * ADS's `followSelection`, in each eye that follows: the camera and what it looks at shift
+   * together by however far the selection moved, so the angle and the distance stay the hand's.
+   * Another selection is seated afresh, never leapt to.
    */
   world.onFrame(() => {
-    const held = followed
-    const centre = held && selectionCentre()
-    if (!held || !centre) return
-    const ids = chosen().key
-    if (ids !== held.ids) {
-      followed = { centre, ids }
-      return
+    // Measured once a frame, as the first eye that follows asks: every eye sees one selection.
+    let centre: V3 | null | undefined
+    for (const eye of eyes) {
+      const held = eye.followed
+      if (!held) continue
+      if (centre === undefined) centre = selectionCentre()
+      if (!centre) continue
+      const ids = chosen().key
+      if (ids !== held.ids) {
+        eye.followed = { centre, ids }
+        continue
+      }
+      const [dx, dy, dz] = [
+        centre.x - held.centre.x,
+        centre.y - held.centre.y,
+        centre.z - held.centre.z,
+      ]
+      if (dx === 0 && dy === 0 && dz === 0) continue
+      eye.projection.shift(dx, dy, dz)
+      held.centre = centre
     }
-    const [dx, dy, dz] = [
-      centre.x - held.centre.x,
-      centre.y - held.centre.y,
-      centre.z - held.centre.z,
-    ]
-    if (dx === 0 && dy === 0 && dz === 0) return
-    projection.shift(dx, dy, dz)
-    held.centre = centre
   })
 
-  /** Pilot: the actor the camera carries, the one undo step its moves share, and the
-   *  pose last written to it. */
-  let pilot: { id: string; gesture: string; pose: string } | null = null
-  /** Puts an object where the editor camera stands, turned as it looks, and reads it back in its
+  /** Puts an object where an eye's camera stands, turned as it looks, and reads it back in its
    *  parent's frame. */
-  const onCamera = (id: string, object: Object3D): Transform => {
-    const eye = projection.eye()
-    eye.updateWorldMatrix(true, false)
-    const at = eye.getWorldPosition()
-    const turn = eye.getWorldQuaternion()
+  const onCamera = (eye: Eye, id: string, object: Object3D): Transform => {
+    const seen = eye.projection.eye()
+    seen.updateWorldMatrix(true, false)
+    const at = seen.getWorldPosition()
+    const turn = seen.getWorldQuaternion()
     scene.attach(object)
     object.position.set(at.x, at.y, at.z)
     object.quaternion.set(turn.x, turn.y, turn.z, turn.w)
@@ -1072,24 +1224,26 @@ export function createViewport(
     return transformOf(object)
   }
   world.onFrame(() => {
-    if (!pilot) return
-    const object = levelSync.objectOf(pilot.id)
-    // Gone from the level under the camera: there is nothing left to carry.
-    if (!object) {
-      pilot = null
-      useEditorStore.setState({ piloting: null })
-      return
+    for (const eye of eyes) {
+      const { pilot } = eye
+      if (!pilot) continue
+      const object = levelSync.objectOf(pilot.id)
+      // Gone from the level under the camera: there is nothing left to carry.
+      if (!object) {
+        eye.pilot = null
+        useEditorStore.setState({ piloting: null })
+        continue
+      }
+      const { quaternion: q, position: p } = eye.projection.eye()
+      const pose = [p.x, p.y, p.z, q.x, q.y, q.z, q.w].map(round).join(',')
+      if (pose === pilot.pose) continue
+      pilot.pose = pose
+      events.onMove(new Map([[pilot.id, onCamera(eye, pilot.id, object)]]), pilot.gesture)
     }
-    const { quaternion: q, position: p } = projection.eye()
-    const pose = [p.x, p.y, p.z, q.x, q.y, q.z, q.w].map(round).join(',')
-    if (pose === pilot.pose) return
-    pilot.pose = pose
-    events.onMove(new Map([[pilot.id, onCamera(pilot.id, object)]]), pilot.gesture)
   })
 
   /** The engine's own lens, what `setLens` gives back for a field left to it. */
   const lensRest = { fov: main.fov, near: main.near }
-  let lensAsked: { fov: number | null; near: number | null } = { fov: null, near: null }
 
   /** The open project's game mode, which a scene naming no mode of its own plays. */
   let gameMode: GameMode | undefined
@@ -1139,7 +1293,43 @@ export function createViewport(
     world.invalidate()
   }
 
-  return {
+  /** An eye's own camera placed, whatever it draws through now (a side, the flat projection). */
+  const placeCamera = (eye: Eye, position: Vec3, target: Vec3) => {
+    eye.own.position.set(...position)
+    eye.sight.target.set(...target)
+    eye.own.lookAt(...target)
+    // A flat view is placed the same: it takes the perspective camera's new placement.
+    eye.projection.followMain()
+  }
+
+  /** Frames, in an eye, the selection, or the whole level it draws when nothing is selected. */
+  const frameIn = (eye: Eye, ids: readonly string[]) => {
+    const box = ids.length ? engine.math.box3() : levelBox(eye.unseen)
+    for (const id of ids) {
+      const object = levelSync.objectOf(id)
+      if (!object) continue
+      const own = engine.math.box3().setFromObject(object)
+      // A node picked that draws nothing — a bone, an empty group — is framed on where it stands.
+      if (own.isEmpty())
+        own
+          .expandByPoint(object.getWorldPosition(engine.math.vector3()))
+          .expandByScalar(EMPTY_FRAME)
+      box.union(own)
+    }
+    if (box.isEmpty()) return
+    const seen = eye.projection.pose()
+    const direction = framingSideOf(seen.position, seen.target)
+    // The camera's lens and the canvas's shape: the engine frames a square at its default lens.
+    const pose = engine.pose.fromBounds(box, {
+      direction,
+      fov: eye.own.fov,
+      aspect: pictureAspect(eye.canvas, eye.sight.viewport),
+    })
+    placeCamera(eye, asVec3(pose.position), asVec3(pose.target))
+  }
+
+  /** What every view of the scene shares: its world, its level, the tools that work on it. */
+  const shared = {
     engine,
     world,
     sync: syncLevel,
@@ -1173,69 +1363,9 @@ export function createViewport(
     },
     /** Game view asked from the keyboard or a menu: no grid, icon, outline nor handle. */
     setEditorGameView(on: boolean) {
-      if (on === gameViewAsked) return
-      gameViewAsked = on
+      if (on === gameView) return
+      gameView = on
       applyAids()
-    },
-    /** The editor camera's vertical field of view (degrees) and near plane (metres). */
-    setLens(fov: number | null, near: number | null) {
-      // Written on a change only: a sequence looking through its camera sets the lens too.
-      if (fov === lensAsked.fov && near === lensAsked.near) return
-      lensAsked = { fov, near }
-      main.fov = fov ?? lensRest.fov
-      main.near = near ?? lensRest.near
-      projection.refit()
-    },
-    /** The editor camera's lens as it stands. */
-    lens: () => ({ fov: main.fov, near: main.near }),
-    /** The engine's own lens: what a field given back (`null`) returns to. */
-    lensDefaults: () => lensRest,
-    /** ADS's « Suivre la sélection »: frames the selection and keeps it framed, or lets go. */
-    setFollowing(on: boolean) {
-      if (!on) {
-        followed = null
-        return
-      }
-      if (followed) return
-      this.frame(chosen().list)
-      const centre = selectionCentre()
-      followed = centre ? { centre, ids: chosen().key } : null
-    },
-    /**
-     * Pilot: the camera jumps to the actor, looking where it faces, and from then on the actor
-     * goes wherever the camera is flown — one undo step for the whole flight. `null` ejects.
-     */
-    setPilot(id: string | null) {
-      if (id === (pilot?.id ?? null)) return
-      pilot = null
-      const object = id ? levelSync.objectOf(id) : null
-      if (!id || !object) return
-      object.updateWorldMatrix(true, false)
-      const at = object.getWorldPosition()
-      // Where its -Z points: the way the level's cameras and lamps face, and the camera looks.
-      const tip = object.localToWorld(engine.math.vector3(0, 0, -1))
-      const ahead = engine.math.vector3(tip.x - at.x, tip.y - at.y, tip.z - at.z)
-      const reach = PILOT_REACH / (Math.hypot(ahead.x, ahead.y, ahead.z) || 1)
-      placeCamera(
-        [at.x, at.y, at.z],
-        [at.x + ahead.x * reach, at.y + ahead.y * reach, at.z + ahead.z * reach],
-      )
-      const { quaternion: q, position: p } = projection.eye()
-      pilot = {
-        id,
-        gesture: `pilot:${id}:${++gestureSerial}`,
-        pose: [p.x, p.y, p.z, q.x, q.y, q.z, q.w].map(round).join(','),
-      }
-    },
-    /** Move to camera: each actor where the camera stands, turned as it looks. */
-    cameraMoves(ids: readonly string[]): Map<string, Transform> {
-      const moves = new Map<string, Transform>()
-      for (const id of ids) {
-        const object = levelSync.objectOf(id)
-        if (object) moves.set(id, onCamera(id, object))
-      }
-      world.invalidate()
-      return moves
     },
     /**
      * Snap to floor: each actor dropped straight down until it rests on what is under it — the
@@ -1283,21 +1413,12 @@ export function createViewport(
     /** The level document it shows. */
     document: events.document,
     /**
-     * An actor that is in no scene file, built in the view while a sequence that carries it is
-     * previewed: a spawnable stands in the editor's world only then. What takes it out of the view
-     * or away does nothing once the view closed (`createStandIns`).
+     * An actor that is in no scene file, built in the world while a sequence that carries it is
+     * previewed: a spawnable stands in the editor's world only then, drawn by the sequence's own
+     * view alone (`addView`). What takes it out of the view or away does nothing once the view
+     * closed (`createStandIns`).
      */
     spawnPreview: (actor: Actor) => standIns.add(actor),
-    /**
-     * Game view (G), which a sequence turns on while the view looks through its camera
-     * cuts: the grid, the player's aids, the outline and the handles go. The markers of cameras
-     * and lamps are left to the eye drawing the view to hide (`Camera.hidden`, `markers`).
-     */
-    setGameView(on: boolean) {
-      if (on === gameView) return
-      gameView = on
-      applyAids()
-    },
     /** The editor's own bodies — cameras, lamps, player starts — which no game ever draws. */
     markers: () => markersIn(root),
     setMode(mode: GizmoMode) {
@@ -1331,36 +1452,6 @@ export function createViewport(
       if (size === handleSize) return
       handleSize = size
       for (const one of gizmos()) fitHandleSize(one)
-    },
-    /** One view or the four of a modelling package (ADS's `setQuadView`). */
-    setLayout(layout: PaneLayout) {
-      if (layout !== 'single') projection.alone(false)
-      quad.setLayout(layout)
-      // The quad layout hands the world its own eye back: a flat main view takes it again.
-      projection.alone(layout === 'single')
-    },
-    /** ADS's projection of the main view: perspective, or orthographic keeping the view still. */
-    setProjection(kind: Projection) {
-      projection.set(kind)
-    },
-    /** What each of the four views shows (ADS's `setPaneViews`). */
-    setPaneViews(views: readonly PaneView[]) {
-      quad.setPaneViews(views)
-    },
-    /**
-     * Every view drawn now, the first one first: its rectangle of the canvas (null for the whole)
-     * and its eye. Read at each frame: the layout and the rectangles change with no event.
-     */
-    panes(): PaneSurface[] {
-      return quad.surfaces()
-    },
-    /** The world ray through a point of the viewport, as the view under it draws it. */
-    rayAt(x: number, y: number) {
-      return quad.rayAt(x, y)
-    },
-    /** What a viewport point lands on: the scene, the cameras' and lamps' bodies passed by. */
-    sceneryAt(x: number, y: number) {
-      return world.raycast(quad.rayAt(x, y), { skip: passedBy() })
     },
     /** The engine's statistics panel and frame profiling. */
     setDebug(stats: boolean, debug: boolean) {
@@ -1403,7 +1494,7 @@ export function createViewport(
     setGridVisible(visible: boolean) {
       if (visible === gridShown) return
       gridShown = visible
-      grid.setVisible(visible && !inGameView())
+      grid.setVisible(visible && !gameView)
       world.invalidate()
     },
     /**
@@ -1414,21 +1505,120 @@ export function createViewport(
       scene.add(studioLights(engine, MODEL_LIGHT))
       world.invalidate()
     },
-    placeCamera,
+    /** Settles once every model asked for so far has loaded, or failed (which the log reports). */
+    idle: levelSync.idle,
+  }
+
+  /**
+   * The world's shots, one after the other: each hides the aids and lends the world's view its
+   * eye's camera until it is taken, which a shot taken meanwhile would read as the scene's own and
+   * leave in place.
+   */
+  let shots: Promise<unknown> = Promise.resolve()
+  const shotInTurn = <T>(shot: () => Promise<T>): Promise<T> => {
+    const taken = shots.then(shot)
+    shots = taken.catch(() => undefined)
+    return taken
+  }
+
+  /** What one eye of the scene answers for: its camera, its lens, what is under a point of it. */
+  const eyeMembers = (eye: Eye) => ({
+    /** Its gestures, which the commands drive while it is the view the actions reach. */
+    navigation: eye.navigation,
+    /** The editor camera's vertical field of view (degrees) and near plane (metres). */
+    setLens(fov: number | null, near: number | null) {
+      // Written on a change only: a sequence looking through its camera sets the lens too.
+      if (fov === eye.lensAsked.fov && near === eye.lensAsked.near) return
+      eye.lensAsked = { fov, near }
+      eye.own.fov = fov ?? lensRest.fov
+      eye.own.near = near ?? lensRest.near
+      eye.projection.refit()
+    },
+    /** The editor camera's lens as it stands. */
+    lens: () => ({ fov: eye.own.fov, near: eye.own.near }),
+    /** The engine's own lens: what a field given back (`null`) returns to. */
+    lensDefaults: () => lensRest,
+    /** ADS's « Suivre la sélection »: frames the selection and keeps it framed, or lets go. */
+    setFollowing(on: boolean) {
+      if (!on) {
+        eye.followed = null
+        return
+      }
+      if (eye.followed) return
+      frameIn(eye, chosen().list)
+      const centre = selectionCentre()
+      eye.followed = centre ? { centre, ids: chosen().key } : null
+    },
     /**
-     * Where a viewport point's ray meets the ground (the grid, y = 0), through the view under it,
-     * or `null` when it looks up at the sky: what a drop on empty space lands on, right
-     * under the cursor.
+     * Pilot: the camera jumps to the actor, looking where it faces, and from then on the actor
+     * goes wherever the camera is flown — one undo step for the whole flight. `null` ejects.
+     */
+    setPilot(id: string | null) {
+      if (id === (eye.pilot?.id ?? null)) return
+      eye.pilot = null
+      const object = id ? levelSync.objectOf(id) : null
+      if (!id || !object) return
+      object.updateWorldMatrix(true, false)
+      const at = object.getWorldPosition()
+      // Where its -Z points: the way the level's cameras and lamps face, and the camera looks.
+      const tip = object.localToWorld(engine.math.vector3(0, 0, -1))
+      const ahead = engine.math.vector3(tip.x - at.x, tip.y - at.y, tip.z - at.z)
+      const reach = PILOT_REACH / (Math.hypot(ahead.x, ahead.y, ahead.z) || 1)
+      placeCamera(
+        eye,
+        [at.x, at.y, at.z],
+        [at.x + ahead.x * reach, at.y + ahead.y * reach, at.z + ahead.z * reach],
+      )
+      const { quaternion: q, position: p } = eye.projection.eye()
+      eye.pilot = {
+        id,
+        gesture: `pilot:${id}:${++gestureSerial}`,
+        pose: [p.x, p.y, p.z, q.x, q.y, q.z, q.w].map(round).join(','),
+      }
+    },
+    /** Move to camera: each actor where the camera stands, turned as it looks. */
+    cameraMoves(ids: readonly string[]): Map<string, Transform> {
+      const moves = new Map<string, Transform>()
+      for (const id of ids) {
+        const object = levelSync.objectOf(id)
+        if (object) moves.set(id, onCamera(eye, id, object))
+      }
+      world.invalidate()
+      return moves
+    },
+    /** ADS's projection of the view: perspective, or orthographic keeping the view still. */
+    setProjection(kind: Projection) {
+      eye.projection.set(kind)
+    },
+    /**
+     * Every view drawn now, the first one first: its rectangle of the canvas (null for the whole)
+     * and its eye. Read at each frame: the layout and the rectangles change with no event.
+     */
+    panes(): PaneSurface[] {
+      return eye.surfaces()
+    },
+    /** The world ray through a point of the view, as the pane under it draws it. */
+    rayAt(x: number, y: number) {
+      return eye.rayAt(x, y)
+    },
+    /** What a point of the view lands on: the scene, the cameras' and lamps' bodies passed by. */
+    sceneryAt(x: number, y: number) {
+      return world.raycast(eye.rayAt(x, y), { skip: passedBy() })
+    },
+    placeCamera: (position: Vec3, target: Vec3) => placeCamera(eye, position, target),
+    /**
+     * Where a point's ray meets the ground (the grid, y = 0), through the pane under it, or `null`
+     * when it looks up at the sky: what a drop on empty space lands on, right under the cursor.
      */
     groundAt(x: number, y: number): Vec3 | null {
-      const ray = quad.rayAt(x, y)
+      const ray = eye.rayAt(x, y)
       const along = groundDistance(ray)
       if (along === null) return null
       const { origin, direction } = ray
       return [round(origin.x + direction.x * along), 0, round(origin.z + direction.z * along)]
     },
     cameraPose(): { position: Vec3; target: Vec3 } {
-      const { position: p, target: t } = projection.pose()
+      const { position: p, target: t } = eye.projection.pose()
       return {
         position: [round(p.x), round(p.y), round(p.z)],
         target: [round(t.x), round(t.y), round(t.z)],
@@ -1436,72 +1626,164 @@ export function createViewport(
     },
     /** Frames the selection, or the whole level when nothing is selected. */
     frame(ids: readonly string[]) {
-      const box = engine.math.box3()
-      const objects = ids.length ? ids.map(id => levelSync.objectOf(id)) : [root]
-      for (const object of objects) {
-        if (!object) continue
-        const own = engine.math.box3().setFromObject(object)
-        // A node picked that draws nothing — a bone, an empty group — is framed on where it stands.
-        if (own.isEmpty() && ids.length)
-          own
-            .expandByPoint(object.getWorldPosition(engine.math.vector3()))
-            .expandByScalar(EMPTY_FRAME)
-        box.union(own)
-      }
-      if (box.isEmpty()) return
-      const seen = projection.pose()
-      const direction = framingSideOf(seen.position, seen.target)
-      // The camera's lens and the canvas's shape: the engine frames a square at its default lens.
-      const pose = engine.pose.fromBounds(box, {
-        direction,
-        fov: main.fov,
-        aspect: pictureAspect(canvas, world.viewport),
-      })
-      placeCamera(asVec3(pose.position), asVec3(pose.target))
+      frameIn(eye, ids)
     },
-    /** Settles once every model asked for so far has loaded, or failed (which the log reports). */
-    idle: levelSync.idle,
-    async screenshot(width = 1280, height = 720, type: 'image/png' | 'image/jpeg' = 'image/png') {
-      // Right after an open or an edit, the world may still be starting and models loading.
-      await world.ready
-      await levelSync.idle()
-      grid.setVisible(false)
-      rigAids.setVisible(false)
-      bounds?.setVisible(false)
-      // The cameras', lamps' and other editor actors' bodies, as ADS hides its markers from a shot.
-      const markers = markersIn(root).filter(marker => marker.visible)
-      for (const marker of markers) marker.visible = false
-      for (const one of gizmos()) one.detach()
-      outline.objects = []
-      try {
-        return await engine.capture.surface(world, { width, height, type })
-      } finally {
-        for (const marker of markers) marker.visible = true
-        applyAids()
-      }
+    screenshot(width = 1280, height = 720, type: 'image/png' | 'image/jpeg' = 'image/png') {
+      return shotInTurn(async () => {
+        // Right after an open or an edit, the world may still be starting and models loading.
+        await world.ready
+        await levelSync.idle()
+        grid.setVisible(false)
+        rigAids.setVisible(false)
+        bounds?.setVisible(false)
+        // The cameras', lamps' and other editor actors' bodies, as ADS hides its markers from a
+        // shot.
+        const markers = markersIn(root).filter(marker => marker.visible)
+        for (const marker of markers) marker.visible = false
+        for (const one of gizmos()) one.detach()
+        outline.objects = []
+        // The engine captures the world's own view: another canvas's is taken through its eye,
+        // lent to the world's for the shot (`docs/fr/ecarts-moteur.md`), then given back — unless
+        // the scene's tab looked through another camera meanwhile, which stays.
+        const drawing = world.camera
+        const lent = eye === mainEye ? null : eye.sight.camera
+        if (lent) world.camera = lent
+        try {
+          return await engine.capture.surface(world, { width, height, type })
+        } finally {
+          if (lent && world.camera === lent) world.camera = drawing
+          for (const marker of markers) marker.visible = true
+          applyAids()
+        }
+      })
+    },
+  })
+
+  /**
+   * Another canvas's view of this world (`world.addView`), as a sequence's tab looks at the scene
+   * its own tab shows — ONE scene, one level synced: its own eye, opened where the scene's stands,
+   * its navigation, its handles and the pointer over it, and the stand-ins every eye of the scene's
+   * tab leaves out. `onMarquee` draws its own rectangle. What it answers is what the actions reach
+   * while its tab is in front; `dispose` takes the view away, the world staying.
+   */
+  const addView = (into: HTMLCanvasElement, onMarquee: (box: ScreenBox | null) => void) => {
+    const own: Camera = engine.camera.perspective({ fov: lensRest.fov, near: lensRest.near })
+    const from = mainEye.projection.pose()
+    own.position.set(from.position.x, from.position.y, from.position.z)
+    own.lookAt(from.target.x, from.target.y, from.target.z)
+    const view = world.addView({ canvas: into, camera: own })
+    const seen: Sight = {
+      get camera() {
+        return view.camera
+      },
+      set camera(camera: Camera) {
+        view.camera = camera
+      },
+      target: engine.math.vector3(from.target.x, from.target.y, from.target.z),
+      viewport: undefined,
+      invalidate: () => world.invalidate(),
+    }
+    // One pane, the whole canvas, through whichever camera the view draws now.
+    const panes: PaneSurface[] = [{ index: 0, rect: null, camera: () => view.camera }]
+    const handles = handlesOn(view)
+    const held = [handles]
+    const closing = listeners()
+    const eye = eyeOf(
+      {
+        canvas: into,
+        sight: seen,
+        own,
+        surfaces: () => panes,
+        rayAt: (x, y) => engine.canvasRay(view.camera, into, { x, y }),
+        unseen: [],
+        onMarquee,
+        handles: () => held,
+      },
+      {
+        before: () => {
+          closing.emit()
+          closing.clear()
+        },
+        after: () => {
+          eyes.splice(eyes.indexOf(eye), 1)
+          handles.dispose()
+          view.dispose()
+          world.invalidate()
+        },
+      },
+    )
+    eyes.push(eye)
+    refreshSelection()
+    return {
+      ...shared,
+      ...eyeMembers(eye),
+      /** What a sequence's camera cuts are lent to (`SequenceView`): this view alone. */
+      sight: seen,
+      /**
+       * Whether the view looks through a sequence's camera cut: its handles are put away while it
+       * does. The scene's own tab keeps its own, and its grid and outline (the world's, which every
+       * view draws: `docs/fr/ecarts-moteur.md`).
+       */
+      setHandlesAside(on: boolean) {
+        if (on === eye.aside) return
+        eye.aside = on
+        refreshSelection()
+        world.invalidate()
+      },
+      /**
+       * Whether the view is drawn: its tab hidden, the world's frames leave it out. The engine has
+       * no pause for a view: it is capped at the least rate there is, whose wait between two images
+       * overflows to forever (`capSkips`); shown again, it is drawn from the world's next frame on
+       * (`docs/fr/ecarts-moteur.md`).
+       */
+      setDrawn(drawn: boolean) {
+        view.maxFrameRate = drawn ? Number.POSITIVE_INFINITY : Number.MIN_VALUE
+        if (drawn) world.invalidate()
+      },
+      /**
+       * Runs `listener` as the view closes, while it still stands — before its eye and its handles
+       * go —: what was lent to it given back first. Answers what takes it off.
+       */
+      onClose: closing.on,
+      dispose: () => eye.close(),
+    }
+  }
+
+  return {
+    ...shared,
+    ...eyeMembers(mainEye),
+    addView,
+    /**
+     * One view or the four of a modelling package (ADS's `setQuadView`), in the world's own
+     * canvas: the engine lays views over rectangles of that canvas alone (`ViewOptions.viewport`).
+     */
+    setLayout(layout: PaneLayout) {
+      if (layout !== 'single') mainEye.projection.alone(false)
+      quad.setLayout(layout)
+      // The quad layout hands the world its own eye back: a flat main view takes it again.
+      mainEye.projection.alone(layout === 'single')
+    },
+    /** What each of the four views shows (ADS's `setPaneViews`). */
+    setPaneViews(views: readonly PaneView[]) {
+      quad.setPaneViews(views)
     },
     dispose() {
+      // The views drawn into other canvases first: they leave with the world.
+      for (const eye of eyes.slice(1)) eye.close()
       // A rebuild still on its way is dropped, not placed in a world that is going.
       levelSync.stop()
       stopWatching()
       stopFiles()
-      surface.removeEventListener('pointerdown', noteAlt, { capture: true })
-      surface.removeEventListener('pointerdown', press)
-      surface.removeEventListener('pointerdown', armMarquee)
-      surface.removeEventListener('pointerup', release)
-      window.removeEventListener('pointermove', moveMarquee)
-      window.removeEventListener('pointermove', notePressMove)
-      window.removeEventListener('pointerup', endMarquee)
-      window.removeEventListener('pointercancel', dropMarquee)
-      dropMarquee()
+      // Its navigation and projection with the pointer over it, as an added view's go.
+      mainEye.close()
       display.dispose()
-      navigation.dispose()
+      // The speed the walk and the flight were given is the session's, gone with its view.
+      useEditorStore.setState({ flySpeed: null })
       viewsWanted = false
       for (const view of worldViews) view.dispose()
       rigAids.dispose()
       lightMarkers.dispose()
       offPalette()
-      projection.dispose()
       quad.dispose()
       for (const one of gizmos()) one.dispose()
       // A look landing later draws nothing more, and tells no one.
@@ -1513,7 +1795,17 @@ export function createViewport(
   }
 }
 
-export type Viewport = ReturnType<typeof createViewport>
+/** A level document's own view, its world with it: the scene's tab, a model's, a pawn's. */
+export type SceneViewport = ReturnType<typeof createViewport>
+
+/**
+ * A view the actions reach: a document's own, or one drawn in another canvas (`addView`) — what
+ * both answer, the quad layout being the world's own canvas's alone.
+ */
+export type Viewport = Omit<SceneViewport, 'addView' | 'setLayout' | 'setPaneViews'>
+
+/** A view of a scene's world drawn into a canvas of its own: a sequence's tab. */
+export type BorrowedViewport = ReturnType<SceneViewport['addView']>
 
 /** How far round a node that draws nothing a frame on it reaches, in metres. */
 const EMPTY_FRAME = 0.25

@@ -7,7 +7,7 @@ import {
   type Command,
   type History,
 } from '@/core/history'
-import { inEditGesture, newEditGesture } from '@/core/gesture'
+import { inEditGesture, nameEditGesture, newEditGesture } from '@/core/gesture'
 import { createKeyedHistory } from '@/core/historySteps'
 import { cachedOn } from '@/engines/core/cachedOn'
 import { i18n } from '@/i18n/i18n'
@@ -403,6 +403,9 @@ export function editLevel(id: string, change: (level: Level) => Level): Level {
   // a drag a ⌘Z took back is refused here (`GestureCancelled`).
   const merges = levelHistory.merges(undefined, true)
   const changed = change(level)
+  // Each edit made names its id: a gesture Auto Key writes in under that name ends with another
+  // edit, and an edit refused (thrown above) ends none.
+  nameEditGesture(id)
   const after = taker && changed !== level ? taker(id, level, changed) : changed
   // All of it taken: the level has nothing to undo.
   if (after === level && changed !== level) return level
@@ -431,6 +434,9 @@ export const redoLevel = (): boolean => levelHistory.redo()
 
 /** The Undo History's jump: undone or redone until `applied` entries are applied. */
 export const jumpLevelHistory = (applied: number): boolean => levelHistory.jump(undefined, applied)
+
+/** A step of the sequence undone with the scene (`jointHistory.ts`): the scene's redo ends. */
+export const levelSteppedBeside = (): void => levelHistory.steppedBeside(undefined)
 
 /** The Undo History's « Discard History »: the level, modified or not, stays as it is. */
 export const clearLevelHistory = (): void => levelHistory.clear()

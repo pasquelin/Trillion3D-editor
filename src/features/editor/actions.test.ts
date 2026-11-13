@@ -251,6 +251,24 @@ describe('bringing a tab forward', () => {
     })
   })
 
+  // Its view is a second canvas on the scene's world, which the terrain and foliage brushes do not
+  // hear: it works in Select, and the scene's mode comes back with the scene's tab.
+  it('works a sequence’s tab in Select, the scene’s own mode given back with its tab', async () => {
+    const stop = followFrontTab()
+    await asAgent('editor.showDocument', { path: 'level' })
+    await asAgent('editor.setMode', { mode: 'landscape' })
+
+    openDocument('levelSequence', 'Sequences/Intro.seq.json')
+    expect(useEditorStore.getState().mode).toBe('select')
+    await expect(asAgent('editor.setMode', { mode: 'landscape' })).resolves.toMatchObject({
+      ok: false,
+    })
+
+    await asAgent('editor.showDocument', { path: 'level' })
+    stop()
+    expect(useEditorStore.getState().mode).toBe('landscape')
+  })
+
   it('finds a tab by the file it holds, the open scene’s path naming the level’s', async () => {
     await asAgent('editor.showDocument', { path: SCENE })
     expect(front()).toBe('level')

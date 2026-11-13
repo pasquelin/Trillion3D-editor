@@ -4,10 +4,12 @@ import { DOCUMENT_KIND_SPECS, type DocumentHistory } from '@/features/document/d
 import {
   DOCUMENT_KINDS,
   documentIdParts,
+  followSequencerTrail,
   useFrontDocument,
   type DocumentKind,
 } from '@/features/shell/documents'
 import { followAll, type Followed, type FrontVerb } from '@/features/shell/frontVerbs'
+import { jointCan, SCENE_HISTORY } from '@/features/sequencer/jointHistory'
 import { needs } from '@/features/shell/menuRefusals'
 import { meets, panelStateOf } from '@/features/shell/panels'
 import { useEditorStore, type EditorMode } from '@/stores/editor'
@@ -47,6 +49,8 @@ export const HISTORY_STORES: readonly Followed[] = [
   useFrontDocument,
   // A mode may bring its own history in front (`modeHistory`).
   useEditorStore,
+  // The sequence shown, whose history the scene's ⌘Z steps with (`jointHistory.ts`).
+  { subscribe: followSequencerTrail },
   ...FAMILIES.map(family => family.store),
 ]
 
@@ -130,19 +134,21 @@ function frontSource(): HistorySource | null {
 
 /**
  * Why Annuler or Rétablir has nothing to do on the history in front (`frontHistory`) — a document
- * still opening has none yet. Null for any other verb, and on a tab that answers for itself.
+ * still opening has none yet; the scene and the sequence open with it share theirs
+ * (`jointHistory.ts`). Null for any other verb, and on a tab that answers for itself.
  */
 export function frontStepRefusal(verb: FrontVerb): string | null {
   if (verb !== 'undo' && verb !== 'redo') return null
   const front = frontHistory()
   if (!front) return null
+  const why = verb === 'undo' ? 'menus.needs.nothingToUndo' : 'menus.needs.nothingToRedo'
+  const joint = jointCan(verb, front === 'level' ? SCENE_HISTORY : front.path)
+  if (joint !== null) return needs(joint, why)
   const history =
     front === 'level'
       ? useLevelStore.getState().history
       : front.family.store.getState().entries[front.path]?.history
-  return verb === 'undo'
-    ? needs(!!history && canUndo(history), 'menus.needs.nothingToUndo')
-    : needs(!!history && canRedo(history), 'menus.needs.nothingToRedo')
+  return needs(!!history && (verb === 'undo' ? canUndo : canRedo)(history), why)
 }
 
 /**

@@ -1,5 +1,6 @@
-import type { Camera, World } from 'trillion3d'
+import type { Camera, Object3D } from 'trillion3d'
 import type { Engine } from './loadEngine'
+import type { Sight } from './sight'
 import { attachPaneNavigation } from './paneNavigation'
 import { add, length, scale, sub, type V3 } from '@shared/vec3'
 import { gazeOf, gazeTargetOf } from './navigationMath'
@@ -40,16 +41,24 @@ const v3 = ({ x, y, z }: V3): V3 => ({ x, y, z })
  * stands in for the perspective one, swapped in keeping the view still — the same placement, its
  * box as tall at the orbit target as the field of view made it there — and orbited, panned and
  * zoomed by the gestures the quad layout's views use. The engine fixes a camera's projection at
- * its making, hence two cameras rather than one switched.
+ * its making, hence two cameras rather than one switched. Of one view of the world (`sight`): the
+ * world's own, or one drawn into another canvas; the flat eye draws nothing the view's own eye
+ * leaves out (`unseen`).
  */
-export function createMainProjection(engine: Engine, world: World, canvas: HTMLCanvasElement) {
-  const main = world.camera
+export function createMainProjection(
+  engine: Engine,
+  sight: Sight,
+  canvas: HTMLCanvasElement,
+  unseen: readonly Object3D[] = [],
+) {
+  const main = sight.camera
   const flat: Camera = engine.camera.orthographic({
     near: main.near,
     far: main.far,
     top: 1,
     bottom: -1,
   })
+  if (unseen.length) flat.hidden = unseen
   const target: V3 = { x: 0, y: 0, z: 0 }
   let kind: Projection = 'perspective'
   /** Whether the main view is the whole surface rather than the quad layout's first pane. */
@@ -57,7 +66,7 @@ export function createMainProjection(engine: Engine, world: World, canvas: HTMLC
   /** The eye the main view drew through last: a hand-over carries the view from it. */
   let drawing: Camera = main
 
-  const navigation = attachPaneNavigation(world, canvas, {
+  const navigation = attachPaneNavigation(sight, canvas, {
     camera: () => flat,
     get target() {
       return target
@@ -65,7 +74,7 @@ export function createMainProjection(engine: Engine, world: World, canvas: HTMLC
     turns: () => true,
     live: () => drawing === flat,
     // The main view's own rectangle: the whole canvas, or the first pane of the quad layout.
-    rect: () => world.viewport ?? null,
+    rect: () => sight.viewport ?? null,
   })
 
   /** ADS's `fitProjection`: the box as tall at the target as the field of view makes it there. */
@@ -86,7 +95,7 @@ export function createMainProjection(engine: Engine, world: World, canvas: HTMLC
   /** The flat eye takes the perspective one's placement, its pivot straight ahead of it, and its
    *  zoom let go: framing anew shows what it frames. */
   const takeMain = () => {
-    const looked = world.controls.target ?? { x: 0, y: 0, z: 0 }
+    const looked = sight.target
     flat.position.set(main.position.x, main.position.y, main.position.z)
     flat.quaternion.set(main.quaternion.x, main.quaternion.y, main.quaternion.z, main.quaternion.w)
     Object.assign(target, gazeTargetOf(v3(main.position), gazeOf(main.quaternion), v3(looked)))
@@ -101,7 +110,7 @@ export function createMainProjection(engine: Engine, world: World, canvas: HTMLC
     const at = spentZoom(v3(flat.position), target, flat.zoom, main)
     main.position.set(at.x, at.y, at.z)
     main.quaternion.set(flat.quaternion.x, flat.quaternion.y, flat.quaternion.z, flat.quaternion.w)
-    world.controls.target?.set(target.x, target.y, target.z)
+    sight.target.set(target.x, target.y, target.z)
     main.updateMatrixWorld()
   }
 
@@ -114,10 +123,11 @@ export function createMainProjection(engine: Engine, world: World, canvas: HTMLC
     if (wanted === drawing) return
     if (wanted === main) giveBack()
     else takeMain()
-    // Only the world's own eye is swapped: a side the quad layout's first pane shows stays.
-    if (world.camera === drawing) world.camera = wanted
+    // Only the view's own eye is swapped: a side the quad layout's first pane shows stays, and so
+    // does a sequence's camera cut.
+    if (sight.camera === drawing) sight.camera = wanted
     drawing = wanted
-    world.invalidate()
+    sight.invalidate()
   }
 
   return {
@@ -139,18 +149,17 @@ export function createMainProjection(engine: Engine, world: World, canvas: HTMLC
     /** The perspective camera was placed (framed, a bookmark, an agent): the flat eye follows. */
     followMain() {
       if (drawing === flat) takeMain()
-      world.invalidate()
+      sight.invalidate()
     },
     /** The lens changed: the box and the planes it gives the flat eye (ADS's `setFieldOfView`). */
     refit() {
       if (drawing === flat) size()
-      world.invalidate()
+      sight.invalidate()
     },
     eye,
     /** The view as a perspective camera would stand to show it: what bookmarks and agents read. */
     pose(): { position: V3; target: V3 } {
-      if (drawing === main)
-        return { position: v3(main.position), target: v3(world.controls.target ?? target) }
+      if (drawing === main) return { position: v3(main.position), target: v3(sight.target) }
       return {
         position: spentZoom(v3(flat.position), target, flat.zoom, main),
         target: v3(target),
@@ -167,14 +176,14 @@ export function createMainProjection(engine: Engine, world: World, canvas: HTMLC
         Object.assign(target, { x: target.x + dx, y: target.y + dy, z: target.z + dz })
         flat.setViewTarget(target)
       } else {
-        const looked = world.controls.target
-        looked?.set(looked.x + dx, looked.y + dy, looked.z + dz)
+        const looked = sight.target
+        looked.set(looked.x + dx, looked.y + dy, looked.z + dz)
       }
-      world.invalidate()
+      sight.invalidate()
     },
     dispose() {
       navigation.dispose()
-      if (world.camera === flat) world.camera = main
+      if (sight.camera === flat) sight.camera = main
     },
   }
 }

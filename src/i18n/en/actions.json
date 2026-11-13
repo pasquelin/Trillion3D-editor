@@ -349,6 +349,8 @@
       "seek": "Move the playhead",
       "selectKeys": "Pick keys",
       "lockCameraCuts": "Lock viewport to camera cuts",
+      "letterbox": "Letterbox of the sequence’s view",
+      "safeFrames": "Safe frames of the sequence’s view",
       "showCurves": "Show the curves",
       "addAudio": "Add a sound to the sequence",
       "editAudio": "Edit a sound of the sequence",

@@ -83,6 +83,7 @@
         "details": "Ouvre ou referme Détails : les réglages de ce qui est sélectionné, ou de la scène quand rien ne l’est",
         "quality": "Ouvre ou referme Qualité du rendu : le préréglage et les groupes de qualité du moteur",
         "gameMode": "Ouvre ou referme le Mode de jeu : les scènes sur lesquelles s’ouvrent le jeu et l’éditeur, et comment se jouent le projet et la scène ouverte",
+        "sequencer": "Ouvre ou referme le Sequencer : les pistes, les clés et les plans de la séquence dont l’onglet est à l’écran",
         "content": "Ouvre ou referme le Navigateur de contenu : les fichiers du projet",
         "log": "Ouvre ou referme le Journal de sortie : ce que disent l’éditeur, le jeu et les IA",
         "problems": "Ouvre ou referme les Problèmes : les erreurs et avertissements des scripts ouverts, un clic mène à la ligne",

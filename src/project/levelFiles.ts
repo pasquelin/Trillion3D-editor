@@ -19,7 +19,7 @@ import { claimedPath, making, newDocumentPath } from './documentPaths'
 import { movedHint } from './layoutMigration'
 import { levelFromTemplate } from './levelTemplates'
 import { writeFolderFor } from './roleFolders'
-import { currentViewport } from '@/engine/viewportRegistry'
+import { ownedView } from '@/engine/viewportRegistry'
 
 /** Scenes as files: `<the scenes role's folder>/<Name>.scene.json`, `Scenes/Main.scene.json`. */
 
@@ -78,9 +78,10 @@ const asSceneFile = (level: Level): Level => ({
 
 /** Saves the open scene where it was read from, with the editor camera where it stands. */
 export async function saveLevel(): Promise<string> {
-  const { path } = useLevelStore.getState()
+  const { path, document } = useLevelStore.getState()
   if (!path) throw new Error('No scene is open')
-  const camera = currentViewport()?.cameraPose()
+  // The document's own view's eye, never a sequence's tab looking at the same scene.
+  const camera = ownedView(document).viewport?.cameraPose()
   await saving.during(path, () =>
     writeOpenLevel(level =>
       writeJson(

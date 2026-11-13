@@ -44,6 +44,8 @@ type QuadHost = {
   onCameraSteered(id: string, pose: CameraPose): void
   /** A pane was added or taken away: what binds to each canvas follows. */
   onPanes(): void
+  /** What no view of the layout draws: a sequence's stand-ins, the sequence's own view's alone. */
+  unseen: readonly Object3D[]
 }
 
 /** The near and far planes of a side view: it stands `SIDE_VIEW_DISTANCE` away, and sees past. */
@@ -89,9 +91,16 @@ export function createQuadView(
   let panes: Pane[] = []
   let rects: PaneRect[] = []
 
+  /** A pane's eye, drawing nothing the layout leaves out. */
+  const unseeing = (camera: Camera): Camera => {
+    if (host.unseen.length) camera.hidden = host.unseen
+    return camera
+  }
   const newFlat = () =>
-    engine.camera.orthographic({ near: SIDE_NEAR, far: SIDE_FAR, top: 3, bottom: -3 })
-  const newLens = () => engine.camera.perspective({ fov: main.fov, near: main.near })
+    unseeing(engine.camera.orthographic({ near: SIDE_NEAR, far: SIDE_FAR, top: 3, bottom: -3 }))
+  const newLens = () => unseeing(engine.camera.perspective({ fov: main.fov, near: main.near }))
+  /** Whether an eye hides more than the layout does: a camera of the level's own body. */
+  const hidesMore = (camera: Camera) => camera.hidden.length !== host.unseen.length
 
   const cameraOf = (pane: Pane): Camera =>
     pane.view ? pane.view.camera : pane.index === 0 && pane.shows !== 'free' ? pane.flat : main
@@ -159,7 +168,7 @@ export function createQuadView(
     }
     if (pane.shows === 'free') {
       // A lens that looked through a camera of the level shows its marker again.
-      if (pane.lens.hidden.length) pane.lens.hidden = []
+      if (hidesMore(pane.lens)) pane.lens.hidden = host.unseen
       // ...and the editor's optics, a camera of the level having lent it its own.
       applyLens(pane.lens, { ...lensOfEye(main), zoom: 1 })
       if (pane.index === 0) world.camera = main
@@ -176,7 +185,7 @@ export function createQuadView(
     const from = add(target, scale(SIDE_DIRECTION[pane.shows], SIDE_VIEW_DISTANCE))
     // The flat eye may have looked through an orthographic camera of the level, its bars, its
     // overscan and its look with it: a side again, bare.
-    if (flat.hidden.length) flat.hidden = []
+    if (hidesMore(flat)) flat.hidden = host.unseen
     applyLens(flat, {
       projection: 'orthographic',
       fov: flat.fov,
@@ -214,7 +223,7 @@ export function createQuadView(
       if (pane.view && pane.view.camera !== lens) pane.view.camera = lens
       applyLens(lens, held.lens)
       // The camera's own marker stands around the lens: seen from inside, it hides the view.
-      if (lens.hidden[0] !== held.object) lens.hidden = [held.object]
+      if (lens.hidden[0] !== held.object) lens.hidden = [held.object, ...host.unseen]
       lens.position.set(position.x, position.y, position.z)
       lens.quaternion.set(turn.x, turn.y, turn.z, turn.w)
       // What the orbit of that pane turns around: a point ahead of the lens.

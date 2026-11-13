@@ -349,6 +349,8 @@
       "seek": "Pindahkan penanda waktu",
       "selectKeys": "Pilih key",
       "lockCameraCuts": "Lihat melalui potongan kamera",
+      "letterbox": "Bilah hitam tampilan sekuens",
+      "safeFrames": "Bingkai aman tampilan sekuens",
       "showCurves": "Tampilkan kurva",
       "addAudio": "Tambahkan suara ke sekuens",
       "editAudio": "Ubah suara sekuens",

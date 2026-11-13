@@ -35,7 +35,7 @@ import {
   documentIdParts,
   documentOf,
   isSequenceTab,
-  openDocumentIds,
+  otherTabs,
   openDocuments,
   openTabsSaid,
   sequencerTrail,
@@ -47,6 +47,7 @@ import {
 } from '@/features/shell/documents'
 import { holdsUnsavedWork } from '@/features/document/documentKinds'
 import { onTrail, sequencerUnsaved } from '@/features/sequencer/sequencerTrail'
+import { useSequenceViewOptions } from '@/stores/sequenceView'
 import { closeTabs, KEPT, LeavingAnswer } from '@/features/shell/Document/unsavedDocuments'
 import { i18n } from '@/i18n/i18n'
 import { normalizePath } from '@/vfs/types'
@@ -129,6 +130,12 @@ function armShownSection(mode: EditorMode, section: string, source: ActionSource
 
 /** The editor itself: what it can do, what it shows, what it said. */
 
+/** How the sequence's tab looks at the scene, as `editor.state` tells an agent. */
+function sequenceViewSaid() {
+  const { lockCuts, letterbox, aspect, safeFrames } = useSequenceViewOptions.getState()
+  return { lockCameraCuts: lockCuts, letterbox, aspect, safeFrames }
+}
+
 export const EDITOR_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'editor.help',
@@ -165,7 +172,7 @@ export const EDITOR_ACTIONS: ActionDef[] = [
     name: 'editor.state',
     title: 'actions.editor.state',
     description:
-      'What the editor shows now: the open project and scene, unsaved changes, the open tabs of the centre (documents: kind, path, title, unsaved — what editor.showDocument and editor.closeDocument name; the Level Sequence open in the Sequencer, the scene editor’s panel under the viewport, among them as kind levelSequence), the Sequencer’s trail (sequencer.trail: the sequences gone down through to the one it shows, outermost first, that one last — its breadcrumb, empty while it shows none; sequencer.unsaved: those the trail went into, gone back up from included, holding unsaved work, which are settled together when the trail ends; sequencer.offTrail: Level Sequences holding unsaved work the trail does not hold — edited by path, unseen —, which levelSequence.save saves, else asked about when the project or the page is left), the selection, play mode, the transform tool, and how the viewport is looked at (view: display mode, game view, immersive, maximized, following, the piloted actor, the actors it isolates or hides, the show flags, the lens).',
+      'What the editor shows now: the open project and scene, unsaved changes, the open tabs of the centre (documents: kind, path, title, unsaved — what editor.showDocument and editor.closeDocument name; the Level Sequence open, one at a time, among them as kind levelSequence: its tab is its own view of the open scene, titled after it and its scene, « Intro — Main », its tracks in the Sequencer below), the Sequencer’s trail (sequencer.trail: the sequences gone down through to the one it shows, outermost first, that one last — its breadcrumb, empty while it shows none; sequencer.unsaved: those the trail went into, gone back up from included, holding unsaved work, which are settled together when the trail ends; sequencer.offTrail: Level Sequences holding unsaved work the trail does not hold — edited by path, unseen —, which levelSequence.save saves, else asked about when the project or the page is left; sequencer.view: how the sequence’s tab looks at the scene — lockCameraCuts, letterbox, aspect, safeFrames, each off at first: levelSequence.lockCameraCuts, levelSequence.letterbox, levelSequence.safeFrames), the selection, play mode, the transform tool, and how the viewport is looked at (view: display mode, game view, immersive, maximized, following, the piloted actor, the actors it isolates or hides, the show flags, the lens).',
     input: z.object({}),
     risk: 'read',
     run: () => {
@@ -183,7 +190,11 @@ export const EDITOR_ACTIONS: ActionDef[] = [
             }
           : null,
         documents: openDocuments().map(tab => ({ ...tab, unsaved: holdsUnsavedWork(tab) })),
-        sequencer: { trail: sequencerTrail().trail, ...sequencerUnsaved() },
+        sequencer: {
+          trail: sequencerTrail().trail,
+          ...sequencerUnsaved(),
+          view: sequenceViewSaid(),
+        },
         selection: levelState.selection,
         mode: editor.mode,
         play: editor.play,
@@ -257,7 +268,7 @@ export const EDITOR_ACTIONS: ActionDef[] = [
     name: 'editor.showDocument',
     title: 'actions.editor.showDocument',
     description:
-      'Brings an open tab of the centre to the front, as a click on it does: "level" (or the open scene’s path) for the level’s viewport, else the project path of the file the tab holds — a script, an interface, a material, the sequence the Sequencer shows (the level’s viewport comes forward with it). The tab in front decides what other actions reach: the panels offered (editor.showPanel), the viewport modes (editor.setMode, the level only), the file an action without path acts on. Opens nothing: a file with no tab opens with files.open. Returns the kind and path of the tab now in front.',
+      'Brings an open tab of the centre to the front, as a click on it does: "level" (or the open scene’s path) for the level’s viewport, else the project path of the file the tab holds — a script, an interface, a material, a sequence (its own view of the scene). The tab in front decides what other actions reach: the panels offered (editor.showPanel), the viewport modes (editor.setMode, the level only), the file an action without path acts on. Opens nothing: a file with no tab opens with files.open. Returns the kind and path of the tab now in front.',
     input: z.object({ path: TabPath }),
     risk: 'read',
     run: ({ path }) => {
@@ -270,7 +281,7 @@ export const EDITOR_ACTIONS: ActionDef[] = [
     name: 'editor.closeDocument',
     title: 'actions.editor.closeDocument',
     description:
-      'Closes an open tab of the centre, as its cross does: "level" (or the open scene’s path) for the level’s viewport, which closes the scene and the Sequencer with it, else the project path of the file the tab holds (the sequence the Sequencer shows closes the Sequencer). Closing the level’s tab or the Sequencer ends the Sequencer’s trail: every sequence on it holding unsaved work is settled with that tab’s own document, in one round at its turn — a person asked about each, a Cancel keeping the tab and the trail alike. The file stays in the project. kind picks one view of a file open in two tabs (a control map as a form and, kind code, as text), its edits apart from the other’s; without it every tab holding the file closes. Two views of one file both holding unsaved work, among the tabs to close (others: true included), are refused: close one view at a time, passing kind. others: true closes every other tab instead — { path: "level", others: true } leaves only the level and its Sequencer; keeping the sequence the Sequencer shows keeps the level too, which the Sequencer cannot outlive. A tab holding unsaved work is never closed silently: the tabs close one after another, a person asked about each at its turn, a Cancel stopping the run there; an agent passes saveFirst (saved as ⌘S saves, then closed; a picture that is not a PNG goes to a PNG beside it, and closed reports the PNG) or discardUnsaved (the edits are dropped), else the call is refused with the list, the trail’s included, and nothing closes; a save that does not write, or new work landing during it, stops the run, refused with why, what closed before and what stays open. It waits its turn behind any question about unsaved work on screen — one at a time — while a refusal needing no wait answers at once. A tab no longer open by its turn (closed or moved meanwhile) is left alone, said in notes, saved if a save of this call had written it. Returns closed and open ({ kind, path, title }).',
+      'Closes an open tab of the centre, as its cross does: "level" (or the open scene’s path) for the level’s viewport, which closes the scene and the sequence’s tab with it — its view draws the scene —, else the project path of the file the tab holds. Closing the level’s tab or the sequence’s ends the Sequencer’s trail: every sequence on it holding unsaved work is settled with that tab’s own document, in one round at its turn — a person asked about each, a Cancel keeping the tab and the trail alike. The file stays in the project. kind picks one view of a file open in two tabs (a control map as a form and, kind code, as text), its edits apart from the other’s; without it every tab holding the file closes. Two views of one file both holding unsaved work, among the tabs to close (others: true included), are refused: close one view at a time, passing kind. others: true closes every other tab instead — { path: "level", others: true } leaves only the level; keeping the sequence’s tab keeps the level too, whose scene its view draws. A tab holding unsaved work is never closed silently: the tabs close one after another, a person asked about each at its turn, a Cancel stopping the run there; an agent passes saveFirst (saved as ⌘S saves, then closed; a picture that is not a PNG goes to a PNG beside it, and closed reports the PNG) or discardUnsaved (the edits are dropped), else the call is refused with the list, the trail’s included, and nothing closes; a save that does not write, or new work landing during it, stops the run, refused with why, what closed before and what stays open. It waits its turn behind any question about unsaved work on screen — one at a time — while a refusal needing no wait answers at once. A tab no longer open by its turn (closed or moved meanwhile) is left alone, said in notes, saved if a save of this call had written it. Returns closed and open ({ kind, path, title }).',
     input: LeavingAnswer.extend({
       path: TabPath,
       kind: DocumentKind.optional().describe(
@@ -288,21 +299,13 @@ export const EDITOR_ACTIONS: ActionDef[] = [
       )
       if (named.length === 0)
         throw new Error(`No open tab holds ${path}${kind ? ` as ${kind}` : ''}. ${openTabsSaid()}`)
-      // The Sequencer cannot outlive its level: kept, it keeps the level, and its trail; the level
-      // kept keeps its Sequencer, which has no tab of its own.
-      const keepsSequencer = others && named.some(isSequenceTab)
-      const keepsLevel = others && named.includes('level')
-      const kept = (id: string) =>
-        named.includes(id) ||
-        (keepsSequencer && id === 'level') ||
-        (keepsLevel && isSequenceTab(id))
-      const closing = others ? openDocumentIds().filter(id => !kept(id)) : named
-      // The Sequencer is the scene editor's: the level's tab takes it away when it goes.
+      const closing = others ? otherTabs(named) : named
+      // A sequence's view draws the scene: the level's tab takes it away when it goes.
       const level = closing.includes('level')
       const asked = level ? closing.filter(id => !isSequenceTab(id)) : closing
       // A person answers each view's question, and the cross names its view.
       if (!isPersonSource(source)) refuseUnsavedViews(asked)
-      // The trail ends with the level's tab or the Sequencer's, whichever closes first: settled
+      // The trail ends with the level's tab or the sequence's, whichever closes first: settled
       // with it in one round, a Cancel there keeping the tab and the trail alike.
       const endsTrail = (id: string) =>
         shownSequence() !== null && (id === 'level' || isSequenceTab(id)) ? onTrail : null

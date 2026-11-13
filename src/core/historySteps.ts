@@ -124,6 +124,18 @@ export function createKeyedHistory<K, S>(
       const last = gestures.get(key) ?? null
       return now === null ? byId && last === null : last === now
     },
+    /**
+     * Another history undone with `key`'s took a step (a scene's and its sequence's are one ⌘Z,
+     * `jointHistory.ts`): as a step of its own would, it ends `key`'s redo, and outside a gesture
+     * its next step merges into none by id — it would take back what came before that step. A
+     * step of `key` taken in a gesture merges only inside it, so a step beside never ends it.
+     */
+    steppedBeside(key: K): void {
+      if (currentEditGesture() === null && (gestures.get(key) ?? null) === null)
+        gestures.set(key, newEditGesture())
+      const held = read(key)
+      if (held?.history.future.length) write(key, held.state, { ...held.history, future: [] })
+    },
     /** A step of `key` was pushed, in the gesture under way: which has written (`steppedIn`). */
     pushed(key: K): void {
       gestures.set(key, steppedIn(currentEditGesture()))

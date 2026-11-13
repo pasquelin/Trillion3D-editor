@@ -349,6 +349,8 @@
       "seek": "Di chuyển đầu đọc",
       "selectKeys": "Chọn các key",
       "lockCameraCuts": "Xem qua các đoạn cắt camera",
+      "letterbox": "Dải đen của khung nhìn chuỗi",
+      "safeFrames": "Vùng an toàn của khung nhìn chuỗi",
       "showCurves": "Hiện các đường cong",
       "addAudio": "Thêm âm thanh vào chuỗi",
       "editAudio": "Sửa một âm thanh của chuỗi",

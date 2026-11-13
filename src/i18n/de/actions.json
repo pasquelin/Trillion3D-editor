@@ -349,6 +349,8 @@
       "seek": "Abspielkopf verschieben",
       "selectKeys": "Keys auswählen",
       "lockCameraCuts": "Durch die Kameraschnitte sehen",
+      "letterbox": "Schwarze Balken der Sequenzansicht",
+      "safeFrames": "Sicherheitsrahmen der Sequenzansicht",
       "showCurves": "Kurven anzeigen",
       "addAudio": "Einen Sound zur Sequenz hinzufügen",
       "editAudio": "Einen Sound der Sequenz ändern",

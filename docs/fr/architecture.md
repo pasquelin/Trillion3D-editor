@@ -35,9 +35,11 @@ Le cadre est `@pasquelin/panels` ; la liste des panneaux est `features/shell/pan
 - `modes` : les modes qui l'apportent (Paysage, Feuillage). `requires` : ce que l'onglet devant
   doit être, comme `ToolPlacement.requires` d'ADS — `levelDocument` (la scène ou une séquence ; pas
   d'onglet compte comme la scène), `outlinedDocument` (la scène ou une interface),
-  `materialGraph` (une matière ou une fonction), `materialInstance`. `meets` y répond depuis
-  `panelStateOf()` : le genre de l'onglet devant (`useFrontDocument`) et, pour une matière, son
-  type une fois lu (une matière en cours de lecture compte comme une matière à graphe).
+  `materialGraph` (une matière ou une fonction), `materialInstance`, `sequenceDocument` (l'onglet
+  d'une séquence à l'écran, devant ou à côté de celui devant : le Sequencer). `meets` y répond
+  depuis `panelStateOf()` : le genre de l'onglet devant (`useFrontDocument`), pour une matière son
+  type une fois lu (une matière en cours de lecture compte comme une matière à graphe), et si
+  l'onglet d'une séquence se voit (`sequenceTabSeen`).
 - Un panneau peut être **placé deux fois** pour des onglets qui le veulent ailleurs : Détails est à
   droite sous l'Outliner, à gauche sous l'Aperçu d'une matière, en haut à gauche d'une instance.
   `panelsOffered` garde le premier placement que l'onglet satisfait ; `PANELS_ONCE` liste chaque
@@ -256,6 +258,50 @@ propre. Même chemin dans l'aperçu (`features/animation/viewportAnimation.ts`,
 `sequenceViewportModel`), en mode Jeu et dans le jeu exporté. Dans le `.seq.json`, la piste est
 écrite telle que le schéma la tient : ses sous-pistes (`lanes`) et leurs blocs (`sections`), chacun
 nommant son clip ou son fichier de mouvement.
+
+## Les séquences
+
+Une séquence (`.seq.json`) s'ouvre dans son onglet, une à la fois, nommé d'après elle et la scène
+qu'elle anime (« Intro — Main ») : sa vue de la scène ouverte, et ses pistes dans le Sequencer, un
+panneau de la bande du bas (`features/sequencer/components/SequencerPanel.tsx`), montré tant que
+l'onglet se voit (`followSequencer`), caché ailleurs ; caché, sa séquence s'arrête. Le fil des
+sous-séquences parcourues est son fil d'Ariane (`sequencerTrail.ts`) : descendre ou remonter
+remplace l'onglet, et le travail non enregistré du fil se règle quand il finit — l'onglet fermé,
+une séquence hors du fil ouverte, la scène fermée ou remplacée.
+
+- **Une scène, un monde.** La vue de l'onglet (`SequenceView.tsx`) ne fait pas de monde : elle
+  emprunte celui de la vue de la scène (`SceneViewport.addView`, `useBorrowedViewport`), qui le
+  dessine dans le canevas de l'onglet (`world.addView({ canvas })`) avec son œil, sa navigation,
+  ses poignées et son pointeur à elle (`viewport.ts`, `Eye`) ; un seul niveau synchronisé. Une
+  modification faite dans une vue se voit aussitôt dans l'autre, et ce que l'aperçu anime bouge
+  dans les deux. La vue de chaque document se trouve par `ownedView` (`viewportRegistry.ts`).
+- **La vue éditée.** Les actions atteignent la vue de l'onglet de niveau venu devant en dernier
+  (`useEditedTab`, `frontDocument.ts`) : la scène ou sa séquence. Les effets, l'animation et les
+  sons restent attachés à la vue de la scène, qui tient le monde. L'objectif, la projection et le
+  suivi de la sélection valent pour chaque vue ; le pilotage, la marche et la vue immersive, pour
+  la vue éditée seule.
+- **Un seul ⌘Z.** La scène et la séquence de l'onglet ouvert partagent ⌘Z et ⇧⌘Z
+  (`jointHistory.ts`) : quel que soit l'onglet devant, ⌘Z reprend le pas le plus récent des deux
+  historiques, ⇧⌘Z rend celui défait en dernier, et `level.undo` comme `levelSequence.undo` disent
+  lequel (`history`). Comme dans un seul historique, une modification d'un côté efface ce que
+  l'autre pouvait rétablir, et deux pas de la scène séparés par un pas de la séquence ne fusionnent
+  pas (`steppedBeside`). Le panneau Historique liste encore celui de l'onglet devant.
+- **Caché, l'onglet se tait.** Derrière un autre onglet, celui de la séquence ne tient plus ni la
+  clé auto, ni l'aperçu (ce qu'il écrivait revient aux valeurs de la scène), ni la lecture, et sa
+  vue n'est plus dessinée (`setDrawn`). La vue de la scène se prête une fois son œil posé là où le
+  niveau l'a enregistré : la vue de la séquence s'ouvre là, et l'enregistrement le lit.
+- **Ce que chaque vue montre.** Les doublures de la séquence (ses spawnables) sont sous
+  `standInRoot` : chaque caméra de la vue de la scène les cache (`Camera.hidden` : l'œil, la
+  projection plate, les panneaux de la vue à quatre), et ses clics les traversent ; la vue de la
+  séquence les montre. L'Organiseur de l'onglet de la séquence les liste sous « Séquence ».
+- **Les options de la vue**, éteintes au départ et gardées pour la visite
+  (`stores/sequenceView.ts`) : voir par les plans (`levelSequence.lockCameraCuts`, le cadenas de
+  la piste des plans), qui prête les caméras des plans à cette vue seule ; les bandes noires et
+  leur format (`levelSequence.letterbox`) ; les cadres de sécurité (`levelSequence.safeFrames`).
+  Les deux dernières sont dans la barre de la vue, dessinées par-dessus le canevas.
+- La vue de la séquence ne fait que Sélection : les pinceaux de terrain et de feuillage écoutent le
+  canevas de la scène. Ce que le moteur ne sait pas encore faire d'une vue ajoutée est dans
+  `ecarts-moteur.md` (« La vue d'une séquence dans un second canevas »).
 
 ## L'éditeur d'images
 

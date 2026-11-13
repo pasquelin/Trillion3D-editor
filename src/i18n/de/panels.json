@@ -14,6 +14,7 @@
     "landscape": "Landschaft",
     "quality": "Renderqualität",
     "gameMode": "Spielmodus",
+    "sequencer": "Sequencer",
     "foliage": "Blattwerk",
     "history": "Rückgängig-Verlauf",
     "preview": "Vorschau",
@@ -246,6 +247,7 @@
   },
   "outliner": {
     "root": "Szene",
+    "sequence": "Sequenz",
     "noLevel": "Öffnen Sie eine Szene, um ihren Inhalt zu sehen.",
     "newFolder": "Neuer Ordner",
     "newFolderHint": "Erstellt eine Gruppe an der Wurzel der Szene oder um die Auswahl, falls es eine gibt, und öffnet dann ihren Namen. Eine Gruppe ordnet Akteure: Sie zu verschieben, verschiebt sie alle.",

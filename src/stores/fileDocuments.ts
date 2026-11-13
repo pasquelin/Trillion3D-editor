@@ -336,6 +336,8 @@ export function createFileDocuments<T>({ parse, afterSave, text }: FileDocuments
     save,
     undo: afterTyped(history.undo),
     redo: afterTyped(history.redo),
+    /** A step of a history the file is undone with — a sequence's scene's — ends its redo. */
+    steppedBeside: history.steppedBeside,
     /** Let go without saving: the next opening reads the file again — Don't save on a close. */
     forget(path: string): void {
       useEntries.setState(state => ({ entries: withoutKey(state.entries, path) }))

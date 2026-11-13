@@ -1,6 +1,7 @@
-import { mdiCubeOutline, mdiFileTreeOutline } from '@mdi/js'
+import { mdiCubeOutline, mdiFileTreeOutline, mdiMovieOpenOutline } from '@mdi/js'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { sameOrder } from '@shared/collections'
 import { commandFor } from '@shared/domain/command'
 import { signatureOf } from '@shared/domain/shortcut'
 import { CollectionBar } from '@/components/CollectionBar/CollectionBar'
@@ -41,13 +42,48 @@ import { movementLocked } from '@/model/axisLocks'
 import { closeRename, openRename, useOutlinerRename } from './outlinerRename'
 import { OutlinerRow } from './OutlinerRow'
 import { useActorFiles } from './actorFileRows'
+import { iconOf, KIND_TINTS } from './actorIcons'
+import { useFrontPath } from '@/features/shell/documents'
+import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { useComposedSequence } from '@/hooks/useComposedSequence'
 
 /** The synthetic root. It is not an actor: it has no transform, no visibility and no delete. */
 const LEVEL_ROOT = 'level-root'
+/**
+ * The group of what the sequence in front carries beside the scene — its stand-ins, its
+ * sub-sequences' with them —, which its tab's view alone draws. Listed, not edited here: they are
+ * the sequence's, worked in the Sequencer and its Details.
+ */
+const SEQUENCE_ROOT = 'sequence-root'
 const NO_ACTORS: readonly Actor[] = []
 const NO_IDS: readonly string[] = []
 
-type OutlinerItem = TreeNode & { actor: Actor | null }
+/** A row: a level's actor, a root (`actor` null), or a stand-in of the sequence (`element`). */
+type OutlinerItem = TreeNode & { actor: Actor | null; element?: Actor }
+
+/** What a row stands for, to be found and sorted by: its actor or its stand-in. */
+const namedIn = (item: OutlinerItem): Actor | null => item.actor ?? item.element ?? null
+
+/** Whether a row is the sequence's, which nothing is dropped onto or among. */
+const ofSequence = (item: OutlinerItem): boolean =>
+  item.id === SEQUENCE_ROOT || item.element !== undefined
+
+/**
+ * The stand-ins of the sequence whose tab is in front, as its view draws them; none for any other
+ * tab: the scene's own never shows them.
+ */
+function useSequenceElements(): readonly Actor[] {
+  const path = useFrontPath('levelSequence')
+  const sequence = sequenceDocuments.useEntries(state =>
+    path ? (state.entries[path]?.value ?? null) : null,
+  )
+  const spawns = useComposedSequence(path ?? '', sequence)?.spawns ?? NO_ACTORS
+  // The same stand-ins, the same list: a key moved in the Sequencer composes the sequence again,
+  // and the tree is built again only when what it lists changes.
+  const kept = useRef(spawns)
+  if (!sameOrder(kept.current, spawns)) kept.current = spawns
+  return kept.current
+}
 
 /** The level's actors as a tree — AI Desktop Studio's `Scene` and `SceneTree`. */
 export function Outliner() {
@@ -64,12 +100,15 @@ function OutlinerTree() {
   // The model's name, when a model open as a scene is edited: its tree's root.
   const model = useLevelStore(state => (editsModel(state) ? (state.level?.name ?? '') : null))
   const actors = useActorsPosesAside()
+  const elements = useSequenceElements()
   const selection = useLevelStore(state => state.selection)
   const renaming = useOutlinerRename(state => state.renaming)
   // What each row's ↗ and the context menu open, asked per row drawn.
   const filesOf = useActorFiles()
   // Folding is session state: nobody wants ⌘Z to give them back a collapsed branch.
-  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set([LEVEL_ROOT]))
+  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(
+    new Set([LEVEL_ROOT, SEQUENCE_ROOT]),
+  )
   const [collection, setCollection] = useState<CollectionState>({ ...LIST_ONLY, sort: LEVEL_ORDER })
   const menu = usePointerMenu()
   const [menuFor, setMenuFor] = useState<string | null>(null)
@@ -101,8 +140,19 @@ function OutlinerTree() {
     () => [
       { id: LEVEL_ROOT, parentId: null, actor: null },
       ...actors.map(actor => ({ id: actor.id, parentId: actor.parentId ?? LEVEL_ROOT, actor })),
+      ...(elements.length > 0
+        ? [
+            { id: SEQUENCE_ROOT, parentId: null, actor: null },
+            ...elements.map(element => ({
+              id: `${SEQUENCE_ROOT}:${element.id}`,
+              parentId: SEQUENCE_ROOT,
+              actor: null,
+              element,
+            })),
+          ]
+        : []),
     ],
-    [actors],
+    [actors, elements],
   )
   // Read by the filter alone: « Only Selected » follows the selection, nothing else does.
   const selectedForFilter = view.selectedOnly ? selection : NO_IDS
@@ -232,7 +282,8 @@ function OutlinerTree() {
           // Taking hold of a row already picked takes the whole selection with it.
           dragMultiple
           draggable={item => item.actor !== null}
-          insertable={() => inOrder}
+          droppable={item => !ofSequence(item)}
+          insertable={item => inOrder && !ofSequence(item)}
           // Dropped ONTO a row, which hangs the batch from it — the root standing for the level,
           // so that is also how an actor comes back out of a group.
           onDrop={(ids, parentId) =>
@@ -276,8 +327,16 @@ function OutlinerTree() {
               />
             )
           }
-          renderRow={({ node: { actor } }) =>
-            actor ? (
+          renderRow={({ node: { id, actor, element } }) =>
+            element ? (
+              <Row
+                icon={iconOf(element)}
+                iconInk={KIND_TINTS[element.kind].ink}
+                title={element.name}
+              />
+            ) : id === SEQUENCE_ROOT ? (
+              <Row icon={mdiMovieOpenOutline} title={t('outliner.sequence')} />
+            ) : actor ? (
               <>
                 <OutlinerRow
                   actor={actor}
@@ -357,13 +416,14 @@ function filteredItems(
   const narrowed = term !== '' || filter !== null
   if (!narrowed && collection.sort === LEVEL_ORDER) return { shown: [...items], opened: null }
 
-  const { matched, above } = matchesAndAncestors(
-    items,
-    ({ actor }) =>
-      actor !== null &&
-      (!term || actor.name.toLocaleLowerCase(language).includes(term)) &&
-      (!filter || filter(actor)),
-  )
+  const { matched, above } = matchesAndAncestors(items, item => {
+    const named = namedIn(item)
+    return (
+      named !== null &&
+      (!term || named.name.toLocaleLowerCase(language).includes(term)) &&
+      (!filter || filter(named))
+    )
+  })
   const kept = (item: OutlinerItem) =>
     item.id === LEVEL_ROOT || matched.has(item.id) || above.has(item.id)
   const shown = items.filter(item => !narrowed || kept(item))
@@ -372,7 +432,7 @@ function filteredItems(
   const direction = collection.sort === 'nameDesc' ? -1 : 1
   shown.sort(
     (one, other) =>
-      direction * (one.actor?.name ?? '').localeCompare(other.actor?.name ?? '', language),
+      direction * (namedIn(one)?.name ?? '').localeCompare(namedIn(other)?.name ?? '', language),
   )
   return { shown, opened }
 }

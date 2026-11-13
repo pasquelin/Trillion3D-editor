@@ -11,7 +11,9 @@ import type { EditorMode } from '@/stores/editor'
  */
 const MODES_OF: Partial<Record<DocumentKind, readonly EditorMode[]>> = {
   level: ['select', 'landscape', 'foliage'],
-  levelSequence: ['select', 'landscape', 'foliage'],
+  // A sequence's view is a second canvas on the scene's world, and the terrain and foliage
+  // brushes hear the scene's own canvas alone: they are worked in the scene's tab.
+  levelSequence: ['select'],
   model: ['select', 'skeleton', 'animation', 'sculpt'],
 }
 

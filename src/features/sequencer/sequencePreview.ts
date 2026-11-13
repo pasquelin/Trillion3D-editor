@@ -1,5 +1,5 @@
 import type { Object3D, Sequence as EngineSequence } from 'trillion3d'
-import type { Viewport } from '@/engine/viewport'
+import type { BorrowedViewport } from '@/engine/viewport'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor, Level } from '@/model/level'
 import { pageMixer } from '@/runtime/audio/pageMixer'
@@ -18,13 +18,14 @@ import { nextFrame } from '@/helpers/nextFrame'
 import { editorAssets } from '@/vfs/projectUrls'
 
 /**
- * A Level Sequence previewed in the level's viewport, on the engine's own sequence player: the
- * document is compiled to the engine's sequence (`sequenceSpec.ts`), which writes the frame under
- * the head on the actors' engine objects — never on the scene document — and, while the cuts are
- * locked, looks through the camera on air. The actors it carries (spawnables) stand in the view
- * while it previews. Ended, the engine's sequence completes its tracks, which gives every object
- * back as the scene file has it; the preview takes its spawnables away and gives the editor its
- * own eye again.
+ * A Level Sequence previewed in its tab's view of the scene's world, on the engine's own sequence
+ * player: the document is compiled to the engine's sequence (`sequenceSpec.ts`), which writes the
+ * frame under the head on the actors' engine objects — never on the scene document, but seen in
+ * every view of that world — and, while the cuts are locked, looks through the camera on air in
+ * this view alone. The actors it carries (spawnables) stand in the world while it previews, drawn
+ * by this view alone. Ended, the engine's sequence completes its tracks, which gives every object
+ * back as the scene file has it; the preview takes its spawnables away and gives the view its own
+ * eye again.
  */
 type PreviewFrame = {
   /** The sequence with its sub-sequences (`sequenceCompose.ts`). */
@@ -49,7 +50,7 @@ type Spawned = {
   /** The template it was built from. */
   actor: Actor
   /** What takes it out of the view, and away whole, its node destroyed. */
-  standIn: ReturnType<Viewport['spawnPreview']>
+  standIn: ReturnType<BorrowedViewport['spawnPreview']>
   /** How many sequences, standing or being made, may bind it: none goes while one does. */
   holders: number
 }
@@ -63,8 +64,8 @@ type Made = {
   sources: readonly (ModelSource | null)[]
 }
 
-export function createSequencePreview(viewport: Viewport) {
-  const { engine, world } = viewport
+export function createSequencePreview(viewport: BorrowedViewport) {
+  const { engine, world, sight } = viewport
   /**
    * The sounds, for the preview's life: a sequence made again while it plays (an edit) takes the
    * sounds over, kept by what each is (`soundKey`), instead of restarting the dialogue.
@@ -231,7 +232,8 @@ export function createSequencePreview(viewport: Viewport) {
           return camera
         },
         completion: 'restore',
-        ...(frame.lockCuts ? { view: world } : {}),
+        // Lent to this view alone: the scene's own tab keeps its eye.
+        ...(frame.lockCuts ? { view: sight } : {}),
         model: waiting.model,
         voice: sound =>
           voices.voice(sound.path, sound.group ?? null, sound.loop === true, soundKey(sound)),
@@ -334,8 +336,8 @@ export function createSequencePreview(viewport: Viewport) {
   }
 
   // Before each drawn frame: the head the engine moved is told to the transport, and the view
-  // goes through the camera on air. One preview per viewport, for that viewport's life.
-  world.beforeFrame(() => {
+  // goes through the camera on air. One preview per view, for that view's life (`dispose`).
+  const unhook = world.beforeFrame(() => {
     if (!wanted || !current) return
     const { sequence } = current
     // The head is told whether or not the sequence is about to be made again: the old one plays on
@@ -350,8 +352,8 @@ export function createSequencePreview(viewport: Viewport) {
     const failed = attempt?.state === 'failed' && matches(attempt.made, wanted)
     if (!failed && (refreshing || !matches(current.made, wanted))) return rebuild()
     // The cut cameras stand where their actors are now, moved by hand or by the scene.
-    current.cameras.follow(world.camera)
-    viewport.setGameView(wanted.lockCuts && current.cameras.has(world.camera))
+    current.cameras.follow(sight.camera)
+    viewport.setHandlesAside(wanted.lockCuts && current.cameras.has(sight.camera))
   })
 
   return {
@@ -374,12 +376,16 @@ export function createSequencePreview(viewport: Viewport) {
           letGo,
           () => voices.stopAll(),
           () => respawn([]),
-          () => viewport.setGameView(false),
+          () => viewport.setHandlesAside(false),
           () => world.invalidate(),
         ],
         step => step(),
         told,
       )
+    },
+    /** Its view gone, it stops hearing the frames of the scene's world, which outlives it. */
+    dispose() {
+      unhook()
     },
   }
 }

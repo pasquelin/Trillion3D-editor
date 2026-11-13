@@ -25,6 +25,13 @@ import {
   useFrontDocument,
   type HeldDocument,
 } from '@/features/shell/documents'
+import {
+  DEFAULT_OPEN,
+  isShownIn,
+  panelsOffered,
+  panelStateOf,
+  panelsStore,
+} from '@/features/shell/panels'
 import { i18n } from '@/i18n/i18n'
 import { emptyLevel } from '@/model/factory'
 import type { Sequence } from '@/model/sequence'
@@ -234,6 +241,25 @@ describe('the sequence an action given no path works on', () => {
 
     expect(useFrontDocument.getState().id).toBe(documentId('levelSequence', intro))
     await ok('levelSequence.play', { playing: false })
+  })
+
+  // Its transport and its Stop in sight: played with the files shown in its half, it comes up.
+  it('brings the Sequencer up to play', async () => {
+    const intro = await made('Intro')
+    await ok('files.open', { path: intro })
+    const offered = panelsOffered('select', { ...panelStateOf(), sequence: true })
+    panelsStore.getState().reset()
+    panelsStore
+      .getState()
+      .declare(offered.map(({ id, zone, slot }) => ({ id, zone, slot, title: id })))
+    panelsStore.getState().settle(DEFAULT_OPEN)
+    expect(isShownIn(panelsStore.getState(), 'sequencer')).toBe(false)
+
+    await ok('levelSequence.play', {})
+
+    expect(isShownIn(panelsStore.getState(), 'sequencer')).toBe(true)
+    await ok('levelSequence.play', { playing: false })
+    panelsStore.getState().reset()
   })
 
   // Played unseen it would stop the one shown, and start on its own once shown.
@@ -510,7 +536,7 @@ describe('a sub-sequence gone down into', () => {
     const state = (await ok('editor.state', {})) as {
       sequencer: { trail: string[]; unsaved: string[]; offTrail: string[] }
     }
-    expect(state.sequencer).toEqual({ trail: [master, shot], unsaved: [take], offTrail: [] })
+    expect(state.sequencer).toMatchObject({ trail: [master, shot], unsaved: [take], offTrail: [] })
   })
 
   // As in the reference editor: going down is no leave, the parent stays open in memory.
@@ -787,8 +813,9 @@ describe('tabs closed with the Sequencer’s level', () => {
     expect(shown()).toBe(intro)
   })
 
-  // The Sequencer has no tab: the level's Close other tabs keeps it, as it keeps the level.
-  it('closing every tab but the level keeps its Sequencer, which its menu counts as no tab', async () => {
+  // A sequence's tab is a tab like any other: the level's Close other tabs closes it, its trail
+  // ending with it.
+  it('closing every tab but the level closes the sequence’s tab too, its trail ended', async () => {
     const intro = await made('Intro')
     await ok('files.open', { path: intro })
     const closeOthers = () =>
@@ -797,8 +824,22 @@ describe('tabs closed with the Sequencer’s level', () => {
 
     await ok('editor.closeDocument', { path: 'level', others: true }, 'ui')
 
-    expect(shown()).toBe(intro)
-    expect(openDocumentIds()).not.toContain(documentId('material', MATERIAL))
+    expect(shown()).toBeNull()
+    expect(trailNow()).toEqual([])
+    expect(openDocumentIds()).toEqual(['level'])
+    expect(closeOthers()).toMatchObject({ disabled: true })
+  })
+
+  // The sequence's tab keeps the level's in its Close other tabs: there is nothing else to close.
+  it('greys the sequence’s Close other tabs beside the level’s alone', async () => {
+    const intro = await made('Intro')
+    await ok('files.open', { path: intro })
+    await ok('editor.closeDocument', { path: MATERIAL })
+    const closeOthers = () =>
+      tabMenuRows(documentId('levelSequence', intro)).find(
+        row => 'key' in row && row.key === 'closeOthers',
+      )
+
     expect(closeOthers()).toMatchObject({ disabled: true })
   })
 

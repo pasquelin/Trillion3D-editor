@@ -200,7 +200,7 @@ export const inOwnGesture = <T>(edit: () => T): T =>
 /** The gesture of the edit under way, or null: what a store tags the entry it pushes with. */
 export const currentEditGesture = (): EditGesture | null => writing
 
-let named: { name: string; serial: number } | null = null
+let named: { name: string; serial: EditGesture } | null = null
 
 /**
  * Runs `edit` inside the gesture a command id names — a gizmo drag's `move:<actor>:12` — so that a
@@ -208,8 +208,17 @@ let named: { name: string; serial: number } | null = null
  * one drag is one undo step of the sequence. The gesture of an edit already under way is kept.
  */
 export function inNamedGesture<T>(name: string, edit: () => T): T {
+  return inEditGesture(writing ?? nameEditGesture(name), edit)
+}
+
+/**
+ * The gesture `name` names, a new one unless the last edit named the same: every level edit names
+ * its command id, so a named gesture lasts across consecutive edits of one id alone — a drag's —
+ * and never merges two of them with another edit between them.
+ */
+export function nameEditGesture(name: string): EditGesture {
   if (named?.name !== name) named = { name, serial: newEditGesture() }
-  return inEditGesture(writing ?? named.serial, edit)
+  return named.serial
 }
 
 /** What a field spreads to make its edits one gesture: `<NumberField {...EDIT_GESTURE} />`. */

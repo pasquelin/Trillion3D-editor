@@ -349,6 +349,8 @@
       "seek": "Mover el cabezal",
       "selectKeys": "Elegir claves",
       "lockCameraCuts": "Ver a través de los cortes de cámara",
+      "letterbox": "Bandas negras de la vista de la secuencia",
+      "safeFrames": "Marcos de seguridad de la vista de la secuencia",
       "showCurves": "Mostrar las curvas",
       "addAudio": "Añadir un sonido a la secuencia",
       "editAudio": "Modificar un sonido de la secuencia",

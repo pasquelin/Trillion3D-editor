@@ -295,7 +295,7 @@ export const shownMenus = (state: PanelState): MenuDef[] =>
 
 const sep = { type: 'separator' } satisfies MenuEntry
 
-/** What the level's own rows act on: the level, or a sequence docked under its viewport. */
+/** What the level's own rows act on: the level, or a sequence's tab, its own view of it. */
 const SCENE: PanelRequirement = 'levelDocument'
 
 const SHAPE_ICONS: Record<Shape, string> = {

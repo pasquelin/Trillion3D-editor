@@ -68,6 +68,16 @@ const PANELS: Record<PanelId, PanelDefinition> = {
     Content: loaded(() => import('@/features/gameMode/GameModePanel'), 'GameModePanel'),
     Actions: FOLD_SECTIONS,
   },
+  sequencer: {
+    Content: loaded(
+      () => import('@/features/sequencer/components/SequencerPanel'),
+      'SequencerPanel',
+    ),
+    Actions: loaded(
+      () => import('@/features/sequencer/components/SequencerPanel'),
+      'SequencerPanelActions',
+    ),
+  },
   content: {
     Content: loaded(() => import('@/features/content/ContentBrowser'), 'ContentBrowser'),
     Actions: loaded(() => import('@/features/content/ContentBrowser'), 'ContentBrowserActions'),

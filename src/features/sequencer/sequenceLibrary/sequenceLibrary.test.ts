@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Object3D, SequenceSpec, World } from 'trillion3d'
 import { SECOND } from '@shared/domain/time'
 import type { Engine } from '@/engine/loadEngine'
-import type { Viewport } from '@/engine/viewport'
+import type { BorrowedViewport } from '@/engine/viewport'
 import { at, emptyLevel, lightActor, meshActor } from '@/model/factory'
 import type { Actor, Level, Vec3 } from '@/model/level'
 import { appliesTo, Sequence, SEQUENCE_TEMPLATES, type SequenceTrack } from '@/model/sequence'
@@ -459,8 +459,10 @@ describe('a camera the sequence carries', () => {
     expect(engine.specs[0]?.tracks.some(track => track.kind === 'cameraCut')).toBe(true)
   })
 
-  it('stands in the viewport’s preview, which the engine’s cut track looks through', async () => {
+  // The cuts are lent to the sequence's own view: the scene's tab keeps its eye.
+  it('stands in its tab’s preview, whose view alone the engine’s cut track looks through', async () => {
     const objects = new Map<string, Object3D>()
+    const sight = { camera: fakeObject() }
     const engine = fakeAnimation()
     const world = {
       scene: {},
@@ -480,10 +482,11 @@ describe('a camera the sequence carries', () => {
         return { detach: leave, remove: leave }
       },
       markers: () => [],
-      setGameView: vi.fn(),
+      setHandlesAside: vi.fn(),
+      sight,
     }
     // `as`: the members of a viewport a preview uses.
-    const preview = createSequencePreview(viewport as unknown as Viewport)
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
     preview.show({
       composed: composeSequence(sequence, () => null),
       time: SECOND,
@@ -497,7 +500,8 @@ describe('a camera the sequence carries', () => {
     })
     await new Promise<void>(done => setTimeout(done, 50))
     expect(objects.has(eyeId)).toBe(true)
-    expect(engine.specs[0]?.tracks.some(track => track.kind === 'cameraCut')).toBe(true)
+    const cuts = engine.specs[0]?.tracks.find(track => track.kind === 'cameraCut')
+    expect(cuts && 'view' in cuts ? cuts.view : null).toBe(sight)
     preview.end()
     expect(objects.has(eyeId)).toBe(false)
     expect(engine.disposed).toHaveBeenCalled()

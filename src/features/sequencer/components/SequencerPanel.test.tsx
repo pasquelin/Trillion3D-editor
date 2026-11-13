@@ -1,22 +1,21 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { documentId, openDocument, showDocumentTab } from '@/features/shell/documents'
+import { openDocument } from '@/features/shell/documents'
 import { emptySequence } from '@/model/sequence'
 import { sequencerViewOf } from '@/stores/sequencer'
-import { documentsCentre, LEVEL_AND_MATERIAL, MATERIAL } from '@/testing/documentsCentre-fixtures'
-import { act, cleanup, render } from '@/testing/library-fixtures'
+import { documentsCentre, LEVEL_AND_MATERIAL } from '@/testing/documentsCentre-fixtures'
+import { act, cleanup, render, screen } from '@/testing/library-fixtures'
 import { sequenceDocuments } from '../sequenceDocuments'
 import { setPlaying } from '../sequencePlayback'
-import { SequenceDocument } from './SequenceDocument'
+import { SequencerPanel, SequencerPanelActions } from './SequencerPanel'
 
-// The band, its headers, its tools and the preview paint into a canvas and the engine's view:
-// what is looked at here is the title row and the clock.
+// The band, its headers and its tools paint into canvases: what is looked at here is the panel's
+// own life and its title row's breadcrumb.
 vi.mock('./Sequence/SequenceCanvas', () => ({ SequenceCanvas: () => null }))
 vi.mock('./Sequence/SequenceCurves', () => ({ SequenceCurves: () => null }))
 vi.mock('./Sequence/Headers/SequenceHeaders', () => ({ SequenceHeaders: () => null }))
 vi.mock('./Sequence/Actions/SequenceActions', () => ({ SequenceActions: () => null }))
-vi.mock('@/hooks/useSequencePreview', () => ({ useSequencePreview: () => undefined }))
 
 const PATH = 'Sequences/Intro.seq.json'
 
@@ -26,17 +25,28 @@ afterEach(() => {
   sequenceDocuments.forget(PATH)
 })
 
-describe('the Sequencer hidden behind another document', () => {
-  // Out of sight, no Stop is in reach: a sequence would play on for nobody.
-  it('stops playing its sequence', () => {
+describe('the Sequencer', () => {
+  it('works on the sequence whose tab is open, its trail on its title row', () => {
     documentsCentre(LEVEL_AND_MATERIAL)
     sequenceDocuments.hold(PATH, emptySequence('custom', null))
     openDocument('levelSequence', PATH)
-    render(<SequenceDocument path={PATH} />)
+
+    render(<SequencerPanelActions />)
+
+    expect(screen.getByRole('navigation').textContent).toContain('Intro')
+  })
+
+  // Hidden — closed, or its sequence's tab out of sight —, no Stop is in reach: a sequence would
+  // play on for nobody.
+  it('stops its sequence playing once it is hidden', () => {
+    documentsCentre(LEVEL_AND_MATERIAL)
+    sequenceDocuments.hold(PATH, emptySequence('custom', null))
+    openDocument('levelSequence', PATH)
+    const { unmount } = render(<SequencerPanel />)
     act(() => setPlaying(PATH, true))
     expect(sequencerViewOf(PATH).playing).toBe(true)
 
-    act(() => showDocumentTab(documentId('material', MATERIAL)))
+    unmount()
 
     expect(sequencerViewOf(PATH).playing).toBe(false)
   })

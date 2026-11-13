@@ -15,6 +15,8 @@ import { ProjectChanged, projectFs, useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { openInStore } from '@/testing/project-fixtures'
 import { readJson } from '@/vfs/types'
+import type { BorrowedViewport, SceneViewport } from '@/engine/viewport'
+import { setOwnedView, setViewportStatus } from '@/engine/viewportRegistry'
 import { createLevelFile, isSavingLevel, saveLevel, saveLevelAs } from './levelFiles'
 
 /** A scene saved while the person goes on working: the autosave runs under a gizmo's drag. */
@@ -60,6 +62,26 @@ beforeEach(() => {
 })
 
 describe('a save', () => {
+  // A sequence's tab looks at the scene through an eye of its own, and is the view the actions
+  // reach while it is in front: the scene keeps the eye of its own tab.
+  it('keeps the eye of the scene’s own view, never a sequence’s looking at it', async () => {
+    const own = { position: [1, 2, 3], target: [0, 0, 0] }
+    // `as`: the members of a view a save reads.
+    setOwnedView('level', 'ready', { cameraPose: () => own } as unknown as SceneViewport)
+    const sequenceView = {
+      cameraPose: () => ({ position: [9, 9, 9], target: [0, 0, 0] }),
+      onRenderSize: () => () => undefined,
+    }
+    // `as`: as above, for the view the actions reach.
+    setViewportStatus('ready', sequenceView as unknown as BorrowedViewport)
+
+    await saveLevel()
+
+    setViewportStatus('closed')
+    setOwnedView('level', 'closed')
+    expect((await fileOf(SCENE)).editorCamera).toEqual(own)
+  })
+
   it('marks what it wrote saved', async () => {
     editLevel('first', added('First'))
     expect(isDirty()).toBe(true)

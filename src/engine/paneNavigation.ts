@@ -1,4 +1,4 @@
-import type { Camera, ViewRect, World } from 'trillion3d'
+import type { Camera, ViewRect } from 'trillion3d'
 import { currentScheme, flySpeedNow } from '@/stores/bindings'
 import { useEditorStore } from '@/stores/editor'
 import { add, scale, type V3 } from '@shared/vec3'
@@ -50,7 +50,10 @@ type PaneRig = {
 /** The smallest and largest magnification a side view's wheel reaches. */
 const ZOOM = { min: 0.02, max: 200 }
 
-export function attachPaneNavigation(world: World, canvas: HTMLCanvasElement, rig: PaneRig) {
+/** What a pane's gestures redraw: the world they draw, or a view of it (`Sight`). */
+type Drawn = { invalidate(): void }
+
+export function attachPaneNavigation(world: Drawn, canvas: HTMLCanvasElement, rig: PaneRig) {
   const area = (): ViewRect =>
     rig.rect() ?? { x: 0, y: 0, width: canvas.clientWidth, height: canvas.clientHeight }
   const width = () => area().width || 1

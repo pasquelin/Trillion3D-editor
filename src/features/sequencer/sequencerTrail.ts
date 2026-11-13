@@ -19,11 +19,12 @@ import { levelDocumentState, SCENE_DOCUMENT, scenePathOf, useLevelStore } from '
 import { normalizePath } from '@/vfs/types'
 
 /**
- * The Sequencer shows one Level Sequence at a time, as the reference editor's does, on a trail:
- * going down into a sub-sequence or back up to a sequence on the trail asks nothing, what the ones
- * left hold unsaved staying kept (`laySequence`, `documents.ts`). The whole trail's unsaved work
- * is settled together, once, as a close settles it, when the trail ends: the Sequencer closed, a
- * sequence opened that is not on it, the level's tab closed, another scene opened.
+ * One Level Sequence is open at a time, in its tab and the Sequencer, as the reference editor's,
+ * on a trail: going down into a sub-sequence or back up to a sequence on the trail asks nothing,
+ * what the ones left hold unsaved staying kept (`openSequence`, `documents.ts`). The whole trail's
+ * unsaved work is settled together, once, as a close settles it, when the trail ends: the
+ * sequence's tab closed, a sequence opened that is not on it, the level's tab closed, another
+ * scene opened.
  */
 
 /**
@@ -68,12 +69,12 @@ export function sequencerUnsaved(): { unsaved: string[]; offTrail: string[] } {
   }
 }
 
-/** Whether the Sequencer can show a sequence: a scene's tab is open, the Sequencer its panel. */
+/** Whether a sequence can be shown: a scene's tab is open, whose world its tab's view draws. */
 export const sequencerCanOpen = (): boolean => openDocumentIds().includes('level')
 
 /**
  * Readies the Sequencer for another sequence — `coming`, or one about to be made. Refused while no
- * scene's tab is open: the Sequencer is a panel of the scene editor. When the one coming ends the
+ * scene's tab is open: a sequence's tab is a view of the open scene. When the one coming ends the
  * trail, every sequence it entered is settled together — a person asked Save, Don't save or Cancel
  * for each, an agent refused with the list unless it said `saveFirst` or `discardUnsaved`. What
  * Don't save let go is the caller's to drop as the Sequencer shows the next one
@@ -86,7 +87,7 @@ export async function settleSequencer(
 ): Promise<HeldDocument[] | null> {
   if (!sequencerCanOpen())
     throw new RefusalForPerson(
-      'No scene is open: the Sequencer is a panel of the scene editor. Open one first (level.open)',
+      "No scene is open: a sequence's tab is a view of the open scene. Open one first (level.open)",
       [i18n.t('sequencer.sceneNeeded')],
     )
   return settleBeforeClosing(source, answer, endingTrail(coming), inSequencer)

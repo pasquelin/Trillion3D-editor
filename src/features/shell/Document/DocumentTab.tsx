@@ -15,7 +15,7 @@ import { isHeldElsewhere } from '@/features/document/documentKinds'
 import { HINT_BOTTOM, TIP_BOTTOM } from '@/helpers/tooltip'
 import { useContextMenu } from '@/hooks/useContextMenu'
 import { assetKindOf } from '@/model/project'
-import { documentOf, useTabToRename } from '../documents'
+import { documentOf, fileTitleOf, useTabToRename } from '../documents'
 import { closeTab, documentTabMenuRows, renameDocument } from './documentTabMenu'
 import { useUnsavedMark } from './useUnsavedMark'
 
@@ -133,7 +133,8 @@ export function DocumentTab(props: IDockviewPanelHeaderProps) {
     return (
       <span className="flex-1 px-1">
         <InlineRename
-          value={title}
+          // The file's own name: a sequence's tab adds its scene's (« Intro — Main »).
+          value={held ? fileTitleOf(held.path) : title}
           label={t('documents.renameLabel')}
           onCommit={commitRename}
           gauge="inline"
