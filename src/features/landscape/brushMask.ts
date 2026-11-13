@@ -19,12 +19,7 @@ export type BrushKind = z.infer<typeof BrushKind>
  * An image's channel as brush weights, 0 to 1, row 0 at the smallest Z, with its texel reader:
  * made once with the image, as a dab reads it at each of its samples.
  */
-type BrushImage = {
-  width: number
-  height: number
-  values: Float32Array
-  read: (column: number, row: number) => number
-}
+type BrushImage = { width: number; height: number; read: (column: number, row: number) => number }
 
 /** What a dab weighs its samples by, besides the circle's falloff. */
 export type BrushMask =
@@ -47,7 +42,7 @@ const images = onceByKey(async (key): Promise<BrushImage> => {
   for (let at = 0; at < values.length; at++)
     values[at] = (picture.pixels[at * 4 + offset] ?? 0) / 255
   const { width, height } = picture
-  return { width, height, values, read: (column, row) => values[row * width + column] ?? 0 }
+  return { width, height, read: (column, row) => values[row * width + column] ?? 0 }
 })
 
 /** A PNG of the project read as brush weights (one channel), decoded once. */
@@ -55,10 +50,7 @@ export function brushImage(path: string, channel: GroundMaterialChannel): Promis
   return images.get(`${path}#${channel}`)
 }
 
-/**
- * Bilinear, clamped: how the alpha brush reads between texels. Both callers keep (x, y) on the
- * image, so the fractions are already within [0, 1) and need no clamp of their own.
- */
+/** Bilinear, clamped to the image: how the alpha and pattern brushes read between texels. */
 const imageAt = (image: BrushImage, x: number, y: number): number =>
   bilinearAt(image.read, image.width, image.height, x, y)
 

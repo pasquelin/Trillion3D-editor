@@ -103,7 +103,8 @@ function draftTarget(
  */
 export function SettingSchemaList({ run, scope }: { run: FieldRun; scope: Scope }) {
   const { fields, source, section } = run
-  // One object per scope (`fieldWords`), so the memoised lines keep their props.
+  // The run's own scope — the schema path its words are found under —, not the prop `scope` (the
+  // project's or the level's): one object per path (`fieldWords`), so the lines keep their props.
   const words = fieldWords(run.scope)
   const stored = useStoredFields(source, scope)
   const reasons = useGateReasons()

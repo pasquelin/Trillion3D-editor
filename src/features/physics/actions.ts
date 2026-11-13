@@ -181,7 +181,10 @@ export const PHYSICS_ASSET_ACTIONS: ActionDef[] = [
       path: PATH,
       description: `Reads a physics asset as its tab holds it, unsaved edits included, and the engine's problems with it (ragdoll.check: { part, field, message }, none for one a ragdoll is made of). ${FORMAT_HINT}`,
     },
-    async at => ({ ...answer(at), problems: await problemsOf(family.value(at)) }),
+    async at => {
+      const held = answer(at)
+      return { ...held, problems: await problemsOf(held.asset) }
+    },
   ),
   defineAction({
     name: 'physicsAsset.setPart',

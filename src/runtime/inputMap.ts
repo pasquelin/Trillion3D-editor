@@ -57,8 +57,9 @@ export type GamepadControl = z.infer<typeof GamepadControl>
 
 /** Every control, in the order a picker lists them: the sticks whole, then the axes, the buttons. */
 export const GAMEPAD_CONTROLS: readonly GamepadControl[] = GamepadControl.options
+/** The standard mapping's axes, in its order: `Gamepad.axes` is read by position in this list. */
 export const GAMEPAD_AXES: readonly GamepadControl[] = GamepadAxis.options
-
+/** The standard mapping's buttons, in its order: `Gamepad.buttons` is read by position here. */
 export const GAMEPAD_BUTTONS: readonly GamepadControl[] = GamepadButton.options
 
 const KeyboardBinding = z.object({
