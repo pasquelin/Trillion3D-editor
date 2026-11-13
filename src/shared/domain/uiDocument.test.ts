@@ -3,11 +3,10 @@ import {
   DEFAULT_INTERACTION,
   DEFAULT_PLACEMENT,
   DEFAULT_STYLE,
-  UI_ELEMENT_TYPES,
+  UiElementType,
   UI_VERSION,
   type UiDocument,
   type UiElement,
-  type UiElementType,
   type UiImage,
   type UiStack,
   type UiText,
@@ -103,7 +102,7 @@ function documentWith(children: readonly UiElement[]): UiDocument {
   return { ...blank, root: { ...blank.root, children } }
 }
 
-it.each([...UI_ELEMENT_TYPES])('round-trips a %s through what a file holds', type => {
+it.each([...UiElementType.options])('round-trips a %s through what a file holds', type => {
   const element = sample(type, ids())
 
   expect(reread(documentWith([element])).root.children).toEqual([element])
