@@ -1,7 +1,6 @@
 import { z } from 'zod'
-import { UNNAMED } from '@/features/library/templateWords'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { fileFamily } from '@/features/document/fileDocumentFamily'
+import { createFields, fileFamily } from '@/features/document/fileDocumentFamily'
 import { newId } from '@/model/factory'
 import {
   addEmitter,
@@ -89,15 +88,13 @@ const READ_ACTIONS: ActionDef[] = [
       templates: PARTICLE_TEMPLATES,
     }),
   }),
-  defineAction({
-    name: 'particleSystem.get',
-    title: 'actions.particleSystem.get',
-    description: `Reads a particle system as the editor holds it (unsaved edits included): the system, whether it is dirty, and the problem a save would report. ${FORMAT_HINT}`,
-    input: z.object({ path: PATH }),
-    risk: 'read',
-    unavailable: noProject,
-    run: async ({ path }) => answer(await family.target(path, false)),
-  }),
+  family.getAction(
+    {
+      path: PATH,
+      description: `Reads a particle system as the editor holds it (unsaved edits included): the system, whether it is dirty, and the problem a save would report. ${FORMAT_HINT}`,
+    },
+    answer,
+  ),
 ]
 
 const EDIT_ACTIONS: ActionDef[] = [
@@ -107,13 +104,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     description: `Creates a particle system from a template in <name>${PARTICLE_SYSTEM_EXTENSION} of the effects role’s folder (${EFFECTS_FOLDER} by default, found by its role marker, laid down if missing) or of folder, opens it in the particle system editor and returns its path and system. Templates: fire (flames and embers, user parameter Rate), smoke, sparks (a burst every 1.2 s), rain (over 8 × 8 m: place the actor about 5 m up), dust (motes in a 4 × 2 × 4 m box), magic (a pulsing glow, user parameter Color), empty (one plain emitter). Place it with level.addActor { kind: "particleEffect", patch: { system: <path> } }. ${FORMAT_HINT}`,
     input: z.object({
       template: ParticleTemplate.default('fire'),
-      name: z
-        .string()
-        .min(1)
-        .optional()
-        .describe(`File name without extension, e.g. "Campfire". ${UNNAMED}`),
-      folder: z.string().optional().describe(`Project folder; default "${EFFECTS_FOLDER}"`),
-      open: z.boolean().default(true),
+      ...createFields('Campfire', EFFECTS_FOLDER),
     }),
     risk: 'files',
     unavailable: noProject,
