@@ -6,13 +6,13 @@ import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
 import { sequenceDocuments } from './sequenceDocuments'
 import { setPlaying } from './sequencePlayback'
 
-const PATH = 'Video/Clocked.otio'
+const PATH = 'Sequences/Clocked.seq.json'
 
 afterEach(() => setPlaying(PATH, false))
 
 describe('the Sequencer transport', () => {
   describe('and the one playback token', () => {
-    const OTHER = 'Video/Other.otio'
+    const OTHER = 'Sequences/Other.seq.json'
     const hold = (path: string) =>
       sequenceDocuments.hold(path, { ...emptySequence('cinematic', 'level-1'), end: 10 * SECOND })
 

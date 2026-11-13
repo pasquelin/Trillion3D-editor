@@ -2,9 +2,8 @@ import type { Us } from '@shared/domain/time'
 
 /**
  * AI Desktop Studio's `engines/timeline/timelineGeometry.ts`, the half every band shares: the
- * viewport, the ruler's height, the row padding and the time ↔ pixel arithmetic. The montage's
- * own hit test, fades and badges stay in ADS: the editor has no montage, and its Sequencer reads
- * its rows through `sequenceBandHit.ts`.
+ * viewport, the ruler's height, the row padding and the time ↔ pixel arithmetic. The Sequencer
+ * reads its rows through `sequenceBandHit.ts`.
  *
  * What the timeline canvas paints and what the pointer lands on, as pure functions: jsdom has
  * no usable 2D context, and these are the rules worth testing.

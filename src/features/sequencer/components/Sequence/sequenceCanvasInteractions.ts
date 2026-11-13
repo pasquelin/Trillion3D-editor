@@ -228,8 +228,8 @@ const clipOf = (sequence: Sequence, lane: ClipLane, id: string) =>
     : (lane === 'audio' ? sequence.audio : sequence.subs).find(one => one.id === id)
 
 /**
- * A clip moved, or trimmed at either end: its start trims the file too, as a montage's does —
- * at the clip's own `rate` (an animation section's), and never before its first frame.
+ * A clip moved, or trimmed at either end: its start trims the file too — at the clip's own `rate`
+ * (an animation section's), and never before its first frame.
  */
 export function clipDragged<T extends { start: Us; duration: Us; offset: Us; playRate?: number }>(
   clip: T,

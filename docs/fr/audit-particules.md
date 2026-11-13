@@ -11,12 +11,12 @@ référence de l'interface : sections d'inspecteur, champ nombre qu'on glisse, c
 
 Un système de particules est un fichier **`.particles.json`**. Aucun format ouvert ne décrit un
 émetteur : glTF 2.0 n'a pas d'extension de particules ratifiée, USD n'a que `UsdGeomPoints` (des
-points déjà calculés, pas une règle qui les fait naître), MaterialX décrit des surfaces et OTIO des
-montages. La règle d'ADS (`rule-formats`) interdit l'extension inventée pour une **œuvre**, et
-range à part la **configuration de projet** : `.input.json` et `.anim.json` sont du JSON qu'un
-éditeur de texte ouvre, et « une troisième famille suit ce chemin ». Un système de particules est
-de cette famille : des réglages qu'un acteur ou un script joue, pas une image ni un montage. Il
-porte donc `format: "trillion3d.particles"` et `version` en tête, comme `.foliage.json`.
+points déjà calculés, pas une règle qui les fait naître), MaterialX décrit des surfaces. La règle
+d'ADS (`rule-formats`) interdit l'extension inventée pour une **œuvre**, et range à part la
+**configuration de projet** : `.input.json` et `.anim.json` sont du JSON qu'un éditeur de texte
+ouvre, et « une troisième famille suit ce chemin ». Un système de particules est de cette
+famille : des réglages qu'un acteur ou un script joue, pas une image. Il porte donc
+`format: "trillion3d.particles"` et `version` en tête, comme `.foliage.json`.
 
 ## Le moteur
 

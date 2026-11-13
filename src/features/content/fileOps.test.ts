@@ -41,6 +41,7 @@ describe('a name and its extension', () => {
     expect(splitName('HUD.ui.json')).toEqual(['HUD', '.ui.json'])
     expect(splitName('character.input.json')).toEqual(['character', '.input.json'])
     expect(splitName('character.anim.json')).toEqual(['character', '.anim.json'])
+    expect(splitName('Intro.seq.json')).toEqual(['Intro', '.seq.json'])
     expect(splitName('brick.png')).toEqual(['brick', '.png'])
   })
 })

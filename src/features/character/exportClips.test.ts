@@ -38,7 +38,9 @@ describe('the library clips a sequence names', () => {
           : new Response(new Uint8Array([1])),
       ),
     )
-    const files = new Map([['game/Video/Intro.otio', encoder.encode('{"clip":"TurnLeft"}')]])
+    const files = new Map([
+      ['game/Sequences/Intro.seq.json', encoder.encode('{"clip":"TurnLeft"}')],
+    ])
     expect([...(await libraryClipsFor(files, 'game')).keys()]).toEqual([
       'animations/TurnLeft/animation.glb',
     ])

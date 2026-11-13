@@ -14,8 +14,8 @@ export type SequenceActionsProps = {
 }
 
 /**
- * The transport and the tools of a Level Sequence, on its title bar — where ADS's timeline puts
- * the montage's: back to the start, play, the timecode, then what acts on the band.
+ * The transport and the tools of a Level Sequence, on its title bar: back to the start, play, the
+ * timecode, then what acts on the band.
  */
 export function SequenceActions({ path, sequence, bandWidth }: SequenceActionsProps) {
   const { t } = useTranslation()

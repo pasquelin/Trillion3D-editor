@@ -9,7 +9,8 @@ import { act } from '@/core/actions/registry'
 import { sequenceRows, type ActorName } from '@/engines/timeline/sequenceBandRows'
 import { actorsById } from '@/model/hierarchy'
 import type { Level } from '@/model/level'
-import { sequenceName, type Sequence } from '@/model/sequence'
+import { documentStemOf } from '@/model/project'
+import type { Sequence } from '@/model/sequence'
 import { closeTab } from '@/features/shell/Document/documentTabMenu'
 import { useUnsavedMark } from '@/features/shell/Document/useUnsavedMark'
 import { DocumentsMessage } from '@/features/shell/Documents/DocumentsMessage'
@@ -208,7 +209,7 @@ export function SequenceDocument({ path }: { path: string }) {
  */
 function SequenceCrumb({ path }: { path: string }) {
   const unsaved = useUnsavedMark(documentId('levelSequence', path))
-  return <UnsavedName name={sequenceName(path)} unsaved={unsaved} />
+  return <UnsavedName name={documentStemOf(path)} unsaved={unsaved} />
 }
 
 /**

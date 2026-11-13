@@ -10,7 +10,7 @@
  *   game/scenes.json  the scenes (`.scene.json`) `game.loadScene` finds and a visit resumes on
  *   game/gui.json     the interfaces (`.ui.json`) the game holds, which `game.ui.open` finds
  *   game/controls.json  the control maps (`.input.json`) the game reads its named actions from
- *   game/sequences.json  the Level Sequences (`.otio`) `game.sequence` and « play on start » find
+ *   game/sequences.json  the sequences (`.seq.json`) `game.sequence` and « play on start » find
  *   game/tables.json  the data tables (`.table.json`) `game.data.table` finds
  *   game/data.json    the plain JSON files of the `data` role `game.data.json` finds
  *   fonts/           the faces an interface is set in (`public/fonts/`)

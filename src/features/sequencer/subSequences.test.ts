@@ -6,7 +6,7 @@ import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import type { FileSystem } from '@/vfs/types'
 import { readSubs } from './subSequences'
 
-const MISSING = 'Sequences/Missing.otio'
+const MISSING = 'Sequences/Missing.seq.json'
 const master: Sequence = {
   ...emptySequence('custom', 'level-1'),
   subs: [{ id: 's', path: MISSING, start: 0, offset: 0, duration: 1_000_000 }],
@@ -42,7 +42,7 @@ describe('reading the sub-sequences a sequence names', () => {
   it('asks again once a file has changed: it may be there now', async () => {
     await readSubs(master)
 
-    await useProjectStore.getState().fs?.write('Sequences/Other.otio', '{}')
+    await useProjectStore.getState().fs?.write('Sequences/Other.seq.json', '{}')
     await readSubs(master)
 
     expect(reads).toHaveBeenCalledTimes(2)

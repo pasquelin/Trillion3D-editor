@@ -140,7 +140,13 @@ describe('sounds and sub-sequences', () => {
       ['late', SECOND, 0],
     ])
     expect(sounded.audio[0]?.duration).toBe(frameDuration(base.fps))
-    const sub = putSub(base, { id: 's', path: 'Video/S.otio', start: 0, duration: 0, offset: 0 })
+    const sub = putSub(base, {
+      id: 's',
+      path: 'Sequences/S.seq.json',
+      start: 0,
+      duration: 0,
+      offset: 0,
+    })
     expect(sub.subs[0]?.duration).toBe(frameDuration(base.fps))
   })
 })

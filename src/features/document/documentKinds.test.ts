@@ -16,7 +16,7 @@ import type { FileSystem } from '@/vfs/types'
 import { DOCUMENT_KIND_SPECS, rereadSettled, startDocumentKinds } from './documentKinds'
 
 const HUD = 'GUI/HUD.ui.json'
-const INTRO = 'Sequences/Intro.otio'
+const INTRO = 'Sequences/Intro.seq.json'
 const FIRE = 'Effects/Fire.particles.json'
 const SCENE = 'Scenes/Main.scene.json'
 

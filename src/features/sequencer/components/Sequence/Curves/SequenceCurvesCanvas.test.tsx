@@ -7,7 +7,7 @@ import { emptySequence } from '@/model/sequence'
 import { useSequencer } from '@/stores/sequencer'
 import { SequenceCurvesCanvas } from './SequenceCurvesCanvas'
 
-const PATH = 'Sequences/curves.otio'
+const PATH = 'Sequences/curves.seq.json'
 
 describe('SequenceCurvesCanvas', () => {
   // Writing a viewport that moved nothing re-renders every reader of the view on each wheel step.

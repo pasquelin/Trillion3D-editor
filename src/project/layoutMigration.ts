@@ -46,7 +46,7 @@ const LEGACY_ROLES = new Map<string, FolderRole>([
 ])
 
 /** What the archivers and the Finder leave in a folder, which the OS writes again on its own. */
-export const NOISE: ReadonlySet<string> = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini'])
+const NOISE: ReadonlySet<string> = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini'])
 
 /**
  * A clean path cut in two: `.trash/<stamp>/` and the path it had there, or `''` and the path

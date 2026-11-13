@@ -9,7 +9,7 @@ import { patchSequencerView, useSequencer } from '@/stores/sequencer'
 import { holdAutoKey } from './autoKey'
 import { sequenceDocuments } from './sequenceDocuments'
 
-const PATH = 'Video/Intro.otio'
+const PATH = 'Sequences/Intro.seq.json'
 const box = createActor('mesh', { name: 'Box' })
 
 /** A scene with the box, a sequence binding it, previewed with Auto Key on, the head at 1 s. */

@@ -8,7 +8,7 @@ import { emptySequence, type Sequence } from '@/model/sequence'
 import { useSequencer } from '@/stores/sequencer'
 import { SequenceCanvas } from './SequenceCanvas'
 
-const PATH = 'Sequences/intro.otio'
+const PATH = 'Sequences/intro.seq.json'
 const rowsOf = (sequence: Sequence) => sequenceRows(sequence, () => null, new Set())
 
 describe('SequenceCanvas', () => {

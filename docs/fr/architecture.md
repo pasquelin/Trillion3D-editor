@@ -253,9 +253,9 @@ d'animation du moteur (`animation.sequence`) : chaque sous-piste devient une pis
 du modèle (`modelAnimator.tracks`), au-dessus de son animation propre, et le moteur pose le clip de
 chaque bloc à la tête, pondéré par ses transitions. Hors des blocs, le modèle rejoue son animation
 propre. Même chemin dans l'aperçu (`features/animation/viewportAnimation.ts`,
-`sequenceViewportModel`), en mode Jeu et dans le jeu exporté. Dans le `.otio`, chaque sous-piste
-est une piste de clips (rôle `skeletalAnimation`), chaque bloc un clip qui renvoie à son fichier de
-mouvement, sa vitesse un `LinearTimeWarp`.
+`sequenceViewportModel`), en mode Jeu et dans le jeu exporté. Dans le `.seq.json`, la piste est
+écrite telle que le schéma la tient : ses sous-pistes (`lanes`) et leurs blocs (`sections`), chacun
+nommant son clip ou son fichier de mouvement.
 
 ## L'éditeur d'images
 
@@ -1642,18 +1642,17 @@ de l’éditeur (`model/materialAsset.ts`) voyage dans l’attribut du studio (`
 - **dossier réel** : un dossier du disque ouvert par File System Access.
 
 Un projet a la disposition d'AI Desktop Studio : `.project.json` (le `MANIFEST_FILE` d'ADS ;
-`project.json`, l'ancien nom, est encore lu), puis à la racine un dossier par
-rôle, aux noms de `DEFAULT_ROLE_PATHS` d'ADS (`Scenes`, `Scripts`, `Images`, `Models`,
-`Materials`, `Audio`, `GUI`, `Controls`, `Animations`), plus quatre rôles propres à l'éditeur,
-`Sequences`, `Effects`, `Terrain` et `Data` (qu'ADS lit comme des dossiers ordinaires). Tous sont
-posés à la création (`PROJECT_ROLES`, `layProjectRoles`) et ceux qui manquent à chaque ouverture
-(`roleMigration.ts`, qui sort aussi les séquences de `Video` quand il n'y a qu'elles). Chaque
-dossier de rôle porte le marqueur d'ADS (`ROLE_MARKER`, `.ai-desktop-studio-role`, qui
-contient le rôle) : l'éditeur cherche un dossier par son rôle, comme ADS, et retombe sur le nom
-par défaut quand aucun dossier ne le porte. Un dossier renommé ou déplacé garde donc son rôle, et
-ADS reconnaît les dossiers de l'éditeur comme l'éditeur reconnaît les siens. Les rôles trouvés
-sont gardés dans `.index/folder-roles.json`, un cache que la marche dans le projet refait quand il
-ment. Tout chemin dont un segment commence par un point (manifeste, marqueurs, `.index/`) est caché des
+`project.json`, l'ancien nom, est encore lu), puis à la racine un dossier par rôle, aux noms de
+`DEFAULT_ROLE_PATHS` d'ADS (`Scenes`, `Scripts`, `Images`, `Models`, `Materials`, `Audio`, `GUI`,
+`Controls`, `Animations`), plus quatre rôles propres à l'éditeur, `Sequences`, `Effects`, `Terrain`
+et `Data` (qu'ADS lit comme des dossiers ordinaires). Tous sont posés à la création
+(`PROJECT_ROLES`, `layProjectRoles`) et ceux qui manquent à chaque ouverture (`settleRoleFolders`).
+Chaque dossier de rôle porte le marqueur d'ADS (`ROLE_MARKER`, `.ai-desktop-studio-role`, qui
+contient le rôle) : l'éditeur cherche un dossier par son rôle, comme ADS, et retombe sur le nom par
+défaut quand aucun dossier ne le porte. Un dossier renommé ou déplacé garde donc son rôle, et ADS
+reconnaît les dossiers de l'éditeur comme l'éditeur reconnaît les siens. Les rôles trouvés sont
+gardés dans `.index/folder-roles.json`, un cache que la marche dans le projet refait quand il ment.
+Tout chemin dont un segment commence par un point (manifeste, marqueurs, `.index/`) est caché des
 listes, comme `isStudioPrivate` le fait chez ADS ; seule la corbeille `.trash` a sa vue.
 
 Un fichier ne bouge que d'une façon, celle d'ADS (`project/fileOps.ts`, portage de
@@ -1674,7 +1673,7 @@ Le lot est écrit d'abord dans `.index/pending-files.ndjson`, le journal d'ADS (
 ADS l'écrit après son `rename`, l'éditeur avant, parce qu'un déplacement coupé en deux ne peut être
 fini que par qui sait où il allait : l'ouverture suivante le finit (`finishMoves`). `pathsChanged`
 réécrit les chemins enregistrés dans les seuls documents de l'éditeur (manifeste, scènes,
-interfaces, cartes de commandes, graphes d'animation, séquences `.otio`, matériaux, systèmes de
+interfaces, cartes de commandes, graphes d'animation, séquences `.seq.json`, matériaux, systèmes de
 particules, types de feuillage, réglages de compilation, profils de squelette, chaînes des scripts
 `.ts`, `.collections.json` — les collections et favoris du Navigateur de contenu —, la corbeille
 comprise), lus en UTF-8 strict. Chaque format a un seul codec de chemins (`storedPathCodec`,

@@ -66,7 +66,7 @@ export type GameOptions = {
   controls?: DocumentSource
   /** Where the interfaces' embedded faces are served (`fonts/`). */
   fonts?: string
-  /** The game's Level Sequences (`.otio`). Absent: `game.sequence` finds none. */
+  /** The game's Level Sequences (`.seq.json`). Absent: `game.sequence` finds none. */
   sequences?: DocumentSource
   /** The game's data tables (`.table.json`). Absent: `game.data.table` finds none. */
   dataTables?: DocumentSource

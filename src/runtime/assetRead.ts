@@ -6,7 +6,7 @@ import { extname } from '@/vfs/types'
  * any other text (MaterialX) as text, for its loader to read in its own format.
  */
 
-const readsAsJson = (path: string): boolean => ['.json', '.otio'].includes(extname(path))
+const readsAsJson = (path: string): boolean => extname(path) === '.json'
 
 /** A document's text, read as its loader takes it. */
 export const documentOfText = (text: string, path: string): unknown =>

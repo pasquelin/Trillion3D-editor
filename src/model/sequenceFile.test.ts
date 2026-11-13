@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest'
+import { SECOND } from '@shared/domain/time'
+import { newKey } from '@/runtime/sequenceCurve'
+import { createActor } from './factory'
+import { emptySequence, Sequence } from './sequence'
+import {
+  addCut,
+  bindActors,
+  ensureAnimTrack,
+  ensureTrack,
+  putAudio,
+  putEvent,
+  putSection,
+  putSub,
+  setKeys,
+  spawnActors,
+} from './sequenceEdits'
+import { sequenceOf } from './sequenceFile'
+
+/** A sequence holding every part a file carries: keys, sections, a spawnable, cuts, sounds, subs. */
+function everyPart(): Sequence {
+  let serial = 0
+  const fresh = () => `id${++serial}`
+  const hero = { ...createActor('model', { name: 'Hero' }), id: 'hero' }
+  const lamp = { ...createActor('light', { name: 'Lamp' }), id: 'lamp' }
+  const base = { ...emptySequence('cinematic', 'level-1'), fps: 30, end: 8 * SECOND, loop: true }
+  let sequence = bindActors(
+    { ...base, playRate: 2, pauseAtEnd: true },
+    [{ id: 'cam', name: 'Cam' }],
+    fresh,
+  )
+  const camera = sequence.bindings[0]?.tracks[0]?.id ?? ''
+  sequence = setKeys(sequence, camera, 333_333, [1, 2, 3, 0, 90, 0, 1, 1, 1])
+  sequence = setKeys(sequence, camera, 2 * SECOND, [4, 5, 6, 10, 20, 30, 2, 2, 2], 'linear')
+  const light = ensureTrack(sequence, lamp, 'lightColor', fresh)
+  sequence = setKeys(light.sequence, light.trackId, SECOND, [1, 0.5, 0.25])
+  const anim = ensureAnimTrack(sequence, hero, fresh)
+  const section = { offset: 0, playRate: 1, loop: false, fadeIn: 0, fadeOut: 0 }
+  sequence = putSection(anim.sequence, anim.trackId, anim.laneId, {
+    ...section,
+    id: 'walk',
+    clip: 'Animations/Walk.glb',
+    start: 142_857,
+    duration: 2 * SECOND,
+    offset: SECOND / 4,
+    playRate: 1.5,
+    loop: true,
+    fadeIn: SECOND / 10,
+    reverse: true,
+  })
+  sequence = putSection(sequence, anim.trackId, anim.laneId, {
+    ...section,
+    id: 'idle',
+    clip: 'Idle',
+    start: SECOND,
+    duration: SECOND,
+    fadeOut: SECOND / 5,
+  })
+  sequence = spawnActors(sequence, [hero])
+  sequence = addCut(sequence, { id: 'c1', cameraId: 'cam', start: 333_333 })
+  sequence = addCut(sequence, { id: 'c2', cameraId: 'cam', start: 3 * SECOND, duration: SECOND })
+  const sound = { path: 'Audio/Theme.mp3', duration: 2 * SECOND, offset: 333_333, volume: 0.5 }
+  sequence = putAudio(sequence, { ...sound, id: 'a', start: 0, group: 'music', loop: true })
+  sequence = putAudio(sequence, { ...sound, id: 'b', start: SECOND, easeIn: SECOND / 2 })
+  const shot = {
+    path: 'Sequences/Shot1.seq.json',
+    start: SECOND,
+    duration: 2 * SECOND,
+    offset: 111_111,
+  }
+  sequence = putSub(sequence, { ...shot, id: 'shot' })
+  sequence = putEvent(sequence, {
+    id: 'e1',
+    at: 2 * SECOND,
+    name: 'Door',
+    payload: { door: 'Gate' },
+  })
+  return putEvent(sequence, {
+    id: 'e2',
+    at: 333_333,
+    name: 'Hum',
+    until: 2 * SECOND,
+    fireBackwards: false,
+  })
+}
+
+describe('a Level Sequence in its .seq.json', () => {
+  it('reads back what it wrote, the file being the schema’s own JSON', () => {
+    const sequence = everyPart()
+    // As the file is written (`writeJson`) and read again.
+    const file: unknown = JSON.parse(`${JSON.stringify(sequence, null, 2)}\n`)
+
+    expect(file).toMatchObject({ format: 'trillion3d.levelSequence', version: 1 })
+    expect(Sequence.parse(file)).toEqual(file)
+    expect(sequenceOf(file)).toEqual(sequence)
+  })
+
+  it('refuses what is no Level Sequence, with the schema’s reason', () => {
+    expect(() => sequenceOf({ format: 'trillion3d.particles', version: 1 })).toThrow(/format/)
+    const { version: _version, ...unversioned } = emptySequence('custom', null)
+    expect(() => sequenceOf(unversioned)).toThrow(/version/)
+  })
+
+  it('has its tangents settled, as the editor settles them: it draws as it plays', () => {
+    const lamp = { ...createActor('light', { name: 'Lamp' }), id: 'lamp' }
+    const made = ensureTrack(
+      emptySequence('cinematic', 'level-1'),
+      lamp,
+      'lightIntensity',
+      () => 't',
+    )
+    // Three rising auto keys with the slopes nobody worked out, as a file written elsewhere has.
+    const unsettled = {
+      ...made.sequence,
+      bindings: made.sequence.bindings.map(binding => ({
+        ...binding,
+        tracks: binding.tracks.map(track => ({
+          ...track,
+          channels: [{ keys: [0, 1, 3].map((value, at) => newKey(at * SECOND, value, 'cubic')) }],
+        })),
+      })),
+    }
+    const read = sequenceOf(JSON.parse(JSON.stringify(unsettled)))
+    const keys = read.bindings[0]?.tracks[0]?.channels[0]?.keys
+    expect(keys?.[1]?.leave).toBeGreaterThan(0)
+  })
+})

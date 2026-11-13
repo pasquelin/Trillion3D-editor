@@ -34,7 +34,6 @@ const TEXT_KINDS = new Set<AssetKind>([
   'gui',
   'inputMap',
   'animationGraph',
-  // OpenTimelineIO is JSON: an agent reads a sequence's file as text.
   'levelSequence',
   'particleSystem',
   'dataTable',
@@ -124,7 +123,7 @@ export const FILE_READ_ACTIONS: ActionDef[] = [
     name: 'files.open',
     title: 'actions.files.open',
     description:
-      'Opens a project file in the editor, as a double-click in the Content Browser does: a .scene.json in the scene editor (as level.open does, saveFirst or discardUnsaved settling the open scene’s unsaved work), a script, JSON or text file in the code editor, a 3D model’s source file in its preview tab, compiled first when it is not yet, a picture in the image editor (PNG, JPEG, WebP, GIF, AVIF, and in floats a .hdr or .exr sky), a video or a KTX2 in the viewer (skybox.openPicture opens the sky made of a picture, as a double-click on a picture of the skyboxes folder does), a .ui.json in the GUI editor, a control map (.input.json) or an animation graph (.anim.json) in its own editor (Simple, Expert and JSON views), a Level Sequence (.otio) in the Sequencer under the open scene’s viewport (refused with no scene open) — one at a time: one on the Sequencer’s trail is gone back up to, asking nothing; any other starts a trail of its own, saveFirst or discardUnsaved settling first the unsaved work of every sequence the trail went into —, a pawn (.pawn.json) in its tab, and an image a glTF model carries (`Models/Car.glb#images/2.png`, model.listImages) in the image editor, as image.open does. A folder is shown in the Content Browser. A compiled model (its folder, or a file inside it) is selected in the Content Browser; place it in the scene with level.addActor { kind: "model", patch: { source: <its manifest> } } instead.',
+      'Opens a project file in the editor, as a double-click in the Content Browser does: a .scene.json in the scene editor (as level.open does, saveFirst or discardUnsaved settling the open scene’s unsaved work), a script, JSON or text file in the code editor, a 3D model’s source file in its preview tab, compiled first when it is not yet, a picture in the image editor (PNG, JPEG, WebP, GIF, AVIF, and in floats a .hdr or .exr sky), a video or a KTX2 in the viewer (skybox.openPicture opens the sky made of a picture, as a double-click on a picture of the skyboxes folder does), a .ui.json in the GUI editor, a control map (.input.json) or an animation graph (.anim.json) in its own editor (Simple, Expert and JSON views), a Level Sequence (.seq.json) in the Sequencer under the open scene’s viewport (refused with no scene open) — one at a time: one on the Sequencer’s trail is gone back up to, asking nothing; any other starts a trail of its own, saveFirst or discardUnsaved settling first the unsaved work of every sequence the trail went into —, a pawn (.pawn.json) in its tab, and an image a glTF model carries (`Models/Car.glb#images/2.png`, model.listImages) in the image editor, as image.open does. A folder is shown in the Content Browser. A compiled model (its folder, or a file inside it) is selected in the Content Browser; place it in the scene with level.addActor { kind: "model", patch: { source: <its manifest> } } instead.',
     input: LeavingAnswer.extend({ path: z.string().min(1) }),
     risk: 'files',
     unavailable: noProject,

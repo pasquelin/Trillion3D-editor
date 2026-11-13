@@ -34,8 +34,6 @@
       "movesStuck": "Arquivos de uma movimentação interrompida que continuam no lugar: {{count}}. Nada foi perdido. {{error}}",
       "migrationStuck": "Arquivos da organização antiga que continuam no lugar: {{count}}. Nada foi perdido; na próxima abertura do projeto, a tentativa será repetida. {{error}}",
       "foldersLaid": "Projeto {{name}}: cada tipo de arquivo agora tem sua pasta. Pastas adicionadas: {{folders}}.",
-      "sequencesMoved": "Projeto {{name}}: as sequências saíram de Video para Sequences (arquivos movidos: {{count}}; documentos atualizados: {{rewritten}}).",
-      "videoKept": "A pasta {{folder}} contém outros arquivos além de sequências: ela permanece como está, com suas sequências. Arraste-as para Sequences para guardá-las junto às outras.",
       "foldersStuck": "As pastas do projeto não puderam ser concluídas; cada uma será criada com seu primeiro arquivo. {{error}}",
       "gameModeStuck": "Projeto {{name}}: o modo de jogo não pôde ser gravado; cada cena roda como antes, e a próxima abertura tenta de novo. {{error}}",
       "pawnsStuck": "{{name}}: os peões dos seus Inícios do jogador não puderam virar arquivos ({{error}}). O projeto abre como está; a próxima abertura tenta de novo.",

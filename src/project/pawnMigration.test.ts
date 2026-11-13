@@ -13,7 +13,7 @@ import { worldTransformOf } from '@/model/playerGround'
 import { resolveRoleFolders } from './folderRoles'
 import { settleGameMode } from './gameModeMigration'
 import { settlePawns } from './pawnMigration'
-import { settleRoleFolders } from './roleMigration'
+import { settleRoleFolders } from './roleFolders'
 
 const MAIN = 'Scenes/Main.scene.json'
 const HOUSE = 'Scenes/House.scene.json'

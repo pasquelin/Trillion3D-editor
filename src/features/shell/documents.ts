@@ -26,9 +26,9 @@ import { basename, projectPathOf, normalizePath } from '@/vfs/types'
  * - `gui`: a game interface in the GUI editor, id `gui:<path>`.
  * - `inputMap`, `animationGraph`: ADS's two file views — a control map (`.input.json`) and an
  *   animation graph (`.anim.json`) edited as forms, ids `inputMap:<path>`, `animationGraph:<path>`.
- * - `levelSequence`: a Level Sequence (`.otio`) in the Sequencer, id `levelSequence:<path>`: the
- *   level editor's panel under its viewport, so the preview is seen while it is worked — no tab of
- *   its own, one sequence at a time, seen while the level is (`laySequence`).
+ * - `levelSequence`: a Level Sequence (`.seq.json`) in the Sequencer, id `levelSequence:<path>`:
+ *   the level editor's panel under its viewport, so the preview is seen while it is worked — no tab
+ *   of its own, one sequence at a time, seen while the level is (`laySequence`).
  * - `material`: a material or a material instance (`.mtlx`) in the material editor, id
  *   `material:<path>`.
  * - `particleSystem`: a particle system (`.particles.json`) in its editor, id

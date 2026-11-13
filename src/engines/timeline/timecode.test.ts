@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatTimecode } from './timecode'
-/** The montage's own rate (ADS `timelineState.DEFAULT_SETTINGS`), which a sequence opens on too. */
+/** The rate a new sequence opens on (`emptySequence`). */
 const DEFAULT_SETTINGS = { fps: 25 }
 
 describe('timecode', () => {

@@ -318,7 +318,7 @@ describe('another sequence opened in the Sequencer', () => {
     expect(await errorOf('levelSequence.create', { template: 'custom', name: 'Shot' })).toMatch(
       /saveFirst/,
     )
-    expect(await projectFs().stat('Sequences/Shot.otio')).toBeNull()
+    expect(await projectFs().stat('Sequences/Shot.seq.json')).toBeNull()
     expect(shown()).toBe(intro)
 
     // `as`: `levelSequence.create` answers the path it wrote, and whether it is shown.
@@ -358,7 +358,7 @@ describe('another sequence opened in the Sequencer', () => {
       fs: {
         ...fs,
         write: async (path, data) => {
-          if (path.endsWith('Late.otio')) {
+          if (path.endsWith('Late.seq.json')) {
             pending = true
             await writing
           }
@@ -386,14 +386,14 @@ describe('another sequence opened in the Sequencer', () => {
 
     const creating = runAction('levelSequence.create', { template: 'custom', name: 'Shot' }, 'ui')
     await vi.waitFor(() => expect(ask).toHaveBeenCalled())
-    await projectFs().write('Sequences/Shot.otio', 'theirs')
+    await projectFs().write('Sequences/Shot.seq.json', 'theirs')
     answer('discard')
 
     expect(await creating).toMatchObject({
       ok: false,
       error: expect.stringMatching(/already exists/),
     })
-    expect(decoder.decode(await projectFs().read('Sequences/Shot.otio'))).toBe('theirs')
+    expect(decoder.decode(await projectFs().read('Sequences/Shot.seq.json'))).toBe('theirs')
   })
 
   // Refused with no wait: nothing is laid down for it, the sequences' folder included.
@@ -428,7 +428,7 @@ describe('another sequence opened in the Sequencer', () => {
     answer('discard')
 
     expect(await creating).toMatchObject({ ok: false })
-    expect(await next.stat('Sequences/Shot.otio')).toBeNull()
+    expect(await next.stat('Sequences/Shot.seq.json')).toBeNull()
   })
 
   // Its name claimed while the level's tab closes: no Sequencer is left to settle, nor to show it.
@@ -616,20 +616,20 @@ describe('a sequence moved or trashed', () => {
   it('follows the sequence shown renamed, the ones above it kept on the trail', async () => {
     const { master, shot } = await wentDown()
 
-    moved('Sequences/Take.otio', 'Sequences/Take 2.otio')
+    moved('Sequences/Take.seq.json', 'Sequences/Take 2.seq.json')
 
-    expect(shown()).toBe('Sequences/Take 2.otio')
-    expect(trailNow()).toEqual([master, shot, 'Sequences/Take 2.otio'])
+    expect(shown()).toBe('Sequences/Take 2.seq.json')
+    expect(trailNow()).toEqual([master, shot, 'Sequences/Take 2.seq.json'])
   })
 
   it('follows a sequence above it renamed: its crumb leads there, and the end settles it', async () => {
     const { take } = await wentDown(true)
 
-    moved('Sequences/Master.otio', 'Sequences/Main.otio')
+    moved('Sequences/Master.seq.json', 'Sequences/Main.seq.json')
 
-    expect(trailNow()).toEqual(['Sequences/Main.otio', 'Sequences/Shot.otio', take])
+    expect(trailNow()).toEqual(['Sequences/Main.seq.json', 'Sequences/Shot.seq.json', take])
     expect(await errorOf('files.open', { path: await made('Other') })).toMatch(
-      /unsaved work: Sequences\/Main\.otio/,
+      /unsaved work: Sequences\/Main\.seq\.json/,
     )
   })
 
@@ -683,7 +683,7 @@ describe('tabs closed with the Sequencer’s level', () => {
 
     const refused = await errorOf('editor.closeDocument', { path: MATERIAL, others: true })
 
-    for (const path of [SCENE, DOOR, 'Sequences/Intro.otio']) expect(refused).toContain(path)
+    for (const path of [SCENE, DOOR, 'Sequences/Intro.seq.json']) expect(refused).toContain(path)
     expect(useLevelStore.getState().level).not.toBeNull()
   })
 
@@ -708,7 +708,9 @@ describe('tabs closed with the Sequencer’s level', () => {
 
   it('drops nothing of the scene or its trail when a save fails, whatever was answered before', async () => {
     const intro = await everythingUnsaved()
-    useProjectStore.setState({ fs: refusingWrites(projectFs(), path => path.endsWith('.otio')) })
+    useProjectStore.setState({
+      fs: refusingWrites(projectFs(), path => path.endsWith('.seq.json')),
+    })
     answering({ Main: 'discard', Intro: 'save' })
 
     await runAction('editor.closeDocument', { path: MATERIAL, others: true }, 'ui')
@@ -804,7 +806,7 @@ describe('tabs closed with the Sequencer’s level', () => {
   it('tells a person whose scene did not save at the level’s turn that its tab stays open', async () => {
     const intro = await everythingUnsaved()
     useProjectStore.setState({
-      fs: refusingWrites(projectFs(), path => /\.(scene\.json|otio)$/.test(path)),
+      fs: refusingWrites(projectFs(), path => /\.(scene|seq)\.json$/.test(path)),
     })
     answering({ Main: 'save', Intro: 'save' })
 
@@ -854,7 +856,7 @@ describe('tabs closed with the Sequencer’s level', () => {
     ['the level’s tab closed', () => runAction('editor.closeDocument', { path: 'level' }, 'ui')],
     [
       'another sequence opened',
-      () => runAction('files.open', { path: 'Sequences/Outro.otio' }, 'ui'),
+      () => runAction('files.open', { path: 'Sequences/Outro.seq.json' }, 'ui'),
     ],
     ['another scene opened', () => runAction('level.open', { path: OTHER_SCENE }, 'ui')],
   ])('holds nothing of a sequence a person did not save, %s', async (_way, leave) => {

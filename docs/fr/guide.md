@@ -30,7 +30,7 @@ toujours où chercher :
 | `GUI`        | les interfaces (`.ui.json`)                                                                              | `gui`        |
 | `Controls`   | les cartes de contrôles (`.input.json`)                                                                  | `input`      |
 | `Scripts`    | les scripts (`.ts`)                                                                                      | `code`       |
-| `Sequences`  | les séquences du Sequencer, cinématiques (`.otio`)                                                       | `sequences`  |
+| `Sequences`  | les séquences du Sequencer, cinématiques (`.seq.json`)                                                   | `sequences`  |
 | `Effects`    | les systèmes de particules (`.particles.json`)                                                           | `effects`    |
 | `Terrain`    | un dossier par terrain, au nom de son acteur (heightmaps, poids peints)                                  | `terrain`    |
 | `Data`       | les tables de données (`.table.json`), les fichiers JSON des scripts, les profils de squelette           | `data`       |
@@ -70,11 +70,7 @@ ou un script nomme déjà continue de jouer. Le manifeste, les marqueurs et `.in
 n'apparaissent dans aucune liste.
 
 Un projet fait avant reçoit à son ouverture les dossiers qui lui manquent, avec leur marqueur ;
-aucun dossier existant n'est renommé ni déplacé. Les séquences que le Sequencer rangeait dans
-`Video` passent dans `Sequences` par le déplacement habituel (tout ce qui les cite suit), puis
-`Video`, vide, disparaît — mais seulement si `Video` ne contient que des séquences de l'éditeur :
-s'il contient autre chose (un montage d'ADS, par exemple), il reste tel quel avec ses séquences,
-et le Journal de sortie le dit.
+aucun dossier existant n'est renommé ni déplacé.
 
 Un projet de l'ancienne disposition (`Content/…`, niveaux en `.level.json`) est migré tout seul à
 son ouverture, ou à l'import de son `.zip` : les fichiers sont déplacés octet pour octet (chacun

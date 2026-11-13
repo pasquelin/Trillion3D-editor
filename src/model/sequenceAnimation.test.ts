@@ -10,7 +10,6 @@ import {
   removeTracks,
   sectionById,
 } from './sequenceEdits'
-import { sequenceFromOtio, sequenceToOtio } from './sequenceOtio'
 
 let serial = 0
 const ids = () => `id${++serial}`
@@ -81,58 +80,5 @@ describe("a model's Skeletal Animation track", () => {
     const gone = removeTracks(sequence, [trackId])
     expect(gone.bindings[0]?.animation).toBeUndefined()
     expect(gone.bindings).toHaveLength(1)
-  })
-})
-
-describe('the track as OpenTimelineIO', () => {
-  const write = (value: ReturnType<typeof tracked>['sequence']) =>
-    JSON.parse(JSON.stringify(sequenceToOtio(value, { name: 'Intro', cameraName: () => '' })))
-
-  it('writes each lane as a track of clips with their rate as a time warp, and reads it back', () => {
-    const { sequence, trackId, laneId } = tracked()
-    const own = section('own', { clip: 'Idle', start: 2 * SECOND, playRate: 2, offset: SECOND / 2 })
-    const both = putSection(
-      putSection(sequence, trackId, laneId, section('a')),
-      trackId,
-      laneId,
-      own,
-    )
-    const withLane = putSection(addLane(both, trackId, 'empty'), trackId, laneId, own)
-    const otio = write(withLane)
-    const lanes = otio.tracks.children.filter(
-      (track: { metadata: { aidesktopstudio?: { role?: string } } }) =>
-        track.metadata.aidesktopstudio?.role === 'skeletalAnimation',
-    )
-    expect(lanes).toHaveLength(1)
-    const clips = lanes[0].children
-    expect(clips[0].media_reference).toMatchObject({ target_url: 'Animations/Walk.glb' })
-    expect(clips[1].media_reference.OTIO_SCHEMA).toBe('MissingReference.1')
-    expect(clips[1].effects[0]).toMatchObject({ OTIO_SCHEMA: 'LinearTimeWarp.1', time_scalar: 2 })
-    expect(sequenceFromOtio(otio)).toEqual(withLane)
-  })
-
-  it('takes a section as the standard holds it: trimmed and slowed elsewhere, read so', () => {
-    const { sequence, trackId, laneId } = tracked()
-    const otio = write(putSection(sequence, trackId, laneId, section('a')))
-    const clip = otio.tracks.children.at(-1).children[0]
-    clip.source_range.duration.value = 25
-    clip.effects = [{ OTIO_SCHEMA: 'LinearTimeWarp.1', time_scalar: 0.5 }]
-    expect(sectionById(sequenceFromOtio(otio), 'a')?.section).toMatchObject({
-      duration: SECOND,
-      playRate: 0.5,
-    })
-  })
-
-  it('lays overlapping sections of one lane on tracks of their own, back in one lane', () => {
-    const { sequence, trackId, laneId } = tracked()
-    const overlap = putSection(
-      putSection(sequence, trackId, laneId, section('a')),
-      trackId,
-      laneId,
-      section('b', { start: SECOND, fadeIn: SECOND / 2 }),
-    )
-    const otio = write(overlap)
-    expect(otio.tracks.children.length).toBeGreaterThanOrEqual(3)
-    expect(sequenceFromOtio(otio).bindings[0]?.animation?.lanes[0]?.sections).toHaveLength(2)
   })
 })

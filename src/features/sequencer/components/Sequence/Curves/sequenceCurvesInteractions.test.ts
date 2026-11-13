@@ -9,7 +9,7 @@ import { SEQUENCE_ACTIONS } from '../../../actions'
 import { sequenceDocuments } from '../../../sequenceDocuments'
 import { commitCurveGrab, curveDragged, type CurveGrab } from './sequenceCurvesInteractions'
 
-const PATH = 'Video/Intro.otio'
+const PATH = 'Sequences/Intro.seq.json'
 const lamp = { id: 'lamp', name: 'Lamp' }
 
 /** A light's colour keyed at 1 s, each channel its own curve. */

@@ -1,7 +1,7 @@
 /**
  * The Sequencer's band, painted: the ruler, one row per line, the keys as diamonds, the camera
- * cuts as the montage's bars, the events as flags, the playback range and the head — AI Desktop
- * Studio's `bandPainter.ts` on a Level Sequence's rows.
+ * cuts as bars, the events as flags, the playback range and the head — AI Desktop Studio's
+ * `bandPainter.ts` on a Level Sequence's rows.
  *
  * A canvas rather than the DOM, for ADS's reason: a camera keyed every frame is thousands of
  * diamonds, and that many elements is a scroll that stutters. The header column beside it stays
@@ -255,9 +255,8 @@ function paintRow(
 }
 
 /**
- * A bar of the band — a camera cut, a clip of a lane — as the montage draws a clip: ADS paints its
- * camera shots with the montage's own fill, grips and name, and so does this band. Picked or not
- * under the id the selection knows it by.
+ * A bar of the band — a camera cut, a clip of a lane — with its fill, its grips and its name,
+ * picked or not under the id the selection knows it by.
  */
 function paintBar(
   context: CanvasRenderingContext2D,
@@ -296,8 +295,8 @@ function paintBar(
 }
 
 /**
- * A section's blends, drawn as the wedge they take from its bar — the montage's `paintFades`: a
- * blend nobody can see is a blend nobody remembers setting.
+ * A section's blends, drawn as the wedge they take from its bar: a blend nobody can see is a blend
+ * nobody remembers setting.
  */
 function paintFades(
   context: CanvasRenderingContext2D,

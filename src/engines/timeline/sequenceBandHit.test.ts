@@ -30,7 +30,7 @@ function band(expanded: boolean) {
   const evented = putEvent(cut, { id: 'e', at: 2 * SECOND, name: 'Go' })
   const clip = { start: SECOND, duration: SECOND, offset: 0 }
   const sounded = putAudio(evented, { ...clip, id: 'snd', path: 'Audio/A.wav', volume: 1 })
-  const sequence = putSub(sounded, { ...clip, id: 'shot', path: 'Video/Shot.otio' })
+  const sequence = putSub(sounded, { ...clip, id: 'shot', path: 'Sequences/Shot.seq.json' })
   const rows = sequenceRows(
     sequence,
     id => (id === 'box' ? 'Box' : null),

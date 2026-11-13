@@ -85,7 +85,7 @@ describe('a field gesture is one undo step, ADS’s rule', () => {
 
 describe('an edit that is not the hand’s, landing inside a gesture', () => {
   const crate: Actor = { ...meshActor('box', 'Crate'), id: 'crate' }
-  const PATH = 'Video/Intro.otio'
+  const PATH = 'Sequences/Intro.seq.json'
   const nameOf = () => useLevelStore.getState().level?.actors[0]?.name
   const rename = (name: string) => act('level.updateActor', { id: 'crate', patch: { name } })
   /** Every write an action makes after its reads has landed. */

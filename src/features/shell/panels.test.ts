@@ -392,7 +392,7 @@ describe('the panels a tab in front uses', () => {
 
   // A sequence is worked under the level's viewport: it stays in the level's arrangement.
   it('keeps a sequence in the level’s arrangement', () => {
-    useFrontDocument.setState({ id: 'levelSequence:Sequences/Intro.otio' })
+    useFrontDocument.setState({ id: 'levelSequence:Sequences/Intro.seq.json' })
 
     expect(panelsStore.getState().view).toBe('default')
     expect(leftShows()).toBe('place')

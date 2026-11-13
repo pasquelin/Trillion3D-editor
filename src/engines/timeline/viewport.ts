@@ -1,6 +1,5 @@
 /**
- * AI Desktop Studio's `engines/timeline/viewport.ts`, measured on a duration rather than on a
- * montage: the editor's Sequencer has a playback range where ADS has a last clip.
+ * AI Desktop Studio's `engines/timeline/viewport.ts`, measured on a sequence's playback range.
  *
  * What the user can see of a sequence, and how the wheel and the zoom keys move it. Pure, and
  * kept out of the document on purpose: where one is looking is not an edit, and pushing it

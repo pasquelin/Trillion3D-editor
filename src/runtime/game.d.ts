@@ -452,13 +452,13 @@ declare module '@game' {
   }
 
   /**
-   * A Level Sequence (`Sequences/*.otio`, made in the Sequencer) as a script plays it: play, pause,
-   * stop, seek. While one of its camera cuts is on air, the game is seen through that camera;
-   * between cuts, once stopped and once finished, through the game's own again. At its end the
-   * actors keep their last pose. Its events go on the bus: `game.on('OpenDoor', …)`.
+   * A Level Sequence (`Sequences/*.seq.json`, made in the Sequencer) as a script plays it: play,
+   * pause, stop, seek. While one of its camera cuts is on air, the game is seen through that
+   * camera; between cuts, once stopped and once finished, through the game's own again. At its end
+   * the actors keep their last pose. Its events go on the bus: `game.on('OpenDoor', …)`.
    */
   export type SequenceHandle = {
-    /** The file name: `'Intro'` for `Sequences/Intro.otio`. */
+    /** The file name: `'Intro'` for `Sequences/Intro.seq.json`. */
     readonly name: string
     readonly playing: boolean
     /** Seconds from the start of its playback range, as `seek` takes them. */
