@@ -3,7 +3,7 @@ import { ColorField } from './ColorField'
 import { UNCHOSEN } from './panelStyles'
 import { NumberField } from './NumberField'
 import { rowState } from './fieldDisabled'
-import { SelectField } from './SelectField'
+import { SelectField, type SelectFieldProps } from './SelectField'
 import { choicesOf, type KeyPrefix } from './unionChoices'
 import { TextField } from './TextField'
 import { ToggleField } from './ToggleField'
@@ -155,11 +155,7 @@ export function ChoiceRow<V extends string>({
   explained?: boolean
   /** Values listed but not to be picked, yet or ever: the row's `hint` says why. */
   waiting?: readonly V[]
-  /** A Reset drawn after the list; none drawn without it. */
-  resettable?: boolean
-  /** What puts the value back; absent at its default, the Reset drawn inert. */
-  onReset?: () => void
-}) {
+} & Pick<SelectFieldProps<V>, 'resettable' | 'onReset'>) {
   const { t } = useTranslation()
   const choices = choicesOf(options, prefix, t)
   const said = explained && !mixed && options.includes(value) ? choices.hintOf(value) : undefined
