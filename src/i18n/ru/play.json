@@ -231,9 +231,12 @@
       "parametersDescription": "Значения, по которым решаются переходы. Часть из них игра публикует сама; остальные ваши.",
       "builtInDescription": "Первые игра публикует на каждом шаге: скорость, опора на землю, прыжок. Их можно использовать, ничего не объявляя.",
       "parameterKind": "Вид",
+      "parameterKindHelp": "What the parameter holds, and so what a transition can test of it.",
       "parameterKinds": {
         "number": "Число",
-        "boolean": "Да или нет"
+        "boolean": "Да или нет",
+        "numberHint": "Number: a condition compares it (greater, smaller, equal…), and only a number can drive a state’s speed or a blend of animations.",
+        "booleanHint": "Yes or no: a condition only tests whether it is true or false, like the ground contact the game publishes."
       },
       "addParameter": "Добавить параметр",
       "removeParameter": "Удалить этот параметр",

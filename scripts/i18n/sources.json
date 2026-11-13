@@ -1,5 +1,16 @@
 {
- "pending": {},
+ "pending": {
+  "all": [
+   "inspector.clipRootMotionHint",
+   "inspector.rootMotion_inPlaceHint",
+   "inspector.rootMotion_travelHint",
+   "inspector.rootMotion_autoHint",
+   "inspector.clipPartHint",
+   "game.animationGraph.parameterKindHelp",
+   "game.animationGraph.parameterKinds.numberHint",
+   "game.animationGraph.parameterKinds.booleanHint"
+  ]
+ },
  "stale": {},
  "sources": {
   "actions": {
@@ -14887,12 +14898,17 @@
    },
    "clip": "7d3de5",
    "clipRootMotion": "3fae46",
+   "clipRootMotionHint": "e01b0c",
    "rootMotion_inPlace": "92cb2d",
+   "rootMotion_inPlaceHint": "000be3",
    "rootMotion_travel": "8a2938",
+   "rootMotion_travelHint": "56a0fb",
    "rootMotion_auto": "282498",
+   "rootMotion_autoHint": "3c278c",
    "animation": "1ac879",
    "clipLoop": "1db8f6",
    "clipPart": "71da60",
+   "clipPartHint": "ef859e",
    "clipPart_all": "711cf9",
    "clipPart_upper": "c8ac82",
    "clipPart_lower": "d26e86",
@@ -17265,9 +17281,12 @@
     "parametersDescription": "dae183",
     "builtInDescription": "26f3fb",
     "parameterKind": "155fe0",
+    "parameterKindHelp": "fed77d",
     "parameterKinds": {
      "number": "0db0d9",
-     "boolean": "8bf9da"
+     "boolean": "8bf9da",
+     "numberHint": "38d352",
+     "booleanHint": "ed731c"
     },
     "addParameter": "c4b192",
     "removeParameter": "326fbe",

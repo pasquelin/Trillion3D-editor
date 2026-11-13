@@ -18,6 +18,7 @@ import {
   physicalFields,
   placementFields,
 } from '@/features/details/propertyFields'
+import { ChoiceRow } from '@/features/details/fields'
 import { TexturesSection } from '@/features/details/TexturesSection'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { useToken } from '@/hooks/useToken'
@@ -215,15 +216,13 @@ function PropertiesSection({
   return (
     <PropertySection title={t('material.sections.material')} scId="material.properties">
       {domain && (
-        <SelectField
+        <ChoiceRow
           label={t('material.domain')}
-          hint={HINT_LEFT(t('material.domainHint'))}
+          hint={t('material.domainHint')}
           scId="material.domain"
           value={domain}
-          options={MATERIAL_DOMAINS.map(one => ({
-            value: one,
-            label: t(`material.domains.${one}`),
-          }))}
+          options={MATERIAL_DOMAINS}
+          prefix="material.domains."
           onChange={next => set({ domain: next })}
         />
       )}

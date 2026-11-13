@@ -230,9 +230,12 @@
       "parametersDescription": "The values transitions decide on. The game publishes some by itself; the others are yours.",
       "builtInDescription": "The first ones are published by the game on every step: speed, ground contact, jump. You may use them without declaring anything.",
       "parameterKind": "Kind",
+      "parameterKindHelp": "What the parameter holds, and so what a transition can test of it.",
       "parameterKinds": {
         "number": "Number",
-        "boolean": "Yes or no"
+        "boolean": "Yes or no",
+        "numberHint": "Number: a condition compares it (greater, smaller, equal…), and only a number can drive a state’s speed or a blend of animations.",
+        "booleanHint": "Yes or no: a condition only tests whether it is true or false, like the ground contact the game publishes."
       },
       "addParameter": "Add parameter",
       "removeParameter": "Remove this parameter",

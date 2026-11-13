@@ -230,9 +230,12 @@
       "parametersDescription": "वे मान जिन पर संक्रमण निर्णय लेते हैं। कुछ खेल स्वयं प्रकाशित करता है; बाकी आपके हैं।",
       "builtInDescription": "पहले वाले खेल हर कदम पर प्रकाशित करता है: गति, ज़मीन पर टिकाव, छलाँग। इन्हें बिना घोषित किए इस्तेमाल कर सकते हैं।",
       "parameterKind": "प्रकार",
+      "parameterKindHelp": "What the parameter holds, and so what a transition can test of it.",
       "parameterKinds": {
         "number": "संख्या",
-        "boolean": "हाँ या नहीं"
+        "boolean": "हाँ या नहीं",
+        "numberHint": "Number: a condition compares it (greater, smaller, equal…), and only a number can drive a state’s speed or a blend of animations.",
+        "booleanHint": "Yes or no: a condition only tests whether it is true or false, like the ground contact the game publishes."
       },
       "addParameter": "पैरामीटर जोड़ें",
       "removeParameter": "यह पैरामीटर हटाएँ",

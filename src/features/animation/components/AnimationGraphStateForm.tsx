@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: MIT
 import { useTranslation } from 'react-i18next'
 import type { AnimationParameter, AnimationState } from '@shared/domain/animationGraph'
-import { CLIP_SOURCES, CLIP_SPEED } from '@shared/domain/sceneModel'
-import type { ClipSource, RootMotion } from '@shared/domain/sceneModel'
-import { ROOT_MOTIONS } from '@shared/domain/sceneModel'
+import { CLIP_SOURCES, CLIP_SPEED, ROOT_MOTIONS, type ClipSource } from '@shared/domain/sceneModel'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { RemoveButton } from '@/components/RankBand'
+import { ChoiceRow } from '@/features/details/fields'
 import { TIP_LEFT } from '@/helpers/tooltip'
 import { EDIT_GESTURE } from '@/core/gesture'
 
@@ -57,15 +56,13 @@ export function AnimationGraphStateForm({
           value={state.id}
           onChange={id => onChange({ ...state, id })}
         />
-        <SelectField
+        <ChoiceRow
           scId={`animationGraph.state.${state.id}.clipKind`}
           label={t('inspector.source')}
-          hint={TIP_LEFT(t('inspector.source'), false, t('game.animationGraph.clipKindHelp'))}
+          hint={t('game.animationGraph.clipKindHelp')}
           value={state.source.kind}
-          options={CLIP_SOURCES.map(kind => ({
-            value: kind,
-            label: t(`game.animationGraph.clipKinds.${kind}`),
-          }))}
+          options={CLIP_SOURCES}
+          prefix="game.animationGraph.clipKinds."
           onChange={kind => onChange({ ...state, source: sourceWithKind(state.source, kind) })}
         />
         <TextField
@@ -109,14 +106,14 @@ export function AnimationGraphStateForm({
             )
           }
         />
-        <SelectField
+        <ChoiceRow
           scId={`animationGraph.state.${state.id}.rootMotion`}
           label={t('inspector.clipRootMotion')}
+          hint={t('inspector.clipRootMotionHint')}
           value={state.rootMotion}
-          options={ROOT_MOTIONS.map((motion: RootMotion) => ({
-            value: motion,
-            label: t(`inspector.rootMotion_${motion}`),
-          }))}
+          options={ROOT_MOTIONS}
+          prefix="inspector.rootMotion_"
+          explained
           onChange={rootMotion => onChange({ ...state, rootMotion })}
         />
       </div>

@@ -2,13 +2,14 @@
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  ANIMATION_PARAMETER_KINDS,
   BUILT_IN_PARAMETERS,
   type AnimationGraph,
   type AnimationParameter,
   type AnimationParameterKind,
   type AnimationState,
 } from '@shared/domain/animationGraph'
-import { BODY_PARTS, type BodyPart } from '@shared/domain/humanoid'
+import { BODY_PARTS } from '@shared/domain/humanoid'
 import { withItemAt } from '@shared/collections'
 import { Button } from '@/components/Button'
 import { PropertySection } from '@/components/PropertySection'
@@ -16,6 +17,7 @@ import { SelectField } from '@/components/SelectField'
 import { TextField } from '@/components/TextField'
 import { RankBand } from '@/components/RankBand'
 import { FIELD_HELP } from '@/components/styles'
+import { ChoiceRow } from '@/features/details/fields'
 import { cn } from '@/helpers/cn'
 import { TIP_LEFT } from '@/helpers/tooltip'
 import { AnimationGraphParameters } from './AnimationGraphParameters'
@@ -29,8 +31,6 @@ type AnimationGraphExpertProps = {
   graph: AnimationGraph
   onChange: (graph: AnimationGraph) => void
 }
-
-const PARAMETER_KINDS: readonly AnimationParameterKind[] = ['number', 'boolean']
 
 /** A state born here plays nothing yet: the clip is named next, and the reader takes an empty one. */
 function newState(count: number): AnimationState {
@@ -77,14 +77,13 @@ export function AnimationGraphExpert({ graph, onChange }: AnimationGraphExpertPr
             value={graph.id}
             onChange={id => onChange({ ...graph, id })}
           />
-          <SelectField
+          <ChoiceRow
             scId="animationGraph.context.part"
             label={t('inspector.clipPart')}
+            hint={t('inspector.clipPartHint')}
             value={layer.part}
-            options={BODY_PARTS.map((part: BodyPart) => ({
-              value: part,
-              label: t(`inspector.clipPart_${part}`),
-            }))}
+            options={BODY_PARTS}
+            prefix="inspector.clipPart_"
             onChange={part => onChange(withLayer(graph, { ...layer, part }))}
           />
           <SelectField
@@ -120,14 +119,14 @@ export function AnimationGraphExpert({ graph, onChange }: AnimationGraphExpertPr
               value={parameter.id}
               onChange={id => changedParameter(at, { ...parameter, id })}
             />
-            <SelectField
+            <ChoiceRow
               scId={`animationGraph.parameter.${at}.kind`}
               label={t('game.animationGraph.parameterKind')}
+              hint={t('game.animationGraph.parameterKindHelp')}
               value={parameter.kind}
-              options={PARAMETER_KINDS.map(kind => ({
-                value: kind,
-                label: t(`game.animationGraph.parameterKinds.${kind}`),
-              }))}
+              options={ANIMATION_PARAMETER_KINDS}
+              prefix="game.animationGraph.parameterKinds."
+              explained
               onChange={kind => changedParameter(at, { ...parameter, kind })}
             />
           </RankBand>

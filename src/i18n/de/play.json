@@ -230,9 +230,12 @@
       "parametersDescription": "Die Werte, über die Übergänge entscheiden. Einige veröffentlicht das Spiel selbst; die anderen gehören Ihnen.",
       "builtInDescription": "Die ersten veröffentlicht das Spiel bei jedem Schritt: Tempo, Bodenkontakt, Sprung. Sie können sie ohne Deklaration verwenden.",
       "parameterKind": "Art",
+      "parameterKindHelp": "What the parameter holds, and so what a transition can test of it.",
       "parameterKinds": {
         "number": "Zahl",
-        "boolean": "Ja oder nein"
+        "boolean": "Ja oder nein",
+        "numberHint": "Number: a condition compares it (greater, smaller, equal…), and only a number can drive a state’s speed or a blend of animations.",
+        "booleanHint": "Yes or no: a condition only tests whether it is true or false, like the ground contact the game publishes."
       },
       "addParameter": "Parameter hinzufügen",
       "removeParameter": "Diesen Parameter entfernen",

@@ -51,6 +51,8 @@ export const BUILT_IN_PARAMETERS: Readonly<Record<BuiltInParameter, AnimationPar
 
 export type AnimationParameterKind = 'number' | 'boolean'
 
+export const ANIMATION_PARAMETER_KINDS: readonly AnimationParameterKind[] = ['number', 'boolean']
+
 export type AnimationParameter = { id: string; kind: AnimationParameterKind }
 
 /**
@@ -362,7 +364,7 @@ export const AnimationGraphFile = z
     parameters: z.array(
       z.object({
         id: named('animation parameter id'),
-        kind: z.enum(['number', 'boolean'], { error: 'invalid animation parameter kind' }),
+        kind: z.enum(ANIMATION_PARAMETER_KINDS, { error: 'invalid animation parameter kind' }),
       }),
       { error: 'animation parameters must be an array' },
     ),
