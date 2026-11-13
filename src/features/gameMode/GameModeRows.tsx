@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { useTranslation } from 'react-i18next'
 import { DescriptorSection } from '@/components/DescriptorSection'
 import { AssetField } from '@/components/AssetField/AssetField'
+import { ChoiceRow } from '@/components/rows'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
@@ -342,21 +343,16 @@ export function GameModeRows(props: GameModeRowsProps) {
   const { player, gui } = shown
   return (
     <>
-      <SelectField<string>
+      <ChoiceRow
         label={t('details.settings.playerMode')}
         value={player.mode}
-        options={modes.map(mode => ({
-          value: mode,
-          label: t(`details.settings.playerModes.${mode}`),
-        }))}
-        hint={HINT_LEFT(hintOf('mode'))}
+        options={modes}
+        prefix="details.settings.playerModes."
+        hint={hintOf('mode')}
         scId={`gameMode.${part}.mode`}
         resettable
         onReset={resetOf('mode')}
-        onChange={ownGesture(mode => {
-          const chosen = modes.find(one => one === mode)
-          if (chosen) write({ field: 'mode', value: chosen })
-        })}
+        onChange={mode => write({ field: 'mode', value: mode })}
       />
       {isOnFoot(player.mode) ? (
         <>

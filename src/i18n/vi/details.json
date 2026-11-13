@@ -231,7 +231,8 @@
         "cylinder": "Trụ",
         "hull": "Bao lồi",
         "triangles": "Mesh chính xác",
-        "compound": "Phức hợp"
+        "compound": "Phức hợp",
+        "heightField": "Height Field"
       },
       "halfExtents": "Nửa kích thước (m)",
       "radius": "Bán kính (m)",

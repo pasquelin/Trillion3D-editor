@@ -231,7 +231,8 @@
         "cylinder": "円柱",
         "hull": "凸包",
         "triangles": "正確なメッシュ",
-        "compound": "複合"
+        "compound": "複合",
+        "heightField": "Height Field"
       },
       "halfExtents": "半分の寸法（m）",
       "radius": "半径（m）",

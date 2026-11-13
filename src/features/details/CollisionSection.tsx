@@ -10,7 +10,8 @@ import type { ActorOf, JsonValue } from '@/model/level'
 import { isPlainRecord } from '@shared/guards'
 import { useEngineWrite, useKindPeers } from './detailsTargets'
 import { EngineFields } from './EngineSections'
-import { NumberRow, Vec3Field } from '@/components/rows'
+import { ChoiceRow, NumberRow, Vec3Field } from '@/components/rows'
+import { choicesOf } from '@/components/unionChoices'
 
 /**
  * The Collision category for a mesh actor with a body: the preset, what the body is (its
@@ -82,8 +83,6 @@ export function CollisionSection({ actor }: { actor: ActorOf<'mesh'> }) {
     theirs.some(read => pick(read) !== pick(own))
   const { body, collision, fallback, response } = own
   const shape = isPlainRecord(body.shape) ? body.shape : null
-  const choices = (values: string[], prefix: string) =>
-    values.map(value => ({ value, label: t(`${prefix}.${value}`) }))
 
   // One key of the collision picked: set on every body, each one's other keys its own.
   const editCollision = (keys: Collision) => write.edit({ collision: keys })
@@ -101,31 +100,33 @@ export function CollisionSection({ actor }: { actor: ActorOf<'mesh'> }) {
               profile: t(`details.collision.profiles.${fallback}`),
             }),
           },
-          ...choices(Object.keys(table.profiles), 'details.collision.profiles'),
+          ...choicesOf(Object.keys(table.profiles), 'details.collision.profiles.', t).options,
         ]}
         hint={HINT_LEFT(t('details.collision.presetHint'))}
         scId="details.collision.preset"
         // A preset is the whole collision: every body takes it and nothing else.
         onChange={profile => write.set({ collision: profile ? { profile } : null })}
       />
-      <SelectField<string>
+      <ChoiceRow
         label={t('details.collision.enabled')}
         value={differ(read => read.enabled) ? null : own.enabled}
         unnamedLabel={t('details.multipleValues')}
-        options={choices(table.enabled, 'details.collision.enabledModes')}
-        hint={HINT_LEFT(t('details.collision.enabledHint'))}
+        options={table.enabled}
+        prefix="details.collision.enabledModes."
+        hint={t('details.collision.enabledHint')}
         scId="details.collision.enabled"
         onChange={enabled => editCollision({ enabled })}
       />
       {/* Neither simulated nor queried, a body meets nothing to answer (`collisionChannels.ts`). */}
       {(own.enabled !== NO_COLLISION || differ(read => read.enabled)) && (
         <>
-          <SelectField<string>
+          <ChoiceRow
             label={t('details.collision.objectType')}
             value={differ(read => read.objectType) ? null : (own.objectType ?? null)}
             unnamedLabel={t('details.multipleValues')}
-            options={choices(table.engineChannels, 'details.collision.channels')}
-            hint={HINT_LEFT(t('details.collision.objectTypeHint'))}
+            options={table.engineChannels}
+            prefix="details.collision.channels."
+            hint={t('details.collision.objectTypeHint')}
             scId="details.collision.objectType"
             onChange={objectType => editCollision({ objectType })}
           />
@@ -141,12 +142,13 @@ export function CollisionSection({ actor }: { actor: ActorOf<'mesh'> }) {
           />
         </>
       )}
-      <SelectField<string>
+      <ChoiceRow
         label={t('details.collision.shape')}
         value={differ(read => read.shape) ? null : own.shape}
         unnamedLabel={t('details.multipleValues')}
-        options={choices([AUTO, ...table.shapes], 'details.collision.shapes')}
-        hint={HINT_LEFT(t('details.collision.shapeHint'))}
+        options={[AUTO, ...table.shapes]}
+        prefix="details.collision.shapes."
+        hint={t('details.collision.shapeHint')}
         scId="details.collision.shape"
         // Each body's new shape sized from its own geometry by the action, as one alone would be.
         onChange={type =>

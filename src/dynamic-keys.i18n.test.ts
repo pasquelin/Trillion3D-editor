@@ -24,6 +24,8 @@ import {
   TEXTURE_SLOTS,
   TRIGGER_SHAPES,
   JOINT_KINDS,
+  ModelAnimation,
+  PlayerMode,
   SIX_DOF_AXES,
   ToneMapping,
   UV_MODES,
@@ -393,6 +395,14 @@ const COMPOSED_KEYS: readonly string[] = [
   ...Object.keys(engineSchema.collision.profiles).map(
     profile => `details.collision.profiles.${profile}`,
   ),
+  // A body's collision: what it takes part in, the channel it is, its shape (`auto`: the
+  // geometry's own).
+  ...engineSchema.collision.enabled.map(mode => `details.collision.enabledModes.${mode}`),
+  ...engineSchema.collision.engineChannels.map(channel => `details.collision.channels.${channel}`),
+  ...['auto', ...engineSchema.collision.shapes].map(shape => `details.collision.shapes.${shape}`),
+  // How the game is played (the Game mode panel), and how a model animates.
+  ...PlayerMode.options.map(mode => `details.settings.playerModes.${mode}`),
+  ...ModelAnimation.shape.mode.options.map(mode => `character.actor.modes.${mode}`),
   ...JOINT_KINDS.map(joint => `details.jointKinds.${joint}`),
   ...JOINT_MOTORS.map(motor => `details.jointMotors.${motor}`),
   ...FIELD_WORDS.flatMap(words => [`inspector.fields.${words}`, `inspector.fieldHints.${words}`]),

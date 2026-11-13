@@ -231,7 +231,8 @@
         "cylinder": "Цилиндр",
         "hull": "Выпуклая оболочка",
         "triangles": "Точный меш",
-        "compound": "Составная"
+        "compound": "Составная",
+        "heightField": "Height Field"
       },
       "halfExtents": "Полуразмер (м)",
       "radius": "Радиус (м)",
