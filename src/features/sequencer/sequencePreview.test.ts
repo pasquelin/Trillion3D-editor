@@ -670,8 +670,8 @@ describe('a sequence previewed in the viewport', () => {
       }
       const first = land()
       preview.show(frame)
-      await new Promise<void>(done => setTimeout(done, 50))
-      expect(disposed).toHaveLength(1)
+      // Built off the clock: a loaded run takes longer than any fixed wait.
+      await vi.waitFor(() => expect(disposed).toHaveLength(1))
       expect(clipNamed).toHaveBeenCalledWith('Wave')
 
       leaveForGood(first.node, undefined, [])
@@ -681,11 +681,10 @@ describe('a sequence previewed in the viewport', () => {
         animated.delete(hero.id)
       } else land()
       preview.show(frame)
-      await new Promise<void>(done => setTimeout(done, 50))
+      await vi.waitFor(() => expect(disposed).toHaveLength(2))
 
       expect(useLogStore.getState().entries).toEqual([])
       expect(onFailed).not.toHaveBeenCalled()
-      expect(disposed).toHaveLength(2)
       expect(disposed[0]).toHaveBeenCalledOnce()
       expect(disposed[1]).not.toHaveBeenCalled()
       preview.end()
