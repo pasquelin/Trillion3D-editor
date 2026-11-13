@@ -612,20 +612,14 @@ l'éditeur compris ; l'historique est dans git.
      (`capFloor`, `cadence.ts`), et rien ne retient la vue principale d'un monde de se dessiner
      sans retenir les autres (`world.maxFrameRate` plafonne toute la boucle). Un onglet caché reste
      dans la page (`visibility: hidden`) : celui de la séquence, ou celui de la scène derrière lui,
-     se dessinerait à chaque image ;
-  6. une vue retirée pendant qu'elle s'ouvre (`world.addView` est servi plus tard) rend son canevas
-     après qu'une autre vue l'a pris : elle le déconfigure (`context.unconfigure()`), et la suivante
-     n'y dessine plus rien (`getCurrentTexture` : « context is not configured », une image en échec
-     à chaque image). React le fait en développement, qui ajoute, retire et rajoute la vue d'un même
-     canevas d'un coup.
+     se dessinerait à chaque image.
 - **En attendant** : la vue de la séquence n'a pas la vue à quatre panneaux (`viewport.ts`,
   `addView`), elle range seulement ses poignées quand elle regarde par un plan, et sa capture
   (`viewport.screenshot`) prête sa caméra à la vue principale le temps de la prise, une prise après
   l'autre. Cachée, elle est plafonnée au plus petit débit qui soit (`setDrawn`,
   `Number.MIN_VALUE`), dont l'attente entre deux images déborde en infini : elle n'est plus
   dessinée, sauf une fois si elle ne l'a jamais été et tant que la fréquence de l'écran n'est pas
-  mesurée. La vue de la scène cachée derrière l'onglet de la séquence se dessine encore. La vue
-  de la séquence n'est ajoutée qu'une fois le montage de React fini (`useBorrowedViewport`).
+  mesurée. La vue de la scène cachée derrière l'onglet de la séquence se dessine encore.
 - **À ajouter au moteur** :
   1. des ombres qui suivent la vue qui les dessine, ou un objet caché d'une vue qui porte encore
      son ombre dans les autres ;
@@ -633,6 +627,5 @@ l'éditeur compris ; l'historique est dans git.
   3. des rectangles de vue dans tout canevas ;
   4. la capture d'une vue ajoutée (`capture.surface(view)`) ;
   5. une vue que l'on suspend (`view.paused`, ou un `maxFrameRate` nul qui ne la dessine plus), la
-     vue principale du monde comprise, les autres vues dessinées ;
-  6. un canevas que seule la dernière vue qui l'a pris déconfigure en partant.
+     vue principale du monde comprise, les autres vues dessinées.
 - **Statut** : ouvert.
