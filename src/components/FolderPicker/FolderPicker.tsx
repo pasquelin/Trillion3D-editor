@@ -3,7 +3,7 @@ import { FOLDER_ROOT, folderTrail, nameOf } from '@shared/domain/folder'
 import { useColumnKeys } from '@/hooks/useColumnKeys'
 import { useFolderColumns } from '@/hooks/useFolderColumns'
 import { FolderPickerColumn } from './FolderPickerColumn'
-import { FolderPickerCreate } from './FolderPickerCreate'
+import { FolderPickerCreate, type FolderPickerCreateProps } from './FolderPickerCreate'
 
 export type FolderPickerProps = {
   /** The chosen folder, relative to the project. `FOLDER_ROOT` is the project folder itself. */
@@ -15,17 +15,7 @@ export type FolderPickerProps = {
    * Every word this draws, already translated: it draws what it is handed and looks nothing up,
    * the way every other component of `design/` does.
    */
-  labels: {
-    columns: string
-    empty: string
-    newFolder: string
-    newFolderName: string
-    newFolderLabel: string
-    create: string
-    cancel: string
-    folderTaken: string
-    folderFailed: string
-  }
+  labels: FolderPickerCreateProps['labels'] & { columns: string; empty: string }
   /**
    * What the surface around this does — the dialog's own Cancel and Create.
    *

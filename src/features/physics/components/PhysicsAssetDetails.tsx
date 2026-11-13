@@ -15,11 +15,10 @@ import { fieldWords } from '@/features/settings/fieldWords'
 import { SchemaForm } from '@/features/settings/SchemaForm'
 import { TIP_BOTTOM } from '@/helpers/tooltip'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
-import { useFileDocument } from '@/hooks/useFileDocument'
 import type { PhysicsPart } from '@/model/physicsAsset'
 import { isPlainRecord } from '@shared/guards'
-import { physicsAssetDocuments } from '../physicsAssetDocuments'
 import { usePhysicsEditor } from '../physicsEditor'
+import { usePhysicsAssetFile } from '../usePhysicsAssetFile'
 
 const PART_WORDS = fieldWords('ragdoll.part')
 /** What holds the tree: refitted, never typed (`physicsAsset.setPart`). */
@@ -57,16 +56,7 @@ function partChange(
 export function PhysicsAssetDetails({ path }: { path: string }) {
   const { t } = useTranslation()
   const schema = useEngineSchema()
-  const file = useFileDocument({
-    path,
-    documents: physicsAssetDocuments,
-    kind: 'physicsAsset',
-    messages: {
-      loadFailed: t('physics.document.loadFailed'),
-      invalid: t('physics.document.invalid'),
-      writeFailed: t('physics.document.writeFailed'),
-    },
-  })
+  const file = usePhysicsAssetFile(path)
   const asset = file.value
   const picked = usePhysicsEditor(state => state.picked[path] ?? null)
   const pick = usePhysicsEditor(state => state.pick)

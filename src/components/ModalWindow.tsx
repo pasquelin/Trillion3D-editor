@@ -3,6 +3,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type HTMLAttributes,
   type KeyboardEvent,
   type PointerEvent,
   type RefObject,
@@ -45,7 +46,7 @@ const CONTROL = 'button, input, select, textarea, a, [role="button"]'
  * Returned as the key handler for the surface rather than a listener on the page: each layer of
  * the stack only hears the Tab pressed inside it, so the one on top is the one that keeps it.
  */
-export function useModalFocus(
+function useModalFocus(
   surface: RefObject<HTMLElement | null>,
 ): (event: KeyboardEvent<HTMLElement>) => void {
   // Read during the first render, before any `autoFocus` inside has moved the focus.
@@ -77,6 +78,51 @@ export function useModalFocus(
   }
 }
 
+type ModalLayerProps = Omit<
+  HTMLAttributes<HTMLDivElement>,
+  'title' | 'role' | 'aria-modal' | 'aria-label' | 'tabIndex' | 'onKeyDown'
+> & {
+  /** Its name, as a reader of the page hears it. */
+  title: string
+  /** Escape, which is the Cancel of a layer with no system window around it. */
+  onClose: () => void
+  /** The keys it answers while it holds the keyboard, once Tab is kept inside. */
+  onKeys?: (event: globalThis.KeyboardEvent) => void
+}
+
+/**
+ * The veil and the surface of a window or a dialog laid over the editor — daisyUI's modal, under
+ * the shell's tooltip host (`z-50`): the stack is drawn in one place, so the order of the page
+ * decides which layer is on top. Escape closes it, the focus stays inside until it does, and a
+ * press outside does nothing. The rest of the props dress the surface.
+ */
+export function ModalLayer({ title, onClose, onKeys, ...rest }: ModalLayerProps) {
+  const surface = useRef<HTMLDivElement>(null)
+  useEscapeClose(onClose, surface)
+  const trapTab = useModalFocus(surface)
+
+  return (
+    <div
+      className="modal modal-open z-40"
+      // A press on the veil must not take the focus out of the layer.
+      onPointerDown={event => event.target === event.currentTarget && event.preventDefault()}
+    >
+      <div
+        {...rest}
+        ref={surface}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+        onKeyDown={event => {
+          trapTab(event)
+          onKeys?.(event.nativeEvent)
+        }}
+      />
+    </div>
+  )
+}
+
 /**
  * An AI Desktop Studio window — `WindowShell`, at the size `windows.ts` opens it — laid over the
  * editor: the web has no second BrowserWindow, so this is the frame one would have.
@@ -84,18 +130,14 @@ export function useModalFocus(
  * What the frame does in place of the system's: the close button sits where the red light would,
  * in the bar's left inset; the bar drags the window; a corner resizes it, down to its floor;
  * Escape closes it. A press outside does nothing, as outside a window. The veil and the layer are
- * daisyUI's modal, shared with `Dialog`, under the shell's tooltip host (`z-50`): the stack is
- * drawn in one place, so the order of the page decides which window is on top.
+ * `ModalLayer`, shared with `Dialog`.
  */
 export function ModalWindow(props: ModalWindowProps) {
   const { size, onClose, maximizable = false, onKeys, title, ...shell } = props
   const { t } = useTranslation()
-  const surface = useRef<HTMLDivElement>(null)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const [full, setFull] = useState(false)
   const drag = usePointerDrag<{ x: number; y: number; from: { x: number; y: number } }>()
-  useEscapeClose(onClose, surface)
-  const trapTab = useModalFocus(surface)
 
   const grab = (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target
@@ -113,67 +155,55 @@ export function ModalWindow(props: ModalWindowProps) {
   }
 
   return (
-    <div
-      className="modal modal-open z-40"
-      // A press on the veil must not take the focus out of the window.
-      onPointerDown={event => event.target === event.currentTarget && event.preventDefault()}
+    <ModalLayer
+      title={title}
+      onClose={onClose}
+      onKeys={onKeys}
+      onPointerDown={grab}
+      onPointerMove={move}
+      onPointerUp={drag.end}
+      onPointerCancel={drag.cancel}
+      // 🛑 `[&_.react-tooltip]:hidden!`: `WindowShell` mounts a tooltip host per window, as each
+      // ADS window needs one; here the page already has the shell's, over every window, and the
+      // second drew the same sentence again, clipped and misplaced inside this moved frame.
+      className={cn(
+        'border-base-300 relative max-h-full max-w-full overflow-hidden outline-none [&_.react-tooltip]:hidden!',
+        !full && 'resize rounded-(--radius-sc-lg) border shadow-2xl',
+      )}
+      style={
+        full
+          ? { width: '100%', height: '100%' }
+          : {
+              width: size.width,
+              height: size.height,
+              // `min()`: a floor wider than the page would scroll the page sideways.
+              minWidth: `min(${size.minWidth}px, 100%)`,
+              minHeight: `min(${size.minHeight}px, 100%)`,
+              translate: `${offset.x}px ${offset.y}px`,
+            }
+      }
     >
-      <div
-        ref={surface}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        tabIndex={-1}
-        onKeyDown={event => {
-          trapTab(event)
-          onKeys?.(event.nativeEvent)
-        }}
-        onPointerDown={grab}
-        onPointerMove={move}
-        onPointerUp={drag.end}
-        onPointerCancel={drag.cancel}
-        // 🛑 `[&_.react-tooltip]:hidden!`: `WindowShell` mounts a tooltip host per window, as each
-        // ADS window needs one; here the page already has the shell's, over every window, and the
-        // second drew the same sentence again, clipped and misplaced inside this moved frame.
-        className={cn(
-          'border-base-300 relative max-h-full max-w-full overflow-hidden outline-none [&_.react-tooltip]:hidden!',
-          !full && 'resize rounded-(--radius-sc-lg) border shadow-2xl',
-        )}
-        style={
-          full
-            ? { width: '100%', height: '100%' }
-            : {
-                width: size.width,
-                height: size.height,
-                // `min()`: a floor wider than the page would scroll the page sideways.
-                minWidth: `min(${size.minWidth}px, 100%)`,
-                minHeight: `min(${size.minHeight}px, 100%)`,
-                translate: `${offset.x}px ${offset.y}px`,
-              }
-        }
-      >
-        {/* The rest whole: the column and its name stay paired as `WindowShell` types them. */}
-        <WindowShell title={title} {...shell} />
-        {/* After the shell in the page, so Tab reaches the window's own controls first. */}
-        <div className={cn(BAR_BUTTON, 'start-2.5')}>
+      {/* The rest whole: the column and its name stay paired as `WindowShell` types them. */}
+      <WindowShell title={title} {...shell} />
+      {/* After the shell in the page, so Tab reaches the window's own controls first. */}
+      <div className={cn(BAR_BUTTON, 'start-2.5')}>
+        <WindowIconButton
+          path={mdiClose}
+          label={t('common.close')}
+          tooltip={HINT_BOTTOM(t('windows.closeHint'))}
+          onClick={onClose}
+        />
+      </div>
+      {maximizable && (
+        <div className={cn(BAR_BUTTON, 'end-2.5')}>
           <WindowIconButton
-            path={mdiClose}
-            label={t('common.close')}
-            tooltip={HINT_BOTTOM(t('windows.closeHint'))}
-            onClick={onClose}
+            path={full ? mdiFullscreenExit : mdiFullscreen}
+            label={t(full ? 'windows.restore' : 'windows.maximize')}
+            tooltip={HINT_BOTTOM(t(full ? 'windows.restoreHint' : 'windows.maximizeHint'))}
+            onClick={() => setFull(!full)}
           />
         </div>
-        {maximizable && (
-          <div className={cn(BAR_BUTTON, 'end-2.5')}>
-            <WindowIconButton
-              path={full ? mdiFullscreenExit : mdiFullscreen}
-              label={t(full ? 'windows.restore' : 'windows.maximize')}
-              tooltip={HINT_BOTTOM(t(full ? 'windows.restoreHint' : 'windows.maximizeHint'))}
-              onClick={() => setFull(!full)}
-            />
-          </div>
-        )}
-      </div>
-    </div>
+      )}
+    </ModalLayer>
   )
 }

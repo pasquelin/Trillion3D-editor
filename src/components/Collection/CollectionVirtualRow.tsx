@@ -1,33 +1,17 @@
-import type { ReactNode } from 'react'
 import type { VirtualItem, Virtualizer } from '@tanstack/react-virtual'
 import { cn } from '@/helpers/cn'
-import type { Modifiers } from '@/helpers/selection'
 import { GAP } from '../virtual'
-import { CollectionVirtualCell } from './CollectionVirtualCell'
+import { CollectionVirtualCell, type CollectionVirtualCellProps } from './CollectionVirtualCell'
 
-type CollectionVirtualRowProps<T extends { id: string }> = {
+/** A cell's props, less what the row works out for each of its items. */
+type CollectionVirtualRowProps<T extends { id: string }> = Omit<
+  CollectionVirtualCellProps<T>,
+  'item' | 'index' | 'total'
+> & {
   row: VirtualItem
   items: readonly T[]
   columns: number
-  rowPixels: number
-  openable: boolean
-  grid: boolean
   virtualizer: Virtualizer<HTMLDivElement, Element>
-  selected: ReadonlySet<string>
-  isDisabled?: (item: T) => boolean
-  tabStop: number
-  role?: 'option' | 'listitem'
-  pick?: (item: T, modifiers: Modifiers) => void
-  onOpen?: (item: T) => void
-  onActivate?: (item: T) => void
-  onContextMenu?: (item: T) => void
-  onCellKeyDown: (index: number, event: KeyboardEvent) => void
-  expandedId?: string | null
-  canOpen?: (item: T) => boolean
-  onToggleRow?: (item: T) => void
-  renderCard?: (item: T) => ReactNode
-  renderRow?: (item: T) => ReactNode
-  renderRowDetail?: (item: T) => ReactNode
 }
 
 export function CollectionVirtualRow<T extends { id: string }>(
