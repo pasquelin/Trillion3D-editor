@@ -22,7 +22,6 @@ import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
 import { Row } from '@/components/Row'
-import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { PROPERTY_BODY, ROW_WRAPPER } from '@/components/styles'
 import { ToggleField } from '@/components/ToggleField'
@@ -30,6 +29,7 @@ import { ToolButton } from '@/components/ToolButton'
 import { Tree } from '@/components/Tree'
 import { VisibilityToggle } from '@/components/VisibilityToggle'
 import { act, runAction } from '@/core/actions/registry'
+import { ChoiceRow } from '@/features/details/fields'
 import { cn } from '@/helpers/cn'
 import { filterLocally, LIST_ONLY, type CollectionState } from '@/helpers/collectionState'
 import { formatDecimal } from '@/helpers/format'
@@ -49,7 +49,13 @@ import { useLevelStore } from '@/stores/level'
 import { isRecord } from '@shared/guards'
 import { FOLIAGE_BRUSH } from './foliageDefaults'
 import { FoliageThumbnail } from './FoliageThumbnail'
-import { REAPPLY_FLAGS, useFoliageStore, type FoliageTool, type ReapplyFlag } from './foliageStore'
+import {
+  REAPPLY_FLAGS,
+  SinglePlacement,
+  useFoliageStore,
+  type FoliageTool,
+  type ReapplyFlag,
+} from './foliageStore'
 import { paletteMenuRows } from './paletteMenuRows'
 import { onCompiledModel } from './compiledDrop'
 import { useContextMenu } from '@/hooks/useContextMenu'
@@ -169,14 +175,12 @@ function ToolSettings() {
         )
       })}
       {tool === 'single' && (
-        <SelectField
+        <ChoiceRow
           label={t('foliage.singlePlacement')}
-          hint={HINT_LEFT(t('foliage.singlePlacementHint'))}
+          hint={t('foliage.singlePlacementHint')}
           value={single}
-          options={[
-            { value: 'all', label: t('foliage.single_all') },
-            { value: 'cycle', label: t('foliage.single_cycle') },
-          ]}
+          options={SinglePlacement.options}
+          prefix="foliage.single_"
           onChange={value => setTool({ single: value })}
           scId="foliage.singlePlacement"
         />

@@ -8,6 +8,7 @@ import { SelectField } from '@/components/SelectField'
 import { AssetField } from '@/components/AssetField/AssetField'
 import { ToggleField } from '@/components/ToggleField'
 import { runAction } from '@/core/actions/registry'
+import { ChoiceRow } from '@/features/details/fields'
 import { formatDecimal } from '@/helpers/format'
 import { HINT_LEFT, HINT_TOP } from '@/helpers/tooltip'
 import type { AssetListing } from '@/hooks/useProjectAssets'
@@ -96,14 +97,12 @@ export function WorldToolsImport({ terrain }: { terrain: ReliefLayer | undefined
             scId="world.heightmap"
           />
         )}
-        <SelectField<HeightmapFit>
+        <ChoiceRow
           label={t('world.importFit')}
-          hint={HINT_LEFT(t('world.importFitHint'))}
+          hint={t('world.importFitHint')}
           value={fit}
-          options={HeightmapFit.options.map(value => ({
-            value,
-            label: t(`world.importFit_${value}`),
-          }))}
+          options={HeightmapFit.options}
+          prefix="world.importFit_"
           onChange={setFit}
           scId="world.importFit"
         />
@@ -204,27 +203,23 @@ function WorldToolsExport({ terrain }: { terrain: ReliefLayer }) {
 
   return (
     <PropertySection title={t('world.exportHeightmap')} scId="world.exportHeightmap">
-      <SelectField<HeightmapExportFormat>
+      <ChoiceRow
         label={t('world.exportFormat')}
-        hint={HINT_LEFT(t('world.exportFormatHint'))}
+        hint={t('world.exportFormatHint')}
         value={format}
-        options={HeightmapExportFormat.options.map(value => ({
-          value,
-          label: t(`world.exportFormat_${value}`),
-        }))}
+        options={HeightmapExportFormat.options}
+        prefix="world.exportFormat_"
         onChange={setFormat}
         scId="world.exportFormat"
       />
-      <SelectField<HeightmapExportContent>
+      <ChoiceRow
         label={t('world.exportContent')}
-        hint={HINT_LEFT(t('world.exportContentHint'))}
+        hint={t('world.exportContentHint')}
         value={shown}
-        options={HeightmapExportContent.options
-          .filter(value => value !== 'edit' || editId !== null)
-          .map(value => ({
-            value,
-            label: t(`world.exportContent_${value}`),
-          }))}
+        options={HeightmapExportContent.options.filter(
+          value => value !== 'edit' || editId !== null,
+        )}
+        prefix="world.exportContent_"
         onChange={setContent}
         scId="world.exportContent"
       />
