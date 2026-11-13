@@ -4,7 +4,7 @@ import { NumberField } from '@/components/NumberField'
 import { PropertyLine } from '@/components/PropertyLine'
 import { SelectField } from '@/components/SelectField'
 import { EDIT_GESTURE } from '@/core/gesture'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState, tipOf } from '@/components/fieldDisabled'
 import { choicesOf } from '@/features/shell/unionChoices'
 import { HINT_LEFT } from '@/helpers/tooltip'
 
@@ -136,8 +136,7 @@ export function ExplainedChoice<V extends string>({
         ...option,
         disabled: waiting?.includes(option.value),
       }))}
-      hint={tipOf(`${hint} ${choices.hintOf(value)}`, blocked)}
-      disabled={blocked !== undefined}
+      {...rowState(`${hint} ${choices.hintOf(value)}`, blocked)}
       scId={scId}
       onChange={onChange}
     />
@@ -194,8 +193,7 @@ export function SizingRow({
         <NumberField
           {...EDIT_GESTURE}
           label={t(percent ? 'gui.percent' : 'gui.pixels', { name: label })}
-          hint={tipOf(t(percent ? 'gui.percentHint' : 'gui.pixelsHint'), blocked)}
-          disabled={blocked !== undefined}
+          {...rowState(t(percent ? 'gui.percentHint' : 'gui.pixelsHint'), blocked)}
           value={value.length.value}
           min={0}
           step={1}

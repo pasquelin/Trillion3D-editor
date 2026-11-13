@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { SelectField } from '@/components/SelectField'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { choicesOf } from '@/features/shell/unionChoices'
 import { FoliageScaling, type FoliagePainting } from '@/model/foliage'
 import type { FoliageRange } from './foliageFields'
@@ -46,8 +46,7 @@ export function ScaleFields({
     <>
       <SelectField
         label={t('foliage.scaling')}
-        hint={tipOf(`${t('foliage.scalingHint')} ${choices.hintOf(value.scaling)}`, blocked)}
-        disabled={blocked !== undefined}
+        {...rowState(`${t('foliage.scalingHint')} ${choices.hintOf(value.scaling)}`, blocked)}
         value={value.scaling}
         options={choices.options}
         onChange={scaling => onChange({ scaling })}

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { NumberField } from '@/components/NumberField'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import type { Interval } from '@/model/foliage'
 import type { FoliageRange } from './foliageFields'
 
@@ -43,8 +43,7 @@ export function IntervalField({
     <>
       <NumberField
         label={t(`foliage.${name}Min`)}
-        hint={tipOf(said, minWaits)}
-        disabled={minWaits !== undefined}
+        {...rowState(said, minWaits)}
         value={value.min}
         min={min}
         max={max}
@@ -59,8 +58,7 @@ export function IntervalField({
       />
       <NumberField
         label={t(`foliage.${name}Max`)}
-        hint={tipOf(said, blocked)}
-        disabled={blocked !== undefined}
+        {...rowState(said, blocked)}
         value={value.max}
         min={min}
         max={max}

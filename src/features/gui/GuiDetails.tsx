@@ -11,19 +11,23 @@ import {
   DEFAULT_STACK,
   DEFAULT_STYLE,
   DEFAULT_TEXT,
-  UI_ALIGNS,
-  UI_ANCHORS,
-  UI_CURSORS,
-  UI_FITS,
-  UI_JUSTIFIES,
-  UI_TEXT_ALIGNS,
+  UiAlign,
+  UiAnchor,
+  UiCursor,
+  UiFit,
+  UiJustify,
+  UiTextAlign,
+  UiStackDirection,
   type UiBinding,
   type UiElement,
   type UiFill,
-  type UiStack,
   type UiText,
 } from '@shared/domain/ui'
-import { UI_RESOLUTION_IDS, uiResolutionOf } from '@shared/domain/uiResolution'
+import {
+  UI_RESOLUTION_IDS,
+  isUiResolutionPreset,
+  uiResolutionOf,
+} from '@shared/domain/uiResolution'
 import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
@@ -31,7 +35,7 @@ import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { ToolButton } from '@/components/ToolButton'
 import { VectorField } from '@/components/VectorField'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { act } from '@/core/actions/registry'
 import { ChoiceRow, ColorRow, NumberRow, TextRow, ToggleRow } from '@/features/details/fields'
 import { needSentence } from '@/features/details/fieldNeeds'
@@ -184,7 +188,7 @@ function PlacementSection({
             label={t('gui.fields.anchor')}
             hint={t('gui.hints.anchor')}
             value={place.anchor}
-            options={UI_ANCHORS}
+            options={UiAnchor.options}
             prefix="gui.anchors"
             scId="gui.anchor"
             onChange={anchor => set({ anchor })}
@@ -193,7 +197,7 @@ function PlacementSection({
             label={t('gui.fields.pivot')}
             hint={t('gui.hints.pivot')}
             value={place.pivot}
-            options={UI_ANCHORS}
+            options={UiAnchor.options}
             prefix="gui.anchors"
             scId="gui.pivot"
             onChange={pivot => set({ pivot })}
@@ -369,7 +373,7 @@ function StyleSection({
             hint={t('gui.hints.fit')}
             blocked={waits('backgroundFit')}
             value={background.fit}
-            values={UI_FITS}
+            values={UiFit.options}
             prefix="gui.fits."
             scId="gui.backgroundFit"
             onChange={fit => set({ background: { ...background, fit } })}
@@ -379,8 +383,7 @@ function StyleSection({
       <SliderField
         {...EDIT_GESTURE}
         label={t('gui.fields.opacity')}
-        hint={tipOf(t('gui.hints.opacity'), waits('opacity'))}
-        disabled={waits('opacity') !== undefined}
+        {...rowState(t('gui.hints.opacity'), waits('opacity'))}
         value={style.opacity}
         onReset={resetTo(style.opacity, DEFAULT_STYLE.opacity, opacity => set({ opacity }))}
         min={0}
@@ -448,7 +451,7 @@ function InteractionSection({
         hint={t('gui.hints.cursor')}
         blocked={waits('cursor')}
         value={interaction.cursor}
-        options={UI_CURSORS}
+        options={UiCursor.options}
         prefix="gui.cursors"
         scId="gui.cursor"
         onChange={cursor => set({ cursor })}
@@ -510,7 +513,7 @@ function TextFields({ text, patch }: { text: UiText; patch: Patch }) {
         label={t('gui.fields.align')}
         hint={t('gui.hints.align')}
         value={text.align}
-        options={UI_TEXT_ALIGNS}
+        options={UiTextAlign.options}
         prefix="gui.textAligns"
         scId="gui.textAlign"
         onChange={align => set({ align })}
@@ -579,8 +582,6 @@ function ValueRow({
   )
 }
 
-const STACK_DIRECTIONS = ['row', 'column'] satisfies UiStack['direction'][]
-
 /** The fields only some types have: a text's words, a stack's direction, a bar's value… */
 function TypeSection({
   element,
@@ -619,7 +620,7 @@ function TypeSection({
             hint={t('gui.hints.fit')}
             blocked={waits('fit')}
             value={image.fit}
-            values={UI_FITS}
+            values={UiFit.options}
             prefix="gui.fits."
             scId="gui.fit"
             onChange={fit => set({ fit })}
@@ -645,7 +646,7 @@ function TypeSection({
             hint={t('gui.hints.direction')}
             blocked={waits('direction')}
             value={stack.direction}
-            values={STACK_DIRECTIONS}
+            values={UiStackDirection.options}
             prefix="gui.directions."
             scId="gui.direction"
             onChange={direction => set({ direction })}
@@ -666,7 +667,7 @@ function TypeSection({
             hint={t('gui.hints.stackAlign')}
             blocked={waits('stackAlign')}
             value={stack.align}
-            values={UI_ALIGNS}
+            values={UiAlign.options}
             prefix="gui.aligns."
             scId="gui.align"
             onChange={align => set({ align })}
@@ -676,7 +677,7 @@ function TypeSection({
             hint={t('gui.hints.justify')}
             blocked={waits('justify')}
             value={stack.justify}
-            values={UI_JUSTIFIES}
+            values={UiJustify.options}
             prefix="gui.justifies."
             scId="gui.justify"
             onChange={justify => set({ justify })}
@@ -724,7 +725,7 @@ function TypeSection({
             hint={t('gui.hints.gridAlign')}
             blocked={waits('gridAlign')}
             value={grid.align}
-            values={UI_ALIGNS}
+            values={UiAlign.options}
             prefix="gui.aligns."
             scId="gui.align"
             onChange={align => set({ align })}
@@ -1000,8 +1001,6 @@ function BindingsSection({ documentId, element }: { documentId: string; element:
   )
 }
 
-const PRESETS = UI_RESOLUTION_IDS.filter(id => id !== 'free')
-
 /** The interface itself, while nothing (or its screen) is selected. */
 function DocumentSections({ documentId }: { documentId: string }) {
   const { t } = useTranslation()
@@ -1016,20 +1015,21 @@ function DocumentSections({ documentId }: { documentId: string }) {
   return (
     <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
       <PropertySection title={t('gui.sections.document')} scId="gui.document">
-        <SelectField<string>
+        <SelectField
           label={t('guiTools.resolution')}
           hint={HINT_LEFT(
             `${t('gui.hints.resolution')} ${t(`guiTools.resolutionHints.${resolution}`)}`,
           )}
           value={resolution}
-          options={[...PRESETS, 'free'].map(id => ({
+          options={UI_RESOLUTION_IDS.map(id => ({
             value: id,
             label: t(`guiTools.resolutions.${id}`),
-            disabled: id === 'free',
+            disabled: !isUiResolutionPreset(id),
           }))}
           scId="gui.resolution"
           onChange={preset =>
-            preset !== 'free' && act('gui.setResolution', { path: documentId, preset }, 'ui')
+            isUiResolutionPreset(preset) &&
+            act('gui.setResolution', { path: documentId, preset }, 'ui')
           }
         />
         <SizeRow

@@ -19,20 +19,21 @@ import {
   DESIGN_RESOLUTION,
   NO_EDGES,
   SCREEN_PLACEMENT,
-  UI_ALIGNS,
-  UI_ANCHORS,
-  UI_CURSORS,
-  UI_FITS,
-  UI_JUSTIFIES,
-  UI_SCROLL_AXES,
-  UI_TEXT_ALIGNS,
+  UiAlign,
+  UiAnchor,
+  UiCursor,
+  UiFit,
+  UiJustify,
+  UiScrollAxis,
+  UiTextAlign,
   UI_SCHEMA_URL,
   UI_VERSION,
+  UiLengthUnit,
   UiMode,
+  UiStackDirection,
   holdsChildren,
   isUiElementType,
   type UiElementType,
-  type UiAnchor,
   type UiBinding,
   type UiBindingSource,
   type UiCheckbox,
@@ -41,7 +42,6 @@ import {
   type UiElement,
   type UiExtent,
   type UiFill,
-  type UiFit,
   type UiGrid,
   type UiImage,
   type UiInput,
@@ -253,7 +253,8 @@ function placement(value: unknown): UiPlacement {
   }
 }
 
-const anchor = (value: unknown, fallback: UiAnchor): UiAnchor => oneOf(UI_ANCHORS, value, fallback)
+const anchor = (value: unknown, fallback: UiAnchor): UiAnchor =>
+  oneOf(UiAnchor.options, value, fallback)
 
 function point(value: unknown): UiPoint {
   if (!isRecord(value)) return { x: 0, y: 0 }
@@ -300,7 +301,7 @@ function sizing(value: unknown): UiSizing {
   return {
     mode: 'fixed',
     length: {
-      unit: value.length.unit === 'percent' ? 'percent' : 'px',
+      unit: oneOf(UiLengthUnit.options, value.length.unit, 'px'),
       value: readNumber(value.length, 'value', 0),
     },
   }
@@ -330,14 +331,14 @@ function fill(value: unknown): UiFill {
   return { kind: 'image', assetId: readString(value, 'assetId', ''), fit: fit(value.fit) }
 }
 
-const fit = (value: unknown): UiFit => oneOf(UI_FITS, value, 'contain')
+const fit = (value: unknown): UiFit => oneOf(UiFit.options, value, 'contain')
 
 function interaction(value: unknown): UiInteraction {
   if (!isRecord(value)) return DEFAULT_INTERACTION
   return {
     action: readString(value, 'action', ''),
     focusable: readBoolean(value, 'focusable', false),
-    cursor: oneOf(UI_CURSORS, value.cursor, 'default'),
+    cursor: oneOf(UiCursor.options, value.cursor, 'default'),
   }
 }
 
@@ -348,7 +349,7 @@ function text(value: unknown): UiText {
     font: readFontRef(value.font),
     size: Math.max(1, readPositive(value, 'size', DEFAULT_TEXT.size)),
     weight: readPositive(value, 'weight', DEFAULT_TEXT.weight),
-    align: oneOf(UI_TEXT_ALIGNS, value.align, 'left'),
+    align: oneOf(UiTextAlign.options, value.align, 'left'),
     color: readColor(value, 'color', DEFAULT_TEXT.color),
     wrap: readBoolean(value, 'wrap', true),
   }
@@ -366,10 +367,10 @@ function image(value: unknown): UiImage {
 function stack(value: unknown): UiStack {
   if (!isRecord(value)) return DEFAULT_STACK
   return {
-    direction: value.direction === 'row' ? 'row' : 'column',
+    direction: oneOf(UiStackDirection.options, value.direction, DEFAULT_STACK.direction),
     gap: readPositive(value, 'gap', DEFAULT_STACK.gap),
-    align: oneOf(UI_ALIGNS, value.align, DEFAULT_STACK.align),
-    justify: oneOf(UI_JUSTIFIES, value.justify, DEFAULT_STACK.justify),
+    align: oneOf(UiAlign.options, value.align, DEFAULT_STACK.align),
+    justify: oneOf(UiJustify.options, value.justify, DEFAULT_STACK.justify),
     wrap: readBoolean(value, 'wrap', false),
   }
 }
@@ -380,13 +381,13 @@ function grid(value: unknown): UiGrid {
     // At least one: a grid of no columns lays nothing out and reads as an empty document.
     columns: Math.max(1, Math.round(readNumber(value, 'columns', DEFAULT_GRID.columns))),
     gap: readPositive(value, 'gap', DEFAULT_GRID.gap),
-    align: oneOf(UI_ALIGNS, value.align, DEFAULT_GRID.align),
+    align: oneOf(UiAlign.options, value.align, DEFAULT_GRID.align),
   }
 }
 
 function scroll(value: unknown): UiScroll {
   if (!isRecord(value)) return DEFAULT_SCROLL
-  return { axis: oneOf(UI_SCROLL_AXES, value.axis, 'vertical') }
+  return { axis: oneOf(UiScrollAxis.options, value.axis, 'vertical') }
 }
 
 function progress(value: unknown): UiProgress {
