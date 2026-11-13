@@ -35,15 +35,6 @@ import type { Scope, SettingsSectionId } from './sections'
  */
 export type FieldSource = 'settings' | 'physics' | 'compiler'
 
-export type SettingSchemaListProps = {
-  fields: Record<string, FieldSchema>
-  source: FieldSource
-  scope: Scope
-  section: SettingsSectionId
-  /** Where the fields' names and explanations live in the bundle. */
-  words: FieldWords
-}
-
 /** What the open project — or the open level, over it — stores for `source`. */
 function useStoredFields(source: FieldSource, scope: Scope): Record<string, unknown> {
   const project = useProjectStore(state => state.project)
@@ -104,17 +95,15 @@ function draftTarget(
 }
 
 /**
- * Fields of a JSON schema — the engine's, the compiler's — as the settings window lays a setting
- * out (ADS's `SettingRow`): its name, its control on the right, its meaning beneath, a dot while
- * it waits for Apply, ↺ once it is set. Staged, never written on the spot.
+ * One run of fields (`schemaRuns`) — the engine's, the compiler's — drawn where it is kept, on its
+ * screen, in its words, as the settings window lays a setting out (ADS's `SettingRow`): its name,
+ * its control on the right, its meaning beneath, a dot while it waits for Apply, ↺ once it is set.
+ * Staged, never written on the spot.
  */
-export function SettingSchemaList({
-  fields,
-  source,
-  scope,
-  section,
-  words,
-}: SettingSchemaListProps) {
+export function SettingSchemaList({ run, scope }: { run: FieldRun; scope: Scope }) {
+  const { fields, source, section } = run
+  // One object per scope (`fieldWords`), so the memoised lines keep their props.
+  const words = fieldWords(run.scope)
   const stored = useStoredFields(source, scope)
   const reasons = useGateReasons()
   const levelOwn = useLevelOwnFields(source, scope)
@@ -135,19 +124,6 @@ export function SettingSchemaList({
         />
       ))}
     </div>
-  )
-}
-
-/** One run of fields (`schemaRuns`), drawn where it is kept, on its screen, in its words. */
-export function FieldRunList({ run, scope }: { run: FieldRun; scope: Scope }) {
-  return (
-    <SettingSchemaList
-      fields={run.fields}
-      source={run.source}
-      scope={scope}
-      section={run.section}
-      words={fieldWords(run.scope)}
-    />
   )
 }
 

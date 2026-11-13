@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Spinner } from '@/components/Spinner'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { schemaRuns } from '../search'
-import { FieldRunList } from '../SettingSchemaList'
+import { SettingSchemaList } from '../SettingSchemaList'
 import type { Scope } from '../sections'
 
 /**
@@ -24,5 +24,5 @@ export function SchemaRun({
     [schema, section],
   )
   if (!run) return <Spinner label={t('common.loading')} />
-  return <FieldRunList run={run} scope={scope} />
+  return <SettingSchemaList run={run} scope={scope} />
 }
