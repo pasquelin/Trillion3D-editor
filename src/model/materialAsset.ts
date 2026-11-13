@@ -2,6 +2,9 @@ import { z } from 'zod'
 import { defined } from '@shared/guards'
 import { MaterialDesc } from './level'
 
+/** How a texture node reads its image: colour (sRGB) or plain values. */
+export const TextureColorSpace = z.enum(['srgb', 'linear'])
+
 /**
  * The Material and Material Instance assets, as one file of the project each: a `.mtlx`
  * (MaterialX 1.39, AI Desktop Studio's material format) whose standard part other applications
@@ -179,7 +182,7 @@ export const GraphNodeDoc = z.object({
   /** The image a texture node reads (`textureSample`, `textureObject`, `textureParameter`). */
   texture: ImagePath.optional(),
   /** How a texture node reads its image (Read as): colour (sRGB) or plain values. */
-  colorSpace: z.enum(['srgb', 'linear']).optional(),
+  colorSpace: TextureColorSpace.optional(),
   /** The parameter's Group: where the parameter is listed in Details and in an instance. */
   group: z.string().optional(),
   /**
