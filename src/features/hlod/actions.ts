@@ -3,7 +3,7 @@ import { defineAction, editContext, runPart, type ActionDef } from '@/core/actio
 import { checkBuilder, checkLayerSettings } from '@/features/compile/hlodInput'
 import { partitionOf, sceneLayerOf } from '@/features/level/partitionRule'
 import { heldDocuments } from '@/features/document/documentKinds'
-import { createFields } from '@/features/document/fileDocumentFamily'
+import { createFields, folderField } from '@/features/document/fileDocumentFamily'
 import { keyedQueue } from '@/helpers/keyedQueue'
 import {
   HLOD_LAYER_EXTENSION,
@@ -168,7 +168,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     title: 'actions.hlodLayer.createChain',
     description: `Creates the engine's own default HLOD chain as layer files in the hlod role's folder (${HLOD_FOLDER} by default) or folder: the layers its compiler makes of a bare hlod (4 by default: hlod0 the objects themselves instanced, then hlod1 to hlod3 merged, each over cells twice as large), named as there and each the next one's parent. Sets the first as the open scene's default HLOD layer when a scene is open, unless take is false or another scene was opened while the files were written. Returns the paths, nearest first, and whether the scene took the chain (taken). ${FORMAT_HINT}`,
     input: z.object({
-      folder: z.string().optional().describe(`Project folder; default "${HLOD_FOLDER}"`),
+      folder: folderField('hlod'),
       take: z
         .boolean()
         .default(true)

@@ -296,19 +296,28 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
 }
 
 /**
+ * A create's `folder`: `role`'s by default, named by its starting path as the role may have moved,
+ * read from `DEFAULT_ROLE_PATHS` so the description never drifts from it.
+ */
+export function folderField(role: FolderRole) {
+  return z
+    .string()
+    .optional()
+    .describe(`Project folder; default the ${role} role's, "${DEFAULT_ROLE_PATHS[role]}"`)
+}
+
+/**
  * What a family's `create` takes beside its starting point: the file's name (`example` shows one),
- * its folder (`role`'s by default, named by its starting path, as the role may have moved) and
- * whether its tab opens.
+ * its folder (`folderField`) and whether its tab opens.
  */
 export function createFields(example: string, role: FolderRole) {
-  const fallback = `the ${role} role's, "${DEFAULT_ROLE_PATHS[role]}"`
   return {
     name: z
       .string()
       .min(1)
       .optional()
       .describe(`File name without extension, e.g. "${example}". ${UNNAMED}`),
-    folder: z.string().optional().describe(`Project folder; default ${fallback}`),
+    folder: folderField(role),
     open: z.boolean().default(true),
   }
 }
