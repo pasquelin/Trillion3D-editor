@@ -2,7 +2,7 @@
  * How a relief heightmap is cut into chunks. Grain 64 rather than 128: a full-chunk fallback
  * uploads four times less — `reliefChunkCost.test.ts`. A 4K map would want 128 instead.
  */
-import { clamp, lerp } from '../numeric'
+import { bilinearAt } from '../numeric'
 import type { HeightmapSamples } from './heightmap'
 import { packDeltas, payloadsOf, unpackDeltas } from './reliefPacking'
 import type { PackedReliefChunk, ReliefSculpt } from './reliefPacking'
@@ -95,18 +95,7 @@ export function bilinearHeight(
   const step = texelStep(extent.size, samples)
   const tx = (x - extent.origin.x) / step.x
   const tz = (z - extent.origin.z) / step.z
-  const lastX = samples.width - 1
-  const lastZ = samples.height - 1
-  const x0 = clamp(Math.floor(tx), 0, lastX)
-  const z0 = clamp(Math.floor(tz), 0, lastZ)
-  const x1 = Math.min(x0 + 1, lastX)
-  const z1 = Math.min(z0 + 1, lastZ)
-  const sample = lerp(
-    lerp(read(x0, z0), read(x1, z0), tx - x0),
-    lerp(read(x0, z1), read(x1, z1), tx - x0),
-    tz - z0,
-  )
-  return worldY(sample, extent.elevation)
+  return worldY(bilinearAt(read, samples.width, samples.height, tx, tz), extent.elevation)
 }
 
 export function withChunkDelta(
