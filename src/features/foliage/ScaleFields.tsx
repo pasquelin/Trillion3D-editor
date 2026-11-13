@@ -1,7 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { SelectField } from '@/components/SelectField'
-import { rowState } from '@/components/fieldDisabled'
-import { choicesOf } from '@/features/shell/unionChoices'
+import { ExplainedChoice } from '@/components/ExplainedChoice'
 import { FoliageScaling, type FoliagePainting } from '@/model/foliage'
 import type { FoliageRange } from './foliageFields'
 import { IntervalField } from './IntervalField'
@@ -30,7 +28,6 @@ export function ScaleFields({
 }) {
   const { t } = useTranslation()
   const uniform = value.scaling === 'uniform'
-  const choices = choicesOf(FoliageScaling.options, 'foliage.scaling_', t)
   const axis = (key: 'scaleX' | 'scaleY' | 'scaleZ', name: FoliageRange = key) => (
     <IntervalField
       name={name}
@@ -44,13 +41,15 @@ export function ScaleFields({
   )
   return (
     <>
-      <SelectField
+      <ExplainedChoice
         label={t('foliage.scaling')}
-        {...rowState(`${t('foliage.scalingHint')} ${choices.hintOf(value.scaling)}`, blocked)}
+        hint={t('foliage.scalingHint')}
         value={value.scaling}
-        options={choices.options}
+        values={FoliageScaling.options}
+        prefix="foliage.scaling_"
         onChange={scaling => onChange({ scaling })}
         scId={`${scId}.scaling`}
+        blocked={blocked}
       />
       {axis('scaleX', uniform ? 'scale' : 'scaleX')}
       {!uniform && (
