@@ -30,7 +30,7 @@ describe('a viewport closed', () => {
     closeViewport(
       {
         post: { undo: said('post') },
-        standIns: { clear: said('previews') },
+        standIns: { close: said('previews') },
         levelSync: { close: said('level') },
         levelSky: { dispose: said('sky') },
       },
@@ -53,7 +53,7 @@ describe('a viewport closed', () => {
       closeViewport(
         {
           post: { undo: said('post') },
-          standIns: { clear: said('previews') },
+          standIns: { close: said('previews') },
           levelSync: { close: said('level') },
           levelSky: { dispose: refused },
         },
@@ -77,7 +77,7 @@ describe('a viewport closed', () => {
       closeViewport(
         {
           post: { undo: refused('post') },
-          standIns: { clear: refused('previews') },
+          standIns: { close: refused('previews') },
           levelSync: { close: said('level') },
           levelSky: { dispose: said('sky') },
         },
@@ -129,7 +129,7 @@ describe("a viewport's level closed with it", () => {
     closeViewport(
       {
         post: { undo: () => {} },
-        standIns: { clear: () => {} },
+        standIns: { close: () => {} },
         levelSync,
         levelSky: { dispose: () => {} },
       },

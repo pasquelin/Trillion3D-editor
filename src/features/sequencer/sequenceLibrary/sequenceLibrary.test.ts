@@ -482,7 +482,8 @@ describe('a camera the sequence carries', () => {
       objectOf: (id: string) => objects.get(id) ?? null,
       spawnPreview: (actor: Actor) => {
         objects.set(actor.id, fakeObject())
-        return () => void objects.delete(actor.id)
+        const leave = () => void objects.delete(actor.id)
+        return { detach: leave, remove: leave }
       },
       markers: () => [],
       setGameView: vi.fn(),

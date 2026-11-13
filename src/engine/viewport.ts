@@ -1284,10 +1284,10 @@ export function createViewport(
     document: events.document,
     /**
      * An actor that is in no scene file, built in the view while a sequence that carries it is
-     * previewed: a spawnable stands in the editor's world only then. What takes it away does
-     * nothing once the view closed (`createStandIns`).
+     * previewed: a spawnable stands in the editor's world only then. What takes it out of the view
+     * or away does nothing once the view closed (`createStandIns`).
      */
-    spawnPreview: (actor: Actor): (() => void) => standIns.add(actor),
+    spawnPreview: (actor: Actor) => standIns.add(actor),
     /**
      * Game view (G), which a sequence turns on while the view looks through its camera
      * cuts: the grid, the player's aids, the outline and the handles go. The markers of cameras

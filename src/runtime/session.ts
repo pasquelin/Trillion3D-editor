@@ -571,10 +571,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         return {
           actor,
           object,
-          remove: () => {
-            for (const drop of drops) drop()
-            built.remove()
-          },
+          // Each part on its own, then the stand-in, though one refuses: the first refusal said after.
+          remove: () => runEach([...drops, () => built.remove()], step => step()),
         }
       },
     })

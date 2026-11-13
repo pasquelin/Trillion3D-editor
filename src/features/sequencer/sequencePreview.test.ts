@@ -1,16 +1,19 @@
 // @vitest-environment jsdom
-import type { Object3D, Sequence as EngineSequence } from 'trillion3d'
+import type { LoadedModel, Object3D, Sequence as EngineSequence } from 'trillion3d'
 import { beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import type { Viewport } from '@/engine/viewport'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor } from '@/model/level'
 import { emptyChannels, emptySequence, type Sequence, type SequenceKey } from '@/model/sequence'
 import { leaveForGood } from '@/runtime/objectGone'
+import { createStandIns } from '@/runtime/standIns'
 import { composeSequence } from '@/runtime/sequenceCompose'
 import type { ModelSource } from '@/runtime/sequenceSpec'
 import { createSequenceVoices } from '@/runtime/sequenceVoice'
 import { useLogStore } from '@/stores/editor'
+import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { compiledModel, testEngine } from '@/testing/engine-fixtures'
+import { framedWorld } from '@/testing/world-fixtures'
 import { secondsToUs } from '@shared/domain/time'
 import { createSequencePreview } from './sequencePreview'
 
@@ -24,6 +27,15 @@ const animated = vi.hoisted(() => new Map<string, ModelSource>())
 vi.mock('@/features/animation/viewportAnimation', () => ({
   sequenceViewportModel: (_viewport: unknown, actorId: string) => animated.get(actorId) ?? null,
 }))
+
+/** A spawnable the test does not follow. */
+const UNSEEN = { detach: () => undefined, remove: () => undefined }
+
+/** A spawnable whose leaving the view and going away are noted in `order`, under `name`. */
+const noted = (order: string[], name: string) => ({
+  detach: () => void order.push(`${name} out of view`),
+  remove: () => void order.push(`${name} taken away`),
+})
 
 /** The clock and the ears of a world at rest, which the sounds of a sequence keep the pace of. */
 const still = {
@@ -58,7 +70,7 @@ describe('a sequence previewed in the viewport', () => {
         ...still,
       },
       objectOf: () => null,
-      spawnPreview: () => () => undefined,
+      spawnPreview: () => UNSEEN,
       markers: () => [],
       setGameView: vi.fn(),
     }
@@ -103,7 +115,7 @@ describe('a sequence previewed in the viewport', () => {
         ...still,
       },
       objectOf: () => null,
-      spawnPreview: () => () => undefined,
+      spawnPreview: () => UNSEEN,
       markers: () => [],
       setGameView: vi.fn(),
     }
@@ -155,7 +167,7 @@ describe('a sequence previewed in the viewport', () => {
         ...still,
       },
       objectOf: () => null,
-      spawnPreview: () => () => undefined,
+      spawnPreview: () => UNSEEN,
       markers: () => [],
       setGameView: vi.fn(),
     }
@@ -208,7 +220,7 @@ describe('a sequence previewed in the viewport', () => {
         ...still,
       },
       objectOf: () => null,
-      spawnPreview: (actor: Actor) => () => void order.push(`${actor.name} taken away`),
+      spawnPreview: (actor: Actor) => noted(order, actor.name),
       markers: () => [],
       setGameView: vi.fn(),
     }
@@ -232,14 +244,15 @@ describe('a sequence previewed in the viewport', () => {
 
     preview.show(frame({ ...ghost, visible: false }))
     await new Promise<void>(done => setTimeout(done, 50))
-    expect(order).toEqual(['sequence 1 let go', 'Ghost taken away'])
+    expect(order).toEqual(['Ghost out of view', 'sequence 1 let go', 'Ghost taken away'])
   })
 
   /**
    * A preview whose engine makes each sequence when the test says (`make`), its spawnables a ghost
-   * whose template the test edits (`edit`); what is let go and taken away, in its order.
+   * whose template the test edits (`edit`), built by `spawn` (by default noted only); what is let go
+   * and taken away, in its order.
    */
-  function editedGhost() {
+  function editedGhost(spawn?: Viewport['spawnPreview']) {
     const order: string[] = []
     const asked: (() => void)[] = []
     let made = 0
@@ -273,10 +286,7 @@ describe('a sequence previewed in the viewport', () => {
         ...still,
       },
       objectOf: () => null,
-      spawnPreview: (actor: Actor) => {
-        const name = `${actor.name} ${++built}`
-        return () => void order.push(`${name} taken away`)
-      },
+      spawnPreview: spawn ?? ((actor: Actor) => noted(order, `${actor.name} ${++built}`)),
       markers: () => [],
       setGameView: vi.fn(),
     }
@@ -322,9 +332,9 @@ describe('a sequence previewed in the viewport', () => {
     edit()
     show()
     await pass()
-    expect(order).toEqual([])
+    expect(order).toEqual(['Ghost 1 out of view'])
     await make()
-    expect(order).toEqual(['sequence 1 let go', 'Ghost 1 taken away'])
+    expect(order).toEqual(['Ghost 1 out of view', 'sequence 1 let go', 'Ghost 1 taken away'])
   })
 
   // Every bound actor and camera went back to its file pose until the new sequence stood: a blink
@@ -337,9 +347,85 @@ describe('a sequence previewed in the viewport', () => {
     edit()
     show()
     await pass()
-    expect(order).toEqual([])
+    expect(order).toEqual(['Ghost 1 out of view'])
     await make()
-    expect(order).toEqual(['sequence 1 let go', 'Ghost 1 taken away'])
+    expect(order).toEqual(['Ghost 1 out of view', 'sequence 1 let go', 'Ghost 1 taken away'])
+  })
+
+  // A spawnable built again stood in the view beside the one it replaced, which the old sequence
+  // still bound: two copies until the new sequence stood.
+  it('shows an edited spawnable once while the old sequence plays on', async () => {
+    const scene = new testEngine.Scene()
+    const root = testEngine.object.group()
+    scene.add(root)
+    const standIns = createStandIns({
+      engine: testEngine,
+      scene: { load: () => new Promise<LoadedModel>(() => undefined) },
+      parent: root,
+      assets: NO_ASSETS,
+      options: { editor: true, world: framedWorld().world },
+    })
+    const { show, pass, edit, make } = editedGhost(actor => standIns.add(actor))
+    show()
+    await make()
+    const old = root.children[0]
+
+    edit()
+    show()
+    await pass()
+    expect(root.children).toHaveLength(1)
+    expect(root.children[0]).not.toBe(old)
+    expect(old?._alive).toBe(true)
+    await make()
+    expect(old?._alive).toBe(false)
+  })
+
+  // The view's markers could not be read: the build threw before it began, said nowhere, and was
+  // left under way for good — the same sequence never made again.
+  it('stops playback and says why when a build fails as it begins', async () => {
+    const order: string[] = []
+    const viewport = {
+      engine: {
+        camera: { perspective: () => ({}) },
+        animation: { sequence: async () => ({}) },
+      },
+      world: {
+        scene: {},
+        camera: {},
+        beforeFrame: () => () => undefined,
+        invalidate: vi.fn(),
+        ...still,
+      },
+      objectOf: () => null,
+      spawnPreview: (actor: Actor) => noted(order, actor.name),
+      markers: () => {
+        throw new Error('markers refused')
+      },
+      setGameView: vi.fn(),
+    }
+    const onFailed = vi.fn()
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as Viewport)
+    const composed = composeSequence(emptySequence('custom', 'level'), () => null)
+    preview.show({
+      composed: { ...composed, spawns: [createActor('mesh', { name: 'Ghost' })] },
+      time: 0,
+      level: emptyLevel('Test'),
+      lockCuts: false,
+      playing: true,
+      fromEngine: false,
+      onFailed,
+      onHead: vi.fn(),
+      onEnd: vi.fn(),
+    })
+    await new Promise<void>(done => setTimeout(done, 50))
+
+    expect(onFailed).toHaveBeenCalledOnce()
+    expect(useLogStore.getState().entries.filter(one => one.text.includes('markers'))).toHaveLength(
+      1,
+    )
+    preview.end()
+    expect(order).toEqual(['Ghost taken away'])
   })
 
   it('takes every spawnable away at its end, once a build it left is let go', async () => {
@@ -348,9 +434,9 @@ describe('a sequence previewed in the viewport', () => {
     await pass()
 
     preview.end()
-    expect(order).toEqual([])
+    expect(order).toEqual(['Ghost 1 out of view'])
     await make()
-    expect(order).toEqual(['sequence 1 let go', 'Ghost 1 taken away'])
+    expect(order).toEqual(['Ghost 1 out of view', 'sequence 1 let go', 'Ghost 1 taken away'])
   })
 
   /** A key of a linear curve. */
@@ -413,7 +499,7 @@ describe('a sequence previewed in the viewport', () => {
           ...still,
         },
         objectOf: (id: string) => nodes.get(id) ?? null,
-        spawnPreview: () => () => undefined,
+        spawnPreview: () => UNSEEN,
         markers: () => [],
         setGameView: vi.fn(),
       }

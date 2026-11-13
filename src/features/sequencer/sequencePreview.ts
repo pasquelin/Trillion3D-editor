@@ -11,6 +11,7 @@ import { worldPace } from '@/runtime/sequencePace'
 import { createSequenceVoices, soundKey } from '@/runtime/sequenceVoice'
 import { sequenceViewportModel } from '@/features/animation/viewportAnimation'
 import { writeLog } from '@/stores/editor'
+import { runEach } from '@shared/collections'
 import { messageOf } from '@shared/guards'
 import { secondsToUs, usToSeconds, type Us } from '@shared/domain/time'
 import { nextFrame } from '@/helpers/nextFrame'
@@ -47,8 +48,8 @@ type PreviewFrame = {
 type Spawned = {
   /** The template it was built from. */
   actor: Actor
-  /** Takes it away whole, its node destroyed. */
-  remove: () => void
+  /** What takes it out of the view, and away whole, its node destroyed. */
+  standIn: ReturnType<Viewport['spawnPreview']>
   /** How many sequences, standing or being made, may bind it: none goes while one does. */
   holders: number
 }
@@ -138,29 +139,31 @@ export function createSequencePreview(viewport: Viewport) {
 
   /**
    * The view holds the spawnables `spawns` says, each built again when its template changed. One
-   * taken away goes whole, its node destroyed — once no sequence binds it any more, the one standing
-   * or one still being made: each gives back what it found as it is let go, which it could not do on
-   * a node gone. The old sequence plays on until the new one stands.
+   * taken away leaves the view at once, and goes whole, its node destroyed, once no sequence binds
+   * it any more — the one standing or one still being made: each gives back what it found as it is
+   * let go, which it could not do on a node gone. The old sequence plays on until the new one
+   * stands, on its spawnables out of the view.
    */
   const respawn = (spawns: readonly Actor[]) => {
     for (const [id, one] of spawned)
       if (!spawns.includes(one.actor)) {
         spawned.delete(id)
-        if (one.holders === 0) one.remove()
+        if (one.holders === 0) one.standIn.remove()
+        else one.standIn.detach()
       }
     for (const actor of spawns)
       if (!spawned.has(actor.id))
-        spawned.set(actor.id, { actor, remove: viewport.spawnPreview(actor), holders: 0 })
+        spawned.set(actor.id, { actor, standIn: viewport.spawnPreview(actor), holders: 0 })
   }
 
-  /** A sequence, or a build, lets go of the spawnables it may bind: a stale one none binds goes. */
-  const unhold = (held: Spawned[]) => {
+  /** A sequence, or a build, lets go of the spawnables it may bind: a stale one none binds goes,
+   *  every one though one refuses (the first refusal thrown after). */
+  const unhold = (held: Spawned[]) =>
     // Emptied: a second call lets go of nothing.
-    for (const one of held.splice(0)) {
+    runEach(held.splice(0), one => {
       one.holders -= 1
-      if (one.holders === 0 && stale(one)) one.remove()
-    }
-  }
+      if (one.holders === 0 && stale(one)) one.standIn.remove()
+    })
 
   /** Lets the engine's sequence go: its tracks complete, every object is the file's again. */
   const letGo = () => {
@@ -175,38 +178,38 @@ export function createSequencePreview(viewport: Viewport) {
     attempt = { made, state: 'building' }
     const bound = boundIn(frame.level, frame.composed.spawns)
     const cameras = createCutCameras(engine, bound)
-    /** The view's markers, walked once per build rather than on each frame. */
-    const hidden = viewport.markers()
     const offs: (() => void)[] = []
     // Bound as the build starts (`specOf` reads its actors at once): none of them goes before it.
     const held = [...spawned.values()]
     for (const one of held) one.holders += 1
     /**
      * All a build holds, let go — what it listens to, its cameras and the spawnables it may bind
-     * (the sounds outlive it) —, once its sequence gave back what it found.
+     * (the sounds outlive it) —, once its sequence gave back what it found: each though one refuses.
      */
-    const free = () => {
-      for (const stop of offs) stop()
-      cameras.dispose()
-      unhold(held)
-    }
+    const free = () =>
+      runEach([...offs, () => cameras.dispose(), () => unhold(held)], step => step())
+    /** What it holds went to the sequence that stands (`current`), which lets it go. */
+    let handed = false
     /** Still the build asked for, none newer having replaced it. */
     const stands = () => mine === generation
-    let late = false
-    /** The models still loading: the sequence is made again once one has. */
-    const waiting = modelWaits(
-      id => sequenceViewportModel(viewport, id),
-      () => {
-        // Only if this build is still the one asked for; before it stands, once it does.
-        if (!stands()) return
-        if (current?.made === made) {
-          refreshing = true
-          rebuild()
-        } else late = true
-      },
-    )
-    offs.push(waiting.release)
+    // From the hold on, whatever throws lets go of what the build holds (`finally`).
     try {
+      /** The view's markers, walked once per build rather than on each frame. */
+      const hidden = viewport.markers()
+      let late = false
+      /** The models still loading: the sequence is made again once one has. */
+      const waiting = modelWaits(
+        id => sequenceViewportModel(viewport, id),
+        () => {
+          // Only if this build is still the one asked for; before it stands, once it does.
+          if (!stands()) return
+          if (current?.made === made) {
+            refreshing = true
+            rebuild()
+          } else late = true
+        },
+      )
+      offs.push(waiting.release)
       const spec = await specOf(frame.composed, {
         bound,
         camera: id => {
@@ -224,7 +227,6 @@ export function createSequencePreview(viewport: Viewport) {
       const sequence = await engine.animation.sequence(world.scene, { ...spec, pauseAtEnd: true })
       if (!stands()) {
         sequence.dispose()
-        free()
         voices.keepOnly(current?.sounds ?? new Set())
         return
       }
@@ -239,6 +241,7 @@ export function createSequencePreview(viewport: Viewport) {
       )
       const sounds = soundKeys(frame.composed)
       current = { sequence, made, cameras, free, sounds, written: false }
+      handed = true
       voices.keepOnly(sounds)
       attempt = null
       if (late) {
@@ -246,7 +249,6 @@ export function createSequencePreview(viewport: Viewport) {
         rebuild()
       }
     } catch (error) {
-      free()
       voices.keepOnly(current?.sounds ?? new Set())
       // A build another has replaced is no one's failure: it is not remembered, nor told.
       if (stands()) {
@@ -257,6 +259,7 @@ export function createSequencePreview(viewport: Viewport) {
       }
     } finally {
       if (stands() && attempt?.state === 'building') attempt = null
+      if (!handed) free()
     }
   }
 

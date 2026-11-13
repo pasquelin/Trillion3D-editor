@@ -7,7 +7,7 @@ type ViewportParts = {
   /** Its level's post-process material files. */
   post: { undo(): void }
   /** The spawnables of a sequence it previews. */
-  standIns: { clear(): void }
+  standIns: { close(): void }
   /** Its level's objects, each with what it wears and read for itself. */
   levelSync: { close(): void }
   levelSky: { dispose(): void }
@@ -25,7 +25,7 @@ export function closeViewport(parts: ViewportParts, world: World): void {
   runEach(
     [
       () => parts.post.undo(),
-      () => parts.standIns.clear(),
+      () => parts.standIns.close(),
       () => parts.levelSky.dispose(),
       () => disposeWorld(world),
       () => parts.levelSync.close(),

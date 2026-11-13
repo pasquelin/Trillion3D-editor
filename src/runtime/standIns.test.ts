@@ -61,7 +61,7 @@ describe("a sequence's spawnable a view previews", () => {
     const crate = patchedActor(createActor('mesh', { shape: 'box' }), {
       materialFile: 'Materials/White.mtlx',
     })
-    const remove = standIns.add(crate)
+    const { remove } = standIns.add(crate)
     const object = standIns.objectOf(crate.id)
     await settle()
     await settle()
@@ -76,20 +76,40 @@ describe("a sequence's spawnable a view previews", () => {
     expect(standIns.objectOf(crate.id)).toBeNull()
   })
 
+  // A sequence made again on a frame after its view closed built its spawnable under the world gone,
+  // and the material file it wore was worn on with nothing to let it go.
+  it('builds nothing once its view closed, and what it hands back takes nothing away', () => {
+    const { scene, standIns, world } = previewed()
+    const asked = vi.spyOn(world, 'invalidate')
+    const crate = patchedActor(createActor('mesh', { shape: 'box' }), {
+      materialFile: 'Materials/White.mtlx',
+    })
+    standIns.close()
+
+    const late = standIns.add(crate)
+    expect(standIns.objectOf(crate.id)).toBeNull()
+    // Under the view's root, the scene's only child, as a stand-in is hung.
+    expect(scene.children[0]?.children).toEqual([])
+    expect(asked).not.toHaveBeenCalled()
+    late.detach()
+    late.remove()
+    expect(asked).not.toHaveBeenCalled()
+  })
+
   // Taken away by a sequence once its view had closed, it asked the world gone for a frame.
   it('asks its view for a frame as it comes and goes, and none once the view closed', () => {
     const { standIns, world } = previewed()
     const asked = vi.spyOn(world, 'invalidate')
-    const remove = standIns.add(createActor('mesh', { shape: 'box' }))
+    const { remove } = standIns.add(createActor('mesh', { shape: 'box' }))
     expect(asked).toHaveBeenCalled()
     asked.mockClear()
     remove()
     expect(asked).toHaveBeenCalled()
 
     const late = standIns.add(createActor('mesh', { shape: 'sphere' }))
-    standIns.clear()
+    standIns.close()
     asked.mockClear()
-    late()
+    late.remove()
     expect(asked).not.toHaveBeenCalled()
   })
 
@@ -100,7 +120,7 @@ describe("a sequence's spawnable a view previews", () => {
     const made = createActor('model', {})
     if (made.kind !== 'model') throw new Error('a model actor')
     const statue = { ...made, source: 'Models/Statue/manifest.json' }
-    const remove = standIns.add(statue)
+    const { remove } = standIns.add(statue)
     const landed = await land()
     landed.destroyed.mockImplementationOnce(() => {
       throw new Error('model refused')
@@ -121,7 +141,7 @@ describe("a sequence's spawnable a view previews", () => {
     const object = standIns.objectOf(statue.id)
     await settle()
 
-    standIns.clear()
+    standIns.close()
     expect(object?._alive).toBe(false)
     const late = await land()
     expect(late.destroyed).toHaveBeenCalledOnce()
@@ -145,7 +165,7 @@ describe("a sequence's spawnable a view previews", () => {
     const refusing = standIns.objectOf(statue.id)
     const object = standIns.objectOf(crate.id)
 
-    expect(() => standIns.clear()).toThrow('model refused')
+    expect(() => standIns.close()).toThrow('model refused')
     expect(refusing?._alive).toBe(false)
     expect(object?._alive).toBe(false)
     expect(standIns.objectOf(statue.id)).toBeNull()

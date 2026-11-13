@@ -46,38 +46,62 @@ export function standIn(place: StandInPlace, actor: Actor): StandIn {
   }
 }
 
+const nothing = () => {}
+
 /**
- * A view's stand-ins (a sequence previewed), by actor: every one still standing goes at its end. The
- * view draws on demand: each one that comes or goes asks its world for a frame — none once the view
- * closed, which took every one away with it (`clear`) before its world was disposed.
+ * A view's stand-ins (a sequence previewed), by actor: every one still standing goes as the view
+ * closes (`close`), and none is built after. The view draws on demand: each one that comes or goes
+ * asks its world for a frame — none once the view closed, which took every one away with it before
+ * its world was disposed.
  */
 export function createStandIns(place: StandInPlace) {
   const standing = new Set<StandIn>()
   const byActor = new Map<string, Object3D>()
   const { world } = place.options
+  /** The view closed: its world is gone, nothing is built in it any more. */
+  let closed = false
   return {
     objectOf: (id: string): Object3D | null => byActor.get(id) ?? null,
-    /** `actor` built in the view; what takes it away. */
-    add(actor: Actor): () => void {
+    /**
+     * `actor` built in the view; what takes it out of the view at once, its node kept for a
+     * sequence that still binds it (`detach`), and what takes it away whole (`remove`). Nothing
+     * once the view closed: a sequence made again a frame later builds nothing in a world gone.
+     */
+    add(actor: Actor): { detach(): void; remove(): void } {
+      if (closed) return { detach: nothing, remove: nothing }
       const made = standIn(place, actor)
       standing.add(made)
       byActor.set(actor.id, made.object)
       world.invalidate()
-      return () => {
-        // Taken away with its view already: its world may be gone.
-        if (!standing.delete(made)) return
-        // Forgotten first: one that refuses to go is given out no more, its node destroyed.
+      /** Given out no more: what objectOf says of its actor is another's, or none. */
+      const forget = () => {
         if (byActor.get(actor.id) === made.object) byActor.delete(actor.id)
-        try {
-          made.remove()
-        } finally {
+      }
+      return {
+        detach() {
+          // Taken away already, or with its view.
+          if (!standing.has(made)) return
+          forget()
+          made.object.removeFromParent()
           world.invalidate()
-        }
+        },
+        remove() {
+          // Taken away with its view already: its world may be gone.
+          if (!standing.delete(made)) return
+          // Forgotten first: one that refuses to go is given out no more, its node destroyed.
+          forget()
+          try {
+            made.remove()
+          } finally {
+            world.invalidate()
+          }
+        },
       }
     },
-    /** Every stand-in still standing taken away: the view goes. Every one, though one throws as it
-     *  goes: the first failure is thrown once all went. */
-    clear() {
+    /** The view closes: every stand-in still standing taken away, though one throws as it goes —
+     *  the first failure is thrown once all went —, and none built after. */
+    close() {
+      closed = true
       const all = [...standing]
       standing.clear()
       byActor.clear()
