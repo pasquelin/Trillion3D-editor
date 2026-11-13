@@ -19,6 +19,8 @@ const held = vi.hoisted(() => ({
     part: unknown
     onLight: () => void
     onBackdrop: () => void
+    /** Called as it is disposed, before what it hung goes. */
+    onDispose?: () => void
   }[],
   suns: [] as { applied: unknown[]; disposed: boolean }[],
 }))
@@ -44,6 +46,7 @@ vi.mock('./hungPanorama', () => ({
       part: null as unknown,
       onLight: options.onLight,
       onBackdrop: options.onBackdrop,
+      onDispose: undefined as (() => void) | undefined,
     }
     held.made.push(one)
     const stopWatching = options.watch?.(path => one.told.push(path))
@@ -61,6 +64,7 @@ vi.mock('./hungPanorama', () => ({
       cube: () => one.cube,
       settled: async () => undefined,
       dispose: () => {
+        one.onDispose?.()
         stopWatching?.()
         one.disposed = true
         // What it hung goes with it, as the panorama's own does.
@@ -301,6 +305,20 @@ describe('a level’s sky', () => {
 
     sky.dispose()
     expect(scene.sky).toEqual({ sun: false })
+  })
+
+  it('writes its sky bare before what it hung goes: the sky never names a texture freed', async () => {
+    const { sky, scene } = setup()
+    sky.apply(settings({ skybox: PICTURE, sky: { sun: false } }))
+    await sky.settled()
+    held.made[0].cube = CUBE
+    held.made[0].part = { map: {}, intensity: 1, rotation: -90, visible: true }
+    held.made[0].onLight()
+    let worn: unknown = null
+    held.made[0].onDispose = () => (worn = scene.sky)
+
+    sky.dispose()
+    expect(worn).toEqual({ sun: false })
   })
 
   it('swaps one file for another without building it all again', async () => {

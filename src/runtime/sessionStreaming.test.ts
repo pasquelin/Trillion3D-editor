@@ -137,6 +137,16 @@ describe('a game’s streaming sources', () => {
     expect(sources.sourcesOf([spawned])).toHaveLength(0)
   })
 
+  it('stand at an actor spawned once the partition came, in the same tick: a script asks then', async () => {
+    const { world: held } = world()
+    const sources = createStreamingSources(held, warn)
+    await sources.partition()
+    const spawned = core([source()])
+
+    void sources.attach(spawned)
+    expect(sources.sourcesOf([spawned])).toHaveLength(1)
+  })
+
   it('give nothing to an actor destroyed, or to a game ended, before the partition came', async () => {
     const { world: held, standing } = world()
     const sources = createStreamingSources(held, warn)
