@@ -5,6 +5,7 @@ import type { ActorCore } from './actors'
 import { createGameStreaming } from './gameStreaming'
 import type { StreamingSources } from './sessionStreaming'
 
+// `as`: stand-ins carrying only what the streaming reads of them — an id, a name — or nothing.
 const core = { id: 'a', name: 'City' } as unknown as ActorCore
 const handle = { id: 'a' } as unknown as ActorHandle
 const model = {} as unknown as LoadedModel
@@ -21,6 +22,7 @@ function partition() {
       return () => void listeners.delete(listener)
     }),
   }
+  // `as`: the three members of a partition the streaming calls.
   return { listeners, fake, partition: fake as unknown as WorldPartition }
 }
 

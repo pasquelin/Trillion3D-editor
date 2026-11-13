@@ -275,15 +275,9 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
         instance: { ...shared?.instance, ...instance },
         procedural: { ...shared?.procedural, ...procedural },
       })
-      const next = within(() =>
-        editLevel(`foliage:add:${type.id}`, level => addFoliageType(level, type)),
-      )
-      // Armed only where the level holds it: a write dropped (a drag ⌘Z took back) arms nothing.
-      if (foliageOf(next).types.some(one => one.id === type.id))
-        useFoliageStore.setState(state => ({
-          active: [...state.active, type.id],
-          current: type.id,
-        }))
+      // A write a ⌘Z took back throws there (`GestureCancelled`): nothing is armed.
+      within(() => editLevel(`foliage:add:${type.id}`, level => addFoliageType(level, type)))
+      useFoliageStore.setState(state => ({ active: [...state.active, type.id], current: type.id }))
       return summary(type)
     },
   }),
