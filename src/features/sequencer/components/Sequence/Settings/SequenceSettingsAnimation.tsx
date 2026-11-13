@@ -13,7 +13,7 @@ import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { useViewportClips } from '@/features/animation/viewportClips'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import { clipChoiceOf, useSectionClips } from '@/hooks/useSectionClips'
@@ -106,8 +106,7 @@ export function SequenceSettingsAnimation({ path, found }: { path: string; found
       />
       <ToggleField
         label={t('inspector.clipLoop')}
-        hint={tipOf(t('sequencer.animLoopHint'), loops ? undefined : t('sequencer.needs.loop'))}
-        disabled={!loops}
+        {...rowState(t('sequencer.animLoopHint'), loops ? undefined : t('sequencer.needs.loop'))}
         scId="sequencer.animLoop"
         value={section.loop}
         onChange={loop => edit({ loop })}
@@ -164,8 +163,7 @@ export function SequenceSettingsAnimation({ path, found }: { path: string; found
       {/* One lane leaves nowhere to move to; the band's header adds another. */}
       <SelectField<string>
         label={t('sequencer.lane')}
-        hint={tipOf(t('sequencer.laneHint'), lonely ? t('sequencer.needs.lane') : undefined)}
-        disabled={lonely}
+        {...rowState(t('sequencer.laneHint'), lonely ? t('sequencer.needs.lane') : undefined)}
         scId="sequencer.animLane"
         value={lane.id}
         options={track.lanes.map((one, index) => ({

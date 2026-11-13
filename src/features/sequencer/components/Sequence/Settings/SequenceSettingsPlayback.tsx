@@ -7,7 +7,7 @@ import { PropertySection } from '@/components/PropertySection'
 import { ToggleField } from '@/components/ToggleField'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import { MAX_FPS, MAX_PLAY_RATE, MIN_FPS, type Sequence } from '@/model/sequence'
 import { useLevelStore } from '@/stores/level'
@@ -77,11 +77,10 @@ export function SequenceSettingsPlayback({ path, sequence }: { path: string; seq
           nothing until the scene row gives it one. */}
       <ToggleField
         label={t('sequencer.playOnStart')}
-        hint={tipOf(
+        {...rowState(
           t('sequencer.playOnStartHint'),
           sceneless ? t('sequencer.needs.scene') : undefined,
         )}
-        disabled={sceneless}
         scId="sequencer.playOnStart"
         value={sequence.playOnStart}
         onChange={playOnStart => set({ playOnStart })}
