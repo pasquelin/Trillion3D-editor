@@ -2,12 +2,12 @@ import { z } from 'zod'
 import { templateStem } from '@/features/library/templateWords'
 import {
   UI_ELEMENT_TYPES,
-  UiElementType,
+  UiChildType,
   holdsChildren,
   type UiBinding,
   type UiElement,
 } from '@shared/domain/ui'
-import { UI_RESOLUTIONS, UiResolutionId, uiResolutionOf } from '@shared/domain/uiResolution'
+import { UI_RESOLUTIONS, UiResolutionPreset, uiResolutionOf } from '@shared/domain/uiResolution'
 import { uiJsonSchema } from '@shared/domain/uiSchema'
 import { defineAction, editContext, runPart, type ActionDef } from '@/core/actions/registry'
 import { composed, type Command } from '@/core/history'
@@ -302,7 +302,7 @@ const GUI_EDIT_ACTIONS: ActionDef[] = [
     description: `Adds an element of a type to an interface, inside parentId (a container; default: inside the selected container, or beside the selected element, or on the screen), at index (default: last), with optional name and fields (props, merged as gui.updateElement does). Selects it and returns its id. ${FORMAT_HINT}`,
     input: z.object({
       path: PATH,
-      type: UiElementType.exclude(['screen']),
+      type: UiChildType,
       parentId: z.string().optional().describe('Container id or name'),
       index: z.number().int().min(0).optional(),
       name: z.string().optional(),
@@ -442,7 +442,7 @@ const GUI_EDIT_ACTIONS: ActionDef[] = [
       'The design resolution the interface is composed at: a preset (desktopHd 1920×1080, desktop720 1280×720, phonePortrait 390×844, phoneLandscape 844×390) or width and height. A reference, never a scale: anchors absorb another screen shape at play time.',
     input: z.object({
       path: PATH,
-      preset: UiResolutionId.exclude(['free']).optional(),
+      preset: UiResolutionPreset.optional(),
       width: z.number().int().min(1).optional(),
       height: z.number().int().min(1).optional(),
     }),
