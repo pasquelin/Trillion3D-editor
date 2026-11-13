@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { SelectField } from '@/components/SelectField'
-import { HINT_LEFT } from '@/helpers/tooltip'
+import { rowState } from '@/components/fieldDisabled'
 import {
   GROUND_MATERIAL_CHANNELS,
   type GroundMaterialChannel,
@@ -30,8 +30,7 @@ export function WorldToolsScatterActions({ scatter }: { scatter: ScatterLayer })
     <>
       <SelectField
         label={t('world.groundMaterial')}
-        hint={HINT_LEFT(groundWaits ?? t('world.scatterGroundMaterialHint'))}
-        disabled={groundWaits !== null}
+        {...rowState(t('world.scatterGroundMaterialHint'), groundWaits ?? undefined)}
         value={channel}
         options={GROUND_MATERIAL_CHANNELS.map(value => ({
           value,

@@ -35,7 +35,7 @@ import {
   type MaterialInstanceFile,
   type MaterialProperties,
 } from '@/model/materialAsset'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { shownGraph } from '@/model/materialDrawn'
 import { functionPins } from '@/model/materialFunctions'
 import { parametersOf, withOverrides, type MaterialParameter } from '@/model/materialParameters'
@@ -307,11 +307,10 @@ function PropertiesSection({
           {blends && (
             <SliderField
               label={t('material.opacityMaskClipValue')}
-              hint={tipOf(
+              {...rowState(
                 t('material.opacityMaskClipValueHint'),
                 shown.blendMode === 'masked' ? undefined : t('details.needs.say.maskedBlend'),
               )}
-              disabled={shown.blendMode !== 'masked'}
               scId="material.opacityMaskClipValue"
               value={shown.opacityMaskClipValue ?? MASK_CLIP_DEFAULT}
               min={0}

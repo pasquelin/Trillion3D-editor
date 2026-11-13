@@ -8,7 +8,7 @@ import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { needSentence } from '@/features/details/fieldNeeds'
 import { PictureField } from '@/features/details/PictureField'
 import {
@@ -91,10 +91,13 @@ export function MaterialNodeDetails({ path, node, table, fault }: MaterialNodeDe
       return 'material.propHints.vectorNoiseFunction'
     return `material.propHints.${prop}`
   }
-  const hint = (prop: string) => {
+  /** A property's tooltip and grey: what it waits on first, if anything, then what it does. */
+  const state = (prop: string) => {
     const waits = nodePropWaitsOn(node, prop)
-    return tipOf(t(hintKey(prop)), waits && needSentence(t, waits, null))
+    return rowState(t(hintKey(prop)), waits && needSentence(t, waits, null))
   }
+  // The tooltip alone, for the rows drawn ungreyed: width, colour, channels, colour space, group.
+  const hint = (prop: string) => state(prop).hint
 
   const field = (prop: string, value: NodeProp) => {
     // Whatever its stored value holds (a lone number in an old file), a vector parameter is a
@@ -102,15 +105,13 @@ export function MaterialNodeDetails({ path, node, table, fault }: MaterialNodeDe
     if (node.kind === 'vectorParameter' && prop === 'value')
       return vectorField(prop, vectorValue(value, widthOf(node)))
     const choices = choicesOf(table, node, prop)
-    const disabled = nodePropWaitsOn(node, prop) !== undefined
     if (choices && typeof value === 'string')
       return (
         <SelectField
           key={prop}
           label={label(prop)}
-          hint={hint(prop)}
+          {...state(prop)}
           scId={scId(prop)}
-          disabled={disabled}
           value={value}
           options={choices.map(choice => ({
             value: choice,
@@ -124,9 +125,8 @@ export function MaterialNodeDetails({ path, node, table, fault }: MaterialNodeDe
         <ToggleField
           key={prop}
           label={label(prop)}
-          hint={hint(prop)}
+          {...state(prop)}
           scId={scId(prop)}
-          disabled={disabled}
           value={value}
           onChange={next => setProps({ [prop]: next })}
         />
@@ -136,9 +136,8 @@ export function MaterialNodeDetails({ path, node, table, fault }: MaterialNodeDe
         <TextField
           key={prop}
           label={label(prop)}
-          hint={hint(prop)}
+          {...state(prop)}
           scId={scId(prop)}
-          disabled={disabled}
           value={value}
           onChange={next => setProps({ [prop]: next })}
           {...EDIT_GESTURE}
@@ -150,9 +149,8 @@ export function MaterialNodeDetails({ path, node, table, fault }: MaterialNodeDe
         <SliderField
           key={prop}
           label={label(prop)}
-          hint={hint(prop)}
+          {...state(prop)}
           scId={scId(prop)}
-          disabled={disabled}
           value={value}
           min={track.min}
           max={track.max}
@@ -166,9 +164,8 @@ export function MaterialNodeDetails({ path, node, table, fault }: MaterialNodeDe
         <NumberField
           key={prop}
           label={label(prop)}
-          hint={hint(prop)}
+          {...state(prop)}
           scId={scId(prop)}
-          disabled={disabled}
           value={value}
           step={WHOLE.has(prop) ? 1 : 0.01}
           onChange={next => setProps({ [prop]: next })}
