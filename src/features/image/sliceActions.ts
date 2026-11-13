@@ -18,6 +18,7 @@ import {
   entryOf,
   engineOf,
   openPathOf,
+  OPTIONAL_RECT,
   report,
   SIDE,
   stackOf,
@@ -155,14 +156,7 @@ export const SLICE_ACTIONS: ActionDef[] = [
     title: 'actions.image.setSlice',
     description:
       'Sets a slice of a picture (default the active one): its name, and its box — x, y, width, height in picture pixels, held inside the picture: moved past an edge it keeps its size, resized it is cut there. What is left out is kept. One undo step.',
-    input: withPath({
-      sliceId: SLICE_ID,
-      name: NAME.optional(),
-      x: COORDINATE.optional(),
-      y: COORDINATE.optional(),
-      width: SIDE.optional(),
-      height: SIDE.optional(),
-    }),
+    input: withPath({ sliceId: SLICE_ID, name: NAME.optional(), ...OPTIONAL_RECT }),
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, sliceId, name, ...given }) => {
