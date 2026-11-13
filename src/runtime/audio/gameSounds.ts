@@ -1,3 +1,5 @@
+import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
+import { oneOf } from '@shared/guards'
 import type {
   ActorHandle,
   GameAudio,
@@ -12,12 +14,12 @@ import { AUDIO_EXTENSIONS, isSoundPath } from '@/model/project'
 import { Attenuation, attenuationOf, MixGroup, SoundGroup } from '@/model/sound'
 import type { ScriptLog } from '../scripting'
 import { blankPose, IDENTITY, type Pose } from './attenuation'
-import { isFadeCurve, type FadeCurve } from './fades'
+import { FadeCurve } from './fades'
 import type { Mixer } from './mixer'
 import type { SoundInstance, SoundWorld } from './soundWorld'
 
 /** The folder a sound named without one is looked for in: the project's Audio role. */
-const SOUNDS_FOLDER = 'Audio'
+const SOUNDS_FOLDER = DEFAULT_ROLE_PATHS.audio
 
 /** A script's name for a sound: a project path, or a file name of `Audio/`. */
 export function soundPathOf(sound: string): string {
@@ -69,7 +71,7 @@ export function followPose(object: Object3D): () => Pose {
 const finite = (value: unknown, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value) ? value : fallback
 
-const curveOf = (curve: unknown): FadeCurve => (isFadeCurve(curve) ? curve : 'linear')
+const curveOf = (curve: unknown): FadeCurve => oneOf(FadeCurve.options, curve, 'linear')
 
 /**
  * `game.sound`, `game.playSound` and `game.audio`: the run's sounds as scripts drive them — an

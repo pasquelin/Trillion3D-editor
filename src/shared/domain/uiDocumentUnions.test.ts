@@ -10,7 +10,6 @@ import {
   UI_ELEMENT_TYPES,
   UI_FITS,
   UI_JUSTIFIES,
-  UI_MODES,
   UI_SCROLL_AXES,
   UI_TEXT_ALIGNS,
   type UiAlign,
@@ -21,7 +20,6 @@ import {
   type UiFit,
   type UiImage,
   type UiJustify,
-  type UiMode,
   type UiScrollAxis,
   type UiStack,
   type UiText,
@@ -105,28 +103,6 @@ function leafSample(type: UiElementType, base: ReturnType<typeof baseSample>): U
 }
 
 describe('every union of the format', () => {
-  it('lists every member it declares', () => {
-    const modes: Record<UiMode, true> = { screen: true, world: true }
-    const types: Record<UiElementType, true> = {
-      screen: true,
-      panel: true,
-      stack: true,
-      grid: true,
-      scroll: true,
-      spacer: true,
-      text: true,
-      image: true,
-      button: true,
-      progress: true,
-      slider: true,
-      input: true,
-      checkbox: true,
-    }
-
-    expect([...UI_MODES].sort()).toEqual(Object.keys(modes).sort())
-    expect([...UI_ELEMENT_TYPES].sort()).toEqual(Object.keys(types).sort())
-  })
-
   it('lists every placement option it declares', () => {
     const anchors: Record<UiAnchor, true> = {
       topLeft: true,

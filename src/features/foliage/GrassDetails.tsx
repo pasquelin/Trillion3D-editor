@@ -11,7 +11,7 @@ import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState, tipOf } from '@/components/fieldDisabled'
 import { HINT_LEFT, HINT_TOP, TIP_LEFT } from '@/helpers/tooltip'
 import { modelNameOf } from '@/model/compiledModel'
 import type { GrassType, GrassVariety } from '@/model/foliage'
@@ -54,10 +54,8 @@ export function GrassDetails({ grass }: { grass: GrassType }) {
   const waits = (variety: GrassVariety, row: VarietyRow) =>
     said(varietyRowWaitsOn(grass, painted, variety, row))
   /** The tooltip and the grey of a variety's row. */
-  const state = (variety: GrassVariety, row: VarietyRow, explained: string) => {
-    const blocked = waits(variety, row)
-    return { hint: tipOf(explained, blocked), disabled: blocked !== undefined }
-  }
+  const state = (variety: GrassVariety, row: VarietyRow, explained: string) =>
+    rowState(explained, waits(variety, row))
 
   return (
     <>

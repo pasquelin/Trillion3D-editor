@@ -1,3 +1,4 @@
+import { folderField } from '@/project/roleFolders'
 import type { LoadedModel } from 'trillion3d'
 import { z } from 'zod'
 import { defineAction, editContext, runAction, type ActionDef } from '@/core/actions/registry'
@@ -136,7 +137,7 @@ export const PHYSICS_ASSET_ACTIONS: ActionDef[] = [
     input: z.object({
       model: z.string().describe("The compiled model: its manifest.json's project path"),
       name: z.string().optional(),
-      folder: z.string().optional(),
+      folder: folderField('models'),
       actor: z
         .string()
         .optional()

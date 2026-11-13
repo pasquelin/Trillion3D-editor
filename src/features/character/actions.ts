@@ -1,3 +1,4 @@
+import { folderField } from '@/project/roleFolders'
 import { z } from 'zod'
 import { withProgress } from '@/features/compile/followJobs'
 import { i18n } from '@/i18n/i18n'
@@ -414,7 +415,7 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
       "Copies a clip of the editor's animation library into the project as a motion file (<folder or the animations role's folder>/<name>.glb, glTF), so the exported game carries it; a copy already there is kept. Returns its path, which a model actor's clip or a graph state's asset source may name.",
     input: z.object({
       name: z.string().describe('A library clip, as animation.library lists it'),
-      folder: z.string().optional(),
+      folder: folderField('animations'),
     }),
     risk: 'files',
     unavailable: noProject,
@@ -478,7 +479,7 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
     input: z.object({
       model: Model,
       name: z.string().optional().describe("The file's name; the tab's by default"),
-      folder: z.string().optional(),
+      folder: folderField('animations'),
     }),
     risk: 'files',
     unavailable: noProject,
@@ -496,7 +497,7 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
         .min(1)
         .max(50),
       ...Settings,
-      folder: z.string().optional(),
+      folder: folderField('animations'),
     }),
     risk: 'files',
     unavailable: noProject,
@@ -516,7 +517,7 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
     input: z.object({
       name: z.string().min(1),
       bytes: z.array(z.number().int().min(0).max(255)).min(12),
-      folder: z.string().optional(),
+      folder: folderField('animations'),
     }),
     risk: 'files',
     unavailable: noProject,

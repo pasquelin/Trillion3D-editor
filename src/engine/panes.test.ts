@@ -1,14 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  glRect,
-  inRect,
-  insetRect,
-  isPaneLayout,
-  paneAt,
-  paneCount,
-  paneRects,
-  previewRect,
-} from './panes'
+import { glRect, inRect, insetRect, paneAt, paneCount, paneRects, previewRect } from './panes'
 
 describe('paneRects', () => {
   it('gives a single layout the whole surface', () => {
@@ -36,11 +27,6 @@ describe('paneRects', () => {
   it('counts what it draws', () => {
     expect(paneCount('single')).toBe(1)
     expect(paneCount('quad')).toBe(4)
-  })
-
-  it('reads a layout back from a plain string', () => {
-    expect(isPaneLayout('quad')).toBe(true)
-    expect(isPaneLayout('triple')).toBe(false)
   })
 })
 

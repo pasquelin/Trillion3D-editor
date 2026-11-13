@@ -1,3 +1,4 @@
+import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
 import { z } from 'zod'
 import { IDENTITY } from './factory'
 import { isPlainRecord } from '@shared/guards'
@@ -16,7 +17,7 @@ import { playerStartOf } from './playerStart'
 export const PAWN_EXTENSION = '.pawn.json'
 export const PAWN_FORMAT = 'trillion3d-pawn'
 /** Where a project keeps its pawns. */
-export const PAWNS_FOLDER = 'Pawns'
+export const PAWNS_FOLDER = DEFAULT_ROLE_PATHS.pawns
 
 /** 3: its spring arm's lag and tilt are the engine's fields (`upgradedArm`); 2: its spring arm
  *  and its capsule are actors of their own (`partsOf`); 1 before. */

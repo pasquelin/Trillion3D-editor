@@ -27,8 +27,6 @@ export type ReliefSculptOperation =
   | ({ kind: 'flatten'; target: number } & ReliefDiskStroke)
   | ({ kind: 'paintMask' } & ReliefDiskStroke)
 
-export type ReliefChunkRows = { from: number; to: number }
-
 /**
  * One disk stroke on one relief, every brush's input. Smooth and flatten read the surface under
  * the stroke through `overlays` and `armed`; raise and paint write without reading it.
@@ -39,27 +37,9 @@ type ReliefDiskInput = ReliefDiskStroke & {
   /** The armed overlay's deltas, or the painted mask's weights: what the stroke writes into. */
   sculpt?: ReliefSculpt
   grain?: number
-  /** The chunk rows to visit; every row when absent. */
-  rows?: ReliefChunkRows
   /** The enabled overlays under the armed one. */
   overlays?: readonly ReliefOverlay[]
   armed?: { alpha: number; mask?: ReliefMask }
-}
-
-export function reliefChunkRowsInDisk(
-  samples: HeightmapSamples,
-  extent: ReliefExtent,
-  disk: { x: number; z: number; radius: number },
-  grain: number,
-): ReliefChunkRows {
-  const span = diskSamples(samples, extent, disk)
-  const rows = Array.from({ length: chunkCountAlong(samples.height, grain) }, (_, row) =>
-    chunkLayout(0, row, samples.width, samples.height, grain),
-  ).filter(layout => {
-    const maxZ = layout.sampleZ + layout.height - 1
-    return maxZ >= span.minZ && layout.sampleZ <= span.maxZ
-  })
-  return { from: rows[0]?.row ?? 0, to: (rows.at(-1)?.row ?? 0) + 1 }
 }
 
 export function applyReliefSculpt(
@@ -68,12 +48,11 @@ export function applyReliefSculpt(
   sculpt: ReliefSculpt | undefined,
   operation: ReliefSculptOperation,
   grain?: number,
-  rows?: ReliefChunkRows,
   overlays?: readonly ReliefOverlay[],
   armed?: ReliefDiskInput['armed'],
 ): ReliefSculpt {
   const { disk, amount, falloff } = operation
-  const input = { samples, extent, sculpt, disk, amount, falloff, grain, rows, overlays, armed }
+  const input = { samples, extent, sculpt, disk, amount, falloff, grain, overlays, armed }
   if (operation.kind === 'raiseDisk') return raiseReliefDisk(input)
   if (operation.kind === 'smooth') return smoothReliefDisk(input)
   if (operation.kind === 'flatten') return flattenReliefDisk({ ...input, target: operation.target })
@@ -159,9 +138,9 @@ function neighbourMean(
 function addDiskDeltas(
   input: ReliefDiskInput,
   deltaAt: (sx: number, sz: number, weight: number) => number,
-  write: 'add' | 'set' | 'mix' = 'add',
+  write: 'add' | 'mix' = 'add',
 ): ReliefSculpt {
-  const { samples, extent, sculpt, disk, falloff = 0, grain = RELIEF_CHUNK_TEXELS, rows } = input
+  const { samples, extent, sculpt, disk, falloff = 0, grain = RELIEF_CHUNK_TEXELS } = input
   const span = diskSamples(samples, extent, disk)
   const distanceX = Float64Array.from({ length: span.maxX - span.minX + 1 }, (_, at) => {
     const dx = extent.origin.x + (span.minX + at) * span.stepX - disk.x
@@ -174,8 +153,7 @@ function addDiskDeltas(
   const updated = new Map<string, PackedReliefChunk>()
   const touched = new Set<string>()
   const packed = payloadsOf(sculpt)
-  const rowFrom = rows?.from ?? 0
-  const rowTo = rows?.to ?? chunkCountAlong(samples.height, grain)
+  const rowCount = chunkCountAlong(samples.height, grain)
   const context = {
     samples,
     span,
@@ -188,7 +166,7 @@ function addDiskDeltas(
     deltaAt,
     write,
   }
-  for (let row = rowFrom; row < rowTo; row += 1) {
+  for (let row = 0; row < rowCount; row += 1) {
     for (let column = 0; column < chunkCountAlong(samples.width, grain); column += 1) {
       const key = chunkKey(column, row)
       const payload = raisedChunk(context, column, row, key)
@@ -216,7 +194,7 @@ type RaiseContext = {
   distanceZ: Float64Array
   packed: ReadonlyMap<string, PackedReliefChunk>
   deltaAt: (sx: number, sz: number, weight: number) => number
-  write: 'add' | 'set' | 'mix'
+  write: 'add' | 'mix'
 }
 
 function raisedChunk(
@@ -261,8 +239,7 @@ function raiseChunkSamples(
       const weight = falloff <= 0 ? 1 : diskFalloff(Math.sqrt(d2), disk.radius, falloff)
       const next = deltaAt(sx, sz, weight)
       const held = deltas[at] ?? 0
-      deltas[at] =
-        write === 'mix' ? held + (next - held) * weight : write === 'set' ? next : held + next
+      deltas[at] = write === 'mix' ? held + (next - held) * weight : held + next
     }
   }
 }
