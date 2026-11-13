@@ -20,7 +20,7 @@ import { HINT_LEFT } from '@/helpers/tooltip'
 import type { ActorOf } from '@/model/level'
 import type { ParticleParameter } from '@/model/particleSystem'
 import { usePatch } from './detailsTargets'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 
 /** What « no system » is stored as. */
 const NONE = ''
@@ -53,11 +53,10 @@ export function ParticleEffectSection({ actor }: { actor: ActorOf<'particleEffec
       />
       <ToggleField
         label={t('particles.actor.autoActivate')}
-        hint={tipOf(
+        {...rowState(
           t('particles.actor.autoActivateHint'),
           autoStartNeed && needSentence(t, autoStartNeed, null),
         )}
-        disabled={autoStartNeed !== undefined}
         value={actor.autoActivate ?? true}
         scId="particleEffect.autoActivate"
         onChange={autoActivate => patch({ autoActivate })}
@@ -105,19 +104,17 @@ function ParameterRow({
 }) {
   const { t } = useTranslation()
   const label = parameter.name
-  const hint = tipOf(
+  const state = rowState(
     t('particles.actor.parameterHint', { name: parameter.name }),
     read ? undefined : t('particles.needs.unlinkedHere'),
   )
-  const disabled = !read
   const scId = `particleEffect.parameters.${parameter.name}`
   return (
     <ParameterValueField
       parameter={parameter}
       value={value}
       label={label}
-      hint={hint}
-      disabled={disabled}
+      {...state}
       scId={scId}
       onChange={onChange}
       onReset={value === undefined ? undefined : () => onChange(null)}

@@ -6,7 +6,7 @@ import { NumberField } from '@/components/NumberField'
 import { PropertyLine } from '@/components/PropertyLine'
 import { Row } from '@/components/Row'
 import { ToolButton } from '@/components/ToolButton'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState, tipOf } from '@/components/fieldDisabled'
 import { TIP_LEFT } from '@/helpers/tooltip'
 import { isCompiledManifest, modelNameOf } from '@/model/compiledModel'
 import type { ScatterAsset, ScatterLayer } from '@/model/world'
@@ -44,8 +44,7 @@ export function WorldToolsScatterAssets({ scatter }: Props) {
               <>
                 <NumberField
                   label={t('world.assetWeight')}
-                  hint={tipOf(t('world.assetWeightHint'), weighed)}
-                  disabled={weighed !== undefined}
+                  {...rowState(t('world.assetWeightHint'), weighed)}
                   value={entry.weight}
                   min={0}
                   max={100}
