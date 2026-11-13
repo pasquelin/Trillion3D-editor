@@ -3,11 +3,10 @@ import { WindowNote } from '@/components/WindowNote'
 import { HINT_RIGHT } from '@/helpers/tooltip'
 import { WINDOW_CAPTION, WINDOW_GROUP_LABEL } from '@/components/windowStyles'
 import { cn } from '@/helpers/cn'
-import { fieldWords } from '../fieldWords'
 import { hitId, sectionsOf, type SearchHit } from '../search'
 import { findSection, type Scope, type SettingsSectionId } from '../sections'
 import { SettingList } from '../Setting/SettingList'
-import { SettingSchemaList } from '../SettingSchemaList'
+import { FieldRunList } from '../SettingSchemaList'
 import { SettingsWindowResultRow } from './SettingsWindowResultRow'
 
 /**
@@ -64,13 +63,7 @@ export function SettingsWindowSearchResults({
                     {t(`settings.families.${run.id}`, { defaultValue: run.id })}
                   </p>
                 )}
-                <SettingSchemaList
-                  fields={run.fields}
-                  source={run.source}
-                  scope={scope}
-                  section={section}
-                  words={fieldWords(run.scope)}
-                />
+                <FieldRunList run={run} scope={scope} />
               </div>
             ))}
 
