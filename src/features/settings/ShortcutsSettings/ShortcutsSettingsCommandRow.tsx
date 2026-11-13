@@ -6,11 +6,11 @@ import { SettingLine } from '@/components/Setting/SettingLine'
 import { SettingRestoreButton } from '@/components/Setting/SettingRestoreButton'
 import { UiIcon } from '@/components/UiIcon'
 import { WindowButton } from '@/components/WindowButton'
-import { WINDOW_HELP } from '@/components/windowStyles'
 import { cn } from '@/helpers/cn'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { useChordCapture } from '@/hooks/useChordCapture'
 import { useShortcutLabel } from '@/hooks/useShortcutLabel'
+import { helpIdOf } from '../Setting/GateableLine'
 
 export function ShortcutsSettingsCommandRow({
   descriptor,
@@ -41,17 +41,10 @@ export function ShortcutsSettingsCommandRow({
   const binding = bindingOf(descriptor.id, resolved)
   const remapped = overrides[descriptor.id] !== undefined
   const id = `command-${descriptor.id}`
-  const describedBy = `${id}-help`
+  const describedBy = helpIdOf(id)
 
   return (
-    <SettingLine
-      title={t(descriptor.titleKey)}
-      help={
-        <p id={describedBy} className={WINDOW_HELP}>
-          {t(descriptor.helpKey)}
-        </p>
-      }
-    >
+    <SettingLine title={t(descriptor.titleKey)} help={t(descriptor.helpKey)} helpId={describedBy}>
       <>
         {clashing && (
           <span className="text-error flex" title={t('settings.shortcutConflict')}>

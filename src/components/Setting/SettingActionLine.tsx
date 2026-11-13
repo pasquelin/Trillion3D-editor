@@ -1,5 +1,4 @@
 import { HINT_LEFT } from '@/helpers/tooltip'
-import { WINDOW_HELP } from '@/components/windowStyles'
 import { SettingLine } from './SettingLine'
 import { WindowButton, type WindowButtonVariant } from '@/components/WindowButton'
 
@@ -40,7 +39,7 @@ export function SettingActionLine({
 }: SettingActionLineProps) {
   const variant: WindowButtonVariant = confirm ? 'danger' : tone === 'quiet' ? 'quiet' : 'primary'
   return (
-    <SettingLine title={title} help={<p className={WINDOW_HELP}>{help}</p>}>
+    <SettingLine title={title} help={help}>
       <WindowButton
         // The help under the pointer too: a narrow window pushes the sentence beside the row out
         // of sight well before it takes the button with it.
