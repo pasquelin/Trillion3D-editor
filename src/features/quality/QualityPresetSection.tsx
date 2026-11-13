@@ -39,7 +39,6 @@ function measuredText(
 
 /** What the engine reads once a group differs from the preset; never one to choose. */
 const CUSTOM = 'custom'
-const READ_ONLY = [CUSTOM]
 
 type Props = {
   section: QualitySection
@@ -81,12 +80,12 @@ export function QualityPresetSection({ section, scope, onScope, levelOpen }: Pro
         hint={t('quality.presetHint')}
         value={preset}
         values={custom ? [...schema.quality.presets, CUSTOM] : schema.quality.presets}
-        waiting={READ_ONLY}
+        waiting={[CUSTOM]}
         prefix="quality.preset_"
         scId="quality.presetValue"
         onChange={next => section.set(presetChange(schema.quality.groups, next))}
       />
-      {/* No scene, no second place to write into: the row waits, a list has no tooltip per entry. */}
+      {/* No scene, no second place to write into: the row waits. */}
       <ExplainedChoice<Scope>
         label={t('quality.scope')}
         hint={t('quality.scopeHint')}

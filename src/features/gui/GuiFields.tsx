@@ -101,7 +101,7 @@ export function SizeRow({
 /** The mode and the unit in one list: a fixed length is picked by its unit. */
 type SizingChoice = Exclude<UiSizing['mode'], 'fixed'> | UiLengthUnit
 
-const SIZINGS: readonly SizingChoice[] = ['auto', 'stretch', ...UiLengthUnit.options]
+export const SIZINGS: readonly SizingChoice[] = ['auto', 'stretch', ...UiLengthUnit.options]
 
 const choiceOf = (sizing: UiSizing): SizingChoice =>
   sizing.mode === 'fixed' ? sizing.length.unit : sizing.mode

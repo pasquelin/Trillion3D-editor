@@ -186,42 +186,40 @@ export function SequenceSettingsKey({
   return (
     <PropertySection title={t('sequencer.key')} scId="sequencer.key">
       {!holds && (
-        <ExplainedChoice<Interpolation>
-          label={t('sequencer.interpolation')}
-          hint={t('sequencer.interpolationHint')}
-          blocked={waiting('interpolation')}
-          scId="sequencer.interpolation"
-          value={shown.interpolation}
-          values={INTERPOLATIONS}
-          prefix="sequencer.interpolations."
-          onChange={interpolation => edit({ interpolation })}
-        />
-      )}
-      {!holds && (
-        <ExplainedChoice<TangentMode>
-          label={t('sequencer.tangents')}
-          hint={t('sequencer.tangentsHint')}
-          blocked={waiting('tangents')}
-          scId="sequencer.tangents"
-          value={shown.tangentMode}
-          values={TANGENT_MODES}
-          prefix="sequencer.tangentModes."
-          onChange={tangentMode => edit({ tangentMode })}
-        />
-      )}
-      {!holds && (
-        <ExplainedChoice<WeightMode>
-          label={t('sequencer.weightMode')}
-          hint={t('sequencer.weightModeHint')}
-          // Greyed only when none of the keys picked uses weights: the engine ignores those of a
-          // key whose slopes it works out itself, and of a linear one.
-          blocked={waiting('weights')}
-          scId="sequencer.weightMode"
-          value={weighted}
-          values={WEIGHT_MODES}
-          prefix="sequencer.weightModes."
-          onChange={weightMode => edit({ weightMode })}
-        />
+        <>
+          <ExplainedChoice<Interpolation>
+            label={t('sequencer.interpolation')}
+            hint={t('sequencer.interpolationHint')}
+            blocked={waiting('interpolation')}
+            scId="sequencer.interpolation"
+            value={shown.interpolation}
+            values={INTERPOLATIONS}
+            prefix="sequencer.interpolations."
+            onChange={interpolation => edit({ interpolation })}
+          />
+          <ExplainedChoice<TangentMode>
+            label={t('sequencer.tangents')}
+            hint={t('sequencer.tangentsHint')}
+            blocked={waiting('tangents')}
+            scId="sequencer.tangents"
+            value={shown.tangentMode}
+            values={TANGENT_MODES}
+            prefix="sequencer.tangentModes."
+            onChange={tangentMode => edit({ tangentMode })}
+          />
+          <ExplainedChoice<WeightMode>
+            label={t('sequencer.weightMode')}
+            hint={t('sequencer.weightModeHint')}
+            // Greyed only when none of the keys picked uses weights: the engine ignores those of a
+            // key whose slopes it works out itself, and of a linear one.
+            blocked={waiting('weights')}
+            scId="sequencer.weightMode"
+            value={weighted}
+            values={WEIGHT_MODES}
+            prefix="sequencer.weightModes."
+            onChange={weightMode => edit({ weightMode })}
+          />
+        </>
       )}
       {names.map((name, channel) => {
         const key = atKey[channel]
