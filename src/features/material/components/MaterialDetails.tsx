@@ -5,7 +5,6 @@ import { DescriptorSection } from '@/components/DescriptorSection'
 import { EmptyState } from '@/components/EmptyState'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
-import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
@@ -227,15 +226,13 @@ function PropertiesSection({
         />
       )}
       {drawn === 'surface' && graph && (
-        <SelectField
+        <ChoiceRow
           label={t('material.shadingModel')}
-          hint={HINT_LEFT(t('material.shadingModelHint'))}
+          hint={t('material.shadingModelHint')}
           scId="material.shadingModel"
           value={shown.shadingModel ?? 'defaultLit'}
-          options={GRAPH_SHADING_MODELS.map(model => ({
-            value: model,
-            label: t(`material.shadingModels.${model}`),
-          }))}
+          options={GRAPH_SHADING_MODELS}
+          prefix="material.shadingModels."
           onChange={shadingModel => set({ shadingModel })}
           resettable
           onReset={reset('shadingModel')}
@@ -243,15 +240,13 @@ function PropertiesSection({
       )}
       {drawn === 'postProcess' && (
         <>
-          <SelectField
+          <ChoiceRow
             label={t('material.blendableLocation')}
-            hint={HINT_LEFT(t('material.blendableLocationHint'))}
+            hint={t('material.blendableLocationHint')}
             scId="material.blendableLocation"
             value={shown.blendableLocation ?? 'sceneColorAfterTonemapping'}
-            options={BLENDABLE_LOCATIONS.map(location => ({
-              value: location,
-              label: t(`material.blendableLocations.${location}`),
-            }))}
+            options={BLENDABLE_LOCATIONS}
+            prefix="material.blendableLocations."
             onChange={blendableLocation => set({ blendableLocation })}
             resettable
             onReset={reset('blendableLocation')}
@@ -281,15 +276,13 @@ function PropertiesSection({
       {drawn === 'surface' && (
         <>
           {blends && (
-            <SelectField
+            <ChoiceRow
               label={t('material.blendMode')}
-              hint={HINT_LEFT(t('material.blendModeHint'))}
+              hint={t('material.blendModeHint')}
               scId="material.blendMode"
               value={shown.blendMode ?? 'opaque'}
-              options={BLEND_MODES.map(mode => ({
-                value: mode,
-                label: t(`material.blendModes.${mode}`),
-              }))}
+              options={BLEND_MODES}
+              prefix="material.blendModes."
               onChange={blendMode => set({ blendMode })}
               resettable
               onReset={reset('blendMode')}

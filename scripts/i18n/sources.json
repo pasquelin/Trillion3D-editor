@@ -1,5 +1,9 @@
 {
- "pending": {},
+ "pending": {
+  "all": [
+   "details.collision.shapes.heightField"
+  ]
+ },
  "stale": {},
  "sources": {
   "actions": {
@@ -1948,7 +1952,8 @@
      "cylinder": "63b256",
      "hull": "a0c05a",
      "triangles": "250363",
-     "compound": "a555cd"
+     "compound": "a555cd",
+     "heightField": "ca91c7"
     },
     "halfExtents": "533616",
     "radius": "de5b54",

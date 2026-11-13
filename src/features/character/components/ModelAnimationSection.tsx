@@ -5,8 +5,8 @@ import { MODELS, type AssetType } from '@shared/domain/asset'
 import { AssetField } from '@/components/AssetField/AssetField'
 import type { AssetChoice } from '@/components/AssetField/assetChoice'
 import { NumberField } from '@/components/NumberField'
+import { ChoiceRow } from '@/components/rows'
 import { PropertySection } from '@/components/PropertySection'
-import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { ToggleField } from '@/components/ToggleField'
 import { act } from '@/core/actions/registry'
@@ -17,8 +17,8 @@ import { sameFieldValue, useDetailsTargets, useKindPeers } from '@/features/deta
 import { rowState, tipOf } from '@/components/fieldDisabled'
 import { clipRowWaitsOn, modelWaitsOn, type CharacterWait } from '../characterNeeds'
 import { clipChoiceOf, useMotionChoices } from '@/hooks/useSectionClips'
-import { PLAY_RATE, type ActorOf, type ModelAnimation } from '@/model/level'
-import { animationModeOf, type AnimationMode } from '@/runtime/animation/modelAnimator'
+import { ModelAnimation, PLAY_RATE, type ActorOf } from '@/model/level'
+import { animationModeOf } from '@/runtime/animation/modelAnimator'
 import { motionNameOf } from '@/runtime/animation/motionPath'
 
 /** What « no clip » and « no graph » are stored as. */
@@ -57,15 +57,14 @@ export function ModelAnimationSection({ actor }: { actor: ActorOf<'model'> }) {
       description={t('character.actor.description')}
       scId="animation"
     >
-      <SelectField<AnimationMode>
+      <ChoiceRow
         label={t('character.actor.mode')}
-        {...rowState(t('character.actor.modeHint'), unloaded && needSentence(t, unloaded, null))}
+        hint={t('character.actor.modeHint')}
+        blocked={unloaded && needSentence(t, unloaded, null)}
         value={differ(animationModeOf) ? null : mode}
         unnamedLabel={t('details.multipleValues')}
-        options={[
-          { value: 'asset', label: t('character.actor.modes.asset') },
-          { value: 'graph', label: t('character.actor.modes.graph') },
-        ]}
+        options={ModelAnimation.shape.mode.options}
+        prefix="character.actor.modes."
         onChange={next => set({ mode: next })}
         scId="animation.mode"
       />
