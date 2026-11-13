@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import type { UiEdges, UiSize, UiSizing } from '@shared/domain/ui'
-import { ExplainedChoice } from '@/components/ExplainedChoice'
 import { NumberField } from '@/components/NumberField'
 import { PropertyLine } from '@/components/PropertyLine'
 import { EDIT_GESTURE } from '@/core/gesture'
+import { ChoiceRow } from '@/features/details/fields'
 import { rowState, tipOf } from '@/components/fieldDisabled'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { SIZINGS, type SizingChoice } from './guiTools'
@@ -131,11 +131,12 @@ export function SizingRow({
   const percent = value.mode === 'fixed' && value.length.unit === 'percent'
   return (
     <>
-      <ExplainedChoice<SizingChoice>
+      <ChoiceRow<SizingChoice>
+        explained
         label={label}
         hint={hint}
         value={choice}
-        values={SIZINGS}
+        options={SIZINGS}
         prefix="gui.sizings."
         scId={scId}
         onChange={choose}

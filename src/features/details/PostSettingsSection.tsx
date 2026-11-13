@@ -81,7 +81,7 @@ export function PostSettingsSection() {
           label={t('details.post.toneMapping')}
           value={current.toneMapping ?? DEFAULT_CURVE}
           options={TONE_MAPPINGS}
-          prefix="details.post.toneMappings"
+          prefix="details.post.toneMappings."
           hint={t('details.post.toneMappingHint')}
           scId="world.post.toneMapping"
           onChange={toneMapping => write({ toneMapping })}

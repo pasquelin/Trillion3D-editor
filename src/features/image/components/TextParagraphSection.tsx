@@ -27,7 +27,7 @@ export function TextParagraphSection({ path, layer }: { path: string; layer: Tex
         hint={t('text.alignHint')}
         value={layer.align}
         options={TEXT_ALIGNS}
-        prefix="text.aligns"
+        prefix="text.aligns."
         scId="text.align"
         onChange={align => set({ align })}
       />
@@ -36,7 +36,7 @@ export function TextParagraphSection({ path, layer }: { path: string; layer: Tex
         hint={t('text.flowHint', PARAGRAPH_BOX)}
         value={box === null ? 'point' : 'box'}
         options={FLOWS}
-        prefix="text.flows"
+        prefix="text.flows."
         scId="text.flow"
         onChange={flow => set(flow === 'point' ? { point: true } : PARAGRAPH_BOX)}
       />
