@@ -10,6 +10,7 @@ import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { rowState } from '@/components/fieldDisabled'
 import { needSentence } from '@/features/details/fieldNeeds'
+import { ChoiceRow } from '@/features/details/fields'
 import { PictureField } from '@/features/details/PictureField'
 import {
   FUNCTION_CALL,
@@ -58,6 +59,9 @@ const WHOLE = new Set([
 
 const CHANNELS = ['r', 'g', 'b', 'a']
 
+/** How a texture node reads its image, sRGB (the default) first. */
+const COLOR_SPACES: readonly NonNullable<GraphNodeDoc['colorSpace']>[] = ['srgb', 'linear']
+
 /** A function's own pins are named, but no parameter: they have no group. */
 const FUNCTION_PINS = new Set([FUNCTION_INPUT, FUNCTION_OUTPUT])
 
@@ -96,7 +100,7 @@ export function MaterialNodeDetails({ path, node, table, fault }: MaterialNodeDe
     const waits = nodePropWaitsOn(node, prop)
     return rowState(t(hintKey(prop)), waits && needSentence(t, waits, null))
   }
-  // The tooltip alone, for the rows drawn ungreyed: width, colour, channels, colour space, group.
+  // The tooltip alone, for the rows drawn ungreyed: width, colour, channels, group.
   const hint = (prop: string) => state(prop).hint
 
   const field = (prop: string, value: NodeProp) => {
@@ -267,15 +271,13 @@ export function MaterialNodeDetails({ path, node, table, fault }: MaterialNodeDe
             scId={scId('texture')}
             onChange={texture => act('material.setNode', { path, id: node.id, texture }, 'ui')}
           />
-          <SelectField
+          <ChoiceRow
             label={t('material.props.colorSpace')}
-            hint={hint('colorSpace')}
+            hint={t('material.propHints.colorSpace')}
             scId={scId('colorSpace')}
             value={node.colorSpace ?? 'srgb'}
-            options={['srgb', 'linear'].map(space => ({
-              value: space,
-              label: t(`material.colorSpaces.${space}`),
-            }))}
+            options={COLOR_SPACES}
+            prefix="material.colorSpaces."
             onChange={colorSpace =>
               act('material.setNode', { path, id: node.id, colorSpace }, 'ui')
             }
