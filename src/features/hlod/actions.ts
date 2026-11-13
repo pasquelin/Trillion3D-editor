@@ -153,7 +153,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     description: `Creates an HLOD layer from a starting point in <name>${HLOD_LAYER_EXTENSION} of the hlod role's folder (${HLOD_FOLDER} by default, found by its role marker, laid down if missing) or of folder, opens it and returns its path and layer. Starting points, named by what the stand-ins are, whatever they stand for: light (instanced: the objects themselves, lighter), merged (merge: one mesh and one material per cell), simplified (simplify: merged then fewer triangles), silhouette (approximate: a new hull with captured textures, the lightest, for the farthest). hlodLayer.createChain makes the engine's whole default chain at once. ${FORMAT_HINT}`,
     input: z.object({
       template: HlodLayerTemplate.default('merged'),
-      ...createFields('Buildings', HLOD_FOLDER),
+      ...createFields('Buildings', 'hlod'),
     }),
     risk: 'files',
     unavailable: noProject,

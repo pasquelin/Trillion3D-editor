@@ -31,7 +31,7 @@ import { modesOf } from '@/features/viewport/documentModes'
 import { keepToModelMode } from '@/features/viewport/frontDocument'
 import { PANEL_IDS, panelsByTab, revealPanel } from '@/features/shell/panels'
 import {
-  DOCUMENT_KINDS,
+  DocumentKind,
   documentIdParts,
   documentOf,
   openDocumentIds,
@@ -268,10 +268,9 @@ export const EDITOR_ACTIONS: ActionDef[] = [
       'Closes an open tab of the centre, as its cross does: "level" (or the open scene’s path) for the level’s viewport, which closes the scene, else the project path of the file the tab holds. The file stays in the project. kind picks one view of a file open in two tabs (a control map as a form and, kind code, as text), its edits apart from the other’s; without it every tab holding the file closes. Two views of one file both holding unsaved work, among the tabs to close (others: true included), are refused: close one view at a time, passing kind. others: true closes every other tab instead — { path: "level", others: true } leaves only the level. A tab holding unsaved work is never closed silently: pass saveFirst (saved as ⌘S saves, then closed; a picture that is not a PNG goes to a PNG beside it, and closed reports the PNG) or discardUnsaved (the edits are dropped), else the call is refused with the list and nothing closes; a save that does not write, or new work landing during it, stops the run, refused with why, what closed before and what stays open. It waits its turn behind any question about unsaved work on screen — one at a time — while a refusal needing no wait answers at once. A tab no longer open by its turn (closed or moved meanwhile) is left alone, said in notes, saved if a save of this call had written it. Returns closed and open ({ kind, path, title }).',
     input: LeavingAnswer.extend({
       path: TabPath,
-      kind: z
-        .enum(DOCUMENT_KINDS)
-        .optional()
-        .describe('The view to close when the file is open in two tabs; else every tab holding it'),
+      kind: DocumentKind.optional().describe(
+        'The view to close when the file is open in two tabs; else every tab holding it',
+      ),
       others: z
         .boolean()
         .default(false)

@@ -97,7 +97,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     description: `Creates a data table from a template in <name>${DATA_TABLE_EXTENSION} of the data role's folder (${DATA_FOLDER} by default, found by its role marker, laid down if missing) or of folder, opens it and returns its path and table. Templates: empty (no column, no row), items (Description, Price, Stackable, Tint, Icon; three rows), enemies (Health, Speed, Damage, Boss, Tint, Model; three rows). ${FORMAT_HINT}`,
     input: z.object({
       template: DataTableTemplate.default('empty'),
-      ...createFields('Items', DATA_FOLDER),
+      ...createFields('Items', 'data'),
     }),
     risk: 'files',
     unavailable: noProject,

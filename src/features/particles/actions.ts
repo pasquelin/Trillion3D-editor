@@ -104,7 +104,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     description: `Creates a particle system from a template in <name>${PARTICLE_SYSTEM_EXTENSION} of the effects role’s folder (${EFFECTS_FOLDER} by default, found by its role marker, laid down if missing) or of folder, opens it in the particle system editor and returns its path and system. Templates: fire (flames and embers, user parameter Rate), smoke, sparks (a burst every 1.2 s), rain (over 8 × 8 m: place the actor about 5 m up), dust (motes in a 4 × 2 × 4 m box), magic (a pulsing glow, user parameter Color), empty (one plain emitter). Place it with level.addActor { kind: "particleEffect", patch: { system: <path> } }. ${FORMAT_HINT}`,
     input: z.object({
       template: ParticleTemplate.default('fire'),
-      ...createFields('Campfire', EFFECTS_FOLDER),
+      ...createFields('Campfire', 'effects'),
     }),
     risk: 'files',
     unavailable: noProject,

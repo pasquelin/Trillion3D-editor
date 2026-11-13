@@ -14,7 +14,8 @@ import {
   useSettingStaged,
   type DraftTarget,
 } from '@/stores/settingsDraft'
-import { GateableLine, helpIdOf } from '../Setting/GateableLine'
+import { helpIdOf } from '@/components/Setting/SettingLine'
+import { GateableLine } from '../Setting/GateableLine'
 import type { Scope } from '../sections'
 
 /** What the engine starts on, and what a group follows until it is given its own level. */

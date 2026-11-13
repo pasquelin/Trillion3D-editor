@@ -20,6 +20,9 @@ export type SettingLineProps = {
   disabled?: boolean
 }
 
+/** The id of a line's help sentence, which its control's `aria-describedby` names. */
+export const helpIdOf = (id: string): string => `${id}-help`
+
 /**
  * One line of the settings windows: a title on the left, a control on the right, help beneath.
  *

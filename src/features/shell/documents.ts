@@ -6,7 +6,7 @@ import type {
 } from 'dockview-react'
 import { z } from 'zod'
 import { create } from 'zustand'
-import { fileViewOf } from '@shared/domain/fileView'
+import { FileViewId, fileViewOf } from '@shared/domain/fileView'
 import { splitName } from '@/features/content/fileOps'
 import { documentFace } from '@/features/content/kindStyle'
 import { modelImageTitle } from '@/model/modelImage'
@@ -43,14 +43,13 @@ import { basename, projectPathOf, normalizePath } from '@/vfs/types'
  * - `pawn`: a pawn (`.pawn.json`), its actors edited in the scene editor as a model's are
  *   (`features/pawn/pawnScene.ts`), id `pawn:<path>`.
  */
-const DocumentKind = z.enum([
+export const DocumentKind = z.enum([
   'level',
   'code',
   'image',
   'gui',
-  // ADS's two file views (`FileViewId`).
-  'inputMap',
-  'animationGraph',
+  // ADS's two file views.
+  ...FileViewId.options,
   'levelSequence',
   'material',
   'particleSystem',

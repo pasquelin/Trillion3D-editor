@@ -15,8 +15,16 @@ import { projectFs } from '@/stores/project'
 export const BrushKind = z.enum(['circle', 'alpha', 'pattern', 'component'])
 export type BrushKind = z.infer<typeof BrushKind>
 
-/** An image's channel as brush weights, 0 to 1, row 0 at the smallest Z. */
-type BrushImage = { width: number; height: number; values: Float32Array }
+/**
+ * An image's channel as brush weights, 0 to 1, row 0 at the smallest Z, with its texel reader:
+ * made once with the image, as a dab reads it at each of its samples.
+ */
+type BrushImage = {
+  width: number
+  height: number
+  values: Float32Array
+  read: (column: number, row: number) => number
+}
 
 /** What a dab weighs its samples by, besides the circle's falloff. */
 export type BrushMask =
@@ -38,7 +46,8 @@ const images = onceByKey(async (key): Promise<BrushImage> => {
   const values = new Float32Array(picture.width * picture.height)
   for (let at = 0; at < values.length; at++)
     values[at] = (picture.pixels[at * 4 + offset] ?? 0) / 255
-  return { width: picture.width, height: picture.height, values }
+  const { width, height } = picture
+  return { width, height, values, read: (column, row) => values[row * width + column] ?? 0 }
 })
 
 /** A PNG of the project read as brush weights (one channel), decoded once. */
@@ -50,10 +59,8 @@ export function brushImage(path: string, channel: GroundMaterialChannel): Promis
  * Bilinear, clamped: how the alpha brush reads between texels. Both callers keep (x, y) on the
  * image, so the fractions are already within [0, 1) and need no clamp of their own.
  */
-function imageAt(image: BrushImage, x: number, y: number): number {
-  const read = (column: number, row: number) => image.values[row * image.width + column] ?? 0
-  return bilinearAt(read, image.width, image.height, x, y)
-}
+const imageAt = (image: BrushImage, x: number, y: number): number =>
+  bilinearAt(image.read, image.width, image.height, x, y)
 
 /**
  * The alpha brush at a sample `dx`, `dz` metres from the dab, turned by `angle` radians: the

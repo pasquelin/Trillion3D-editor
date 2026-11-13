@@ -297,14 +297,11 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
 
 /**
  * What a family's `create` takes beside its starting point: the file's name (`example` shows one),
- * its folder (`folder` by default; given a role, that role's folder, named by its starting path)
- * and whether its tab opens.
+ * its folder (`role`'s by default, named by its starting path, as the role may have moved) and
+ * whether its tab opens.
  */
-export function createFields(example: string, folder: string | { role: FolderRole }) {
-  const fallback =
-    typeof folder === 'string'
-      ? `"${folder}"`
-      : `the ${folder.role} role's, "${DEFAULT_ROLE_PATHS[folder.role]}"`
+export function createFields(example: string, role: FolderRole) {
+  const fallback = `the ${role} role's, "${DEFAULT_ROLE_PATHS[role]}"`
   return {
     name: z
       .string()

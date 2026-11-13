@@ -2,7 +2,7 @@ import { mdiAlertCircleOutline } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import { bindingOf, type BindingOverrides, type CommandDescriptor } from '@shared/domain/command'
 import type { Signature } from '@shared/domain/shortcut'
-import { SettingLine } from '@/components/Setting/SettingLine'
+import { helpIdOf, SettingLine } from '@/components/Setting/SettingLine'
 import { SettingRestoreButton } from '@/components/Setting/SettingRestoreButton'
 import { UiIcon } from '@/components/UiIcon'
 import { WindowButton } from '@/components/WindowButton'
@@ -10,7 +10,6 @@ import { cn } from '@/helpers/cn'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { useChordCapture } from '@/hooks/useChordCapture'
 import { useShortcutLabel } from '@/hooks/useShortcutLabel'
-import { helpIdOf } from '../Setting/GateableLine'
 
 export function ShortcutsSettingsCommandRow({
   descriptor,

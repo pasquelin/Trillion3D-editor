@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { CLOUD_ASSET_TYPES } from '@shared/domain/cloudAsset'
+import { CloudAssetType } from '@shared/domain/cloudAsset'
 import { defined } from '@shared/guards'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { LIBRARY_SOURCES, libraryTypes, TYPE_FACET } from '@/features/cloud/facets'
@@ -70,7 +70,7 @@ const ContentViewInput = z.object({
       'Shows a library of the account instead of the project: "mine" is what it already generated or uploaded (cloud.browseAccountLibrary reads it, cloud.pull brings assets in). null goes back to the project; giving folder or collection leaves it too. While it is shown, view, search and thumbnailSize are the library\'s own, search asks the cloud, and sort, filters and trash do not reach it.',
     ),
   types: z
-    .array(z.enum(CLOUD_ASSET_TYPES))
+    .array(CloudAssetType)
     .max(1)
     .optional()
     .describe(

@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { SettingValue } from '@shared/domain/settingsPath'
 import { useDraftValue, useSettingsDraft, useSettingStaged } from '@/stores/settingsDraft'
 import type { SettingDescriptor } from '../settingDescriptor'
-import { GateableLine, helpIdOf } from './GateableLine'
+import { helpIdOf } from '@/components/Setting/SettingLine'
+import { GateableLine } from './GateableLine'
 import { SettingRowControl } from './SettingRowControl'
 
 function asSettingValue(value: unknown): SettingValue | undefined {

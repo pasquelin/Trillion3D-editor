@@ -1,8 +1,10 @@
+import { z } from 'zod'
 import { ANIMATION_GRAPH_EXTENSION } from './animationGraph'
 import { INPUT_MAP_EXTENSION } from './inputMap'
 import { nameOf } from './folder'
 
-export type FileViewId = 'inputMap' | 'animationGraph'
+export const FileViewId = z.enum(['inputMap', 'animationGraph'])
+export type FileViewId = z.infer<typeof FileViewId>
 
 export type FileView = {
   id: FileViewId
