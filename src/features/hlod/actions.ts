@@ -1,9 +1,10 @@
+import { folderField } from '@/project/roleFolders'
 import { z } from 'zod'
 import { defineAction, editContext, runPart, type ActionDef } from '@/core/actions/registry'
 import { checkBuilder, checkLayerSettings } from '@/features/compile/hlodInput'
 import { partitionOf, sceneLayerOf } from '@/features/level/partitionRule'
 import { heldDocuments } from '@/features/document/documentKinds'
-import { createFields, folderField } from '@/features/document/fileDocumentFamily'
+import { createFields } from '@/features/document/fileDocumentFamily'
 import { keyedQueue } from '@/helpers/keyedQueue'
 import {
   HLOD_LAYER_EXTENSION,

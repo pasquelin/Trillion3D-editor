@@ -28,10 +28,10 @@ import {
   UI_TEXT_ALIGNS,
   UI_SCHEMA_URL,
   UI_VERSION,
+  UiMode,
   holdsChildren,
   isUiElementType,
   type UiElementType,
-  isUiMode,
   type UiAnchor,
   type UiBinding,
   type UiBindingSource,
@@ -88,7 +88,7 @@ export function uiFromPayload(payload: unknown, newId: () => string): UiState {
   return {
     document: {
       version: UI_VERSION,
-      mode: isUiMode(payload.mode) ? payload.mode : 'screen',
+      mode: oneOf(UiMode.options, payload.mode, 'screen'),
       design: resolution(payload.design),
       root,
       bindings: bindings(payload.bindings),

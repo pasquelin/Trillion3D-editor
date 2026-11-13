@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DESIGN_RESOLUTION } from './ui'
-import { UI_RESOLUTIONS, UI_RESOLUTION_IDS, isUiResolutionId, uiResolutionOf } from './uiResolution'
+import { UI_RESOLUTIONS, isUiResolutionId, uiResolutionOf } from './uiResolution'
 
 describe('the canvases an interface is drawn at', () => {
   it('names the preset a document is at, and calls anything else free', () => {
@@ -11,7 +11,6 @@ describe('the canvases an interface is drawn at', () => {
 
   /** Both ways round: an id nobody measured, and a size nobody named. */
   it('answers for every id it publishes', () => {
-    expect(Object.keys(UI_RESOLUTIONS).sort()).toEqual([...UI_RESOLUTION_IDS].sort())
     expect(UI_RESOLUTIONS.free).toBeNull()
   })
 

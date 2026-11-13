@@ -127,19 +127,10 @@ describe('the studio’s brushes on the field', () => {
   ) => {
     let sculpt = armed.sculpt
     for (const [x, z] of PATH)
-      sculpt = applyReliefSculpt(
-        samples,
-        EXTENT,
-        sculpt,
-        operation(x, z),
-        GRAIN,
-        undefined,
-        others,
-        {
-          alpha: armed.alpha,
-          mask: armed.mask,
-        },
-      )
+      sculpt = applyReliefSculpt(samples, EXTENT, sculpt, operation(x, z), GRAIN, others, {
+        alpha: armed.alpha,
+        mask: armed.mask,
+      })
     return sculpt
   }
 

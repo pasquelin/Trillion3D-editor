@@ -16,12 +16,6 @@ export type PaneRect = { x: number; y: number; width: number; height: number }
 export const PaneLayout = z.enum(['single', 'quad'])
 export type PaneLayout = z.infer<typeof PaneLayout>
 
-const LAYOUT_SET: ReadonlySet<string> = new Set(PaneLayout.options)
-
-export function isPaneLayout(value: string): value is PaneLayout {
-  return LAYOUT_SET.has(value)
-}
-
 /** How many views a layout draws. The one number both the engine and its callers size arrays by. */
 export function paneCount(layout: PaneLayout): number {
   return layout === 'quad' ? 4 : 1

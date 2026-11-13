@@ -6,11 +6,11 @@ import {
   UI_CURSORS,
   UI_FITS,
   UI_JUSTIFIES,
-  UI_MODES,
   UI_SCROLL_AXES,
   UI_TEXT_ALIGNS,
   UI_SCHEMA_URL,
   UI_VERSION,
+  UiMode,
   type UiDocument,
   type UiElement,
   type UiElementType,
@@ -260,7 +260,7 @@ const binding = z.object({
  */
 export const uiDocumentSchema = z.object({
   version: z.number().int().min(1).max(UI_VERSION),
-  mode: z.enum(UI_MODES),
+  mode: UiMode,
   design: size,
   root: VARIANTS.screen,
   bindings: z.array(binding),

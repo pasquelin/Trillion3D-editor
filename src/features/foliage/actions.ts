@@ -1,5 +1,6 @@
+import { folderField } from '@/project/roleFolders'
 import { z } from 'zod'
-import { folderField } from '@/features/document/fileDocumentFamily'
+
 import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { defined } from '@shared/guards'
 import { TO_DEGREES } from '@shared/vec3'
@@ -317,7 +318,7 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
     input: z.object({
       id: z.string(),
       name: z.string().min(1).optional(),
-      folder: z.string().optional(),
+      folder: folderField('models'),
     }),
     risk: 'files',
     unavailable: noLevel,
