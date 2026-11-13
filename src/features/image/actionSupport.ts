@@ -97,6 +97,14 @@ export const POINT = z.object({ x: COORDINATE, y: COORDINATE })
 /** A length in picture pixels: at least one, at most the largest picture. */
 export const SIDE = z.number().min(1).max(MAX_PICTURE_SIDE)
 
+/** A rectangle in picture pixels whose four numbers may each be left out. */
+export const OPTIONAL_RECT = {
+  x: COORDINATE.optional(),
+  y: COORDINATE.optional(),
+  width: SIDE.optional(),
+  height: SIDE.optional(),
+}
+
 export const LAYER_ID = z
   .string()
   .optional()
