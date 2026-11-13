@@ -9,6 +9,30 @@ export function lerp(from: number, to: number, by: number): number {
 }
 
 /**
+ * A `width` × `height` grid read bilinearly at (x, y), in cells, through `read(column, row)`. Only
+ * the four cells are clamped to the grid: past its last column and row the edge holds.
+ */
+export function bilinearAt(
+  read: (column: number, row: number) => number,
+  width: number,
+  height: number,
+  x: number,
+  y: number,
+): number {
+  const lastX = width - 1
+  const lastY = height - 1
+  const x0 = clamp(Math.floor(x), 0, lastX)
+  const y0 = clamp(Math.floor(y), 0, lastY)
+  const x1 = Math.min(x0 + 1, lastX)
+  const y1 = Math.min(y0 + 1, lastY)
+  return lerp(
+    lerp(read(x0, y0), read(x1, y0), x - x0),
+    lerp(read(x0, y1), read(x1, y1), x - x0),
+    y - y0,
+  )
+}
+
+/**
  * `clamp` where the floor wins: bounds that cross answer `low`, never a `high` below it. A span
  * narrower than its content produces exactly that — a surface wider than its window, a fade longer
  * than its clip — and `clamp` would answer the negative bound, putting the thing out of reach.

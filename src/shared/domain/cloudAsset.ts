@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import type { AssetKind } from '@/model/project'
 import type { ModelFamily } from './model'
 import type { ApiFailure } from './failure'
@@ -12,18 +13,13 @@ import type { ApiFailure } from './failure'
  * ADS's `CloudAssetType`, on its own here: the editor's `AssetType` is a project file's kind, and
  * these are the five the API can be asked for. Measured by ADS: the API has no animation class.
  */
-export type CloudAssetType = 'image' | 'video' | 'audio' | 'mesh' | 'skybox'
+const CloudAssetType = z.enum(['image', 'video', 'audio', 'mesh', 'skybox'])
+export type CloudAssetType = z.infer<typeof CloudAssetType>
 
-export const CLOUD_ASSET_TYPES: readonly CloudAssetType[] = [
-  'image',
-  'video',
-  'audio',
-  'mesh',
-  'skybox',
-]
+export const CLOUD_ASSET_TYPES: readonly CloudAssetType[] = CloudAssetType.options
 
 export function isCloudAssetType(value: string): value is CloudAssetType {
-  return CLOUD_ASSET_TYPES.some(type => type === value)
+  return CloudAssetType.safeParse(value).success
 }
 
 /**

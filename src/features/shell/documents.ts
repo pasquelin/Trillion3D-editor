@@ -4,8 +4,9 @@ import type {
   DockviewPanelRenderer,
   IDockviewPanel,
 } from 'dockview-react'
+import { z } from 'zod'
 import { create } from 'zustand'
-import { fileViewOf, type FileViewId } from '@shared/domain/fileView'
+import { fileViewOf } from '@shared/domain/fileView'
 import { splitName } from '@/features/content/fileOps'
 import { documentFace } from '@/features/content/kindStyle'
 import { modelImageTitle } from '@/model/modelImage'
@@ -42,33 +43,12 @@ import { basename, projectPathOf, normalizePath } from '@/vfs/types'
  * - `pawn`: a pawn (`.pawn.json`), its actors edited in the scene editor as a model's are
  *   (`features/pawn/pawnScene.ts`), id `pawn:<path>`.
  */
-export type DocumentKind =
-  | 'level'
-  | 'code'
-  | 'image'
-  | 'gui'
-  | FileViewId
-  | 'levelSequence'
-  | 'material'
-  | 'particleSystem'
-  | 'dataTable'
-  | 'skybox'
-  | 'hlodLayer'
-  | 'physicsAsset'
-  | 'audio'
-  | 'model'
-  | 'pawn'
-
-export type DocumentParams = { path: string }
-
-/** What a tab holds: its kind, and the project path of its file. */
-export type HeldDocument = { kind: DocumentKind; path: string }
-
-export const DOCUMENT_KINDS: readonly DocumentKind[] = [
+const DocumentKind = z.enum([
   'level',
   'code',
   'image',
   'gui',
+  // ADS's two file views (`FileViewId`).
   'inputMap',
   'animationGraph',
   'levelSequence',
@@ -81,10 +61,15 @@ export const DOCUMENT_KINDS: readonly DocumentKind[] = [
   'audio',
   'model',
   'pawn',
-]
+])
+export type DocumentKind = z.infer<typeof DocumentKind>
 
-const isDocumentKind = (value: string): value is DocumentKind =>
-  DOCUMENT_KINDS.some(kind => kind === value)
+export type DocumentParams = { path: string }
+
+/** What a tab holds: its kind, and the project path of its file. */
+export type HeldDocument = { kind: DocumentKind; path: string }
+
+export const DOCUMENT_KINDS: readonly DocumentKind[] = DocumentKind.options
 
 let api: DockviewApi | null = null
 const waiting: (() => void)[] = []
@@ -239,8 +224,9 @@ export function documentIdParts(
   if (!id) return null
   if (id === 'level') return { kind: 'level', path: null }
   const at = id.indexOf(':')
-  const kind = id.slice(0, at)
-  return at > 0 && isDocumentKind(kind) ? { kind, path: id.slice(at + 1) } : null
+  if (at <= 0) return null
+  const kind = DocumentKind.safeParse(id.slice(0, at))
+  return kind.success ? { kind: kind.data, path: id.slice(at + 1) } : null
 }
 
 const pathOfKind = (id: string | null, kind: DocumentKind): string | null => {
