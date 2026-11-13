@@ -23,24 +23,25 @@ export const UI_RESOLUTION_IDS: readonly UiResolutionId[] = UiResolutionId.optio
 
 /** The presets a canvas can be set to: every one with a size of its own, so all but `free`. */
 export const UiResolutionPreset = UiResolutionId.exclude(['free'])
+export type UiResolutionPreset = z.infer<typeof UiResolutionPreset>
 
-/** A `Record`, so a sixth preset does not compile until it has said what it measures. */
-export const UI_RESOLUTIONS: Record<UiResolutionId, UiSize | null> = {
+/** A `Record`, so a fifth preset does not compile until it has said what it measures. */
+export const UI_RESOLUTIONS: Record<UiResolutionPreset, UiSize> = {
   desktopHd: { width: 1920, height: 1080 },
   desktop720: { width: 1280, height: 720 },
   phonePortrait: { width: 390, height: 844 },
   phoneLandscape: { width: 844, height: 390 },
-  free: null,
 }
 
 /** Which preset a document's canvas IS, or `free` for a size none of them names. */
 export function uiResolutionOf(design: UiSize): UiResolutionId {
   return (
-    UI_RESOLUTION_IDS.find(id => {
+    UiResolutionPreset.options.find(id => {
       const size = UI_RESOLUTIONS[id]
-      return size !== null && size.width === design.width && size.height === design.height
+      return size.width === design.width && size.height === design.height
     }) ?? 'free'
   )
 }
 
-export const isUiResolutionId = isMemberOf(UI_RESOLUTION_IDS)
+/** What a canvas can be SET to: `free` is what one already at an unnamed size is, not a size. */
+export const isUiResolutionPreset = isMemberOf(UiResolutionPreset.options)

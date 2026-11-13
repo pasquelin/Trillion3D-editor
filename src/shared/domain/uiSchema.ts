@@ -8,8 +8,10 @@ import {
   UiCursor,
   UiFit,
   UiJustify,
+  UiLengthUnit,
   UiMode,
   UiScrollAxis,
+  UiStackDirection,
   UiTextAlign,
   type UiDocument,
   type UiElement,
@@ -34,7 +36,7 @@ const edges = z
   })
   .meta({ id: 'UiEdges' })
 
-const length = z.object({ unit: z.enum(['px', 'percent']), value: z.number() })
+const length = z.object({ unit: UiLengthUnit, value: z.number() })
 
 const sizing = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('fixed'), length }),
@@ -130,7 +132,7 @@ const VARIANTS = {
     ...shared,
     type: z.literal('stack'),
     stack: z.object({
-      direction: z.enum(['row', 'column']),
+      direction: UiStackDirection,
       gap: z.number(),
       align: UiAlign,
       justify: UiJustify,

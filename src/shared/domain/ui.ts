@@ -88,7 +88,10 @@ export type UiEdges = { top: number; right: number; bottom: number; left: number
  * 🛑 NOT scaled by `design`: nothing divides by that resolution, and a second renderer that
  * believed otherwise would disagree with `layoutOf` on every fixed size.
  */
-type UiLength = { unit: 'px' | 'percent'; value: number }
+export const UiLengthUnit = z.enum(['px', 'percent'])
+export type UiLengthUnit = z.infer<typeof UiLengthUnit>
+
+type UiLength = { unit: UiLengthUnit; value: number }
 
 /**
  * How far an element reaches along one axis.
@@ -184,8 +187,11 @@ export type UiText = {
 
 export type UiImage = { assetId: string; fit: UiFit; tint: string }
 
+export const UiStackDirection = z.enum(['row', 'column'])
+export type UiStackDirection = z.infer<typeof UiStackDirection>
+
 export type UiStack = {
-  direction: 'row' | 'column'
+  direction: UiStackDirection
   gap: number
   align: UiAlign
   justify: UiJustify

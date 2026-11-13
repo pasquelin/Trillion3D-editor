@@ -28,7 +28,9 @@ import {
   UI_TEXT_ALIGNS,
   UI_SCHEMA_URL,
   UI_VERSION,
+  UiLengthUnit,
   UiMode,
+  UiStackDirection,
   holdsChildren,
   isUiElementType,
   type UiElementType,
@@ -300,7 +302,7 @@ function sizing(value: unknown): UiSizing {
   return {
     mode: 'fixed',
     length: {
-      unit: value.length.unit === 'percent' ? 'percent' : 'px',
+      unit: oneOf(UiLengthUnit.options, value.length.unit, 'px'),
       value: readNumber(value.length, 'value', 0),
     },
   }
@@ -366,7 +368,7 @@ function image(value: unknown): UiImage {
 function stack(value: unknown): UiStack {
   if (!isRecord(value)) return DEFAULT_STACK
   return {
-    direction: value.direction === 'row' ? 'row' : 'column',
+    direction: oneOf(UiStackDirection.options, value.direction, DEFAULT_STACK.direction),
     gap: readPositive(value, 'gap', DEFAULT_STACK.gap),
     align: oneOf(UI_ALIGNS, value.align, DEFAULT_STACK.align),
     justify: oneOf(UI_JUSTIFIES, value.justify, DEFAULT_STACK.justify),
