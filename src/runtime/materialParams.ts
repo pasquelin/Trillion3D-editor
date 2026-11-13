@@ -76,8 +76,8 @@ export function shadingReads(model: ShadingModel | undefined) {
 
 export const kindOf = (desc: MaterialDesc): MaterialKind => desc.kind ?? 'standard'
 
-/** The fields only a physical surface carries, as the engine names them. */
-const PHYSICAL_FIELDS = [
+/** The fields only a physical surface carries, as the engine names them: glass, varnish, cloth. */
+export const PHYSICAL_FIELDS = [
   'transmission',
   'ior',
   'thickness',
@@ -88,6 +88,19 @@ const PHYSICAL_FIELDS = [
   'sheenRoughness',
   'specularIntensity',
 ] satisfies (keyof MaterialDesc)[]
+
+/** What the engine draws for a physical field left unset, so a form shows the value it holds. */
+export const PHYSICAL_DEFAULTS: Record<(typeof PHYSICAL_FIELDS)[number], MaterialParameterValue> = {
+  transmission: 0,
+  ior: 1.5,
+  thickness: 0,
+  clearcoat: 0,
+  clearcoatRoughness: 0,
+  sheen: 0,
+  sheenColor: '#000000',
+  sheenRoughness: 0,
+  specularIntensity: 0.5,
+}
 
 export type MaterialParameterValue = string | number | boolean
 export type MaterialRecipe = {

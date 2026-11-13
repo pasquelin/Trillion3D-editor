@@ -10,7 +10,7 @@ import { idsOf } from '@/model/templateFamily'
 import { MATERIAL_EXTENSION } from '@/model/materialAsset'
 import { PAWN_EXTENSION } from '@/model/pawn'
 import { PARTICLE_SYSTEM_EXTENSION } from '@/model/particleSystem'
-import { GUI_EXTENSION, SCENE_EXTENSION, SKYBOX_EXTENSION } from '@/model/project'
+import { GUI_EXTENSION, SCENE_EXTENSION, SKYBOX_EXTENSION, type AssetKind } from '@/model/project'
 import { SEQUENCE_EXTENSION } from '@/model/sequence'
 import { DEFAULT_SCRIPT_TEMPLATE } from '@/templates/scripts'
 
@@ -18,23 +18,9 @@ import { DEFAULT_SCRIPT_TEMPLATE } from '@/templates/scripts'
  * What the editor can make in an open project — ADS's `CREATABLES`, on the editor's kinds. A
  * control map and an animation graph are ADS's two file views, which ADS makes from its starting
  * points (`createInputMapFromPreset`, `seedTemplateFiles`); here they are made where every other
- * document is.
+ * document is. The kinds table's keys, so a kind is named once.
  */
-export type CreatableKind =
-  | 'level'
-  | 'gui'
-  | 'inputMap'
-  | 'animationGraph'
-  | 'levelSequence'
-  | 'foliageType'
-  | 'skybox'
-  | 'texture'
-  | 'material'
-  | 'particleSystem'
-  | 'dataTable'
-  | 'hlodLayer'
-  | 'pawn'
-  | 'script'
+export type CreatableKind = keyof typeof KINDS
 
 /**
  * What the « Nouveau document » window makes: a document of the project, or the project itself —
@@ -76,7 +62,7 @@ type KindFacts = {
  * The kinds table. Its ORDER is ADS's rail: the 3D space's scene and interface, then its control
  * maps and animations (the `input` and `animations` roles serve that space too), then code.
  */
-const KINDS: Record<CreatableKind, KindFacts> = {
+const KINDS = {
   level: {
     extension: SCENE_EXTENSION,
     role: 'scenes',
@@ -179,7 +165,7 @@ const KINDS: Record<CreatableKind, KindFacts> = {
     command: 'script.new',
     create: { action: 'script.create', field: 'template', start: DEFAULT_SCRIPT_TEMPLATE },
   },
-}
+} satisfies Partial<Record<AssetKind, KindFacts>>
 
 /** Derived from the table, never relisted: a kind added there is offered everywhere at once. */
 export const CREATABLES: readonly CreatableKind[] = idsOf(KINDS)
