@@ -231,7 +231,8 @@
         "cylinder": "Zylinder",
         "hull": "Konvexe Hülle",
         "triangles": "Exaktes Mesh",
-        "compound": "Zusammengesetzt"
+        "compound": "Zusammengesetzt",
+        "heightField": "Height Field"
       },
       "halfExtents": "Halbe Abmessungen (m)",
       "radius": "Radius in m",
