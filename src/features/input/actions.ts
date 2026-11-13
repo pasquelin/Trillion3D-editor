@@ -8,7 +8,7 @@ import {
 import { INPUT_PRESET_IDS, inputMapPreset } from '@shared/domain/inputPresets'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { fileFamily } from '@/features/document/fileDocumentFamily'
-import { GAMEPAD_AXES, GAMEPAD_BUTTONS, InputActionKind, InputBinding } from '@/runtime/inputMap'
+import { GAMEPAD_CONTROLS, InputActionKind, InputBinding } from '@/runtime/inputMap'
 import { noProject } from '@/stores/project'
 import { createInputMapFile } from './createInputMap'
 import { INPUT_MAP_FAMILIES, INPUT_MAP_TEMPLATES, InputMapTemplate } from './inputLibrary'
@@ -20,7 +20,7 @@ import { inputMapDocuments } from './inputMapDocuments'
  * action bound, a preset applied, each one an undoable step of that map, saved by `inputMap.save`.
  */
 
-const FORMAT_HINT = `A control map is a ${INPUT_MAP_EXTENSION} (AI Desktop Studio format): { version: 2, id (the context name; it is the file name, which scripts and the built-in controllers resolve actions against), priority (the higher wins when two active contexts declare one action; built-in character 0, vehicle and flight 10), defaultActive (in service from the start, else a script pushes it), actions: [{ id (what a script reads: input.button("jump"), input.axis("steer"), input.axis2("move")), kind: "button" | "axis1" | "axis2", bindings }] }. A binding is { device: "keyboard", code (KeyboardEvent.code: "KeyW", "Space", "ShiftLeft", "ArrowUp"), axis?: "x" | "y" (axis2 only, required there), scale? (-1 or 1: which half it pushes; axis1/axis2) } | { device: "gamepad", control, deadZone? (0 to <1, default 0.15), invert?, scale? } | { device: "mouse", control: "primary" } (button only). Gamepad controls: leftStick, rightStick (axis2 only), ${[...GAMEPAD_AXES, ...GAMEPAD_BUTTONS].join(', ')}. A button takes keys without axis or scale, gamepad buttons and the mouse; axis1 takes keys without axis, single stick axes, triggers and buttons; axis2 takes keys with an axis and the two sticks. The game completes the character, vehicle and flight contexts with the built-in actions they leave out.`
+const FORMAT_HINT = `A control map is a ${INPUT_MAP_EXTENSION} (AI Desktop Studio format): { version: 2, id (the context name; it is the file name, which scripts and the built-in controllers resolve actions against), priority (the higher wins when two active contexts declare one action; built-in character 0, vehicle and flight 10), defaultActive (in service from the start, else a script pushes it), actions: [{ id (what a script reads: input.button("jump"), input.axis("steer"), input.axis2("move")), kind: "button" | "axis1" | "axis2", bindings }] }. A binding is { device: "keyboard", code (KeyboardEvent.code: "KeyW", "Space", "ShiftLeft", "ArrowUp"), axis?: "x" | "y" (axis2 only, required there), scale? (-1 or 1: which half it pushes; axis1/axis2) } | { device: "gamepad", control, deadZone? (0 to <1, default 0.15), invert?, scale? } | { device: "mouse", control: "primary" } (button only). Gamepad controls: ${GAMEPAD_CONTROLS.join(', ')} (leftStick and rightStick axis2 only). A button takes keys without axis or scale, gamepad buttons and the mouse; axis1 takes keys without axis, single stick axes, triggers and buttons; axis2 takes keys with an axis and the two sticks. The game completes the character, vehicle and flight contexts with the built-in actions they leave out.`
 
 const PATH = z
   .string()
