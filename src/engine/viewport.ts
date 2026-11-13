@@ -1286,7 +1286,7 @@ export function createViewport(
       world.invalidate()
       return () => {
         shown = false
-        leaveForGood(object, world, own ? [own] : [])
+        leaveForGood(object, world, [own])
         if (spawned.get(actor.id) === object) spawned.delete(actor.id)
         world.invalidate()
       }
@@ -1508,6 +1508,9 @@ export function createViewport(
       synced = null
       // Its post-process material files let go: their wearers would outlive the world.
       post.undo()
+      // Its level's objects let go, each with what it wears and read for itself: `disposeWorld`
+      // destroys no node, so a mesh's material file wearer would outlive the world.
+      levelSync.clear()
       levelSky.dispose()
       disposeWorld(world)
     },

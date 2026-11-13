@@ -1,3 +1,5 @@
+import type { LoadedModel } from 'trillion3d'
+import { vi } from 'vitest'
 import { loadEngine, type Engine } from '@/engine/loadEngine'
 
 /** The bundle beside the sources, by their own file's address: under jsdom, `new URL` would read
@@ -18,3 +20,12 @@ await loadEngine(BUNDLE)
  *  a default off (`madeAfresh`), never one a level or a material file builds, which is given its
  *  parameters. */
 export const isTrial = (parameters: object | undefined): boolean => parameters === undefined
+
+/** A compiled model as `scene.load` gives one: a group the runtime tells apart as one by
+ *  `isLoadedModel` (`modelIn`), its `destroy` heard. */
+export function compiledModel() {
+  const group = testEngine.object.group()
+  Object.defineProperty(group, 'isLoadedModel', { value: true })
+  // `as`: a group standing for the model, which the runtime tells apart by `isLoadedModel` alone.
+  return { model: group as unknown as LoadedModel, destroyed: vi.spyOn(group, 'destroy') }
+}

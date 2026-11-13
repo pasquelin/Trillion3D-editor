@@ -19,14 +19,12 @@ export function bodyOptionsOf(actor: ActorOf<'mesh'>): PhysicsBodyOptions | null
 
 /**
  * Makes the body. A dynamic body must be a child of the scene itself (the engine refuses one
- * nested, `PHYSICS_NESTED`): it moves there first, keeping where it stands. Returns whether it moved.
+ * nested, `PHYSICS_NESTED`): it moves there first, keeping where it stands.
  */
-export function makeBody(scene: Object3D, object: Object3D, actor: Actor): boolean {
-  if (actor.kind !== 'mesh' || !isMesh(object)) return false
+export function makeBody(scene: Object3D, object: Object3D, actor: Actor): void {
+  if (actor.kind !== 'mesh' || !isMesh(object)) return
   const options = bodyOptionsOf(actor)
-  if (!options) return false
-  const moved = options.type === 'dynamic' && object.parent !== scene
-  if (moved) scene.attach(object)
+  if (!options) return
+  if (options.type === 'dynamic' && object.parent !== scene) scene.attach(object)
   object.physics = options
-  return moved
 }

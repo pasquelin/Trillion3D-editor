@@ -1,10 +1,11 @@
-import type { LoadedModel, Mesh, World } from 'trillion3d'
+import type { LoadedModel, Object3D, World } from 'trillion3d'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor, ActorOf } from '@/model/level'
 import { Project } from '@/model/project'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
-import { testEngine as engine } from '@/testing/engine-fixtures'
+import { compiledModel, testEngine as engine } from '@/testing/engine-fixtures'
+import { ownOf } from './actors'
 import { playedLevel } from './gameSettings'
 import type { SequencePlayerHost } from './sequencePlayer'
 import { startSession, type SessionHost } from './session'
@@ -67,9 +68,31 @@ vi.mock('./joints', () => ({
   makeJoints: () => [run.state.joint],
 }))
 vi.mock('./vehicle', () => ({
-  makeVehicles: () => {
+  makeVehicles: (
+    _engine: unknown,
+    _world: unknown,
+    actors: readonly Actor[],
+    objectOf: (id: string) => Object3D | null,
+  ) => {
     run.made('vehicles')
-    return { remove: () => {}, dispose: run.said('vehicles') }
+    /** Each wheel's car: a car is given back with its wheels, which it destroys (`vehicle.ts`). */
+    const wheels = new Map(
+      actors.flatMap(actor => (actor.name.startsWith('Wheel') ? [[actor.id, actor.parentId]] : [])),
+    )
+    const wreck = (car: string | null) => {
+      for (const [id, of] of wheels)
+        if (car === null || of === car) {
+          wheels.delete(id)
+          objectOf(id)?.destroy()
+        }
+    }
+    return {
+      remove: (id: string) => wreck(id),
+      dispose: () => {
+        run.said('vehicles')()
+        wreck(null)
+      },
+    }
   },
 }))
 vi.mock('./character', () => ({
@@ -135,10 +158,15 @@ const PROJECT = Project.parse({
   template: 'blank',
 })
 
-/** A world as a run reaches it once its parts are faked: its scene is the engine's own. */
+type Hook = Parameters<World['onFrame']>[0]
+// `as`: only the verdict of a frame's metrics is read (`freeAfterFrame`).
+const DRAWN = { metrics: { frameVerdict: 'still' } } as unknown as Parameters<Hook>[0]
+
+/** A world as a run reaches it once its parts are faked: its scene is the engine's own, its frames
+ *  sent by the test, each one drawn. */
 function world() {
   const scene = new engine.Scene()
-  const frames = new Set<() => void>()
+  const frames = new Set<Hook>()
   const removed: unknown[] = []
   const camera = {
     getWorldPosition: vi.fn((out?: object) => out ?? { x: 0, y: 0, z: 0 }),
@@ -152,14 +180,15 @@ function world() {
       remove: (item: unknown) => void removed.push(item),
     },
     quality: { get: () => undefined },
-    onFrame: (hook: () => void) => {
+    onFrame: (hook: Hook) => {
       frames.add(hook)
       return () => void frames.delete(hook)
     },
     invalidate: () => {},
   }
+  const frame = () => [...frames].forEach(hook => hook(DRAWN))
   // `as`: the members a run reaches of a world once its sky, terrain, rig and sounds are faked.
-  return { world: held as unknown as World, scene, frames, removed, camera }
+  return { world: held as unknown as World, scene, frames, frame, removed, camera }
 }
 
 function hostOf(world: World): SessionHost {
@@ -203,12 +232,15 @@ function statue(name = 'Statue'): ActorOf<'model'> {
   return { ...made, source: 'Models/statue.t3d' }
 }
 
-/** A stand-in for a compiled model: a node the runtime tells apart as one. */
-function compiledModel(): LoadedModel {
-  const model = engine.object.group()
-  Object.defineProperty(model, 'isLoadedModel', { value: true })
-  // `as`: `isLoadedModel` is all the runtime reads to tell a compiled model.
-  return model as unknown as LoadedModel
+const box = (name = 'Crate') => createActor('mesh', { name, shape: 'box' })
+
+/** The own material of the last mesh `made` saw built, its dispose heard. */
+function lastMaterial(made: { mock: { results: { value: unknown }[] } }) {
+  // `as`: `engine.object.mesh` hands back a mesh.
+  const mesh = made.mock.results.at(-1)?.value as Object3D | undefined
+  const material = mesh && ownOf(mesh)
+  if (!material) throw new Error('a mesh wearing its own material')
+  return { mesh, freed: vi.spyOn(material, 'dispose') }
 }
 
 afterEach(() => {
@@ -229,11 +261,45 @@ describe('a run that ends', () => {
     expect(held.removed).toEqual([run.state.joint])
   })
 
+  // Its level's meshes were destroyed with their own materials held: a restart, or a scene loaded
+  // on the same world, kept every one of them and its pictures.
+  it("frees each level mesh's own material, after the world's next frame", async () => {
+    const held = world()
+    const meshes = vi.spyOn(engine.object, 'mesh')
+    const session = await started(held.world, box())
+    const { mesh, freed } = lastMaterial(meshes)
+
+    session.dispose()
+    expect(mesh._alive).toBe(false)
+    expect(freed).not.toHaveBeenCalled()
+    held.frame()
+    expect(freed).toHaveBeenCalledOnce()
+  })
+
+  it('lets go of a car whose wheels went with it, at its end or destroyed before', async () => {
+    const held = world()
+    const meshes = vi.spyOn(engine.object, 'mesh')
+    const car = box('Car')
+    const session = await started(held.world, car, { ...box('Wheel'), parentId: car.id })
+    const wheel = lastMaterial(meshes)
+
+    session.dispose()
+    expect(held.scene.children).toEqual([])
+    held.frame()
+    expect(wheel.freed).toHaveBeenCalledOnce()
+
+    const again = await started(held.world, car, { ...box('Wheel'), parentId: car.id })
+    again.game.find('Car')?.destroy()
+    again.step(1 / 60)
+    again.dispose()
+    expect(held.scene.children).toEqual([])
+  })
+
   it('reads the eye into one vector, frame after frame', async () => {
     const held = world()
     await started(held.world)
     for (let frame = 0; frame < 2; frame++) {
-      for (const hook of held.frames) hook()
+      held.frame()
       run.state.eye?.()
     }
     const into = held.camera.getWorldPosition.mock.calls.map(([out]) => out)
@@ -276,17 +342,18 @@ describe('a run whose start fails', () => {
 describe('what the scripts destroy', () => {
   it('a level model goes with the run, what it loaded included', async () => {
     const held = world()
-    const model = compiledModel()
+    const { model } = compiledModel()
     vi.spyOn(held.scene, 'load').mockResolvedValue(model)
     const session = await started(held.world, statue())
     await vi.waitFor(() => expect(model.parent).not.toBeNull())
 
     session.game.find('Statue')?.destroy()
     session.dispose()
+    // Destroyed itself or with a node above it.
     expect(model._alive).toBe(false)
   })
 
-  it('a spawn is forgotten at the frame’s end, its mesh freed, the next named on', async () => {
+  it('a spawn is forgotten at the frame’s end, its material freed, the next named on', async () => {
     const held = world()
     const session = await started(held.world)
     const meshes = vi.spyOn(engine.object, 'mesh')
@@ -304,15 +371,24 @@ describe('what the scripts destroy', () => {
     expect(standing.filter(id => ids.includes(id))).toEqual([])
 
     const ball = session.game.spawn('sphere')
-    const mesh: Mesh | undefined = meshes.mock.results.at(-1)?.value
-    const material = mesh?.material
-    if (!mesh || !material || Array.isArray(material)) throw new Error('one mesh, one material')
-    const freed = [vi.spyOn(mesh.geometry, 'dispose'), vi.spyOn(material, 'dispose')]
+    const { freed } = lastMaterial(meshes)
     ball.destroy()
     // Read in the frame it fell: its handle still answers.
     expect(ball.getPosition()).toEqual([0, 0.5, 0])
     session.step(1 / 60)
-    for (const dispose of freed) expect(dispose).toHaveBeenCalledOnce()
+    // Its handle answers after it too: the run keeps no node of it, but does not destroy it.
+    expect(ball.getPosition()).toEqual([0, 0.5, 0])
+    held.frame()
+    expect(freed).toHaveBeenCalledOnce()
+  })
+
+  it('a spawn named on never takes the name of an actor still standing', async () => {
+    const held = world()
+    const session = await started(held.world, box('Box'))
+    const twin = session.game.spawn('box', { name: 'Box' })
+    twin.destroy()
+    session.step(1 / 60)
+    expect(session.game.spawn('box').name).toBe('Box 2')
   })
 })
 
@@ -324,21 +400,40 @@ describe('what a sequence spawned', () => {
     let land: (model: LoadedModel) => void = () => {}
     const loads = vi
       .spyOn(held.scene, 'load')
-      .mockResolvedValueOnce(early)
+      .mockResolvedValueOnce(early.model)
       .mockImplementationOnce(() => new Promise(resolve => (land = resolve)))
     await started(held.world)
     const spawn = run.state.sequences?.spawn
     if (!spawn) throw new Error('the run builds what a sequence carries')
 
     const landed = spawn(statue('Early'))
-    await vi.waitFor(() => expect(early.parent).not.toBeNull())
+    await vi.waitFor(() => expect(early.model.parent).not.toBeNull())
     landed?.remove()
-    await vi.waitFor(() => expect(early._alive).toBe(false))
+    await vi.waitFor(() => expect(early.model._alive).toBe(false))
 
     const coming = spawn(statue('Late'))
-    coming?.remove()
     await vi.waitFor(() => expect(loads).toHaveBeenCalledTimes(2))
-    land(late)
-    await vi.waitFor(() => expect(late._alive).toBe(false))
+    coming?.remove()
+    // Hung at the scene's root as it lands, as `scene.load` hangs it.
+    held.scene.add(late.model)
+    land(late.model)
+    await vi.waitFor(() => expect(late.model._alive).toBe(false))
+    expect(held.scene.children).not.toContain(late.model)
+  })
+
+  // Its node was destroyed with its own material held.
+  it('frees its own material once taken away, after the next frame', async () => {
+    const held = world()
+    await started(held.world)
+    const spawn = run.state.sequences?.spawn
+    if (!spawn) throw new Error('the run builds what a sequence carries')
+    const meshes = vi.spyOn(engine.object, 'mesh')
+    const spawned = spawn(box())
+    const { freed } = lastMaterial(meshes)
+
+    spawned?.remove()
+    expect(freed).not.toHaveBeenCalled()
+    held.frame()
+    expect(freed).toHaveBeenCalledOnce()
   })
 })
