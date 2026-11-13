@@ -129,15 +129,12 @@ function checkVehicle(schema: EngineSchema, actor: Actor, written: Record<string
 }
 
 /**
- * Refuses a collision or a shape the engine would refuse when the game starts. The collision goes
+ * Refuses a collision or a damping the engine would refuse when the game starts. The collision goes
  * through the engine's own `resolveCollision`: its profiles, channels and responses are the
- * engine's words, not a copy of them.
+ * engine's words, not a copy of them. The shape is `engineFieldsRefused`'s, the rule
+ * `level.updateActor` follows too.
  */
-function checkBody(
-  schema: EngineSchema,
-  engine: Engine,
-  { collision, shape, damping }: Record<string, JsonValue>,
-) {
+function checkBody(engine: Engine, { collision, damping }: Record<string, JsonValue>) {
   if (damping !== undefined && damping !== null) {
     const pair = isPlainRecord(damping) ? Object.entries(damping) : null
     if (
@@ -149,10 +146,9 @@ function checkBody(
     )
       throw new Error('damping is { linear?: number ≥ 0, angular?: number ≥ 0 }, per second')
   }
-  // Each a structure the engine reads whole: anything else would be stored, and refused at play.
-  for (const [name, value] of Object.entries({ collision, shape }))
-    if (value !== undefined && value !== null && !isPlainRecord(value))
-      throw new Error(`${name} is an object (engine.schema collision=true lists its words)`)
+  // A structure the engine reads whole: anything else would be stored, and refused at play.
+  if (collision !== undefined && collision !== null && !isPlainRecord(collision))
+    throw new Error('collision is an object (engine.schema collision=true lists its words)')
   if (isPlainRecord(collision)) {
     try {
       // The engine reads it and refuses any word it does not know: that is the check.
@@ -162,12 +158,6 @@ function checkBody(
         `collision: ${messageOf(error)} (engine.schema collision=true lists the words)`,
       )
     }
-  }
-  // Its sizes are `engineFieldsRefused`'s, the rule `level.updateActor` follows too.
-  if (isPlainRecord(shape)) {
-    const shapes = meshBodyShapes(schema.collision.shapes)
-    if (!shapes.includes(String(shape.type)))
-      throw new Error(`shape.type must be one of ${shapes.join(', ')}`)
   }
 }
 
@@ -387,7 +377,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     name: 'engine.setActorFields',
     title: 'actions.engine.setActorFields',
     description:
-      "Sets engine fields of one actor (`id`) or of several at once (`ids`, one undo step) by name, Details' rows in their categories: target object (Mesh fields: mobility, castContactShadow, renderCustomDepth, customDepthStencilValue, holdout…), object and light also take lightingChannels { channel0, channel1, channel2 }, a light lighting an object only where they share one; material (Material fields: blending, alphaTest, side, translucencyLighting, translucencyPass, physics, density…; the kind, colour, maps, tiling and the physical fields transmission, ior, clearcoat, sheen are the actor's material, set with level.updateActor { material: {…} }), light (Light fields: intensityUnits, lightingChannels { channel0, channel1, channel2 }, useTemperature, temperatureKelvin, radius, softRadius, tubeLength, width, height, shaftBloom…; the sun's shadowDistance and cascade fields are stored but change nothing on screen), physics (body options: gravityScale, friction, restitution, ccd, sensor, decorative, damping { linear, angular }, plus the collision { profile, objectType, enabled, responses: { channel: ignore | overlap | block } } and shape { type: box | sphere | capsule | cylinder | hull | triangles, sizes }), vehicle (on a body level.setMachine made a car, motorcycle or tracked vehicle: wheels, the names of its children that are its wheels, and its machine's fields in the engine's units — torquePerKg or maxTorque, idleRPM, maxRPM, torqueCurve [[rpm share, torque share]…], clutch, gears, reverse, finalDrive, shiftUpRPM, shiftDownRPM, switchTime, suspensionFrequency, suspensionDamping, suspensionTravel, antiRoll, maxSteerAngle (radians) or turnRadius, steerTime, brakeGrip, drive, maxLean, trackTurn, wheelRadius, wheelWidth; a kind never takes what it does not read, engine.schema vehicleKinds). See engine.schema objects=… and engine.schema collision=true; null resets a field. Two modes: values sets each field whole, patch edits only the keys it names inside each actor's own value.",
+      "Sets engine fields of one actor (`id`) or of several at once (`ids`, one undo step) by name, Details' rows in their categories: target object (Mesh fields: mobility, castContactShadow, renderCustomDepth, customDepthStencilValue, holdout…), object and light also take lightingChannels { channel0, channel1, channel2 }, a light lighting an object only where they share one; material (Material fields: blending, alphaTest, side, translucencyLighting, translucencyPass, physics, density…; the kind, colour, maps, tiling and the physical fields transmission, ior, clearcoat, sheen are the actor's material, set with level.updateActor { material: {…} }), light (Light fields: intensityUnits, lightingChannels { channel0, channel1, channel2 }, useTemperature, temperatureKelvin, radius, softRadius, tubeLength, width, height, shaftBloom…; the sun's shadowDistance and cascade fields are stored but change nothing on screen), physics (body options: gravityScale, friction, restitution, ccd, sensor, decorative, damping { linear, angular }, plus the collision { profile, objectType, enabled, responses: { channel: ignore | overlap | block } } and shape { type: box | sphere | capsule | cylinder | hull | triangles, sizes; or compound, parts: [primitive, position?, quaternion?…] }), vehicle (on a body level.setMachine made a car, motorcycle or tracked vehicle: wheels, the names of its children that are its wheels, and its machine's fields in the engine's units — torquePerKg or maxTorque, idleRPM, maxRPM, torqueCurve [[rpm share, torque share]…], clutch, gears, reverse, finalDrive, shiftUpRPM, shiftDownRPM, switchTime, suspensionFrequency, suspensionDamping, suspensionTravel, antiRoll, maxSteerAngle (radians) or turnRadius, steerTime, brakeGrip, drive, maxLean, trackTurn, wheelRadius, wheelWidth; a kind never takes what it does not read, engine.schema vehicleKinds). See engine.schema objects=… and engine.schema collision=true; null resets a field. Two modes: values sets each field whole, patch edits only the keys it names inside each actor's own value.",
     input: z.object({
       id: z.string().optional(),
       ids: z
@@ -444,7 +434,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
           return problem ? [`${field} ${problem}`] : []
         })
         if (wrong.length) throw new Error(wrong.join('\n'))
-        if (target === 'physics') checkBody(schema, engine, written)
+        if (target === 'physics') checkBody(engine, written)
       }
       for (const [actor, written] of writes) {
         // The schema carries no bounds: what the engine refuses is found by trying it, on an

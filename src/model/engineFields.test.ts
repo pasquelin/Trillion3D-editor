@@ -41,4 +41,42 @@ describe('the shape of a mesh body', () => {
   it('may still be taken away, back to the one its geometry gives', () => {
     expect(engineFieldsRefused(crate, { physics: { shape: null } })).toBeNull()
   })
+
+  const given = (shape: unknown) => ({ physics: { shape } })
+  const terrain = {
+    type: 'heightField',
+    sampleCount: 3,
+    quad: 1,
+    heights: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+  }
+
+  // The engine makes each part a primitive, and fails at play on any other.
+  it('is a compound of sized primitives, the part that is not one named', () => {
+    const box = { type: 'box', halfExtents: [1, 1, 1] }
+    const withPart = (part: unknown) => given({ type: 'compound', parts: [box, part] })
+
+    expect(engineFieldsRefused(crate, withPart({ type: 'sphere', radius: -1 }))).toMatch(
+      /part 1.*positive radius/,
+    )
+    expect(engineFieldsRefused(crate, withPart(terrain))).toContain('part 1')
+    expect(engineFieldsRefused(crate, withPart({ type: 'compound', parts: [box] }))).toContain(
+      'part 1',
+    )
+    const capsule = { type: 'capsule', radius: 1, halfHeight: 0, position: [0, 1, 0] }
+    expect(engineFieldsRefused(crate, withPart(capsule))).toBeNull()
+  })
+
+  it('is of a type the engine makes', () => {
+    expect(engineFieldsRefused(crate, given({ type: 'cone' }))).toContain('must be one of')
+    expect(engineFieldsRefused(crate, given({ radius: 2 }))).toContain('must be one of')
+    expect(engineFieldsRefused(crate, given({ type: 'hull' }))).toBeNull()
+  })
+
+  // What an older file left a body stays, edited: only choosing it anew is refused.
+  it('keeps the type the body holds, though it could not be chosen now', () => {
+    const older = { ...crate, engine: { physics: { shape: terrain } } }
+
+    expect(engineFieldsRefused(older, given({ ...terrain, quad: 2 }))).toBeNull()
+    expect(engineFieldsRefused(older, given({ type: 'cone' }))).toContain('must be one of')
+  })
 })

@@ -121,6 +121,28 @@ describe('engine fields edited on several actors at once', () => {
     expect(engineOf('a')?.physics?.shape).toBeUndefined()
   })
 
+  // Only choosing it is refused: the body keeps it, edited, until another shape is given.
+  it('edits the height field an older file left a body', async () => {
+    const terrain = {
+      type: 'heightField',
+      sampleCount: 3,
+      quad: 1,
+      heights: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    }
+    openLevel('Scenes/Main.scene.json', {
+      ...emptyLevel('Main'),
+      actors: [body('a', { physics: { shape: terrain } })],
+    })
+    const edited = await runAction('engine.setActorFields', {
+      id: 'a',
+      target: 'physics',
+      patch: { shape: { quad: 2 } },
+    })
+
+    expect(edited.ok ? '' : edited.error).toBe('')
+    expect(engineOf('a')?.physics?.shape).toEqual({ ...terrain, quad: 2 })
+  })
+
   it('sets a value whole on every actor, their other keys dropped', async () => {
     await runAction('engine.setActorFields', {
       ids: ['a', 'b'],
