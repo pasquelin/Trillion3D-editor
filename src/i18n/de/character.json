@@ -75,7 +75,7 @@
       "noModel": "Keiner",
       "noOtherModel": "Kein anderes kompiliertes Modell in diesem Projekt.",
       "positionHint": "Der Zeitpunkt der Bewegung, der in der Ansicht gezeigt wird; wenn Sie den Schieberegler verschieben, wird die Vorschau angehalten, damit Sie eine Pose betrachten können.",
-      "rootHint": "In place: the hips keep their ground position and only their height moves; for a character the game walks. The animation’s own (root motion): they move as in the motion, in the preview and in the saved file; a level’s actor always plays a file in place.",
+      "rootHint": "Auf der Stelle: Das Becken behält seine Position am Boden, nur seine Höhe bewegt sich; für einen Charakter, den das Spiel gehen lässt. Die der Animation (Root Motion): Es bewegt sich wie in der Bewegung, in der Vorschau und in der gespeicherten Datei; ein Akteur der Szene spielt immer eine Datei auf der Stelle.",
       "autoScaleHint": "Passt die Verschiebung des Beckens der Größe des Charakters an, anhand des Verhältnisses der Oberkörper, vom Becken bis zum Kopf. Ohne Haken stellen Sie dieses Verhältnis selbst ein.",
       "scaleHint": "Multipliziert die Verschiebung des Beckens aus der Quelle, ohne die Gliedmaßen zu verändern: 2 verdoppelt sie. Einstellen, wenn die Füße rutschen oder das Becken zu stark steigt und fällt.",
       "nameHint": "Der Name der Datei, die im Ordner Animations des Projekts geschrieben wird; ist er schon vergeben, nimmt die Datei den nächsten (Gehen-2).",
