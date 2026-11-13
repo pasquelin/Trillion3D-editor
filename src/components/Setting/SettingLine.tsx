@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { WINDOW_ROW } from '@/components/windowStyles'
+import { WINDOW_HELP, WINDOW_ROW } from '@/components/windowStyles'
 import { cn } from '@/helpers/cn'
 import { SettingStagedDot } from './SettingStagedDot'
 
@@ -7,8 +7,10 @@ export type SettingLineProps = {
   title: ReactNode
   /** The control, and whatever sits beside it — a restore button, a conflict warning. */
   children: ReactNode
-  /** Under the line, in the settings' dimmed help voice. */
-  help?: ReactNode
+  /** What the line does, in a sentence under it in the settings' dimmed help voice. */
+  help?: string
+  /** The sentence's id, which the control's `aria-describedby` names; none where nothing does. */
+  helpId?: string
   /** Changed but not yet applied. Off on lines that have nothing to stage. */
   staged?: boolean
   stagedLabel?: string
@@ -32,6 +34,7 @@ export function SettingLine({
   title,
   children,
   help,
+  helpId,
   staged = false,
   stagedLabel,
   labelFor,
@@ -58,7 +61,11 @@ export function SettingLine({
         <div className="flex shrink-0 items-center gap-2">{children}</div>
       </div>
 
-      {help}
+      {help !== undefined && (
+        <p id={helpId} className={WINDOW_HELP}>
+          {help}
+        </p>
+      )}
     </div>
   )
 }
