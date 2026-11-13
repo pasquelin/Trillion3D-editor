@@ -230,12 +230,12 @@
       "parametersDescription": "过渡据以判断的值。游戏自己发布一部分；其余由你定义。",
       "builtInDescription": "前面这些由游戏在每一步发布：速度、着地、跳跃。无需声明即可使用。",
       "parameterKind": "种类",
-      "parameterKindHelp": "What the parameter holds, and so what a transition can test of it.",
+      "parameterKindHelp": "参数所保存的内容，也就是过渡可以对它进行的测试。",
       "parameterKinds": {
         "number": "数值",
         "boolean": "是或否",
-        "numberHint": "Number: a condition compares it (greater, smaller, equal…), and only a number can drive a state’s speed or a blend of animations.",
-        "booleanHint": "Yes or no: a condition only tests whether it is true or false, like the ground contact the game publishes."
+        "numberHint": "数值：条件会对它进行比较（大于、小于、等于……），并且只有数值才能控制状态的速度或引导动画混合。",
+        "booleanHint": "是或否：条件只测试它为真还是为假，例如游戏发布的着地状态。"
       },
       "addParameter": "添加参数",
       "removeParameter": "删除这个参数",

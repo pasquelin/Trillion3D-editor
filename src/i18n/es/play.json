@@ -230,12 +230,12 @@
       "parametersDescription": "Los valores sobre los que deciden las transiciones. El juego publica algunos por su cuenta; los demás son tuyos.",
       "builtInDescription": "Los primeros los publica el juego en cada paso: velocidad, apoyo en el suelo, salto. Puedes usarlos sin declarar nada.",
       "parameterKind": "Tipo",
-      "parameterKindHelp": "What the parameter holds, and so what a transition can test of it.",
+      "parameterKindHelp": "Lo que contiene el parámetro y, por tanto, lo que una transición puede comprobar de él.",
       "parameterKinds": {
         "number": "Número",
         "boolean": "Sí o no",
-        "numberHint": "Number: a condition compares it (greater, smaller, equal…), and only a number can drive a state’s speed or a blend of animations.",
-        "booleanHint": "Yes or no: a condition only tests whether it is true or false, like the ground contact the game publishes."
+        "numberHint": "Valor numérico: una condición lo compara (mayor, menor, igual…), y solo un número puede regular la velocidad de un estado o dirigir una mezcla de animaciones.",
+        "booleanHint": "Sí o no: una condición solo comprueba si es verdadero o falso, como el apoyo en el suelo que publica el juego."
       },
       "addParameter": "Añadir parámetro",
       "removeParameter": "Eliminar este parámetro",
