@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import type { UiSize } from './ui'
 
 /**
@@ -8,16 +9,16 @@ import type { UiSize } from './ui'
  * `free` is the one with no size of its own — the document keeps whatever it was given, which is
  * what a hand-edited file or a resolution nobody thought of needs.
  */
-export type UiResolutionId =
-  'desktopHd' | 'desktop720' | 'phonePortrait' | 'phoneLandscape' | 'free'
-
-export const UI_RESOLUTION_IDS: readonly UiResolutionId[] = [
+export const UiResolutionId = z.enum([
   'desktopHd',
   'desktop720',
   'phonePortrait',
   'phoneLandscape',
   'free',
-]
+])
+export type UiResolutionId = z.infer<typeof UiResolutionId>
+
+export const UI_RESOLUTION_IDS: readonly UiResolutionId[] = UiResolutionId.options
 
 /** A `Record`, so a sixth preset does not compile until it has said what it measures. */
 export const UI_RESOLUTIONS: Record<UiResolutionId, UiSize | null> = {
@@ -38,6 +39,8 @@ export function uiResolutionOf(design: UiSize): UiResolutionId {
   )
 }
 
+const ID_SET: ReadonlySet<unknown> = new Set(UI_RESOLUTION_IDS)
+
 export function isUiResolutionId(value: unknown): value is UiResolutionId {
-  return UI_RESOLUTION_IDS.some(id => id === value)
+  return ID_SET.has(value)
 }

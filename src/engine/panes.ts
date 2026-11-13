@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { clampAtLeast } from '@shared/numeric'
 
 /**
@@ -12,12 +13,13 @@ import { clampAtLeast } from '@shared/numeric'
 export type PaneRect = { x: number; y: number; width: number; height: number }
 
 /** One view filling the surface, or the four of a modelling package: top, front, left, free. */
-export type PaneLayout = 'single' | 'quad'
+export const PaneLayout = z.enum(['single', 'quad'])
+export type PaneLayout = z.infer<typeof PaneLayout>
 
-const PANE_LAYOUTS: readonly PaneLayout[] = ['single', 'quad']
+const LAYOUT_SET: ReadonlySet<string> = new Set(PaneLayout.options)
 
 export function isPaneLayout(value: string): value is PaneLayout {
-  return PANE_LAYOUTS.some(layout => layout === value)
+  return LAYOUT_SET.has(value)
 }
 
 /** How many views a layout draws. The one number both the engine and its callers size arrays by. */
