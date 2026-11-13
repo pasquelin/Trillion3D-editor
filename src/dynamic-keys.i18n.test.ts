@@ -61,8 +61,9 @@ import { CLOUD_ASSET_TYPES } from '@shared/domain/cloudAsset'
 import { JOB_STATUSES } from '@shared/domain/job'
 import { CAPABILITIES_BY_FAMILY, ROLE_FAMILIES } from '@shared/domain/model'
 import { UI_BINDABLE } from '@/runtime/ui/guiLayer'
-import { SIZINGS } from '@/features/gui/GuiFields'
 import { GUI_SAID } from '@/features/gui/guiFieldRules'
+import { SIZINGS } from '@/features/gui/guiTools'
+import { Scope } from '@/features/settings/scope'
 import { SCRIPT_TEMPLATE_IDS } from '@/templates/scripts'
 import { TEMPLATES } from '@/templates/templates'
 import { CREATABLES } from '@/features/document/creatable'
@@ -334,10 +335,7 @@ const COMPOSED_KEYS: readonly string[] = [
   }).flatMap(([kind, names]) =>
     names.flatMap(name => [`quality.${kind}_${name}`, `quality.${kind}_${name}Hint`]),
   ),
-  ...['project', 'level'].flatMap(scope => [
-    `quality.scope_${scope}`,
-    `quality.scope_${scope}Hint`,
-  ]),
+  ...Scope.options.flatMap(scope => [`quality.scope_${scope}`, `quality.scope_${scope}Hint`]),
   // The Output Log's filters: one word per level and per topic.
   ...LOG_LEVELS.map(level => `activity.levels.${level}`),
   ...LOG_TOPICS.map(topic => `activity.topics.${topic}`),
