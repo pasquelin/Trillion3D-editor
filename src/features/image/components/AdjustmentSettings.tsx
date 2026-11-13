@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PropertySection } from '@/components/PropertySection'
-import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
@@ -16,11 +15,11 @@ import {
   type ToneChannel,
 } from '@/engines/canvas/adjustmentParams'
 import type { AdjustmentKind } from '@/engines/canvas/canvasState'
-import { ToggleRow } from '@/features/details/fields'
+import { ChoiceRow, ToggleRow } from '@/features/details/fields'
 import { CurveField } from '@/components/CurveField'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT } from '@/helpers/tooltip'
-import { ADJUSTMENT_WORDS, CHANNEL_NAMES, PARAM_WORDS, type ParamWord } from './layerWords'
+import { ADJUSTMENT_WORDS, PARAM_WORDS, type ParamWord } from './layerWords'
 
 type SettingsProps = {
   path: string
@@ -70,12 +69,13 @@ export function AdjustmentSettings({ path, kind, params, target }: SettingsProps
   )
 
   const channelField = (
-    <SelectField<ToneChannel>
+    <ChoiceRow
       key="channel"
       label={t(PARAM_WORDS.channel.label)}
-      hint={HINT_LEFT(t(PARAM_WORDS.channel.hint))}
+      hint={t(PARAM_WORDS.channel.hint)}
       value={channel}
-      options={TONE_CHANNELS.map(one => ({ value: one, label: t(CHANNEL_NAMES[one]) }))}
+      options={TONE_CHANNELS}
+      prefix="adjustment.channel_"
       scId="image.adjustment.channel"
       onChange={setChannel}
     />
