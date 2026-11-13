@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
-import { choicesOf } from '@/features/shell/unionChoices'
+import { choicesOf } from '@/components/unionChoices'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { changesText, drivesText } from './qualityReading'
 import type { QualitySection } from './qualitySection'
