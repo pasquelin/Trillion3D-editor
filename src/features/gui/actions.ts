@@ -451,10 +451,9 @@ const GUI_EDIT_ACTIONS: ActionDef[] = [
     run: async ({ path, preset, width, height }) => {
       const at = await target(path)
       const design = stateOf(at).document.design
-      const size = (preset && UI_RESOLUTIONS[preset]) || {
-        width: width ?? design.width,
-        height: height ?? design.height,
-      }
+      const size = preset
+        ? UI_RESOLUTIONS[preset]
+        : { width: width ?? design.width, height: height ?? design.height }
       // Through the view helper, which reframes the page after the edit.
       setGuiResolution(at, size)
       return { design: stateOf(at).document.design }

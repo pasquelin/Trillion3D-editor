@@ -17,13 +17,17 @@ import {
   UI_FITS,
   UI_JUSTIFIES,
   UI_TEXT_ALIGNS,
+  UiStackDirection,
   type UiBinding,
   type UiElement,
   type UiFill,
-  type UiStack,
   type UiText,
 } from '@shared/domain/ui'
-import { UiResolutionPreset, uiResolutionOf } from '@shared/domain/uiResolution'
+import {
+  UI_RESOLUTION_IDS,
+  isUiResolutionPreset,
+  uiResolutionOf,
+} from '@shared/domain/uiResolution'
 import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
@@ -578,8 +582,6 @@ function ValueRow({
   )
 }
 
-const STACK_DIRECTIONS = ['row', 'column'] satisfies UiStack['direction'][]
-
 /** The fields only some types have: a text's words, a stack's direction, a bar's value… */
 function TypeSection({
   element,
@@ -644,7 +646,7 @@ function TypeSection({
             hint={t('gui.hints.direction')}
             blocked={waits('direction')}
             value={stack.direction}
-            values={STACK_DIRECTIONS}
+            values={UiStackDirection.options}
             prefix="gui.directions."
             scId="gui.direction"
             onChange={direction => set({ direction })}
@@ -1013,20 +1015,21 @@ function DocumentSections({ documentId }: { documentId: string }) {
   return (
     <div className={cn(PANEL_SCROLL, 'overflow-x-hidden')}>
       <PropertySection title={t('gui.sections.document')} scId="gui.document">
-        <SelectField<string>
+        <SelectField
           label={t('guiTools.resolution')}
           hint={HINT_LEFT(
             `${t('gui.hints.resolution')} ${t(`guiTools.resolutionHints.${resolution}`)}`,
           )}
           value={resolution}
-          options={[...UiResolutionPreset.options, 'free'].map(id => ({
+          options={UI_RESOLUTION_IDS.map(id => ({
             value: id,
             label: t(`guiTools.resolutions.${id}`),
-            disabled: id === 'free',
+            disabled: !isUiResolutionPreset(id),
           }))}
           scId="gui.resolution"
           onChange={preset =>
-            preset !== 'free' && act('gui.setResolution', { path: documentId, preset }, 'ui')
+            isUiResolutionPreset(preset) &&
+            act('gui.setResolution', { path: documentId, preset }, 'ui')
           }
         />
         <SizeRow

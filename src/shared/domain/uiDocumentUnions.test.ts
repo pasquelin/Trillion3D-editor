@@ -88,7 +88,7 @@ function leafSample(type: UiElementType, base: ReturnType<typeof baseSample>): U
   return { ...base, type: 'panel', children: [] }
 }
 
-describe('every union of the format', () => {
+describe('the types that hold children', () => {
   /**
    * `HOLDS_CHILDREN` is a `Record`, so the compiler already refuses a type that answers nothing.
    * What it cannot refuse is a WRONG answer, and one costs the children of every such element.
