@@ -325,20 +325,22 @@ type Wearer = {
 
 const wearers = new Set<Wearer>()
 
-/** The wearers of each object: one object lets go of its own without a walk of every wearer. Weak:
- *  a node no one let go of is held by its wearers alone (`wearers`), until its file's next build. */
-const byObject = new WeakMap<Object3D, Wearer[]>()
+/** The wearer of each object — one at most: a new one lets go of the one before
+ *  (`startWearing`) —, found without a walk of every wearer. Weak: a node no one let go of is held
+ *  by its wearer alone (`wearers`), until its file's next build. */
+const byObject = new WeakMap<Object3D, Wearer>()
 
 /** What the files an object let go of built, kept on it until what takes their place is put on
  *  (`keepMaterialFileOn`); gone with a node no one let go of. */
 const keptOn = new WeakMap<Object3D, Material[]>()
 
 /** What `object`'s files built, handed back for the caller to release: what was kept on it, and
- *  what its wearers hold, each wearer let go (`forget`). */
+ *  what its wearer holds, that wearer let go (`forget`). */
 function letGoOf(object: Object3D): Material[] {
   const kept = keptOn.get(object) ?? []
   keptOn.delete(object)
-  return [...kept, ...(byObject.get(object) ?? []).flatMap(wearer => forget(wearer))]
+  const wearer = byObject.get(object)
+  return wearer ? [...kept, ...forget(wearer)] : kept
 }
 
 /** How many wearers hold each shared material; one held by its wearer alone is not listed. */
@@ -357,13 +359,7 @@ function release(material: Material): void {
 function forget(wearer: Wearer): Material[] {
   wearers.delete(wearer)
   const { object } = wearer
-  const worn = object && byObject.get(object)
-  if (object && worn) {
-    // A new list: `unwearMaterialFile` walks the one it had while each wearer is let go.
-    const left = worn.filter(one => one !== wearer)
-    if (left.length > 0) byObject.set(object, left)
-    else byObject.delete(object)
-  }
+  if (object && byObject.get(object) === wearer) byObject.delete(object)
   wearer.asked += 1
   const held = wearer.built ? [...wearer.replaces, wearer.built.material] : wearer.replaces
   wearer.built = null
@@ -601,7 +597,7 @@ function startWearing(
     replaces,
   }
   wearers.add(wearer)
-  if (object) byObject.set(object, [...(byObject.get(object) ?? []), wearer])
+  if (object) byObject.set(object, wearer)
   return { letGo: () => drop(wearer), built: rebuild(wearer) }
 }
 
@@ -761,8 +757,8 @@ export type WornMaterial = {
 
 /** What `object` wears from a material file, or null when it wears none. */
 export function wornMaterial(object: Object3D): WornMaterial | null {
-  const wearer = byObject.get(object)?.find(one => one.alive())
-  if (!wearer) return null
+  const wearer = byObject.get(object)
+  if (!wearer?.alive()) return null
   const drawn = () =>
     wearer.resolved ? withOverrides(wearer.resolved.file, wearer.overrides) : null
   return {

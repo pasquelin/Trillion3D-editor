@@ -385,7 +385,8 @@ export function unbornHandle(actor: Actor, world: ActorWorld): ActorHandle {
   }
 }
 
-const nothing = () => {}
+/** Does nothing: what a fallen or closed thing is told to do. */
+export const nothing = (): void => {}
 
 /** A destroyed actor's handle: its reads answer `last`, what it is told does nothing. */
 function fallenHandle(last: Fallen, world: ActorWorld): Changing {

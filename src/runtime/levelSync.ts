@@ -19,7 +19,7 @@ import {
   type AssetSource,
   type BuildOptions,
 } from './build'
-import { freeAfterFrame, type FrameWorld } from './afterFrame'
+import { freeAfterFrame, isDisposed, type FrameWorld } from './afterFrame'
 import { lightPlaced, lightReady } from './lightFiles'
 import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
@@ -153,11 +153,12 @@ export function createLevelSync(
   const discard = (object: Object3D, own: Material | null): void => depart(object, [own], undefined)
 
   /** The entry's object leaves for good, with every own material made for it and the material file
-   *  it wears: after the world's next frame, or at once as that world closes (`closing`). */
-  const leave = (entry: Entry, closing = false) => {
+   *  it wears: after the world's next frame, or at once as that world closes (`closing`), what
+   *  the world took left to it if it was disposed. */
+  const leave = (entry: Entry, closing?: { worldGone: boolean }) => {
     const owned = [entry.own, ...entry.stale]
     entry.stale.clear()
-    depart(entry.object, owned, closing ? undefined : options.world, closing)
+    depart(entry.object, owned, closing ? undefined : options.world, closing?.worldGone)
   }
 
   /** Landings told once a task, after the sync that may be running. */
@@ -491,14 +492,16 @@ export function createLevelSync(
      * Ends the sync as its view closes, its world disposed (`closeViewport`): each object lets go
      * at once of the material files it wears and of its own materials, which outlive the world —
      * the wearers would be built again, the pictures stay held. Its model, its lights' files and
-     * its node go with the world. Every one, though one throws: the first failure is thrown once
-     * all went.
+     * its node go with the world — if it was disposed (`isDisposed`): a world whose dispose refused
+     * took none of them, which go at once here then. Every one, though one throws: the first
+     * failure is thrown once all went.
      */
     close() {
       stopped = true
+      const worldGone = options.world !== undefined && isDisposed(options.world)
       const closing = [...entries.values()]
       entries.clear()
-      runEach(closing, entry => leave(entry, true))
+      runEach(closing, entry => leave(entry, { worldGone }))
     },
     /**
      * A file changed — written, a picture painted and not saved yet, a model compiled again: a mesh

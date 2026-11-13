@@ -251,7 +251,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
 
     const actorWorld: ActorWorld = {
       engine,
-      playerDistance: point => rig.distanceTo(point),
+      // The rig goes with the run: once it ended no player stands, and none is near.
+      playerDistance: point => (ended ? Infinity : rig.distanceTo(point)),
       destroy: core => destroy(core),
       warn: text => log('warning', text),
       intents,

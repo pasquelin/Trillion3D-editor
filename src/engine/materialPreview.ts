@@ -9,6 +9,7 @@ import {
 } from '@/runtime/materialFiles'
 import { placesItsMaps, placeUvs, uvPlacement } from '@/runtime/uvTiling'
 import { editorAssets } from '@/vfs/projectUrls'
+import { freeAfterFrame } from '@/runtime/afterFrame'
 import type { AssetSource } from '@/runtime/build'
 import type { Engine } from './loadEngine'
 import { createPreviewStage } from './previewStage'
@@ -152,12 +153,13 @@ export function createMaterialPreview(
     )
   }
 
-  /** The subject taken out, what wears the file letting go of it — what the file built freed after
-   *  the next frame, which may still draw it —, and its parts given back. */
+  /** The subject taken out, what wears the file letting go of it, and its parts given back: all of
+   *  it freed after the next frame, which may still draw it. */
   const takeOut = () => {
     subject?.removeFromParent()
     if (wearer) unwearMaterialFile(wearer, world)
-    for (const part of parts) part.dispose()
+    freeAfterFrame(parts, world)
+    parts = []
   }
 
   /** The subject: the shape wearing the material, or the stage a light function is seen on. */

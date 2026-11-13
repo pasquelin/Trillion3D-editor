@@ -1,6 +1,13 @@
 import type { Light, Object3D } from 'trillion3d'
 import { cachedOn } from '@/engines/core/cachedOn'
-import { freeAfterFrame, freeWithWorld, isDisposed, type FrameWorld, type Held } from './afterFrame'
+import {
+  disposeAll,
+  freeAfterFrame,
+  freeWithWorld,
+  isDisposed,
+  type FrameWorld,
+  type Held,
+} from './afterFrame'
 import { ACTOR_ID } from './build'
 
 /**
@@ -103,8 +110,8 @@ export function disposeWorldLights(world: FrameWorld): void {
 export function keep(light: Light, held: Held[]): boolean {
   const record = lights.get(light)
   if (!record || record.gone) {
-    // No world: at once.
-    freeAfterFrame(held)
+    // No world draws it: at once.
+    disposeAll(held)
     return false
   }
   record.held.push(...held)
