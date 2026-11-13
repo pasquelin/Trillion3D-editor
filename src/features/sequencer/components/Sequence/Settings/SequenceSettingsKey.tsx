@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
-import { ExplainedChoice } from '@/components/ExplainedChoice'
 import { SliderField } from '@/components/SliderField'
 import { ToggleField } from '@/components/ToggleField'
 import { act } from '@/core/actions/registry'
+import { ChoiceRow } from '@/features/details/fields'
 import { needSentence, type Need } from '@/features/details/fieldNeeds'
 import { rowState } from '@/components/fieldDisabled'
 import { HINT_LEFT } from '@/helpers/tooltip'
@@ -187,27 +187,30 @@ export function SequenceSettingsKey({
     <PropertySection title={t('sequencer.key')} scId="sequencer.key">
       {!holds && (
         <>
-          <ExplainedChoice<Interpolation>
+          <ChoiceRow<Interpolation>
+            explained
             label={t('sequencer.interpolation')}
             hint={t('sequencer.interpolationHint')}
             blocked={waiting('interpolation')}
             scId="sequencer.interpolation"
             value={shown.interpolation}
-            values={INTERPOLATIONS}
+            options={INTERPOLATIONS}
             prefix="sequencer.interpolations."
             onChange={interpolation => edit({ interpolation })}
           />
-          <ExplainedChoice<TangentMode>
+          <ChoiceRow<TangentMode>
+            explained
             label={t('sequencer.tangents')}
             hint={t('sequencer.tangentsHint')}
             blocked={waiting('tangents')}
             scId="sequencer.tangents"
             value={shown.tangentMode}
-            values={TANGENT_MODES}
+            options={TANGENT_MODES}
             prefix="sequencer.tangentModes."
             onChange={tangentMode => edit({ tangentMode })}
           />
-          <ExplainedChoice<WeightMode>
+          <ChoiceRow<WeightMode>
+            explained
             label={t('sequencer.weightMode')}
             hint={t('sequencer.weightModeHint')}
             // Greyed only when none of the keys picked uses weights: the engine ignores those of a
@@ -215,7 +218,7 @@ export function SequenceSettingsKey({
             blocked={waiting('weights')}
             scId="sequencer.weightMode"
             value={weighted}
-            values={WEIGHT_MODES}
+            options={WEIGHT_MODES}
             prefix="sequencer.weightModes."
             onChange={weightMode => edit({ weightMode })}
           />

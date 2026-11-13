@@ -55,7 +55,7 @@ export function FilterSection({ path, picture }: { path: string; picture: Size }
           hint={hint}
           value={settings[spec.name] ?? spec.default}
           options={spec.options}
-          prefix="imageFilter.choices"
+          prefix="imageFilter.choices."
           scId={scId}
           onChange={value => set({ [spec.name]: value })}
         />
