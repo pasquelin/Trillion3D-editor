@@ -251,7 +251,7 @@
         "vehicle": "المركبات المقودة",
         "destructible": "الأشياء التي تتحطم إلى قطع"
       },
-      "shapeHint": "The volume that collides: “Automatic” derives it from the shape, otherwise a simple shape, cheaper to compute. A “Compound” shape is made of parts an agent gives it.",
+      "shapeHint": "الحجم الذي يتصادم: «تلقائي» يستنتجه من الشكل، وإلا فشكل بسيط، أسرع حسابًا. أما الشكل «مركّب» فيتكوّن من أجزاء يمنحه إياها وكيل.",
       "halfExtentsHint": "أنصاف أبعاد صندوق التصادم بالأمتار، على كل جانب من مركزه، قبل التحجيم",
       "radiusHint": "نصف قطر حجم التصادم، بالأمتار، قبل التحجيم",
       "halfHeightHint": "نصف ارتفاع الجزء المستقيم من الحجم، بالأمتار، قبل التحجيم"

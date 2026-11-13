@@ -251,7 +251,7 @@
         "vehicle": "चलाए जाने वाले वाहन",
         "destructible": "ऐसे ऑब्जेक्ट जो टुकड़ों में टूटते हैं"
       },
-      "shapeHint": "The volume that collides: “Automatic” derives it from the shape, otherwise a simple shape, cheaper to compute. A “Compound” shape is made of parts an agent gives it.",
+      "shapeHint": "टकराने वाला वॉल्यूम: “स्वचालित” इसे आकृति से निकालता है, वरना एक सरल आकृति, जिसकी गणना सस्ती है। “संयुक्त” आकृति उन हिस्सों से बनती है जो कोई एजेंट उसे देता है।",
       "halfExtentsHint": "कोलिज़न बॉक्स के आधे आयाम मीटर में, उसके केंद्र की हर ओर, स्केल से पहले",
       "radiusHint": "कोलिज़न वॉल्यूम की त्रिज्या, मीटर में, स्केल से पहले",
       "halfHeightHint": "वॉल्यूम के सीधे हिस्से की आधी ऊंचाई, मीटर में, स्केल से पहले"
