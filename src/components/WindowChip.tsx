@@ -1,23 +1,10 @@
-import type { ButtonHTMLAttributes } from 'react'
 import { cn } from '@/helpers/cn'
-import { HINT_BOTTOM, type HintFactory } from '@/helpers/tooltip'
+import { HINT_BOTTOM } from '@/helpers/tooltip'
+import type { ChipProps } from './Chip'
 import { windowControl } from './windowStyles'
 
-export type WindowChipProps = Omit<
-  ButtonHTMLAttributes<HTMLButtonElement>,
-  'aria-label' | 'aria-pressed' | 'children' | 'title' | 'type'
-> & {
-  /** The choice this chip stands for, as the reader sees it. */
-  label: string
-  /**
-   * What picking it does. The label is already on screen, so the sentence explains instead of
-   * repeating — and no `aria-label` is set over it (WCAG SC 2.5.3).
-   */
-  hint: string
-  selected: boolean
-  /** Where the hint opens. The host knows which edge it sits against; the chip never does. */
-  tip?: HintFactory
-}
+/** `Chip`'s contract, without the kind glyph no window's chip carries. */
+export type WindowChipProps = Omit<ChipProps, 'icon' | 'ink'>
 
 /**
  * `Chip`'s counterpart for the windows that are NOT docks — the usage period, first of them.
