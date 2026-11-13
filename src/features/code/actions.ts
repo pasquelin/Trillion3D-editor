@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { defineAction, runPart, type ActionDef } from '@/core/actions/registry'
+import { folderField } from '@/features/document/fileDocumentFamily'
 import { openDocument } from '@/features/shell/documents'
 import { isScriptPath, safeFileName } from '@/model/project'
 import { createFromTemplate, writeText } from '@/project/createFromTemplate'
@@ -50,7 +51,7 @@ export const CODE_ACTIONS: ActionDef[] = [
         .optional()
         .describe(`File name without folder, e.g. "Spinner" (".ts" is added). ${UNNAMED}`),
       template: z.enum(SCRIPT_TEMPLATE_IDS).default('empty'),
-      folder: z.string().optional().describe('Project folder; default the code role\'s, "Scripts"'),
+      folder: folderField('code'),
       open: z.boolean().default(true).describe('Open it in a code tab'),
     }),
     risk: 'files',

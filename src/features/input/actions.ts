@@ -7,7 +7,7 @@ import {
 } from '@shared/domain/inputMap'
 import { INPUT_PRESET_IDS, inputMapPreset } from '@shared/domain/inputPresets'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { fileFamily } from '@/features/document/fileDocumentFamily'
+import { createFields, fileFamily } from '@/features/document/fileDocumentFamily'
 import { GAMEPAD_CONTROLS, InputActionKind, InputBinding } from '@/runtime/inputMap'
 import { noProject } from '@/stores/project'
 import { createInputMapFile } from './createInputMap'
@@ -87,16 +87,13 @@ const INPUT_MAP_EDIT_ACTIONS: ActionDef[] = [
       preset: InputMapTemplate.default('character').describe(
         'The starting point, by id. essentials: character (move, look, jump, run, interact), vehicle (steer, accelerate, brake, handBrake, exit), flight (pitch, roll, yaw, throttle), menu (confirm, back; inactive until pushed), studio (navigate, next, previous, confirm, back on the gamepad).',
       ),
+      ...createFields('character', 'input'),
+      // Its own name: the file name is the context id, and an unnamed map takes the preset's.
       name: z
         .string()
         .min(1)
         .optional()
         .describe('File name without extension, e.g. "character"; it becomes the context id'),
-      folder: z
-        .string()
-        .optional()
-        .describe('Project folder; default the input role\'s, "Controls"'),
-      open: z.boolean().default(true),
     }),
     risk: 'files',
     unavailable: noProject,

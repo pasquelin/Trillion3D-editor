@@ -51,6 +51,7 @@ import {
   useLevelStore,
 } from '@/stores/level'
 import { noProject } from '@/stores/project'
+import { folderField } from '@/features/document/fileDocumentFamily'
 import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { i18n } from '@/i18n/i18n'
 import { safeFileName, SKYBOX_EXTENSION, VIDEO_EXTENSIONS } from '@/model/project'
@@ -630,10 +631,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
           `The scene's name, and its file's. ${UNNAMED} Without a template either, it is named after the kind (« Scène » in French).`,
         ),
       template: z.string().optional().describe('A project template id, e.g. "basic"'),
-      folder: z
-        .string()
-        .optional()
-        .describe('Project folder; default the scenes role\'s, "Scenes"'),
+      folder: folderField('scenes'),
       open: z.boolean().optional(),
     }),
     risk: 'files',

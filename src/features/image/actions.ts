@@ -10,6 +10,7 @@ import { SELECTION_MODES } from '@/engines/canvas/selectionOps'
 import { GRADIENT_KINDS } from '@/engines/canvas/gradient'
 import { MAX_REFINE, MIN_REFINE } from '@/engines/canvas/selectionRefine'
 import { templateStem, UNNAMED } from '@/features/library/templateWords'
+import { folderField } from '@/features/document/fileDocumentFamily'
 import { openDocument } from '@/features/shell/documents'
 import { safeFileName } from '@/model/project'
 import { writeFolderFor } from '@/project/roleFolders'
@@ -204,7 +205,7 @@ const PICTURE_ACTIONS: ActionDef[] = [
     input: z.object({
       template: ImageTemplate.default('texture'),
       name: z.string().min(1).optional().describe(`The file’s name, without extension. ${UNNAMED}`),
-      folder: z.string().optional().describe('Where to create it. Default: the pictures folder'),
+      folder: folderField('image'),
       width: z
         .number()
         .int()
