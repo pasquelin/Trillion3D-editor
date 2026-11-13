@@ -26,8 +26,9 @@ import { basename, projectPathOf, normalizePath } from '@/vfs/types'
  * - `gui`: a game interface in the GUI editor, id `gui:<path>`.
  * - `inputMap`, `animationGraph`: ADS's two file views — a control map (`.input.json`) and an
  *   animation graph (`.anim.json`) edited as forms, ids `inputMap:<path>`, `animationGraph:<path>`.
- * - `levelSequence`: a Level Sequence (`.otio`) in the Sequencer, id `levelSequence:<path>`, docked
- *   under the level's viewport, so the preview is seen while it is worked.
+ * - `levelSequence`: a Level Sequence (`.otio`) in the Sequencer, id `levelSequence:<path>`: the
+ *   level editor's panel under its viewport, so the preview is seen while it is worked — no tab of
+ *   its own, one sequence at a time, seen while the level is (`laySequence`).
  * - `material`: a material or a material instance (`.mtlx`) in the material editor, id
  *   `material:<path>`.
  * - `particleSystem`: a particle system (`.particles.json`) in its editor, id
@@ -64,6 +65,16 @@ export const DocumentKind = z.enum([
 export type DocumentKind = z.infer<typeof DocumentKind>
 
 export type DocumentParams = { path: string }
+
+/**
+ * The Sequencer's trail: the way down it shows (`trail`, outermost first, the sequence shown last
+ * — its title row's breadcrumb), and every sequence it went into (`entered`), those gone back up
+ * from included, kept with their unsaved work until the trail ends and settled together then
+ * (`sequencerTrail.ts`).
+ */
+type SequencerTrail = { trail: readonly string[]; entered: readonly string[] }
+
+const NO_TRAIL: SequencerTrail = { trail: [], entered: [] }
 
 /** What a tab holds: its kind, and the project path of its file. */
 export type HeldDocument = { kind: DocumentKind; path: string }
@@ -167,10 +178,22 @@ function bringTabsForwardOnClick(): void {
 
 export function setDocumentsApi(next: DockviewApi | null): void {
   api = next
+  // A centre laid afresh holds no Sequencer: the trail was the last one's.
+  sequencerWay.setState(NO_TRAIL)
   if (!next) return
   bringTabsForwardOnClick()
   tellFront()
   next.onDidActivePanelChange(tellFront)
+  next.onDidAddPanel(followSequencer)
+  next.onDidRemovePanel(panel => {
+    // The Sequencer goes with the level editor. Whoever closes the level settles its trail first
+    // (`editor.closeDocument`); what any other way leaves unsaved is asked about as the project or
+    // the page is left (`unsavedDocuments`).
+    if (panel.id === 'level') closeSequencer()
+    // Gone, not replaced — a replacement is laid down before the one it replaces goes: its trail
+    // ends with it.
+    if (isSequenceTab(panel.id) && !sequencerPanel(next)) sequencerWay.setState(NO_TRAIL)
+  })
   for (const run of waiting.splice(0)) run()
 }
 
@@ -227,6 +250,10 @@ export function documentIdParts(
   const kind = DocumentKind.safeParse(id.slice(0, at))
   return kind.success ? { kind: kind.data, path: id.slice(at + 1) } : null
 }
+
+/** Whether tab `id` is the Sequencer's: it holds a Level Sequence, and has no tab of its own. */
+export const isSequenceTab = (id: string | null): boolean =>
+  documentIdParts(id)?.kind === 'levelSequence'
 
 const pathOfKind = (id: string | null, kind: DocumentKind): string | null => {
   const front = documentIdParts(id)
@@ -289,22 +316,16 @@ export function openDocument(kind: DocumentKind, given: string, title = fileTitl
   const path = normalizePath(given)
   whenReady(() => {
     if (!api) return
-    // A sequence previews in the level's viewport: the level comes to the front of its group
-    // first, so the sequence is seen under the view it drives, not under a tab in front of it.
-    if (kind === 'levelSequence') showDocumentTab('level')
+    if (kind === 'levelSequence' && !laySequence(api, path)) return
     const open = api.getPanel(documentId(kind, path))
     if (open) {
-      open.api.setActive()
+      // A sequence comes forward with the level above it (`showDocumentTab`).
+      showDocumentTab(open.id)
       if (kind === 'level') open.api.updateParameters({ path })
       if (title && open.title !== title) open.api.setTitle(title)
       return
     }
-    // No `position`: Dockview opens a panel in the active group, which is what ADS relies on. A
-    // reference to the level's tab would throw with no level open, or its tab closed.
-    api.addPanel({
-      ...tabOf(kind, path, title),
-      ...(kind === 'levelSequence' ? sequencerPlace(api) : {}),
-    })
+    api.addPanel({ ...tabOf(kind, path, title), ...documentPlace(api) })
   })
 }
 
@@ -316,26 +337,171 @@ export function openDocumentBehind(kind: DocumentKind, given: string): void {
   const path = normalizePath(given)
   whenReady(() => {
     if (!api || api.getPanel(documentId(kind, path))) return
-    api.addPanel({
-      ...tabOf(kind, path),
-      inactive: true,
-      ...(kind === 'levelSequence' ? sequencerPlace(api) : {}),
-    })
+    // Laid behind, as a visit's tabs come back: never over the sequence an action showed meanwhile.
+    if (kind === 'levelSequence') {
+      if (shownSequence() === null) laySequence(api, path)
+    } else api.addPanel({ ...tabOf(kind, path), inactive: true, ...documentPlace(api) })
   })
 }
 
 /**
- * Where a sequence opens: beside another sequence, else in a group of its own under the level's
- * viewport — the Sequencer tab, docked below the view it previews. Wherever Dockview puts
- * it when there is no level tab.
+ * Where a document opens: in the active group (no `position`), which is what ADS relies on — but
+ * never the Sequencer's, whose tab row is hidden: beside the level's tab then. A reference to the
+ * level's tab would throw with no level open, or its tab closed: there is no Sequencer then.
  */
-function sequencerPlace(dock: DockviewApi): Partial<AddPanelOptions> {
-  const sibling = dock.panels.find(panel => documentIdParts(panel.id)?.kind === 'levelSequence')
-  if (sibling) return { position: { referencePanel: sibling } }
+function documentPlace(dock: DockviewApi): Partial<AddPanelOptions> {
   const level = dock.getPanel('level')
-  return level
-    ? { position: { referencePanel: level, direction: 'below' }, initialHeight: 240 }
+  const sequencer = sequencerPanel(dock)
+  return level && sequencer && dock.activeGroup === sequencer.group
+    ? { position: { referencePanel: level } }
     : {}
+}
+
+/** The open sequence's panel: the Sequencer holds one at a time. */
+const sequencerPanel = (dock: DockviewApi): IDockviewPanel | undefined =>
+  dock.panels.find(panel => isSequenceTab(panel.id))
+
+/** The Sequencer's height once a person sized it: a sequence opened after a close opens at it. */
+let sequencerHeight = 240
+
+/**
+ * The Sequencer's trail, beside it rather than in its tab: a file's tab is laid down again when its
+ * file moves, and the sequences above the one shown have no tab to follow. A store, so its title
+ * row follows a move or a trash of one of them (`useSequencerTrail`); `NO_TRAIL` once the
+ * Sequencer is gone. Its last sequence is the one shown (`shownSequence`).
+ */
+const sequencerWay = create<SequencerTrail>(() => NO_TRAIL)
+
+/**
+ * Whether the Sequencer is on screen: hidden behind another document in front of the level, its
+ * sequence stops playing (`SequenceDocument`) — no Stop is in reach there.
+ */
+const sequencerSeen = create<{ seen: boolean }>(() => ({ seen: true }))
+
+/**
+ * Where `path` takes the Sequencer from `now`: down `into` it, the trail grown by it; back up to
+ * it when it is on the trail, what it went into below kept — a sub-sequence that plays one above
+ * it, as a file written by hand can make it, cut back to as well, so a trail never names one twice;
+ * else a trail of its own.
+ */
+function trailTo(now: SequencerTrail, path: string, into: boolean): SequencerTrail {
+  const at = now.trail.indexOf(path)
+  if (at >= 0) return { trail: now.trail.slice(0, at + 1), entered: now.entered }
+  return into
+    ? { trail: [...now.trail, path], entered: [...new Set([...now.entered, path])] }
+    : { trail: [path], entered: [path] }
+}
+
+/**
+ * Lays `path` down in the Sequencer, behind whatever is in front: the level editor's panel, in a
+ * group of its own under the level's viewport, with no tab row (its title row is its own,
+ * `SequenceDocument`) and taking no drop. One sequence at a time, as in the reference editor:
+ * another one takes the place of the one shown — what that one held unsaved settled first by
+ * whoever opens it when that ends the trail (`sequencerTrail.ts`), else held still
+ * (`unsavedDocuments`). Its trail, the breadcrumb of its title row, goes on from the one shown
+ * (`trailTo`). No level tab, no Sequencer: false.
+ */
+function laySequence(dock: DockviewApi, path: string, into = false): boolean {
+  const level = dock.getPanel('level')
+  if (!level) return false
+  const id = documentId('levelSequence', path)
+  const shown = sequencerPanel(dock)
+  if (shown?.id === id) return true
+  sequencerWay.setState(trailTo(sequencerWay.getState(), path, into))
+  if (shown) {
+    replaceTab(shown.id, 'levelSequence', path)
+    return true
+  }
+  const { group } = dock.addPanel({
+    ...tabOf('levelSequence', path),
+    inactive: true,
+    position: { referencePanel: level, direction: 'below' },
+    initialHeight: sequencerHeight,
+  })
+  group.header.hidden = true
+  group.locked = 'no-drop-target'
+  return true
+}
+
+/**
+ * The Sequencer is the level editor's: seen while the level's viewport is, hidden — not closed:
+ * its sequence, its head and its preview kept — while another document is in front of the level.
+ */
+function fitSequencer(): void {
+  const group = api && sequencerPanel(api)?.group
+  const seen = api?.getPanel('level')?.api.isVisible === true
+  if (group && group.api.isVisible !== seen) group.api.setVisible(seen)
+  sequencerSeen.setState({ seen })
+}
+
+/** A panel laid in the centre, as the Sequencer follows it: the level's, and its own height. */
+function followSequencer(panel: IDockviewPanel): void {
+  if (panel.id === 'level') panel.api.onDidVisibilityChange(fitSequencer)
+  if (!isSequenceTab(panel.id)) return
+  panel.api.onDidDimensionsChange(({ height }) => {
+    // A hidden group is laid out at nothing: that is no size a person gave it.
+    if (height > 0) sequencerHeight = height
+  })
+  fitSequencer()
+}
+
+/**
+ * Goes down into `path`, a sub-sequence of the one the Sequencer shows: in its place, the trail
+ * grown by it. Asks nothing: the one left stays held with its unsaved work until the trail ends
+ * (`sequencerTrail.ts`).
+ */
+export function enterSequence(given: string): void {
+  const path = normalizePath(given)
+  whenReady(() => {
+    if (api && laySequence(api, path, true)) showDocumentTab(documentId('levelSequence', path))
+  })
+}
+
+/** The Sequencer's trail (`SequencerTrail`); both lists empty while it shows no sequence. */
+export const sequencerTrail = (): SequencerTrail => sequencerWay.getState()
+
+/** The sequence the Sequencer shows, the last of its trail; null while it shows none. */
+export const shownSequence = (): string | null => sequencerWay.getState().trail.at(-1) ?? null
+
+/** The way down the Sequencer shows, followed: what its title row's breadcrumb draws. */
+export const useSequencerTrail = (): readonly string[] => sequencerWay(way => way.trail)
+
+/** Whether the Sequencer is on screen, followed (`sequencerSeen`). */
+export const useSequencerSeen = (): boolean => sequencerSeen(state => state.seen)
+
+/** Closes the Sequencer, whatever it shows: what its trail held unsaved is its closer's to settle. */
+export const closeSequencer = (): void => {
+  if (api) sequencerPanel(api)?.api.close()
+}
+
+/** `path` where `from` was, on the Sequencer's trail: its file moved. */
+function followOnTrail(from: string, to: string): void {
+  const { trail, entered } = sequencerWay.getState()
+  if (!entered.includes(from)) return
+  const moved = (path: string) => (path === from ? to : path)
+  sequencerWay.setState({ trail: trail.map(moved), entered: entered.map(moved) })
+}
+
+/**
+ * The sequences of the trail whose files went to the trash taken off it — their unsaved work
+ * dropped by whoever called (`documentFollow.ts`), nothing being left to save it to. The sequence
+ * shown among them: the Sequencer goes back up to the nearest one still on its trail, else to one
+ * the trail went into, rather than close over work nobody was asked about; with none left, it
+ * closes, nothing being left to settle.
+ */
+export function dropFromSequencer(gone: (path: string) => boolean): void {
+  const path = shownSequence()
+  if (!path) return
+  const { trail, entered } = sequencerWay.getState()
+  const kept = {
+    trail: trail.filter(one => !gone(one)),
+    entered: entered.filter(one => !gone(one)),
+  }
+  if (!gone(path)) return sequencerWay.setState(kept)
+  const next = kept.trail.at(-1) ?? kept.entered[0]
+  if (!next) return closeSequencer()
+  sequencerWay.setState(kept.trail.length > 0 ? kept : { trail: [next], entered: kept.entered })
+  replaceTab(documentId('levelSequence', path), 'levelSequence', next)
 }
 
 /** A viewport keeps its canvas while another tab is in front: the engine's world lives on — the
@@ -350,8 +516,10 @@ const rendererOf = (kind: DocumentKind): DockviewPanelRenderer =>
  * under the new one, and the old one goes. The level's tab is the open scene's, and follows it.
  */
 export function moveDocumentTab(id: string, path: string): void {
-  const kind = documentIdParts(id)?.kind
-  if (kind && kind !== 'level') replaceTab(id, kind, path)
+  const parts = documentIdParts(id)
+  // Every sequence of the trail, shown or not: those above the one shown have no tab to follow.
+  if (parts?.kind === 'levelSequence' && parts.path) followOnTrail(parts.path, normalizePath(path))
+  if (parts && parts.kind !== 'level') replaceTab(id, parts.kind, path)
 }
 
 /** Lays `kind`'s tab of `path` where tab `id` stands, and takes `id` away. */
@@ -370,9 +538,13 @@ function replaceTab(id: string, kind: DocumentKind, given: string): void {
       position: { referenceGroup: group, index: group.panels.indexOf(panel) },
     })
   }
-  if (front) showDocumentTab(next)
+  // A sequence stays where the Sequencer is: the one it replaces was its group's whole, so the new
+  // one comes forward there as it goes. Shown as a tab is, it would bring the level up unasked.
+  const sequence = kind === 'levelSequence'
+  if (front && !sequence) showDocumentTab(next)
   panel.api.close()
   if (focused && focused !== panel) focused.api.setActive()
+  else if (sequence && focused === panel) api.getPanel(next)?.api.setActive()
 }
 
 /**
@@ -422,8 +594,13 @@ export function openPathOf(kind: DocumentKind): string | null {
   return frontPathOf(kind) ?? held.find(open => open?.kind === kind)?.path ?? null
 }
 
-/** Brings this tab forward, as a click on it does: a path alone can name two views of one file. */
+/**
+ * Brings this tab forward, as a click on it does: a path alone can name two views of one file. A
+ * sequence previews in the level's viewport: the level comes to the front of its group first, so
+ * the Sequencer is seen under the view it drives, never under a tab in front of it.
+ */
 export function showDocumentTab(id: string): void {
+  if (isSequenceTab(id)) api?.getPanel('level')?.api.setActive()
   api?.getPanel(id)?.api.setActive()
 }
 

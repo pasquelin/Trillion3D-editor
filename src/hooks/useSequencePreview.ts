@@ -16,17 +16,17 @@ import {
   useSequencerView,
 } from '@/stores/sequencer'
 
-/** One preview per viewport, whichever sequence tab drives it: it holds what was written. */
+/** One preview per viewport, whichever sequence the Sequencer shows: it holds what was written. */
 const previews = new WeakMap<Viewport, SequencePreview>()
 
 const previewFor = (viewport: Viewport): SequencePreview =>
   cachedOn(previews, viewport, () => createSequencePreview(viewport))
 
 /**
- * The open sequence previewed in the level's viewport while its tab lives: the frame under the
- * head, the camera on air when the cuts are locked. Only the sequence last in front previews,
- * only on the scene it animates, never while the game plays; what it wrote goes back to the
- * scene file's values when it stops (the engine's sequence completes its tracks).
+ * The open sequence previewed in the level's viewport while the Sequencer shows it: the frame
+ * under the head, the camera on air when the cuts are locked. Only the sequence last in front
+ * previews, only on the scene it animates, never while the game plays; what it wrote goes back to
+ * the scene file's values when it stops (the engine's sequence completes its tracks).
  */
 export function useSequencePreview(path: string, sequence: Sequence | null): void {
   const viewport = useSyncExternalStore(watchViewport, currentViewport)
@@ -43,7 +43,7 @@ export function useSequencePreview(path: string, sequence: Sequence | null): voi
   const front = useFrontPath('levelSequence') === path
   const playing = useEditorStore(state => state.play === 'playing')
   const composed = useComposedSequence(path, sequence)
-  // What the preview tells the transport: the same functions for as long as the tab stands.
+  // What the preview tells the transport: the same functions for as long as it is shown.
   const tell = useMemo(
     () => ({
       // Nothing plays: playback stops as it does on Stop, and the error stands in the log.

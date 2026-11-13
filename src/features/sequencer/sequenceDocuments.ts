@@ -13,8 +13,9 @@ function cameraNameIn(sequence: Sequence) {
 }
 
 /**
- * The Level Sequences the editor holds, by path: what the Sequencer tab shows and what
- * `levelSequence.*` edits. Held as the editor reads them, written as OpenTimelineIO.
+ * The Level Sequences the editor holds, by path: what the Sequencer shows — the trail it went down
+ * kept with its unsaved work — and what `levelSequence.*` edits. Held as the editor reads them,
+ * written as OpenTimelineIO.
  */
 export const sequenceDocuments = createFileDocuments<Sequence>({
   parse: sequenceOf,
@@ -23,7 +24,7 @@ export const sequenceDocuments = createFileDocuments<Sequence>({
 })
 
 /**
- * A sequence as its tab holds it — unsaved edits included, as play mode takes them
+ * A sequence as the editor holds it — unsaved edits included, as play mode takes them
  * (`projectDocuments.ts`) — or as its file says once read; null before it is read.
  */
 export const heldSequence: SequenceLookup = path => sequenceDocuments.entryOf(path)?.value ?? null

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { isRecord } from '@shared/guards'
+import { isRecord, messageOf } from '@shared/guards'
 import {
   isPersonSource,
   RefusalForPerson,
@@ -12,13 +12,7 @@ import { heldPaths, holdsUnsavedWork } from '@/features/document/documentKinds'
 import { i18n } from '@/i18n/i18n'
 import { keyedQueue } from '@/helpers/keyedQueue'
 import { writeLog } from '@/stores/editor'
-import {
-  documentOf,
-  holdsStill,
-  openTabsSaid,
-  type DocumentKind,
-  type HeldDocument,
-} from '../documents'
+import { documentOf, holdsStill, openTabsSaid, type HeldDocument } from '../documents'
 import {
   askToSave,
   closeTabAsking,
@@ -39,9 +33,18 @@ import {
  */
 export function unsavedDocuments(): HeldDocument[] {
   return heldPaths()
-    .filter(holdsUnsavedWork)
+    .filter(held => holdsUnsavedWork(held) && !dropping.has(droppingKey(held)))
     .map(({ kind, path }) => ({ kind, path }))
 }
+
+/**
+ * The documents a person or an agent said not to save whose drop waits for the view still showing
+ * them to go (`settleBeforeClosing`): unsaved no more to any other settling, which would save the
+ * work thrown away.
+ */
+const dropping = new Set<string>()
+
+const droppingKey = ({ kind, path }: HeldDocument): string => `${kind}\n${path}`
 
 /**
  * What an action replacing the project or the scene, or closing tabs, does with unsaved work, said
@@ -115,48 +118,124 @@ const settling = keyedQueue()
 export const inTurn = <T>(run: () => Promise<T>): Promise<T> => settling('unsaved', run)
 
 /**
- * Unsaved work settled before what holds it goes — a project closed, switched or made, or
- * (`only: 'level'`) the open scene replaced. Called by those actions themselves, as ADS's
- * `settleLeaving` sits in its project store's `open` rather than in each row offering it, so no
- * way in can forget it, an agent's included. A person is asked of each document, ADS's « Save /
- * Don't save / Cancel », every answer given before anything is written; an agent, which no window
- * reaches, is refused at once with the list unless it said `saveFirst` or `discardUnsaved`. Work
- * that comes while the person answers or the saves write is settled as well, the same way, before
- * the leave goes through. Don't save covers the document as it stands when the leave completes:
- * its edits made meanwhile, during other saves, go with it, unasked. In turn (`inTurn`). False on
- * a Cancel; throws, with why, when a save failed (`SavesFailed`).
+ * Unsaved work settled before what holds it goes — a project closed, switched or made. Called by
+ * those actions themselves, as ADS's `settleLeaving` sits in its project store's `open` rather
+ * than in each row offering it, so no way in can forget it, an agent's included. A person is asked
+ * of each document, ADS's « Save / Don't save / Cancel », every answer given before anything is
+ * written; an agent, which no window reaches, is refused at once with the list unless it said
+ * `saveFirst` or `discardUnsaved`. Work that comes while the person answers or the saves write is
+ * settled as well, the same way, before the leave goes through. Don't save covers the document as
+ * it stands when the leave completes: its edits made meanwhile, during other saves, go with it,
+ * unasked. In turn (`inTurn`). False on a Cancel; throws, with why, when a save failed
+ * (`SavesFailed`).
  */
 export async function settleLeaving(
   source: ActionSource,
   answer: LeavingAnswer = UNSAID,
-  only?: DocumentKind,
 ): Promise<boolean> {
-  const unsaved = () => unsavedDocuments().filter(document => !only || document.kind === only)
-  const now = unsaved()
-  if (now.length === 0) return true
+  return (
+    (await settleAmong(
+      source,
+      answer,
+      () => true,
+      () => false,
+    )) !== null
+  )
+}
+
+/**
+ * `settleLeaving` for the documents `only` keeps, before a view of theirs goes — the sequence the
+ * Sequencer stops showing, the open scene replaced (`sequencerTrail.ts`). Those said Don't save
+ * are dropped in turn, as any settling drops them, but for those a view still open shows
+ * (`viewed`): answered, for the caller to drop (`dropDocuments`) in the tick that view goes —
+ * dropped before, the view would read one back from its file, and hold it for good —, and unsaved
+ * no more to any other settling meanwhile. Null on a Cancel.
+ */
+export const settleBeforeClosing = (
+  source: ActionSource,
+  answer: LeavingAnswer,
+  only: (document: HeldDocument) => boolean,
+  viewed: (document: HeldDocument) => boolean,
+): Promise<HeldDocument[] | null> => settleAmong(source, answer, only, viewed)
+
+/**
+ * A settling of what `only` keeps: what Don't save let go is dropped in turn but for what
+ * `viewed` keeps, answered for its caller to drop.
+ */
+async function settleAmong(
+  source: ActionSource,
+  answer: LeavingAnswer,
+  only: (document: HeldDocument) => boolean,
+  viewed: (document: HeldDocument) => boolean,
+): Promise<HeldDocument[] | null> {
+  const unsaved = () => unsavedDocuments().filter(only)
+  if (unsaved().length === 0) return []
+  refuseUnsaid(source, answer, only)
   const said = saidOf(answer)
-  if (!said && !isPersonSource(source)) throw refusalFor(now)
   return inTurn(async () => {
-    // Don't save: dropped once everything is answered, so a Cancel later still keeps it.
-    const dropped: HeldDocument[] = []
-    const saved: HeldDocument[] = []
-    let pending = unsaved()
-    while (pending.length) {
-      const answers = said ? null : await answersFor(pending)
-      if (answers === 'cancel') return false
-      const save = (document: HeldDocument) => answers?.get(document) ?? said === 'save'
-      await saveRound(pending.filter(save), saved, source, {
-        said: said !== null,
-        tail: ' Nothing was left.',
-      })
-      dropped.push(...pending.filter(document => !save(document)))
-      const left = unsaved()
-      const droppedLeft = heldAmong(left, dropped)
-      pending = left.filter(document => !droppedLeft.includes(document))
-    }
-    for (const document of dropped) discardDocument(document.kind, document.path)
-    return true
+    const settled = await settleInTurn(unsaved, source, said, ' Nothing was left.')
+    if (!settled) return null
+    dropDocuments(settled.dropped.filter(document => !viewed(document)))
+    const later = settled.dropped.filter(viewed)
+    for (const document of later) dropping.add(droppingKey(document))
+    return later
   })
+}
+
+/**
+ * An agent's call that said nothing of the unsaved work `only` keeps, refused at once with the
+ * list — a refusal that needs no wait, said before anything is laid down for the call.
+ */
+export function refuseUnsaid(
+  source: ActionSource,
+  answer: LeavingAnswer,
+  only: (document: HeldDocument) => boolean,
+): void {
+  if (saidOf(answer) || isPersonSource(source)) return
+  const unsaved = unsavedDocuments().filter(only)
+  if (unsaved.length) throw refusalFor(unsaved)
+}
+
+/** Don't save, done: the edits go, and each file is read again on its next opening. */
+export function dropDocuments(documents: readonly HeldDocument[]): void {
+  for (const document of documents) {
+    dropping.delete(droppingKey(document))
+    discardDocument(document.kind, document.path)
+  }
+}
+
+/** What a settling answered: the documents Don't save let go, not dropped yet; those it saved. */
+type Settled = { dropped: HeldDocument[]; saved: HeldDocument[] }
+
+/**
+ * A settling, its turn come: what `unsaved` names asked about — every answer given before anything
+ * is written — or settled as `said`, and what comes meanwhile with it. An agent that said nothing
+ * is refused with the list: work came while its call waited its turn, and no window reaches it.
+ * Don't save is the caller's to drop once everything is answered, so a Cancel later still keeps
+ * it. Null on a Cancel; throws, with why, when a save failed (`SavesFailed`), `tail` ending the
+ * agent's sentence.
+ */
+async function settleInTurn(
+  unsaved: () => HeldDocument[],
+  source: ActionSource,
+  said: SaidChoice | null,
+  tail: string,
+): Promise<Settled | null> {
+  const dropped: HeldDocument[] = []
+  const saved: HeldDocument[] = []
+  let pending = unsaved()
+  while (pending.length) {
+    if (!said && !isPersonSource(source)) throw refusalFor(pending)
+    const answers = said ? null : await answersFor(pending)
+    if (answers === 'cancel') return null
+    const save = (document: HeldDocument) => answers?.get(document) ?? said === 'save'
+    await saveRound(pending.filter(save), saved, source, { said: said !== null, tail })
+    dropped.push(...pending.filter(document => !save(document)))
+    const left = unsaved()
+    const droppedLeft = heldAmong(left, dropped)
+    pending = left.filter(document => !droppedLeft.includes(document))
+  }
+  return { dropped, saved }
 }
 
 /**
@@ -209,42 +288,77 @@ async function answersFor(
 type ClosingRun = { closed: HeldDocument[]; notes: string[]; cancelled: boolean }
 
 /**
+ * What goes with a tab when it closes, among documents with no tab of their own — the Sequencer's
+ * trail with the level's tab, or with its own —: settled with the tab's own document in one round
+ * at its turn; null for a tab that closes alone.
+ */
+type ClosesWith = (id: string) => ((document: HeldDocument) => boolean) | null
+
+/** A tab a close names, with what it held when asked. */
+type AskedTab = { id: string; document: HeldDocument }
+
+/** Whether `one` goes with `tab` as it closes: the document it holds, or one `closesWith` names. */
+const goesWith = (closesWith: ClosesWith, { id, document }: AskedTab, one: HeldDocument): boolean =>
+  holdsStill(document, one) || closesWith(id)?.(one) === true
+
+/**
  * Closes these tabs one after another, each as its cross does, in turn (`inTurn`). Unsaved work
  * follows `settleLeaving`'s rule: an agent says beforehand or is refused at once with the list —
  * and is never asked, should a tab take on work meanwhile —; a person is asked about each tab in
- * turn, and a Cancel stops the run: they said no to closing, not to this one tab. A save that
- * leaves its work unsaved stops it too, refused with why and where the tabs are — a person told
- * in their language. Each call closes the tabs it named, as its turn finds them: one not open any
- * more, or holding another file by then, is gone — nothing more done to it, the run going on;
- * said in the agent's notes, and to a person in the Output Log, as news rather than a failure.
+ * turn, and a Cancel stops the run: they said no to closing, not to this one tab. A tab with
+ * documents going with it (`closesWith`) has them asked about in one round with its own, a Cancel
+ * or a failed save there keeping them all. A save that leaves its work unsaved stops the run too,
+ * refused with why and where the tabs are — a person told in their language. Each call closes the
+ * tabs it named, as its turn finds them: one not open any more, or holding another file by then, is
+ * gone — nothing more done to it, the run going on; said in the agent's notes, and to a person in
+ * the Output Log, as news rather than a failure.
  */
 export async function closeTabs(
   ids: readonly string[],
   source: ActionSource,
   answer: LeavingAnswer,
+  closesWith: ClosesWith,
 ): Promise<ClosingRun> {
   const said = saidOf(answer)
-  // What each tab held when asked.
   const asked = ids.flatMap(id => {
     const document = documentOf(id)
     return document ? [{ id, document }] : []
   })
   if (!said && !isPersonSource(source)) {
-    const unsaved = asked.map(tab => tab.document).filter(holdsUnsavedWork)
+    const going = (one: HeldDocument) => asked.some(tab => goesWith(closesWith, tab, one))
+    const unsaved = unsavedDocuments().filter(going)
     if (unsaved.length) throw refusalFor(unsaved)
   }
-  return inTurn(() => closeInTurn(asked, source, said))
+  return inTurn(() => closeInTurn(asked, source, said, closesWith))
 }
 
 /** The tabs of one call, its turn come: each closed by what the call said. */
 async function closeInTurn(
-  asked: readonly { id: string; document: HeldDocument }[],
+  asked: readonly AskedTab[],
   source: ActionSource,
   said: SaidChoice | null,
+  closesWith: ClosesWith,
 ): Promise<ClosingRun> {
   const run: ClosingRun = { closed: [], notes: [], cancelled: false }
   const person = isPersonSource(source)
-  for (const { id, document } of asked) {
+  for (const tab of asked) {
+    const { id, document } = tab
+    // What goes with it, asked about with its own work in one round; a tab gone by its turn is
+    // left to its close, which says so.
+    let savedHere = false
+    if (closesWith(id) && holdsStill(documentOf(id), document)) {
+      const unsaved = () => unsavedDocuments().filter(one => goesWith(closesWith, tab, one))
+      let settled: Settled | null
+      try {
+        settled = await settleInTurn(unsaved, source, said, ` ${document.path} stays open.`)
+      } catch (error) {
+        throw roundStopped(error, document, run.closed, person)
+      }
+      if (!settled) return { ...run, cancelled: true }
+      // Dropped in the tick its tab closes in: a view of theirs open till then would read them back.
+      dropDocuments(settled.dropped)
+      savedHere = heldAmong([document], settled.saved).length > 0
+    }
     const closing = await closeTabAsking(id, document.path, source, said)
     if ('closed' in closing) {
       run.closed.push(closing.closed)
@@ -252,14 +366,37 @@ async function closeInTurn(
     }
     if (closing.kept === 'cancel') return { ...run, cancelled: true }
     if (closing.kept === 'gone') {
-      if (person) writeLog('info', 'documents', goneLine(closing))
-      else run.notes.push(goneSaid(closing))
+      const gone = { ...closing, saved: closing.saved || savedHere }
+      if (person) writeLog('info', 'documents', goneLine(gone))
+      else run.notes.push(goneSaid(gone))
       continue
     }
     const stopped = stoppedAt(closing, run.closed)
     throw person ? new RefusalForPerson(stopped.message, toPersonOf(closing)) : stopped
   }
   return run
+}
+
+/**
+ * A tab's round stopped short by `error`: what closed before and what is open, told the agent; a
+ * person told each save that failed in their language, the tab's own document said to stay open —
+ * not a sequence of the trail, which has no tab.
+ */
+function roundStopped(
+  error: unknown,
+  tab: HeldDocument,
+  closed: readonly HeldDocument[],
+  person: boolean,
+): Error {
+  const message = `${messageOf(error)} ${closedBefore(closed)}. ${openTabsSaid()}`
+  if (!person || !(error instanceof RefusalForPerson)) return new Error(message)
+  const toPerson =
+    error instanceof SavesFailed
+      ? error.failures.flatMap(
+          failure => failedSaveLine(failure, holdsStill(tab, failure.document)) ?? [],
+        )
+      : error.toPerson
+  return new RefusalForPerson(message, toPerson)
 }
 
 type Gone = Extract<TabClosing, { kept: 'gone' }>
@@ -285,11 +422,14 @@ function stoppedAt(kept: Stopped, closed: readonly HeldDocument[]): Error {
         : kept.kept === 'failed'
           ? `${failedSaid([kept.failure])}. Its tab stays open.`
           : `${kept.document.path} was saved, and is held at ${kept.at} now; its old tab stays open.`
-  const before = closed.length
+  return new Error(`${why} ${closedBefore(closed)}. ${openTabsSaid()}`)
+}
+
+/** What a run closed before it stopped, in the agent's words. */
+const closedBefore = (closed: readonly HeldDocument[]): string =>
+  closed.length
     ? `Closed before it: ${closed.map(held => held.path).join(', ')}`
     : 'Nothing was closed'
-  return new Error(`${why} ${before}. ${openTabsSaid()}`)
-}
 
 /**
  * Why a person's run stopped, in their language: none for work written beside, which the save

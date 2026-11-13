@@ -361,6 +361,7 @@
       "addSub": "Ajouter une sous-séquence",
       "editSub": "Modifier une sous-séquence",
       "removeSubs": "Retirer des sous-séquences",
+      "enterSub": "Entrer dans une sous-séquence",
       "spawnable": "Convertir en spawnable ou en possédé",
       "autoKey": "Clé automatique",
       "deletePicked": "Supprimer ce qui est choisi dans la séquence"

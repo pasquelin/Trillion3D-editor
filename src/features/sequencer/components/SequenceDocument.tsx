@@ -1,17 +1,29 @@
-import { PanelHeader } from '@pasquelin/panels'
+import { PanelHeader, Separator } from '@pasquelin/panels'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import type { CommandScope } from '@shared/domain/command'
+import { Crumbs } from '@/components/Crumbs'
+import { UnsavedName } from '@/components/UnsavedName'
+import { act } from '@/core/actions/registry'
 import { sequenceRows, type ActorName } from '@/engines/timeline/sequenceBandRows'
 import { actorsById } from '@/model/hierarchy'
 import type { Level } from '@/model/level'
-import type { Sequence } from '@/model/sequence'
+import { sequenceName, type Sequence } from '@/model/sequence'
+import { closeTab } from '@/features/shell/Document/documentTabMenu'
+import { useUnsavedMark } from '@/features/shell/Document/useUnsavedMark'
 import { DocumentsMessage } from '@/features/shell/Documents/DocumentsMessage'
+import { ShellPanelButton } from '@/features/shell/ShellPanelButton'
 import { useDocumentKeys, type DocumentKeys } from '@/hooks/useDocumentKeys'
+import { HINT_BOTTOM } from '@/helpers/tooltip'
 import { useFileDocument } from '@/hooks/useFileDocument'
 import { useSequencePreview } from '@/hooks/useSequencePreview'
-import { useFrontPath } from '@/features/shell/documents'
+import {
+  documentId,
+  useFrontPath,
+  useSequencerSeen,
+  useSequencerTrail,
+} from '@/features/shell/documents'
 import { useLevelStore } from '@/stores/level'
 import { useSequencerView } from '@/stores/sequencer'
 import { holdAutoKey } from '../autoKey'
@@ -23,8 +35,8 @@ import { SequenceCurves } from './Sequence/SequenceCurves'
 import { SequenceHeaders } from './Sequence/Headers/SequenceHeaders'
 
 /**
- * The Sequencer's keys while this tab is in front, each the action an agent calls. Its own
- * scope first: S keys here, where the level's S scales.
+ * The Sequencer's keys while it is in front, each the action an agent calls. Its own scope first:
+ * S keys here, where the level's S scales.
  */
 const KEYS: DocumentKeys = {
   'sequencer.addKey': { action: 'levelSequence.addKey' },
@@ -82,9 +94,11 @@ function namesIn(level: Level | null, sequence: Sequence | null): Readonly<Recor
 }
 
 /**
- * A Level Sequence in the Sequencer, docked under the viewport it previews — a sequencer
- * tab on AI Desktop Studio's timeline: the transport and the tools on the title bar, the header
- * column and the band. What is edited of them stands in Details (`SequenceDetails`).
+ * A Level Sequence in the Sequencer, the scene editor's panel under the viewport it previews, with
+ * no tab of its own (`laySequence`): the panel's title row — its name, the breadcrumb of the
+ * sequences gone down through to this one, the transport and the tools, then the close every
+ * panel has —, the header column and the band. What is edited of them stands in Details
+ * (`SequenceDetails`).
  */
 export function SequenceDocument({ path }: { path: string }) {
   const { t } = useTranslation()
@@ -104,10 +118,17 @@ export function SequenceDocument({ path }: { path: string }) {
   const expandedList = useSequencerView(path, view => view.expanded)
   const curves = useSequencerView(path, view => view.curves)
   const front = useFrontPath('levelSequence') === path
+  const tabId = documentId('levelSequence', path)
+  const trail = useSequencerTrail()
+  const seen = useSequencerSeen()
 
   useDocumentKeys(front && sequence !== null, path, SCOPES, KEYS)
-  // The clock stops with its tab: nothing is left playing a sequence nobody sees.
+  // The clock stops with its tab, and while another document hides it: nothing is left playing a
+  // sequence nobody sees, with no Stop in reach.
   useEffect(() => () => setPlaying(path, false), [path])
+  useEffect(() => {
+    if (!seen) setPlaying(path, false)
+  }, [seen, path])
   useEffect(() => holdAutoKey(), [])
 
   const nameOf = useCallback<ActorName>(id => named[id] ?? null, [named])
@@ -118,17 +139,44 @@ export function SequenceDocument({ path }: { path: string }) {
   const rows = useMemo(() => (sequence ? rowsOf(sequence) : []), [sequence, rowsOf])
 
   return (
-    <>
+    <div className="flex size-full min-h-0 flex-col">
       <SequenceDocumentPreview path={path} sequence={sequence} />
+      {/* In every state, a file that does not read included: with no tab, this is its one close. */}
+      <PanelHeader
+        title={t('sequencer.title')}
+        fillActions
+        trailing={
+          <>
+            {sequence && <Separator />}
+            <ShellPanelButton acts label={t('panels.closePanel')} onClick={() => closeTab(tabId)} />
+          </>
+        }
+      >
+        {/* The way back up is files.open of a crumb's sequence, as an agent goes back up. */}
+        <Crumbs
+          trail={trail}
+          face={crumb => <SequenceCrumb path={crumb} />}
+          onPick={crumb => act('files.open', { path: crumb })}
+          labels={{
+            nav: t('sequencer.trail'),
+            hint: t('sequencer.trailHint'),
+            here: t('sequencer.trailHere'),
+          }}
+          tip={HINT_BOTTOM}
+          // A deep trail gives way first: the transport and the close keep their room.
+          shrinking
+          className="min-w-0 py-0"
+        />
+        {sequence && (
+          <SequenceActions
+            path={path}
+            sequence={sequence}
+            bandWidth={() => band.current?.clientWidth ?? 0}
+          />
+        )}
+      </PanelHeader>
       {sequence ? (
-        <div className="flex size-full min-h-0 flex-col">
-          <PanelHeader title={t('sequencer.title')} fillActions>
-            <SequenceActions
-              path={path}
-              sequence={sequence}
-              bandWidth={() => band.current?.clientWidth ?? 0}
-            />
-          </PanelHeader>
+        <>
           {file.error && (
             <p role="alert" className="text-warning m-0 px-2 text-xs">
               {file.error}
@@ -144,12 +192,23 @@ export function SequenceDocument({ path }: { path: string }) {
               )}
             </div>
           </div>
-        </div>
+        </>
       ) : (
-        <DocumentsMessage message={file.error ?? t('collection.loading')} />
+        <div className="min-h-0 flex-1">
+          <DocumentsMessage message={file.error ?? t('collection.loading')} />
+        </div>
       )}
-    </>
+    </div>
   )
+}
+
+/**
+ * A crumb of the Sequencer's trail: the sequence's name with the mark of its unsaved work, as its
+ * tab would carry it — what the end of the trail asks about.
+ */
+function SequenceCrumb({ path }: { path: string }) {
+  const unsaved = useUnsavedMark(documentId('levelSequence', path))
+  return <UnsavedName name={sequenceName(path)} unsaved={unsaved} />
 }
 
 /**

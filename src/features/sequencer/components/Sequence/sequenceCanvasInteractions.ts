@@ -1,4 +1,4 @@
-import type { PointerEvent, RefObject } from 'react'
+import type { MouseEvent, PointerEvent, RefObject } from 'react'
 import { snapToFrame, usToSeconds, type Us } from '@shared/domain/time'
 import { act } from '@/core/actions/registry'
 import type { FrameCoalesce } from '@/engines/core/frameCoalesce'
@@ -31,6 +31,7 @@ import { scrubTo } from '../../sequencePlayback'
  * What a hand does on the Sequencer's band — ADS's `animationCanvasInteractions.ts`: the ruler
  * scrubs, a row seeks, a key, a cut or an event is picked and dragged. A drag paints a DRAFT and
  * commits ONE action on release, so a gesture is one undo step and an agent's call the same one.
+ * A sub-sequence's section double-clicked is gone down into, as in the reference editor.
  */
 
 export type SequenceCanvasSnapshot = {
@@ -83,7 +84,7 @@ export function pointIn(event: {
   return { x: event.clientX - bounds.left, y: event.clientY - bounds.top }
 }
 
-const hitAt = (context: SequenceCanvasInteraction, event: PointerEvent<HTMLCanvasElement>) => {
+const hitAt = (context: SequenceCanvasInteraction, event: MouseEvent<HTMLCanvasElement>) => {
   const { rows, viewport } = context.latest.current
   return hitSequence({ rows, viewport }, pointIn(event))
 }
@@ -113,6 +114,16 @@ function pickKeys(
   const selected = additive ? [...new Set([...before, ...under])] : kept ? [...before] : under
   patchSequencerView(path, { selected })
   return selected.flatMap(id => keyRefParts(id) ?? [])
+}
+
+/** A double-click on a sub-sequence's section goes down into it, in the Sequencer's place. */
+export function sequenceCanvasDoubleClick(
+  context: SequenceCanvasInteraction,
+  event: MouseEvent<HTMLCanvasElement>,
+): void {
+  const hit = hitAt(context, event)
+  if (hit?.kind === 'clip' && hit.lane === 'sub')
+    act('levelSequence.enterSub', { subId: hit.clipId })
 }
 
 export function sequenceCanvasPointerDown(

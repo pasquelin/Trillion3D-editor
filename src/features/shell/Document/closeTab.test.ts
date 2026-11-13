@@ -76,12 +76,13 @@ function centre() {
     api: { close: () => closed.push(id) },
   })
   const panels = [panel(documentId('code', SCRIPT), SCRIPT), panel('level', SCENE)]
-  // A fake with the five members `documents.ts` reads: a live Dockview needs a DOM to mount in.
+  // A fake with the six members `documents.ts` reads: a live Dockview needs a DOM to mount in.
   const api = {
     panels,
     activePanel: undefined,
     getPanel: (id: string) => panels.find(one => one.id === id),
     onDidActivePanelChange: () => ({ dispose: () => undefined }),
+    onDidAddPanel: () => ({ dispose: () => undefined }),
     onDidRemovePanel: () => ({ dispose: () => undefined }),
   } as unknown as DockviewApi
   setDocumentsApi(api)
@@ -195,6 +196,7 @@ describe('closing a picture whose save moved it', () => {
       addPanel: ({ id, params }: { id: string; params: { path: string } }) =>
         panels.push(panel(id, params.path)),
       onDidActivePanelChange: () => ({ dispose: () => undefined }),
+      onDidAddPanel: () => ({ dispose: () => undefined }),
       onDidRemovePanel: () => ({ dispose: () => undefined }),
     } as unknown as DockviewApi
     setDocumentsApi(api)

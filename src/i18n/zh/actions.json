@@ -361,6 +361,7 @@
       "addSub": "添加子序列",
       "editSub": "修改子序列",
       "removeSubs": "移除子序列",
+      "enterSub": "进入子序列",
       "spawnable": "转换为可生成对象或可拥有对象",
       "autoKey": "自动关键帧",
       "deletePicked": "删除序列中选中的内容"

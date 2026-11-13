@@ -361,6 +361,7 @@
       "addSub": "サブシーケンスを追加",
       "editSub": "サブシーケンスを変更",
       "removeSubs": "サブシーケンスを削除",
+      "enterSub": "サブシーケンスに入る",
       "spawnable": "スポーン可能 / ポゼッション可能に変換",
       "autoKey": "自動キー",
       "deletePicked": "シーケンスで選択したものを削除"

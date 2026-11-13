@@ -9,7 +9,7 @@ import { HINT_RIGHT } from '@/helpers/tooltip'
 import { isHeldElsewhere } from '@/features/document/documentKinds'
 import { assetKindOf } from '@/model/project'
 import { basename, dirname, joinPath } from '@/vfs/types'
-import { documentOf, openDocumentIds } from '../documents'
+import { documentOf, isSequenceTab, openDocumentIds } from '../documents'
 
 export type DocumentTabMenuProps = {
   documentId: string
@@ -63,7 +63,8 @@ export function documentTabMenuRows({
         label: t('documents.closeOthers'),
         icon: mdiCloseBoxMultipleOutline,
         tip: HINT_RIGHT(t('documents.closeOthersHint')),
-        disabled: openDocumentIds().length < 2,
+        // The Sequencer has no tab: the level's tab keeps it, so it is no other tab to close.
+        disabled: openDocumentIds().filter(id => !isSequenceTab(id)).length < 2,
       },
       () => closeOtherTabs(documentId),
     ),

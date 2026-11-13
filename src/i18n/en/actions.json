@@ -361,6 +361,7 @@
       "addSub": "Add a subsequence",
       "editSub": "Edit a subsequence",
       "removeSubs": "Remove subsequences",
+      "enterSub": "Go into a subsequence",
       "spawnable": "Convert to spawnable or possessable",
       "autoKey": "Auto Key",
       "deletePicked": "Delete what is picked in the sequence"

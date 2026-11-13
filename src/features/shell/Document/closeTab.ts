@@ -108,10 +108,15 @@ export function failedSaveLine(
 /**
  * Saves that did not write, as whoever asked them says it — ⌘S, a leave, an export: the agent's
  * sentence, `lead` and `tail` around it, and each failure told to a person in their language —
- * none for work a save wrote beside, which it said itself.
+ * none for work a save wrote beside, which it said itself. `failures` for a close that tells a
+ * person which tab stays open.
  */
 export class SavesFailed extends RefusalForPerson {
-  constructor(failures: readonly SaveFailure[], lead = '', tail = '') {
+  constructor(
+    readonly failures: readonly SaveFailure[],
+    lead = '',
+    tail = '',
+  ) {
     super(
       `${lead}${failedSaid(failures)}.${tail}`,
       failures.flatMap(failure => failedSaveLine(failure) ?? []),

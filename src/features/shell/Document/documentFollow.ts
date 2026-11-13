@@ -7,6 +7,7 @@ import {
   DOCUMENT_KINDS,
   documentId,
   documentIdParts,
+  dropFromSequencer,
   moveDocumentTab,
   openDocumentIds,
   type DocumentKind,
@@ -33,6 +34,13 @@ const goesWith = (kind: DocumentKind, path: string, from: string): boolean =>
  */
 function dropTabsOfTrashed(changes: readonly PathChange[]): void {
   const trashed = changes.filter(({ from, to }) => to && isInTrash(to) && !isInTrash(from))
+  // Sequences are kept with no tab — on the Sequencer's trail, or edited by path, unseen: they go as
+  // a tab would, edits and all, before the tab of the one shown is looked at. Saved on leaving,
+  // their work would write the trashed file back.
+  const gone = (path: string) => trashed.some(({ from }) => goesWith('levelSequence', path, from))
+  const sequences = DOCUMENT_KIND_SPECS.levelSequence
+  for (const path of (sequences.held?.() ?? []).filter(gone)) sequences.discard?.(path)
+  dropFromSequencer(gone)
   for (const id of openDocumentIds()) {
     const parts = documentIdParts(id)
     const path = parts?.path

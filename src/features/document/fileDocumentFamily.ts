@@ -26,6 +26,13 @@ export type FileFamilySpec<T> = {
   within?: () => string
   /** `control map`, `animation graph`: how a refusal names one. */
   noun: string
+  /**
+   * Where a family worked outside a tab of its own shows its file — a Level Sequence, in the
+   * Sequencer: the one an action given no path acts on (`current`), how an action brings one into
+   * view (`show`), and what a refusal says when none is there (`none`). Absent: the tab in front,
+   * and its tab.
+   */
+  shown?: { current(): string | null; show(path: string): void; none: string }
 }
 
 /** What the family's `save`, `undo` and `redo` say to an agent, and the file they take. */
@@ -46,16 +53,18 @@ type GetWords = { path: z.ZodType<string | undefined>; description: string }
  * these, so every one keeps its own description for an agent.
  */
 export function fileFamily<T>(spec: FileFamilySpec<T>) {
-  const { kind, documents, schema, extension, within, noun } = spec
+  const { kind, documents, schema, extension, within, noun, shown } = spec
 
   const isOurs = (path: string): boolean =>
     path.toLowerCase().endsWith(extension) && (!within || isUnder(path, within()))
 
   function pathOf(path: string | undefined): string {
-    const chosen = path ? normalizePath(path) : frontPathOf(kind)
+    const chosen = path ? normalizePath(path) : shown ? shown.current() : frontPathOf(kind)
     if (!chosen)
       throw new Error(
-        `No ${noun} tab is in front: pass path (${kind}.list shows them) or make one with ${kind}.create`,
+        shown
+          ? `${shown.none}: open one in it with files.open, or pass path to an action that takes one (${kind}.list shows them), or make one with ${kind}.create`
+          : `No ${noun} tab is in front: pass path (${kind}.list shows them) or make one with ${kind}.create`,
       )
     if (!isOurs(chosen))
       throw new Error(
@@ -64,9 +73,13 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
     return chosen
   }
 
-  /** Its tab opened (or brought forward), titled as ADS titles a file view (`fileTitleOf`). */
+  /**
+   * Its tab opened (or brought forward), titled as ADS titles a file view (`fileTitleOf`) — or
+   * shown where the family shows its file.
+   */
   function open(path: string): void {
-    openDocument(kind, path)
+    if (shown) shown.show(path)
+    else openDocument(kind, path)
   }
 
   /** The file an action acts on, read into the store; its tab opened when it should be seen. */

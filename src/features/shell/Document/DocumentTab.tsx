@@ -8,10 +8,10 @@ import { InlineRename } from '@/components/InlineRename'
 import { renderMenuRows } from '@/components/menuRows'
 import { ToolButton } from '@/components/ToolButton'
 import { UiIcon } from '@/components/UiIcon'
+import { UnsavedName } from '@/components/UnsavedName'
 import { languageOf } from '@/features/code/codeModels'
 import { documentFace, KIND_ICON } from '@/features/content/kindStyle'
 import { isHeldElsewhere } from '@/features/document/documentKinds'
-import { cn } from '@/helpers/cn'
 import { HINT_BOTTOM, TIP_BOTTOM } from '@/helpers/tooltip'
 import { useContextMenu } from '@/hooks/useContextMenu'
 import { assetKindOf } from '@/model/project'
@@ -161,8 +161,7 @@ export function DocumentTab(props: IDockviewPanelHeaderProps) {
         className="flex min-w-0 flex-1 items-center gap-0.5 px-1"
         onDoubleClick={() => renamable && setRenaming(true)}
       >
-        <span className={cn('min-w-0 truncate', modified && 'font-semibold')}>{title}</span>
-        {modified ? <span className="text-accent-ink shrink-0">*</span> : null}
+        <UnsavedName name={title} unsaved={modified} />
       </span>
       {/* Same footprint as the cross it replaces, so a tab does not change width for having
           its own close button. */}
