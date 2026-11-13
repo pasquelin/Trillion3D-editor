@@ -247,7 +247,9 @@
       "functionCall": "Chamada de função",
       "functionInput": "Entrada de função",
       "functionOutput": "Saída de função",
-      "reroute": "Redirecionamento"
+      "reroute": "Redirecionamento",
+      "perInstanceFadeAmount": "Esmaecimento por instância",
+      "perInstanceRandom": "Aleatório por instância"
     },
     "nodeHints": {
       "constant": "Um valor fixo, de uma a quatro componentes: um número, uma cor, um vetor",
@@ -316,7 +318,9 @@
       "functionCall": "Calcula uma função de material: seus pinos de entrada e de saída são os da função, pelo nome",
       "functionInput": "Um pino que uma chamada da função alimenta; seu valor é usado quando a chamada não liga nada a ele",
       "functionOutput": "Um valor que a função entrega a quem a chama, sob o seu nome",
-      "reroute": "Uma curva em um fio: repassa o que a sua entrada lê, sem custo nenhum depois que o material é construído"
+      "reroute": "Uma curva em um fio: repassa o que a sua entrada lê, sem custo nenhum depois que o material é construído",
+      "perInstanceFadeAmount": "A parcela restante de uma cópia de um modelo instanciado que o esmaecimento deixa: 1 abaixo da distância de início, descendo a 0 na distância de fim; 1 em qualquer outro objeto.",
+      "perInstanceRandom": "Um número aleatório de 0 a 1 próprio de cada cópia de um modelo instanciado, o mesmo a cada quadro e em cada passada; 0 em qualquer outro objeto. Serve para variar a cor ou a escala de uma cópia para outra."
     },
     "outputs": {
       "baseColor": "Cor base",

@@ -155,6 +155,8 @@
     "group_texturesHint": "Anisotrope Filterung: wie scharf eine Textur schräg gesehen bleibt, etwa ein Boden in der Ferne. Günstig auf einer aktuellen Grafikkarte: nur auf einer kleinen verringern.",
     "group_effects": "Effekte",
     "group_effectsHint": "Wie genau der Himmel und die Atmosphäre sind, das Licht in transluzenten Materialien und die Streuung unter einer Oberfläche wie Haut. Niedriger werden Himmel und transluzente Dinge gröber berechnet: verringern, wenn der Himmel viel kostet.",
+    "group_foliage": "Blattwerk",
+    "group_foliageHint": "Der Anteil der Pflanzen, den die Ansicht zeichnet, unter denen, deren Blattwerktyp Ausdünnen zulässt, und die Dichte des Grases im Gelände: nichts bei Flüssig, 40 % bei Ausgewogen, 80 % bei Fein, alles bei Max und Kino. Senken, wenn ein Wald oder eine Wiese die Bilder pro Sekunde einbrechen lässt.",
     "group_indirectLight": "Indirektes Licht",
     "group_indirectLightHint": "Globale Beleuchtung: das Licht, das abprallt, und die Reflexionen (Bildschirmsonden, Raytracing-Reflexionen, Himmelslicht, die Beleuchtung transluzenter Dinge). Bei Flüssig weder Abprallen noch Raytracing-Reflexionen. Eine der teuersten Gruppen: früh verringern, wenn die Ansicht ruckelt.",
     "needs": {

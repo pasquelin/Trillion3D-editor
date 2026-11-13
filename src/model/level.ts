@@ -5,7 +5,7 @@ import { defined } from '@shared/guards'
 import { isIesPath, LIGHT_FILE_FIELDS } from './engineFields'
 import { LevelFoliage } from './foliage'
 import { LevelLandscape } from './landscape'
-import { upgradedLevel } from './levelUpgrade'
+import { upgradedEngineValues, upgradedLevel } from './levelUpgrade'
 import { AmbientZone, Attenuation, Reverb, SoundGroup } from './sound'
 import { LevelWorld } from './world'
 
@@ -273,9 +273,13 @@ export const QualityResolution = z.preprocess(
 export type QualityResolution = z.infer<typeof QualityResolution>
 
 /** Engine settings by field (any of `engine.schema` families and world options), with the
- *  quality preset, per-group levels and the resolution. */
+ *  quality preset, per-group levels and the resolution. A project's and a scene's alike: the
+ *  fields the engine renamed take their new names as they are read (`upgradedEngineValues`). */
 export const EngineSettings = z.object({
-  values: z.record(z.string(), JsonValue).optional(),
+  // Called through: `levelUpgrade.ts` imports this file, and may be the one evaluated first.
+  values: z
+    .preprocess(values => upgradedEngineValues(values), z.record(z.string(), JsonValue))
+    .optional(),
   quality: z
     .object({
       preset: z.string().optional(),

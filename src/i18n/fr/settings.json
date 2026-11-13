@@ -9,6 +9,7 @@
       "shadows": "Ombres",
       "textures": "Textures",
       "effects": "Effets",
+      "foliage": "Feuillage",
       "indirectLight": "Lumière indirecte",
       "sky": "Ciel"
     },

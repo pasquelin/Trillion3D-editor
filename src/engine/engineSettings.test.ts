@@ -86,7 +86,7 @@ describe('applyEngineSettings', () => {
     ])
   })
 
-  it('writes the schema default of a value that has gone, alone and inside a family', () => {
+  it('writes the schema default of a world field that has gone, and clears a family’s', () => {
     const schema = {
       ...SCHEMA,
       families: [
@@ -105,18 +105,62 @@ describe('applyEngineSettings', () => {
       set bounce(value: unknown) {
         writes.push(`bounce ${String(value)}`)
       },
-      set film(value: unknown) {
-        writes.push(`film ${JSON.stringify(value)}`)
+      set film(options: Record<string, unknown>) {
+        const fields = Object.entries(options).map(([field, value]) => `${field}=${String(value)}`)
+        writes.push(`film ${fields.join()}`)
       },
     } as unknown as World // a stand-in recording the members the call writes
     applyEngineSettings(world, schema, { values: { bounce: false, exposure: 2 } })
-    expect(writes).toEqual(['bounce false', 'film {"exposure":2}'])
+    expect(writes).toEqual(['bounce false', 'film exposure=2'])
     writes.length = 0
     applyEngineSettings(world, schema, { values: {} })
-    expect(writes.sort()).toEqual(['bounce true', 'film {"exposure":1}'])
+    // `undefined` gives the field back to the preset: the engine clears what the page wrote of it.
+    expect(writes.sort()).toEqual(['bounce true', 'film exposure=undefined'])
     writes.length = 0
     applyEngineSettings(world, schema, { values: {} })
     expect(writes).toEqual([])
+  })
+
+  it('lets the preset write a family field again once the settings leave it out', () => {
+    const schema = {
+      ...SCHEMA,
+      families: [
+        {
+          name: 'foliage',
+          member: 'foliage',
+          group: 'foliage',
+          fields: { foliageDensityScale: { default: 1 } },
+        },
+      ],
+    } as unknown as EngineSchema // only the families are read
+    /** What each preset's Foliage level writes, as the engine's table says. */
+    const LEVELS: Record<string, number> = { smooth: 0, balanced: 0.4 }
+    const page = new Map<string, unknown>()
+    let preset = 'balanced'
+    const world = {
+      quality: {
+        set() {},
+        set preset(name: string) {
+          preset = name
+        },
+        resolution: {},
+      },
+      // The engine's family setter: a value writes the page's layer, `undefined` or `null` clears it.
+      set foliage(options: Record<string, unknown>) {
+        for (const [field, value] of Object.entries(options))
+          if (value == null) page.delete(field)
+          else page.set(field, value)
+      },
+    } as unknown as World // a stand-in with the members the call writes
+    // The page's value over the preset's level, the level's, else the default.
+    const drawn = () => page.get('foliageDensityScale') ?? LEVELS[preset] ?? 1
+    const quality = { preset: 'balanced' }
+    applyEngineSettings(world, schema, { values: { foliageDensityScale: 0.7 }, quality })
+    expect(drawn()).toBe(0.7)
+    applyEngineSettings(world, schema, { quality })
+    expect(drawn()).toBe(0.4)
+    applyEngineSettings(world, schema, { quality: { preset: 'smooth' } })
+    expect(drawn()).toBe(0)
   })
 
   /** A world recording what is written of its quality and its live physics. */

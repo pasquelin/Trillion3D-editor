@@ -342,6 +342,28 @@ export const armsOf = (file: Raw, version: number): Raw => ({
 /** `upgradedScene`'s scene alone, read where the project is not seen. */
 export const upgradedLevel = (level: unknown): unknown => upgradedScene(level).level
 
+/** The engine's fields renamed since a project or a scene saved them, new name by old. */
+const RENAMED_ENGINE_FIELDS: ReadonlyMap<string, string> = new Map([
+  ['contactShadowBendMaxLights', 'contactShadowMaxLights'],
+  ['contactShadowBendSurfaceThickness', 'contactShadowSurfaceThickness'],
+])
+
+/**
+ * The engine values a project or a scene saved (`engine.values`), each field the engine renamed
+ * under its new name: the engine refuses the old one, and its value would be lost. One saved
+ * under the new name wins.
+ */
+export function upgradedEngineValues(values: unknown): unknown {
+  if (!isPlainRecord(values)) return values
+  return Object.fromEntries(
+    Object.entries(values).flatMap(([field, value]) => {
+      const renamed = RENAMED_ENGINE_FIELDS.get(field)
+      if (!renamed) return [[field, value]]
+      return values[renamed] === undefined ? [[renamed, value]] : []
+    }),
+  )
+}
+
 const SPRING_ARM_NAME = /^spring ?arm$/i
 const CAPSULE_NAME = /^capsule$/i
 

@@ -9,6 +9,7 @@
       "shadows": "Bayangan",
       "textures": "Tekstur",
       "effects": "Efek",
+      "foliage": "Vegetasi",
       "indirectLight": "Cahaya tidak langsung",
       "sky": "Langit"
     },

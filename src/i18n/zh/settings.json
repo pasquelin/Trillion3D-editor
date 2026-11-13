@@ -9,6 +9,7 @@
       "shadows": "阴影",
       "textures": "贴图",
       "effects": "特效",
+      "foliage": "植被",
       "indirectLight": "间接光照",
       "sky": "天空"
     },

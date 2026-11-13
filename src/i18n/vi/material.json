@@ -247,7 +247,9 @@
       "functionCall": "Gọi hàm",
       "functionInput": "Đầu vào hàm",
       "functionOutput": "Đầu ra hàm",
-      "reroute": "Định tuyến lại"
+      "reroute": "Định tuyến lại",
+      "perInstanceFadeAmount": "Mờ dần theo từng instance",
+      "perInstanceRandom": "Ngẫu nhiên theo từng instance"
     },
     "nodeHints": {
       "constant": "Một giá trị cố định, từ một đến bốn thành phần: một số, một màu hoặc một vectơ",
@@ -316,7 +318,9 @@
       "functionCall": "Tính một hàm vật liệu: các chân vào và ra là của hàm, theo tên",
       "functionInput": "Một chân mà lệnh gọi hàm cung cấp; giá trị của nó được dùng khi lệnh gọi không nối gì vào đó",
       "functionOutput": "Một giá trị mà hàm trả cho người gọi, dưới tên của nó",
-      "reroute": "Một khúc cong trên dây: nó truyền tiếp những gì đầu vào đọc được, và không tốn gì khi vật liệu đã dựng xong"
+      "reroute": "Một khúc cong trên dây: nó truyền tiếp những gì đầu vào đọc được, và không tốn gì khi vật liệu đã dựng xong",
+      "perInstanceFadeAmount": "Phần còn lại của một bản sao của một mô hình được instance mà độ mờ dần của nó để lại: 1 dưới khoảng cách bắt đầu của nó, giảm về 0 ở khoảng cách kết thúc; 1 trên mọi đối tượng khác.",
+      "perInstanceRandom": "Một số ngẫu nhiên từ 0 đến 1 riêng của từng bản sao của một mô hình được instance, giống nhau ở mỗi khung hình và trong mỗi lượt vẽ; 0 trên mọi đối tượng khác. Dùng để thay đổi sắc độ hoặc tỉ lệ từ bản sao này sang bản sao khác."
     },
     "outputs": {
       "baseColor": "Màu cơ sở",

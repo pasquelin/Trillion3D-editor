@@ -38,6 +38,7 @@ const GROUPS: Record<Group, null> = {
   textures: null,
   effects: null,
   indirectLight: null,
+  foliage: null,
 }
 const MODES: Record<Mode, null> = {
   native: null,

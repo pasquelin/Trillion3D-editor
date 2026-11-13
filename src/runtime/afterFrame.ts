@@ -25,9 +25,8 @@ type Verdict = NonNullable<
 const WAITING: ReadonlySet<Verdict> = new Set<Verdict>(['heldOnAnswer', 'targetsAwaited'])
 
 /**
- * What waits with a deadline is let go at the latest this long after it was handed over, whatever
- * the frames say: a hidden page sends none, and a stream of held ones must not pile textures up
- * either. What waits on a frame alone has none.
+ * What waits is let go at the latest this long after it was handed over, whatever the frames say:
+ * a hidden page sends none, and a stream of held ones must not pile textures up either.
  */
 const FREE_AFTER_MS = 1000
 
@@ -38,11 +37,9 @@ type Batch = { held: readonly Held[]; due: number }
 type Waiting = {
   /** In the order they were handed over, so each falls due after the one before. */
   batches: Batch[]
-  /** What waits on a frame alone, whatever the time (`deadline: false`). */
-  frameOnly: Held[]
   /** Its hook on the world's frames, while something waits. */
   off: (() => void) | null
-  /** Its timer, set for the first batch's due time, while a batch waits. */
+  /** Its timer, set for the first batch's due time, while something waits. */
   timer: ReturnType<typeof setTimeout> | null
   /** The world was disposed (`freeWithWorld`): nothing waits on it any more. */
   disposed: boolean
@@ -50,13 +47,7 @@ type Waiting = {
 const worlds = new WeakMap<FrameWorld, Waiting>()
 
 const waitingOn = (world: FrameWorld): Waiting =>
-  cachedOn(worlds, world, () => ({
-    batches: [],
-    frameOnly: [],
-    off: null,
-    timer: null,
-    disposed: false,
-  }))
+  cachedOn(worlds, world, () => ({ batches: [], off: null, timer: null, disposed: false }))
 
 /** Every one let go now, though one refuses: the first refusal is thrown once all went. */
 export const disposeAll = (held: Iterable<Held>): void => runEach(held, one => one.dispose())
@@ -64,29 +55,21 @@ export const disposeAll = (held: Iterable<Held>): void => runEach(held, one => o
 /**
  * `held` let go after `world`'s next frame that drew an image, which may still sample it (asked
  * for, as a view drawing on demand would not come), or a second after it was handed over at the
- * latest, or at once without a world or on a disposed one. `deadline: false`: no second, a frame
- * or the world going alone — for what holds no GPU memory, but that the engine's next frame may
- * still walk (a node it named apart in the last one).
+ * latest, or at once without a world or on a disposed one.
  */
-export function freeAfterFrame(
-  held: readonly Held[],
-  world?: FrameWorld,
-  { deadline = true }: { deadline?: boolean } = {},
-): void {
+export function freeAfterFrame(held: readonly Held[], world?: FrameWorld): void {
   if (held.length === 0) return
   const waiting = world && waitingOn(world)
   if (!world || !waiting || waiting.disposed) return disposeAll(held)
-  if (deadline) {
-    // A copy: the caller's list is its own to change.
-    waiting.batches.push({ held: [...held], due: performance.now() + FREE_AFTER_MS })
-    waiting.timer ??= setTimeout(() => freeDue(waiting), FREE_AFTER_MS)
-  } else waiting.frameOnly.push(...held)
+  // A copy: the caller's list is its own to change.
+  waiting.batches.push({ held: [...held], due: performance.now() + FREE_AFTER_MS })
   waiting.off ??= world.onFrame(frame => {
     // The engine keeps drawing what it was handed while the device owes it an answer.
     const verdict = frame.metrics?.frameVerdict
     if (verdict && WAITING.has(verdict)) return
     freeWaiting(waiting)
   })
+  waiting.timer ??= setTimeout(() => freeDue(waiting), FREE_AFTER_MS)
   world.invalidate()
 }
 
@@ -98,24 +81,22 @@ function freeDue(waiting: Waiting): void {
   const due = waiting.batches.splice(0, later === -1 ? waiting.batches.length : later)
   const next = waiting.batches[0]
   if (next) waiting.timer = setTimeout(() => freeDue(waiting), next.due - now)
-  // The hook stays for what waits on a frame alone.
-  else if (waiting.frameOnly.length === 0) {
+  else {
     waiting.off?.()
     waiting.off = null
   }
   disposeAll(due.flatMap(batch => batch.held))
 }
 
-/** Everything that waits let go, taken out of its lists first: once, though one refuses. */
+/** Everything that waits let go, taken out of its list first: once, though one refuses. */
 function freeWaiting(waiting: Waiting): void {
   waiting.off?.()
   waiting.off = null
   if (waiting.timer !== null) clearTimeout(waiting.timer)
   waiting.timer = null
-  const { batches, frameOnly } = waiting
+  const { batches } = waiting
   waiting.batches = []
-  waiting.frameOnly = []
-  disposeAll([...batches.flatMap(batch => batch.held), ...frameOnly])
+  disposeAll(batches.flatMap(batch => batch.held))
 }
 
 /**

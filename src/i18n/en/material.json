@@ -247,7 +247,9 @@
       "functionCall": "Function Call",
       "functionInput": "Function Input",
       "functionOutput": "Function Output",
-      "reroute": "Reroute"
+      "reroute": "Reroute",
+      "perInstanceFadeAmount": "Per Instance Fade Amount",
+      "perInstanceRandom": "Per Instance Random"
     },
     "nodeHints": {
       "constant": "A fixed value of one to four components: a number, a colour, a vector",
@@ -316,7 +318,9 @@
       "functionCall": "Computes a material function: its input and output pins are the function’s, by name",
       "functionInput": "A pin a call of the function feeds; its value is used when the call wires nothing into it",
       "functionOutput": "A value the function gives to whoever calls it, under its name",
-      "reroute": "A bend in a wire: it hands on what its input reads, costing nothing once the material is built"
+      "reroute": "A bend in a wire: it hands on what its input reads, costing nothing once the material is built",
+      "perInstanceFadeAmount": "How much of a copy of an instanced model is left by its fade: 1 nearer than its start cull distance, falling to 0 at its end; 1 on any other object.",
+      "perInstanceRandom": "A random number from 0 to 1, its own for each copy of an instanced model and the same at every image and in every pass; 0 on any other object. Use it to vary tint or scale from one copy to the next."
     },
     "outputs": {
       "baseColor": "Base Color",

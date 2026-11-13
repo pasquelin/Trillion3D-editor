@@ -247,7 +247,9 @@
       "functionCall": "Funktionsaufruf",
       "functionInput": "Funktionseingabe",
       "functionOutput": "Funktionsausgabe",
-      "reroute": "Umleitung"
+      "reroute": "Umleitung",
+      "perInstanceFadeAmount": "Ausblenden je Instanz",
+      "perInstanceRandom": "Zufall je Instanz"
     },
     "nodeHints": {
       "constant": "Ein fester Wert mit einer bis vier Komponenten: eine Zahl, eine Farbe, ein Vektor",
@@ -316,7 +318,9 @@
       "functionCall": "Berechnet eine Materialfunktion: ihre Eingangs- und Ausgangspins sind die der Funktion, nach Namen",
       "functionInput": "Ein Pin, den ein Aufruf der Funktion speist; sein Wert dient, wenn der Aufruf nichts hineinverbindet",
       "functionOutput": "Ein Wert, den die Funktion an ihren Aufrufer gibt, unter ihrem Namen",
-      "reroute": "Ein Knick in einem Draht: Er reicht weiter, was sein Eingang liest, und kostet nach dem Aufbau des Materials nichts"
+      "reroute": "Ein Knick in einem Draht: Er reicht weiter, was sein Eingang liest, und kostet nach dem Aufbau des Materials nichts",
+      "perInstanceFadeAmount": "Der Anteil, den das Ausblenden von der Kopie eines instanzierten Modells übrig lässt: 1 unterhalb seiner Startdistanz, bis 0 bei seiner Enddistanz absinkend; 1 bei jedem anderen Objekt.",
+      "perInstanceRandom": "Eine Zufallszahl von 0 bis 1, eigen für jede Kopie eines instanzierten Modells, in jedem Bild und in jedem Durchgang gleich; 0 bei jedem anderen Objekt. Dient dazu, Farbton oder Maßstab von Kopie zu Kopie zu variieren."
     },
     "outputs": {
       "baseColor": "Basisfarbe",

@@ -125,6 +125,38 @@
         "skyLightScatteringFields": {
           "strength": "雾的颜色有多少来自天空光而非其自身，范围 0 到 1；默认 0。",
           "roughness": "读取天空图像时的模糊程度，范围 0 到 1：越高，光线越柔和；默认 0.15。"
+        },
+        "cubemap": "一张立方体贴图（由宿主提供的、环绕场景的天空图像），雾依方向从中读取颜色：使用它时，雾的颜色和太阳的光晕不再被读取，由染色后的立方体贴图提供颜色。",
+        "cubemapFields": {
+          "averageUntil": "与眼睛的距离，单位为米，在此距离内，光线只读取立方体贴图各面在其方向周围的平均颜色；默认 10。",
+          "sharpFrom": "与眼睛的距离，单位为米，从此距离起，光线以最清晰的程度读取立方体贴图；更近处则渐变为平均颜色；默认 1000。",
+          "tint": "按通道（红、绿、蓝，线性，至少为 0）给出的系数，从立方体贴图读到的颜色会乘以它：白色保持原样。",
+          "turn": "立方体贴图绕垂直轴的旋转，单位为度，范围 0 到 360。"
+        },
+        "screenSpaceScattering": "对雾和一部分已照亮的画面在屏幕平面内做模糊，用于雾多次散射的光：默认关闭；一个对象，即便为空，也会连同它所列出的字段将其开启。",
+        "screenSpaceScatteringFields": {
+          "blurControl": "构建模糊纹理时，把更模糊的层级重新注入较清晰层级的比例，范围 0 到 1：1 会把散射缩减为单一的平均颜色；默认 0.5。",
+          "sceneColorScatteringAmountPower": "应用缩放后，作用于散射画面量的幂，至少为 0：低于 1 时，雾较薄的地方散射更多；默认 1。",
+          "sceneColorScatteringAmountScale": "注入模糊的已照亮画面的比例，至少为 0：0 只散射雾的光，1 散射雾和画面的光，更高则在雾较薄处散射更多画面，但不会超过画面本身所含；默认 1。",
+          "spreadScale": "扩散的缩放，至少为 0：像素所读取的模糊纹理层级；越高，场景和浓雾越模糊，过高则会在深度边缘留下光晕；默认 0.1。"
+        },
+        "secondLayer": "沿同样的光线叠加在第一层之上的第二层雾：有自己的密度、衰减和高度；它沿用第一层的颜色、不透明度、距离和光晕。密度为 0（默认）时则不添加。",
+        "secondLayerFields": {
+          "baseDensity": "第二层在其底部的厚度，每米计，范围 0 到 1；默认 0，即没有第二层。越高，越早遮住远处。",
+          "falloff": "第二层随高度上升而变稀的速度，每米计，范围 0 到 0.2：其密度每隔 1 ÷ 该值米减半；默认 0.02。",
+          "heightShift": "第二层底部相对于第一层基础高度的偏移，单位为米：为正则在其上方，为负则在其下方。"
+        },
+        "volumetric": "让灯光穿过雾而散射的体积，在阴影切断光线之处形成光束：默认关闭；一个对象，即便为空，也会连同它所列出的字段将其开启。",
+        "volumetricFields": {
+          "anisotropy": "光在体积中散射的方式，范围 −0.99 到 0.99：0 表示各方向均等，趋近 1 则偏向前方即光的方向，趋近 −1 则偏向光源；从侧面看光束需要接近 0 的值；默认 0.2。",
+          "densityScale": "应用于体积从高度雾中读取的消光的系数，至少为 0：高于 1 时，粒子吸收更多；默认 1。",
+          "fadeInLength": "体积从起点开始逐渐显现所经过的距离，单位为米；0 则不做柔化。",
+          "glow": "雾按通道（至少为 0）发出的光，光线每穿过一米就加一次：光线穿过的雾越多，加得越多；1 相当于每米百分之一；默认黑色。",
+          "particleColor": "粒子散射的每个通道的光的比例（红、绿、蓝，范围 0 到 1）：水为白色，灰尘更暗；默认白色。",
+          "reach": "体积从起点之后沿视线所覆盖的距离，单位为米，至少为 0：越长，其网格的粗糙越明显；默认 60。",
+          "startAt": "体积开始处与眼睛的距离，单位为米；默认 0。",
+          "staticLightingScatteringIntensity": "体积所散射的预计算间接光（体积光照贴图）的比例，至少为 0：即固定灯光的间接光，以及静态灯光的直接光和间接光，任何动态灯光都不会提供给它；默认 1。",
+          "useFogColors": "让灯光以雾自身的颜色散射（天空光用雾的颜色，太阳用其光晕的颜色），使体积与远处的雾协调，代价是表面接收不到的光。"
         }
       },
       "clouds": {
@@ -525,8 +557,6 @@
         "shadowOcclusionCulling": "避免在阴影贴图中绘制那些投射阴影、但被已绘内容遮挡的对象，从而减少同一页面中绘制的对象数量。更改此设置会重建阴影池及其页面。默认启用。",
         "shadowDynamicHzb": "为阴影贴图的深度金字塔增加第二层，专供动态对象使用：静态对象仅与静态层进行测试，动态对象则与两层都进行测试。适用于被动态对象大量过度绘制的缓存场景，例如固定太阳下的森林；此时金字塔占用的内存翻倍。默认禁用。",
         "shadowOcclusionFullUpdate": "每一帧在所有页面上重建阴影贴图的深度金字塔，而不仅是本帧绘制过的页面。开销更大，且所产生的画面仍有待验收测试确认。仅在遮挡阴影剔除开启时才有效。默认禁用。",
-        "shadowMaxFarCascades": "平行光可拥有的远层级数上限，无论其自身设置如何。这些层级只计数而不绘制，因为贴图已在任何距离上承载由簇构成的对象；此时距离场级联会在其末端淡出。为 0 则不设任何远层级。默认为 10。",
-        "shadowFarDistanceOverride": "在本引擎中没有可见效果：强制距离只会移动远层级的末端，而这些层级不绘制任何阴影。当其大于 0 时，它会以米为单位取代每盏平行光的远距离；否则每盏灯保留自己的远距离。默认为 0。",
         "distanceFieldDistanceScale": "将每盏平行光的距离场阴影距离乘以此系数，取值 0.0001 到 10000：低于 1 时，级联变短；高于 1 时，级联变长。默认为 1。",
         "distanceFieldShadowing": "决定太阳是否可以拥有距离场阴影级联：这是此功能的总开关。关闭后，无论质量设置及每盏灯的设置如何，都不设置任何级联。默认启用。",
         "distanceFieldShadowQuality": "一条穿过网格距离场的追踪射线的步数：“0”不设置任何级联，“1”追踪二十步，“2”三十二步，“3”六十四步。步数越多越精确，但也越慢；这些射线即太阳阴影在表面缓存贴图上所用的射线。默认为“3”。",
@@ -543,8 +573,6 @@
         "contactShadowOverrideCastingIntensity": "光源的接触阴影在其射线触及投射接触阴影的表面处的强度，即除眼睛或禁用接触阴影的对象之外的所有表面。不小于 0 时，它替代每个光源的强度，并以 1 为上限。默认值为 -1，即每个光源自身的强度。",
         "contactShadowOverrideNonCastingIntensity": "光源的接触阴影在其射线触及不投射接触阴影的表面处的强度，即眼睛或禁用接触阴影的对象的表面。不小于 0 时，它替代每个光源的强度，并以 1 为上限。默认值为 -1，即每个光源自身的强度。",
         "contactShadowMethod": "选择光源投射接触阴影的方式：“0”为每个受光像素向光源发出一条短随机射线；“1”则使用 Bend 阴影，这是一张在光照计算之前生成的贴图，通过在屏幕上推进一道六十四像素的波前，直至到达各光源在屏幕上的位置。默认值为 “0”。",
-        "contactShadowBendSurfaceThickness": "当 Bend 射线遇到像素时，该像素所代表的表面厚度，取值大于 0 且不超过 1，以像素与远平面之间剩余深度的比例表示。数值越大，阴影覆盖得越广但越淡。仅用于方法“1”。默认值为 0.005。",
-        "contactShadowBendMaxLights": "一帧中由 Bend 阴影服务的光源数量，取值 1 到 16：平行光优先，其次是离眼睛最近的局部光源；其余光源则发出短随机射线。每个光源都要占用一张与图像同尺寸的贴图，在 1080p 下约 8 MB，在 4K 下约 33 MB。仅用于方法“1”。默认值为 8。",
         "contactShadowIntensityMode": "选择如何确定 Bend 阴影的强度：“0”按受影响的表面取值，若其对象投射接触阴影则使用投射强度；“1”根据被遮挡像素的深度，经过渐变，将强度从不投射过渡到投射；“2”则到处使用投射强度。仅用于方法“1”。默认值为 “0”。",
         "contactShadowIntensityFadeStart": "以厘米计的深度，超过此深度后，Bend 阴影的强度由不投射过渡到投射。仅当强度模式为“1”时生效。默认值为 1600 cm（16 m）。",
         "contactShadowIntensityFadeLength": "该渐变的长度，以厘米计，必须大于 0。仅当强度模式为“1”时生效。默认值为 800 cm（8 m）。",
@@ -741,7 +769,9 @@
         "translucentRectLights": "使半透明表面被矩形光作为矩形照亮。禁用时，该表面将其视为位于中心的点光源；不透明表面始终使用矩形。仅在会话开启时读取一次。默认禁用。",
         "lightMinScreenRadius": "点光源、聚光灯或矩形光的包围球需要覆盖的屏幕比例，才会在透视视图中被绘制。半径为 1.5 m 或更小的光源，超过 50 m 时会被剔除，包括其光照和阴影；更大的光源则在约为其半径 33 倍的距离之外被剔除。0 表示不根据大小剔除任何光源。默认 0.03。",
         "lightMaxDrawDistanceScale": "应用于各光源自身绘制距离的系数：在透视视图中，超过其距离乘以该系数的光源会被剔除。绘制距离为 0 的光源没有上限。默认 1。",
-        "lightDrawRangeFollowsFieldOfView": "用于判断最小屏幕占比的光源距离，随水平视野相对于 90 度的比例而变化：视野更窄（例如缩放）时，小光源会在更长时间内保持靠近眼睛。禁用时，该距离不做调整。默认启用。"
+        "lightDrawRangeFollowsFieldOfView": "用于判断最小屏幕占比的光源距离，随水平视野相对于 90 度的比例而变化：视野更窄（例如缩放）时，小光源会在更长时间内保持靠近眼睛。禁用时，该距离不做调整。默认启用。",
+        "contactShadowMaxLights": "屏幕空间接触阴影在一帧中服务的灯光数量，范围 1 到 16；默认 8。先处理太阳光，再处理最靠近眼睛的局部灯光；其余的保留短的随机光线。每盏灯需要一张与画面同尺寸的纹理（每像素 4 字节：1080p 下约 8 MB）。仅用于方法 1。",
+        "contactShadowSurfaceThickness": "屏幕空间阴影的光线遇到某个像素所代表的表面时，赋予该表面的厚度，范围从接近 0 到 1，以到远平面的剩余深度的比例计；默认 0.005。越厚，阴影覆盖越多，也越淡。仅用于方法 1。"
       },
       "sampledLights": {
         "sampledLights": "通过从射向每个像素的众多光源中抽取少数光源来照亮视图，然后在时间和空间上降噪：即使有大量投影阴影，成本也保持固定。适合在有大量投影阴影的光源丰富场景中启用。默认禁用。",
@@ -1643,9 +1673,7 @@
       },
       "customDepth": {
         "customDepth": "决定是否绘制自定义深度，取值 0 到 3：“0” 将其剔除；“1” 绘制它，目标在对象请求时创建、之后释放；“2” 创建后保留这些目标；“3” 同 “2”，并且还写入模板，附带每个对象各自的值和写入遮罩。默认 1。",
-        "customDepthOrder": "在此引擎中无效：自定义深度是一个独立视图，先于主视图绘制。在有意义的地方，“0” 将其置于不透明表面之前，“1” 置于其后，“2” 仅在视图读取贴花处置于其前，否则置于其后。默认 2。",
-        "customDepthTemporalAAJitter": "决定是否保留自定义深度中视图的时间抖动：去除后，后处理轮廓的边缘不再闪烁。仅在时间抗锯齿（TAA）运行时生效。默认启用。",
-        "customDepthEnableFastClear": "允许硬件通过其快速路径清除自定义深度目标。在此引擎中无效：WebGPU 不提供快速清除。默认禁用。"
+        "customDepthTemporalAAJitter": "决定是否保留自定义深度中视图的时间抖动：去除后，后处理轮廓的边缘不再闪烁。仅在时间抗锯齿（TAA）运行时生效。默认启用。"
       },
       "postProcessMaterial": {
         "postProcessMaterials": "决定是否绘制图像中承载的后处理材质，即添加到场景效果上的那些；禁用后，图像在不含它们的情况下显示。默认启用。",
@@ -2112,6 +2140,10 @@
         "skyLightCubemapMaxResolution": "天空光立方体的最大边长，单位为纹素，仅当其大于 0 时生效；小于等于 0 时保留光源自身的尺寸。默认 -1。",
         "skyLightCaptureSupersample": "天空光采集中，场景面以立方体边长的若干倍绘制，再取平均缩回原尺寸的系数，范围 1 到 8：开销更大，但更平滑。默认 1。",
         "skyLightCaptureLodDistanceScale": "应用于采集场景所请求细节层级的系数：高于 1 时，各面绘制更精细的几何体；零或负值按 1 处理。默认 1。"
+      },
+      "foliage": {
+        "foliageDensityScale": "实例化模型中被绘制的副本比例（指跟随密度的那些副本）：若副本的每实例随机数不高于该值，就会被绘制。1 全部保留，0 一个不留；植被质量组会写入它（流畅为 0，均衡为 0.4，精细为 0.8）。",
+        "grassDensityScale": "地形上草生长的密度缩放，再乘以每种草类型的缩放：0 则不长草。植被质量组会将它与植被密度一同写入。"
       }
     },
     "world": {
@@ -2762,6 +2794,38 @@
           "skyLightScatteringFields": {
             "strength": "天空占比",
             "roughness": "模糊"
+          },
+          "cubemap": "每个立方体的颜色",
+          "cubemapFields": {
+            "averageUntil": "平均至（米）",
+            "sharpFrom": "清晰起于（米）",
+            "tint": "色调",
+            "turn": "旋转（°）"
+          },
+          "screenSpaceScattering": "屏幕散射",
+          "screenSpaceScatteringFields": {
+            "blurControl": "模糊控制",
+            "sceneColorScatteringAmountPower": "散射幂",
+            "sceneColorScatteringAmountScale": "散射的画面比例",
+            "spreadScale": "扩散"
+          },
+          "secondLayer": "第二层",
+          "secondLayerFields": {
+            "baseDensity": "密度（/米）",
+            "falloff": "稀释（/米）",
+            "heightShift": "高度偏移（米）"
+          },
+          "volumetric": "体积雾",
+          "volumetricFields": {
+            "anisotropy": "各向异性",
+            "densityScale": "密度缩放",
+            "fadeInLength": "渐入（米）",
+            "glow": "辉光",
+            "particleColor": "粒子颜色",
+            "reach": "范围（米）",
+            "startAt": "起点（米）",
+            "staticLightingScatteringIntensity": "烘焙间接光",
+            "useFogColors": "雾的颜色"
           }
         },
         "clouds": {
@@ -3162,8 +3226,6 @@
           "shadowOcclusionCulling": "遮挡阴影剔除",
           "shadowDynamicHzb": "动态阴影 Hi-Z",
           "shadowOcclusionFullUpdate": "金字塔完整重算",
-          "shadowMaxFarCascades": "远级联上限",
-          "shadowFarDistanceOverride": "强制远距离",
           "distanceFieldDistanceScale": "级联距离缩放",
           "distanceFieldShadowing": "距离场阴影",
           "distanceFieldShadowQuality": "级联质量",
@@ -3180,8 +3242,6 @@
           "contactShadowOverrideCastingIntensity": "强制强度（投射）",
           "contactShadowOverrideNonCastingIntensity": "强制强度（不投射）",
           "contactShadowMethod": "接触阴影方法",
-          "contactShadowBendSurfaceThickness": "Bend 表面厚度",
-          "contactShadowBendMaxLights": "Bend 最大光源数",
           "contactShadowIntensityMode": "接触强度模式",
           "contactShadowIntensityFadeStart": "强度渐变起点",
           "contactShadowIntensityFadeLength": "强度渐变长度",
@@ -3378,7 +3438,9 @@
           "translucentRectLights": "半透明矩形光",
           "lightMinScreenRadius": "光源最小屏幕占比",
           "lightMaxDrawDistanceScale": "绘制距离缩放",
-          "lightDrawRangeFollowsFieldOfView": "距离跟随视野"
+          "lightDrawRangeFollowsFieldOfView": "距离跟随视野",
+          "contactShadowMaxLights": "接触阴影灯光",
+          "contactShadowSurfaceThickness": "接触阴影的表面厚度"
         },
         "sampledLights": {
           "sampledLights": "采样光源",
@@ -4280,9 +4342,7 @@
         },
         "customDepth": {
           "customDepth": "自定义深度模式",
-          "customDepthOrder": "与表面的顺序",
-          "customDepthTemporalAAJitter": "保留时间抖动",
-          "customDepthEnableFastClear": "快速清除"
+          "customDepthTemporalAAJitter": "保留时间抖动"
         },
         "postProcessMaterial": {
           "postProcessMaterials": "绘制后处理材质",
@@ -4749,6 +4809,10 @@
           "skyLightCubemapMaxResolution": "天空立方体最大尺寸",
           "skyLightCaptureSupersample": "采集超采样",
           "skyLightCaptureLodDistanceScale": "采集细节距离系数"
+        },
+        "foliage": {
+          "foliageDensityScale": "植被密度缩放",
+          "grassDensityScale": "草密度缩放"
         }
       },
       "world": {
@@ -5307,11 +5371,165 @@
         "ragdoll": {
           "mode": "启动时模式",
           "strength": "肌肉力量",
-          "hold": "保持"
+          "hold": "保持",
+          "collision": "碰撞",
+          "collisionFields": {
+            "enabled": "启用",
+            "objectType": "对象类型",
+            "profile": "配置",
+            "responses": "响应",
+            "responsesFields": {
+              "camera": "相机",
+              "destructible": "可破坏物",
+              "engineTrace1": "引擎通道 1",
+              "engineTrace2": "引擎通道 2",
+              "engineTrace3": "引擎通道 3",
+              "engineTrace4": "引擎通道 4",
+              "engineTrace5": "引擎通道 5",
+              "engineTrace6": "引擎通道 6",
+              "gameTrace1": "游戏通道 1",
+              "gameTrace10": "游戏通道 10",
+              "gameTrace11": "游戏通道 11",
+              "gameTrace12": "游戏通道 12",
+              "gameTrace13": "游戏通道 13",
+              "gameTrace14": "游戏通道 14",
+              "gameTrace15": "游戏通道 15",
+              "gameTrace16": "游戏通道 16",
+              "gameTrace17": "游戏通道 17",
+              "gameTrace18": "游戏通道 18",
+              "gameTrace19": "游戏通道 19",
+              "gameTrace2": "游戏通道 2",
+              "gameTrace20": "游戏通道 20",
+              "gameTrace21": "游戏通道 21",
+              "gameTrace22": "游戏通道 22",
+              "gameTrace23": "游戏通道 23",
+              "gameTrace24": "游戏通道 24",
+              "gameTrace25": "游戏通道 25",
+              "gameTrace26": "游戏通道 26",
+              "gameTrace27": "游戏通道 27",
+              "gameTrace28": "游戏通道 28",
+              "gameTrace29": "游戏通道 29",
+              "gameTrace3": "游戏通道 3",
+              "gameTrace30": "游戏通道 30",
+              "gameTrace31": "游戏通道 31",
+              "gameTrace32": "游戏通道 32",
+              "gameTrace33": "游戏通道 33",
+              "gameTrace34": "游戏通道 34",
+              "gameTrace35": "游戏通道 35",
+              "gameTrace36": "游戏通道 36",
+              "gameTrace37": "游戏通道 37",
+              "gameTrace38": "游戏通道 38",
+              "gameTrace39": "游戏通道 39",
+              "gameTrace4": "游戏通道 4",
+              "gameTrace40": "游戏通道 40",
+              "gameTrace41": "游戏通道 41",
+              "gameTrace42": "游戏通道 42",
+              "gameTrace43": "游戏通道 43",
+              "gameTrace44": "游戏通道 44",
+              "gameTrace45": "游戏通道 45",
+              "gameTrace46": "游戏通道 46",
+              "gameTrace47": "游戏通道 47",
+              "gameTrace48": "游戏通道 48",
+              "gameTrace49": "游戏通道 49",
+              "gameTrace5": "游戏通道 5",
+              "gameTrace50": "游戏通道 50",
+              "gameTrace6": "游戏通道 6",
+              "gameTrace7": "游戏通道 7",
+              "gameTrace8": "游戏通道 8",
+              "gameTrace9": "游戏通道 9",
+              "pawn": "角色",
+              "physicsBody": "物理体",
+              "vehicle": "载具",
+              "visibility": "可见性",
+              "worldDynamic": "动态世界",
+              "worldStatic": "静态世界"
+            }
+          },
+          "selfCollision": "部件间碰撞",
+          "struckBy": "被撞击者"
         },
         "partControl": {
           "strength": "肌肉力量",
-          "blend": "物理占比"
+          "blend": "物理占比",
+          "collision": "碰撞",
+          "collisionFields": {
+            "enabled": "启用",
+            "objectType": "对象类型",
+            "profile": "配置",
+            "responses": "响应",
+            "responsesFields": {
+              "camera": "相机",
+              "destructible": "可破坏物",
+              "engineTrace1": "引擎通道 1",
+              "engineTrace2": "引擎通道 2",
+              "engineTrace3": "引擎通道 3",
+              "engineTrace4": "引擎通道 4",
+              "engineTrace5": "引擎通道 5",
+              "engineTrace6": "引擎通道 6",
+              "gameTrace1": "游戏通道 1",
+              "gameTrace10": "游戏通道 10",
+              "gameTrace11": "游戏通道 11",
+              "gameTrace12": "游戏通道 12",
+              "gameTrace13": "游戏通道 13",
+              "gameTrace14": "游戏通道 14",
+              "gameTrace15": "游戏通道 15",
+              "gameTrace16": "游戏通道 16",
+              "gameTrace17": "游戏通道 17",
+              "gameTrace18": "游戏通道 18",
+              "gameTrace19": "游戏通道 19",
+              "gameTrace2": "游戏通道 2",
+              "gameTrace20": "游戏通道 20",
+              "gameTrace21": "游戏通道 21",
+              "gameTrace22": "游戏通道 22",
+              "gameTrace23": "游戏通道 23",
+              "gameTrace24": "游戏通道 24",
+              "gameTrace25": "游戏通道 25",
+              "gameTrace26": "游戏通道 26",
+              "gameTrace27": "游戏通道 27",
+              "gameTrace28": "游戏通道 28",
+              "gameTrace29": "游戏通道 29",
+              "gameTrace3": "游戏通道 3",
+              "gameTrace30": "游戏通道 30",
+              "gameTrace31": "游戏通道 31",
+              "gameTrace32": "游戏通道 32",
+              "gameTrace33": "游戏通道 33",
+              "gameTrace34": "游戏通道 34",
+              "gameTrace35": "游戏通道 35",
+              "gameTrace36": "游戏通道 36",
+              "gameTrace37": "游戏通道 37",
+              "gameTrace38": "游戏通道 38",
+              "gameTrace39": "游戏通道 39",
+              "gameTrace4": "游戏通道 4",
+              "gameTrace40": "游戏通道 40",
+              "gameTrace41": "游戏通道 41",
+              "gameTrace42": "游戏通道 42",
+              "gameTrace43": "游戏通道 43",
+              "gameTrace44": "游戏通道 44",
+              "gameTrace45": "游戏通道 45",
+              "gameTrace46": "游戏通道 46",
+              "gameTrace47": "游戏通道 47",
+              "gameTrace48": "游戏通道 48",
+              "gameTrace49": "游戏通道 49",
+              "gameTrace5": "游戏通道 5",
+              "gameTrace50": "游戏通道 50",
+              "gameTrace6": "游戏通道 6",
+              "gameTrace7": "游戏通道 7",
+              "gameTrace8": "游戏通道 8",
+              "gameTrace9": "游戏通道 9",
+              "pawn": "角色",
+              "physicsBody": "物理体",
+              "vehicle": "载具",
+              "visibility": "可见性",
+              "worldDynamic": "动态世界",
+              "worldStatic": "静态世界"
+            }
+          },
+          "pose": "姿势",
+          "poseFields": {
+            "normal": "侧向 (°)",
+            "plane": "弯曲 (°)",
+            "twist": "扭转 (°)"
+          }
         },
         "recover": {
           "seconds": "起身时间（s）"
@@ -5355,20 +5573,39 @@
           "body": "身体",
           "bodyFields": {
             "reaction": "反应时间 (s)",
-            "ease": "渐变时长 (s)"
+            "ease": "渐变时长 (s)",
+            "easeShare": "渐变占比",
+            "teleport": "瞬移阈值 (腿)",
+            "touchGap": "接触余量 (腿)"
           },
           "balance": "平衡",
           "balanceFields": {
             "hipSpeed": "髋部速度 (°/s)",
             "legReach": "腿部伸展",
             "hipSide": "侧向弯曲",
-            "hipBack": "后向弯曲"
+            "hipBack": "后向弯曲",
+            "aloft": "滞空时间 (s)",
+            "dropLost": "骨盆下坠",
+            "hang": "悬停延迟 (s)",
+            "hipBend": "髋部弯折 (°)",
+            "leanWithin": "允许的倾斜",
+            "letGo": "松手延迟 (s)",
+            "liftOff": "脚离地 (腿)",
+            "steadySpeed": "静止速度 (腿/s)",
+            "steadyTime": "静止时长 (s)",
+            "straighten": "躯干扶正",
+            "upright": "最小垂直度"
           },
           "teeter": "在边缘摇晃",
           "teeterFields": {
             "drop": "悬空深度 (腿)",
             "lean": "身体后倾 (腿)",
-            "reach": "允许的悬出 (腿)"
+            "reach": "允许的悬出 (腿)",
+            "aside": "第二排间距",
+            "back": "后退时长 (s)",
+            "circle": "手臂画圈时长 (s)",
+            "least": "最小步长",
+            "turn": "线的旋转 (°)"
           },
           "overWall": "翻越墙壁",
           "overWallFields": {
@@ -5377,7 +5614,13 @@
             "bend": "躯干弯曲 (°)",
             "spin": "最大旋转 (°/s)",
             "push": "携带",
-            "time": "最长尝试 (s)"
+            "time": "最长尝试 (s)",
+            "behind": "墙后搜索",
+            "level": "墙的垂直度",
+            "rise": "翻转时长 (s)",
+            "speed": "接近速度 (腿/s)",
+            "tone": "肌张力",
+            "tuck": "膝盖弯曲 (°)"
           },
           "windmill": "风车式摆动",
           "windmillFields": {
@@ -5386,7 +5629,23 @@
             "fast": "最快 (°/s)",
             "reach": "手部够达 (手臂)",
             "phase": "手臂相位差 (°)",
-            "spread": "圆周扩散 (°)"
+            "spread": "圆周扩散 (°)",
+            "accel": "加速度 (rad/s²)",
+            "apart": "腿部间距 (°)",
+            "arm": "肩部力量",
+            "bend": "肘部弯折",
+            "elbow": "肘部力量",
+            "follow": "轴跟随 (0 或 1)",
+            "lagRate": "偏移速度 (°/s)",
+            "legs": "蹬踏",
+            "right": "扶正 (/s)",
+            "still": "静止阈值 (°/s)",
+            "topple": "坠落时长 (坠落)",
+            "trunkTwist": "躯干扭转 (°)",
+            "tuck": "收拢 (°)",
+            "tuckTilt": "收拢倾斜 (°)",
+            "twistTime": "扭转时长 (s)",
+            "within": "扭转容差"
           },
           "look": "视线",
           "lookFields": {
@@ -5401,14 +5660,32 @@
             "reach": "手臂伸展 (手臂)",
             "speed": "速度 (°/s)",
             "shouldered": "有支撑的伸展 (手臂)",
-            "rise": "缓动时间 (s)"
+            "rise": "缓动时间 (s)",
+            "arm": "肩部力量",
+            "cone": "手臂锥角 (°)",
+            "elbow": "肘部力量",
+            "elbowBent": "肘部折叠",
+            "farthest": "手腕最大伸展",
+            "hingeFrom": "折叠起点 (°)",
+            "hingeFull": "完全折叠 (°)",
+            "nearest": "手的最小够达",
+            "straight": "手臂最大伸直",
+            "supportArm": "支撑肩部力量",
+            "supportElbow": "支撑肘部力量",
+            "wrist": "手腕力量"
           },
           "grab": "抓握",
           "grabFields": {
             "reach": "伸展 (手臂)",
             "near": "抓取距离 (手臂)",
             "apart": "双手间距 (手臂)",
-            "hang": "悬挂力度"
+            "hang": "悬挂力度",
+            "elbowOut": "肘部外展",
+            "hover": "悬停",
+            "landTime": "落位时长 (s)",
+            "letDown": "落位速度",
+            "parted": "允许的偏差",
+            "pullShare": "牵引占比"
           },
           "shot": "射击",
           "shotFields": {
@@ -5426,35 +5703,92 @@
             "kneelStoop": "躯干前倾 (°)",
             "holdWound": "手臂时长 (s)",
             "lookWound": "看向伤口 (s)",
-            "turnBack": "转向回正 (°/s)"
+            "turnBack": "转向回正 (°/s)",
+            "armsIn": "手臂到位 (s)",
+            "armsOut": "手臂离开 (s)",
+            "armsYield": "落地时让出 (s)",
+            "backDepth": "背后深度",
+            "foldSeen": "腹部折叠",
+            "frontShot": "正面牵引",
+            "gutsFade": "腹部渐变",
+            "gutsOnset": "腹部延迟 (s)",
+            "gutsSink": "骨盆塌陷",
+            "kneelAhead": "大腿前摆 (°)",
+            "kneelKnee": "膝盖接近",
+            "kneelLanded": "着地速度 (腿/s)",
+            "kneelLate": "坠落延迟 (s)",
+            "kneelPush": "地面推力",
+            "kneelPushHz": "推力刚度 (Hz)",
+            "kneelSag": "塌陷 (°)",
+            "kneelTilt": "坠落倾斜",
+            "kneelTone": "跪姿肌张力 (s)",
+            "outArm": "肩部力量 (手臂张开)",
+            "outElbow": "肘部力量 (手臂张开)",
+            "outSpeed": "手臂伸出速度 (腿/s)",
+            "snapFade": "惊跳衰减",
+            "snapTone": "惊跳肌张力",
+            "spinFooted": "脚部旋转占比",
+            "woundTone": "手捂伤口的肌张力 (s)"
           },
           "getUp": "起身",
           "getUpFields": {
             "wait": "倒地等待 (s)",
-            "blend": "起身过渡时长 (s)"
+            "blend": "起身过渡时长 (s)",
+            "retry": "两次尝试间的拉长"
           },
           "writhe": "倒地扭动",
           "writheFields": {
             "time": "时长 (s)",
             "angle": "摆幅 (°)",
             "period": "周期 (s)",
-            "tone": "张力"
+            "tone": "张力",
+            "phase": "相位差 (°)",
+            "relax": "放松",
+            "restSpeed": "静止速度 (腿/s)",
+            "restSpin": "静止旋转 (°/s)",
+            "restTime": "静止时长 (s)",
+            "spread": "散布",
+            "stir": "恢复"
           },
           "stagger": "承受冲击",
           "staggerFields": {
             "time": "时长 (s)",
             "speed": "满效果速度 (腿/s)",
-            "struck": "击中阈值"
+            "struck": "击中阈值",
+            "muscle": "肌肉流失"
           },
           "fall": "坠落",
           "fallFields": {
             "landStill": "落地静止 (腿/s)",
-            "land": "落地高度（腿）"
+            "land": "落地高度（腿）",
+            "braceArm": "肩部力量 (着地)",
+            "braceElbow": "肘部力量 (着地)",
+            "braceLost": "无支撑翻滚 (s)",
+            "braceSoon": "着地预判 (s)",
+            "chin": "下巴收低 (°)",
+            "elbowSoft": "肘部柔韧度",
+            "fallen": "坠落阈值",
+            "guardAhead": "前方防护 (腿)",
+            "guardRise": "防护抬起 (s)",
+            "guardSide": "侧方防护",
+            "headFirst": "头部前伸 (s)",
+            "headGuard": "头部防护 (s)",
+            "landSpeed": "着地速度 (腿/s)",
+            "landTime": "着地时长 (s)",
+            "longest": "最大坠落 (s)",
+            "protectTime": "防护延迟 (s)",
+            "reactions": "反应",
+            "risen": "起身阈值",
+            "tone": "肌张力",
+            "touch": "接触距离 (腿)"
           },
           "muscle": "肌肉",
           "muscleFields": {
             "frequency": "频率 (Hz)",
-            "damping": "阻尼"
+            "damping": "阻尼",
+            "friction": "摩擦",
+            "hold": "保持刚度 (Hz)",
+            "loads": "最大扭矩"
           },
           "step": "步伐",
           "stepFields": {
@@ -5463,7 +5797,16 @@
             "shortest": "最短步 (s)",
             "longest": "最长步 (s)",
             "lift": "抬脚高度",
-            "most": "最多步数"
+            "most": "最多步数",
+            "aside": "侧向阈值",
+            "climb": "抬起占比",
+            "even": "交替阈值",
+            "groundSpan": "支撑区 (腿)",
+            "hold": "腿部保持",
+            "onto": "踏阶支撑",
+            "retarget": "目标跟随",
+            "sameLevel": "水平容差 (腿)",
+            "slack": "迈步前余量 (腿)"
           },
           "lean": "倾身",
           "leanFields": {
@@ -5484,41 +5827,52 @@
             "neck": "颈部 (°)",
             "hips": "髋 (°)",
             "knees": "膝 (°)",
-            "tone": "张力"
+            "tone": "张力",
+            "apart": "双手间距",
+            "off": "到躯干的距离 (腿)"
           },
           "pedal": "蹬踏",
           "pedalFields": {
             "rate": "速度 (°/s)",
             "hip": "髋 (°)",
             "knee": "膝 (°)",
-            "tone": "张力"
+            "tone": "张力",
+            "lead": "膝盖前伸 (°)"
           },
           "circle": "手臂画圈",
           "circleFields": {
             "rate": "速度 (°/s)",
             "reach": "手部伸展范围（臂）",
             "spread": "圆周扩散 (°)",
-            "phase": "手臂相位差 (°)"
+            "phase": "手臂相位差 (°)",
+            "arm": "肩部力量",
+            "elbow": "肘部力量"
           },
           "shiver": "颤抖",
           "shiverFields": {
             "angle": "摆幅 (°)",
             "rate": "速度 (°/s)",
-            "tone": "张力"
+            "tone": "张力",
+            "phase": "相位差 (°)",
+            "spread": "散布"
           },
           "spasm": "痉挛",
           "spasmFields": {
             "angle": "摆幅 (°)",
             "rate": "速度 (°/s)",
             "tone": "张力",
-            "arch": "后仰 (°)"
+            "arch": "后仰 (°)",
+            "phase": "相位差 (°)",
+            "spread": "散布"
           },
           "flail": "乱挥",
           "flailFields": {
             "beat": "节拍 (s)",
             "tone": "张力",
             "run": "踉跄推力",
-            "roll": "身体翻转 (°/s)"
+            "roll": "身体翻转 (°/s)",
+            "apart": "双手偏移",
+            "off": "到部件的距离 (腿)"
           },
           "sway": "摇摆",
           "swayFields": {
@@ -5526,7 +5880,9 @@
             "period": "周期 (s)",
             "droop": "下垂 (°)",
             "slack": "松弛",
-            "slow": "减速"
+            "slow": "减速",
+            "across": "侧向运动",
+            "phase": "相位差 (°)"
           },
           "flinch": "抽动",
           "flinchFields": {
@@ -5547,13 +5903,16 @@
             "force": "力",
             "time": "时长 (s)",
             "give": "让步",
-            "lift": "默认抬起（身高）"
+            "lift": "默认抬起（身高）",
+            "ease": "减速",
+            "hertz": "频率 (Hz)"
           },
           "blast": "冲击波",
           "blastFields": {
             "reach": "半推距离（身高）",
             "lift": "抬起",
-            "stun": "眩晕 (s)"
+            "stun": "眩晕 (s)",
+            "weak": "力量损失"
           },
           "stream": "流动",
           "streamFields": {
@@ -5563,13 +5922,19 @@
           "weightlessFields": {
             "tone": "张力",
             "arms": "手臂 (°)",
-            "knees": "膝 (°)"
+            "knees": "膝 (°)",
+            "apart": "双手间距",
+            "elbows": "肘部间距",
+            "floats": "漂浮阈值",
+            "hips": "髋部弯折",
+            "reach": "双手够达"
           },
           "recoil": "后坐力",
           "recoilFields": {
             "give": "让步",
             "climb": "上升",
-            "time": "时长 (s)"
+            "time": "时长 (s)",
+            "far": "手腕后缩"
           },
           "health": "生命值",
           "healthFields": {
@@ -5584,7 +5949,8 @@
           "injured": "受伤",
           "injuredFields": {
             "weak": "力量损失",
-            "lean": "侧向倾靠（腿）"
+            "lean": "侧向倾靠（腿）",
+            "spared": "保留阈值"
           },
           "fatigue": "疲劳",
           "fatigueFields": {
@@ -5594,7 +5960,8 @@
           },
           "water": "水",
           "waterFields": {
-            "density": "密度 (kg/m³)"
+            "pull": "脚部拔起",
+            "wade": "水中迈步 (腿)"
           },
           "strike": "打击",
           "strikeFields": {
@@ -5606,7 +5973,327 @@
           "fractureFields": {
             "strength": "关节强度 (MPa)",
             "give": "让步 (°)",
-            "time": "冲击时长 (s)"
+            "time": "冲击时长 (s)",
+            "density": "平均密度 (kg/m³)"
+          },
+          "beam": "横梁",
+          "beamFields": {
+            "arms": "手臂间距 (°)"
+          },
+          "belt": "腰带",
+          "beltFields": {
+            "damping": "阻尼",
+            "hertz": "频率 (Hz)",
+            "slack": "松弛 (腿)",
+            "strength": "阻力"
+          },
+          "bounce": "弹跳",
+          "bounceFields": {
+            "arms": "手臂间距 (°)",
+            "hips": "髋部弯折",
+            "pump": "膝盖蹬力 (°)",
+            "strength": "腿部力量",
+            "tone": "肌张力"
+          },
+          "bullet": "子弹",
+          "bulletFields": {
+            "adds": "伤势累积",
+            "bone": "骨骼硬度",
+            "flinch": "惊跳",
+            "give": "屈服",
+            "recover": "恢复 (s)",
+            "weak": "虚弱时长 (s)",
+            "wear": "磨损"
+          },
+          "bump": "冲击",
+          "bumpFields": {
+            "felt": "感受强度",
+            "share": "身体速度占比"
+          },
+          "carried": "被搬运",
+          "carriedFields": {
+            "heldUp": "承担的重量占比",
+            "hips": "髋部弯折 (°)",
+            "hug": "拥抱",
+            "knees": "膝盖弯折 (°)",
+            "limp": "松弛肌张力",
+            "moving": "搬运者最小速度 (腿/s)",
+            "stand": "站稳所需清醒度",
+            "standsOver": "骨盆落在脚上",
+            "tone": "肌张力"
+          },
+          "carry": "搬运物体",
+          "carryBody": "搬运身体",
+          "carryBodyFields": {
+            "bow": "弯背 (°)",
+            "lift": "最大负重",
+            "pull": "手臂牵引"
+          },
+          "carryFields": {
+            "gap": "到躯干的距离 (手臂)",
+            "heavy": "重物阈值",
+            "hold": "从上身下方抓握",
+            "lag": "允许的滞后 (手臂)",
+            "lift": "抬起时长 (s)",
+            "near": "停止距离",
+            "reach": "双手够达 (手臂)",
+            "setDown": "放下阈值",
+            "setLongest": "最大放下时长",
+            "squat": "最大下蹲 (腿)",
+            "stoop": "前倾 (°)",
+            "strain": "用力时长 (s)",
+            "strainShare": "用力占比",
+            "walk": "行走距离"
+          },
+          "catching": "接住物体",
+          "catchingFields": {
+            "absorb": "缓冲时长 (s)",
+            "ahead": "预判 (s)",
+            "give": "双手后缩 (手臂)",
+            "inside": "接取区域",
+            "reach": "够达 (手臂)",
+            "tone": "手臂肌张力"
+          },
+          "crawl": "爬行",
+          "crawlFields": {
+            "cadence": "节奏 (s)",
+            "knee": "抬膝 (°)",
+            "out": "膝盖外展 (°)",
+            "reach": "手的够达",
+            "reaching": "手臂张力占比",
+            "strength": "力量"
+          },
+          "crowd": "人群",
+          "crowdFields": {
+            "felt": "感受到的推力 (腿)",
+            "guard": "前臂防护",
+            "lift": "抬脚高度",
+            "press": "重心前移 (腿)",
+            "shuffle": "步伐时长",
+            "turn": "躯干旋转 (°)"
+          },
+          "dangle": "悬挂",
+          "dangleFields": {
+            "hips": "髋部弯折 (°)",
+            "knees": "膝盖弯折 (°)",
+            "sharp": "动作利落度",
+            "swing": "允许的摆动 (°)",
+            "tone": "肌张力"
+          },
+          "gait": "步态",
+          "gaitFields": {
+            "base": "双脚间距",
+            "bow": "上身前倾 (°)",
+            "irregular": "不规则度",
+            "lead": "重心前移 (腿)",
+            "lift": "抬脚高度",
+            "limp": "跛行",
+            "slow": "响应迟缓度",
+            "sway": "摆动 (腿)",
+            "swing": "节奏"
+          },
+          "giveWay": "放松肌肉",
+          "giveWayFields": {
+            "fall": "倒下阈值"
+          },
+          "grabThrow": "抓取并投掷",
+          "grabThrowFields": {
+            "along": "松手对齐 (°)",
+            "drive": "动作时长 (s)",
+            "pull": "牵引",
+            "releaseFrom": "松手阈值",
+            "seize": "抓取时长 (s)"
+          },
+          "grip": "手部抓握",
+          "gripFields": {
+            "light": "轻负载",
+            "load": "体重负载",
+            "rest": "恢复 (s)",
+            "tire": "疲劳 (/s)"
+          },
+          "holdHands": "牵手",
+          "holdHandsFields": {
+            "reach": "够达",
+            "tone": "手臂肌张力"
+          },
+          "hop": "单脚跳",
+          "hopFields": {
+            "crouch": "屈曲时长 (s)",
+            "depth": "屈曲深度 (腿)",
+            "height": "跳跃高度 (腿)",
+            "reach": "行进距离 (腿)",
+            "tuck": "收脚 (腿)"
+          },
+          "ladder": "梯子",
+          "ladderFields": {
+            "apart": "双手间距 (手臂)",
+            "ball": "脚部支撑",
+            "close": "到梯子的距离 (腿)",
+            "lift": "抬脚 (腿)",
+            "over": "通过占比",
+            "pace": "肢体间延迟 (s)",
+            "paces": "抓握时间 (步伐)",
+            "reach": "双手够达 (手臂)",
+            "reactions": "抓握时间 (反应)",
+            "stance": "双脚间距 (腿)",
+            "stand": "髋部高度",
+            "strength": "腿部力量"
+          },
+          "mantle": "攀越",
+          "mantleFields": {
+            "elbow": "肘部外展",
+            "give": "用力时长 (s)",
+            "lean": "躯干倾斜 (°)",
+            "press": "支撑时长 (s)",
+            "pull": "牵引时长 (s)",
+            "reach": "膝盖落点 (腿)",
+            "rises": "最小上升",
+            "top": "边缘高度",
+            "under": "肩在手下"
+          },
+          "oneLeg": "单腿站立",
+          "oneLegFields": {
+            "arms": "手臂间距 (°)",
+            "hip": "大腿抬起 (°)",
+            "knee": "膝盖弯曲 (°)",
+            "within": "捕获点容差"
+          },
+          "pose": "姿势",
+          "poseFields": {
+            "speed": "速度 (°/s)"
+          },
+          "pushPull": "推或拉",
+          "pushPullFields": {
+            "strength": "力量"
+          },
+          "ride": "骑乘",
+          "rideFields": {
+            "hips": "髋部弯折 (°)",
+            "knees": "膝盖弯折 (°)",
+            "relaxed": "放松肌张力",
+            "seat": "座位容差 (腿)",
+            "sit": "就座时长 (s)",
+            "tense": "紧绷肌张力"
+          },
+          "rise": "起身",
+          "riseFields": {
+            "arms": "肩部高度 (手臂)",
+            "foot": "脚部前伸 (腿)",
+            "give": "用力时长 (s)",
+            "hand": "手部支撑 (手臂)",
+            "hips": "骨盆高度 (腿)",
+            "kneel": "跪姿弯折 (°)",
+            "lunge": "弓步弯折 (°)",
+            "pace": "单次动作时长 (s)",
+            "prone": "俯卧角度 (°)",
+            "strength": "力量",
+            "twist": "躯干旋转 (°)",
+            "upright": "最大倾斜 (°)"
+          },
+          "roll": "翻滚",
+          "rollFields": {
+            "absorb": "髋部缓冲 (腿)",
+            "brake": "腿部蹬力",
+            "ready": "预判 (s)",
+            "rise": "起身时长 (s)",
+            "run": "最大水平速度 (腿/s)",
+            "skill": "带动",
+            "time": "时长 (s)",
+            "twist": "躯干旋转 (°)",
+            "up": "最大垂直速度 (腿/s)",
+            "upright": "最大倾斜 (°)",
+            "way": "方向阈值 (腿/s)"
+          },
+          "slip": "湿滑地面",
+          "slipFields": {
+            "arms": "手臂间距 (°)",
+            "calm": "戒备时长 (s)",
+            "crouch": "降低 (腿)",
+            "felt": "感受到的打滑",
+            "lift": "抬脚高度",
+            "quick": "步伐时长",
+            "slope": "脚部坡度",
+            "sweep": "脚部受击占比"
+          },
+          "swim": "游泳",
+          "swimFields": {
+            "climb": "上升 (°)",
+            "hips": "髋部弯折 (°)",
+            "knees": "膝盖弯折 (°)",
+            "lag": "腿部滞后",
+            "power": "推力占比",
+            "pull": "向后牵引 (手臂)",
+            "reach": "向前够达 (手臂)",
+            "skill": "从容度",
+            "strength": "力量",
+            "stroke": "单次划水时长 (s)",
+            "sweep": "侧向展开 (手臂)"
+          },
+          "swing": "挥舞武器",
+          "swingFields": {
+            "ahead": "延伸 (°)",
+            "back": "后摆蓄力 (°)",
+            "blowFrom": "出击起点",
+            "give": "屈服",
+            "recover": "恢复 (s)",
+            "struck": "冲击阈值",
+            "through": "随势 (°)",
+            "tilt": "弧线倾斜 (°)",
+            "twist": "躯干旋转 (°)",
+            "windUp": "蓄势 (s)"
+          },
+          "tear": "撕脱",
+          "tearFields": {
+            "strength": "撕脱强度 (MPa)"
+          },
+          "throwing": "投掷",
+          "throwingFields": {
+            "arc": "投掷弧度 (°)",
+            "arcOver": "弧线抬高 (°)",
+            "draw": "手臂蓄力 (手臂)",
+            "driveMost": "最大带动时长 (s)",
+            "elbowFrom": "肘部起点",
+            "follow": "随势时长 (s)",
+            "followDown": "向下随势",
+            "followOn": "向前随势",
+            "lean": "重心转移 (腿)",
+            "oneHand": "单手负载",
+            "overAhead": "向前松手",
+            "overUp": "向高处松手",
+            "passAhead": "向前传递",
+            "passDown": "向下传递",
+            "passDraw": "传递蓄力",
+            "tone": "肌张力",
+            "twist": "躯干旋转 (°)",
+            "twistLead": "旋转提前",
+            "windUp": "蓄势 (s)",
+            "wristFrom": "手腕起点"
+          },
+          "trip": "绊倒",
+          "tripFields": {
+            "felt": "感受到的滞后",
+            "lag": "脚部滞后 (腿)",
+            "lift": "步高",
+            "lower": "落脚时长 (s)",
+            "quick": "步长时间"
+          },
+          "wallPush": "推墙",
+          "wallPushFields": {
+            "give": "肘部屈服 (手臂)",
+            "reach": "够达 (手臂)",
+            "strength": "力量",
+            "turn": "头部转向 (°)"
+          },
+          "wallSlide": "沿墙滑行",
+          "wallSlideFields": {
+            "chin": "下巴收低 (°)",
+            "driven": "最小速度 (腿/s)",
+            "give": "腿部屈服",
+            "hips": "髋部弯折 (°)",
+            "knees": "膝盖弯折 (°)",
+            "reach": "够达 (腿)",
+            "time": "时长 (s)",
+            "tone": "肌张力"
           }
         },
         "measures": {
@@ -5638,7 +6325,453 @@
           "ragdolls": "同时布娃娃数"
         },
         "acts": {
-          "name": "动作"
+          "name": "动作",
+          "options": "选项",
+          "optionsFields": {
+            "afloat": "漂浮",
+            "afloatFields": {
+              "weight": "权重"
+            },
+            "avoid": "躲避",
+            "avoidFields": {
+              "weight": "权重"
+            },
+            "beam": "横梁",
+            "beamFields": {
+              "weight": "权重"
+            },
+            "belt": "腰带",
+            "beltFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "weight": "权重"
+            },
+            "blast": "冲击波",
+            "blastFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "value": "速度 (腿/s)",
+              "weight": "权重"
+            },
+            "bounce": "弹跳",
+            "bounceFields": {
+              "value": "弹起高度 (身高)",
+              "weight": "权重"
+            },
+            "carried": "被搬运",
+            "carriedFields": {
+              "value": "清醒度",
+              "weight": "权重"
+            },
+            "carry": "搬运物体",
+            "carryBody": "搬运身体",
+            "carryBodyFields": {
+              "object": "对象",
+              "value": "行走速度 (腿/s)",
+              "weight": "权重"
+            },
+            "carryFields": {
+              "object": "对象",
+              "value": "对象高度 (身高)",
+              "weight": "权重"
+            },
+            "catchObject": "接住物体",
+            "catchObjectFields": {
+              "object": "对象",
+              "weight": "权重"
+            },
+            "circleArms": "手臂画圈",
+            "circleArmsFields": {
+              "side": "侧",
+              "value": "速度 (×)",
+              "weight": "权重"
+            },
+            "clutch": "蜷缩抱紧",
+            "clutchFields": {
+              "part": "部件",
+              "side": "侧",
+              "weight": "权重"
+            },
+            "crawl": "爬行",
+            "crawlFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "random": "随机方向",
+              "toward": "方向",
+              "weight": "权重"
+            },
+            "crouch": "下蹲",
+            "crouchFields": {
+              "weight": "权重"
+            },
+            "crowd": "人群",
+            "crowdFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "random": "随机方向",
+              "side": "侧",
+              "toward": "方向",
+              "weight": "权重"
+            },
+            "curl": "蜷缩",
+            "curlFields": {
+              "value": "双手伸向膝盖",
+              "weight": "权重"
+            },
+            "dangle": "悬挂",
+            "dangleFields": {
+              "value": "踢腿时长 (s)",
+              "weight": "权重"
+            },
+            "dodge": "闪避",
+            "dodgeFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "toward": "方向",
+              "weight": "权重"
+            },
+            "drag": "拖拽",
+            "dragFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "part": "部件",
+              "toward": "方向",
+              "twin": "对称部件",
+              "value": "速度 (腿/s)",
+              "weight": "权重"
+            },
+            "fatigue": "疲劳",
+            "fatigueFields": {
+              "value": "力竭时长 (s)",
+              "weight": "权重"
+            },
+            "flail": "乱挥手脚",
+            "flailFields": {
+              "weight": "权重"
+            },
+            "flinch": "惊跳",
+            "flinchFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "toward": "方向",
+              "weight": "权重"
+            },
+            "force": "推",
+            "forceFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "part": "部件",
+              "toward": "方向",
+              "twin": "对称部件",
+              "value": "力量 (× 体重)",
+              "weight": "权重"
+            },
+            "forceLean": "躯干推力",
+            "forceLeanFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "random": "随机方向",
+              "toward": "方向",
+              "weight": "权重"
+            },
+            "friction": "摩擦",
+            "frictionFields": {
+              "value": "摩擦 (×)",
+              "weight": "权重"
+            },
+            "giveWay": "放松肌肉",
+            "giveWayFields": {
+              "value": "时长 (s)",
+              "weight": "权重"
+            },
+            "grabAndThrow": "抓取并投掷",
+            "grabAndThrowFields": {
+              "object": "对象",
+              "side": "侧",
+              "weight": "权重"
+            },
+            "guard": "防御",
+            "guardFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "toward": "方向",
+              "weight": "权重"
+            },
+            "health": "健康",
+            "healthFields": {
+              "value": "健康 (1 = 完好)",
+              "weight": "权重"
+            },
+            "hipsLean": "髋部推力",
+            "hipsLeanFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "random": "随机方向",
+              "toward": "方向",
+              "weight": "权重"
+            },
+            "holdHands": "牵手",
+            "holdHandsFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "side": "侧",
+              "weight": "权重"
+            },
+            "hop": "单脚跳",
+            "hopFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "random": "随机方向",
+              "side": "侧",
+              "toward": "方向",
+              "weight": "权重"
+            },
+            "injuredArm": "受伤的手臂",
+            "injuredArmFields": {
+              "side": "侧",
+              "weight": "权重"
+            },
+            "injuredLeg": "受伤的腿",
+            "injuredLegFields": {
+              "side": "侧",
+              "weight": "权重"
+            },
+            "ladder": "梯子",
+            "ladderFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "value": "速度 (×)",
+              "weight": "权重"
+            },
+            "lean": "倾身",
+            "leanFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "random": "随机方向",
+              "toward": "方向",
+              "weight": "权重"
+            },
+            "lift": "举起",
+            "liftFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "part": "部件",
+              "toward": "方向",
+              "twin": "对称部件",
+              "value": "速度 (腿/s)",
+              "weight": "权重"
+            },
+            "mantle": "攀越",
+            "mantleFields": {
+              "side": "侧",
+              "weight": "权重"
+            },
+            "oneLeg": "单腿站立",
+            "oneLegFields": {
+              "side": "侧",
+              "weight": "权重"
+            },
+            "pedal": "蹬踏",
+            "pedalFields": {
+              "side": "侧",
+              "value": "速度 (×)",
+              "weight": "权重"
+            },
+            "pushPull": "推或拉",
+            "pushPullFields": {
+              "object": "对象",
+              "value": "速度 (腿/s)",
+              "weight": "权重"
+            },
+            "recoil": "后坐",
+            "recoilFields": {
+              "side": "侧",
+              "value": "后坐速度 (腿/s)",
+              "weight": "权重"
+            },
+            "ride": "骑乘",
+            "rideFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "value": "抽搐",
+              "weight": "权重"
+            },
+            "rise": "起身",
+            "riseFields": {
+              "side": "侧",
+              "weight": "权重"
+            },
+            "shiver": "颤抖",
+            "shiverFields": {
+              "weight": "权重"
+            },
+            "spasm": "痉挛",
+            "spasmFields": {
+              "weight": "权重"
+            },
+            "staggerWalk": "蹒跚行走",
+            "staggerWalkFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "random": "随机方向",
+              "toward": "方向",
+              "weight": "权重"
+            },
+            "stream": "水流",
+            "streamFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "toward": "方向",
+              "value": "水流速度 (腿/s)",
+              "weight": "权重"
+            },
+            "strike": "打击",
+            "strikeFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "side": "侧",
+              "toward": "方向",
+              "weight": "权重"
+            },
+            "sway": "摆荡",
+            "swayFields": {
+              "weight": "权重"
+            },
+            "swim": "游泳",
+            "swimFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "toward": "方向",
+              "weight": "权重"
+            },
+            "swing": "挥舞武器",
+            "swingFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "side": "侧",
+              "toward": "方向",
+              "weight": "权重"
+            },
+            "throwObject": "投掷物体",
+            "throwObjectFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "side": "侧",
+              "toward": "方向",
+              "weight": "权重"
+            },
+            "wallPush": "推墙",
+            "wallPushFields": {
+              "weight": "权重"
+            },
+            "wallSlide": "沿墙滑行",
+            "wallSlideFields": {
+              "weight": "权重"
+            },
+            "weightless": "失重",
+            "weightlessFields": {
+              "weight": "权重"
+            },
+            "yank": "拽扯",
+            "yankFields": {
+              "at": "点 (m)",
+              "object": "对象",
+              "part": "部件",
+              "toward": "方向",
+              "twin": "对称部件",
+              "value": "速度 (腿/s)",
+              "weight": "权重"
+            }
+          }
+        },
+        "staging": {
+          "bed": "蹦床",
+          "bedFields": {
+            "mass": "移动质量",
+            "post": "脚部截面 (腿)",
+            "side": "宽度 (腿)",
+            "thick": "厚度 (腿)"
+          },
+          "car": "汽车",
+          "carFields": {
+            "back": "靠背后移 (腿)",
+            "backThick": "靠背厚度 (腿)",
+            "bonnet": "引擎盖高度 (腿)",
+            "cushion": "座面高度 (腿)",
+            "dash": "到仪表板的距离 (腿)",
+            "dashThick": "仪表板厚度 (腿)",
+            "dashTop": "仪表板高度 (腿)",
+            "edge": "座面前端 (腿)",
+            "floor": "地板高度 (腿)",
+            "floorThick": "地板厚度 (腿)",
+            "frontAxle": "前轴 (腿)",
+            "mass": "质量",
+            "nose": "车头长度 (腿)",
+            "rearAxle": "后轴 (腿)",
+            "roadBehind": "后方道路 (腿)",
+            "roadLong": "道路长度 (腿)",
+            "roadThick": "道路厚度 (腿)",
+            "roadWide": "道路宽度 (腿)",
+            "shoulders": "靠背高度 (腿)",
+            "sill": "门槛距离 (腿)",
+            "sillThick": "门槛厚度 (腿)",
+            "sillTop": "门槛高度 (腿)",
+            "tail": "车尾长度 (腿)",
+            "thigh": "座椅后移 (腿)",
+            "track": "轮距 (腿)",
+            "under": "车轮中心低于地板 (腿)",
+            "wallDeep": "墙的深度 (腿)",
+            "wallHigh": "墙的高度 (腿)",
+            "wheel": "车轮半径 (腿)",
+            "wheelWide": "车轮宽度 (腿)",
+            "wide": "车厢半宽 (腿)"
+          },
+          "ground": "地面",
+          "groundFields": {
+            "barLong": "单根杆长度 (腿)",
+            "barSide": "单根杆截面 (腿)",
+            "deck": "移动平台高度 (腿)",
+            "ice": "冰层厚度 (腿)",
+            "landing": "平台尺寸 (腿)",
+            "onto": "顶部抓握 (腿)",
+            "platform": "平台深度 (腿)",
+            "rung": "单根横档截面 (腿)",
+            "span": "地面范围 (腿)",
+            "standBehind": "向后支撑 (腿)",
+            "standWide": "支撑宽度 (腿)",
+            "wallThick": "墙的厚度 (腿)",
+            "wallWide": "墙的宽度 (腿)"
+          },
+          "start": "起点",
+          "startFields": {
+            "hangDrop": "支撑后缩 (身高)",
+            "lift": "手部上移 (腿)",
+            "throwAt": "喷流瞄准高度 (身高)"
+          },
+          "things": "物体",
+          "thingsFields": {
+            "objectMass": "物体质量",
+            "objectRight": "物体在右侧 (身高)",
+            "objectSide": "物体侧面 (腿)",
+            "objectUp": "对象高度 (身高)",
+            "weaponHigh": "武器高度 (腿)",
+            "weaponLong": "武器长度 (腿)",
+            "weaponMass": "武器质量",
+            "weaponWide": "武器宽度 (腿)"
+          },
+          "wait": "等待",
+          "waitFields": {
+            "carry": "搬运等待 (s)",
+            "grip": "抓握等待 (s)",
+            "hang": "悬挂等待 (s)",
+            "lie": "静止等待 (s)",
+            "make": "生成等待 (s)",
+            "place": "就位等待 (s)",
+            "seat": "座位等待 (s)",
+            "settle": "稳定等待 (s)",
+            "turned": "翻转等待 (s)",
+            "weapon": "武器等待 (s)"
+          }
         }
       },
       "cameraPost": {
@@ -6978,11 +8111,165 @@
       "ragdoll": {
         "mode": "游戏开始时身体的运动方式：“带动画”跟随动画，并推动接触到的物体；“主动”由肌肉拉向动画，并对撞击做出反应；“松弛”像布娃娃一样倒下。",
         "strength": "所有肌肉的力量整体倍数，乘以每个部件自身的力量。越高，“主动”模式下身体越能抵抗撞击。",
-        "hold": "在“主动”模式下，部件在世界中被固定在动画位置的牢固程度：1 时像动画一样站立，0 时交由肌肉控制，肌肉能保持形状但无法保持平衡。"
+        "hold": "在“主动”模式下，部件在世界中被固定在动画位置的牢固程度：1 时像动画一样站立，0 时交由肌肉控制，肌肉能保持形状但无法保持平衡。",
+        "collision": "身体各部件在其存活期间对其他物体和查询所呈现的样子，针对每个没有自己设置的部件，从下一步起生效；它们此后会穿过的东西，或停靠在它们上面的东西会被唤醒。默认的“布娃娃”配置：物理体通道，角色和可见性被忽略。",
+        "collisionFields": {
+          "enabled": "部件是否参与模拟、查询、两者都参与或都不参与；未填写时取配置的值。",
+          "objectType": "该部件所属的通道，即其他物体所响应的通道；未填写时取配置的值。",
+          "profile": "作为起点的碰撞配置：一组现成的设置，后面的字段仍可修改。",
+          "responses": "部件对每个指定通道的响应：忽略、重叠或阻挡，覆盖在配置之上。",
+          "responsesFields": {
+            "camera": "部件对游戏相机射线通道的响应：阻挡会让相机在该部件经过前方时靠近：忽略、重叠或阻挡。",
+            "destructible": "部件对会碎成多块的物体通道的响应：忽略、重叠或阻挡。",
+            "engineTrace1": "部件对引擎追踪通道 1 的响应：忽略、重叠或阻挡。",
+            "engineTrace2": "部件对引擎追踪通道 2 的响应：忽略、重叠或阻挡。",
+            "engineTrace3": "部件对引擎追踪通道 3 的响应：忽略、重叠或阻挡。",
+            "engineTrace4": "部件对引擎追踪通道 4 的响应：忽略、重叠或阻挡。",
+            "engineTrace5": "部件对引擎追踪通道 5 的响应：忽略、重叠或阻挡。",
+            "engineTrace6": "部件对引擎追踪通道 6 的响应：忽略、重叠或阻挡。",
+            "gameTrace1": "部件对游戏追踪通道 1 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace10": "部件对游戏追踪通道 10 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace11": "部件对游戏追踪通道 11 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace12": "部件对游戏追踪通道 12 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace13": "部件对游戏追踪通道 13 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace14": "部件对游戏追踪通道 14 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace15": "部件对游戏追踪通道 15 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace16": "部件对游戏追踪通道 16 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace17": "部件对游戏追踪通道 17 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace18": "部件对游戏追踪通道 18 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace19": "部件对游戏追踪通道 19 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace2": "部件对游戏追踪通道 2 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace20": "部件对游戏追踪通道 20 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace21": "部件对游戏追踪通道 21 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace22": "部件对游戏追踪通道 22 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace23": "部件对游戏追踪通道 23 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace24": "部件对游戏追踪通道 24 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace25": "部件对游戏追踪通道 25 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace26": "部件对游戏追踪通道 26 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace27": "部件对游戏追踪通道 27 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace28": "部件对游戏追踪通道 28 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace29": "部件对游戏追踪通道 29 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace3": "部件对游戏追踪通道 3 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace30": "部件对游戏追踪通道 30 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace31": "部件对游戏追踪通道 31 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace32": "部件对游戏追踪通道 32 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace33": "部件对游戏追踪通道 33 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace34": "部件对游戏追踪通道 34 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace35": "部件对游戏追踪通道 35 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace36": "部件对游戏追踪通道 36 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace37": "部件对游戏追踪通道 37 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace38": "部件对游戏追踪通道 38 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace39": "部件对游戏追踪通道 39 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace4": "部件对游戏追踪通道 4 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace40": "部件对游戏追踪通道 40 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace41": "部件对游戏追踪通道 41 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace42": "部件对游戏追踪通道 42 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace43": "部件对游戏追踪通道 43 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace44": "部件对游戏追踪通道 44 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace45": "部件对游戏追踪通道 45 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace46": "部件对游戏追踪通道 46 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace47": "部件对游戏追踪通道 47 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace48": "部件对游戏追踪通道 48 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace49": "部件对游戏追踪通道 49 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace5": "部件对游戏追踪通道 5 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace50": "部件对游戏追踪通道 50 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace6": "部件对游戏追踪通道 6 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace7": "部件对游戏追踪通道 7 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace8": "部件对游戏追踪通道 8 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace9": "部件对游戏追踪通道 9 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "pawn": "部件对角色通道的响应：忽略、重叠或阻挡。",
+            "physicsBody": "部件对被放入模拟的物体通道的响应：箱子、球、碎片：忽略、重叠或阻挡。",
+            "vehicle": "部件对受操控载具通道的响应：忽略、重叠或阻挡。",
+            "visibility": "部件对脚本发出的瞄准和射击射线通道的响应：阻挡会遮住其后的东西：忽略、重叠或阻挡。",
+            "worldDynamic": "部件对由游戏驱动的运动物体通道的响应：忽略、重叠或阻挡。",
+            "worldStatic": "部件对静止物体通道的响应：地面、墙、岩石：忽略、重叠或阻挡。"
+          }
+        },
+        "selfCollision": "身体各部件之间是否相互碰撞（每个部件除了其父部件和静止时与其重叠的部件之外）；为假时，都不碰撞：蜷缩、被搬运或被挤压的身体可以穿过自己。无论哪种情况，被撕下的部件都会成为独立的物体：它会撞到所有已不再与之相连的部件。",
+        "struckBy": "运动物体的对象类型，其撞击会被布娃娃的踉跄当作冲击处理（扔出的箱子、汽车），每一种都会通知冲击事件；未填写时为所有运动物体；列表为空时则没有。静止的物体从不撞击。"
       },
       "partControl": {
         "strength": "“主动”模式下部件的肌肉：驱动其关节转向动画姿态的马达（为 1 时，可抵抗三倍自重将肢体伸直）；为 0 时肢体下垂。",
-        "blend": "绘制部件模拟结果的比例：0 仅显示动画，1 仅显示其物理形体。在“主动”模式下，值为 0 的部件跟随动画，并托住其子部件。"
+        "blend": "绘制部件模拟结果的比例：0 仅显示动画，1 仅显示其物理形体。在“主动”模式下，值为 0 的部件跟随动画，并托住其子部件。",
+        "collision": "这部分身体对其他物体和查询所呈现的样子，覆盖在其布娃娃的碰撞之上（穿过身体所遇之物的肢体），从下一步起生效；为空时取其布娃娃的设置。",
+        "collisionFields": {
+          "enabled": "部件是否参与模拟、查询、两者都参与或都不参与；未填写时取配置的值。",
+          "objectType": "该部件所属的通道，即其他物体所响应的通道；未填写时取配置的值。",
+          "profile": "作为起点的碰撞配置：一组现成的设置，后面的字段仍可修改。",
+          "responses": "部件对每个指定通道的响应：忽略、重叠或阻挡，覆盖在配置之上。",
+          "responsesFields": {
+            "camera": "部件对游戏相机射线通道的响应：阻挡会让相机在该部件经过前方时靠近：忽略、重叠或阻挡。",
+            "destructible": "部件对会碎成多块的物体通道的响应：忽略、重叠或阻挡。",
+            "engineTrace1": "部件对引擎追踪通道 1 的响应：忽略、重叠或阻挡。",
+            "engineTrace2": "部件对引擎追踪通道 2 的响应：忽略、重叠或阻挡。",
+            "engineTrace3": "部件对引擎追踪通道 3 的响应：忽略、重叠或阻挡。",
+            "engineTrace4": "部件对引擎追踪通道 4 的响应：忽略、重叠或阻挡。",
+            "engineTrace5": "部件对引擎追踪通道 5 的响应：忽略、重叠或阻挡。",
+            "engineTrace6": "部件对引擎追踪通道 6 的响应：忽略、重叠或阻挡。",
+            "gameTrace1": "部件对游戏追踪通道 1 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace10": "部件对游戏追踪通道 10 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace11": "部件对游戏追踪通道 11 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace12": "部件对游戏追踪通道 12 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace13": "部件对游戏追踪通道 13 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace14": "部件对游戏追踪通道 14 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace15": "部件对游戏追踪通道 15 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace16": "部件对游戏追踪通道 16 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace17": "部件对游戏追踪通道 17 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace18": "部件对游戏追踪通道 18 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace19": "部件对游戏追踪通道 19 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace2": "部件对游戏追踪通道 2 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace20": "部件对游戏追踪通道 20 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace21": "部件对游戏追踪通道 21 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace22": "部件对游戏追踪通道 22 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace23": "部件对游戏追踪通道 23 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace24": "部件对游戏追踪通道 24 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace25": "部件对游戏追踪通道 25 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace26": "部件对游戏追踪通道 26 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace27": "部件对游戏追踪通道 27 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace28": "部件对游戏追踪通道 28 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace29": "部件对游戏追踪通道 29 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace3": "部件对游戏追踪通道 3 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace30": "部件对游戏追踪通道 30 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace31": "部件对游戏追踪通道 31 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace32": "部件对游戏追踪通道 32 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace33": "部件对游戏追踪通道 33 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace34": "部件对游戏追踪通道 34 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace35": "部件对游戏追踪通道 35 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace36": "部件对游戏追踪通道 36 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace37": "部件对游戏追踪通道 37 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace38": "部件对游戏追踪通道 38 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace39": "部件对游戏追踪通道 39 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace4": "部件对游戏追踪通道 4 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace40": "部件对游戏追踪通道 40 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace41": "部件对游戏追踪通道 41 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace42": "部件对游戏追踪通道 42 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace43": "部件对游戏追踪通道 43 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace44": "部件对游戏追踪通道 44 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace45": "部件对游戏追踪通道 45 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace46": "部件对游戏追踪通道 46 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace47": "部件对游戏追踪通道 47 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace48": "部件对游戏追踪通道 48 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace49": "部件对游戏追踪通道 49 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace5": "部件对游戏追踪通道 5 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace50": "部件对游戏追踪通道 50 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace6": "部件对游戏追踪通道 6 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace7": "部件对游戏追踪通道 7 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace8": "部件对游戏追踪通道 8 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "gameTrace9": "部件对游戏追踪通道 9 的响应，该通道留给游戏自用：忽略、重叠或阻挡。",
+            "pawn": "部件对角色通道的响应：忽略、重叠或阻挡。",
+            "physicsBody": "部件对被放入模拟的物体通道的响应：箱子、球、碎片：忽略、重叠或阻挡。",
+            "vehicle": "部件对受操控载具通道的响应：忽略、重叠或阻挡。",
+            "visibility": "部件对脚本发出的瞄准和射击射线通道的响应：阻挡会遮住其后的东西：忽略、重叠或阻挡。",
+            "worldDynamic": "部件对由游戏驱动的运动物体通道的响应：忽略、重叠或阻挡。",
+            "worldStatic": "部件对静止物体通道的响应：地面、墙、岩石：忽略、重叠或阻挡。"
+          }
+        },
+        "pose": "部件自己的姿势，覆盖在驱动它的东西之上，或者没有：其关节在动画和动作所转动的基础上再多转这么多，其下的所有部件随之被带动，以姿势设置的速度到达，并保持在其关节的限制之内。只对模拟部件有效：没有任何关节固定的根部不会采用它。",
+        "poseFields": {
+          "normal": "绕关节法线（扭转轴 × 平面轴）的转动，单位为弧度，范围 −π 到 π；默认 0。",
+          "plane": "绕关节平面轴的转动，单位为弧度，范围 −π 到 π：已编译资产的弯曲；默认 0。",
+          "twist": "绕关节扭转轴的转动，单位为弧度，范围 −π 到 π；默认 0。"
+        }
       },
       "recover": {
         "seconds": "角色起身时，所绘制的姿态平滑过渡回动画所需的时间，单位为秒。"
@@ -7026,20 +8313,39 @@
         "body": "使身体行为适应其尺寸的值。",
         "bodyFields": {
           "reaction": "身体受到的事件与其第一个有意反应之间的延迟：迈一步以稳住自己、手臂抬向头部、一只手按向伤口、头部转动。一个人需要 0.15 到 0.25 s；越高，角色反应越迟。",
-          "ease": "动作开始生效所需的时间，以及松开后淡出所需的时间（秒）：倾身、蹲下、蜷缩会渐入，绝不会被甩出。默认 0.25 秒。数值越高，动作的开始和停止越慢。"
+          "ease": "动作开始生效所需的时间，以及松开后淡出所需的时间（秒）：倾身、蹲下、蜷缩会渐入，绝不会被甩出。默认 0.25 秒。数值越高，动作的开始和停止越慢。",
+          "easeShare": "自行结束的动作（惊跳、闪避、抖动）的总时长中，其进入和退出各自所占的最大比例：它在这段时间内进入并退出。越高，过渡越慢。",
+          "teleport": "模型在一次姿势中最多可移动的距离，单位为米，超过后身体将一次性被放回动画位置，而不是由肌肉拉过去：超过即为瞬移。松弛的身体保持原位。",
+          "touchGap": "部件仍被视为接触其所站、所跪或所靠之物的距离，单位为米（脚底着地、膝盖着地、胸口贴墙）。越高，越远处也能检测到接触。"
         },
         "balance": "使平衡适应身体的值。",
         "balanceFields": {
           "hipSpeed": "髋部为保持重心在脚上而弯曲躯干的最大速度（°/s）。默认 172 °/s（人在自我找回平衡时躯干摆动 115 到 230 °/s）。数值越高，身体恢复得越快。",
           "legReach": "支撑腿的脚踝伸展到多远，以腿长的比例计。接近 1 时腿几乎伸直；更低则膝盖弯曲更多。",
           "hipSide": "髋部将躯干侧向弯曲多少，以前屈的比例计。越高，躯干越会侧摆以恢复平衡。",
-          "hipBack": "髋部将躯干向后弯曲多少，以前屈的比例计。越高，躯干越会后仰以恢复平衡。"
+          "hipBack": "髋部将躯干向后弯曲多少，以前屈的比例计。越高，躯干越会后仰以恢复平衡。",
+          "aloft": "在失去平衡之前，没有任何脚底着地的最短时间，单位为秒（跳跃，或一只或两只脚底抬起），即使要接住的落差很短。越高，身体能容忍在空中停留而不倒下的时间越长。",
+          "dropLost": "骨盆在姿态之下的下降量，按腿长的比例计，达到后即失去平衡：膝盖屈服。越高，身体倒下前能弯得越多。",
+          "hang": "离地时间，单位为秒，超过后双脚被放松并垂在身体下方（是跳跃，而不是为迈一步而抬起的脚底）；这也是一条放松的腿垂下所需的时间。越高，身体让双腿保持伸直的时间越长。",
+          "hipBend": "身体取得所能取得的全部冲力之后，髋部相对躯干的最大弯折，单位为弧度。越高，躯干为稳住自己可以前倾得越多。",
+          "leanWithin": "在脚之外可以要求承受重量的距离，按脚底的圆角比例计。再远，身体就绝不可能站稳；越高，它愿意倾斜得越多。",
+          "letGo": "离地时间，单位为秒，超过后双脚被放松并垂在身体下方（是跳跃，而不是为迈一步而抬起的脚底）；这也是一条放松的腿垂下所需的时间。越高，身体让双腿保持伸直的时间越长。",
+          "liftOff": "已落地的脚底必须抬高的高度，单位为米，且没有任何脚底接触地面，之后双脚才会像跳跃那样被放松。越高，需要越明显地离地才算作跳跃。",
+          "steadySpeed": "速度，单位为米每秒，低于它时，身体被视为在承载它的地面上静止；持续达到稳定时长后，踉跄即告结束。越高，身体越早被判定为稳定。",
+          "steadyTime": "身体必须保持低于稳定速度的时长，单位为秒，踉跄才会结束。越高，需要静止的时间越长。",
+          "straighten": "捕获点回到双脚之间后，躯干重新直立的速度，按其先前倾斜速度的比例计。越高，扶正越迅速。",
+          "upright": "躯干的垂直度，以其相对所要求姿态的倾斜角的余弦表示：低于它（0.5，即 60°）时失去平衡；高于它时，经过训练的落地会落回脚上，翻滚会起身，被搬运的身体会被竖直放下。越高，需要站得越直。"
         },
         "teeter": "使摇晃适应身体的值。",
         "teeterFields": {
           "drop": "地面在脚下缺失多深才算作边缘，以身体自身的腿长计。小于此值则只是下台阶。",
           "lean": "远离边缘时，身体将重心向后甩多少，以腿长计。",
-          "reach": "在身体倒向空隙之前，重心可超过脚多远，以腿长计。越高，保持平衡的时间越长。"
+          "reach": "在身体倒向空隙之前，重心可超过脚多远，以腿长计。越高，保持平衡的时间越长。",
+          "aside": "用于寻找边缘线：第二条线的侧向间距，按腿的比例计；否则为绕步点旋转的线的后退量。越高，第二条线离得越开。",
+          "back": "在失衡结束之前，重心留在边缘后方的时长，单位为秒。越高，它向后站立的时间越长。",
+          "circle": "手臂开始在边缘旋转以及离开旋转所需的时间，单位为秒。越高，手臂的反应越慢。",
+          "least": "朝向边缘仍然有用的最小步幅，按腿的比例计。越高，越会忽略小步。",
+          "turn": "寻找边缘线时，边缘线在其两侧绕步点的旋转量，单位为弧度。越高，搜索范围越宽。"
         },
         "overWall": "使翻越墙壁适应身体的值。",
         "overWallFields": {
@@ -7048,7 +8354,13 @@
           "bend": "躯干在墙顶上方弯曲多少。越高，身体越会搭在墙上。",
           "spin": "身体绕墙顶旋转的最大速度。",
           "push": "沿坠落方向带着身体前进的力，以体重的比例计。越高，身体越会被抛过墙去。",
-          "time": "身体尝试翻过墙的最长时间。"
+          "time": "身体尝试翻过墙的最长时间。",
+          "behind": "在面后方寻找其顶部的距离，按够达范围的比例计。越高，在墙后搜索得越远。",
+          "level": "面的法线要被视为墙时的最大倾斜：其与水平面夹角的正弦，30° 时为 0.5。越高，越多倾斜的面被算作墙。",
+          "rise": "越过顶部时，绕即将到来的顶部旋转所需的时长，单位为秒。越高，越过得越慢。",
+          "speed": "身体要翻越墙壁，朝墙壁移动所需的最小速度，单位为米每秒。越高，需要助跑得越多。",
+          "tone": "翻越时躯干和双腿的肌肉，以布娃娃上设置的肌张力的倍数表示。越高，身体越紧实。",
+          "tuck": "越过墙顶时膝盖的收拢，单位为弧度。越高，双腿收得越紧。"
         },
         "windmill": "使风车式摆动适应身体的值。",
         "windmillFields": {
@@ -7057,7 +8369,23 @@
           "fast": "手臂转圈的最快速度。默认 800 °/s（每秒 2.2 圈），即人的范围上限。",
           "reach": "双手瞄准各自圆圈离肩多远，以臂长计。快速甩动时，手臂会伸展到全长。",
           "phase": "风车式摆动时一只手臂落后另一只多少。0 使它们同步转圈。",
-          "spread": "每个圆圈从身体一侧向外张开多少。"
+          "spread": "每个圆圈从身体一侧向外张开多少。",
+          "accel": "旋转速度的最大变化量，单位为 rad/s 每秒：静止的手臂在六分之一秒内达到每秒一圈，反向再启动所需时间相同。手臂加速时所获得的，也成为平衡的杠杆。越高，手臂加速得越快。",
+          "apart": "上半身向外扭转时双腿与髋部的间距，回转时收拢，单位为弧度：它们分开的重量使髋部转得更少。越高，双腿分得越开。",
+          "arm": "旋转时肩部的肌肉，在风车摆臂 1 时，以布娃娃上设置的肌张力的倍数表示。越高，肩部旋转越有力。",
+          "bend": "旋转时肘部相对于其手的旋转方向的后退量，按其向侧面伸出的比例计：像转动的手臂那样弯曲。越高，肘部弯得越多。",
+          "elbow": "旋转时肘部的肌肉，在风车摆臂 1 时，以布娃娃上设置的肌张力的倍数表示。越高，肘部旋转越有力。",
+          "follow": "圆的轴是否沿着其旋转方向：1 表示它在坠落（或在边缘倾倒）时横穿躯干旋转所绕的轴，只要旋转慢于停止阈值就保持；0 表示肩部的轴，每一步重新读取。越高，轴跟随得越紧。",
+          "lagRate": "旋转速度，单位为弧度每秒，达到后第二条手臂相对第一条保持完整的相位差；低于它则更少：静止时与第一条平齐。越高，双臂越晚失去同步。",
+          "legs": "手臂在空中旋转时，双腿蹬踏的速度，按其速度的比例计：绕髋部，如“蹬踏”动作，仅横穿髋部轴；人约为 0.5。0：双腿按坠落留下的样子垂着。越高，蹬得越快。",
+          "right": "自由落体时，躯干每倾斜一弧度被要求扶正的速度，单位为 rad/s：手臂和双腿向相反方向转动，其旋转总量仍属于躯干自己，就像人或猫在空中摆正自己（约 4）。0：它们只跟随躯干的旋转。越高，扶正越迅速。",
+          "still": "旋转速度，单位为弧度每秒，低于它时，手臂保持其原先旋转的方向（并随之保持轴）。越高，轴保持得越久。",
+          "topple": "若在少于这个倾倒次数内没有任何冲击到来（站立的身体以胸口着地的坠落，√(2h / g)，h 为胸口高度），坠落就会留给手臂转动的时间：倾倒会缓冲。越高，需要从越高处坠落手臂才会转动。",
+          "trunkTwist": "为了在手臂旋转平面之外于空中摆正，它先像猫一样沿其长度扭转：上半身经脊柱相对髋部扭转该角度，双手收向胸口，然后回转，双臂张开（人扭转 30 到 45°，约 0.7）。单位为弧度；0 表示从不扭转。",
+          "tuck": "在空中从垂直方向倾斜四分之一圈或更多时髋部和膝盖的弯曲，接近垂直时更少，单位为弧度：蜷缩后，其余部分借助手臂的风车摆动转得更快，然后伸直以便着地；人约为 0.6。0：不弯曲。越高，蜷得越紧。",
+          "tuckTilt": "相对于躯干所朝方向的倾斜，单位为弧度，超过后完全蜷缩。越高，需要倾斜得越多才会完全蜷缩。",
+          "twistTime": "扭转每一半的时长，单位为秒：向外，然后回转。越高，扭转越慢。",
+          "within": "使空中的身体绕躯干重新摆正的旋转与其髋部轴之间的最大偏差，以正切表示，使其无需扭转：20° 时为 0.364。越高，越少需要扭转。"
         },
         "look": "使视线适应身体的值。",
         "lookFields": {
@@ -7072,14 +8400,32 @@
           "reach": "瞄准时手离身体多远，以臂长计。接近 1 时手臂几乎伸直。",
           "speed": "手臂扫向目标的最快速度。",
           "shouldered": "另一只手支撑所瞄准物体时，手离身体多远，以臂长计。",
-          "rise": "手臂达到其扫动速度并从中减速所需的时间：指向的手臂先加速，再平滑地减速。"
+          "rise": "手臂达到其扫动速度并从中减速所需的时间：指向的手臂先加速，再平滑地减速。",
+          "arm": "瞄准的肩部肌肉的刚度，以布娃娃上设置的倍数表示；也适用于伸出的肩部（抓取）。越高，手臂越稳地保持瞄准。",
+          "cone": "肩部可以让手臂围绕其自然方向指向多远，单位为弧度：胸前、向上或向下，或朝侧后方，绝不到背后。越高，手臂瞄得越宽。",
+          "elbow": "瞄准的肘部肌肉的刚度，以布娃娃上设置的倍数表示；也适用于伸出的肘部（抓取）。越高，肘部越稳地保持位置。",
+          "elbowBent": "动画肘部相对肩腕连线的偏差，按手臂的比例计，达到后瞄准会向该侧弯曲它。低于此值，动画让手臂保持伸直，肘部按其关节允许的方式弯曲。",
+          "farthest": "反射或动作所摆放的任何手臂（手在身前、防御、支撑）中，手腕到肩部的最大距离，按手臂长度的比例计。略低于 1 时，手臂从不完全伸直，肘部保持其弯折的一侧。",
+          "hingeFrom": "对反射或动作所摆放的任何手臂：低于该弯折角（单位为弧度）时，手臂按给定的旋转弯曲；超过后，上臂转动，使肘部沿其铰链弯曲。必须低于“完全”值。",
+          "hingeFull": "肘部沿其铰链完全弯曲时的弯折角，单位为弧度，位于从起始阈值开始的过渡之后。必须高于该阈值。",
+          "nearest": "手伸向近处一点时的最小长度，按手臂长度的比例计。越高，即使目标很近，手也离身体越远。",
+          "straight": "手臂尽可能远地够达时的最大伸展（瞄准、拉住抓握点、手放在物体上、推或游泳），按手臂长度的比例计。接近 1 时，手臂几乎伸直。",
+          "supportArm": "托住武器的手的肩部肌肉刚度，以布娃娃上设置的肌张力的倍数表示。越高，支撑越牢固。",
+          "supportElbow": "托住武器的手的肘部肌肉刚度，以布娃娃上设置的肌张力的倍数表示。越高，支撑越牢固。",
+          "wrist": "瞄准的手腕肌肉刚度，以布娃娃上设置的肌张力的倍数表示：由它把手中所持之物朝向瞄准点。越高，物体跟随瞄准越快。"
         },
         "grab": "使抓取适应身体的值。",
         "grabFields": {
           "reach": "手能伸向其抓点的距离，以臂长计。",
           "near": "手尖需靠近抓点多近才能抓住，以臂长计。",
           "apart": "两只手各抓一半、抓同一点时的间距，以臂长计。",
-          "hang": "抓握手臂全力拉时的肌肉力量，以布娃娃肌肉力量的倍数计：它托起身体。越高，它越能把自己托起来。"
+          "hang": "抓握手臂全力拉时的肌肉力量，以布娃娃肌肉力量的倍数计：它托起身体。越高，它越能把自己托起来。",
+          "elbowOut": "够达或握紧的手臂肘部向侧面的外展，按垂直方向的比例计：持有或挥动手中之物的手臂，以及托住武器的手。越高，肘部越向外。",
+          "hover": "手臂扫过时，够达的手让其末端保持在表面之上的距离，以末端宽度计：它从上方接近所抓之物，而不把它推开。越高，接近的位置越高。",
+          "landTime": "站立的身体放下其末端所需的最短时间，单位为秒：此时把手臂带过其位置的摆动冲力已耗尽。越高，放下越慢。",
+          "letDown": "末端落到表面上的速度，以扫掠接近速度的倍数表示：落下时减速，如同手放在物体上。越高，放下越迅速。",
+          "parted": "抓握两端之间的最大偏差（在暂停或休眠时被移动，或其中一端被一下移到别处），以接触距离计，超过后它松开，手重新出发，而不是由关节把两端拉到一起。越高，抓握容许的偏差越大。",
+          "pullShare": "拉力完全时，肩部沿肩到抓握点的路径所走的比例。越高，身体越靠近其抓握点。"
         },
         "shot": "使对射击的反应适应身体的值。",
         "shotFields": {
@@ -7097,35 +8443,92 @@
           "kneelStoop": "跪地时躯干向前弯曲多少。",
           "holdWound": "手臂对射击的反应持续多久（手按在伤口上、双臂伸开、转圈），从身体反应开始计：在五分之一秒内进入，在最后十分之三内退出。",
           "lookWound": "头在伤口上停留多久后，才转向子弹来的方向。",
-          "turnBack": "站立时，施加自转后，姿态转回动画朝向的最快速度，如同原地转身的人。"
+          "turnBack": "站立时，施加自转后，姿态转回动画朝向的最快速度，如同原地转身的人。",
+          "armsIn": "手臂反应形成所需的时间，单位为秒。越高，手臂反应越慢。",
+          "armsOut": "手臂反应消退所需的时间，单位为秒。越高，它们放下得越慢。",
+          "armsYield": "在坠落冲击之前的提前量，单位为秒，此时手臂的反应让位于缓冲。越高，它们越早准备缓冲。",
+          "backDepth": "背部伤口位于躯干中线后方的深度，从前方手够不到，按躯干半径的比例计。越高，背部伤口越深。",
+          "foldSeen": "腹部受击后弯折中，躯干线条在跪姿时所转动的比例。越高，躯干向前弯得越多。",
+          "frontShot": "腹部中弹需从正面而来才会对折的程度：指向射击者的方向与身体正前方之间的余弦。越高，越需要被正面击中。",
+          "gutsFade": "弯折时长中，结束时消退所占的比例；对折也需要时间形成。越高，它直起得越慢。",
+          "gutsOnset": "对折形成所需的时间，单位为秒。越高，身体弯得越慢。",
+          "gutsSink": "完全弯折时骨盆的下降量，按大腿和小腿的比例计。越高，骨盆降得越低。",
+          "kneelAhead": "膝盖向前时，大腿相对垂直方向的前伸，单位为弧度。越高，大腿倾倒得越多。",
+          "kneelKnee": "膝盖落下时离地的距离，以小腿半径计。越高，膝盖越早被算作已落下。",
+          "kneelLanded": "垂直速度，单位为米每秒，低于它时骨盆视为已跪下。越高，越早被判定为已跪下。",
+          "kneelLate": "弯折结束后留给身体落定的时间，以及跪姿时间结束后留给身体倾倒的时间，单位为秒。越高，倒下之前能跪得越久。",
+          "kneelPush": "把髋部带回膝盖上方的地面推力：它给出的最大值，按体重的比例计，即脚在滑动前所推的力。越高，它在膝盖上直起得越多。",
+          "kneelPushHz": "把髋部带回膝盖上方的地面推力弹簧的频率，单位为赫兹。越高，推力越快。",
+          "kneelSag": "跪姿时间结束时向前的最小塌陷，单位为弧度。越高，塌得越多。",
+          "kneelTilt": "跪姿时躯干倒下所超过的倾斜，以相对垂直方向的余弦表示：60° 时为 0.5。越高，倒得越早。",
+          "kneelTone": "跪姿时双腿和躯干的肌肉，以布娃娃上设置的肌张力的倍数表示，乘以世界步长（60 Hz 下 4 步），以秒表示。越高，跪得越稳。",
+          "outArm": "为坠落伸出的手臂的肩部肌肉，以布娃娃上设置的肌张力的倍数表示。越高，手臂越有力。",
+          "outElbow": "为坠落伸出的手臂的肘部肌肉，以布娃娃上设置的肌张力的倍数表示。越高，肘部越有力。",
+          "outSpeed": "横向速度，单位为米每秒，低于它时身体尚未开始倒下：此时手臂朝子弹推动的方向甩出。越高，身体越晚被算作倒下。",
+          "snapFade": "被击中关节之上的每个关节抽动的比例，按其下方关节的比例计，方向相反。越高，抽动传播得越远。",
+          "snapTone": "抽动顶端各关节额外增加的肌肉，以布娃娃上设置的肌张力的倍数表示。越高，抽动越明显。",
+          "spinFooted": "地面通过一只落地的脚借给站立身体的、来自子弹旋转的比例；不在脚上则没有。越高，只要接触地面，它在冲击下转得越多。",
+          "woundTone": "手放在伤口上的那条手臂的肌肉，以布娃娃上设置的肌张力的倍数表示，乘以世界步长（60 Hz 下 4 步），以秒表示：当没有任何东西承担其重量时，在坠落或跪姿中把手臂固定在那里的力量。越高，手越会一直捂在伤口上。"
         },
         "getUp": "使起身适应身体的值。",
         "getUpFields": {
           "wait": "起身前在地面上静止的时间，按起身设置缩短：为 1 时不等待。",
-          "blend": "所绘姿态融入身体起身所用动画的时长。"
+          "blend": "所绘姿态融入身体起身所用动画的时长。",
+          "retry": "每次新的凭肌肉起身尝试之前，等待时间增加的倍数，依次递增：过于虚弱的身体尝试得越来越少；1 表示等待相同时间后再次尝试。越高，放弃得越快。"
         },
         "writhe": "使在地面上扭动适应身体的值。",
         "writheFields": {
           "time": "满设置时，这一轻微动作持续多久，逐渐消退，然后身体放松。",
           "angle": "扭动开始时，每个关节围绕身体所躺姿态摆动多少。",
           "period": "最慢关节的摆动所需时间；其他关节摆动速度最多快两倍。",
-          "tone": "完全扭动时肌肉的力量，以布娃娃肌肉力量的比例计；随动作消退。"
+          "tone": "完全扭动时肌肉的力量，以布娃娃肌肉力量的比例计；随动作消退。",
+          "phase": "一组四个关节中，每个关节的摆动比前一个提前的偏移，单位为弧度：动作从不按节奏重复。越高，相位铺得越开。",
+          "relax": "扭动停止后的放松肌肉，按布娃娃上设置的肌张力的比例计。越高，身体静止时保持的紧实度越高。",
+          "restSpeed": "速度，单位为米每秒，每个部件必须保持在其下（连同静止旋转，持续静止时长），身体才算静止；再次以更快或更久的速度被推动时，它会重新倒下：接触的抖动让它保持静止。越高，越早被判定为静止。",
+          "restSpin": "旋转速度，单位为弧度每秒，每个部件必须保持在其下（连同静止速度，持续静止时长），身体才算静止。越高，越早被判定为静止。",
+          "restTime": "每个部件必须保持在静止速度以下的时长，单位为秒，身体才算静止。越高，需要静止的时间越长。",
+          "spread": "一组四个关节中，每个关节比前一个摆动得更快的频率比例，按最慢者的比例计：动作从不按节奏重复。越高，节奏分歧越大。",
+          "stir": "部件必须比静止阈值更快或更久地移动，身体才会重新开始运动的倍数：接触的抖动让它保持静止。越高，需要晃得越用力才能唤醒它。"
         },
         "stagger": "使对冲击的反应适应身体的值。",
         "staggerFields": {
           "time": "被击部位恢复所需的时间，其让开感逐渐消失。",
           "speed": "一次击打赋予被击部位的速度，达到此速度时它和挂在其上的部分会完全让开；每秒以腿长计。越低，身体越容易让开。",
-          "struck": "运动中身体的击打必须传给被击部位的速度部分，才算击中；低于此值则只是轻触，如脚踩上一个箱子。越低，越轻的擦碰也算数。"
+          "struck": "运动中身体的击打必须传给被击部位的速度部分，才算击中；低于此值则只是轻触，如脚踩上一个箱子。越低，越轻的擦碰也算数。",
+          "muscle": "一次完整屈曲从被击中的部件及悬挂其下的部件上拿走的肌肉比例（它们的全部紧实度），随时间减弱。越高，这一击让它们越松软。"
         },
         "fall": "使跌落适应身体的值。",
         "fallFields": {
           "landStill": "在其脚之外（墙上、栏杆上、车引擎盖上），质心必须多慢地移动，且不加速，持续四分之一秒，跌落才算结束，无论它停在多高处。以腿长每秒计。",
-          "land": "身体能用双脚承受的最大落差，以腿长为单位。默认 0.5（成年人约 0.45 m）。离地时，只要没有任何一只脚着地的时间超过该高度下落所持续的时间，就会失去平衡：下台阶、跳下路缘或矮墙都能落地，腿会弯曲缓冲。落下速度超过可承受范围时，只要跳跃越过顶点就会失去平衡，与 0 时相同。"
+          "land": "身体能用双脚承受的最大落差，以腿长为单位。默认 0.5（成年人约 0.45 m）。离地时，只要没有任何一只脚着地的时间超过该高度下落所持续的时间，就会失去平衡：下台阶、跳下路缘或矮墙都能落地，腿会弯曲缓冲。落下速度超过可承受范围时，只要跳跃越过顶点就会失去平衡，与 0 时相同。",
+          "braceArm": "接住时手臂的肩部肌肉，以布娃娃上设置的肌张力的倍数表示，缓冲等级为 1；一只手落地后也用于肩部。越高，手臂越能承受冲击。",
+          "braceElbow": "缓冲手臂的肘部肌肉，缓冲等级为 1，冲击到来时，以布娃娃上设置的肌张力的倍数表示。越高，肘部越能抵抗。",
+          "braceLost": "没有手着地、丧失缓冲而翻滚的时间，之后再次缓冲，单位为秒。越高，恢复所需时间越长。",
+          "braceSoon": "冲击前肘部屈服以缓冲的提前量，单位为秒。越高，肘部越早弯曲。",
+          "chin": "头部受保护时下巴的收低量，单位为弧度。越高，下巴收得越紧。",
+          "elbowSoft": "冲击前肘部的肌肉，以布娃娃上设置的肌张力的倍数表示：手臂在撞击前保持柔软。越高，肘部越早绷紧。",
+          "fallen": "根部低于模型位置的下降量，按站立身高的比例计，达到后即视为已倒下（脚着地、跪姿、背着地：不算）。回到起身阈值以内时，就不再算倒下。越高，需要降得越低才算倒下。",
+          "guardAhead": "头部受保护时，双手放置在头部前方、朝向来物的距离，单位为米。越高，双手伸得越前。",
+          "guardRise": "站立身体的防御抬起和放下所需的时间，单位为秒。越高，防御越慢。",
+          "guardSide": "头部受保护时，双手向头部侧面分开的比例，按手的前伸距离计。越高，双手分得越开。",
+          "headFirst": "头部冲击比胸部冲击晚到的最大延迟，单位为秒，在此之内头部先受保护。越高，越早保护头部。",
+          "headGuard": "受到一击之后，手臂保护头部的时长，单位为秒，从受击后的反应算起。越高，防御持续越久。",
+          "landSpeed": "速度，单位为米每秒，低于它时身体在倒下后或达到最大坠落时长后被接住，持续落地时长。越高，越早被判定为已落地。",
+          "landTime": "身体必须保持低于落地速度的时长，单位为秒，才算被接住。越高，需要静止的时间越长。",
+          "longest": "坠落时长，单位为秒，到此无论如何都会被接住，只要其速度仍低于落地阈值。越高，等待越久才下结论。",
+          "protectTime": "在自身冲击之前的提前量，单位为秒，低于它时头部受到保护。越高，头部越早受保护。",
+          "reactions": "坠落期间各反应的强度，所有反射一起：缓冲的手臂、受保护的头部、空中旋转的手臂和蹬踏的双腿、地面上的抽搐，每个都乘以此系数，坠落肌肉也一样。0 是肌肉松软的死坠；1 是每个反射都达到其强度。",
+          "risen": "根部低于模型位置的下降量，按站立身高的比例计，低于它就不再算倒下：回到此阈值时，坠落即结束。越高，越早被判定为已起身。",
+          "tone": "以完整反应倒下的身体的肌肉，按布娃娃上设置的肌张力的比例计：其形状保持松散，膝盖屈服。越高，身体坠落时越能保持形状。",
+          "touch": "手或腿端离地足够近而算作接触的距离，单位为米。越高，越远处也能检测到接触。"
         },
         "muscle": "让肌肉贴合身体的数值。",
         "muscleFields": {
           "frequency": "肌肉的刚度，单位赫兹。默认 4 Hz。数值越高，身体越快、越有力地回到动画姿态。",
-          "damping": "肌肉的阻尼。默认 1。数值越高，身体越平稳地回到姿态；过低则会振荡。"
+          "damping": "肌肉的阻尼。默认 1。数值越高，身体越平稳地回到姿态；过低则会振荡。",
+          "friction": "无马达关节所抵抗的摩擦，按同一负载的比例计：简单布娃娃的肢体会停下，而不是无休止地摆动。越高，肢体停得越快。",
+          "hold": "抓握力为 1 时把部件拉回其目标的频率，单位为赫兹，临界阻尼，承载重量：为 3 时，被握住的部件不会下垂，5 m/s 的一击把它移动约 10 cm。越高，部件握得越牢。",
+          "loads": "力量为 1 的肌肉的最大扭矩，以肢体重量绕其伸直关节所产生扭矩的倍数表示：为 3 时，它能让肢体伸直对抗三倍于其重量的力。越高，肌肉越有力。"
         },
         "step": "让受力步伐贴合身体的数值。",
         "stepFields": {
@@ -7134,7 +8537,16 @@
           "shortest": "无论下落时间如何，一步允许的最短时长（秒）。默认 0.2 s。",
           "longest": "无论下落时间如何，一步允许的最长时长（秒）。默认 0.45 s。",
           "lift": "迈步时脚抬起的高度，以腿长的比例表示。默认 0.08。",
-          "most": "身体倒下前连续迈出的受力步数。默认 4。为 0 时不做任何支撑。"
+          "most": "身体倒下前连续迈出的受力步数。默认 4。为 0 时不做任何支撑。",
+          "aside": "由哪条腿迈步：当捕获点从中线起超过姿态宽度的这一比例时，取捕获点一侧的腿；否则取较远的那条，或在两条距离几乎相等时取没有迈上一步的那条。越高，换腿越晚。",
+          "climb": "一步中，脚向更高的落点上升或向更低的落点下降所占的比例。越高，在一步中上升或下降得越早。",
+          "even": "两条腿距捕获点的距离差低于该值时，视为同样远，按姿态宽度的比例计：此时由没有迈上一步的那条腿前进。越高，交替得越多。",
+          "groundSpan": "检查脚底前端下方地面的宽度，单位为米（其半径所成正方形的半边）；其一半用作该端点的容许位移，横向或纵向，仍在已检查的范围内。越高，探测的区域越宽。",
+          "hold": "摆动腿的肌肉，以布娃娃上设置的肌张力的倍数表示：迈步时由它带动脚。越高，腿越能保持其动作。",
+          "onto": "脚底（从脚踝到前端）必须踏在台阶顶部之上的比例：0 表示没有（脚踩在其脚踝所在的地面，边缘或横杆）；1 表示直到脚趾：在比脚底窄的边缘上，这一步平着继续并在那里停下。越高，需要的面积越大。",
+          "retarget": "一步中，其目标跟随捕获点所占的比例。越高，目标调整的时间越长。",
+          "sameLevel": "两处地面算作同一水平面的最大高度差，单位为米：脚底前端位于其脚踝所在的地面上，其下的一级台阶算作上行的一步。越高，越多地面被算作平地。",
+          "slack": "捕获点超出躯干和手臂的冲力所能带回的范围多远（单位为米）才会迈步。越高，迈步前等待越久。"
         },
         "lean": "让倾靠贴合身体的数值。",
         "leanFields": {
@@ -7155,41 +8567,52 @@
           "neck": "身体蜷缩时颈部使头部下垂的角度（°）。默认 29°。",
           "hips": "身体蜷缩时髋部弯折的角度（°）。默认 109°。数值越高，大腿越贴近腹部。",
           "knees": "身体蜷缩时膝盖弯折的角度（°）。默认 126°。",
-          "tone": "维持蜷缩姿势的肌肉力量，以布娃娃肌肉力量的倍数计；默认 1.5。越高，身体越抵抗外力作用。"
+          "tone": "维持蜷缩姿势的肌肉力量，以布娃娃肌肉力量的倍数计；默认 1.5。越高，身体越抵抗外力作用。",
+          "apart": "身体蜷缩或被搬运时，每只手在其自身胸侧相对胸廓中线的偏移，以胸廓半径计。越高，双手分得越开。",
+          "off": "身体蜷缩时，双手距胸部表面前方的距离，单位为米。越高，双手离躯干越远。"
         },
         "pedal": "让蹬踏贴合身体的数值。",
         "pedalFields": {
           "rate": "蹬踏速度（°/s）。默认约 460 °/s，即每秒约 1.25 圈。",
           "hip": "每次蹬踏时髋部弯折的角度（°）。默认 52°。",
           "knee": "每次蹬踏时膝盖弯折的角度（°）。默认 74°。",
-          "tone": "双腿蹬踏时腿部肌肉的力量，以布娃娃肌肉力量的倍数计；默认 1.5。"
+          "tone": "双腿蹬踏时腿部肌肉的力量，以布娃娃肌肉力量的倍数计；默认 1.5。",
+          "lead": "蹬踏一圈中膝盖相对髋部的提前量，单位为弧度：膝盖在髋部抬起之后弯得最多，约六分之一圈。越高，提前得越多。"
         },
         "circle": "让手臂转圈贴合身体的数值。",
         "circleFields": {
           "rate": "手臂转动速度（°/s）。默认约 520 °/s，即每秒约 1.5 圈。",
           "reach": "手从肩部起算、画圈的位置距离，以手臂长度为单位。默认 0.85。数值越高，圈越大。",
           "spread": "每个圆圈向身体两侧展开的角度（°）。默认 20°。数值越高，手臂张得越开。",
-          "phase": "手臂转圈时，一只手臂落后另一只的角度（°）。默认 180°（一只手臂抬起时另一只放下）。为 0 时两臂同步转动。"
+          "phase": "手臂转圈时，一只手臂落后另一只的角度（°）。默认 180°（一只手臂抬起时另一只放下）。为 0 时两臂同步转动。",
+          "arm": "旋转时肩部（及肘部）的肌肉，以布娃娃上设置的肌张力的倍数表示：由它带动手臂转动，如同风车。越高，旋转越有力。",
+          "elbow": "旋转时肘部的肌肉，以布娃娃上设置的肌张力的倍数表示：由它带动手臂转动，如同风车。越高，旋转越有力。"
         },
         "shiver": "让颤抖贴合身体的数值。",
         "shiverFields": {
           "angle": "每个关节颤动的角度（°）。默认约 5°。数值越高，颤抖越明显。",
           "rate": "颤抖速度（°/s）。默认约 3,440 °/s，即每秒近 10 圈。",
-          "tone": "颤抖时肌肉的力量，以布娃娃肌肉力量的倍数计；默认 3。"
+          "tone": "颤抖时肌肉的力量，以布娃娃肌肉力量的倍数计；默认 3。",
+          "phase": "每个关节的颤抖跟随前一个关节的偏移，单位为弧度：绝不会有两个关节同时颤抖。越高，颤抖的相位差越大。",
+          "spread": "每个关节比第一个颤抖得更快的频率比例，按其序号每一级计（序号对 3 取模）：绝不会有两个关节同时颤抖。越高，节奏分歧越大。"
         },
         "spasm": "让痉挛贴合身体的数值。",
         "spasmFields": {
           "angle": "每个关节收缩的角度（°）。默认 20°。数值越高，痉挛越剧烈。",
           "rate": "抽搐速度（°/s）。默认约 5,160 °/s，即每秒近 15 圈。",
           "tone": "痉挛时肌肉的力量，以布娃娃肌肉力量的倍数计；默认 3。",
-          "arch": "痉挛时背部后弓的角度（°）。默认 17°。"
+          "arch": "痉挛时背部后弓的角度（°）。默认 17°。",
+          "phase": "每个关节的抽动跟随前一个关节的偏移，单位为弧度。越高，抽动的相位差越大。",
+          "spread": "每个关节比第一个抽动得更快的频率比例，按其序号每一级计（序号对 4 取模）。越高，节奏分歧越大。"
         },
         "flail": "让乱挥贴合身体的数值。",
         "flailFields": {
           "beat": "乱挥的肢体两次抖动之间的时间（秒）。默认 0.22 s。数值越低，挥动越快。",
           "tone": "身体挣扎时肌肉的力量，以布娃娃肌肉力量的倍数计；默认 2.5。越高，动作越猛烈。",
           "run": "身体乱挥时在地面上被带动的力，以体重比例表示（0 到 1）。默认 0.1。",
-          "roll": "身体乱挥时自身翻滚的速度（°/s）。默认约 230 °/s。"
+          "roll": "身体乱挥时自身翻滚的速度（°/s）。默认约 230 °/s。",
+          "apart": "第二只手落后于第一只手的量，按一次拍打的比例计。越高，双手交替拍打得越多。",
+          "off": "拍打的手落在部件表面前方的距离，单位为米。越高，手停得越远。"
         },
         "sway": "让摇摆贴合身体的数值。",
         "swayFields": {
@@ -7197,7 +8620,9 @@
           "period": "完整摆动一次所需的时间（秒）。默认 2.6 s。数值越高，摆动越慢。",
           "droop": "身体摇晃时头部下垂的角度（°）。默认 26°。",
           "slack": "摇摆时肌肉松开的力量比例（0 到 1）。默认 0.6。数值越高，身体越松软。",
-          "slow": "身体眩晕时反应变慢的倍数。默认 2（慢两倍）。为 1 时不产生任何变化。"
+          "slow": "身体眩晕时反应变慢的倍数。默认 2（慢两倍）。为 1 时不产生任何变化。",
+          "across": "重心沿前方横向漂移的速度，按沿前方速度的比例计，并在起步时按该漂移前进。越高，向侧面摆动得越多。",
+          "phase": "重心横向漂移相对于向前漂移开始的偏移，单位为弧度。越高，两种摆动的相位差越大。"
         },
         "flinch": "让抽动贴合身体的数值。",
         "flinchFields": {
@@ -7218,13 +8643,16 @@
           "force": "部位受到牵引的最大值，以身体重量的比例表示。默认 1.6。数值越高，身体被拉扯得越猛烈。",
           "time": "一次猛拉持续的时间（秒）。默认 0.25 s。",
           "give": "被牵引的肢体的让步程度（0 到 1）：肌肉不抵抗，而是任由其被拉伸。默认 0.7。",
-          "lift": "未给出点或方向时，抬起动作使部位升起的高度，以身高为单位。默认 0.25。"
+          "lift": "未给出点或方向时，抬起动作使部位升起的高度，以身高为单位。默认 0.25。",
+          "ease": "最大牵引的比例，低于它时绞盘减速直至停止。越高，停止越渐进。",
+          "hertz": "绳索在整个身体悬挂其上时的振荡频率，单位赫兹，为临界阻尼：柔软到足以与关节一同求解，悬挂的身体在 6 时会下沉约 7 毫米。数值越高，绳索越紧。"
         },
         "blast": "让爆炸冲击波贴合身体的数值。",
         "blastFields": {
           "reach": "推力减半时，距冲击波中心的距离，以身高为单位。默认 2。推力随距离减弱，而不是在某个界限处突然停止。",
           "lift": "冲击波推力中用于将身体抬起而非平推的比例。默认 0.35。数值越高，身体越离开地面。",
-          "stun": "冲击波之后身体保持眩晕的时间（秒）。默认 1.2 s。数值越高，恢复所需时间越长。"
+          "stun": "冲击波之后身体保持眩晕的时间（秒）。默认 1.2 s。数值越高，恢复所需时间越长。",
+          "weak": "爆炸一次性夺走的肌肉比例，之后会在眩晕期间恢复。数值越高，身体被冲击波震得越软。"
         },
         "stream": "让空气或水流贴合身体的数值。",
         "streamFields": {
@@ -7234,13 +8662,19 @@
         "weightlessFields": {
           "tone": "失重时维持姿势的肌肉力量，以布娃娃肌肉力量的比例计；默认 0.35。越低，身体漂浮得越软。",
           "arms": "失重时手臂抬起的角度（°）。默认 34°。",
-          "knees": "失重时膝盖弯曲的角度（°）。默认 29°。"
+          "knees": "失重时膝盖弯曲的角度（°）。默认 29°。",
+          "apart": "每只漂浮的手向身体侧面伸出的距离，以及肘部的后移量，以向右和向前长度 1 的比例表示。数值越高，手和肘分得越开。",
+          "elbows": "漂浮手臂的肘部向后的移动量，以向前长度 1 的比例表示。数值越高，肘部弯得越多。",
+          "floats": "卸去的重量比例（失重或被水托起），达到后身体便会漂浮：没有平衡，也没有落地动作。数值越高，需要卸去越多重量才会漂浮。",
+          "hips": "漂浮身体的髋部弯曲量，以膝部弯曲量的比例表示。数值越高，髋部弯得越多。",
+          "reach": "漂浮的手距肩膀的距离，以手臂长度的比例表示。数值越高，手离得越远。"
         },
         "recoil": "让后坐力贴合身体的数值。",
         "recoilFields": {
           "give": "受到后坐力时，开枪的手臂让步的程度（0 到 1）。默认 0.6。为 0 时手臂保持僵硬。",
           "climb": "后坐力中使瞄准向上抬起的比例。默认 0.3。数值越高，每次射击瞄准点上抬越多。",
-          "time": "后坐力之后手臂恢复原位所需的时间（秒）。默认 0.3 s。"
+          "time": "后坐力之后手臂恢复原位所需的时间（秒）。默认 0.3 s。",
+          "far": "在后坐力作用下瞄准的手腕最大后移量，以手臂长度的比例表示。数值越高，后坐幅度越大。"
         },
         "health": "让生命值贴合身体的数值。",
         "healthFields": {
@@ -7255,7 +8689,8 @@
         "injured": "让受伤肢体贴合身体的数值。",
         "injuredFields": {
           "weak": "受伤肢体失去的力量比例（0 到 1）。默认 0.85。为 1 时肢体毫无力量地垂落。",
-          "lean": "肢体受伤时，重心转移到另一条腿的幅度，以腿长为单位。默认 0.06。"
+          "lean": "肢体受伤时，重心转移到另一条腿的幅度，以腿长为单位。默认 0.06。",
+          "spared": "肢体力量中失去后仍不受影响的比例：此后任何反射或动作都不再摆放它，它会拖在身后。数值越高，肢体需要失去更多力量才会拖垂。"
         },
         "fatigue": "让疲劳贴合身体的数值。",
         "fatigueFields": {
@@ -7265,7 +8700,8 @@
         },
         "water": "让水的影响贴合身体的数值。",
         "waterFields": {
-          "density": "水中减缓身体运动的因素，以每立方米千克表示。默认 1,000（水）。泥浆约为 1,700。水面下的每个部位都按其侧面面积和其在液体中速度的平方受到减速。"
+          "pull": "一条腿把脚底抬出水面的最大推力，以体重乘以其力量的比例表示：超过介质对腿的阻滞后，腿会陷在其中，不再迈步。数值越高，在浓稠介质中前进得越远。",
+          "wade": "水中的身体行走时每只脚抬离水面的高度，单位米：它蹚水前行，每步相应变长，双臂张开，如同不信任脚下的支撑。0：像在干燥地面上一样行走。"
         },
         "strike": "让打击贴合身体的数值。",
         "strikeFields": {
@@ -7277,7 +8713,327 @@
         "fractureFields": {
           "strength": "关节能承受的弯曲应力，单位为兆帕（相当于一根圆梁的应力，其直径与关节所连接两部分中较细者相同）。默认 0：不会断裂，已断裂的会恢复完整。为 2 时，成年人的肘部约在 100 N·m 处断裂，膝盖约在 200 N·m，髋部约在 800 N·m。",
           "give": "断裂的关节超过每个限位后转动的角度（°）。默认 57°。数值越高，肢体弯曲越明显。",
-          "time": "关节承受冲击所需的时间（秒）。默认 0.05 s。关节限位所保持的力会在这段时间内被摊平；物理的单个步长内发生的急停，会被视为这一长度的冲击。"
+          "time": "关节承受冲击所需的时间（秒）。默认 0.05 s。关节限位所保持的力会在这段时间内被摊平；物理的单个步长内发生的急停，会被视为这一长度的冲击。",
+          "density": "一个人的平均密度，单位 kg/m³（约 1000）：若某个部位的胶囊所含质量比这更薄（体型肥胖或肌肉发达、衣服、盔甲），其骨骼半径会按比例的平方根缩小，等同于该质量在此密度下应有的粗细；密度更大的部位保持其胶囊不变。0：不缩小任何部位。"
+        },
+        "beam": "“平衡木”动作的数值：身体在窄木梁上保持平衡。",
+        "beamFields": {
+          "arms": "手臂从下垂位置相对身体两侧张开的角度，单位弧度：在平衡木上，人会把手臂大致抬平。数值越高，手臂张得越开。"
+        },
+        "belt": "“安全带”动作的数值：一条髋部带和一条肩带把身体固定在座位上。",
+        "beltFields": {
+          "damping": "带子的阻尼，以临界阻尼的比例表示：带子只回馈很少的拉伸量。数值越高，身体在带子上停止摆动得越快。",
+          "hertz": "身体在带子拉伸上摆动的频率，单位赫兹。数值越高，带子越紧，回弹越快。",
+          "slack": "每条带子超出其扣紧位置的长度，单位米：被卷收器锁住的安全带会先放出 2 至 5 厘米才拉住。数值越高，身体被拉住前移动得越多。",
+          "strength": "带子在放出前所承受的张力，以其承载重量（身体的一半）的倍数表示。数值越高，带子在放松前抵抗得越久。"
+        },
+        "bounce": "“回弹”动作的数值：身体在脚下下陷的物体上回弹，其受训程度与其落地（翻滚能力）相当。",
+        "bounceFields": {
+          "arms": "回弹期间手臂从下垂位置相对身体两侧张开的角度，单位弧度。数值越高，手臂抬得越高。",
+          "hips": "在弹网上，膝部每弯曲一弧度对应的髋部弯曲量：使躯干保持在双脚上方的弯曲。数值越高，身体在髋部弯得越多。",
+          "pump": "为在回弹最低点压下弹网所需的膝部弯曲量，单位弧度，髋部按其比例跟随；数值越高，弹得越高，网面下陷时压得也越低。",
+          "strength": "每条腿的髋部和膝部在弹网上所承担的体重比例，按骨骼长度计：蹦床运动员在最低点承受约三倍体重。数值越高，双腿越有力。",
+          "tone": "回弹期间躯干和颈部肌肉的刚度，以布娃娃上设置的肌张力的倍数表示：身体保持挺直。数值越高，挺得越直。"
+        },
+        "bullet": "子弹（射击）除推力之外引起的反应：伤口的虚弱及其恢复、连发的累积、骨头对肉体、受惊后退。默认值下没有任何反应。",
+        "bulletFields": {
+          "adds": "一次冲击叠加到先前冲击所留虚弱上的方式：0，取两者中较大的；1，取剩余部分的比例，如同连发时每颗子弹都打在已经发软的身体上。",
+          "bone": "骨头比肉体更能挡住子弹的程度：命中骨盆、胸部、肩部、颈部或头部时，肌肉的抽搐强出相应倍数，其松弛则弱出相应倍数。推力和旋转仍是子弹本身的；命中腹部或四肢时，按所请求的执行。",
+          "flinch": "冲击时的受惊反应：以此权重从射击方向请求“受惊”动作，抬起防御、躯干偏转、膝盖弯曲。数值越高，身体蜷缩得越厉害。",
+          "give": "被击中的部位及其下垂部位立即松垮的比例，如同被打击后的踉跄，但与子弹的推力无关：被击中的手臂垂下，被击中的腿弯曲。数值越高，它们松得越多。",
+          "recover": "伤口在虚弱期结束后恢复到全力所需的时间，单位秒。数值越高，恢复越慢。",
+          "weak": "伤口保持虚弱的时间，单位秒。数值越高，身体在恢复前被削弱的时间越长。",
+          "wear": "每次冲击从全身肌肉和抓握中夺走的比例，其累加与恢复方式与伤口的松弛相同：一击会晃动，连发会倒下。数值越高，身体消耗得越快。"
+        },
+        "bump": "运动中的物体撞上角色时踉跄的数值：其反射对这一击的感受。",
+        "bumpFields": {
+          "felt": "所感受到的冲击强度：0，无感（只是被推开）；1，如同这一冲量的一击；更大，则是令人畏惧的一击。数值越高，身体反应越大。",
+          "share": "只感受撞击物体所带来那部分冲击的程度（其朝向该部位、相对于地面和接近速度的自身速度）：0，整个冲击，不论是谁在移动；1，仅此部分：踩上去的障碍物毫无冲击，而静止时撞向我们的物体则全部感受到。"
+        },
+        "carried": "“被抱”动作的数值：身体被支撑它的东西抱着，如他人的手臂、带子、担架。",
+        "carriedFields": {
+          "heldUp": "抱着它的东西必须从它身上卸去的重力比例，使它被托住而不是自由下落。数值越高，越需要明确地托住它。",
+          "hips": "清醒身体的髋部向前弯曲量，单位弧度（被抱在怀里的身体约 50°）。数值越高，弯得越多。",
+          "hug": "环绕抱着它的东西的手臂，为贴紧对方而施加的抓握拉力比例：它会借力撑起来帮忙。数值越高，抓得越紧。",
+          "knees": "清醒身体的膝部弯曲量，单位弧度（约 70°）。数值越高，双腿收得越紧。",
+          "limp": "被抱起的无意识身体的肌肉，以布娃娃上设置的肌张力的比例表示：关节会缓冲头部和四肢的摆动，但不会把它们拉回（放松的身体约 5%）。数值越高，越能保持形状。",
+          "moving": "托住它的东西必须以多快的速度移动它才算被抱起，单位米每秒：更慢时，它会被放下（缓慢的一步）。数值越高，需要走得越快。",
+          "stand": "它被放下后要在脚上站稳所需的最低清醒程度。数值越高，越需要清醒。",
+          "standsOver": "它的骨盆必须位于鞋底之上的高度，以腿长的比例表示，才算站在脚上。数值越高，越需要站直。",
+          "tone": "清醒身体的躯干和颈部肌肉，以布娃娃上设置的肌张力的倍数表示：头保持挺直。数值越高，头撑得越稳。"
+        },
+        "carry": "“搬运”动作的数值：双手拿起并运送一件物体。",
+        "carryBody": "“搬运身体”动作的数值：把另一具身体抬起或拖行（搬运的放下、抬起和用力，以及拖行时“推拉”的力量）。",
+        "carryBodyFields": {
+          "bow": "拖行时躯干在双手上方的倾斜角度，单位弧度。数值越高，弯得越厉害。",
+          "lift": "它能在怀中抱起的最重身体，以其自身质量乘以力量的比例表示：一个健康的成年人能抱起约自身体重的 80%；超过则会夹着腋下拖行。数值越高，能搬运的越重。",
+          "pull": "手臂弯曲以把抬起的东西拉回胸前：即其抓握的牵引。数值越高，物体被抱得越贴近身体。"
+        },
+        "carryFields": {
+          "gap": "物体在躯干前方被拿着的距离，单位米；接近 0 时贴着身体。数值越高，物体被拿得越远。",
+          "heavy": "相对于自身质量的比例，超过后它会躯干挺直、蹲下来拿起物体；更轻的则弯腰去拿（人从约 7 kg 起就会下蹲）。数值越高，弯腰的次数越多。",
+          "hold": "从物体顶部往下，它从两侧抓取的高度，以物体高度的比例表示：四分之一，在中线之上。数值越高，抓得越低。",
+          "lag": "被抬起的物体相对于手部所要求的上升可以落后多少，其抓握至多承担手臂所承担的重量，超过后它就会吃力（几厘米）。数值越高，容许的落后越多。",
+          "lift": "它下蹲到物体处再将其抬起所需的时间，单位秒（人约一秒）。数值越高，动作越慢。",
+          "near": "走向物体时在其附近停下的距离，以行走距离的比例表示：总是比起点更近。数值越高，停得越远。",
+          "reach": "双手在肩膀下方抓取被抬起物体的距离，以手臂长度的比例表示：手臂几乎伸直。数值越高，抓得越远。",
+          "setDown": "放下时，抓握仍承担的体重比例，低于此值物体便落在下方的东西上并被松开。数值越高，越早松手。",
+          "setLongest": "放下物体时，它最多花多少倍于抬起时长的时间来下放，之后无论如何都会松手。数值越高，越坚持轻轻放下。",
+          "squat": "下蹲的最大深度，骨盆降低，以腿长的比例表示：完整的姿势约为 40%。数值越高，蹲得越低。",
+          "stoop": "为拿起低处物体，躯干向前弯曲的最大角度，单位弧度。数值越高，弯得越多。",
+          "strain": "面对过重的负载，它在放弃并松手前持续用力的时间，单位秒。数值越高，越固执。",
+          "strainShare": "相对于手臂至多承担的重量，其抓握所承担的比例，当上升落后超过容许的延迟时它就会吃力。数值越高，抓握需要承受越大的负荷。",
+          "walk": "从多远开始，它走向被要求拿取的东西（要搬运、推动的物体，要搬运或投掷的身体），以其从肩到腕的手臂长度的比例表示。数值越高，它伸出手臂后才开始走。"
+        },
+        "catching": "“接住”动作的数值：向它飞来的物体会被接住。",
+        "catchingFields": {
+          "absorb": "双手这样让步所需的时间，单位秒，从来物速度到停下。数值越高，缓冲越柔和。",
+          "ahead": "预判时间，单位秒，它据此判断来物会在何处与它相遇。数值越高，瞄得越靠前。",
+          "give": "双手连同所接之物向胸前后撤的比例。数值越高，后撤得越多。",
+          "inside": "每只手的表面从物体侧面瞄向其内部的深度，以手的半径计：手先碰到物体，接触时再合拢其上。数值越高，手陷得越深。",
+          "reach": "它在距肩膀多远处接住来物，以手臂长度的比例表示。数值越高，手臂伸得越直。",
+          "tone": "手臂在伸出再让步期间的肌肉，以布娃娃上设置的肌张力的倍数表示。数值越高，手臂越结实。"
+        },
+        "crawl": "“爬行”动作的数值：贴着地面趴着前进。",
+        "crawlFields": {
+          "cadence": "一次推进的时长，单位秒：一只手臂伸出并拉动，对侧膝盖收回再蹬出（伤者的爬行需要 0,6 至 1,2 秒）。数值越高，爬得越慢。",
+          "knee": "蹬地那条腿的髋部弯曲量，收到身体旁边，膝盖朝外，单位弧度。数值越高，膝盖抬得越高。",
+          "out": "收回到身体一侧的膝盖围绕骨盆前方的最大偏移，单位弧度。数值越高，膝盖分得越开。",
+          "reach": "手落在肩膀前方的距离，以手臂到手尖的长度的比例表示。数值越高，手伸得越远。",
+          "reaching": "一次推进中手臂伸出的比例，此时对侧膝盖收回；其余时间它在拉，膝盖蹬出。数值越高，伸出的时间越长。",
+          "strength": "拉动的手臂和蹬地的腿所承担的体重比例，每个关节按其骨骼长度不会比这更强。数值越高，爬行越有力。"
+        },
+        "crowd": "“人群”动作的数值：被挤在人群中。",
+        "crowdFields": {
+          "felt": "当它完全转肩时，其捕获点被推力带偏的距离。数值越高，人群带着它走得越多。",
+          "guard": "前臂在胸前举着的距离，以手臂长度的比例表示：留出呼吸的空间。数值越高，防护越向前。",
+          "lift": "脚抬起的高度，以步伐高度的倍数表示：脚贴着地面拖行。数值越高，脚抬得越高。",
+          "press": "在推挤中前行的身体，把体重落在其质心前方的距离。数值越高，推挤时身体前倾得越多。",
+          "shuffle": "它的步伐时长，以步伐时长的倍数表示：随人流节奏的小而快的步子。数值越高，步子越慢。",
+          "turn": "躯干为在推挤中卡入一侧肩膀而旋转的最大角度，单位弧度。数值越高，它侧身得越多。"
+        },
+        "dangle": "“悬挂”动作的数值：双手悬挂时，它会平息自己的摆动。",
+        "dangleFields": {
+          "hips": "从摆动下降时收起双腿、上升时又放松的髋部弯曲量，单位弧度：一个在下方拉长、在两端缩短的钟摆会失去动势，与推秋千的人相反。对人约为髋部 80°；数值越高，每次摆动衰减得越多。",
+          "knees": "从摆动下降时收起双腿、上升时又放松的膝部弯曲量，单位弧度：一个在下方拉长、在两端缩短的钟摆会失去动势。对人约为膝部 85°；数值越高，每次摆动衰减得越多。",
+          "sharp": "腿在收起与放松之间切换的利落程度，以摆动峰值速度的比例表示：腿在两端收起，在下方放下，每次都占半次摆动的这一比例。数值越高，切换越突然。",
+          "swing": "摆动幅度，单位弧度，从静止算起，超过后它会完全对抗摆动；更小的摆动则任其继续：静止的身体笔直下垂。几度。",
+          "tone": "悬挂时躯干和腿部的肌肉，以布娃娃上设置的肌张力的倍数表示：0 软垂，1 如常人，2 绷紧。数值越高，身体越僵硬。"
+        },
+        "gait": "“蹒跚行走”动作的数值：没有动画片段的步态，默认是醉汉的步态；精疲力竭的身体是另一组（疲惫行走），较弱的腿则是跛行。",
+        "gaitFields": {
+          "base": "双脚相对其中线的间距，以其动画站姿的倍数表示：超过 1 就是宽底座。数值越高，双脚分得越开。",
+          "bow": "躯干向前倾斜的角度，单位弧度。数值越高，弯得越厉害。",
+          "irregular": "每一步的前进距离和时长的随机变化，以其本身的比例表示。数值越高，步态越不规则。",
+          "lead": "体重沿其路线在质心上的前移量：这就是它的步速，约为该前移量乘以其钟摆频率 √(g / h) 的一半，单位米每秒。数值越高，行走越快。",
+          "lift": "脚抬起的高度，以正常一步高度的倍数表示：低于 1，脚就会拖行。数值越高，脚抬得越高。",
+          "limp": "跛行导致另一条腿步幅缩短的量，以弱腿相对另一条腿的力量所欠缺的比例表示。数值越高，跛行越明显。",
+          "slow": "它的响应慢多少倍：迟到的纠正。数值越高，它挽回得越晚。",
+          "sway": "体重侧向摆动的幅度，随一条会漂移的自身轨迹的节奏（见摆动周期）。数值越高，身体向两侧晃得越多。",
+          "swing": "它的步伐时长，以正常一步时长的倍数表示：即其步频。数值越高，步子越慢。"
+        },
+        "giveWay": "“屈服”动作的数值：它的肌肉松脱，被打晕了。",
+        "giveWayFields": {
+          "fall": "肌肉损失的比例，超过后双腿就会屈服而倒下，甚至不等最后一块肌肉松脱。数值越高，站立得越久。"
+        },
+        "grabThrow": "“抓住并投掷”动作的数值：抓住另一具身体并将其投出（带有“投掷”的助跑、扭转、倾斜、肌张力和最后的动作）。",
+        "grabThrowFields": {
+          "along": "投掷方向与另一具身体的助跑方向之间的最大夹角，单位弧度，超过它就会松手。数值越高，松手越早。",
+          "drive": "投掷期间髋部和躯干旋转所需的时间，单位秒：髋部投掷需要 0,3 至 0,6 秒。数值越高，投掷越慢。",
+          "pull": "助跑期间手臂把另一具身体拉回的程度，以其抓握牵引力的比例表示：它被从支撑处拽起。数值越高，被拉回得越多。",
+          "releaseFrom": "助跑的比例，超过后这份动量会使它松手：在此之前它握得住。数值越高，松手越晚。",
+          "seize": "从对方的反应算起，伸出手臂抓住另一具身体的最长时间，单位秒：超过此时限，它就什么也不投。数值越高，越坚持。"
+        },
+        "grip": "它双手的所有抓握（抓取以及需要抓紧的动作）：默认情况下，一只手握住它所攥的一切，从不疲劳；人的手能握住略多于自身重量的东西（负荷），并在负荷下疲劳（疲劳），负荷较轻时则休息。",
+        "gripFields": {
+          "light": "抓握低于其力量的这一比例时，永远不会疲劳并得以休息：约 15%。数值越高，抓握不疲劳地维持得越久。",
+          "load": "在正常重力下，拉住身体重量所吸收的新鲜手部抓握比例：超过其全部抓握，手就会松开。0 握住一切，既不松开也不疲劳；常人约为 0,9。若设定了抓取专用的力量，也不会握得更多。",
+          "rest": "疲惫的抓握在不承载任何东西时恢复如新所需的时间，单位秒。数值越高，恢复越慢。",
+          "tire": "一只手的疲劳速度，以在其全部抓握下每秒损失的耐力比例表示。0，永不疲劳；常人约为 0,03（带负荷）：一半的抓握能撑 40 秒，双手撑自身体重近一分钟，单手只有几秒。数值越高，手松得越快。"
+        },
+        "holdHands": "“牵手”动作的数值：握住并拉着另一个人的手。",
+        "holdHandsFields": {
+          "reach": "手腕距肩膀被保持在朝向对方的手的距离，以手臂长度的比例表示：拉得更远时，手臂会让步。数值越高，手臂伸得越直。",
+          "tone": "握住的手臂肌肉，以布娃娃上设置的肌张力的倍数表示：像手臂一样让步的手臂。数值越高，手臂抵抗得越多。"
+        },
+        "hop": "“蹦跳”动作的数值：小幅度的跳跃。",
+        "hopFields": {
+          "crouch": "它在起跳前弯曲所用的时间，单位秒；蹬伸随后持续 2 倍深度除以起跳速度，成年人约 0,15 秒。数值越高，它为跳跃准备得越久。",
+          "depth": "起跳前的弯曲深度，单位米；蹬伸随后持续 2 倍该深度除以起跳速度，成年人约 0,15 秒。数值越高，它蹲得越低。",
+          "height": "跳跃高度，单位米：双腿以恒定推力蹬向地面，以 √(2·g·高度) 的速度离地，但不超过双腿在弯曲状态下的最大推力（所以较弱的身体跳得较低），也不超过双腿能承受的落差；平衡要等到腾空结束。人的小跳超过 5 至 10 厘米。",
+          "reach": "一次跳跃让它在空中沿其路线前进的距离，单位米。数值越高，每次跳跃前进得越远。",
+          "tuck": "在腾空最高点，双脚向髋部收起的距离，膝盖弯曲，随后放下以落地；膝盖随后像双脚着地时那样让步。数值越高，双腿收得越紧。"
+        },
+        "ladder": "“梯子”动作的数值：它攀爬梯子。",
+        "ladderFields": {
+          "apart": "手在一根横档上、脚在另一根横档上的间距。数值越高，分得越开。",
+          "ball": "脚在横档上向后的位置，以鞋底从脚踝起的延伸长度的比例表示：脚的前部。数值越高，脚在横档上越靠前。",
+          "close": "髋部保持在横档后方的距离：躯干贴近梯子。数值越高，身体离梯子越远。",
+          "lift": "一只脚在落到横档上之前，在其上方抬起的高度和后移量。数值越高，脚抬得越高。",
+          "over": "一只脚的动作中，在落到横档上之前在其上方度过的比例。数值越高，脚落下前在空中停留得越久。",
+          "pace": "一个肢体动作与下一个动作开始之间的延迟，单位秒，速度为 1 时：人需要 0,4 至 0,8 秒，即上攀约 0,3 m/s。数值越高，攀爬越慢。",
+          "paces": "给一个肢体寻找抓点（手是第一根横档）的时间，超过后其横档会被从梯子上移除、缺失或断裂，或它放弃，以一次动作的时间数计。此外还要加上反应时间。数值越高，越坚持。",
+          "reach": "手抓住第一根横档时高出肩膀的高度，以手臂长度的比例表示。数值越高，抓得越高。",
+          "reactions": "给一个肢体寻找抓点（手是第一根横档）的时间，超过后其横档会被从梯子上移除、缺失或断裂，或它放弃，以反应时间的倍数计，另加动作时间。数值越高，越坚持。",
+          "stance": "手在一根横档上、脚在另一根横档上的间距，以身体宽度的比例表示。数值越高，分得越开。",
+          "stand": "髋部高出双脚的高度，以腿长的比例表示：在它所站的横档上几乎伸直。数值越高，腿越直。",
+          "strength": "一条腿在横档上所能抬起的体重比例，其髋部和膝部按大腿和小腿的长度不会更强。数值越高，双腿越有力。"
+        },
+        "mantle": "“翻上”动作的数值：从双手悬挂状态攀过边缘爬上去。",
+        "mantleFields": {
+          "elbow": "撑起的手臂其肘部向身体一侧的偏移，在边缘后方，以向其右侧长度 1 的比例表示。数值越高，肘部越向外。",
+          "give": "它在身体不再上升的情况下继续用力、之后放弃并保持悬挂的时间，单位秒。数值越高，越固执。",
+          "lean": "推起期间躯干在边缘上方的倾斜角度，单位弧度。数值越高，弯得越多。",
+          "press": "拉起之后越过双手推起的时长，单位秒。数值越高，翻上越慢：单杠引体向上需要 1 至 2 秒。",
+          "pull": "拉起到双手所需的稳定时间，单位秒（手臂的力量来自悬挂）。数值越高，拉起越慢：单杠引体向上需要 1 至 2 秒。",
+          "reach": "从边缘算起，它把膝盖和脚放到顶面的距离，以腿长的比例表示。数值越高，它在边缘上前进得越多。",
+          "rises": "在放弃时间内，它的身体（肩膀、上升的鞋底）必须额外升高的高度，才会继续用力，以腿长的比例表示。数值越高，需要取得越多进展它才会坚持。",
+          "top": "它的抓点与其攀上的边缘顶面之间的最大高度差，以腿长的比例表示：超过则没有顶面，只是一根杆。数值越高，容许的边缘越远。",
+          "under": "胸部与双手同高后，肩膀位于双手下方的距离，以手臂长度的比例表示：从这里起它向上推过去。数值越高，肩膀越低。"
+        },
+        "oneLeg": "“单腿站立”动作的数值（也包括单腿跳或在平衡木上迈步）：抬起的那条腿。",
+        "oneLegFields": {
+          "arms": "单脚平衡时，手臂从下垂位置相对身体两侧张开的角度，单位弧度。数值越高，手臂张得越开。",
+          "hip": "抬起那条腿的大腿向前抬高的角度，单位弧度（膝盖向后弯：脚在后方四分之一腿长处，如同单脚站立的人）。数值越高，大腿抬得越高。",
+          "knee": "抬起那条腿的膝盖向后弯曲的角度，单位弧度（大腿在前抬起：脚在后方四分之一腿长处，如同单脚站立的人）。数值越高，脚在后方抬得越高。",
+          "within": "它的捕获点可以位于其所站鞋底支撑之外多远，另一只脚才会离地，以该支撑圆角的比例表示：它的重量在其上方。数值越高，即使平衡一般，它也会抬脚。"
+        },
+        "pose": "某个部位自己的姿势：游戏通过脚本或动画向其关节请求的旋转。",
+        "poseFields": {
+          "speed": "关节转向所请求姿势并在松开后返回的最大速度，单位弧度每秒：人的肢体自主运动速度为 2 至 5 rad/s。数值越高，姿势到达得越快。"
+        },
+        "pushPull": "“推拉”动作的数值：用双手使物体前进。",
+        "pushPullFields": {
+          "strength": "推或拉的最大力，以体重的比例表示：一个人倚着箱子、脚下抓地良好时，约施加体重的一半。数值越高，能移动的东西越重。"
+        },
+        "ride": "“乘坐”动作的数值：坐在移动的东西里，即载具。",
+        "rideFields": {
+          "hips": "坐姿时髋部的弯曲量，单位弧度（汽车座椅上约 80°）。数值越高，弯得越多。",
+          "knees": "坐姿时膝部的弯曲量，单位弧度（汽车座椅上约 80°）。数值越高，弯得越多。",
+          "relaxed": "失去意识的乘客的肌肉，以布娃娃上设置的肌张力的比例表示：保持其姿势，没有任何东西为抵御冲击而绷紧，头和四肢晃动。数值越高，越能保持姿势。",
+          "seat": "骨盆在保持坐姿时可以离开座位点的距离，单位米：系好安全带的乘客的髋部在事故中会移动 10 至 20 厘米；超过则被抛出。数值越高，越能留在座位上。",
+          "sit": "被要求坐下后，它坐下所需的最长时间，单位秒：若届时还没坐上，它就不乘坐任何东西，而是被甩落。数值越高，它拥有的时间越多。",
+          "tense": "撑紧的乘客的肌肉，以布娃娃上设置的肌张力的倍数表示：绷紧的颈部约比放松的颈部硬两倍。数值越高，身体越紧绷。"
+        },
+        "rise": "“起身”动作（以及无动画片段的“站起”）的数值：靠自身肌肉从地面起身。",
+        "riseFields": {
+          "arms": "膝盖移到下方之前，肩膀在手臂上的高度，以最大高度的比例表示。数值越高，它用手臂撑起得越高。",
+          "foot": "躯干站起之前，前脚落在髋部前方的距离，单位米。数值越高，脚迈得越远。",
+          "give": "它因太虚弱而再次倒下之前，在一个动作上用力的时间，单位秒。数值越高，越固执。",
+          "hand": "为撑起而放手的位置在肩膀前方的距离，单位米。数值越高，手越靠前。",
+          "hips": "脚迈到前面之前，骨盆高出膝盖的高度，单位米。数值越高，骨盆抬得越高。",
+          "kneel": "四肢着地时髋部的弯曲量，单位弧度（约 90°）。数值越高，弯得越多。",
+          "lunge": "当脚在其下方迈到前面时，前腿髋部的弯曲量，单位弧度（约 110°）。数值越高，弓步越深。",
+          "pace": "每个动作的时长，单位秒：翻身趴下、用手臂撑起、收回膝盖、迈出脚、直起躯干；人的一次完整起身需要 2 至 4 秒。数值越高，起身越慢。",
+          "prone": "骨盆前部相对向下垂直方向的最大偏角，单位弧度，在此内它算趴着：超过则它先翻身（也适用于爬行）。数值越高，它翻身的次数越少。",
+          "strength": "每条手臂和每条腿所抬起的体重比例，没有任何关节按其骨骼长度会比这更强：人从地面撑起时，两个肢体承担 0,6 至 0,8 倍体重。更少则更慢；太少则又会倒下。",
+          "twist": "翻身趴下时躯干沿其长度的旋转量，单位弧度。数值越高，扭得越厉害。",
+          "upright": "在脚已落地时，躯干相对垂直方向的最大倾斜角，单位弧度，平衡才能把它扶起：远低于失去平衡的 60°。数值越高，它起身时越倾斜。"
+        },
+        "roll": "像受过训练的人那样应对高处坠落的数值：脚先着地，双腿让步，超过其承受能力时翻滚，超过翻滚所能承受时由手臂和腿接触地面。",
+        "rollFields": {
+          "absorb": "双腿承受脚着地冲击时，髋部的最大下降量，以腿长的比例表示：深蹲约为 0,4 至 0,5。数值越高，腿弯得越多。",
+          "brake": "双腿合力的最大推力，以正常重力下体重的倍数表示，取决于其力量和较弱的那条腿，并与其所携带之物分摊：有意着地的人为 3 至 5。它限制双腿的一切推力（着地制动、跳跃、平衡、闪避、奔跑）。配合缓冲，成年人大约能站着承受 1 米的坠落。",
+          "ready": "在胸部撞击前多少秒，双腿就位于其下准备着地，手臂继续转动而不是去找地面，单位秒。数值越高，双腿准备得越早。",
+          "rise": "双脚重新站稳后，它从蹲姿起身所需的时间，单位秒。数值越高，起身越慢。",
+          "run": "沿地面能够着地并保持站立的最大速度，单位米每秒：超过则顺其方向翻滚。数值越高，高速下越能站稳。",
+          "skill": "着地技巧的熟练程度：0，如同任何身体（手臂伸直，超过坠落着地所能承受时就会瘫倒）；1，如同受过训练的人。腿部的深度和起身速度取其这一比例。数值越高，着地越好。",
+          "time": "一次翻滚的最长时间，单位秒：超过此时限，或在转完一圈前减速，它就留在地上。数值越高，翻滚可持续越久。",
+          "twist": "翻滚期间躯干沿其长度的旋转量，单位弧度，前方一侧的肩膀在前：翻滚经过这一侧肩膀并横过背部，绝不经过头部。数值越高，扭转越强。",
+          "up": "着地时仍能从翻滚中起身的最大速度，单位米每秒：成年人约 8 m/s（坠落 3,5 米）。超过则手臂和腿接触地面，随冲击翻滚并倒在地上。",
+          "upright": "着地时躯干的最大倾斜角，单位弧度，双腿才能承受着地：人最多约 30° 还能脚着地；超过则翻滚。数值越高，越能容忍倾斜的着地。",
+          "way": "低于此速度，单位米每秒，翻滚就趴着进行：没有自己的方向。数值越高，翻滚越早失去方向。"
+        },
+        "slip": "鞋底打滑的地面上平衡的数值：落下的鞋底只能承受其接触的摩擦力（其自身与地面摩擦的平均值），不能更多；超过则打滑，身体变得警惕，并在平静时长内平复。",
+        "slipFields": {
+          "arms": "警惕时手臂从下垂位置相对身体两侧张开的角度，单位弧度：在冰上，人会把手臂张开约 45°。数值越高，手臂张得越开。",
+          "calm": "双脚重新站稳后，它保持警惕的时间，单位秒。数值越高，警惕得越久。",
+          "crouch": "警惕后姿势降低、膝盖弯曲的量，以腿长的比例表示。数值越高，蹲得越低。",
+          "felt": "平衡对沿地面落下的鞋底所要求的部分，相对于其抓地力而被感受到的比例：0，毫无感受（它们承受一切，只有被扫过时才滑动）；1，全部，不超过世界的摩擦力：超过则打滑，身体变得警惕。无论如何，动作（闪避、奔跑）的推力仍受抓地力限制。",
+          "lift": "警惕时脚抬起的高度，以正常一步高度的倍数表示：低于 1，它拖着脚走。数值越高，脚抬得越高。",
+          "quick": "警惕时的步伐时长，以正常一步时长的倍数表示：快速的步子，每一步落点离质心都不超过抓地力允许腿倾斜的距离。数值越高，步子越慢。",
+          "slope": "落下的脚贴合其下坡面的程度，在脚踝限度内转向地面法线：0，毫无贴合（保持落地角度，落在脚跟或脚尖）；1，平放在坡面上。数值越高，脚越顺着坡面。",
+          "sweep": "对支撑腿（小腿、脚）的低位一击，沿地面由落下的鞋底所承受的比例：0，毫无，腿承受一切；1，全部：超过其摩擦力所能承受时，鞋底会被从其落点拽开，如同扫腿。数值越高，低位一击越容易使脚滑开。"
+        },
+        "swim": "“游泳”动作的数值：世界中水里的动作，头露出水面的蛙泳（手臂向后划，腿随后延迟踢动），水对其承载它的肢体产生的阻力。默认它从未学过：只会扑腾。",
+        "swimFields": {
+          "climb": "其游动方向高出水平面的倾角，单位弧度：动作使头露出水面呼吸，如同抬头蛙泳。数值越高，游得越直立。",
+          "hips": "双腿在踢动前收回时的髋部弯曲量，单位弧度（约 60°）。数值越高，髋部弯得越多。",
+          "knees": "双腿在踢动前收回时的膝部弯曲量，单位弧度（约 90°）。数值越高，膝盖弯得越多。",
+          "lag": "手臂划水之后，双腿在一次动作的多大比例之后才踢动：蛙泳为一半。数值越高，双腿踢得越晚。",
+          "power": "一次动作中手臂划水、双腿踢动的比例，一旦带动起来。数值越高，推进阶段越长。",
+          "pull": "划水时双手越过肩膀向后的距离，以手臂长度的比例表示。数值越高，划水向后越远。",
+          "reach": "划水前双手沿游动方向伸到肩膀前方的距离，以手臂长度的比例表示。数值越高，手臂伸得越长。",
+          "skill": "游泳的能力：为 1 时，划水和踢动在每次动作中各占其份，快速，恢复缓慢，水被推开多于被吸引；0，不会游泳的身体：它不能让任何东西前进，只会扑腾，比水重所以沉下去，而游泳者比水轻。数值越高，游得越好。",
+          "strength": "游泳的肢体每个关节按其骨骼长度所承担的体重比例：人的手臂在水中大约划出 50 至 100 N。数值越高，动作越有力。",
+          "stroke": "一次游泳动作的时长，单位秒：人的一次蛙泳持续 1,2 至 1,8 秒。数值越高，游得越慢。",
+          "sweep": "划水时双手向两侧分开的横向距离，以手臂长度的比例表示。数值越高，手臂划得越宽。"
+        },
+        "swing": "“挥动”动作的数值：手里拿着的东西向一点挥去，如球棒或剑（带有“打击”的肌张力和倾斜以及“投掷”的甩动）。",
+        "swingFields": {
+          "ahead": "手臂沿其弧线被带到手腕前方的距离，单位弧度，至多到收势结束：最短的路线经过该弧线。数值越高，动作幅度越大。",
+          "back": "手臂沿其弧线被向后拉离击打的距离，单位弧度。数值越高，蓄势幅度越大。",
+          "blowFrom": "回向击打的路程比例，从这里起该动作才被视为挥动。数值越高，越需要朝击打方向走得更远。",
+          "give": "击中时手臂让步的程度，从毫无到其全部肌肉和支撑。数值越高，承受得越多。",
+          "recover": "动作完成或击中后，它恢复所需的时间，单位秒。数值越高，恢复越慢。",
+          "struck": "手腕在此最大速度比例之下减速使击打生效：它所挥动的东西被所遇之物挡住。数值越高，击打越早被计入。",
+          "through": "它在击打之后继续动作的距离，单位弧度。数值越高，收势幅度越大。",
+          "tilt": "其弧线绕击打方向相对水平面的倾角，单位弧度：0，球棒的平扫；1,57，剑从上往下的劈砍。数值越高，击打来自越高处。",
+          "twist": "蓄势时躯干向后旋转、然后在手臂前方向前旋转的角度，单位弧度。数值越高，上身扭得越多。",
+          "windUp": "蓄势的时长，单位秒。数值越高，它准备击打得越慢。"
+        },
+        "tear": "被扯下的肢体的数值：其关节永久消失，该部位成为独立的身体。默认值下没有。",
+        "tearFields": {
+          "strength": "其关节所能承受的拉力，以其所连接的两个部位中较细者的截面应力计，按时间平均：超过此值乘以 π r² 时，关节就会断开（人的肉、皮肤和肌腱约承受 1 至 3，手腕为数千牛：被爆炸扯下）。0：什么都不会被扯下。"
+        },
+        "throwing": "“投掷物体”动作的数值：它双手所拿的东西被扔出。",
+        "throwingFields": {
+          "arc": "投掷高出地面的角度，单位弧度：沿该角度的方向，或朝向该角度或更陡角度的一点（对于更高的点）。数值越高，投掷弧线越高。",
+          "arcOver": "对于高于投掷角度的点，轨迹所要求额外增加的倾角，单位弧度。数值越高，它朝高处目标投得越高。",
+          "draw": "手沿投掷方向被带回的距离：手投出的路程。数值越高，手臂向后摆得越远。",
+          "driveMost": "投掷或动作推动手臂离开蓄势位置的最长时间，单位秒：手臂此时没有给出的，之后也不会再给。数值越高，加速持续越久。",
+          "elbowFrom": "手腕路程的比例，在此之前肘部保持蓄势姿势，然后在肩膀之后放开。数值越高，保持蓄势越久。",
+          "follow": "物体放手后，收势动作的时长，单位秒。数值越高，收势越慢。",
+          "followDown": "手向下延伸动作的距离，以手臂长度的比例表示。数值越高，手臂放得越低。",
+          "followOn": "放手之后，手沿投掷方向延伸动作的距离，以手臂长度的比例表示，也用于瞄向放手点之外。数值越高，收势越长。",
+          "lean": "体重先转到后脚、再转向前方的比例。数值越高，体重转移得越多。",
+          "oneHand": "单手所投掷的最大质量，以自身质量的比例表示：成年人为几公斤。数值越高，单手投得越重。",
+          "overAhead": "单手过肩投掷的放手点：在肩膀前方的距离，以肩到腕的手臂长度的比例表示。数值越高，放手越靠前。",
+          "overUp": "单手过肩投掷的放手点：高出肩膀的高度，以手臂长度的比例表示。数值越高，放手越高。",
+          "passAhead": "双手从胸前推出投掷的放手点：在肩膀前方的距离，以手臂长度的比例表示。数值越高，放手越靠前。",
+          "passDown": "双手投掷的放手点：在肩膀下方的距离，以手臂长度的比例表示。数值越高，放手越低。",
+          "passDraw": "双手投掷的行程相对于正常后摆的缩短量，以后摆的比例表示。数值越高，行程越短。",
+          "tone": "投掷手臂的肌肉，当其关节毫无支撑地推送时，以布娃娃上设置的肌张力的倍数表示：其用力赋予物体速度，1 kg 的物体离开成年人的手时约为 10 m/s，10 kg 的约为 5。数值越高，投掷越有力。",
+          "twist": "单手蓄势时躯干向后、投掷时向前旋转的角度，单位弧度。数值越高，上身扭得越多。",
+          "twistLead": "投掷或动作的助跑是身体向外的甩动：躯干和体重比手臂提前转动，占手腕路程的这一比例。数值越高，身体比手臂领先得越多。",
+          "windUp": "蓄势的时长，单位秒：手臂后摆、躯干转动、体重后移。数值越高，它准备投掷得越慢。",
+          "wristFrom": "手腕路程的比例，在此之前手腕保持蓄势姿势，然后在肘部之后放开。数值越高，保持蓄势越久。"
+        },
+        "trip": "一步被它没看见的东西绊住时的平衡数值：移动中的脚被挡在路上的东西拦住。",
+        "tripFields": {
+          "felt": "移动中的脚相对其步伐的延迟被感受到的比例：0，毫无感受（路上的东西拦住了脚而它没察觉，步子尽力继续）；1，全部：被拦超过容许的延迟，它就被绊住。数值越高，越容易绊倒。",
+          "lag": "移动中的脚相对其步伐目标可以落后的距离，单位米，被路上的东西拦住，超过则被绊住。数值越高，容许被拦的程度越高。",
+          "lift": "这一步把脚抬起的高度，以正常一步高度的倍数表示，像迈上人行道那样提早抬起：它越过另一只脚被绊住的东西。数值越高，脚抬得越高。",
+          "lower": "被绊住的脚落回它被拦住之处所需的时间，单位秒：人大约 0,1 秒放下。数值越高，放得越慢。",
+          "quick": "补救步的时长，以正常一步时长的倍数表示：快速的恢复步。数值越高，越慢。"
+        },
+        "wallPush": "“扶墙”动作的数值：它朝墙踉跄过去，双手按在墙上。",
+        "wallPushFields": {
+          "give": "双手撑住之前，肘部在墙上吸收速度而让步的距离：若比手臂在此距离内能拦住它的速度更快，它就用前臂撞上墙。数值越高，手臂让步越多。",
+          "reach": "胸前寻找墙的距离，超出它在一次反应中速度所带它走的路程：一臂加一步远的墙，是它够得着的墙。数值越高，找得越远。",
+          "strength": "每条手臂对墙的最大推力，以体重的比例表示，没有任何关节按其骨骼长度会比这更强：它拦住身体并把它推回双脚上。人的两条手臂约以其体重的 0,3 至 0,8 拦住一次踉跄。数值越高，稳住自己越好。",
+          "turn": "用前臂撞墙时头部转开的角度，单位弧度。数值越高，头转得越开。"
+        },
+        "wallSlide": "“沿墙滑下”动作的数值：被推到墙上后，它顺着墙滑到坐下。",
+        "wallSlideFields": {
+          "chin": "头向前、远离墙的倾斜角度，单位弧度。数值越高，头低得越多。",
+          "driven": "被推动时在地面上的最小速度，达到后才会寻找墙，墙在其身后，或在它踉跄靠近的前方：静止或摇晃的身体不会去找墙。数值越高，需要被推得越用力。",
+          "give": "双腿屈服时，每条腿的髋部和膝部仍承担的体重比例：低于一半时腿在其下弯曲，承担更多时则更慢。数值越高，滑得越慢。",
+          "hips": "靠墙坐着时髋部的弯曲量，单位弧度：膝盖抬起，如同坐在地上的人，髋部约 80°。数值越高，髋部弯得越多。",
+          "knees": "靠墙坐着时膝部的弯曲量，单位弧度：膝盖抬起，约 90°。数值越高，膝盖弯得越多。",
+          "reach": "后退时，从胸口起在其身后寻找墙的距离，单位米。数值越高，找得越远。",
+          "time": "髋部和膝部弯曲到坐姿所需的时间，单位秒。数值越高，坐下得越慢。",
+          "tone": "滑动期间躯干和颈部的肌肉，以布娃娃上设置的肌张力的倍数表示：躯干贴着墙，头离开墙。数值越高，越能撑住自己。"
         }
       },
       "measures": {
@@ -7286,7 +9042,7 @@
         "arm": "从肩到手尖的长度，两条手臂的平均值，以米计。以臂计的设置会随之缩放；没有手臂的身体为身高的 0.44。"
       },
       "behaviours": {
-        "id": "目录中的一种行为。“perform”通过其触发器（一个反射的权重、一次射击、一个呼叫、一个设置）启动它，使用给定或默认的参数；“show”完整播放：它所需的反射、其触发器，然后是它对身体的作用。“attach”是页面添加到世界中的关节：“perform”和“show”都不接受它。",
+        "id": "目录中的一种行为。“perform”通过其触发器（一个反射的权重、一次射击、一个呼叫、一个设置）启动它，使用给定或默认的参数；“show”完整播放：它所需的反射、其触发器，然后是它对身体的作用。“attach”是游戏通过脚本添加到世界中的关节：“perform”和“show”都不接受它。",
         "state": "ragdoll 的状态测试所读取的内容：“standing”（站立）即它站在脚上、不软、未倒下、未失衡、未跪地；否则是其反射所报告的内容。“show”行为会结束于其行所指定的状态。"
       },
       "getUpClips": {
@@ -7309,7 +9065,453 @@
         "ragdolls": "同时模拟的布娃娃数量。超出时，离摄像机最远的将被释放（“主动”转为跟随动画，“松弛”进入休眠），超出模拟范围的同样处理。"
       },
       "acts": {
-        "name": "向布娃娃提出的动作（动作项）：倾身、蹲下、颤抖、闪避、承受冲击波、打击等。“主动”布娃娃执行全部动作，“松弛”布娃娃只执行不需要平衡的动作。多个动作可以同时进行。"
+        "name": "向布娃娃提出的动作（动作项）：倾身、蹲下、颤抖、闪避、承受冲击波、打击等。“主动”布娃娃执行全部动作，“松弛”布娃娃只执行不需要平衡的动作。多个动作可以同时进行。",
+        "options": "每个动作及其名称：它做什么、持续多久，以及它所接受的每个选项，附其类型、默认值、范围、单位和含义。",
+        "optionsFields": {
+          "afloat": "表现得如同世界水体（物理水）中的身体：只有水才承担排开水量的各部分重量，使其减速，若是泥浆则会拖住它：浸得足够深时它会漂浮，没有平衡也没有着地；站在水中时它蹚水。此处没有水时，没有东西托住它。保持到被解除。",
+          "afloatFields": {
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "avoid": "使向外伸出的手保持离开身体自身的躯干和头部。保持到被解除。",
+          "avoidFields": {
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "beam": "像在窄平衡木上那样保持平衡：双脚排成一线，脚跟抵着脚尖，步子落在线上，手臂张开，借助鞋底下的东西支撑。保持到被解除。",
+          "beamFields": {
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "belt": "把骨盆和胸部绑在它所接触的东西上（所坐的座位、担架；或给定点的世界），如同腹带和斜肩带固定乘客：每条带子的长度为其放置的长度加上松量，超出后像织物带那样拉伸，超过其强度时让步，拉住身体而绝不推它。保持到被解除。",
+          "beltFields": {
+            "at": "当没有东西固定时，身体被绑在世界中的点，单位米。",
+            "object": "它被绑在什么上：座位、担架，随其移动而跟随。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "blast": "把身体的每个部位从一点向外抛出，也向上，离得越远力量越小，肌肉被打晕，头部受到保护。抛出后自行结束。",
+          "blastFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "value": "赋予位于该点的某个部位的速度，以腿长每秒计（按所驱动的身体），从 0 到 60；默认为 6。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "bounce": "在脚下下陷的东西（蹦床的网面）上回弹，像它学会的那样落地：挺直，手臂张开，双腿在最低点压网以升得更高，让步以停得更低，脚着地；着地失败则摔倒；高度为零时，它着地并站在上面。保持到被解除。",
+          "bounceFields": {
+            "value": "回弹的高度，即其中心高于起跳点的上升量，以身体高度计（按所驱动的身体），从 0 到 1；0 使它着地并站立；默认为 0,15。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "carried": "被抱着它的东西（他人的手臂、带子、移动的担架）抱着，清醒程度即其数值：无意识时，头和四肢下垂，随每一步摆动，被缓冲；清醒时，它撑住头，收回四肢并抓紧抱着它的东西。它不会在双脚之外寻找平衡，被抱着时也不算摔倒；放下后，它躺着，或清醒且落在脚上时站着。保持到被解除。",
+          "carriedFields": {
+            "value": "身体的清醒程度，从 0（无意识）到 1（会抓紧）；默认为 1。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "carry": "双手拿起给定的物体（走到它跟前，重物下蹲，轻物弯腰），用腿和背部抬起，并在要求的高度把它拿在胸前，边走边搬；高度为零时，它放下并松手；太重时，它用力后松手；被松开时，它让物体掉落；被投掷（投掷物体）时，由投掷接手。保持到被解除。",
+          "carryBody": "从地上抓起另一个布娃娃的给定部位（手或前臂：抓手腕；脚或小腿：抓脚踝；骨盆或大腿：力量允许时抱在怀里，否则夹在腋下）并带着它走：抬起时在前；拖行时倒着走，身体后仰；太重时它用力。保持到被解除。",
+          "carryBodyFields": {
+            "object": "要带走的地上布娃娃：它的某个部位。",
+            "value": "它带着另一具身体行走的速度，以腿长每秒计（按所驱动的身体），从 0 到 1；默认为 0,3。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "carryFields": {
+            "object": "要搬运的物体，随其移动而跟随。",
+            "value": "物体被拿在鞋底之上的高度，以身体高度计（按所驱动的身体），从 0 到 0,8；0 把它放下；默认为 0,5。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "catchObject": "注视给定的飞来物体，经过一个反应时间后，把双手伸到它将经过的触手可及之处，在撞击时合拢，并随它向胸前让步；太快或太重时，它会把物体推开或让它掉落。保持到被解除。",
+          "catchObjectFields": {
+            "object": "要接住的物体，随其移动而跟随。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "circleArms": "使空闲的手臂绕肩膀转动，无论它还做什么。保持到被解除。",
+          "circleArmsFields": {
+            "side": "涉及的一侧：−1 为左，1 为右，0 为两侧。",
+            "value": "手臂的节奏，以反射基础节奏的倍数计，从 −4 到 4；为负时它们反向转动；默认为 1。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "clutch": "把空闲的手放到自己身体某个部位的前面（默认是胸部）并保持在那里：心脏、喉咙、伤口。保持到被解除。",
+          "clutchFields": {
+            "part": "手按在自己身体的哪个部位，以其序号表示；没有值时为胸部。",
+            "side": "放到身体上的手：−1 为左，1 为右，0 为两只。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "crawl": "躺着时，无意识或有意识的身体沿一个方向趴着爬行（先翻身）：一条手臂伸出并在地上拉动，同时对侧的膝盖蹬出，躯干低伏；受伤的肢体拖在身后。保持到被解除。",
+          "crawlFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "random": "动作自己的方向，它会自行变化，取代方向、点和物体。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "crouch": "降低骨盆并在膝盖上弯曲躯干，双脚始终不离地。保持到被解除。",
+          "crouchFields": {
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "crowd": "被挤在人群中：前臂横在胸前，一侧肩膀（所要求的一侧，否则取最近的）转向推力，随人流迈小而快的步子；若给定方向，它自己朝那里挤；倒地时它保护头部。保持到被解除。",
+          "crowdFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "random": "动作自己的方向，它会自行变化，取代方向、点和物体。",
+            "side": "转向推力的肩膀：−1 为左，1 为右，0 为最近的。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "curl": "离开双脚蜷成一团（背部、颈部、髋部和膝盖弯曲），若站着则先蹲下。保持到被解除。",
+          "curlFields": {
+            "value": "双手从胸前向膝盖分开的程度，从 0 到 1；默认为 0。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "dangle": "双手悬挂在抓住它们的东西上（杆、钩、抱着它的东西），像人那样平息自己的摆动：下降时收起双腿，上升时伸开，身体的紧绷程度与肌张力设置相同；刚离地时会蹬腿。保持到被解除。",
+          "dangleFields": {
+            "value": "脚离地后双腿蹬动的时间，单位秒，从 0 到 5；默认为 0。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "dodge": "离开支撑，朝要求的方向扑出，向那一侧倾斜并压低，用步子追上自己。抛出后自行结束。",
+          "dodgeFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "drag": "用一根它收卷的绳子，把身体的一个部位（若要求，也包括其成对的部位：两个手腕、两个脚踝）拉向一点或沿一个方向：身体随之而来，站着或沿着地面。保持到被解除。",
+          "dragFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "part": "涉及的身体部位，以其序号表示；没有值时为胸部。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "twin": "为真：该动作也作用于这个部位的对侧成对部位（两个手腕、两个脚踝）。",
+            "value": "该部位被拉动的速度，以腿长每秒计（按所驱动的身体），从 0 到 40；默认为 1,5。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "fatigue": "随时间使身体疲惫：更弱、更低、驼背。保持到被解除。",
+          "fatigueFields": {
+            "value": "疲惫所需的时间，单位秒，从 0 到 600；默认为 4。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "flail": "用双手拍打自己的身体，站着时被带得乱跑，倒地后翻滚：身上着火的身体。保持到被解除。",
+          "flailFields": {
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "flinch": "朝飞来的东西举起防御，转开身并压低，持续片刻。抛出后自行结束。",
+          "flinchFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "force": "以体重的一定比例，沿一个方向或朝一点推身体的一个部位（若要求，也包括其成对部位）：站立时身体倚着推力。保持到被解除。",
+          "forceFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "part": "涉及的身体部位，以其序号表示；没有值时为胸部。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "twin": "为真：该动作也作用于这个部位的对侧成对部位（两个手腕、两个脚踝）。",
+            "value": "推力的大小，以身体重量的倍数计，从 0 到 20；默认为 0,3。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "forceLean": "以体重的一定比例沿一个方向推躯干，由脚踝和髋部顶住或由步子跟上：被倚靠或被带着走的身体。保持到被解除。",
+          "forceLeanFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "random": "动作自己的方向，它会自行变化，取代方向、点和物体。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "friction": "按每个部位所摩擦之物的比例缩放其摩擦力：涂了油的身体，或沾满泥浆的身体。保持到被解除。",
+          "frictionFields": {
+            "value": "作用于各部位摩擦力的比例，从 0 到 10：低于 1 身体打滑，高于则抓地；默认为 0,2。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "giveWay": "随时间放松所有肌肉：双腿屈服，身体倒下而不保护自己也不挣扎：被打晕，死亡。保持到被解除。",
+          "giveWayFields": {
+            "value": "肌肉松脱所需的时间，单位秒，从 0 到 60；默认为 0,4。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "grabAndThrow": "抓住另一个布娃娃的领口和腰带，把它提离地面，同时髋部向后转，然后向所要求的一侧（否则向右）迈一步转身，并在对方的动势朝向那一侧时松手：更重或撑住的身体只会被推开，或把它带着一起倒下。抛出后自行结束。",
+          "grabAndThrowFields": {
+            "object": "要抓住并投掷的布娃娃：它的某个部位。",
+            "side": "它为投掷而转向的一侧：−1 为左，1 为右，0 为右。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "guard": "把防御一直举向一点、一个物体或一个方向，前臂位于头部和飞来之物之间：格挡，招架。保持到被解除。",
+          "guardFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "health": "随着健康下降，削弱所有肌肉及其支撑，减慢响应并使姿势塌陷。保持到被解除。",
+          "healthFields": {
+            "value": "身体的健康，从 0 到 1（1 = 完全健康）；默认为 0,5。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "hipsLean": "朝一个方向推髋部，同时躯干在双脚上方向后仰：顶胯，骨盆摆动。保持到被解除。",
+          "hipsLeanFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "random": "动作自己的方向，它会自行变化，取代方向、点和物体。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "holdHands": "用所指定的手（否则取最近的）抓住另一个布娃娃的给定部位（它的手、手腕、手臂、肩膀）并握住：两具身体都通过相握的手感受到拉力，手臂像手臂那样让步；倒下的同伴只要支撑还在就会抓着，超过手所能握住的就会松开。保持到被解除。",
+          "holdHandsFields": {
+            "at": "它抓住另一具身体的手的点，单位米，在世界中。",
+            "object": "它抓住其手的布娃娃：它的某个部位（手、手腕、手臂、肩膀）。",
+            "side": "抓握的手：−1 为左，1 为右，0 为最近的。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "hop": "反复跳跃，原地或沿一个方向，双脚，或在所要求的一侧脚上、另一只抬起：下蹲，双腿蹬起，腾空时收腿，膝盖弯曲着地。保持到被解除。",
+          "hopFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "random": "动作自己的方向，它会自行变化，取代方向、点和物体。",
+            "side": "它用哪只脚跳：−1 为左脚，1 为右脚，0 为双脚。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "injuredArm": "护着一条手臂：肌肉虚弱，没有任何反射会摆放它。保持到被解除。",
+          "injuredArmFields": {
+            "side": "受伤的手臂：−1 为左，1 为右，0 为两条。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "injuredLeg": "护着一条腿：肌肉虚弱，体重转移到另一条腿上。保持到被解除。",
+          "injuredLegFields": {
+            "side": "受伤的腿：−1 为左，1 为右，0 为两条。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "ladder": "攀爬以给定点为底的梯子（在最低横档中点之下），沿途找到横档：一次一个肢体上到下一根横档，横档上三点支撑，躯干贴近梯子；向上时它在顶端停下；向下时它在地面离开梯子。保持到被解除。",
+          "ladderFields": {
+            "at": "梯子的底部：最低横档中点之下的一个点，在世界中，单位米。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "value": "攀升速度，以基础攀爬步速的倍数计，从 −2 到 2：为负时下降；0 使它停住；默认为 1。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "lean": "在保持站立的同时，向一个方向倾斜身体并弯曲躯干：朝向一个点、一个物体、沿一根轴，或朝向一个自行变化的方向。保持到被解除。",
+          "leanFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "random": "动作自己的方向，它会自行变化，取代方向、点和物体。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "lift": "通过身体的一个部位（若要求，也包括其成对部位）把身体向一点或沿一个方向提起，或无需这两者而向上：双脚离地，它悬挂着，既没有落地也没有撑住；速度为零时，绳子把该部位固定在原处，身体被钉住。保持到被解除。",
+          "liftFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "part": "涉及的身体部位，以其序号表示；没有值时为胸部。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "twin": "为真：该动作也作用于这个部位的对侧成对部位（两个手腕、两个脚踝）。",
+            "value": "该部位被提起的速度，以腿长每秒计（按所驱动的身体），从 0 到 40；0 使该部位固定在原处；默认为 1。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "mantle": "双手悬挂在边缘上，把自己拉起（手臂以悬挂抓握设置的力量把胸部拉向双手，然后向上推），把一条腿（所要求的一侧，否则右侧）放到顶面，再放另一条，并在上面站直；对其体重来说太弱时，它爬到一半，放弃并继续悬挂。保持到被解除。",
+          "mantleFields": {
+            "side": "最先放到边缘上的那条腿：−1 为左，1 为右，0 为右。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "oneLeg": "单腿站立（所要求的一侧，否则是体重所在的一侧），另一条腿抬起：体重先转到脚上，手臂张开；比脚踝和髋部所能承受的更强的推力会使脚重新落下，身体一稳定就再抬起。松开后，它又用双腿站立。保持到被解除。",
+          "oneLegFields": {
+            "side": "身体站立所用的那条腿：−1 为左，1 为右，0 为体重所在的一侧。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "pedal": "只要双脚悬空，双腿就交替半周地蹬踏。保持到被解除。",
+          "pedalFields": {
+            "side": "涉及的一侧：−1 为左，1 为右，0 为两侧。",
+            "value": "蹬踏的节奏，以反射基础节奏的倍数计，从 −4 到 4；为负时倒着蹬；默认为 1。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "pushPull": "双手放在给定的物体上（推时放在近面，拉时放在顶面），边走边使它前进，远离它或朝向它，倚着它的阻力：一个纹丝不动的箱子，它会用力，只有超过抓地力时脚才会打滑。保持到被解除。",
+          "pushPullFields": {
+            "object": "要推或拉的物体，随其移动而跟随。",
+            "value": "物体被移动的速度，以腿长每秒计（按所驱动的身体），从 −1 到 1：为正时推；为负时拉；默认为 0,3。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "recoil": "沿射击线向后并向上，推开一只手所扣发射的东西（枪口上的武器，否则是手）：瞄准的手臂让步，其射线抬高，然后两者复位。抛出后自行结束。",
+          "recoilFields": {
+            "side": "射击的手：−1 为左，1 为右，0 为两只。",
+            "value": "后坐力会赋予整个身体的速度，以腿长每秒计（按所驱动的身体），从 0 到 6；默认为 0,15。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "ride": "坐在它所乘坐的东西里（载具，任何身体），座位在该物体上的给定点（否则为其原点）：它顺势坐下，髋部和膝盖弯曲，双手放在大腿上，离开双脚被承载（没有平衡，坐着时从不算摔倒），被移动座位的东西晃动，放松或紧张程度与其数值一致；被从座位上甩出时，由它坠落的反射接手。保持到被解除。",
+          "rideFields": {
+            "at": "座位在所乘坐物体上的点，单位米；没有值时为物体的原点。",
+            "object": "它所乘坐的东西：一辆载具或任何身体，随其移动而跟随。",
+            "value": "乘坐时身体的紧绷程度，从 0（无意识，肌肉松弛）到 1（紧绷，绷紧）；默认为 0。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "rise": "躺着时，不用动画，靠自身肌肉顶着地面起身：趴着，撑在手臂上，膝盖收到身下，然后一只脚（所要求的一侧，否则右侧），再站起来，如同它躺着一侧的无动画起身所做的；太弱时它重新躺下，只要在地上就不再尝试。保持到被解除。",
+          "riseFields": {
+            "side": "它用来站起的那只脚：−1 为左，1 为右，0 为右。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "shiver": "所有关节都在颤抖，肌肉绷紧：寒冷，恐惧。保持到被解除。",
+          "shiverFields": {
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "spasm": "以坚硬而快速的抽搐摇动所有关节，背部拱起，原地倒下：电击。保持到被解除。",
+          "spasmFields": {
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "staggerWalk": "无动画地沿一个方向行走，按其设置（步态）的步伐：体重前移而步子追着它，如同醉汉或疲惫的身体；一条腿比另一条弱时，它会跛行。保持到被解除。",
+          "staggerWalkFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "random": "动作自己的方向，它会自行变化，取代方向、点和物体。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "stream": "像气流或水流那样推动每个部位：取决于它所呈现的面积和流速的平方。保持到被解除。",
+          "streamFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "value": "气流的速度，以腿长每秒计（按所驱动的身体），从 0 到 200；默认为 12。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "strike": "把空闲的双手（若要求某一侧，则只用一只）朝一点、一个物体或一个方向打出，体重跟在其后，然后收回：一记出拳，一次双手推击。抛出后自行结束。",
+          "strikeFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "side": "出击的手：−1 为左，1 为右，0 为两只。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "sway": "在脚上踉跄，头垂着，手臂松软，反应迟缓：眩晕，醉酒。保持到被解除。",
+          "swayFields": {
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "swim": "在世界水体（物理水）中，浸得足以漂浮，沿一个方向游泳（没有方向时向上：它原地踩水，头露出水面呼吸）：手臂划水，双腿踢动，水对其承载它的肢体的阻力，取决于它学会游泳的程度；若不会游泳，或太虚弱或疲惫，它什么也推不动：被水带着扑腾。保持到被解除。",
+          "swimFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "swing": "朝一点、一个物体或一个方向，挥动手里拿着的东西（球棒、剑）：手臂后摆，躯干和髋部在前，手臂仅靠关节被甩入击打并越过目标；击中的一击会将其拦住并震动手臂，手臂由握力撑住，而握力是有限的。抛出后自行结束。",
+          "swingFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "side": "挥动的手：−1 为左，1 为右，0 为右。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "throwObject": "朝一点、一个物体或一个方向，投出双手所拿的东西（轻物用一只手，重物用两只）：手臂后摆，躯干转动，体重后移，仅靠关节给出助跑，当物体的速度达到该点所要求的速度（或在放手点，达到手臂所给出的速度）时放手，然后跟随动作。抛出后自行结束。",
+          "throwObjectFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "side": "投掷的手：−1 为左，1 为右，0 为右。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "wallPush": "朝墙踉跄时，经过一个反应时间后把双手按在墙上，肘部让步，在手上停住并把自己推回双脚上；若接触得比手臂所能应对的更快，它就用前臂撞墙，头转向一边。保持到被解除。",
+          "wallPushFields": {
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "wallSlide": "被推到墙上后，用背部接住墙，让双腿屈服：它沿墙滑下（背靠墙，头偏开）并坐下，膝盖抬起，或在脚打滑处双腿伸直。保持到被解除。",
+          "wallSlideFields": {
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "weightless": "从身体的重量中减去一部分：从一半起，它就漂浮（没有平衡也没有着地），四肢处于无物压在身上时的姿势。保持到被解除。",
+          "weightlessFields": {
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          },
+          "yank": "一下子把身体的一个部位（若要求，也包括其成对部位）拉向一点或沿一个方向，肢体让步。抛出后自行结束。",
+          "yankFields": {
+            "at": "世界中被瞄准的点，单位米；若给定物体，则是该物体上的位置，该点之后会跟随它。",
+            "object": "被瞄准的物体，随其移动而跟随：其原点，或其上所指的点；对于瞄准另一具身体的动作，则是另一个布娃娃的某个部位。",
+            "part": "涉及的身体部位，以其序号表示；没有值时为胸部。",
+            "toward": "动作在世界中采取的方向：长度无关紧要，只读取方向（非零向量）。",
+            "twin": "为真：该动作也作用于这个部位的对侧成对部位（两个手腕、两个脚踝）。",
+            "value": "该部位被拉动的速度，以腿长每秒计（按所驱动的身体），从 0 到 40；默认为 1。",
+            "weight": "该动作在进行中的动作和反射之间所占的份额，从 0 到 1；默认为 1。"
+          }
+        }
+      },
+      "staging": {
+        "bed": "蹦床的弹网：其可移动的部分、各方向的宽度、厚度；以及绘制在其四角的框架立柱。",
+        "bedFields": {
+          "mass": "弹网中会移动的部分（弹网和其弹簧所占的比例），以身体质量的比例表示。",
+          "post": "框架立柱方形截面的边长，每个角下一根。以所驱动身体的腿长表示。",
+          "side": "弹网各方向的宽度。以所驱动身体的腿长表示。",
+          "thick": "弹网的厚度。以所驱动身体的腿长表示。"
+        },
+        "car": "一个系列的身体乘坐的汽车，相对于座位点（身体骨盆所在之处），以腿长表示。",
+        "carFields": {
+          "back": "座椅靠背在座位点后方的距离，从靠背面到该点。以所驱动身体的腿长表示。",
+          "backThick": "座椅靠背的厚度。以所驱动身体的腿长表示。",
+          "bonnet": "引擎盖高出地板的高度。以所驱动身体的腿长表示。",
+          "cushion": "坐垫顶面在座位点之下的高度：一个骨盆的厚度。以所驱动身体的腿长表示。",
+          "dash": "仪表板近面在座位前方的距离，略在坐着的身体的膝盖之前。以所驱动身体的腿长表示。",
+          "dashThick": "仪表板的厚度。以所驱动身体的腿长表示。",
+          "dashTop": "仪表板顶面的高度，在髋部之上。以所驱动身体的腿长表示。",
+          "edge": "坐垫在座位点前方、膝盖之前延伸的距离。以所驱动身体的腿长表示。",
+          "floor": "座位下方地板顶面的高度，在身体小腿处：坐着时，膝盖与髋部同高。以所驱动身体的腿长表示。",
+          "floorThick": "地板的厚度。以所驱动身体的腿长表示。",
+          "frontAxle": "前轴在座位前方的距离。以所驱动身体的腿长表示。",
+          "mass": "汽车的质量，以身体质量的比例表示：相当于成年人的一辆跑车。",
+          "nose": "车头在座位前方延伸的距离。以所驱动身体的腿长表示。",
+          "rearAxle": "后轴在座位后方的距离。以所驱动身体的腿长表示。",
+          "roadBehind": "道路在汽车后方延伸的距离。以所驱动身体的腿长表示。",
+          "roadLong": "道路的长度。以所驱动身体的腿长表示。",
+          "roadThick": "道路板在地面顶面之下的厚度。以所驱动身体的腿长表示。",
+          "roadWide": "汽车所沿行驶的道路的宽度。以所驱动身体的腿长表示。",
+          "shoulders": "座椅靠背升高的高度，直到肩膀。以所驱动身体的腿长表示。",
+          "sill": "门槛内侧面相对中线的间距，在髋部之外。以所驱动身体的腿长表示。",
+          "sillThick": "门槛的厚度。以所驱动身体的腿长表示。",
+          "sillTop": "门槛顶面的高度。以所驱动身体的腿长表示。",
+          "tail": "汽车尾部在座位后方延伸的距离。以所驱动身体的腿长表示。",
+          "thigh": "身体位置与座位点之间的距离，在其后方：大腿，坐着时位于它前方的双脚。以所驱动身体的腿长表示。",
+          "track": "每个车轮相对汽车中线的间距。以所驱动身体的腿长表示。",
+          "under": "车轮中心在地板底面之下的距离。以所驱动身体的腿长表示。",
+          "wallDeep": "这堵墙的进深。以所驱动身体的腿长表示。",
+          "wallHigh": "汽车所撞上的横穿道路的墙的高度：与引擎盖一样高，比坐着的身体低。以所驱动身体的腿长表示。",
+          "wheel": "车轮的半径。以所驱动身体的腿长表示。",
+          "wheelWide": "车轮的宽度。以所驱动身体的腿长表示。",
+          "wide": "车厢宽度的一半。以所驱动身体的腿长表示。"
+        },
+        "ground": "场景的地面，以所驱动身体的腿长表示。",
+        "groundFields": {
+          "barLong": "横在身体前进路上的一根杆的长度。以所驱动身体的腿长表示。",
+          "barSide": "一根杆方形截面的边长。以所驱动身体的腿长表示。",
+          "deck": "移动平台顶面高出地面的高度。以所驱动身体的腿长表示。",
+          "ice": "一块冰板的厚度。以所驱动身体的腿长表示。",
+          "landing": "边缘或楼梯平台顶面的宽度和进深，以及一根平衡木的长度。以所驱动身体的腿长表示。",
+          "onto": "悬挂式起点的双手在平台顶面上越过边缘的抓取距离。以所驱动身体的腿长表示。",
+          "platform": "要攀爬的平台从其近面算起的进深。以所驱动身体的腿长表示。",
+          "rung": "梯子横档方形截面的边长（真实梯子为 3 至 5 厘米）。以所驱动身体的腿长表示。",
+          "span": "地面板（冰、移动平台、斜坡、台阶、蹦床弹网）从身体所在位置向各方向延伸的距离：几步远；这也是斜坡板的厚度。以所驱动身体的腿长表示。",
+          "standBehind": "该支撑在身体所在位置后方延伸的距离；向前则一直延伸到鞋底的尽头。以所驱动身体的腿长表示。",
+          "standWide": "悬挂式起点所站支撑横穿其路径的宽度。以所驱动身体的腿长表示。",
+          "wallThick": "一堵墙的厚度。以所驱动身体的腿长表示。",
+          "wallWide": "横在身体路径上的一堵墙的宽度。以所驱动身体的腿长表示。"
+        },
+        "start": "演示布景的起点所特有的量。",
+        "startFields": {
+          "hangDrop": "双手都抓紧后，悬挂式起点下方的地面降低的距离：它原先所站的支撑被撤走这么多高度。以所驱动身体的身高表示。",
+          "lift": "双手随物体上升多少，才能让搬运起点把物体举在空中。以所驱动身体的腿长表示。",
+          "throwAt": "没有给定高度时，演示投掷所瞄准的高度，在鞋底之上：胸部。以所驱动身体的身高表示。"
+        },
+        "things": "一个系列的场景所含的触手可及的物体。",
+        "thingsFields": {
+          "objectMass": "触手可及的立方体的质量，以身体质量的比例表示。",
+          "objectRight": "立方体所在之处，在身体的右侧。以所驱动身体的身高表示。",
+          "objectSide": "身体触手可及的立方体的边长。以所驱动身体的腿长表示。",
+          "objectUp": "立方体所在之处，在其地面之上。以所驱动身体的身高表示。",
+          "weaponHigh": "右手所持武器的高度。以所驱动身体的腿长表示。",
+          "weaponLong": "右手所持武器的长度，沿身体前方，从手的中点算起。以所驱动身体的腿长表示。",
+          "weaponMass": "右手所持武器的质量，以身体质量的比例表示。",
+          "weaponWide": "右手所持武器的宽度。以所驱动身体的腿长表示。"
+        },
+        "wait": "演示布景在每个阶段之前的等待时间，四舍五入到最近的一帧。",
+        "waitFields": {
+          "carry": "搬运起点等待身体把物体举在空中的最长时间。单位秒。",
+          "grip": "抓握或悬挂起点等待双手抓住的最长时间。单位秒。",
+          "hang": "悬挂起点在撤走所站之物后，等待身体悬垂的最长时间。单位秒。",
+          "lie": "躺姿起点（以及放落在那里的另一具身体）等待身体在坠落后静止的最长时间。单位秒。",
+          "make": "等待身体在模拟中被制作出来的最长时间，也就是世界的物理在运行。单位秒。",
+          "place": "在身体转为主动之前，留给它被放到其布景上、放到其动画上的时间：它的身体在那里，静止不动。单位秒。",
+          "seat": "骑乘或乘车起点等待身体坐进其载具的最长时间。单位秒。",
+          "settle": "其系列开始之前，在脚上处于主动状态所度过的时间（落在空中的身体除外）；该系列的其他身体也同样久地保持站立。单位秒。",
+          "turned": "该系列的另一具身体转向正确方向后，在转为主动之前停留在其动画上的时间。单位秒。",
+          "weapon": "系列开始之前，留给武器接到右手上的时间。单位秒。"
+        }
       }
     },
     "cameraPost": {

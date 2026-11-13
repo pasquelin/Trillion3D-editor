@@ -247,7 +247,9 @@
       "functionCall": "Chiamata di funzione",
       "functionInput": "Ingresso di funzione",
       "functionOutput": "Uscita di funzione",
-      "reroute": "Reindirizzamento"
+      "reroute": "Reindirizzamento",
+      "perInstanceFadeAmount": "Dissolvenza per istanza",
+      "perInstanceRandom": "Casualità per istanza"
     },
     "nodeHints": {
       "constant": "Un valore fisso, da una a quattro componenti: un numero, un colore, un vettore",
@@ -316,7 +318,9 @@
       "functionCall": "Calcola una funzione di materiale: i suoi pin di ingresso e di uscita sono quelli della funzione, per nome",
       "functionInput": "Un pin che alimenta una chiamata della funzione; il suo valore serve quando la chiamata non vi collega nulla",
       "functionOutput": "Un valore che la funzione restituisce a chi la chiama, sotto il suo nome",
-      "reroute": "Una curva su un filo: passa oltre ciò che legge il suo ingresso, senza costare nulla una volta costruito il materiale"
+      "reroute": "Una curva su un filo: passa oltre ciò che legge il suo ingresso, senza costare nulla una volta costruito il materiale",
+      "perInstanceFadeAmount": "La quota restante di una copia di un modello istanziato che la sua dissolvenza lascia: 1 al di qua della sua distanza di inizio, scendendo a 0 alla sua distanza di fine; 1 su qualsiasi altro oggetto.",
+      "perInstanceRandom": "Un numero casuale da 0 a 1 proprio di ciascuna copia di un modello istanziato, lo stesso a ogni fotogramma e in ogni passaggio; 0 su qualsiasi altro oggetto. Serve a variare la tinta o la scala da una copia all’altra."
     },
     "outputs": {
       "baseColor": "Colore base",

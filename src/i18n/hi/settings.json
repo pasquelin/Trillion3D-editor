@@ -9,6 +9,7 @@
       "shadows": "छाया",
       "textures": "टेक्सचर",
       "effects": "इफ़ेक्ट",
+      "foliage": "वनस्पति",
       "indirectLight": "अप्रत्यक्ष लाइट",
       "sky": "आकाश"
     },

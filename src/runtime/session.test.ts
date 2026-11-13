@@ -203,7 +203,6 @@ function world() {
       add: (item: unknown) => void added.push(item),
       remove: (item: unknown) => void removed.push(item),
     },
-    quality: { get: () => undefined },
     onFrame: (hook: Hook) => {
       frames.add(hook)
       return () => void frames.delete(hook)
@@ -1031,11 +1030,8 @@ describe('what a sequence spawned', () => {
 
     expect(() => spawned?.remove()).toThrow('animated spawn broke')
     expect(run.state.gone).toContain('ragdoll spawn')
-    expect(spawned?.object.parent).toBeNull()
-    expect(dancer.model._alive).toBe(false)
-    // Its node after the next frame, which may still name it (`standIns.ts`).
-    held.frame()
     expect(spawned?.object._alive).toBe(false)
+    expect(dancer.model._alive).toBe(false)
   })
 
   // Its node was destroyed with its own material held.

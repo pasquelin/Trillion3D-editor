@@ -125,6 +125,38 @@
         "skyLightScatteringFields": {
           "strength": "안개 색 중 자체 색이 아닌 하늘 조명에서 오는 비율, 0에서 1까지; 기본값 0.",
           "roughness": "하늘 이미지를 얼마나 흐리게 읽을지, 0에서 1까지: 높을수록 빛이 부드럽습니다; 기본값 0.15."
+        },
+        "cubemap": "안개가 방향에 따라 색을 읽어 오는 큐브맵(호스트가 제공하는, 씬 주위 하늘의 이미지)입니다. 큐브맵이 있으면 안개 색과 태양 빛무리는 읽지 않고, 색을 입힌 큐브맵이 색을 정합니다.",
+        "cubemapFields": {
+          "averageUntil": "눈으로부터의 거리(미터)로, 이 거리까지는 광선이 방향 주변 큐브맵 면들의 평균 색만 읽습니다. 기본값은 10입니다.",
+          "sharpFrom": "눈으로부터의 거리(미터)로, 이 거리부터 광선이 큐브맵을 가장 선명하게 읽습니다. 그보다 가까우면 평균 색으로 서서히 섞입니다. 기본값은 1000입니다.",
+          "tint": "큐브맵에서 읽은 색에 채널별(빨강, 초록, 파랑, 선형, 최소 0)로 곱하는 계수입니다. 흰색이면 색이 그대로입니다.",
+          "turn": "수직축을 중심으로 한 큐브맵의 회전각(도)이며 0에서 360까지입니다."
+        },
+        "screenSpaceScattering": "안개가 빛을 여러 번 산란시키는 효과를 위해, 안개와 조명이 적용된 이미지 일부를 화면 평면에서 흐린 것입니다. 기본값은 꺼짐이며, 비어 있더라도 객체를 주면 그 객체가 지정한 필드와 함께 켜집니다.",
+        "screenSpaceScatteringFields": {
+          "blurControl": "흐린 텍스처를 만드는 동안 더 흐린 단계에서 더 선명한 단계로 되돌려 넣는 비율이며 0에서 1까지입니다. 1이면 산란이 단일 평균 색으로 줄어듭니다. 기본값은 0.5입니다.",
+          "sceneColorScatteringAmountPower": "스케일을 적용한 뒤 산란되는 이미지 양에 적용하는 거듭제곱 값이며 최소 0입니다. 1보다 작으면 안개가 옅은 곳에서 더 많이 산란됩니다. 기본값은 1입니다.",
+          "sceneColorScatteringAmountScale": "흐림에 주입되는, 조명이 적용된 이미지의 비율이며 최소 0입니다. 0이면 안개의 빛만 산란되고, 1이면 안개와 이미지의 빛이 산란되며, 그 이상이면 안개가 옅은 곳에서 이미지가 더 많이 산란됩니다. 이미지에 담긴 양을 넘지는 않습니다. 기본값은 1입니다.",
+          "spreadScale": "퍼짐의 스케일이며 최소 0입니다. 픽셀이 읽는 흐린 텍스처의 단계를 정합니다. 높을수록 씬과 짙은 안개가 더 흐려지고, 너무 높으면 깊이 경계에 후광이 남습니다. 기본값은 0.1입니다."
+        },
+        "secondLayer": "같은 광선을 따라 첫 번째 안개 층에 더해지는 두 번째 안개 층입니다. 자체 밀도, 감쇠, 높이를 가지며, 첫 번째 층의 색, 불투명도, 거리, 빛무리를 이어받습니다. 밀도가 0(기본값)이면 두 번째 층이 없습니다.",
+        "secondLayerFields": {
+          "baseDensity": "두 번째 층의 바닥에서의 두께로, 미터당 0에서 1까지입니다. 기본값 0은 두 번째 층이 없다는 뜻입니다. 높을수록 먼 곳이 더 일찍 가려집니다.",
+          "falloff": "두 번째 층이 위로 올라가며 옅어지는 속도로, 미터당 0에서 0.2까지입니다. 밀도는 1 ÷ 이 값 미터마다 절반이 됩니다. 기본값은 0.02입니다.",
+          "heightShift": "첫 번째 층의 기준 높이에 대한 두 번째 층 바닥의 오프셋(미터)입니다. 양수는 위, 음수는 아래입니다."
+        },
+        "volumetric": "안개를 통과하는 조명을 산란시키는 볼륨으로, 그림자가 조명을 가르는 곳에 빛줄기가 생깁니다. 기본값은 꺼짐이며, 비어 있더라도 객체를 주면 그 객체가 지정한 필드와 함께 켜집니다.",
+        "volumetricFields": {
+          "anisotropy": "볼륨 안에서 빛이 산란되는 방식으로 −0.99에서 0.99까지입니다. 0은 모든 방향으로 고르게, 1에 가까우면 빛의 진행 방향인 앞쪽으로, −1에 가까우면 광원 쪽으로 산란됩니다. 옆에서 본 빛줄기는 0에 가까운 값이 필요합니다. 기본값은 0.2입니다.",
+          "densityScale": "볼륨이 높이 안개에서 읽는 소멸에 곱하는 계수이며 최소 0입니다. 1보다 크면 입자가 더 많이 흡수합니다. 기본값은 1입니다.",
+          "fadeInLength": "볼륨의 시작점에서 서서히 나타나는 구간의 길이(미터)입니다. 0이면 부드럽게 하지 않습니다.",
+          "glow": "광선이 통과하는 미터당 안개가 채널별(최소 0)로 내는 빛입니다. 광선이 안개를 많이 통과할수록 더 많이 더해집니다. 1은 미터당 100분의 1에 해당하며, 기본값은 검정입니다.",
+          "particleColor": "입자 하나가 산란시키는 빛의 채널별(빨강, 초록, 파랑, 0에서 1까지) 비율입니다. 물은 흰색이고 먼지는 더 어둡습니다. 기본값은 흰색입니다.",
+          "reach": "볼륨이 시작점 너머로 시선을 따라 덮는 거리(미터)이며 최소 0입니다. 길수록 격자의 거친 정도가 더 잘 보입니다. 기본값은 60입니다.",
+          "startAt": "볼륨이 시작되는, 눈으로부터의 거리(미터)입니다. 기본값은 0입니다.",
+          "staticLightingScatteringIntensity": "볼륨이 산란시키는 미리 계산된 간접광(볼륨 라이트맵)의 비율이며 최소 0입니다. 고정 조명의 간접광과 스태틱 조명의 직접광 및 간접광이며, 동적 조명은 여기에 기여하지 않습니다. 기본값은 1입니다.",
+          "useFogColors": "조명이 안개 자체의 색으로 산란되게 합니다(하늘 조명에는 안개 색, 태양에는 빛무리 색). 볼륨이 먼 안개와 어울리게 되지만, 표면이 받지 못하는 빛이 생기는 대가가 따릅니다."
         }
       },
       "clouds": {
@@ -525,8 +557,6 @@
         "shadowOcclusionCulling": "그림자를 드리우지만 이미 그려진 것 뒤에 가려진 오브젝트는 그림자 맵에 그리지 않아, 같은 페이지에 그려지는 오브젝트 수를 줄입니다. 이 설정을 바꾸면 그림자 풀과 그 페이지가 다시 만들어집니다. 기본적으로 켜져 있습니다.",
         "shadowDynamicHzb": "그림자 맵의 깊이 피라미드에 동적 오브젝트용 두 번째 레이어를 추가합니다. 정적 오브젝트는 정적 레이어에만 테스트되고, 동적 오브젝트는 두 레이어 모두에 테스트됩니다. 동적 오브젝트가 많이 겹쳐 그려지는 캐시된 씬에 유용합니다. 예컨대 고정된 태양 아래의 숲이 그렇습니다. 피라미드의 메모리는 두 배가 됩니다. 기본적으로 꺼져 있습니다.",
         "shadowOcclusionFullUpdate": "매 프레임 모든 페이지에 대해 그림자 맵의 깊이 피라미드를 재구성하며, 이번 프레임에 그려진 페이지에만 하지 않습니다. 비용이 더 크며, 생성되는 이미지는 인수 테스트로 검증해야 합니다. 이 설정은 가려진 그림자 컬링이 켜져 있을 때만 적용됩니다. 기본적으로 꺼져 있습니다.",
-        "shadowMaxFarCascades": "방향성 라이트가 가질 수 있는 원거리 레벨의 최대 수로, 라이트 자체 설정과는 관계없습니다. 이 레벨은 그려지지 않고 세지기만 합니다. 맵이 이미 모든 거리에서 클러스터로 된 오브젝트를 담기 때문입니다. 디스턴스 필드 캐스케이드는 이들의 끝에서 희미해집니다. 0이면 원거리 레벨이 생기지 않습니다. 기본값 10.",
-        "shadowFarDistanceOverride": "이 엔진에서는 눈에 보이는 효과가 없습니다. 강제 거리는 그림자를 그리지 않는 원거리 레벨의 끝만 옮깁니다. 0보다 크면 각 방향성 라이트의 원거리 거리를 미터 단위로 대체합니다. 그렇지 않으면 각 라이트가 자기 거리를 유지합니다. 기본값 0.",
         "distanceFieldDistanceScale": "각 방향성 라이트의 디스턴스 필드 그림자 거리에 곱하며, 0.0001부터 10000까지입니다. 1 미만이면 캐스케이드가 짧아지고, 1보다 크면 길어집니다. 기본값 1.",
         "distanceFieldShadowing": "태양이 디스턴스 필드 그림자 캐스케이드를 가질 수 있는지 여부입니다. 이 기능의 전체 스위치입니다. 끄면 품질 설정과 각 라이트의 설정에 관계없이 캐스케이드가 설정되지 않습니다. 기본적으로 켜져 있습니다.",
         "distanceFieldShadowQuality": "메시 디스턴스 필드를 통과하는 추적 광선의 스텝 수입니다. “0”은 캐스케이드를 두지 않고, “1”은 20스텝, “2”는 32스텝, “3”은 64스텝으로 추적합니다. 스텝이 많을수록 정밀하지만 느립니다. 이 광선은 표면 캐시 맵 위의 태양 그림자용 광선입니다. 기본값 “3”.",
@@ -543,8 +573,6 @@
         "contactShadowOverrideCastingIntensity": "조명의 레이가 접촉 그림자를 드리우는 표면에 닿는 곳에서의 각 조명의 접촉 그림자 강도입니다. 눈 표면이나 접촉 그림자를 끈 물체의 표면을 제외한 모든 표면이 여기에 해당합니다. 0 이상이면 각 조명의 강도를 대신하며, 최댓값은 1입니다. 기본값은 -1이며, 이는 각 조명 고유의 강도를 뜻합니다.",
         "contactShadowOverrideNonCastingIntensity": "조명의 레이가 접촉 그림자를 드리우지 않는 표면에 닿는 곳에서의 각 조명의 접촉 그림자 강도입니다. 눈 표면이나 접촉 그림자를 끈 물체의 표면이 여기에 해당합니다. 0 이상이면 각 조명의 강도를 대신하며, 최댓값은 1입니다. 기본값은 -1이며, 이는 각 조명 고유의 강도를 뜻합니다.",
         "contactShadowMethod": "조명이 접촉 그림자를 드리우는 방식을 고릅니다. “0”은 빛을 받는 각 픽셀마다 조명 방향으로 짧은 확률적 레이를 쏩니다. “1”은 Bend 그림자를 사용합니다. 이는 조명 전에 계산되는 텍스처로, 64픽셀 길이의 전면을 화면상의 각 조명 위치를 향해 진행시켜 만듭니다. 기본값은 “0”입니다.",
-        "contactShadowBendSurfaceThickness": "Bend 레이가 만났을 때 픽셀이 대표하는 표면의 두께로, 0보다 크고 1 이하입니다. 픽셀과 먼 평면 사이에 남은 깊이의 비율로 표시됩니다. 값이 클수록 그림자가 더 넓게, 그러나 더 옅게 드리워집니다. 방식 “1”에서만 쓰입니다. 기본값은 0.005입니다.",
-        "contactShadowBendMaxLights": "한 이미지에서 Bend 그림자가 처리하는 조명 수로, 1에서 16 사이입니다. 태양 조명이 먼저이고, 그다음은 눈에 가장 가까운 로컬 라이트입니다. 나머지 조명은 짧은 확률적 레이를 씁니다. 조명마다 이미지 크기의 텍스처 하나가 필요하며, 1080p에서 약 8 MB, 4K에서 약 33 MB입니다. 방식 “1”에서만 쓰입니다. 기본값은 8입니다.",
         "contactShadowIntensityMode": "Bend 그림자의 강도를 어떻게 정할지 고릅니다. “0”은 닿은 표면에 따라 정하며, 그 표면의 물체가 접촉 그림자를 드리우면 드리움 강도를 씁니다. “1”은 그림자 진 픽셀의 깊이에 따라 드리우지 않음 강도에서 드리움 강도로 페이드를 거쳐 바꿉니다. “2”는 어디서나 드리움 강도를 적용합니다. 방식 “1”에서만 쓰입니다. 기본값은 “0”입니다.",
         "contactShadowIntensityFadeStart": "Bend 그림자가 드리우지 않음 강도에서 드리움 강도로 넘어가기 시작하는 깊이(센티미터)입니다. 강도 모드가 “1”일 때만 쓰입니다. 기본값은 1600 cm(16 m)입니다.",
         "contactShadowIntensityFadeLength": "이 페이드의 길이(센티미터)이며 0보다 커야 합니다. 강도 모드가 “1”일 때만 쓰입니다. 기본값은 800 cm(8 m)입니다.",
@@ -741,7 +769,9 @@
         "translucentRectLights": "사각 조명이 반투명 표면을 사각형으로 비추게 합니다. 끄면 그 표면은 사각 조명을 중앙에 놓인 포인트 조명처럼 다룹니다. 불투명 표면은 항상 사각형을 받습니다. 세션을 열 때 한 번만 읽힙니다. 기본적으로 꺼져 있습니다.",
         "lightMinScreenRadius": "포인트 조명, 스포트 조명, 사각 조명이 원근 뷰에서 그려지기 위해 덮어야 하는 화면 비율입니다. 경계 구로 잽니다. 크기가 1.5 m 이하인 조명은 50 m 밖에서 조명과 그림자를 포함해 제외되며, 더 큰 조명은 반경의 약 33배 밖에서 제외됩니다. 0이면 크기에 따라 조명을 제외하지 않습니다. 기본값은 0.03입니다.",
         "lightMaxDrawDistanceScale": "각 조명 고유의 그리기 거리에 적용되는 배율입니다. 그 거리에 이 배율을 곱한 것보다 먼 조명은 원근 뷰에서 제외됩니다. 그리기 거리가 0인 조명은 한계가 없습니다. 기본값은 1입니다.",
-        "lightDrawRangeFollowsFieldOfView": "작은 조명의 화면 점유율을 판단하는 거리는 수평 시야각을 90도에 대한 비율로 따라 달라집니다. 더 좁은 뷰, 즉 줌은 작은 조명을 더 오랫동안 눈 가까이에 둡니다. 끄면 이 거리는 조정되지 않습니다. 기본적으로 켜져 있습니다."
+        "lightDrawRangeFollowsFieldOfView": "작은 조명의 화면 점유율을 판단하는 거리는 수평 시야각을 90도에 대한 비율로 따라 달라집니다. 더 좁은 뷰, 즉 줌은 작은 조명을 더 오랫동안 눈 가까이에 둡니다. 끄면 이 거리는 조정되지 않습니다. 기본적으로 켜져 있습니다.",
+        "contactShadowMaxLights": "화면 공간 접촉 그림자가 한 프레임에서 처리하는 조명의 수로 1에서 16까지이며, 기본값은 8입니다. 태양이 먼저 처리되고, 그다음 눈에 가장 가까운 로컬 조명이 처리됩니다. 나머지는 짧은 무작위 레이를 유지합니다. 조명마다 이미지 크기의 텍스처 하나가 듭니다(픽셀당 4바이트, 1080p에서 약 8 MB). 방법 1에서만 사용됩니다.",
+        "contactShadowSurfaceThickness": "화면 공간 그림자의 레이가 한 픽셀이 나타내는 표면과 만날 때 그 표면에 부여하는 두께로, 0에 가까운 값에서 1까지이며 먼 평면까지 남은 깊이에 대한 비율입니다. 기본값은 0.005입니다. 두꺼울수록 그림자가 더 넓게 덮이고 더 옅어집니다. 방법 1에서만 사용됩니다."
       },
       "sampledLights": {
         "sampledLights": "화면의 각 픽셀에 닿는 많은 조명 중 몇 개를 골라 뷰를 비추고, 그 뒤 시간과 공간에 걸쳐 노이즈를 제거합니다. 그림자를 드리우는 조명이 많아도 비용이 일정합니다. 그림자를 드리우는 조명이 많은 장면에서 켜 두는 것이 좋습니다. 기본적으로 꺼져 있습니다.",
@@ -1643,9 +1673,7 @@
       },
       "customDepth": {
         "customDepth": "커스텀 뎁스를 그릴지 정합니다. 0부터 3까지입니다. “0”은 끔, “1”은 그리되 객체가 요청할 때 타깃을 만들고 그 뒤 해제함, “2”는 만든 타깃을 계속 유지함, “3”은 “2”와 같지만 객체마다 고유한 값과 쓰기 마스크로 스텐실도 씁니다. 기본값은 1입니다.",
-        "customDepthOrder": "이 엔진에서는 아무 효과가 없습니다. 커스텀 뎁스는 메인 뷰보다 먼저 그려지는 별도의 뷰입니다. 효과가 있는 경우에는 “0”은 불투명 표면 앞에, “1”은 그 뒤에, “2”는 뷰가 데칼을 읽는 곳에서만 앞에, 그 밖에서는 뒤에 둡니다. 기본값은 2입니다.",
-        "customDepthTemporalAAJitter": "커스텀 뎁스에서 뷰의 시간적 지터를 남길지 뺄지 정합니다. 빼면 포스트 프로세스 윤곽선의 가장자리가 더 이상 반짝이지 않습니다. 시간적 안티에일리어싱(TAA)이 실행되는 동안에만 효과가 있습니다. 기본적으로 켜져 있습니다.",
-        "customDepthEnableFastClear": "하드웨어가 빠른 경로로 커스텀 뎁스 타깃을 지울 수 있게 합니다. 이 엔진에서는 효과가 없습니다. WebGPU가 빠른 지우기를 제공하지 않기 때문입니다. 기본적으로 꺼져 있습니다."
+        "customDepthTemporalAAJitter": "커스텀 뎁스에서 뷰의 시간적 지터를 남길지 뺄지 정합니다. 빼면 포스트 프로세스 윤곽선의 가장자리가 더 이상 반짝이지 않습니다. 시간적 안티에일리어싱(TAA)이 실행되는 동안에만 효과가 있습니다. 기본적으로 켜져 있습니다."
       },
       "postProcessMaterial": {
         "postProcessMaterials": "이미지에 걸린 포스트 프로세스 머티리얼, 곧 월드 효과에 추가된 머티리얼을 그릴지 정합니다. 끄면 이미지가 이것들 없이 표시됩니다. 기본적으로 켜져 있습니다.",
@@ -2112,6 +2140,10 @@
         "skyLightCubemapMaxResolution": "스카이 라이트 큐브의 최대 한 변 크기(텍셀 단위)로, 0보다 클 때 적용됩니다. 이보다 작으면 라이트 고유의 크기가 유지됩니다. 기본값은 -1입니다.",
         "skyLightCaptureSupersample": "캡처된 씬의 면을 큐브 한 변보다 크게 그린 뒤 평균을 내어 원래 크기로 되돌리는 배율로, 1에서 8까지입니다. 무겁지만 더 부드럽습니다. 기본값은 1입니다.",
         "skyLightCaptureLodDistanceScale": "캡처된 씬에 요청되는 디테일 수준(LOD)에 적용되는 배율입니다. 1보다 크면 면들이 더 세밀한 지오메트리를 그립니다. 0 이하의 값은 1로 읽힙니다. 기본값은 1입니다."
+      },
+      "foliage": {
+        "foliageDensityScale": "인스턴스된 모델의 복사본 중 밀도를 따르는 복사본이 그려지는 비율입니다. 인스턴스별 무작위 수가 이 값 이하이면 그 복사본이 그려집니다. 1이면 모두 유지하고 0이면 하나도 유지하지 않습니다. 폴리지 품질 그룹이 이 값을 씁니다(부드러움 0, 균형 0.4, 정밀 0.8).",
+        "grassDensityScale": "지형의 풀이 자라는 밀도 스케일로, 각 풀 타입의 스케일과 곱해집니다. 0이면 풀이 전혀 자라지 않습니다. 폴리지 품질 그룹이 폴리지 밀도와 함께 이 값을 씁니다."
       }
     },
     "world": {
@@ -2762,6 +2794,38 @@
           "skyLightScatteringFields": {
             "strength": "하늘 비율",
             "roughness": "흐림"
+          },
+          "cubemap": "큐브맵 색",
+          "cubemapFields": {
+            "averageUntil": "평균까지 (m)",
+            "sharpFrom": "선명해지는 거리 (m)",
+            "tint": "색조",
+            "turn": "회전 (°)"
+          },
+          "screenSpaceScattering": "화면 공간 산란",
+          "screenSpaceScatteringFields": {
+            "blurControl": "흐림 조절",
+            "sceneColorScatteringAmountPower": "산란 거듭제곱",
+            "sceneColorScatteringAmountScale": "산란되는 이미지 비율",
+            "spreadScale": "퍼짐"
+          },
+          "secondLayer": "두 번째 층",
+          "secondLayerFields": {
+            "baseDensity": "밀도 (/m)",
+            "falloff": "옅어짐 (/m)",
+            "heightShift": "높이 오프셋 (m)"
+          },
+          "volumetric": "볼류메트릭 안개",
+          "volumetricFields": {
+            "anisotropy": "이방성",
+            "densityScale": "밀도 스케일",
+            "fadeInLength": "페이드 인 (m)",
+            "glow": "빛무리",
+            "particleColor": "입자 색",
+            "reach": "도달 거리 (m)",
+            "startAt": "시작 (m)",
+            "staticLightingScatteringIntensity": "베이크된 간접광",
+            "useFogColors": "안개 색"
           }
         },
         "clouds": {
@@ -3162,8 +3226,6 @@
           "shadowOcclusionCulling": "가려진 그림자 컬링",
           "shadowDynamicHzb": "동적 그림자 Hi-Z",
           "shadowOcclusionFullUpdate": "피라미드 전체 재계산",
-          "shadowMaxFarCascades": "최대 원거리 캐스케이드",
-          "shadowFarDistanceOverride": "원거리 거리 강제 설정",
           "distanceFieldDistanceScale": "캐스케이드 거리 배율",
           "distanceFieldShadowing": "디스턴스 필드 그림자",
           "distanceFieldShadowQuality": "디스턴스 필드 그림자 품질",
@@ -3180,8 +3242,6 @@
           "contactShadowOverrideCastingIntensity": "재정의 강도 (그림자 드리움)",
           "contactShadowOverrideNonCastingIntensity": "재정의 강도 (그림자 없음)",
           "contactShadowMethod": "접촉 그림자 방식",
-          "contactShadowBendSurfaceThickness": "Bend 표면 두께",
-          "contactShadowBendMaxLights": "Bend 최대 조명 수",
           "contactShadowIntensityMode": "접촉 강도 모드",
           "contactShadowIntensityFadeStart": "강도 페이드 시작",
           "contactShadowIntensityFadeLength": "강도 페이드 길이",
@@ -3378,7 +3438,9 @@
           "translucentRectLights": "반투명 사각 조명",
           "lightMinScreenRadius": "조명 최소 화면 점유율",
           "lightMaxDrawDistanceScale": "그리기 거리 배율",
-          "lightDrawRangeFollowsFieldOfView": "거리가 시야각을 따름"
+          "lightDrawRangeFollowsFieldOfView": "거리가 시야각을 따름",
+          "contactShadowMaxLights": "접촉 그림자 조명",
+          "contactShadowSurfaceThickness": "접촉 그림자 표면 두께"
         },
         "sampledLights": {
           "sampledLights": "샘플링 조명",
@@ -4280,9 +4342,7 @@
         },
         "customDepth": {
           "customDepth": "커스텀 뎁스 모드",
-          "customDepthOrder": "표면 대비 순서",
-          "customDepthTemporalAAJitter": "시간적 지터 유지",
-          "customDepthEnableFastClear": "빠른 지우기"
+          "customDepthTemporalAAJitter": "시간적 지터 유지"
         },
         "postProcessMaterial": {
           "postProcessMaterials": "포스트 프로세스 머티리얼 그리기",
@@ -4749,6 +4809,10 @@
           "skyLightCubemapMaxResolution": "하늘 큐브 최대 크기",
           "skyLightCaptureSupersample": "캡처 슈퍼샘플링",
           "skyLightCaptureLodDistanceScale": "캡처 LOD 거리 배율"
+        },
+        "foliage": {
+          "foliageDensityScale": "폴리지 밀도 스케일",
+          "grassDensityScale": "풀 밀도 스케일"
         }
       },
       "world": {
@@ -5307,11 +5371,165 @@
         "ragdoll": {
           "mode": "시작 시 모드",
           "strength": "근력",
-          "hold": "유지"
+          "hold": "유지",
+          "collision": "콜리전",
+          "collisionFields": {
+            "enabled": "반영",
+            "objectType": "오브젝트 유형",
+            "profile": "프로파일",
+            "responses": "응답",
+            "responsesFields": {
+              "camera": "카메라",
+              "destructible": "파괴 가능",
+              "engineTrace1": "엔진 채널 1",
+              "engineTrace2": "엔진 채널 2",
+              "engineTrace3": "엔진 채널 3",
+              "engineTrace4": "엔진 채널 4",
+              "engineTrace5": "엔진 채널 5",
+              "engineTrace6": "엔진 채널 6",
+              "gameTrace1": "게임 채널 1",
+              "gameTrace10": "게임 채널 10",
+              "gameTrace11": "게임 채널 11",
+              "gameTrace12": "게임 채널 12",
+              "gameTrace13": "게임 채널 13",
+              "gameTrace14": "게임 채널 14",
+              "gameTrace15": "게임 채널 15",
+              "gameTrace16": "게임 채널 16",
+              "gameTrace17": "게임 채널 17",
+              "gameTrace18": "게임 채널 18",
+              "gameTrace19": "게임 채널 19",
+              "gameTrace2": "게임 채널 2",
+              "gameTrace20": "게임 채널 20",
+              "gameTrace21": "게임 채널 21",
+              "gameTrace22": "게임 채널 22",
+              "gameTrace23": "게임 채널 23",
+              "gameTrace24": "게임 채널 24",
+              "gameTrace25": "게임 채널 25",
+              "gameTrace26": "게임 채널 26",
+              "gameTrace27": "게임 채널 27",
+              "gameTrace28": "게임 채널 28",
+              "gameTrace29": "게임 채널 29",
+              "gameTrace3": "게임 채널 3",
+              "gameTrace30": "게임 채널 30",
+              "gameTrace31": "게임 채널 31",
+              "gameTrace32": "게임 채널 32",
+              "gameTrace33": "게임 채널 33",
+              "gameTrace34": "게임 채널 34",
+              "gameTrace35": "게임 채널 35",
+              "gameTrace36": "게임 채널 36",
+              "gameTrace37": "게임 채널 37",
+              "gameTrace38": "게임 채널 38",
+              "gameTrace39": "게임 채널 39",
+              "gameTrace4": "게임 채널 4",
+              "gameTrace40": "게임 채널 40",
+              "gameTrace41": "게임 채널 41",
+              "gameTrace42": "게임 채널 42",
+              "gameTrace43": "게임 채널 43",
+              "gameTrace44": "게임 채널 44",
+              "gameTrace45": "게임 채널 45",
+              "gameTrace46": "게임 채널 46",
+              "gameTrace47": "게임 채널 47",
+              "gameTrace48": "게임 채널 48",
+              "gameTrace49": "게임 채널 49",
+              "gameTrace5": "게임 채널 5",
+              "gameTrace50": "게임 채널 50",
+              "gameTrace6": "게임 채널 6",
+              "gameTrace7": "게임 채널 7",
+              "gameTrace8": "게임 채널 8",
+              "gameTrace9": "게임 채널 9",
+              "pawn": "폰",
+              "physicsBody": "피직스 바디",
+              "vehicle": "차량",
+              "visibility": "가시성",
+              "worldDynamic": "월드 다이내믹",
+              "worldStatic": "월드 스태틱"
+            }
+          },
+          "selfCollision": "부위 간 콜리전",
+          "struckBy": "충돌 대상"
         },
         "partControl": {
           "strength": "근력",
-          "blend": "물리 비율"
+          "blend": "물리 비율",
+          "collision": "콜리전",
+          "collisionFields": {
+            "enabled": "반영",
+            "objectType": "오브젝트 유형",
+            "profile": "프로파일",
+            "responses": "응답",
+            "responsesFields": {
+              "camera": "카메라",
+              "destructible": "파괴 가능",
+              "engineTrace1": "엔진 채널 1",
+              "engineTrace2": "엔진 채널 2",
+              "engineTrace3": "엔진 채널 3",
+              "engineTrace4": "엔진 채널 4",
+              "engineTrace5": "엔진 채널 5",
+              "engineTrace6": "엔진 채널 6",
+              "gameTrace1": "게임 채널 1",
+              "gameTrace10": "게임 채널 10",
+              "gameTrace11": "게임 채널 11",
+              "gameTrace12": "게임 채널 12",
+              "gameTrace13": "게임 채널 13",
+              "gameTrace14": "게임 채널 14",
+              "gameTrace15": "게임 채널 15",
+              "gameTrace16": "게임 채널 16",
+              "gameTrace17": "게임 채널 17",
+              "gameTrace18": "게임 채널 18",
+              "gameTrace19": "게임 채널 19",
+              "gameTrace2": "게임 채널 2",
+              "gameTrace20": "게임 채널 20",
+              "gameTrace21": "게임 채널 21",
+              "gameTrace22": "게임 채널 22",
+              "gameTrace23": "게임 채널 23",
+              "gameTrace24": "게임 채널 24",
+              "gameTrace25": "게임 채널 25",
+              "gameTrace26": "게임 채널 26",
+              "gameTrace27": "게임 채널 27",
+              "gameTrace28": "게임 채널 28",
+              "gameTrace29": "게임 채널 29",
+              "gameTrace3": "게임 채널 3",
+              "gameTrace30": "게임 채널 30",
+              "gameTrace31": "게임 채널 31",
+              "gameTrace32": "게임 채널 32",
+              "gameTrace33": "게임 채널 33",
+              "gameTrace34": "게임 채널 34",
+              "gameTrace35": "게임 채널 35",
+              "gameTrace36": "게임 채널 36",
+              "gameTrace37": "게임 채널 37",
+              "gameTrace38": "게임 채널 38",
+              "gameTrace39": "게임 채널 39",
+              "gameTrace4": "게임 채널 4",
+              "gameTrace40": "게임 채널 40",
+              "gameTrace41": "게임 채널 41",
+              "gameTrace42": "게임 채널 42",
+              "gameTrace43": "게임 채널 43",
+              "gameTrace44": "게임 채널 44",
+              "gameTrace45": "게임 채널 45",
+              "gameTrace46": "게임 채널 46",
+              "gameTrace47": "게임 채널 47",
+              "gameTrace48": "게임 채널 48",
+              "gameTrace49": "게임 채널 49",
+              "gameTrace5": "게임 채널 5",
+              "gameTrace50": "게임 채널 50",
+              "gameTrace6": "게임 채널 6",
+              "gameTrace7": "게임 채널 7",
+              "gameTrace8": "게임 채널 8",
+              "gameTrace9": "게임 채널 9",
+              "pawn": "폰",
+              "physicsBody": "피직스 바디",
+              "vehicle": "차량",
+              "visibility": "가시성",
+              "worldDynamic": "월드 다이내믹",
+              "worldStatic": "월드 스태틱"
+            }
+          },
+          "pose": "포즈",
+          "poseFields": {
+            "normal": "측면 (°)",
+            "plane": "굽힘 (°)",
+            "twist": "비틀림 (°)"
+          }
         },
         "recover": {
           "seconds": "일어나기 시간 (s)"
@@ -5355,20 +5573,39 @@
           "body": "몸통",
           "bodyFields": {
             "reaction": "반응 시간 (s)",
-            "ease": "페이드 시간 (s)"
+            "ease": "페이드 시간 (s)",
+            "easeShare": "페이드 비율",
+            "teleport": "텔레포트 임계값 (다리)",
+            "touchGap": "접촉 여유 (다리)"
           },
           "balance": "균형",
           "balanceFields": {
             "hipSpeed": "엉덩이 속도 (°/s)",
             "legReach": "다리 뻗힘",
             "hipSide": "옆으로 굽힘",
-            "hipBack": "뒤로 굽힘"
+            "hipBack": "뒤로 굽힘",
+            "aloft": "공중 시간 (s)",
+            "dropLost": "골반 낙하",
+            "hang": "매달림 지연 (s)",
+            "hipBend": "고관절 굽힘 (°)",
+            "leanWithin": "허용 기울기",
+            "letGo": "놓기 지연 (s)",
+            "liftOff": "발 뗌 (다리)",
+            "steadySpeed": "정지 속도 (다리/s)",
+            "steadyTime": "정지 시간 (s)",
+            "straighten": "몸통 펴기",
+            "upright": "최소 수직도"
           },
           "teeter": "휘청거림",
           "teeterFields": {
             "drop": "낙하 깊이 (다리)",
             "lean": "뒤로 당긴 체중 (다리)",
-            "reach": "허용되는 돌출 (다리)"
+            "reach": "허용되는 돌출 (다리)",
+            "aside": "두 번째 선의 간격",
+            "back": "뒤로 물러나는 시간 (s)",
+            "circle": "팔 돌리기 시간 (s)",
+            "least": "최소 걸음",
+            "turn": "선의 회전 (°)"
           },
           "overWall": "벽 넘기",
           "overWallFields": {
@@ -5377,7 +5614,13 @@
             "bend": "몸통 굽힘 (°)",
             "spin": "최대 회전 (°/s)",
             "push": "끌어올림",
-            "time": "최대 시도 시간 (s)"
+            "time": "최대 시도 시간 (s)",
+            "behind": "벽 뒤 탐색",
+            "level": "벽의 수직도",
+            "rise": "뒤집기 시간 (s)",
+            "speed": "접근 속도 (다리/s)",
+            "tone": "근긴장도",
+            "tuck": "무릎 접기 (°)"
           },
           "windmill": "풍차",
           "windmillFields": {
@@ -5386,7 +5629,23 @@
             "fast": "최고 속도 (°/s)",
             "reach": "손 뻗음 (팔)",
             "phase": "팔 지연 (°)",
-            "spread": "원 퍼짐 (°)"
+            "spread": "원 퍼짐 (°)",
+            "accel": "가속도 (rad/s²)",
+            "apart": "다리 벌림 (°)",
+            "arm": "어깨 힘",
+            "bend": "팔꿈치 굽힘",
+            "elbow": "팔꿈치 힘",
+            "follow": "축 추종 (0 또는 1)",
+            "lagRate": "지연 속도 (°/s)",
+            "legs": "페달링",
+            "right": "바로 서기 (/s)",
+            "still": "정지 임계값 (°/s)",
+            "topple": "쓰러지는 시간 (쓰러짐)",
+            "trunkTwist": "몸통 비틀림 (°)",
+            "tuck": "접기 (°)",
+            "tuckTilt": "접기 기울기 (°)",
+            "twistTime": "비틀림 시간 (s)",
+            "within": "비틀림 허용 오차"
           },
           "look": "바라보기",
           "lookFields": {
@@ -5401,14 +5660,32 @@
             "reach": "팔 뻗음 (팔)",
             "speed": "속도 (°/s)",
             "shouldered": "받쳐진 뻗음 (팔)",
-            "rise": "가속 시간 (s)"
+            "rise": "가속 시간 (s)",
+            "arm": "어깨 힘",
+            "cone": "팔 콘 (°)",
+            "elbow": "팔꿈치 힘",
+            "elbowBent": "팔꿈치 굽힘 정도",
+            "farthest": "최대 손목 뻗기",
+            "hingeFrom": "굽힘 시작 (°)",
+            "hingeFull": "완전 굽힘 (°)",
+            "nearest": "손 최소 도달 거리",
+            "straight": "팔 최대 뻗기",
+            "supportArm": "지지 어깨 힘",
+            "supportElbow": "지지 팔꿈치 힘",
+            "wrist": "손목 힘"
           },
           "grab": "잡기",
           "grabFields": {
             "reach": "뻗음 (팔)",
             "near": "잡기 거리 (팔)",
             "apart": "손 간격 (팔)",
-            "hang": "매달림 힘"
+            "hang": "매달림 힘",
+            "elbowOut": "팔꿈치 벌림",
+            "hover": "호버",
+            "landTime": "내려놓는 시간 (s)",
+            "letDown": "내려놓는 속도",
+            "parted": "허용 간격",
+            "pullShare": "당기는 비율"
           },
           "shot": "피격",
           "shotFields": {
@@ -5426,35 +5703,92 @@
             "kneelStoop": "몸통 숙임 (°)",
             "holdWound": "팔 유지 시간 (s)",
             "lookWound": "상처 바라보기 (s)",
-            "turnBack": "방향 되돌림 (°/s)"
+            "turnBack": "방향 되돌림 (°/s)",
+            "armsIn": "팔이 들어오는 시간 (s)",
+            "armsOut": "팔이 나가는 시간 (s)",
+            "armsYield": "착지 시 양보 (s)",
+            "backDepth": "등 쪽 깊이",
+            "foldSeen": "복부 접힘",
+            "frontShot": "정면 사격",
+            "gutsFade": "복부 페이드",
+            "gutsOnset": "복부 시작 지연 (s)",
+            "gutsSink": "골반 가라앉음",
+            "kneelAhead": "허벅지 앞으로 (°)",
+            "kneelKnee": "무릎 근접도",
+            "kneelLanded": "착지 속도 (다리/s)",
+            "kneelLate": "쓰러지는 지연 (s)",
+            "kneelPush": "지면 밀기",
+            "kneelPushHz": "밀기 강성 (Hz)",
+            "kneelSag": "처짐 (°)",
+            "kneelTilt": "쓰러지는 기울기",
+            "kneelTone": "무릎 꿇기 근긴장도 (s)",
+            "outArm": "어깨 힘 (팔 벌림)",
+            "outElbow": "팔꿈치 힘 (팔 벌림)",
+            "outSpeed": "팔 벌림 속도 (다리/s)",
+            "snapFade": "움찔 감쇠",
+            "snapTone": "움찔 근긴장도",
+            "spinFooted": "발로 도는 비율",
+            "woundTone": "상처 위 손 근긴장도 (s)"
           },
           "getUp": "일어나기",
           "getUpFields": {
             "wait": "바닥 대기 시간 (s)",
-            "blend": "일어나기 블렌드 (s)"
+            "blend": "일어나기 블렌드 (s)",
+            "retry": "시도 간 늘어남"
           },
           "writhe": "버둥거리기",
           "writheFields": {
             "time": "시간 (s)",
             "angle": "흔들림 (°)",
             "period": "주기 (s)",
-            "tone": "긴장도"
+            "tone": "긴장도",
+            "phase": "위상차 (°)",
+            "relax": "이완",
+            "restSpeed": "휴식 속도 (다리/s)",
+            "restSpin": "휴식 회전 (°/s)",
+            "restTime": "휴식 시간 (s)",
+            "spread": "분산",
+            "stir": "재개"
           },
           "stagger": "비틀거림",
           "staggerFields": {
             "time": "시간 (s)",
             "speed": "최대 효과 속도 (다리/s)",
-            "struck": "피격 임계값"
+            "struck": "피격 임계값",
+            "muscle": "근력 상실"
           },
           "fall": "낙하",
           "fallFields": {
             "landStill": "착지 시 정지 (다리/s)",
-            "land": "착지 높이 (다리)"
+            "land": "착지 높이 (다리)",
+            "braceArm": "어깨 힘 (착지)",
+            "braceElbow": "팔꿈치 힘 (착지)",
+            "braceLost": "지지 없는 구르기 (s)",
+            "braceSoon": "착지 예측 (s)",
+            "chin": "턱 숙임 (°)",
+            "elbowSoft": "팔꿈치 유연성",
+            "fallen": "쓰러짐 임계값",
+            "guardAhead": "앞쪽 방어 (다리)",
+            "guardRise": "방어 올림 (s)",
+            "guardSide": "옆쪽 방어",
+            "headFirst": "머리 먼저 (s)",
+            "headGuard": "머리 방어 (s)",
+            "landSpeed": "착지 속도 (다리/s)",
+            "landTime": "착지 시간 (s)",
+            "longest": "최대 쓰러짐 (s)",
+            "protectTime": "보호 지연 (s)",
+            "reactions": "반응",
+            "risen": "일어남 임계값",
+            "tone": "근긴장도",
+            "touch": "접촉 거리 (다리)"
           },
           "muscle": "근육",
           "muscleFields": {
             "frequency": "주파수 (Hz)",
-            "damping": "감쇠"
+            "damping": "감쇠",
+            "friction": "마찰",
+            "hold": "유지 강성 (Hz)",
+            "loads": "최대 토크"
           },
           "step": "스텝",
           "stepFields": {
@@ -5463,7 +5797,16 @@
             "shortest": "가장 짧은 스텝 (s)",
             "longest": "가장 긴 스텝 (s)",
             "lift": "발 들어올리기",
-            "most": "최대 스텝 수"
+            "most": "최대 스텝 수",
+            "aside": "옆걸음 임계값",
+            "climb": "오르는 비율",
+            "even": "교대 임계값",
+            "groundSpan": "지지 범위 (다리)",
+            "hold": "다리 유지",
+            "onto": "계단 딛기",
+            "retarget": "목표 추적",
+            "sameLevel": "높이 허용 오차 (다리)",
+            "slack": "걸음 전 여유 (다리)"
           },
           "lean": "기울이기",
           "leanFields": {
@@ -5484,41 +5827,52 @@
             "neck": "목 (°)",
             "hips": "엉덩이 (°)",
             "knees": "무릎 (°)",
-            "tone": "긴장도"
+            "tone": "긴장도",
+            "apart": "손 간격",
+            "off": "몸통까지 거리 (다리)"
           },
           "pedal": "페달 밟기",
           "pedalFields": {
             "rate": "속도 (°/s)",
             "hip": "엉덩이 (°)",
             "knee": "무릎 (°)",
-            "tone": "긴장도"
+            "tone": "긴장도",
+            "lead": "무릎 앞섬 (°)"
           },
           "circle": "팔 돌리기",
           "circleFields": {
             "rate": "속도 (°/s)",
             "reach": "손 도달 범위 (팔)",
             "spread": "원 퍼짐 (°)",
-            "phase": "팔 지연 (°)"
+            "phase": "팔 지연 (°)",
+            "arm": "어깨 힘",
+            "elbow": "팔꿈치 힘"
           },
           "shiver": "떨기",
           "shiverFields": {
             "angle": "흔들림 (°)",
             "rate": "속도 (°/s)",
-            "tone": "긴장도"
+            "tone": "긴장도",
+            "phase": "위상차 (°)",
+            "spread": "분산"
           },
           "spasm": "경련",
           "spasmFields": {
             "angle": "흔들림 (°)",
             "rate": "속도 (°/s)",
             "tone": "긴장도",
-            "arch": "휨 (°)"
+            "arch": "휨 (°)",
+            "phase": "위상차 (°)",
+            "spread": "분산"
           },
           "flail": "허우적거리기",
           "flailFields": {
             "beat": "간격 (s)",
             "tone": "긴장도",
             "run": "비틀거리는 밀기",
-            "roll": "몸통 회전 (°/s)"
+            "roll": "몸통 회전 (°/s)",
+            "apart": "손 어긋남",
+            "off": "부위까지 거리 (다리)"
           },
           "sway": "흔들기",
           "swayFields": {
@@ -5526,7 +5880,9 @@
             "period": "주기 (s)",
             "droop": "처짐 (°)",
             "slack": "느슨함",
-            "slow": "감속"
+            "slow": "감속",
+            "across": "좌우 움직임",
+            "phase": "위상차 (°)"
           },
           "flinch": "움찔",
           "flinchFields": {
@@ -5547,13 +5903,16 @@
             "force": "힘",
             "time": "지속 시간 (s)",
             "give": "양보",
-            "lift": "기본 들어올림 (키)"
+            "lift": "기본 들어올림 (키)",
+            "ease": "감속",
+            "hertz": "주파수 (Hz)"
           },
           "blast": "폭발 충격",
           "blastFields": {
             "reach": "절반 힘 거리 (키)",
             "lift": "들어올림",
-            "stun": "기절 (s)"
+            "stun": "기절 (s)",
+            "weak": "힘 손실"
           },
           "stream": "흐름",
           "streamFields": {
@@ -5563,13 +5922,19 @@
           "weightlessFields": {
             "tone": "긴장도",
             "arms": "팔 (°)",
-            "knees": "무릎 (°)"
+            "knees": "무릎 (°)",
+            "apart": "손 간격",
+            "elbows": "팔꿈치 간격",
+            "floats": "부유 임계값",
+            "hips": "고관절 굽힘",
+            "reach": "손 도달 거리"
           },
           "recoil": "반동",
           "recoilFields": {
             "give": "양보",
             "climb": "상승",
-            "time": "지속 시간 (s)"
+            "time": "지속 시간 (s)",
+            "far": "손목 반동"
           },
           "health": "체력",
           "healthFields": {
@@ -5584,7 +5949,8 @@
           "injured": "부상",
           "injuredFields": {
             "weak": "힘 손실",
-            "lean": "옆으로 기대기 (다리)"
+            "lean": "옆으로 기대기 (다리)",
+            "spared": "면제 임계값"
           },
           "fatigue": "피로",
           "fatigueFields": {
@@ -5594,7 +5960,8 @@
           },
           "water": "물",
           "waterFields": {
-            "density": "밀도 (kg/m³)"
+            "pull": "발 떼어내기",
+            "wade": "물속 걸음 (다리)"
           },
           "strike": "타격",
           "strikeFields": {
@@ -5606,7 +5973,327 @@
           "fractureFields": {
             "strength": "관절 강도 (MPa)",
             "give": "양보 (°)",
-            "time": "충격 시간 (s)"
+            "time": "충격 시간 (s)",
+            "density": "평균 밀도 (kg/m³)"
+          },
+          "beam": "빔",
+          "beamFields": {
+            "arms": "팔 간격 (°)"
+          },
+          "belt": "벨트",
+          "beltFields": {
+            "damping": "감쇠",
+            "hertz": "주파수 (Hz)",
+            "slack": "느슨함 (다리)",
+            "strength": "강도"
+          },
+          "bounce": "튀기",
+          "bounceFields": {
+            "arms": "팔 간격 (°)",
+            "hips": "고관절 굽힘",
+            "pump": "무릎 밀기 (°)",
+            "strength": "다리 힘",
+            "tone": "근긴장도"
+          },
+          "bullet": "총알",
+          "bulletFields": {
+            "adds": "부상 누적",
+            "bone": "뼈 강도",
+            "flinch": "움찔",
+            "give": "굴복",
+            "recover": "회복 (s)",
+            "weak": "약해지는 시간 (s)",
+            "wear": "마모"
+          },
+          "bump": "충돌",
+          "bumpFields": {
+            "felt": "체감 강도",
+            "share": "몸 속도의 비율"
+          },
+          "carried": "들려 옮겨짐",
+          "carriedFields": {
+            "heldUp": "지탱하는 체중 비율",
+            "hips": "고관절 굽힘 (°)",
+            "hug": "끌어안기",
+            "knees": "무릎 굽힘 (°)",
+            "limp": "축 처진 근긴장도",
+            "moving": "운반자 최소 속도 (다리/s)",
+            "stand": "서기 위한 각성",
+            "standsOver": "발 위의 골반",
+            "tone": "근긴장도"
+          },
+          "carry": "물체 들기",
+          "carryBody": "몸 들기",
+          "carryBodyFields": {
+            "bow": "등 굽힘 (°)",
+            "lift": "최대 하중",
+            "pull": "팔 당김"
+          },
+          "carryFields": {
+            "gap": "몸통까지 거리 (팔)",
+            "heavy": "무거운 물체 임계값",
+            "hold": "상체 아래 잡기",
+            "lag": "허용 지연 (팔)",
+            "lift": "들어올리는 시간 (s)",
+            "near": "정지 거리",
+            "reach": "손 도달 거리 (팔)",
+            "setDown": "내려놓기 임계값",
+            "setLongest": "최대 내려놓기 시간",
+            "squat": "최대 쭈그림 (다리)",
+            "stoop": "앞으로 숙임 (°)",
+            "strain": "힘쓰는 시간 (s)",
+            "strainShare": "힘쓰는 비율",
+            "walk": "걷는 거리"
+          },
+          "catching": "물체 받기",
+          "catchingFields": {
+            "absorb": "충격 흡수 시간 (s)",
+            "ahead": "예측 (s)",
+            "give": "손 물러남 (팔)",
+            "inside": "받는 영역",
+            "reach": "도달 거리 (팔)",
+            "tone": "팔 근긴장도"
+          },
+          "crawl": "기어가기",
+          "crawlFields": {
+            "cadence": "주기 (s)",
+            "knee": "무릎 올림 (°)",
+            "out": "무릎 바깥으로 (°)",
+            "reach": "손 도달 거리",
+            "reaching": "팔을 뻗는 긴장 비율",
+            "strength": "힘"
+          },
+          "crowd": "군중",
+          "crowdFields": {
+            "felt": "느껴지는 밀림 (다리)",
+            "guard": "팔뚝 방어",
+            "lift": "발 높이",
+            "press": "체중 앞으로 (다리)",
+            "shuffle": "걸음 시간",
+            "turn": "몸통 회전 (°)"
+          },
+          "dangle": "매달리기",
+          "dangleFields": {
+            "hips": "고관절 굽힘 (°)",
+            "knees": "무릎 굽힘 (°)",
+            "sharp": "움직임 선명도",
+            "swing": "허용 흔들림 (°)",
+            "tone": "근긴장도"
+          },
+          "gait": "걸음걸이",
+          "gaitFields": {
+            "base": "발 간격",
+            "bow": "상체 숙임 (°)",
+            "irregular": "불규칙성",
+            "lead": "체중 앞으로 (다리)",
+            "lift": "발 높이",
+            "limp": "절뚝거림",
+            "slow": "반응 둔함",
+            "sway": "흔들림 (다리)",
+            "swing": "보조"
+          },
+          "giveWay": "근육 힘 빼기",
+          "giveWayFields": {
+            "fall": "쓰러짐 임계값"
+          },
+          "grabThrow": "잡아 던지기",
+          "grabThrowFields": {
+            "along": "놓기 정렬 (°)",
+            "drive": "동작 시간 (s)",
+            "pull": "당김",
+            "releaseFrom": "놓기 임계값",
+            "seize": "잡는 시간 (s)"
+          },
+          "grip": "손 쥐기",
+          "gripFields": {
+            "light": "가벼운 하중",
+            "load": "체중 하중",
+            "rest": "회복 (s)",
+            "tire": "피로 (/s)"
+          },
+          "holdHands": "손잡기",
+          "holdHandsFields": {
+            "reach": "도달 거리",
+            "tone": "팔 근긴장도"
+          },
+          "hop": "깡충 뛰기",
+          "hopFields": {
+            "crouch": "웅크림 시간 (s)",
+            "depth": "웅크림 깊이 (다리)",
+            "height": "점프 높이 (다리)",
+            "reach": "이동 거리 (다리)",
+            "tuck": "발 올림 (다리)"
+          },
+          "ladder": "사다리",
+          "ladderFields": {
+            "apart": "손 간격 (팔)",
+            "ball": "발 딛기",
+            "close": "사다리까지 거리 (다리)",
+            "lift": "발 들기 (다리)",
+            "over": "넘어가는 비율",
+            "pace": "팔다리 간 지연 (s)",
+            "paces": "잡는 시간 (걸음)",
+            "reach": "손 도달 거리 (팔)",
+            "reactions": "잡는 시간 (반응)",
+            "stance": "발 간격 (다리)",
+            "stand": "엉덩이 높이",
+            "strength": "다리 힘"
+          },
+          "mantle": "올라타기",
+          "mantleFields": {
+            "elbow": "팔꿈치 벌림",
+            "give": "힘쓰는 시간 (s)",
+            "lean": "몸통 기울기 (°)",
+            "press": "누르는 시간 (s)",
+            "pull": "당기는 시간 (s)",
+            "reach": "무릎 올리기 (다리)",
+            "rises": "최소 상승",
+            "top": "모서리 높이",
+            "under": "손 아래 어깨"
+          },
+          "oneLeg": "한 다리로",
+          "oneLegFields": {
+            "arms": "팔 간격 (°)",
+            "hip": "허벅지 올림 (°)",
+            "knee": "무릎 굽힘 (°)",
+            "within": "캡처 지점 허용 오차"
+          },
+          "pose": "포즈",
+          "poseFields": {
+            "speed": "속도 (°/s)"
+          },
+          "pushPull": "밀기 또는 당기기",
+          "pushPullFields": {
+            "strength": "힘"
+          },
+          "ride": "말타기",
+          "rideFields": {
+            "hips": "고관절 굽힘 (°)",
+            "knees": "무릎 굽힘 (°)",
+            "relaxed": "이완된 근긴장도",
+            "seat": "좌석 허용 오차 (다리)",
+            "sit": "자리 잡는 시간 (s)",
+            "tense": "긴장된 근긴장도"
+          },
+          "rise": "일어나기",
+          "riseFields": {
+            "arms": "어깨 높이 (팔)",
+            "foot": "발 앞으로 (다리)",
+            "give": "힘쓰는 시간 (s)",
+            "hand": "손 짚기 (팔)",
+            "hips": "골반 높이 (다리)",
+            "kneel": "무릎 꿇은 굽힘 (°)",
+            "lunge": "런지 굽힘 (°)",
+            "pace": "한 동작 시간 (s)",
+            "prone": "엎드린 각도 (°)",
+            "strength": "힘",
+            "twist": "몸통 회전 (°)",
+            "upright": "최대 기울기 (°)"
+          },
+          "roll": "구르기",
+          "rollFields": {
+            "absorb": "고관절 충격 흡수 (다리)",
+            "brake": "다리 밀기",
+            "ready": "예측 (s)",
+            "rise": "일어나는 시간 (s)",
+            "run": "최대 수평 속도 (다리/s)",
+            "skill": "숙련도",
+            "time": "시간 (s)",
+            "twist": "몸통 회전 (°)",
+            "up": "최대 수직 속도 (다리/s)",
+            "upright": "최대 기울기 (°)",
+            "way": "방향 임계값 (다리/s)"
+          },
+          "slip": "미끄러운 바닥",
+          "slipFields": {
+            "arms": "팔 간격 (°)",
+            "calm": "경계하는 시간 (s)",
+            "crouch": "낮춤 (다리)",
+            "felt": "느껴지는 미끄러짐",
+            "lift": "발 높이",
+            "quick": "걸음 시간",
+            "slope": "발 경사",
+            "sweep": "발로 쓸어내는 비율"
+          },
+          "swim": "수영",
+          "swimFields": {
+            "climb": "오르기 (°)",
+            "hips": "고관절 굽힘 (°)",
+            "knees": "무릎 굽힘 (°)",
+            "lag": "다리 지연",
+            "power": "추진 비율",
+            "pull": "뒤로 당기기 (팔)",
+            "reach": "앞으로 뻗기 (팔)",
+            "skill": "능숙도",
+            "strength": "힘",
+            "stroke": "한 번 젓는 시간 (s)",
+            "sweep": "옆으로 벌리기 (팔)"
+          },
+          "swing": "무기 휘두르기",
+          "swingFields": {
+            "ahead": "연장 (°)",
+            "back": "뒤로 젖힘 (°)",
+            "blowFrom": "타격 시작",
+            "give": "굴복",
+            "recover": "회복 (s)",
+            "struck": "충격 임계값",
+            "through": "팔로스루 (°)",
+            "tilt": "궤적 기울기 (°)",
+            "twist": "몸통 회전 (°)",
+            "windUp": "준비 동작 (s)"
+          },
+          "tear": "뜯어내기",
+          "tearFields": {
+            "strength": "뜯김 저항 (MPa)"
+          },
+          "throwing": "던지기",
+          "throwingFields": {
+            "arc": "던지기 호 (°)",
+            "arcOver": "호 높이 보정 (°)",
+            "draw": "팔 젖힘 (팔)",
+            "driveMost": "최대 구동 시간 (s)",
+            "elbowFrom": "팔꿈치 시작",
+            "follow": "팔로스루 시간 (s)",
+            "followDown": "아래로 팔로스루",
+            "followOn": "앞으로 팔로스루",
+            "lean": "체중 이동 (다리)",
+            "oneHand": "한 손 하중",
+            "overAhead": "앞으로 놓기",
+            "overUp": "위로 놓기",
+            "passAhead": "앞으로 패스",
+            "passDown": "아래로 패스",
+            "passDraw": "패스 젖힘",
+            "tone": "근긴장도",
+            "twist": "몸통 회전 (°)",
+            "twistLead": "회전 선행",
+            "windUp": "준비 동작 (s)",
+            "wristFrom": "손목 시작"
+          },
+          "trip": "걸려 넘어지기",
+          "tripFields": {
+            "felt": "느껴지는 지연",
+            "lag": "발 지연 (다리)",
+            "lift": "걸음 높이",
+            "lower": "내려놓는 시간 (s)",
+            "quick": "걸음 시간"
+          },
+          "wallPush": "벽 밀기",
+          "wallPushFields": {
+            "give": "팔꿈치 꺾임 (팔)",
+            "reach": "도달 거리 (팔)",
+            "strength": "힘",
+            "turn": "고개 돌림 (°)"
+          },
+          "wallSlide": "벽을 따라 미끄러지기",
+          "wallSlideFields": {
+            "chin": "턱 숙임 (°)",
+            "driven": "최소 속도 (다리/s)",
+            "give": "다리 꺾임",
+            "hips": "고관절 굽힘 (°)",
+            "knees": "무릎 굽힘 (°)",
+            "reach": "도달 거리 (다리)",
+            "time": "시간 (s)",
+            "tone": "근긴장도"
           }
         },
         "measures": {
@@ -5638,7 +6325,453 @@
           "ragdolls": "동시 래그돌 수"
         },
         "acts": {
-          "name": "액트"
+          "name": "액트",
+          "options": "옵션",
+          "optionsFields": {
+            "afloat": "뜨기",
+            "afloatFields": {
+              "weight": "무게"
+            },
+            "avoid": "피하기",
+            "avoidFields": {
+              "weight": "무게"
+            },
+            "beam": "빔",
+            "beamFields": {
+              "weight": "무게"
+            },
+            "belt": "벨트",
+            "beltFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "weight": "무게"
+            },
+            "blast": "폭발",
+            "blastFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "value": "속도 (다리/s)",
+              "weight": "무게"
+            },
+            "bounce": "튀기",
+            "bounceFields": {
+              "value": "튀는 높이 (키)",
+              "weight": "무게"
+            },
+            "carried": "들려 옮겨짐",
+            "carriedFields": {
+              "value": "각성",
+              "weight": "무게"
+            },
+            "carry": "물체 들기",
+            "carryBody": "몸 들기",
+            "carryBodyFields": {
+              "object": "오브젝트",
+              "value": "걷는 속도 (다리/s)",
+              "weight": "무게"
+            },
+            "carryFields": {
+              "object": "오브젝트",
+              "value": "물체 높이 (키)",
+              "weight": "무게"
+            },
+            "catchObject": "물체 받기",
+            "catchObjectFields": {
+              "object": "오브젝트",
+              "weight": "무게"
+            },
+            "circleArms": "팔 원 그리기",
+            "circleArmsFields": {
+              "side": "쪽",
+              "value": "속도 (×)",
+              "weight": "무게"
+            },
+            "clutch": "웅크려 붙기",
+            "clutchFields": {
+              "part": "부위",
+              "side": "쪽",
+              "weight": "무게"
+            },
+            "crawl": "기어가기",
+            "crawlFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "random": "무작위 방향",
+              "toward": "방향",
+              "weight": "무게"
+            },
+            "crouch": "쭈그려 앉기",
+            "crouchFields": {
+              "weight": "무게"
+            },
+            "crowd": "군중",
+            "crowdFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "random": "무작위 방향",
+              "side": "쪽",
+              "toward": "방향",
+              "weight": "무게"
+            },
+            "curl": "몸 말기",
+            "curlFields": {
+              "value": "무릎 쪽으로 모은 손",
+              "weight": "무게"
+            },
+            "dangle": "매달리기",
+            "dangleFields": {
+              "value": "발차기 시간 (s)",
+              "weight": "무게"
+            },
+            "dodge": "회피",
+            "dodgeFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "toward": "방향",
+              "weight": "무게"
+            },
+            "drag": "끌기",
+            "dragFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "part": "부위",
+              "toward": "방향",
+              "twin": "쌍둥이 부위",
+              "value": "속도 (다리/s)",
+              "weight": "무게"
+            },
+            "fatigue": "피로",
+            "fatigueFields": {
+              "value": "탈진 시간 (s)",
+              "weight": "무게"
+            },
+            "flail": "허우적거리기",
+            "flailFields": {
+              "weight": "무게"
+            },
+            "flinch": "움찔",
+            "flinchFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "toward": "방향",
+              "weight": "무게"
+            },
+            "force": "밀기",
+            "forceFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "part": "부위",
+              "toward": "방향",
+              "twin": "쌍둥이 부위",
+              "value": "힘 (× 체중)",
+              "weight": "무게"
+            },
+            "forceLean": "몸통 밀기",
+            "forceLeanFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "random": "무작위 방향",
+              "toward": "방향",
+              "weight": "무게"
+            },
+            "friction": "마찰",
+            "frictionFields": {
+              "value": "마찰 (×)",
+              "weight": "무게"
+            },
+            "giveWay": "근육 힘 빼기",
+            "giveWayFields": {
+              "value": "시간 (s)",
+              "weight": "무게"
+            },
+            "grabAndThrow": "잡아 던지기",
+            "grabAndThrowFields": {
+              "object": "오브젝트",
+              "side": "쪽",
+              "weight": "무게"
+            },
+            "guard": "방어",
+            "guardFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "toward": "방향",
+              "weight": "무게"
+            },
+            "health": "체력",
+            "healthFields": {
+              "value": "체력 (1 = 온전)",
+              "weight": "무게"
+            },
+            "hipsLean": "고관절 밀기",
+            "hipsLeanFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "random": "무작위 방향",
+              "toward": "방향",
+              "weight": "무게"
+            },
+            "holdHands": "손잡기",
+            "holdHandsFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "side": "쪽",
+              "weight": "무게"
+            },
+            "hop": "깡충 뛰기",
+            "hopFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "random": "무작위 방향",
+              "side": "쪽",
+              "toward": "방향",
+              "weight": "무게"
+            },
+            "injuredArm": "부상당한 팔",
+            "injuredArmFields": {
+              "side": "쪽",
+              "weight": "무게"
+            },
+            "injuredLeg": "부상당한 다리",
+            "injuredLegFields": {
+              "side": "쪽",
+              "weight": "무게"
+            },
+            "ladder": "사다리",
+            "ladderFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "value": "속도 (×)",
+              "weight": "무게"
+            },
+            "lean": "기울이기",
+            "leanFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "random": "무작위 방향",
+              "toward": "방향",
+              "weight": "무게"
+            },
+            "lift": "들어올리기",
+            "liftFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "part": "부위",
+              "toward": "방향",
+              "twin": "쌍둥이 부위",
+              "value": "속도 (다리/s)",
+              "weight": "무게"
+            },
+            "mantle": "올라타기",
+            "mantleFields": {
+              "side": "쪽",
+              "weight": "무게"
+            },
+            "oneLeg": "한 다리로",
+            "oneLegFields": {
+              "side": "쪽",
+              "weight": "무게"
+            },
+            "pedal": "페달 밟기",
+            "pedalFields": {
+              "side": "쪽",
+              "value": "속도 (×)",
+              "weight": "무게"
+            },
+            "pushPull": "밀기 또는 당기기",
+            "pushPullFields": {
+              "object": "오브젝트",
+              "value": "속도 (다리/s)",
+              "weight": "무게"
+            },
+            "recoil": "반동",
+            "recoilFields": {
+              "side": "쪽",
+              "value": "반동 속도 (다리/s)",
+              "weight": "무게"
+            },
+            "ride": "말타기",
+            "rideFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "value": "긴장",
+              "weight": "무게"
+            },
+            "rise": "일어나기",
+            "riseFields": {
+              "side": "쪽",
+              "weight": "무게"
+            },
+            "shiver": "떨기",
+            "shiverFields": {
+              "weight": "무게"
+            },
+            "spasm": "경련",
+            "spasmFields": {
+              "weight": "무게"
+            },
+            "staggerWalk": "비틀거리며 걷기",
+            "staggerWalkFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "random": "무작위 방향",
+              "toward": "방향",
+              "weight": "무게"
+            },
+            "stream": "흐름",
+            "streamFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "toward": "방향",
+              "value": "흐름 속도 (다리/s)",
+              "weight": "무게"
+            },
+            "strike": "치기",
+            "strikeFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "side": "쪽",
+              "toward": "방향",
+              "weight": "무게"
+            },
+            "sway": "흔들리기",
+            "swayFields": {
+              "weight": "무게"
+            },
+            "swim": "수영",
+            "swimFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "toward": "방향",
+              "weight": "무게"
+            },
+            "swing": "무기 휘두르기",
+            "swingFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "side": "쪽",
+              "toward": "방향",
+              "weight": "무게"
+            },
+            "throwObject": "물체 던지기",
+            "throwObjectFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "side": "쪽",
+              "toward": "방향",
+              "weight": "무게"
+            },
+            "wallPush": "벽 밀기",
+            "wallPushFields": {
+              "weight": "무게"
+            },
+            "wallSlide": "벽을 따라 미끄러지기",
+            "wallSlideFields": {
+              "weight": "무게"
+            },
+            "weightless": "무중력",
+            "weightlessFields": {
+              "weight": "무게"
+            },
+            "yank": "낚아채기",
+            "yankFields": {
+              "at": "지점 (m)",
+              "object": "오브젝트",
+              "part": "부위",
+              "toward": "방향",
+              "twin": "쌍둥이 부위",
+              "value": "속도 (다리/s)",
+              "weight": "무게"
+            }
+          }
+        },
+        "staging": {
+          "bed": "트램펄린",
+          "bedFields": {
+            "mass": "움직이는 질량",
+            "post": "다리 단면 (다리)",
+            "side": "너비 (다리)",
+            "thick": "두께 (다리)"
+          },
+          "car": "자동차",
+          "carFields": {
+            "back": "등받이 후퇴 (다리)",
+            "backThick": "등받이 두께 (다리)",
+            "bonnet": "보닛 높이 (다리)",
+            "cushion": "방석 높이 (다리)",
+            "dash": "대시보드 거리 (다리)",
+            "dashThick": "대시보드 두께 (다리)",
+            "dashTop": "대시보드 높이 (다리)",
+            "edge": "방석 앞쪽 (다리)",
+            "floor": "바닥 높이 (다리)",
+            "floorThick": "바닥 두께 (다리)",
+            "frontAxle": "앞차축 (다리)",
+            "mass": "질량",
+            "nose": "노즈 길이 (다리)",
+            "rearAxle": "뒤차축 (다리)",
+            "roadBehind": "뒤쪽 도로 (다리)",
+            "roadLong": "도로 길이 (다리)",
+            "roadThick": "도로 두께 (다리)",
+            "roadWide": "도로 너비 (다리)",
+            "shoulders": "등받이 높이 (다리)",
+            "sill": "사이드실 거리 (다리)",
+            "sillThick": "사이드실 두께 (다리)",
+            "sillTop": "사이드실 높이 (다리)",
+            "tail": "뒷부분 길이 (다리)",
+            "thigh": "좌석 후퇴 (다리)",
+            "track": "윤거 (다리)",
+            "under": "바닥 아래 바퀴 중심 (다리)",
+            "wallDeep": "벽 깊이 (다리)",
+            "wallHigh": "벽 높이 (다리)",
+            "wheel": "바퀴 반지름 (다리)",
+            "wheelWide": "바퀴 너비 (다리)",
+            "wide": "실내 반폭 (다리)"
+          },
+          "ground": "바닥",
+          "groundFields": {
+            "barLong": "막대 길이 (다리)",
+            "barSide": "막대 단면 (다리)",
+            "deck": "이동 플랫폼 높이 (다리)",
+            "ice": "얼음 두께 (다리)",
+            "landing": "착지대 크기 (다리)",
+            "onto": "위쪽 잡기 (다리)",
+            "platform": "플랫폼 깊이 (다리)",
+            "rung": "가로대 단면 (다리)",
+            "span": "바닥 범위 (다리)",
+            "standBehind": "뒤쪽 받침 (다리)",
+            "standWide": "받침 너비 (다리)",
+            "wallThick": "벽 두께 (다리)",
+            "wallWide": "벽 너비 (다리)"
+          },
+          "start": "시작",
+          "startFields": {
+            "hangDrop": "받침 물러남 (키)",
+            "lift": "손 올림 (다리)",
+            "throwAt": "던지기 조준 높이 (키)"
+          },
+          "things": "물체",
+          "thingsFields": {
+            "objectMass": "물체 질량",
+            "objectRight": "오른쪽 물체 (키)",
+            "objectSide": "물체 쪽 (다리)",
+            "objectUp": "물체 높이 (키)",
+            "weaponHigh": "무기 높이 (다리)",
+            "weaponLong": "무기 길이 (다리)",
+            "weaponMass": "무기 질량",
+            "weaponWide": "무기 너비 (다리)"
+          },
+          "wait": "대기",
+          "waitFields": {
+            "carry": "운반 대기 (s)",
+            "grip": "잡기 대기 (s)",
+            "hang": "매달림 대기 (s)",
+            "lie": "휴식 대기 (s)",
+            "make": "생성 대기 (s)",
+            "place": "배치 대기 (s)",
+            "seat": "좌석 대기 (s)",
+            "settle": "안정화 대기 (s)",
+            "turned": "뒤집기 대기 (s)",
+            "weapon": "무기 대기 (s)"
+          }
         }
       },
       "cameraPost": {
@@ -6978,11 +8111,165 @@
       "ragdoll": {
         "mode": "게임 시작 시 몸이 움직이는 방식: “애니메이션 적용”은 애니메이션을 따르고 닿는 것을 밀어냅니다. “활성”은 근육으로 애니메이션 쪽으로 당겨지며 충격에 반응합니다. “힘 빠짐”은 헝겊 인형처럼 쓰러집니다.",
         "strength": "모든 근육의 힘을 한꺼번에 정합니다. 각 부위 힘에 곱해지는 배수입니다. 높을수록 “활성” 모드에서 몸이 충격을 더 잘 버팁니다.",
-        "hold": "“활성” 모드에서 월드 안에서 애니메이션 위치에 부위를 얼마나 단단히 붙잡을지. 1이면 애니메이션처럼 똑바로 서 있고, 0이면 근육에 맡겨 형태는 유지하지만 균형은 잡지 못합니다."
+        "hold": "“활성” 모드에서 월드 안에서 애니메이션 위치에 부위를 얼마나 단단히 붙잡을지. 1이면 애니메이션처럼 똑바로 서 있고, 0이면 근육에 맡겨 형태는 유지하지만 균형은 잡지 못합니다.",
+        "collision": "몸이 살아 있는 동안 다른 몸과 쿼리에 대해 각 부위가 어떤 존재인지를 정합니다. 자체 설정이 없는 부위마다 다음 스텝부터 적용되며, 이제 통과하게 되는 것이나 그 위에 놓인 것은 깨어납니다. 기본 “인형” 프로파일은 피직스 바디, 캐릭터, 가시성 채널을 무시합니다.",
+        "collisionFields": {
+          "enabled": "부위가 시뮬레이션, 쿼리, 둘 다 또는 둘 다 아닌 것 중 어디에 참여하는지 정합니다. 지정하지 않으면 프로파일의 값을 따릅니다.",
+          "objectType": "이 부위가 속한 채널로, 다른 몸들이 이 채널에 응답합니다. 지정하지 않으면 프로파일의 값을 따릅니다.",
+          "profile": "출발점이 되는 콜리전 프로파일로, 준비된 설정 묶음이며 이어지는 필드로 더 수정할 수 있습니다.",
+          "responses": "이름이 지정된 각 채널에 부위가 응답하는 방식으로, 프로파일 위에 덧씌워 무시, 겹침, 차단 중에서 고릅니다.",
+          "responsesFields": {
+            "camera": "게임 카메라 레이 채널에 대한 부위의 응답입니다. 차단하면 이 부위가 카메라 앞을 지나갈 때 카메라가 가까이 당겨집니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "destructible": "조각나며 부서지는 오브젝트 채널에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "engineTrace1": "엔진 트레이스 채널 1번에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "engineTrace2": "엔진 트레이스 채널 2번에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "engineTrace3": "엔진 트레이스 채널 3번에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "engineTrace4": "엔진 트레이스 채널 4번에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "engineTrace5": "엔진 트레이스 채널 5번에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "engineTrace6": "엔진 트레이스 채널 6번에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace1": "게임 트레이스 채널 1번, 게임 필요에 따라 자유롭게 쓸 수 있는 채널에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace10": "게임 트레이스 채널 10번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace11": "게임 트레이스 채널 11번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace12": "게임 트레이스 채널 12번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace13": "게임 트레이스 채널 13번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace14": "게임 트레이스 채널 14번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace15": "게임 트레이스 채널 15번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace16": "게임 트레이스 채널 16번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace17": "게임 트레이스 채널 17번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace18": "게임 트레이스 채널 18번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace19": "게임 트레이스 채널 19번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace2": "게임 트레이스 채널 2번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace20": "게임 트레이스 채널 20번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace21": "게임 트레이스 채널 21번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace22": "게임 트레이스 채널 22번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace23": "게임 트레이스 채널 23번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace24": "게임 트레이스 채널 24번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace25": "게임 트레이스 채널 25번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace26": "게임 트레이스 채널 26번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace27": "게임 트레이스 채널 27번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace28": "게임 트레이스 채널 28번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace29": "게임 트레이스 채널 29번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace3": "게임 트레이스 채널 3번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace30": "게임 트레이스 채널 30번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace31": "게임 트레이스 채널 31번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace32": "게임 트레이스 채널 32번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace33": "게임 트레이스 채널 33번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace34": "게임 트레이스 채널 34번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace35": "게임 트레이스 채널 35번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace36": "게임 트레이스 채널 36번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace37": "게임 트레이스 채널 37번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace38": "게임 트레이스 채널 38번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace39": "게임 트레이스 채널 39번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace4": "게임 트레이스 채널 4번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace40": "게임 트레이스 채널 40번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace41": "게임 트레이스 채널 41번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace42": "게임 트레이스 채널 42번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace43": "게임 트레이스 채널 43번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace44": "게임 트레이스 채널 44번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace45": "게임 트레이스 채널 45번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace46": "게임 트레이스 채널 46번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace47": "게임 트레이스 채널 47번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace48": "게임 트레이스 채널 48번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace49": "게임 트레이스 채널 49번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace5": "게임 트레이스 채널 5번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace50": "게임 트레이스 채널 50번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace6": "게임 트레이스 채널 6번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace7": "게임 트레이스 채널 7번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace8": "게임 트레이스 채널 8번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace9": "게임 트레이스 채널 9번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "pawn": "캐릭터 채널에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "physicsBody": "시뮬레이션에 던져진 바디(상자, 공, 파편) 채널에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "vehicle": "조종되는 차량 채널에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "visibility": "스크립트가 쏘는 조준 및 사격 레이 채널에 대한 부위의 응답입니다. 차단하면 그 뒤에 있는 것이 가려집니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "worldDynamic": "게임이 조종하는 움직이는 바디 채널에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "worldStatic": "움직이지 않는 바디(바닥, 벽, 바위) 채널에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다."
+          }
+        },
+        "selfCollision": "몸의 부위끼리 서로 부딪히는지 여부입니다(부모 부위와 쉬는 상태에서 겹치는 부위는 제외). 꺼져 있으면 아무것도 부딪히지 않으므로, 접히거나 업히거나 눌린 몸이 스스로를 통과할 수 있습니다. 어느 쪽이든 뜯겨 나간 부위는 별개의 바디가 되어, 더 이상 붙어 있지 않은 모든 부위와 부딪힙니다.",
+        "struckBy": "인형의 휘청거림이 충격으로 처리하는 타격을 가하는 움직이는 바디의 오브젝트 유형입니다(던져진 상자, 자동차). 각각 충돌 이벤트에 전달됩니다. 지정하지 않으면 움직이는 모든 바디이고, 빈 목록이면 하나도 아닙니다. 움직이지 않는 바디는 절대 타격하지 않습니다."
       },
       "partControl": {
         "strength": "“활성” 모드에서 부위의 근육: 그 조인트를 애니메이션 포즈 쪽으로 미는 모터입니다(1이면 팔다리를 체중의 세 배에 맞서 쭉 뻗은 채로 유지합니다). 0이면 늘어뜨립니다.",
-        "blend": "부위의 시뮬레이션 중 얼마나 그릴지: 0이면 애니메이션만, 1이면 물리 몸체만. “활성” 모드에서 0인 부위는 애니메이션을 따르고 자신의 하위 부위를 붙잡습니다."
+        "blend": "부위의 시뮬레이션 중 얼마나 그릴지: 0이면 애니메이션만, 1이면 물리 몸체만. “활성” 모드에서 0인 부위는 애니메이션을 따르고 자신의 하위 부위를 붙잡습니다.",
+        "collision": "인형의 콜리전 위에 덧씌워 이 부위의 바디가 다른 바디와 쿼리에 대해 어떤 존재인지를 정합니다(바디가 마주치는 것을 통과하는 팔다리). 다음 스텝부터 적용되며, 비어 있으면 인형의 콜리전을 따릅니다.",
+        "collisionFields": {
+          "enabled": "부위가 시뮬레이션, 쿼리, 둘 다 또는 둘 다 아닌 것 중 어디에 참여하는지 정합니다. 지정하지 않으면 프로파일의 값을 따릅니다.",
+          "objectType": "이 부위가 속한 채널로, 다른 몸들이 이 채널에 응답합니다. 지정하지 않으면 프로파일의 값을 따릅니다.",
+          "profile": "출발점이 되는 콜리전 프로파일로, 준비된 설정 묶음이며 이어지는 필드로 더 수정할 수 있습니다.",
+          "responses": "이름이 지정된 각 채널에 부위가 응답하는 방식으로, 프로파일 위에 덧씌워 무시, 겹침, 차단 중에서 고릅니다.",
+          "responsesFields": {
+            "camera": "게임 카메라 레이 채널에 대한 부위의 응답입니다. 차단하면 이 부위가 카메라 앞을 지나갈 때 카메라가 가까이 당겨집니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "destructible": "조각나며 부서지는 오브젝트 채널에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "engineTrace1": "엔진 트레이스 채널 1번에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "engineTrace2": "엔진 트레이스 채널 2번에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "engineTrace3": "엔진 트레이스 채널 3번에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "engineTrace4": "엔진 트레이스 채널 4번에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "engineTrace5": "엔진 트레이스 채널 5번에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "engineTrace6": "엔진 트레이스 채널 6번에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace1": "게임 트레이스 채널 1번, 게임 필요에 따라 자유롭게 쓸 수 있는 채널에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace10": "게임 트레이스 채널 10번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace11": "게임 트레이스 채널 11번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace12": "게임 트레이스 채널 12번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace13": "게임 트레이스 채널 13번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace14": "게임 트레이스 채널 14번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace15": "게임 트레이스 채널 15번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace16": "게임 트레이스 채널 16번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace17": "게임 트레이스 채널 17번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace18": "게임 트레이스 채널 18번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace19": "게임 트레이스 채널 19번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace2": "게임 트레이스 채널 2번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace20": "게임 트레이스 채널 20번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace21": "게임 트레이스 채널 21번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace22": "게임 트레이스 채널 22번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace23": "게임 트레이스 채널 23번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace24": "게임 트레이스 채널 24번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace25": "게임 트레이스 채널 25번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace26": "게임 트레이스 채널 26번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace27": "게임 트레이스 채널 27번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace28": "게임 트레이스 채널 28번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace29": "게임 트레이스 채널 29번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace3": "게임 트레이스 채널 3번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace30": "게임 트레이스 채널 30번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace31": "게임 트레이스 채널 31번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace32": "게임 트레이스 채널 32번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace33": "게임 트레이스 채널 33번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace34": "게임 트레이스 채널 34번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace35": "게임 트레이스 채널 35번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace36": "게임 트레이스 채널 36번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace37": "게임 트레이스 채널 37번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace38": "게임 트레이스 채널 38번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace39": "게임 트레이스 채널 39번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace4": "게임 트레이스 채널 4번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace40": "게임 트레이스 채널 40번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace41": "게임 트레이스 채널 41번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace42": "게임 트레이스 채널 42번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace43": "게임 트레이스 채널 43번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace44": "게임 트레이스 채널 44번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace45": "게임 트레이스 채널 45번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace46": "게임 트레이스 채널 46번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace47": "게임 트레이스 채널 47번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace48": "게임 트레이스 채널 48번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace49": "게임 트레이스 채널 49번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace5": "게임 트레이스 채널 5번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace50": "게임 트레이스 채널 50번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace6": "게임 트레이스 채널 6번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace7": "게임 트레이스 채널 7번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace8": "게임 트레이스 채널 8번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "gameTrace9": "게임 트레이스 채널 9번에 대한 부위의 응답입니다. 게임 필요에 따라 자유롭게 쓸 수 있습니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "pawn": "캐릭터 채널에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "physicsBody": "시뮬레이션에 던져진 바디(상자, 공, 파편) 채널에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "vehicle": "조종되는 차량 채널에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "visibility": "스크립트가 쏘는 조준 및 사격 레이 채널에 대한 부위의 응답입니다. 차단하면 그 뒤에 있는 것이 가려집니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "worldDynamic": "게임이 조종하는 움직이는 바디 채널에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다.",
+            "worldStatic": "움직이지 않는 바디(바닥, 벽, 바위) 채널에 대한 부위의 응답입니다. 무시, 겹침, 차단 중에서 고릅니다."
+          }
+        },
+        "pose": "부위 고유의 포즈로, 그 부위를 구동하는 것 위에 덧씌우거나 없을 수 있습니다. 애니메이션과 액션이 관절을 돌리는 양에 더해 관절이 이만큼 더 돌고, 그 아래 모든 부위가 함께 끌려가며, 포즈 설정의 속도로 도달해 관절의 한계 안에서 유지됩니다. 시뮬레이션되는 부위에만 적용되며, 관절이 붙잡지 않는 루트에는 적용되지 않습니다.",
+        "poseFields": {
+          "normal": "관절 노멀(비틀림 축 × 평면 축) 둘레의 회전으로, 라디안 단위이며 −π에서 π까지입니다. 기본값은 0입니다.",
+          "plane": "관절의 평면 축 둘레의 회전으로, 라디안 단위이며 −π에서 π까지입니다. 컴파일된 에셋의 굽힘에 해당합니다. 기본값은 0입니다.",
+          "twist": "관절의 비틀림 축 둘레의 회전으로, 라디안 단위이며 −π에서 π까지입니다. 기본값은 0입니다."
+        }
       },
       "recover": {
         "seconds": "캐릭터가 일어날 때, 그려지는 포즈가 애니메이션으로 부드럽게 되돌아가는 데 걸리는 시간(초)입니다."
@@ -7026,20 +8313,39 @@
         "body": "몸의 크기에 맞춰 몸의 동작을 조정하는 값입니다.",
         "bodyFields": {
           "reaction": "몸에 일어난 일과 첫 의도된 반응 사이의 지연입니다: 넘어지지 않으려는 한 걸음, 머리로 올라가는 팔, 상처에 댄 손, 돌아가는 머리. 사람은 0.15~0.25초가 걸립니다. 값이 높을수록 캐릭터의 반응이 늦어집니다.",
-          "ease": "액트가 켜지는 데, 그리고 놓은 뒤 꺼지는 데 걸리는 시간(초)입니다. 기울이기, 웅크리기, 몸 말기는 천천히 들어가며 절대 던져지지 않습니다. 기본값은 0.25초입니다. 값이 높을수록 액트가 더 느리게 시작되고 멈춥니다."
+          "ease": "액트가 켜지는 데, 그리고 놓은 뒤 꺼지는 데 걸리는 시간(초)입니다. 기울이기, 웅크리기, 몸 말기는 천천히 들어가며 절대 던져지지 않습니다. 기본값은 0.25초입니다. 값이 높을수록 액트가 더 느리게 시작되고 멈춥니다.",
+          "easeShare": "스스로 끝나는 액션(움찔, 회피, 흔들림)의 전체 시간에서 시작 구간과 해제 구간이 각각 차지하는 최대 비율입니다. 이 시간 안에 시작하고 해제됩니다. 높을수록 전환이 느려집니다.",
+          "teleport": "한 포즈 안에서 모델이 움직일 수 있는 거리(미터)로, 이를 넘으면 바디가 근육으로 애니메이션에 끌려가는 대신 한 번에 애니메이션 위치로 옮겨집니다. 즉 텔레포트입니다. 흐물흐물한 바디는 제자리를 유지합니다.",
+          "touchGap": "부위가 딛고 서거나 무릎 꿇거나 기댄 대상에 닿은 것으로 여전히 간주되는 거리(미터)입니다(발바닥이 바닥에, 무릎이 바닥에, 가슴이 벽에). 높을수록 더 먼 접촉도 감지됩니다."
         },
         "balance": "몸에 맞춰 균형을 조정하는 값입니다.",
         "balanceFields": {
           "hipSpeed": "엉덩이가 몸통을 굽혀 체중을 발 위에 유지하는 최고 속도(°/s)입니다. 기본값은 172 °/s입니다(사람의 몸통은 스스로 균형을 잡을 때 115~230 °/s로 흔들립니다). 값이 높을수록 몸이 더 빨리 균형을 되찾습니다.",
           "legReach": "지지 다리가 발목을 뻗는 정도로, 다리 길이의 비율입니다. 1에 가까우면 다리가 거의 곧게 펴지고, 낮을수록 무릎이 더 굽은 채로 있습니다.",
           "hipSide": "엉덩이가 몸통을 옆으로 굽히는 정도로, 앞으로 굽힘의 비율입니다. 높을수록 회복을 위해 몸통이 옆으로 더 흔들립니다.",
-          "hipBack": "엉덩이가 몸통을 뒤로 굽히는 정도로, 앞으로 굽힘의 비율입니다. 높을수록 회복을 위해 몸통이 뒤로 더 젖혀집니다."
+          "hipBack": "엉덩이가 몸통을 뒤로 굽히는 정도로, 앞으로 굽힘의 비율입니다. 높을수록 회복을 위해 몸통이 뒤로 더 젖혀집니다.",
+          "aloft": "균형을 잃기 전에 발바닥이 하나도 바닥에 닿지 않은 최소 시간(초)입니다(점프, 발바닥 하나 또는 둘을 든 경우). 받아내야 할 낙하가 짧더라도 적용됩니다. 높을수록 몸이 넘어지지 않고 공중에 더 오래 머물 수 있습니다.",
+          "dropLost": "균형을 잃게 되는, 자세 아래로 내려간 골반의 하강량으로 다리 길이에 대한 비율입니다. 무릎이 꺾입니다. 높을수록 쓰러지기 전에 몸이 더 많이 굽힐 수 있습니다.",
+          "hang": "발이 풀려 몸 아래로 늘어지기까지 바닥에서 떨어져 있는 시간(초)입니다(점프이며, 한 걸음 동안 든 발바닥은 해당하지 않습니다). 풀린 다리가 늘어지는 데 걸리는 시간이기도 합니다. 높을수록 몸이 다리를 더 오래 편 채로 둡니다.",
+          "hipBend": "몸이 낼 수 있는 탄력을 모두 얻은 뒤, 몸통에 대한 고관절의 최대 굽힘(라디안)입니다. 높을수록 몸통이 균형을 잡기 위해 더 많이 숙일 수 있습니다.",
+          "leanWithin": "체중을 실을 수 있는 발 너머의 거리로, 발바닥의 둥근 정도에 대한 비율입니다. 그보다 멀면 몸은 절대 안정적으로 서 있지 못합니다. 높을수록 더 많이 기울어지는 것을 허용합니다.",
+          "letGo": "발이 풀려 몸 아래로 늘어지기까지 바닥에서 떨어져 있는 시간(초)입니다(점프이며, 한 걸음 동안 든 발바닥은 해당하지 않습니다). 풀린 다리가 늘어지는 데 걸리는 시간이기도 합니다. 높을수록 몸이 다리를 더 오래 편 채로 둡니다.",
+          "liftOff": "발바닥이 바닥에 놓인 채 올라가야 하는 높이(미터)로, 어느 발도 바닥에 닿지 않아야 점프처럼 발이 풀립니다. 높을수록 점프로 인정되려면 더 확실히 떠야 합니다.",
+          "steadySpeed": "바닥 위에서 몸이 정지한 것으로 간주되는 속도(미터/초) 미만입니다. 안정 시간 동안 유지되면 비틀거림이 끝납니다. 높을수록 몸이 더 일찍 안정되었다고 봅니다.",
+          "steadyTime": "비틀거림이 끝나기 위해 몸이 안정 속도 미만으로 머물러야 하는 시간(초)입니다. 높을수록 더 오래 가만히 있어야 합니다.",
+          "straighten": "캡처 지점이 발 사이로 돌아온 뒤 몸통이 바로 서는 속도로, 몸통이 기울어질 때의 속도에 대한 비율입니다. 높을수록 바로 서는 동작이 더 빨라집니다.",
+          "upright": "요청한 자세에 대한 몸통 기울기의 코사인으로 나타낸 몸통의 수직도입니다. 이보다 낮으면(0.5, 즉 60°) 균형을 잃고, 이보다 높으면 훈련된 착지는 발로 서고, 구르기는 일어나고, 업힌 몸은 선 채로 내려집니다. 높을수록 더 곧게 서야 합니다."
         },
         "teeter": "몸에 맞춰 휘청거림을 조정하는 값입니다.",
         "teeterFields": {
           "drop": "가장자리로 간주되려면 발 아래 바닥이 얼마나 없어야 하는지, 몸 자체의 다리 길이 단위입니다. 그보다 얕으면 내려가는 계단입니다.",
           "lean": "가장자리에서 멀어지며 몸이 체중을 뒤로 던지는 정도로, 다리 길이 단위입니다.",
-          "reach": "몸이 떨어지기 전에 체중이 발을 넘어 나갈 수 있는 정도로, 다리 길이 단위입니다. 높을수록 더 오래 버팁니다."
+          "reach": "몸이 떨어지기 전에 체중이 발을 넘어 나갈 수 있는 정도로, 다리 길이 단위입니다. 높을수록 더 오래 버팁니다.",
+          "aside": "가장자리 선을 찾을 때: 다리에 대한 비율로, 두 번째 선의 옆 간격입니다. 그렇지 않으면 걸음을 중심으로 회전한 선의 후퇴입니다. 높을수록 두 번째 선이 더 벌어집니다.",
+          "back": "불균형이 끝나기 전에 체중이 가장자리에서 물러나 있는 시간(초)입니다. 높을수록 더 오래 뒤에 머뭅니다.",
+          "circle": "가장자리에서 팔이 돌기 시작하고 멈추기까지 걸리는 시간(초)입니다. 높을수록 팔이 더 느리게 반응합니다.",
+          "least": "가장자리를 향해 여전히 유용한 최소 걸음으로, 다리에 대한 비율입니다. 높을수록 작은 걸음을 무시합니다.",
+          "turn": "가장자리 선을 찾을 때, 걸음을 중심으로 양쪽으로 가장자리 선이 회전하는 각도(라디안)입니다. 높을수록 더 넓게 찾습니다."
         },
         "overWall": "몸에 맞춰 벽 넘기를 조정하는 값입니다.",
         "overWallFields": {
@@ -7048,7 +8354,13 @@
           "bend": "몸통이 벽 윗부분을 넘으며 굽혀지는 정도입니다. 높을수록 몸이 벽 위로 더 늘어집니다.",
           "spin": "몸이 벽 윗부분을 중심으로 돌려지는 최대 속도입니다.",
           "push": "낙하를 따라 몸을 옮기는 힘으로, 체중의 비율입니다. 높을수록 몸이 반대편으로 더 멀리 던져집니다.",
-          "time": "몸이 벽을 넘으려고 시도하는 최대 시간입니다."
+          "time": "몸이 벽을 넘으려고 시도하는 최대 시간입니다.",
+          "behind": "꼭대기를 찾는 면 뒤쪽의 거리로, 도달 거리에 대한 비율입니다. 높을수록 벽 뒤쪽으로 더 멀리 찾습니다.",
+          "level": "면의 노멀이 벽으로 인정되기 위한 최대 기울기입니다. 수평에 대한 각도의 사인이며, 0.5는 30°입니다. 높을수록 더 기운 면도 벽으로 간주됩니다.",
+          "rise": "넘어갈 때 다가오는 꼭대기를 중심으로 한 회전에 걸리는 시간(초)입니다. 높을수록 넘어가는 동작이 더 느립니다.",
+          "speed": "벽을 넘기 위해 몸이 벽을 향해 가야 하는 최소 속도(미터/초)입니다. 높을수록 도움닫기가 더 필요합니다.",
+          "tone": "넘는 동안 몸통과 다리의 근육으로, 래그돌에 설정된 근육의 배수입니다. 높을수록 몸이 더 단단합니다.",
+          "tuck": "벽 위에서 무릎을 접는 각도(라디안)입니다. 높을수록 다리가 더 접힙니다."
         },
         "windmill": "몸에 맞춰 풍차 동작을 조정하는 값입니다.",
         "windmillFields": {
@@ -7057,7 +8369,23 @@
           "fast": "팔이 도는 최고 속도입니다. 기본값은 800 °/s(초당 2.2회전)로, 사람 범위의 상한입니다.",
           "reach": "어깨에서 손이 원을 그리는 거리로, 팔 길이 단위입니다. 빠르게 돌리면 팔이 최대 길이까지 펼쳐집니다.",
           "phase": "풍차 동작 중 한 팔이 다른 팔보다 뒤에서 따라가는 정도입니다. 0이면 두 팔이 함께 돕니다.",
-          "spread": "각 원이 몸의 옆면에서 바깥으로 벌어지는 정도입니다."
+          "spread": "각 원이 몸의 옆면에서 바깥으로 벌어지는 정도입니다.",
+          "accel": "회전 속도의 최대 변화량(rad/s 매 초)입니다. 가만히 있던 팔이 6분의 1초 만에 초당 한 바퀴에 이르고, 반대 방향으로 다시 돌기까지도 같은 시간이 걸립니다. 팔이 가속하며 얻는 힘은 균형을 잡는 지렛대로도 쓰입니다. 높을수록 팔이 더 빨리 가속됩니다.",
+          "apart": "상체가 바깥으로 비틀릴 때 고관절에서의 다리 간격이며, 돌아올 때는 좁아집니다(라디안). 벌어진 다리의 무게는 고관절을 덜 돌립니다. 높을수록 다리가 더 벌어집니다.",
+          "arm": "풍차 1에서 돌아가는 어깨의 근육으로, 래그돌에 설정된 근육의 배수입니다. 높을수록 어깨 회전이 더 단단합니다.",
+          "bend": "손의 회전 방향에 대한 회전하는 팔꿈치의 후퇴로, 옆쪽 벌어짐에 대한 비율입니다. 돌아가는 팔처럼 접힙니다. 높을수록 팔꿈치가 더 굽혀집니다.",
+          "elbow": "풍차 1에서 돌아가는 팔꿈치의 근육으로, 래그돌에 설정된 근육의 배수입니다. 높을수록 팔꿈치 회전이 더 단단합니다.",
+          "follow": "원의 축이 회전 방향을 따르는지 여부입니다. 1이면 낙하(또는 가장자리에서의 기울어짐)에서 몸통을 가로질러 도는 축이며, 정지 임계값보다 느리게 도는 동안 유지됩니다. 0이면 어깨의 축으로, 스텝마다 다시 읽습니다. 높을수록 축이 더 잘 따라갑니다.",
+          "lagRate": "두 번째 팔이 첫 번째 팔에 대한 위상 지연을 모두 유지하게 되는 회전 속도(라디안/초)입니다. 그보다 느리면 지연이 줄어 정지 상태에서는 첫 번째 팔과 나란해집니다. 높을수록 팔의 동기가 더 늦게 어긋납니다.",
+          "legs": "팔이 공중에서 돌 때 다리가 페달을 밟는 속도로, 팔 속도에 대한 비율입니다. 고관절 주위에서 “페달 밟기” 액션처럼 고관절 축 하나만 가로지릅니다. 사람은 약 0.5입니다. 0이면 낙하가 놓아둔 대로 늘어집니다. 높을수록 더 빨리 밟습니다.",
+          "right": "자유 낙하 중 몸통이 기울어진 라디안마다 몸통이 바로 서도록 유도되는 속도(rad/s)입니다. 팔다리는 반대 방향으로 돌고 전체 회전은 몸통 고유의 것으로 남습니다. 공중에서 바로 서는 사람이나 고양이와 같으며 약 4입니다. 0이면 몸통의 회전만 따릅니다. 높을수록 바로 서는 동작이 더 빠릅니다.",
+          "still": "팔이 돌던 방향(그리고 그것을 따르는 축)을 유지하는 회전 속도(라디안/초) 미만입니다. 높을수록 축이 더 오래 유지됩니다.",
+          "topple": "충격이 이 기울어짐 횟수 안에 오지 않으면 낙하가 팔이 돌 시간을 줍니다(서 있는 몸이 가슴으로 떨어지는 낙하, √(2h / g), h는 가슴 높이). 기울어짐 하나가 충격을 흡수합니다. 높을수록 팔이 돌려면 더 높은 곳에서 떨어져야 합니다.",
+          "trunkTwist": "팔이 도는 평면 밖에서 공중에서 바로 서기 위해, 먼저 고양이처럼 길이 방향으로 비틀립니다. 상체가 척추를 통해 고관절에 대해 이 각도만큼 돌고 손은 가슴으로 모았다가, 팔을 벌리며 되돌아옵니다(사람은 30에서 45°, 약 0.7). 라디안 단위이며, 0이면 절대 비틀리지 않습니다.",
+          "tuck": "수직에서 사분의 일 바퀴 이상 기울어졌을 때 공중에서의 고관절과 무릎 굽힘이며, 수직에 가까울수록 덜 굽힙니다(라디안). 웅크리면 나머지가 팔 풍차 덕분에 더 빨리 돌고, 착지를 위해 다시 펴집니다. 사람은 약 0.6입니다. 0이면 굽히지 않습니다. 높을수록 더 웅크립니다.",
+          "tuckTilt": "몸통이 향한 방향에 대한 기울기(라디안)로, 이를 넘으면 완전히 웅크립니다. 높을수록 완전히 웅크리려면 더 기울어야 합니다.",
+          "twistTime": "비틀림의 각 절반의 시간(초)입니다. 바깥으로, 그다음 되돌아옵니다. 높을수록 비틀림이 더 느립니다.",
+          "within": "공중의 몸을 몸통 둘레로 바로 세우는 회전과 고관절 축 사이의 최대 차이로, 탄젠트로 나타냅니다. 비틀 필요가 없도록 하기 위한 값이며 0.364는 20°입니다. 높을수록 비트는 일이 더 드뭅니다."
         },
         "look": "몸에 맞춰 바라보기를 조정하는 값입니다.",
         "lookFields": {
@@ -7072,14 +8400,32 @@
           "reach": "조준할 때 몸에서 손이 떨어져 있는 거리로, 팔 길이 단위입니다. 1에 가까우면 팔이 거의 곧게 펴집니다.",
           "speed": "팔이 조준 대상을 향해 휩쓰는 최고 속도입니다.",
           "shouldered": "다른 손이 조준 대상을 받쳐 줄 때 몸에서 손이 떨어져 있는 거리로, 팔 길이 단위입니다.",
-          "rise": "팔이 휩쓸기 속도에 도달하고, 그 속도에서 감속하는 데 걸리는 시간입니다. 조준하는 팔은 부드럽게 가속했다가 감속합니다."
+          "rise": "팔이 휩쓸기 속도에 도달하고, 그 속도에서 감속하는 데 걸리는 시간입니다. 조준하는 팔은 부드럽게 가속했다가 감속합니다.",
+          "arm": "조준하는 어깨 근육의 강성으로, 래그돌에 설정된 강성의 배수입니다. 닿는(잡는) 어깨에도 적용됩니다. 높을수록 팔이 조준을 더 단단히 유지합니다.",
+          "cone": "어깨가 팔을 자연스러운 방향 주위로 얼마나 가리킬 수 있는지(라디안)입니다. 가슴 앞, 위나 아래, 또는 옆의 뒤쪽이며 등 쪽으로는 절대 아닙니다. 높을수록 팔이 더 넓게 조준합니다.",
+          "elbow": "조준하는 팔꿈치 근육의 강성으로, 래그돌에 설정된 강성의 배수입니다. 닿는(잡는) 팔꿈치에도 적용됩니다. 높을수록 팔꿈치가 자세를 더 단단히 유지합니다.",
+          "elbowBent": "애니메이션된 팔꿈치가 어깨-손목 선에서 벗어난 정도로, 팔 길이에 대한 비율입니다. 이를 넘으면 조준이 팔꿈치를 그쪽으로 굽힙니다. 그 아래에서는 애니메이션이 팔을 곧게 유지하고 팔꿈치는 관절이 허용하는 만큼 굽혀집니다.",
+          "farthest": "반사 동작이나 액션으로 놓인 모든 팔(앞으로 내민 손, 방어, 짚기)에서 어깨에서 손목까지의 최대 거리로, 팔 길이에 대한 비율입니다. 1보다 조금 작으면 팔이 완전히 펴지지 않고 팔꿈치가 굽는 쪽을 유지합니다.",
+          "hingeFrom": "반사 동작이나 액션으로 놓인 모든 팔에 대해, 이 굽힘 각도(라디안) 미만에서는 팔이 주어진 회전에 따라 굽고, 그 이상에서는 팔꿈치가 경첩에서 굽도록 위팔이 돕니다. “완전” 값보다 작아야 합니다.",
+          "hingeFull": "시작 임계값에서 시작되는 전환 이후, 팔꿈치가 경첩에서 완전히 굽는 굽힘 각도(라디안)입니다. 그 임계값보다 커야 합니다.",
+          "nearest": "가까운 지점을 향해 뻗은 손의 최소 길이로, 팔 길이에 대한 비율입니다. 높을수록 목표가 아주 가까워도 손이 몸에서 멀리 떨어져 있습니다.",
+          "straight": "팔이 닿을 수 있는 한 멀리 뻗었을 때(조준, 잡기 당김, 물체 위에 손, 밀기 또는 수영)의 최대 뻗기로, 팔 길이에 대한 비율입니다. 1에 가까우면 팔이 거의 쭉 펴집니다.",
+          "supportArm": "무기를 받치는 손의 어깨 근육 강성으로, 래그돌에 설정된 강성의 배수입니다. 높을수록 받침이 더 단단합니다.",
+          "supportElbow": "무기를 받치는 손의 팔꿈치 근육 강성으로, 래그돌에 설정된 강성의 배수입니다. 높을수록 받침이 더 단단합니다.",
+          "wrist": "조준하는 손목 근육의 강성으로, 래그돌에 설정된 강성의 배수입니다. 손에 든 것을 조준 지점으로 향하게 하는 것이 이 근육입니다. 높을수록 물체가 조준을 더 빨리 따라갑니다."
         },
         "grab": "몸에 맞춰 잡기를 조정하는 값입니다.",
         "grabFields": {
           "reach": "손이 지점을 찾아 뻗는 거리로, 팔 길이 단위입니다.",
           "near": "잡으려면 손끝이 지점에 얼마나 가까이 와야 하는지, 팔 길이 단위입니다.",
           "apart": "같은 지점을 잡는 두 손 사이의 간격입니다. 각 손은 절반씩 맡으며, 팔 길이 단위입니다.",
-          "hang": "당김이 최대일 때 잡는 팔의 근력으로, 래그돌 근력의 배수입니다. 몸을 들어 올리는 힘입니다. 높을수록 스스로 더 많이 올라갑니다."
+          "hang": "당김이 최대일 때 잡는 팔의 근력으로, 래그돌 근력의 배수입니다. 몸을 들어 올리는 힘입니다. 높을수록 스스로 더 많이 올라갑니다.",
+          "elbowOut": "뻗거나 쥐는 팔의 팔꿈치가 옆으로 벌어지는 정도로, 수직에 대한 비율입니다. 든 것을 쥐거나 다루는 팔과, 무기를 받치는 손이 해당합니다. 높을수록 팔꿈치가 더 바깥으로 나옵니다.",
+          "hover": "팔이 쓸고 지나가는 동안 뻗은 손이 끝을 유지하는 표면 위 거리로, 끝 너비 단위입니다. 잡는 대상을 밀어내지 않고 위에서 도달합니다. 높을수록 접근이 더 높습니다.",
+          "landTime": "선 몸이 끝을 내려놓는 데 걸리는 최소 시간(초)입니다. 팔이 제자리를 넘어 가져간 스윙의 탄력이 이때 소진됩니다. 높을수록 내려놓기가 더 느립니다.",
+          "letDown": "끝을 표면에 내려놓는 속도로, 스윕의 접근 속도에 대한 배수입니다. 물체 위에 손을 얹듯이 내려놓으며 느려집니다. 높을수록 내려놓기가 더 빠릅니다.",
+          "parted": "잡기의 두 끝 사이 최대 간격(일시정지나 휴면 중에 움직였거나 한쪽이 갑자기 다른 곳으로 옮겨진 경우)으로, 접촉 거리 단위입니다. 이를 넘으면 관절이 둘을 함께 당기는 대신 잡기가 풀리고 손이 다시 떠납니다. 높을수록 잡기가 더 큰 간격을 허용합니다.",
+          "pullShare": "당김이 완전할 때 어깨가 어깨에서 잡은 곳까지의 경로 중 이동하는 비율입니다. 높을수록 몸이 잡은 곳에 더 가까이 다가갑니다."
         },
         "shot": "몸에 맞춰 피격 반응을 조정하는 값입니다.",
         "shotFields": {
@@ -7097,35 +8443,92 @@
           "kneelStoop": "무릎을 꿇은 상태에서 몸통이 앞으로 숙여지는 정도입니다.",
           "holdWound": "몸의 반응이 시작된 뒤 팔이 피격에 반응하는 시간입니다(상처에 댄 손, 양팔을 뻗음, 풍차). 팔은 0.2초 안에 그 자세에 들어가고 마지막 0.3초 동안 빠져나옵니다.",
           "lookWound": "머리가 총알이 날아온 쪽으로 돌아가기 전까지 상처에 머무는 시간입니다.",
-          "turnBack": "선 자세에서 회전이 가해졌을 때, 자세가 애니메이션의 방향으로 되돌아가는 최고 속도입니다. 제자리에서 도는 사람처럼 보입니다."
+          "turnBack": "선 자세에서 회전이 가해졌을 때, 자세가 애니메이션의 방향으로 되돌아가는 최고 속도입니다. 제자리에서 도는 사람처럼 보입니다.",
+          "armsIn": "팔의 반응이 자리 잡는 데 걸리는 시간(초)입니다. 높을수록 팔이 더 느리게 반응합니다.",
+          "armsOut": "팔의 반응이 사라지는 데 걸리는 시간(초)입니다. 높을수록 팔이 더 느리게 내려옵니다.",
+          "armsYield": "낙하 충격 전에 팔의 반응이 충격 흡수에 자리를 내주는 시간(초)입니다. 높을수록 팔이 충격 흡수를 더 일찍 준비합니다.",
+          "backDepth": "앞에서 손이 닿지 않는 등의 상처가 몸통 중심 뒤쪽으로 얼마나 깊은지로, 몸통 반지름에 대한 비율입니다. 높을수록 등의 상처가 더 깊습니다.",
+          "foldSeen": "무릎 꿇은 상태에서 복부 타격의 접힘 중 몸통 선이 도는 비율입니다. 높을수록 몸통이 앞으로 더 접힙니다.",
+          "frontShot": "복부 사격이 몸을 반으로 접을 만큼 정면에서 오는 정도로, 사수 쪽 방향과 몸의 앞쪽 사이의 코사인입니다. 높을수록 더 정면으로 맞아야 합니다.",
+          "gutsFade": "접힘 시간 중 끝에서 풀리는 비율입니다. 반으로 접히는 동작도 자리 잡는 데 시간이 걸립니다. 높을수록 몸이 더 천천히 펴집니다.",
+          "gutsOnset": "반으로 접히는 동작이 자리 잡는 데 걸리는 시간(초)입니다. 높을수록 몸이 더 천천히 접힙니다.",
+          "gutsSink": "완전히 접혔을 때 골반이 내려가는 양으로, 허벅지와 정강이에 대한 비율입니다. 높을수록 골반이 더 낮아집니다.",
+          "kneelAhead": "무릎이 앞으로 나갈 때 허벅지가 수직보다 앞서는 정도(라디안)입니다. 높을수록 허벅지가 더 기웁니다.",
+          "kneelKnee": "무릎이 닿은 것으로 보는 지면까지의 거리로, 정강이 반지름 단위입니다. 높을수록 무릎이 더 일찍 닿은 것으로 간주됩니다.",
+          "kneelLanded": "이 속도(미터/초) 미만의 수직 속도에서 골반이 무릎 꿇은 채 놓인 것으로 봅니다. 높을수록 더 일찍 놓였다고 봅니다.",
+          "kneelLate": "접힘 이후 자리 잡는 데 남겨 두는 시간(초)이며, 무릎 꿇은 시간 이후 쓰러지기까지의 시간이기도 합니다. 높을수록 쓰러지기 전에 무릎 꿇은 채 더 오래 버팁니다.",
+          "kneelPush": "고관절을 무릎 위로 되돌리는 지면의 밀기로, 가장 큰 값이며 체중에 대한 비율입니다. 발이 미끄러지기 전에 밀 수 있는 양입니다. 높을수록 무릎 위에서 더 곧게 일어납니다.",
+          "kneelPushHz": "고관절을 무릎 위로 되돌리는 지면 밀기 스프링의 주파수(헤르츠)입니다. 높을수록 밀기가 더 빠릅니다.",
+          "kneelSag": "무릎 꿇은 시간이 끝날 때 앞으로 처지는 최소량(라디안)입니다. 높을수록 더 처집니다.",
+          "kneelTilt": "무릎 꿇은 채 몸통이 쓰러지게 되는 기울기로, 수직에 대한 코사인입니다. 0.5는 60°입니다. 높을수록 더 일찍 쓰러집니다.",
+          "kneelTone": "무릎 꿇은 상태에서 다리와 몸통의 근육으로, 래그돌에 설정된 근육의 배수에 월드 스텝(60 Hz에서 4스텝)을 곱한 값이며 초 단위로 나타냅니다. 높을수록 무릎 꿇은 채 더 오래 버팁니다.",
+          "outArm": "낙하를 위해 뻗은 팔의 어깨 근육으로, 래그돌에 설정된 근육의 배수입니다. 높을수록 팔이 더 단단합니다.",
+          "outElbow": "낙하를 위해 뻗은 팔의 팔꿈치 근육으로, 래그돌에 설정된 근육의 배수입니다. 높을수록 팔꿈치가 더 단단합니다.",
+          "outSpeed": "몸이 아직 쓰러지고 있지 않은 것으로 보는 가로 속도(미터/초) 미만입니다. 그때 팔은 총알이 미는 방향으로 나갑니다. 높을수록 몸이 더 늦게 쓰러지는 것으로 간주됩니다.",
+          "snapFade": "맞은 관절 위의 각 관절이 아래 관절의 몇 배만큼 반대 방향으로 움찔하는 정도입니다. 높을수록 움찔이 더 멀리 퍼집니다.",
+          "snapTone": "움찔의 정점에서 관절에 더해지는 근육으로, 래그돌에 설정된 근육의 배수입니다. 높을수록 움찔이 더 뚜렷합니다.",
+          "spinFooted": "발이 닿아 있는 서 있는 몸에 지면이 빌려주는 총알 회전의 비율이며, 발 밖에서는 없습니다. 높을수록 지면에 닿아 있는 동안 충격에 더 많이 돕니다.",
+          "woundTone": "상처에 손을 댄 팔의 근육으로, 래그돌에 설정된 근육의 배수에 월드 스텝(60 Hz에서 4스텝)을 곱한 값이며 초 단위로 나타냅니다. 낙하나 무릎 꿇은 중에 아무것도 체중을 받치지 않을 때 팔을 그곳에 붙들어 두는 힘입니다. 높을수록 상처에서 손을 더 오래 뗍니다."
         },
         "getUp": "몸에 맞춰 일어나기를 조정하는 값입니다.",
         "getUpFields": {
           "wait": "일어나기 전 바닥에서 쉬는 시간입니다. 일어나기 설정에 따라 줄어듭니다(0~1, 1이면 대기 없음).",
-          "blend": "그려진 자세가 몸이 일어나는 애니메이션으로 섞여 들어가는 데 걸리는 시간입니다."
+          "blend": "그려진 자세가 몸이 일어나는 애니메이션으로 섞여 들어가는 데 걸리는 시간입니다.",
+          "retry": "근육으로 일어나려는 시도마다 기다리는 시간이 늘어나는 배수이며 연이어 적용됩니다. 너무 약한 몸은 시도 횟수가 점점 줄어들고, 1이면 같은 시간 뒤에 다시 시도합니다. 높을수록 더 빨리 포기합니다."
         },
         "writhe": "몸에 맞춰 바닥 버둥거리기를 조정하는 값입니다.",
         "writheFields": {
           "time": "최대 설정에서 이 약한 움직임이 사그라들며 지속되는 시간이며, 그 후 몸이 풀어집니다.",
           "angle": "버둥거리기가 시작될 때 몸이 누워 있는 자세를 중심으로 각 관절이 흔들리는 정도입니다.",
           "period": "가장 느린 관절이 흔들리는 데 걸리는 시간입니다. 다른 관절은 최대 두 배 빠르게 흔들립니다.",
-          "tone": "버둥거릴 때 최대 근력으로, 래그돌 근력의 비율입니다. 움직임과 함께 약해집니다."
+          "tone": "버둥거릴 때 최대 근력으로, 래그돌 근력의 비율입니다. 움직임과 함께 약해집니다.",
+          "phase": "네 관절 한 묶음에서 각 관절의 흔들림이 앞선 관절보다 앞서는 위상차(라디안)입니다. 동작이 박자에 맞춰 반복되지 않습니다. 높을수록 위상이 더 퍼집니다.",
+          "relax": "몸부림이 꺼진 뒤 풀린 근육으로, 래그돌에 설정된 근육의 비율입니다. 높을수록 쉬는 동안 몸이 더 자세를 유지합니다.",
+          "restSpeed": "몸이 휴식 상태가 되려면 각 부위가 유지해야 하는 이 속도(미터/초) 미만입니다(휴식 회전과 함께, 휴식 시간 동안). 더 빠르거나 더 오래 다시 움직이면 다시 눕습니다. 접촉의 떨림은 휴식 상태를 깨지 않습니다. 높을수록 더 일찍 휴식 상태로 봅니다.",
+          "restSpin": "몸이 휴식 상태가 되려면 각 부위가 유지해야 하는 회전 속도(라디안/초) 미만입니다(휴식 속도와 함께, 휴식 시간 동안). 높을수록 더 일찍 휴식 상태로 봅니다.",
+          "restTime": "몸이 휴식 상태가 되려면 각 부위가 휴식 속도 미만으로 머물러야 하는 시간(초)입니다. 높을수록 더 오래 가만히 있어야 합니다.",
+          "spread": "네 관절 한 묶음에서 각 관절이 앞선 관절보다 더 빠르게 흔들리는 주파수의 비율로, 가장 느린 것에 대한 비율입니다. 동작이 박자에 맞춰 반복되지 않습니다. 높을수록 리듬이 더 갈라집니다.",
+          "stir": "몸이 다시 움직이기 시작하려면 부위가 휴식 임계값보다 더 빠르게 또는 더 오래 움직여야 하는 배수입니다. 접촉의 떨림은 휴식 상태를 깨지 않습니다. 높을수록 깨우려면 더 세게 흔들어야 합니다."
         },
         "stagger": "몸에 맞춰 충격 반응을 조정하는 값입니다.",
         "staggerFields": {
           "time": "맞은 부분이 다시 자세를 잡기까지 걸리는 시간이며, 풀림이 사라지는 시간입니다.",
           "speed": "충격이 맞은 부분에 주는 속도로, 그 부분과 그에 매달린 부분들이 완전히 풀리는 기준입니다. 초당 다리 길이 단위입니다. 낮을수록 몸이 쉽게 풀립니다.",
-          "struck": "움직이는 몸이 맞은 부분에 줘야 충격으로 치는 속도의 비율입니다. 그보다 낮으면 스치는 정도입니다. 예를 들어 상자에 올려진 발입니다. 낮을수록 가벼운 스침도 충격으로 칩니다."
+          "struck": "움직이는 몸이 맞은 부분에 줘야 충격으로 치는 속도의 비율입니다. 그보다 낮으면 스치는 정도입니다. 예를 들어 상자에 올려진 발입니다. 낮을수록 가벼운 스침도 충격으로 칩니다.",
+          "muscle": "완전히 꺾일 때 맞은 부위와 그에 매달린 부위에서 빼앗는 근육의 비율(그 부위의 전체 지탱력)이며, 시간이 지나면 사라집니다. 높을수록 타격이 그 부위들을 더 늘어지게 합니다."
         },
         "fall": "몸에 맞춰 낙하를 조정하는 값입니다.",
         "fallFields": {
           "landStill": "발이 닿지 않은 곳(벽, 난간, 자동차 보닛 위)에서, 질량 중심이 가속하지 않고 움직이는 느린 속도입니다. 높이와 상관없이 낙하가 끝나려면 0.25초 동안 이 속도를 유지해야 합니다. 초당 다리 길이 단위입니다.",
-          "land": "몸이 발로 착지할 수 있는 가장 높은 낙하 높이를 다리 길이 단위로 나타냅니다. 기본값은 0.5(성인 기준 약 0.45 m)입니다. 지면에서 떨어진 상태에서는, 어느 발도 이 높이에서 떨어지는 시간보다 오래 땅에 닿지 않으면 균형을 잃습니다. 계단 내려가기, 연석이나 낮은 담에서 뛰어내린 경우는 다리가 굽혀지며 착지합니다. 이런 낙하가 받아낼 수 있는 것보다 빠르게 던져지면, 도약이 끝나는 순간 균형을 잃습니다. 0일 때와 같습니다."
+          "land": "몸이 발로 착지할 수 있는 가장 높은 낙하 높이를 다리 길이 단위로 나타냅니다. 기본값은 0.5(성인 기준 약 0.45 m)입니다. 지면에서 떨어진 상태에서는, 어느 발도 이 높이에서 떨어지는 시간보다 오래 땅에 닿지 않으면 균형을 잃습니다. 계단 내려가기, 연석이나 낮은 담에서 뛰어내린 경우는 다리가 굽혀지며 착지합니다. 이런 낙하가 받아낼 수 있는 것보다 빠르게 던져지면, 도약이 끝나는 순간 균형을 잃습니다. 0일 때와 같습니다.",
+          "braceArm": "충격 흡수 레벨 1에서 받아내는 팔의 어깨 근육으로, 래그돌에 설정된 근육의 배수입니다. 손이 바닥에 닿은 뒤의 어깨에도 쓰입니다. 높을수록 팔이 충격을 더 잘 버팁니다.",
+          "braceElbow": "충격이 올 때, 충격 흡수 레벨 1에서 충격을 받는 팔의 팔꿈치 근육으로, 래그돌에 설정된 근육의 배수입니다. 높을수록 팔꿈치가 더 잘 버팁니다.",
+          "braceLost": "손이 바닥에 닿지 않고 굴러 충격 흡수를 잃은 채 있는 시간(초)이며, 그 뒤에 다시 충격을 흡수합니다. 높을수록 다시 자세를 잡는 데 더 오래 걸립니다.",
+          "braceSoon": "충격 흡수를 위해 팔꿈치가 꺾이기 시작하는, 충격 전의 시간(초)입니다. 높을수록 팔꿈치가 더 일찍 굽습니다.",
+          "chin": "머리가 보호될 때 턱을 숙이는 정도(라디안)입니다. 높을수록 턱이 더 들어갑니다.",
+          "elbowSoft": "충격 전 팔꿈치 근육으로, 래그돌에 설정된 근육의 배수입니다. 팔은 충격 때까지 유연하게 유지됩니다. 높을수록 팔꿈치가 더 일찍 뻣뻣해집니다.",
+          "fallen": "모델 위치 아래로 루트가 내려간 양으로, 선 키에 대한 비율이며 이를 넘으면 쓰러진 것으로 봅니다(발로 선 경우, 무릎 꿇은 경우, 천 위인 경우는 아님). 일어남 임계값 미만으로 돌아오면 더는 쓰러진 것이 아닙니다. 높을수록 쓰러진 것으로 치려면 더 낮게 내려가야 합니다.",
+          "guardAhead": "머리가 보호될 때 손이 놓이는, 다가오는 쪽을 향한 머리 앞 거리(미터)입니다. 높을수록 손이 더 앞으로 나옵니다.",
+          "guardRise": "선 몸의 방어가 올라가고 내려가는 데 걸리는 시간(초)입니다. 높을수록 방어가 더 느립니다.",
+          "guardSide": "머리가 보호될 때 손이 머리 옆으로 벌어지는 정도로, 손이 나아간 거리에 대한 비율입니다. 높을수록 손이 더 벌어집니다.",
+          "headFirst": "머리가 먼저 보호되기 위해 머리 충격이 가슴 충격보다 늦을 수 있는 최대 시간(초)입니다. 높을수록 머리를 더 일찍 보호합니다.",
+          "headGuard": "타격을 받은 뒤 반응에 따라 팔이 머리를 보호하는 시간(초)입니다. 높을수록 방어가 더 오래 지속됩니다.",
+          "landSpeed": "쓰러지거나 최대 낙하 시간에 이른 뒤 착지 시간 동안, 이 속도(미터/초) 미만이면 몸이 착지한 것으로 봅니다. 높을수록 더 일찍 착지한 것으로 봅니다.",
+          "landTime": "착지한 것으로 인정되기 위해 몸이 착지 속도 미만으로 머물러야 하는 시간(초)입니다. 높을수록 더 오래 가만히 있어야 합니다.",
+          "longest": "속도가 착지 임계값 미만으로 유지되면 어쨌든 착지한 것으로 보는 낙하 시간(초)입니다. 높을수록 결론을 내리기 전에 더 오래 기다립니다.",
+          "protectTime": "자신의 충격 전 이 시간(초) 이내이면 머리가 보호됩니다. 높을수록 머리가 더 일찍 보호됩니다.",
+          "reactions": "낙하 중 모든 반사 반응의 세기입니다. 충격을 받는 팔, 보호되는 머리, 공중에서 도는 팔과 페달 밟는 다리, 바닥에서의 경련이 각각 이 계수로 곱해지며, 낙하의 근육도 마찬가지입니다. 0은 근육이 풀린 죽은 낙하이고, 1은 각 반사가 제 세기입니다.",
+          "risen": "모델 위치 아래로 루트가 내려간 양으로, 선 키에 대한 비율이며 이 미만이면 더는 쓰러진 것이 아닙니다. 이 임계값으로 돌아오면 낙하가 끝납니다. 높을수록 더 일찍 일어난 것으로 봅니다.",
+          "tone": "모든 반응이 작동하며 떨어지는 몸의 근육으로, 래그돌에 설정된 근육의 비율입니다. 자세가 느슨하게 유지되고 무릎이 꺾입니다. 높을수록 몸이 낙하하면서 자세를 더 유지합니다.",
+          "touch": "손이나 다리 끝이 바닥에 닿을 만큼 가까운 거리(미터)입니다. 높을수록 더 먼 접촉도 감지됩니다."
         },
         "muscle": "몸에 맞게 근육을 조정하는 값입니다.",
         "muscleFields": {
           "frequency": "근육의 강성(헤르츠 단위)입니다. 기본값은 4 Hz입니다. 값이 높을수록 몸이 애니메이션 포즈로 더 빠르고 단단하게 돌아갑니다.",
-          "damping": "근육의 감쇠입니다. 기본값은 1입니다. 값이 높을수록 몸이 포즈로 부드럽게 돌아갑니다. 너무 낮으면 진동합니다."
+          "damping": "근육의 감쇠입니다. 기본값은 1입니다. 값이 높을수록 몸이 포즈로 부드럽게 돌아갑니다. 너무 낮으면 진동합니다.",
+          "friction": "모터 없는 관절이 돌 때의 마찰로, 같은 하중에 대한 비율입니다. 단순한 인형의 팔다리는 끝없이 흔들리지 않고 멈춥니다. 높을수록 팔다리가 더 빨리 멈춥니다.",
+          "hold": "유지력 1이 부위를 임계 감쇠로 목표 쪽으로 되돌리는 주파수(헤르츠)이며, 무게를 지탱한 상태입니다. 3에서는 붙들린 부위가 처지지 않고, 5 m/s의 타격이 그것을 약 10 cm 움직입니다. 높을수록 부위가 더 단단히 버팁니다.",
+          "loads": "힘 1인 근육의 최대 토크로, 쭉 편 관절 둘레에서 팔다리의 무게가 만드는 토크에 대한 배수입니다. 3이면 자기 무게의 세 배를 버티며 팔다리를 편 채 유지합니다. 높을수록 근육이 더 강합니다."
         },
         "step": "몸에 맞게 받아내기 스텝을 조정하는 값입니다.",
         "stepFields": {
@@ -7134,7 +8537,16 @@
           "shortest": "낙하 시간이 얼마든, 한 스텝의 가장 짧은 시간(초)입니다. 기본값은 0.2초입니다.",
           "longest": "낙하 시간이 얼마든, 한 스텝의 가장 긴 시간(초)입니다. 기본값은 0.45초입니다.",
           "lift": "스텝을 밟을 때 발이 올라가는 높이를 다리 길이에 대한 비율로 나타냅니다. 기본값은 0.08입니다.",
-          "most": "쓰러지기 전에 몸이 연달아 밟는 받아내기 스텝의 수입니다. 기본값은 4입니다. 0이면 아무것도 받아내지 않습니다."
+          "most": "쓰러지기 전에 몸이 연달아 밟는 받아내기 스텝의 수입니다. 기본값은 4입니다. 0이면 아무것도 받아내지 않습니다.",
+          "aside": "어느 다리가 걸음을 내딛는지입니다. 캡처 지점이 중앙에서부터 자세 너비의 이 비율을 넘으면 그쪽 다리가 내딛고, 그렇지 않으면 더 먼 다리이며, 거의 같은 거리면 마지막에 걸음을 내딛지 않은 다리입니다. 높을수록 다리를 더 늦게 바꿉니다.",
+          "climb": "내딛는 동안 발이 더 높은 도착 지점으로 올라가거나 더 낮은 지점으로 내려가는 구간의 비율입니다. 높을수록 걸음 초반에 더 일찍 오르내립니다.",
+          "even": "두 다리가 캡처 지점에서 같은 거리에 있는 것으로 보는 거리 차이 미만 값으로, 자세 너비에 대한 비율입니다. 이때는 마지막에 걸음을 내딛지 않은 다리가 나아갑니다. 높을수록 번갈아 내딛습니다.",
+          "groundSpan": "발바닥 끝 아래 지면을 확인하는 너비(미터)입니다(반지름으로 이루어진 정사각형의 반변). 절반은 확인된 곳 위에서 그 끝이 옆으로나 앞뒤로 허용하는 이동으로 쓰입니다. 높을수록 조사하는 영역이 넓습니다.",
+          "hold": "흔들리는 다리의 근육으로, 래그돌에 설정된 근육의 배수입니다. 걸음 동안 발을 받쳐 줍니다. 높을수록 다리가 동작을 더 단단히 유지합니다.",
+          "onto": "계단 위에 놓여야 하는 발바닥(발목에서 끝까지)의 비율입니다. 0이면 아무것도 필요 없어(발이 발목 아래 지면에 놓임, 턱이나 막대) 1이면 발가락까지입니다. 발바닥보다 좁은 턱에서는 걸음이 평평하게 이어져 거기서 멈춥니다. 높을수록 더 넓은 면이 필요합니다.",
+          "retarget": "목표가 캡처 지점을 따라가는 걸음의 비율입니다. 높을수록 목표가 더 오래 조정됩니다.",
+          "sameLevel": "두 바닥을 같은 높이로 보는 최대 높이 차이(미터)입니다. 발바닥 끝이 발목 아래 바닥에 있고, 그 아래의 계단 하나는 오르는 걸음으로 칩니다. 높을수록 더 많은 바닥이 평평한 것으로 간주됩니다.",
+          "slack": "몸통과 팔의 탄력이 되돌려 주는 양을 캡처 지점이 넘어서는 거리(미터)이며, 그 뒤에 걸음을 내딛습니다. 높을수록 걸음을 내딛기 전에 더 기다립니다."
         },
         "lean": "몸에 맞게 기울이기를 조정하는 값입니다.",
         "leanFields": {
@@ -7155,41 +8567,52 @@
           "neck": "몸을 말 때 목이 머리를 얼마나 숙이는지(°)입니다. 기본값은 29°입니다.",
           "hips": "몸을 말 때 엉덩이가 얼마나 접히는지(°)입니다. 기본값은 109°입니다. 값이 높을수록 허벅지가 배 쪽으로 가까워집니다.",
           "knees": "몸을 말 때 무릎이 얼마나 접히는지(°)입니다. 기본값은 126°입니다.",
-          "tone": "몸을 웅크린 자세를 유지하는 근육의 근력으로, 래그돌 근력의 배수입니다. 기본값 1.5. 높을수록 몸은 가해지는 힘에 더 많이 버팁니다."
+          "tone": "몸을 웅크린 자세를 유지하는 근육의 근력으로, 래그돌 근력의 배수입니다. 기본값 1.5. 높을수록 몸은 가해지는 힘에 더 많이 버팁니다.",
+          "apart": "몸이 웅크리거나 업혔을 때 각 손이 자기 가슴 쪽에서 흉곽 중심으로부터 떨어진 정도로, 흉곽 반지름 단위입니다. 높을수록 손이 더 벌어집니다.",
+          "off": "몸이 웅크릴 때 손이 가슴 표면 앞에 유지되는 거리(미터)입니다. 높을수록 손이 몸통에서 더 멉니다."
         },
         "pedal": "몸에 맞게 페달 밟기를 조정하는 값입니다.",
         "pedalFields": {
           "rate": "페달 밟기 속도(°/s)입니다. 기본값은 약 460 °/s로, 초당 1.25회전입니다.",
           "hip": "페달을 한 번 밟을 때마다 엉덩이가 얼마나 접히는지(°)입니다. 기본값은 52°입니다.",
           "knee": "페달을 한 번 밟을 때마다 무릎이 얼마나 접히는지(°)입니다. 기본값은 74°입니다.",
-          "tone": "다리가 페달을 밟는 동안의 다리 근육 근력으로, 래그돌 근력의 배수입니다. 기본값 1.5."
+          "tone": "다리가 페달을 밟는 동안의 다리 근육 근력으로, 래그돌 근력의 배수입니다. 기본값 1.5.",
+          "lead": "페달 밟기 회전에서 무릎이 고관절보다 앞서는 양(라디안)입니다. 고관절이 올라간 뒤 무릎이 가장 많이 굽으며, 약 6분의 1 바퀴입니다. 높을수록 더 앞섭니다."
         },
         "circle": "몸에 맞게 팔 돌리기를 조정하는 값입니다.",
         "circleFields": {
           "rate": "팔이 도는 속도(°/s)입니다. 기본값은 약 520 °/s로, 초당 1.5회전입니다.",
           "reach": "손이 어깨에서 얼마나 떨어진 곳에서 원을 그리는지를 팔 길이 단위로 나타냅니다. 기본값은 0.85입니다. 값이 높을수록 원이 커집니다.",
           "spread": "각 원이 몸의 옆으로 얼마나 벌어지는지(°)입니다. 기본값은 20°입니다. 값이 높을수록 팔이 더 크게 벌어집니다.",
-          "phase": "원을 그리는 동안 한 팔이 다른 팔보다 얼마나 뒤처지는지(°)입니다. 기본값은 180°로, 한 팔이 올라가면 다른 팔은 내려갑니다. 0이면 두 팔이 함께 돕니다."
+          "phase": "원을 그리는 동안 한 팔이 다른 팔보다 얼마나 뒤처지는지(°)입니다. 기본값은 180°로, 한 팔이 올라가면 다른 팔은 내려갑니다. 0이면 두 팔이 함께 돕니다.",
+          "arm": "돌아가는 어깨(와 팔꿈치)의 근육으로, 래그돌에 설정된 근육의 배수입니다. 풍차처럼 팔을 돌리는 힘입니다. 높을수록 회전이 더 단단합니다.",
+          "elbow": "돌아가는 팔꿈치의 근육으로, 래그돌에 설정된 근육의 배수입니다. 풍차처럼 팔을 돌리는 힘입니다. 높을수록 회전이 더 단단합니다."
         },
         "shiver": "몸에 맞게 떨림을 조정하는 값입니다.",
         "shiverFields": {
           "angle": "각 관절이 얼마나 떨리는지(°)입니다. 기본값은 약 5°입니다. 값이 높을수록 떨림이 잘 보입니다.",
           "rate": "떨림 속도(°/s)입니다. 기본값은 약 3,440 °/s로, 초당 거의 10회전입니다.",
-          "tone": "떨림 동안의 근력으로, 래그돌 근력의 배수입니다. 기본값 3."
+          "tone": "떨림 동안의 근력으로, 래그돌 근력의 배수입니다. 기본값 3.",
+          "phase": "각 관절의 떨림이 앞 관절의 떨림을 뒤따르는 위상차(라디안)입니다. 두 관절이 함께 떠는 일은 없습니다. 높을수록 떨림의 위상이 더 어긋납니다.",
+          "spread": "첫 번째 관절보다 각 관절이 더 빨리 떠는 주파수의 비율로, 순번(순번 나머지 3)의 한 단계마다 적용됩니다. 두 관절이 함께 떠는 일은 없습니다. 높을수록 리듬이 더 갈라집니다."
         },
         "spasm": "몸에 맞게 경련을 조정하는 값입니다.",
         "spasmFields": {
           "angle": "각 관절이 얼마나 수축하는지(°)입니다. 기본값은 20°입니다. 값이 높을수록 경련이 격렬해집니다.",
           "rate": "움찔거림의 속도(°/s)입니다. 기본값은 약 5,160 °/s로, 초당 거의 15회전입니다.",
           "tone": "경련 동안의 근력으로, 래그돌 근력의 배수입니다. 기본값 3.",
-          "arch": "경련하는 동안 등이 얼마나 젖혀지는지(°)입니다. 기본값은 17°입니다."
+          "arch": "경련하는 동안 등이 얼마나 젖혀지는지(°)입니다. 기본값은 17°입니다.",
+          "phase": "각 관절의 경련이 앞 관절의 경련을 뒤따르는 위상차(라디안)입니다. 높을수록 경련의 위상이 더 어긋납니다.",
+          "spread": "첫 번째 관절보다 각 관절이 더 빨리 경련하는 주파수의 비율로, 순번(순번 나머지 4)의 한 단계마다 적용됩니다. 높을수록 리듬이 더 갈라집니다."
         },
         "flail": "몸에 맞게 허우적거림을 조정하는 값입니다.",
         "flailFields": {
           "beat": "허우적거리는 사지가 두 번 흔들리는 사이의 시간(초)입니다. 기본값은 0.22초입니다. 값이 낮을수록 더 빠르게 허우적거립니다.",
           "tone": "몸이 요동치는 동안의 근력으로, 래그돌 근력의 배수입니다. 기본값 2.5. 높을수록 움직임이 격렬해집니다.",
           "run": "허우적거리는 동안 몸을 발 위에서 움직이게 하는 힘을 체중에 대한 비율(0~1)로 나타냅니다. 기본값은 0.1입니다.",
-          "roll": "허우적거리는 동안 몸이 스스로 구르는 속도(°/s)입니다. 기본값은 약 230 °/s입니다."
+          "roll": "허우적거리는 동안 몸이 스스로 구르는 속도(°/s)입니다. 기본값은 약 230 °/s입니다.",
+          "apart": "첫 번째 손에 대한 두 번째 손의 지연으로, 한 번의 휘두름에 대한 비율입니다. 높을수록 손이 더 번갈아 칩니다.",
+          "off": "허우적거리는 손이 부위 표면 앞에 닿는 거리(미터)입니다. 높을수록 손이 더 멀리서 멈춥니다."
         },
         "sway": "몸에 맞게 흔들림을 조정하는 값입니다.",
         "swayFields": {
@@ -7197,7 +8620,9 @@
           "period": "한 번 완전히 흔들리는 데 걸리는 시간(초)입니다. 기본값은 2.6초입니다. 값이 높을수록 더 느리게 흔들립니다.",
           "droop": "몸이 흔들리는 동안 머리가 얼마나 늘어지는지(°)입니다. 기본값은 26°입니다.",
           "slack": "흔들리는 동안 근육이 힘을 놓는 비율(0~1)입니다. 기본값은 0.6입니다. 값이 높을수록 몸이 흐물흐물해집니다.",
-          "slow": "몸이 멍한 상태일 때 반응이 몇 배 느려지는지입니다. 기본값은 2(두 배 느림)입니다. 1이면 아무것도 바뀌지 않습니다."
+          "slow": "몸이 멍한 상태일 때 반응이 몇 배 느려지는지입니다. 기본값은 2(두 배 느림)입니다. 1이면 아무것도 바뀌지 않습니다.",
+          "across": "체중이 앞쪽을 가로질러 흐르는 속도로, 앞쪽 방향의 속도에 대한 비율이며 시작 시 그 흐름만큼 앞섭니다. 높을수록 옆으로 더 흔들립니다.",
+          "phase": "앞쪽 방향의 흐름에 대한 체중의 옆쪽 흐름이 시작되는 위상차(라디안)입니다. 높을수록 두 흔들림의 위상이 더 어긋납니다."
         },
         "flinch": "몸에 맞게 움찔을 조정하는 값입니다.",
         "flinchFields": {
@@ -7218,13 +8643,16 @@
           "force": "부위에 가해지는 당기기의 최대치를 체중에 대한 비율로 나타냅니다. 기본값은 1.6입니다. 값이 높을수록 몸이 거칠게 끌려갑니다.",
           "time": "한 번 확 당기는 힘이 지속되는 시간(초)입니다. 기본값은 0.25초입니다.",
           "give": "당겨지는 팔다리가 얼마나 양보하는지를 0~1로 나타냅니다. 근육이 저항하지 않고 늘어나도록 둡니다. 기본값은 0.7입니다.",
-          "lift": "들어올리기에 점이나 방향이 주어지지 않았을 때, 부위를 얼마나 높이 올리는지를 몸의 키 단위로 나타냅니다. 기본값은 0.25입니다."
+          "lift": "들어올리기에 점이나 방향이 주어지지 않았을 때, 부위를 얼마나 높이 올리는지를 몸의 키 단위로 나타냅니다. 기본값은 0.25입니다.",
+          "ease": "최대 당김의 비율로, 이 미만에서는 윈치가 멈출 때까지 느려집니다. 높을수록 멈춤이 더 점진적입니다.",
+          "hertz": "전신이 매달렸을 때 로프가 진동하는 주파수(Hz)이며, 임계 감쇠 상태입니다. 관절과 함께 풀 수 있을 만큼 부드러워서, 6일 때 매달린 몸이 약 7mm 처집니다. 값이 높을수록 로프가 뻣뻣해집니다."
         },
         "blast": "몸에 맞게 폭발의 충격을 조정하는 값입니다.",
         "blastFields": {
           "reach": "폭발 지점에서 밀어내는 힘이 절반으로 떨어지는 거리를 몸의 키 단위로 나타냅니다. 기본값은 2입니다. 힘은 한계에서 뚝 끊기지 않고 거리에 따라 점점 약해집니다.",
           "lift": "폭발의 밀어내는 힘 중, 몸을 평평하게 밀지 않고 들어올리는 비율입니다. 기본값은 0.35입니다. 값이 높을수록 땅에서 더 많이 떨어집니다.",
-          "stun": "폭발 후 몸이 멍한 상태로 있는 시간(초)입니다. 기본값은 1.2초입니다. 값이 높을수록 회복하는 데 시간이 더 걸립니다."
+          "stun": "폭발 후 몸이 멍한 상태로 있는 시간(초)입니다. 기본값은 1.2초입니다. 값이 높을수록 회복하는 데 시간이 더 걸립니다.",
+          "weak": "폭발이 단번에 빼앗는 근육의 비율이며, 기절하는 동안 다시 돌아옵니다. 값이 높을수록 폭풍 뒤에 몸이 더 축 늘어집니다."
         },
         "stream": "몸에 맞게 공기나 물의 흐름을 조정하는 값입니다.",
         "streamFields": {
@@ -7234,13 +8662,19 @@
         "weightlessFields": {
           "tone": "무중력 상태에서 자세를 유지하는 근력으로, 래그돌 근력의 비율입니다. 기본값 0.35. 낮을수록 몸이 축 늘어져 떠다닙니다.",
           "arms": "무중력일 때 팔이 얼마나 올라가는지(°)입니다. 기본값은 34°입니다.",
-          "knees": "무중력일 때 무릎이 얼마나 굽는지(°)입니다. 기본값은 29°입니다."
+          "knees": "무중력일 때 무릎이 얼마나 굽는지(°)입니다. 기본값은 29°입니다.",
+          "apart": "떠 있는 각 손이 옆으로 벌어지는 거리와 팔꿈치가 뒤로 빠지는 거리이며, 오른쪽과 앞쪽으로 길이 1의 비율입니다. 값이 높을수록 손과 팔꿈치가 더 벌어집니다.",
+          "elbows": "떠 있는 팔의 팔꿈치가 뒤로 빠지는 거리이며, 앞쪽으로 길이 1의 비율입니다. 값이 높을수록 팔꿈치가 더 접힙니다.",
+          "floats": "무중력이거나 물에 떠받쳐져 덜어낸 무게의 비율이며, 이 값부터 몸이 뜹니다. 균형도, 착지도 없습니다. 값이 높을수록 뜨려면 더 많이 덜어내야 합니다.",
+          "hips": "떠 있는 몸의 엉덩이 굽힘이며, 무릎 굽힘에 대한 비율입니다. 값이 높을수록 엉덩이가 더 굽습니다.",
+          "reach": "떠 있는 손이 어깨에서 유지되는 거리이며, 팔 길이에 대한 비율입니다. 값이 높을수록 손이 더 멀어집니다."
         },
         "recoil": "몸에 맞게 반동을 조정하는 값입니다.",
         "recoilFields": {
           "give": "반동을 받을 때 쏘는 팔이 얼마나 양보하는지를 0~1로 나타냅니다. 기본값은 0.6입니다. 0이면 뻣뻣하게 유지됩니다.",
           "climb": "반동 중 조준을 위로 올리는 비율입니다. 기본값은 0.3입니다. 값이 높을수록 발사할 때마다 조준이 더 많이 올라갑니다.",
-          "time": "반동 후 팔이 돌아오는 데 걸리는 시간(초)입니다. 기본값은 0.3초입니다."
+          "time": "반동 후 팔이 돌아오는 데 걸리는 시간(초)입니다. 기본값은 0.3초입니다.",
+          "far": "반동을 받아 조준하는 손목이 뒤로 밀리는 최대 거리이며, 팔 길이에 대한 비율입니다. 값이 높을수록 반동이 더 커집니다."
         },
         "health": "몸에 맞게 체력을 조정하는 값입니다.",
         "healthFields": {
@@ -7255,7 +8689,8 @@
         "injured": "몸에 맞게 부상당한 팔다리를 조정하는 값입니다.",
         "injuredFields": {
           "weak": "부상당한 팔다리가 잃는 힘의 비율을 0~1로 나타냅니다. 기본값은 0.85입니다. 1이면 힘이 전혀 없이 늘어집니다.",
-          "lean": "팔다리가 부상당했을 때 체중이 반대쪽 다리로 얼마나 옮겨지는지를 다리 길이 단위로 나타냅니다. 기본값은 0.06입니다."
+          "lean": "팔다리가 부상당했을 때 체중이 반대쪽 다리로 얼마나 옮겨지는지를 다리 길이 단위로 나타냅니다. 기본값은 0.06입니다.",
+          "spared": "손실되어도 사지가 보호되는 힘의 비율입니다. 이 아래로는 어떤 반사나 동작도 사지를 자세 잡지 못하고 끌립니다. 값이 높을수록 사지가 끌리기까지 더 많은 힘을 잃어야 합니다."
         },
         "fatigue": "몸에 맞게 피로를 조정하는 값입니다.",
         "fatigueFields": {
@@ -7265,7 +8700,8 @@
         },
         "water": "몸에 맞게 물의 영향을 조정하는 값입니다.",
         "waterFields": {
-          "density": "물속에서 몸을 늦추는 것(세제곱미터당 킬로그램)입니다. 기본값은 1,000(물)입니다. 진흙은 약 1,700입니다. 수면 아래의 각 부위는 면의 넓이와 액체 속 속도의 제곱에 따라 감속됩니다."
+          "pull": "다리가 발바닥을 물에서 빼내는 최대 추진력이며, 힘에 따른 체중의 비율입니다. 매질이 다리를 붙드는 힘을 넘지 못하면 다리가 그대로 머물러 걸음을 떼지 못합니다. 값이 높을수록 걸쭉한 매질에서도 더 잘 나아갑니다.",
+          "wade": "물속의 몸이 걸을 때 각 발을 수면 위로 들어 올리는 높이(m)입니다. 첨벙거리며 걷기 때문에 걸음이 그만큼 길어지고, 디딜 곳을 의심할 때처럼 팔이 벌어집니다. 0이면 마른 땅처럼 걷습니다."
         },
         "strike": "몸에 맞게 타격을 조정하는 값입니다.",
         "strikeFields": {
@@ -7277,7 +8713,327 @@
         "fractureFields": {
           "strength": "관절이 버티는 굽힘을 메가파스칼로 나타냅니다(관절이 잇는 두 부위 중 가는 쪽과 같은 굵기의 둥근 보에 걸리는 응력). 기본값은 0이며, 아무것도 부러지지 않고 부러졌던 것도 다시 온전해집니다. 2일 때, 성인의 팔꿈치는 약 100 N·m, 무릎은 약 200 N·m, 엉덩이는 약 800 N·m에서 부러집니다.",
           "give": "부러진 관절이 각 한계를 넘어 얼마나 돌아가는지(°)입니다. 기본값은 57°입니다. 값이 높을수록 팔다리가 눈에 띄게 구부러집니다.",
-          "time": "관절이 충격을 흡수하는 데 걸리는 시간(초)입니다. 기본값은 0.05초입니다. 관절 한계가 붙잡고 있는 것은 이 시간에 걸쳐 고르게 풀립니다. 물리 한 단계 안에서 일어나는 급정지는 이 길이의 충격으로 처리됩니다."
+          "time": "관절이 충격을 흡수하는 데 걸리는 시간(초)입니다. 기본값은 0.05초입니다. 관절 한계가 붙잡고 있는 것은 이 시간에 걸쳐 고르게 풀립니다. 물리 한 단계 안에서 일어나는 급정지는 이 길이의 충격으로 처리됩니다.",
+          "density": "사람의 평균 밀도(kg/m³, 약 1000)입니다. 캡슐이 더 가는 질량을 담은 부위(살지거나 근육질인 체격, 옷, 갑옷)는 그 밀도에서 질량이 차지했을 두께만큼, 즉 비율의 제곱근만큼 뼈 반지름이 줄어듭니다. 더 조밀한 부위는 캡슐을 유지합니다. 0이면 어떤 부위도 줄어들지 않습니다."
+        },
+        "beam": "“빔” 동작의 값입니다. 몸이 좁은 빔 위에서 균형을 잡습니다.",
+        "beamFields": {
+          "arms": "늘어뜨린 자세에서 옆구리로부터 팔이 벌어지는 각도(라디안)입니다. 빔 위에서는 보통 팔을 거의 수평으로 듭니다. 값이 높을수록 팔이 더 벌어집니다."
+        },
+        "belt": "“벨트” 동작의 값입니다. 엉덩이 끈과 어깨 끈이 몸을 좌석에 붙잡아 둡니다.",
+        "beltFields": {
+          "damping": "끈의 감쇠이며, 임계 감쇠에 대한 비율입니다. 끈은 늘어난 힘을 거의 돌려주지 않습니다. 값이 높을수록 몸이 끈 위에서 더 빨리 진동을 멈춥니다.",
+          "hertz": "끈이 늘어날 때 몸이 진동하는 주파수(Hz)입니다. 값이 높을수록 끈이 더 뻣뻣해지고 반동이 빨라집니다.",
+          "slack": "각 끈이 채워진 위치를 넘어 늘어나는 길이(m)입니다. 감김 장치에 잠긴 벨트는 버티기 전에 2~5cm가 풀립니다. 값이 높을수록 몸이 붙잡히기 전에 더 많이 움직입니다.",
+          "strength": "끈이 풀리기 전에 버티는 장력이며, 끈이 지탱하는 무게(몸의 절반)의 배수입니다. 값이 높을수록 끈이 느슨해지기 전에 더 오래 버팁니다."
+        },
+        "bounce": "“바운스” 동작의 값입니다. 몸이 발밑에서 꺼지는 것 위에서 튀어 오르며, 착지만큼 훈련되어 있습니다(구르기 숙련도).",
+        "bounceFields": {
+          "arms": "바운스 중 늘어뜨린 자세에서 옆구리로부터 팔이 벌어지는 각도(라디안)입니다. 값이 높을수록 팔이 더 높이 올라갑니다.",
+          "hips": "캔버스 위에서 무릎이 굽는 라디안마다 엉덩이가 굽는 정도이며, 몸통을 발 위에 유지하는 굽힘입니다. 값이 높을수록 몸이 엉덩이에서 더 굽습니다.",
+          "pump": "바운스의 바닥에서 캔버스를 눌러 내리기 위한 무릎 굽힘(라디안)이며, 엉덩이가 그에 따라 굽습니다. 값이 높을수록 더 높이 올라가고, 캔버스가 꺼질 때 더 깊이 내려갑니다.",
+          "strength": "뼈 길이에 대해 각 다리의 엉덩이와 무릎이 캔버스 위에서 지탱하는 체중의 비율입니다. 트램펄린 선수는 바닥에서 체중의 약 세 배를 견딥니다. 값이 높을수록 다리가 더 강합니다.",
+          "tone": "바운스 중 몸통과 목 근육의 강성이며, 래그돌에 설정된 값의 배수입니다. 몸이 곧게 유지됩니다. 값이 높을수록 더 곧게 버팁니다."
+        },
+        "bullet": "탄환(사격)에 대한 반응 중 밀어내는 힘 이외의 것입니다. 부상의 약화와 회복, 연사의 누적, 뼈와 살의 차이, 움찔함이 해당합니다. 기본값에서는 아무것도 없습니다.",
+        "bulletFields": {
+          "adds": "충격이 이전 충격이 남긴 약화에 더해지는 방식입니다. 0이면 둘 중 큰 쪽, 1이면 남은 것에 대한 비율입니다. 맞을 때마다 이미 휘청이는 몸을 맞히는 연사처럼 작동합니다.",
+          "bone": "뼈가 살보다 탄환을 얼마나 더 잘 막는지입니다. 골반, 가슴, 어깨, 목, 머리를 맞으면 근육이 경련하는 정도가 그 배수만큼 세지고 휘어지는 정도는 그 배수만큼 줄어듭니다. 밀어내는 힘과 회전은 탄환의 값 그대로이며, 배와 팔다리는 요청한 대로입니다.",
+          "flinch": "충격 시의 움찔함입니다. “움찔” 동작이 사격 방향에서 이 가중치로 요청되며, 가드를 올리고 몸통을 돌리고 무릎을 굽힙니다. 값이 높을수록 몸이 더 움츠러듭니다.",
+          "give": "맞은 부위와 거기에 매달린 부위가 즉시 힘이 풀리는 비율입니다. 타격에 의한 휘청거림과 같지만 탄환의 밀어내는 힘과 무관합니다. 맞은 팔은 늘어지고 맞은 다리는 꺾입니다. 값이 높을수록 더 많이 풀립니다.",
+          "recover": "약화 기간이 끝난 뒤 부상이 완전한 힘으로 돌아오는 데 걸리는 시간(초)입니다. 값이 높을수록 회복이 느립니다.",
+          "weak": "부상이 약한 상태로 남는 시간(초)입니다. 값이 높을수록 회복하기 전까지 몸이 더 오래 약해진 채로 있습니다.",
+          "wear": "각 충격이 몸 전체의 근육과 쥐는 힘에서 빼앗는 비율이며, 부상의 휘어짐처럼 더해지고 회복됩니다. 한 방은 흔들고, 연사는 쓰러뜨립니다. 값이 높을수록 몸이 더 빨리 소모됩니다."
+        },
+        "bump": "움직이는 물체가 캐릭터에 부딪힐 때의 휘청거림 값입니다. 반사 신경이 충격에서 느끼는 정도입니다.",
+        "bumpFields": {
+          "felt": "충격에서 느끼는 강도입니다. 0이면 아무것도 느끼지 않고(그냥 밀림), 1이면 그 충격량의 타격과 같으며, 그 이상이면 두려운 타격입니다. 값이 높을수록 몸이 더 반응합니다.",
+          "share": "부딪힌 물체가 가한 몫만 느끼는 정도입니다(그 물체가 지면과 접근 속도에 대해 해당 부위를 향해 갖는 고유 속도). 0이면 누가 움직이든 타격 전체를, 1이면 그 몫만 느낍니다. 밟고 지나가는 장애물에서는 아무것도, 서 있는 나를 치는 물체에서는 전부를 느낍니다."
+        },
+        "carried": "“운반됨” 동작의 값입니다. 몸이 다른 사람의 팔, 끈, 들것 같은 받치는 것에 실려 옮겨집니다.",
+        "carriedFields": {
+          "heldUp": "몸이 자유 낙하가 아니라 받쳐져 있으려면 운반하는 쪽이 덜어줘야 하는 중력의 비율입니다. 값이 높을수록 더 확실히 받쳐야 합니다.",
+          "hips": "깨어 있는 몸의 엉덩이가 앞으로 굽는 각도(라디안)입니다(팔에 안긴 몸은 약 50°). 값이 높을수록 더 굽습니다.",
+          "hug": "운반하는 쪽을 감싼 팔이 붙잡는 당김 중 바짝 붙기 위해 쓰는 비율입니다. 몸이 스스로 올라타며 돕습니다. 값이 높을수록 더 매달립니다.",
+          "knees": "깨어 있는 몸의 무릎 굽힘(라디안)입니다(약 70°). 값이 높을수록 다리가 더 접힙니다.",
+          "limp": "정신을 잃고 운반되는 몸의 근육이며, 래그돌에 설정된 값에 대한 비율입니다. 관절은 머리와 팔다리의 흔들림을 되돌리지 않고 감쇠합니다(힘 빠진 몸은 약 5%). 값이 높을수록 형태를 더 유지합니다.",
+          "moving": "몸이 운반되는 것으로 간주되기 위해 받치는 쪽이 몸을 움직여야 하는 속도(m/s)입니다. 더 느리면 내려놓은 것입니다(느린 걸음). 값이 높을수록 더 빨리 나아가야 합니다.",
+          "stand": "내려놓은 곳에서 두 발로 서기 위한 최소 각성도입니다. 값이 높을수록 더 깨어 있어야 합니다.",
+          "standsOver": "두 발로 선 것으로 보기 위해 골반이 발바닥 위에 있어야 하는 높이이며, 다리 길이에 대한 비율입니다. 값이 높을수록 더 곧게 서야 합니다.",
+          "tone": "깨어 있는 몸의 몸통과 목 근육이며, 래그돌에 설정된 값의 배수입니다. 머리가 곧게 유지됩니다. 값이 높을수록 머리를 더 잘 가눕니다."
+        },
+        "carry": "“들기” 동작의 값입니다. 두 손으로 물건을 잡아 옮깁니다.",
+        "carryBody": "“몸 들기” 동작의 값입니다. 다른 몸을 들어 올리거나 끌고 갑니다(끌 때는 “들기”의 내림, 들어 올림, 힘과 “밀기·당기기”의 힘을 함께 씁니다).",
+        "carryBodyFields": {
+          "bow": "끌고 가는 동안 손 위로 몸통이 기우는 각도(라디안)입니다. 값이 높을수록 더 굽습니다.",
+          "lift": "팔로 들어 올릴 수 있는 가장 무거운 몸이며, 힘에 따른 자신의 질량에 대한 비율입니다. 건강한 성인은 체중의 약 80%를 안고, 그 이상은 겨드랑이를 잡고 끕니다. 값이 높을수록 더 무거운 것을 듭니다.",
+          "pull": "들어 올린 것을 가슴 쪽으로 가져오기 위한 팔 굽힘입니다. 쥐는 손의 당김입니다. 값이 높을수록 몸이 더 바짝 붙습니다."
+        },
+        "carryFields": {
+          "gap": "몸통 앞에서 물건을 잡는 거리(m)입니다. 0에 가까우면 물건이 몸에 붙습니다. 값이 높을수록 물건을 더 멀리 듭니다.",
+          "heavy": "이 비율을 넘는 자신의 질량에서는 몸통을 세운 채 쪼그려 앉아 물건을 잡습니다. 더 가벼우면 허리를 숙여 잡습니다(사람은 약 7kg부터 쪼그려 앉습니다). 값이 높을수록 더 자주 허리를 숙입니다.",
+          "hold": "옆에서 물건을 잡는 위치로, 물건 꼭대기 아래의 높이이며 물건 높이에 대한 비율입니다. 4분의 1이면 중간보다 위입니다. 값이 높을수록 더 낮게 잡습니다.",
+          "lag": "손에 요청한 상승에 대해 들어 올린 물건이 뒤처질 수 있는 지연입니다. 쥐는 힘은 팔이 감당하는 만큼만 지탱하며, 이를 넘으면 힘겨워합니다(몇 센티미터). 값이 높을수록 더 많은 지연을 허용합니다.",
+          "lift": "물건까지 내려가서 들어 올리는 데 걸리는 시간(초)입니다(사람은 약 1초). 값이 높을수록 동작이 느립니다.",
+          "near": "걸어가는 물건 가까이에서 멈추는 거리이며, 걷는 거리에 대한 비율입니다. 항상 출발점보다 가깝습니다. 값이 높을수록 더 멀리서 멈춥니다.",
+          "reach": "들어 올린 물건을 손으로 잡는 어깨 아래 거리이며, 팔 길이에 대한 비율입니다. 팔이 거의 펴진 상태입니다. 값이 높을수록 더 멀리서 잡습니다.",
+          "setDown": "내려놓을 때 쥐는 손이 여전히 지탱하는 체중의 비율이며, 이보다 낮아지면 물건이 아래 있는 것에 놓여 손에서 떠납니다. 값이 높을수록 더 일찍 놓습니다.",
+          "setLongest": "내려놓는 것을 낮추는 데 걸리는 시간이 들어 올리는 시간의 최대 몇 배인지입니다. 이를 넘으면 어쨌든 놓아 버립니다. 값이 높을수록 부드럽게 내려놓으려 더 끈질기게 시도합니다.",
+          "squat": "쪼그려 앉는 최대 깊이이며, 골반을 낮추는 정도를 다리 길이에 대한 비율로 나타냅니다. 완전한 자세는 약 40%입니다. 값이 높을수록 더 낮게 내려갑니다.",
+          "stoop": "낮은 것을 잡기 위해 몸통이 앞으로 굽는 최대 각도(라디안)입니다. 값이 높을수록 더 숙입니다.",
+          "strain": "너무 무거운 짐을 들려고 애쓰다 포기하고 놓기까지의 시간(초)입니다. 값이 높을수록 더 고집을 부립니다.",
+          "strainShare": "쥐는 손이 지탱하는 것 중 팔이 최대로 지탱하는 몫이며, 상승이 허용 지연 이상으로 뒤처질 때 힘겨워하기 위한 값입니다. 값이 높을수록 쥐는 손에 더 많은 하중이 걸려야 합니다.",
+          "walk": "요청받은 대상(들 물건, 밀 물건, 들거나 던질 몸)을 향해 걷기 시작하는 거리이며, 어깨에서 손목까지 팔 길이에 대한 비율입니다. 값이 높을수록 걷기 전에 팔을 더 뻗습니다."
+        },
+        "catching": "“받기” 동작의 값입니다. 날아오는 물건을 받습니다.",
+        "catchingFields": {
+          "absorb": "손이 이렇게 물러나며 도착 속도에서 멈출 때까지 걸리는 시간(초)입니다. 값이 높을수록 충격 흡수가 부드럽습니다.",
+          "ahead": "다가오는 것이 어디서 자신에게 닿을지 읽는 예측 시간(초)입니다. 값이 높을수록 더 멀리 앞을 겨냥합니다.",
+          "give": "받은 것과 함께 손이 가슴 쪽으로 물러나는 비율입니다. 값이 높을수록 더 많이 물러납니다.",
+          "inside": "각 손의 표면이 물건의 옆에서 안쪽으로 향하는 깊이이며, 손 반지름 단위입니다. 손이 물건과 만나고 닿는 순간 그 위로 닫힙니다. 값이 높을수록 손이 더 깊이 들어갑니다.",
+          "reach": "다가오는 것을 받는 어깨로부터의 거리이며, 팔 길이에 대한 비율입니다. 값이 높을수록 팔이 더 뻗습니다.",
+          "tone": "팔이 뻗었다가 물러나는 동안의 근육이며, 래그돌에 설정된 값의 배수입니다. 값이 높을수록 팔이 더 단단합니다."
+        },
+        "crawl": "“기기” 동작의 값입니다. 바닥을 따라 배를 대고 엎드려 움직입니다.",
+        "crawlFields": {
+          "cadence": "한 번 미는 데 걸리는 시간(초)입니다. 팔을 뻗어 당기고, 반대쪽 무릎을 끌어와 미는 동작입니다(부상자의 기기는 0.6~1.2초). 값이 높을수록 몸이 더 느리게 깁니다.",
+          "knee": "미는 다리의 엉덩이 굽힘으로, 무릎을 바깥쪽으로 하여 몸 옆으로 끌어온 상태입니다(라디안). 값이 높을수록 무릎이 더 올라옵니다.",
+          "out": "끌어온 무릎이 골반 앞쪽을 중심으로 자기 쪽 옆으로 벌어지는 최대 각도(라디안)입니다. 값이 높을수록 무릎이 더 벌어집니다.",
+          "reach": "어깨 앞으로 손이 놓이는 거리이며, 손끝까지의 팔 길이에 대한 비율입니다. 값이 높을수록 손이 더 멀리 갑니다.",
+          "reaching": "한 번 미는 동안 반대쪽 무릎을 끌어온 채 팔을 뻗는 비율이며, 나머지 시간에는 무릎으로 밀며 당깁니다. 값이 높을수록 뻗는 시간이 더 깁니다.",
+          "strength": "팔이 당기고 다리가 미는 데 쓰는 체중의 비율이며, 각 관절은 뼈 길이에 비해 이보다 강하지 않습니다. 값이 높을수록 기는 힘이 강해집니다."
+        },
+        "crowd": "“군중” 동작의 값입니다. 군중 속에서 떠밀립니다.",
+        "crowdFields": {
+          "felt": "어깨를 완전히 돌릴 때 밀림에 의해 포착 지점이 운반되는 거리입니다. 값이 높을수록 군중이 더 많이 실어 갑니다.",
+          "guard": "가슴 앞에서 팔뚝을 드는 거리이며, 팔 길이에 대한 비율입니다. 숨 쉴 공간을 만듭니다. 값이 높을수록 가드가 더 앞으로 나옵니다.",
+          "lift": "발을 드는 높이이며, 걸음 높이의 배수입니다. 바닥 가까이 발을 끌며 걷습니다. 값이 높을수록 발을 더 높이 듭니다.",
+          "press": "길을 밀고 나아가는 몸이 체중을 싣는 위치로, 질량 중심 앞쪽 거리입니다. 값이 높을수록 밀림 속에서 더 기웁니다.",
+          "shuffle": "걸음의 지속 시간이며, 걸음 시간의 배수입니다. 흐름에 맞춘 작고 빠른 걸음입니다. 값이 높을수록 더 느립니다.",
+          "turn": "밀림 속에서 어깨를 고정하기 위한 몸통의 최대 회전(라디안)입니다. 값이 높을수록 더 옆으로 돌아섭니다."
+        },
+        "dangle": "“매달리기” 동작의 값입니다. 손으로 매달려 흔들림을 가라앉힙니다.",
+        "dangleFields": {
+          "hips": "그네에서 내려오며 다리를 접었다가 올라가며 푸는 엉덩이 굽힘(라디안)입니다. 아래에서 길어지고 양 끝에서 짧아지는 진자는 추진력을 잃으며, 그네를 미는 사람과는 반대입니다. 사람은 엉덩이 약 80°이며, 값이 높을수록 진동이 더 크게 감쇠됩니다.",
+          "knees": "그네에서 내려오며 다리를 접었다가 올라가며 푸는 무릎 굽힘(라디안)입니다. 아래에서 길어지고 양 끝에서 짧아지는 진자는 추진력을 잃습니다. 사람은 무릎 약 85°이며, 값이 높을수록 진동이 더 크게 감쇠됩니다.",
+          "sharp": "다리를 접은 상태와 푼 상태 사이의 전환의 선명도이며, 흔들림 최고 속도에 대한 비율입니다. 양 끝에서 올라가고 아래에서 내려오며, 각각 반 번 흔들림의 이 비율에 걸쳐 일어납니다. 값이 높을수록 전환이 더 갑작스럽습니다.",
+          "swing": "정지 상태로부터 흔들림 진폭(라디안)이며, 이를 넘으면 완전히 맞서 억제합니다. 더 작으면 그대로 둡니다. 쉬고 있는 몸은 곧게 매달립니다. 몇 도입니다.",
+          "tone": "매달려 있는 동안 몸통과 다리의 근육이며, 래그돌에 설정된 값의 배수입니다. 0이면 축 늘어지고, 1이면 사람과 같고, 2이면 팽팽합니다. 값이 높을수록 몸이 더 뻣뻣합니다."
+        },
+        "gait": "“비틀거리며 걷기” 동작의 값입니다. 클립 없는 걸음걸이이며, 기본값은 취한 사람의 걸음입니다. 지친 몸에는 다른 값 세트(지친 걸음)가, 더 약한 다리에는 절뚝거림이 있습니다.",
+        "gaitFields": {
+          "base": "발이 몸 중앙에서 벌어지는 정도이며, 애니메이션 위치의 배수입니다. 1을 넘으면 넓은 보폭입니다. 값이 높을수록 발이 더 벌어집니다.",
+          "bow": "몸통이 앞으로 기우는 각도(라디안)입니다. 값이 높을수록 더 굽습니다.",
+          "irregular": "각 걸음의 전진과 지속 시간의 무작위 변화이며, 그 값에 대한 비율입니다. 값이 높을수록 걸음걸이가 더 불규칙합니다.",
+          "lead": "경로를 따라 질량 중심보다 체중이 앞서는 정도입니다. 이것이 걷는 속도이며, 대략 이 값의 절반에 진자의 주파수 √(g / h)를 곱한 값(m/s)입니다. 값이 높을수록 걸음이 빨라집니다.",
+          "lift": "발을 드는 높이이며, 보통 걸음 높이의 배수입니다. 1 미만이면 발을 끕니다. 값이 높을수록 발을 더 높이 듭니다.",
+          "limp": "절뚝거림으로 인한 다른 쪽 다리의 보폭 단축이며, 약한 다리가 다른 쪽 힘에 비해 부족한 몫에 대한 비율입니다. 값이 높을수록 절뚝거림이 더 뚜렷합니다.",
+          "slow": "반응하는 속도보다 몇 배 느린지입니다. 늦은 교정입니다. 값이 높을수록 더 늦게 만회합니다.",
+          "sway": "체중의 좌우 흔들림 진폭이며, 표류하는 고유 궤적의 리듬을 따릅니다(흔들림 주기 참고). 값이 높을수록 몸이 옆으로 더 흔들립니다.",
+          "swing": "걸음의 지속 시간이며, 보통 걸음 시간의 배수입니다. 이것이 보행 속도입니다. 값이 높을수록 걸음이 느려집니다."
+        },
+        "giveWay": "“주저앉기” 동작의 값입니다. 근육이 풀려 정신을 잃습니다.",
+        "giveWayFields": {
+          "fall": "이 이상 근육을 잃으면 다리가 꺾여 쓰러지는 비율이며, 마지막 근육이 풀리기 전에도 해당합니다. 값이 높을수록 더 오래 서 있습니다."
+        },
+        "grabThrow": "“붙잡아 던지기” 동작의 값입니다. 다른 몸을 붙잡아 던집니다(“던지기”의 도움닫기, 비틀기, 기울기, 긴장도, 마무리 동작 포함).",
+        "grabThrowFields": {
+          "along": "던지는 방향과 다른 몸의 도움닫기 방향 사이의 최대 각도(라디안)이며, 이 안이면 놓습니다. 값이 높을수록 더 일찍 놓습니다.",
+          "drive": "던지는 동안 엉덩이와 몸통이 회전하는 데 걸리는 시간(초)입니다. 허리를 이용한 던지기는 0.3~0.6초입니다. 값이 높을수록 던지기가 느립니다.",
+          "pull": "도움닫기 중 팔이 다른 몸을 끌어오는 정도이며, 쥐는 손의 당김에 대한 비율입니다. 몸이 지지대에서 떨어집니다. 값이 높을수록 더 끌려옵니다.",
+          "releaseFrom": "도움닫기 중 이 비율을 넘으면 그 운동량으로 놓아 버립니다. 그 전에는 붙잡고 있습니다. 값이 높을수록 더 늦게 놓습니다.",
+          "seize": "상대의 반응 이후 팔을 뻗어 다른 몸을 붙잡기까지의 최대 시간(초)입니다. 이 시간이 지나면 아무것도 던지지 않습니다. 값이 높을수록 더 끈질깁니다."
+        },
+        "grip": "손의 모든 쥐기(붙잡기와 매달리는 동작)입니다. 기본값에서 손은 쥔 것을 무엇이든 지치지 않고 붙잡습니다. 사람의 손은 자기 체중보다 조금 더 버티고(하중) 하중에 지치며(피로), 덜 들 때 쉽니다.",
+        "gripFields": {
+          "light": "이보다 낮은 힘에서는 쥐기가 결코 지치지 않고 쉬는 비율입니다. 약 15%입니다. 값이 높을수록 지치지 않고 더 오래 버팁니다.",
+          "load": "정상 중력에서 몸무게의 당김이 새로 쥔 손의 쥐는 힘에서 차지하는 비율입니다. 쥐는 힘 전체를 넘으면 손이 열립니다. 0이면 열리거나 지치지 않고 모두 붙잡습니다. 사람은 약 0.9입니다. 붙잡기 고유의 힘이 설정되어 있어도 더 버티지는 않습니다.",
+          "rest": "아무것도 들지 않은 상태에서 지친 쥐기가 다시 새로워지기까지의 시간(초)입니다. 값이 높을수록 회복이 느립니다.",
+          "tire": "손이 지치는 속도이며, 쥐는 힘 전체에서 초당 잃는 지구력의 비율입니다. 0이면 지치지 않으며, 사람은 하중과 함께 약 0.03입니다. 쥐는 힘의 절반은 40초, 두 손으로 든 체중은 거의 1분, 한 손이면 몇 초 버팁니다. 값이 높을수록 손이 더 빨리 놓습니다."
+        },
+        "holdHands": "“손잡기” 동작의 값입니다. 다른 사람의 손을 잡고 붙들고 있습니다.",
+        "holdHandsFields": {
+          "reach": "다른 사람의 손 쪽으로 손목이 어깨에서 유지되는 거리이며, 팔 길이에 대한 비율입니다. 더 멀리 끌리면 팔이 양보합니다. 값이 높을수록 팔이 더 뻗습니다.",
+          "tone": "붙잡는 팔의 근육이며, 래그돌에 설정된 값의 배수입니다. 팔처럼 양보하는 팔입니다. 값이 높을수록 팔이 더 버팁니다."
+        },
+        "hop": "“깡충 뛰기” 동작의 값입니다. 작은 점프입니다.",
+        "hopFields": {
+          "crouch": "도약하기 전에 몸을 굽히는 데 걸리는 시간(초)입니다. 그 뒤 미는 시간은 굽힘 깊이를 이륙 속도로 나눈 값의 2배이며, 성인은 약 0.15초입니다. 값이 높을수록 점프를 더 오래 준비합니다.",
+          "depth": "도약 전 굽힘의 깊이(m)입니다. 그 뒤 미는 시간은 이 깊이를 이륙 속도로 나눈 값의 2배이며, 성인은 약 0.15초입니다. 값이 높을수록 더 낮게 웅크립니다.",
+          "height": "점프 높이(m)입니다. 다리가 일정한 힘으로 지면을 밀며 펴지고 √(2·g·높이)로 이륙하며, 굽힘에서의 다리 최대 밀어내는 힘(그래서 더 약한 몸은 더 낮게 뜁니다)이나 다리가 견디는 낙하를 넘지 않습니다. 균형은 비행이 끝나기를 기다립니다. 사람의 작은 점프는 5~10cm를 넘습니다.",
+          "reach": "점프 한 번이 경로를 따라 공중에서 옮기는 거리(m)입니다. 값이 높을수록 점프마다 더 나아갑니다.",
+          "tuck": "비행 정점에서 무릎을 접어 발을 엉덩이 쪽으로 끌어올리는 거리이며, 이후 착지하러 다시 내립니다. 무릎은 발로 받는 착지처럼 양보합니다. 값이 높을수록 다리가 더 접힙니다."
+        },
+        "ladder": "“사다리” 동작의 값입니다. 사다리를 오릅니다.",
+        "ladderFields": {
+          "apart": "한 가로대 위에서 두 손 사이, 다른 가로대 위에서 두 발 사이의 간격입니다. 값이 높을수록 더 벌어집니다.",
+          "ball": "가로대 위에서 발의 위치이며 뒤쪽 방향으로, 발목에서 발바닥까지의 길이에 대한 비율입니다. 발 앞부분입니다. 값이 높을수록 발이 가로대 위에서 더 앞으로 나옵니다.",
+          "close": "가로대 뒤쪽에서 엉덩이를 유지하는 거리입니다. 몸통이 사다리에 가까이 있습니다. 값이 높을수록 몸이 사다리에서 더 멀어집니다.",
+          "lift": "발을 내려놓기 전에 가로대 위로 들어 올리는 높이와 뒤로 빼는 거리입니다. 값이 높을수록 발을 더 높이 듭니다.",
+          "over": "발을 내려놓기 전에 가로대 위로 오는 데 쓰는 발 움직임의 비율입니다. 값이 높을수록 발이 내려앉기 전에 공중에 더 오래 머뭅니다.",
+          "pace": "한 팔다리의 움직임과 다음 움직임 시작 사이의 지연(초)이며, 속도 1 기준입니다. 사람은 0.4~0.8초이고 오를 때 약 0.3m/s입니다. 값이 높을수록 오르기가 느립니다.",
+          "paces": "한 팔다리가 잡을 곳을 찾는 데 주어진 시간(손은 첫 가로대)이며, 그 가로대가 사다리에서 빠지거나 없거나 부러지거나 포기하기 전까지의 한 번 움직임 시간 단위 수입니다. 반응 시간이 더해집니다. 값이 높을수록 더 끈질깁니다.",
+          "reach": "손이 첫 가로대를 잡는 어깨 위 높이이며, 팔 길이에 대한 비율입니다. 값이 높을수록 더 높이 잡습니다.",
+          "reactions": "한 팔다리가 잡을 곳을 찾는 데 주어진 시간(손은 첫 가로대)이며, 그 가로대가 사다리에서 빠지거나 없거나 부러지거나 포기하기 전까지의 반응 시간 단위 수로, 움직임 시간에 더해집니다. 값이 높을수록 더 끈질깁니다.",
+          "stance": "한 가로대 위에서 두 손 사이, 다른 가로대 위에서 두 발 사이의 간격이며, 몸 너비에 대한 비율입니다. 값이 높을수록 더 벌어집니다.",
+          "stand": "발 위 엉덩이의 높이이며, 다리 길이에 대한 비율입니다. 서 있는 가로대 위에서 다리가 거의 펴진 상태입니다. 값이 높을수록 다리가 더 곧습니다.",
+          "strength": "한 다리가 가로대 위에서 들어 올리는 체중의 비율이며, 엉덩이와 무릎은 허벅지와 정강이 길이에 비해 이보다 강하지 않습니다. 값이 높을수록 다리가 더 강합니다."
+        },
+        "mantle": "“올라서기” 동작의 값입니다. 손으로 매달린 채 턱 위로 올라갑니다.",
+        "mantleFields": {
+          "elbow": "미는 팔의 팔꿈치가 턱 뒤에서 자기 쪽 옆으로 벌어지는 정도이며, 오른쪽으로 길이 1의 비율입니다. 값이 높을수록 팔꿈치가 더 바깥으로 나옵니다.",
+          "give": "몸이 더 올라가지 못한 채 애쓰다가 포기하고 매달려 있기까지의 시간(초)입니다. 값이 높을수록 더 고집을 부립니다.",
+          "lean": "미는 동안 턱 위로 몸통이 기우는 각도(라디안)입니다. 값이 높을수록 더 기웁니다.",
+          "press": "당기기 뒤에 이어지는 손 위로 밀어 올리는 시간(초)입니다. 값이 높을수록 올라서기가 느립니다. 철봉 턱걸이는 1~2초입니다.",
+          "pull": "손까지 당기는 동작이 자리 잡는 데 걸리는 시간(초)입니다(팔의 힘은 매달림에서 나옵니다). 값이 높을수록 당기기가 느립니다. 철봉 턱걸이는 1~2초입니다.",
+          "reach": "모서리에서 위쪽에 무릎과 발을 얹는 거리이며, 다리 길이에 대한 비율입니다. 값이 높을수록 턱 위로 더 나아갑니다.",
+          "rises": "포기 시간 안에 계속 애쓰려면 몸(어깨, 올라가는 발바닥)이 더 올라야 하는 추가 높이이며, 다리 길이에 대한 비율입니다. 값이 높을수록 버티려면 더 많이 진전해야 합니다.",
+          "top": "잡은 곳과 올라설 턱 윗면 사이의 최대 높이 차이이며, 다리 길이에 대한 비율입니다. 이를 넘으면 윗면이 없는 것이고 막대입니다. 값이 높을수록 더 먼 턱도 받아들입니다.",
+          "under": "가슴이 손 높이에 온 뒤 어깨가 손 아래에 있는 거리이며, 팔 길이에 대한 비율입니다. 거기서 위로 밀어 올립니다. 값이 높을수록 어깨가 더 낮습니다."
+        },
+        "oneLeg": "“한 발로 서기” 동작의 값입니다(한 발 뛰기나 빔 위 걸음도 해당). 든 다리입니다.",
+        "oneLegFields": {
+          "arms": "한 발로 균형을 잡을 때 늘어뜨린 자세에서 옆구리로부터 팔이 벌어지는 각도(라디안)입니다. 값이 높을수록 팔이 더 벌어집니다.",
+          "hip": "든 다리 허벅지가 앞으로 올라가는 각도(라디안)입니다(무릎이 뒤로 접혀 한 발로 선 사람처럼 발이 다리 길이의 4분의 1 뒤에 옵니다). 값이 높을수록 허벅지가 더 올라갑니다.",
+          "knee": "든 다리의 무릎이 뒤로 접히는 각도(라디안)입니다(허벅지를 앞으로 든 상태에서 한 발로 선 사람처럼 발이 다리 길이의 4분의 1 뒤에 옵니다). 값이 높을수록 발이 뒤로 더 올라갑니다.",
+          "within": "서 있는 발바닥의 지지 영역 밖에서 포착 지점이 있어도 다른 발이 바닥에서 떨어질 수 있는 거리이며, 그 지지 영역의 둥근 정도에 대한 비율입니다. 체중이 그 위에 있습니다. 값이 높을수록 균형이 중간 정도여도 발을 듭니다."
+        },
+        "pose": "한 부위의 고유 포즈입니다. 게임이 스크립트나 애니메이션을 통해 해당 관절에 요청하는 회전입니다.",
+        "poseFields": {
+          "speed": "관절이 요청한 포즈를 향해 돌고 놓았을 때 되돌아오는 최대 속도(rad/s)입니다. 사람의 팔다리는 의도적으로 2~5rad/s로 움직입니다. 값이 높을수록 포즈에 더 빨리 도달합니다."
+        },
+        "pushPull": "“밀기·당기기” 동작의 값입니다. 손으로 물건을 움직여 나아가게 합니다.",
+        "pushPullFields": {
+          "strength": "밀거나 당기는 최대 힘이며, 체중에 대한 비율입니다. 상자에 기댄 사람은 발을 잘 디디면 그 절반 정도를 냅니다. 값이 높을수록 더 무거운 것을 옮깁니다."
+        },
+        "ride": "“타기” 동작의 값입니다. 움직이는 것, 즉 탈것 안에 앉습니다.",
+        "rideFields": {
+          "hips": "앉은 자세에서 엉덩이 굽힘(라디안)입니다(자동차 좌석에서 약 80°). 값이 높을수록 더 굽습니다.",
+          "knees": "앉은 자세에서 무릎 굽힘(라디안)입니다(자동차 좌석에서 약 80°). 값이 높을수록 더 굽습니다.",
+          "relaxed": "의식이 없는 탑승자의 근육이며, 래그돌에 설정된 값에 대한 비율입니다. 자세는 유지되고 충격에 대비해 긴장하지 않으며 머리와 팔다리가 흔들립니다. 값이 높을수록 자세를 더 유지합니다.",
+          "seat": "앉은 채로 골반이 좌석 지점에서 멀어질 수 있는 거리(m)입니다. 안전벨트를 맨 탑승자의 엉덩이는 사고 시 10~20cm 움직이며, 이를 넘으면 튕겨 나갑니다. 값이 높을수록 앉은 채로 있습니다.",
+          "sit": "요청받은 뒤 앉는 데 걸리는 최대 시간(초)입니다. 그 시점에 앉아 있지 않으면 아무것도 타지 않으며 낙하가 이깁니다. 값이 높을수록 시간이 더 많습니다.",
+          "tense": "버티는 탑승자의 근육이며, 래그돌에 설정된 값의 배수입니다. 긴장한 목은 풀린 목보다 약 두 배 뻣뻣합니다. 값이 높을수록 몸이 더 긴장합니다."
+        },
+        "rise": "“일어서기” 동작(그리고 클립 없는 “일어나기”)의 값입니다. 자신의 근육으로 바닥에서 일어납니다.",
+        "riseFields": {
+          "arms": "무릎이 아래로 지나가기 전 팔 위에서 어깨의 높이이며, 최대 높이에 대한 비율입니다. 값이 높을수록 팔로 더 몸을 일으킵니다.",
+          "foot": "몸통이 일어나기 전에 앞발이 놓이는 엉덩이 앞 거리(m)입니다. 값이 높을수록 발이 더 앞으로 나옵니다.",
+          "give": "너무 약해서 다시 쓰러지기 전에 한 동작에 애쓰는 시간(초)입니다. 값이 높을수록 더 고집을 부립니다.",
+          "hand": "밀기 위해 손을 어깨 앞에 놓는 거리(m)입니다. 값이 높을수록 손이 더 앞으로 나옵니다.",
+          "hips": "발이 앞으로 지나가기 전 무릎 위 골반의 높이(m)입니다. 값이 높을수록 골반이 더 올라갑니다.",
+          "kneel": "네 발로 엎드린 상태에서 엉덩이 굽힘(라디안)입니다(약 90°). 값이 높을수록 더 굽습니다.",
+          "lunge": "발이 몸 아래에서 앞으로 지나갈 때 앞다리의 엉덩이 굽힘(라디안)입니다(약 110°). 값이 높을수록 런지가 더 깊어집니다.",
+          "pace": "각 동작의 지속 시간(초)입니다. 배를 대고 돌아눕기, 팔로 올라서기, 무릎 끌어오기, 발 내밀기, 몸통 세우기입니다. 사람이 완전히 일어나는 데는 2~4초가 걸립니다. 값이 높을수록 더 천천히 일어납니다.",
+          "prone": "엎드린 것으로 간주되는 골반 앞쪽과 아래쪽 수직 사이의 최대 각도(라디안)입니다. 이를 넘으면 먼저 돌아눕습니다(기기에도 적용). 값이 높을수록 돌아눕는 일이 드뭅니다.",
+          "strength": "각 팔과 다리가 들어 올리는 체중의 비율이며, 어떤 관절도 뼈 길이에 비해 이보다 강하지 않습니다. 사람은 두 팔다리로 체중의 0.6~0.8로 바닥을 밀어 올립니다. 낮으면 더 느리고, 너무 낮으면 다시 쓰러집니다.",
+          "twist": "배를 대고 돌아누울 때 몸통이 길이 방향으로 회전하는 각도(라디안)입니다. 값이 높을수록 더 비틀립니다.",
+          "upright": "발을 디딘 상태에서 균형이 몸을 일으킬 수 있는 몸통의 수직 대비 최대 기울기(라디안)입니다. 균형을 잃는 60°보다 훨씬 작습니다. 값이 높을수록 기울어진 채로 일어납니다."
+        },
+        "roll": "숙련된 사람처럼 높은 곳에서의 낙하를 처리하는 값입니다. 발부터 착지하고, 다리가 꺾이며, 다리가 견디는 한계를 넘으면 구르고, 구르기가 견디는 한계를 넘으면 팔다리가 바닥을 만납니다.",
+        "rollFields": {
+          "absorb": "발로 받는 착지에서 다리가 충격을 흡수할 때 엉덩이가 내려가는 최대 거리이며, 다리 길이에 대한 비율입니다. 깊은 스쿼트는 0.4~0.5입니다. 값이 높을수록 다리가 더 굽습니다.",
+          "brake": "두 다리를 합한 최대 밀어내는 힘이며, 정상 중력에서의 체중의 배수입니다. 힘과 가장 약한 다리에 따라 정해지고 들고 있는 것과 나뉩니다. 일부러 착지하는 사람은 3~5입니다. 모든 다리의 밀어내기(착지 제동, 점프, 균형, 회피, 달리기)를 제한합니다. 완충과 함께 성인은 약 1m 낙하를 선 채로 견딥니다.",
+          "ready": "가슴이 충돌하기 전 다리가 아래로 들어가 착지를 준비하는 지연(초)이며, 그동안 팔은 바닥을 찾지 않고 계속 회전합니다. 값이 높을수록 다리가 더 일찍 준비합니다.",
+          "rise": "다시 두 발로 선 뒤 웅크린 자세에서 일어나는 데 걸리는 시간(초)입니다. 값이 높을수록 더 천천히 일어납니다.",
+          "run": "착지하고 두 발로 선 채 있을 수 있는 지면 방향 최대 속도(m/s)입니다. 이를 넘으면 그 방향으로 구릅니다. 값이 높을수록 더 빠른 속도에서도 서 있습니다.",
+          "skill": "착지를 얼마나 익혔는지입니다. 0이면 아무 몸과 같으며(팔을 뻗고 낙하 착지를 넘으면 무너짐), 1이면 숙련된 사람과 같습니다. 다리의 깊이와 일어나는 속도가 이 비율입니다. 값이 높을수록 착지를 더 잘합니다.",
+          "time": "구르기의 최대 지속 시간(초)입니다. 이 시간이 지나거나 한 바퀴를 돌기 전에 느려지면 바닥에 남습니다. 값이 높을수록 구르기가 더 오래 이어질 수 있습니다.",
+          "twist": "구르는 동안 몸통이 길이 방향으로 회전하는 각도(라디안)이며, 앞쪽 옆 어깨 기준입니다. 구르기는 이 어깨와 등을 가로질러 지나가며 머리를 지나지 않습니다. 값이 높을수록 비틂이 강해집니다.",
+          "up": "구르기로 여전히 일어날 수 있는 최대 착지 속도(m/s)입니다. 성인은 약 8m/s(3.5m 낙하)입니다. 이를 넘으면 팔다리가 바닥에 닿고 충격과 함께 구르며 쓰러진 채로 남습니다.",
+          "upright": "도착 시 다리가 착지를 받아내기 위한 몸통의 최대 기울기(라디안)입니다. 사람은 약 30°까지 발로 착지하며, 이를 넘으면 구릅니다. 값이 높을수록 기운 착지도 견딥니다.",
+          "way": "이 속도(m/s) 아래에서는 구르기가 배 쪽으로 향합니다. 고유한 방향이 없습니다. 값이 높을수록 구르기가 더 일찍 방향을 잃습니다."
+        },
+        "slip": "발바닥이 미끄러지는 바닥에서의 균형 값입니다. 놓인 발바닥은 접촉 마찰(자신과 바닥의 평균)이 지탱하는 만큼만 버티고 그 이상은 미끄러지며, 몸이 경계하다가 진정 시간에 걸쳐 가라앉습니다.",
+        "slipFields": {
+          "arms": "경계할 때 늘어뜨린 자세에서 옆구리로부터 팔이 벌어지는 각도(라디안)입니다. 얼음 위에서 사람은 약 45° 벌립니다. 값이 높을수록 팔이 더 벌어집니다.",
+          "calm": "발이 다시 버틴 뒤에도 경계를 유지하는 시간(초)입니다. 값이 높을수록 더 오래 경계합니다.",
+          "crouch": "경계하면 무릎을 굽혀 자세를 낮추는 정도이며, 다리 길이에 대한 비율입니다. 값이 높을수록 더 낮춥니다.",
+          "felt": "균형이 바닥을 따라 놓인 발바닥에 요구하는 것 중 접지력에 비해 느끼는 비율입니다. 0이면 아무것도 느끼지 않아(전부 버티고 휩쓸릴 때만 미끄러짐), 1이면 전부이며 세상의 마찰 이상은 아닙니다. 이를 넘으면 미끄러지고 몸이 경계합니다. 동작(회피, 달리기)의 밀어내는 힘은 어떤 경우에도 접지력으로 제한됩니다.",
+          "lift": "경계할 때 발을 드는 높이이며, 보통 걸음 높이의 배수입니다. 1 미만이면 발을 끕니다. 값이 높을수록 발을 더 높이 듭니다.",
+          "quick": "경계할 때 걸음의 지속 시간이며, 보통 걸음 시간의 배수입니다. 빠른 걸음으로, 각 걸음은 접지력이 다리를 기울게 허용하는 이상으로 질량 중심에서 멀리 놓이지 않습니다. 값이 높을수록 걸음이 느립니다.",
+          "slope": "놓인 발이 아래 경사를 따라가는 정도이며, 발목 한계 안에서 바닥 법선 쪽으로 돌립니다. 0이면 아무것도 하지 않고(뒤꿈치나 발끝에서 놓인 각도 유지), 1이면 경사에 평평하게 놓입니다. 값이 높을수록 발이 경사를 더 따라갑니다.",
+          "sweep": "지지 다리(정강이, 발)에 가해진 낮은 타격 중 놓인 발바닥이 바닥을 따라 받는 비율입니다. 0이면 아무것도 받지 않고 다리가 전부 견디며, 1이면 전부로 마찰이 버티는 한계를 넘어 발바닥이 놓인 자리에서 뜯겨 나갑니다. 다리 걸기와 같습니다. 값이 높을수록 낮은 타격에 발이 더 미끄러집니다."
+        },
+        "swim": "“수영” 동작의 값입니다. 세계의 물속 움직임으로, 머리를 내놓은 평영입니다(팔이 뒤로 당기고 다리가 지연되어 찹니다). 팔다리를 받치는 물의 저항도 포함합니다. 기본값에서는 배운 적이 없어 허우적댑니다.",
+        "swimFields": {
+          "climb": "수영 방향의 수평선 위 기울기(라디안)입니다. 움직임이 숨 쉬기 위해 머리를 물 밖으로 들어 올립니다. 고개를 든 평영과 같습니다. 값이 높을수록 더 일어서서 헤엄칩니다.",
+          "hips": "차기 전에 다리를 끌어올 때의 엉덩이 굽힘(라디안)입니다(약 60°). 값이 높을수록 엉덩이가 더 굽습니다.",
+          "knees": "차기 전에 다리를 끌어올 때의 무릎 굽힘(라디안)입니다(약 90°). 값이 높을수록 무릎이 더 굽습니다.",
+          "lag": "팔이 당긴 뒤 다리가 차는 시점이며, 한 번 동작의 비율입니다. 평영에서는 절반입니다. 값이 높을수록 다리가 더 늦게 찹니다.",
+          "power": "숙련되었을 때 팔이 당기고 다리가 차는 동작의 비율입니다. 값이 높을수록 추진 구간이 더 깁니다.",
+          "pull": "당기는 동안 손이 어깨 뒤로 지나가는 거리이며, 팔 길이에 대한 비율입니다. 값이 높을수록 당기는 동작이 더 뒤까지 갑니다.",
+          "reach": "당기기 전에 손이 어깨 앞에서 헤엄치는 방향으로 나아가는 거리이며, 팔 길이에 대한 비율입니다. 값이 높을수록 팔이 더 뻗습니다.",
+          "skill": "수영 숙련도입니다. 1이면 당기기와 차기가 매 동작에서 각자의 몫을 맡고 빠르며, 회복은 느리고 물은 끌어당기기보다 밀어냅니다. 0이면 수영하지 못하는 몸으로, 아무것도 나아가지 못하고 허우적댑니다. 가라앉히는 물보다 무거운 몸이며, 수영하는 사람은 더 가볍습니다. 값이 높을수록 수영을 더 잘합니다.",
+          "strength": "수영하는 팔다리의 각 관절이 뼈 길이에 대해 지탱하는 체중의 비율입니다. 사람의 팔은 물속에서 약 50~100N으로 당깁니다. 값이 높을수록 동작이 더 강력합니다.",
+          "stroke": "수영 동작 한 번의 지속 시간(초)입니다. 사람의 평영은 1.2~1.8초입니다. 값이 높을수록 더 느리게 헤엄칩니다.",
+          "sweep": "당기는 동안 손이 양옆으로 벌어지는 측면 거리이며, 팔 길이에 대한 비율입니다. 값이 높을수록 팔이 더 넓게 휘젓습니다."
+        },
+        "swing": "“휘두르기” 동작의 값입니다. 손에 든 것을 한 지점을 향해 휘두릅니다(방망이나 검). “치기”의 긴장도와 기울기, “던지기”의 채찍질을 함께 씁니다.",
+        "swingFields": {
+          "ahead": "마무리 동작 끝에서 팔이 호를 따라 손목 앞으로 끌려가는 최대 거리(라디안)입니다. 가장 짧은 회전은 호를 지납니다. 값이 높을수록 동작이 커집니다.",
+          "back": "타격 전에 팔이 호를 따라 뒤로 당겨지는 거리(라디안)입니다. 값이 높을수록 뒤로 젖히는 동작이 커집니다.",
+          "blowFrom": "동작이 타격으로 읽히기 시작하는 타격으로의 복귀 경로 비율입니다. 값이 높을수록 타격 쪽으로 더 나아가야 합니다.",
+          "give": "타격이 닿을 때 팔이 양보하는 정도이며, 근육과 버티는 힘 전체에서 아무것도 없는 상태까지입니다. 값이 높을수록 더 많이 받아냅니다.",
+          "recover": "동작이 끝나거나 타격이 닿은 뒤 돌아오는 데 걸리는 시간(초)입니다. 값이 높을수록 더 천천히 자세를 되찾습니다.",
+          "struck": "타격이 닿도록 손목이 느려지는 기준이 되는 최대 속도의 비율입니다. 휘두르는 것은 만나는 것에 막힙니다. 값이 높을수록 타격이 더 일찍 인정됩니다.",
+          "through": "타격을 지나 동작을 이어 가는 거리(라디안)입니다. 값이 높을수록 마무리 동작이 커집니다.",
+          "tilt": "타격 방향을 중심으로 한 호의 수평선에 대한 기울기(라디안)입니다. 0이면 방망이의 평평한 휘두름, 1.57이면 위에서 아래로 내리치는 검입니다. 값이 높을수록 타격이 더 위에서 옵니다.",
+          "twist": "뒤로 젖힐 때 몸통이 뒤로, 팔 앞에서는 앞으로 회전하는 각도(라디안)입니다. 값이 높을수록 상체가 더 비틀립니다.",
+          "windUp": "젖히는 동작의 지속 시간(초)입니다. 값이 높을수록 타격 준비가 더 느립니다."
+        },
+        "tear": "뜯겨 나간 팔다리의 값입니다. 관절이 영영 사라지고 부위가 별개의 몸이 됩니다. 기본값에서는 없습니다.",
+        "tearFields": {
+          "strength": "관절이 견디는 당김이며, 이어진 두 부위 중 더 가는 쪽 단면의 응력을 시간에 대해 평균한 값입니다. 이 값 곱하기 π r²를 넘으면 관절이 끊어집니다(사람의 살, 피부, 힘줄은 약 1~3을 견디고, 손목은 수 킬로뉴턴으로 폭발에 뜯깁니다). 0이면 아무것도 뜯기지 않습니다."
+        },
+        "throwing": "“물건 던지기” 동작의 값입니다. 손에 든 것을 던집니다.",
+        "throwingFields": {
+          "arc": "지면 위 던지는 각도(라디안)입니다. 이 각도의 방향을 따라, 또는 더 높은 지점이면 이 각도나 더 가파르게 한 지점을 향합니다. 값이 높을수록 포물선이 더 높습니다.",
+          "arcOver": "던지는 각도보다 높은 지점으로 가는 궤적에 필요한 추가 기울기(라디안)입니다. 값이 높을수록 높은 표적에 더 높게 던집니다.",
+          "draw": "던지는 동안 손이 뒤로 당겨지는 거리입니다. 손이 던지는 경로입니다. 값이 높을수록 팔이 더 뒤에서 시작합니다.",
+          "driveMost": "던지기나 동작이 젖힌 자세에서 팔을 미는 최대 시간(초)입니다. 그때까지 팔이 주지 않은 것은 더는 주지 않습니다. 값이 높을수록 가속이 더 오래 이어집니다.",
+          "elbowFrom": "손목 이동 경로 중 팔꿈치가 젖힌 상태로 유지되다가 어깨 뒤에 풀리는 지점의 비율입니다. 값이 높을수록 젖힌 상태가 더 오래 유지됩니다.",
+          "follow": "물건을 놓은 뒤 마무리 동작의 지속 시간(초)입니다. 값이 높을수록 마무리가 느립니다.",
+          "followDown": "손이 동작을 아래쪽으로 이어 가는 거리이며, 팔 길이에 대한 비율입니다. 값이 높을수록 팔이 더 내려갑니다.",
+          "followOn": "손이 놓은 뒤 던지는 방향을 따라 동작을 이어 가는 거리이며, 팔 길이에 대한 비율입니다. 놓는 지점 너머를 겨냥하는 데도 쓰입니다. 값이 높을수록 마무리가 더 깁니다.",
+          "lean": "체중이 뒷발로 옮겨졌다가 앞으로 이동하는 비율입니다. 값이 높을수록 체중을 더 크게 옮깁니다.",
+          "oneHand": "한 손으로 던질 수 있는 최대 질량이며, 자신의 질량에 대한 비율입니다. 성인은 몇 킬로그램입니다. 값이 높을수록 한 손으로 더 무거운 것을 던집니다.",
+          "overAhead": "어깨 위로 한 손으로 던질 때 놓는 지점입니다. 어깨 앞 거리이며, 어깨에서 손목까지 팔 길이에 대한 비율입니다. 값이 높을수록 더 앞에서 놓습니다.",
+          "overUp": "어깨 위로 한 손으로 던질 때 놓는 지점입니다. 어깨 위 높이이며, 팔 길이에 대한 비율입니다. 값이 높을수록 더 높이 놓습니다.",
+          "passAhead": "가슴에서 밀어 내는 두 손 던지기의 놓는 지점입니다. 어깨 앞 거리이며, 팔 길이에 대한 비율입니다. 값이 높을수록 더 앞에서 놓습니다.",
+          "passDown": "두 손 던지기의 놓는 지점입니다. 어깨 아래 거리이며, 팔 길이에 대한 비율입니다. 값이 높을수록 더 낮게 놓습니다.",
+          "passDraw": "두 손 던지기의 경로가 보통 뒤로 젖히는 경로보다 줄어드는 정도이며, 그 경로에 대한 비율입니다. 값이 높을수록 경로가 더 짧습니다.",
+          "tone": "관절이 버티는 힘 없이 밀 때 던지는 팔의 근육이며, 래그돌에 설정된 값의 배수입니다. 그 힘이 물건에 속도를 줍니다. 1kg 물건은 성인의 손에서 약 10m/s로, 10kg은 약 5m/s로 떠납니다. 값이 높을수록 던지기가 더 강력합니다.",
+          "twist": "한 손 던지기에서 젖힐 때 몸통이 뒤로, 던질 때 앞으로 회전하는 각도(라디안)입니다. 값이 높을수록 상체가 더 비틀립니다.",
+          "twistLead": "던지기나 동작의 도움닫기는 몸을 바깥으로 채찍처럼 휘두르는 것입니다. 몸통과 체중이 손목 경로의 이 비율만큼 팔보다 먼저 돕니다. 값이 높을수록 몸이 팔을 더 앞섭니다.",
+          "windUp": "젖히는 동작의 지속 시간(초)입니다. 팔을 뒤로 당기고, 몸통을 돌리고, 체중을 뒤로 둡니다. 값이 높을수록 던지기 준비가 더 느립니다.",
+          "wristFrom": "손목 경로 중 손목이 젖힌 상태로 유지되다가 팔꿈치 뒤에 풀리는 지점의 비율입니다. 값이 높을수록 젖힌 상태가 더 오래 유지됩니다."
+        },
+        "trip": "보지 못한 것에 걸린 걸음에서의 균형 값입니다. 움직이는 발이 길 위의 것에 붙잡힙니다.",
+        "tripFields": {
+          "felt": "움직이는 발이 걸음에 뒤처지는 것 중 느끼는 비율입니다. 0이면 아무것도 느끼지 않아(길 위의 것이 발을 막아도 걸음은 할 수 있는 대로 이어짐), 1이면 전부이며 허용된 지연을 넘어 붙잡히면 걸립니다. 값이 높을수록 쉽게 넘어집니다.",
+          "lag": "길 위의 것에 붙잡힌 움직이는 발이 걸음의 목표에 뒤처질 수 있는 지연(m)이며, 이를 넘으면 걸립니다. 값이 높을수록 붙잡혀도 더 참습니다.",
+          "lift": "이 걸음에서 발을 드는 높이이며, 보통 걸음 높이의 배수입니다. 보도블록처럼 일찍 듭니다. 다른 발을 걸리게 한 것을 넘는 높이입니다. 값이 높을수록 발이 더 올라갑니다.",
+          "lower": "걸린 발이 멈춘 곳으로 다시 내려오는 데 걸리는 시간(초)입니다. 사람은 약 0.1초에 발을 내립니다. 값이 높을수록 더 천천히 내려놓습니다.",
+          "quick": "만회하는 걸음의 지속 시간이며, 보통 걸음 시간의 배수입니다. 빠르게 회복하는 걸음입니다. 값이 높을수록 더 느립니다."
+        },
+        "wallPush": "“벽에 기대기” 동작의 값입니다. 비틀거리며 향하는 벽에 손을 짚습니다.",
+        "wallPushFields": {
+          "give": "손이 버티기 전에 속도를 받으며 팔꿈치가 벽에 대해 양보하는 거리입니다. 팔이 이 거리 안에 멈추게 하는 것보다 빠르면 벽을 팔뚝으로 받습니다. 값이 높을수록 팔이 더 양보합니다.",
+          "reach": "반응하는 동안 속도로 이동하는 거리를 넘어 가슴 앞에서 벽을 찾는 거리입니다. 팔 하나와 한 걸음 거리의 벽이 닿을 수 있는 벽입니다. 값이 높을수록 더 멀리 찾습니다.",
+          "strength": "각 팔이 벽을 미는 최대 힘이며, 체중에 대한 비율입니다. 어떤 관절도 뼈 길이에 비해 이보다 강하지 않습니다. 멈추게 하고 다시 두 발로 돌려보내는 힘입니다. 사람의 두 팔은 체중의 약 0.3~0.8로 휘청거림을 멈춥니다. 값이 높을수록 더 잘 만회합니다.",
+          "turn": "손목뼈에서 벽을 팔뚝으로 받을 때 고개가 돌아가는 각도(라디안)입니다. 값이 높을수록 고개가 더 돌아갑니다."
+        },
+        "wallSlide": "“벽에 기대 미끄러지기” 동작의 값입니다. 벽에 밀려 앉을 때까지 미끄러집니다.",
+        "wallSlideFields": {
+          "chin": "벽에서 멀어지는 방향으로 고개가 앞으로 숙여지는 각도(라디안)입니다. 값이 높을수록 고개가 더 숙여집니다.",
+          "driven": "벽을 찾기 위해 몸이 밀려야 하는 지면 최소 속도입니다. 몸 뒤쪽이나, 비틀거리며 다가가는 앞쪽의 벽을 찾으며, 가만히 있거나 흔들리는 몸은 찾지 않습니다. 값이 높을수록 더 세게 밀려야 합니다.",
+          "give": "다리가 꺾일 때 각 다리의 엉덩이와 무릎이 여전히 지탱하는 체중의 비율입니다. 절반 미만이면 몸 아래에서 굽고, 더 많이 지탱할수록 더 천천히 굽습니다. 값이 높을수록 더 천천히 미끄러집니다.",
+          "hips": "벽에 기대 앉았을 때 엉덩이 굽힘(라디안)입니다. 바닥에 앉은 사람처럼 무릎을 세우며, 엉덩이는 약 80°입니다. 값이 높을수록 엉덩이가 더 굽습니다.",
+          "knees": "벽에 기대 앉았을 때 무릎 굽힘(라디안)입니다. 무릎을 세우며 약 90°입니다. 값이 높을수록 무릎이 더 굽습니다.",
+          "reach": "뒤로 물러서며 가슴에서 뒤쪽으로 벽을 찾는 거리(m)입니다. 값이 높을수록 더 멀리 찾습니다.",
+          "time": "엉덩이와 무릎이 앉는 자세까지 굽혀지는 데 걸리는 시간(초)입니다. 값이 높을수록 더 천천히 앉습니다.",
+          "tone": "미끄러지는 동안 몸통과 목의 근육이며, 래그돌에 설정된 값의 배수입니다. 몸통은 벽을 따라 있고 머리는 벽에서 떨어집니다. 값이 높을수록 더 자세를 유지합니다."
         }
       },
       "measures": {
@@ -7286,7 +9042,7 @@
         "arm": "어깨부터 손끝까지의 길이로, 양팔의 평균이며 미터 단위입니다. 팔 단위로 된 설정이 이에 맞춰 조정됩니다. 팔이 없는 몸은 키의 0.44입니다."
       },
       "behaviours": {
-        "id": "카탈로그의 동작입니다. “perform”은 트리거(반사 가중치, 사격, 호출, 설정)로 시작하며 지정된 또는 기본 매개변수를 씁니다. “show”는 전체를 재생합니다: 요구하는 반사, 트리거, 그다음 몸에 주는 효과. “attach”는 페이지가 월드에 추가하는 관절이며, “perform”도 “show”도 이를 받지 않습니다.",
+        "id": "카탈로그의 동작입니다. “perform”은 트리거(반사 가중치, 사격, 호출, 설정)로 시작하며 지정된 또는 기본 매개변수를 씁니다. “show”는 전체를 재생합니다: 요구하는 반사, 트리거, 그다음 몸에 주는 효과. “attach”는 게임이 월드에 추가하는 관절이며, “perform”도 “show”도 이를 받지 않습니다.",
         "state": "ragdoll 상태 검사가 읽는 값입니다. 발로 서 있고 축 늘어지지 않고, 쓰러지지 않고, 균형을 잃지 않고, 무릎도 꿇지 않은 상태면 “standing”(서 있음)입니다. 그렇지 않으면 반사들이 보고하는 상태입니다. “show” 동작은 그 줄에 적힌 상태로 끝납니다."
       },
       "getUpClips": {
@@ -7309,7 +9065,453 @@
         "ragdolls": "동시에 시뮬레이션하는 래그돌의 수. 이를 넘으면 카메라에서 가장 먼 것부터 손을 놓습니다(“활성”은 애니메이션을 따르고, “힘 빠짐”은 잠듭니다). 시뮬레이션 범위 밖의 것도 같습니다."
       },
       "acts": {
-        "name": "래그돌에게 요구하는 액트(동작): 기대기, 웅크리기, 떨기, 피하기, 폭발 받기, 타격하기 등. “활성” 래그돌은 전부 수행하고, “이완” 래그돌은 균형이 필요 없는 것만 수행합니다. 여러 액트를 동시에 실행할 수 있습니다."
+        "name": "래그돌에게 요구하는 액트(동작): 기대기, 웅크리기, 떨기, 피하기, 폭발 받기, 타격하기 등. “활성” 래그돌은 전부 수행하고, “이완” 래그돌은 균형이 필요 없는 것만 수행합니다. 여러 액트를 동시에 실행할 수 있습니다.",
+        "options": "각 동작을 이름으로 나타냅니다. 동작이 무엇을 하는지, 얼마나 지속되는지, 받는 각 옵션의 종류, 기본값, 범위, 단위, 의미입니다.",
+        "optionsFields": {
+          "afloat": "세계의 물(물리의 물) 속에 있는 몸처럼 행동합니다. 물만이 각 부위에 밀려난 물의 무게를 지탱하고, 속도를 늦추며, 진흙이라면 붙잡습니다. 충분히 잠기면 균형도 착지도 없이 뜹니다. 물속에 서 있으면 첨벙거리며 걷습니다. 그 장소에 물이 없으면 아무것도 받치지 않습니다. 해제할 때까지 유지됩니다.",
+          "afloatFields": {
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "avoid": "뻗는 손이 몸 자체의 몸통과 머리에서 멀리 있도록 합니다. 해제할 때까지 유지됩니다.",
+          "avoidFields": {
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "beam": "좁은 빔 위에서처럼 균형을 잡습니다. 발을 일렬로 놓고 발뒤꿈치를 발끝에 맞대고, 선 위에 걸음을 두며, 팔을 벌리고, 발바닥 아래에 있는 것에 의지합니다. 해제할 때까지 유지됩니다.",
+          "beamFields": {
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "belt": "골반과 가슴을 닿아 있는 것(앉은 좌석, 들것, 주어진 지점의 세계)에 묶습니다. 허리와 대각선 안전벨트가 승객을 붙잡는 것과 같습니다. 각 끈은 놓인 길이에 여유를 더한 만큼이며, 그 이상은 천 끈처럼 늘어나고 버티는 한계를 넘으면 풀립니다. 몸을 붙잡을 뿐 결코 밀지 않습니다. 해제할 때까지 유지됩니다.",
+          "beltFields": {
+            "at": "아무것도 몸을 붙잡지 않을 때 몸이 묶이는 세계의 지점(m)입니다.",
+            "object": "몸이 묶이는 대상입니다. 좌석이나 들것이며, 움직임을 따라갑니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "blast": "몸의 각 부위를 한 지점에서 멀리, 위로도 날려 보냅니다. 멀어질수록 약해지며, 근육은 기절하고 머리는 보호됩니다. 던져지면 스스로 끝납니다.",
+          "blastFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "value": "지점에 있는 부위에 주는 속도이며, 다리 길이 단위/초(조종하는 몸 기준)로 0에서 60까지입니다. 기본값은 6입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "bounce": "발밑에서 꺼지는 것(트램펄린의 매트) 위에서, 떨어지는 법을 익힌 만큼 튕깁니다. 팔을 벌리고 곧게 서서 다리가 매트를 가장 낮게 눌러 더 높이 올라가고, 더 낮게 머물려 양보하며, 발로 받아냅니다. 착지에 실패하면 넘어지고, 높이가 0이면 착지해 그 위에 섭니다. 해제할 때까지 유지됩니다.",
+          "bounceFields": {
+            "value": "튀어 오르는 높이이며, 이륙 지점 위로 몸 중심이 올라가는 정도를 몸 높이(조종하는 몸 기준) 단위로 0에서 1까지 나타냅니다. 0이면 착지해서 서 있습니다. 기본값은 0.15입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "carried": "받치는 것(다른 사람의 팔, 끈, 움직이는 들것)에 실려 옮겨지며, 자신의 값만큼 깨어 있습니다. 정신이 없으면 머리와 팔다리가 늘어져 걸음마다 흔들리고 감쇠됩니다. 깨어 있으면 머리를 가누고 팔다리를 모으며 자신을 옮기는 것에 매달립니다. 발 밖의 균형은 찾지 않으며 옮겨지는 동안 쓰러지지 않습니다. 내려놓으면 누워 있고, 깨어 있어 발로 내려지면 서 있습니다. 해제할 때까지 유지됩니다.",
+          "carriedFields": {
+            "value": "몸이 얼마나 깨어 있는지이며, 0(정신 없음)에서 1(매달림)까지입니다. 기본값은 1입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "carry": "주어진 물건을 두 손으로 잡습니다(그곳까지 걸어가고, 무거우면 쪼그려 앉고, 가벼우면 허리를 숙임). 다리와 등으로 들어 올려 요청한 높이에서 가슴 앞에 들고 걸으며 옮깁니다. 높이가 0이면 내려놓고 놓습니다. 너무 무거우면 애쓰다가 놓습니다. 해제하면 떨어뜨립니다. 던지면(물건 던지기) 던지기가 이어받습니다. 해제할 때까지 유지됩니다.",
+          "carryBody": "바닥에 있는 다른 인형을 주어진 부위로 잡습니다(손이나 팔뚝은 손목을, 발이나 종아리는 발목을, 골반이나 허벅지는 힘이 허락하면 안아서 아니면 겨드랑이 아래로). 그리고 함께 걷습니다. 들어 올리면 앞에, 끌면 뒤로 물러서며 몸을 뒤로 젖히고, 너무 무거우면 애씁니다. 해제할 때까지 유지됩니다.",
+          "carryBodyFields": {
+            "object": "데려갈 바닥의 인형이며, 그 부위 중 하나입니다.",
+            "value": "다른 몸과 함께 걷는 속도이며, 다리 길이 단위/초(조종하는 몸 기준)로 0에서 1까지입니다. 기본값은 0.3입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "carryFields": {
+            "object": "들 물건이며, 움직임을 따라갑니다.",
+            "value": "물건을 발바닥 위로 드는 높이이며, 몸 높이(조종하는 몸 기준) 단위로 0에서 0.8까지입니다. 0이면 내려놓습니다. 기본값은 0.5입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "catchObject": "주어진 날아오는 물건을 지켜보다가, 반응 시간 뒤에 물건이 닿을 만한 곳으로 손을 가져가 충돌 시 그 위로 닫고 물건과 함께 가슴 쪽으로 양보합니다. 너무 빠르거나 너무 무거우면 밀어내거나 떨어뜨립니다. 해제할 때까지 유지됩니다.",
+          "catchObjectFields": {
+            "object": "받을 물건이며, 움직임을 따라갑니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "circleArms": "다른 동작을 하는 중에도 자유로운 팔을 어깨를 중심으로 돌립니다. 해제할 때까지 유지됩니다.",
+          "circleArmsFields": {
+            "side": "해당 쪽입니다. −1은 왼쪽, 1은 오른쪽, 0은 양쪽입니다.",
+            "value": "팔의 박자이며, 반사의 기본 박자의 배수로 −4에서 4까지입니다. 음수면 반대 방향으로 돕니다. 기본값은 1입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "clutch": "자유로운 손을 자신의 몸 한 부위(기본은 가슴) 앞으로 가져가 그대로 둡니다. 심장, 목, 상처 등입니다. 해제할 때까지 유지됩니다.",
+          "clutchFields": {
+            "part": "손이 놓이는 자기 몸의 부위이며, 순번으로 지정합니다. 값이 없으면 가슴입니다.",
+            "side": "몸에 가져가는 손입니다. −1은 왼쪽, 1은 오른쪽, 0은 양쪽입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "crawl": "누운 채로 정신이 없거나 활동하는 몸이 한 방향을 따라 배로 깁니다(먼저 뒤집힘). 한 팔이 뻗어 바닥을 당기는 동안 반대쪽 무릎이 밀고, 몸통은 낮게 있으며, 다친 팔다리는 끌립니다. 해제할 때까지 유지됩니다.",
+          "crawlFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "random": "방향, 지점, 물체 대신 쓰는 동작 고유의 방향이며, 스스로 바뀝니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "crouch": "발로 바닥을 떠나지 않은 채 골반을 낮추고 몸통을 무릎 위로 접습니다. 해제할 때까지 유지됩니다.",
+          "crouchFields": {
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "crowd": "군중 속에서 떠밀립니다. 팔뚝을 가슴 앞에 두고, 한쪽 어깨(요청한 쪽, 아니면 가장 가까운 쪽)를 밀림 속으로 돌리며, 흐름에 맞춰 작고 빠른 걸음을 걷습니다. 방향이 주어지면 스스로 그쪽으로 밀고 갑니다. 쓰러져 있으면 머리를 보호합니다. 해제할 때까지 유지됩니다.",
+          "crowdFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "random": "방향, 지점, 물체 대신 쓰는 동작 고유의 방향이며, 스스로 바뀝니다.",
+            "side": "밀림 속으로 돌리는 어깨입니다. −1은 왼쪽, 1은 오른쪽, 0은 가장 가까운 쪽입니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "curl": "발에서 떨어져 몸을 둥글게 웅크립니다(등, 목, 엉덩이, 무릎을 접음). 서 있으면 먼저 몸을 낮춥니다. 해제할 때까지 유지됩니다.",
+          "curlFields": {
+            "value": "손이 가슴에서 무릎 쪽으로 벌어지는 정도이며, 0에서 1까지입니다. 기본값은 0입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "dangle": "손으로 붙잡고 있는 것(봉, 갈고리, 자신을 지탱하는 것)에 매달려 사람처럼 흔들림을 가라앉힙니다. 내려갈 때는 다리를 접고 올라갈 때는 펴며, 몸은 긴장도 설정만큼 팽팽합니다. 바닥에서 겨우 떨어진 상태면 다리를 찹니다. 해제할 때까지 유지됩니다.",
+          "dangleFields": {
+            "value": "발이 바닥에서 떨어진 뒤 다리가 차는 시간(초)이며, 0에서 5까지입니다. 기본값은 0입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "dodge": "지지하는 것에서 벗어나 요청한 방향으로 몸을 던집니다. 그쪽으로 기울고 낮추며 걸음이 뒤따라 잡습니다. 던져지면 스스로 끝납니다.",
+          "dodgeFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "drag": "몸의 한 부위(요청하면 짝도 함께: 두 손목, 두 발목)를 감는 줄로 한 지점이나 한 방향으로 끌어당깁니다. 몸이 두 발로 서거나 바닥을 따라 따라옵니다. 해제할 때까지 유지됩니다.",
+          "dragFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "part": "해당하는 몸의 부위이며, 순번으로 지정합니다. 값이 없으면 가슴입니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "twin": "참이면 동작이 이 부위의 반대쪽 짝에도 적용됩니다(두 손목, 두 발목).",
+            "value": "부위를 당기는 속도이며, 다리 길이 단위/초(조종하는 몸 기준)로 0에서 40까지입니다. 기본값은 1.5입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "fatigue": "시간이 지남에 따라 몸을 지치게 합니다. 더 약해지고, 더 낮아지고, 등이 굽습니다. 해제할 때까지 유지됩니다.",
+          "fatigueFields": {
+            "value": "지칠 때까지 걸리는 시간(초)이며, 0에서 600까지입니다. 기본값은 4입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "flail": "두 발로 서서 휩쓸리다가 바닥에서는 구르며 손으로 몸을 두드립니다. 불타는 몸입니다. 해제할 때까지 유지됩니다.",
+          "flailFields": {
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "flinch": "다가오는 것을 향해 잠깐 가드를 올리고, 몸을 돌리고 낮춥니다. 던져지면 스스로 끝납니다.",
+          "flinchFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "force": "몸의 한 부위(요청하면 짝도 함께)를 체중의 일정 비율로 한 방향이나 한 지점을 향해 밉니다. 서 있으면 몸이 밀림에 기댑니다. 해제할 때까지 유지됩니다.",
+          "forceFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "part": "해당하는 몸의 부위이며, 순번으로 지정합니다. 값이 없으면 가슴입니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "twin": "참이면 동작이 이 부위의 반대쪽 짝에도 적용됩니다(두 손목, 두 발목).",
+            "value": "미는 힘이며, 몸 체중의 배수로 0에서 20까지입니다. 기본값은 0.3입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "forceLean": "발목과 엉덩이가 버티거나 걸음이 따라가는 체중의 일정 비율로 몸통을 한 방향으로 밉니다. 기대어지거나 끌려가는 몸입니다. 해제할 때까지 유지됩니다.",
+          "forceLeanFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "random": "방향, 지점, 물체 대신 쓰는 동작 고유의 방향이며, 스스로 바뀝니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "friction": "각 부위의 마찰을 그 부위가 비비는 비율에 따라 조절합니다. 기름을 바른 몸이나 진흙을 뒤집어쓴 몸입니다. 해제할 때까지 유지됩니다.",
+          "frictionFields": {
+            "value": "부위의 마찰에 적용하는 배율이며 0에서 10까지입니다. 1 미만이면 몸이 미끄러지고 그 이상이면 달라붙습니다. 기본값은 0.2입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "giveWay": "시간이 지남에 따라 모든 근육을 풉니다. 다리가 꺾이고 몸이 몸을 보호하거나 허우적대지 않고 쓰러집니다. 기절하거나 죽은 상태입니다. 해제할 때까지 유지됩니다.",
+          "giveWayFields": {
+            "value": "근육이 풀리는 데 걸리는 시간(초)이며, 0에서 60까지입니다. 기본값은 0.4입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "grabAndThrow": "다른 인형의 옷깃과 허리띠를 붙잡아 바닥에서 들어 올리며 자신의 엉덩이를 뒤로 돌리고, 한 걸음 내디뎌 요청한 쪽(없으면 오른쪽)으로 돌아서며 상대의 도움닫기가 그쪽으로 향할 때 놓습니다. 더 무겁거나 버티는 몸은 밀리기만 하거나 자신을 함께 쓰러뜨립니다. 던져지면 스스로 끝납니다.",
+          "grabAndThrowFields": {
+            "object": "붙잡아 던질 인형이며, 그 부위 중 하나입니다.",
+            "side": "던지려고 돌아서는 쪽입니다. −1은 왼쪽, 1은 오른쪽, 0은 오른쪽입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "guard": "한 지점, 물체, 방향을 향해 가드를 들고 팔뚝을 머리와 다가오는 것 사이에 둡니다. 막기, 쳐내기입니다. 해제할 때까지 유지됩니다.",
+          "guardFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "health": "체력이 떨어짐에 따라 모든 근육과 그 버티는 힘을 약하게 하고, 반응을 늦추며, 자세를 가라앉힙니다. 해제할 때까지 유지됩니다.",
+          "healthFields": {
+            "value": "몸의 체력이며 0에서 1까지입니다(1은 완전히 건강). 기본값은 0.5입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "hipsLean": "몸통이 발 위에서 뒤로 기우는 동안 엉덩이를 한 방향으로 밉니다. 엉덩이 치기, 골반 흔들기입니다. 해제할 때까지 유지됩니다.",
+          "hipsLeanFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "random": "방향, 지점, 물체 대신 쓰는 동작 고유의 방향이며, 스스로 바뀝니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "holdHands": "다른 인형의 주어진 부위(손, 손목, 팔, 어깨)를 지정한 손(없으면 가장 가까운 손)으로 잡고 유지합니다. 두 몸이 맞잡은 손을 통해 당김을 느끼며 팔은 팔처럼 양보합니다. 쓰러지는 상대는 버틸 수 있는 동안 매달리고, 손이 붙들 수 있는 한계를 넘으면 놓칩니다. 해제할 때까지 유지됩니다.",
+          "holdHandsFields": {
+            "at": "다른 몸의 손을 잡는 세계의 지점(m)입니다.",
+            "object": "손을 잡는 인형이며, 그 부위 중 하나입니다(손, 손목, 팔, 어깨).",
+            "side": "잡는 손입니다. −1은 왼쪽, 1은 오른쪽, 0은 가장 가까운 쪽입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "hop": "제자리에서 또는 한 방향을 따라, 두 발로 또는 요청한 쪽 발로 다른 쪽 발을 든 채 반복해서 뜁니다. 웅크리고, 다리로 밀고, 공중에서 다리를 모으고, 무릎을 굽혀 착지합니다. 해제할 때까지 유지됩니다.",
+          "hopFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "random": "방향, 지점, 물체 대신 쓰는 동작 고유의 방향이며, 스스로 바뀝니다.",
+            "side": "뛰는 발입니다. −1은 왼쪽, 1은 오른쪽, 0은 두 발입니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "injuredArm": "한 팔을 아낍니다. 근육이 약하고 어떤 반사도 팔을 자세 잡지 않습니다. 해제할 때까지 유지됩니다.",
+          "injuredArmFields": {
+            "side": "다친 팔입니다. −1은 왼쪽, 1은 오른쪽, 0은 양쪽입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "injuredLeg": "한 다리를 아낍니다. 근육이 약하고 체중이 다른 다리로 옮겨 갑니다. 해제할 때까지 유지됩니다.",
+          "injuredLegFields": {
+            "side": "다친 다리입니다. −1은 왼쪽, 1은 오른쪽, 0은 양쪽입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "ladder": "발 지점이 주어진 사다리(가장 낮은 가로대 중앙 아래)를 오릅니다. 가로대는 가는 길에 찾습니다. 한 번에 한 팔다리씩 다음 가로대로 옮기며 가로대 위 세 지점으로 버티고 몸통은 가로대 가까이 둡니다. 올라갈 때는 꼭대기에서 멈추고, 내려올 때는 바닥에서 사다리를 떠납니다. 해제할 때까지 유지됩니다.",
+          "ladderFields": {
+            "at": "사다리의 발 지점입니다. 세계에서 가장 낮은 가로대 중앙 아래의 한 점(m)입니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "value": "오르는 속도이며, 기본 오르기 속도의 배수로 −2에서 2까지입니다. 음수면 내려갑니다. 0이면 매달려 있습니다. 기본값은 1입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "lean": "선 채로 몸을 기울이고 몸통을 한 방향으로 굽힙니다. 한 지점, 한 물체, 한 축을 향하거나 스스로 바뀌는 방향입니다. 해제할 때까지 유지됩니다.",
+          "leanFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "random": "방향, 지점, 물체 대신 쓰는 동작 고유의 방향이며, 스스로 바뀝니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "lift": "몸을 한 부위(요청하면 짝도 함께)로 한 지점이나 한 방향을 향해 들어 올리며, 둘 다 없으면 위로 올립니다. 발이 떨어지면 놓이지도 버티지도 않고 매달립니다. 속도가 0이면 줄이 부위를 제자리에 붙들어 몸이 고정됩니다. 해제할 때까지 유지됩니다.",
+          "liftFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "part": "해당하는 몸의 부위이며, 순번으로 지정합니다. 값이 없으면 가슴입니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "twin": "참이면 동작이 이 부위의 반대쪽 짝에도 적용됩니다(두 손목, 두 발목).",
+            "value": "부위를 들어 올리는 속도이며, 다리 길이 단위/초(조종하는 몸 기준)로 0에서 40까지입니다. 0이면 부위를 제자리에 둡니다. 기본값은 1입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "mantle": "두 손으로 턱에 매달려 몸을 끌어올립니다(팔이 매달림 쥐기 설정의 힘으로 가슴을 손 쪽으로 당기고 그 위로 밉니다). 한 다리를 윗면에 올리고(요청한 쪽, 아니면 오른쪽) 이어서 다른 다리를 올린 뒤 위에서 몸을 세웁니다. 자기 체중에 비해 너무 약하면 반쯤 올라가다 포기하고 매달려 있습니다. 해제할 때까지 유지됩니다.",
+          "mantleFields": {
+            "side": "턱에 먼저 올리는 다리입니다. −1은 왼쪽, 1은 오른쪽, 0은 오른쪽입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "oneLeg": "한 다리로 섭니다(요청한 쪽, 아니면 체중이 실린 쪽). 다른 다리는 듭니다. 먼저 체중이 발로 옮겨 가고 팔이 벌어집니다. 발목과 엉덩이가 버티는 것보다 센 밀림은 발을 다시 내려놓게 하며, 몸이 안정되면 다시 듭니다. 해제하면 다시 두 다리로 섭니다. 해제할 때까지 유지됩니다.",
+          "oneLegFields": {
+            "side": "몸이 서 있는 다리입니다. −1은 왼쪽, 1은 오른쪽, 0은 체중이 실린 쪽입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "pedal": "발이 공중에 있는 동안 다리를 서로 반 바퀴씩 어긋나게 페달 밟듯 움직입니다. 해제할 때까지 유지됩니다.",
+          "pedalFields": {
+            "side": "해당 쪽입니다. −1은 왼쪽, 1은 오른쪽, 0은 양쪽입니다.",
+            "value": "페달 밟기의 박자이며, 반사의 기본 박자의 배수로 −4에서 4까지입니다. 음수면 거꾸로 밟습니다. 기본값은 1입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "pushPull": "주어진 물건에 두 손을 얹어(밀 때는 가까운 면에, 당길 때는 윗면에) 걸으며 앞으로 나아가게 합니다. 물건에서 멀어지거나 물건 쪽으로 오며, 물건이 맞서는 것에 기댑니다. 상자가 움직이지 않으면 힘을 주고, 발은 접지력을 넘을 때만 미끄러집니다. 해제할 때까지 유지됩니다.",
+          "pushPullFields": {
+            "object": "밀거나 당길 물건이며, 움직임을 따라갑니다.",
+            "value": "물건을 움직이는 속도이며, 다리 길이 단위/초(조종하는 몸 기준)로 −1에서 1까지입니다. 양수면 밀고, 음수면 당깁니다. 기본값은 0.3입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "recoil": "손이 쏘는 것(총구에 있는 무기, 없으면 손)을 발사선을 따라 뒤로, 그리고 위로 밀어냅니다. 겨누는 팔이 양보하고 그 선이 올라간 뒤 둘 다 돌아옵니다. 던져지면 스스로 끝납니다.",
+          "recoilFields": {
+            "side": "쏘는 손입니다. −1은 왼쪽, 1은 오른쪽, 0은 양쪽입니다.",
+            "value": "반동이 몸 전체에 주는 속도이며, 다리 길이 단위/초(조종하는 몸 기준)로 0에서 6까지입니다. 기본값은 0.15입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "ride": "타는 것(탈것이나 어떤 몸이든)에 앉으며, 좌석은 그 물체의 주어진 지점입니다(없으면 원점). 엉덩이와 무릎을 굽히고 손을 허벅지에 얹은 채 몸을 내려놓고, 발에서 떨어져 지탱되며(균형 없음, 앉아 있는 동안 쓰러지지 않음) 좌석을 움직이는 것에 흔들립니다. 자신의 값만큼 긴장을 풀거나 굳어 있습니다. 좌석에서 튕겨 나가면 낙하 반사가 이어받습니다. 해제할 때까지 유지됩니다.",
+          "rideFields": {
+            "at": "타는 물체에서 좌석의 지점(m)입니다. 값이 없으면 물체의 원점입니다.",
+            "object": "타는 대상입니다. 탈것이나 어떤 몸이든이며, 움직임을 따라갑니다.",
+            "value": "타는 동안 몸이 얼마나 굳어 있는지이며, 0(의식 없음, 근육 이완)에서 1(굳음, 긴장)까지입니다. 기본값은 0입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "rise": "누운 채로 애니메이션 없이 바닥을 짚은 자신의 근육으로 일어납니다. 배를 대고, 팔로 올라서고, 무릎을 몸 아래로 모은 뒤 한 발(요청한 쪽, 아니면 오른쪽)을 내딛고 섭니다. 쓰러진 쪽에서 애니메이션 없이 일어나는 것과 같습니다. 너무 약하면 다시 눕고 바닥에 있는 동안 더 시도하지 않습니다. 해제할 때까지 유지됩니다.",
+          "riseFields": {
+            "side": "일어서는 발입니다. −1은 왼쪽, 1은 오른쪽, 0은 오른쪽입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "shiver": "모든 관절로 떨며 근육이 긴장됩니다. 추위나 두려움입니다. 해제할 때까지 유지됩니다.",
+          "shiverFields": {
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "spasm": "모든 관절을 거칠고 빠른 경련으로 흔들며 등을 젖히고 제자리에 쓰러집니다. 감전입니다. 해제할 때까지 유지됩니다.",
+          "spasmFields": {
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "staggerWalk": "애니메이션 없이 한 방향을 따라, 설정(걸음걸이)의 보폭으로 걷습니다. 체중이 앞으로 실리고 걸음이 이를 따라잡습니다. 취한 사람이나 지친 몸처럼입니다. 한쪽 다리가 더 약하면 절뚝거립니다. 해제할 때까지 유지됩니다.",
+          "staggerWalkFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "random": "방향, 지점, 물체 대신 쓰는 동작 고유의 방향이며, 스스로 바뀝니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "stream": "공기나 물의 흐름처럼 각 부위를 밉니다. 부위가 드러내는 면적과 흐름 속도의 제곱에 따라 달라집니다. 해제할 때까지 유지됩니다.",
+          "streamFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "value": "흐름의 속도이며, 다리 길이 단위/초(조종하는 몸 기준)로 0에서 200까지입니다. 기본값은 12입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "strike": "자유로운 손(쪽을 요청하면 한쪽만)을 한 지점, 한 물체, 한 방향을 향해 체중을 실어 내뻗고 다시 거둡니다. 주먹질이나 두 손으로 밀기입니다. 던져지면 스스로 끝납니다.",
+          "strikeFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "side": "치는 손입니다. −1은 왼쪽, 1은 오른쪽, 0은 양쪽입니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "sway": "머리가 늘어지고 팔에 힘이 없으며 반응이 느린 채 발 위에서 비틀거립니다. 어지럽거나 취한 상태입니다. 해제할 때까지 유지됩니다.",
+          "swayFields": {
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "swim": "세계의 물(물리의 물) 속에서 뜰 만큼 충분히 잠기면 한 방향을 따라 헤엄칩니다(방향이 없으면 위로: 제자리에서 숨 쉬려 머리를 물 밖으로 내밉니다). 팔이 당기고 다리가 차며, 팔다리를 받치는 물의 저항도 수영을 익힌 만큼 작용합니다. 수영을 못하거나 너무 약하거나 지쳤으면 아무것도 밀지 못하고 물이 데려가는 곳에서 허우적댑니다. 해제할 때까지 유지됩니다.",
+          "swimFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "swing": "손에 든 것(방망이, 검)을 한 지점, 한 물체, 한 방향을 향해 휘두릅니다. 팔을 뒤로 젖히고, 몸통과 엉덩이가 앞서며, 팔은 관절만으로 타격 속에 던져져 그 너머까지 갑니다. 닿은 타격은 멈추고 쥐는 힘으로 버티는 팔을 흔듭니다. 쥐는 힘에는 한계가 있습니다. 던져지면 스스로 끝납니다.",
+          "swingFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "side": "휘두르는 손입니다. −1은 왼쪽, 1은 오른쪽, 0은 오른쪽입니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "throwObject": "손에 든 것을 한 지점, 한 물체, 한 방향을 향해 던집니다(가벼우면 한 손, 무거우면 두 손). 팔을 뒤로 젖히고, 몸통을 돌리고 체중을 뒤에 두며, 도움닫기는 관절만으로 주어집니다. 물건이 지점이 요구하는 속도(또는 놓는 지점에서는 팔이 준 속도)로 가면 놓고, 이어서 마무리 동작을 합니다. 던져지면 스스로 끝납니다.",
+          "throwObjectFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "side": "던지는 손입니다. −1은 왼쪽, 1은 오른쪽, 0은 오른쪽입니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "wallPush": "벽을 향해 비틀거리며 반응 시간 뒤에 벽에 손을 얹고 팔꿈치를 양보하며 멈춘 뒤 다시 두 발로 밀어냅니다. 팔이 허용하는 것보다 빨리 닿으면 고개를 돌린 채 벽을 팔뚝으로 받습니다. 해제할 때까지 유지됩니다.",
+          "wallPushFields": {
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "wallSlide": "벽에 밀려 등으로 벽을 받치고 다리가 꺾이게 둡니다. 벽을 따라(등은 벽에 붙이고 머리는 떼고) 미끄러져 앉으며, 무릎을 세우거나 발이 미끄러지는 곳에서는 다리를 뻗습니다. 해제할 때까지 유지됩니다.",
+          "wallSlideFields": {
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "weightless": "몸 무게의 일정 부분을 덜어냅니다. 절반부터는 뜨며(균형도 착지도 없음) 팔다리는 아무것도 짓누르지 않는 몸이 취하는 자세가 됩니다. 해제할 때까지 유지됩니다.",
+          "weightlessFields": {
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          },
+          "yank": "몸의 한 부위(요청하면 짝도 함께)를 한 지점이나 한 방향으로 단번에 당기며 팔다리가 양보합니다. 던져지면 스스로 끝납니다.",
+          "yankFields": {
+            "at": "세계에서 겨냥하는 지점(m)입니다. 물체가 있으면 그 물체의 해당 위치를 지점이 이후에 따라갑니다.",
+            "object": "겨냥하는 물체이며 움직임을 따라갑니다. 그 원점이나 그 위에 지정한 지점입니다. 다른 몸을 겨냥하는 동작에서는 다른 인형의 한 부위입니다.",
+            "part": "해당하는 몸의 부위이며, 순번으로 지정합니다. 값이 없으면 가슴입니다.",
+            "toward": "동작이 향하는 세계의 방향입니다. 길이는 상관없고 방향만 읽습니다(0이 아닌 벡터).",
+            "twin": "참이면 동작이 이 부위의 반대쪽 짝에도 적용됩니다(두 손목, 두 발목).",
+            "value": "부위를 당기는 속도이며, 다리 길이 단위/초(조종하는 몸 기준)로 0에서 40까지입니다. 기본값은 1입니다.",
+            "weight": "진행 중인 동작과 반사 가운데 이 동작의 몫이며, 0에서 1까지입니다. 기본값은 1입니다."
+          }
+        }
+      },
+      "staging": {
+        "bed": "트램펄린의 매트입니다. 움직이는 부분, 각 방향의 너비, 두께와 모서리에 그려지는 프레임 기둥입니다.",
+        "bedFields": {
+          "mass": "움직이는 매트 부분(매트와 스프링 일부)이며, 몸 질량에 대한 비율입니다.",
+          "post": "프레임 기둥의 정사각 단면의 한 변이며, 모서리마다 하나씩 있습니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "side": "각 방향의 매트 너비입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "thick": "매트의 두께입니다. 조종하는 몸의 다리 길이 단위입니다."
+        },
+        "car": "시리즈의 몸이 타고 달리는 자동차이며, 좌석 지점(몸의 골반이 있는 곳)을 기준으로 다리 길이 단위입니다.",
+        "carFields": {
+          "back": "좌석 지점 뒤쪽 등받이의 거리이며, 등받이 면에서 그 지점까지입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "backThick": "등받이의 두께입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "bonnet": "바닥 위 보닛의 높이입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "cushion": "좌석 지점 아래 쿠션 윗면의 높이이며, 골반 하나의 두께입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "dash": "좌석 앞 계기판 가까운 면의 거리이며, 앉은 몸의 무릎 조금 앞입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "dashThick": "계기판의 두께입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "dashTop": "엉덩이 위 계기판 윗면의 높이입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "edge": "쿠션이 좌석 지점 앞으로, 무릎 앞까지 뻗는 거리입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "floor": "좌석 아래 바닥 윗면의 높이이며, 몸의 종아리 높이입니다. 앉으면 무릎이 엉덩이만큼 높습니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "floorThick": "바닥의 두께입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "frontAxle": "좌석 앞 앞차축의 거리입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "mass": "자동차의 질량이며, 몸 질량에 대한 비율입니다. 성인에게는 스포츠카의 질량입니다.",
+          "nose": "자동차의 앞부분이 좌석 앞으로 뻗는 거리입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "rearAxle": "좌석 뒤 뒷차축의 거리입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "roadBehind": "도로가 자동차 뒤로 뻗는 거리입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "roadLong": "도로의 길이입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "roadThick": "지면 윗면 아래 도로 슬래브의 두께입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "roadWide": "자동차가 따라가는 도로의 너비입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "shoulders": "등받이가 어깨까지 올라오는 높이입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "sill": "엉덩이를 넘어 중앙에서 문턱 안쪽 면까지의 간격입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "sillThick": "문턱의 두께입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "sillTop": "문턱 윗면의 높이입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "tail": "자동차의 뒷부분이 좌석 뒤로 뻗는 거리입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "thigh": "몸의 자리와 그 뒤의 좌석 지점 사이의 거리이며, 허벅지와 앉았을 때 앞에 놓이는 발입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "track": "자동차 중앙에서 각 바퀴까지의 간격입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "under": "바퀴 중심이 바닥 아래면보다 아래에 있는 정도입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "wallDeep": "이 벽의 깊이입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "wallHigh": "자동차가 들이받는 도로를 가로지르는 벽의 높이입니다. 보닛만큼 높고 앉은 몸보다 낮습니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "wheel": "바퀴의 반지름입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "wheelWide": "바퀴의 너비입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "wide": "승객실의 절반 너비입니다. 조종하는 몸의 다리 길이 단위입니다."
+        },
+        "ground": "장면의 바닥입니다. 조종하는 몸의 다리 길이 단위입니다.",
+        "groundFields": {
+          "barLong": "몸이 가는 길을 가로지르는 막대의 길이입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "barSide": "막대의 정사각 단면의 한 변입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "deck": "지면 위 움직이는 플랫폼 윗면의 높이입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "ice": "얼음판의 두께입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "landing": "턱이나 계단 층계참 윗면의 너비와 깊이, 그리고 빔의 길이입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "onto": "매달린 출발에서 손이 플랫폼 윗면을 가장자리 너머로 잡는 거리입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "platform": "올라갈 플랫폼의 깊이이며, 가까운 면부터입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "rung": "사다리 가로대의 정사각 단면의 한 변입니다(실제 사다리는 3~5cm). 조종하는 몸의 다리 길이 단위입니다.",
+          "span": "바닥판(얼음, 움직이는 플랫폼, 경사, 계단, 트램펄린 매트)이 몸의 자리에서 각 방향으로 뻗는 거리입니다. 몇 걸음입니다. 경사의 슬래브 두께이기도 합니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "standBehind": "이 지지대가 몸의 자리 뒤로 뻗는 거리입니다. 앞쪽은 발바닥 끝까지입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "standWide": "매달린 출발이 서 있는 지지대의 너비이며, 몸이 가는 길을 가로지르는 방향입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "wallThick": "벽의 두께입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "wallWide": "몸이 가는 길을 가로지르는 벽의 너비입니다. 조종하는 몸의 다리 길이 단위입니다."
+        },
+        "start": "연출의 출발 자세에 고유한 크기입니다.",
+        "startFields": {
+          "hangDrop": "두 손으로 붙잡은 뒤 매달린 출발 아래에서 바닥이 낮아지는 정도입니다. 출발했던 지지대가 이 높이만큼 치워집니다. 조종하는 몸의 높이 단위입니다.",
+          "lift": "물건을 든 출발이 물건을 공중에 들고 있도록 손이 물건과 함께 올라가는 정도입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "throwAt": "높이가 주어지지 않았을 때 시연용 던지기가 겨냥하는 발바닥 위 높이입니다. 가슴입니다. 조종하는 몸의 높이 단위입니다."
+        },
+        "things": "시리즈의 장면에 들어 있는 손이 닿는 물체입니다.",
+        "thingsFields": {
+          "objectMass": "손이 닿는 큐브의 질량이며, 몸 질량에 대한 비율입니다.",
+          "objectRight": "몸의 오른쪽에서 큐브가 있는 위치입니다. 조종하는 몸의 높이 단위입니다.",
+          "objectSide": "몸의 손이 닿는 큐브의 한 변입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "objectUp": "바닥 위에서 큐브가 있는 위치입니다. 조종하는 몸의 높이 단위입니다.",
+          "weaponHigh": "오른손에 든 무기의 높이입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "weaponLong": "오른손에 든 무기의 길이이며, 몸 앞쪽 방향으로 손 중앙에서부터입니다. 조종하는 몸의 다리 길이 단위입니다.",
+          "weaponMass": "오른손에 든 무기의 질량이며, 몸 질량에 대한 비율입니다.",
+          "weaponWide": "오른손에 든 무기의 너비입니다. 조종하는 몸의 다리 길이 단위입니다."
+        },
+        "wait": "연출에서 각 단계 전의 대기 시간이며, 가장 가까운 프레임으로 반올림됩니다.",
+        "waitFields": {
+          "carry": "물건을 든 출발에서 몸이 물건을 공중에 들기까지의 최대 대기 시간입니다. 단위는 초입니다.",
+          "grip": "붙잡거나 매달린 출발에서 손이 잡기까지의 최대 대기 시간입니다. 단위는 초입니다.",
+          "hang": "매달린 출발에서 서 있던 지지대를 치운 뒤 몸이 매달리기까지의 최대 대기 시간입니다. 단위는 초입니다.",
+          "lie": "누운 출발(그리고 거기에 놓인 다른 몸)에서 낙하 뒤 몸이 정지하기까지의 최대 대기 시간입니다. 단위는 초입니다.",
+          "make": "시뮬레이션에서 몸이 만들어지기, 즉 세계의 물리가 돌아가기까지의 최대 대기 시간입니다. 단위는 초입니다.",
+          "place": "몸이 활성 상태로 넘어가기 전에 장면 위, 애니메이션 위에 몸을 놓도록 주어진 시간입니다. 몸들은 거기에 정지한 채 있습니다. 단위는 초입니다.",
+          "seat": "말을 타거나 차에 탄 출발에서 몸이 탈것에 앉기까지의 최대 대기 시간입니다. 단위는 초입니다.",
+          "settle": "시리즈가 시작되기 전에 발로 선 채 활성 상태로 보내는 시간입니다(공중에서 놓인 몸은 제외). 시리즈의 다른 몸도 그만큼 서 있습니다. 단위는 초입니다.",
+          "turned": "시리즈의 다른 몸이 올바른 방향으로 돌아선 뒤 활성 상태로 넘어가기 전에 애니메이션 위에 머무는 시간입니다. 단위는 초입니다.",
+          "weapon": "시리즈가 시작되기 전에 무기가 오른손에 연결되도록 주어진 시간입니다. 단위는 초입니다."
+        }
       }
     },
     "cameraPost": {

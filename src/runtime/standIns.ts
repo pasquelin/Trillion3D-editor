@@ -3,9 +3,8 @@ import type { Engine } from '@/engine/loadEngine'
 import type { Actor } from '@/model/level'
 import { runEach } from '@shared/collections'
 import { nothing, ownOf } from './actors'
-import { freeAfterFrame } from './afterFrame'
 import { buildActor, loadModel, type AssetSource, type BuildOptions } from './build'
-import { leaveForGood } from './objectGone'
+import { destroyForGood } from './objectGone'
 
 /** An actor no scene file holds, standing in a world until it is taken away. */
 type StandIn = {
@@ -25,9 +24,9 @@ type StandInPlace = {
 
 /**
  * `actor` — what a sequence spawns — built under the place's parent, its model streamed while it
- * stands. Taken away, it leaves the scene and goes whole: at once its model (one landing later too)
- * and the material file it wears; after the world's next frame, which may still draw or name them,
- * what that file built, its own material and its node.
+ * stands. Taken away, it goes whole and at once: its model (one landing later too), the material
+ * file it wears, its node; what that file built and its own material after the world's next frame,
+ * which may still draw them.
  */
 export function standIn(place: StandInPlace, actor: Actor): StandIn {
   const { engine, scene, parent, assets, options } = place
@@ -42,17 +41,7 @@ export function standIn(place: StandInPlace, actor: Actor): StandIn {
     remove() {
       if (!standing) return
       standing = false
-      // Out of the scene first, though what it holds refuses to go.
-      object.removeFromParent()
-      try {
-        leaveForGood(object, options.world, [own])
-      } finally {
-        // A view's camera may have hidden its marker in the last frame: the engine walks a node
-        // that stood apart again on the next one, and a destroyed one stops it drawing
-        // (`ecarts-moteur.md`). No second's deadline: a hidden page draws none, and the node
-        // holds no GPU memory.
-        freeAfterFrame([{ dispose: () => object.destroy() }], options.world, { deadline: false })
-      }
+      destroyForGood(object, options.world, own)
     },
   }
 }

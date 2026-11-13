@@ -34,8 +34,8 @@ const QUALITY: readonly string[] = [
   'contactShadowOverrideCastingIntensity',
   'contactShadowOverrideNonCastingIntensity',
   'contactShadowMethod',
-  'contactShadowBendSurfaceThickness',
-  'contactShadowBendMaxLights',
+  'contactShadowSurfaceThickness',
+  'contactShadowMaxLights',
   'contactShadowIntensityMode',
   'contactShadowIntensityFadeStart',
   'contactShadowIntensityFadeLength',
@@ -623,8 +623,8 @@ export const SHADOWS_GATES: readonly Gate[] = [
       'contactShadowOverrideCastingIntensity',
       'contactShadowOverrideNonCastingIntensity',
       'contactShadowMethod',
-      'contactShadowBendSurfaceThickness',
-      'contactShadowBendMaxLights',
+      'contactShadowSurfaceThickness',
+      'contactShadowMaxLights',
       'contactShadowIntensityMode',
       'contactShadowIntensityFadeStart',
       'contactShadowIntensityFadeLength',
@@ -635,8 +635,8 @@ export const SHADOWS_GATES: readonly Gate[] = [
   // `sdk-browser/src/frame/render/encodeBendContact.ts`: `contactView.contactShadowMethod !== 1 ||`.
   {
     fields: [
-      'contactShadowBendSurfaceThickness',
-      'contactShadowBendMaxLights',
+      'contactShadowSurfaceThickness',
+      'contactShadowMaxLights',
       'contactShadowIntensityMode',
       'contactShadowIntensityFadeStart',
       'contactShadowIntensityFadeLength',
