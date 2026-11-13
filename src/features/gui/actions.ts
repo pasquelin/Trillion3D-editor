@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { templateStem, UNNAMED } from '@/features/library/templateWords'
+import { templateStem } from '@/features/library/templateWords'
 import { UI_ELEMENT_TYPES, holdsChildren, type UiBinding, type UiElement } from '@shared/domain/ui'
 import { UI_RESOLUTIONS, UI_RESOLUTION_IDS, uiResolutionOf } from '@shared/domain/uiResolution'
 import { uiJsonSchema } from '@shared/domain/uiSchema'
@@ -17,6 +17,7 @@ import {
   updateUiElement,
 } from '@/engines/gui/guiCommands'
 import type { GuiState } from '@/engines/gui/guiState'
+import { createFields } from '@/features/document/fileDocumentFamily'
 import { projectDocuments } from '@/features/play/projectDocuments'
 import { frontPathOf, openDocument } from '@/features/shell/documents'
 import { newId } from '@/helpers/ids'
@@ -251,14 +252,8 @@ const GUI_FILE_ACTIONS: ActionDef[] = [
     title: 'actions.gui.create',
     description: `Creates an interface file from a template in <name>.ui.json of the folder of the gui role (GUI by default, found by its role marker) or of folder, opens it in the GUI editor and returns its path. showInLevel also makes the open scene show it when the game starts. library.list { kind: "gui" } says what every template does. The essentials: empty, hud (a score and a health bar), mainMenu (a title and Play / Quit buttons), pause (a veil and Resume / Quit), mainMenuControls and pauseControls (the same with a Controls button). Their words are English placeholders to replace. Every control carries an interaction.action that scripts receive in onUiAction, slider and checkbox values in event.value: gui.get lists them. The huds and hud elements hold no control, so they leave the pointer to the game, and their readings are bound to game.state keys (gui.get lists document bindings: a script writes game.state.health = 50 and the bar, which runs from 0 to 100, follows; until then the placeholder shows). ${FORMAT_HINT}`,
     input: z.object({
-      name: z
-        .string()
-        .min(1)
-        .optional()
-        .describe(`File name without extension, e.g. "HUD". ${UNNAMED}`),
       template: GuiTemplate.default('empty'),
-      folder: z.string().optional().describe('Project folder; default the gui role\'s, "GUI"'),
-      open: z.boolean().default(true),
+      ...createFields('HUD', { role: 'gui' }),
       showInLevel: z.boolean().default(false),
     }),
     risk: 'files',
