@@ -29,6 +29,23 @@ export type ReliefSculptOperation =
 
 export type ReliefChunkRows = { from: number; to: number }
 
+/**
+ * One disk stroke on one relief, every brush's input. Smooth and flatten read the surface under
+ * the stroke through `overlays` and `armed`; raise and paint write without reading it.
+ */
+type ReliefDiskInput = ReliefDiskStroke & {
+  samples: HeightmapSamples
+  extent: ReliefExtent
+  /** The armed overlay's deltas, or the painted mask's weights: what the stroke writes into. */
+  sculpt?: ReliefSculpt
+  grain?: number
+  /** The chunk rows to visit; every row when absent. */
+  rows?: ReliefChunkRows
+  /** The enabled overlays under the armed one. */
+  overlays?: readonly ReliefOverlay[]
+  armed?: { alpha: number; mask?: ReliefMask }
+}
+
 export function reliefChunkRowsInDisk(
   samples: HeightmapSamples,
   extent: ReliefExtent,
@@ -50,165 +67,72 @@ export function applyReliefSculpt(
   extent: ReliefExtent,
   sculpt: ReliefSculpt | undefined,
   operation: ReliefSculptOperation,
-  grain = RELIEF_CHUNK_TEXELS,
+  grain?: number,
   rows?: ReliefChunkRows,
-  overlays: readonly ReliefOverlay[] = [],
-  armed?: { alpha: number; mask?: ReliefMask },
+  overlays?: readonly ReliefOverlay[],
+  armed?: ReliefDiskInput['armed'],
 ): ReliefSculpt {
-  const { disk, amount } = operation
-  const falloff = operation.falloff ?? 0
-  if (operation.kind === 'raiseDisk') {
-    return raiseReliefDisk(samples, extent, sculpt, disk, amount, falloff, grain, rows)
-  }
-  if (operation.kind === 'smooth') {
-    return smoothReliefDisk(
-      samples,
-      extent,
-      sculpt,
-      disk,
-      amount,
-      falloff,
-      grain,
-      rows,
-      overlays,
-      armed,
-    )
-  }
-  if (operation.kind === 'flatten') {
-    return flattenReliefDisk(
-      samples,
-      extent,
-      sculpt,
-      disk,
-      operation.target,
-      amount,
-      falloff,
-      grain,
-      rows,
-      overlays,
-      armed,
-    )
-  }
-  return paintReliefMask(samples, extent, sculpt, disk, amount, falloff, grain, rows)
+  const { disk, amount, falloff } = operation
+  const input = { samples, extent, sculpt, disk, amount, falloff, grain, rows, overlays, armed }
+  if (operation.kind === 'raiseDisk') return raiseReliefDisk(input)
+  if (operation.kind === 'smooth') return smoothReliefDisk(input)
+  if (operation.kind === 'flatten') return flattenReliefDisk({ ...input, target: operation.target })
+  return paintReliefMask(input)
 }
 
-export function raiseReliefDisk(
-  samples: HeightmapSamples,
-  extent: ReliefExtent,
-  sculpt: ReliefSculpt | undefined,
-  disk: ReliefDisk,
-  amount: number,
-  falloff = 0,
-  grain = RELIEF_CHUNK_TEXELS,
-  rows?: ReliefChunkRows,
-): ReliefSculpt {
+export function raiseReliefDisk(input: ReliefDiskInput): ReliefSculpt {
+  const { amount } = input
   // No mask here: a raise writes its delta whole, and the overlay's own mask attenuates it at
   // read time — applied at both ends, a painted weight of 0.5 rendered 0.25 and never came back.
-  return addDiskDeltas(
-    samples,
-    extent,
-    sculpt,
-    disk,
-    falloff,
-    grain,
-    rows,
-    (_sx, _sz, weight) => amount * weight,
-  )
+  return addDiskDeltas(input, (_sx, _sz, weight) => amount * weight)
 }
 
 /**
  * Pulls combined height toward the 3×3 neighbourhood mean. The correction is written into
  * `sculpt` so disabling that overlay restores the surface — never mutates the base or others.
  */
-export function smoothReliefDisk(
-  samples: HeightmapSamples,
-  extent: ReliefExtent,
-  sculpt: ReliefSculpt | undefined,
-  disk: ReliefDisk,
-  amount: number,
-  falloff = 0,
-  grain = RELIEF_CHUNK_TEXELS,
-  rows?: ReliefChunkRows,
-  overlays: readonly ReliefOverlay[] = [],
-  armed?: { alpha: number; mask?: ReliefMask },
-): ReliefSculpt {
-  const read = combinedRead(samples, grain, overlays, sculpt, extent, armed)
-  return addDiskDeltas(samples, extent, sculpt, disk, falloff, grain, rows, (sx, sz, weight) => {
-    const combined = read(sx, sz)
-    return (neighbourMean(read, samples, sx, sz) - combined) * amount * weight
-  })
+export function smoothReliefDisk(input: ReliefDiskInput): ReliefSculpt {
+  const { samples } = input
+  return pullCombined(input, (read, sx, sz) => neighbourMean(read, samples, sx, sz))
 }
 
 /**
  * Pulls combined height toward `target` (sample space). Same write rule as smooth: the
  * armed overlay holds the correction.
  */
-export function flattenReliefDisk(
-  samples: HeightmapSamples,
-  extent: ReliefExtent,
-  sculpt: ReliefSculpt | undefined,
-  disk: ReliefDisk,
-  target: number,
-  amount: number,
-  falloff = 0,
-  grain = RELIEF_CHUNK_TEXELS,
-  rows?: ReliefChunkRows,
-  overlays: readonly ReliefOverlay[] = [],
-  armed?: { alpha: number; mask?: ReliefMask },
-): ReliefSculpt {
-  const read = combinedRead(samples, grain, overlays, sculpt, extent, armed)
-  return addDiskDeltas(
-    samples,
-    extent,
-    sculpt,
-    disk,
-    falloff,
-    grain,
-    rows,
-    (sx, sz, weight) => (target - read(sx, sz)) * amount * weight,
-  )
+export function flattenReliefDisk(input: ReliefDiskInput & { target: number }): ReliefSculpt {
+  const { target } = input
+  return pullCombined(input, () => target)
 }
 
 /** Mixes brush intensity into a painted mask. Rim keeps the previous weight so overlapping dabs hold. */
-export function paintReliefMask(
-  samples: HeightmapSamples,
-  extent: ReliefExtent,
-  weights: ReliefSculpt | undefined,
-  disk: ReliefDisk,
-  amount: number,
-  falloff = 0,
-  grain = RELIEF_CHUNK_TEXELS,
-  rows?: ReliefChunkRows,
-): ReliefSculpt {
-  return addDiskDeltas(
-    samples,
-    extent,
-    weights,
-    disk,
-    falloff,
-    grain,
-    rows,
-    () => clamp(amount, 0, 1),
-    'mix',
-  )
+export function paintReliefMask(input: ReliefDiskInput): ReliefSculpt {
+  const weight = clamp(input.amount, 0, 1)
+  return addDiskDeltas(input, () => weight, 'mix')
 }
 
-function combinedRead(
-  samples: HeightmapSamples,
-  grain: number,
-  overlays: readonly ReliefOverlay[],
-  sculpt: ReliefSculpt | undefined,
-  extent?: ReliefExtent,
-  armed?: { alpha: number; mask?: ReliefMask },
-): ReliefRead {
-  return reliefReader(
+/**
+ * Smooth and flatten: the combined height (the overlays, then the armed sculpt) moves `amount`
+ * of the way to `goal`, the correction written into the armed sculpt.
+ */
+function pullCombined(
+  input: ReliefDiskInput,
+  goal: (read: ReliefRead, sx: number, sz: number) => number,
+): ReliefSculpt {
+  const {
     samples,
-    grain,
-    [
-      ...overlays,
-      ...(sculpt ? [{ enabled: true, alpha: armed?.alpha ?? 1, sculpt, mask: armed?.mask }] : []),
-    ],
     extent,
+    sculpt,
+    amount,
+    grain = RELIEF_CHUNK_TEXELS,
+    overlays = [],
+    armed,
+  } = input
+  const own = sculpt ? [{ enabled: true, alpha: armed?.alpha ?? 1, sculpt, mask: armed?.mask }] : []
+  const read = reliefReader(samples, grain, [...overlays, ...own], extent)
+  return addDiskDeltas(
+    input,
+    (sx, sz, weight) => (goal(read, sx, sz) - read(sx, sz)) * amount * weight,
   )
 }
 
@@ -233,16 +157,11 @@ function neighbourMean(
 }
 
 function addDiskDeltas(
-  samples: HeightmapSamples,
-  extent: ReliefExtent,
-  sculpt: ReliefSculpt | undefined,
-  disk: ReliefDisk,
-  falloff: number,
-  grain: number,
-  rows: ReliefChunkRows | undefined,
+  input: ReliefDiskInput,
   deltaAt: (sx: number, sz: number, weight: number) => number,
   write: 'add' | 'set' | 'mix' = 'add',
 ): ReliefSculpt {
+  const { samples, extent, sculpt, disk, falloff = 0, grain = RELIEF_CHUNK_TEXELS, rows } = input
   const span = diskSamples(samples, extent, disk)
   const distanceX = Float64Array.from({ length: span.maxX - span.minX + 1 }, (_, at) => {
     const dx = extent.origin.x + (span.minX + at) * span.stepX - disk.x
