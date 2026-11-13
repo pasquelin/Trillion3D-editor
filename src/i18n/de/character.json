@@ -92,9 +92,6 @@
       "settingsHint": "Wie diese Bewegung, die für ein anderes Skelett gemacht wurde, auf diesen Charakter übergeht und unter welchem Namen sie gespeichert wird.",
       "scale": "Skalierung der Bewegung (×)",
       "autoScale": "Automatische Skalierung",
-      "root": "Bewegung",
-      "travel": "Mit Fortbewegung",
-      "inPlace": "Auf der Stelle",
       "name": "Dateiname",
       "failed": "Vorgang fehlgeschlagen. Prüfen Sie Quelle und Charakter und versuchen Sie es erneut.",
       "roles": {

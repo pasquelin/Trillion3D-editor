@@ -92,9 +92,6 @@
       "settingsHint": "Come questo movimento, fatto per un altro scheletro, passa su questo personaggio, e con quale nome viene salvato.",
       "scale": "Scala (×)",
       "autoScale": "Dimensione auto",
-      "root": "Percorso",
-      "travel": "Con spostamento",
-      "inPlace": "Sul posto",
       "name": "File",
       "failed": "Operazione non riuscita. Controlla la sorgente e il personaggio, poi riprova.",
       "roles": {

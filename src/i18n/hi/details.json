@@ -231,8 +231,7 @@
         "cylinder": "सिलेंडर",
         "hull": "उत्तल आवरण",
         "triangles": "सटीक मेश",
-        "compound": "संयुक्त",
-        "heightField": "Height Field"
+        "compound": "संयुक्त"
       },
       "halfExtents": "आधे आयाम (m)",
       "radius": "त्रिज्या (m)",

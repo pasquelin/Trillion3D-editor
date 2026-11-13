@@ -1,9 +1,5 @@
 {
- "pending": {
-  "all": [
-   "details.collision.shapes.heightField"
-  ]
- },
+ "pending": {},
  "stale": {},
  "sources": {
   "actions": {
@@ -874,9 +870,6 @@
     "settingsHint": "7bbaf9",
     "scale": "f2c72a",
     "autoScale": "7ca1e0",
-    "root": "243d01",
-    "travel": "58b5b1",
-    "inPlace": "92cb2d",
     "name": "ab8114",
     "failed": "bd2e79",
     "roles": {
@@ -1952,8 +1945,7 @@
      "cylinder": "63b256",
      "hull": "a0c05a",
      "triangles": "250363",
-     "compound": "a555cd",
-     "heightField": "ca91c7"
+     "compound": "a555cd"
     },
     "halfExtents": "533616",
     "radius": "de5b54",

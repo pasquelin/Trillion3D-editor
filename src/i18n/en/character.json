@@ -92,9 +92,6 @@
       "settingsHint": "How this motion, made for another skeleton, carries over to this character, and the name it is saved under.",
       "scale": "Scale (×)",
       "autoScale": "Auto scale",
-      "root": "Movement",
-      "travel": "Travel",
-      "inPlace": "In place",
       "name": "File name",
       "failed": "Operation failed. Check the source and character, then try again.",
       "roles": {
