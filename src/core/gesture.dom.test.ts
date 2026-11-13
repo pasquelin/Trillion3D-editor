@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createFileDocuments } from '@/stores/fileDocuments'
-import { beginEditGesture, endEditGesture, heldEditGesture, inEditGesture } from './gesture'
+import { GestureCancelled } from './historySteps'
+import {
+  beginEditGesture,
+  endEditGesture,
+  heldEditGesture,
+  heldGestureEnded,
+  inEditGesture,
+} from './gesture'
 
 const focusedField = () => {
   const field = document.createElement('input')
@@ -11,6 +18,7 @@ const focusedField = () => {
 }
 
 afterEach(() => {
+  window.dispatchEvent(new Event('pointerup'))
   endEditGesture()
   document.body.replaceChildren()
 })
@@ -43,13 +51,19 @@ describe('the gesture a field holds', () => {
   })
 })
 
+/** A document and the edit a field's hand makes in it, in the gesture the field holds. */
+function edited() {
+  // `as`: the document holds only the values these tests write themselves.
+  const documents = createFileDocuments({ parse: value => value as { n: number } })
+  documents.hold('a.json', { n: 0 })
+  const typed = (n: number) =>
+    inEditGesture(heldEditGesture(), () => documents.change('a.json', { n }))
+  return { documents, typed }
+}
+
 describe('a move along the history while a box is typed in', () => {
   it('leaves what it types next to land, as a step of its own', () => {
-    // `as`: the document holds only the values this test writes itself.
-    const documents = createFileDocuments({ parse: value => value as { n: number } })
-    documents.hold('a.json', { n: 0 })
-    const typed = (n: number) =>
-      inEditGesture(heldEditGesture(), () => documents.change('a.json', { n }))
+    const { documents, typed } = edited()
     focusedField()
     beginEditGesture()
     typed(1)
@@ -58,5 +72,29 @@ describe('a move along the history while a box is typed in', () => {
 
     expect(documents.held('a.json').value).toEqual({ n: 2 })
     expect(documents.held('a.json').history.past).toHaveLength(1)
+  })
+
+  it('lets an agent waiting for the box go on at once', async () => {
+    const { documents, typed } = edited()
+    focusedField()
+    beginEditGesture()
+    typed(1)
+    let over = false
+    void heldGestureEnded().then(() => (over = true))
+    documents.undo('a.json')
+
+    await vi.waitFor(() => expect(over).toBe(true), { timeout: 500 })
+  })
+
+  it('drops the rest of a drag begun while a box has the focus, as any drag’s', () => {
+    const { documents, typed } = edited()
+    focusedField()
+    window.dispatchEvent(new Event('pointerdown'))
+    beginEditGesture()
+    typed(1)
+    documents.undo('a.json')
+
+    expect(() => typed(2)).toThrow(GestureCancelled)
+    expect(documents.held('a.json').value).toEqual({ n: 0 })
   })
 })

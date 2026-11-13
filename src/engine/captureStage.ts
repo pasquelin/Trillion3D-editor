@@ -3,6 +3,7 @@ import { THUMBNAIL_SIZE } from '@shared/domain/project'
 import { orElse } from '@shared/promises'
 import { offScreenHost } from '@/engines/core/offScreenHost'
 import { keyedQueue } from '@/helpers/keyedQueue'
+import { disposeWorld } from '@/runtime/worldGone'
 import { loadEngine, type Engine } from './loadEngine'
 import { THUMBNAIL_GROUND } from './thumbnailGround'
 
@@ -85,7 +86,7 @@ async function opened(): Promise<Held> {
     return { engine, world, host, film: world.toneMapping, clear: false }
   } catch (error) {
     // Nothing of a world that did not open is left in the page: the next shot opens its own.
-    world?.dispose()
+    if (world) disposeWorld(world)
     host.remove()
     throw error
   }
@@ -115,7 +116,7 @@ async function release(): Promise<void> {
       console.warn('[trillion3d-editor] a hold on the capture world was not given back', error)
     }
   }
-  stage?.world.dispose()
+  if (stage) disposeWorld(stage.world)
   stage?.host.remove()
 }
 

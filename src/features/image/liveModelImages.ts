@@ -144,9 +144,9 @@ async function reachIfCompiled(key: string, at: Shown, path: string) {
   const found = await at.found
   // The picture as it stands now — a stroke may have replaced it meanwhile —; let go, nothing.
   const now = shown.get(key)
-  if (!now) return
-  now.manifests = new Set([...now.manifests, ...found])
-  if (!now.manifests.has(path)) return
+  if (!now || !found.includes(path)) return
+  // Listed from now on: the next models of what was compiled are shown without a read.
+  if (!now.manifests.has(path)) now.manifests = new Set([...now.manifests, ...found])
   // One call per record of the path, as any stroke makes them.
   await eachModel(recordsOf(new Set([path]), now.index), model =>
     model.setImage(now.index, now.picture),

@@ -4,6 +4,7 @@ import { framingOf, planSystem } from '@/runtime/particles/plan'
 import { createEditStreaming } from './editStreaming'
 import { followEngineStats, watchFrames } from './frameReadout'
 import type { Engine } from './loadEngine'
+import { disposeWorld } from '@/runtime/worldGone'
 import { pictureAspect } from './navigationMath'
 import { poseTriple } from './poseTriple'
 import { AXIS_COLOR } from './viewAids'
@@ -203,7 +204,7 @@ export function createPreviewStage(
     dispose() {
       stats?.stop()
       stopWatching()
-      world.dispose()
+      disposeWorld(world)
     },
     lights,
     stand(subject) {
