@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { UNNAMED } from '@/features/library/templateWords'
 import {
   ANIMATION_GRAPH_EXTENSION,
   AnimationGraphFile,
@@ -10,7 +9,7 @@ import {
 } from '@shared/domain/animationGraph'
 import { withItemAt } from '@shared/collections'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { fileFamily } from '@/features/document/fileDocumentFamily'
+import { createFields, fileFamily } from '@/features/document/fileDocumentFamily'
 import { noProject } from '@/stores/project'
 import { animationGraphDocuments } from './animationGraphDocuments'
 import { ANIMATION_GRAPH_TEMPLATES, AnimationGraphTemplate } from './animationLibrary'
@@ -78,15 +77,13 @@ const ANIMATION_GRAPH_READ_ACTIONS: ActionDef[] = [
       presets: ANIMATION_GRAPH_TEMPLATES,
     }),
   }),
-  defineAction({
-    name: 'animationGraph.get',
-    title: 'actions.animationGraph.get',
-    description: `Reads an animation graph as the editor holds it (unsaved edits included): the graph, whether it is dirty, and the problem a save would report. ${FORMAT_HINT}`,
-    input: z.object({ path: PATH }),
-    risk: 'read',
-    unavailable: noProject,
-    run: async ({ path }) => answer(await family.target(path, false)),
-  }),
+  family.getAction(
+    {
+      path: PATH,
+      description: `Reads an animation graph as the editor holds it (unsaved edits included): the graph, whether it is dirty, and the problem a save would report. ${FORMAT_HINT}`,
+    },
+    answer,
+  ),
 ]
 
 const ANIMATION_GRAPH_EDIT_ACTIONS: ActionDef[] = [
@@ -96,16 +93,7 @@ const ANIMATION_GRAPH_EDIT_ACTIONS: ActionDef[] = [
     description: `Creates an animation graph from a starting point in <name>.anim.json of the folder of the animations role (Animations by default, found by its role marker, laid down if missing) or of folder, opens it in the animation graph editor and returns its path and graph. character: idle, walk, stepLeft, stepRight and jump on the Hero's shipped clips, driven by speed, strafe, grounded and jumped. The others are made of the same pieces, on the clips the app ships (${ANIMATION_GRAPH_TEMPLATES.join(', ')}): idleOnly, idleBreathing, idleBriefcase, idleHappy, idleSad, idleShift, walkOnly and jumpOnly loop one clip on any character; idleVariety goes round three idles on any character; the rest read what the character controller publishes, so they answer only on a model under the Player Start: idleWalk, idleWalkStrafe, idleWalkJump (the character less its side steps or its jump), walkStartStop (WalkStart and WalkStop around the walk), runningJump (RunningJump past 2 m/s), strafeBlend and directionalBlend (Blend Spaces of Walk, StrafeLeft, StrafeRight; no clip walks backwards), footsteps (a "footstep" event per foot, heard with game.on), ledgeFall (the Jump clip on walking off a ledge), completeCharacter (the character with footsteps, runningJump and ledgeFall). Point a model actor's animator.graph at the path to play it. ${FORMAT_HINT}`,
     input: z.object({
       preset: AnimationGraphTemplate.default('character'),
-      name: z
-        .string()
-        .min(1)
-        .optional()
-        .describe(`File name without extension, e.g. "hero". ${UNNAMED}`),
-      folder: z
-        .string()
-        .optional()
-        .describe('Project folder; default the animations role\'s, "Animations"'),
-      open: z.boolean().default(true),
+      ...createFields('hero', { role: 'animations' }),
     }),
     risk: 'files',
     unavailable: noProject,

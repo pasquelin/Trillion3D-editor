@@ -176,19 +176,13 @@ export const PHYSICS_ASSET_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: () => family.list(asset => ({ model: asset.model, parts: asset.parts.length })),
   }),
-  defineAction({
-    name: 'physicsAsset.get',
-    title: 'actions.physicsAsset.get',
-    description: `Reads a physics asset as its tab holds it, unsaved edits included, and the engine's problems with it (ragdoll.check: { part, field, message }, none for one a ragdoll is made of). ${FORMAT_HINT}`,
-    input: z.object({ path: PATH }),
-    risk: 'read',
-    unavailable: noProject,
-    run: async ({ path }) => {
-      const at = await family.target(path, false)
-      const asset = family.value(at)
-      return { ...answer(at), problems: await problemsOf(asset) }
+  family.getAction(
+    {
+      path: PATH,
+      description: `Reads a physics asset as its tab holds it, unsaved edits included, and the engine's problems with it (ragdoll.check: { part, field, message }, none for one a ragdoll is made of). ${FORMAT_HINT}`,
     },
-  }),
+    async at => ({ ...answer(at), problems: await problemsOf(family.value(at)) }),
+  ),
   defineAction({
     name: 'physicsAsset.setPart',
     title: 'actions.physicsAsset.setPart',

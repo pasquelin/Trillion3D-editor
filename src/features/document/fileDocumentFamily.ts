@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { isUnder } from '@shared/domain/folder'
+import { DEFAULT_ROLE_PATHS, type FolderRole } from '@shared/domain/folderRole'
 import { messageOf } from '@shared/guards'
 import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
 import { UNNAMED } from '@/features/library/templateWords'
@@ -296,14 +297,21 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
 
 /**
  * What a family's `create` takes beside its starting point: the file's name (`example` shows one),
- * its folder (`folder` by default) and whether its tab opens.
+ * its folder (`folder` by default; given a role, that role's folder, named by its starting path)
+ * and whether its tab opens.
  */
-export const createFields = (example: string, folder: string) => ({
-  name: z
-    .string()
-    .min(1)
-    .optional()
-    .describe(`File name without extension, e.g. "${example}". ${UNNAMED}`),
-  folder: z.string().optional().describe(`Project folder; default "${folder}"`),
-  open: z.boolean().default(true),
-})
+export function createFields(example: string, folder: string | { role: FolderRole }) {
+  const fallback =
+    typeof folder === 'string'
+      ? `"${folder}"`
+      : `the ${folder.role} role's, "${DEFAULT_ROLE_PATHS[folder.role]}"`
+  return {
+    name: z
+      .string()
+      .min(1)
+      .optional()
+      .describe(`File name without extension, e.g. "${example}". ${UNNAMED}`),
+    folder: z.string().optional().describe(`Project folder; default ${fallback}`),
+    open: z.boolean().default(true),
+  }
+}

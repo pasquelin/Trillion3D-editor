@@ -168,10 +168,19 @@ const COMPOSED_KEYS: readonly string[] = [
   ...INPUT_MAP_VIEWS.flatMap(view => [`game.scriptView.${view}`, `game.inputMap.viewHint.${view}`]),
   // The animation graph, whose editor speaks the same three views.
   ...ANIMATION_GRAPH_VIEWS.map(view => `game.animationGraph.viewHint.${view}`),
-  // The save, undo and redo `fileFamily` names for each family edited as forms.
-  ...['inputMap', 'animationGraph'].flatMap(kind =>
-    ['save', 'undo', 'redo'].map(step => `actions.${kind}.${step}`),
-  ),
+  // The titles `fileFamily` composes from a family's kind: save, undo and redo for every family,
+  // and get for all but the Level Sequence, whose get opens its tab and is written by hand.
+  ...[
+    'inputMap',
+    'animationGraph',
+    'material',
+    'skybox',
+    'physicsAsset',
+    'hlodLayer',
+    'particleSystem',
+    'dataTable',
+  ].flatMap(kind => ['get', 'save', 'undo', 'redo'].map(step => `actions.${kind}.${step}`)),
+  ...['save', 'undo', 'redo'].map(step => `actions.levelSequence.${step}`),
   // The landscape panel, ADS's world panel.
   ...GROUND_MATERIAL_CHANNELS.map(channel => `world.groundChannel_${channel}`),
   ...LAYER_BLENDS.map(blend => `world.layerBlend_${blend}`),
@@ -269,7 +278,7 @@ const COMPOSED_KEYS: readonly string[] = [
     `documents.scriptTemplateHints.${id}`,
   ]),
   // The material editor: its templates, domains, blend modes, the engine's node kinds, the
-  // outputs and the properties of its nodes, the palette's categories, the save, undo and redo.
+  // outputs and the properties of its nodes, the palette's categories.
   ...MATERIAL_TEMPLATES.flatMap(id => [
     `documents.materialTemplates.${id}`,
     `documents.materialTemplateHints.${id}`,
@@ -305,7 +314,6 @@ const COMPOSED_KEYS: readonly string[] = [
       choice => `material.choices.${prop}.${choice}`,
     ),
   ),
-  ...['save', 'undo', 'redo'].map(step => `actions.material.${step}`),
   // Shortcuts & mouse: the schemes, the fly modes, the scopes a key acts in.
   ...NAVIGATION_PRESETS.map(preset => `settings.navigationPreset.${preset}`),
   ...FLY_MODES.map(mode => `settings.navigationCustomFly.${mode}`),
@@ -373,7 +381,6 @@ const COMPOSED_KEYS: readonly string[] = [
     `details.hlod.stages.${stage}`,
     `details.hlod.stageHints.${stage}`,
   ]),
-  ...['get', 'save', 'undo', 'redo'].map(step => `actions.hlodLayer.${step}`),
   // The particle system editor: its views, its stack's stages, modules and fields, the words of
   // their choices, and its templates in the « Nouveau… » window.
   ...PARTICLE_SYSTEM_VIEWS.flatMap(view => [
@@ -450,13 +457,11 @@ const COMPOSED_KEYS: readonly string[] = [
     `documents.particleTemplates.${template}`,
     `documents.particleTemplateHints.${template}`,
   ]),
-  ...['get', 'save', 'undo', 'redo'].map(step => `actions.particleSystem.${step}`),
   // The sky: its dials, each with the sentence that explains it, its projections, and the sizes
   // File › Export the sky offers.
   ...ADJUSTMENT_FIELDS.flatMap(field => [field.labelKey, field.hintKey]),
   ...Object.values(SKYBOX_VIEW_LABELS),
   ...FACE_SIZES.map(size => `skybox.exportFaces${size}`),
-  ...['save', 'undo', 'redo'].map(step => `actions.skybox.${step}`),
   // The data table editor: its views, a word and a line per column type, the templates, the bar's
   // tools and the row menu's, each a word and its hint.
   ...DATA_TABLE_VIEWS.flatMap(view => [
@@ -480,7 +485,6 @@ const COMPOSED_KEYS: readonly string[] = [
     `dataTable.menu.${row}`,
     `dataTable.menu.${row}Hint`,
   ]),
-  ...['get', 'save', 'undo', 'redo'].map(step => `actions.dataTable.${step}`),
   'details.kinds.particleEffect',
   'place.descriptions.particleEffect',
   'place.categories.effects',

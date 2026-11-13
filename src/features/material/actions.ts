@@ -1,12 +1,11 @@
 import { z } from 'zod'
 import { orElse } from '@shared/promises'
-import { UNNAMED } from '@/features/library/templateWords'
 import { withField } from '@shared/collections'
 import { defined, messageOf } from '@shared/guards'
 import { defineAction, editContext, runPart, type ActionDef } from '@/core/actions/registry'
 import { costMaterial, inspectMaterial, releaseCheck } from '@/engine/materialCheck'
 import { loadMaterialNodes } from '@/engine/materialNodes'
-import { fileFamily } from '@/features/document/fileDocumentFamily'
+import { createFields, fileFamily } from '@/features/document/fileDocumentFamily'
 import { mergedInto } from '@/model/engineFields'
 import { Color, MaterialDesc, type ActorOf } from '@/model/level'
 import {
@@ -328,15 +327,13 @@ const MATERIAL_READ_ACTIONS: ActionDef[] = [
       templates: MATERIAL_TEMPLATES,
     }),
   }),
-  defineAction({
-    name: 'material.get',
-    title: 'actions.material.get',
-    description: `Reads a material file as the editor holds it (unsaved edits included): the asset, its parameters (an instance's: its parent's, each with its value and whether it is overridden), the faults of its last build (by node), whether it is dirty and the problem a save would report. ${FORMAT_HINT}`,
-    input: z.object({ path: PATH }),
-    risk: 'read',
-    unavailable: noProject,
-    run: async ({ path }) => answer(await family.target(path, false)),
-  }),
+  family.getAction(
+    {
+      path: PATH,
+      description: `Reads a material file as the editor holds it (unsaved edits included): the asset, its parameters (an instance's: its parent's, each with its value and whether it is overridden), the faults of its last build (by node), whether it is dirty and the problem a save would report. ${FORMAT_HINT}`,
+    },
+    answer,
+  ),
   defineAction({
     name: 'material.nodes',
     title: 'actions.material.nodes',
@@ -393,17 +390,8 @@ const MATERIAL_FILE_ACTIONS: ActionDef[] = [
     description: `Creates a material file from a template in <name>${MATERIAL_EXTENSION} of the folder of the materials role (Materials by default, found by its role marker, laid down if missing) or of folder, opens it in the material editor and returns its path and asset. Templates, every id in the input's enum and in material.list: the essentials — default (a plain lit surface), metal, glass (physical, translucent), emissive, graph (the starting graph: BaseColor, Roughness and Metallic parameters wired into the outputs, ready for instances), lightFunction, postProcess, volume, function (a material function: one functionInput wired to one functionOutput, for other graphs' functionCall nodes), instance (a material instance; give parent); then the library, all built on engine nodes with no image to supply, their graphs exposing parameters (Amount, Tint, Speed, Scale…) for instances: metals (gold, chrome, stainlessSteel…), aged metals (rustedSteel, brushedSteel, tarnishedCopper…), paints, plastics, car paints, minerals (concrete, marble, brickWall…), woods, organics (skinLight, wax, eyeball…), nature (grass, snow, windyLeaves…), fabrics, glasses, gems, liquids (ocean, honey…), glowing neons and LEDs, surface effects (lava, hologram, forceField, dissolve, portal…), stylized (toon, unlit, wireframe, shadowCatcher, prototypeGrid…); and, by what wears them, screen effects (rainOnLens, nightVision, crt, depthFog…: the postProcess domain, added to the scene's post-process materials), light functions (windowBlinds, cloudShadows, caustics…: a light's lightFunction) and volumes (smokeVolume, groundMist…: worn by a mesh whose box they fill, under a volumetric fog). With parent, the file is an instance of that material whatever the template. Wear it with material.assign. ${FORMAT_HINT}`,
     input: z.object({
       template: MaterialTemplate.default('default'),
-      name: z
-        .string()
-        .min(1)
-        .optional()
-        .describe(`File name without extension, e.g. "Rock". ${UNNAMED}`),
-      folder: z
-        .string()
-        .optional()
-        .describe('Project folder; default the materials role\'s, "Materials"'),
+      ...createFields('Rock', { role: 'materials' }),
       parent: z.string().optional().describe('Makes an instance of this material file'),
-      open: z.boolean().default(true),
     }),
     risk: 'files',
     unavailable: noProject,

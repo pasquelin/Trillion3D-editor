@@ -69,15 +69,13 @@ const INPUT_MAP_READ_ACTIONS: ActionDef[] = [
       presets: INPUT_MAP_TEMPLATES,
     }),
   }),
-  defineAction({
-    name: 'inputMap.get',
-    title: 'actions.inputMap.get',
-    description: `Reads a control map as the editor holds it (unsaved edits included): the map, whether it is dirty, and the problem a save would report. ${FORMAT_HINT}`,
-    input: z.object({ path: PATH }),
-    risk: 'read',
-    unavailable: noProject,
-    run: async ({ path }) => answer(await family.target(path, false)),
-  }),
+  family.getAction(
+    {
+      path: PATH,
+      description: `Reads a control map as the editor holds it (unsaved edits included): the map, whether it is dirty, and the problem a save would report. ${FORMAT_HINT}`,
+    },
+    answer,
+  ),
 ]
 
 const INPUT_MAP_EDIT_ACTIONS: ActionDef[] = [
