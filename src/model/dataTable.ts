@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { AssetKind } from './assetKind'
 import { Color } from './level'
 
 /**
@@ -14,30 +15,8 @@ const FORMAT = 'trillion3d.table'
 /** The first column's name, in the file, in a CSV and in what a script reads. */
 export const NAME_COLUMN = 'Name'
 
-/** The asset kinds an asset column can take; none listed takes every file (`project.ts`). */
-export const DataAssetKind = z.enum([
-  'level',
-  'script',
-  'texture',
-  'model',
-  'audio',
-  'video',
-  'data',
-  'text',
-  'gui',
-  'inputMap',
-  'animationGraph',
-  'levelSequence',
-  'foliageType',
-  'material',
-  'particleSystem',
-  'dataTable',
-  'skybox',
-  'hlodLayer',
-  'physicsAsset',
-  'pawn',
-  'other',
-])
+/** The asset kinds an asset column can take; none listed takes every file (`assetKind.ts`). */
+export const DataAssetKind = AssetKind
 export type DataAssetKind = z.infer<typeof DataAssetKind>
 export const DATA_ASSET_KINDS = DataAssetKind.options
 

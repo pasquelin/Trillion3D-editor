@@ -1,5 +1,12 @@
 import { linearRgbOf } from '@shared/domain/color'
-import { kindOf, kindReads, shadingReads, slotsOf } from '@/runtime/materialParams'
+import {
+  kindOf,
+  kindReads,
+  PHYSICAL_DEFAULTS,
+  PHYSICAL_FIELDS,
+  shadingReads,
+  slotsOf,
+} from '@/runtime/materialParams'
 import type { MaterialDesc } from './level'
 import {
   STATIC_SWITCH,
@@ -78,19 +85,7 @@ function surfaceFieldNames(desc: MaterialDesc): string[] {
     ...(model.subsurfaceColor ? ['subsurfaceColor'] : []),
     ...(model.subsurfaceOpacity ? ['subsurfaceOpacity'] : []),
     ...(model.iris ? ['irisMask', 'irisDistance'] : []),
-    ...(reads.physical
-      ? [
-          'transmission',
-          'ior',
-          'thickness',
-          'clearcoat',
-          'clearcoatRoughness',
-          'sheen',
-          'sheenColor',
-          'sheenRoughness',
-          'specularIntensity',
-        ]
-      : []),
+    ...(reads.physical ? PHYSICAL_FIELDS : []),
     ...slotsOf(kind),
     // Where the maps go: the numbers an instance can change. The mode itself is the parent's, and
     // a density has nothing to do under one that stretches.
@@ -125,15 +120,7 @@ const FIELD_DEFAULTS: Record<string, ParameterValue> = {
   subsurfaceOpacity: 1,
   irisMask: 0.5,
   irisDistance: 0.5,
-  transmission: 0,
-  ior: 1.5,
-  thickness: 0,
-  clearcoat: 0,
-  clearcoatRoughness: 0,
-  sheen: 0,
-  sheenColor: '#000000',
-  sheenRoughness: 0,
-  specularIntensity: 0.5,
+  ...PHYSICAL_DEFAULTS,
   tilesPerMetre: 0,
   uvOffsetU: 0,
   uvOffsetV: 0,
