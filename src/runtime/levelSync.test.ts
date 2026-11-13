@@ -511,6 +511,23 @@ describe('a model whose object leaves the scene for good', () => {
     expect(late.destroyed).toHaveBeenCalledTimes(1)
     expect(scene.children).not.toContain(late.model)
   })
+
+  // Its view gone with its world, a read that failed said the model "could not be loaded".
+  it('says nothing of a load that failed once its view went', async () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    let fail: (error: Error) => void = () => undefined
+    const models = { load: () => new Promise<LoadedModel>((_, reject) => (fail = reject)) }
+    const root = engine.object.group()
+    new engine.Scene().add(root)
+    const sync = createLevelSync(engine, models, root, NO_ASSETS, { editor: true, world: NO_WORLD })
+    sync.sync(levelOf(modelActor(CRATE)))
+    await settle()
+
+    sync.stop()
+    fail(new Error('its device is gone'))
+    await settle()
+    expect(warned).not.toHaveBeenCalled()
+  })
 })
 
 type Hook = Parameters<LightWorld['onFrame']>[0]

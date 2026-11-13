@@ -95,6 +95,11 @@ export const componentsOf = (
 
 const isPlayer = (other: ActorHandle | PlayerHandle): other is PlayerHandle => 'respawn' in other
 
+/**
+ * A script's handle over `core`. Once the actor is destroyed its reads still answer where it fell,
+ * and its writes reach nothing: its node and its material are the run's to let go — a spawn's own
+ * material is freed once its frame is drawn.
+ */
 export function createActorHandle(
   core: ActorCore,
   world: ActorWorld,
@@ -110,6 +115,7 @@ export function createActorHandle(
     return [p.x, p.y, p.z]
   }
   const place = (x: number, y: number, z: number) => {
+    if (!core.alive) return
     scratch.set(x, y, z)
     const parent = object.parent
     if (parent) {
@@ -123,8 +129,10 @@ export function createActorHandle(
     warned.add(call)
     world.warn(`${core.name}.${call}: ${why}`)
   }
-  /** The body a physics call needs, or a warning (once) that the actor has none. */
+  /** The body a physics call needs, or a warning (once) that the actor has none; none once it is
+   *  destroyed. */
   const body = (call: string) => {
+    if (!core.alive) return null
     const found = bodyOf(object)
     if (!found && !warned.has(call)) {
       warned.add(call)
@@ -146,7 +154,7 @@ export function createActorHandle(
       return object.visible
     },
     set visible(value: boolean) {
-      object.visible = Boolean(value)
+      if (core.alive) object.visible = Boolean(value)
     },
     getPosition: position,
     setPosition: place,
@@ -155,19 +163,26 @@ export function createActorHandle(
       place(px + x, py + y, pz + z)
     },
     getRotation: () => [object.rotation.x / DEG, object.rotation.y / DEG, object.rotation.z / DEG],
-    setRotation: (x, y, z) => void object.rotation.set(x * DEG, y * DEG, z * DEG),
+    setRotation(x, y, z) {
+      if (core.alive) object.rotation.set(x * DEG, y * DEG, z * DEG)
+    },
     rotate(x, y, z) {
+      if (!core.alive) return
       const r = object.rotation
       r.set(r.x + x * DEG, r.y + y * DEG, r.z + z * DEG)
     },
     getScale: () => [object.scale.x, object.scale.y, object.scale.z],
-    setScale: (x, y, z) => void object.scale.set(x, y, z),
+    setScale(x, y, z) {
+      if (core.alive) object.scale.set(x, y, z)
+    },
     lookAt(x, y, z) {
+      if (!core.alive) return
       // The engine turns a plain node's +Z toward the point; the API promises -Z, as a viewer looks.
       const [px, py, pz] = position()
       object.lookAt(2 * px - x, 2 * py - y, 2 * pz - z)
     },
     setColor(hex) {
+      if (!core.alive) return
       for (const material of materialsOf(object)) material.color.set(hex)
     },
     get material() {

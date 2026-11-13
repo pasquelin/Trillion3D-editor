@@ -466,7 +466,8 @@ export async function loadModel(
   try {
     const model = await scene.load(await assets.url(source))
     // The view went, or the object left, while the model streamed: `scene.load` hung it at the
-    // scene's root, where it would stay.
+    // scene's root, where it would stay. A world disposed meanwhile is asked nothing for it: the
+    // engine lets a disposed world off the models destroyed in it.
     if (!wanted()) {
       model.destroy()
       return
@@ -474,7 +475,9 @@ export async function loadModel(
     group.add(model)
     modelLoaded(source, model, scene)
   } catch (error) {
-    console.warn(`[trillion3d-editor] model ${source} could not be loaded`, error)
+    // Wanted no more — its view gone with its world, or its object left —: what failed of it is
+    // no one's to read.
+    if (wanted()) console.warn(`[trillion3d-editor] model ${source} could not be loaded`, error)
   }
 }
 

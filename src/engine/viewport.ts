@@ -1113,10 +1113,14 @@ export function createViewport(
     world.invalidate()
   }
 
+  /** Who follows the scene's objects from outside the view, told whenever one lands. */
+  const landings = listeners()
+
   /**
    * A look put on, or an object built anew took its actor's place: what wears the
    * scene's objects follows them — a lamp's body, the display mode, what is hidden, the outline,
-   * the bounds. The level itself did not move: nothing else is synced again.
+   * the bounds — and so does whoever hears the landings. The level itself did not move: nothing
+   * else is synced again.
    */
   const relanded = () => {
     if (!synced) return
@@ -1125,6 +1129,7 @@ export function createViewport(
     applyVisibility()
     refreshSelection()
     drawBounds()
+    landings.emit()
     world.invalidate()
   }
 
@@ -1382,6 +1387,9 @@ export function createViewport(
     },
     /** Hears the size the image is drawn at change: the frame budget, a resize, the quality. */
     onRenderSize: resized.on,
+    /** Hears an object built anew take its actor's place — a model compiled again, or drawn by the
+     *  built world now —, or a look put on, the level unchanged: `objectOf` may answer anew. */
+    onLanded: landings.on,
     /** How the surfaces are drawn: the studio's display modes (`displayMode.ts`). */
     setDisplay(mode: DisplayMode) {
       display.setMode(mode)

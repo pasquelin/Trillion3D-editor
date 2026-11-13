@@ -88,19 +88,15 @@ const readsWorld = (actor: Actor): boolean =>
  * `object` leaves the scene for good: its model is destroyed now — the engine draws it as it stood
  * until what replaces it draws —, its lights' files and its own materials `owned` are freed after
  * the world's next frame, which may still draw them, or at once without a world. Never the node
- * itself: a lamp's body moves onto the light that replaces it (`lightMarkers.dress`). A node
- * already destroyed by what held it — a car takes its wheels with it (`vehicle.ts`) — took its
- * model and its place along: its own materials are all that is left.
+ * itself: a lamp's body moves onto the light that replaces it (`lightMarkers.dress`).
  */
 export function leaveForGood(
   object: Object3D,
   world: LightWorld | undefined,
   owned: Iterable<Material | null>,
 ): void {
-  if (object._alive) {
-    releaseObject(object, world)
-    modelIn(object)?.destroy()
-  }
+  releaseObject(object, world)
+  modelIn(object)?.destroy()
   const held: { dispose(): void }[] = []
   for (const material of owned)
     if (material) held.push({ dispose: () => letGoOwnMaterial(material) })
@@ -233,11 +229,9 @@ export function createLevelSync(
     const entry = entries.get(id)
     if (!entry) return
     entries.delete(id)
-    // Children re-parent on their own pass; detach them first so they survive the removal. A node
-    // destroyed already (`leaveForGood`) took its children along.
-    if (entry.object._alive)
-      for (const child of [...entry.object.children])
-        if (typeof child.userData[ACTOR_ID] === 'string') root.add(child)
+    // Children re-parent on their own pass; detach them first so they survive the removal.
+    for (const child of [...entry.object.children])
+      if (typeof child.userData[ACTOR_ID] === 'string') root.add(child)
     leave(entry)
   }
 
@@ -502,9 +496,12 @@ export function createLevelSync(
       // light whose function fails to build never stops the level.
       await Promise.all([...entries.values()].map(entry => lightPlaced(entry.object)))
     },
+    /** Takes every object away, and lets go of every material file's wearer no scene holds now —
+     *  that of what else left with them (a sequence's spawnable) too, objects of its own or not. */
     clear() {
       for (const id of [...entries.keys()]) remove(id)
-      letGo()
+      left = false
+      releaseDetachedMaterials()
     },
     /**
      * A file changed — written, a picture painted and not saved yet, a model compiled again: a mesh
