@@ -6,7 +6,7 @@ import { cn } from '@/helpers/cn'
 import { hitId, sectionsOf, type SearchHit } from '../search'
 import { findSection, type Scope, type SettingsSectionId } from '../sections'
 import { SettingList } from '../Setting/SettingList'
-import { FieldRunList } from '../SettingSchemaList'
+import { SettingSchemaList } from '../SettingSchemaList'
 import { SettingsWindowResultRow } from './SettingsWindowResultRow'
 
 /**
@@ -63,7 +63,7 @@ export function SettingsWindowSearchResults({
                     {t(`settings.families.${run.id}`, { defaultValue: run.id })}
                   </p>
                 )}
-                <FieldRunList run={run} scope={scope} />
+                <SettingSchemaList run={run} scope={scope} />
               </div>
             ))}
 

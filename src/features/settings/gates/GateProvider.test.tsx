@@ -10,9 +10,8 @@ import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { useSettingsDraft, type DraftTarget } from '@/stores/settingsDraft'
 import schemaText from '../../../../public/engine/schema.json?raw'
-import { fieldWords } from '../fieldWords'
 import { descriptorAt } from '../registry'
-import { indexFields, schemaRuns } from '../search'
+import { indexFields, schemaRuns, type FieldRun } from '../search'
 import { SettingList } from '../Setting/SettingList'
 import { SettingSchemaList } from '../SettingSchemaList'
 import { gateReasons } from './gate'
@@ -60,7 +59,20 @@ i18n.addResourceBundle(
   true,
 )
 
-const skyFields = schema.families.find(family => family.name === 'skyQuality')?.fields ?? {}
+const SKY: FieldRun = {
+  id: 'skyQuality',
+  scope: 'families.skyQuality',
+  source: 'settings',
+  section: 'rendering.sky',
+  fields: schema.families.find(family => family.name === 'skyQuality')?.fields ?? {},
+}
+const BOUNCE: FieldRun = {
+  id: 'world',
+  scope: 'world',
+  source: 'settings',
+  section: 'world',
+  fields: { bounce: { type: 'boolean', default: true } },
+}
 
 const draw = () =>
   render(
@@ -71,20 +83,8 @@ const draw = () =>
           return descriptor ? [descriptor] : []
         })}
       />
-      <SettingSchemaList
-        fields={skyFields}
-        source="settings"
-        scope="project"
-        section="rendering.sky"
-        words={fieldWords('families.skyQuality')}
-      />
-      <SettingSchemaList
-        fields={{ bounce: { type: 'boolean', default: true } }}
-        source="settings"
-        scope="project"
-        section="world"
-        words={fieldWords('world')}
-      />
+      <SettingSchemaList run={SKY} scope="project" />
+      <SettingSchemaList run={BOUNCE} scope="project" />
     </GateProvider>,
   )
 

@@ -4,7 +4,7 @@ import { Spinner } from '@/components/Spinner'
 import { WINDOW_GROUP_LABEL } from '@/components/windowStyles'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { schemaRuns } from '../search'
-import { FieldRunList } from '../SettingSchemaList'
+import { SettingSchemaList } from '../SettingSchemaList'
 import { familySection, type Scope } from '../sections'
 
 /**
@@ -29,7 +29,7 @@ export function EngineFamilies({ group, scope }: { group: string; scope: Scope }
           <h3 className={WINDOW_GROUP_LABEL}>
             {t(`settings.families.${family.id}`, { defaultValue: family.id })}
           </h3>
-          <FieldRunList run={family} scope={scope} />
+          <SettingSchemaList run={family} scope={scope} />
         </section>
       ))}
     </div>

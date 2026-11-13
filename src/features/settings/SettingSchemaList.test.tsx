@@ -3,8 +3,8 @@ import '@/testing/setup-fixtures'
 import { fireEvent, render } from '@/testing/library-fixtures'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { FieldSchema } from '@/engine/engineSchema'
-import { fieldWords } from './fieldWords'
 import { useSettingsDraft } from '@/stores/settingsDraft'
+import type { FieldRun } from './search'
 import { SettingSchemaList } from './SettingSchemaList'
 
 const FIELDS: Record<string, FieldSchema> = {
@@ -20,16 +20,15 @@ const controlOf = (name: string) => {
   return control
 }
 
-const draw = () =>
-  render(
-    <SettingSchemaList
-      fields={FIELDS}
-      source="settings"
-      scope="project"
-      section="world"
-      words={fieldWords('world')}
-    />,
-  )
+const RUN: FieldRun = {
+  id: 'world',
+  scope: 'world',
+  source: 'settings',
+  section: 'world',
+  fields: FIELDS,
+}
+
+const draw = () => render(<SettingSchemaList run={RUN} scope="project" />)
 
 afterEach(() => useSettingsDraft.getState().cancel())
 
