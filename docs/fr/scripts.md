@@ -40,7 +40,8 @@ Position, rotation (en degrés) et échelle se lisent et s'écrivent : `getPosit
 - `setColor('#ff8800')` pour peindre le matériau ; `material`, le fichier de matière porté (voir
   [Les matières](#les-matières)) ;
 - `hasTag`, `distanceTo` ;
-- `destroy()` retire l'acteur du jeu, sans toucher au fichier de la scène.
+- `destroy()` retire l'acteur du jeu, sans toucher au fichier de la scène ; sa poignée lit encore
+  où il est tombé (`alive` faux), et ce qu'on y écrit ne fait plus rien.
 
 Sur un corps physique : `impulse(x, y, z)` (en N·s), `getVelocity` et `setVelocity`.
 

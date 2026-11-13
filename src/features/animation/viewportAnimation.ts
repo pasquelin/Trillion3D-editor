@@ -121,6 +121,16 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
   // After the viewport's own sync, which builds the node a model hangs under.
   const later = () => queueMicrotask(sync)
   later()
+  // A model built anew in its actor's place — its manifest compiled again, the built world drawing
+  // it now — is a new node, the level unchanged: its animator, and a sequence's track through it,
+  // would go on posing the old node's model, destroyed with it, and the new one stand still.
+  const offLanded = viewport.onLanded(() => {
+    for (const [id, { object }] of animators)
+      if (viewport.objectOf(id) !== object) {
+        shown = null
+        return later()
+      }
+  })
   const offLevel = useLevelStore.subscribe(later)
   const offPawn = onPawnPreview(later)
   const offProject = useProjectStore.subscribe(later)
@@ -152,6 +162,7 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
 
   return () => {
     sequencers.delete(viewport)
+    offLanded()
     offLevel()
     offPawn()
     offProject()
