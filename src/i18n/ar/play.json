@@ -233,12 +233,12 @@
       "parametersDescription": "القيم التي تُبنى عليها الانتقالات. تنشر اللعبة بعضها بنفسها، والباقي لك.",
       "builtInDescription": "الأولى تنشرها اللعبة عند كل خطوة: السرعة، ملامسة الأرض، القفز. يمكنك استعمالها دون أي تصريح.",
       "parameterKind": "النوع",
-      "parameterKindHelp": "What the parameter holds, and so what a transition can test of it.",
+      "parameterKindHelp": "ما يحتويه المعامل، وبالتالي ما يمكن أن يختبره الانتقال منه.",
       "parameterKinds": {
         "number": "عدد",
         "boolean": "نعم أو لا",
-        "numberHint": "Number: a condition compares it (greater, smaller, equal…), and only a number can drive a state’s speed or a blend of animations.",
-        "booleanHint": "Yes or no: a condition only tests whether it is true or false, like the ground contact the game publishes."
+        "numberHint": "عدد: يقارنه الشرط (أكبر، أصغر، يساوي…)، وحده العدد يمكنه ضبط سرعة حالة أو قيادة مزج الحركات.",
+        "booleanHint": "نعم أو لا: يختبر الشرط فقط ما إذا كان صحيحًا أم خاطئًا، مثل التلامس مع الأرض الذي تنشره اللعبة."
       },
       "addParameter": "إضافة معامل",
       "removeParameter": "حذف هذا المعامل",

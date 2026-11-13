@@ -1,16 +1,5 @@
 {
- "pending": {
-  "all": [
-   "inspector.clipRootMotionHint",
-   "inspector.rootMotion_inPlaceHint",
-   "inspector.rootMotion_travelHint",
-   "inspector.rootMotion_autoHint",
-   "inspector.clipPartHint",
-   "game.animationGraph.parameterKindHelp",
-   "game.animationGraph.parameterKinds.numberHint",
-   "game.animationGraph.parameterKinds.booleanHint"
-  ]
- },
+ "pending": {},
  "stale": {},
  "sources": {
   "actions": {

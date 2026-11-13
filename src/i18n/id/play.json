@@ -230,12 +230,12 @@
       "parametersDescription": "Nilai yang dipakai peralihan untuk memutuskan. Sebagian diterbitkan permainan sendiri; sisanya milik Anda.",
       "builtInDescription": "Yang pertama diterbitkan permainan pada tiap langkah: laju, pijakan tanah, lompatan. Anda boleh memakainya tanpa mendeklarasikan apa pun.",
       "parameterKind": "Jenis",
-      "parameterKindHelp": "What the parameter holds, and so what a transition can test of it.",
+      "parameterKindHelp": "Apa yang dimuat parameter, dan karenanya apa yang dapat diuji transisi darinya.",
       "parameterKinds": {
         "number": "Bilangan",
         "boolean": "Ya atau tidak",
-        "numberHint": "Number: a condition compares it (greater, smaller, equal…), and only a number can drive a state’s speed or a blend of animations.",
-        "booleanHint": "Yes or no: a condition only tests whether it is true or false, like the ground contact the game publishes."
+        "numberHint": "Nilai numerik: sebuah kondisi membandingkannya (lebih besar, lebih kecil, sama…), dan hanya bilangan yang dapat mengatur kecepatan sebuah status atau memandu campuran animasi.",
+        "booleanHint": "Ya atau tidak: sebuah kondisi hanya menguji apakah nilainya benar atau salah, seperti tumpuan di tanah yang dipublikasikan game."
       },
       "addParameter": "Tambah parameter",
       "removeParameter": "Hapus parameter ini",
