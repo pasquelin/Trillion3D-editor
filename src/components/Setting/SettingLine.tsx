@@ -64,7 +64,7 @@ export function SettingLine({
         <div className="flex shrink-0 items-center gap-2">{children}</div>
       </div>
 
-      {help !== undefined && (
+      {help && (
         <p id={helpId} className={WINDOW_HELP}>
           {help}
         </p>

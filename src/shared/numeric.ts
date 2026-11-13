@@ -9,8 +9,8 @@ export function lerp(from: number, to: number, by: number): number {
 }
 
 /**
- * A `width` × `height` grid read bilinearly at (x, y), in cells, through `read(column, row)`. Only
- * the four cells are clamped to the grid: past its last column and row the edge holds.
+ * A `width` × `height` grid read bilinearly at (x, y), in cells, through `read(column, row)`. The
+ * point is clamped to the grid: past either edge, the edge holds.
  */
 export function bilinearAt(
   read: (column: number, row: number) => number,
@@ -21,14 +21,16 @@ export function bilinearAt(
 ): number {
   const lastX = width - 1
   const lastY = height - 1
-  const x0 = clamp(Math.floor(x), 0, lastX)
-  const y0 = clamp(Math.floor(y), 0, lastY)
+  const px = clamp(x, 0, lastX)
+  const py = clamp(y, 0, lastY)
+  const x0 = Math.floor(px)
+  const y0 = Math.floor(py)
   const x1 = Math.min(x0 + 1, lastX)
   const y1 = Math.min(y0 + 1, lastY)
   return lerp(
-    lerp(read(x0, y0), read(x1, y0), x - x0),
-    lerp(read(x0, y1), read(x1, y1), x - x0),
-    y - y0,
+    lerp(read(x0, y0), read(x1, y0), px - x0),
+    lerp(read(x0, y1), read(x1, y1), px - x0),
+    py - y0,
   )
 }
 
