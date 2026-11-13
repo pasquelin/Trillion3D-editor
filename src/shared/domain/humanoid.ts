@@ -1,3 +1,5 @@
+import { z } from 'zod'
+
 /**
  * The roles a humanoid skeleton fills, as this studio names them.
  *
@@ -13,57 +15,27 @@
  * and it is what the retargeting phase is for.
  */
 
-export type HumanoidSide = 'Left' | 'Right'
+export const HumanoidSide = z.enum(['Left', 'Right'])
+export type HumanoidSide = z.infer<typeof HumanoidSide>
+
+export const HUMANOID_SIDES: readonly HumanoidSide[] = HumanoidSide.options
 
 /** `Little` rather than `Pinky`: the glTF and VRM standards spell it that way, Mixamo does not. */
-export type HumanoidFinger = 'Thumb' | 'Index' | 'Middle' | 'Ring' | 'Little'
+export const HumanoidFinger = z.enum(['Thumb', 'Index', 'Middle', 'Ring', 'Little'])
+export type HumanoidFinger = z.infer<typeof HumanoidFinger>
+
+export const HUMANOID_FINGERS: readonly HumanoidFinger[] = HumanoidFinger.options
 
 /** Root, middle, tip. A thumb has three here like every other finger, as Mixamo rigs it. */
 export type HumanoidFingerJoint = 1 | 2 | 3
 
-/** The twenty-two of the body — everything an automatic fit can place from a bounding box. */
-export type HumanoidBodyRole =
-  | 'Hips'
-  | 'Spine'
-  | 'Chest'
-  | 'UpperChest'
-  | 'Neck'
-  | 'Head'
-  | 'LeftShoulder'
-  | 'LeftUpperArm'
-  | 'LeftLowerArm'
-  | 'LeftHand'
-  | 'RightShoulder'
-  | 'RightUpperArm'
-  | 'RightLowerArm'
-  | 'RightHand'
-  | 'LeftUpperLeg'
-  | 'LeftLowerLeg'
-  | 'LeftFoot'
-  | 'LeftToes'
-  | 'RightUpperLeg'
-  | 'RightLowerLeg'
-  | 'RightFoot'
-  | 'RightToes'
-
-export type HumanoidFingerRole = `${HumanoidSide}${HumanoidFinger}${HumanoidFingerJoint}`
-
-export type HumanoidRole = HumanoidBodyRole | HumanoidFingerRole
-
-export const HUMANOID_SIDES: readonly HumanoidSide[] = ['Left', 'Right']
-
-export const HUMANOID_FINGERS: readonly HumanoidFinger[] = [
-  'Thumb',
-  'Index',
-  'Middle',
-  'Ring',
-  'Little',
-]
-
 export const HUMANOID_FINGER_JOINTS: readonly HumanoidFingerJoint[] = [1, 2, 3]
 
-/** Spine to hands, in the order a skeleton walks: the body's upper half (`bodyPartOfRole`). */
-const UPPER_BODY_ROLES: readonly HumanoidBodyRole[] = [
+/**
+ * Spine to hands, in the order a skeleton walks: the body's upper half (`bodyPartOfRole`). An
+ * enum's options, so the names keep their literal types inside `HumanoidBodyRole`.
+ */
+const UPPER_BODY_ROLES = z.enum([
   'Spine',
   'Chest',
   'UpperChest',
@@ -77,14 +49,15 @@ const UPPER_BODY_ROLES: readonly HumanoidBodyRole[] = [
   'RightUpperArm',
   'RightLowerArm',
   'RightHand',
-]
+]).options
 
 /**
- * The body, in the order a skeleton walks. An automatic fit places exactly these and stops at the
- * wrists: phalanges cannot be deduced from a bounding box, and a rig that looks complete and
- * deforms badly is worse than one visibly incomplete.
+ * The twenty-two of the body, in the order a skeleton walks: everything an automatic fit can
+ * place from a bounding box. It places exactly these and stops at the wrists: phalanges cannot be
+ * deduced from a bounding box, and a rig that looks complete and deforms badly is worse than one
+ * visibly incomplete.
  */
-export const HUMANOID_BODY_ROLES: readonly HumanoidBodyRole[] = [
+export const HumanoidBodyRole = z.enum([
   'Hips',
   ...UPPER_BODY_ROLES,
   'LeftUpperLeg',
@@ -95,7 +68,14 @@ export const HUMANOID_BODY_ROLES: readonly HumanoidBodyRole[] = [
   'RightLowerLeg',
   'RightFoot',
   'RightToes',
-]
+])
+export type HumanoidBodyRole = z.infer<typeof HumanoidBodyRole>
+
+export const HUMANOID_BODY_ROLES: readonly HumanoidBodyRole[] = HumanoidBodyRole.options
+
+export type HumanoidFingerRole = `${HumanoidSide}${HumanoidFinger}${HumanoidFingerJoint}`
+
+export type HumanoidRole = HumanoidBodyRole | HumanoidFingerRole
 
 /** Annotated rather than asserted: the return type is what makes the template a role and not a string. */
 export function fingerRole(
