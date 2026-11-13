@@ -1031,8 +1031,11 @@ describe('what a sequence spawned', () => {
 
     expect(() => spawned?.remove()).toThrow('animated spawn broke')
     expect(run.state.gone).toContain('ragdoll spawn')
-    expect(spawned?.object._alive).toBe(false)
+    expect(spawned?.object.parent).toBeNull()
     expect(dancer.model._alive).toBe(false)
+    // Its node after the next frame, which may still name it (`standIns.ts`).
+    held.frame()
+    expect(spawned?.object._alive).toBe(false)
   })
 
   // Its node was destroyed with its own material held.
