@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { DEFAULT_FONT, type FontRef } from './font'
 
 /**
@@ -9,9 +10,10 @@ import { DEFAULT_FONT, type FontRef } from './font'
  * `RenderPort.veil` states for a fade. A style spelt in classes would tie the format to one
  * renderer and make a Pixi or a world-space one impossible without rewriting every document.
  */
-export type UiMode = 'screen' | 'world'
+export const UiMode = z.enum(['screen', 'world'])
+export type UiMode = z.infer<typeof UiMode>
 
-export const UI_MODES: readonly UiMode[] = ['screen', 'world']
+export const UI_MODES: readonly UiMode[] = UiMode.options
 
 /**
  * The thirteen, and the list is closed like `ComponentType` and `SceneNode['type']`: the
@@ -21,22 +23,7 @@ export const UI_MODES: readonly UiMode[] = ['screen', 'world']
  * element — a `stack` stacks, a `grid` grids, everything else places its children freely. The
  * two ways of spelling one thing is how a format grows a second answer to the same question.
  */
-export type UiElementType =
-  | 'screen'
-  | 'panel'
-  | 'stack'
-  | 'grid'
-  | 'scroll'
-  | 'spacer'
-  | 'text'
-  | 'image'
-  | 'button'
-  | 'progress'
-  | 'slider'
-  | 'input'
-  | 'checkbox'
-
-export const UI_ELEMENT_TYPES: readonly UiElementType[] = [
+export const UiElementType = z.enum([
   'screen',
   'panel',
   'stack',
@@ -50,7 +37,10 @@ export const UI_ELEMENT_TYPES: readonly UiElementType[] = [
   'slider',
   'input',
   'checkbox',
-]
+])
+export type UiElementType = z.infer<typeof UiElementType>
+
+export const UI_ELEMENT_TYPES: readonly UiElementType[] = UiElementType.options
 
 /**
  * Which types hold children. A `Record` rather than a list of the ones that do: a fourteenth
@@ -403,12 +393,16 @@ export const SCREEN_PLACEMENT: UiPlacement = {
   size: { width: { mode: 'stretch' }, height: { mode: 'stretch' } },
 }
 
+const MODE_SET: ReadonlySet<unknown> = new Set(UI_MODES)
+
 export function isUiMode(value: unknown): value is UiMode {
-  return UI_MODES.some(mode => mode === value)
+  return MODE_SET.has(value)
 }
 
+const ELEMENT_TYPE_SET: ReadonlySet<unknown> = new Set(UI_ELEMENT_TYPES)
+
 export function isUiElementType(value: unknown): value is UiElementType {
-  return UI_ELEMENT_TYPES.some(type => type === value)
+  return ELEMENT_TYPE_SET.has(value)
 }
 
 export function holdsChildren(type: UiElementType): boolean {

@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import {
   DEFAULT_INTERACTION,
   DEFAULT_PLACEMENT,
@@ -17,17 +18,17 @@ import { newUiDocument, newUiElement } from './uiDocument'
  * Shared rather than kept in the window, because two sides answer with one: the naming window
  * picks an id, and the assistant will name one on a `ui.create` without a window anywhere.
  */
-export type UiTemplateId =
-  'empty' | 'hud' | 'mainMenu' | 'pause' | 'mainMenuControls' | 'pauseControls'
-
-export const UI_TEMPLATE_IDS: readonly UiTemplateId[] = [
+export const UiTemplateId = z.enum([
   'empty',
   'hud',
   'mainMenu',
   'pause',
   'mainMenuControls',
   'pauseControls',
-]
+])
+export type UiTemplateId = z.infer<typeof UiTemplateId>
+
+export const UI_TEMPLATE_IDS: readonly UiTemplateId[] = UiTemplateId.options
 
 /**
  * What a new interface takes when nobody picks. `empty` and not the HUD: an interface is one of
@@ -36,8 +37,10 @@ export const UI_TEMPLATE_IDS: readonly UiTemplateId[] = [
  */
 export const DEFAULT_UI_TEMPLATE: UiTemplateId = 'empty'
 
+const ID_SET: ReadonlySet<unknown> = new Set(UI_TEMPLATE_IDS)
+
 export function isUiTemplateId(value: unknown): value is UiTemplateId {
-  return UI_TEMPLATE_IDS.some(id => id === value)
+  return ID_SET.has(value)
 }
 
 /** A `Record`, so a fifth template does not compile until it has said what it lays down. */

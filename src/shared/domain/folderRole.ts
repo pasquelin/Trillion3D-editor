@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { byCodeUnit } from '../text'
 
 /**
@@ -12,40 +13,11 @@ import { byCodeUnit } from '../text'
  *
  * One role per place the studio files something: one folder cannot hold scenes, meshes and
  * motions without becoming the `documents/` this replaced.
- */
-export type FolderRole =
-  | 'image'
-  | 'video'
-  | 'audio'
-  | 'materials'
-  | 'skyboxes'
-  | 'code'
-  | 'scenes'
-  | 'models'
-  | 'animations'
-  | 'gui'
-  | 'input'
-  /*
-   * The editor's own, which ADS's roles have no place for: its cinematics (`.otio`, kept apart
-   * from ADS's video montages), its particle systems, its terrains and its game data. ADS reads
-   * their marker as no role at all, and leaves the folder as a plain one.
-   */
-  | 'sequences'
-  | 'effects'
-  | 'terrain'
-  | 'data'
-  /** The HLOD layers (`.hlod.json`), the recipes of the stand-ins far objects become. */
-  | 'hlod'
-  /** The pawns (`.pawn.json`): what the player plays, spawned at a scene's Player Start. */
-  | 'pawns'
-
-/**
- * The values beside the type: a marker read off disk has to be checked against them.
  *
  * 🛑 No identifier may hold a dot. These spell i18n keys — `folderRoles.${role}` — and a dot would
  * make one an extra level of nesting nobody wrote.
  */
-export const FOLDER_ROLES: readonly FolderRole[] = [
+export const FolderRole = z.enum([
   'image',
   'video',
   'audio',
@@ -57,16 +29,29 @@ export const FOLDER_ROLES: readonly FolderRole[] = [
   'animations',
   'gui',
   'input',
+  /*
+   * The editor's own, which ADS's roles have no place for: its cinematics (`.otio`, kept apart
+   * from ADS's video montages), its particle systems, its terrains and its game data. ADS reads
+   * their marker as no role at all, and leaves the folder as a plain one.
+   */
   'sequences',
   'effects',
   'terrain',
   'data',
+  /** The HLOD layers (`.hlod.json`), the recipes of the stand-ins far objects become. */
   'hlod',
+  /** The pawns (`.pawn.json`): what the player plays, spawned at a scene's Player Start. */
   'pawns',
-]
+])
+export type FolderRole = z.infer<typeof FolderRole>
+
+/** The roles as a list: a marker read off disk has to be checked against them. */
+export const FOLDER_ROLES: readonly FolderRole[] = FolderRole.options
+
+const ROLE_SET: ReadonlySet<unknown> = new Set(FOLDER_ROLES)
 
 export function isFolderRole(value: unknown): value is FolderRole {
-  return FOLDER_ROLES.some(candidate => candidate === value)
+  return ROLE_SET.has(value)
 }
 
 /**
