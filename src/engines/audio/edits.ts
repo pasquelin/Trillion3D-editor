@@ -5,7 +5,7 @@ import { applyFades, applyGain, crop, durationOf, rms, toDb, type AudioData } fr
 
 /**
  * AI Desktop Studio's take chain (`engines/audio/edits.ts`), for a take that is a file of the
- * project rather than a block of a montage: the bounds the studio keeps on the block are kept on
+ * project rather than a block of a timeline: the bounds the studio keeps on the block are kept on
  * the take itself, beside its chain, under one history.
  */
 

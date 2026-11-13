@@ -1,5 +1,5 @@
 /**
- * What a montage and a scene's animation have in common: rows of their own heights, stacked down
+ * What a sequence and a scene's animation have in common: rows of their own heights, stacked down
  * one time axis.
  *
  * Nothing here knows what a row HOLDS — clips that take turns, or keys that add up. It is the

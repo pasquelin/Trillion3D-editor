@@ -18,9 +18,9 @@ export type SpectrumBandProps = {
 const BAR_COUNT = 32
 
 /**
- * What the montage is made of, register by register.
+ * What the sound is made of, register by register.
  *
- * The third reading of one panel, and the one that only lives while a montage plays: an analyser
+ * The third reading of one panel, and the one that only lives while a sound plays: an analyser
  * has nothing to say about a stopped sequence. Its frame loop follows the transport for the same
  * reason the meter's does.
  */
@@ -55,7 +55,7 @@ export function SpectrumBand({ tap, playing }: SpectrumBandProps) {
 
   const { canvasRef, paint } = useMeterCanvas(playing, draw, advance)
 
-  // Cleared rather than frozen when the montage stops: a spectrum standing still describes an
+  // Cleared rather than frozen when the sound stops: a spectrum standing still describes an
   // instant that has passed, where an empty band says plainly that nothing is playing.
   useEffect(() => {
     if (playing) return

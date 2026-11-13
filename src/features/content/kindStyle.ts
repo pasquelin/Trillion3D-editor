@@ -122,7 +122,7 @@ const DOCUMENT_FACES: Partial<Record<EntryKind, { icon: string }>> = {
   level: { icon: mdiCubeOutline },
   gui: { icon: mdiCubeOutline },
   script: { icon: mdiCodeBraces },
-  // The Sequencer's, in the glyph of its kind: the video space's is a film's now.
+  // The Sequencer's, in the glyph of its kind; a film file has its own.
   levelSequence: { icon: mdiMovieOpenOutline },
   // ADS's skyboxes space.
   skybox: { icon: mdiPanoramaVariantOutline },

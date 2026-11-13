@@ -30,7 +30,7 @@ export type TimelineRowProps = Omit<HTMLAttributes<HTMLDivElement>, 'style' | 'c
 /**
  * One line of a header column, whichever band it belongs to.
  *
- * The three timelines of the studio — montage, animation, sound — show different things on their
+ * The three timelines of the editor — sequence, animation, sound — show different things on their
  * rows and the SAME row: same padding, same grip column, same place for the name. What differs is
  * the content, which is what `children` is for. Each band had written its own, and the three had
  * drifted: half a gutter here, a quarter there, and controls of one gauge reading as three.

@@ -2,10 +2,10 @@
  * Where a band stops, marked the same way on every timeline of the studio.
  *
  * It replaces the dimming a scene's sheet used to paint over everything past its duration: a
- * `--color-scrim` wash read as a black hole beside a montage that marked nothing at all, and the
+ * `--color-scrim` wash read as a black hole beside a band that marked nothing at all, and the
  * three bands then looked like three different tools. A rule is enough to say "nothing beyond
  * here", and it says it identically whether the end is a declared duration — a scene — or the
- * end of the last clip — a montage.
+ * end of the last clip — a sequence.
  */
 import type { Us } from '@shared/domain/time'
 import { timeToX, type Viewport } from './timelineGeometry'

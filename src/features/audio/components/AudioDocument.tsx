@@ -15,8 +15,8 @@ const KEYS: DocumentKeys = {
 
 /**
  * A sound file of the project in the centre — AI Desktop Studio's audio document without its
- * montage, which in this editor is the Sequencer: the take editor alone, the take being the file.
- * The inset belongs to the column, as ADS's pair wears it.
+ * video montage (the editor's timeline is the Sequencer): the take editor alone, the take being the
+ * file. The inset belongs to the column, as ADS's pair wears it.
  */
 export function AudioDocument({ path }: AudioDocumentProps) {
   const front = useFrontDocument(state => state.id) === documentId('audio', path)

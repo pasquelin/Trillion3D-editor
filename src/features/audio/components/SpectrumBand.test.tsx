@@ -33,7 +33,7 @@ describe('SpectrumBand', () => {
   })
 
   /** An analyser has nothing to say about a stopped sequence, and no reason to be running. */
-  it('asks for no frame while the montage is stopped', () => {
+  it('asks for no frame while the sound is stopped', () => {
     const clock = frames()
     const { tap, frequencies } = tapWith()
 
@@ -43,7 +43,7 @@ describe('SpectrumBand', () => {
     expect(frequencies).not.toHaveBeenCalled()
   })
 
-  it('reads the analyser on every frame once the montage plays', () => {
+  it('reads the analyser on every frame once the sound plays', () => {
     const clock = frames()
     const { tap, frequencies } = tapWith()
 
