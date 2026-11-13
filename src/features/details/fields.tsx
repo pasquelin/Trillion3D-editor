@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { ColorField } from '@/components/ColorField'
 import { NumberField } from '@/components/NumberField'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { SelectField } from '@/components/SelectField'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
@@ -19,8 +19,11 @@ type Change<T> = (value: T) => void
 
 const axes = ([x, y, z]: Vec3) => ({ x, y, z })
 
-/** What every vector row is given: its name, its tip, its id, and why it is greyed, if it is. */
+/** What every row is given: its name, its tip, its id, why it is greyed if it is, its step. */
 type RowBase = { label: string; scId: string; hint?: string; blocked?: string; step?: number }
+
+/** A row over one value that takes no step. */
+type ValueRow<T> = Omit<RowBase, 'step'> & { value: T; onChange: Change<T> }
 
 /** A vector row over values `V` the shared field reads: `defaults` is what its resets put back. */
 type RowOf<V extends AxisValue> = RowBase & {
@@ -33,15 +36,7 @@ type RowOf<V extends AxisValue> = RowBase & {
 
 /** The one row both kinds are: the shared field, its tip, its greying, one undo step a gesture. */
 function VectorRow<V extends AxisValue>({ hint, blocked, step = 0.1, ...field }: RowOf<V>) {
-  return (
-    <VectorField
-      {...EDIT_GESTURE}
-      {...field}
-      step={step}
-      hint={tipOf(hint, blocked)}
-      disabled={blocked !== undefined}
-    />
-  )
+  return <VectorField {...EDIT_GESTURE} {...field} step={step} {...rowState(hint, blocked)} />
 }
 
 /** Three numbers on one row; `defaults` is what a fresh actor holds. */
@@ -76,20 +71,15 @@ export function NumberRow({
   mixed,
   fallback,
   blocked,
-}: {
-  label: string
+}: RowBase & {
   value: number
   onChange: Change<number>
   min?: number
   max?: number
-  step?: number
-  scId: string
-  hint?: string
   /** Several actors edited together disagree here: « Multiple Values ». */
   mixed?: boolean
   /** What a fresh actor holds; the row's reset puts it back. */
   fallback?: number
-  blocked?: string
 }) {
   return (
     <NumberField
@@ -102,8 +92,7 @@ export function NumberRow({
           ? undefined
           : () => onChange(fallback)
       }
-      hint={tipOf(hint, blocked)}
-      disabled={blocked !== undefined}
+      {...rowState(hint, blocked)}
       min={min}
       max={max}
       step={step}
@@ -113,55 +102,22 @@ export function NumberRow({
   )
 }
 
-/** A row over one string: its tip, its greying, one undo step a gesture. */
-type StringRow = {
-  label: string
-  value: string
-  onChange: Change<string>
-  scId: string
-  hint?: string
-  blocked?: string
+export function ColorRow({ hint, blocked, ...field }: ValueRow<string>) {
+  return <ColorField {...EDIT_GESTURE} {...field} {...rowState(hint, blocked)} />
 }
 
-/** What a colour row and a text row both hand their shared field. */
-const stringField = ({ hint, blocked, ...field }: StringRow) => ({
-  ...EDIT_GESTURE,
-  ...field,
-  hint: tipOf(hint, blocked),
-  disabled: blocked !== undefined,
-})
-
-export function ColorRow(row: StringRow) {
-  return <ColorField {...stringField(row)} />
+export function TextRow({ hint, blocked, ...field }: ValueRow<string>) {
+  return <TextField {...EDIT_GESTURE} {...field} {...rowState(hint, blocked)} />
 }
 
-export function TextRow(row: StringRow) {
-  return <TextField {...stringField(row)} />
-}
-
-export function ToggleRow({
-  label,
-  value,
-  onChange,
-  scId,
-  hint,
-  blocked,
-}: {
-  label: string
-  value: boolean
-  onChange: Change<boolean>
-  scId: string
-  hint?: string
-  blocked?: string
-}) {
+export function ToggleRow({ label, value, onChange, scId, hint, blocked }: ValueRow<boolean>) {
   return (
     <ToggleField
       label={label}
       value={value}
-      hint={tipOf(hint, blocked)}
+      {...rowState(hint, blocked)}
       scId={scId}
       onChange={ownGesture(onChange)}
-      disabled={blocked !== undefined}
     />
   )
 }
@@ -175,24 +131,14 @@ export function ChoiceRow<V extends string>({
   scId,
   hint,
   blocked,
-}: {
-  label: string
-  value: V
-  options: readonly V[]
-  prefix: string
-  onChange: Change<V>
-  scId: string
-  hint?: string
-  blocked?: string
-}) {
+}: ValueRow<V> & { options: readonly V[]; prefix: string }) {
   const { t } = useTranslation()
   return (
     <SelectField<V>
       label={label}
       value={value}
       options={options.map(option => ({ value: option, label: t(`${prefix}.${option}`) }))}
-      hint={tipOf(hint, blocked)}
-      disabled={blocked !== undefined}
+      {...rowState(hint, blocked)}
       scId={scId}
       onChange={ownGesture(onChange)}
     />
