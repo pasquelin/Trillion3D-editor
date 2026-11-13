@@ -296,10 +296,10 @@ l'éditeur compris ; l'historique est dans git.
 ## Distance de l'iris laissée vide : deux valeurs
 
 - **Constat** : un `irisDistance` absent se lit 0.1 dans une page compilée (`surfaceRecord.ts`)
-  et 0 dans un matériau vivant (`materialRecord.ts`) : un œil n'a pas la même profondeur dans
-  l'éditeur et dans le jeu exporté.
-- **En attendant** : `SURFACE_UNSET` (`src/runtime/materialParams.ts`) montre 0.1, la valeur de
-  la page, dans les Détails comme dans les paramètres d'une instance.
+  et 0 dans un matériau vivant (`materialRecord.ts`) : un œil n'a pas la même profondeur sur un
+  modèle compilé et sur un maillage de la scène, dans la même vue.
+- **En attendant** : `SURFACE_UNSET` (`src/runtime/materialParams.ts`) montre 0.1, la valeur des
+  pages, dans les Détails comme dans les paramètres d'une instance.
 - **À ajouter au moteur** : une seule valeur par défaut, publiée dans `objectDefaults` du schéma.
 - **Statut** : ouvert.
 

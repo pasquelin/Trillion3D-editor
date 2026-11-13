@@ -19,9 +19,10 @@ export type Asset = {
   name: string
 }
 
-/** Whether a drag or a file announces one of the kinds. */
-export const isAssetType = (value: unknown): value is AssetType =>
-  AssetKind.safeParse(value).success
+const KINDS: ReadonlySet<unknown> = new Set(AssetKind.options)
+
+/** Whether a drag or a file announces one of the kinds: asked at each dragover, so a set. */
+export const isAssetType = (value: unknown): value is AssetType => KINDS.has(value)
 
 /** The kinds a picture can be drawn from — ADS's `PICTURES`, the editor's textures. */
 export const PICTURES: readonly AssetType[] = ['texture']
