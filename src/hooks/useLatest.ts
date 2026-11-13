@@ -6,7 +6,7 @@ import { useEffect, useRef, type RefObject } from 'react'
  * Eleven surfaces had written these four lines, under five different names: a caller passing a
  * fresh arrow on every render is the ordinary case, and reading it as a dependency tears the
  * listener down and hangs it again on each — mid-drag, mid-walk, or sixty times a second while a
- * montage plays. What is subscribed must depend on the QUESTION, never on the answer's identity.
+ * sound plays. What is subscribed must depend on the QUESTION, never on the answer's identity.
  *
  * Written in an effect and not during the render, which `react-hooks/refs` refuses. No dependency
  * list: assigning a value it already holds costs nothing, and an array is one more thing to get

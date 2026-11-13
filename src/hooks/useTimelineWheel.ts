@@ -19,7 +19,7 @@ import { useLatest } from './useLatest'
  * BOTH callbacks are read at the moment of the gesture rather than closed over: a viewport
  * captured when the listener was hung would undo every scroll since, and a `setViewport` in the
  * deps would tear the listener down and hang it again on every render of the host — sixty times a
- * second while a montage plays, since the playhead re-renders it. They are kept in refs, refreshed
+ * second while a sequence plays, since the playhead re-renders it. They are kept in refs, refreshed
  * by an effect rather than during the render (`react-hooks/refs` refuses the latter), so a caller
  * may pass fresh closures on every render and still be listened to.
  */

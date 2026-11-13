@@ -22,7 +22,7 @@ function roomBelow(clip: HTMLElement | null, stack: HTMLElement | null): number 
 /**
  * The column of headers standing beside a band: one row per line, scrolled with the band.
  *
- * Shared by the three for the same reason `TimelineRow` is — the montage and the dope sheet had
+ * Shared by the three for the same reason `TimelineRow` is — the sequence and the dope sheet had
  * each written this box, down to the spacer facing the ruler, and a change to one left the other
  * a line out of step with the rows it names.
  */
@@ -83,7 +83,7 @@ export function TimelineHeaderColumn({
    * in its place — but only its vertical answer is kept. The other two are the strip's and cannot
    * be honoured here: a zoom holds an instant under the pointer, and there is no instant over a
    * name; a horizontal pan is bounded by the strip's own width and the sequence's duration, which
-   * this side does not have. Writing them from here ran the montage off into empty space, which
+   * this side does not have. Writing them from here ran the sequence off into empty space, which
    * `maxOffset` exists to refuse.
    */
   useTimelineWheel(column, viewportNow, bounded)

@@ -53,7 +53,7 @@ const MARK_SIZE = '9px'
 
 export const readSpectrumInk = memoPalette((): SpectrumInk => ({
   // The toolbar's own fill, not the chassis the wave is drawn on: the spectrum is a piece of
-  // furniture standing in the monitor rather than another view of the montage, and it reads as
+  // furniture standing in the monitor rather than another view of the sound, and it reads as
   // one by wearing what the bar right below it wears.
   background: rootColour('--color-surface'),
   safe: rootColour('--color-level-safe'),

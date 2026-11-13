@@ -26,7 +26,7 @@ export type AudioWorkerResponse =
 
 /**
  * The take as the chain leaves it, with the bytes the editor plays and writes to disk — the shape
- * the montage clip under it takes, and where the silence at its two ends stops.
+ * the sequence clip under it takes, and where the silence at its two ends stops.
  *
  * All three ride along rather than being worked out on this side, because all three are measured
  * on the samples and the samples are over there. `silence` on EVERY render rather than on a

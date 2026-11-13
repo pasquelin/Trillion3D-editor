@@ -1,7 +1,7 @@
 /**
  * The one time unit the studio measures a timeline in.
  *
- * It lives in `shared/` rather than beside the montage because a scene's animation is written in
+ * It lives in `shared/` rather than beside the sequence because a scene's animation is written in
  * the same unit, and `shared/` is the only place both sides may read from.
  */
 

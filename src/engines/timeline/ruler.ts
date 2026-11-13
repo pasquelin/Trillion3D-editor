@@ -1,5 +1,5 @@
 /**
- * The graduated strip above a band, painted the same way for a montage, for a scene, and for the
+ * The graduated strip above a band, painted the same way for a sequence, for a scene, and for the
  * programme monitor of the Audio workspace.
  *
  * `paintRuler` takes its style as an argument, so a surface with a palette of its own could hand
@@ -26,7 +26,7 @@ const RULER_SIZE = '10px'
 /**
  * The ruler's own inks, read once per theme rather than per paint.
  *
- * Shared by every surface that graduates time — the montage strip, the scene's dope sheet, the
+ * Shared by every surface that graduates time — the sequence strip, the scene's dope sheet, the
  * programme monitor. These four values stood in three copies, and three copies is three grids
  * for one eye to reconcile.
  */

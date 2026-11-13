@@ -13,7 +13,7 @@
 import { clamp } from '@shared/numeric'
 
 /**
- * The lowest frequency the band starts at. Below it there is nothing to judge on a montage —
+ * The lowest frequency the band starts at. Below it there is nothing to judge on a sound —
  * room rumble and the DC the analyser's first bin carries — and reading from zero would spend a
  * third of the width on it.
  */
@@ -60,7 +60,7 @@ function spansFor(binCount: number, sampleRate: number, count: number): readonly
     const to = LOWEST_HZ * ratio ** ((index + 1) / count)
 
     // At least one bin wide: the lowest bars are narrower than a bin, and a bar spanning none
-    // would read as silence in the register a montage is usually loudest in.
+    // would read as silence in the register a sound is usually loudest in.
     const first = clamp(Math.floor(from / perBin), 0, binCount - 1)
     return { from, first, last: clamp(Math.ceil(to / perBin), first + 1, binCount) }
   })

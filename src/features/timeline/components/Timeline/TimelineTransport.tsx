@@ -18,11 +18,11 @@ export type TimelineTransportProps = {
 /**
  * The head of a timeline's bar: back to the start, play, and the time the head stands at.
  *
- * ONE component for the three bands, and that is the point. The montage, the sound montage and
+ * ONE component for the three bands, and that is the point. The sequence, the sound document and
  * the dope sheet had each written this row: same two glyphs, same gauge, but announced under two
  * different names, and one band carried no time at all while the two others did.
  *
- * What plays is not shared and cannot be — a scene runs its own frame loop, a montage runs the
+ * What plays is not shared and cannot be — a scene runs its own frame loop, a sequence runs the
  * `TimelineEngine` — so the state comes in as props. What every band owes the reader is the same
  * row in the same place.
  */

@@ -1,16 +1,17 @@
 import { clamp } from '@shared/numeric'
 
 /**
- * AI Desktop Studio's `engines/timeline/waveform.ts`, its tile half: the editor has no montage
- * clip to read a take through (ADS's `waveformColumns`), only browser tiles.
+ * AI Desktop Studio's `engines/timeline/waveform.ts`, its tile half: the editor has no
+ * video-montage clip to read a take through (ADS's `waveformColumns`), only browser tiles.
  */
 
 /** One pixel column of a waveform, as the two extremes the ear would have heard there. */
 export type WaveColumn = { x: number; min: number; max: number }
 
 /**
- * The whole take spread over a width, for a surface with no montage behind it — a browser tile,
- * where the picture IS the waveform and there is no in point, speed or scroll to read it through.
+ * The whole take spread over a width, for a surface with no timeline clip behind it — a browser
+ * tile, where the picture IS the waveform and there is no in point, speed or scroll to read it
+ * through.
  *
  * One column per pixel, each holding the loudest pair it spans — which is what keeps a transient
  * from disappearing between two columns however wide a pixel is in time.

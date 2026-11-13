@@ -374,7 +374,7 @@ function sourceRows(entry: ListedEntry, faces: ReadonlySet<string>, t: TFunction
  * person holding a picture most often means, then the rows of a picture or a video. Left out when
  * it opens onto nothing; greyed, saying why, when what it needs is not there. Any `.gltf` is offered
  * the scene: one filed outside the skyboxes folder is read as a model, and its greyed row says so.
- * What ADS sends to a layer or a montage has no gesture here yet (`docs/fr/audit-iso.md`).
+ * What ADS sends to a layer or a video clip has no gesture here yet (`docs/fr/audit-iso.md`).
  */
 function SendToRows({
   entry,

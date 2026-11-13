@@ -209,7 +209,7 @@
   --color-monitor: #000000;
   /*
    * A sound clip on the strip, where a picture clip stays `elevated`. Colour is what tells the
-   * two apart at a glance on a montage scrolled past its labels — the reading every editing
+   * two apart at a glance on a sequence scrolled past its labels — the reading every editing
    * suite gives its rows.
    *
    * Its LUMINANCE is `elevated`'s, near enough: the label is painted in `text` and the waveform

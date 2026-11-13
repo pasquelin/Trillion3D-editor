@@ -34,10 +34,10 @@ describe('OutputMeter', () => {
   })
 
   /**
-   * A meter animating over a stopped montage is sixty wake-ups a second to paint the same
+   * A meter animating over a stopped sound is sixty wake-ups a second to paint the same
    * picture — the frame budget of the tab, spent on a bar that is not moving.
    */
-  it('asks for no frame at all while the montage is stopped', () => {
+  it('asks for no frame at all while the sound is stopped', () => {
     const clock = frames()
     const { tap, levels } = tapWith(0.5)
 
@@ -47,7 +47,7 @@ describe('OutputMeter', () => {
     expect(levels).not.toHaveBeenCalled()
   })
 
-  it('listens on every frame once the montage plays', () => {
+  it('listens on every frame once the sound plays', () => {
     const clock = frames()
     const { tap, levels } = tapWith(0.5)
 
@@ -68,7 +68,7 @@ describe('OutputMeter', () => {
     expect(clock.pending).toHaveLength(1)
   })
 
-  it('stops asking for frames once the montage does', () => {
+  it('stops asking for frames once the sound does', () => {
     const clock = frames()
     const { tap } = tapWith(0.5)
     const view = render(<OutputMeter tap={() => tap} playing />)

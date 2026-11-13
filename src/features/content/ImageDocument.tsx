@@ -35,8 +35,8 @@ type Sizes = { host: Size; picture: Size | null; framedFor: Size | null }
  * scrollbar — the wheel moves the picture, ⌘/Ctrl + wheel or a pinch zooms it, ⌘= ⌘- ⌘0 ⌘1 while
  * its tab is in front. A picture the editor paints opens in `ImageEditor` instead.
  *
- * A film has no document of its own (ADS opens one in its montage, which the editor has not): here
- * it gets the browser's player, fitted to the frame, with no zoom to fight its controls.
+ * A film has no document of its own (ADS opens one in its video montage, which the editor has not):
+ * here it gets the browser's player, fitted to the frame, with no zoom to fight its controls.
  */
 export function ImageDocument({ params }: IDockviewPanelProps<DocumentParams>) {
   const { t, i18n } = useTranslation()

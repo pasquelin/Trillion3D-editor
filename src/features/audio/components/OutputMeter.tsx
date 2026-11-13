@@ -46,7 +46,7 @@ export function OutputMeter({ tap, playing }: OutputMeterProps) {
 
   useEffect(() => {
     // Pressing play rearms the lamp. A witness that outlived the pass it belonged to would keep
-    // saying something about a montage nobody is listening to any more — and stopping drops the
+    // saying something about a sound nobody is listening to any more — and stopping drops the
     // bar with the sound while the lamp stays, which is what `restedFrom` carries.
     meter.current = playing ? RESTING_METER : restedFrom(meter.current)
     paint()

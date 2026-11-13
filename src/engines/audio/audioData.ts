@@ -132,10 +132,10 @@ export function normalize(data: AudioData, targetLufs = DEFAULT_TARGET_LUFS): Au
  * Decoded samples folded into the min/max pairs a strip draws from — the same shape, and the
  * same cadence, as the file ffmpeg writes at ingest.
  *
- * Written here so a montage can draw a take the ingest never derived one for: an asset that came
- * down from the API before ffmpeg was available, or a build with no ffmpeg to reach at all. The
- * browser decodes the file either way — that is how the take editor draws its own waveform — so
- * the pairs are one walk over samples already in memory rather than a second decode.
+ * Written here so the sound document can draw a take the ingest never derived one for: an asset
+ * that came down from the API before ffmpeg was available, or a build with no ffmpeg to reach at
+ * all. The browser decodes the file either way — that is how the take editor draws its own waveform
+ * — so the pairs are one walk over samples already in memory rather than a second decode.
  *
  * Channels are folded together, because what a clip draws is what the output sums.
  */
@@ -207,7 +207,7 @@ export function edgeSilences(
  * samples.
  *
  * Bounds rather than a cropped take, because two callers need two different things from the same
- * decision: the chain wants the samples, and the montage clip under it wants where they came
+ * decision: the chain wants the samples, and the sequence clip under it wants where they came
  * from in the source. Deriving one from the other twice is how the two come to disagree.
  */
 export function silentBounds(

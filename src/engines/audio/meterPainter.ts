@@ -13,7 +13,7 @@ export type MeterPalette = {
 
 /**
  * The meter's own inks, read once per theme rather than once per frame — this one repaints sixty
- * times a second while a montage plays, which is the whole reason `memoPalette` exists.
+ * times a second while a sound plays, which is the whole reason `memoPalette` exists.
  */
 export const readMeterPalette = memoPalette((): MeterPalette => ({
   rail: rootColour('--color-surface'),

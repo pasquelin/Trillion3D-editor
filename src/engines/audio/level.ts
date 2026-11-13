@@ -2,7 +2,7 @@ import { clamp } from '@shared/numeric'
 import { fromDb, toDb } from './audioData'
 
 /**
- * Where a montage stops being comfortable. Six decibels of headroom is what a mixing desk marks
+ * Where a sound stops being comfortable. Six decibels of headroom is what a mixing desk marks
  * and what a normalised take is expected to leave: past it there is still room, but not enough
  * for a transient nobody predicted.
  */
@@ -20,7 +20,7 @@ export const CLIP_DB = 0
 export const HOT_AMPLITUDE = fromDb(HOT_DB)
 export const CLIP_AMPLITUDE = fromDb(CLIP_DB)
 
-/** The graduations a level is read against. Below the last one, a montage is simply quiet. */
+/** The graduations a level is read against. Below the last one, a sound is simply quiet. */
 export const SCALE_DB = [HOT_DB, -12, -18]
 
 /**
@@ -97,8 +97,8 @@ export const RESTING_METER: MeterState = { level: 0, peak: 0, at: 0, peakAt: 0, 
 /**
  * The meter once the sound has stopped: the bar and its witness fall, the overload stays.
  *
- * The two halves answer different questions. A bar frozen at the level a stopped montage last
- * reached reads as a montage still going out, which is the one thing a meter must never say; the
+ * The two halves answer different questions. A bar frozen at the level a stopped sound last
+ * reached reads as a sound still going out, which is the one thing a meter must never say; the
  * lamp is a fact about the pass just heard, and outliving it is what it is for.
  */
 export function restedFrom(meter: MeterState): MeterState {
