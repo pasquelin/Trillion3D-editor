@@ -44,40 +44,20 @@ export function ComponentField({
   bounds,
   blocked,
 }: ComponentFieldProps) {
-  const state = rowState(hint, blocked)
-  if (typeof value === 'boolean')
-    return (
-      <ToggleField
-        label={label}
-        value={value}
-        {...state}
-        scId={scId}
-        onReset={onReset}
-        onChange={onChange}
-      />
-    )
+  // What every control takes alike: its words, its grey and its place; all but the vector, which
+  // writes its three axes as one and resets them one by one, take the change and the reset given.
+  const row = { label, ...rowState(hint, blocked), scId }
+  const edited = { ...row, onReset, onChange }
+  if (typeof value === 'boolean') return <ToggleField {...edited} value={value} />
   if (typeof value === 'number')
-    return (
-      <NumberField
-        {...EDIT_GESTURE}
-        {...bounds}
-        label={label}
-        value={value}
-        {...state}
-        scId={scId}
-        onReset={onReset}
-        onChange={onChange}
-      />
-    )
+    return <NumberField {...EDIT_GESTURE} {...bounds} {...edited} value={value} />
   if (isVector3(value)) {
     const [x, y, z] = value
     return (
       <VectorField
         {...EDIT_GESTURE}
-        label={label}
+        {...row}
         value={{ x, y, z }}
-        {...state}
-        scId={scId}
         defaults={
           isVector3(fallback) ? { x: fallback[0], y: fallback[1], z: fallback[2] } : undefined
         }
@@ -85,28 +65,8 @@ export function ComponentField({
       />
     )
   }
-  if (typeof value === 'string')
-    return (
-      <TextField
-        {...EDIT_GESTURE}
-        label={label}
-        value={value}
-        {...state}
-        scId={scId}
-        onReset={onReset}
-        onChange={onChange}
-      />
-    )
-  return (
-    <JsonField
-      label={label}
-      value={value}
-      {...state}
-      scId={scId}
-      onReset={onReset}
-      onChange={onChange}
-    />
-  )
+  if (typeof value === 'string') return <TextField {...EDIT_GESTURE} {...edited} value={value} />
+  return <JsonField {...edited} value={value} />
 }
 
 /**

@@ -6,7 +6,7 @@ import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
 import { SelectField } from '@/components/SelectField'
 import { act } from '@/core/actions/registry'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { reuseProfileWaitsOn, saveProfileWaitsOn, waitingButton } from '../characterNeeds'
 import { profileEdits, readSavedProfiles, useProfileEdits, useSavedProfiles } from '../profileEdits'
 import type { RetargetMappingSide } from '../retargetMappingSide'
@@ -58,11 +58,10 @@ export function CharacterProfiles({
             label={t('character.retarget.profileApply', {
               side: t(`character.retarget.${side.id}`),
             })}
-            hint={tipOf(
+            {...rowState(
               t('character.retarget.profileApplyHint'),
               waiting && needSentence(t, waiting, null),
             )}
-            disabled={Boolean(waiting)}
             scId={`retarget.profile.${side.id}`}
             value={NOTHING}
             unnamedLabel={t('character.retarget.profileChoose')}
