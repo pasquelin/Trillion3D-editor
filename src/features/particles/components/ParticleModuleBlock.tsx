@@ -7,7 +7,7 @@ import { PANEL_GROUP_LABEL_WIDE } from '@/components/styles'
 import { ToggleField } from '@/components/ToggleField'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { needSentence } from '@/features/details/fieldNeeds'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import {
@@ -228,16 +228,14 @@ function FieldRow({ field, system, emitter, module, edits, scId }: FieldRowProps
         <ToggleField
           label={label}
           value={curve !== undefined}
-          hint={tipOf(t(`particles.fieldHints.${field.name}`), blocked)}
-          disabled={blocked !== undefined}
+          {...rowState(t(`particles.fieldHints.${field.name}`), blocked)}
           scId={`${scId}.curve`}
           onChange={on => edits.set({ curve: on ? FLAT_CURVE : null })}
         />
         {curve && (
           <CurveField
             label={t('particles.fields.curvePoints')}
-            hint={tipOf(t('particles.fieldHints.curvePoints'), blocked)}
-            disabled={blocked !== undefined}
+            {...rowState(t('particles.fieldHints.curvePoints'), blocked)}
             points={curve}
             scId={`${scId}.curvePoints`}
             onChange={points => edits.set({ curve: points })}
@@ -254,8 +252,7 @@ function FieldRow({ field, system, emitter, module, edits, scId }: FieldRowProps
     return (
       <CurveField
         label={label}
-        hint={tipOf(t(`particles.fieldHints.${field.name}`), blocked)}
-        disabled={blocked !== undefined}
+        {...rowState(t(`particles.fieldHints.${field.name}`), blocked)}
         points={module.scale}
         scId={`${scId}.${field.name}`}
         onChange={points => edits.set({ scale: points })}
