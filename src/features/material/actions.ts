@@ -29,6 +29,7 @@ import {
   ParameterValue,
   PreviewShape,
   PropertyOverrides,
+  TextureColorSpace,
   VECTOR_MOST,
   VECTOR_WIDTHS,
   type MaterialFile,
@@ -768,7 +769,7 @@ const MATERIAL_EDIT_ACTIONS: ActionDef[] = [
       id: z.string().min(1),
       props: z.record(z.string(), NodeProp).optional(),
       texture: z.string().nullable().optional(),
-      colorSpace: z.enum(['srgb', 'linear']).optional(),
+      colorSpace: TextureColorSpace.optional(),
       group: z.string().nullable().optional(),
       width: z
         .number()

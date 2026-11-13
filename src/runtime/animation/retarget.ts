@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { isFingerRole, type HumanoidRole } from '@shared/domain/humanoid'
 import {
   parentsFirst,
@@ -43,7 +44,8 @@ import { alignedBonesOf, boneWith, rolesOf, type RetargetProfile } from './retar
 export type RetargetProfiles = { source?: RetargetProfile; target?: RetargetProfile }
 
 /** ADS's `RootMotion` for a transfer: the hips keep their travel, or stay over their start. */
-export type RetargetRootMotion = 'inPlace' | 'travel'
+export const RetargetRootMotion = z.enum(['inPlace', 'travel'])
+export type RetargetRootMotion = z.infer<typeof RetargetRootMotion>
 
 export type RetargetOptions = {
   rootMotion?: RetargetRootMotion

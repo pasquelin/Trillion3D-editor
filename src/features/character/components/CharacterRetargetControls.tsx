@@ -6,14 +6,14 @@ import { rowState } from '@/components/fieldDisabled'
 import { NumberField } from '@/components/NumberField'
 import { QuietNote } from '@/components/QuietNote'
 import { Row } from '@/components/Row'
-import { SelectField } from '@/components/SelectField'
 import { INLINE_LINK } from '@/components/styles'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { needSentence } from '@/features/details/fieldNeeds'
-import type { RetargetFit } from '@/runtime/animation/retarget'
+import { ChoiceRow } from '@/features/details/fields'
+import { RetargetRootMotion, type RetargetFit } from '@/runtime/animation/retarget'
 import { mappingSide, useCharacterView } from '../characterDocs'
 import { fittingWaitsOn, saveMotionWaitsOn, scaleWaitsOn, waitingButton } from '../characterNeeds'
 import { useProfileEdits, useSavedProfiles } from '../profileEdits'
@@ -58,6 +58,8 @@ export function CharacterBoneMapping({ path }: { path: string }) {
   )
 }
 
+/** How a transfer moves the hips, in the order the row lists them: the default first. */
+
 /** ADS's retarget settings — root motion, scale — then the name and « Enregistrer le mouvement ». */
 export function CharacterRetargetSettings({ path }: { path: string }) {
   const { t } = useTranslation()
@@ -70,14 +72,13 @@ export function CharacterRetargetSettings({ path }: { path: string }) {
   const handSet = scaleWaitsOn(view.source, scale === undefined)
   return (
     <>
-      <SelectField<'travel' | 'inPlace'>
+      <ChoiceRow
         label={t('character.retarget.root')}
-        {...rowState(t('character.document.rootHint'), blocked)}
+        hint={t('character.document.rootHint')}
+        blocked={blocked}
         value={view.settings.rootMotion}
-        options={[
-          { value: 'inPlace', label: t('character.retarget.inPlace') },
-          { value: 'travel', label: t('character.retarget.travel') },
-        ]}
+        options={RetargetRootMotion.options}
+        prefix="character.retarget."
         onChange={rootMotion => tune({ rootMotion })}
         scId="character.rootMotion"
       />

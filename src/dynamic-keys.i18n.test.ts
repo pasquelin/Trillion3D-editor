@@ -64,6 +64,8 @@ import { UI_BINDABLE } from '@/runtime/ui/guiLayer'
 import { GUI_SAID } from '@/features/gui/guiFieldRules'
 import { SIZINGS } from '@/features/gui/guiTools'
 import { Scope } from '@/features/settings/scope'
+import { TextureColorSpace } from '@/model/materialAsset'
+import { RetargetRootMotion } from '@/runtime/animation/retarget'
 import { SCRIPT_TEMPLATE_IDS } from '@/templates/scripts'
 import { TEMPLATES } from '@/templates/templates'
 import { CREATABLES } from '@/features/document/creatable'
@@ -112,7 +114,7 @@ import {
 } from '@/model/sequence'
 import { COMMAND_SCOPES } from '@shared/domain/command'
 import { FLY_MODES, NAVIGATION_PRESETS } from '@shared/domain/navigationPreset'
-import { REAPPLY_FLAGS } from '@/features/foliage/foliageStore'
+import { REAPPLY_FLAGS, SinglePlacement } from '@/features/foliage/foliageStore'
 import { FoliageField, FoliageRange } from '@/features/foliage/foliageFields'
 import { FoliageNeed } from '@/features/foliage/foliageWaits'
 import { FoliageScaling } from '@/model/foliage'
@@ -127,6 +129,7 @@ import {
   UiTextAlign,
 } from '@shared/domain/ui'
 import { UI_RESOLUTION_IDS } from '@shared/domain/uiResolution'
+import { TONE_CHANNELS } from '@/engines/canvas/adjustmentParams'
 import { TEXT_ALIGNS } from '@/engines/canvas/canvasState'
 import { NOISE_DISTRIBUTIONS, OFFSET_EDGES } from '@/engines/canvas/pictureFilter'
 import { UI_TEMPLATE_IDS } from '@shared/domain/uiTemplates'
@@ -216,6 +219,7 @@ const COMPOSED_KEYS: readonly string[] = [
     `foliage.scaling_${scaling}Hint`,
   ]),
   ...REAPPLY_FLAGS.flatMap(flag => [`foliage.reapply_${flag}`, `foliage.reapply_${flag}Hint`]),
+  ...SinglePlacement.options.map(placement => `foliage.single_${placement}`),
   // The sculpt tools: a word per falloff profile, flatten mode, noise and rain mode, mirror.
   ...FALLOFF_SHAPES.map(shape => `world.falloffShape_${shape}`),
   ...FlattenMode.options.map(mode => `world.flattenMode_${mode}`),
@@ -223,6 +227,8 @@ const COMPOSED_KEYS: readonly string[] = [
   ...RainMode.options.map(mode => `world.rainMode_${mode}`),
   ...MirrorOperation.options.map(operation => `world.mirrorOperation_${operation}`),
   ...HeightmapFit.options.map(fit => `world.importFit_${fit}`),
+  // The noises Generate draws a relief from (`WorldToolsGenerate`).
+  ...['fbm', 'ridged', 'billow'].map(kind => `world.noiseKind_${kind}`),
   ...GroundMode.options.map(mode => `world.groundMode_${mode}`),
   ...BrushKind.options.map(kind => `world.brushKind_${kind}`),
   ...['minusX', 'plusX', 'minusZ', 'plusZ'].map(edge => `world.grow_${edge}`),
@@ -263,6 +269,8 @@ const COMPOSED_KEYS: readonly string[] = [
   ...['point', 'box'].map(flow => `text.flows.${flow}`),
   // A filter's list settings, in the image editor's filter dialogs (`ChoiceRow`).
   ...[...NOISE_DISTRIBUTIONS, ...OFFSET_EDGES].map(choice => `imageFilter.choices.${choice}`),
+  // The channel a levels or curves adjustment edits.
+  ...TONE_CHANNELS.map(channel => `adjustment.channel_${channel}`),
   ...UI_RESOLUTION_IDS.map(id => `guiTools.resolutionHints.${id}`),
   ...UiFit.options.flatMap(fit => [`gui.fits.${fit}`, `gui.fits.${fit}Hint`]),
   ...UiAlign.options.flatMap(align => [`gui.aligns.${align}`, `gui.aligns.${align}Hint`]),
@@ -323,7 +331,7 @@ const COMPOSED_KEYS: readonly string[] = [
   ...['scalar', 'vector', 'color', 'texture', 'switch'].map(
     type => `material.parameterHints.${type}`,
   ),
-  ...['srgb', 'linear'].map(space => `material.colorSpaces.${space}`),
+  ...TextureColorSpace.options.map(space => `material.colorSpaces.${space}`),
   // A node's menus, each word of the engine's own list or of `materialNodeProps.ts`.
   ...[...MATERIAL_TABLE.noiseFunctions, ...MATERIAL_TABLE.vectorNoiseFunctions].map(
     choice => `material.choices.noiseFunction.${choice}`,
@@ -456,6 +464,8 @@ const COMPOSED_KEYS: readonly string[] = [
   ]),
   ...CHARACTER_NEED_KEYS,
   ...HUMANOID_ROLES.map(role => `character.retarget.roles.${role}`),
+  // How a transfer moves the hips (`CharacterRetargetSettings`).
+  ...RetargetRootMotion.options.map(motion => `character.retarget.${motion}`),
   // Its bone mapping: the two sides, the groups of roles, the retarget chains.
   ...['source', 'target'].flatMap(side => [
     `character.retarget.${side}`,

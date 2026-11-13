@@ -1,11 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { SelectField } from '@/components/SelectField'
-import { rowState } from '@/components/fieldDisabled'
-import {
-  GROUND_MATERIAL_CHANNELS,
-  type GroundMaterialChannel,
-  type ScatterLayer,
-} from '@/model/world'
+import { ChoiceRow } from '@/features/details/fields'
+import { GROUND_MATERIAL_CHANNELS, type ScatterLayer } from '@/model/world'
 import { paintedTerrainUnder } from './groundMaterials'
 import { useLandscapeStore } from './landscapeStore'
 import { QuietButton } from './QuietButton'
@@ -28,15 +23,14 @@ export function WorldToolsScatterActions({ scatter }: { scatter: ScatterLayer })
 
   return (
     <>
-      <SelectField
+      <ChoiceRow
         label={t('world.groundMaterial')}
-        {...rowState(t('world.scatterGroundMaterialHint'), groundWaits ?? undefined)}
+        hint={t('world.scatterGroundMaterialHint')}
+        blocked={groundWaits ?? undefined}
         value={channel}
-        options={GROUND_MATERIAL_CHANNELS.map(value => ({
-          value,
-          label: t(`world.groundChannel_${value}`),
-        }))}
-        onChange={(materialChannel: GroundMaterialChannel) =>
+        options={GROUND_MATERIAL_CHANNELS}
+        prefix="world.groundChannel_"
+        onChange={materialChannel =>
           setBrush({ layer: { kind: 'scatter', id: scatter.id, materialChannel } })
         }
         scId="world.scatterGroundMaterial"
