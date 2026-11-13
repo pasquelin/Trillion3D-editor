@@ -19,7 +19,7 @@ import {
   type AssetSource,
   type BuildOptions,
 } from './build'
-import { freeAfterFrame } from './afterFrame'
+import { freeAfterFrame, type FrameWorld } from './afterFrame'
 import { lightPlaced, lightReady } from './lightFiles'
 import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
@@ -134,16 +134,30 @@ export function createLevelSync(
    *  material made for one is never put on. */
   const departed = new WeakSet<Object3D>()
 
-  /** An object that never entered the scene: what it read for itself goes at once. */
-  const discard = (object: Object3D, own: Material | null): void =>
-    leaveForGood(object, undefined, [own])
+  /**
+   * `object` gone for good with its own materials `owned` (`leaveForGood`), a model landing for it
+   * later destroyed: what it held freed after `world`'s next frame, or at once without one. The one
+   * way an object of the sync goes, whether it leaves, never entered or closes with its world.
+   */
+  const depart = (
+    object: Object3D,
+    owned: (Material | null)[],
+    world: FrameWorld | undefined,
+    worldGone = false,
+  ): void => {
+    departed.add(object)
+    leaveForGood(object, world, owned, { worldGone })
+  }
 
-  /** The entry's object leaves the scene for good, with every own material made for it and the
-   *  material file it wears. */
-  const leave = (entry: Entry) => {
-    departed.add(entry.object)
-    leaveForGood(entry.object, options.world, [entry.own, ...entry.stale])
+  /** An object that never entered the scene: what it read for itself goes at once. */
+  const discard = (object: Object3D, own: Material | null): void => depart(object, [own], undefined)
+
+  /** The entry's object leaves for good, with every own material made for it and the material file
+   *  it wears: after the world's next frame, or at once as that world closes (`closing`). */
+  const leave = (entry: Entry, closing = false) => {
+    const owned = [entry.own, ...entry.stale]
     entry.stale.clear()
+    depart(entry.object, owned, closing ? undefined : options.world, closing)
   }
 
   /** Landings told once a task, after the sync that may be running. */
@@ -484,12 +498,7 @@ export function createLevelSync(
       stopped = true
       const closing = [...entries.values()]
       entries.clear()
-      runEach(closing, entry => {
-        departed.add(entry.object)
-        unwearMaterialFile(entry.object)
-        for (const material of [entry.own, ...entry.stale]) if (material) letGoOwnMaterial(material)
-        entry.stale.clear()
-      })
+      runEach(closing, entry => leave(entry, true))
     },
     /**
      * A file changed — written, a picture painted and not saved yet, a model compiled again: a mesh

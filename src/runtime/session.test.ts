@@ -143,7 +143,7 @@ vi.mock('./sequences', async importOriginal => ({
 vi.mock('./animator', () => ({
   createAnimators: () => ({
     step: () => {},
-    adopt: () => () => {},
+    adopt: () => run.said('animated spawn'),
     sequenceModel: () => null,
     control: () => null,
     dispose: run.said('animators'),
@@ -152,7 +152,7 @@ vi.mock('./animator', () => ({
 vi.mock('./ragdolls', () => ({
   createRagdolls: () => ({
     step: () => {},
-    adopt: () => () => {},
+    adopt: () => run.said('ragdoll spawn'),
     control: () => null,
     dispose: run.said('ragdolls'),
   }),
@@ -992,6 +992,25 @@ describe('what a sequence spawned', () => {
     land(late.model)
     await vi.waitFor(() => expect(late.model._alive).toBe(false))
     expect(held.scene.children).not.toContain(late.model)
+  })
+
+  // A part that refused to let it go — its ragdoll already let go — skipped the others and the
+  // stand-in itself: hung in the scene with its model and the material file it wore.
+  it('is taken away though a part of it refuses to let go, the refusal said after', async () => {
+    const held = world()
+    const dancer = compiledModel()
+    vi.spyOn(held.scene, 'load').mockResolvedValueOnce(dancer.model)
+    await started(held.world)
+    const spawn = run.state.sequences?.spawn
+    if (!spawn) throw new Error('the run builds what a sequence carries')
+    const spawned = spawn(statue('Dancer'))
+    await vi.waitFor(() => expect(dancer.model.parent).not.toBeNull())
+    run.state.breaks = 'animated spawn'
+
+    expect(() => spawned?.remove()).toThrow('animated spawn broke')
+    expect(run.state.gone).toContain('ragdoll spawn')
+    expect(spawned?.object._alive).toBe(false)
+    expect(dancer.model._alive).toBe(false)
   })
 
   // Its node was destroyed with its own material held.

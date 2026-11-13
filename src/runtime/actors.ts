@@ -201,7 +201,8 @@ type Changing = Omit<ActorHandle, 'id' | 'name' | 'tags' | 'props' | 'hasTag'>
  * every call and read — one taken off the handle too (`const move = enemy.move`): standing, it
  * reaches its node, its body, its clips and the pawn's intents; fallen (`fall`), none of them any
  * more, its reads answer what `fall` read, and nothing written to it lands. A script's own fields
- * on the handle stay its own.
+ * on the handle stay its own. Its members are made once, each a fixed call through `now()`: a
+ * script calls them every frame, and none allocates.
  */
 export function createActorHandle(
   core: ActorCore,
@@ -210,49 +211,58 @@ export function createActorHandle(
 ): ActorHandle {
   const standing = standingHandle(core, world)
   let fallen: Changing | null = null
-  /** The fallen handle's member `key`, the handle made at the first ask. */
-  const fell = (last: Fallen, key: string): unknown =>
-    Reflect.get((fallen ??= fallenHandle(last, world)), key)
-  const handle = {
+  /** What answers now: the standing actor, or what `fall` read, made at the first ask after it. */
+  const now = (): Changing => {
+    const last = core.fallen
+    return last ? (fallen ??= fallenHandle(last, world)) : standing
+  }
+  return {
     id: core.id,
     name: core.name,
     tags: core.tags,
     props,
-    hasTag: (tag: string) => core.tags.includes(tag),
+    hasTag: tag => core.tags.includes(tag),
+    get object() {
+      return now().object
+    },
+    get alive() {
+      return core.alive
+    },
+    get visible() {
+      return now().visible
+    },
+    set visible(value: boolean) {
+      if (!core.fallen) standing.visible = value
+    },
+    getPosition: () => now().getPosition(),
+    setPosition: (x, y, z) => now().setPosition(x, y, z),
+    move: (x, y, z) => now().move(x, y, z),
+    getRotation: () => now().getRotation(),
+    setRotation: (x, y, z) => now().setRotation(x, y, z),
+    rotate: (x, y, z) => now().rotate(x, y, z),
+    getScale: () => now().getScale(),
+    setScale: (x, y, z) => now().setScale(x, y, z),
+    lookAt: (x, y, z) => now().lookAt(x, y, z),
+    setColor: hex => now().setColor(hex),
+    get material() {
+      return now().material
+    },
+    distanceTo: other => now().distanceTo(other),
+    impulse: (x, y, z) => now().impulse(x, y, z),
+    getVelocity: () => now().getVelocity(),
+    setVelocity: (x, y, z) => now().setVelocity(x, y, z),
+    destroy: () => now().destroy(),
+    walk: (x, z) => now().walk(x, z),
+    jump: () => now().jump(),
+    drive: (throttle, steer, handBrake) => now().drive(throttle, steer, handBrake),
+    fly: (pitch, roll, yaw, throttle) => now().fly(pitch, roll, yaw, throttle),
+    get anim() {
+      return now().anim
+    },
+    get ragdoll() {
+      return now().ragdoll
+    },
   }
-  // Every member, so none can be left out; one check of `core.fallen` each.
-  for (const [key, own] of Object.entries(Object.getOwnPropertyDescriptors(standing))) {
-    const value: unknown = own.value
-    if (typeof value === 'function') {
-      Object.defineProperty(handle, key, {
-        value: (...args: unknown[]): unknown => {
-          const last = core.fallen
-          if (!last) return value(...args)
-          const act = fell(last, key)
-          return typeof act === 'function' ? act(...args) : undefined
-        },
-        writable: true,
-        enumerable: true,
-        configurable: true,
-      })
-      continue
-    }
-    const { get, set } = own
-    Object.defineProperty(handle, key, {
-      get: (): unknown => {
-        const last = core.fallen
-        if (last) return fell(last, key)
-        return get ? get.call(standing) : value
-      },
-      set: (next: unknown) => {
-        if (!core.fallen) set?.call(standing, next)
-      },
-      enumerable: true,
-      configurable: true,
-    })
-  }
-  // `as`: every member of `Changing` was just put on it, from the standing handle's own.
-  return handle as ActorHandle
 }
 
 /** A standing actor's handle, over its node. */
