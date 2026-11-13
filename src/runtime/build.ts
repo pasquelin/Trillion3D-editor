@@ -132,6 +132,12 @@ export const poseOf = (object: Object3D): ArrayLike<number> =>
   object.updateWorldMatrix(true, false).matrixWorld.elements
 
 /**
+ * The slots each mesh's own material reads its pictures into (`meshMaterial`), while it is held:
+ * gone once it is let go (`letGoOwnMaterial`), a picture landing after that freed as it lands.
+ */
+const ownSlots = new WeakMap<Material, readonly string[]>()
+
+/**
  * A mesh actor's own material at once, of its kind (`materialParams.ts`), with its engine fields
  * of the material; each map joins it once read, and `loaded` settles when every one has.
  */
@@ -139,7 +145,7 @@ export function meshMaterial(
   engine: Engine,
   actor: ActorOf<'mesh'>,
   assets: AssetSource,
-): { material: Material; loaded: Promise<unknown>; slots: string[] } {
+): { material: Material; loaded: Promise<unknown> } {
   const { member, parameters, maps } = materialRecipe(
     actor.material,
     actor.shape === 'plane',
@@ -152,20 +158,25 @@ export function meshMaterial(
     ...checked.refused,
     ...applyMaterialFields(material, actor.engine?.material, parameters),
   ])
+  const slots = maps.map(([slot]) => slot)
+  ownSlots.set(material, slots)
   const loaded = Promise.all(
     maps.map(([slot, path]) => attachMap(engine, material, slot, path, assets)),
   )
-  return { material, loaded, slots: maps.map(([slot]) => slot) }
+  return { material, loaded }
 }
 
 const isEngineTexture = (value: unknown): value is Texture =>
   typeof value === 'object' && value !== null && 'isTexture' in value && value.isTexture === true
 
 /**
- * A mesh's own material let go with the pictures read into its `slots`: each was read for it alone
- * (`attachMap`), and freeing the material leaves them held.
+ * A mesh's own material let go with the pictures read into its slots: each was read for it alone
+ * (`attachMap`), and freeing the material leaves them held. Once: a second call frees nothing.
  */
-export function letGoOwnMaterial(material: Material, slots: readonly string[]): void {
+export function letGoOwnMaterial(material: Material): void {
+  const slots = ownSlots.get(material)
+  if (!slots) return
+  ownSlots.delete(material)
   for (const slot of slots) {
     const texture: unknown = material[slot]
     if (isEngineTexture(texture)) texture.dispose()
@@ -182,7 +193,10 @@ async function attachMap(
   assets: AssetSource,
 ) {
   const map = await readAsset('texture', path, assets, url => engine.loader.texture(url))
-  if (map) material[slot] = map
+  if (!map) return
+  // Its material let go while it was read: nothing else would free it.
+  if (!ownSlots.has(material)) return map.dispose()
+  material[slot] = map
 }
 
 /** The engine light an actor stands for, made with the engine's defaults: its values are written
@@ -451,8 +465,12 @@ export async function loadModel(
   if (typeof source !== 'string' || !source || !wanted()) return
   try {
     const model = await scene.load(await assets.url(source))
-    // The view went while the model streamed: it lands in a world that is going.
-    if (!wanted()) return
+    // The view went, or the object left, while the model streamed: `scene.load` hung it at the
+    // scene's root, where it would stay.
+    if (!wanted()) {
+      model.destroy()
+      return
+    }
     group.add(model)
     modelLoaded(source, model, scene)
   } catch (error) {

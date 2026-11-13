@@ -3,7 +3,7 @@ import type { Engine } from '@/engine/loadEngine'
 import { parentsFirst } from '@/model/hierarchy'
 import type { Actor, ActorOf, Level } from '@/model/level'
 import { hungTransform, socketOf } from '@/model/pawnParts'
-import { isMesh, ownOf } from './actors'
+import { isMesh, modelIn, ownOf } from './actors'
 import {
   ACTOR_ID,
   applyTransform,
@@ -18,7 +18,14 @@ import {
   type AssetSource,
   type BuildOptions,
 } from './build'
-import { dropLights, lightPlaced, lightReady, releaseObject } from './lightFiles'
+import {
+  dropLights,
+  freeAfterFrame,
+  lightPlaced,
+  lightReady,
+  releaseObject,
+  type LightWorld,
+} from './lightFiles'
 import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
 import { releaseDetachedMaterials, unwearMaterialFile } from './materialFiles'
@@ -29,11 +36,9 @@ type Entry = {
   object: Object3D
   /** A mesh's own material: written in place, worn unless a material file covers it. */
   own: Material | null
-  /**
-   * Own materials a newer one replaced, with the slots their pictures sit in: freed once the mesh
-   * no longer wears them (`sweep`) — never while drawn, never twice.
-   */
-  stale: Map<Material, readonly string[]>
+  /** Own materials a newer one replaced: freed once the mesh no longer wears them (`sweep`) — never
+   *  while drawn, never twice —, or with it when it leaves (`leave`). */
+  stale: Set<Material>
   shape: string
   transform: string
   /** A new object on its way: the one drawn stays, and the newest actor is read once it lands. */
@@ -79,6 +84,19 @@ const builtKey = (actor: Actor): string =>
 
 const readsWorld = (actor: Actor): boolean =>
   actor.kind === 'mesh' && uvPlacement(actor.material).mode === 'world'
+
+/**
+ * `object` leaves the scene for good: its model is destroyed now — the engine draws it as it stood
+ * until what replaces it draws —, its lights' files and its own materials `owned` are freed after
+ * the world's next frame, which may still draw them. Never the node itself: a lamp's body moves
+ * onto the light that replaces it (`lightMarkers.dress`).
+ */
+export function leaveForGood(object: Object3D, world: LightWorld, owned: Iterable<Material>): void {
+  releaseObject(object, world)
+  modelIn(object)?.destroy()
+  const held = Array.from(owned, material => ({ dispose: () => letGoOwnMaterial(material) }))
+  freeAfterFrame(held, world)
+}
 
 /** The body's fields — `physics`, `mass`, and `engine.physics` — which the play session reads and
  *  the drawn object does not: changing a collision must not rebuild a mesh. A model's animation
@@ -135,17 +153,24 @@ export function createLevelSync(
   }
   /** The sync is over (its view goes): nothing lands any more, what is on its way is dropped. */
   let stopped = false
+  /** Objects gone for good: a model landing for one is destroyed (`loadModel`), and an own
+   *  material made for one is never put on. */
+  const departed = new WeakSet<Object3D>()
 
-  /** An object that never entered the scene: what its lights read goes at once. */
-  const discard = (object: Object3D): void => {
+  /** An object that never entered the scene: what it read for itself goes at once. */
+  const discard = (object: Object3D, own: Material | null): void => {
     unwearMaterialFile(object)
     dropLights(object)
+    modelIn(object)?.destroy()
+    if (own) letGoOwnMaterial(own)
   }
 
-  /** An object leaves the scene: what its lights read is freed after the world's next frame. */
-  const leave = (object: Object3D) => {
+  /** The entry's object leaves the scene for good, with every own material made for it. */
+  const leave = (entry: Entry) => {
     left = true
-    releaseObject(object, options.world)
+    departed.add(entry.object)
+    leaveForGood(entry.object, options.world, [...(entry.own ? [entry.own] : []), ...entry.stale])
+    entry.stale.clear()
   }
 
   /** Landings told once a task, after the sync that may be running. */
@@ -204,7 +229,7 @@ export function createLevelSync(
     // Children re-parent on their own pass; detach them first so they survive the removal.
     for (const child of [...entry.object.children])
       if (typeof child.userData[ACTOR_ID] === 'string') root.add(child)
-    leave(entry.object)
+    leave(entry)
   }
 
   /**
@@ -219,7 +244,7 @@ export function createLevelSync(
   const loaded = (object: Object3D, actor: Actor): Promise<unknown> =>
     options.drawnElsewhere?.(actor.id)
       ? lightReady(object)
-      : loadModel(scene, object, assets, () => !stopped)
+      : loadModel(scene, object, assets, () => !stopped && !departed.has(object))
 
   /**
    * Hides a mesh the built world draws from every view, itself alone (`onlyOwnerSee`, which no
@@ -240,7 +265,7 @@ export function createLevelSync(
       actor,
       object,
       own: ownOf(object),
-      stale: new Map(),
+      stale: new Set(),
       shape,
       transform,
       building: false,
@@ -271,7 +296,7 @@ export function createLevelSync(
     object.name = entry.actor.name
     object.visible = old.visible
     ;(old.parent ?? root).add(object)
-    leave(old)
+    leave(entry)
     entry.object = object
     cover(entry.actor, object)
     entry.own = own
@@ -303,15 +328,15 @@ export function createLevelSync(
         // never put in the scene, its materials are let go.
         // Never in the scene: its own files go at once, and nothing global is released for it —
         // after the view's world is disposed, that would reach another world's materials.
-        if (stopped) return discard(object)
+        if (stopped) return discard(object, own)
         if (entry.turn !== turn) {
           left = true
-          return discard(object)
+          return discard(object, own)
         }
         entry.building = false
         if (entries.get(actor.id) !== entry) {
           left = true
-          discard(object)
+          discard(object, own)
         } else {
           replace(entry, object, own, actor)
           if (entry.actor !== actor) redraw(entry, actor, entry.actor)
@@ -348,10 +373,10 @@ export function createLevelSync(
 
   /** The own materials `mesh` no longer wears, freed with their pictures. */
   const sweep = (entry: Entry, mesh: Mesh) => {
-    for (const [material, slots] of entry.stale)
+    for (const material of entry.stale)
       if (material !== mesh.material) {
         entry.stale.delete(material)
-        letGoOwnMaterial(material, slots)
+        letGoOwnMaterial(material)
       }
   }
 
@@ -362,16 +387,16 @@ export function createLevelSync(
    */
   const refreshOwn = (entry: Entry, actor: ActorOf<'mesh'>, mesh: Mesh) => {
     const made = meshMaterial(engine, actor, assets)
-    if (entry.own) entry.stale.set(entry.own, made.slots)
+    if (entry.own) entry.stale.add(entry.own)
     entry.own = made.material
     const covered = () => entry.actor.kind === 'mesh' && entry.actor.materialFile !== undefined
     if (covered()) return sweep(entry, mesh)
     void made.loaded.then(() => {
-      // Overtaken, rebuilt whole, or covered by a file since: what it replaced is all that goes.
-      if (entry.own !== made.material || entry.object !== mesh || covered()) {
-        if (entry.own !== made.material) entry.stale.set(made.material, made.slots)
-        return sweep(entry, mesh)
-      }
+      // Removed or rebuilt whole since: it went with what it wore (`leave`).
+      if (departed.has(mesh)) return
+      // Overtaken (and kept with the stale ones) or covered by a file since: what it replaced is
+      // all that goes.
+      if (entry.own !== made.material || covered()) return sweep(entry, mesh)
       mesh.material = made.material
       sweep(entry, mesh)
       tell()
