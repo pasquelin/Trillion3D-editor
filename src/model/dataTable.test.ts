@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { KIND_ICON } from '@/features/content/kindStyle'
-import {
-  DATA_ASSET_KINDS,
-  DataTable,
-  dataTableOf,
-  emptyDataTable,
-  rowRecord,
-  type DataColumn,
-} from './dataTable'
+import { DataTable, dataTableOf, emptyDataTable, rowRecord, type DataColumn } from './dataTable'
 import {
   addColumn,
   addRow,
@@ -40,10 +32,6 @@ describe('a data table file', () => {
   it('is a .table.json, of its own kind, and a plain .json stays data', () => {
     expect(assetKindOf('Data/Items.table.json')).toBe('dataTable')
     expect(assetKindOf('Data/Items.json')).toBe('data')
-  })
-
-  it('accepts exactly the asset kinds a project file can be', () => {
-    expect([...DATA_ASSET_KINDS].sort()).toEqual(Object.keys(KIND_ICON).sort())
   })
 
   it('fills a value a file leaves out with its column’s default', () => {

@@ -2,8 +2,7 @@ import { z } from 'zod'
 
 /**
  * Every kind a project file is read as (`assetKindOf` in `project.ts`), in the order a list of them
- * shows. A module of its own so `project.ts` and `dataTable.ts`, which `project.ts` imports, both
- * read the one list without a cycle.
+ * shows. Below the model: `project.ts`, `dataTable.ts` and the assets a field takes read it.
  */
 export const AssetKind = z.enum([
   'level',

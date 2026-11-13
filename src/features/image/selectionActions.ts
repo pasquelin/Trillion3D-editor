@@ -26,9 +26,9 @@ import {
   LAYER_ID,
   layerOf,
   openPathOf,
+  OPTIONAL_RECT,
   POINT,
   report,
-  SIDE,
   stackOf,
   WAND,
   withPath,
@@ -45,10 +45,7 @@ import { cleared, selectionRefusal, throwRefusal } from './layerRules'
 
 const SELECT = withPath({
   shape: z.enum(['rectangle', 'ellipse', 'lasso']),
-  x: COORDINATE.optional(),
-  y: COORDINATE.optional(),
-  width: SIDE.optional(),
-  height: SIDE.optional(),
+  ...OPTIONAL_RECT,
   points: z.array(POINT).max(10_000).optional(),
   mode: z.enum(SELECTION_MODES).optional(),
 })

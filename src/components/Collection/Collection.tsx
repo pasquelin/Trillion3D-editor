@@ -9,6 +9,7 @@ import { useRemeasure } from '@/hooks/useRemeasure'
 import { useRowHeight, type RowHeight } from '@/hooks/useRowHeight'
 import { rowDrag } from '../rowDrag'
 import { focusVirtualCell, GAP, PREFETCH_ROWS } from '../virtual'
+import type { CollectionVirtualCellProps } from './CollectionVirtualCell'
 import { CollectionVirtualRow } from './CollectionVirtualRow'
 const ROW_GAP = 4
 function onBlank(event: { target: EventTarget | null }): boolean {
@@ -22,22 +23,12 @@ export type CollectionProps<
 > = {
   items: readonly T[]
   state?: CollectionState
-  renderCard?: (item: T) => ReactNode
-  renderRow?: (item: T) => ReactNode
   label: string
   multiple?: boolean
   selectedIds?: readonly string[]
   onSelect?: (item: T, ids: readonly string[], mode: SelectionMode) => void
-  onActivate?: (item: T) => void
-  onContextMenu?: (item: T) => void
-  onOpen?: (item: T) => void
   onReachEnd?: () => void
   onVisible?: (items: readonly T[]) => void
-  isDisabled?: (item: T) => boolean
-  renderRowDetail?: (item: T) => ReactNode
-  expandedId?: string | null
-  canOpen?: (item: T) => boolean
-  onToggleRow?: (item: T) => void
   empty?: ReactNode
   footer?: ReactNode
   rowHeight?: RowHeight
@@ -53,7 +44,19 @@ export type CollectionProps<
   }
   onContextMenuRoot?: () => void
   onPressRoot?: () => void
-}
+} & Pick<
+  CollectionVirtualCellProps<T>,
+  | 'renderCard'
+  | 'renderRow'
+  | 'onActivate'
+  | 'onContextMenu'
+  | 'onOpen'
+  | 'isDisabled'
+  | 'renderRowDetail'
+  | 'expandedId'
+  | 'canOpen'
+  | 'onToggleRow'
+>
 type CollectionRoles = {
   list?: 'listbox' | 'list'
   cell?: 'option' | 'listitem'

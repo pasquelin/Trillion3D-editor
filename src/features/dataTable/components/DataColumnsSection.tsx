@@ -9,13 +9,12 @@ import { SelectField } from '@/components/SelectField'
 import { ToolButton } from '@/components/ToolButton'
 import { TypeAddMenu } from '@/components/TypeAddMenu'
 import { act, runAction } from '@/core/actions/registry'
+import { AssetKind } from '@shared/domain/assetKind'
 import { KIND_ICON, KIND_INK } from '@/features/content/kindStyle'
 import { HINT_LEFT, HINT_RIGHT, TIP_LEFT } from '@/helpers/tooltip'
 import {
-  DATA_ASSET_KINDS,
   DATA_COLUMN_TYPES,
   FRESH_DEFAULT,
-  type DataAssetKind,
   type DataColumn,
   type DataColumnType,
   type DataTable,
@@ -127,8 +126,8 @@ function AcceptedKinds({
   accepts,
   onChange,
 }: {
-  accepts: readonly DataAssetKind[]
-  onChange: (accepts: readonly DataAssetKind[]) => void
+  accepts: readonly AssetKind[]
+  onChange: (accepts: readonly AssetKind[]) => void
 }) {
   const { t } = useTranslation()
   return (
@@ -141,10 +140,10 @@ function AcceptedKinds({
           description={t('dataTable.columns.acceptsHint')}
           tooltip={TIP_LEFT}
           variant="header"
-          rowCount={DATA_ASSET_KINDS.length}
+          rowCount={AssetKind.options.length}
           opensOnClick
           rows={() =>
-            DATA_ASSET_KINDS.map(kind => (
+            AssetKind.options.map(kind => (
               <MenuRow
                 key={kind}
                 label={t(`content.kinds.${kind}`)}

@@ -293,6 +293,16 @@ l'éditeur compris ; l'historique est dans git.
   lue par les nœuds de graphe sur leurs coordonnées, et écrite par l'export glTF.
 - **Statut** : ouvert.
 
+## Distance de l'iris laissée vide : deux valeurs
+
+- **Constat** : un `irisDistance` absent se lit 0.1 dans une page compilée (`surfaceRecord.ts`)
+  et 0 dans un matériau vivant (`materialRecord.ts`) : un œil n'a pas la même profondeur dans
+  l'éditeur et dans le jeu exporté.
+- **En attendant** : `SURFACE_UNSET` (`src/runtime/materialParams.ts`) montre 0.1, la valeur de
+  la page, dans les Détails comme dans les paramètres d'une instance.
+- **À ajouter au moteur** : une seule valeur par défaut, publiée dans `objectDefaults` du schéma.
+- **Statut** : ouvert.
+
 ## Un matériau ne dit pas quand il est libéré
 
 - **Constat** : `Material` n'a ni événement `dispose` ni crochet : `dispose()` n'oublie que ses

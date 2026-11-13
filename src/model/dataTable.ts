@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AssetKind } from './assetKind'
+import { AssetKind } from '@shared/domain/assetKind'
 import { Color } from './level'
 
 /**
@@ -14,11 +14,6 @@ const FORMAT = 'trillion3d.table'
 
 /** The first column's name, in the file, in a CSV and in what a script reads. */
 export const NAME_COLUMN = 'Name'
-
-/** The asset kinds an asset column can take; none listed takes every file (`assetKind.ts`). */
-export const DataAssetKind = AssetKind
-export type DataAssetKind = z.infer<typeof DataAssetKind>
-export const DATA_ASSET_KINDS = DataAssetKind.options
 
 /** What a cell holds; an asset column's is a project path, or null for none. */
 export const DataValue = z.union([z.string(), z.number(), z.boolean(), z.null()])
@@ -56,7 +51,8 @@ export const DataColumn = z.discriminatedUnion('type', [
     name: ColumnName,
     type: z.literal('asset'),
     default: AssetValue,
-    accepts: z.array(DataAssetKind).default([]),
+    // The asset kinds an asset column takes; none listed takes every file.
+    accepts: z.array(AssetKind).default([]),
   }),
 ])
 export type DataColumn = z.infer<typeof DataColumn>

@@ -19,7 +19,7 @@ import {
 import {
   kindOf,
   kindReads,
-  PHYSICAL_DEFAULTS,
+  SURFACE_UNSET,
   PHYSICAL_FIELDS,
   shadingReads,
 } from '@/runtime/materialParams'
@@ -57,17 +57,7 @@ export function geometryFields(actor: MeshActor): PropertyField[] {
 const MATERIAL_UNSET: Record<string, FieldValue> = {
   kind: 'standard',
   shadingModel: 'defaultLit',
-  subsurfaceColor: '#000000',
-  subsurfaceOpacity: 1,
-  irisMask: 1,
-  irisDistance: 0.1,
-  wireframe: false,
-  flatShading: false,
-  emissive: '#000000',
-  emissiveIntensity: 1,
-  opacity: 1,
-  shininess: 30,
-  ...PHYSICAL_DEFAULTS,
+  ...SURFACE_UNSET,
 }
 
 const MATERIAL_SPECS: Record<string, PropertySpec> = {

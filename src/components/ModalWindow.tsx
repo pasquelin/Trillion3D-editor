@@ -96,7 +96,7 @@ type ModalLayerProps = Omit<
  * decides which layer is on top. Escape closes it, the focus stays inside until it does, and a
  * press outside does nothing. The rest of the props dress the surface.
  */
-export function ModalLayer({ title, onClose, onKeys, ...rest }: ModalLayerProps) {
+export function ModalLayer({ title, onClose, onKeys, className, ...rest }: ModalLayerProps) {
   const surface = useRef<HTMLDivElement>(null)
   useEscapeClose(onClose, surface)
   const trapTab = useModalFocus(surface)
@@ -109,6 +109,8 @@ export function ModalLayer({ title, onClose, onKeys, ...rest }: ModalLayerProps)
     >
       <div
         {...rest}
+        // It takes the focus itself (`tabIndex`): no ring drawn around the whole layer.
+        className={cn('outline-none', className)}
         ref={surface}
         role="dialog"
         aria-modal="true"
@@ -167,7 +169,7 @@ export function ModalWindow(props: ModalWindowProps) {
       // ADS window needs one; here the page already has the shell's, over every window, and the
       // second drew the same sentence again, clipped and misplaced inside this moved frame.
       className={cn(
-        'border-base-300 relative max-h-full max-w-full overflow-hidden outline-none [&_.react-tooltip]:hidden!',
+        'border-base-300 relative max-h-full max-w-full overflow-hidden [&_.react-tooltip]:hidden!',
         !full && 'resize rounded-(--radius-sc-lg) border shadow-2xl',
       )}
       style={

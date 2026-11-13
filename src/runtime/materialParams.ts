@@ -89,8 +89,22 @@ export const PHYSICAL_FIELDS = [
   'specularIntensity',
 ] satisfies (keyof MaterialDesc)[]
 
-/** What the engine draws for a physical field left unset, so a form shows the value it holds. */
-export const PHYSICAL_DEFAULTS: Record<(typeof PHYSICAL_FIELDS)[number], MaterialParameterValue> = {
+/**
+ * What the engine draws for a surface field left unset, so a form — the Details, an instance's
+ * parameters — shows the value it holds. An unset iris distance reads 0.1 in a compiled page and
+ * 0 in a live material (`docs/fr/ecarts-moteur.md`): the page's, which a game draws.
+ */
+export const SURFACE_UNSET = {
+  emissive: '#000000',
+  emissiveIntensity: 1,
+  opacity: 1,
+  shininess: 30,
+  subsurfaceColor: '#000000',
+  subsurfaceOpacity: 1,
+  irisMask: 1,
+  irisDistance: 0.1,
+  wireframe: false,
+  flatShading: false,
   transmission: 0,
   ior: 1.5,
   thickness: 0,
@@ -100,7 +114,7 @@ export const PHYSICAL_DEFAULTS: Record<(typeof PHYSICAL_FIELDS)[number], Materia
   sheenColor: '#000000',
   sheenRoughness: 0,
   specularIntensity: 0.5,
-}
+} satisfies Partial<Record<keyof MaterialDesc, MaterialParameterValue>>
 
 export type MaterialParameterValue = string | number | boolean
 export type MaterialRecipe = {

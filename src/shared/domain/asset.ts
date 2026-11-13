@@ -1,4 +1,4 @@
-import { AssetKind } from '@/model/assetKind'
+import { AssetKind } from './assetKind'
 import { assetKindOf } from '@/model/project'
 import { basename } from '@/vfs/types'
 
@@ -19,12 +19,9 @@ export type Asset = {
   name: string
 }
 
-/** The values beside the type, for what a drag or a file announces. */
-export const ASSET_TYPES: readonly AssetType[] = AssetKind.options
-
-export function isAssetType(value: unknown): value is AssetType {
-  return ASSET_TYPES.some(candidate => candidate === value)
-}
+/** Whether a drag or a file announces one of the kinds. */
+export const isAssetType = (value: unknown): value is AssetType =>
+  AssetKind.safeParse(value).success
 
 /** The kinds a picture can be drawn from — ADS's `PICTURES`, the editor's textures. */
 export const PICTURES: readonly AssetType[] = ['texture']
