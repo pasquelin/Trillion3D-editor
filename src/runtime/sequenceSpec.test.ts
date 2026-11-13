@@ -153,7 +153,7 @@ describe('a sequence as the engine plays it', () => {
       { ...emptySequence('cinematic', 'level'), end: 10 * SECOND },
       {
         id: 'sub',
-        path: 'Video/Shot.otio',
+        path: 'Sequences/Shot.seq.json',
         start: 4 * SECOND,
         duration: SECOND,
         offset: SECOND / 2,
@@ -162,7 +162,7 @@ describe('a sequence as the engine plays it', () => {
     const outer = ensureTrack(master, box, 'transform', ids)
     const keyed = setKeys(outer.sequence, outer.trackId, 0, [undefined, 9, undefined], 'linear')
     const spec = await specOf(
-      composeSequence(keyed, path => (path === 'Video/Shot.otio' ? walk() : null)),
+      composeSequence(keyed, path => (path === 'Sequences/Shot.seq.json' ? walk() : null)),
       host(),
     )
     const moves = spec.tracks.flatMap(track => (track.kind === 'transform' ? [track] : []))
@@ -445,14 +445,14 @@ describe('what a sub-sequence and a colour hand the engine', () => {
       { ...emptySequence('cinematic', 'level'), end: 10 * SECOND },
       {
         id: 'sub',
-        path: 'Video/Shot.otio',
+        path: 'Sequences/Shot.seq.json',
         start: 4 * SECOND,
         duration: SECOND,
         offset: SECOND / 2,
       },
     )
     const spec = await specOf(
-      composeSequence(master, path => (path === 'Video/Shot.otio' ? walk() : null)),
+      composeSequence(master, path => (path === 'Sequences/Shot.seq.json' ? walk() : null)),
       host(),
     )
     const move = spec.tracks.find(track => track.kind === 'transform')
@@ -558,10 +558,10 @@ describe('what the engine plays, held as the game always held it', () => {
           duration: SECOND,
         },
       ),
-      { id: 'sub', path: 'Video/Shot.otio', start: 0, duration: 4 * SECOND, offset: 0 },
+      { id: 'sub', path: 'Sequences/Shot.seq.json', start: 0, duration: 4 * SECOND, offset: 0 },
     )
     const spec = await specOf(
-      composeSequence(master, path => (path === 'Video/Shot.otio' ? shot(0) : null)),
+      composeSequence(master, path => (path === 'Sequences/Shot.seq.json' ? shot(0) : null)),
       host(),
     )
     const cuts = spec.tracks.find(track => track.kind === 'cameraCut')
@@ -579,7 +579,7 @@ describe('what the engine plays, held as the game always held it', () => {
   it('keeps a channel’s extrapolation inside a section, and writes nothing after it', async () => {
     const master = putSub(
       { ...emptySequence('cinematic', 'level'), end: 10 * SECOND },
-      { id: 'sub', path: 'Video/Shot.otio', start: 0, duration: 4 * SECOND, offset: 0 },
+      { id: 'sub', path: 'Sequences/Shot.seq.json', start: 0, duration: 4 * SECOND, offset: 0 },
     )
     const cycling = walk()
     const looped: Sequence = {
@@ -600,7 +600,7 @@ describe('what the engine plays, held as the game always held it', () => {
       })),
     }
     const spec = await specOf(
-      composeSequence(master, path => (path === 'Video/Shot.otio' ? looped : null)),
+      composeSequence(master, path => (path === 'Sequences/Shot.seq.json' ? looped : null)),
       host(),
     )
     const move = spec.tracks.find(track => track.kind === 'transform')
@@ -614,7 +614,7 @@ describe('what the engine plays, held as the game always held it', () => {
   it('writes no edge where the channel gives no value, nor a held one before an extrapolation', async () => {
     const master = putSub(
       { ...emptySequence('cinematic', 'level'), end: 10 * SECOND },
-      { id: 'sub', path: 'Video/Shot.otio', start: 0, duration: 6 * SECOND, offset: 0 },
+      { id: 'sub', path: 'Sequences/Shot.seq.json', start: 0, duration: 6 * SECOND, offset: 0 },
     )
     const bare = walk()
     const limited: Sequence = {
@@ -632,7 +632,7 @@ describe('what the engine plays, held as the game always held it', () => {
       })),
     }
     const spec = await specOf(
-      composeSequence(master, path => (path === 'Video/Shot.otio' ? limited : null)),
+      composeSequence(master, path => (path === 'Sequences/Shot.seq.json' ? limited : null)),
       host(),
     )
     const move = spec.tracks.find(track => track.kind === 'transform')
@@ -648,14 +648,14 @@ describe('what the engine plays, held as the game always held it', () => {
         { ...emptySequence('cinematic', 'level'), end: 400 * SECOND },
         {
           id: 'sub',
-          path: 'Video/Shot.otio',
+          path: 'Sequences/Shot.seq.json',
           start: 0,
           duration: duration * SECOND,
           offset: offset * SECOND,
         },
       )
       const spec = await specOf(
-        composeSequence(master, path => (path === 'Video/Shot.otio' ? inner : null)),
+        composeSequence(master, path => (path === 'Sequences/Shot.seq.json' ? inner : null)),
         host(),
       )
       const move = spec.tracks.find(one => one.kind === 'transform')
@@ -853,15 +853,25 @@ describe('what the engine plays, held as the game always held it', () => {
   it('plays nothing of a nested section the outer one cuts to nothing', async () => {
     const middle = putSub(
       { ...emptySequence('cinematic', 'level'), end: 10 * SECOND },
-      { id: 'inner', path: 'Video/Shot.otio', start: 3 * SECOND, duration: SECOND, offset: 0 },
+      {
+        id: 'inner',
+        path: 'Sequences/Shot.seq.json',
+        start: 3 * SECOND,
+        duration: SECOND,
+        offset: 0,
+      },
     )
     const outer = putSub(
       { ...emptySequence('cinematic', 'level'), end: 10 * SECOND },
-      { id: 'mid', path: 'Video/Mid.otio', start: 0, duration: 2 * SECOND, offset: 0 },
+      { id: 'mid', path: 'Sequences/Mid.seq.json', start: 0, duration: 2 * SECOND, offset: 0 },
     )
     const spec = await specOf(
       composeSequence(outer, path =>
-        path === 'Video/Mid.otio' ? middle : path === 'Video/Shot.otio' ? walk() : null,
+        path === 'Sequences/Mid.seq.json'
+          ? middle
+          : path === 'Sequences/Shot.seq.json'
+            ? walk()
+            : null,
       ),
       host(),
     )
@@ -893,7 +903,7 @@ describe('a section cut by the window of a sub-sequence', () => {
       { ...emptySequence('cinematic', 'level'), end: 10 * SECOND },
       {
         id: 'sub',
-        path: 'Video/Shot.otio',
+        path: 'Sequences/Shot.seq.json',
         start: 0,
         duration: length * SECOND,
         offset: offset * SECOND,
@@ -901,7 +911,7 @@ describe('a section cut by the window of a sub-sequence', () => {
     )
     const clip = { name: 'Walk', duration: 4, tracks: [] }
     const spec = await specOf(
-      composeSequence(master, path => (path === 'Video/Shot.otio' ? inner : null)),
+      composeSequence(master, path => (path === 'Sequences/Shot.seq.json' ? inner : null)),
       host({
         bound: () => ({ actor: hero, object }),
         model: () => ({

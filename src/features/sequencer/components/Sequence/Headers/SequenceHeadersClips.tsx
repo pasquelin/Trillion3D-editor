@@ -1,12 +1,13 @@
 import { mdiFilmstripBoxMultiple, mdiMusicNotePlus } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import { nameOf } from '@shared/domain/folder'
+import { folderForRole, type FolderRole } from '@shared/domain/folderRole'
 import { act } from '@/core/actions/registry'
 import type { ClipRow } from '@/engines/timeline/sequenceBandRows'
 import { FilePicture } from '@/features/content/FilePicture'
 import { useProjectAssets } from '@/hooks/useProjectAssets'
-import type { AssetKind } from '@/model/project'
-import { sequenceName } from '@/model/sequence'
+import { documentStemOf, type AssetKind } from '@/model/project'
+import { useProjectStore } from '@/stores/project'
 import { TimelineRow } from '../../../../timeline/components/Timeline/Row/TimelineRow'
 import { SequenceHeaderCell, SequenceHeaderTitle } from './SequenceHeaderCell'
 import { SequenceHeadersPicker } from './SequenceHeadersPicker'
@@ -21,6 +22,8 @@ type ClipTrack = {
   hint: string
   /** Why its menu is greyed: the project has nothing to lay. */
   emptyKey: string
+  /** The role whose folder that reason sends the person to, named as the project holds it. */
+  role: FolderRole
   action: string
   /** The input of `action` that names the file laid. */
   input: string
@@ -36,18 +39,20 @@ const CLIP_TRACKS: Record<ClipRow['id'], ClipTrack> = {
     label: 'sequencer.addAudio',
     hint: 'sequencer.addAudioHint',
     emptyKey: 'sequencer.noSound',
+    role: 'audio',
     action: 'levelSequence.addAudio',
     input: 'sound',
   },
   sub: {
     testId: 'sequence-subs',
     kind: 'levelSequence',
-    named: sequenceName,
+    named: documentStemOf,
     icon: mdiFilmstripBoxMultiple,
     title: 'sequencer.subs',
     label: 'sequencer.addSub',
     hint: 'sequencer.addSubHint',
     emptyKey: 'sequencer.noOtherSequence',
+    role: 'sequences',
     action: 'levelSequence.addSub',
     input: 'sequence',
   },
@@ -59,6 +64,7 @@ export function SequenceHeadersClips({ path, row }: { path: string; row: ClipRow
   const track = CLIP_TRACKS[row.id]
   // A sequence never plays inside itself.
   const files = useProjectAssets(track.kind).filter(file => file !== path)
+  const folder = useProjectStore(state => folderForRole(track.role, state.roles))
 
   return (
     <TimelineRow height={row.height} data-testid={track.testId}>
@@ -67,7 +73,7 @@ export function SequenceHeadersClips({ path, row }: { path: string; row: ClipRow
         <SequenceHeadersPicker
           icon={track.icon}
           label={t(track.label)}
-          description={files.length ? t(track.hint) : t(track.emptyKey)}
+          description={files.length ? t(track.hint) : t(track.emptyKey, { folder })}
           items={files.map(file => ({
             key: file,
             label: track.named(file),

@@ -7,7 +7,7 @@ import type { Viewport } from '@/engine/viewport'
 import { at, emptyLevel, lightActor, meshActor } from '@/model/factory'
 import type { Actor, Level, Vec3 } from '@/model/level'
 import { appliesTo, Sequence, SEQUENCE_TEMPLATES, type SequenceTrack } from '@/model/sequence'
-import { sequenceOf, sequenceToOtio } from '@/model/sequenceOtio'
+import { sequenceOf } from '@/model/sequenceFile'
 import { composedTransform } from '@/model/transforms'
 import { composeSequence } from '@/runtime/sequenceCompose'
 import { valueAt } from '@/runtime/sequenceCurve'
@@ -170,16 +170,10 @@ describe.each(stages())('every preset, built for $name', ({ level, selection }) 
 
   it('comes through its file as it went in', () => {
     for (const { preset, sequence } of built) {
-      const file = sequenceToOtio(sequence, { name: preset, cameraName: id => id })
       // Through JSON, as a file is: what goes through it must be plain data.
-      const read = sequenceOf(JSON.parse(JSON.stringify(file)))
+      const read = sequenceOf(JSON.parse(JSON.stringify(sequence)))
       expect(contentOf(read), preset).toBe(contentOf(sequence))
-      expect(
-        read.cuts.map(cut => cut.cameraId),
-        preset,
-      ).toEqual(
-        [...sequence.cuts].sort((one, other) => one.start - other.start).map(cut => cut.cameraId),
-      )
+      expect(read.cuts, preset).toEqual(sequence.cuts)
     }
   })
 })

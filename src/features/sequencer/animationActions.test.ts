@@ -4,7 +4,7 @@ import { registerActions, runAction } from '@/core/actions/registry'
 import { useViewportClips } from '@/features/animation/viewportClips'
 import { addActors } from '@/model/edits'
 import { createActor, emptyLevel } from '@/model/factory'
-import { sequenceFromOtio } from '@/model/sequenceOtio'
+import { sequenceOf } from '@/model/sequenceFile'
 import { writeMotion } from '@/runtime/animation/motionGlb'
 import { libraryWalk } from '@/runtime/animation/motion-fixtures'
 import { openLevel } from '@/stores/level'
@@ -133,11 +133,11 @@ describe("a model's Skeletal Animation track, by action", () => {
     expect((await track(path))?.lanes[1]?.sections).toEqual([])
   })
 
-  it('saves the track into the .otio, read back the same', async () => {
+  it('saves the track into the .seq.json, read back the same', async () => {
     const path = await sequence()
     await ok('levelSequence.addAnimation', { path, actorId: hero, clip: 'Jump', fadeOut: 0.2 })
     await ok('levelSequence.save', { path })
-    const written = sequenceFromOtio(JSON.parse(new TextDecoder().decode(await fs.read(path))))
+    const written = sequenceOf(JSON.parse(new TextDecoder().decode(await fs.read(path))))
     const section = written.bindings[0]?.animation?.lanes[0]?.sections[0]
     expect(section).toMatchObject({ clip: 'Jump', fadeOut: 200_000 })
   })

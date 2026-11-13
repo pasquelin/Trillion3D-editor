@@ -1,13 +1,8 @@
 import { nameOf } from '@shared/domain/folder'
 import type { Us } from '@shared/domain/time'
 import { cachedOn } from '../core/cachedOn'
-import {
-  sequenceName,
-  type Sequence,
-  type SequenceBinding,
-  type SequenceEvent,
-  type SequenceTrack,
-} from '@/model/sequence'
+import { documentStemOf } from '@/model/project'
+import type { Sequence, SequenceBinding, SequenceEvent, SequenceTrack } from '@/model/sequence'
 import { keyTimesOf } from '@/model/sequenceEdits'
 import { motionNameOf } from '@/runtime/animation/motionPath'
 import { ROW_PADDING } from './timelineGeometry'
@@ -160,7 +155,7 @@ export function sequenceRows(
       kind: 'clips',
       id: 'sub',
       height: SUBJECT_HEIGHT,
-      bars: sequence.subs.map(sub => ({ ...sub, name: sequenceName(sub.path) })),
+      bars: sequence.subs.map(sub => ({ ...sub, name: documentStemOf(sub.path) })),
     },
     { kind: 'events', id: 'events', height: SUBJECT_HEIGHT, events: sequence.events },
     {

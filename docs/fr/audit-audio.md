@@ -25,7 +25,7 @@ vumètre, spectre) : porté tel quel, pour un son du projet ouvert dans son ongl
   les classes. Un format d'asset de plus serait une configuration sans œuvre derrière.
 - **Les classes de son et leur concurrence** vont dans `.project.json` (`audio.groups`) : c'est une
   configuration de projet, que la règle d'ADS range hors des documents.
-- **La classe d'un son du Sequencer** voyage dans les métadonnées `iastudio` du clip OTIO, comme son
+- **La classe d'un son du Sequencer** est un champ du son dans le `.seq.json` (`group`), comme son
   volume.
 
 ## Fonctions
@@ -48,7 +48,7 @@ vumètre, spectre) : porté tel quel, pour un son du projet ouvert dans son ongl
 | Sound Mix (surcharge de classe)                                                 | `SoundMix.h`, `SetSoundMixClassOverride`                                       | —                                   | rampe de gain                                       | **fait** : `game.audio.setVolume`, effacé à la fin du jeu                              |
 | Concurrence (nombre, règle)                                                     | `SoundConcurrency.h`                                                           | —                                   | —                                                   | **fait** par classe : Master 32 (Max Channels), règles sans priorité                   |
 | Jouer un son d'un script                                                        | `GameplayStatics.h` `PlaySoundAtLocation`, `SpawnSoundAttached`, `PlaySound2D` | —                                   | —                                                   | **fait** : `game.playSound`, `game.sound`, `docs/fr/scripts.md`                        |
-| Piste audio du Sequencer                                                        | `MovieSceneAudioTrack`                                                         | montage `.otio`                     | Web Audio                                           | **déjà là** ; passe maintenant par les classes, une classe par son                     |
+| Piste audio du Sequencer                                                        | `MovieSceneAudioTrack`                                                         | piste son de sa timeline            | Web Audio                                           | **déjà là** ; passe maintenant par les classes, une classe par son                     |
 | Audio Volume : réverbération                                                    | `Classes/Sound/AudioVolume.h`, `ReverbSettings.h`, `ReverbEffect.h`            | —                                   | `ConvolverNode`, réponse tirée des champs           | **fait** : acteur « Volume audio »                                                     |
 | Audio Volume : zone ambiante (intérieur / extérieur)                            | `FInteriorSettings`                                                            | —                                   | gain + passe-bas par son                            | **fait**                                                                               |
 | Sound Cue (graphe)                                                              | `SoundCue.h`                                                                   | —                                   | —                                                   | à faire : un graphe sans format ouvert ; le script en tient lieu                       |

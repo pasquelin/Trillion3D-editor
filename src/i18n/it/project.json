@@ -34,8 +34,6 @@
       "movesStuck": "File di uno spostamento interrotto rimasti al loro posto: {{count}}. Non si è perso nulla. {{error}}",
       "migrationStuck": "File della vecchia struttura rimasti al loro posto: {{count}}. Non si è perso nulla; alla prossima apertura del progetto si riproverà. {{error}}",
       "foldersLaid": "Progetto {{name}}: ogni tipo di file ha ora la sua cartella. Cartelle aggiunte: {{folders}}.",
-      "sequencesMoved": "Progetto {{name}}: le sequenze sono uscite da Video per Sequences (file spostati: {{count}}; documenti aggiornati: {{rewritten}}).",
-      "videoKept": "La cartella {{folder}} contiene altri file oltre alle sequenze: resta com’è, con le sue sequenze. Trascinale in Sequences per riunirle alle altre.",
       "foldersStuck": "Non è stato possibile completare le cartelle del progetto; ciascuna verrà creata con il suo primo file. {{error}}",
       "gameModeStuck": "Progetto {{name}}: la sua modalità di gioco non ha potuto essere scritta; ogni scena si riproduce come prima, e alla prossima apertura si riprova. {{error}}",
       "pawnsStuck": "{{name}}: le pedine delle sue Partenze del giocatore non sono riuscite a diventare file ({{error}}). Il progetto si apre com’è; la prossima apertura riprova.",

@@ -15,7 +15,6 @@ import {
   moveSkyboxFolder,
   PROJECT_FILE,
 } from '@/model/project'
-import { SEQUENCE_EXTENSION } from '@/model/sequence'
 import { followSkyText, skySourceIn } from '@/model/skybox'
 import { isInTrash } from '@/features/content/fileOps'
 import { COLLECTIONS_FILE } from '@/project/collections'
@@ -116,9 +115,7 @@ export function documentKind(
   // profile names the motion it was read from.
   const own = [PROJECT_FILE, LEGACY_PROJECT_FILE, COLLECTIONS_FILE, PROFILES_FILE].includes(path)
   const settings = basename(path) === MODEL_SETTINGS_FILE
-  // A Level Sequence is OpenTimelineIO, JSON naming its sounds, motions and sub-sequences.
-  const sequence = lower.endsWith(SEQUENCE_EXTENSION)
-  if (own || settings || sequence || extensions.some(one => lower.endsWith(one))) return 'json'
+  if (own || settings || extensions.some(one => lower.endsWith(one))) return 'json'
   return isScriptPath(path) ? 'script' : null
 }
 

@@ -59,11 +59,6 @@ type FileDocumentsPort<T> = {
    */
   afterSave?: (path: string, value: T) => Promise<string | null>
   /**
-   * What the file holds when it is not the value itself — a Level Sequence is held as the editor
-   * reads it and written as OpenTimelineIO. `parse` then reads both.
-   */
-  write?: (path: string, value: T) => unknown
-  /**
    * A file that is not JSON — a material is MaterialX, which is XML: what `parse` is handed is
    * what `read` makes of the text, and what is written is the text `write` gives. `write` throws
    * to refuse a save, with the reason.
@@ -82,7 +77,7 @@ const READ_TRIES = 4
 const formatted = (value: unknown): string => JSON.stringify(value, null, 2)
 
 /** One family of these files: a store, and the gestures made on it. */
-export function createFileDocuments<T>({ parse, afterSave, write, text }: FileDocumentsPort<T>) {
+export function createFileDocuments<T>({ parse, afterSave, text }: FileDocumentsPort<T>) {
   const readFile = async (path: string): Promise<unknown> =>
     text ? text.read(await readText(projectFs(), path), path) : readJson(projectFs(), path)
   /** The file at `path` as it parses, or what refused it: whoever reads weighs both alike. */
@@ -94,9 +89,7 @@ export function createFileDocuments<T>({ parse, afterSave, write, text }: FileDo
     }
   }
   const writeFile = (path: string, value: T): Promise<void> =>
-    text
-      ? projectFs().write(path, text.write(path, value))
-      : writeJson(projectFs(), path, write ? write(path, value) : value)
+    text ? projectFs().write(path, text.write(path, value)) : writeJson(projectFs(), path, value)
   const useEntries = create<{ entries: Record<string, FileDocumentEntry<T>> }>(() => ({
     entries: {},
   }))
