@@ -64,6 +64,8 @@ import { UI_BINDABLE } from '@/runtime/ui/guiLayer'
 import { GUI_SAID } from '@/features/gui/guiFieldRules'
 import { SIZINGS } from '@/features/gui/guiTools'
 import { Scope } from '@/features/settings/scope'
+import { TextureColorSpace } from '@/model/materialAsset'
+import { RetargetRootMotion } from '@/runtime/animation/retarget'
 import { SCRIPT_TEMPLATE_IDS } from '@/templates/scripts'
 import { TEMPLATES } from '@/templates/templates'
 import { CREATABLES } from '@/features/document/creatable'
@@ -315,7 +317,7 @@ const COMPOSED_KEYS: readonly string[] = [
   ...['scalar', 'vector', 'color', 'texture', 'switch'].map(
     type => `material.parameterHints.${type}`,
   ),
-  ...['srgb', 'linear'].map(space => `material.colorSpaces.${space}`),
+  ...TextureColorSpace.options.map(space => `material.colorSpaces.${space}`),
   // A node's menus, each word of the engine's own list or of `materialNodeProps.ts`.
   ...[...MATERIAL_TABLE.noiseFunctions, ...MATERIAL_TABLE.vectorNoiseFunctions].map(
     choice => `material.choices.noiseFunction.${choice}`,
@@ -449,7 +451,7 @@ const COMPOSED_KEYS: readonly string[] = [
   ...CHARACTER_NEED_KEYS,
   ...HUMANOID_ROLES.map(role => `character.retarget.roles.${role}`),
   // How a transfer moves the hips (`CharacterRetargetSettings`).
-  ...['inPlace', 'travel'].map(motion => `character.retarget.${motion}`),
+  ...RetargetRootMotion.options.map(motion => `character.retarget.${motion}`),
   // Its bone mapping: the two sides, the groups of roles, the retarget chains.
   ...['source', 'target'].flatMap(side => [
     `character.retarget.${side}`,
