@@ -1,17 +1,17 @@
-import type { LightWorld } from '@/runtime/lightFiles'
+import type { FrameWorld } from '@/runtime/afterFrame'
 
 /**
  * A world that draws nothing, for the suites that build actors (`buildActor`, `createLevelSync`):
  * its frames never come, so what a dropped light read is freed by the timer or by a dispose.
  */
-export const NO_WORLD: LightWorld = { onFrame: () => () => undefined, invalidate: () => undefined }
+export const NO_WORLD: FrameWorld = { onFrame: () => () => undefined, invalidate: () => undefined }
 
-type Hook = Parameters<LightWorld['onFrame']>[0]
+type Hook = Parameters<FrameWorld['onFrame']>[0]
 
 /** A world whose frames the test sends, each one drawn: what a dropped object read waits for one. */
 export function framedWorld() {
   const hooks = new Set<Hook>()
-  const world: LightWorld = {
+  const world: FrameWorld = {
     onFrame: hook => {
       hooks.add(hook)
       return () => void hooks.delete(hook)
