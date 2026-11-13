@@ -14,10 +14,14 @@ export type Choices<T extends string> = {
   hintOf: (value: T) => string
 }
 
+/** Where a union's words live, its separator included (`gui.fits.`, `quality.preset_`): one
+ *  written without it compiles no more, rather than showing `gui.fitscover` raw on screen. */
+export type KeyPrefix = `${string}.` | `${string}_`
+
 /** Both halves at once, so the key prefix is written where the union is and nowhere else. */
 export function choicesOf<T extends string>(
   values: readonly T[],
-  prefix: string,
+  prefix: KeyPrefix,
   t: TFunction,
 ): Choices<T> {
   return {
