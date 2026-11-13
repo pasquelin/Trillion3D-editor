@@ -93,4 +93,28 @@ describe("a sequence's spawnable a view previews", () => {
     expect(late.destroyed).toHaveBeenCalledOnce()
     expect(scene.children).not.toContain(late.model)
   })
+
+  // The first that refused to go stopped the clear: every later one stayed in a world that was
+  // going, and each stayed listed.
+  it('standing as its view closes, goes though another refuses, the refusal said after', async () => {
+    const { standIns, land } = previewed()
+    const made = createActor('model', {})
+    if (made.kind !== 'model') throw new Error('a model actor')
+    const statue = { ...made, source: 'Models/Statue/manifest.json' }
+    const crate = createActor('mesh', { shape: 'box' })
+    standIns.add(statue)
+    standIns.add(crate)
+    const landed = await land()
+    landed.destroyed.mockImplementationOnce(() => {
+      throw new Error('model refused')
+    })
+    const refusing = standIns.objectOf(statue.id)
+    const object = standIns.objectOf(crate.id)
+
+    expect(() => standIns.clear()).toThrow('model refused')
+    expect(refusing?._alive).toBe(false)
+    expect(object?._alive).toBe(false)
+    expect(standIns.objectOf(statue.id)).toBeNull()
+    expect(standIns.objectOf(crate.id)).toBeNull()
+  })
 })

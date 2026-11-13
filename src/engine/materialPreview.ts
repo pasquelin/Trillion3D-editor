@@ -141,15 +141,22 @@ export function createMaterialPreview(
     if (domain === 'postProcess') return
     placed = ''
     // The plane is seen from both sides, as an actor's plane is.
-    wearMaterialFile(engine, mesh, path, shape === 'plane', assets, surface =>
-      placeMaps(mesh, surface),
+    wearMaterialFile(
+      engine,
+      mesh,
+      path,
+      shape === 'plane',
+      assets,
+      surface => placeMaps(mesh, surface),
+      world,
     )
   }
 
-  /** The subject taken out, what wears the file letting go of it, and its parts given back. */
+  /** The subject taken out, what wears the file letting go of it — what the file built freed after
+   *  the next frame, which may still draw it —, and its parts given back. */
   const takeOut = () => {
     subject?.removeFromParent()
-    if (wearer) unwearMaterialFile(wearer)
+    if (wearer) unwearMaterialFile(wearer, world)
     for (const part of parts) part.dispose()
   }
 
@@ -186,7 +193,7 @@ export function createMaterialPreview(
         groundColor: '#3a3226',
       })
       stage.add(floor, wall, spot, spot.target, fill)
-      void wearLightFunction(engine, spot, path, assets)
+      void wearLightFunction(engine, spot, path, assets, world)
       subject = stage
       wearer = spot
     } else {

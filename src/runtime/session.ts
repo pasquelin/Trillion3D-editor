@@ -1,7 +1,7 @@
 import type { ActorHandle, Game, GameData, SavedData, SpawnOptions, Ui } from '@game'
 import type { Material, Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import { at, meshActor, nameStem } from '@/model/factory'
+import { at, meshActor } from '@/model/factory'
 import type { Actor, ActorOf } from '@/model/level'
 import type { ProjectAudio } from '@/model/sound'
 import {
@@ -159,6 +159,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     joints: NONE,
     api: NONE,
     frames: NONE,
+    burial: NONE,
     scatter: NONE,
     foliage: NONE,
   }
@@ -241,8 +242,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     const streaming = createStreamingSources(world, text => log('warning', text))
     undo.streaming = () => streaming.dispose()
     let time = 0
-    /** The actors destroyed in this frame, their nodes whole until it ends (`bury`): a contact
-     *  heard earlier in it may still name one, a script read it. */
+    /** The actors destroyed in this frame, their nodes whole until the world ends it (`bury`): a
+     *  contact heard earlier in it may still name one, a script read it. */
     const fallenInFrame: ActorCore[] = []
     const intents = createIntents(
       text => log('warning', text),
@@ -316,41 +317,58 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       streaming.remove(core)
       // A car's wheels, as all its children, go through here with it.
       for (const child of cores.values()) if (child.actor.parentId === core.id) destroy(child)
-      // Out of the scene now, the material file a level actor may wear let go with it — what it
-      // built freed after the next frame, which may still draw it.
-      unwearMaterialFile(core.object, world)
-      releaseObject(core.object, world)
+      // Out of the scene now; what it wears and read goes once its frame ends (`bury`).
+      core.object.removeFromParent()
       fallenInFrame.push(core)
     }
     /**
-     * An actor destroyed, once its frame ends: its handles give its node out no more. A spawn's
-     * node goes, the run's alone — its own material freed after the next frame, which draws it no
-     * more —, and no core, handle or name of it is kept. A level actor's node and what it loaded
-     * go with the run: its animator, its ragdoll or a sequence may still pose its model.
+     * An actor destroyed, once its frame ends: its handles give its node out no more, and the
+     * material file it wears and its lights' files are let go — freed after the next frame, which
+     * draws it no more. A spawn's node goes, the run's alone, with its own material, and no core,
+     * handle or name of it is kept. A level actor's node, its model and its own materials go with
+     * the run: its animator, its ragdoll or a sequence may still pose its model.
      */
     const bury = (core: ActorCore) => {
       if (core.fallen) core.fallen.object = null
+      const { object } = core
       // A level actor's: none kept (`undefined`); a spawn built in no own material: null.
-      const own = spawns.get(core.object)
-      if (own === undefined) return
-      spawns.delete(core.object)
-      leaveForGood(core.object, world, [own])
-      core.object.destroy()
+      const own = spawns.get(object)
+      if (own === undefined) {
+        unwearMaterialFile(object, world)
+        releaseObject(object, world)
+        return
+      }
+      spawns.delete(object)
       cores.delete(core.id)
       handles.delete(core.id)
       tally(core.name, -1)
+      // Its node goes though what it holds refused to.
+      try {
+        leaveForGood(object, world, [own])
+      } finally {
+        object.destroy()
+      }
     }
+    /** At the end of every frame the world draws, the game paused or not: each actor fallen in it
+     *  buried on its own, one that throws said and the others still buried. */
+    undo.burial = world.onFrame(() => {
+      for (const core of fallenInFrame.splice(0))
+        try {
+          bury(core)
+        } catch (error) {
+          log('warning', `${core.name} could not be let go: ${messageOf(error)}`)
+        }
+    })
 
     /** Where each spawned shape's names go on from: none given twice in the run, and no spawn reads
-     *  every name given before it. Named as the editor names a copy (`uniqueName`): the name
-     *  itself first, then its stem numbered on. */
+     *  every name given before it. Named as the editor names a copy (`uniqueName`): the shape's
+     *  name itself first (`Box`, never ending in a number), then numbered on. */
     const counts = new Map<string, number>()
     const spawnName = (name: string) => {
-      const stem = nameStem(name)
-      const nameAt = (count: number) => (count === 1 ? name : `${stem} ${count}`)
-      let count = counts.get(stem) ?? 1
+      const nameAt = (count: number) => (count === 1 ? name : `${name} ${count}`)
+      let count = counts.get(name) ?? 1
       while (named.has(nameAt(count))) count++
-      counts.set(stem, count + 1)
+      counts.set(name, count + 1)
       return nameAt(count)
     }
     const spawn = (shape: Parameters<Game['spawn']>[0], options: SpawnOptions): ActorHandle => {
@@ -612,10 +630,6 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         effects.step(dt)
         // Last: the listener stands where the camera ended the frame.
         sounds.step()
-        if (fallenInFrame.length) {
-          for (const core of fallenInFrame) bury(core)
-          fallenInFrame.length = 0
-        }
       },
       dispose,
     }

@@ -17,6 +17,7 @@ import { fitsParameter } from '@/model/materialParameters'
 import { addNode, callFunction, connect, withStarterGraph } from '@/model/materialGraphEdits'
 import { MaterialNodeTable } from '@/model/materialNodeTable'
 import { isTrial, testEngine } from '@/testing/engine-fixtures'
+import { framedWorld } from '@/testing/world-fixtures'
 import type { AssetSource } from './build'
 import {
   buildMaterialFile,
@@ -446,6 +447,29 @@ describe('material files worn by the scene', () => {
     materialChanged('Materials/Base.mtlx')
     await expect.poll(() => worn(mesh) !== first).toBe(true)
     expect(worn(mesh).transparent).toBe(true)
+  })
+
+  // Its last build was freed as the new one went on, while a frame waiting on the device — a new
+  // shape compiles — may still draw it.
+  it('frees the build a new shape replaced after the next frame', async () => {
+    const files: Record<string, MaterialAsset> = { 'Materials/Glass.mtlx': starter() }
+    holding(reading(files))
+    const { world, frame } = framedWorld()
+    const { mesh } = level()
+    wearMaterialFile(testEngine, mesh, 'Materials/Glass.mtlx', false, assets, undefined, world)
+    await expect.poll(() => worn(mesh).graph).toBeDefined()
+    const first = worn(mesh)
+    const freed = vi.spyOn(first, 'dispose')
+
+    files['Materials/Glass.mtlx'] = {
+      ...starter(),
+      properties: MaterialProperties.parse({ blendMode: 'translucent' }),
+    }
+    materialChanged('Materials/Glass.mtlx')
+    await expect.poll(() => worn(mesh) !== first).toBe(true)
+    expect(freed).not.toHaveBeenCalled()
+    frame()
+    expect(freed).toHaveBeenCalledOnce()
   })
 
   it('lets a script change one wearer alone, kept through the file’s rebuilds', async () => {

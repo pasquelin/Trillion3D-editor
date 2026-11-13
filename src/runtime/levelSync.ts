@@ -344,11 +344,12 @@ export function createLevelSync(
       if (change.geometry) fit(entry)
       if (change.material) refreshOwn(entry, to, object)
       if (change.file) {
-        // What the old file built goes after the next frame, which may still draw it.
-        unwearMaterialFile(object, options.world)
-        // Another file keeps the geometry until it is read; none gives the mesh's own back.
+        // Another file keeps the geometry until it is read, and the old file's build drawn until
+        // its own is put on (`wearMaterialFile`). None gives the mesh's own back, the old file's
+        // build freed after the next frame, which may still draw it.
         if (to.materialFile) wearActorFile(engine, object, to, assets, building)
         else {
+          unwearMaterialFile(object, options.world)
           entry.filePlacement = null
           fit(entry)
           if (!change.material && entry.own) dress(object, { material: entry.own })

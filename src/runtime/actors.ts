@@ -1,7 +1,6 @@
 import type { ActorHandle, AnimHandle, PlayerHandle, PropValue, Vec3 } from '@game'
 import type { Light, LoadedModel, Material, Mesh, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import { cachedOn } from '@/engines/core/cachedOn'
 import type { Actor, Component } from '@/model/level'
 import { DEG } from '@shared/vec3'
 import type { Intents } from './intents'
@@ -167,18 +166,15 @@ function distanceFrom(
 
 const IDLE: AnimReading = { state: '', time: 0, playing: false, clips: [], speed: 1 }
 
-/** The handles over each core standing, each turned once it falls (`fall`). */
-const turners = new WeakMap<ActorCore, ((last: Fallen) => void)[]>()
-
 /**
- * The actor is destroyed: what its handles answer from now on is read at once, while its node
- * stands — its node may go once its frame ends —, and each of its handles turned to answer it.
+ * The actor is destroyed: what its handles answer from now on (`createActorHandle`) is read at
+ * once, while its node stands — its node may go once its frame ends.
  */
 export function fall(core: ActorCore, world: Pick<ActorWorld, 'animation'>): void {
   if (!core.alive) return
   const { object } = core
   const anim = world.animation(core.id)
-  const last: Fallen = {
+  core.fallen = {
     object,
     position: worldPositionOf(object),
     rotation: anglesOf(object),
@@ -195,49 +191,72 @@ export function fall(core: ActorCore, world: Pick<ActorWorld, 'animation'>): voi
         }
       : IDLE,
   }
-  core.fallen = last
-  for (const turn of turners.get(core) ?? []) turn(last)
-  turners.delete(core)
 }
 
 /** The members a handle answers as its actor stands or fell; the others never change. */
 type Changing = Omit<ActorHandle, 'id' | 'name' | 'tags' | 'props' | 'hasTag'>
 
 /**
- * A script's handle over `core`: a plain object over its node while it stands — a script calling
- * it every frame pays no check —, its members swapped once it is destroyed (`fall`): none reaches
- * its node, its body, its clips or the pawn's intents any more, its reads answer what `fall` read,
- * and nothing written to them lands. A script's own fields on the handle stay its own.
+ * A script's handle over `core`. Each member that changes as it falls asks whether it fell, at
+ * every call and read — one taken off the handle too (`const move = enemy.move`): standing, it
+ * reaches its node, its body, its clips and the pawn's intents; fallen (`fall`), none of them any
+ * more, its reads answer what `fall` read, and nothing written to it lands. A script's own fields
+ * on the handle stay its own.
  */
 export function createActorHandle(
   core: ActorCore,
   world: ActorWorld,
   props: Record<string, PropValue>,
 ): ActorHandle {
-  const handle = standingHandle(core, world, props)
-  const turn = (last: Fallen) => turnTo(handle, fallenHandle(last, world))
-  if (core.fallen) turn(core.fallen)
-  else cachedOn(turners, core, () => []).push(turn)
-  return handle
-}
-
-/** `members` put on `handle` in place of its own: read as they are, a write to one lands nowhere. */
-function turnTo(handle: ActorHandle, members: Changing): void {
-  for (const [key, member] of Object.entries(Object.getOwnPropertyDescriptors(members)))
+  const standing = standingHandle(core, world)
+  let fallen: Changing | null = null
+  /** The fallen handle's member `key`, the handle made at the first ask. */
+  const fell = (last: Fallen, key: string): unknown =>
+    Reflect.get((fallen ??= fallenHandle(last, world)), key)
+  const handle = {
+    id: core.id,
+    name: core.name,
+    tags: core.tags,
+    props,
+    hasTag: (tag: string) => core.tags.includes(tag),
+  }
+  // Every member, so none can be left out; one check of `core.fallen` each.
+  for (const [key, own] of Object.entries(Object.getOwnPropertyDescriptors(standing))) {
+    const value: unknown = own.value
+    if (typeof value === 'function') {
+      Object.defineProperty(handle, key, {
+        value: (...args: unknown[]): unknown => {
+          const last = core.fallen
+          if (!last) return value(...args)
+          const act = fell(last, key)
+          return typeof act === 'function' ? act(...args) : undefined
+        },
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      })
+      continue
+    }
+    const { get, set } = own
     Object.defineProperty(handle, key, {
-      get: member.get ?? (() => member.value),
-      set: nothing,
+      get: (): unknown => {
+        const last = core.fallen
+        if (last) return fell(last, key)
+        return get ? get.call(standing) : value
+      },
+      set: (next: unknown) => {
+        if (!core.fallen) set?.call(standing, next)
+      },
       enumerable: true,
       configurable: true,
     })
+  }
+  // `as`: every member of `Changing` was just put on it, from the standing handle's own.
+  return handle as ActorHandle
 }
 
 /** A standing actor's handle, over its node. */
-function standingHandle(
-  core: ActorCore,
-  world: ActorWorld,
-  props: Record<string, PropValue>,
-): ActorHandle {
+function standingHandle(core: ActorCore, world: ActorWorld): Changing {
   const { object } = core
   const scratch = world.engine.math.vector3()
   const warned = new Set<string>()
@@ -268,10 +287,6 @@ function standingHandle(
   }
 
   return {
-    id: core.id,
-    name: core.name,
-    tags: core.tags,
-    props,
     object,
     get alive() {
       return core.alive
@@ -318,7 +333,6 @@ function standingHandle(
       // Written before the body is simulated, the engine launches it with it.
       body('setVelocity')?.velocity.set(x, y, z)
     },
-    hasTag: tag => core.tags.includes(tag),
     destroy: () => world.destroy(core),
     walk: (x, z) => world.intents.walk(core.id, x, z),
     jump: () => world.intents.jump(core.id),
