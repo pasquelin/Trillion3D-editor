@@ -41,6 +41,9 @@ export type UiElementType = z.infer<typeof UiElementType>
 
 export const UI_ELEMENT_TYPES: readonly UiElementType[] = UiElementType.options
 
+/** Everything but the screen: a document holds exactly one, and it is the document. */
+export const UiChildType = UiElementType.exclude(['screen'])
+
 /**
  * Which types hold children. A `Record` rather than a list of the ones that do: a fourteenth
  * type does not compile until it has answered, where a list would leave it silently childless
@@ -99,18 +102,7 @@ export type UiSizing = { mode: 'fixed'; length: UiLength } | { mode: 'auto' } | 
 export type UiExtent = { width: UiSizing; height: UiSizing }
 
 /** The nine points of a box. What an element hangs FROM, and the point of itself it hangs BY. */
-export type UiAnchor =
-  | 'topLeft'
-  | 'top'
-  | 'topRight'
-  | 'left'
-  | 'center'
-  | 'right'
-  | 'bottomLeft'
-  | 'bottom'
-  | 'bottomRight'
-
-export const UI_ANCHORS: readonly UiAnchor[] = [
+export const UiAnchor = z.enum([
   'topLeft',
   'top',
   'topRight',
@@ -120,15 +112,20 @@ export const UI_ANCHORS: readonly UiAnchor[] = [
   'bottomLeft',
   'bottom',
   'bottomRight',
-]
+])
+export type UiAnchor = z.infer<typeof UiAnchor>
 
-export type UiAlign = 'start' | 'center' | 'end' | 'stretch'
+export const UI_ANCHORS: readonly UiAnchor[] = UiAnchor.options
 
-export const UI_ALIGNS: readonly UiAlign[] = ['start', 'center', 'end', 'stretch']
+export const UiAlign = z.enum(['start', 'center', 'end', 'stretch'])
+export type UiAlign = z.infer<typeof UiAlign>
 
-export type UiJustify = 'start' | 'center' | 'end' | 'between' | 'around'
+export const UI_ALIGNS: readonly UiAlign[] = UiAlign.options
 
-export const UI_JUSTIFIES: readonly UiJustify[] = ['start', 'center', 'end', 'between', 'around']
+export const UiJustify = z.enum(['start', 'center', 'end', 'between', 'around'])
+export type UiJustify = z.infer<typeof UiJustify>
+
+export const UI_JUSTIFIES: readonly UiJustify[] = UiJustify.options
 
 /**
  * Where an element sits inside its parent. Distinct from what the PARENT does with its
@@ -155,9 +152,10 @@ export type UiFill =
   | { kind: 'color'; color: string }
   | { kind: 'image'; assetId: string; fit: UiFit }
 
-export type UiFit = 'contain' | 'cover' | 'fill' | 'none'
+export const UiFit = z.enum(['contain', 'cover', 'fill', 'none'])
+export type UiFit = z.infer<typeof UiFit>
 
-export const UI_FITS: readonly UiFit[] = ['contain', 'cover', 'fill', 'none']
+export const UI_FITS: readonly UiFit[] = UiFit.options
 
 type UiBorder = { width: number; color: string; radius: number }
 
@@ -168,9 +166,10 @@ export type UiStyle = {
   padding: UiEdges
 }
 
-export type UiTextAlign = 'left' | 'center' | 'right'
+export const UiTextAlign = z.enum(['left', 'center', 'right'])
+export type UiTextAlign = z.infer<typeof UiTextAlign>
 
-export const UI_TEXT_ALIGNS: readonly UiTextAlign[] = ['left', 'center', 'right']
+export const UI_TEXT_ALIGNS: readonly UiTextAlign[] = UiTextAlign.options
 
 /** `font` is the studio's own reference, so an interface reads the faces a scene already does. */
 export type UiText = {
@@ -196,9 +195,10 @@ export type UiStack = {
 /** Rows follow from the children: a grid one names both ways over-constrains an inventory. */
 export type UiGrid = { columns: number; gap: number; align: UiAlign }
 
-export type UiScrollAxis = 'vertical' | 'horizontal' | 'both'
+export const UiScrollAxis = z.enum(['vertical', 'horizontal', 'both'])
+export type UiScrollAxis = z.infer<typeof UiScrollAxis>
 
-export const UI_SCROLL_AXES: readonly UiScrollAxis[] = ['vertical', 'horizontal', 'both']
+export const UI_SCROLL_AXES: readonly UiScrollAxis[] = UiScrollAxis.options
 
 export type UiScroll = { axis: UiScrollAxis }
 
@@ -210,9 +210,10 @@ export type UiInput = { value: string; placeholder: string; maxLength: number; s
 
 export type UiCheckbox = { checked: boolean }
 
-export type UiCursor = 'default' | 'pointer' | 'text' | 'notAllowed'
+export const UiCursor = z.enum(['default', 'pointer', 'text', 'notAllowed'])
+export type UiCursor = z.infer<typeof UiCursor>
 
-export const UI_CURSORS: readonly UiCursor[] = ['default', 'pointer', 'text', 'notAllowed']
+export const UI_CURSORS: readonly UiCursor[] = UiCursor.options
 
 /**
  * What a gesture on this element MEANS. `action` is the name `UiAction` carries, so a script

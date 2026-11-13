@@ -21,6 +21,9 @@ export type UiResolutionId = z.infer<typeof UiResolutionId>
 
 export const UI_RESOLUTION_IDS: readonly UiResolutionId[] = UiResolutionId.options
 
+/** The presets a canvas can be set to: every one with a size of its own, so all but `free`. */
+export const UiResolutionPreset = UiResolutionId.exclude(['free'])
+
 /** A `Record`, so a sixth preset does not compile until it has said what it measures. */
 export const UI_RESOLUTIONS: Record<UiResolutionId, UiSize | null> = {
   desktopHd: { width: 1920, height: 1080 },
