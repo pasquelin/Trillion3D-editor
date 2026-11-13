@@ -9,6 +9,7 @@ import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { ToolButton } from '@/components/ToolButton'
 import { EDIT_GESTURE } from '@/core/gesture'
+import { ChoiceRow } from '@/features/details/fields'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import type { AssetListing } from '@/hooks/useProjectAssets'
 import { uniqueName } from '@/model/factory'
@@ -178,14 +179,12 @@ export function AnimationGraphStateMore({ numbers, state, onChange }: Props) {
                     scId={`animationGraph.state.${state.id}.samples.${at}.atY`}
                   />
                 )}
-                <SelectField<ClipSource['kind']>
+                <ChoiceRow
                   label={t('inspector.source')}
-                  hint={HINT_LEFT(t('game.animationGraph.clipKindHelp'))}
+                  hint={t('game.animationGraph.clipKindHelp')}
                   value={sample.source.kind}
-                  options={CLIP_SOURCES.map(kind => ({
-                    value: kind,
-                    label: t(`game.animationGraph.clipKinds.${kind}`),
-                  }))}
+                  options={CLIP_SOURCES}
+                  prefix="game.animationGraph.clipKinds."
                   onChange={kind => patch({ source: clipSource(kind, sample.source.name) })}
                   scId={`animationGraph.state.${state.id}.samples.${at}.kind`}
                 />

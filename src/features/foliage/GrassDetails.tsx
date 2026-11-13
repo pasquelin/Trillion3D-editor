@@ -1,11 +1,11 @@
 import { needSentence } from '@/features/details/fieldNeeds'
+import { ChoiceRow } from '@/features/details/fields'
 import { mdiClose } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import { AssetDropTarget } from '@/components/AssetDropTarget'
 import { Button } from '@/components/Button'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
-import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
@@ -15,7 +15,7 @@ import { rowState } from '@/components/fieldDisabled'
 import { HINT_LEFT, HINT_TOP, TIP_LEFT } from '@/helpers/tooltip'
 import { modelNameOf } from '@/model/compiledModel'
 import type { GrassType, GrassVariety } from '@/model/foliage'
-import { GROUND_MATERIAL_CHANNELS, type GroundMaterialChannel } from '@/model/world'
+import { GROUND_MATERIAL_CHANNELS } from '@/model/world'
 import { resetTo } from '@/helpers/resetTo'
 import { useLevelStore } from '@/stores/level'
 import { onCompiledModel } from './compiledDrop'
@@ -67,15 +67,14 @@ export function GrassDetails({ grass }: { grass: GrassType }) {
           onChange={name => update({ name })}
           scId="foliage.grassName"
         />
-        <SelectField
+        <ChoiceRow
           label={t('foliage.grassLayer')}
-          {...rowState(t('foliage.grassLayerHint'), typeBlocked)}
+          hint={t('foliage.grassLayerHint')}
+          blocked={typeBlocked}
           value={grass.layer}
-          options={GROUND_MATERIAL_CHANNELS.map(channel => ({
-            value: channel,
-            label: t(`world.groundChannel_${channel}`),
-          }))}
-          onChange={(layer: GroundMaterialChannel) => update({ layer })}
+          options={GROUND_MATERIAL_CHANNELS}
+          prefix="world.groundChannel_"
+          onChange={layer => update({ layer })}
           scId="foliage.grassLayer"
         />
         <ToggleField

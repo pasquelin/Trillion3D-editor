@@ -230,9 +230,12 @@
       "parametersDescription": "Geçişlerin karar verdiği değerler. Oyun bir kısmını kendi yayımlar; kalanı sizindir.",
       "builtInDescription": "İlkleri oyun her adımda yayımlar: hız, yere basma, zıplama. Hiçbir şey bildirmeden kullanabilirsiniz.",
       "parameterKind": "Tür",
+      "parameterKindHelp": "What the parameter holds, and so what a transition can test of it.",
       "parameterKinds": {
         "number": "Sayı",
-        "boolean": "Evet ya da hayır"
+        "boolean": "Evet ya da hayır",
+        "numberHint": "Number: a condition compares it (greater, smaller, equal…), and only a number can drive a state’s speed or a blend of animations.",
+        "booleanHint": "Yes or no: a condition only tests whether it is true or false, like the ground contact the game publishes."
       },
       "addParameter": "Parametre ekle",
       "removeParameter": "Bu parametreyi sil",

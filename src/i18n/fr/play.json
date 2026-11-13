@@ -230,9 +230,12 @@
       "parametersDescription": "Les valeurs sur lesquelles les transitions se décident. Le jeu en publie une partie tout seul ; les autres sont à vous.",
       "builtInDescription": "Les premiers sont publiés par le jeu à chaque pas : vitesse, appui au sol, saut. Vous pouvez vous en servir sans rien déclarer.",
       "parameterKind": "Nature",
+      "parameterKindHelp": "Ce que le paramètre contient, et donc ce qu’une transition peut en tester.",
       "parameterKinds": {
         "number": "Valeur numérique",
-        "boolean": "Oui ou non"
+        "boolean": "Oui ou non",
+        "numberHint": "Valeur numérique : une condition la compare (plus grand, plus petit, égal…), et seul un nombre peut régler la vitesse d’un état ou mener un mélange d’animations.",
+        "booleanHint": "Oui ou non : une condition teste seulement s’il est vrai ou faux, comme l’appui au sol que publie le jeu."
       },
       "addParameter": "Ajouter un paramètre",
       "removeParameter": "Supprimer ce paramètre",
