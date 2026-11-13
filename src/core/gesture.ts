@@ -12,6 +12,7 @@
 
 import { listeners } from '@/helpers/listeners'
 import { settledWithin } from '@/helpers/settledWithin'
+import { typesIn } from '@/helpers/typing'
 
 export type EditGesture = number
 
@@ -68,7 +69,7 @@ let waitedOut: EditGesture | null = null
  *  drag, a box typed in; not a caret only), and no wait ran out on it yet. */
 export function holdsAgents(): boolean {
   const gesture = heldEditGesture()
-  return gesture !== null && heldWrote && gesture !== waitedOut
+  return gesture !== null && heldWrote && gesture !== waitedOut && gesture !== cancelled
 }
 
 /**
@@ -101,6 +102,11 @@ let cancelled: EditGesture | null = null
  */
 export function cancelHeldGesture(): void {
   cancelled = heldEditGesture()
+  // A box holds its gesture while it has the focus, not while a hand holds it: what it types
+  // after is a step of its own, in a gesture of its own, where the rest of a drag lands nowhere.
+  if (cancelled === null || holder === null || !typesIn(holder)) return
+  held = newEditGesture()
+  heldWrote = false
 }
 
 /** Whether `gesture` is one a history move cancelled: what it writes is dropped. */
