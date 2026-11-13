@@ -3,6 +3,7 @@ import {
   cancelHeldGesture,
   currentEditGesture,
   isHeld,
+  newEditGesture,
   steppedIn,
   writingCancelled,
   type EditGesture,
@@ -96,8 +97,8 @@ export function createKeyedHistory<K, S>(
     // Mid-drag, the drag closes as one step and this takes it back whole (`cancelHeldGesture`):
     // only a move that took back that drag's own step, on its own document.
     if (drags) cancelHeldGesture()
-    // The step before is another now: the next one merges into none.
-    gestures.delete(key)
+    // The step before is another now: the next one merges into none, by gesture or by id.
+    gestures.set(key, newEditGesture())
     write(key, state, history)
     return true
   }

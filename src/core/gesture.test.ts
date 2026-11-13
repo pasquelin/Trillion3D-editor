@@ -16,7 +16,13 @@ import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import schema from '../../public/engine/schema.json'
 import { act, actionNamed, registerActions, runAction } from './actions/registry'
-import { beginEditGesture, endEditGesture, heldEditGesture, inEditGesture } from './gesture'
+import {
+  beginEditGesture,
+  endEditGesture,
+  heldEditGesture,
+  holdsAgents,
+  inEditGesture,
+} from './gesture'
 
 // `as`: the documents below hold only the values these tests write themselves.
 const parse = (value: unknown) => value as { n: number }
@@ -179,6 +185,20 @@ describe('an edit that is not the hand’s, landing inside a gesture', () => {
 })
 
 describe('a ⌘Z in the middle of a drag', () => {
+  it('leaves the step under the one it took back unmerged by an edit made outside any gesture', () => {
+    openLevel('Scenes/Main.scene.json', emptyLevel('Start'))
+    beginEditGesture()
+    renamed('A')()
+    endEditGesture()
+    beginEditGesture()
+    renamed('B')()
+    endEditGesture()
+    undoLevel()
+    editLevel('rename', level => ({ ...level, name: 'C' }))
+
+    expect(useLevelStore.getState().history.past).toHaveLength(2)
+  })
+
   it('closes the drag as one step and takes it back whole, the pointer’s later values landing nowhere', () => {
     openLevel('Scenes/Main.scene.json', emptyLevel('Start'))
     const nameOf = () => useLevelStore.getState().level?.name
@@ -198,6 +218,16 @@ describe('a ⌘Z in the middle of a drag', () => {
     renamed('B')()
     endEditGesture()
     expect(nameOf()).toBe('B')
+  })
+
+  it('holds no agent: what the drag writes after lands nowhere', () => {
+    openLevel('Scenes/Main.scene.json', emptyLevel('Start'))
+    beginEditGesture()
+    renamed('A')()
+    undoLevel()
+
+    expect(holdsAgents()).toBe(false)
+    endEditGesture()
   })
 
   it('does the same in a file document', () => {
