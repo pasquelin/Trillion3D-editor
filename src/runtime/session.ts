@@ -1,5 +1,5 @@
 import type { ActorHandle, Game, GameData, SavedData, SpawnOptions, Ui } from '@game'
-import type { Object3D, World } from 'trillion3d'
+import type { Material, Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { at, meshActor, nameStem } from '@/model/factory'
 import type { Actor, ActorOf } from '@/model/level'
@@ -162,8 +162,9 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     scatter: NONE,
     foliage: NONE,
   }
-  /** The scripts' spawns standing: the run's alone, mesh and all. */
-  const spawns = new Set<Object3D>()
+  /** The scripts' spawns standing — the run's alone, mesh and all —, each with the own material it
+   *  was built in, which a script may have swapped for another on its mesh since. */
+  const spawns = new Map<Object3D, Material | null>()
   /** One step of letting the run go, on its own: one that throws — a joint whose body went first,
    *  a part of a world that is gone — is said, and the others still let go. */
   const safely = (what: string, step: () => void) => {
@@ -184,10 +185,11 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     // its model, its own materials, its lights' files, a material file —, then destroyed below.
     const placed = Array.from(sync.entries(), entry => entry.object)
     safely('level', () => sync.clear())
-    for (const object of spawns)
-      safely('a spawn', () => leaveForGood(object, world, [ownOf(object)]))
-    // None under another now. What they loaded stays held by the world until they are destroyed.
-    for (const object of [root, ...placed, ...spawns]) safely('a node', () => object.destroy())
+    for (const [object, own] of spawns) safely('a spawn', () => leaveForGood(object, world, [own]))
+    // None under another now, but one a failure left hung, gone with what held it. What they
+    // loaded stays held by the world until they are destroyed.
+    for (const object of [root, ...placed, ...spawns.keys()])
+      if (object._alive) safely('a node', () => object.destroy())
   }
   // Read together: the level's lights with their files on, the terrains solid underfoot and what
   // `game.surfaceAt` reads at once (the weights pictures). Play starts once they are — not once
@@ -314,9 +316,9 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       streaming.remove(core)
       // A car's wheels, as all its children, go through here with it.
       for (const child of cores.values()) if (child.actor.parentId === core.id) destroy(child)
-      // Out of the scene now. A level actor may wear a material file: let go here, not by a sweep,
-      // which would reach another view's object not hung yet.
-      unwearMaterialFile(core.object)
+      // Out of the scene now, the material file a level actor may wear let go with it — what it
+      // built freed after the next frame, which may still draw it.
+      unwearMaterialFile(core.object, world)
       releaseObject(core.object, world)
       fallenInFrame.push(core)
     }
@@ -328,8 +330,11 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
      */
     const bury = (core: ActorCore) => {
       if (core.fallen) core.fallen.object = null
-      if (!spawns.delete(core.object)) return
-      leaveForGood(core.object, world, [ownOf(core.object)])
+      // A level actor's: none kept (`undefined`); a spawn built in no own material: null.
+      const own = spawns.get(core.object)
+      if (own === undefined) return
+      spawns.delete(core.object)
+      leaveForGood(core.object, world, [own])
       core.object.destroy()
       cores.delete(core.id)
       handles.delete(core.id)
@@ -370,9 +375,18 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         tags: options.tags ?? [],
       }
       const object = buildActor(engine, actor, host.assets, { editor: false, world })
-      scene.add(object)
-      makeBody(scene, object, actor)
-      spawns.add(object)
+      // Read as it is built: the one it wears when it goes may be a script's.
+      const own = ownOf(object)
+      try {
+        scene.add(object)
+        makeBody(scene, object, actor)
+      } catch (error) {
+        // Its body refused: nothing of it stays, never drawn, and the script hears why.
+        leaveForGood(object, undefined, [own])
+        object.destroy()
+        throw error
+      }
+      spawns.set(object, own)
       return addCore(actor, object)
     }
 

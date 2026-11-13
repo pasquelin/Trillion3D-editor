@@ -4,7 +4,7 @@ import { patchedActor } from '@/model/edits'
 import { createActor } from '@/model/factory'
 import { newMaterial } from '@/model/materialAsset'
 import { compiledModel, testEngine as engine } from '@/testing/engine-fixtures'
-import { NO_WORLD } from '@/testing/world-fixtures'
+import { framedWorld } from '@/testing/world-fixtures'
 import { isMesh } from './actors'
 import { createStandIns } from './standIns'
 
@@ -24,12 +24,13 @@ function previewed() {
   scene.add(root)
   const asked: ((model: LoadedModel) => void)[] = []
   const models = { load: () => new Promise<LoadedModel>(resolve => asked.push(resolve)) }
+  const { world, frame } = framedWorld()
   const standIns = createStandIns({
     engine,
     scene: models,
     parent: root,
     assets: FILES,
-    options: { editor: true, world: NO_WORLD },
+    options: { editor: true, world },
   })
   const land = async () => {
     await settle()
@@ -39,7 +40,7 @@ function previewed() {
     await settle()
     return one
   }
-  return { scene, standIns, land }
+  return { scene, standIns, land, frame }
 }
 
 function wornBy(object: Object3D | null): Material {
@@ -56,7 +57,7 @@ describe("a sequence's spawnable a view previews", () => {
   // Its node was never destroyed, and the material file it wore stayed worn: built again on every
   // later edit of the file, for a mesh no one would see again.
   it('goes whole once taken away: its node, and the material file it wears', async () => {
-    const { standIns } = previewed()
+    const { standIns, frame } = previewed()
     const crate = patchedActor(createActor('mesh', { shape: 'box' }), {
       materialFile: 'Materials/White.mtlx',
     })
@@ -68,6 +69,9 @@ describe("a sequence's spawnable a view previews", () => {
 
     remove()
     expect(object?._alive).toBe(false)
+    // After the next frame, which may still draw it.
+    expect(freed).not.toHaveBeenCalled()
+    frame()
     expect(freed).toHaveBeenCalledOnce()
     expect(standIns.objectOf(crate.id)).toBeNull()
   })

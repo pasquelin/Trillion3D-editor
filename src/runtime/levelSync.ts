@@ -27,7 +27,7 @@ import {
 } from './lightFiles'
 import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
-import { awaitPlace, unwearMaterialFile } from './materialFiles'
+import { unwearMaterialFile } from './materialFiles'
 import { uvPlacement, type UvPlacement } from './uvTiling'
 
 type Entry = {
@@ -86,15 +86,17 @@ const readsWorld = (actor: Actor): boolean =>
 
 /**
  * `object` leaves the scene for good: its model is destroyed now — the engine draws it as it stood
- * until what replaces it draws —, its lights' files and its own materials `owned` are freed after
- * the world's next frame, which may still draw them, or at once without a world. Never the node
- * itself: a lamp's body moves onto the light that replaces it (`lightMarkers.dress`).
+ * until what replaces it draws —, the material file it wears is let go, and what that file built,
+ * its lights' files and its own materials `owned` are freed after the world's next frame, which
+ * may still draw them, or at once without a world. Never the node itself: a lamp's body moves onto
+ * the light that replaces it (`lightMarkers.dress`).
  */
 export function leaveForGood(
   object: Object3D,
   world: LightWorld | undefined,
   owned: Iterable<Material | null>,
 ): void {
+  unwearMaterialFile(object, world)
   releaseObject(object, world)
   modelIn(object)?.destroy()
   const held: { dispose(): void }[] = []
@@ -157,19 +159,13 @@ export function createLevelSync(
   const departed = new WeakSet<Object3D>()
 
   /** An object that never entered the scene: what it read for itself goes at once. */
-  const discard = (object: Object3D, own: Material | null): void => {
-    unwearMaterialFile(object)
+  const discard = (object: Object3D, own: Material | null): void =>
     leaveForGood(object, undefined, [own])
-  }
 
-  /**
-   * The entry's object leaves the scene for good, with every own material made for it and the
-   * material file it wears — let go here, never by a sweep of every wearer out of a scene, which
-   * would reach another view's object built but not hung yet.
-   */
+  /** The entry's object leaves the scene for good, with every own material made for it and the
+   *  material file it wears. */
   const leave = (entry: Entry) => {
     departed.add(entry.object)
-    unwearMaterialFile(entry.object)
     leaveForGood(entry.object, options.world, [entry.own, ...entry.stale])
     entry.stale.clear()
   }
@@ -323,11 +319,8 @@ export function createLevelSync(
     }
     entry.building = true
     const turn = ++entry.turn
-    // Not hung until it lands: a material or picture changed meanwhile leaves the file it wears.
-    const placed = awaitPlace(object)
     track(
       load.then(() => {
-        placed()
         // Never in the scene — the view went, a newer one overtook it (a picture painted twice), or
         // its actor left —: its own files go at once.
         if (stopped || entry.turn !== turn) return discard(object, own)
@@ -351,7 +344,8 @@ export function createLevelSync(
       if (change.geometry) fit(entry)
       if (change.material) refreshOwn(entry, to, object)
       if (change.file) {
-        unwearMaterialFile(object)
+        // What the old file built goes after the next frame, which may still draw it.
+        unwearMaterialFile(object, options.world)
         // Another file keeps the geometry until it is read; none gives the mesh's own back.
         if (to.materialFile) wearActorFile(engine, object, to, assets, building)
         else {
@@ -486,9 +480,19 @@ export function createLevelSync(
       // light whose function fails to build never stops the level.
       await Promise.all([...entries.values()].map(entry => lightPlaced(entry.object)))
     },
-    /** Takes every object away, each with what it wears and read for itself. */
+    /**
+     * Takes every object away, each with what it wears and read for itself — every one, though one
+     * of them throws as it goes: the first failure is thrown once all went.
+     */
     clear() {
-      for (const id of [...entries.keys()]) remove(id)
+      let failed: { error: unknown } | null = null
+      for (const id of [...entries.keys()])
+        try {
+          remove(id)
+        } catch (error) {
+          failed ??= { error }
+        }
+      if (failed) throw failed.error
     },
     /**
      * A file changed — written, a picture painted and not saved yet, a model compiled again: a mesh

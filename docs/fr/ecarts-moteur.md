@@ -324,9 +324,9 @@ l'éditeur compris ; l'historique est dans git.
   retenue (verdicts `heldOnAnswer`, `targetsAwaited`) : libérée trop tôt, elle manque à ce dessin.
 - **En attendant** : l'éditeur choisit le moment de chaque libération avec `freeAfterFrame`
   (`src/runtime/lightFiles.ts`) : ce qu'un objet sorti lisait pour lui seul (les fichiers d'une
-  lampe, le matériau propre d'un maillage et ses images) part après la prochaine image que le
-  monde a dessinée, lue dans les verdicts d'image du moteur (`frameVerdict`), ou au plus tard une
-  seconde après.
+  lampe, le matériau propre d'un maillage et ses images, le matériau du fichier qu'il portait
+  quand il était le dernier à le porter) part après la prochaine image que le monde a dessinée,
+  lue dans les verdicts d'image du moteur (`frameVerdict`), ou au plus tard une seconde après.
 - **À ajouter au moteur** : libérer une texture ou un matériau `dispose`é après la dernière image
   qui peut le dessiner (ou un `dispose` différé).
 - **Statut** : ouvert.
