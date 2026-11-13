@@ -12,6 +12,7 @@ import {
   type MaterialDomain,
   type MaterialGraphDoc,
   type NodeProp,
+  type TextureColorSpace,
 } from '@/model/materialAsset'
 
 /**
@@ -242,7 +243,7 @@ export type SavedGraph = {
   graph: GraphData
   textures: Record<
     number,
-    { image: string; colorSpace: 'srgb' | 'linear'; wrapS: 'repeat'; wrapT: 'repeat' }
+    { image: string; colorSpace: TextureColorSpace; wrapS: 'repeat'; wrapT: 'repeat' }
   >
 }
 
@@ -266,7 +267,7 @@ export function savedGraph(
       textures[rank] = {
         // As the job's file map keys the project's files.
         image: normalizePath(node.texture),
-        colorSpace: node.colorSpace === 'linear' ? 'linear' : 'srgb',
+        colorSpace: node.colorSpace ?? 'srgb',
         // As the editor loads every graph texture (`textureOf`): a tiled one must not clamp.
         wrapS: 'repeat',
         wrapT: 'repeat',

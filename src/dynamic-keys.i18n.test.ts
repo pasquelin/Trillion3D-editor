@@ -78,7 +78,14 @@ import { MATERIAL_TEMPLATES } from '@/features/material/materialTemplates'
 import { ADJUSTMENT_FIELDS } from '@shared/domain/adjustments'
 import { FACE_SIZES } from '@shared/domain/skybox'
 import { SKYBOX_VIEW_LABELS } from '@/features/skybox/skyboxTools'
-import { BLEND_MODES, MATERIAL_DOMAINS, PREVIEW_SHAPES } from '@/model/materialAsset'
+import {
+  BLEND_MODES,
+  BLENDABLE_LOCATIONS,
+  GRAPH_SHADING_MODELS,
+  MATERIAL_DOMAINS,
+  PREVIEW_SHAPES,
+} from '@/model/materialAsset'
+import { RELIEF_NOISE_KINDS } from '@shared/domain/reliefNoise'
 import { MaterialNodeTable, PALETTE_CATEGORIES, paletteKinds } from '@/model/materialNodeTable'
 import materialTableJson from '../public/engine/material-graph.json'
 import engineSchema from '../public/engine/schema.json'
@@ -228,7 +235,7 @@ const COMPOSED_KEYS: readonly string[] = [
   ...MirrorOperation.options.map(operation => `world.mirrorOperation_${operation}`),
   ...HeightmapFit.options.map(fit => `world.importFit_${fit}`),
   // The noises Generate draws a relief from (`WorldToolsGenerate`).
-  ...['fbm', 'ridged', 'billow'].map(kind => `world.noiseKind_${kind}`),
+  ...RELIEF_NOISE_KINDS.map(kind => `world.noiseKind_${kind}`),
   ...GroundMode.options.map(mode => `world.groundMode_${mode}`),
   ...BrushKind.options.map(kind => `world.brushKind_${kind}`),
   ...['minusX', 'plusX', 'minusZ', 'plusZ'].map(edge => `world.grow_${edge}`),
@@ -313,6 +320,8 @@ const COMPOSED_KEYS: readonly string[] = [
   ]),
   ...MATERIAL_DOMAINS.map(domain => `material.domains.${domain}`),
   ...BLEND_MODES.map(mode => `material.blendModes.${mode}`),
+  ...GRAPH_SHADING_MODELS.map(model => `material.shadingModels.${model}`),
+  ...BLENDABLE_LOCATIONS.map(location => `material.blendableLocations.${location}`),
   ...PREVIEW_SHAPES.map(shape => SHAPE_LABELS[shape]),
   ...PALETTE_CATEGORIES.map(category => `material.categories.${category}`),
   'material.categories.recent',
