@@ -1,7 +1,7 @@
 import type { ActorHandle, Game, GameData, SavedData, SpawnOptions, Ui, Vec3 } from '@game'
 import type { Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import { at, meshActor } from '@/model/factory'
+import { at, meshActor, uniqueName } from '@/model/factory'
 import type { Actor, ActorOf } from '@/model/level'
 import type { ProjectAudio } from '@/model/sound'
 import { createActorHandle, modelIn, ownOf, type ActorCore, type ActorWorld } from './actors'
@@ -155,8 +155,11 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     scatter: NONE,
     foliage: NONE,
   }
-  /** The scripts' spawns, standing or destroyed in this frame: the run's alone, mesh and all. */
+  /** The scripts' spawns standing: the run's alone, mesh and all. */
   const spawns = new Set<Object3D>()
+  /** The nodes of the spawns a script destroyed, out of the scene and their own materials let go:
+   *  kept for the handles that still read them, destroyed with the run. */
+  const destroyedSpawns: Object3D[] = []
   /** Once, whichever comes first: the game ends the run, its start fails, or the game went while
    *  its files were read. */
   const dispose = () => {
@@ -166,11 +169,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     const placed = Array.from(sync.entries(), entry => entry.object)
     sync.clear()
     for (const object of spawns) leaveForGood(object, world, [ownOf(object)])
-    // None under another now, and a car's wheels went with it. What they loaded stays held by the
-    // world until they are destroyed.
-    for (const object of [root, ...placed, ...spawns]) if (object._alive) object.destroy()
-    // A game never edits a material file: nothing else would let this run's wearers go.
-    releaseDetachedMaterials()
+    // None under another now. What they loaded stays held by the world until they are destroyed.
+    for (const object of [root, ...placed, ...spawns, ...destroyedSpawns]) object.destroy()
   }
   // Read together: the level's lights with their files on, the terrains solid underfoot and what
   // `game.surfaceAt` reads at once (the weights pictures). Play starts once they are — not once
@@ -240,14 +240,9 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       animation: id => animators.control(id),
       ragdoll: id => ragdolls.control(id),
     }
-    /** How many actors of the run, standing or not, bear each name: a spawn's is found without
-     *  reading every actor's. */
-    const named = new Map<string, number>()
-    const tally = (name: string, by: number) => {
-      const bearers = (named.get(name) ?? 0) + by
-      if (bearers > 0) named.set(name, bearers)
-      else named.delete(name)
-    }
+    /** Every name an actor of the run bore: a spawn takes none of them, as a script may hold the
+     *  handle of one destroyed, which answers to its name until the run ends. */
+    const named = new Set<string>()
     const addCore = (actor: Actor, object: Object3D) => {
       const core: ActorCore = {
         id: actor.id,
@@ -260,7 +255,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       }
       const handle = createActorHandle(core, actorWorld, {})
       cores.set(actor.id, core)
-      tally(actor.name, 1)
+      named.add(actor.name)
       actorObjects.add(object)
       handles.set(actor.id, handle)
       return handle
@@ -302,37 +297,30 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       scripts?.destroyed(core)
       vehicles.remove(core.id)
       streaming.remove(core)
+      // A car's wheels, as all its children, go through here with it.
       for (const child of cores.values()) if (child.actor.parentId === core.id) destroy(child)
-      // A car given back destroyed its wheels with it (`vehicle.ts`): nothing of theirs is left.
-      if (core.object._alive) releaseObject(core.object, world)
-      if (spawns.has(core.object)) fallen.push(core)
+      if (spawns.delete(core.object)) {
+        // The run's alone: out of the scene now, its own material freed after the next frame, which
+        // draws it no more. Its node stays for the handles that read it, until the run ends.
+        leaveForGood(core.object, world, [ownOf(core.object)])
+        destroyedSpawns.push(core.object)
+        fallen.push(core)
+        return
+      }
+      releaseObject(core.object, world)
       // A level actor's node still answers the handles that hold it; it and what it loaded go with
       // the run, not now: its animator, its ragdoll or a sequence may still pose its model. It may
       // wear a material file, which a spawn never does.
-      else left = true
+      left = true
     }
-    /** A spawn destroyed, let go: no name, handle or node of it kept, its own material freed. Its
-     *  node is not destroyed: a script's handle to it still answers. */
+    /** A spawn destroyed, forgotten once its frame ends: no core or handle of it kept. */
     const forget = (core: ActorCore) => {
       cores.delete(core.id)
       handles.delete(core.id)
-      tally(core.name, -1)
-      spawns.delete(core.object)
-      leaveForGood(core.object, world, [ownOf(core.object)])
     }
 
-    /** The number each spawned shape's name goes on from: no name given twice, and no spawn reads
-     *  every name given before it. */
-    const spawnCounts = new Map<string, number>()
-    const spawnName = (stem: string) => {
-      const nameAt = (count: number) => (count === 1 ? stem : `${stem} ${count}`)
-      let count = spawnCounts.get(stem) ?? 1
-      while (named.has(nameAt(count))) count++
-      spawnCounts.set(stem, count + 1)
-      return nameAt(count)
-    }
     const spawn = (shape: Parameters<Game['spawn']>[0], options: SpawnOptions): ActorHandle => {
-      const name = options.name ?? spawnName(shape.charAt(0).toUpperCase() + shape.slice(1))
+      const name = options.name ?? uniqueName(shape.charAt(0).toUpperCase() + shape.slice(1), named)
       const base = meshActor(
         shape,
         name,

@@ -68,11 +68,12 @@ function makeVehicle(
       last = pedals
       made.drive(pedals)
     },
+    /** Out of the physics, its wheels put back at rest by the engine: they are the level's actors,
+     *  let go with the level, not with the vehicle. */
     dispose() {
       if (gone) return
       gone = true
       world.physics.remove(made)
-      for (const wheel of wheels) wheel.destroy()
     },
   }
 }

@@ -1,5 +1,5 @@
-import type { LoadedModel, Object3D, World } from 'trillion3d'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { LoadedModel, Object3D, Texture, World } from 'trillion3d'
+import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor, ActorOf } from '@/model/level'
 import { Project } from '@/model/project'
@@ -16,20 +16,30 @@ import { startSession, type SessionHost } from './session'
  * and the other parts that draw or play are faked; each says when it is let go.
  */
 
+/** What the fakes tell the tests. */
+type RunState = {
+  /** The parts let go, in the order they were. */
+  gone: string[]
+  /** The part that refuses to be made: the start fails there. */
+  refused: string | null
+  /** The joint the constraints made. */
+  joint: { joint: string }
+  /** What the run hands its sequences: their spawnables are built and taken away through it. */
+  sequences: SequencePlayerHost | null
+  /** The actors the run's sounds hear: its own list. */
+  actors: (() => Iterable<{ id: string }>) | null
+  /** Where the foliage reads the eye. */
+  eye: (() => unknown) | null
+}
+
 const run = vi.hoisted(() => {
-  const state = {
-    /** The parts let go, in the order they were. */
-    gone: [] as string[],
-    /** The part that refuses to be made: the start fails there. */
-    refused: null as string | null,
-    /** The joint the constraints made. */
+  const state: RunState = {
+    gone: [],
+    refused: null,
     joint: { joint: 'hinge' },
-    /** What the run hands its sequences: their spawnables are built and taken away through it. */
-    sequences: null as SequencePlayerHost | null,
-    /** The actors the run's sounds hear: its own list. */
-    actors: null as (() => Iterable<{ id: string }>) | null,
-    /** Where the foliage reads the eye. */
-    eye: null as (() => unknown) | null,
+    sequences: null,
+    actors: null,
+    eye: null,
   }
   /** A fake's let-go, said by name. */
   const said = (name: string) => () => void state.gone.push(name)
@@ -67,34 +77,23 @@ vi.mock('./grassField', () => ({
 vi.mock('./joints', () => ({
   makeJoints: () => [run.state.joint],
 }))
-vi.mock('./vehicle', () => ({
-  makeVehicles: (
-    _engine: unknown,
-    _world: unknown,
-    actors: readonly Actor[],
-    objectOf: (id: string) => Object3D | null,
-  ) => {
-    run.made('vehicles')
-    /** Each wheel's car: a car is given back with its wheels, which it destroys (`vehicle.ts`). */
-    const wheels = new Map(
-      actors.flatMap(actor => (actor.name.startsWith('Wheel') ? [[actor.id, actor.parentId]] : [])),
-    )
-    const wreck = (car: string | null) => {
-      for (const [id, of] of wheels)
-        if (car === null || of === car) {
-          wheels.delete(id)
-          objectOf(id)?.destroy()
-        }
-    }
-    return {
-      remove: (id: string) => wreck(id),
-      dispose: () => {
-        run.said('vehicles')()
-        wreck(null)
-      },
-    }
-  },
-}))
+// The engine's own vehicles, on a world whose physics only notes what it is handed.
+vi.mock('./vehicle', async importOriginal => {
+  const { makeVehicles } = await importOriginal<typeof import('./vehicle')>()
+  return {
+    makeVehicles: (...made: Parameters<typeof makeVehicles>) => {
+      run.made('vehicles')
+      const vehicles = makeVehicles(...made)
+      return {
+        ...vehicles,
+        dispose: () => {
+          run.said('vehicles')()
+          vehicles.dispose()
+        },
+      }
+    },
+  }
+})
 vi.mock('./character', () => ({
   createPlayerRig: () => ({
     distanceTo: () => 0,
@@ -167,6 +166,7 @@ const DRAWN = { metrics: { frameVerdict: 'still' } } as unknown as Parameters<Ho
 function world() {
   const scene = new engine.Scene()
   const frames = new Set<Hook>()
+  const added: unknown[] = []
   const removed: unknown[] = []
   const camera = {
     getWorldPosition: vi.fn((out?: object) => out ?? { x: 0, y: 0, z: 0 }),
@@ -176,7 +176,7 @@ function world() {
     camera,
     physics: {
       gravity: { x: 0, y: 0, z: 0 },
-      add: () => {},
+      add: (item: unknown) => void added.push(item),
       remove: (item: unknown) => void removed.push(item),
     },
     quality: { get: () => undefined },
@@ -188,7 +188,7 @@ function world() {
   }
   const frame = () => [...frames].forEach(hook => hook(DRAWN))
   // `as`: the members a run reaches of a world once its sky, terrain, rig and sounds are faked.
-  return { world: held as unknown as World, scene, frames, frame, removed, camera }
+  return { world: held as unknown as World, scene, frames, frame, added, removed, camera }
 }
 
 function hostOf(world: World): SessionHost {
@@ -234,13 +234,46 @@ function statue(name = 'Statue'): ActorOf<'model'> {
 
 const box = (name = 'Crate') => createActor('mesh', { name, shape: 'box' })
 
+/** A car the engine makes, and its four wheels: its children named `Wheel 1` to `Wheel 4`. */
+function carOnWheels() {
+  const made = createActor('mesh', { name: 'Car', shape: 'box' })
+  if (made.kind !== 'mesh') throw new Error('a mesh actor')
+  const names = ['Wheel 1', 'Wheel 2', 'Wheel 3', 'Wheel 4']
+  const car: Actor = {
+    ...made,
+    physics: 'dynamic',
+    engine: { vehicle: { kind: 'car', wheels: names } },
+  }
+  const [front, ...others] = names.map(name => ({ ...box(name), parentId: car.id }))
+  if (!front) throw new Error('a wheel')
+  return { car, front, wheels: [front, ...others] }
+}
+
+/** A rectangle light under `parentId`, multiplied by a picture it reads for itself. */
+function windowLight(parentId: string): ActorOf<'light'> {
+  const made = createActor('light', { light: 'rectArea' })
+  if (made.kind !== 'light') throw new Error('a light actor')
+  return { ...made, sourceTexture: 'Images/Window.png', parentId }
+}
+
+/** Every picture read from now on, its dispose heard. */
+function pictures() {
+  const freed: MockInstance<Texture['dispose']>[] = []
+  vi.spyOn(engine.loader, 'texture').mockImplementation(async () => {
+    const texture = engine.texture.data(new Uint8Array(4), 1, 1)
+    freed.push(vi.spyOn(texture, 'dispose'))
+    return texture
+  })
+  return freed
+}
+
 /** The own material of the last mesh `made` saw built, its dispose heard. */
 function lastMaterial(made: { mock: { results: { value: unknown }[] } }) {
   // `as`: `engine.object.mesh` hands back a mesh.
   const mesh = made.mock.results.at(-1)?.value as Object3D | undefined
   const material = mesh && ownOf(mesh)
   if (!material) throw new Error('a mesh wearing its own material')
-  return { mesh, freed: vi.spyOn(material, 'dispose') }
+  return { mesh, material, freed: vi.spyOn(material, 'dispose') }
 }
 
 afterEach(() => {
@@ -276,23 +309,41 @@ describe('a run that ends', () => {
     expect(freed).toHaveBeenCalledOnce()
   })
 
-  it('lets go of a car whose wheels went with it, at its end or destroyed before', async () => {
+  it('lets go of a car and its wheels, at its end or destroyed before', async () => {
     const held = world()
     const meshes = vi.spyOn(engine.object, 'mesh')
-    const car = box('Car')
-    const session = await started(held.world, car, { ...box('Wheel'), parentId: car.id })
-    const wheel = lastMaterial(meshes)
+    const { car, wheels } = carOnWheels()
+    const session = await started(held.world, car, ...wheels)
+    const drawn = lastMaterial(meshes)
+    expect(held.added).toHaveLength(1)
 
     session.dispose()
+    expect(held.removed).toContain(held.added[0])
     expect(held.scene.children).toEqual([])
+    expect(drawn.mesh._alive).toBe(false)
     held.frame()
-    expect(wheel.freed).toHaveBeenCalledOnce()
+    expect(drawn.freed).toHaveBeenCalledOnce()
 
-    const again = await started(held.world, car, { ...box('Wheel'), parentId: car.id })
+    const again = await started(held.world, car, ...wheels)
     again.game.find('Car')?.destroy()
+    // Gone with its car, as a player sees it.
+    expect(again.game.find('Wheel 4')).toBeNull()
     again.step(1 / 60)
     again.dispose()
     expect(held.scene.children).toEqual([])
+  })
+
+  // The car destroyed its wheels, and a lamp under one with them, which never let its picture go.
+  it("frees the picture of a lamp under a car's wheel", async () => {
+    const held = world()
+    const read = pictures()
+    const { car, front, wheels } = carOnWheels()
+    const session = await started(held.world, car, ...wheels, windowLight(front.id))
+    expect(read).toHaveLength(1)
+
+    session.dispose()
+    held.frame()
+    expect(read[0]).toHaveBeenCalledOnce()
   })
 
   it('reads the eye into one vector, frame after frame', async () => {
@@ -380,6 +431,40 @@ describe('what the scripts destroy', () => {
     expect(ball.getPosition()).toEqual([0, 0.5, 0])
     held.frame()
     expect(freed).toHaveBeenCalledOnce()
+  })
+
+  // Its node was never destroyed, by the run nor at its end: a world that outlives runs piled them.
+  it('a spawn is destroyed with the run, its handle answering until then', async () => {
+    const held = world()
+    const session = await started(held.world)
+    const meshes = vi.spyOn(engine.object, 'mesh')
+    const crate = session.game.spawn('box')
+    const { mesh } = lastMaterial(meshes)
+    crate.destroy()
+    session.step(1 / 60)
+    expect(mesh._alive).toBe(true)
+
+    session.dispose()
+    expect(mesh._alive).toBe(false)
+  })
+
+  // Its handle painted the material its run had freed.
+  it("a spawn's handle writes nothing once it is destroyed, its material freed", async () => {
+    const held = world()
+    const session = await started(held.world)
+    const meshes = vi.spyOn(engine.object, 'mesh')
+    const ball = session.game.spawn('sphere', { color: '#ff0000' })
+    const { material, freed } = lastMaterial(meshes)
+    const painted = material.color.getHexString()
+    ball.destroy()
+    session.step(1 / 60)
+    held.frame()
+    expect(freed).toHaveBeenCalledOnce()
+
+    ball.setColor('#00ff00')
+    ball.setPosition(4, 4, 4)
+    expect(material.color.getHexString()).toBe(painted)
+    expect(ball.getPosition()).toEqual([0, 0.5, 0])
   })
 
   it('a spawn named on never takes the name of an actor still standing', async () => {
