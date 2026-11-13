@@ -1,6 +1,7 @@
+import { folderField } from '@/project/roleFolders'
 import { z } from 'zod'
 import { isUnder } from '@shared/domain/folder'
-import { DEFAULT_ROLE_PATHS, type FolderRole } from '@shared/domain/folderRole'
+import type { FolderRole } from '@shared/domain/folderRole'
 import { messageOf } from '@shared/guards'
 import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
 import { UNNAMED } from '@/features/library/templateWords'
@@ -293,17 +294,6 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
     getAction,
     historyActions,
   }
-}
-
-/**
- * A create's `folder`: `role`'s by default, named by its starting path as the role may have moved,
- * read from `DEFAULT_ROLE_PATHS` so the description never drifts from it.
- */
-export function folderField(role: FolderRole) {
-  return z
-    .string()
-    .optional()
-    .describe(`Project folder; default the ${role} role's, "${DEFAULT_ROLE_PATHS[role]}"`)
 }
 
 /**

@@ -13,8 +13,6 @@ import { DEFAULT_FONT, type FontRef } from './font'
 export const UiMode = z.enum(['screen', 'world'])
 export type UiMode = z.infer<typeof UiMode>
 
-export const UI_MODES: readonly UiMode[] = UiMode.options
-
 /**
  * The thirteen, and the list is closed like `ComponentType` and `SceneNode['type']`: the
  * compiler holds it, MCP publishes it, the inspector derives a form from it.
@@ -391,12 +389,6 @@ export const DEFAULT_CHECKBOX: UiCheckbox = { checked: false }
 export const SCREEN_PLACEMENT: UiPlacement = {
   ...DEFAULT_PLACEMENT,
   size: { width: { mode: 'stretch' }, height: { mode: 'stretch' } },
-}
-
-const MODE_SET: ReadonlySet<unknown> = new Set(UI_MODES)
-
-export function isUiMode(value: unknown): value is UiMode {
-  return MODE_SET.has(value)
 }
 
 const ELEMENT_TYPE_SET: ReadonlySet<unknown> = new Set(UI_ELEMENT_TYPES)

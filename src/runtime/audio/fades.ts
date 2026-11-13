@@ -8,10 +8,6 @@ import { z } from 'zod'
 export const FadeCurve = z.enum(['linear', 'logarithmic', 'sCurve', 'sin'])
 export type FadeCurve = z.infer<typeof FadeCurve>
 
-const CURVE_SET: ReadonlySet<unknown> = new Set(FadeCurve.options)
-
-export const isFadeCurve = (value: unknown): value is FadeCurve => CURVE_SET.has(value)
-
 /** The floor of a logarithmic fade, a gain of 1e-4 in decibels: -80 dB. */
 const FLOOR_DB = 20 * Math.log10(1e-4)
 

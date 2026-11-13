@@ -1,3 +1,4 @@
+import { folderField } from '@/project/roleFolders'
 import { z } from 'zod'
 import { orElse } from '@shared/promises'
 import { withField } from '@shared/collections'
@@ -494,7 +495,7 @@ const MATERIAL_FILE_ACTIONS: ActionDef[] = [
         .min(1)
         .optional()
         .describe("File name without extension; default the actor's name"),
-      folder: z.string().optional(),
+      folder: folderField('materials'),
       open: z.boolean().default(false),
     }),
     risk: 'files',
