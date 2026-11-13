@@ -251,7 +251,7 @@
         "vehicle": "Управляемые транспортные средства",
         "destructible": "Объекты, которые разбиваются на куски"
       },
-      "shapeHint": "Объём, который участвует в столкновениях: «Автоматически» выводит его из формы, иначе — простая форма, которую дешевле рассчитать",
+      "shapeHint": "The volume that collides: “Automatic” derives it from the shape, otherwise a simple shape, cheaper to compute. A “Compound” shape is made of parts an agent gives it.",
       "halfExtentsHint": "Половины размеров коробки коллизии в метрах, по обе стороны от её центра, до масштабирования",
       "radiusHint": "Радиус объёма коллизии, в метрах, до масштабирования",
       "halfHeightHint": "Половина высоты прямой части объёма, в метрах, до масштабирования"

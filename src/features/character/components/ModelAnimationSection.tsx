@@ -61,8 +61,8 @@ export function ModelAnimationSection({ actor }: { actor: ActorOf<'model'> }) {
         label={t('character.actor.mode')}
         hint={t('character.actor.modeHint')}
         blocked={unloaded && needSentence(t, unloaded, null)}
-        value={differ(animationModeOf) ? null : mode}
-        unnamedLabel={t('details.multipleValues')}
+        value={mode}
+        mixed={differ(animationModeOf)}
         options={ModelAnimation.shape.mode.options}
         prefix="character.actor.modes."
         onChange={next => set({ mode: next })}

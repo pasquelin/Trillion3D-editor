@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { ColorField } from './ColorField'
+import { UNCHOSEN } from './panelStyles'
 import { NumberField } from './NumberField'
 import { rowState } from './fieldDisabled'
 import { SelectField } from './SelectField'
@@ -8,7 +9,7 @@ import { TextField } from './TextField'
 import { ToggleField } from './ToggleField'
 import { type AxisValue, VectorField } from './VectorField'
 import type { Vec3 } from '@/model/level'
-import { EDIT_GESTURE, inOwnGesture, ownGesture } from '@/core/gesture'
+import { EDIT_GESTURE, ownGesture } from '@/core/gesture'
 import type { Point } from '@/engines/core/geometry'
 
 /**
@@ -124,24 +125,16 @@ export function ToggleRow({ label, value, onChange, scId, hint, blocked }: Value
   )
 }
 
-/** The value in hand: null only beside `unnamedLabel`, the words the row says in its place. */
-type Held<V> =
-  | { value: V; unnamedLabel?: undefined }
-  | {
-      value: V | null
-      /** Said while no value is in hand: several edited together disagree (« Multiple Values »). */
-      unnamedLabel: string
-    }
-
 /**
  * A choice over a union, its words read under `prefix` (`choicesOf`), each pick its own undo step.
  * Where the values do different things (`explained`), a native list has nowhere to put a sentence
- * per entry, so the tooltip says what the row is, then what the value in hand does.
+ * per entry, so the tooltip says what the row is, then what the value in hand does. A value it
+ * does not list (an older file's, one only an agent gives) is kept and reads « — ».
  */
 export function ChoiceRow<V extends string>({
   label,
   value,
-  unnamedLabel,
+  mixed,
   options,
   prefix,
   onChange,
@@ -152,28 +145,29 @@ export function ChoiceRow<V extends string>({
   waiting,
   resettable,
   onReset,
-}: Omit<ValueRow<V>, 'value'> &
-  Held<V> & {
-    options: readonly V[]
-    /** Where the words live: `gui.fits.` holds `cover` and `coverHint`. */
-    prefix: KeyPrefix
-    /** The tooltip goes on with the value's own `…Hint` after the row's. */
-    explained?: boolean
-    /** Values listed but not to be picked, yet or ever: the row's `hint` says why. */
-    waiting?: readonly V[]
-    /** A Reset drawn after the list; none drawn without it. */
-    resettable?: boolean
-    /** What puts the value back; absent at its default, the Reset drawn inert. */
-    onReset?: () => void
-  }) {
+}: ValueRow<V> & {
+  /** Several edited together disagree here: « Multiple Values », and no value's tip. */
+  mixed?: boolean
+  options: readonly V[]
+  /** Where the words live: `gui.fits.` holds `cover` and `coverHint`. */
+  prefix: KeyPrefix
+  /** The tooltip goes on with the value's own `…Hint` after the row's. */
+  explained?: boolean
+  /** Values listed but not to be picked, yet or ever: the row's `hint` says why. */
+  waiting?: readonly V[]
+  /** A Reset drawn after the list; none drawn without it. */
+  resettable?: boolean
+  /** What puts the value back; absent at its default, the Reset drawn inert. */
+  onReset?: () => void
+}) {
   const { t } = useTranslation()
   const choices = choicesOf(options, prefix, t)
-  const said = explained && value !== null ? choices.hintOf(value) : undefined
+  const said = explained && !mixed && options.includes(value) ? choices.hintOf(value) : undefined
   return (
     <SelectField<V>
       label={label}
-      value={value}
-      unnamedLabel={unnamedLabel}
+      value={mixed ? null : value}
+      unnamedLabel={mixed ? t('details.multipleValues') : UNCHOSEN}
       options={
         waiting
           ? choices.options.map(option => ({
@@ -182,11 +176,10 @@ export function ChoiceRow<V extends string>({
             }))
           : choices.options
       }
-      {...rowState([hint, said].filter(Boolean).join(' ') || undefined, blocked)}
+      {...rowState([hint, said].filter(Boolean).join(' '), blocked)}
       scId={scId}
       resettable={resettable}
-      // A click, as a pick is: its own undo step, never merged into the edit before it.
-      onReset={onReset && (() => inOwnGesture(onReset))}
+      onReset={onReset}
       onChange={ownGesture(onChange)}
     />
   )

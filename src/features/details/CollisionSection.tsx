@@ -6,8 +6,7 @@ import { SelectField } from '@/components/SelectField'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import type { CollisionProfile, CollisionSchema } from '@/engine/engineSchema'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
-import { UNCHOSEN } from '@/components/panelStyles'
-import { rowBodyShapes } from '@/model/engineFields'
+import { meshBodyShapes, PARTS_SHAPE } from '@/model/engineFields'
 import type { ActorOf, JsonValue } from '@/model/level'
 import { isPlainRecord } from '@shared/guards'
 import { useEngineWrite, useKindPeers } from './detailsTargets'
@@ -83,6 +82,8 @@ export function CollisionSection({ actor }: { actor: ActorOf<'mesh'> }) {
   // « Multiple Values »: where one of the actors edited together reads otherwise.
   const differ = (pick: (read: CollisionRead) => unknown) =>
     theirs.some(read => pick(read) !== pick(own))
+  const enabledDiffers = differ(read => read.enabled)
+  const shapeDiffers = differ(read => read.shape)
   const { body, collision, fallback, response } = own
   const shape = isPlainRecord(body.shape) ? body.shape : null
 
@@ -111,8 +112,8 @@ export function CollisionSection({ actor }: { actor: ActorOf<'mesh'> }) {
       />
       <ChoiceRow
         label={t('details.collision.enabled')}
-        value={differ(read => read.enabled) ? null : own.enabled}
-        unnamedLabel={t('details.multipleValues')}
+        value={own.enabled}
+        mixed={enabledDiffers}
         options={table.enabled}
         prefix="details.collision.enabledModes."
         hint={t('details.collision.enabledHint')}
@@ -120,12 +121,12 @@ export function CollisionSection({ actor }: { actor: ActorOf<'mesh'> }) {
         onChange={enabled => editCollision({ enabled })}
       />
       {/* Neither simulated nor queried, a body meets nothing to answer (`collisionChannels.ts`). */}
-      {(own.enabled !== NO_COLLISION || differ(read => read.enabled)) && (
+      {(own.enabled !== NO_COLLISION || enabledDiffers) && (
         <>
           <ChoiceRow
             label={t('details.collision.objectType')}
-            value={differ(read => read.objectType) ? null : (own.objectType ?? null)}
-            unnamedLabel={t('details.multipleValues')}
+            value={own.objectType}
+            mixed={differ(read => read.objectType)}
             options={table.engineChannels}
             prefix="details.collision.channels."
             hint={t('details.collision.objectTypeHint')}
@@ -146,11 +147,12 @@ export function CollisionSection({ actor }: { actor: ActorOf<'mesh'> }) {
       )}
       <ChoiceRow
         label={t('details.collision.shape')}
-        value={differ(read => read.shape) ? null : own.shape}
-        // A shape no row offers (the terrain's from an older file, an agent's compound) is kept,
-        // named by nothing.
-        unnamedLabel={differ(read => read.shape) ? t('details.multipleValues') : UNCHOSEN}
-        options={[AUTO, ...rowBodyShapes(table.shapes)]}
+        value={own.shape}
+        mixed={shapeDiffers}
+        // The terrain's, from an older file, is kept and named by nothing; a compound is its parts,
+        // which no row lists: an agent gives them.
+        options={[AUTO, ...meshBodyShapes(table.shapes)]}
+        waiting={[PARTS_SHAPE]}
         prefix="details.collision.shapes."
         hint={t('details.collision.shapeHint')}
         scId="details.collision.shape"
@@ -160,7 +162,7 @@ export function CollisionSection({ actor }: { actor: ActorOf<'mesh'> }) {
         }
       />
       {/* Sizes of one shape: bodies holding different ones share no field to write. */}
-      {shape && !differ(read => read.shape) && (
+      {shape && !shapeDiffers && (
         <ShapeSizes shape={shape} onChange={size => write.edit({ shape: size })} />
       )}
       <EngineFields actor={actor} place="collision" />

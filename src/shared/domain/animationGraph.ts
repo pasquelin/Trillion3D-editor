@@ -1,13 +1,6 @@
 import { z } from 'zod'
 import { BODY_PARTS, WHOLE_BODY, type BodyPart } from './humanoid'
-import {
-  CLIP_SPEED,
-  isClipIndex,
-  MAX_CLIP_FADE,
-  ROOT_MOTIONS,
-  type ClipSource,
-  type RootMotion,
-} from './sceneModel'
+import { CLIP_SPEED, isClipIndex, MAX_CLIP_FADE, RootMotion, type ClipSource } from './sceneModel'
 
 /**
  * AI Desktop Studio's animation graph (`shared/domain/animationGraph.ts`): what a `.anim.json`
@@ -199,8 +192,8 @@ export const AnimationStateFile = z.object({
   speed: bounded(CLIP_SPEED.min, CLIP_SPEED.max, 'animation speed').default(1),
   speedFrom: z.string().optional(),
   // 🛑 `inPlace` and not `auto`: the character controller walks the body, and a clip left free to
-  // travel moves it a second time.
-  rootMotion: z.enum(ROOT_MOTIONS, { error: 'invalid root motion' }).default('inPlace'),
+  // travel moves it a second time. One it does not know is refused naming the three it takes.
+  rootMotion: RootMotion.default('inPlace'),
   part: BodyPartSchema.optional(),
   events: z.array(Marker).optional(),
   blend: z
