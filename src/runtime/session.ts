@@ -4,21 +4,14 @@ import type { Engine } from '@/engine/loadEngine'
 import { at, meshActor } from '@/model/factory'
 import type { Actor, ActorOf } from '@/model/level'
 import type { ProjectAudio } from '@/model/sound'
-import {
-  createActorHandle,
-  isMesh,
-  modelIn,
-  ownOf,
-  type ActorCore,
-  type ActorWorld,
-} from './actors'
+import { createActorHandle, modelIn, ownOf, type ActorCore, type ActorWorld } from './actors'
 import { makeBody } from './bodies'
 import { createAnimators } from './animator'
 import { createRagdolls } from './ragdolls'
 import { createGameEffects } from './particles/gameEffects'
 import { createSessionSounds } from './audio/sessionSounds'
 import { actorIdOf, buildActor, loadModel, type AssetSource } from './build'
-import { dropLights, releaseObject } from './lightFiles'
+import { releaseObject } from './lightFiles'
 import { createPlayerRig } from './character'
 import { createIntents } from './intents'
 import { makeJoints } from './joints'
@@ -29,7 +22,7 @@ import type { ScriptSource } from './contract'
 import type { PlayedLevel } from './gameSettings'
 import { createGameApi } from './gameApi'
 import type { GameInput } from './input'
-import { createLevelSync } from './levelSync'
+import { createLevelSync, leaveForGood } from './levelSync'
 import { releaseDetachedMaterials } from './materialFiles'
 import { groundSurfaceAt, loadGroundFiles } from './groundLayers'
 import { terrainFilesOf } from './terrainFiles'
@@ -43,7 +36,7 @@ import { attachScripts, type ScriptsOfActors } from './sessionScripts'
 import { createMotion } from './sessionMotion'
 import { createGameStreaming } from './gameStreaming'
 import { createStreamingSources } from './sessionStreaming'
-import { createGameSequences, type GameSequences, type SequenceModule } from './sequences'
+import { createGameSequences, type SequenceModule } from './sequences'
 import { worldPace } from './sequencePace'
 import { createSequenceVoices } from './sequenceVoice'
 import { pageContext, soundLoader } from './audio/pageContext'
@@ -133,36 +126,20 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     warn: text => log('warning', text),
   })
   landscape.sync(level)
-  /** What the run built on the world before its first wait, undone by its dispose or by a run let
-   *  go during that wait: one list, whatever is added before it. */
-  const unbuild = () => {
-    sync.stop()
-    post.undo()
-    levelSky.dispose()
-    landscape.dispose()
-  }
-  // Read together: the level's lights with their files on, the terrains solid underfoot and what
-  // `game.surfaceAt` reads at once (the weights pictures). Play starts once they are — not once
-  // every model has streamed.
-  await Promise.all([
-    sync.lightsReady(),
-    landscape.ready(level).catch(error => log('warning', `Terrain: ${messageOf(error)}`)),
-    loadGroundFiles(level.world?.layers ?? [], terrainFiles),
-  ])
-  // The game was disposed while the files were read: what was made goes, and nothing more is built
-  // on a world that is going.
-  if (!host.wanted()) {
-    unbuild()
-    sync.clear()
-    root.destroy()
-    return null
-  }
   let scripts: ScriptsOfActors | null = null
-  let cinematics: GameSequences | null = null
-  /** What `dispose` lets go of after `unbuild`, in this order, each part once it is made. */
+  /**
+   * What `dispose` lets go of before the level's objects, in this order — not the order they are
+   * made in: the sequences go before the animators and ragdolls that pose what they spawned —, each
+   * part once it is made.
+   */
   const undo = {
+    // First: models still streaming must not land in a level that is going (a restart).
+    syncStop: () => sync.stop(),
+    post: () => post.undo(),
+    sky: () => levelSky.dispose(),
+    landscape: () => landscape.dispose(),
     gui: NONE,
-    cinematics: () => cinematics?.dispose(),
+    cinematics: NONE,
     scripts: () => scripts?.stop(),
     gameStreaming: NONE,
     streaming: NONE,
@@ -178,28 +155,36 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     scatter: NONE,
     foliage: NONE,
   }
-  /** The nodes the run destroys as it ends, none under another: its root, the bodies moved out of
-   *  it, the spawns, and the actors the scripts took out — what they loaded stays held by the
-   *  world until it is destroyed. */
-  const owned = new Set<Object3D>([root])
   /** The scripts' spawns, standing or destroyed in this frame: the run's alone, mesh and all. */
   const spawns = new Set<Object3D>()
-  let disposed = false
+  /** Once, whichever comes first: the game ends the run, its start fails, or the game went while
+   *  its files were read. */
   const dispose = () => {
-    if (disposed) return
-    disposed = true
-    // First: models still streaming must not land in a level that is going (a restart).
-    unbuild()
     for (const part of Object.values(undo)) part()
-    for (const object of spawns) freeMesh(object)
-    // The files are taken before `destroy()`, and freed after the world's next frame (it may go
-    // on drawing, on a restart): `disposeWorldLights` frees them at once if it is going.
-    for (const object of owned) {
-      dropLights(object, world)
-      object.destroy()
-    }
+    // Each level object is taken off the root (`clear`) with what it read and wore for itself —
+    // its model, its own materials, its lights' files, a material file —, then destroyed below.
+    const placed = Array.from(sync.entries(), entry => entry.object)
+    sync.clear()
+    for (const object of spawns) leaveForGood(object, world, [ownOf(object)])
+    // None under another now, and a car's wheels went with it. What they loaded stays held by the
+    // world until they are destroyed.
+    for (const object of [root, ...placed, ...spawns]) if (object._alive) object.destroy()
     // A game never edits a material file: nothing else would let this run's wearers go.
     releaseDetachedMaterials()
+  }
+  // Read together: the level's lights with their files on, the terrains solid underfoot and what
+  // `game.surfaceAt` reads at once (the weights pictures). Play starts once they are — not once
+  // every model has streamed.
+  await Promise.all([
+    sync.lightsReady(),
+    landscape.ready(level).catch(error => log('warning', `Terrain: ${messageOf(error)}`)),
+    loadGroundFiles(level.world?.layers ?? [], terrainFiles),
+  ])
+  // The game was disposed while the files were read: what was made goes, and nothing more is built
+  // on a world that is going.
+  if (!host.wanted()) {
+    dispose()
+    return null
   }
   // The world outlives a start that fails, and the game enters the scene before it again there:
   // what this run made goes with it, its sounds, its sources and its scripts' listeners too.
@@ -237,7 +222,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     const streaming = createStreamingSources(world, text => log('warning', text))
     undo.streaming = () => streaming.dispose()
     let time = 0
-    /** An actor left since the material files last let go of what no scene holds. */
+    /** A level actor left since the material files last let go of what no scene holds. */
     let left = false
     /** The spawns destroyed in this frame, forgotten at its end: its collisions still name them. */
     const fallen: ActorCore[] = []
@@ -249,14 +234,19 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     const actorWorld: ActorWorld = {
       engine,
       playerDistance: point => rig.distanceTo(point),
-      destroy: core => {
-        destroy(core)
-        left = true
-      },
+      destroy: core => destroy(core),
       warn: text => log('warning', text),
       intents,
       animation: id => animators.control(id),
       ragdoll: id => ragdolls.control(id),
+    }
+    /** How many actors of the run, standing or not, bear each name: a spawn's is found without
+     *  reading every actor's. */
+    const named = new Map<string, number>()
+    const tally = (name: string, by: number) => {
+      const bearers = (named.get(name) ?? 0) + by
+      if (bearers > 0) named.set(name, bearers)
+      else named.delete(name)
     }
     const addCore = (actor: Actor, object: Object3D) => {
       const core: ActorCore = {
@@ -270,13 +260,14 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       }
       const handle = createActorHandle(core, actorWorld, {})
       cores.set(actor.id, core)
+      tally(actor.name, 1)
       actorObjects.add(object)
       handles.set(actor.id, handle)
       return handle
     }
     for (const { actor, object } of [...sync.entries()]) {
       try {
-        if (makeBody(scene, object, actor)) owned.add(object)
+        makeBody(scene, object, actor)
       } catch (error) {
         log('warning', `${actor.name}: the engine refused its physics (${messageOf(error)})`)
       }
@@ -312,33 +303,31 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       vehicles.remove(core.id)
       streaming.remove(core)
       for (const child of cores.values()) if (child.actor.parentId === core.id) destroy(child)
-      releaseObject(core.object, world)
+      // A car given back destroyed its wheels with it (`vehicle.ts`): nothing of theirs is left.
+      if (core.object._alive) releaseObject(core.object, world)
       if (spawns.has(core.object)) fallen.push(core)
-      // Its node still answers the handles that hold it; it and what it loaded go with the run,
-      // not now: its animator, its ragdoll or a sequence may still pose its model.
-      else owned.add(core.object)
+      // A level actor's node still answers the handles that hold it; it and what it loaded go with
+      // the run, not now: its animator, its ragdoll or a sequence may still pose its model. It may
+      // wear a material file, which a spawn never does.
+      else left = true
     }
-    /** A spawn destroyed, let go: no name, handle or node of it kept, its mesh freed. */
+    /** A spawn destroyed, let go: no name, handle or node of it kept, its own material freed. Its
+     *  node is not destroyed: a script's handle to it still answers. */
     const forget = (core: ActorCore) => {
       cores.delete(core.id)
       handles.delete(core.id)
-      owned.delete(core.object)
+      tally(core.name, -1)
       spawns.delete(core.object)
-      freeMesh(core.object)
+      leaveForGood(core.object, world, [ownOf(core.object)])
     }
 
-    /** Whether an actor of the run, standing or not, is named `name`. */
-    const named = (name: string) => {
-      for (const core of cores.values()) if (core.name === name) return true
-      return false
-    }
     /** The number each spawned shape's name goes on from: no name given twice, and no spawn reads
      *  every name given before it. */
     const spawnCounts = new Map<string, number>()
     const spawnName = (stem: string) => {
       const nameAt = (count: number) => (count === 1 ? stem : `${stem} ${count}`)
       let count = spawnCounts.get(stem) ?? 1
-      while (named(nameAt(count))) count++
+      while (named.has(nameAt(count))) count++
       spawnCounts.set(stem, count + 1)
       return nameAt(count)
     }
@@ -366,7 +355,6 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       const object = buildActor(engine, actor, host.assets, { editor: false, world })
       scene.add(object)
       makeBody(scene, object, actor)
-      owned.add(object)
       spawns.add(object)
       return addCore(actor, object)
     }
@@ -450,7 +438,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       saved: host.saved,
       paused: host.paused,
       pause: host.pause,
-      sequence: name => cinematics?.find(name) ?? null,
+      sequence: name => cinematics.find(name),
       effects,
       sounds: sounds.api,
       streaming: gameStreaming,
@@ -458,7 +446,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         groundSurfaceAt(level.world?.layers ?? [], terrainFiles, infosOf(level), x, z),
     })
     undo.api = () => api.clear()
-    cinematics = createGameSequences(host.sequences ?? [], level.id, {
+    const cinematics = createGameSequences(host.sequences ?? [], level.id, {
       engine,
       world,
       bound: id => {
@@ -484,9 +472,11 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       // A spawnable is drawn and animated; scripts and physics know the scene's actors only.
       spawn: actor => {
         const object = buildActor(engine, actor, host.assets, { editor: false, world })
+        // Read before a material file it wears is put on in its place.
+        const own = ownOf(object)
         scene.add(object)
-        let landed = false
-        const loading = loadModel(scene, object, host.assets).then(() => void (landed = true))
+        let removed = false
+        void loadModel(scene, object, host.assets, () => !removed)
         // A spawned model plays its own animation and the sequence's track, as a placed one does;
         // not an actor of the scene's (no handle, no script), but a source as the start gives one.
         const drops = [
@@ -499,16 +489,17 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
           actor,
           object,
           remove: () => {
+            removed = true
             for (const drop of drops) drop()
-            releaseObject(object, world)
-            // The run's alone: destroyed with what it loaded — a model still on its way once it
-            // lands, or the world would hold it in a node that is gone.
-            if (landed) object.destroy()
-            else void loading.then(() => object.destroy())
+            // The run's alone, gone with what it read for itself: a model still on its way is
+            // destroyed as it lands (`loadModel`).
+            leaveForGood(object, world, [own])
+            object.destroy()
           },
         }
       },
     })
+    undo.cinematics = () => cinematics.dispose()
     const motion = createMotion(cores.values())
     const models = [...cores.values()].flatMap(core =>
       core.actor.kind === 'model' ? [{ actor: core.actor, object: core.object }] : [],
@@ -577,7 +568,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         scripts?.step(dt)
         rig.step(dt)
         // After the scripts and the rig: a bound actor and the cut camera are the sequence's.
-        cinematics?.step()
+        cinematics.step()
         animators.step(dt, object => rig.readingOf(object))
         ragdolls.step()
         rig.posed?.()
@@ -588,7 +579,10 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         // Once a frame, however many actors the scripts destroyed in it.
         if (left) releaseDetachedMaterials()
         left = false
-        for (const core of fallen.splice(0)) forget(core)
+        if (fallen.length) {
+          for (const core of fallen) forget(core)
+          fallen.length = 0
+        }
       },
       dispose,
     }
@@ -596,12 +590,4 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     dispose()
     throw error
   }
-}
-
-/** A spawn's mesh let go: its geometry and its own material were made for it alone, and it wears
- *  no map nor material file. */
-function freeMesh(object: Object3D): void {
-  if (!isMesh(object)) return
-  object.geometry.dispose()
-  ownOf(object)?.dispose()
 }

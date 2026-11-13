@@ -309,10 +309,26 @@ l'éditeur compris ; l'historique est dans git.
   porteurs, et le monde garde ses matériaux dans sa table tant qu'il vit. Écrire sur
   `material.dispose` passerait par le proxy du matériau et serait copié par `clone()`.
 - **En attendant** : `src/runtime/textureShelf.ts` compte les porteurs de chaque texture ; les
-  chemins de l'éditeur libèrent par `disposeMaterial`, et un `FinalizationRegistry` ne rattrape
-  qu'à la collecte du matériau ce qu'un chemin aurait oublié.
+  chemins de l'éditeur libèrent par `disposeMaterial`, sauf le matériau propre d'un maillage, que
+  `letGoOwnMaterial` (`src/runtime/build.ts`, ses images retenues dans `ownSlots`) libère avec ses
+  images après l'image de relève ; un `FinalizationRegistry` ne rattrape qu'à la collecte du
+  matériau ce qu'un chemin aurait oublié.
 - **À ajouter au moteur** : un événement `dispose` (ou un crochet) sur `Material`, et la libération
   d'un matériau par le monde qui n'en a plus besoin.
+- **Statut** : ouvert.
+
+## Une texture libérée quitte tous les mondes à la fois
+
+- **Constat** : `Texture.dispose` retire l'image de tous les mondes à la fois, alors que le moteur
+  peut encore dessiner un maillage retiré pendant son image de relève, ou pendant une image
+  retenue (verdicts `heldOnAnswer`, `targetsAwaited`) : libérée trop tôt, elle manque à ce dessin.
+- **En attendant** : l'éditeur choisit le moment de chaque libération avec `freeAfterFrame`
+  (`src/runtime/lightFiles.ts`) : ce qu'un objet sorti lisait pour lui seul (les fichiers d'une
+  lampe, le matériau propre d'un maillage et ses images) part après la prochaine image que le
+  monde a dessinée, lue dans les verdicts d'image du moteur (`frameVerdict`), ou au plus tard une
+  seconde après.
+- **À ajouter au moteur** : libérer une texture ou un matériau `dispose`é après la dernière image
+  qui peut le dessiner (ou un `dispose` différé).
 - **Statut** : ouvert.
 
 ## Un appareil WebGPU par monde

@@ -19,7 +19,6 @@ import {
   type BuildOptions,
 } from './build'
 import {
-  dropLights,
   freeAfterFrame,
   lightPlaced,
   lightReady,
@@ -88,13 +87,23 @@ const readsWorld = (actor: Actor): boolean =>
 /**
  * `object` leaves the scene for good: its model is destroyed now — the engine draws it as it stood
  * until what replaces it draws —, its lights' files and its own materials `owned` are freed after
- * the world's next frame, which may still draw them. Never the node itself: a lamp's body moves
- * onto the light that replaces it (`lightMarkers.dress`).
+ * the world's next frame, which may still draw them, or at once without a world. Never the node
+ * itself: a lamp's body moves onto the light that replaces it (`lightMarkers.dress`). A node
+ * already destroyed by what held it — a car takes its wheels with it (`vehicle.ts`) — took its
+ * model and its place along: its own materials are all that is left.
  */
-export function leaveForGood(object: Object3D, world: LightWorld, owned: Iterable<Material>): void {
-  releaseObject(object, world)
-  modelIn(object)?.destroy()
-  const held = Array.from(owned, material => ({ dispose: () => letGoOwnMaterial(material) }))
+export function leaveForGood(
+  object: Object3D,
+  world: LightWorld | undefined,
+  owned: Iterable<Material | null>,
+): void {
+  if (object._alive) {
+    releaseObject(object, world)
+    modelIn(object)?.destroy()
+  }
+  const held: { dispose(): void }[] = []
+  for (const material of owned)
+    if (material) held.push({ dispose: () => letGoOwnMaterial(material) })
   freeAfterFrame(held, world)
 }
 
@@ -160,16 +169,14 @@ export function createLevelSync(
   /** An object that never entered the scene: what it read for itself goes at once. */
   const discard = (object: Object3D, own: Material | null): void => {
     unwearMaterialFile(object)
-    dropLights(object)
-    modelIn(object)?.destroy()
-    if (own) letGoOwnMaterial(own)
+    leaveForGood(object, undefined, [own])
   }
 
   /** The entry's object leaves the scene for good, with every own material made for it. */
   const leave = (entry: Entry) => {
     left = true
     departed.add(entry.object)
-    leaveForGood(entry.object, options.world, [...(entry.own ? [entry.own] : []), ...entry.stale])
+    leaveForGood(entry.object, options.world, [entry.own, ...entry.stale])
     entry.stale.clear()
   }
 
@@ -226,9 +233,11 @@ export function createLevelSync(
     const entry = entries.get(id)
     if (!entry) return
     entries.delete(id)
-    // Children re-parent on their own pass; detach them first so they survive the removal.
-    for (const child of [...entry.object.children])
-      if (typeof child.userData[ACTOR_ID] === 'string') root.add(child)
+    // Children re-parent on their own pass; detach them first so they survive the removal. A node
+    // destroyed already (`leaveForGood`) took its children along.
+    if (entry.object._alive)
+      for (const child of [...entry.object.children])
+        if (typeof child.userData[ACTOR_ID] === 'string') root.add(child)
     leave(entry)
   }
 
