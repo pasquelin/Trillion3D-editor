@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { isFingerRole, type HumanoidRole } from '@shared/domain/humanoid'
+import { RootMotion } from '@shared/domain/sceneModel'
 import {
   parentsFirst,
   poseAt,
@@ -43,8 +44,9 @@ import { alignedBonesOf, boneWith, rolesOf, type RetargetProfile } from './retar
 /** Each side's correction, found by its skeleton's signature (`profileOfBones`). */
 export type RetargetProfiles = { source?: RetargetProfile; target?: RetargetProfile }
 
-/** ADS's `RootMotion` for a transfer: the hips keep their travel, or stay over their start. */
-export const RetargetRootMotion = z.enum(['inPlace', 'travel'])
+/** ADS's `RootMotion` for a transfer: the hips keep their travel, or stay over their start. No
+ *  `auto`: a transfer has no path to make way for. */
+export const RetargetRootMotion = RootMotion.exclude(['auto'])
 export type RetargetRootMotion = z.infer<typeof RetargetRootMotion>
 
 export type RetargetOptions = {

@@ -18,3 +18,17 @@ describe('the IES profile of a light', () => {
     expect(engineFieldsRefused(mesh, { light: { iesProfile: 'x' } })).toContain('takes object')
   })
 })
+
+// Both routes an agent writes a body through: engine.setActorFields and level.updateActor.
+describe('the shape of a mesh body', () => {
+  const crate = createActor('mesh', { shape: 'box' })
+
+  it('is never the terrain’s height field', () => {
+    const shape = { type: 'heightField' }
+    expect(engineFieldsRefused(crate, { physics: { shape } })).toContain('terrain')
+  })
+
+  it('may still be taken away, back to the one its geometry gives', () => {
+    expect(engineFieldsRefused(crate, { physics: { shape: null } })).toBeNull()
+  })
+})

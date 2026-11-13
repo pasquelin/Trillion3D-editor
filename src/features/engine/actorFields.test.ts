@@ -108,6 +108,19 @@ describe('engine fields edited on several actors at once', () => {
     })
   })
 
+  it('refuses a mesh body the terrain’s height field, and stores nothing', async () => {
+    const refused = await runAction('engine.setActorFields', {
+      id: 'a',
+      target: 'physics',
+      values: {
+        shape: { type: 'heightField', sampleCount: 3, quad: 1, heights: Array(9).fill(0) },
+      },
+    })
+
+    expect(refused.ok ? '' : refused.error).toMatch(/heightField is the terrain's/)
+    expect(engineOf('a')?.physics?.shape).toBeUndefined()
+  })
+
   it('sets a value whole on every actor, their other keys dropped', async () => {
     await runAction('engine.setActorFields', {
       ids: ['a', 'b'],

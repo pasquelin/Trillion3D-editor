@@ -92,9 +92,6 @@
       "settingsHint": "Başka bir iskelet için yapılmış bu hareketin bu karaktere nasıl aktarılacağı ve hangi ad altında kaydedileceği.",
       "scale": "Ölçek (×)",
       "autoScale": "Otomatik ölçek",
-      "root": "Yer değiştirme",
-      "travel": "Yer değiştirmeli",
-      "inPlace": "Yerinde",
       "name": "Dosya",
       "failed": "İşlem başarısız oldu. Kaynağı ve karakteri denetleyin, sonra yeniden deneyin.",
       "roles": {

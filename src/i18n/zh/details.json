@@ -231,8 +231,7 @@
         "cylinder": "圆柱体",
         "hull": "凸包",
         "triangles": "精确网格",
-        "compound": "复合",
-        "heightField": "Height Field"
+        "compound": "复合"
       },
       "halfExtents": "半边长（m）",
       "radius": "半径（m）",

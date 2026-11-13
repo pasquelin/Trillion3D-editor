@@ -231,8 +231,7 @@
         "cylinder": "Silinder",
         "hull": "Selubung cembung",
         "triangles": "Mesh persis",
-        "compound": "Gabungan",
-        "heightField": "Height Field"
+        "compound": "Gabungan"
       },
       "halfExtents": "Setengah dimensi (m)",
       "radius": "Radius dalam m",

@@ -17,7 +17,12 @@ import { settingFacts } from '@/features/settings/gates/settingFacts'
 import { Scope as SettingScope } from '@/features/settings/scope'
 import { actorsById } from '@/model/hierarchy'
 import { patchActors, updateSettings } from '@/model/edits'
-import { engineFieldsRefused, patchedEngineFields, type EngineTarget } from '@/model/engineFields'
+import {
+  engineFieldsRefused,
+  meshBodyShapes,
+  patchedEngineFields,
+  type EngineTarget,
+} from '@/model/engineFields'
 import { JsonValue, type Actor, type EngineSettings } from '@/model/level'
 import { machineOf } from '@/model/machine'
 import { updateProject } from '@/project/projects'
@@ -186,8 +191,8 @@ function checkBody(
   }
   if (isPlainRecord(shape)) {
     const type = String(shape.type)
-    if (!schema.collision.shapes.includes(type))
-      throw new Error(`shape.type must be one of ${schema.collision.shapes.join(', ')}`)
+    const shapes = meshBodyShapes(schema.collision.shapes)
+    if (!shapes.includes(type)) throw new Error(`shape.type must be one of ${shapes.join(', ')}`)
     const sizes = SHAPE_SIZES[type]
     if (sizes && !sizes.valid(shape))
       throw new Error(`shape ${type} needs positive sizes: ${sizes.example}`)
@@ -240,7 +245,8 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       if (objects) return briefs(schema.objects[objects])
       if (compiler) return schema.compiler
       if (diagnostics) return schema.diagnostics
-      if (collision) return schema.collision
+      // The shapes a body of the level takes: the height field is the terrain's alone.
+      if (collision) return { ...schema.collision, shapes: meshBodyShapes(schema.collision.shapes) }
       if (ragdoll) return schema.ragdoll
       return {
         families: schema.families.map(f => ({

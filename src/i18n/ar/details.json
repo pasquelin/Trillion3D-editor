@@ -231,8 +231,7 @@
         "cylinder": "أسطوانة",
         "hull": "غلاف محدّب",
         "triangles": "مُجسَّم دقيق",
-        "compound": "مركّب",
-        "heightField": "Height Field"
+        "compound": "مركّب"
       },
       "halfExtents": "نصف الحجم (m)",
       "radius": "نصف القطر (m)",

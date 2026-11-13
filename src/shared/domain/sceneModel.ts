@@ -1,3 +1,5 @@
+import { z } from 'zod'
+
 /**
  * The part of AI Desktop Studio's `shared/domain/sceneModel.ts` an animation graph reads: where a
  * state's clip comes from, how fast it may play, how long a fade may last and how it moves the
@@ -36,6 +38,9 @@ export const CLIP_SPEED = Object.freeze({ min: 0.1, max: 4 })
 /** Seconds. Past a second a transition stops reading as one move joining another. */
 export const MAX_CLIP_FADE = 1
 
-export type RootMotion = 'inPlace' | 'travel' | 'auto'
+/** How a clip moves the body: in place, by its own travel, or by its own unless a path carries it.
+ *  A retarget's transfer takes the first two (`RetargetRootMotion`), in the same words. */
+export const RootMotion = z.enum(['inPlace', 'travel', 'auto'])
+export type RootMotion = z.infer<typeof RootMotion>
 
-export const ROOT_MOTIONS: readonly RootMotion[] = ['inPlace', 'travel', 'auto']
+export const ROOT_MOTIONS = RootMotion.options

@@ -31,6 +31,7 @@ import {
   UV_MODES,
 } from '@/model/level'
 import { GROUND_MATERIAL_CHANNELS } from '@/model/world'
+import { meshBodyShapes } from '@/model/engineFields'
 import { FALLOFF_SHAPES } from '@/features/landscape/brushFalloff'
 import { BrushKind } from '@/features/landscape/brushMask'
 import { LAYER_SAYS } from '@/features/landscape/layerWaits'
@@ -68,7 +69,6 @@ import { GUI_SAID } from '@/features/gui/guiFieldRules'
 import { SIZINGS } from '@/features/gui/guiTools'
 import { Scope } from '@/features/settings/scope'
 import { TextureColorSpace } from '@/model/materialAsset'
-import { RetargetRootMotion } from '@/runtime/animation/retarget'
 import { SCRIPT_TEMPLATE_IDS } from '@/templates/scripts'
 import { TEMPLATES } from '@/templates/templates'
 import { CREATABLES } from '@/features/document/creatable'
@@ -189,7 +189,8 @@ const COMPOSED_KEYS: readonly string[] = [
   // The animation graph, whose editor speaks the same three views.
   ...ANIMATION_GRAPH_VIEWS.map(view => `game.animationGraph.viewHint.${view}`),
   // Its form's lists: where a clip comes from, how a state moves, which part of the body the graph
-  // drives, what a parameter holds — the two explained ones with a sentence per value.
+  // drives, what a parameter holds — the two explained ones with a sentence per value. How a state
+  // moves is also how a transfer moves the hips (`CharacterRetargetSettings`), in the same words.
   ...CLIP_SOURCES.map(kind => `game.animationGraph.clipKinds.${kind}`),
   ...ROOT_MOTIONS.flatMap(motion => [
     `inspector.rootMotion_${motion}`,
@@ -396,10 +397,12 @@ const COMPOSED_KEYS: readonly string[] = [
     profile => `details.collision.profiles.${profile}`,
   ),
   // A body's collision: what it takes part in, the channel it is, its shape (`auto`: the
-  // geometry's own).
+  // geometry's own; the terrain's never offered).
   ...engineSchema.collision.enabled.map(mode => `details.collision.enabledModes.${mode}`),
   ...engineSchema.collision.engineChannels.map(channel => `details.collision.channels.${channel}`),
-  ...['auto', ...engineSchema.collision.shapes].map(shape => `details.collision.shapes.${shape}`),
+  ...['auto', ...meshBodyShapes(engineSchema.collision.shapes)].map(
+    shape => `details.collision.shapes.${shape}`,
+  ),
   // How the game is played (the Game mode panel), and how a model animates.
   ...PlayerMode.options.map(mode => `details.settings.playerModes.${mode}`),
   ...ModelAnimation.shape.mode.options.map(mode => `character.actor.modes.${mode}`),
@@ -490,8 +493,6 @@ const COMPOSED_KEYS: readonly string[] = [
   ]),
   ...CHARACTER_NEED_KEYS,
   ...HUMANOID_ROLES.map(role => `character.retarget.roles.${role}`),
-  // How a transfer moves the hips (`CharacterRetargetSettings`).
-  ...RetargetRootMotion.options.map(motion => `character.retarget.${motion}`),
   // Its bone mapping: the two sides, the groups of roles, the retarget chains.
   ...['source', 'target'].flatMap(side => [
     `character.retarget.${side}`,

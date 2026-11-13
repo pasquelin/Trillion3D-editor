@@ -231,8 +231,7 @@
         "cylinder": "Silindir",
         "hull": "Dışbükey zarf",
         "triangles": "Tam mesh",
-        "compound": "Bileşik",
-        "heightField": "Height Field"
+        "compound": "Bileşik"
       },
       "halfExtents": "Yarı boyut (m)",
       "radius": "Yarıçap (m)",

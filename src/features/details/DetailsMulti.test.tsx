@@ -378,6 +378,35 @@ describe('« Valeurs multiples » on the hand-made rows', () => {
     expect(answers.length).toBe(3)
     expect(answers.some(radio => radio.checked)).toBe(false)
   })
+
+  // An older file's body may hold one: it is kept, named by nothing, until another shape is picked.
+  it('offers no height field, the terrain’s, and names none a body holds', async () => {
+    const heights = { type: 'heightField', sampleCount: 3, quad: 1, heights: Array(9).fill(0) }
+    useLevelStore.setState(state => ({
+      level: state.level && {
+        ...state.level,
+        actors: state.level.actors.map(one =>
+          one.id === 'crate' && one.kind === 'mesh'
+            ? { ...one, physics: 'static', engine: { physics: { shape: heights } } }
+            : one,
+        ),
+      },
+    }))
+    selectActors(['crate'])
+    render(<Details />)
+    await settle()
+    const shape = found('details.collision.shape')
+    const options = [...(shape?.querySelectorAll('option') ?? [])]
+
+    expect(options.map(one => one.value)).not.toContain('heightField')
+    expect(shape).toHaveProperty('value', '')
+    expect(options[0]?.textContent).toBe('—')
+
+    if (shape) fireEvent.change(shape, { target: { value: 'box' } })
+    await settle()
+
+    expect(actor('crate')?.engine?.physics?.shape).toMatchObject({ type: 'box' })
+  })
 })
 
 describe('several models given one animation', () => {

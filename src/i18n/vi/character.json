@@ -92,9 +92,6 @@
       "settingsHint": "Cách chuyển động này, làm cho một bộ xương khác, được áp dụng lên nhân vật này, và tên mà nó được lưu dưới đó.",
       "scale": "Tỉ lệ (×)",
       "autoScale": "Tỉ lệ tự động",
-      "root": "Chuyển động của gốc",
-      "travel": "Có di chuyển",
-      "inPlace": "Tại chỗ",
       "name": "Tên tệp",
       "failed": "Thao tác thất bại. Kiểm tra nguồn và nhân vật, rồi thử lại.",
       "roles": {

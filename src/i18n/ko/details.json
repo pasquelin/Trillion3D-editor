@@ -231,8 +231,7 @@
         "cylinder": "원기둥",
         "hull": "볼록 외곽 형상",
         "triangles": "정확한 메시",
-        "compound": "복합",
-        "heightField": "Height Field"
+        "compound": "복합"
       },
       "halfExtents": "절반 치수 (m)",
       "radius": "반지름 (m)",

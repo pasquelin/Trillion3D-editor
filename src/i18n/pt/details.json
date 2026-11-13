@@ -231,8 +231,7 @@
         "cylinder": "Cilindro",
         "hull": "Envoltória convexa",
         "triangles": "Malha exata",
-        "compound": "Composta",
-        "heightField": "Height Field"
+        "compound": "Composta"
       },
       "halfExtents": "Meias dimensões (m)",
       "radius": "Raio (m)",

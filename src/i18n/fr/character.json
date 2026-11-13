@@ -92,9 +92,6 @@
       "settingsHint": "Comment ce mouvement, fait pour un autre squelette, passe sur ce personnage, et sous quel nom l’enregistrer.",
       "scale": "Échelle (×)",
       "autoScale": "Taille auto",
-      "root": "Trajet",
-      "travel": "Avec déplacement",
-      "inPlace": "Sur place",
       "name": "Fichier",
       "failed": "Opération impossible. Vérifiez la source et le personnage, puis réessayez.",
       "roles": {

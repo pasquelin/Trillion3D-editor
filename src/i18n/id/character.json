@@ -92,9 +92,6 @@
       "settingsHint": "Cara gerak ini, dibuat untuk kerangka lain, diterapkan ke karakter ini, dan nama yang dipakai untuk menyimpannya.",
       "scale": "Skala (×)",
       "autoScale": "Ukuran otomatis",
-      "root": "Gerak akar",
-      "travel": "Dengan perjalanan",
-      "inPlace": "Di tempat",
       "name": "Nama file",
       "failed": "Operasi gagal. Periksa sumber dan karakter, lalu coba lagi.",
       "roles": {

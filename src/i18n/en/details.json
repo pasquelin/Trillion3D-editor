@@ -231,8 +231,7 @@
         "cylinder": "Cylinder",
         "hull": "Convex Hull",
         "triangles": "Exact Mesh",
-        "compound": "Compound",
-        "heightField": "Height Field"
+        "compound": "Compound"
       },
       "halfExtents": "Half size (m)",
       "radius": "Radius (m)",
