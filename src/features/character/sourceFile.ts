@@ -1,5 +1,6 @@
 import { actionNamed, RefusalForPerson, refusalOf, runAction } from '@/core/actions/registry'
 import { BLOCKED } from '@/features/compile/compileUi'
+import { modelSourceIn } from '@/features/compile/modelSource'
 import { modelsCompiledFrom } from '@/features/compile/sourceModels'
 import { keyedQueue } from '@/helpers/keyedQueue'
 import { i18n } from '@/i18n/i18n'
@@ -26,11 +27,10 @@ const turns = keyedQueue()
 export const inSourceTurn = <T>(source: string, task: () => Promise<T>): Promise<T> =>
   turns(normalizePath(source), task)
 
-/** The glTF file a model is compiled from, as its compile settings name it; null for another kind. */
+/** The glTF file a model is compiled from, as Recompile reads it (`modelSourceIn`): its settings'
+ *  or, without them, the template's Hero's beside its cache; null for another kind. */
 async function gltfSourceOf(manifest: string): Promise<string | null> {
-  // Imported on the way: the compile's modules arrive with the first call, not with the catalogue.
-  const { readModelSettings } = await import('@/features/compile/modelSettings')
-  const { source } = await readModelSettings(modelFolderOfManifest(manifest))
+  const source = await modelSourceIn(projectFs(), modelFolderOfManifest(manifest))
   return source && isGltfPath(source) ? source : null
 }
 
