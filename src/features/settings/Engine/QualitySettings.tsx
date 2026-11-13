@@ -1,11 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Select } from '@/components/Select'
 import { fieldHandle } from '@/components/scHandle'
-import { SettingLine } from '@/components/Setting/SettingLine'
-import { SettingRestoreButton } from '@/components/Setting/SettingRestoreButton'
 import { SETTING_COLUMN } from '@/components/Setting/settingStyles'
 import { Spinner } from '@/components/Spinner'
-import { WINDOW_HELP } from '@/components/windowStyles'
 import { presetChange } from '@/features/engine/quality'
 import { choicesOf, type Choices } from '@/features/shell/unionChoices'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
@@ -17,6 +14,7 @@ import {
   useSettingStaged,
   type DraftTarget,
 } from '@/stores/settingsDraft'
+import { GateableLine, helpIdOf } from '../Setting/GateableLine'
 import type { Scope } from '../sections'
 
 /** What the engine starts on, and what a group follows until it is given its own level. */
@@ -56,38 +54,36 @@ function QualityLine({ draft, stored, fallback, title, help, choices, onStage }:
     onStage?.(next)
   }
   const id = `setting-${key}`
+  const control = (
+    <Select
+      id={id}
+      data-sc={fieldHandle(key)}
+      aria-describedby={helpIdOf(id)}
+      className="w-full max-w-xs"
+      value={value}
+      onChange={event => set(event.target.value)}
+    >
+      {choices.options.map(option => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </Select>
+  )
   return (
-    <SettingLine
+    <GateableLine
+      // No quality level waits on another option: the line never greys.
+      reason={null}
+      id={id}
       title={title}
-      labelFor={id}
+      control={control}
+      help={help}
       staged={staged}
       stagedLabel={t('settings.modified')}
-      help={
-        <p id={`${id}-help`} className={WINDOW_HELP}>
-          {help}
-        </p>
-      }
-    >
-      <Select
-        id={id}
-        data-sc={fieldHandle(key)}
-        aria-describedby={`${id}-help`}
-        className="w-full max-w-xs"
-        value={value}
-        onChange={event => set(event.target.value)}
-      >
-        {choices.options.map(option => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </Select>
-      <SettingRestoreButton
-        restorable={value !== fallback}
-        of={title}
-        onRestore={() => set(fallback)}
-      />
-    </SettingLine>
+      restorable={value !== fallback}
+      restoreOf={title}
+      onRestore={() => set(fallback)}
+    />
   )
 }
 
