@@ -61,6 +61,7 @@ import { CLOUD_ASSET_TYPES } from '@shared/domain/cloudAsset'
 import { JOB_STATUSES } from '@shared/domain/job'
 import { CAPABILITIES_BY_FAMILY, ROLE_FAMILIES } from '@shared/domain/model'
 import { UI_BINDABLE } from '@/runtime/ui/guiLayer'
+import { SIZINGS } from '@/features/gui/GuiFields'
 import { GUI_SAID } from '@/features/gui/guiFieldRules'
 import { SCRIPT_TEMPLATE_IDS } from '@/templates/scripts'
 import { TEMPLATES } from '@/templates/templates'
@@ -121,7 +122,6 @@ import {
   UiElementType,
   UiFit,
   UiJustify,
-  UiLengthUnit,
   UiStackDirection,
   UiTextAlign,
 } from '@shared/domain/ui'
@@ -260,10 +260,7 @@ const COMPOSED_KEYS: readonly string[] = [
     `gui.directions.${way}`,
     `gui.directions.${way}Hint`,
   ]),
-  ...['auto', 'stretch', ...UiLengthUnit.options].flatMap(sizing => [
-    `gui.sizings.${sizing}`,
-    `gui.sizings.${sizing}Hint`,
-  ]),
+  ...SIZINGS.flatMap(sizing => [`gui.sizings.${sizing}`, `gui.sizings.${sizing}Hint`]),
   // The « Nouveau document » window: a word and a heading per kind, the game templates a project
   // or a level opens on, and the starter scripts.
   ...[...CREATABLES, 'project'].map(kind => `documents.newByKind.${kind}`),

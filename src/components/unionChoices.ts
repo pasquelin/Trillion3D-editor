@@ -1,14 +1,11 @@
 /**
- * One row per value of a union, labelled from the bundle, for the `SelectField` an inspector
- * section draws its choices with. Beside the sections rather than inside one of them: several
- * build rows the same way, and importing one section from another closes a cycle.
- *
- * Ported from AI Desktop Studio's `features/shell/components/unionChoices.ts`. The keys are
- * composed at runtime, so a guard is what holds them rather than the compiler:
+ * One row per value of a union, labelled from the bundle, for the `SelectField` a panel draws its
+ * choices with. Beside the field rather than in a panel: several build rows the same way. The
+ * keys are composed at runtime, so a guard is what holds them rather than the compiler:
  * `src/dynamic-keys.i18n.test.ts`. A value listed there in none ships its raw key on screen.
  */
 import type { TFunction } from 'i18next'
-import type { SelectOption } from '@/components/SelectField'
+import type { SelectOption } from './SelectField'
 
 export type Choices<T extends string> = {
   options: readonly SelectOption<T>[]

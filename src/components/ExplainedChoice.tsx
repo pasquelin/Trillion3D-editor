@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { choicesOf } from '@/features/shell/unionChoices'
+import { choicesOf } from './unionChoices'
 import { rowState } from './fieldDisabled'
 import { SelectField } from './SelectField'
 
@@ -36,10 +36,14 @@ export function ExplainedChoice<V extends string>({
     <SelectField<V>
       label={label}
       value={value}
-      options={choices.options.map(option => ({
-        ...option,
-        disabled: waiting?.includes(option.value),
-      }))}
+      options={
+        waiting
+          ? choices.options.map(option => ({
+              ...option,
+              disabled: waiting.includes(option.value),
+            }))
+          : choices.options
+      }
       {...rowState(`${hint} ${choices.hintOf(value)}`, blocked)}
       scId={scId}
       onChange={onChange}
