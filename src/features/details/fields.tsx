@@ -3,7 +3,7 @@ import { ColorField } from '@/components/ColorField'
 import { NumberField } from '@/components/NumberField'
 import { rowState } from '@/components/fieldDisabled'
 import { SelectField } from '@/components/SelectField'
-import { choicesOf } from '@/components/unionChoices'
+import { choicesOf, type KeyPrefix } from '@/components/unionChoices'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { type AxisValue, VectorField } from '@/components/VectorField'
@@ -12,8 +12,9 @@ import { EDIT_GESTURE, ownGesture } from '@/core/gesture'
 import type { Point } from '@/engines/core/geometry'
 
 /**
- * The Details panel's field kinds, over the studio's own fields. Each change is one undo step per
- * gesture: a drag or a scrub sends many changes under one `gesture` id the store merges.
+ * The rows the panels share, over the studio's own fields: born in Details, read by every panel
+ * that draws a property row. Each change is one undo step per gesture: a drag or a scrub sends
+ * many changes under one `gesture` id the store merges.
  */
 
 type Change<T> = (value: T) => void
@@ -141,8 +142,8 @@ export function ChoiceRow<V extends string>({
   waiting,
 }: ValueRow<V> & {
   options: readonly V[]
-  /** Where the words live, its separator included: `gui.fits.` holds `cover` and `coverHint`. */
-  prefix: string
+  /** Where the words live: `gui.fits.` holds `cover` and `coverHint`. */
+  prefix: KeyPrefix
   /** The tooltip goes on with the value's own `…Hint` after the row's. */
   explained?: boolean
   /** Values listed but not to be picked, yet or ever: the row's `hint` says why. */
@@ -154,14 +155,10 @@ export function ChoiceRow<V extends string>({
     <SelectField<V>
       label={label}
       value={value}
-      options={
-        waiting
-          ? choices.options.map(option => ({
-              ...option,
-              disabled: waiting.includes(option.value),
-            }))
-          : choices.options
-      }
+      options={choices.options.map(option => ({
+        ...option,
+        disabled: waiting?.includes(option.value),
+      }))}
       {...rowState(
         explained ? [hint, choices.hintOf(value)].filter(Boolean).join(' ') : hint,
         blocked,

@@ -5,6 +5,7 @@ import { PropertyRow } from '@/components/PropertyRow'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
+import type { KeyPrefix } from '@/components/unionChoices'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import type { CanvasState, Layer, LayerStyle, LayerStyleKind } from '@/engines/canvas/canvasState'
@@ -60,7 +61,7 @@ export function LayerStyleDetails({ path, state, layer, kind, style }: Props) {
     const label = t(words.label)
     const hint = t(words.hint)
     const handle = `${scId}.${field}`
-    const choice = (value: string, options: readonly string[], prefix: string) => (
+    const choice = (value: string, options: readonly string[], prefix: KeyPrefix) => (
       <ChoiceRow<string>
         key={field}
         label={label}
