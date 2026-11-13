@@ -104,17 +104,16 @@ function ParameterRow({
 }) {
   const { t } = useTranslation()
   const label = parameter.name
-  const state = rowState(
-    t('particles.actor.parameterHint', { name: parameter.name }),
-    read ? undefined : t('particles.needs.unlinkedHere'),
-  )
   const scId = `particleEffect.parameters.${parameter.name}`
   return (
     <ParameterValueField
       parameter={parameter}
       value={value}
       label={label}
-      {...state}
+      {...rowState(
+        t('particles.actor.parameterHint', { name: parameter.name }),
+        read ? undefined : t('particles.needs.unlinkedHere'),
+      )}
       scId={scId}
       onChange={onChange}
       onReset={value === undefined ? undefined : () => onChange(null)}
