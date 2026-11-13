@@ -17,7 +17,7 @@ import {
   mdiViewAgendaOutline,
   mdiViewSequentialOutline,
 } from '@mdi/js'
-import { UiChildType, type UiElementType } from '@shared/domain/ui'
+import { UiChildType, UiLengthUnit, type UiElementType, type UiSizing } from '@shared/domain/ui'
 import { UI_RESOLUTION_IDS } from '@shared/domain/uiResolution'
 import type { ToolbarItem, ToolMode } from '@/components/Toolbar/tools'
 
@@ -118,3 +118,8 @@ export const GUI_TOOLS: readonly ToolbarItem[] = [
     separatorBefore: true,
   },
 ]
+
+/** A sizing as its row picks it, the mode and the unit in one list: a fixed length by its unit. */
+export type SizingChoice = Exclude<UiSizing['mode'], 'fixed'> | UiLengthUnit
+
+export const SIZINGS: readonly SizingChoice[] = ['auto', 'stretch', ...UiLengthUnit.options]

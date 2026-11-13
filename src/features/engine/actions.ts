@@ -14,6 +14,7 @@ import { loadEngine, type Engine } from '@/engine/loadEngine'
 import { requireViewport, viewportUnavailable } from '@/engine/viewportRegistry'
 import { CLASS_OF } from '@/features/details/engineCategories'
 import { settingFacts } from '@/features/settings/gates/settingFacts'
+import { Scope as SettingScope } from '@/features/settings/scope'
 import { actorsById } from '@/model/hierarchy'
 import { patchActors, updateSettings } from '@/model/edits'
 import { engineFieldsRefused, patchedEngineFields, type EngineTarget } from '@/model/engineFields'
@@ -33,9 +34,9 @@ import { nextQuality, qualityProblems, ResolutionChange } from './quality'
  * the quality, the physics world, the diagnostic views, and any engine field of an actor.
  */
 
-const Scope = z
-  .enum(['project', 'level'])
-  .describe('project = Project Settings (every scene); level = this scene only, over the project')
+const Scope = SettingScope.describe(
+  'project = Project Settings (every scene); level = this scene only, over the project',
+)
 const Values = z.record(z.string(), JsonValue)
 
 const noLevel = () => noProject() ?? (useLevelStore.getState().level ? null : 'No scene is open')

@@ -10,13 +10,11 @@ import { QuietNote } from '@/components/QuietNote'
 import { runAction } from '@/core/actions/registry'
 import type { QualityState } from '@/engine/engineSettings'
 import { presetChange } from '@/features/engine/quality'
-import type { Scope } from '@/features/settings/sections'
+import { Scope } from '@/features/settings/scope'
 import { formatDecimal } from '@/helpers/format'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { choseText } from './qualityReading'
 import type { QualitySection } from './qualitySection'
-
-const SCOPES: readonly Scope[] = ['project', 'level']
 
 /** The benchmark's indices, whole: their decimals are noise between two runs. */
 const INDEX = { digits: 0 }
@@ -79,7 +77,11 @@ export function QualityPresetSection({ section, scope, onScope, levelOpen }: Pro
         label={t('quality.preset')}
         hint={t('quality.presetHint')}
         value={preset}
-        values={custom ? [...schema.quality.presets, CUSTOM] : schema.quality.presets}
+        values={
+          custom && !schema.quality.presets.includes(CUSTOM)
+            ? [...schema.quality.presets, CUSTOM]
+            : schema.quality.presets
+        }
         waiting={[CUSTOM]}
         prefix="quality.preset_"
         scId="quality.presetValue"
@@ -90,7 +92,7 @@ export function QualityPresetSection({ section, scope, onScope, levelOpen }: Pro
         label={t('quality.scope')}
         hint={t('quality.scopeHint')}
         value={scope}
-        values={SCOPES}
+        values={Scope.options}
         prefix="quality.scope_"
         blocked={levelOpen ? undefined : t('quality.needs.scene')}
         scId="quality.scope"

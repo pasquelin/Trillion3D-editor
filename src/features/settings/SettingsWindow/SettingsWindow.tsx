@@ -22,9 +22,9 @@ import {
   DEFAULT_SETTINGS_SECTION,
   findSection,
   SETTINGS_SECTIONS,
-  type Scope,
   type SettingsSectionId,
 } from '../sections'
+import { Scope } from '../scope'
 import { SettingActions } from '../Setting/SettingActions'
 import { SettingList } from '../Setting/SettingList'
 import { isShown } from '../settingDescriptor'
@@ -35,8 +35,6 @@ import { SettingsWindowSearchResults } from './SettingsWindowSearchResults'
 
 /** AI Desktop Studio's `openSettingsWindow`. */
 const SIZE: WindowSize = { width: 760, height: 540, minWidth: 560, minHeight: 420 }
-
-const SCOPES: readonly Scope[] = ['project', 'level']
 
 type Props = {
   section?: SettingsSectionId
@@ -146,7 +144,7 @@ export function SettingsWindow({ section, asked, onClose }: Props) {
               aria-label={t('quality.scope')}
               className="ms-auto flex gap-0.5"
             >
-              {SCOPES.map(id => {
+              {Scope.options.map(id => {
                 const refused = id === 'level' && !hasLevel
                 const grey = greyed(refused)
                 return (

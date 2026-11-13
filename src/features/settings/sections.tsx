@@ -9,8 +9,9 @@ import { McpSettings } from './McpSettings'
 import { NavigationGestures } from './NavigationGestures'
 import { ShortcutsSettings } from './ShortcutsSettings/ShortcutsSettings'
 
-/** Where an engine setting is written: the whole project, or over it, the open level only. */
-export type Scope = 'project' | 'level'
+import type { Scope } from './scope'
+
+export type { Scope }
 
 export type SettingsSectionId =
   | 'general'
