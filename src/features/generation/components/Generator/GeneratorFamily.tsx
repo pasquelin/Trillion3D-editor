@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { MODEL_FAMILIES } from '@shared/domain/model'
 import { act } from '@/core/actions/registry'
-import { SelectField } from '@/components/SelectField'
-import { HINT_LEFT } from '@/helpers/tooltip'
+import { ChoiceRow } from '@/features/details/fields'
 import { useGeneration } from '@/stores/generation'
 
 /**
@@ -17,13 +16,14 @@ export function GeneratorFamily() {
   const offered = MODEL_FAMILIES.includes(family) ? MODEL_FAMILIES : [...MODEL_FAMILIES, family]
 
   return (
-    <SelectField
+    <ChoiceRow
       label={t('generation.family')}
       scId="generation.family"
       value={family}
-      options={offered.map(one => ({ value: one, label: t(`families.${one}`) }))}
+      options={offered}
+      prefix="families."
       onChange={next => act('generator.aim', { family: next })}
-      hint={HINT_LEFT(t('generation.familyHint'))}
+      hint={t('generation.familyHint')}
     />
   )
 }

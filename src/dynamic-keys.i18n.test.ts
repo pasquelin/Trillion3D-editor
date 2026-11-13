@@ -131,7 +131,9 @@ import { TEXT_ALIGNS } from '@/engines/canvas/canvasState'
 import { NOISE_DISTRIBUTIONS, OFFSET_EDGES } from '@/engines/canvas/pictureFilter'
 import { UI_TEMPLATE_IDS } from '@shared/domain/uiTemplates'
 import { isRecord } from '@shared/guards'
-import { HUMANOID_ROLES } from '@shared/domain/humanoid'
+import { BODY_PARTS, HUMANOID_ROLES } from '@shared/domain/humanoid'
+import { ANIMATION_PARAMETER_KINDS } from '@shared/domain/animationGraph'
+import { CLIP_SOURCES, ROOT_MOTIONS } from '@shared/domain/sceneModel'
 import { CHAIN_NAMES } from '@/runtime/animation/retargetChains'
 import { LANGUAGES, type Language } from '@shared/i18n/languages'
 
@@ -171,6 +173,18 @@ const COMPOSED_KEYS: readonly string[] = [
   ...INPUT_MAP_VIEWS.flatMap(view => [`game.scriptView.${view}`, `game.inputMap.viewHint.${view}`]),
   // The animation graph, whose editor speaks the same three views.
   ...ANIMATION_GRAPH_VIEWS.map(view => `game.animationGraph.viewHint.${view}`),
+  // Its form's lists: where a clip comes from, how a state moves, which part of the body the graph
+  // drives, what a parameter holds — the two explained ones with a sentence per value.
+  ...CLIP_SOURCES.map(kind => `game.animationGraph.clipKinds.${kind}`),
+  ...ROOT_MOTIONS.flatMap(motion => [
+    `inspector.rootMotion_${motion}`,
+    `inspector.rootMotion_${motion}Hint`,
+  ]),
+  ...BODY_PARTS.map(part => `inspector.clipPart_${part}`),
+  ...ANIMATION_PARAMETER_KINDS.flatMap(kind => [
+    `game.animationGraph.parameterKinds.${kind}`,
+    `game.animationGraph.parameterKinds.${kind}Hint`,
+  ]),
   // The titles `fileFamily` composes from a family's kind: save, undo and redo for every family,
   // and get for all but the Level Sequence, whose get opens its tab and is written by hand.
   ...[

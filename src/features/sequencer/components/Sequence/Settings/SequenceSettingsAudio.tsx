@@ -4,12 +4,12 @@ import { nameOf } from '@shared/domain/folder'
 import { usToSeconds } from '@shared/domain/time'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
-import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { ToggleField } from '@/components/ToggleField'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
+import { ChoiceRow } from '@/features/details/fields'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import type { SequenceAudio } from '@/model/sequence'
@@ -88,12 +88,13 @@ export function SequenceSettingsAudio({ path, sound }: { path: string; sound: Se
         step={TIME_STEP}
         onChange={easeOut => edit({ easeOut })}
       />
-      <SelectField<MixGroup>
+      <ChoiceRow<MixGroup>
         label={t('sound.playback.group')}
-        hint={HINT_LEFT(t('sound.playbackHints.group'))}
+        hint={t('sound.playbackHints.group')}
         scId="sequencer.soundGroup"
         value={sound.group ?? 'master'}
-        options={MIX_GROUPS.map(group => ({ value: group, label: t(`sound.groups.${group}`) }))}
+        options={MIX_GROUPS}
+        prefix="sound.groups."
         onChange={group => edit({ group })}
       />
     </PropertySection>

@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SelectField } from '@/components/SelectField'
 import { TextField } from '@/components/TextField'
 import { WindowButton } from '@/components/WindowButton'
 import { WindowFailure } from '@/components/WindowFailure'
 import { checkAccountName } from '@shared/domain/account'
-import { CLOUD_PROVIDERS, cloudAuth, SCENARIO_CLOUD } from '@shared/domain/aiCloud'
+import { CLOUD_IDS, cloudAuth, SCENARIO_CLOUD } from '@shared/domain/aiCloud'
+import { ChoiceRow } from '@/features/details/fields'
 import { HINT_LEFT, HINT_TOP } from '@/helpers/tooltip'
 import { useAccounts, type AccountSaveFailure } from '@/stores/accounts'
 import { FAILURE_KEYS } from './failureKeys'
@@ -77,15 +77,13 @@ export function AccountSettingsAddForm() {
     >
       {/* Flat while every cloud held generates: AI Desktop Studio groups them only once assistant
           clouds stand beside the generation ones. */}
-      <SelectField
+      <ChoiceRow
         label={t('accounts.provider')}
-        hint={HINT_LEFT(t('accounts.providerHint'))}
+        hint={t('accounts.providerHint')}
         scId="newAccount.provider"
         value={fields.providerId}
-        options={CLOUD_PROVIDERS.map(provider => ({
-          value: provider.id,
-          label: t(`aiClouds.${provider.id}`),
-        }))}
+        options={CLOUD_IDS}
+        prefix="aiClouds."
         onChange={providerId => edit({ providerId })}
       />
 
