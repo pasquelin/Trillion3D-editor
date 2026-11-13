@@ -49,9 +49,10 @@ export const BUILT_IN_PARAMETERS: Readonly<Record<BuiltInParameter, AnimationPar
   turning: 'number',
 }
 
-export type AnimationParameterKind = 'number' | 'boolean'
+export const AnimationParameterKind = z.enum(['number', 'boolean'])
+export type AnimationParameterKind = z.infer<typeof AnimationParameterKind>
 
-export const ANIMATION_PARAMETER_KINDS: readonly AnimationParameterKind[] = ['number', 'boolean']
+export const ANIMATION_PARAMETER_KINDS = AnimationParameterKind.options
 
 export type AnimationParameter = { id: string; kind: AnimationParameterKind }
 

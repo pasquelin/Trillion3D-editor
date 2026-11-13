@@ -8,8 +8,12 @@ import { createRandom } from '@shared/random'
 
 export type ReliefNoiseKind = 'fbm' | 'ridged' | 'billow'
 
+/** Every kind once, whatever joins the union (a record misses none): no zod here, a worker runs it. */
+const KINDS: Record<ReliefNoiseKind, null> = { fbm: null, ridged: null, billow: null }
+
 /** Every kind, the default first: what the row lists, the action takes and the key guard reads. */
-export const RELIEF_NOISE_KINDS: readonly ReliefNoiseKind[] = ['fbm', 'ridged', 'billow']
+// `as`: `Object.keys` widens to strings; the record's keys are exactly the kinds.
+export const RELIEF_NOISE_KINDS = Object.keys(KINDS) as readonly ReliefNoiseKind[]
 
 /** Out-of-range values are clamped to the documented range; a non-finite one takes the default. */
 export type ReliefNoise = {
@@ -91,7 +95,7 @@ function sanitised(noise: ReliefNoise): ReliefNoise {
   const fallback = DEFAULT_RELIEF_NOISE
   return {
     seed: Number.isFinite(noise.seed) ? Math.trunc(noise.seed) : fallback.seed,
-    kind: RELIEF_NOISE_KINDS.includes(noise.kind) ? noise.kind : 'fbm',
+    kind: RELIEF_NOISE_KINDS.includes(noise.kind) ? noise.kind : fallback.kind,
     scale: clamp(noise.scale, 1e-3, Infinity, fallback.scale),
     octaves: Math.round(clamp(noise.octaves, 1, MAX_OCTAVES, fallback.octaves)),
     persistence: clamp(noise.persistence, 0, 1, fallback.persistence),
