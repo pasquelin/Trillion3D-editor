@@ -1,6 +1,6 @@
+import type { AssetKind } from '@shared/domain/assetKind'
 import {
   DataColumn,
-  type DataAssetKind,
   type DataColumnType,
   DataRow,
   FRESH_DEFAULT,
@@ -193,7 +193,7 @@ export function newColumn(fields: {
   name: string
   type: DataColumnType
   default?: DataValue
-  accepts?: readonly DataAssetKind[]
+  accepts?: readonly AssetKind[]
 }): DataColumn {
   const start = fields.default === undefined ? FRESH_DEFAULT[fields.type] : fields.default
   return readColumn({ ...fields, default: start })
@@ -219,7 +219,7 @@ export type ColumnPatch = {
   name?: string
   type?: DataColumnType
   default?: DataValue
-  accepts?: readonly DataAssetKind[]
+  accepts?: readonly AssetKind[]
 }
 
 /**

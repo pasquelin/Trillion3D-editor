@@ -24,7 +24,7 @@ import { gateKey } from './gates/gate'
 import { useGateReasons } from './gates/gateContext'
 import { SESSION_NOTES } from './gates/tables/sessionNotes'
 import { controlOf, fromShown, shownField, simpleOf, type ControlRules } from './schemaControl'
-import { GateableLine } from './Setting/GateableLine'
+import { GateableLine, helpIdOf } from './Setting/GateableLine'
 import { SettingRowControl } from './Setting/SettingRowControl'
 import type { FieldRun } from './search'
 import type { Scope, SettingsSectionId } from './sections'
@@ -197,9 +197,9 @@ const SchemaLine = memo(function SchemaLine({
     (source === 'settings' ? SESSION_NOTES[name] : undefined) ??
     (levelOwns ? LEVEL_OVERRIDES : undefined)
   // The field's sentence, then the note's: none where neither has a word to say.
-  const sentence = help || note ? `${help ?? ''}${note ? ` ${t(note)}` : ''}` : undefined
+  const sentence = [help, note && t(note)].filter(Boolean).join(' ') || undefined
   // Tied to the sentence only where there is one: a reference to nothing is read out as nothing.
-  const describedBy = sentence === undefined ? '' : `${id}-help`
+  const describedBy = sentence === undefined ? '' : helpIdOf(id)
   const reason = waitsOn === undefined ? null : t(waitsOn)
   // Built when a value is staged, never per render.
   const stageAs = (next: unknown) =>
@@ -232,8 +232,8 @@ const SchemaLine = memo(function SchemaLine({
       title={title}
       control={control}
       staged={staged}
+      stagedLabel={t('settings.modified')}
       help={sentence}
-      helpId={describedBy}
       restorable={set !== undefined}
       restoreOf={title}
       onRestore={() => stageAs(null)}

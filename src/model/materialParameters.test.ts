@@ -53,6 +53,23 @@ describe('the parameters of a material', () => {
     expect(plain.find(one => one.name === 'map')?.type).toBe('texture')
   })
 
+  it('show an unset field as the engine draws it, as the Details do', () => {
+    const valueOf = (shadingModel: 'eye' | 'subsurface', name: string) =>
+      parametersOf(
+        newMaterial({
+          kind: 'standard',
+          color: '#ffffff',
+          roughness: 0.5,
+          metalness: 0,
+          shadingModel,
+        }),
+      ).find(one => one.name === name)?.value
+
+    expect(valueOf('eye', 'irisMask')).toBe(1)
+    expect(valueOf('eye', 'irisDistance')).toBe(0.1)
+    expect(valueOf('subsurface', 'subsurfaceColor')).toBe('#000000')
+  })
+
   it('take an instance’s overrides, the wrong kind and the unknown names left out', () => {
     const drawn = withOverrides(graphed(), {
       Roughness: 0.9,

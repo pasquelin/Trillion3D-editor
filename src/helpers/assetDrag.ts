@@ -1,11 +1,6 @@
 import { z } from 'zod'
-import {
-  ASSET_TYPES,
-  assetOfPath,
-  isAssetType,
-  type Asset,
-  type AssetType,
-} from '@shared/domain/asset'
+import { AssetKind } from '@shared/domain/assetKind'
+import { assetOfPath, isAssetType, type Asset, type AssetType } from '@shared/domain/asset'
 import { FILE_KIND_OF_TYPE, type CloudAsset } from '@shared/domain/cloudAsset'
 import { runAction } from '@/core/actions/registry'
 import {
@@ -93,7 +88,7 @@ export function draggedAssetType(event: DragLike): AssetType | null {
 
   // Lowercased by the browser, as every type is: `levelSequence` comes back `levelsequence`.
   const kind = announced.slice(TYPED_PREFIX.length).toLowerCase()
-  return ASSET_TYPES.find(type => type.toLowerCase() === kind) ?? null
+  return AssetKind.options.find(type => type.toLowerCase() === kind) ?? null
 }
 
 /** What `cloud.pull` answers of an asset, as far as a gesture needs it. */

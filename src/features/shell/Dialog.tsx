@@ -18,7 +18,7 @@ export type DialogProps = {
  */
 export function Dialog({ title, children, actions, onClose }: DialogProps) {
   return (
-    <ModalLayer title={title} onClose={onClose} className="modal-box outline-none">
+    <ModalLayer title={title} onClose={onClose} className="modal-box">
       <h3 className="text-lg font-semibold">{title}</h3>
       <div className="py-4">{children}</div>
       <div className="modal-action">{actions}</div>

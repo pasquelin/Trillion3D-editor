@@ -7,7 +7,8 @@ import { ToggleField } from '@/components/ToggleField'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT } from '@/helpers/tooltip'
-import { DATA_ASSET_KINDS, type DataColumn, type DataValue } from '@/model/dataTable'
+import { AssetKind } from '@shared/domain/assetKind'
+import type { DataColumn, DataValue } from '@/model/dataTable'
 
 /** One value of a column's type, drawn by the property control of that type. */
 export function DataValueField({
@@ -75,7 +76,7 @@ export function DataValueField({
         scId={scId}
         value={typeof value === 'string' ? value : null}
         // None named takes every file a column can hold.
-        accepts={column.accepts.length > 0 ? column.accepts : DATA_ASSET_KINDS}
+        accepts={column.accepts.length > 0 ? column.accepts : AssetKind.options}
         emptyLabel={t('dataTable.asset.none')}
         onChange={onChange}
       />
