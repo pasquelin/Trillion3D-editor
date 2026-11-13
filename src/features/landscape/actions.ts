@@ -35,7 +35,11 @@ import {
   terrainOf,
   withLayers,
 } from '@/model/worldEdits'
-import { DEFAULT_RELIEF_NOISE, type ReliefNoise } from '@/shared/domain/reliefNoise'
+import {
+  DEFAULT_RELIEF_NOISE,
+  RELIEF_NOISE_KINDS,
+  type ReliefNoise,
+} from '@/shared/domain/reliefNoise'
 import { DEFAULT_SCATTER_RULES, scatterLayer } from '@/shared/domain/scatter'
 import { terrainEditLayer } from '@/shared/domain/world'
 import { currentTerrainView } from '@/engine/terrainViewRegistry'
@@ -109,7 +113,7 @@ const Brush = {
 const Noise = z.object({
   seed: z.number().int().default(DEFAULT_RELIEF_NOISE.seed),
   kind: z
-    .enum(['fbm', 'ridged', 'billow'])
+    .enum(RELIEF_NOISE_KINDS)
     .default(DEFAULT_RELIEF_NOISE.kind)
     .describe('fbm = rolling hills, ridged = sharp crests, billow = rounded hills'),
   scale: z
