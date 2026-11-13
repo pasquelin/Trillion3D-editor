@@ -39,8 +39,6 @@ export const UiElementType = z.enum([
 ])
 export type UiElementType = z.infer<typeof UiElementType>
 
-export const UI_ELEMENT_TYPES: readonly UiElementType[] = UiElementType.options
-
 /** Everything but the screen: a document holds exactly one, and it is the document. */
 export const UiChildType = UiElementType.exclude(['screen'])
 
@@ -118,17 +116,11 @@ export const UiAnchor = z.enum([
 ])
 export type UiAnchor = z.infer<typeof UiAnchor>
 
-export const UI_ANCHORS: readonly UiAnchor[] = UiAnchor.options
-
 export const UiAlign = z.enum(['start', 'center', 'end', 'stretch'])
 export type UiAlign = z.infer<typeof UiAlign>
 
-export const UI_ALIGNS: readonly UiAlign[] = UiAlign.options
-
 export const UiJustify = z.enum(['start', 'center', 'end', 'between', 'around'])
 export type UiJustify = z.infer<typeof UiJustify>
-
-export const UI_JUSTIFIES: readonly UiJustify[] = UiJustify.options
 
 /**
  * Where an element sits inside its parent. Distinct from what the PARENT does with its
@@ -158,8 +150,6 @@ export type UiFill =
 export const UiFit = z.enum(['contain', 'cover', 'fill', 'none'])
 export type UiFit = z.infer<typeof UiFit>
 
-export const UI_FITS: readonly UiFit[] = UiFit.options
-
 type UiBorder = { width: number; color: string; radius: number }
 
 export type UiStyle = {
@@ -171,8 +161,6 @@ export type UiStyle = {
 
 export const UiTextAlign = z.enum(['left', 'center', 'right'])
 export type UiTextAlign = z.infer<typeof UiTextAlign>
-
-export const UI_TEXT_ALIGNS: readonly UiTextAlign[] = UiTextAlign.options
 
 /** `font` is the studio's own reference, so an interface reads the faces a scene already does. */
 export type UiText = {
@@ -204,8 +192,6 @@ export type UiGrid = { columns: number; gap: number; align: UiAlign }
 export const UiScrollAxis = z.enum(['vertical', 'horizontal', 'both'])
 export type UiScrollAxis = z.infer<typeof UiScrollAxis>
 
-export const UI_SCROLL_AXES: readonly UiScrollAxis[] = UiScrollAxis.options
-
 export type UiScroll = { axis: UiScrollAxis }
 
 export type UiProgress = { value: number; min: number; max: number; fill: string; track: string }
@@ -218,8 +204,6 @@ export type UiCheckbox = { checked: boolean }
 
 export const UiCursor = z.enum(['default', 'pointer', 'text', 'notAllowed'])
 export type UiCursor = z.infer<typeof UiCursor>
-
-export const UI_CURSORS: readonly UiCursor[] = UiCursor.options
 
 /**
  * What a gesture on this element MEANS. `action` is the name `UiAction` carries, so a script
@@ -399,7 +383,7 @@ export const SCREEN_PLACEMENT: UiPlacement = {
   size: { width: { mode: 'stretch' }, height: { mode: 'stretch' } },
 }
 
-export const isUiElementType = isMemberOf(UI_ELEMENT_TYPES)
+export const isUiElementType = isMemberOf(UiElementType.options)
 
 export function holdsChildren(type: UiElementType): boolean {
   return HOLDS_CHILDREN[type]
