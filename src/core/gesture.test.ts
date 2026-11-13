@@ -1,6 +1,7 @@
+// @vitest-environment jsdom
 import '@/testing/engine-fixtures'
 import { GestureCancelled } from './historySteps'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { ENGINE_ACTIONS } from '@/features/engine/actions'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
@@ -185,6 +186,10 @@ describe('an edit that is not the hand’s, landing inside a gesture', () => {
 })
 
 describe('a ⌘Z in the middle of a drag', () => {
+  // A drag's hand: the pointer held down from its start to its end.
+  beforeEach(() => window.dispatchEvent(new Event('pointerdown')))
+  afterEach(() => window.dispatchEvent(new Event('pointerup')))
+
   it('leaves the step under the one it took back unmerged by an edit made outside any gesture', () => {
     openLevel('Scenes/Main.scene.json', emptyLevel('Start'))
     beginEditGesture()

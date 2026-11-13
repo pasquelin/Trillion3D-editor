@@ -12,7 +12,6 @@
 
 import { listeners } from '@/helpers/listeners'
 import { settledWithin } from '@/helpers/settledWithin'
-import { typesIn } from '@/helpers/typing'
 
 export type EditGesture = number
 
@@ -83,8 +82,9 @@ export function heldGestureEnded(): Promise<unknown> {
   return settledWithin(
     WAIT_FOR_GESTURE_MS,
     ended.on,
-    // `held`, not `heldEditGesture()`: a check must not end a gesture while `ended` is told.
-    () => (held === gesture ? undefined : true),
+    // `held`, not `heldEditGesture()`: a check must not end a gesture while `ended` is told. One
+    // a ⌘Z cancelled lands nothing more between an agent's steps.
+    () => (held === gesture && gesture !== cancelled ? undefined : true),
     () => {
       waitedOut = gesture
       return true
@@ -95,28 +95,36 @@ export function heldGestureEnded(): Promise<unknown> {
 /** The gesture a ⌘Z cut short: its hand goes on holding it, but nothing it writes lands. */
 let cancelled: EditGesture | null = null
 
-/** Whether a pointer's button is down: a drag's hand, which a box typed in is not. */
+/** The field held goes on in a gesture of its own, which has written nothing yet. */
+function afresh(): void {
+  held = newEditGesture()
+  heldWrote = false
+}
+
+/** Whether a pointer's button is down: a drag's hand, whose rest a ⌘Z drops. */
 let pressing = false
 const pressedBy = (down: boolean) => () => {
   pressing = down
+  // Let go of, a field still held after its drag was cancelled — a colour picked on — goes on in
+  // a gesture of its own. Once the release is told: a drag that commits on it lands nowhere.
+  if (!down) setTimeout(() => held !== null && held === cancelled && afresh())
 }
 globalThis.addEventListener?.('pointerdown', pressedBy(true), true)
 globalThis.addEventListener?.('pointerup', pressedBy(false), true)
 globalThis.addEventListener?.('pointercancel', pressedBy(false), true)
 
 /**
- * A move along a history (⌘Z, ⇧⌘Z, a jump) that took back the step a held drag wrote
- * (`createKeyedHistory`): the drag is closed as the one step it is, so the move takes it back
- * whole, and the pointer's later values land nowhere — the drag ends without a second step.
+ * A move along a history (⌘Z, ⇧⌘Z, a jump) that took back the step a held field wrote
+ * (`createKeyedHistory`): the field's gesture is closed as the one step it is, so the move takes
+ * it back whole. Mid-press the pointer's later values land nowhere — the drag ends without a
+ * second step —; a field held past its press — a box typed in, a colour picked on — goes on at
+ * once in a gesture of its own.
  */
 export function cancelHeldGesture(): void {
   cancelled = heldEditGesture()
-  // A box holds its gesture while it has the focus, not while a hand holds it: what it types
-  // after is a step of its own, in a gesture of its own, where the rest of a drag lands nowhere.
-  if (cancelled === null || pressing || holder === null || !typesIn(holder)) return
-  held = newEditGesture()
-  heldWrote = false
-  // Its gesture is over: an agent's edit waiting for it goes on (`heldGestureEnded`).
+  if (cancelled === null) return
+  if (!pressing) afresh()
+  // Nothing of it lands between an agent's steps now: one waiting for it goes on.
   ended.emit()
 }
 

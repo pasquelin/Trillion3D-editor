@@ -10,8 +10,9 @@ import {
   inEditGesture,
 } from './gesture'
 
-const focusedField = () => {
+const focusedField = (type = 'text') => {
   const field = document.createElement('input')
+  field.type = type
   document.body.append(field)
   field.focus()
   return field
@@ -96,5 +97,51 @@ describe('a move along the history while a box is typed in', () => {
 
     expect(() => typed(2)).toThrow(GestureCancelled)
     expect(documents.held('a.json').value).toEqual({ n: 0 })
+  })
+})
+
+describe('a move along the history while a field is held past its press', () => {
+  const press = () => window.dispatchEvent(new Event('pointerdown'))
+  const release = async () => {
+    window.dispatchEvent(new Event('pointerup'))
+    await new Promise(done => setTimeout(done))
+  }
+
+  it('leaves a colour picked after it to land, as a step of its own', async () => {
+    const { documents, typed } = edited()
+    focusedField('color')
+    press()
+    beginEditGesture()
+    await release()
+    typed(1)
+    documents.undo('a.json')
+    typed(2)
+
+    expect(documents.held('a.json').value).toEqual({ n: 2 })
+  })
+
+  it('lets the field go on in a gesture of its own once a drag it cut is let go of', async () => {
+    const { documents, typed } = edited()
+    focusedField('color')
+    press()
+    beginEditGesture()
+    typed(1)
+    documents.undo('a.json')
+    await release()
+    typed(2)
+
+    expect(documents.held('a.json').value).toEqual({ n: 2 })
+  })
+
+  it('lets an agent waiting for a drag it cut go on at once', async () => {
+    const { documents, typed } = edited()
+    press()
+    beginEditGesture()
+    typed(1)
+    let over = false
+    void heldGestureEnded().then(() => (over = true))
+    documents.undo('a.json')
+
+    await vi.waitFor(() => expect(over).toBe(true), { timeout: 500 })
   })
 })
