@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
+import { folderField } from '@/features/document/fileDocumentFamily'
 import { openDocument } from '@/features/shell/documents'
 import { at, createActor, IDENTITY } from '@/model/factory'
 import { actorsById, subtreeIds } from '@/model/hierarchy'
@@ -124,7 +125,7 @@ const CREATE: ActionDef = defineAction({
       .string()
       .optional()
       .describe('Id of an actor of the open scene: it and every actor under it become the pawn'),
-    folder: z.string().optional().describe('Project folder; the pawns folder when left out'),
+    folder: folderField('pawns'),
   }),
   risk: 'files',
   unavailable: noProject,

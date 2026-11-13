@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { folderField } from '@/features/document/fileDocumentFamily'
 import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { defined } from '@shared/guards'
 import { TO_DEGREES } from '@shared/vec3'
@@ -293,7 +294,7 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
         .describe(`File name without extension, e.g. "Pine". ${UNNAMED}`),
       template: FoliageTemplate.default('default'),
       mesh: Mesh.optional(),
-      folder: z.string().optional().describe('Project folder; default the models role’s'),
+      folder: folderField('models'),
       addToPalette: z.boolean().default(true),
     }),
     risk: 'files',
