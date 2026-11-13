@@ -23,7 +23,7 @@ import {
   type UiStack,
   type UiText,
 } from '@shared/domain/ui'
-import { UI_RESOLUTION_IDS, uiResolutionOf } from '@shared/domain/uiResolution'
+import { UiResolutionPreset, uiResolutionOf } from '@shared/domain/uiResolution'
 import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
@@ -31,7 +31,7 @@ import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { ToolButton } from '@/components/ToolButton'
 import { VectorField } from '@/components/VectorField'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { act } from '@/core/actions/registry'
 import { ChoiceRow, ColorRow, NumberRow, TextRow, ToggleRow } from '@/features/details/fields'
 import { needSentence } from '@/features/details/fieldNeeds'
@@ -379,8 +379,7 @@ function StyleSection({
       <SliderField
         {...EDIT_GESTURE}
         label={t('gui.fields.opacity')}
-        hint={tipOf(t('gui.hints.opacity'), waits('opacity'))}
-        disabled={waits('opacity') !== undefined}
+        {...rowState(t('gui.hints.opacity'), waits('opacity'))}
         value={style.opacity}
         onReset={resetTo(style.opacity, DEFAULT_STYLE.opacity, opacity => set({ opacity }))}
         min={0}
@@ -1000,8 +999,6 @@ function BindingsSection({ documentId, element }: { documentId: string; element:
   )
 }
 
-const PRESETS = UI_RESOLUTION_IDS.filter(id => id !== 'free')
-
 /** The interface itself, while nothing (or its screen) is selected. */
 function DocumentSections({ documentId }: { documentId: string }) {
   const { t } = useTranslation()
@@ -1022,7 +1019,7 @@ function DocumentSections({ documentId }: { documentId: string }) {
             `${t('gui.hints.resolution')} ${t(`guiTools.resolutionHints.${resolution}`)}`,
           )}
           value={resolution}
-          options={[...PRESETS, 'free'].map(id => ({
+          options={[...UiResolutionPreset.options, 'free'].map(id => ({
             value: id,
             label: t(`guiTools.resolutions.${id}`),
             disabled: id === 'free',

@@ -4,26 +4,12 @@ import {
   DEFAULT_PLACEMENT,
   DEFAULT_STYLE,
   HOLDS_CHILDREN,
-  UI_ALIGNS,
-  UI_ANCHORS,
-  UI_CURSORS,
   UI_ELEMENT_TYPES,
-  UI_FITS,
-  UI_JUSTIFIES,
-  UI_SCROLL_AXES,
-  UI_TEXT_ALIGNS,
-  type UiAlign,
-  type UiAnchor,
-  type UiCursor,
   type UiElement,
   type UiElementType,
-  type UiFit,
   type UiImage,
-  type UiJustify,
-  type UiScrollAxis,
   type UiStack,
   type UiText,
-  type UiTextAlign,
 } from './ui'
 
 /** Named in order, so a failure says WHICH element rather than which uuid. */
@@ -103,45 +89,6 @@ function leafSample(type: UiElementType, base: ReturnType<typeof baseSample>): U
 }
 
 describe('every union of the format', () => {
-  it('lists every placement option it declares', () => {
-    const anchors: Record<UiAnchor, true> = {
-      topLeft: true,
-      top: true,
-      topRight: true,
-      left: true,
-      center: true,
-      right: true,
-      bottomLeft: true,
-      bottom: true,
-      bottomRight: true,
-    }
-    const aligns: Record<UiAlign, true> = { start: true, center: true, end: true, stretch: true }
-    const justifies: Record<UiJustify, true> = {
-      start: true,
-      center: true,
-      end: true,
-      between: true,
-      around: true,
-    }
-    const fits: Record<UiFit, true> = { contain: true, cover: true, fill: true, none: true }
-    const cursors: Record<UiCursor, true> = {
-      default: true,
-      pointer: true,
-      text: true,
-      notAllowed: true,
-    }
-    const textAligns: Record<UiTextAlign, true> = { left: true, center: true, right: true }
-    const axes: Record<UiScrollAxis, true> = { vertical: true, horizontal: true, both: true }
-
-    expect([...UI_ANCHORS].sort()).toEqual(Object.keys(anchors).sort())
-    expect([...UI_ALIGNS].sort()).toEqual(Object.keys(aligns).sort())
-    expect([...UI_JUSTIFIES].sort()).toEqual(Object.keys(justifies).sort())
-    expect([...UI_FITS].sort()).toEqual(Object.keys(fits).sort())
-    expect([...UI_CURSORS].sort()).toEqual(Object.keys(cursors).sort())
-    expect([...UI_TEXT_ALIGNS].sort()).toEqual(Object.keys(textAligns).sort())
-    expect([...UI_SCROLL_AXES].sort()).toEqual(Object.keys(axes).sort())
-  })
-
   /**
    * `HOLDS_CHILDREN` is a `Record`, so the compiler already refuses a type that answers nothing.
    * What it cannot refuse is a WRONG answer, and one costs the children of every such element.

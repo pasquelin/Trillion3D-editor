@@ -17,7 +17,7 @@ import {
   mdiViewAgendaOutline,
   mdiViewSequentialOutline,
 } from '@mdi/js'
-import { UI_ELEMENT_TYPES, type UiElementType } from '@shared/domain/ui'
+import { UiChildType, type UiElementType } from '@shared/domain/ui'
 import { UI_RESOLUTION_IDS } from '@shared/domain/uiResolution'
 import type { ToolbarItem, ToolMode } from '@/components/Toolbar/tools'
 
@@ -56,15 +56,12 @@ const TYPE_ICONS: Record<UiElementType, string> = {
 
 export const uiTypeIcon = (type: UiElementType): string => TYPE_ICONS[type]
 
-/** Everything but the screen: a document holds exactly one, and it is the document. */
-const ADD_MODES: readonly ToolMode[] = UI_ELEMENT_TYPES.filter(type => type !== 'screen').map(
-  type => ({
-    id: type,
-    labelKey: `guiTools.types.${type}`,
-    descriptionKey: `guiTools.typeHints.${type}`,
-    icon: TYPE_ICONS[type],
-  }),
-)
+const ADD_MODES: readonly ToolMode[] = UiChildType.options.map(type => ({
+  id: type,
+  labelKey: `guiTools.types.${type}`,
+  descriptionKey: `guiTools.typeHints.${type}`,
+  icon: TYPE_ICONS[type],
+}))
 
 const RESOLUTION_MODES: readonly ToolMode[] = UI_RESOLUTION_IDS.map(id => ({
   id,
