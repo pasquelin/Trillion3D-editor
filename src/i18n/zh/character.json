@@ -75,7 +75,7 @@
       "noModel": "无",
       "noOtherModel": "此项目中没有其他已编译的模型。",
       "positionHint": "视图中显示的动作时刻；拖动滑块会暂停预览，以便查看某个姿势。",
-      "rootHint": "In place: the hips keep their ground position and only their height moves; for a character the game walks. The animation’s own (root motion): they move as in the motion, in the preview and in the saved file; a level’s actor always plays a file in place.",
+      "rootHint": "原地：髋部保持在地面上的位置，只有高度变化；适用于由游戏带动行走的角色。动画自带的（根运动）：角色按动作中的位移移动，在预览和保存的文件中都是如此；场景中的 Actor 始终原地播放文件。",
       "autoScaleHint": "根据躯干之比（髋部到头部）调整髋部位移，使其适应角色体型。取消勾选则手动设置该比例。",
       "scaleHint": "将源动作中的髋部位移乘以该倍数，不影响四肢：2 表示加倍。若脚部滑动，或髋部起伏过大，请进行调整。",
       "nameHint": "写入项目 Animations 文件夹的文件名；如果该名称已被占用，文件将使用下一个名称（Marche-2）。",

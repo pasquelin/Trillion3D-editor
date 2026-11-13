@@ -1,28 +1,6 @@
 {
- "pending": {
-  "all": [
-   "character.document.rootHint"
-  ]
- },
- "stale": {
-  "character.document.rootHint": {
-   "22a7fb": {
-    "de": "Auf der Stelle: Das Becken behält seine Position am Boden, nur seine Höhe bewegt sich; für einen Charakter, den das Spiel gehen lässt. Mit Fortbewegung (Root Motion): Er bewegt sich wie in der Bewegung, in der Vorschau und in der gespeicherten Datei; ein Akteur der Szene spielt immer eine Datei auf der Stelle.",
-    "es": "En el sitio: la cadera conserva su posición en el suelo y solo se mueve su altura; para un personaje que el juego hace caminar. Con desplazamiento (root motion): avanza como en el movimiento, en la vista previa y en el archivo guardado; un actor de la escena reproduce siempre un archivo en el sitio.",
-    "hi": "एक ही जगह: कूल्हा ज़मीन पर अपनी जगह बनाए रखता है, सिर्फ़ उसकी ऊंचाई बदलती है; उस कैरेक्टर के लिए जिसे गेम चलाता है। जगह बदलने के साथ (root motion): वह मोशन में जैसा है वैसे आगे बढ़ता है, प्रीव्यू में और सहेजी गई फ़ाइल में; सीन का ऐक्टर हमेशा फ़ाइल को एक ही जगह पर चलाता है।",
-    "id": "Di tempat: pinggul tetap di posisi tanahnya, hanya tinggi yang bergerak; untuk karakter yang dibuat berjalan oleh game. Dengan perjalanan (gerak akar): pinggul bergerak seperti dalam gerak, di pratinjau dan file yang disimpan; sebuah aktor di adegan selalu memainkan file di tempat.",
-    "it": "Sul posto: il bacino mantiene la sua posizione a terra, si muove solo in altezza; per un personaggio che il gioco fa camminare. Con spostamento (root motion): avanza come nel movimento, nell’anteprima e nel file salvato; un attore della scena riproduce sempre un file sul posto.",
-    "ja": "その場：腰は地面の位置に留まり、高さだけが動きます。ゲームが歩かせるキャラクター向けです。移動あり（ルートモーション）：モーションどおりに進み、プレビューと保存されたファイルにも反映されます。シーンのアクターは、常にファイルをその場で再生します。",
-    "ko": "제자리: 골반은 바닥 위치를 유지하고 높이만 움직입니다. 게임이 걷게 하는 캐릭터에 씁니다. 이동 포함 (루트 모션): 모션에 있는 대로 이동하며, 미리보기와 저장된 파일에도 반영됩니다. 씬의 액터는 항상 파일을 제자리에서 재생합니다.",
-    "pt": "No lugar: o quadril mantém sua posição no chão, só sua altura se move; para um personagem que o jogo faz andar. Com deslocamento (root motion): ele avança como no movimento, na prévia e no arquivo salvo; um ator da cena sempre reproduz um arquivo no lugar.",
-    "ru": "На месте: таз сохраняет положение на земле, и двигается только его высота; для персонажа, которого ведёт игра. С перемещением (root motion): он движется, как в движении, в предпросмотре и в сохранённом файле; актор сцены всегда проигрывает файл на месте.",
-    "tr": "Yerinde: kalça zemindeki konumunu korur, yalnızca yüksekliği hareket eder; oyunun yürüttüğü bir karakter için. Yer değiştirerek (kök hareketi): hareketteki gibi ilerler, önizlemede ve kaydedilen dosyada; sahne aktörü ise her zaman bir dosyayı yerinde oynatır.",
-    "vi": "Tại chỗ: hông giữ nguyên vị trí trên mặt đất, chỉ chiều cao của nó thay đổi; dùng cho một nhân vật mà game cho đi bộ. Có di chuyển (root motion): nhân vật di chuyển như trong chuyển động, trong xem trước và trong tệp đã lưu; một actor của cảnh luôn phát một tệp tại chỗ.",
-    "zh": "原地：髋部保持在地面上的位置，只有高度变化；适用于由游戏带动行走的角色。带根运动：角色按动作中的位移移动，在预览和保存的文件中都是如此；场景中的 Actor 始终原地播放文件。",
-    "ar": "في المكان: يبقى الحوض في موضعه على الأرض، ولا يتحرك إلا ارتفاعه، وذلك لشخصية يحرّكها اللعب. مع التحرّك (root motion): تتحرك الشخصية كما في الحركة، في المعاينة وفي الملف المحفوظ؛ أما ممثل المشهد فيؤدي دائمًا ملفًا في المكان."
-   }
-  }
- },
+ "pending": {},
+ "stale": {},
  "sources": {
   "actions": {
    "level": {

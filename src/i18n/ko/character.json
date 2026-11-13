@@ -75,7 +75,7 @@
       "noModel": "없음",
       "noOtherModel": "이 프로젝트에 다른 컴파일된 모델이 없습니다.",
       "positionHint": "표시되는 모션의 시점(초). 슬라이더를 움직이면 미리보기가 일시 정지됩니다.",
-      "rootHint": "In place: the hips keep their ground position and only their height moves; for a character the game walks. The animation’s own (root motion): they move as in the motion, in the preview and in the saved file; a level’s actor always plays a file in place.",
+      "rootHint": "제자리: 골반은 바닥 위치를 유지하고 높이만 움직입니다. 게임이 걷게 하는 캐릭터에 씁니다. 애니메이션 자체의 이동 (루트 모션): 모션에 있는 대로 이동하며, 미리보기와 저장된 파일에도 반영됩니다. 씬의 액터는 항상 파일을 제자리에서 재생합니다.",
       "autoScaleHint": "골반에서 머리까지의 상체 비율을 기준으로, 골반의 이동을 캐릭터 크기에 맞춥니다. 체크를 해제하면 이 비율을 직접 설정합니다.",
       "scaleHint": "원본에서 가져온 골반 이동에 곱해지며, 팔다리는 건드리지 않습니다: 2는 두 배가 됩니다. 발이 미끄러지거나 골반이 지나치게 오르내릴 때 조정하세요.",
       "nameHint": "프로젝트의 Animations 폴더에 저장되는 모션 파일의 이름입니다. 이미 있는 이름이면 파일이 다음 번호를 받습니다 (Marche-2).",

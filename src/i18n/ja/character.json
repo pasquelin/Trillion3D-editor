@@ -75,7 +75,7 @@
       "noModel": "なし",
       "noOtherModel": "このプロジェクトには他にコンパイル済みのモデルがありません。",
       "positionHint": "表示しているモーションの時点を秒で示します。スライダーを動かすと、ポーズを見られるようプレビューは一時停止します。",
-      "rootHint": "In place: the hips keep their ground position and only their height moves; for a character the game walks. The animation’s own (root motion): they move as in the motion, in the preview and in the saved file; a level’s actor always plays a file in place.",
+      "rootHint": "その場：腰は地面の位置に留まり、高さだけが動きます。ゲームが歩かせるキャラクター向けです。アニメーションのもの（ルートモーション）：モーションどおりに進み、プレビューと保存されたファイルにも反映されます。シーンのアクターは、常にファイルをその場で再生します。",
       "autoScaleHint": "キャラクターの体格に合わせて腰の移動量を調整します。腰から頭までの胴体の比率から求めます。オフにすると、この比率を手動で設定します。",
       "scaleHint": "ソースから来る腰の移動量に掛けます。手足には影響しません。2 なら 2 倍になります。足が滑る場合や、腰の上下が大きすぎる場合に調整してください。",
       "nameHint": "プロジェクトの Animations フォルダーに書き込まれるファイル名です。既に使われている場合は、次の番号が付きます（歩行-2）。",

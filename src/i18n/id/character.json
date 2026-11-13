@@ -75,7 +75,7 @@
       "noModel": "Tidak ada",
       "noOtherModel": "Tidak ada model terkompilasi lain di proyek ini.",
       "positionHint": "Momen gerak yang ditampilkan di tampilan; menggeser penggeser akan menjeda pratinjau agar Anda bisa melihat sebuah pose.",
-      "rootHint": "In place: the hips keep their ground position and only their height moves; for a character the game walks. The animation’s own (root motion): they move as in the motion, in the preview and in the saved file; a level’s actor always plays a file in place.",
+      "rootHint": "Di tempat: pinggul tetap di posisi tanahnya, hanya tinggi yang bergerak; untuk karakter yang dibuat berjalan oleh game. Milik animasi (root motion): pinggul bergerak seperti dalam gerak, di pratinjau dan file yang disimpan; sebuah aktor di adegan selalu memainkan file di tempat.",
       "autoScaleHint": "Menyesuaikan pergerakan pinggul dengan ukuran karakter, dari rasio batang tubuh, pinggul ke kepala. Jika tidak dicentang, rasio itu diatur secara manual.",
       "scaleHint": "Mengalikan pergerakan pinggul yang diambil dari sumber, tanpa mengubah anggota tubuh: 2 menggandakannya. Atur jika kaki tergelincir, atau jika pinggul naik dan turun terlalu banyak.",
       "nameHint": "Nama file yang ditulis di folder Animations proyek; jika nama itu sudah dipakai, file mengambil angka berikutnya (Marche-2).",

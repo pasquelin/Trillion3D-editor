@@ -75,7 +75,7 @@
       "noModel": "Yok",
       "noOtherModel": "Bu projede başka derlenmiş model yok.",
       "positionHint": "Görünümde gösterilen hareketin anı; kaydırıcıyı oynatmak, bir pozu incelemek için önizlemeyi duraklatır.",
-      "rootHint": "In place: the hips keep their ground position and only their height moves; for a character the game walks. The animation’s own (root motion): they move as in the motion, in the preview and in the saved file; a level’s actor always plays a file in place.",
+      "rootHint": "Yerinde: kalça zemindeki konumunu korur, yalnızca yüksekliği hareket eder; oyunun yürüttüğü bir karakter için. Animasyonun kendi hareketi (root motion): hareketteki gibi ilerler, önizlemede ve kaydedilen dosyada; sahne aktörü ise her zaman bir dosyayı yerinde oynatır.",
       "autoScaleHint": "Kalçanın hareketini, karakterin boyutuna uydurur: kalçadan başa kadar gövdelerin oranına göre. İşaretli değilse bu oran elle ayarlanır.",
       "scaleHint": "Kaynaktan alınan kalça hareketini çarpar, uzuvlara dokunmadan: 2 onu iki katına çıkarır. Ayaklar kayarsa ya da kalça çok fazla yükselip alçalırsa ayarlayın.",
       "nameHint": "Projenin Animations klasörüne yazılan dosyanın adı; bu ad alınmışsa dosya bir sonraki adı alır (Yürüyüş-2).",
