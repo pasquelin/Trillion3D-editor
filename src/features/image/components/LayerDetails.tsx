@@ -17,7 +17,7 @@ import {
   LOCK_KEYS,
   type Layer,
 } from '@/engines/canvas/canvasState'
-import { NumberRow, ToggleRow, Vec2Field } from '@/features/details/fields'
+import { NumberRow, ToggleRow, Vec2Field } from '@/components/rows'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { AdjustmentSettings } from './AdjustmentSettings'

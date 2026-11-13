@@ -11,7 +11,7 @@ import {
   SHAPE_INK,
   takesSides,
 } from '@/engines/canvas/shapeGeometry'
-import { ColorRow, NumberRow, ToggleRow } from '@/features/details/fields'
+import { ColorRow, NumberRow, ToggleRow } from '@/components/rows'
 import { MAX_PICTURE_SIDE } from '../imageFiles'
 import { IntensityRow } from './IntensityRow'
 

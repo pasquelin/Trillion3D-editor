@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { INTENSITY_RANGE, type Intensity } from '@/engines/canvas/canvasState'
-import { NumberRow } from '@/features/details/fields'
+import { NumberRow } from '@/components/rows'
 import { useCanvases } from '@/stores/canvases'
 import { holdsLight } from '../layerRules'
 
