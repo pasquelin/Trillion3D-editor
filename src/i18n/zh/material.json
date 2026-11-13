@@ -247,7 +247,9 @@
       "functionCall": "函数调用",
       "functionInput": "函数输入",
       "functionOutput": "函数输出",
-      "reroute": "重新路由"
+      "reroute": "重新路由",
+      "perInstanceFadeAmount": "每实例淡出",
+      "perInstanceRandom": "每实例随机"
     },
     "nodeHints": {
       "constant": "一个固定值，有一到四个分量：数字、颜色或向量",
@@ -316,7 +318,9 @@
       "functionCall": "计算材质函数：其输入和输出引脚即函数自身的引脚，按名称对应",
       "functionInput": "由函数调用馈入的引脚；调用未连接它时，使用该引脚的值",
       "functionOutput": "函数以其名称提供给调用方的值",
-      "reroute": "连线上的一个弯折点：原样传递输入端读取的内容，材质构建后不产生任何开销"
+      "reroute": "连线上的一个弯折点：原样传递输入端读取的内容，材质构建后不产生任何开销",
+      "perInstanceFadeAmount": "淡出为实例化模型的一个副本所留下的剩余比例：在其起始距离以内为 1，在其结束距离处降到 0；对任何其他物体为 1。",
+      "perInstanceRandom": "实例化模型每个副本特有的 0 到 1 的随机数，每一帧、每一个通道中都相同；对任何其他物体为 0。用于使副本之间的色调或比例有所变化。"
     },
     "outputs": {
       "baseColor": "基础颜色",

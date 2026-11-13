@@ -1,8 +1,24 @@
-import { describe, expect, it } from 'vitest'
-import { createCellEdit } from '@/model/foliageInstances'
+import { describe, expect, it, vi } from 'vitest'
+import { emptyLevel } from '@/model/factory'
+import { createCellEdit, instanceCount } from '@/model/foliageInstances'
+import { withLayers } from '@/model/worldEdits'
+import { reliefLayer } from '@shared/domain/world'
 import type { FoliageGround } from './foliageGround'
 import { grassType, grassVariety } from '@/features/foliage/foliageDefaults'
-import { grownCell } from './grassField'
+import type { DrawnSet } from './foliageSurface'
+import { createGrassField, grownCell } from './grassField'
+import { createTerrainFiles } from './terrainFiles'
+
+/** Flat ground painted all over, for the field: its terrain files are never read. */
+const painted: FoliageGround = {
+  trace: () => ({ y: 0, normal: { x: 0, y: 1, z: 0 }, surface: 'landscape' }),
+  layerWeight: () => 1,
+}
+
+vi.mock('./foliageGround', () => ({
+  loadFoliageGround: async () => {},
+  foliageGroundOf: () => painted,
+}))
 
 /** Flat ground whose red layer is painted on x < 16 only. */
 const ground: FoliageGround = {
@@ -45,5 +61,82 @@ describe('the grass of a paint layer', () => {
     const variety = meadow.varieties[0]
     if (!variety) throw new Error('no variety')
     expect(grownCell(elsewhere, variety, 0, 0, 0, ground)).toBeNull()
+  })
+})
+
+describe('the grass grown denser than its density', () => {
+  /** The middle of the terrain. */
+  const EYE = { x: 32, z: 32 }
+
+  const bladesOf = (sets: readonly DrawnSet[] | null) =>
+    (sets ?? []).reduce((sum, set) => sum + instanceCount(set.instances), 0)
+
+  /** A field of one grass type on a 64 m terrain, the nine cells its edges reach, at `scale()`. */
+  async function fieldOf(enableDensityScaling: boolean, scale: () => number) {
+    const blades = grassType({
+      id: 'blades',
+      enableDensityScaling,
+      varieties: [grassVariety({ mesh: 'Models/Blade/native/full/manifest.json', density: 100 })],
+    })
+    const terrain = reliefLayer(
+      { assetId: 'h.exr' },
+      { id: 't', origin: { x: 0, z: 0 }, size: { x: 64, z: 64 } },
+    )
+    const level = withLayers(
+      { ...emptyLevel('Meadow'), foliage: { types: [], volumes: [], grass: [blades] } },
+      [terrain],
+    )
+    const field = createGrassField(
+      createTerrainFiles(async () => new Uint8Array()),
+      () => {},
+      scale,
+    )
+    field.sync(level)
+    // The ground is read once its files are: a turn of the loop.
+    await new Promise(resolve => setTimeout(resolve, 0))
+    return field
+  }
+
+  /** What is drawn once every cell the eye wants has grown, and how many updates it took. */
+  function grownAll(field: Awaited<ReturnType<typeof fieldOf>>) {
+    let sets: readonly DrawnSet[] = []
+    let updates = 0
+    do {
+      sets = field.update(EYE) ?? sets
+      updates += 1
+    } while (field.growing())
+    return { blades: bladesOf(sets), updates, sets }
+  }
+
+  it('grows a scalable type that many times denser over 1, a few cells a frame', async () => {
+    let scale = 1
+    const field = await fieldOf(true, () => scale)
+    const base = grownAll(field)
+    // 1 024 blades a 32 m cell at 100 per 10 m × 10 m, four cells a frame.
+    expect([base.blades, base.updates]).toEqual([9 * 1024, 3])
+    scale = 2
+    const halfway = bladesOf(field.update(EYE))
+    // Four cells grown again, the five others drawn as they were until their turn.
+    expect(field.growing()).toBe(true)
+    expect(halfway).toBeGreaterThan(base.blades)
+    const denser = grownAll(field)
+    expect(denser.blades).toBeGreaterThan(halfway)
+    expect(denser.blades / base.blades).toBeCloseTo(2, 1)
+    // Under 1, it grows as its density says: the surface thins it.
+    scale = 0.5
+    expect(grownAll(field).blades).toBe(base.blades)
+  })
+
+  it('leaves a type without density scaling at its own density', async () => {
+    let scale = 1
+    const field = await fieldOf(false, () => scale)
+    const before = grownAll(field).sets
+    scale = 3
+    const after = field.update(EYE) ?? before
+    // The same cells, none grown again.
+    const chunksOf = (sets: readonly DrawnSet[]) => sets.flatMap(set => set.instances.chunks)
+    expect(chunksOf(after).every((chunk, at) => chunk === chunksOf(before)[at])).toBe(true)
+    expect(chunksOf(after)).toHaveLength(9)
+    expect(field.growing()).toBe(false)
   })
 })

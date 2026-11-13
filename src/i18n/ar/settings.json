@@ -9,6 +9,7 @@
       "shadows": "ظلال",
       "textures": "أنسجة",
       "effects": "تأثيرات",
+      "foliage": "النباتات",
       "indirectLight": "ضوء غير مباشر",
       "sky": "سماء"
     },

@@ -155,6 +155,8 @@
     "group_texturesHint": "Anizotropik filtreleme: eğik bakılan bir dokunun, örneğin uzaktaki bir zeminin, ne kadar keskin kaldığı. Güncel bir ekran kartında ucuzdur: yalnızca küçük birinde düşürün.",
     "group_effects": "Efektler",
     "group_effectsHint": "Gökyüzünün ve atmosferin ne kadar hassas olduğu, yarı saydam materyallerin içindeki ışık ve deri gibi bir yüzeyin altındaki saçılım. Daha düşükte gökyüzü ve yarı saydam şeyler daha kaba hesaplanır: gökyüzü pahalıysa düşürün.",
+    "group_foliage": "Bitki örtüsü",
+    "group_foliageHint": "Görünümün çizdiği bitki payı; bitki örtüsü türü seyreltilmesine izin verenler arasından, ve arazinin çimeninin yoğunluğu: Akıcı’da hiçbiri, Dengeli’de %40, İnce’de %80, Maksimum ve Sinematik’te tümü. Bir orman ya da çayır saniyedeki kareleri düşürüyorsa azaltın.",
     "group_indirectLight": "Dolaylı ışık",
     "group_indirectLightHint": "Küresel aydınlatma: sıçrayan ışık ve yansımalar (ekran sondaları, izlenen yansımalar, gökyüzü ışığı, yarı saydam şeylerin aydınlatması). Akıcı düzeyinde ne sıçrama ne izlenen yansıma var. En pahalı gruplardan biri: görünüm takılıyorsa erken düşürün.",
     "needs": {

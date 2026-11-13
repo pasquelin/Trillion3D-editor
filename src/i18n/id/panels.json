@@ -155,6 +155,8 @@
     "group_texturesHint": "Pemfilteran anisotropik: seberapa tajam tekstur terlihat dari sudut miring, misalnya lantai di kejauhan. Murah pada kartu grafis terbaru: turunkan hanya pada kartu grafis kecil.",
     "group_effects": "Efek",
     "group_effectsHint": "Seberapa presisi langit dan atmosfer, cahaya di dalam material translusen, dan hamburan di bawah permukaan seperti kulit. Lebih rendah, langit dan benda translusen dihitung lebih kasar: turunkan jika langit mahal.",
+    "group_foliage": "Vegetasi",
+    "group_foliageHint": "Bagian tanaman yang digambar tampilan, di antara yang jenis vegetasinya boleh dijarangkan, dan kerapatan rumput terrain: tidak ada pada Lancar, 40 % pada Seimbang, 80 % pada Halus, semuanya pada Maksimum dan Sinematik. Turunkan bila hutan atau padang rumput membuat frame per detik anjlok.",
     "group_indirectLight": "Cahaya tidak langsung",
     "group_indirectLightHint": "Iluminasi global: cahaya yang memantul dan pantulan (sonda layar, pantulan yang ditelusuri, cahaya langit, pencahayaan benda translusen). Pada Lancar, tanpa pantulan cahaya dan tanpa pantulan yang ditelusuri. Salah satu grup paling mahal: turunkan lebih awal jika tampilan tersendat.",
     "needs": {

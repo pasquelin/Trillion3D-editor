@@ -9,6 +9,7 @@
       "shadows": "影",
       "textures": "テクスチャ",
       "effects": "エフェクト",
+      "foliage": "フォリッジ",
       "indirectLight": "間接光",
       "sky": "空"
     },

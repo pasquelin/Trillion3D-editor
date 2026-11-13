@@ -155,6 +155,8 @@
     "group_texturesHint": "Anisotropic filtering: how sharp a texture stays seen at a slant, a floor in the distance for one. Cheap on a recent graphics card: lower it only on a small one.",
     "group_effects": "Effects",
     "group_effectsHint": "How precise the sky and the atmosphere are, the light inside translucent materials, and the scattering under a surface such as skin. Lower, the sky and translucent things are worked out more coarsely: lower it if the sky costs much.",
+    "group_foliage": "Foliage",
+    "group_foliageHint": "How many of the plants the view draws, among those whose foliage type lets them be thinned, and how dense the terrain’s grass grows: none at Smooth, 40 % at Balanced, 80 % at Fine, all of it at Max and Cinematic. Lower it if a forest or a meadow drops the frame rate.",
     "group_indirectLight": "Indirect Light",
     "group_indirectLightHint": "Global illumination: the light that bounces, and reflections (screen probes, traced reflections, sky light, the lighting of translucent things). At Smooth, no bounce and no traced reflections. One of the most expensive groups: lower it early if the view stutters.",
     "needs": {

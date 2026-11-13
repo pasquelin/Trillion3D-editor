@@ -155,6 +155,8 @@
     "group_texturesHint": "Lọc bất đẳng hướng: độ nét của một texture khi nhìn xiên, chẳng hạn một mặt sàn ở xa. Rẻ trên card đồ họa đời mới: chỉ hạ xuống trên một card nhỏ.",
     "group_effects": "Hiệu ứng",
     "group_effectsHint": "Độ chính xác của bầu trời và khí quyển, ánh sáng bên trong vật liệu trong mờ, và tán xạ dưới bề mặt như ở da. Thấp hơn, bầu trời và các vật trong mờ được tính thô hơn: hạ xuống nếu bầu trời tốn kém.",
+    "group_foliage": "Thảm thực vật",
+    "group_foliageHint": "Phần cây cối mà khung nhìn vẽ ra, trong số những cây mà loại thảm thực vật của chúng cho phép làm thưa, và mật độ cỏ của địa hình: không có gì ở Mượt, 40 % ở Cân bằng, 80 % ở Chi tiết, tất cả ở Tối đa và Điện ảnh. Hãy giảm xuống nếu một khu rừng hoặc đồng cỏ làm tụt số khung hình mỗi giây.",
     "group_indirectLight": "Chiếu sáng toàn cục",
     "group_indirectLightHint": "Chiếu sáng toàn cục: ánh sáng nảy và phản chiếu (đầu dò màn hình, phản xạ dò tia, ánh sáng bầu trời, chiếu sáng các vật trong mờ). Ở Mượt, không có ánh sáng nảy và không có phản xạ dò tia. Một trong những nhóm đắt nhất: hạ sớm nếu khung nhìn giật.",
     "needs": {

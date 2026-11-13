@@ -94,14 +94,16 @@ describe('the material graph edits', () => {
   })
 
   it('keeps a vector parameter’s outputs the engine’s whatever its width', () => {
-    // At the current pin the engine compiles every vector parameter as four numbers wide, with
-    // the colour masks: the width fits the value and the refusal, not the outputs.
+    // The engine compiles every vector parameter four numbers wide, with the colour masks: the
+    // width fits the value and the refusal, not the outputs, which stay the engine's own list.
     const { file, ids } = withNodes(['vectorParameter', 'abs'])
     const [tint = '', abs = ''] = ids
     const wired = connect(file, table, { node: tint, output: 4 }, { node: abs, input: 'input' })
     const narrow = setNode(wired, table, tint, { width: 3 })
     expect(narrow.graph?.nodes[1]?.inputs.input).toEqual({ node: tint, output: 4 })
-    expect(outputsOf(table, 'vectorParameter', {})).toHaveLength(6)
+    expect(outputsOf(table, 'vectorParameter', { width: 3 })).toEqual(
+      outputsOf(table, 'vectorParameter', {}),
+    )
   })
 
   it('gives each vector parameter of a name the width one is given, a renamed one its name’s', () => {

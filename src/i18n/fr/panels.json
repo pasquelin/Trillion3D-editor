@@ -155,6 +155,8 @@
     "group_texturesHint": "Le filtrage anisotrope : la netteté d’une texture vue de biais, un sol au loin par exemple. Peu coûteux sur une carte graphique récente : à baisser seulement sur une petite.",
     "group_effects": "Effets",
     "group_effectsHint": "La précision du ciel et de l’atmosphère, la lumière dans les matières translucides et la diffusion sous la surface, celle de la peau. Plus bas, ciel et translucides sont calculés plus grossièrement : à baisser si le ciel coûte cher.",
+    "group_foliage": "Feuillage",
+    "group_foliageHint": "La part des plantes que la vue dessine, parmi celles dont le type de feuillage accepte d’être éclairci, et la densité de l’herbe du terrain : rien en Fluide, 40 % en Équilibrée, 80 % en Fine, tout en Max et Cinématique. À baisser si une forêt ou une prairie fait chuter les images par seconde.",
     "group_indirectLight": "Lumière indirecte",
     "group_indirectLightHint": "Illumination globale : la lumière qui rebondit et les reflets (sondes d’écran, reflets tracés, lumière du ciel, éclairage des translucides). En Fluide, ni rebond ni reflets tracés. Un des groupes les plus chers : à baisser tôt si la vue saccade.",
     "needs": {

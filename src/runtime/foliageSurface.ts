@@ -1,5 +1,4 @@
 import type { Object3D, World } from 'trillion3d'
-import { clamp } from '@shared/numeric'
 import type { Engine } from '@/engine/loadEngine'
 import type { FoliageInstances, Interval, LevelFoliage } from '@/model/foliage'
 import type { PackedReliefChunk } from '@/model/world'
@@ -19,7 +18,7 @@ import { modelLoaded } from './modelLoadHook'
 /**
  * The level's foliage as engine objects: each instance a placement of its type's compiled model
  * (`scene.load` of a manifest the world already read draws from the same pages — the engine's own
- * instancing, it has no instance buffer to fill: `ecarts-moteur.md`, « Feuillage »). The instances
+ * instancing; its instance buffer, `object.instances`, is not used here yet). The instances
  * are grouped in 32 m cells: a stroke rebuilds the cells it changed and no other, a cell past the
  * type's End Cull Distance is not drawn, and between Start and End a cell shows a shrinking share
  * of its instances, thinned as the distance grows. Placements cost the engine a JS object
@@ -28,7 +27,7 @@ import { modelLoaded } from './modelLoadHook'
 
 /**
  * Placements kept at once, every type together. Measured on a four-mesh model: 20 000 draw at
- * 60 images a second but hold 2.4 GB of script memory; 5 000 hold 0.6 GB (`ecarts-moteur.md`).
+ * 60 images a second but hold 2.4 GB of script memory; 5 000 hold 0.6 GB.
  */
 export const FOLIAGE_LIVE_BUDGET = 5_000
 
@@ -51,11 +50,20 @@ type FoliageHost = {
   onChange(): void
   warn(text: string): void
   /**
-   * The share the sets with `densityScaling` are drawn at now, 0 to 1, from the View Distance
-   * quality; absent, all of them.
+   * The world's density now (`world.foliage`), as its Foliage quality group and settings resolve
+   * it: the share of the sets with `densityScaling` drawn, each by its field; absent, all.
    */
-  densityScale?(): number
+  density?(): FoliageDensity
 }
+
+/** The world's foliage family: the share of the scalable foliage and of the grass drawn. */
+type FoliageDensity = World['foliage']
+
+/** Every copy drawn: no world's density, or the Foliage mode painting them. */
+export const ALL_DRAWN: FoliageDensity = Object.freeze({
+  foliageDensityScale: 1,
+  grassDensityScale: 1,
+})
 
 type Cell = {
   column: number
@@ -82,8 +90,8 @@ export type DrawnSet = {
   enabled: boolean
   cullDistance: Interval
   instances: FoliageInstances
-  /** Thinned with the quality: the type's Density by Quality. */
-  densityScaling?: boolean
+  /** Thinned with the world's density of its kind: the type's Enable Density Scaling. */
+  densityScaling?: keyof FoliageDensity
 }
 
 type Held = { type: DrawnSet; url: Promise<string>; cells: Map<string, Cell>; group: Object3D }
@@ -111,8 +119,8 @@ export function createFoliageSurface(root: Object3D, host: FoliageHost) {
     host.onChange()
   }
   let lastEye: { x: number; z: number } | null = null
-  /** The density scale the cells were last weighed at: a new one weighs them again. */
-  let lastDensity = 1
+  /** The density the cells were last weighed at: a new one weighs them again. */
+  let lastDensity = ALL_DRAWN
   let clipped = false
   let serial = 0
   /** Cells waiting for their placements, nearest first, and how many build now. */
@@ -256,8 +264,13 @@ export function createFoliageSurface(root: Object3D, host: FoliageHost) {
   const weigh = (force: boolean) => {
     const eye = host.eye()
     if (!eye) return
-    const density = clamp(host.densityScale?.() ?? 1, 0, 1)
-    const rescaled = density !== lastDensity
+    const density = host.density?.() ?? ALL_DRAWN
+    const foliageDensityScale = density.foliageDensityScale
+    // Thinned to it, never thickened: over 1, the grass grows denser instead (`grassField`).
+    const grassDensityScale = Math.min(density.grassDensityScale, 1)
+    const rescaled =
+      foliageDensityScale !== lastDensity.foliageDensityScale ||
+      grassDensityScale !== lastDensity.grassDensityScale
     if (
       !force &&
       !rescaled &&
@@ -266,12 +279,17 @@ export function createFoliageSurface(root: Object3D, host: FoliageHost) {
     )
       return
     lastEye = { x: eye.x, z: eye.z }
-    lastDensity = density
+    lastDensity = { foliageDensityScale, grassDensityScale }
     const candidates: { entry: Held; cell: Cell; distance: number; share: number }[] = []
     for (const entry of held.values())
       for (const cell of entry.cells.values()) {
         const distance = cellDistance(cell, eye)
-        candidates.push({ entry, cell, distance, share: drawnShare(entry.type, distance, density) })
+        candidates.push({
+          entry,
+          cell,
+          distance,
+          share: drawnShare(entry.type, distance, lastDensity),
+        })
       }
     candidates.sort((a, b) => a.distance - b.distance)
     let live = 0
@@ -330,7 +348,7 @@ export function createFoliageSurface(root: Object3D, host: FoliageHost) {
         .map(type => ({
           ...type,
           cullDistance: type.instance.cullDistance,
-          densityScaling: type.instance.enableDensityScaling,
+          densityScaling: type.instance.enableDensityScaling ? 'foliageDensityScale' : undefined,
         }))
       redraw()
     },
@@ -386,39 +404,18 @@ export function shareAt(distance: number, start: number, end: number): number {
 
 /**
  * The share of a set's cell drawn at `distance`: none hidden, its cull distances' share, and of a
- * set with density scaling only `density` of that — the rest of a scalable type's instances are
- * dropped, and the cell's spread keeps what stays even.
+ * set with density scaling only its field of `density` of that — the rest of a scalable type's
+ * instances are dropped, and the cell's spread keeps what stays even.
  */
 export function drawnShare(
   set: Pick<DrawnSet, 'enabled' | 'cullDistance' | 'densityScaling'>,
   distance: number,
-  density: number,
+  density: FoliageDensity,
 ): number {
   if (!set.enabled) return 0
   const share = shareAt(distance, set.cullDistance.min, set.cullDistance.max)
-  return set.densityScaling ? share * density : share
+  return set.densityScaling ? share * density[set.densityScaling] : share
 }
-
-/**
- * The usual foliage and grass density scales at each foliage quality level, by the engine level
- * of the same rank.
- */
-const DENSITY_SCALE_BY_LEVEL: Readonly<Record<string, number>> = Object.freeze({
-  smooth: 0,
-  balanced: 0.4,
-  fine: 0.8,
-  max: 1,
-  cinematic: 1,
-})
-
-/** The share of a scalable type drawn at a quality level; 1 for a level of no known rank. */
-export const densityScaleOf = (level: string): number => DENSITY_SCALE_BY_LEVEL[level] ?? 1
-
-/**
- * The engine's quality group the density follows: it has no Foliage group, and View distance
- * drives what the far scene keeps, as a Foliage group would.
- */
-export const DENSITY_GROUP: Parameters<World['quality']['get']>[0] = 'viewDistance'
 
 /** A prime stride: steps that far through a cell, its first instances are spread over all of it. */
 const SPREAD = 7919

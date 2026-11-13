@@ -155,6 +155,8 @@
     "group_texturesHint": "Il filtraggio anisotropo: la nitidezza di una texture vista di sbieco, per esempio un pavimento in lontananza. Poco costoso su una scheda grafica recente: abbassalo solo su una piccola.",
     "group_effects": "Effetti",
     "group_effectsHint": "La precisione del cielo e dell’atmosfera, la luce nei materiali traslucidi e la diffusione sotto la superficie, come quella della pelle. Più bassa, cielo e traslucidi vengono calcolati in modo più grossolano: abbassala se il cielo costa caro.",
+    "group_foliage": "Fogliame",
+    "group_foliageHint": "La quota di piante che la vista disegna, tra quelle il cui tipo di fogliame accetta di essere diradato, e la densità dell’erba del terreno: nulla in Fluida, 40 % in Equilibrata, 80 % in Dettagliata, tutto in Max e Cinematografico. Da abbassare se una foresta o un prato fa crollare i fotogrammi al secondo.",
     "group_indirectLight": "Luce indiretta",
     "group_indirectLightHint": "Illuminazione globale: la luce che rimbalza e i riflessi (sonde a schermo, riflessi tracciati, luce del cielo, illuminazione dei traslucidi). In Fluida, né rimbalzo né riflessi tracciati. Uno dei gruppi più costosi: abbassalo presto se la vista va a scatti.",
     "needs": {

@@ -125,6 +125,38 @@
         "skyLightScatteringFields": {
           "strength": "霧の色のうち、自身の色ではなくスカイライトから来る割合（0 から 1）。既定値は 0。",
           "roughness": "空の像をどれだけぼかして読むか（0 から 1）。高いほど光は柔らかい。既定値は 0.15。"
+        },
+        "cubemap": "キューブマップ（ホストが提供する、シーンを取り巻く空の画像）。フォグはその色を方向ごとに読み取ります。これを使うと、フォグの色と太陽のハローは読み取られず、色味を付けたキューブマップが色を決めます。",
+        "cubemapFields": {
+          "averageUntil": "視点からの距離（メートル）。この距離までは、レイはその方向の周囲にあるキューブマップの面の平均色だけを読み取ります。デフォルトは 10。",
+          "sharpFrom": "視点からの距離（メートル）。この距離以降、レイはキューブマップを最もシャープに読み取ります。それより手前では平均色へとなじみます。デフォルトは 1000。",
+          "tint": "キューブマップから読み取った色に、チャンネルごと（赤、緑、青、リニア、0 以上）に掛ける係数。白ならそのままです。",
+          "turn": "キューブマップを垂直軸まわりに回す角度（度、0 から 360）。"
+        },
+        "screenSpaceScattering": "フォグと、ライティングされた画像の一部を画面平面上でぼかしたもの。フォグが何度も散乱させる光のために使います。デフォルトはオフ。オブジェクトを指定すると、空でもオンになり、そのオブジェクトが挙げるフィールドが適用されます。",
+        "screenSpaceScatteringFields": {
+          "blurControl": "ぼかしテクスチャの構築中に、よりぼけたレベルからよりシャープなレベルへ戻される割合（0 から 1）。1 にすると散乱は単一の平均色になります。デフォルトは 0.5。",
+          "sceneColorScatteringAmountPower": "スケールを適用した後に散乱させる画像量に掛けるべき乗（0 以上）。1 未満にすると、フォグが薄い場所でより多く散乱します。デフォルトは 1。",
+          "sceneColorScatteringAmountScale": "ぼかしに注入する、ライティングされた画像の割合（0 以上）。0 ならフォグの光だけを散乱させ、1 ならフォグと画像の光を散乱させます。1 を超えると、フォグが薄い場所でより多くの画像を使いますが、画像が持つ量を超えることはありません。デフォルトは 1。",
+          "spreadScale": "拡散のスケール（0 以上）。ピクセルが読み取る、ぼかしテクスチャのレベルです。大きくすると、シーンと濃いフォグがよりぼやけますが、大きすぎると深度の境界にハローが残ります。デフォルトは 0.1。"
+        },
+        "secondLayer": "最初の層と同じレイに沿って追加される、2 つ目のフォグ層。独自の密度、減衰、高さを持ち、色、不透明度、距離、ハローは最初の層のものを引き継ぎます。密度が 0（デフォルト）なら、2 つ目の層はありません。",
+        "secondLayerFields": {
+          "baseDensity": "2 つ目の層の基部での濃さ（1 メートルあたり、0 から 1）。デフォルトは 0 で、2 つ目の層はありません。大きくすると、遠景がより早く隠れます。",
+          "falloff": "2 つ目の層が上へ向かって薄くなる速さ（1 メートルあたり、0 から 0.2）。密度は 1 ÷ この値のメートルごとに半分になります。デフォルトは 0.02。",
+          "heightShift": "最初の層の基準の高さに対する、2 つ目の層の基部のずれ（メートル）。正なら上、負なら下です。"
+        },
+        "volumetric": "フォグ越しにライトを散乱させるボリューム。影がライトを遮る場所に光線の筋ができます。デフォルトはオフ。オブジェクトを指定すると、空でもオンになり、そのオブジェクトが挙げるフィールドが適用されます。",
+        "volumetricFields": {
+          "anisotropy": "ボリューム内で光が散乱する仕方（−0.99 から 0.99）。0 ならあらゆる方向に均等、1 に近いほど光の進む前方へ、−1 に近いほど光源の方へ散乱します。横から見た光線の筋には 0 に近い値が必要です。デフォルトは 0.2。",
+          "densityScale": "ボリュームが高さフォグから読み取る消散に掛ける係数（0 以上）。1 を超えると、粒子がより多く吸収します。デフォルトは 1。",
+          "fadeInLength": "ボリュームが開始位置から徐々に現れる距離（メートル）。0 なら、なじませません。",
+          "glow": "光線が 1 メートル通過するごとにフォグが放つ光（チャンネルごと、0 以上）。光線がフォグを長く通るほど、より多く加算されます。1 は 1 メートルあたり 100 分の 1 に相当します。デフォルトは黒。",
+          "particleColor": "粒子が散乱する光の各チャンネル（赤、緑、青、0 から 1）の割合。水は白、ほこりはより暗くなります。デフォルトは白。",
+          "reach": "開始位置から先、視線に沿ってボリュームが覆う距離（メートル、0 以上）。長いほど、グリッドの粗さが目立ちます。デフォルトは 60。",
+          "startAt": "ボリュームが始まる、視点からの距離（メートル）。デフォルトは 0。",
+          "staticLightingScatteringIntensity": "ボリュームが散乱させる、ベイク済み間接光（ボリュメトリック ライトマップ）の割合（0 以上）。対象は、ステーショナリー ライトの間接光と、スタティック ライトの直接光および間接光で、ダイナミック ライトはこれを与えません。デフォルトは 1。",
+          "useFogColors": "フォグ自身の色（空の光にはフォグの色、太陽にはそのハローの色）でライトを散乱させます。これによりボリュームが遠くのフォグになじみますが、サーフェスが受け取らない光が生じます。"
         }
       },
       "clouds": {
@@ -525,8 +557,6 @@
         "shadowOcclusionCulling": "シャドウを投影するが、既に描かれたものの後ろに隠れているオブジェクトを、シャドウ マップに描かないようにします。これにより、同じページで描かれるオブジェクト数が減ります。この設定を変更すると、シャドウ プールとそのページが作り直されます。既定で有効です。",
         "shadowDynamicHzb": "シャドウ マップの深度ピラミッドに、動的オブジェクト用の 2 つ目のレイヤーを加えます。静的オブジェクトは静的レイヤーだけに対してテストされ、動的オブジェクトは両方に対してテストされます。固定された太陽の下の森のように、動的オブジェクトで過剰に描かれたサーフェス キャッシュのシーンに有用です。ピラミッドのメモリは 2 倍になります。既定で無効です。",
         "shadowOcclusionFullUpdate": "シャドウ マップの深度ピラミッドを、描かれたページだけでなく、すべてのページについて毎フレーム再構築します。より重くなり、得られる画像は受け入れテストで検証する必要があります。シャドウのオクルージョン カリングが有効な場合にのみ働きます。既定で無効です。",
-        "shadowMaxFarCascades": "ディレクショナル ライトが持てる遠距離レベルの最大数で、そのライト自身の設定には関係ありません。これらのレベルは描かれずに数えられます。マップは、クラスタからなるオブジェクトをすでにどの距離でも捉えているからです。その場合、ディスタンス フィールド カスケードはそれらの末尾でフェードします。0 では一つもありません。既定値は 10 です。",
-        "shadowFarDistanceOverride": "このエンジンでは目に見える効果はありません。上書きされた距離は遠距離レベルの末尾を動かすだけで、そこではシャドウは描かれません。0 より大きい場合、ディレクショナル ライトごとの遠距離の距離（メートル）を置き換えます。そうでなければ、各ライトは自身の値を保ちます。既定値は 0 です。",
         "distanceFieldDistanceScale": "各ディレクショナル ライトのディスタンス フィールドのシャドウ距離を掛けます。0.0001 から 10000 までです。1 未満ではカスケードが短くなり、1 より大きいと長くなります。既定値は 1 です。",
         "distanceFieldShadowing": "太陽がディスタンス フィールド カスケード シャドウを持てるかどうかを決めます。これは、この機能の全体的なスイッチです。無効の場合、品質設定や各ライトの設定に関係なく、カスケードは設定されません。既定で有効です。",
         "distanceFieldShadowQuality": "メッシュのディスタンス フィールドを通るレイのステップ数です。「0」はカスケードを設定せず、「1」は 20、「2」は 32、「3」は 64 のステップでトレースします。ステップが多いほど精密ですが、遅くなります。これらのレイは、サーフェス キャッシュ マップ上の太陽のシャドウを判定するものです。既定値は「3」です。",
@@ -543,8 +573,6 @@
         "contactShadowOverrideCastingIntensity": "レイがコンタクトシャドウを投影する表面に当たる箇所での、各ライトのコンタクトシャドウの強度です。目の表面、またはコンタクトシャドウを無効にするオブジェクトの表面を除く、すべての表面が対象です。0以上の場合、各ライトの強度を置き換え、1を上限とします。既定値は -1 で、各ライト固有の強度です。",
         "contactShadowOverrideNonCastingIntensity": "レイがコンタクトシャドウを投影しない表面に当たる箇所での、各ライトのコンタクトシャドウの強度です。目の表面、またはコンタクトシャドウを無効にするオブジェクトの表面が該当します。0以上の場合、各ライトの強度を置き換え、1を上限とします。既定値は -1 で、各ライト固有の強度です。",
         "contactShadowMethod": "ライトがコンタクトシャドウを投影する方法を選びます。「0」は、照らされた各ピクセルから、ライトへ向けて短い確率的なレイを飛ばします。「1」はBendシャドウを使います。これは照明の前に計算されるテクスチャで、画面上の各ライトの位置に向けて64ピクセルのフロントを進めて作られます。既定値は「0」です。",
-        "contactShadowBendSurfaceThickness": "Bend のレイが表面に遭遇したときに、ピクセルが表す表面の厚み（0より大きく1まで）です。ピクセルと遠方平面の間に残る深度の割合で示します。値を大きくするほど、より広く、より弱く影を落とします。方式「1」の場合のみ有効です。既定値は 0,005 です。",
-        "contactShadowBendMaxLights": "一つのフレームでBendシャドウが処理するライトの数（1から16）です。太陽光が最初に来て、続いて目に最も近いローカルライトが処理されます。残りのライトは短い確率的なレイを飛ばします。各ライトは画面サイズのテクスチャを一つ消費し、1080p で約8 MB、4K で約33 MBです。方式「1」の場合のみ有効です。既定値は 8 です。",
         "contactShadowIntensityMode": "Bend シャドウの強度を、どのように求めるかを選びます。「0」は、当たった表面に従って強度を求め、そのオブジェクトがコンタクトシャドウを投影するなら投影付きの強度を使います。「1」は、影になったピクセルの深度に従って、投影なしの強度から投影付きの強度へフェードさせます。「2」は投影付きの強度をどこにでも適用します。方式「1」の場合のみ有効です。既定値は「0」です。",
         "contactShadowIntensityFadeStart": "Bend シャドウが投影なしの強度から投影付きの強度へ移り始める深度（センチメートル）です。強度モードが「1」の場合のみ有効です。既定値は 1600 cm（16 m）です。",
         "contactShadowIntensityFadeLength": "このフェードの長さ（センチメートル）です。0より大きい必要があります。強度モードが「1」の場合のみ有効です。既定値は 800 cm（8 m）です。",
@@ -741,7 +769,9 @@
         "translucentRectLights": "矩形ライトが半透明面を矩形として照らすようにします。無効にすると、その面は矩形ライトを中央に置いたポイントライトとして扱われます。不透明面は常に矩形を受けます。セッションを開くときに一度だけ読まれます。既定では無効です。",
         "lightMinScreenRadius": "透視投影ビューで描画されるために、ポイントライト、スポットライト、矩形ライトが画面に占めるべき割合です。バウンディングスフィアで測ります。半径 1.5 m 以下のライトは、50 m を超えると、照明もシャドウも含めて除外されます。それより大きいものは、半径の約33倍を超えると除外されます。0 ではサイズによるライトの除外を行いません。既定値は0.03です。",
         "lightMaxDrawDistanceScale": "各ライトの固有の描画距離に掛ける係数です。この係数を掛けた距離を超えるライトは、透視投影ビューで除外されます。描画距離が 0 のライトには上限がありません。既定値は1です。",
-        "lightDrawRangeFollowsFieldOfView": "画面占有率の最小値を判定する距離は、水平視野を90度で割った値に応じて変わります。視野が狭い（ズームなど）と、小さいライトは目に近いまま、より長く保たれます。無効にすると、この距離は調整されません。既定では有効です。"
+        "lightDrawRangeFollowsFieldOfView": "画面占有率の最小値を判定する距離は、水平視野を90度で割った値に応じて変わります。視野が狭い（ズームなど）と、小さいライトは目に近いまま、より長く保たれます。無効にすると、この距離は調整されません。既定では有効です。",
+        "contactShadowMaxLights": "1 フレームでスクリーンスペースのコンタクトシャドウが処理するライトの数（1 から 16）。デフォルトは 8。太陽が最初に処理され、次に視点に近いローカルライトが続きます。残りは短いランダムレイのままです。ライト 1 つにつき、画像サイズのテクスチャ 1 枚（1 ピクセルあたり 4 バイト、1080p でおよそ 8 MB）を消費します。方式 1 でのみ使われます。",
+        "contactShadowSurfaceThickness": "スクリーンスペースシャドウのレイがぶつかったとき、ピクセルが表すサーフェスに与える厚み（0 に近い値から 1。遠方平面までの残りの深度に対する割合）。デフォルトは 0.005。厚いほど影は広がり、淡くなります。方式 1 でのみ使われます。"
       },
       "sampledLights": {
         "sampledLights": "各ピクセルに届く多数のライトの中から、いくつかのライトを抽出してビューを照らします。その後、時間と空間をまたいでノイズを除去します。そのためコストは、多くのシャドウを投げる場合でも一定のままです。シャドウを投げるライトの多いシーンでは有効にしてください。既定では無効です。",
@@ -1643,9 +1673,7 @@
       },
       "customDepth": {
         "customDepth": "カスタムデプスを描画するかどうかを、0から3までで選びます。「0」は切り捨て、「1」は描画して、オブジェクトが要求したときにターゲットを作成し、その後解放します。「2」はそれらのターゲットを作成後も保持します。「3」は「2」と同じですが、さらにオブジェクトごとの値と書き込みマスクを使ってステンシルも書き込みます。既定値は 1 です。",
-        "customDepthOrder": "このエンジンでは効果がありません。カスタムデプスは独立したビューとして、メインビューの前に描画されます。順序が意味を持つ場合、「0」は不透明なサーフェスの前に、「1」は後に、「2」はビューがデカールを読む場合にのみ前に、それ以外は後に配置します。既定値は 2 です。",
-        "customDepthTemporalAAJitter": "カスタムデプスで、ビューのテンポラルジッターを保持するか取り除くかを決めます。取り除くと、ポストプロセスのアウトラインの縁がちらつかなくなります。テンポラルアンチエイリアシング（TAA）が動いている間にのみ効果があります。既定では有効です。",
-        "customDepthEnableFastClear": "ハードウェアがカスタムデプスのターゲットを高速パスでクリアできるようにします。このエンジンでは効果がありません。WebGPUは高速クリアを提供していないためです。既定では無効です。"
+        "customDepthTemporalAAJitter": "カスタムデプスで、ビューのテンポラルジッターを保持するか取り除くかを決めます。取り除くと、ポストプロセスのアウトラインの縁がちらつかなくなります。テンポラルアンチエイリアシング（TAA）が動いている間にのみ効果があります。既定では有効です。"
       },
       "postProcessMaterial": {
         "postProcessMaterials": "画像に含まれるポストプロセスマテリアル、つまりワールドのエフェクトに追加されたものを描画するかどうかです。無効にすると、画像はそれらを含まずに表示されます。既定では有効です。",
@@ -2112,6 +2140,10 @@
         "skyLightCubemapMaxResolution": "スカイライトのキューブの長辺をテクセル数で指定します。0より大きい場合に適用され、それ以下ではライトに固有のサイズが維持されます。既定値は-1です。",
         "skyLightCaptureSupersample": "1から8の係数で、キャプチャされたシーンの面をキューブの一辺より大きく描画し、その後平均化して元のサイズに戻します。重くなりますが、より滑らかになります。既定値は1です。",
         "skyLightCaptureLodDistanceScale": "キャプチャされたシーンに要求されるLODに掛ける係数です。1より大きいと面はより細かいジオメトリを描画します。0以下は1として扱われます。既定値は1です。"
+      },
+      "foliage": {
+        "foliageDensityScale": "インスタンス化されたモデルのコピーのうち、密度に従うものが描画される割合。インスタンスごとの乱数がこの値以下であれば、そのコピーが描画されます。1 ならすべて残り、0 なら何も残りません。フォリッジの品質グループがこの値を書き込みます（スムーズで 0、バランスで 0.4、高精細で 0.8）。",
+        "grassDensityScale": "地形の草が生える密度のスケール。各草タイプのスケールが掛け合わされます。0 なら何も生えません。フォリッジの品質グループが、フォリッジの密度とともにこの値を書き込みます。"
       }
     },
     "world": {
@@ -2762,6 +2794,38 @@
           "skyLightScatteringFields": {
             "strength": "空の割合",
             "roughness": "ぼかし"
+          },
+          "cubemap": "キューブによる色",
+          "cubemapFields": {
+            "averageUntil": "平均色までの距離（m）",
+            "sharpFrom": "シャープになる距離（m）",
+            "tint": "ティント",
+            "turn": "回転（°）"
+          },
+          "screenSpaceScattering": "スクリーンスペース散乱",
+          "screenSpaceScatteringFields": {
+            "blurControl": "ぼかしコントロール",
+            "sceneColorScatteringAmountPower": "散乱のべき乗",
+            "sceneColorScatteringAmountScale": "散乱させる画像の割合",
+            "spreadScale": "拡散"
+          },
+          "secondLayer": "2 つ目の層",
+          "secondLayerFields": {
+            "baseDensity": "密度（/m）",
+            "falloff": "減衰（/m）",
+            "heightShift": "高さのずれ（m）"
+          },
+          "volumetric": "ボリュメトリック フォグ",
+          "volumetricFields": {
+            "anisotropy": "異方性",
+            "densityScale": "密度スケール",
+            "fadeInLength": "フェードイン（m）",
+            "glow": "グロー",
+            "particleColor": "粒子の色",
+            "reach": "到達距離（m）",
+            "startAt": "開始距離（m）",
+            "staticLightingScatteringIntensity": "ベイク済み間接光",
+            "useFogColors": "フォグの色"
           }
         },
         "clouds": {
@@ -3162,8 +3226,6 @@
           "shadowOcclusionCulling": "シャドウのオクルージョン カリング",
           "shadowDynamicHzb": "シャドウの動的 Hi-Z",
           "shadowOcclusionFullUpdate": "ピラミッドの完全再計算",
-          "shadowMaxFarCascades": "遠距離カスケードの最大数",
-          "shadowFarDistanceOverride": "遠距離の距離を上書き",
           "distanceFieldDistanceScale": "カスケードの距離スケール",
           "distanceFieldShadowing": "ディスタンス フィールド シャドウ",
           "distanceFieldShadowQuality": "フィールド カスケードの品質",
@@ -3180,8 +3242,6 @@
           "contactShadowOverrideCastingIntensity": "強制する強度（投影）",
           "contactShadowOverrideNonCastingIntensity": "強制する強度（投影なし）",
           "contactShadowMethod": "コンタクトシャドウの方式",
-          "contactShadowBendSurfaceThickness": "Bend の表面の厚み",
-          "contactShadowBendMaxLights": "Bend の最大ライト数",
           "contactShadowIntensityMode": "コンタクトの強度モード",
           "contactShadowIntensityFadeStart": "強度フェードの開始",
           "contactShadowIntensityFadeLength": "強度フェードの長さ",
@@ -3378,7 +3438,9 @@
           "translucentRectLights": "半透明の矩形ライト",
           "lightMinScreenRadius": "ライトの最小画面占有率",
           "lightMaxDrawDistanceScale": "描画距離のスケール",
-          "lightDrawRangeFollowsFieldOfView": "距離が視野に従う"
+          "lightDrawRangeFollowsFieldOfView": "距離が視野に従う",
+          "contactShadowMaxLights": "コンタクトシャドウのライト数",
+          "contactShadowSurfaceThickness": "コンタクトシャドウのサーフェス厚み"
         },
         "sampledLights": {
           "sampledLights": "サンプリングライト",
@@ -4280,9 +4342,7 @@
         },
         "customDepth": {
           "customDepth": "カスタムデプスモード",
-          "customDepthOrder": "サーフェスとの順序",
-          "customDepthTemporalAAJitter": "テンポラルAAジッターを保持",
-          "customDepthEnableFastClear": "高速クリア"
+          "customDepthTemporalAAJitter": "テンポラルAAジッターを保持"
         },
         "postProcessMaterial": {
           "postProcessMaterials": "マテリアルを描画",
@@ -4749,6 +4809,10 @@
           "skyLightCubemapMaxResolution": "スカイキューブの最大サイズ",
           "skyLightCaptureSupersample": "キャプチャのスーパーサンプリング",
           "skyLightCaptureLodDistanceScale": "キャプチャのLOD距離スケール"
+        },
+        "foliage": {
+          "foliageDensityScale": "フォリッジの密度スケール",
+          "grassDensityScale": "草の密度スケール"
         }
       },
       "world": {
@@ -5307,11 +5371,165 @@
         "ragdoll": {
           "mode": "開始時のモード",
           "strength": "筋力",
-          "hold": "保持"
+          "hold": "保持",
+          "collision": "コリジョン",
+          "collisionFields": {
+            "enabled": "有効",
+            "objectType": "オブジェクトタイプ",
+            "profile": "プロファイル",
+            "responses": "レスポンス",
+            "responsesFields": {
+              "camera": "カメラ",
+              "destructible": "破壊可能",
+              "engineTrace1": "エンジントレース 1",
+              "engineTrace2": "エンジントレース 2",
+              "engineTrace3": "エンジントレース 3",
+              "engineTrace4": "エンジントレース 4",
+              "engineTrace5": "エンジントレース 5",
+              "engineTrace6": "エンジントレース 6",
+              "gameTrace1": "ゲームトレース 1",
+              "gameTrace10": "ゲームトレース 10",
+              "gameTrace11": "ゲームトレース 11",
+              "gameTrace12": "ゲームトレース 12",
+              "gameTrace13": "ゲームトレース 13",
+              "gameTrace14": "ゲームトレース 14",
+              "gameTrace15": "ゲームトレース 15",
+              "gameTrace16": "ゲームトレース 16",
+              "gameTrace17": "ゲームトレース 17",
+              "gameTrace18": "ゲームトレース 18",
+              "gameTrace19": "ゲームトレース 19",
+              "gameTrace2": "ゲームトレース 2",
+              "gameTrace20": "ゲームトレース 20",
+              "gameTrace21": "ゲームトレース 21",
+              "gameTrace22": "ゲームトレース 22",
+              "gameTrace23": "ゲームトレース 23",
+              "gameTrace24": "ゲームトレース 24",
+              "gameTrace25": "ゲームトレース 25",
+              "gameTrace26": "ゲームトレース 26",
+              "gameTrace27": "ゲームトレース 27",
+              "gameTrace28": "ゲームトレース 28",
+              "gameTrace29": "ゲームトレース 29",
+              "gameTrace3": "ゲームトレース 3",
+              "gameTrace30": "ゲームトレース 30",
+              "gameTrace31": "ゲームトレース 31",
+              "gameTrace32": "ゲームトレース 32",
+              "gameTrace33": "ゲームトレース 33",
+              "gameTrace34": "ゲームトレース 34",
+              "gameTrace35": "ゲームトレース 35",
+              "gameTrace36": "ゲームトレース 36",
+              "gameTrace37": "ゲームトレース 37",
+              "gameTrace38": "ゲームトレース 38",
+              "gameTrace39": "ゲームトレース 39",
+              "gameTrace4": "ゲームトレース 4",
+              "gameTrace40": "ゲームトレース 40",
+              "gameTrace41": "ゲームトレース 41",
+              "gameTrace42": "ゲームトレース 42",
+              "gameTrace43": "ゲームトレース 43",
+              "gameTrace44": "ゲームトレース 44",
+              "gameTrace45": "ゲームトレース 45",
+              "gameTrace46": "ゲームトレース 46",
+              "gameTrace47": "ゲームトレース 47",
+              "gameTrace48": "ゲームトレース 48",
+              "gameTrace49": "ゲームトレース 49",
+              "gameTrace5": "ゲームトレース 5",
+              "gameTrace50": "ゲームトレース 50",
+              "gameTrace6": "ゲームトレース 6",
+              "gameTrace7": "ゲームトレース 7",
+              "gameTrace8": "ゲームトレース 8",
+              "gameTrace9": "ゲームトレース 9",
+              "pawn": "ポーン",
+              "physicsBody": "物理ボディ",
+              "vehicle": "ビークル",
+              "visibility": "可視性",
+              "worldDynamic": "ワールド ダイナミック",
+              "worldStatic": "ワールド スタティック"
+            }
+          },
+          "selfCollision": "パーツ同士のコリジョン",
+          "struckBy": "衝突元"
         },
         "partControl": {
           "strength": "筋力",
-          "blend": "物理の割合"
+          "blend": "物理の割合",
+          "collision": "コリジョン",
+          "collisionFields": {
+            "enabled": "有効",
+            "objectType": "オブジェクトタイプ",
+            "profile": "プロファイル",
+            "responses": "レスポンス",
+            "responsesFields": {
+              "camera": "カメラ",
+              "destructible": "破壊可能",
+              "engineTrace1": "エンジントレース 1",
+              "engineTrace2": "エンジントレース 2",
+              "engineTrace3": "エンジントレース 3",
+              "engineTrace4": "エンジントレース 4",
+              "engineTrace5": "エンジントレース 5",
+              "engineTrace6": "エンジントレース 6",
+              "gameTrace1": "ゲームトレース 1",
+              "gameTrace10": "ゲームトレース 10",
+              "gameTrace11": "ゲームトレース 11",
+              "gameTrace12": "ゲームトレース 12",
+              "gameTrace13": "ゲームトレース 13",
+              "gameTrace14": "ゲームトレース 14",
+              "gameTrace15": "ゲームトレース 15",
+              "gameTrace16": "ゲームトレース 16",
+              "gameTrace17": "ゲームトレース 17",
+              "gameTrace18": "ゲームトレース 18",
+              "gameTrace19": "ゲームトレース 19",
+              "gameTrace2": "ゲームトレース 2",
+              "gameTrace20": "ゲームトレース 20",
+              "gameTrace21": "ゲームトレース 21",
+              "gameTrace22": "ゲームトレース 22",
+              "gameTrace23": "ゲームトレース 23",
+              "gameTrace24": "ゲームトレース 24",
+              "gameTrace25": "ゲームトレース 25",
+              "gameTrace26": "ゲームトレース 26",
+              "gameTrace27": "ゲームトレース 27",
+              "gameTrace28": "ゲームトレース 28",
+              "gameTrace29": "ゲームトレース 29",
+              "gameTrace3": "ゲームトレース 3",
+              "gameTrace30": "ゲームトレース 30",
+              "gameTrace31": "ゲームトレース 31",
+              "gameTrace32": "ゲームトレース 32",
+              "gameTrace33": "ゲームトレース 33",
+              "gameTrace34": "ゲームトレース 34",
+              "gameTrace35": "ゲームトレース 35",
+              "gameTrace36": "ゲームトレース 36",
+              "gameTrace37": "ゲームトレース 37",
+              "gameTrace38": "ゲームトレース 38",
+              "gameTrace39": "ゲームトレース 39",
+              "gameTrace4": "ゲームトレース 4",
+              "gameTrace40": "ゲームトレース 40",
+              "gameTrace41": "ゲームトレース 41",
+              "gameTrace42": "ゲームトレース 42",
+              "gameTrace43": "ゲームトレース 43",
+              "gameTrace44": "ゲームトレース 44",
+              "gameTrace45": "ゲームトレース 45",
+              "gameTrace46": "ゲームトレース 46",
+              "gameTrace47": "ゲームトレース 47",
+              "gameTrace48": "ゲームトレース 48",
+              "gameTrace49": "ゲームトレース 49",
+              "gameTrace5": "ゲームトレース 5",
+              "gameTrace50": "ゲームトレース 50",
+              "gameTrace6": "ゲームトレース 6",
+              "gameTrace7": "ゲームトレース 7",
+              "gameTrace8": "ゲームトレース 8",
+              "gameTrace9": "ゲームトレース 9",
+              "pawn": "ポーン",
+              "physicsBody": "物理ボディ",
+              "vehicle": "ビークル",
+              "visibility": "可視性",
+              "worldDynamic": "ワールド ダイナミック",
+              "worldStatic": "ワールド スタティック"
+            }
+          },
+          "pose": "ポーズ",
+          "poseFields": {
+            "normal": "横方向（°）",
+            "plane": "屈曲（°）",
+            "twist": "ひねり（°）"
+          }
         },
         "recover": {
           "seconds": "起き上がり時間（s）"
@@ -5355,20 +5573,39 @@
           "body": "胴体",
           "bodyFields": {
             "reaction": "反応時間 (s)",
-            "ease": "フェード時間 (s)"
+            "ease": "フェード時間 (s)",
+            "easeShare": "イージングの割合",
+            "teleport": "テレポートのしきい値（脚の長さ）",
+            "touchGap": "接触マージン（脚の長さ）"
           },
           "balance": "バランス",
           "balanceFields": {
             "hipSpeed": "腰の速度 (°/s)",
             "legReach": "脚の伸び",
             "hipSide": "横曲げ",
-            "hipBack": "後ろ曲げ"
+            "hipBack": "後ろ曲げ",
+            "aloft": "空中時間（秒）",
+            "dropLost": "骨盤の落下",
+            "hang": "ぶら下がりの遅延（秒）",
+            "hipBend": "股関節の曲げ（°）",
+            "leanWithin": "許容する傾き",
+            "letGo": "手放しの遅延（秒）",
+            "liftOff": "足の浮き（脚の長さ）",
+            "steadySpeed": "静止速度（脚の長さ/秒）",
+            "steadyTime": "静止時間（秒）",
+            "straighten": "胴体の立て直し",
+            "upright": "最小の直立度"
           },
           "teeter": "端でよろめく",
           "teeterFields": {
             "drop": "落下の深さ (脚)",
             "lean": "体重の引き戻し (脚)",
-            "reach": "張り出しの許容量 (脚)"
+            "reach": "張り出しの許容量 (脚)",
+            "aside": "2 本目のラインのずれ",
+            "back": "後退の時間（秒）",
+            "circle": "腕の円運動の時間（秒）",
+            "least": "最小ステップ",
+            "turn": "ラインの回転（°）"
           },
           "overWall": "壁を乗り越える",
           "overWallFields": {
@@ -5377,7 +5614,13 @@
             "bend": "胴の曲げ (°)",
             "spin": "最大の回転 (°/s)",
             "push": "運び",
-            "time": "最大時間 (s)"
+            "time": "最大時間 (s)",
+            "behind": "壁の向こう側の探索",
+            "level": "壁の垂直度",
+            "rise": "反転の時間（秒）",
+            "speed": "接近速度（脚の長さ/秒）",
+            "tone": "張り",
+            "tuck": "膝の折りたたみ（°）"
           },
           "windmill": "腕の風車",
           "windmillFields": {
@@ -5386,7 +5629,23 @@
             "fast": "最大速度 (°/s)",
             "reach": "手の届く距離 (腕)",
             "phase": "腕のずれ (°)",
-            "spread": "円の広がり (°)"
+            "spread": "円の広がり (°)",
+            "accel": "加速度（rad/s²）",
+            "apart": "脚の開き（°）",
+            "arm": "肩の強さ",
+            "bend": "肘の曲げ",
+            "elbow": "肘の強さ",
+            "follow": "軸への追従（0 または 1）",
+            "lagRate": "ずれの速度（°/秒）",
+            "legs": "ペダリング",
+            "right": "立て直し（/秒）",
+            "still": "静止のしきい値（°/秒）",
+            "topple": "転倒の時間（転倒回数）",
+            "trunkTwist": "胴体のひねり（°）",
+            "tuck": "折りたたみ（°）",
+            "tuckTilt": "折りたたみの傾き（°）",
+            "twistTime": "ひねりの時間（秒）",
+            "within": "ひねりの許容"
           },
           "look": "視線",
           "lookFields": {
@@ -5401,14 +5660,32 @@
             "reach": "腕の届く距離 (腕)",
             "speed": "速度 (°/s)",
             "shouldered": "支えありの届く距離 (腕)",
-            "rise": "加速時間 (s)"
+            "rise": "加速時間 (s)",
+            "arm": "肩の強さ",
+            "cone": "腕のコーン（°）",
+            "elbow": "肘の強さ",
+            "elbowBent": "肘の曲がり",
+            "farthest": "手首の最大伸展",
+            "hingeFrom": "曲げの開始（°）",
+            "hingeFull": "完全な曲げ（°）",
+            "nearest": "手の最小リーチ",
+            "straight": "腕を最大まで伸ばす",
+            "supportArm": "支える側の肩の強さ",
+            "supportElbow": "支える側の肘の強さ",
+            "wrist": "手首の強さ"
           },
           "grab": "掴み",
           "grabFields": {
             "reach": "届く距離 (腕)",
             "near": "掴みの距離 (腕)",
             "apart": "両手の間隔 (腕)",
-            "hang": "吊り下げの力"
+            "hang": "吊り下げの力",
+            "elbowOut": "肘を開く",
+            "hover": "ホバー",
+            "landTime": "着地の時間（秒）",
+            "letDown": "着地の速さ",
+            "parted": "許容するずれ",
+            "pullShare": "引っ張りの割合"
           },
           "shot": "射撃",
           "shotFields": {
@@ -5426,35 +5703,92 @@
             "kneelStoop": "背中の前かがみ (°)",
             "holdWound": "腕の持続時間 (s)",
             "lookWound": "傷を見る時間 (s)",
-            "turnBack": "方向の戻し (°/s)"
+            "turnBack": "方向の戻し (°/s)",
+            "armsIn": "腕の到達（秒）",
+            "armsOut": "腕の離脱（秒）",
+            "armsYield": "着地時の譲り（秒）",
+            "backDepth": "背中への深さ",
+            "foldSeen": "腹部の折れ",
+            "frontShot": "正面からの被弾",
+            "gutsFade": "腹部のフェード",
+            "gutsOnset": "腹部の開始遅延（秒）",
+            "gutsSink": "骨盤の沈み込み",
+            "kneelAhead": "太ももを前へ（°）",
+            "kneelKnee": "膝への近さ",
+            "kneelLanded": "着地速度（脚の長さ/秒）",
+            "kneelLate": "崩れの遅延（秒）",
+            "kneelPush": "地面からの押し返し",
+            "kneelPushHz": "押し返しの硬さ（Hz）",
+            "kneelSag": "たわみ（°）",
+            "kneelTilt": "崩れの傾き",
+            "kneelTone": "ひざまずき時の張り（秒）",
+            "outArm": "肩の強さ（腕を広げた状態）",
+            "outElbow": "肘の強さ（腕を広げた状態）",
+            "outSpeed": "腕を広げる速度（脚の長さ/秒）",
+            "snapFade": "ビクつきの減衰",
+            "snapTone": "ビクつきの張り",
+            "spinFooted": "足を軸にした回転の割合",
+            "woundTone": "傷口に当てた手の張り（秒）"
           },
           "getUp": "起き上がる",
           "getUpFields": {
             "wait": "地面での待機 (s)",
-            "blend": "起き上がりのブレンド (s)"
+            "blend": "起き上がりのブレンド (s)",
+            "retry": "試行ごとの延長"
           },
           "writhe": "地面で悶える",
           "writheFields": {
             "time": "時間 (s)",
             "angle": "振れ幅 (°)",
             "period": "周期 (s)",
-            "tone": "緊張"
+            "tone": "緊張",
+            "phase": "位相のずれ（°）",
+            "relax": "脱力",
+            "restSpeed": "静止速度（脚の長さ/秒）",
+            "restSpin": "静止時の回転（°/秒）",
+            "restTime": "静止時間（秒）",
+            "spread": "分散",
+            "stir": "再開"
           },
           "stagger": "衝撃に耐える",
           "staggerFields": {
             "time": "時間 (s)",
             "speed": "全力時の速度 (脚/s)",
-            "struck": "被弾のしきい値"
+            "struck": "被弾のしきい値",
+            "muscle": "筋力の低下"
           },
           "fall": "落下",
           "fallFields": {
             "landStill": "着地時の静止 (脚/s)",
-            "land": "着地の高さ（脚）"
+            "land": "着地の高さ（脚）",
+            "braceArm": "肩の強さ（受け身）",
+            "braceElbow": "肘の強さ（受け身）",
+            "braceLost": "支えなしの転倒（秒）",
+            "braceSoon": "受け身の予測（秒）",
+            "chin": "あごを引く（°）",
+            "elbowSoft": "肘のしなやかさ",
+            "fallen": "転倒のしきい値",
+            "guardAhead": "前方のガード（脚の長さ）",
+            "guardRise": "ガードの上げ（秒）",
+            "guardSide": "横のガード",
+            "headFirst": "頭の先行（秒）",
+            "headGuard": "頭のガード（秒）",
+            "landSpeed": "着地速度（脚の長さ/秒）",
+            "landTime": "着地の時間（秒）",
+            "longest": "最大の落下時間（秒）",
+            "protectTime": "防御の遅延（秒）",
+            "reactions": "リアクション",
+            "risen": "起き上がりのしきい値",
+            "tone": "張り",
+            "touch": "接触距離（脚の長さ）"
           },
           "muscle": "筋肉",
           "muscleFields": {
             "frequency": "周波数 (Hz)",
-            "damping": "減衰"
+            "damping": "減衰",
+            "friction": "摩擦",
+            "hold": "保持の硬さ（Hz）",
+            "loads": "最大トルク"
           },
           "step": "ステップ",
           "stepFields": {
@@ -5463,7 +5797,16 @@
             "shortest": "最短のステップ (s)",
             "longest": "最長のステップ (s)",
             "lift": "足の持ち上げ",
-            "most": "最大ステップ数"
+            "most": "最大ステップ数",
+            "aside": "横方向のしきい値",
+            "climb": "上りの割合",
+            "even": "交互のしきい値",
+            "groundSpan": "接地範囲（脚の長さ）",
+            "hold": "脚の保持",
+            "onto": "段差への足の置き方",
+            "retarget": "ターゲットへの追従",
+            "sameLevel": "高さの許容（脚の長さ）",
+            "slack": "踏み出し前の余裕（脚の長さ）"
           },
           "lean": "傾く",
           "leanFields": {
@@ -5484,41 +5827,52 @@
             "neck": "首 (°)",
             "hips": "腰 (°)",
             "knees": "膝 (°)",
-            "tone": "緊張"
+            "tone": "緊張",
+            "apart": "手の間隔",
+            "off": "胴体からの距離（脚の長さ）"
           },
           "pedal": "ペダル漕ぎ",
           "pedalFields": {
             "rate": "速度 (°/s)",
             "hip": "腰 (°)",
             "knee": "膝 (°)",
-            "tone": "緊張"
+            "tone": "緊張",
+            "lead": "膝の先行（°）"
           },
           "circle": "腕を回す",
           "circleFields": {
             "rate": "速度 (°/s)",
             "reach": "手の届く範囲（腕）",
             "spread": "円の広がり (°)",
-            "phase": "腕のずれ (°)"
+            "phase": "腕のずれ (°)",
+            "arm": "肩の強さ",
+            "elbow": "肘の強さ"
           },
           "shiver": "震える",
           "shiverFields": {
             "angle": "振れ幅 (°)",
             "rate": "速度 (°/s)",
-            "tone": "緊張"
+            "tone": "緊張",
+            "phase": "位相のずれ（°）",
+            "spread": "分散"
           },
           "spasm": "痙攣",
           "spasmFields": {
             "angle": "振れ幅 (°)",
             "rate": "速度 (°/s)",
             "tone": "緊張",
-            "arch": "反り (°)"
+            "arch": "反り (°)",
+            "phase": "位相のずれ（°）",
+            "spread": "分散"
           },
           "flail": "手足をばたつかせる",
           "flailFields": {
             "beat": "間隔 (s)",
             "tone": "緊張",
             "run": "よろめく押し",
-            "roll": "胴体の回転 (°/s)"
+            "roll": "胴体の回転 (°/s)",
+            "apart": "手のずれ",
+            "off": "パーツからの距離（脚の長さ）"
           },
           "sway": "揺れる",
           "swayFields": {
@@ -5526,7 +5880,9 @@
             "period": "周期 (s)",
             "droop": "たわみ (°)",
             "slack": "弛み",
-            "slow": "減速"
+            "slow": "減速",
+            "across": "横方向の動き",
+            "phase": "位相のずれ（°）"
           },
           "flinch": "ひるみ",
           "flinchFields": {
@@ -5547,13 +5903,16 @@
             "force": "力",
             "time": "時間 (s)",
             "give": "譲り",
-            "lift": "既定の持ち上げ（身長）"
+            "lift": "既定の持ち上げ（身長）",
+            "ease": "減速",
+            "hertz": "周波数（Hz）"
           },
           "blast": "爆風",
           "blastFields": {
             "reach": "半分の力になる距離（身長）",
             "lift": "持ち上げ",
-            "stun": "気絶 (s)"
+            "stun": "気絶 (s)",
+            "weak": "力の低下"
           },
           "stream": "流れ",
           "streamFields": {
@@ -5563,13 +5922,19 @@
           "weightlessFields": {
             "tone": "緊張",
             "arms": "腕 (°)",
-            "knees": "膝 (°)"
+            "knees": "膝 (°)",
+            "apart": "手の間隔",
+            "elbows": "肘の間隔",
+            "floats": "浮遊のしきい値",
+            "hips": "股関節の曲げ",
+            "reach": "手の届く範囲"
           },
           "recoil": "反動",
           "recoilFields": {
             "give": "譲り",
             "climb": "持ち上がり",
-            "time": "時間 (s)"
+            "time": "時間 (s)",
+            "far": "手首の反動"
           },
           "health": "体力",
           "healthFields": {
@@ -5584,7 +5949,8 @@
           "injured": "負傷",
           "injuredFields": {
             "weak": "筋力低下",
-            "lean": "横への寄りかかり（脚）"
+            "lean": "横への寄りかかり（脚）",
+            "spared": "免除のしきい値"
           },
           "fatigue": "疲労",
           "fatigueFields": {
@@ -5594,7 +5960,8 @@
           },
           "water": "水",
           "waterFields": {
-            "density": "密度 (kg/m³)"
+            "pull": "足の引き抜き",
+            "wade": "水中の歩み（脚の長さ）"
           },
           "strike": "打撃",
           "strikeFields": {
@@ -5606,7 +5973,327 @@
           "fractureFields": {
             "strength": "関節の強度 (MPa)",
             "give": "譲り (°)",
-            "time": "衝撃時間 (s)"
+            "time": "衝撃時間 (s)",
+            "density": "平均密度（kg/m³）"
+          },
+          "beam": "ビーム",
+          "beamFields": {
+            "arms": "腕の間隔（°）"
+          },
+          "belt": "ベルト",
+          "beltFields": {
+            "damping": "ダンピング",
+            "hertz": "周波数（Hz）",
+            "slack": "たるみ（脚の長さ）",
+            "strength": "強度"
+          },
+          "bounce": "バウンド",
+          "bounceFields": {
+            "arms": "腕の間隔（°）",
+            "hips": "股関節の曲げ",
+            "pump": "膝の押し出し（°）",
+            "strength": "脚の力",
+            "tone": "張り"
+          },
+          "bullet": "弾丸",
+          "bulletFields": {
+            "adds": "負傷の蓄積",
+            "bone": "骨の硬さ",
+            "flinch": "ビクつき",
+            "give": "屈服",
+            "recover": "回復（秒）",
+            "weak": "衰弱の時間（秒）",
+            "wear": "消耗"
+          },
+          "bump": "衝突",
+          "bumpFields": {
+            "felt": "体感の強さ",
+            "share": "ボディの速度に対する割合"
+          },
+          "carried": "運ばれる側",
+          "carriedFields": {
+            "heldUp": "支えられる重さの割合",
+            "hips": "股関節の曲げ（°）",
+            "hug": "抱きつき",
+            "knees": "膝の曲げ（°）",
+            "limp": "脱力時の張り",
+            "moving": "運ぶ側の最小速度（脚の長さ/秒）",
+            "stand": "立つための覚醒",
+            "standsOver": "足の上に置く骨盤",
+            "tone": "張り"
+          },
+          "carry": "オブジェクトを運ぶ",
+          "carryBody": "ボディを運ぶ",
+          "carryBodyFields": {
+            "bow": "背中の丸み（°）",
+            "lift": "最大の荷重",
+            "pull": "腕で引く力"
+          },
+          "carryFields": {
+            "gap": "胴体からの距離（腕の長さ）",
+            "heavy": "重い物体のしきい値",
+            "hold": "上部の下での持ち方",
+            "lag": "許容する遅れ（腕の長さ）",
+            "lift": "持ち上げの時間（秒）",
+            "near": "停止距離",
+            "reach": "手の届く範囲（腕の長さ）",
+            "setDown": "置くためのしきい値",
+            "setLongest": "置く動作の最大時間",
+            "squat": "最大のしゃがみ（脚の長さ）",
+            "stoop": "前かがみ（°）",
+            "strain": "力みの時間（秒）",
+            "strainShare": "力みの割合",
+            "walk": "歩く距離"
+          },
+          "catching": "オブジェクトをキャッチする",
+          "catchingFields": {
+            "absorb": "受け止めの時間（秒）",
+            "ahead": "先読み（秒）",
+            "give": "手の引き（腕の長さ）",
+            "inside": "受け入れ範囲",
+            "reach": "リーチ（腕の長さ）",
+            "tone": "腕の張り"
+          },
+          "crawl": "這う",
+          "crawlFields": {
+            "cadence": "テンポ（秒）",
+            "knee": "膝の引き上げ（°）",
+            "out": "膝を外へ（°）",
+            "reach": "手のリーチ",
+            "reaching": "腕の張りの割合",
+            "strength": "力"
+          },
+          "crowd": "群衆",
+          "crowdFields": {
+            "felt": "体感する押し（脚の長さ）",
+            "guard": "前腕のガード",
+            "lift": "足の高さ",
+            "press": "体重の前進（脚の長さ）",
+            "shuffle": "ステップの時間",
+            "turn": "胴体の回転（°）"
+          },
+          "dangle": "ぶら下がる",
+          "dangleFields": {
+            "hips": "股関節の曲げ（°）",
+            "knees": "膝の曲げ（°）",
+            "sharp": "動きのキレ",
+            "swing": "許容する揺れ（°）",
+            "tone": "張り"
+          },
+          "gait": "歩き方",
+          "gaitFields": {
+            "base": "足の間隔",
+            "bow": "上体の前傾（°）",
+            "irregular": "不規則さ",
+            "lead": "体重の前進（脚の長さ）",
+            "lift": "足の高さ",
+            "limp": "足を引きずる",
+            "slow": "反応の遅さ",
+            "sway": "揺れ（脚の長さ）",
+            "swing": "ケイデンス"
+          },
+          "giveWay": "筋肉の脱力",
+          "giveWayFields": {
+            "fall": "転倒のしきい値"
+          },
+          "grabThrow": "つかんで投げる",
+          "grabThrowFields": {
+            "along": "放す方向の整列（°）",
+            "drive": "動作の時間（秒）",
+            "pull": "引っ張り",
+            "releaseFrom": "放すしきい値",
+            "seize": "つかむ時間（秒）"
+          },
+          "grip": "手の握り",
+          "gripFields": {
+            "light": "軽い荷重",
+            "load": "体重の荷重",
+            "rest": "回復（秒）",
+            "tire": "疲労（/秒）"
+          },
+          "holdHands": "手をつなぐ",
+          "holdHandsFields": {
+            "reach": "リーチ",
+            "tone": "腕の張り"
+          },
+          "hop": "ぴょんぴょん跳ねる",
+          "hopFields": {
+            "crouch": "かがむ時間（秒）",
+            "depth": "かがむ深さ（脚の長さ）",
+            "height": "ジャンプの高さ（脚の長さ）",
+            "reach": "移動距離（脚の長さ）",
+            "tuck": "足の引き上げ（脚の長さ）"
+          },
+          "ladder": "はしご",
+          "ladderFields": {
+            "apart": "手の間隔（腕の長さ）",
+            "ball": "足の踏ん張り",
+            "close": "はしごまでの距離（脚の長さ）",
+            "lift": "足の持ち上げ（脚の長さ）",
+            "over": "乗り越えの割合",
+            "pace": "手足の間の遅延（秒）",
+            "paces": "つかむ時間（ステップ）",
+            "reach": "手の届く範囲（腕の長さ）",
+            "reactions": "つかむ時間（リアクション）",
+            "stance": "足の間隔（脚の長さ）",
+            "stand": "腰の高さ",
+            "strength": "脚の力"
+          },
+          "mantle": "よじ登り",
+          "mantleFields": {
+            "elbow": "肘を開く",
+            "give": "力みの時間（秒）",
+            "lean": "胴体の傾き（°）",
+            "press": "押しの時間（秒）",
+            "pull": "引きの時間（秒）",
+            "reach": "膝の置き場所（脚の長さ）",
+            "rises": "最小の上昇",
+            "top": "縁の高さ",
+            "under": "手の下の肩"
+          },
+          "oneLeg": "片足立ち",
+          "oneLegFields": {
+            "arms": "腕の間隔（°）",
+            "hip": "太ももの引き上げ（°）",
+            "knee": "膝の曲げ（°）",
+            "within": "キャプチャポイントの許容"
+          },
+          "pose": "ポーズ",
+          "poseFields": {
+            "speed": "速度（°/秒）"
+          },
+          "pushPull": "押す・引く",
+          "pushPullFields": {
+            "strength": "力"
+          },
+          "ride": "またがる",
+          "rideFields": {
+            "hips": "股関節の曲げ（°）",
+            "knees": "膝の曲げ（°）",
+            "relaxed": "リラックス時の張り",
+            "seat": "座面の許容（脚の長さ）",
+            "sit": "座る時間（秒）",
+            "tense": "緊張時の張り"
+          },
+          "rise": "起き上がる",
+          "riseFields": {
+            "arms": "肩の高さ（腕の長さ）",
+            "foot": "足の踏み出し（脚の長さ）",
+            "give": "力みの時間（秒）",
+            "hand": "手の支え（腕の長さ）",
+            "hips": "骨盤の高さ（脚の長さ）",
+            "kneel": "ひざまずきでの曲げ（°）",
+            "lunge": "ランジの曲げ（°）",
+            "pace": "1 動作の時間（秒）",
+            "prone": "うつ伏せの角度（°）",
+            "strength": "力",
+            "twist": "胴体の回転（°）",
+            "upright": "最大の傾き（°）"
+          },
+          "roll": "ロール",
+          "rollFields": {
+            "absorb": "股関節の緩衝（脚の長さ）",
+            "brake": "脚の押し",
+            "ready": "先読み（秒）",
+            "rise": "起き上がりの時間（秒）",
+            "run": "最大水平速度（脚の長さ/秒）",
+            "skill": "習熟度",
+            "time": "時間（秒）",
+            "twist": "胴体の回転（°）",
+            "up": "最大垂直速度（脚の長さ/秒）",
+            "upright": "最大の傾き（°）",
+            "way": "方向のしきい値（脚の長さ/秒）"
+          },
+          "slip": "滑る地面",
+          "slipFields": {
+            "arms": "腕の間隔（°）",
+            "calm": "警戒の時間（秒）",
+            "crouch": "低くなる（脚の長さ）",
+            "felt": "体感する滑り",
+            "lift": "足の高さ",
+            "quick": "ステップの時間",
+            "slope": "足の傾斜",
+            "sweep": "足払いの割合"
+          },
+          "swim": "泳ぐ",
+          "swimFields": {
+            "climb": "上昇（°）",
+            "hips": "股関節の曲げ（°）",
+            "knees": "膝の曲げ（°）",
+            "lag": "脚の遅れ",
+            "power": "推進の割合",
+            "pull": "後方への引き（腕の長さ）",
+            "reach": "前方へのリーチ（腕の長さ）",
+            "skill": "熟練度",
+            "strength": "力",
+            "stroke": "1 かきの時間（秒）",
+            "sweep": "横への開き（腕の長さ）"
+          },
+          "swing": "武器を振る",
+          "swingFields": {
+            "ahead": "振り抜き（°）",
+            "back": "後ろへの構え（°）",
+            "blowFrom": "打撃の開始",
+            "give": "屈服",
+            "recover": "回復（秒）",
+            "struck": "命中のしきい値",
+            "through": "フォロースルー（°）",
+            "tilt": "軌道の傾き（°）",
+            "twist": "胴体の回転（°）",
+            "windUp": "予備動作（秒）"
+          },
+          "tear": "引きちぎり",
+          "tearFields": {
+            "strength": "引きちぎりへの耐性（MPa）"
+          },
+          "throwing": "投げる",
+          "throwingFields": {
+            "arc": "投てきの弧（°）",
+            "arcOver": "弧の持ち上げ（°）",
+            "draw": "腕の引き（腕の長さ）",
+            "driveMost": "最大の加速時間（秒）",
+            "elbowFrom": "肘の開始",
+            "follow": "フォロースルーの時間（秒）",
+            "followDown": "下方へのフォロースルー",
+            "followOn": "前方へのフォロースルー",
+            "lean": "体重移動（脚の長さ）",
+            "oneHand": "片手での荷重",
+            "overAhead": "前方へのリリース",
+            "overUp": "上方へのリリース",
+            "passAhead": "前方へのパス",
+            "passDown": "下方へのパス",
+            "passDraw": "パスの引き",
+            "tone": "張り",
+            "twist": "胴体の回転（°）",
+            "twistLead": "回転の先行",
+            "windUp": "予備動作（秒）",
+            "wristFrom": "手首の開始"
+          },
+          "trip": "つまずく",
+          "tripFields": {
+            "felt": "体感する遅れ",
+            "lag": "足の遅れ（脚の長さ）",
+            "lift": "歩幅の高さ",
+            "lower": "着地の時間（秒）",
+            "quick": "ステップの時間"
+          },
+          "wallPush": "壁を押す",
+          "wallPushFields": {
+            "give": "肘の屈服（腕の長さ）",
+            "reach": "リーチ（腕の長さ）",
+            "strength": "力",
+            "turn": "顔の向き（°）"
+          },
+          "wallSlide": "壁に沿って滑る",
+          "wallSlideFields": {
+            "chin": "あごを引く（°）",
+            "driven": "最小速度（脚の長さ/秒）",
+            "give": "脚の屈服",
+            "hips": "股関節の曲げ（°）",
+            "knees": "膝の曲げ（°）",
+            "reach": "リーチ（脚の長さ）",
+            "time": "時間（秒）",
+            "tone": "張り"
           }
         },
         "measures": {
@@ -5638,7 +6325,453 @@
           "ragdolls": "同時のラグドール数"
         },
         "acts": {
-          "name": "アクト"
+          "name": "アクト",
+          "options": "オプション",
+          "optionsFields": {
+            "afloat": "浮く",
+            "afloatFields": {
+              "weight": "重さ"
+            },
+            "avoid": "避ける",
+            "avoidFields": {
+              "weight": "重さ"
+            },
+            "beam": "ビーム",
+            "beamFields": {
+              "weight": "重さ"
+            },
+            "belt": "ベルト",
+            "beltFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "weight": "重さ"
+            },
+            "blast": "爆風",
+            "blastFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "value": "速度（脚の長さ/秒）",
+              "weight": "重さ"
+            },
+            "bounce": "バウンド",
+            "bounceFields": {
+              "value": "バウンドの高さ（体の大きさ）",
+              "weight": "重さ"
+            },
+            "carried": "運ばれる側",
+            "carriedFields": {
+              "value": "覚醒",
+              "weight": "重さ"
+            },
+            "carry": "オブジェクトを運ぶ",
+            "carryBody": "ボディを運ぶ",
+            "carryBodyFields": {
+              "object": "オブジェクト",
+              "value": "歩く速度（脚の長さ/秒）",
+              "weight": "重さ"
+            },
+            "carryFields": {
+              "object": "オブジェクト",
+              "value": "オブジェクトの高さ（体の大きさ）",
+              "weight": "重さ"
+            },
+            "catchObject": "オブジェクトをキャッチする",
+            "catchObjectFields": {
+              "object": "オブジェクト",
+              "weight": "重さ"
+            },
+            "circleArms": "腕を回す",
+            "circleArmsFields": {
+              "side": "側",
+              "value": "速度（×）",
+              "weight": "重さ"
+            },
+            "clutch": "しがみつく",
+            "clutchFields": {
+              "part": "パーツ",
+              "side": "側",
+              "weight": "重さ"
+            },
+            "crawl": "這う",
+            "crawlFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "random": "ランダムな方向",
+              "toward": "方向",
+              "weight": "重さ"
+            },
+            "crouch": "しゃがむ",
+            "crouchFields": {
+              "weight": "重さ"
+            },
+            "crowd": "群衆",
+            "crowdFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "random": "ランダムな方向",
+              "side": "側",
+              "toward": "方向",
+              "weight": "重さ"
+            },
+            "curl": "丸まる",
+            "curlFields": {
+              "value": "膝に手を当てる",
+              "weight": "重さ"
+            },
+            "dangle": "ぶら下がる",
+            "dangleFields": {
+              "value": "蹴りの時間（秒）",
+              "weight": "重さ"
+            },
+            "dodge": "回避",
+            "dodgeFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "toward": "方向",
+              "weight": "重さ"
+            },
+            "drag": "引きずる",
+            "dragFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "part": "パーツ",
+              "toward": "方向",
+              "twin": "対になるパーツ",
+              "value": "速度（脚の長さ/秒）",
+              "weight": "重さ"
+            },
+            "fatigue": "疲労",
+            "fatigueFields": {
+              "value": "疲弊の時間（秒）",
+              "weight": "重さ"
+            },
+            "flail": "腕を振り回す",
+            "flailFields": {
+              "weight": "重さ"
+            },
+            "flinch": "ビクつき",
+            "flinchFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "toward": "方向",
+              "weight": "重さ"
+            },
+            "force": "押す",
+            "forceFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "part": "パーツ",
+              "toward": "方向",
+              "twin": "対になるパーツ",
+              "value": "力（× 体重）",
+              "weight": "重さ"
+            },
+            "forceLean": "胴体の押し",
+            "forceLeanFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "random": "ランダムな方向",
+              "toward": "方向",
+              "weight": "重さ"
+            },
+            "friction": "摩擦",
+            "frictionFields": {
+              "value": "摩擦（×）",
+              "weight": "重さ"
+            },
+            "giveWay": "筋肉の脱力",
+            "giveWayFields": {
+              "value": "時間（秒）",
+              "weight": "重さ"
+            },
+            "grabAndThrow": "つかんで投げる",
+            "grabAndThrowFields": {
+              "object": "オブジェクト",
+              "side": "側",
+              "weight": "重さ"
+            },
+            "guard": "ガード",
+            "guardFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "toward": "方向",
+              "weight": "重さ"
+            },
+            "health": "体力",
+            "healthFields": {
+              "value": "体力（1 = 満タン）",
+              "weight": "重さ"
+            },
+            "hipsLean": "腰の押し",
+            "hipsLeanFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "random": "ランダムな方向",
+              "toward": "方向",
+              "weight": "重さ"
+            },
+            "holdHands": "手をつなぐ",
+            "holdHandsFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "side": "側",
+              "weight": "重さ"
+            },
+            "hop": "ぴょんぴょん跳ねる",
+            "hopFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "random": "ランダムな方向",
+              "side": "側",
+              "toward": "方向",
+              "weight": "重さ"
+            },
+            "injuredArm": "負傷した腕",
+            "injuredArmFields": {
+              "side": "側",
+              "weight": "重さ"
+            },
+            "injuredLeg": "負傷した脚",
+            "injuredLegFields": {
+              "side": "側",
+              "weight": "重さ"
+            },
+            "ladder": "はしご",
+            "ladderFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "value": "速度（×）",
+              "weight": "重さ"
+            },
+            "lean": "身を乗り出す",
+            "leanFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "random": "ランダムな方向",
+              "toward": "方向",
+              "weight": "重さ"
+            },
+            "lift": "持ち上げる",
+            "liftFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "part": "パーツ",
+              "toward": "方向",
+              "twin": "対になるパーツ",
+              "value": "速度（脚の長さ/秒）",
+              "weight": "重さ"
+            },
+            "mantle": "よじ登り",
+            "mantleFields": {
+              "side": "側",
+              "weight": "重さ"
+            },
+            "oneLeg": "片足立ち",
+            "oneLegFields": {
+              "side": "側",
+              "weight": "重さ"
+            },
+            "pedal": "ペダルをこぐ",
+            "pedalFields": {
+              "side": "側",
+              "value": "速度（×）",
+              "weight": "重さ"
+            },
+            "pushPull": "押す・引く",
+            "pushPullFields": {
+              "object": "オブジェクト",
+              "value": "速度（脚の長さ/秒）",
+              "weight": "重さ"
+            },
+            "recoil": "反動",
+            "recoilFields": {
+              "side": "側",
+              "value": "反動の速度（脚の長さ/秒）",
+              "weight": "重さ"
+            },
+            "ride": "またがる",
+            "rideFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "value": "こわばり",
+              "weight": "重さ"
+            },
+            "rise": "起き上がる",
+            "riseFields": {
+              "side": "側",
+              "weight": "重さ"
+            },
+            "shiver": "震える",
+            "shiverFields": {
+              "weight": "重さ"
+            },
+            "spasm": "痙攣",
+            "spasmFields": {
+              "weight": "重さ"
+            },
+            "staggerWalk": "よろめき歩き",
+            "staggerWalkFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "random": "ランダムな方向",
+              "toward": "方向",
+              "weight": "重さ"
+            },
+            "stream": "流れ",
+            "streamFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "toward": "方向",
+              "value": "流れの速度（脚の長さ/秒）",
+              "weight": "重さ"
+            },
+            "strike": "殴る",
+            "strikeFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "side": "側",
+              "toward": "方向",
+              "weight": "重さ"
+            },
+            "sway": "揺れる",
+            "swayFields": {
+              "weight": "重さ"
+            },
+            "swim": "泳ぐ",
+            "swimFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "toward": "方向",
+              "weight": "重さ"
+            },
+            "swing": "武器を振る",
+            "swingFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "side": "側",
+              "toward": "方向",
+              "weight": "重さ"
+            },
+            "throwObject": "オブジェクトを投げる",
+            "throwObjectFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "side": "側",
+              "toward": "方向",
+              "weight": "重さ"
+            },
+            "wallPush": "壁を押す",
+            "wallPushFields": {
+              "weight": "重さ"
+            },
+            "wallSlide": "壁に沿って滑る",
+            "wallSlideFields": {
+              "weight": "重さ"
+            },
+            "weightless": "無重力",
+            "weightlessFields": {
+              "weight": "重さ"
+            },
+            "yank": "引き抜く",
+            "yankFields": {
+              "at": "位置（m）",
+              "object": "オブジェクト",
+              "part": "パーツ",
+              "toward": "方向",
+              "twin": "対になるパーツ",
+              "value": "速度（脚の長さ/秒）",
+              "weight": "重さ"
+            }
+          }
+        },
+        "staging": {
+          "bed": "トランポリン",
+          "bedFields": {
+            "mass": "可動部の質量",
+            "post": "脚部の断面（脚の長さ）",
+            "side": "幅（脚の長さ）",
+            "thick": "厚み（脚の長さ）"
+          },
+          "car": "車",
+          "carFields": {
+            "back": "背もたれの後退（脚の長さ）",
+            "backThick": "背もたれの厚み（脚の長さ）",
+            "bonnet": "ボンネットの高さ（脚の長さ）",
+            "cushion": "座面の高さ（脚の長さ）",
+            "dash": "ダッシュボードまでの距離（脚の長さ）",
+            "dashThick": "ダッシュボードの厚み（脚の長さ）",
+            "dashTop": "ダッシュボードの高さ（脚の長さ）",
+            "edge": "座面の前端（脚の長さ）",
+            "floor": "床の高さ（脚の長さ）",
+            "floorThick": "床の厚み（脚の長さ）",
+            "frontAxle": "フロントアクスル（脚の長さ）",
+            "mass": "質量",
+            "nose": "ノーズの長さ（脚の長さ）",
+            "rearAxle": "リアアクスル（脚の長さ）",
+            "roadBehind": "後方の道路（脚の長さ）",
+            "roadLong": "道路の長さ（脚の長さ）",
+            "roadThick": "道路の厚み（脚の長さ）",
+            "roadWide": "道路の幅（脚の長さ）",
+            "shoulders": "背もたれの高さ（脚の長さ）",
+            "sill": "サイドシルまでの距離（脚の長さ）",
+            "sillThick": "サイドシルの厚み（脚の長さ）",
+            "sillTop": "サイドシルの高さ（脚の長さ）",
+            "tail": "テールの長さ（脚の長さ）",
+            "thigh": "シートの後退（脚の長さ）",
+            "track": "トレッド（脚の長さ）",
+            "under": "床下のホイール中心（脚の長さ）",
+            "wallDeep": "壁の奥行き（脚の長さ）",
+            "wallHigh": "壁の高さ（脚の長さ）",
+            "wheel": "ホイールの半径（脚の長さ）",
+            "wheelWide": "ホイールの幅（脚の長さ）",
+            "wide": "車室の半幅（脚の長さ）"
+          },
+          "ground": "地面",
+          "groundFields": {
+            "barLong": "バーの長さ（脚の長さ）",
+            "barSide": "バーの断面（脚の長さ）",
+            "deck": "可動プラットフォームの高さ（脚の長さ）",
+            "ice": "氷の厚み（脚の長さ）",
+            "landing": "踊り場のサイズ（脚の長さ）",
+            "onto": "上面のつかみ（脚の長さ）",
+            "platform": "プラットフォームの奥行き（脚の長さ）",
+            "rung": "横木の断面（脚の長さ）",
+            "span": "地面の広がり（脚の長さ）",
+            "standBehind": "後方の支え（脚の長さ）",
+            "standWide": "支えの幅（脚の長さ）",
+            "wallThick": "壁の厚み（脚の長さ）",
+            "wallWide": "壁の幅（脚の長さ）"
+          },
+          "start": "開始状態",
+          "startFields": {
+            "hangDrop": "支えの引き込み（体の大きさ）",
+            "lift": "手の上昇（脚の長さ）",
+            "throwAt": "投てきの狙い高さ（体の大きさ）"
+          },
+          "things": "オブジェクト",
+          "thingsFields": {
+            "objectMass": "オブジェクトの質量",
+            "objectRight": "右側のオブジェクト（体の大きさ）",
+            "objectSide": "オブジェクトの側（脚の長さ）",
+            "objectUp": "オブジェクトの高さ（体の大きさ）",
+            "weaponHigh": "武器の高さ（脚の長さ）",
+            "weaponLong": "武器の長さ（脚の長さ）",
+            "weaponMass": "武器の質量",
+            "weaponWide": "武器の幅（脚の長さ）"
+          },
+          "wait": "待機",
+          "waitFields": {
+            "carry": "運搬の待機（秒）",
+            "grip": "握りの待機（秒）",
+            "hang": "ぶら下がりの待機（秒）",
+            "lie": "安静時の待機（秒）",
+            "make": "生成の待機（秒）",
+            "place": "配置の待機（秒）",
+            "seat": "座席の待機（秒）",
+            "settle": "安定化の待機（秒）",
+            "turned": "反転の待機（秒）",
+            "weapon": "武器の待機（秒）"
+          }
         }
       },
       "cameraPost": {
@@ -6978,11 +8111,165 @@
       "ragdoll": {
         "mode": "ゲーム開始時に体がどう動くか。「アニメーションあり」はアニメーションに従い、触れたものを押す。「アクティブ」は筋肉によってアニメーションへ引き戻され、打撃に反応する。「脱力」はぼろ人形のように倒れる。",
         "strength": "全ての筋肉の強さをまとめて指定する。各パーツの強さに掛ける倍率。高いほど「アクティブ」モードで体が打撃に強くなる。",
-        "hold": "「アクティブ」モードで、ワールド内でアニメーションの位置にどれだけ強くパーツを保持するか。1 はアニメーション通りに立ち続け、0 は筋肉に任せる。筋肉は形は保つがバランスは保たない。"
+        "hold": "「アクティブ」モードで、ワールド内でアニメーションの位置にどれだけ強くパーツを保持するか。1 はアニメーション通りに立ち続け、0 は筋肉に任せる。筋肉は形は保つがバランスは保たない。",
+        "collision": "生存中に、他のボディやクエリに対して身体の各パーツがどう振る舞うか。固有の設定を持たないパーツに、次のステップから適用されます。新たにすり抜けるようになったものや、パーツの上にあるものは起こされます。デフォルトの「ラグドール」プロファイルでは、物理ボディ、ポーン、可視性のチャンネルは無視されます。",
+        "collisionFields": {
+          "enabled": "パーツがシミュレーション、クエリ、その両方、またはどちらにも参加するかどうか。未指定ならプロファイルの値になります。",
+          "objectType": "このパーツが属するチャンネル。他のボディが応答する対象です。未指定ならプロファイルの値になります。",
+          "profile": "出発点となるコリジョンプロファイル。調整済みの設定一式で、以降のフィールドでさらに変更できます。",
+          "responses": "名前の付いた各チャンネルに対してパーツが示す応答。プロファイルの上に重ねて、無視、オーバーラップ、ブロックのいずれかを指定します。",
+          "responsesFields": {
+            "camera": "ゲームカメラのレイのチャンネルに対してパーツが示す応答。ブロックにすると、このパーツが前を横切るときカメラが寄ります。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "destructible": "粉々に砕けるオブジェクトのチャンネルに対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "engineTrace1": "エンジンのトレースチャンネル 1 に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "engineTrace2": "エンジンのトレースチャンネル 2 に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "engineTrace3": "エンジンのトレースチャンネル 3 に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "engineTrace4": "エンジンのトレースチャンネル 4 に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "engineTrace5": "エンジンのトレースチャンネル 5 に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "engineTrace6": "エンジンのトレースチャンネル 6 に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace1": "ゲームのトレースチャンネル 1（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace10": "ゲームのトレースチャンネル 10（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace11": "ゲームのトレースチャンネル 11（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace12": "ゲームのトレースチャンネル 12（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace13": "ゲームのトレースチャンネル 13（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace14": "ゲームのトレースチャンネル 14（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace15": "ゲームのトレースチャンネル 15（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace16": "ゲームのトレースチャンネル 16（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace17": "ゲームのトレースチャンネル 17（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace18": "ゲームのトレースチャンネル 18（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace19": "ゲームのトレースチャンネル 19（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace2": "ゲームのトレースチャンネル 2（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace20": "ゲームのトレースチャンネル 20（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace21": "ゲームのトレースチャンネル 21（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace22": "ゲームのトレースチャンネル 22（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace23": "ゲームのトレースチャンネル 23（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace24": "ゲームのトレースチャンネル 24（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace25": "ゲームのトレースチャンネル 25（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace26": "ゲームのトレースチャンネル 26（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace27": "ゲームのトレースチャンネル 27（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace28": "ゲームのトレースチャンネル 28（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace29": "ゲームのトレースチャンネル 29（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace3": "ゲームのトレースチャンネル 3（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace30": "ゲームのトレースチャンネル 30（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace31": "ゲームのトレースチャンネル 31（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace32": "ゲームのトレースチャンネル 32（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace33": "ゲームのトレースチャンネル 33（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace34": "ゲームのトレースチャンネル 34（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace35": "ゲームのトレースチャンネル 35（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace36": "ゲームのトレースチャンネル 36（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace37": "ゲームのトレースチャンネル 37（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace38": "ゲームのトレースチャンネル 38（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace39": "ゲームのトレースチャンネル 39（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace4": "ゲームのトレースチャンネル 4（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace40": "ゲームのトレースチャンネル 40（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace41": "ゲームのトレースチャンネル 41（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace42": "ゲームのトレースチャンネル 42（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace43": "ゲームのトレースチャンネル 43（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace44": "ゲームのトレースチャンネル 44（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace45": "ゲームのトレースチャンネル 45（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace46": "ゲームのトレースチャンネル 46（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace47": "ゲームのトレースチャンネル 47（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace48": "ゲームのトレースチャンネル 48（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace49": "ゲームのトレースチャンネル 49（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace5": "ゲームのトレースチャンネル 5（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace50": "ゲームのトレースチャンネル 50（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace6": "ゲームのトレースチャンネル 6（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace7": "ゲームのトレースチャンネル 7（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace8": "ゲームのトレースチャンネル 8（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace9": "ゲームのトレースチャンネル 9（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "pawn": "ポーンのチャンネルに対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "physicsBody": "シミュレーションに放たれたボディ（箱、弾、破片）のチャンネルに対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "vehicle": "操縦されるビークルのチャンネルに対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "visibility": "スクリプトが放つ照準レイや射撃レイのチャンネルに対してパーツが示す応答。ブロックにすると、背後のものが隠れます。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "worldDynamic": "ゲームが動かす可動ボディのチャンネルに対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "worldStatic": "動かないボディ（地面、壁、岩）のチャンネルに対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。"
+          }
+        },
+        "selfCollision": "身体のパーツ同士がぶつかるかどうか（親パーツと、静止時に重なるパーツを除く各パーツ）。オフにすると、どれもぶつかりません。折りたたまれた、運ばれた、押しつけられた身体は、自分自身をすり抜けることがあります。どちらの場合も、引きちぎられたパーツは独立したボディになり、もう取り付いていないすべてのパーツとぶつかります。",
+        "struckBy": "ラグドールのよろめきが衝撃として扱う、動いているボディのオブジェクトタイプ（投げられた箱、車など）。それぞれが衝撃イベントに通知されます。未指定なら動いているすべてのボディ、空のリストなら何もありません。動かないボディが打つことはありません。"
       },
       "partControl": {
         "strength": "「アクティブ」モードでパーツの筋肉。そのジョイントをアニメーションのポーズへ向けて動かすモーター（1 なら手足を体重の 3 倍に抗して伸ばした状態に保つ）。0 なら垂れ下がる。",
-        "blend": "パーツのシミュレーションのうち、どれだけを描画するか。0 はアニメーションだけ、1 は物理の体だけ。「アクティブ」モードでは、0 のパーツはアニメーションに従い、その子パーツを保持する。"
+        "blend": "パーツのシミュレーションのうち、どれだけを描画するか。0 はアニメーションだけ、1 は物理の体だけ。「アクティブ」モードでは、0 のパーツはアニメーションに従い、その子パーツを保持する。",
+        "collision": "次のステップから、このパーツのボディが他のボディやクエリに対してどう振る舞うか。ラグドールのコリジョンの上に重なります（身体がぶつかるものをすり抜ける四肢など）。空ならラグドールのコリジョンになります。",
+        "collisionFields": {
+          "enabled": "パーツがシミュレーション、クエリ、その両方、またはどちらにも参加するかどうか。未指定ならプロファイルの値になります。",
+          "objectType": "このパーツが属するチャンネル。他のボディが応答する対象です。未指定ならプロファイルの値になります。",
+          "profile": "出発点となるコリジョンプロファイル。調整済みの設定一式で、以降のフィールドでさらに変更できます。",
+          "responses": "名前の付いた各チャンネルに対してパーツが示す応答。プロファイルの上に重ねて、無視、オーバーラップ、ブロックのいずれかを指定します。",
+          "responsesFields": {
+            "camera": "ゲームカメラのレイのチャンネルに対してパーツが示す応答。ブロックにすると、このパーツが前を横切るときカメラが寄ります。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "destructible": "粉々に砕けるオブジェクトのチャンネルに対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "engineTrace1": "エンジンのトレースチャンネル 1 に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "engineTrace2": "エンジンのトレースチャンネル 2 に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "engineTrace3": "エンジンのトレースチャンネル 3 に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "engineTrace4": "エンジンのトレースチャンネル 4 に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "engineTrace5": "エンジンのトレースチャンネル 5 に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "engineTrace6": "エンジンのトレースチャンネル 6 に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace1": "ゲームのトレースチャンネル 1（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace10": "ゲームのトレースチャンネル 10（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace11": "ゲームのトレースチャンネル 11（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace12": "ゲームのトレースチャンネル 12（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace13": "ゲームのトレースチャンネル 13（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace14": "ゲームのトレースチャンネル 14（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace15": "ゲームのトレースチャンネル 15（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace16": "ゲームのトレースチャンネル 16（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace17": "ゲームのトレースチャンネル 17（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace18": "ゲームのトレースチャンネル 18（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace19": "ゲームのトレースチャンネル 19（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace2": "ゲームのトレースチャンネル 2（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace20": "ゲームのトレースチャンネル 20（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace21": "ゲームのトレースチャンネル 21（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace22": "ゲームのトレースチャンネル 22（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace23": "ゲームのトレースチャンネル 23（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace24": "ゲームのトレースチャンネル 24（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace25": "ゲームのトレースチャンネル 25（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace26": "ゲームのトレースチャンネル 26（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace27": "ゲームのトレースチャンネル 27（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace28": "ゲームのトレースチャンネル 28（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace29": "ゲームのトレースチャンネル 29（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace3": "ゲームのトレースチャンネル 3（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace30": "ゲームのトレースチャンネル 30（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace31": "ゲームのトレースチャンネル 31（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace32": "ゲームのトレースチャンネル 32（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace33": "ゲームのトレースチャンネル 33（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace34": "ゲームのトレースチャンネル 34（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace35": "ゲームのトレースチャンネル 35（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace36": "ゲームのトレースチャンネル 36（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace37": "ゲームのトレースチャンネル 37（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace38": "ゲームのトレースチャンネル 38（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace39": "ゲームのトレースチャンネル 39（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace4": "ゲームのトレースチャンネル 4（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace40": "ゲームのトレースチャンネル 40（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace41": "ゲームのトレースチャンネル 41（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace42": "ゲームのトレースチャンネル 42（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace43": "ゲームのトレースチャンネル 43（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace44": "ゲームのトレースチャンネル 44（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace45": "ゲームのトレースチャンネル 45（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace46": "ゲームのトレースチャンネル 46（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace47": "ゲームのトレースチャンネル 47（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace48": "ゲームのトレースチャンネル 48（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace49": "ゲームのトレースチャンネル 49（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace5": "ゲームのトレースチャンネル 5（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace50": "ゲームのトレースチャンネル 50（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace6": "ゲームのトレースチャンネル 6（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace7": "ゲームのトレースチャンネル 7（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace8": "ゲームのトレースチャンネル 8（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "gameTrace9": "ゲームのトレースチャンネル 9（ゲームの用途に自由に使えます）に対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "pawn": "ポーンのチャンネルに対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "physicsBody": "シミュレーションに放たれたボディ（箱、弾、破片）のチャンネルに対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "vehicle": "操縦されるビークルのチャンネルに対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "visibility": "スクリプトが放つ照準レイや射撃レイのチャンネルに対してパーツが示す応答。ブロックにすると、背後のものが隠れます。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "worldDynamic": "ゲームが動かす可動ボディのチャンネルに対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。",
+            "worldStatic": "動かないボディ（地面、壁、岩）のチャンネルに対してパーツが示す応答。無視、オーバーラップ、ブロックのいずれかを指定します。"
+          }
+        },
+        "pose": "パーツ固有のポーズ。パーツを動かすものの上に重なります。なしも可。アニメーションやアクションによる回転に加えて、関節をこれだけ回し、その下のすべてのパーツを連動させます。ポーズ設定の速度で到達し、関節の可動範囲に収まります。シミュレートされるパーツにのみ有効で、関節に保持されないルートには適用されません。",
+        "poseFields": {
+          "normal": "関節の法線まわりの回転（ひねり軸 × 平面軸）。ラジアン、−π から π。デフォルトは 0。",
+          "plane": "関節の平面軸まわりの回転。ラジアン、−π から π。コンパイル済みアセットの屈曲です。デフォルトは 0。",
+          "twist": "関節のひねり軸まわりの回転。ラジアン、−π から π。デフォルトは 0。"
+        }
       },
       "recover": {
         "seconds": "キャラクターが起き上がるとき、描画されたポーズがアニメーションへ滑らかに戻るまでの時間（秒）。"
@@ -7026,20 +8313,39 @@
         "body": "体の振る舞いをその大きさに合わせる値。",
         "bodyFields": {
           "reaction": "体に起きてから最初の意図的な反応までの遅れ：体勢を立て直す一歩、腕を頭へ、手を傷へ、頭を回す。人は 0.15〜0.25 s かかる。高いほどキャラクターの反応が遅れる。",
-          "ease": "アクトが現れるまでの時間と、手を離した後に消えるまでの時間（秒）。傾き、しゃがみ、丸まりはなだらかに入り、投げ出されることはない。既定は 0.25 秒。高いほど、アクトの開始と停止がゆっくりになる。"
+          "ease": "アクトが現れるまでの時間と、手を離した後に消えるまでの時間（秒）。傾き、しゃがみ、丸まりはなだらかに入り、投げ出されることはない。既定は 0.25 秒。高いほど、アクトの開始と停止がゆっくりになる。",
+          "easeShare": "自然に終わるアクション（ビクつき、回避、揺れ）の全体の時間のうち、導入と消えるのにそれぞれが使える最大の割合。この時間内に入り、消えます。大きくするほど遷移がゆっくりになります。",
+          "teleport": "モデルが 1 回のポーズで動ける距離（メートル）。これを超えると、ボディは筋力で引かれずに、アニメーションの位置へ一度に戻されます。つまりテレポートです。脱力したボディは位置を保ちます。",
+          "touchGap": "パーツが、立っている、ひざまずいている、寄りかかっている対象（足裏が地面に、膝が地面に、胸が壁に）にまだ触れていると見なされる距離（メートル）。大きくするほど、離れていても接触が検出されます。"
         },
         "balance": "バランスを体に合わせる値。",
         "balanceFields": {
           "hipSpeed": "腰が胴を曲げて、重心を足の上に保つ最大速度。既定は 172 °/s（人の胴は、体勢を立て直すとき 115〜230 °/s で振れる）。高いほど、体は素早く立て直す。",
           "legReach": "支え脚が足首をどれだけ伸ばすかを、脚の長さに対する割合で示す。1 に近いと脚はほぼまっすぐ、低いほど膝は曲がったまま。",
           "hipSide": "腰が胴を横にどれだけ曲げるかを、前屈に対する割合で示す。高いほど、胴が横に揺れて立て直す。",
-          "hipBack": "腰が胴を後ろにどれだけ曲げるかを、前屈に対する割合で示す。高いほど、胴が後ろに反って立て直す。"
+          "hipBack": "腰が胴を後ろにどれだけ曲げるかを、前屈に対する割合で示す。高いほど、胴が後ろに反って立て直す。",
+          "aloft": "バランスを失うまでに、足裏がどれも地面に着いていない最小の時間（秒）。ジャンプや、片足か両足の足裏の浮きが該当し、受け止める落下が短くても適用されます。大きくするほど、空中にいても倒れにくくなります。",
+          "dropLost": "バランスを失う、姿勢より下への骨盤の下がり（脚の長さに対する割合）。膝が折れる状態です。大きくするほど、倒れるまでに身体が深く沈めます。",
+          "hang": "足を放して身体の下にぶら下げるまでの、地面から離れている時間（秒）。ジャンプが対象で、一歩の間だけ足裏を上げる場合は対象外です。脱力した脚がぶら下がるまでの時間でもあります。大きくするほど、脚を長く伸ばしたままにします。",
+          "hipBend": "身体が得られる勢いを使い切った後の、胴体に対する股関節の最大の曲げ（ラジアン）。大きくするほど、体勢を立て直すために胴体が深く傾きます。",
+          "leanWithin": "体重を預けられる、足の外側への距離（足裏の丸みに対する割合）。これより遠いと、身体は安定しません。大きくするほど、傾きを許容します。",
+          "letGo": "足を放して身体の下にぶら下げるまでの、地面から離れている時間（秒）。ジャンプが対象で、一歩の間だけ足裏を上げる場合は対象外です。脱力した脚がぶら下がるまでの時間でもあります。大きくするほど、脚を長く伸ばしたままにします。",
+          "liftOff": "足が放されてジャンプのように扱われる前に、地面に着いた足裏が上がらなければならない高さ（メートル）。どの足裏も地面に触れていない場合です。大きくするほど、ジャンプと見なされるにははっきり離陸する必要があります。",
+          "steadySpeed": "身体が支える地面の上で静止していると見なされる速度（メートル毎秒）。安定時間のあいだ保たれると、よろめきが終わります。大きくするほど、早く安定と見なされます。",
+          "steadyTime": "よろめきが終わるために、身体が安定速度を下回り続けなければならない時間（秒）。大きくするほど、長く静止している必要があります。",
+          "straighten": "キャプチャポイントが足の間に戻った後に胴体が起き上がる速度（傾いたときの速度に対する割合）。大きくするほど、素早く立て直します。",
+          "upright": "要求された姿勢に対する傾きのコサインで表した胴体の直立度。これを下回る（0.5、つまり 60°）とバランスを失います。上回ると、訓練された受け身は足で着地し、ロールは起き上がり、運ばれた身体は立った状態で下ろされます。大きくするほど、より真っすぐな姿勢が必要です。"
         },
         "teeter": "縁での揺らぎを体に合わせる値。",
         "teeterFields": {
           "drop": "足の下にどれだけ地面が欠ければ縁と見なすかを、体自身の脚の長さを単位として示す。それより浅いものは下り段である。",
           "lean": "体が縁から離れる方向へ、どれだけ体重を後ろに投げ出すかを、脚の長さで示す。",
-          "reach": "体が落ちるまでに、重心が足先をどれだけ越えてよいかを、脚の長さで示す。高いほど長く踏みとどまる。"
+          "reach": "体が落ちるまでに、重心が足先をどれだけ越えてよいかを、脚の長さで示す。高いほど長く踏みとどまる。",
+          "aside": "縁のラインを探すとき、2 本目のラインの横方向のずれ（脚に対する割合）。そうでなければ、ステップを中心に回転させたラインの後退量です。大きくするほど、2 本目のラインが離れます。",
+          "back": "バランスが崩れ終わるまで、体重が縁から引いたままでいる時間（秒）。大きくするほど、長く後ろに構えます。",
+          "circle": "縁で腕が回り始め、そこを離れるまでにかかる時間（秒）。大きくするほど、腕の反応が遅くなります。",
+          "least": "縁に向かう有効な最小のステップ（脚に対する割合）。大きくするほど、小さなステップを無視します。",
+          "turn": "縁のラインを探すとき、ステップを中心に縁のラインを両側へ回転させる角度（ラジアン）。大きくするほど、広く探します。"
         },
         "overWall": "壁を乗り越える動きを体に合わせる値。",
         "overWallFields": {
@@ -7048,7 +8354,13 @@
           "bend": "胴が壁の上端でどれだけ曲がるか。高いほど体が壁に覆いかぶさる。",
           "spin": "体が壁の上端を中心に回される最大速度。",
           "push": "落下に沿って体を運ぶものを、体重に対する割合で示す。高いほど、向こう側へ遠くまで投げ出される。",
-          "time": "体が壁を乗り越えようとする最長の時間。"
+          "time": "体が壁を乗り越えようとする最長の時間。",
+          "behind": "面の頂点を探す、面の背後への距離（リーチに対する割合）。大きくするほど、壁の向こうまで遠く探します。",
+          "level": "面が壁と見なされるための、面の法線の最大の傾き。水平に対する角度のサインで、0.5 は 30°です。大きくするほど、傾いた面も壁と見なされます。",
+          "rise": "頂点を越えるとき、頂点まわりの回転が生じるまでの時間（秒）。大きくするほど、乗り越えがゆっくりになります。",
+          "speed": "壁を越えるために、身体が壁へ向かわなければならない最小の速度（メートル毎秒）。大きくするほど、より勢いをつける必要があります。",
+          "tone": "乗り越えの間の、胴体と脚の筋力（ラグドールで設定した値に対する倍数）。大きくするほど、身体が固くなります。",
+          "tuck": "壁の上での膝の折りたたみ（ラジアン）。大きくするほど、脚がより折りたたまれます。"
         },
         "windmill": "腕の風車を体に合わせる値。",
         "windmillFields": {
@@ -7057,7 +8369,23 @@
           "fast": "腕が回る最も速い速さ。既定は 800 °/s（毎秒 2.2 回転）で、人の範囲の上限。",
           "reach": "肩から手がどれだけ離れた位置で円を描くかを、腕の長さで示す。速く回すと、腕は全長まで広がる。",
           "phase": "風車の間に、一方の腕がもう一方の腕からどれだけ遅れるか。0 で二本は一緒に回る。",
-          "spread": "各円が体の側面からどれだけ外へ広がるか。"
+          "spread": "各円が体の側面からどれだけ外へ広がるか。",
+          "accel": "回転速度の最大の変化量（rad/s毎秒）。静止した腕は、6 分の 1 秒で毎秒 1 回転に達し、逆向きに戻るのにも同じだけかかります。腕が加速で得るものは、バランスのてことしても働きます。大きくするほど、腕が素早く暴れます。",
+          "apart": "上半身が外側にねじれるときの、股関節での脚の開き（戻るときは閉じます）。ラジアン。脚が開いた重さの分、股関節の回転が小さくなります。大きくするほど、脚が広く開きます。",
+          "arm": "回転する肩の筋力。ウィンドミル 1 では、ラグドールで設定した値に対する倍数です。大きくするほど、肩の回転が固くなります。",
+          "bend": "回転する肘の、手の回転方向に対する後退量（横への開きに対する割合）。回る腕のように曲がります。大きくするほど、肘が曲がります。",
+          "elbow": "回転する肘の筋力。ウィンドミル 1 では、ラグドールで設定した値に対する倍数です。大きくするほど、肘の回転が固くなります。",
+          "follow": "円の軸が回転の向きに追従するかどうか。1 なら、落下（または縁での傾き）で胴体を横切って回る軸が、停止しきい値より遅く回っている間保たれます。0 なら、肩の軸が一歩ごとに読み直されます。大きくするほど、軸がよく追従します。",
+          "lagRate": "2 本目の腕が 1 本目に対する位相のずれを完全に保つ回転速度（ラジアン毎秒）。これを下回ると、ずれは小さくなります。静止時は 1 本目と同じ高さです。大きくするほど、腕が同期を外れるのが遅くなります。",
+          "legs": "腕が空中で回るとき、脚がペダルをこぐ速さ（腕の速度に対する割合）。「ペダルをこぐ」アクションのように、股関節のまわり、股関節の軸だけを横切って動きます。人ではおよそ 0.5 です。0 なら、落下が残したままに脚がぶら下がります。大きくするほど、素早くこぎます。",
+          "right": "自由落下中の、傾き 1 ラジアンごとに胴体が起き上がるよう促される速度（rad/s）。腕と脚が逆向きに回り、全体の回転は胴体自身のものに保たれます。空中で起き上がる人や猫のようです（およそ 4）。0 なら、胴体の回転にしか追従しません。大きくするほど、素早く立て直します。",
+          "still": "腕が、回っていた向き（それに従って軸）を保つ回転速度（ラジアン毎秒）の上限。大きくするほど、軸が長く保たれます。",
+          "topple": "落下の間に腕が回る時間がある条件。衝撃がこの転倒回数より早く来ない場合です（立った身体が胸から倒れる落下。√(2h / g)、h は胸の高さ）。転倒は衝撃を和らげます。大きくするほど、腕が回るにはより高い所から落ちる必要があります。",
+          "trunkTwist": "腕が回る平面の外で空中で起き上がるために、まず猫のように身体の長さに沿ってねじれます。背骨によって上半身が腰に対してこの角度だけ回り、手は胸に寄せられ、続いて腕を開いて戻ります（人は 30 から 45°、およそ 0.7）。ラジアン。0 なら、ねじれません。",
+          "tuck": "垂直から 4 分の 1 回転以上傾いたとき、空中での股関節と膝の曲げ。垂直に近づくと小さくなります。ラジアン。身体を丸めると、残りが腕のウィンドミルでより速く回り、その後、着地のために伸びます。人ではおよそ 0.6 です。0 なら、曲げません。大きくするほど、より丸まります。",
+          "tuckTilt": "胴体が向いている方向に対する傾き（ラジアン）。これを超えると、完全に丸まります。大きくするほど、完全に丸まるのにより大きく傾く必要があります。",
+          "twistTime": "ねじれの各半分（外側へ、そして戻り）の時間（秒）。大きくするほど、ねじれがゆっくりになります。",
+          "within": "空中の身体を胴体まわりで直立に戻す回転と、股関節の軸との、最大のずれ（タンジェント）。この範囲ならねじれが不要です。0.364 は 20°。大きくするほど、ねじれが起きにくくなります。"
         },
         "look": "視線を体に合わせる値。",
         "lookFields": {
@@ -7072,14 +8400,32 @@
           "reach": "照準するとき、体から手をどれだけ離して構えるかを、腕の長さで示す。1 に近いと腕はほぼまっすぐ。",
           "speed": "腕が照準先へ掃くように動く最大速度。",
           "shouldered": "もう一方の手が照準先を支えているとき、体から手をどれだけ離すかを、腕の長さで示す。",
-          "rise": "腕がスイープの速度に達するまでと、そこから減速するまでの時間。照準する腕は滑らかに加速して減速する。"
+          "rise": "腕がスイープの速度に達するまでと、そこから減速するまでの時間。照準する腕は滑らかに加速して減速する。",
+          "arm": "狙う肩の筋肉の硬さ（ラグドールで設定した値に対する倍数）。手を伸ばす（つかむ）肩にも適用されます。大きくするほど、腕が狙いをしっかり保ちます。",
+          "cone": "肩が自然な向きのまわりで腕を向けられる範囲（ラジアン）。胸の前、上または下、または側面の後方で、背中の側には向きません。大きくするほど、腕が広く狙います。",
+          "elbow": "狙う肘の筋肉の硬さ（ラグドールで設定した値に対する倍数）。手を伸ばす（つかむ）肘にも適用されます。大きくするほど、肘が位置を保ちます。",
+          "elbowBent": "アニメーションされた肘の、肩と手首を結ぶ線からのずれ（腕に対する割合）。これを超えると、狙いがその側へ肘を曲げます。これを下回ると、アニメーションが腕をまっすぐに保ち、肘は関節が許す範囲で曲がります。",
+          "farthest": "反射やアクション（体の前の手、ガード、支え）で置かれる腕について、手首から肩までの最大距離（腕の長さに対する割合）。1 よりわずかに小さくすると、腕が完全に伸びきらず、肘は曲がる側を保ちます。",
+          "hingeFrom": "反射やアクションで置かれる腕について、この曲げ角度（ラジアン）を下回ると、腕は与えられた回転のとおりに曲がります。これを超えると、肘が蝶番で曲がるように上腕が回ります。「完全」の値を超えてはいけません。",
+          "hingeFull": "遷移が始まるしきい値の後、肘が蝶番で完全に曲がる曲げ角度（ラジアン）。しきい値を下回ってはいけません。",
+          "nearest": "近くの点へ向けて手が伸ばされる最小の長さ（腕の長さに対する割合）。大きくするほど、ごく近いターゲットでも手が身体から遠くに保たれます。",
+          "straight": "届く限り遠くへ伸ばす腕（狙い、つかみの引き、物体への手、押す、泳ぐ）の最大の伸び（腕の長さに対する割合）。1 に近いと、腕はほぼ伸びきります。",
+          "supportArm": "武器を支える手の肩の筋肉の硬さ（ラグドールで設定した値に対する倍数）。大きくするほど、支えが固くなります。",
+          "supportElbow": "武器を支える手の肘の筋肉の硬さ（ラグドールで設定した値に対する倍数）。大きくするほど、支えが固くなります。",
+          "wrist": "狙う手首の筋肉の硬さ（ラグドールで設定した値に対する倍数）。手が持つものを狙う点へ向ける筋肉です。大きくするほど、物体が素早く狙いに追従します。"
         },
         "grab": "掴みを体に合わせる値。",
         "grabFields": {
           "reach": "手がその点をどこまで取りに行くかを、腕の長さで示す。",
           "near": "掴むために手先がどれだけ点に近づく必要があるかを、腕の長さで示す。",
           "apart": "同じ一点を二つの手がそれぞれ半分ずつ掴むときの、両手の間隔（腕の長さ）。",
-          "hang": "掴んでいる腕の筋力を、全力で引いたときの、ラグドールの筋力に対する倍数で示す。これが体を持ち上げる。高いほど、体が自分で持ち上がる。"
+          "hang": "掴んでいる腕の筋力を、全力で引いたときの、ラグドールの筋力に対する倍数で示す。これが体を持ち上げる。高いほど、体が自分で持ち上がる。",
+          "elbowOut": "手を伸ばす、または握る腕の肘の、横へのずれ（垂直に対する割合）。持つ腕、持ったものを扱う腕、武器を支える手が対象です。大きくするほど、肘が外へ出ます。",
+          "hover": "腕が掃くとき、手を伸ばす手が先端を面の上に保つ距離（先端の幅の単位）。つかむものを押しのけずに、上から近づきます。大きくするほど、アプローチが高くなります。",
+          "landTime": "立っている身体が先端を置くのにかかる最小の時間（秒）。腕を本来の位置の先へ運んだ揺れの勢いが、そこで尽きます。大きくするほど、置く動作がゆっくりになります。",
+          "letDown": "先端が面に置かれる速度（掃き動作の接近速度に対する倍数）。物体に手を置くときのように、置くときに減速します。大きくするほど、置く動作が素早くなります。",
+          "parted": "握りの両端（一時停止や睡眠中に動いた、または一方が急に別の場所へ置かれた）の最大のずれ（接触距離の単位）。これを超えると、関節が両端を引き寄せる代わりに握りが開き、手が離れます。大きくするほど、握りがずれを許容します。",
+          "pullShare": "引きが完全なとき、肩が肩から握りまでの道のりのうち進む割合。大きくするほど、身体が握りへ近づきます。"
         },
         "shot": "被弾時の反応を体に合わせる値。",
         "shotFields": {
@@ -7097,35 +8443,92 @@
           "kneelStoop": "膝をついたとき、胴が前にどれだけ屈むか。",
           "holdWound": "腕が被弾にどれだけ反応し続けるか（傷に手を置く、両腕を伸ばす、回す）。体の反応から数える。腕は 0.2 秒かけて入り、最後の 0.3 秒で抜ける。",
           "lookWound": "頭が傷を見たままでいる時間。その後、弾の来た方向へ向く。",
-          "turnBack": "立っているとき、与えられた回転によって、姿勢がアニメーションの向きへ戻る最大速度。その場で向きを変える人のように。"
+          "turnBack": "立っているとき、与えられた回転によって、姿勢がアニメーションの向きへ戻る最大速度。その場で向きを変える人のように。",
+          "armsIn": "腕のリアクションが定着するまでの時間（秒）。大きくするほど、腕の反応が遅くなります。",
+          "armsOut": "腕のリアクションが消えるまでの時間（秒）。大きくするほど、腕がゆっくり戻ります。",
+          "armsYield": "落下の衝撃の前に、腕のリアクションが緩衝に譲る遅延（秒）。大きくするほど、早く緩衝の準備をします。",
+          "backDepth": "背中の傷の、胴体の中心から後ろへの深さ。前からは手の届かない位置で、胴体の半径に対する割合です。大きくするほど、背中の傷が深くなります。",
+          "foldSeen": "腹部への一撃で胴体の線が曲がる割合（ひざまずいた状態）。大きくするほど、胴体が前に折れます。",
+          "frontShot": "腹部への射撃が、体を折るほど正面から来る度合い。射手の方向と身体の前方との間のコサインです。大きくするほど、正面から当たる必要があります。",
+          "gutsFade": "折れの時間のうち、最後に消えるのに充てる割合。体を折るのも、定着に時間がかかります。大きくするほど、起き上がりがゆっくりになります。",
+          "gutsOnset": "体を折る動作が定着するまでの時間（秒）。大きくするほど、身体がゆっくり折れます。",
+          "gutsSink": "完全に折れたときの骨盤の下がり（太ももとすねに対する割合）。大きくするほど、骨盤が低くなります。",
+          "kneelAhead": "膝が前へ出るときの、垂直に対する太ももの先行（ラジアン）。大きくするほど、太ももがより倒れます。",
+          "kneelKnee": "膝が置かれたと見なされる地面からの距離（すねの半径の単位）。大きくするほど、膝が早く置かれたと見なされます。",
+          "kneelLanded": "骨盤が膝立ちで置かれたと見なされる、垂直速度（メートル毎秒）の上限。大きくするほど、早く置かれたと見なされます。",
+          "kneelLate": "折れた後に置かれるまで、また膝立ちの時間の後に倒れるまでに残される時間（秒）。大きくするほど、倒れる前に膝立ちを長く保ちます。",
+          "kneelPush": "腰を膝の上に戻す地面からの押し。体重に対する、足が滑る前に押せる最大の割合です。大きくするほど、膝立ちで身体が起き上がります。",
+          "kneelPushHz": "腰を膝の上に戻す、地面からの押しのバネの周波数（ヘルツ）。大きくするほど、押しが速くなります。",
+          "kneelSag": "膝立ちの時間の終わりでの、前方への最小のたるみ（ラジアン）。大きくするほど、たるみます。",
+          "kneelTilt": "膝立ちで胴体が倒れる傾き。垂直に対するコサインで、0.5 は 60°です。大きくするほど、早く倒れます。",
+          "kneelTone": "膝立ちでの脚と胴体の筋力。ラグドールで設定した値に対する倍数に、ワールドのステップ（60 Hz で 4 ステップ）を掛けたもので、秒で表します。大きくするほど、膝立ちを保ちます。",
+          "outArm": "落下のために伸ばした腕の肩の筋力（ラグドールで設定した値に対する倍数）。大きくするほど、腕が固くなります。",
+          "outElbow": "落下のために伸ばした腕の肘の筋力（ラグドールで設定した値に対する倍数）。大きくするほど、肘が固くなります。",
+          "outSpeed": "身体がまだ倒れていないと見なされる、横方向の速度（メートル毎秒）の上限。腕は、弾が押す向きへ振り出されます。大きくするほど、身体が倒れていると見なされるのが遅くなります。",
+          "snapFade": "撃たれた関節より上の各関節が、その下の関節に対して逆向きにびくつく割合。大きくするほど、びくつきが伝わります。",
+          "snapTone": "びくつきの頂点にある関節への、筋力の追加（ラグドールで設定した値に対する倍数）。大きくするほど、びくつきが鋭くなります。",
+          "spinFooted": "立っている身体に、地面に着いた足を通して地面が与える、弾の回転の割合。足以外ではゼロです。大きくするほど、地面に触れている間、衝撃で回転します。",
+          "woundTone": "手を傷口に当てている腕の筋力。ラグドールで設定した値に対する倍数に、ワールドのステップ（60 Hz で 4 ステップ）を掛けたもので、秒で表します。重さを支えるものが何もないとき、落下中や膝立ちで、その位置に腕を保つ力です。大きくするほど、傷口に手を当て続けます。"
         },
         "getUp": "起き上がりを体に合わせる値。",
         "getUpFields": {
           "wait": "起き上がる前に地面で休む時間。起き上がりの設定で短くなる：1 でゼロ。",
-          "blend": "描かれたポーズが、体が起き上がるアニメーションへ溶け込むまでの時間。"
+          "blend": "描かれたポーズが、体が起き上がるアニメーションへ溶け込むまでの時間。",
+          "retry": "筋力で起き上がろうとする再試行のたびに待つ時間が長くなる係数で、連続して適用されます。弱すぎる身体は、試す回数がだんだん減ります。1 なら、同じ待ち時間で再試行します。大きくするほど、早く諦めます。"
         },
         "writhe": "地面での悶えを体に合わせる値。",
         "writheFields": {
           "time": "全設定時に、この弱い動きが続く時間（徐々に消えながら）。その後、体が弛緩する。",
           "angle": "悶えが始まるとき、体が横たわっているポーズを中心に、各ジョイントがどれだけ揺れるか。",
           "period": "最も遅いジョイントの揺れにかかる時間。他のジョイントは最大2倍速く揺れる。",
-          "tone": "悶えが最大のときの筋肉の力を、ラグドールの筋力に対する割合で示す。動きとともに消える。"
+          "tone": "悶えが最大のときの筋肉の力を、ラグドールの筋力に対する割合で示す。動きとともに消える。",
+          "phase": "4 つ 1 組の各関節の揺れが、前の関節より先行する位相のずれ（ラジアン）。動きが拍子どおりに繰り返されることはありません。大きくするほど、位相が広がります。",
+          "relax": "のたうちが止まった後に残る、力の抜けた筋力（ラグドールで設定した値に対する割合）。大きくするほど、安静時に身体が形を保ちます。",
+          "restSpeed": "身体が安静であるために、各パーツが下回り続けなければならない速度（メートル毎秒。安静時の回転と合わせ、安静時間のあいだ）。より速く、またはより長く再び動くと、再び横になります。接触による震えでは、安静のままです。大きくするほど、早く安静と見なされます。",
+          "restSpin": "身体が安静であるために、各パーツが下回り続けなければならない回転速度（ラジアン毎秒。安静時の速度と合わせ、安静時間のあいだ）。大きくするほど、早く安静と見なされます。",
+          "restTime": "身体が安静であるために、各パーツが安静時の速度を下回り続けなければならない時間（秒）。大きくするほど、長く静止している必要があります。",
+          "spread": "4 つ 1 組の各関節が前の関節より速く揺れる周波数の割合（最も遅いものに対する割合）。動きが拍子どおりに繰り返されることはありません。大きくするほど、リズムが分かれます。",
+          "stir": "身体が再び動き出すために、パーツが安静のしきい値より速く、またはより長く動かなければならない係数。接触による震えでは、安静のままです。大きくするほど、起こすには強く揺さぶる必要があります。"
         },
         "stagger": "打撃への反応を体に合わせる値。",
         "staggerFields": {
           "time": "被弾パーツが立て直すのにかかる時間。屈服が消えていく。",
           "speed": "打撃がその被弾パーツに与える速度で、そのパーツとそこからぶら下がるパーツが完全に屈服する速度（脚の長さ／秒）。低いほど、体が屈服しやすい。",
-          "struck": "動いている体の打撃が被弾パーツに与えて被弾とみなされる速度の割合。その下では、触れた程度（例えば箱の上に置いた足）。低いほど、かすっただけでも数えられる。"
+          "struck": "動いている体の打撃が被弾パーツに与えて被弾とみなされる速度の割合。その下では、触れた程度（例えば箱の上に置いた足）。低いほど、かすっただけでも数えられる。",
+          "muscle": "完全なたわみが、衝撃を受けたパーツとそこからぶら下がるパーツから奪う筋力の割合（保持力の全体）。時間とともに薄れます。大きくするほど、打撃でぐったりします。"
         },
         "fall": "落下を体に合わせる値。",
         "fallFields": {
           "landStill": "足の外（壁、手すり、車のボンネットの上）で、重心がどれだけゆっくり動けばよいか。加速せず、落下が終わるまで 0.25 秒間、どれほど高い位置にあっても。脚の長さ／秒。",
-          "land": "体が足で受け止められる最も高い落下を、脚の長さ単位で表す。既定は 0.5（大人で約 0.45 m）。地面から離れた状態では、どの足も、その高さからの落下が続く時間より長く接地していないと、バランスを失う。段差、縁石、低い塀から飛び降りた場合は、脚が沈んで受け止められる。受け止められる落下より速く投げ出されると、ジャンプが終わった時点でバランスを失う。0 の場合と同じ。"
+          "land": "体が足で受け止められる最も高い落下を、脚の長さ単位で表す。既定は 0.5（大人で約 0.45 m）。地面から離れた状態では、どの足も、その高さからの落下が続く時間より長く接地していないと、バランスを失う。段差、縁石、低い塀から飛び降りた場合は、脚が沈んで受け止められる。受け止められる落下より速く投げ出されると、ジャンプが終わった時点でバランスを失う。0 の場合と同じ。",
+          "braceArm": "受け身の腕の肩の筋力。受け身レベル 1 でのラグドールで設定した値に対する倍数です。手が地面に着いた後の肩にも使われます。大きくするほど、腕が衝撃に耐えます。",
+          "braceElbow": "衝撃が来たときの、受け身の腕の肘の筋力。受け身レベル 1 でのラグドールで設定した値に対する倍数です。大きくするほど、肘が耐えます。",
+          "braceLost": "手が地面に着かず、受け身を失って転がる時間（秒）。その後、再び受け身を取ります。大きくするほど、立て直しに時間がかかります。",
+          "braceSoon": "肘が緩衝のために折れる、衝撃の何秒前か（秒）。大きくするほど、肘が早く曲がります。",
+          "chin": "頭が守られているときの、あごの引き（ラジアン）。大きくするほど、あごが深く引かれます。",
+          "elbowSoft": "衝撃前の肘の筋力（ラグドールで設定した値に対する倍数）。腕は衝撃まで柔らかいままです。大きくするほど、肘が早くこわばります。",
+          "fallen": "モデルの位置に対するルートの下がり（立った背丈に対する割合）。これを超えると転倒した状態になります（足で、膝で、キャンバスの上では転倒しません）。起き上がりのしきい値未満に戻ると、転倒ではなくなります。大きくするほど、転倒と見なされるには深く下がる必要があります。",
+          "guardAhead": "頭が守られているときに、頭の前方（迫ってくるものの方向）で手が置かれる距離（メートル）。大きくするほど、手が前に出ます。",
+          "guardRise": "立っている身体のガードが上がり下がりするまでの時間（秒）。大きくするほど、ガードがゆっくりになります。",
+          "guardSide": "頭が守られているときに、手が頭の横へ開かれる割合（手の前進量に対する割合）。大きくするほど、手が開きます。",
+          "headFirst": "頭が先に守られるための、頭の衝撃の胸の衝撃に対する最大の遅れ（秒）。大きくするほど、頭を早く守ります。",
+          "headGuard": "打撃を受けた後のリアクションから、腕が頭を守る時間（秒）。大きくするほど、ガードが続きます。",
+          "landSpeed": "倒れた後、または最大の落下時間に達した後、着地時間のあいだ、これを下回ると身体が着地したと見なされる速度（メートル毎秒）。大きくするほど、早く着地したと見なされます。",
+          "landTime": "着地したと見なされるために、身体が着地速度を下回り続けなければならない時間（秒）。大きくするほど、長く静止している必要があります。",
+          "longest": "速度が着地のしきい値を下回ったままなら、とにかく着地したと見なされる落下時間（秒）。大きくするほど、結論を出すまで長く待ちます。",
+          "protectTime": "自分の衝撃の何秒前から頭が守られるか（秒）。大きくするほど、頭が早く守られます。",
+          "reactions": "落下中のリアクションの強さ。すべての反射を一括で扱います。受け身の腕、守られる頭、空中で回る腕とこぐ脚、地面での痙攣に、この係数がそれぞれ掛かり、落下時の筋力にも掛かります。0 なら筋肉が柔らかい死んだ落下、1 ならすべての反射が本来の強さです。",
+          "risen": "モデルの位置に対するルートの下がり（立った背丈に対する割合）。これを下回ると、もう倒れていません。このしきい値まで戻ると、落下は終わりです。大きくするほど、早く起き上がったと見なされます。",
+          "tone": "フルリアクションで落下する身体の筋力（ラグドールで設定した値に対する割合）。形がゆるく保たれ、膝が折れます。大きくするほど、落下中も身体が形を保ちます。",
+          "touch": "手や脚の先が地面に触れるほど近いと見なされる距離（メートル）。大きくするほど、離れていても接触が検出されます。"
         },
         "muscle": "体に合わせて筋肉を調整する値。",
         "muscleFields": {
           "frequency": "筋肉の硬さ（Hz）。既定は 4 Hz。高いほど、体はアニメーションのポーズへ速く力強く戻る。",
-          "damping": "筋肉の減衰。既定は 1。高いほど、体はポーズへ穏やかに戻る。低すぎると振動する。"
+          "damping": "筋肉の減衰。既定は 1。高いほど、体はポーズへ穏やかに戻る。低すぎると振動する。",
+          "friction": "モーターのない関節が回転するときに受ける摩擦（同じ荷重に対する割合）。単純なラグドールの四肢は、延々と揺れ続けずに止まります。大きくするほど、四肢が早く止まります。",
+          "hold": "保持力 1 が、臨界減衰で（重さを支えたまま）パーツをターゲットへ戻す周波数（ヘルツ）。3 のとき、保持されたパーツはたるまず、5 m/s の打撃で約 10 cm 動きます。大きくするほど、パーツがしっかり保たれます。",
+          "loads": "筋力 1 の筋肉の最大トルク。伸ばした関節まわりでの四肢の重さによるトルクに対する倍数です。3 なら、四肢を自分の重さの 3 倍に抗して伸ばしたまま保ちます。大きくするほど、筋肉が強くなります。"
         },
         "step": "体に合わせて、受け止めのステップを調整する値。",
         "stepFields": {
@@ -7134,7 +8537,16 @@
           "shortest": "落下時間に関係なく、1 歩の最短時間（秒）。既定は 0.2 秒。",
           "longest": "落下時間に関係なく、1 歩の最長時間（秒）。既定は 0.45 秒。",
           "lift": "1 歩を踏み出すとき足を持ち上げる高さ。脚の長さに対する割合で表す。既定は 0.08。",
-          "most": "体が転倒する前に連続して踏み出す受け止めのステップ数。既定は 4。0 の場合は何も受け止めない。"
+          "most": "体が転倒する前に連続して踏み出す受け止めのステップ数。既定は 4。0 の場合は何も受け止めない。",
+          "aside": "どちらの脚が踏み出すか。キャプチャポイントが、中心から数えて姿勢の幅のこの割合を超えた側の脚が踏み出します。そうでなければ遠い方の脚、ほぼ同じ距離なら直前に踏み出さなかった脚です。大きくするほど、脚を替えるのが遅くなります。",
+          "climb": "1 歩のうち、足がより高い着地点へ上がる、またはより低い着地点へ下りる部分の割合。大きくするほど、歩の早い段階で上り下りします。",
+          "even": "2 本の脚がキャプチャポイントから同じ距離と見なされる距離の差（姿勢の幅に対する割合）。この範囲では、直前に踏み出さなかった脚が前へ出ます。大きくするほど、交互に踏み出します。",
+          "groundSpan": "足裏の先の下の地面を確認する幅（メートル。足裏の半径からなる正方形の半辺）。その半分が、その先の横方向または縦方向の許容される移動に使われ、確認済みの範囲内に収まります。大きくするほど、調べる範囲が広くなります。",
+          "hold": "振り出す脚の筋力（ラグドールで設定した値に対する倍数）。歩の間、足を運びます。大きくするほど、脚が動きを保ちます。",
+          "onto": "段の上にあるものの上に載るべき足裏（くるぶしから先まで）の割合。0 なら何もなし（足はくるぶしの地面、縁、バーの上に置かれます）。1 ならつま先まで。足裏より狭い縁では、足は平らなまま進み、そこで止まります。大きくするほど、より広い面が必要です。",
+          "retarget": "1 歩のうち、ターゲットがキャプチャポイントに追従する部分の割合。大きくするほど、ターゲットが長く調整されます。",
+          "sameLevel": "2 つの地面が同じ高さと見なされる最大の高低差（メートル）。足裏の先がくるぶしの地面にある場合、その下の段は上りの一歩と数えられます。大きくするほど、より多くの地面が平らと見なされます。",
+          "slack": "一歩踏み出す前に、胴体と腕の勢いが戻すものを超えて、キャプチャポイントが超える距離（メートル）。大きくするほど、踏み出す前に長く待ちます。"
         },
         "lean": "体に合わせて傾きを調整する値。",
         "leanFields": {
@@ -7155,41 +8567,52 @@
           "neck": "丸まるとき首が頭をどれだけ下げるか（°）。既定は 29°。",
           "hips": "丸まるとき腰がどれだけ折れるか（°）。既定は 109°。高いほど、太ももが腹に近づく。",
           "knees": "丸まるとき膝がどれだけ折れるか（°）。既定は 126°。",
-          "tone": "体を丸めた姿勢を保つ筋肉の筋力を、ラグドールの筋力に対する倍数で示す。既定値は1.5。高いほど、体は加えられる力に抵抗する。"
+          "tone": "体を丸めた姿勢を保つ筋肉の筋力を、ラグドールの筋力に対する倍数で示す。既定値は1.5。高いほど、体は加えられる力に抵抗する。",
+          "apart": "身体が丸まっている、または運ばれているときの、各手の自分の胸の側での胸郭の中心からのずれ（胸郭の半径の単位）。大きくするほど、手が開きます。",
+          "off": "身体が丸まるとき、手が胸の表面の前に保たれる距離（メートル）。大きくするほど、手が胴体から離れます。"
         },
         "pedal": "体に合わせてペダル漕ぎを調整する値。",
         "pedalFields": {
           "rate": "ペダル漕ぎの速さ（°/s）。既定は約 460 °/s（毎秒 1.25 回転）。",
           "hip": "ペダルを 1 漕ぎするごとに腰がどれだけ折れるか（°）。既定は 52°。",
           "knee": "ペダルを 1 漕ぎするごとに膝がどれだけ折れるか（°）。既定は 74°。",
-          "tone": "脚の筋肉が漕いでいる間の筋力を、ラグドールの筋力に対する倍数で示す。既定値は1.5。"
+          "tone": "脚の筋肉が漕いでいる間の筋力を、ラグドールの筋力に対する倍数で示す。既定値は1.5。",
+          "lead": "ペダルをこぐ周期での、股関節に対する膝の先行（ラジアン）。膝は、股関節が上がった後、約 6 分の 1 周で最も曲がります。大きくするほど、先行します。"
         },
         "circle": "体に合わせて腕回しを調整する値。",
         "circleFields": {
           "rate": "腕が回る速さ（°/s）。既定は約 520 °/s（毎秒 1.5 回転）。",
           "reach": "手が肩からどれだけ離れた位置で円を描くかを、腕の長さ単位で表す。既定は 0.85。高いほど、円が大きくなる。",
           "spread": "各円が体の横へどれだけ広がるか（°）。既定は 20°。高いほど、腕が大きく開く。",
-          "phase": "腕回しの間、片方の腕がもう片方の後をどれだけ遅れて追うか（°）。既定は 180°（片腕が上がるとき、もう片方は下がる）。0 の場合は両腕がそろって回る。"
+          "phase": "腕回しの間、片方の腕がもう片方の後をどれだけ遅れて追うか（°）。既定は 180°（片腕が上がるとき、もう片方は下がる）。0 の場合は両腕がそろって回る。",
+          "arm": "回転する肩（と肘）の筋力（ラグドールで設定した値に対する倍数）。風車のように腕を回す力です。大きくするほど、回転が固くなります。",
+          "elbow": "回転する肘の筋力（ラグドールで設定した値に対する倍数）。風車のように腕を回す力です。大きくするほど、回転が固くなります。"
         },
         "shiver": "体に合わせて震えを調整する値。",
         "shiverFields": {
           "angle": "各関節がどれだけ震えるか（°）。既定は約 5°。高いほど、震えがよく見える。",
           "rate": "震えの速さ（°/s）。既定は約 3,440 °/s（毎秒ほぼ 10 回転）。",
-          "tone": "震えの間の筋力を、ラグドールの筋力に対する倍数で示す。既定値は3。"
+          "tone": "震えの間の筋力を、ラグドールの筋力に対する倍数で示す。既定値は3。",
+          "phase": "各関節の震えが、前の関節の震えに遅れて追従する位相のずれ（ラジアン）。2 つの関節が揃うことはありません。大きくするほど、震えの位相がずれます。",
+          "spread": "各関節が最初の関節より速く震える周波数の割合（順位 1 段ごと、順位を 3 で割った余り）。2 つの関節が揃うことはありません。大きくするほど、リズムが分かれます。"
         },
         "spasm": "体に合わせて痙攣を調整する値。",
         "spasmFields": {
           "angle": "各関節がどれだけ収縮するか（°）。既定は 20°。高いほど、痙攣が激しくなる。",
           "rate": "ひきつりの速さ（°/s）。既定は約 5,160 °/s（毎秒ほぼ 15 回転）。",
           "tone": "痙攣の間の筋力を、ラグドールの筋力に対する倍数で示す。既定値は3。",
-          "arch": "痙攣の間、背中がどれだけ反るか（°）。既定は 17°。"
+          "arch": "痙攣の間、背中がどれだけ反るか（°）。既定は 17°。",
+          "phase": "各関節の痙攣が、前の関節の痙攣に遅れて追従する位相のずれ（ラジアン）。大きくするほど、痙攣の位相がずれます。",
+          "spread": "各関節が最初の関節より速く痙攣する周波数の割合（順位 1 段ごと、順位を 4 で割った余り）。大きくするほど、リズムが分かれます。"
         },
         "flail": "体に合わせて手足のばたつきを調整する値。",
         "flailFields": {
           "beat": "ばたつく手足が揺れる間隔（秒）。既定は 0.22 秒。低いほど、速くばたつく。",
           "tone": "体が暴れている間の筋力を、ラグドールの筋力に対する倍数で示す。既定値は2.5。高いほど、動きが激しくなる。",
           "run": "ばたつく間、体を足の上で移動させる力を、体重に対する割合で表す（0〜1）。既定は 0.1。",
-          "roll": "ばたつく間、体が自分の周りで転がる速さ（°/s）。既定は約 230 °/s。"
+          "roll": "ばたつく間、体が自分の周りで転がる速さ（°/s）。既定は約 230 °/s。",
+          "apart": "2 つ目の手の、1 つ目の手に対する遅れ（1 回のはばたきに対する割合）。大きくするほど、手が交互に打ちます。",
+          "off": "振り回される手が着地する、パーツの表面の前の距離（メートル）。大きくするほど、手が遠くで止まります。"
         },
         "sway": "体に合わせて揺れを調整する値。",
         "swayFields": {
@@ -7197,7 +8620,9 @@
           "period": "揺れ 1 往復の時間（秒）。既定は 2.6 秒。高いほど、ゆっくり揺れる。",
           "droop": "体が揺れる間、頭がどれだけ垂れるか（°）。既定は 26°。",
           "slack": "揺れの間に筋肉が力を抜く割合（0〜1）。既定は 0.6。高いほど、体はぐにゃりとする。",
-          "slow": "体が朦朧としているとき、反応が何倍遅くなるか。既定は 2（2 倍遅い）。1 の場合は何も変わらない。"
+          "slow": "体が朦朧としているとき、反応が何倍遅くなるか。既定は 2（2 倍遅い）。1 の場合は何も変わらない。",
+          "across": "体重が前方を横切ってずれていく速度（前方に沿った速度に対する割合）で、そのずれの分だけ出だしが進みます。大きくするほど、横に揺れます。",
+          "phase": "体重の横方向のずれが、前方のずれに対して始まる位相のずれ（ラジアン）。大きくするほど、2 つの揺れの位相がずれます。"
         },
         "flinch": "体に合わせてひるみを調整する値。",
         "flinchFields": {
@@ -7218,13 +8643,16 @@
           "force": "部位にかかる引っ張りの最大値を、体重に対する割合で表す。既定は 1.6。高いほど、体は激しく引かれる。",
           "time": "1 回の引っ張りが続く時間（秒）。既定は 0.25 秒。",
           "give": "引かれる手足がどれだけ譲るかを、0〜1 で表す。筋肉は抵抗せず、伸ばされるままになる。既定は 0.7。",
-          "lift": "持ち上げる点や方向が与えられていないとき、持ち上げで部位がどれだけ上がるかを、体の身長単位で表す。既定は 0.25。"
+          "lift": "持ち上げる点や方向が与えられていないとき、持ち上げで部位がどれだけ上がるかを、体の身長単位で表す。既定は 0.25。",
+          "ease": "最大の引きの割合。これを下回ると、ウインチが減速して止まります。大きくするほど、止まり方が穏やかになります。",
+          "hertz": "全身がロープにぶら下がったときにロープが振動する周波数（Hz）。臨界減衰で、関節とともに解けるだけの柔らかさがあり、ぶら下がった体は 6 で約 7 mm 沈む。高いほど、ロープは硬くなる。"
         },
         "blast": "体に合わせて爆風を調整する値。",
         "blastFields": {
           "reach": "爆風の中心から、押す力が半分になる距離を、体の身長単位で表す。既定は 2。押す力は、限界で止まらず距離とともに弱まる。",
           "lift": "爆風の押す力のうち、体を平らに押すのではなく持ち上げる割合。既定は 0.35。高いほど、地面から離れる。",
-          "stun": "爆風の後、体が朦朧としている時間（秒）。既定は 1.2 秒。高いほど、回復に時間がかかる。"
+          "stun": "爆風の後、体が朦朧としている時間（秒）。既定は 1.2 秒。高いほど、回復に時間がかかる。",
+          "weak": "爆風が一度に奪う筋肉の割合。その後、気絶の間に戻っていく。高いほど、爆風のあとで体はぐったりする。"
         },
         "stream": "体に合わせて空気や水の流れを調整する値。",
         "streamFields": {
@@ -7234,13 +8662,19 @@
         "weightlessFields": {
           "tone": "無重力でポーズを保つ筋肉の筋力を、ラグドールの筋力に対する割合で示す。既定値は0.35。低いほど、体はぐにゃりと漂う。",
           "arms": "無重力のとき腕がどれだけ上がるか（°）。既定は 34°。",
-          "knees": "無重力のとき膝がどれだけ曲がるか（°）。既定は 29°。"
+          "knees": "無重力のとき膝がどれだけ曲がるか（°）。既定は 29°。",
+          "apart": "浮いている各手の横方向の開きと肘の引きを、右方向と前方向の長さ 1 に対する割合で表す。高いほど、手と肘は大きく開く。",
+          "elbows": "浮いている腕の肘の引きを、前方向の長さ 1 に対する割合で表す。高いほど、肘は大きく曲がる。",
+          "floats": "浮くようになる、取り除かれた体重の割合（無重力または水に支えられた状態）。バランスも着地もなくなる。高いほど、浮くにはより多く軽くする必要がある。",
+          "hips": "浮いている体の股関節の曲げを、膝の曲げに対する割合で表す。高いほど、股関節はよく曲がる。",
+          "reach": "浮いている手を保つ肩からの距離を、腕の長さに対する割合で表す。高いほど、手は遠くなる。"
         },
         "recoil": "体に合わせて反動を調整する値。",
         "recoilFields": {
           "give": "反動を受けたとき、撃つ腕がどれだけ譲るかを、0〜1 で表す。既定は 0.6。0 の場合は硬いまま。",
           "climb": "反動のうち、照準を持ち上げる割合。既定は 0.3。高いほど、射撃のたびに照準が上がる。",
-          "time": "反動の後、腕が戻るまでの時間（秒）。既定は 0.3 秒。"
+          "time": "反動の後、腕が戻るまでの時間（秒）。既定は 0.3 秒。",
+          "far": "反動の影響で狙う手首の最大の引きを、腕の長さに対する割合で表す。高いほど、反動は大きくなる。"
         },
         "health": "体に合わせて体力を調整する値。",
         "healthFields": {
@@ -7255,7 +8689,8 @@
         "injured": "体に合わせて負傷した手足を調整する値。",
         "injuredFields": {
           "weak": "負傷した手足が失う筋力の割合を、0〜1 で表す。既定は 0.85。1 の場合は力がなく垂れ下がる。",
-          "lean": "手足が負傷したとき、重心がもう一方の脚へどれだけ移るかを、脚の長さ単位で表す。既定は 0.06。"
+          "lean": "手足が負傷したとき、重心がもう一方の脚へどれだけ移るかを、脚の長さ単位で表す。既定は 0.06。",
+          "spared": "手足の力のうち、失っても影響を受けない割合。反射も動作ももはやそれを置かず、引きずられる。高いほど、手足が引きずられるまでに失う力は大きくなる。"
         },
         "fatigue": "体に合わせて疲労を調整する値。",
         "fatigueFields": {
@@ -7265,7 +8700,8 @@
         },
         "water": "体に合わせて水の影響を調整する値。",
         "waterFields": {
-          "density": "水の中で体を減速させるもの（立方メートルあたりのキログラム）。既定は 1,000（水）。泥は約 1,700。水面下の各部位は、面の面積と、液体の中での速度の二乗に応じて減速される。"
+          "pull": "足裏を水から出すための脚の最大の押し力を、体重に対する割合で、その力に応じて表す。環境が脚を引き止める力を超えると、脚はそこに留まり、歩けなくなる。高いほど、粘度の高い環境でも進める。",
+          "wade": "水中の体が歩くとき、各足を水面より上に上げる高さ（メートル）。水の中を歩き、その分だけ歩幅が長くなり、足場を警戒するときのように腕を広げる。0 は、乾いた地面のように歩く。"
         },
         "strike": "体に合わせて打撃を調整する値。",
         "strikeFields": {
@@ -7277,7 +8713,327 @@
         "fractureFields": {
           "strength": "関節が耐える曲げを、メガパスカルで表す（関節がつなぐ 2 つの部位のうち細い方と同じ太さの丸い梁にかかる応力）。既定は 0。何も壊れず、壊れていたものも元どおりになる。2 の場合、大人の肘は約 100 N·m、膝は約 200 N·m、股関節は約 800 N·m で折れる。",
           "give": "壊れた関節が、各制限を超えてどれだけ回るか（°）。既定は 57°。高いほど、手足は目に見えて曲がる。",
-          "time": "関節が衝撃を受け止めるのにかかる時間（秒）。既定は 0.05 秒。関節の制限が保持するものは、この時間にわたって均される。物理の 1 ステップで起きる急停止は、この長さの衝撃として扱われる。"
+          "time": "関節が衝撃を受け止めるのにかかる時間（秒）。既定は 0.05 秒。関節の制限が保持するものは、この時間にわたって均される。物理の 1 ステップで起きる急停止は、この長さの衝撃として扱われる。",
+          "density": "人の平均密度（kg/m³、約 1000）。カプセルが自分の質量より細い質量を含む部位（太った体や筋肉質の体、衣服、鎧）は、その比の平方根だけ骨の半径が小さくなり、その密度での質量と同じだけの太さになる。より密度の高い部位はカプセルを保つ。0 は、どれも小さくしない。"
+        },
+        "beam": "「梁」アクトの値。体は細い梁の上でバランスを保つ。",
+        "beamFields": {
+          "arms": "ぶら下がった位置から、脇に対する腕の開きをラジアンで表す。梁の上では、人はほぼ水平に腕を保つ。高いほど、腕は大きく開く。"
+        },
+        "belt": "「シートベルト」アクトの値。腰と肩のストラップが体を座席に留める。",
+        "beltFields": {
+          "damping": "ストラップの減衰を、臨界減衰に対する割合で表す。ストラップは伸びをほとんど返さない。高いほど、体はストラップ上で早く揺れなくなる。",
+          "hertz": "ストラップの伸びに対して体が振動する周波数（Hz）。高いほど、ストラップは硬く、反動は速くなる。",
+          "slack": "各ストラップが留めた位置を超える長さ（メートル）。巻き取り機でロックされたベルトは、止まるまで 2〜5 cm 繰り出される。高いほど、体は止められる前に大きく動く。",
+          "strength": "ストラップが繰り出す前に保持する張力を、支える重さ（体の半分）の倍数で表す。高いほど、ストラップは緩みを出すまでに強く耐える。"
+        },
+        "bounce": "「バウンド」アクトの値。体は足元で沈むものの上で跳ね返る。着地（ロールの技能）と同じ訓練を積んでいる。",
+        "bounceFields": {
+          "arms": "バウンド中の、ぶら下がった位置から脇に対する腕の開きをラジアンで表す。高いほど、腕は高く上がる。",
+          "hips": "キャンバス上での膝の曲げ 1 ラジアンあたりの股関節の曲げ。胴を足の上に保つ曲げ。高いほど、体は股関節でよく曲がる。",
+          "pump": "バウンドの底でキャンバスを沈めるための膝の曲げ（ラジアン）。股関節がそれに続く。高いほど、より高く上がり、キャンバスが沈むときはより低く下がる。",
+          "strength": "各脚の股関節と膝がキャンバス上で担う体重の割合を、骨の長さに応じて表す。トランポリン選手は下で体重の約 3 倍を受ける。高いほど、脚は強くなる。",
+          "tone": "バウンド中の胴と首の筋肉の硬さを、ラグドールで設定した値に対する倍数で表す。体はまっすぐに保たれる。高いほど、まっすぐに保つ。"
+        },
+        "bullet": "弾（射撃）への反応のうち、押す力を超える部分。傷の弱さとその回復、連射の蓄積、骨と肉の違い、驚き。既定値では何も起きない。",
+        "bulletFields": {
+          "adds": "衝撃が、それまでの衝撃が残した弱さに加わる方法。0 は大きい方のみ、1 は残りに対するその割合で、すでによろめいている体に弾が当たり続ける連射のようになる。",
+          "bone": "骨が肉より弾をどれだけよく止めるか。骨盤、胸、肩、首、頭に当たると、筋肉のはじけは倍数だけ強くなり、たわみは同じ倍数だけ小さくなる。押す力と回転は弾のままで、腹や手足では要求どおり。",
+          "flinch": "衝撃時の驚き。「驚き」アクトが、射撃の方向からこの重みで要求され、ガードを上げ、胴をそらし、膝を曲げる。高いほど、体は縮こまる。",
+          "give": "当たった部位とそこからぶら下がる部位がすぐに崩れる割合。一撃によるよろめきと同じだが、弾の押す力に関係しない。当たった腕はぶら下がり、当たった脚は曲がる。高いほど、より力が抜ける。",
+          "recover": "弱さの期間が過ぎたあと、傷が全力に戻るまでにかかる時間（秒）。高いほど、回復は遅くなる。",
+          "weak": "傷が弱いままでいる時間（秒）。高いほど、体は回復する前に長く弱ったままになる。",
+          "wear": "各衝撃が全身の筋肉とグリップから奪う割合。傷のたわみと同じように加算され、回復する。一撃は揺さぶり、連射は倒す。高いほど、体は早く消耗する。"
+        },
+        "bump": "動いている体がキャラクターにぶつかったときのよろめきの値。反射が衝撃から感じ取るもの。",
+        "bumpFields": {
+          "felt": "衝撃の感じ方の強さ。0 は何もなし（押されるだけ）、1 はこの衝撃量の一撃のよう、それ以上は恐れていた一撃。高いほど、体はよく反応する。",
+          "share": "ぶつかった体がもたらす衝撃の部分だけを感じる度合い（部位に向かうその体自身の速度。地面と接近速度に対して）。0 は、動いているのがどちらでも一撃のすべて。1 は、その部分のみで、歩いて越える障害物からは何もなく、止まっている自分にぶつかる体からはすべて。"
+        },
+        "carried": "「運ばれる」アクトの値。体は、他の人の腕、ストラップ、担架など、支えるものに運ばれる。",
+        "carriedFields": {
+          "heldUp": "運ぶものが体から取り除くべき重力の割合。体が保持され、自由落下しないようにするため。高いほど、はっきり支える必要がある。",
+          "hips": "意識のある体の股関節の前への曲げをラジアンで表す（腕に抱かれた体で約 50°）。高いほど、より曲がる。",
+          "hug": "運ぶものに回した腕が、体を寄せるために掛ける、そのグリップの引きの割合。体は自分で身を引き上げて助ける。高いほど、強くしがみつく。",
+          "knees": "意識のある体の膝の曲げをラジアンで表す（約 70°）。高いほど、脚はより折りたたまれる。",
+          "limp": "意識のない状態で運ばれる体の筋肉をラグドールで設定した値に対する割合で表す。関節は頭と手足の揺れを戻さずに減衰させる（力の抜けた体で約 5 %）。高いほど、形を保つ。",
+          "moving": "運ばれるために、支えるものが体を動かさなければならない速度（メートル毎秒）。それより遅いと、下ろされる（ゆっくりした一歩）。高いほど、速く進む必要がある。",
+          "stand": "置かれた場所で自分の足で立つのに必要な覚醒の最小値。高いほど、より覚醒している必要がある。",
+          "standsOver": "足で立った状態で置かれるために、骨盤が足裏の上になければならない高さを、脚の長さに対する割合で表す。高いほど、より直立している必要がある。",
+          "tone": "意識のある体の胴と首の筋肉をラグドールで設定した値に対する倍数で表す。頭はまっすぐに保たれる。高いほど、頭はよく支えられる。"
+        },
+        "carry": "「運ぶ」アクトの値。両手で持って運ぶ物。",
+        "carryBody": "「体を運ぶ」アクトの値。持ち上げられるか引きずられる別の体（引きずるときは、「運ぶ」の下ろし、持ち上げ、努力と、「押す・引く」の力を伴う）。",
+        "carryBodyFields": {
+          "bow": "引きずっている間の、手の上での胴の傾きをラジアンで表す。高いほど、より前かがみになる。",
+          "lift": "腕で持ち上げる最も重い体を、力に応じて自分の質量に対する割合で表す。鍛えた大人は体重の約 80 % を抱えられる。それを超えると、脇の下で引きずる。高いほど、重いものを運べる。",
+          "pull": "持ち上げるものを胸に引き寄せる腕の曲げ。グリップの引き。高いほど、体は自分に強く密着する。"
+        },
+        "carryFields": {
+          "gap": "胴の前で物を持つ距離（メートル）。0 に近いと、体に接している。高いほど、物を遠くに持つ。",
+          "heavy": "自分の質量に対する割合で、これを超えると胴をまっすぐにしてしゃがんで物を取る。それより軽いと、かがんで取る（人は約 7 kg からしゃがむ）。高いほど、かがむことが多くなる。",
+          "hold": "物の上端より下で、横から取る高さを、その高さに対する割合で表す。4 分の 1 は、中央より上。高いほど、低く取る。",
+          "lag": "持ち上げた物が、手に要求された上昇に対して遅れることのできる量。グリップは腕が支える以上を担わず、物が苦しむまで（数センチ）。高いほど、遅れを許容する。",
+          "lift": "物まで下がって持ち上げるのにかかる時間（秒）（人でおよそ 1 秒）。高いほど、動作は遅くなる。",
+          "near": "歩いて向かう物の近くでの停止距離を、歩く距離に対する割合で表す。常に出発点より近い。高いほど、遠くで止まる。",
+          "reach": "持ち上げた物を手で取る、肩より下の距離を、腕の長さに対する割合で表す。腕はほぼ伸びている。高いほど、遠くで取る。",
+          "setDown": "下ろすときに、グリップがまだ担っている体重の割合。これを下回ると、物は下にあるものの上に乗り、手放される。高いほど、早く手放す。",
+          "setLongest": "置く物を下ろすのに、それでも手放す前に最大でかける、持ち上げ時間の倍数。高いほど、そっと置くことにこだわる。",
+          "squat": "しゃがみの最大の深さ（骨盤を下げた状態）を、脚に対する割合で表す。完全な姿勢でおよそ 40 %。高いほど、より低くなる。",
+          "stoop": "低いものを取るときの胴の前への最大の曲げ（ラジアン）。高いほど、より前かがみになる。",
+          "strain": "重すぎる荷物に挑み、あきらめて手放すまでの時間（秒）。高いほど、粘り強い。",
+          "strainShare": "腕が最大で担うものに対する、グリップが担う割合。許容された遅れを超えて上昇が遅れ、体が苦しむときの割合。高いほど、グリップに荷重がかかっている必要がある。",
+          "walk": "取るように言われた物（運ぶ物、押す物、運ぶか投げる体）に向かって歩き出す距離を、肩から手首までの腕の長さに対する割合で表す。高いほど、歩く前により腕を伸ばす。"
+        },
+        "catching": "「受け止める」アクトの値。自分に向かって飛んでくる物を受け止める。",
+        "catchingFields": {
+          "absorb": "到着速度から停止まで、手がこのように譲る時間（秒）。高いほど、緩衝は柔らかくなる。",
+          "ahead": "飛来するものが自分に届く場所を読む先読み時間（秒）。高いほど、より前方を狙う。",
+          "give": "受け止めたものとともに、手が胸に向かって引く割合。高いほど、より引く。",
+          "inside": "各手の面が、物の側から物の内側を狙う深さを、手の半径単位で表す。手は物に出会い、接触時にその上で閉じる。高いほど、手は深く入る。",
+          "reach": "飛来するものを受け止める肩からの距離を、腕の長さに対する割合で表す。高いほど、腕は伸びる。",
+          "tone": "腕が伸び、そして譲る間の筋肉をラグドールで設定した値に対する倍数で表す。高いほど、腕はしっかりする。"
+        },
+        "crawl": "「這う」アクトの値。地面に沿って腹這いになる。",
+        "crawlFields": {
+          "cadence": "1 回の押しの時間（秒）。片腕の伸びと引き、反対の膝を引き寄せて押す（負傷者の這いは 0.6〜1.2 秒かかる）。高いほど、体はゆっくり這う。",
+          "knee": "押す脚の股関節の曲げ。体の脇に引き寄せ、膝は外向き（ラジアン）。高いほど、膝は高く上がる。",
+          "out": "骨盤の前方を中心に、脇に引き寄せた膝の最大の開き（ラジアン）。高いほど、膝は大きく開く。",
+          "reach": "肩の前で手を置く距離を、手の先までの腕の長さに対する割合で表す。高いほど、手は遠くへ行く。",
+          "reaching": "1 回の押しのうち、腕が伸び、反対の膝を引き寄せている割合。残りの時間は、膝で押しながら引く。高いほど、伸ばす時間が長くなる。",
+          "strength": "引く腕と押す脚が担う体重の割合。各関節は骨の長さに対して、これより強くならない。高いほど、這いは力強くなる。"
+        },
+        "crowd": "「群衆」アクトの値。群衆の中で押される。",
+        "crowdFields": {
+          "felt": "肩を完全に回したとき、押しによって捕捉点が運ばれる距離。高いほど、群衆に運ばれる。",
+          "guard": "前腕を胸の前に保つ距離を、腕の長さに対する割合で表す。息ができるだけの余地。高いほど、ガードは前に出る。",
+          "lift": "足を上げる高さを、歩幅の高さに対する倍数で表す。地面近くで足を引きずる。高いほど、足はより上がる。",
+          "press": "進路を押す体が体重を載せる、重心の前の距離。高いほど、押しの中でより前かがみになる。",
+          "shuffle": "歩幅の時間を、通常の歩幅に対する倍数で表す。流れのリズムに合わせた、小さな速い歩み。高いほど、遅くなる。",
+          "turn": "押しの中で肩を固めるための胴の最大の回転（ラジアン）。高いほど、より横向きになる。"
+        },
+        "dangle": "「ぶら下がる」アクトの値。手でぶら下がり、揺れを抑える。",
+        "dangleFields": {
+          "hips": "揺れの下りで脚を引き上げ、上りで緩めるときの股関節の曲げ（ラジアン）。下で長く、端で短い振り子は勢いを失い、ブランコを押す人とは逆になる。人でおよそ股関節 80°。高いほど、揺れのたびにより減衰する。",
+          "knees": "揺れの下りで脚を引き上げ、上りで緩めるときの膝の曲げ（ラジアン）。下で長く、端で短い振り子は勢いを失う。人でおよそ膝 85°。高いほど、揺れのたびにより減衰する。",
+          "sharp": "脚を折りたたむ状態と緩める状態の切り替わりの鋭さを、揺れのピーク速度に対する割合で表す。脚は端で上がり、下で下がる。それぞれ半揺れのこの割合で。高いほど、切り替わりは急になる。",
+          "swing": "静止からの揺れの振幅（ラジアン）で、これを超えると完全に抑え込む。それより小さければ放っておく。静止した体はまっすぐぶら下がる。数度。",
+          "tone": "ぶら下がっている間の胴と脚の筋肉をラグドールで設定した値に対する倍数で表す。0 は力なく、1 は人のように、2 は張りつめて。高いほど、体は硬くなる。"
+        },
+        "gait": "「千鳥足」アクトの値。クリップなしの歩き方で、既定では酔った人のもの。疲れ切った体にはまた別の系統（疲労歩行）があり、弱い脚には足を引きずる歩き方がある。",
+        "gaitFields": {
+          "base": "中央からの足の開きを、そのアニメーションの姿勢に対する倍数で表す。1 を超えると、広い足幅。高いほど、足は広がる。",
+          "bow": "胴の前への傾きをラジアンで表す。高いほど、より前かがみになる。",
+          "irregular": "各歩幅の前進と時間のランダムなばらつきを、それらに対する割合で表す。高いほど、歩き方は不規則になる。",
+          "lead": "進路に沿った重心上の体重の前進。これが歩く速さで、この前進に振り子の周波数 √(g / h) を掛けたものの約半分（メートル毎秒）。高いほど、歩きは速くなる。",
+          "lift": "足を上げる高さを、通常の一歩の高さに対する倍数で表す。1 未満だと、引きずる。高いほど、足はより上がる。",
+          "limp": "足を引きずることによる反対の脚の歩幅の短縮。弱い脚の、もう一方の力に対する不足分に対する割合。高いほど、足の引きずりは目立つ。",
+          "slow": "反応が遅くなる倍数。遅れた補正。高いほど、遅れて持ち直す。",
+          "sway": "体重の横揺れの振幅。流れていく固有の軌道のリズムで（揺れの周期を参照）。高いほど、体は横に揺れる。",
+          "swing": "歩幅の時間を、通常の一歩に対する倍数で表す。その歩調。高いほど、歩みは遅くなる。"
+        },
+        "giveWay": "「崩れる」アクトの値。筋肉が抜け、気絶する。",
+        "giveWayFields": {
+          "fall": "これを超えて失った筋肉の割合で、脚が崩れて倒れる。最後の筋肉が抜ける前でも。高いほど、長く立っていられる。"
+        },
+        "grabThrow": "「つかんで投げる」アクトの値。別の体をつかみ、そして投げる（「投げる」の勢い、ねじり、傾き、緊張、最後の動作を伴う）。",
+        "grabThrowFields": {
+          "along": "投げる方向と、もう一方の体の勢いの方向との最大のずれ（ラジアン）で、これを超えると手放す。高いほど、早く手放す。",
+          "drive": "投げている間に腰と胴が回る時間（秒）。腰からの投げは 0.3〜0.6 秒かかる。高いほど、投げは遅くなる。",
+          "pull": "勢いをつける間に、腕がもう一方の体を引き寄せる度合いを、グリップの引きの割合で表す。体は足場から浮く。高いほど、より引き寄せられる。",
+          "releaseFrom": "勢いのうち、この運動量で手放すようになる割合。それ以前は保持する。高いほど、手放すのは遅くなる。",
+          "seize": "もう一方の体の反応から、腕を伸ばしてつかむまでの最大の時間（秒）。この時間を過ぎると、何も投げない。高いほど、粘り強い。"
+        },
+        "grip": "手のすべてのグリップ（つかみと、しがみつくアクト）。既定では、手は握ったものすべてを疲れることなく保つ。人の手は自分の体重よりやや多く保ち（負荷）、その負荷で疲れ（疲労）、より軽いものを担うときは休む。",
+        "gripFields": {
+          "light": "グリップが疲れることなく休む、力の割合。約 15 %。高いほど、グリップは疲れずに長く保つ。",
+          "load": "通常の重力下で、体重の引きが新しい手のグリップから吸収する割合。そのグリップをすべて超えると、手は開く。0 はすべてを保ち、開くことも疲れることもない。人はおよそ 0.9。つかみ固有の力が設定されていても、それ以上は保たない。",
+          "rest": "疲れ切ったグリップが、何も持たずに新しい状態へ戻るのにかかる時間（秒）。高いほど、回復は遅くなる。",
+          "tire": "手の疲れの速さ。グリップ全体の下で 1 秒ごとに失われる持久力の割合。0 は決して疲れない。人はおよそ 0.03（負荷あり）で、グリップの半分なら 40 秒、両手で体重ならほぼ 1 分、片手なら数秒保つ。高いほど、手は早く離れる。"
+        },
+        "holdHands": "「手をつなぐ」アクトの値。他の人の手を取って握る。",
+        "holdHandsFields": {
+          "reach": "他の人の手に向かって、肩から手首を保つ距離を、腕の長さに対する割合で表す。それ以上引かれると、腕は譲る。高いほど、腕は伸びる。",
+          "tone": "握る腕の筋肉をラグドールで設定した値に対する倍数で表す。腕として譲る腕。高いほど、腕は抵抗する。"
+        },
+        "hop": "「小さく跳ぶ」アクトの値。小さなジャンプ。",
+        "hopFields": {
+          "crouch": "踏み切る前にかがむのにかかる時間（秒）。その後の押しは、深さを離陸速度で割った値の 2 倍続き、大人でおよそ 0.15 秒。高いほど、ジャンプの準備に長くかける。",
+          "depth": "踏み切り前のかがみの深さ（メートル）。その後の押しは、この深さを離陸速度で割った値の 2 倍続き、大人でおよそ 0.15 秒。高いほど、より低くなる。",
+          "height": "ジャンプの高さ（メートル）。脚が一定の押し力で地面に向かって伸び、√(2·g·高さ) で離陸する。かがみ時の脚の最大の押し力（そのため弱い体は低くしか跳べない）も、脚が受け止める落下も超えない。バランスは飛行の終わりまで待つ。人の小さなジャンプは 5〜10 cm を超える。",
+          "reach": "1 回のジャンプで空中に運ばれる、進路に沿った距離（メートル）。高いほど、ジャンプごとにより進む。",
+          "tuck": "飛行の頂点で、足を腰に向けて引き寄せる距離（膝は折りたたむ）。その後、着地のために下げる。膝はそのとき、足での着地のように譲る。高いほど、脚はより折りたたまれる。"
+        },
+        "ladder": "「はしご」アクトの値。はしごを登る。",
+        "ladderFields": {
+          "apart": "ある段の上の手の間隔と、別の段の上の足の間隔。高いほど、より離れる。",
+          "ball": "足の段上での位置。後ろ向きに、足首から足裏の届く範囲に対する割合で表す。足の前部。高いほど、足は段の上でより前に出る。",
+          "close": "腰を保つ、段の後ろの距離。胴ははしごの近くに留まる。高いほど、体ははしごから離れる。",
+          "lift": "足が置かれる前に、段の上へ上がる高さと後ろへの引き。高いほど、足はより上がる。",
+          "over": "足の動きのうち、置かれる前に段の上に来るまでに費やされる割合。高いほど、足は置かれる前に空中に長く留まる。",
+          "pace": "速度 1 での、手足の動きから次の動きの開始までの遅れ（秒）。人は 0.4〜0.8 秒かかり、登りでおよそ 0.3 m/s。高いほど、登りは遅くなる。",
+          "paces": "手足が、その段がはしごから外れる、ない、折れる、またはあきらめるまでに、グリップ（手は最初の段）を見つけるのに与えられる時間。動きの拍数で表す。反応時間が加わる。高いほど、粘り強い。",
+          "reach": "手が最初の段を取る、肩より上の高さを、腕の長さに対する割合で表す。高いほど、高くつかむ。",
+          "reactions": "手足が、その段がはしごから外れる、ない、折れる、またはあきらめるまでに、グリップ（手は最初の段）を見つけるのに与えられる時間。動きの時間に加えて、反応時間の拍数で表す。高いほど、粘り強い。",
+          "stance": "ある段の上の手の間隔と、別の段の上の足の間隔を、体幅に対する割合で表す。高いほど、より離れる。",
+          "stand": "足の上の腰の高さを、脚に対する割合で表す。立っている段の上で、ほぼ伸びている。高いほど、脚はまっすぐになる。",
+          "strength": "段の上で脚が持ち上げる体重の割合。股関節と膝は、太ももとすねの長さに対して、これより強くならない。高いほど、脚は強くなる。"
+        },
+        "mantle": "「よじ登り」アクトの値。手でぶら下がった状態から、縁を越えて登る。",
+        "mantleFields": {
+          "elbow": "押す腕の肘の横への開きを、縁の後ろで、右方向の長さ 1 に対する割合で表す。高いほど、肘は外に出る。",
+          "give": "体がそれ以上上がらないまま努力し、あきらめてぶら下がったままになるまでの時間（秒）。高いほど、粘り強い。",
+          "lean": "押している間の、縁の上での胴の傾きをラジアンで表す。高いほど、より前かがみになる。",
+          "press": "引きに続く、手の上を越える押しの時間（秒）。高いほど、よじ登りは遅くなる。バーでの懸垂は 1〜2 秒かかる。",
+          "pull": "手までの引きが落ち着くのにかかる時間（秒）（腕の力はぶら下がりから来る）。高いほど、引きは遅くなる。バーでの懸垂は 1〜2 秒かかる。",
+          "reach": "縁から、上に膝と足を置く距離を、脚に対する割合で表す。高いほど、縁の上でより前に出る。",
+          "rises": "あきらめまでの時間内に、体（肩、上がる足裏）が努力を続けるために上がらなければならない追加の高さを、脚に対する割合で表す。高いほど、続けるにはより多く進む必要がある。",
+          "top": "グリップと、登る縁の上面との最大の高さの差を、脚に対する割合で表す。それを超えると上面はなく、バーである。高いほど、離れた縁も受け入れる。",
+          "under": "胸が肩の高さに来たとき、肩が手の下に保たれる距離を、腕の長さに対する割合で表す。そこから、越えて押す。高いほど、肩はより低くなる。"
+        },
+        "oneLeg": "「片足立ち」アクトの値（片足跳びや平均台の上の一歩も）。上げた脚。",
+        "oneLegFields": {
+          "arms": "片足でバランスをとるときの、ぶら下がった位置から脇に対する腕の開きをラジアンで表す。高いほど、腕は大きく開く。",
+          "hip": "上げた脚の太ももの前への上がりをラジアンで表す（膝は後ろに折りたたまれ、足は脚の 4 分の 1 後ろにある。片足で立つ人のよう）。高いほど、太ももは上がる。",
+          "knee": "上げた脚の膝の後ろへの折りたたみをラジアンで表す（太ももは前に上がり、足は脚の 4 分の 1 後ろにある。片足で立つ人のよう）。高いほど、足は後ろに上がる。",
+          "within": "立っている足裏の支えの外で、もう一方の足が地面を離れるために捕捉点が位置してよい距離を、その支えの丸みに対する割合で表す。体重はその上にある。高いほど、平均的なバランスでも足を上げる。"
+        },
+        "pose": "部位固有のポーズ。ゲームがスクリプトまたはアニメーションで関節に要求する回転。",
+        "poseFields": {
+          "speed": "関節が要求されたポーズへ回り、離すと戻る最大の速度（ラジアン毎秒）。人の手足は意識的に 2〜5 rad/s で動く。高いほど、ポーズに早く到達する。"
+        },
+        "pushPull": "「押す・引く」アクトの値。手で進められる物。",
+        "pushPullFields": {
+          "strength": "押すまたは引く最大の力を、体重に対する割合で表す。箱にもたれる人は、よい足場でその約半分を出す。高いほど、重いものを動かす。"
+        },
+        "ride": "「乗る」アクトの値。動くもの、乗り物の中に座る。",
+        "rideFields": {
+          "hips": "座った姿勢での股関節の曲げをラジアンで表す（車の座席でおよそ 80°）。高いほど、より曲がる。",
+          "knees": "座った姿勢での膝の曲げをラジアンで表す（車の座席でおよそ 80°）。高いほど、より曲がる。",
+          "relaxed": "意識のない乗客の筋肉をラグドールで設定した値に対する割合で表す。姿勢は保たれ、衝撃に備えて何も張らず、頭と手足は揺れる。高いほど、姿勢を保つ。",
+          "seat": "座ったまま、骨盤が座席の点から離れてよい距離（メートル）。ベルトを締めた乗客の腰は、事故で 10〜20 cm 動く。それを超えると、放り出される。高いほど、座ったままでいる。",
+          "sit": "要求されてから座るまでにかかる最大の時間（秒）。その時点でそこにいなければ、何にも乗らず、落下に持っていかれる。高いほど、時間は多くなる。",
+          "tense": "身構える乗客の筋肉をラグドールで設定した値に対する倍数で表す。張った首は、力の抜けた首の約 2 倍硬い。高いほど、体は張りつめる。"
+        },
+        "rise": "「起き上がる」アクト（およびクリップなしの「立ち上がる」）の値。自分の筋肉で地面から起き上がる。",
+        "riseFields": {
+          "arms": "膝が下を通る前の、腕の上の肩の高さを、最大の高さに対する割合で表す。高いほど、腕の上でより起き上がる。",
+          "foot": "胴が起き上がる前に、前足を置く腰の前の距離（メートル）。高いほど、足はより前に出る。",
+          "give": "弱すぎて再び倒れるまでに、ある動きに挑み続ける時間（秒）。高いほど、粘り強い。",
+          "hand": "押すために手を置く、肩の前の距離（メートル）。高いほど、手はより前に出る。",
+          "hips": "足が前に出る前の、膝の上の骨盤の高さ（メートル）。高いほど、骨盤は上がる。",
+          "kneel": "四つん這いでの股関節の曲げをラジアンで表す（およそ 90°）。高いほど、より曲がる。",
+          "lunge": "足がその下で前に出るときの、前脚の曲げ（股関節）をラジアンで表す（およそ 110°）。高いほど、ランジは深くなる。",
+          "pace": "各動きの時間（秒）。腹に向きを変える、腕で上がる、膝を引き寄せる、足を前に出す、胴を起こす。人の完全な起き上がりは 2〜4 秒かかる。高いほど、起き上がりは遅くなる。",
+          "prone": "腹を下にしている状態と見なされるための、骨盤の前方の下向きの垂直からの最大のずれ（ラジアン）。それを超えると、まず向きを変える（這うにも有効）。高いほど、向きを変えることは少なくなる。",
+          "strength": "各腕と各脚が持ち上げる体重の割合。どの関節も、骨の長さに対してこれより強くならない。人は 2 本の手足で体重の 0.6〜0.8 で地面から身を押し上げる。少ないと遅くなり、少なすぎると再び倒れる。",
+          "twist": "腹に向きを変えるときの、胴の長さ方向の回転（ラジアン）。高いほど、よりねじれる。",
+          "upright": "足を置いた状態で、バランスが起き上がらせるための、垂直からの胴の最大の傾き（ラジアン）。バランスを失う 60° をかなり下回る。高いほど、傾いたまま起き上がる。"
+        },
+        "roll": "鍛えた人のように受ける高所からの落下の値。足から、脚は譲り、脚が受け止める分を超えるとロールし、ロールが耐える分を超えると腕と脚で地面に出会う。",
+        "rollFields": {
+          "absorb": "足での着地を脚が受け止めるときの、腰の最大の下がりを、脚に対する割合で表す。深いスクワットは 0.4〜0.5。高いほど、脚はより曲がる。",
+          "brake": "通常の重力下での、両脚を合わせた最大の押し力を、体重に対する倍数で表す。力と最も弱い脚に応じて、運んでいるものと分け合う。わざと着地する人で 3〜5。脚のあらゆる押し（着地のブレーキ、ジャンプ、バランス、回避、走り）を制限する。緩衝により、大人でおよそ 1 m の落下を立ったまま受け止める。",
+          "ready": "着地するために脚が下に入る、胸の衝撃までの時間（秒）。腕は地面を探さず回り続ける。高いほど、脚は早く準備する。",
+          "rise": "再び足で立ってから、しゃがんだ姿勢から起き上がるのにかかる時間（秒）。高いほど、起き上がりは遅くなる。",
+          "run": "着地して足で立ったままでいられる、地面に沿った最大の速度（メートル毎秒）。それを超えると、その方向にロールする。高いほど、高速でも立ったままでいる。",
+          "skill": "着地をどれだけ習得しているか。0 は一般的な体（腕を伸ばし、落下の着地を超えると崩れる）、1 は鍛えた人のもの。脚の深さと起き上がりの速さは、この割合になる。高いほど、着地は上手くなる。",
+          "time": "ロールの最大の時間（秒）。この時間を過ぎるか、一周する前に遅くなると、地面に留まる。高いほど、ロールは長く続けられる。",
+          "twist": "ロール中の、胴の長さ方向の回転（ラジアン）。側の肩を前にして、ロールはこの肩を通り、背中を横切り、頭を通ることはない。高いほど、ねじれは強くなる。",
+          "up": "ロールから起き上がれる、最大の着地速度（メートル毎秒）。大人でおよそ 8 m/s（3.5 m の落下）。それを超えると、腕と脚で地面に触れ、衝撃とともにロールし、倒れたままになる。",
+          "upright": "脚が着地を受け止めるための、到着時の胴の最大の傾き（ラジアン）。人は約 30° まで足で着地する。それを超えると、ロールする。高いほど、傾いた着地を許容する。",
+          "way": "これを下回ると、ロールが腹の上で進む速度（メートル毎秒）。固有の方向はない。高いほど、ロールは早く方向を失う。"
+        },
+        "slip": "足裏が滑る地面でのバランスの値。置かれた足裏は、その接触の摩擦（自分と地面の平均）が保つ分だけ保ち、それ以上は保たない。それを超えると滑り、体は警戒し、落ち着く時間をかけて落ち着く。",
+        "slipFields": {
+          "arms": "警戒するときの、ぶら下がった位置から脇に対する腕の開きをラジアンで表す。氷の上では、人は約 45° に広げる。高いほど、腕は大きく開く。",
+          "calm": "足が再び保持してから、警戒したままでいる時間（秒）。高いほど、長く警戒する。",
+          "crouch": "警戒したときの、膝を曲げた姿勢の下がりを、脚に対する割合で表す。高いほど、より低くなる。",
+          "felt": "バランスが地面に沿って置かれた足裏に要求するもののうち、そのグリップに対して感じられる割合。0 は何もなし（すべてを保ち、払われたときだけ滑る）。1 はすべてで、世界の摩擦を超えない。それを超えると滑り、体は警戒する。アクト（回避、走り）の押しは、いずれにせよグリップに制限される。",
+          "lift": "警戒したときに足を上げる高さを、通常の一歩の高さに対する倍数で表す。1 未満だと、足を引きずる。高いほど、足はより上がる。",
+          "quick": "警戒したときの歩幅の時間を、通常の一歩に対する倍数で表す。速い歩みで、各歩は、グリップが脚の傾きを許す以上に重心から遠くには置かれない。高いほど、歩みは遅くなる。",
+          "slope": "置かれた足が、足首の限界の範囲で地面の法線に向きながら、下の斜面に沿う度合い。0 は何もなし（置いたときの角度のまま、かかとやつま先で）。1 は斜面に平らに置く。高いほど、足は斜面に従う。",
+          "sweep": "支える脚（すね、足）への下段の打撃のうち、置かれた足裏が地面に沿って受ける割合。0 は何もなし、脚がすべてを受ける。1 はすべてで、足裏は摩擦が保つ分を超えて、足払いのように姿勢から引き剥がされる。高いほど、下段の打撃で足が滑る。"
+        },
+        "swim": "「泳ぐ」アクトの値。世界の水中での動き。頭を水から出す平泳ぎ（腕が後ろに引き、その後、脚が遅れて蹴る）と、手足を運ぶ水の抵抗。既定では泳ぎを習っておらず、もがく。",
+        "swimFields": {
+          "climb": "泳ぐ方向の水平より上の傾きをラジアンで表す。動きは、頭を上げた平泳ぎのように、息をするため頭を水から出す。高いほど、体を起こして泳ぐ。",
+          "hips": "蹴る前に脚を引き寄せるときの股関節の曲げをラジアンで表す（およそ 60°）。高いほど、股関節はより曲がる。",
+          "knees": "蹴る前に脚を引き寄せるときの膝の曲げをラジアンで表す（およそ 90°）。高いほど、膝はより曲がる。",
+          "lag": "腕が引いたあと、脚が蹴る動きの割合。平泳ぎで半分。高いほど、脚は遅く蹴る。",
+          "power": "習熟したときに、腕が引き、脚が蹴る動きの割合。高いほど、推進の局面は長くなる。",
+          "pull": "引くときに手が肩の後ろを通る距離を、腕の長さに対する割合で表す。高いほど、引きは後ろまで届く。",
+          "reach": "引く前に手が行く、方向に沿った肩の前の距離を、腕の長さに対する割合で表す。高いほど、腕はより伸びる。",
+          "skill": "泳ぐ技能。1 では、引きと蹴りが各動きの割合を担い、速く、回復はゆっくりで、水は引き寄せるより押しのけられる。0 は泳げない体で、何も進めずにもがき、水より重くて沈む。泳ぐ人はそれより軽い。高いほど、よく泳ぐ。",
+          "strength": "泳ぐ手足の各関節が担う体重の割合を、骨の長さに応じて表す。人の腕は水中で約 50〜100 N を引く。高いほど、動きは力強くなる。",
+          "stroke": "泳ぎの 1 動作の時間（秒）。人の平泳ぎは 1.2〜1.8 秒続く。高いほど、泳ぎは遅くなる。",
+          "sweep": "引くときに、手が各側へ開く横の距離を、腕の長さに対する割合で表す。高いほど、腕は大きくかく。"
+        },
+        "swing": "「振る」アクトの値。手に持ったものを、ある点に向かって振る。バットや剣（「打つ」の緊張と傾き、「投げる」のムチを伴う）。",
+        "swingFields": {
+          "ahead": "フォロースルーの終わりまでに、腕が手首の前へ弧に沿って引かれる最大の距離（ラジアン）。最短の回りは弧を通る。高いほど、動作は大きくなる。",
+          "back": "腕が一撃の後ろへ、弧に沿って引き戻される距離（ラジアン）。高いほど、振りかぶりは大きくなる。",
+          "blowFrom": "一撃への戻りの道のうち、そこからその動作と読み取られる割合。高いほど、一撃にむけてより進んでいる必要がある。",
+          "give": "一撃が当たったときに腕が譲る度合い。無から、筋肉と保持のすべてまで。高いほど、受け止める。",
+          "recover": "動作を終えるか、一撃が当たってから、元に戻るのにかかる時間（秒）。高いほど、持ち直しは遅くなる。",
+          "struck": "一撃が当たるために、手首が減速する最高速度の割合。振っているものは、出会ったものに止められる。高いほど、一撃は早く数えられる。",
+          "through": "一撃を超えて動作を続ける距離（ラジアン）。高いほど、フォロースルーは大きくなる。",
+          "tilt": "一撃の方向を軸にした、水平に対する弧の傾きをラジアンで表す。0 はバットの水平なスイング、1.57 は上から下への剣の一撃。高いほど、一撃は上から来る。",
+          "twist": "振りかぶりでは後ろへ、腕の前では前へ向かう胴の回転（ラジアン）。高いほど、上半身はよりねじれる。",
+          "windUp": "振りかぶりの時間（秒）。高いほど、一撃の準備はゆっくりになる。"
+        },
+        "tear": "もげた手足の値。その関節は完全に消え、部位は別の体になる。既定値では何も起きない。",
+        "tearFields": {
+          "strength": "関節が耐える引きを、つなぐ 2 つの部位のうち細い方の断面にかかる応力で表し、時間で平均する。この値に π r² を掛けた値を超えると、関節は譲る（人の肉、皮膚、腱は約 1〜3 に耐え、手首は数キロニュートン。爆発でもげる）。0 は何ももげない。"
+        },
+        "throwing": "「物を投げる」アクトの値。手が持っているものを投げる。",
+        "throwingFields": {
+          "arc": "地面より上の投げの角度（ラジアン）。この角度の方向に沿って、または、より高い点ならこの角度以上の急さで、点に向かって。高いほど、投げは山なりになる。",
+          "arcOver": "投げの角度より高い点に対して、軌道が要求する追加の傾き（ラジアン）。高いほど、高い的に向かってより高く投げる。",
+          "draw": "投げに沿って手が引き戻される距離。手が投げる道。高いほど、腕は後ろまで引かれる。",
+          "driveMost": "投げまたは動作が、振りかぶりから腕を押す最大の時間（秒）。その時点で腕が与えなかったものは、もう与えられない。高いほど、加速は長く続く。",
+          "elbowFrom": "手首の進みのうち、肘が振りかぶったまま保たれ、肩のあとで放される範囲の割合。高いほど、振りかぶったままの時間は長くなる。",
+          "follow": "物を放したあとの、フォロースルーの動作の時間（秒）。高いほど、フォロースルーは遅くなる。",
+          "followDown": "手が動作を延ばす下向きの距離を、腕の長さに対する割合で表す。高いほど、腕は下がる。",
+          "followOn": "放したあとも、手が投げに沿って動作を延ばす距離を、腕の長さに対する割合で表す。放す点より先を狙うのにも使われる。高いほど、フォロースルーは長くなる。",
+          "lean": "体重が後ろ足に移り、その後前に移る割合。高いほど、体重を大きく移す。",
+          "oneHand": "片手で投げられる最大の質量を、自分の質量に対する割合で表す。大人で数キロ。高いほど、片手で重いものを投げる。",
+          "overAhead": "片手の肩越しの投げの放す点。肩の前の距離を、肩から手首までの腕の長さに対する割合で表す。高いほど、遠く前で放す。",
+          "overUp": "片手の肩越しの投げの放す点。肩より上の高さを、腕の長さに対する割合で表す。高いほど、高く放す。",
+          "passAhead": "胸から押し出す、両手の投げの放す点。肩の前の距離を、腕の長さに対する割合で表す。高いほど、遠く前で放す。",
+          "passDown": "両手の投げの放す点。肩より下の距離を、腕の長さに対する割合で表す。高いほど、低く放す。",
+          "passDraw": "両手の投げの道のりの、通常の引きに対する短縮を、その割合で表す。高いほど、道のりは短くなる。",
+          "tone": "関節が保持なしで押すときの、投げる腕の筋肉をラグドールで設定した値に対する倍数で表す。その努力が物に速度を与え、1 kg の物は大人の手を約 10 m/s で離れ、10 kg の物は約 5 m/s。高いほど、投げは力強くなる。",
+          "twist": "片手の振りかぶりでは後ろへ、投げでは前へ向かう胴の回転（ラジアン）。高いほど、上半身はよりねじれる。",
+          "twistLead": "投げや動作の勢いは、体が外へ向かうムチである。胴と体重が、手首の道のりのこの割合だけ腕より先に回る。高いほど、体は腕より先行する。",
+          "windUp": "振りかぶりの時間（秒）。腕は後ろへ引かれ、胴は回り、体重は後ろにある。高いほど、投げの準備はゆっくりになる。",
+          "wristFrom": "手首の進みのうち、手首が振りかぶったまま保たれ、肘のあとで放される範囲の割合。高いほど、振りかぶったままの時間は長くなる。"
+        },
+        "trip": "見えなかったものに足が引っかかったときのバランスの値。動いている足が、進路にあるものに引き止められる。",
+        "tripFields": {
+          "felt": "動いている足の歩みに対する遅れのうち、感じられる割合。0 は何もなし（進路にあるものが足を止めても感じず、歩みはできるだけ続く）。1 はすべてで、許容された遅れを超えて引き止められると、引っかかる。高いほど、つまずきやすい。",
+          "lag": "動いている足が、進路にあるものに引き止められ、引っかかる前に、歩みの目標に対して遅れてよい量（メートル）。高いほど、引き止められるのを許容する。",
+          "lift": "この歩みで足を上げる高さを、通常の一歩の高さに対する倍数で表す。歩道の縁のように早めに上げる。もう一方が引っかかったものを越える分。高いほど、足はより上がる。",
+          "lower": "引っかかった足が、止められた場所へ下りるのにかかる時間（秒）。人はおよそ 0.1 秒で下ろす。高いほど、ゆっくり置く。",
+          "quick": "立て直しの一歩の時間を、通常の一歩に対する倍数で表す。素早い回復の一歩。高いほど、遅くなる。"
+        },
+        "wallPush": "「壁に手をつく」アクトの値。よろめいて向かう壁に手を置く。",
+        "wallPushFields": {
+          "give": "手が保つ前に、速度を受けて肘が壁に対して譲る距離。この距離で腕が止められるより速いと、前腕で壁を受ける。高いほど、腕はより譲る。",
+          "reach": "壁を探す、胸の前の距離。反応の間にその速度で進む距離を超えた分。腕 1 本と一歩の壁は、届く壁である。高いほど、遠くを探す。",
+          "strength": "壁に対する各腕の最大の押しを、体重に対する割合で表す。どの関節も、骨の長さに対してこれより強くならない。体を止め、足に押し戻すもの。人の 2 本の腕は、体重のおよそ 0.3〜0.8 でよろめきを止める。高いほど、よく立て直す。",
+          "turn": "前腕で壁を受けるときに顔をそむける、頭の回転（ラジアン）。高いほど、頭はよりそむく。"
+        },
+        "wallSlide": "「壁に沿って滑る」アクトの値。壁に押し返され、座るまで滑る。",
+        "wallSlideFields": {
+          "chin": "壁から離れる、頭の前への傾きをラジアンで表す。高いほど、頭は下がる。",
+          "driven": "壁を探させるために押される、地面での最小の速度。後ろ、またはよろめきながら近づく前の壁を探す。静止している体や、揺れている体は探さない。高いほど、強く押される必要がある。",
+          "give": "各脚の股関節と膝が、譲るときになお担う体重の割合。半分を下回ると体の下で曲がり、より多く担うほど遅くなる。高いほど、滑りは遅くなる。",
+          "hips": "壁に寄りかかって座るときの股関節の曲げをラジアンで表す。膝を立て、床に座る人のように、股関節でおよそ 80°。高いほど、股関節はより曲がる。",
+          "knees": "壁に寄りかかって座るときの膝の曲げをラジアンで表す。膝を立て、およそ 90°。高いほど、膝はより曲がる。",
+          "reach": "後ろへ下がるときに、胸から壁を探す背後の距離（メートル）。高いほど、遠くを探す。",
+          "time": "股関節と膝が座る姿勢まで曲がる時間（秒）。高いほど、座るのは遅くなる。",
+          "tone": "滑っている間の胴と首の筋肉をラグドールで設定した値に対する倍数で表す。胴は壁に沿ったままで、頭は離れる。高いほど、体は保たれる。"
         }
       },
       "measures": {
@@ -7286,7 +9042,7 @@
         "arm": "肩から手先までの長さ。両腕の平均で、メートル。腕で指定された設定はこれに合わせて変わる。腕がない体では、高さの 0.44。"
       },
       "behaviours": {
-        "id": "カタログの振る舞い。「perform」はトリガー（反射の重み、射撃、呼びかけ、設定）を通じて開始する。与えられたパラメータ、またはデフォルトで。「show」は全体を再生する：必要とする反射、トリガー、そして体に行うこと。「attach」は、ページがワールドに追加するジョイント：「perform」も「show」も受け付けない。",
+        "id": "カタログの振る舞い。「perform」はトリガー（反射の重み、射撃、呼びかけ、設定）を通じて開始する。与えられたパラメータ、またはデフォルトで。「show」は全体を再生する：必要とする反射、トリガー、そして体に行うこと。「attach」は、ゲームがスクリプトでワールドに追加するジョイント：「perform」も「show」も受け付けない。",
         "state": "ragdoll の状態テストが読むもの：「standing」（立っている）は、足で立っていて、ぐにゃりとせず、倒れず、バランスを崩さず、膝をついていない間。それ以外は、反射が報告するもの。「show」の振る舞いは、その行が指定する状態で終わる。"
       },
       "getUpClips": {
@@ -7309,7 +9065,453 @@
         "ragdolls": "同時にシミュレートするラグドールの数。超えると、カメラから最も遠いものから解放される（「アクティブ」はアニメーションに従い、「脱力」はスリープする）。シミュレーションの範囲外のものも同様。"
       },
       "acts": {
-        "name": "ラグドールに求めるアクト（動作）：傾く、しゃがむ、震える、回避する、爆風を受ける、打つなど。「アクティブ」なラグドールはすべてを行い、「脱力」のものはバランスを必要としないものだけを行う。複数のアクトを同時に動かせる。"
+        "name": "ラグドールに求めるアクト（動作）：傾く、しゃがむ、震える、回避する、爆風を受ける、打つなど。「アクティブ」なラグドールはすべてを行い、「脱力」のものはバランスを必要としないものだけを行う。複数のアクトを同時に動かせる。",
+        "options": "各アクションを名前ごとに。何をするか、どれだけ続くか、取る各オプションとともに、その種類、既定値、範囲、単位、意味。",
+        "optionsFields": {
+          "afloat": "世界の水（物理の水）の中の体のように振る舞う。水だけが、押しのけた水の重さを各部位に担わせ、動きを遅くし、泥ならそれを引き止める。十分に浸かると浮き、バランスも着地もなくなる。水中で立つと、水の中を歩く。その場所に水がなければ、何も体を支えない。解除するまで保たれる。",
+          "afloatFields": {
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "avoid": "体の胴と頭から伸びる手を、体自身から離す。解除するまで保たれる。",
+          "avoidFields": {
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "beam": "細い梁の上のようにバランスを保つ。足は一直線に置き、かかととつま先をつけ、歩みは線の上に置き、腕を広げ、足裏の下にあるものに支えを取る。解除するまで保たれる。",
+          "beamFields": {
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "belt": "触れているもの（座っている座席、担架。指定された点では世界）に、骨盤と胸をストラップで留める。腰と斜めのシートベルトが乗客を保つのと同じ。各ストラップは、置かれた長さに緩みを加えた長さで、それを超えて布のストラップのように伸び、その耐える力を超えて譲り、体を押すことなく保持する。解除するまで保たれる。",
+          "beltFields": {
+            "at": "何も体を保っていないときに、体をストラップで留める世界の点（メートル）。",
+            "object": "ストラップで留められるもの。座席、担架。その動きに追従する。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "blast": "体の各部位を、ある点から遠くへ、上へも投げ飛ばす。離れるほど弱くなり、筋肉は気絶し、頭は守られる。投げられると、自ら終了する。",
+          "blastFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "value": "点にある部位に与えられる速度。脚の長さ毎秒（操作される体に応じる）で、0〜60。既定は 6。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "bounce": "足の下で沈むもの（トランポリンのマット）の上で、着地を習ったとおりに跳ね返る。まっすぐに、腕を広げ、脚は最も低いところでマットを押してより高く上がり、低くとどまるため譲り、足で着地する。着地に失敗すると倒れる。高さが 0 のときは、着地してその上に立つ。解除するまで保たれる。",
+          "bounceFields": {
+            "value": "バウンドの高さ。離陸の点より上の重心の上がりを、体の高さ（操作される体に応じる）で表す。0〜1。0 は着地して立つ。既定は 0.15。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "carried": "運ぶもの（他の人の腕、ストラップ、動く担架）に運ばれる。その値だけ覚醒している。意識がなければ、頭と手足はぶら下がり、歩みごとに揺れて減衰する。覚醒していれば、頭を保ち、手足を引き寄せ、運ぶものにしがみつく。足でのバランスは求めず、運ばれている間は倒れていない。置かれると、横たわる。または、覚醒して足に置かれると、立つ。解除するまで保たれる。",
+          "carriedFields": {
+            "value": "体がどれだけ覚醒しているか。0（意識なし）から 1（しがみつく）まで。既定は 1。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "carry": "指定された物を両手で取り（歩いて行き、重い物はしゃがみ、軽い物はかがむ）、脚と背中で持ち上げ、要求された高さで胸の前に持ち、歩いて運ぶ。高さが 0 のときは、置いて手放す。重すぎると、踏ん張ってから手放す。解除されると、落とす。投げられると（物を投げる）、投げが引き継ぐ。解除するまで保たれる。",
+          "carryBody": "地面にいる別のラグドールを、指定された部位でつかみ（手または前腕は手首。足またはふくらはぎは足首。骨盤または太ももは、力が許せば腕に抱え、そうでなければ脇の下）、一緒に歩く。持ち上げた場合は前に。引きずる場合は後ろ向きに、後ろへ傾いて。重すぎると、踏ん張る。解除するまで保たれる。",
+          "carryBodyFields": {
+            "object": "運んでいく地面のラグドール。その部位の 1 つ。",
+            "value": "もう一方の体と歩く速度。脚の長さ毎秒（操作される体に応じる）で、0〜1。既定は 0.3。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "carryFields": {
+            "object": "運ぶ物で、その動きに追従する。",
+            "value": "物を足裏より上で持つ高さ。体の高さ（操作される体に応じる）で、0〜0.8。0 は置く。既定は 0.5。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "catchObject": "指定された、飛んでくる物を見張り、反応時間のあと、それが届く範囲を通る場所へ手を運び、衝撃で手を閉じ、物とともに胸に向かって譲る。速すぎるか重すぎると、はじくか落とす。解除するまで保たれる。",
+          "catchObjectFields": {
+            "object": "受け止める物で、その動きに追従する。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "circleArms": "他に何をしていても、空いている腕を肩のまわりで回す。解除するまで保たれる。",
+          "circleArmsFields": {
+            "side": "対象の側。−1 は左、1 は右、0 は両方。",
+            "value": "腕の回転数。反射の基本の回転数に対する倍数で、−4〜4。負の場合、逆向きに回る。既定は 1。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "clutch": "空いている手を、自分の体の一部（既定では胸）の前に運び、そこに保つ。心臓、喉、傷。解除するまで保たれる。",
+          "clutchFields": {
+            "part": "手を置く自分の体の部位。順位で指定する。値がなければ、胸。",
+            "side": "体に運ぶ手。−1 は左、1 は右、0 は両方。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "crawl": "横たわったまま、意識のない体も動ける体も、腹を下にして（先に向きを変えて）ある方向に這う。片腕が伸びて地面を引き、反対側の膝が押し、胴は低い。負傷した手足は引きずる。解除するまで保たれる。",
+          "crawlFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "random": "方向、点、物の代わりに、アクション固有の、自ら変わる方向。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "crouch": "足を地面から離さずに、骨盤を下げ、胴を膝の上に曲げる。解除するまで保たれる。",
+          "crouchFields": {
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "crowd": "群衆の中で押される。前腕は胸の前、片方の肩（要求された側、なければ近い方）は押しに向け、流れに合わせた小さな速い歩み。方向が与えられると、自分でそこへ押す。倒れていれば、頭を守る。解除するまで保たれる。",
+          "crowdFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "random": "方向、点、物の代わりに、アクション固有の、自ら変わる方向。",
+            "side": "押しに向ける肩。−1 は左、1 は右、0 は近い方。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "curl": "足を離れて、丸くなる（背中、首、股関節、膝を折りたたむ）。立っているときは、先に身を低くする。解除するまで保たれる。",
+          "curlFields": {
+            "value": "手が胸から膝へ向かって離れる範囲。0〜1。既定は 0。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "dangle": "手でぶら下がるもの（バー、フック、運ぶもの）にぶら下がり、人がするように揺れを抑える。下りるときは脚を引き上げ、上るときは伸ばし、体は筋緊張の設定のとおりに張る。地面をかろうじて離れたときは、脚をばたつかせる。解除するまで保たれる。",
+          "dangleFields": {
+            "value": "足が地面を離れてから、脚がばたつく時間（秒）。0〜5。既定は 0。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "dodge": "足場を離れて、要求された方向へ身を投げる。その側へ傾き、身を低くし、歩みがそれに追いつく。投げられると、自ら終了する。",
+          "dodgeFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "drag": "体の一部（要求されれば、その対も。両手首、両足首）を、巻き取る綱で、ある点またはある方向へ引く。体は、足で、または地面に沿って、それに従う。解除するまで保たれる。",
+          "dragFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "part": "対象の体の部位。順位で指定する。値がなければ、胸。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "twin": "真の場合、アクションは、この部位の反対側の対にも適用される（両手首、両足首）。",
+            "value": "部位が引かれる速度。脚の長さ毎秒（操作される体に応じる）で、0〜40。既定は 1.5。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "fatigue": "時間とともに体を疲れさせる。より弱く、より低く、猫背に。解除するまで保たれる。",
+          "fatigueFields": {
+            "value": "疲れ切るのにかかる時間（秒）。0〜600。既定は 4。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "flail": "手で体をたたく。足で立っている間は連れ去られ、地面に倒れたら転がる。燃えている体。解除するまで保たれる。",
+          "flailFields": {
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "flinch": "飛んでくるものに向けて、ガードを上げ、顔をそむけ、身を低くする。しばらくの間。投げられると、自ら終了する。",
+          "flinchFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "force": "体の一部（要求されれば、その対も）を、体重の割合で、ある方向またはある点へ押す。立っている場合、体は押しの中でもたれる。解除するまで保たれる。",
+          "forceFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "part": "対象の体の部位。順位で指定する。値がなければ、胸。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "twin": "真の場合、アクションは、この部位の反対側の対にも適用される（両手首、両足首）。",
+            "value": "押しの強さ。体重に対する倍数で、0〜20。既定は 0.3。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "forceLean": "胴を、体重の割合で、ある方向へ押す。足首と股関節が保つか、歩みが従う。寄りかかられる、または引きずられる体。解除するまで保たれる。",
+          "forceLeanFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "random": "方向、点、物の代わりに、アクション固有の、自ら変わる方向。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "friction": "各部位の摩擦を、それがこするものに応じた割合で拡大縮小する。油を塗られた体、泥にまみれた別の体。解除するまで保たれる。",
+          "frictionFields": {
+            "value": "部位の摩擦に適用される倍率。0〜10。1 を下回ると体は滑り、上回ると張りつく。既定は 0.2。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "giveWay": "時間とともにすべての筋肉を緩める。脚は崩れ、体は身を守ることも、もがくこともなく倒れる。気絶、死亡。解除するまで保たれる。",
+          "giveWayFields": {
+            "value": "筋肉が抜けるのにかかる時間（秒）。0〜60。既定は 0.4。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "grabAndThrow": "別のラグドールを襟とベルトでつかみ、地面から持ち上げる間に、腰を後ろへ回し、その後、要求された側（なければ右）へ一歩で回り、もう一方の勢いがその側へ向かうときに手放す。より重い体や踏ん張る体は、押されるだけか、その落下に引きずられる。投げられると、自ら終了する。",
+          "grabAndThrowFields": {
+            "object": "つかんで投げるラグドール。その部位の 1 つ。",
+            "side": "投げるために回る側。−1 は左、1 は右、0 は右。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "guard": "点、物、方向に向けてガードを上げたまま保つ。前腕は頭と飛んでくるものの間に置く。防御、受け流し。解除するまで保たれる。",
+          "guardFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "health": "健康が下がるにつれ、すべての筋肉とその保持を弱め、反応を遅くし、姿勢を崩す。解除するまで保たれる。",
+          "healthFields": {
+            "value": "体の健康。0〜1（1 は完全に健康）。既定は 0.5。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "hipsLean": "胴が足の上で後ろへ反る間に、腰をある方向へ押す。腰の一撃、骨盤の揺れ。解除するまで保たれる。",
+          "hipsLeanFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "random": "方向、点、物の代わりに、アクション固有の、自ら変わる方向。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "holdHands": "別のラグドールの指定された部位（その手、手首、腕、肩）を、指定された手で（なければ近い方で）取り、保つ。つないだ手を通して両方の体が引きを感じ、腕は腕として譲る。倒れるパートナーは、足場が保つ間はそれにしがみつき、手が保つ以上は手放す。解除するまで保たれる。",
+          "holdHandsFields": {
+            "at": "もう一方の体の手を取る点。世界のメートル。",
+            "object": "手を取るラグドール。その部位の 1 つ（手、手首、腕、肩）。",
+            "side": "取る手。−1 は左、1 は右、0 は近い方。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "hop": "その場で、またはある方向に沿って、両足で、または要求された側の足で（もう一方は上げて）、繰り返し跳ぶ。しゃがみ、脚で押し、空中で脚を引き寄せ、膝を曲げて着地する。解除するまで保たれる。",
+          "hopFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "random": "方向、点、物の代わりに、アクション固有の、自ら変わる方向。",
+            "side": "跳ぶ足。−1 は左、1 は右、0 は両足。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "injuredArm": "腕をかばう。筋肉は弱く、どの反射もそれを置かない。解除するまで保たれる。",
+          "injuredArmFields": {
+            "side": "負傷した腕。−1 は左、1 は右、0 は両方。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "injuredLeg": "脚をかばう。筋肉は弱く、体重はもう一方に移される。解除するまで保たれる。",
+          "injuredLegFields": {
+            "side": "負傷した脚。−1 は左、1 は右、0 は両方。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "ladder": "指定された点（最も低い段の中央の下）を足元とするはしごを登る。段は道中で見つける。手足は 1 本ずつ次の段へ。段に 3 点で支え、胴は段の近く。登りでは頂上で止まり、下りでは地面ではしごを離れる。解除するまで保たれる。",
+          "ladderFields": {
+            "at": "はしごの足元。最も低い段の中央の下の点で、世界のメートル。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "value": "登る速度。基本の登りの歩調に対する倍数で、−2〜2。負の場合は下りる。0 は保持する。既定は 1。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "lean": "立ったまま、体を傾け、胴を曲げる。点、物、軸に向かって、または自ら変わる方向に。解除するまで保たれる。",
+          "leanFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "random": "方向、点、物の代わりに、アクション固有の、自ら変わる方向。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "lift": "体を、ある部位（要求されれば、その対も）で、ある点またはある方向へ持ち上げる。どちらもなければ上へ。足が浮き、置かれても踏ん張ってもいない状態でぶら下がる。速度が 0 では、綱が部位をその場に留め、体は固定される。解除するまで保たれる。",
+          "liftFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "part": "対象の体の部位。順位で指定する。値がなければ、胸。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "twin": "真の場合、アクションは、この部位の反対側の対にも適用される（両手首、両足首）。",
+            "value": "部位が持ち上げられる速度。脚の長さ毎秒（操作される体に応じる）で、0〜40。0 は部位をその場に保つ。既定は 1。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "mantle": "縁に両手でぶら下がり、身を引き上げる（腕は、ぶら下がりのグリップの設定の力で胸を手に向かって引き、その後上へ押す）。上に片脚（要求された側、なければ右）を置き、次にもう一方を置き、そこで体を起こす。体重に対して弱すぎると、半分まで上がり、あきらめて、ぶら下がったままになる。解除するまで保たれる。",
+          "mantleFields": {
+            "side": "縁に最初に置く脚。−1 は左、1 は右、0 は右。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "oneLeg": "片脚（要求された側、なければ体重がかかる側）で立ち、もう一方を上げる。体重がまず足に移り、腕が開く。足首と股関節が保つ以上の押しがかかると、足を下ろし、体が安定したらすぐ上げ直す。解除されると、再び両脚で立つ。解除するまで保たれる。",
+          "oneLegFields": {
+            "side": "体が立つ脚。−1 は左、1 は右、0 は体重がかかる側。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "pedal": "足が宙に浮いている間、脚を互いに半回転ずらしてペダルを漕ぐ。解除するまで保たれる。",
+          "pedalFields": {
+            "side": "対象の側。−1 は左、1 は右、0 は両方。",
+            "value": "ペダルを漕ぐ回転数。反射の基本の回転数に対する倍数で、−4〜4。負の場合、逆に漕ぐ。既定は 1。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "pushPull": "指定された物に両手を置き（押すなら手前の面に、引くなら上面に）、歩きながら、物から離れるか物に向かって進ませる。物が抵抗するものに身を預ける。動かない箱には踏ん張り、足はグリップを超えたときだけ滑る。解除するまで保たれる。",
+          "pushPullFields": {
+            "object": "押すか引く物で、その動きに追従する。",
+            "value": "物が動かされる速度。脚の長さ毎秒（操作される体に応じる）で、−1〜1。正の場合は押し、負の場合は引く。既定は 0.3。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "recoil": "手が撃つもの（銃口の武器、なければ手）を、射線に沿って後ろへ、上へ押し戻す。狙う腕は譲り、その線は上がり、その後、両方が戻る。投げられると、自ら終了する。",
+          "recoilFields": {
+            "side": "撃つ手。−1 は左、1 は右、0 は両方。",
+            "value": "反動が体全体に与える速度。脚の長さ毎秒（操作される体に応じる）で、0〜6。既定は 0.15。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "ride": "乗るもの（乗り物や任意の体）の中に座る。その座席は、そのものの指定された点（なければ原点）にある。そこへ身を沈め、股関節と膝を曲げ、手を太ももに置き、足から離れて運ばれる（バランスなし、座っている間は倒れていない）。座席を動かすものに揺さぶられ、その値のとおりに緩むか張りつめる。座席から放り出されると、落下の反射が引き継ぐ。解除するまで保たれる。",
+          "rideFields": {
+            "at": "乗るものの上の座席の点（メートル）。値がなければ、そのものの原点。",
+            "object": "乗るもの。乗り物または任意の体で、その動きに追従する。",
+            "value": "乗っているときに、体がどれだけ張りつめているか。0（意識なし、筋肉は緩む）〜1（張りつめ、硬い）。既定は 0。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "rise": "横たわった状態から、アニメーションなしで、地面に対して自分の筋肉で起き上がる。腹を下に、腕の上に、膝を体の下に、次に片足（要求された側、なければ右）を置き、立ち上がる。倒れている側のアニメーションなしの起き上がりと同じ。弱すぎると、再び横たわり、地面にいる間はもう試みない。解除するまで保たれる。",
+          "riseFields": {
+            "side": "立ち上がるときに使う足。−1 は左、1 は右、0 は右。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "shiver": "すべての関節で震え、筋肉は張る。寒さ、恐れ。解除するまで保たれる。",
+          "shiverFields": {
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "spasm": "すべての関節を、硬く速い痙攣で揺さぶり、背中を反らせ、その場で倒れる。感電。解除するまで保たれる。",
+          "spasmFields": {
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "staggerWalk": "アニメーションなしで、ある方向に、設定の歩調（歩き方）で歩く。体重は前に運ばれ、歩みがそれに追いつく。酔っ払いや疲れ切った体のように。片脚がもう一方より弱いと、足を引きずる。解除するまで保たれる。",
+          "staggerWalkFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "random": "方向、点、物の代わりに、アクション固有の、自ら変わる方向。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "stream": "風や水の流れのように、各部位を押す。部位が見せる面積と、流れの速度の二乗に応じる。解除するまで保たれる。",
+          "streamFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "value": "流れの速度。脚の長さ毎秒（操作される体に応じる）で、0〜200。既定は 12。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "strike": "空いている手（側が要求されれば片方だけ）を、点、物、方向に向けて、体重を後ろに乗せて突き出し、その後戻す。パンチ、両手での押し。投げられると、自ら終了する。",
+          "strikeFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "side": "打つ手。−1 は左、1 は右、0 は両方。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "sway": "足の上でよろめき、頭はぶら下がり、腕は力なく、反応は遅い。目まい、酔い。解除するまで保たれる。",
+          "swayFields": {
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "swim": "世界の水（物理の水）の中で、浮くのに十分浸かったとき、ある方向に泳ぐ（方向がなければ上へ。その場で、息をするため頭を水から出す）。腕が引き、脚が蹴り、水が手足に与える抵抗がそれを運ぶ。泳ぎを習ったとおりに行う。泳げない、弱すぎる、疲れ切っている場合は何も押さず、水が運ぶ場所でもがく。解除するまで保たれる。",
+          "swimFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "swing": "手が持つもの（バット、剣）を、点、物、方向に向かって振る。腕は後ろへ、胴と腰が先行し、腕は関節だけで、その先まで一撃に投じられる。当たった一撃は止まり、腕を揺さぶる。腕は握力で保たれ、握力には限りがある。投げられると、自ら終了する。",
+          "swingFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "side": "振る手。−1 は左、1 は右、0 は右。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "throwObject": "手が持つものを、点、物、方向に向かって投げる（軽い物は片手、重い物は両手）。腕は後ろへ、胴は回り、体重は後ろに、勢いは関節だけで与えられ、物が点の要求する速さになったとき（または放す点では、腕が与えた速さになったとき）に放し、その後、動作を続ける。投げられると、自ら終了する。",
+          "throwObjectFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "side": "投げる手。−1 は左、1 は右、0 は右。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "wallPush": "壁に向かってよろめきながら、反応時間のあと、壁に手を置き、肘は譲り、手の上で止まり、足に押し戻す。腕が許すより速く触れると、前腕で壁を受け、頭をそむける。解除するまで保たれる。",
+          "wallPushFields": {
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "wallSlide": "壁に押し返され、背中で受け、脚を譲らせる。壁に沿って（背中を壁につけ、頭は離して）滑り、座る。膝を立てるか、足が滑る場所では脚を伸ばす。解除するまで保たれる。",
+          "wallSlideFields": {
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "weightless": "体の重さの一部を取り除く。半分からは浮く（バランスも着地もなし）。手足は、何も負荷のない体がとる姿勢になる。解除するまで保たれる。",
+          "weightlessFields": {
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          },
+          "yank": "体の一部（要求されれば、その対も）を、点またはある方向へ、一気に引く。手足は譲る。投げられると、自ら終了する。",
+          "yankFields": {
+            "at": "狙う点（世界、メートル）。物がある場合は、その物の場所で、点はその後それに追従する。",
+            "object": "狙う物で、その動きに追従する。その原点、またはそこで指定された点。別の体を狙うアクションでは、別のラグドールの部位。",
+            "part": "対象の体の部位。順位で指定する。値がなければ、胸。",
+            "toward": "アクションが向かう世界での方向。長さは関係なく、方向だけが読まれる（ゼロでないベクトル）。",
+            "twin": "真の場合、アクションは、この部位の反対側の対にも適用される（両手首、両足首）。",
+            "value": "部位が引かれる速度。脚の長さ毎秒（操作される体に応じる）で、0〜40。既定は 1。",
+            "weight": "進行中のアクションと反射のうち、そのアクションの割合。0〜1。既定は 1。"
+          }
+        }
+      },
+      "staging": {
+        "bed": "トランポリンのマット。その動く部分、各方向の幅、厚さ。そして、フレームの支柱。角に描かれる。",
+        "bedFields": {
+          "mass": "マットのうち動く部分（マットとそのばねの一部）。体の質量に対する割合で表す。",
+          "post": "フレームの支柱の正方形の断面の一辺。各角の下に 1 本。操作される体の脚の長さで表す。",
+          "side": "各方向のマットの幅。操作される体の脚の長さで表す。",
+          "thick": "マットの厚さ。操作される体の脚の長さで表す。"
+        },
+        "car": "シリーズの体が乗る車。座席の点（体の骨盤がある場所）を基準にして、脚の長さで表す。",
+        "carFields": {
+          "back": "座席の点の後ろにある背もたれの距離。背もたれの面からその点まで。操作される体の脚の長さで表す。",
+          "backThick": "背もたれの厚さ。操作される体の脚の長さで表す。",
+          "bonnet": "床より上のボンネットの高さ。操作される体の脚の長さで表す。",
+          "cushion": "座席の点の下にあるクッションの上面の高さ。骨盤の厚さ。操作される体の脚の長さで表す。",
+          "dash": "座席の前にあるダッシュボードの手前の面の距離。座った体の膝の少し手前。操作される体の脚の長さで表す。",
+          "dashThick": "ダッシュボードの厚さ。操作される体の脚の長さで表す。",
+          "dashTop": "腰より上のダッシュボードの上面の高さ。操作される体の脚の長さで表す。",
+          "edge": "座席の点の前で、膝の手前までクッションが伸びる距離。操作される体の脚の長さで表す。",
+          "floor": "座席の下にある床の上面の高さ。体のふくらはぎの位置。座ると、膝は腰と同じ高さになる。操作される体の脚の長さで表す。",
+          "floorThick": "床の厚さ。操作される体の脚の長さで表す。",
+          "frontAxle": "座席の前にある前車軸の距離。操作される体の脚の長さで表す。",
+          "mass": "車の質量。体の質量に対する割合で表す。大人に対するスポーツカーの質量。",
+          "nose": "座席の前に車の先端が伸びる距離。操作される体の脚の長さで表す。",
+          "rearAxle": "座席の後ろにある後車軸の距離。操作される体の脚の長さで表す。",
+          "roadBehind": "車の後ろに道が伸びる距離。操作される体の脚の長さで表す。",
+          "roadLong": "道の長さ。操作される体の脚の長さで表す。",
+          "roadThick": "地面の上面の下にある道のスラブの厚さ。操作される体の脚の長さで表す。",
+          "roadWide": "車が走る道の幅。操作される体の脚の長さで表す。",
+          "shoulders": "背もたれが肩まで上がる高さ。操作される体の脚の長さで表す。",
+          "sill": "腰より外側にある、中央からのサイドシルの内側の面の間隔。操作される体の脚の長さで表す。",
+          "sillThick": "サイドシルの厚さ。操作される体の脚の長さで表す。",
+          "sillTop": "サイドシルの上面の高さ。操作される体の脚の長さで表す。",
+          "tail": "座席の後ろに車の後部が伸びる距離。操作される体の脚の長さで表す。",
+          "thigh": "体の位置と、その後ろにある座席の点との距離。太もも、座ったときに体の前にある足。操作される体の脚の長さで表す。",
+          "track": "車の中央からの各車輪の間隔。操作される体の脚の長さで表す。",
+          "under": "床の下面より車輪の中心が下にある量。操作される体の脚の長さで表す。",
+          "wallDeep": "この壁の奥行き。操作される体の脚の長さで表す。",
+          "wallHigh": "車がぶつかる、道を横切る壁の高さ。ボンネットと同じ高さで、座った体より低い。操作される体の脚の長さで表す。",
+          "wheel": "車輪の半径。操作される体の脚の長さで表す。",
+          "wheelWide": "車輪の幅。操作される体の脚の長さで表す。",
+          "wide": "車室の幅の半分。操作される体の脚の長さで表す。"
+        },
+        "ground": "シーンの床。操作される体の脚の長さで表す。",
+        "groundFields": {
+          "barLong": "体の進路を横切るバーの長さ。操作される体の脚の長さで表す。",
+          "barSide": "バーの正方形の断面の一辺。操作される体の脚の長さで表す。",
+          "deck": "地面より上の動く足場の上面の高さ。操作される体の脚の長さで表す。",
+          "ice": "氷の板の厚さ。操作される体の脚の長さで表す。",
+          "landing": "縁または階段の踊り場の上面の幅と奥行き、そして梁の長さ。操作される体の脚の長さで表す。",
+          "onto": "ぶら下がりの開始で、足場の上面にある縁を越えて、手がつかむ量。操作される体の脚の長さで表す。",
+          "platform": "登る足場の、手前の面からの奥行き。操作される体の脚の長さで表す。",
+          "rung": "はしごの段の正方形の断面の一辺（本物のはしごで 3〜5 cm）。操作される体の脚の長さで表す。",
+          "span": "体の位置から各方向に、地面の板（氷、動く足場、斜面、段、トランポリンのマット）が伸びる距離。数歩。斜面のスラブの厚さでもある。操作される体の脚の長さで表す。",
+          "standBehind": "体の位置の後ろに、この支えが伸びる距離。前は足裏の先まで。操作される体の脚の長さで表す。",
+          "standWide": "ぶら下がりの開始が立つ支えの、進路を横切る幅。操作される体の脚の長さで表す。",
+          "wallThick": "壁の厚さ。操作される体の脚の長さで表す。",
+          "wallWide": "体の進路を横切る壁の幅。操作される体の脚の長さで表す。"
+        },
+        "start": "演出の開始に固有の大きさ。",
+        "startFields": {
+          "hangDrop": "両手でつかんだあと、ぶら下がりの開始の下で床が下がる量。出発した支えはこの高さだけ取り除かれる。操作される体の高さで表す。",
+          "lift": "運びながらの開始が宙で保たれるために、手が物とともに上がる量。操作される体の脚の長さで表す。",
+          "throwAt": "高さが与えられていないときに、デモの投げが狙う、足裏より上の高さ。胸。操作される体の高さで表す。"
+        },
+        "things": "シリーズのシーンが含む、手の届く範囲の物。",
+        "thingsFields": {
+          "objectMass": "手の届く範囲のキューブの質量。体の質量に対する割合で表す。",
+          "objectRight": "体の右側にあるキューブの位置。操作される体の高さで表す。",
+          "objectSide": "体の手の届く範囲にあるキューブの一辺。操作される体の脚の長さで表す。",
+          "objectUp": "キューブの床より上の位置。操作される体の高さで表す。",
+          "weaponHigh": "右手に持つ武器の高さ。操作される体の脚の長さで表す。",
+          "weaponLong": "右手に持つ武器の、手の中央から体の前に沿った長さ。操作される体の脚の長さで表す。",
+          "weaponMass": "右手に持つ武器の質量。体の質量に対する割合で表す。",
+          "weaponWide": "右手に持つ武器の幅。操作される体の脚の長さで表す。"
+        },
+        "wait": "各段階の前の演出の待ち時間。最も近いフレームに丸める。",
+        "waitFields": {
+          "carry": "運びながらの開始で、体が物を宙で保つまでの最大の待ち時間。秒。",
+          "grip": "しがみつきまたはぶら下がりの開始で、手がつかむまでの最大の待ち時間。秒。",
+          "hang": "ぶら下がりの開始で、立っていたものを取り除いたあと、体がぶら下がるまでの最大の待ち時間。秒。",
+          "lie": "横たわった開始（およびそこで放した別の体）で、落下のあと体が静止するまでの最大の待ち時間。秒。",
+          "make": "体がシミュレーションの中に作られるまでの最大の待ち時間。つまり、世界の物理が動くまで。秒。",
+          "place": "体がアクティブになる前に、シーン上でアニメーションに合わせて置かれる時間。その体はそこにあり、静止している。秒。",
+          "seat": "馬や車に乗った開始で、体が乗り物に座るまでの最大の待ち時間。秒。",
+          "settle": "シリーズが始まる前に、足の上でアクティブになっている時間（宙で放された体を除く）。シリーズの他の体も、その間立ったままでいる。秒。",
+          "turned": "シリーズの別の体が、正しい向きに回ってから、アクティブになる前にアニメーションに合わせたままでいる時間。秒。",
+          "weapon": "シリーズが始まる前に、武器が右手に関節で取り付けられるまでの時間。秒。"
+        }
       }
     },
     "cameraPost": {

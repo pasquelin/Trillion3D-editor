@@ -99,14 +99,25 @@ const distanceTo = (column: number, row: number, eye: { x: number; z: number }) 
 
 /**
  * The level's grass as the renderer draws it (`foliageSurface.ts`): `sync` takes the level as it
- * changes, `update` the eye each frame, and answers the sets to draw when they changed.
+ * changes, `update` the eye each frame, and answers the sets to draw when they changed. A type
+ * with density scaling grows `grassDensity()` times denser where that is over 1 (the world's
+ * `grassDensityScale`); under 1, the surface thins it.
  */
-export function createGrassField(files: TerrainFiles, onChange: () => void) {
+export function createGrassField(
+  files: TerrainFiles,
+  onChange: () => void,
+  grassDensity: () => number = () => 1,
+) {
   let grass: readonly GrassType[] = []
   let terrains: Area[] = []
   let ground: FoliageGround | null = null
-  /** Grown cells by `type:variety:column,row`; null where nothing grows. */
-  let grown = new Map<string, PackedReliefChunk | null>()
+  /**
+   * Grown cells by `type:variety:column,row`, each with the density it grew at: another one grows
+   * it again. Null where nothing grows.
+   */
+  let grown = new Map<string, { density: number; chunk: PackedReliefChunk | null }>()
+  /** The scale the cells were last asked at: a new one grows them again. */
+  let lastScale = 1
   let inputs: { grass: unknown; world: unknown; actors: unknown; infos: unknown } | null = null
   let lastEye: { x: number; z: number } | null = null
   let dirty = true
@@ -165,8 +176,10 @@ export function createGrassField(files: TerrainFiles, onChange: () => void) {
     /** The sets to draw for an eye, or null when they are what was drawn last. */
     update(eye: { x: number; z: number } | null): readonly DrawnSet[] | null {
       if (!eye) return null
+      const scale = Math.max(grassDensity(), 1)
       const moved = !lastEye || Math.hypot(eye.x - lastEye.x, eye.z - lastEye.z) >= EYE_STEP
-      if (!dirty && !moved) return null
+      if (!dirty && !moved && scale === lastScale) return null
+      lastScale = scale
       if (!grass.length) {
         dirty = false
         return []
@@ -179,20 +192,23 @@ export function createGrassField(files: TerrainFiles, onChange: () => void) {
       const sets: DrawnSet[] = []
       for (const type of grass)
         type.varieties.forEach((variety, index) => {
+          const density = type.enableDensityScaling ? variety.density * scale : variety.density
+          const grows = density === variety.density ? variety : { ...variety, density }
           const chunks: PackedReliefChunk[] = []
           for (const { column, row } of wantedCells(variety, eye)) {
             const key = `${type.id}:${index}:${cellKey(column, row)}`
             wanted.add(key)
-            if (!grown.has(key)) {
-              if (budget <= 0 || !ground) {
-                pending = true
-                continue
+            let cell = grown.get(key)
+            if (cell?.density !== density) {
+              // Out of budget, a cell grown at another density stays drawn until its turn.
+              if (budget <= 0 || !ground) pending = true
+              else {
+                budget -= 1
+                cell = { density, chunk: grownCell(type, grows, index, column, row, ground) }
+                grown.set(key, cell)
               }
-              budget -= 1
-              grown.set(key, grownCell(type, variety, index, column, row, ground))
             }
-            const chunk = grown.get(key)
-            if (chunk) chunks.push(chunk)
+            if (cell?.chunk) chunks.push(cell.chunk)
           }
           sets.push({
             id: `grass:${type.id}:${index}`,
@@ -201,7 +217,7 @@ export function createGrassField(files: TerrainFiles, onChange: () => void) {
             enabled: type.enabled,
             cullDistance: variety.cullDistance,
             instances: { chunks },
-            densityScaling: type.enableDensityScaling,
+            densityScaling: type.enableDensityScaling ? 'grassDensityScale' : undefined,
           })
         })
       // Cells far behind go: a roaming eye would otherwise keep every cell it ever passed.

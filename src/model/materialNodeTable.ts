@@ -158,6 +158,8 @@ const CATEGORIES: Record<string, string> = {
   worldPosition: 'world',
   cameraPosition: 'world',
   objectPosition: 'world',
+  perInstanceRandom: 'world',
+  perInstanceFadeAmount: 'world',
   vertexNormal: 'world',
   pixelNormal: 'world',
   cameraVector: 'world',

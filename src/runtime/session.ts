@@ -39,7 +39,7 @@ import { groundSurfaceAt, loadGroundFiles } from './groundLayers'
 import { terrainFilesOf } from './terrainFiles'
 import { infosOf } from '@/model/landscape'
 import { createWorldLayersSync } from './terrainSync'
-import { createFoliageSurface, DENSITY_GROUP, densityScaleOf } from './foliageSurface'
+import { createFoliageSurface } from './foliageSurface'
 import { createGrassField } from './grassField'
 import { runEach } from '@shared/collections'
 import { messageOf } from '@shared/guards'
@@ -210,7 +210,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       eye: eyeAt,
       onChange: () => {},
       warn: text => log('warning', text),
-      densityScale: () => densityScaleOf(world.quality.get(DENSITY_GROUP)),
+      density: () => world.foliage,
     })
     made('foliage', () => foliage.dispose())
     foliage.sync(level.foliage)
@@ -218,7 +218,11 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       'scatter',
       landscape.scatter.onPlaced(sets => foliage.draw('scatter', sets)),
     )
-    const grass = createGrassField(terrainFiles, () => {})
+    const grass = createGrassField(
+      terrainFiles,
+      () => {},
+      () => world.foliage.grassDensityScale,
+    )
     grass.sync(level)
     made(
       'frames',

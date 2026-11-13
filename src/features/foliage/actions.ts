@@ -185,7 +185,7 @@ const TypeSettings = {
   instance: patchOf(FoliageInstanceSettings)
     .optional()
     .describe(
-      'cullDistance {min, max} m from the camera, per 32 m cell: thinning starts at min and nothing is drawn past max (max 0 = never culled, min unread); enableDensityScaling (Scale with quality: outside the Foliage mode and in the game, drawn at 0, 40, 80 or 100 % of its instances as the engine’s View distance quality is smooth, balanced, fine, or max and cinematic; false)',
+      'cullDistance {min, max} m from the camera, per 32 m cell: thinning starts at min and nothing is drawn past max (max 0 = never culled, min unread); enableDensityScaling (Scale with quality: outside the Foliage mode and in the game, only the share foliageDensityScale of its instances is drawn (engine.schema family=foliage): the preset’s Foliage level gives 0, 0.4 or 0.8 at smooth, balanced or fine, 1 at max and cinematic; a value the project or the scene sets (engine.setSettings) replaces it at every level; a Foliage level set on its own (engine.setQuality groups.foliage) writes its share over both; false)',
     ),
   procedural: patchOf(FoliageProcedural)
     .optional()
@@ -623,7 +623,7 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
     name: 'foliage.updateGrass',
     title: 'actions.foliage.updateGrass',
     description:
-      'Changes a grass type: name, enabled, layer (r, g, b, a), enableDensityScaling (Scale with quality, on by default: drawn at 0, 40, 80 or 100 % as the engine’s View distance quality is smooth, balanced, fine, or max and cinematic, outside the Foliage mode and in the game), varieties (the whole list: mesh, density per 10 m × 10 m, useGrid, placementJitter 0–1, cullDistance {min, max} m (max 0 grows it up to 200 m), scaling, scaleX/Y/Z {min, max}, randomRotation, alignToSurface; missing fields take the defaults).',
+      'Changes a grass type: name, enabled, layer (r, g, b, a), enableDensityScaling (Scale with quality, on by default: outside the Foliage mode and in the game, drawn at the share grassDensityScale (engine.schema family=foliage), and grown that many times denser above 1: the preset’s Foliage level gives 0, 0.4 or 0.8 at smooth, balanced or fine, 1 at max and cinematic; a value the project or the scene sets (engine.setSettings) replaces it at every level; a Foliage level set on its own (engine.setQuality groups.foliage) writes its share over both), varieties (the whole list: mesh, density per 10 m × 10 m, useGrid, placementJitter 0–1, cullDistance {min, max} m (max 0 grows it up to 200 m), scaling, scaleX/Y/Z {min, max}, randomRotation, alignToSurface; missing fields take the defaults).',
     input: z.object({
       id: z.string(),
       name: z.string().optional(),
@@ -662,7 +662,7 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
     name: 'foliage.stats',
     title: 'actions.foliage.stats',
     description:
-      'How the viewport draws the foliage now: placements built (each instance near enough is one placement of its model), how many are visible after the cull distances and the density scaling, the budget past which the farthest cells are not built, and densityScale, the share the types with enableDensityScaling are drawn at now (1 in the Foliage mode, which shows all while painting).',
+      'How the viewport draws the foliage now: placements built (each instance near enough is one placement of its model), how many are visible after the cull distances and the density scaling, the budget past which the farthest cells are not built, and densityScale {foliageDensityScale, grassDensityScale}, the shares the foliage types and the grass types with enableDensityScaling are drawn at now (the engine’s, the grass’s up to 1: above it the grass grows denser; both 1 in the Foliage mode, which shows all while painting).',
     input: z.object({}),
     risk: 'read',
     unavailable: noLevel,

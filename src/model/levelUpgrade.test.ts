@@ -4,6 +4,7 @@ import { createActor, emptyLevel } from './factory'
 import { armOfSeat } from '@/runtime/character'
 import { parseLevel, type Actor, type Level, type Vec3 } from './level'
 import { partsOf, upgradedPlayer, upgradedScene } from './levelUpgrade'
+import { Project } from './project'
 import { worldTransformOf } from './playerGround'
 
 /**
@@ -405,5 +406,57 @@ describe('a spring arm written before the engine had its lag and tilt switches',
     const parsed = parseLevel(upgradedScene({ ...level, actors: [off] }).level)
     if (!parsed.ok) throw new Error(parsed.error)
     expect(parsed.level.actors[0]).toHaveProperty('character', { armLagSpeed: 5 })
+  })
+})
+
+describe('engine values saved under a field the engine renamed', () => {
+  const saved = {
+    contactShadowBendMaxLights: 4,
+    contactShadowBendSurfaceThickness: 0.2,
+    bloomIntensity: 0.6,
+  }
+  const renamed = {
+    contactShadowMaxLights: 4,
+    contactShadowSurfaceThickness: 0.2,
+    bloomIntensity: 0.6,
+  }
+
+  it('reads a scene’s under the new names, the others as they were', () => {
+    const level = emptyLevel('Shadows')
+    const raw = { ...level, settings: { ...level.settings, engine: { values: saved } } }
+    const parsed = parseLevel(raw)
+    if (!parsed.ok) throw new Error(parsed.error)
+    expect(parsed.level.settings.engine?.values).toEqual(renamed)
+  })
+
+  it('reads a project’s so too, a value saved under the new name winning', () => {
+    const manifest = {
+      format: 't3d-project',
+      version: 1,
+      id: 'p',
+      name: 'Shadows',
+      description: '',
+      startLevel: 'Levels/Main.level.json',
+      created: 0,
+      template: 'blank',
+      engine: { values: { ...saved, contactShadowMaxLights: 2 } },
+    }
+    expect(Project.parse(manifest).engine?.values).toEqual({
+      ...renamed,
+      contactShadowMaxLights: 2,
+    })
+  })
+
+  it('keeps a field named as an object’s own members are, as it was saved', () => {
+    const level = emptyLevel('Shadows')
+    const values = { constructor: 3, toString: 'x', contactShadowBendMaxLights: 4 }
+    const raw = { ...level, settings: { ...level.settings, engine: { values } } }
+    const parsed = parseLevel(raw)
+    if (!parsed.ok) throw new Error(parsed.error)
+    expect(parsed.level.settings.engine?.values).toEqual({
+      constructor: 3,
+      toString: 'x',
+      contactShadowMaxLights: 4,
+    })
   })
 })

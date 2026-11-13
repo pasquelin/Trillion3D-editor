@@ -35,7 +35,7 @@ import {
 } from '@/features/foliage/foliageOps'
 import { selectedCount, useFoliageStore, type FoliageTool } from '@/features/foliage/foliageStore'
 import { translucentActor, type FoliageGround } from '@/runtime/foliageGround'
-import { createFoliageSurface, DENSITY_GROUP, densityScaleOf } from '@/runtime/foliageSurface'
+import { ALL_DRAWN, createFoliageSurface } from '@/runtime/foliageSurface'
 import { staticColliders, traceStatic } from '@/runtime/foliageTrace'
 import { createGrassField } from '@/runtime/grassField'
 import {
@@ -105,6 +105,9 @@ export function createFoliageView(
   // One vector written every frame, in every level: both readers copy what they keep of it.
   const eye = engine.math.vector3()
   const eyeOf = () => world.camera.getWorldPosition(eye)
+  // Every instance drawn, at its type's own density, while the Foliage mode paints them: the
+  // quality's thinning would hide what the brush places.
+  const density = () => (useEditorStore.getState().mode === 'foliage' ? ALL_DRAWN : world.foliage)
   const surface = createFoliageSurface(root, {
     engine,
     scene,
@@ -112,14 +115,13 @@ export function createFoliageView(
     eye: eyeOf,
     onChange: () => world.invalidate(),
     warn: text => writeLog('warning', 'foliage', text),
-    // Every instance drawn while the Foliage mode paints them: the quality's thinning would hide
-    // what the brush places.
-    densityScale: () =>
-      useEditorStore.getState().mode === 'foliage'
-        ? 1
-        : densityScaleOf(world.quality.get(DENSITY_GROUP)),
+    density,
   })
-  const grass = createGrassField(editorTerrainFiles, () => world.invalidate())
+  const grass = createGrassField(
+    editorTerrainFiles,
+    () => world.invalidate(),
+    () => density().grassDensityScale,
+  )
   const stopFrames = world.onFrame(() => {
     const sets = grass.update(eyeOf())
     if (sets) surface.draw('grass', sets)
