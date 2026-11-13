@@ -48,7 +48,8 @@ declare module '@game' {
      * on this actor alone; null when it wears none.
      */
     readonly material: MaterialHandle | null
-    /** Metres from another actor, or from the player when omitted. */
+    /** Metres from another actor, or from the player when omitted: Infinity from the player once
+     *  its scene ended. */
     distanceTo(other?: ActorHandle | PlayerHandle): number
     /** Physics bodies: a push, in newton-seconds. */
     impulse(x: number, y: number, z: number): void

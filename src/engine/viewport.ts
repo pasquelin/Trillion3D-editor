@@ -1504,8 +1504,10 @@ export function createViewport(
       projection.dispose()
       quad.dispose()
       for (const one of gizmos()) one.dispose()
-      // A look landing later draws nothing more.
+      // A look landing later draws nothing more, and tells no one.
       synced = null
+      landings.clear()
+      resized.clear()
       closeViewport({ post, standIns, levelSync, levelSky }, world)
     },
   }

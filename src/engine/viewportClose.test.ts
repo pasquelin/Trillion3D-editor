@@ -5,6 +5,7 @@ import { createActor, emptyLevel } from '@/model/factory'
 import { newMaterial } from '@/model/materialAsset'
 import { isMesh } from '@/runtime/actors'
 import { createLevelSync } from '@/runtime/levelSync'
+import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { compiledModel, testEngine as engine } from '@/testing/engine-fixtures'
 import { framedWorld } from '@/testing/world-fixtures'
 import { closeViewport } from './viewportClose'
@@ -89,6 +90,54 @@ describe('a viewport closed', () => {
 })
 
 describe("a viewport's level closed with it", () => {
+  // A world whose dispose refused let go of none of its models nor its lights' files, and the
+  // level left them to it all the same: no one freed them.
+  it('destroys its models itself when its world refused to be disposed', async () => {
+    const { world: frames } = framedWorld()
+    const scene = new engine.Scene()
+    const root = engine.object.group()
+    scene.add(root)
+    const held = {
+      ...frames,
+      scene,
+      dispose: () => {
+        throw new Error('world refused')
+      },
+    }
+    const statueModel = compiledModel()
+    const models = {
+      load: async (): Promise<LoadedModel> => {
+        scene.add(statueModel.model)
+        return statueModel.model
+      },
+    }
+    const levelSync = createLevelSync(engine, models, root, NO_ASSETS, {
+      editor: true,
+      world: held,
+    })
+    const made = createActor('model', {})
+    if (made.kind !== 'model') throw new Error('a model actor')
+    levelSync.sync({
+      ...emptyLevel('Test'),
+      actors: [{ ...made, source: 'Models/Statue/manifest.json' }],
+    })
+    await levelSync.idle()
+
+    expect(() =>
+      closeViewport(
+        {
+          post: { undo: () => {} },
+          standIns: { close: () => {} },
+          levelSync,
+          levelSky: { dispose: () => {} },
+        },
+        // `as`: what `disposeWorld` and the level's objects reach of a world.
+        held as unknown as World,
+      ),
+    ).toThrow('world refused')
+    expect(statueModel.destroyed).toHaveBeenCalledOnce()
+  })
+
   // Each object queued what it read for a frame of a world about to go, asking for one, and
   // destroyed its model, which the world's dispose lets go of with the rest.
   it('frees its materials at once, asks no frame, and leaves its models to the world', async () => {

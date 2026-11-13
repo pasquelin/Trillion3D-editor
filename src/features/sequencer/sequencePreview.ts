@@ -80,6 +80,9 @@ export function createSequencePreview(viewport: Viewport) {
   )
   const soundKeys = (composed: ComposedSequence): ReadonlySet<string> =>
     new Set(composed.audio.map(soundKey))
+  /** What refused, said where the preview says why it fails: the Output Log. */
+  const told = (error: unknown) =>
+    writeLog('warning', 'engine', `Sequence preview: ${messageOf(error)}`)
   let wanted: PreviewFrame | null = null
   /** The engine's sequence and what it was made from; null until the first one is ready. */
   let current: {
@@ -142,15 +145,24 @@ export function createSequencePreview(viewport: Viewport) {
    * taken away leaves the view at once, and goes whole, its node destroyed, once no sequence binds
    * it any more — the one standing or one still being made: each gives back what it found as it is
    * let go, which it could not do on a node gone. The old sequence plays on until the new one
-   * stands, on its spawnables out of the view.
+   * stands, on its spawnables out of the view. Each goes on its own, a refusal told: the others
+   * still go, and the new ones still come.
    */
   const respawn = (spawns: readonly Actor[]) => {
+    const leaving: Spawned[] = []
     for (const [id, one] of spawned)
       if (!spawns.includes(one.actor)) {
         spawned.delete(id)
+        leaving.push(one)
+      }
+    runEach(
+      leaving,
+      one => {
         if (one.holders === 0) one.standIn.remove()
         else one.standIn.detach()
-      }
+      },
+      told,
+    )
     for (const actor of spawns)
       if (!spawned.has(actor.id))
         spawned.set(actor.id, { actor, standIn: viewport.spawnPreview(actor), holders: 0 })
@@ -165,12 +177,13 @@ export function createSequencePreview(viewport: Viewport) {
       if (one.holders === 0 && stale(one)) one.standIn.remove()
     })
 
-  /** Lets the engine's sequence go: its tracks complete, every object is the file's again. */
+  /** Lets the engine's sequence go: its tracks complete, every object is the file's again. Forgotten
+   *  first, so none stands disposed to be moved; then what it holds, though one refuses — told. */
   const letGo = () => {
-    if (!current) return
-    current.sequence.dispose()
-    current.free()
+    const gone = current
+    if (!gone) return
     current = null
+    runEach([() => gone.sequence.dispose(), gone.free], step => step(), told)
   }
 
   const build = async (frame: PreviewFrame, made: Made) => {
@@ -230,8 +243,12 @@ export function createSequencePreview(viewport: Viewport) {
         voices.keepOnly(current?.sounds ?? new Set())
         return
       }
-      // The old one first: it gives back what it found, which the new one then finds.
+      // The old one first: it gives back what it found, which the new one then finds. What it
+      // refused is told, and the new one stands all the same.
       letGo()
+      const sounds = soundKeys(frame.composed)
+      current = { sequence, made, cameras, free, sounds, written: false }
+      handed = true
       offs.push(
         sequence.onFinished(() => {
           // Paused at its end or ended: the head is where it stopped either way.
@@ -239,9 +256,6 @@ export function createSequencePreview(viewport: Viewport) {
           wanted?.onEnd(head)
         }),
       )
-      const sounds = soundKeys(frame.composed)
-      current = { sequence, made, cameras, free, sounds, written: false }
-      handed = true
       voices.keepOnly(sounds)
       attempt = null
       if (late) {
@@ -253,7 +267,7 @@ export function createSequencePreview(viewport: Viewport) {
       // A build another has replaced is no one's failure: it is not remembered, nor told.
       if (stands()) {
         attempt = { made, state: 'failed' }
-        writeLog('warning', 'engine', `Sequence preview: ${messageOf(error)}`)
+        told(error)
         // Nothing plays: the transport stops as it does on Stop, rather than run on a frozen head.
         wanted?.onFailed()
       }
@@ -299,7 +313,10 @@ export function createSequencePreview(viewport: Viewport) {
       const frame = wanted
       if (!frame) return
       // A build that did not happen (one under way, one that failed) leaves the view as it is.
-      void makeIfStale(frame).then(made => made && wanted && apply(wanted))
+      // Whatever else refuses on the way is told, never left to an unheard rejection.
+      void makeIfStale(frame)
+        .then(made => made && wanted && apply(wanted))
+        .catch(told)
     })
   }
 
@@ -344,18 +361,25 @@ export function createSequencePreview(viewport: Viewport) {
       if (matches(current?.made ?? null, frame)) apply(frame)
       else rebuild()
     },
-    /** The objects as the scene file has them, and the editor's own eye. */
+    /** The objects as the scene file has them, and the editor's own eye: every step though one
+     *  refuses, each refusal told. */
     end() {
       wanted = null
       generation++
       attempt = null
       head = null
       refreshing = false
-      letGo()
-      voices.stopAll()
-      respawn([])
-      viewport.setGameView(false)
-      world.invalidate()
+      runEach(
+        [
+          letGo,
+          () => voices.stopAll(),
+          () => respawn([]),
+          () => viewport.setGameView(false),
+          () => world.invalidate(),
+        ],
+        step => step(),
+        told,
+      )
     },
   }
 }

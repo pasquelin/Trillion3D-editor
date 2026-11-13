@@ -2,7 +2,7 @@ import type { LoadedModel, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { Actor } from '@/model/level'
 import { runEach } from '@shared/collections'
-import { ownOf } from './actors'
+import { nothing, ownOf } from './actors'
 import { buildActor, loadModel, type AssetSource, type BuildOptions } from './build'
 import { destroyForGood } from './objectGone'
 
@@ -45,8 +45,6 @@ export function standIn(place: StandInPlace, actor: Actor): StandIn {
     },
   }
 }
-
-const nothing = () => {}
 
 /**
  * A view's stand-ins (a sequence previewed), by actor: every one still standing goes as the view

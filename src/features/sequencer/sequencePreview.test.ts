@@ -310,6 +310,7 @@ describe('a sequence previewed in the viewport', () => {
     return {
       order,
       preview,
+      setGameView: viewport.setGameView,
       show,
       pass,
       edit: () => void (ghost = { ...ghost, visible: !ghost.visible }),
@@ -426,6 +427,122 @@ describe('a sequence previewed in the viewport', () => {
     )
     preview.end()
     expect(order).toEqual(['Ghost taken away'])
+  })
+
+  // A spawnable its sequence held refused to go as that sequence was let go: the end stopped there,
+  // the sequence left standing disposed, the other spawnables and the camera on air kept.
+  it('ends whole though a spawnable its sequence held refuses to go, and says so', async () => {
+    const ghosts: string[] = []
+    let built = 0
+    const { preview, show, pass, edit, make, setGameView } = editedGhost(actor => {
+      const name = `${actor.name} ${++built}`
+      return {
+        detach: () => void ghosts.push(`${name} out of view`),
+        remove: () => {
+          if (name === 'Ghost 1') throw new Error('Ghost 1 refused')
+          ghosts.push(`${name} taken away`)
+        },
+      }
+    })
+    show()
+    await make()
+    edit()
+    show()
+    await pass()
+
+    expect(() => preview.end()).not.toThrow()
+    expect(ghosts).toEqual(['Ghost 1 out of view', 'Ghost 2 out of view'])
+    expect(setGameView).toHaveBeenLastCalledWith(false)
+    expect(
+      useLogStore.getState().entries.filter(one => one.text.includes('Ghost 1 refused')),
+    ).toHaveLength(1)
+  })
+
+  // The old sequence's spawnable refused to go as the new one landed: the new one was never handed
+  // over, nor ever let go, and the old one, disposed, stood on to be let go again.
+  it('hands the new sequence over though the old one refuses to let go', async () => {
+    let built = 0
+    const { order, preview, show, pass, edit, make } = editedGhost(actor => {
+      const name = `${actor.name} ${++built}`
+      return {
+        detach: () => undefined,
+        remove: () => {
+          if (name === 'Ghost 1') throw new Error('Ghost 1 refused')
+        },
+      }
+    })
+    show()
+    await make()
+    edit()
+    show()
+    await pass()
+    await make()
+
+    preview.end()
+    expect(order).toEqual(['sequence 1 let go', 'sequence 2 let go'])
+  })
+
+  // One stale spawnable that refused to go stopped the others there: one stayed in the view, the
+  // new one was never built, and the frame's promise failed with no one to hear it.
+  it('takes every stale spawnable away and builds the new ones though one refuses', async () => {
+    const order: string[] = []
+    const viewport = {
+      engine: {
+        camera: { perspective: () => ({}) },
+        animation: {
+          sequence: async () => {
+            throw new Error('sequence refused')
+          },
+        },
+      },
+      world: {
+        scene: {},
+        camera: {},
+        beforeFrame: () => () => undefined,
+        invalidate: vi.fn(),
+        ...still,
+      },
+      objectOf: () => null,
+      spawnPreview: (actor: Actor) => {
+        order.push(`${actor.name} built`)
+        return {
+          detach: () => void order.push(`${actor.name} out of view`),
+          remove: () => {
+            if (actor.name === 'Ghost') throw new Error('Ghost refused')
+            order.push(`${actor.name} taken away`)
+          },
+        }
+      },
+      markers: () => [],
+      setGameView: vi.fn(),
+    }
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as Viewport)
+    const composed = composeSequence(emptySequence('custom', 'level'), () => null)
+    const frame = (spawns: Actor[]) => ({
+      composed: { ...composed, spawns },
+      time: 0,
+      level: emptyLevel('Test'),
+      lockCuts: false,
+      playing: false,
+      fromEngine: false,
+      onFailed: vi.fn(),
+      onHead: vi.fn(),
+      onEnd: vi.fn(),
+    })
+    const pass = () => new Promise<void>(done => setTimeout(done, 50))
+    preview.show(
+      frame([createActor('mesh', { name: 'Ghost' }), createActor('mesh', { name: 'Crate' })]),
+    )
+    await pass()
+
+    preview.show(frame([createActor('mesh', { name: 'Lamp' })]))
+    await pass()
+
+    expect(order).toEqual(['Ghost built', 'Crate built', 'Crate taken away', 'Lamp built'])
+    expect(
+      useLogStore.getState().entries.filter(one => one.text.includes('Ghost refused')),
+    ).toHaveLength(1)
   })
 
   it('takes every spawnable away at its end, once a build it left is let go', async () => {

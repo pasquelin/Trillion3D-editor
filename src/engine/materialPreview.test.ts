@@ -62,4 +62,25 @@ describe('the material preview', () => {
     expect(freed).toHaveBeenCalledOnce()
     preview.dispose()
   })
+
+  // The shape's own geometry and plain material were freed as it was taken out, while the next
+  // frame could still draw it.
+  it("frees the shape's own geometry and material after the next frame, once another is shown", () => {
+    const { scene, frame } = staged()
+    // `as`: the stage that takes the canvas is faked; nothing reads it.
+    const canvas = {} as HTMLCanvasElement
+    const preview = createMaterialPreview(engine, canvas, 'Materials/White.mtlx', 'surface', FILES)
+    const shape = scene.children.find(isMesh)
+    if (!shape) throw new Error('a shape')
+    const geometry = vi.spyOn(shape.geometry, 'dispose')
+    const plain = vi.spyOn(wornBy(shape), 'dispose')
+
+    preview.setShape('box')
+    expect(geometry).not.toHaveBeenCalled()
+    expect(plain).not.toHaveBeenCalled()
+    frame()
+    expect(geometry).toHaveBeenCalledOnce()
+    expect(plain).toHaveBeenCalledOnce()
+    preview.dispose()
+  })
 })

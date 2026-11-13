@@ -107,16 +107,26 @@ vi.mock('./vehicle', async importOriginal => {
   }
 })
 vi.mock('./character', () => ({
-  createPlayerRig: () => ({
-    distanceTo: () => 0,
-    pawn: null,
-    handle: {},
-    step: () => {},
-    readingOf: () => null,
-    feet: () => null,
-    height: 1.8,
-    dispose: run.said('rig'),
-  }),
+  createPlayerRig: () => {
+    let disposed = false
+    return {
+      // A rig let go reads a body and a camera given back: it refuses to measure.
+      distanceTo: () => {
+        if (disposed) throw new Error('rig let go')
+        return 0
+      },
+      pawn: null,
+      handle: {},
+      step: () => {},
+      readingOf: () => null,
+      feet: () => null,
+      height: 1.8,
+      dispose: () => {
+        run.said('rig')()
+        disposed = true
+      },
+    }
+  },
 }))
 vi.mock('./particles/gameEffects', () => ({
   createGameEffects: () => ({ step: () => {}, dispose: run.said('effects') }),
@@ -949,6 +959,18 @@ describe('a run that ended, as a script heard late', () => {
     ball.destroy()
     session.dispose()
     expect(ball.object).toBeNull()
+  })
+
+  // A handle measured from the player through the rig the end let go, and threw into the script.
+  it('measures no player once the run ended: Infinity, the rig untouched', async () => {
+    const held = world()
+    const session = await started(held.world, box())
+    const crate = session.game.find('Crate')
+    session.dispose()
+    const late = session.game.spawn('sphere')
+
+    expect(crate?.distanceTo()).toBe(Infinity)
+    expect(late.distanceTo()).toBe(Infinity)
   })
 
   // Its handle read the node the end destroyed, and threw into the script.

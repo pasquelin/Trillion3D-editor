@@ -49,8 +49,8 @@ const worlds = new WeakMap<FrameWorld, Waiting>()
 const waitingOn = (world: FrameWorld): Waiting =>
   cachedOn(worlds, world, () => ({ batches: [], off: null, timer: null, disposed: false }))
 
-/** Every one let go, though one refuses: the first refusal is thrown once all went. */
-const disposeAll = (held: Iterable<Held>): void => runEach(held, one => one.dispose())
+/** Every one let go now, though one refuses: the first refusal is thrown once all went. */
+export const disposeAll = (held: Iterable<Held>): void => runEach(held, one => one.dispose())
 
 /**
  * `held` let go after `world`'s next frame that drew an image, which may still sample it (asked
