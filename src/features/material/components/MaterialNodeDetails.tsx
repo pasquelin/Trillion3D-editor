@@ -18,6 +18,7 @@ import {
   FUNCTION_OUTPUT,
   type GraphNodeDoc,
   type NodeProp,
+  TextureColorSpace,
   VECTOR_WIDTHS,
 } from '@/model/materialAsset'
 import { specOf, type MaterialNodeTable } from '@/model/materialNodeTable'
@@ -60,7 +61,6 @@ const WHOLE = new Set([
 const CHANNELS = ['r', 'g', 'b', 'a']
 
 /** How a texture node reads its image, sRGB (the default) first. */
-const COLOR_SPACES: readonly NonNullable<GraphNodeDoc['colorSpace']>[] = ['srgb', 'linear']
 
 /** A function's own pins are named, but no parameter: they have no group. */
 const FUNCTION_PINS = new Set([FUNCTION_INPUT, FUNCTION_OUTPUT])
@@ -276,7 +276,7 @@ export function MaterialNodeDetails({ path, node, table, fault }: MaterialNodeDe
             hint={t('material.propHints.colorSpace')}
             scId={scId('colorSpace')}
             value={node.colorSpace ?? 'srgb'}
-            options={COLOR_SPACES}
+            options={TextureColorSpace.options}
             prefix="material.colorSpaces."
             onChange={colorSpace =>
               act('material.setNode', { path, id: node.id, colorSpace }, 'ui')
