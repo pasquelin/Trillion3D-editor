@@ -28,7 +28,7 @@ type Shown = {
   compiledFrom: () => Promise<readonly string[]>
   /** What `compiledFrom` answers, while it is asked: the models loaded meanwhile share it. */
   found: Promise<readonly string[]> | null
-  /** The paths asked about for this stroke: a model of each reached once, loaded again or not. */
+  /** The paths asked about since the picture shows: each read once, whatever loads it again. */
   asked: Set<string>
 }
 
@@ -119,7 +119,7 @@ export async function showModelImage(
     picture,
     compiledFrom,
     found: null,
-    asked: new Set(),
+    asked: before?.asked ?? new Set(),
   }
   shown.set(key, now)
   await eachModel(recordsOf(now.manifests, index), model => model.setImage(index, picture))
