@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { currentEditGesture } from '@/core/gesture'
 import { i18n } from '@/i18n/i18n'
 import { fireEvent, render, screen, tips } from '@/testing/library-fixtures'
-import { ChoiceRow } from './fields'
+import { ChoiceRow } from './rows'
 
 const HINT = 'Ce que la ligne règle.'
 

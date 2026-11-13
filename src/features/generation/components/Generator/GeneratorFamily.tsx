@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { MODEL_FAMILIES } from '@shared/domain/model'
 import { act } from '@/core/actions/registry'
-import { ChoiceRow } from '@/features/details/fields'
+import { ChoiceRow } from '@/components/rows'
 import { useGeneration } from '@/stores/generation'
 
 /**

@@ -1,5 +1,5 @@
 import { needSentence } from '@/features/details/fieldNeeds'
-import { ChoiceRow } from '@/features/details/fields'
+import { ChoiceRow } from '@/components/rows'
 import { mdiClose } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import { AssetDropTarget } from '@/components/AssetDropTarget'

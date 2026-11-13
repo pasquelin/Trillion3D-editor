@@ -18,7 +18,7 @@ import {
   type StyleField,
   type StyleNumber,
 } from '@/engines/canvas/layerStyles'
-import { ChoiceRow, ColorRow } from '@/features/details/fields'
+import { ChoiceRow, ColorRow } from '@/components/rows'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { blendHint, blendOptions } from './blendOptions'

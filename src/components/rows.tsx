@@ -1,20 +1,20 @@
 import { useTranslation } from 'react-i18next'
-import { ColorField } from '@/components/ColorField'
-import { NumberField } from '@/components/NumberField'
-import { rowState } from '@/components/fieldDisabled'
-import { SelectField } from '@/components/SelectField'
-import { choicesOf, type KeyPrefix } from '@/components/unionChoices'
-import { TextField } from '@/components/TextField'
-import { ToggleField } from '@/components/ToggleField'
-import { type AxisValue, VectorField } from '@/components/VectorField'
+import { ColorField } from './ColorField'
+import { NumberField } from './NumberField'
+import { rowState } from './fieldDisabled'
+import { SelectField } from './SelectField'
+import { choicesOf, type KeyPrefix } from './unionChoices'
+import { TextField } from './TextField'
+import { ToggleField } from './ToggleField'
+import { type AxisValue, VectorField } from './VectorField'
 import type { Vec3 } from '@/model/level'
 import { EDIT_GESTURE, ownGesture } from '@/core/gesture'
 import type { Point } from '@/engines/core/geometry'
 
 /**
- * The rows the panels share, over the studio's own fields: born in Details, read by every panel
- * that draws a property row. Each change is one undo step per gesture: a drag or a scrub sends
- * many changes under one `gesture` id the store merges.
+ * The rows every panel draws a property with, over the studio's own fields: a name, a tip, a
+ * reason when greyed. Each change is one undo step per gesture: a drag or a scrub sends many
+ * changes under one `gesture` id the store merges.
  */
 
 type Change<T> = (value: T) => void

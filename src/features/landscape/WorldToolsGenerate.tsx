@@ -6,7 +6,7 @@ import { PropertySection } from '@/components/PropertySection'
 import { SliderField } from '@/components/SliderField'
 import { ToolButton } from '@/components/ToolButton'
 import { runAction } from '@/core/actions/registry'
-import { ChoiceRow } from '@/features/details/fields'
+import { ChoiceRow } from '@/components/rows'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import type { ReliefLayer } from '@/model/world'
 import {

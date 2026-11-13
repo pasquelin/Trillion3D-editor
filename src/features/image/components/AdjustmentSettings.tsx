@@ -15,7 +15,7 @@ import {
   type ToneChannel,
 } from '@/engines/canvas/adjustmentParams'
 import type { AdjustmentKind } from '@/engines/canvas/canvasState'
-import { ChoiceRow, ToggleRow } from '@/features/details/fields'
+import { ChoiceRow, ToggleRow } from '@/components/rows'
 import { CurveField } from '@/components/CurveField'
 import { resetTo } from '@/helpers/resetTo'
 import { HINT_LEFT } from '@/helpers/tooltip'

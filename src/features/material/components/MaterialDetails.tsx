@@ -18,7 +18,7 @@ import {
   physicalFields,
   placementFields,
 } from '@/features/details/propertyFields'
-import { ChoiceRow } from '@/features/details/fields'
+import { ChoiceRow } from '@/components/rows'
 import { TexturesSection } from '@/features/details/TexturesSection'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { useToken } from '@/hooks/useToken'

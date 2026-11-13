@@ -16,7 +16,7 @@ import {
   type TextAlong,
   type TextLayer,
 } from '@/engines/canvas/canvasState'
-import { ChoiceRow, ColorRow, NumberRow } from '@/features/details/fields'
+import { ChoiceRow, ColorRow, NumberRow } from '@/components/rows'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { toolOf, useCanvasViews } from '@/stores/canvasViews'
 import { MAX_PICTURE_SIDE } from '../imageFiles'

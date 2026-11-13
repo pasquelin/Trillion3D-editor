@@ -17,7 +17,7 @@ import {
 import { useLevelStore } from '@/stores/level'
 import { activeGround, armGround, writeGround } from './groundMaterials'
 import { useLandscapeStore } from './landscapeStore'
-import { ChoiceRow } from '@/features/details/fields'
+import { ChoiceRow } from '@/components/rows'
 import { PictureField } from '@/features/details/PictureField'
 import { useSculptSettings } from './sculptSettings'
 

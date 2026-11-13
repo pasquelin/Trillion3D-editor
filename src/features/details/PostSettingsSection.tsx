@@ -6,7 +6,7 @@ import { EDIT_GESTURE } from '@/core/gesture'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { ToneMapping, type JsonValue, type PostSettings } from '@/model/level'
 import { useLevelStore } from '@/stores/level'
-import { ChoiceRow, NumberRow, ToggleRow } from './fields'
+import { ChoiceRow, NumberRow, ToggleRow } from '@/components/rows'
 
 const DEFAULT_CURVE: NonNullable<PostSettings['toneMapping']> = 'filmic'
 

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { PropertySection } from '@/components/PropertySection'
 import { act } from '@/core/actions/registry'
 import { PARAGRAPH_BOX, TEXT_ALIGNS, type TextLayer } from '@/engines/canvas/canvasState'
-import { ChoiceRow, NumberRow } from '@/features/details/fields'
+import { ChoiceRow, NumberRow } from '@/components/rows'
 import { MAX_PICTURE_SIDE } from '../imageFiles'
 
 /** What a caption's lines run in: one line that grows with its words, or a box they wrap in. */

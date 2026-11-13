@@ -10,7 +10,7 @@ import type { ActorOf, JsonValue } from '@/model/level'
 import { isPlainRecord } from '@shared/guards'
 import { useEngineWrite, useKindPeers } from './detailsTargets'
 import { EngineFields } from './EngineSections'
-import { NumberRow, Vec3Field } from './fields'
+import { NumberRow, Vec3Field } from '@/components/rows'
 
 /**
  * The Collision category for a mesh actor with a body: the preset, what the body is (its
