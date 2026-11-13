@@ -1,12 +1,17 @@
 import type { LoadedModel, Object3D, Texture, World } from 'trillion3d'
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { createActor, emptyLevel } from '@/model/factory'
+import { patchedActor } from '@/model/edits'
+import { createActor, createComponent, emptyLevel } from '@/model/factory'
 import type { Actor, ActorOf } from '@/model/level'
+import { newMaterial } from '@/model/materialAsset'
 import { Project } from '@/model/project'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { compiledModel, testEngine as engine } from '@/testing/engine-fixtures'
-import { ownOf } from './actors'
+import { NO_WORLD } from '@/testing/world-fixtures'
+import { isMesh, ownOf } from './actors'
 import { playedLevel } from './gameSettings'
+import { createLevelSync } from './levelSync'
+import { wornMaterial } from './materialFiles'
 import type { SequencePlayerHost } from './sequencePlayer'
 import { startSession, type SessionHost } from './session'
 
@@ -22,6 +27,8 @@ type RunState = {
   gone: string[]
   /** The part that refuses to be made: the start fails there. */
   refused: string | null
+  /** The part that throws as it is let go. */
+  breaks: string | null
   /** The joint the constraints made. */
   joint: { joint: string }
   /** What the run hands its sequences: their spawnables are built and taken away through it. */
@@ -36,13 +43,17 @@ const run = vi.hoisted(() => {
   const state: RunState = {
     gone: [],
     refused: null,
+    breaks: null,
     joint: { joint: 'hinge' },
     sequences: null,
     actors: null,
     eye: null,
   }
-  /** A fake's let-go, said by name. */
-  const said = (name: string) => () => void state.gone.push(name)
+  /** A fake's let-go, said by name; or thrown, where the test breaks `name`. */
+  const said = (name: string) => () => {
+    if (state.breaks === name) throw new Error(`${name} broke`)
+    state.gone.push(name)
+  }
   /** Throws where the test refuses `name`. */
   const made = (name: string) => {
     if (state.refused === name) throw new Error(`${name} refused`)
@@ -158,6 +169,8 @@ const PROJECT = Project.parse({
 })
 
 type Hook = Parameters<World['onFrame']>[0]
+
+const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 // `as`: only the verdict of a frame's metrics is read (`freeAfterFrame`).
 const DRAWN = { metrics: { frameVerdict: 'still' } } as unknown as Parameters<Hook>[0]
 
@@ -191,7 +204,8 @@ function world() {
   return { world: held as unknown as World, scene, frames, frame, added, removed, camera }
 }
 
-function hostOf(world: World): SessionHost {
+/** A host on `world`, with what a test sets of its own. */
+function hostOf(world: World, own: Partial<SessionHost> = {}): SessionHost {
   const host = {
     engine,
     world,
@@ -214,7 +228,7 @@ function hostOf(world: World): SessionHost {
     wanted: () => true,
   }
   // `as`: the input, the interfaces, the data and the saved values no actor of these levels reads.
-  return host as unknown as SessionHost
+  return { ...(host as unknown as SessionHost), ...own }
 }
 
 const levelOf = (...actors: Actor[]) =>
@@ -279,6 +293,7 @@ function lastMaterial(made: { mock: { results: { value: unknown }[] } }) {
 afterEach(() => {
   run.state.gone = []
   run.state.refused = null
+  run.state.breaks = null
   run.state.sequences = null
   run.state.actors = null
   run.state.eye = null
@@ -390,6 +405,76 @@ describe('a run whose start fails', () => {
   })
 })
 
+describe('a run whose letting go breaks', () => {
+  // One part that threw — a joint whose body a script destroyed, a world gone first — skipped
+  // every later one.
+  it('lets every other part go, and says the one that broke', async () => {
+    const held = world()
+    const said: string[] = []
+    const session = await startSession(
+      hostOf(held.world, { log: (_, text) => void said.push(text) }),
+      levelOf(box()),
+    )
+    if (!session) throw new Error('the run was let go')
+    run.state.breaks = 'sky'
+
+    session.dispose()
+    expect(run.state.gone).toEqual(
+      expect.arrayContaining(['post', 'landscape', 'rig', 'sounds', 'foliage', 'gui']),
+    )
+    expect(held.removed).toEqual([run.state.joint])
+    expect(held.scene.children).toEqual([])
+    expect(said).toEqual(['Ending the run, sky: sky broke'])
+    // Its box's own material is freed once the next frame is drawn: nothing else hears frames.
+    held.frame()
+    expect(held.frames.size).toBe(0)
+  })
+
+  // The start's own failure was replaced by what broke as it was let go.
+  it("rethrows the start's own failure", async () => {
+    const failed = world()
+    run.state.refused = 'gui'
+    run.state.breaks = 'rig'
+    await expect(started(failed.world)).rejects.toThrow('gui refused')
+    expect(run.state.gone).toEqual(expect.arrayContaining(['vehicles', 'foliage']))
+    expect(failed.removed).toEqual([run.state.joint])
+    expect(failed.scene.children).toEqual([])
+  })
+})
+
+describe('a run the game left while it was made', () => {
+  // Its interface opened and its scripts started on a game and a world that were gone.
+  it('opens nothing and starts no script once the game went while its scripts compiled', async () => {
+    const held = world()
+    let wanted = true
+    let compiled: () => void = () => {}
+    const heard: string[] = []
+    const hello = {
+      onStart: () => void heard.push('onStart'),
+      onDestroy: () => void heard.push('onDestroy'),
+    }
+    const host = hostOf(held.world, {
+      wanted: () => wanted,
+      gui: { ...hostOf(held.world).gui, begin: () => void heard.push('gui') },
+      scripts: {
+        load: () => new Promise(resolve => (compiled = () => resolve({ default: hello }))),
+      },
+    })
+    const scripted = { ...box(), components: [createComponent('script', { source: 'Hello.ts' })] }
+    const starting = startSession(host, levelOf(scripted))
+    await vi.waitFor(() => expect(held.frames.size).toBe(1))
+
+    wanted = false
+    compiled()
+    await expect(starting).resolves.toBeNull()
+    expect(heard).toEqual([])
+    expect(run.state.gone).toEqual(expect.arrayContaining(['rig', 'sounds', 'foliage']))
+    expect(held.scene.children).toEqual([])
+    held.frame()
+    expect(held.frames.size).toBe(0)
+  })
+})
+
 describe('what the scripts destroy', () => {
   it('a level model goes with the run, what it loaded included', async () => {
     const held = world()
@@ -427,25 +512,41 @@ describe('what the scripts destroy', () => {
     // Read in the frame it fell: its handle still answers.
     expect(ball.getPosition()).toEqual([0, 0.5, 0])
     session.step(1 / 60)
-    // Its handle answers after it too: the run keeps no node of it, but does not destroy it.
+    // Its handle answers after it too, its node gone.
     expect(ball.getPosition()).toEqual([0, 0.5, 0])
     held.frame()
     expect(freed).toHaveBeenCalledOnce()
   })
 
-  // Its node was never destroyed, by the run nor at its end: a world that outlives runs piled them.
-  it('a spawn is destroyed with the run, its handle answering until then', async () => {
+  // Each spawn destroyed kept its node, for its handle to read, until the run ended, and each spawn
+  // read every name the run gave: a shooter piled thousands of bullets.
+  it('keeps nothing of a spawn once destroyed, its handle reading what it was', async () => {
     const held = world()
     const session = await started(held.world)
     const meshes = vi.spyOn(engine.object, 'mesh')
-    const crate = session.game.spawn('box')
-    const { mesh } = lastMaterial(meshes)
-    crate.destroy()
-    session.step(1 / 60)
-    expect(mesh._alive).toBe(true)
+    const shots = Array.from({ length: 40 }, (_, shot) => {
+      const bullet = session.game.spawn('sphere')
+      const { mesh } = lastMaterial(meshes)
+      bullet.setPosition(shot, 2, 3)
+      bullet.setScale(2, 2, 2)
+      bullet.visible = false
+      bullet.destroy()
+      session.step(1 / 60)
+      return { bullet, mesh }
+    })
 
+    expect(shots.filter(({ mesh }) => mesh._alive)).toEqual([])
+    expect(held.scene.children).toHaveLength(1)
+    expect([...(run.state.actors?.() ?? [])]).toEqual([])
+    expect(session.game.find('Sphere')).toBeNull()
+    expect(session.game.spawn('sphere').name).toBe('Sphere 41')
+    const last = shots.at(-1)?.bullet
+    expect(last?.name).toBe('Sphere 40')
+    expect(last?.getPosition()).toEqual([39, 2, 3])
+    expect(last?.getScale()).toEqual([2, 2, 2])
+    expect(last?.visible).toBe(false)
+    expect(last?.distanceTo(shots.at(-2)?.bullet)).toBe(1)
     session.dispose()
-    expect(mesh._alive).toBe(false)
   })
 
   // Its handle painted the material its run had freed.
@@ -465,6 +566,48 @@ describe('what the scripts destroy', () => {
     ball.setPosition(4, 4, 4)
     expect(material.color.getHexString()).toBe(painted)
     expect(ball.getPosition()).toEqual([0, 0.5, 0])
+  })
+
+  // Its file was let go by a sweep of every wearer hung in no scene, which reached another view's
+  // mesh built anew and not hung yet: that one was put in without its file.
+  it("a level mesh lets go of its own material file, and of no other view's", async () => {
+    const files = {
+      url: async (path: string) => path,
+      read: async () => newMaterial({ color: '#ffffff', roughness: 0.5, metalness: 0 }),
+    }
+    const wearing = (actor: Actor) => patchedActor(actor, { materialFile: 'Materials/White.mtlx' })
+    const held = world()
+    const meshes = vi.spyOn(engine.object, 'mesh')
+    const session = await startSession(
+      hostOf(held.world, { assets: files }),
+      levelOf(wearing(box())),
+    )
+    if (!session) throw new Error('the run was let go')
+    const { mesh } = lastMaterial(meshes)
+    await settle()
+    await settle()
+    if (!isMesh(mesh) || Array.isArray(mesh.material)) throw new Error('a mesh wearing its file')
+    const freed = vi.spyOn(mesh.material, 'dispose')
+    const otherRoot = engine.object.group()
+    new engine.Scene().add(otherRoot)
+    const models = { load: () => Promise.reject(new Error('no model here')) }
+    const other = createLevelSync(engine, models, otherRoot, files, {
+      editor: true,
+      world: NO_WORLD,
+    })
+    const group = createActor('group', {})
+    other.sync({ ...emptyLevel('Other'), actors: [group] })
+
+    other.sync({ ...emptyLevel('Other'), actors: [{ ...wearing(box()), id: group.id }] })
+    session.game.find('Crate')?.destroy()
+    session.step(1 / 60)
+    await settle()
+    await settle()
+
+    expect(freed).toHaveBeenCalledOnce()
+    const rebuilt = other.objectOf(group.id)
+    if (!rebuilt || !isMesh(rebuilt)) throw new Error('the mesh built anew is in')
+    expect(wornMaterial(rebuilt)?.path).toBe('Materials/White.mtlx')
   })
 
   it('a spawn named on never takes the name of an actor still standing', async () => {

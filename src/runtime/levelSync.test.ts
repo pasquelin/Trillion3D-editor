@@ -11,6 +11,7 @@ import { NO_WORLD } from '@/testing/world-fixtures'
 import type { LightWorld } from './lightFiles'
 import type { SyncOptions } from './levelSync'
 import { createLevelSync } from './levelSync'
+import { wornMaterial } from './materialFiles'
 
 const NO_MODELS = { load: () => Promise.reject(new Error('no model in these tests')) }
 
@@ -616,5 +617,44 @@ describe("a mesh's own pictures", () => {
 
     expect(read).toHaveLength(1)
     expect(read[0]?.freed).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('a view closed', () => {
+  const files = {
+    url: async (path: string) => path,
+    read: async () => newMaterial({ color: '#ffffff', roughness: 0.5, metalness: 0 }),
+  }
+  const viewOf = () => {
+    const scene = new engine.Scene()
+    const root = engine.object.group()
+    scene.add(root)
+    return createLevelSync(engine, NO_MODELS, root, files, { editor: true, world: NO_WORLD })
+  }
+  const wearing = (actor: Actor) => patchedActor(actor, { materialFile: 'Materials/White.mtlx' })
+
+  // Its clear let go of every wearer hung in no scene: another view's mesh built anew, waiting to
+  // take its actor's place, was put in without its material file.
+  it("lets go of its own objects' material files, and of no other view's", async () => {
+    const open = viewOf()
+    const closing = viewOf()
+    const group = createActor('group', {})
+    const crate = wearing(createActor('mesh', { shape: 'box' }))
+    open.sync(levelOf(group))
+    closing.sync(levelOf(crate))
+    await settle()
+    await settle()
+    const own = vi.spyOn(wornBy(closing.objectOf(crate.id)), 'dispose')
+
+    open.sync(levelOf({ ...wearing(createActor('mesh', { shape: 'box' })), id: group.id }))
+    closing.stop()
+    closing.clear()
+    await settle()
+    await settle()
+
+    expect(own).toHaveBeenCalledOnce()
+    const rebuilt = open.objectOf(group.id)
+    if (!rebuilt || !isMesh(rebuilt)) throw new Error('the mesh built anew is in')
+    expect(wornMaterial(rebuilt)?.path).toBe('Materials/White.mtlx')
   })
 })
