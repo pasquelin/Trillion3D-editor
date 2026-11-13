@@ -3,7 +3,7 @@ import { onceByKey } from '@/helpers/onceByKey'
 import { GroundMaterialChannel } from '@/model/world'
 import { decodePng } from '@/shared/domain/png'
 import { groundMaterialChannelOffset } from '@/shared/domain/world'
-import { clamp } from '@/shared/numeric'
+import { bilinearAt } from '@/shared/numeric'
 import { projectFs } from '@/stores/project'
 
 /**
@@ -46,19 +46,13 @@ export function brushImage(path: string, channel: GroundMaterialChannel): Promis
   return images.get(`${path}#${channel}`)
 }
 
-/** Bilinear, clamped: how the alpha brush reads between texels. */
+/**
+ * Bilinear, clamped: how the alpha brush reads between texels. Both callers keep (x, y) on the
+ * image, so the fractions are already within [0, 1) and need no clamp of their own.
+ */
 function imageAt(image: BrushImage, x: number, y: number): number {
-  const x0 = clamp(Math.floor(x), 0, image.width - 1)
-  const y0 = clamp(Math.floor(y), 0, image.height - 1)
-  const x1 = Math.min(x0 + 1, image.width - 1)
-  const y1 = Math.min(y0 + 1, image.height - 1)
-  const fx = clamp(x - x0, 0, 1)
-  const fy = clamp(y - y0, 0, 1)
-  const row0 = image.values[y0 * image.width + x0] ?? 0
-  const row0b = image.values[y0 * image.width + x1] ?? 0
-  const row1 = image.values[y1 * image.width + x0] ?? 0
-  const row1b = image.values[y1 * image.width + x1] ?? 0
-  return (row0 + (row0b - row0) * fx) * (1 - fy) + (row1 + (row1b - row1) * fx) * fy
+  const read = (column: number, row: number) => image.values[row * image.width + column] ?? 0
+  return bilinearAt(read, image.width, image.height, x, y)
 }
 
 /**
