@@ -9,7 +9,7 @@ import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { HINT_LEFT, HINT_RIGHT, TIP_BOTTOM } from '@/helpers/tooltip'
 import {
   MODULE_FACTS,
@@ -112,11 +112,10 @@ function EmitterAdvanced({ path, system, emitter }: ParticleEmitterStackProps) {
       />
       <ToggleField
         label={t('particles.emitter.determinism')}
-        hint={tipOf(
+        {...rowState(
           t('particles.emitter.determinismHint'),
           determinismNeed && needSentence(t, determinismNeed, null),
         )}
-        disabled={determinismNeed !== undefined}
         value={emitter.determinism}
         scId={`${scId}.determinism`}
         onChange={determinism => set({ determinism })}
@@ -125,8 +124,7 @@ function EmitterAdvanced({ path, system, emitter }: ParticleEmitterStackProps) {
         {...EDIT_GESTURE}
         label={t('particles.emitter.seed')}
         // Greyed while it draws nothing, its tooltip saying what to turn on first.
-        hint={tipOf(t('particles.emitter.seedHint'), seedNeed && needSentence(t, seedNeed, null))}
-        disabled={seedNeed !== undefined}
+        {...rowState(t('particles.emitter.seedHint'), seedNeed && needSentence(t, seedNeed, null))}
         value={emitter.seed}
         min={0}
         step={1}

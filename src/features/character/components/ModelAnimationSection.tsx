@@ -14,7 +14,7 @@ import { EDIT_GESTURE } from '@/core/gesture'
 import { NotifyRows } from '@/features/animation/components/NotifyRows'
 import { useViewportClips } from '@/features/animation/viewportClips'
 import { sameFieldValue, useDetailsTargets, useKindPeers } from '@/features/details/detailsTargets'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState, tipOf } from '@/components/fieldDisabled'
 import { clipRowWaitsOn, modelWaitsOn, type CharacterWait } from '../characterNeeds'
 import { clipChoiceOf, useMotionChoices } from '@/hooks/useSectionClips'
 import { PLAY_RATE, type ActorOf, type ModelAnimation } from '@/model/level'
@@ -59,8 +59,7 @@ export function ModelAnimationSection({ actor }: { actor: ActorOf<'model'> }) {
     >
       <SelectField<AnimationMode>
         label={t('character.actor.mode')}
-        hint={tipOf(t('character.actor.modeHint'), unloaded && needSentence(t, unloaded, null))}
-        disabled={Boolean(unloaded)}
+        {...rowState(t('character.actor.modeHint'), unloaded && needSentence(t, unloaded, null))}
         value={differ(animationModeOf) ? null : mode}
         unnamedLabel={t('details.multipleValues')}
         options={[
@@ -133,12 +132,10 @@ function ClipFields({
   const waiting =
     unloaded ?? clipRowWaitsOn(clip !== NONE || differ(one => one.animation?.clip ?? NONE))
   const blocked = waiting && needSentence(t, waiting, null)
-  const tip = (key: string) => tipOf(t(key), blocked)
   const noModel = unloaded && needSentence(t, unloaded, null)
   const start = {
     label: t('character.actor.start'),
-    hint: tip('character.actor.startHint'),
-    disabled: Boolean(blocked),
+    ...rowState(t('character.actor.startHint'), blocked),
     value: settings.start ?? 0,
     mixed: differ(one => one.animation?.start ?? 0),
     min: 0,
@@ -175,8 +172,7 @@ function ClipFields({
       />
       <ToggleField
         label={t('inspector.clipLoop')}
-        hint={tip('character.actor.loopHint')}
-        disabled={Boolean(blocked)}
+        {...rowState(t('character.actor.loopHint'), blocked)}
         value={settings.loop ?? true}
         mixed={differ(one => one.animation?.loop ?? true)}
         onChange={loop => set({ loop })}
@@ -185,8 +181,7 @@ function ClipFields({
       <SliderField
         {...EDIT_GESTURE}
         label={t('inspector.speed')}
-        hint={tip('character.actor.playRateHint')}
-        disabled={Boolean(blocked)}
+        {...rowState(t('character.actor.playRateHint'), blocked)}
         value={settings.playRate ?? 1}
         mixed={differ(one => one.animation?.playRate ?? 1)}
         min={PLAY_RATE.min}
@@ -200,8 +195,7 @@ function ClipFields({
       />
       <ToggleField
         label={t('character.actor.playing')}
-        hint={tip('character.actor.playingHint')}
-        disabled={Boolean(blocked)}
+        {...rowState(t('character.actor.playingHint'), blocked)}
         value={settings.playing ?? true}
         mixed={differ(one => one.animation?.playing ?? true)}
         onChange={playing => set({ playing })}
