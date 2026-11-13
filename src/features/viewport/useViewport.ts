@@ -495,9 +495,19 @@ export function useBorrowedViewport(
   useEffect(() => {
     const target = canvas.current
     if (!target || !owner) return
-    const made = owner.addView(target, marquee.set)
-    setViewport(made)
+    // Added once the commit is over: React's second mount in development adds, removes and adds
+    // again at once, and the engine's view removed while it opened gives up the canvas after the
+    // next one took it, leaving it unconfigured (`ecarts-moteur.md`, « La vue d'une séquence »).
+    let made: BorrowedViewport | null = null
+    let left = false
+    queueMicrotask(() => {
+      if (left) return
+      made = owner.addView(target, marquee.set)
+      setViewport(made)
+    })
     return () => {
+      left = true
+      if (!made) return
       setViewport(null)
       // The actions go back to the scene's own view while it stands, else to none.
       if (currentViewport() === made) {
