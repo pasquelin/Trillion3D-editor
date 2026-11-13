@@ -51,9 +51,10 @@ export function createGameStreaming(deps: Deps): GameStreaming & { dispose(): vo
         for (const actor of missing) sayMissing(actor)
         return false
       }
-      return partition.isStreamingComplete(
-        deps.streaming.sourcesOf(cores.flatMap(core => core ?? [])),
-      )
+      const sources = deps.streaming.sourcesOf(cores.flatMap(core => core ?? []))
+      // None of them carries one: nothing waited for — where the engine, given none, answers
+      // for every source, the camera's among them.
+      return sources.length === 0 || partition.isStreamingComplete(sources)
     },
     onCell(listener) {
       let stop: (() => void) | null = null

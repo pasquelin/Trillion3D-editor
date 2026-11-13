@@ -222,6 +222,25 @@ describe('a pawn open beside a model', () => {
 describe('a level document written', () => {
   // A scene's linked file rewritten while a model open as a scene is saved: the model's save is
   // marked as it was written, the scene's rewrite not carried into it.
+  it('marks saved a document its file moved while it was written', async () => {
+    const MODEL = 'Models/Car.glb'
+    const key = modelDocumentKey(MODEL)
+    openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+    parkLevelDocument(key, MODEL, emptyLevel('Car'))
+    showLevelDocument(key)
+    rename('Edited')
+    let land = () => {}
+    const writing = writeLevelDocument(key, () => new Promise<void>(resolve => (land = resolve)))
+    moveLevelDocument(key, 'Models/Truck.glb')
+    land()
+    await writing
+
+    expect(isDocumentDirty(useLevelStore.getState(), modelDocumentKey('Models/Truck.glb'))).toBe(
+      false,
+    )
+    closeLevelDocuments()
+  })
+
   it('marks saved as written, a rebase of another document left out', async () => {
     const MODEL = 'Models/Car.glb'
     const key = modelDocumentKey(MODEL)
