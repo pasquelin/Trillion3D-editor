@@ -75,7 +75,7 @@
       "noModel": "Nessuno",
       "noOtherModel": "Nessun altro modello compilato in questo progetto.",
       "positionHint": "L’istante del movimento mostrato nella vista, in secondi; spostare il cursore mette in pausa l’anteprima per osservare una posa.",
-      "rootHint": "Sul posto: il bacino mantiene la sua posizione a terra, si muove solo in altezza; per un personaggio che il gioco fa camminare. Con spostamento (root motion): avanza come nel movimento, nell’anteprima e nel file salvato; un attore della scena riproduce sempre un file sul posto.",
+      "rootHint": "In place: the hips keep their ground position and only their height moves; for a character the game walks. The animation’s own (root motion): they move as in the motion, in the preview and in the saved file; a level’s actor always plays a file in place.",
       "autoScaleHint": "Adatta lo spostamento del bacino alla dimensione del personaggio, dal rapporto dei busti, dal bacino alla testa. Deselezionata, quel rapporto si regola a mano.",
       "scaleHint": "Moltiplica lo spostamento del bacino preso dalla sorgente, senza toccare gli arti: 2 lo raddoppia. Da regolare se i piedi scivolano, o se il bacino sale e scende troppo.",
       "nameHint": "Il nome del file scritto nella cartella Animations del progetto; se è già preso, il file prende il successivo (Camminata-2).",

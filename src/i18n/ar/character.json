@@ -75,7 +75,7 @@
       "noModel": "بلا",
       "noOtherModel": "لا يوجد أي نموذج آخر مُصرَّف في هذا المشروع.",
       "positionHint": "لحظة الحركة المعروضة، بالثواني؛ تحريك المؤشر يوقف المعاينة مؤقتًا.",
-      "rootHint": "في المكان: يبقى الحوض في موضعه على الأرض، ولا يتحرك إلا ارتفاعه، وذلك لشخصية يحرّكها اللعب. مع التحرّك (root motion): تتحرك الشخصية كما في الحركة، في المعاينة وفي الملف المحفوظ؛ أما ممثل المشهد فيؤدي دائمًا ملفًا في المكان.",
+      "rootHint": "In place: the hips keep their ground position and only their height moves; for a character the game walks. The animation’s own (root motion): they move as in the motion, in the preview and in the saved file; a level’s actor always plays a file in place.",
       "autoScaleHint": "يكيّف انتقال الحوض مع حجم الشخصية، استنادًا إلى نسبة الجذع، من الحوض إلى الرأس. وعند إلغاء التحديد تُضبط هذه النسبة يدويًا.",
       "scaleHint": "يضاعف انتقال الحوض القادم من المصدر دون المساس بالأطراف: 2 يضاعفه. يُضبط إذا انزلقت القدمان، أو إذا صعد الحوض ونزل أكثر من اللازم.",
       "nameHint": "اسم الملف المكتوب في مجلد Animations الخاص بالمشروع؛ وإذا كان الاسم مأخوذًا، يأخذ الملف الاسم التالي (Marche-2).",

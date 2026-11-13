@@ -399,6 +399,8 @@ describe('« Valeurs multiples » on the hand-made rows', () => {
     const options = [...(shape?.querySelectorAll('option') ?? [])]
 
     expect(options.map(one => one.value)).not.toContain('heightField')
+    // A compound is its parts, which no row lists: an agent gives them (`engine.setActorFields`).
+    expect(options.map(one => one.value)).not.toContain('compound')
     expect(shape).toHaveProperty('value', '')
     expect(options[0]?.textContent).toBe('—')
 

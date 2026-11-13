@@ -69,10 +69,17 @@ export const sourceFileOf = (actor: ActorOf<'light'>): string | undefined =>
  *  one only on a static body, from a height map no Details row gives. */
 const TERRAIN_SHAPE = 'heightField'
 
-/** The collision shapes a mesh body takes, of those the engine lists (`engine.schema`): what the
- *  Details' Shape row offers, what its words' guard holds and what an agent is told. */
+/** The shape made of placed primitives (`parts`): an agent gives them, no Details row does. */
+const PARTS_SHAPE = 'compound'
+
+/** The collision shapes a mesh body takes, of those the engine lists (`engine.schema`): what its
+ *  words' guard holds and what an agent is told. */
 export const meshBodyShapes = (shapes: readonly string[]): string[] =>
   shapes.filter(shape => shape !== TERRAIN_SHAPE)
+
+/** Those the Details' Shape row offers: a compound, whose parts no row lists, left to an agent. */
+export const rowBodyShapes = (shapes: readonly string[]): string[] =>
+  meshBodyShapes(shapes).filter(shape => shape !== PARTS_SHAPE)
 
 /** Why `actor` cannot take `engine`, a change of its engine fields (`fieldsOutOfKind`, the
  *  terrain's shape, a light's file); null when it can. A body an older file left holding the
@@ -96,6 +103,12 @@ export function engineFieldsRefused(
       `${actor.name}: shape ${TERRAIN_SHAPE} is the terrain's alone, a mesh body takes another ` +
       `(engine.schema collision=true), or none to fit its geometry`
     )
+  if (
+    isPlainRecord(shape) &&
+    shape.type === PARTS_SHAPE &&
+    !(Array.isArray(shape.parts) && shape.parts.length > 0)
+  )
+    return `${actor.name}: a ${PARTS_SHAPE} shape is its parts: give at least one primitive in parts`
   const light = isPlainRecord(engine) ? engine.light : undefined
   const file = isPlainRecord(light)
     ? LIGHT_FILE_FIELDS.find(name => light[name] !== undefined && light[name] !== null)

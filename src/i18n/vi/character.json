@@ -75,7 +75,7 @@
       "noModel": "Không",
       "noOtherModel": "Không có mô hình nào khác đã biên dịch trong dự án này.",
       "positionHint": "Thời điểm của chuyển động đang hiển thị, tính bằng giây; kéo thanh trượt sẽ tạm dừng xem trước.",
-      "rootHint": "Tại chỗ: hông giữ nguyên vị trí trên mặt đất, chỉ chiều cao của nó thay đổi; dùng cho một nhân vật mà game cho đi bộ. Có di chuyển (root motion): nhân vật di chuyển như trong chuyển động, trong xem trước và trong tệp đã lưu; một actor của cảnh luôn phát một tệp tại chỗ.",
+      "rootHint": "In place: the hips keep their ground position and only their height moves; for a character the game walks. The animation’s own (root motion): they move as in the motion, in the preview and in the saved file; a level’s actor always plays a file in place.",
       "autoScaleHint": "Biên độ sải chân theo tỉ lệ thân người, từ hông đến đầu; bỏ chọn thì dùng một tỉ lệ đặt bằng tay.",
       "scaleHint": "Nhân quãng di chuyển của hông lấy từ nguồn, không đụng tới các chi: 2 thì gấp đôi. Chỉnh khi chân trượt, hoặc khi hông lên xuống quá nhiều.",
       "nameHint": "Tên tệp được ghi vào thư mục Animations của dự án; nếu tên đã có, tệp sẽ lấy tên kế tiếp (Đi-2).",

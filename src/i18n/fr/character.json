@@ -75,7 +75,7 @@
       "noModel": "Aucun",
       "noOtherModel": "Aucun autre modèle compilé dans ce projet.",
       "positionHint": "L’instant du mouvement montré dans la vue ; déplacer le curseur met l’aperçu en pause pour regarder une pose.",
-      "rootHint": "Sur place : le bassin garde sa position au sol, seule sa hauteur bouge ; pour un personnage que le jeu fait marcher. Avec déplacement (root motion) : il avance comme dans le mouvement, dans l’aperçu et le fichier enregistré ; un acteur du niveau joue toujours un fichier sur place.",
+      "rootHint": "Sur place : le bassin garde sa position au sol, seule sa hauteur bouge ; pour un personnage que le jeu fait marcher. Celui de l’animation (root motion) : il avance comme dans le mouvement, dans l’aperçu et le fichier enregistré ; un acteur du niveau joue toujours un fichier sur place.",
       "autoScaleHint": "Adapte le déplacement du bassin à la taille du personnage, d’après le rapport des troncs, du bassin à la tête. Décoché, ce rapport se règle à la main.",
       "scaleHint": "Multiplie le déplacement du bassin venu de la source, sans toucher aux membres : 2 le double. À régler si les pieds glissent, ou si le bassin monte et descend trop.",
       "nameHint": "Le nom du fichier écrit dans le dossier Animations du projet ; s’il est déjà pris, le fichier prend le suivant (Marche-2).",

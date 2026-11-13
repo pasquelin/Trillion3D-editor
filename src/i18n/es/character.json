@@ -75,7 +75,7 @@
       "noModel": "Ninguno",
       "noOtherModel": "Ningún otro modelo compilado en este proyecto.",
       "positionHint": "El instante del movimiento mostrado en la vista, en segundos; mover el cursor pone la vista previa en pausa.",
-      "rootHint": "En el sitio: la cadera conserva su posición en el suelo y solo se mueve su altura; para un personaje que el juego hace caminar. Con desplazamiento (root motion): avanza como en el movimiento, en la vista previa y en el archivo guardado; un actor de la escena reproduce siempre un archivo en el sitio.",
+      "rootHint": "In place: the hips keep their ground position and only their height moves; for a character the game walks. The animation’s own (root motion): they move as in the motion, in the preview and in the saved file; a level’s actor always plays a file in place.",
       "autoScaleHint": "Adapta el desplazamiento de la cadera al tamaño del personaje, según la proporción de los torsos, de la cadera a la cabeza. Desmarcado, esa proporción se ajusta a mano.",
       "scaleHint": "Multiplica el desplazamiento de la cadera que viene del origen, sin tocar las extremidades: 2 lo duplica. Ajústalo si los pies resbalan, o si la cadera sube y baja demasiado.",
       "nameHint": "El nombre del archivo escrito en la carpeta Animations del proyecto; si ya está ocupado, el archivo toma el siguiente (Caminar-2).",
