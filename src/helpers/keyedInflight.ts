@@ -3,7 +3,8 @@ type Inflight<T> = {
   /** The read of `key` under way, if any. */
   get: (key: string) => Promise<T> | undefined
   /**
-   * The read of `key` under way, shared by every ask; else `start`, handed a `current` that tells
+   * The read of `key` under way, shared by every ask; else `start` — which releases nothing before
+   * its first await, the entry being held once it returns —, handed a `current` that tells
    * whether this read is still the one `key` waits for (it is not once `release` let it go). The
    * entry goes when its read settles, so a read that hangs or fails holds no later ask.
    */

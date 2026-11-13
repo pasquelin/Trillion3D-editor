@@ -171,4 +171,19 @@ describe('a move along the history while a field is held past its press', () => 
 
     expect(documents.held('a.json').value).toEqual({ n: 2 })
   })
+
+  it('keeps a drag down while another pointer hovers with no button', () => {
+    const { documents, typed } = edited()
+    // `as`: jsdom has no PointerEvent; the id is all the gesture reads of one.
+    const pointer = (type: string, init: MouseEventInit, pointerId: number) =>
+      Object.assign(new MouseEvent(type, init), { pointerId }) as PointerEvent
+    window.dispatchEvent(pointer('pointerdown', { button: 0 }, 1))
+    window.dispatchEvent(pointer('pointermove', { buttons: 0 }, 2))
+    beginEditGesture()
+    typed(1)
+    documents.undo('a.json')
+
+    expect(() => typed(2)).toThrow(GestureCancelled)
+    window.dispatchEvent(pointer('pointerup', {}, 1))
+  })
 })

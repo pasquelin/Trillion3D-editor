@@ -41,16 +41,17 @@ export function createGameStreaming(deps: Deps): GameStreaming & { dispose(): vo
         void deps.streaming.partition()
         return false
       }
-      // No partition to be had: nothing streams, so nothing is left to load.
-      if (partition === null) return true
-      if (!actors) return partition.isStreamingComplete()
-      const cores = actors.map(actor => deps.coreNamed(actor))
-      // An actor not standing (a name mistyped, one destroyed) is no answer: not complete, said once.
-      const missing = actors.filter((_, at) => cores[at] === null)
+      const cores = actors?.map(actor => deps.coreNamed(actor)) ?? []
+      // An actor not standing (a name mistyped, one destroyed) is no answer: not complete, said once,
+      // partitioned or not.
+      const missing = actors?.filter((_, at) => cores[at] === null) ?? []
       if (missing.length > 0) {
         for (const actor of missing) sayMissing(actor)
         return false
       }
+      // No partition to be had: nothing streams, so nothing is left to load.
+      if (partition === null) return true
+      if (!actors) return partition.isStreamingComplete()
       const sources = deps.streaming.sourcesOf(cores.flatMap(core => core ?? []))
       // None of them carries one: nothing waited for — where the engine, given none, answers
       // for every source, the camera's among them.

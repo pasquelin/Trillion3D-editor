@@ -91,11 +91,12 @@ describe('game.streaming', () => {
     const game = createGameStreaming({
       streaming,
       log: vi.fn(),
-      coreNamed: () => core,
+      coreNamed: actor => (actor === 'City' ? core : null),
       modelOf: () => model,
       actorOfModel: () => handle,
     })
     expect(game.isComplete()).toBe(true)
+    expect(game.isComplete(['Nobody'])).toBe(false)
   })
 
   it('tells each cell with its actor, and lets go of every listener with the game', async () => {
