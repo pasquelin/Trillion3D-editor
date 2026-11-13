@@ -68,12 +68,52 @@ describe("a sequence's spawnable a view previews", () => {
     const freed = vi.spyOn(wornBy(object), 'dispose')
 
     remove()
-    expect(object?._alive).toBe(false)
-    // After the next frame, which may still draw it.
+    // Out of the scene at once; after the next frame, which may still draw it, the rest.
+    expect(object?.parent).toBeNull()
     expect(freed).not.toHaveBeenCalled()
     frame()
     expect(freed).toHaveBeenCalledOnce()
+    expect(object?._alive).toBe(false)
     expect(standIns.objectOf(crate.id)).toBeNull()
+  })
+
+  // Destroyed at once, its node still stood apart in the world's last frame — a camera of the
+  // view hid its marker —: the engine walked it on the next one and stopped drawing for good.
+  // The page hidden, no frame drawn: the second's timer let its own material go, and its node with
+  // it, still apart in the engine's last frame.
+  it('lets its own material go on the second, its node on a frame alone', () => {
+    vi.useFakeTimers()
+    try {
+      const { standIns, frame } = previewed()
+      const crate = createActor('mesh', { shape: 'box' })
+      const { remove } = standIns.add(crate)
+      const object = standIns.objectOf(crate.id)
+      const freed = vi.spyOn(wornBy(object), 'dispose')
+
+      remove()
+      vi.advanceTimersByTime(1000)
+
+      expect(freed).toHaveBeenCalledOnce()
+      expect(object?._alive).toBe(true)
+      frame()
+      expect(object?._alive).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps its node alive until the next frame, out of the scene', () => {
+    const { standIns, frame } = previewed()
+    const camera = createActor('camera')
+    const { remove } = standIns.add(camera)
+    const object = standIns.objectOf(camera.id)
+
+    remove()
+
+    expect(object?._alive).toBe(true)
+    expect(object?.parent).toBeNull()
+    frame()
+    expect(object?._alive).toBe(false)
   })
 
   // A sequence made again on a frame after its view closed built its spawnable under the world gone,
@@ -133,7 +173,7 @@ describe("a sequence's spawnable a view previews", () => {
   // Left standing as its view closed, it stayed in a world that was gone, and a model landing
   // later was hung on it.
   it('standing as its view closes, goes, a model landing after destroyed', async () => {
-    const { scene, standIns, land } = previewed()
+    const { scene, standIns, land, frame } = previewed()
     const made = createActor('model', {})
     if (made.kind !== 'model') throw new Error('a model actor')
     const statue = { ...made, source: 'Models/Statue/manifest.json' }
@@ -142,6 +182,8 @@ describe("a sequence's spawnable a view previews", () => {
     await settle()
 
     standIns.close()
+    expect(object?.parent).toBeNull()
+    frame()
     expect(object?._alive).toBe(false)
     const late = await land()
     expect(late.destroyed).toHaveBeenCalledOnce()
@@ -151,7 +193,7 @@ describe("a sequence's spawnable a view previews", () => {
   // The first that refused to go stopped the clear: every later one stayed in a world that was
   // going, and each stayed listed.
   it('standing as its view closes, goes though another refuses, the refusal said after', async () => {
-    const { standIns, land } = previewed()
+    const { standIns, land, frame } = previewed()
     const made = createActor('model', {})
     if (made.kind !== 'model') throw new Error('a model actor')
     const statue = { ...made, source: 'Models/Statue/manifest.json' }
@@ -166,6 +208,7 @@ describe("a sequence's spawnable a view previews", () => {
     const object = standIns.objectOf(crate.id)
 
     expect(() => standIns.close()).toThrow('model refused')
+    frame()
     expect(refusing?._alive).toBe(false)
     expect(object?._alive).toBe(false)
     expect(standIns.objectOf(statue.id)).toBeNull()

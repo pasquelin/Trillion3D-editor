@@ -354,6 +354,23 @@ l'éditeur compris ; l'historique est dans git.
   qui peut le dessiner (ou un `dispose` différé).
 - **Statut** : ouvert.
 
+## Un nœud détruit arrête le rendu s'il était à part
+
+- **Constat** : un nœud nommé à part dans une image — dans le contour, ou caché par une caméra
+  (`Camera.hidden`) — puis détruit avant l'image suivante reste dans ce que le monde comparait
+  (`assemblies.ts`, `reapart`) : l'image suivante le parcourt, l'erreur « Scene node … was
+  destroyed » arrête le rendu automatique pour de bon. Vu en fermant une Level Sequence : sa caméra
+  doublure, cachée par la vue de jeu, était détruite tout de suite.
+- **En attendant** : une doublure (`src/runtime/standIns.ts`) quitte la scène tout de suite et son
+  nœud est détruit après l'image suivante, ou avec son monde, sans délai d'une seconde : une page
+  cachée ne dessine pas (`freeAfterFrame`, `deadline: false`).
+- **À ajouter au moteur** : un nœud détruit quitte les objets à part de son monde, ou `reapart`
+  saute un nœud mort ; et une erreur d'une image n'arrête pas tout le rendu.
+- **Statut** : corrigé au moteur, pas encore sur develop (#1600 sur la branche
+  `1599-memory-leaks` : `ac3219a4d9`, `reapart` saute un nœud mort ; `c25bfed954`, une image qui
+  échoue est dite une fois, `INTERACTIVE_FRAME_FAILED`, et la suivante se dessine). L'attente part
+  avec l'entrée quand le pin les porte.
+
 ## Un appareil WebGPU par monde
 
 - **Constat** : un monde d'aperçu alloue bien plus qu'il ne dessine (937 Mio pour un canvas de
