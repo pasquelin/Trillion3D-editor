@@ -28,7 +28,7 @@ export type ScriptsOfActors = {
   uiAction(event: UiActionEvent): void
   /** An actor left the game: its scripts' `onDestroy`, and they are heard no more. */
   destroyed(core: ActorCore): void
-  /** The game stops: `onDestroy` of every living script. */
+  /** The game stops: `onDestroy` of every living script, if they started. */
   stop(): void
 }
 
@@ -143,8 +143,11 @@ export async function attachScripts(deps: ScriptsDeps): Promise<ScriptsOfActors>
         )
   }
 
+  /** Whether `onStart` ran: a run that never began tells no script it ends. */
+  let started = false
   return {
     start() {
+      started = true
       for (const instance of instances)
         if (instance.self.alive) callHook(instance, 'onStart', [instance.self, game], log)
     },
@@ -163,8 +166,9 @@ export async function attachScripts(deps: ScriptsDeps): Promise<ScriptsOfActors>
         callHook(instance, 'onDestroy', [instance.self, game], log)
     },
     stop() {
-      for (const instance of instances)
-        if (instance.self.alive) callHook(instance, 'onDestroy', [instance.self, game], log)
+      if (started)
+        for (const instance of instances)
+          if (instance.self.alive) callHook(instance, 'onDestroy', [instance.self, game], log)
       for (const off of unhear) off()
       contacts.length = 0
     },
