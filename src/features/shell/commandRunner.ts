@@ -1,6 +1,6 @@
 import { VIEW_SIDE_OF, type CommandId, type SideViewCommand } from '@shared/domain/command'
 import { act } from '@/core/actions/registry'
-import { currentNavigation } from '@/engine/navigation'
+import { currentNavigation } from '@/engine/viewportRegistry'
 import { stepBrush } from '@/features/landscape/brushKeys'
 import { nextDisplayMode } from '@/features/viewport/displayModes'
 import { useEditorStore } from '@/stores/editor'

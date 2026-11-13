@@ -12,6 +12,7 @@ import {
   DEFAULT_OPEN,
   followDocuments,
   followModes,
+  followSequencer,
   panelsOffered,
   panelStateOf,
   panelsStore,
@@ -390,7 +391,7 @@ describe('the panels a tab in front uses', () => {
     expect(shownIn(panelsStore.getState(), 'right').secondary).toBe('details')
   })
 
-  // A sequence is worked under the level's viewport: it stays in the level's arrangement.
+  // A sequence's tab is a view of the scene: it stays in the level's arrangement.
   it('keeps a sequence in the level’s arrangement', () => {
     useFrontDocument.setState({ id: 'levelSequence:Sequences/Intro.seq.json' })
 
@@ -418,5 +419,48 @@ describe('the panels a tab in front uses', () => {
 
     useFrontDocument.setState({ id: 'level' })
     expect(leftShows()).toBe('landscape')
+  })
+})
+
+describe('the Sequencer', () => {
+  const level: PanelState = { documentKind: 'level', materialType: null }
+  const seen: PanelState = { ...level, sequence: true }
+  const bandShows = () => shownIn(panelsStore.getState(), 'bottomLeft').primary
+  /** The shell's render with a sequence's tab on screen or not, beside the level's in front. */
+  const declareSeen = (sequence: boolean) => {
+    const specs = panelsOffered('select', { ...panelStateOf(), sequence })
+    panelsStore
+      .getState()
+      .declare(specs.map(({ id, zone, slot }) => ({ id, zone, slot, title: id })))
+  }
+
+  beforeEach(() => {
+    stops.push(followSequencer())
+  })
+
+  it('is offered in the band beside the files while a sequence’s tab is on screen alone', () => {
+    expect(placeOf(seen, 'sequencer')).toBe('bottomLeft')
+    expect(offered(level)).not.toContain('sequencer')
+    // On screen beside a tab of another kind in front, as split beside a material.
+    expect(
+      offered({ documentKind: 'material', materialType: 'material', sequence: true }),
+    ).toContain('sequencer')
+  })
+
+  it('comes up as a sequence’s tab comes on screen, the files back once it goes', () => {
+    expect(bandShows()).toBe('content')
+
+    declareSeen(true)
+    expect(bandShows()).toBe('sequencer')
+
+    declareSeen(false)
+    expect(bandShows()).toBe('content')
+
+    declareSeen(true)
+    expect(bandShows()).toBe('sequencer')
+  })
+
+  it('refuses an agent while no sequence’s tab is on screen, saying how one comes', () => {
+    expect(() => revealPanel('sequencer')).toThrow(/Level Sequence's tab on screen/)
   })
 })

@@ -92,10 +92,8 @@ const PawnDocument = lazy(async () => ({
   default: byPath((await import('@/features/pawn/PawnDocument')).PawnDocument),
 }))
 
-const SequenceDocument = lazy(async () => ({
-  default: byPath(
-    (await import('@/features/sequencer/components/SequenceDocument')).SequenceDocument,
-  ),
+const SequenceView = lazy(async () => ({
+  default: (await import('@/features/sequencer/components/SequenceView')).SequenceView,
 }))
 
 type DocumentPanel = FC<IDockviewPanelProps<DocumentParams>>
@@ -150,7 +148,7 @@ const DOCUMENT_COMPONENTS: Record<DocumentKind, DocumentPanel> = {
   gui: panelFor(GuiDocument),
   inputMap: panelFor(InputMapDocument),
   animationGraph: panelFor(AnimationGraphDocument),
-  levelSequence: panelFor(SequenceDocument),
+  levelSequence: panelFor(SequenceView),
   material: panelFor(MaterialDocument),
   particleSystem: panelFor(ParticleSystemDocument),
   dataTable: panelFor(DataTableDocument),
@@ -180,7 +178,7 @@ export function DocumentArea() {
     if (path) openDocument('level', path, fileTitleOf(path))
   }, [path])
 
-  // The tabs of the last visit, once its level is open: a sequence docks under it again.
+  // The tabs of the last visit, once its level is open: a sequence's view draws its world.
   const projectId = useProjectStore(state => state.project?.id ?? null)
   useEffect(() => {
     if (projectId && path) void reopenDocuments(projectId)

@@ -349,6 +349,8 @@
       "seek": "Mover o cursor de reprodução",
       "selectKeys": "Escolher chaves",
       "lockCameraCuts": "Ver pelos cortes de câmera",
+      "letterbox": "Barras pretas da visualização da sequência",
+      "safeFrames": "Quadros de segurança da visualização da sequência",
       "showCurves": "Mostrar as curvas",
       "addAudio": "Adicionar um som à sequência",
       "editAudio": "Modificar um som da sequência",

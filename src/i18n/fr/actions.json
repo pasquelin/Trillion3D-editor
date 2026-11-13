@@ -349,6 +349,8 @@
       "seek": "Déplacer la tête de lecture",
       "selectKeys": "Choisir des clés",
       "lockCameraCuts": "Voir par les plans de caméra",
+      "letterbox": "Bandes noires de la vue de la séquence",
+      "safeFrames": "Cadres de sécurité de la vue de la séquence",
       "showCurves": "Afficher les courbes",
       "addAudio": "Ajouter un son à la séquence",
       "editAudio": "Modifier un son de la séquence",

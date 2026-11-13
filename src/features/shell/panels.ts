@@ -22,6 +22,7 @@ import {
   mdiFormatText,
   mdiGamepadVariantOutline,
   mdiLayersOutline,
+  mdiMovieEditOutline,
   mdiPaletteOutline,
   mdiShapePlusOutline,
   mdiSpeedometer,
@@ -38,7 +39,13 @@ import { isPaintedPicture } from '@/model/project'
 import { materialDocuments } from '@/features/material/materialDocuments'
 import { settledWithin } from '@/helpers/settledWithin'
 import { useEditorStore, type EditorMode } from '@/stores/editor'
-import { documentIdParts, useFrontDocument, type DocumentKind } from './documents'
+import {
+  documentIdParts,
+  sequenceTabSeen,
+  useFrontDocument,
+  useSequenceTabSeen,
+  type DocumentKind,
+} from './documents'
 import { followSceneComing, sceneComing, useSceneComing } from './sceneComing'
 
 /** The tool panels round the centre, the level editor's layout in the studio's chassis. */
@@ -52,6 +59,7 @@ const PanelIdSchema = z.enum([
   'details',
   'quality',
   'gameMode',
+  'sequencer',
   'content',
   'library',
   'log',
@@ -69,9 +77,8 @@ export type PanelId = z.infer<typeof PanelIdSchema>
 /**
  * What the tab in front must be for a placement to be offered — ADS's `ToolPlacement.requires`.
  * Absent rather than greyed: its rail icon goes, and the half it held falls back.
- * - `levelDocument`: the level, a sequence docked under its viewport, or a model open as a scene —
- *   what the scene editor's own panels act on. No tab at all reads as the level: the editor opens
- *   on it.
+ * - `levelDocument`: the level, a sequence's view of it, or a model open as a scene — what the
+ *   scene editor's own panels act on. No tab at all reads as the level: the editor opens on it.
  * - `sceneDocument`: the level or one of its sequences, never a model: what only a scene holds —
  *   its terrain, its foliage, how its image is rendered.
  * - `outlinedDocument`: what the Outliner lists, a level (a model open as one) or an interface
@@ -86,6 +93,8 @@ export type PanelId = z.infer<typeof PanelIdSchema>
  * - `openDocument`: any tab. With none, the centre is the template library (the start screen),
  *   which the band's Library would show a second time.
  * - `pictureDocument`: a picture the image editor paints on, whose centre is its canvas.
+ * - `sequenceDocument`: a sequence's tab on screen, beside the tab in front or as it: what the
+ *   Sequencer below works on.
  */
 export type PanelRequirement =
   | 'openDocument'
@@ -100,6 +109,7 @@ export type PanelRequirement =
   | 'dataTable'
   | 'skybox'
   | 'pictureDocument'
+  | 'sequenceDocument'
 
 /** The chassis' zones but its top strip, which no panel is declared in. */
 type Zone = Exclude<ChassisZone, 'top'>
@@ -142,6 +152,7 @@ const PANELS: Record<PanelId, { icon: string; modes?: readonly EditorMode[] }> =
   palette: { icon: mdiPaletteOutline },
   quality: { icon: mdiSpeedometer },
   gameMode: { icon: mdiGamepadVariantOutline },
+  sequencer: { icon: mdiMovieEditOutline },
   stats: { icon: mdiChartBoxOutline },
   content: { icon: mdiFolderMultipleOutline },
   library: { icon: mdiBookshelf },
@@ -313,6 +324,14 @@ const PANEL_PLACEMENTS: readonly PanelPlacement[] = [
     slot: 'primary',
     requires: 'materialGraph',
   },
+  // The Sequencer, the tracks of the sequence whose tab is on screen, across the band where the
+  // files are, as the reference editor docks it: its view is the tab, its timeline the band.
+  {
+    id: 'sequencer',
+    zone: 'bottomLeft',
+    slot: 'primary',
+    requires: 'sequenceDocument',
+  },
   {
     id: 'content',
     zone: 'bottomLeft',
@@ -370,6 +389,8 @@ export type PanelState = {
   materialType: 'material' | 'instance' | 'function' | null
   /** Whether the tab in front is a picture the image editor paints on (not a film, not a KTX2). */
   picture?: boolean
+  /** Whether a sequence's tab is on screen, the tab in front or beside it (`sequenceTabSeen`). */
+  sequence?: boolean
 }
 
 type MaterialType = PanelState['materialType']
@@ -378,11 +399,17 @@ type MaterialType = PanelState['materialType']
 function panelStateFrom(
   frontId: string | null,
   typeOf: (path: string) => MaterialType,
+  sequence: boolean,
 ): PanelState {
   const front = documentIdParts(frontId)
   const path = front?.kind === 'material' ? front.path : null
   const picture = front?.kind === 'image' && front.path !== null && isPaintedPicture(front.path)
-  return { documentKind: front?.kind ?? null, materialType: path ? typeOf(path) : null, picture }
+  return {
+    documentKind: front?.kind ?? null,
+    materialType: path ? typeOf(path) : null,
+    picture,
+    sequence,
+  }
 }
 
 /** What the material file `path` is, once read. */
@@ -398,7 +425,11 @@ const frontOf = (id: string | null, coming: boolean): string | null =>
 
 /** The tab in front, as the panels read it — ADS's `toolStateOf`. */
 export const panelStateOf = (): PanelState =>
-  panelStateFrom(frontOf(useFrontDocument.getState().id, sceneComing()), materialTypeOf)
+  panelStateFrom(
+    frontOf(useFrontDocument.getState().id, sceneComing()),
+    materialTypeOf,
+    sequenceTabSeen(),
+  )
 
 /** `panelStateOf`, followed: each tab brought forward keeps its own. */
 export function usePanelState(): PanelState {
@@ -410,7 +441,11 @@ export function usePanelState(): PanelState {
   const path = parts?.kind === 'material' ? parts.path : null
   // Read through the store, so a material read after it came forward redraws what reads this.
   const materialType = materialDocuments.useEntries(() => (path ? materialTypeOf(path) : null))
-  return useMemo(() => panelStateFrom(front, () => materialType), [front, materialType])
+  const sequence = useSequenceTabSeen()
+  return useMemo(
+    () => panelStateFrom(front, () => materialType, sequence),
+    [front, materialType, sequence],
+  )
 }
 
 /** Whether the tab in front holds what a placement (or a menu row) asks for — ADS's `meets`. */
@@ -438,6 +473,7 @@ export function meets(requires: PanelRequirement | undefined, state: PanelState)
   if (requires === 'dataTable') return kind === 'dataTable'
   if (requires === 'skybox') return kind === 'skybox'
   if (requires === 'pictureDocument') return state.picture === true
+  if (requires === 'sequenceDocument') return state.sequence === true
   return true
 }
 
@@ -493,6 +529,7 @@ const REFUSAL_WORDS: Record<PanelRequirement, string> = {
   dataTable: 'a data table',
   skybox: 'a sky',
   pictureDocument: `a picture (${PICTURE_KINDS})`,
+  sequenceDocument: "a Level Sequence's tab on screen (files.open of a .seq.json)",
 }
 
 /**
@@ -594,6 +631,28 @@ export function followModes(): () => void {
   })
 }
 
+/**
+ * The Sequencer comes up as a sequence's tab comes on screen: declared anew, it is shown in its
+ * half of the band, which falls back to the files once no sequence is seen. Returns what stops
+ * following.
+ */
+export function followSequencer(): () => void {
+  return panelsStore.subscribe((state, previous) => {
+    if (isDeclared(state, 'sequencer') && !isDeclared(previous, 'sequencer'))
+      panelsStore.getState().show('sequencer')
+  })
+}
+
+/**
+ * Brings the Sequencer up in its half while it is offered — a sequence played with the files shown
+ * there instead: its transport and its head in sight, its Stop in reach. One not offered yet comes
+ * up as it is (`followSequencer`).
+ */
+export function showSequencer(): void {
+  const state = panelsStore.getState()
+  if (isDeclared(state, 'sequencer') && !isShownIn(state, 'sequencer')) state.show('sequencer')
+}
+
 /** The halves open on a first visit: the level editor's default layout. */
 export const DEFAULT_OPEN: OpenByZone<PanelId> = {
   left: { primary: 'place' },
@@ -604,7 +663,7 @@ export const DEFAULT_OPEN: OpenByZone<PanelId> = {
 /**
  * The material editor's own arrangement (`@pasquelin/panels`' views: each keeps the panels it had
  * open, the widths are shared), so closing a panel beside a graph does not close it beside the
- * level. A sequence, docked under the level's viewport, works in the level editor's.
+ * level. A sequence's tab works in the level editor's.
  */
 const MATERIAL_VIEW = 'material'
 

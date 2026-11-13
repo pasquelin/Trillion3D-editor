@@ -1,4 +1,4 @@
-import type { Object3D } from 'trillion3d'
+import type { Object3D, World } from 'trillion3d'
 import type { Viewport } from '@/engine/viewport'
 import type { ActorOf, Level } from '@/model/level'
 import { readAnimationGraph } from '@/runtime/animator'
@@ -26,16 +26,20 @@ import { publishClips } from './viewportClips'
  * included. « Temps réel » off, each holds its pose. While a game runs they stop: the game plays
  * its own.
  */
-/** Each viewport's way in for the Sequencer's preview: what a model's animation track plays on. */
-const sequencers = new WeakMap<Viewport, (actorId: string) => ModelSource | null>()
+/**
+ * Each world's way in for the Sequencer's preview: what a model's animation track plays on. By
+ * world, not by view: a sequence's tab draws the scene's world, whose models the scene's own view
+ * animates.
+ */
+const sequencers = new WeakMap<World, (actorId: string) => ModelSource | null>()
 
 /**
- * What a Level Sequence's Skeletal Animation track plays on, for a model of the level's view —
+ * What a Level Sequence's Skeletal Animation track plays on, for a model of the view's world —
  * the engine's sequence lays its clips over what the model plays itself; null for an actor that
- * is no model of the view.
+ * is no model of it.
  */
 export function sequenceViewportModel(viewport: Viewport, actorId: string): ModelSource | null {
-  return sequencers.get(viewport)?.(actorId) ?? null
+  return sequencers.get(viewport.world)?.(actorId) ?? null
 }
 
 export function attachViewportAnimation(viewport: Viewport): () => void {
@@ -49,7 +53,7 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
     changed: () => wake(),
   }
   const animators = new Map<string, { object: Object3D; animator: ModelAnimator }>()
-  sequencers.set(viewport, actorId => animators.get(actorId)?.animator.sequenceModel ?? null)
+  sequencers.set(viewport.world, actorId => animators.get(actorId)?.animator.sequenceModel ?? null)
   /** Frames to draw on a still view: the pose a change asked for, then rest. */
   let settling = 0
 
@@ -161,7 +165,7 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
   }
 
   return () => {
-    sequencers.delete(viewport)
+    sequencers.delete(viewport.world)
     offLanded()
     offLevel()
     offPawn()

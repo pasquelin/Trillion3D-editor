@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { PANE_TOOLBAR_COLUMN } from '@/components/styles'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
 import { useSectionTools } from '@/components/Toolbar/toolSections'
@@ -21,14 +21,20 @@ import { armedTool } from './viewportToolFacts'
  * cannot act have left it — the column wraps into a second one rather than run off the bottom; and
  * a mode with too many tools shows one section of them at a time (`useSectionTools`).
  */
-export function ViewportToolbar() {
+export function ViewportToolbar({ quad }: { quad: boolean }) {
   const navigating = useEditorStore(state => state.navigating)
   const gizmoMode = useEditorStore(state => state.gizmoMode)
   const mode = useEditorStore(state => state.mode)
   const lit = useLandscapeStore(litTool)
   const foliage = useFoliageStore(state => state.tool)
   const active = armedTool({ navigating, gizmoMode, mode, lit, foliage })
-  const all = useViewportTools()
+  const every = useViewportTools()
+  // The four views are laid over the world's own canvas alone: a view drawn into another canvas
+  // (a sequence's) offers no quad layout.
+  const all = useMemo(
+    () => (quad ? every : every.filter(tool => tool.id !== 'quad')),
+    [quad, every],
+  )
   const tools = useSectionTools(mode, all)
 
   // Escape puts the landscape tool down, as Select does — the brush must not wait for a click.

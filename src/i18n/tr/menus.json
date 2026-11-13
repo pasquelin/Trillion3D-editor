@@ -83,6 +83,7 @@
         "details": "Ayrıntılar’ı açar veya kapatır: seçili olanın ayarları, ya da hiçbir şey seçili değilse sahnenin ayarları",
         "quality": "Render kalitesi’ni açar veya kapatır: motorun kalite ön ayarı ve grupları",
         "gameMode": "Oyun modunu açar ya da kapatır: oyunun ve düzenleyicinin açıldığı sahneler ile projenin ve açık sahnenin nasıl oynandığı",
+        "sequencer": "Sequencer’ı açar veya kapatır: sekansın izlerini, anahtarlarını ve kamera kesmelerini gösterir; sekansın sekmesi ekrandadır",
         "content": "İçerik Tarayıcısı’nı açar veya kapatır: projenin dosyaları",
         "log": "Çıktı Günlüğü’nü açar veya kapatır: düzenleyicinin, oyunun ve yapay zekâ ajanlarının bildirdikleri",
         "problems": "Sorunlar’ı açar veya kapatır: açık betiklerdeki hatalar ve uyarılar, bir tıklama satıra götürür",

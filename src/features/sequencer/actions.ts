@@ -6,6 +6,7 @@ import { currentViewport } from '@/engine/viewportRegistry'
 import { createFields, fileFamily } from '@/features/document/fileDocumentFamily'
 import { KEPT, LeavingAnswer } from '@/features/shell/Document/unsavedDocuments'
 import { enterSequence, sequencerTrail, shownSequence } from '@/features/shell/documents'
+import { showSequencer } from '@/features/shell/panels'
 import { newId } from '@/helpers/ids'
 import { JsonValue, type Actor, type Level } from '@/model/level'
 import { MixGroup, SoundGroup } from '@/model/sound'
@@ -72,10 +73,12 @@ import { addActors, removeActors } from '@/model/edits'
 import { editLevel, requireLevel, useLevelStore } from '@/stores/level'
 import { noProject, projectFs } from '@/stores/project'
 import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
+import { LETTERBOX_ASPECTS, SAFE_FRAMES, useSequenceViewOptions } from '@/stores/sequenceView'
 import { normalizePath } from '@/vfs/types'
 import { clipRef, keyRef, keyRefParts, pickedIds } from '@/engines/timeline/sequenceBandRows'
 import { sectionClipLength, storedSectionClip } from './animationClips'
 import { createSequenceFile } from './createSequence'
+import { jointMove, SCENE_HISTORY } from './jointHistory'
 import { sequenceDocuments } from './sequenceDocuments'
 import { SEQUENCE_PRESETS, SequencePreset } from './sequenceLibrary'
 import { scrubTo, setPlaying } from './sequencePlayback'
@@ -98,7 +101,7 @@ const PATH = z
   .string()
   .optional()
   .describe(
-    `The Level Sequence, a ${SEQUENCE_EXTENSION} project path such as "Sequences/Intro.seq.json". Default: the one open in the Sequencer, the scene editor's panel under the viewport, which shows one at a time (editor.state lists it among documents, kind levelSequence). One named on the Sequencer's trail is gone back up to; any other is shown there on a trail of its own, unless the trail holds unsaved work, settled only when it ends: then it is worked on unseen.`,
+    `The Level Sequence, a ${SEQUENCE_EXTENSION} project path such as "Sequences/Intro.seq.json". Default: the one whose tab is open — one at a time, its tracks in the Sequencer below it (editor.state lists it among documents, kind levelSequence). One named on the Sequencer's trail is gone back up to; any other is shown there on a trail of its own, unless the trail holds unsaved work, settled only when it ends: then it is worked on unseen.`,
   )
 
 const SECONDS = z.number().min(0)
@@ -217,7 +220,7 @@ const family = fileFamily({
   schema: Sequence,
   extension: SEQUENCE_EXTENSION,
   noun: 'Level Sequence',
-  // Worked in the Sequencer, which shows one at a time, rather than in a tab of its own.
+  // One tab at a time, its tracks in the Sequencer, on a trail of the sub-sequences gone into.
   shown: {
     current: shownSequence,
     show: showSequence,
@@ -368,7 +371,7 @@ function summary(path: string) {
     })),
     playhead: usToSeconds(view.playhead),
     playing: view.playing,
-    lockCameraCuts: view.lockCuts,
+    lockCameraCuts: useSequenceViewOptions.getState().lockCuts,
     trail: trail.at(-1) === path ? trail : [],
   }
 }
@@ -469,7 +472,7 @@ const FILE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.create',
     title: 'actions.levelSequence.create',
-    description: `Creates a Level Sequence for the open scene in <name>${SEQUENCE_EXTENSION} of the folder of the sequences role (Sequences by default, found by its role marker, laid down if missing) or of folder, opens it in the Sequencer under the viewport and returns its path and content. The Sequencer shows one sequence at a time: the new one starts a trail of its own there, ending the one shown, whose unsaved work — every sequence it went into — saveFirst saves or discardUnsaved drops first; said neither, the call is refused before anything is made, its folder included. With no scene open the file is made alone, as open: false makes it, the Sequencer being a panel of the scene editor; shown says whether the Sequencer shows it — not with no scene open, nor when new work landed on its trail meanwhile, which keeps that trail. Templates: AI Desktop Studio's five open blank on the scene's cameras: cinematic (8 s through the main camera: a cut and its transform and fov tracks), dialogue (10 s cutting between the first two cameras every 2.5 s), intro (the cinematic, playing on start), gameplay (loops under the game's own camera), custom (empty, 5 s). All the others come keyed, built from the open scene: the main camera (else one the sequence carries), the actor selected alone as subject (else the scene's first prop, else a stand-in it carries), the selected or first light (else one it carries); moves are measured from each actor's current pose, and named beats are events a script hears with game.on. library.list { kind: "levelSequence" } says what each does, by family. ${FORMAT_HINT}`,
+    description: `Creates a Level Sequence for the open scene in <name>${SEQUENCE_EXTENSION} of the folder of the sequences role (Sequences by default, found by its role marker, laid down if missing) or of folder, opens it in its tab — its view of the open scene, its tracks in the Sequencer below — and returns its path and content. One sequence is open at a time: the new one takes the open one's tab and starts a trail of its own, ending the one shown, whose unsaved work — every sequence it went into — saveFirst saves or discardUnsaved drops first; said neither, the call is refused before anything is made, its folder included. With no scene open the file is made alone, as open: false makes it, a sequence's view being one of the open scene; shown says whether its tab shows it — not with no scene open, nor when new work landed on its trail meanwhile, which keeps that trail. Templates: AI Desktop Studio's five open blank on the scene's cameras: cinematic (8 s through the main camera: a cut and its transform and fov tracks), dialogue (10 s cutting between the first two cameras every 2.5 s), intro (the cinematic, playing on start), gameplay (loops under the game's own camera), custom (empty, 5 s). All the others come keyed, built from the open scene: the main camera (else one the sequence carries), the actor selected alone as subject (else the scene's first prop, else a stand-in it carries), the selected or first light (else one it carries); moves are measured from each actor's current pose, and named beats are events a script hears with game.on. library.list { kind: "levelSequence" } says what each does, by family. ${FORMAT_HINT}`,
     input: LeavingAnswer.extend({
       template: SequencePreset.default('cinematic'),
       ...createFields('Intro', 'sequences'),
@@ -479,7 +482,7 @@ const FILE_ACTIONS: ActionDef[] = [
     run: async ({ template, name, folder, open, ...answer }, source) => {
       const { level, selection } = useLevelStore.getState()
       // With no scene open the file is made alone, as a Level Sequence asset is made at any time:
-      // the Sequencer, a panel of the scene editor, shows it once a scene is open.
+      // its tab, a view of the open scene, shows it once a scene is open.
       const shows = open && sequencerCanOpen()
       // Needing no wait, said before its folder is laid down.
       if (shows) refuseUnsaidTrail(source, answer)
@@ -521,8 +524,9 @@ const FILE_ACTIONS: ActionDef[] = [
   ...family.historyActions({
     path: PATH,
     save: `Writes a Level Sequence to its ${SEQUENCE_EXTENSION}, the sequence as JSON.`,
-    undo: 'Undoes the last edit of a Level Sequence (its own history, apart from the scene).',
-    redo: 'Redoes the last undone edit of a Level Sequence.',
+    undo: `Undoes the last edit of a Level Sequence (⌘Z in its tab). The sequence whose tab is open with the scene shares ⌘Z with it: the most recent step of the two histories, the scene's and the sequence's, is undone, whichever tab is in front, and \`history\` says which ("${SCENE_HISTORY}" or the sequence's path), as level.undo does. Any other sequence undoes its own history alone.`,
+    redo: `Redoes the last undone edit of a Level Sequence (⇧⌘Z in its tab). For the sequence whose tab is open with the scene, the step redone is the one undone last of the two histories, and \`history\` says which ("${SCENE_HISTORY}" or the sequence's path).`,
+    joint: jointMove,
   }),
 ]
 
@@ -1316,7 +1320,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.enterSub',
     title: 'actions.levelSequence.enterSub',
     description:
-      "Goes down into a sub-sequence of the sequence the Sequencer shows (one of its Subsequences or Shots, by its id: levelSequence.get lists sequence.subs), as « Go into the subsequence » in Details and a double-click on its section do: it takes that one's place in the Sequencer, whose breadcrumb grows by it (« Master › Shot »: trail in levelSequence.get, sequencer.trail in editor.state). Asks nothing: the one left stays held with its unsaved work. The way back up is files.open of a sequence on the trail, as a crumb does, asking nothing either. The trail's unsaved work — every sequence it went into — is settled together when it ends: the Sequencer closed, a sequence opened that is not on it, the level's tab closed, another scene opened. Returns path and trail.",
+      "Goes down into a sub-sequence of the sequence the Sequencer shows (one of its Subsequences or Shots, by its id: levelSequence.get lists sequence.subs), as « Go into the subsequence » in Details and a double-click on its section do: it takes that one's place in its tab and the Sequencer, whose breadcrumb grows by it (« Master › Shot »: trail in levelSequence.get, sequencer.trail in editor.state). Asks nothing: the one left stays held with its unsaved work. The way back up is files.open of a sequence on the trail, as a crumb does, asking nothing either. The trail's unsaved work — every sequence it went into — is settled together when it ends: the sequence's tab closed, a sequence opened that is not on it, the level's tab closed, another scene opened. Returns path and trail.",
     input: z.object({
       subId: z.string().min(1).describe('The sub-sequence, by its id in the sequence shown'),
     }),
@@ -1438,7 +1442,7 @@ function soughtTime(sequence: Sequence, head: Us, to: z.infer<typeof SEEK_TO>): 
 /** Why `path` is not in the Sequencer, and how it comes there. */
 function unshownSaid(path: string): string {
   if (!sequencerCanOpen())
-    return `${path} is not shown: no scene is open, and the Sequencer is a panel of the scene editor. Open one first (level.open)`
+    return `${path} is not shown: no scene is open, and a sequence's tab is a view of the open scene. Open one first (level.open)`
   const shown = shownSequence()
   // As held, if read: the reason is said whatever the Sequencer has loaded.
   const subs = shown ? (sequenceDocuments.entryOf(shown)?.value.subs ?? []) : []
@@ -1452,7 +1456,7 @@ const VIEW_ACTIONS: ActionDef[] = [
     name: 'levelSequence.play',
     title: 'actions.levelSequence.play',
     description:
-      'Plays or pauses a Level Sequence in the editor (Space): the viewport previews it, looking through its camera cuts while they are locked (levelSequence.lockCameraCuts). Without playing, it toggles. Not an edit.',
+      "Plays or pauses a Level Sequence in the editor (Space): its tab comes forward and the Sequencer comes up below it; the tab's view previews it — the scene's actors it animates move in the scene's own tab too, one scene —, looking through its camera cuts while they are locked (levelSequence.lockCameraCuts). It stops once its tab is hidden or the Sequencer put away. Without playing, it toggles. Not an edit.",
     input: z.object({ path: PATH, playing: z.boolean().optional() }),
     risk: 'read',
     unavailable: noProject,
@@ -1465,6 +1469,7 @@ const VIEW_ACTIONS: ActionDef[] = [
       // Played unseen it would sound with no Stop in reach — and, while a scene is open, stop the
       // one shown and start again on its own once shown.
       if (next && shownSequence() !== at) throw new Error(unshownSaid(at))
+      if (next) showSequencer()
       setPlaying(at, next)
       return {
         playing: sequencerViewOf(at).playing,
@@ -1518,15 +1523,48 @@ const VIEW_ACTIONS: ActionDef[] = [
     name: 'levelSequence.lockCameraCuts',
     title: 'actions.levelSequence.lockCameraCuts',
     description:
-      "« Lock viewport to camera cuts »: while on, the level viewport looks through the camera on air at the playhead (it cannot be navigated); off, through the editor's own eye. Not an edit.",
-    input: z.object({ path: PATH, locked: z.boolean().optional().describe('Default: toggles') }),
+      "« Lock viewport to camera cuts », an option of the sequence's tab's view: while on, that view looks through the camera on air at the playhead (it cannot be navigated meanwhile); off — the default —, through its own eye. The scene's own tab keeps its own eye either way. Kept for the visit. Without locked, it toggles. Not an edit.",
+    input: z.object({ locked: z.boolean().optional().describe('Default: toggles') }),
     risk: 'read',
-    unavailable: noProject,
-    run: async ({ path, locked }) => {
-      const at = await family.target(path)
-      const next = locked ?? !sequencerViewOf(at).lockCuts
-      patchSequencerView(at, { lockCuts: next })
+    run: ({ locked }) => {
+      const next = locked ?? !useSequenceViewOptions.getState().lockCuts
+      useSequenceViewOptions.setState({ lockCuts: next })
       return { locked: next }
+    },
+  }),
+  defineAction({
+    name: 'levelSequence.letterbox',
+    title: 'actions.levelSequence.letterbox',
+    description: `The letterbox, an option of the sequence's tab's view: black bars round the picture at aspect (width over height: 2.39 for a cinema scope, 1.78 for 16:9), what a screen of that shape shows of the view; off by default. The scene's own tab draws none. Kept for the visit. Without on, it toggles; an aspect given alone also turns it on. Not an edit. Returns { on, aspect }.`,
+    input: z.object({
+      on: z.boolean().optional().describe('Default: toggles, or on when an aspect is given'),
+      aspect: z
+        .number()
+        .positive()
+        .optional()
+        .describe(
+          `The picture's width over its height; the menu offers ${LETTERBOX_ASPECTS.map(one => one.toFixed(2)).join(', ')}`,
+        ),
+    }),
+    risk: 'read',
+    run: ({ on, aspect }) => {
+      const held = useSequenceViewOptions.getState()
+      const letterbox = on ?? (aspect === undefined ? !held.letterbox : true)
+      const shape = aspect ?? held.aspect
+      useSequenceViewOptions.setState({ letterbox, aspect: shape })
+      return { on: letterbox, aspect: shape }
+    },
+  }),
+  defineAction({
+    name: 'levelSequence.safeFrames',
+    title: 'actions.levelSequence.safeFrames',
+    description: `The safe frames, an option of the sequence's tab's view: two frames over the picture — inside the letterbox when it is on —, action-safe at ${SAFE_FRAMES.action * 100} % of its width and height and title-safe at ${SAFE_FRAMES.title * 100} %, what a screen may crop of the edges; off by default. Kept for the visit. Without on, it toggles. Not an edit. Returns { on }.`,
+    input: z.object({ on: z.boolean().optional().describe('Default: toggles') }),
+    risk: 'read',
+    run: ({ on }) => {
+      const next = on ?? !useSequenceViewOptions.getState().safeFrames
+      useSequenceViewOptions.setState({ safeFrames: next })
+      return { on: next }
     },
   }),
   defineAction({

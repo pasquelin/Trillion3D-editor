@@ -5,9 +5,9 @@ import { DEFAULT_VIEWPORT } from '@/engines/timeline/viewport'
 
 /**
  * How each Level Sequence is being LOOKED at: where the head stands, whether it plays, the band's
- * zoom and scroll, what is picked, which rows are open, and whether the viewport looks through
- * the camera cuts. Not the document: none of it is saved, and ⌘Z never gives a scrub back — the
- * reason ADS keeps a scene's playhead out of the scene (`AnimationTimeline`).
+ * zoom and scroll, what is picked, which rows are open. Not the document: none of it is saved, and
+ * ⌘Z never gives a scrub back — the reason ADS keeps a scene's playhead out of the scene
+ * (`AnimationTimeline`). How its tab's view looks at the scene is that view's (`sequenceView.ts`).
  */
 type SequencerView = {
   playhead: Us
@@ -17,8 +17,6 @@ type SequencerView = {
   selected: readonly string[]
   /** The bindings whose tracks are shown under them. */
   expanded: readonly string[]
-  /** « Lock viewport to camera cuts »: the level's view looks through the cut on air. */
-  lockCuts: boolean
   /** The curve editor in the band's place, on the track of the key picked. */
   curves: boolean
   /** The normalized view: each channel fills the curve editor's height on its own scale. */
@@ -38,7 +36,6 @@ const NEW_VIEW: SequencerView = {
   viewport: DEFAULT_VIEWPORT,
   selected: [],
   expanded: [],
-  lockCuts: true,
   curves: false,
   normalized: false,
   autoKey: false,
@@ -47,7 +44,7 @@ const NEW_VIEW: SequencerView = {
 
 type SequencerState = {
   views: Record<string, SequencerView>
-  /** The sequence the level's viewport previews: the last one brought in front. */
+  /** The sequence a tab's view previews, which Auto Key keys (`autoKey.ts`). */
   previewing: string | null
   patch: (path: string, change: Partial<SequencerView>) => void
 }

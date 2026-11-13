@@ -14,6 +14,7 @@
     "landscape": "Peyzaj",
     "quality": "Render kalitesi",
     "gameMode": "Oyun modu",
+    "sequencer": "Sequencer",
     "foliage": "Bitki örtüsü",
     "history": "Geri alma geçmişi",
     "preview": "Önizleme",
@@ -246,6 +247,7 @@
   },
   "outliner": {
     "root": "Sahne",
+    "sequence": "Sekans",
     "noLevel": "İçeriğini görmek için bir sahne açın.",
     "newFolder": "Yeni klasör",
     "newFolderHint": "Sahnenin kökünde, varsa seçimin etrafında bir grup oluşturur, ardından adını yazmanız için açar. Bir grup aktörleri toplar: onu taşımak hepsini taşır.",

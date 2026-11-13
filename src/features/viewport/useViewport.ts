@@ -1,11 +1,24 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
 import { sameOrder } from '@shared/collections'
 import { act } from '@/core/actions/registry'
 import { loadEngine } from '@/engine/loadEngine'
 import type { ScreenBox } from '@/engine/marqueeSelection'
-import { createViewport, type Viewport } from '@/engine/viewport'
+import {
+  createViewport,
+  type BorrowedViewport,
+  type SceneViewport,
+  type Viewport,
+} from '@/engine/viewport'
 import { onSkyChange } from '@/features/skybox/onSkyChange'
-import { currentViewport, setViewportStatus, type ViewportStatus } from '@/engine/viewportRegistry'
+import {
+  currentViewport,
+  ownedView,
+  setOwnedView,
+  setViewportStatus,
+  watchViewport,
+  type ViewportStatus,
+} from '@/engine/viewportRegistry'
+import { isSequenceTab, openDocumentIds } from '@/features/shell/documents'
 import {
   editLevel,
   isModelDocument,
@@ -26,6 +39,7 @@ import { attachViewportSounds } from '@/features/sound/viewportSounds'
 import { attachViewportLoading } from '@/features/level/viewportLoading'
 import { followBuiltWorld, useBuiltWorld } from '@/features/level/builtWorld'
 import { gizmoSnap } from './snapping'
+import { useEditedTab } from './frontDocument'
 import { applyEngineSettings, mergedSettings } from '@/engine/engineSettings'
 import { loadEngineSchema } from '@/engine/engineSchema'
 import { isCompiledManifest } from '@/model/compiledModel'
@@ -104,9 +118,49 @@ function framedWhenLanded(viewport: Viewport, level: Level): () => void {
 const pickedActor = (id: string): string => startOfSpawned(id) ?? id
 
 /**
+ * What a view takes of the editor's way of looking — its lens, its projection, the selection it
+ * follows — and, while it is the view the actions reach, the actor its camera carries: two views
+ * of one scene would otherwise both carry it, each to its own eye.
+ */
+function followLooking(viewport: Viewport): () => void {
+  let shown: unknown[] | null = null
+  const apply = () => {
+    const state = useEditorStore.getState()
+    const reached = currentViewport() === viewport
+    const fields = [state.lens, state.following, state.piloting, state.projection, reached]
+    if (shown && sameOrder(shown, fields)) return
+    shown = fields
+    viewport.setLens(state.lens.fov, state.lens.near)
+    viewport.setFollowing(state.following)
+    viewport.setPilot(reached ? state.piloting : null)
+    viewport.setProjection(state.projection)
+  }
+  apply()
+  const offEditor = useEditorStore.subscribe(apply)
+  const offViews = watchViewport(apply)
+  return () => {
+    offEditor()
+    offViews()
+  }
+}
+
+/**
+ * The view the actions reach is the edited tab's: `viewport` takes over as its tab comes forward
+ * (`takes`), and follows the editor's way of looking (`followLooking`).
+ */
+function useReachedView(viewport: Viewport | null, takes: boolean): void {
+  useEffect(() => {
+    if (viewport && takes && currentViewport() !== viewport) setViewportStatus('ready', viewport)
+  }, [viewport, takes])
+
+  useEffect(() => (viewport ? followLooking(viewport) : undefined), [viewport])
+}
+
+/**
  * Mounts the engine's viewport on a canvas and keeps it in step with the stores: the level and
  * selection of `document` — the scene, or a model open as one — flow in, picks and moves flow back
- * out as edits. Its view is the one the actions reach while its document is edited.
+ * out as edits. Its view is the one the actions reach while its document is edited — the scene's
+ * own tab rather than one of its sequences' (`useBorrowedViewport`).
  */
 export function useViewport(
   canvas: RefObject<HTMLCanvasElement | null>,
@@ -116,11 +170,13 @@ export function useViewport(
   status: ViewportStatus
   marquee: MarqueeSource
 } {
-  const [viewport, setViewport] = useState<Viewport | null>(null)
+  const [viewport, setViewport] = useState<SceneViewport | null>(null)
   const [status, setStatus] = useState<ViewportStatus>('starting')
   const [marquee] = useState(marqueeSource)
   const placed = useRef<string | null>(null)
   const edited = useLevelStore(state => state.document === document)
+  // A sequence's tab edits the scene too, through its own view of the scene's world.
+  const takes = useEditedTab(state => edited && !isSequenceTab(state.id))
 
   useEffect(() => {
     const target = canvas.current
@@ -130,12 +186,14 @@ export function useViewport(
     }
     if (!('gpu' in navigator)) {
       setStatus('unsupported')
+      setOwnedView(document, 'unsupported')
       say('unsupported')
       return
     }
+    setOwnedView(document, 'starting')
     say('starting')
     let disposed = false
-    let made: Viewport | null = null
+    let made: SceneViewport | null = null
     const start = async () => {
       try {
         const engine = await loadEngine()
@@ -168,33 +226,35 @@ export function useViewport(
           document,
         })
         if (document !== SCENE_DOCUMENT) made.lightAsStudio()
-        // Its document edited, it is the actions' view: the takeover below says so.
+        // Its document edited, it is the actions' view: the takeover below says so. Lent to
+        // other views once its eye stands where the level was saved (the sync below).
         setViewport(made)
         setStatus('ready')
       } catch (error) {
         writeLog('error', 'viewport', messageOf(error))
         setStatus('failed')
+        setOwnedView(document, 'failed')
         say('failed')
       }
     }
     void start()
     return () => {
       disposed = true
+      // Gone before its world: a view borrowing it finds none from now on.
+      setOwnedView(document, 'closed')
       // Another document's view, the one edited now, stays the actions'.
       if (made && currentViewport() === made) setViewportStatus('closed')
       made?.dispose()
     }
   }, [canvas, document])
 
-  // The view the actions reach is the edited document's: it takes over as its tab comes forward.
-  useEffect(() => {
-    if (viewport && edited && currentViewport() !== viewport) setViewportStatus('ready', viewport)
-  }, [viewport, edited])
+  useReachedView(viewport, takes)
 
   useEffect(() => {
     if (!viewport) return
     type Synced = { shown: Level; selection: readonly string[] }
     let synced: Synced | null = null
+    let lent = false
     const sync = () => {
       const state = levelDocumentState(document)
       if (!state?.level) return
@@ -221,6 +281,12 @@ export function useViewport(
           viewport.frame([])
           stopLanding = framedWhenLanded(viewport, level)
         }
+      }
+      // Its eye placed, it is lent: a sequence's view opens where it stands (`addView`), and a save
+      // reads it (`saveLevel`) — before, both read the engine's first eye.
+      if (!lent) {
+        lent = true
+        setOwnedView(document, 'ready', viewport)
       }
     }
     let stopLanding = () => {}
@@ -273,10 +339,6 @@ export function useViewport(
         state.isolation,
         state.gameView,
         state.showFlags,
-        state.lens,
-        state.following,
-        state.piloting,
-        state.projection,
         state.hlodView,
       ]
       // The store also holds the log and the agent's activity: a line written redraws nothing.
@@ -292,10 +354,6 @@ export function useViewport(
       viewport.setIsolation(state.isolation)
       viewport.setShowFlags(state.showFlags)
       viewport.setEditorGameView(state.gameView)
-      viewport.setLens(state.lens.fov, state.lens.near)
-      viewport.setFollowing(state.following)
-      viewport.setPilot(state.piloting)
-      viewport.setProjection(state.projection)
       viewport.setHlodView(state.hlodView)
       // What each view shows first, so four views open already aimed. A game is played in one.
       viewport.setPaneViews(state.panes)
@@ -405,4 +463,66 @@ export function useViewport(
   }, [viewport, document])
 
   return { viewport, status, marquee }
+}
+
+/** What a borrowed view says while it has none yet: the scene's own view's state, still starting. */
+const borrowedStatus = (scene: ViewportStatus): ViewportStatus =>
+  scene === 'unsupported' || scene === 'failed' ? scene : 'starting'
+
+/**
+ * A view of the scene's world drawn into `canvas`, for the tab `tab` (a sequence's): it borrows
+ * the world of the scene's own view (`SceneViewport.addView`) and makes none — one scene, one level
+ * synced, one world on the GPU. Its eye, its navigation, its handles and the pointer over it are
+ * its own, its lens and projection the editor's as every view takes them; it is the view the
+ * actions reach while its tab is the edited one, and drawn only while its tab is `seen`. It waits
+ * for the scene's own view, and says so.
+ */
+export function useBorrowedViewport(
+  canvas: RefObject<HTMLCanvasElement | null>,
+  tab: string,
+  seen: boolean,
+): {
+  viewport: BorrowedViewport | null
+  status: ViewportStatus
+  marquee: MarqueeSource
+} {
+  const [viewport, setViewport] = useState<BorrowedViewport | null>(null)
+  const [marquee] = useState(marqueeSource)
+  const scene = useSyncExternalStore(watchViewport, () => ownedView(SCENE_DOCUMENT))
+  const takes = useEditedTab(state => state.id === tab)
+  const owner = scene.viewport
+
+  useEffect(() => {
+    const target = canvas.current
+    if (!target || !owner) return
+    const made = owner.addView(target, marquee.set)
+    setViewport(made)
+    return () => {
+      setViewport(null)
+      // The actions go back to the scene's own view while it stands, else to none.
+      if (currentViewport() === made) {
+        const stands = ownedView(SCENE_DOCUMENT).viewport === owner
+        setViewportStatus(stands ? 'ready' : 'closed', stands ? owner : null)
+      }
+      made.dispose()
+    }
+  }, [canvas, owner, marquee])
+
+  // A hidden tab stays in the page: its view would be drawn on every frame of the world.
+  useEffect(() => viewport?.setDrawn(seen), [viewport, seen])
+
+  // Its tab gone, it is no longer the edited one: the scene's own view takes the actions back. Gone
+  // from the centre, not only unmounted: React's second mount in development unmounts it first,
+  // and nothing would make it the edited tab again until another tab comes forward.
+  useEffect(
+    () => () => {
+      if (useEditedTab.getState().id === tab && !openDocumentIds().includes(tab))
+        useEditedTab.setState({ id: null })
+    },
+    [tab],
+  )
+
+  useReachedView(viewport, takes)
+
+  return { viewport, status: viewport ? 'ready' : borrowedStatus(scene.status), marquee }
 }

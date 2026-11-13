@@ -1,7 +1,7 @@
 import { mdiRun } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import { ToggleMenu } from '@/components/ToggleMenu/ToggleMenu'
-import { currentNavigation } from '@/engine/navigation'
+import { currentNavigation } from '@/engine/viewportRegistry'
 import { tipFor } from '@/helpers/tooltip'
 import { FLY_SPEED, useBindings } from '@/stores/bindings'
 import { useEditorStore } from '@/stores/editor'

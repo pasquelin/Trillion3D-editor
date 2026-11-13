@@ -13,7 +13,8 @@ import { kindSnap, masterSnap, SNAP_KINDS, type SnapState } from './snapping'
 import { DISPLAY_GAPS, DisplayMode } from './displayModes'
 import { noViewport } from './viewActions'
 import { modelModeKeeps } from './viewportToolFacts'
-import { frontKind } from '@/features/shell/documents'
+import { frontKind, isSequenceTab } from '@/features/shell/documents'
+import { useEditedTab } from './frontDocument'
 
 /** The level viewport: what an agent looks through and points with. */
 
@@ -23,14 +24,18 @@ const PaneViewInput = z.union([
   z.object({ kind: z.literal('camera'), nodeId: z.string().min(1) }),
 ])
 
+/** Whether the view the actions reach is a sequence's tab's, drawn into a canvas of its own. */
+const reachesSequenceView = () => isSequenceTab(useEditedTab.getState().id)
+
 /** The layout and the four views, as `viewport.getCamera` reports them. */
 const paneState = () => {
   const { quad, panes, play } = useEditorStore.getState()
   return {
     layout: quad ? 'quad' : 'single',
     panes,
-    // A game is always played in one view, whatever the layout says.
-    drawn: quad && play !== 'playing' ? 'quad' : 'single',
+    // A game is always played in one view, and a sequence's tab draws one, whatever the layout
+    // says.
+    drawn: quad && play !== 'playing' && !reachesSequenceView() ? 'quad' : 'single',
   }
 }
 
@@ -107,7 +112,7 @@ export const VIEWPORT_ACTIONS: ActionDef[] = [
     name: 'viewport.getCamera',
     title: 'actions.viewport.getCamera',
     description:
-      'Returns where the editor camera stands and what it looks at, and how the viewport is split: layout single or quad (viewport.setLayout), panes = what each of the four views shows, in reading order (top-left, top-right, bottom-left, bottom-right; viewport.setPaneView), and drawn = the layout on screen now (single while a game is playing).',
+      "Returns where the editor camera of the view in front stands and what it looks at, and how the scene's viewport is split: layout single or quad (viewport.setLayout), panes = what each of the four views shows, in reading order (top-left, top-right, bottom-left, bottom-right; viewport.setPaneView), and drawn = the layout on screen now in the view in front (single while a game is playing, and in a Level Sequence's tab, whose view is one).",
     input: z.object({}),
     risk: 'read',
     unavailable: noViewport,
@@ -117,10 +122,14 @@ export const VIEWPORT_ACTIONS: ActionDef[] = [
     name: 'viewport.setLayout',
     title: 'actions.viewport.setLayout',
     description:
-      "Splits the level viewport into four views, as AI Desktop Studio's « Quatre vues » (layout quad), or gives it back one view (layout single). The four views are, in reading order, the editor camera (top-left, the one the other actions move), then top, front and left by default: orthographic side views aimed at what the editor camera looks at, sized to hold the whole level. Each pane can be changed with viewport.setPaneView. A click selects in the pane it lands in, the transform handles work in every pane, and a drag of the left button draws a selection rectangle in any pane. Kept for the visit, not saved in the level. A game is always played in one view.",
+      "Splits the level viewport into four views, as AI Desktop Studio's « Quatre vues » (layout quad), or gives it back one view (layout single). The four views are, in reading order, the editor camera (top-left, the one the other actions move), then top, front and left by default: orthographic side views aimed at what the editor camera looks at, sized to hold the whole level. Each pane can be changed with viewport.setPaneView. A click selects in the pane it lands in, the transform handles work in every pane, and a drag of the left button draws a selection rectangle in any pane. Kept for the visit, not saved in the level. A game is always played in one view. Refused while a Level Sequence's tab is the one edited: the four views split the scene's own canvas, and the sequence's view is drawn into a canvas of its own.",
     input: z.object({ layout: PaneLayout }),
     risk: 'read',
     run: ({ layout }) => {
+      if (layout === 'quad' && reachesSequenceView())
+        throw new Error(
+          "The quad layout splits the scene's own canvas, and the view in front is a Level Sequence's, drawn into a canvas of its own: bring the scene's tab forward first (editor.showDocument)",
+        )
       useEditorStore.setState({ quad: layout === 'quad' })
       return paneState()
     },

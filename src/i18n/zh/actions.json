@@ -349,6 +349,8 @@
       "seek": "移动播放头",
       "selectKeys": "选择关键帧",
       "lockCameraCuts": "通过摄像机剪切观看",
+      "letterbox": "序列视图的黑边",
+      "safeFrames": "序列视图的安全框",
       "showCurves": "显示曲线",
       "addAudio": "将声音添加到序列",
       "editAudio": "修改序列中的声音",
