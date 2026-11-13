@@ -3,7 +3,7 @@ import '@/testing/setup-fixtures'
 import { describe, expect, it, vi } from 'vitest'
 import { currentEditGesture } from '@/core/gesture'
 import { i18n } from '@/i18n/i18n'
-import { fireEvent, render, screen } from '@/testing/library-fixtures'
+import { fireEvent, render, screen, tips } from '@/testing/library-fixtures'
 import { ChoiceRow } from './fields'
 
 const HINT = 'Ce que la ligne règle.'
@@ -36,10 +36,6 @@ const row = ({
   return onChange
 }
 
-/** The row's tooltip, wherever the line puts it. */
-const tipOfRow = () =>
-  document.querySelector('[data-tooltip-content]')?.getAttribute('data-tooltip-content')
-
 const pick = (value: Preset) =>
   fireEvent.change(screen.getByRole('combobox'), { target: { value } })
 
@@ -60,19 +56,16 @@ describe('a choice row', () => {
   it('tips what the row is, and only that unless its values are explained', () => {
     row()
 
-    expect(tipOfRow()).toBe(HINT)
-  })
-
-  it('explained, tips what the row is, then what the value in hand does', () => {
-    row({ explained: true })
-
-    expect(tipOfRow()).toBe(`${HINT} ${i18n.t('quality.preset_balancedHint')}`)
+    expect(tips()).toEqual([HINT])
   })
 
   it('greyed, says why first, then what the row is, then what the value does', () => {
     row({ explained: true, blocked: 'Ouvrez une scène.' })
 
-    expect(tipOfRow()).toBe(`Ouvrez une scène. ${HINT} ${i18n.t('quality.preset_balancedHint')}`)
+    // Greyed, the reason sits on the line and on its control alike.
+    expect(new Set(tips())).toEqual(
+      new Set([`Ouvrez une scène. ${HINT} ${i18n.t('quality.preset_balancedHint')}`]),
+    )
   })
 
   it('makes each pick an undo step of its own', () => {

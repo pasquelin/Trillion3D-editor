@@ -61,7 +61,7 @@ type ChoiceRowProps = {
  * One choice: the shared menu row, with its file's picture or its kind's glyph, its tooltip what
  * it stands for — a file's path and kind, a choice's own words.
  */
-const ChoiceRow = memo(function ChoiceRow({
+const AssetChoiceRow = memo(function AssetChoiceRow({
   choice,
   look,
   lit,
@@ -251,7 +251,7 @@ export function AssetFieldList({
                         />
                       </div>
                     ) : (
-                      <ChoiceRow
+                      <AssetChoiceRow
                         choice={row.choice}
                         look={look}
                         lit={lit.chosen === row.key}
