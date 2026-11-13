@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-/** Every source of the editor, as text (`no-unreal.test.ts` reads them so). */
+/** Every source of the editor, as text, read through Vite (`src` has no filesystem). */
 const SOURCES: Record<string, string> = import.meta.glob('/src/**/*.{ts,tsx}', {
   query: '?raw',
   import: 'default',
