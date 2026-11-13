@@ -1,6 +1,7 @@
 import type { LoadedModel, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { Actor } from '@/model/level'
+import { runEach } from '@shared/collections'
 import { ownOf } from './actors'
 import { buildActor, loadModel, type AssetSource, type BuildOptions } from './build'
 import { leaveForGood } from './levelSync'
@@ -62,24 +63,19 @@ export function createStandIns(place: StandInPlace) {
       standing.add(made)
       byActor.set(actor.id, made.object)
       return () => {
-        made.remove()
+        // Forgotten first: one that refuses to go is given out no more, its node destroyed.
         standing.delete(made)
         if (byActor.get(actor.id) === made.object) byActor.delete(actor.id)
+        made.remove()
       }
     },
     /** Every stand-in still standing taken away: the view goes. Every one, though one throws as it
      *  goes: the first failure is thrown once all went. */
     clear() {
-      let failed: { error: unknown } | null = null
-      for (const made of standing)
-        try {
-          made.remove()
-        } catch (error) {
-          failed ??= { error }
-        }
+      const all = [...standing]
       standing.clear()
       byActor.clear()
-      if (failed) throw failed.error
+      runEach(all, made => made.remove())
     },
   }
 }

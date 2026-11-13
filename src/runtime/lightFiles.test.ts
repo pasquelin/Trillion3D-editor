@@ -79,4 +79,36 @@ describe('what a dropped light read', () => {
 
     expect(freed).toHaveBeenCalledTimes(1)
   })
+
+  // The first that threw kept the whole list: the next frame freed the same ones again — a shared
+  // material file's build let go twice —, and those after it were never freed.
+  it('is freed once though another refuses to go, the refusal thrown after', () => {
+    const { world, frame } = steered()
+    const refusing = lamp(world)
+    const other = lamp(world)
+    refusing.freed.mockImplementationOnce(() => {
+      throw new Error('texture refused')
+    })
+    releaseObject(refusing.light, world)
+    releaseObject(other.light, world)
+
+    expect(() => frame('still')).toThrow('texture refused')
+    expect(other.freed).toHaveBeenCalledTimes(1)
+    frame('still')
+    vi.advanceTimersByTime(1000)
+    expect(refusing.freed).toHaveBeenCalledTimes(1)
+    expect(other.freed).toHaveBeenCalledTimes(1)
+  })
+
+  it('is freed with its world though another light of it refuses to go', () => {
+    const { world } = steered()
+    const refusing = lamp(world)
+    const other = lamp(world)
+    refusing.freed.mockImplementationOnce(() => {
+      throw new Error('texture refused')
+    })
+
+    expect(() => disposeWorldLights(world)).toThrow('texture refused')
+    expect(other.freed).toHaveBeenCalledTimes(1)
+  })
 })

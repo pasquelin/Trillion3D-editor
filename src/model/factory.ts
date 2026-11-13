@@ -252,21 +252,29 @@ type UniqueNameOptions = {
   bare?: boolean
 }
 
+/** Whether a name is worn, asked of `taken`: the names (read once), or a test already. */
+function wornTest(taken: Iterable<string> | ((name: string) => boolean)) {
+  if (typeof taken === 'function') return taken
+  const names = new Set(taken)
+  return (name: string) => names.has(name)
+}
+
 /**
- * A name not yet worn in `taken`: `Cube`, then `Cube 2`, `Cube 3`… A numbered name is counted on
- * from its stem: a copy of `Cube 3` is `Cube 4`, not `Cube 3 2`.
+ * A name not yet worn in `taken` — the names, or a test of each name tried —: `Cube`, then
+ * `Cube 2`, `Cube 3`… A numbered name is counted on from its stem: a copy of `Cube 3` is `Cube 4`,
+ * not `Cube 3 2`.
  */
 export function uniqueName(
   name: string,
-  taken: Iterable<string>,
+  taken: Iterable<string> | ((name: string) => boolean),
   { separator = ' ', from = 2, bare = true }: UniqueNameOptions = {},
 ): string {
-  const names = new Set(taken)
-  if (bare && !names.has(name)) return name
+  const worn = wornTest(taken)
+  if (bare && !worn(name)) return name
   const cut = separator ? name.lastIndexOf(separator) : -1
   const numbered = cut > 0 && /^\d+$/.test(name.slice(cut + separator.length))
   const stem = bare && numbered ? name.slice(0, cut) : name
   let n = from
-  while (names.has(`${stem}${separator}${n}`)) n++
+  while (worn(`${stem}${separator}${n}`)) n++
   return `${stem}${separator}${n}`
 }
