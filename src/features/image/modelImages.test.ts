@@ -541,7 +541,8 @@ describe("a model's image in the image editor", () => {
   })
 
   it('writes a model nothing was compiled from, and compiles nothing', async () => {
-    await fs.remove('Models/Crate/.compile.json')
+    // Its settings and its cache: a cache beside its source alone is still its model.
+    await fs.remove('Models/Crate')
     await opened(PNG_PATH)
     stroke(PNG_PATH)
 

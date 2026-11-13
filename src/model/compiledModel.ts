@@ -58,11 +58,14 @@ export const isCompiledManifest = (path: string): boolean =>
 export const compiledManifestPath = (folder: string): string =>
   joinPath(folder, NATIVE_FOLDER, FULL, MANIFEST)
 
+/** Whether `folder` holds a compiled cache (`native/`): without one, it is no model. */
+export const holdsCompiledCache = async (fs: FileSystem, folder: string): Promise<boolean> =>
+  (await fs.stat(joinPath(folder, NATIVE_FOLDER)))?.kind === 'folder'
+
 /** The compiled caches of the model `folder` holds under `native/`, its full cache first. */
 async function cachesIn(fs: FileSystem, folder: string): Promise<FileEntry[]> {
-  const native = joinPath(folder, NATIVE_FOLDER)
-  if ((await fs.stat(native))?.kind !== 'folder') return []
-  return (await fs.list(native))
+  if (!(await holdsCompiledCache(fs, folder))) return []
+  return (await fs.list(joinPath(folder, NATIVE_FOLDER)))
     .filter(entry => entry.kind === 'folder' && !isHiddenEntry(entry.name))
     .sort(
       (one, other) =>
