@@ -1,4 +1,5 @@
-import { assetKindOf, type AssetKind } from '@/model/project'
+import { AssetKind } from '@/model/assetKind'
+import { assetKindOf } from '@/model/project'
 import { basename } from '@/vfs/types'
 
 /**
@@ -19,29 +20,7 @@ export type Asset = {
 }
 
 /** The values beside the type, for what a drag or a file announces. */
-export const ASSET_TYPES: readonly AssetType[] = [
-  'level',
-  'script',
-  'texture',
-  'model',
-  'audio',
-  'video',
-  'data',
-  'text',
-  'gui',
-  'inputMap',
-  'animationGraph',
-  'levelSequence',
-  'foliageType',
-  'material',
-  'particleSystem',
-  'dataTable',
-  'skybox',
-  'hlodLayer',
-  'physicsAsset',
-  'pawn',
-  'other',
-]
+export const ASSET_TYPES: readonly AssetType[] = AssetKind.options
 
 export function isAssetType(value: unknown): value is AssetType {
   return ASSET_TYPES.some(candidate => candidate === value)
