@@ -11,7 +11,7 @@ import { JsonField } from '@/components/JsonField'
 import { useLatest } from '@/hooks/useLatest'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { VectorField } from '@/components/VectorField'
 import type { FieldSchema } from '@/engine/engineSchema'
 import { parseDecimal } from '@/helpers/format'
@@ -290,13 +290,12 @@ function SchemaField({
   const { t } = useTranslation()
   const label = fieldLabel(t, name, words)
   const described = fieldHint(t, name, schema, words)
-  const hint = tipOf(described, blocked)
-  const disabled = blocked !== undefined
+  const state = rowState(described, blocked)
   // A field set away from its default reads at its reset button.
   const reset = set ? () => onChange(null) : undefined
   const current = value ?? schema.default
   // What the rows of one value take alike: words, greying, « Multiple Values » and reset.
-  const row = { label, hint, scId, disabled, mixed, onReset: reset }
+  const row = { label, ...state, scId, mixed, onReset: reset }
   const control = controlOf(schema, current, ROW_RULES)
   switch (control.kind) {
     case 'section':
@@ -322,15 +321,13 @@ function SchemaField({
       }))
       // A native list has nowhere for a sentence per entry: the row says what the one in hand does.
       const chosen = mixed ? '' : fieldChoiceHint(t, name, current, words)
-      const explained = tipOf([described, chosen].filter(Boolean).join(' '), blocked)
       return (
         <SelectField<string>
           label={label}
           value={current === undefined || mixed ? null : String(current)}
           options={options}
-          hint={explained}
+          {...rowState([described, chosen].filter(Boolean).join(' '), blocked)}
           scId={scId}
-          disabled={disabled}
           unnamedLabel={mixed ? t('details.multipleValues') : UNCHOSEN}
           resettable
           onReset={reset}
@@ -373,9 +370,8 @@ function SchemaField({
                   max={schema.maximum}
                   step={schema.step ?? LIST_STEP}
                   exactTyping
-                  hint={hint}
+                  {...state}
                   scId={`${scId}.${at}`}
-                  disabled={disabled}
                   onReset={start === undefined || start === number ? undefined : () => write(start)}
                   onChange={write}
                 />
@@ -402,9 +398,8 @@ function SchemaField({
             }
             step={schema.step ?? 0.1}
             exactTyping
-            hint={hint}
+            {...state}
             scId={scId}
-            disabled={disabled}
             onChange={next =>
               onChange(numbers.length === 3 ? [next.x, next.y, next.z ?? z] : [next.x, next.y])
             }
@@ -431,9 +426,8 @@ function SchemaField({
         return (
           <UnsetNumber
             label={label}
-            hint={hint}
+            {...state}
             scId={scId}
-            disabled={disabled}
             bounds={{ min: control.min, max: control.max }}
             onChange={onChange}
           />

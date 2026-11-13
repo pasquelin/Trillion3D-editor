@@ -7,7 +7,7 @@ import { RangeField } from '@/components/RangeField'
 import { SliderField } from '@/components/SliderField'
 import { ToggleField } from '@/components/ToggleField'
 import { ToolButton } from '@/components/ToolButton'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { formatDecimal } from '@/helpers/format'
 import { TIP_LEFT } from '@/helpers/tooltip'
 import type { ScatterLayer, ScatterRules } from '@/model/world'
@@ -69,13 +69,12 @@ export function WorldToolsScatterRules({ scatter }: Props) {
       <PropertySection title={t('world.placement')} scId="world.placement">
         <SliderField
           label={t('world.density')}
-          hint={tipOf(
+          {...rowState(
             ceiling < SCATTER_DENSITY.max
               ? t('world.densityCappedHint', { most })
               : t('world.densityHint'),
             dense,
           )}
-          disabled={dense !== undefined}
           value={rules.density}
           {...SCATTER_DENSITY}
           onChange={density => patch({ density })}
@@ -84,8 +83,7 @@ export function WorldToolsScatterRules({ scatter }: Props) {
         />
         <SliderField
           label={t('world.spacing')}
-          hint={tipOf(t('world.spacingHint'), rule)}
-          disabled={rule !== undefined}
+          {...rowState(t('world.spacingHint'), rule)}
           value={rules.spacing}
           {...SCATTER_SPACING}
           onChange={spacing => patch({ spacing })}
@@ -94,8 +92,7 @@ export function WorldToolsScatterRules({ scatter }: Props) {
         />
         <NumberField
           label={t('world.seed')}
-          hint={tipOf(t('world.scatterSeedHint'), rule)}
-          disabled={rule !== undefined}
+          {...rowState(t('world.scatterSeedHint'), rule)}
           value={scatter.seed}
           min={0}
           max={2_147_483_647}
@@ -121,8 +118,7 @@ export function WorldToolsScatterRules({ scatter }: Props) {
         {/* One switch for three stored values: `brush` and `layer` place alike (`groundUnder`). */}
         <ToggleField
           label={t('world.followRelief')}
-          hint={tipOf(t('world.followReliefHint'), relief)}
-          disabled={relief !== undefined}
+          {...rowState(t('world.followReliefHint'), relief)}
           value={scatter.followRelief !== 'none'}
           onChange={follows => update({ followRelief: follows ? 'brush' : 'none' })}
           onReset={
@@ -134,8 +130,7 @@ export function WorldToolsScatterRules({ scatter }: Props) {
       <PropertySection title={t('world.variation')} scId="world.variation">
         <SliderField
           label={t('world.minScale')}
-          hint={tipOf(t('world.minScaleHint'), rule)}
-          disabled={rule !== undefined}
+          {...rowState(t('world.minScaleHint'), rule)}
           value={rules.minScale}
           {...SCATTER_SCALE}
           onChange={minScale => patch({ minScale })}
@@ -144,8 +139,7 @@ export function WorldToolsScatterRules({ scatter }: Props) {
         />
         <SliderField
           label={t('world.maxScale')}
-          hint={tipOf(t('world.maxScaleHint'), rule)}
-          disabled={rule !== undefined}
+          {...rowState(t('world.maxScaleHint'), rule)}
           value={rules.maxScale}
           {...SCATTER_SCALE}
           onChange={maxScale => patch({ maxScale })}
@@ -154,8 +148,7 @@ export function WorldToolsScatterRules({ scatter }: Props) {
         />
         <ToggleField
           label={t('world.randomRotation')}
-          hint={tipOf(t('world.randomRotationHint'), rule)}
-          disabled={rule !== undefined}
+          {...rowState(t('world.randomRotationHint'), rule)}
           value={rules.randomRotation}
           onChange={randomRotation => patch({ randomRotation })}
           onReset={resetOf('randomRotation')}
@@ -163,8 +156,7 @@ export function WorldToolsScatterRules({ scatter }: Props) {
         />
         <SliderField
           label={t('world.slopeAlign')}
-          hint={tipOf(t('world.slopeAlignHint'), relief)}
-          disabled={relief !== undefined}
+          {...rowState(t('world.slopeAlignHint'), relief)}
           value={rules.slopeAlign}
           {...SCATTER_SLOPE_ALIGN}
           onChange={slopeAlign => patch({ slopeAlign })}
@@ -173,8 +165,7 @@ export function WorldToolsScatterRules({ scatter }: Props) {
         />
         <SliderField
           label={t('world.tilt')}
-          hint={tipOf(t('world.tiltHint'), rule)}
-          disabled={rule !== undefined}
+          {...rowState(t('world.tiltHint'), rule)}
           value={rules.randomTilt}
           {...SCATTER_TILT}
           onChange={randomTilt => patch({ randomTilt })}
@@ -190,8 +181,7 @@ export function WorldToolsScatterRules({ scatter }: Props) {
       >
         <NumberField
           label={t('world.altitudeMin')}
-          hint={tipOf(t('world.altitudeMinHint'), limit)}
-          disabled={limit !== undefined}
+          {...rowState(t('world.altitudeMinHint'), limit)}
           value={rules.altitudeMin}
           {...SCATTER_ALTITUDE}
           onChange={altitudeMin => patch({ altitudeMin })}
@@ -200,8 +190,7 @@ export function WorldToolsScatterRules({ scatter }: Props) {
         />
         <NumberField
           label={t('world.altitudeMax')}
-          hint={tipOf(t('world.altitudeMaxHint'), limit)}
-          disabled={limit !== undefined}
+          {...rowState(t('world.altitudeMaxHint'), limit)}
           value={rules.altitudeMax}
           {...SCATTER_ALTITUDE}
           onChange={altitudeMax => patch({ altitudeMax })}
@@ -210,8 +199,7 @@ export function WorldToolsScatterRules({ scatter }: Props) {
         />
         <RangeField
           label={t('world.slopeRange')}
-          hint={tipOf(t('world.slopeRangeHint'), limit)}
-          disabled={limit !== undefined}
+          {...rowState(t('world.slopeRangeHint'), limit)}
           value={{ min: rules.slopeMin, max: rules.slopeMax }}
           {...SCATTER_SLOPE}
           fromLabel={t('world.slopeMin')}

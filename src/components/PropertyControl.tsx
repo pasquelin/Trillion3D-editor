@@ -9,7 +9,7 @@ import { TextField } from '@/components/TextField'
 import { SelectField } from '@/components/SelectField'
 import { ToggleField } from '@/components/ToggleField'
 import { VectorField } from '@/components/VectorField'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { isVector3, type FieldValue, type PropertyField } from '@shared/domain/propertySpec'
 import { EDIT_GESTURE } from '@/core/gesture'
 
@@ -34,14 +34,14 @@ export type PropertyControlProps = {
 
 type ControlContext = PropertyControlProps & {
   scId: string
-  tip: Record<string, string> | undefined
-  disabled: boolean
+  /** The tooltip and the grey, spread on the control (`rowState`). */
+  state: ReturnType<typeof rowState>
   onReset: (() => void) | undefined
   t: ReturnType<typeof useTranslation>['t']
 }
 
 function booleanControl(context: ControlContext) {
-  const { field, label, onChange, scId, action, onReset, tip, disabled } = context
+  const { field, label, onChange, scId, action, onReset, state } = context
   if (typeof field.value !== 'boolean') return null
   return (
     <ToggleField
@@ -50,8 +50,7 @@ function booleanControl(context: ControlContext) {
       mixed={field.mixed}
       onChange={onChange}
       scId={scId}
-      hint={tip}
-      disabled={disabled}
+      {...state}
       actions={action}
       onReset={onReset}
     />
@@ -59,7 +58,7 @@ function booleanControl(context: ControlContext) {
 }
 
 function numericControl(context: ControlContext) {
-  const { field, label, onChange, scId, action, onReset, tip, disabled } = context
+  const { field, label, onChange, scId, action, onReset, state } = context
   if (typeof field.value !== 'number') return null
   const spec = field.spec
   if (spec?.control === 'slider')
@@ -74,8 +73,7 @@ function numericControl(context: ControlContext) {
         step={spec.step}
         onChange={onChange}
         scId={scId}
-        hint={tip}
-        disabled={disabled}
+        {...state}
         onReset={onReset}
         actions={action}
       />
@@ -93,15 +91,14 @@ function numericControl(context: ControlContext) {
       step={spec?.control === 'number' ? spec.step : undefined}
       onChange={onChange}
       scId={scId}
-      hint={tip}
-      disabled={disabled}
+      {...state}
       onReset={onReset}
       actions={action}
     />
   )
 }
 
-function vectorControl({ field, label, onChange, scId, tip, disabled }: ControlContext) {
+function vectorControl({ field, label, onChange, scId, state }: ControlContext) {
   if (!isVector3(field.value)) return null
   const [x, y, z] = field.value
   const fallback = isVector3(field.fallback) ? field.fallback : undefined
@@ -113,15 +110,14 @@ function vectorControl({ field, label, onChange, scId, tip, disabled }: ControlC
       step={field.spec?.control === 'vector3' ? field.spec.step : undefined}
       onChange={next => onChange([next.x, next.y, next.z ?? z])}
       scId={scId}
-      hint={tip}
-      disabled={disabled}
+      {...state}
       defaults={fallback && { x: fallback[0], y: fallback[1], z: fallback[2] }}
     />
   )
 }
 
 function stringControl(context: ControlContext) {
-  const { field, label, onChange, scId, action, onReset, tip, disabled, t } = context
+  const { field, label, onChange, scId, action, onReset, state, t } = context
   const { value, spec } = field
   if (typeof value !== 'string') return null
   if (spec?.control === 'choice')
@@ -137,8 +133,7 @@ function stringControl(context: ControlContext) {
         }))}
         onChange={onChange}
         scId={scId}
-        hint={tip}
-        disabled={disabled}
+        {...state}
         actions={action}
       />
     )
@@ -151,8 +146,7 @@ function stringControl(context: ControlContext) {
         mixed={field.mixed}
         onChange={onChange}
         scId={scId}
-        hint={tip}
-        disabled={disabled}
+        {...state}
         onReset={onReset}
         actions={action}
       />
@@ -165,8 +159,7 @@ function stringControl(context: ControlContext) {
       mixed={field.mixed}
       onChange={onChange}
       scId={scId}
-      hint={tip}
-      disabled={disabled}
+      {...state}
       onReset={onReset}
       actions={action}
     />
@@ -183,8 +176,7 @@ export function PropertyControl(props: PropertyControlProps) {
       ? undefined
       : props.onClear
     : resetTo(value, fallback, onChange)
-  const tip = tipOf(hint, blocked)
-  const context = { ...props, scId, onReset, tip, disabled: blocked !== undefined, t }
+  const context = { ...props, scId, onReset, state: rowState(hint, blocked), t }
   if (typeof value === 'boolean') return createElement(booleanControl, context)
   if (typeof value === 'number') return createElement(numericControl, context)
   if (isVector3(value)) return createElement(vectorControl, context)

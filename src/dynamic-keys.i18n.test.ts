@@ -115,13 +115,13 @@ import { FoliageField, FoliageRange } from '@/features/foliage/foliageFields'
 import { FoliageNeed } from '@/features/foliage/foliageWaits'
 import { FoliageScaling } from '@/model/foliage'
 import {
-  UI_ALIGNS,
-  UI_ANCHORS,
-  UI_CURSORS,
-  UI_ELEMENT_TYPES,
-  UI_FITS,
-  UI_JUSTIFIES,
-  UI_TEXT_ALIGNS,
+  UiAlign,
+  UiAnchor,
+  UiCursor,
+  UiElementType,
+  UiFit,
+  UiJustify,
+  UiTextAlign,
 } from '@shared/domain/ui'
 import { UI_RESOLUTION_IDS } from '@shared/domain/uiResolution'
 import { TEXT_ALIGNS } from '@/engines/canvas/canvasState'
@@ -228,7 +228,7 @@ const COMPOSED_KEYS: readonly string[] = [
   ]),
   // The GUI editor: one word per element type and per design resolution, the templates a new
   // interface opens on, and the properties a binding may drive.
-  ...UI_ELEMENT_TYPES.map(type => `guiTools.types.${type}`),
+  ...UiElementType.options.map(type => `guiTools.types.${type}`),
   ...UI_RESOLUTION_IDS.map(id => `guiTools.resolutions.${id}`),
   ...UI_TEMPLATE_IDS.flatMap(id => [
     `documents.uiTemplates.${id}`,
@@ -238,18 +238,21 @@ const COMPOSED_KEYS: readonly string[] = [
   // An interface element's Details: the words of each choice, what those that differ do, and what
   // a greyed row waits on.
   ...GUI_SAID.map(need => `gui.needs.${need}`),
-  ...UI_ANCHORS.map(anchor => `gui.anchors.${anchor}`),
-  ...UI_CURSORS.map(cursor => `gui.cursors.${cursor}`),
-  ...UI_TEXT_ALIGNS.map(align => `gui.textAligns.${align}`),
+  ...UiAnchor.options.map(anchor => `gui.anchors.${anchor}`),
+  ...UiCursor.options.map(cursor => `gui.cursors.${cursor}`),
+  ...UiTextAlign.options.map(align => `gui.textAligns.${align}`),
   // A caption's paragraph in the image editor, chosen in the same rows as a GUI text.
   ...TEXT_ALIGNS.map(align => `text.aligns.${align}`),
   ...['point', 'box'].map(flow => `text.flows.${flow}`),
   // A filter's list settings, in the image editor's filter dialogs (`ChoiceRow`).
   ...[...NOISE_DISTRIBUTIONS, ...OFFSET_EDGES].map(choice => `imageFilter.choices.${choice}`),
   ...UI_RESOLUTION_IDS.map(id => `guiTools.resolutionHints.${id}`),
-  ...UI_FITS.flatMap(fit => [`gui.fits.${fit}`, `gui.fits.${fit}Hint`]),
-  ...UI_ALIGNS.flatMap(align => [`gui.aligns.${align}`, `gui.aligns.${align}Hint`]),
-  ...UI_JUSTIFIES.flatMap(justify => [`gui.justifies.${justify}`, `gui.justifies.${justify}Hint`]),
+  ...UiFit.options.flatMap(fit => [`gui.fits.${fit}`, `gui.fits.${fit}Hint`]),
+  ...UiAlign.options.flatMap(align => [`gui.aligns.${align}`, `gui.aligns.${align}Hint`]),
+  ...UiJustify.options.flatMap(justify => [
+    `gui.justifies.${justify}`,
+    `gui.justifies.${justify}Hint`,
+  ]),
   ...['none', 'color', 'image'].flatMap(fill => [`gui.fills.${fill}`, `gui.fills.${fill}Hint`]),
   ...['row', 'column'].flatMap(way => [`gui.directions.${way}`, `gui.directions.${way}Hint`]),
   ...['auto', 'stretch', 'px', 'percent'].flatMap(sizing => [

@@ -1,13 +1,13 @@
 import { z } from 'zod'
 import { templateStem } from '@/features/library/templateWords'
 import {
-  UI_ELEMENT_TYPES,
   UiElementType,
+  UiChildType,
   holdsChildren,
   type UiBinding,
   type UiElement,
 } from '@shared/domain/ui'
-import { UI_RESOLUTIONS, UiResolutionId, uiResolutionOf } from '@shared/domain/uiResolution'
+import { UI_RESOLUTIONS, UiResolutionPreset, uiResolutionOf } from '@shared/domain/uiResolution'
 import { uiJsonSchema } from '@shared/domain/uiSchema'
 import { defineAction, editContext, runPart, type ActionDef } from '@/core/actions/registry'
 import { composed, type Command } from '@/core/history'
@@ -198,7 +198,7 @@ const GUI_READ_ACTIONS: ActionDef[] = [
     risk: 'read',
     run: () => ({
       schema: uiJsonSchema(),
-      types: UI_ELEMENT_TYPES,
+      types: UiElementType.options,
       templates: GUI_TEMPLATE_IDS,
       resolutions: UI_RESOLUTIONS,
       bindable: UI_BINDABLE,
@@ -302,7 +302,7 @@ const GUI_EDIT_ACTIONS: ActionDef[] = [
     description: `Adds an element of a type to an interface, inside parentId (a container; default: inside the selected container, or beside the selected element, or on the screen), at index (default: last), with optional name and fields (props, merged as gui.updateElement does). Selects it and returns its id. ${FORMAT_HINT}`,
     input: z.object({
       path: PATH,
-      type: UiElementType.exclude(['screen']),
+      type: UiChildType,
       parentId: z.string().optional().describe('Container id or name'),
       index: z.number().int().min(0).optional(),
       name: z.string().optional(),
@@ -442,7 +442,7 @@ const GUI_EDIT_ACTIONS: ActionDef[] = [
       'The design resolution the interface is composed at: a preset (desktopHd 1920×1080, desktop720 1280×720, phonePortrait 390×844, phoneLandscape 844×390) or width and height. A reference, never a scale: anchors absorb another screen shape at play time.',
     input: z.object({
       path: PATH,
-      preset: UiResolutionId.exclude(['free']).optional(),
+      preset: UiResolutionPreset.optional(),
       width: z.number().int().min(1).optional(),
       height: z.number().int().min(1).optional(),
     }),
@@ -451,10 +451,9 @@ const GUI_EDIT_ACTIONS: ActionDef[] = [
     run: async ({ path, preset, width, height }) => {
       const at = await target(path)
       const design = stateOf(at).document.design
-      const size = (preset && UI_RESOLUTIONS[preset]) || {
-        width: width ?? design.width,
-        height: height ?? design.height,
-      }
+      const size = preset
+        ? UI_RESOLUTIONS[preset]
+        : { width: width ?? design.width, height: height ?? design.height }
       // Through the view helper, which reframes the page after the edit.
       setGuiResolution(at, size)
       return { design: stateOf(at).document.design }
