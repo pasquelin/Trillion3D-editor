@@ -230,12 +230,12 @@
       "parametersDescription": "遷移が判断に使う値。一部はゲームが自ら公開し、残りはあなたのものです。",
       "builtInDescription": "はじめのものはゲームが毎ステップ公開します。速度、接地、ジャンプ。宣言なしで使えます。",
       "parameterKind": "種類",
-      "parameterKindHelp": "What the parameter holds, and so what a transition can test of it.",
+      "parameterKindHelp": "パラメーターが保持するもの。したがって、遷移がそれに対して調べられる内容です。",
       "parameterKinds": {
         "number": "数値",
         "boolean": "はい・いいえ",
-        "numberHint": "Number: a condition compares it (greater, smaller, equal…), and only a number can drive a state’s speed or a blend of animations.",
-        "booleanHint": "Yes or no: a condition only tests whether it is true or false, like the ground contact the game publishes."
+        "numberHint": "数値：条件はそれを比較します（より大きい、より小さい、等しい…）。状態の速度を調整したり、アニメーションのブレンドを導いたりできるのは数値だけです。",
+        "booleanHint": "はい・いいえ：条件は真か偽かだけを調べます。ゲームが公開する接地のようなものです。"
       },
       "addParameter": "パラメーターを追加",
       "removeParameter": "このパラメーターを削除",
