@@ -33,7 +33,7 @@ describe('marking where a band stops', () => {
   })
 
   it('draws nothing when the end is off screen, rather than clamping it to the edge', () => {
-    // Clamped, the rule would say the montage stops at the right edge of whatever is on screen.
+    // Clamped, the rule would say the sequence stops at the right edge of whatever is on screen.
     expect(paint(60 * SECOND, 100)).toEqual([])
   })
 })

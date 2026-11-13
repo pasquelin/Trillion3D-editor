@@ -15,7 +15,7 @@ const tone = (hz: number, loudness = 255): Uint8Array => {
 }
 
 describe('folding an analyser into bars', () => {
-  it('covers the range a montage is judged in, from its low edge to its high one', () => {
+  it('covers the range a sound is judged in, from its low edge to its high one', () => {
     const bars = spectrumBands(quiet(), RATE, 24)
 
     expect(bars).toHaveLength(24)
@@ -52,7 +52,7 @@ describe('folding an analyser into bars', () => {
   })
 
   /**
-   * The lowest bars are narrower than one bin. Rounded away, the register a montage is usually
+   * The lowest bars are narrower than one bin. Rounded away, the register a sound is usually
    * loudest in would read as silence.
    */
   it('still covers a bar narrower than a single bin', () => {

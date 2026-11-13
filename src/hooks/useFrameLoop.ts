@@ -5,7 +5,7 @@ import { useEffect } from 'react'
  *
  * The two surfaces that draw what is being heard — the output meter and the spectrum — spelt the
  * same eight lines: the guard, the recursive `requestAnimationFrame`, the cancel on cleanup. A
- * loop left animating over a stopped montage is sixty wake-ups a second to paint the same
+ * loop left animating over a stopped sound is sixty wake-ups a second to paint the same
  * picture, and that is the mistake this exists to make hard to repeat.
  *
  * `step` is handed the stamp in SECONDS, which is what the arithmetic behind both of them reads:
