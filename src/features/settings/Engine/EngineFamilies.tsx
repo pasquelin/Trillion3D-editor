@@ -2,9 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { Spinner } from '@/components/Spinner'
 import { WINDOW_GROUP_LABEL } from '@/components/windowStyles'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
-import { fieldWords } from '../fieldWords'
 import { schemaRuns } from '../search'
-import { SettingSchemaList } from '../SettingSchemaList'
+import { FieldRunList } from '../SettingSchemaList'
 import { familySection, type Scope } from '../sections'
 
 /**
@@ -27,13 +26,7 @@ export function EngineFamilies({ group, scope }: { group: string; scope: Scope }
           <h3 className={WINDOW_GROUP_LABEL}>
             {t(`settings.families.${family.id}`, { defaultValue: family.id })}
           </h3>
-          <SettingSchemaList
-            fields={family.fields}
-            source="settings"
-            scope={scope}
-            section={section}
-            words={fieldWords(family.scope)}
-          />
+          <FieldRunList run={family} scope={scope} />
         </section>
       ))}
     </div>
