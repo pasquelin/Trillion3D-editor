@@ -3,10 +3,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
-import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { ToolButton } from '@/components/ToolButton'
 import { runAction } from '@/core/actions/registry'
+import { ChoiceRow } from '@/features/details/fields'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import type { ReliefLayer } from '@/model/world'
 import {
@@ -116,12 +116,13 @@ export function WorldToolsGenerate({ terrain }: { terrain: ReliefLayer }) {
 
   return (
     <PropertySection title={t('world.generate')} scId="world.generate" defaultOpen>
-      <SelectField
+      <ChoiceRow
         label={t('world.noiseKind')}
-        hint={HINT_LEFT(t('world.noiseKindHint'))}
+        hint={t('world.noiseKindHint')}
         value={noise.kind}
-        options={KINDS.map(kind => ({ value: kind, label: t(`world.noiseKind_${kind}`) }))}
-        onChange={(kind: ReliefNoiseKind) => set({ kind })}
+        options={KINDS}
+        prefix="world.noiseKind_"
+        onChange={kind => set({ kind })}
         scId="world.noiseKind"
       />
       <NumberField

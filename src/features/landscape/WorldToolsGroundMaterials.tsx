@@ -17,6 +17,7 @@ import {
 import { useLevelStore } from '@/stores/level'
 import { activeGround, armGround, writeGround } from './groundMaterials'
 import { useLandscapeStore } from './landscapeStore'
+import { ChoiceRow } from '@/features/details/fields'
 import { PictureField } from '@/features/details/PictureField'
 import { useSculptSettings } from './sculptSettings'
 
@@ -175,14 +176,12 @@ function LayerInfoFields({
         scId="world.layerMinimumWeight"
         {...EDIT_GESTURE}
       />
-      <SelectField
+      <ChoiceRow
         label={t('world.layerBlend')}
-        hint={HINT_LEFT(t('world.layerBlendHint'))}
+        hint={t('world.layerBlendHint')}
         value={held.blend}
-        options={LAYER_BLENDS.map(blend => ({
-          value: blend,
-          label: t(`world.layerBlend_${blend}`),
-        }))}
+        options={LAYER_BLENDS}
+        prefix="world.layerBlend_"
         onChange={blend => set({ blend })}
         scId="world.layerBlend"
       />

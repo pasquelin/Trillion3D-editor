@@ -1,4 +1,3 @@
-import type { ToneChannel } from '@/engines/canvas/adjustmentParams'
 import {
   mdiBorderOutside,
   mdiBoxShadow,
@@ -125,14 +124,6 @@ export const PARAM_WORDS: Record<ParamWord, { label: string; hint: string }> = {
   magentas: { label: 'adjustment.set_magentas', hint: 'adjustment.set_magentasHint' },
   threshold: { label: 'adjustment.set_threshold', hint: 'adjustment.set_thresholdHint' },
   tones: { label: 'adjustment.set_tones', hint: 'adjustment.set_tonesHint' },
-}
-
-/** A levels or curves channel, by name. */
-export const CHANNEL_NAMES: Record<ToneChannel, string> = {
-  rgb: 'adjustment.channel_rgb',
-  red: 'adjustment.channel_red',
-  green: 'adjustment.channel_green',
-  blue: 'adjustment.channel_blue',
 }
 
 /** Each kind of adjustment: its name — what a new layer of it is called — and what it does. */
