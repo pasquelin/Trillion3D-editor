@@ -11,7 +11,7 @@ import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
-import { rowState, tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { HINT_LEFT, HINT_TOP, TIP_LEFT } from '@/helpers/tooltip'
 import { modelNameOf } from '@/model/compiledModel'
 import type { GrassType, GrassVariety } from '@/model/foliage'
@@ -69,8 +69,7 @@ export function GrassDetails({ grass }: { grass: GrassType }) {
         />
         <SelectField
           label={t('foliage.grassLayer')}
-          hint={tipOf(t('foliage.grassLayerHint'), typeBlocked)}
-          disabled={typeBlocked !== undefined}
+          {...rowState(t('foliage.grassLayerHint'), typeBlocked)}
           value={grass.layer}
           options={GROUND_MATERIAL_CHANNELS.map(channel => ({
             value: channel,
@@ -81,8 +80,7 @@ export function GrassDetails({ grass }: { grass: GrassType }) {
         />
         <ToggleField
           label={t('foliage.enableDensityScaling')}
-          hint={tipOf(t('foliage.grassDensityScalingHint'), typeBlocked)}
-          disabled={typeBlocked !== undefined}
+          {...rowState(t('foliage.grassDensityScalingHint'), typeBlocked)}
           value={grass.enableDensityScaling}
           onChange={enableDensityScaling => update({ enableDensityScaling })}
           onReset={resetTo(

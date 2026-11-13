@@ -1,8 +1,7 @@
-import { folderField } from '@/project/roleFolders'
 import { z } from 'zod'
+import { folderField } from '@shared/domain/folderRole'
 import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { defineAction, runPart, type ActionDef } from '@/core/actions/registry'
-
 import { openDocument } from '@/features/shell/documents'
 import { isScriptPath, safeFileName } from '@/model/project'
 import { createFromTemplate, writeText } from '@/project/createFromTemplate'

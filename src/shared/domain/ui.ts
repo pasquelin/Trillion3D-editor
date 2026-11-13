@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isMemberOf } from '../guards'
 import { DEFAULT_FONT, type FontRef } from './font'
 
 /**
@@ -391,11 +392,7 @@ export const SCREEN_PLACEMENT: UiPlacement = {
   size: { width: { mode: 'stretch' }, height: { mode: 'stretch' } },
 }
 
-const ELEMENT_TYPE_SET: ReadonlySet<unknown> = new Set(UI_ELEMENT_TYPES)
-
-export function isUiElementType(value: unknown): value is UiElementType {
-  return ELEMENT_TYPE_SET.has(value)
-}
+export const isUiElementType = isMemberOf(UI_ELEMENT_TYPES)
 
 export function holdsChildren(type: UiElementType): boolean {
   return HOLDS_CHILDREN[type]

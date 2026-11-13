@@ -85,6 +85,14 @@ export function defined<T extends object>(value: T): DefinedFields<T> {
   ) as DefinedFields<T>
 }
 
+/** A guard for one of `options`, over a set built once: what a marker, a drag or a file names. */
+export function isMemberOf<T extends string>(
+  options: readonly T[],
+): (value: unknown) => value is T {
+  const members: ReadonlySet<unknown> = new Set(options)
+  return (value): value is T => members.has(value)
+}
+
 /** A stored value narrowed back to one of a union's members, or the default it does not name. */
 export function oneOf<T extends string | number>(
   options: readonly T[],

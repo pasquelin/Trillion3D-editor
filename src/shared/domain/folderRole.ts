@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isMemberOf } from '../guards'
 import { byCodeUnit } from '../text'
 
 /**
@@ -48,11 +49,7 @@ export type FolderRole = z.infer<typeof FolderRole>
 /** The roles as a list: a marker read off disk has to be checked against them. */
 export const FOLDER_ROLES: readonly FolderRole[] = FolderRole.options
 
-const ROLE_SET: ReadonlySet<unknown> = new Set(FOLDER_ROLES)
-
-export function isFolderRole(value: unknown): value is FolderRole {
-  return ROLE_SET.has(value)
-}
+export const isFolderRole = isMemberOf(FOLDER_ROLES)
 
 /**
  * Where each role STARTS — the tree a new project is given, and the fallback for a role whose
@@ -124,4 +121,15 @@ export function preferredRoleFolder(one: string, other: string): string {
   if (depth !== 0) return depth < 0 ? one : other
 
   return byCodeUnit(one, other) <= 0 ? one : other
+}
+
+/**
+ * A create's `folder`: `role`'s by default, named by its starting path as the role may have moved,
+ * read from `DEFAULT_ROLE_PATHS` so the description never drifts from it.
+ */
+export function folderField(role: FolderRole) {
+  return z
+    .string()
+    .optional()
+    .describe(`Project folder; default the ${role} role's, "${DEFAULT_ROLE_PATHS[role]}"`)
 }

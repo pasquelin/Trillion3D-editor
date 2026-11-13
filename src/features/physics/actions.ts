@@ -1,6 +1,6 @@
-import { folderField } from '@/project/roleFolders'
 import type { LoadedModel } from 'trillion3d'
 import { z } from 'zod'
+import { folderField } from '@shared/domain/folderRole'
 import { defineAction, editContext, runAction, type ActionDef } from '@/core/actions/registry'
 import { capture } from '@/engine/captureStage'
 import { SHOT_LOOKS } from '@/engine/assetThumbnails'

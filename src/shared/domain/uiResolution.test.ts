@@ -10,7 +10,7 @@ describe('the canvases an interface is drawn at', () => {
   })
 
   /** Both ways round: an id nobody measured, and a size nobody named. */
-  it('answers for every id it publishes', () => {
+  it('answers no size for the free one', () => {
     expect(UI_RESOLUTIONS.free).toBeNull()
   })
 
