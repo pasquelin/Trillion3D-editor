@@ -1,13 +1,14 @@
-import type { LoadedModel, Material, Object3D } from 'trillion3d'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { LoadedModel, Material, Object3D, Texture } from 'trillion3d'
+import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { patchedActor } from '@/model/edits'
 import { createActor, emptyLevel } from '@/model/factory'
 import { newMaterial } from '@/model/materialAsset'
-import type { Actor, Level } from '@/model/level'
+import type { Actor, ActorOf, Level } from '@/model/level'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { isTrial, testEngine as engine } from '@/testing/engine-fixtures'
 import { isMesh } from './actors'
 import { NO_WORLD } from '@/testing/world-fixtures'
+import type { LightWorld } from './lightFiles'
 import type { SyncOptions } from './levelSync'
 import { createLevelSync } from './levelSync'
 
@@ -426,5 +427,185 @@ describe('a mesh wearing a material file that places its maps', () => {
 
     await expect(sync.lightsReady()).resolves.toBeUndefined()
     warn.mockRestore()
+  })
+})
+
+const CRATE = 'Models/Crate/native/full/manifest.json'
+const BOX = 'Models/Box/native/full/manifest.json'
+const WALL = 'Images/Wall.png'
+
+function modelActor(source: string): ActorOf<'model'> {
+  const made = createActor('model', {})
+  if (made.kind !== 'model') throw new Error('createActor made no model')
+  return { ...made, source }
+}
+
+/** A compiled model as the engine tells one (`isLoadedModel`): a group, its destroy heard. */
+function compiledModel() {
+  const group = engine.object.group()
+  Object.defineProperty(group, 'isLoadedModel', { value: true })
+  // `as`: a group standing for the model `scene.load` gives, told apart as one by `isLoadedModel`.
+  return { model: group as unknown as LoadedModel, destroyed: vi.spyOn(group, 'destroy') }
+}
+
+/** A view whose models land when the test says, in the order asked, each hung at the scene's
+ *  root first, as `scene.load` hangs it. */
+function modelView() {
+  const scene = new engine.Scene()
+  const root = engine.object.group()
+  scene.add(root)
+  const asked: ((model: LoadedModel) => void)[] = []
+  const models = { load: () => new Promise<LoadedModel>(resolve => asked.push(resolve)) }
+  const sync = createLevelSync(engine, models, root, NO_ASSETS, { editor: true, world: NO_WORLD })
+  const land = async () => {
+    await settle()
+    const one = compiledModel()
+    scene.add(one.model)
+    asked.shift()?.(one.model)
+    await settle()
+    return one
+  }
+  return { scene, sync, land }
+}
+
+describe('a model whose object leaves the scene for good', () => {
+  it('is destroyed with its actor, and once the new object of its actor is in', async () => {
+    const { sync, land } = modelView()
+    const crate = modelActor(CRATE)
+    sync.sync(levelOf(crate))
+    const first = await land()
+    expect(first.model.parent).toBe(sync.objectOf(crate.id))
+
+    sync.sync(levelOf({ ...crate, source: BOX }))
+    await settle()
+    // Drawn until the new one is in, which the engine draws it through.
+    expect(first.destroyed).not.toHaveBeenCalled()
+    const second = await land()
+    expect(first.destroyed).toHaveBeenCalledTimes(1)
+    expect(second.destroyed).not.toHaveBeenCalled()
+
+    sync.sync(levelOf())
+    expect(second.destroyed).toHaveBeenCalledTimes(1)
+  })
+
+  it('is destroyed when a newer build of its actor overtook it', async () => {
+    const { sync, land } = modelView()
+    const crate = modelActor(CRATE)
+    sync.sync(levelOf(crate))
+    const first = await land()
+    const box = { ...crate, source: BOX }
+    sync.sync(levelOf(box))
+    sync.fileChanged(BOX)
+    const overtaken = await land()
+    const last = await land()
+
+    expect(overtaken.destroyed).toHaveBeenCalledTimes(1)
+    expect(first.destroyed).toHaveBeenCalledTimes(1)
+    expect(last.destroyed).not.toHaveBeenCalled()
+  })
+
+  it('lands nowhere once its actor left or its view went: destroyed, never left at the root', async () => {
+    const { scene, sync, land } = modelView()
+    const crate = modelActor(CRATE)
+    const box = modelActor(BOX)
+    sync.sync(levelOf(crate, box))
+    await settle()
+    sync.sync(levelOf(box))
+    const left = await land()
+    expect(left.destroyed).toHaveBeenCalledTimes(1)
+
+    sync.stop()
+    const late = await land()
+    expect(late.destroyed).toHaveBeenCalledTimes(1)
+    expect(scene.children).not.toContain(late.model)
+  })
+})
+
+type Hook = Parameters<LightWorld['onFrame']>[0]
+
+/** A world whose frames the test sends, each one drawn. */
+function framed() {
+  const hooks = new Set<Hook>()
+  const world: LightWorld = {
+    onFrame: hook => {
+      hooks.add(hook)
+      return () => void hooks.delete(hook)
+    },
+    invalidate: () => undefined,
+  }
+  // `as`: only the verdict of the metrics is read.
+  const drawn = { metrics: { frameVerdict: 'still' } } as unknown as Parameters<Hook>[0]
+  return { world, frame: () => [...hooks].forEach(hook => hook(drawn)) }
+}
+
+/** Every picture read from now on, its dispose heard. */
+function pictures() {
+  const read: { texture: Texture; freed: MockInstance<Texture['dispose']> }[] = []
+  vi.spyOn(engine.loader, 'texture').mockImplementation(async () => {
+    const texture = engine.texture.data(new Uint8Array(4), 1, 1)
+    read.push({ texture, freed: vi.spyOn(texture, 'dispose') })
+    return texture
+  })
+  return read
+}
+
+const wall = () => patchedActor(createActor('mesh', { shape: 'box' }), { material: { map: WALL } })
+
+describe("a mesh's own pictures", () => {
+  it('are freed once its actor is removed, after the next frame, which may still draw them', async () => {
+    const { world, frame } = framed()
+    const read = pictures()
+    const { sync } = view({ editor: true, world })
+    sync.sync(levelOf(wall()))
+    await settle()
+    expect(read).toHaveLength(1)
+
+    sync.sync(levelOf())
+    expect(read[0]?.freed).not.toHaveBeenCalled()
+    frame()
+    expect(read[0]?.freed).toHaveBeenCalledTimes(1)
+  })
+
+  it('are freed once a new object of its actor took its place', async () => {
+    const { world, frame } = framed()
+    const read = pictures()
+    const { sync } = view({ editor: true, world })
+    const mesh = wall()
+    sync.sync(levelOf(mesh))
+    await settle()
+
+    sync.sync(levelOf({ ...createActor('group', {}), id: mesh.id }))
+    await settle()
+    frame()
+    expect(read[0]?.freed).toHaveBeenCalledTimes(1)
+  })
+
+  it('of a new mesh overtaken before it was put in are freed at once, the last ones kept', async () => {
+    const read = pictures()
+    const { sync } = view({ editor: true, world: NO_WORLD })
+    const group = createActor('group', {})
+    sync.sync(levelOf(group))
+    sync.sync(levelOf({ ...wall(), id: group.id }))
+    sync.fileChanged(WALL)
+    await settle()
+    await settle()
+
+    expect(read).toHaveLength(2)
+    expect(read[0]?.freed).toHaveBeenCalledTimes(1)
+    expect(read[1]?.freed).not.toHaveBeenCalled()
+    expect(wornBy(sync.objectOf(group.id)).map).toBe(read[1]?.texture)
+  })
+
+  it('read after its mesh left are freed as they land', async () => {
+    const { world, frame } = framed()
+    const read = pictures()
+    const { sync } = view({ editor: true, world })
+    sync.sync(levelOf(wall()))
+    sync.sync(levelOf())
+    frame()
+    await settle()
+
+    expect(read).toHaveLength(1)
+    expect(read[0]?.freed).toHaveBeenCalledTimes(1)
   })
 })

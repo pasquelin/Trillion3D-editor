@@ -46,7 +46,7 @@ const lights = new WeakMap<Object3D, LightRecord>()
 type WorldLights = {
   /** Every light built for the world and not yet dropped. */
   live: Set<LightRecord>
-  /** What dropped lights read, waiting for a frame that drew an image without them. */
+  /** What objects that left read, waiting for a frame that drew an image without them. */
   waiting: Held[]
   off: (() => void) | null
   timer: ReturnType<typeof setTimeout> | null
@@ -108,14 +108,22 @@ function takeFiles(object: Object3D, into: Held[]): void {
 }
 
 /**
- * The lights `object` carries are dropped: what they read is freed after `world`'s next frame that
- * drew an image, which may still sample them (asked for, as a view drawing on demand would not
- * come), or after a second without any frame, or at once without a world or on a disposed one. Take
- * the files before `destroy()`.
+ * The lights `object` carries are dropped: what they read is freed after `world`'s next frame
+ * (`freeAfterFrame`). Take the files before `destroy()`.
  */
 export function dropLights(object: Object3D, world?: LightWorld): void {
   const held: Held[] = []
   takeFiles(object, held)
+  freeAfterFrame(held, world)
+}
+
+/**
+ * What an object that left read for itself — a light's files, a mesh's own material — freed after
+ * `world`'s next frame that drew an image, which may still sample it (asked for, as a view drawing
+ * on demand would not come), or after a second without any frame, or at once without a world or
+ * on a disposed one.
+ */
+export function freeAfterFrame(held: readonly Held[], world?: LightWorld): void {
   if (held.length === 0) return
   const state = world ? stateOf(world) : undefined
   if (!world || !state || state.disposed) return disposeAll(held)
