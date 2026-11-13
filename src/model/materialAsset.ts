@@ -4,6 +4,7 @@ import { MaterialDesc } from './level'
 
 /** How a texture node reads its image: colour (sRGB) or plain values. */
 export const TextureColorSpace = z.enum(['srgb', 'linear'])
+export type TextureColorSpace = z.infer<typeof TextureColorSpace>
 
 /**
  * The Material and Material Instance assets, as one file of the project each: a `.mtlx`

@@ -26,12 +26,13 @@ describe('the expert form of an animation graph', () => {
     render(<AnimationGraphExpert graph={GRAPH} onChange={() => {}} />)
 
     expect(rowTip(i18n.t('inspector.clipPart'))).toBe(i18n.t('inspector.clipPartHint'))
-    expect(rowTip(i18n.t('game.animationGraph.parameterKind'))).toBe(
-      `${i18n.t('game.animationGraph.parameterKindHelp')} ${i18n.t('game.animationGraph.parameterKinds.booleanHint')}`,
-    )
+    // Explained rows: how the two sentences join is the shared row's, held by its own test.
+    const kindTip = rowTip(i18n.t('game.animationGraph.parameterKind'))
+    expect(kindTip).toContain(i18n.t('game.animationGraph.parameterKindHelp'))
+    expect(kindTip).toContain(i18n.t('game.animationGraph.parameterKinds.booleanHint'))
     expect(rowTip(i18n.t('inspector.source'))).toBe(i18n.t('game.animationGraph.clipKindHelp'))
-    expect(rowTip(i18n.t('inspector.clipRootMotion'))).toBe(
-      `${i18n.t('inspector.clipRootMotionHint')} ${i18n.t('inspector.rootMotion_inPlaceHint')}`,
-    )
+    const motionTip = rowTip(i18n.t('inspector.clipRootMotion'))
+    expect(motionTip).toContain(i18n.t('inspector.clipRootMotionHint'))
+    expect(motionTip).toContain(i18n.t('inspector.rootMotion_inPlaceHint'))
   })
 })

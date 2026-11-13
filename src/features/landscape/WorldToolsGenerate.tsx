@@ -12,11 +12,9 @@ import type { ReliefLayer } from '@/model/world'
 import {
   DEFAULT_RELIEF_NOISE,
   type ReliefNoise,
-  type ReliefNoiseKind,
+  RELIEF_NOISE_KINDS,
 } from '@/shared/domain/reliefNoise'
 import { QuietButton } from './QuietButton'
-
-const KINDS: readonly ReliefNoiseKind[] = ['fbm', 'ridged', 'billow']
 
 type NoiseSlider = {
   key: Exclude<keyof ReliefNoise, 'seed' | 'kind'>
@@ -120,7 +118,7 @@ export function WorldToolsGenerate({ terrain }: { terrain: ReliefLayer }) {
         label={t('world.noiseKind')}
         hint={t('world.noiseKindHint')}
         value={noise.kind}
-        options={KINDS}
+        options={RELIEF_NOISE_KINDS}
         prefix="world.noiseKind_"
         onChange={kind => set({ kind })}
         scId="world.noiseKind"

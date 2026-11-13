@@ -58,8 +58,6 @@ export function CharacterBoneMapping({ path }: { path: string }) {
   )
 }
 
-/** How a transfer moves the hips, in the order the row lists them: the default first. */
-
 /** ADS's retarget settings — root motion, scale — then the name and « Enregistrer le mouvement ». */
 export function CharacterRetargetSettings({ path }: { path: string }) {
   const { t } = useTranslation()

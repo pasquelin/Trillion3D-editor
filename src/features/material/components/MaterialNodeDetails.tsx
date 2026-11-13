@@ -60,8 +60,6 @@ const WHOLE = new Set([
 
 const CHANNELS = ['r', 'g', 'b', 'a']
 
-/** How a texture node reads its image, sRGB (the default) first. */
-
 /** A function's own pins are named, but no parameter: they have no group. */
 const FUNCTION_PINS = new Set([FUNCTION_INPUT, FUNCTION_OUTPUT])
 
@@ -273,7 +271,7 @@ export function MaterialNodeDetails({ path, node, table, fault }: MaterialNodeDe
           />
           <ChoiceRow
             label={t('material.props.colorSpace')}
-            hint={t('material.propHints.colorSpace')}
+            hint={t(hintKey('colorSpace'))}
             scId={scId('colorSpace')}
             value={node.colorSpace ?? 'srgb'}
             options={TextureColorSpace.options}

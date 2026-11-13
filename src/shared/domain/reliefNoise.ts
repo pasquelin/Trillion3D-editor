@@ -8,6 +8,9 @@ import { createRandom } from '@shared/random'
 
 export type ReliefNoiseKind = 'fbm' | 'ridged' | 'billow'
 
+/** Every kind, the default first: what the row lists, the action takes and the key guard reads. */
+export const RELIEF_NOISE_KINDS: readonly ReliefNoiseKind[] = ['fbm', 'ridged', 'billow']
+
 /** Out-of-range values are clamped to the documented range; a non-finite one takes the default. */
 export type ReliefNoise = {
   /** Integer; the same seed gives the same relief. */
@@ -88,7 +91,7 @@ function sanitised(noise: ReliefNoise): ReliefNoise {
   const fallback = DEFAULT_RELIEF_NOISE
   return {
     seed: Number.isFinite(noise.seed) ? Math.trunc(noise.seed) : fallback.seed,
-    kind: noise.kind === 'ridged' || noise.kind === 'billow' ? noise.kind : 'fbm',
+    kind: RELIEF_NOISE_KINDS.includes(noise.kind) ? noise.kind : 'fbm',
     scale: clamp(noise.scale, 1e-3, Infinity, fallback.scale),
     octaves: Math.round(clamp(noise.octaves, 1, MAX_OCTAVES, fallback.octaves)),
     persistence: clamp(noise.persistence, 0, 1, fallback.persistence),
