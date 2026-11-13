@@ -3,6 +3,7 @@ import { bytesToBase64 } from '@shared/base64'
 import { GIZMO_SIZE } from '@shared/domain/settings'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { requireViewport } from '@/engine/viewportRegistry'
+import { PaneLayout } from '@/engine/panes'
 import { isCameraView, PANE_VIEWS, type PaneView } from '@/engine/paneView'
 import { Vec3 } from '@/model/level'
 import { useSettings } from '@/stores/appearance'
@@ -117,7 +118,7 @@ export const VIEWPORT_ACTIONS: ActionDef[] = [
     title: 'actions.viewport.setLayout',
     description:
       "Splits the level viewport into four views, as AI Desktop Studio's « Quatre vues » (layout quad), or gives it back one view (layout single). The four views are, in reading order, the editor camera (top-left, the one the other actions move), then top, front and left by default: orthographic side views aimed at what the editor camera looks at, sized to hold the whole level. Each pane can be changed with viewport.setPaneView. A click selects in the pane it lands in, the transform handles work in every pane, and a drag of the left button draws a selection rectangle in any pane. Kept for the visit, not saved in the level. A game is always played in one view.",
-    input: z.object({ layout: z.enum(['single', 'quad']) }),
+    input: z.object({ layout: PaneLayout }),
     risk: 'read',
     run: ({ layout }) => {
       useEditorStore.setState({ quad: layout === 'quad' })
