@@ -17,8 +17,8 @@ import type { GameMode } from '@/model/gameMode'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
 import { hungTransform } from '@/model/pawnParts'
 import { actorIdOf, applyTransform, buildActor, loadModel, type AssetSource } from '@/runtime/build'
-import { releaseObject } from '@/runtime/lightFiles'
-import { createLevelSync } from '@/runtime/levelSync'
+import { ownOf } from '@/runtime/actors'
+import { createLevelSync, leaveForGood } from '@/runtime/levelSync'
 import { disposeWorld } from '@/runtime/worldGone'
 import { createPost } from '@/runtime/post'
 import type { PaintedSkies } from '@/runtime/sky/hungPanorama'
@@ -1277,12 +1277,16 @@ export function createViewport(
      */
     spawnPreview(actor: Actor): () => void {
       const object = buildActor(engine, actor, assets, { editor: true, world })
+      // Read before a material file it wears is put on in its place.
+      const own = ownOf(object)
       root.add(object)
       spawned.set(actor.id, object)
-      void loadModel(scene, object, assets)
+      let shown = true
+      void loadModel(scene, object, assets, () => shown)
       world.invalidate()
       return () => {
-        releaseObject(object, world)
+        shown = false
+        leaveForGood(object, world, own ? [own] : [])
         if (spawned.get(actor.id) === object) spawned.delete(actor.id)
         world.invalidate()
       }
@@ -1502,6 +1506,8 @@ export function createViewport(
       for (const one of gizmos()) one.dispose()
       // A look landing later draws nothing more.
       synced = null
+      // Its post-process material files let go: their wearers would outlive the world.
+      post.undo()
       levelSky.dispose()
       disposeWorld(world)
     },
