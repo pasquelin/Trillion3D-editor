@@ -31,17 +31,51 @@ describe('the models compiled from a source, kept as files change', () => {
     await write(compiled('Levels/Props/CrateHi'))
     expect(await modelsCompiledFrom(SOURCE)).toEqual([HI, CRATE])
 
-    await write(compiled('Models/Crate', 'Models/Other.glb'))
+    await write({ 'Models/Other.glb': 'glb', ...compiled('Models/Crate', 'Models/Other.glb') })
     expect(await modelsCompiledFrom(SOURCE)).toEqual([HI])
   })
 
-  // Its folder stays, its manifest too: what named the source is gone.
-  it('forgets a model whose settings file alone was taken away', async () => {
-    expect(await modelsCompiledFrom(SOURCE)).toEqual([CRATE])
-
+  // As Recompile reads it (`modelSourceIn`): the folder of its name beside the source is its model.
+  it('keeps a model beside its source whose settings file alone was taken away', async () => {
     await fs.remove('Models/Crate/.compile.json')
 
-    expect(await modelsCompiledFrom(SOURCE)).toEqual([])
+    expect(await modelsCompiledFrom(SOURCE)).toEqual([CRATE])
+  })
+
+  // The template's Hero: its folder holds its source and its cache, and no settings.
+  it('finds a model shipped compiled with its source inside its folder', async () => {
+    const HERO = 'Models/Hero/native/full/manifest.json'
+    await write({ 'Models/Hero/Hero.glb': 'glb', [HERO]: '{}' })
+
+    expect(await modelsCompiledFrom('Models/Hero/Hero.glb')).toEqual([HERO])
+    expect(await cachesCompiledFrom('Models/Hero/Hero.glb')).toEqual([HERO])
+  })
+
+  it('finds a model of its name beside a source out of the models folder', async () => {
+    const ROCK = 'Props/Rock/native/full/manifest.json'
+    await write({ 'Props/Rock.glb': 'glb', [ROCK]: '{}' })
+
+    expect(await modelsCompiledFrom('Props/Rock.glb')).toEqual([ROCK])
+  })
+
+  it('finds the model a compile of a source wrote in the models folder', async () => {
+    const LAMP = 'Models/Lamp/native/full/manifest.json'
+    await write({ 'Levels/Lamp.glb': 'glb', [LAMP]: '{}' })
+
+    expect(await modelsCompiledFrom('Levels/Lamp.glb')).toEqual([LAMP])
+  })
+
+  it('finds none for a source nothing was compiled from', async () => {
+    await write({ 'Props/Stone.glb': 'glb', 'Props/Stone/notes.txt': 'no cache' })
+
+    expect(await modelsCompiledFrom('Props/Stone.glb')).toEqual([])
+  })
+
+  // Written by hand: settings naming a path above the project name no source, and stop nothing.
+  it('reads settings naming a path above the project as none', async () => {
+    await write({ 'Models/Crate/.compile.json': JSON.stringify({ source: '../Crate.glb' }) })
+
+    expect(await modelsCompiledFrom(SOURCE)).toEqual([CRATE])
   })
 
   it('forgets the models under a folder removed, and sees none in the trash', async () => {

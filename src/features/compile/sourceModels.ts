@@ -3,20 +3,22 @@ import {
   compiledManifestIn,
   compiledManifestsIn,
   compiledSourceIn,
+  holdsCompiledCache,
   isInCompiledCache,
   MODEL_SETTINGS_FILE,
 } from '@/model/compiledModel'
 import { projectFiles, untilFilesChange } from '@/project/untilFilesChange'
 import { projectFs } from '@/stores/project'
 import { basename, dirname, type FileSystem, projectPathOf } from '@/vfs/types'
+import { foldersSourcing, modelSourceIn } from './modelSource'
 
 /**
  * The models of a project by the source each is compiled from, wherever a compile put them — a
  * subfolder, an explicit target: every `.compile.json` of the project's files read, those of a
- * compiled cache and of the hidden folders (the trash, the thumbnails) aside. A move rewrites the
- * source a settings file names (`project/storedPaths.ts`), so a source moved is found where it
- * went. Without this module importing the compile's own (`jobs.ts`), which a source's edits do not
- * need.
+ * compiled cache and of the hidden folders (the trash, the thumbnails) aside; and, without
+ * settings, the folders near a source that `modelSourceIn` gives it. A move rewrites the source a
+ * settings file names (`project/storedPaths.ts`), so a source moved is found where it went.
+ * Without this module importing the compile's own (`jobs.ts`), which a source's edits do not need.
  */
 
 /** A model folder's settings file, as the walk reads it: not in a compiled cache, nor a dot. */
@@ -69,12 +71,29 @@ const settingsOf = untilFilesChange(
   },
 )
 
-/** The model folders compiled from `source`. */
+/**
+ * The model folders compiled from `source`, as Recompile reads a folder's source (`modelSourceIn`):
+ * those whose settings name it, and, holding a cache, one its rules give it without settings — the
+ * folder it lies in (the template's Hero), the one of its name beside it, the one a compile of it
+ * writes.
+ */
 async function foldersCompiledFrom(source: string): Promise<string[]> {
   const wanted = projectPathOf(source)
-  return [...(await settingsOf(projectFs()))]
-    .filter(([, named]) => named === wanted)
+  if (!wanted) return []
+  const fs = projectFs()
+  const named = [...(await settingsOf(fs))]
+    .filter(([, recorded]) => recorded === wanted)
     .map(([folder]) => folder)
+  const unnamed = await Promise.all(
+    foldersSourcing(wanted).map(async folder => {
+      // Hidden as the settings are (`isModelSettings`): the trash's models load in no scene.
+      if (named.includes(folder) || isPrivatePath(folder)) return []
+      // No cache, no model: `modelSourceIn`, whose last rule reads every project path, is not asked.
+      if (!(await holdsCompiledCache(fs, folder))) return []
+      return (await modelSourceIn(fs, folder)) === wanted ? [folder] : []
+    }),
+  )
+  return [...named, ...unnamed.flat()]
 }
 
 /**

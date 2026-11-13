@@ -6,7 +6,13 @@ import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { z } from 'zod'
 import { keptOriginalIn, modelFolderOfManifest } from '@/model/compiledModel'
-import { editSource, inSourceTurn, restoreOriginal, rewriteSource } from './sourceFile'
+import {
+  editSource,
+  inModelSourceTurn,
+  inSourceTurn,
+  restoreOriginal,
+  rewriteSource,
+} from './sourceFile'
 
 const MODEL = 'Models/Crate/native/full/manifest.json'
 const SOURCE = 'Models/Crate.glb'
@@ -90,6 +96,16 @@ describe("a model's source, written by an edit", () => {
       'Models/Crate/.compile.json',
       new TextEncoder().encode(JSON.stringify({ source: SOURCE, options: {} })),
     )
+  })
+
+  // The template's Hero: its folder holds its source and its cache, and no settings.
+  it('finds the source a model folder holds without settings, as Recompile does', async () => {
+    await fs.write('Models/Hero/Hero.glb', glbFile())
+    await fs.write('Models/Hero/native/full/manifest.json', '{}')
+
+    const source = await inModelSourceTurn('Models/Hero/native/full/manifest.json', async at => at)
+
+    expect(source).toBe('Models/Hero/Hero.glb')
   })
 
   it('reaches the file, its buffer untouched, and recompiles the model', async () => {
