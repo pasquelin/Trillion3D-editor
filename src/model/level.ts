@@ -916,11 +916,14 @@ export type PlayCamera = z.infer<typeof PlayCamera>
 export const CHASE_DEFAULTS: PlayCamera = { distance: 4, height: 1.7 }
 
 /** The picture's own look: world members and effect passes the engine settings by field miss. */
+/** The display curve a post pass draws through: none, or the engine's filmic one. */
+export const ToneMapping = z.enum(['none', 'filmic'])
+
 export const PostSettings = z.object({
   /** `world.exposure`: a fixed multiplier of the light, or `auto` (the engine's default). */
   exposure: z.union([z.number().positive(), z.literal('auto')]).optional(),
   /** `world.toneMapping`: the display curve; its method is `colorGrading`'s `tonemappingMethod`. */
-  toneMapping: z.enum(['none', 'filmic']).optional(),
+  toneMapping: ToneMapping.optional(),
   /** `world.vignette`: 0 none, 0.4 the engine's default. */
   vignette: z.number().min(0).optional(),
   /** `world.sharpness`, 0 to 10. */
