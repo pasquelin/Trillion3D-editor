@@ -251,7 +251,7 @@
         "vehicle": "I veicoli guidati",
         "destructible": "Gli oggetti che si rompono in pezzi"
       },
-      "shapeHint": "The volume that collides: “Automatic” derives it from the shape, otherwise a simple shape, cheaper to compute. A “Compound” shape is made of parts an agent gives it.",
+      "shapeHint": "Il volume che entra in collisione: «Automatico» lo ricava dalla forma, altrimenti una forma semplice, più rapida da calcolare. Una forma «Composta» è fatta di parti che le assegna un agente.",
       "halfExtentsHint": "Mezze dimensioni della scatola di collisione in metri, da ciascun lato del suo centro, prima della scala",
       "radiusHint": "Raggio del volume di collisione, in metri, prima della scala",
       "halfHeightHint": "Metà dell’altezza della parte dritta del volume, in metri, prima della scala"

@@ -1,28 +1,6 @@
 {
- "pending": {
-  "all": [
-   "details.collision.shapeHint"
-  ]
- },
- "stale": {
-  "details.collision.shapeHint": {
-   "12324d": {
-    "de": "Das Volumen, das kollidiert: „Automatisch“ leitet es aus der Form ab, sonst eine einfache Form, günstiger zu berechnen",
-    "es": "El volumen que colisiona: «Automática» lo deduce de la forma; si no, una forma simple, más rápida de calcular",
-    "hi": "टकराने वाला वॉल्यूम: “स्वचालित” इसे आकृति से निकालता है, वरना एक सरल आकृति, जिसकी गणना सस्ती है",
-    "id": "Volume yang bertabrakan: “Otomatis” menurunkannya dari bentuk, selain itu bentuk sederhana, lebih murah dihitung",
-    "it": "Il volume che entra in collisione: «Automatico» lo ricava dalla forma, altrimenti una forma semplice, più rapida da calcolare",
-    "ja": "衝突するボリューム。「自動」は形状から導き、それ以外は計算の軽い単純な形状を使います。",
-    "ko": "충돌하는 볼륨: “자동”은 도형에서 이끌어 내고, 그 밖에는 계산이 더 빠른 단순한 형태입니다",
-    "pt": "O volume que colide: “Automática” o deduz da forma; caso contrário, uma forma simples, mais rápida de calcular",
-    "ru": "Объём, который участвует в столкновениях: «Автоматически» выводит его из формы, иначе — простая форма, которую дешевле рассчитать",
-    "tr": "Çarpışan hacim: “Otomatik” onu şekilden türetir; aksi hâlde hesaplaması daha ucuz basit bir şekil",
-    "vi": "Khối va chạm: “Tự động” suy ra nó từ hình dạng, nếu không thì là một hình đơn giản, tính toán rẻ hơn",
-    "zh": "参与碰撞的体积：“自动”根据形状推导，否则使用计算更快的简单形状",
-    "ar": "الحجم الذي يتصادم: «تلقائي» يستنتجه من الشكل، وإلا فشكل بسيط، أسرع حسابًا"
-   }
-  }
- },
+ "pending": {},
+ "stale": {},
  "sources": {
   "actions": {
    "level": {
