@@ -3,6 +3,7 @@ import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { TextField } from '@/components/TextField'
+import { rowState } from '@/components/fieldDisabled'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { HINT_LEFT } from '@/helpers/tooltip'
@@ -132,12 +133,12 @@ function LayerInfoFields({
   // `terrainOps.ts`, `softnessOf`: read by Erosion alone, under its switch, over painted ground.
   const followed = useSculptSettings(state => state.erosionUseLayerHardness)
   const hardnessWaits = !terrain.groundWeights
-    ? 'world.needGroundPaint'
+    ? t('world.needGroundPaint')
     : followed
-      ? null
-      : 'world.needErosionHardness'
+      ? undefined
+      : t('world.needErosionHardness')
   // Read by the physics once the layer names a physical material.
-  const physicalWaits = held.physicalMaterial ? null : 'world.needPhysicalMaterial'
+  const physicalWaits = held.physicalMaterial ? undefined : t('world.needPhysicalMaterial')
   const set = (patch: Record<string, unknown>) =>
     act('terrain.setLayerInfo', { id: terrain.id, channel, ...patch })
   return (
@@ -152,8 +153,7 @@ function LayerInfoFields({
       />
       <SliderField
         label={t('world.layerHardness')}
-        hint={HINT_LEFT(t(hardnessWaits ?? 'world.layerHardnessHint'))}
-        disabled={hardnessWaits !== null}
+        {...rowState(t('world.layerHardnessHint'), hardnessWaits)}
         value={held.hardness}
         min={0}
         max={1}
@@ -190,8 +190,7 @@ function LayerInfoFields({
         <SliderField
           key={field}
           label={t(labelKey)}
-          hint={HINT_LEFT(t(physicalWaits ?? hintKey))}
-          disabled={physicalWaits !== null}
+          {...rowState(t(hintKey), physicalWaits)}
           value={held[field]}
           min={0}
           max={max}
