@@ -51,8 +51,6 @@ type Spawned = {
   remove: () => void
   /** How many sequences, standing or being made, may bind it: none goes while one does. */
   holders: number
-  /** Built from a template the sequence no longer carries: taken away once no sequence binds it. */
-  stale: boolean
 }
 
 /** What a compiled sequence was made from: any change of it makes it again. */
@@ -110,6 +108,8 @@ export function createSequencePreview(viewport: Viewport) {
   let refreshing = false
   /** The spawnables standing in the view, each with the template it was built from. */
   const spawned = new Map<string, Spawned>()
+  /** Built from a template the sequence no longer carries: taken away once no sequence binds it. */
+  const stale = (one: Spawned) => spawned.get(one.actor.id) !== one
   const boundIn = (level: Level, spawns: readonly Actor[]) => (actorId: string) => {
     const actor = actorsById(level).get(actorId) ?? spawns.find(one => one.id === actorId)
     const object = actor ? viewport.objectOf(actor.id) : null
@@ -146,17 +146,11 @@ export function createSequencePreview(viewport: Viewport) {
     for (const [id, one] of spawned)
       if (!spawns.includes(one.actor)) {
         spawned.delete(id)
-        one.stale = true
         if (one.holders === 0) one.remove()
       }
     for (const actor of spawns)
       if (!spawned.has(actor.id))
-        spawned.set(actor.id, {
-          actor,
-          remove: viewport.spawnPreview(actor),
-          holders: 0,
-          stale: false,
-        })
+        spawned.set(actor.id, { actor, remove: viewport.spawnPreview(actor), holders: 0 })
   }
 
   /** A sequence, or a build, lets go of the spawnables it may bind: a stale one none binds goes. */
@@ -164,7 +158,7 @@ export function createSequencePreview(viewport: Viewport) {
     // Emptied: a second call lets go of nothing.
     for (const one of held.splice(0)) {
       one.holders -= 1
-      if (one.stale && one.holders === 0) one.remove()
+      if (one.holders === 0 && stale(one)) one.remove()
     }
   }
 
