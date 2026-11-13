@@ -252,6 +252,9 @@ export function revertLevelDocument(key: string): void {
 export function moveLevelDocument(key: string, path: string): void {
   const piece = pieceOf(key)
   const next = piece ? pieceKey(piece, path) : key
+  const seen = seenOpenings.get(key)
+  seenOpenings.delete(key)
+  if (seen !== undefined) seenOpenings.set(next, seen)
   const state = get()
   if (state.document === key) return set({ document: next, path })
   const waiting = state.parked[key]
@@ -305,6 +308,7 @@ function markLevelDocumentSaved(key: string, level: Level, mark: Command<Level> 
 
 /** Closes document `key`; the scene goes back to being edited when the one closed was. */
 export function closeLevelDocument(key: string): void {
+  seenOpenings.delete(key)
   const state = get()
   const { [key]: _closed, ...parked } = state.parked
   if (state.document !== key) return set({ parked })
@@ -601,7 +605,8 @@ export function revertLevel(): void {
  * the person looks anew, whatever view draws it.
  */
 const seenOpenings = new Map<string, number>()
-useLevelStore.subscribe(({ document, opening }) => {
+useLevelStore.subscribe(({ document, opening }, before) => {
+  if (document === before.document && opening === before.opening) return
   const seen = seenOpenings.get(document)
   if (seen === opening) return
   seenOpenings.set(document, opening)

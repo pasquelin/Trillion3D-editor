@@ -191,9 +191,10 @@ async function settle(
   if (!def) return { ok: false, error: `No action named ${name}. Call editor.listActions.` }
   const unavailable = def.unavailable?.()
   if (unavailable) return { ok: false, error: unavailable }
-  // The rest of a drag a ⌘Z took back: its edits not run at all, they land nowhere
-  // (`cancelHeldGesture`); a read, a save answer as ever.
-  if (def.risk === 'edit' && isCancelled(gesture)) return { ok: true, data: { done: true } }
+  // The rest of a drag a ⌘Z took back: what it writes not run at all, it lands nowhere
+  // (`cancelHeldGesture`) — no file written for a level step that would be refused; a read
+  // answers as ever.
+  if (def.risk !== 'read' && isCancelled(gesture)) return { ok: true, data: { done: true } }
   const parsed = def.input.safeParse(input ?? {})
   if (!parsed.success) return { ok: false, error: z.prettifyError(parsed.error) }
   const asked: RunningAction = {
