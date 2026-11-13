@@ -25,7 +25,8 @@ declare module '@game' {
     readonly tags: readonly string[]
     /** This script's props: its defaults, overridden by the values set in the Details panel. */
     readonly props: Record<string, PropValue>
-    /** False once destroyed: it still reads where it fell, and nothing written to it lands. */
+    /** False once destroyed: it still reads where it fell (its `material` and `ragdoll` null), and
+     *  nothing written to it lands. */
     readonly alive: boolean
     getPosition(): Vec3
     setPosition(x: number, y: number, z: number): void

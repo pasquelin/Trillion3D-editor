@@ -124,13 +124,18 @@ export function createSequencePreview(viewport: Viewport) {
     return animated === made.sources.length
   }
 
-  /** The view holds the spawnables `spawns` says, each built again when its template changed. */
+  /**
+   * The view holds the spawnables `spawns` says, each built again when its template changed. One
+   * taken away goes whole, its node destroyed: the sequence holding it gives it back first, which it
+   * could not do on a node gone.
+   */
   const respawn = (spawns: readonly Actor[]) => {
-    for (const [id, built] of spawned)
-      if (!spawns.includes(built.actor)) {
-        built.remove()
-        spawned.delete(id)
-      }
+    const stale = [...spawned].filter(([, built]) => !spawns.includes(built.actor))
+    if (stale.length) letGo()
+    for (const [id, built] of stale) {
+      built.remove()
+      spawned.delete(id)
+    }
     for (const actor of spawns)
       if (!spawned.has(actor.id))
         spawned.set(actor.id, { actor, remove: viewport.spawnPreview(actor) })

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Viewport } from '@/engine/viewport'
-import { emptyLevel } from '@/model/factory'
+import { createActor, emptyLevel } from '@/model/factory'
+import type { Actor } from '@/model/level'
 import { emptySequence } from '@/model/sequence'
 import { composeSequence } from '@/runtime/sequenceCompose'
 import { createSequenceVoices } from '@/runtime/sequenceVoice'
@@ -164,5 +165,62 @@ describe('a sequence previewed in the viewport', () => {
 
     // The engine's sequence writes nothing when it is made: only a seek does.
     expect(sequence.seek).toHaveBeenCalledWith(0)
+  })
+
+  // A spawnable built again was destroyed while the sequence that held it still stood: letting
+  // that sequence go gave back what it found to a node that was gone, and the preview failed.
+  it('lets its sequence go before a spawnable that sequence holds is taken away', async () => {
+    const order: string[] = []
+    let made = 0
+    const sequenceOf = () => {
+      const name = `sequence ${++made}`
+      return {
+        playing: false,
+        time: 0,
+        play: vi.fn(),
+        pause: vi.fn(),
+        seek: vi.fn(),
+        dispose: () => void order.push(`${name} let go`),
+        onFinished: () => () => undefined,
+      }
+    }
+    const viewport = {
+      engine: {
+        camera: { perspective: () => ({}) },
+        animation: { sequence: async () => sequenceOf() },
+      },
+      world: {
+        scene: {},
+        camera: {},
+        beforeFrame: () => () => undefined,
+        invalidate: vi.fn(),
+        ...still,
+      },
+      objectOf: () => null,
+      spawnPreview: (actor: Actor) => () => void order.push(`${actor.name} taken away`),
+      markers: () => [],
+      setGameView: vi.fn(),
+    }
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as Viewport)
+    const composed = composeSequence(emptySequence('custom', 'level'), () => null)
+    const frame = (spawn: Actor) => ({
+      composed: { ...composed, spawns: [spawn] },
+      time: 0,
+      level: emptyLevel('Test'),
+      lockCuts: false,
+      playing: false,
+      fromEngine: false,
+      onFailed: vi.fn(),
+      onHead: vi.fn(),
+      onEnd: vi.fn(),
+    })
+    const ghost = createActor('mesh', { name: 'Ghost' })
+    preview.show(frame(ghost))
+    await new Promise<void>(done => setTimeout(done, 50))
+
+    preview.show(frame({ ...ghost, visible: false }))
+    await new Promise<void>(done => setTimeout(done, 50))
+    expect(order).toEqual(['sequence 1 let go', 'Ghost taken away'])
   })
 })

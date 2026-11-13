@@ -22,7 +22,23 @@ export type ActorCore = {
   readonly object: Object3D
   /** Its own position when the game began: an oscillator swings around it. */
   readonly start: Vec3
+  /** False once destroyed (`fall`). */
   alive: boolean
+  /** What its handles answer once it is destroyed, read as it fell (`fall`). */
+  fallen?: Fallen
+}
+
+/** What `self.anim` reads, without what drives it. */
+type AnimReading = Pick<AnimHandle, 'state' | 'time' | 'playing' | 'clips' | 'speed'>
+
+/** What a destroyed actor's handles still read: where it fell, as it stood then. */
+export type Fallen = {
+  readonly position: Vec3
+  readonly rotation: Vec3
+  readonly scale: Vec3
+  readonly velocity: Vec3
+  readonly visible: boolean
+  readonly anim: AnimReading
 }
 
 /** What a handle needs from the game around it. */
@@ -95,12 +111,101 @@ export const componentsOf = (
 
 const isPlayer = (other: ActorHandle | PlayerHandle): other is PlayerHandle => 'respawn' in other
 
+/** Where `object` stands in the world, its parents' last moves read. */
+function worldPositionOf(
+  object: Object3D,
+  into?: Parameters<Object3D['getWorldPosition']>[0],
+): Vec3 {
+  object.updateWorldMatrix(true, false)
+  const p = object.getWorldPosition(into)
+  return [p.x, p.y, p.z]
+}
+
+const anglesOf = (object: Object3D): Vec3 => [
+  object.rotation.x / DEG,
+  object.rotation.y / DEG,
+  object.rotation.z / DEG,
+]
+
+const scaleOf = (object: Object3D): Vec3 => [object.scale.x, object.scale.y, object.scale.z]
+
+const velocityOf = (object: Object3D): Vec3 => {
+  const v = bodyOf(object)?.velocity
+  return v ? [v.x, v.y, v.z] : [0, 0, 0]
+}
+
+/** Metres from `here` to another actor, or to the player when none or the player is named. */
+function distanceFrom(
+  here: Vec3,
+  other: ActorHandle | PlayerHandle | undefined,
+  world: ActorWorld,
+) {
+  if (!other || isPlayer(other)) return world.playerDistance(here)
+  const [x, y, z] = other.getPosition()
+  return Math.hypot(here[0] - x, here[1] - y, here[2] - z)
+}
+
+const IDLE: AnimReading = { state: '', time: 0, playing: false, clips: [], speed: 1 }
+
 /**
- * A script's handle over `core`. Once the actor is destroyed its reads still answer where it fell,
- * and its writes reach nothing: its node and its material are the run's to let go — a spawn's own
- * material is freed once its frame is drawn.
+ * The actor is destroyed: what its handles answer from now on is read at once, while its node
+ * stands — its node may go right after.
+ */
+export function fall(core: ActorCore, world: Pick<ActorWorld, 'animation'>): void {
+  if (!core.alive) return
+  const { object } = core
+  const anim = world.animation(core.id)
+  core.fallen = {
+    position: worldPositionOf(object),
+    rotation: anglesOf(object),
+    scale: scaleOf(object),
+    velocity: velocityOf(object),
+    visible: object.visible,
+    anim: anim
+      ? {
+          state: anim.state,
+          time: anim.time,
+          playing: anim.playing,
+          clips: [...anim.clips],
+          speed: anim.speed,
+        }
+      : IDLE,
+  }
+  core.alive = false
+}
+
+/** The members a handle answers as its actor stands or fell; the others never change. */
+type Changing = Omit<ActorHandle, 'id' | 'name' | 'tags' | 'props' | 'object' | 'hasTag'>
+
+/**
+ * A script's handle over `core`. Every member passes one check: once the actor is destroyed none
+ * reaches its node, its body, its clips or the pawn's intents — its reads answer what `fall` read,
+ * and nothing written lands. A script's own fields on the handle stay its own.
  */
 export function createActorHandle(
+  core: ActorCore,
+  world: ActorWorld,
+  props: Record<string, PropValue>,
+): ActorHandle {
+  const standing = standingHandle(core, world, props)
+  let gone: Changing | null = null
+  const reached = (key: string | symbol): object => {
+    const last = core.fallen
+    if (!last) return standing
+    gone ??= fallenHandle(last, world)
+    return key in gone ? gone : standing
+  }
+  return new Proxy(standing, {
+    get: (_, key) => Reflect.get(reached(key), key),
+    set(_, key, value) {
+      const face = reached(key)
+      return face === gone || Reflect.set(face, key, value)
+    },
+  })
+}
+
+/** A standing actor's handle, over its node. */
+function standingHandle(
   core: ActorCore,
   world: ActorWorld,
   props: Record<string, PropValue>,
@@ -109,13 +214,8 @@ export function createActorHandle(
   const scratch = world.engine.math.vector3()
   const warned = new Set<string>()
 
-  const position = (): Vec3 => {
-    object.updateWorldMatrix(true, false)
-    const p = object.getWorldPosition(scratch)
-    return [p.x, p.y, p.z]
-  }
+  const position = (): Vec3 => worldPositionOf(object, scratch)
   const place = (x: number, y: number, z: number) => {
-    if (!core.alive) return
     scratch.set(x, y, z)
     const parent = object.parent
     if (parent) {
@@ -129,10 +229,8 @@ export function createActorHandle(
     warned.add(call)
     world.warn(`${core.name}.${call}: ${why}`)
   }
-  /** The body a physics call needs, or a warning (once) that the actor has none; none once it is
-   *  destroyed. */
+  /** The body a physics call needs, or a warning (once) that the actor has none. */
   const body = (call: string) => {
-    if (!core.alive) return null
     const found = bodyOf(object)
     if (!found && !warned.has(call)) {
       warned.add(call)
@@ -154,7 +252,7 @@ export function createActorHandle(
       return object.visible
     },
     set visible(value: boolean) {
-      if (core.alive) object.visible = Boolean(value)
+      object.visible = Boolean(value)
     },
     getPosition: position,
     setPosition: place,
@@ -162,47 +260,32 @@ export function createActorHandle(
       const [px, py, pz] = position()
       place(px + x, py + y, pz + z)
     },
-    getRotation: () => [object.rotation.x / DEG, object.rotation.y / DEG, object.rotation.z / DEG],
-    setRotation(x, y, z) {
-      if (core.alive) object.rotation.set(x * DEG, y * DEG, z * DEG)
-    },
+    getRotation: () => anglesOf(object),
+    setRotation: (x, y, z) => void object.rotation.set(x * DEG, y * DEG, z * DEG),
     rotate(x, y, z) {
-      if (!core.alive) return
       const r = object.rotation
       r.set(r.x + x * DEG, r.y + y * DEG, r.z + z * DEG)
     },
-    getScale: () => [object.scale.x, object.scale.y, object.scale.z],
-    setScale(x, y, z) {
-      if (core.alive) object.scale.set(x, y, z)
-    },
+    getScale: () => scaleOf(object),
+    setScale: (x, y, z) => void object.scale.set(x, y, z),
     lookAt(x, y, z) {
-      if (!core.alive) return
       // The engine turns a plain node's +Z toward the point; the API promises -Z, as a viewer looks.
       const [px, py, pz] = position()
       object.lookAt(2 * px - x, 2 * py - y, 2 * pz - z)
     },
     setColor(hex) {
-      if (!core.alive) return
       for (const material of materialsOf(object)) material.color.set(hex)
     },
     get material() {
       const worn = wornMaterial(object)
       return worn ? materialHandle(worn, text => world.warn(`${core.name}.${text}`)) : null
     },
-    distanceTo(other) {
-      const here = position()
-      if (!other || isPlayer(other)) return world.playerDistance(here)
-      const [x, y, z] = other.getPosition()
-      return Math.hypot(here[0] - x, here[1] - y, here[2] - z)
-    },
+    distanceTo: other => distanceFrom(position(), other, world),
     impulse(x, y, z) {
       // Given before the body is simulated, the engine applies it as the body is made.
       body('impulse')?.applyImpulse(x, y, z)
     },
-    getVelocity() {
-      const v = bodyOf(object)?.velocity
-      return v ? [v.x, v.y, v.z] : [0, 0, 0]
-    },
+    getVelocity: () => velocityOf(object),
     setVelocity(x, y, z) {
       // Written before the body is simulated, the engine launches it with it.
       body('setVelocity')?.velocity.set(x, y, z)
@@ -215,7 +298,9 @@ export function createActorHandle(
       world.intents.drive(core.id, throttle, steer, Boolean(handBrake)),
     fly: (pitch, roll, yaw, throttle) => world.intents.fly(core.id, pitch, roll, yaw, throttle),
     get anim() {
-      return world.animation(core.id) ?? stillAnim(() => once('anim', 'the actor is not a model'))
+      return (
+        world.animation(core.id) ?? stillAnim(IDLE, () => once('anim', 'the actor is not a model'))
+      )
     },
     get ragdoll() {
       return world.ragdoll(core.id)
@@ -223,20 +308,52 @@ export function createActorHandle(
   }
 }
 
-/** `self.anim` on an actor that plays no clip: it reads as idle and says so once when driven. */
-function stillAnim(warn: () => void): AnimHandle {
+const nothing = () => {}
+
+/** A destroyed actor's handle: its reads answer `last`, what it is told does nothing. */
+function fallenHandle(last: Fallen, world: ActorWorld): Changing {
+  const copy = ([x, y, z]: Vec3): Vec3 => [x, y, z]
   return {
-    state: '',
-    time: 0,
-    playing: false,
-    clips: [],
-    speed: 1,
-    play: warn,
-    crossfade: warn,
-    stop: warn,
-    pause: warn,
-    resume: warn,
-    seek: warn,
-    set: warn,
+    alive: false,
+    visible: last.visible,
+    getPosition: () => copy(last.position),
+    setPosition: nothing,
+    move: nothing,
+    getRotation: () => copy(last.rotation),
+    setRotation: nothing,
+    rotate: nothing,
+    getScale: () => copy(last.scale),
+    setScale: nothing,
+    lookAt: nothing,
+    setColor: nothing,
+    material: null,
+    distanceTo: other => distanceFrom(last.position, other, world),
+    impulse: nothing,
+    getVelocity: () => copy(last.velocity),
+    setVelocity: nothing,
+    destroy: nothing,
+    walk: nothing,
+    jump: nothing,
+    drive: nothing,
+    fly: nothing,
+    get anim() {
+      return stillAnim(last.anim, nothing)
+    },
+    ragdoll: null,
+  }
+}
+
+/** `self.anim` on an actor that plays no clip, reading `reading`: driving it does `act`. */
+function stillAnim(reading: AnimReading, act: () => void): AnimHandle {
+  return {
+    ...reading,
+    clips: [...reading.clips],
+    play: act,
+    crossfade: act,
+    stop: act,
+    pause: act,
+    resume: act,
+    seek: act,
+    set: act,
   }
 }

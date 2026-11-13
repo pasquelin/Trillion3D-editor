@@ -1,0 +1,92 @@
+import type { LoadedModel, Material, Object3D } from 'trillion3d'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { patchedActor } from '@/model/edits'
+import { createActor } from '@/model/factory'
+import { newMaterial } from '@/model/materialAsset'
+import { compiledModel, testEngine as engine } from '@/testing/engine-fixtures'
+import { NO_WORLD } from '@/testing/world-fixtures'
+import { isMesh } from './actors'
+import { createStandIns } from './standIns'
+
+const settle = () => new Promise(resolve => setTimeout(resolve, 0))
+
+/** Every material file reads as a plain white one. */
+const FILES = {
+  url: async (path: string) => path,
+  read: async () => newMaterial({ color: '#ffffff', roughness: 0.5, metalness: 0 }),
+}
+
+/** A view's stand-ins, whose models land when the test says, each hung at the scene's root first,
+ *  as `scene.load` hangs it. */
+function previewed() {
+  const scene = new engine.Scene()
+  const root = engine.object.group()
+  scene.add(root)
+  const asked: ((model: LoadedModel) => void)[] = []
+  const models = { load: () => new Promise<LoadedModel>(resolve => asked.push(resolve)) }
+  const standIns = createStandIns({
+    engine,
+    scene: models,
+    parent: root,
+    assets: FILES,
+    options: { editor: true, world: NO_WORLD },
+  })
+  const land = async () => {
+    await settle()
+    const one = compiledModel()
+    scene.add(one.model)
+    asked.shift()?.(one.model)
+    await settle()
+    return one
+  }
+  return { scene, standIns, land }
+}
+
+function wornBy(object: Object3D | null): Material {
+  const material = object && isMesh(object) ? object.material : null
+  if (!material || Array.isArray(material)) throw new Error('not a mesh wearing one material')
+  return material
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe("a sequence's spawnable a view previews", () => {
+  // Its node was never destroyed, and the material file it wore stayed worn: built again on every
+  // later edit of the file, for a mesh no one would see again.
+  it('goes whole once taken away: its node, and the material file it wears', async () => {
+    const { standIns } = previewed()
+    const crate = patchedActor(createActor('mesh', { shape: 'box' }), {
+      materialFile: 'Materials/White.mtlx',
+    })
+    const remove = standIns.add(crate)
+    const object = standIns.objectOf(crate.id)
+    await settle()
+    await settle()
+    const freed = vi.spyOn(wornBy(object), 'dispose')
+
+    remove()
+    expect(object?._alive).toBe(false)
+    expect(freed).toHaveBeenCalledOnce()
+    expect(standIns.objectOf(crate.id)).toBeNull()
+  })
+
+  // Left standing as its view closed, it stayed in a world that was gone, and a model landing
+  // later was hung on it.
+  it('standing as its view closes, goes, a model landing after destroyed', async () => {
+    const { scene, standIns, land } = previewed()
+    const made = createActor('model', {})
+    if (made.kind !== 'model') throw new Error('a model actor')
+    const statue = { ...made, source: 'Models/Statue/manifest.json' }
+    standIns.add(statue)
+    const object = standIns.objectOf(statue.id)
+    await settle()
+
+    standIns.clear()
+    expect(object?._alive).toBe(false)
+    const late = await land()
+    expect(late.destroyed).toHaveBeenCalledOnce()
+    expect(scene.children).not.toContain(late.model)
+  })
+})

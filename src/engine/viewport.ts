@@ -16,10 +16,9 @@ import { boneLinksOf } from '@/model/hierarchy'
 import type { GameMode } from '@/model/gameMode'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
 import { hungTransform } from '@/model/pawnParts'
-import { actorIdOf, applyTransform, buildActor, loadModel, type AssetSource } from '@/runtime/build'
-import { ownOf } from '@/runtime/actors'
-import { createLevelSync, leaveForGood } from '@/runtime/levelSync'
-import { disposeWorld } from '@/runtime/worldGone'
+import { actorIdOf, applyTransform, type AssetSource } from '@/runtime/build'
+import { createLevelSync } from '@/runtime/levelSync'
+import { createStandIns } from '@/runtime/standIns'
 import { createPost } from '@/runtime/post'
 import type { PaintedSkies } from '@/runtime/sky/hungPanorama'
 import { createLevelSky } from '@/runtime/sky/levelSky'
@@ -31,6 +30,7 @@ import { changedMembers } from '@shared/collections'
 import { DEFAULT_SETTINGS } from '@shared/domain/settings'
 import { messageOf } from '@shared/guards'
 import { showEngineStats, watchFrames } from './frameReadout'
+import { closeViewport } from './viewportClose'
 import type { Engine } from './loadEngine'
 import { MODEL_LIGHT, studioLights } from './previewStage'
 import { createDisplay } from './displayMode'
@@ -192,8 +192,14 @@ export function createViewport(
     ids => levelSync.rebuildActors(ids),
     ids => levelSync.coverActors(ids),
   )
-  /** Actors in no scene file, built for a sequence's preview (its spawnables), by id. */
-  const spawned = new Map<string, Object3D>()
+  /** Actors in no scene file, built for a sequence's preview (its spawnables). */
+  const standIns = createStandIns({
+    engine,
+    scene,
+    parent: root,
+    assets,
+    options: { editor: true, world },
+  })
   /**
    * The terrain's and the foliage's views, with their brushes: fetched with the first viewport,
    * not with the editor's start, their runners weighing about 130 KB of source. They draw the
@@ -1270,7 +1276,7 @@ export function createViewport(
       world.invalidate()
       return moves
     },
-    objectOf: (id: string): Object3D | null => levelSync.objectOf(id) ?? spawned.get(id) ?? null,
+    objectOf: (id: string): Object3D | null => levelSync.objectOf(id) ?? standIns.objectOf(id),
     drawnInView,
     /** The group the document's actors hang under: a model's tree, which its motions play on. */
     root,
@@ -1281,18 +1287,10 @@ export function createViewport(
      * previewed: a spawnable stands in the editor's world only then.
      */
     spawnPreview(actor: Actor): () => void {
-      const object = buildActor(engine, actor, assets, { editor: true, world })
-      // Read before a material file it wears is put on in its place.
-      const own = ownOf(object)
-      root.add(object)
-      spawned.set(actor.id, object)
-      let shown = true
-      void loadModel(scene, object, assets, () => shown)
+      const remove = standIns.add(actor)
       world.invalidate()
       return () => {
-        shown = false
-        leaveForGood(object, world, [own])
-        if (spawned.get(actor.id) === object) spawned.delete(actor.id)
+        remove()
         world.invalidate()
       }
     },
@@ -1514,13 +1512,7 @@ export function createViewport(
       for (const one of gizmos()) one.dispose()
       // A look landing later draws nothing more.
       synced = null
-      // Its post-process material files let go: their wearers would outlive the world.
-      post.undo()
-      // Its level's objects let go, each with what it wears and read for itself: `disposeWorld`
-      // destroys no node, so a mesh's material file wearer would outlive the world.
-      levelSync.clear()
-      levelSky.dispose()
-      disposeWorld(world)
+      closeViewport({ post, standIns, levelSync, levelSky }, world)
     },
   }
 }

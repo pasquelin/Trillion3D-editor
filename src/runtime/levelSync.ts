@@ -27,7 +27,7 @@ import {
 } from './lightFiles'
 import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
-import { releaseDetachedMaterials, unwearMaterialFile } from './materialFiles'
+import { unwearMaterialFile } from './materialFiles'
 import { uvPlacement, type UvPlacement } from './uvTiling'
 
 type Entry = {
@@ -150,12 +150,6 @@ export function createLevelSync(
     return tracked
   }
 
-  /** An object left since the material files last let go of what no scene holds. */
-  let left = false
-  const letGo = () => {
-    if (left) releaseDetachedMaterials()
-    left = false
-  }
   /** The sync is over (its view goes): nothing lands any more, what is on its way is dropped. */
   let stopped = false
   /** Objects gone for good: a model landing for one is destroyed (`loadModel`), and an own
@@ -168,10 +162,14 @@ export function createLevelSync(
     leaveForGood(object, undefined, [own])
   }
 
-  /** The entry's object leaves the scene for good, with every own material made for it. */
+  /**
+   * The entry's object leaves the scene for good, with every own material made for it and the
+   * material file it wears — let go here, never by a sweep of every wearer out of a scene, which
+   * would reach another view's object built but not hung yet.
+   */
   const leave = (entry: Entry) => {
-    left = true
     departed.add(entry.object)
+    unwearMaterialFile(entry.object)
     leaveForGood(entry.object, options.world, [entry.own, ...entry.stale])
     entry.stale.clear()
   }
@@ -327,24 +325,15 @@ export function createLevelSync(
     const turn = ++entry.turn
     track(
       load.then(() => {
-        // Overtaken by a newer one — a picture painted twice: it lands in its place, not this one;
-        // never put in the scene, its materials are let go.
-        // Never in the scene: its own files go at once, and nothing global is released for it —
-        // after the view's world is disposed, that would reach another world's materials.
-        if (stopped) return discard(object, own)
-        if (entry.turn !== turn) {
-          left = true
-          return discard(object, own)
-        }
+        // Never in the scene — the view went, a newer one overtook it (a picture painted twice), or
+        // its actor left —: its own files go at once.
+        if (stopped || entry.turn !== turn) return discard(object, own)
         entry.building = false
-        if (entries.get(actor.id) !== entry) {
-          left = true
-          discard(object, own)
-        } else {
+        if (entries.get(actor.id) !== entry) discard(object, own)
+        else {
           replace(entry, object, own, actor)
           if (entry.actor !== actor) redraw(entry, actor, entry.actor)
         }
-        letGo()
         tell()
       }),
     )
@@ -467,8 +456,6 @@ export function createLevelSync(
       // a gizmo step costs the others nothing, and a body a game moved keeps its pattern on it.
       if (entry.onWorld && !entry.building && (born || moved.has(actor.id))) fit(entry, !born)
     }
-    // Once every object is hung: a child of an actor gone is taken out with it.
-    letGo()
     bindSkins()
   }
 
@@ -496,12 +483,9 @@ export function createLevelSync(
       // light whose function fails to build never stops the level.
       await Promise.all([...entries.values()].map(entry => lightPlaced(entry.object)))
     },
-    /** Takes every object away, and lets go of every material file's wearer no scene holds now —
-     *  that of what else left with them (a sequence's spawnable) too, objects of its own or not. */
+    /** Takes every object away, each with what it wears and read for itself. */
     clear() {
       for (const id of [...entries.keys()]) remove(id)
-      left = false
-      releaseDetachedMaterials()
     },
     /**
      * A file changed — written, a picture painted and not saved yet, a model compiled again: a mesh
