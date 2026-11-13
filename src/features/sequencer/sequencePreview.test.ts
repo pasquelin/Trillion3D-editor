@@ -1,17 +1,28 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Object3D, Sequence as EngineSequence } from 'trillion3d'
+import { beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import type { Viewport } from '@/engine/viewport'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor } from '@/model/level'
-import { emptySequence } from '@/model/sequence'
+import { emptyChannels, emptySequence, type SequenceKey } from '@/model/sequence'
+import { leaveForGood } from '@/runtime/levelSync'
 import { composeSequence } from '@/runtime/sequenceCompose'
+import type { ModelSource } from '@/runtime/sequenceSpec'
 import { createSequenceVoices } from '@/runtime/sequenceVoice'
 import { useLogStore } from '@/stores/editor'
+import { compiledModel, testEngine } from '@/testing/engine-fixtures'
+import { secondsToUs } from '@shared/domain/time'
 import { createSequencePreview } from './sequencePreview'
 
 vi.mock('@/runtime/sequenceVoice', async importOriginal => ({
   ...(await importOriginal<typeof import('@/runtime/sequenceVoice')>()),
   createSequenceVoices: vi.fn(() => ({ voice: vi.fn(), keepOnly: vi.fn(), stopAll: vi.fn() })),
+}))
+
+/** What each model of the view plays a Skeletal Animation track on, as its animator lends it. */
+const animated = vi.hoisted(() => new Map<string, ModelSource>())
+vi.mock('@/features/animation/viewportAnimation', () => ({
+  sequenceViewportModel: (_viewport: unknown, actorId: string) => animated.get(actorId) ?? null,
 }))
 
 /** The clock and the ears of a world at rest, which the sounds of a sequence keep the pace of. */
@@ -341,4 +352,142 @@ describe('a sequence previewed in the viewport', () => {
     await make()
     expect(order).toEqual(['sequence 1 let go', 'Ghost 1 taken away'])
   })
+
+  /** A key of a linear curve. */
+  const key = (seconds: number, value: number): SequenceKey => ({
+    time: secondsToUs(seconds),
+    value,
+    interpolation: 'linear',
+    tangentMode: 'auto',
+    arrive: 0,
+    leave: 0,
+  })
+
+  // The level's sync destroys a model leaving for good at once (`leaveForGood`), while the sequence
+  // standing still plays a clip on its mixer and moves its actor: letting that sequence go gives
+  // back what it found to what is gone, and a refusal there would leave it standing, said failed.
+  it.each(['deleted', 'compiled again'])(
+    'lets its sequence go without a failure once a model it animates is %s',
+    async how => {
+      const scene = new testEngine.Scene()
+      const hero = createActor('model', { name: 'Hero' })
+      const nodes = new Map<string, Object3D>()
+      const wave = testEngine.animation.clip('Wave', 4, [
+        testEngine.animation.numberTrack('arm.position.x', [0, 4], [0, 40]),
+      ])
+      const clipNamed = vi.fn(async () => wave)
+      /** The hero's node hung, its model landed in it and animated, as the view builds it. */
+      const land = () => {
+        const node = testEngine.object.group()
+        scene.add(node)
+        const { model } = compiledModel()
+        const arm = testEngine.object.group()
+        arm.name = 'arm'
+        model.add(arm)
+        node.add(model)
+        const mixer = testEngine.animation.createMixer(model)
+        nodes.set(hero.id, node)
+        animated.set(hero.id, {
+          tracks: () => ({ mixer, clip: clipNamed }),
+          onBound: () => () => undefined,
+        })
+        return { node, model }
+      }
+      const disposed: MockInstance<EngineSequence['dispose']>[] = []
+      const viewport = {
+        engine: {
+          camera: testEngine.camera,
+          animation: {
+            sequence: async (...made: Parameters<typeof testEngine.animation.sequence>) => {
+              const sequence = await testEngine.animation.sequence(...made)
+              disposed.push(vi.spyOn(sequence, 'dispose'))
+              return sequence
+            },
+          },
+        },
+        world: {
+          scene,
+          camera: {},
+          beforeFrame: () => () => undefined,
+          invalidate: vi.fn(),
+          ...still,
+        },
+        objectOf: (id: string) => nodes.get(id) ?? null,
+        spawnPreview: () => () => undefined,
+        markers: () => [],
+        setGameView: vi.fn(),
+      }
+      // `as`: the members of a viewport a preview uses.
+      const preview = createSequencePreview(viewport as unknown as Viewport)
+      const channels = emptyChannels('transform')
+      channels[0] = { keys: [key(0, 0), key(4, 2)] }
+      const sequence = {
+        ...emptySequence('custom', 'level'),
+        bindings: [
+          {
+            id: 'hero',
+            actorId: hero.id,
+            name: hero.name,
+            tracks: [{ id: 'move', property: 'transform' as const, channels }],
+            animation: {
+              id: 'clips',
+              lanes: [
+                {
+                  id: 'lane',
+                  sections: [
+                    {
+                      id: 'wave',
+                      clip: 'Wave',
+                      start: 0,
+                      duration: secondsToUs(4),
+                      offset: 0,
+                      playRate: 1,
+                      loop: false,
+                      fadeIn: 0,
+                      fadeOut: 0,
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        ],
+      }
+      const onFailed = vi.fn()
+      const frame = {
+        composed: composeSequence(sequence, () => null),
+        time: secondsToUs(1),
+        level: { ...emptyLevel('Test'), actors: [hero] },
+        lockCuts: false,
+        playing: true,
+        fromEngine: false,
+        onFailed,
+        onHead: vi.fn(),
+        onEnd: vi.fn(),
+      }
+      const first = land()
+      preview.show(frame)
+      await new Promise<void>(done => setTimeout(done, 50))
+      expect(disposed).toHaveLength(1)
+      expect(clipNamed).toHaveBeenCalledWith('Wave')
+
+      leaveForGood(first.node, undefined, [])
+      expect(first.model._alive).toBe(false)
+      if (how === 'deleted') {
+        nodes.delete(hero.id)
+        animated.delete(hero.id)
+      } else land()
+      preview.show(frame)
+      await new Promise<void>(done => setTimeout(done, 50))
+
+      expect(useLogStore.getState().entries).toEqual([])
+      expect(onFailed).not.toHaveBeenCalled()
+      expect(disposed).toHaveLength(2)
+      expect(disposed[0]).toHaveBeenCalledOnce()
+      expect(disposed[1]).not.toHaveBeenCalled()
+      preview.end()
+      expect(disposed[1]).toHaveBeenCalledOnce()
+      animated.clear()
+    },
+  )
 })

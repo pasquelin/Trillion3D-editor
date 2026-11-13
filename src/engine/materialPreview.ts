@@ -2,7 +2,7 @@ import type { Light, Mesh, Object3D } from 'trillion3d'
 import type { MaterialDesc, Shape } from '@/model/level'
 import type { MaterialDomain, PreviewShape } from '@/model/materialAsset'
 import {
-  releaseDetachedMaterials,
+  unwearMaterialFile,
   wearBlendable,
   wearLightFunction,
   wearMaterialFile,
@@ -103,6 +103,8 @@ export function createMaterialPreview(
   const { world, lights: studio } = stage
   const { scene } = world
   let subject: Object3D | null = null
+  /** What wears the file in the subject: the shape, or the stage's spot. */
+  let wearer: Object3D | null = null
   /** What the subject was made of, given back when it is built again: its geometries, its mattes. */
   let parts: { dispose(): void }[] = []
   let shape: PreviewShape = 'sphere'
@@ -144,10 +146,16 @@ export function createMaterialPreview(
     )
   }
 
+  /** The subject taken out, what wears the file letting go of it, and its parts given back. */
+  const takeOut = () => {
+    subject?.removeFromParent()
+    if (wearer) unwearMaterialFile(wearer)
+    for (const part of parts) part.dispose()
+  }
+
   /** The subject: the shape wearing the material, or the stage a light function is seen on. */
   const build = () => {
-    subject?.removeFromParent()
-    for (const part of parts) part.dispose()
+    takeOut()
     if (domain === 'lightFunction') {
       const stage = engine.object.group()
       const matte = engine.material.meshStandard({ color: '#bdbdbd', roughness: 0.9 })
@@ -180,6 +188,7 @@ export function createMaterialPreview(
       stage.add(floor, wall, spot, spot.target, fill)
       void wearLightFunction(engine, spot, path, assets)
       subject = stage
+      wearer = spot
     } else {
       // The plain material it wears until the file's build lands.
       const geometry = geometryOf(engine, shape)
@@ -190,10 +199,9 @@ export function createMaterialPreview(
       mesh.castShadow = false
       dress(mesh)
       subject = mesh
+      wearer = mesh
     }
     scene.add(subject)
-    // The subject taken out wears its build no more.
-    releaseDetachedMaterials()
     world.invalidate()
   }
 
@@ -267,9 +275,7 @@ export function createMaterialPreview(
     dispose() {
       offFrame()
       blendable?.release()
-      subject?.removeFromParent()
-      for (const part of parts) part.dispose()
-      releaseDetachedMaterials()
+      takeOut()
       stage.dispose()
     },
   }

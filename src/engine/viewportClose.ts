@@ -18,9 +18,13 @@ type ViewportParts = {
  * on every later edit of its file; what an object read for itself would stay held.
  */
 export function closeViewport(parts: ViewportParts, world: World): void {
-  parts.post.undo()
-  parts.standIns.clear()
-  parts.levelSync.clear()
-  parts.levelSky.dispose()
-  disposeWorld(world)
+  try {
+    parts.post.undo()
+    parts.standIns.clear()
+    parts.levelSync.clear()
+  } finally {
+    // A part that refused still lets the sky and the world go: what it held goes with them.
+    parts.levelSky.dispose()
+    disposeWorld(world)
+  }
 }

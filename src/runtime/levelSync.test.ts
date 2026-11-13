@@ -7,8 +7,7 @@ import type { Actor, ActorOf, Level } from '@/model/level'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { compiledModel, isTrial, testEngine as engine } from '@/testing/engine-fixtures'
 import { isMesh } from './actors'
-import { NO_WORLD } from '@/testing/world-fixtures'
-import type { LightWorld } from './lightFiles'
+import { framedWorld, NO_WORLD } from '@/testing/world-fixtures'
 import type { SyncOptions } from './levelSync'
 import { createLevelSync } from './levelSync'
 import { materialChanged, wornMaterial } from './materialFiles'
@@ -531,23 +530,6 @@ describe('a model whose object leaves the scene for good', () => {
   })
 })
 
-type Hook = Parameters<LightWorld['onFrame']>[0]
-
-/** A world whose frames the test sends, each one drawn. */
-function framed() {
-  const hooks = new Set<Hook>()
-  const world: LightWorld = {
-    onFrame: hook => {
-      hooks.add(hook)
-      return () => void hooks.delete(hook)
-    },
-    invalidate: () => undefined,
-  }
-  // `as`: only the verdict of the metrics is read.
-  const drawn = { metrics: { frameVerdict: 'still' } } as unknown as Parameters<Hook>[0]
-  return { world, frame: () => [...hooks].forEach(hook => hook(drawn)) }
-}
-
 /** Every picture read from now on, its dispose heard. */
 function pictures() {
   const read: { texture: Texture; freed: MockInstance<Texture['dispose']> }[] = []
@@ -563,7 +545,7 @@ const wall = () => patchedActor(createActor('mesh', { shape: 'box' }), { materia
 
 describe("a mesh's own pictures", () => {
   it('are freed once its actor is removed, after the next frame, which may still draw them', async () => {
-    const { world, frame } = framed()
+    const { world, frame } = framedWorld()
     const read = pictures()
     const { sync } = view({ editor: true, world })
     sync.sync(levelOf(wall()))
@@ -577,7 +559,7 @@ describe("a mesh's own pictures", () => {
   })
 
   it('are freed once a new object of its actor took its place', async () => {
-    const { world, frame } = framed()
+    const { world, frame } = framedWorld()
     const read = pictures()
     const { sync } = view({ editor: true, world })
     const mesh = wall()
@@ -607,7 +589,7 @@ describe("a mesh's own pictures", () => {
   })
 
   it('read after its mesh left are freed as they land', async () => {
-    const { world, frame } = framed()
+    const { world, frame } = framedWorld()
     const read = pictures()
     const { sync } = view({ editor: true, world })
     sync.sync(levelOf(wall()))
@@ -626,11 +608,11 @@ const whiteFiles = {
   url: async (path: string) => path,
   read: async () => newMaterial({ color: '#ffffff', roughness: 0.5, metalness: 0 }),
 }
-const whiteView = () => {
+const whiteView = (world = NO_WORLD) => {
   const scene = new engine.Scene()
   const root = engine.object.group()
   scene.add(root)
-  return createLevelSync(engine, NO_MODELS, root, whiteFiles, { editor: true, world: NO_WORLD })
+  return createLevelSync(engine, NO_MODELS, root, whiteFiles, { editor: true, world })
 }
 const wearing = (actor: Actor) => patchedActor(actor, { materialFile: WHITE })
 
@@ -657,8 +639,9 @@ describe('a view closed', () => {
   // Its clear let go of every wearer hung in no scene: another view's mesh built anew, waiting to
   // take its actor's place, was put in without its material file.
   it("lets go of its own objects' material files, and of no other view's", async () => {
+    const { world, frame } = framedWorld()
     const open = whiteView()
-    const closing = whiteView()
+    const closing = whiteView(world)
     const group = createActor('group', {})
     const crate = wearing(createActor('mesh', { shape: 'box' }))
     open.sync(levelOf(group))
@@ -670,6 +653,7 @@ describe('a view closed', () => {
     open.sync(levelOf({ ...wearing(createActor('mesh', { shape: 'box' })), id: group.id }))
     closing.stop()
     closing.clear()
+    frame()
     await settle()
     await settle()
 
@@ -677,5 +661,41 @@ describe('a view closed', () => {
     const rebuilt = open.objectOf(group.id)
     if (!rebuilt || !isMesh(rebuilt)) throw new Error('the mesh built anew is in')
     expect(wornMaterial(rebuilt)?.path).toBe(WHITE)
+  })
+})
+
+describe('a mesh wearing a material file', () => {
+  // The file's build was freed at once, while the mesh's own material waited for the next frame:
+  // that frame, which may still draw the mesh taken out, drew it in a freed material.
+  it("frees its file's build after the next frame, as its own material", async () => {
+    const { world, frame } = framedWorld()
+    const sync = whiteView(world)
+    const crate = wearing(createActor('mesh', { shape: 'box' }))
+    sync.sync(levelOf(crate))
+    const own = wornBy(sync.objectOf(crate.id))
+    await vi.waitFor(() => expect(wornBy(sync.objectOf(crate.id))).not.toBe(own))
+    const freed = vi.spyOn(wornBy(sync.objectOf(crate.id)), 'dispose')
+
+    sync.sync(levelOf())
+    expect(freed).not.toHaveBeenCalled()
+    frame()
+    expect(freed).toHaveBeenCalledOnce()
+  })
+  // Its own material put back on, the file's build was freed at once: the next frame, which may
+  // still draw the mesh as it stood, drew it in a freed material.
+  it('frees the build of a file it wears no more after the next frame, its own back on', async () => {
+    const { world, frame } = framedWorld()
+    const sync = whiteView(world)
+    const crate = wearing(createActor('mesh', { shape: 'box' }))
+    sync.sync(levelOf(crate))
+    const own = wornBy(sync.objectOf(crate.id))
+    await vi.waitFor(() => expect(wornBy(sync.objectOf(crate.id))).not.toBe(own))
+    const freed = vi.spyOn(wornBy(sync.objectOf(crate.id)), 'dispose')
+
+    sync.sync(levelOf(patchedActor(crate, { materialFile: undefined })))
+    expect(wornBy(sync.objectOf(crate.id))).toBe(own)
+    expect(freed).not.toHaveBeenCalled()
+    frame()
+    expect(freed).toHaveBeenCalledOnce()
   })
 })

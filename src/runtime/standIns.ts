@@ -4,7 +4,6 @@ import type { Actor } from '@/model/level'
 import { ownOf } from './actors'
 import { buildActor, loadModel, type AssetSource, type BuildOptions } from './build'
 import { leaveForGood } from './levelSync'
-import { unwearMaterialFile } from './materialFiles'
 
 /** An actor no scene file holds, standing in a world until it is taken away. */
 type StandIn = {
@@ -24,9 +23,9 @@ type StandInPlace = {
 
 /**
  * `actor` — what a sequence spawns — built under the place's parent, its model streamed while it
- * stands. Taken away, it goes whole and at once, nothing of it left for a sweep to find: its model
- * (one landing later too), the material file it wears, its node; its own material after the
- * world's next frame, which may still draw it.
+ * stands. Taken away, it goes whole and at once: its model (one landing later too), the material
+ * file it wears, its node; what that file built and its own material after the world's next frame,
+ * which may still draw them.
  */
 export function standIn(place: StandInPlace, actor: Actor): StandIn {
   const { engine, scene, parent, assets, options } = place
@@ -41,7 +40,6 @@ export function standIn(place: StandInPlace, actor: Actor): StandIn {
     remove() {
       if (!standing) return
       standing = false
-      unwearMaterialFile(object)
       leaveForGood(object, options.world, [own])
       object.destroy()
     },

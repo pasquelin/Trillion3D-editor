@@ -22,6 +22,7 @@ import { messageOf } from '@shared/guards'
 import { applyMaterialFields, checkedParameters, fieldOf, warnRefused } from './objectFields'
 import { blendingOf, blendsOwnWay } from './blendReading'
 import type { AssetSource } from './build'
+import { freeAfterFrame, type LightWorld } from './lightFiles'
 import { drawableMaterialFields } from './drawableFields'
 import { buildGraph, graphTextures, resolveGraph, textureKey } from './materialGraph'
 import {
@@ -312,7 +313,8 @@ type Wearer = {
   /** Told the surface of each file read: where a mesh's maps go is its geometry's, no material's. */
   read?: (surface: MaterialDesc) => void
   wear(material: Material): void
-  /** Still there: hung in a scene, or an image's material not let go. */
+  /** Its node not destroyed: whoever takes it out lets go of what it wears
+   *  (`unwearMaterialFile`), hung or not hung yet, and an image's material is let go by its own. */
   alive(): boolean
 }
 
@@ -320,12 +322,6 @@ const wearers = new Set<Wearer>()
 
 /** The wearers of each object: one object lets go of its own without a walk of every wearer. */
 const byObject = new Map<Object3D, Wearer[]>()
-
-/**
- * Objects built but not hung yet, waiting to take their actor's place (`awaitPlace`): a sweep of
- * the wearers out of a scene leaves theirs.
- */
-const awaitingPlace = new WeakSet<Object3D>()
 
 /** How many wearers hold each shared material; one held by its wearer alone is not listed. */
 const holders = new Map<Material, number>()
@@ -338,8 +334,9 @@ function release(material: Material): void {
   disposeMaterial(material)
 }
 
-/** A wearer let go: no build of it lands any more, and the material built for it is freed. */
-function drop(wearer: Wearer): void {
+/** A wearer let go: no build of it lands any more. The material built for it is handed back,
+ *  for the caller to release. */
+function forget(wearer: Wearer): Material | null {
   wearers.delete(wearer)
   const { object } = wearer
   const worn = object && byObject.get(object)
@@ -350,8 +347,15 @@ function drop(wearer: Wearer): void {
     else byObject.delete(object)
   }
   wearer.asked += 1
-  if (wearer.built) release(wearer.built.material)
+  const held = wearer.built?.material ?? null
   wearer.built = null
+  return held
+}
+
+/** A wearer let go: no build of it lands any more, and the material built for it is freed. */
+function drop(wearer: Wearer): void {
+  const held = forget(wearer)
+  if (held) release(held)
 }
 
 /**
@@ -486,6 +490,7 @@ async function rebuild(wearer: Wearer, reread = true): Promise<void> {
   const next = round.build
   // Asked again since, or its wearer went meanwhile: what this build made is no one's.
   if (asked !== wearer.asked) return release(next.material)
+  // Its node destroyed with nothing let go of it: dressed no more.
   if (!wearer.alive()) {
     drop(wearer)
     return release(next.material)
@@ -525,13 +530,11 @@ function sceneOf(object: Object3D | null): Object3D | null {
   return null
 }
 
-/** Whether an object hangs in a scene: one that does not wears nothing more. */
-const attached = (object: Object3D): boolean => sceneOf(object) !== null
-
 /**
- * Starts wearing `path`: built now, and again whenever a file of its chain changes, while `object`
- * hangs in a scene — an image's material, with none, until let go. Returns what lets it go at once
- * and the first build, which settles whatever it makes of it.
+ * Starts wearing `path`: built now, and again whenever a file of its chain changes, until let go
+ * (`unwearMaterialFile`, an image's `release`) — an object not hung yet, or placed after its other
+ * files are read (a light), wears it all the same. Returns what lets it go at once and the first
+ * build, which settles whatever it makes of it.
  */
 function startWearing(
   engine: Engine,
@@ -541,14 +544,7 @@ function startWearing(
   assets: AssetSource,
   wear: (material: Material) => void,
   read?: (surface: MaterialDesc) => void,
-  /** Not hung yet is not gone: the object is placed after its other files are read (a light). */
-  awaitsPlace = false,
 ): { letGo: () => void; built: Promise<void> } {
-  let placed = false
-  const alive = (object: Object3D): boolean => {
-    if (attached(object)) return (placed = true)
-    return ((awaitsPlace && !placed) || awaitingPlace.has(object)) && object._alive
-  }
   const wearer: Wearer = {
     path,
     doubleSided,
@@ -562,7 +558,7 @@ function startWearing(
     asked: 0,
     read,
     wear,
-    alive: object ? () => alive(object) : () => true,
+    alive: object ? () => object._alive : () => true,
   }
   wearers.add(wearer)
   if (object) byObject.set(object, [...(byObject.get(object) ?? []), wearer])
@@ -584,20 +580,17 @@ export function wearMaterialFile(
   startWearing(engine, mesh, path, doubleSided, assets, wear, read)
 }
 
-/** Lets go of the material file `mesh` wears, which stays in the scene: another file, or its own
- *  material, takes its place. */
-export function unwearMaterialFile(object: Object3D): void {
-  for (const wearer of byObject.get(object) ?? []) drop(wearer)
-}
-
 /**
- * `object`, built but not hung yet — an editor's object waiting for its model to take its actor's
- * place —, keeps the material file it wears through a sweep of the wearers out of a scene: until
- * the call it returns is made, once it is hung or never will be.
+ * Lets go of the material files `object` wears: no build of them lands on it any more. What they
+ * built is released after `world`'s next frame (`freeAfterFrame`), which may still draw the object
+ * as it stood — taken out, or another file or its own material put on — or at once without one.
  */
-export function awaitPlace(object: Object3D): () => void {
-  awaitingPlace.add(object)
-  return () => void awaitingPlace.delete(object)
+export function unwearMaterialFile(object: Object3D, world?: LightWorld): void {
+  const held = (byObject.get(object) ?? []).flatMap(wearer => forget(wearer) ?? [])
+  freeAfterFrame(
+    held.map(material => ({ dispose: () => release(material) })),
+    world,
+  )
 }
 
 /** A light's light function from a material file of that domain. */
@@ -607,18 +600,9 @@ export function wearLightFunction(
   path: string,
   assets: AssetSource,
 ): Promise<void> {
-  return startWearing(
-    engine,
-    light,
-    path,
-    false,
-    assets,
-    material => {
-      light.lightFunction = material
-    },
-    undefined,
-    true,
-  ).built
+  return startWearing(engine, light, path, false, assets, material => {
+    light.lightFunction = material
+  }).built
 }
 
 /** A post-process material file joined to an image, until it is let go. */
@@ -673,12 +657,6 @@ export function wearBlendable(
   }
 }
 
-/** Lets go every wearer no longer hung in a scene — a run of the level ended, an actor left it —,
- *  but one whose object waits to be (`awaitPlace`). */
-export function releaseDetachedMaterials(): void {
-  for (const wearer of [...wearers]) if (!wearer.alive()) drop(wearer)
-}
-
 /** Another project opened: what was worn of the last one is let go. */
 export function forgetMaterials(): void {
   generation += 1
@@ -688,7 +666,6 @@ export function forgetMaterials(): void {
 /** Every wearer `reads` picks, built again — a build under way is no one's to join. */
 function rebuildWhere(reads: (wearer: Wearer) => boolean): void {
   generation += 1
-  releaseDetachedMaterials()
   // Settled, not awaited: a wearer's own failure after its file is read is no one's to catch.
   void Promise.allSettled([...wearers].filter(reads).map(wearer => rebuild(wearer)))
 }

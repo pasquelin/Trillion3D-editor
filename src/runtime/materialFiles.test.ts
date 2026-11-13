@@ -24,7 +24,6 @@ import {
   materialChanged,
   onMaterialBuilt,
   pictureChanged,
-  releaseDetachedMaterials,
   resolveMaterial,
   unwearMaterialFile,
   wearBlendable,
@@ -491,7 +490,9 @@ describe('wearers that leave the scene', () => {
     await expect.poll(built.builds).toBe(1)
     const dispose = vi.spyOn(worn(mesh), 'dispose')
 
+    // Taken out for good, as a level lets go of it (`leaveForGood`).
     actor.removeFromParent()
+    unwearMaterialFile(mesh)
     materialChanged(PLAIN)
     await settle()
 
@@ -513,21 +514,6 @@ describe('wearers that leave the scene', () => {
     built.off()
   })
 
-  it("frees a run's materials when it ends, with no edit to find its wearers", async () => {
-    holding(reading({ [PLAIN]: newMaterial() }))
-    const { root, mesh } = level()
-    const built = counting(PLAIN)
-    wearMaterialFile(testEngine, mesh, PLAIN, false, assets)
-    await expect.poll(built.builds).toBe(1)
-    const dispose = vi.spyOn(worn(mesh), 'dispose')
-
-    root.destroy()
-    releaseDetachedMaterials()
-
-    expect(dispose).toHaveBeenCalled()
-    built.off()
-  })
-
   it('frees a build that lands after its wearer went, and dresses nothing with it', async () => {
     let open = () => {}
     const gate = new Promise<void>(resolve => (open = resolve))
@@ -544,7 +530,7 @@ describe('wearers that leave the scene', () => {
     await settle()
 
     actor.removeFromParent()
-    releaseDetachedMaterials()
+    unwearMaterialFile(mesh)
     open()
     await settle()
 
@@ -578,6 +564,7 @@ describe('wearers that leave the scene', () => {
     await expect.poll(built.builds).toBe(1)
 
     stage.removeFromParent()
+    unwearMaterialFile(spot)
     materialChanged('Materials/Stripes.mtlx')
     await settle()
 

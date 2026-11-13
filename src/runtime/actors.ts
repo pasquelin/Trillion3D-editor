@@ -1,6 +1,7 @@
 import type { ActorHandle, AnimHandle, PlayerHandle, PropValue, Vec3 } from '@game'
 import type { Light, LoadedModel, Material, Mesh, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
+import { cachedOn } from '@/engines/core/cachedOn'
 import type { Actor, Component } from '@/model/level'
 import { DEG } from '@shared/vec3'
 import type { Intents } from './intents'
@@ -48,7 +49,7 @@ export function actorCore(actor: Actor, object: Object3D): ActorCore {
 type AnimReading = Pick<AnimHandle, 'state' | 'time' | 'playing' | 'clips' | 'speed'>
 
 /** What a destroyed actor's handles still read: where it fell, as it stood then. */
-export type Fallen = {
+type Fallen = {
   /** Its node while the frame it fell in lasts — a contact heard earlier in it may name it, a
    *  script read it —, null once that frame ends (`bury` in `session.ts`). */
   object: Object3D | null
@@ -166,15 +167,18 @@ function distanceFrom(
 
 const IDLE: AnimReading = { state: '', time: 0, playing: false, clips: [], speed: 1 }
 
+/** The handles over each core standing, each turned once it falls (`fall`). */
+const turners = new WeakMap<ActorCore, ((last: Fallen) => void)[]>()
+
 /**
  * The actor is destroyed: what its handles answer from now on is read at once, while its node
- * stands — its node may go once its frame ends.
+ * stands — its node may go once its frame ends —, and each of its handles turned to answer it.
  */
 export function fall(core: ActorCore, world: Pick<ActorWorld, 'animation'>): void {
   if (!core.alive) return
   const { object } = core
   const anim = world.animation(core.id)
-  core.fallen = {
+  const last: Fallen = {
     object,
     position: worldPositionOf(object),
     rotation: anglesOf(object),
@@ -191,36 +195,41 @@ export function fall(core: ActorCore, world: Pick<ActorWorld, 'animation'>): voi
         }
       : IDLE,
   }
+  core.fallen = last
+  for (const turn of turners.get(core) ?? []) turn(last)
+  turners.delete(core)
 }
 
 /** The members a handle answers as its actor stands or fell; the others never change. */
 type Changing = Omit<ActorHandle, 'id' | 'name' | 'tags' | 'props' | 'hasTag'>
 
 /**
- * A script's handle over `core`. Every member passes one check: once the actor is destroyed none
- * reaches its node, its body, its clips or the pawn's intents — its reads answer what `fall` read,
- * and nothing written lands. A script's own fields on the handle stay its own.
+ * A script's handle over `core`: a plain object over its node while it stands — a script calling
+ * it every frame pays no check —, its members swapped once it is destroyed (`fall`): none reaches
+ * its node, its body, its clips or the pawn's intents any more, its reads answer what `fall` read,
+ * and nothing written to them lands. A script's own fields on the handle stay its own.
  */
 export function createActorHandle(
   core: ActorCore,
   world: ActorWorld,
   props: Record<string, PropValue>,
 ): ActorHandle {
-  const standing = standingHandle(core, world, props)
-  let gone: Changing | null = null
-  const reached = (key: string | symbol): object => {
-    const last = core.fallen
-    if (!last) return standing
-    gone ??= fallenHandle(last, world)
-    return key in gone ? gone : standing
-  }
-  return new Proxy(standing, {
-    get: (_, key) => Reflect.get(reached(key), key),
-    set(_, key, value) {
-      const face = reached(key)
-      return face === gone || Reflect.set(face, key, value)
-    },
-  })
+  const handle = standingHandle(core, world, props)
+  const turn = (last: Fallen) => turnTo(handle, fallenHandle(last, world))
+  if (core.fallen) turn(core.fallen)
+  else cachedOn(turners, core, () => []).push(turn)
+  return handle
+}
+
+/** `members` put on `handle` in place of its own: read as they are, a write to one lands nowhere. */
+function turnTo(handle: ActorHandle, members: Changing): void {
+  for (const [key, member] of Object.entries(Object.getOwnPropertyDescriptors(members)))
+    Object.defineProperty(handle, key, {
+      get: member.get ?? (() => member.value),
+      set: nothing,
+      enumerable: true,
+      configurable: true,
+    })
 }
 
 /** A standing actor's handle, over its node. */

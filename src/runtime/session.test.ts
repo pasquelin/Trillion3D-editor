@@ -1,5 +1,5 @@
 import type { ActorHandle } from '@game'
-import type { LoadedModel, Object3D, Texture, World } from 'trillion3d'
+import type { LoadedModel, Material, Mesh, Object3D, Texture, World } from 'trillion3d'
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { patchedActor } from '@/model/edits'
 import { createActor, createComponent, emptyLevel } from '@/model/factory'
@@ -460,6 +460,35 @@ describe('a run whose letting go breaks', () => {
   })
 })
 
+describe('a run whose level objects let go badly', () => {
+  // The first object that threw as it left skipped every later one: their own materials stayed
+  // held, and each was destroyed with the level's root, then once more, said each time.
+  it('lets every other object go, each destroyed once, and says the one that broke', async () => {
+    const held = world()
+    const said: string[] = []
+    const { model, destroyed } = compiledModel()
+    destroyed.mockImplementationOnce(() => {
+      throw new Error('model refused')
+    })
+    vi.spyOn(held.scene, 'load').mockResolvedValue(model)
+    const meshes = vi.spyOn(engine.object, 'mesh')
+    const session = await startSession(
+      hostOf(held.world, { log: (_, text) => void said.push(text) }),
+      levelOf(statue(), box()),
+    )
+    if (!session) throw new Error('the run was let go')
+    await vi.waitFor(() => expect(model.parent).not.toBeNull())
+    const { mesh, freed } = lastMaterial(meshes)
+
+    session.dispose()
+    held.frame()
+    expect(freed).toHaveBeenCalledOnce()
+    expect(mesh._alive).toBe(false)
+    expect(held.scene.children).toEqual([])
+    expect(said).toEqual(['Ending the run, level: model refused'])
+  })
+})
+
 describe('a run the game left while it was made', () => {
   // Its interface opened and its scripts started on a game and a world that were gone.
   it('opens nothing and starts no script once the game went while its scripts compiled', async () => {
@@ -621,6 +650,9 @@ describe('what the scripts destroy', () => {
     session.step(1 / 60)
     await settle()
     await settle()
+    // After the next frame, which may still draw it.
+    expect(freed).not.toHaveBeenCalled()
+    held.frame()
 
     expect(freed).toHaveBeenCalledOnce()
     const rebuilt = other.objectOf(group.id)
@@ -659,6 +691,63 @@ describe('what the scripts destroy', () => {
     session.step(1 / 60)
     expect(read).toEqual([null, 0.5, undefined, undefined])
     expect(said).toEqual([])
+  })
+
+  // Its body refused, a spawn stayed hung in the scene, in no list of the run: a ghost that
+  // outlived its run.
+  it('a spawn whose body the engine refuses leaves nothing behind, its script told', async () => {
+    const held = world()
+    const session = await started(held.world)
+    const make = engine.object.mesh.bind(engine.object)
+    const built: Mesh[] = []
+    const freed: MockInstance<Material['dispose']>[] = []
+    vi.spyOn(engine.object, 'mesh').mockImplementationOnce((...made) => {
+      const mesh = make(...made)
+      Object.defineProperty(mesh, 'physics', {
+        get: () => null,
+        set: () => {
+          throw new Error('PHYSICS_REFUSED')
+        },
+      })
+      const own = ownOf(mesh)
+      if (own) freed.push(vi.spyOn(own, 'dispose'))
+      built.push(mesh)
+      return mesh
+    })
+
+    expect(() => session.game.spawn('box', { physics: 'dynamic' })).toThrow('PHYSICS_REFUSED')
+    expect(held.scene.children).toHaveLength(1)
+    expect(built.map(mesh => mesh._alive)).toEqual([false])
+    expect(freed).toHaveLength(1)
+    expect(freed[0]).toHaveBeenCalledOnce()
+    session.dispose()
+    expect(held.scene.children).toEqual([])
+  })
+
+  // The material a script put on was the one let go, which held nothing to free, and the one the
+  // spawn was built in stayed held.
+  it('frees the material a spawn was built in, not one a script put on it', async () => {
+    const held = world()
+    const session = await started(held.world)
+    const meshes = vi.spyOn(engine.object, 'mesh')
+    const shot = (handle: ActorHandle) => {
+      const built = lastMaterial(meshes)
+      // `as`: the engine object a handle gives out, which the scripts' API leaves unknown.
+      const mesh = handle.object as Mesh
+      mesh.material = engine.material.meshStandard({ color: '#00ff00' })
+      return built.freed
+    }
+    const destroyed = session.game.spawn('sphere')
+    const fell = shot(destroyed)
+    const standing = shot(session.game.spawn('box'))
+
+    destroyed.destroy()
+    session.step(1 / 60)
+    held.frame()
+    expect(fell).toHaveBeenCalledOnce()
+    session.dispose()
+    held.frame()
+    expect(standing).toHaveBeenCalledOnce()
   })
 
   it('a spawn named on never takes the name of an actor still standing', async () => {
