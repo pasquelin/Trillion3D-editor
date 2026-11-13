@@ -108,16 +108,6 @@ function takeFiles(object: Object3D, into: Held[]): void {
 }
 
 /**
- * The lights `object` carries are dropped: what they read is freed after `world`'s next frame
- * (`freeAfterFrame`). Take the files before `destroy()`.
- */
-export function dropLights(object: Object3D, world?: LightWorld): void {
-  const held: Held[] = []
-  takeFiles(object, held)
-  freeAfterFrame(held, world)
-}
-
-/**
  * What an object that left read for itself — a light's files, a mesh's own material — freed after
  * `world`'s next frame that drew an image, which may still sample it (asked for, as a view drawing
  * on demand would not come), or after a second without any frame, or at once without a world or
@@ -147,9 +137,15 @@ function releaseWaiting(state: WorldLights): void {
   state.waiting = []
 }
 
-/** An object leaves the scene for good: its lights' files are dropped (`dropLights`) with it. */
+/**
+ * An object leaves the scene for good: the lights it carries are dropped with it, what they read
+ * freed after `world`'s next frame (`freeAfterFrame`). Before `destroy()`: a node destroyed refuses
+ * to be walked.
+ */
 export function releaseObject(object: Object3D, world?: LightWorld): void {
-  dropLights(object, world)
+  const held: Held[] = []
+  takeFiles(object, held)
+  freeAfterFrame(held, world)
   object.removeFromParent()
 }
 

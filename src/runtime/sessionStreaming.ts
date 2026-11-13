@@ -112,12 +112,20 @@ export function createStreamingSources(
   return {
     attach,
     adopt(actor, object) {
-      const held: Streamer = { actor, name: actor.name, object, alive: true }
+      let standing = true
+      const held: Streamer = {
+        actor,
+        name: actor.name,
+        object,
+        get alive() {
+          return standing
+        },
+      }
       attach(held).catch((error: unknown) =>
         warn(`${actor.name}, streaming source: ${messageOf(error)}`),
       )
       return () => {
-        held.alive = false
+        standing = false
         removed(core => core !== held)
       }
     },

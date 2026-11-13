@@ -22,10 +22,26 @@ export type ActorCore = {
   readonly object: Object3D
   /** Its own position when the game began: an oscillator swings around it. */
   readonly start: Vec3
-  /** False once destroyed (`fall`). */
-  alive: boolean
+  /** False once destroyed: read off `fallen`, never set apart from it (`actorCore`). */
+  readonly alive: boolean
   /** What its handles answer once it is destroyed, read as it fell (`fall`). */
   fallen?: Fallen
+}
+
+/** The core of `actor` standing as `object`, from where it stands now: alive until it falls. */
+export function actorCore(actor: Actor, object: Object3D): ActorCore {
+  const core: ActorCore = {
+    id: actor.id,
+    name: actor.name,
+    tags: actor.tags,
+    actor,
+    object,
+    start: [object.position.x, object.position.y, object.position.z],
+    get alive() {
+      return core.fallen === undefined
+    },
+  }
+  return core
 }
 
 /** What `self.anim` reads, without what drives it. */
@@ -33,6 +49,9 @@ type AnimReading = Pick<AnimHandle, 'state' | 'time' | 'playing' | 'clips' | 'sp
 
 /** What a destroyed actor's handles still read: where it fell, as it stood then. */
 export type Fallen = {
+  /** Its node while the frame it fell in lasts — a contact heard earlier in it may name it, a
+   *  script read it —, null once that frame ends (`bury` in `session.ts`). */
+  object: Object3D | null
   readonly position: Vec3
   readonly rotation: Vec3
   readonly scale: Vec3
@@ -149,13 +168,14 @@ const IDLE: AnimReading = { state: '', time: 0, playing: false, clips: [], speed
 
 /**
  * The actor is destroyed: what its handles answer from now on is read at once, while its node
- * stands — its node may go right after.
+ * stands — its node may go once its frame ends.
  */
 export function fall(core: ActorCore, world: Pick<ActorWorld, 'animation'>): void {
   if (!core.alive) return
   const { object } = core
   const anim = world.animation(core.id)
   core.fallen = {
+    object,
     position: worldPositionOf(object),
     rotation: anglesOf(object),
     scale: scaleOf(object),
@@ -171,11 +191,10 @@ export function fall(core: ActorCore, world: Pick<ActorWorld, 'animation'>): voi
         }
       : IDLE,
   }
-  core.alive = false
 }
 
 /** The members a handle answers as its actor stands or fell; the others never change. */
-type Changing = Omit<ActorHandle, 'id' | 'name' | 'tags' | 'props' | 'object' | 'hasTag'>
+type Changing = Omit<ActorHandle, 'id' | 'name' | 'tags' | 'props' | 'hasTag'>
 
 /**
  * A script's handle over `core`. Every member passes one check: once the actor is destroyed none
@@ -314,6 +333,9 @@ const nothing = () => {}
 function fallenHandle(last: Fallen, world: ActorWorld): Changing {
   const copy = ([x, y, z]: Vec3): Vec3 => [x, y, z]
   return {
+    get object() {
+      return last.object
+    },
     alive: false,
     visible: last.visible,
     getPosition: () => copy(last.position),

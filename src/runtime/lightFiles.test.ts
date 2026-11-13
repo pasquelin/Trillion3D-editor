@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { testEngine as engine } from '@/testing/engine-fixtures'
-import { disposeWorldLights, dropLights, keep, registerLight, type LightWorld } from './lightFiles'
+import {
+  disposeWorldLights,
+  keep,
+  registerLight,
+  releaseObject,
+  type LightWorld,
+} from './lightFiles'
 
 type Hook = Parameters<LightWorld['onFrame']>[0]
 type Frame = Parameters<Hook>[0]
@@ -44,7 +50,7 @@ describe('what a dropped light read', () => {
     const { world, frame } = steered()
     const { light, freed } = lamp(world)
 
-    dropLights(light, world)
+    releaseObject(light, world)
     frame('heldOnAnswer')
     frame('targetsAwaited')
     expect(freed).not.toHaveBeenCalled()
@@ -57,7 +63,7 @@ describe('what a dropped light read', () => {
     const { world, frame } = steered()
     const { light, freed } = lamp(world)
 
-    dropLights(light, world)
+    releaseObject(light, world)
     vi.advanceTimersByTime(600)
     frame('heldOnAnswer')
     vi.advanceTimersByTime(500)
