@@ -361,6 +361,7 @@
       "addSub": "Alt sekans ekle",
       "editSub": "Alt sekansı değiştir",
       "removeSubs": "Alt sekansları kaldır",
+      "enterSub": "Bir alt sekansa gir",
       "spawnable": "Oluşturulabilir veya sahiplenilebilire dönüştür",
       "autoKey": "Otomatik anahtar",
       "deletePicked": "Sekansta seçileni sil"

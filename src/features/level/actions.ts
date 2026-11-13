@@ -3,7 +3,8 @@ import { folderField } from '@shared/domain/folderRole'
 import { upgradedPlayer } from '@/model/levelUpgrade'
 import { GameModeField, inheriting } from '@/model/gameMode'
 import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
-import { KEPT, LeavingAnswer, settleLeaving } from '@/features/shell/Document/unsavedDocuments'
+import { replacingScene } from '@/features/sequencer/sequencerTrail'
+import { KEPT, LeavingAnswer } from '@/features/shell/Document/unsavedDocuments'
 import { createActor, createComponent } from '@/model/factory'
 import {
   addActors,
@@ -621,7 +622,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     name: 'level.create',
     title: 'actions.level.create',
     description:
-      "Creates a scene file <name>.scene.json in the folder of the scenes role (Scenes by default, found by its role marker, laid down if missing) or in folder, and opens it (unless open is false). Empty without a template, playing the project's game mode (project.update game); with one (see project.templates: empty, basic, firstPerson, thirdPerson, topDown, car, plane…) it is that template's scene, holding as its own what it plays differently from the project (a car scene in a project played on foot stays a car), and the scripts and assets it needs are added to the project where missing, each in the folder of its role. Opened, it replaces the open scene, whose unsaved work is settled first: a person is asked, an agent passes saveFirst or discardUnsaved, or is refused.",
+      "Creates a scene file <name>.scene.json in the folder of the scenes role (Scenes by default, found by its role marker, laid down if missing) or in folder, and opens it (unless open is false). Empty without a template, playing the project's game mode (project.update game); with one (see project.templates: empty, basic, firstPerson, thirdPerson, topDown, car, plane…) it is that template's scene, holding as its own what it plays differently from the project (a car scene in a project played on foot stays a car), and the scripts and assets it needs are added to the project where missing, each in the folder of its role. Opened, it replaces the open scene, whose unsaved work is settled first, with every sequence on the Sequencer’s trail, which closes once the new scene stands: a person is asked, an agent passes saveFirst or discardUnsaved, or is refused.",
     input: LeavingAnswer.extend({
       name: z
         .string()
@@ -642,8 +643,8 @@ export const LEVEL_ACTIONS: ActionDef[] = [
       const stem = rest.template
         ? templateStem('level', rest.template)
         : safeFileName(i18n.t('documents.kinds.level'))
-      const path = await createLevelFile(name, { ...rest, stem }, () =>
-        settleLeaving(source, answer, 'level'),
+      const path = await replacingScene(source, answer, undefined, leave =>
+        createLevelFile(name, { ...rest, stem }, leave),
       )
       return path === null ? KEPT : { path }
     },
@@ -652,12 +653,12 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     name: 'level.open',
     title: 'actions.level.open',
     description:
-      'Opens a scene file of the project in the scene editor. The open scene’s unsaved work is settled first: a person is asked, an agent passes saveFirst (save it, as ⌘S) or discardUnsaved, or is refused.',
+      'Opens a scene file of the project in the scene editor. The open scene’s unsaved work is settled first, with every sequence on the Sequencer’s trail, which closes once the new scene stands (reopening the same scene keeps it): a person is asked, an agent passes saveFirst (save it, as ⌘S) or discardUnsaved, or is refused.',
     input: LeavingAnswer.extend({ path: z.string() }),
     risk: 'files',
     unavailable: noProject,
     run: async ({ path, ...answer }, source) => {
-      const open = await openLevelFile(path, () => settleLeaving(source, answer, 'level'))
+      const open = await replacingScene(source, answer, path, leave => openLevelFile(path, leave))
       return open ? { path, name: open.name, actors: open.actors.length } : KEPT
     },
   }),

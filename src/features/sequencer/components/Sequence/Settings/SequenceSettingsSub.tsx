@@ -7,7 +7,10 @@ import { TIP_LEFT } from '@/helpers/tooltip'
 import { sequenceName, type SequenceSub } from '@/model/sequence'
 import { SequenceTimeFields } from './SequenceTimeFields'
 
-/** The picked sub-sequence: when it starts, from where in it, for how long; opened in its tab. */
+/**
+ * The picked sub-sequence: when it starts, from where in it, for how long; gone down into in the
+ * Sequencer (`levelSequence.enterSub`).
+ */
 export function SequenceSettingsSub({ path, sub }: { path: string; sub: SequenceSub }) {
   const { t } = useTranslation()
   const edit = (change: Record<string, unknown>) =>
@@ -25,7 +28,7 @@ export function SequenceSettingsSub({ path, sub }: { path: string; sub: Sequence
             description={t('sequencer.openSubHint')}
             tooltip={TIP_LEFT}
             variant="header"
-            onClick={() => act('files.open', { path: sub.path })}
+            onClick={() => act('levelSequence.enterSub', { subId: sub.id })}
           />
           <ToolButton
             icon={mdiDeleteOutline}
