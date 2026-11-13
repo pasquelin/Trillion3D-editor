@@ -7,7 +7,7 @@ import { framedWorld } from '@/testing/world-fixtures'
 import { createMaterialPreview } from './materialPreview'
 
 /** The stage the preview is shown on: a world of the engine's own scene, its frames the test's. */
-const fake = vi.hoisted(() => ({ stage: null as unknown }))
+const fake = vi.hoisted((): { stage: unknown } => ({ stage: null }))
 vi.mock('./previewStage', () => ({ createPreviewStage: () => fake.stage }))
 vi.mock('@/vfs/projectUrls', () => ({ editorAssets: null }))
 

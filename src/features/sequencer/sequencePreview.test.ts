@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import type { Viewport } from '@/engine/viewport'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor } from '@/model/level'
-import { emptyChannels, emptySequence, type SequenceKey } from '@/model/sequence'
+import { emptyChannels, emptySequence, type Sequence, type SequenceKey } from '@/model/sequence'
 import { leaveForGood } from '@/runtime/levelSync'
 import { composeSequence } from '@/runtime/sequenceCompose'
 import type { ModelSource } from '@/runtime/sequenceSpec'
@@ -421,14 +421,14 @@ describe('a sequence previewed in the viewport', () => {
       const preview = createSequencePreview(viewport as unknown as Viewport)
       const channels = emptyChannels('transform')
       channels[0] = { keys: [key(0, 0), key(4, 2)] }
-      const sequence = {
+      const sequence: Sequence = {
         ...emptySequence('custom', 'level'),
         bindings: [
           {
             id: 'hero',
             actorId: hero.id,
             name: hero.name,
-            tracks: [{ id: 'move', property: 'transform' as const, channels }],
+            tracks: [{ id: 'move', property: 'transform', channels }],
             animation: {
               id: 'clips',
               lanes: [

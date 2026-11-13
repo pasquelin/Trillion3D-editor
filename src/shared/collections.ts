@@ -113,3 +113,23 @@ export function partition<T>(items: readonly T[], test: (item: T) => boolean): [
   for (const item of items) (test(item) ? held : rest).push(item)
   return [held, rest]
 }
+
+/**
+ * `run` on every one of `items`, though one throws — a teardown whose every part must go. Each
+ * failure goes to `failed`, with its item, when given; else the first is thrown once all ran.
+ */
+export function runEach<T>(
+  items: Iterable<T>,
+  run: (item: T) => void,
+  failed?: (error: unknown, item: T) => void,
+): void {
+  let first: { error: unknown } | null = null
+  for (const item of items)
+    try {
+      run(item)
+    } catch (error) {
+      if (failed) failed(error, item)
+      else first ??= { error }
+    }
+  if (first) throw first.error
+}

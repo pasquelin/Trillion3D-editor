@@ -3,6 +3,7 @@ import type { Engine } from '@/engine/loadEngine'
 import { parentsFirst } from '@/model/hierarchy'
 import type { Actor, ActorOf, Level } from '@/model/level'
 import { hungTransform, socketOf } from '@/model/pawnParts'
+import { runEach } from '@shared/collections'
 import { isMesh, modelIn, ownOf } from './actors'
 import {
   ACTOR_ID,
@@ -27,7 +28,7 @@ import {
 } from './lightFiles'
 import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
-import { unwearMaterialFile } from './materialFiles'
+import { keepMaterialFileOn, unwearMaterialFile } from './materialFiles'
 import { uvPlacement, type UvPlacement } from './uvTiling'
 
 type Entry = {
@@ -345,14 +346,18 @@ export function createLevelSync(
       if (change.material) refreshOwn(entry, to, object)
       if (change.file) {
         // Another file keeps the geometry until it is read, and the old file's build drawn until
-        // its own is put on (`wearMaterialFile`). None gives the mesh's own back, the old file's
-        // build freed after the next frame, which may still draw it.
+        // its own is put on (`wearMaterialFile`). None gives the mesh's own back: at once, the old
+        // file's build freed after the next frame, which may still draw it; or, its own built
+        // again above, once that one's pictures are in (`refreshOwn`), the build drawn till then.
         if (to.materialFile) wearActorFile(engine, object, to, assets, building)
         else {
-          unwearMaterialFile(object, options.world)
           entry.filePlacement = null
           fit(entry)
-          if (!change.material && entry.own) dress(object, { material: entry.own })
+          if (change.material) keepMaterialFileOn(object)
+          else {
+            unwearMaterialFile(object, options.world)
+            if (entry.own) dress(object, { material: entry.own })
+          }
         }
       }
     }
@@ -361,13 +366,16 @@ export function createLevelSync(
     cover(to, object)
   }
 
-  /** The own materials `mesh` no longer wears, freed with their pictures. */
+  /** The own materials `mesh` no longer wears, freed with their pictures after the next frame,
+   *  which may still draw them. */
   const sweep = (entry: Entry, mesh: Mesh) => {
+    const held: { dispose(): void }[] = []
     for (const material of entry.stale)
       if (material !== mesh.material) {
         entry.stale.delete(material)
-        letGoOwnMaterial(material)
+        held.push({ dispose: () => letGoOwnMaterial(material) })
       }
+    freeAfterFrame(held, options.world)
   }
 
   /**
@@ -388,6 +396,8 @@ export function createLevelSync(
       // all that goes.
       if (entry.own !== made.material || covered()) return sweep(entry, mesh)
       mesh.material = made.material
+      // A file it left, kept on it until now (`keepMaterialFileOn`), goes after the next frame.
+      unwearMaterialFile(mesh, options.world)
       sweep(entry, mesh)
       tell()
     })
@@ -486,14 +496,25 @@ export function createLevelSync(
      * of them throws as it goes: the first failure is thrown once all went.
      */
     clear() {
-      let failed: { error: unknown } | null = null
-      for (const id of [...entries.keys()])
-        try {
-          remove(id)
-        } catch (error) {
-          failed ??= { error }
-        }
-      if (failed) throw failed.error
+      runEach([...entries.keys()], remove)
+    },
+    /**
+     * Ends the sync as its view closes, its world disposed (`closeViewport`): each object lets go
+     * at once of the material files it wears and of its own materials, which outlive the world —
+     * the wearers would be built again, the pictures stay held. Its model, its lights' files and
+     * its node go with the world. Every one, though one throws: the first failure is thrown once
+     * all went.
+     */
+    close() {
+      stopped = true
+      const closing = [...entries.values()]
+      entries.clear()
+      runEach(closing, entry => {
+        departed.add(entry.object)
+        unwearMaterialFile(entry.object)
+        for (const material of [entry.own, ...entry.stale]) if (material) letGoOwnMaterial(material)
+        entry.stale.clear()
+      })
     },
     /**
      * A file changed — written, a picture painted and not saved yet, a model compiled again: a mesh

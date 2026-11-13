@@ -76,6 +76,23 @@ describe("a sequence's spawnable a view previews", () => {
     expect(standIns.objectOf(crate.id)).toBeNull()
   })
 
+  // Its model refused to go: the stand-in stayed listed, its destroyed node given out to the
+  // sequence that asked for it again.
+  it('taken away though it refuses to go, is given out no more', async () => {
+    const { standIns, land } = previewed()
+    const made = createActor('model', {})
+    if (made.kind !== 'model') throw new Error('a model actor')
+    const statue = { ...made, source: 'Models/Statue/manifest.json' }
+    const remove = standIns.add(statue)
+    const landed = await land()
+    landed.destroyed.mockImplementationOnce(() => {
+      throw new Error('model refused')
+    })
+
+    expect(() => remove()).toThrow('model refused')
+    expect(standIns.objectOf(statue.id)).toBeNull()
+  })
+
   // Left standing as its view closed, it stayed in a world that was gone, and a model landing
   // later was hung on it.
   it('standing as its view closes, goes, a model landing after destroyed', async () => {
