@@ -1,33 +1,14 @@
-import type { Light, Object3D, World } from 'trillion3d'
+import type { Light, Object3D } from 'trillion3d'
+import { cachedOn } from '@/engines/core/cachedOn'
 import { runEach } from '@shared/collections'
+import { freeAfterFrame, freeWithWorld, isDisposed, type FrameWorld, type Held } from './afterFrame'
 import { ACTOR_ID } from './build'
 
 /**
  * What a light reads from files for itself — its source picture, its light-function image and the
- * material made of it —, and when it is freed: per world, since the world that draws a light is
- * the one whose frames may still sample what it read.
+ * material made of it —, and when it is freed: after a frame of the world that draws the light
+ * (`freeAfterFrame`), whose frames may still sample what it read.
  */
-
-type Held = { dispose(): void }
-
-/** The world a dropped light's files wait on: drawn once more without it before they go. */
-export type LightWorld = Pick<World, 'onFrame' | 'invalidate'>
-
-/** A frame's verdict (`FrameMetrics.frameVerdict`), which the engine does not export by name. */
-type Verdict = NonNullable<
-  Parameters<Parameters<LightWorld['onFrame']>[0]>[0]['metrics']['frameVerdict']
->
-
-/** The verdicts of a frame that waits on the device (`heldOnAnswer` on a compile, `targetsAwaited`):
- *  the engine may still draw what it was handed once the answer comes. Any other frame — a drawn
- *  one, or a `still` one, which draws nothing new — samples nothing of what was dropped. */
-const WAITING: ReadonlySet<Verdict> = new Set<Verdict>(['heldOnAnswer', 'targetsAwaited'])
-
-/**
- * What waits is freed at the latest this long after the first drop, whatever the frames say: a
- * hidden view sends none, and a stream of held ones must not pile textures up either.
- */
-const FREE_AFTER_MS = 1000
 
 /**
  * What a light is given by its files: the reads (awaited by whoever hands the light back), the
@@ -44,28 +25,8 @@ type LightRecord = {
 }
 const lights = new WeakMap<Object3D, LightRecord>()
 
-type WorldLights = {
-  /** Every light built for the world and not yet dropped. */
-  live: Set<LightRecord>
-  /** What objects that left read, waiting for a frame that drew an image without them. */
-  waiting: Held[]
-  off: (() => void) | null
-  timer: ReturnType<typeof setTimeout> | null
-  disposed: boolean
-}
-const worlds = new WeakMap<LightWorld, WorldLights>()
-
-function stateOf(world: LightWorld): WorldLights {
-  let state = worlds.get(world)
-  if (!state) {
-    state = { live: new Set(), waiting: [], off: null, timer: null, disposed: false }
-    worlds.set(world, state)
-  }
-  return state
-}
-
-/** Every one freed, though one refuses: the first refusal is thrown once all went. */
-const disposeAll = (held: Iterable<Held>): void => runEach(held, one => one.dispose())
+/** Every light built for each world and not yet dropped. */
+const liveLights = new WeakMap<FrameWorld, Set<LightRecord>>()
 
 /**
  * A light built for `world`: `reads` are its files' reads, `placed` the wearing of a light
@@ -74,14 +35,15 @@ const disposeAll = (held: Iterable<Held>): void => runEach(held, one => one.disp
  */
 export function registerLight(
   light: Light,
-  world: LightWorld,
+  world: FrameWorld,
   reads: Promise<void>,
   placed: Promise<void>,
 ): void {
-  const state = stateOf(world)
-  const record: LightRecord = { reads, placed, held: [], gone: state.disposed, live: state.live }
+  const gone = isDisposed(world)
+  const live = cachedOn(liveLights, world, () => new Set<LightRecord>())
+  const record: LightRecord = { reads, placed, held: [], gone, live }
   lights.set(light, record)
-  if (!state.disposed) state.live.add(record)
+  if (!gone) live.add(record)
 }
 
 /** Resolves once the files of the light `object` are on it (at once for any other object). */
@@ -110,43 +72,11 @@ function takeFiles(object: Object3D, into: Held[]): void {
 }
 
 /**
- * What an object that left read for itself — a light's files, a mesh's own material — freed after
- * `world`'s next frame that drew an image, which may still sample it (asked for, as a view drawing
- * on demand would not come), or after a second without any frame, or at once without a world or
- * on a disposed one.
- */
-export function freeAfterFrame(held: readonly Held[], world?: LightWorld): void {
-  if (held.length === 0) return
-  const state = world ? stateOf(world) : undefined
-  if (!world || !state || state.disposed) return disposeAll(held)
-  state.waiting.push(...held)
-  state.off ??= world.onFrame(frame => {
-    // The engine keeps drawing what it was handed while the device owes it an answer.
-    const verdict = frame.metrics?.frameVerdict
-    if (verdict && WAITING.has(verdict)) return
-    releaseWaiting(state)
-  })
-  state.timer ??= setTimeout(() => releaseWaiting(state), FREE_AFTER_MS)
-  world.invalidate()
-}
-
-/** What waits on the world freed, taken out of its list first: freed once, though one refuses. */
-function releaseWaiting(state: WorldLights): void {
-  state.off?.()
-  state.off = null
-  if (state.timer !== null) clearTimeout(state.timer)
-  state.timer = null
-  const { waiting } = state
-  state.waiting = []
-  disposeAll(waiting)
-}
-
-/**
  * An object leaves the scene for good: the lights it carries are dropped with it, what they read
  * freed after `world`'s next frame (`freeAfterFrame`). Before `destroy()`: a node destroyed refuses
  * to be walked.
  */
-export function releaseObject(object: Object3D, world?: LightWorld): void {
+export function releaseObject(object: Object3D, world?: FrameWorld): void {
   const held: Held[] = []
   takeFiles(object, held)
   freeAfterFrame(held, world)
@@ -155,26 +85,26 @@ export function releaseObject(object: Object3D, world?: LightWorld): void {
 
 /**
  * The world is going (dispose it first: its device gives back what the GPU holds, and a texture's
- * own `dispose` then only journals): every light built for it, live or pending, is freed now,
- * and what lands later is freed as it lands.
+ * own `dispose` then only journals): every light built for it, live or pending, is freed now with
+ * whatever waits on its frames (`freeWithWorld`), and what lands later is freed as it lands.
  */
-export function disposeWorldLights(world: LightWorld): void {
-  const state = stateOf(world)
-  state.disposed = true
-  for (const record of state.live) {
+export function disposeWorldLights(world: FrameWorld): void {
+  const held: Held[] = []
+  const live = liveLights.get(world)
+  for (const record of live ?? []) {
     record.gone = true
-    state.waiting.push(...record.held)
+    held.push(...record.held)
     record.held = []
   }
-  state.live.clear()
-  releaseWaiting(state)
+  live?.clear()
+  freeWithWorld(world, held)
 }
 
 /** Keeps what was read for `light` to be freed with it; false, and nothing kept, if it is gone. */
 export function keep(light: Light, held: Held[]): boolean {
   const record = lights.get(light)
   if (!record || record.gone) {
-    disposeAll(held)
+    runEach(held, one => one.dispose())
     return false
   }
   record.held.push(...held)

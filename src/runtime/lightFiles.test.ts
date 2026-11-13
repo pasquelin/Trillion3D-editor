@@ -1,20 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { testEngine as engine } from '@/testing/engine-fixtures'
-import {
-  disposeWorldLights,
-  keep,
-  registerLight,
-  releaseObject,
-  type LightWorld,
-} from './lightFiles'
+import type { FrameWorld } from './afterFrame'
+import { disposeWorldLights, keep, registerLight, releaseObject } from './lightFiles'
 
-type Hook = Parameters<LightWorld['onFrame']>[0]
+type Hook = Parameters<FrameWorld['onFrame']>[0]
 type Frame = Parameters<Hook>[0]
 
 /** A world whose frames the test sends, with the verdict it says. */
 function steered() {
   const hooks = new Set<Hook>()
-  const world: LightWorld = {
+  const world: FrameWorld = {
     onFrame: hook => {
       hooks.add(hook)
       return () => void hooks.delete(hook)
@@ -38,7 +33,7 @@ describe('what a dropped light read', () => {
   })
 
   /** A light of `world` holding one thing to free. */
-  function lamp(world: LightWorld) {
+  function lamp(world: FrameWorld) {
     const light = engine.light.point()
     registerLight(light, world, Promise.resolve(), Promise.resolve())
     const freed = vi.fn()

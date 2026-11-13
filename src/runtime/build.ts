@@ -18,7 +18,8 @@ import {
   writeObjectFields,
 } from './objectFields'
 import { engineGeometry, heldGeometry } from './geometryBlocks'
-import { keep, lightReady, registerLight, type LightWorld } from './lightFiles'
+import type { FrameWorld } from './afterFrame'
+import { keep, lightReady, registerLight } from './lightFiles'
 import { wearLightFunction, wearMaterialFile } from './materialFiles'
 import { lightParameters } from './lightParams'
 import { inPlaceFields, materialRecipe } from './materialParams'
@@ -210,7 +211,7 @@ export type BuildOptions = {
   /** The editor draws what a game never shows: triggers, player starts, cameras. */
   editor: boolean
   /** The world that draws these objects: what their lights read is freed with it. */
-  world: LightWorld
+  world: FrameWorld
   /** What a material file a mesh wears says of where its maps go, at each read: `null`, nothing. */
   placedByFile?: (mesh: Mesh, placement: UvPlacement | null) => void
 }
@@ -515,7 +516,7 @@ async function attachLightFunction(
   light: Light,
   actor: ActorOf<'light'>,
   assets: AssetSource,
-  world: LightWorld,
+  world: FrameWorld,
   wearing: Promise<void>[],
 ) {
   const path = actor.lightFunction

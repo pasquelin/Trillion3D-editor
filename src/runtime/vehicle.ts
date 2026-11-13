@@ -2,6 +2,7 @@ import type { Object3D, Vehicle, VehicleKind, VehicleOptions, World } from 'tril
 import type { Engine } from '@/engine/loadEngine'
 import type { Actor, JsonValue } from '@/model/level'
 import { isVehicle, machineOf } from '@/model/machine'
+import { runEach } from '@shared/collections'
 import { messageOf } from '@shared/guards'
 import { isMesh } from './actors'
 import { samePedals, type Pedals } from './machines'
@@ -99,9 +100,12 @@ export function makeVehicles(
       made.get(id)?.dispose()
       made.delete(id)
     },
+    /** Every vehicle out of the physics, though one refuses: the first refusal is thrown once all
+     *  went. */
     dispose() {
-      for (const car of made.values()) car.dispose()
+      const cars = [...made.values()]
       made.clear()
+      runEach(cars, car => car.dispose())
     },
   }
 }

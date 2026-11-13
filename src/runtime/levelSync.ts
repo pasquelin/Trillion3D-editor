@@ -4,7 +4,7 @@ import { parentsFirst } from '@/model/hierarchy'
 import type { Actor, ActorOf, Level } from '@/model/level'
 import { hungTransform, socketOf } from '@/model/pawnParts'
 import { runEach } from '@shared/collections'
-import { isMesh, modelIn, ownOf } from './actors'
+import { isMesh, ownOf } from './actors'
 import {
   ACTOR_ID,
   applyTransform,
@@ -19,16 +19,12 @@ import {
   type AssetSource,
   type BuildOptions,
 } from './build'
-import {
-  freeAfterFrame,
-  lightPlaced,
-  lightReady,
-  releaseObject,
-  type LightWorld,
-} from './lightFiles'
+import { freeAfterFrame } from './afterFrame'
+import { lightPlaced, lightReady } from './lightFiles'
 import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
 import { keepMaterialFileOn, unwearMaterialFile } from './materialFiles'
+import { leaveForGood } from './objectGone'
 import { uvPlacement, type UvPlacement } from './uvTiling'
 
 type Entry = {
@@ -84,27 +80,6 @@ const builtKey = (actor: Actor): string =>
 
 const readsWorld = (actor: Actor): boolean =>
   actor.kind === 'mesh' && uvPlacement(actor.material).mode === 'world'
-
-/**
- * `object` leaves the scene for good: its model is destroyed now — the engine draws it as it stood
- * until what replaces it draws —, the material file it wears is let go, and what that file built,
- * its lights' files and its own materials `owned` are freed after the world's next frame, which
- * may still draw them, or at once without a world. Never the node itself: a lamp's body moves onto
- * the light that replaces it (`lightMarkers.dress`).
- */
-export function leaveForGood(
-  object: Object3D,
-  world: LightWorld | undefined,
-  owned: Iterable<Material | null>,
-): void {
-  unwearMaterialFile(object, world)
-  releaseObject(object, world)
-  modelIn(object)?.destroy()
-  const held: { dispose(): void }[] = []
-  for (const material of owned)
-    if (material) held.push({ dispose: () => letGoOwnMaterial(material) })
-  freeAfterFrame(held, world)
-}
 
 /** The body's fields — `physics`, `mass`, and `engine.physics` — which the play session reads and
  *  the drawn object does not: changing a collision must not rebuild a mesh. A model's animation

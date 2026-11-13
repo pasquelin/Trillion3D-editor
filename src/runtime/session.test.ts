@@ -368,6 +368,28 @@ describe('a run that ends', () => {
     expect(read[0]).toHaveBeenCalledOnce()
   })
 
+  // The first car the physics refused to give back stopped the others: they kept driving the
+  // next run.
+  it('takes every car out of the physics though one refuses', async () => {
+    const held = world()
+    const said: string[] = []
+    const one = carOnWheels()
+    const other = carOnWheels()
+    const session = await startSession(
+      hostOf(held.world, { log: (_, text) => void said.push(text) }),
+      levelOf(one.car, ...one.wheels, other.car, ...other.wheels),
+    )
+    if (!session) throw new Error('the run was let go')
+    expect(held.added).toHaveLength(2)
+    vi.spyOn(held.world.physics, 'remove').mockImplementationOnce(() => {
+      throw new Error('vehicle refused')
+    })
+
+    session.dispose()
+    expect(held.removed).toContain(held.added[1])
+    expect(said).toEqual(['Ending the run, vehicles: vehicle refused'])
+  })
+
   it('lets go once, however many times it is ended', async () => {
     const held = world()
     const said: string[] = []
@@ -426,6 +448,34 @@ describe('a run whose start fails', () => {
     expect(failed.frames.size).toBe(0)
     expect(failed.scene.children).toEqual([])
     expect(failed.removed).toEqual([run.state.joint])
+  })
+
+  // Its root, its sky, its post and the actors built before the refusal were made outside any
+  // undo: they stayed in the world, and the next Play hung a second root beside the first.
+  it('lets go of what it made before an actor of its level was refused', async () => {
+    const failed = world()
+    const make = engine.object.mesh.bind(engine.object)
+    const built: Mesh[] = []
+    const freed: MockInstance<Material['dispose']>[] = []
+    vi.spyOn(engine.object, 'mesh')
+      .mockImplementationOnce((...made) => {
+        const mesh = make(...made)
+        const own = ownOf(mesh)
+        if (own) freed.push(vi.spyOn(own, 'dispose'))
+        built.push(mesh)
+        return mesh
+      })
+      .mockImplementationOnce(() => {
+        throw new Error('mesh refused')
+      })
+
+    await expect(started(failed.world, box('First'), box('Second'))).rejects.toThrow('mesh refused')
+    expect(run.state.gone).toEqual(expect.arrayContaining(['post', 'sky']))
+    expect(failed.scene.children).toEqual([])
+    expect(built.map(mesh => mesh._alive)).toEqual([false])
+    failed.frame()
+    expect(freed).toHaveLength(1)
+    expect(freed[0]).toHaveBeenCalledOnce()
   })
 })
 
@@ -500,6 +550,7 @@ describe('a run the game left while it was made', () => {
   it('opens nothing and starts no script once the game went while its scripts compiled', async () => {
     const held = world()
     let wanted = true
+    let compiling = false
     let compiled: () => void = () => {}
     const heard: string[] = []
     const hello = {
@@ -510,13 +561,17 @@ describe('a run the game left while it was made', () => {
       wanted: () => wanted,
       gui: { ...hostOf(held.world).gui, begin: () => void heard.push('gui') },
       scripts: {
-        load: () => new Promise(resolve => (compiled = () => resolve({ default: hello }))),
+        load: () =>
+          new Promise(resolve => {
+            compiling = true
+            compiled = () => resolve({ default: hello })
+          }),
       },
     })
     const scripted = { ...box(), components: [createComponent('script', { source: 'Hello.ts' })] }
     const starting = startSession(host, levelOf(scripted))
-    // The foliage's frames and the burial's are heard: its scripts are compiling.
-    await vi.waitFor(() => expect(held.frames.size).toBe(2))
+    // Its scripts are compiling.
+    await vi.waitFor(() => expect(compiling).toBe(true))
 
     wanted = false
     compiled()
@@ -821,6 +876,38 @@ describe('what the scripts destroy', () => {
     played(session, held)
     expect(said).toEqual(['Box could not be let go: node refused'])
   })
+
+  // Buried only on a frame the world drew: a hidden page, or a stalled device, kept every spawn
+  // destroyed — its node, its body, its material and its name.
+  it('a spawn destroyed is buried a second after at the latest, no frame drawn', async () => {
+    const held = world()
+    const session = await started(held.world)
+    const meshes = vi.spyOn(engine.object, 'mesh')
+    vi.useFakeTimers()
+    try {
+      const ball = session.game.spawn('sphere')
+      const { mesh } = lastMaterial(meshes)
+
+      ball.destroy()
+      vi.advanceTimersByTime(1000)
+      expect(ball.object).toBeNull()
+      expect(mesh._alive).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  // Every frame drawn emptied and walked the list of the fallen, though none fell.
+  it("hears the world's frames only while an actor destroyed waits for one", async () => {
+    const held = world()
+    const session = await started(held.world, box())
+    const hooks = held.frames.size
+
+    session.game.find('Crate')?.destroy()
+    expect(held.frames.size).toBe(hooks + 1)
+    held.frame()
+    expect(held.frames.size).toBe(hooks)
+  })
 })
 
 describe('a run that ended, as a script heard late', () => {
@@ -850,6 +937,31 @@ describe('a run that ended, as a script heard late', () => {
     session.dispose()
 
     expect(() => crate?.destroy()).not.toThrow()
+  })
+
+  // Destroyed in the run's last frame, it waited for a burial its end called off: its handle gave
+  // out the node the end destroyed.
+  it('gives out no node of a spawn destroyed in its last frame', async () => {
+    const held = world()
+    const session = await started(held.world)
+    const ball = session.game.spawn('sphere')
+
+    ball.destroy()
+    session.dispose()
+    expect(ball.object).toBeNull()
+  })
+
+  // Its handle read the node the end destroyed, and threw into the script.
+  it("lets a level actor's handle read where it stood as the run ended", async () => {
+    const held = world()
+    const session = await started(held.world, box())
+    const crate = session.game.find('Crate')
+    crate?.setPosition(1, 2, 3)
+
+    session.dispose()
+    expect(crate?.getPosition()).toEqual([1, 2, 3])
+    expect(crate?.alive).toBe(false)
+    expect(crate?.object).toBeNull()
   })
 })
 

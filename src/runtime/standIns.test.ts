@@ -40,7 +40,7 @@ function previewed() {
     await settle()
     return one
   }
-  return { scene, standIns, land, frame }
+  return { scene, standIns, land, world, frame }
 }
 
 function wornBy(object: Object3D | null): Material {
@@ -74,6 +74,23 @@ describe("a sequence's spawnable a view previews", () => {
     frame()
     expect(freed).toHaveBeenCalledOnce()
     expect(standIns.objectOf(crate.id)).toBeNull()
+  })
+
+  // Taken away by a sequence once its view had closed, it asked the world gone for a frame.
+  it('asks its view for a frame as it comes and goes, and none once the view closed', () => {
+    const { standIns, world } = previewed()
+    const asked = vi.spyOn(world, 'invalidate')
+    const remove = standIns.add(createActor('mesh', { shape: 'box' }))
+    expect(asked).toHaveBeenCalled()
+    asked.mockClear()
+    remove()
+    expect(asked).toHaveBeenCalled()
+
+    const late = standIns.add(createActor('mesh', { shape: 'sphere' }))
+    standIns.clear()
+    asked.mockClear()
+    late()
+    expect(asked).not.toHaveBeenCalled()
   })
 
   // Its model refused to go: the stand-in stayed listed, its destroyed node given out to the

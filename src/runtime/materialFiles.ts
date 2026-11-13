@@ -22,7 +22,7 @@ import { messageOf } from '@shared/guards'
 import { applyMaterialFields, checkedParameters, fieldOf, warnRefused } from './objectFields'
 import { blendingOf, blendsOwnWay } from './blendReading'
 import type { AssetSource } from './build'
-import { freeAfterFrame, type LightWorld } from './lightFiles'
+import { freeAfterFrame, type FrameWorld } from './afterFrame'
 import { drawableMaterialFields } from './drawableFields'
 import { buildGraph, graphTextures, resolveGraph, textureKey } from './materialGraph'
 import {
@@ -317,7 +317,7 @@ type Wearer = {
    *  (`unwearMaterialFile`), hung or not hung yet, and an image's material is let go by its own. */
   alive(): boolean
   /** The world that draws its object: what it no longer wears is freed after a frame of it. */
-  world: LightWorld | undefined
+  world: FrameWorld | undefined
   /** What the files its object wore before it built: still drawn there until its first build is
    *  put on in their place (`startWearing`). */
   replaces: Material[]
@@ -325,12 +325,13 @@ type Wearer = {
 
 const wearers = new Set<Wearer>()
 
-/** The wearers of each object: one object lets go of its own without a walk of every wearer. */
-const byObject = new Map<Object3D, Wearer[]>()
+/** The wearers of each object: one object lets go of its own without a walk of every wearer. Weak:
+ *  a node no one let go of is held by its wearers alone (`wearers`), until its file's next build. */
+const byObject = new WeakMap<Object3D, Wearer[]>()
 
 /** What the files an object let go of built, kept on it until what takes their place is put on
- *  (`keepMaterialFileOn`). */
-const keptOn = new Map<Object3D, Material[]>()
+ *  (`keepMaterialFileOn`); gone with a node no one let go of. */
+const keptOn = new WeakMap<Object3D, Material[]>()
 
 /** What `object`'s files built, handed back for the caller to release: what was kept on it, and
  *  what its wearers hold, each wearer let go (`forget`). */
@@ -377,7 +378,7 @@ function drop(wearer: Wearer): void {
 
 /** `materials`, which their wearers hold no more, freed after `world`'s next frame, which may
  *  still draw them (`freeAfterFrame`), or at once without one. */
-function releaseAfterFrame(materials: readonly Material[], world: LightWorld | undefined): void {
+function releaseAfterFrame(materials: readonly Material[], world: FrameWorld | undefined): void {
   freeAfterFrame(
     materials.map(material => ({ dispose: () => release(material) })),
     world,
@@ -501,6 +502,9 @@ async function rebuild(wearer: Wearer, reread = true): Promise<void> {
   // A wearer is hung in the task that dresses it: by now, its scene is known to share a build in.
   await Promise.resolve()
   if (asked !== wearer.asked) return
+  // Its node destroyed with nothing let go of it: nothing is read or built for it, what it held is
+  // freed, and it is built again no more.
+  if (!wearer.alive()) return drop(wearer)
   let round: Round
   try {
     round = await roundOf(wearer, reread)
@@ -576,7 +580,7 @@ function startWearing(
   assets: AssetSource,
   wear: (material: Material) => void,
   read?: (surface: MaterialDesc) => void,
-  world?: LightWorld,
+  world?: FrameWorld,
 ): { letGo: () => void; built: Promise<void> } {
   const replaces = object ? letGoOf(object) : []
   const wearer: Wearer = {
@@ -613,7 +617,7 @@ export function wearMaterialFile(
   doubleSided: boolean,
   assets: AssetSource,
   read?: (surface: MaterialDesc) => void,
-  world?: LightWorld,
+  world?: FrameWorld,
 ): void {
   const wear = (material: Material) => {
     mesh.material = material
@@ -628,7 +632,7 @@ export function wearMaterialFile(
  * (`freeAfterFrame`), which may still draw the object as it stood — taken out, or its own
  * material put back on — or at once without one.
  */
-export function unwearMaterialFile(object: Object3D, world?: LightWorld): void {
+export function unwearMaterialFile(object: Object3D, world?: FrameWorld): void {
   releaseAfterFrame(letGoOf(object), world)
 }
 
@@ -649,7 +653,7 @@ export function wearLightFunction(
   light: Light,
   path: string,
   assets: AssetSource,
-  world?: LightWorld,
+  world?: FrameWorld,
 ): Promise<void> {
   const wear = (material: Material) => {
     light.lightFunction = material
