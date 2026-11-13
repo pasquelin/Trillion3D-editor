@@ -73,6 +73,7 @@ function centre(paths: readonly string[]) {
     addPanel: (options: { id: string; params: { path: string }; position: { index: number } }) =>
       group.panels.splice(options.position.index, 0, panelOf(options.id, options.params.path)),
     onDidActivePanelChange: () => ({ dispose: () => undefined }),
+    onDidAddPanel: () => ({ dispose: () => undefined }),
     onDidRemovePanel: () => ({ dispose: () => undefined }),
   }
   // `as`: the fake carries only the members the tabs' module reads and writes.

@@ -55,6 +55,7 @@ describe('a sequence file created', () => {
       selection: [crate.id],
       name: 'Round',
     })
+    if (!made) throw new Error('Nothing called the making off, yet nothing was made')
 
     expect(made.path).toMatch(/Round\.otio$/)
     expect(made.sequence.template).toBe('cinematic')

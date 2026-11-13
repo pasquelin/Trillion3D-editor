@@ -1,8 +1,6 @@
-import { mdiChevronRight } from '@mdi/js'
-import { Fragment } from 'react'
 import { FOLDER_ROOT, folderTrail, nameOf } from '@shared/domain/folder'
-import { cn } from '@/helpers/cn'
 import type { HintFactory } from '@/helpers/tooltip'
+import { Crumbs } from './Crumbs'
 import { UiIcon } from './UiIcon'
 
 export type FolderCrumbsProps = {
@@ -24,21 +22,7 @@ export type FolderCrumbsProps = {
   crumb?: (folder: string) => { name: string; icon: string } | undefined
 }
 
-const CRUMB = cn(
-  'text-mini cursor-pointer truncate border-none bg-transparent p-0 transition-colors',
-  'underline-offset-2 hover:underline',
-)
-
-/**
- * The way back up, for a flat listing: it shows one folder at a time, so walking down a level
- * would shut a door behind you.
- *
- * Every crumb is a way there, the folder shown included: a search or a filter can hide it behind
- * what it found, and its crumb shows it whole again. Underlined under the pointer, as a link is:
- * muted words alone did not read as something to press.
- *
- * Not a factory: a crumb shows its own name (WCAG 2.5.3).
- */
+/** The folders above the one browsed, for a flat listing, which shows one folder at a time. */
 export function FolderCrumbs({
   folder,
   onPick,
@@ -47,7 +31,6 @@ export function FolderCrumbs({
   className,
   crumb: named,
 }: FolderCrumbsProps) {
-  const trail = folderTrail(folder)
   const face = (at: string) => {
     const own = named?.(at)
     if (!own) return at === FOLDER_ROOT ? labels.projectFolder : nameOf(at)
@@ -60,29 +43,13 @@ export function FolderCrumbs({
   }
 
   return (
-    <nav
-      aria-label={labels.nav}
-      className={cn('flex min-w-0 items-center gap-2 px-2 py-1.5', className)}
-    >
-      {trail.map((crumb, index) => {
-        const here = index === trail.length - 1
-        return (
-          <Fragment key={crumb}>
-            {index > 0 && (
-              <UiIcon path={mdiChevronRight} size={12} className="text-muted shrink-0" />
-            )}
-            <button
-              type="button"
-              aria-current={here ? 'location' : undefined}
-              {...tip(here ? labels.here : labels.hint)}
-              onClick={() => onPick(crumb)}
-              className={cn(CRUMB, here ? 'text-text' : 'text-muted hover:text-text shrink-0')}
-            >
-              {face(crumb)}
-            </button>
-          </Fragment>
-        )
-      })}
-    </nav>
+    <Crumbs
+      trail={folderTrail(folder)}
+      face={face}
+      onPick={onPick}
+      labels={labels}
+      tip={tip}
+      className={className}
+    />
   )
 }

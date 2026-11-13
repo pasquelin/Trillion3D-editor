@@ -361,6 +361,7 @@
       "addSub": "서브시퀀스 추가",
       "editSub": "서브시퀀스 수정",
       "removeSubs": "서브시퀀스 제거",
+      "enterSub": "서브시퀀스로 들어가기",
       "spawnable": "스포너블 또는 포제서블로 변환",
       "autoKey": "자동 키",
       "deletePicked": "시퀀스에서 선택한 항목 삭제"

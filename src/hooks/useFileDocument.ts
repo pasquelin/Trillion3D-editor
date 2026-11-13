@@ -60,7 +60,10 @@ export function useFileDocument<T>({
   const loaded = entry !== null
   const keys = useMemo(() => keysOf(kind), [kind])
 
+  // Read on arrival, and again whenever its entry goes while it is shown — dropped by a Don't save
+  // that the action asking it then did not follow through: it would say « Loading » for good.
   useEffect(() => {
+    if (loaded) return
     let active = true
     setFailed(false)
     documents.ensure(path).catch(() => {
@@ -69,7 +72,7 @@ export function useFileDocument<T>({
     return () => {
       active = false
     }
-  }, [documents, path])
+  }, [documents, path, loaded])
 
   useDocumentKeys(front && loaded, path, SCOPES, keys)
 
@@ -92,7 +95,9 @@ export function useFileDocument<T>({
   const adopt = useCallback(() => documents.adopt(path), [documents, path])
 
   const trouble = entry?.trouble ?? null
-  const error = failed ? messages.loadFailed : trouble ? messages[trouble] : (entry?.notice ?? null)
+  // A read that failed says so while nothing else is held: a later read that worked wins.
+  const error =
+    failed && !loaded ? messages.loadFailed : trouble ? messages[trouble] : (entry?.notice ?? null)
 
   return {
     value: entry?.value ?? null,

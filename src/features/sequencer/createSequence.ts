@@ -16,8 +16,10 @@ export const templateSequence = (
 ): Sequence => presetSequence(preset, { level, selection })
 
 /**
- * A sequence written from a preset, for the scene `level`, and held so its tab opens on it. The
- * file name is the one given, else the preset's own words (« Cinématique »), then -2…
+ * A sequence written from a preset, for the scene `level`, and held so the Sequencer opens on it.
+ * The file name is the one given, else the preset's own words (« Cinématique »), then -2… Its folder
+ * and its name are claimed before `leave` is asked — the Sequencer settled for it —, so a name
+ * taken or a folder refused leaves the Sequencer as it was; null when `leave` called it off.
  */
 export async function createSequenceFile(options: {
   template: SequencePreset
@@ -25,8 +27,9 @@ export async function createSequenceFile(options: {
   selection?: readonly string[]
   name?: string
   folder?: string
-}): Promise<{ path: string; sequence: Sequence }> {
-  const { path, value } = await createFromTemplate({
+  leave?: () => Promise<boolean>
+}): Promise<{ path: string; sequence: Sequence } | null> {
+  const made = await createFromTemplate({
     role: 'sequences',
     extension: SEQUENCE_EXTENSION,
     stem: templateStem('levelSequence', options.template),
@@ -34,6 +37,7 @@ export async function createSequenceFile(options: {
     folder: options.folder,
     value: templateSequence(options.template, options.level, options.selection),
     create: sequenceDocuments.create,
+    leave: options.leave,
   })
-  return { path, sequence: value }
+  return made && { path: made.path, sequence: made.value }
 }

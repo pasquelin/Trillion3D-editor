@@ -10,6 +10,7 @@ import type { Sequence } from '@/model/sequence'
 import { patchSequencerView, useSequencerView } from '@/stores/sequencer'
 import {
   sequenceCanvasCloseGesture,
+  sequenceCanvasDoubleClick,
   sequenceCanvasPointerDown,
   sequenceCanvasPointerMove,
   type SequenceCanvasGrab,
@@ -30,7 +31,8 @@ export type SequenceCanvasProps = {
 /**
  * The Sequencer's band: the ruler, the rows, the keys and the cuts, painted — ADS's
  * `AnimationCanvas`, and the same split: this canvas draws, `SequenceHeaders` beside it holds the
- * controls. A drag paints a draft and commits one action when it is let go.
+ * controls. A drag paints a draft and commits one action when it is let go; a sub-sequence's
+ * section double-clicked is gone down into.
  */
 export function SequenceCanvas({ path, sequence, rows, rowsOf }: SequenceCanvasProps) {
   const grabbed = useRef<SequenceCanvasGrab | null>(null)
@@ -93,6 +95,7 @@ export function SequenceCanvas({ path, sequence, rows, rowsOf }: SequenceCanvasP
       head={head}
       data-testid="sequence-canvas"
       onPointerDown={event => sequenceCanvasPointerDown(interaction, event)}
+      onDoubleClick={event => sequenceCanvasDoubleClick(interaction, event)}
       onPointerMove={event => sequenceCanvasPointerMove(interaction, event)}
       // Or a pointer that leaves mid-hover writes the resize cursor on the element for good.
       onPointerLeave={event => (event.currentTarget.style.cursor = '')}

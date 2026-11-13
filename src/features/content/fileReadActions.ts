@@ -1,7 +1,13 @@
 import { z } from 'zod'
 import { defineAction, runPart, type ActionDef } from '@/core/actions/registry'
 import { openFile } from '@/features/document/documentKinds'
-import { LeavingAnswer, wasKept } from '@/features/shell/Document/unsavedDocuments'
+import { settleSequencer } from '@/features/sequencer/sequencerTrail'
+import {
+  dropDocuments,
+  KEPT,
+  LeavingAnswer,
+  wasKept,
+} from '@/features/shell/Document/unsavedDocuments'
 import { revealPanel } from '@/features/shell/panels'
 import { modelHolding } from '@/model/compiledModel'
 import { isModelImage, modelImageFile } from '@/model/modelImage'
@@ -118,7 +124,7 @@ export const FILE_READ_ACTIONS: ActionDef[] = [
     name: 'files.open',
     title: 'actions.files.open',
     description:
-      'Opens a project file in the editor, as a double-click in the Content Browser does: a .scene.json in the scene editor (as level.open does, saveFirst or discardUnsaved settling the open scene’s unsaved work), a script, JSON or text file in the code editor, a 3D model’s source file in its preview tab, compiled first when it is not yet, a picture in the image editor (PNG, JPEG, WebP, GIF, AVIF, and in floats a .hdr or .exr sky), a video or a KTX2 in the viewer (skybox.openPicture opens the sky made of a picture, as a double-click on a picture of the skyboxes folder does), a .ui.json in the GUI editor, a control map (.input.json) or an animation graph (.anim.json) in its own editor (Simple, Expert and JSON views), a pawn (.pawn.json) in its tab, and an image a glTF model carries (`Models/Car.glb#images/2.png`, model.listImages) in the image editor, as image.open does. A folder is shown in the Content Browser. A compiled model (its folder, or a file inside it) is selected in the Content Browser; place it in the scene with level.addActor { kind: "model", patch: { source: <its manifest> } } instead.',
+      'Opens a project file in the editor, as a double-click in the Content Browser does: a .scene.json in the scene editor (as level.open does, saveFirst or discardUnsaved settling the open scene’s unsaved work), a script, JSON or text file in the code editor, a 3D model’s source file in its preview tab, compiled first when it is not yet, a picture in the image editor (PNG, JPEG, WebP, GIF, AVIF, and in floats a .hdr or .exr sky), a video or a KTX2 in the viewer (skybox.openPicture opens the sky made of a picture, as a double-click on a picture of the skyboxes folder does), a .ui.json in the GUI editor, a control map (.input.json) or an animation graph (.anim.json) in its own editor (Simple, Expert and JSON views), a Level Sequence (.otio) in the Sequencer under the open scene’s viewport (refused with no scene open) — one at a time: one on the Sequencer’s trail is gone back up to, asking nothing; any other starts a trail of its own, saveFirst or discardUnsaved settling first the unsaved work of every sequence the trail went into —, a pawn (.pawn.json) in its tab, and an image a glTF model carries (`Models/Car.glb#images/2.png`, model.listImages) in the image editor, as image.open does. A folder is shown in the Content Browser. A compiled model (its folder, or a file inside it) is selected in the Content Browser; place it in the scene with level.addActor { kind: "model", patch: { source: <its manifest> } } instead.',
     input: LeavingAnswer.extend({ path: z.string().min(1) }),
     risk: 'files',
     unavailable: noProject,
@@ -142,6 +148,12 @@ export const FILE_READ_ACTIONS: ActionDef[] = [
       if (kind === 'level') {
         const opened = await runPart('level.open', { path: entry.path, ...answer }, source)
         return wasKept(opened) ? opened : { path: entry.path, opened: 'level' }
+      }
+      if (kind === 'levelSequence') {
+        const dropped = await settleSequencer(source, answer, entry.path)
+        if (!dropped) return KEPT
+        // In the tick the Sequencer shows the next one: its view of the one left would read it back.
+        dropDocuments(dropped)
       }
       const opened = openFile(entry.path)
       if (!opened) throw new Error(`No editor tab opens ${kind} files (${entry.path})`)
