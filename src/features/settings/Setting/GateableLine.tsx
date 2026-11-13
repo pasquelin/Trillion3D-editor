@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { GreyedGroup, GreyedTitle } from '@/components/GreyedGroup'
 import { SettingLine } from '@/components/Setting/SettingLine'
 import { SettingRestoreButton } from '@/components/Setting/SettingRestoreButton'
-import { WINDOW_HELP } from '@/components/windowStyles'
 
 /** The id of a line's help sentence, which its control's `aria-describedby` names. */
 export const helpIdOf = (id: string): string => `${id}-help`
@@ -10,7 +9,7 @@ export const helpIdOf = (id: string): string => `${id}-help`
 /**
  * One settings line that may wait on another option: its name and its control greyed together
  * while it does (`GreyedGroup`), its name labelling nothing, no way back to offer. The two lists
- * of settings (a descriptor's, a schema's) wire the same things — the help's paragraph included —
+ * of settings (a descriptor's, a schema's) wire the same things — the help's id included —
  * and differ in the rest. The dot's wording comes from the list, which translates already: a
  * hook less on each of a schema's many lines.
  */
@@ -49,13 +48,8 @@ export function GateableLine({
       // Marks the row AND, through the section it belongs to, the entry in the column.
       staged={staged}
       stagedLabel={stagedLabel}
-      help={
-        help !== undefined && (
-          <p id={helpIdOf(id)} className={WINDOW_HELP}>
-            {help}
-          </p>
-        )
-      }
+      help={help}
+      helpId={helpIdOf(id)}
     >
       {open ? control : <GreyedGroup reason={reason}>{control}</GreyedGroup>}
       <SettingRestoreButton restorable={restorable && open} of={restoreOf} onRestore={onRestore} />
