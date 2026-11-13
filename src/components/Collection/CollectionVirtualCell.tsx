@@ -3,7 +3,7 @@ import { cn } from '@/helpers/cn'
 import type { Modifiers } from '@/helpers/selection'
 import { RowChevron } from '../RowChevron'
 import { CollectionCell } from './CollectionCell'
-type Props<
+export type CollectionVirtualCellProps<
   T extends {
     id: string
   },
@@ -34,7 +34,7 @@ export function CollectionVirtualCell<
   T extends {
     id: string
   },
->(props: Props<T>) {
+>(props: CollectionVirtualCellProps<T>) {
   const { item, openable } = props
   const expandable = props.canOpen?.(item) ?? true
   const open = openable && item.id === props.expandedId && expandable
@@ -50,7 +50,7 @@ export function CollectionVirtualCell<
   )
 }
 function virtualItemCell<T extends { id: string }>(
-  props: Props<T> & { open: boolean; expandable: boolean },
+  props: CollectionVirtualCellProps<T> & { open: boolean; expandable: boolean },
 ) {
   const { item, index, openable, grid, open, expandable } = props
   return (

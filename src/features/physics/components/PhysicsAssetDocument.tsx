@@ -7,16 +7,15 @@ import type { ToolbarItem } from '@/components/Toolbar/tools'
 import { DocumentsMessage } from '@/features/shell/Documents/DocumentsMessage'
 import { cn } from '@/helpers/cn'
 import { TIP_RIGHT } from '@/helpers/tooltip'
-import { useFileDocument } from '@/hooks/useFileDocument'
 import { usePreviewWorld } from '@/hooks/usePreviewWorld'
 import { withinClick, type Point } from '@/engine/marqueeSelection'
 import { ragdollAssetOf } from '@/runtime/ragdolls'
 import { writeLog } from '@/stores/editor'
 import { editorAssets } from '@/vfs/projectUrls'
 import { messageOf } from '@shared/guards'
-import { physicsAssetDocuments } from '../physicsAssetDocuments'
 import { usePhysicsEditor } from '../physicsEditor'
 import { createPhysicsPreview } from '../physicsPreview'
+import { usePhysicsAssetFile } from '../usePhysicsAssetFile'
 
 const tool = (id: string, icon: string): ToolbarItem => ({
   id,
@@ -40,16 +39,7 @@ const FRAME = tool('frame', mdiCropFree)
 export function PhysicsAssetDocument({ path }: { path: string }) {
   const { t } = useTranslation()
   const canvas = useRef<HTMLCanvasElement | null>(null)
-  const file = useFileDocument({
-    path,
-    documents: physicsAssetDocuments,
-    kind: 'physicsAsset',
-    messages: {
-      loadFailed: t('physics.document.loadFailed'),
-      invalid: t('physics.document.invalid'),
-      writeFailed: t('physics.document.writeFailed'),
-    },
-  })
+  const file = usePhysicsAssetFile(path)
   const asset = file.value
   const model = asset?.model ?? null
   const { preview } = usePreviewWorld(
