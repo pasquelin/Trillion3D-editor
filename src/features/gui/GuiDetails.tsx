@@ -11,12 +11,12 @@ import {
   DEFAULT_STACK,
   DEFAULT_STYLE,
   DEFAULT_TEXT,
-  UI_ALIGNS,
-  UI_ANCHORS,
-  UI_CURSORS,
-  UI_FITS,
-  UI_JUSTIFIES,
-  UI_TEXT_ALIGNS,
+  UiAlign,
+  UiAnchor,
+  UiCursor,
+  UiFit,
+  UiJustify,
+  UiTextAlign,
   UiStackDirection,
   type UiBinding,
   type UiElement,
@@ -188,7 +188,7 @@ function PlacementSection({
             label={t('gui.fields.anchor')}
             hint={t('gui.hints.anchor')}
             value={place.anchor}
-            options={UI_ANCHORS}
+            options={UiAnchor.options}
             prefix="gui.anchors"
             scId="gui.anchor"
             onChange={anchor => set({ anchor })}
@@ -197,7 +197,7 @@ function PlacementSection({
             label={t('gui.fields.pivot')}
             hint={t('gui.hints.pivot')}
             value={place.pivot}
-            options={UI_ANCHORS}
+            options={UiAnchor.options}
             prefix="gui.anchors"
             scId="gui.pivot"
             onChange={pivot => set({ pivot })}
@@ -373,7 +373,7 @@ function StyleSection({
             hint={t('gui.hints.fit')}
             blocked={waits('backgroundFit')}
             value={background.fit}
-            values={UI_FITS}
+            values={UiFit.options}
             prefix="gui.fits."
             scId="gui.backgroundFit"
             onChange={fit => set({ background: { ...background, fit } })}
@@ -451,7 +451,7 @@ function InteractionSection({
         hint={t('gui.hints.cursor')}
         blocked={waits('cursor')}
         value={interaction.cursor}
-        options={UI_CURSORS}
+        options={UiCursor.options}
         prefix="gui.cursors"
         scId="gui.cursor"
         onChange={cursor => set({ cursor })}
@@ -513,7 +513,7 @@ function TextFields({ text, patch }: { text: UiText; patch: Patch }) {
         label={t('gui.fields.align')}
         hint={t('gui.hints.align')}
         value={text.align}
-        options={UI_TEXT_ALIGNS}
+        options={UiTextAlign.options}
         prefix="gui.textAligns"
         scId="gui.textAlign"
         onChange={align => set({ align })}
@@ -620,7 +620,7 @@ function TypeSection({
             hint={t('gui.hints.fit')}
             blocked={waits('fit')}
             value={image.fit}
-            values={UI_FITS}
+            values={UiFit.options}
             prefix="gui.fits."
             scId="gui.fit"
             onChange={fit => set({ fit })}
@@ -667,7 +667,7 @@ function TypeSection({
             hint={t('gui.hints.stackAlign')}
             blocked={waits('stackAlign')}
             value={stack.align}
-            values={UI_ALIGNS}
+            values={UiAlign.options}
             prefix="gui.aligns."
             scId="gui.align"
             onChange={align => set({ align })}
@@ -677,7 +677,7 @@ function TypeSection({
             hint={t('gui.hints.justify')}
             blocked={waits('justify')}
             value={stack.justify}
-            values={UI_JUSTIFIES}
+            values={UiJustify.options}
             prefix="gui.justifies."
             scId="gui.justify"
             onChange={justify => set({ justify })}
@@ -725,7 +725,7 @@ function TypeSection({
             hint={t('gui.hints.gridAlign')}
             blocked={waits('gridAlign')}
             value={grid.align}
-            values={UI_ALIGNS}
+            values={UiAlign.options}
             prefix="gui.aligns."
             scId="gui.align"
             onChange={align => set({ align })}

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { templateStem } from '@/features/library/templateWords'
 import {
-  UI_ELEMENT_TYPES,
+  UiElementType,
   UiChildType,
   holdsChildren,
   type UiBinding,
@@ -198,7 +198,7 @@ const GUI_READ_ACTIONS: ActionDef[] = [
     risk: 'read',
     run: () => ({
       schema: uiJsonSchema(),
-      types: UI_ELEMENT_TYPES,
+      types: UiElementType.options,
       templates: GUI_TEMPLATE_IDS,
       resolutions: UI_RESOLUTIONS,
       bindable: UI_BINDABLE,

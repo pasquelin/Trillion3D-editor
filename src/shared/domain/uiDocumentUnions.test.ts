@@ -4,9 +4,8 @@ import {
   DEFAULT_PLACEMENT,
   DEFAULT_STYLE,
   HOLDS_CHILDREN,
-  UI_ELEMENT_TYPES,
+  UiElementType,
   type UiElement,
-  type UiElementType,
   type UiImage,
   type UiStack,
   type UiText,
@@ -94,11 +93,11 @@ describe('the types that hold children', () => {
    * What it cannot refuse is a WRONG answer, and one costs the children of every such element.
    */
   it('agrees with what each type carries', () => {
-    const carrying = UI_ELEMENT_TYPES.filter(type => 'children' in sample(type, ids()))
+    const carrying = UiElementType.options.filter(type => 'children' in sample(type, ids()))
 
     expect(carrying.filter(type => !HOLDS_CHILDREN[type])).toEqual([])
     expect(
-      UI_ELEMENT_TYPES.filter(type => HOLDS_CHILDREN[type] && !carrying.includes(type)),
+      UiElementType.options.filter(type => HOLDS_CHILDREN[type] && !carrying.includes(type)),
     ).toEqual([])
   })
 })
