@@ -1,9 +1,9 @@
 import { z } from 'zod'
+import { AssetKind } from '@shared/domain/assetKind'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { createFields, fileFamily } from '@/features/document/fileDocumentFamily'
 import {
   DATA_TABLE_EXTENSION,
-  DataAssetKind,
   DataColumnType,
   DataTable,
   DataTableInput,
@@ -196,7 +196,7 @@ const EDIT_ACTIONS: ActionDef[] = [
         name: z.string(),
         type: DataColumnType,
         default: DataValue.optional(),
-        accepts: z.array(DataAssetKind).optional().describe('Asset column: the kinds it takes'),
+        accepts: z.array(AssetKind).optional().describe('Asset column: the kinds it takes'),
       }),
     }),
     risk: 'edit',
@@ -214,7 +214,7 @@ const EDIT_ACTIONS: ActionDef[] = [
         name: z.string().optional(),
         type: DataColumnType.optional(),
         default: DataValue.optional(),
-        accepts: z.array(DataAssetKind).optional(),
+        accepts: z.array(AssetKind).optional(),
       }),
     }),
     risk: 'edit',

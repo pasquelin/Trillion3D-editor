@@ -2,7 +2,7 @@ import { linearRgbOf } from '@shared/domain/color'
 import {
   kindOf,
   kindReads,
-  PHYSICAL_DEFAULTS,
+  SURFACE_UNSET,
   PHYSICAL_FIELDS,
   shadingReads,
   slotsOf,
@@ -112,21 +112,11 @@ function fieldType(name: string): ParameterType {
 
 /** What an unset attribute reads as, so an instance shows the value it would override. */
 const FIELD_DEFAULTS: Record<string, ParameterValue> = {
-  emissive: '#000000',
-  emissiveIntensity: 1,
-  opacity: 1,
-  shininess: 30,
-  subsurfaceColor: '#ffffff',
-  subsurfaceOpacity: 1,
-  irisMask: 0.5,
-  irisDistance: 0.5,
-  ...PHYSICAL_DEFAULTS,
+  ...SURFACE_UNSET,
   tilesPerMetre: 0,
   uvOffsetU: 0,
   uvOffsetV: 0,
   uvRotation: 0,
-  wireframe: false,
-  flatShading: false,
 }
 
 function fieldValue(desc: MaterialDesc, name: string, type: ParameterType): ParameterValue {

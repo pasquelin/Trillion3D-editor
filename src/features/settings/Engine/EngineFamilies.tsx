@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Spinner } from '@/components/Spinner'
 import { WINDOW_GROUP_LABEL } from '@/components/windowStyles'
@@ -13,10 +14,12 @@ import { familySection, type Scope } from '../sections'
 export function EngineFamilies({ group, scope }: { group: string; scope: Scope }) {
   const { t } = useTranslation()
   const schema = useEngineSchema()
+  // Every family's fields, sorted once per schema rather than at each render.
+  const runs = useMemo(() => (schema ? schemaRuns(schema) : []), [schema])
   if (!schema) return <Spinner label={t('common.loading')} />
   const section = familySection(group)
   // A family with nothing left to show is not drawn either: a heading over nothing says nothing.
-  const families = schemaRuns(schema).filter(
+  const families = runs.filter(
     run => run.source === 'settings' && run.section === section && Object.keys(run.fields).length,
   )
   return (

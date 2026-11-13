@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { SettingValue } from '@shared/domain/settingsPath'
 import { useDraftValue, useSettingsDraft, useSettingStaged } from '@/stores/settingsDraft'
 import type { SettingDescriptor } from '../settingDescriptor'
-import { GateableLine } from './GateableLine'
+import { GateableLine, helpIdOf } from './GateableLine'
 import { SettingRowControl } from './SettingRowControl'
 
 function asSettingValue(value: unknown): SettingValue | undefined {
@@ -49,7 +49,7 @@ export const SettingRow = memo(function SettingRow({
   const restorable = !noDefault && value !== fallback
 
   const id = `setting-${descriptor.path}`
-  const describedBy = `${id}-help`
+  const describedBy = helpIdOf(id)
 
   const title = t(descriptor.titleKey)
   const control = (
@@ -70,8 +70,8 @@ export const SettingRow = memo(function SettingRow({
       title={title}
       control={control}
       staged={staged}
+      stagedLabel={t('settings.modified')}
       help={t(descriptor.helpKey)}
-      helpId={describedBy}
       restorable={restorable}
       onRestore={() => write(fallback)}
     />
