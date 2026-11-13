@@ -247,7 +247,9 @@
       "functionCall": "Appel de fonction",
       "functionInput": "Entrée de fonction",
       "functionOutput": "Sortie de fonction",
-      "reroute": "Réacheminement"
+      "reroute": "Réacheminement",
+      "perInstanceFadeAmount": "Fondu par instance",
+      "perInstanceRandom": "Aléa par instance"
     },
     "nodeHints": {
       "constant": "Une valeur fixe, d’une à quatre composantes : un nombre, une couleur, un vecteur",
@@ -316,7 +318,9 @@
       "functionCall": "Calcule une fonction de matière : ses broches d’entrée et de sortie sont celles de la fonction, par leur nom",
       "functionInput": "Une broche qu’un appel de la fonction alimente ; sa valeur sert quand l’appel n’y relie rien",
       "functionOutput": "Une valeur que la fonction donne à qui l’appelle, sous son nom",
-      "reroute": "Un coude sur un fil : il transmet ce que lit son entrée, sans rien coûter une fois la matière construite"
+      "reroute": "Un coude sur un fil : il transmet ce que lit son entrée, sans rien coûter une fois la matière construite",
+      "perInstanceFadeAmount": "La part restante d’une copie d’un modèle instancié que son fondu laisse : 1 en deçà de sa distance de début, descendant à 0 à sa distance de fin ; 1 sur tout autre objet.",
+      "perInstanceRandom": "Un nombre aléatoire de 0 à 1 propre à chaque copie d’un modèle instancié, le même à chaque image et dans chaque passe ; 0 sur tout autre objet. Sert à varier la teinte ou l’échelle d’une copie à l’autre."
     },
     "outputs": {
       "baseColor": "Couleur de base",

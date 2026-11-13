@@ -155,6 +155,8 @@
     "group_texturesHint": "El filtrado anisótropo: la nitidez de una textura vista en ángulo, como un suelo a lo lejos. Poco costoso en una tarjeta gráfica reciente: bájalo solo en una pequeña.",
     "group_effects": "Efectos",
     "group_effectsHint": "La precisión del cielo y de la atmósfera, la luz dentro de los materiales translúcidos y la dispersión bajo una superficie como la piel. Más bajo, el cielo y lo translúcido se calculan de forma más tosca: bájalo si el cielo cuesta caro.",
+    "group_foliage": "Follaje",
+    "group_foliageHint": "La parte de las plantas que la vista dibuja, entre aquellas cuyo tipo de follaje acepta ser aclarado, y la densidad de la hierba del terreno: nada en Fluido, 40 % en Equilibrada, 80 % en Fino, todo en Máx. y Cinematográfico. Conviene bajarla si un bosque o una pradera hace caer los fotogramas por segundo.",
     "group_indirectLight": "Luz indirecta",
     "group_indirectLightHint": "Iluminación global: la luz que rebota y los reflejos (sondas de pantalla, reflejos trazados, luz del cielo e iluminación de los translúcidos). En Fluido, ni rebote ni reflejos trazados. Uno de los grupos más caros: bájalo pronto si la vista se entrecorta.",
     "needs": {

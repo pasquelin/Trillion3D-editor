@@ -43,6 +43,13 @@ describe('the families of material nodes', () => {
     })
   })
 
+  it('files the per-instance values with the world’s, beside the object’s position', () => {
+    expect(['perInstanceRandom', 'perInstanceFadeAmount'].map(categoryOf)).toEqual([
+      categoryOf('objectPosition'),
+      categoryOf('objectPosition'),
+    ])
+  })
+
   it('leaves a kind no family claims in the family that says nothing', () => {
     expect(categoryOf('not-a-kind')).toBe('other')
     expect(PALETTE_CATEGORIES).toContain('other')

@@ -247,7 +247,9 @@
       "functionCall": "Fonksiyon çağrısı",
       "functionInput": "Fonksiyon girişi",
       "functionOutput": "Fonksiyon çıkışı",
-      "reroute": "Yönlendirme"
+      "reroute": "Yönlendirme",
+      "perInstanceFadeAmount": "Örnek başına solma",
+      "perInstanceRandom": "Örnek başına rastgele"
     },
     "nodeHints": {
       "constant": "Bir ila dört bileşenlik sabit değer: bir sayı, bir renk, bir vektör",
@@ -316,7 +318,9 @@
       "functionCall": "Bir materyal fonksiyonunu hesaplar: giriş ve çıkış uçları fonksiyonunkilerdir, adlarıyla",
       "functionInput": "Fonksiyonun bir çağrısının beslediği bir uç; çağrı oraya hiçbir şey bağlamadığında değeri kullanılır",
       "functionOutput": "Fonksiyonun, adı altında, onu çağıranlara verdiği bir değer",
-      "reroute": "Bir telde bir dirsek: girişinin okuduğunu aktarır; materyal kurulduktan sonra hiçbir maliyeti yoktur"
+      "reroute": "Bir telde bir dirsek: girişinin okuduğunu aktarır; materyal kurulduktan sonra hiçbir maliyeti yoktur",
+      "perInstanceFadeAmount": "Örneklenmiş bir modelin bir kopyasından solmasının geriye bıraktığı pay: başlangıç mesafesinden yakınsa 1, bitiş mesafesinde 0’a düşer; başka her nesnede 1.",
+      "perInstanceRandom": "Örneklenmiş bir modelin her kopyasına özgü, 0 ile 1 arasında rastgele bir sayı; her karede ve her geçişte aynıdır; başka her nesnede 0. Rengi ya da ölçeği bir kopyadan diğerine değiştirmeye yarar."
     },
     "outputs": {
       "baseColor": "Temel renk",

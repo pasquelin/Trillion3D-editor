@@ -9,6 +9,7 @@
       "shadows": "그림자",
       "textures": "텍스처",
       "effects": "효과",
+      "foliage": "폴리지",
       "indirectLight": "간접광",
       "sky": "하늘"
     },

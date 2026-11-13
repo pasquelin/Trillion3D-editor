@@ -247,7 +247,9 @@
       "functionCall": "Llamada a función",
       "functionInput": "Entrada de función",
       "functionOutput": "Salida de función",
-      "reroute": "Redirección"
+      "reroute": "Redirección",
+      "perInstanceFadeAmount": "Fundido por instancia",
+      "perInstanceRandom": "Aleatorio por instancia"
     },
     "nodeHints": {
       "constant": "Un valor fijo de una a cuatro componentes: un número, un color, un vector",
@@ -316,7 +318,9 @@
       "functionCall": "Calcula una función de material: sus pines de entrada y salida son los de la función, por nombre",
       "functionInput": "Un pin que una llamada a la función alimenta; su valor sirve cuando la llamada no conecta nada en él",
       "functionOutput": "Un valor que la función da a quien la llama, bajo su nombre",
-      "reroute": "Un codo en un cable: transmite lo que lee su entrada, sin coste alguno una vez construido el material"
+      "reroute": "Un codo en un cable: transmite lo que lee su entrada, sin coste alguno una vez construido el material",
+      "perInstanceFadeAmount": "La parte restante de una copia de un modelo instanciado que deja su fundido: 1 por debajo de su distancia de inicio, descendiendo a 0 en su distancia final; 1 en cualquier otro objeto.",
+      "perInstanceRandom": "Un número aleatorio de 0 a 1 propio de cada copia de un modelo instanciado, el mismo en cada fotograma y en cada pasada; 0 en cualquier otro objeto. Sirve para variar el tono o la escala de una copia a otra."
     },
     "outputs": {
       "baseColor": "Color base",

@@ -247,7 +247,9 @@
       "functionCall": "Pemanggilan fungsi",
       "functionInput": "Input fungsi",
       "functionOutput": "Output fungsi",
-      "reroute": "Pengalihan"
+      "reroute": "Pengalihan",
+      "perInstanceFadeAmount": "Pudar per instans",
+      "perInstanceRandom": "Acak per instans"
     },
     "nodeHints": {
       "constant": "Nilai tetap dengan satu hingga empat komponen: angka, warna, atau vektor",
@@ -316,7 +318,9 @@
       "functionCall": "Menghitung fungsi material: pin masukan dan keluarannya adalah pin fungsi itu, berdasarkan namanya",
       "functionInput": "Pin yang diisi oleh pemanggilan fungsi; nilainya dipakai saat pemanggilan tidak menghubungkan apa pun ke pin ini",
       "functionOutput": "Nilai yang diberikan fungsi kepada pemanggilnya, dengan nama ini",
-      "reroute": "Tikungan pada kabel: ia meneruskan apa yang dibaca masukannya, tanpa biaya setelah material dibangun"
+      "reroute": "Tikungan pada kabel: ia meneruskan apa yang dibaca masukannya, tanpa biaya setelah material dibangun",
+      "perInstanceFadeAmount": "Bagian yang tersisa dari satu salinan model berinstans yang ditinggalkan pudarnya: 1 di bawah jarak awalnya, turun ke 0 pada jarak akhirnya; 1 pada objek lain mana pun.",
+      "perInstanceRandom": "Bilangan acak dari 0 hingga 1 khusus untuk tiap salinan model berinstans, sama pada tiap frame dan tiap pass; 0 pada objek lain mana pun. Berguna untuk memvariasikan warna atau skala dari satu salinan ke salinan lain."
     },
     "outputs": {
       "baseColor": "Warna Dasar",

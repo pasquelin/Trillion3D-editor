@@ -155,6 +155,8 @@
     "group_texturesHint": "A filtragem anisotrópica: a nitidez de uma textura vista de lado, um chão ao longe, por exemplo. Pouco custosa em uma placa de vídeo recente. Diminua só em uma placa pequena.",
     "group_effects": "Efeitos",
     "group_effectsHint": "A precisão do céu e da atmosfera, a luz dentro dos materiais translúcidos e a difusão sob uma superfície como a pele. Mais baixo, o céu e o que é translúcido são calculados de forma mais grosseira. Diminua se o céu custar caro.",
+    "group_foliage": "Folhagem",
+    "group_foliageHint": "A parcela das plantas que a vista desenha, entre aquelas cujo tipo de folhagem aceita ser rarefeito, e a densidade da grama do terreno: nada em Fluida, 40 % em Equilibrada, 80 % em Fina, tudo em Máxima e Cinematográfico. Diminua se uma floresta ou um prado derrubar a taxa de quadros por segundo.",
     "group_indirectLight": "Luz indireta",
     "group_indirectLightHint": "Iluminação global: a luz que rebate, e os reflexos (sondas de tela, reflexos traçados, luz do céu, iluminação dos objetos translúcidos). Em Fluida, sem rebotes nem reflexos traçados. Um dos grupos mais caros: diminua cedo se a vista travar.",
     "needs": {

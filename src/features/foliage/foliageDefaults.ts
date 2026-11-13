@@ -51,7 +51,7 @@ export const DEFAULT_PLACEMENT: FoliagePlacement = Object.freeze(
 
 /**
  * `CullDistance (0, 0)` = never culled, no density scaling. Shadows and collision are the model's
- * own: a placement's `castShadow` cost a second an image (`ecarts-moteur.md`, « Feuillage »), and
+ * own: a placement's `castShadow` written on thousands cost a second an image, and
  * the compiler cooks the collision or not (« Un modèle compilé est un sol statique par défaut »).
  */
 export const DEFAULT_INSTANCE: FoliageInstanceSettings = Object.freeze(

@@ -9,6 +9,7 @@
       "shadows": "Gölgeler",
       "textures": "Dokular",
       "effects": "Efektler",
+      "foliage": "Bitki örtüsü",
       "indirectLight": "Dolaylı ışık",
       "sky": "Gökyüzü"
     },

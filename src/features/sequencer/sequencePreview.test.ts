@@ -359,13 +359,12 @@ describe('a sequence previewed in the viewport', () => {
     const scene = new testEngine.Scene()
     const root = testEngine.object.group()
     scene.add(root)
-    const { world, frame } = framedWorld()
     const standIns = createStandIns({
       engine: testEngine,
       scene: { load: () => new Promise<LoadedModel>(() => undefined) },
       parent: root,
       assets: NO_ASSETS,
-      options: { editor: true, world },
+      options: { editor: true, world: framedWorld().world },
     })
     const { show, pass, edit, make } = editedGhost(actor => standIns.add(actor))
     show()
@@ -379,8 +378,6 @@ describe('a sequence previewed in the viewport', () => {
     expect(root.children[0]).not.toBe(old)
     expect(old?._alive).toBe(true)
     await make()
-    // Taken away once the old sequence went; its node after the next frame, which may name it.
-    frame()
     expect(old?._alive).toBe(false)
   })
 

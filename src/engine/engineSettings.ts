@@ -70,9 +70,9 @@ export function engineResolution(resolution: QualityResolution | undefined): Eng
 
 /**
  * The settings last written per world (or noted, `noteEngineSettings`): what the next leave out
- * goes back to the engine's own — a value to its schema default, a preset to `auto`, a group to
- * its preset, a live physics field to its default — and a resolution unchanged is not written
- * again (rewriting it restarts the frame budget).
+ * goes back to the engine's own — a family's value to the preset, a world option to its schema
+ * default, a preset to `auto`, a group to its preset, a live physics field to its default — and a
+ * resolution unchanged is not written again (rewriting it restarts the frame budget).
  */
 const lastWritten = new WeakMap<World, EngineSettings>()
 
@@ -167,7 +167,6 @@ export function applyEngineSettings(
     ...Object.entries(quality?.groups ?? {}),
     ...leftOut(ownLevels(before.quality), quality?.groups ?? {}, () => 'preset'),
   ]
-  const followingPreset = new Set(groups.filter(([, level]) => level === 'preset').map(([g]) => g))
   const setGroup = (group: string, level: string) =>
     writeOrNote(
       // `as`: checked by the engine, which refuses an unknown name.
@@ -196,15 +195,7 @@ export function applyEngineSettings(
     },
     {
       name: 'values',
-      run: () =>
-        writeValues(
-          world,
-          schema,
-          settings.values ?? {},
-          before.values ?? {},
-          refused,
-          followingPreset,
-        ),
+      run: () => writeValues(world, schema, settings.values ?? {}, before.values ?? {}, refused),
     },
     {
       name: 'groupsOnOwnLevel',
@@ -244,34 +235,34 @@ function writePhysics(world: World, fields: readonly [string, JsonValue][], refu
 }
 
 /** The values by field: a family's together through its world member, the others one by one. A
- *  field written before and gone now is written at its schema default, as nothing else clears it
- *  from the live world; one whose group follows the preset was cleared by that, and is left. */
+ *  field written before and gone now goes back: a family's to the preset — `undefined` clears what
+ *  the page wrote of it, so the quality's levels write it again —, a world option to its schema
+ *  default, as nothing else clears it from the live world. */
 function writeValues(
   world: World,
   schema: SettingsSchema,
   values: EngineValues,
   previous: EngineValues,
   refused: string[],
-  followingPreset: ReadonlySet<string>,
 ) {
   const target = world as unknown as Writable // the families are members by name (`memberOf`)
-  const restored = leftOut(previous, values, (field): JsonValue | undefined => {
-    const family = familyOf(schema, field)
-    if (family?.group && followingPreset.has(family.group)) return undefined
-    const fallback = (family?.fields[field] ?? schema.world[field])?.default
-    return fallback === undefined ? undefined : (fallback as JsonValue) // a JSON default of the schema
-  })
-  const byMember = new Map<string, EngineValues>()
-  for (const [field, value] of [...restored, ...Object.entries(values)]) {
+  const byMember = new Map<string, Record<string, JsonValue | undefined>>()
+  const write = (field: string, value: JsonValue | undefined) => {
     const family = familyOf(schema, field)
     if (!family) {
-      writeOrNote(() => (target[field] = value), field, refused)
-      continue
+      if (value !== undefined) writeOrNote(() => (target[field] = value), field, refused)
+      return
     }
     const own = byMember.get(family.member) ?? {}
     own[field] = value
     byMember.set(family.member, own)
   }
+  for (const field of Object.keys(previous)) {
+    if (Object.hasOwn(values, field)) continue
+    const fallback = familyOf(schema, field) ? undefined : schema.world[field]?.default
+    write(field, fallback as JsonValue | undefined) // a JSON default of the schema
+  }
+  for (const [field, value] of Object.entries(values)) write(field, value)
   for (const [member, own] of byMember) writeOrNote(() => (target[member] = own), member, refused)
 }
 

@@ -17,8 +17,8 @@ import {
 /**
  * The foliage trace down onto the editor's static meshes: the level's box, sphere, cylinder and
  * plane actors, whose surface is known from the document without the engine. A compiled model's
- * triangles live in the engine's pages, out of reach of a synchronous ray (`ecarts-moteur.md`,
- * « Feuillage »), so a brush does not land on one.
+ * triangles live in the engine's pages, read at once only by its own queries (`world.raycastNow`,
+ * `model.surface()`), not used here yet, so a brush does not land on one.
  */
 
 /** Where a trace met a mesh, and which actor's: the component Average Normal keeps to. */

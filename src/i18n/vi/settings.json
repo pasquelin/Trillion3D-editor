@@ -9,6 +9,7 @@
       "shadows": "Bóng đổ",
       "textures": "Texture",
       "effects": "Hiệu ứng",
+      "foliage": "Thảm thực vật",
       "indirectLight": "Ánh sáng gián tiếp",
       "sky": "Bầu trời"
     },
