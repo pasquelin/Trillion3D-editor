@@ -251,7 +251,7 @@
         "vehicle": "Gesteuerte Fahrzeuge",
         "destructible": "Objekte, die in Stücke zerbrechen"
       },
-      "shapeHint": "Das Volumen, das kollidiert: „Automatisch“ leitet es aus der Form ab, sonst eine einfache Form, günstiger zu berechnen",
+      "shapeHint": "The volume that collides: “Automatic” derives it from the shape, otherwise a simple shape, cheaper to compute. A “Compound” shape is made of parts an agent gives it.",
       "halfExtentsHint": "Halbe Abmessungen des Kollisionsquaders in Metern, zu jeder Seite seiner Mitte, vor der Skalierung",
       "radiusHint": "Radius des Kollisionsvolumens, in Metern, vor der Skalierung",
       "halfHeightHint": "Die halbe Höhe des geraden Teils des Volumens, in Metern, vor der Skalierung"

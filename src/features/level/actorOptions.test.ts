@@ -127,4 +127,15 @@ describe('the options an agent sets on an actor', () => {
     })
     expect(refused).toMatchObject({ ok: false, error: expect.stringMatching(/damping/) })
   })
+
+  // An agent's other route to a body: what engine.setActorFields refuses, this one does too.
+  it('refuse a body a shape the engine could not make, and store nothing', async () => {
+    const refused = await runAction('level.updateActor', {
+      id: 'crate',
+      patch: { engine: { physics: { shape: { type: 'sphere', radius: -1 } } } },
+    })
+
+    expect(refused).toMatchObject({ ok: false, error: expect.stringMatching(/positive radius/) })
+    expect(actor()?.engine?.physics?.shape).toBeUndefined()
+  })
 })

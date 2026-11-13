@@ -251,7 +251,7 @@
         "vehicle": "Các phương tiện được lái",
         "destructible": "Các đối tượng vỡ thành mảnh"
       },
-      "shapeHint": "Khối va chạm: “Tự động” suy ra nó từ hình dạng, nếu không thì là một hình đơn giản, tính toán rẻ hơn",
+      "shapeHint": "The volume that collides: “Automatic” derives it from the shape, otherwise a simple shape, cheaper to compute. A “Compound” shape is made of parts an agent gives it.",
       "halfExtentsHint": "Nửa kích thước của hộp va chạm tính bằng mét, về mỗi phía từ tâm, trước khi đổi tỉ lệ",
       "radiusHint": "Bán kính của khối va chạm, tính bằng mét, trước khi đổi tỉ lệ",
       "halfHeightHint": "Nửa chiều cao phần thẳng của khối, tính bằng mét, trước khi đổi tỉ lệ"

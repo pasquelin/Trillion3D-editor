@@ -70,20 +70,68 @@ export const sourceFileOf = (actor: ActorOf<'light'>): string | undefined =>
 const TERRAIN_SHAPE = 'heightField'
 
 /** The shape made of placed primitives (`parts`): an agent gives them, no Details row does. */
-const PARTS_SHAPE = 'compound'
+export const PARTS_SHAPE = 'compound'
 
 /** The collision shapes a mesh body takes, of those the engine lists (`engine.schema`): what its
- *  words' guard holds and what an agent is told. */
+ *  words' guard holds, what the Details' Shape row lists and what an agent is told. */
 export const meshBodyShapes = (shapes: readonly string[]): string[] =>
   shapes.filter(shape => shape !== TERRAIN_SHAPE)
 
-/** Those the Details' Shape row offers: a compound, whose parts no row lists, left to an agent. */
-export const rowBodyShapes = (shapes: readonly string[]): string[] =>
-  meshBodyShapes(shapes).filter(shape => shape !== PARTS_SHAPE)
+const positive = (value: unknown) => typeof value === 'number' && value > 0
+
+/** What a body's shape of each type must hold for the engine to make it when the game starts,
+ *  said with an example in the refusal. */
+const BODY_SHAPES: Record<
+  string,
+  { valid: (shape: Record<string, unknown>) => boolean; needs: string; example: string }
+> = {
+  box: {
+    valid: ({ halfExtents: h }) => Array.isArray(h) && h.length === 3 && h.every(positive),
+    needs: 'three positive halfExtents',
+    example: '{ "type": "box", "halfExtents": [0.5, 0.5, 0.5] }',
+  },
+  sphere: {
+    valid: ({ radius }) => positive(radius),
+    needs: 'a positive radius',
+    example: '{ "type": "sphere", "radius": 0.5 }',
+  },
+  capsule: {
+    valid: ({ radius, halfHeight }) =>
+      positive(radius) && typeof halfHeight === 'number' && halfHeight >= 0,
+    needs: 'a positive radius and a halfHeight of 0 or more',
+    example: '{ "type": "capsule", "radius": 0.3, "halfHeight": 0.6 }',
+  },
+  cylinder: {
+    valid: ({ radius, halfHeight }) => positive(radius) && positive(halfHeight),
+    needs: 'a positive radius and halfHeight',
+    example: '{ "type": "cylinder", "radius": 0.5, "halfHeight": 0.5 }',
+  },
+  [PARTS_SHAPE]: {
+    valid: ({ parts }) => Array.isArray(parts) && parts.length > 0,
+    needs: 'at least one primitive in parts',
+    example: '{ "type": "compound", "parts": [{ "type": "box", "halfExtents": [0.5, 0.5, 0.5] }] }',
+  },
+}
+
+/** Why a body cannot take `shape`, as a change gives it; null when it can. */
+function shapeRefused(name: string, shape: Record<string, unknown>): string | null {
+  const { type } = shape
+  if (typeof type !== 'string') return null
+  if (type === TERRAIN_SHAPE)
+    return (
+      `${name}: shape ${TERRAIN_SHAPE} is the terrain's alone, a mesh body takes another ` +
+      `(engine.schema collision=true), or none to fit its geometry`
+    )
+  // Its own keys only: a type such as `toString` names no rule, and is the schema's to refuse.
+  const rule = Object.hasOwn(BODY_SHAPES, type) ? BODY_SHAPES[type] : undefined
+  return rule && !rule.valid(shape)
+    ? `${name}: a ${type} shape needs ${rule.needs}: ${rule.example}`
+    : null
+}
 
 /** Why `actor` cannot take `engine`, a change of its engine fields (`fieldsOutOfKind`, the
- *  terrain's shape, a light's file); null when it can. A body an older file left holding the
- *  terrain's shape keeps it: only a change that gives it is refused. */
+ *  terrain's shape, a shape's sizes, a light's file); null when it can. A body an older file left
+ *  holding a shape it cannot take keeps it: only a change that gives one is refused. */
 export function engineFieldsRefused(
   actor: Pick<Actor, 'name' | 'kind'>,
   engine: unknown,
@@ -98,17 +146,10 @@ export function engineFieldsRefused(
   }
   const body = isPlainRecord(engine) ? engine.physics : undefined
   const shape = isPlainRecord(body) ? body.shape : undefined
-  if (isPlainRecord(shape) && shape.type === TERRAIN_SHAPE)
-    return (
-      `${actor.name}: shape ${TERRAIN_SHAPE} is the terrain's alone, a mesh body takes another ` +
-      `(engine.schema collision=true), or none to fit its geometry`
-    )
-  if (
-    isPlainRecord(shape) &&
-    shape.type === PARTS_SHAPE &&
-    !(Array.isArray(shape.parts) && shape.parts.length > 0)
-  )
-    return `${actor.name}: a ${PARTS_SHAPE} shape is its parts: give at least one primitive in parts`
+  if (isPlainRecord(shape)) {
+    const refused = shapeRefused(actor.name, shape)
+    if (refused) return refused
+  }
   const light = isPlainRecord(engine) ? engine.light : undefined
   const file = isPlainRecord(light)
     ? LIGHT_FILE_FIELDS.find(name => light[name] !== undefined && light[name] !== null)

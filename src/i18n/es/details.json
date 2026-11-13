@@ -251,7 +251,7 @@
         "vehicle": "Los vehículos conducidos",
         "destructible": "Los objetos que se rompen en pedazos"
       },
-      "shapeHint": "El volumen que colisiona: «Automática» lo deduce de la forma; si no, una forma simple, más rápida de calcular",
+      "shapeHint": "The volume that collides: “Automatic” derives it from the shape, otherwise a simple shape, cheaper to compute. A “Compound” shape is made of parts an agent gives it.",
       "halfExtentsHint": "Medias dimensiones de la caja de colisión en metros, a cada lado de su centro, antes de la escala",
       "radiusHint": "Radio del volumen de colisión, en metros, antes de la escala",
       "halfHeightHint": "La mitad de la altura de la parte recta del volumen, en metros, antes de la escala"

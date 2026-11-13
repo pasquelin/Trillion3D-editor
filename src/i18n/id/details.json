@@ -251,7 +251,7 @@
         "vehicle": "Kendaraan yang dikemudikan",
         "destructible": "Objek yang pecah berkeping-keping"
       },
-      "shapeHint": "Volume yang bertabrakan: “Otomatis” menurunkannya dari bentuk, selain itu bentuk sederhana, lebih murah dihitung",
+      "shapeHint": "The volume that collides: “Automatic” derives it from the shape, otherwise a simple shape, cheaper to compute. A “Compound” shape is made of parts an agent gives it.",
       "halfExtentsHint": "Setengah ukuran kotak tabrakan dalam meter, di setiap sisi pusatnya, sebelum penskalaan",
       "radiusHint": "Radius volume tabrakan, dalam meter, sebelum penskalaan",
       "halfHeightHint": "Setengah tinggi bagian lurus volume, dalam meter, sebelum penskalaan"
