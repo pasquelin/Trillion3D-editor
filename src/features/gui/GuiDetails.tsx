@@ -28,6 +28,7 @@ import {
   isUiResolutionPreset,
   uiResolutionOf,
 } from '@shared/domain/uiResolution'
+import { ExplainedChoice } from '@/components/ExplainedChoice'
 import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
@@ -56,7 +57,7 @@ import {
   takesStackShare,
   type GuiRow,
 } from './guiFieldRules'
-import { EdgesRow, ExplainedChoice, SizeRow, SizingRow } from './GuiFields'
+import { EdgesRow, SizeRow, SizingRow } from './GuiFields'
 import { EDIT_GESTURE } from '@/core/gesture'
 
 type Patch = (fields: Record<string, unknown>) => void

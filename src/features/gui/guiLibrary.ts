@@ -43,7 +43,7 @@ export const GUI_FAMILIES: readonly TemplateFamily<GuiTemplate>[] = [
 ]
 
 /** The canvas of a template drawn for a phone: sizes are pixels there, nothing scales them. */
-const DESIGNS: Partial<Record<GuiTemplate, UiSize | null>> = {
+const DESIGNS: Partial<Record<GuiTemplate, UiSize>> = {
   virtualGamepad: UI_RESOLUTIONS.phoneLandscape,
   phoneHud: UI_RESOLUTIONS.phoneLandscape,
   phoneMenu: UI_RESOLUTIONS.phonePortrait,
