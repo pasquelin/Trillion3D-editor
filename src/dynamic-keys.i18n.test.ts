@@ -25,6 +25,7 @@ import {
   TRIGGER_SHAPES,
   JOINT_KINDS,
   SIX_DOF_AXES,
+  ToneMapping,
   UV_MODES,
 } from '@/model/level'
 import { GROUND_MATERIAL_CHANNELS } from '@/model/world'
@@ -137,7 +138,9 @@ import {
 } from '@shared/domain/ui'
 import { UI_RESOLUTION_IDS } from '@shared/domain/uiResolution'
 import { TONE_CHANNELS } from '@/engines/canvas/adjustmentParams'
-import { TEXT_ALIGNS } from '@/engines/canvas/canvasState'
+import { TEXT_ALIGNS, TEXT_SIDES } from '@/engines/canvas/canvasState'
+import { BACKDROPS } from '@/features/details/backdrop'
+import { MIX_GROUPS } from '@/model/sound'
 import { NOISE_DISTRIBUTIONS, OFFSET_EDGES } from '@/engines/canvas/pictureFilter'
 import { UI_TEMPLATE_IDS } from '@shared/domain/uiTemplates'
 import { isRecord } from '@shared/guards'
@@ -320,6 +323,10 @@ const COMPOSED_KEYS: readonly string[] = [
   ]),
   ...MATERIAL_DOMAINS.map(domain => `material.domains.${domain}`),
   ...BLEND_MODES.map(mode => `material.blendModes.${mode}`),
+  ...ToneMapping.options.map(curve => `details.post.toneMappings.${curve}`),
+  ...BACKDROPS.map(backdrop => `details.settings.backdrops.${backdrop}`),
+  ...TEXT_SIDES.map(side => `text.sides.${side}`),
+  ...MIX_GROUPS.map(group => `sound.groups.${group}`),
   ...GRAPH_SHADING_MODELS.map(model => `material.shadingModels.${model}`),
   ...BLENDABLE_LOCATIONS.map(location => `material.blendableLocations.${location}`),
   ...PREVIEW_SHAPES.map(shape => SHAPE_LABELS[shape]),
@@ -549,6 +556,13 @@ const COMPOSED_KEYS: readonly string[] = [
   ]),
 ]
 
+/** Every component of the editor, as text: where a row's `prefix` is written. */
+const COMPONENTS: Record<string, string> = import.meta.glob(['./**/*.tsx', '!./**/*.test.tsx'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+
 describe('every key the editor composes', () => {
   it.each(LANGUAGES.map(language => language.code))('is in the %s bundle', code => {
     const missing = COMPOSED_KEYS.filter(key => typeof resolve(code, key) !== 'string')
@@ -559,5 +573,21 @@ describe('every key the editor composes', () => {
   // A list that came back empty would leave the check above green over nothing.
   it('reads every registry it names', () => {
     expect(COMPOSED_KEYS.length).toBeGreaterThan(60)
+  })
+
+  // A row's words are composed under its `prefix`: one this list never names ships its raw keys
+  // with every check above green. Each literal prefix a component writes is held here.
+  it('holds every prefix a choice row composes its words under', () => {
+    const prefixes = new Set(
+      Object.values(COMPONENTS).flatMap(code =>
+        [...code.matchAll(/\bprefix="([a-zA-Z][\w.]*[._])"/g)].map(([, prefix]) => prefix),
+      ),
+    )
+    const unheld = [...prefixes].filter(
+      prefix => !COMPOSED_KEYS.some(key => key.startsWith(prefix)),
+    )
+
+    expect(prefixes.size).toBeGreaterThan(30)
+    expect(unheld).toEqual([])
   })
 })

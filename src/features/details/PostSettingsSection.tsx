@@ -4,12 +4,11 @@ import { SliderField } from '@/components/SliderField'
 import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { HINT_LEFT } from '@/helpers/tooltip'
-import type { JsonValue, PostSettings } from '@/model/level'
+import { ToneMapping, type JsonValue, type PostSettings } from '@/model/level'
 import { useLevelStore } from '@/stores/level'
 import { ChoiceRow, NumberRow, ToggleRow } from './fields'
 
 const DEFAULT_CURVE: NonNullable<PostSettings['toneMapping']> = 'filmic'
-const TONE_MAPPINGS = ['none', 'filmic'] as const satisfies readonly PostSettings['toneMapping'][]
 
 /** What each field is where the level sets nothing: the engine's own (`bloomOptions.ts`,
  *  `environment.ts`), also the values a row's reset puts back. */
@@ -80,7 +79,7 @@ export function PostSettingsSection() {
         <ChoiceRow
           label={t('details.post.toneMapping')}
           value={current.toneMapping ?? DEFAULT_CURVE}
-          options={TONE_MAPPINGS}
+          options={ToneMapping.options}
           prefix="details.post.toneMappings."
           hint={t('details.post.toneMappingHint')}
           scId="world.post.toneMapping"
