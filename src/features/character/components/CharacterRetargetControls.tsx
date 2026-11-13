@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/Button'
 import { Collection } from '@/components/Collection/Collection'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { NumberField } from '@/components/NumberField'
 import { QuietNote } from '@/components/QuietNote'
 import { Row } from '@/components/Row'
@@ -72,8 +72,7 @@ export function CharacterRetargetSettings({ path }: { path: string }) {
     <>
       <SelectField<'travel' | 'inPlace'>
         label={t('character.retarget.root')}
-        hint={tipOf(t('character.document.rootHint'), blocked)}
-        disabled={Boolean(blocked)}
+        {...rowState(t('character.document.rootHint'), blocked)}
         value={view.settings.rootMotion}
         options={[
           { value: 'inPlace', label: t('character.retarget.inPlace') },
@@ -84,8 +83,7 @@ export function CharacterRetargetSettings({ path }: { path: string }) {
       />
       <ToggleField
         label={t('character.retarget.autoScale')}
-        hint={tipOf(t('character.document.autoScaleHint'), blocked)}
-        disabled={Boolean(blocked)}
+        {...rowState(t('character.document.autoScaleHint'), blocked)}
         value={scale === undefined}
         onChange={auto => tune({ scale: auto ? null : 1 })}
         scId="character.autoScale"
@@ -93,8 +91,7 @@ export function CharacterRetargetSettings({ path }: { path: string }) {
       <NumberField
         {...EDIT_GESTURE}
         label={t('character.retarget.scale')}
-        hint={tipOf(t('character.document.scaleHint'), handSet && needSentence(t, handSet, null))}
-        disabled={Boolean(handSet)}
+        {...rowState(t('character.document.scaleHint'), handSet && needSentence(t, handSet, null))}
         // While automatic, the 1 that turning it off starts from.
         value={scale ?? 1}
         min={0.01}
@@ -105,8 +102,7 @@ export function CharacterRetargetSettings({ path }: { path: string }) {
       />
       <TextField
         label={t('character.retarget.name')}
-        hint={tipOf(t('character.document.nameHint'), blocked)}
-        disabled={Boolean(blocked)}
+        {...rowState(t('character.document.nameHint'), blocked)}
         value={view.label}
         onChange={label => act('character.retune', { model: path, name: label })}
         scId="character.name"

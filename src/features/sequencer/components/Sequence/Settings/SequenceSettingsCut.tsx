@@ -6,7 +6,7 @@ import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import type { CameraCut, Sequence } from '@/model/sequence'
 import { useLevelStore } from '@/stores/level'
@@ -50,11 +50,10 @@ export function SequenceSettingsCut({
     >
       <SelectField
         label={t('sequencer.camera')}
-        hint={tipOf(
+        {...rowState(
           t('sequencer.cameraHint'),
           cameras.length === 0 ? t('sequencer.needs.camera') : undefined,
         )}
-        disabled={cameras.length === 0}
         scId="sequencer.camera"
         value={cameras.some(camera => camera.id === cut.cameraId) ? cut.cameraId : null}
         options={cameras.map(camera => ({ value: camera.id, label: camera.name }))}

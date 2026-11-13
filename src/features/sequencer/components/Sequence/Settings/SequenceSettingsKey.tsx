@@ -6,7 +6,7 @@ import { SliderField } from '@/components/SliderField'
 import { ToggleField } from '@/components/ToggleField'
 import { act } from '@/core/actions/registry'
 import { needSentence, type Need } from '@/features/details/fieldNeeds'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { choicesOf } from '@/features/shell/unionChoices'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import {
@@ -170,8 +170,7 @@ export function SequenceSettingsKey({
       <NumberField
         {...EDIT_GESTURE}
         label={t(row.label)}
-        hint={tipOf(t(row.hint), waiting('slope'))}
-        disabled={waits.slope !== null}
+        {...rowState(t(row.hint), waiting('slope'))}
         scId={row.label}
         value={(arrives ? shown.arriveWeight : shown.leaveWeight) ?? standard}
         min={0.01}
@@ -193,11 +192,10 @@ export function SequenceSettingsKey({
       {!holds && (
         <SelectField<Interpolation>
           label={t('sequencer.interpolation')}
-          hint={tipOf(
+          {...rowState(
             `${t('sequencer.interpolationHint')} ${interpolations.hintOf(shown.interpolation)}`,
             waiting('interpolation'),
           )}
-          disabled={waits.interpolation !== null}
           scId="sequencer.interpolation"
           value={shown.interpolation}
           options={interpolations.options}
@@ -207,11 +205,10 @@ export function SequenceSettingsKey({
       {!holds && (
         <SelectField<TangentMode>
           label={t('sequencer.tangents')}
-          hint={tipOf(
+          {...rowState(
             `${t('sequencer.tangentsHint')} ${tangentModes.hintOf(shown.tangentMode)}`,
             waiting('tangents'),
           )}
-          disabled={waits.tangents !== null}
           scId="sequencer.tangents"
           value={shown.tangentMode}
           options={tangentModes.options}
@@ -221,13 +218,12 @@ export function SequenceSettingsKey({
       {!holds && (
         <SelectField<WeightMode>
           label={t('sequencer.weightMode')}
-          hint={tipOf(
+          // Greyed only when none of the keys picked uses weights: the engine ignores those of a
+          // key whose slopes it works out itself, and of a linear one.
+          {...rowState(
             `${t('sequencer.weightModeHint')} ${weightModes.hintOf(weighted)}`,
             waiting('weights'),
           )}
-          // Greyed only when none of the keys picked uses weights: the engine ignores those of a
-          // key whose slopes it works out itself, and of a linear one.
-          disabled={waits.weights !== null}
           scId="sequencer.weightMode"
           value={weighted}
           options={weightModes.options}
@@ -251,8 +247,7 @@ export function SequenceSettingsKey({
         <NumberField
           {...EDIT_GESTURE}
           label={t('sequencer.slope')}
-          hint={tipOf(t('sequencer.slopeHint'), waiting('slope'))}
-          disabled={waits.slope !== null}
+          {...rowState(t('sequencer.slopeHint'), waiting('slope'))}
           scId="sequencer.arrive"
           value={shown.arrive}
           onChange={arrive => edit({ arrive, channel: 0 }, true)}
@@ -265,8 +260,7 @@ export function SequenceSettingsKey({
           <NumberField
             {...EDIT_GESTURE}
             label={t('sequencer.arrive')}
-            hint={tipOf(t('sequencer.arriveHint'), waiting('arrive'))}
-            disabled={waits.arrive !== null}
+            {...rowState(t('sequencer.arriveHint'), waiting('arrive'))}
             scId="sequencer.arrive"
             value={shown.arrive}
             onChange={arrive => edit({ arrive, channel: 0 }, true)}
@@ -274,8 +268,7 @@ export function SequenceSettingsKey({
           <NumberField
             {...EDIT_GESTURE}
             label={t('sequencer.leave')}
-            hint={tipOf(t('sequencer.leaveHint'), waiting('leave'))}
-            disabled={waits.leave !== null}
+            {...rowState(t('sequencer.leaveHint'), waiting('leave'))}
             scId="sequencer.leave"
             value={shown.leave}
             onChange={leave => edit({ leave, channel: 0 }, true)}

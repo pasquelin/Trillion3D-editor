@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/Button'
-import { greyed, tipOf } from '@/components/fieldDisabled'
+import { greyed, rowState, tipOf } from '@/components/fieldDisabled'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
@@ -98,11 +98,10 @@ export function QualityPresetSection({ section, scope, onScope, levelOpen }: Pro
         label={t('quality.scope')}
         value={scope}
         options={scopes.options}
-        hint={tipOf(
+        {...rowState(
           `${t('quality.scopeHint')} ${scopes.hintOf(scope)}`,
           levelOpen ? undefined : t('quality.needs.scene'),
         )}
-        disabled={!levelOpen}
         scId="quality.scope"
         onChange={onScope}
       />
