@@ -373,6 +373,7 @@ const COMPOSED_KEYS: readonly string[] = [
     `details.hlod.stages.${stage}`,
     `details.hlod.stageHints.${stage}`,
   ]),
+  ...['get', 'save', 'undo', 'redo'].map(step => `actions.hlodLayer.${step}`),
   // The particle system editor: its views, its stack's stages, modules and fields, the words of
   // their choices, and its templates in the « Nouveau… » window.
   ...PARTICLE_SYSTEM_VIEWS.flatMap(view => [
@@ -449,7 +450,7 @@ const COMPOSED_KEYS: readonly string[] = [
     `documents.particleTemplates.${template}`,
     `documents.particleTemplateHints.${template}`,
   ]),
-  ...['save', 'undo', 'redo'].map(step => `actions.particleSystem.${step}`),
+  ...['get', 'save', 'undo', 'redo'].map(step => `actions.particleSystem.${step}`),
   // The sky: its dials, each with the sentence that explains it, its projections, and the sizes
   // File › Export the sky offers.
   ...ADJUSTMENT_FIELDS.flatMap(field => [field.labelKey, field.hintKey]),
@@ -479,7 +480,7 @@ const COMPOSED_KEYS: readonly string[] = [
     `dataTable.menu.${row}`,
     `dataTable.menu.${row}Hint`,
   ]),
-  ...['save', 'undo', 'redo'].map(step => `actions.dataTable.${step}`),
+  ...['get', 'save', 'undo', 'redo'].map(step => `actions.dataTable.${step}`),
   'details.kinds.particleEffect',
   'place.descriptions.particleEffect',
   'place.categories.effects',

@@ -2,8 +2,8 @@ import { z } from 'zod'
 import { defineAction, editContext, runPart, type ActionDef } from '@/core/actions/registry'
 import { checkBuilder, checkLayerSettings } from '@/features/compile/hlodInput'
 import { partitionOf, sceneLayerOf } from '@/features/level/partitionRule'
-import { UNNAMED } from '@/features/library/templateWords'
 import { heldDocuments } from '@/features/document/documentKinds'
+import { createFields } from '@/features/document/fileDocumentFamily'
 import { keyedQueue } from '@/helpers/keyedQueue'
 import {
   HLOD_LAYER_EXTENSION,
@@ -137,15 +137,13 @@ const READ_ACTIONS: ActionDef[] = [
       templates: HLOD_LAYER_TEMPLATES,
     }),
   }),
-  defineAction({
-    name: 'hlodLayer.get',
-    title: 'actions.hlodLayer.get',
-    description: `Reads an HLOD layer as the editor holds it (unsaved edits included): the layer, whether it is dirty, and the problem a save would report. ${FORMAT_HINT}`,
-    input: z.object({ path: PATH }),
-    risk: 'read',
-    unavailable: noProject,
-    run: async ({ path }) => answer(await family.target(path, false)),
-  }),
+  family.getAction(
+    {
+      path: PATH,
+      description: `Reads an HLOD layer as the editor holds it (unsaved edits included): the layer, whether it is dirty, and the problem a save would report. ${FORMAT_HINT}`,
+    },
+    answer,
+  ),
 ]
 
 const EDIT_ACTIONS: ActionDef[] = [
@@ -155,13 +153,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     description: `Creates an HLOD layer from a starting point in <name>${HLOD_LAYER_EXTENSION} of the hlod role's folder (${HLOD_FOLDER} by default, found by its role marker, laid down if missing) or of folder, opens it and returns its path and layer. Starting points, named by what the stand-ins are, whatever they stand for: light (instanced: the objects themselves, lighter), merged (merge: one mesh and one material per cell), simplified (simplify: merged then fewer triangles), silhouette (approximate: a new hull with captured textures, the lightest, for the farthest). hlodLayer.createChain makes the engine's whole default chain at once. ${FORMAT_HINT}`,
     input: z.object({
       template: HlodLayerTemplate.default('merged'),
-      name: z
-        .string()
-        .min(1)
-        .optional()
-        .describe(`File name without extension, e.g. "Buildings". ${UNNAMED}`),
-      folder: z.string().optional().describe(`Project folder; default "${HLOD_FOLDER}"`),
-      open: z.boolean().default(true),
+      ...createFields('Buildings', HLOD_FOLDER),
     }),
     risk: 'files',
     unavailable: noProject,

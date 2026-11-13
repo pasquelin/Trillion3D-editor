@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { isUnder } from '@shared/domain/folder'
 import { messageOf } from '@shared/guards'
 import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
+import { UNNAMED } from '@/features/library/templateWords'
 import { frontPathOf, openDocument, type DocumentKind } from '@/features/shell/documents'
 import { sameValues } from '@/helpers/objects'
 import type { FileDocuments } from '@/stores/fileDocuments'
@@ -34,11 +35,14 @@ type HistoryWords = {
   redo: string
 }
 
+/** What the family's `get` says to an agent, and the file it takes. */
+type GetWords = { path: z.ZodType<string | undefined>; description: string }
+
 /**
  * The gestures every family edited as forms shares (`inputMap.*`, `material.*`, …): which file an
- * action means, the files of the project, and saving, undoing and redoing one — the GUI editor's
- * `target` (`gui/actions`) for these families. Each family writes its own edits over these, so
- * every one keeps its own description for an agent.
+ * action means, the files of the project, and reading, saving, undoing and redoing one — the GUI
+ * editor's `target` (`gui/actions`) for these families. Each family writes its own edits over
+ * these, so every one keeps its own description for an agent.
  */
 export function fileFamily<T>(spec: FileFamilySpec<T>) {
   const { kind, documents, schema, extension, within, noun } = spec
@@ -219,11 +223,12 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
     }
   }
 
+  // Composed from the kind, so `dynamic-keys.i18n.test.ts` is the guard that checks them.
+  const titleOf = (step: 'get' | 'save' | 'undo' | 'redo') => `actions.${kind}.${step}`
+
   /** `save`, `undo` and `redo`: what ⌘S, ⌘Z and ⇧⌘Z run in the family's tab. */
   function historyActions(words: HistoryWords): ActionDef[] {
     const input = z.object({ path: words.path })
-    // Composed from the kind, so `dynamic-keys.i18n.test.ts` is the guard that checks them.
-    const titleOf = (step: 'save' | 'undo' | 'redo') => `actions.${kind}.${step}`
     return [
       defineAction({
         name: `${kind}.save`,
@@ -261,5 +266,44 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
     ]
   }
 
-  return { target, list, edit, replace, save, held, value, checked, open, historyActions }
+  /** `get`: the file as held, read without bringing its tab forward, as `answer` says it. */
+  function getAction(words: GetWords, answer: (path: string) => unknown): ActionDef {
+    return defineAction({
+      name: `${kind}.get`,
+      title: titleOf('get'),
+      description: words.description,
+      input: z.object({ path: words.path }),
+      risk: 'read',
+      unavailable: noProject,
+      run: async ({ path }) => answer(await target(path, false)),
+    })
+  }
+
+  return {
+    target,
+    list,
+    edit,
+    replace,
+    save,
+    held,
+    value,
+    checked,
+    open,
+    getAction,
+    historyActions,
+  }
 }
+
+/**
+ * What a family's `create` takes beside its starting point: the file's name (`example` shows one),
+ * its folder (`folder` by default) and whether its tab opens.
+ */
+export const createFields = (example: string, folder: string) => ({
+  name: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(`File name without extension, e.g. "${example}". ${UNNAMED}`),
+  folder: z.string().optional().describe(`Project folder; default "${folder}"`),
+  open: z.boolean().default(true),
+})
