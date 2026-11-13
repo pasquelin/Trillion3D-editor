@@ -1,6 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { Select } from '@/components/Select'
-import { fieldHandle } from '@/components/scHandle'
 import { SETTING_COLUMN } from '@/components/Setting/settingStyles'
 import { Spinner } from '@/components/Spinner'
 import { presetChange } from '@/features/engine/quality'
@@ -16,6 +14,7 @@ import {
 } from '@/stores/settingsDraft'
 import { helpIdOf } from '@/components/Setting/SettingLine'
 import { GateableLine } from '../Setting/GateableLine'
+import { SettingRowControl } from '../Setting/SettingRowControl'
 import type { Scope } from '../sections'
 
 /** What the engine starts on, and what a group follows until it is given its own level. */
@@ -56,20 +55,16 @@ function QualityLine({ draft, stored, fallback, title, help, choices, onStage }:
   }
   const id = `setting-${key}`
   const control = (
-    <Select
+    <SettingRowControl
+      descriptor={{ kind: 'choice', options: choices.options, source: {} }}
       id={id}
-      data-sc={fieldHandle(key)}
-      aria-describedby={helpIdOf(id)}
-      className="w-full max-w-xs"
+      scId={key}
+      describedBy={helpIdOf(id)}
       value={value}
-      onChange={event => set(event.target.value)}
-    >
-      {choices.options.map(option => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </Select>
+      onChange={next => {
+        if (typeof next === 'string') set(next)
+      }}
+    />
   )
   return (
     <GateableLine

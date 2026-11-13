@@ -23,6 +23,15 @@ export const tipOf = (hint: string | undefined, blocked?: string) => {
   return said ? HINT_LEFT(said) : undefined
 }
 
+/**
+ * A shared field's tooltip and grey at once, from its sentence and what it waits on (`tipOf`):
+ * spread on the field, so every row greys by the same rule.
+ */
+export const rowState = (hint: string | undefined, blocked?: string) => ({
+  hint: tipOf(hint, blocked),
+  disabled: blocked !== undefined,
+})
+
 /** What `greyed` returns: attributes to spread, and the class to merge into the control's own. */
 type Greyed = {
   'aria-disabled'?: true
