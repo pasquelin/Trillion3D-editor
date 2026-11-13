@@ -37,30 +37,39 @@ import {
   type Gesture,
 } from './navigationMath'
 import { inRect } from './panes'
+import type { Sight } from './sight'
 
 /**
- * The level viewport's camera, driven the way the chosen navigation preset says (AI Desktop
- * Studio's `ViewportNavigation` and `SceneRenderer` flight, on the Trillion3D camera).
+ * A view's camera, driven the way the chosen navigation preset says (AI Desktop Studio's
+ * `ViewportNavigation` and `SceneRenderer` flight, on the Trillion3D camera).
  *
  * The engine's orbit controller binds its gestures for good — primary drag turns, any other pans,
  * the wheel zooms — and no preset can be spelled with it. So the world's controller is set to
- * `none`, which the engine reserves for « a page that poses the camera itself », and every gesture
- * is written here on `world.camera`. `world.controls.target` stays the point the view looks at,
- * on the line of sight, which is what `cameraPose`, `placeCamera` and `frame` read.
+ * `none` (`viewport.ts`), which the engine reserves for « a page that poses the camera itself »,
+ * and every gesture is written here on the view's own eye (`Sight.camera` as it attaches). Its
+ * `target` stays the point the view looks at, on the line of sight, which is what `cameraPose`,
+ * `placeCamera` and `frame` read.
  */
 
 type NavigationHost = {
   /** What a pointer ray may meet: the level, never the grid or the handles. */
   root: Object3D
+  /** What the view does not draw under `root`: a pivot never lands on it. */
+  unseen: readonly Object3D[]
   /** The rectangle of the canvas the editor's eye is drawn over — the first pane of the quad
    *  layout —, CSS pixels from its top left; the whole canvas when null. A press or a wheel outside
    *  it belongs to another view. */
   area(): ViewRect | null
   objectOf(id: string): Object3D | null
   selection(): readonly string[]
+  /** The view driven: its eye as it attaches is the one the gestures move. */
+  sight: Sight
+  /** Whether it is the view the actions reach (`viewportRegistry.ts`): the movement keys fly
+   *  that one alone unless a gesture holds the flight here. */
+  edited(): boolean
 }
 
-type Navigation = {
+export type Navigation = {
   /** The persistent walk mode: pointer captured, the mouse is the head, the keys fly. */
   readonly navigating: boolean
   /** How many times a gesture of the person's moved the camera: a click or a rectangle during
@@ -72,11 +81,6 @@ type Navigation = {
   setFlySpeed(speed: number): void
   dispose(): void
 }
-
-let current: Navigation | null = null
-
-/** The navigation of the viewport mounted now, for the commands that drive it. */
-export const currentNavigation = (): Navigation | null => current
 
 type Point = { clientX: number; clientY: number }
 
@@ -102,8 +106,8 @@ export function attachNavigation(
   canvas: HTMLCanvasElement,
   host: NavigationHost,
 ): Navigation {
-  world.controls.kind = 'none'
-  const camera = world.camera
+  const { sight } = host
+  const camera = sight.camera
 
   let flight: Flight | null = null
   let navigating = false
@@ -129,11 +133,11 @@ export function attachNavigation(
     world.invalidate()
   }
   const target = (): V3 => {
-    const t = world.controls.target
+    const t = sight.target
     return { x: t.x, y: t.y, z: t.z }
   }
   const setTarget = (point: V3): void => {
-    world.controls.target.set(point.x, point.y, point.z)
+    sight.target.set(point.x, point.y, point.z)
   }
   /** The target put back on the line of sight, and the camera told what it frames. A pivot the
    *  camera went past is not one to turn around: the point ahead of it is. */
@@ -173,10 +177,11 @@ export function attachNavigation(
   }
   const width = (): number => box().width || 1
   const height = (): number => box().height || 1
-  /** A game running, or the first pane of the quad layout looking through a side, whose own
-   *  gestures then drive it (`paneNavigation.ts`): either way the editor's eye is not on screen. */
+  /** A game running, the first pane of the quad layout looking through a side, whose own
+   *  gestures then drive it (`paneNavigation.ts`), or a sequence's camera cut: either way the
+   *  editor's eye is not on screen. */
   const playing = (): boolean =>
-    useEditorStore.getState().play === 'playing' || world.camera !== camera
+    useEditorStore.getState().play === 'playing' || sight.camera !== camera
 
   /** The world ray through a canvas point, from the camera's own optics. */
   const rayAt = (x: number, y: number): { origin: V3; direction: V3 } => {
@@ -224,10 +229,14 @@ export function attachNavigation(
     return onScreen(projected(centre)) ? centre : null
   }
 
-  /** What the pointer's ray meets, an object first: the engine answers a frame or so later. */
+  /** What the pointer's ray meets, an object first: the engine answers a frame or so later. The
+   *  point is the eye's area's; the ray is read in the canvas, through that area. */
   const metUnder = async (x: number, y: number): Promise<V3 | null> => {
     try {
-      const hit = await world.raycast({ x, y }, { objects: [host.root] })
+      const area = host.area()
+      const at = { x: x + (area?.x ?? 0), y: y + (area?.y ?? 0) }
+      const ray = engine.canvasRay(camera, canvas, at, undefined, area ?? undefined)
+      const hit = await world.raycast(ray, { objects: [host.root], skip: host.unseen })
       return hit ? { x: hit.point.x, y: hit.point.y, z: hit.point.z } : null
     } catch {
       // A canvas with no size yet answers nothing worth turning around.
@@ -373,7 +382,8 @@ export function attachNavigation(
     playing() || takesKey(event) || modalOpen()
 
   const onFlightKeyDown = (event: KeyboardEvent): void => {
-    if (!flying() || keyboardElsewhere(event)) return
+    // Two views of one scene side by side: the keys fly the one the actions reach.
+    if (!flying() || keyboardElsewhere(event) || (!flightHeld() && !host.edited())) return
     // On the CODE, never the signature: Shift is boost, and would sign every direction `Shift+…`.
     const motion = motionFor(event.code, event)
     if (!motion) return
@@ -608,7 +618,6 @@ export function attachNavigation(
     },
     dispose() {
       navigation.setNavigating(false)
-      useEditorStore.setState({ flySpeed: null })
       if (frame) cancelAnimationFrame(frame)
       drags.dispose()
       canvas.removeEventListener('pointerdown', onPointerDown)
@@ -624,9 +633,7 @@ export function attachNavigation(
       window.removeEventListener('blur', onBlur)
       document.removeEventListener('pointerlockchange', onLockChange)
       canvas.style.touchAction = touchAction
-      if (current === navigation) current = null
     },
   }
-  current = navigation
   return navigation
 }

@@ -83,6 +83,7 @@
         "details": "Öffnet oder schließt Details: die Einstellungen des Ausgewählten oder der Szene, wenn nichts ausgewählt ist",
         "quality": "Öffnet oder schließt Renderqualität: die Voreinstellung und die Qualitätsgruppen der Engine",
         "gameMode": "Öffnet oder schließt den Spielmodus: die Szenen, auf denen das Spiel und der Editor öffnen, und wie das Projekt und die geöffnete Szene gespielt werden",
+        "sequencer": "Öffnet oder schließt den Sequencer: die Spuren, die Keys und die Einstellungen der Sequenz, deren Tab auf dem Bildschirm ist",
         "content": "Öffnet oder schließt den Inhaltsbrowser: die Dateien des Projekts",
         "log": "Öffnet oder schließt das Ausgabeprotokoll: was der Editor, das Spiel und die KI-Agenten melden",
         "problems": "Öffnet oder schließt Probleme: die Fehler und Warnungen der geöffneten Skripte, ein Klick führt zur Zeile",

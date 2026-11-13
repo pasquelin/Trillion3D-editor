@@ -1,3 +1,4 @@
+import { create } from 'zustand'
 import { documentIdParts, frontKind, useFrontDocument } from '@/features/shell/documents'
 import { actorsById } from '@/model/hierarchy'
 import { useEditorStore, type EditorMode } from '@/stores/editor'
@@ -13,9 +14,16 @@ import { modelModeKeeps } from './viewportToolFacts'
 
 /**
  * The level document the viewport edits follows the tab in front: the scene's for its own tab and
- * its sequences', a model's or a pawn's for theirs (`sceneDocument`), each in the modes its tab
+ * its sequence's, a model's or a pawn's for theirs (`sceneDocument`), each in the modes its tab
  * offers.
  */
+
+/**
+ * The last tab brought in front that edits a level document — the scene's, a sequence's, a
+ * model's, a pawn's —, whose view the actions reach (`useViewport`); a tab of any other kind leaves
+ * it as it is. The scene's and a sequence's edit one document, each through a view of its own.
+ */
+export const useEditedTab = create<{ id: string | null }>(() => ({ id: null }))
 
 /**
  * The level document a tab edits: the scene for its own tab and its sequences', a model's or a
@@ -52,15 +60,16 @@ let sceneMode: EditorMode | null = null
 /**
  * The document edited made the front tab's again, once one of its documents is open. Each tab
  * works in its own modes (`modesOf`): one it does not offer falls back to Select, the scene's own
- * kept and given back with the scene.
+ * kept and given back with the scene's own tab.
  */
 export function editFrontDocument(): void {
   const id = useFrontDocument.getState().id
   const key = levelDocumentOfTab(id)
   if (!key || !showLevelDocument(key)) return
+  useEditedTab.setState({ id })
   const { mode } = useEditorStore.getState()
   const offered = modesOf(frontKind())
-  if (key === SCENE_DOCUMENT) {
+  if (frontKind() === 'level') {
     const back = [sceneMode, mode].find(one => one !== null && offered.includes(one)) ?? 'select'
     sceneMode = null
     if (back !== mode) useEditorStore.setState({ mode: back })

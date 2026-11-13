@@ -349,6 +349,8 @@
       "seek": "Oynatma kafasını taşı",
       "selectKeys": "Anahtarları seç",
       "lockCameraCuts": "Görünüm alanını kamera kesmelerinden görüntüle",
+      "letterbox": "Sekans görünümünün siyah bantları",
+      "safeFrames": "Sekans görünümünün güvenli çerçeveleri",
       "showCurves": "Eğrileri göster",
       "addAudio": "Sekansa ses ekle",
       "editAudio": "Sekanstaki bir sesi değiştir",

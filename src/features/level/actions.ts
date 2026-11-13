@@ -3,6 +3,7 @@ import { folderField } from '@shared/domain/folderRole'
 import { upgradedPlayer } from '@/model/levelUpgrade'
 import { GameModeField, inheriting } from '@/model/gameMode'
 import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
+import { jointMove, SCENE_HISTORY } from '@/features/sequencer/jointHistory'
 import { replacingScene } from '@/features/sequencer/sequencerTrail'
 import { KEPT, LeavingAnswer } from '@/features/shell/Document/unsavedDocuments'
 import { createActor, createComponent } from '@/model/factory'
@@ -584,20 +585,26 @@ export const LEVEL_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'level.undo',
     title: 'actions.level.undo',
-    description: 'Undoes the last edit of the scene.',
+    description: `Undoes the last edit of the scene (⌘Z). While a Level Sequence's tab is open with the scene, the scene and that sequence share ⌘Z: the most recent step of the two histories is undone, whichever tab is in front, and \`history\` says which ("${SCENE_HISTORY}" or the sequence's path), as levelSequence.undo does.`,
     input: z.object({}),
     risk: 'edit',
     unavailable: noLevel,
-    run: () => ({ undone: undoLevel() }),
+    run: () => {
+      const joint = jointMove('undo', SCENE_HISTORY)
+      return joint ? { undone: joint.moved, history: joint.history } : { undone: undoLevel() }
+    },
   }),
   defineAction({
     name: 'level.redo',
     title: 'actions.level.redo',
-    description: 'Redoes the last undone edit of the scene.',
+    description: `Redoes the last undone edit of the scene (⇧⌘Z). While a Level Sequence's tab is open with the scene, the step redone is the one undone last of the two histories, the scene's and that sequence's, and \`history\` says which ("${SCENE_HISTORY}" or the sequence's path).`,
     input: z.object({}),
     risk: 'edit',
     unavailable: noLevel,
-    run: () => ({ redone: redoLevel() }),
+    run: () => {
+      const joint = jointMove('redo', SCENE_HISTORY)
+      return joint ? { redone: joint.moved, history: joint.history } : { redone: redoLevel() }
+    },
   }),
   defineAction({
     name: 'level.save',

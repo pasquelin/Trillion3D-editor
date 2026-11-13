@@ -1,5 +1,5 @@
 import { mdiFormatVerticalAlignBottom } from '@mdi/js'
-import { Fragment, useMemo } from 'react'
+import { Fragment, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { GreyedGroup } from '@/components/GreyedGroup'
@@ -19,6 +19,7 @@ import { snapArmed, type SnapKind } from '../snapping'
 import { SNAP_STEP_CONTROLS, useSnapReading } from './snapControls'
 import { snapBarWaits, viewIsFlat } from './snapBarWaits'
 import { modesOf, useEditedKind } from '../documentModes'
+import type { DocumentKind } from '@/features/shell/documents'
 import { ViewportModeControl } from './ViewportModeControl'
 import { ViewportSnapPlay } from './ViewportSnapPlay'
 import { ViewportSnapStepMenu } from './ViewportSnapStepMenu'
@@ -41,6 +42,10 @@ type ViewportSnapBarProps = {
    * own, which a page has not.
    */
   overGame?: boolean
+  /** What this view alone sets — a sequence's view its letterbox and safe frames —, before Play. */
+  extra?: ReactNode
+  /** The kind of the tab the view is drawn in, whose modes it offers; absent, the edited one's. */
+  kind?: DocumentKind
 }
 
 /**
@@ -48,10 +53,11 @@ type ViewportSnapBarProps = {
  * behind its own rule, the game's transport (AI Desktop Studio's `SceneSnapBar`). The editor adds
  * the editor mode dropdown in front, which the studio has no equivalent of.
  */
-export function ViewportSnapBar({ after, overGame }: ViewportSnapBarProps) {
+export function ViewportSnapBar({ after, overGame, extra, kind: tab }: ViewportSnapBarProps) {
   const { t } = useTranslation()
   const model = useLevelStore(editsModel)
-  const kind = useEditedKind()
+  const edited = useEditedKind()
+  const kind = tab ?? edited
   const snap = useEditorStore(
     useShallow(state => ({
       snapping: state.snapping,
@@ -187,6 +193,13 @@ export function ViewportSnapBar({ after, overGame }: ViewportSnapBarProps) {
               </GreyedGroup>
             </Fragment>
           ))}
+
+          {extra && (
+            <>
+              <Separator />
+              {extra}
+            </>
+          )}
 
           {/* Last, behind its own rule: starting a game is not one of the things one changes
               WHILE manipulating, and it is the only control of this bar that leaves the editor.

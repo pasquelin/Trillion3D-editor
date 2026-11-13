@@ -349,6 +349,8 @@
       "seek": "再生ヘッドを移動",
       "selectKeys": "キーを選択",
       "lockCameraCuts": "ビューをカメラ カットにロック",
+      "letterbox": "シーケンスのビューの黒帯",
+      "safeFrames": "シーケンスのビューのセーフフレーム",
       "showCurves": "カーブを表示",
       "addAudio": "シーケンスにサウンドを追加",
       "editAudio": "シーケンスのサウンドを変更",

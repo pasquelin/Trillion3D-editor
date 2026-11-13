@@ -27,10 +27,10 @@ export type FileFamilySpec<T> = {
   /** `control map`, `animation graph`: how a refusal names one. */
   noun: string
   /**
-   * Where a family worked outside a tab of its own shows its file — a Level Sequence, in the
-   * Sequencer: the one an action given no path acts on (`current`), how an action brings one into
-   * view (`show`), and what a refusal says when none is there (`none`). Absent: the tab in front,
-   * and its tab.
+   * Where a family shown one file at a time shows it — a Level Sequence, in its one tab, on the
+   * Sequencer's trail: the one an action given no path acts on (`current`), how an action brings
+   * one into view (`show`), and what a refusal says when none is there (`none`). Absent: the tab in
+   * front, and its tab.
    */
   shown?: { current(): string | null; show(path: string): void; none: string }
 }
@@ -41,6 +41,11 @@ type HistoryWords = {
   save: string
   undo: string
   redo: string
+  /**
+   * The move asked of `path` taken in a history it shares — a sequence's ⌘Z with its scene's
+   * (`jointHistory.ts`) —: what it did and in which history, or null when the file steps alone.
+   */
+  joint?: (move: 'undo' | 'redo', path: string) => { moved: boolean; history: string } | null
 }
 
 /** What the family's `get` says to an agent, and the file it takes. */
@@ -262,6 +267,8 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
         unavailable: noProject,
         run: async ({ path }) => {
           const at = await target(path)
+          const joint = words.joint?.('undo', at)
+          if (joint) return { undone: joint.moved, history: joint.history, ...stoppedBy(at) }
           return { undone: documents.undo(at), ...stoppedBy(at) }
         },
       }),
@@ -274,6 +281,8 @@ export function fileFamily<T>(spec: FileFamilySpec<T>) {
         unavailable: noProject,
         run: async ({ path }) => {
           const at = await target(path)
+          const joint = words.joint?.('redo', at)
+          if (joint) return { redone: joint.moved, history: joint.history, ...stoppedBy(at) }
           return { redone: documents.redo(at), ...stoppedBy(at) }
         },
       }),

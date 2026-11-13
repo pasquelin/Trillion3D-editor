@@ -14,6 +14,7 @@
     "landscape": "地形",
     "quality": "渲染质量",
     "gameMode": "游戏模式",
+    "sequencer": "Sequencer",
     "foliage": "植被",
     "history": "撤销历史",
     "preview": "预览",
@@ -246,6 +247,7 @@
   },
   "outliner": {
     "root": "场景",
+    "sequence": "序列",
     "noLevel": "打开一个场景以查看它的内容。",
     "newFolder": "新建文件夹",
     "newFolderHint": "在场景的根层级创建一个组；如果有选区，则围绕选区创建，然后打开其名称进行编辑。组用于收纳 Actor：移动组，它们会一起移动。",

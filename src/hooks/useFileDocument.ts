@@ -17,6 +17,11 @@ type FileDocumentPort<T> = {
   kind: DocumentKind
   /** The three sentences a file document says about itself, already translated. */
   messages: { loadFailed: string; invalid: string; writeFailed: string }
+  /**
+   * Whether this view hears ⌘Z and ⇧⌘Z for the file while its tab is in front; false for a second
+   * view of it that only reads it — the Sequencer under a sequence's tab, which hears them.
+   */
+  hears?: boolean
 }
 
 type FileDocument<T> = {
@@ -53,6 +58,7 @@ export function useFileDocument<T>({
   documents,
   kind,
   messages,
+  hears = true,
 }: FileDocumentPort<T>): FileDocument<T> {
   const entry = documents.useEntries(state => state.entries[path] ?? null)
   const [failed, setFailed] = useState(false)
@@ -74,7 +80,7 @@ export function useFileDocument<T>({
     }
   }, [documents, path, loaded])
 
-  useDocumentKeys(front && loaded, path, SCOPES, keys)
+  useDocumentKeys(hears && front && loaded, path, SCOPES, keys)
 
   // A form writes its document straight, as a step of the gesture its field holds; the rest of a
   // drag a ⌘Z took back lands nowhere.

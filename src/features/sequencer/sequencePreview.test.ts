@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { LoadedModel, Object3D, Sequence as EngineSequence } from 'trillion3d'
 import { beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import type { Viewport } from '@/engine/viewport'
+import type { BorrowedViewport } from '@/engine/viewport'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor } from '@/model/level'
 import { emptyChannels, emptySequence, type Sequence, type SequenceKey } from '@/model/sequence'
@@ -72,10 +72,11 @@ describe('a sequence previewed in the viewport', () => {
       objectOf: () => null,
       spawnPreview: () => UNSEEN,
       markers: () => [],
-      setGameView: vi.fn(),
+      setHandlesAside: vi.fn(),
+      sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
-    createSequencePreview(viewport as unknown as Viewport).show({
+    createSequencePreview(viewport as unknown as BorrowedViewport).show({
       composed: composeSequence(emptySequence('custom', 'level'), () => null),
       time: 0,
       level: emptyLevel('Test'),
@@ -117,11 +118,12 @@ describe('a sequence previewed in the viewport', () => {
       objectOf: () => null,
       spawnPreview: () => UNSEEN,
       markers: () => [],
-      setGameView: vi.fn(),
+      setHandlesAside: vi.fn(),
+      sight: { camera: {} },
     }
     const onFailed = vi.fn()
     // `as`: the members of a viewport a preview uses.
-    const preview = createSequencePreview(viewport as unknown as Viewport)
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
     const frame = {
       composed: composeSequence(emptySequence('custom', 'level'), () => null),
       time: 0,
@@ -169,10 +171,11 @@ describe('a sequence previewed in the viewport', () => {
       objectOf: () => null,
       spawnPreview: () => UNSEEN,
       markers: () => [],
-      setGameView: vi.fn(),
+      setHandlesAside: vi.fn(),
+      sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
-    const preview = createSequencePreview(viewport as unknown as Viewport)
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
     preview.show({
       composed: composeSequence(emptySequence('custom', 'level'), () => null),
       time: 0,
@@ -222,10 +225,11 @@ describe('a sequence previewed in the viewport', () => {
       objectOf: () => null,
       spawnPreview: (actor: Actor) => noted(order, actor.name),
       markers: () => [],
-      setGameView: vi.fn(),
+      setHandlesAside: vi.fn(),
+      sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
-    const preview = createSequencePreview(viewport as unknown as Viewport)
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
     const composed = composeSequence(emptySequence('custom', 'level'), () => null)
     const frame = (spawn: Actor) => ({
       composed: { ...composed, spawns: [spawn] },
@@ -252,7 +256,7 @@ describe('a sequence previewed in the viewport', () => {
    * whose template the test edits (`edit`), built by `spawn` (by default noted only); what is let go
    * and taken away, in its order.
    */
-  function editedGhost(spawn?: Viewport['spawnPreview']) {
+  function editedGhost(spawn?: BorrowedViewport['spawnPreview']) {
     const order: string[] = []
     const asked: (() => void)[] = []
     let made = 0
@@ -288,10 +292,11 @@ describe('a sequence previewed in the viewport', () => {
       objectOf: () => null,
       spawnPreview: spawn ?? ((actor: Actor) => noted(order, `${actor.name} ${++built}`)),
       markers: () => [],
-      setGameView: vi.fn(),
+      setHandlesAside: vi.fn(),
+      sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
-    const preview = createSequencePreview(viewport as unknown as Viewport)
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
     const composed = composeSequence(emptySequence('custom', 'level'), () => null)
     let ghost = createActor('mesh', { name: 'Ghost' })
     const show = () =>
@@ -310,7 +315,7 @@ describe('a sequence previewed in the viewport', () => {
     return {
       order,
       preview,
-      setGameView: viewport.setGameView,
+      setHandlesAside: viewport.setHandlesAside,
       show,
       pass,
       edit: () => void (ghost = { ...ghost, visible: !ghost.visible }),
@@ -402,11 +407,12 @@ describe('a sequence previewed in the viewport', () => {
       markers: () => {
         throw new Error('markers refused')
       },
-      setGameView: vi.fn(),
+      setHandlesAside: vi.fn(),
+      sight: { camera: {} },
     }
     const onFailed = vi.fn()
     // `as`: the members of a viewport a preview uses.
-    const preview = createSequencePreview(viewport as unknown as Viewport)
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
     const composed = composeSequence(emptySequence('custom', 'level'), () => null)
     preview.show({
       composed: { ...composed, spawns: [createActor('mesh', { name: 'Ghost' })] },
@@ -434,7 +440,7 @@ describe('a sequence previewed in the viewport', () => {
   it('ends whole though a spawnable its sequence held refuses to go, and says so', async () => {
     const ghosts: string[] = []
     let built = 0
-    const { preview, show, pass, edit, make, setGameView } = editedGhost(actor => {
+    const { preview, show, pass, edit, make, setHandlesAside } = editedGhost(actor => {
       const name = `${actor.name} ${++built}`
       return {
         detach: () => void ghosts.push(`${name} out of view`),
@@ -452,7 +458,7 @@ describe('a sequence previewed in the viewport', () => {
 
     expect(() => preview.end()).not.toThrow()
     expect(ghosts).toEqual(['Ghost 1 out of view', 'Ghost 2 out of view'])
-    expect(setGameView).toHaveBeenLastCalledWith(false)
+    expect(setHandlesAside).toHaveBeenLastCalledWith(false)
     expect(
       useLogStore.getState().entries.filter(one => one.text.includes('Ghost 1 refused')),
     ).toHaveLength(1)
@@ -514,10 +520,11 @@ describe('a sequence previewed in the viewport', () => {
         }
       },
       markers: () => [],
-      setGameView: vi.fn(),
+      setHandlesAside: vi.fn(),
+      sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
-    const preview = createSequencePreview(viewport as unknown as Viewport)
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
     const composed = composeSequence(emptySequence('custom', 'level'), () => null)
     const frame = (spawns: Actor[]) => ({
       composed: { ...composed, spawns },
@@ -618,10 +625,11 @@ describe('a sequence previewed in the viewport', () => {
         objectOf: (id: string) => nodes.get(id) ?? null,
         spawnPreview: () => UNSEEN,
         markers: () => [],
-        setGameView: vi.fn(),
+        setHandlesAside: vi.fn(),
+        sight: { camera: {} },
       }
       // `as`: the members of a viewport a preview uses.
-      const preview = createSequencePreview(viewport as unknown as Viewport)
+      const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
       const channels = emptyChannels('transform')
       channels[0] = { keys: [key(0, 0), key(4, 2)] }
       const sequence: Sequence = {
@@ -692,4 +700,25 @@ describe('a sequence previewed in the viewport', () => {
       animated.clear()
     },
   )
+
+  // One preview per view of a sequence's tab, on the scene's world, which outlives that view.
+  it('stops hearing the frames of the world once its view is gone', () => {
+    const unhook = vi.fn()
+    const viewport = {
+      engine: { camera: { perspective: () => ({}) } },
+      world: { scene: {}, camera: {}, beforeFrame: () => unhook, invalidate: vi.fn(), ...still },
+      objectOf: () => null,
+      spawnPreview: () => UNSEEN,
+      markers: () => [],
+      setHandlesAside: vi.fn(),
+      sight: { camera: {} },
+    }
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
+    expect(unhook).not.toHaveBeenCalled()
+
+    preview.dispose()
+
+    expect(unhook).toHaveBeenCalledOnce()
+  })
 })

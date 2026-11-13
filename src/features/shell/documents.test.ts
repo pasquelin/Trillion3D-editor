@@ -19,7 +19,9 @@ import {
   moveDocumentTab,
   openDocument,
   openDocumentBehind,
+  otherTabs,
   sequencerTrail,
+  sequenceTabSeen,
   showDocumentTab,
   useFrontDocument,
   useTabToRename,
@@ -308,121 +310,82 @@ describe('a tab of the centre', () => {
   })
 })
 
-describe('the Sequencer, a panel of the level editor', () => {
+describe('a sequence’s tab', () => {
   const OTHER = 'Sequences/Outro.seq.json'
-  const sequencerOf = (dock: DockviewApi) =>
+  const sequencesOf = (dock: DockviewApi) =>
     dock.panels.filter(panel => panel.id.startsWith('levelSequence:'))
-  const shown = (dock: DockviewApi) => dock.getPanel(SEQUENCE)?.group.api.isVisible
 
-  it('opens under the level’s viewport, not under the material in front of it', () => {
+  it('opens in the group in front, beside the tab there, and comes forward', () => {
     const dock = documentsCentre(LEVEL_AND_MATERIAL)
 
     openDocument('levelSequence', 'Sequences/Intro.seq.json')
 
     expect(dock.activePanel?.id).toBe(SEQUENCE)
-    expect(shownBeside(dock, 'level')).toBe('level')
-    expect(dock.getPanel(SEQUENCE)?.group).not.toBe(dock.getPanel('level')?.group)
+    expect(dock.getPanel(SEQUENCE)?.group).toBe(
+      dock.getPanel(documentId('material', MATERIAL))?.group,
+    )
+    expect(dock.getPanel(SEQUENCE)?.group.header.hidden).toBe(false)
   })
 
-  it('brings the level back above it when it is brought forward again', () => {
-    const dock = documentsCentre(LEVEL_AND_MATERIAL)
-    openDocument('levelSequence', 'Sequences/Intro.seq.json')
-    openDocument('material', MATERIAL)
-
-    openDocument('levelSequence', 'Sequences/Intro.seq.json')
-
-    expect(dock.activePanel?.id).toBe(SEQUENCE)
-    expect(shownBeside(dock, 'level')).toBe('level')
-  })
-
-  it('has no tab row of its own, and takes no tab dropped on it', () => {
+  // Its view draws the scene's world: it lives on behind another tab, as the level's does.
+  it('keeps its view mounted while another tab is in front', () => {
     const dock = documentsCentre(LEVEL_AND_MATERIAL)
 
     openDocument('levelSequence', 'Sequences/Intro.seq.json')
 
-    const group = dock.getPanel(SEQUENCE)?.group
-    expect(group?.header.hidden).toBe(true)
-    expect(group?.locked).toBe('no-drop-target')
+    expect(dock.getPanel(SEQUENCE)?.api.renderer).toBe('always')
   })
 
-  // The author saw it under a picture's and a material's tab, meaning nothing there.
-  it('hides while another document is in front of the level, kept, and comes back with it', () => {
-    const dock = documentsCentre(LEVEL_AND_MATERIAL)
+  // What brings the Sequencer into the band: the tab seen, in front of its group.
+  it('says when it is on screen, behind another tab or not', () => {
+    documentsCentre(LEVEL_AND_MATERIAL)
+    expect(sequenceTabSeen()).toBe(false)
+
     openDocument('levelSequence', 'Sequences/Intro.seq.json')
+    expect(sequenceTabSeen()).toBe(true)
 
     showDocumentTab(documentId('material', MATERIAL))
-    expect(shown(dock)).toBe(false)
-    expect(dock.getPanel(SEQUENCE)).toBeDefined()
-
-    showDocumentTab('level')
-    expect(shown(dock)).toBe(true)
-  })
-
-  it('brings the level forward when it is brought forward itself', () => {
-    const dock = documentsCentre(LEVEL_AND_MATERIAL)
-    openDocument('levelSequence', 'Sequences/Intro.seq.json')
-    showDocumentTab(documentId('material', MATERIAL))
+    expect(sequenceTabSeen()).toBe(false)
 
     showDocumentTab(SEQUENCE)
-
-    expect(shownBeside(dock, 'level')).toBe('level')
-    expect(shown(dock)).toBe(true)
-    expect(dock.activePanel?.id).toBe(SEQUENCE)
+    expect(sequenceTabSeen()).toBe(true)
   })
 
-  it('shows one sequence at a time: another takes the place of the one shown', () => {
+  it('shows one sequence at a time: another takes its tab’s place', () => {
     const dock = documentsCentre(LEVEL_AND_MATERIAL)
     openDocument('levelSequence', 'Sequences/Intro.seq.json')
     const group = dock.getPanel(SEQUENCE)?.group
 
     openDocument('levelSequence', OTHER)
 
-    expect(sequencerOf(dock).map(panel => panel.id)).toEqual([documentId('levelSequence', OTHER)])
+    expect(sequencesOf(dock).map(panel => panel.id)).toEqual([documentId('levelSequence', OTHER)])
     expect(dock.getPanel(documentId('levelSequence', OTHER))?.group).toBe(group)
     expect(dock.activePanel?.id).toBe(documentId('levelSequence', OTHER))
   })
 
-  // Dockview opens a document in the group in front: the Sequencer's has no tab row to show it.
-  // The person renames the shown sequence from the Content Browser, a script in front of the level
-  // and a picture beside it holding the focus.
-  it('follows its sequence renamed without bringing the level up over the tab in front', () => {
+  // The person renames the shown sequence from the Content Browser, a script in front of it.
+  it('follows its sequence renamed in its place, leaving the tab in front there', () => {
     const dock = documentsCentre(LEVEL_AND_MATERIAL)
     openDocument('levelSequence', 'Sequences/Intro.seq.json')
     openDocument('code', 'Scripts/Door.ts')
-    dock.addPanel({
-      id: documentId('image', 'Images/Wall.png'),
-      component: 'image',
-      params: { path: 'Images/Wall.png' },
-      position: { referencePanel: 'level', direction: 'right' },
-    })
 
     moveDocumentTab(SEQUENCE, 'Sequences/Opening.seq.json')
 
-    expect(shownBeside(dock, 'level')).toBe(documentId('code', 'Scripts/Door.ts'))
+    expect(dock.activePanel?.id).toBe(documentId('code', 'Scripts/Door.ts'))
     expect(dock.getPanel(documentId('levelSequence', 'Sequences/Opening.seq.json'))).toBeDefined()
+    expect(dock.getPanel(SEQUENCE)).toBeUndefined()
   })
 
-  it('lets no other document open in it while it is in front', () => {
-    const dock = documentsCentre([['level', SCENE]])
-    openDocument('levelSequence', 'Sequences/Intro.seq.json')
-
-    openDocument('material', MATERIAL)
-    openDocumentBehind('code', 'Scripts/Door.ts')
-
-    const level = dock.getPanel('level')?.group
-    expect(dock.getPanel(documentId('material', MATERIAL))?.group).toBe(level)
-    expect(dock.getPanel(documentId('code', 'Scripts/Door.ts'))?.group).toBe(level)
-  })
-
-  it('goes with the level’s tab, and opens with none', () => {
+  it('goes with the level’s tab, whose scene its view draws, and opens with none', () => {
     const dock = documentsCentre(LEVEL_AND_MATERIAL)
     openDocument('levelSequence', 'Sequences/Intro.seq.json')
 
     dock.getPanel('level')?.api.close()
-    expect(sequencerOf(dock)).toEqual([])
+    expect(sequencesOf(dock)).toEqual([])
+    expect(sequenceTabSeen()).toBe(false)
 
     openDocument('levelSequence', 'Sequences/Intro.seq.json')
-    expect(sequencerOf(dock)).toEqual([])
+    expect(sequencesOf(dock)).toEqual([])
   })
 
   describe('and its trail, the way down through sub-sequences', () => {
@@ -436,8 +399,9 @@ describe('the Sequencer, a panel of the level editor', () => {
 
       enterSequence(MID)
 
-      expect(sequencerOf(dock).map(panel => panel.id)).toEqual([id(MID)])
+      expect(sequencesOf(dock).map(panel => panel.id)).toEqual([id(MID)])
       expect(dock.getPanel(id(MID))?.group).toBe(group)
+      expect(dock.activePanel?.id).toBe(id(MID))
       expect(sequencerTrail().trail).toEqual(['Sequences/Intro.seq.json', MID])
     })
 
@@ -465,7 +429,7 @@ describe('the Sequencer, a panel of the level editor', () => {
       expect(sequencerTrail().trail).toEqual(['Sequences/Intro.seq.json'])
     })
 
-    it('goes with the Sequencer: reopened, a sequence starts a trail of its own', () => {
+    it('goes with its tab: reopened, a sequence starts a trail of its own', () => {
       const dock = documentsCentre(LEVEL_AND_MATERIAL)
       openDocument('levelSequence', 'Sequences/Intro.seq.json')
       enterSequence(MID)
@@ -479,30 +443,35 @@ describe('the Sequencer, a panel of the level editor', () => {
   })
 
   // What `reopenDocuments` does with the last visit's: laid behind, then the front brought back.
-  it('comes back from the last visit in the Sequencer, under the level, not as a tab', () => {
+  it('comes back from the last visit behind the tab in front', () => {
     const dock = documentsCentre(LEVEL_AND_MATERIAL)
 
     openDocumentBehind('levelSequence', 'Sequences/Intro.seq.json')
 
-    const group = dock.getPanel(SEQUENCE)?.group
-    expect(group).not.toBe(dock.getPanel('level')?.group)
-    expect(group?.header.hidden).toBe(true)
-    // The material stays in front of the level, and the Sequencer under it waits for the level.
+    expect(dock.getPanel(SEQUENCE)).toBeDefined()
     expect(dock.activePanel?.id).toBe(documentId('material', MATERIAL))
-    expect(shown(dock)).toBe(false)
+    expect(sequenceTabSeen()).toBe(false)
 
     showDocumentTab(SEQUENCE)
-    expect(shown(dock)).toBe(true)
+    expect(sequenceTabSeen()).toBe(true)
   })
 
   // The visit comes back while an action shows a sequence: laid behind, never over it unasked.
-  it('comes back from the last visit only while it shows no sequence', () => {
+  it('comes back from the last visit only while no sequence is shown', () => {
     documentsCentre(LEVEL_AND_MATERIAL)
     openDocument('levelSequence', 'Sequences/Shot.seq.json')
 
     openDocumentBehind('levelSequence', 'Sequences/Intro.seq.json')
 
     expect(sequencerTrail().trail).toEqual(['Sequences/Shot.seq.json'])
+  })
+
+  it('keeps the level’s tab in a close of every other tab, which it cannot outlive', () => {
+    documentsCentre(LEVEL_AND_MATERIAL)
+    openDocument('levelSequence', 'Sequences/Intro.seq.json')
+
+    expect(otherTabs([SEQUENCE])).toEqual([documentId('material', MATERIAL)])
+    expect(otherTabs(['level'])).toEqual([documentId('material', MATERIAL), SEQUENCE])
   })
 })
 
@@ -521,8 +490,8 @@ describe('a tab’s id', () => {
 })
 
 describe('Play', () => {
-  // The game plays in the level's tab: a material left in front of it would hide it.
-  it('brings the level’s tab to the front from a sequence opened over a material', () => {
+  // The game plays in the level's tab: a sequence's tab left in front of it would hide it.
+  it('brings the level’s tab to the front from a sequence’s tab', () => {
     const dock = documentsCentre(LEVEL_AND_MATERIAL)
     openDocument('levelSequence', 'Sequences/Intro.seq.json')
     openLevel(SCENE, emptyLevel('Main'))

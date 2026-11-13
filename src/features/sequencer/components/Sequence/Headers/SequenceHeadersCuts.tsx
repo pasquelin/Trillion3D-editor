@@ -5,17 +5,17 @@ import { act } from '@/core/actions/registry'
 import type { CutsRow } from '@/engines/timeline/sequenceBandRows'
 import { TIP_RIGHT } from '@/helpers/tooltip'
 import { useLevelStore } from '@/stores/level'
-import { useSequencerView } from '@/stores/sequencer'
+import { useSequenceViewOptions } from '@/stores/sequenceView'
 import { TimelineRow } from '../../../../timeline/components/Timeline/Row/TimelineRow'
 import { SequenceHeaderCell, SequenceHeaderTitle } from './SequenceHeaderCell'
 
 /**
  * The Camera Cuts track: which camera the game is seen through, and the padlock that makes
- * the level's viewport look through it too.
+ * the sequence's view look through it too.
  */
 export function SequenceHeadersCuts({ path, row }: { path: string; row: CutsRow }) {
   const { t } = useTranslation()
-  const locked = useSequencerView(path, view => view.lockCuts)
+  const locked = useSequenceViewOptions(options => options.lockCuts)
   const camera = useLevelStore(state => {
     const anchor = state.selection.at(-1)
     return (
@@ -43,7 +43,7 @@ export function SequenceHeadersCuts({ path, row }: { path: string; row: CutsRow 
           tooltip={TIP_RIGHT}
           variant="header"
           active={locked}
-          onClick={() => act('levelSequence.lockCameraCuts', { path, locked: !locked })}
+          onClick={() => act('levelSequence.lockCameraCuts', { locked: !locked })}
         />
       </SequenceHeaderCell>
     </TimelineRow>

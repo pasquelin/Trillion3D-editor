@@ -594,3 +594,38 @@ l'éditeur compris ; l'historique est dans git.
   8. un événement de changement du listener (volume, pause, rythme), ou des voix de séquence qui
      passent par les classes et le rythme du moteur.
 - **Statut** : ouvert.
+
+## La vue d'une séquence dans un second canevas
+
+- **Constat** : l'onglet d'une séquence dessine le monde de la scène dans un canevas à lui
+  (`world.addView({ canvas })`), et ce que le moteur garde par monde y passe tel quel :
+  1. les ombres du soleil suivent la vue principale (`castersFilter`) : une doublure cachée de la
+     vue de la scène (`Camera.hidden`) ne porte d'ombre dans aucune vue, celle de la séquence
+     comprise ;
+  2. un guide sans caméra se dessine dans toutes les vues, et le contour de la sélection est un
+     effet du monde : la vue de la séquence qui regarde par un plan de caméra montre la grille, les
+     aides du joueur et le contour, que la vue de la scène garde ;
+  3. les vues posées sur des rectangles ne le sont que sur le canevas du monde
+     (`ViewOptions.viewport`) : la vue à quatre panneaux ne se fait pas dans un second canevas ;
+  4. `capture.surface` ne prend que la vue principale du monde ;
+  5. une vue n'a pas de pause : un `maxFrameRate` nul ou infini la dessine à chaque image
+     (`capFloor`, `cadence.ts`), et rien ne retient la vue principale d'un monde de se dessiner
+     sans retenir les autres (`world.maxFrameRate` plafonne toute la boucle). Un onglet caché reste
+     dans la page (`visibility: hidden`) : celui de la séquence, ou celui de la scène derrière lui,
+     se dessinerait à chaque image.
+- **En attendant** : la vue de la séquence n'a pas la vue à quatre panneaux (`viewport.ts`,
+  `addView`), elle range seulement ses poignées quand elle regarde par un plan, et sa capture
+  (`viewport.screenshot`) prête sa caméra à la vue principale le temps de la prise, une prise après
+  l'autre. Cachée, elle est plafonnée au plus petit débit qui soit (`setDrawn`,
+  `Number.MIN_VALUE`), dont l'attente entre deux images déborde en infini : elle n'est plus
+  dessinée, sauf une fois si elle ne l'a jamais été et tant que la fréquence de l'écran n'est pas
+  mesurée. La vue de la scène cachée derrière l'onglet de la séquence se dessine encore.
+- **À ajouter au moteur** :
+  1. des ombres qui suivent la vue qui les dessine, ou un objet caché d'une vue qui porte encore
+     son ombre dans les autres ;
+  2. des guides et des effets qu'une vue peut taire (`Camera.guides`, un contour par vue) ;
+  3. des rectangles de vue dans tout canevas ;
+  4. la capture d'une vue ajoutée (`capture.surface(view)`) ;
+  5. une vue que l'on suspend (`view.paused`, ou un `maxFrameRate` nul qui ne la dessine plus), la
+     vue principale du monde comprise, les autres vues dessinées.
+- **Statut** : ouvert.

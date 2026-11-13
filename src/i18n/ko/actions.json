@@ -349,6 +349,8 @@
       "seek": "재생 헤드 이동",
       "selectKeys": "키 선택",
       "lockCameraCuts": "카메라 컷으로 보기",
+      "letterbox": "시퀀스 뷰의 레터박스",
+      "safeFrames": "시퀀스 뷰의 세이프 프레임",
       "showCurves": "커브 표시",
       "addAudio": "시퀀스에 사운드 추가",
       "editAudio": "시퀀스의 사운드 수정",
