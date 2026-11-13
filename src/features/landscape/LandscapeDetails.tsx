@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertySection } from '@/components/PropertySection'
 import { SliderField } from '@/components/SliderField'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { cn } from '@/helpers/cn'
 import type { ReliefLayer, TerrainEditLayer } from '@/model/world'
 import { act } from '@/core/actions/registry'
@@ -24,8 +24,7 @@ function EditSection({ terrain, edit }: { terrain: ReliefLayer; edit: TerrainEdi
     <PropertySection title={t('world.editLayer')} scId="world.editLayer">
       <SliderField
         label={t('world.alpha')}
-        hint={tipOf(t('world.alphaHint'), blocked)}
-        disabled={blocked !== undefined}
+        {...rowState(t('world.alphaHint'), blocked)}
         scId="world.alpha"
         value={edit.alpha}
         min={-1}

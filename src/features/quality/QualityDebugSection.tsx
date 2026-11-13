@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { PropertySection } from '@/components/PropertySection'
 import { ToggleField } from '@/components/ToggleField'
 import { needOn, needSentence } from '@/features/details/fieldNeeds'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { useEditorStore } from '@/stores/editor'
 import { act } from '@/core/actions/registry'
@@ -37,8 +37,7 @@ export function QualityDebugSection() {
       <ToggleField
         label={t('quality.profiling')}
         value={debug}
-        hint={tipOf(t('quality.profilingHint'), waits ? statsFirst : undefined)}
-        disabled={waits}
+        {...rowState(t('quality.profilingHint'), waits ? statsFirst : undefined)}
         scId="quality.profiling"
         onChange={next => act('engine.debug', { debug: next })}
       />

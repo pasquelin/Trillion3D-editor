@@ -17,6 +17,7 @@ import {
   type UiJustify,
   type UiPlacement,
   type UiSizing,
+  type UiStackDirection,
   type UiStyle,
   type UiText,
   type UiTextAlign,
@@ -187,7 +188,7 @@ export function createKit(newId: () => string, controls: string) {
   }
 
   const stacked = (
-    direction: 'row' | 'column',
+    direction: UiStackDirection,
     { gap, align, justify, wrap, ...box }: Flow,
     children: readonly UiElement[],
   ): UiElement => ({

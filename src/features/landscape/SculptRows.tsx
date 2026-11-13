@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { ToggleField } from '@/components/ToggleField'
+import { rowState } from '@/components/fieldDisabled'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import {
   setToolSettings,
@@ -41,20 +42,13 @@ export function SculptSliders({ sliders }: { sliders: readonly SculptSlider[] })
 }
 
 /** A switch of `SCULPT_TOGGLES`; `waits` is what it depends on while that is not there. */
-export function SculptToggle({
-  setting,
-  waits = null,
-}: {
-  setting: SculptToggleSetting
-  waits?: string | null
-}) {
+export function SculptToggle({ setting, waits }: { setting: SculptToggleSetting; waits?: string }) {
   const { t } = useTranslation()
   const value = useSculptSettings(state => state[setting])
   return (
     <ToggleField
       label={t(`world.${setting}`)}
-      hint={HINT_LEFT(waits ?? t(`world.${setting}Hint`))}
-      disabled={waits !== null}
+      {...rowState(t(`world.${setting}Hint`), waits)}
       value={value}
       onChange={next => setToolSettings({ [setting]: next })}
       onReset={() => setToolSettings({ [setting]: DEFAULT_SCULPT_SETTINGS[setting] })}

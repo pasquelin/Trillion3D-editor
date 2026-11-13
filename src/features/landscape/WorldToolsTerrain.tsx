@@ -2,7 +2,7 @@ import { needSentence } from '@/features/details/fieldNeeds'
 import { useTranslation } from 'react-i18next'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import type { ReliefLayer } from '@/model/world'
 import { act } from '@/core/actions/registry'
 import { terrainWaits, type LayerWait } from './layerWaits'
@@ -26,57 +26,51 @@ export function WorldToolsTerrain({ terrain }: { terrain: ReliefLayer }) {
     <PropertySection title={t('world.terrain')} scId="world.terrain">
       <NumberField
         label={t('world.elevationMin')}
-        hint={tipOf(t('world.elevationMinHint'), heights)}
+        {...rowState(t('world.elevationMinHint'), heights)}
         value={elevation.min}
         step={0.5}
-        disabled={heights !== undefined}
         onChange={min => update({ elevation: { ...elevation, min } })}
         scId="world.elevationMin"
       />
       <NumberField
         label={t('world.elevationMax')}
-        hint={tipOf(t('world.elevationMaxHint'), heights)}
+        {...rowState(t('world.elevationMaxHint'), heights)}
         value={elevation.max}
         step={0.5}
-        disabled={heights !== undefined}
         onChange={max => update({ elevation: { ...elevation, max } })}
         scId="world.elevationMax"
       />
       <NumberField
         label={t('world.sizeX')}
-        hint={tipOf(t('world.sizeXHint'), place)}
+        {...rowState(t('world.sizeXHint'), place)}
         value={size.x}
         min={0.1}
         step={1}
-        disabled={place !== undefined}
         onChange={x => update({ size: { ...size, x } })}
         scId="world.sizeX"
       />
       <NumberField
         label={t('world.sizeZ')}
-        hint={tipOf(t('world.sizeZHint'), place)}
+        {...rowState(t('world.sizeZHint'), place)}
         value={size.z}
         min={0.1}
         step={1}
-        disabled={place !== undefined}
         onChange={z => update({ size: { ...size, z } })}
         scId="world.sizeZ"
       />
       <NumberField
         label={t('world.originX')}
-        hint={tipOf(t('world.originXHint'), place)}
+        {...rowState(t('world.originXHint'), place)}
         value={origin.x}
         step={0.5}
-        disabled={place !== undefined}
         onChange={x => update({ origin: { ...origin, x } })}
         scId="world.originX"
       />
       <NumberField
         label={t('world.originZ')}
-        hint={tipOf(t('world.originZHint'), place)}
+        {...rowState(t('world.originZHint'), place)}
         value={origin.z}
         step={0.5}
-        disabled={place !== undefined}
         onChange={z => update({ origin: { ...origin, z } })}
         scId="world.originZ"
       />

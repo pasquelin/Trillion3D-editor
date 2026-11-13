@@ -78,7 +78,7 @@ function ErosionHardness() {
   return (
     <SculptToggle
       setting="erosionUseLayerHardness"
-      waits={terrain?.groundWeights ? null : t('world.needGroundPaint')}
+      waits={terrain?.groundWeights ? undefined : t('world.needGroundPaint')}
     />
   )
 }

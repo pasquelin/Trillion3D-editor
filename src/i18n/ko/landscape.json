@@ -415,7 +415,7 @@
     "negativeRegionHint": "영역은 덮은 부분을 노출하는 대신 보호합니다.",
     "clearRegion": "영역 지우기",
     "clearRegionHint": "영역 전체를 제거합니다: 브러시가 다시 어디에서나 작용합니다",
-    "regionEmpty": "영역이 없습니다: 영역 도구로 하나를 칠하세요",
+    "regionEmpty": "영역이 없습니다: 영역 도구로 하나를 칠하세요.",
     "pasteMode": "붙여넣기 모드",
     "pasteModeHint": "붙여넣기가 덮는 기복에 대해 할 수 있는 작업",
     "copied": "복사됨",

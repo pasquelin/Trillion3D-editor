@@ -21,13 +21,13 @@ export function RegionFields() {
   useRegionStore(state => state.version)
   const following = useSculptSettings(state => state.useRegion)
   // `region.ts`: no region, no reader; `terrainOps.ts`: the inversion is read through following it.
-  const noRegion = held ? null : t('world.regionEmpty')
+  const noRegion = held ? undefined : t('world.regionEmpty')
   return (
     <>
       <SculptToggle setting="useRegion" waits={noRegion} />
       <SculptToggle
         setting="negativeRegion"
-        waits={noRegion ?? (following ? null : t('world.needFollowRegion'))}
+        waits={noRegion ?? (following ? undefined : t('world.needFollowRegion'))}
       />
       <div className="flex justify-end">
         <QuietButton

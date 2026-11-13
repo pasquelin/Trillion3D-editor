@@ -5,7 +5,7 @@ import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import { uniqueName } from '@/model/factory'
 import {
@@ -131,19 +131,16 @@ function ValueRow({
 }) {
   const { t } = useTranslation()
   const label = t('particles.parameters.value')
-  const hint = tipOf(
-    t('particles.parameters.valueHint'),
-    read ? undefined : t('particles.needs.unlinked'),
-  )
-  const disabled = !read
   const scId = `particles.parameters.${parameter.name}.value`
   return (
     <ParameterValueField
       parameter={parameter}
       value={parameter.value}
       label={label}
-      hint={hint}
-      disabled={disabled}
+      {...rowState(
+        t('particles.parameters.valueHint'),
+        read ? undefined : t('particles.needs.unlinked'),
+      )}
       scId={scId}
       // The field hands back a value of the parameter's own type, which the union cannot follow.
       onChange={value => onChange({ ...parameter, value } as ParticleParameter)}

@@ -415,7 +415,7 @@
     "negativeRegionHint": "Vùng bảo vệ phần nó phủ thay vì làm lộ phần đó",
     "clearRegion": "Xóa vùng",
     "clearRegionHint": "Xóa toàn bộ vùng: các cọ lại tác động khắp nơi",
-    "regionEmpty": "Không có vùng: hãy vẽ một vùng bằng công cụ Vùng",
+    "regionEmpty": "Không có vùng: hãy vẽ một vùng bằng công cụ Vùng.",
     "pasteMode": "Chế độ dán",
     "pasteModeHint": "Những gì chế độ dán được phép làm với địa hình nó phủ lên",
     "copied": "Sao chép",

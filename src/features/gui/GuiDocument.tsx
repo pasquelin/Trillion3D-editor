@@ -2,7 +2,7 @@ import type { IDockviewPanelProps } from 'dockview-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommandScope } from '@shared/domain/command'
-import { UI_RESOLUTIONS, isUiResolutionId, uiResolutionOf } from '@shared/domain/uiResolution'
+import { isUiResolutionPreset, uiResolutionOf } from '@shared/domain/uiResolution'
 import { PANE_TOOLBAR_COLUMN } from '@/components/styles'
 import { Toolbar } from '@/components/Toolbar/Toolbar'
 import { ZoomBar } from '@/components/ZoomBar'
@@ -86,11 +86,10 @@ export function GuiDocument({ params }: IDockviewPanelProps<DocumentParams>) {
 
   const onMode = (toolId: string, modeId: string): void => {
     if (toolId === GUI_ADD_TOOL) return act('gui.addElement', { path, type: modeId }, 'ui')
-    if (toolId !== GUI_RESOLUTION_TOOL || !isUiResolutionId(modeId)) return
-
-    // `free` measures nothing: it is what a document already at an unnamed size IS, not a size
-    // to go to, so choosing it leaves the canvas where it stands.
-    if (UI_RESOLUTIONS[modeId]) act('gui.setResolution', { path, preset: modeId }, 'ui')
+    // `free` is no preset: it is what a document already at an unnamed size IS, not a size to go
+    // to, so choosing it leaves the canvas where it stands.
+    if (toolId !== GUI_RESOLUTION_TOOL || !isUiResolutionPreset(modeId)) return
+    act('gui.setResolution', { path, preset: modeId }, 'ui')
   }
 
   return (
