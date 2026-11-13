@@ -66,6 +66,21 @@ describe('the shape of a mesh body', () => {
     expect(engineFieldsRefused(crate, withPart(capsule))).toBeNull()
   })
 
+  // The engine reads a part's place as numbers, three and four, and fails at play on any other.
+  it('places each part by three numbers and turns it by four', () => {
+    const box = { type: 'box', halfExtents: [1, 1, 1] }
+    const placed = (more: object) => given({ type: 'compound', parts: [box, { ...box, ...more }] })
+
+    expect(engineFieldsRefused(crate, placed({ position: 'up' }))).toMatch(/part 1.*position/)
+    expect(engineFieldsRefused(crate, placed({ position: [0, 1] }))).toMatch(/part 1.*position/)
+    expect(engineFieldsRefused(crate, placed({ quaternion: [0, 0, 0] }))).toMatch(
+      /part 1.*quaternion/,
+    )
+    expect(
+      engineFieldsRefused(crate, placed({ position: [0, 1, 0], quaternion: [0, 0, 0, 1] })),
+    ).toBeNull()
+  })
+
   it('is of a type the engine makes', () => {
     expect(engineFieldsRefused(crate, given({ type: 'cone' }))).toContain('must be one of')
     expect(engineFieldsRefused(crate, given({ radius: 2 }))).toContain('must be one of')

@@ -126,6 +126,10 @@ const BODY_SHAPES = {
 const ruleOf = (rules: Record<string, ShapeRule | null>, type: unknown) =>
   typeof type === 'string' && Object.hasOwn(rules, type) ? rules[type] : undefined
 
+/** The shapes a body takes whole, sized or fitted to its geometry, as an agent is told them:
+ *  every one but the compound, which is its parts. */
+export const WHOLE_BODY_SHAPES = Object.keys(BODY_SHAPES).filter(type => type !== PARTS_SHAPE)
+
 /** The collision shapes a mesh body takes, of those the engine lists (`engine.schema`): what its
  *  words' guard holds, what the Details' Shape row lists and what an agent is told. */
 export const meshBodyShapes = (shapes: readonly string[]): string[] =>
@@ -164,9 +168,22 @@ function shapeRefused(name: string, shape: unknown, held: unknown): string | nul
       )
     if (!sizes.valid(part))
       return `${name}: compound part ${index}, a ${String(part.type)}, needs ${sizes.needs}: ${sizes.example}`
+    const misplaced = PLACEMENT.find(([key, count]) => !numbersOrAbsent(part[key], count))
+    if (misplaced)
+      return `${name}: compound part ${index}'s ${misplaced[0]} is ${misplaced[1]} numbers, or absent`
   }
   return null
 }
+
+/** Where a part sits in the body and how it turns: numbers the engine reads, three and four. */
+const PLACEMENT: readonly (readonly ['position' | 'quaternion', number])[] = [
+  ['position', 3],
+  ['quaternion', 4],
+]
+
+const numbersOrAbsent = (value: unknown, count: number) =>
+  value === undefined ||
+  (Array.isArray(value) && value.length === count && value.every(Number.isFinite))
 
 /** Why `actor` cannot take `engine`, a change of its engine fields (`fieldsOutOfKind`, a shape's
  *  type, sizes or parts, a light's file); null when it can. A body an older file left holding a
