@@ -1,4 +1,5 @@
 import type { NoiseMode } from './sculptSettings'
+import { lerp } from '@/shared/numeric'
 
 /**
  * The landscape noise: four octaves of Ken Perlin's improved noise over the landscape's sample
@@ -31,8 +32,6 @@ function grad(hash: number, x: number, y: number): number {
   const v = h < 4 || h === 12 || h === 13 ? y : 0
   return ((h & 1) === 0 ? u : -u) + ((h & 2) === 0 ? v : -v)
 }
-
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 function perlin(x: number, y: number): number {
   const truncX = Math.trunc(x)

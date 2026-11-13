@@ -1,10 +1,7 @@
 import type { ReactNode } from 'react'
 import { GreyedGroup, GreyedTitle } from '@/components/GreyedGroup'
-import { SettingLine } from '@/components/Setting/SettingLine'
+import { helpIdOf, SettingLine } from '@/components/Setting/SettingLine'
 import { SettingRestoreButton } from '@/components/Setting/SettingRestoreButton'
-
-/** The id of a line's help sentence, which its control's `aria-describedby` names. */
-export const helpIdOf = (id: string): string => `${id}-help`
 
 /**
  * One settings line that may wait on another option: its name and its control greyed together

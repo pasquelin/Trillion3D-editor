@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { CLOUD_ASSET_TYPES, CLOUD_ORDERS, type CloudAsset } from '@shared/domain/cloudAsset'
+import { CLOUD_ORDERS, CloudAssetType, type CloudAsset } from '@shared/domain/cloudAsset'
 import { defineAction } from '@/core/actions/registry'
 import { heldRemoteAssets } from '@/project/remoteAssets'
 import { failureAnswer, throwPageRefusal } from '@/services/failureMessage'
@@ -77,7 +77,7 @@ export const CLOUD_ACTIONS = [
     input: z.object({
       text: z.string().optional().describe('Words to look for in prompts and descriptions'),
       tags: z.array(z.string()).optional().describe('Only assets carrying every one of these tags'),
-      types: z.array(z.enum(CLOUD_ASSET_TYPES)).optional().describe('Only these kinds of asset'),
+      types: z.array(CloudAssetType).optional().describe('Only these kinds of asset'),
       cursor: z.string().optional().describe('The cursor the previous page answered'),
       pageSize: z.number().int().min(1).max(PAGE_SIZE_MAX).optional(),
       order: z
