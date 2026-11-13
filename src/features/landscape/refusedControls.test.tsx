@@ -2,6 +2,7 @@
 import '@/testing/setup-fixtures'
 import { render, renderHook, screen } from '@/testing/library-fixtures'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { i18n } from '@/i18n/i18n'
 import { emptyLevel } from '@/model/factory'
 import type { ReliefLayer, ScatterLayer, WorldLayer } from '@/model/world'
 import { useLevelStore } from '@/stores/level'
@@ -48,6 +49,9 @@ const why = (control: Element | null) =>
 
 const field = (name: string) => document.querySelector(`[data-sc$="${name}"]`)
 
+/** A greyed row's tooltip: what to do first, then what the row does (`tipOf`). */
+const waitsThen = (reason: string, hint: string) => `${i18n.t(reason)} ${i18n.t(hint)}`
+
 beforeEach(() => {
   useLandscapeStore.setState({ armedWorld: null })
   useRegionStore.setState({ region: null })
@@ -56,13 +60,15 @@ beforeEach(() => {
 describe('the region’s switches', () => {
   it('« Suivre la région » waits on a painted region', () => {
     render(<RegionFields />)
-    expect(why(field('world.useRegion'))).toBe('Aucune région : peignez-en une avec l’outil Région')
+    expect(why(field('world.useRegion'))).toBe(
+      waitsThen('world.regionEmpty', 'world.useRegionHint'),
+    )
   })
 
   it('« Masque négatif » waits on the region too, then on « Suivre la région »', () => {
     render(<RegionFields />)
     expect(why(field('world.negativeRegion'))).toBe(
-      'Aucune région : peignez-en une avec l’outil Région',
+      waitsThen('world.regionEmpty', 'world.negativeRegionHint'),
     )
   })
 
@@ -71,7 +77,9 @@ describe('the region’s switches', () => {
     useSculptSettings.setState({ useRegion: false })
     render(<RegionFields />)
     expect(why(field('world.useRegion'))).toBeUndefined()
-    expect(why(field('world.negativeRegion'))).toBe('Activez d’abord « Suivre la région ».')
+    expect(why(field('world.negativeRegion'))).toBe(
+      waitsThen('world.needFollowRegion', 'world.negativeRegionHint'),
+    )
   })
 })
 
@@ -96,7 +104,7 @@ describe('a scatter’s mask from the ground', () => {
       'Peignez d’abord le sol du terrain sous cette dispersion.',
     )
     expect(why(field('world.scatterGroundMaterial'))).toBe(
-      'Peignez d’abord le sol du terrain sous cette dispersion.',
+      waitsThen('world.needGroundUnder', 'world.scatterGroundMaterialHint'),
     )
   })
 
@@ -156,7 +164,16 @@ describe('a layer’s hardness', () => {
     useSculptSettings.setState({ erosionUseLayerHardness: false })
     render(<WorldToolsGroundMaterials terrain={painted} />)
     expect(why(field('world.layerHardness'))).toBe(
-      'Cochez d’abord « Selon la dureté » dans Érosion.',
+      waitsThen('world.needErosionHardness', 'world.layerHardnessHint'),
+    )
+  })
+
+  it('its physics waits on a physical material, which alone has the physics read it', () => {
+    open([painted])
+    useLandscapeStore.setState({ armedWorld: armed })
+    render(<WorldToolsGroundMaterials terrain={painted} />)
+    expect(why(field('world.layerFriction'))).toBe(
+      waitsThen('world.needPhysicalMaterial', 'world.layerFrictionHint'),
     )
   })
 
@@ -174,6 +191,8 @@ describe('the Erosion tool’s switch', () => {
     open([relief()])
     useLandscapeStore.setState({ armedWorld: { kind: 'relief', id: 't1', editId: null } })
     render(<SculptToolFields tool="erosion" />)
-    expect(why(field('world.erosionUseLayerHardness'))).toBe('Peignez d’abord le sol.')
+    expect(why(field('world.erosionUseLayerHardness'))).toBe(
+      waitsThen('world.needGroundPaint', 'world.erosionUseLayerHardnessHint'),
+    )
   })
 })
