@@ -7,7 +7,7 @@ import { PropertySection } from '@/components/PropertySection'
 import { Tag } from '@/components/Tag'
 import { FIELD_HELP, PANEL_GROUP_LABEL } from '@/components/styles'
 import { cn } from '@/helpers/cn'
-import { AnimationGraphParameterTags } from './AnimationGraphParameterTags'
+import { AnimationGraphParameters } from './AnimationGraphParameters'
 import { conditionLabel, conditionsLabel, entriesOf, layerOf } from './animationGraphPresentation'
 
 type AnimationGraphSimpleProps = { graph: AnimationGraph }
@@ -21,15 +21,7 @@ export function AnimationGraphSimple({ graph }: AnimationGraphSimpleProps) {
 
   return (
     <div className="flex flex-col gap-3 p-3">
-      <PropertySection
-        title={t('game.animationGraph.parameters')}
-        description={t('game.animationGraph.parametersDescription')}
-        scId="animationGraph.parameters"
-        plate
-      >
-        <AnimationGraphParameterTags parameters={graph.parameters} />
-        <p className={cn(FIELD_HELP, 'm-0')}>{t('game.animationGraph.builtInDescription')}</p>
-      </PropertySection>
+      <AnimationGraphParameters parameters={graph.parameters} />
 
       <PropertySection
         title={t('game.animationGraph.states')}

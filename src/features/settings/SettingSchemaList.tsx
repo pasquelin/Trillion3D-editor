@@ -7,7 +7,6 @@ import { SettingRowColorControl } from '@/components/Setting/SettingRowColorCont
 import { SettingRowTextControl } from '@/components/Setting/SettingRowTextControl'
 import { SETTING_COLUMN } from '@/components/Setting/settingStyles'
 import { Toggle } from '@/components/Toggle'
-import { WINDOW_HELP } from '@/components/windowStyles'
 import { valueRefusal, type FieldSchema } from '@/engine/engineSchema'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
@@ -20,13 +19,14 @@ import {
 import { hexToLinear } from '@shared/color'
 import { colourFromLinearRgb } from '@shared/domain/color'
 import { withinBounds } from '@shared/numeric'
-import { fieldChoice, fieldHint, fieldLabel, type FieldWords } from './fieldWords'
+import { fieldChoice, fieldHint, fieldLabel, fieldWords, type FieldWords } from './fieldWords'
 import { gateKey } from './gates/gate'
 import { useGateReasons } from './gates/gateContext'
 import { SESSION_NOTES } from './gates/tables/sessionNotes'
 import { controlOf, fromShown, shownField, simpleOf, type ControlRules } from './schemaControl'
 import { GateableLine } from './Setting/GateableLine'
 import { SettingRowControl } from './Setting/SettingRowControl'
+import type { FieldRun } from './search'
 import type { Scope, SettingsSectionId } from './sections'
 
 /**
@@ -138,6 +138,19 @@ export function SettingSchemaList({
   )
 }
 
+/** One run of fields (`schemaRuns`), drawn where it is kept, on its screen, in its words. */
+export function FieldRunList({ run, scope }: { run: FieldRun; scope: Scope }) {
+  return (
+    <SettingSchemaList
+      fields={run.fields}
+      source={run.source}
+      scope={scope}
+      section={run.section}
+      words={fieldWords(run.scope)}
+    />
+  )
+}
+
 type LineProps = {
   name: string
   schema: FieldSchema
@@ -183,8 +196,10 @@ const SchemaLine = memo(function SchemaLine({
   const note =
     (source === 'settings' ? SESSION_NOTES[name] : undefined) ??
     (levelOwns ? LEVEL_OVERRIDES : undefined)
+  // The field's sentence, then the note's: none where neither has a word to say.
+  const sentence = help || note ? `${help ?? ''}${note ? ` ${t(note)}` : ''}` : undefined
   // Tied to the sentence only where there is one: a reference to nothing is read out as nothing.
-  const describedBy = help || note ? `${id}-help` : ''
+  const describedBy = sentence === undefined ? '' : `${id}-help`
   const reason = waitsOn === undefined ? null : t(waitsOn)
   // Built when a value is staged, never per render.
   const stageAs = (next: unknown) =>
@@ -217,15 +232,8 @@ const SchemaLine = memo(function SchemaLine({
       title={title}
       control={control}
       staged={staged}
-      stagedLabel={t('settings.modified')}
-      help={
-        (help || note) && (
-          <p id={describedBy} className={WINDOW_HELP}>
-            {help}
-            {note && ` ${t(note)}`}
-          </p>
-        )
-      }
+      help={sentence}
+      helpId={describedBy}
       restorable={set !== undefined}
       restoreOf={title}
       onRestore={() => stageAs(null)}
