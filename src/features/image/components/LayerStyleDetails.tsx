@@ -61,8 +61,8 @@ export function LayerStyleDetails({ path, state, layer, kind, style }: Props) {
     const label = t(words.label)
     const hint = t(words.hint)
     const handle = `${scId}.${field}`
-    const choice = (value: string, options: readonly string[], prefix: KeyPrefix) => (
-      <ChoiceRow<string>
+    const choice = <V extends string>(value: V, options: readonly V[], prefix: KeyPrefix) => (
+      <ChoiceRow<V>
         key={field}
         label={label}
         hint={hint}

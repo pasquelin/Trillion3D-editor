@@ -59,6 +59,12 @@ describe('a choice row', () => {
     expect(tips()).toEqual([HINT])
   })
 
+  it('explained, tips what the row is, then what the value in hand does', () => {
+    row({ explained: true })
+
+    expect(tips()).toEqual([`${HINT} ${i18n.t('quality.preset_balancedHint')}`])
+  })
+
   it('greyed, says why first, then what the row is, then what the value does', () => {
     row({ explained: true, blocked: 'Ouvrez une scène.' })
 
