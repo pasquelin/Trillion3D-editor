@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createActor } from '@/model/factory'
 import { testEngine as engine } from '@/testing/engine-fixtures'
-import { createActorHandle, fall, type ActorCore, type ActorWorld } from './actors'
+import { actorCore, createActorHandle, fall, type ActorWorld } from './actors'
 import type { AnimControl } from './animation/modelAnimator'
 import { createIntents } from './intents'
 import type { RagdollControl } from './ragdolls'
@@ -12,15 +12,7 @@ function hero() {
   const actor = createActor('model', { name: 'Hero' })
   const object = engine.object.group()
   new engine.Scene().add(object)
-  const core: ActorCore = {
-    id: actor.id,
-    name: actor.name,
-    tags: ['hero'],
-    actor,
-    object,
-    start: [0, 0, 0],
-    alive: true,
-  }
+  const core = actorCore({ ...actor, tags: ['hero'] }, object)
   const clip: AnimControl = {
     state: 'Walk',
     time: 1.5,

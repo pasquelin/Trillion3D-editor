@@ -1,3 +1,4 @@
+import type { ActorHandle } from '@game'
 import type { LoadedModel, Object3D, Texture, World } from 'trillion3d'
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { patchedActor } from '@/model/edits'
@@ -361,6 +362,23 @@ describe('a run that ends', () => {
     expect(read[0]).toHaveBeenCalledOnce()
   })
 
+  it('lets go once, however many times it is ended', async () => {
+    const held = world()
+    const said: string[] = []
+    const session = await startSession(
+      hostOf(held.world, { log: (_, text) => void said.push(text) }),
+      levelOf(box()),
+    )
+    if (!session) throw new Error('the run was let go')
+    session.dispose()
+    const once = [...run.state.gone]
+
+    session.dispose()
+    expect(run.state.gone).toEqual(once)
+    expect(held.removed).toEqual([run.state.joint])
+    expect(said).toEqual([])
+  })
+
   it('reads the eye into one vector, frame after frame', async () => {
     const held = world()
     await started(held.world)
@@ -608,6 +626,39 @@ describe('what the scripts destroy', () => {
     const rebuilt = other.objectOf(group.id)
     if (!rebuilt || !isMesh(rebuilt)) throw new Error('the mesh built anew is in')
     expect(wornMaterial(rebuilt)?.path).toBe('Materials/White.mtlx')
+  })
+
+  // Its node was destroyed at once, while a contact heard earlier in its frame still named it: a
+  // script reading it there threw.
+  it('a spawn is read whole in the frame it fell, and given out no more after it', async () => {
+    const held = world()
+    const said: string[] = []
+    const read: unknown[] = []
+    let ball: ActorHandle | null = null
+    const watcher = {
+      onUpdate: () => {
+        // `as`: the engine object a handle gives out, which the scripts' API leaves unknown.
+        const node = ball?.object as Object3D | null | undefined
+        read.push(node?.parent, node?.position.y)
+      },
+    }
+    const session = await startSession(
+      hostOf(held.world, {
+        log: (_, text) => void said.push(text),
+        scripts: { load: async () => ({ default: watcher }) },
+      }),
+      levelOf({ ...box(), components: [createComponent('script', { source: 'Watcher.ts' })] }),
+    )
+    if (!session) throw new Error('the run was let go')
+    ball = session.game.spawn('sphere')
+
+    ball.destroy()
+    session.step(1 / 60)
+    expect(read).toEqual([null, 0.5])
+    expect(ball.object).toBeNull()
+    session.step(1 / 60)
+    expect(read).toEqual([null, 0.5, undefined, undefined])
+    expect(said).toEqual([])
   })
 
   it('a spawn named on never takes the name of an actor still standing', async () => {

@@ -586,6 +586,35 @@ describe('wearers that leave the scene', () => {
   })
 })
 
+describe('a level of many meshes wearing files', () => {
+  // Each object let go copied and walked every wearer of every view: a level of thousands of meshes
+  // stalled the page on every stop of its game.
+  it('lets go of one object without a walk of every other wearer', () => {
+    holding(reading({ 'Materials/Plain.mtlx': newMaterial() }))
+    const { root } = level()
+    const meshes = Array.from({ length: 200 }, () => {
+      const mesh = box()
+      root.add(mesh)
+      wearMaterialFile(testEngine, mesh, 'Materials/Plain.mtlx', false, assets)
+      return mesh
+    })
+    const iterate = Set.prototype[Symbol.iterator]
+    let walked = 0
+    const walks = vi.spyOn(Set.prototype, Symbol.iterator).mockImplementation(function (
+      this: Set<unknown>,
+    ) {
+      walked += this.size
+      return iterate.call(this)
+    })
+
+    for (const mesh of meshes) unwearMaterialFile(mesh)
+    walks.mockRestore()
+
+    expect(walked).toBeLessThan(meshes.length)
+    expect(meshes.filter(mesh => wornMaterial(mesh) !== null)).toEqual([])
+  })
+})
+
 describe('one material file worn by several meshes of one world', () => {
   const ROCK = 'Materials/Rock.mtlx'
 

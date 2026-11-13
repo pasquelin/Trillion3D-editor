@@ -2,7 +2,7 @@ import type { World } from 'trillion3d'
 import { disposeWorld } from '@/runtime/worldGone'
 
 /** What a viewport put in its world, each with its own way out. */
-export type ViewportParts = {
+type ViewportParts = {
   /** Its level's post-process material files. */
   post: { undo(): void }
   /** The spawnables of a sequence it previews. */

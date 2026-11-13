@@ -318,6 +318,15 @@ type Wearer = {
 
 const wearers = new Set<Wearer>()
 
+/** The wearers of each object: one object lets go of its own without a walk of every wearer. */
+const byObject = new Map<Object3D, Wearer[]>()
+
+/**
+ * Objects built but not hung yet, waiting to take their actor's place (`awaitPlace`): a sweep of
+ * the wearers out of a scene leaves theirs.
+ */
+const awaitingPlace = new WeakSet<Object3D>()
+
 /** How many wearers hold each shared material; one held by its wearer alone is not listed. */
 const holders = new Map<Material, number>()
 
@@ -332,6 +341,14 @@ function release(material: Material): void {
 /** A wearer let go: no build of it lands any more, and the material built for it is freed. */
 function drop(wearer: Wearer): void {
   wearers.delete(wearer)
+  const { object } = wearer
+  const worn = object && byObject.get(object)
+  if (object && worn) {
+    // A new list: `unwearMaterialFile` walks the one it had while each wearer is let go.
+    const left = worn.filter(one => one !== wearer)
+    if (left.length > 0) byObject.set(object, left)
+    else byObject.delete(object)
+  }
   wearer.asked += 1
   if (wearer.built) release(wearer.built.material)
   wearer.built = null
@@ -530,7 +547,7 @@ function startWearing(
   let placed = false
   const alive = (object: Object3D): boolean => {
     if (attached(object)) return (placed = true)
-    return awaitsPlace && !placed && object._alive
+    return ((awaitsPlace && !placed) || awaitingPlace.has(object)) && object._alive
   }
   const wearer: Wearer = {
     path,
@@ -548,6 +565,7 @@ function startWearing(
     alive: object ? () => alive(object) : () => true,
   }
   wearers.add(wearer)
+  if (object) byObject.set(object, [...(byObject.get(object) ?? []), wearer])
   return { letGo: () => drop(wearer), built: rebuild(wearer) }
 }
 
@@ -569,7 +587,17 @@ export function wearMaterialFile(
 /** Lets go of the material file `mesh` wears, which stays in the scene: another file, or its own
  *  material, takes its place. */
 export function unwearMaterialFile(object: Object3D): void {
-  for (const wearer of [...wearers]) if (wearer.object === object) drop(wearer)
+  for (const wearer of byObject.get(object) ?? []) drop(wearer)
+}
+
+/**
+ * `object`, built but not hung yet — an editor's object waiting for its model to take its actor's
+ * place —, keeps the material file it wears through a sweep of the wearers out of a scene: until
+ * the call it returns is made, once it is hung or never will be.
+ */
+export function awaitPlace(object: Object3D): () => void {
+  awaitingPlace.add(object)
+  return () => void awaitingPlace.delete(object)
 }
 
 /** A light's light function from a material file of that domain. */
@@ -645,7 +673,8 @@ export function wearBlendable(
   }
 }
 
-/** Lets go every wearer no longer hung in a scene: a run of the level ended, an actor left it. */
+/** Lets go every wearer no longer hung in a scene — a run of the level ended, an actor left it —,
+ *  but one whose object waits to be (`awaitPlace`). */
 export function releaseDetachedMaterials(): void {
   for (const wearer of [...wearers]) if (!wearer.alive()) drop(wearer)
 }
@@ -699,7 +728,7 @@ export type WornMaterial = {
 
 /** What `object` wears from a material file, or null when it wears none. */
 export function wornMaterial(object: Object3D): WornMaterial | null {
-  const wearer = [...wearers].find(one => one.object === object && one.alive())
+  const wearer = byObject.get(object)?.find(one => one.alive())
   if (!wearer) return null
   const drawn = () =>
     wearer.resolved ? withOverrides(wearer.resolved.file, wearer.overrides) : null

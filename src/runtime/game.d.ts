@@ -76,7 +76,8 @@ declare module '@game' {
     readonly anim: AnimHandle
     /** Its ragdoll, when it is a model whose Details › Ragdoll is on and has loaded; else null. */
     readonly ragdoll: RagdollHandle | null
-    /** The engine object itself, for anything the API does not cover. */
+    /** The engine object itself, for anything the API does not cover; null once the frame the
+     *  actor was destroyed in ends. */
     readonly object: unknown
   }
 

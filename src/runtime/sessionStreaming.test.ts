@@ -33,8 +33,11 @@ function world(partitioned: Promise<unknown> | null = null) {
   return { world: { partition: asked } as unknown as World, asked, partition, standing }
 }
 
+/** An actor's core whose fall the test says (`alive`): no engine node stands here to fall. */
+type Fake = Omit<ActorCore, 'alive'> & { alive: boolean }
+
 let made = 0
-function core(components: Component[]): ActorCore {
+function core(components: Component[]): Fake {
   made += 1
   const actor = { ...createActor('group', { name: `Actor ${made}` }), components }
   return {

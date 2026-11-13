@@ -7,14 +7,14 @@ import { leaveForGood } from './levelSync'
 import { unwearMaterialFile } from './materialFiles'
 
 /** An actor no scene file holds, standing in a world until it is taken away. */
-export type StandIn = {
+type StandIn = {
   readonly object: Object3D
   /** Takes it away whole; once. */
   remove(): void
 }
 
 /** Where stand-ins are built, and what for. */
-export type StandInPlace = {
+type StandInPlace = {
   engine: Engine
   scene: { load(url: string): Promise<LoadedModel> }
   parent: Object3D
