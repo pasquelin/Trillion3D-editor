@@ -6,7 +6,7 @@ import {
   DEFAULT_PLACEMENT,
   DEFAULT_STACK,
   DEFAULT_STYLE,
-  UI_ELEMENT_TYPES,
+  UiChildType,
   type UiElement,
   type UiFill,
   type UiPlacement,
@@ -434,7 +434,7 @@ describe('what answers the player', () => {
   })
 
   it('never offers what nothing reads: focusable, a scroll’s axis', () => {
-    for (const type of UI_ELEMENT_TYPES.filter(one => one !== 'screen')) {
+    for (const type of UiChildType.options) {
       const { unmount } = show(typed(type))
       expect(has('gui.focusable'), type).toBe(false)
       expect(has('gui.axis'), type).toBe(false)
@@ -590,7 +590,7 @@ describe('a binding', () => {
 
 describe('every row', () => {
   const FONTS = new Set(EMBEDDED_FONTS.map(font => font.family))
-  const TYPES = UI_ELEMENT_TYPES.filter(one => one !== 'screen')
+  const TYPES = UiChildType.options
 
   /** Every option of every type, so a row a type draws on its own cannot slip through. */
   function eachType(check: (type: UiElement['type']) => void) {
