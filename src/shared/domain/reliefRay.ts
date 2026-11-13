@@ -1,6 +1,5 @@
-import { clamp } from '../numeric'
 import type { HeightmapSamples } from './heightmap'
-import { containsXZ, texelStep, worldY, type ReliefExtent, type ReliefRead } from './relief'
+import { bilinearHeight, containsXZ, texelStep, type ReliefExtent, type ReliefRead } from './relief'
 
 /**
  * Where a ray meets a terrain, computed from its samples rather than asked of the GPU: a brush
@@ -23,20 +22,7 @@ export type Point3 = { x: number; y: number; z: number }
 export function surfaceHeightAt(surface: ReliefSurfaceRead, x: number, z: number): number | null {
   const { samples, extent, read } = surface
   if (!containsXZ(extent, x, z)) return null
-  const step = texelStep(extent.size, samples)
-  const tx = (x - extent.origin.x) / step.x
-  const tz = (z - extent.origin.z) / step.z
-  const lastX = samples.width - 1
-  const lastZ = samples.height - 1
-  const x0 = clamp(Math.floor(tx), 0, lastX)
-  const z0 = clamp(Math.floor(tz), 0, lastZ)
-  const x1 = Math.min(x0 + 1, lastX)
-  const z1 = Math.min(z0 + 1, lastZ)
-  const fx = tx - x0
-  const fz = tz - z0
-  const near = read(x0, z0) + (read(x1, z0) - read(x0, z0)) * fx
-  const far = read(x0, z1) + (read(x1, z1) - read(x0, z1)) * fx
-  return worldY(near + (far - near) * fz, extent.elevation)
+  return bilinearHeight(read, samples, extent, x, z)
 }
 
 /**
