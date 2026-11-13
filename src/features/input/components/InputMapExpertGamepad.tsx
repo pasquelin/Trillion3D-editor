@@ -10,7 +10,7 @@ import { useInputCapture } from '@/hooks/useInputCapture'
 import { TIP_LEFT } from '@/helpers/tooltip'
 import { useLatest } from '@/hooks/useLatest'
 import { DEFAULT_GAMEPAD_DEAD_ZONE } from '@/runtime/inputActions'
-import { GAMEPAD_AXES, GAMEPAD_BUTTONS } from '@/runtime/inputMap'
+import { GAMEPAD_CONTROLS } from '@/runtime/inputMap'
 import { InputMapCaptureButton } from './InputMapCaptureButton'
 import { EDIT_GESTURE } from '@/core/gesture'
 
@@ -20,15 +20,6 @@ type InputMapExpertGamepadProps = {
   scId: string
   onChange: (binding: GamepadBinding) => void
 }
-
-// The two sticks whole, then the runtime's own orders: spelt out here it was a fifth copy of the
-// list, and a control added to the union compiled everywhere without ever reaching this picker.
-const CONTROLS: readonly GamepadControl[] = [
-  'leftStick',
-  'rightStick',
-  ...GAMEPAD_AXES,
-  ...GAMEPAD_BUTTONS,
-]
 
 export function InputMapExpertGamepad({
   kind,
@@ -52,7 +43,7 @@ export function InputMapExpertGamepad({
         scId={scId}
         label={t('game.inputMap.binding', { device: t('game.inputMap.device.gamepad') })}
         value={binding.control}
-        options={CONTROLS.filter(fits).map(control => ({ value: control, label: control }))}
+        options={GAMEPAD_CONTROLS.filter(fits).map(control => ({ value: control, label: control }))}
         onChange={control => onChange({ ...binding, control })}
         actions={
           <>

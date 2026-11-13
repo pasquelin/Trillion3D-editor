@@ -451,7 +451,7 @@ const FILE_ACTIONS: ActionDef[] = [
     description: `Creates a Level Sequence for the open scene in <name>${SEQUENCE_EXTENSION} of the folder of the sequences role (Sequences by default, found by its role marker, laid down if missing) or of folder, opens it in the Sequencer under the viewport and returns its path and content. Templates: AI Desktop Studio's five open blank on the scene's cameras: cinematic (8 s through the main camera: a cut and its transform and fov tracks), dialogue (10 s cutting between the first two cameras every 2.5 s), intro (the cinematic, playing on start), gameplay (loops under the game's own camera), custom (empty, 5 s). All the others come keyed, built from the open scene: the main camera (else one the sequence carries), the actor selected alone as subject (else the scene's first prop, else a stand-in it carries), the selected or first light (else one it carries); moves are measured from each actor's current pose, and named beats are events a script hears with game.on. library.list { kind: "levelSequence" } says what each does, by family. ${FORMAT_HINT}`,
     input: z.object({
       template: SequencePreset.default('cinematic'),
-      ...createFields('Intro', { role: 'sequences' }),
+      ...createFields('Intro', 'sequences'),
     }),
     risk: 'files',
     unavailable: noProject,
