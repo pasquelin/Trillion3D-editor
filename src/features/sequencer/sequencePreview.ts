@@ -43,6 +43,18 @@ type PreviewFrame = {
   onEnd(time: Us): void
 }
 
+/** A spawnable standing in the view while a sequence that carries it is previewed. */
+type Spawned = {
+  /** The template it was built from. */
+  actor: Actor
+  /** Takes it away whole, its node destroyed. */
+  remove: () => void
+  /** How many sequences, standing or being made, may bind it: none goes while one does. */
+  holders: number
+  /** Built from a template the sequence no longer carries: taken away once no sequence binds it. */
+  stale: boolean
+}
+
 /** What a compiled sequence was made from: any change of it makes it again. */
 type Made = {
   composed: ComposedSequence
@@ -97,7 +109,7 @@ export function createSequencePreview(viewport: Viewport) {
   /** A model loaded since the standing sequence was made: the next build makes it again. */
   let refreshing = false
   /** The spawnables standing in the view, each with the template it was built from. */
-  const spawned = new Map<string, { actor: Actor; remove: () => void }>()
+  const spawned = new Map<string, Spawned>()
   const boundIn = (level: Level, spawns: readonly Actor[]) => (actorId: string) => {
     const actor = actorsById(level).get(actorId) ?? spawns.find(one => one.id === actorId)
     const object = actor ? viewport.objectOf(actor.id) : null
@@ -126,19 +138,34 @@ export function createSequencePreview(viewport: Viewport) {
 
   /**
    * The view holds the spawnables `spawns` says, each built again when its template changed. One
-   * taken away goes whole, its node destroyed: the sequence holding it gives it back first, which it
-   * could not do on a node gone.
+   * taken away goes whole, its node destroyed — once no sequence binds it any more, the one standing
+   * or one still being made: each gives back what it found as it is let go, which it could not do on
+   * a node gone. The old sequence plays on until the new one stands.
    */
   const respawn = (spawns: readonly Actor[]) => {
-    const stale = [...spawned].filter(([, built]) => !spawns.includes(built.actor))
-    if (stale.length) letGo()
-    for (const [id, built] of stale) {
-      built.remove()
-      spawned.delete(id)
-    }
+    for (const [id, one] of spawned)
+      if (!spawns.includes(one.actor)) {
+        spawned.delete(id)
+        one.stale = true
+        if (one.holders === 0) one.remove()
+      }
     for (const actor of spawns)
       if (!spawned.has(actor.id))
-        spawned.set(actor.id, { actor, remove: viewport.spawnPreview(actor) })
+        spawned.set(actor.id, {
+          actor,
+          remove: viewport.spawnPreview(actor),
+          holders: 0,
+          stale: false,
+        })
+  }
+
+  /** A sequence, or a build, lets go of the spawnables it may bind: a stale one none binds goes. */
+  const unhold = (held: Spawned[]) => {
+    // Emptied: a second call lets go of nothing.
+    for (const one of held.splice(0)) {
+      one.holders -= 1
+      if (one.stale && one.holders === 0) one.remove()
+    }
   }
 
   /** Lets the engine's sequence go: its tracks complete, every object is the file's again. */
@@ -157,10 +184,17 @@ export function createSequencePreview(viewport: Viewport) {
     /** The view's markers, walked once per build rather than on each frame. */
     const hidden = viewport.markers()
     const offs: (() => void)[] = []
-    /** All a build holds, let go: what it listens to and its cameras (the sounds outlive it). */
+    // Bound as the build starts (`specOf` reads its actors at once): none of them goes before it.
+    const held = [...spawned.values()]
+    for (const one of held) one.holders += 1
+    /**
+     * All a build holds, let go — what it listens to, its cameras and the spawnables it may bind
+     * (the sounds outlive it) —, once its sequence gave back what it found.
+     */
     const free = () => {
       for (const stop of offs) stop()
       cameras.dispose()
+      unhold(held)
     }
     /** Still the build asked for, none newer having replaced it. */
     const stands = () => mine === generation

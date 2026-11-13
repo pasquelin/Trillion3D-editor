@@ -11,7 +11,7 @@ import { NO_WORLD } from '@/testing/world-fixtures'
 import type { LightWorld } from './lightFiles'
 import type { SyncOptions } from './levelSync'
 import { createLevelSync } from './levelSync'
-import { wornMaterial } from './materialFiles'
+import { materialChanged, wornMaterial } from './materialFiles'
 
 const NO_MODELS = { load: () => Promise.reject(new Error('no model in these tests')) }
 
@@ -620,24 +620,45 @@ describe("a mesh's own pictures", () => {
   })
 })
 
-describe('a view closed', () => {
-  const files = {
-    url: async (path: string) => path,
-    read: async () => newMaterial({ color: '#ffffff', roughness: 0.5, metalness: 0 }),
-  }
-  const viewOf = () => {
-    const scene = new engine.Scene()
-    const root = engine.object.group()
-    scene.add(root)
-    return createLevelSync(engine, NO_MODELS, root, files, { editor: true, world: NO_WORLD })
-  }
-  const wearing = (actor: Actor) => patchedActor(actor, { materialFile: 'Materials/White.mtlx' })
+/** Views of levels whose meshes wear `Materials/White.mtlx`, read as a plain white material. */
+const WHITE = 'Materials/White.mtlx'
+const whiteFiles = {
+  url: async (path: string) => path,
+  read: async () => newMaterial({ color: '#ffffff', roughness: 0.5, metalness: 0 }),
+}
+const whiteView = () => {
+  const scene = new engine.Scene()
+  const root = engine.object.group()
+  scene.add(root)
+  return createLevelSync(engine, NO_MODELS, root, whiteFiles, { editor: true, world: NO_WORLD })
+}
+const wearing = (actor: Actor) => patchedActor(actor, { materialFile: WHITE })
 
+describe("a mesh built anew, waiting to take its actor's place", () => {
+  // A material file changed meanwhile let go of every wearer hung in no scene, this one too: the
+  // mesh was put in without its file.
+  it('keeps the material file it wears through a change of that file', async () => {
+    const open = whiteView()
+    const group = createActor('group', {})
+    open.sync(levelOf(group))
+
+    open.sync(levelOf({ ...wearing(createActor('mesh', { shape: 'box' })), id: group.id }))
+    materialChanged(WHITE)
+    await settle()
+    await settle()
+
+    const rebuilt = open.objectOf(group.id)
+    if (!rebuilt || !isMesh(rebuilt)) throw new Error('the mesh built anew is in')
+    expect(wornMaterial(rebuilt)?.path).toBe(WHITE)
+  })
+})
+
+describe('a view closed', () => {
   // Its clear let go of every wearer hung in no scene: another view's mesh built anew, waiting to
   // take its actor's place, was put in without its material file.
   it("lets go of its own objects' material files, and of no other view's", async () => {
-    const open = viewOf()
-    const closing = viewOf()
+    const open = whiteView()
+    const closing = whiteView()
     const group = createActor('group', {})
     const crate = wearing(createActor('mesh', { shape: 'box' }))
     open.sync(levelOf(group))
@@ -655,6 +676,6 @@ describe('a view closed', () => {
     expect(own).toHaveBeenCalledOnce()
     const rebuilt = open.objectOf(group.id)
     if (!rebuilt || !isMesh(rebuilt)) throw new Error('the mesh built anew is in')
-    expect(wornMaterial(rebuilt)?.path).toBe('Materials/White.mtlx')
+    expect(wornMaterial(rebuilt)?.path).toBe(WHITE)
   })
 })

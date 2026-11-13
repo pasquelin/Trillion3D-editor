@@ -64,7 +64,8 @@ Une demande sur un acteur que rien ne joue est ignorée et signalée une fois da
 Sur un modèle : `self.anim`, ce qu'il joue (voir [Les animations](#les-animations)), et
 `self.ragdoll`, son corps physique (voir [Le ragdoll](#le-ragdoll)).
 
-`self.object` donne l'objet du moteur, pour tout ce que l'API ne couvre pas.
+`self.object` donne l'objet du moteur, pour tout ce que l'API ne couvre pas ; détruit, l'acteur le
+donne encore jusqu'à la fin de la frame, puis `null`.
 
 ## Le jeu : `game`
 

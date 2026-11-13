@@ -27,7 +27,7 @@ import {
 } from './lightFiles'
 import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
-import { unwearMaterialFile } from './materialFiles'
+import { awaitPlace, unwearMaterialFile } from './materialFiles'
 import { uvPlacement, type UvPlacement } from './uvTiling'
 
 type Entry = {
@@ -323,8 +323,11 @@ export function createLevelSync(
     }
     entry.building = true
     const turn = ++entry.turn
+    // Not hung until it lands: a material or picture changed meanwhile leaves the file it wears.
+    const placed = awaitPlace(object)
     track(
       load.then(() => {
+        placed()
         // Never in the scene — the view went, a newer one overtook it (a picture painted twice), or
         // its actor left —: its own files go at once.
         if (stopped || entry.turn !== turn) return discard(object, own)

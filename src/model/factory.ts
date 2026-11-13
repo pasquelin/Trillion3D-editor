@@ -252,9 +252,16 @@ type UniqueNameOptions = {
   bare?: boolean
 }
 
+/** `name` without the number it ends with after `separator`: `Cube 3` is `Cube`, as `Cube` is. */
+export function nameStem(name: string, separator = ' '): string {
+  const cut = separator ? name.lastIndexOf(separator) : -1
+  const numbered = cut > 0 && /^\d+$/.test(name.slice(cut + separator.length))
+  return numbered ? name.slice(0, cut) : name
+}
+
 /**
  * A name not yet worn in `taken`: `Cube`, then `Cube 2`, `Cube 3`… A numbered name is counted on
- * from its stem: a copy of `Cube 3` is `Cube 4`, not `Cube 3 2`.
+ * from its stem (`nameStem`): a copy of `Cube 3` is `Cube 4`, not `Cube 3 2`.
  */
 export function uniqueName(
   name: string,
@@ -263,9 +270,7 @@ export function uniqueName(
 ): string {
   const names = new Set(taken)
   if (bare && !names.has(name)) return name
-  const cut = separator ? name.lastIndexOf(separator) : -1
-  const numbered = cut > 0 && /^\d+$/.test(name.slice(cut + separator.length))
-  const stem = bare && numbered ? name.slice(0, cut) : name
+  const stem = bare ? nameStem(name, separator) : name
   let n = from
   while (names.has(`${stem}${separator}${n}`)) n++
   return `${stem}${separator}${n}`
