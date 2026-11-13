@@ -92,9 +92,6 @@
       "settingsHint": "Cómo se traslada este movimiento, hecho para otro esqueleto, a este personaje, y con qué nombre se guarda.",
       "scale": "Escala (×)",
       "autoScale": "Escala automática",
-      "root": "Desplazamiento",
-      "travel": "Con desplazamiento",
-      "inPlace": "En el sitio",
       "name": "Nombre del archivo",
       "failed": "La operación ha fallado. Comprueba el origen y el personaje, y vuelve a intentarlo.",
       "roles": {

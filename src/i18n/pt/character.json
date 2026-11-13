@@ -92,9 +92,6 @@
       "settingsHint": "Como este movimento, feito para outro esqueleto, passa para este personagem, e o nome sob o qual será salvo.",
       "scale": "Escala (×)",
       "autoScale": "Tamanho automático",
-      "root": "Deslocamento",
-      "travel": "Com deslocamento",
-      "inPlace": "No lugar",
       "name": "Nome do arquivo",
       "failed": "Operação impossível. Verifique a origem e o personagem, depois tente de novo.",
       "roles": {

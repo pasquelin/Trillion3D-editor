@@ -65,8 +65,18 @@ export const iesFileOf = (actor: ActorOf<'light'>): string | undefined =>
 export const sourceFileOf = (actor: ActorOf<'light'>): string | undefined =>
   takesSourceTexture(actor.light) ? actor.sourceTexture : undefined
 
-/** Why `actor` cannot take `engine`, a change of its engine fields (`fieldsOutOfKind`); null
- *  when it can. */
+/** The engine's shape no mesh body takes: a height field is the terrain's alone, the engine making
+ *  one only on a static body, from a height map no Details row gives. */
+const TERRAIN_SHAPE = 'heightField'
+
+/** The collision shapes a mesh body takes, of those the engine lists (`engine.schema`): what the
+ *  Details' Shape row offers, what its words' guard holds and what an agent is told. */
+export const meshBodyShapes = (shapes: readonly string[]): string[] =>
+  shapes.filter(shape => shape !== TERRAIN_SHAPE)
+
+/** Why `actor` cannot take `engine`, a change of its engine fields (`fieldsOutOfKind`, the
+ *  terrain's shape, a light's file); null when it can. A body an older file left holding the
+ *  terrain's shape keeps it: only a change that gives it is refused. */
 export function engineFieldsRefused(
   actor: Pick<Actor, 'name' | 'kind'>,
   engine: unknown,
@@ -79,6 +89,13 @@ export function engineFieldsRefused(
       `not ${first.target}`
     )
   }
+  const body = isPlainRecord(engine) ? engine.physics : undefined
+  const shape = isPlainRecord(body) ? body.shape : undefined
+  if (isPlainRecord(shape) && shape.type === TERRAIN_SHAPE)
+    return (
+      `${actor.name}: shape ${TERRAIN_SHAPE} is the terrain's alone, a mesh body takes another ` +
+      `(engine.schema collision=true), or none to fit its geometry`
+    )
   const light = isPlainRecord(engine) ? engine.light : undefined
   const file = isPlainRecord(light)
     ? LIGHT_FILE_FIELDS.find(name => light[name] !== undefined && light[name] !== null)

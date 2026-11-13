@@ -70,13 +70,14 @@ export function CharacterRetargetSettings({ path }: { path: string }) {
   const handSet = scaleWaitsOn(view.source, scale === undefined)
   return (
     <>
+      {/* The animation graph's words for the same choice; the hint is the transfer's own. */}
       <ChoiceRow
-        label={t('character.retarget.root')}
+        label={t('inspector.clipRootMotion')}
         hint={t('character.document.rootHint')}
         blocked={blocked}
         value={view.settings.rootMotion}
         options={RetargetRootMotion.options}
-        prefix="character.retarget."
+        prefix="inspector.rootMotion_"
         onChange={rootMotion => tune({ rootMotion })}
         scId="character.rootMotion"
       />

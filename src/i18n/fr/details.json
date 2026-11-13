@@ -231,8 +231,7 @@
         "cylinder": "Cylindre",
         "hull": "Enveloppe convexe",
         "triangles": "Maillage exact",
-        "compound": "Composée",
-        "heightField": "Champ de hauteurs"
+        "compound": "Composée"
       },
       "halfExtents": "Demi-taille (m)",
       "radius": "Rayon (m)",
