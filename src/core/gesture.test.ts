@@ -187,8 +187,8 @@ describe('an edit that is not the hand’s, landing inside a gesture', () => {
 
 describe('a ⌘Z in the middle of a drag', () => {
   // A drag's hand: the pointer held down from its start to its end.
-  beforeEach(() => window.dispatchEvent(new Event('pointerdown')))
-  afterEach(() => window.dispatchEvent(new Event('pointerup')))
+  beforeEach(() => window.dispatchEvent(new MouseEvent('pointerdown', { button: 0 })))
+  afterEach(() => window.dispatchEvent(new MouseEvent('pointerup')))
 
   it('leaves the step under the one it took back unmerged by an edit made outside any gesture', () => {
     openLevel('Scenes/Main.scene.json', emptyLevel('Start'))

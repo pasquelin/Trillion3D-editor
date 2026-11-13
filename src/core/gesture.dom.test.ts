@@ -19,7 +19,7 @@ const focusedField = (type = 'text') => {
 }
 
 afterEach(() => {
-  window.dispatchEvent(new Event('pointerup'))
+  window.dispatchEvent(new MouseEvent('pointerup'))
   endEditGesture()
   document.body.replaceChildren()
 })
@@ -90,7 +90,7 @@ describe('a move along the history while a box is typed in', () => {
   it('drops the rest of a drag begun while a box has the focus, as any drag’s', () => {
     const { documents, typed } = edited()
     focusedField()
-    window.dispatchEvent(new Event('pointerdown'))
+    window.dispatchEvent(new MouseEvent('pointerdown', { button: 0 }))
     beginEditGesture()
     typed(1)
     documents.undo('a.json')
@@ -101,10 +101,11 @@ describe('a move along the history while a box is typed in', () => {
 })
 
 describe('a move along the history while a field is held past its press', () => {
-  const press = () => window.dispatchEvent(new Event('pointerdown'))
+  const press = (button = 0) => window.dispatchEvent(new MouseEvent('pointerdown', { button }))
+  const settled = () => new Promise(done => setTimeout(done))
   const release = async () => {
-    window.dispatchEvent(new Event('pointerup'))
-    await new Promise(done => setTimeout(done))
+    window.dispatchEvent(new MouseEvent('pointerup'))
+    await settled()
   }
 
   it('leaves a colour picked after it to land, as a step of its own', async () => {
@@ -143,5 +144,31 @@ describe('a move along the history while a field is held past its press', () => 
     documents.undo('a.json')
 
     await vi.waitFor(() => expect(over).toBe(true), { timeout: 500 })
+  })
+
+  it('takes no other button for a drag: a right click leaves a box to type on', () => {
+    const { documents, typed } = edited()
+    focusedField()
+    press(2)
+    beginEditGesture()
+    typed(1)
+    documents.undo('a.json')
+    typed(2)
+
+    expect(documents.held('a.json').value).toEqual({ n: 2 })
+  })
+
+  it('hears a release it was never told of in the next move with no button down', async () => {
+    const { documents, typed } = edited()
+    focusedField()
+    press()
+    window.dispatchEvent(new MouseEvent('pointermove', { buttons: 0 }))
+    await settled()
+    beginEditGesture()
+    typed(1)
+    documents.undo('a.json')
+    typed(2)
+
+    expect(documents.held('a.json').value).toEqual({ n: 2 })
   })
 })

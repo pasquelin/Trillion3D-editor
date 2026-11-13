@@ -101,17 +101,36 @@ function afresh(): void {
   heldWrote = false
 }
 
-/** Whether a pointer's button is down: a drag's hand, whose rest a ⌘Z drops. */
-let pressing = false
-const pressedBy = (down: boolean) => () => {
-  pressing = down
-  // Let go of, a field still held after its drag was cancelled — a colour picked on — goes on in
-  // a gesture of its own. Once the release is told: a drag that commits on it lands nowhere.
-  if (!down) setTimeout(() => held !== null && held === cancelled && afresh())
+/** The pointers whose main button is down: a drag's hand, whose rest a ⌘Z drops. */
+const pressed = new Set<number>()
+
+/**
+ * `pointer` let go of, or every one (null). None left down, a field still held after its drag was
+ * cancelled — a colour picked on — goes on in a gesture of its own, once the release is told: a
+ * drag that commits on it lands nowhere.
+ */
+function letGo(pointer: number | null): void {
+  if (pointer === null) pressed.clear()
+  else pressed.delete(pointer)
+  if (pressed.size > 0) return
+  setTimeout(() => pressed.size === 0 && held !== null && held === cancelled && afresh())
 }
-globalThis.addEventListener?.('pointerdown', pressedBy(true), true)
-globalThis.addEventListener?.('pointerup', pressedBy(false), true)
-globalThis.addEventListener?.('pointercancel', pressedBy(false), true)
+
+/** Listens to the page, where there is one: a test without a document has none. */
+function onPage<K extends keyof WindowEventMap>(
+  type: K,
+  listener: (event: WindowEventMap[K]) => void,
+): void {
+  globalThis.window?.addEventListener(type, listener, true)
+}
+
+onPage('pointerdown', event => event.button === 0 && pressed.add(event.pointerId))
+onPage('pointerup', event => letGo(event.pointerId))
+onPage('pointercancel', event => letGo(event.pointerId))
+// A release the page never heard — off the window, under a menu of the system — said by the next
+// move with no button down, or by the page losing the focus.
+onPage('pointermove', event => pressed.size > 0 && event.buttons === 0 && letGo(null))
+onPage('blur', () => letGo(null))
 
 /**
  * A move along a history (⌘Z, ⇧⌘Z, a jump) that took back the step a held field wrote
@@ -123,7 +142,7 @@ globalThis.addEventListener?.('pointercancel', pressedBy(false), true)
 export function cancelHeldGesture(): void {
   cancelled = heldEditGesture()
   if (cancelled === null) return
-  if (!pressing) afresh()
+  if (pressed.size === 0) afresh()
   // Nothing of it lands between an agent's steps now: one waiting for it goes on.
   ended.emit()
 }
