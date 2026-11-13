@@ -590,11 +590,10 @@ describe('a binding', () => {
 
 describe('every row', () => {
   const FONTS = new Set(EMBEDDED_FONTS.map(font => font.family))
-  const TYPES = UiChildType.options
 
   /** Every option of every type, so a row a type draws on its own cannot slip through. */
   function eachType(check: (type: UiElement['type']) => void) {
-    for (const type of TYPES) {
+    for (const type of UiChildType.options) {
       const { unmount } = show({
         ...typed(type),
         interaction: { action: 'go', focusable: false, cursor: 'pointer' },
