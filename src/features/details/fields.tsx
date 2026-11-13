@@ -155,12 +155,16 @@ export function ChoiceRow<V extends string>({
     <SelectField<V>
       label={label}
       value={value}
-      options={choices.options.map(option => ({
-        ...option,
-        disabled: waiting?.includes(option.value),
-      }))}
+      options={
+        waiting
+          ? choices.options.map(option => ({
+              ...option,
+              disabled: waiting.includes(option.value),
+            }))
+          : choices.options
+      }
       {...rowState(
-        explained ? [hint, choices.hintOf(value)].filter(Boolean).join(' ') : hint,
+        explained ? [hint, choices.hintOf(value)].filter(Boolean).join(' ') || undefined : hint,
         blocked,
       )}
       scId={scId}
