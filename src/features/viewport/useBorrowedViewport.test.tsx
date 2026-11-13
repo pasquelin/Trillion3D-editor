@@ -44,9 +44,6 @@ function sceneView() {
 
 const canvas = { current: document.createElement('canvas') }
 
-/** The commit over: the view is added once React's mounting settled. */
-const settled = () => act(async () => {})
-
 afterEach(() => {
   setDocumentsApi(null)
   setOwnedView(SCENE_DOCUMENT, 'closed')
@@ -64,12 +61,11 @@ describe('a view borrowing the scene’s world', () => {
     expect(result.current).toMatchObject({ viewport: null, status: 'failed' })
   })
 
-  it('is the view the actions reach while its tab is the edited one, and gives it back', async () => {
+  it('is the view the actions reach while its tab is the edited one, and gives it back', () => {
     const { scene, made } = sceneView()
     // `as`: the members of the scene's view the actions' registry reads.
     act(() => setViewportStatus('ready', scene as unknown as BorrowedViewport))
     const { result, unmount } = renderHook(() => useBorrowedViewport(canvas, TAB, true))
-    await settled()
     expect(scene.addView).toHaveBeenCalledTimes(1)
     expect(currentViewport()).toBe(scene)
 
@@ -83,13 +79,12 @@ describe('a view borrowing the scene’s world', () => {
   })
 
   // A hidden tab stays in the page: its view would be drawn on every frame of the world.
-  it('is drawn only while its tab is on screen', async () => {
+  it('is drawn only while its tab is on screen', () => {
     const { made } = sceneView()
     const { rerender } = renderHook(
       ({ seen }: { seen: boolean }) => useBorrowedViewport(canvas, TAB, seen),
       { initialProps: { seen: true } },
     )
-    await settled()
     expect(made[0]?.setDrawn).toHaveBeenLastCalledWith(true)
 
     rerender({ seen: false })
@@ -123,8 +118,8 @@ describe('a view borrowing the scene’s world', () => {
     expect(useEditedTab.getState().id).toBeNull()
   })
 
-  // The engine's view removed while it opens gives up its canvas after the next one took it.
-  it('adds one view to its canvas under React’s second mount in development', async () => {
+  // React's second mount in development adds, removes and adds again: the first view goes.
+  it('keeps one view of its canvas under React’s second mount in development', () => {
     const { scene, made } = sceneView()
     function Borrowing() {
       useBorrowedViewport(canvas, TAB, true)
@@ -135,19 +130,19 @@ describe('a view borrowing the scene’s world', () => {
         <Borrowing />
       </StrictMode>,
     )
-    await settled()
 
-    expect(scene.addView).toHaveBeenCalledTimes(1)
-    unmount()
+    expect(scene.addView).toHaveBeenCalledTimes(2)
     expect(made[0]?.dispose).toHaveBeenCalledTimes(1)
+    expect(made[1]?.dispose).not.toHaveBeenCalled()
+    unmount()
+    expect(made[1]?.dispose).toHaveBeenCalledTimes(1)
   })
 
   // Two views of one scene side by side: the one the actions reach carries the actor alone.
-  it('pilots only while it is the view the actions reach, and follows as every view does', async () => {
+  it('pilots only while it is the view the actions reach, and follows as every view does', () => {
     useEditorStore.setState({ piloting: 'crane', following: true })
     const { made } = sceneView()
     renderHook(() => useBorrowedViewport(canvas, TAB, true))
-    await settled()
     const view = made[0]
     expect(view?.setPilot).toHaveBeenLastCalledWith(null)
     expect(view?.setFollowing).toHaveBeenLastCalledWith(true)
