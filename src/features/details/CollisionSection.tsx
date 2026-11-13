@@ -7,7 +7,7 @@ import { HINT_LEFT } from '@/helpers/tooltip'
 import type { CollisionProfile, CollisionSchema } from '@/engine/engineSchema'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { UNCHOSEN } from '@/components/panelStyles'
-import { meshBodyShapes } from '@/model/engineFields'
+import { rowBodyShapes } from '@/model/engineFields'
 import type { ActorOf, JsonValue } from '@/model/level'
 import { isPlainRecord } from '@shared/guards'
 import { useEngineWrite, useKindPeers } from './detailsTargets'
@@ -147,9 +147,10 @@ export function CollisionSection({ actor }: { actor: ActorOf<'mesh'> }) {
       <ChoiceRow
         label={t('details.collision.shape')}
         value={differ(read => read.shape) ? null : own.shape}
-        // A shape no row offers (the terrain's, from an older file) is kept, named by nothing.
+        // A shape no row offers (the terrain's from an older file, an agent's compound) is kept,
+        // named by nothing.
         unnamedLabel={differ(read => read.shape) ? t('details.multipleValues') : UNCHOSEN}
-        options={[AUTO, ...meshBodyShapes(table.shapes)]}
+        options={[AUTO, ...rowBodyShapes(table.shapes)]}
         prefix="details.collision.shapes."
         hint={t('details.collision.shapeHint')}
         scId="details.collision.shape"
