@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { AssetField } from '@/components/AssetField/AssetField'
 import { Button } from '@/components/Button'
 import { Checkbox } from '@/components/Checkbox'
-import { greyed, tipOf } from '@/components/fieldDisabled'
+import { greyed, rowState, tipOf } from '@/components/fieldDisabled'
 import { NumberField } from '@/components/NumberField'
 import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertyLine } from '@/components/PropertyLine'
@@ -142,12 +142,9 @@ function TypeDetails({ type, grown }: { type: FoliageType; grown: boolean }) {
     const wait = typeRowWaitsOn({ type, grown, densityReapplied, painted }, row)
     return wait && needSentence(t, wait, null)
   }
-  const hint = (key: FoliageField, blocked?: string) => tipOf(t(`foliage.${key}Hint`), blocked)
+  const hint = (key: FoliageField) => tipOf(t(`foliage.${key}Hint`))
   /** The tooltip and the grey of a row named by its key. */
-  const state = (key: NamedRow) => {
-    const blocked = waits(key)
-    return { hint: hint(key, blocked), disabled: blocked !== undefined }
-  }
+  const state = (key: NamedRow) => rowState(t(`foliage.${key}Hint`), waits(key))
   /** A number row named by its key, reset to `fallback`. */
   const numberRow = (
     key: NamedRow,
@@ -522,8 +519,7 @@ function TypeDetails({ type, grown }: { type: FoliageType; grown: boolean }) {
         />
         <UnitCurveField
           label={t('foliage.scaleCurve')}
-          hint={tipOf(t('foliage.scaleCurveHint'), waits('scaleCurve'))}
-          disabled={waits('scaleCurve') !== undefined}
+          {...state('scaleCurve')}
           keys={g.scaleCurve}
           onChange={scaleCurve => procedural({ scaleCurve })}
           onReset={() => procedural({ scaleCurve: DEFAULT_PROCEDURAL.scaleCurve })}
@@ -601,8 +597,7 @@ function FalloffFields({
     <>
       <ToggleField
         label={t('foliage.useFalloffCurve')}
-        hint={tipOf(hint, blocked)}
-        disabled={blocked !== undefined}
+        {...rowState(hint, blocked)}
         value={falloff.useCurve}
         onChange={useCurve => onChange({ ...falloff, useCurve })}
         onReset={() => onChange({ ...falloff, useCurve: false })}
@@ -610,8 +605,7 @@ function FalloffFields({
       />
       <UnitCurveField
         label={t('foliage.falloffCurve')}
-        hint={tipOf(t('foliage.falloffCurveHint'), curveWaits)}
-        disabled={curveWaits !== undefined}
+        {...rowState(t('foliage.falloffCurveHint'), curveWaits)}
         keys={falloff.curve}
         onChange={curve => onChange({ ...falloff, curve })}
         onReset={() => onChange({ ...falloff, curve: FALLING_CURVE })}
@@ -676,7 +670,6 @@ function VolumeDetails({
   const said = (wait: FoliageWait | undefined) => wait && needSentence(t, wait, null)
   const seedBlocked = said(volumeRowWaitsOn(volume, types, 'seed'))
   const blocked = said(volumeRowWaitsOn(volume, types, 'surface'))
-  const disabled = blocked !== undefined
   return (
     <PropertySection title={t('foliage.volume')} scId="foliage.volume">
       <TextField
@@ -689,8 +682,7 @@ function VolumeDetails({
       <BoxFields box={volume} defaults={VOLUME_DEFAULTS} onChange={update} />
       <NumberField
         label={t('foliage.seed')}
-        hint={tipOf(t('foliage.seedHint'), seedBlocked)}
-        disabled={seedBlocked !== undefined}
+        {...rowState(t('foliage.seedHint'), seedBlocked)}
         value={volume.seed}
         min={0}
         max={2_147_483_647}
@@ -734,8 +726,7 @@ function VolumeDetails({
       </PropertyLine>
       <ToggleField
         label={t('foliage.allowLandscape')}
-        hint={tipOf(t('foliage.allowLandscapeHint'), blocked)}
-        disabled={disabled}
+        {...rowState(t('foliage.allowLandscapeHint'), blocked)}
         value={volume.surfaces.landscape}
         onChange={landscape => update({ surfaces: { landscape } })}
         onReset={resetTo(volume.surfaces.landscape, DEFAULT_SURFACES.landscape, landscape =>
@@ -745,8 +736,7 @@ function VolumeDetails({
       />
       <ToggleField
         label={t('foliage.allowStaticMesh')}
-        hint={tipOf(t('foliage.allowStaticMeshHint'), blocked)}
-        disabled={disabled}
+        {...rowState(t('foliage.allowStaticMeshHint'), blocked)}
         value={volume.surfaces.staticMesh}
         onChange={staticMesh => update({ surfaces: { staticMesh } })}
         onReset={resetTo(volume.surfaces.staticMesh, DEFAULT_SURFACES.staticMesh, staticMesh =>
@@ -802,8 +792,7 @@ function BlockingDetails({
       <BoxFields box={blocking} defaults={BLOCKING_DEFAULTS} onChange={update} />
       <SelectField<string>
         label={t('foliage.blockedVolume')}
-        hint={tipOf(t('foliage.blockedVolumeHint'), blocked)}
-        disabled={blocked !== undefined}
+        {...rowState(t('foliage.blockedVolumeHint'), blocked)}
         value={blocking.volume ?? EVERY_VOLUME}
         options={[
           { value: EVERY_VOLUME, label: t('foliage.everyVolume') },
