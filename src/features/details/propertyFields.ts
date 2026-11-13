@@ -16,7 +16,13 @@ import {
   type MeshActor,
   type TriggerActor,
 } from '@/model/level'
-import { kindOf, kindReads, shadingReads } from '@/runtime/materialParams'
+import {
+  kindOf,
+  kindReads,
+  PHYSICAL_DEFAULTS,
+  PHYSICAL_FIELDS,
+  shadingReads,
+} from '@/runtime/materialParams'
 import { ORTHO_HEIGHT, WIDESCREEN } from '@/runtime/lens'
 import { uvPlacement } from '@/runtime/uvTiling'
 import type { FieldValue, PropertyField, PropertySpec } from '@shared/domain/propertySpec'
@@ -61,15 +67,7 @@ const MATERIAL_UNSET: Record<string, FieldValue> = {
   emissiveIntensity: 1,
   opacity: 1,
   shininess: 30,
-  transmission: 0,
-  ior: 1.5,
-  thickness: 0,
-  clearcoat: 0,
-  clearcoatRoughness: 0,
-  sheen: 0,
-  sheenColor: '#000000',
-  sheenRoughness: 0,
-  specularIntensity: 0.5,
+  ...PHYSICAL_DEFAULTS,
 }
 
 const MATERIAL_SPECS: Record<string, PropertySpec> = {
@@ -130,19 +128,6 @@ function materialFieldNames(material: MaterialDesc): string[] {
     ...(kind === 'shadow' || !reads.lit ? [] : ['flatShading']),
   ]
 }
-
-/** Glass, varnish and cloth, what only the physical kind reads. */
-const PHYSICAL_FIELD_NAMES = [
-  'transmission',
-  'ior',
-  'thickness',
-  'clearcoat',
-  'clearcoatRoughness',
-  'sheen',
-  'sheenColor',
-  'sheenRoughness',
-  'specularIntensity',
-]
 
 const WEARS_VARNISH: ReadonlySet<string> = new Set([
   'clearcoatRoughness',
@@ -210,7 +195,7 @@ export const materialFields = (material: MaterialDesc): PropertyField[] =>
   fieldsOf(material, materialFieldNames(material))
 
 export const physicalFields = (material: MaterialDesc): PropertyField[] =>
-  fieldsOf(material, PHYSICAL_FIELD_NAMES)
+  fieldsOf(material, PHYSICAL_FIELDS)
 
 /**
  * Where a material's maps go: the mode, then only what it reads (`runtime/uvTiling.ts`). Each reads
