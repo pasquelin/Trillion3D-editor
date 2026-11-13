@@ -538,6 +538,29 @@ describe('wearers that leave the scene', () => {
     built.off()
   })
 
+  // Its node destroyed with no one letting go of what it wore, it was read and built again at the
+  // next edit of its file, only to be dropped then.
+  it('drops a wearer whose node was destroyed at its file’s next edit, building nothing', async () => {
+    let reads = 0
+    holding(async () => {
+      reads += 1
+      return newMaterial()
+    })
+    const { root, mesh } = level()
+    const built = counting(PLAIN)
+    wearMaterialFile(testEngine, mesh, PLAIN, false, assets)
+    await expect.poll(built.builds).toBe(1)
+    const dispose = vi.spyOn(worn(mesh), 'dispose')
+
+    root.destroy()
+    materialChanged(PLAIN)
+    await settle()
+
+    expect(reads).toBe(1)
+    expect(dispose).toHaveBeenCalled()
+    built.off()
+  })
+
   it('frees a build that lands after its wearer went, and dresses nothing with it', async () => {
     let open = () => {}
     const gate = new Promise<void>(resolve => (open = resolve))

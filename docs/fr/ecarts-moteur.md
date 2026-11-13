@@ -323,7 +323,7 @@ l'éditeur compris ; l'historique est dans git.
   peut encore dessiner un maillage retiré pendant son image de relève, ou pendant une image
   retenue (verdicts `heldOnAnswer`, `targetsAwaited`) : libérée trop tôt, elle manque à ce dessin.
 - **En attendant** : l'éditeur choisit le moment de chaque libération avec `freeAfterFrame`
-  (`src/runtime/lightFiles.ts`) : ce qu'un objet sorti lisait pour lui seul (les fichiers d'une
+  (`src/runtime/afterFrame.ts`) : ce qu'un objet sorti lisait pour lui seul (les fichiers d'une
   lampe, le matériau propre d'un maillage et ses images, le matériau du fichier qu'il portait
   quand il était le dernier à le porter) part après la prochaine image que le monde a dessinée,
   lue dans les verdicts d'image du moteur (`frameVerdict`), ou au plus tard une seconde après.
