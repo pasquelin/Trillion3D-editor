@@ -52,6 +52,7 @@ import {
   needActiveMask,
   needFloats,
   openPathOf,
+  OPTIONAL_RECT,
   POINT,
   poured,
   report,
@@ -505,12 +506,7 @@ export const DRAW_ACTIONS: ActionDef[] = [
     title: 'actions.image.crop',
     description:
       'Crops a picture to a rectangle (x, y, width, height in picture pixels, held inside the picture), or without one to the frame drawn with the crop tool (⏎; image.get cropFrame), which goes. ⌘Z gives back the pixels cut away. One undo step.',
-    input: withPath({
-      x: COORDINATE.optional(),
-      y: COORDINATE.optional(),
-      width: SIDE.optional(),
-      height: SIDE.optional(),
-    }),
+    input: withPath(OPTIONAL_RECT),
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, x, y, width, height }) => {

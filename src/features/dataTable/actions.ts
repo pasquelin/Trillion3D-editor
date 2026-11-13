@@ -1,7 +1,6 @@
 import { z } from 'zod'
-import { UNNAMED } from '@/features/library/templateWords'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-import { fileFamily } from '@/features/document/fileDocumentFamily'
+import { createFields, fileFamily } from '@/features/document/fileDocumentFamily'
 import {
   DATA_TABLE_EXTENSION,
   DataAssetKind,
@@ -82,15 +81,13 @@ const READ_ACTIONS: ActionDef[] = [
       templates: DATA_TABLE_TEMPLATES,
     }),
   }),
-  defineAction({
-    name: 'dataTable.get',
-    title: 'actions.dataTable.get',
-    description: `Reads a data table as the editor holds it (unsaved edits included): the table, whether it is dirty, and the problem a save would report. ${FORMAT_HINT}`,
-    input: z.object({ path: PATH }),
-    risk: 'read',
-    unavailable: noProject,
-    run: async ({ path }) => answer(await family.target(path, false)),
-  }),
+  family.getAction(
+    {
+      path: PATH,
+      description: `Reads a data table as the editor holds it (unsaved edits included): the table, whether it is dirty, and the problem a save would report. ${FORMAT_HINT}`,
+    },
+    answer,
+  ),
 ]
 
 const EDIT_ACTIONS: ActionDef[] = [
@@ -100,13 +97,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     description: `Creates a data table from a template in <name>${DATA_TABLE_EXTENSION} of the data role's folder (${DATA_FOLDER} by default, found by its role marker, laid down if missing) or of folder, opens it and returns its path and table. Templates: empty (no column, no row), items (Description, Price, Stackable, Tint, Icon; three rows), enemies (Health, Speed, Damage, Boss, Tint, Model; three rows). ${FORMAT_HINT}`,
     input: z.object({
       template: DataTableTemplate.default('empty'),
-      name: z
-        .string()
-        .min(1)
-        .optional()
-        .describe(`File name without extension, e.g. "Items". ${UNNAMED}`),
-      folder: z.string().optional().describe(`Project folder; default "${DATA_FOLDER}"`),
-      open: z.boolean().default(true),
+      ...createFields('Items', DATA_FOLDER),
     }),
     risk: 'files',
     unavailable: noProject,
