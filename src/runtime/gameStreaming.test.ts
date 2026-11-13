@@ -74,6 +74,13 @@ describe('game.streaming', () => {
     expect(log).toHaveBeenCalledWith('warning', expect.stringContaining('Nobody'))
   })
 
+  it('is complete for actors carrying no source, without asking the engine of every source', () => {
+    const { game, held } = setup(true)
+
+    expect(game.isComplete([])).toBe(true)
+    expect(held.fake.isStreamingComplete).not.toHaveBeenCalled()
+  })
+
   it('is complete when no partition can be had: nothing streams', () => {
     // `as`: the members of the session's sources `game.streaming` reads.
     const streaming = {

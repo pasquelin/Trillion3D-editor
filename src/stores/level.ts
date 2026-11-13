@@ -255,6 +255,8 @@ export function moveLevelDocument(key: string, path: string): void {
   const seen = seenOpenings.get(key)
   seenOpenings.delete(key)
   if (seen !== undefined) seenOpenings.set(next, seen)
+  // A save under way goes with it: marked, and rebased, under the key it holds now.
+  for (const save of writing) if (save.key === key) save.key = next
   const state = get()
   if (state.document === key) return set({ document: next, path })
   const waiting = state.parked[key]
@@ -525,8 +527,10 @@ export async function writeLevelDocument<T>(
   } finally {
     writing.delete(save)
   }
-  // Its own document, edited or parked behind another meanwhile; not one opened in its place.
-  if (documentIn(get(), key)?.opening === opening) markLevelDocumentSaved(key, save.level, mark)
+  // Its own document, edited or parked behind another meanwhile, moved or not; not one opened in
+  // its place.
+  if (documentIn(get(), save.key)?.opening === opening)
+    markLevelDocumentSaved(save.key, save.level, mark)
   return written
 }
 
