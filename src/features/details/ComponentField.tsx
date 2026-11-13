@@ -7,7 +7,7 @@ import type { JsonValue } from '@/model/level'
 import { isVector3 } from '@shared/domain/propertySpec'
 import type { NumericBounds } from '@shared/numeric'
 import { EDIT_GESTURE } from '@/core/gesture'
-import { tipOf } from '@/components/fieldDisabled'
+import { rowState } from '@/components/fieldDisabled'
 
 type ComponentFieldProps = {
   /** What the row SHOWS: the component's value, else what the type or the script declares. */
@@ -44,16 +44,14 @@ export function ComponentField({
   bounds,
   blocked,
 }: ComponentFieldProps) {
-  const tip = tipOf(hint, blocked)
-  const disabled = blocked !== undefined
+  const state = rowState(hint, blocked)
   if (typeof value === 'boolean')
     return (
       <ToggleField
         label={label}
         value={value}
-        hint={tip}
+        {...state}
         scId={scId}
-        disabled={disabled}
         onReset={onReset}
         onChange={onChange}
       />
@@ -65,9 +63,8 @@ export function ComponentField({
         {...bounds}
         label={label}
         value={value}
-        hint={tip}
+        {...state}
         scId={scId}
-        disabled={disabled}
         onReset={onReset}
         onChange={onChange}
       />
@@ -79,9 +76,8 @@ export function ComponentField({
         {...EDIT_GESTURE}
         label={label}
         value={{ x, y, z }}
-        hint={tip}
+        {...state}
         scId={scId}
-        disabled={disabled}
         defaults={
           isVector3(fallback) ? { x: fallback[0], y: fallback[1], z: fallback[2] } : undefined
         }
@@ -95,9 +91,8 @@ export function ComponentField({
         {...EDIT_GESTURE}
         label={label}
         value={value}
-        hint={tip}
+        {...state}
         scId={scId}
-        disabled={disabled}
         onReset={onReset}
         onChange={onChange}
       />
@@ -106,9 +101,8 @@ export function ComponentField({
     <JsonField
       label={label}
       value={value}
-      hint={tip}
+      {...state}
       scId={scId}
-      disabled={disabled}
       onReset={onReset}
       onChange={onChange}
     />
