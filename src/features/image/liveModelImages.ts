@@ -140,14 +140,25 @@ export async function endModelImage(key: string): Promise<void> {
  * model now, and shows the picture on it when the path is there — a model compiled after the last
  * stroke.
  */
+/**
+ * What is compiled from the picture's model now: one read for the models loaded together, another
+ * for one loaded after it settled. A list that cannot be read reaches nothing.
+ */
+function compiledNow(at: Shown): Promise<readonly string[]> {
+  const reading = (at.found ??= orElse(at.compiledFrom(), []))
+  void reading.then(() => {
+    if (at.found === reading) at.found = null
+  })
+  return reading
+}
+
 async function reachIfCompiled(key: string, at: Shown, path: string) {
   if (at.asked.has(path)) return
   at.asked.add(path)
-  // One read for the models loaded together; one loaded after it reads again, a compile made
-  // since being the reason it is not listed. A list that cannot be read reaches nothing.
-  const reading = (at.found ??= orElse(at.compiledFrom(), []))
-  const found = await reading
-  if (at.found === reading) at.found = null
+  // A read under way began before this model loaded: a compile made since is not in it.
+  const late = at.found !== null
+  let found = await compiledNow(at)
+  if (late && !found.includes(path)) found = await compiledNow(at)
   // The picture as it stands now — a stroke may have replaced it meanwhile —; let go, nothing.
   const now = shown.get(key)
   if (!now || !found.includes(path)) return

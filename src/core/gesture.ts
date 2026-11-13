@@ -128,8 +128,11 @@ onPage('pointerdown', event => event.button === 0 && pressed.add(event.pointerId
 onPage('pointerup', event => letGo(event.pointerId))
 onPage('pointercancel', event => letGo(event.pointerId))
 // A release the page never heard — off the window, under a menu of the system — said by the next
-// move with no button down, or by the page losing the focus.
-onPage('pointermove', event => pressed.size > 0 && event.buttons === 0 && letGo(null))
+// move of that pointer with no button down, or by the page losing the focus.
+onPage(
+  'pointermove',
+  event => pressed.has(event.pointerId) && event.buttons === 0 && letGo(event.pointerId),
+)
 onPage('blur', () => letGo(null))
 
 /**

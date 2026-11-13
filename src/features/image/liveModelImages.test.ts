@@ -186,6 +186,27 @@ describe('a model image shown live', () => {
     await vi.waitFor(() => expect(late.fake.setImage).toHaveBeenCalledTimes(1))
   })
 
+  it('reads again for a model compiled while an older read was under way', async () => {
+    const compiled: string[] = [CRATE]
+    const answers: (() => void)[] = []
+    const compiledFrom = () => {
+      const list = [...compiled]
+      return new Promise<readonly string[]>(answer => answers.push(() => answer(list)))
+    }
+    const first = live.showModelImage(PAINTED, [CRATE], 0, asBitmap(picture()), compiledFrom)
+    answers.shift()?.()
+    await first
+    load('Models/Barrel/manifest.json', model({}, [0]).loaded)
+    compiled.push('Models/Crate/native/low/manifest.json')
+    const late = model({}, [0])
+    load('Models/Crate/native/low/manifest.json', late.loaded)
+    answers.shift()?.()
+    await vi.waitFor(() => expect(answers).toHaveLength(1))
+    answers.shift()?.()
+
+    await vi.waitFor(() => expect(late.fake.setImage).toHaveBeenCalledTimes(1))
+  })
+
   it('follows nothing once the models are not watched', () => {
     unfollow()
     expect(() => load(CRATE, model({}, [0]).loaded)).not.toThrow()
