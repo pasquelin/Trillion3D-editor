@@ -13,7 +13,7 @@ import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { needSentence } from '@/features/details/fieldNeeds'
 import { ChoiceRow } from '@/features/details/fields'
-import type { RetargetFit, RetargetRootMotion } from '@/runtime/animation/retarget'
+import { RetargetRootMotion, type RetargetFit } from '@/runtime/animation/retarget'
 import { mappingSide, useCharacterView } from '../characterDocs'
 import { fittingWaitsOn, saveMotionWaitsOn, scaleWaitsOn, waitingButton } from '../characterNeeds'
 import { useProfileEdits, useSavedProfiles } from '../profileEdits'
@@ -59,7 +59,6 @@ export function CharacterBoneMapping({ path }: { path: string }) {
 }
 
 /** How a transfer moves the hips, in the order the row lists them: the default first. */
-const RETARGET_ROOT_MOTIONS: readonly RetargetRootMotion[] = ['inPlace', 'travel']
 
 /** ADS's retarget settings — root motion, scale — then the name and « Enregistrer le mouvement ». */
 export function CharacterRetargetSettings({ path }: { path: string }) {
@@ -78,7 +77,7 @@ export function CharacterRetargetSettings({ path }: { path: string }) {
         hint={t('character.document.rootHint')}
         blocked={blocked}
         value={view.settings.rootMotion}
-        options={RETARGET_ROOT_MOTIONS}
+        options={RetargetRootMotion.options}
         prefix="character.retarget."
         onChange={rootMotion => tune({ rootMotion })}
         scId="character.rootMotion"

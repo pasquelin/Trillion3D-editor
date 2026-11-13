@@ -32,6 +32,7 @@ import {
   projectMotions,
   storedClip,
 } from './motionLibrary'
+import { RetargetRootMotion } from '@/runtime/animation/retarget'
 import { CHAIN_NAMES } from '@/runtime/animation/retargetChains'
 import { HUMANOID_ROLES } from '@shared/domain/humanoid'
 import {
@@ -69,12 +70,9 @@ const CompiledModel = ModelManifest.describe(
 )
 
 const Settings = {
-  rootMotion: z
-    .enum(['inPlace', 'travel'])
-    .optional()
-    .describe(
-      "inPlace (default): the hips keep their ground position and only their height moves, the game walks the body; travel: they move as the clip moves them, in the tab's motion and in the file written. A model actor always plays a motion file in place",
-    ),
+  rootMotion: RetargetRootMotion.optional().describe(
+    "inPlace (default): the hips keep their ground position and only their height moves, the game walks the body; travel: they move as the clip moves them, in the tab's motion and in the file written. A model actor always plays a motion file in place",
+  ),
   scale: z
     .number()
     .positive()
