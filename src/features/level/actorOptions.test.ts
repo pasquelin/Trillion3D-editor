@@ -129,13 +129,18 @@ describe('the options an agent sets on an actor', () => {
   })
 
   // An agent's other route to a body: what engine.setActorFields refuses, this one does too.
-  it('refuse a body a shape the engine could not make, and store nothing', async () => {
+  it.each([
+    [{ type: 'sphere', radius: -1 }, /positive radius/],
+    [{ type: 'cone' }, /must be one of/],
+    [{ radius: 2 }, /must be one of/],
+    ['box', /shape is an object/],
+  ])('refuse a body a shape the engine could not make, and store nothing', async (shape, why) => {
     const refused = await runAction('level.updateActor', {
       id: 'crate',
-      patch: { engine: { physics: { shape: { type: 'sphere', radius: -1 } } } },
+      patch: { engine: { physics: { shape } } },
     })
 
-    expect(refused).toMatchObject({ ok: false, error: expect.stringMatching(/positive radius/) })
+    expect(refused).toMatchObject({ ok: false, error: expect.stringMatching(why) })
     expect(actor()?.engine?.physics?.shape).toBeUndefined()
   })
 })

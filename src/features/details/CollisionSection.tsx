@@ -62,7 +62,9 @@ function readCollision(table: CollisionSchema, actor: ActorOf<'mesh'>) {
     response: (channel: string) =>
       collision.responses?.[channel] ?? base.responses?.[channel] ?? 'block',
     enabled: collision.enabled ?? base.enabled ?? 'queryAndPhysics',
-    objectType: collision.objectType ?? base.objectType ?? table.engineChannels[0],
+    // With no channel listed, the body is none: the row reads « — », as it reads any value it does
+    // not list, and stays where a person looks for it.
+    objectType: collision.objectType ?? base.objectType ?? table.engineChannels.at(0) ?? '',
     shape: text(isPlainRecord(body.shape) ? body.shape.type : undefined) ?? AUTO,
   }
 }
@@ -83,6 +85,7 @@ export function CollisionSection({ actor }: { actor: ActorOf<'mesh'> }) {
   const differ = (pick: (read: CollisionRead) => unknown) =>
     theirs.some(read => pick(read) !== pick(own))
   const enabledDiffers = differ(read => read.enabled)
+  const objectTypeDiffers = differ(read => read.objectType)
   const shapeDiffers = differ(read => read.shape)
   const { body, collision, fallback, response } = own
   const shape = isPlainRecord(body.shape) ? body.shape : null
@@ -126,7 +129,7 @@ export function CollisionSection({ actor }: { actor: ActorOf<'mesh'> }) {
           <ChoiceRow
             label={t('details.collision.objectType')}
             value={own.objectType}
-            mixed={differ(read => read.objectType)}
+            mixed={objectTypeDiffers}
             options={table.engineChannels}
             prefix="details.collision.channels."
             hint={t('details.collision.objectTypeHint')}
