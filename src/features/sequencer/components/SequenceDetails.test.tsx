@@ -22,7 +22,7 @@ import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { sequenceDocuments } from '../sequenceDocuments'
 
-const PATH = 'Sequences/Intro.otio'
+const PATH = 'Sequences/Intro.seq.json'
 const crate = { ...meshActor('box', 'Crate'), id: 'crate' }
 
 /** A section of the panel, by the title it wears. */

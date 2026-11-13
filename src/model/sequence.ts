@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { nameOf } from '@shared/domain/folder'
 import { CLIP_SPEED } from '@shared/domain/sceneModel'
 import { SECOND, type Us } from '@shared/domain/time'
 import { Actor, JsonValue, type ActorKind } from './level'
@@ -9,15 +8,15 @@ import { SoundGroup } from './sound'
  * A Level Sequence, a cinematic asset: actors of one scene bound to tracks of keys, the
  * camera cuts that say which camera is on air, and the events a game hears, along one clock.
  *
- * The file is OpenTimelineIO (`sequenceOtio.ts`), the format AI Desktop Studio writes its
- * timelines in; this is what the editor holds of it. Times are microseconds, ADS's unit
- * (`shared/domain/time.ts`), so a change of frame rate never moves a key.
+ * The file is this schema as JSON, `<name>.seq.json`, as a scene is its own in `.scene.json`:
+ * what the editor holds is what it writes, and a file reads back through `sequenceFile.ts`. Times
+ * are microseconds, ADS's unit (`shared/domain/time.ts`), so a change of frame rate never moves a
+ * key.
  */
 
-export const SEQUENCE_EXTENSION = '.otio'
-
-/** `Intro` for `Sequences/Intro.otio`: what `game.sequence` is asked with, and what a nest shows. */
-export const sequenceName = (path: string): string => nameOf(path).replace(/\.otio$/i, '')
+export const SEQUENCE_EXTENSION = '.seq.json'
+const FORMAT = 'trillion3d.levelSequence'
+const VERSION = 1
 
 /** ADS's `TIMELINE_TEMPLATES`: what a new sequence starts as, and what it was made for. */
 export const SequenceTemplate = z.enum(['cinematic', 'dialogue', 'intro', 'gameplay', 'custom'])
@@ -297,7 +296,7 @@ export type SequenceAudio = z.infer<typeof SequenceAudio>
  */
 export const SequenceSub = z.object({
   id: z.string().min(1),
-  /** A Level Sequence of the project: `Sequences/Shot1.otio`. */
+  /** A Level Sequence of the project: `Sequences/Shot1.seq.json`. */
   path: z.string().min(1),
   start: z.number().int().min(0),
   duration: z.number().int().positive(),
@@ -316,6 +315,8 @@ export const MAX_FPS = 240
 
 export const Sequence = z
   .object({
+    format: z.literal(FORMAT),
+    version: z.literal(VERSION),
     template: SequenceTemplate,
     /** The scene (`Level.id`) whose actors it binds, and the one « play on start » plays in. */
     levelId: z.string().nullable(),
@@ -334,7 +335,7 @@ export const Sequence = z
     bindings: z.array(SequenceBinding),
     cuts: z.array(CameraCut),
     events: z.array(SequenceEvent),
-    // Absent from a sequence written before sound: it plays none.
+    // Absent, it plays none.
     audio: z.array(SequenceAudio).default([]),
     subs: z.array(SequenceSub).default([]),
   })
@@ -348,6 +349,8 @@ const DEFAULT_SEQUENCE_FPS = 25
 const DEFAULT_SEQUENCE_DURATION: Us = 5 * SECOND
 
 export const emptySequence = (template: SequenceTemplate, levelId: string | null): Sequence => ({
+  format: FORMAT,
+  version: VERSION,
   template,
   levelId,
   fps: DEFAULT_SEQUENCE_FPS,

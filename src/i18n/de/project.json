@@ -34,8 +34,6 @@
       "movesStuck": "Dateien einer unterbrochenen Verschiebung, die an ihrem Platz geblieben sind: {{count}}. Nichts ist verloren. {{error}}",
       "migrationStuck": "Dateien des alten Layouts, die an ihrem Platz geblieben sind: {{count}}. Nichts ist verloren; beim nächsten Öffnen des Projekts wird es erneut versucht. {{error}}",
       "foldersLaid": "Projekt {{name}}: Jede Dateiart hat jetzt ihren Ordner. Hinzugefügte Ordner: {{folders}}.",
-      "sequencesMoved": "Projekt {{name}}: Die Sequenzen sind von Video nach Sequences gewandert (verschobene Dateien: {{count}}; aktualisierte Dokumente: {{rewritten}}).",
-      "videoKept": "Der Ordner {{folder}} enthält andere Dateien als Sequenzen: Er bleibt, wie er ist, mit seinen Sequenzen. Ziehen Sie sie in Sequences, um sie mit den anderen zu ordnen.",
       "foldersStuck": "Die Ordner des Projekts konnten nicht vervollständigt werden; jeder wird mit seiner ersten Datei angelegt. {{error}}",
       "gameModeStuck": "Projekt {{name}}: Sein Spielmodus konnte nicht geschrieben werden; jede Szene spielt wie zuvor, und beim nächsten Öffnen wird es erneut versucht. {{error}}",
       "pawnsStuck": "{{name}}: Die Spielfiguren an seinen Spielerstarts konnten nicht zu Dateien werden ({{error}}). Das Projekt öffnet sich wie es ist; das nächste Öffnen versucht es erneut.",

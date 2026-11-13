@@ -93,7 +93,7 @@ const KINDS = {
     command: 'animationGraph.new',
     create: { action: 'animationGraph.create', field: 'preset', start: 'character' },
   },
-  // ADS's montage format, `.otio`, in the editor's own role: ADS's video role holds its montages.
+  // A Level Sequence, in the editor's own role.
   levelSequence: {
     extension: SEQUENCE_EXTENSION,
     role: 'sequences',

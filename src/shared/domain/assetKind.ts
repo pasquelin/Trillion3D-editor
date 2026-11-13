@@ -19,7 +19,7 @@ export const AssetKind = z.enum([
   'inputMap',
   // An animation graph (`.anim.json`), ADS's `animationGraph` file view.
   'animationGraph',
-  // A Level Sequence (`.otio`), the Sequencer's cinematic: ADS's montage format.
+  // A Level Sequence (`.seq.json`): the Sequencer's cinematic, its tracks, cuts and events.
   'levelSequence',
   // A FoliageType asset (`.foliage.json`): a foliage type every scene's palette can hold.
   'foliageType',

@@ -4,7 +4,8 @@ import { PropertySection } from '@/components/PropertySection'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
 import { TIP_LEFT } from '@/helpers/tooltip'
-import { sequenceName, type SequenceSub } from '@/model/sequence'
+import { documentStemOf } from '@/model/project'
+import type { SequenceSub } from '@/model/sequence'
 import { SequenceTimeFields } from './SequenceTimeFields'
 
 /**
@@ -18,7 +19,7 @@ export function SequenceSettingsSub({ path, sub }: { path: string; sub: Sequence
 
   return (
     <PropertySection
-      title={sequenceName(sub.path)}
+      title={documentStemOf(sub.path)}
       scId="sequencer.sub"
       actions={
         <>

@@ -5,6 +5,7 @@ import { createActor, emptyLevel } from '@/model/factory'
 import type { ActorOf } from '@/model/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { readJson } from '@/vfs/types'
 import { createSequenceFile, templateSequence } from './createSequence'
 import { sequenceDocuments } from './sequenceDocuments'
 
@@ -44,8 +45,9 @@ describe('what each of ADS’s timeline templates opens on', () => {
 })
 
 describe('a sequence file created', () => {
-  it('writes a preset of the library round the actor selected', async () => {
-    useProjectStore.setState({ fs: memoryFileSystem() })
+  it('writes a preset of the library round the actor selected, as the schema’s JSON', async () => {
+    const fs = memoryFileSystem()
+    useProjectStore.setState({ fs })
     // `as`: `createActor` answers the union; this one is asked for a camera.
     const main = { ...(createActor('camera', { name: 'Main' }) as ActorOf<'camera'>), main: true }
     const crate = createActor('mesh', { name: 'Crate' })
@@ -57,10 +59,12 @@ describe('a sequence file created', () => {
     })
     if (!made) throw new Error('Nothing called the making off, yet nothing was made')
 
-    expect(made.path).toMatch(/Round\.otio$/)
+    expect(made.path).toMatch(/Round\.seq\.json$/)
     expect(made.sequence.template).toBe('cinematic')
     expect(made.sequence.cuts[0]?.cameraId).toBe(main.id)
     expect(sequenceDocuments.entryOf(made.path)?.value).toBe(made.sequence)
+    // The file is the sequence itself: nothing of it is laid out in another shape.
+    expect(await readJson(fs, made.path)).toEqual(made.sequence)
     sequenceDocuments.forget(made.path)
   })
 
@@ -71,7 +75,7 @@ describe('a sequence file created', () => {
       fs: {
         ...fs,
         write: async (path, data) => {
-          if (path.endsWith('.otio')) throw new Error('The disk is full')
+          if (path.endsWith('.seq.json')) throw new Error('The disk is full')
           await fs.write(path, data)
         },
       },

@@ -18,7 +18,7 @@ vi.mock('./Sequence/Headers/SequenceHeaders', () => ({ SequenceHeaders: () => nu
 vi.mock('./Sequence/Actions/SequenceActions', () => ({ SequenceActions: () => null }))
 vi.mock('@/hooks/useSequencePreview', () => ({ useSequencePreview: () => undefined }))
 
-const PATH = 'Sequences/Intro.otio'
+const PATH = 'Sequences/Intro.seq.json'
 
 afterEach(() => {
   cleanup()

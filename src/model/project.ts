@@ -72,6 +72,7 @@ export const DOCUMENT_EXTENSIONS: readonly string[] = [
   HLOD_LAYER_EXTENSION,
   PHYSICS_ASSET_EXTENSION,
   PAWN_EXTENSION,
+  SEQUENCE_EXTENSION,
 ]
 
 /** Where game data (`.json`) starts: the editor's `data` role, which ADS has no place for. */
@@ -80,8 +81,8 @@ export const DATA_FOLDER = DEFAULT_ROLE_PATHS.data
 /**
  * The role folders every project holds, each marked: laid when it is made, and laid again where
  * one is missing when it opens (`layProjectRoles`), so no kind waits for its first file to have a
- * folder to be looked for in. ADS's `video` is not among them: the editor has no montage — its
- * sequences have a role of their own — and it is laid at the first video imported or generated.
+ * folder to be looked for in. ADS's `video` is not among them: a film is no part of most games,
+ * and its folder is laid at the first video imported or generated.
  */
 export const PROJECT_ROLES: readonly FolderRole[] = [
   'scenes',
@@ -148,8 +149,6 @@ export const KIND_ROLES: Partial<Record<AssetKind, FolderRole>> = {
   gui: 'gui',
   inputMap: 'input',
   animationGraph: 'animations',
-  // ADS's `.otio`, in a role of its own: ADS's video role holds its films and montages, and here
-  // the films alone.
   levelSequence: 'sequences',
   // Beside the models it draws: a foliage type is kept by its mesh.
   foliageType: 'models',

@@ -1,35 +1,26 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
+import { SECOND } from '@shared/domain/time'
 import { followSkyboxFolder } from '@/model/project'
+import { emptySequence } from '@/model/sequence'
+import { putAudio } from '@/model/sequenceEdits'
 import { PROFILES_FILE } from '@/runtime/animation/retargetProfile'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { readJson } from '@/vfs/types'
 import { referenceIndex } from './references'
 import { followStoredPaths } from './storedPaths'
 
-const SEQUENCE = 'Sequences/Intro.otio'
+const SEQUENCE = 'Sequences/Intro.seq.json'
 
-/** A Level Sequence as OpenTimelineIO writes one: a sound clip names its file by `target_url`. */
-const intro = {
-  OTIO_SCHEMA: 'Timeline.1',
-  name: 'Intro',
-  tracks: {
-    OTIO_SCHEMA: 'Stack.1',
-    children: [
-      {
-        OTIO_SCHEMA: 'Track.1',
-        kind: 'Audio',
-        children: [
-          {
-            OTIO_SCHEMA: 'Clip.2',
-            name: 'Wind',
-            media_reference: { OTIO_SCHEMA: 'ExternalReference.1', target_url: 'Audio/Wind.wav' },
-          },
-        ],
-      },
-    ],
-  },
-}
+/** A Level Sequence playing one sound, which it names by its project path. */
+const intro = putAudio(emptySequence('custom', 'Main'), {
+  id: 'wind',
+  path: 'Audio/Wind.wav',
+  start: 0,
+  duration: SECOND,
+  offset: 0,
+  volume: 1,
+})
 
 describe('the paths a document stores, after a move', () => {
   it('follows a sound a Level Sequence plays', async () => {
@@ -43,9 +34,7 @@ describe('the paths a document stores, after a move', () => {
     ])
 
     expect(rewritten).toEqual([SEQUENCE])
-    expect(JSON.stringify(await readJson(fs, SEQUENCE))).toContain(
-      '"target_url":"Audio/Breeze.wav"',
-    )
+    expect(await readJson(fs, SEQUENCE)).toMatchObject({ audio: [{ path: 'Audio/Breeze.wav' }] })
   })
 
   it('follows the model a skeleton profile was read from', async () => {

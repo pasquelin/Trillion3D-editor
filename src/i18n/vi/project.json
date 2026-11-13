@@ -34,8 +34,6 @@
       "movesStuck": "Tệp của một lần chuyển bị gián đoạn vẫn ở nguyên chỗ cũ: {{count}}. Không mất gì cả. {{error}}",
       "migrationStuck": "Tệp của bố cục cũ vẫn ở nguyên chỗ cũ: {{count}}. Không mất gì cả; lần mở dự án tiếp theo sẽ thử lại. {{error}}",
       "foldersLaid": "Dự án {{name}}: mỗi loại tệp giờ đã có thư mục của nó. Thư mục đã thêm: {{folders}}.",
-      "sequencesMoved": "Dự án {{name}}: các chuỗi đã rời Video để sang Sequences (tệp đã chuyển: {{count}}; tài liệu đã cập nhật: {{rewritten}}).",
-      "videoKept": "Thư mục {{folder}} chứa các tệp khác ngoài chuỗi: nó giữ nguyên, các chuỗi của nó cũng vậy. Kéo chúng vào Sequences để xếp cùng các chuỗi khác.",
       "foldersStuck": "Không thể hoàn tất các thư mục của dự án; mỗi thư mục sẽ được tạo cùng tệp đầu tiên của nó. {{error}}",
       "gameModeStuck": "Dự án {{name}}: chế độ chơi của dự án không thể ghi; mọi cảnh vẫn chạy như trước, và lần mở tiếp theo sẽ thử lại. {{error}}",
       "pawnsStuck": "{{name}}: các quân cờ tại Điểm xuất phát người chơi của dự án không thể thành tệp ({{error}}). Dự án mở như hiện có; lần mở tiếp theo sẽ thử lại.",

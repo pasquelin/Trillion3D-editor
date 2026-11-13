@@ -31,9 +31,9 @@ export const FolderRole = z.enum([
   'gui',
   'input',
   /*
-   * The editor's own, which ADS's roles have no place for: its cinematics (`.otio`, kept apart
-   * from ADS's video montages), its particle systems, its terrains and its game data. ADS reads
-   * their marker as no role at all, and leaves the folder as a plain one.
+   * The editor's own, which ADS's roles have no place for: its cinematics (`.seq.json`), its
+   * particle systems, its terrains and its game data. ADS reads their marker as no role at all,
+   * and leaves the folder as a plain one.
    */
   'sequences',
   'effects',

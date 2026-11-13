@@ -123,3 +123,22 @@ export async function layProjectRoles(fs: FileSystem, found: RoleFolders): Promi
   }
   return roles
 }
+
+/**
+ * What an opening settles of the role folders: every folder a project holds laid where it is
+ * missing — a project made before them had a folder only for the kinds it had a file of. Answers
+ * the folders laid and where every role now stands, so the opening keeps them with no second
+ * read. Never moves, renames nor removes a folder that holds its role's marker; the cache is
+ * written once, after, and only when what it says changed: a settled project opens with no write.
+ */
+export async function settleRoleFolders(
+  fs: FileSystem,
+): Promise<{ laid: readonly string[]; settled: RoleFolders }> {
+  const { roles: found, walked } = await resolveRoleFolders(fs)
+  const roles = await layProjectRoles(fs, found)
+  const laid = PROJECT_ROLES.flatMap(role =>
+    found[role] === undefined && roles[role] !== undefined ? [roles[role]] : [],
+  )
+  if (walked || laid.length) await writeRoleCache(fs, roles)
+  return { laid, settled: roles }
+}

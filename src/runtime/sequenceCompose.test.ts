@@ -47,18 +47,18 @@ function master(): Sequence {
   const base = { ...emptySequence('cinematic', 'level'), end: 10 * SECOND }
   return putSub(base, {
     id: 'sub',
-    path: 'Video/Shot.otio',
+    path: 'Sequences/Shot.seq.json',
     start: 4 * SECOND,
     duration: SECOND,
     offset: SECOND / 2,
   })
 }
 
-const lookup = (path: string) => (path === 'Video/Shot.otio' ? shot() : null)
+const lookup = (path: string) => (path === 'Sequences/Shot.seq.json' ? shot() : null)
 
 describe('a sequence with sub-sequences', () => {
   it('plays the sub-sequence on its own clock, only inside its section', () => {
-    const composed = composeSequence(master(), lookup, ['Video/Master.otio'])
+    const composed = composeSequence(master(), lookup, ['Sequences/Master.seq.json'])
     const inside = composedFrameAt(composed, 4.5 * SECOND)
     // 4.5 s on the master is 1 s into the shot: x halfway, the shot's camera on air.
     expect(inside.bindings[0]?.values.transform?.[0]).toBeCloseTo(5)
@@ -97,21 +97,23 @@ describe('a sequence with sub-sequences', () => {
   it('leaves out a sub-sequence that would play itself, and names the ones not read yet', () => {
     const loop = putSub(master(), {
       id: 'self',
-      path: 'Video/Master.otio',
+      path: 'Sequences/Master.seq.json',
       start: 0,
       duration: SECOND,
       offset: 0,
     })
-    const composed = composeSequence(loop, path => (path === 'Video/Master.otio' ? loop : null), [
-      'Video/Master.otio',
-    ])
+    const composed = composeSequence(
+      loop,
+      path => (path === 'Sequences/Master.seq.json' ? loop : null),
+      ['Sequences/Master.seq.json'],
+    )
     expect(composed.layers).toEqual([])
-    expect(unreadSubs(master(), () => null)).toEqual(['Video/Shot.otio'])
+    expect(unreadSubs(master(), () => null)).toEqual(['Sequences/Shot.seq.json'])
   })
 
   it('gathers the actors the sequence and its subs spawn', () => {
     const spawning = (path: string) =>
-      path === 'Video/Shot.otio' ? spawnActors(shot(), [box]) : null
+      path === 'Sequences/Shot.seq.json' ? spawnActors(shot(), [box]) : null
     expect(composeSequence(master(), spawning).spawns.map(actor => actor.id)).toEqual([box.id])
   })
 })
@@ -121,9 +123,17 @@ describe('a repeater of a sub-sequence', () => {
     const inner = putEvent(shot(), { id: 'rep', at: 0, name: 'Hum', until: 2 * SECOND })
     const outer = putSub(
       { ...emptySequence('cinematic', 'level'), end: 10 * SECOND },
-      { id: 'sub', path: 'Video/Shot.otio', start: 4 * SECOND, duration: SECOND, offset: SECOND },
+      {
+        id: 'sub',
+        path: 'Sequences/Shot.seq.json',
+        start: 4 * SECOND,
+        duration: SECOND,
+        offset: SECOND,
+      },
     )
-    const composed = composeSequence(outer, path => (path === 'Video/Shot.otio' ? inner : null))
+    const composed = composeSequence(outer, path =>
+      path === 'Sequences/Shot.seq.json' ? inner : null,
+    )
     const repeater = composed.events.find(event => event.name === 'Hum')
     // Its own 0–2 s lies at 3–5 s on the outer clock: the section keeps 4–5 s.
     // The section ends at 5 s, not included: the last repeat is just before it.

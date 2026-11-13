@@ -1,6 +1,7 @@
 import type { SequenceHandle } from '@game'
-import { sequenceName, type Sequence } from '@/model/sequence'
-import { sequenceOf } from '@/model/sequenceOtio'
+import { documentStemOf } from '@/model/project'
+import type { Sequence } from '@/model/sequence'
+import { sequenceOf } from '@/model/sequenceFile'
 import { messageOf } from '@shared/guards'
 import type { DocumentSource } from './build'
 import {
@@ -58,13 +59,13 @@ export function createGameSequences(
   const players = new Map<string, SequencePlayer>()
   const lookup = (path: string) => modules.find(one => one.path === path)?.sequence ?? null
   for (const { path, sequence } of modules) {
-    const player = createSequencePlayer(sequenceName(path), sequence, host, { lookup, path })
+    const player = createSequencePlayer(documentStemOf(path), sequence, host, { lookup, path })
     players.set(path, player)
     if (sequence.playOnStart && sequence.levelId === levelId) player.handle.play()
   }
   const named = (name: string) =>
     players.get(name) ??
-    [...players.entries()].find(([path]) => sequenceName(path) === name)?.[1] ??
+    [...players.entries()].find(([path]) => documentStemOf(path) === name)?.[1] ??
     null
 
   return {

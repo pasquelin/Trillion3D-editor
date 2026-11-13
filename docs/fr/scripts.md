@@ -84,7 +84,7 @@ donne encore jusqu'à la fin de la frame, puis `null`.
 | `log(...)`                                            | Écrit dans le Journal de sortie                                                                                                                                                                                                                           |
 | `emit(évènement, données)`, `on(évènement, écouteur)` | Messages entre scripts                                                                                                                                                                                                                                    |
 | `after(secondes, rappel)`                             | Retarder une action                                                                                                                                                                                                                                       |
-| `sequence(nom)`                                       | Une séquence du Sequencer (`Sequences/Intro.otio` : `'Intro'`), voir plus bas                                                                                                                                                                             |
+| `sequence(nom)`                                       | Une séquence du Sequencer (`Sequences/Intro.seq.json` : `'Intro'`), voir plus bas                                                                                                                                                                         |
 | `effect(nom)`, `spawnEffect(système, options)`        | Un effet de particules de la scène, ou un système joué à un endroit, voir plus bas                                                                                                                                                                        |
 | `sound(nom)`, `playSound(son, options)`, `audio`      | Un son ambiant de la scène, un son joué à un endroit, sur un acteur ou partout, et les volumes des classes de son, voir plus bas                                                                                                                          |
 | `surfaceAt(x, z)`                                     | Le sol en un point d'un terrain : `terrain`, `height`, la couche de peinture la plus peinte (`layer`, `weight`) et son `physicalMaterial` (l'info de couche du mode Paysage), ou `null` hors des terrains ; pour le son d'un pas ou l'adhérence d'un pneu |
@@ -269,7 +269,7 @@ export default defineScript({
 
 ## Les séquences (Sequencer)
 
-Une séquence de niveau (`.otio`, faite dans le Sequencer) se pilote depuis un script.
+Une séquence de niveau (`.seq.json`, faite dans le Sequencer) se pilote depuis un script.
 Celles marquées « Lire au démarrage » jouent dès que leur scène démarre. Pendant un plan
 de caméra, le jeu est vu par cette caméra ; entre deux plans, à l'arrêt et à la fin, par la sienne.
 À la fin, les acteurs gardent leur dernière pose. Les évènements de la séquence arrivent sur le bus :

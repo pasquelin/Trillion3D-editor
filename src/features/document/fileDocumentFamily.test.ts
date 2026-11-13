@@ -194,3 +194,15 @@ describe('a move along the history', () => {
     expect(held().value.priority).toBe(7)
   })
 })
+
+describe("a family's list", () => {
+  // A file is the family's by its whole extension: a plain JSON beside its documents is not one.
+  it('names each file of its extension, and no plain JSON beside them', async () => {
+    await useProjectStore.getState().fs?.write('Controls/Intro.json', '{}')
+    const result = await runAction('inputMap.list', {})
+
+    // `as`: `inputMap.list` answers the path of each control map it lists.
+    const listed = result.ok ? (result.data as { maps: { path: string }[] }).maps : []
+    expect(listed.map(one => one.path)).toEqual([PATH])
+  })
+})

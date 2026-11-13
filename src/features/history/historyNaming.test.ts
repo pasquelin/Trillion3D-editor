@@ -20,7 +20,7 @@ import { nameAllSteps } from './historySources'
 /** The Undo History names a step after the action that began it, not one that ran meanwhile. */
 
 const crate: Actor = { ...meshActor('box', 'Crate'), id: 'crate' }
-const PATH = 'Video/Intro.otio'
+const PATH = 'Sequences/Intro.seq.json'
 const settled = () => new Promise(resolve => setTimeout(resolve, 0))
 
 let release = () => {}

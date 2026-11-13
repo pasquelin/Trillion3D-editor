@@ -35,8 +35,7 @@ import { settlePawns } from './pawnMigration'
 import { forgetScene, rememberedScene } from './lastScene'
 import { migrateProjectLayout } from './layoutMigration'
 import { openLevelFile, type Leave } from './levelFiles'
-import { readRoles } from './roleFolders'
-import { settleRoleFolders } from './roleMigration'
+import { readRoles, settleRoleFolders } from './roleFolders'
 import { copyTemplateAssets } from './templateAssets'
 
 /**
@@ -263,38 +262,16 @@ async function settleFiles(fs: FileSystem, name: string): Promise<void> {
 }
 
 /**
- * Lays the role folders a project made before them lacks, moves its sequences out of ADS's video
- * folder, and says so in the Output Log; answers where the roles now stand, null when it failed.
- * A failure never keeps the project closed: a folder not laid is laid by the first file of its kind.
+ * Lays the role folders a project made before them lacks, and says so in the Output Log; answers
+ * where the roles now stand, null when it failed. A failure never keeps the project closed: a
+ * folder not laid is laid by the first file of its kind.
  */
 async function settleRoles(fs: FileSystem, name: string): Promise<RoleFolders | null> {
   const t = (key: string, options: Record<string, string | number>) => i18n.t(key, options)
   try {
-    const { laid, moved, kept, settled } = await settleRoleFolders(fs)
+    const { laid, settled } = await settleRoleFolders(fs)
     if (laid.length)
       writeLog('info', 'project', t('project.log.foldersLaid', { name, folders: laid.join(', ') }))
-    if (moved.done.length)
-      writeLog(
-        'info',
-        'project',
-        t('project.log.sequencesMoved', {
-          name,
-          count: moved.done.length,
-          rewritten: moved.rewritten.length,
-        }),
-        { detail: moved.done.map(({ from, to }) => `${from} → ${to}`).join('\n') },
-      )
-    if (moved.failed.length)
-      writeLog(
-        'warning',
-        'project',
-        t('project.log.movesStuck', {
-          count: moved.failed.length,
-          error: moved.failed[0]?.error ?? '',
-        }),
-        { detail: moved.failed.map(({ path, error }) => `${path}: ${error}`).join('\n') },
-      )
-    if (kept) writeLog('info', 'project', t('project.log.videoKept', { folder: kept }))
     return settled
   } catch (error) {
     writeLog('error', 'project', t('project.log.foldersStuck', { error: messageOf(error) }))

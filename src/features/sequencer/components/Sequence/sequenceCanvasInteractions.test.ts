@@ -73,7 +73,7 @@ describe('an animation section dragged on the band', () => {
 })
 
 describe('a drag let go on the band', () => {
-  const PATH = 'Sequences/intro.otio'
+  const PATH = 'Sequences/intro.seq.json'
   const sequence = {
     ...emptySequence('custom', 'level-1'),
     cuts: [{ id: 'c', cameraId: 'cam', start: SECOND, duration: SECOND }],
@@ -153,7 +153,7 @@ describe('a sub-sequence’s section double-clicked on the band', () => {
   /** A shot played from 1 s for 1 s, at a hundred pixels a second. */
   const sequence = putSub(emptySequence('custom', 'level-1'), {
     id: 'shot',
-    path: 'Sequences/Shot.otio',
+    path: 'Sequences/Shot.seq.json',
     start: SECOND,
     duration: SECOND,
     offset: 0,
@@ -171,7 +171,7 @@ describe('a sub-sequence’s section double-clicked on the band', () => {
     } as unknown as MouseEvent<HTMLCanvasElement>
     sequenceCanvasDoubleClick(
       {
-        latest: { current: { path: 'Sequences/Master.otio', sequence, rows, viewport } },
+        latest: { current: { path: 'Sequences/Master.seq.json', sequence, rows, viewport } },
         grabbed: { current: null },
         frame: { current: createFrameCoalesce() },
         setDraft: () => undefined,

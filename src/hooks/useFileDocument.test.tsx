@@ -8,7 +8,7 @@ import { act, cleanup, renderHook, waitFor } from '@/testing/library-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { useFileDocument } from './useFileDocument'
 
-const PATH = 'Sequences/Intro.otio'
+const PATH = 'Sequences/Intro.seq.json'
 const MESSAGES = { loadFailed: 'Not read', invalid: 'Not valid', writeFailed: 'Not written' }
 
 afterEach(() => {
