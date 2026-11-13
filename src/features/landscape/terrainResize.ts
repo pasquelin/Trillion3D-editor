@@ -10,6 +10,7 @@ import { emptyGroundWeights, type GroundPaint } from '@/shared/domain/groundPain
 import type { HeightmapSamples } from '@/shared/domain/heightmap'
 import { texelStep } from '@/shared/domain/relief'
 import { terrainEditLayer } from '@/shared/domain/world'
+import { bilinearAt } from '@/shared/numeric'
 import { editLevel, requireLevel } from '@/stores/level'
 import { dirname } from '@/vfs/types'
 import { COMPONENT_SIZES } from '@/shared/domain/reliefMetrics'
@@ -231,20 +232,9 @@ export function bilinear(
   const out = new Float32Array(width * height)
   const sx = (w - 1) / Math.max(width - 1, 1)
   const sz = (h - 1) / Math.max(height - 1, 1)
+  const read = (column: number, row: number) => from[row * w + column] ?? 0
   for (let z = 0; z < height; z++) {
-    const tz = z * sz
-    const z0 = Math.min(Math.floor(tz), h - 1)
-    const z1 = Math.min(z0 + 1, h - 1)
-    const fz = tz - z0
-    for (let x = 0; x < width; x++) {
-      const tx = x * sx
-      const x0 = Math.min(Math.floor(tx), w - 1)
-      const x1 = Math.min(x0 + 1, w - 1)
-      const fx = tx - x0
-      const near = (from[z0 * w + x0] ?? 0) * (1 - fx) + (from[z0 * w + x1] ?? 0) * fx
-      const far = (from[z1 * w + x0] ?? 0) * (1 - fx) + (from[z1 * w + x1] ?? 0) * fx
-      out[z * width + x] = near * (1 - fz) + far * fz
-    }
+    for (let x = 0; x < width; x++) out[z * width + x] = bilinearAt(read, w, h, x * sx, z * sz)
   }
   return out
 }
