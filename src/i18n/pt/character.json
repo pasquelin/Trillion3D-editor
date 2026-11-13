@@ -75,7 +75,7 @@
       "noModel": "Nenhum",
       "noOtherModel": "Nenhum outro modelo compilado neste projeto.",
       "positionHint": "O instante do movimento exibido, em segundos; mover o cursor pausa a prévia.",
-      "rootHint": "No lugar: o quadril mantém sua posição no chão, só sua altura se move; para um personagem que o jogo faz andar. Com deslocamento (root motion): ele avança como no movimento, na prévia e no arquivo salvo; um ator da cena sempre reproduz um arquivo no lugar.",
+      "rootHint": "In place: the hips keep their ground position and only their height moves; for a character the game walks. The animation’s own (root motion): they move as in the motion, in the preview and in the saved file; a level’s actor always plays a file in place.",
       "autoScaleHint": "Ajusta o deslocamento do quadril ao tamanho do personagem, pela proporção entre os troncos, do quadril à cabeça; desmarcado, essa proporção é ajustada à mão.",
       "scaleHint": "Multiplica o deslocamento do quadril vindo da fonte, sem mexer nos membros: 2 o dobra. Ajuste se os pés deslizarem, ou se o quadril subir e descer demais.",
       "nameHint": "O nome do arquivo de movimento salvo na pasta Animations do projeto; se ele já estiver em uso, o arquivo passa a ser o seguinte (Caminhada-2).",

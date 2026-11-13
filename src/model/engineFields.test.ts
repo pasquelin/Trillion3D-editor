@@ -28,6 +28,16 @@ describe('the shape of a mesh body', () => {
     expect(engineFieldsRefused(crate, { physics: { shape } })).toContain('terrain')
   })
 
+  it('is a compound only with its parts', () => {
+    expect(engineFieldsRefused(crate, { physics: { shape: { type: 'compound' } } })).toContain(
+      'parts',
+    )
+    const parts = [{ type: 'box', halfExtents: [1, 1, 1] }]
+    expect(
+      engineFieldsRefused(crate, { physics: { shape: { type: 'compound', parts } } }),
+    ).toBeNull()
+  })
+
   it('may still be taken away, back to the one its geometry gives', () => {
     expect(engineFieldsRefused(crate, { physics: { shape: null } })).toBeNull()
   })

@@ -75,7 +75,7 @@
       "noModel": "None",
       "noOtherModel": "No other compiled model in this project.",
       "positionHint": "The moment of the motion shown in the view; moving the slider pauses the preview so you can look at a pose.",
-      "rootHint": "In place: the hips keep their ground position and only their height moves; for a character the game walks. Travel (root motion): they move as in the motion, in the preview and in the saved file; a level’s actor always plays a file in place.",
+      "rootHint": "In place: the hips keep their ground position and only their height moves; for a character the game walks. The animation’s own (root motion): they move as in the motion, in the preview and in the saved file; a level’s actor always plays a file in place.",
       "autoScaleHint": "Fits the hips’ travel to the character’s size, from the ratio of the torsos, hips to head. Unchecked, you set that ratio by hand.",
       "scaleHint": "Multiplies the hips’ travel taken from the source, leaving the limbs alone: 2 doubles it. Set it if the feet slide, or if the hips rise and fall too much.",
       "nameHint": "The name of the file written to the project’s Animations folder; if it is taken, the file takes the next one (Walk-2).",
