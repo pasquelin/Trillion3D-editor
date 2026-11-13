@@ -113,60 +113,30 @@ export function NumberRow({
   )
 }
 
-export function ColorRow({
-  label,
-  value,
-  onChange,
-  scId,
-  hint,
-  blocked,
-}: {
+/** A row over one string: its tip, its greying, one undo step a gesture. */
+type StringRow = {
   label: string
   value: string
   onChange: Change<string>
   scId: string
   hint?: string
   blocked?: string
-}) {
-  return (
-    <ColorField
-      {...EDIT_GESTURE}
-      label={label}
-      value={value}
-      hint={tipOf(hint, blocked)}
-      disabled={blocked !== undefined}
-      scId={scId}
-      onChange={onChange}
-    />
-  )
 }
 
-export function TextRow({
-  label,
-  value,
-  onChange,
-  scId,
-  hint,
-  blocked,
-}: {
-  label: string
-  value: string
-  onChange: Change<string>
-  scId: string
-  hint?: string
-  blocked?: string
-}) {
-  return (
-    <TextField
-      {...EDIT_GESTURE}
-      label={label}
-      value={value}
-      scId={scId}
-      hint={tipOf(hint, blocked)}
-      disabled={blocked !== undefined}
-      onChange={onChange}
-    />
-  )
+/** What a colour row and a text row both hand their shared field. */
+const stringField = ({ hint, blocked, ...field }: StringRow) => ({
+  ...EDIT_GESTURE,
+  ...field,
+  hint: tipOf(hint, blocked),
+  disabled: blocked !== undefined,
+})
+
+export function ColorRow(row: StringRow) {
+  return <ColorField {...stringField(row)} />
+}
+
+export function TextRow(row: StringRow) {
+  return <TextField {...stringField(row)} />
 }
 
 export function ToggleRow({
