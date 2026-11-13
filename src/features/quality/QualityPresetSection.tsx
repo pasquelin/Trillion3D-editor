@@ -2,16 +2,15 @@ import type { TFunction } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/Button'
-import { greyed, rowState, tipOf } from '@/components/fieldDisabled'
+import { ExplainedChoice } from '@/components/ExplainedChoice'
+import { greyed, tipOf } from '@/components/fieldDisabled'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
-import { SelectField } from '@/components/SelectField'
 import { runAction } from '@/core/actions/registry'
 import type { QualityState } from '@/engine/engineSettings'
 import { presetChange } from '@/features/engine/quality'
 import type { Scope } from '@/features/settings/sections'
-import { choicesOf } from '@/features/shell/unionChoices'
 import { formatDecimal } from '@/helpers/format'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { choseText } from './qualityReading'
@@ -40,6 +39,7 @@ function measuredText(
 
 /** What the engine reads once a group differs from the preset; never one to choose. */
 const CUSTOM = 'custom'
+const READ_ONLY = [CUSTOM]
 
 type Props = {
   section: QualitySection
@@ -56,8 +56,6 @@ export function QualityPresetSection({ section, scope, onScope, levelOpen }: Pro
   const { t } = useTranslation()
   const { schema, quality, live, words } = section
   const [measuring, setMeasuring] = useState(false)
-  const scopes = choicesOf(SCOPES, 'quality.scope_', t)
-  const presets = choicesOf(schema.quality.presets, 'quality.preset_', t)
   const custom = live?.preset === CUSTOM
   const preset = custom ? CUSTOM : (quality.preset ?? 'auto')
   const level = (name: string) => t(`quality.level_${name}`)
@@ -78,30 +76,24 @@ export function QualityPresetSection({ section, scope, onScope, levelOpen }: Pro
 
   return (
     <PropertySection title={t('quality.presetSection')} scId="quality.preset">
-      <SelectField
+      <ExplainedChoice
         label={t('quality.preset')}
+        hint={t('quality.presetHint')}
         value={preset}
-        options={
-          custom
-            ? [
-                ...presets.options,
-                { value: CUSTOM, label: t('quality.preset_custom'), disabled: true },
-              ]
-            : presets.options
-        }
-        hint={HINT_LEFT(`${t('quality.presetHint')} ${presets.hintOf(preset)}`)}
+        values={custom ? [...schema.quality.presets, CUSTOM] : schema.quality.presets}
+        waiting={READ_ONLY}
+        prefix="quality.preset_"
         scId="quality.presetValue"
         onChange={next => section.set(presetChange(schema.quality.groups, next))}
       />
       {/* No scene, no second place to write into: the row waits, a list has no tooltip per entry. */}
-      <SelectField<Scope>
+      <ExplainedChoice<Scope>
         label={t('quality.scope')}
+        hint={t('quality.scopeHint')}
         value={scope}
-        options={scopes.options}
-        {...rowState(
-          `${t('quality.scopeHint')} ${scopes.hintOf(scope)}`,
-          levelOpen ? undefined : t('quality.needs.scene'),
-        )}
+        values={SCOPES}
+        prefix="quality.scope_"
+        blocked={levelOpen ? undefined : t('quality.needs.scene')}
         scId="quality.scope"
         onChange={onScope}
       />

@@ -121,6 +121,8 @@ import {
   UiElementType,
   UiFit,
   UiJustify,
+  UiLengthUnit,
+  UiStackDirection,
   UiTextAlign,
 } from '@shared/domain/ui'
 import { UI_RESOLUTION_IDS } from '@shared/domain/uiResolution'
@@ -254,8 +256,11 @@ const COMPOSED_KEYS: readonly string[] = [
     `gui.justifies.${justify}Hint`,
   ]),
   ...['none', 'color', 'image'].flatMap(fill => [`gui.fills.${fill}`, `gui.fills.${fill}Hint`]),
-  ...['row', 'column'].flatMap(way => [`gui.directions.${way}`, `gui.directions.${way}Hint`]),
-  ...['auto', 'stretch', 'px', 'percent'].flatMap(sizing => [
+  ...UiStackDirection.options.flatMap(way => [
+    `gui.directions.${way}`,
+    `gui.directions.${way}Hint`,
+  ]),
+  ...['auto', 'stretch', ...UiLengthUnit.options].flatMap(sizing => [
     `gui.sizings.${sizing}`,
     `gui.sizings.${sizing}Hint`,
   ]),

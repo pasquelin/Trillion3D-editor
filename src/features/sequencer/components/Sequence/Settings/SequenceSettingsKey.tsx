@@ -1,13 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
-import { SelectField } from '@/components/SelectField'
+import { ExplainedChoice } from '@/components/ExplainedChoice'
 import { SliderField } from '@/components/SliderField'
 import { ToggleField } from '@/components/ToggleField'
 import { act } from '@/core/actions/registry'
 import { needSentence, type Need } from '@/features/details/fieldNeeds'
 import { rowState } from '@/components/fieldDisabled'
-import { choicesOf } from '@/features/shell/unionChoices'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import {
   INTERPOLATIONS,
@@ -135,9 +134,6 @@ export function SequenceSettingsKey({
   const ref = [{ trackId: first.trackId, time: usToSeconds(first.time) }]
   const edit = (change: Record<string, unknown>, only?: boolean) =>
     act('levelSequence.editKeys', { path, ...(only ? { keys: ref } : {}), ...change })
-  const interpolations = choicesOf(INTERPOLATIONS, 'sequencer.interpolations.', t)
-  const tangentModes = choicesOf(TANGENT_MODES, 'sequencer.tangentModes.', t)
-  const weightModes = choicesOf(WEIGHT_MODES, 'sequencer.weightModes.', t)
   const weighted = shown.weightMode ?? 'none'
   const others = keys.slice(1).flatMap(key => {
     const at = trackById(sequence, key.trackId)
@@ -190,43 +186,40 @@ export function SequenceSettingsKey({
   return (
     <PropertySection title={t('sequencer.key')} scId="sequencer.key">
       {!holds && (
-        <SelectField<Interpolation>
+        <ExplainedChoice<Interpolation>
           label={t('sequencer.interpolation')}
-          {...rowState(
-            `${t('sequencer.interpolationHint')} ${interpolations.hintOf(shown.interpolation)}`,
-            waiting('interpolation'),
-          )}
+          hint={t('sequencer.interpolationHint')}
+          blocked={waiting('interpolation')}
           scId="sequencer.interpolation"
           value={shown.interpolation}
-          options={interpolations.options}
+          values={INTERPOLATIONS}
+          prefix="sequencer.interpolations."
           onChange={interpolation => edit({ interpolation })}
         />
       )}
       {!holds && (
-        <SelectField<TangentMode>
+        <ExplainedChoice<TangentMode>
           label={t('sequencer.tangents')}
-          {...rowState(
-            `${t('sequencer.tangentsHint')} ${tangentModes.hintOf(shown.tangentMode)}`,
-            waiting('tangents'),
-          )}
+          hint={t('sequencer.tangentsHint')}
+          blocked={waiting('tangents')}
           scId="sequencer.tangents"
           value={shown.tangentMode}
-          options={tangentModes.options}
+          values={TANGENT_MODES}
+          prefix="sequencer.tangentModes."
           onChange={tangentMode => edit({ tangentMode })}
         />
       )}
       {!holds && (
-        <SelectField<WeightMode>
+        <ExplainedChoice<WeightMode>
           label={t('sequencer.weightMode')}
+          hint={t('sequencer.weightModeHint')}
           // Greyed only when none of the keys picked uses weights: the engine ignores those of a
           // key whose slopes it works out itself, and of a linear one.
-          {...rowState(
-            `${t('sequencer.weightModeHint')} ${weightModes.hintOf(weighted)}`,
-            waiting('weights'),
-          )}
+          blocked={waiting('weights')}
           scId="sequencer.weightMode"
           value={weighted}
-          options={weightModes.options}
+          values={WEIGHT_MODES}
+          prefix="sequencer.weightModes."
           onChange={weightMode => edit({ weightMode })}
         />
       )}
