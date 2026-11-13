@@ -699,3 +699,74 @@ describe('a mesh wearing a material file', () => {
     expect(freed).toHaveBeenCalledOnce()
   })
 })
+
+describe('a mesh that wears another material file', () => {
+  const RED = 'Materials/Red.mtlx'
+  /** Views whose `Materials/Red.mtlx` is read once the test lets it, every other file at once. */
+  const slowRed = () => {
+    const { world, frame } = framedWorld()
+    let landRed = () => {}
+    const red = new Promise<void>(resolve => (landRed = resolve))
+    const files = {
+      url: async (path: string) => path,
+      read: async (path: string) => {
+        if (path === RED) await red
+        const color = path === RED ? '#ff0000' : '#ffffff'
+        return newMaterial({ color, roughness: 0.5, metalness: 0 })
+      },
+    }
+    const scene = new engine.Scene()
+    const root = engine.object.group()
+    scene.add(root)
+    const sync = createLevelSync(engine, NO_MODELS, root, files, { editor: true, world })
+    return { sync, frame, landRed }
+  }
+  /** `crate` synced, wearing its white file once built: that material, its dispose heard. */
+  const wornWhite = async (sync: ReturnType<typeof slowRed>['sync'], crate: Actor) => {
+    sync.sync(levelOf(crate))
+    const own = wornBy(sync.objectOf(crate.id))
+    await vi.waitFor(() => expect(wornBy(sync.objectOf(crate.id))).not.toBe(own))
+    const white = wornBy(sync.objectOf(crate.id))
+    return { white, freed: vi.spyOn(white, 'dispose') }
+  }
+
+  // The file it wore was freed a frame after the change, while the mesh wore it until the new
+  // file's build landed: every frame meanwhile drew a freed material.
+  it('frees the one it wore once the new one is on, after the next frame', async () => {
+    const { sync, frame, landRed } = slowRed()
+    const crate = wearing(createActor('mesh', { shape: 'box' }))
+    const { white, freed } = await wornWhite(sync, crate)
+
+    sync.sync(levelOf(patchedActor(crate, { materialFile: RED })))
+    await settle()
+    frame()
+    expect(wornBy(sync.objectOf(crate.id))).toBe(white)
+    expect(freed).not.toHaveBeenCalled()
+
+    landRed()
+    await vi.waitFor(() => expect(wornBy(sync.objectOf(crate.id))).not.toBe(white))
+    expect(freed).not.toHaveBeenCalled()
+    frame()
+    expect(freed).toHaveBeenCalledOnce()
+    expect(wornMaterial(sync.objectOf(crate.id) ?? engine.object.group())?.path).toBe(RED)
+  })
+
+  it('frees the one it wore with it when it leaves before the new one is on', async () => {
+    const { sync, frame, landRed } = slowRed()
+    const crate = wearing(createActor('mesh', { shape: 'box' }))
+    const { white, freed } = await wornWhite(sync, crate)
+    const mesh = sync.objectOf(crate.id)
+
+    sync.sync(levelOf(patchedActor(crate, { materialFile: RED })))
+    sync.sync(levelOf())
+    expect(freed).not.toHaveBeenCalled()
+    frame()
+    expect(freed).toHaveBeenCalledOnce()
+
+    landRed()
+    await settle()
+    await settle()
+    expect(wornBy(mesh)).toBe(white)
+    expect(freed).toHaveBeenCalledOnce()
+  })
+})

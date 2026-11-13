@@ -40,8 +40,12 @@ export function standIn(place: StandInPlace, actor: Actor): StandIn {
     remove() {
       if (!standing) return
       standing = false
-      leaveForGood(object, options.world, [own])
-      object.destroy()
+      // Its node goes though what it holds refused to.
+      try {
+        leaveForGood(object, options.world, [own])
+      } finally {
+        object.destroy()
+      }
     },
   }
 }
@@ -63,11 +67,19 @@ export function createStandIns(place: StandInPlace) {
         if (byActor.get(actor.id) === made.object) byActor.delete(actor.id)
       }
     },
-    /** Every stand-in still standing taken away: the view goes. */
+    /** Every stand-in still standing taken away: the view goes. Every one, though one throws as it
+     *  goes: the first failure is thrown once all went. */
     clear() {
-      for (const made of standing) made.remove()
+      let failed: { error: unknown } | null = null
+      for (const made of standing)
+        try {
+          made.remove()
+        } catch (error) {
+          failed ??= { error }
+        }
       standing.clear()
       byActor.clear()
+      if (failed) throw failed.error
     },
   }
 }

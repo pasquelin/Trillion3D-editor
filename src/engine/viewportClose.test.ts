@@ -47,4 +47,28 @@ describe('a viewport closed', () => {
     ).toThrow('level refused')
     expect(order).toEqual(['post', 'previews', 'sky', 'world'])
   })
+
+  // A post that refused skipped the previews and the level: their wearers outlived the world.
+  it('lets go of every later part when an earlier one refuses, then says the first refusal', () => {
+    const order: string[] = []
+    const said = (part: string) => () => void order.push(part)
+    // `as`: what `disposeWorld` reaches of a world whose lights read nothing.
+    const world = { dispose: said('world'), scene: {} } as unknown as World
+    const refused = (part: string) => () => {
+      throw new Error(`${part} refused`)
+    }
+
+    expect(() =>
+      closeViewport(
+        {
+          post: { undo: refused('post') },
+          standIns: { clear: refused('previews') },
+          levelSync: { clear: said('level') },
+          levelSky: { dispose: said('sky') },
+        },
+        world,
+      ),
+    ).toThrow('post refused')
+    expect(order).toEqual(['level', 'sky', 'world'])
+  })
 })

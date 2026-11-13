@@ -14,7 +14,7 @@ import { playedLevel } from './gameSettings'
 import { createLevelSync } from './levelSync'
 import { wornMaterial } from './materialFiles'
 import type { SequencePlayerHost } from './sequencePlayer'
-import { startSession, type SessionHost } from './session'
+import { startSession, type Session, type SessionHost } from './session'
 
 /**
  * A run of a level on a world that outlives it: what it made goes with it, whether it ends or its
@@ -239,6 +239,12 @@ async function started(held: World, ...actors: Actor[]) {
   const session = await startSession(hostOf(held), levelOf(...actors))
   if (!session) throw new Error('the run was let go')
   return session
+}
+
+/** A frame of the game: its step, then the world's frame drawn, which ends it. */
+function played(session: Session, held: { frame(): void }) {
+  session.step(1 / 60)
+  held.frame()
 }
 
 function statue(name = 'Statue'): ActorOf<'model'> {
@@ -509,7 +515,8 @@ describe('a run the game left while it was made', () => {
     })
     const scripted = { ...box(), components: [createComponent('script', { source: 'Hello.ts' })] }
     const starting = startSession(host, levelOf(scripted))
-    await vi.waitFor(() => expect(held.frames.size).toBe(1))
+    // The foliage's frames and the burial's are heard: its scripts are compiling.
+    await vi.waitFor(() => expect(held.frames.size).toBe(2))
 
     wanted = false
     compiled()
@@ -547,7 +554,7 @@ describe('what the scripts destroy', () => {
       names.push(box.name)
       ids.push(box.id)
       box.destroy()
-      session.step(1 / 60)
+      played(session, held)
     }
     expect(names).toEqual(['Box', 'Box 2', 'Box 3'])
     const standing = [...(run.state.actors?.() ?? [])].map(actor => actor.id)
@@ -558,7 +565,7 @@ describe('what the scripts destroy', () => {
     ball.destroy()
     // Read in the frame it fell: its handle still answers.
     expect(ball.getPosition()).toEqual([0, 0.5, 0])
-    session.step(1 / 60)
+    played(session, held)
     // Its handle answers after it too, its node gone.
     expect(ball.getPosition()).toEqual([0, 0.5, 0])
     held.frame()
@@ -578,7 +585,7 @@ describe('what the scripts destroy', () => {
       bullet.setScale(2, 2, 2)
       bullet.visible = false
       bullet.destroy()
-      session.step(1 / 60)
+      played(session, held)
       return { bullet, mesh }
     })
 
@@ -605,7 +612,7 @@ describe('what the scripts destroy', () => {
     const { material, freed } = lastMaterial(meshes)
     const painted = material.color.getHexString()
     ball.destroy()
-    session.step(1 / 60)
+    played(session, held)
     held.frame()
     expect(freed).toHaveBeenCalledOnce()
 
@@ -647,7 +654,7 @@ describe('what the scripts destroy', () => {
 
     other.sync({ ...emptyLevel('Other'), actors: [{ ...wearing(box()), id: group.id }] })
     session.game.find('Crate')?.destroy()
-    session.step(1 / 60)
+    played(session, held)
     await settle()
     await settle()
     // After the next frame, which may still draw it.
@@ -685,7 +692,7 @@ describe('what the scripts destroy', () => {
     ball = session.game.spawn('sphere')
 
     ball.destroy()
-    session.step(1 / 60)
+    played(session, held)
     expect(read).toEqual([null, 0.5])
     expect(ball.object).toBeNull()
     session.step(1 / 60)
@@ -742,7 +749,7 @@ describe('what the scripts destroy', () => {
     const standing = shot(session.game.spawn('box'))
 
     destroyed.destroy()
-    session.step(1 / 60)
+    played(session, held)
     held.frame()
     expect(fell).toHaveBeenCalledOnce()
     session.dispose()
@@ -755,8 +762,52 @@ describe('what the scripts destroy', () => {
     const session = await started(held.world, box('Box'))
     const twin = session.game.spawn('box', { name: 'Box' })
     twin.destroy()
-    session.step(1 / 60)
+    played(session, held)
     expect(session.game.spawn('box').name).toBe('Box 2')
+  })
+
+  // Buried at the end of the game's step, a spawn destroyed while the game was paused — by a
+  // pause menu's script — kept its node and its material until the game went on.
+  it('a spawn destroyed while the game is paused is given out no more once the frame ends', async () => {
+    const held = world()
+    const session = await started(held.world)
+    const meshes = vi.spyOn(engine.object, 'mesh')
+    const ball = session.game.spawn('sphere')
+    const { mesh, freed } = lastMaterial(meshes)
+
+    ball.destroy()
+    held.frame()
+    expect(ball.object).toBeNull()
+    expect(mesh._alive).toBe(false)
+    held.frame()
+    expect(freed).toHaveBeenCalledOnce()
+  })
+
+  // The first that threw stopped the others, which kept their nodes, and stayed listed to throw
+  // again at every frame.
+  it('a spawn that refuses to go leaves the others buried, and is said once', async () => {
+    const held = world()
+    const said: string[] = []
+    const session = await startSession(
+      hostOf(held.world, { log: (_, text) => void said.push(text) }),
+      levelOf(),
+    )
+    if (!session) throw new Error('the run was let go')
+    const refusing = session.game.spawn('box')
+    const ball = session.game.spawn('sphere')
+    // `as`: the engine object a handle gives out, which the scripts' API leaves unknown.
+    const node = refusing.object as Object3D
+    vi.spyOn(node, 'destroy').mockImplementationOnce(() => {
+      throw new Error('node refused')
+    })
+
+    refusing.destroy()
+    ball.destroy()
+    expect(() => played(session, held)).not.toThrow()
+    expect(ball.object).toBeNull()
+    expect(refusing.object).toBeNull()
+    played(session, held)
+    expect(said).toEqual(['Box could not be let go: node refused'])
   })
 })
 
