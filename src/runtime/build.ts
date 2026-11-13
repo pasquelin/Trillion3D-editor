@@ -311,10 +311,11 @@ function writeOverrides(object: Object3D, actor: Actor): void {
 }
 
 /**
- * The material file a mesh actor names, put on as each build of it lands; the mesh's own material
- * shows until the first, the engine drawing it until the new one is ready. Where the file places
- * its maps it speaks for the mesh's geometry, each time it is read: told to whoever keeps the mesh
- * in step, or written at once on a mesh no one does (a spawned one).
+ * The material file a mesh actor names, put on as each build of it lands; what the mesh wears —
+ * its own material, or the file it wore before — shows until the first, the engine drawing it
+ * until the new one is ready. Where the file places its maps it speaks for the mesh's geometry,
+ * each time it is read: told to whoever keeps the mesh in step, or written at once on a mesh no
+ * one does (a spawned one).
  */
 export function wearActorFile(
   engine: Engine,
@@ -329,8 +330,14 @@ export function wearActorFile(
     ((worn: Mesh, placement: UvPlacement | null) => {
       if (placement) worn.geometry = meshGeometry(engine, actor, placement, poseOf(worn))
     })
-  wearMaterialFile(engine, mesh, actor.materialFile, actor.shape === 'plane', assets, surface =>
-    placed(mesh, placesItsMaps(surface) ? uvPlacement(surface) : null),
+  wearMaterialFile(
+    engine,
+    mesh,
+    actor.materialFile,
+    actor.shape === 'plane',
+    assets,
+    surface => placed(mesh, placesItsMaps(surface) ? uvPlacement(surface) : null),
+    options.world,
   )
 }
 
@@ -360,7 +367,7 @@ function buildBody(
       const wearing: Promise<void>[] = []
       const reads = allWarned(
         [
-          attachLightFunction(engine, light, actor, assets, wearing),
+          attachLightFunction(engine, light, actor, assets, options.world, wearing),
           attachLightFiles(engine, light, actor, assets),
         ],
         `light files of ${actor.name} failed`,
@@ -508,13 +515,15 @@ async function attachLightFunction(
   light: Light,
   actor: ActorOf<'light'>,
   assets: AssetSource,
+  world: LightWorld,
   wearing: Promise<void>[],
 ) {
   const path = actor.lightFunction
   if (!path) return
   if (actor.lightFunctionScale) light.lightFunctionScale.set(...actor.lightFunctionScale)
   // From a material file: worn once the light hangs in a scene, which is `lightPlaced`'s to await.
-  if (isMaterialPath(path)) return void wearing.push(wearLightFunction(engine, light, path, assets))
+  if (isMaterialPath(path))
+    return void wearing.push(wearLightFunction(engine, light, path, assets, world))
   const emissiveMap = await readAsset('light function', path, assets, url =>
     engine.loader.texture(url),
   )

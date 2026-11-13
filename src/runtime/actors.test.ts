@@ -96,6 +96,20 @@ describe("a destroyed actor's handle", () => {
     expect(self.anim).toMatchObject({ state: 'Walk', time: 1.5, clips: ['Walk', 'Run'] })
   })
 
+  // The handle's members were swapped as it fell: a method a script had taken off it kept its
+  // standing self, and wrote to the node gone.
+  it('answers as fallen through a method a script took off it while it stood', () => {
+    const { self } = hero()
+    const { setPosition, getPosition, setColor, walk } = self
+    self.setPosition(1, 2, 3)
+    self.destroy()
+
+    expect(() => setPosition(9, 9, 9)).not.toThrow()
+    expect(() => setColor('#ff0000')).not.toThrow()
+    expect(() => walk(1, 0)).not.toThrow()
+    expect(getPosition()).toEqual([1, 2, 3])
+  })
+
   it("keeps a script's own field on it", () => {
     const { self } = hero()
     Reflect.set(self, 'hits', 3)
