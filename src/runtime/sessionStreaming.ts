@@ -86,7 +86,8 @@ export function createStreamingSources(
   const attach = async (core: Streamer) => {
     const components = componentsOf(core, 'streamingSource')
     if (components.length === 0) return
-    const found = await partition()
+    // At once once the partition answered: a script asking in the same tick finds the source.
+    const found = settled !== undefined ? settled : await partition()
     // An actor destroyed while the partition was fetched stands for nothing.
     if (!found || ended || !core.alive) return
     // Outside the notes: a game that starts before its engine loaded is a fault, not a refusal.

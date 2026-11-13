@@ -107,11 +107,13 @@ export function createSkyboxStage(
     onChange: () => world.invalidate(),
     onProblem: report,
   })
+  /** Set as the stage goes: the sky is written without the panorama, before it is let go. */
+  let closing = false
   /** Written when it moved (`createSkyWrites`); read when called, the panorama made below. */
   function writeSky() {
-    const cube: SkyCube | null = panorama.cube()
+    const cube: SkyCube | null = closing ? null : panorama.cube()
     const { rotationY } = stack
-    const part = backdrop.part()
+    const part = closing ? null : backdrop.part()
     if (!writes.due(cube && { intensity, rotationY }, cube, part)) return
     world.scene.sky = withBackdrop(cube ? panoramaSky(cube, { intensity, rotationY }) : false, part)
     world.invalidate()
@@ -376,7 +378,9 @@ export function createSkyboxStage(
       if (flatQueued !== null) cancelAnimationFrame(flatQueued)
       pointer.dispose()
       // The world's own dispose may still read its sky: written bare, then the textures go.
-      writes.together(() => panorama.dispose())
+      closing = true
+      writeSky()
+      panorama.dispose()
       sunLight.dispose()
       probes.dispose()
       stage.dispose()

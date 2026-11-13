@@ -91,9 +91,6 @@ function writes(target: HTMLElement): boolean {
   return target.closest('.monaco-editor') !== null
 }
 
-/** Whether `target` is a field one types in, as `writes` says. */
-export const typesIn = (target: Element): boolean => target instanceof HTMLElement && writes(target)
-
 /**
  * Whether the focused control does something with this key, so no shortcut may take it: every key
  * of a text field or a list; Enter and Space of a button, a link, a tick, a colour square; the
