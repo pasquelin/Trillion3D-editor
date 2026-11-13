@@ -3,6 +3,7 @@ import { ColorField } from '@/components/ColorField'
 import { NumberField } from '@/components/NumberField'
 import { rowState } from '@/components/fieldDisabled'
 import { SelectField } from '@/components/SelectField'
+import { choicesOf } from '@/components/unionChoices'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { type AxisValue, VectorField } from '@/components/VectorField'
@@ -122,6 +123,11 @@ export function ToggleRow({ label, value, onChange, scId, hint, blocked }: Value
   )
 }
 
+/**
+ * A choice over a union, its words read under `prefix` (`choicesOf`), each pick its own undo step.
+ * Where the values do different things (`explained`), a native list has nowhere to put a sentence
+ * per entry, so the tooltip says what the row is, then what the value in hand does.
+ */
 export function ChoiceRow<V extends string>({
   label,
   value,
@@ -131,14 +137,35 @@ export function ChoiceRow<V extends string>({
   scId,
   hint,
   blocked,
-}: ValueRow<V> & { options: readonly V[]; prefix: string }) {
+  explained,
+  waiting,
+}: ValueRow<V> & {
+  options: readonly V[]
+  /** Where the words live, its separator included: `gui.fits.` holds `cover` and `coverHint`. */
+  prefix: string
+  /** The tooltip goes on with the value's own `…Hint` after the row's. */
+  explained?: boolean
+  /** Values listed but not to be picked, yet or ever: the row's `hint` says why. */
+  waiting?: readonly V[]
+}) {
   const { t } = useTranslation()
+  const choices = choicesOf(options, prefix, t)
   return (
     <SelectField<V>
       label={label}
       value={value}
-      options={options.map(option => ({ value: option, label: t(`${prefix}.${option}`) }))}
-      {...rowState(hint, blocked)}
+      options={
+        waiting
+          ? choices.options.map(option => ({
+              ...option,
+              disabled: waiting.includes(option.value),
+            }))
+          : choices.options
+      }
+      {...rowState(
+        explained ? [hint, choices.hintOf(value)].filter(Boolean).join(' ') : hint,
+        blocked,
+      )}
       scId={scId}
       onChange={ownGesture(onChange)}
     />

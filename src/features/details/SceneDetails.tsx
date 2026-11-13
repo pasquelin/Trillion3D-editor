@@ -238,7 +238,7 @@ export function SceneDetails() {
           label={t('details.settings.backdropKind')}
           value={backdrop}
           options={BACKDROPS}
-          prefix="details.settings.backdrops"
+          prefix="details.settings.backdrops."
           hint={t(`details.settings.backdropHints.${backdrop}`)}
           scId="world.backdropKind"
           onChange={kind => {

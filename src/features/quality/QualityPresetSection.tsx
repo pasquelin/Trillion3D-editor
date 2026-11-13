@@ -2,13 +2,13 @@ import type { TFunction } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/Button'
-import { ExplainedChoice } from '@/components/ExplainedChoice'
 import { greyed, tipOf } from '@/components/fieldDisabled'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
 import { runAction } from '@/core/actions/registry'
 import type { QualityState } from '@/engine/engineSettings'
+import { ChoiceRow } from '@/features/details/fields'
 import { presetChange } from '@/features/engine/quality'
 import { Scope } from '@/features/settings/scope'
 import { formatDecimal } from '@/helpers/format'
@@ -73,11 +73,12 @@ export function QualityPresetSection({ section, scope, onScope, levelOpen }: Pro
 
   return (
     <PropertySection title={t('quality.presetSection')} scId="quality.preset">
-      <ExplainedChoice
+      <ChoiceRow
+        explained
         label={t('quality.preset')}
         hint={t('quality.presetHint')}
         value={preset}
-        values={
+        options={
           custom && !schema.quality.presets.includes(CUSTOM)
             ? [...schema.quality.presets, CUSTOM]
             : schema.quality.presets
@@ -88,11 +89,12 @@ export function QualityPresetSection({ section, scope, onScope, levelOpen }: Pro
         onChange={next => section.set(presetChange(schema.quality.groups, next))}
       />
       {/* No scene, no second place to write into: the row waits. */}
-      <ExplainedChoice<Scope>
+      <ChoiceRow<Scope>
+        explained
         label={t('quality.scope')}
         hint={t('quality.scopeHint')}
         value={scope}
-        values={Scope.options}
+        options={Scope.options}
         prefix="quality.scope_"
         blocked={levelOpen ? undefined : t('quality.needs.scene')}
         scId="quality.scope"

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ExplainedChoice } from '@/components/ExplainedChoice'
+import { ChoiceRow } from '@/features/details/fields'
 import { FoliageScaling, type FoliagePainting } from '@/model/foliage'
 import type { FoliageRange } from './foliageFields'
 import { IntervalField } from './IntervalField'
@@ -41,11 +41,12 @@ export function ScaleFields({
   )
   return (
     <>
-      <ExplainedChoice
+      <ChoiceRow
+        explained
         label={t('foliage.scaling')}
         hint={t('foliage.scalingHint')}
         value={value.scaling}
-        values={FoliageScaling.options}
+        options={FoliageScaling.options}
         prefix="foliage.scaling_"
         onChange={scaling => onChange({ scaling })}
         scId={`${scId}.scaling`}

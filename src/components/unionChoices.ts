@@ -10,7 +10,7 @@ import type { SelectOption } from './SelectField'
 export type Choices<T extends string> = {
   options: readonly SelectOption<T>[]
   /** What the value in hand does. A native list has nowhere to put a sentence per entry, so the
-   *  row tips this one after its own (`ExplainedChoice`, or a row that tips it by hand). */
+   *  row tips this one after its own (`ChoiceRow` when `explained`, or a row by hand). */
   hintOf: (value: T) => string
 }
 

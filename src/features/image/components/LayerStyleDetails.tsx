@@ -85,9 +85,9 @@ export function LayerStyleDetails({ path, state, layer, kind, style }: Props) {
           />
         )
       case 'position':
-        return choice(style.position, STROKE_POSITIONS, 'layerStyle.positions')
+        return choice(style.position, STROKE_POSITIONS, 'layerStyle.positions.')
       case 'source':
-        return choice(style.source, GLOW_SOURCES, 'layerStyle.sources')
+        return choice(style.source, GLOW_SOURCES, 'layerStyle.sources.')
       case 'blend':
         return (
           <SelectField<BlendMode>

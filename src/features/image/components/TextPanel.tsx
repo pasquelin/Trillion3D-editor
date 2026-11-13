@@ -100,7 +100,7 @@ function TextAlongSection({
         hint={t('text.sideHint')}
         value={along.side}
         options={TEXT_SIDES}
-        prefix="text.sides"
+        prefix="text.sides."
         scId="text.side"
         onChange={side => set({ side })}
       />

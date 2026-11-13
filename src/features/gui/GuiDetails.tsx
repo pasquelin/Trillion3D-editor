@@ -28,7 +28,6 @@ import {
   isUiResolutionPreset,
   uiResolutionOf,
 } from '@shared/domain/uiResolution'
-import { ExplainedChoice } from '@/components/ExplainedChoice'
 import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
@@ -190,7 +189,7 @@ function PlacementSection({
             hint={t('gui.hints.anchor')}
             value={place.anchor}
             options={UiAnchor.options}
-            prefix="gui.anchors"
+            prefix="gui.anchors."
             scId="gui.anchor"
             onChange={anchor => set({ anchor })}
           />
@@ -199,7 +198,7 @@ function PlacementSection({
             hint={t('gui.hints.pivot')}
             value={place.pivot}
             options={UiAnchor.options}
-            prefix="gui.anchors"
+            prefix="gui.anchors."
             scId="gui.pivot"
             onChange={pivot => set({ pivot })}
           />
@@ -341,11 +340,12 @@ function StyleSection({
   const set = (fields: Partial<UiElement['style']>) => patch({ style: fields })
   return (
     <PropertySection title={t('gui.sections.style')} scId="gui.style">
-      <ExplainedChoice
+      <ChoiceRow
+        explained
         label={t('gui.fields.background')}
         hint={t('gui.hints.background')}
         value={background.kind}
-        values={FILLS}
+        options={FILLS}
         prefix="gui.fills."
         scId="gui.background"
         onChange={kind => set({ background: fillOfKind(kind, background) })}
@@ -369,12 +369,13 @@ function StyleSection({
             scId="gui.backgroundImage"
             onChange={path => set({ background: { ...background, assetId: path ?? '' } })}
           />
-          <ExplainedChoice
+          <ChoiceRow
+            explained
             label={t('gui.fields.fit')}
             hint={t('gui.hints.fit')}
             blocked={waits('backgroundFit')}
             value={background.fit}
-            values={UiFit.options}
+            options={UiFit.options}
             prefix="gui.fits."
             scId="gui.backgroundFit"
             onChange={fit => set({ background: { ...background, fit } })}
@@ -453,7 +454,7 @@ function InteractionSection({
         blocked={waits('cursor')}
         value={interaction.cursor}
         options={UiCursor.options}
-        prefix="gui.cursors"
+        prefix="gui.cursors."
         scId="gui.cursor"
         onChange={cursor => set({ cursor })}
       />
@@ -515,7 +516,7 @@ function TextFields({ text, patch }: { text: UiText; patch: Patch }) {
         hint={t('gui.hints.align')}
         value={text.align}
         options={UiTextAlign.options}
-        prefix="gui.textAligns"
+        prefix="gui.textAligns."
         scId="gui.textAlign"
         onChange={align => set({ align })}
       />
@@ -616,12 +617,13 @@ function TypeSection({
             scId="gui.image"
             onChange={path => set({ assetId: path ?? '' })}
           />
-          <ExplainedChoice
+          <ChoiceRow
+            explained
             label={t('gui.fields.fit')}
             hint={t('gui.hints.fit')}
             blocked={waits('fit')}
             value={image.fit}
-            values={UiFit.options}
+            options={UiFit.options}
             prefix="gui.fits."
             scId="gui.fit"
             onChange={fit => set({ fit })}
@@ -642,12 +644,13 @@ function TypeSection({
       const set = (fields: Partial<typeof stack>) => patch({ stack: fields })
       return section(
         <>
-          <ExplainedChoice
+          <ChoiceRow
+            explained
             label={t('gui.fields.direction')}
             hint={t('gui.hints.direction')}
             blocked={waits('direction')}
             value={stack.direction}
-            values={UiStackDirection.options}
+            options={UiStackDirection.options}
             prefix="gui.directions."
             scId="gui.direction"
             onChange={direction => set({ direction })}
@@ -663,22 +666,24 @@ function TypeSection({
             scId="gui.gap"
             onChange={gap => set({ gap })}
           />
-          <ExplainedChoice
+          <ChoiceRow
+            explained
             label={t('gui.fields.alignItems')}
             hint={t('gui.hints.stackAlign')}
             blocked={waits('stackAlign')}
             value={stack.align}
-            values={UiAlign.options}
+            options={UiAlign.options}
             prefix="gui.aligns."
             scId="gui.align"
             onChange={align => set({ align })}
           />
-          <ExplainedChoice
+          <ChoiceRow
+            explained
             label={t('gui.fields.justify')}
             hint={t('gui.hints.justify')}
             blocked={waits('justify')}
             value={stack.justify}
-            values={UiJustify.options}
+            options={UiJustify.options}
             prefix="gui.justifies."
             scId="gui.justify"
             onChange={justify => set({ justify })}
@@ -721,12 +726,13 @@ function TypeSection({
             scId="gui.gap"
             onChange={gap => set({ gap })}
           />
-          <ExplainedChoice
+          <ChoiceRow
+            explained
             label={t('gui.fields.alignItems')}
             hint={t('gui.hints.gridAlign')}
             blocked={waits('gridAlign')}
             value={grid.align}
-            values={UiAlign.options}
+            options={UiAlign.options}
             prefix="gui.aligns."
             scId="gui.align"
             onChange={align => set({ align })}
@@ -967,11 +973,12 @@ function BindingsSection({ documentId, element }: { documentId: string; element:
           </span>
         </PropertyLine>
       ))}
-      <ExplainedChoice
+      <ChoiceRow
+        explained
         label={t('gui.fields.property')}
         hint={[t('gui.hints.property'), ...waitsSaid].join(' ')}
         value={property}
-        values={offered}
+        options={offered}
         waiting={waiting}
         prefix="gui.bindable."
         scId="gui.bindProperty"
