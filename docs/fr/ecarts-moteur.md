@@ -105,12 +105,24 @@ l'éditeur compris ; l'historique est dans git.
 
 - **Constat** : en première personne, rien ne décale la caméra des contrôles `character` dans le
   repère du corps, tourné du seul lacet : en regardant en bas, la caméra entre dans la tête ; et
-  cette caméra ne s'accroche pas à un os du modèle.
+  cette caméra ne s'accroche pas à un os du modèle. Le corps du joueur est dessiné entier pour sa
+  propre vue : une caméra posée aux yeux voit l'intérieur de la tête. Le moteur sépare un objet
+  `firstPerson` (vu de près par sa vue) et `firstPersonWorldSpaceRepresentation` (caché à sa vue,
+  son ombre dans la carte première personne des soleils), « jamais les deux » ; il ne sait pas
+  cacher des os dans une seule vue.
 - **En attendant** : `src/runtime/character.ts` fait avancer les contrôles lui-même et pose la
-  caméra tournée du seul lacet (`seatedEye`), accrochée à l'os de la tête (`headMount.ts`).
+  caméra tournée du seul lacet (`seatedEye`), accrochée à l'os de la tête (`headMount.ts`) ; le
+  corps reste dessiné entier.
 - **À ajouter au moteur** : un décalage de la caméra dans le repère du corps (lacet seul), et une
-  caméra accrochée à un os du modèle.
-- **Statut** : en partie fait.
+  caméra accrochée à un os du modèle. Pour la première personne réaliste choisie par l'auteur (13
+  novembre 2026), un seul modèle et une seule animation : la vue qui possède le corps
+  (`camera.owner`) le dessine en `firstPerson` avec des os cachés (tête et cou : leurs sommets
+  repliés à l'os, enfants compris), toute autre vue, capture et carte d'ombre le dessine entier,
+  son ombre dans la carte première personne (`shadowFirstPersonClipmap`, auto-ombrage compris) ;
+  par exemple `model.ownerHiddenBones = [noms]`, sans coût hors de cette vue. L'éditeur posera
+  alors en première personne : la vue propriétaire du pion, la caméra sur l'os de la tête, ces os
+  par défaut (trouvés par `rolesOf`) et une ligne du pion pour les choisir.
+- **Statut** : en partie fait ; première personne réaliste demandée au moteur.
 
 ## Des angles sans unité publiée
 
