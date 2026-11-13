@@ -95,6 +95,15 @@ export function heldGestureEnded(): Promise<unknown> {
 /** The gesture a ⌘Z cut short: its hand goes on holding it, but nothing it writes lands. */
 let cancelled: EditGesture | null = null
 
+/** Whether a pointer's button is down: a drag's hand, which a box typed in is not. */
+let pressing = false
+const pressedBy = (down: boolean) => () => {
+  pressing = down
+}
+globalThis.addEventListener?.('pointerdown', pressedBy(true), true)
+globalThis.addEventListener?.('pointerup', pressedBy(false), true)
+globalThis.addEventListener?.('pointercancel', pressedBy(false), true)
+
 /**
  * A move along a history (⌘Z, ⇧⌘Z, a jump) that took back the step a held drag wrote
  * (`createKeyedHistory`): the drag is closed as the one step it is, so the move takes it back
@@ -104,9 +113,11 @@ export function cancelHeldGesture(): void {
   cancelled = heldEditGesture()
   // A box holds its gesture while it has the focus, not while a hand holds it: what it types
   // after is a step of its own, in a gesture of its own, where the rest of a drag lands nowhere.
-  if (cancelled === null || holder === null || !typesIn(holder)) return
+  if (cancelled === null || pressing || holder === null || !typesIn(holder)) return
   held = newEditGesture()
   heldWrote = false
+  // Its gesture is over: an agent's edit waiting for it goes on (`heldGestureEnded`).
+  ended.emit()
 }
 
 /** Whether `gesture` is one a history move cancelled: what it writes is dropped. */
