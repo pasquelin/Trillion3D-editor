@@ -22,13 +22,11 @@ const InputMapVersion = z
   .number()
   .refine(version => INPUT_MAP_VERSIONS.includes(version), 'unsupported input map version')
 
-const GamepadControl = z.enum([
-  'leftStick',
-  'rightStick',
-  'leftStickX',
-  'leftStickY',
-  'rightStickX',
-  'rightStickY',
+/** The standard mapping's stick order. */
+const GamepadAxis = z.enum(['leftStickX', 'leftStickY', 'rightStickX', 'rightStickY'])
+
+/** The standard mapping's button order. */
+const GamepadButton = z.enum([
   'south',
   'east',
   'west',
@@ -47,36 +45,19 @@ const GamepadControl = z.enum([
   'dpadRight',
   'home',
 ])
+
+/** Every control a binding names: the two sticks whole, then each axis and each button. */
+const GamepadControl = z.enum([
+  'leftStick',
+  'rightStick',
+  ...GamepadAxis.options,
+  ...GamepadButton.options,
+])
 export type GamepadControl = z.infer<typeof GamepadControl>
 
-/** The standard mapping's stick order. */
-export const GAMEPAD_AXES: readonly GamepadControl[] = [
-  'leftStickX',
-  'leftStickY',
-  'rightStickX',
-  'rightStickY',
-]
+export const GAMEPAD_AXES: readonly GamepadControl[] = GamepadAxis.options
 
-/** The standard mapping's button order. */
-export const GAMEPAD_BUTTONS: readonly GamepadControl[] = [
-  'south',
-  'east',
-  'west',
-  'north',
-  'leftShoulder',
-  'rightShoulder',
-  'leftTrigger',
-  'rightTrigger',
-  'select',
-  'start',
-  'leftStickButton',
-  'rightStickButton',
-  'dpadUp',
-  'dpadDown',
-  'dpadLeft',
-  'dpadRight',
-  'home',
-]
+export const GAMEPAD_BUTTONS: readonly GamepadControl[] = GamepadButton.options
 
 const KeyboardBinding = z.object({
   device: z.literal('keyboard'),

@@ -62,13 +62,8 @@ export const HUMANOID_FINGERS: readonly HumanoidFinger[] = [
 
 export const HUMANOID_FINGER_JOINTS: readonly HumanoidFingerJoint[] = [1, 2, 3]
 
-/**
- * The body, in the order a skeleton walks. An automatic fit places exactly these and stops at the
- * wrists: phalanges cannot be deduced from a bounding box, and a rig that looks complete and
- * deforms badly is worse than one visibly incomplete.
- */
-export const HUMANOID_BODY_ROLES: readonly HumanoidBodyRole[] = [
-  'Hips',
+/** Spine to hands, in the order a skeleton walks: the body's upper half (`bodyPartOfRole`). */
+const UPPER_BODY_ROLES: readonly HumanoidBodyRole[] = [
   'Spine',
   'Chest',
   'UpperChest',
@@ -82,6 +77,16 @@ export const HUMANOID_BODY_ROLES: readonly HumanoidBodyRole[] = [
   'RightUpperArm',
   'RightLowerArm',
   'RightHand',
+]
+
+/**
+ * The body, in the order a skeleton walks. An automatic fit places exactly these and stops at the
+ * wrists: phalanges cannot be deduced from a bounding box, and a rig that looks complete and
+ * deforms badly is worse than one visibly incomplete.
+ */
+export const HUMANOID_BODY_ROLES: readonly HumanoidBodyRole[] = [
+  'Hips',
+  ...UPPER_BODY_ROLES,
   'LeftUpperLeg',
   'LeftLowerLeg',
   'LeftFoot',
@@ -152,19 +157,7 @@ export const WHOLE_BODY: BodyPart = 'all'
 export const BODY_PARTS: readonly BodyPart[] = [WHOLE_BODY, 'upper', 'lower']
 
 const UPPER_ROLES: ReadonlySet<string> = new Set<HumanoidRole>([
-  'Spine',
-  'Chest',
-  'UpperChest',
-  'Neck',
-  'Head',
-  'LeftShoulder',
-  'LeftUpperArm',
-  'LeftLowerArm',
-  'LeftHand',
-  'RightShoulder',
-  'RightUpperArm',
-  'RightLowerArm',
-  'RightHand',
+  ...UPPER_BODY_ROLES,
   ...HUMANOID_FINGER_ROLES,
 ])
 
