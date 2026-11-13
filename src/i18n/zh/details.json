@@ -251,7 +251,7 @@
         "vehicle": "被驾驶的载具",
         "destructible": "会碎成多块的物体"
       },
-      "shapeHint": "参与碰撞的体积：“自动”根据形状推导，否则使用计算更快的简单形状",
+      "shapeHint": "The volume that collides: “Automatic” derives it from the shape, otherwise a simple shape, cheaper to compute. A “Compound” shape is made of parts an agent gives it.",
       "halfExtentsHint": "碰撞盒的半尺寸，单位为米，从中心向每一侧计算，缩放之前",
       "radiusHint": "碰撞体积的半径，单位为米，缩放之前",
       "halfHeightHint": "体积直段部分高度的一半，单位为米，缩放之前"

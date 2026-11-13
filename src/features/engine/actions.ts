@@ -128,32 +128,6 @@ function checkVehicle(schema: EngineSchema, actor: Actor, written: Record<string
     )
 }
 
-const positive = (value: unknown) => typeof value === 'number' && value > 0
-
-/** A primitive's sizes, and an example of each for the refusal. */
-const SHAPE_SIZES: Record<
-  string,
-  { valid: (shape: Record<string, unknown>) => boolean; example: string }
-> = {
-  box: {
-    valid: ({ halfExtents: h }) => Array.isArray(h) && h.length === 3 && h.every(positive),
-    example: '{ "type": "box", "halfExtents": [0.5, 0.5, 0.5] }',
-  },
-  sphere: {
-    valid: ({ radius }) => positive(radius),
-    example: '{ "type": "sphere", "radius": 0.5 }',
-  },
-  capsule: {
-    valid: ({ radius, halfHeight }) =>
-      positive(radius) && typeof halfHeight === 'number' && halfHeight >= 0,
-    example: '{ "type": "capsule", "radius": 0.3, "halfHeight": 0.6 }',
-  },
-  cylinder: {
-    valid: ({ radius, halfHeight }) => positive(radius) && positive(halfHeight),
-    example: '{ "type": "cylinder", "radius": 0.5, "halfHeight": 0.5 }',
-  },
-}
-
 /**
  * Refuses a collision or a shape the engine would refuse when the game starts. The collision goes
  * through the engine's own `resolveCollision`: its profiles, channels and responses are the
@@ -189,13 +163,11 @@ function checkBody(
       )
     }
   }
+  // Its sizes are `engineFieldsRefused`'s, the rule `level.updateActor` follows too.
   if (isPlainRecord(shape)) {
-    const type = String(shape.type)
     const shapes = meshBodyShapes(schema.collision.shapes)
-    if (!shapes.includes(type)) throw new Error(`shape.type must be one of ${shapes.join(', ')}`)
-    const sizes = SHAPE_SIZES[type]
-    if (sizes && !sizes.valid(shape))
-      throw new Error(`shape ${type} needs positive sizes: ${sizes.example}`)
+    if (!shapes.includes(String(shape.type)))
+      throw new Error(`shape.type must be one of ${shapes.join(', ')}`)
   }
 }
 

@@ -1,6 +1,6 @@
 import type { Action, Clip, Mixer, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import type { ActorOf } from '@/model/level'
+import type { ActorOf, ModelAnimation } from '@/model/level'
 import type { AnimationGraph, AnimationLayer } from '@shared/domain/animationGraph'
 import { CLIP_SPEED, type ClipSource } from '@shared/domain/sceneModel'
 import { messageOf } from '@shared/guards'
@@ -60,10 +60,8 @@ export type WalkerReading = {
   facing: number
 }
 
-export type AnimationMode = 'asset' | 'graph'
-
 /** The animation mode: the graph when the actor names one and asks for no single clip. */
-export function animationModeOf(actor: ActorOf<'model'>): AnimationMode {
+export function animationModeOf(actor: ActorOf<'model'>): ModelAnimation['mode'] {
   return actor.animation?.mode ?? (actor.animator ? 'graph' : 'asset')
 }
 

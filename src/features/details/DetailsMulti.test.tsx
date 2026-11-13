@@ -8,8 +8,9 @@ import { registerActions, runAction } from '@/core/actions/registry'
 import { CHARACTER_ACTIONS } from '@/features/character/actions'
 import { ENGINE_ACTIONS } from '@/features/engine/actions'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
+import { i18n } from '@/i18n/i18n'
 import { createActor, emptyLevel, lightActor, meshActor } from '@/model/factory'
-import type { Actor } from '@/model/level'
+import type { Actor, JsonValue } from '@/model/level'
 import type { PropertyField } from '@shared/domain/propertySpec'
 import { openLevel, selectActors, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
@@ -379,19 +380,22 @@ describe('« Valeurs multiples » on the hand-made rows', () => {
     expect(answers.some(radio => radio.checked)).toBe(false)
   })
 
-  // An older file's body may hold one: it is kept, named by nothing, until another shape is picked.
-  it('offers no height field, the terrain’s, and names none a body holds', async () => {
-    const heights = { type: 'heightField', sampleCount: 3, quad: 1, heights: Array(9).fill(0) }
+  /** The crate made a static body holding `shape`, as an older file left it or an agent gave it. */
+  const crateHolding = (shape: JsonValue) =>
     useLevelStore.setState(state => ({
       level: state.level && {
         ...state.level,
         actors: state.level.actors.map(one =>
           one.id === 'crate' && one.kind === 'mesh'
-            ? { ...one, physics: 'static', engine: { physics: { shape: heights } } }
+            ? { ...one, physics: 'static', engine: { physics: { shape } } }
             : one,
         ),
       },
     }))
+
+  // An older file's body may hold one: it is kept, named by nothing, until another shape is picked.
+  it('offers no height field, the terrain’s, and names none a body holds', async () => {
+    crateHolding({ type: 'heightField', sampleCount: 3, quad: 1, heights: Array(9).fill(0) })
     selectActors(['crate'])
     render(<Details />)
     await settle()
@@ -399,8 +403,6 @@ describe('« Valeurs multiples » on the hand-made rows', () => {
     const options = [...(shape?.querySelectorAll('option') ?? [])]
 
     expect(options.map(one => one.value)).not.toContain('heightField')
-    // A compound is its parts, which no row lists: an agent gives them (`engine.setActorFields`).
-    expect(options.map(one => one.value)).not.toContain('compound')
     expect(shape).toHaveProperty('value', '')
     expect(options[0]?.textContent).toBe('—')
 
@@ -408,6 +410,20 @@ describe('« Valeurs multiples » on the hand-made rows', () => {
     await settle()
 
     expect(actor('crate')?.engine?.physics?.shape).toMatchObject({ type: 'box' })
+  })
+
+  // A compound is its parts, which no row lists: an agent gives them (`engine.setActorFields`).
+  it('names a compound an agent gave, and leaves giving one to an agent', async () => {
+    crateHolding({ type: 'compound', parts: [{ type: 'box', halfExtents: [1, 1, 1] }] })
+    selectActors(['crate'])
+    render(<Details />)
+    await settle()
+    const shape = found('details.collision.shape')
+    const compound = shape?.querySelector('option[value="compound"]')
+
+    expect(shape).toHaveProperty('value', 'compound')
+    expect(compound?.textContent).toBe(i18n.t('details.collision.shapes.compound'))
+    expect(compound?.hasAttribute('disabled')).toBe(true)
   })
 })
 

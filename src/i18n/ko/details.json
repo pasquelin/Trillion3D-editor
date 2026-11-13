@@ -251,7 +251,7 @@
         "vehicle": "조종하는 차량",
         "destructible": "조각나며 부서지는 오브젝트"
       },
-      "shapeHint": "충돌하는 볼륨: “자동”은 도형에서 이끌어 내고, 그 밖에는 계산이 더 빠른 단순한 형태입니다",
+      "shapeHint": "The volume that collides: “Automatic” derives it from the shape, otherwise a simple shape, cheaper to compute. A “Compound” shape is made of parts an agent gives it.",
       "halfExtentsHint": "충돌 박스의 절반 크기로, 중심에서 각 방향으로 잰 미터 값이며 스케일 적용 전입니다",
       "radiusHint": "충돌 볼륨의 반지름으로, 미터 단위이며 스케일 적용 전입니다",
       "halfHeightHint": "볼륨의 곧은 부분 높이의 절반으로, 미터 단위이며 스케일 적용 전입니다"

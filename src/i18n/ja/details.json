@@ -251,7 +251,7 @@
         "vehicle": "運転される車両。",
         "destructible": "粉々に壊れるオブジェクト。"
       },
-      "shapeHint": "衝突するボリューム。「自動」は形状から導き、それ以外は計算の軽い単純な形状を使います。",
+      "shapeHint": "The volume that collides: “Automatic” derives it from the shape, otherwise a simple shape, cheaper to compute. A “Compound” shape is made of parts an agent gives it.",
       "halfExtentsHint": "コリジョンボックスの、中心から各辺までの半分の寸法（メートル、スケール前）。",
       "radiusHint": "コリジョンボリュームの半径（メートル、スケール前）。",
       "halfHeightHint": "ボリュームの直線部分の高さの半分（メートル、スケール前）。"

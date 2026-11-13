@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { useTranslation } from 'react-i18next'
 import type { AnimationParameter, AnimationState } from '@shared/domain/animationGraph'
-import { CLIP_SOURCES, CLIP_SPEED, ROOT_MOTIONS, type ClipSource } from '@shared/domain/sceneModel'
+import { CLIP_SOURCES, CLIP_SPEED, RootMotion, type ClipSource } from '@shared/domain/sceneModel'
 import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
@@ -111,7 +111,7 @@ export function AnimationGraphStateForm({
           label={t('inspector.clipRootMotion')}
           hint={t('inspector.clipRootMotionHint')}
           value={state.rootMotion}
-          options={ROOT_MOTIONS}
+          options={RootMotion.options}
           prefix="inspector.rootMotion_"
           explained
           onChange={rootMotion => onChange({ ...state, rootMotion })}

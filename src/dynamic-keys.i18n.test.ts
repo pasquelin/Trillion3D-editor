@@ -148,7 +148,7 @@ import { UI_TEMPLATE_IDS } from '@shared/domain/uiTemplates'
 import { isRecord } from '@shared/guards'
 import { BODY_PARTS, HUMANOID_ROLES } from '@shared/domain/humanoid'
 import { ANIMATION_PARAMETER_KINDS } from '@shared/domain/animationGraph'
-import { CLIP_SOURCES, ROOT_MOTIONS } from '@shared/domain/sceneModel'
+import { CLIP_SOURCES, RootMotion } from '@shared/domain/sceneModel'
 import { CHAIN_NAMES } from '@/runtime/animation/retargetChains'
 import { LANGUAGES, type Language } from '@shared/i18n/languages'
 
@@ -192,7 +192,7 @@ const COMPOSED_KEYS: readonly string[] = [
   // drives, what a parameter holds — the two explained ones with a sentence per value. How a state
   // moves is also how a transfer moves the hips (`CharacterRetargetSettings`), in the same words.
   ...CLIP_SOURCES.map(kind => `game.animationGraph.clipKinds.${kind}`),
-  ...ROOT_MOTIONS.flatMap(motion => [
+  ...RootMotion.options.flatMap(motion => [
     `inspector.rootMotion_${motion}`,
     `inspector.rootMotion_${motion}Hint`,
   ]),

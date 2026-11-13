@@ -42,5 +42,3 @@ export const MAX_CLIP_FADE = 1
  *  A retarget's transfer takes the first two (`RetargetRootMotion`), in the same words. */
 export const RootMotion = z.enum(['inPlace', 'travel', 'auto'])
 export type RootMotion = z.infer<typeof RootMotion>
-
-export const ROOT_MOTIONS = RootMotion.options

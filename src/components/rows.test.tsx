@@ -1,37 +1,41 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { describe, expect, it, vi } from 'vitest'
-import { currentEditGesture } from '@/core/gesture'
+import { currentEditGesture, type EditGesture } from '@/core/gesture'
 import { i18n } from '@/i18n/i18n'
 import { fireEvent, render, screen, tips } from '@/testing/library-fixtures'
-import { ChoiceRow } from './rows'
+import { UNCHOSEN } from './panelStyles'
+import { ChoiceRow, NumberRow } from './rows'
 
 const HINT = 'Ce que la ligne règle.'
 
 type Preset = 'balanced' | 'custom'
 
 const row = ({
+  value = 'balanced',
+  options = ['balanced', 'custom'],
   explained = false,
   blocked,
   onChange = vi.fn(),
   onReset,
-  unnamedLabel,
+  mixed,
 }: {
+  value?: Preset
+  options?: Preset[]
   explained?: boolean
   blocked?: string
   onChange?: (value: Preset) => void
   onReset?: () => void
   /** Several edited together disagree: no value in hand, the row says so. */
-  unnamedLabel?: string
+  mixed?: boolean
 } = {}) => {
-  const held: { value: Preset } | { value: null; unnamedLabel: string } =
-    unnamedLabel === undefined ? { value: 'balanced' } : { value: null, unnamedLabel }
   render(
     <ChoiceRow<Preset>
       label="Préréglage"
       hint={HINT}
-      {...held}
-      options={['balanced', 'custom']}
+      value={value}
+      mixed={mixed}
+      options={options}
       waiting={['custom']}
       prefix="quality.preset_"
       explained={explained}
@@ -47,6 +51,23 @@ const row = ({
 
 const pick = (value: Preset) =>
   fireEvent.change(screen.getByRole('combobox'), { target: { value } })
+
+const clickReset = () =>
+  fireEvent.click(screen.getByRole('button', { name: i18n.t('inspector.reset') }))
+
+/** Two clicks of a row, each its own undo step: a gesture each, never none, never the one before.
+ *  `draw` draws the row reporting to `record`, and answers the click. */
+function expectOwnSteps(draw: (record: () => void) => () => void) {
+  const gestures: (EditGesture | null)[] = []
+  const click = draw(() => gestures.push(currentEditGesture()))
+
+  click()
+  click()
+
+  expect(gestures).toHaveLength(2)
+  expect(gestures).not.toContain(null)
+  expect(gestures[0]).not.toBe(gestures[1])
+}
 
 describe('a choice row', () => {
   it('lists each value by its word, one waiting greyed, and reports the one picked', () => {
@@ -83,30 +104,22 @@ describe('a choice row', () => {
     )
   })
 
-  it('makes each pick an undo step of its own', () => {
-    const gestures: (number | null)[] = []
-    row({ onChange: () => gestures.push(currentEditGesture()) })
-
-    pick('balanced')
-    pick('balanced')
-
-    expect(gestures).toHaveLength(2)
-    expect(gestures).not.toContain(null)
-    expect(gestures[0]).not.toBe(gestures[1])
-  })
-
-  it('puts the value back with its reset, each reset an undo step of its own', () => {
-    const gestures: (number | null)[] = []
-    row({ onReset: () => gestures.push(currentEditGesture()) })
-    const reset = screen.getByRole('button', { name: i18n.t('inspector.reset') })
-
-    fireEvent.click(reset)
-    fireEvent.click(reset)
-
-    expect(gestures).toHaveLength(2)
-    expect(gestures).not.toContain(null)
-    expect(gestures[0]).not.toBe(gestures[1])
-  })
+  it.each([
+    [
+      'each pick',
+      (record: () => void) => {
+        row({ onChange: record })
+        return () => pick('balanced')
+      },
+    ],
+    [
+      'each reset',
+      (record: () => void) => {
+        row({ onReset: record })
+        return clickReset
+      },
+    ],
+  ])('makes %s an undo step of its own', (_, draw) => expectOwnSteps(draw))
 
   it('draws no reset unless asked for one', () => {
     row()
@@ -115,10 +128,29 @@ describe('a choice row', () => {
   })
 
   it('says what several edited together hold when they disagree, and tips no value', () => {
-    row({ explained: true, unnamedLabel: 'Valeurs multiples' })
+    row({ explained: true, mixed: true })
 
     expect(screen.getByRole('combobox')).toHaveProperty('value', '')
-    expect(screen.getAllByRole('option')[0]?.textContent).toBe('Valeurs multiples')
+    expect(screen.getAllByRole('option')[0]?.textContent).toBe(i18n.t('details.multipleValues'))
     expect(tips()).toEqual([HINT])
   })
+
+  // An older file's value, or one only an agent gives: kept, and named by nothing.
+  it('names no value it does not list, and tips none', () => {
+    row({ value: 'custom', options: ['balanced'], explained: true })
+
+    expect(screen.getByRole('combobox')).toHaveProperty('value', '')
+    expect(screen.getAllByRole('option')[0]?.textContent).toBe(UNCHOSEN)
+    expect(tips()).toEqual([HINT])
+  })
+})
+
+describe('a number row', () => {
+  it('makes each reset an undo step of its own', () =>
+    expectOwnSteps(record => {
+      render(
+        <NumberRow label="Rayon" value={2} fallback={1} scId="test.radius" onChange={record} />,
+      )
+      return clickReset
+    }))
 })

@@ -251,7 +251,7 @@
         "vehicle": "Driven vehicles",
         "destructible": "Objects that break into pieces"
       },
-      "shapeHint": "The volume that collides: “Automatic” derives it from the shape, otherwise a simple shape, cheaper to compute",
+      "shapeHint": "The volume that collides: “Automatic” derives it from the shape, otherwise a simple shape, cheaper to compute. A “Compound” shape is made of parts an agent gives it.",
       "halfExtentsHint": "Half sizes of the collision box in metres, on each side of its centre, before scaling",
       "radiusHint": "Radius of the collision volume, in metres, before scaling",
       "halfHeightHint": "Half the height of the volume’s straight part, in metres, before scaling"

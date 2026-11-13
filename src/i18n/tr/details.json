@@ -251,7 +251,7 @@
         "vehicle": "Sürülen araçlar",
         "destructible": "Parçalara ayrılan nesneler"
       },
-      "shapeHint": "Çarpışan hacim: “Otomatik” onu şekilden türetir; aksi hâlde hesaplaması daha ucuz basit bir şekil",
+      "shapeHint": "The volume that collides: “Automatic” derives it from the shape, otherwise a simple shape, cheaper to compute. A “Compound” shape is made of parts an agent gives it.",
       "halfExtentsHint": "Çarpışma kutusunun, merkezinin her iki yanındaki yarı boyutları, metre cinsinden, ölçeklemeden önce",
       "radiusHint": "Çarpışma hacminin yarıçapı, metre cinsinden, ölçeklemeden önce",
       "halfHeightHint": "Hacmin düz kısmının yüksekliğinin yarısı, metre cinsinden, ölçeklemeden önce"

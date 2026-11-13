@@ -251,7 +251,7 @@
         "vehicle": "Les véhicules pilotés",
         "destructible": "Les objets qui se brisent en morceaux"
       },
-      "shapeHint": "Le volume qui entre en collision : « Automatique » le déduit de la forme, sinon une forme simple, plus rapide à calculer",
+      "shapeHint": "Le volume qui entre en collision : « Automatique » le déduit de la forme, sinon une forme simple, plus rapide à calculer. Une forme « Composée » est faite de parties qu’un agent lui donne.",
       "halfExtentsHint": "Demi-dimensions de la boîte de collision en mètres, de chaque côté de son centre, avant l’échelle",
       "radiusHint": "Rayon du volume de collision, en mètres, avant l’échelle",
       "halfHeightHint": "Moitié de la hauteur de la partie droite du volume, en mètres, avant l’échelle"

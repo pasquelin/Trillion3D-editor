@@ -65,6 +65,13 @@ describe('reading an animation graph', () => {
     expect(graph.layers[0]?.transitions[1]?.from).toBe('')
   })
 
+  it('refuses a root motion it does not know, naming the ones it takes', () => {
+    const idle = { id: 'idle', source: { kind: 'bundled', name: 'Idle' }, rootMotion: 'drift' }
+    const layer = { ...walking.layers[0], states: [idle], transitions: [] }
+
+    expect(refused({ layers: [layer] })).toThrow('"inPlace"|"travel"|"auto"')
+  })
+
   it('refuses a version it does not know', () => {
     expect(refused({ version: 99 })).toThrow('unsupported animation graph version')
   })
