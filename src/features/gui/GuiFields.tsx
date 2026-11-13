@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { UiLengthUnit, type UiEdges, type UiSize, type UiSizing } from '@shared/domain/ui'
+import type { UiEdges, UiSize, UiSizing } from '@shared/domain/ui'
 import { ExplainedChoice } from '@/components/ExplainedChoice'
 import { NumberField } from '@/components/NumberField'
 import { PropertyLine } from '@/components/PropertyLine'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { rowState, tipOf } from '@/components/fieldDisabled'
 import { HINT_LEFT } from '@/helpers/tooltip'
+import { SIZINGS, type SizingChoice } from './guiTools'
 
 /**
  * The interface's own field kinds, over the studio's fields and drawn as the VectorField draws
@@ -97,11 +98,6 @@ export function SizeRow({
     </PropertyLine>
   )
 }
-
-/** The mode and the unit in one list: a fixed length is picked by its unit. */
-type SizingChoice = Exclude<UiSizing['mode'], 'fixed'> | UiLengthUnit
-
-export const SIZINGS: readonly SizingChoice[] = ['auto', 'stretch', ...UiLengthUnit.options]
 
 const choiceOf = (sizing: UiSizing): SizingChoice =>
   sizing.mode === 'fixed' ? sizing.length.unit : sizing.mode
