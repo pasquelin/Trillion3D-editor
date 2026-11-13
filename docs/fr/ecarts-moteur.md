@@ -65,11 +65,22 @@ l'éditeur compris ; l'historique est dans git.
 
 ## Machine à états d'animation et fondus
 
-- **Constat** : les évènements d'un clip ne sont ni lus ni écrits dans le glTF.
-- **En attendant** : `src/runtime/animation/motionGlb.ts` les range dans les `extras` de
-  l'animation.
-- **À ajouter au moteur** : `clip.events` lus et écrits dans le glTF.
-- **Statut** : en partie fait (`animation.graph`, fondus, évènements de clip).
+- **Constat** : les évènements d'un clip ne sont ni lus ni écrits dans le glTF. Le graphe du
+  moteur (`animation.graph`) ne sait pas encore ce que le jeu demande à un état : être tenu par un
+  script contre ses transitions ; verrouiller une transition « depuis n'importe quel état » sur
+  l'état où elle a mené ; dire la fin d'un état sans boucle ; rentrer dans un état qui compte
+  encore ; un temps propre à un modèle (pause, vitesse 0, fondus compris) ; la position d'un état.
+- **En attendant** : `src/runtime/animation/motionGlb.ts` range les évènements dans les `extras`
+  de l'animation ; le jeu joue ses graphes par la machine de l'éditeur
+  (`src/runtime/animation/modelAnimator.ts`), qui ignore `rootMotion` d'un état et `part` d'une
+  couche. Passer au graphe du moteur sans ces fonctions demanderait un jumeau de chaque état et
+  des paramètres cachés : l'auteur a choisi (13 novembre 2026) de les demander d'abord.
+- **À ajouter au moteur** : `clip.events` lus et écrits dans le glTF ; `AnimationGraph.hold(état)`
+  (tenu jusqu'à ce qu'on le lâche) ; `lockedBy` (une transition qui attend qu'une autre, prise
+  depuis n'importe quel état, ne tienne plus) ; `onFinished(état)` ; `restart(état, secondes)` ;
+  `AnimationGraph.timeScale` ou `Mixer.timeScale` (fondus compris) et `speedFrom` borné ;
+  `StateRun.phase` lisible ; `Mixer.forget(action)` public.
+- **Statut** : en partie fait (`animation.graph`, fondus, évènements de clip) ; demandé au moteur.
 
 ## Clips sans maillage et reciblage
 
