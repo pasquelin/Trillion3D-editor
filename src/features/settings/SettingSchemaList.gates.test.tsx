@@ -7,9 +7,9 @@ import { i18n } from '@/i18n/i18n'
 import { useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { useSettingsDraft } from '@/stores/settingsDraft'
-import { fieldWords } from './fieldWords'
 import { GateContext } from './gates/gateContext'
 import { gateKey } from './gates/gate'
+import type { FieldRun } from './search'
 import { SettingSchemaList } from './SettingSchemaList'
 
 const FIELDS: Record<string, FieldSchema> = {
@@ -19,6 +19,14 @@ const FIELDS: Record<string, FieldSchema> = {
   free: { type: 'number', default: 1 },
   word: { type: 'string', default: 'x' },
   awake: { type: 'boolean', default: true },
+}
+
+const RUN: FieldRun = {
+  id: 'world',
+  scope: 'world',
+  source: 'settings',
+  section: 'world',
+  fields: FIELDS,
 }
 
 const KEY = 'settings.gates.testReason'
@@ -38,13 +46,7 @@ const greyed = new Map(
 const draw = (reasons: ReadonlyMap<string, string> = greyed) =>
   render(
     <GateContext.Provider value={reasons}>
-      <SettingSchemaList
-        fields={FIELDS}
-        source="settings"
-        scope="project"
-        section="world"
-        words={fieldWords('world')}
-      />
+      <SettingSchemaList run={RUN} scope="project" />
     </GateContext.Provider>,
   )
 
@@ -63,15 +65,7 @@ const controlOf = (name: string) => {
 
 describe('a project’s line the open level sets for itself', () => {
   const level = { settings: { engine: { values: { sw: false } } } }
-  const list = (scope: 'project' | 'level') => (
-    <SettingSchemaList
-      fields={FIELDS}
-      source="settings"
-      scope={scope}
-      section="world"
-      words={fieldWords('world')}
-    />
-  )
+  const list = (scope: 'project' | 'level') => <SettingSchemaList run={RUN} scope={scope} />
 
   beforeEach(() => {
     useSettingsDraft.setState({ staged: {} })
@@ -194,13 +188,7 @@ describe('a settings line whose option waits on another', () => {
     expect(holderOf(controlOf('sw'))).not.toBeNull()
     view.rerender(
       <GateContext.Provider value={new Map()}>
-        <SettingSchemaList
-          fields={FIELDS}
-          source="settings"
-          scope="project"
-          section="world"
-          words={fieldWords('world')}
-        />
+        <SettingSchemaList run={RUN} scope="project" />
       </GateContext.Provider>,
     )
     expect(holderOf(controlOf('sw'))).toBeNull()
