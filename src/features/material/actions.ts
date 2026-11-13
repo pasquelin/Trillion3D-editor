@@ -1,5 +1,5 @@
-import { folderField } from '@/project/roleFolders'
 import { z } from 'zod'
+import { folderField } from '@shared/domain/folderRole'
 import { orElse } from '@shared/promises'
 import { withField } from '@shared/collections'
 import { defined, messageOf } from '@shared/guards'

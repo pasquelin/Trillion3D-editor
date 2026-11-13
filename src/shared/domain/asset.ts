@@ -1,3 +1,4 @@
+import { isMemberOf } from '../guards'
 import { AssetKind } from './assetKind'
 import { assetKindOf } from '@/model/project'
 import { basename } from '@/vfs/types'
@@ -19,10 +20,8 @@ export type Asset = {
   name: string
 }
 
-const KINDS: ReadonlySet<unknown> = new Set(AssetKind.options)
-
-/** Whether a drag or a file announces one of the kinds: asked at each dragover, so a set. */
-export const isAssetType = (value: unknown): value is AssetType => KINDS.has(value)
+/** Whether a drag or a file announces one of the kinds: asked at each dragover. */
+export const isAssetType = isMemberOf(AssetKind.options)
 
 /** The kinds a picture can be drawn from — ADS's `PICTURES`, the editor's textures. */
 export const PICTURES: readonly AssetType[] = ['texture']

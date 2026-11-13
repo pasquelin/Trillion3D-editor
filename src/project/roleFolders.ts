@@ -1,7 +1,5 @@
 import { isUnder } from '@shared/domain/folder'
-import { z } from 'zod'
 import {
-  DEFAULT_ROLE_PATHS,
   FOLDER_ROLES,
   folderForRole,
   type FolderRole,
@@ -124,15 +122,4 @@ export async function layProjectRoles(fs: FileSystem, found: RoleFolders): Promi
       roles[role] = await markRoleFolder(fs, await freeRoleFolder(fs, role), role)
   }
   return roles
-}
-
-/**
- * A create's `folder`: `role`'s by default, named by its starting path as the role may have moved,
- * read from `DEFAULT_ROLE_PATHS` so the description never drifts from it.
- */
-export function folderField(role: FolderRole) {
-  return z
-    .string()
-    .optional()
-    .describe(`Project folder; default the ${role} role's, "${DEFAULT_ROLE_PATHS[role]}"`)
 }
