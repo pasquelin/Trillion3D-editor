@@ -1,13 +1,16 @@
+import { z } from 'zod'
+
 /**
  * The fader curves: how a fade travels from one volume to another.
  * Web Audio ramps linearly or exponentially only, so the others are handed to it as a curve of
  * samples (`setValueCurveAtTime`).
  */
-export type FadeCurve = 'linear' | 'logarithmic' | 'sCurve' | 'sin'
-const FADE_CURVES: readonly FadeCurve[] = ['linear', 'logarithmic', 'sCurve', 'sin']
+export const FadeCurve = z.enum(['linear', 'logarithmic', 'sCurve', 'sin'])
+export type FadeCurve = z.infer<typeof FadeCurve>
 
-export const isFadeCurve = (value: unknown): value is FadeCurve =>
-  FADE_CURVES.some(curve => curve === value)
+const CURVE_SET: ReadonlySet<unknown> = new Set(FadeCurve.options)
+
+export const isFadeCurve = (value: unknown): value is FadeCurve => CURVE_SET.has(value)
 
 /** The floor of a logarithmic fade, a gain of 1e-4 in decibels: -80 dB. */
 const FLOOR_DB = 20 * Math.log10(1e-4)
