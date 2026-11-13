@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isMemberOf } from '../guards'
 import type { UiSize } from './ui'
 
 /**
@@ -39,8 +40,4 @@ export function uiResolutionOf(design: UiSize): UiResolutionId {
   )
 }
 
-const ID_SET: ReadonlySet<unknown> = new Set(UI_RESOLUTION_IDS)
-
-export function isUiResolutionId(value: unknown): value is UiResolutionId {
-  return ID_SET.has(value)
-}
+export const isUiResolutionId = isMemberOf(UI_RESOLUTION_IDS)

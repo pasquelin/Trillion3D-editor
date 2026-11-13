@@ -1,5 +1,5 @@
-import { folderField } from '@/project/roleFolders'
 import { z } from 'zod'
+import { folderField } from '@shared/domain/folderRole'
 import { upgradedPlayer } from '@/model/levelUpgrade'
 import { GameModeField, inheriting } from '@/model/gameMode'
 import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
@@ -52,7 +52,6 @@ import {
   useLevelStore,
 } from '@/stores/level'
 import { noProject } from '@/stores/project'
-
 import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { i18n } from '@/i18n/i18n'
 import { safeFileName, SKYBOX_EXTENSION, VIDEO_EXTENSIONS } from '@/model/project'

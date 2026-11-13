@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isMemberOf } from '../guards'
 import {
   DEFAULT_INTERACTION,
   DEFAULT_PLACEMENT,
@@ -37,11 +38,7 @@ export const UI_TEMPLATE_IDS: readonly UiTemplateId[] = UiTemplateId.options
  */
 export const DEFAULT_UI_TEMPLATE: UiTemplateId = 'empty'
 
-const ID_SET: ReadonlySet<unknown> = new Set(UI_TEMPLATE_IDS)
-
-export function isUiTemplateId(value: unknown): value is UiTemplateId {
-  return ID_SET.has(value)
-}
+export const isUiTemplateId = isMemberOf(UI_TEMPLATE_IDS)
 
 /** A `Record`, so a fifth template does not compile until it has said what it lays down. */
 const BUILDERS: Record<

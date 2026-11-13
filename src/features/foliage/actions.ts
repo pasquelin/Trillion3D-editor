@@ -1,6 +1,5 @@
-import { folderField } from '@/project/roleFolders'
 import { z } from 'zod'
-
+import { folderField } from '@shared/domain/folderRole'
 import { templateStem, UNNAMED } from '@/features/library/templateWords'
 import { defined } from '@shared/guards'
 import { TO_DEGREES } from '@shared/vec3'

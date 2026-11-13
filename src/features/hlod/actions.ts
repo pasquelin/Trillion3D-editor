@@ -1,4 +1,3 @@
-import { folderField } from '@/project/roleFolders'
 import { z } from 'zod'
 import { defineAction, editContext, runPart, type ActionDef } from '@/core/actions/registry'
 import { checkBuilder, checkLayerSettings } from '@/features/compile/hlodInput'
@@ -15,7 +14,7 @@ import {
 import { JsonValue } from '@/model/level'
 import { isScenePath } from '@/model/project'
 import { referenceIndex } from '@/project/references'
-import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
+import { DEFAULT_ROLE_PATHS, folderField } from '@shared/domain/folderRole'
 import {
   aimAtLevel,
   noLevel,

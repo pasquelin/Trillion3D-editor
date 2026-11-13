@@ -1,5 +1,5 @@
-import { folderField } from '@/project/roleFolders'
 import { z } from 'zod'
+import { folderField } from '@shared/domain/folderRole'
 import { withProgress } from '@/features/compile/followJobs'
 import { i18n } from '@/i18n/i18n'
 import { modelNameOf } from '@/model/compiledModel'

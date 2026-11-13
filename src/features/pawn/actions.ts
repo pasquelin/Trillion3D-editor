@@ -1,7 +1,6 @@
-import { folderField } from '@/project/roleFolders'
 import { z } from 'zod'
+import { folderField } from '@shared/domain/folderRole'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
-
 import { openDocument } from '@/features/shell/documents'
 import { at, createActor, IDENTITY } from '@/model/factory'
 import { actorsById, subtreeIds } from '@/model/hierarchy'

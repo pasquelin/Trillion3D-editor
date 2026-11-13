@@ -1,7 +1,6 @@
-import { folderField } from '@/project/roleFolders'
 import { z } from 'zod'
 import { isUnder } from '@shared/domain/folder'
-import type { FolderRole } from '@shared/domain/folderRole'
+import { folderField, type FolderRole } from '@shared/domain/folderRole'
 import { messageOf } from '@shared/guards'
 import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
 import { UNNAMED } from '@/features/library/templateWords'

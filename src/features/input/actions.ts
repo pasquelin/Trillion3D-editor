@@ -1,5 +1,5 @@
-import { folderField } from '@/project/roleFolders'
 import { z } from 'zod'
+import { folderField } from '@shared/domain/folderRole'
 import {
   INPUT_MAP_EXTENSION,
   InputMapFile,
