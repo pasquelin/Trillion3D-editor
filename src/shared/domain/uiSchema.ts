@@ -1,16 +1,16 @@
 import { z } from 'zod'
 import { FONT_SOURCES } from './font'
 import {
-  UI_ALIGNS,
-  UI_ANCHORS,
-  UI_CURSORS,
-  UI_FITS,
-  UI_JUSTIFIES,
-  UI_SCROLL_AXES,
-  UI_TEXT_ALIGNS,
   UI_SCHEMA_URL,
   UI_VERSION,
+  UiAlign,
+  UiAnchor,
+  UiCursor,
+  UiFit,
+  UiJustify,
   UiMode,
+  UiScrollAxis,
+  UiTextAlign,
   type UiDocument,
   type UiElement,
   type UiElementType,
@@ -42,12 +42,10 @@ const sizing = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('stretch') }),
 ])
 
-const anchor = z.enum(UI_ANCHORS)
-
 const placement = z
   .object({
-    anchor,
-    pivot: anchor,
+    anchor: UiAnchor,
+    pivot: UiAnchor,
     offset: point,
     size: z.object({ width: sizing, height: sizing }),
     min: size,
@@ -58,12 +56,10 @@ const placement = z
   })
   .meta({ id: 'UiPlacement' })
 
-const fit = z.enum(UI_FITS)
-
 const fill = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('none') }),
   z.object({ kind: z.literal('color'), color: z.string() }),
-  z.object({ kind: z.literal('image'), assetId: z.string(), fit }),
+  z.object({ kind: z.literal('image'), assetId: z.string(), fit: UiFit }),
 ])
 
 const style = z
@@ -81,7 +77,7 @@ const text = z
     font: z.object({ source: z.enum(FONT_SOURCES), family: z.string() }),
     size: z.number(),
     weight: z.number(),
-    align: z.enum(UI_TEXT_ALIGNS),
+    align: UiTextAlign,
     color: z.string(),
     wrap: z.boolean(),
   })
@@ -91,7 +87,7 @@ const interaction = z
   .object({
     action: z.string(),
     focusable: z.boolean(),
-    cursor: z.enum(UI_CURSORS),
+    cursor: UiCursor,
   })
   .meta({ id: 'UiInteraction' })
 
@@ -136,8 +132,8 @@ const VARIANTS = {
     stack: z.object({
       direction: z.enum(['row', 'column']),
       gap: z.number(),
-      align: z.enum(UI_ALIGNS),
-      justify: z.enum(UI_JUSTIFIES),
+      align: UiAlign,
+      justify: UiJustify,
       wrap: z.boolean(),
     }),
     get children() {
@@ -147,7 +143,7 @@ const VARIANTS = {
   grid: z.object({
     ...shared,
     type: z.literal('grid'),
-    grid: z.object({ columns: z.number(), gap: z.number(), align: z.enum(UI_ALIGNS) }),
+    grid: z.object({ columns: z.number(), gap: z.number(), align: UiAlign }),
     get children() {
       return z.array(element)
     },
@@ -155,7 +151,7 @@ const VARIANTS = {
   scroll: z.object({
     ...shared,
     type: z.literal('scroll'),
-    scroll: z.object({ axis: z.enum(UI_SCROLL_AXES) }),
+    scroll: z.object({ axis: UiScrollAxis }),
     get children() {
       return z.array(element)
     },
@@ -165,7 +161,7 @@ const VARIANTS = {
   image: z.object({
     ...shared,
     type: z.literal('image'),
-    image: z.object({ assetId: z.string(), fit, tint: z.string() }),
+    image: z.object({ assetId: z.string(), fit: UiFit, tint: z.string() }),
   }),
   button: z.object({
     ...shared,
