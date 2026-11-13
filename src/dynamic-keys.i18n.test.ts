@@ -575,19 +575,40 @@ describe('every key the editor composes', () => {
     expect(COMPOSED_KEYS.length).toBeGreaterThan(60)
   })
 
-  // A row's words are composed under its `prefix`: one this list never names ships its raw keys
-  // with every check above green. Each literal prefix a component writes is held here.
+  // A row's words are composed under its `prefix`, an explained row's sentences too (`…Hint`): a
+  // prefix this list never names ships raw keys with every check above green. Each literal prefix
+  // a component writes is held here by a word right under it — not by a deeper key (`roles.x`),
+  // nor by a sentence alone. Which values a row lists is the code's, so a list's own line above
+  // stays what holds each of its words.
   it('holds every prefix a choice row composes its words under', () => {
-    const prefixes = new Set(
-      Object.values(COMPONENTS).flatMap(code =>
-        [...code.matchAll(/\bprefix="([a-zA-Z][\w.]*[._])"/g)].map(([, prefix]) => prefix),
+    const PREFIX = /\bprefix="([a-zA-Z][\w.]*[._])"/
+    const code = Object.values(COMPONENTS)
+    // Every literal prefix, then the explained ones: a choice row's props in any order.
+    const rows = [
+      ...code.flatMap(one =>
+        [...one.matchAll(new RegExp(PREFIX, 'g'))].map(([, prefix]) => ({
+          prefix,
+          explained: false,
+        })),
       ),
-    )
-    const unheld = [...prefixes].filter(
-      prefix => !COMPOSED_KEYS.some(key => key.startsWith(prefix)),
-    )
+      ...code.flatMap(one =>
+        [...one.matchAll(/<ChoiceRow\b[^]*?\/>/g)].flatMap(([element]) => {
+          const prefix = PREFIX.exec(element)?.[1]
+          return prefix && /\bexplained\b/.test(element) ? [{ prefix, explained: true }] : []
+        }),
+      ),
+    ]
+    const under = (prefix: string, sentence: boolean) =>
+      COMPOSED_KEYS.some(key => {
+        const rest = key.slice(prefix.length)
+        return key.startsWith(prefix) && !rest.includes('.') && rest.endsWith('Hint') === sentence
+      })
+    const unheld = rows.flatMap(({ prefix, explained }) => [
+      ...(under(prefix, false) ? [] : [prefix]),
+      ...(explained && !under(prefix, true) ? [`${prefix}…Hint`] : []),
+    ])
 
-    expect(prefixes.size).toBeGreaterThan(30)
-    expect(unheld).toEqual([])
+    expect(rows.length).toBeGreaterThan(30)
+    expect(new Set(unheld)).toEqual(new Set())
   })
 })
