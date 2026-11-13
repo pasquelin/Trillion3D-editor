@@ -44,25 +44,23 @@ describe('raiseReliefDisk', () => {
   const seamX = extent.origin.x + 64 * stepX
 
   it('raises a sample inside the disk and leaves one outside', () => {
-    const sculpt = raiseReliefDisk(
+    const sculpt = raiseReliefDisk({
       samples,
       extent,
-      undefined,
-      { x: seamX, z: extent.origin.z, radius: stepX * 2 },
-      3,
-    )
+      disk: { x: seamX, z: extent.origin.z, radius: stepX * 2 },
+      amount: 3,
+    })
     expect(heightAt(samples, sculpt, 64, 0)).toBe(3)
     expect(heightAt(samples, sculpt, 0, 0)).toBe(0)
   })
 
   it('writes the same delta on both chunks that share the seam sample', () => {
-    const sculpt = raiseReliefDisk(
+    const sculpt = raiseReliefDisk({
       samples,
       extent,
-      undefined,
-      { x: seamX, z: extent.origin.z, radius: stepX * 2 },
-      3,
-    )
+      disk: { x: seamX, z: extent.origin.z, radius: stepX * 2 },
+      amount: 3,
+    })
     expect(sculpt.chunks).toHaveLength(2)
   })
 
@@ -74,13 +72,13 @@ describe('raiseReliefDisk', () => {
       localZ: 0,
       delta: 2,
     })
-    const sculpt = raiseReliefDisk(
+    const sculpt = raiseReliefDisk({
       samples,
       extent,
-      prior,
-      { x: seamX, z: extent.origin.z, radius: stepX * 2 },
-      3,
-    )
+      sculpt: prior,
+      disk: { x: seamX, z: extent.origin.z, radius: stepX * 2 },
+      amount: 3,
+    })
     expect(heightAt(samples, sculpt, 0, 0)).toBe(2)
   })
 
@@ -88,28 +86,29 @@ describe('raiseReliefDisk', () => {
     const disk = { x: seamX, z: extent.origin.z, radius: stepX * 2 }
     expect(
       applyReliefSculpt(samples, extent, undefined, { kind: 'raiseDisk', disk, amount: 3 }),
-    ).toEqual(raiseReliefDisk(samples, extent, undefined, disk, 3))
+    ).toEqual(raiseReliefDisk({ samples, extent, disk, amount: 3 }))
   })
 
   it('keeps a hard edge when falloff is 0, matching the disk without a falloff', () => {
     const disk = { x: seamX, z: extent.origin.z, radius: stepX * 2 }
-    expect(raiseReliefDisk(samples, extent, undefined, disk, 3, 0)).toEqual(
-      raiseReliefDisk(samples, extent, undefined, disk, 3),
+    expect(raiseReliefDisk({ samples, extent, disk, amount: 3, falloff: 0 })).toEqual(
+      raiseReliefDisk({ samples, extent, disk, amount: 3 }),
     )
   })
 
   it('tapers the delta toward the rim when falloff is greater than 0', () => {
     const disk = { x: seamX, z: extent.origin.z, radius: stepX * 4 }
-    const hard = heightAt(samples, raiseReliefDisk(samples, extent, undefined, disk, 3, 0), 62, 0)
-    const soft = heightAt(samples, raiseReliefDisk(samples, extent, undefined, disk, 3, 1), 62, 0)
+    const stroke = { samples, extent, disk, amount: 3 }
+    const hard = heightAt(samples, raiseReliefDisk({ ...stroke, falloff: 0 }), 62, 0)
+    const soft = heightAt(samples, raiseReliefDisk({ ...stroke, falloff: 1 }), 62, 0)
     expect(soft).toBeGreaterThan(0)
     expect(soft).toBeLessThan(hard)
   })
 
   it('scales the written delta with the amount, so 0.2 raises twice 0.1', () => {
     const disk = { x: seamX, z: extent.origin.z, radius: stepX * 2 }
-    const a = heightAt(samples, raiseReliefDisk(samples, extent, undefined, disk, 0.1), 64, 0)
-    const b = heightAt(samples, raiseReliefDisk(samples, extent, undefined, disk, 0.2), 64, 0)
+    const a = heightAt(samples, raiseReliefDisk({ samples, extent, disk, amount: 0.1 }), 64, 0)
+    const b = heightAt(samples, raiseReliefDisk({ samples, extent, disk, amount: 0.2 }), 64, 0)
     expect(b).toBeCloseTo(a * 2)
   })
 
@@ -124,7 +123,12 @@ describe('raiseReliefDisk', () => {
     const corner = { x: extent.origin.x + 128 * step, z: extent.origin.z + 128 * step }
 
     it('raises the far corner by the amount asked for, not four times it', () => {
-      const sculpt = raiseReliefDisk(wide, extent, undefined, { ...corner, radius: step }, 3)
+      const sculpt = raiseReliefDisk({
+        samples: wide,
+        extent,
+        disk: { ...corner, radius: step },
+        amount: 3,
+      })
 
       expect(heightAt(wide, sculpt, 128, 128)).toBe(3)
       expect(heightAt(wide, sculpt, 128, 127)).toBe(3)
@@ -150,7 +154,7 @@ describe('smoothReliefDisk', () => {
   }
 
   it('reduces an isolated peak toward its neighbours without erasing it in one stroke', () => {
-    const sculpt = smoothReliefDisk(samples, extent, undefined, disk, 0.1)
+    const sculpt = smoothReliefDisk({ samples, extent, disk, amount: 0.1 })
     const peak = heightAt(samples, sculpt, 3, 3)
     const neighbour = heightAt(samples, sculpt, 3, 2)
 
@@ -163,7 +167,7 @@ describe('smoothReliefDisk', () => {
   it('is the same arithmetic applyReliefSculpt runs for kind smooth', () => {
     expect(
       applyReliefSculpt(samples, extent, undefined, { kind: 'smooth', disk, amount: 1 }),
-    ).toEqual(smoothReliefDisk(samples, extent, undefined, disk, 1))
+    ).toEqual(smoothReliefDisk({ samples, extent, disk, amount: 1 }))
   })
 
   it('writes the correction into the armed overlay, so disabling it restores the others', () => {
@@ -176,17 +180,7 @@ describe('smoothReliefDisk', () => {
       delta: 1,
     })
     const overlays = [{ enabled: true, alpha: 1, sculpt: hills }]
-    const sculpt = smoothReliefDisk(
-      flat,
-      extent,
-      undefined,
-      disk,
-      1,
-      0,
-      RELIEF_CHUNK_TEXELS,
-      undefined,
-      overlays,
-    )
+    const sculpt = smoothReliefDisk({ samples: flat, extent, disk, amount: 1, overlays })
 
     expect(
       combinedAt(
@@ -227,7 +221,7 @@ describe('flattenReliefDisk', () => {
   const target = heightAt(samples, undefined, 3, 3)
 
   it('pulls every texel in the disk toward the reference height', () => {
-    const sculpt = flattenReliefDisk(samples, extent, undefined, disk, target, 1)
+    const sculpt = flattenReliefDisk({ samples, extent, disk, target, amount: 1 })
 
     expect(heightAt(samples, sculpt, 3, 3)).toBeCloseTo(target)
     expect(heightAt(samples, sculpt, 2, 3)).toBeCloseTo(target)
@@ -236,7 +230,7 @@ describe('flattenReliefDisk', () => {
   })
 
   it('restores the surface when the overlay that holds the correction is disabled', () => {
-    const sculpt = flattenReliefDisk(samples, extent, undefined, disk, target, 1)
+    const sculpt = flattenReliefDisk({ samples, extent, disk, target, amount: 1 })
     const before = heightAt(samples, undefined, 2, 3)
 
     expect(
@@ -247,7 +241,7 @@ describe('flattenReliefDisk', () => {
   it('is the same arithmetic applyReliefSculpt runs for kind flatten', () => {
     expect(
       applyReliefSculpt(samples, extent, undefined, { kind: 'flatten', disk, amount: 1, target }),
-    ).toEqual(flattenReliefDisk(samples, extent, undefined, disk, target, 1))
+    ).toEqual(flattenReliefDisk({ samples, extent, disk, target, amount: 1 }))
   })
 })
 
@@ -360,13 +354,12 @@ describe('overlay masks', () => {
       sculpt: hills,
       mask: { kind: 'painted', weights: { chunks: [] } },
     }
-    const weights = paintReliefMask(
+    const weights = paintReliefMask({
       samples,
-      placed,
-      undefined,
-      { x: placed.origin.x + 2 * stepX, z: placed.origin.z + 2 * stepZ, radius: stepX },
-      1,
-    )
+      extent: placed,
+      disk: { x: placed.origin.x + 2 * stepX, z: placed.origin.z + 2 * stepZ, radius: stepX },
+      amount: 1,
+    })
     const painted: ReliefOverlay = { ...empty, mask: { kind: 'painted', weights } }
 
     expect(combinedAt(samples, RELIEF_CHUNK_TEXELS, [empty], 2, 2)).toBeCloseTo(0)
@@ -375,7 +368,14 @@ describe('overlay masks', () => {
 
   it('writes the whole delta and lets the mask hold it back at read time', () => {
     const { placed, disk, armed } = paintedArm(samples)
-    const raised = raiseReliefDisk(samples, placed, undefined, disk, 1, 0, RELIEF_CHUNK_TEXELS)
+    const raised = raiseReliefDisk({
+      samples,
+      extent: placed,
+      disk,
+      amount: 1,
+      falloff: 0,
+      grain: RELIEF_CHUNK_TEXELS,
+    })
     const bare: ReliefOverlay = { enabled: true, alpha: 1, sculpt: raised }
     const masked: ReliefOverlay = { ...bare, mask: armed.mask }
     const at = (overlay: ReliefOverlay, sx: number): number =>
