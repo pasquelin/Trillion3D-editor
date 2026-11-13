@@ -375,7 +375,8 @@ export function createSkyboxStage(
     dispose() {
       if (flatQueued !== null) cancelAnimationFrame(flatQueued)
       pointer.dispose()
-      panorama.dispose()
+      // The world's own dispose may still read its sky: written bare, then the textures go.
+      writes.together(() => panorama.dispose())
       sunLight.dispose()
       probes.dispose()
       stage.dispose()
