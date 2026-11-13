@@ -187,10 +187,8 @@ describe('a picture written under the level', () => {
       url: async (path: string) => `${path}?r=${revision}`,
       read: async () => null,
     }
-    const sync = createLevelSync(engine, NO_MODELS, root, assets, {
-      editor: false,
-      world: NO_WORLD,
-    })
+    const { world, frame } = framedWorld()
+    const sync = createLevelSync(engine, NO_MODELS, root, assets, { editor: false, world })
     const wall = patchedActor(createActor('mesh', { shape: 'box' }), {
       material: { map: 'Images/Wall.png' },
     })
@@ -207,6 +205,7 @@ describe('a picture written under the level', () => {
 
     expect(sync.objectOf(wall.id)).toBe(drawnWall)
     expect(wornBy(drawnWall)).not.toBe(before)
+    frame()
     expect(freed).toHaveBeenCalled()
     expect(wornBy(drawnPlain)).toBe(wornBy(sync.objectOf(plain.id)))
     expect(read).toEqual(['Images/Wall.png?r=0', 'Images/Wall.png?r=1'])
@@ -220,7 +219,8 @@ describe('a picture painted twice before the world draws', () => {
     const textures = vi
       .spyOn(engine.loader, 'texture')
       .mockImplementation(async () => engine.texture.data(new Uint8Array(4), 1, 1))
-    const { sync } = view({ editor: true, world: NO_WORLD })
+    const { world, frame } = framedWorld()
+    const { sync } = view({ editor: true, world })
     const wall = patchedActor(createActor('mesh', { shape: 'box' }), {
       material: { map: 'Images/Wall.png' },
     })
@@ -251,6 +251,7 @@ describe('a picture painted twice before the world draws', () => {
     await settle()
     const [middle, last] = made
     if (!middle || !last) throw new Error('two materials expected')
+    frame()
 
     expect(wornBy(mesh)).toBe(last)
     expect(freed.get(first)).toBe(1)
@@ -639,7 +640,7 @@ describe('a view closed', () => {
   // Its clear let go of every wearer hung in no scene: another view's mesh built anew, waiting to
   // take its actor's place, was put in without its material file.
   it("lets go of its own objects' material files, and of no other view's", async () => {
-    const { world, frame } = framedWorld()
+    const { world } = framedWorld()
     const open = whiteView()
     const closing = whiteView(world)
     const group = createActor('group', {})
@@ -651,9 +652,7 @@ describe('a view closed', () => {
     const own = vi.spyOn(wornBy(closing.objectOf(crate.id)), 'dispose')
 
     open.sync(levelOf({ ...wearing(createActor('mesh', { shape: 'box' })), id: group.id }))
-    closing.stop()
-    closing.clear()
-    frame()
+    closing.close()
     await settle()
     await settle()
 
@@ -697,6 +696,64 @@ describe('a mesh wearing a material file', () => {
     expect(freed).not.toHaveBeenCalled()
     frame()
     expect(freed).toHaveBeenCalledOnce()
+  })
+})
+
+describe('a mesh that leaves its material file in an edit of its own material', () => {
+  // Its own material went on once its pictures were in, while the file's build was freed a frame
+  // after the edit (an undo step): every frame between drew a freed material.
+  it("keeps the file's build on until its own is in, then frees it after the next frame", async () => {
+    let landPicture = () => {}
+    const picture = new Promise<void>(resolve => (landPicture = resolve))
+    vi.spyOn(engine.loader, 'texture').mockImplementation(async () => {
+      await picture
+      return engine.texture.data(new Uint8Array(4), 1, 1)
+    })
+    const { world, frame } = framedWorld()
+    const sync = whiteView(world)
+    const crate = wearing(createActor('mesh', { shape: 'box' }))
+    sync.sync(levelOf(crate))
+    const own = wornBy(sync.objectOf(crate.id))
+    await vi.waitFor(() => expect(wornBy(sync.objectOf(crate.id))).not.toBe(own))
+    const white = wornBy(sync.objectOf(crate.id))
+    const freed = vi.spyOn(white, 'dispose')
+
+    sync.sync(levelOf(patchedActor(crate, { materialFile: undefined, material: { map: WALL } })))
+    frame()
+    await settle()
+    frame()
+    expect(wornBy(sync.objectOf(crate.id))).toBe(white)
+    expect(freed).not.toHaveBeenCalled()
+
+    landPicture()
+    await vi.waitFor(() => expect(wornBy(sync.objectOf(crate.id))).not.toBe(white))
+    expect(freed).not.toHaveBeenCalled()
+    frame()
+    expect(freed).toHaveBeenCalledOnce()
+  })
+})
+
+describe('a mesh whose own material is built again', () => {
+  // The one it wore was freed, with its pictures, as the new one went on: a frame held on the
+  // device still drew it.
+  it('frees the one it wore after the next frame, which may still draw it', async () => {
+    const { world, frame } = framedWorld()
+    const read = pictures()
+    const { sync } = view({ editor: true, world })
+    const mesh = wall()
+    sync.sync(levelOf(mesh))
+    await settle()
+    const before = wornBy(sync.objectOf(mesh.id))
+    const freed = vi.spyOn(before, 'dispose')
+
+    sync.fileChanged(WALL)
+    await settle()
+    expect(wornBy(sync.objectOf(mesh.id))).not.toBe(before)
+    expect(freed).not.toHaveBeenCalled()
+    expect(read[0]?.freed).not.toHaveBeenCalled()
+    frame()
+    expect(freed).toHaveBeenCalledOnce()
+    expect(read[0]?.freed).toHaveBeenCalledOnce()
   })
 })
 

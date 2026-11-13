@@ -1,4 +1,5 @@
 import type { Light, Object3D, World } from 'trillion3d'
+import { runEach } from '@shared/collections'
 import { ACTOR_ID } from './build'
 
 /**
@@ -63,7 +64,8 @@ function stateOf(world: LightWorld): WorldLights {
   return state
 }
 
-const disposeAll = (held: readonly Held[]): void => held.forEach(one => one.dispose())
+/** Every one freed, though one refuses: the first refusal is thrown once all went. */
+const disposeAll = (held: Iterable<Held>): void => runEach(held, one => one.dispose())
 
 /**
  * A light built for `world`: `reads` are its files' reads, `placed` the wearing of a light
@@ -128,13 +130,15 @@ export function freeAfterFrame(held: readonly Held[], world?: LightWorld): void 
   world.invalidate()
 }
 
+/** What waits on the world freed, taken out of its list first: freed once, though one refuses. */
 function releaseWaiting(state: WorldLights): void {
   state.off?.()
   state.off = null
   if (state.timer !== null) clearTimeout(state.timer)
   state.timer = null
-  disposeAll(state.waiting)
+  const { waiting } = state
   state.waiting = []
+  disposeAll(waiting)
 }
 
 /**
@@ -159,7 +163,7 @@ export function disposeWorldLights(world: LightWorld): void {
   state.disposed = true
   for (const record of state.live) {
     record.gone = true
-    disposeAll(record.held)
+    state.waiting.push(...record.held)
     record.held = []
   }
   state.live.clear()

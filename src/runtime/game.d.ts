@@ -731,6 +731,8 @@ declare module '@game' {
     readonly data: GameData
     find(name: string): ActorHandle | null
     findAll(tag: string): ActorHandle[]
+    /** Creates a shape actor in the game. Asked once its scene ended (a late timer or promise),
+     *  nothing is built: the handle given back is already destroyed (`alive` false). */
     spawn(
       shape: 'box' | 'sphere' | 'cylinder' | 'cone' | 'torus' | 'plane' | 'capsule',
       options?: SpawnOptions,

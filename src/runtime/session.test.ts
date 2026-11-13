@@ -783,6 +783,18 @@ describe('what the scripts destroy', () => {
     expect(freed).toHaveBeenCalledOnce()
   })
 
+  // Buried at the end of a frame, which a paused world drawing on demand never drew: its node
+  // stayed, and its handle gave it out.
+  it('a spawn destroyed asks the world for the frame that buries it', async () => {
+    const held = world()
+    const session = await started(held.world)
+    const ball = session.game.spawn('sphere')
+    const asked = vi.spyOn(held.world, 'invalidate')
+
+    ball.destroy()
+    expect(asked).toHaveBeenCalled()
+  })
+
   // The first that threw stopped the others, which kept their nodes, and stayed listed to throw
   // again at every frame.
   it('a spawn that refuses to go leaves the others buried, and is said once', async () => {
@@ -808,6 +820,36 @@ describe('what the scripts destroy', () => {
     expect(refusing.object).toBeNull()
     played(session, held)
     expect(said).toEqual(['Box could not be let go: node refused'])
+  })
+})
+
+describe('a run that ended, as a script heard late', () => {
+  // A timer or a promise of a script that came due after the end built a spawn into the world,
+  // which outlives the run: no one took it away.
+  it('spawns nothing, the handle it gives back fallen where it was asked', async () => {
+    const held = world()
+    const session = await started(held.world)
+    const { game } = session
+    session.dispose()
+    const meshes = vi.spyOn(engine.object, 'mesh')
+
+    const late = game.spawn('box', { position: [1, 2, 3] })
+
+    expect(meshes).not.toHaveBeenCalled()
+    expect(held.scene.children).toEqual([])
+    expect(late.alive).toBe(false)
+    expect(late.object).toBeNull()
+    expect(late.getPosition()).toEqual([1, 2, 3])
+  })
+
+  // It read where its actor stood, a node its end had destroyed: it threw into the script.
+  it('lets a destroy do nothing', async () => {
+    const held = world()
+    const session = await started(held.world, box())
+    const crate = session.game.find('Crate')
+    session.dispose()
+
+    expect(() => crate?.destroy()).not.toThrow()
   })
 })
 

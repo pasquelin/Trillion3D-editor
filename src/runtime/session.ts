@@ -1,7 +1,7 @@
 import type { ActorHandle, Game, GameData, SavedData, SpawnOptions, Ui } from '@game'
 import type { Material, Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import { at, meshActor } from '@/model/factory'
+import { at, meshActor, uniqueName } from '@/model/factory'
 import type { Actor, ActorOf } from '@/model/level'
 import type { ProjectAudio } from '@/model/sound'
 import {
@@ -10,6 +10,7 @@ import {
   fall,
   modelIn,
   ownOf,
+  unbornHandle,
   type ActorCore,
   type ActorWorld,
 } from './actors'
@@ -38,6 +39,7 @@ import { infosOf } from '@/model/landscape'
 import { createWorldLayersSync } from './terrainSync'
 import { createFoliageSurface, DENSITY_GROUP, densityScaleOf } from './foliageSurface'
 import { createGrassField } from './grassField'
+import { runEach } from '@shared/collections'
 import { messageOf } from '@shared/guards'
 import type { ScriptLog } from './scripting'
 import { attachScripts, type ScriptsOfActors } from './sessionScripts'
@@ -166,31 +168,35 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
   /** The scripts' spawns standing — the run's alone, mesh and all —, each with the own material it
    *  was built in, which a script may have swapped for another on its mesh since. */
   const spawns = new Map<Object3D, Material | null>()
-  /** One step of letting the run go, on its own: one that throws — a joint whose body went first,
-   *  a part of a world that is gone — is said, and the others still let go. */
-  const safely = (what: string, step: () => void) => {
-    try {
-      step()
-    } catch (error) {
-      log('warning', `Ending the run, ${what}: ${messageOf(error)}`)
-    }
-  }
+  /** How a step of letting the run go that throws — a joint whose body went first, a part of a
+   *  world that is gone — is said: each goes on its own (`runEach`), the others still let go. */
+  const refused = (what: string) => (error: unknown) =>
+    log('warning', `Ending the run, ${what}: ${messageOf(error)}`)
   let ended = false
   /** Once, whichever comes first: the game ends the run, its start fails, or the game went while
    *  the run was made. Never throws: a start that failed is told its own error. */
   const dispose = () => {
     if (ended) return
     ended = true
-    for (const [part, letGo] of Object.entries(undo)) safely(part, letGo)
+    runEach(
+      Object.entries(undo),
+      ([, letGo]) => letGo(),
+      (error, [part]) => refused(part)(error),
+    )
     // Each level object is taken off the root (`clear`) with what it read and wore for itself —
     // its model, its own materials, its lights' files, a material file —, then destroyed below.
     const placed = Array.from(sync.entries(), entry => entry.object)
-    safely('level', () => sync.clear())
-    for (const [object, own] of spawns) safely('a spawn', () => leaveForGood(object, world, [own]))
+    runEach([sync], level => level.clear(), refused('level'))
+    runEach(spawns, ([object, own]) => leaveForGood(object, world, [own]), refused('a spawn'))
     // None under another now, but one a failure left hung, gone with what held it. What they
     // loaded stays held by the world until they are destroyed.
-    for (const object of [root, ...placed, ...spawns.keys()])
-      if (object._alive) safely('a node', () => object.destroy())
+    runEach(
+      [root, ...placed, ...spawns.keys()],
+      object => {
+        if (object._alive) object.destroy()
+      },
+      refused('a node'),
+    )
   }
   // Read together: the level's lights with their files on, the terrains solid underfoot and what
   // `game.surfaceAt` reads at once (the weights pictures). Play starts once they are — not once
@@ -293,10 +299,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       id => cores.get(id)?.object ?? null,
       text => log('warning', text),
     )
-    undo.joints = () => {
-      // One by one: a joint whose body a script destroyed may be refused.
-      for (const joint of joints) safely('joint', () => world.physics.remove(joint))
-    }
+    // One by one: a joint whose body a script destroyed may be refused.
+    undo.joints = () => runEach(joints, joint => world.physics.remove(joint), refused('joint'))
     // The vehicles, standing on bodies made: the pawn's driven, the others parked.
     const vehicles = makeVehicles(
       engine,
@@ -308,7 +312,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     undo.vehicles = () => vehicles.dispose()
 
     const destroy = (core: ActorCore) => {
-      if (!core.alive) return
+      // Ended, its node may be destroyed: a script's late call does nothing.
+      if (!core.alive || ended) return
       // Its handles answer what is read now, its node read for the last time.
       fall(core, actorWorld)
       actorObjects.delete(core.object)
@@ -317,9 +322,11 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       streaming.remove(core)
       // A car's wheels, as all its children, go through here with it.
       for (const child of cores.values()) if (child.actor.parentId === core.id) destroy(child)
-      // Out of the scene now; what it wears and read goes once its frame ends (`bury`).
+      // Out of the scene now; what it wears and read goes once its frame ends (`bury`), which a
+      // world drawing on demand — the game paused — is asked for.
       core.object.removeFromParent()
       fallenInFrame.push(core)
+      world.invalidate()
     }
     /**
      * An actor destroyed, once its frame ends: its handles give its node out no more, and the
@@ -351,25 +358,26 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     }
     /** At the end of every frame the world draws, the game paused or not: each actor fallen in it
      *  buried on its own, one that throws said and the others still buried. */
-    undo.burial = world.onFrame(() => {
-      for (const core of fallenInFrame.splice(0))
-        try {
-          bury(core)
-        } catch (error) {
-          log('warning', `${core.name} could not be let go: ${messageOf(error)}`)
-        }
-    })
+    undo.burial = world.onFrame(() =>
+      runEach(fallenInFrame.splice(0), bury, (error, core) =>
+        log('warning', `${core.name} could not be let go: ${messageOf(error)}`),
+      ),
+    )
 
-    /** Where each spawned shape's names go on from: none given twice in the run, and no spawn reads
-     *  every name given before it. Named as the editor names a copy (`uniqueName`): the shape's
-     *  name itself first (`Box`, never ending in a number), then numbered on. */
+    /** The number each spawned shape's names go on from: none given twice in the run, and no
+     *  spawn reads every name given before it. Named as the editor names a copy (`uniqueName`):
+     *  the shape's name itself first (`Box`, never ending in a number), then numbered on. */
     const counts = new Map<string, number>()
-    const spawnName = (name: string) => {
-      const nameAt = (count: number) => (count === 1 ? name : `${name} ${count}`)
-      let count = counts.get(name) ?? 1
-      while (named.has(nameAt(count))) count++
-      counts.set(name, count + 1)
-      return nameAt(count)
+    const spawnName = (shape: string) => {
+      const next = counts.get(shape)
+      // Worn: an actor's name now, or one a spawn was given — the shape's own, every number below.
+      const name = uniqueName(
+        shape,
+        tried => named.has(tried) || (next !== undefined && tried === shape),
+        { from: next ?? 2 },
+      )
+      counts.set(shape, name === shape ? 2 : Number(name.slice(shape.length + 1)) + 1)
+      return name
     }
     const spawn = (shape: Parameters<Game['spawn']>[0], options: SpawnOptions): ActorHandle => {
       const name = options.name ?? spawnName(shape.charAt(0).toUpperCase() + shape.slice(1))
@@ -392,6 +400,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         mass: options.mass !== undefined && options.mass > 0 ? options.mass : SPAWNED_MASS,
         tags: options.tags ?? [],
       }
+      // Asked once the run ended (a script's late timer): built in no world, fallen from the start.
+      if (ended) return unbornHandle(actor, actorWorld)
       const object = buildActor(engine, actor, host.assets, { editor: false, world })
       // Read as it is built: the one it wears when it goes may be a script's.
       const own = ownOf(object)

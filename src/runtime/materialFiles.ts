@@ -328,6 +328,18 @@ const wearers = new Set<Wearer>()
 /** The wearers of each object: one object lets go of its own without a walk of every wearer. */
 const byObject = new Map<Object3D, Wearer[]>()
 
+/** What the files an object let go of built, kept on it until what takes their place is put on
+ *  (`keepMaterialFileOn`). */
+const keptOn = new Map<Object3D, Material[]>()
+
+/** What `object`'s files built, handed back for the caller to release: what was kept on it, and
+ *  what its wearers hold, each wearer let go (`forget`). */
+function letGoOf(object: Object3D): Material[] {
+  const kept = keptOn.get(object) ?? []
+  keptOn.delete(object)
+  return [...kept, ...(byObject.get(object) ?? []).flatMap(wearer => forget(wearer))]
+}
+
 /** How many wearers hold each shared material; one held by its wearer alone is not listed. */
 const holders = new Map<Material, number>()
 
@@ -566,7 +578,7 @@ function startWearing(
   read?: (surface: MaterialDesc) => void,
   world?: LightWorld,
 ): { letGo: () => void; built: Promise<void> } {
-  const replaces = object ? (byObject.get(object) ?? []).flatMap(one => forget(one)) : []
+  const replaces = object ? letGoOf(object) : []
   const wearer: Wearer = {
     path,
     doubleSided,
@@ -611,15 +623,24 @@ export function wearMaterialFile(
 
 /**
  * Lets go of the material files `object` wears: no build of them lands on it any more. What they
- * built, and what they were to take the place of, is released after `world`'s next frame
+ * built, what they were to take the place of, and what files it left kept on it
+ * (`keepMaterialFileOn`), is released after `world`'s next frame
  * (`freeAfterFrame`), which may still draw the object as it stood — taken out, or its own
  * material put back on — or at once without one.
  */
 export function unwearMaterialFile(object: Object3D, world?: LightWorld): void {
-  releaseAfterFrame(
-    (byObject.get(object) ?? []).flatMap(wearer => forget(wearer)),
-    world,
-  )
+  releaseAfterFrame(letGoOf(object), world)
+}
+
+/**
+ * Lets go of the material files `object` wears — no build of them lands on it any more — while
+ * what they built stays on it, drawn until what takes its place is put on: a file it wears next
+ * (`startWearing`), or its own material once its pictures are in, after which
+ * `unwearMaterialFile` releases it.
+ */
+export function keepMaterialFileOn(object: Object3D): void {
+  const kept = letGoOf(object)
+  if (kept.length > 0) keptOn.set(object, kept)
 }
 
 /** A light's light function from a material file of that domain; `world` draws the light. */

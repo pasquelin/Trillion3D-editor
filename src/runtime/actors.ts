@@ -350,6 +350,31 @@ function standingHandle(core: ActorCore, world: ActorWorld): Changing {
   }
 }
 
+/**
+ * A script's handle over `actor`, never built — asked for once its run ended —: fallen from the
+ * start, where its transform puts it, with no node, and nothing written to it lands.
+ */
+export function unbornHandle(actor: Actor, world: ActorWorld): ActorHandle {
+  const { position, rotation, scale } = actor.transform
+  const last: Fallen = {
+    object: null,
+    position,
+    rotation,
+    scale,
+    velocity: [0, 0, 0],
+    visible: actor.visible,
+    anim: IDLE,
+  }
+  return {
+    id: actor.id,
+    name: actor.name,
+    tags: actor.tags,
+    props: {},
+    hasTag: tag => actor.tags.includes(tag),
+    ...fallenHandle(last, world),
+  }
+}
+
 const nothing = () => {}
 
 /** A destroyed actor's handle: its reads answer `last`, what it is told does nothing. */
