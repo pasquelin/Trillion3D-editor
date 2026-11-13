@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ChoiceRow } from '@/features/details/fields'
+import { ChoiceRow } from '@/components/rows'
 import { FoliageScaling, type FoliagePainting } from '@/model/foliage'
 import type { FoliageRange } from './foliageFields'
 import { IntervalField } from './IntervalField'

@@ -10,7 +10,7 @@ import { act } from '@/core/actions/registry'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { rowState } from '@/components/fieldDisabled'
 import { needSentence } from '@/features/details/fieldNeeds'
-import { ChoiceRow } from '@/features/details/fields'
+import { ChoiceRow } from '@/components/rows'
 import { PictureField } from '@/features/details/PictureField'
 import {
   FUNCTION_CALL,

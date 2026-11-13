@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ChoiceRow } from '@/features/details/fields'
+import { ChoiceRow } from '@/components/rows'
 import { GROUND_MATERIAL_CHANNELS, type ScatterLayer } from '@/model/world'
 import { paintedTerrainUnder } from './groundMaterials'
 import { useLandscapeStore } from './landscapeStore'

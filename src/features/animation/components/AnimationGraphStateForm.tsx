@@ -8,7 +8,7 @@ import { SelectField } from '@/components/SelectField'
 import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { RemoveButton } from '@/components/RankBand'
-import { ChoiceRow } from '@/features/details/fields'
+import { ChoiceRow } from '@/components/rows'
 import { TIP_LEFT } from '@/helpers/tooltip'
 import { EDIT_GESTURE } from '@/core/gesture'
 
