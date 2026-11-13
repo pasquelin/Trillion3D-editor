@@ -2,9 +2,8 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Spinner } from '@/components/Spinner'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
-import { fieldWords } from '../fieldWords'
 import { schemaRuns } from '../search'
-import { SettingSchemaList } from '../SettingSchemaList'
+import { FieldRunList } from '../SettingSchemaList'
 import type { Scope } from '../sections'
 
 /**
@@ -25,13 +24,5 @@ export function SchemaRun({
     [schema, section],
   )
   if (!run) return <Spinner label={t('common.loading')} />
-  return (
-    <SettingSchemaList
-      fields={run.fields}
-      source={run.source}
-      scope={scope}
-      section={section}
-      words={fieldWords(run.scope)}
-    />
-  )
+  return <FieldRunList run={run} scope={scope} />
 }

@@ -18,7 +18,7 @@ import { RankBand } from '@/components/RankBand'
 import { FIELD_HELP } from '@/components/styles'
 import { cn } from '@/helpers/cn'
 import { TIP_LEFT } from '@/helpers/tooltip'
-import { AnimationGraphParameterTags } from './AnimationGraphParameterTags'
+import { AnimationGraphParameters } from './AnimationGraphParameters'
 import { AnimationGraphStateForm } from './AnimationGraphStateForm'
 import { AnimationGraphStateMore } from './AnimationGraphStateMore'
 import { AnimationGraphTransitionForm } from './AnimationGraphTransitionForm'
@@ -102,14 +102,7 @@ export function AnimationGraphExpert({ graph, onChange }: AnimationGraphExpertPr
         </div>
       </PropertySection>
 
-      <PropertySection
-        title={t('game.animationGraph.parameters')}
-        description={t('game.animationGraph.parametersDescription')}
-        scId="animationGraph.parameters"
-        plate
-      >
-        <AnimationGraphParameterTags parameters={graph.parameters} />
-        <p className={cn(FIELD_HELP, 'm-0')}>{t('game.animationGraph.builtInDescription')}</p>
+      <AnimationGraphParameters parameters={graph.parameters}>
         {graph.parameters.length === 0 && (
           <p className={cn(FIELD_HELP, 'm-0')}>{t('game.animationGraph.noParameter')}</p>
         )}
@@ -153,7 +146,7 @@ export function AnimationGraphExpert({ graph, onChange }: AnimationGraphExpertPr
         >
           {t('game.animationGraph.addParameter')}
         </Button>
-      </PropertySection>
+      </AnimationGraphParameters>
 
       {layer.states.map((state, at) => {
         // `null` from the form removes the state.
