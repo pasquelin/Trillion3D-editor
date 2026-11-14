@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { newKey } from '@/runtime/sequenceCurve'
-import { createActor } from './factory'
+import { createActor, isCameraRig, rigCamera } from './factory'
 import { emptySequence, LIGHT_COLOR, LIGHT_INTENSITY, Sequence, type TrackKind } from './sequence'
 import {
   addCut,
   aimCamera,
   bindActors,
+  carryActors,
   ensureAnimTrack,
   ensureTrack,
   markPlayer,
@@ -231,6 +232,34 @@ describe('a Level Sequence in its .seq.json', () => {
     const older = sequenceOf(JSON.parse(JSON.stringify(film)))
     expect(older.bindings[0]).not.toHaveProperty('lookAt')
     expect(older.bindings[0]).not.toHaveProperty('follow')
+  })
+
+  // A sequence's own camera rig carries its own camera: the camera hangs under the rig it carries.
+  it('keeps an actor it carries hung under another it carries, and refuses any other parent', () => {
+    const rig = createActor('cameraRail')
+    if (!isCameraRig(rig)) throw new Error('a camera rail is a camera rig')
+    const rail = { ...rig, id: 'rail' }
+    const lens = { ...rigCamera(rail), id: 'lens' }
+    const hero = { ...createActor('model', { name: 'Hero' }), id: 'hero' }
+    const rigged = carryActors(emptySequence('cinematic', null), [rail, lens, hero], () => 'id')
+    const bindings = rigged.bindings.map((binding, at) => ({ ...binding, id: `b${at}` }))
+    const film = { ...rigged, bindings }
+    const read = sequenceOf(JSON.parse(JSON.stringify(film)))
+    expect(read.bindings.find(binding => binding.actorId === 'lens')?.spawn?.parentId).toBe('rail')
+
+    const hung = (id: string, parentId: string) => ({
+      ...film,
+      bindings: film.bindings.map(binding =>
+        binding.spawn?.id === id ? { ...binding, spawn: { ...binding.spawn, parentId } } : binding,
+      ),
+    })
+    // An actor of a scene, which the sequence does not own.
+    expect(() => sequenceOf(hung('lens', 'crate'))).toThrow(/does not carry/)
+    // A Player binding, which the game never builds, neither holds one nor hangs under one.
+    expect(() => sequenceOf(markPlayer(hung('hero', 'rail'), ['b2'], true))).toThrow(/Player/)
+    expect(() => sequenceOf(markPlayer(film, ['b0'], true))).toThrow(/Player/)
+    expect(() => sequenceOf(hung('rail', 'lens'))).toThrow(/loop/)
+    expect(() => sequenceOf(hung('lens', 'lens'))).toThrow(/loop/)
   })
 
   it('refuses what is no Level Sequence, with the schema’s reason', () => {
