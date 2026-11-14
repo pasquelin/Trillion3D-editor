@@ -253,4 +253,16 @@ describe('what the world’s listener asks of the sounds', () => {
     listener.paused = true
     expect(read().pace).toBe(0)
   })
+
+  // A game's Ambient Sounds started while its scene loaded, its world's clock standing: the
+  // player heard them a few seconds in as the game began.
+  it("stands still while the world's clock is paused", () => {
+    const clock = { paused: true, timeDilation: 1 }
+    const read = hearingFor(
+      worldOf({ paused: false, timeScale: 1, volume: 1, occlusionTraces: 8 }, clock),
+    )
+    expect(read().pace).toBe(0)
+    clock.paused = false
+    expect(read().pace).toBe(1)
+  })
 })
