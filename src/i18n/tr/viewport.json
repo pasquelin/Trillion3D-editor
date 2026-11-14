@@ -24,7 +24,8 @@
     },
     "modeName": "Düzenleyici modu",
     "modeSection": "{{mode}} · {{section}}",
-    "bookmarkNone": "Bu sahnede bu rakam altında yer imi yok: önce bir tane ekleyin."
+    "bookmarkNone": "Bu sahnede bu rakam altında yer imi yok: önce bir tane ekleyin.",
+    "dropRefused": "Burada {{name}} ile yapılacak bir şey yok: bu görünümün, bırakıldığı yerde ona ihtiyacı yok."
   },
   "sceneTools": {
     "select": "Seç",
@@ -43,6 +44,7 @@
     "duplicateHint": "Seçimin bir kopyasını aynı yere koyar",
     "groupHint": "Seçimi tek bir grup altında dosya tutar",
     "deleteHint": "Seçileni sahneden çıkarır",
+    "deleteSequenceHint": "Sekansta seçili olanı kaldırır: önce bantta seçili anahtarları, kamera kesmelerini veya blokları, yoksa seçili kendi aktörünü ve ona giden kesmeleri, o da yoksa sekmenin gösterdiği sahnede seçili aktörleri",
     "quadHint": "Görünüm alanını dört görünüme böler",
     "snap": "Tüm manyetizmalar",
     "snapHint": "Manyetizmaları tek seferde açar veya kapatır. Üstteki çubuk bunları tek tek ayarlar",

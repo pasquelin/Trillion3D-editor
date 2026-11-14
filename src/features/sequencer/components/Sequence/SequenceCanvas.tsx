@@ -17,6 +17,7 @@ import {
   type SequenceCanvasInteraction,
   type SequenceCanvasSnapshot,
 } from './sequenceCanvasInteractions'
+import { useBandPicks } from '../../bandPicks'
 import { SequenceLayers } from './SequenceLayers'
 import { useSequenceLayers } from './useSequenceLayers'
 
@@ -38,7 +39,7 @@ export function SequenceCanvas({ path, sequence, rows, rowsOf }: SequenceCanvasP
   const grabbed = useRef<SequenceCanvasGrab | null>(null)
   const [draft, setDraft] = useState<Sequence | null>(null)
   const viewport = useSequencerView(path, view => view.viewport)
-  const picked = useSequencerView(path, view => view.selected)
+  const picked = useBandPicks(path, sequence)
 
   const selected = useMemo(() => new Set(picked), [picked])
   // The draft's own rows while a drag is under way: the same heights, its keys where they go.

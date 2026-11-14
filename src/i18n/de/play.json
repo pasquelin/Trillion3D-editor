@@ -34,8 +34,8 @@
       "addHint": "Gibt diesem Akteur etwas zu tun, während die Partie läuft: sich drehen, hin und her schwingen oder einem Skript folgen",
       "remove": "Lösen",
       "removeHint": "Nimmt diese Komponente vom Akteur, samt ihren Einstellungen",
-      "empty": "Dieser Akteur tut während der Partie nichts.",
-      "emptyHint": "Eine Komponente sagt, was der Akteur TUT, während sein Typ sagt, was er zeichnet."
+      "empty": "Keine Komponente.",
+      "emptyHint": "Eine Komponente gibt dem Akteur etwas zu tun, während das Spiel läuft (sich drehen, hin und her gehen, einem Skript folgen), zusätzlich zu dem, was sein Typ tut."
     },
     "components": {
       "script": {

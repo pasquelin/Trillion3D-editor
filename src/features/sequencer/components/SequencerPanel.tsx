@@ -14,23 +14,29 @@ import { useUnsavedMark } from '@/features/shell/Document/useUnsavedMark'
 import { DocumentsMessage } from '@/features/shell/Documents/DocumentsMessage'
 import { useDocumentKeys, type DocumentKeys } from '@/hooks/useDocumentKeys'
 import { HINT_BOTTOM } from '@/helpers/tooltip'
+import { i18n } from '@/i18n/i18n'
 import { documentId, useFrontPath, useSequencerTrail } from '@/features/shell/documents'
-import { useLevelStore } from '@/stores/level'
 import { useSequencerView } from '@/stores/sequencer'
-import { sequenceDocuments } from '../sequenceDocuments'
+import { bandPicksOf } from '../bandPicks'
+import { pickedSpawnOf } from '../pickedSpawn'
+import { heldSequence, sequenceDocuments } from '../sequenceDocuments'
 import { setPlaying } from '../sequencePlayback'
 import { useHeldSequence } from '../useHeldSequence'
+import { actedScene, useActedScene } from '../workingScene'
 import { SequenceActions } from './Sequence/Actions/SequenceActions'
+import { keyTargetNeed } from './Sequence/Actions/sequenceTools'
 import { SequenceCanvas } from './Sequence/SequenceCanvas'
 import { SequenceCurves } from './Sequence/SequenceCurves'
 import { SequenceHeaders } from './Sequence/Headers/SequenceHeaders'
 
 /**
  * The Sequencer's keys while its sequence's tab is in front, each the action an agent calls. Its
- * own scope first: S keys here, where the level's S scales.
+ * own scope first: S keys here, where the level's S scales — never reaching it, though there is
+ * nothing to key. Delete takes what is picked of the sequence, else, its tab showing the scene, the
+ * scene's selected actors, as on the scene's own tab.
  */
 const KEYS: DocumentKeys = {
-  'sequencer.addKey': { action: 'levelSequence.addKey' },
+  'sequencer.addKey': { action: 'levelSequence.addKey', refuses: nothingToKey, keeps: true },
   'sequencer.play': { action: 'levelSequence.play' },
   'sequencer.toStart': { action: 'levelSequence.seek', input: { to: 'start' } },
   'sequencer.toEnd': { action: 'levelSequence.seek', input: { to: 'end' } },
@@ -40,7 +46,11 @@ const KEYS: DocumentKeys = {
   'sequencer.nextKey': { action: 'levelSequence.seek', input: { to: 'nextKey' } },
   'sequencer.rangeStart': { action: 'levelSequence.rangeToPlayhead', input: { edge: 'start' } },
   'sequencer.rangeEnd': { action: 'levelSequence.rangeToPlayhead', input: { edge: 'end' } },
-  'sequencer.delete': { action: 'levelSequence.deletePicked' },
+  'sequencer.delete': {
+    action: 'levelSequence.deletePicked',
+    refuses: nothingToDelete,
+    passes: deletesInScene,
+  },
   'sequencer.keyAuto': {
     action: 'levelSequence.editKeys',
     input: { interpolation: 'cubic', tangentMode: 'auto' },
@@ -62,6 +72,42 @@ const KEYS: DocumentKeys = {
 
 const SCOPES: readonly CommandScope[] = ['sequencer']
 
+/** The scene the tab of the sequence `path` shows, its working scene open; null on its stage. */
+function shownSceneOf(path: string) {
+  return actedScene(heldSequence(path)?.levelId ?? null)
+}
+
+/**
+ * Why S has nothing to key in the sequence `path` (`levelSequence.addKey`), as its tool says: no
+ * actor selected in the scene its tab shows, nor one of its own picked. Its key does nothing then.
+ */
+function nothingToKey(path: string): string | null {
+  const scene = shownSceneOf(path)
+  if ((scene?.selection.length ?? 0) > 0 || pickedSpawnOf(path)) return null
+  return i18n.t(keyTargetNeed(scene !== null))
+}
+
+/**
+ * Whether nothing of the sequence `path` is picked for Delete: on its band — of what it still holds
+ * (`bandPicksOf`) —, nor of its own.
+ */
+function nothingPicked(path: string): boolean {
+  return bandPicksOf(path).length === 0 && !pickedSpawnOf(path)
+}
+
+/**
+ * Why Delete has nothing to take in the sequence `path` (`levelSequence.deletePicked`): nothing
+ * picked on the band, nor an actor of its own. Its row greyed saying so, its key does nothing.
+ */
+function nothingToDelete(path: string): string | null {
+  return nothingPicked(path) ? i18n.t('sequencer.needs.deleteTarget') : null
+}
+
+/** Whether Delete is the scene's: nothing of the sequence `path` picked, its tab showing a scene. */
+function deletesInScene(path: string): boolean {
+  return nothingPicked(path) && shownSceneOf(path) !== null
+}
+
 const NO_NAMES: Readonly<Record<string, string>> = {}
 
 /**
@@ -73,12 +119,13 @@ const band: { current: HTMLDivElement | null } = { current: null }
 const bandWidth = (): number => band.current?.clientWidth ?? 0
 
 /**
- * What the rows read of the open scene: the name of each actor the sequence binds or cuts to, by
- * id. Flat, so it is compared name by name: a gizmo step leaves it equal, and the band is neither
+ * What the rows read of the scene the sequence's tab shows — none on its own stage —: the name of
+ * each actor the sequence binds or cuts to, by id — one it does not hold is unresolved, its row says
+ * so. Flat, so it is compared name by name: a gizmo step leaves it equal, and the band is neither
  * rebuilt nor painted again for an edit that names nothing new.
  */
 function namesIn(level: Level | null, sequence: Sequence | null): Readonly<Record<string, string>> {
-  if (!level || !sequence || sequence.levelId !== level.id) return NO_NAMES
+  if (!level || !sequence) return NO_NAMES
   const byId = actorsById(level)
   const ids = [
     ...sequence.bindings.map(binding => binding.actorId),
@@ -112,7 +159,10 @@ function SequencerTracks({ path }: { path: string }) {
   // Its tab hears ⌘Z for it: the Sequencer only reads it.
   const file = useHeldSequence(path, false)
   const sequence = file.value
-  const named = useLevelStore(useShallow(state => namesIn(state.level, sequence)))
+  const named = useActedScene(
+    path,
+    useShallow(scene => namesIn(scene?.level ?? null, sequence)),
+  )
   const expandedList = useSequencerView(path, view => view.expanded)
   const curves = useSequencerView(path, view => view.curves)
   const front = useFrontPath('levelSequence') === path
@@ -137,7 +187,7 @@ function SequencerTracks({ path }: { path: string }) {
         </p>
       )}
       <div className="flex min-h-0 flex-1">
-        <SequenceHeaders path={path} sequence={sequence} rows={rows} />
+        <SequenceHeaders path={path} rows={rows} />
         <div ref={band} className="min-w-0 flex-1">
           {curves ? (
             <SequenceCurves path={path} sequence={sequence} />

@@ -24,7 +24,8 @@ import {
   sectionById,
   type KeyAt,
 } from '@/model/sequenceEdits'
-import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
+import { patchSequencerView } from '@/stores/sequencer'
+import { bandPicksIn } from '../../bandPicks'
 import { scrubTo } from '../../sequencePlayback'
 
 /**
@@ -104,11 +105,11 @@ function pickKeys(
   hit: Extract<SequenceHit, { kind: 'key' }>,
   additive: boolean,
 ) {
-  const { path, rows } = context.latest.current
+  const { path, rows, sequence } = context.latest.current
   const row = rows.find(one => one.id === hit.rowId)
   if (!row || tracksOfRow(row).length === 0) return null
   const under = refsAt(row, hit.time).map(ref => keyRef(ref.trackId, ref.time))
-  const before = sequencerViewOf(path).selected
+  const before = bandPicksIn(path, sequence)
   // A press on a key already picked keeps the pick, so several keys are dragged together.
   const kept = under.every(id => before.includes(id))
   const selected = additive ? [...new Set([...before, ...under])] : kept ? [...before] : under

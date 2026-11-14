@@ -14,14 +14,7 @@ import {
   type SequenceTemplate,
   type TrackProperty,
 } from '@/model/sequence'
-import {
-  addCut,
-  bindActors,
-  ensureTrack,
-  putEvent,
-  setKeys,
-  spawnActors,
-} from '@/model/sequenceEdits'
+import { addCut, carryActors, ensureTrack, putEvent, setKeys } from '@/model/sequenceEdits'
 import { ZERO, type Quat } from '@/runtime/animation/quat'
 import { aimed, camera as cameraActor, round } from '@/templates/build'
 import {
@@ -186,7 +179,7 @@ export function createDraft(scene: PresetScene, setup: Setup): Draft {
   const frameOf = (at: number): Us => clamp(snapToFrame(secondsToUs(at), fps), 0, sequence.end)
 
   const brought = (actor: Actor) => {
-    sequence = spawnActors(bindActors(sequence, [actor], newId), [actor])
+    sequence = carryActors(sequence, [actor], newId)
   }
 
   /** The cameras brought, by the index they answer to. */

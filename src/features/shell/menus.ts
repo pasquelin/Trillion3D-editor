@@ -105,7 +105,8 @@ import {
   nothingSelected,
 } from './menuRefusals'
 import { CREATABLES, kindFacts, type CreatableKind } from '@/features/document/creatable'
-import type { LightType, Shape } from '@/model/level'
+import type { ActorKind, LightType, Shape } from '@/model/level'
+import { isSceneOnly } from '@/model/sequence'
 import {
   BOOKMARK_DIGITS,
   commandHelpKey,
@@ -198,6 +199,12 @@ export type MenuRowEntry = MenuRowFields &
          * the level's. Greyed, saying so, on a tab that has none.
          */
         front?: FrontVerb
+        /**
+         * A placement (`placementOf`): `action` is `level.addActor`, and on a Level Sequence's own
+         * stage the row places the sequence's own actor instead. False for what only a scene holds
+         * (`isSceneOnly`), greyed on a stage: a row of the Place menu says it through `placing`.
+         */
+        places?: boolean
       } & Named)
     | ({ type: 'command'; command: CommandId } & Named)
     /** A kind of document, made in the « Nouveau document » window opened on its section. */
@@ -298,6 +305,16 @@ const sep = { type: 'separator' } satisfies MenuEntry
 
 /** What the level's own rows act on: the level, or a sequence's tab, its own view of it. */
 const SCENE: PanelRequirement = 'levelDocument'
+
+/**
+ * A row of the Place menu: `level.addActor` of `input`, placed where the tab in front places
+ * (`places`) — save what only a scene holds (`isSceneOnly`), greyed on a sequence's stage.
+ */
+const placing = (input: { kind: ActorKind } & Record<string, unknown>) => ({
+  action: 'level.addActor',
+  input,
+  places: !isSceneOnly(input.kind),
+})
 
 const SHAPE_ICONS: Record<Shape, string> = {
   box: mdiCubeOutline,
@@ -681,8 +698,7 @@ export const MENUS: MenuDef[] = [
         (shape): MenuEntry => ({
           type: 'action',
           label: `details.shapes.${shape}`,
-          action: 'level.addActor',
-          input: { kind: 'mesh', shape },
+          ...placing({ kind: 'mesh', shape }),
           icon: SHAPE_ICONS[shape],
           help: 'menus.hints.shape',
         }),
@@ -691,8 +707,7 @@ export const MENUS: MenuDef[] = [
       ...LIGHT_LIST.map((light): MenuEntry => ({
         type: 'action',
         label: `details.lights.${light}`,
-        action: 'level.addActor',
-        input: { kind: 'light', light },
+        ...placing({ kind: 'light', light }),
         icon: light === 'directional' ? mdiWeatherSunny : mdiLightbulbOnOutline,
         // What Place Actors says of the same actor, word for word.
         help: `place.descriptions.${light}`,
@@ -701,32 +716,28 @@ export const MENUS: MenuDef[] = [
       {
         type: 'action',
         label: 'details.kinds.playerStart',
-        action: 'level.addActor',
-        input: { kind: 'playerStart' },
+        ...placing({ kind: 'playerStart' }),
         icon: mdiAccountOutline,
         help: 'place.descriptions.playerStart',
       },
       {
         type: 'action',
         label: 'details.kinds.trigger',
-        action: 'level.addActor',
-        input: { kind: 'trigger' },
+        ...placing({ kind: 'trigger' }),
         icon: mdiTarget,
         help: 'place.descriptions.trigger',
       },
       {
         type: 'action',
         label: 'details.kinds.camera',
-        action: 'level.addActor',
-        input: { kind: 'camera' },
+        ...placing({ kind: 'camera' }),
         icon: mdiCameraOutline,
         help: 'place.descriptions.camera',
       },
       {
         type: 'action',
         label: 'details.kinds.group',
-        action: 'level.addActor',
-        input: { kind: 'group' },
+        ...placing({ kind: 'group' }),
         icon: mdiFileTreeOutline,
         help: 'place.descriptions.group',
       },
@@ -734,8 +745,7 @@ export const MENUS: MenuDef[] = [
       {
         type: 'action',
         label: 'details.kinds.particleEffect',
-        action: 'level.addActor',
-        input: { kind: 'particleEffect' },
+        ...placing({ kind: 'particleEffect' }),
         icon: mdiCreation,
         help: 'place.descriptions.particleEffect',
       },
@@ -743,16 +753,14 @@ export const MENUS: MenuDef[] = [
       {
         type: 'action',
         label: 'details.kinds.ambientSound',
-        action: 'level.addActor',
-        input: { kind: 'ambientSound' },
+        ...placing({ kind: 'ambientSound' }),
         icon: mdiSpeaker,
         help: 'place.descriptions.ambientSound',
       },
       {
         type: 'action',
         label: 'details.kinds.audioVolume',
-        action: 'level.addActor',
-        input: { kind: 'audioVolume' },
+        ...placing({ kind: 'audioVolume' }),
         icon: mdiSurroundSound,
         help: 'place.descriptions.audioVolume',
       },
@@ -760,8 +768,7 @@ export const MENUS: MenuDef[] = [
       {
         type: 'action',
         label: 'details.kinds.sequencePlayer',
-        action: 'level.addActor',
-        input: { kind: 'sequencePlayer' },
+        ...placing({ kind: 'sequencePlayer' }),
         icon: mdiMovieOpenPlayOutline,
         help: 'place.descriptions.sequencePlayer',
       },

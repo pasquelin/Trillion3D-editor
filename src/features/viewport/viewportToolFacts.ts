@@ -3,6 +3,7 @@ import type { Signature } from '@shared/domain/shortcut'
 import type { ToolbarItem } from '@/components/Toolbar/tools'
 import type { SectionedTool } from '@/components/Toolbar/toolSections'
 import type { GizmoSpace } from '@/engine/viewport'
+import type { PlacedIn } from '@/features/place/placeItems'
 import { ADD_TOOLS, addableItems, NAVIGATE_TOOL, placeMode, VIEWPORT_TOOLS } from './viewportTools'
 import type { EditorMode } from '@/stores/editor'
 import type { DisplayMode } from './displayModes'
@@ -25,7 +26,23 @@ export type ViewportToolFacts = {
   bindings: BindingOverrides
   /** How a key reads on this machine (`useShortcutLabel`). */
   label: (signature: Signature | null) => string
+  /**
+   * Nothing for the selection's tools to act on: no actor selected — on a Level Sequence's own
+   * stage, which hides the scene's selection, no actor of the sequence's own picked.
+   */
   nothingSelected: boolean
+  /**
+   * An actor of the Level Sequence in front's own is picked: what Delete and Frame take, none
+   * selected.
+   */
+  picked: boolean
+  /**
+   * The band of the Level Sequence in front holds picks of what it still has (`bandPicksIn`):
+   * what its Delete takes first.
+   */
+  bandPicked: boolean
+  /** A Level Sequence's tab is in front: Delete is its own (`levelSequence.deletePicked`). */
+  inSequence: boolean
   editor: {
     gizmoSpace: GizmoSpace
     snapping: boolean
@@ -38,8 +55,11 @@ export type ViewportToolFacts = {
   isolated: boolean
   /** The editor mode: in `landscape`, the landscape tools stand in for the transform ones. */
   mode: EditorMode
-  /** A model's file is edited: its add menus offer only what it holds (`placeableIn`). */
-  model: boolean
+  /**
+   * Where the add menus place (`placedIn`): a model's file edited offers only what it holds, a
+   * Level Sequence's own stage nothing only a scene holds (`placeableIn`).
+   */
+  placedIn: PlacedIn
   landscape: LandscapeFacts
   /** In `foliage`, what the palette and the selection hold. */
   foliage: FoliageFacts
@@ -85,6 +105,22 @@ const MODEL_MODE_TOOLS: Partial<Record<EditorMode, ReadonlySet<string>>> = {
   sculpt: new Set([NAVIGATE_TOOL, 'display', 'quad', 'frame']),
 }
 
+/**
+ * The tools a Level Sequence's own stage greys, saying why: they run the level's commands, which a
+ * stage holds — the scene they would reach is one it does not show (`stageRefusal`). Delete is
+ * not one: it is its tab's own Delete there, taking the actor of the sequence's own picked.
+ */
+const STAGE_HELD: ReadonlySet<string> = new Set([
+  'duplicate',
+  'group',
+  'isolate',
+  'hide',
+  'showAll',
+])
+
+/** Greyed on a stage, the tooltip saying where the level's commands work. */
+const HELD_ON_STAGE = { disabled: true, descriptionKey: 'sequencer.needs.sceneTab' }
+
 /** Whether a model's `mode` keeps the tool `id` in its column: one it hides is never in hand. */
 export const modelModeKeeps = (mode: EditorMode, id: string): boolean =>
   MODEL_MODE_TOOLS[mode]?.has(id) ?? true
@@ -99,6 +135,7 @@ export function deriveViewportTools(facts: ViewportToolFacts): SectionedTool[] {
   if (facts.mode === 'foliage') return deriveFoliageTools(facts)
   const { editor, nothingSelected } = facts
   const { isolated } = facts
+  const stage = facts.placedIn === 'stage'
   const pressed: Record<string, boolean> = {
     snap: editor.snapping,
     space: editor.gizmoSpace === 'local',
@@ -107,10 +144,13 @@ export function deriveViewportTools(facts: ViewportToolFacts): SectionedTool[] {
   }
   // The studio's map (`useSceneToolbarTools`), for the tools the editor runs.
   const unavailable: Record<string, boolean> = {
-    delete: nothingSelected,
+    // Delete and F take the actor of the sequence's own picked as they take a selection: Delete as
+    // its tab's own Delete does (`levelSequence.deletePicked`), what its band picked first; F as
+    // `viewport.frame` does.
+    delete: nothingSelected && !facts.picked && !facts.bandPicked,
     duplicate: nothingSelected,
     group: nothingSelected,
-    frame: nothingSelected,
+    frame: nothingSelected && !facts.picked,
     isolate: nothingSelected && !isolated,
     hide: nothingSelected,
     showAll: !isolated,
@@ -118,7 +158,7 @@ export function deriveViewportTools(facts: ViewportToolFacts): SectionedTool[] {
   // Each menu as the document takes it: one with no row has no button, and one with a single row
   // is no menu — its button adds that row, named, drawn and told as it.
   const adds = runnable(ADD_TOOLS).flatMap((tool): ToolbarItem[] => {
-    const items = addableItems(tool.id, facts.model)
+    const items = addableItems(tool.id, facts.placedIn)
     const [sole] = items
     if (items.length === 0) return []
     if (items.length > 1 || !sole) return [{ ...tool, modes: items.map(placeMode) }]
@@ -141,6 +181,11 @@ export function deriveViewportTools(facts: ViewportToolFacts): SectionedTool[] {
       // Pressed, the button leaves: it says so, as the studio's does.
       ...(tool.id === 'isolate' && isolated
         ? { labelKey: 'sceneTools.leaveIsolation', descriptionKey: 'sceneTools.leaveIsolationHint' }
+        : {}),
+      ...(stage && STAGE_HELD.has(tool.id) ? HELD_ON_STAGE : {}),
+      // What it takes out there: what the band picked first, not only what the view selected.
+      ...(tool.id === 'delete' && facts.inSequence
+        ? { descriptionKey: 'sceneTools.deleteSequenceHint' }
         : {}),
     })),
   ]

@@ -34,8 +34,8 @@
       "addHint": "Oyun sürerken bu aktöre yapacak bir şey verin: dönmek, gidip gelmek ya da bir betiği izlemek",
       "remove": "Ayır",
       "removeHint": "Bu bileşeni ayarlarıyla birlikte aktörden çıkarır",
-      "empty": "Bu aktör, oyun sürerken hiçbir şey yapmıyor.",
-      "emptyHint": "Bir bileşen aktörün ne YAPTIĞINI söyler; türü ise ne çizdiğini söyler."
+      "empty": "Bileşen yok.",
+      "emptyHint": "Bir bileşen, türünün yaptığının ötesinde, aktöre oyun çalışırken yapacak bir şey verir (dönmek, gidip gelmek, bir betiği izlemek)."
     },
     "components": {
       "script": {

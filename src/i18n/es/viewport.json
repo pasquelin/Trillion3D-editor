@@ -24,7 +24,8 @@
     },
     "modeName": "Modo del editor",
     "modeSection": "{{mode}} · {{section}}",
-    "bookmarkNone": "Ningún marcador bajo esta cifra en esta escena: coloca uno primero."
+    "bookmarkNone": "Ningún marcador bajo esta cifra en esta escena: coloca uno primero.",
+    "dropRefused": "No hay nada que hacer con {{name}} aquí: esta vista no tiene uso para él allí donde se soltó."
   },
   "sceneTools": {
     "select": "Seleccionar",
@@ -43,6 +44,7 @@
     "duplicateHint": "Pone una copia de la selección en el mismo sitio",
     "groupHint": "Agrupa la selección bajo un mismo grupo",
     "deleteHint": "Saca de la escena lo que está seleccionado",
+    "deleteSequenceHint": "Quita lo elegido en la secuencia: primero las claves, cortes o bloques elegidos en la banda; si no, su propio actor elegido y los cortes hacia él; si no, los actores seleccionados en la escena que muestra la pestaña",
     "quadHint": "Divide el visor en cuatro vistas",
     "snap": "Todos los magnetismos",
     "snapHint": "Enciende o apaga los magnetismos de una vez. La barra de arriba los ajusta uno a uno",

@@ -135,6 +135,33 @@ describe('a document’s keys', () => {
     unmount()
   })
 
+  // Delete with nothing picked in a sequence: its row greyed, its key runs nothing, nor the level's.
+  it('run nothing for a key of their own scope they refuse now, as its row is greyed', async () => {
+    let refused: string | null = 'Nothing picked'
+    const unmount = mount(['sequencer'], {
+      'sequencer.delete': { action: 'kind.duplicate', refuses: () => refused },
+    })
+    const del = () =>
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          code: 'Delete',
+          key: 'Delete',
+          bubbles: true,
+          cancelable: true,
+        }),
+      )
+
+    del()
+    await flush()
+    expect(heard).toEqual([])
+    refused = null
+    del()
+    await flush()
+
+    expect(heard).toEqual(['kind.duplicate shortcut'])
+    unmount()
+  })
+
   // A frame step repeats while its key is held; Play does not start again on every repeat.
   it('run again on a held key only the commands that step on while held', async () => {
     const unmount = mount(['sequencer'], {

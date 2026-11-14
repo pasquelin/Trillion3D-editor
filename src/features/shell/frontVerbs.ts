@@ -27,6 +27,12 @@ export type FrontVerb =
  */
 export type FrontRefusals = Partial<Record<FrontVerb, () => string | null>>
 
+/**
+ * Whether a surface leaves a verb to the level now, as if it had none: Delete with nothing of a
+ * sequence's picked takes the scene's selected actors its tab shows.
+ */
+export type FrontPasses = Partial<Record<FrontVerb, () => boolean>>
+
 /** A store an open menu follows, to draw again what it reads: zustand's `subscribe`. */
 export type Followed = { subscribe: (listener: () => void) => () => void }
 
@@ -38,6 +44,7 @@ export function followAll(stores: Iterable<Followed>, listener: () => void): () 
 
 export type FrontVerbs = Partial<Record<FrontVerb, () => void>> & {
   refuses?: FrontRefusals
+  passes?: FrontPasses
   /** The stores `refuses` reads, which an open menu follows (`FRONT_SURFACES`). */
   follows?: readonly Followed[]
 }
@@ -125,10 +132,17 @@ export const FRONT_SURFACES: Followed = {
   },
 }
 
-/** What the tab in front does for `verb`, or null when none of its surfaces answers it. */
+/** The surfaces in front that answer `verb` now: those that pass it to the level left out. */
+const answering = (verb: FrontVerb): FrontVerbs[] =>
+  [...layers].filter(layer => !layer.passes?.[verb]?.())
+
+/**
+ * What the tab in front does for `verb`, or null when none of its surfaces answers it — the
+ * level's row then, where the tab is a level's.
+ */
 export function frontVerb(verb: FrontVerb): (() => void) | null {
   let found: (() => void) | null = null
-  for (const layer of layers) found = layer[verb] ?? found
+  for (const layer of answering(verb)) found = layer[verb] ?? found
   return found
 }
 
@@ -138,7 +152,7 @@ export function frontVerb(verb: FrontVerb): (() => void) | null {
  */
 export function frontRefusal(verb: FrontVerb): string | null {
   let asked: (() => string | null) | undefined
-  for (const layer of layers)
+  for (const layer of answering(verb))
     if (layer[verb] || layer.refuses?.[verb]) asked = layer.refuses?.[verb]
   return asked?.() ?? null
 }

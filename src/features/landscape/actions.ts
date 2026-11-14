@@ -44,7 +44,7 @@ import { DEFAULT_SCATTER_RULES, scatterLayer } from '@/shared/domain/scatter'
 import { terrainEditLayer } from '@/shared/domain/world'
 import { currentTerrainView } from '@/engine/terrainViewRegistry'
 import { SCATTER_DRAW_CAP, terrainHeightAt } from '@/runtime/scatterSurface'
-import { editLevel, noLevel, requireLevel, useLevelStore } from '@/stores/level'
+import { editLevel, noLevel, noLevelOpen, requireLevel, useLevelStore } from '@/stores/level'
 import { showToolSection } from '@/stores/toolSections'
 import { DEFAULT_COMPONENTS, MOST_SAMPLES, mostComponents } from './landscapeComponents'
 import { COMPONENT_SIZES } from '@/shared/domain/reliefMetrics'
@@ -163,7 +163,7 @@ export const TERRAIN_ACTIONS: ActionDef[] = [
       'Lists the scene’s world layers in drawing order: terrains (kind relief: heightmap file, origin = min corner, size, elevation, edit layers, ground materials) and prop scatters (kind scatter: assets, rules, mask). Start here before any terrain.* call.',
     input: z.object({}),
     risk: 'read',
-    unavailable: noLevel,
+    unavailable: noLevelOpen,
     run: () => layersOf(requireLevel()).map(summary),
   }),
   defineAction({
@@ -173,7 +173,7 @@ export const TERRAIN_ACTIONS: ActionDef[] = [
       'Returns one world layer exactly as the scene stores it (AI Desktop Studio’s format: packed base64 deltas per chunk included).',
     input: z.object({ id: z.string() }),
     risk: 'read',
-    unavailable: noLevel,
+    unavailable: noLevelOpen,
     run: ({ id }) => {
       const found = layersOf(requireLevel()).find(layer => layer.id === id)
       if (!found) throw new Error(`No world layer ${id}`)
@@ -505,7 +505,7 @@ export const TERRAIN_ACTIONS: ActionDef[] = [
       'The terrain height (metres) at world x, z, sculpt included; null where no terrain is.',
     input: z.object({ x: z.number(), z: z.number() }),
     risk: 'read',
-    unavailable: noLevel,
+    unavailable: noLevelOpen,
     run: async ({ x, z: at }) => {
       const layers = layersOf(requireLevel())
       await loadHeightmaps(layers)
@@ -629,7 +629,7 @@ export const TERRAIN_ACTIONS: ActionDef[] = [
       limit: z.number().int().min(0).max(SCATTER_DRAW_CAP).default(50),
     }),
     risk: 'read',
-    unavailable: noLevel,
+    unavailable: noLevelOpen,
     run: async ({ id, limit }) => {
       const current = requireLevel()
       const layer: ScatterLayer = scatterOf(current, id)

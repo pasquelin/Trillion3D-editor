@@ -1,25 +1,24 @@
-import { mdiTargetAccount } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
+import { SCENES } from '@shared/domain/asset'
 import { frameDuration, usToSeconds } from '@shared/domain/time'
+import { AssetField } from '@/components/AssetField/AssetField'
 import { NumberField } from '@/components/NumberField'
-import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
-import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
-import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
+import { HINT_LEFT } from '@/helpers/tooltip'
 import { MAX_FPS, MIN_FPS, type Sequence } from '@/model/sequence'
-import { useLevelStore } from '@/stores/level'
 import { EDIT_GESTURE } from '@/core/gesture'
+import { useWorkingScene } from '../../../workingScene'
 import { TIME_STEP } from './SequenceTimeFields'
 
 /**
- * The playback range, the scene it animates and its display rate — saved with the sequence. How it
- * plays in a game (when, looping, how fast) is the Sequence Player's that plays it, in Details.
+ * The playback range, the scene it works with (its working scene) — any scene of the project, or
+ * none — and its display rate, saved with the sequence. How it plays in a game (when, looping, how
+ * fast) is the Sequence Player's that plays it, in Details.
  */
 export function SequenceSettingsPlayback({ path, sequence }: { path: string; sequence: Sequence }) {
   const { t } = useTranslation()
-  const level = useLevelStore(state => state.level)
-  const own = level && level.id === sequence.levelId ? level : null
+  const scene = useWorkingScene(sequence.levelId)
   const set = (change: Record<string, unknown>) =>
     act('levelSequence.settings', { path, ...change })
   // The range ends after it starts (`Sequence`), by a frame at least (`levelSequence.rangeToPlayhead`).
@@ -48,27 +47,26 @@ export function SequenceSettingsPlayback({ path, sequence }: { path: string; seq
         step={TIME_STEP}
         onChange={end => set({ end })}
       />
-      <PropertyLine
+      <AssetField
         label={t('sequencer.scene')}
-        root="div"
-        hint={HINT_LEFT(t('sequencer.sceneHint'))}
-        actions={
-          level && !own ? (
-            <ToolButton
-              icon={mdiTargetAccount}
-              label={t('sequencer.claimScene')}
-              description={t('sequencer.claimSceneHint')}
-              tooltip={TIP_LEFT}
-              variant="row"
-              onClick={() => set({ claimOpenScene: true })}
-            />
-          ) : undefined
+        value={scene.link === 'none' ? null : scene.path}
+        accepts={SCENES}
+        emptyLabel={t('sequencer.noScene')}
+        // Linked to the scene open before it has a file: named as it is. To a scene not open:
+        // looked for among the project's, or held by none any more.
+        unnamedLabel={
+          scene.link === 'open'
+            ? scene.name
+            : scene.link === 'none'
+              ? undefined
+              : scene.looking
+                ? t('sequencer.sceneLooking')
+                : t('sequencer.sceneMissing')
         }
-      >
-        <div className="text-text min-w-0 flex-1 truncate">
-          {own ? own.name : sequence.levelId ? t('sequencer.otherScene') : t('sequencer.noScene')}
-        </div>
-      </PropertyLine>
+        hint={HINT_LEFT(t('sequencer.sceneHint'))}
+        scId="sequencer.scene"
+        onChange={linked => act('levelSequence.link', { path, scene: linked })}
+      />
       <NumberField
         {...EDIT_GESTURE}
         label={t('animation.fps')}

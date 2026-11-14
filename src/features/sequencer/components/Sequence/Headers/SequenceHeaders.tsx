@@ -2,14 +2,12 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SequenceRow } from '@/engines/timeline/sequenceBandRows'
 import type { Viewport } from '@/engines/timeline/timelineGeometry'
-import type { Sequence } from '@/model/sequence'
 import { patchSequencerView, sequencerViewOf, useSequencerView } from '@/stores/sequencer'
 import { TimelineHeaderColumn } from '../../../../timeline/components/Timeline/TimelineHeaderColumn'
 import { SequenceHeadersRow } from './SequenceHeadersRow'
 
 export type SequenceHeadersProps = {
   path: string
-  sequence: Sequence
   rows: readonly SequenceRow[]
 }
 
@@ -17,7 +15,7 @@ export type SequenceHeadersProps = {
  * The column beside the band: one line per row, aligned with the row it names — ADS's
  * `AnimationHeaders`, on ADS's own `TimelineHeaderColumn`.
  */
-export function SequenceHeaders({ path, sequence, rows }: SequenceHeadersProps) {
+export function SequenceHeaders({ path, rows }: SequenceHeadersProps) {
   const { t } = useTranslation()
   const scrollTop = useSequencerView(path, view => view.viewport.scrollTop)
 
@@ -36,7 +34,7 @@ export function SequenceHeaders({ path, sequence, rows }: SequenceHeadersProps) 
       setViewport={setViewport}
     >
       {rows.map(row => (
-        <SequenceHeadersRow key={row.id} path={path} sequence={sequence} row={row} />
+        <SequenceHeadersRow key={row.id} path={path} row={row} />
       ))}
     </TimelineHeaderColumn>
   )

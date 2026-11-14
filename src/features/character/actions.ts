@@ -9,7 +9,7 @@ import { replaceActor } from '@/model/edits'
 import { ModelAnimation, PLAY_RATE, type ActorOf } from '@/model/level'
 import { animationModeOf } from '@/runtime/animation/modelAnimator'
 import { useEditorStore } from '@/stores/editor'
-import { editLevel, noLevel, requireModelActor } from '@/stores/level'
+import { editLevel, noLevel, noLevelOpen, requireModelActor } from '@/stores/level'
 import { noProject } from '@/stores/project'
 import { readMotion } from '@/runtime/animation/motionGlb'
 import { defined } from '@shared/guards'
@@ -384,7 +384,7 @@ export const CHARACTER_ACTIONS: ActionDef[] = [
       "What a model actor can play: the clips its own file carries (name, seconds; known once the viewport has loaded it), the project's motion files (Animations/*.glb, retargeted onto it) and the editor's animation library (AI Desktop Studio's, retargeted too), with what it plays now.",
     input: z.object({ id: z.string().describe('The model actor') }),
     risk: 'read',
-    unavailable: noLevel,
+    unavailable: noLevelOpen,
     run: async ({ id }) => {
       const actor = requireModelActor(id)
       return {

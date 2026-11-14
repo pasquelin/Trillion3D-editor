@@ -48,10 +48,16 @@ import { TASK_ACTIONS } from '@/features/shell/taskActions'
 import { VIEWPORT_ACTIONS } from '@/features/viewport/actions'
 import { BOOKMARK_ACTIONS } from '@/features/viewport/bookmarkActions'
 import { VIEW_ACTIONS } from '@/features/viewport/viewActions'
+import { stageRefusal } from '@/features/sequencer/workingScene'
+import { holdLevelCommands } from '@/stores/level'
 import { registerActions } from './registry'
 
-/** Every family of actions, registered once at start-up (`main.tsx`). */
+/**
+ * Every family of actions, registered once at start-up (`main.tsx`), the level's own held from a
+ * scene the tab in front does not show: a Level Sequence's stage (`noLevel`).
+ */
 export function registerAllActions(): void {
+  holdLevelCommands(stageRefusal)
   registerActions([
     ...EDITOR_ACTIONS,
     ...BINDING_ACTIONS,

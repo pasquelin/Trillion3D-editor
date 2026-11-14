@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { orElse } from '@shared/promises'
-import { runQuietly } from '@/core/actions/registry'
+import { runQuietly, type ActionResult } from '@/core/actions/registry'
 import { i18n } from '@/i18n/i18n'
 import {
   bridgeLink,
@@ -23,7 +23,9 @@ import { isModelSource, MODEL_EXTENSIONS, safeFileName, sourceModelName } from '
 import { folderFor } from '@/project/roleFolders'
 import { writeLog } from '@/stores/editor'
 import { DownloadFailed, fetchBytes } from '@/runtime/assetRead'
-import { aimAtActors, aimAtLevel, landAimed } from '@/stores/level'
+import { addActorIn, NewActor } from '@/features/level/actions'
+import { stageReached } from '@/features/sequencer/workingScene'
+import { aimAtActors, aimAtLevel, landAimed, SCENE_DOCUMENT, selectActors } from '@/stores/level'
 import {
   aimAtProject,
   fileRevision,
@@ -896,10 +898,29 @@ async function place(job: CompileJob, manifest: string) {
   placeAims.delete(job.id)
   if (!aimed) return
   const stillAimed = () => aimed() && jobById(job.id) !== undefined
+  const placed = placedModel(manifest)
   const result = await landAimed(stillAimed, basename(job.target), () =>
-    runQuietly('level.addActor', placedModel(manifest)),
+    stageReached() === null ? runQuietly('level.addActor', placed) : landBehindStage(placed),
   )
   if (result && !result.ok) logJob(job.id, 'warning', result.error)
+}
+
+/**
+ * The compiled model `placed` added to the scene behind a Level Sequence's stage — whose view holds
+ * the level's commands, a scene it does not show —, as `level.addActor` adds it and selects it,
+ * refused as the action refuses what it cannot be made of. That scene is the document edited: a
+ * stage's tab brings it forward (`showSceneDocument`), and the aim lands only while it holds one.
+ */
+function landBehindStage(placed: object): ActionResult {
+  const input = NewActor.safeParse(placed)
+  if (!input.success) return { ok: false, error: z.prettifyError(input.error) }
+  try {
+    const { id } = addActorIn(SCENE_DOCUMENT, input.data)
+    selectActors([id])
+    return { ok: true, data: { id } }
+  } catch (error) {
+    return { ok: false, error: messageOf(error) }
+  }
 }
 
 async function release(link: BridgeLink, id: string) {

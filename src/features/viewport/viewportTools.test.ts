@@ -7,10 +7,13 @@ const facts = (patch: Partial<ViewportToolFacts> = {}): ViewportToolFacts => ({
   bindings: {},
   label: signature => signature ?? '',
   nothingSelected: true,
+  picked: false,
+  bandPicked: false,
+  inSequence: false,
   editor: { gizmoSpace: 'world', snapping: false, displayMode: 'shaded', quad: false, flat: false },
   isolated: false,
   mode: 'select',
-  model: false,
+  placedIn: 'scene',
   landscape: { terrains: 0, scatters: 0, freeEdit: false, otherMask: false },
   foliage: { types: 0, active: 0, terrains: 0, selected: 0 },
   ...patch,
@@ -103,13 +106,58 @@ describe('the level viewport’s tool column', () => {
   /** The author's rule: a button that does nothing is not shown, not even greyed. */
   /** A model holds parts and groups: no light, and its one object is a button, not a menu. */
   it("offers a model's tab only what the model holds, a menu of one row as its button", () => {
-    const tools = deriveViewportTools(facts({ model: true }))
+    const tools = deriveViewportTools(facts({ placedIn: 'model' }))
     const adds = tools.filter(tool => tool.id.startsWith('add:'))
     expect(adds.map(tool => [tool.id, tool.modes?.length])).toEqual([
       ['add:meshes', 7],
       ['add:objects', undefined],
     ])
     expect(adds[1]?.labelKey).toBe('details.kinds.group')
+  })
+
+  // What only a scene holds would be refused on a Level Sequence's own stage: never offered there.
+  it("offers a sequence's own stage nothing only a scene holds", () => {
+    const tools = deriveViewportTools(facts({ placedIn: 'stage' }))
+    const objects = tools.find(tool => tool.id === 'add:objects')
+    expect(objects?.modes?.map(mode => mode.id)).toEqual([
+      'camera',
+      'springArm',
+      'bodyCapsule',
+      'particleEffect',
+      'ambientSound',
+    ])
+  })
+
+  // The stage hides the scene's selection: its verbs looked ready, then were refused there; and the
+  // actor of the sequence's own picked, which Delete and F take, left them out.
+  it("greys on a sequence's own stage the verbs it refuses, saying why, and takes its pick", () => {
+    const tools = shownTools(
+      deriveViewportTools(facts({ placedIn: 'stage', nothingSelected: false, picked: true })),
+    )
+    const held = tools.filter(tool => tool.disabled === true)
+
+    expect(held.map(tool => [tool.id, tool.descriptionKey])).toEqual(
+      ['duplicate', 'group', 'isolate', 'hide'].map(id => [id, 'sequencer.needs.sceneTab']),
+    )
+    expect(tools.map(tool => tool.id)).toEqual(expect.arrayContaining(['delete', 'frame']))
+    expect(drawn({ picked: true })).toEqual(expect.arrayContaining(['delete', 'frame']))
+  })
+
+  // The key took what the band picked; the column offered nothing to take.
+  it("offers Delete in a sequence's tab while its band holds picks", () => {
+    expect(drawn({ inSequence: true, bandPicked: true })).toContain('delete')
+    expect(drawn({ inSequence: true })).not.toContain('delete')
+  })
+
+  // It said it took the selection out of the scene, where it takes what the band picked first.
+  it("says what Delete takes out in a sequence's tab", () => {
+    const deleteOf = (patch: Partial<ViewportToolFacts>) =>
+      deriveViewportTools(facts({ nothingSelected: false, ...patch })).find(
+        tool => tool.id === 'delete',
+      )
+
+    expect(deleteOf({ inSequence: true })?.descriptionKey).toBe('sceneTools.deleteSequenceHint')
+    expect(deleteOf({})?.descriptionKey).toBe('sceneTools.deleteHint')
   })
 
   it('leaves out what the editor cannot run yet', () => {

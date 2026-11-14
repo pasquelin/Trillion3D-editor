@@ -1,7 +1,7 @@
 import { keyRefParts, pickedIds, type ClipKind } from '@/engines/timeline/sequenceBandRows'
 import { useFrontPath } from '@/features/shell/documents'
 import { sectionById } from '@/model/sequenceEdits'
-import { useSequencerView } from '@/stores/sequencer'
+import { useBandPicks } from '../bandPicks'
 import { sequenceDocuments } from '../sequenceDocuments'
 import { SequenceSettingsAnimation } from './Sequence/Settings/SequenceSettingsAnimation'
 import { SequenceSettingsAudio } from './Sequence/Settings/SequenceSettingsAudio'
@@ -27,7 +27,7 @@ export function useSequenceDetails(): string | null {
  */
 export function SequenceDetails({ path }: { path: string }) {
   const sequence = sequenceDocuments.useEntries(state => state.entries[path]?.value)
-  const selected = useSequencerView(path, view => view.selected)
+  const selected = useBandPicks(path, sequence ?? null)
   if (!sequence) return null
 
   const keys = selected.flatMap(id => keyRefParts(id) ?? [])

@@ -32,10 +32,17 @@ export function SequenceHeadersKey({
 
   const key = (): void => {
     if (standing) {
-      const time = usToSeconds(sequencerViewOf(path).playhead)
+      // The tracks keyed at the head itself, no other: a track keyed elsewhere has no key to take.
+      const { playhead } = sequencerViewOf(path)
+      const keyed = tracks.filter(track =>
+        track.channels.some(channel => channel.keys.some(one => one.time === playhead)),
+      )
+      // A line drawn before its key at the head moved has none to take: no refusal to say.
+      if (keyed.length === 0) return
+      const time = usToSeconds(playhead)
       act('levelSequence.removeKeys', {
         path,
-        keys: tracks.map(track => ({ trackId: track.id, time })),
+        keys: keyed.map(track => ({ trackId: track.id, time })),
       })
       return
     }

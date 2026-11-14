@@ -6,9 +6,13 @@ import { z } from 'zod'
 import { defineAction, registerActions, runAction } from '@/core/actions/registry'
 import { LEVEL_ACTIONS } from '@/features/level/actions'
 import { PROJECT_ACTIONS } from '@/features/project/actions'
+import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
 import { useDialogStore } from '@/features/shell/dialogStore'
+import { documentId, useFrontDocument } from '@/features/shell/documents'
+import { i18n } from '@/i18n/i18n'
 import { emptyLevel } from '@/model/factory'
 import type { LevelSettings } from '@/model/level'
+import { emptySequence } from '@/model/sequence'
 import type { Project } from '@/model/project'
 import { openLevel, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
@@ -219,6 +223,20 @@ describe('the project’s part', () => {
 })
 
 describe('the scene’s part', () => {
+  // A Level Sequence's stage in front shows no scene: what the scene plays waits, saying why.
+  it('waits while a Level Sequence’s tab in front shows a stage of its own', async () => {
+    const film = 'Sequences/Film.seq.json'
+    sequenceDocuments.hold(film, emptySequence('custom', null))
+    useFrontDocument.setState({ id: documentId('levelSequence', film) })
+    await show(undefined)
+
+    const reason = i18n.t('sequencer.needs.sceneTab')
+    expect(field('scene.mode')?.closest(`[aria-label="${reason}"]`)).not.toBeNull()
+    expect(field('project.mode')?.closest(`[aria-label="${reason}"]`)).toBeNull()
+    sequenceDocuments.forget(film)
+    useFrontDocument.setState({ id: null })
+  })
+
   it('shows the project’s value where the scene holds none, with nothing to give back', async () => {
     await show({ player: { character: { walkSpeed: 8 }, mode: 'thirdPerson' } }, { player: {} })
     expect(control('scene.character.walkSpeed').value).toBe('8')

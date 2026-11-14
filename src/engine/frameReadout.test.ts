@@ -1,7 +1,19 @@
+import type { FrameVerdict } from 'trillion3d'
 import { afterEach, describe, expect, it } from 'vitest'
 import { readFrames, watchFrames } from './frameReadout'
 
-type Frame = { metrics: { gpuAllocatedBytes?: number | null; frameHeld?: boolean } }
+type Frame = {
+  metrics: {
+    gpuAllocatedBytes?: number | null
+    frameHeld?: boolean
+    views?: { frameVerdict: FrameVerdict }[]
+  }
+}
+
+/** The engine's verdicts of a view that drew no image, as it names them. */
+const ENGINE = {
+  HELD_FRAME_VERDICTS: new Set<FrameVerdict>(['still', 'heldOnAnswer', 'targetsAwaited']),
+}
 
 /** A world whose frames the test draws by hand. */
 function fakeWorld() {
@@ -19,13 +31,18 @@ function fakeWorld() {
     draw: (times: number, gpuAllocatedBytes?: number | null, frameHeld = false) => {
       for (let at = 0; at < times; at++) hook?.({ metrics: { gpuAllocatedBytes, frameHeld } })
     },
+    /** Frames its own view holds, a view beside it given `frameVerdict` in each. */
+    drawBeside: (times: number, frameVerdict: FrameVerdict) => {
+      for (let at = 0; at < times; at++)
+        hook?.({ metrics: { gpuAllocatedBytes: 100, frameHeld: true, views: [{ frameVerdict }] } })
+    },
   }
 }
 
 const stops: (() => void)[] = []
 const watching = () => {
   const fake = fakeWorld()
-  stops.push(watchFrames(fake.world))
+  stops.push(watchFrames(fake.world, ENGINE))
   return fake
 }
 
@@ -74,9 +91,21 @@ describe('the readout of the frames', () => {
     expect(readFrames(0.5).gpuBytes).toBeNull()
   })
 
+  // A sequence's tab's view of the scene, the quad layout's three other views: drawn while the
+  // world's own view, which nothing moved, holds its image.
+  it('counts the images of a view drawn beside the world’s own, which holds', () => {
+    const world = watching()
+    world.drawBeside(30, 'drawn')
+
+    expect(readFrames(0.5).fps).toBe(60)
+
+    world.drawBeside(30, 'still')
+    expect(readFrames(0.5).fps).toBeNull()
+  })
+
   it('forgets a world once it stops', () => {
     const { world, draw } = fakeWorld()
-    const stop = watchFrames(world)
+    const stop = watchFrames(world, ENGINE)
     draw(1, 100)
 
     stop()

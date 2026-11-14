@@ -4,8 +4,8 @@ import { upgradedPlayer } from '@/model/levelUpgrade'
 import { GameModeField, inheriting } from '@/model/gameMode'
 import { defineAction, editContext, type ActionDef } from '@/core/actions/registry'
 import { jointMove, SCENE_HISTORY } from '@/features/sequencer/jointHistory'
-import { replacingScene } from '@/features/sequencer/sequencerTrail'
-import { KEPT, LeavingAnswer } from '@/features/shell/Document/unsavedDocuments'
+import { KEPT, LeavingAnswer, settleLeaving } from '@/features/shell/Document/unsavedDocuments'
+import type { HeldDocument } from '@/features/shell/documents'
 import { createActor, createComponent } from '@/model/factory'
 import {
   addActors,
@@ -43,8 +43,10 @@ import { canHang } from '@/model/skybox'
 import { REPLACED_BY_PICTURE } from '@/model/skyParts'
 import {
   editLevel,
+  editLevelDocument,
   holdAxis,
   noLevel,
+  noLevelOpen,
   noScene,
   redoLevel,
   requireActor,
@@ -60,6 +62,13 @@ import { safeFileName, SKYBOX_EXTENSION, VIDEO_EXTENSIONS } from '@/model/projec
 import { askedPatch, changedProps, checkComponents, storedProps } from './componentObjects'
 
 /** Every edit of the open level an agent or a menu can make. */
+
+/**
+ * The scene's own document: the unsaved work `level.open` and `level.create` settle once the scene
+ * coming is known to come (`settleLeaving`). A sequence open stays open with its own work: it is a
+ * document of its own (`sequencerTrail.ts`).
+ */
+const isScene = (document: HeldDocument): boolean => document.kind === 'level'
 
 const KINDS = [
   'mesh',
@@ -78,7 +87,8 @@ const KINDS = [
   'sequencePlayer',
 ] satisfies ActorKind[]
 
-const NewActor = z.object({
+/** A new actor as `level.addActor` takes it: what a sequence's own actors are made from too. */
+export const NewActor = z.object({
   kind: z
     .enum(KINDS)
     .describe(
@@ -101,7 +111,7 @@ const NewActor = z.object({
 type NewActor = z.infer<typeof NewActor>
 
 /** A new actor as `input` asks it, the settings of its engine-object components checked first. */
-function makeActor(input: NewActor): Actor {
+export function makeActor(input: NewActor): Actor {
   const { patch, asked } = askedPatch(input.patch ?? {})
   checkComponents(asked)
   const actor = createActor(input.kind, {
@@ -115,6 +125,17 @@ function makeActor(input: NewActor): Actor {
     scale: input.scale ?? actor.transform.scale,
   }
   return patchedActor(actor, { ...patch, transform, parentId: input.parentId ?? null })
+}
+
+/**
+ * The actor `input` asks for, made and added to the level document `key`, one step of its history:
+ * what `level.addActor` does to the document edited, and a compiled model landing in the scene
+ * behind a Level Sequence's stage (`compile/jobs.ts`).
+ */
+export function addActorIn(key: string, input: NewActor): Actor {
+  const actor = makeActor(input)
+  editLevelDocument(key, `add:${actor.id}`, level => addActors(level, [actor]), false)
+  return actor
 }
 
 /** Three axes, each a number or null for "keep this one". */
@@ -147,7 +168,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
       'Returns the open scene as JSON (settings and every actor with its transform, material, components), its file path, the selected actor ids and the held axes (level.holdAxis).',
     input: z.object({}),
     risk: 'read',
-    unavailable: noLevel,
+    unavailable: noLevelOpen,
     run: () => {
       const { path, level: open, selection, lockedAxes } = useLevelStore.getState()
       return { path, selection, lockedAxes, level: open }
@@ -167,7 +188,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
       text: z.string().min(1).optional().describe('Found in any text field of the actor'),
     }),
     risk: 'read',
-    unavailable: noLevel,
+    unavailable: noLevelOpen,
     run: query =>
       requireLevel()
         .actors.filter(actor => actorMatches(actor, query))
@@ -181,13 +202,12 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     name: 'level.addActor',
     title: 'actions.level.addActor',
     description:
-      'Adds one actor to the open scene and selects it. Returns its id. Units are metres and degrees; y is up.',
+      "Adds one actor to the open scene and selects it. Returns its id. Units are metres and degrees; y is up. Refused, as every edit of the scene is, while the tab in front is a Level Sequence's showing a stage of its own: there, Place Actors and the Place menu place the sequence's own actor (levelSequence.spawn).",
     input: NewActor,
     risk: 'edit',
     unavailable: noLevel,
     run: input => {
-      const actor = makeActor(input)
-      editLevel(`add:${actor.id}`, current => addActors(current, [actor]))
+      const actor = addActorIn(useLevelStore.getState().document, input)
       selectActors([actor.id])
       return summary(actorById(requireLevel(), actor.id) ?? actor)
     },
@@ -630,7 +650,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     name: 'level.create',
     title: 'actions.level.create',
     description:
-      "Creates a scene file <name>.scene.json in the folder of the scenes role (Scenes by default, found by its role marker, laid down if missing) or in folder, and opens it (unless open is false). Empty without a template, playing the project's game mode (project.update game); with one (see project.templates: empty, basic, firstPerson, thirdPerson, topDown, car, plane…) it is that template's scene, holding as its own what it plays differently from the project (a car scene in a project played on foot stays a car), and the scripts and assets it needs are added to the project where missing, each in the folder of its role. Opened, it replaces the open scene, whose unsaved work is settled first, with every sequence on the Sequencer’s trail, which closes once the new scene stands: a person is asked, an agent passes saveFirst or discardUnsaved, or is refused.",
+      "Creates a scene file <name>.scene.json in the folder of the scenes role (Scenes by default, found by its role marker, laid down if missing) or in folder, and opens it (unless open is false). Empty without a template, playing the project's game mode (project.update game); with one (see project.templates: empty, basic, firstPerson, thirdPerson, topDown, car, plane…) it is that template's scene, holding as its own what it plays differently from the project (a car scene in a project played on foot stays a car), and the scripts and assets it needs are added to the project where missing, each in the folder of its role. Opened, it replaces the open scene, whose unsaved work is settled first: a person is asked, an agent passes saveFirst or discardUnsaved, or is refused. A Level Sequence open stays open: its tab then shows the new scene's world if it works with that scene, else a stage of its own.",
     input: LeavingAnswer.extend({
       name: z
         .string()
@@ -651,8 +671,8 @@ export const LEVEL_ACTIONS: ActionDef[] = [
       const stem = rest.template
         ? templateStem('level', rest.template)
         : safeFileName(i18n.t('documents.kinds.level'))
-      const path = await replacingScene(source, answer, undefined, leave =>
-        createLevelFile(name, { ...rest, stem }, leave),
+      const path = await createLevelFile(name, { ...rest, stem }, () =>
+        settleLeaving(source, answer, isScene),
       )
       return path === null ? KEPT : { path }
     },
@@ -661,12 +681,12 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     name: 'level.open',
     title: 'actions.level.open',
     description:
-      'Opens a scene file of the project in the scene editor. The open scene’s unsaved work is settled first, with every sequence on the Sequencer’s trail, which closes once the new scene stands (reopening the same scene keeps it): a person is asked, an agent passes saveFirst (save it, as ⌘S) or discardUnsaved, or is refused.',
+      'Opens a scene file of the project in the scene editor. The open scene’s unsaved work is settled first: a person is asked, an agent passes saveFirst (save it, as ⌘S) or discardUnsaved, or is refused. A Level Sequence open stays open with its own work: its tab then shows this scene’s world if it works with it (its working scene, levelSequence.link), else a stage of its own.',
     input: LeavingAnswer.extend({ path: z.string() }),
     risk: 'files',
     unavailable: noProject,
     run: async ({ path, ...answer }, source) => {
-      const open = await replacingScene(source, answer, path, leave => openLevelFile(path, leave))
+      const open = await openLevelFile(path, () => settleLeaving(source, answer, isScene))
       return open ? { path, name: open.name, actors: open.actors.length } : KEPT
     },
   }),

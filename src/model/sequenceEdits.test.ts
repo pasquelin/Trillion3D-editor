@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { frameDuration, SECOND } from '@shared/domain/time'
+import { frameDuration, SECOND, snapToFrame } from '@shared/domain/time'
 import { emptySequence, type SequenceChannel } from './sequence'
 import {
   addCut,
@@ -19,6 +19,7 @@ import {
   setKeys,
   spawnActors,
   trackById,
+  unbind,
 } from './sequenceEdits'
 import { createActor } from './factory'
 
@@ -74,6 +75,28 @@ describe('keys', () => {
     const key = trackById(user, trackId)?.track.channels[0]?.keys[0]
     expect([key?.tangentMode, key?.arrive, key?.leave]).toEqual(['user', 3, 3])
     expect(keyTimes(removeKeys(user, [{ trackId, time: 2 * SECOND }]))).toEqual([])
+  })
+
+  // At 30 fps a frame is 33 333 µs: a second on the frames is 999 990 µs, not 1 000 000.
+  it('keeps a key on the frames on them, and moves one off them by the very step', () => {
+    const made = ensureTrack({ ...emptySequence('custom', null), fps: 30 }, box, 'fov', ids)
+    const [one, two] = [snapToFrame(SECOND, 30), snapToFrame(2 * SECOND, 30)]
+    const framed = setKeys(setKeys(made.sequence, made.trackId, one, [1]), made.trackId, two, [2])
+    const moved = moveKeys(framed, [{ trackId: made.trackId, time: one }], SECOND)
+    expect(keyTimes(moved)).toEqual([two])
+
+    const off = setKeys(made.sequence, made.trackId, 1_010_000, [1])
+    const landed = moveKeys(off, [{ trackId: made.trackId, time: 1_010_000 }], two - 1_010_000)
+    expect(keyTimes(landed)).toEqual([two])
+  })
+
+  // A key a third of a frame after one on the frames, both dragged by the off one to frame 40.
+  it('moves keys on and off the frames by one step, none landing on another', () => {
+    const made = ensureTrack({ ...emptySequence('custom', null), fps: 30 }, box, 'fov', ids)
+    const [on, off, to] = [snapToFrame(SECOND, 30), 1_011_101, 40 * frameDuration(30)]
+    const both = setKeys(setKeys(made.sequence, made.trackId, on, [1]), made.trackId, off, [2])
+    const refs = [on, off].map(time => ({ trackId: made.trackId, time }))
+    expect(keyTimes(moveKeys(both, refs, to - off))).toEqual([on + to - off, to])
   })
 
   it("moves one channel's key alone, as the Curve Editor moves one curve's", () => {
@@ -158,6 +181,50 @@ describe('spawnables', () => {
     const spawning = spawnActors(bound, [actor])
     expect(spawning.bindings[0]?.spawn).toEqual(actor)
     expect(possessActors(spawning, [actor.id]).bindings[0]).not.toHaveProperty('spawn')
+  })
+
+  // Its cuts stood aimed at a camera no world would ever hold.
+  it('takes the cuts to one it carries out with it, those to a scene’s camera kept', () => {
+    const own = createActor('camera', { name: 'Own' })
+    const scene = createActor('camera', { name: 'Main' })
+    const bound = bindActors(emptySequence('cinematic', 'level'), [own, scene], ids)
+    const cut = (cameraId: string, start: number) => ({ id: `cut-${cameraId}`, cameraId, start })
+    const filmed = addCut(addCut(spawnActors(bound, [own]), cut(own.id, 0)), cut(scene.id, SECOND))
+    const [carrying, possessing] = filmed.bindings.map(binding => binding.id)
+
+    const none = new Set<string>()
+    expect(unbind(filmed, [carrying ?? ''], none).cuts.map(one => one.cameraId)).toEqual([scene.id])
+    expect(unbind(filmed, [possessing ?? ''], none).cuts.map(one => one.cameraId)).toEqual([
+      own.id,
+      scene.id,
+    ])
+  })
+
+  // The carried actor was told by its binding's actorId, the cuts and the band by its own id.
+  it('takes the cuts to the actor it carries by that actor’s own id', () => {
+    const own = createActor('camera', { name: 'Own' })
+    const filmed = addCut(
+      {
+        ...emptySequence('cinematic', 'level'),
+        bindings: [{ id: 'b', actorId: 'stand-in', name: 'Own', tracks: [], spawn: own }],
+      },
+      { id: 'cut', cameraId: own.id, start: 0 },
+    )
+
+    expect(unbind(filmed, ['b'], new Set()).cuts).toEqual([])
+  })
+
+  // An older file, or a scene copied, may hold an actor of its id: the cut was that camera's too.
+  it('keeps the cuts to one it carries that an actor of the scene shown answers to', () => {
+    const own = createActor('camera', { name: 'Own' })
+    const carried = spawnActors(bindActors(emptySequence('cinematic', 'level'), [own], ids), [own])
+    const filmed = addCut(carried, { id: 'cut', cameraId: own.id, start: 0 })
+    const [carrying] = filmed.bindings.map(binding => binding.id)
+
+    const kept = unbind(filmed, [carrying ?? ''], new Set([own.id]))
+
+    expect(kept.bindings).toEqual([])
+    expect(kept.cuts.map(one => one.cameraId)).toEqual([own.id])
   })
 })
 

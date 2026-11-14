@@ -8,8 +8,11 @@ import {
   type BorrowedViewport,
   type SceneViewport,
   type Viewport,
+  type ViewportEvents,
 } from '@/engine/viewport'
 import { onSkyChange } from '@/features/skybox/onSkyChange'
+import { moveSpawn } from '@/features/sequencer/autoKey'
+import { pickSpawnAt } from '@/features/sequencer/pickedSpawn'
 import {
   currentViewport,
   ownedView,
@@ -18,7 +21,7 @@ import {
   watchViewport,
   type ViewportStatus,
 } from '@/engine/viewportRegistry'
-import { isSequenceTab, openDocumentIds } from '@/features/shell/documents'
+import { documentIdParts, isSequenceTab, openDocumentIds } from '@/features/shell/documents'
 import {
   editLevel,
   isModelDocument,
@@ -118,6 +121,58 @@ function framedWhenLanded(viewport: Viewport, level: Level): () => void {
 const pickedActor = (id: string): string => startOfSpawned(id) ?? id
 
 /**
+ * What every world of the editor hears, whichever document it shows: a stand-in clicked where an
+ * eye draws one is the previewed sequence's own, picked (`levelSequence.selectSpawn`), and a drag
+ * of the handles on it keys what it moved, or moves its place at rest with Auto Key off
+ * (`moveSpawn`).
+ */
+const WORLD_EVENTS = {
+  watchSky: onSkyChange,
+  paintedSkies: PAINTED_SKIES,
+  watchFiles: drawnFiles,
+  onPickSpawn: pickSpawnAt,
+  onMoveSpawn: moveSpawn,
+}
+
+/** What a world is told of its own document, beside what every world hears (`WORLD_EVENTS`). */
+type WorldEvents = Omit<ViewportEvents, keyof typeof WORLD_EVENTS>
+
+/**
+ * A world of its own made in `target` once the engine has loaded (`createViewport`): `ready` once
+ * it stands, `failed` — said in the log — when it cannot. Answers how to let it go: `leaving` is
+ * told what stands, if anything, before it goes.
+ */
+function startWorld(
+  target: HTMLCanvasElement,
+  events: WorldEvents,
+  told: {
+    ready: (made: SceneViewport) => void
+    failed: () => void
+    leaving: (made: SceneViewport | null) => void
+  },
+): () => void {
+  let disposed = false
+  let made: SceneViewport | null = null
+  const start = async () => {
+    try {
+      const engine = await loadEngine()
+      if (disposed) return
+      made = createViewport(engine, target, editorAssets, { ...WORLD_EVENTS, ...events })
+      told.ready(made)
+    } catch (error) {
+      writeLog('error', 'viewport', messageOf(error))
+      told.failed()
+    }
+  }
+  void start()
+  return () => {
+    disposed = true
+    told.leaving(made)
+    made?.dispose()
+  }
+}
+
+/**
  * What a view takes of the editor's way of looking — its lens, its projection, the selection it
  * follows — and, while it is the view the actions reach, the actor its camera carries: two views
  * of one scene would otherwise both carry it, each to its own eye.
@@ -192,60 +247,50 @@ export function useViewport(
     }
     setOwnedView(document, 'starting')
     say('starting')
-    let disposed = false
-    let made: SceneViewport | null = null
-    const start = async () => {
-      try {
-        const engine = await loadEngine()
-        if (disposed) return
-        made = createViewport(engine, target, editorAssets, {
-          onPick: (id, additive) =>
-            selectActors(id ? [pickedActor(id)] : [], additive ? 'toggle' : 'replace'),
-          // The view's places are its objects': under a spring arm, at its socket.
-          onMove: (moves, gesture) =>
-            editLevel(gesture, level => setTransforms(level, unhungMoves(level, moves))),
-          heldAxes: id => useLevelStore.getState().lockedAxes.filter(lock => lock.actorId === id),
-          onMarquee: marquee.set,
-          // Through the action, like an agent selects: a rectangle ADDS when extending, where a
-          // click toggles — a second sweep must not take back what the first one took. A pawn's
-          // parts swept are its start, once.
-          onMarqueeSelect: (ids, additive) =>
-            act(
-              'level.select',
-              { ids: [...new Set(ids.map(pickedActor))], mode: additive ? 'add' : 'replace' },
-              'ui',
-            ),
-          // Under the drag's own id, so the copies and the move are one ⌘Z.
-          onDuplicateDrag: (ids, gesture) =>
-            editLevel(gesture, level => duplicateActors(level, ids).level),
-          watchSky: onSkyChange,
-          paintedSkies: PAINTED_SKIES,
-          watchFiles: drawnFiles,
-          pawn: isPawnDocument(document),
-          model: isModelDocument(document),
-          document,
-        })
+    const events: WorldEvents = {
+      onPick: (id, additive) =>
+        selectActors(id ? [pickedActor(id)] : [], additive ? 'toggle' : 'replace'),
+      // The view's places are its objects': under a spring arm, at its socket.
+      onMove: (moves, gesture) =>
+        editLevel(gesture, level => setTransforms(level, unhungMoves(level, moves))),
+      heldAxes: id => useLevelStore.getState().lockedAxes.filter(lock => lock.actorId === id),
+      onMarquee: marquee.set,
+      // Through the action, like an agent selects: a rectangle ADDS when extending, where a click
+      // toggles — a second sweep must not take back what the first one took. A pawn's parts swept
+      // are its start, once.
+      onMarqueeSelect: (ids, additive) =>
+        act(
+          'level.select',
+          { ids: [...new Set(ids.map(pickedActor))], mode: additive ? 'add' : 'replace' },
+          'ui',
+        ),
+      // Under the drag's own id, so the copies and the move are one ⌘Z.
+      onDuplicateDrag: (ids, gesture) =>
+        editLevel(gesture, level => duplicateActors(level, ids).level),
+      pawn: isPawnDocument(document),
+      model: isModelDocument(document),
+      document,
+    }
+    return startWorld(target, events, {
+      ready: made => {
         if (document !== SCENE_DOCUMENT) made.lightAsStudio()
         // Its document edited, it is the actions' view: the takeover below says so. Lent to
         // other views once its eye stands where the level was saved (the sync below).
         setViewport(made)
         setStatus('ready')
-      } catch (error) {
-        writeLog('error', 'viewport', messageOf(error))
+      },
+      failed: () => {
         setStatus('failed')
         setOwnedView(document, 'failed')
         say('failed')
-      }
-    }
-    void start()
-    return () => {
-      disposed = true
-      // Gone before its world: a view borrowing it finds none from now on.
-      setOwnedView(document, 'closed')
-      // Another document's view, the one edited now, stays the actions'.
-      if (made && currentViewport() === made) setViewportStatus('closed')
-      made?.dispose()
-    }
+      },
+      leaving: made => {
+        // Gone before its world: a view borrowing it finds none from now on.
+        setOwnedView(document, 'closed')
+        // Another document's view, the one edited now, stays the actions'.
+        if (made && currentViewport() === made) setViewportStatus('closed')
+      },
+    })
   }, [canvas, document])
 
   useReachedView(viewport, takes)
@@ -317,54 +362,8 @@ export function useViewport(
     return useProjectStore.subscribe(follow)
   }, [viewport])
 
-  useEffect(() => {
-    if (!viewport) return
-    let shown: unknown[] | null = null
-    const apply = () => {
-      const state = useEditorStore.getState()
-      const fields = [
-        state.gizmoMode,
-        state.gizmoSpace,
-        state.snapping,
-        state.snaps,
-        state.snapSteps,
-        state.gridVisible,
-        state.displayMode,
-        state.diagnosticView,
-        state.engineStats,
-        state.engineDebug,
-        state.play,
-        state.quad,
-        state.panes,
-        state.isolation,
-        state.gameView,
-        state.showFlags,
-        state.hlodView,
-      ]
-      // The store also holds the log and the agent's activity: a line written redraws nothing.
-      if (shown && sameOrder(shown, fields)) return
-      shown = fields
-      viewport.setDiagnostic(state.diagnosticView ?? 'beauty')
-      viewport.setDisplay(state.displayMode)
-      viewport.setDebug(state.engineStats, state.engineDebug)
-      viewport.setMode(state.gizmoMode)
-      viewport.setSpace(state.gizmoSpace)
-      viewport.setSnap(gizmoSnap(state, state.snapSteps))
-      viewport.setGridVisible(state.gridVisible)
-      viewport.setIsolation(state.isolation)
-      viewport.setShowFlags(state.showFlags)
-      viewport.setEditorGameView(state.gameView)
-      viewport.setHlodView(state.hlodView)
-      // What each view shows first, so four views open already aimed. A game is played in one.
-      viewport.setPaneViews(state.panes)
-      viewport.setLayout(state.quad && state.play !== 'playing' ? 'quad' : 'single')
-      // While a game runs over it, the level's world draws a frame now and then instead of at the
-      // display's rate: the game has the GPU (`world.maxFrameRate`, live).
-      viewport.world.maxFrameRate = state.play === 'playing' ? 2 : Number.POSITIVE_INFINITY
-    }
-    apply()
-    return useEditorStore.subscribe(apply)
-  }, [viewport])
+  useEffect(() => (viewport ? followEditorView(viewport, { stage: false }) : undefined), [viewport])
+  useEffect(() => (viewport ? followWorldRate(viewport, true) : undefined), [viewport])
 
   // What follows the level edited lives only while this view's document is the one edited: a model
   // edited beside the scene neither stops nor restarts the scene's effects, sounds and motions.
@@ -429,40 +428,117 @@ export function useViewport(
   }, [viewport])
 
   // Project and level engine settings, written on the world whenever they change.
-  useEffect(() => {
-    if (!viewport) return
-    let applied = ''
-    let sources: unknown[] | null = null
-    let left = false
-    const apply = async () => {
-      const project = useProjectStore.getState().project
-      const level = levelDocumentState(document)?.level ?? null
-      // Each edit of the level or the project lands here: only a new settings object is read.
-      const next = [project?.engine, level?.settings.engine]
-      if (sources && sameOrder(sources, next)) return
-      sources = next
-      const settings = mergedSettings(project, level)
-      const key = JSON.stringify(settings)
-      if (key === applied) return
-      applied = key
-      const schema = await loadEngineSchema()
-      // A project opened meanwhile has disposed this world; the next viewport applies its own.
-      if (left) return
-      const refused = applyEngineSettings(viewport.world, schema, settings)
-      for (const reason of refused) writeLog('warning', 'engine', reason)
-      viewport.settingsApplied(settings.values ?? {})
-    }
-    void apply()
-    const offLevel = useLevelStore.subscribe(() => void apply())
-    const offProject = useProjectStore.subscribe(() => void apply())
-    return () => {
-      left = true
-      offLevel()
-      offProject()
-    }
-  }, [viewport, document])
+  useEffect(
+    () =>
+      viewport
+        ? followEngineSettings(viewport, () => levelDocumentState(document)?.level ?? null)
+        : undefined,
+    [viewport, document],
+  )
 
   return { viewport, status, marquee }
+}
+
+/**
+ * What a view takes of the editor's tools and looks — the handles' mode and snaps, the grid, the
+ * display and debug views, isolation, show flags — and the quad layout and what each of its views
+ * shows. A game is played in one view. A sequence's `stage` takes neither the layout, drawing one
+ * view, nor the isolation, the scene's way of looking at its own actors: on the stage's own, it
+ * would put its sky's lights out.
+ */
+function followEditorView(viewport: SceneViewport, { stage }: { stage: boolean }): () => void {
+  let shown: unknown[] | null = null
+  const apply = () => {
+    const state = useEditorStore.getState()
+    const fields = [
+      state.gizmoMode,
+      state.gizmoSpace,
+      state.snapping,
+      state.snaps,
+      state.snapSteps,
+      state.gridVisible,
+      state.displayMode,
+      state.diagnosticView,
+      state.engineStats,
+      state.engineDebug,
+      state.play,
+      state.quad,
+      state.panes,
+      state.isolation,
+      state.gameView,
+      state.showFlags,
+      state.hlodView,
+    ]
+    // The store also holds the log and the agent's activity: a line written redraws nothing.
+    if (shown && sameOrder(shown, fields)) return
+    shown = fields
+    viewport.setDiagnostic(state.diagnosticView ?? 'beauty')
+    viewport.setDisplay(state.displayMode)
+    viewport.setDebug(state.engineStats, state.engineDebug)
+    viewport.setMode(state.gizmoMode)
+    viewport.setSpace(state.gizmoSpace)
+    viewport.setSnap(gizmoSnap(state, state.snapSteps))
+    viewport.setGridVisible(state.gridVisible)
+    if (!stage) viewport.setIsolation(state.isolation)
+    viewport.setShowFlags(state.showFlags)
+    viewport.setEditorGameView(state.gameView)
+    viewport.setHlodView(state.hlodView)
+    // What each view shows first, so four views open already aimed. A game is played in one.
+    viewport.setPaneViews(state.panes)
+    viewport.setLayout(!stage && state.quad && state.play !== 'playing' ? 'quad' : 'single')
+  }
+  apply()
+  return useEditorStore.subscribe(apply)
+}
+
+/**
+ * How often the view's world draws: at the display's rate while `drawn`, never otherwise (the
+ * least rate there is, as a hidden added view: `setDrawn`). While a game runs over it, a frame now
+ * and then: the game has the GPU (`world.maxFrameRate`, live).
+ */
+function followWorldRate(viewport: SceneViewport, drawn: boolean): () => void {
+  const apply = () => {
+    const playing = useEditorStore.getState().play === 'playing'
+    const rate = !drawn ? Number.MIN_VALUE : playing ? 2 : Number.POSITIVE_INFINITY
+    if (viewport.world.maxFrameRate === rate) return
+    viewport.world.maxFrameRate = rate
+    if (rate === Number.POSITIVE_INFINITY) viewport.world.invalidate()
+  }
+  apply()
+  return useEditorStore.subscribe(apply)
+}
+
+/** The project's engine settings and `level`'s, written on the view's world whenever they change. */
+function followEngineSettings(viewport: Viewport, level: () => Level | null): () => void {
+  let applied = ''
+  let sources: unknown[] | null = null
+  let left = false
+  const apply = async () => {
+    const project = useProjectStore.getState().project
+    const shown = level()
+    // Each edit of the level or the project lands here: only a new settings object is read.
+    const next = [project?.engine, shown?.settings.engine]
+    if (sources && sameOrder(sources, next)) return
+    sources = next
+    const settings = mergedSettings(project, shown)
+    const key = JSON.stringify(settings)
+    if (key === applied) return
+    applied = key
+    const schema = await loadEngineSchema()
+    // A project opened meanwhile has disposed this world; the next viewport applies its own.
+    if (left) return
+    const refused = applyEngineSettings(viewport.world, schema, settings)
+    for (const reason of refused) writeLog('warning', 'engine', reason)
+    viewport.settingsApplied(settings.values ?? {})
+  }
+  void apply()
+  const offLevel = useLevelStore.subscribe(() => void apply())
+  const offProject = useProjectStore.subscribe(() => void apply())
+  return () => {
+    left = true
+    offLevel()
+    offProject()
+  }
 }
 
 /** What a borrowed view says while it has none yet: the scene's own view's state, still starting. */
@@ -489,7 +565,6 @@ export function useBorrowedViewport(
   const [viewport, setViewport] = useState<BorrowedViewport | null>(null)
   const [marquee] = useState(marqueeSource)
   const scene = useSyncExternalStore(watchViewport, () => ownedView(SCENE_DOCUMENT))
-  const takes = useEditedTab(state => state.id === tab)
   const owner = scene.viewport
 
   useEffect(() => {
@@ -499,11 +574,7 @@ export function useBorrowedViewport(
     setViewport(made)
     return () => {
       setViewport(null)
-      // The actions go back to the scene's own view while it stands, else to none.
-      if (currentViewport() === made) {
-        const stands = ownedView(SCENE_DOCUMENT).viewport === owner
-        setViewportStatus(stands ? 'ready' : 'closed', stands ? owner : null)
-      }
+      handBack(made)
       made.dispose()
     }
   }, [canvas, owner, marquee])
@@ -511,9 +582,27 @@ export function useBorrowedViewport(
   // A hidden tab stays in the page: its view would be drawn on every frame of the world.
   useEffect(() => viewport?.setDrawn(seen), [viewport, seen])
 
-  // Its tab gone, it is no longer the edited one: the scene's own view takes the actions back. Gone
-  // from the centre, not only unmounted: React's second mount in development unmounts it first,
-  // and nothing would make it the edited tab again until another tab comes forward.
+  useSequenceTabView(viewport, tab)
+
+  return { viewport, status: viewport ? 'ready' : borrowedStatus(scene.status), marquee }
+}
+
+/** A view of a sequence's tab gone: the actions go back to the scene's own view where it stands. */
+function handBack(view: Viewport): void {
+  if (currentViewport() !== view) return
+  const scene = ownedView(SCENE_DOCUMENT).viewport
+  setViewportStatus(scene ? 'ready' : 'closed', scene)
+}
+
+/**
+ * A sequence's tab's view, of the scene's world or a stage of its own: the view the actions reach
+ * while its tab is the edited one. Its tab gone, it is no longer the edited one: the scene's own
+ * view takes the actions back. Gone from the centre, not only unmounted: React's second mount in
+ * development unmounts it first, and nothing would make it the edited tab again until another tab
+ * comes forward.
+ */
+function useSequenceTabView(viewport: Viewport | null, tab: string): void {
+  const takes = useEditedTab(state => state.id === tab)
   useEffect(
     () => () => {
       if (useEditedTab.getState().id === tab && !openDocumentIds().includes(tab))
@@ -521,8 +610,85 @@ export function useBorrowedViewport(
     },
     [tab],
   )
-
   useReachedView(viewport, takes)
+}
 
-  return { viewport, status: viewport ? 'ready' : borrowedStatus(scene.status), marquee }
+/** A stage holds no selection: nothing on it is the scene's. */
+const NOTHING_PICKED: readonly string[] = []
+
+/**
+ * A sequence's own stage, for the tab `tab`: a world of its own in `canvas` (`createViewport`, as
+ * a stage), drawing `level` — the sky, lights and grid a new empty scene opens on — and the
+ * sequence's stand-ins its preview builds, none of a scene's actors: what a sequence's tab shows
+ * when it works with no scene, or with one that is not open. Its eye, navigation and lens as any
+ * view's; the view the actions reach while its tab is the edited one; drawn only while `seen`.
+ * Nothing on it is moved, and a click picks only a stand-in, as the sequence's own (`onPickSpawn`),
+ * or lets it go on nothing. Its world, and all it hears, go with it.
+ */
+export function useStageViewport(
+  canvas: RefObject<HTMLCanvasElement | null>,
+  tab: string,
+  seen: boolean,
+  level: Level,
+): {
+  viewport: SceneViewport | null
+  status: ViewportStatus
+  marquee: MarqueeSource
+} {
+  const [viewport, setViewport] = useState<SceneViewport | null>(null)
+  const [status, setStatus] = useState<ViewportStatus>('starting')
+  const [marquee] = useState(marqueeSource)
+
+  useEffect(() => {
+    const target = canvas.current
+    if (!target) return
+    if (!('gpu' in navigator)) {
+      setStatus('unsupported')
+      return
+    }
+    const ignore = () => {}
+    const path = documentIdParts(tab)?.path
+    const events: WorldEvents = {
+      // A click on nothing lets go of the stand-in its sequence picked; the stage's own sky and
+      // lights are no one's to pick.
+      onPick: id => {
+        if (id === null && path) act('levelSequence.selectSpawn', { path, actorId: null }, 'ui')
+      },
+      onMove: ignore,
+      heldAxes: () => [],
+      onMarquee: marquee.set,
+      onMarqueeSelect: ignore,
+      onDuplicateDrag: ignore,
+      pawn: false,
+      model: false,
+      document: tab,
+      stage: true,
+    }
+    return startWorld(target, events, {
+      ready: made => {
+        made.sync(level, NOTHING_PICKED)
+        const look = level.editorCamera ?? EDITOR_LOOK
+        made.placeCamera(look.position, look.target)
+        setViewport(made)
+        setStatus('ready')
+      },
+      failed: () => setStatus('failed'),
+      leaving: made => {
+        setViewport(null)
+        if (made) handBack(made)
+      },
+    })
+  }, [canvas, tab, level, marquee])
+
+  useEffect(() => (viewport ? followEditorView(viewport, { stage: true }) : undefined), [viewport])
+  // A hidden tab stays in the page: its world would be drawn on every frame.
+  useEffect(() => (viewport ? followWorldRate(viewport, seen) : undefined), [viewport, seen])
+  useEffect(
+    () => (viewport ? followEngineSettings(viewport, () => level) : undefined),
+    [viewport, level],
+  )
+
+  useSequenceTabView(viewport, tab)
+
+  return { viewport, status, marquee }
 }

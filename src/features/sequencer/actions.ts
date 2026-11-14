@@ -1,3 +1,4 @@
+import type { Object3D } from 'trillion3d'
 import { z } from 'zod'
 import { orElse } from '@shared/promises'
 import { frameDuration, secondsToUs, snapToFrame, usToSeconds, type Us } from '@shared/domain/time'
@@ -8,6 +9,8 @@ import { KEPT, LeavingAnswer } from '@/features/shell/Document/unsavedDocuments'
 import { enterSequence, sequencerTrail, shownSequence } from '@/features/shell/documents'
 import { showSequencer } from '@/features/shell/panels'
 import { newId } from '@/helpers/ids'
+import { EDITOR_LOOK, uniqueName } from '@/model/factory'
+import { inHierarchy } from '@/model/hierarchy'
 import { JsonValue, type Actor, type Level } from '@/model/level'
 import { MixGroup, SoundGroup } from '@/model/sound'
 import {
@@ -15,6 +18,7 @@ import {
   Completion,
   Extrapolation,
   Interpolation,
+  isSceneOnly,
   MAX_FPS,
   MIN_FPS,
   SECTION_RATE,
@@ -34,6 +38,7 @@ import {
   addCut,
   addLane,
   bindActors,
+  carryActors,
   ensureAnimTrack,
   putSection,
   removeLane,
@@ -46,6 +51,7 @@ import {
   keyTimesOf,
   markPlayer,
   moveKeys,
+  moveStep,
   putAudio,
   putEvent,
   possessActors,
@@ -57,7 +63,9 @@ import {
   removeEvents,
   removeKeys,
   removeTracks,
+  renameActors,
   setKeys,
+  setsKeys,
   setTrackSettings,
   trackById,
   unbind,
@@ -69,33 +77,40 @@ import { cutAt, sectionsAt } from '@/runtime/sequenceEval'
 import { newKey, settledChannel } from '@/runtime/sequenceCurve'
 import { editorAssets } from '@/vfs/projectUrls'
 import { currentValues } from '@/runtime/sequenceValues'
-import { addActors, removeActors } from '@/model/edits'
+import { addActors, freshCopies, patchedActor, removeActors } from '@/model/edits'
+import { NewActor, makeActor } from '@/features/level/actions'
+import { askedPatch, checkComponents } from '@/features/level/componentObjects'
+import { readLevelFile } from '@/project/levelFiles'
+import { isScenePath } from '@/model/project'
 import {
-  editLevel,
+  editLevelDocument,
   levelDocumentState,
-  requireLevel,
   SCENE_DOCUMENT,
-  useLevelStore,
+  unselectScene,
 } from '@/stores/level'
+import { aimed } from '@/templates/build'
 import { noProject, projectFs } from '@/stores/project'
 import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
 import { LETTERBOX_ASPECTS, SAFE_FRAMES, useSequenceViewOptions } from '@/stores/sequenceView'
 import { normalizePath } from '@/vfs/types'
 import { clipRef, keyRef, keyRefParts, pickedIds } from '@/engines/timeline/sequenceBandRows'
 import { sectionClipLength, storedSectionClip } from './animationClips'
+import { bandPicksIn } from './bandPicks'
 import { createSequenceFile } from './createSequence'
 import { jointMove, SCENE_HISTORY } from './jointHistory'
+import { carriedIn, pickedSpawnOf } from './pickedSpawn'
 import { sequenceDocuments } from './sequenceDocuments'
 import { SEQUENCE_PRESETS, SequencePreset } from './sequenceLibrary'
 import { scrubTo, setPlaying } from './sequencePlayback'
-import {
-  leaving,
-  refuseUnsaidTrail,
-  sequencerCanOpen,
-  settleSequencer,
-  showSequence,
-} from './sequencerTrail'
+import { leaving, refuseUnsaidTrail, settleSequencer, showSequence } from './sequencerTrail'
 import { composedAt } from './subSequences'
+import {
+  actedScene,
+  scenePathOfId,
+  selectedCamera,
+  workingSceneSaid,
+  type ActedScene,
+} from './workingScene'
 
 /**
  * The Sequencer as agents drive it — Level Sequence editing, one action per gesture of
@@ -218,7 +233,7 @@ const PAYLOAD = z
   .record(z.string(), JsonValue)
   .describe('Data the listeners receive, e.g. { "door": "Gate" }')
 
-const FORMAT_HINT = `A Level Sequence is a ${SEQUENCE_EXTENSION} (JSON): { format: "trillion3d.levelSequence", version: 2, template (cinematic | dialogue | intro | gameplay | custom), levelId, fps, start, end, bindings, cuts, events, audio, subs }. It animates the actors of ONE scene (levelId): bindings (an actor by id; player: true makes it the player's pawn wherever it plays, levelSequence.playerBinding) hold tracks — ${TRACK_PROPERTIES.map(property => `${property} (${TRACK_FACTS[property].channels.join(', ')})`).join('; ')} — each track { id, property, channels, completion? }, a channel { keys, preInfinity?, postInfinity? }, a key { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | smartAuto | user | break, arrive, leave (slopes per second), weightMode?: none | arrive | leave | both, arriveWeight?, leaveWeight? (the length of a tangent's handle, in seconds and values; only a cubic user or break key has them, the engine works an auto or smartAuto key's out and a linear key's are its chords) }. A channel goes on past its keys as preInfinity / postInfinity say: constant (the default, held), linear (the end key's slope), cycle, cycleWithOffset (each lap a lap's rise higher), oscillate (every other lap backwards) or none (no value, the actor keeps its own). completion says what a track leaves once the sequence stops or ends: keep (its last frame, the default of the game) or restore (what it found; the editor's preview always restores). Rotation is in degrees, colours 0-1 sRGB, visible 0 or 1. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }], completion? }, restore by default: the model plays its own animation again): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs), endOffset? (µs cut off the clip's end), firstLoopStartOffset? (µs into the cut clip the first lap starts at), reverse?, weight? (a channel: the section's weight over the sequence's clock, 1 where it has no key) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration } say which camera actor the game is seen through; events { at, name, payload, until?, fireForwards?, fireBackwards? } are put on the game's bus (scripts hear game.on(name)) — with until (µs, not before at) an event is told at every frame from at to until, a repeater; fireForwards / fireBackwards (true by default) say whether playing in that direction tells it. Sounds audio { path, start, duration, offset (µs into the file), volume, group?, loop?, easeIn?, easeOut? (µs the volume rises over from the start and falls over to the end), volumeCurve? (a channel, times volume; where it has no value the sound's own volume holds), pitch? (a channel, 1 the sound's own) } and sub-sequences subs { path, start, duration, offset } play on the same clock. Settings: fps, start / end (the playback range, µs). The file holds no playback: a sequencePlayer actor of a scene plays it (level.addActor { kind: "sequencePlayer", patch: { sequence: path, when, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, skipKey, atEnd, bindings } }) — as the scene starts, as the player enters a trigger, on an event, or for a script. Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / onFinished(fn).`
+const FORMAT_HINT = `A Level Sequence is a ${SEQUENCE_EXTENSION} (JSON): { format: "trillion3d.levelSequence", version: 2, template (cinematic | dialogue | intro | gameplay | custom), levelId, fps, start, end, bindings, cuts, events, audio, subs }. levelId is its working scene, the id of the scene it works with (levelSequence.link), or null. The world its tab shows is the world it acts on: while its working scene is open, that scene's world, whose actors it binds, keys, names and cuts to; otherwise a stage of its own, where it acts on what it carries alone. Bindings (an actor by id: of a scene, a possessable; or carried in spawn, a spawnable the sequence builds as it plays; player: true makes it the player's pawn wherever it plays, levelSequence.playerBinding) hold tracks; one whose actor is not in the scene it plays in plays nothing, the rest plays — ${TRACK_PROPERTIES.map(property => `${property} (${TRACK_FACTS[property].channels.join(', ')})`).join('; ')} — each track { id, property, channels, completion? }, a channel { keys, preInfinity?, postInfinity? }, a key { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | smartAuto | user | break, arrive, leave (slopes per second), weightMode?: none | arrive | leave | both, arriveWeight?, leaveWeight? (the length of a tangent's handle, in seconds and values; only a cubic user or break key has them, the engine works an auto or smartAuto key's out and a linear key's are its chords) }. A channel goes on past its keys as preInfinity / postInfinity say: constant (the default, held), linear (the end key's slope), cycle, cycleWithOffset (each lap a lap's rise higher), oscillate (every other lap backwards) or none (no value, the actor keeps its own). completion says what a track leaves once the sequence stops or ends: keep (its last frame, the default of the game) or restore (what it found; the editor's preview always restores). Rotation is in degrees, colours 0-1 sRGB, visible 0 or 1. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }], completion? }, restore by default: the model plays its own animation again): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs), endOffset? (µs cut off the clip's end), firstLoopStartOffset? (µs into the cut clip the first lap starts at), reverse?, weight? (a channel: the section's weight over the sequence's clock, 1 where it has no key) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration } say which camera actor the game is seen through; events { at, name, payload, until?, fireForwards?, fireBackwards? } are put on the game's bus (scripts hear game.on(name)) — with until (µs, not before at) an event is told at every frame from at to until, a repeater; fireForwards / fireBackwards (true by default) say whether playing in that direction tells it. Sounds audio { path, start, duration, offset (µs into the file), volume, group?, loop?, easeIn?, easeOut? (µs the volume rises over from the start and falls over to the end), volumeCurve? (a channel, times volume; where it has no value the sound's own volume holds), pitch? (a channel, 1 the sound's own) } and sub-sequences subs { path, start, duration, offset } play on the same clock. Settings: fps, start / end (the playback range, µs). The file holds no playback: a sequencePlayer actor of a scene plays it (level.addActor { kind: "sequencePlayer", patch: { sequence: path, when, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, skipKey, atEnd, bindings } }) — as the scene starts, as the player enters a trigger, on an event, or for a script. Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / onFinished(fn).`
 
 const family = fileFamily({
   kind: 'levelSequence',
@@ -244,40 +259,155 @@ const edit = (path: string | undefined, change: (sequence: Sequence) => Sequence
 const timeOf = (sequence: Sequence, seconds: number): Us =>
   snapToFrame(secondsToUs(seconds), sequence.fps)
 
-/** The open scene, as long as it is the one the sequence animates. */
-function sceneOf(sequence: Sequence): Level {
-  const level = requireLevel()
-  if (sequence.levelId && sequence.levelId !== level.id)
+/**
+ * Why a scene's actors are refused while a sequence's tab shows its own stage, and how to show the
+ * scene: what the Sequencer's greyed controls say too (`sequencer.needs.shownScene`).
+ */
+const STAGE_SHOWN =
+  "its tab shows its own stage, where it acts on what it carries alone: open the sequence's working scene (level.open), or link the sequence to the open scene (levelSequence.link), first"
+
+/**
+ * The scene `sequence` acts on, the one its tab shows (`actedScene`), for `what` works on that
+ * scene's actors; refused while its tab shows its own stage.
+ */
+function shownScene(sequence: Sequence, what: string): ActedScene {
+  const scene = actedScene(sequence.levelId)
+  if (!scene)
     throw new Error(
-      `This sequence animates another scene (id ${sequence.levelId}), not the open one (${level.id}): open that scene first`,
+      `${what} takes actors of the scene the sequence's tab shows, and ${STAGE_SHOWN}`,
     )
-  return level
+  return scene
 }
 
-/** The sequence made the open scene's when it was nobody's yet: binding claims it. */
-const claimed = (sequence: Sequence, level: Level): Sequence =>
-  sequence.levelId ? sequence : { ...sequence, levelId: level.id }
-
-/** The actors asked for: of the open scene, or spawned by the sequence when it carries them. */
-function actorsOf(level: Level, ids: readonly string[] | undefined, sequence?: Sequence): Actor[] {
-  const wanted = ids ?? useLevelStore.getState().selection
+/**
+ * The actors asked for — or those selected in the scene its tab shows, else the actor of its own
+ * `picked` (`levelSequence.selectSpawn`) where the action takes it —: of that scene, the sequence's
+ * working scene open, or carried by the sequence (its spawnables), which alone it acts on while
+ * its tab shows its own stage. By id — one it carries first, as its tab's view and its preview
+ * take an id an actor of the scene shares (`shownObject`), the binding being the carried one's —,
+ * else by a name only one of the two answers to.
+ */
+function actorsOf(
+  ids: readonly string[] | undefined,
+  sequence: Sequence,
+  picked: Actor | null = null,
+): Actor[] {
+  const scene = actedScene(sequence.levelId)
+  const selection = scene?.selection ?? []
+  // Itself, not by its id: an actor of the scene may share it.
+  if (!ids && selection.length === 0 && picked) return [picked]
+  const wanted = ids ?? selection
   if (wanted.length === 0)
-    throw new Error('No actor given and none selected: pass actorIds (level.get lists them)')
-  const spawned = sequence?.bindings.flatMap(binding => (binding.spawn ? [binding.spawn] : []))
+    throw new Error(
+      scene
+        ? 'No actor given and none selected: pass actorIds (level.get lists them)'
+        : `No actor given: pass actorIds of actors this sequence carries — ${STAGE_SHOWN}`,
+    )
+  const spawned = sequence.bindings.flatMap(binding => (binding.spawn ? [binding.spawn] : []))
+  const sceneActors = scene?.level.actors ?? []
   return wanted.map(id => {
-    const named = (actor: Actor) => actor.id === id || actor.name === id
-    const actor = level.actors.find(named) ?? spawned?.find(named)
-    if (!actor) throw new Error(`No actor ${id} in the open scene`)
+    const byId = (actor: Actor) => actor.id === id
+    const byName = (actor: Actor) => actor.name === id
+    const found = spawned.find(byId) ?? sceneActors.find(byId)
+    const inScene = sceneActors.find(byName)
+    const own = spawned.find(byName)
+    // A name both answer to is not guessed: the agent picks by id.
+    if (!found && inScene && own)
+      throw new Error(
+        `${id} names both an actor of the scene (${inScene.id}) and one this sequence carries (${own.id}): pass its id`,
+      )
+    const actor = found ?? inScene ?? own
+    if (!actor)
+      throw new Error(
+        scene
+          ? `No actor ${id} in the scene the sequence's tab shows, nor carried by this sequence`
+          : `No actor ${id} carried by this sequence: ${STAGE_SHOWN}`,
+      )
     return actor
   })
+}
+
+/** The ids of the actors of the scene `sequence`'s tab shows: none on its own stage. */
+const shownActorIds = (sequence: Sequence): ReadonlySet<string> =>
+  new Set(actedScene(sequence.levelId)?.level.actors.map(actor => actor.id))
+
+/**
+ * What the view the actions reach shows of the actor `id` `sequence` binds: the stand-in of one it
+ * carries — an actor of the scene may share its id, the binding being the carried one's —, else the
+ * scene's; null with no view, or none there.
+ */
+function shownObject(sequence: Sequence, id: string): Object3D | null {
+  const viewport = currentViewport()
+  if (!viewport) return null
+  return carriedIn(sequence, id) ? viewport.standInOf(id) : viewport.objectOf(id)
+}
+
+/** A new actor of the sequence's own, as `levelSequence.spawn` takes it. */
+const OwnActor = NewActor.omit({ parentId: true })
+
+/** Refused when an actor of `kind` is a scene's alone (`isSceneOnly`): no sequence carries it. */
+function refuseSceneOnly(kind: string): void {
+  if (isSceneOnly(kind))
+    throw new Error(
+      `A ${kind} is a scene's own, never an actor a sequence brings itself: a sequence carries a mesh, a light, a camera, a model, a particle effect, an ambient sound, a spring arm or a body capsule`,
+    )
+}
+
+/**
+ * A new actor the sequence brings itself, made as `level.addActor` makes one: named apart from the
+ * actors of the scene its tab shows and the sequence's, and, where no place is given, standing
+ * where the view the actions reach looks from — a camera there, looking where it looks; anything
+ * else where it looks at —, as the reference editors' new camera lands at the viewport's eye.
+ */
+function ownActor(sequence: Sequence, input: z.infer<typeof OwnActor>): Actor {
+  refuseSceneOnly(input.kind)
+  const { position, target } = currentViewport()?.cameraPose() ?? EDITOR_LOOK
+  const camera = input.kind === 'camera'
+  const made = makeActor({
+    ...input,
+    position: input.position ?? (camera ? position : target),
+    rotation: input.rotation ?? (camera ? aimed(position, target) : undefined),
+  })
+  const taken = [
+    ...(actedScene(sequence.levelId)?.level.actors ?? []).map(actor => actor.name),
+    ...sequence.bindings.map(binding => binding.name),
+  ]
+  return input.name ? made : { ...made, name: uniqueName(made.name, taken) }
+}
+
+/**
+ * The actor `id` (or name) the sequence carries itself — a spawnable, its template —; refused for
+ * any other.
+ */
+function carried(sequence: Sequence, id: string): Actor {
+  const spawn = sequence.bindings.find(
+    binding => binding.spawn && (binding.spawn.id === id || binding.spawn.name === id),
+  )?.spawn
+  if (!spawn)
+    throw new Error(
+      `No actor ${id} carried by this sequence: levelSequence.get lists its bindings, a spawnable's with spawnable: true`,
+    )
+  return spawn
 }
 
 const ACTOR_IDS = z
   .array(z.string().min(1))
   .optional()
-  .describe('Actor ids (or names) of the open scene. Default: the actors selected in the editor')
+  .describe(
+    "Actor ids (or names) of the scene the sequence's tab shows — its working scene, open — or of actors the sequence carries (spawnables), which alone it acts on while its tab shows its own stage. Default: the actors selected in that scene",
+  )
 
-const KEY_REF = z.object({ trackId: z.string().min(1), time: SECONDS.describe('Seconds') })
+/** What keys take: as `ACTOR_IDS`, the actor of the sequence's own picked when none is selected. */
+const KEYED_IDS = ACTOR_IDS.describe(
+  "Actor ids (or names) of the scene the sequence's tab shows — its working scene, open — or of actors the sequence carries (spawnables), which alone it acts on while its tab shows its own stage. Default: the actors selected in that scene, else the actor of the sequence's own picked (levelSequence.selectSpawn) — the one way to pick on its stage",
+)
+
+const KEY_REF = z.object({
+  trackId: z.string().min(1),
+  time: SECONDS.describe(
+    "Seconds: the key's very instant, as levelSequence.get lists it (copied back as given); a time the track holds no key at is refused, saying which",
+  ),
+})
 
 const KEY_REFS = z
   .array(KEY_REF)
@@ -304,26 +434,62 @@ const CHANNEL_KEY_REFS = z
     'The keys, by track, time and channel (levelSequence.get lists them). Default: the keys picked in the Sequencer',
   )
 
-/** The keys asked for, or those picked in the Sequencer; refused when there are none. */
-function keysOf(
-  path: string,
-  sequence: Sequence,
-  keys: { trackId: string; time: number; channel?: number }[] | undefined,
-): KeyAt[] {
-  const refs: KeyAt[] = keys
-    ? keys.map(key => ({ ...key, time: timeOf(sequence, key.time) }))
-    : sequencerViewOf(path).selected.flatMap(id => keyRefParts(id) ?? [])
-  if (refs.length === 0) throw new Error('No key given and none picked: pass keys')
-  for (const ref of refs) {
-    const channels = trackById(sequence, ref.trackId)?.track.channels.length
-    if (channels === undefined) throw new Error(`No track ${ref.trackId} in this sequence`)
-    if (ref.channel !== undefined && ref.channel >= channels)
+/** A key as an agent names it: its track, its time in seconds (`levelSequence.get`), a channel. */
+type KeyAsked = { trackId: string; time: number; channel?: number }
+
+/**
+ * The instant of the key `key` names — on its channel, or any of its track's —: its very instant,
+ * the seconds read back to microseconds as `levelSequence.get` lists them, never snapped nor the
+ * nearest; null when no key stands there. ONE reading of a key asked, wherever one is.
+ */
+function keyTimeOf(sequence: Sequence, key: KeyAsked): Us | null {
+  const channels = trackById(sequence, key.trackId)?.track.channels ?? []
+  const shown = key.channel === undefined ? channels : channels.slice(key.channel, key.channel + 1)
+  const asked = secondsToUs(key.time)
+  return shown.some(channel => channel.keys.some(one => one.time === asked)) ? asked : null
+}
+
+/** Why the keys asked are refused: those the sequence does not hold, said by what names them. */
+const noKeys = (missing: readonly KeyAsked[]): string =>
+  `No key ${missing.map(key => `on track ${key.trackId}${key.channel === undefined ? '' : ` channel ${key.channel}`} at ${key.time} s`).join(', ')} in this sequence: levelSequence.get lists its keys`
+
+/**
+ * The keys asked for (`keysAt`), or those picked in the Sequencer that it still holds
+ * (`bandPicksIn`); refused when there are none, or when one asked names nothing.
+ */
+function keysOf(path: string, sequence: Sequence, keys: KeyAsked[] | undefined): KeyAt[] {
+  if (!keys) {
+    const picked = bandPicksIn(path, sequence).flatMap(id => keyRefParts(id) ?? [])
+    if (picked.length === 0) throw new Error('No key given and none picked: pass keys')
+    return picked
+  }
+  if (keys.length === 0) throw new Error('No key given and none picked: pass keys')
+  return keysAt(sequence, keys)
+}
+
+/**
+ * The keys `keys` name, each at its instant (`keyTimeOf`): refused, saying which, when one names a
+ * track the sequence lacks, a channel it lacks, or no key.
+ */
+function keysAt(sequence: Sequence, keys: readonly KeyAsked[]): KeyAt[] {
+  for (const key of keys) {
+    const channels = trackById(sequence, key.trackId)?.track.channels.length
+    if (channels === undefined) throw new Error(`No track ${key.trackId} in this sequence`)
+    if (key.channel !== undefined && key.channel >= channels)
       throw new Error(
-        `Track ${ref.trackId} has ${channels} channels: channel is 0 to ${channels - 1}`,
+        `Track ${key.trackId} has ${channels} channels: channel is 0 to ${channels - 1}`,
       )
   }
-  return refs
+  const found = keys.map(key => ({ ...key, time: keyTimeOf(sequence, key) }))
+  const missing = keys.filter((_, index) => found[index]?.time === null)
+  if (missing.length > 0) throw new Error(noKeys(missing))
+  return found.flatMap(key => (key.time === null ? [] : [{ ...key, time: key.time }]))
 }
+
+/** The pick of the keys `refs`, each once: keys of several channels at one instant are one. */
+const keyPicks = (refs: readonly KeyAt[]): string[] => [
+  ...new Set(refs.map(ref => keyRef(ref.trackId, ref.time))),
+]
 
 /** A section as an agent reads it: every time in seconds. */
 const sectionInSeconds = (section: SequenceAnimSection) => ({
@@ -339,26 +505,25 @@ const sectionInSeconds = (section: SequenceAnimSection) => ({
 })
 
 /**
- * What `get` answers: the sequence, each binding named after its actor now, the head, and the trail
- * the Sequencer went down by to it when it shows it.
+ * What `get` answers: the sequence, its working scene and what its tab shows, each binding named
+ * after its actor now — resolved when the actor is in the scene its tab shows or carried —, the
+ * head, and the trail the Sequencer went down by to it when it shows it.
  */
 function summary(path: string) {
   const sequence = valueOf(path)
-  // The scene, behind a model or a pawn edited in front too: a sequence animates a scene.
-  const level = levelDocumentState(SCENE_DOCUMENT)?.level
-  const inScene = level?.id === sequence.levelId ? level : null
+  const scene = actedScene(sequence.levelId)?.level
   const view = sequencerViewOf(path)
   const { trail } = sequencerTrail()
   return {
     ...family.held(path),
     sequence,
-    scene: inScene ? { id: inScene.id, name: inScene.name } : null,
+    ...workingSceneSaid(sequence),
     bindings: sequence.bindings.map(binding => ({
       id: binding.id,
       actorId: binding.actorId,
       actor:
         binding.spawn?.name ??
-        inScene?.actors.find(actor => actor.id === binding.actorId)?.name ??
+        scene?.actors.find(actor => actor.id === binding.actorId)?.name ??
         null,
       spawnable: binding.spawn !== undefined,
       player: binding.player === true,
@@ -388,7 +553,7 @@ const READ_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.list',
     title: 'actions.levelSequence.list',
-    description: `Lists the Level Sequences (${SEQUENCE_EXTENSION}) of the project: path, the scene id they animate, range in seconds, counts of bindings, cuts and events, whether the editor holds unsaved changes of it. Also the templates levelSequence.create takes. What plays one in a scene is a sequencePlayer actor (level.find { kind: "sequencePlayer" }).`,
+    description: `Lists the Level Sequences (${SEQUENCE_EXTENSION}) of the project: path, levelId (the id of the scene each works with, its working scene; null for none), range in seconds, counts of bindings, cuts and events, whether the editor holds unsaved changes of it. Also the templates levelSequence.create takes. What plays one in a scene is a sequencePlayer actor (level.find { kind: "sequencePlayer" }).`,
     input: z.object({}),
     risk: 'read',
     unavailable: noProject,
@@ -408,11 +573,18 @@ const READ_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.get',
     title: 'actions.levelSequence.get',
-    description: `Reads a Level Sequence as the editor holds it (unsaved edits included) and shows it in the Sequencer: the whole sequence (times in µs), its bindings with the actor each names in the open scene (null when not there) and each track's key times in seconds, the playhead and whether it plays, and trail: the sequences the Sequencer went down through to it (levelSequence.enterSub), outermost first, it last — empty when the Sequencer does not show it. ${FORMAT_HINT}`,
+    description: `Reads a Level Sequence as the editor holds it (unsaved edits included) and shows it in the Sequencer: the whole sequence (times in µs); workingScene, the scene it works with (levelSequence.link), null for none: { id, open: whether it is the scene open, path: its scene file — found among the project's scenes when it is not open, null when none is it any more — and name while open }; tabShows: what its tab shows, "scene" (the open scene's world, live, when that is its working scene) or "stage" (a stage of its own: the sky, lights and grid of a new empty scene and only what the sequence carries — its spawnables, its cameras —, for a sequence of no scene or of a scene not open); its bindings with the actor each names in the scene its tab shows (its working scene, open) or carries (null when neither: unresolved, it plays nothing while the rest plays) and each track's key times in seconds, the playhead and whether it plays, and trail: the sequences the Sequencer went down through to it (levelSequence.enterSub), outermost first, it last — empty when the Sequencer does not show it. ${FORMAT_HINT}`,
     input: z.object({ path: PATH }),
     risk: 'read',
     unavailable: noProject,
-    run: async ({ path }) => summary(await family.target(path)),
+    run: async ({ path }) => {
+      const said = summary(await family.target(path))
+      const scene = said.workingScene
+      if (!scene || scene.open) return said
+      // Not open: its file is looked for, so an agent can open it (level.open) or link another.
+      const found = await scenePathOfId(projectFs(), scene.id)
+      return { ...said, workingScene: { ...scene, path: found } }
+    },
   }),
   defineAction({
     name: 'levelSequence.evaluate',
@@ -447,13 +619,21 @@ const READ_ACTIONS: ActionDef[] = [
 /** What a sequence of version 1 held of how it plays: its sequence player's since (`level.ts`). */
 const MOVED_PLAYBACK = ['loop', 'playRate', 'pauseAtEnd', 'playOnStart']
 
-/** What `levelSequence.settings` answers an agent passing a setting the file no longer holds. */
-const movedPlayback = (issue: z.core.$ZodRawIssue): string | undefined =>
-  issue.code === 'unrecognized_keys' && issue.keys.some(key => MOVED_PLAYBACK.includes(key))
-    ? `${issue.keys.join(', ')}: how a sequence plays is no longer the sequence's but the sequencePlayer actor's that plays it in a scene — loop, playRate, pauseAtEnd, and when for play on start (level.find { kind: "sequencePlayer" }, then level.updateActor; level.addActor { kind: "sequencePlayer", patch: { sequence: path } } places one)`
-    : undefined
+/**
+ * What `levelSequence.settings` answers an agent passing a setting it no longer takes: the
+ * playback the file no longer holds, or the scene it works with, which `levelSequence.link` sets.
+ */
+function movedSetting(issue: z.core.$ZodRawIssue): string | undefined {
+  if (issue.code !== 'unrecognized_keys') return undefined
+  if (issue.keys.some(key => MOVED_PLAYBACK.includes(key)))
+    return `${issue.keys.join(', ')}: how a sequence plays is no longer the sequence's but the sequencePlayer actor's that plays it in a scene — loop, playRate, pauseAtEnd, and when for play on start (level.find { kind: "sequencePlayer" }, then level.updateActor; level.addActor { kind: "sequencePlayer", patch: { sequence: path } } places one)`
+  if (issue.keys.includes('claimOpenScene'))
+    return 'claimOpenScene: the scene a sequence works with is set by levelSequence.link { path, scene: a scene file of the project, or null for none }'
+  return undefined
+}
 
-// Strict: it once took the playback, and an agent that still passes it must learn where it went.
+// Strict: it once took the playback and the scene it animates, and an agent that still passes
+// them must learn where they went.
 const SETTINGS_INPUT = z.strictObject(
   {
     path: PATH,
@@ -465,51 +645,68 @@ const SETTINGS_INPUT = z.strictObject(
       .describe('Frames per second the ruler counts and the head snaps to'),
     start: SECONDS.optional().describe('Seconds: where the playback range starts'),
     end: z.number().positive().optional().describe('Seconds: where the playback range ends'),
-    claimOpenScene: z
-      .boolean()
-      .optional()
-      .describe('Makes it animate the open scene (its levelId)'),
   },
-  { error: movedPlayback },
+  { error: movedSetting },
 )
+
+/** A working scene as an action takes it: a scene file of the project, or null for none. */
+const SCENE_LINK = z
+  .string()
+  .min(1)
+  .nullable()
+  .describe(
+    'The scene the sequence works with, its working scene: a scene file of the project such as "Scenes/Main.scene.json" — while it is open, the sequence’s tab shows its world —, or null for none: the tab then shows a stage of its own (the sky, lights and grid of a new empty scene, and only what the sequence carries). The world its tab shows is the world it acts on: the actors of that scene are bound and keyed while it is open, only what the sequence carries otherwise. It plays in any scene',
+  )
+
+/**
+ * The scene `path` names, as the editor holds it when it is the one open, else as its file says —
+ * read whole: a file that is no valid scene is refused, saying why.
+ */
+async function linkedScene(path: string): Promise<Level> {
+  const open = levelDocumentState(SCENE_DOCUMENT)
+  const at = normalizePath(path)
+  if (open?.level && open.path === at) return open.level
+  if (!isScenePath(at))
+    throw new Error(`No scene at ${at}: a scene file of the project (files.list)`)
+  return readLevelFile(at)
+}
 
 const FILE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.create',
     title: 'actions.levelSequence.create',
-    description: `Creates a Level Sequence for the open scene in <name>${SEQUENCE_EXTENSION} of the folder of the sequences role (Sequences by default, found by its role marker, laid down if missing) or of folder, opens it in its tab — its view of the open scene, its tracks in the Sequencer below — and returns its path and content. One sequence is open at a time: the new one takes the open one's tab and starts a trail of its own, ending the one shown, whose unsaved work — every sequence it went into — saveFirst saves or discardUnsaved drops first; said neither, the call is refused before anything is made, its folder included. With no scene open the file is made alone, as open: false makes it, a sequence's view being one of the open scene; shown says whether its tab shows it — not with no scene open, nor when new work landed on its trail meanwhile, which keeps that trail. Templates: AI Desktop Studio's five open blank on the scene's cameras: cinematic (8 s through the main camera: a cut and its transform and fov tracks), dialogue (10 s cutting between the first two cameras every 2.5 s), intro (the cinematic, played as the scene starts), gameplay (looping under the game's own camera, for a script), custom (empty, 5 s). Every preset is built from the open scene, a model or a pawn edited in front of it included (never from that model's or pawn's actors), and binds that scene (levelId; none with no scene open). A preset played on start or looping places its sequencePlayer actor in that scene, behind a model or a pawn in front too, playing it so, one undoable step of the scene's (player: its id in the answer); with no scene open, or another scene opened meanwhile (a copy of its file too), it places none, and playerNotPlaced says why and gives the level.addActor call that places one. All the others come keyed: the main camera (else one the sequence carries), the actor selected alone in the scene as subject, while the scene is the tab in front (else the scene's first prop, else a stand-in it carries), the selected or first light (else one it carries); moves are measured from each actor's current pose, and named beats are events a script hears with game.on. library.list { kind: "levelSequence" } says what each does, by family. ${FORMAT_HINT}`,
+    description: `Creates a Level Sequence in <name>${SEQUENCE_EXTENSION} of the folder of the sequences role (Sequences by default, found by its role marker, laid down if missing) or of folder, opens it in its tab — the open scene's world when it works with that scene, else a stage of its own —, its tracks in the Sequencer below, and returns its path and content. scene says the scene it works with (its working scene, changed later by levelSequence.link): the open scene by default — behind a model or a pawn edited in front of it too —, none when no scene is open; null for none; or another scene file of the project, which it is built from without opening it — one holding the open scene's id, a copy of its file, is the open scene, as the sequence's tab shows it. One sequence is open at a time: the new one takes the open one's tab and starts a trail of its own, ending the one shown, whose unsaved work — every sequence it went into — saveFirst saves or discardUnsaved drops first; said neither, the call is refused before anything is made, its folder included. open: false makes the file alone; shown says whether its tab shows it — not when new work landed on its trail meanwhile, which keeps that trail. Templates: AI Desktop Studio's five open blank on the cameras of the scene it works with: cinematic (8 s through the main camera: a cut and its transform and fov tracks), dialogue (10 s cutting between the first two cameras every 2.5 s), intro (the cinematic, played as the scene starts), gameplay (looping under the game's own camera, for a script), custom (empty, 5 s). All the others come keyed, built from that scene (never from the actors of a model or a pawn edited in front of it): the main camera (else one the sequence carries), the actor selected alone in the open scene as subject, while the scene is what the tab edited shows — its own tab, or a Level Sequence's showing it, never a sequence's own stage — (else the scene's first prop, else a stand-in it carries), the selected or first light (else one it carries); moves are measured from each actor's current pose, and named beats are events a script hears with game.on. Working with no scene, a keyed template brings every camera, subject and light it needs itself, and ADS's five open blank. A preset played on start or looping places its sequencePlayer actor in the scene it works with while that scene is the one open, behind a model or a pawn in front too, playing it so, one undoable step of the scene's (player: its id in the answer; playerScene: the scene file that holds it — the open scene's, a copy of its file named aside —, null before it has one); working with no scene, with one not open, or another scene opened meanwhile (a copy of its file too), it places none, and playerNotPlaced says why and gives the level.addActor call that places one. library.list { kind: "levelSequence" } says what each does, by family. ${FORMAT_HINT}`,
     input: LeavingAnswer.extend({
       template: SequencePreset.default('cinematic'),
+      scene: SCENE_LINK.optional(),
       ...createFields('Intro', 'sequences'),
     }),
     risk: 'files',
     unavailable: noProject,
-    run: async ({ template, name, folder, open, ...answer }, source) => {
-      // With no scene open the file is made alone, as a Level Sequence asset is made at any time:
-      // its tab, a view of the open scene, shows it once a scene is open.
-      const shows = open && sequencerCanOpen()
+    run: async ({ template, name, folder, open, scene, ...answer }, source) => {
+      // Unsaid, the scene open; none said, none, the template bringing all it needs itself; a scene
+      // file, that scene, read without opening it unless it is the one open.
+      const from = typeof scene === 'string' ? await linkedScene(scene) : scene
       // Needing no wait, said before its folder is laid down.
-      if (shows) refuseUnsaidTrail(source, answer)
+      if (open) refuseUnsaidTrail(source, answer)
       // Its folder and name claimed first, the Sequencer settled then, before the file is made: a
       // name taken drops nothing, and a refusal leaves no file nobody asked for.
-      // The level's tab closed meanwhile, there is no Sequencer left to settle: made alone then.
-      const { leave, drop } = leaving(() =>
-        sequencerCanOpen() ? settleSequencer(source, answer) : Promise.resolve([]),
-      )
+      const { leave, drop } = leaving(() => settleSequencer(source, answer))
       let made: Awaited<ReturnType<typeof createSequenceFile>>
       try {
         made = await createSequenceFile({
           template,
           name,
           folder,
-          leave: shows ? leave : undefined,
+          scene: from,
+          leave: open ? leave : undefined,
         })
       } finally {
         // In the tick the Sequencer shows the new one: its view of the one left would read it back.
         drop()
       }
       if (!made) return KEPT
-      if (shows) family.open(made.path)
+      if (open) family.open(made.path)
       // Work landing on the trail while it was settled keeps it there: said as it is.
       return { ...made, shown: shownSequence() === made.path }
     },
@@ -526,8 +723,8 @@ const FILE_ACTIONS: ActionDef[] = [
   ...family.historyActions({
     path: PATH,
     save: `Writes a Level Sequence to its ${SEQUENCE_EXTENSION}, the sequence as JSON.`,
-    undo: `Undoes the last edit of a Level Sequence (⌘Z in its tab). The sequence whose tab is open with the scene shares ⌘Z with it: the most recent step of the two histories, the scene's and the sequence's, is undone, whichever tab is in front, and \`history\` says which ("${SCENE_HISTORY}" or the sequence's path), as level.undo does. Any other sequence undoes its own history alone.`,
-    redo: `Redoes the last undone edit of a Level Sequence (⇧⌘Z in its tab). For the sequence whose tab is open with the scene, the step redone is the one undone last of the two histories, and \`history\` says which ("${SCENE_HISTORY}" or the sequence's path).`,
+    undo: `Undoes the last edit of a Level Sequence (⌘Z in its tab). The sequence whose tab is open showing the scene — its working scene, open and edited — shares ⌘Z with it: the most recent step of the two histories, the scene's and the sequence's, is undone, whichever tab is in front, and \`history\` says which ("${SCENE_HISTORY}" or the sequence's path), as level.undo does. Any other sequence — one whose tab shows its own stage among them — undoes its own history alone, never a step of the scene.`,
+    redo: `Redoes the last undone edit of a Level Sequence (⇧⌘Z in its tab). For the sequence whose tab is open showing the scene, the step redone is the one undone last of the two histories, and \`history\` says which ("${SCENE_HISTORY}" or the sequence's path).`,
     joint: jointMove,
   }),
 ]
@@ -587,11 +784,10 @@ function sectionExtras(fields: SectionFields, held?: SequenceAnimSection) {
 
 /** The track a section is laid on: the model's, made (and bound) when it has none. */
 function trackFor(sequence: Sequence, actorId: string) {
-  const level = sceneOf(sequence)
-  const [actor] = actorsOf(level, [actorId], sequence)
+  const [actor] = actorsOf([actorId], sequence)
   if (actor?.kind !== 'model')
     throw new Error(`Animation sections play on model actors, not ${actor?.kind ?? 'this'}`)
-  return { actor, ...ensureAnimTrack(claimed(sequence, level), actor, newId) }
+  return { actor, ...ensureAnimTrack(sequence, actor, newId) }
 }
 
 /**
@@ -736,25 +932,75 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.settings',
     title: 'actions.levelSequence.settings',
     description:
-      "Sets a Level Sequence's frame rate or playback range (seconds), or makes it animate the open scene. One undoable step; save with levelSequence.save. How it plays — loop, rate, hold the last frame, when it starts — is the sequencePlayer actor's that plays it in a scene (level.updateActor).",
+      "Sets a Level Sequence's frame rate or playback range (seconds). The scene it works with is levelSequence.link's. One undoable step; save with levelSequence.save. How it plays — loop, rate, hold the last frame, when it starts — is the sequencePlayer actor's that plays it in a scene (level.updateActor).",
     input: SETTINGS_INPUT,
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, fps, start, end, claimOpenScene }) => {
+    run: async ({ path, fps, start, end }) => {
       const at = await edit(path, sequence => {
         const rate = fps ?? sequence.fps
-        // The scene, behind a model or a pawn edited in front too: a sequence animates a scene.
-        const level = claimOpenScene ? (levelDocumentState(SCENE_DOCUMENT)?.level ?? null) : null
-        if (claimOpenScene && !level) throw new Error('No scene is open to animate')
         return {
           ...sequence,
           fps: rate,
           start: start === undefined ? sequence.start : snapToFrame(secondsToUs(start), rate),
           end: end === undefined ? sequence.end : snapToFrame(secondsToUs(end), rate),
-          levelId: level ? level.id : sequence.levelId,
         }
       })
       return summary(at)
+    },
+  }),
+  defineAction({
+    name: 'levelSequence.link',
+    title: 'actions.levelSequence.link',
+    description:
+      "Sets the scene a Level Sequence works with, its working scene, as its Details' Working scene row does: a scene file of the project, or null for none. While that scene is open, the sequence's tab shows its world, live; otherwise — no scene, or one not open — a stage of its own: the sky, lights and grid of a new empty scene and only what the sequence carries (its spawnables, its cameras). Its bindings, keys and cuts stay as they are. The world its tab shows is the world it acts on: it binds, keys, names and cuts to the actors of its working scene while that scene is open — Auto Key keying their edits there, the scene sharing its ⌘Z —, and only what it carries otherwise; a binding whose actor is not in the scene it plays in plays nothing, the rest plays. The scene file is read whole: one that is no valid scene is refused, saying why. One undoable step; save with levelSequence.save.",
+    input: z.object({ path: PATH, scene: SCENE_LINK }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, scene }) => {
+      const levelId = scene === null ? null : (await linkedScene(scene)).id
+      return summary(await edit(path, sequence => ({ ...sequence, levelId })))
+    },
+  }),
+  defineAction({
+    name: 'levelSequence.spawn',
+    title: 'actions.levelSequence.spawn',
+    description:
+      "Adds an actor the sequence brings itself — a spawnable, in no scene file: built when the sequence plays (its tab's preview, play mode, the exported game), taken away when it stops —, bound with a transform track to key: a camera to cut to (levelSequence.addCut), a light, a mesh, a model, an effect. Made as level.addActor makes one, with its fields (kind, shape, light, name, position, rotation, scale, patch), never parented; unnamed, named apart from the actors of the scene its tab shows and the sequence's. Unplaced, a camera stands where the view the actions reach looks from (the sequence's tab's view when it is in front), looking where it looks, and anything else where that view looks at. A player start, a trigger, a group, a constraint, an audio volume or a sequence player is a scene's own: refused. The sequence's tab shows it; the scene's own tab never does. On its tab's own stage, Place Actors, the Place menu, the tool column's add buttons and a drop make one. Its fields are edited with levelSequence.updateSpawn. One undoable step of the sequence; the scene is left as it is. Returns the sequence, actorId and bindingId.",
+    input: OwnActor.extend({ path: PATH }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, ...asked }) => {
+      const at = await family.target(path)
+      const actor = ownActor(valueOf(at), asked)
+      await edit(at, sequence => carryActors(sequence, [actor], newId))
+      const binding = valueOf(at).bindings.find(one => one.actorId === actor.id)
+      return { ...summary(at), actorId: actor.id, bindingId: binding?.id ?? null }
+    },
+  }),
+  defineAction({
+    name: 'levelSequence.updateSpawn',
+    title: 'actions.levelSequence.updateSpawn',
+    description:
+      "Changes fields of an actor a Level Sequence carries itself (a spawnable, levelSequence.spawn), as Details does with it picked (levelSequence.selectSpawn): its default state, saved in the sequence, which it is built with whenever the sequence plays. The patch is level.updateActor's — name, visible, tags, a mesh's size and material (its maps, materialFile), a light's, a camera's, a model's source, an effect's, a sound's…, nested objects merged one level deep, a nested field null cleared; level.actorSchema lists them. transform is its place at rest — where it stands in each channel its transform track does not key, what a drag of the handles on it moves of those channels while Auto Key is off (levelSequence.autoKey); its place over the clock is that track's keys (levelSequence.addKey). Never a parent. Works whatever its tab shows, the scene's world or its own stage; the scene is left as it is. One undoable step of the sequence. Returns the sequence and the actor.",
+    input: z.object({
+      path: PATH,
+      actorId: z.string().min(1).describe('The spawnable, by id or name'),
+      patch: z.record(z.string(), z.unknown()),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, actorId, patch }) => {
+      if (Object.hasOwn(patch, 'parentId'))
+        throw new Error('parentId is not patched here: a sequence’s own actor hangs from nothing')
+      const target = await family.target(path)
+      const spawn = carried(valueOf(target), actorId)
+      const { patch: stored, asked } = askedPatch(patch, () => [spawn.components])
+      checkComponents(asked)
+      const at = await edit(target, sequence =>
+        spawnActors(sequence, [patchedActor(carried(sequence, spawn.id), stored)]),
+      )
+      return { ...summary(at), actor: carried(valueOf(at), spawn.id) }
     },
   }),
   defineAction({
@@ -780,14 +1026,14 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.bind',
     title: 'actions.levelSequence.bind',
     description:
-      'Adds actors of the open scene to a Level Sequence (« Add actor to Sequencer »), each with a transform track, and makes the sequence animate that scene. One undoable step.',
+      "Adds actors of the scene the sequence's tab shows — its working scene, open — to a Level Sequence (« Add actor to Sequencer »), each with a transform track. Refused while its tab shows its own stage (no working scene, or one not open), where it acts on what it carries alone: open its working scene (level.open) or link it to the open scene (levelSequence.link) first. A binding whose actor is not in the scene open when it plays plays nothing, the rest plays. One undoable step.",
     input: z.object({ path: PATH, actorIds: ACTOR_IDS }),
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, actorIds }) => {
       const at = await edit(path, sequence => {
-        const level = sceneOf(sequence)
-        return bindActors(claimed(sequence, level), actorsOf(level, actorIds), newId)
+        shownScene(sequence, 'Binding')
+        return bindActors(sequence, actorsOf(actorIds, sequence), newId)
       })
       return summary(at)
     },
@@ -796,17 +1042,17 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.unbind',
     title: 'actions.levelSequence.unbind',
     description:
-      'Takes bindings out of a Level Sequence with all their tracks and keys. One undoable step.',
+      "Takes bindings out of a Level Sequence with all their tracks and keys. An actor the sequence carries itself (a spawnable) goes from everywhere, the camera cuts to it with it — unless an actor of the scene its tab shows answers to its id (an older file's, a scene copied), whose camera they then put on air; the cuts to an actor of the scene (a possessable) stay, as its camera does. One undoable step.",
     input: z.object({ path: PATH, bindingIds: z.array(z.string().min(1)).min(1) }),
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, bindingIds }) =>
-      summary(await edit(path, sequence => unbind(sequence, bindingIds))),
+      summary(await edit(path, sequence => unbind(sequence, bindingIds, shownActorIds(sequence)))),
   }),
   defineAction({
     name: 'levelSequence.addTrack',
     title: 'actions.levelSequence.addTrack',
-    description: `Adds a track to an actor of the open scene, binding it first when it is not: ${TRACK_PROPERTIES.join(', ')} (lightIntensity and lightColor on lights, materialColor on meshes, fov on cameras, active on particle effects: 1 activates, 0 deactivates), or animation on a model actor (a Skeletal Animation track, one lane, sections added by levelSequence.addAnimation). An actor has one track per property. One undoable step.`,
+    description: `Adds a track to an actor of the scene the sequence's tab shows (its working scene, open) or one the sequence carries, binding it first when it is not: ${TRACK_PROPERTIES.join(', ')} (lightIntensity and lightColor on lights, materialColor on meshes, fov on cameras, active on particle effects: 1 activates, 0 deactivates), or animation on a model actor (a Skeletal Animation track, one lane, sections added by levelSequence.addAnimation). An actor has one track per property. One undoable step.`,
     input: z.object({
       path: PATH,
       actorId: z.string().min(1),
@@ -817,11 +1063,10 @@ const EDIT_ACTIONS: ActionDef[] = [
     run: async ({ path, actorId, property }) => {
       const at = await edit(path, sequence => {
         if (property === 'animation') return trackFor(sequence, actorId).sequence
-        const level = sceneOf(sequence)
-        const [actor] = actorsOf(level, [actorId], sequence)
+        const [actor] = actorsOf([actorId], sequence)
         if (!actor || !appliesTo(property, actor.kind))
           throw new Error(`A ${property} track does not apply to ${actor?.kind ?? 'this'} actors`)
-        return ensureTrack(claimed(sequence, level), actor, property, newId).sequence
+        return ensureTrack(sequence, actor, property, newId).sequence
       })
       return summary(at)
     },
@@ -840,36 +1085,53 @@ const EDIT_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.addKey',
     title: 'actions.levelSequence.addKey',
-    description: `« Add key » (S): keys actors at a time from what they show now in the viewport (or the values given), binding them and adding the track first when needed. A key already at that time takes the new value. property: ${TRACK_PROPERTIES.join(', ')}; default transform; properties keys several at once (every track of a binding, say). values (with one property): one number per channel (transform: x, y, z location, rotation in degrees, scale; colours r, g, b from 0 to 1; visible 0 or 1); a null leaves that channel unkeyed. New keys are cubic with auto tangents (visibility holds), unless interpolation says otherwise. One undoable step.`,
+    description: `« Add key » (S): keys actors at a time from what they show now in the viewport (or the values given), binding them and adding the track first when needed. A key already at that time takes the new value. property: ${TRACK_PROPERTIES.join(', ')}; default transform; properties keys several at once (every track of a binding, say). values (with one property): one number per channel (transform: x, y, z location, rotation in degrees, scale; colours r, g, b from 0 to 1; visible 0 or 1); a null leaves that channel unkeyed. New keys are cubic with auto tangents (visibility holds), unless interpolation says otherwise. The keys it made are then the ones picked in the Sequencer — keepPicks aside: Auto Key's way, the pick stays as it is, what of it still names something. One undoable step.`,
     input: z.object({
       path: PATH,
-      actorIds: ACTOR_IDS,
+      actorIds: KEYED_IDS,
       property: TrackProperty.default('transform'),
       properties: z.array(TrackProperty).min(1).optional(),
       time: SECONDS.optional().describe('Seconds. Default: the playhead'),
       values: z.array(z.number().nullable()).optional(),
       interpolation: Interpolation.optional(),
+      keepPicks: z
+        .boolean()
+        .optional()
+        .describe(
+          "Auto Key's keying, a drag of the handles: the Sequencer's pick is left as it is — what of it still names something —, where by default the keys made become it",
+        ),
     }),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, actorIds, property, properties, time, values, interpolation }) => {
+    run: async input => {
+      const { path, actorIds, property, properties, time, values, interpolation, keepPicks } = input
       const at = await family.target(path)
-      const viewport = currentViewport()
+      // The live picks before the edit: an old pick of a key gone, at the head, never lands on
+      // the key made there.
+      const kept = keepPicks ? bandPicksIn(at, valueOf(at)) : null
+      const picked = new Set<string>()
       await edit(at, sequence => {
-        const level = sceneOf(sequence)
         const when = framedOr(sequence, time, sequencerViewOf(at).playhead)
-        let next = claimed(sequence, level)
-        for (const actor of actorsOf(level, actorIds, sequence))
+        let next = sequence
+        picked.clear()
+        for (const actor of actorsOf(actorIds, sequence, pickedSpawnOf(at)))
           for (const keyed of properties ?? [property]) {
             if (!appliesTo(keyed, actor.kind))
               throw new Error(`A ${keyed} key does not apply to ${actor.name} (${actor.kind})`)
             const made = ensureTrack(next, actor, keyed, newId)
             const given = properties ? undefined : values?.map(value => value ?? undefined)
-            const now = given ?? currentValues(keyed, actor, viewport?.objectOf(actor.id) ?? null)
+            const now = given ?? currentValues(keyed, actor, shownObject(sequence, actor.id))
             next = setKeys(made.sequence, made.trackId, when, now, interpolation)
+            // A key made, by setKeys' own rule: the same values as the key there held still are.
+            const track = trackById(next, made.trackId)?.track
+            if (track && setsKeys(track, now)) picked.add(keyRef(made.trackId, when))
           }
         return next
       })
+      // What it made is what is picked, as a cut or an event added is; Auto Key's leaves the pick.
+      if (kept) {
+        if (kept !== sequencerViewOf(at).selected) patchSequencerView(at, { selected: kept })
+      } else if (picked.size > 0) patchSequencerView(at, { selected: [...picked] })
       return summary(at)
     },
   }),
@@ -892,21 +1154,30 @@ const EDIT_ACTIONS: ActionDef[] = [
     title: 'actions.levelSequence.moveKeys',
     description:
       "Moves keys by a number of seconds (negative earlier, never before 0); a key landing on another replaces it. A key given a channel moves alone, as the Curve Editor moves one curve's key; without one, every channel's key of the track at that time moves, as a diamond of the Sequencer's band. One undoable step; the moved keys stay picked.",
-    input: z.object({ path: PATH, keys: CHANNEL_KEY_REFS, by: z.number().describe('Seconds') }),
+    input: z.object({
+      path: PATH,
+      keys: CHANNEL_KEY_REFS,
+      by: z
+        .number()
+        .describe(
+          'Seconds. Keys all on the frames move by whole frames (the step rounded); with one off them (keyed at a head between two frames), every key moves by the very step, so the one moved by its distance to a frame lands on it. The keys keep their spacing',
+        ),
+    }),
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, keys, by }) => {
       const within = editContext()
       const at = await family.target(path)
       let moved: KeyAt[] = []
+      const delta = secondsToUs(by)
       const move = (sequence: Sequence) => {
         const refs = keysOf(at, sequence, keys)
-        const delta = timeOf(sequence, Math.abs(by)) * Math.sign(by)
-        moved = refs.map(ref => ({ ...ref, time: Math.max(0, ref.time + delta) }))
+        const step = moveStep(refs, delta, sequence.fps)
+        moved = refs.map(ref => ({ ...ref, time: Math.max(0, ref.time + step) }))
         return moveKeys(sequence, refs, delta)
       }
       await within(() => edit(at, move))
-      patchSequencerView(at, { selected: moved.map(ref => keyRef(ref.trackId, ref.time)) })
+      patchSequencerView(at, { selected: keyPicks(moved) })
       return summary(at)
     },
   }),
@@ -914,7 +1185,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.editKeys',
     title: 'actions.levelSequence.editKeys',
     description:
-      "Sets keys' interpolation (cubic, linear, constant), tangent mode (auto, smartAuto, user, break), slopes (arrive, leave, value per second: setting one turns an auto key to user), weights (weightMode, arriveWeight, leaveWeight) or value, on every channel of the track or on one (channel: 0 for x / r). Visibility keys always hold. One undoable step.",
+      "Sets keys' interpolation (cubic, linear, constant), tangent mode (auto, smartAuto, user, break), slopes (arrive, leave, value per second: setting one turns an auto key to user), weights (weightMode, arriveWeight, leaveWeight) or value, on every channel of the track or on one (channel: 0 for x / r). A channel given is every key asked's own: with keys given, it names that channel's key at each time, refused when that channel holds no key there; with the picks, an instant whose channel holds no key is left as it is. Visibility keys always hold. One undoable step.",
     input: z.object({
       path: PATH,
       keys: KEY_REFS,
@@ -935,7 +1206,11 @@ const EDIT_ACTIONS: ActionDef[] = [
     run: async ({ path, keys, ...change }) => {
       const within = editContext()
       const at = await family.target(path)
-      const edited = (sequence: Sequence) => editKeys(sequence, keysOf(at, sequence, keys), change)
+      // The keys asked, read on the channel edited when one is: another channel's key is no key.
+      const asked = keys?.map(key =>
+        change.channel === undefined ? key : { ...key, channel: change.channel },
+      )
+      const edited = (sequence: Sequence) => editKeys(sequence, keysOf(at, sequence, asked), change)
       await within(() => edit(at, edited))
       return summary(at)
     },
@@ -961,14 +1236,16 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.addCut',
     title: 'actions.levelSequence.addCut',
     description:
-      'Puts a camera actor on air from a time (the Camera Cuts track): until the next cut, or the end of the range, unless duration says; the cut it falls in ends there. The game is seen through it while it lasts. One undoable step.',
+      'Puts a camera on air from a time (the Camera Cuts track): until the next cut, or the end of the range, unless duration says; the cut it falls in ends there. The game is seen through it while it lasts. cameraId: a camera of the scene the sequence’s tab shows (its working scene, open) or one the sequence carries; default the camera selected in that scene — none while its tab shows its own stage —, else the camera of the sequence’s own picked (levelSequence.selectSpawn). With none given, selected or picked, the sequence makes a camera of its own — a spawnable, in no scene file, built when it plays —, standing where the view the actions reach looks from (the sequence’s tab’s view when it is in front) and looking where it looks, and puts it on air: as levelSequence.spawn makes one. One undoable step of the sequence; the scene is left as it is. Returns the sequence, cutId, cameraId and spawned (whether the camera was made for it).',
     input: z.object({
       path: PATH,
       cameraId: z
         .string()
         .min(1)
         .optional()
-        .describe('A camera actor id or name. Default: the selected camera'),
+        .describe(
+          "A camera actor id or name, of the scene the sequence's tab shows or carried by the sequence. Default: the camera selected in that scene, else the camera of the sequence's own picked, else a new camera of the sequence",
+        ),
       start: SECONDS.optional().describe('Seconds. Default: the playhead'),
       duration: z.number().positive().optional().describe('Seconds'),
     }),
@@ -977,24 +1254,26 @@ const EDIT_ACTIONS: ActionDef[] = [
     run: async ({ path, cameraId, start, duration }) => {
       const at = await family.target(path)
       const id = newId()
-      await edit(at, sequence => {
-        const level = sceneOf(sequence)
-        // A spawned camera is cut to as a camera of the scene is, as cinematic cameras are.
-        const pick = cameraId
-          ? actorsOf(level, [cameraId], sequence)
-          : actorsOf(level, undefined).filter(actor => actor.kind === 'camera')
-        const camera = pick[0]
-        if (camera?.kind !== 'camera')
-          throw new Error('A camera cut needs a camera actor: pass cameraId, or select one')
-        return addCut(claimed(sequence, level), {
+      // A spawned camera is cut to as a camera of the scene is, as cinematic cameras are.
+      const held = valueOf(at)
+      const picked = pickedSpawnOf(at)
+      const asked = cameraId
+        ? actorsOf([cameraId], held)[0]
+        : (selectedCamera(actedScene(held.levelId)) ?? (picked?.kind === 'camera' ? picked : null))
+      if (cameraId && asked?.kind !== 'camera')
+        throw new Error(`${asked?.name ?? cameraId} is not a camera: a camera cut needs one`)
+      const camera = asked ?? ownActor(held, { kind: 'camera' })
+      const made = asked ? null : camera
+      await edit(at, sequence =>
+        addCut(made ? carryActors(sequence, [made], newId) : sequence, {
           id,
           cameraId: camera.id,
           start: framedOr(sequence, start, sequencerViewOf(at).playhead),
           ...(duration ? { duration: timeOf(sequence, duration) } : {}),
-        })
-      })
+        }),
+      )
       patchSequencerView(at, { selected: [clipRef('cut', id)] })
-      return { ...summary(at), cutId: id }
+      return { ...summary(at), cutId: id, cameraId: camera.id, spawned: made !== null }
     },
   }),
   defineAction({
@@ -1013,7 +1292,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     unavailable: noProject,
     run: async ({ path, cutId, cameraId, start, duration }) => {
       const at = await edit(path, sequence => {
-        const camera = cameraId ? actorsOf(sceneOf(sequence), [cameraId], sequence)[0] : undefined
+        const camera = cameraId ? actorsOf([cameraId], sequence)[0] : undefined
         if (camera && camera.kind !== 'camera') throw new Error(`${camera.name} is not a camera`)
         return editCut(sequence, cutId, {
           ...(camera ? { cameraId: camera.id } : {}),
@@ -1202,14 +1481,15 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.deletePicked',
     title: 'actions.levelSequence.deletePicked',
     description:
-      'Delete: removes what is picked on the band — keys, camera cuts, events, sounds, sub-sequences, animation sections — as one undoable step.',
+      "Delete: removes what is picked on the band — keys, camera cuts, events, sounds, sub-sequences, animation sections — as one undoable step; with nothing picked there, the actor of the sequence's own picked (levelSequence.selectSpawn), its binding, its tracks and the camera cuts to it with it, as levelSequence.unbind takes a binding out.",
     input: z.object({ path: PATH }),
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path }) => {
       const at = await family.target(path)
-      const picked = sequencerViewOf(at).selected
-      if (picked.length === 0) throw new Error('Nothing is picked on the band')
+      // What it still holds: a pick an undo left naming nothing would take Delete's press.
+      const picked = bandPicksIn(at, valueOf(at))
+      if (picked.length === 0) return summary(await unbindPickedSpawn(at))
       await edit(at, sequence => {
         const keys = picked.flatMap(id => keyRefParts(id) ?? [])
         const withoutCuts = removeCuts(removeKeys(sequence, keys), pickedIds(picked, 'cut'))
@@ -1230,7 +1510,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.addSub',
     title: 'actions.levelSequence.addSub',
     description:
-      "Plays another Level Sequence of the project inside this one (the Subsequences and Shots tracks): from time for duration seconds (default its whole playback range), offset seconds into it. Its tracks, camera cuts, events and sounds play with this sequence's; this one's own win where both key the same channel or both have a cut on air. Refused when it animates another scene or would end up playing itself. One undoable step.",
+      "Plays another Level Sequence of the project inside this one (the Subsequences and Shots tracks): from time for duration seconds (default its whole playback range), offset seconds into it. Its tracks, camera cuts, events and sounds play with this sequence's; this one's own win where both key the same channel or both have a cut on air. Whatever scene it works with: a binding of it whose actor is not in the scene open plays nothing, the rest plays. Refused when it would end up playing itself. One undoable step.",
     input: z.object({
       path: PATH,
       sequence: z.string().min(1).describe('The sub-sequence, e.g. "Sequences/Shot1.seq.json"'),
@@ -1247,8 +1527,6 @@ const EDIT_ACTIONS: ActionDef[] = [
         throw new Error(`${subPath} plays ${at} already: it cannot play inside it`)
       const id = newId()
       await edit(at, sequence => {
-        if (inner.levelId && sequence.levelId && inner.levelId !== sequence.levelId)
-          throw new Error(`${subPath} animates another scene (id ${inner.levelId})`)
         const into = secondsToUs(offset ?? 0)
         const length = inner.end - inner.start
         if (into >= length)
@@ -1329,7 +1607,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.spawnable',
     title: 'actions.levelSequence.spawnable',
     description:
-      '« Convert to Spawnable » (spawn: true): the bound actor leaves the scene and the sequence carries it, building it when it plays and taking it away when it stops — in the preview, play mode and the exported game. spawn: false (« Convert to Possessable ») puts it back in the open scene. Two undoable steps: one in the sequence, one in the scene. An actor with a parent or children stays possessed.',
+      "« Convert to Spawnable » (spawn: true): the bound actor leaves the scene the sequence's tab shows and the sequence carries it, building it when it plays and taking it away when it stops — in the preview, play mode and the exported game. spawn: false (« Convert to Possessable ») puts it back in that scene. Either way the actor takes a fresh id, which its binding and the camera cuts to it follow (levelSequence.get lists it): what the sequence carries never shares an id with an actor of a scene, whichever of the two steps is undone. The scene's own document is written, whatever tab is edited (a model's, a pawn's). Refused while its tab shows its own stage (no working scene, or one not open): open its working scene (level.open) or link it to the open scene (levelSequence.link) first. Two undoable steps: one in the sequence, one in the scene. An actor with a parent or children stays possessed; a player start, a trigger, a group, a constraint, an audio volume or a sequence player is a scene's own and is refused.",
     input: z.object({
       path: PATH,
       bindingIds: z.array(z.string().min(1)).min(1),
@@ -1340,7 +1618,11 @@ const EDIT_ACTIONS: ActionDef[] = [
     run: async ({ path, bindingIds, spawn }) => {
       const at = await family.target(path)
       const sequence = valueOf(at)
-      const level = sceneOf(sequence)
+      // The scene the actors leave or come back to: the one its tab shows, written as itself.
+      const { level } = shownScene(
+        sequence,
+        spawn ? 'Convert to Spawnable' : 'Convert to Possessable',
+      )
       const bindings = bindingIds.map(id => {
         const binding = sequence.bindings.find(one => one.id === id)
         if (!binding) throw new Error(`No binding ${id} in this sequence`)
@@ -1350,25 +1632,40 @@ const EDIT_ACTIONS: ActionDef[] = [
         const actors = bindings.flatMap(binding => {
           if (binding.spawn) return []
           const actor = level.actors.find(one => one.id === binding.actorId)
-          if (!actor) throw new Error(`${binding.name} is not in the open scene`)
-          if (actor.parentId || level.actors.some(one => one.parentId === actor.id))
+          if (!actor)
+            throw new Error(`${binding.name} is not in the scene the sequence's tab shows`)
+          if (inHierarchy(level, actor))
             throw new Error(`${actor.name} has a parent or children: unparent it first`)
+          refuseSceneOnly(actor.kind)
           return [actor]
         })
-        await edit(at, held => spawnActors(held, actors))
-        editLevel(`sequencer:spawn:${at}`, current =>
-          removeActors(
-            current,
-            actors.map(actor => actor.id),
-          ),
+        // Under fresh ids: what the sequence carries never shares one with an actor of a scene,
+        // whichever of the two steps one ⌘Z takes back.
+        const { actors: own, fresh } = freshCopies(actors)
+        await edit(at, held => spawnActors(renameActors(held, fresh), own))
+        const ids = actors.map(actor => actor.id)
+        editLevelDocument(
+          SCENE_DOCUMENT,
+          `sequencer:spawn:${at}`,
+          current => removeActors(current, ids),
+          false,
         )
       } else {
         const actors = bindings.flatMap(binding => (binding.spawn ? [binding.spawn] : []))
-        editLevel(`sequencer:possess:${at}`, current => addActors(current, actors))
+        const { actors: placed, fresh } = freshCopies(actors)
+        editLevelDocument(
+          SCENE_DOCUMENT,
+          `sequencer:possess:${at}`,
+          current => addActors(current, placed),
+          false,
+        )
         await edit(at, held =>
-          possessActors(
-            held,
-            actors.map(actor => actor.id),
+          renameActors(
+            possessActors(
+              held,
+              actors.map(actor => actor.id),
+            ),
+            fresh,
           ),
         )
       }
@@ -1397,6 +1694,27 @@ const EDIT_ACTIONS: ActionDef[] = [
     },
   }),
 ]
+
+/**
+ * The actor of its own the sequence `path` has picked taken out of it, its binding and the cuts to
+ * it with it, as `levelSequence.unbind` takes one; refused when none is picked. Answers the path.
+ */
+async function unbindPickedSpawn(path: string): Promise<string> {
+  const spawn = pickedSpawnOf(path)
+  if (!spawn)
+    throw new Error(
+      "Nothing is picked on the band, nor an actor of the sequence's own (levelSequence.selectSpawn)",
+    )
+  const at = await edit(path, sequence =>
+    unbind(
+      sequence,
+      sequence.bindings.flatMap(binding => (binding.spawn?.id === spawn.id ? [binding.id] : [])),
+      shownActorIds(sequence),
+    ),
+  )
+  patchSequencerView(at, { spawnPicked: null })
+  return at
+}
 
 /** Whether `outer` plays inside `inner`, at any depth: what would make a sequence play itself. */
 async function nestsIn(inner: string, outer: string): Promise<boolean> {
@@ -1451,8 +1769,6 @@ function soughtTime(sequence: Sequence, head: Us, to: z.infer<typeof SEEK_TO>): 
 
 /** Why `path` is not in the Sequencer, and how it comes there. */
 function unshownSaid(path: string): string {
-  if (!sequencerCanOpen())
-    return `${path} is not shown: no scene is open, and a sequence's tab is a view of the open scene. Open one first (level.open)`
   const shown = shownSequence()
   // As held, if read: the reason is said whatever the Sequencer has loaded.
   const subs = shown ? (sequenceDocuments.entryOf(shown)?.value.subs ?? []) : []
@@ -1466,16 +1782,13 @@ const VIEW_ACTIONS: ActionDef[] = [
     name: 'levelSequence.play',
     title: 'actions.levelSequence.play',
     description:
-      "Plays or pauses a Level Sequence in the editor (Space): its tab comes forward and the Sequencer comes up below it; the tab's view previews it — the scene's actors it animates move in the scene's own tab too, one scene —, looking through its camera cuts while they are locked (levelSequence.lockCameraCuts), once or round its playback range while the transport loops (levelSequence.loopPreview). It stops once its tab is hidden or the Sequencer put away. Without playing, it toggles. Not an edit.",
+      "Plays or pauses a Level Sequence in the editor (Space): its tab comes forward and the Sequencer comes up below it; the tab's view previews it — on its working scene's world while that scene is open, the actors it animates moving in the scene's own tab too, one scene; else on its own stage, where only what it carries plays —, a binding whose actor is not there playing nothing while the rest plays, looking through its camera cuts while they are locked (levelSequence.lockCameraCuts), once or round its playback range while the transport loops (levelSequence.loopPreview). It stops once its tab is hidden or the Sequencer put away. Without playing, it toggles. Not an edit.",
     input: z.object({ path: PATH, playing: z.boolean().optional() }),
     risk: 'read',
     unavailable: noProject,
     run: async ({ path, playing }) => {
       const at = await family.target(path)
       const next = playing ?? !sequencerViewOf(at).playing
-      // A sequence of another scene is not previewed here: refused, with the reason, rather than
-      // reported as playing. One of no scene (sounds and events alone) plays on its own.
-      if (next && valueOf(at).levelId) sceneOf(valueOf(at))
       // Played unseen it would sound with no Stop in reach — and, while a scene is open, stop the
       // one shown and start again on its own once shown.
       if (next && shownSequence() !== at) throw new Error(unshownSaid(at))
@@ -1514,19 +1827,37 @@ const VIEW_ACTIONS: ActionDef[] = [
     name: 'levelSequence.selectKeys',
     title: 'actions.levelSequence.selectKeys',
     description:
-      'Picks keys in the Sequencer (what removeKeys, moveKeys and editKeys act on when given none). An empty list clears the pick. Not an edit.',
-    input: z.object({
-      path: PATH,
-      keys: z.array(z.object({ trackId: z.string().min(1), time: SECONDS })),
-    }),
+      'Picks keys in the Sequencer (what removeKeys, moveKeys and editKeys act on when given none). An empty list clears the pick; a key the sequence does not hold is refused, saying which, nothing picked. Not an edit.',
+    input: z.object({ path: PATH, keys: z.array(KEY_REF) }),
     risk: 'read',
     unavailable: noProject,
     run: async ({ path, keys }) => {
       const at = await family.target(path)
-      const sequence = valueOf(at)
-      const selected = keys.map(key => keyRef(key.trackId, timeOf(sequence, key.time)))
+      // Refused as the other actions refuse what names nothing: a pick no reader would take.
+      const selected = keyPicks(keysAt(valueOf(at), keys))
       patchSequencerView(at, { selected })
       return { selected: selected.length }
+    },
+  }),
+  defineAction({
+    name: 'levelSequence.selectSpawn',
+    title: 'actions.levelSequence.selectSpawn',
+    description:
+      "Picks an actor a Level Sequence carries itself (a spawnable), as a click on it in the Outliner or in its tab's view does: Details then edits its fields (levelSequence.updateSpawn), its tab's view outlines it and holds it in the transform handles, a drag keying what it moved at the playhead while Auto Key is on (levelSequence.autoKey), moving its place at rest otherwise (levelSequence.updateSpawn's transform), and levelSequence.addKey and levelSequence.addCut take it unless told. While its tab shows the scene's world, the scene's selection is let go, the scene edited or behind a model's tab — and an actor of the scene picked later, or a click on nothing, lets it go in turn. null lets it go. Not an edit. Returns { picked }.",
+    input: z.object({
+      path: PATH,
+      actorId: z.string().min(1).nullable().describe('The spawnable, by id or name; null for none'),
+    }),
+    risk: 'read',
+    unavailable: noProject,
+    run: async ({ path, actorId }) => {
+      const at = await family.target(path)
+      const picked = actorId === null ? null : carried(valueOf(at), actorId).id
+      // Details shows one actor: the scene's selection goes where the tab shows the scene, edited
+      // or waiting behind a model's tab — it would stand beside the pick once the tab comes forward.
+      if (picked !== null && actedScene(valueOf(at).levelId)) unselectScene()
+      patchSequencerView(at, { spawnPicked: picked })
+      return { picked }
     },
   }),
   defineAction({
@@ -1601,7 +1932,7 @@ const VIEW_ACTIONS: ActionDef[] = [
     name: 'levelSequence.autoKey',
     title: 'actions.levelSequence.autoKey',
     description:
-      'Auto Key: while on, an edit of a bound actor in the scene — the gizmo, the Details panel, level.setTransform — keys the channels it changed at the playhead instead of changing the scene, as long as this sequence is previewed in the viewport. One gizmo drag is one undo step of the sequence. Without on, it toggles. Not an edit.',
+      "Auto Key: while on, an edit of a bound actor in the scene the sequence's tab shows — its working scene, open and edited; the gizmo, the Details panel, level.setTransform — keys the channels it changed at the playhead instead of changing the scene, as long as this sequence is previewed in the viewport. An edit of a model's or a pawn's tab, or of the scene while the sequence's tab shows its own stage, stays that document's own. It also decides what a drag of the handles on an actor the sequence carries (levelSequence.selectSpawn) does: on, the channels moved are keyed at the playhead; off, they move its place at rest (levelSequence.updateSpawn's transform), save those its transform track keys, which only a key changes — the log says so, and a drag that moved only those changes nothing. One gizmo drag is one undo step of the sequence. Without on, it toggles. Not an edit.",
     input: z.object({ path: PATH, on: z.boolean().optional() }),
     risk: 'read',
     unavailable: noProject,

@@ -285,7 +285,7 @@
     },
     "levelSequenceNew": {
       "title": "Neue Sequenz",
-      "help": "Öffnet das Fenster Neues Dokument für die Sequenz: ihr Name, ihre Vorlage und ihr Ordner"
+      "help": "Öffnet das Fenster Neues Dokument für die Sequenz: ihr Name, ihre Vorlage, ihre Arbeitsszene und ihr Ordner"
     },
     "sequencerAddKey": {
       "title": "Key setzen",

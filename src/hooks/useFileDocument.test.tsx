@@ -37,4 +37,28 @@ describe('a file document shown', () => {
     await waitFor(() => expect(result.current.value).not.toBeNull())
     expect(result.current.error).toBeNull()
   })
+
+  // Its tab closed on a file it could not read, then opened again: the old failure is neither said
+  // nor built on (a sequence's stage) before the read it asks for answers.
+  it('says no failure of an earlier read once shown again, until its own read answers', async () => {
+    useProjectStore.setState({ fs: memoryFileSystem({ [PATH]: '{ not a sequence' }) })
+    const shown = () =>
+      renderHook(() =>
+        useFileDocument({
+          path: PATH,
+          documents: sequenceDocuments,
+          kind: 'levelSequence',
+          messages: MESSAGES,
+        }),
+      )
+    const first = shown()
+    await waitFor(() => expect(first.result.current.error).toBe('Not read'))
+    first.unmount()
+
+    const again = shown()
+
+    expect(again.result.current.error).toBeNull()
+    expect(sequenceDocuments.useEntries.getState().unreadable[PATH]).toBeUndefined()
+    await waitFor(() => expect(again.result.current.error).toBe('Not read'))
+  })
 })

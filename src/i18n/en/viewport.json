@@ -24,7 +24,8 @@
     },
     "modeName": "Editor mode",
     "modeSection": "{{mode}} · {{section}}",
-    "bookmarkNone": "No bookmark under this digit in this scene: set one first."
+    "bookmarkNone": "No bookmark under this digit in this scene: set one first.",
+    "dropRefused": "Nothing to do with {{name}} here: this view has no use for it where it was dropped."
   },
   "sceneTools": {
     "select": "Select",
@@ -43,6 +44,7 @@
     "duplicateHint": "Puts a copy of the selection in the same place",
     "groupHint": "Files the selection under one group",
     "deleteHint": "Takes what is selected out of the scene",
+    "deleteSequenceHint": "Takes out what is picked in the sequence: the keys, cuts or blocks picked in the band first, else its own actor picked and the cuts to it, else the actors selected in the scene the tab shows",
     "quadHint": "Splits the viewport into four views",
     "snap": "All snaps",
     "snapHint": "Turns the snaps on or off at once. The bar above sets them one by one",

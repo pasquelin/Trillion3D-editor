@@ -271,7 +271,8 @@
     "columnIdHint": "L’identificatore dell’attore, quello citato dalle azioni e dagli script. Quando l’Outliner ha poco spazio, è la prima colonna a cedere, per mantenere leggibile il nome.",
     "openFiles": "Apri un file dell’attore",
     "openFilesHint": "Questo attore è composto da più file — modello, script, materiale, pedina… Il menu li elenca; ciascuno si apre con un doppio clic nel Content Browser.",
-    "openFileHint": "{{kind}} di questo attore: {{path}}. Si apre con un doppio clic nel Content Browser."
+    "openFileHint": "{{kind}} di questo attore: {{path}}. Si apre con un doppio clic nel Content Browser.",
+    "noStageActors": "Questa sequenza non porta ancora nessun attore: la sua scheda mostra un palco vuoto, senza gli attori di una scena."
   },
   "undoHistory": {
     "noLevel": "Nessuna scena né documento aperto: la cronologia di annullamento di quello in primo piano verrà mostrata qui.",

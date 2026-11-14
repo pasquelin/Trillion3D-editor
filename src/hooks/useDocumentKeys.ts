@@ -6,6 +6,7 @@ import {
   reachesVerbPageWide,
   verbOfCommand,
   type Followed,
+  type FrontPasses,
   type FrontRefusals,
   type FrontVerbs,
 } from '@/features/shell/frontVerbs'
@@ -16,10 +17,16 @@ import { hearKey, keysQuiet, type KeyAnswer } from '@/features/shell/shortcuts'
  * verb aimed at what is picked, the one `aims` reads off the document when the key is pressed:
  * Delete takes a picture's adjustment while one is. A verb's `refuses` says why it cannot now,
  * which greys its menu row — and its key does nothing, the page-wide listener asking the row.
+ * `passes`: the key and the verb are left to the level now, as if the document had neither —
+ * Delete with nothing of a sequence's picked takes the scene's selected actors its tab shows.
+ * `keeps`: refused, the key stays the document's, doing nothing, rather than reaching the page's
+ * own — S with nothing to key in a sequence's tab, where the level's S would scale.
  */
 export type DocumentKey = {
   input?: object
   refuses?: (path: string) => string | null
+  passes?: (path: string) => boolean
+  keeps?: true
 } & ({ action: string } | { aims: (path: string) => string })
 
 export type DocumentKeys = Partial<Record<CommandId, DocumentKey>>
@@ -32,7 +39,14 @@ const actionOf = (key: DocumentKey, path: string): string =>
 export const runKey = (key: DocumentKey, path: string, source: ActionSource) =>
   act(actionOf(key, path), { path, ...key.input }, source)
 
-/** What a document's key does: its action, or nothing for a key it does not have. */
+/** Taken, doing nothing: a key a document `keeps` while it refuses it. */
+const KEPT = () => {}
+
+/**
+ * What a document's key does: its action; refused, doing nothing, where it `refuses` now, as its
+ * row is greyed — kept from the page where it `keeps` —; nothing for a key it does not have, or
+ * one it `passes` now.
+ */
 function answerOf(
   path: string,
   keys: DocumentKeys,
@@ -40,7 +54,9 @@ function answerOf(
   source: ActionSource,
 ): KeyAnswer {
   const key = keys[command]
-  return key ? () => runKey(key, path, source) : null
+  if (!key || key.passes?.(path)) return null
+  if (!key.refuses?.(path)) return () => runKey(key, path, source)
+  return key.keeps ? KEPT : 'refused'
 }
 
 /**
@@ -59,6 +75,7 @@ export function windowKeys(
 function verbsOf(path: string, keys: DocumentKeys, follows?: readonly Followed[]): FrontVerbs {
   const verbs: FrontVerbs = {}
   const refuses: FrontRefusals = {}
+  const passes: FrontPasses = {}
   for (const [command, key] of Object.entries(keys)) {
     // `as`: `Object.entries` widens the keys to string; they are `keys`' own command ids.
     const verb = verbOfCommand(command as CommandId)
@@ -66,8 +83,10 @@ function verbsOf(path: string, keys: DocumentKeys, follows?: readonly Followed[]
     verbs[verb] = () => runKey(key, path, 'menu')
     const why = key.refuses
     if (why) refuses[verb] = () => why(path)
+    const leaves = key.passes
+    if (leaves) passes[verb] = () => leaves(path)
   }
-  return { ...verbs, refuses, follows }
+  return { ...verbs, refuses, passes, follows }
 }
 
 /**

@@ -90,6 +90,30 @@ describe('a file read as a document', () => {
     expect(documents.entryOf(PATH)?.value).toEqual({ text: 'newest' })
   })
 
+  // No reader shows it — an agent's read, a tab closed while it read —: the failure is no one's to
+  // say, and a tab opened later must not say it, nor build on it, before its own read answers.
+  it('holds a failed read as unreadable only while a reader shows the file', async () => {
+    const documents = createFileDocuments({ parse })
+    const unreadable = () => documents.useEntries.getState().unreadable[PATH]
+    useProjectStore.setState({ fs: memoryFileSystem({ [PATH]: '{' }) })
+    await expect(documents.ensure(PATH)).rejects.toThrow()
+    expect(unreadable()).toBeUndefined()
+
+    const slow = slowRead({ [PATH]: '{' })
+    useProjectStore.setState({ fs: slow.fs })
+    const closed = documents.shown(PATH)
+    const read = documents.ensure(PATH)
+    closed()
+    slow.release()
+    await expect(read).rejects.toThrow()
+    expect(unreadable()).toBeUndefined()
+
+    const open = documents.shown(PATH)
+    await expect(documents.ensure(PATH)).rejects.toThrow()
+    expect(unreadable()).toBe(true)
+    open()
+  })
+
   it('is refused, not tried again, when no project is open', async () => {
     const documents = createFileDocuments({ parse })
     useProjectStore.setState({ fs: null })

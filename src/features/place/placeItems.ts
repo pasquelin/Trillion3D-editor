@@ -1,4 +1,5 @@
 import { LIGHTS, SHAPES, type ActorKind, type LightType, type Shape } from '@/model/level'
+import { isSceneOnly } from '@/model/sequence'
 import { KIND_ICONS, LIGHT_ICONS, SHAPE_ICONS } from '@/features/outliner/actorIcons'
 import { readRecents, rememberRecent } from '@/helpers/recents'
 
@@ -128,10 +129,20 @@ export const PLACE_MIME = 'application/x-t3d-place'
  *  cameras and sounds are the scene's, where the model is placed. */
 const IN_MODEL: ReadonlySet<ActorKind> = new Set(['mesh', 'group'])
 
-/** Whether `item` may be placed in the document edited: anything in a scene, a part or a group in
- *  a model (`editsModelFile`) — Place Actors and the column's add menus alike. */
-export const placeableIn = (model: boolean) => (item: PlaceItem) =>
-  !model || IN_MODEL.has(item.input.kind)
+/**
+ * Where what is placed lands: the scene, a model's file edited (`editsModelFile`), or a Level
+ * Sequence's own stage in front, as its own actor (`placementOf`).
+ */
+export type PlacedIn = 'scene' | 'model' | 'stage'
+
+/**
+ * Whether `item` may be placed where it lands: anything in a scene, a part or a group in a model,
+ * nothing only a scene holds on a sequence's stage (`isSceneOnly`) — Place Actors, its recents and
+ * the column's add menus alike.
+ */
+export const placeableIn = (where: PlacedIn) => (item: PlaceItem) =>
+  where === 'scene' ||
+  (where === 'model' ? IN_MODEL.has(item.input.kind) : !isSceneOnly(item.input.kind))
 
 const RECENT_KEY = 't3d-editor.recentlyPlaced'
 

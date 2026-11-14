@@ -24,7 +24,8 @@
     },
     "modeName": "Mode de l’éditeur",
     "modeSection": "{{mode}} · {{section}}",
-    "bookmarkNone": "Aucun signet sous ce chiffre dans cette scène : placez-en un d’abord."
+    "bookmarkNone": "Aucun signet sous ce chiffre dans cette scène : placez-en un d’abord.",
+    "dropRefused": "Rien à faire de {{name}} ici : cette vue n’en a pas l’usage là où il a été déposé."
   },
   "sceneTools": {
     "select": "Sélectionner",
@@ -43,6 +44,7 @@
     "duplicateHint": "Poser une copie de la sélection au même endroit",
     "groupHint": "Ranger la sélection sous un même groupe",
     "deleteHint": "Retirer de la scène ce qui est sélectionné",
+    "deleteSequenceHint": "Retire ce qui est choisi dans la séquence : les clés, plans ou blocs choisis dans la bande d’abord, sinon son acteur propre choisi et les plans vers lui, sinon les acteurs sélectionnés dans la scène que montre l’onglet",
     "quadHint": "Partager le viewport en quatre vues",
     "snap": "Tous les magnétismes",
     "snapHint": "Allumer ou éteindre les magnétismes d’un coup. La barre du haut les règle un par un",

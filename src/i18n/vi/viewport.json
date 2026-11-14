@@ -24,7 +24,8 @@
     },
     "modeName": "Chế độ trình chỉnh sửa",
     "modeSection": "{{mode}} · {{section}}",
-    "bookmarkNone": "Chưa có dấu trang nào dưới chữ số này trong cảnh này: hãy đặt một cái trước."
+    "bookmarkNone": "Chưa có dấu trang nào dưới chữ số này trong cảnh này: hãy đặt một cái trước.",
+    "dropRefused": "Không có gì để làm với {{name}} ở đây: khung nhìn này không dùng đến nó ở nơi nó được thả."
   },
   "sceneTools": {
     "select": "Chọn",
@@ -43,6 +44,7 @@
     "duplicateHint": "Đặt một bản sao của vùng chọn ngay tại chỗ cũ",
     "groupHint": "Xếp vùng chọn vào chung một nhóm",
     "deleteHint": "Đưa những gì đang được chọn ra khỏi cảnh",
+    "deleteSequenceHint": "Xóa thứ đang chọn trong chuỗi: trước hết là các key, đoạn cắt camera hoặc khối được chọn trên dải, nếu không thì actor riêng của chuỗi đang được chọn cùng các đoạn cắt tới nó, nếu không nữa thì các actor được chọn trong cảnh mà tab đang hiển thị",
     "quadHint": "Chia khung nhìn thành bốn ô",
     "snap": "Tất cả bắt dính",
     "snapHint": "Bật hoặc tắt các kiểu bắt dính cùng lúc. Thanh phía trên chỉnh từng kiểu một",

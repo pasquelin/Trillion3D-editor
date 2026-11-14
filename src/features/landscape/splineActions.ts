@@ -21,7 +21,7 @@ import {
 import { GroundMaterialChannel } from '@/model/world'
 import { terrainOf } from '@/model/worldEdits'
 import { terrainHeightAt } from '@/runtime/scatterSurface'
-import { editLevel, noLevel, requireLevel } from '@/stores/level'
+import { editLevel, noLevel, noLevelOpen, requireLevel } from '@/stores/level'
 import { splineLength } from './sculptSpline'
 import { selectSpline, useSplineSelection } from './splineSelection'
 import { editorTerrainFiles } from './terrainProject'
@@ -107,7 +107,7 @@ export const SPLINE_ACTIONS: ActionDef[] = [
       'The landscape splines saved in the scene (roads and rivers), of one terrain (id) or of all: each with its control points (x, z, y height, width across, sideFalloff), endFalloff, raise, lower, paint and length in metres; and the edit layer each terrain’s splines are drawn into (terrain.applySplines).',
     input: z.object({ id: z.string().optional() }),
     risk: 'read',
-    unavailable: noLevel,
+    unavailable: noLevelOpen,
     run: ({ id }) => {
       const level = requireLevel()
       const held = landscapeOf(level)

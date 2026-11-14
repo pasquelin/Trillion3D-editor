@@ -16,6 +16,12 @@ export type DetailsTargets = {
   actors: readonly Actor[]
   /** Whether every selected actor is of the anchor's kind, so its kind's sections apply to all. */
   sameKind: boolean
+  /**
+   * Where a patch goes for an actor a Level Sequence carries itself (a spawnable): its template, by
+   * `levelSequence.updateSpawn` — no scene holds it. Its Details then draws the rows a patch
+   * writes alone: none of the engine's own fields, its partition or what reads the scene.
+   */
+  spawn?: (patch: Record<string, unknown>) => void
 }
 
 export const DetailsTargetsContext = createContext<DetailsTargets | null>(null)
@@ -26,12 +32,19 @@ export function useDetailsTargets(actor: Actor): DetailsTargets {
   return held?.ids.includes(actor.id) ? held : { ids: [actor.id], actors: [actor], sameKind: true }
 }
 
-/** `level.updateActor` on every target at once: one undo step for the whole edit. */
+/**
+ * `level.updateActor` on every target at once: one undo step for the whole edit — a sequence's own
+ * actor's template instead (`spawn`).
+ */
 export function usePatch(actor: Actor): (patch: Record<string, unknown>) => void {
-  const { ids } = useDetailsTargets(actor)
+  const { ids, spawn } = useDetailsTargets(actor)
+  if (spawn) return spawn
   return patch =>
     act('level.updateActor', ids.length > 1 ? { ids, patch } : { id: actor.id, patch }, 'ui')
 }
+
+/** Whether `actor` is one a Level Sequence carries itself, edited through its template (`spawn`). */
+export const useSpawned = (actor: Actor): boolean => useDetailsTargets(actor).spawn !== undefined
 
 /** The other targets, typed as the anchor: the panel only gathers actors of the anchor's kind. */
 export function useKindPeers<A extends Actor>(actor: A): A[] {

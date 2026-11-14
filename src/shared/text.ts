@@ -116,6 +116,52 @@ export function closingBrace(text: string, opens: number): number {
   return -1
 }
 
+/** Where the JSON string opening at `opens` closes, escapes skipped; `-1` when it never does. */
+function closingQuote(text: string, opens: number): number {
+  for (let at = opens + 1; at < text.length; at += 1) {
+    if (text[at] === '\\') at += 1
+    else if (text[at] === '"') return at
+  }
+  return -1
+}
+
+/** The first place from `from` that is no JSON whitespace. */
+function pastSpace(text: string, from: number): number {
+  let at = from
+  while (at < text.length && ' \t\n\r'.includes(text[at] ?? '')) at += 1
+  return at
+}
+
+/**
+ * The string the JSON object `text` holds in its own field `key` — never one of an object inside
+ * it —, read up to that field and no further: one field of a file megabytes long, nothing else of
+ * it built. Undefined when `text` is no object, holds no such field, or holds no string there.
+ */
+export function ownStringField(text: string, key: string): string | undefined {
+  let at = pastSpace(text, 0)
+  if (text[at] !== '{') return undefined
+  let depth = 0
+  for (; at < text.length; at += 1) {
+    const char = text[at]
+    if (char === '{' || char === '[') depth += 1
+    else if (char === '}' || char === ']') depth -= 1
+    else if (char === '"') {
+      const end = closingQuote(text, at)
+      if (end < 0) return undefined
+      // A string at the object's own depth followed by a colon is one of its keys.
+      const after = pastSpace(text, end + 1)
+      if (depth === 1 && text[after] === ':' && text.slice(at + 1, end) === key) {
+        const opens = pastSpace(text, after + 1)
+        const closes = text[opens] === '"' ? closingQuote(text, opens) : -1
+        const value = closes < 0 ? undefined : parsedJson(text.slice(opens, closes + 1))
+        return typeof value === 'string' ? value : undefined
+      }
+      at = end
+    }
+  }
+  return undefined
+}
+
 /** What a text holds as JSON, or `undefined` for a text that is not JSON: a file may be anything. */
 export function parsedJson(text: string): unknown {
   try {

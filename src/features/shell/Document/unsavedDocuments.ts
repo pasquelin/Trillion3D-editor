@@ -127,25 +127,20 @@ export const inTurn = <T>(run: () => Promise<T>): Promise<T> => settling('unsave
  * settled as well, the same way, before the leave goes through. Don't save covers the document as
  * it stands when the leave completes: its edits made meanwhile, during other saves, go with it,
  * unasked. In turn (`inTurn`). False on a Cancel; throws, with why, when a save failed
- * (`SavesFailed`).
+ * (`SavesFailed`). Only the documents `only` keeps when it is given: the scene left for another
+ * (`level.open`).
  */
 export async function settleLeaving(
   source: ActionSource,
   answer: LeavingAnswer = UNSAID,
+  only: (document: HeldDocument) => boolean = () => true,
 ): Promise<boolean> {
-  return (
-    (await settleAmong(
-      source,
-      answer,
-      () => true,
-      () => false,
-    )) !== null
-  )
+  return (await settleAmong(source, answer, only, () => false)) !== null
 }
 
 /**
  * `settleLeaving` for the documents `only` keeps, before a view of theirs goes — the sequence the
- * Sequencer stops showing, the open scene replaced (`sequencerTrail.ts`). Those said Don't save
+ * Sequencer stops showing (`sequencerTrail.ts`). Those said Don't save
  * are dropped in turn, as any settling drops them, but for those a view still open shows
  * (`viewed`): answered, for the caller to drop (`dropDocuments`) in the tick that view goes —
  * dropped before, the view would read one back from its file, and hold it for good —, and unsaved

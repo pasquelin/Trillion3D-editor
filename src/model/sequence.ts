@@ -5,8 +5,9 @@ import { Actor, JsonValue, type ActorKind } from './level'
 import { SoundGroup } from './sound'
 
 /**
- * A Level Sequence, a cinematic asset: actors of one scene bound to tracks of keys, the
- * camera cuts that say which camera is on air, and the events a game hears, along one clock.
+ * A Level Sequence, a cinematic asset — a film of its own: actors bound to tracks of keys (of the
+ * scene it plays in, or carried by it), the camera cuts that say which camera is on air, and the
+ * events a game hears, along one clock.
  *
  * The file is this schema as JSON, `<name>.seq.json`, as a scene is its own in `.scene.json`:
  * what the editor holds is what it writes, and a file reads back through `sequenceFile.ts`. Times
@@ -221,7 +222,31 @@ export const SequenceAnimTrack = z.object({
 })
 export type SequenceAnimTrack = z.infer<typeof SequenceAnimTrack>
 
-/** An actor of the scene, by its id — a possessable — and the tracks that drive it. */
+/**
+ * What only a scene holds, never an actor a sequence carries: where its player starts, its
+ * volumes — a trigger's events, an audio volume's walls round its sounds —, a joint between its
+ * bodies, a group of its actors, where a sequence's own hangs from nothing, and a sequence player,
+ * which plays a sequence in the scene that holds it.
+ */
+const SCENE_ONLY: ReadonlySet<string> = new Set<ActorKind>([
+  'playerStart',
+  'trigger',
+  'group',
+  'constraint',
+  'audioVolume',
+  'sequencePlayer',
+])
+
+/**
+ * Whether an actor of `kind` is a scene's alone (`SCENE_ONLY`): `levelSequence.spawn` and Convert
+ * to Spawnable refuse it, and a sequence's own stage offers none to place.
+ */
+export const isSceneOnly = (kind: string): boolean => SCENE_ONLY.has(kind)
+
+/**
+ * An actor of the scene it plays in, by its id — a possessable —, or one it carries (`spawn`), and
+ * the tracks that drive it.
+ */
 export const SequenceBinding = z.object({
   id: z.string().min(1),
   actorId: z.string().min(1),
@@ -231,7 +256,7 @@ export const SequenceBinding = z.object({
     .describe(
       "The player's pawn: wherever the sequence plays, the binding drives the pawn the player plays (on foot the Player Start the game began at, its model taking the Skeletal Animation track; the vehicle or aircraft driven), whatever actorId names. actorId stays the stand-in the Sequencer previews on — its spawn, for a spawnable: the game never builds it. With no pawn its tracks play nothing, the rest plays",
     ),
-  /** The actor's name when it was bound: what the row says when the actor is not in the scene. */
+  /** The actor's name when it was bound: what the row says when the scene open lacks it. */
   name: z.string(),
   tracks: z.array(SequenceTrack),
   /** A model's Skeletal Animation track; absent, the sequence leaves its animation alone. */
@@ -248,7 +273,7 @@ export type SequenceBinding = z.infer<typeof SequenceBinding>
 /** One camera on air from `start` for `duration` — ADS's `CameraShot`, a camera cut section. */
 export const CameraCut = z.object({
   id: z.string().min(1),
-  /** A camera actor of the scene. */
+  /** A camera actor of the scene, or one the sequence carries. */
   cameraId: z.string().min(1),
   start: z.number().int().min(0),
   duration: z.number().int().positive(),
@@ -328,7 +353,12 @@ export const Sequence = z
     format: z.literal(FORMAT),
     version: z.literal(SEQUENCE_VERSION),
     template: SequenceTemplate,
-    /** The scene (`Level.id`) whose actors it binds: the one the Sequencer previews it on. */
+    /**
+     * Its working scene (`Level.id`), the one the person linked it to, or none: the scene its tab
+     * shows while it is open. The world its tab shows is the world it acts on: that scene's actors
+     * while it is open, what it carries otherwise (`workingScene.ts`). A binding whose actor is not
+     * in the scene it plays in plays nothing.
+     */
     levelId: z.string().nullable(),
     /** Display rate: the frames the ruler counts and the head snaps to. */
     fps: z.number().min(MIN_FPS).max(MAX_FPS),

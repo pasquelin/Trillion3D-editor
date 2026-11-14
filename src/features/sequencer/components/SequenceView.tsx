@@ -1,54 +1,64 @@
 import { mdiAspectRatio, mdiCropFree } from '@mdi/js'
 import type { IDockviewPanelProps } from 'dockview-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
+import { INLINE_LINK, VIEWPORT_READOUT } from '@/components/styles'
 import { ToggleMenu } from '@/components/ToggleMenu/ToggleMenu'
 import { ToolButton } from '@/components/ToolButton'
 import { ValueGrid } from '@/components/ValueGrid/ValueGrid'
 import { act } from '@/core/actions/registry'
-import type { BorrowedViewport } from '@/engine/viewport'
-import { fileTitleOf, useSequenceTabSeen, type DocumentParams } from '@/features/shell/documents'
+import type { Viewport } from '@/engine/viewport'
+import {
+  fileTitleOf,
+  openDocumentIds,
+  useSequenceTabSeen,
+  type DocumentParams,
+} from '@/features/shell/documents'
+import { sequenceSceneDrops, stageDrops } from '@/features/viewport/dropAsset'
 import { SceneViewFrame } from '@/features/viewport/LevelDocument'
-import { useBorrowedViewport } from '@/features/viewport/useViewport'
+import { useBorrowedViewport, useStageViewport } from '@/features/viewport/useViewport'
+import { cn } from '@/helpers/cn'
 import { formatDecimal } from '@/helpers/format'
-import { tipFor } from '@/helpers/tooltip'
+import { HINT_TOP, tipFor } from '@/helpers/tooltip'
 import { widestOf } from '@/helpers/widest'
 import { useSequencePreview } from '@/hooks/useSequencePreview'
+import type { Level } from '@/model/level'
 import type { Sequence } from '@/model/sequence'
 import { documentIn, SCENE_DOCUMENT, useLevelStore, type LevelState } from '@/stores/level'
+import { patchSequencerView } from '@/stores/sequencer'
 import { LETTERBOX_ASPECTS, SAFE_FRAMES, useSequenceViewOptions } from '@/stores/sequenceView'
 import { holdAutoKey } from '../autoKey'
+import { usePickedSpawn } from '../pickedSpawn'
 import { setPlaying } from '../sequencePlayback'
 import { useHeldSequence } from '../useHeldSequence'
+import { stageLevel, useTabLevelId, useWorkingScene } from '../workingScene'
 
 /**
- * The name of the scene a sequence animates, as its tab names it; null for a sequence of no scene
- * or of another one.
- */
-function sceneNameOf(state: LevelState, sequence: Sequence | null): string | null {
-  const scene = documentIn(state, SCENE_DOCUMENT)
-  if (!scene?.level || !scene.path || !sequence || sequence.levelId !== scene.level.id) return null
-  return fileTitleOf(scene.path)
-}
-
-/**
- * A Level Sequence's tab: its own view of the open scene (`useBorrowedViewport`) — the scene's
- * actors as the scene's own tab edits them, live in both, and the sequence's stand-ins, which this
- * view alone draws —, the frame under the head previewed there, and how it is looked through: the
- * camera cuts when locked, a letterbox, safe frames. Its tracks are worked in the Sequencer below
- * (`SequencerPanel`). Named after the sequence and the scene it animates: « Intro — Main ».
+ * A Level Sequence's tab, a film's own view. Working with the scene that is open (its working
+ * scene, `workingScene.ts`), it is a second view of that scene's world (`useBorrowedViewport`) —
+ * the scene's actors as the scene's own tab edits them, live in both, and the sequence's
+ * stand-ins, which this view alone draws —, named after both: « Intro — Main ». Working with no
+ * scene, or with one that is not open, it is a stage of its own (`useStageViewport`): the sky,
+ * lights and grid of a new empty scene and only what the sequence brings itself, named after the
+ * sequence alone — and, for a scene not open, a line saying so with a way to open it. The frame
+ * under the head is previewed in either, looked through as asked: the camera cuts when locked, a
+ * letterbox, safe frames. Its tracks are worked in the Sequencer below (`SequencerPanel`).
  */
 export function SequenceView({ params, api }: IDockviewPanelProps<DocumentParams>) {
   const { t } = useTranslation()
   const { path } = params
-  const canvas = useRef<HTMLCanvasElement | null>(null)
   const seen = useSequenceTabSeen()
-  const { viewport, status, marquee } = useBorrowedViewport(canvas, api.id, seen)
   const sequence = useHeldSequence(path, true).value
-  const scene = useLevelStore(state => sceneNameOf(state, sequence))
-  const title = scene
-    ? t('sequencer.tabTitle', { sequence: fileTitleOf(path), scene })
+  // What the panels and the level's commands go by too (`stageInFront`): one that cannot be read
+  // shows a stage, its reason said in the Sequencer.
+  const levelId = useTabLevelId(path)
+  const scene = useWorkingScene(levelId ?? null)
+  // The scene open before it has a file, by its own name.
+  const shown =
+    scene.link === 'open' ? (scene.path ? fileTitleOf(scene.path) : scene.name) || null : null
+  const title = shown
+    ? t('sequencer.tabTitle', { sequence: fileTitleOf(path), scene: shown })
     : fileTitleOf(path)
 
   useEffect(() => {
@@ -62,6 +72,50 @@ export function SequenceView({ params, api }: IDockviewPanelProps<DocumentParams
     if (!seen) setPlaying(path, false)
   }, [seen, path])
 
+  // Read first: a stage made for a sequence that turns out to work with the open scene would be a
+  // world made for nothing.
+  if (levelId === undefined) return null
+  // Keyed: each draws into a canvas of its own, the one going with its world or its view.
+  return scene.link === 'open' ? (
+    <SequenceSceneView key="scene" tab={api.id} path={path} sequence={sequence} seen={seen} />
+  ) : (
+    <SequenceStageView
+      key="stage"
+      tab={api.id}
+      path={path}
+      sequence={sequence}
+      seen={seen}
+      note={
+        scene.link === 'closed' && !scene.looking ? <ClosedSceneNote path={scene.path} /> : null
+      }
+    />
+  )
+}
+
+type ViewProps = { tab: string; path: string; sequence: Sequence | null; seen: boolean }
+
+/** The scene's selection, edited or behind a model's tab: written anew by every pick in it. */
+const sceneSelection = (state: LevelState) => documentIn(state, SCENE_DOCUMENT)?.selection
+
+/**
+ * The open scene's world, seen from the sequence's tab through an eye of its own. An actor of the
+ * scene picked, or a click on nothing — any pick in the scene — lets the sequence's own go
+ * (`levelSequence.selectSpawn`), which lets the scene's selection go in turn: Details shows one
+ * actor, the handles and S take it. Shown again — linked, its scene opened, a ⌘Z — over a scene
+ * whose selection stood meanwhile, the one its own tab showed all along, the pick made on the
+ * stage goes.
+ */
+function SequenceSceneView({ tab, path, sequence, seen }: ViewProps) {
+  const canvas = useRef<HTMLCanvasElement | null>(null)
+  const { viewport, status, marquee } = useBorrowedViewport(canvas, tab, seen)
+  useEffect(() => {
+    if ((sceneSelection(useLevelStore.getState())?.length ?? 0) > 0)
+      patchSequencerView(path, { spawnPicked: null })
+    return useLevelStore.subscribe((now, before) => {
+      if (sceneSelection(now) !== sceneSelection(before))
+        patchSequencerView(path, { spawnPicked: null })
+    })
+  }, [path])
   return (
     <SceneViewFrame
       canvas={canvas}
@@ -70,29 +124,100 @@ export function SequenceView({ params, api }: IDockviewPanelProps<DocumentParams
       marquee={marquee}
       bar={<SequenceViewBar />}
       kind="levelSequence"
+      drops={sequenceSceneDrops(path)}
       under={<SequenceFrames />}
     >
-      {viewport && seen && <SequencePreview viewport={viewport} path={path} sequence={sequence} />}
+      {viewport && seen && (
+        <SequencePreview viewport={viewport} path={path} sequence={sequence} stage={null} />
+      )}
     </SceneViewFrame>
   )
 }
 
 /**
+ * The sequence's own stage: a world of its own, released with the tab. What is dropped on it is the
+ * sequence's own, an actor it brings itself or a dress of one (`stageDrops`): it shows no scene to
+ * land in.
+ */
+function SequenceStageView({ tab, path, sequence, seen, note }: ViewProps & { note: ReactNode }) {
+  const canvas = useRef<HTMLCanvasElement | null>(null)
+  const level = stageLevel()
+  const { viewport, status, marquee } = useStageViewport(canvas, tab, seen, level)
+  return (
+    <SceneViewFrame
+      canvas={canvas}
+      viewport={viewport}
+      status={status}
+      marquee={marquee}
+      bar={<SequenceViewBar />}
+      kind="levelSequence"
+      drops={stageDrops(path, () => openDocumentIds().includes(tab))}
+      under={
+        <>
+          <SequenceFrames />
+          {note}
+        </>
+      }
+    >
+      {viewport && seen && (
+        <SequencePreview viewport={viewport} path={path} sequence={sequence} stage={level} />
+      )}
+    </SceneViewFrame>
+  )
+}
+
+/**
+ * The line a stage says for a sequence whose working scene is not open: which, and the way to open
+ * it — its tab then shows the scene's world. A scene no file holds any more is said gone. In the
+ * start corner, where a canvas says what its picture is (`CanvasReadout`): the bottom centre is the
+ * walk's keys' (`ViewportNavigationHint`), the end corner the axes'.
+ */
+function ClosedSceneNote({ path }: { path: string | null }) {
+  const { t } = useTranslation()
+  const scene = path ? fileTitleOf(path) : null
+  return (
+    <div className={cn(VIEWPORT_READOUT, 'start-2 bottom-2 flex items-center gap-2')}>
+      <span>{scene ? t('sequencer.stage.closed', { scene }) : t('sequencer.stage.gone')}</span>
+      {path && scene && (
+        <button
+          type="button"
+          data-sc="sequenceView.openScene"
+          className={cn(INLINE_LINK, 'pointer-events-auto')}
+          {...HINT_TOP(t('sequencer.stage.openHint', { scene }))}
+          onClick={() => act('level.open', { path }, 'ui')}
+        >
+          {t('sequencer.stage.open', { scene })}
+        </button>
+      )}
+    </div>
+  )
+}
+
+/**
  * The sequence previewed in its tab's view, while the tab is on screen: hidden, what it wrote goes
- * back to the scene's values, as the scene's own tab then shows them. A component of its own: the
- * preview follows the whole level and the head, and the tab around it would otherwise render again
- * on every frame of play and every gizmo step.
+ * back to the scene's values, as the scene's own tab then shows them. On the open scene's world,
+ * or on a `stage` and what it draws. The actor of its own picked is outlined there and held by the
+ * handles (`setSpawnPicked`). A component of its own: the preview follows the whole level and the
+ * head, and the tab around it would otherwise render again on every frame of play and every gizmo
+ * step.
  */
 function SequencePreview({
   viewport,
   path,
   sequence,
+  stage,
 }: {
-  viewport: BorrowedViewport
+  viewport: Viewport
   path: string
   sequence: Sequence | null
+  stage: Level | null
 }) {
-  useSequencePreview(viewport, path, sequence)
+  useSequencePreview(viewport, path, sequence, stage)
+  const picked = usePickedSpawn(path)?.id ?? null
+  useEffect(() => {
+    viewport.setSpawnPicked(picked)
+    return () => viewport.setSpawnPicked(null)
+  }, [viewport, picked])
   return null
 }
 

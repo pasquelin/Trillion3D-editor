@@ -1,5 +1,5 @@
 import { sameOrder } from '@shared/collections'
-import { frameDuration, type Us } from '@shared/domain/time'
+import { frameDuration, snapToFrame, type Us } from '@shared/domain/time'
 import {
   sideHandle,
   keepsWeights,
@@ -163,8 +163,30 @@ export function bindActors(
   )
 }
 
-export const unbind = (sequence: Sequence, bindingIds: readonly string[]): Sequence =>
-  withBindings(sequence, withoutIds(sequence.bindings, bindingIds))
+/**
+ * The bindings taken out, their tracks with them. An actor the sequence carries goes from
+ * everywhere, the cuts to it with it — nothing else would ever put it on air —, unless an actor of
+ * the scene its tab shows answers to its id (`inScene`: an older file's, a scene copied), whose
+ * camera those cuts then put on air; the cuts to an actor of the scene stay, as its camera does.
+ */
+export function unbind(
+  sequence: Sequence,
+  bindingIds: readonly string[],
+  inScene: ReadonlySet<string>,
+): Sequence {
+  const gone = new Set(bindingIds)
+  // The carried actor by its own id, as a cut, the band and the preview name it.
+  const carried = new Set(
+    sequence.bindings.flatMap(binding => {
+      const spawn = gone.has(binding.id) ? binding.spawn : undefined
+      return spawn && !inScene.has(spawn.id) ? [spawn.id] : []
+    }),
+  )
+  return {
+    ...withBindings(sequence, withoutIds(sequence.bindings, bindingIds)),
+    cuts: sequence.cuts.filter(cut => !carried.has(cut.cameraId)),
+  }
+}
 
 /** The actor's track of that property, made (and the actor bound) when it has none. */
 export function ensureTrack(
@@ -359,6 +381,17 @@ const settled = (
   ),
 })
 
+/** A value `setKeys` keys a channel with: a finite number, nothing else. */
+const keying = (value: number | undefined): value is number =>
+  value !== undefined && Number.isFinite(value)
+
+/**
+ * Whether `setKeys` with `values` keys `track` at all: a value it keys with given to one of its
+ * channels — a key made even where the key there already held it.
+ */
+export const setsKeys = (track: SequenceTrack, values: readonly (number | undefined)[]): boolean =>
+  track.channels.some((_, index) => keying(values[index]))
+
 /**
  * Keys every channel given a value at `time` — « Add key »: a key already there keeps its
  * interpolation and tangents and takes the new value. A visibility key always holds.
@@ -379,7 +412,7 @@ export function setKeys(
       ? track
       : settled(track, (keys, index) => {
           const value = values[index]
-          if (value === undefined || !Number.isFinite(value)) return [...keys]
+          if (!keying(value)) return [...keys]
           const own = keys.find(key => key.time === time)
           const key = own
             ? { ...own, value, ...(interpolation ? { interpolation: mode } : {}) }
@@ -418,9 +451,21 @@ export function removeKeys(sequence: Sequence, refs: readonly KeyAt[]): Sequence
   })
 }
 
-/** The keys moved by `delta`, never before zero; a moved key lands over one standing there. */
+/**
+ * The step a move of the keys at `refs` takes, one for all so none meet another or pass it: keys
+ * all on the frames move by whole frames (`delta` rounded), so they stay on them; with one off them
+ * (keyed at a head between two frames), by the very step — the key a drag grabbed lands on the frame
+ * it reached.
+ */
+export function moveStep(refs: readonly KeyAt[], delta: Us, fps: number): Us {
+  const framed = refs.every(ref => snapToFrame(ref.time, fps) === ref.time)
+  return framed ? Math.round(delta / frameDuration(fps)) * frameDuration(fps) : delta
+}
+
+/** The keys moved by one `moveStep`, never before zero; a moved key lands over one standing there. */
 export function moveKeys(sequence: Sequence, refs: readonly KeyAt[], delta: Us): Sequence {
-  if (delta === 0) return sequence
+  const step = moveStep(refs, delta, sequence.fps)
+  if (step === 0) return sequence
   const picked = refsByTrack(refs)
   return mapTracks(sequence, track => {
     const times = picked.get(track.id)
@@ -429,7 +474,7 @@ export function moveKeys(sequence: Sequence, refs: readonly KeyAt[], delta: Us):
       ...keys.filter(key => !picks(times, key, channel)),
       ...keys
         .filter(key => picks(times, key, channel))
-        .map(key => ({ ...key, time: Math.max(0, key.time + delta) })),
+        .map(key => ({ ...key, time: Math.max(0, key.time + step) })),
     ])
   })
 }
@@ -620,6 +665,16 @@ export function spawnActors(sequence: Sequence, actors: readonly Actor[]): Seque
   }
 }
 
+/**
+ * Actors the sequence brings itself, in no scene file: each bound with a transform track and
+ * carried by its binding (a spawnable).
+ */
+export const carryActors = (
+  sequence: Sequence,
+  actors: readonly Actor[],
+  newId: () => string,
+): Sequence => spawnActors(bindActors(sequence, actors, newId), actors)
+
 /** « Convert to Possessable »: the bindings name actors of the scene again. */
 export function possessActors(sequence: Sequence, actorIds: readonly string[]): Sequence {
   const back = new Set(actorIds)
@@ -646,6 +701,26 @@ export function markPlayer(sequence: Sequence, ids: readonly string[], player: b
       if (!marked.has(binding.id)) return binding
       const { player: _was, ...own } = binding
       return player ? { ...own, player: true } : own
+    }),
+  }
+}
+
+/**
+ * The bindings of the actors `fresh` names, and the cuts to them, following each to its new id:
+ * an actor converted to the sequence's own or back takes a fresh one, its tracks staying on its
+ * binding's. What a binding carries is left as it is: `spawnActors` lays it, `possessActors` drops
+ * it.
+ */
+export function renameActors(sequence: Sequence, fresh: ReadonlyMap<string, string>): Sequence {
+  return {
+    ...sequence,
+    bindings: sequence.bindings.map(binding => {
+      const id = fresh.get(binding.actorId)
+      return id ? { ...binding, actorId: id } : binding
+    }),
+    cuts: sequence.cuts.map(cut => {
+      const id = fresh.get(cut.cameraId)
+      return id ? { ...cut, cameraId: id } : cut
     }),
   }
 }

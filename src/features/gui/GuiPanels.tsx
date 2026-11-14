@@ -1,4 +1,5 @@
 import { Details } from '@/features/details/Details'
+import { SpawnDetails } from '@/features/details/SpawnDetails'
 import { DetailsSearchFrame } from '@/features/details/DetailsSearchFrame'
 import { FoliageDetails, useFoliageDetails } from '@/features/foliage/FoliageDetails'
 import { LandscapeDetails, useLandscapeDetails } from '@/features/landscape/LandscapeDetails'
@@ -11,6 +12,8 @@ import {
   SequenceDetails,
   useSequenceDetails,
 } from '@/features/sequencer/components/SequenceDetails'
+import { usePickedSpawn } from '@/features/sequencer/pickedSpawn'
+import { useStageInFront } from '@/features/sequencer/workingScene'
 import {
   documentIdParts,
   useFrontDocument,
@@ -104,10 +107,24 @@ export function DetailsPanel() {
   // In Foliage mode, the palette's current type or volume.
   const foliage = useEditorStore(state => state.mode === 'foliage')
   const foliageShown = useFoliageDetails()
-  // A sequence's tab in front: its settings and what its band has picked, over the selected actor.
-  // The scene's panels stay offered with it, and Auto Key keys what Details edits on that actor.
+  // A sequence's tab in front: its settings and what its band has picked, over the actor picked —
+  // one it carries itself, edited on its template, or one selected in the scene it shows, whose
+  // edits Auto Key keys. On its own stage, never the scene's: its actors are not in that world.
   const sequence = useSequenceDetails()
-  if (sequence) return <Details above={<SequenceDetails key={sequence} path={sequence} />} />
+  const stage = useStageInFront()
+  const spawn = usePickedSpawn(sequence)
+  if (sequence)
+    return (
+      <Details
+        alone={stage || spawn !== null}
+        above={
+          <>
+            <SequenceDetails key={sequence} path={sequence} />
+            {spawn && <SpawnDetails path={sequence} actor={spawn} />}
+          </>
+        }
+      />
+    )
   // A model's Animation mode: how the motion shown is adapted, alone — a motion poses the bones,
   // whose rest pose is the Skeleton mode's to edit.
   if (animating && model)

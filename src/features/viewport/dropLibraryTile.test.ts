@@ -1,9 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Viewport } from '@/engine/viewport'
 import type { LibraryEntry } from '@/features/library/libraryCatalog'
 import { i18n } from '@/i18n/i18n'
 import { createActor, emptyLevel } from '@/model/factory'
+import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { emptySequence } from '@/model/sequence'
 import { openLevel } from '@/stores/level'
+import { stageDrops } from './dropAsset'
 import { dropLibraryTile } from './dropLibraryTile'
 
 const mocks = vi.hoisted(() => ({
@@ -21,9 +24,11 @@ const MATERIAL: LibraryEntry = {
   hint: '',
 }
 const EFFECT: LibraryEntry = { ...MATERIAL, kind: 'particleSystem', id: 'sparks' }
+const SCRIPT: LibraryEntry = { ...MATERIAL, kind: 'script', id: 'spin' }
 
 vi.mock('@/features/library/libraryMaking', () => ({
-  carriedTile: (carried: string) => (carried === 'sparks' ? EFFECT : MATERIAL),
+  carriedTile: (carried: string) =>
+    carried === 'sparks' ? EFFECT : carried === 'spin' ? SCRIPT : MATERIAL,
   sceneDropOf: (entry: LibraryEntry) => (entry.kind === 'particleSystem' ? 'place' : 'wear'),
   makeFromLibrary: mocks.makeFromLibrary,
   madeAsset: (entry: LibraryEntry) => ({ path: `Made/${entry.id}`, kind: entry.kind }),
@@ -108,6 +113,80 @@ describe('a library tile dropped on the view', () => {
       'warning',
       'viewport',
       i18n.t('library.dropMissed', { name: NAME }),
+    )
+  })
+})
+
+describe('a library tile dropped on a sequence’s stage', () => {
+  const SEQUENCE = 'Sequences/Film.seq.json'
+  const stage = stageDrops(SEQUENCE, () => true)
+
+  afterEach(() => sequenceDocuments.forget(SEQUENCE))
+
+  it('makes its file, then an actor the sequence brings itself where it fell', async () => {
+    await dropLibraryTile(viewOf(), 'sparks', 10, 20, stage)
+
+    expect(mocks.act).toHaveBeenCalledWith('levelSequence.spawn', {
+      kind: 'particleEffect',
+      position: [1, 2, 3],
+      patch: { system: 'Made/sparks' },
+      path: SEQUENCE,
+    })
+  })
+
+  // What falls on one of its stand-ins dresses its template, as a mesh of the scene wears it.
+  it('makes a material, then dresses the sequence’s own mesh it fell on', async () => {
+    sequenceDocuments.hold(SEQUENCE, {
+      ...emptySequence('custom', null),
+      bindings: [
+        {
+          id: 'b',
+          actorId: 'box',
+          name: 'Ghost',
+          tracks: [],
+          spawn: { ...createActor('mesh'), id: 'box' },
+        },
+      ],
+    })
+
+    await dropLibraryTile(viewOf(), 'rust', 10, 20, stage)
+
+    expect(mocks.act).toHaveBeenCalledWith('levelSequence.updateSpawn', {
+      path: SEQUENCE,
+      actorId: 'box',
+      patch: { materialFile: 'Made/rust' },
+    })
+  })
+
+  // A script is a component, a scene's; a material dresses a mesh alone: nothing is made for them.
+  it('makes no file for what the sequence’s own actor it fell on does not take', async () => {
+    const carrying = (spawn: ReturnType<typeof createActor>) =>
+      sequenceDocuments.hold(SEQUENCE, {
+        ...emptySequence('custom', null),
+        bindings: [
+          { id: 'b', actorId: 'box', name: 'Ghost', tracks: [], spawn: { ...spawn, id: 'box' } },
+        ],
+      })
+    carrying(createActor('mesh'))
+    await dropLibraryTile(viewOf(), 'spin', 10, 20, stage)
+    carrying(createActor('light', { light: 'point' }))
+    await dropLibraryTile(viewOf(), 'rust', 10, 20, stage)
+
+    expect(mocks.makeFromLibrary).not.toHaveBeenCalled()
+    expect(mocks.act).not.toHaveBeenCalled()
+  })
+
+  // The stage's scene actors are not in its world: none wears what a tile makes, though a scene is
+  // open behind it.
+  it('makes no file for what dresses an actor, and says what it needs', async () => {
+    await dropLibraryTile(viewOf(), 'rust', 10, 20, stage)
+
+    expect(mocks.makeFromLibrary).not.toHaveBeenCalled()
+    expect(mocks.act).not.toHaveBeenCalled()
+    expect(mocks.writeLog).toHaveBeenCalledWith(
+      'warning',
+      'viewport',
+      i18n.t('library.dropNeedsActor', { name: NAME }),
     )
   })
 })

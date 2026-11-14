@@ -376,16 +376,18 @@ describe('a sequence’s tab', () => {
     expect(dock.getPanel(SEQUENCE)).toBeUndefined()
   })
 
-  it('goes with the level’s tab, whose scene its view draws, and opens with none', () => {
+  // A document of its own: with no scene, its tab is a stage of its own (`SequenceView`).
+  it('stays when the level’s tab closes, and opens with none', () => {
     const dock = documentsCentre(LEVEL_AND_MATERIAL)
     openDocument('levelSequence', 'Sequences/Intro.seq.json')
 
     dock.getPanel('level')?.api.close()
-    expect(sequencesOf(dock)).toEqual([])
-    expect(sequenceTabSeen()).toBe(false)
+    expect(sequencesOf(dock).map(panel => panel.id)).toEqual([SEQUENCE])
+    expect(sequenceTabSeen()).toBe(true)
 
+    const alone = documentsCentre([['material', MATERIAL]])
     openDocument('levelSequence', 'Sequences/Intro.seq.json')
-    expect(sequencesOf(dock)).toEqual([])
+    expect(sequencesOf(alone).map(panel => panel.id)).toEqual([SEQUENCE])
   })
 
   describe('and its trail, the way down through sub-sequences', () => {
@@ -466,11 +468,11 @@ describe('a sequence’s tab', () => {
     expect(sequencerTrail().trail).toEqual(['Sequences/Shot.seq.json'])
   })
 
-  it('keeps the level’s tab in a close of every other tab, which it cannot outlive', () => {
+  it('is closed like any other by a close of every other tab, and closes the level’s too', () => {
     documentsCentre(LEVEL_AND_MATERIAL)
     openDocument('levelSequence', 'Sequences/Intro.seq.json')
 
-    expect(otherTabs([SEQUENCE])).toEqual([documentId('material', MATERIAL)])
+    expect(otherTabs([SEQUENCE])).toEqual(['level', documentId('material', MATERIAL)])
     expect(otherTabs(['level'])).toEqual([documentId('material', MATERIAL), SEQUENCE])
   })
 })

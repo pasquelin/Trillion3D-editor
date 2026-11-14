@@ -34,8 +34,8 @@
       "addHint": "Dà a questo attore qualcosa da fare mentre il gioco è in corso: ruotare, andare avanti e indietro, o seguire uno script",
       "remove": "Stacca",
       "removeHint": "Rimuove questo componente dall’attore, con le sue impostazioni",
-      "empty": "Questo attore non fa niente mentre il gioco è in corso.",
-      "emptyHint": "Un componente dice ciò che l’attore FA, mentre il suo tipo dice ciò che disegna."
+      "empty": "Nessun componente.",
+      "emptyHint": "Un componente dà all’attore qualcosa da fare durante la partita (ruotare, andare avanti e indietro, seguire uno script), oltre a ciò che fa il suo tipo."
     },
     "components": {
       "script": {

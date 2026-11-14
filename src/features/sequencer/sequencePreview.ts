@@ -1,5 +1,5 @@
 import type { Object3D, Sequence as EngineSequence } from 'trillion3d'
-import type { BorrowedViewport } from '@/engine/viewport'
+import type { Viewport } from '@/engine/viewport'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor, Level } from '@/model/level'
 import { pageMixer } from '@/runtime/audio/pageMixer'
@@ -24,10 +24,11 @@ import { nextFrame } from '@/helpers/nextFrame'
 import { editorAssets } from '@/vfs/projectUrls'
 
 /**
- * A Level Sequence previewed in its tab's view of the scene's world, on the engine's own sequence
- * player: the document is compiled to the engine's sequence (`sequenceSpec.ts`), which writes the
- * frame under the head on the actors' engine objects — never on the scene document, but seen in
- * every view of that world — and, while the cuts are locked, looks through the camera on air in
+ * A Level Sequence previewed in its tab's view — of the scene's world, or of its own stage —, on the
+ * engine's own sequence player: the document is compiled to the engine's sequence
+ * (`sequenceSpec.ts`), which writes the frame under the head on the actors' engine objects — never
+ * on the scene document, but seen in every view of that world; a binding whose actor the world
+ * lacks plays nothing — and, while the cuts are locked, looks through the camera on air in
  * this view alone. The actors it carries (spawnables) stand in the world while it previews, drawn
  * by this view alone. Ended, the engine's sequence completes its tracks, which gives every object
  * back as the scene file has it; the preview takes its spawnables away and gives the view its own
@@ -58,7 +59,7 @@ type Spawned = {
   /** The template it was built from. */
   actor: Actor
   /** What takes it out of the view, and away whole, its node destroyed. */
-  standIn: ReturnType<BorrowedViewport['spawnPreview']>
+  standIn: ReturnType<Viewport['spawnPreview']>
   /** How many sequences, standing or being made, may bind it: none goes while one does. */
   holders: number
 }
@@ -72,7 +73,7 @@ type Made = {
   sources: readonly (ModelSource | null)[]
 }
 
-export function createSequencePreview(viewport: BorrowedViewport) {
+export function createSequencePreview(viewport: Viewport) {
   const { engine, world, sight } = viewport
   /**
    * The sounds, for the preview's life: a sequence made again while it plays (an edit) takes the
@@ -123,16 +124,22 @@ export function createSequencePreview(viewport: BorrowedViewport) {
   const spawned = new Map<string, Spawned>()
   /** Built from a template the sequence no longer carries: taken away once no sequence binds it. */
   const stale = (one: Spawned) => spawned.get(one.actor.id) !== one
-  const boundIn = (level: Level, spawns: readonly Actor[]) => (actorId: string) => {
-    const actor = actorsById(level).get(actorId) ?? spawns.find(one => one.id === actorId)
-    const object = actor ? viewport.objectOf(actor.id) : null
+  /**
+   * The object `id` binds in what `composed` plays: the stand-in of an actor it carries, else the
+   * world's actor — an actor of the scene may share a carried one's id, its binding being that one's.
+   */
+  const objectFor = (composed: ComposedSequence, id: string): Object3D | null =>
+    composed.spawns.some(one => one.id === id) ? viewport.standInOf(id) : viewport.objectOf(id)
+  const boundIn = (level: Level, composed: ComposedSequence) => (actorId: string) => {
+    const actor = composed.spawns.find(one => one.id === actorId) ?? actorsById(level).get(actorId)
+    const object = actor ? objectFor(composed, actorId) : null
     return actor && object ? ({ actor, object } satisfies BoundActor) : null
   }
 
   const madeFrom = (frame: PreviewFrame): Made => ({
     composed: frame.composed,
     lockCuts: frame.lockCuts,
-    objects: [...frame.composed.actorIds].map(id => viewport.objectOf(id)),
+    objects: [...frame.composed.actorIds].map(id => objectFor(frame.composed, id)),
     sources: [...frame.composed.animatedIds].map(id => sequenceViewportModel(viewport, id)),
   })
 
@@ -141,7 +148,7 @@ export function createSequencePreview(viewport: BorrowedViewport) {
     if (!made || made.composed !== frame.composed || made.lockCuts !== frame.lockCuts) return false
     let at = 0
     for (const id of frame.composed.actorIds)
-      if (viewport.objectOf(id) !== made.objects[at++]) return false
+      if (objectFor(frame.composed, id) !== made.objects[at++]) return false
     if (at !== made.objects.length) return false
     let animated = 0
     for (const id of frame.composed.animatedIds)
@@ -198,7 +205,7 @@ export function createSequencePreview(viewport: BorrowedViewport) {
   const build = async (frame: PreviewFrame, made: Made) => {
     const mine = ++generation
     attempt = { made, state: 'building' }
-    const bound = boundIn(frame.level, frame.composed.spawns)
+    const bound = boundIn(frame.level, frame.composed)
     const cameras = createCutCameras(engine, bound)
     const offs: (() => void)[] = []
     // Bound as the build starts (`specOf` reads its actors at once): none of them goes before it.

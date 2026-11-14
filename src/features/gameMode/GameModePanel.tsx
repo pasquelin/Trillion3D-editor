@@ -5,10 +5,12 @@ import { useTranslation } from 'react-i18next'
 import { AssetField } from '@/components/AssetField/AssetField'
 import { Button } from '@/components/Button'
 import { EmptyState } from '@/components/EmptyState'
+import { GreyedGroup } from '@/components/GreyedGroup'
 import { PANEL_SCROLL } from '@/components/panelStyles'
 import { PropertyLine } from '@/components/PropertyLine'
 import { PropertySection } from '@/components/PropertySection'
 import { act, runAction } from '@/core/actions/registry'
+import { useStageInFront } from '@/features/sequencer/workingScene'
 import { askConfirm } from '@/features/shell/dialogStore'
 import { cn } from '@/helpers/cn'
 import { HINT_LEFT } from '@/helpers/tooltip'
@@ -128,28 +130,32 @@ function ProjectPart() {
 /**
  * The open scene's part (`gameMode.scene`): how it plays — each row its own value, else its
  * project's (`gameModeOf`); a change makes it the scene's own, and the reset, live only then, gives
- * it back.
+ * it back. Greyed, saying why, while a Level Sequence's tab in front shows a stage of its own: the
+ * scene's writes do not reach a scene it does not show (`noLevel`).
  */
 function ScenePart({ name, settings }: { name: string; settings: LevelSettings }) {
   const { t } = useTranslation()
   const game = useOpenGameMode()
+  const stage = useStageInFront()
   const inherited = t('details.settings.inheritHint')
   return (
     <PropertySection title={t('gameMode.scene', { name })} scId="gameMode.scene">
-      <GameModeRows
-        part="scene"
-        modes={PlayerMode.options}
-        shown={gameModeOf(game, settings)}
-        character={{
-          own: settings.player.character ?? NO_CHARACTER,
-          inherited: projectGameMode(game).player.character,
-        }}
-        hintOf={field => `${t(SCENE_HINTS[field])} ${inherited}`}
-        resetOf={field =>
-          holds(settings, field) ? () => setScene({ inherit: [field] }) : undefined
-        }
-        write={writeScene}
-      />
+      <GreyedGroup reason={stage ? t('sequencer.needs.sceneTab') : null} className="flex flex-col">
+        <GameModeRows
+          part="scene"
+          modes={PlayerMode.options}
+          shown={gameModeOf(game, settings)}
+          character={{
+            own: settings.player.character ?? NO_CHARACTER,
+            inherited: projectGameMode(game).player.character,
+          }}
+          hintOf={field => `${t(SCENE_HINTS[field])} ${inherited}`}
+          resetOf={field =>
+            holds(settings, field) ? () => setScene({ inherit: [field] }) : undefined
+          }
+          write={writeScene}
+        />
+      </GreyedGroup>
     </PropertySection>
   )
 }

@@ -17,6 +17,7 @@ import { boneLinksOf } from '@/model/hierarchy'
 import type { GameMode } from '@/model/gameMode'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
 import { hungTransform } from '@/model/pawnParts'
+import { firstUp } from '@/runtime/actors'
 import { actorIdOf, applyTransform, type AssetSource } from '@/runtime/build'
 import { createLevelSync } from '@/runtime/levelSync'
 import { createStandIns } from '@/runtime/standIns'
@@ -97,6 +98,19 @@ export type GizmoSpace = TransformSpace
 export type ViewportEvents = {
   /** A click on the view: the actor under it, or null on empty space. */
   onPick(id: string | null, additive: boolean): void
+  /**
+   * A click on a sequence's stand-in, in an eye that draws them (a sequence's view, its stage):
+   * picks the actor the sequence shown carries, and answers whether it does — another's (a
+   * sub-sequence's) is empty space. Absent, every stand-in is passed by as empty space.
+   */
+  onPickSpawn?(id: string): boolean
+  /**
+   * The handles let go of the stand-in picked (`setSpawnPicked`) after moving it: where it stood
+   * as they took it and where it landed, for the sequence to key what moved, or to move its place
+   * at rest. Answers whether it wrote the sequence, which draws it again; nothing written, the
+   * stand-in goes back where it stood, where the sequence holds it at the head.
+   */
+  onMoveSpawn?(id: string, from: Transform, to: Transform): boolean
   /** The handles moved these actors; `gesture` is the same for every step of one drag. */
   onMove(moves: ReadonlyMap<string, Transform>, gesture: string): void
   /** The axes held still on `id` (the Details panel's padlocks): a drag leaves them be. */
@@ -126,6 +140,11 @@ export type ViewportEvents = {
   model: boolean
   /** The level document the view shows (`stores/level`): what tells one tab's view from another's. */
   document: string
+  /**
+   * The world is a sequence's own stage (`useStageViewport`), no scene's: its own eye draws the
+   * sequence's stand-ins, which a scene's tab leaves to the sequence's view of it.
+   */
+  stage?: boolean
 }
 
 const round = (value: number) => Math.round(value * 10000) / 10000
@@ -189,7 +208,7 @@ export function createViewport(
   // Every gesture is the editor's own (`navigation.ts`): `none` is the engine's word for a page
   // that poses the camera itself.
   world.controls.kind = 'none'
-  const stopWatching = watchFrames(world)
+  const stopWatching = watchFrames(world, engine)
   const { scene } = world
   /** The editor's own eye. The first pane of the quad layout may look through a side instead. */
   const main = world.camera
@@ -199,12 +218,12 @@ export function createViewport(
   /**
    * A sequence's stand-ins (its spawnables), drawn by the sequence's own view alone (`addView`):
    * every eye of the scene's own tab leaves them out (`Camera.hidden`), and its clicks, drops and
-   * framing pass them by.
+   * framing pass them by. A sequence's stage draws them in its own eye: it is the sequence's view.
    */
   const standInRoot = engine.object.group()
   standInRoot.name = 'Sequence stand-ins'
   root.add(standInRoot)
-  const unseenByScene: readonly Object3D[] = [standInRoot]
+  const unseenByScene: readonly Object3D[] = events.stage ? [] : [standInRoot]
   main.hidden = unseenByScene
   const levelSky = createLevelSky(engine, world, {
     assets,
@@ -440,10 +459,21 @@ export function createViewport(
       if (from) object[channel][axis] = from[channel][axis]
   }
 
-  const selectedObjects = (): Object3D[] =>
-    chosen()
+  /** The actor of its own a sequence previewed here has picked (`setSpawnPicked`), or null. */
+  let spawnPicked: string | null = null
+  /** Its stand-in, held as the selection is while nothing of the level is selected. */
+  const pickedStandIn = (): Object3D | null =>
+    spawnPicked !== null && selection.size === 0 ? standIns.objectOf(spawnPicked) : null
+  /** Where the stand-in picked stood as the handles took it: what a drag of it moved from. */
+  let spawnTaken: Transform | null = null
+
+  const selectedObjects = (): Object3D[] => {
+    const standing = pickedStandIn()
+    if (standing) return [standing]
+    return chosen()
       .list.map(id => levelSync.objectOf(id))
       .filter((o): o is Object3D => o !== null)
+  }
   /** Where an actor hangs: under its parent actor, or the level's root — never the bare scene. */
   const parentObjectOf = (id: string): Object3D => {
     const parentId = levelSync.actorOf(id)?.parentId
@@ -462,10 +492,13 @@ export function createViewport(
     if (!anchor) return
     grabbed = new Map(carried.map(one => [one.id, poseOf(one.object)]))
     gesture = `move:${anchor.id}:${++gestureSerial}`
+    // A sequence's stand-in is no actor of the level: what it moved is keyed as the drag lets go,
+    // and the level's objects are left be — one of them may share its id.
+    spawnTaken = object === pickedStandIn() ? transformOf(object) : null
     // Held, every one: the document follows the objects until the drag lets go.
-    for (const { id } of carried) levelSync.hold(id, true)
+    if (!spawnTaken) for (const { id } of carried) levelSync.hold(id, true)
     // Held first: the copies join the level while the originals are already the drag's.
-    if (altPressed) events.onDuplicateDrag([...grabbed.keys()], gesture)
+    if (altPressed && !spawnTaken) events.onDuplicateDrag([...grabbed.keys()], gesture)
     const objects = carried.map(one => one.object)
     if (object === pivot) carry(pivot, objects, scene)
     surfaceHit = null
@@ -482,8 +515,9 @@ export function createViewport(
       void seekSurface(object)
     }
     const id = object ? actorIdOf(object) : null
-    // A pivot's selection is reported once, on release, as ADS does: one drag, one undo.
-    if (!object || !id || !gesture || object === pivot) return
+    // A pivot's selection is reported once, on release, as ADS does: one drag, one undo — and so
+    // is a stand-in's, one key.
+    if (!object || !id || !gesture || object === pivot || spawnTaken) return
     keepHeld(object, id)
     events.onMove(new Map([[id, transformOf(object)]]), gesture)
   }
@@ -492,15 +526,22 @@ export function createViewport(
     const ended = gesture
     const ids = [...grabbed.keys()]
     gesture = null
+    const from = spawnTaken
+    spawnTaken = null
     if (object === pivot) releaseSelection(ended)
     else {
       const id = object ? actorIdOf(object) : null
-      if (object && id && ended) events.onMove(new Map([[id, transformOf(object)]]), ended)
+      if (object && id && from) {
+        // Written nowhere — every channel it moved keyed, Auto Key off —, nothing draws it again.
+        if (!(dragged && events.onMoveSpawn?.(id, from, transformOf(object))))
+          applyTransform(object, from)
+      } else if (object && id && ended) events.onMove(new Map([[id, transformOf(object)]]), ended)
     }
-    for (const id of ids) {
-      levelSync.hold(id, false)
-      levelSync.settled(id)
-    }
+    if (!from)
+      for (const id of ids) {
+        levelSync.hold(id, false)
+        levelSync.settled(id)
+      }
     grabbed = new Map()
     surfaceHeld = null
     surfaceHit = null
@@ -650,6 +691,13 @@ export function createViewport(
       skip: [...markerOutlines(root), ...eye.unseen],
     })
     const id = hit ? actorIdOf(hit.object) : null
+    // A stand-in the eye draws is the sequence's own, picked as such; another's is empty space.
+    // Told by where it hangs: an actor of the scene may share its id.
+    const standIn = hit !== null && firstUp(hit.object, up => up === standInRoot) !== null
+    if (id && standIn && events.onPickSpawn) {
+      if (!events.onPickSpawn(id)) events.onPick(null, additive)
+      return
+    }
     // A model's mesh lists its parts alone: a bone there is no pick.
     const shows = modeShows(mode, events.model)
     const actor = id ? levelSync.actorOf(id) : null
@@ -991,9 +1039,11 @@ export function createViewport(
     if (target.kind === 'pivot') placePivot(pivot, target.objects, target.anchor)
     // Each view its own handles, at its own size and drawn in it alone (the engine sizes and draws
     // a control for its camera); each hears the pointer in its own rectangle only.
+    // A stand-in is held by the eyes that draw it alone: a sequence's own view, its stage.
+    const standIn = held !== null && held === pickedStandIn()
     for (const eye of eyes) {
       // A view looking through a camera cut holds nothing: its eye is the cut's.
-      const wanted = eye.aside ? null : held
+      const wanted = eye.aside || (standIn && eye.unseen.includes(standInRoot)) ? null : held
       for (const one of eye.handles()) {
         if (wanted && one.object !== wanted) one.attach(wanted)
         if (!wanted && one.object) one.detach()
@@ -1302,11 +1352,18 @@ export function createViewport(
     eye.projection.followMain()
   }
 
-  /** Frames, in an eye, the selection, or the whole level it draws when nothing is selected. */
-  const frameIn = (eye: Eye, ids: readonly string[]) => {
-    const box = ids.length ? engine.math.box3() : levelBox(eye.unseen)
-    for (const id of ids) {
-      const object = levelSync.objectOf(id)
+  /**
+   * Frames, in an eye, the level's actors `ids` and a sequence's stand-ins `spawns` (where the eye
+   * draws them: its view, its stage) — told apart, as they may share an id —, or the whole level
+   * it draws when given none.
+   */
+  const frameIn = (eye: Eye, ids: readonly string[], spawns: readonly string[] = []) => {
+    const objects = [
+      ...ids.map(id => levelSync.objectOf(id)),
+      ...spawns.map(id => standIns.objectOf(id)),
+    ]
+    const box = objects.length ? engine.math.box3() : levelBox(eye.unseen)
+    for (const object of objects) {
       if (!object) continue
       const own = engine.math.box3().setFromObject(object)
       // A node picked that draws nothing — a bone, an empty group — is framed on where it stands.
@@ -1406,7 +1463,13 @@ export function createViewport(
       world.invalidate()
       return moves
     },
-    objectOf: (id: string): Object3D | null => levelSync.objectOf(id) ?? standIns.objectOf(id),
+    /** The object of the level's actor `id`: never a stand-in, which may share its id. */
+    objectOf: (id: string): Object3D | null => levelSync.objectOf(id),
+    /**
+     * The stand-in of the actor `id` a sequence previewed here carries (`spawnPreview`): never the
+     * level's actor of that id, which a file written by hand may give it.
+     */
+    standInOf: (id: string): Object3D | null => standIns.objectOf(id),
     drawnInView,
     /** The group the document's actors hang under: a model's tree, which its motions play on. */
     root,
@@ -1418,7 +1481,36 @@ export function createViewport(
      * view alone (`addView`). What takes it out of the view or away does nothing once the view
      * closed (`createStandIns`).
      */
-    spawnPreview: (actor: Actor) => standIns.add(actor),
+    spawnPreview: (actor: Actor) => {
+      const made = standIns.add(actor)
+      // The one picked, built again (its template changed) or taken away, is what the handles
+      // hold, or none.
+      const followed = () => {
+        if (actor.id === spawnPicked) refreshSelection()
+      }
+      followed()
+      return {
+        detach() {
+          made.detach()
+          followed()
+        },
+        remove() {
+          made.remove()
+          followed()
+        },
+      }
+    },
+    /**
+     * The actor of its own the sequence previewed here has picked (`levelSequence.selectSpawn`),
+     * null for none: while nothing of the level is selected, its stand-in is outlined and held by
+     * the handles of the eyes that draw it, a drag of them told as `onMoveSpawn`.
+     */
+    setSpawnPicked(id: string | null) {
+      if (id === spawnPicked) return
+      spawnPicked = id
+      refreshSelection()
+      world.invalidate()
+    },
     /** The editor's own bodies — cameras, lamps, player starts — which no game ever draws. */
     markers: () => markersIn(root),
     setMode(mode: GizmoMode) {
@@ -1601,9 +1693,13 @@ export function createViewport(
     rayAt(x: number, y: number) {
       return eye.rayAt(x, y)
     },
-    /** What a point of the view lands on: the scene, the cameras' and lamps' bodies passed by. */
+    /**
+     * What a point of the view lands on: the scene, the cameras' and lamps' bodies passed by — and
+     * a sequence's stand-ins where this eye draws them (a sequence's view, its stage), the scene's
+     * own tab passing them by.
+     */
     sceneryAt(x: number, y: number) {
-      return world.raycast(eye.rayAt(x, y), { skip: passedBy() })
+      return world.raycast(eye.rayAt(x, y), { skip: [...markersIn(root), ...eye.unseen] })
     },
     placeCamera: (position: Vec3, target: Vec3) => placeCamera(eye, position, target),
     /**
@@ -1624,9 +1720,12 @@ export function createViewport(
         target: [round(t.x), round(t.y), round(t.z)],
       }
     },
-    /** Frames the selection, or the whole level when nothing is selected. */
-    frame(ids: readonly string[]) {
-      frameIn(eye, ids)
+    /**
+     * Frames the level's actors `ids` and a sequence's stand-ins `spawns`, or the whole level when
+     * given none.
+     */
+    frame(ids: readonly string[], spawns: readonly string[] = []) {
+      frameIn(eye, ids, spawns)
     },
     screenshot(width = 1280, height = 720, type: 'image/png' | 'image/jpeg' = 'image/png') {
       return shotInTurn(async () => {
@@ -1658,6 +1757,33 @@ export function createViewport(
       })
     },
   })
+
+  /**
+   * What a sequence's preview asks of the view it plays in (`sequencePreview.ts`): a view of the
+   * scene's world drawn in the sequence's tab (`addView`), or a sequence's own stage (`stage`).
+   */
+  const sequenceMembers = (eye: Eye, closing: ReturnType<typeof listeners>) => ({
+    /** What a sequence's camera cuts are lent to (`SequenceView`): this view alone. */
+    sight: eye.sight,
+    /**
+     * Whether the view looks through a sequence's camera cut: its handles are put away while it
+     * does. The scene's own tab keeps its own, and its grid and outline (the world's, which every
+     * view draws: `docs/fr/ecarts-moteur.md`).
+     */
+    setHandlesAside(on: boolean) {
+      if (on === eye.aside) return
+      eye.aside = on
+      refreshSelection()
+      world.invalidate()
+    },
+    /**
+     * Runs `listener` as the view closes, while it still stands — before its eye and its handles
+     * go —: what was lent to it given back first. Answers what takes it off.
+     */
+    onClose: closing.on,
+  })
+  /** The world's own eye closing: what was lent to it as a sequence's stage given back first. */
+  const mainClosing = listeners()
 
   /**
    * Another canvas's view of this world (`world.addView`), as a sequence's tab looks at the scene
@@ -1717,19 +1843,7 @@ export function createViewport(
     return {
       ...shared,
       ...eyeMembers(eye),
-      /** What a sequence's camera cuts are lent to (`SequenceView`): this view alone. */
-      sight: seen,
-      /**
-       * Whether the view looks through a sequence's camera cut: its handles are put away while it
-       * does. The scene's own tab keeps its own, and its grid and outline (the world's, which every
-       * view draws: `docs/fr/ecarts-moteur.md`).
-       */
-      setHandlesAside(on: boolean) {
-        if (on === eye.aside) return
-        eye.aside = on
-        refreshSelection()
-        world.invalidate()
-      },
+      ...sequenceMembers(eye, closing),
       /**
        * Whether the view is drawn: its tab hidden, the world's frames leave it out. The engine has
        * no pause for a view: it is capped at the least rate there is, whose wait between two images
@@ -1740,11 +1854,6 @@ export function createViewport(
         view.maxFrameRate = drawn ? Number.POSITIVE_INFINITY : Number.MIN_VALUE
         if (drawn) world.invalidate()
       },
-      /**
-       * Runs `listener` as the view closes, while it still stands — before its eye and its handles
-       * go —: what was lent to it given back first. Answers what takes it off.
-       */
-      onClose: closing.on,
       dispose: () => eye.close(),
     }
   }
@@ -1752,6 +1861,7 @@ export function createViewport(
   return {
     ...shared,
     ...eyeMembers(mainEye),
+    ...sequenceMembers(mainEye, mainClosing),
     addView,
     /**
      * One view or the four of a modelling package (ADS's `setQuadView`), in the world's own
@@ -1768,6 +1878,11 @@ export function createViewport(
       quad.setPaneViews(views)
     },
     dispose() {
+      // Its stand-ins go with it: none held any more, none to follow.
+      spawnPicked = null
+      // What a stage's preview was lent given back first, while the world stands.
+      mainClosing.emit()
+      mainClosing.clear()
       // The views drawn into other canvases first: they leave with the world.
       for (const eye of eyes.slice(1)) eye.close()
       // A rebuild still on its way is dropped, not placed in a world that is going.
@@ -1777,8 +1892,9 @@ export function createViewport(
       // Its navigation and projection with the pointer over it, as an added view's go.
       mainEye.close()
       display.dispose()
-      // The speed the walk and the flight were given is the session's, gone with its view.
-      useEditorStore.setState({ flySpeed: null })
+      // The speed the walk and the flight were given is the session's, gone with its view — a
+      // document's own, not a sequence's stage, which leaves the scene's walk as it is.
+      if (!events.stage) useEditorStore.setState({ flySpeed: null })
       viewsWanted = false
       for (const view of worldViews) view.dispose()
       rigAids.dispose()

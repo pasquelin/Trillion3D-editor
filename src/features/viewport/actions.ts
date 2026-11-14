@@ -13,7 +13,9 @@ import { kindSnap, masterSnap, SNAP_KINDS, type SnapState } from './snapping'
 import { DISPLAY_GAPS, DisplayMode } from './displayModes'
 import { noViewport } from './viewActions'
 import { modelModeKeeps } from './viewportToolFacts'
-import { frontKind, isSequenceTab } from '@/features/shell/documents'
+import { frontKind, frontPathOf, isSequenceTab } from '@/features/shell/documents'
+import { pickedSpawnOf } from '@/features/sequencer/pickedSpawn'
+import { stageReached } from '@/features/sequencer/workingScene'
 import { useEditedTab } from './frontDocument'
 
 /** The level viewport: what an agent looks through and points with. */
@@ -26,6 +28,24 @@ const PaneViewInput = z.union([
 
 /** Whether the view the actions reach is a sequence's tab's, drawn into a canvas of its own. */
 const reachesSequenceView = () => isSequenceTab(useEditedTab.getState().id)
+
+/** What a view frames: the level's actors, and a sequence's stand-ins, told apart (`frame`). */
+type Framed = { ids: readonly string[]; spawns: readonly string[] }
+
+/**
+ * What F frames when given nothing: the selection — in a Level Sequence's tab, the stand-in of the
+ * actor of its own picked while none of the scene's is; on its own stage, which shows no scene,
+ * that or the whole stage, a tab of another kind in front too (`stageReached`).
+ */
+function framedByDefault(): Framed {
+  const stage = stageReached()
+  const path = stage ?? frontPathOf('levelSequence')
+  const picked = path ? pickedSpawnOf(path) : null
+  const selection = stage ? [] : useLevelStore.getState().selection
+  return selection.length === 0 && picked
+    ? { ids: [], spawns: [picked.id] }
+    : { ids: selection, spawns: [] }
+}
 
 /** The layout and the four views, as `viewport.getCamera` reports them. */
 const paneState = () => {
@@ -92,12 +112,23 @@ export const VIEWPORT_ACTIONS: ActionDef[] = [
     name: 'viewport.frame',
     title: 'actions.viewport.frame',
     description:
-      'Points the editor camera at actors (ids), at the selection, or at the whole scene when nothing is given or selected.',
-    input: z.object({ ids: z.array(z.string()).optional() }),
+      "Points the editor camera of the view in front at actors of the scene (ids) and at actors the Level Sequence in front carries itself (spawns: their stand-ins in its tab's view), at the selection — in a Level Sequence's tab, the actor of its own picked (levelSequence.selectSpawn) while none of the scene's is —, or, when nothing is given, selected or picked, at the whole of what the view shows: the scene, or the sequence's own stage.",
+    input: z.object({
+      ids: z.array(z.string()).optional(),
+      spawns: z
+        .array(z.string())
+        .optional()
+        .describe(
+          'Actors the Level Sequence in front carries itself (levelSequence.get lists them, spawnable: true), by id',
+        ),
+    }),
     risk: 'read',
     unavailable: noViewport,
-    run: async ({ ids }) =>
-      (await requireViewport()).frame(ids ?? useLevelStore.getState().selection),
+    run: async ({ ids, spawns }) => {
+      const viewport = await requireViewport()
+      const framed = ids || spawns ? { ids: ids ?? [], spawns: spawns ?? [] } : framedByDefault()
+      viewport.frame(framed.ids, framed.spawns)
+    },
   }),
   defineAction({
     name: 'viewport.setCamera',

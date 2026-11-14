@@ -116,15 +116,24 @@ export function createFileDocuments<T>({
     writes.during(normalizePath(path), () =>
       text ? projectFs().write(path, text.write(path, value)) : writeJson(projectFs(), path, value),
     )
-  const useEntries = create<{ entries: Record<string, FileDocumentEntry<T>> }>(() => ({
-    entries: {},
-  }))
+  const useEntries = create<{
+    entries: Record<string, FileDocumentEntry<T>>
+    /**
+     * The files whose read failed while a reader showed them (`shown`), nothing held of them: what
+     * their tab says — a Level Sequence's shows a stage (`workingScene.ts`). Gone once one is held
+     * or let go, once no reader shows it any more, or once another project opens.
+     */
+    unreadable: Readonly<Record<string, true>>
+  }>(() => ({ entries: {}, unreadable: {} }))
   const reading = new Map<string, Promise<FileDocumentEntry<T>>>()
+  /** How many readers show each file (`shown`). */
+  const readers = new Map<string, number>()
   // Another project open, or none: the reads under way are that project's, refused as they end
   // (`readHeld`); the next ask reads the open project's file. What is held is let go of by the
   // documents' own pass (`startDocumentKinds`), whose `held` names every entry.
   onProjectChange(() => {
     reading.clear()
+    useEntries.setState({ unreadable: {} })
     // A gesture of the last project's never runs on into a fresh entry at the same path.
     history.forgetAll()
   })
@@ -155,7 +164,10 @@ export function createFileDocuments<T>({
       reason: null,
       notice: null,
     }
-    useEntries.setState(state => ({ entries: { ...state.entries, [path]: entry } }))
+    useEntries.setState(state => ({
+      entries: { ...state.entries, [path]: entry },
+      unreadable: withoutKey(state.unreadable, path),
+    }))
     return entry
   }
 
@@ -207,6 +219,13 @@ export function createFileDocuments<T>({
     reading.set(clean, read)
     try {
       return await read
+    } catch (error) {
+      // Held as unreadable while a reader shows it (`shown`): one opened later — after an agent's
+      // read, or its tab closed while it read — says nothing before its own read answers. A read
+      // another project overtook says nothing either.
+      if (readers.has(clean) && !(error instanceof ProjectChanged))
+        useEntries.setState(state => ({ unreadable: { ...state.unreadable, [clean]: true } }))
+      throw error
     } finally {
       // A newer read stands there once another project opened: it is left.
       if (reading.get(clean) === read) reading.delete(clean)
@@ -375,9 +394,28 @@ export function createFileDocuments<T>({
     redo: afterTyped(history.redo),
     /** A step of a history the file is undone with — a sequence's scene's — ends its redo. */
     steppedBeside: history.steppedBeside,
+    /**
+     * A reader showing `path` — a tab, a panel (`useFileDocument`) — until the answer is called. A
+     * read that failed is remembered while one does, and forgotten as the last goes: the file's tab
+     * opened again says no failure, and builds nothing on one, before its own read answers.
+     */
+    shown(path: string): () => void {
+      const clean = normalizePath(path)
+      readers.set(clean, (readers.get(clean) ?? 0) + 1)
+      return () => {
+        const left = (readers.get(clean) ?? 1) - 1
+        if (left > 0) return void readers.set(clean, left)
+        readers.delete(clean)
+        if (useEntries.getState().unreadable[clean])
+          useEntries.setState(state => ({ unreadable: withoutKey(state.unreadable, clean) }))
+      }
+    },
     /** Let go without saving: the next opening reads the file again — Don't save on a close. */
     forget(path: string): void {
-      useEntries.setState(state => ({ entries: withoutKey(state.entries, path) }))
+      useEntries.setState(state => ({
+        entries: withoutKey(state.entries, path),
+        unreadable: withoutKey(state.unreadable, path),
+      }))
     },
     /**
      * The file moved: what is held of it, edits and history, goes with it to `to`, as the open

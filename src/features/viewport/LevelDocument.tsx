@@ -22,7 +22,7 @@ import { carriesAsset } from '@/features/content/assetDrag'
 import { LIBRARY_DRAG } from '@/features/library/libraryMaking'
 import { dropLibraryTile } from './dropLibraryTile'
 import { droppedAsset } from '@/helpers/assetDrag'
-import { dropAsset, droppedPlacement, dropPlacement } from './dropAsset'
+import { dropAsset, droppedPlacement, dropPlacement, SCENE_DROPS, type DropSite } from './dropAsset'
 import { PLACE_MIME } from '@/features/place/placeItems'
 import { useViewport, type MarqueeSource } from './useViewport'
 import type { Viewport } from '@/engine/viewport'
@@ -62,6 +62,12 @@ type SceneViewFrameProps = {
   kind?: DocumentKind
   /** Drawn over the picture, under the bars: what frames the view. */
   under?: ReactNode
+  /**
+   * Where a file, a place item or a library tile dropped on it lands: in the scene unless said — on
+   * a sequence's stage, which shows no scene, in the sequence (`stageDrops`); on its view of the
+   * scene, on its stand-ins too (`sequenceSceneDrops`).
+   */
+  drops?: DropSite
   /** Drawn over everything, the bars included: the game while it plays. */
   children?: ReactNode
 }
@@ -80,6 +86,7 @@ export function SceneViewFrame({
   bar,
   kind,
   under,
+  drops = SCENE_DROPS,
   children,
 }: SceneViewFrameProps) {
   const { t, i18n } = useTranslation()
@@ -129,11 +136,11 @@ export function SceneViewFrame({
         if (!viewport) return
         const box = event.currentTarget.getBoundingClientRect()
         const at = { x: event.clientX - box.left, y: event.clientY - box.top }
-        if (tile) void dropLibraryTile(viewport, tile, at.x, at.y)
-        else if (placement) void dropPlacement(viewport, placement, at.x, at.y)
+        if (tile) void dropLibraryTile(viewport, tile, at.x, at.y, drops)
+        else if (placement) void dropPlacement(viewport, placement, at.x, at.y, drops)
         // Read now, the event emptied once this returns: an asset of the account's library starts
         // down before the view is asked where it fell.
-        else void dropAsset(viewport, droppedAsset(event), at.x, at.y)
+        else void dropAsset(viewport, droppedAsset(event), at.x, at.y, drops)
       }}
     >
       {/* What holds the views: the level's canvas, which the quad layout's four views share,

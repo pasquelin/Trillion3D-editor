@@ -271,7 +271,8 @@
     "columnIdHint": "Die Kennung des Akteurs, mit der Aktionen und Skripte ihn ansprechen. Wenn dem Outliner der Platz knapp wird, ist sie die erste Spalte, die weicht, damit der Name lesbar bleibt.",
     "openFiles": "Eine Datei des Akteurs öffnen",
     "openFilesHint": "Dieser Akteur besteht aus mehreren Dateien – Modell, Skript, Material, Spielfigur … Das Menü listet sie auf; jede öffnet sich wie per Doppelklick im Inhaltsbrowser.",
-    "openFileHint": "{{kind}} dieses Akteurs: {{path}}. Öffnet sich wie per Doppelklick im Inhaltsbrowser."
+    "openFileHint": "{{kind}} dieses Akteurs: {{path}}. Öffnet sich wie per Doppelklick im Inhaltsbrowser.",
+    "noStageActors": "Diese Sequenz bringt noch keinen Akteur mit: Ihr Tab zeigt eine leere Bühne, ohne die Akteure einer Szene."
   },
   "undoHistory": {
     "noLevel": "Keine Szene und kein Dokument geöffnet: Hier erscheint der Rückgängig-Verlauf der Szene oder des Dokuments im Vordergrund.",

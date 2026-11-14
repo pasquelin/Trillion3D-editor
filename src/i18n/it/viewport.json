@@ -24,7 +24,8 @@
     },
     "modeName": "Modalità dell’editor",
     "modeSection": "{{mode}} · {{section}}",
-    "bookmarkNone": "Nessun segnalibro sotto questa cifra in questa scena: posizionane prima uno."
+    "bookmarkNone": "Nessun segnalibro sotto questa cifra in questa scena: posizionane prima uno.",
+    "dropRefused": "Niente da fare con {{name}} qui: questa vista non sa che farsene dove è stato rilasciato."
   },
   "sceneTools": {
     "select": "Seleziona",
@@ -43,6 +44,7 @@
     "duplicateHint": "Posa una copia della selezione nello stesso punto",
     "groupHint": "Raccoglie la selezione sotto un solo gruppo",
     "deleteHint": "Toglie dalla scena ciò che è selezionato",
+    "deleteSequenceHint": "Rimuove ciò che è scelto nella sequenza: prima le chiavi, gli stacchi di camera o i blocchi scelti nella banda, altrimenti il suo attore scelto e gli stacchi verso di lui, altrimenti gli attori selezionati nella scena mostrata dalla scheda",
     "quadHint": "Divide la vista in quattro riquadri",
     "snap": "Tutti i magnetismi",
     "snapHint": "Accende o spegne i magnetismi in una volta. La barra in alto li regola uno per uno",

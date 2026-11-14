@@ -1,11 +1,19 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { cleanup, fireEvent, render, screen, within } from '@/testing/library-fixtures'
+import { cleanup, fireEvent, render, renderHook, screen, within } from '@/testing/library-fixtures'
 import i18n from 'i18next'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { loadEngineSchema, type EngineSchema } from '@/engine/engineSchema'
 import type { QualityState } from '@/engine/engineSettings'
+import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { useSceneRefusal } from '@/features/sequencer/workingScene'
+import { documentId, useFrontDocument } from '@/features/shell/documents'
+// The editor's own instance, whose words the panel says: `i18next`'s default one holds none.
+import { i18n as editorWords } from '@/i18n/i18n'
+import { emptyLevel } from '@/model/factory'
+import { emptySequence } from '@/model/sequence'
 import { useEditorStore } from '@/stores/editor'
+import { closeLevel, openLevel } from '@/stores/level'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { QualityDebugSection } from './QualityDebugSection'
 import { QualityPresetSection } from './QualityPresetSection'
@@ -78,13 +86,15 @@ describe('the resolution modes', () => {
 describe('what waits on an open scene', () => {
   // `as`: the section only asks whether the viewport answers, and what its benchmark found.
   const LIVE = { hardware: null } as unknown as QualityState
-  const draw = (live: QualityState | null, levelOpen: boolean) =>
+  /** Read once the language stands: the panel's own words with no scene. */
+  const noScene = () => editorWords.t('quality.needs.scene')
+  const draw = (live: QualityState | null, levelRefused: string | null) =>
     render(
       <QualityPresetSection
         section={{ ...sectionOf({}, null), live }}
         scope="project"
         onScope={() => undefined}
-        levelOpen={levelOpen}
+        levelRefused={levelRefused}
       />,
     )
   const measure = () => screen.getByRole('button', { name: 'Mesurer le GPU' })
@@ -92,7 +102,7 @@ describe('what waits on an open scene', () => {
 
   // A native `disabled` takes the pointer away, and the tooltip that says why with it.
   it('greys the measure without a view, and says what to do', () => {
-    draw(null, false)
+    draw(null, noScene())
 
     expect(measure().getAttribute('aria-disabled')).toBe('true')
     expect(measure().hasAttribute('disabled')).toBe(false)
@@ -102,20 +112,36 @@ describe('what waits on an open scene', () => {
   })
 
   it('frees the measure once a view answers', () => {
-    draw(LIVE, true)
+    draw(LIVE, null)
 
     expect(measure().getAttribute('aria-disabled')).toBeNull()
   })
 
   it('greys the scope with no scene to write into, and says what to do', () => {
-    draw(null, false)
+    draw(null, noScene())
 
     expect(scope()?.getAttribute('aria-disabled')).toBe('true')
     expect(scope()?.getAttribute('data-tooltip-content')).toContain('Ouvrez d’abord une scène')
   })
 
+  // The level's writes are held while a Level Sequence's stage is in front: no scene shown.
+  it('says why the level is no scope to write into, a stage in front or no scene', () => {
+    const film = 'Sequences/Film.seq.json'
+    const refusal = () => renderHook(() => useSceneRefusal(noScene())).result.current
+    closeLevel()
+    expect(refusal()).toBe(noScene())
+    openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+    expect(refusal()).toBeNull()
+
+    sequenceDocuments.hold(film, emptySequence('custom', null))
+    useFrontDocument.setState({ id: documentId('levelSequence', film) })
+    expect(refusal()).toBe(editorWords.t('sequencer.needs.sceneTab'))
+    sequenceDocuments.forget(film)
+    useFrontDocument.setState({ id: null })
+  })
+
   it('frees the scope once a scene is open', () => {
-    draw(LIVE, true)
+    draw(LIVE, null)
 
     expect(scope()?.getAttribute('aria-disabled')).toBeNull()
   })

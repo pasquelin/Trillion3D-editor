@@ -11,7 +11,12 @@ import {
 } from '@/engine/engineSchema'
 import { mergedSettings, qualityState } from '@/engine/engineSettings'
 import { loadEngine, type Engine } from '@/engine/loadEngine'
-import { requireViewport, viewportUnavailable } from '@/engine/viewportRegistry'
+import {
+  levelViewUnavailable,
+  requireLevelView,
+  requireViewport,
+  viewportUnavailable,
+} from '@/engine/viewportRegistry'
 import { CLASS_OF } from '@/features/details/engineCategories'
 import { settingFacts } from '@/features/settings/gates/settingFacts'
 import { Scope as SettingScope } from '@/features/settings/scope'
@@ -30,7 +35,7 @@ import { machineOf } from '@/model/machine'
 import { updateProject } from '@/project/projects'
 import { refusedEdit } from '@/runtime/build'
 import { useEditorStore } from '@/stores/editor'
-import { editLevel, useLevelStore } from '@/stores/level'
+import { editLevel, noLevel, useLevelStore } from '@/stores/level'
 import { noProject, useProjectStore } from '@/stores/project'
 import { withoutNulls } from '@shared/collections'
 import { isPlainRecord, messageOf } from '@shared/guards'
@@ -42,11 +47,9 @@ import { nextQuality, qualityProblems, ResolutionChange } from './quality'
  */
 
 const Scope = SettingScope.describe(
-  'project = Project Settings (every scene); level = this scene only, over the project',
+  "project = Project Settings (every scene); level = this scene only, over the project — refused while the tab in front is a Level Sequence's showing a stage of its own, which shows no scene",
 )
 const Values = z.record(z.string(), JsonValue)
-
-const noLevel = () => noProject() ?? (useLevelStore.getState().level ? null : 'No scene is open')
 
 const brief = (schema: FieldSchema): Record<string, unknown> => ({
   type: schema.enum ? 'enum' : (schema.format ?? schema.type ?? 'any'),
@@ -80,11 +83,21 @@ async function checked(values: Record<string, JsonValue>): Promise<Record<string
   return values
 }
 
+/**
+ * Refused when `scope` cannot be written now: the level's own is written from the tab in front,
+ * never in a scene a sequence's stage hides (`noLevel`).
+ */
+function refuseScope(scope: 'project' | 'level'): void {
+  const refused = scope === 'level' ? noLevel() : null
+  if (refused) throw new Error(refused)
+}
+
 /** Writes engine settings at a scope: null removes a field (back to the engine's default). */
 async function writeSettings(
   scope: 'project' | 'level',
   change: (current: EngineSettings) => EngineSettings,
 ) {
+  refuseScope(scope)
   if (scope === 'project') {
     const project = useProjectStore.getState().project
     if (!project) throw new Error('No project is open')
@@ -103,6 +116,18 @@ function clean(settings: EngineSettings): EngineSettings {
 }
 
 const viewportFree = () => viewportUnavailable(useLevelStore.getState().level !== null)
+
+/**
+ * The own view of the level edited, whose world its sky and settings are written on — the open
+ * scene's for its tab and for a sequence's tab, which shows that world or a stage of its own.
+ */
+const levelView = () => requireLevelView(useLevelStore.getState().document)
+
+/** Why `levelView` cannot be reached: a sequence's stage in front, no scene open, stands for none. */
+const levelViewFree = () => {
+  const { document, level } = useLevelStore.getState()
+  return levelViewUnavailable(document, level !== null)
+}
 
 /** The engine options that are structures rather than fields, which the schema cannot list:
  *  a body's collision, shape and damping pair; an object's or a light's lighting channels. */
@@ -230,7 +255,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     name: 'engine.getSettings',
     title: 'actions.engine.getSettings',
     description:
-      'Returns the engine settings set at the project, at the open scene, and the two merged (what the viewport and the game use). Fields left out run at the engine default or the quality preset.',
+      "Returns the engine settings set at the project, at the open scene, and the two merged (what the open scene's world and the game use; a Level Sequence's stage, a world of its own, draws with the project's alone). Fields left out run at the engine default or the quality preset.",
     input: z.object({}),
     risk: 'read',
     unavailable: noProject,
@@ -248,7 +273,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     name: 'engine.setSettings',
     title: 'actions.engine.setSettings',
     description:
-      'Sets engine settings by field name, e.g. { "values": { "bloomQuality": "high", "volumetricFog": true } }. Each field is checked against the engine schema; null puts a field back to its default. Applies live to the viewport and to the game. A field a quality group on a named level writes is kept but has no effect: the answer lists it in noEffect (engine.setQuality puts the group back on "preset").',
+      'Sets engine settings by field name, e.g. { "values": { "bloomQuality": "high", "volumetricFog": true } }. Each field is checked against the engine schema; null puts a field back to its default. Applies live to the worlds drawn (project settings to every one, the stage of a Level Sequence included; level settings to the world of that scene) and to the game. A field a quality group on a named level writes is kept but has no effect: the answer lists it in noEffect (engine.setQuality puts the group back on "preset").',
     input: z.object({ scope: Scope.default('project'), values: Values }),
     risk: 'edit',
     unavailable: noProject,
@@ -311,12 +336,12 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     name: 'engine.quality',
     title: 'actions.engine.quality',
     description:
-      "The quality the viewport draws now, as the engine resolves it: preset (custom once a group differs from it), each group's level, the resolution asked ({ mode, scale, dynamic }, or standard: the engine's own), renderScale and renderSize (the fraction of the display and the pixels the last image was drawn at), display (the canvas pixels), hardware (the GPU benchmark's indices and the scene they give each group; null before one). scenes: true adds every group's levels with each engine setting they write, and each resolution mode's scale.",
+      "The quality the open scene's world draws now, as the engine resolves it — the world of the level edited, drawn in its own tab, whichever view is in front (a Level Sequence's stage is a world of its own, drawn with the project's settings alone): preset (custom once a group differs from it), each group's level, the resolution asked ({ mode, scale, dynamic }, or standard: the engine's own), renderScale and renderSize (the fraction of the display and the pixels its tab's last image was drawn at), display (its tab's canvas pixels), hardware (the GPU benchmark's indices and the scene they give each group; null before one). levels: true adds every group's levels with each engine setting they write, and each resolution mode's scale.",
     input: z.object({ levels: z.boolean().optional() }),
     risk: 'read',
-    unavailable: viewportFree,
+    unavailable: levelViewFree,
     run: async ({ levels }) => {
-      const [{ world }, schema] = await Promise.all([requireViewport(), loadEngineSchema()])
+      const [{ world }, schema] = await Promise.all([levelView(), loadEngineSchema()])
       return qualityState(world, schema.quality.groups, levels === true)
     },
   }),
@@ -324,7 +349,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     name: 'engine.benchmark',
     title: 'actions.engine.benchmark',
     description:
-      "Measures this machine with the engine's hardware benchmark, the measure the preset auto rests on: a few seconds of GPU and CPU work while the viewport holds still, kept for this GPU between visits. The viewport then draws each group at the level the result gives (never cinematic) and the preset auto is written at scope; a scene with a preset of its own keeps it. Returns the quality as engine.quality reads it, hardware included (gpuIndex, cpuIndex: higher is faster).",
+      "Measures this machine with the engine's hardware benchmark, the measure the preset auto rests on: a few seconds of GPU and CPU work on the open scene's world — the level edited's, drawn in its own tab, whichever view is in front — while it holds still, kept for this GPU between visits. That world then draws each group at the level the result gives (never cinematic) and the preset auto is written at scope; a scene with a preset of its own keeps it. A world opened later takes the result kept; one already open with the preset auto — a model's, a Level Sequence's stage — keeps the levels it had until it opens again. Returns the quality as engine.quality reads it, hardware included (gpuIndex, cpuIndex: higher is faster).",
     input: z.object({
       scope: Scope.default('project'),
       workScale: z
@@ -336,9 +361,11 @@ export const ENGINE_ACTIONS: ActionDef[] = [
         .describe('The work of a run, 10 by default: more is longer and steadier'),
     }),
     risk: 'edit',
-    unavailable: () => noProject() ?? viewportFree(),
+    unavailable: () => noProject() ?? levelViewFree(),
     run: async ({ scope, workScale }) => {
-      const [{ world }, schema] = await Promise.all([requireViewport(), loadEngineSchema()])
+      // Before the GPU works, and the scene's world takes levels its settings would not then say.
+      refuseScope(scope)
+      const [{ world }, schema] = await Promise.all([levelView(), loadEngineSchema()])
       await world.quality.benchmark(workScale ? { workScale } : undefined)
       await writeSettings(scope, settings => ({
         ...settings,
@@ -496,17 +523,17 @@ export const ENGINE_ACTIONS: ActionDef[] = [
     name: 'engine.skyState',
     title: 'actions.engine.skyState',
     description:
-      'The sky module as the engine resolved it for the open scene: whether it is on, who switched it, and every part (atmosphere, sun, skyLight, heightFog, clouds) with all its fields and values. Change it with level.updateSettings { sky: { sun: { intensity: 8 } } }.',
+      "The sky module as the engine resolved it for the open scene, on the world of the level edited, drawn in its own tab, whichever view is in front (a Level Sequence's stage draws a new empty scene's sky of its own): whether it is on, who switched it, and every part (atmosphere, sun, skyLight, heightFog, clouds) with all its fields and values. Change it with level.updateSettings { sky: { sun: { intensity: 8 } } }.",
     input: z.object({}),
     risk: 'read',
-    unavailable: viewportFree,
-    run: async () => (await requireViewport()).skyState(),
+    unavailable: levelViewFree,
+    run: async () => (await levelView()).skyState(),
   }),
   defineAction({
     name: 'engine.metrics',
     title: 'actions.engine.metrics',
     description:
-      "The viewport's last frame metrics as the engine reports them (time, pages, memory…).",
+      "The last frame's metrics of the world drawn in the tab in front, as the engine reports them (time, pages, memory…): the open scene's world for its own tab and for a Level Sequence's tab that shows it — its frame lists the views drawn beside the world's own in views, that tab's among them —, a model's world for its tab, a Level Sequence's stage for a tab that shows one.",
     input: z.object({}),
     risk: 'read',
     unavailable: viewportFree,

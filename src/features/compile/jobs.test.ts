@@ -2,6 +2,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { BrowserCompilation } from 'trillion3d'
 import type { BridgeEvent } from '@/mcp/bridgeClient'
 import { i18n } from '@/i18n/i18n'
+import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { stageRefusal } from '@/features/sequencer/workingScene'
+import { documentId, useFrontDocument } from '@/features/shell/documents'
+import { emptyLevel } from '@/model/factory'
+import { emptySequence } from '@/model/sequence'
+import {
+  closeLevelDocuments,
+  holdLevelCommands,
+  levelDocumentState,
+  openLevel,
+  SCENE_DOCUMENT,
+  useLevelStore,
+} from '@/stores/level'
 import { aimAtProject, ProjectChanged } from '@/stores/project'
 import { compileJob } from '@/testing/compileJob-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
@@ -33,6 +46,8 @@ const mocks = vi.hoisted(() => ({
   fetchBytes: vi.fn(),
   /** Run while a compile is being started, as its reads are: what may happen meanwhile. */
   duringStart: (): void => undefined,
+  /** What a compile done places, when not the model it compiled (`placedModel`). */
+  placed: null as object | null,
   bridge: { on: false, told: (_event: BridgeEvent) => undefined },
   link: {
     http: 'http://127.0.0.1:5198',
@@ -64,6 +79,14 @@ vi.mock('./pageCompile', async importOriginal => ({
   listInPage: mocks.listInPage,
   pageHasGpu: async () => true,
 }))
+vi.mock('@/model/compiledModel', async importOriginal => {
+  const original = await importOriginal<typeof import('@/model/compiledModel')>()
+  return {
+    ...original,
+    placedModel: (...args: Parameters<typeof original.placedModel>) =>
+      mocks.placed ?? original.placedModel(...args),
+  }
+})
 vi.mock('@/runtime/assetRead', async importOriginal => ({
   ...(await importOriginal<typeof import('@/runtime/assetRead')>()),
   fetchBytes: mocks.fetchBytes,
@@ -106,6 +129,7 @@ beforeEach(() => {
   mocks.link.send.mockReset()
   mocks.bridge.on = false
   mocks.duringStart = () => undefined
+  mocks.placed = null
   useCompileStore.setState({ jobs: [] })
   vi.stubGlobal(
     'fetch',
@@ -277,6 +301,79 @@ describe('a compile that ends after another project opened', () => {
     expect(await finished(job.id)).toMatchObject({ state: 'done' })
     expect(await contents(a)).toMatchObject({ [`${TARGET}/${MANIFEST}`]: '{"a":true}' })
     expect(mocks.link.send).not.toHaveBeenCalledWith({ type: 'compileCancel', jobId: job.id })
+  })
+})
+
+describe('a compile placed when it is done', () => {
+  const FILM = 'Sequences/Film.seq.json'
+
+  afterEach(() => {
+    sequenceDocuments.forget(FILM)
+    useFrontDocument.setState({ id: null })
+    holdLevelCommands(() => null)
+    closeLevelDocuments()
+  })
+
+  /**
+   * A model compiled to be placed in the level edited, a Level Sequence's stage come in front
+   * meanwhile, which holds the level's commands (as at start-up): the job, done.
+   */
+  async function compiledBehindStage() {
+    holdLevelCommands(stageRefusal)
+    mocks.bridge.on = true
+    mocks.fetchBytes.mockResolvedValue(new TextEncoder().encode('{"a":true}'))
+    const job = await startCompile({
+      source: SOURCE,
+      target: TARGET,
+      runner: 'bridge',
+      place: true,
+    })
+    sequenceDocuments.hold(FILM, emptySequence('custom', null))
+    useFrontDocument.setState({ id: documentId('levelSequence', FILM) })
+    await vi.waitFor(() => expect(mocks.link.send).toHaveBeenCalled())
+    mocks.bridge.told({
+      type: 'compileDone',
+      jobId: job.id,
+      files: [{ path: MANIFEST, size: 10 }],
+      manifest: MANIFEST,
+      triangles: 1,
+      ms: 1,
+    })
+    expect(await finished(job.id)).toMatchObject({ state: 'done' })
+    return job
+  }
+
+  // Asked for the scene: the stage does not turn it away, and it is selected there as
+  // `level.addActor` selects what it adds.
+  it('lands in the scene it was asked for behind a Level Sequence’s stage in front', async () => {
+    openInStore(memoryFileSystem({ [SOURCE]: 'a source' }), 'a')
+    openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+
+    await compiledBehindStage()
+
+    await vi.waitFor(() =>
+      expect(levelDocumentState(SCENE_DOCUMENT)?.level?.actors).toContainEqual(
+        expect.objectContaining({ kind: 'model', source: `${TARGET}/${MANIFEST}` }),
+      ),
+    )
+    const placed = levelDocumentState(SCENE_DOCUMENT)?.level?.actors.at(-1)
+    expect(useLevelStore.getState().selection).toEqual([placed?.id])
+  })
+
+  // It threw past the job, which said nothing: the level's own action warns in its log.
+  it('warns in its log of a model it cannot make behind the stage', async () => {
+    openInStore(memoryFileSystem({ [SOURCE]: 'a source' }), 'a')
+    openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+    mocks.placed = { kind: 'model', name: 'Robot', patch: { source: 42 } }
+
+    const job = await compiledBehindStage()
+
+    await vi.waitFor(() =>
+      expect(jobById(job.id)?.log).toContainEqual(
+        expect.objectContaining({ level: 'warning', text: expect.stringContaining('source') }),
+      ),
+    )
+    expect(levelDocumentState(SCENE_DOCUMENT)?.level?.actors).toEqual([])
   })
 })
 

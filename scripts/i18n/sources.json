@@ -332,6 +332,9 @@
     "undo": "083708",
     "redo": "e9d934",
     "settings": "e978d6",
+    "link": "9320b7",
+    "spawn": "7fe438",
+    "updateSpawn": "99322e",
     "trackSettings": "4d4b79",
     "rangeToPlayhead": "f24ae0",
     "bind": "a76f21",
@@ -351,6 +354,7 @@
     "play": "1c0883",
     "seek": "cf9e61",
     "selectKeys": "2802d6",
+    "selectSpawn": "d75fe5",
     "lockCameraCuts": "dc6165",
     "letterbox": "af2c08",
     "safeFrames": "888bac",
@@ -18863,7 +18867,8 @@
    "columnIdHint": "6a5545",
    "openFiles": "12217e",
    "openFilesHint": "894a1f",
-   "openFileHint": "18b357"
+   "openFileHint": "18b357",
+   "noStageActors": "072793"
   },
   "undoHistory": {
    "noLevel": "ec7d69",
@@ -19367,8 +19372,8 @@
     "addHint": "98edbd",
     "remove": "230e01",
     "removeHint": "0df780",
-    "empty": "a3c213",
-    "emptyHint": "ed8619"
+    "empty": "c5b1f0",
+    "emptyHint": "4db21a"
    },
    "components": {
     "script": {
@@ -19708,7 +19713,8 @@
    "unkeySubjectHint": "e71fa9",
    "addShot": "40068c",
    "addShotHint": "2af8ea",
-   "addShotNeedsCamera": "6fecd2",
+   "addNewShot": "832f34",
+   "addNewShotHint": "d516c5",
    "loop": "30ca09",
    "loopHint": "1590f6",
    "fps": "4e23b0",
@@ -19719,10 +19725,24 @@
   },
   "sequencer": {
    "trail": "e1f23f",
-   "trailHint": "d07c22",
+   "trailHint": "1ac6d8",
    "trailHere": "7070e3",
-   "sceneNeeded": "27c681",
    "tabTitle": "281670",
+   "stage": {
+    "closed": "ef81ad",
+    "gone": "d930b7",
+    "open": "9028be",
+    "openHint": "505201"
+   },
+   "link": {
+    "legend": "7b2dbb",
+    "open": "3c0281",
+    "openNone": "4e01e5",
+    "openHint": "0d5370",
+    "openRefused": "58b235",
+    "none": "4c7e35",
+    "noneHint": "c2842d"
+   },
    "rowList": "8d41fb",
    "tools": "ca9e9b",
    "cuts": "4ea8b8",
@@ -19740,7 +19760,7 @@
    "addEvent": "2aead6",
    "addEventHint": "96fbe2",
    "missing": "819c52",
-   "missingHint": "a8f607",
+   "missingHint": "977496",
    "addTrackMenu": "12a841",
    "addTrackMenuHint": "91f588",
    "property": {
@@ -19780,12 +19800,11 @@
    "startHint": "5f44f5",
    "end": "aca549",
    "endHint": "dc8df6",
-   "scene": "b79696",
-   "sceneHint": "5c1fbe",
-   "claimScene": "4fd781",
-   "claimSceneHint": "aed6ee",
-   "otherScene": "1a0626",
-   "noScene": "739540",
+   "scene": "7b2dbb",
+   "sceneHint": "a30f4b",
+   "noScene": "4c7e35",
+   "sceneLooking": "4b20cc",
+   "sceneMissing": "efba80",
    "key": "ded8f1",
    "interpolation": "507590",
    "interpolationHint": "ec1487",
@@ -19935,11 +19954,13 @@
    "subDurationHint": "c611a7",
    "spawnable": "51ca9e",
    "spawnableHint": "d2ed35",
+   "sceneOnly": "9921a9",
    "spawnablePlayerHint": "82d849",
    "possess": "22d0cd",
-   "possessHint": "0e26a2",
+   "possessHint": "0a9086",
    "autoKey": "fb89a0",
-   "autoKeyHint": "26b804",
+   "autoKeyHint": "423ef2",
+   "keyedDrag": "da56f2",
    "loopPreview": "6caaa9",
    "loopPreviewHint": "576c78",
    "addAnimation": "174b32",
@@ -19967,11 +19988,18 @@
    "laneHint": "6f70b1",
    "needs": {
     "camera": "aefc06",
+    "cameraStage": "48476e",
     "loop": "31d5ed",
     "nextKey": "cea342",
     "previousKey": "b9237d",
     "cubicBefore": "1caddc",
-    "lane": "41f48f"
+    "lane": "41f48f",
+    "shownScene": "89e5d6",
+    "sceneTab": "6a8f45",
+    "keyTarget": "81cf8c",
+    "keyTargetStage": "bc6992",
+    "deleteTarget": "c2f281",
+    "unparented": "90d2e3"
    },
    "markPlayer": "585e01",
    "markPlayerHint": "a0dbe5",
@@ -19979,7 +20007,9 @@
    "unmarkPlayerHint": "66c658",
    "log": {
     "playerNoScene": "fb00e5",
-    "playerOtherScene": "78f3ee"
+    "playerOtherScene": "78f3ee",
+    "playerNoLink": "a13725",
+    "playerSceneClosed": "574179"
    }
   },
   "transport": {
@@ -20668,7 +20698,7 @@
    },
    "levelSequenceNew": {
     "title": "60bdff",
-    "help": "5366da"
+    "help": "491937"
    },
    "sequencerAddKey": {
     "title": "797967",
@@ -21480,7 +21510,8 @@
    },
    "modeName": "599c0e",
    "modeSection": "c33028",
-   "bookmarkNone": "ca2a87"
+   "bookmarkNone": "ca2a87",
+   "dropRefused": "336394"
   },
   "sceneTools": {
    "select": "4360b1",
@@ -21499,6 +21530,7 @@
    "duplicateHint": "ffb34e",
    "groupHint": "b558dc",
    "deleteHint": "5a8b7f",
+   "deleteSequenceHint": "899be3",
    "quadHint": "01b828",
    "snap": "ab6ab3",
    "snapHint": "c05205",

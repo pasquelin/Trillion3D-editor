@@ -133,10 +133,4 @@ describe('the engine’s own settings of an event and a sound, by action', () =>
     expect(event?.until).toBeUndefined()
     expect(event?.fireForwards).toBeUndefined()
   })
-
-  it('refuses to play a sequence of another scene, and says why', async () => {
-    const path = await created()
-    openLevel('Scenes/Other.scene.json', emptyLevel('Other'))
-    await expect(ok('levelSequence.play', { path, playing: true })).rejects.toThrow('another scene')
-  })
 })

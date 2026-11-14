@@ -42,14 +42,15 @@ type Props = {
   section: QualitySection
   scope: Scope
   onScope: (scope: Scope) => void
-  levelOpen: boolean
+  /** Why the level's scope cannot be chosen now (`useSceneRefusal`); null when it can. */
+  levelRefused: string | null
 }
 
 /**
  * Where the settings are written, the preset, and the GPU measure: what it found, and what it
  * chose for each group.
  */
-export function QualityPresetSection({ section, scope, onScope, levelOpen }: Props) {
+export function QualityPresetSection({ section, scope, onScope, levelRefused }: Props) {
   const { t } = useTranslation()
   const { schema, quality, live, words } = section
   const [measuring, setMeasuring] = useState(false)
@@ -88,7 +89,7 @@ export function QualityPresetSection({ section, scope, onScope, levelOpen }: Pro
         scId="quality.presetValue"
         onChange={next => section.set(presetChange(schema.quality.groups, next))}
       />
-      {/* No scene, no second place to write into: the row waits. */}
+      {/* No scene to write into — none open, or a sequence's stage in front —: the row waits. */}
       <ChoiceRow<Scope>
         explained
         label={t('quality.scope')}
@@ -96,7 +97,7 @@ export function QualityPresetSection({ section, scope, onScope, levelOpen }: Pro
         value={scope}
         options={Scope.options}
         prefix="quality.scope_"
-        blocked={levelOpen ? undefined : t('quality.needs.scene')}
+        blocked={levelRefused ?? undefined}
         scId="quality.scope"
         onChange={onScope}
       />

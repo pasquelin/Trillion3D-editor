@@ -9,8 +9,8 @@ import { act } from '@/core/actions/registry'
 import { rowState } from '@/components/fieldDisabled'
 import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import type { CameraCut, Sequence } from '@/model/sequence'
-import { useLevelStore } from '@/stores/level'
 import { EDIT_GESTURE } from '@/core/gesture'
+import { useActedScene } from '../../../workingScene'
 import { TIME_STEP } from './SequenceTimeFields'
 
 /** The picked camera cut: which camera is on air, from when, for how long. */
@@ -24,8 +24,8 @@ export function SequenceSettingsCut({
   cut: CameraCut
 }) {
   const { t } = useTranslation()
-  const actors = useLevelStore(state => state.level?.actors)
-  // The scene's cameras and those the sequence carries: both can be on air.
+  const actors = useActedScene(path, scene => scene?.level.actors)
+  // The cameras of the scene its tab shows and those the sequence carries: both can be on air.
   const cameras = [
     ...(actors ?? []),
     ...sequence.bindings.flatMap(binding => (binding.spawn ? [binding.spawn] : [])),
@@ -52,7 +52,12 @@ export function SequenceSettingsCut({
         label={t('sequencer.camera')}
         {...rowState(
           t('sequencer.cameraHint'),
-          cameras.length === 0 ? t('sequencer.needs.camera') : undefined,
+          // On its own stage, no scene's camera can be added: one of its own, by the Cuts' « + ».
+          cameras.length > 0
+            ? undefined
+            : actors
+              ? t('sequencer.needs.camera')
+              : t('sequencer.needs.cameraStage'),
         )}
         scId="sequencer.camera"
         value={cameras.some(camera => camera.id === cut.cameraId) ? cut.cameraId : null}

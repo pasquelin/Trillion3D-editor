@@ -2,12 +2,15 @@
 import '@/testing/setup-fixtures'
 import { act, fireEvent, render, screen } from '@/testing/library-fixtures'
 import userEvent from '@/testing/userEvent-fixtures'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { i18n } from '@/i18n/i18n'
 import { emptyLevel } from '@/model/factory'
+import { emptySequence } from '@/model/sequence'
 import { closeLevel, openLevel, useLevelStore } from '@/stores/level'
 import { PlaceActors, PlaceActorsActions } from './PlaceActors'
-import { recentItems } from './placeItems'
+import { ALL_ITEMS, recentItems, rememberPlaced } from './placeItems'
 
 const added = vi.hoisted(() => vi.fn())
 vi.mock('@/core/actions/registry', async original => ({
@@ -17,6 +20,15 @@ vi.mock('@/core/actions/registry', async original => ({
 
 const rows = () => [...document.querySelectorAll('button[role="option"]')]
 const named = (name: RegExp) => rows().filter(row => name.test(row.textContent ?? ''))
+const offered = () =>
+  [...document.querySelectorAll('select option')].map(option => option.textContent)
+
+/** The first row named so: refused when there is none. */
+function firstNamed(name: RegExp): Element {
+  const [row] = named(name)
+  if (!row) throw new Error(`No row named ${name}`)
+  return row
+}
 
 /** Place Actors is the shared panel of things to add; the texts are French, from the bundle. */
 describe('Place Actors', () => {
@@ -42,13 +54,82 @@ describe('Place Actors', () => {
 
   it('adds on a double-click, and offers what was added among the categories', () => {
     render(<PlaceActors />)
-    const offered = () =>
-      [...document.querySelectorAll('select option')].map(option => option.textContent)
     expect(offered()).not.toContain('Placés récemment')
-    fireEvent.dblClick(named(/Cube/)[0] as Element)
+    fireEvent.dblClick(firstNamed(/Cube/))
     expect(added).toHaveBeenCalledOnce()
     expect(recentItems().map(item => item.key)).toEqual(['mesh:box'])
     expect(offered()).toContain('Placés récemment')
+  })
+})
+
+describe('Place Actors on a Level Sequence’s own stage', () => {
+  const FILM = 'Sequences/Film.seq.json'
+
+  beforeEach(() => {
+    localStorage.clear()
+    added.mockClear()
+    Element.prototype.scrollIntoView = vi.fn()
+    act(() => closeLevel())
+    sequenceDocuments.hold(FILM, emptySequence('custom', null))
+    useFrontDocument.setState({ id: documentId('levelSequence', FILM) })
+  })
+
+  afterEach(() => {
+    sequenceDocuments.forget(FILM)
+    useFrontDocument.setState({ id: null })
+  })
+
+  // What is placed belongs to the world shown, no scene needed: the stage's is the sequence's own.
+  it('places the sequence’s own actor, with no scene open', () => {
+    render(<PlaceActors />)
+
+    fireEvent.dblClick(firstNamed(/Cube/))
+
+    expect(added).toHaveBeenCalledWith(
+      'levelSequence.spawn',
+      { kind: 'mesh', shape: 'box', path: FILM },
+      'ui',
+    )
+  })
+
+  // What only a scene holds would be refused there: left out of its sections and its recents.
+  it('offers nothing only a scene holds, among its recents neither', () => {
+    for (const key of ['playerStart', 'mesh:box']) {
+      const item = ALL_ITEMS.find(one => one.key === key)
+      if (item) rememberPlaced(item)
+    }
+    render(<PlaceActors />)
+    const SCENE_ONLY = [
+      /^Groupe/,
+      /^Départ du joueur/,
+      /^Déclencheur/,
+      /^Contrainte/,
+      /^Volume audio/,
+      /^Lecteur de séquence/,
+    ]
+
+    for (const name of SCENE_ONLY) expect(named(name)).toEqual([])
+    expect(named(/^Caméra/).length).toBeGreaterThan(0)
+    expect(offered()).not.toContain('Volumes')
+    const category = document.querySelector('select')
+    if (category) fireEvent.change(category, { target: { value: 'recent' } })
+    expect(rows().map(row => row.textContent)).toEqual([expect.stringMatching(/^Cube/)])
+  })
+
+  // The panel stays up as the tab in front changes: its recents follow where it places.
+  it('reads its recents again as the tab in front comes to show a stage', () => {
+    const start = ALL_ITEMS.find(one => one.key === 'playerStart')
+    if (start) rememberPlaced(start)
+    act(() => {
+      useFrontDocument.setState({ id: null })
+      openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+    })
+    render(<PlaceActors />)
+    expect(offered()).toContain('Placés récemment')
+
+    act(() => useFrontDocument.setState({ id: documentId('levelSequence', FILM) }))
+
+    expect(offered()).not.toContain('Placés récemment')
   })
 })
 

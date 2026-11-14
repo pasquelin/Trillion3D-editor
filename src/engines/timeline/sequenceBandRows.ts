@@ -49,6 +49,55 @@ export function pickedIds(selected: Iterable<string>, kind: ClipKind): string[] 
   return [...selected].flatMap(id => (id.startsWith(prefix) ? [id.slice(prefix.length)] : []))
 }
 
+/** The bars or flags of each kind `sequence` holds, as the band picks them: every `ClipKind`. */
+const BARS_OF: Record<ClipKind, (sequence: Sequence) => readonly { id: string }[]> = {
+  cut: sequence => sequence.cuts,
+  event: sequence => sequence.events,
+  audio: sequence => sequence.audio,
+  sub: sequence => sequence.subs,
+  anim: sequence =>
+    sequence.bindings.flatMap(
+      binding => binding.animation?.lanes.flatMap(lane => lane.sections) ?? [],
+    ),
+}
+
+const isClipKind = (prefix: string): prefix is ClipKind => Object.hasOwn(BARS_OF, prefix)
+
+/**
+ * What `sequence` still holds of what is `selected` on its band — `selected` itself when all of it
+ * stands —: a pick naming a key, a bar or a flag gone (an undo, a file replaced) is left out, so
+ * that no reader takes it. Only the kinds picked are looked at.
+ */
+export function picksIn(sequence: Sequence, selected: readonly string[]): readonly string[] {
+  if (selected.length === 0) return selected
+  const bars = new Map<ClipKind, ReadonlySet<string>>()
+  const barsOf = (kind: ClipKind): ReadonlySet<string> => {
+    const held = bars.get(kind) ?? new Set(BARS_OF[kind](sequence).map(bar => bar.id))
+    bars.set(kind, held)
+    return held
+  }
+  let tracks: ReadonlyMap<string, SequenceTrack> | null = null
+  const trackOf = (id: string): SequenceTrack | undefined => {
+    tracks ??= new Map(
+      sequence.bindings.flatMap(binding =>
+        binding.tracks.map((track): [string, SequenceTrack] => [track.id, track]),
+      ),
+    )
+    return tracks.get(id)
+  }
+  const stands = (ref: string): boolean => {
+    const colon = ref.indexOf(':')
+    const prefix = ref.slice(0, colon)
+    if (colon > 0 && isClipKind(prefix)) return barsOf(prefix).has(ref.slice(colon + 1))
+    const key = keyRefParts(ref)
+    if (!key) return false
+    const channels = trackOf(key.trackId)?.channels ?? []
+    return channels.some(channel => channel.keys.some(one => one.time === key.time))
+  }
+  const kept = selected.filter(stands)
+  return kept.length === selected.length ? selected : kept
+}
+
 /** A bar on the clock — a camera cut, or a clip of a lane named after the file it plays. */
 export type ClipBar = { id: string; start: Us; duration: Us; name: string }
 
@@ -144,10 +193,11 @@ export function sequenceRows(
         id: cut.id,
         start: cut.start,
         duration: cut.duration,
-        // A camera the sequence carries (a spawnable) is in no scene: it is named by its binding.
+        // A camera the sequence carries (a spawnable) is in no scene: it is named by its binding,
+        // first — an actor of the scene may share its id, the cut putting the carried one on air.
         name:
+          sequence.bindings.find(binding => binding.spawn?.id === cut.cameraId)?.spawn?.name ??
           actorName(cut.cameraId) ??
-          sequence.bindings.find(binding => binding.actorId === cut.cameraId)?.spawn?.name ??
           '?',
       })),
     },

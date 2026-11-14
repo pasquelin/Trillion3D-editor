@@ -195,7 +195,7 @@ export function createPreviewStage(
   const lights = studioLights(engine, options)
   world.scene.add(lights)
 
-  const stopWatching = watchFrames(world)
+  const stopWatching = watchFrames(world, engine)
   const stats = options.followsStats ? followEngineStats(world) : null
 
   return {

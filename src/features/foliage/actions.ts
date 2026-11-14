@@ -38,7 +38,7 @@ import {
 } from '@/model/foliageEdits'
 import { BrushPath, GroundMaterialChannel, Point, Size, XZ } from '@/model/world'
 import { isCompiledManifest, modelNameOf } from '@/model/compiledModel'
-import { editLevel, noLevel, requireLevel, useLevelStore } from '@/stores/level'
+import { editLevel, noLevel, noLevelOpen, requireLevel, useLevelStore } from '@/stores/level'
 import {
   FOLIAGE_TYPE_EXTENSION,
   foliageTypeAssetText,
@@ -211,7 +211,7 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
       'Lists the scene’s foliage, as the Foliage mode palette shows it: each foliage type (one compiled model and its Painting, Placement, Instance Settings and Procedural settings, with its instance count), each procedural foliage volume and blocking volume, the grass types, then the tool, the brush and the palette’s checked types. Start here before any foliage.* call.',
     input: z.object({}),
     risk: 'read',
-    unavailable: noLevel,
+    unavailable: noLevelOpen,
     run: () => {
       const foliage = foliageOf(requireLevel())
       const {
@@ -579,7 +579,7 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
       'Reads a foliage type’s instances: how many, and the first ones (position, rotation in degrees XYZ, scale, the volume tag that placed it or 0 when painted).',
     input: z.object({ id: z.string(), limit: z.number().int().min(0).max(5000).default(50) }),
     risk: 'read',
-    unavailable: noLevel,
+    unavailable: noLevelOpen,
     run: ({ id, limit }) => {
       const type = foliageTypeOf(requireLevel(), id)
       const first: unknown[] = []
@@ -665,7 +665,7 @@ export const FOLIAGE_ACTIONS: ActionDef[] = [
       'How the viewport draws the foliage now: placements built (each instance near enough is one placement of its model), how many are visible after the cull distances and the density scaling, the budget past which the farthest cells are not built, and densityScale {foliageDensityScale, grassDensityScale}, the shares the foliage types and the grass types with enableDensityScaling are drawn at now (the engine’s, the grass’s up to 1: above it the grass grows denser; both 1 in the Foliage mode, which shows all while painting).',
     input: z.object({}),
     risk: 'read',
-    unavailable: noLevel,
+    unavailable: noLevelOpen,
     run: () => {
       const stats = requireFoliageView().stats()
       const level = requireLevel()

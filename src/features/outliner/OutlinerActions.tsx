@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ToolButton } from '@/components/ToolButton'
 import { PanelFoldButton } from '@/components/TreeFoldButton'
 import { runAction } from '@/core/actions/registry'
+import { useSceneRefusal } from '@/features/sequencer/workingScene'
 import { TIP_BOTTOM } from '@/helpers/tooltip'
 import { useLevelStore } from '@/stores/level'
 import { openRename } from './outlinerRename'
@@ -25,18 +26,21 @@ async function newFolder(): Promise<void> {
  *  (`SceneActions`). */
 export function OutlinerActions() {
   const { t } = useTranslation()
-  const open = useLevelStore(state => state.level !== null)
+  // A folder is the scene's: greyed, saying why, with none open or on a sequence's own stage,
+  // which shows none.
+  const refused = useSceneRefusal(t('common.needs.openScene'))
+  const hint = t('outliner.newFolderHint')
 
   return (
     <>
       <ToolButton
         icon={mdiFolderPlusOutline}
         label={t('outliner.newFolder')}
-        description={t('outliner.newFolderHint')}
+        description={refused ? `${refused} ${hint}` : hint}
         tooltip={TIP_BOTTOM}
         variant="header"
         acts
-        disabled={!open}
+        disabled={refused !== null}
         onClick={() => void newFolder()}
       />
       {/* No tree drawn — no scene, or one on its way —: greyed, saying why. */}

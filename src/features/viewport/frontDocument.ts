@@ -7,6 +7,7 @@ import {
   SCENE_DOCUMENT,
   selectActors,
   showLevelDocument,
+  showSceneDocument,
   useLevelStore,
 } from '@/stores/level'
 import { modelShows, modesOf } from './documentModes'
@@ -14,8 +15,8 @@ import { modelModeKeeps } from './viewportToolFacts'
 
 /**
  * The level document the viewport edits follows the tab in front: the scene's for its own tab and
- * its sequence's, a model's or a pawn's for theirs (`sceneDocument`), each in the modes its tab
- * offers.
+ * its sequence's — none for a sequence's with no scene open —, a model's or a pawn's for theirs
+ * (`sceneDocument`), each in the modes its tab offers.
  */
 
 /**
@@ -26,14 +27,21 @@ import { modelModeKeeps } from './viewportToolFacts'
 export const useEditedTab = create<{ id: string | null }>(() => ({ id: null }))
 
 /**
- * The level document a tab edits: the scene for its own tab and its sequences', a model's or a
- * pawn's for its tab; null for any other tab, which leaves the one edited as it is.
+ * Brings forward the level document tab `id` edits — the scene for its own tab, a model's or a
+ * pawn's for theirs —; false while it is not open, and for any other tab, which leaves the one
+ * edited as it is. A sequence's tab acts on the scene its view shows, or on its own stage: it
+ * brings the scene forward, or, with none open, leaves every other document behind
+ * (`showSceneDocument`), and is the edited tab either way.
  */
-function levelDocumentOfTab(id: string | null): string | null {
+function showDocumentOfTab(id: string | null): boolean {
   const parts = documentIdParts(id)
-  if (parts?.kind === 'level' || parts?.kind === 'levelSequence') return SCENE_DOCUMENT
-  if (!parts?.path) return null
-  return parts.kind === 'model' || parts.kind === 'pawn' ? pieceKey(parts.kind, parts.path) : null
+  if (parts?.kind === 'levelSequence') {
+    showSceneDocument()
+    return true
+  }
+  if (parts?.kind === 'level') return showLevelDocument(SCENE_DOCUMENT)
+  if (!parts?.path || (parts.kind !== 'model' && parts.kind !== 'pawn')) return false
+  return showLevelDocument(pieceKey(parts.kind, parts.path))
 }
 
 /**
@@ -64,8 +72,7 @@ let sceneMode: EditorMode | null = null
  */
 export function editFrontDocument(): void {
   const id = useFrontDocument.getState().id
-  const key = levelDocumentOfTab(id)
-  if (!key || !showLevelDocument(key)) return
+  if (!showDocumentOfTab(id)) return
   useEditedTab.setState({ id })
   const { mode } = useEditorStore.getState()
   const offered = modesOf(frontKind())

@@ -14,6 +14,9 @@ const waiting = new Set<() => void>()
 /** How long a call made with a level open but its viewport not yet mounted waits for it. */
 const MOUNT_GRACE_MS = 5000
 
+/** How long a call waits for a level's own view once it starts: the engine's load, its eye placed. */
+export const START_LIMIT_MS = 60_000
+
 const watchers = new Set<() => void>()
 let unhearSize: (() => void) | null = null
 
@@ -71,13 +74,24 @@ export function setOwnedView(
  *  until it changes: what `useSyncExternalStore` reads. */
 export const ownedView = (document: string): Owned => owned.get(document) ?? CLOSED
 
-/** Why a viewport action cannot run now, or null: while the viewport starts, the action waits. */
-export function viewportUnavailable(levelOpen: boolean): string | null {
-  if (status === 'ready' || status === 'starting') return null
-  if (status === 'unsupported') return 'This browser has no WebGPU: the viewport cannot start'
-  if (status === 'failed') return 'The viewport failed to start (the Output Log says why)'
+/** Why a view at `at` cannot be reached now, or null: while it starts, the action waits. */
+function unavailableAt(at: ViewportStatus, levelOpen: boolean): string | null {
+  if (at === 'ready' || at === 'starting') return null
+  if (at === 'unsupported') return 'This browser has no WebGPU: the viewport cannot start'
+  if (at === 'failed') return 'The viewport failed to start (the Output Log says why)'
   return levelOpen ? null : 'No scene is open'
 }
+
+/** Why a viewport action cannot run now, or null: while the viewport starts, the action waits. */
+export const viewportUnavailable = (levelOpen: boolean): string | null =>
+  unavailableAt(status, levelOpen)
+
+/**
+ * `viewportUnavailable` for the own view of the level document `document` (`requireLevelView`),
+ * whichever view the actions reach: a sequence's stage, a world of its own, stands for none.
+ */
+export const levelViewUnavailable = (document: string, levelOpen: boolean): string | null =>
+  unavailableAt(ownedView(document).status, levelOpen)
 
 /**
  * The viewport, waiting while it starts — an agent's call made right after opening a project
@@ -98,4 +112,52 @@ export async function requireViewport(): Promise<Viewport> {
   }
   if (current) return current
   throw new Error(viewportUnavailable(false) ?? 'The viewport is not open')
+}
+
+/**
+ * The own view of the level document `document` — its tab's, whose world its sky and engine
+ * settings are written on —, waiting on that view as `requireViewport` waits on the actions' own:
+ * for a short grace while its tab has not mounted yet, then while it starts, `START_LIMIT_MS` at
+ * most — no call, nor what it listens to, waits for ever. What a read or a measure of the level's
+ * world reaches whichever view is in front, a sequence's stage being a world of no level.
+ */
+export async function requireLevelView(document: string): Promise<SceneViewport> {
+  let started = ownedView(document).status !== 'closed'
+  // Settled once it stands, or once it can stand no more: unable to start, or started then gone.
+  const settled = () => {
+    const { status: now, viewport } = ownedView(document)
+    if (viewport !== null || now === 'unsupported' || now === 'failed') return true
+    return now === 'closed' && started
+  }
+  if (!settled()) {
+    await new Promise<void>(done => {
+      let timer: ReturnType<typeof setTimeout> | undefined
+      const wake = () => {
+        stop()
+        clearTimeout(timer)
+        done()
+      }
+      // The grace while it is not mounted, the bound once it starts: each from its own beginning.
+      const bound = () => {
+        clearTimeout(timer)
+        timer = setTimeout(wake, started ? START_LIMIT_MS : MOUNT_GRACE_MS)
+      }
+      const stop = watchViewport(() => {
+        if (settled()) return wake()
+        if (started || ownedView(document).status === 'closed') return
+        started = true
+        bound()
+      })
+      bound()
+    })
+  }
+  const own = ownedView(document)
+  if (own.viewport) return own.viewport
+  if (own.status === 'starting')
+    throw new Error(
+      `The view of the level edited is still starting after ${START_LIMIT_MS / 1000} s: call again once its tab shows the scene`,
+    )
+  throw new Error(
+    unavailableAt(own.status, true) ?? 'The view of the level edited is not open: open its tab',
+  )
 }

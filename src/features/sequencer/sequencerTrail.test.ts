@@ -10,7 +10,6 @@ import { followOpenDocuments } from '@/features/shell/Document/documentFollow'
 import type { CloseChoice } from '@/features/shell/dialogStore'
 import {
   dropDocuments,
-  inTurn,
   settleBeforeClosing,
   unsavedDocuments,
 } from '@/features/shell/Document/unsavedDocuments'
@@ -180,13 +179,6 @@ function viewOfShown(): { reads: Promise<unknown>[]; stop: () => void } {
   return { reads, stop }
 }
 
-/** Whatever was asked before it waits on screen: `release` lets the turn go on. */
-function questionOnScreen(): { release: () => void } {
-  let release: () => void = () => undefined
-  void inTurn(() => new Promise<void>(resolve => (release = resolve)))
-  return { release: () => release() }
-}
-
 beforeAll(() =>
   registerActions([...SEQUENCE_ACTIONS, ...FILE_READ_ACTIONS, ...EDITOR_ACTIONS, ...LEVEL_ACTIONS]),
 )
@@ -260,6 +252,25 @@ describe('the sequence an action given no path works on', () => {
     expect(isShownIn(panelsStore.getState(), 'sequencer')).toBe(true)
     await ok('levelSequence.play', { playing: false })
     panelsStore.getState().reset()
+  })
+
+  // A link, never a fence: its tab shows a stage of its own, where what it carries plays.
+  it('plays a sequence whose scene is not open, or of no scene', async () => {
+    const intro = await made('Intro')
+    await ok('files.open', { path: intro })
+    // Its file the scene the sequence was made for, found by its id once another is open.
+    await ok('level.save', {})
+    await ok('level.open', { path: OTHER_SCENE })
+    expect(await ok('levelSequence.get', {})).toMatchObject({
+      workingScene: { open: false, path: SCENE },
+      tabShows: 'stage',
+    })
+
+    expect(await ok('levelSequence.play', { playing: true })).toMatchObject({ playing: true })
+    await ok('levelSequence.play', { playing: false })
+    await ok('levelSequence.link', { scene: null })
+    expect(await ok('levelSequence.play', { playing: true })).toMatchObject({ playing: true })
+    await ok('levelSequence.play', { playing: false })
   })
 
   // Played unseen it would stop the one shown, and start on its own once shown.
@@ -457,8 +468,8 @@ describe('another sequence opened in the Sequencer', () => {
     expect(await next.stat('Sequences/Shot.seq.json')).toBeNull()
   })
 
-  // Its name claimed while the level's tab closes: no Sequencer is left to settle, nor to show it.
-  it('by levelSequence.create, makes the file alone when the level’s tab closes meanwhile', async () => {
+  // A sequence is a document of its own: the level's tab closing on the way changes nothing of it.
+  it('by levelSequence.create, shows the new sequence though the level’s tab closes meanwhile', async () => {
     const intro = await made('Intro')
     await ok('files.open', { path: intro })
     const fs = projectFs()
@@ -482,31 +493,40 @@ describe('another sequence opened in the Sequencer', () => {
       shown: boolean
     }
 
-    expect(answer.shown).toBe(false)
-    expect(await projectFs().stat(answer.path)).not.toBeNull()
+    expect(answer.shown).toBe(true)
+    expect(trailNow()).toEqual([answer.path])
+    expect(openDocumentIds()).not.toContain('level')
   })
 
-  // As a Level Sequence asset is made at any time: the Sequencer shows it once a scene is open.
-  it('by levelSequence.create with no scene open, makes the file and shows nothing', async () => {
+  // Launched from anywhere: with no scene, its tab is a stage of its own, and it works with none.
+  it('by levelSequence.create with no scene open, shows it, working with no scene', async () => {
     documentsCentre([['material', MATERIAL]])
+    useLevelStore.setState({ level: null, path: null })
 
     // `as`: `levelSequence.create` answers the path it wrote, and whether it is shown.
     const answer = (await ok('levelSequence.create', { template: 'custom', name: 'Later' })) as {
       path: string
       shown: boolean
+      sequence: Sequence
     }
 
-    expect(answer.shown).toBe(false)
-    expect(await projectFs().stat(answer.path)).not.toBeNull()
-    expect(shown()).toBeNull()
+    expect(answer.shown).toBe(true)
+    expect(answer.sequence.levelId).toBeNull()
+    expect(shown()).toBe(answer.path)
+    expect(await ok('levelSequence.get', {})).toMatchObject({
+      workingScene: null,
+      tabShows: 'stage',
+    })
   })
 
-  it('is refused while no scene is open: the Sequencer is the level editor’s', async () => {
+  it('opens with no scene open: a sequence is a document of its own', async () => {
     const intro = await made('Intro')
     documentsCentre([['material', MATERIAL]])
 
-    expect(await errorOf('files.open', { path: intro })).toMatch(/scene/)
-    expect(shown()).toBeNull()
+    await ok('files.open', { path: intro })
+
+    expect(shown()).toBe(intro)
+    expect(openDocumentIds()).toContain(documentId('levelSequence', intro))
   })
 })
 
@@ -693,7 +713,7 @@ describe('a sequence moved or trashed', () => {
   })
 })
 
-describe('tabs closed with the Sequencer’s level', () => {
+describe('tabs closed beside the Sequencer', () => {
   /** The scene, a script and the Sequencer each holding unsaved work, the material in front. */
   async function everythingUnsaved(): Promise<string> {
     const { intro } = await introShownUnsaved()
@@ -716,39 +736,24 @@ describe('tabs closed with the Sequencer’s level', () => {
   /** The titles of the questions asked so far, in order. */
   const askedTitles = () => ask.mock.calls.map(([title]) => title).join(' | ')
 
-  // The level's tab and the trail ending with it are one round: a Cancel of a sequence's question
-  // keeps the scene its answer had let go.
-  it('drops nothing of the scene or its trail when a person cancels, whatever was answered before', async () => {
+  // The level's tab and the sequence's are two documents, closed in turn: a Cancel of the
+  // sequence's question keeps it and its trail, the scene gone as answered before.
+  it('keeps the sequence and its trail on a Cancel of its question, the scene gone as answered', async () => {
     const intro = await everythingUnsaved()
     answering({ Main: 'discard', Intro: 'cancel' })
 
     await runAction('editor.closeDocument', { path: MATERIAL, others: true }, 'ui')
 
     expect(askedTitles()).toMatch(/Main.*Intro/)
-    expect(sceneUnsaved()).toBe(true)
-    expect(useLevelStore.getState().level).not.toBeNull()
+    expect(useLevelStore.getState().level).toBeNull()
     expect(unsaved(intro)).toBe(true)
     expect(shown()).toBe(intro)
     expect(editedTexts.has(DOOR)).toBe(true)
   })
 
-  it('drops nothing of the scene or its trail when a save fails, whatever was answered before', async () => {
-    const intro = await everythingUnsaved()
-    useProjectStore.setState({
-      fs: refusingWrites(projectFs(), path => path.endsWith('.seq.json')),
-    })
-    answering({ Main: 'discard', Intro: 'save' })
-
-    await runAction('editor.closeDocument', { path: MATERIAL, others: true }, 'ui')
-
-    expect(askedTitles()).toMatch(/Main.*Intro/)
-    expect(sceneUnsaved()).toBe(true)
-    expect(useLevelStore.getState().level).not.toBeNull()
-    expect(unsaved(intro)).toBe(true)
-    expect(shown()).toBe(intro)
-  })
-
-  it('settles the trail with the level: an agent says first, and is told the Sequencer went', async () => {
+  // A sequence is a document of its own: its tab stays, a stage of its own, its trail and its work
+  // with it. Closing the scene asks nothing of them, an agent's call included.
+  it('leaves the sequence, its trail and its work when the level’s tab closes', async () => {
     const { intro } = await introShownUnsaved()
     const shot = await made('Shot')
     // `as`: `levelSequence.addSub` answers the sub-sequence it laid.
@@ -757,18 +762,17 @@ describe('tabs closed with the Sequencer’s level', () => {
     }
     await ok('levelSequence.enterSub', { subId: laid.subId })
 
-    expect(await errorOf('editor.closeDocument', { path: 'level' })).toMatch(
-      new RegExp(`unsaved work: ${intro}`),
-    )
-    expect(shown()).toBe(shot)
-
     // `as`: what `editor.closeDocument` answers it closed.
-    const answer = (await ok('editor.closeDocument', { path: 'level', discardUnsaved: true })) as {
+    const answer = (await ok('editor.closeDocument', { path: 'level' })) as {
       closed: { kind: string; path: string }[]
     }
-    expect(shown()).toBeNull()
-    expect(unsaved(intro)).toBe(false)
-    expect(answer.closed).toContainEqual({ kind: 'levelSequence', path: shot })
+
+    expect(answer.closed).toEqual([{ kind: 'level', path: SCENE }])
+    expect(useLevelStore.getState().level).toBeNull()
+    expect(shown()).toBe(shot)
+    expect(trailNow()).toEqual([intro, shot])
+    expect(unsaved(intro)).toBe(true)
+    expect(ask).not.toHaveBeenCalled()
   })
 
   it('keeps the scene and its Sequencer on a Cancel of the scene’s question', async () => {
@@ -796,23 +800,6 @@ describe('tabs closed with the Sequencer’s level', () => {
     expect(said()).toHaveLength(before)
   })
 
-  // Nothing unsaved when asked, the agent's close waits its turn while the trail takes work: no
-  // window reaches it, so it is refused, never asked.
-  it('refuses an agent that said nothing, and asks no one, of work the trail took while it waited', async () => {
-    const intro = await made('Intro')
-    await ok('files.open', { path: intro })
-    const { release } = questionOnScreen()
-
-    const closing = errorOf('editor.closeDocument', { path: 'level' })
-    await new Promise(resolve => setTimeout(resolve, 0))
-    await ok('levelSequence.settings', { fps: 30 })
-    release()
-
-    expect(await closing).toMatch(new RegExp(`unsaved work: ${intro}.*Nothing was closed`))
-    expect(ask).not.toHaveBeenCalled()
-    expect(shown()).toBe(intro)
-  })
-
   // A sequence's tab is a tab like any other: the level's Close other tabs closes it, its trail
   // ending with it.
   it('closing every tab but the level closes the sequence’s tab too, its trail ended', async () => {
@@ -830,8 +817,8 @@ describe('tabs closed with the Sequencer’s level', () => {
     expect(closeOthers()).toMatchObject({ disabled: true })
   })
 
-  // The sequence's tab keeps the level's in its Close other tabs: there is nothing else to close.
-  it('greys the sequence’s Close other tabs beside the level’s alone', async () => {
+  // A tab like any other: the sequence's Close other tabs closes the level's too.
+  it('closes the level’s tab from the sequence’s Close other tabs, the sequence kept', async () => {
     const intro = await made('Intro')
     await ok('files.open', { path: intro })
     await ok('editor.closeDocument', { path: MATERIAL })
@@ -839,13 +826,17 @@ describe('tabs closed with the Sequencer’s level', () => {
       tabMenuRows(documentId('levelSequence', intro)).find(
         row => 'key' in row && row.key === 'closeOthers',
       )
+    expect(closeOthers()).toMatchObject({ disabled: false })
 
-    expect(closeOthers()).toMatchObject({ disabled: true })
+    await ok('editor.closeDocument', { path: intro, others: true }, 'ui')
+
+    expect(openDocumentIds()).toEqual([documentId('levelSequence', intro)])
+    expect(shown()).toBe(intro)
   })
 
-  // The scene's tab stays open; a sequence of the trail has no tab to stay.
+  // The scene's tab stays open; the sequence's is not asked about: it does not close.
   it('tells a person whose scene did not save at the level’s turn that its tab stays open', async () => {
-    const intro = await everythingUnsaved()
+    await everythingUnsaved()
     useProjectStore.setState({
       fs: refusingWrites(projectFs(), path => /\.(scene|seq)\.json$/.test(path)),
     })
@@ -853,11 +844,10 @@ describe('tabs closed with the Sequencer’s level', () => {
 
     const result = await runAction('editor.closeDocument', { path: 'level' }, 'ui')
 
-    // The sequence's line is its save's own, ending on why: nothing said of a tab it has not.
     expect(result.ok ? [] : result.toPerson).toEqual([
       i18n.t('documents.closeSaveFailed', { path: SCENE, error: 'The disk is full' }),
-      expect.stringMatching(new RegExp(`^${intro} .*The disk is full$`)),
     ])
+    expect(askedTitles()).not.toMatch(/Intro/)
     expect(sceneUnsaved()).toBe(true)
   })
 
@@ -894,12 +884,14 @@ describe('tabs closed with the Sequencer’s level', () => {
   // The Sequencer keeps its view open till it goes: dropped before, a sequence would be read back
   // by it, and held for good.
   it.each([
-    ['the level’s tab closed', () => runAction('editor.closeDocument', { path: 'level' }, 'ui')],
+    [
+      'its tab closed',
+      () => runAction('editor.closeDocument', { path: 'Sequences/Intro.seq.json' }, 'ui'),
+    ],
     [
       'another sequence opened',
       () => runAction('files.open', { path: 'Sequences/Outro.seq.json' }, 'ui'),
     ],
-    ['another scene opened', () => runAction('level.open', { path: OTHER_SCENE }, 'ui')],
   ])('holds nothing of a sequence a person did not save, %s', async (_way, leave) => {
     const { intro } = await introShownUnsaved()
     const view = viewOfShown()
@@ -912,35 +904,50 @@ describe('tabs closed with the Sequencer’s level', () => {
     expect(sequenceDocuments.entryOf(intro)).toBeNull()
   })
 
-  // The Sequencer cannot outlive its level: keeping it keeps the level, and its trail's work.
-  it('keeping the sequence shown keeps its level and its trail', async () => {
+  // Neither ends the trail: the sequence stays shown with what it holds unsaved, asked nothing.
+  it.each([
+    ['the level’s tab closed', () => runAction('editor.closeDocument', { path: 'level' }, 'ui')],
+    ['another scene opened', () => runAction('level.open', { path: OTHER_SCENE }, 'ui')],
+  ])('keeps the sequence shown with its unsaved work, %s', async (_way, leave) => {
+    const { intro } = await introShownUnsaved()
+
+    expect(await leave()).toMatchObject({ ok: true })
+
+    expect(shown()).toBe(intro)
+    expect(unsaved(intro)).toBe(true)
+    expect(ask).not.toHaveBeenCalled()
+  })
+
+  it('keeping the sequence shown closes its level too, the trail and its work kept', async () => {
     const { intro } = await introShownUnsaved()
 
     await ok('editor.closeDocument', { path: intro, others: true, discardUnsaved: true })
 
     expect(shown()).toBe(intro)
     expect(unsaved(intro)).toBe(true)
-    expect(useLevelStore.getState().level).not.toBeNull()
+    expect(useLevelStore.getState().level).toBeNull()
   })
 })
 
-describe('another scene opened, the Sequencer with its own', () => {
-  it('level.open settles the trail with the scene, then closes the Sequencer', async () => {
+describe('another scene opened, the Sequencer kept', () => {
+  // The scene alone is settled: the sequence works on, its tab showing the new scene's world or a
+  // stage of its own.
+  it('level.open settles the scene alone, the Sequencer keeping its trail and its work', async () => {
     const { intro } = await introShownUnsaved()
+    editLevel('test', level => ({ ...level, name: 'Changed' }))
 
-    expect(await errorOf('level.open', { path: OTHER_SCENE })).toMatch(
-      new RegExp(`unsaved work: ${intro}`),
-    )
-    expect(shown()).toBe(intro)
+    const refused = await errorOf('level.open', { path: OTHER_SCENE })
+    expect(refused).toContain(SCENE)
+    expect(refused).not.toContain(intro)
 
     await ok('level.open', { path: OTHER_SCENE, discardUnsaved: true })
-    expect(shown()).toBeNull()
-    expect(unsaved(intro)).toBe(false)
+    expect(useLevelStore.getState().path).toBe(OTHER_SCENE)
+    expect(shown()).toBe(intro)
+    expect(unsaved(intro)).toBe(true)
   })
 
   // Dropped in turn, as the scene's Don't save always was: an agent's call waiting behind the
-  // question finds nothing of it to save. The sequence waits for the Sequencer to go, unsaved to
-  // nobody meanwhile.
+  // question finds nothing of it to save. The sequence is no part of it.
   it('level.create drops what a person did not save before a call queued behind it saves it', async () => {
     const { intro } = await introShownUnsaved()
     editLevel('test', level => ({ ...level, name: 'Changed' }))

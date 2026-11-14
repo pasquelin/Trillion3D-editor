@@ -1,15 +1,24 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import type { Actor } from '@/model/level'
 import { emptySequence } from '@/model/sequence'
-import { openLevel } from '@/stores/level'
-import { render, screen } from '@/testing/library-fixtures'
+import { closeLevel, openLevel, selectActors } from '@/stores/level'
+import { patchSequencerView } from '@/stores/sequencer'
+import { act, render, screen } from '@/testing/library-fixtures'
+import userEvent from '@/testing/userEvent-fixtures'
 import { Outliner } from './Outliner'
+import { useOutlinerRename } from './outlinerRename'
 import { DEFAULT_OUTLINER_VIEW, useOutlinerView } from './outlinerView'
+
+const picked = vi.hoisted(() => vi.fn())
+vi.mock('@/core/actions/registry', async original => ({
+  ...(await original<typeof import('@/core/actions/registry')>()),
+  act: picked,
+}))
 
 const PATH = 'Sequences/Intro.seq.json'
 const crate: Actor = { ...meshActor('box', 'Crate'), id: 'crate' }
@@ -36,7 +45,10 @@ beforeEach(() => {
 
 afterEach(() => {
   sequenceDocuments.forget(PATH)
+  patchSequencerView(PATH, { spawnPicked: null })
   useFrontDocument.setState({ id: null })
+  useOutlinerRename.setState({ renaming: null })
+  picked.mockClear()
 })
 
 describe('the Outliner beside a sequence', () => {
@@ -49,6 +61,60 @@ describe('the Outliner beside a sequence', () => {
     // Listed, not picked: they are the sequence's, in no scene file.
     const standIn = screen.getByText('Ghost Cam').closest('[role="treeitem"]')
     expect(standIn?.getAttribute('aria-selected')).not.toBe('true')
+  })
+
+  // Its tab on its own stage: the world it shows holds what it carries alone, no scene needed.
+  it('lists, in a tab showing the sequence’s own stage, what it carries alone', () => {
+    sequenceDocuments.change(PATH, { ...sequenceDocuments.held(PATH).value, levelId: null })
+    useFrontDocument.setState({ id: documentId('levelSequence', PATH) })
+
+    const { unmount } = render(<Outliner />)
+    expect(rows()).toEqual(['Séquence', 'Ghost Cam'])
+    unmount()
+
+    closeLevel()
+    render(<Outliner />)
+    expect(rows()).toEqual(['Séquence', 'Ghost Cam'])
+  })
+
+  // As the scene's actors are, one at a time: Details then edits its template.
+  it('picks the sequence’s own stand-in, and shows it picked', async () => {
+    useFrontDocument.setState({ id: documentId('levelSequence', PATH) })
+    render(<Outliner />)
+    const row = () => screen.getByText('Ghost Cam').closest('[role="treeitem"]')
+
+    await userEvent.click(screen.getByText('Ghost Cam'))
+    expect(picked).toHaveBeenCalledWith('levelSequence.selectSpawn', {
+      path: PATH,
+      actorId: 'ghost',
+    })
+
+    act(() => patchSequencerView(PATH, { spawnPicked: 'ghost' }))
+    expect(row()?.getAttribute('aria-selected')).toBe('true')
+  })
+
+  // Enter frames the row's actor, as F does: the sequence's own, its stand-in.
+  it('frames the sequence’s own stand-in on Enter', async () => {
+    useFrontDocument.setState({ id: documentId('levelSequence', PATH) })
+    render(<Outliner />)
+
+    await userEvent.click(screen.getByText('Ghost Cam'))
+    await userEvent.keyboard('{Enter}')
+
+    expect(picked).toHaveBeenCalledWith('viewport.frame', { spawns: ['ghost'] }, 'ui')
+  })
+
+  // A stage lists no actor of the scene: F2 opens no rename of one it hides.
+  it('renames nothing of the scene it hides with F2, on the sequence’s own stage', async () => {
+    sequenceDocuments.change(PATH, { ...sequenceDocuments.held(PATH).value, levelId: null })
+    useFrontDocument.setState({ id: documentId('levelSequence', PATH) })
+    selectActors([crate.id])
+    render(<Outliner />)
+
+    await userEvent.click(screen.getByText('Ghost Cam'))
+    await userEvent.keyboard('{F2}')
+
+    expect(useOutlinerRename.getState().renaming).toBeNull()
   })
 
   it('never shows them in the scene’s own tab', () => {

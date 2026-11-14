@@ -285,7 +285,7 @@
     },
     "levelSequenceNew": {
       "title": "Chuỗi mới",
-      "help": "Mở cửa sổ Tài liệu mới cho chuỗi: tên, mẫu và thư mục của nó"
+      "help": "Mở cửa sổ Tài liệu mới cho chuỗi: tên, mẫu, cảnh làm việc và thư mục của nó"
     },
     "sequencerAddKey": {
       "title": "Đặt key",

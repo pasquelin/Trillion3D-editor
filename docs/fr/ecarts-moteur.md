@@ -707,3 +707,19 @@ l'éditeur compris ; l'historique est dans git.
      personnage avançant et plaçant sa propre caméra pendant le plan, comme l'éditeur de
      référence change la cible de vue sans toucher au pion.
 - **Statut** : ouvert.
+
+## La mesure du GPU d'un monde déjà ouvert
+
+- **Constat** : un monde ouvert sur le préréglage `auto` lit une fois, à son ouverture, le résultat
+  de la mesure gardé pour son adaptateur (`QualityBenchmark.saved`) et s'y tient. Quand la mesure
+  est relancée sur un autre monde (`world.quality.benchmark()`), le résultat neuf est gardé pour la
+  page, mais un monde déjà ouvert garde les niveaux d'avant : le moteur n'a aucun moyen de lui
+  faire relire le résultat gardé, ni de lui dire qu'il a changé.
+- **En attendant** : `engine.benchmark` mesure sur le monde de la scène éditée, qui prend aussitôt
+  les niveaux du résultat (`src/features/engine/actions.ts`). Un monde ouvert ensuite prend le
+  résultat gardé ; un monde déjà ouvert en `auto` — celui d'un modèle, la scène propre d'une
+  séquence — garde les siens jusqu'à ce qu'il se rouvre, ce que la description de l'action dit.
+- **À ajouter au moteur** : un monde en `auto` qui suit le résultat gardé pour son adaptateur quand
+  une mesure de la page le change (un événement du magasin des résultats), ou une relecture à la
+  demande (`world.quality.reread()`).
+- **Statut** : ouvert.

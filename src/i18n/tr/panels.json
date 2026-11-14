@@ -271,7 +271,8 @@
     "columnIdHint": "Aktörün, eylemlerin ve betiklerin adıyla andığı tanımlayıcısı. Anahat’ta yer azaldığında ilk olarak bu sütun yer verir; böylece ad okunabilir kalır.",
     "openFiles": "Aktörün bir dosyasını aç",
     "openFilesHint": "Bu aktör birkaç dosyadan oluşuyor — model, betik, materyal, piyon… Menü bunları listeler; her biri İçerik Tarayıcısı’nda yapılan çift tıklamayla açılır.",
-    "openFileHint": "Bu aktörün {{kind}}: {{path}}. İçerik Tarayıcısı’nda yapılan çift tıklamayla açılır."
+    "openFileHint": "Bu aktörün {{kind}}: {{path}}. İçerik Tarayıcısı’nda yapılan çift tıklamayla açılır.",
+    "noStageActors": "Bu sekans henüz hiçbir aktör getirmiyor: sekmesi, bir sahnenin aktörleri olmadan boş bir sahne gösteriyor."
   },
   "undoHistory": {
     "noLevel": "Açık sahne ya da belge yok: önde olanın geri alma geçmişi burada görünecek.",

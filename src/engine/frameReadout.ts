@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { World } from 'trillion3d'
+import type { Engine } from './loadEngine'
 import { sameValues } from '@/helpers/objects'
 import { useEditorStore } from '@/stores/editor'
 
@@ -49,14 +50,24 @@ export function followEngineStats(world: Pick<World, 'modules' | 'invalidate'>) 
   }
 }
 
-/** Counts a world's frames for the readout; the returned function stops it, with the world. */
-export function watchFrames(world: Pick<World, 'onFrame'>): () => void {
+/**
+ * Counts a world's frames that drew an image for the readout — in its own view, or in a view drawn
+ * beside it (`world.addView`: a sequence's tab's view of the scene, the quad layout's three
+ * others), which draws while the world's own holds —; the returned function stops it, with the
+ * world. `engine` names the verdicts of a view that drew none.
+ */
+export function watchFrames(
+  world: Pick<World, 'onFrame'>,
+  engine: Pick<Engine, 'HELD_FRAME_VERDICTS'>,
+): () => void {
   const entry: Watched = { frames: 0, gpuBytes: null }
   watched.add(entry)
-  const stop = world.onFrame(frame => {
+  const held = engine.HELD_FRAME_VERDICTS
+  const stop = world.onFrame(({ metrics }) => {
     // A held frame shows the last image again: it is no image drawn, as the engine's panel counts.
-    if (!frame.metrics.frameHeld) entry.frames += 1
-    entry.gpuBytes = frame.metrics.gpuAllocatedBytes ?? null
+    if (!metrics.frameHeld || metrics.views?.some(view => !held.has(view.frameVerdict)))
+      entry.frames += 1
+    entry.gpuBytes = metrics.gpuAllocatedBytes ?? null
     // Moved last: `watched` lists the worlds in the order they measured the device.
     watched.delete(entry)
     watched.add(entry)

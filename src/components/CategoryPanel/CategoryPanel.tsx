@@ -45,7 +45,10 @@ type CategoryPanelProps<T> = {
   scId: string
   /** Every category but the recents: an empty one is left out. Stable while they do not change. */
   sections: readonly CategorySection<T>[]
-  /** What was last added, read again when it may have changed, and the name of that category. */
+  /**
+   * What was last added, read again when it may have changed, and the name of that category.
+   * Stable while what it may hold does not change: made again, it is read anew at once.
+   */
   recents?: { title: string; read: () => readonly T[] }
   /** One thing's key and row. Stable: the search folds what they return only once. */
   keyOf: (item: T) => string
@@ -102,6 +105,21 @@ export function CategoryPanel<T>({
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<string | null>(null)
   const [recent, setRecent] = useState(() => recents?.read() ?? [])
+  /**
+   * The recents read again, the same array when they are the same: a new one describes and folds
+   * every row again.
+   */
+  const reread = (from: typeof recents): void => {
+    const next = from?.read() ?? []
+    setRecent(held => (sameValues(held.map(keyOf), next.map(keyOf)) ? held : next))
+  }
+  // Made again, what the host may add changed — a Level Sequence's stage come in front of Place
+  // Actors —: read anew, listed or not, or they would offer what it now refuses.
+  const [readFrom, setReadFrom] = useState(recents)
+  if (readFrom !== recents) {
+    setReadFrom(recents)
+    reread(recents)
+  }
   const recentTitle = recents?.title ?? ''
   const listed = useMemo(
     (): readonly CategorySection<T>[] =>
@@ -110,6 +128,10 @@ export function CategoryPanel<T>({
       ),
     [recent, recentTitle, sections],
   )
+  // A category that left the list — the recents, or one whose every item the host now refuses (a
+  // Level Sequence's stage come in front) —: every category again, never « No match » under a list
+  // naming nothing.
+  if (category !== null && !listed.some(section => section.id === category)) setCategory(null)
   // Folded once per list and language, not once per key typed.
   const readable = useMemo(
     () =>
@@ -182,10 +204,7 @@ export function CategoryPanel<T>({
 
   // Never while the recents are what is listed: their rows would move under the pointer.
   const readRecents = () => {
-    if (!recents || category === RECENT) return
-    const next = recents.read()
-    // The same array when they are the same: a new one describes and folds every row again.
-    setRecent(held => (sameValues(held.map(keyOf), next.map(keyOf)) ? held : next))
+    if (recents && category !== RECENT) reread(recents)
   }
   // Stable, and reading the render's lists when called: every row holds it, and the arrows redraw
   // the panel at each press.
