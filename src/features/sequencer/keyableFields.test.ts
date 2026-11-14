@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SECOND } from '@shared/domain/time'
 import type { EngineSchema } from '@/engine/engineSchema'
 import { createActor } from '@/model/factory'
 import type { Actor, ActorOf } from '@/model/level'
@@ -10,6 +11,7 @@ import {
   type FieldTrack,
   type TrackKind,
 } from '@/model/sequence'
+import { newKey } from '@/runtime/sequenceCurve'
 import schemaText from '../../../public/engine/schema.json?raw'
 import { keyableField, keyableFields, keyedSchema, skippedBecause } from './keyableFields'
 
@@ -165,6 +167,28 @@ describe('a field track that plays nothing', () => {
         null,
         shine,
       ),
+    ).toBeNull()
+  })
+
+  // A key holds its option by name in the track's own list: one the engine dropped sets nothing.
+  it('says which option its keys hold that the engine no longer lists', () => {
+    const mobility = (options: string[], ranks: number[]): FieldTrack => ({
+      id: 'track',
+      property: 'field',
+      target: 'light',
+      field: 'mobility',
+      type: 'enum',
+      options,
+      channels: [{ keys: ranks.map((rank, at) => newKey(at * SECOND, rank, 'constant')) }],
+    })
+    const dropped = mobility(['static', 'hovering', 'movable'], [0, 1])
+    expect(skippedBecause(schema, lamp, null, dropped)).toMatch(
+      /no longer lists hovering among the options of light\.mobility \(static, stationary, movable\)/,
+    )
+    // An option of its list no key holds sets nothing either way; another order is still its own.
+    expect(skippedBecause(schema, lamp, null, mobility(['static', 'hovering'], [0]))).toBeNull()
+    expect(
+      skippedBecause(schema, lamp, null, mobility(['movable', 'static', 'stationary'], [0, 2])),
     ).toBeNull()
   })
 })

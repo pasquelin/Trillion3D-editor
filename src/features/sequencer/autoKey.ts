@@ -1,46 +1,55 @@
+import type { Object3D } from 'trillion3d'
 import { sameOrder } from '@shared/collections'
+import type { Us } from '@shared/domain/time'
+import { isPlainRecord } from '@shared/guards'
 import { act } from '@/core/actions/registry'
 import { inNamedGesture } from '@/core/gesture'
+import { engineSchema } from '@/engine/engineSchema'
 import { newId } from '@/helpers/ids'
 import { sameValues } from '@/helpers/objects'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
 import {
   appliesTo,
-  CAMERA_FOV,
   EDITOR_TRACKS,
-  LIGHT_COLOR,
-  LIGHT_INTENSITY,
-  MATERIAL_COLOR,
+  fieldTargetsOf,
+  OWN_PROPERTIES,
   trackKey,
+  type FieldTarget,
+  type OwnProperty,
   type Sequence,
   type TrackKind,
 } from '@/model/sequence'
-import { ensureTrack, setKeys } from '@/model/sequenceEdits'
+import { ensureTrack, setKeys, spawnActors } from '@/model/sequenceEdits'
 import { composedFrameAt, composeSequence } from '@/runtime/sequenceCompose'
 import type { ChannelValues } from '@/runtime/sequenceEval'
-import { currentValues } from '@/runtime/sequenceValues'
+import { currentValues, documentFields } from '@/runtime/sequenceValues'
 import { i18n } from '@/i18n/i18n'
 import { writeLog } from '@/stores/editor'
 import { takeLevelEdits, type LevelEditTaker } from '@/stores/level'
 import { patchSequencerView, sequencerViewOf, useSequencer } from '@/stores/sequencer'
 import { bandPicksIn } from './bandPicks'
-import { bindingCarrying } from './pickedSpawn'
+import { fieldKind, keyableFields } from './keyableFields'
+import { bindingCarrying, shownObject } from './pickedSpawn'
 import { heldSequence, sequenceDocuments } from './sequenceDocuments'
 import { editsActedScene } from './workingScene'
 
 /**
- * Auto Key: while it is on and its sequence is previewed, an edit of a bound actor in
- * the scene its tab shows — the gizmo, the Details panel, an agent's `level.setTransform` — keys
- * the channels it changed at the head, and the scene keeps the actor as it was: what the sequence
- * plays is in the sequence, the scene file holds the actor at rest, restored when the Sequencer
- * closes.
+ * Auto Key: while it is on and its sequence is previewed, an edit of a bound actor in the scene
+ * its tab shows — the gizmo, the Details panel, an agent's `level.setTransform` or
+ * `engine.setActorFields` — keys what it changed at the head, its place, its visibility or any
+ * engine setting a track keys, and the scene keeps the actor as it was: what the sequence plays is
+ * in the sequence, the scene file holds the actor at rest, restored when the Sequencer closes. An
+ * edit of an actor the sequence carries is keyed alike, its template kept at rest (`spawnEdited`).
  */
 
 /** Below this a channel has not moved: the gizmo reads back what the preview wrote, give or take. */
 const STILL = 1e-4
 
-/** The channels of `kind` the edit moved, the others undefined; null when none moved. */
+/**
+ * The channels of `kind` the edit moved, the others undefined; null when none moved. A channel
+ * that held no value before — an engine field the actor left to the engine — moved once given one.
+ */
 function movedChannels(
   kind: TrackKind,
   shown: ChannelValues | undefined,
@@ -52,30 +61,174 @@ function movedChannels(
   let moved = false
   const values = now.map((value, at) => {
     // What the eye saw was the sequence's value where a channel is keyed, the actor's elsewhere.
-    const was = shown?.[at] ?? rest[at] ?? value
-    if (value === undefined || was === undefined || Math.abs(value - was) <= STILL) return undefined
+    const was = shown?.[at] ?? rest[at]
+    if (value === undefined || (was !== undefined && Math.abs(value - was) <= STILL))
+      return undefined
     moved = true
     return value
   })
   return moved ? values : null
 }
 
-/** `after` with what `kind` keys back as `before` had it: the scene keeps the actor at rest. */
-function atRest(kind: TrackKind, before: Actor, after: Actor): Actor {
-  const key = trackKey(kind)
-  if (key === 'transform') return { ...after, transform: before.transform }
-  if (key === 'visible') return { ...after, visible: before.visible }
-  if (key === 'active' && before.kind === 'particleEffect' && after.kind === 'particleEffect')
+/** `after` with its own property `property` as `before` had it: the scene keeps the actor at rest. */
+function ownAtRest(property: OwnProperty, before: Actor, after: Actor): Actor {
+  if (property === 'transform') return { ...after, transform: before.transform }
+  if (property === 'visible') return { ...after, visible: before.visible }
+  if (before.kind === 'particleEffect' && after.kind === 'particleEffect')
     return { ...after, autoActivate: before.autoActivate }
-  if (before.kind === 'light' && after.kind === 'light') {
-    if (key === trackKey(LIGHT_INTENSITY)) return { ...after, intensity: before.intensity }
-    if (key === trackKey(LIGHT_COLOR)) return { ...after, color: before.color }
-  }
-  if (key === trackKey(MATERIAL_COLOR) && before.kind === 'mesh' && after.kind === 'mesh')
-    return { ...after, material: { ...after.material, color: before.material.color } }
-  if (key === trackKey(CAMERA_FOV) && before.kind === 'camera' && after.kind === 'camera')
-    return { ...after, fov: before.fov }
   return after
+}
+
+/**
+ * Where an edit of an actor lands, the smallest part a Details row writes: one of its own
+ * properties (`intensity`), a key of its material (`material.roughness`) or an engine field set
+ * by name (`engine.light.mobility`).
+ */
+type Place = readonly string[]
+
+/** What its own tracks key — its place, its visibility, an effect's spawning —: no engine field. */
+const OWN_PLACES: ReadonlySet<string> = new Set(['transform', 'visible', 'autoActivate'])
+
+/** The keys under `at` whose values `one` and `other` differ by, each as its place. */
+function differing(one: unknown, other: unknown, at: Place): Place[] {
+  const a = isPlainRecord(one) ? one : {}
+  const b = isPlainRecord(other) ? other : {}
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])]
+    .filter(key => !sameValues(a[key], b[key]))
+    .map(key => [...at, key])
+}
+
+/** The places the edit from `was` to `now` changed, but what its own tracks key. */
+function changedPlaces(was: Actor, now: Actor): Place[] {
+  return differing(was, now, []).flatMap(([key = '']) => {
+    if (OWN_PLACES.has(key)) return []
+    const before = valueAt(was, [key])
+    const after = valueAt(now, [key])
+    if (key === 'material') return differing(before, after, [key])
+    if (key !== 'engine') return [[key]]
+    return differing(before, after, [key]).flatMap(([, target = '']) =>
+      differing(valueAt(before, [target]), valueAt(after, [target]), [key, target]),
+    )
+  })
+}
+
+/** What `record` holds at `place`; undefined where it holds nothing there. */
+const valueAt = (record: unknown, place: Place): unknown =>
+  place.reduce<unknown>((at, key) => (isPlainRecord(at) ? at[key] : undefined), record)
+
+/** `record` with `value` at `place`, the key taken away where it is undefined. */
+function setAt(
+  record: Record<string, unknown>,
+  place: Place,
+  value: unknown,
+): Record<string, unknown> {
+  const [key, ...rest] = place
+  if (key === undefined) return record
+  const held = record[key]
+  const inner: unknown =
+    rest.length === 0 ? value : setAt(isPlainRecord(held) ? held : {}, rest, value)
+  if (inner !== undefined) return { ...record, [key]: inner }
+  const { [key]: _gone, ...kept } = record
+  return kept
+}
+
+/**
+ * `actor` with what `was` holds at `place` — set back from higher up where the edit made the
+ * record it sits in, an engine target first set, so it goes with it.
+ */
+function reverted(actor: Actor, place: Place, was: Actor): Actor {
+  let depth = place.length
+  while (depth > 1) {
+    const parent = place.slice(0, depth - 1)
+    const held = valueAt(actor, parent)
+    if (valueAt(was, parent) !== undefined || !isPlainRecord(held) || Object.keys(held).length > 1)
+      break
+    depth -= 1
+  }
+  const at = place.slice(0, depth)
+  // `as`: one place of the actor set back to what the same actor held before the edit, its kind
+  // and every other field as they are: an actor still.
+  return setAt(actor, at, valueAt(was, at)) as Actor
+}
+
+/** The engine settings of `actor` that differ from `from`'s, by target and field. */
+function settingsChanged(from: Actor, actor: Actor): { target: FieldTarget; field: string }[] {
+  return fieldTargetsOf(actor.kind).flatMap(target =>
+    differing(documentFields(from, target), documentFields(actor, target), []).map(
+      ([field = '']) => ({ target, field }),
+    ),
+  )
+}
+
+/**
+ * The engine settings of `actor` Auto Key keys, by `target.field`: those the engine's table lists
+ * (`keyableFields`), the editor's own until it is read (`EDITOR_TRACKS`).
+ */
+function keyableKinds(actor: Actor, object: Object3D | null): ReadonlyMap<string, TrackKind> {
+  const schema = engineSchema()
+  const kinds = schema
+    ? keyableFields(schema, actor, object).map(fieldKind)
+    : EDITOR_TRACKS.filter(kind => kind.property === 'field' && appliesTo(kind, actor.kind))
+  return new Map(kinds.map(kind => [trackKey(kind), kind]))
+}
+
+/** What Auto Key made of the edit of one actor: the sequence keyed, the actor as it is kept. */
+type Keyed = { sequence: Sequence; kept: Actor }
+
+/**
+ * `sequence` with the edit of one of its actors, from `was` to `now`, keyed at `time` — what
+ * `shown` (its frame's values, by track) and the actor at rest showed before it —, and the actor
+ * kept at rest in what was keyed. Its own tracks key its place, its visibility, an effect's
+ * spawning. An engine setting is keyed where a place the edit changed sets only settings a track
+ * keys — itself, or what held a value already (a spot's angle and the inner one it bounds) —; a
+ * place that sets none, a change of kind (a light turned into a spot, which brings its cone), or
+ * one that sets a setting no track keys stays the actor's. `object`, the actor in the view, says
+ * what it wears.
+ */
+function keyedEdit(
+  sequence: Sequence,
+  was: Actor,
+  now: Actor,
+  time: Us,
+  shown: Readonly<Record<string, ChannelValues>> | undefined,
+  object: Object3D | null,
+): Keyed {
+  let next = sequence
+  let kept = now
+  const key = (kind: TrackKind): boolean => {
+    const moved = movedChannels(kind, shown?.[trackKey(kind)], was, now)
+    if (!moved) return false
+    const made = ensureTrack(next, now, kind, newId)
+    next = setKeys(made.sequence, made.trackId, time, moved)
+    return true
+  }
+  for (const property of OWN_PROPERTIES)
+    if (appliesTo({ property }, now.kind) && key({ property }))
+      kept = ownAtRest(property, was, kept)
+  const places = fieldTargetsOf(now.kind).length > 0 ? changedPlaces(was, now) : []
+  if (places.length === 0) return { sequence: next, kept }
+  const kinds = keyableKinds(now, object)
+  for (const place of places) {
+    const leaf = place.at(-1)
+    // What the place set: itself, or a setting that held a value already. One it brought along —
+    // a cone a spot has, the extents of an orthographic lens — goes with it, keyed or not.
+    const set = settingsChanged(reverted(now, place, was), now).filter(
+      ({ target, field }) => field === leaf || documentFields(was, target)[field] !== undefined,
+    )
+    const settings = set.map(({ target, field }) => kinds.get(`${target}.${field}`))
+    if (settings.length === 0 || settings.some(kind => kind === undefined)) continue
+    let keyed = false
+    for (const kind of settings) if (kind && key(kind)) keyed = true
+    if (keyed) kept = reverted(kept, place, was)
+  }
+  return { sequence: next, kept }
+}
+
+/** The head the sequence `path` keys an edit at: Auto Key on and the sequence previewed; else null. */
+export function autoKeyHead(path: string): Us | null {
+  if (useSequencer.getState().previewing !== path) return null
+  const view = sequencerViewOf(path)
+  return view.autoKey ? view.playhead : null
 }
 
 /**
@@ -83,20 +236,24 @@ function atRest(kind: TrackKind, before: Actor, after: Actor): Actor {
  * tab shows — its working scene, the document edited (`editsActedScene`). An edit of a model's tab,
  * or of the scene while its tab shows its own stage, is the document's own.
  */
-function keying(): { path: string; sequence: Sequence } | null {
+function keying(): { path: string; sequence: Sequence; time: Us } | null {
   const path = useSequencer.getState().previewing
-  if (!path || !sequencerViewOf(path).autoKey) return null
+  const time = path === null ? null : autoKeyHead(path)
+  if (path === null || time === null) return null
   const sequence = heldSequence(path)
-  return sequence && editsActedScene(sequence.levelId) ? { path, sequence } : null
+  return sequence && editsActedScene(sequence.levelId) ? { path, sequence, time } : null
 }
 
-/** The level edit `id` taken where it moved a bound actor: keyed, and the actor kept at rest. */
+/** The values the sequence `path` shows of its actors at `time`, by actor and track. */
+const frameOf = (path: string, sequence: Sequence, time: Us) =>
+  composedFrameAt(composeSequence(sequence, heldSequence, [path]), time)
+
+/** The level edit `id` taken where it changed a bound actor: keyed, and the actor kept at rest. */
 const autoKey: LevelEditTaker = (id, before, after) => {
   const target = keying()
   if (!target) return after
-  const { path } = target
-  const time = sequencerViewOf(path).playhead
-  const frame = composedFrameAt(composeSequence(target.sequence, heldSequence, [path]), time)
+  const { path, time } = target
+  const frame = frameOf(path, target.sequence, time)
   let sequence = target.sequence
   let level = after
   const wasById = actorsById(before)
@@ -106,17 +263,11 @@ const autoKey: LevelEditTaker = (id, before, after) => {
     const now = nowById.get(binding.actorId)
     if (!was || !now || was === now || was.kind !== now.kind) continue
     const shown = frame.bindings.find(one => one.actorId === binding.actorId)?.values
-    let kept = now
-    for (const kind of EDITOR_TRACKS) {
-      if (!appliesTo(kind, now.kind)) continue
-      const moved = movedChannels(kind, shown?.[trackKey(kind)], was, now)
-      if (!moved) continue
-      const made = ensureTrack(sequence, now, kind, newId)
-      sequence = setKeys(made.sequence, made.trackId, time, moved)
-      kept = atRest(kind, was, kept)
-    }
+    const object = shownObject(target.sequence, binding.actorId)
+    const keyed = keyedEdit(sequence, was, now, time, shown, object)
+    sequence = keyed.sequence
     // An actor all of whose change was keyed is the scene's own again, the very same object.
-    const back = sameValues(kept, was) ? was : kept
+    const back = sameValues(keyed.kept, was) ? was : keyed.kept
     if (back !== now)
       level = { ...level, actors: level.actors.map(actor => (actor === now ? back : actor)) }
   }
@@ -135,6 +286,20 @@ const autoKey: LevelEditTaker = (id, before, after) => {
     key => key === 'actors' || after[key] === before[key],
   )
   return actorsBack && restBack ? before : level
+}
+
+/**
+ * `sequence` with the actor `was` it carries edited to `now` — `levelSequence.updateSpawn`'s edit
+ * of its template, which Details makes: with Auto Key on and the sequence `path` previewed, keyed
+ * at the head as an edit of an actor of the scene is, its template kept at rest in what was keyed;
+ * otherwise its template edited.
+ */
+export function spawnEdited(path: string, sequence: Sequence, was: Actor, now: Actor): Sequence {
+  const time = autoKeyHead(path)
+  if (time === null) return spawnActors(sequence, [now])
+  const shown = frameOf(path, sequence, time).bindings.find(one => one.actorId === was.id)?.values
+  const keyed = keyedEdit(sequence, was, now, time, shown, shownObject(sequence, was.id))
+  return spawnActors(keyed.sequence, [sameValues(keyed.kept, was) ? was : keyed.kept])
 }
 
 let holders = 0

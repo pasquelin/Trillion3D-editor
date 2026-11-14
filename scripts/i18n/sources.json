@@ -20172,7 +20172,15 @@
    "possess": "22d0cd",
    "possessHint": "0a9086",
    "autoKey": "fb89a0",
-   "autoKeyHint": "423ef2",
+   "autoKeyHint": "143387",
+   "fieldKey": {
+    "none": "700365",
+    "noneHint": "f83733",
+    "animated": "ae5ee7",
+    "animatedHint": "1c1147",
+    "keyed": "2c87d4",
+    "keyedHint": "72f20b"
+   },
    "keyedDrag": "da56f2",
    "loopPreview": "6caaa9",
    "loopPreviewHint": "576c78",

@@ -13,6 +13,7 @@ import {
   handlesOf,
   hitCurves,
   slopeOfHandle,
+  valueMarks,
   valueOfY,
   valueRange,
 } from './sequenceCurvePainter'
@@ -96,5 +97,31 @@ describe('the curve editor', () => {
       kind: 'handle',
       side: 'leave',
     })
+  })
+
+  // The value axis reads as Details reads the field: an option by its word, an angle the engine
+  // counts in radians in degrees — never a rank, never radians.
+  it('marks the value axis in the words Details shows the field with', () => {
+    const labels = (marks: { label: string }[]) => marks.map(mark => mark.label)
+    const options = ['static', 'stationary', 'movable']
+    const ranks = valueMarks({ low: -0.25, high: 2.25 }, size, {
+      options,
+      factor: 1,
+      format: String,
+    })
+    expect(labels(ranks)).toEqual(options)
+    const range = { low: 0, high: Math.PI / 2 }
+    const degrees = valueMarks(range, size, {
+      factor: 180 / Math.PI,
+      format: (shown, digits) => `${shown.toFixed(digits)}°`,
+    })
+    expect(labels(degrees)).toEqual(['0°', '20°', '40°', '60°', '80°'])
+    // Each mark at the height of the value it names.
+    expect(valueOfY(degrees[1]?.y ?? 0, range, size)).toBeCloseTo(Math.PI / 9)
+    const plain = valueMarks({ low: 0, high: 1 }, size, {
+      factor: 1,
+      format: (v, d) => v.toFixed(d),
+    })
+    expect(labels(plain)).toEqual(['0.0', '0.2', '0.4', '0.6', '0.8', '1.0'])
   })
 })

@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from 'react'
+import { memo, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ColorField } from '@/components/ColorField'
 import { PropertyClipboard, type ClipboardField } from '@/components/PropertyClipboard'
@@ -71,6 +71,11 @@ export type SchemaFormProps = {
   path?: string
   /** What the section holding this form waits on itself: all its fields wait on it too. */
   waiting?: string
+  /**
+   * A button drawn at the end of a field's line, by the field's name (`DescriptorSection`'s): the
+   * key of a sequence in front. The same function at every render, or every row draws again.
+   */
+  actionFor?: (name: string) => ReactNode
 }
 
 export const SchemaForm = memo(function SchemaForm({
@@ -85,6 +90,7 @@ export const SchemaForm = memo(function SchemaForm({
   blocked,
   path = '',
   waiting,
+  actionFor,
 }: SchemaFormProps) {
   const { t } = useTranslation()
   // Which fields draw as sections, once per set of fields: only they read the whole gate map.
@@ -116,6 +122,7 @@ export const SchemaForm = memo(function SchemaForm({
           // Only a section reads the whole map, so a gate changing redraws no other row.
           blockedMap={sections.has(name) ? blocked : undefined}
           path={path}
+          actionFor={actionFor}
           onChange={onChange}
           onPaste={onPaste}
         />
@@ -124,9 +131,10 @@ export const SchemaForm = memo(function SchemaForm({
   )
 })
 
-type RowProps = Omit<FieldProps, 'onChange'> & {
+type RowProps = Omit<FieldProps, 'onChange' | 'action'> & {
   onChange: (field: string, value: unknown) => void
   onPaste: (field: string, value: unknown) => void
+  actionFor?: (name: string) => ReactNode
 }
 
 /** One row, drawn again only when its own value changes: a scrub step redraws one row, not all. */
@@ -141,6 +149,7 @@ const SchemaRow = memo(function SchemaRow({
   blocked,
   blockedMap,
   path,
+  actionFor,
   onChange,
   onPaste,
 }: RowProps) {
@@ -175,6 +184,7 @@ const SchemaRow = memo(function SchemaRow({
         blocked={blocked}
         blockedMap={blockedMap}
         path={path}
+        action={actionFor?.(name)}
         onChange={next => take(next, onChange)}
       />
     </PropertyClipboard>
@@ -194,6 +204,8 @@ type FieldProps = {
   blockedMap?: Readonly<Record<string, string>>
   /** The path of the form this row sits in, empty at the top. */
   path: string
+  /** The button its line ends with, before its reset (`actionFor`). */
+  action?: ReactNode
   onChange: (value: unknown) => void
 }
 
@@ -284,6 +296,7 @@ function SchemaField({
   blocked,
   blockedMap,
   path,
+  action,
   onChange,
 }: FieldProps) {
   // `schema` comes plain (`simpleOf`) and as the row shows it (`shownField`): `SchemaRow`.
@@ -294,8 +307,9 @@ function SchemaField({
   // A field set away from its default reads at its reset button.
   const reset = set ? () => onChange(null) : undefined
   const current = value ?? schema.default
-  // What the rows of one value take alike: words, greying, « Multiple Values » and reset.
-  const row = { label, ...state, scId, mixed, onReset: reset }
+  // What the rows of one value take alike: words, greying, « Multiple Values », reset, and the
+  // button the line ends with.
+  const row = { label, ...state, scId, mixed, onReset: reset, actions: action }
   const control = controlOf(schema, current, ROW_RULES)
   switch (control.kind) {
     case 'section':
@@ -329,6 +343,7 @@ function SchemaField({
           {...rowState([described, chosen].filter(Boolean).join(' '), blocked)}
           scId={scId}
           unnamedLabel={mixed ? t('details.multipleValues') : UNCHOSEN}
+          actions={action}
           resettable
           onReset={reset}
           onChange={next =>
@@ -350,7 +365,9 @@ function SchemaField({
     case 'list': {
       const { numbers, defaults } = control
       const channels = numbers.map((_, at) => fieldChannel(t, name, at, words))
-      if (channels.some(Boolean))
+      // The field's button ends its first line: one per field, never one per number.
+      const first = channels.findIndex(Boolean)
+      if (first >= 0)
         return (
           <>
             {numbers.map((number, at) => {
@@ -372,6 +389,7 @@ function SchemaField({
                   exactTyping
                   {...state}
                   scId={`${scId}.${at}`}
+                  actions={at === first ? action : undefined}
                   onReset={start === undefined || start === number ? undefined : () => write(start)}
                   onChange={write}
                 />
@@ -400,6 +418,7 @@ function SchemaField({
             exactTyping
             {...state}
             scId={scId}
+            actions={action}
             onChange={next =>
               onChange(numbers.length === 3 ? [next.x, next.y, next.z ?? z] : [next.x, next.y])
             }
@@ -428,6 +447,7 @@ function SchemaField({
             label={label}
             {...state}
             scId={scId}
+            actions={action}
             bounds={{ min: control.min, max: control.max }}
             onChange={onChange}
           />
@@ -500,6 +520,7 @@ function UnsetNumber({
   hint,
   scId,
   disabled,
+  actions,
   bounds,
   onChange,
 }: {
@@ -507,6 +528,7 @@ function UnsetNumber({
   hint?: Record<string, string>
   scId: string
   disabled: boolean
+  actions?: ReactNode
   bounds: { min?: number; max?: number }
   onChange: (value: number) => void
 }) {
@@ -523,6 +545,7 @@ function UnsetNumber({
       hint={hint}
       scId={scId}
       disabled={disabled}
+      actions={actions}
       onChange={setDraft}
       onGestureEnd={commit}
     />
