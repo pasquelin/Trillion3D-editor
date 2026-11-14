@@ -1087,6 +1087,14 @@
     "constraintFix": "87ef46",
     "sceneFile": "39269e",
     "sceneFileFix": "0419db",
+    "startSequence": "d908a4",
+    "startSequenceFix": "2e9d52",
+    "startEndMissing": "b28ac9",
+    "startEndNoScene": "4d4692",
+    "startEndNoSequence": "f91dbe",
+    "startThenMissing": "50bbf8",
+    "startThenNoScene": "8e400c",
+    "startThenNoSequence": "4a21f2",
     "select": "58868a",
     "selectBoth": "51988d"
    },
@@ -2373,6 +2381,7 @@
      "lockControls": "9c2510",
      "hidePlayer": "e6a10d",
      "hideHud": "38f684",
+     "carryOver": "7cd471",
      "skipKey": "33a743"
     },
     "fieldHints": {
@@ -2382,6 +2391,7 @@
      "lockControls": "bd2f28",
      "hidePlayer": "3c43a4",
      "hideHud": "9b7387",
+     "carryOver": "874802",
      "skipKey": "ada2bd"
     },
     "atEnd": "e4d235",
@@ -18810,6 +18820,10 @@
    },
    "turnSpeed": "b82bfc",
    "turnSpeedHint": "fcb185",
+   "startSequence": "5b8b94",
+   "startSequenceNone": "4c7e35",
+   "startSequenceHint": "409bde",
+   "startSequenceThen": "c8c207",
    "chase": {
     "title": "d172dc",
     "description": "97a812",

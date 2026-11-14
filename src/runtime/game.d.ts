@@ -522,6 +522,17 @@ declare module '@game' {
      */
     hideHud?: boolean
     /**
+     * Plays on through a change of scene (`game.loadScene`, `game.restart`) instead of stopping
+     * with the scene: once the next scene starts it plays on from where its head stood, the actors
+     * it carries and its cuts to them going on, its Player binding on that scene's pawn, its
+     * bindings to the scene it was begun in playing nothing elsewhere — back in that scene, its
+     * actors as before. A Sequence Player of the next scene starting with it the same sequence goes
+     * on from that head, one play with its own settings. What it holds is held there too, given
+     * back at its end; `game.sequence` reaches it there. A new game (`game.newGame`) begins with
+     * nothing playing on. Off by default.
+     */
+    carryOver?: boolean
+    /**
      * A key that skips it while it plays, by `KeyboardEvent.code` (`'Space'`, `'Enter'`), as
      * `skip()` does; the press of the frame it began on skips nothing. None by default.
      */
@@ -814,7 +825,10 @@ declare module '@game' {
      * new visit resumes there.
      */
     loadScene(scene: string, options?: LoadSceneOptions): void
-    /** Forgets every saved value and starts the game again on its start scene. */
+    /**
+     * Forgets every saved value and starts the game again on its start scene, as Play begins it:
+     * no sequence plays on into it (`carryOver`), and the game mode's start sequence plays.
+     */
     newGame(): void
     /** Whether the game is paused (`pause`). */
     readonly paused: boolean
@@ -838,9 +852,11 @@ declare module '@game' {
     /**
      * A sequence of the game by its file name (`'Intro'`) or project path: the play of the first
      * « Sequence Player » actor of the scene that plays it, with that actor's settings (one
-     * starting with the scene is already playing), else the sequence on its own — once, at the
-     * clock's pace. A name no sequence has may be a Sequence Player's own name. Null when none
-     * answers. The same handle each time.
+     * starting with the scene is already playing), else the play the game runs of it — the game
+     * mode's start sequence, one carried on from the scene before (`carryOver`) —, else the
+     * sequence on its own — once, at the clock's pace. A name no sequence has may be a Sequence
+     * Player's own name, of this scene, else of the one a carried play came from. Null when none
+     * answers. The same handle each time, but for a play a `playSequence` call replaced.
      */
     sequence(name: string): SequenceHandle | null
     /**
@@ -848,10 +864,10 @@ declare module '@game' {
      * would, found as `game.sequence` finds it — by its file name (`'Intro'`) or project path,
      * else a Sequence Player's own name —, the scene's actors standing in for its bindings as the
      * Sequence Player found says. While it plays it holds what its options ask — the controls, the
-     * pawn, the HUD —, given back at its end, a stop, a skip, a change of scene and the end of the
-     * game. A second call for the same sequence stops the play the last one began, whose handle
-     * then does nothing, and begins its own. Null, said in the log, when no sequence answers or an
-     * option is not one of these.
+     * pawn, the HUD —, given back at its end, a stop, a skip, a change of scene (unless it carries
+     * over, `carryOver`) and the end of the game. A second call for the same sequence stops the
+     * play the last one began, whose handle then does nothing, and begins its own. Null, said in
+     * the log, when no sequence answers or an option is not one of these.
      */
     playSequence(name: string, options?: PlaySequenceOptions): SequenceHandle | null
     /** The scene's particle effect actor of that name, or null. The same handle each time. */

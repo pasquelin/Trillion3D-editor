@@ -1,8 +1,9 @@
+import { isAtOrUnder } from '@shared/domain/folder'
 import { projectPathOf } from '@/vfs/types'
 import { patchedActor } from './edits'
 import { createActor } from './factory'
 import type { Actor, ActorOf } from './level'
-import { documentStemOf } from './project'
+import { assetKindOf, documentStemOf, TRASH } from './project'
 
 /**
  * The project path a Sequence Player names a sequence by — its `sequence`, its `endSequence` —, as
@@ -45,6 +46,24 @@ export function sequenceFinder<T>(
   for (const { name, found } of players) claim(name, found)
   return named => names.get(named) ?? names.get(sequencePathOf(named) ?? named) ?? null
 }
+
+/** Whether the game lists `path` among its sequences: a Level Sequence's file, none in the trash. */
+export const isListedSequence = (path: string): boolean =>
+  assetKindOf(path) === 'levelSequence' && !isAtOrUnder(path, TRASH)
+
+/**
+ * How the game finds its start sequence (`GameMode.startSequence`) among the project's files
+ * `paths`, for Map Check to say it answers and the Game mode panel to show it: one of the sequences
+ * the game lists, by its project path or its file name (`sequenceFinder`) — never a scene's
+ * Sequence Player by its name, as no scene holds it. Null when none answers.
+ */
+export const projectSequenceFinder = (
+  paths: Iterable<string>,
+): ((named: string) => string | null) =>
+  sequenceFinder(
+    [...paths].filter(isListedSequence).map(path => ({ path, found: path })),
+    [],
+  )
 
 /** How a Sequence Player made for a sequence plays it: each setting left out at its default. */
 export type SequencePlayerSettings = Pick<

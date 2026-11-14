@@ -48,7 +48,13 @@ import { attachScripts, type ScriptsOfActors } from './sessionScripts'
 import { createMotion } from './sessionMotion'
 import { createGameStreaming } from './gameStreaming'
 import { createStreamingSources } from './sessionStreaming'
-import { createGameSequences, type SequenceModule, type SequenceStage } from './sequences'
+import {
+  createGameSequences,
+  type SequenceCarry,
+  type SequenceModule,
+  type SequenceStage,
+} from './sequences'
+import type { SequencePlayerHost } from './sequencePlayer'
 import { pawnFrameOf } from './sequencePawnFrame'
 import { lockableActions } from './lockableActions'
 import { subtreeIds } from '@/model/hierarchy'
@@ -75,6 +81,16 @@ export type SessionHost = {
   log: ScriptLog
   /** The game's Level Sequences, read once for every run. */
   sequences?: readonly SequenceModule[]
+  /**
+   * What the game holds of its sequences from one run to the next: its start sequence, the plays
+   * carrying over a change of scene (`SequenceCarry`). Absent, none.
+   */
+  carry?: SequenceCarry
+  /**
+   * The scene the run plays, as the game knows it — its project path, null for the level given
+   * without one —: a play carried back into the scene it was begun in plays its actors there.
+   */
+  scene?: string | null
   /** `game.data`: the game's tables and JSON files, read once for every run. */
   data: GameData
   /** Project Settings › Audio: the sound classes' volumes and concurrency. */
@@ -588,6 +604,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
     }
     /** The scene's Sequence Players, and the pawn a sequence's Player binding plays. */
     const players = {
+      scene: host.scene,
       players: level.actors.filter(
         (actor): actor is ActorOf<'sequencePlayer'> => actor.kind === 'sequencePlayer',
       ),
@@ -596,8 +613,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
           ? null
           : { id: pawn, frameOf: (standInId: string) => pawnFrameOf(level, standInId, pawn) },
     }
-    // After the ragdolls and animators: it goes before them, which pose what it spawned.
-    const cinematics = createGameSequences(host.sequences ?? [], players, stage, {
+    /** What the run lends its sequences' plays: its actors, its models, its view, its sounds. */
+    const lent: SequencePlayerHost = {
       engine,
       world,
       bound: id => {
@@ -655,7 +672,9 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
           remove: () => runEach([...drops, () => built.remove()], step => step()),
         }
       },
-    })
+    }
+    // After the ragdolls and animators: it goes before them, which pose what it spawned.
+    const cinematics = createGameSequences(host.sequences ?? [], players, stage, lent, host.carry)
     made('cinematics', () => cinematics.dispose())
     // Side by side: the sources' code is fetched while the scripts compile. Held as soon as they
     // stand, so an actor destroyed meanwhile takes its own away; a refusal is said where awaited.

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defined } from '@shared/guards'
+import { defined, isRecord } from '@shared/guards'
 import { sameValues } from '@/helpers/objects'
 import { mergedInto } from './engineFields'
 import {
@@ -8,6 +8,8 @@ import {
   LevelSettings,
   nullableFields,
   OnFootMode,
+  SceneTravel,
+  SequencePlaySettings,
   type PlayerMode,
 } from './level'
 import { withoutEmptyCharacter } from './edits'
@@ -29,10 +31,39 @@ const ProjectPlayer = z.object({
 })
 
 /**
+ * The game's start sequence: a Level Sequence played once as the game begins, on whichever scene it
+ * begins — not at each scene, nor when one starts again —, with the settings a script gives
+ * `game.playSequence`, each left out at its default. Read as the rest of a project file: a key it
+ * does not know is left out, where a change naming one is refused (`GameModePatch`); one naming
+ * no sequence is none (`GameMode`), where a change is refused.
+ */
+export const StartSequence = z.object({
+  ...SequencePlaySettings.shape,
+  sequence: z
+    .string()
+    .refine(
+      named => named.trim() !== '',
+      'A start sequence names its sequence: a .seq.json project path or a file name; startSequence: null takes it away',
+    )
+    .describe(
+      'The Level Sequence the game plays as it begins: its .seq.json project path (Sequences/Intro.seq.json), or its file name (Intro)',
+    ),
+})
+export type StartSequence = z.infer<typeof StartSequence>
+
+/**
+ * A start sequence as a file holds it, none where it names no sequence — written by hand, or by an
+ * editor that took a blank —: the project still opens, and the game starts on none.
+ */
+const namingASequence = (held: unknown): unknown =>
+  isRecord(held) && typeof held.sequence === 'string' && !held.sequence.trim() ? undefined : held
+
+/**
  * The Game mode panel's project part: the game mode every scene plays with, unless it holds its own —
- * the player's mode, character and turn, the interfaces over the game, the player's keys. A scene
- * keeps in its own settings only what differs; the game reads both through `gameModeOf`. A
- * vehicle or an aircraft drives an actor of one scene, so it is never the project's.
+ * the player's mode, character and turn, the interfaces over the game, the player's keys —, and
+ * the game's own start sequence, which no scene holds. A scene keeps in its own settings only what
+ * differs; the game reads both through `gameModeOf`. A vehicle or an aircraft drives an actor of
+ * one scene, so it is never the project's.
  */
 export const GameMode = z.object({
   // A project written before the character's fields holds its moves by name (`levelUpgrade.ts`).
@@ -41,6 +72,8 @@ export const GameMode = z.object({
   gui: z.array(z.string()).optional(),
   /** The player's control map (a `.input.json` project path); absent: the built-in keys. */
   controls: z.string().optional(),
+  /** Played as the game begins (`StartSequence`); absent, or naming no sequence: none. */
+  startSequence: z.preprocess(namingASequence, StartSequence.optional()).optional(),
 })
 export type GameMode = z.infer<typeof GameMode>
 
@@ -187,12 +220,26 @@ export function withoutSame(settings: LevelSettings, game: GameMode | undefined)
   return { ...next, player: withoutEmptyCharacter({ ...next.player, character: kept }) }
 }
 
+/**
+ * The scene the start sequence ends on, as a change names it: merged into the one held, so a start
+ * chosen in another scene is taken off with null, that scene's own start played again.
+ */
+const EndScenePatch = SceneTravel.extend({ start: SceneTravel.shape.start.nullable() }).describe(
+  `${StartSequence.shape.endScene.description}; merged into the one held, start: null taking its start off`,
+)
+
 /** A change of the project's game mode, as `project.update` takes it: null puts a field back, a
  *  character field given null the engine's default again. */
 export const GameModePatch = nullableFields({
   ...GameMode.shape,
   // Read as `GameMode.player` is: a patch naming the moves by their old names too.
   player: z.preprocess(upgradedPlayer, nullableFields(ProjectPlayer.shape)).optional(),
+  // A setting alone merged into the start sequence held, its sequence kept; one it does not know
+  // refused, as `game.playSequence` refuses it.
+  startSequence: nullableFields({ ...StartSequence.shape, endScene: EndScenePatch })
+    .partial()
+    .strict()
+    .optional(),
 })
 export type GameModePatch = z.infer<typeof GameModePatch>
 

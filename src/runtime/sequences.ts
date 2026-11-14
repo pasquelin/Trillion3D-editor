@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { Camera, SequenceView } from 'trillion3d'
 import type { SequenceHandle } from '@game'
+import type { StartSequence } from '@/model/gameMode'
 import { SequencePlaySettings, type ActorOf, type SceneTravel } from '@/model/level'
 import { documentStemOf } from '@/model/project'
 import type { EventThen, Sequence, SequenceBinding } from '@/model/sequence'
@@ -51,7 +52,9 @@ export async function loadSequences(
 export type GameSequences = {
   /**
    * `game.sequence`: the first sequence player of the scene whose sequence has that file name or
-   * project path, else that sequence played on its own, else the sequence player of that name.
+   * project path, else a play the game runs of it on its own — carried in from the scene before,
+   * the start sequence's —, else that sequence played on its own; else the sequence player of that
+   * name, then the one a play carried in was the play of.
    */
   find(name: string): SequenceHandle | null
   /**
@@ -64,10 +67,13 @@ export type GameSequences = {
    */
   launch(name: string, options: unknown, who?: string): SequenceHandle | null
   /**
-   * The game begins, its scripts' `onStart` next: the sequence players that start with the scene
-   * play from here, and those waiting on an event hear the bus. Never before: the world's frames
-   * run while the scene loads (its scripts compile), and would play a start sequence — and pass
-   * its events — before the player sees the game. Once a run; nothing once it is let go.
+   * The game begins, its scripts' `onStart` next: the plays the run before carried over play on
+   * (`SequenceCarry`) — one of a sequence a sequence player starts with the scene goes on as that
+   * player's play —, then the sequence players that start with the scene play from here, those
+   * waiting on an event hear the bus, and the game's start sequence plays, at the first run to
+   * begin. Never before: the world's frames run while the scene loads (its scripts compile), and
+   * would play a start sequence — and pass its events — before the player sees the game. Once a
+   * run; nothing once it is let go.
    */
   start(): void
   /** The trigger actors whose entry starts a sequence player of the scene. */
@@ -80,7 +86,58 @@ export type GameSequences = {
    * the press that began it, a script hearing the same key, skips nothing.
    */
   step(): void
+  /**
+   * The run is let go, every play with it; what of them carries over a change of scene is noted
+   * first, for the next run (`SequenceCarry`) — by a run that began only.
+   */
   dispose(): void
+}
+
+/**
+ * Where a play comes from, which it keeps carried over from scene to scene: the same film going
+ * on, whatever scene it is in.
+ */
+type PlayOrigin = {
+  /** Its sequence, by project path. */
+  path: string
+  /**
+   * Begun by the game or a script — `game.playSequence`, the start sequence —, not by a Sequence
+   * Player: a later `game.playSequence` of its sequence replaces it.
+   */
+  launched: boolean
+  /** The binding overrides it played with, in the scene it was begun in. */
+  overrides: Readonly<Record<string, string>>
+  /** The scene it was begun in (`SceneSequences.scene`), whose actors it plays again back there. */
+  from?: string | null
+}
+
+/**
+ * A play carried over a change of scene (`carryOver`), as the run it played in ended: the next run
+ * plays it on from there.
+ */
+export type CarriedPlay = PlayOrigin & {
+  /** How it plays, of its Sequence Player or its call: nothing else of either. */
+  settings: SequencePlaySettings
+  /** What names it in the log: its Sequence Player, else its sequence's file name. */
+  who: string
+  /** Seconds into its playback range its head stood at. */
+  time: number
+  /** Whether it played, or stood paused by a script. */
+  playing: boolean
+  /** Whether the events standing exactly on its head were told: then they are not again. */
+  told: boolean
+}
+
+/**
+ * What the game holds of its sequences across its changes of scene, handed to each run of a scene
+ * (`createGameSequences`): its start sequence, which the first run to begin takes and plays, and
+ * the plays the run that ended last carried over, which the next to begin takes and plays on, on
+ * its own actors and through its own view, each run's parts going with it. A run ending writes
+ * back what it carries over.
+ */
+export type SequenceCarry = {
+  opening: StartSequence | null
+  carried: readonly CarriedPlay[]
 }
 
 /** What a sequence player does to the game while it plays, and what it reads of the game. */
@@ -120,6 +177,12 @@ export type SceneSequences = {
   players: readonly ActorOf<'sequencePlayer'>[]
   /** Null without a pawn. */
   pawn: ScenePawn | null
+  /**
+   * The scene, as the game knows it — its project path, null for the level given without one —:
+   * a play carried back into the scene it was begun in plays its actors as it did. Absent, none
+   * is known to be begun here.
+   */
+  scene?: string | null
 }
 
 /** Who plays a sequence's parts in a scene: the actors standing in for its bindings, the pawn. */
@@ -204,6 +267,22 @@ const playbackOf = (settings: SequencePlaySettings): SequencePlayback => ({
   playRate: settings.playRate ?? 1,
   pauseAtEnd: settings.pauseAtEnd ?? false,
 })
+
+/** `from`'s `key`, where it holds one, written on `to`. */
+const copySetting = <K extends keyof SequencePlaySettings>(
+  to: SequencePlaySettings,
+  from: SequencePlaySettings,
+  key: K,
+) => {
+  if (from[key] !== undefined) to[key] = from[key]
+}
+
+/** Of a Sequence Player, or a call's settings, only how it plays: what a carried play keeps. */
+function playSettingsOf(from: SequencePlaySettings): SequencePlaySettings {
+  const kept: SequencePlaySettings = {}
+  for (const key of SequencePlaySettings.keyof().options) copySetting(kept, from, key)
+  return kept
+}
 
 /** What a play does once it has ended, said as an event's `then` says it; null for nothing. */
 const endOf = (settings: SequencePlaySettings): EventThen | null =>
@@ -330,19 +409,51 @@ type Casting = { path: string; sequence: Sequence; cast: Cast }
 type Staged = Casting & { actor: ActorOf<'sequencePlayer'>; player: SequencePlayer }
 
 /**
+ * The host of a play carried in from the scene before: of this scene's actors it plays the pawn
+ * alone — its bindings to the scene it left play nothing, an actor here sharing an id neither —,
+ * besides the actors it carries, built here.
+ */
+function carriedInHost(host: SequencePlayerHost, pawnId: string | null): SequencePlayerHost {
+  const own = new Set<string>()
+  const here = (id: string) => id === pawnId || own.has(id)
+  const { spawn } = host
+  return {
+    ...host,
+    bound: id => (here(id) ? host.bound(id) : null),
+    model: id => (here(id) ? host.model(id) : null),
+    ...(spawn && {
+      spawn: actor => {
+        const built = spawn(actor)
+        if (!built) return null
+        own.add(actor.id)
+        return {
+          ...built,
+          remove: () => {
+            own.delete(actor.id)
+            built.remove()
+          },
+        }
+      },
+    }),
+  }
+}
+
+/**
  * The sequences of one run of a scene, each on the engine's own sequence player: every sequence of
  * the game on its own, for a script, each sequence player of the scene, an independent play
  * with its own settings and binding overrides, and each play a script begins with its own
  * (`launch`). Nothing plays before the game begins (`start`): one that starts with the scene plays
  * from the game's first frame; one waiting on a trigger or an event plays each time it comes.
  * While one plays, it holds what it asks of the game — the controls, the pawn, the HUD —, and gives
- * them back as it ends. An event passed does what its `then` says, as an end does.
+ * them back as it ends. An event passed does what its `then` says, as an end does. A play that
+ * carries over a change of scene is noted in `carry` as the run ends, and played on by the next.
  */
 export function createGameSequences(
   modules: readonly SequenceModule[],
   scene: SceneSequences,
   stage: SequenceStage,
   host: SequencePlayerHost,
+  carry: SequenceCarry = { opening: null, carried: [] },
 ): GameSequences {
   const byPath = new Map(modules.map(({ path, sequence }) => [path, sequence]))
   // A sub-sequence's Player binding plays the pawn too; overrides are the outer sequence's alone.
@@ -383,15 +494,21 @@ export function createGameSequences(
 
   /** The view every play lends its cuts through: of those asking for one, the play begun last. */
   const views = sharedView(host.view ?? host.world)
+  const pawnId = scene.pawn?.id ?? null
   // What a player moves, spawns and writes is known from the start; its Player bindings' keys
   // are carried into the pawn's frame at its first play — most of a game's are never played here —
-  // over its own range, and each sequence it nests as far as its sections read it.
-  const playerOf = ({ path, sequence, cast }: Casting, playback?: SequencePlayback) => {
+  // over its own range, and each sequence it nests as far as its sections read it. One carried in
+  // from the scene before plays of this one the pawn alone.
+  const playerOf = (
+    { path, sequence, cast }: Casting,
+    playback?: SequencePlayback,
+    carriedIn = false,
+  ) => {
     const view = views.lend()
     const player = createSequencePlayer(
       documentStemOf(path),
       castSequence(sequence, cast, false),
-      { ...host, view },
+      { ...(carriedIn ? carriedInHost(host, pawnId) : host), view },
       {
         nesting: { lookup: shapes, path },
         played: composed => {
@@ -438,28 +555,62 @@ export function createGameSequences(
     pawn: counted(stage.hidePawn),
     hud: counted(stage.hideHud),
   }
-  const pawnId = scene.pawn?.id ?? null
   const movesPawn = (player: SequencePlayer) => pawnId !== null && player.moves(pawnId)
   /** The plays begun since the last step: their skip key is heard from the next one. */
   const begun = new Set<SequencePlayer>()
+  /** The plays running that carry over a change of scene, with what the next run plays them by. */
+  const carrying = new Map<SequencePlayer, Omit<CarriedPlay, 'time' | 'playing' | 'told'>>()
 
-  // `find`'s answers, made once, as Map Check reads them: a sequence player's sequence by path or
-  // file name, then a sequence alone, then a sequence player by its own name.
-  let found: (name: string) => SequenceHandle | null = sequenceFinder(
-    [...staged, ...alone].map(({ path, player }) => ({ path, found: player.handle })),
-    staged.map(({ actor, player }) => ({ name: actor.name, found: player.handle })),
-  )
+  /**
+   * The plays the game runs on its own — carried in from the scene before, the start sequence's —,
+   * as they begin: each by its sequence's path and, carried in as a Sequence Player's play, by that
+   * player's name.
+   */
+  const runs = new Map<SequencePlayer, { path: string; name: string | null }>()
+  // `find`'s answers, as Map Check reads them: a sequence player's sequence by path or file name,
+  // then a play the game runs, then a sequence alone, then a sequence player by its own name, then
+  // the one a play carried in was the play of. Made again as the game's own plays come and go.
+  const finder = () => {
+    const own = [...runs].map(([player, run]) => ({ ...run, player }))
+    return sequenceFinder(
+      [...staged, ...own, ...alone].map(({ path, player }) => ({ path, found: player.handle })),
+      [
+        ...staged.map(({ actor, player }) => ({ name: actor.name, found: player.handle })),
+        ...own.flatMap(({ name, player }) => (name ? [{ name, found: player.handle }] : [])),
+      ],
+    )
+  }
+  let found: (name: string) => SequenceHandle | null = finder()
   const find = (name: string) => found(name)
+  /** `player`, a play the game runs on its own, answers `find` (`runs`). */
+  const answering = (player: SequencePlayer, run: { path: string; name: string | null }) => {
+    runs.set(player, run)
+    found = finder()
+  }
 
   /** The plays a key skips, each by its key's name without the spaces around it, as an event's. */
   const skippable = new Map<SequencePlayer, string>()
 
+  /** Where a play begun in this run comes from. */
+  const originHere = (path: string, overrides: Cast['overrides'], launched: boolean) => ({
+    path,
+    launched,
+    overrides,
+    from: scene.scene,
+  })
+
   /**
    * A play holding what its settings ask while it plays, given back as it ends — however it ends —,
-   * doing what follows its end once it has finished, `who` naming it in the log, and skipped by its
-   * key. The pawn it moves is held whatever it asks.
+   * doing what follows its end once it has finished, `who` naming it in the log, skipped by its
+   * key, and noted to carry over a change of scene while it runs, where its settings ask, with how
+   * it plays and where it comes from (`origin`). The pawn it moves is held whatever it asks.
    */
-  const staging = (settings: SequencePlaySettings, player: SequencePlayer, who: string) => {
+  const staging = (
+    settings: SequencePlaySettings,
+    player: SequencePlayer,
+    who: string,
+    origin: PlayOrigin,
+  ) => {
     // The pawn first: the body stands where the sequence left it before the controls come back.
     const held = [
       movesPawn(player) ? holds.drive : null,
@@ -468,12 +619,17 @@ export function createGameSequences(
       settings.hideHud ? holds.hud : null,
     ].flatMap(hold => hold ?? [])
     const next = endOf(settings)
+    const carries = settings.carryOver
+      ? { ...origin, settings: playSettingsOf(settings), who }
+      : null
     player.onCourse(course => {
       if (course === 'started') {
         begun.add(player)
+        if (carries) carrying.set(player, carries)
         for (const hold of held) hold.take()
         return
       }
+      carrying.delete(player)
       // What comes next first: a sequence played on holding the same keeps it held throughout.
       if (course === 'finished' && next) follow(next, who)
       for (const hold of held) hold.give()
@@ -482,9 +638,11 @@ export function createGameSequences(
     if (key) skippable.set(player, key)
   }
 
-  for (const { actor, player } of staged) staging(actor, player, actor.name)
+  for (const { actor, player, path, cast } of staged)
+    staging(actor, player, actor.name, originHere(path, cast.overrides, false))
   // A sequence a script plays alone asks nothing, and holds the pawn it moves too.
-  for (const { path, player } of alone) staging({}, player, documentStemOf(path))
+  for (const { path, player } of alone)
+    staging({}, player, documentStemOf(path), originHere(path, {}, false))
 
   /** What stops the players waiting on an event from hearing it, once the game has begun. */
   let unhear: (() => void)[] = []
@@ -495,6 +653,8 @@ export function createGameSequences(
       waiting.set(actor.trigger, [...(waiting.get(actor.trigger) ?? []), player])
   /** Whether the game has begun (`start`), or the run was let go: either way, it begins no more. */
   let started = false
+  /** Whether the game began here, taking what `carry` held: only then does it write `carry` back. */
+  let took = false
 
   /**
    * What `game.playSequence` finds by a name, in `find`'s order: a sequence player's sequence by
@@ -508,14 +668,115 @@ export function createGameSequences(
     })),
     staged.map(one => ({ name: one.actor.name, found: one })),
   )
-  /** The play each sequence's last `game.playSequence` began, by the sequence's path. */
+  /**
+   * The play each sequence's last `game.playSequence` began, by the sequence's path — the game's
+   * start sequence, and a play carried in that a call had begun, count as one.
+   */
   const launched = new Map<string, SequencePlayer>()
+
+  /**
+   * A new play of `casting`, staged with `settings` as coming from `origin`, among the run's plays;
+   * `carriedIn` as `playerOf` takes it.
+   */
+  const playOf = (
+    casting: Casting,
+    settings: SequencePlaySettings,
+    who: string,
+    origin: PlayOrigin,
+    carriedIn = false,
+  ): SequencePlayer => {
+    const player = playerOf(casting, playbackOf(settings), carriedIn)
+    staging(settings, player, who, origin)
+    players.add(player)
+    return player
+  }
+
+  /**
+   * A new play the game or a script begins (`playOf`), made once the play `launched` holds for its
+   * sequence is stopped and let go, in `launched` in its place.
+   */
+  const relaunch = (...made: Parameters<typeof playOf>): SequencePlayer => {
+    const { path } = made[0]
+    const before = launched.get(path)
+    if (before) {
+      // Stopped first — or, asked by a listener of its end, its end told as it is let go —: what
+      // it holds comes back with its course, then it is let go.
+      before.handle.stop()
+      before.dispose()
+      players.delete(before)
+      skippable.delete(before)
+      if (runs.delete(before)) found = finder()
+    }
+    const player = playOf(...made)
+    launched.set(path, player)
+    return player
+  }
+
+  /**
+   * The game mode's start sequence, begun at once: one of the game's sequences by its path or file
+   * name, as Map Check looks for it — never a sequence player of the scene by its own name.
+   */
+  const playOpening = ({ sequence, ...settings }: StartSequence) => {
+    const module = sequenceFinder(
+      modules.map(one => ({ path: one.path, found: one })),
+      [],
+    )(sequence)
+    if (!module) {
+      host.log(
+        'warning',
+        `The start sequence of the game mode: the game has no sequence ${sequence} to play`,
+      )
+      return
+    }
+    const { path } = module
+    const player = relaunch(
+      { ...module, cast: plain },
+      settings,
+      documentStemOf(path),
+      originHere(path, {}, true),
+    )
+    answering(player, { path, name: null })
+    player.handle.play()
+  }
+
+  /**
+   * A play the run before carried over, played on from where its head stood, its holds taken
+   * again, as where it comes from says: back in the scene it was begun in, its actors there as they
+   * stood in for it; elsewhere, no binding overrides, of this scene the pawn alone
+   * (`carriedInHost`). One a call began stays the call's (`launched`).
+   */
+  const playOn = (play: CarriedPlay) => {
+    const { path, settings, who, launched: byCall, overrides, from } = play
+    const sequence = byPath.get(path)
+    if (!sequence) return
+    const home = from !== undefined && from === scene.scene
+    const casting = { path, sequence, cast: home ? { overrides, pawn: scene.pawn } : plain }
+    const origin = { path, launched: byCall, overrides, from }
+    const player = (byCall ? relaunch : playOf)(casting, settings, who, origin, !home)
+    answering(player, { path, name: byCall ? null : who })
+    player.resume(play.time, play.playing, play.told)
+  }
 
   return {
     find,
     start() {
       if (started) return
       started = true
+      took = true
+      const { opening, carried: carriedOver } = carry
+      carry.opening = null
+      carry.carried = []
+      // A carried play of a sequence a sequence player starts with the scene goes on as that
+      // player's play — its head taken on, the scene's own settings and actors —: one play.
+      const startsHere = staged.filter(({ actor }) => (actor.when ?? 'start') === 'start')
+      const heads = new Map<Staged, CarriedPlay>()
+      for (const play of carriedOver) {
+        const own = startsHere.find(one => one.path === play.path && !heads.has(one))
+        // The others first, begun before the scene's own: one of those that cuts, begun after, has
+        // the view.
+        if (own) heads.set(own, play)
+        else playOn(play)
+      }
       // The name without the spaces around it, as Map Check reads it: the field keeps what is
       // typed.
       unhear = staged.flatMap(({ actor, player }) => {
@@ -523,8 +784,14 @@ export function createGameSequences(
         return event ? [stage.on(event, () => player.handle.play())] : []
       })
       // Last, each one heard: what it holds is held from the game's first frame.
-      for (const { actor, player } of staged)
-        if ((actor.when ?? 'start') === 'start') player.handle.play()
+      for (const one of startsHere) {
+        const head = heads.get(one)
+        if (head) one.player.resume(head.time, head.playing, head.told)
+        else one.player.handle.play()
+      }
+      // After the scene's, as the reference's game mode begins play after the level's actors:
+      // begun last, its cuts have the view.
+      if (opening) playOpening(opening)
     },
     launch(name, options, who = `game.playSequence('${name}')`) {
       // A script's `game` kept past the run plays nothing, and says nothing.
@@ -539,19 +806,13 @@ export function createGameSequences(
         host.log('warning', `${who}: the game has no sequence ${name} to play`)
         return null
       }
-      const before = launched.get(casting.path)
-      if (before) {
-        // Stopped first — or, asked by a listener of its end, its end told as it is let go —: what
-        // it holds comes back with its course, then it is let go.
-        before.handle.stop()
-        before.dispose()
-        players.delete(before)
-        skippable.delete(before)
-      }
-      const player = playerOf(casting, playbackOf(asked.data))
-      staging(asked.data, player, documentStemOf(casting.path))
-      players.add(player)
-      launched.set(casting.path, player)
+      const { path, cast } = casting
+      const player = relaunch(
+        casting,
+        asked.data,
+        documentStemOf(path),
+        originHere(path, cast.overrides, true),
+      )
       player.handle.play()
       return player.handle
     },
@@ -566,6 +827,15 @@ export function createGameSequences(
       for (const player of players) player.rewrite()
     },
     dispose() {
+      // Noted before anything is let go: where each play carrying over stands.
+      if (took)
+        carry.carried = [...carrying].map(([player, kept]) => ({
+          ...kept,
+          time: player.handle.time,
+          playing: player.handle.playing,
+          told: player.told(),
+        }))
+      took = false
       started = true
       for (const off of unhear) off()
       unhear = []
@@ -578,6 +848,8 @@ export function createGameSequences(
       players.clear()
       skippable.clear()
       launched.clear()
+      carrying.clear()
+      runs.clear()
       found = () => null
       named = null
       waiting.clear()

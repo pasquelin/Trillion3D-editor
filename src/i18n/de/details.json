@@ -634,6 +634,7 @@
         "lockControls": "Steuerung sperren",
         "hidePlayer": "Spielfigur des Spielers verbergen",
         "hideHud": "HUD verbergen",
+        "carryOver": "Bei einem Szenenwechsel weiterlaufen",
         "skipKey": "Taste zum Überspringen"
       },
       "fieldHints": {
@@ -643,6 +644,7 @@
         "lockControls": "Solange die Sequenz abspielt, geht, springt, schaut und fährt der Spieler nicht mehr: Er wartet, wo er steht. Skripte lesen weiterhin die Tastatur.",
         "hidePlayer": "Solange die Sequenz abspielt, ist die Spielfigur des Spielers (sein Charakter, sein Fahrzeug) verborgen; am Ende erscheint sie wieder.",
         "hideHud": "Solange die Sequenz abspielt, sind die Texte des HUD verborgen. Eine Oberfläche, die das Spiel in dieser Zeit öffnet (ein Pausenmenü), bleibt sichtbar.",
+        "carryOver": "Die Sequenz stoppt nicht, wenn das Spiel die Szene wechselt: Sie macht dort weiter, wo sie war, sobald die nächste Szene startet, und wartet, solange diese lädt. Ihre eigenen Akteure und ihre Kameraschnitte laufen weiter, die Spieler-Bindung übernimmt die Spielfigur der neuen Szene; was sie in der Szene animierte, in der sie begann, und die Überschreibungen von Bindungen spielen dort nichts mehr ab, spielen aber wieder, sobald das Spiel dorthin zurückkehrt. Ein Sequenzabspieler der nächsten Szene, der beim Start dieselbe Sequenz startet, übernimmt sie dort, wo sie steht, ohne sie zu verdoppeln. Ein neues Spiel stoppt sie. Was sie sperrt oder verbirgt, bleibt bis zu ihrem Ende so. Ist die Option aus, stoppt ein Szenenwechsel die Sequenz.",
         "skipKey": "Die Taste, die die Sequenz überspringt, während sie abspielt: Der Abspielkopf läuft bis zum Ende und meldet unterwegs seine Ereignisse, dann geschieht, was auf das Ende folgt. Leer: keine. Der runde Knopf wartet auf die nächste Taste (Esc bricht ab). Vermeiden Sie Esc: In einem Browser gibt es zuerst die Maus zurück."
       },
       "atEnd": "Am Ende",

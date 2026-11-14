@@ -11,6 +11,7 @@ import type { GameOptions } from './contract'
 import { createGame } from './game'
 import { gameSaveKey, readGameSave, savedSceneOf } from './gameSave'
 import { pageContext } from './audio/pageContext'
+import type { CarriedPlay } from './sequences'
 import type { SessionHost } from './session'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 
@@ -508,6 +509,94 @@ describe('a game of several scenes', () => {
     const { game } = await playing({ ...scenes(), start: 'Porte' })
     await game.restart()
     expect(run.levels.map(level => level.settings.player.start)).toEqual(['Porte', 'Porte'])
+  })
+
+  it('hands each scene it runs its one carry of sequences, the start sequence from its project', async () => {
+    const opening = { sequence: 'Sequences/Intro.seq.json', hideHud: true }
+    const project = Project.parse({ ...PROJECT, game: { startSequence: opening } })
+    const { frame } = await playing({ ...scenes(), project })
+    const carry = run.host?.carry
+    expect(carry).toEqual({ opening, carried: [] })
+    run.host?.loadScene('Maison')
+    await frame()
+    // The same from scene to scene: what one run takes and writes back, the next finds there.
+    expect(run.levels).toHaveLength(2)
+    expect(run.host?.carry).toBe(carry)
+  })
+
+  describe('the start sequence and the plays carried over', () => {
+    const opening = { sequence: 'Sequences/Intro.seq.json' }
+    const project = Project.parse({ ...PROJECT, game: { startSequence: opening } })
+    /** A play the run before carried over, as its sequences wrote it back. */
+    const carried: CarriedPlay = {
+      path: 'Sequences/Music.seq.json',
+      settings: { carryOver: true },
+      who: 'Music',
+      launched: false,
+      overrides: {},
+      from: MAIN,
+      time: 1,
+      playing: true,
+      told: true,
+    }
+    /** The game's carry, as the first run took its start sequence and carried a play over. */
+    const tookAndCarried = () => {
+      const carry = run.host?.carry
+      if (!carry) throw new Error('the game hands its runs a carry')
+      carry.opening = null
+      carry.carried = [carried]
+      return carry
+    }
+
+    // A new game went on with what the last one played, and never played its start sequence.
+    it('plays it as a game begins anew, not on a change of scene nor a restart', async () => {
+      const { game, frame } = await playing({ ...scenes(), project })
+      expect(run.host?.carry).toEqual({ opening, carried: [] })
+      // Each run knows its scene: a play carried back into it plays its actors.
+      expect(run.host?.scene).toBe(MAIN)
+      const carry = tookAndCarried()
+      run.host?.loadScene('Maison')
+      await frame()
+      expect(run.host?.scene).toBe(HOUSE)
+      await game.restart()
+      expect(carry).toEqual({ opening: null, carried: [carried] })
+      run.host?.newGame()
+      await frame()
+      expect(run.levels.map(level => level.name)).toEqual(['Main', 'Maison', 'Maison', 'Main'])
+      expect(carry).toEqual({ opening, carried: [] })
+    })
+
+    it('gives back what played on when a new game cannot start', async () => {
+      const broken = 'Scenes/Broken.scene.json'
+      const { frame } = await playing({
+        project: { ...project, startLevel: broken },
+        levelPath: MAIN,
+        scenes: {
+          list: async () => [MAIN, broken],
+          read: async path => emptyLevel(path === broken ? 'Broken' : 'Main'),
+        },
+      })
+      const carry = tookAndCarried()
+      run.host?.newGame()
+      await frame()
+      expect(run.levels.map(level => level.name)).toEqual(['Main', 'Main'])
+      expect(carry).toEqual({ opening: null, carried: [carried] })
+    })
+
+    it('plays none when a visit goes on with a saved game, as on the first', async () => {
+      const saveKey = gameSaveKey(PROJECT.id, 'game')
+      try {
+        const visit = () =>
+          playing({ ...scenes(), project, save: readGameSave(saveKey), resume: true })
+        await visit()
+        expect(run.host?.carry?.opening).toEqual(opening)
+        // The first visit kept its scene: the next goes on with the game saved.
+        await visit()
+        expect(run.host?.carry?.opening).toBeNull()
+      } finally {
+        localStorage.clear()
+      }
+    })
   })
 
   it('writes what a paused game saved within a second, its world’s clock standing', async () => {

@@ -230,10 +230,14 @@ function whilePlayingFields(settings: SequencePlaySettings): PropertyField[] {
     { name: 'lockControls', value: settings.lockControls ?? false, fallback: false },
     { name: 'hidePlayer', value: settings.hidePlayer ?? false, fallback: false },
     { name: 'hideHud', value: settings.hideHud ?? false, fallback: false },
+    { name: 'carryOver', value: settings.carryOver ?? false, fallback: false },
   ]
 }
 
-/** What the sequence does to the game while it plays, and the key that skips it. */
+/**
+ * What the sequence does to the game while it plays — a change of scene included —, and the key
+ * that skips it.
+ */
 function WhilePlayingSection({ host }: { host: PlaySettingsHost }) {
   const { t } = useTranslation()
   const { patch, blocked } = host

@@ -1,16 +1,21 @@
 import { cachedOn } from '@/engines/core/cachedOn'
-import { isAtOrUnder } from '@shared/domain/folder'
 import { isRecord } from '@shared/guards'
 import { isPathLike } from '@/project/storedPaths'
 import { isCompiledManifest } from './compiledModel'
+import type { GameMode, StartSequence } from './gameMode'
 import { actorById } from './hierarchy'
 import { isMaterialPath } from './materialAsset'
 import type { Actor, ActorOf, Level } from './level'
 import { capsuleSizeOf, type CapsuleSize } from './pawnParts'
 import { worldTransformOf } from './playerGround'
-import { assetKindOf, TRASH } from './project'
 import type { EventThen } from './sequence'
-import { playedSequenceOf, sequenceFinder, sequencePathOf } from './sequencePlayer'
+import {
+  isListedSequence,
+  playedSequenceOf,
+  projectSequenceFinder,
+  sequenceFinder,
+  sequencePathOf,
+} from './sequencePlayer'
 
 /**
  * The Map Check: what in the open scene will not work once the game runs, said before Play. Pure,
@@ -126,6 +131,30 @@ export type MapCheckIssue = { severity: 'error' | 'warning' } & (
       place: ScenePlace
       path: string
       field: string
+    }
+  | {
+      /**
+       * The game mode's start sequence names what the game does not find — its sequence among the
+       * project's (`sequence`), the scene or the sequence its end goes to (`endScene`,
+       * `endSequence`) —, or its end names nothing to go to.
+       */
+      kind: 'startSequence'
+      field: 'sequence' | 'endScene' | 'endSequence'
+      /** What it names that the game does not find; null where its end names nothing. */
+      path: string | null
+    }
+  | {
+      /**
+       * An `eventThen` no Sequence Player of the scene leads to, only the game mode's start
+       * sequence: of the sequence it plays, one it nests, or one its end or such an event plays
+       * next.
+       */
+      kind: 'startSequenceThen'
+      sequence: string
+      eventId: string
+      event: string
+      what: 'scene' | 'sequence'
+      path: string | null
     }
 )
 
@@ -252,10 +281,6 @@ const notWalked = (actor: ActorOf<'sequencePlayer'>, field: string): boolean =>
   field === 'endSequence' ||
   (actor.atEnd !== 'openScene' && field.startsWith('endScene.'))
 
-/** Whether the game lists `path` among its sequences: a Level Sequence's file, none in the trash. */
-export const isListedSequence = (path: string): boolean =>
-  assetKindOf(path) === 'levelSequence' && !isAtOrUnder(path, TRASH)
-
 /** Whether the game finds a sequence file at `path`: one of the project's that it lists. */
 const holdsSequence = (facts: MapCheckFacts, path: string | null): boolean =>
   path !== null && facts.files.has(path) && isListedSequence(path)
@@ -275,6 +300,14 @@ function sequenceFileIssues(actor: Actor, facts: MapCheckFacts): MapCheckIssue[]
 }
 
 const sequenceFiles = new WeakMap<MapCheckFacts, readonly string[]>()
+const projectFinders = new WeakMap<MapCheckFacts, (named: string) => string | null>()
+
+/**
+ * How the game finds its start sequence among the project's sequences (`projectSequenceFinder`),
+ * once per listing.
+ */
+const inProject = (facts: MapCheckFacts): ((named: string) => string | null) =>
+  cachedOn(projectFinders, facts, () => projectSequenceFinder(facts.files))
 
 /**
  * The sequence a name finds in the scene as the game finds it (`sequenceFinder`), by path: one of
@@ -342,69 +375,97 @@ function sequencePlayerIssues(
 }
 
 /**
+ * What a `then` — an event's, an end's — names that the game does not find, as it looks for it;
+ * null where it finds it: a sequence as the game finds one (`finds`), a scene by its path — one
+ * named alone is the game's to find (`game.loadScene`) —, as a player's end is checked.
+ */
+function lacking(
+  facts: MapCheckFacts,
+  finds: (named: string) => string | null,
+  what: 'scene' | 'sequence',
+  named: string,
+): string | null {
+  if (what === 'sequence') return finds(named) ? null : (sequencePathOf(named) ?? named)
+  const path = projectPath(named)
+  return isProjectPath(named) && !facts.files.has(path) ? path : null
+}
+
+/** The game mode's start sequence as the game plays it: its path, found among the project's. */
+type Opening = { path: string; settings: StartSequence }
+
+/**
+ * Who leads to an event the game plays, as its issue names it: a Sequence Player of the scene, or
+ * the game mode's start sequence (`BY_START`).
+ */
+type Leader =
+  { kind: 'eventThen'; actorId: string; actorName: string } | { kind: 'startSequenceThen' }
+
+const BY_START: Leader = { kind: 'startSequenceThen' }
+
+const ledBy = (player: ActorOf<'sequencePlayer'>): Leader => ({
+  kind: 'eventThen',
+  actorId: player.id,
+  actorName: player.name,
+})
+
+/**
  * What the events the game plays do then, where they name nothing, a scene the project lacks (a
  * path, as a player's end is checked) or a sequence the game does not find (`finds`): those of the
- * sequences the Sequence Players play, then of those their ends and these events play next, each
- * as the game plays it (`PlayedThen`). Each event once, by the first player playing the sequence
- * holding it, else by the first player of the scene leading to it.
+ * sequences the Sequence Players play, then of the game mode's start sequence (`opening`), begun
+ * after them, then of those their ends and these events play next, each as the game plays it
+ * (`PlayedThen`). Each event once, by the first playing the sequence holding it, else by the first
+ * leading to it.
  */
 function eventThenIssues(
   level: Level,
   facts: MapCheckFacts,
   finds: (named: string) => string | null,
+  opening: Opening | null,
 ): MapCheckIssue[] {
   const played = facts.sequences
   if (!played) return []
-  /** What a `then` names that is not there, as the game looks for it; null where it is. */
-  const lacking = (what: 'scene' | 'sequence', named: string): string | null => {
-    if (what === 'sequence') return finds(named) ? null : (sequencePathOf(named) ?? named)
-    // A scene named alone is the game's to find (`game.loadScene`): a path is checked, as a
-    // player's end is.
-    const path = projectPath(named)
-    return isProjectPath(named) && !facts.files.has(path) ? path : null
-  }
   const players = level.actors.filter(
     (actor): actor is ActorOf<'sequencePlayer'> => actor.kind === 'sequencePlayer',
   )
   /**
-   * Each sequence the game plays, with the player leading to it: the players' own first, then what
-   * their ends and these events play next, joining the walk as they come.
+   * Each sequence the game plays, with who leads to it: the players' own first, then the start
+   * sequence, then what their ends and these events play next, joining the walk as they come.
    */
   const reached = players.flatMap(player => {
     const path = playedSequenceOf(player)?.path
-    return path ? [{ path, player }] : []
+    return path ? [{ path, by: ledBy(player) }] : []
   })
-  /** The first player playing each sequence itself: its events are said by it, wherever nested. */
-  const owners = new Map<string, ActorOf<'sequencePlayer'>>()
-  for (const { path, player } of reached) if (!owners.has(path)) owners.set(path, player)
-  const next = (named: string | undefined, player: ActorOf<'sequencePlayer'>) => {
+  if (opening) reached.push({ path: opening.path, by: BY_START })
+  /** The first playing each sequence itself: its events are said by it, wherever nested. */
+  const owners = new Map<string, Leader>()
+  for (const { path, by } of reached) if (!owners.has(path)) owners.set(path, by)
+  const next = (named: string | undefined, by: Leader) => {
     const path = named?.trim() ? finds(named) : null
-    if (path) reached.push({ path, player })
+    if (path) reached.push({ path, by })
   }
   for (const player of players)
-    if (player.atEnd === 'playSequence') next(player.endSequence, player)
+    if (player.atEnd === 'playSequence') next(player.endSequence, ledBy(player))
+  if (opening?.settings.atEnd === 'playSequence') next(opening.settings.endSequence, BY_START)
   const walked = new Set<string>()
   const said = new Set<string>()
   const issues: MapCheckIssue[] = []
-  for (const { path, player } of reached) {
+  for (const { path, by: leading } of reached) {
     if (walked.has(path)) continue
     walked.add(path)
     for (const { sequence, eventId, event, then } of played.get(path) ?? []) {
-      if (then.kind === 'playSequence') next(then.sequence, player)
+      if (then.kind === 'playSequence') next(then.sequence, leading)
       const key = `${sequence}\n${eventId}`
       if (said.has(key)) continue
       said.add(key)
       const what = then.kind === 'openScene' ? 'scene' : 'sequence'
       const named = (then.kind === 'openScene' ? then.travel?.scene : then.sequence)?.trim()
-      const lacks = named ? lacking(what, named) : null
+      const lacks = named ? lacking(facts, finds, what, named) : null
       // Nothing named yet is an event just set so; a scene or a sequence gone is a fault.
       if (named && !lacks) continue
-      const by = owners.get(sequence) ?? player
+      const by = owners.get(sequence) ?? leading
       issues.push({
         severity: named ? 'error' : 'warning',
-        kind: 'eventThen',
-        actorId: by.id,
-        actorName: by.name,
+        ...by,
         sequence,
         eventId,
         event,
@@ -524,11 +585,48 @@ function sceneFileIssues(level: Level, facts: MapCheckFacts): MapCheckIssue[] {
   )
 }
 
-/** Every issue of the scene, errors before warnings, each actor's in the scene's order. */
-export function mapCheck(level: Level, facts: MapCheckFacts): MapCheckIssue[] {
+/**
+ * The game's start sequence `start` (`GameMode.startSequence`), which plays whichever scene the
+ * game begins on, checked as a Sequence Player is: its sequence, found among the project's
+ * (`opening`; null for none), and what its end goes to, found as the game finds it.
+ */
+function startSequenceIssues(
+  start: StartSequence,
+  opening: Opening | null,
+  facts: MapCheckFacts,
+  finds: (named: string) => string | null,
+): MapCheckIssue[] {
+  const issues: MapCheckIssue[] = []
+  if (!opening) {
+    const named = start.sequence.trim()
+    const path = sequencePathOf(named) ?? named
+    issues.push({ severity: 'error', kind: 'startSequence', field: 'sequence', path })
+  }
+  const what =
+    start.atEnd === 'openScene' ? 'scene' : start.atEnd === 'playSequence' ? 'sequence' : null
+  if (!what) return issues
+  const next = (what === 'scene' ? start.endScene?.scene : start.endSequence)?.trim()
+  const path = next ? lacking(facts, finds, what, next) : null
+  // An end naming nothing yet is one just set so; a scene or a sequence gone is a fault.
+  if (!next || path) {
+    const field = what === 'scene' ? 'endScene' : 'endSequence'
+    issues.push({ severity: next ? 'error' : 'warning', kind: 'startSequence', field, path })
+  }
+  return issues
+}
+
+/**
+ * Every issue of the scene, and of the game mode `game` it plays in, errors before warnings, each
+ * actor's in the scene's order.
+ */
+export function mapCheck(level: Level, facts: MapCheckFacts, game?: GameMode): MapCheckIssue[] {
   // Made once a check, when a Sequence Player's end or an event first names a sequence.
   let found: ((named: string) => string | null) | null = null
   const finds = (named: string) => (found ??= sequencesFound(level, facts))(named)
+  // One naming no sequence is none, as the game reads it.
+  const start = game?.startSequence?.sequence.trim() ? game.startSequence : undefined
+  const path = start ? inProject(facts)(start.sequence) : null
+  const opening = start && path ? { path, settings: start } : null
   const issues = [
     ...level.actors.flatMap(actor => [
       ...ownIssues(actor, facts),
@@ -537,9 +635,10 @@ export function mapCheck(level: Level, facts: MapCheckFacts): MapCheckIssue[] {
       ...(actor.kind === 'constraint' ? constraintIssues(level, actor) : []),
       ...(actor.kind === 'sequencePlayer' ? sequencePlayerIssues(level, actor, finds) : []),
     ]),
-    ...eventThenIssues(level, facts, finds),
+    ...eventThenIssues(level, facts, finds, opening),
     ...overlappingStarts(level, facts.capsule ?? capsuleSizeOf(undefined)),
     ...sceneFileIssues(level, facts),
+    ...(start ? startSequenceIssues(start, opening, facts, finds) : []),
   ]
   // Stable: an error stays where the scene puts its actor, ahead of every warning.
   return issues.sort(
@@ -565,16 +664,18 @@ export const stagedSequences = (level: Level): string[] =>
 
 /**
  * The sequences the scene's Sequence Players play, by path (`playedSequenceOf`), and play at their
- * end, as they name them, for `mapCheckFacts` to read the events of: those, what they nest and what
- * their events play next, never the rest of the game's.
+ * end, as they name them — and the one the game mode's start sequence `start` plays at its end —,
+ * for `mapCheckFacts` to read the events of: those, what they nest and what their events play
+ * next, never the rest of the game's. The start sequence's own is found among the project's alone.
  */
-export function playedSequences(level: Level): string[] {
+export function playedSequences(level: Level, start?: StartSequence): string[] {
   const played = level.actors.flatMap(actor => {
     if (actor.kind !== 'sequencePlayer') return []
     const next = actor.atEnd === 'playSequence' ? actor.endSequence?.trim() : undefined
     return [playedSequenceOf(actor)?.path, next].flatMap(named => named || [])
   })
-  return [...new Set(played)].sort()
+  const after = start?.atEnd === 'playSequence' ? start.endSequence?.trim() : undefined
+  return [...new Set(after ? [...played, after] : played)].sort()
 }
 
 const issuesHeld = new WeakMap<MapCheckFacts, WeakMap<Actor, readonly MapCheckIssue[]>>()

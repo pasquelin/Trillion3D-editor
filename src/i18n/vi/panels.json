@@ -200,6 +200,10 @@
     },
     "turnSpeed": "Xoay cơ thể (°/s)",
     "turnSpeedHint": "Tốc độ cơ thể quay về hướng nó bước đi, hoặc về hướng người chơi nhìn ở góc nhìn thứ nhất, tính bằng độ mỗi giây. 0 giữ cơ thể quay theo hướng ban đầu.",
+    "startSequence": "Chuỗi khởi đầu",
+    "startSequenceNone": "Không có",
+    "startSequenceHint": "Level Sequence được phát một lần khi trò chơi khởi chạy, dù trò chơi bắt đầu ở cảnh nào, ngay sau các Trình phát chuỗi bắt đầu cùng cảnh đó: các đoạn cắt camera của nó lấn át của chúng. Nó không phát lại khi chuyển cảnh, cũng không khi một cảnh bắt đầu lại. Không có: trò chơi bắt đầu mà không có chuỗi nào.",
+    "startSequenceThen": "Điều xảy ra khi chuỗi khởi đầu đã kết thúc hoặc bị bỏ qua, không phải khi một script dừng nó: không có gì, đưa người chơi tới một cảnh khác, hoặc phát một chuỗi khác. Một chuỗi lặp không bao giờ tự kết thúc: chỉ phím bỏ qua của nó mới kết thúc nó, và điều được chọn ở đây sẽ xảy ra khi đó.",
     "chase": {
       "title": "Camera theo dõi",
       "description": "Camera đi theo phương tiện hoặc máy bay đang điều khiển: một cần treo phía trên nó, luôn giữ phía sau mũi.",

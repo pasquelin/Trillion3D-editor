@@ -200,6 +200,10 @@
     },
     "turnSpeed": "Putaran badan (°/s)",
     "turnSpeedHint": "Seberapa cepat badan berbelok ke arah jalannya, atau ke arah pandangan pemain di sudut pandang orang pertama, dalam derajat per detik. 0 membuat badan tetap menghadap seperti di awal.",
+    "startSequence": "Sekuens awal",
+    "startSequenceNone": "Tidak ada",
+    "startSequenceHint": "Level Sequence yang diputar sekali saat game diluncurkan, di adegan mana pun game dimulai, tepat setelah pemutar sekuens yang dimulai bersama adegan itu: potongan kameranya mengalahkan milik mereka. Ia tidak diputar lagi saat pergantian adegan, maupun saat adegan dimulai ulang. Tidak ada: game dimulai tanpanya.",
+    "startSequenceThen": "Apa yang terjadi setelah sekuens awal selesai atau dilewati, bukan saat skrip menghentikannya: tidak ada, membawa pemain ke adegan lain, atau memutar sekuens lain. Sekuens yang berulang tidak pernah selesai sendiri: hanya tombol untuk melewatinya yang mengakhirinya, dan apa yang dipilih di sini terjadi saat itu.",
     "chase": {
       "title": "Kamera kejar",
       "description": "Kamera yang mengikuti kendaraan yang dikemudikan atau pesawat yang diterbangkan: lengan yang tergantung di atasnya dan tetap berada di belakang moncongnya.",

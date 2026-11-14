@@ -200,6 +200,10 @@
     },
     "turnSpeed": "Rotazione del corpo (°/s)",
     "turnSpeedHint": "Quanto velocemente il corpo si gira verso dove cammina, o verso dove guarda il giocatore in prima persona, in gradi al secondo. 0 mantiene il corpo orientato come all’inizio.",
+    "startSequence": "Sequenza di partenza",
+    "startSequenceNone": "Nessuna",
+    "startSequenceHint": "La Level Sequence riprodotta una volta all’avvio del gioco, qualunque sia la scena in cui parte, subito dopo i lettori di sequenze che partono con quella scena: i suoi stacchi di camera prevalgono sui loro. Non si riproduce di nuovo né a un cambio di scena né quando una scena ricomincia. Nessuna: il gioco parte senza.",
+    "startSequenceThen": "Ciò che avviene quando la sequenza di partenza è finita o è stata saltata, non quando uno script la ferma: niente, portare il giocatore in un’altra scena o riprodurre un’altra sequenza. Una sequenza in ciclo non finisce mai da sola: solo il suo tasto per saltare la termina, e ciò che si sceglie qui avviene allora.",
     "chase": {
       "title": "Camera di inseguimento",
       "description": "La camera che segue il veicolo guidato o l’aereo pilotato: un braccio sospeso sopra di lui, che resta dietro il muso.",

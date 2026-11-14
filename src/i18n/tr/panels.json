@@ -200,6 +200,10 @@
     },
     "turnSpeed": "Gövde dönüşü (°/s)",
     "turnSpeedHint": "Gövdenin yürüdüğü yöne veya birinci kişi görünümde oyuncunun baktığı yöne saniyede kaç derece ile döndüğü. 0 gövdeyi başlangıçtaki gibi bırakır.",
+    "startSequence": "Başlangıç sekansı",
+    "startSequenceNone": "Yok",
+    "startSequenceHint": "Oyun başlatılırken, hangi sahnede başlarsa başlasın, bu sahneyle birlikte başlayan Sekans oynatıcılarından hemen sonra bir kez oynatılan Level Sequence: kamera kesmeleri onlarınkilere üstün gelir. Sahne değişince de, bir sahne yeniden başlayınca da tekrar oynatılmaz. Yok: oyun onsuz başlar.",
+    "startSequenceThen": "Başlangıç sekansı bittiğinde ya da geçildiğinde olan şey, bir betik onu durdurduğunda değil: hiçbir şey, oyuncuyu başka bir sahneye götürmek ya da başka bir sekans oynatmak. Döngüdeki bir sekans kendiliğinden asla bitmez: onu yalnızca geçme tuşu bitirir ve burada seçilen şey o zaman olur.",
     "chase": {
       "title": "Takip kamerası",
       "description": "Sürülen araca veya uçurulan uçağa uyan kamera: üzerinde asılı, burnunun arkasında kalan bir kol.",

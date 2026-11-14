@@ -19,20 +19,27 @@ import { mapCheckFacts } from './mapCheckFacts'
 const NONE: readonly MapCheckIssue[] = []
 
 /**
- * The open scene's Map Check: the disk read again after every change of the project's files, or of
- * the materials the scene wears, and the scene checked against it as it is held — an actor given a
- * path that leads nowhere is said at once, before it is saved. Deferred: a drag's frames go first.
+ * The open scene's Map Check, its project's game mode with it: the disk read again after every
+ * change of the project's files, or of the materials the scene wears, and the scene checked against
+ * it as it is held — an actor given a path that leads nowhere is said at once, before it is saved.
+ * Deferred: a drag's frames go first.
  */
 export function useMapCheck(): readonly MapCheckIssue[] {
   const level = useDeferredValue(useLevelStore(state => state.level))
   // Read again when the scene starts or stops wearing a material, never on a move.
   const worn = useMemo(() => (level ? wornMaterials(level).join('\n') : ''), [level])
-  // And when a Sequence Player of the scene starts or stops playing a sequence.
-  const played = useMemo(() => (level ? playedSequences(level).join('\n') : ''), [level])
+  const game = useOpenGameMode()
+  const start = game?.startSequence
+  // And when a Sequence Player of the scene, or the game mode's start sequence, starts or stops
+  // playing a sequence.
+  const played = useMemo(
+    () => (level ? playedSequences(level, start).join('\n') : ''),
+    [level, start],
+  )
+  const opening = start?.sequence
   // And when they come in another order: the first claims a file name two sequences share.
   const staged = useMemo(() => (level ? stagedSequences(level).join('\n') : ''), [level])
   // The pawn the scene spawns, whose capsule two starts must not cross.
-  const game = useOpenGameMode()
   const pawn = level ? spawnedPawnFile(gameModeOf(game, level.settings).player) : undefined
   // Another project's files are not this one's: nothing is said until this one is read.
   const facts = useFilesAnswer<MapCheckFacts | null>(
@@ -43,12 +50,13 @@ export function useMapCheck(): readonly MapCheckIssue[] {
         pawn,
         played ? played.split('\n') : [],
         staged ? staged.split('\n') : [],
+        opening,
       ),
     {
       none: null,
       failed: error => writeLog('error', 'mapCheck', messageOf(error)),
-      deps: [worn, pawn, played, staged],
+      deps: [worn, pawn, played, staged, opening],
     },
   )
-  return useMemo(() => (level && facts ? mapCheck(level, facts) : NONE), [level, facts])
+  return useMemo(() => (level && facts ? mapCheck(level, facts, game) : NONE), [level, facts, game])
 }

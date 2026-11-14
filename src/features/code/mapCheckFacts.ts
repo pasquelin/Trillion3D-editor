@@ -1,16 +1,11 @@
 import { cachedOn } from '@/engines/core/cachedOn'
-import {
-  isListedSequence,
-  pathsCitedBy,
-  type MapCheckFacts,
-  type PlayedThen,
-} from '@/model/mapCheck'
+import { pathsCitedBy, type MapCheckFacts, type PlayedThen } from '@/model/mapCheck'
 import { materialEditorState } from '@/model/materialMtlx'
 import { readPawn } from '@/model/pawn'
 import { pawnCapsuleOf, type CapsuleSize } from '@/model/pawnParts'
 import type { EventThen, Sequence } from '@/model/sequence'
 import { sequenceOf } from '@/model/sequenceFile'
-import { sequenceFinder } from '@/model/sequencePlayer'
+import { isListedSequence, projectSequenceFinder, sequenceFinder } from '@/model/sequencePlayer'
 import { projectFiles } from '@/project/untilFilesChange'
 import { composeSequence } from '@/runtime/sequenceCompose'
 import { fileRevision } from '@/stores/project'
@@ -71,14 +66,16 @@ async function sequenceRead(fs: FileSystem, path: string): Promise<Sequence | nu
  * Each sequence of the game the scene may play, by path, read as the game reads it: those `named`
  * (`playedSequences`), found as the game finds one by a name among its files — those the Sequence
  * Players play (`staged`, `stagedSequences`) first; a player's own name names a sequence of
- * `named` —, each they nest and each their events play next, a round at a time. A sequence of the
- * game nothing of the scene leads to is never read.
+ * `named` —, the game mode's start sequence `opening`, found among the project's alone
+ * (`projectSequenceFinder`), each they nest and each their events play next, a round at a time. A
+ * sequence of the game nothing of the scene or of its start leads to is never read.
  */
 async function sequencesRead(
   fs: FileSystem,
   entries: ReadonlyMap<string, FileEntry>,
   named: readonly string[],
   staged: readonly string[],
+  opening: string | undefined,
 ): Promise<Map<string, Sequence>> {
   const held = cachedOn(sequencesIn, fs, () => new Map<string, Held<Sequence | null>>())
   const listed = [...entries.keys()].filter(isListedSequence)
@@ -89,7 +86,9 @@ async function sequencesRead(
   )
   const tried = new Set<string>()
   const read = new Map<string, Sequence>()
-  for (let next = named.flatMap(name => find(name) ?? []); next.length > 0;) {
+  const start = opening ? projectSequenceFinder(listed)(opening) : null
+  const first = named.flatMap(name => find(name) ?? [])
+  for (let next = start ? [...first, start] : first; next.length > 0;) {
     const round = await Promise.all(
       [...new Set(next)].flatMap(path => {
         const entry = entries.get(path)
@@ -145,8 +144,9 @@ async function pawnCapsule(fs: FileSystem, path: string): Promise<CapsuleSize | 
  * What Map Check reads off the disk: every file of the project, what each material of `worn`
  * (`wornMaterials`) cites, read from the state a move rewrites (`materialEditorState`): the paths
  * checked are the paths a move would follow; the capsule of the pawn the scene spawns; and what
- * the events do then as the game plays each sequence of `played` (`playedSequences`), what they
- * nest and what they play next, a name found first among those the players play (`staged`).
+ * the events do then as the game plays each sequence of `played` (`playedSequences`) and the game
+ * mode's start sequence `opening` (its `sequence`), what they nest and what they play next, a name
+ * found first among those the players play (`staged`).
  */
 export async function mapCheckFacts(
   fs: FileSystem,
@@ -154,6 +154,7 @@ export async function mapCheckFacts(
   pawn: string | undefined,
   played: readonly string[],
   staged: readonly string[],
+  opening?: string,
 ): Promise<MapCheckFacts> {
   const listing = await projectFiles(fs)
   const { files, entries } = cachedOn(byPath, listing, () => ({
@@ -173,7 +174,7 @@ export async function mapCheckFacts(
       }),
     ),
     body ? heldOf(capsules, body, () => pawnCapsule(fs, body.path)) : undefined,
-    sequencesRead(fs, entries, played, staged).then(playedThens),
+    sequencesRead(fs, entries, played, staged, opening).then(playedThens),
   ])
   return { files, materials: new Map(read), capsule, sequences }
 }

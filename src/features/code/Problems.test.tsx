@@ -6,6 +6,7 @@ import type { InputMap } from '@shared/domain/inputMap'
 import { actionNamed, defineAction, registerActions } from '@/core/actions/registry'
 import { at, createActor, emptyLevel, meshActor } from '@/model/factory'
 import type { Actor } from '@/model/level'
+import type { Project } from '@/model/project'
 import { emptySequence } from '@/model/sequence'
 import { putEvent } from '@/model/sequenceEdits'
 import { INPUT_MAP_VERSION } from '@/runtime/inputMap'
@@ -37,6 +38,8 @@ const project = (...maps: InputMap[]) =>
  *  subject here. */
 const opened: string[] = []
 const selected: string[][] = []
+/** The panels a row showed (`editor.showPanel`). */
+const shown: string[] = []
 
 beforeAll(() => {
   if (actionNamed('files.open')) return
@@ -57,14 +60,23 @@ beforeAll(() => {
       risk: 'read',
       run: ({ ids }) => void selected.push(ids),
     }),
+    defineAction({
+      name: 'editor.showPanel',
+      title: 'actions.editor.showPanel',
+      description: 'Records the panel a row shows.',
+      input: z.object({ panel: z.string() }),
+      risk: 'read',
+      run: ({ panel }) => void shown.push(panel),
+    }),
   ])
 })
 
 afterEach(() => {
   opened.length = 0
   selected.length = 0
+  shown.length = 0
   closeLevel()
-  useProjectStore.setState({ fs: null, filesRevision: 0 })
+  useProjectStore.setState({ fs: null, filesRevision: 0, project: null })
   useCodeProblems.setState({ problems: [] })
 })
 
@@ -125,6 +137,56 @@ describe('the Problems panel', () => {
     fireEvent.click(row)
 
     await waitFor(() => expect(selected).toEqual([[crate.id]]))
+  })
+
+  it('says the game mode’s start sequence the project lacks, and shows the Game Mode panel', async () => {
+    project()
+    const game = { startSequence: { sequence: 'Sequences/Gone.seq.json' } }
+    // `as`: the panel reads the project's game mode alone.
+    useProjectStore.setState({ project: { game } as Project })
+    openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+    render(<Problems />)
+
+    const row = await screen.findByRole('button', { name: /Sequences\/Gone\.seq\.json/ })
+    expect(row.textContent).toContain(
+      'Le mode de jeu commence le jeu par la séquence Sequences/Gone.seq.json, qui n’est pas dans le projet',
+    )
+    fireEvent.click(row)
+
+    await waitFor(() => expect(shown).toEqual(['gameMode']))
+  })
+
+  it('says what the start sequence leads to and the project lacks, and shows the Game Mode panel', async () => {
+    const intro = putEvent(emptySequence('cinematic', null), {
+      id: 'e1',
+      at: 0,
+      name: 'Leave',
+      then: { kind: 'openScene', travel: { scene: 'Scenes/Gone.scene.json' } },
+    })
+    useProjectStore.setState({
+      fs: watchedFileSystem(
+        memoryFileSystem({ 'Sequences/Intro.seq.json': JSON.stringify(intro) }),
+      ),
+    })
+    const end = { atEnd: 'openScene', endScene: { scene: 'Scenes/Lost.scene.json' } }
+    const game = { startSequence: { sequence: 'Intro', ...end } }
+    // `as`: the panel reads the project's game mode alone.
+    useProjectStore.setState({ project: { game } as Project })
+    openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+    render(<Problems />)
+
+    const ending = await screen.findByRole('button', { name: /Scenes\/Lost\.scene\.json/ })
+    expect(ending.textContent).toContain(
+      'À sa fin, la séquence de départ du mode de jeu renvoie à Scenes/Lost.scene.json',
+    )
+    const told = await screen.findByRole('button', { name: /Scenes\/Gone\.scene\.json/ })
+    expect(told.textContent).toContain(
+      'L’évènement « Leave » de la séquence Intro.seq.json, à laquelle mène la séquence de départ du mode de jeu, renvoie à Scenes/Gone.scene.json',
+    )
+    fireEvent.click(ending)
+    fireEvent.click(told)
+
+    await waitFor(() => expect(shown).toEqual(['gameMode', 'gameMode']))
   })
 
   it('names an event of a played sequence leading to a scene the project lacks', async () => {

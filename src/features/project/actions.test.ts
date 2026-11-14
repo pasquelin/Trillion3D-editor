@@ -244,6 +244,47 @@ describe("changing the project's game mode and editor start", () => {
     expect((await onDisk('g2')).editor).toEqual({ autosaveSeconds: 30 })
   })
 
+  it('sets the start sequence, a setting merged on its own, and refuses a setting it lacks', async () => {
+    opened(known('g4', 'Town', 'opfs'))
+    const intro = 'Sequences/Intro.seq.json'
+    await runAction('project.update', { game: { startSequence: { sequence: intro } } }, 'mcp')
+    await runAction(
+      'project.update',
+      { game: { startSequence: { hideHud: true, carryOver: true } } },
+      'mcp',
+    )
+    expect((await onDisk('g4')).game).toEqual({
+      startSequence: { sequence: intro, hideHud: true, carryOver: true },
+    })
+    await runAction('project.update', { game: { startSequence: { hideHud: null } } }, 'mcp')
+    expect((await onDisk('g4')).game).toEqual({
+      startSequence: { sequence: intro, carryOver: true },
+    })
+    // A misspelt setting is refused rather than lost; a sequence taken away takes it all.
+    const misspelt = await runAction(
+      'project.update',
+      { game: { startSequence: { sequence: intro, hideHUD: true } } },
+      'mcp',
+    )
+    expect(misspelt.ok).toBe(false)
+    await runAction('project.update', { game: { startSequence: null } }, 'mcp')
+    expect((await onDisk('g4')).game).toEqual({})
+  })
+
+  it('refuses a start sequence naming no sequence, saying so, the one held kept', async () => {
+    opened(known('g5', 'Town', 'opfs'))
+    const intro = 'Sequences/Intro.seq.json'
+    await runAction('project.update', { game: { startSequence: { sequence: intro } } }, 'mcp')
+    const blank = await runAction(
+      'project.update',
+      { game: { startSequence: { sequence: ' ' } } },
+      'mcp',
+    )
+    expect(blank.ok).toBe(false)
+    expect(!blank.ok && blank.error).toContain('names its sequence')
+    expect((await onDisk('g5')).game).toEqual({ startSequence: { sequence: intro } })
+  })
+
   it('refuses a vehicle as the mode of every scene', async () => {
     opened(known('g3', 'Town', 'opfs'))
     const result = await runAction(
