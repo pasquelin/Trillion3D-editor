@@ -1,4 +1,4 @@
-import type { Object3D, Sequence as EngineSequence } from 'trillion3d'
+import type { Object3D, Quaternion, Sequence as EngineSequence } from 'trillion3d'
 import type { Viewport } from '@/engine/viewport'
 import { actorsById, parentsFirst } from '@/model/hierarchy'
 import type { Actor, Level } from '@/model/level'
@@ -6,8 +6,10 @@ import { pageMixer } from '@/runtime/audio/pageMixer'
 import { pageContext, soundLoader } from '@/runtime/audio/pageContext'
 import { createBlendCamera, shotBlends, type EasedShot } from '@/runtime/cutBlend'
 import { ownedMaterials } from '@/runtime/ownedMaterials'
-import type { ComposedSequence } from '@/runtime/sequenceCompose'
-import { createCutCameras } from '@/runtime/sequenceCameras'
+import { applyTransform } from '@/runtime/build'
+import { posedActor } from '@/runtime/sequenceAim'
+import { composedFrameAt, type ComposedSequence } from '@/runtime/sequenceCompose'
+import { aimsOf, createCutCameras } from '@/runtime/sequenceCameras'
 import {
   loopCountOf,
   modelWaits,
@@ -36,7 +38,8 @@ import { editorAssets } from '@/vfs/projectUrls'
  * it carries (spawnables) stand in the world while it previews, drawn by this view alone. Ended,
  * the engine's sequence completes its tracks, which gives every object back as the scene file has
  * it; the preview takes its spawnables away and gives the view its own eye again. A spawnable its
- * Spawned track or its section limits is in the view only where the head stands inside them.
+ * Spawned track or its section limits is in the view only where the head stands inside them. A
+ * camera that aims (`lookAt`, `follow`) stands, body and all, where its aim puts it.
  */
 type PreviewFrame = {
   /** The sequence with its sub-sequences (`sequenceCompose.ts`). */
@@ -114,6 +117,10 @@ export function createSequencePreview(viewport: Viewport) {
     sounds: ReadonlySet<string>
     /** Whether it was moved since it was made: a new one writes nothing until it is. */
     written: boolean
+    /** The camera actors an aim moves (`aimsOf`), whose bodies stand where it puts them. */
+    aiming: readonly string[]
+    /** The scene its actors stand at rest in, as the last frame asked. */
+    level: Level
   } | null = null
   /**
    * The last head known: the engine's, as it reported it, or the one this preview sought to. A
@@ -211,13 +218,72 @@ export function createSequencePreview(viewport: Viewport) {
       if (one.holders === 0 && stale(one)) one.standIn.remove()
     })
 
+  /**
+   * Each body of `aiming` given back its own place — at rest, or as its tracks give it at `time`,
+   * which a head that stands does not write again —: what its cut camera reads before `aim` moves
+   * it. Out of the world (a stand-in its Spawned track leaves out), it is let be.
+   */
+  const unaim = (
+    composed: ComposedSequence,
+    level: Level,
+    aiming: readonly string[],
+    time: Us | null,
+  ) => {
+    if (aiming.length === 0) return
+    const frame = time === null ? null : composedFrameAt(composed, time)
+    const byId = actorsById(level)
+    for (const id of aiming) {
+      const actor = composed.spawns.find(one => one.id === id) ?? byId.get(id)
+      const object = objectFor(composed, id)
+      if (!actor || !object?.parent) continue
+      const values = frame?.bindings.find(one => one.actorId === id)?.values
+      applyTransform(object, posedActor(actor, values).transform)
+    }
+  }
+
+  /** The turn of what a body hangs under, read into rather than made each frame; made at the first. */
+  let turn: Quaternion | null = null
+  /**
+   * Each body of `aiming` where its cut camera stands now — as the reference moves the camera actor
+   * its tracking aims —, in the frame of what it hangs under: seen in the view not locked on the
+   * cuts, held and dragged from there.
+   */
+  const aim = (
+    composed: ComposedSequence,
+    aiming: readonly string[],
+    cameras: ReturnType<typeof createCutCameras>,
+  ) => {
+    for (const id of aiming) {
+      const object = objectFor(composed, id)
+      const parent = object?.parent
+      const camera = cameras.camera(id)
+      if (!object || !parent || !camera) continue
+      cameras.follow(camera)
+      parent.updateWorldMatrix(true, false)
+      object.position.copy(camera.position)
+      parent.worldToLocal(object.position)
+      object.quaternion
+        .copy(camera.quaternion)
+        .premultiply(parent.getWorldQuaternion((turn ??= engine.math.quaternion())).invert())
+    }
+  }
+
   /** Lets the engine's sequence go: its tracks complete, every object is the file's again. Forgotten
-   *  first, so none stands disposed to be moved; then what it holds, though one refuses — told. */
+   *  first, so none stands disposed to be moved; then what it holds, though one refuses — told. The
+   *  bodies its aims moved go back to rest first: what its tracks write, it gives back. */
   const letGo = () => {
     const gone = current
     if (!gone) return
     current = null
-    runEach([() => gone.sequence.dispose(), gone.free], step => step(), told)
+    runEach(
+      [
+        () => unaim(gone.made.composed, gone.level, gone.aiming, null),
+        () => gone.sequence.dispose(),
+        gone.free,
+      ],
+      step => step(),
+      told,
+    )
   }
 
   const build = async (frame: PreviewFrame, made: Made) => {
@@ -299,7 +365,17 @@ export function createSequencePreview(viewport: Viewport) {
       // now, and the new one writes only those a section or a Spawned track limits.
       for (const one of held) one.standIn.presence.spawned = true
       const sounds = soundKeys(frame.composed)
-      current = { sequence, made, cameras, free, sounds, written: false }
+      const aiming = [...aimsOf(frame.composed).keys()]
+      current = {
+        sequence,
+        made,
+        cameras,
+        free,
+        sounds,
+        written: false,
+        aiming,
+        level: frame.level,
+      }
       handed = true
       // Each focus plane where its cut focuses as the head plays: keyed, tracked on air.
       viewport.lendFocus(cameras.madeFor)
@@ -339,6 +415,7 @@ export function createSequencePreview(viewport: Viewport) {
     // write): it is moved once to the head, if the frame leaves it where it stands.
     const fresh = !current.written
     current.written = true
+    current.level = frame.level
     // Read by the engine at the end of the range: a toggle while it plays makes nothing again.
     sequence.loopCount = loopCountOf(frame.loop)
     if (frame.playing) {
@@ -409,9 +486,12 @@ export function createSequencePreview(viewport: Viewport) {
     // between two of them, or the eye, where they stand. A look at and a focus ease while the head
     // runs; at a head that stands — a scrub, a pause —, they show where they would have gone.
     const seconds = wanted.playing ? drawn.delta : Number.POSITIVE_INFINITY
+    const { composed } = current.made
+    unaim(composed, current.level, current.aiming, secondsToUs(sequence.time))
     current.cameras.tick(seconds)
     current.cameras.follow(sight.camera)
     views.blend()
+    aim(composed, current.aiming, current.cameras)
     // The world's depth of field takes the focus of the camera on air, where it stands now.
     viewport.focusThrough(sight.camera, seconds)
     const throughCut = current.cameras.has(sight.camera) || blender.is(sight.camera)

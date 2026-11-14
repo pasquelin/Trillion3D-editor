@@ -445,6 +445,39 @@ describe('a scene playing its sequences, made by actions alone', () => {
     expect(await camera()).not.toHaveProperty('lookAt')
   })
 
+  // It answered the camera as its keys pose it: an agent checking a shot saw none of its aim.
+  it('evaluates a camera that aims where its aim puts it as it plays', async () => {
+    const cam = await added({ kind: 'camera', name: 'Cam', position: [10, 0, 0] })
+    const hero = await added({ kind: 'mesh', name: 'Hero', position: [0, 0, -4] })
+    // `as`: `levelSequence.create` answers the path it wrote.
+    const { path } = (await ok('levelSequence.create', { template: 'custom', open: false })) as {
+      path: string
+    }
+    // `as`: the summary `levelSequence.bind` answers, read for the bindings it made.
+    const bound = (await ok('levelSequence.bind', { path, actorIds: [cam, hero] })) as {
+      bindings: { id: string; actorId: string }[]
+    }
+    const binding = (actor: string) => bound.bindings.find(one => one.actorId === actor)?.id ?? ''
+    await ok('levelSequence.aim', {
+      path,
+      bindingId: binding(cam),
+      lookAt: { bindingId: binding(hero), offset: [0, 1, 0] },
+      follow: { bindingId: binding(hero), offset: [4, 1, 4] },
+    })
+
+    // `as`: the frame `levelSequence.evaluate` answers, its bindings read.
+    const frame = (await ok('levelSequence.evaluate', { path, time: 0 })) as {
+      bindings: { actorId: string; aimed?: { position: number[]; rotation: number[] } }[]
+    }
+    // 4 m aside of the hero, 4 m behind and 1 m up, looking level at its chest: turned 45°.
+    const aimed = frame.bindings.find(one => one.actorId === cam)?.aimed
+    expect(aimed?.position).toEqual([4, 1, 0])
+    expect(aimed?.rotation[0]).toBeCloseTo(0)
+    expect(aimed?.rotation[1]).toBeCloseTo(45)
+    expect(aimed?.rotation[2]).toBeCloseTo(0)
+    expect(frame.bindings.find(one => one.actorId === hero)).not.toHaveProperty('aimed')
+  })
+
   it('focuses a camera on another binding, and stops focusing on it', async () => {
     const cam = await added({ kind: 'camera', name: 'Cam' })
     const enemy = await added({ kind: 'mesh', name: 'Enemy' })

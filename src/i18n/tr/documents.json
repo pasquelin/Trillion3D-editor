@@ -140,7 +140,7 @@
       "sciFiCorridor": "Bilim kurgu koridoru"
     },
     "templateHints": {
-      "empty": "Üç ışık; çıkarılacak başka hiçbir şey yok",
+      "empty": "Yeni bir sahne: motorun kendi gökyüzü ve güneşi, başka hiçbir şey yok",
       "basic": "Bir zemin, bir güneş ve bir kamera: bir modeli hemen değerlendirmeye yeter",
       "photoStudio": "Bir fon, üç ışık ve kadrajlanmış bir kamera; bir nesneyi sunmak için",
       "cinematic": "Ray üzerinde bir kamera, alçak bir ışık ve pus; bir kamera hareketi için",

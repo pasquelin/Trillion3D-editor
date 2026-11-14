@@ -266,6 +266,56 @@ describe('a sequence as the engine plays it', () => {
   })
 })
 
+// As the reference's cut on a camera not spawned: the game's view shows meanwhile, the shot back
+// on the camera as it returns — its own Spawned track off, or the rig it hangs on out.
+describe('a cut on a camera out of the world', () => {
+  const rail = { ...createActor('cameraRail'), id: 'rail' }
+  const lens = { ...createActor('camera', { name: 'Lens' }), id: 'lens', parentId: rail.id }
+  /** The shot on the lens from 0 to 4 s, `off` keyed out of the world from 1 s to 2 s. */
+  const shotWith = (off: string) => {
+    const carried = carryActors(
+      { ...emptySequence('cinematic', 'level'), end: 4 * SECOND },
+      [rail, lens],
+      ids,
+    )
+    const spawned = ensureTrack(
+      carried,
+      off === rail.id ? rail : lens,
+      { property: 'spawned' },
+      ids,
+    )
+    const keyed = [0, 1, 2].reduce(
+      (sequence, second) =>
+        setKeys(sequence, spawned.trackId, second * SECOND, [second === 1 ? 0 : 1], 'constant'),
+      spawned.sequence,
+    )
+    return addCut(keyed, { id: 'c', cameraId: lens.id, start: 0, duration: 4 * SECOND })
+  }
+  const spansOf = async (sequence: Sequence) => {
+    const spec = await specOf(
+      composeSequence(sequence, () => null),
+      host({ camera: id => (id === lens.id ? eye : null) }),
+    )
+    const cuts = spec.tracks.find(track => track.kind === 'cameraCut')
+    if (cuts?.kind !== 'cameraCut') throw new Error('a camera cut track')
+    return cuts.sections.map(one => [one.start, one.end]).sort((a, b) => (a[0] ?? 0) - (b[0] ?? 0))
+  }
+
+  it('leaves the view to the game while the camera’s Spawned track has it out', async () => {
+    expect(await spansOf(shotWith(lens.id))).toEqual([
+      [0, 1],
+      [2, 4],
+    ])
+  })
+
+  it('leaves it to the game while the rig the camera hangs on is out', async () => {
+    expect(await spansOf(shotWith(rail.id))).toEqual([
+      [0, 1],
+      [2, 4],
+    ])
+  })
+})
+
 describe('the engine’s own settings, as the document holds them', () => {
   it('hands a key its weights and a channel its extrapolations, a track its completion', async () => {
     const moved = ensureTrack(walk(), box, LIGHT_INTENSITY, ids)

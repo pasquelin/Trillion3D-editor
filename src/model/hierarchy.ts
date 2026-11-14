@@ -10,7 +10,7 @@ const indexes = new WeakMap<readonly Actor[], ReadonlyMap<string, Actor>>()
  * The level's actors by id, built once per actor list and shared by every reader of it, so a
  * panel that looks up a whole selection at each gizmo step pays a map read per actor, not a `find`.
  */
-export function actorsById(level: Level): ReadonlyMap<string, Actor> {
+export function actorsById(level: Pick<Level, 'actors'>): ReadonlyMap<string, Actor> {
   return cachedOn(indexes, level.actors, () => {
     const index = new Map<string, Actor>()
     // The first of a repeated id, as `actorById` finds it.

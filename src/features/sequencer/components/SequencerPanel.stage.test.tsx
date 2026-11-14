@@ -165,6 +165,27 @@ describe('Convert to Spawnable', () => {
   })
 })
 
+// The schema refuses a Player binding that hangs under an actor the sequence carries, or holds
+// one: the game builds none of it. Its toggle says so, greyed, rather than fail on a click.
+describe('Played by the player', () => {
+  it('is greyed on a carried rig and on the camera it holds, saying why', () => {
+    const rail: Actor = { ...createActor('cameraRail', { name: 'Rail' }), id: 'rail' }
+    const eye: Actor = { ...createActor('camera', { name: 'Eye' }), id: 'eye', parentId: rail.id }
+    sequencer(main.id, main, [
+      { id: 'b1', actorId: rail.id, name: rail.name, tracks: [], spawn: rail },
+      { id: 'b2', actorId: eye.id, name: eye.name, tracks: [], spawn: eye },
+      { id: 'b3', actorId: ghost.id, name: ghost.name, tracks: [], spawn: ghost },
+    ])
+
+    const [onRail, onEye, onGhost] = screen.getAllByRole('button', { name: 'Jouée par le joueur' })
+    expect(onRail?.getAttribute('aria-disabled')).toBe('true')
+    expect(onRail?.getAttribute('data-tooltip-content')).toContain('pend à celui-ci')
+    expect(onEye?.getAttribute('aria-disabled')).toBe('true')
+    expect(onEye?.getAttribute('data-tooltip-content')).toContain('pend à un autre')
+    expect(onGhost?.getAttribute('aria-disabled')).not.toBe('true')
+  })
+})
+
 describe('the Sequencer’s keys beside the scene’s', () => {
   // The rows the page-wide listener runs for the scene's own keys: Scale, Delete.
   beforeAll(() => registerActions([...LEVEL_ACTIONS, ...VIEWPORT_ACTIONS]))

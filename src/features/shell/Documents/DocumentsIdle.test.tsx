@@ -44,7 +44,7 @@ const PROJECT: Project = {
 const START_TITLE = 'Pour commencer, choisissez un modèle'
 const LOADING = 'Chargement…'
 const BASIC_HINT = 'Un sol, un soleil et une caméra — de quoi juger un modèle tout de suite'
-const EMPTY_HINT = 'Trois lumières, et rien d’autre à retirer'
+const EMPTY_HINT = 'Une scène nouvelle : le ciel et le soleil du moteur, rien d’autre'
 
 /** A starting point's tile, by its kind and id. */
 function tile(scope: ParentNode, id: string): HTMLElement {

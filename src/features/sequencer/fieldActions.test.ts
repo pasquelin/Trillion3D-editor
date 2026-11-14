@@ -96,6 +96,26 @@ describe("a spawnable's Spawned track, by action", () => {
       spawned: false,
     })
   })
+
+  // As the game plays it: a cut on a camera out of the world shows the game's view meanwhile.
+  it('says no cut is on air while the camera cut to is out of the world', async () => {
+    const path = await sequence()
+    // `as`: `levelSequence.spawn` answers the id of the actor it made.
+    const { actorId } = (await ok('levelSequence.spawn', { path, kind: 'camera' })) as {
+      actorId: string
+    }
+    await ok('levelSequence.addCut', { path, cameraId: actorId, time: 0 })
+    const key = { path, actorIds: [actorId], property: 'spawned' }
+    await ok('levelSequence.addKey', { ...key, time: 0, values: [0] })
+    await ok('levelSequence.addKey', { ...key, time: 1, values: [1] })
+
+    // `as`: the answer of `levelSequence.evaluate`, read for its cut.
+    const cut = async (time: number) =>
+      ((await ok('levelSequence.evaluate', { path, time })) as { cut: { cameraId: string } | null })
+        .cut
+    expect(await cut(0.5)).toBeNull()
+    expect((await cut(1.5))?.cameraId).toBe(actorId)
+  })
 })
 
 describe('a field track, by action', () => {

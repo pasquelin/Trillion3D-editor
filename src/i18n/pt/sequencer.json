@@ -352,6 +352,8 @@
       "deleteTarget": "Escolha primeiro o que excluir: uma chave, um corte ou um bloco na faixa, ou um ator próprio da sequência.",
       "unparented": "Desanexe primeiro este ator do seu pai, no Outliner, ou converta o pai: ele leva consigo o que pende dele.",
       "hungCarried": "Converta primeiro o ator do qual este pende: ele o leva consigo para a cena.",
+      "playerHangs": "Este ator está pendurado em outro que a sequência leva consigo: o peão do jogador não está pendurado em nenhum ator. Vincule, em vez disso, um ator que não esteja pendurado em nada.",
+      "playerHolds": "Outro ator que a sequência leva consigo está pendurado neste: o peão do jogador não carrega nenhum ator da sequência. Remova primeiro da sequência o que está pendurado nele.",
       "cutEaseOut": "Deixe primeiro um vazio depois deste corte, ou ajuste a transição de entrada do corte seguinte: é ela que passa de um ao outro.",
       "cutBlend": "Dê primeiro a este corte uma transição de entrada ou de saída.",
       "lookAt": "Escolha primeiro, em “Olhar para”, o vínculo que a câmera mantém no quadro.",

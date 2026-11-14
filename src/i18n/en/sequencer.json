@@ -352,6 +352,8 @@
       "deleteTarget": "Pick what to delete first: a key, a cut or a block in the band, or one of the sequence’s own actors.",
       "unparented": "Detach this actor from its parent first, in the Outliner, or convert its parent: it takes along what hangs under it.",
       "hungCarried": "Convert the actor this one hangs under first: it takes this one along into the scene.",
+      "playerHangs": "This actor hangs under another the sequence carries: the player’s pawn hangs under no actor. Bind an actor that hangs under nothing instead.",
+      "playerHolds": "Another actor the sequence carries hangs under this one: the player’s pawn holds no actor of the sequence. Remove what hangs under it from the sequence first.",
       "cutEaseOut": "Leave a gap after this shot first, or set the next shot’s ease in: that is what passes from one to the other.",
       "cutBlend": "Give this shot an ease in or an ease out first.",
       "lookAt": "Choose the binding the camera keeps in frame first, in “Look at”.",

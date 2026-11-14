@@ -47,7 +47,8 @@ type BarGrab = { edge: 'start' | 'end' | null; from: Us; start: Us; end: Us; at:
 
 export type SequenceCanvasGrab =
   | { kind: 'scrub' }
-  | { kind: 'keys'; refs: readonly KeyAt[]; from: Us; delta: Us }
+  /** `from`, the key pressed; `pressed`, the frame the pointer was pressed on. */
+  | { kind: 'keys'; refs: readonly KeyAt[]; from: Us; pressed: Us; delta: Us }
   | ({ kind: 'cut'; cutId: string } & BarGrab)
   | { kind: 'event'; eventId: string; from: Us; at: Us }
   | ({ kind: 'clip'; lane: ClipLane; clipId: string } & BarGrab)
@@ -145,7 +146,8 @@ export function sequenceCanvasPointerDown(
   }
   if (hit.kind === 'key') {
     const refs = pickKeys(context, hit, event.shiftKey)
-    if (refs) context.grabbed.current = { kind: 'keys', refs, from: hit.time, delta: 0 }
+    const pressed = draggedTime(context, event)
+    if (refs) context.grabbed.current = { kind: 'keys', refs, from: hit.time, pressed, delta: 0 }
     return
   }
   if (hit.kind === 'cut') {
@@ -202,14 +204,22 @@ export function sequenceCanvasPointerMove(
   const at = draggedTime(context, event)
   if (grab.kind === 'scrub') return context.frame.current.schedule(at, time => seek(context, time))
   const moved: Dragged =
-    grab.kind === 'keys'
-      ? { ...grab, delta: Math.max(at - grab.from, -Math.min(...grab.refs.map(ref => ref.time))) }
-      : { ...grab, at }
+    grab.kind === 'keys' ? { ...grab, delta: keysDelta(grab, at) } : { ...grab, at }
   context.grabbed.current = moved
   context.frame.current.schedule(moved, held => context.setDraft(draftOf(sequence, held)))
 }
 
 type Dragged = Exclude<SequenceCanvasGrab, { kind: 'scrub' }>
+
+/**
+ * How far keys held move with the pointer over the frame `at`: none while it stays on the frame it
+ * was pressed on — a click or a hair's move leaves a key off the frames where it is —, else the
+ * key pressed lands on that frame, as the Curve Editor drags one (`keyDragged`); never before 0.
+ */
+function keysDelta(grab: Extract<SequenceCanvasGrab, { kind: 'keys' }>, at: Us): Us {
+  if (at === grab.pressed) return 0
+  return Math.max(at - grab.from, -Math.min(...grab.refs.map(ref => ref.time)))
+}
 
 /** The sequence with what is dragged where the drag has it. */
 function draftOf(sequence: Sequence, grab: Dragged): Sequence {

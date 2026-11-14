@@ -352,6 +352,8 @@
       "deleteTarget": "Pilih dulu apa yang harus dihapus: sebuah key, sebuah potongan, atau sebuah blok di pita, atau aktor milik sekuens.",
       "unparented": "Lepaskan dulu aktor ini dari induknya, di Outliner, atau ubah induknya: induk itu membawa serta apa yang tergantung padanya.",
       "hungCarried": "Ubah dulu aktor tempat aktor ini bergantung: ia membawa aktor ini serta ke dalam adegan.",
+      "playerHangs": "Aktor ini tergantung pada aktor lain yang dibawa sekuens: bidak pemain tidak tergantung pada aktor mana pun. Ikat saja aktor yang tidak tergantung pada apa pun.",
+      "playerHolds": "Aktor lain yang dibawa sekuens tergantung pada aktor ini: bidak pemain tidak membawa aktor mana pun dari sekuens. Keluarkan dulu dari sekuens apa yang tergantung padanya.",
       "cutEaseOut": "Sisakan dulu jeda setelah potongan ini, atau atur transisi masuk potongan berikutnya: itulah yang berpindah dari satu ke yang lain.",
       "cutBlend": "Beri dulu potongan ini transisi masuk atau transisi keluar.",
       "lookAt": "Pilih dulu, di “Lihat ke”, pengikatan yang dijaga kamera di dalam bingkai.",

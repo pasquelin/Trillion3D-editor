@@ -352,6 +352,8 @@
       "deleteTarget": "Hãy chọn thứ cần xóa trước: một key, một đoạn cắt hoặc một khối trong dải thời gian, hoặc một actor riêng của chuỗi.",
       "unparented": "Trước tiên hãy tách Actor này khỏi cha của nó trong Outliner, hoặc chuyển đổi cha của nó: cha sẽ mang theo những gì treo dưới nó.",
       "hungCarried": "Trước tiên hãy chuyển đổi Actor mà Actor này treo dưới: nó sẽ mang Actor này theo vào cảnh.",
+      "playerHangs": "Actor này treo dưới một actor khác mà chuỗi mang theo: quân cờ của người chơi không treo dưới actor nào. Hãy liên kết một actor không treo dưới gì cả.",
+      "playerHolds": "Một actor khác mà chuỗi mang theo đang treo dưới actor này: quân cờ của người chơi không mang actor nào của chuỗi. Hãy gỡ khỏi chuỗi những gì treo dưới nó trước.",
       "cutEaseOut": "Hãy để trước một khoảng trống sau đoạn cắt này, hoặc đặt chuyển tiếp vào của đoạn cắt kế tiếp: chính nó chuyển từ đoạn này sang đoạn kia.",
       "cutBlend": "Hãy cho đoạn cắt này một chuyển tiếp vào hoặc chuyển tiếp ra trước.",
       "lookAt": "Hãy chọn trước, trong “Nhìn vào”, liên kết mà camera giữ trong khung hình.",

@@ -20,6 +20,7 @@ import {
   type LevelSettings,
   type Vec3,
 } from '@/model/level'
+import { emptyLevel } from '@/model/factory'
 import { partsOf } from '@/model/levelUpgrade'
 import { DEFAULT_ROLE_PATHS } from '@shared/domain/folderRole'
 import { pawnPath, pawnText, splitStart } from '@/model/pawn'
@@ -319,25 +320,8 @@ const TEMPLATE_LIST: ProjectTemplate[] = [
     title: 'documents.templates.empty',
     description: 'documents.templateHints.empty',
     icon: mdiCubeOutline,
-    // ADS's `createDefaultScene`: three lights, at three.js's editor defaults.
-    levels: () => ({
-      [MAIN]: level(
-        'Main',
-        [
-          light('ambient', 'AmbientLight', '#222222', 1, { position: ORIGIN }),
-          light('directional', 'DirectionalLight', '#ffffff', 1, {
-            position: KEY_LIGHT,
-            rotation: aimed(KEY_LIGHT, ORIGIN),
-          }),
-          light('hemisphere', 'HemisphereLight', '#00aaff', 1, {
-            position: [0, 10, 0],
-            engine: { light: { groundColor: '#ffaa00' } },
-          }),
-        ],
-        settings(NEW_SCENE),
-        { position: [6, 5, 8], target: [0, 0.5, 0] },
-      ),
-    }),
+    // A new scene, as « New scene » makes one: the engine's own sky and its sun, nothing else.
+    levels: () => ({ [MAIN]: emptyLevel('Main') }),
     scripts: {},
     files: {},
     assets: [],

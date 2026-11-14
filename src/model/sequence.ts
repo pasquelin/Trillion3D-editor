@@ -533,6 +533,21 @@ function hangingRefused(bindings: readonly SequenceBinding[]): string | null {
   return null
 }
 
+/**
+ * Why the binding `bindingId` cannot be made the Player binding (`hangingRefused`): the actor it
+ * carries hangs under another the sequence carries (`hangs`), or one hangs under it (`holds`);
+ * null where it can.
+ */
+export function playerRefusal(
+  sequence: Pick<Sequence, 'bindings'>,
+  bindingId: string,
+): 'hangs' | 'holds' | null {
+  const spawn = sequence.bindings.find(binding => binding.id === bindingId)?.spawn
+  if (!spawn) return null
+  if (spawn.parentId) return 'hangs'
+  return sequence.bindings.some(binding => binding.spawn?.parentId === spawn.id) ? 'holds' : null
+}
+
 /** `ids` and every actor the sequence carries hung below them, at any depth: a carried family. */
 export function carriedFamily(
   sequence: Pick<Sequence, 'bindings'>,
