@@ -91,7 +91,8 @@
       "stateKey": "Schlüssel in game.state",
       "design": "Seite (px)",
       "shownInLevel": "Beim Start geöffnet",
-      "onClick": "Beim Klick"
+      "onClick": "Beim Klick",
+      "closeInterface": "Diese Benutzeroberfläche schließen"
     },
     "hints": {
       "name": "Der Name, unter dem Skripte dieses Element finden (game.ui.set) und den sie in onUiAction erhalten. Der Outliner zeigt ihn ebenfalls.",
@@ -158,7 +159,8 @@
       "onClick": "Was die Schaltfläche selbst tut, wenn der Spieler darauf klickt, ohne Skript, nachdem die Skripte ihre Aktion erhalten haben: nichts, den Spieler in eine Szene bringen oder eine Sequenz mit den Einstellungen eines Sequenzabspielers abspielen.",
       "clickScene": "Die Szene, in die der Spieler gebracht wird, wenn er auf die Schaltfläche klickt, wie durch die Tür eines Auslösers.",
       "clickSequence": "Die Level-Sequenz (.seq.json, im Sequencer erstellt), die vom Anfang an abgespielt wird, wenn der Spieler auf die Schaltfläche klickt, mit den folgenden Einstellungen: Jede behält ihren Standardwert, solange man sie nicht ändert. Ein erneuter Klick startet sie wieder von vorn, wie es ein Skript mit game.playSequence täte: Die eine Wiedergabe ersetzt die andere. Ohne sie wird nichts abgespielt.",
-      "clickThen": "Was geschieht, wenn die von der Schaltfläche gestartete Sequenz beendet oder übersprungen wurde, nicht aber, wenn ein Skript sie anhält: nichts, den Spieler in eine andere Szene bringen oder eine andere Sequenz abspielen. Eine Sequenz in Endlosschleife endet nie von selbst: Nur ihre Taste zum Überspringen beendet sie, und dann geschieht, was hier gewählt ist."
+      "clickThen": "Was geschieht, wenn die von der Schaltfläche gestartete Sequenz beendet oder übersprungen wurde, nicht aber, wenn ein Skript sie anhält: nichts, den Spieler in eine andere Szene bringen oder eine andere Sequenz abspielen. Eine Sequenz in Endlosschleife endet nie von selbst: Nur ihre Taste zum Überspringen beendet sie, und dann geschieht, was hier gewählt ist.",
+      "closeInterface": "Schließt nach dem Klick die Benutzeroberfläche, auf der sich diese Schaltfläche befindet, wie ein Skript mit game.ui.close: Das Menü macht der Einleitung Platz, die es startet, oder der Szene, die es öffnet. Ausgeschaltet bleibt die Benutzeroberfläche geöffnet."
     },
     "anchors": {
       "topLeft": "Oben links",

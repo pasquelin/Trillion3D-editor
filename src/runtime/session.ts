@@ -99,8 +99,13 @@ export type SessionHost = {
   saved: SavedData
   /** A script asked for the level from the start; the game does it between two frames. */
   restart(): void
-  /** A script or a trigger asked for another scene (`game.loadScene`); between two frames too. */
+  /** A script asked for another scene (`game.loadScene`); between two frames too. */
   loadScene(scene: string, start?: string): void
+  /**
+   * A step the scene takes with no code — an event's « then », a play's end, a button's click, a
+   * trigger's door — asked for another scene: as `loadScene`, unless the game is changing scene.
+   */
+  openScene(scene: string, start?: string): void
   /** `game.newGame()`: the saved values forgotten, the start scene. */
   newGame(): void
   /** The game's pause (`game.paused`), which the game holds over every run. */
@@ -600,7 +605,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       drivePawn: driven => rig.hold?.(driven),
       pressed: key => host.input.pressed(key),
       on: (event, listener) => api.game.on(event, () => listener()),
-      loadScene: ({ scene, start }) => api.game.loadScene(scene, { start }),
+      // A step with no code, as a button's click and a trigger's door take it.
+      loadScene: ({ scene, start }) => host.openScene(scene, start),
     }
     /** The scene's Sequence Players, and the pawn a sequence's Player binding plays. */
     const players = {
@@ -690,6 +696,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       handleOf: object => handleOf(actorIdOf(object)),
       watched: cinematics.triggers,
       entered: id => cinematics.entered(id),
+      openScene: stage.loadScene,
     })
     scripts = attached
     made('scripts', () => attached.stop())
@@ -722,13 +729,14 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       },
       // A button's own click, no script needed: a sequence played anew as game.playSequence plays
       // it, a scene opened as a trigger's door opens it. None once the run is over: the run ends
-      // the interfaces (`gui.end`), which let go of this bridge.
+      // the interfaces (`gui.end`), which let go of this bridge. Its interface the interfaces
+      // close themselves (`closeInterface`).
       click: (click, from) => {
         if (click.kind === 'openScene') {
           if (click.travel) stage.loadScene(click.travel)
           return
         }
-        const { kind: _kind, sequence, ...settings } = click
+        const { kind: _kind, sequence, closeInterface: _close, ...settings } = click
         if (sequence)
           cinematics.launch(sequence, settings, `button '${from.name}' of interface ${from.gui}`)
       },

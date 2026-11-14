@@ -91,7 +91,8 @@
       "stateKey": "Kunci game.state",
       "design": "Halaman (px)",
       "shownInLevel": "Terbuka saat mulai",
-      "onClick": "Saat diklik"
+      "onClick": "Saat diklik",
+      "closeInterface": "Tutup antarmuka ini"
     },
     "hints": {
       "name": "Nama yang dipakai skrip untuk menemukan elemen ini (game.ui.set) dan yang mereka terima di onUiAction. Outliner juga menampilkannya.",
@@ -158,7 +159,8 @@
       "onClick": "Apa yang dilakukan tombol itu sendiri saat pemain mengkliknya, tanpa skrip, setelah skrip menerima aksinya: tidak ada, membawa pemain ke sebuah adegan, atau memutar sekuens dengan pengaturan Pemutar sekuens.",
       "clickScene": "Adegan tujuan pemain saat mengklik tombol, seperti melalui pintu sebuah pemicu.",
       "clickSequence": "Level Sequence (.seq.json, dibuat di Sequencer) yang diputar dari awal saat pemain mengklik tombol, dengan pengaturan di bawah: masing-masing tetap pada nilai default selama tidak diubah. Klik berikutnya memutarnya lagi dari awal, seperti skrip dengan game.playSequence: masing-masing menggantikan pemutaran yang lain. Tanpa sekuens, tidak ada yang diputar.",
-      "clickThen": "Apa yang terjadi setelah sekuens yang diputar tombol selesai atau dilewati, bukan saat skrip menghentikannya: tidak ada, membawa pemain ke adegan lain, atau memutar sekuens lain. Sekuens yang berulang tidak pernah selesai dengan sendirinya: hanya tombol lewatinya yang mengakhirinya, dan saat itulah pilihan di sini dijalankan."
+      "clickThen": "Apa yang terjadi setelah sekuens yang diputar tombol selesai atau dilewati, bukan saat skrip menghentikannya: tidak ada, membawa pemain ke adegan lain, atau memutar sekuens lain. Sekuens yang berulang tidak pernah selesai dengan sendirinya: hanya tombol lewatinya yang mengakhirinya, dan saat itulah pilihan di sini dijalankan.",
+      "closeInterface": "Setelah klik dijalankan, menutup antarmuka tempat tombol ini berada, seperti skrip dengan game.ui.close: menu memberi tempat bagi intro yang diputarnya atau adegan yang dibukanya. Jika nonaktif, antarmuka tetap terbuka."
     },
     "anchors": {
       "topLeft": "Kiri atas",

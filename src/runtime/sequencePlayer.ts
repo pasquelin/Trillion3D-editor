@@ -69,6 +69,12 @@ type PlayerOptions = {
    * with the event's name; absent, nothing: the bus is told of the event alone.
    */
   follow?: (then: EventThen, event: string) => void
+  /**
+   * The camera the play this one replaces gives back, its cut left on air for this one: once its
+   * sequence is made it writes where its head stands, its own cut taking the view, and gives this
+   * camera back where it puts none — as a sequence made again hands its cut on (`remake`).
+   */
+  handedOn?: Camera | null
 }
 
 /**
@@ -121,7 +127,7 @@ export function createSequencePlayer(
   name: string,
   sequence: Sequence,
   host: SequencePlayerHost,
-  { nesting, played, playback = ONCE, follow }: PlayerOptions = {},
+  { nesting, played, playback = ONCE, follow, handedOn = null }: PlayerOptions = {},
 ): SequencePlayer {
   const { engine, world } = host
   const composed = nesting
@@ -175,12 +181,12 @@ export function createSequencePlayer(
   /** What the engine's sequence lends its cuts to (`host.view`, else the world). */
   const outer = host.view ?? world
   /**
-   * Whether the sequence let go by a remake is giving its cut back, and the camera it gave back:
-   * kept from the view until the one made again has put its own cut on air or not, or until the
-   * player is let go.
+   * Whether the sequence let go by a remake is giving its cut back, and the camera it gave back —
+   * or the one the play this one replaces handed on (`handedOn`): kept from the view until the one
+   * made has put its own cut on air or not, or until the player is let go.
    */
   let parking = false
-  let parked: Camera | null = null
+  let parked: Camera | null = handedOn
   /**
    * The view the cuts are lent to. Made again, the sequence hands its cut on air to the one made
    * again — which reads the camera given back as the view's, and gives it back in its turn —
@@ -332,7 +338,11 @@ export function createSequencePlayer(
       .catch(error => host.log('warning', `${name}: ${messageOf(error)}`))
       .finally(() => {
         queued -= 1
-        if (queued === 0) pending = null
+        if (queued > 0) return
+        pending = null
+        // The cut handed on by the play this one replaced, which none of its own took over —
+        // its head between shots, its sequence not made, stopped first —: the camera goes back.
+        handBack()
       })
   }
 
@@ -353,6 +363,9 @@ export function createSequencePlayer(
       if (!made) {
         made = await make()
         if (made) placed = made.time
+        // Taking on the cut of the play it replaces: written where its head stands at once, as a
+        // remake seeks, its own cut on air in that one's place before the camera goes back.
+        if (made && parked) made.seek(made.time)
       }
       if (made) {
         call(made)

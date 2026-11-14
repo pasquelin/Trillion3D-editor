@@ -91,7 +91,8 @@
       "stateKey": "Clave de game.state",
       "design": "Página (px)",
       "shownInLevel": "Abierta al inicio",
-      "onClick": "Al hacer clic"
+      "onClick": "Al hacer clic",
+      "closeInterface": "Cerrar esta interfaz"
     },
     "hints": {
       "name": "El nombre con el que los scripts encuentran este elemento (game.ui.set) y que reciben en onUiAction. El Esquematizador también lo muestra.",
@@ -158,7 +159,8 @@
       "onClick": "Lo que hace el propio botón cuando el jugador hace clic en él, sin script, una vez que los scripts han recibido su acción: nada, llevar al jugador a una escena o reproducir una secuencia con los ajustes de un Reproductor de secuencias.",
       "clickScene": "La escena a la que se lleva al jugador cuando hace clic en el botón, como por la puerta de un activador.",
       "clickSequence": "La secuencia de nivel (.seq.json, hecha en el Secuenciador) que se reproduce desde su inicio cuando el jugador hace clic en el botón, con los ajustes siguientes: cada uno conserva su valor por defecto mientras no se toque. Un nuevo clic la reinicia desde el principio, como lo haría un script con game.playSequence: una reproducción sustituye a la otra. Sin ella, no se reproduce nada.",
-      "clickThen": "Lo que ocurre cuando la secuencia lanzada por el botón ha terminado o se ha saltado, no cuando un script la detiene: nada, llevar al jugador a otra escena o reproducir otra secuencia. Una secuencia en bucle nunca termina por sí sola: solo su tecla para saltarla la termina, y entonces ocurre lo que se elige aquí."
+      "clickThen": "Lo que ocurre cuando la secuencia lanzada por el botón ha terminado o se ha saltado, no cuando un script la detiene: nada, llevar al jugador a otra escena o reproducir otra secuencia. Una secuencia en bucle nunca termina por sí sola: solo su tecla para saltarla la termina, y entonces ocurre lo que se elige aquí.",
+      "closeInterface": "Una vez hecho el clic, cierra la interfaz que contiene este botón, como un script con game.ui.close: el menú deja paso a la introducción que lanza o a la escena que abre. Desactivado, la interfaz permanece abierta."
     },
     "anchors": {
       "topLeft": "Arriba a la izquierda",

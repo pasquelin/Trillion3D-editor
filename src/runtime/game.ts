@@ -246,6 +246,12 @@ export function createGame(options: GameOptions): RunningGame {
         saved: save.data,
         restart: () => ask(restart()),
         loadScene: (scene, at) => ask(loadScene(scene, at)),
+        // Nothing once a change of scene is under way: the scene asking is being left, and the
+        // player would see the scene that change enters, then this one at once. A script's call
+        // keeps the rule of every ask: the latest wins.
+        openScene: (scene, at) => {
+          if (!changing) ask(loadScene(scene, at))
+        },
         newGame: () => ask(newGame()),
         paused: () => paused,
         wanted: () => !disposed,
@@ -416,9 +422,9 @@ export function createGame(options: GameOptions): RunningGame {
     )
 
   const loadScene = (target: string, at?: string): Request => {
-    // Asked while a change runs — a button clicked again as its scene is read, the scene left
-    // still playing —, the scene that change has just entered, by its name or its path, is that
-    // one travel: entered twice, its start would play again.
+    // Asked while a change runs — a script asking again at each frame as its scene is read, the
+    // scene left still playing —, the scene that change has just entered, by its name or its
+    // path, is that one travel: entered twice, its start would play again.
     const behind = changing !== null
     return {
       ...change(
