@@ -105,6 +105,234 @@ describe('Map Check', () => {
     ])
   })
 
+  it('says a Sequence Player plays nothing: no sequence, or one the project lacks', () => {
+    const idle = ofKind('sequencePlayer', { id: 's1', name: 'Idle' })
+    const gone = ofKind('sequencePlayer', { id: 's2', sequence: 'Sequences/Gone.seq.json' })
+    // At the project's root: a file name alone, which reads as no path to the walk of an actor.
+    const loose = ofKind('sequencePlayer', { id: 's3', sequence: 'Loose.seq.json' })
+    const kept = ofKind('sequencePlayer', { id: 's4', sequence: 'Kept.seq.json' })
+    const issues = mapCheck(scene(idle, gone, loose, kept), facts(['Kept.seq.json']))
+    expect(issues).toEqual([
+      expect.objectContaining({
+        kind: 'missingFile',
+        severity: 'error',
+        actorId: 's2',
+        path: 'Sequences/Gone.seq.json',
+        field: 'sequence',
+      }),
+      expect.objectContaining({ kind: 'missingFile', actorId: 's3', path: 'Loose.seq.json' }),
+      expect.objectContaining({ kind: 'nothingToPlay', severity: 'warning', what: 'sequence' }),
+    ])
+  })
+
+  it('says a Sequence Player waiting on a trigger never plays: none chosen, or one gone', () => {
+    const door = ofKind('trigger', { id: 'door', name: 'Door' })
+    const sequence = 'Sequences/Intro.seq.json'
+    const waiting = (id: string, trigger?: string) =>
+      ofKind('sequencePlayer', { id, sequence, when: 'trigger', ...(trigger && { trigger }) })
+    const level = scene(door, waiting('p1'), waiting('p2', 'nobody'), waiting('p3', 'door'))
+    const reasons = mapCheck(level, facts([sequence])).map(issue =>
+      issue.kind === 'playerTrigger' ? [issue.actorId, issue.reason, issue.severity] : null,
+    )
+    expect(reasons).toEqual([
+      ['p2', 'missing', 'error'],
+      ['p1', 'none', 'warning'],
+    ])
+    // Played as the scene starts, it waits on nothing: the trigger it names is no matter.
+    const atStart = { ...waiting('p4', 'nobody'), when: undefined }
+    expect(mapCheck(scene(atStart), facts([sequence]))).toEqual([])
+  })
+
+  it('says a Sequence Player waiting on an event never plays when it names none', () => {
+    const sequence = 'Sequences/Intro.seq.json'
+    const waiting = (id: string, event?: string) =>
+      ofKind('sequencePlayer', { id, sequence, when: 'event', ...(event && { event }) })
+    const level = scene(waiting('p1'), waiting('p2', '  '), waiting('p3', 'Alarm'))
+    expect(mapCheck(level, facts([sequence]))).toEqual([
+      expect.objectContaining({ kind: 'playerEvent', severity: 'warning', actorId: 'p1' }),
+      expect.objectContaining({ kind: 'playerEvent', actorId: 'p2' }),
+    ])
+  })
+
+  it('says a binding override naming an actor no longer in the scene: it plays on nothing', () => {
+    const sequence = 'Sequences/Intro.seq.json'
+    const statue = ofKind('mesh', { id: 'statue', name: 'Statue' })
+    const overriding = ofKind('sequencePlayer', {
+      id: 'p1',
+      sequence,
+      bindings: { b1: 'statue', b2: 'gone', b3: '' },
+    })
+    expect(mapCheck(scene(statue, overriding), facts([sequence]))).toEqual([
+      expect.objectContaining({
+        kind: 'playerBinding',
+        severity: 'error',
+        actorId: 'p1',
+        bindingId: 'b2',
+        missingId: 'gone',
+      }),
+    ])
+  })
+
+  it('finds a Sequence Player’s sequence as the game does: its spaces and leading slash aside', () => {
+    const kept = 'Sequences/Intro.seq.json'
+    const padded = ofKind('sequencePlayer', { id: 'p1', sequence: ` /${kept} ` })
+    expect(mapCheck(scene(padded), facts([kept]))).toEqual([])
+    // One climbing above the project names no file of it.
+    const out = ofKind('sequencePlayer', { id: 'p2', sequence: '../Intro.seq.json' })
+    expect(mapCheck(scene(out), facts([kept]))).toEqual([
+      expect.objectContaining({ kind: 'missingFile', actorId: 'p2', path: '../Intro.seq.json' }),
+    ])
+  })
+
+  // Map Check said nothing: the sequence ended, and nothing followed.
+  it('says a Sequence Player whose end opens no scene, or plays no sequence, does nothing', () => {
+    const sequence = 'Sequences/Intro.seq.json'
+    const ending = (id: string, patch: Partial<ActorOf<'sequencePlayer'>>) =>
+      ofKind('sequencePlayer', { id, sequence, ...patch })
+    const level = scene(
+      ending('p1', { atEnd: 'openScene' }),
+      ending('p2', { atEnd: 'playSequence' }),
+      ending('p3', { atEnd: 'openScene', endScene: { scene: 'Scenes/House.scene.json' } }),
+      ending('p4', { atEnd: 'playSequence', endSequence: sequence }),
+      // Nothing at its end: what it would go to is no matter.
+      ending('p5', { atEnd: 'nothing' }),
+    )
+    expect(mapCheck(level, facts([sequence, 'Scenes/House.scene.json']))).toEqual([
+      expect.objectContaining({
+        kind: 'playerEnd',
+        severity: 'warning',
+        actorId: 'p1',
+        what: 'scene',
+      }),
+      expect.objectContaining({ kind: 'playerEnd', actorId: 'p2', what: 'sequence' }),
+    ])
+  })
+
+  // Map Check named a file the player never reads: its end does something else.
+  it('checks only what a Sequence Player’s end goes to, as its end says', () => {
+    const sequence = 'Sequences/Intro.seq.json'
+    const gone = {
+      endScene: { scene: 'Scenes/Gone.scene.json' },
+      endSequence: 'Sequences/Gone.seq.json',
+    }
+    const level = scene(
+      ofKind('sequencePlayer', { id: 'p1', sequence, ...gone }),
+      ofKind('sequencePlayer', { id: 'p2', sequence, atEnd: 'nothing', ...gone }),
+      ofKind('sequencePlayer', { id: 'p3', sequence, atEnd: 'openScene', ...gone }),
+      ofKind('sequencePlayer', { id: 'p4', sequence, atEnd: 'playSequence', ...gone }),
+    )
+    expect(mapCheck(level, facts([sequence]))).toEqual([
+      expect.objectContaining({
+        kind: 'missingFile',
+        actorId: 'p3',
+        path: 'Scenes/Gone.scene.json',
+        field: 'endScene.scene',
+      }),
+      expect.objectContaining({
+        kind: 'missingFile',
+        actorId: 'p4',
+        path: 'Sequences/Gone.seq.json',
+        field: 'endSequence',
+      }),
+    ])
+  })
+
+  it('names the sequence a Sequence Player plays next when the project lacks it, at its root too', () => {
+    const sequence = 'Sequences/Intro.seq.json'
+    const next = (id: string, endSequence: string) =>
+      ofKind('sequencePlayer', { id, sequence, atEnd: 'playSequence', endSequence })
+    const level = scene(
+      next('p1', 'Sequences/Gone.seq.json'),
+      next('p2', 'Loose.seq.json'),
+      next('p3', ` /${sequence}`),
+    )
+    expect(mapCheck(level, facts([sequence]))).toEqual([
+      expect.objectContaining({
+        kind: 'missingFile',
+        severity: 'error',
+        actorId: 'p1',
+        path: 'Sequences/Gone.seq.json',
+        field: 'endSequence',
+      }),
+      expect.objectContaining({
+        kind: 'missingFile',
+        actorId: 'p2',
+        path: 'Loose.seq.json',
+        field: 'endSequence',
+      }),
+    ])
+  })
+
+  // The game plays a sequence named by its file name or by a player's name: Map Check said none.
+  it('finds the sequence a Sequence Player plays next as the game does: by file name or player', () => {
+    const sequence = 'Sequences/Intro.seq.json'
+    const outro = 'Sequences/Outro.seq.json'
+    const next = (id: string, endSequence: string) =>
+      ofKind('sequencePlayer', { id, sequence, atEnd: 'playSequence', endSequence })
+    const level = scene(
+      next('p1', 'Outro'),
+      next('p2', 'Credits'),
+      { ...next('p3', 'Nobody'), name: 'Credits' },
+      // Its own sequence gone, the game never finds it by its name.
+      { ...next('p4', 'Lost'), name: 'Shadow', sequence: 'Sequences/Gone.seq.json' },
+      next('p5', 'Shadow'),
+    )
+    expect(mapCheck(level, facts([sequence, outro]))).toEqual([
+      expect.objectContaining({ kind: 'missingFile', actorId: 'p3', path: 'Nobody' }),
+      expect.objectContaining({ kind: 'missingFile', actorId: 'p4', field: 'sequence' }),
+      expect.objectContaining({ kind: 'missingFile', actorId: 'p4', path: 'Lost' }),
+      expect.objectContaining({ kind: 'missingFile', actorId: 'p5', path: 'Shadow' }),
+    ])
+  })
+
+  // The game lists no sequence of the trash: Map Check found one there, and said nothing.
+  it('finds no sequence in the trash, as the game finds none there', () => {
+    const intro = 'Sequences/Intro.seq.json'
+    const trashed = '.trash/Outro.seq.json'
+    const level = scene(
+      ofKind('sequencePlayer', {
+        id: 'p1',
+        sequence: intro,
+        atEnd: 'playSequence',
+        endSequence: 'Outro',
+      }),
+      { ...ofKind('sequencePlayer', { id: 'p2', sequence: trashed }), name: 'Binned' },
+      ofKind('sequencePlayer', {
+        id: 'p3',
+        sequence: intro,
+        atEnd: 'playSequence',
+        endSequence: 'Binned',
+      }),
+    )
+    expect(mapCheck(level, facts([intro, trashed]))).toEqual([
+      expect.objectContaining({ kind: 'missingFile', actorId: 'p1', path: 'Outro' }),
+      expect.objectContaining({ kind: 'missingFile', actorId: 'p2', path: trashed }),
+      expect.objectContaining({ kind: 'missingFile', actorId: 'p3', path: 'Binned' }),
+    ])
+  })
+
+  // The game lists Level Sequences alone: Map Check found a model or a script named, said nothing.
+  it('finds no sequence in a file of another kind, as the game finds none there', () => {
+    const intro = 'Sequences/Intro.seq.json'
+    const model = 'Models/Ship.glb'
+    const script = 'Scripts/intro.ts'
+    const level = scene(
+      { ...ofKind('sequencePlayer', { id: 'p1', sequence: model }), name: 'Ship' },
+      ofKind('sequencePlayer', { id: 'p2', sequence: script }),
+      ofKind('sequencePlayer', {
+        id: 'p3',
+        sequence: intro,
+        atEnd: 'playSequence',
+        endSequence: 'Ship',
+      }),
+    )
+    expect(mapCheck(level, facts([intro, model, script]))).toEqual([
+      expect.objectContaining({ kind: 'missingFile', actorId: 'p1', path: model }),
+      expect.objectContaining({ kind: 'missingFile', actorId: 'p2', path: script }),
+      expect.objectContaining({ kind: 'missingFile', actorId: 'p3', path: 'Ship' }),
+    ])
+  })
+
   it('names an image a worn material cites that the project no longer holds', () => {
     const crate = { ...meshActor('box', 'Crate'), materialFile: 'Materials/Wood.mtlx' }
     const known = facts(['Materials/Wood.mtlx'], { 'Materials/Wood.mtlx': ['Images/grain.png'] })

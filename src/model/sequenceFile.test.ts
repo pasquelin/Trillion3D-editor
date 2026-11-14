@@ -8,6 +8,7 @@ import {
   bindActors,
   ensureAnimTrack,
   ensureTrack,
+  markPlayer,
   putAudio,
   putEvent,
   putSection,
@@ -15,7 +16,7 @@ import {
   setKeys,
   spawnActors,
 } from './sequenceEdits'
-import { sequenceOf } from './sequenceFile'
+import { legacyPlaybackOf, sequenceOf } from './sequenceFile'
 
 /** A sequence holding every part a file carries: keys, sections, a spawnable, cuts, sounds, subs. */
 function everyPart(): Sequence {
@@ -23,12 +24,8 @@ function everyPart(): Sequence {
   const fresh = () => `id${++serial}`
   const hero = { ...createActor('model', { name: 'Hero' }), id: 'hero' }
   const lamp = { ...createActor('light', { name: 'Lamp' }), id: 'lamp' }
-  const base = { ...emptySequence('cinematic', 'level-1'), fps: 30, end: 8 * SECOND, loop: true }
-  let sequence = bindActors(
-    { ...base, playRate: 2, pauseAtEnd: true },
-    [{ id: 'cam', name: 'Cam' }],
-    fresh,
-  )
+  const base = { ...emptySequence('cinematic', 'level-1'), fps: 30, end: 8 * SECOND }
+  let sequence = bindActors(base, [{ id: 'cam', name: 'Cam' }], fresh)
   const camera = sequence.bindings[0]?.tracks[0]?.id ?? ''
   sequence = setKeys(sequence, camera, 333_333, [1, 2, 3, 0, 90, 0, 1, 1, 1])
   sequence = setKeys(sequence, camera, 2 * SECOND, [4, 5, 6, 10, 20, 30, 2, 2, 2], 'linear')
@@ -90,9 +87,47 @@ describe('a Level Sequence in its .seq.json', () => {
     // As the file is written (`writeJson`) and read again.
     const file: unknown = JSON.parse(`${JSON.stringify(sequence, null, 2)}\n`)
 
-    expect(file).toMatchObject({ format: 'trillion3d.levelSequence', version: 1 })
+    expect(file).toMatchObject({ format: 'trillion3d.levelSequence', version: 2 })
     expect(Sequence.parse(file)).toEqual(file)
     expect(sequenceOf(file)).toEqual(sequence)
+  })
+
+  it('reads a file of version 1 without the playback a Sequence Player holds since', () => {
+    const film = everyPart()
+    const old = {
+      ...JSON.parse(JSON.stringify(film)),
+      version: 1,
+      loop: true,
+      playRate: 2,
+      pauseAtEnd: true,
+      playOnStart: true,
+    }
+    expect(legacyPlaybackOf(old)).toEqual({
+      loop: true,
+      playRate: 2,
+      pauseAtEnd: true,
+      playOnStart: true,
+    })
+    expect(legacyPlaybackOf(film)).toBeNull()
+    expect(sequenceOf(old)).toEqual(film)
+    // A file of version 1 written before a rate or a hold: read with the defaults it had then.
+    const bare = { ...old, loop: false, playRate: undefined, pauseAtEnd: undefined }
+    expect(legacyPlaybackOf(bare)).toMatchObject({ playRate: 1, pauseAtEnd: false })
+  })
+
+  it('keeps a binding marked as the player’s', () => {
+    const film = everyPart()
+    const marked = markPlayer(film, [film.bindings[0]?.id ?? ''], true)
+    const read = sequenceOf(JSON.parse(JSON.stringify(marked)))
+    expect(read.bindings[0]?.player).toBe(true)
+    // The hero spawned by the sequence, made the player's, stays carried: the preview's stand-in.
+    const hero = film.bindings.find(binding => binding.spawn)
+    expect(
+      markPlayer(film, [hero?.id ?? ''], true).bindings.find(one => one.id === hero?.id),
+    ).toEqual({ ...hero, player: true })
+    expect(markPlayer(marked, [film.bindings[0]?.id ?? ''], false).bindings[0]).toEqual(
+      film.bindings[0],
+    )
   })
 
   it('refuses what is no Level Sequence, with the schema’s reason', () => {

@@ -270,7 +270,10 @@ export default defineScript({
 ## Les séquences (Sequencer)
 
 Une séquence de niveau (`.seq.json`, faite dans le Sequencer) se pilote depuis un script.
-Celles marquées « Lire au démarrage » jouent dès que leur scène démarre. Pendant un plan
+Dans une scène, un acteur Lecteur de séquence la joue : au démarrage, à l'entrée d'un déclencheur,
+sur un évènement, ou quand un script la lance ; `game.sequence('Intro')` rend la lecture du
+premier lecteur de cette séquence, avec ses réglages (boucle, vitesse…), sinon la séquence seule,
+une fois. Pendant un plan
 de caméra, le jeu est vu par cette caméra ; entre deux plans, à l'arrêt et à la fin, par la sienne.
 À la fin, les acteurs gardent leur dernière pose. Les évènements de la séquence arrivent sur le bus :
 `game.on('OuvrirPorte', …)`, et la fin aussi : `game.on('SequenceFinished', ({ sequence }) => …)`.

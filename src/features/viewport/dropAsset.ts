@@ -67,7 +67,7 @@ export async function dropTargetAt(viewport: Viewport, x: number, y: number): Pr
 /**
  * What a drop on the viewport does: an actor from Place Actors lands where it fell; a picture
  * paints the mesh under it, a material dresses it, a script joins the actor under it; a sound, a
- * particle system and a compiled model land where they fell; a level opens.
+ * particle system, a Level Sequence and a compiled model land where they fell; a level opens.
  */
 function landDrop(drop: DraggedAsset | DroppedPlacement, target: DropTarget): void {
   const { under, point } = target
@@ -90,6 +90,13 @@ function landDrop(drop: DraggedAsset | DroppedPlacement, target: DropTarget): vo
       kind: 'particleEffect',
       position: point,
       patch: { system: path },
+    })
+  // A Level Sequence drops as a Sequence Player playing it, where it fell.
+  if (kind === 'levelSequence')
+    return act('level.addActor', {
+      kind: 'sequencePlayer',
+      position: point,
+      patch: { sequence: path },
     })
   if (kind === 'model' && isCompiledManifest(path))
     return act('level.addActor', placedModel(path, point))

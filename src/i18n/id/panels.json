@@ -36,7 +36,8 @@
       "shapes": "Bentuk",
       "volumes": "Volume",
       "effects": "Efek visual",
-      "audio": "Audio"
+      "audio": "Audio",
+      "cinematic": "Sinematik"
     },
     "descriptions": {
       "playerStart": "Tempat pemain muncul saat game dimulai",
@@ -57,7 +58,8 @@
       "constraint": "Menahan dua benda bersama, atau satu benda ke dunia: engsel, geser, tali, sendi bola…",
       "particleEffect": "Memainkan sistem partikel di tempat ia berdiri: pilih sistemnya di Detail",
       "ambientSound": "Memainkan suara di tempat ia berdiri, makin pelan saat menjauh: pilih suara di Detail",
-      "audioVolume": "Kotak yang memberi gaung pada kamera di dalamnya dan meredam suara di sisi lain dindingnya"
+      "audioVolume": "Kotak yang memberi gaung pada kamera di dalamnya dan meredam suara di sisi lain dindingnya",
+      "sequencePlayer": "Memutar sebuah Level Sequence di adegan: saat dimulai, saat pemain masuk ke sebuah pemicu, pada sebuah acara atau dari sebuah skrip; pilih sekuensnya di Detail"
     },
     "noLevel": "Buka adegan untuk menempatkan aktor di dalamnya."
   },

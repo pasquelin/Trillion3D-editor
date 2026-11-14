@@ -36,7 +36,8 @@
       "shapes": "Hình dạng",
       "volumes": "Khối thể tích",
       "effects": "Hiệu ứng hình ảnh",
-      "audio": "Âm thanh"
+      "audio": "Âm thanh",
+      "cinematic": "Điện ảnh"
     },
     "descriptions": {
       "playerStart": "Nơi người chơi xuất hiện khi game bắt đầu",
@@ -57,7 +58,8 @@
       "constraint": "Giữ hai vật thể lại với nhau, hoặc một vật với thế giới: bản lề, trượt, dây, khớp cầu…",
       "particleEffect": "Phát một hệ thống hạt ngay tại chỗ nó đứng: chọn hệ thống trong Chi tiết",
       "ambientSound": "Phát một âm thanh ngay tại chỗ nó đứng, càng ra xa càng nhỏ dần: chọn âm thanh trong Chi tiết",
-      "audioVolume": "Một khối mang âm vang cho camera ở bên trong, và làm nghẹt các âm thanh ở phía bên kia tường"
+      "audioVolume": "Một khối mang âm vang cho camera ở bên trong, và làm nghẹt các âm thanh ở phía bên kia tường",
+      "sequencePlayer": "Phát một level sequence trong cảnh: khi khởi động, khi bước vào một bộ kích hoạt, khi có một sự kiện hoặc bằng một script; chọn chuỗi trong Chi tiết"
     },
     "noLevel": "Mở một cảnh để đặt actor vào đó."
   },

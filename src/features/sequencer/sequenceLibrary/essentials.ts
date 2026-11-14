@@ -8,6 +8,7 @@ import {
   type TrackProperty,
 } from '@/model/sequence'
 import { addCut, ensureTrack } from '@/model/sequenceEdits'
+import { presetOf } from './draft'
 import type { Recipes } from './moves'
 import { camerasOf, type PresetScene } from './stage'
 
@@ -25,10 +26,12 @@ const empty = (template: SequenceTemplate, { level }: PresetScene) =>
 
 /** A cinematic films through the main camera from start to end; an intro also plays as the scene starts. */
 const filmedWhole = (template: 'cinematic' | 'intro') => (scene: PresetScene) => {
-  const base = { ...empty(template, scene), end: 8 * SECOND, playOnStart: template === 'intro' }
+  const base = { ...empty(template, scene), end: 8 * SECOND }
   const main = camerasOf(scene.level)[0]
-  if (!main) return base
-  return addCut(withCamerasBound(base, [main]), { id: newId(), cameraId: main.id, start: 0 })
+  const filmed = main
+    ? addCut(withCamerasBound(base, [main]), { id: newId(), cameraId: main.id, start: 0 })
+    : base
+  return presetOf(filmed, { playOnStart: template === 'intro' })
 }
 
 /**
@@ -41,16 +44,16 @@ export const ESSENTIALS = {
   dialogue: scene => {
     const base = { ...empty('dialogue', scene), end: 10 * SECOND }
     const pair = camerasOf(scene.level).slice(0, 2)
-    if (pair.length === 0) return base
+    if (pair.length === 0) return { sequence: base }
     let next = withCamerasBound(base, pair)
     const shot = 2.5 * SECOND
     for (let start = 0, turn = 0; start < base.end; start += shot, turn += 1) {
       const camera = pair[turn % pair.length]
       if (camera) next = addCut(next, { id: newId(), cameraId: camera.id, start, duration: shot })
     }
-    return next
+    return { sequence: next }
   },
   intro: filmedWhole('intro'),
-  gameplay: scene => ({ ...empty('gameplay', scene), loop: true }),
-  custom: scene => empty('custom', scene),
+  gameplay: scene => presetOf(empty('gameplay', scene), { loop: true }),
+  custom: scene => ({ sequence: empty('custom', scene) }),
 } satisfies Recipes

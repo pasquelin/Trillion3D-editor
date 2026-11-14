@@ -14,7 +14,8 @@
       "constraint": "Restrição física",
       "particleEffect": "Efeito de partículas",
       "ambientSound": "Som ambiente",
-      "audioVolume": "Volume de áudio"
+      "audioVolume": "Volume de áudio",
+      "sequencePlayer": "Reprodutor de sequência"
     },
     "shapes": {
       "box": "Cubo",
@@ -602,6 +603,70 @@
         "stallAngle": "O ângulo de ataque, em graus, a partir do qual a asa deixa de sustentar e o avião entra em estol.",
         "agility": "A força dos comandos de voo: 1 para um avião leve; quanto maior, mais rápido ele gira.",
         "drag": "O coeficiente de arrasto da célula: quanto maior, mais o avião freia no ar."
+      }
+    },
+    "sequencePlayer": {
+      "title": "Reprodutor de sequência",
+      "description": "Reproduz uma sequência de nível nesta cena, tanto no modo Jogo quanto no jogo exportado. Ele aparece no editor, nunca no jogo.",
+      "sequence": "Sequência",
+      "sequenceHint": "A sequência de nível (.seq.json, criada no Sequenciador) que este ator reproduz. Sem ela, ele não reproduz nada.",
+      "noSequence": "Nenhuma: não reproduz nada",
+      "when": "Inicia",
+      "whenHint": "Quando a sequência começa: ao iniciar a cena, quando o jogador entra em um gatilho, quando um evento chega ao barramento do jogo, ou somente quando um script a inicia (game.sequence).",
+      "starts": {
+        "start": "Ao iniciar a cena",
+        "trigger": "Quando o jogador entra em um gatilho",
+        "event": "Em um evento",
+        "script": "Somente por um script"
+      },
+      "trigger": "Gatilho",
+      "triggerHint": "O gatilho desta cena em que o jogador entra para iniciar a sequência, toda vez que entra nele.",
+      "noTrigger": "Nenhum: nunca inicia",
+      "triggerMissing": "Gatilho não encontrado",
+      "event": "Evento",
+      "eventHint": "O nome do evento que inicia a sequência, toda vez que ele chega ao barramento do jogo: game.emit(“Nom”) em um script, ou um evento de uma sequência.",
+      "playback": "Reprodução",
+      "whilePlaying": "Durante a reprodução",
+      "fields": {
+        "loop": "Repetir",
+        "playRate": "Velocidade de reprodução",
+        "pauseAtEnd": "Manter o último quadro",
+        "lockControls": "Bloquear os controles",
+        "hidePlayer": "Ocultar o peão do jogador",
+        "hideHud": "Ocultar o HUD",
+        "skipKey": "Tecla para pular"
+      },
+      "fieldHints": {
+        "loop": "A sequência recomeça ao chegar ao fim em vez de terminar: ela nunca termina sozinha.",
+        "playRate": "Velocidade do cursor de reprodução: 1 segue o relógio do jogo, 2 reproduz duas vezes mais rápido. Os sons acompanham a velocidade.",
+        "pauseAtEnd": "Ao final, a sequência para no último quadro em vez de terminar: suas trilhas não são concluídas, a pose e o corte de câmera permanecem. Um corte de câmera mantido assim deixa o jogador a pé imóvel até que um script pare a sequência.",
+        "lockControls": "Enquanto a sequência é reproduzida, o jogador não anda, não pula, não olha nem pilota: ele espera onde está. Os scripts continuam lendo o teclado.",
+        "hidePlayer": "Enquanto a sequência é reproduzida, o peão do jogador (seu personagem, seu veículo) fica oculto; ele reaparece no final.",
+        "hideHud": "Enquanto a sequência é reproduzida, os textos do HUD ficam ocultos. Uma interface que o jogo abre nesse meio-tempo (um menu de pausa) continua visível.",
+        "skipKey": "A tecla que pula a sequência enquanto ela é reproduzida: o cursor de reprodução corre até o fim emitindo seus eventos, e então o que vem depois do fim acontece. Vazio: nenhuma. O botão redondo espera a próxima tecla (Esc a cancela). Evite Esc: em um navegador, ela primeiro libera o mouse."
+      },
+      "atEnd": "Ao terminar",
+      "then": "Em seguida",
+      "thenHint": "O que o ator faz quando sua sequência terminou ou foi pulada, e não quando um script a para: nada, levar o jogador para outra cena, ou reproduzir outra sequência. Uma sequência em loop nunca termina sozinha: somente sua tecla para pular a encerra, e o que for escolhido aqui acontece então.",
+      "ends": {
+        "nothing": "Nada",
+        "openScene": "Abrir uma cena",
+        "playSequence": "Reproduzir outra sequência"
+      },
+      "endScene": "Cena",
+      "endSceneHint": "A cena para a qual o jogador é levado no fim da sequência, como pela porta de um gatilho.",
+      "noScene": "Nenhuma: nada é aberto",
+      "endSequence": "Próxima sequência",
+      "endSequenceHint": "A sequência reproduzida no fim desta: pelo primeiro Reprodutor de sequência da cena que a reproduz, com suas próprias configurações, ou, caso contrário, sozinha, uma vez.",
+      "bindings": "Substituições de vínculos",
+      "bindingsDescription": "Para esta cena, o ator que reproduz cada vínculo da sequência no lugar do seu.",
+      "bindingHint": "O ator desta cena que reproduz este vínculo da sequência: suas trilhas o animam no lugar do que o vínculo nomeia, e os cortes de uma câmera substituída o acompanham.",
+      "ownActor": "Seu ator ({{name}})",
+      "actorMissing": "Ator não encontrado",
+      "playerPawn": "O peão do jogador",
+      "needs": {
+        "sequence": "Escolha primeiro uma sequência, na linha “Sequência”.",
+        "notPlayer": "Este vínculo é o do jogador: o peão que ele controla o assume em todo lugar onde a sequência é reproduzida (botão Jogador do vínculo, no Sequenciador)."
       }
     }
   }

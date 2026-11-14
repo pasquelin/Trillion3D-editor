@@ -234,6 +234,7 @@ export function createGame(options: GameOptions): RunningGame {
         paused: () => paused,
         wanted: () => !disposed,
         pause: setPaused,
+        showHud: shown => hud.show(shown),
       },
       level,
     )

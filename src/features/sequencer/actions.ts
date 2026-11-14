@@ -16,7 +16,6 @@ import {
   Extrapolation,
   Interpolation,
   MAX_FPS,
-  MAX_PLAY_RATE,
   MIN_FPS,
   SECTION_RATE,
   Sequence,
@@ -45,6 +44,7 @@ import {
   ensureTrack,
   keyTimes,
   keyTimesOf,
+  markPlayer,
   moveKeys,
   putAudio,
   putEvent,
@@ -70,7 +70,13 @@ import { newKey, settledChannel } from '@/runtime/sequenceCurve'
 import { editorAssets } from '@/vfs/projectUrls'
 import { currentValues } from '@/runtime/sequenceValues'
 import { addActors, removeActors } from '@/model/edits'
-import { editLevel, requireLevel, useLevelStore } from '@/stores/level'
+import {
+  editLevel,
+  levelDocumentState,
+  requireLevel,
+  SCENE_DOCUMENT,
+  useLevelStore,
+} from '@/stores/level'
 import { noProject, projectFs } from '@/stores/project'
 import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
 import { LETTERBOX_ASPECTS, SAFE_FRAMES, useSequenceViewOptions } from '@/stores/sequenceView'
@@ -212,7 +218,7 @@ const PAYLOAD = z
   .record(z.string(), JsonValue)
   .describe('Data the listeners receive, e.g. { "door": "Gate" }')
 
-const FORMAT_HINT = `A Level Sequence is a ${SEQUENCE_EXTENSION} (JSON): { format: "trillion3d.levelSequence", version: 1, template (cinematic | dialogue | intro | gameplay | custom), levelId, fps, start, end, loop, playRate, pauseAtEnd, playOnStart, bindings, cuts, events, audio, subs }. It animates the actors of ONE scene (levelId): bindings (an actor by id) hold tracks — ${TRACK_PROPERTIES.map(property => `${property} (${TRACK_FACTS[property].channels.join(', ')})`).join('; ')} — each track { id, property, channels, completion? }, a channel { keys, preInfinity?, postInfinity? }, a key { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | smartAuto | user | break, arrive, leave (slopes per second), weightMode?: none | arrive | leave | both, arriveWeight?, leaveWeight? (the length of a tangent's handle, in seconds and values; only a cubic user or break key has them, the engine works an auto or smartAuto key's out and a linear key's are its chords) }. A channel goes on past its keys as preInfinity / postInfinity say: constant (the default, held), linear (the end key's slope), cycle, cycleWithOffset (each lap a lap's rise higher), oscillate (every other lap backwards) or none (no value, the actor keeps its own). completion says what a track leaves once the sequence stops or ends: keep (its last frame, the default of the game) or restore (what it found; the editor's preview always restores). Rotation is in degrees, colours 0-1 sRGB, visible 0 or 1. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }], completion? }, restore by default: the model plays its own animation again): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs), endOffset? (µs cut off the clip's end), firstLoopStartOffset? (µs into the cut clip the first lap starts at), reverse?, weight? (a channel: the section's weight over the sequence's clock, 1 where it has no key) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration } say which camera actor the game is seen through; events { at, name, payload, until?, fireForwards?, fireBackwards? } are put on the game's bus (scripts hear game.on(name)) — with until (µs, not before at) an event is told at every frame from at to until, a repeater; fireForwards / fireBackwards (true by default) say whether playing in that direction tells it. Sounds audio { path, start, duration, offset (µs into the file), volume, group?, loop?, easeIn?, easeOut? (µs the volume rises over from the start and falls over to the end), volumeCurve? (a channel, times volume; where it has no value the sound's own volume holds), pitch? (a channel, 1 the sound's own) } and sub-sequences subs { path, start, duration, offset } play on the same clock. Settings: fps, start / end (the playback range, µs), playRate (above 0, 16 at most: how fast the head runs), loop, pauseAtEnd (the sequence stops on its last frame instead of finishing, its tracks not completed), playOnStart (plays when its scene starts, in play mode and in the exported game). Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / onFinished(fn).`
+const FORMAT_HINT = `A Level Sequence is a ${SEQUENCE_EXTENSION} (JSON): { format: "trillion3d.levelSequence", version: 2, template (cinematic | dialogue | intro | gameplay | custom), levelId, fps, start, end, bindings, cuts, events, audio, subs }. It animates the actors of ONE scene (levelId): bindings (an actor by id; player: true makes it the player's pawn wherever it plays, levelSequence.playerBinding) hold tracks — ${TRACK_PROPERTIES.map(property => `${property} (${TRACK_FACTS[property].channels.join(', ')})`).join('; ')} — each track { id, property, channels, completion? }, a channel { keys, preInfinity?, postInfinity? }, a key { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | smartAuto | user | break, arrive, leave (slopes per second), weightMode?: none | arrive | leave | both, arriveWeight?, leaveWeight? (the length of a tangent's handle, in seconds and values; only a cubic user or break key has them, the engine works an auto or smartAuto key's out and a linear key's are its chords) }. A channel goes on past its keys as preInfinity / postInfinity say: constant (the default, held), linear (the end key's slope), cycle, cycleWithOffset (each lap a lap's rise higher), oscillate (every other lap backwards) or none (no value, the actor keeps its own). completion says what a track leaves once the sequence stops or ends: keep (its last frame, the default of the game) or restore (what it found; the editor's preview always restores). Rotation is in degrees, colours 0-1 sRGB, visible 0 or 1. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }], completion? }, restore by default: the model plays its own animation again): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs), endOffset? (µs cut off the clip's end), firstLoopStartOffset? (µs into the cut clip the first lap starts at), reverse?, weight? (a channel: the section's weight over the sequence's clock, 1 where it has no key) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration } say which camera actor the game is seen through; events { at, name, payload, until?, fireForwards?, fireBackwards? } are put on the game's bus (scripts hear game.on(name)) — with until (µs, not before at) an event is told at every frame from at to until, a repeater; fireForwards / fireBackwards (true by default) say whether playing in that direction tells it. Sounds audio { path, start, duration, offset (µs into the file), volume, group?, loop?, easeIn?, easeOut? (µs the volume rises over from the start and falls over to the end), volumeCurve? (a channel, times volume; where it has no value the sound's own volume holds), pitch? (a channel, 1 the sound's own) } and sub-sequences subs { path, start, duration, offset } play on the same clock. Settings: fps, start / end (the playback range, µs). The file holds no playback: a sequencePlayer actor of a scene plays it (level.addActor { kind: "sequencePlayer", patch: { sequence: path, when, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, skipKey, atEnd, bindings } }) — as the scene starts, as the player enters a trigger, on an event, or for a script. Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / onFinished(fn).`
 
 const family = fileFamily({
   kind: 'levelSequence',
@@ -338,7 +344,8 @@ const sectionInSeconds = (section: SequenceAnimSection) => ({
  */
 function summary(path: string) {
   const sequence = valueOf(path)
-  const level = useLevelStore.getState().level
+  // The scene, behind a model or a pawn edited in front too: a sequence animates a scene.
+  const level = levelDocumentState(SCENE_DOCUMENT)?.level
   const inScene = level?.id === sequence.levelId ? level : null
   const view = sequencerViewOf(path)
   const { trail } = sequencerTrail()
@@ -354,6 +361,7 @@ function summary(path: string) {
         inScene?.actors.find(actor => actor.id === binding.actorId)?.name ??
         null,
       spawnable: binding.spawn !== undefined,
+      player: binding.player === true,
       tracks: binding.tracks.map(track => ({
         id: track.id,
         property: track.property,
@@ -380,7 +388,7 @@ const READ_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.list',
     title: 'actions.levelSequence.list',
-    description: `Lists the Level Sequences (${SEQUENCE_EXTENSION}) of the project: path, the scene id they animate, range in seconds, playOnStart, loop, counts of bindings, cuts and events, whether the editor holds unsaved changes of it. Also the templates levelSequence.create takes.`,
+    description: `Lists the Level Sequences (${SEQUENCE_EXTENSION}) of the project: path, the scene id they animate, range in seconds, counts of bindings, cuts and events, whether the editor holds unsaved changes of it. Also the templates levelSequence.create takes. What plays one in a scene is a sequencePlayer actor (level.find { kind: "sequencePlayer" }).`,
     input: z.object({}),
     risk: 'read',
     unavailable: noProject,
@@ -390,8 +398,6 @@ const READ_ACTIONS: ActionDef[] = [
         start: usToSeconds(sequence.start),
         end: usToSeconds(sequence.end),
         fps: sequence.fps,
-        loop: sequence.loop,
-        playOnStart: sequence.playOnStart,
         bindings: sequence.bindings.length,
         cuts: sequence.cuts.length,
         events: sequence.events.length,
@@ -438,41 +444,40 @@ const READ_ACTIONS: ActionDef[] = [
   }),
 ]
 
-const SETTINGS_INPUT = z.object({
-  path: PATH,
-  fps: z
-    .number()
-    .min(MIN_FPS)
-    .max(MAX_FPS)
-    .optional()
-    .describe('Frames per second the ruler counts and the head snaps to'),
-  start: SECONDS.optional().describe('Seconds: where the playback range starts'),
-  end: z.number().positive().optional().describe('Seconds: where the playback range ends'),
-  loop: z.boolean().optional().describe('Starts over at the end instead of stopping'),
-  playRate: z
-    .number()
-    .gt(0)
-    .max(MAX_PLAY_RATE)
-    .optional()
-    .describe("How fast the head runs, 1 as the clock does (the engine's playRate)"),
-  pauseAtEnd: z
-    .boolean()
-    .optional()
-    .describe(
-      "Holds its last frame at the end, its tracks not completed (the engine's pauseAtEnd)",
-    ),
-  playOnStart: z
-    .boolean()
-    .optional()
-    .describe('Plays as its scene starts, in play mode and in the exported game'),
-  claimOpenScene: z.boolean().optional().describe('Makes it animate the open scene (its levelId)'),
-})
+/** What a sequence of version 1 held of how it plays: its sequence player's since (`level.ts`). */
+const MOVED_PLAYBACK = ['loop', 'playRate', 'pauseAtEnd', 'playOnStart']
+
+/** What `levelSequence.settings` answers an agent passing a setting the file no longer holds. */
+const movedPlayback = (issue: z.core.$ZodRawIssue): string | undefined =>
+  issue.code === 'unrecognized_keys' && issue.keys.some(key => MOVED_PLAYBACK.includes(key))
+    ? `${issue.keys.join(', ')}: how a sequence plays is no longer the sequence's but the sequencePlayer actor's that plays it in a scene — loop, playRate, pauseAtEnd, and when for play on start (level.find { kind: "sequencePlayer" }, then level.updateActor; level.addActor { kind: "sequencePlayer", patch: { sequence: path } } places one)`
+    : undefined
+
+// Strict: it once took the playback, and an agent that still passes it must learn where it went.
+const SETTINGS_INPUT = z.strictObject(
+  {
+    path: PATH,
+    fps: z
+      .number()
+      .min(MIN_FPS)
+      .max(MAX_FPS)
+      .optional()
+      .describe('Frames per second the ruler counts and the head snaps to'),
+    start: SECONDS.optional().describe('Seconds: where the playback range starts'),
+    end: z.number().positive().optional().describe('Seconds: where the playback range ends'),
+    claimOpenScene: z
+      .boolean()
+      .optional()
+      .describe('Makes it animate the open scene (its levelId)'),
+  },
+  { error: movedPlayback },
+)
 
 const FILE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.create',
     title: 'actions.levelSequence.create',
-    description: `Creates a Level Sequence for the open scene in <name>${SEQUENCE_EXTENSION} of the folder of the sequences role (Sequences by default, found by its role marker, laid down if missing) or of folder, opens it in its tab — its view of the open scene, its tracks in the Sequencer below — and returns its path and content. One sequence is open at a time: the new one takes the open one's tab and starts a trail of its own, ending the one shown, whose unsaved work — every sequence it went into — saveFirst saves or discardUnsaved drops first; said neither, the call is refused before anything is made, its folder included. With no scene open the file is made alone, as open: false makes it, a sequence's view being one of the open scene; shown says whether its tab shows it — not with no scene open, nor when new work landed on its trail meanwhile, which keeps that trail. Templates: AI Desktop Studio's five open blank on the scene's cameras: cinematic (8 s through the main camera: a cut and its transform and fov tracks), dialogue (10 s cutting between the first two cameras every 2.5 s), intro (the cinematic, playing on start), gameplay (loops under the game's own camera), custom (empty, 5 s). All the others come keyed, built from the open scene: the main camera (else one the sequence carries), the actor selected alone as subject (else the scene's first prop, else a stand-in it carries), the selected or first light (else one it carries); moves are measured from each actor's current pose, and named beats are events a script hears with game.on. library.list { kind: "levelSequence" } says what each does, by family. ${FORMAT_HINT}`,
+    description: `Creates a Level Sequence for the open scene in <name>${SEQUENCE_EXTENSION} of the folder of the sequences role (Sequences by default, found by its role marker, laid down if missing) or of folder, opens it in its tab — its view of the open scene, its tracks in the Sequencer below — and returns its path and content. One sequence is open at a time: the new one takes the open one's tab and starts a trail of its own, ending the one shown, whose unsaved work — every sequence it went into — saveFirst saves or discardUnsaved drops first; said neither, the call is refused before anything is made, its folder included. With no scene open the file is made alone, as open: false makes it, a sequence's view being one of the open scene; shown says whether its tab shows it — not with no scene open, nor when new work landed on its trail meanwhile, which keeps that trail. Templates: AI Desktop Studio's five open blank on the scene's cameras: cinematic (8 s through the main camera: a cut and its transform and fov tracks), dialogue (10 s cutting between the first two cameras every 2.5 s), intro (the cinematic, played as the scene starts), gameplay (looping under the game's own camera, for a script), custom (empty, 5 s). Every preset is built from the open scene, a model or a pawn edited in front of it included (never from that model's or pawn's actors), and binds that scene (levelId; none with no scene open). A preset played on start or looping places its sequencePlayer actor in that scene, behind a model or a pawn in front too, playing it so, one undoable step of the scene's (player: its id in the answer); with no scene open, or another scene opened meanwhile (a copy of its file too), it places none, and playerNotPlaced says why and gives the level.addActor call that places one. All the others come keyed: the main camera (else one the sequence carries), the actor selected alone in the scene as subject, while the scene is the tab in front (else the scene's first prop, else a stand-in it carries), the selected or first light (else one it carries); moves are measured from each actor's current pose, and named beats are events a script hears with game.on. library.list { kind: "levelSequence" } says what each does, by family. ${FORMAT_HINT}`,
     input: LeavingAnswer.extend({
       template: SequencePreset.default('cinematic'),
       ...createFields('Intro', 'sequences'),
@@ -480,7 +485,6 @@ const FILE_ACTIONS: ActionDef[] = [
     risk: 'files',
     unavailable: noProject,
     run: async ({ template, name, folder, open, ...answer }, source) => {
-      const { level, selection } = useLevelStore.getState()
       // With no scene open the file is made alone, as a Level Sequence asset is made at any time:
       // its tab, a view of the open scene, shows it once a scene is open.
       const shows = open && sequencerCanOpen()
@@ -498,8 +502,6 @@ const FILE_ACTIONS: ActionDef[] = [
           template,
           name,
           folder,
-          level,
-          selection,
           leave: shows ? leave : undefined,
         })
       } finally {
@@ -734,34 +736,21 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.settings',
     title: 'actions.levelSequence.settings',
     description:
-      "Sets a Level Sequence's frame rate, playback range (seconds), loop, play rate, pause at end, play on start, or makes it animate the open scene. One undoable step; save with levelSequence.save.",
+      "Sets a Level Sequence's frame rate or playback range (seconds), or makes it animate the open scene. One undoable step; save with levelSequence.save. How it plays — loop, rate, hold the last frame, when it starts — is the sequencePlayer actor's that plays it in a scene (level.updateActor).",
     input: SETTINGS_INPUT,
     risk: 'edit',
     unavailable: noProject,
-    run: async ({
-      path,
-      fps,
-      start,
-      end,
-      loop,
-      playRate,
-      pauseAtEnd,
-      playOnStart,
-      claimOpenScene,
-    }) => {
+    run: async ({ path, fps, start, end, claimOpenScene }) => {
       const at = await edit(path, sequence => {
         const rate = fps ?? sequence.fps
-        const level = claimOpenScene ? useLevelStore.getState().level : null
+        // The scene, behind a model or a pawn edited in front too: a sequence animates a scene.
+        const level = claimOpenScene ? (levelDocumentState(SCENE_DOCUMENT)?.level ?? null) : null
         if (claimOpenScene && !level) throw new Error('No scene is open to animate')
         return {
           ...sequence,
           fps: rate,
           start: start === undefined ? sequence.start : snapToFrame(secondsToUs(start), rate),
           end: end === undefined ? sequence.end : snapToFrame(secondsToUs(end), rate),
-          loop: loop ?? sequence.loop,
-          playRate: playRate ?? sequence.playRate,
-          pauseAtEnd: pauseAtEnd ?? sequence.pauseAtEnd,
-          playOnStart: playOnStart ?? sequence.playOnStart,
           levelId: level ? level.id : sequence.levelId,
         }
       })
@@ -1386,6 +1375,27 @@ const EDIT_ACTIONS: ActionDef[] = [
       return summary(at)
     },
   }),
+  defineAction({
+    name: 'levelSequence.playerBinding',
+    title: 'actions.levelSequence.playerBinding',
+    description:
+      "Makes bindings the player's pawn (player: true) or gives them back to the actor they name (false). A Player binding drives, wherever the sequence plays, the pawn the player plays — on foot the Player Start the game began at, its model taking the Skeletal Animation track; the vehicle or aircraft driven — whatever its actor id; the Sequencer previews it on the actor it names. With no pawn its tracks play nothing. The scene is left as it is: a possessable keeps its actor there, and a spawnable stays one, its stand-in built by the Sequencer's preview alone — the game builds none, the pawn taking its place. One undoable step of the sequence.",
+    input: z.object({
+      path: PATH,
+      bindingIds: z.array(z.string().min(1)).min(1),
+      player: z.boolean().default(true),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, bindingIds, player }) => {
+      const at = await family.target(path)
+      const held = valueOf(at)
+      const unknown = bindingIds.find(id => !held.bindings.some(binding => binding.id === id))
+      if (unknown) throw new Error(`No binding ${unknown} in this sequence`)
+      await edit(at, sequence => markPlayer(sequence, bindingIds, player))
+      return summary(at)
+    },
+  }),
 ]
 
 /** Whether `outer` plays inside `inner`, at any depth: what would make a sequence play itself. */
@@ -1456,7 +1466,7 @@ const VIEW_ACTIONS: ActionDef[] = [
     name: 'levelSequence.play',
     title: 'actions.levelSequence.play',
     description:
-      "Plays or pauses a Level Sequence in the editor (Space): its tab comes forward and the Sequencer comes up below it; the tab's view previews it — the scene's actors it animates move in the scene's own tab too, one scene —, looking through its camera cuts while they are locked (levelSequence.lockCameraCuts). It stops once its tab is hidden or the Sequencer put away. Without playing, it toggles. Not an edit.",
+      "Plays or pauses a Level Sequence in the editor (Space): its tab comes forward and the Sequencer comes up below it; the tab's view previews it — the scene's actors it animates move in the scene's own tab too, one scene —, looking through its camera cuts while they are locked (levelSequence.lockCameraCuts), once or round its playback range while the transport loops (levelSequence.loopPreview). It stops once its tab is hidden or the Sequencer put away. Without playing, it toggles. Not an edit.",
     input: z.object({ path: PATH, playing: z.boolean().optional() }),
     risk: 'read',
     unavailable: noProject,
@@ -1599,6 +1609,21 @@ const VIEW_ACTIONS: ActionDef[] = [
       const at = await family.target(path)
       const next = on ?? !sequencerViewOf(at).autoKey
       patchSequencerView(at, { autoKey: next })
+      return { on: next }
+    },
+  }),
+  defineAction({
+    name: 'levelSequence.loopPreview',
+    title: 'actions.levelSequence.loopPreview',
+    description:
+      "The Sequencer's loop, on its transport: while on, the editor's preview (levelSequence.play) goes back to the start of the playback range at its end instead of stopping; off — the default —, it plays once. The preview alone: in the game, the sequencePlayer actor playing the sequence says whether it loops (level.updateActor { loop }). Kept for the visit. Without on, it toggles. Not an edit.",
+    input: z.object({ path: PATH, on: z.boolean().optional().describe('Default: toggles') }),
+    risk: 'read',
+    unavailable: noProject,
+    run: async ({ path, on }) => {
+      const at = await family.target(path)
+      const next = on ?? !sequencerViewOf(at).loop
+      patchSequencerView(at, { loop: next })
       return { on: next }
     },
   }),

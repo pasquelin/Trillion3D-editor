@@ -36,7 +36,8 @@
       "shapes": "Formes",
       "volumes": "Volumes",
       "effects": "Effets visuels",
-      "audio": "Audio"
+      "audio": "Audio",
+      "cinematic": "Cinématique"
     },
     "descriptions": {
       "playerStart": "Où le joueur apparaît quand le jeu démarre",
@@ -57,7 +58,8 @@
       "constraint": "Tient deux corps ensemble, ou un corps au monde : charnière, glissière, corde, rotule…",
       "particleEffect": "Joue un système de particules là où il se tient : choisissez le système dans Détails",
       "ambientSound": "Joue un son là où il se tient, de plus en plus faible en s’éloignant : choisissez le son dans Détails",
-      "audioVolume": "Une boîte qui donne une réverbération à la caméra dedans et étouffe les sons de l’autre côté de ses murs"
+      "audioVolume": "Une boîte qui donne une réverbération à la caméra dedans et étouffe les sons de l’autre côté de ses murs",
+      "sequencePlayer": "Joue une séquence de niveau dans la scène : au démarrage, à l’entrée d’un déclencheur, sur un évènement ou par un script ; choisissez la séquence dans Détails"
     },
     "noLevel": "Ouvrez une scène pour y placer des acteurs."
   },

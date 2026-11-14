@@ -19,13 +19,19 @@ import { assetKindOf } from '@/model/project'
 import { openLevelFile, saveLevel } from '@/project/levelFiles'
 import { useLogStore } from '@/stores/editor'
 import {
+  closeLevelDocument,
   editLevel,
   isLevelDirty,
+  levelDocumentState,
   markLevelSaved,
+  modelDocumentKey,
   openLevel,
+  parkLevelDocument,
   rebaseLevel,
   redoLevel,
   revertLevel,
+  SCENE_DOCUMENT,
+  showLevelDocument,
   undoLevel,
   useLevelStore,
 } from '@/stores/level'
@@ -194,6 +200,74 @@ describe('the FoliageType asset actions', () => {
 describe('a linked type’s file changed from outside the palette', () => {
   // Watched, as the editor's is: the sync hears what other actions write.
   beforeEach(() => useProjectStore.setState({ fs: watchedFileSystem(memoryFileSystem()) }))
+
+  // Its own write heard back is no change from outside: taken in, ⌘Z could not take the edit back.
+  it('takes its own edit back with an undo, the file following, once its write was heard', async () => {
+    const stop = startFoliageAssetSync()
+    try {
+      const path = pathOf(await ok('foliage.createTypeAsset', { name: 'Pine', mesh: MESH }))
+      await settle()
+      const before = types()[0]?.painting.density
+      await ok('foliage.updateType', { id: types()[0]?.id, painting: { density: 13 } })
+      await settle()
+      expect(parseFoliageTypeAsset(await readText(projectFs(), path)).painting.density).toBe(13)
+      expect(undoLevel()).toBe(true)
+      await settle()
+      expect(types()[0]?.painting.density).toBe(before)
+      expect(parseFoliageTypeAsset(await readText(projectFs(), path)).painting.density).toBe(before)
+    } finally {
+      stop()
+    }
+  })
+
+  // A model in front was taken for the scene: the change unheard, or taken into the model.
+  it.each([
+    ['before it was written', 'write'],
+    ['during its read', 'read'],
+  ])(
+    'takes what the file holds into the scene behind a model brought in front %s',
+    async (_, when) => {
+      const stop = startFoliageAssetSync()
+      const model = modelDocumentKey('Models/Car.glb')
+      const inFront = () => {
+        parkLevelDocument(model, 'Models/Car.glb', emptyLevel('Car'))
+        showLevelDocument(model)
+      }
+      try {
+        const path = pathOf(await ok('foliage.createTypeAsset', { name: 'Fern', mesh: MESH }))
+        await settle()
+        const held = parseFoliageTypeAsset(await readText(projectFs(), path))
+        const fs = projectFs()
+        // The read of what the agent wrote: the one after its write.
+        let written = false
+        useProjectStore.setState({
+          fs: {
+            ...fs,
+            write: async (file, data) => {
+              written ||= when === 'read' && file === path
+              await fs.write(file, data)
+            },
+            read: async file => {
+              if (written && file === path) {
+                written = false
+                inFront()
+              }
+              return fs.read(file)
+            },
+          },
+        })
+        if (when === 'write') inFront()
+        const text = foliageTypeAssetText({ ...held, painting: { ...held.painting, density: 21 } })
+        await ok('files.write', { path, text })
+        await settle()
+        const scene = levelDocumentState(SCENE_DOCUMENT)?.level
+        expect(scene && foliageOf(scene).types[0]?.painting.density).toBe(21)
+      } finally {
+        stop()
+        closeLevelDocument(model)
+      }
+    },
+  )
 
   it('keeps writing its edits to the file once the file moved', async () => {
     const stop = startFoliageAssetSync()

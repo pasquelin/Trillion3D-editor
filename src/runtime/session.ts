@@ -2,7 +2,7 @@ import type { ActorHandle, Game, GameData, SavedData, SpawnOptions, Ui } from '@
 import type { Material, Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { at, meshActor, uniqueName } from '@/model/factory'
-import type { Actor, ActorOf } from '@/model/level'
+import type { Actor, ActorOf, Level } from '@/model/level'
 import type { ProjectAudio } from '@/model/sound'
 import {
   actorCore,
@@ -48,7 +48,10 @@ import { attachScripts, type ScriptsOfActors } from './sessionScripts'
 import { createMotion } from './sessionMotion'
 import { createGameStreaming } from './gameStreaming'
 import { createStreamingSources } from './sessionStreaming'
-import { createGameSequences, type SequenceModule } from './sequences'
+import { createGameSequences, type SequenceModule, type SequenceStage } from './sequences'
+import { pawnFrameOf } from './sequencePawnFrame'
+import { lockableActions } from './lockableActions'
+import { subtreeIds } from '@/model/hierarchy'
 import { standIn } from './standIns'
 import { worldPace } from './sequencePace'
 import { createSequenceVoices } from './sequenceVoice'
@@ -87,6 +90,9 @@ export type SessionHost = {
   /** The game's pause (`game.paused`), which the game holds over every run. */
   paused(): boolean
   pause(paused: boolean): void
+  /** The HUD's texts and messages shown over the game, or hidden while a sequence player hides
+   *  them — the interfaces stay —; absent, nothing is drawn over the game. */
+  showHud?(shown: boolean): void
   /** Whether the game still wants this run: false once it was disposed while the run was made. */
   wanted(): boolean
 }
@@ -102,6 +108,12 @@ export type Session = {
 
 /** A spawned body's default kilograms: the engine's density would make a 25 cm ball weigh 65 kg. */
 const SPAWNED_MASS = 1
+
+/** The model at or under the actor `id`: a pawn's look, under its Player Start. */
+function modelUnder(level: Level, id: string): string | null {
+  const under = new Set(subtreeIds(level, id))
+  return level.actors.find(one => one.kind === 'model' && under.has(one.id))?.id ?? null
+}
 
 /** `level` as `playedLevel` settled it: the game mode its project gives it is in it already. */
 export async function startSession(host: SessionHost, level: PlayedLevel): Promise<Session | null> {
@@ -428,8 +440,10 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       const core = typeof actor.id === 'string' ? cores.get(actor.id) : undefined
       return core?.alive ? core : null
     }
+    /** Whether a sequence player playing locks the player's controls. */
+    let controlsLocked = false
     const rig = createPlayerRig(engine, world, level, id => cores.get(id)?.object ?? null, {
-      input: host.input,
+      input: lockableActions(host.input, () => controlsLocked),
       intents,
       warn: text => log('warning', text),
       info: text => log('info', text),
@@ -534,8 +548,55 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       models,
     })
     made('ragdolls', () => ragdolls.dispose())
+    // The actor the player plays, which a sequence's Player binding drives, and the model under it
+    // its Skeletal Animation track plays on (the pawn's look, under its Player Start).
+    const pawn = rig.pawn ? actorIdOf(rig.pawn) : null
+    // Out of this scope's closures: the subtree's set is not kept for the whole run.
+    const pawnModel = pawn ? modelUnder(level, pawn) : null
+    /**
+     * What a sequence player does to the game while it plays, each given back as it ends — unless
+     * a script changed it meanwhile (a settings menu's look speed, a pawn shown): that stands.
+     */
+    let pawnShown = true
+    let lookSpeed: number | null = null
+    const stage: SequenceStage = {
+      // The engine's controller runs on — the pointer stays locked, the body falls and lands but
+      // under a cut camera (`PlayerRig.viewed`) —: the rig reads the control map at rest, and the
+      // pointer turns the look by nothing. The engine has no switch for that alone
+      // (docs/fr/ecarts-moteur.md).
+      lockControls: locked => {
+        controlsLocked = locked
+        if (locked) {
+          lookSpeed = world.controls.lookSpeed
+          world.controls.lookSpeed = 0
+        } else if (world.controls.lookSpeed === 0) world.controls.lookSpeed = lookSpeed
+      },
+      hidePawn: hidden => {
+        const body = rig.pawn
+        if (!body) return
+        if (hidden) {
+          pawnShown = body.visible
+          body.visible = false
+        } else if (!body.visible) body.visible = pawnShown
+      },
+      hideHud: hidden => host.showHud?.(!hidden),
+      drivePawn: driven => rig.hold?.(driven),
+      pressed: key => host.input.pressed(key),
+      on: (event, listener) => api.game.on(event, () => listener()),
+      loadScene: ({ scene, start }) => api.game.loadScene(scene, { start }),
+    }
+    /** The scene's Sequence Players, and the pawn a sequence's Player binding plays. */
+    const players = {
+      players: level.actors.filter(
+        (actor): actor is ActorOf<'sequencePlayer'> => actor.kind === 'sequencePlayer',
+      ),
+      pawn:
+        pawn === null
+          ? null
+          : { id: pawn, frameOf: (standInId: string) => pawnFrameOf(level, standInId, pawn) },
+    }
     // After the ragdolls and animators: it goes before them, which pose what it spawned.
-    const cinematics = createGameSequences(host.sequences ?? [], level.id, {
+    const cinematics = createGameSequences(host.sequences ?? [], players, stage, {
       engine,
       world,
       bound: id => {
@@ -546,7 +607,20 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
           object: core.object,
         }
       },
-      model: id => animators.sequenceModel(id),
+      model: id =>
+        animators.sequenceModel(id) ??
+        (id === pawn && pawnModel ? animators.sequenceModel(pawnModel) : null),
+      // The cuts lend the world their cameras, each heard by the rig: the controller is stepped
+      // only while the game's own camera is on air (`PlayerRig.viewed`).
+      view: {
+        get camera() {
+          return world.camera
+        },
+        set camera(next) {
+          world.camera = next
+          rig.viewed?.()
+        },
+      },
       emit: (event, data) => api.game.emit(event, data),
       log,
       voices: () =>
@@ -594,6 +668,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       rig,
       log,
       handleOf: object => handleOf(actorIdOf(object)),
+      watched: cinematics.triggers,
+      entered: id => cinematics.entered(id),
     })
     scripts = attached
     made('scripts', () => attached.stop())

@@ -14,7 +14,8 @@
       "constraint": "Physics constraint",
       "particleEffect": "Particle Effect",
       "ambientSound": "Ambient Sound",
-      "audioVolume": "Audio Volume"
+      "audioVolume": "Audio Volume",
+      "sequencePlayer": "Sequence Player"
     },
     "shapes": {
       "box": "Cube",
@@ -602,6 +603,70 @@
         "stallAngle": "The angle of attack, in degrees, past which the wing stops lifting and the aeroplane stalls.",
         "agility": "How hard the control surfaces bite: 1 for a light aircraft, higher it turns faster.",
         "drag": "The airframe’s drag coefficient: higher, the aeroplane slows more in the air."
+      }
+    },
+    "sequencePlayer": {
+      "title": "Sequence Player",
+      "description": "Plays a Level Sequence in this scene, in Play mode as in the exported game. Seen in the editor, never in the game.",
+      "sequence": "Sequence",
+      "sequenceHint": "The Level Sequence (.seq.json, made in the Sequencer) this actor plays. Without one, it plays nothing.",
+      "noSequence": "None: plays nothing",
+      "when": "Starts",
+      "whenHint": "When the sequence begins: as the scene starts, as the player enters a trigger, as an event comes on the game’s bus, or only when a script plays it (game.sequence).",
+      "starts": {
+        "start": "As the scene starts",
+        "trigger": "As the player enters a trigger",
+        "event": "On an event",
+        "script": "By a script only"
+      },
+      "trigger": "Trigger",
+      "triggerHint": "The trigger of this scene the player walks into to start the sequence, each time they enter it.",
+      "noTrigger": "None: never starts",
+      "triggerMissing": "Trigger not found",
+      "event": "Event",
+      "eventHint": "The name of the event that starts the sequence, each time it comes on the game’s bus: game.emit(“Name”) in a script, or an event of a sequence.",
+      "playback": "Playback",
+      "whilePlaying": "While it plays",
+      "fields": {
+        "loop": "Loop",
+        "playRate": "Play rate",
+        "pauseAtEnd": "Hold the last frame",
+        "lockControls": "Lock the controls",
+        "hidePlayer": "Hide the player’s pawn",
+        "hideHud": "Hide the HUD",
+        "skipKey": "Skip key"
+      },
+      "fieldHints": {
+        "loop": "The sequence starts over at its end instead of finishing: it then never ends on its own.",
+        "playRate": "How fast the playhead runs: 1 follows the game’s clock, 2 plays twice as fast. The sounds follow the rate.",
+        "pauseAtEnd": "At its end the sequence stops on its last frame instead of finishing: its tracks are not completed, the pose and the camera cut stay. A camera cut held this way leaves a player on foot standing still until a script stops the sequence.",
+        "lockControls": "While the sequence plays, the player no longer walks, jumps, looks around or drives: they wait where they stand. Scripts still read the keyboard.",
+        "hidePlayer": "While the sequence plays, the player’s pawn (their character, their vehicle) is hidden; it shows again at the end.",
+        "hideHud": "While the sequence plays, the HUD’s texts are hidden. An interface the game opens meanwhile (a pause menu) still shows.",
+        "skipKey": "The key that skips the sequence while it plays: the playhead runs to its end, telling its events on the way, then what follows its end happens. Empty: none. The round button waits for the next key (Escape cancels it). Avoid Escape: in a browser it first gives the mouse back."
+      },
+      "atEnd": "At its end",
+      "then": "Then",
+      "thenHint": "What the actor does once its sequence has finished or was skipped, not when a script stops it: nothing, take the player to another scene, or play another sequence. A looping sequence never finishes by itself: only its skip key ends it, and what is chosen here then happens.",
+      "ends": {
+        "nothing": "Nothing",
+        "openScene": "Open a scene",
+        "playSequence": "Play another sequence"
+      },
+      "endScene": "Scene",
+      "endSceneHint": "The scene the player is taken to at the end of the sequence, as through a trigger’s door.",
+      "noScene": "None: nothing opens",
+      "endSequence": "Next sequence",
+      "endSequenceHint": "The sequence played once this one ends: by the scene’s first Sequence Player that plays it, with its own settings, else on its own, once.",
+      "bindings": "Binding overrides",
+      "bindingsDescription": "For this scene, the actor that plays each binding of the sequence in place of its own.",
+      "bindingHint": "The actor of this scene that plays this binding of the sequence: its tracks animate it in place of the one it names, and the cuts of a replaced camera follow it.",
+      "ownActor": "Its own actor ({{name}})",
+      "actorMissing": "Actor not found",
+      "playerPawn": "The player’s pawn",
+      "needs": {
+        "sequence": "Choose a sequence first, in the “Sequence” row.",
+        "notPlayer": "This binding is the player’s: the pawn they play takes it wherever the sequence plays (the binding’s Player button, in the Sequencer)."
       }
     }
   }

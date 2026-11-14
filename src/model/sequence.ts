@@ -11,12 +11,19 @@ import { SoundGroup } from './sound'
  * The file is this schema as JSON, `<name>.seq.json`, as a scene is its own in `.scene.json`:
  * what the editor holds is what it writes, and a file reads back through `sequenceFile.ts`. Times
  * are microseconds, ADS's unit (`shared/domain/time.ts`), so a change of frame rate never moves a
- * key.
+ * key. It holds the film alone: how it plays — when, looping, how fast, what it does to the game —
+ * is the sequence player's, the actor of a scene that plays it (`level.ts`).
  */
 
 export const SEQUENCE_EXTENSION = '.seq.json'
 const FORMAT = 'trillion3d.levelSequence'
-const VERSION = 1
+/**
+ * 2: the loop, the play rate, « hold the last frame » and « play on start » left the file for the
+ * sequence player that plays it. A file of version 1 is read without them (`sequenceFile.ts`), the
+ * project's opening having put them on a sequence player of its scene first
+ * (`project/sequenceMigration.ts`).
+ */
+export const SEQUENCE_VERSION = 2
 
 /** ADS's `TIMELINE_TEMPLATES`: what a new sequence starts as, and what it was made for. */
 export const SequenceTemplate = z.enum(['cinematic', 'dialogue', 'intro', 'gameplay', 'custom'])
@@ -218,6 +225,12 @@ export type SequenceAnimTrack = z.infer<typeof SequenceAnimTrack>
 export const SequenceBinding = z.object({
   id: z.string().min(1),
   actorId: z.string().min(1),
+  player: z
+    .boolean()
+    .optional()
+    .describe(
+      "The player's pawn: wherever the sequence plays, the binding drives the pawn the player plays (on foot the Player Start the game began at, its model taking the Skeletal Animation track; the vehicle or aircraft driven), whatever actorId names. actorId stays the stand-in the Sequencer previews on — its spawn, for a spawnable: the game never builds it. With no pawn its tracks play nothing, the rest plays",
+    ),
   /** The actor's name when it was bound: what the row says when the actor is not in the scene. */
   name: z.string(),
   tracks: z.array(SequenceTrack),
@@ -307,31 +320,21 @@ export type SequenceSub = z.infer<typeof SequenceSub>
 /** What a new event is called until it is renamed: the message a script listens for. */
 export const DEFAULT_EVENT_NAME = 'Event'
 
-/** The fastest a sequence plays: as fast as a model actor's clip. */
-export const MAX_PLAY_RATE = 16
-
 export const MIN_FPS = 1
 export const MAX_FPS = 240
 
 export const Sequence = z
   .object({
     format: z.literal(FORMAT),
-    version: z.literal(VERSION),
+    version: z.literal(SEQUENCE_VERSION),
     template: SequenceTemplate,
-    /** The scene (`Level.id`) whose actors it binds, and the one « play on start » plays in. */
+    /** The scene (`Level.id`) whose actors it binds: the one the Sequencer previews it on. */
     levelId: z.string().nullable(),
     /** Display rate: the frames the ruler counts and the head snaps to. */
     fps: z.number().min(MIN_FPS).max(MAX_FPS),
     /** The playback range, in microseconds. */
     start: z.number().int().min(0),
     end: z.number().int().positive(),
-    loop: z.boolean(),
-    /** How fast the head runs, 1 as the clock does (the engine's `playRate`). */
-    playRate: z.number().gt(0).max(MAX_PLAY_RATE).default(1),
-    /** Whether it holds its last frame at the end, its tracks not completed (`pauseAtEnd`). */
-    pauseAtEnd: z.boolean().default(false),
-    /** Auto-play: played as the scene starts, in play mode and in the exported game. */
-    playOnStart: z.boolean(),
     bindings: z.array(SequenceBinding),
     cuts: z.array(CameraCut),
     events: z.array(SequenceEvent),
@@ -350,16 +353,12 @@ const DEFAULT_SEQUENCE_DURATION: Us = 5 * SECOND
 
 export const emptySequence = (template: SequenceTemplate, levelId: string | null): Sequence => ({
   format: FORMAT,
-  version: VERSION,
+  version: SEQUENCE_VERSION,
   template,
   levelId,
   fps: DEFAULT_SEQUENCE_FPS,
   start: 0,
   end: DEFAULT_SEQUENCE_DURATION,
-  loop: false,
-  playRate: 1,
-  pauseAtEnd: false,
-  playOnStart: false,
   bindings: [],
   cuts: [],
   events: [],

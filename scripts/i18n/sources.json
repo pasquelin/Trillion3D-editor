@@ -369,7 +369,9 @@
     "enterSub": "a3852f",
     "spawnable": "fcc256",
     "autoKey": "fb89a0",
-    "deletePicked": "d191ef"
+    "loopPreview": "388ec1",
+    "deletePicked": "d191ef",
+    "playerBinding": "5ec718"
    },
    "dataTable": {
     "list": "f9dd48",
@@ -1055,6 +1057,18 @@
     "noSoundFix": "24d114",
     "noEffect": "902c43",
     "noEffectFix": "e17bac",
+    "noSequence": "137440",
+    "noSequenceFix": "1d25db",
+    "triggerNone": "cc235b",
+    "triggerMissing": "75ccc8",
+    "triggerFix": "50734f",
+    "eventNone": "d5d42d",
+    "eventFix": "f512a5",
+    "endNoScene": "0e4b67",
+    "endNoSequence": "20c2bb",
+    "endFix": "2ccbbc",
+    "bindingMissing": "af37c3",
+    "bindingFix": "1e8beb",
     "startsOverlap": "ae56b4",
     "startsOverlapFix": "b65dd4",
     "firstBody": "48a514",
@@ -1731,7 +1745,8 @@
     "constraint": "426491",
     "particleEffect": "dcb152",
     "ambientSound": "aab5ba",
-    "audioVolume": "049ae8"
+    "audioVolume": "049ae8",
+    "sequencePlayer": "07d5f4"
    },
    "shapes": {
     "box": "0f2440",
@@ -2319,6 +2334,70 @@
      "stallAngle": "e6f07a",
      "agility": "0396cd",
      "drag": "c8798f"
+    }
+   },
+   "sequencePlayer": {
+    "title": "07d5f4",
+    "description": "5a8db2",
+    "sequence": "791584",
+    "sequenceHint": "e821c5",
+    "noSequence": "fa92a9",
+    "when": "7b13b8",
+    "whenHint": "893a7b",
+    "starts": {
+     "start": "c8720c",
+     "trigger": "780687",
+     "event": "1a09c4",
+     "script": "d4f0bd"
+    },
+    "trigger": "16a290",
+    "triggerHint": "3e1ec2",
+    "noTrigger": "935e77",
+    "triggerMissing": "7faa8a",
+    "event": "173fcb",
+    "eventHint": "864856",
+    "playback": "452091",
+    "whilePlaying": "edce54",
+    "fields": {
+     "loop": "741dca",
+     "playRate": "d09f79",
+     "pauseAtEnd": "a44de2",
+     "lockControls": "9c2510",
+     "hidePlayer": "e6a10d",
+     "hideHud": "38f684",
+     "skipKey": "33a743"
+    },
+    "fieldHints": {
+     "loop": "60ab18",
+     "playRate": "aac15c",
+     "pauseAtEnd": "716653",
+     "lockControls": "bd2f28",
+     "hidePlayer": "3c43a4",
+     "hideHud": "9b7387",
+     "skipKey": "ada2bd"
+    },
+    "atEnd": "e4d235",
+    "then": "9cd0da",
+    "thenHint": "85e5f1",
+    "ends": {
+     "nothing": "dbba40",
+     "openScene": "aae04f",
+     "playSequence": "1a665e"
+    },
+    "endScene": "b79696",
+    "endSceneHint": "634102",
+    "noScene": "508102",
+    "endSequence": "ce1798",
+    "endSequenceHint": "a81cc6",
+    "bindings": "6dd0cc",
+    "bindingsDescription": "372acd",
+    "bindingHint": "f30605",
+    "ownActor": "cfddc2",
+    "actorMissing": "3fbe8e",
+    "playerPawn": "9c1f04",
+    "needs": {
+     "sequence": "d8ec71",
+     "notPlayer": "c25dc3"
     }
    }
   },
@@ -18417,6 +18496,7 @@
     "licences": "33e081",
     "effects": "90f110",
     "audio": "ee3430",
+    "cinematic": "449465",
     "realtimeAudio": "107588",
     "realtimeAudioHint": "919f82",
     "realtime": "88b36f",
@@ -18548,7 +18628,8 @@
     "shapes": "5377b6",
     "volumes": "17d055",
     "effects": "90f110",
-    "audio": "ee3430"
+    "audio": "ee3430",
+    "cinematic": "449465"
    },
    "descriptions": {
     "playerStart": "a78731",
@@ -18569,7 +18650,8 @@
     "constraint": "e21264",
     "particleEffect": "8fad50",
     "ambientSound": "931f10",
-    "audioVolume": "70afe1"
+    "audioVolume": "70afe1",
+    "sequencePlayer": "6cc360"
    },
    "noLevel": "e8e0a0"
   },
@@ -19577,7 +19659,12 @@
     "partsDropped": "327342",
     "partsUnread": "e362ef",
     "scenePartsDropped": "a3804c",
-    "partsStuck": "4f4308"
+    "partsStuck": "4f4308",
+    "sequencePlayersAdded": "996da1",
+    "sequencePlaybackDropped": "84c4bc",
+    "sequencePlayersStuck": "6a17dd",
+    "sequenceSceneUnread": "b8ea86",
+    "sequencePlayersFailed": "ff7aff"
    },
    "storageFolderRefused": "cd78f3"
   },
@@ -19693,14 +19780,8 @@
    "startHint": "5f44f5",
    "end": "aca549",
    "endHint": "dc8df6",
-   "sequenceRate": "d09f79",
-   "sequenceRateHint": "a54443",
-   "holdEnd": "21cc8a",
-   "holdEndHint": "8f8650",
-   "playOnStart": "05cd33",
-   "playOnStartHint": "8cc66b",
    "scene": "b79696",
-   "sceneHint": "81c0a0",
+   "sceneHint": "5c1fbe",
    "claimScene": "4fd781",
    "claimSceneHint": "aed6ee",
    "otherScene": "1a0626",
@@ -19822,6 +19903,8 @@
    "loadFailed": "eb1481",
    "invalid": "1bc8e2",
    "writeFailed": "999b5b",
+   "legacyUnsaved": "adf959",
+   "legacyUnsavedScenes": "9a6d6b",
    "curves": "68f717",
    "curvesHint": "8c3dee",
    "curvesEmpty": "61fbca",
@@ -19852,10 +19935,13 @@
    "subDurationHint": "c611a7",
    "spawnable": "51ca9e",
    "spawnableHint": "d2ed35",
+   "spawnablePlayerHint": "82d849",
    "possess": "22d0cd",
    "possessHint": "0e26a2",
    "autoKey": "fb89a0",
    "autoKeyHint": "26b804",
+   "loopPreview": "6caaa9",
+   "loopPreviewHint": "576c78",
    "addAnimation": "174b32",
    "addAnimationHint": "1c2559",
    "noAnimation": "8ac6e2",
@@ -19885,8 +19971,15 @@
     "nextKey": "cea342",
     "previousKey": "b9237d",
     "cubicBefore": "1caddc",
-    "scene": "077049",
     "lane": "41f48f"
+   },
+   "markPlayer": "585e01",
+   "markPlayerHint": "a0dbe5",
+   "unmarkPlayer": "292843",
+   "unmarkPlayerHint": "66c658",
+   "log": {
+    "playerNoScene": "fb00e5",
+    "playerOtherScene": "78f3ee"
    }
   },
   "transport": {

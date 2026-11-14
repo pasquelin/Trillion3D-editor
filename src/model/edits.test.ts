@@ -66,6 +66,21 @@ describe('patchedActor', () => {
     })
   })
 
+  // « Own actor » on a multi-selection sends the same null to every player: one that never held an
+  // override refused it, and with it the whole update.
+  it('takes nothing off a record the actor does not hold yet, rather than refuse the null', () => {
+    const bare = createActor('sequencePlayer', { name: 'Bare' })
+    const cast = { ...createActor('sequencePlayer', { name: 'Cast' }), bindings: { b1: 'x' } }
+    const level = { ...emptyLevel('Main'), actors: [bare, cast] }
+    const patch = { bindings: { b1: null } }
+    const next = patchActors(level, [
+      [bare.id, patch],
+      [cast.id, patch],
+    ])
+    expect(actorById(next, bare.id)).toMatchObject({ bindings: {} })
+    expect(actorById(next, cast.id)).toMatchObject({ bindings: {} })
+  })
+
   it('refuses a change that leaves an invalid actor, naming the field', () => {
     expect(() => patchedActor(meshActor('box', 'Crate'), { physics: 'flying' })).toThrow(/physics/)
   })
@@ -260,6 +275,28 @@ describe('duplicateActors', () => {
 
     expect(copy?.kind === 'constraint' && copy.actorA).toBe(ids[0])
     expect(copy?.kind === 'constraint' && copy.actorB).toBe('outside')
+  })
+
+  it('hands a duplicated Sequence Player its duplicated trigger and stand-ins, keeps the others', () => {
+    const made = createActor('sequencePlayer')
+    if (made.kind !== 'sequencePlayer') throw new Error('a sequence player was asked for')
+    const player: Actor = {
+      ...made,
+      id: 's',
+      when: 'trigger',
+      trigger: 't',
+      bindings: { hero: 'a', door: 'outside' },
+    }
+    const level = levelOf([actorOf('t'), actorOf('a'), actorOf('outside'), player])
+
+    const { level: next, ids } = duplicateActors(level, ['t', 'a', 's'])
+    const copy = actorById(next, ids[2] ?? '')
+
+    expect(copy?.kind === 'sequencePlayer' && copy.trigger).toBe(ids[0])
+    expect(copy?.kind === 'sequencePlayer' && copy.bindings).toEqual({
+      hero: ids[1],
+      door: 'outside',
+    })
   })
 })
 

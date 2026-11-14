@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import type { Sequence } from '@/model/sequence'
 import {
   familiesFrom,
   idsOf,
@@ -11,6 +10,7 @@ import { ACTION_BEATS } from './actionBeats'
 import { CAMERA_MOVES } from './cameraMoves'
 import { CAMERA_SHAKES } from './cameraShakes'
 import { DIALOGUE_SETUPS } from './dialogueSetups'
+import type { Preset } from './draft'
 import { ESSENTIALS } from './essentials'
 import { GAMEPLAY_LOOPS } from './gameplayLoops'
 import { LIGHT_CUES } from './lightCues'
@@ -47,5 +47,6 @@ export const SequencePreset = z.enum(SEQUENCE_PRESETS)
 /** The families with the presets each holds, in the library's order: `essentials` first. */
 export const SEQUENCE_FAMILIES: readonly TemplateFamily<SequencePreset>[] = familiesFrom(FAMILIES)
 
-export const presetSequence = (preset: SequencePreset, scene: PresetScene): Sequence =>
+/** The sequence a preset makes for `scene`, and the Sequence Player it is played by, if any. */
+export const presetSequence = (preset: SequencePreset, scene: PresetScene): Preset =>
   RECIPES[preset](scene)

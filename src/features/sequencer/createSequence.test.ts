@@ -2,12 +2,18 @@
 import { describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { createActor, emptyLevel } from '@/model/factory'
-import type { ActorOf } from '@/model/level'
+import type { ActorOf, Level } from '@/model/level'
+import { openLevel, selectActors, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { readJson } from '@/vfs/types'
-import { createSequenceFile, templateSequence } from './createSequence'
+import { createSequenceFile } from './createSequence'
 import { sequenceDocuments } from './sequenceDocuments'
+import { presetSequence, type SequencePreset } from './sequenceLibrary'
+
+/** The sequence a preset makes for `level`, nothing selected. */
+const templateSequence = (preset: SequencePreset, level: Level | null) =>
+  presetSequence(preset, { level, selection: [] }).sequence
 
 function level() {
   const scene = emptyLevel('Test')
@@ -26,12 +32,14 @@ describe('what each of ADS’s timeline templates opens on', () => {
       [scene.actors[1]?.id, 0, 8 * SECOND],
     ])
     expect(sequence.bindings[0]?.tracks.map(track => track.property)).toEqual(['transform', 'fov'])
-    expect(sequence.playOnStart).toBe(false)
+    expect(presetSequence('cinematic', { level: scene, selection: [] }).player).toBeUndefined()
   })
 
   it('plays an intro on start, cuts a dialogue between two cameras, loops gameplay', () => {
     const scene = level()
-    expect(templateSequence('intro', scene).playOnStart).toBe(true)
+    const asked = { level: scene, selection: [] }
+    // Played as the scene starts, the player's default: nothing more is said.
+    expect(presetSequence('intro', asked).player).toEqual({})
     const dialogue = templateSequence('dialogue', scene)
     expect(dialogue.cuts.map(cut => cut.cameraId)).toEqual([
       scene.actors[1]?.id,
@@ -39,7 +47,10 @@ describe('what each of ADS’s timeline templates opens on', () => {
       scene.actors[1]?.id,
       scene.actors[0]?.id,
     ])
-    expect(templateSequence('gameplay', scene)).toMatchObject({ loop: true, cuts: [] })
+    expect(presetSequence('gameplay', asked)).toMatchObject({
+      sequence: { cuts: [] },
+      player: { when: 'script', loop: true },
+    })
     expect(templateSequence('custom', null)).toMatchObject({ levelId: null, bindings: [] })
   })
 })
@@ -51,12 +62,9 @@ describe('a sequence file created', () => {
     // `as`: `createActor` answers the union; this one is asked for a camera.
     const main = { ...(createActor('camera', { name: 'Main' }) as ActorOf<'camera'>), main: true }
     const crate = createActor('mesh', { name: 'Crate' })
-    const made = await createSequenceFile({
-      template: 'orbitHalf',
-      level: { ...emptyLevel('Test'), actors: [main, crate] },
-      selection: [crate.id],
-      name: 'Round',
-    })
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Test'), actors: [main, crate] })
+    selectActors([crate.id])
+    const made = await createSequenceFile({ template: 'orbitHalf', name: 'Round' })
     if (!made) throw new Error('Nothing called the making off, yet nothing was made')
 
     expect(made.path).toMatch(/Round\.seq\.json$/)
@@ -65,6 +73,19 @@ describe('a sequence file created', () => {
     expect(sequenceDocuments.entryOf(made.path)?.value).toBe(made.sequence)
     // The file is the sequence itself: nothing of it is laid out in another shape.
     expect(await readJson(fs, made.path)).toEqual(made.sequence)
+    sequenceDocuments.forget(made.path)
+  })
+
+  it('places the Sequence Player a preset is played by in the scene still open', async () => {
+    useProjectStore.setState({ fs: memoryFileSystem() })
+    const scene = level()
+    openLevel('Scenes/Main.scene.json', scene)
+    const made = await createSequenceFile({ template: 'intro', name: 'Intro' })
+    if (!made) throw new Error('Nothing called the making off, yet nothing was made')
+    const player = useLevelStore.getState().level?.actors.find(one => one.id === made.player)
+    expect(player).toMatchObject({ kind: 'sequencePlayer', name: 'Intro', sequence: made.path })
+    // Played as the scene starts, the default: nothing more is said.
+    expect(player && 'when' in player).toBe(false)
     sequenceDocuments.forget(made.path)
   })
 
@@ -81,9 +102,9 @@ describe('a sequence file created', () => {
       },
     })
 
-    await expect(
-      createSequenceFile({ template: 'custom', level: null, name: 'Refused' }),
-    ).rejects.toThrow('The disk is full')
+    await expect(createSequenceFile({ template: 'custom', name: 'Refused' })).rejects.toThrow(
+      'The disk is full',
+    )
 
     expect(Object.keys(sequenceDocuments.useEntries.getState().entries)).toEqual([])
   })

@@ -366,7 +366,9 @@
       "enterSub": "Vào một chuỗi con",
       "spawnable": "Chuyển thành spawnable hoặc possessable",
       "autoKey": "Key tự động",
-      "deletePicked": "Xóa những gì đã chọn trong chuỗi"
+      "loopPreview": "Chạy lặp bản xem trước của chuỗi",
+      "deletePicked": "Xóa những gì đã chọn trong chuỗi",
+      "playerBinding": "Liên kết người chơi"
     },
     "dataTable": {
       "list": "Liệt kê các bảng dữ liệu",

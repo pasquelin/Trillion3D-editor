@@ -1,43 +1,140 @@
-import type { Level } from '@/model/level'
+import { i18n } from '@/i18n/i18n'
+import { addActors } from '@/model/edits'
+import { sequencePlayerFor, type SequencePlayerSettings } from '@/model/sequencePlayer'
 import { SEQUENCE_EXTENSION, type Sequence } from '@/model/sequence'
 import { createFromTemplate } from '@/project/createFromTemplate'
 import { templateStem } from '@/features/library/templateWords'
+import { writeLog } from '@/stores/editor'
+import { openProjectId } from '@/stores/project'
+import {
+  documentIn,
+  editLevelDocument,
+  levelDocumentState,
+  SCENE_DOCUMENT,
+  useLevelStore,
+} from '@/stores/level'
 import { sequenceDocuments } from './sequenceDocuments'
 import { presetSequence, type SequencePreset } from './sequenceLibrary'
 
-/**
- * What a preset of the library opens on, written for the scene it is made for: its cameras, its
- * id, and the actor selected alone as what it films or moves.
- */
-export const templateSequence = (
-  preset: SequencePreset,
-  level: Level | null,
-  selection: readonly string[] = [],
-): Sequence => presetSequence(preset, { level, selection })
+/** Why a preset's Sequence Player was placed in no scene. */
+type Unplaced = 'noScene' | 'otherScene'
+
+/** What an agent reads of it, before the call that places one. */
+const UNPLACED: Record<Unplaced, string> = {
+  noScene: 'no scene was open',
+  otherScene: 'another scene was opened while it was made',
+}
+
+/** What the Output Log says of it: why, and how to place one. */
+const UNPLACED_SAID: Record<Unplaced, string> = {
+  noScene: 'sequencer.log.playerNoScene',
+  otherScene: 'sequencer.log.playerOtherScene',
+}
 
 /**
- * A sequence written from a preset, for the scene `level`, and held so the Sequencer opens on it.
- * The file name is the one given, else the preset's own words (« Cinématique »), then -2… Its folder
- * and its name are claimed before `leave` is asked — the Sequencer settled for it —, so a name
- * taken or a folder refused leaves the Sequencer as it was; null when `leave` called it off.
+ * Which scene is open: which opening of it, its file — null for one never saved —, the scene it is
+ * (its id) and the project it is of.
+ */
+type SceneOpen = {
+  opening: number
+  path: string | null
+  levelId: string
+  project: string | undefined
+}
+
+/**
+ * The scene a sequence is made for — what it holds, the actors picked in it — and which it is
+ * (`open`), null with no scene open. A model or a pawn edited in front of it leaves it the scene:
+ * their actors and their selection are none of its.
+ */
+function sceneAsked() {
+  const state = useLevelStore.getState()
+  const scene = documentIn(state, SCENE_DOCUMENT)
+  return {
+    level: scene?.level ?? null,
+    selection: state.document === SCENE_DOCUMENT ? state.selection : [],
+    open: scene?.level
+      ? {
+          opening: scene.opening,
+          path: scene.path,
+          levelId: scene.level.id,
+          project: openProjectId(),
+        }
+      : null,
+  }
+}
+
+/**
+ * A sequence written from a preset for the open scene — edited, or behind a model or a pawn edited
+ * in front of it —, and held so the Sequencer opens on it. The file name is the one given, else
+ * the preset's own words (« Cinématique »), then -2… Its folder and its name are claimed before
+ * `leave` is asked — the Sequencer settled for it —, so a name taken or a folder refused leaves the
+ * Sequencer as it was; null when `leave` called it off. A preset played on start or looping places
+ * its Sequence Player in that scene, in one step of its history, while it is open — that opening
+ * of it, or its file opened again — (`player`, its id); else none, the log and `playerNotPlaced`
+ * saying why, and how.
  */
 export async function createSequenceFile(options: {
   template: SequencePreset
-  level: Level | null
-  selection?: readonly string[]
   name?: string
   folder?: string
   leave?: () => Promise<boolean>
-}): Promise<{ path: string; sequence: Sequence } | null> {
+}): Promise<{
+  path: string
+  sequence: Sequence
+  player?: string
+  playerNotPlaced?: string
+} | null> {
+  const { open, ...scene } = sceneAsked()
+  const preset = presetSequence(options.template, scene)
   const made = await createFromTemplate({
     role: 'sequences',
     extension: SEQUENCE_EXTENSION,
     stem: templateStem('levelSequence', options.template),
     name: options.name,
     folder: options.folder,
-    value: templateSequence(options.template, options.level, options.selection),
+    value: preset.sequence,
     create: sequenceDocuments.create,
     leave: options.leave,
   })
-  return made && { path: made.path, sequence: made.value }
+  if (!made) return null
+  const { path, value: sequence } = made
+  if (!preset.player) return { path, sequence }
+  const why = unplaced(open)
+  if (!why) return { path, sequence, player: place(path, preset.player) }
+  writeLog('warning', 'level', i18n.t(UNPLACED_SAID[why], { path }), { reveal: path })
+  const patch = JSON.stringify({ sequence: path, ...preset.player })
+  return {
+    path,
+    sequence,
+    playerNotPlaced: `No sequencePlayer actor was placed to play it, as ${UNPLACED[why]}: with the scene that is to play it open and in front, level.addActor { kind: "sequencePlayer", patch: ${patch} } places one.`,
+  }
+}
+
+/**
+ * Why the scene cannot take its player now, or null while the scene it was made for is open: that
+ * opening of it, or its file opened again — by its opening or its file, not its id alone: a copy of
+ * its file keeps the id —, still that scene, of that project. Its file may hold another scene since,
+ * and another project — a copy of this one — may hold one of the same path and id.
+ */
+function unplaced(asked: SceneOpen | null): Unplaced | null {
+  const scene = levelDocumentState(SCENE_DOCUMENT)
+  if (asked === null || !scene?.level) return 'noScene'
+  const same =
+    openProjectId() === asked.project &&
+    scene.level.id === asked.levelId &&
+    (scene.opening === asked.opening || (asked.path !== null && scene.path === asked.path))
+  return same ? null : 'otherScene'
+}
+
+/** The Sequence Player a preset asks for, playing `path`, added to the scene in one undoable step. */
+function place(path: string, player: SequencePlayerSettings): string {
+  const actor = sequencePlayerFor(path, player)
+  editLevelDocument(
+    SCENE_DOCUMENT,
+    `add:${actor.id}`,
+    current => addActors(current, [actor]),
+    false,
+  )
+  return actor.id
 }

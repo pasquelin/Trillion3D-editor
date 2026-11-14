@@ -6,7 +6,6 @@ import { gameModeOf } from '@/model/gameMode'
 import { isPawnPath } from '@/model/pawn'
 import { isIesPath, takesIesProfile, takesSourceTexture } from '@/model/engineFields'
 import { useOpenGameMode } from '@/stores/project'
-import { useShallow } from 'zustand/react/shallow'
 import { DescriptorSection } from '@/components/DescriptorSection'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
@@ -14,7 +13,7 @@ import { TextField } from '@/components/TextField'
 import { ToggleField } from '@/components/ToggleField'
 import { act } from '@/core/actions/registry'
 import { HINT_LEFT } from '@/helpers/tooltip'
-import { PHYSICS, SIX_DOF_AXES, type Actor, type ActorOf, type Level } from '@/model/level'
+import { PHYSICS, SIX_DOF_AXES, type Actor, type ActorOf } from '@/model/level'
 import { actorById } from '@/model/hierarchy'
 import { playerStartOf } from '@/model/playerStart'
 import { kindOf, kindReads, slotsOf } from '@/runtime/materialParams'
@@ -34,6 +33,7 @@ import { ModelAnimationSection } from '@/features/character/components/ModelAnim
 import { ModelRagdollSection } from '@/features/ragdoll/components/ModelRagdollSection'
 import { CameraPostSection } from '@/features/camera/components/CameraPostSection'
 import { AmbientSoundSection, AudioVolumeSection } from './AmbientSoundSection'
+import { SequencePlayerSections } from './SequencePlayerSection'
 import { PictureField } from './PictureField'
 import { TexturesSection } from './TexturesSection'
 import {
@@ -52,11 +52,13 @@ import {
 } from './propertyFields'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { MaterialSlotSection } from '@/features/material/components/MaterialSlotSection'
+import { useActorChoices } from './actorChoices'
 import {
   sameFieldValue,
   sharedFields,
   useCommonFields,
   useDetailsTargets,
+  useDiffer,
   useKindPeers,
   usePatch,
 } from './detailsTargets'
@@ -137,6 +139,8 @@ function KindDrawingSections({ actor }: { actor: Actor }) {
       return <AmbientSoundSection actor={actor} />
     case 'audioVolume':
       return <AudioVolumeSection actor={actor} />
+    case 'sequencePlayer':
+      return <SequencePlayerSections actor={actor} />
     default:
       return null
   }
@@ -404,18 +408,11 @@ const WORLD = ''
  */
 function ConstraintSection({ actor }: { actor: ActorOf<'constraint'> }) {
   const { t } = useTranslation()
-  // The bodies' ids and names, one flat list compared item by item: a gizmo step moves a body and
-  // leaves this section be.
-  const bodies = useLevelStore(useShallow(state => bodyNames(state.level)))
+  const bodies = useActorChoices(isBody)
   const patch = usePatch(actor)
   const fields = useCommonFields(actor, constraintFields)
-  const peers = useKindPeers(actor)
-  const differ = (read: (one: ActorOf<'constraint'>) => unknown) =>
-    peers.some(peer => !sameFieldValue(read(peer), read(actor)))
-  const choices = (empty: string) => [
-    { value: WORLD, label: empty },
-    ...bodies.flatMap((id, at) => (at % 2 ? [] : [{ value: id, label: bodies[at + 1] ?? '' }])),
-  ]
+  const differ = useDiffer(actor)
+  const choices = (empty: string) => [{ value: WORLD, label: empty }, ...bodies]
   const reads = jointReads(actor.joint)
   return (
     <DescriptorSection
@@ -468,12 +465,8 @@ function ConstraintSection({ actor }: { actor: ActorOf<'constraint'> }) {
   )
 }
 
-/** Each body a constraint can hold, as id then name: the meshes that simulate. */
-function bodyNames(level: Level | null): string[] {
-  return (level?.actors ?? []).flatMap(one =>
-    one.kind === 'mesh' && one.physics !== 'none' ? [one.id, one.name] : [],
-  )
-}
+/** Each body a constraint can hold: the meshes that simulate. */
+const isBody = (one: Actor) => one.kind === 'mesh' && one.physics !== 'none'
 
 /**
  * The Player Start's tag, and whether the game begins here: the level names the label of its

@@ -13,13 +13,20 @@ import { composeSequence } from '@/runtime/sequenceCompose'
 import { valueAt } from '@/runtime/sequenceCurve'
 import { createSequencePlayer } from '@/runtime/sequencePlayer'
 import { camera, group } from '@/templates/build'
-import { templateSequence } from '../createSequence'
 import { createSequencePreview } from '../sequencePreview'
 import { quatOf, rotated } from '@/model/transforms'
 import { forwardOf, lookAt, lookOf } from './pose'
-import { SEQUENCE_FAMILIES, SEQUENCE_PRESETS, SequencePreset } from '.'
+import type { SequencePlayerSettings } from '@/model/sequencePlayer'
+import { presetSequence, SEQUENCE_FAMILIES, SEQUENCE_PRESETS, SequencePreset } from '.'
 
 const scene = (actors: Actor[]): Level => ({ ...emptyLevel('Test'), actors })
+
+/** The sequence a preset makes for `level`, `selection` selected. */
+const templateSequence = (
+  preset: SequencePreset,
+  level: Level | null,
+  selection: readonly string[],
+): Sequence => presetSequence(preset, { level, selection }).sequence
 
 const mainCamera = () => camera('Main', { position: [0, 2, 6], rotation: [-15, 0, 0] })
 const lamp = () => lightActor('point', 'Lamp')
@@ -56,12 +63,11 @@ const actorOf = (sequence: Sequence, level: Level | null, id: string): Actor | u
   level?.actors.find(actor => actor.id === id) ??
   sequence.bindings.find(binding => binding.actorId === id)?.spawn
 
-/** Everything a sequence says, ids aside: two presets saying the same are one preset. */
-const contentOf = (sequence: Sequence): string =>
+/** Everything a sequence says, ids aside, and how it is played: two saying the same are one. */
+const contentOf = (sequence: Sequence, player?: SequencePlayerSettings): string =>
   JSON.stringify({
     end: sequence.end,
-    loop: sequence.loop,
-    start: sequence.playOnStart,
+    player,
     events: sequence.events.map(({ at: time, name }) => [time, name]),
     tracks: sequence.bindings.map(binding =>
       binding.tracks.map(track => [
@@ -94,7 +100,8 @@ describe('the families of the sequence library', () => {
     if (!first) throw new Error('no stage')
     const contents = new Map<string, string>()
     for (const preset of SEQUENCE_PRESETS) {
-      const content = contentOf(templateSequence(preset, first.level, first.selection))
+      const made = presetSequence(preset, { level: first.level, selection: first.selection })
+      const content = contentOf(made.sequence, made.player)
       const twin = contents.get(content)
       // ADS's five open bare: what tells them apart is what they were made for.
       if (twin && !SEQUENCE_TEMPLATES.some(id => id === preset))
@@ -492,6 +499,7 @@ describe('a camera the sequence carries', () => {
       time: SECOND,
       level: scene([]),
       lockCuts: true,
+      loop: false,
       playing: false,
       fromEngine: false,
       onFailed: vi.fn(),

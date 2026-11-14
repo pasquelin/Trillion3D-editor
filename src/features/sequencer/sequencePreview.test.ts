@@ -81,6 +81,7 @@ describe('a sequence previewed in the viewport', () => {
       time: 0,
       level: emptyLevel('Test'),
       lockCuts: false,
+      loop: false,
       playing: false,
       fromEngine: false,
       onFailed: vi.fn(),
@@ -129,6 +130,7 @@ describe('a sequence previewed in the viewport', () => {
       time: 0,
       level: emptyLevel('Test'),
       lockCuts: false,
+      loop: false,
       playing: true,
       fromEngine: false,
       onFailed,
@@ -181,6 +183,7 @@ describe('a sequence previewed in the viewport', () => {
       time: 0,
       level: emptyLevel('Test'),
       lockCuts: false,
+      loop: false,
       playing: false,
       fromEngine: false,
       onFailed: vi.fn(),
@@ -191,6 +194,58 @@ describe('a sequence previewed in the viewport', () => {
 
     // The engine's sequence writes nothing when it is made: only a seek does.
     expect(sequence.seek).toHaveBeenCalledWith(0)
+  })
+
+  // The file holds no loop since its Sequence Player does: the transport's own toggle says it.
+  it('goes round its range while the transport loops, and plays once when it stops', async () => {
+    const sequence = {
+      playing: false,
+      time: 0,
+      loopCount: 0,
+      play: vi.fn(),
+      pause: vi.fn(),
+      seek: vi.fn(),
+      dispose: vi.fn(),
+      onFinished: () => () => undefined,
+    }
+    const viewport = {
+      engine: {
+        camera: { perspective: () => ({}) },
+        animation: { sequence: async () => sequence },
+      },
+      world: {
+        scene: {},
+        camera: {},
+        beforeFrame: () => () => undefined,
+        invalidate: vi.fn(),
+        ...still,
+      },
+      objectOf: () => null,
+      spawnPreview: () => UNSEEN,
+      markers: () => [],
+      setHandlesAside: vi.fn(),
+      sight: { camera: {} },
+    }
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
+    const frame = {
+      composed: composeSequence(emptySequence('custom', 'level'), () => null),
+      time: 0,
+      level: emptyLevel('Test'),
+      lockCuts: false,
+      loop: true,
+      playing: true,
+      fromEngine: false,
+      onFailed: vi.fn(),
+      onHead: vi.fn(),
+      onEnd: vi.fn(),
+    }
+    preview.show(frame)
+    await new Promise<void>(done => setTimeout(done, 50))
+    expect(sequence.loopCount).toBe(-1)
+
+    preview.show({ ...frame, loop: false })
+    expect(sequence.loopCount).toBe(0)
   })
 
   // A spawnable built again was destroyed while the sequence that held it still stood: letting
@@ -236,6 +291,7 @@ describe('a sequence previewed in the viewport', () => {
       time: 0,
       level: emptyLevel('Test'),
       lockCuts: false,
+      loop: false,
       playing: false,
       fromEngine: false,
       onFailed: vi.fn(),
@@ -305,6 +361,7 @@ describe('a sequence previewed in the viewport', () => {
         time: 0,
         level: emptyLevel('Test'),
         lockCuts: false,
+        loop: false,
         playing: false,
         fromEngine: false,
         onFailed: vi.fn(),
@@ -419,6 +476,7 @@ describe('a sequence previewed in the viewport', () => {
       time: 0,
       level: emptyLevel('Test'),
       lockCuts: false,
+      loop: false,
       playing: true,
       fromEngine: false,
       onFailed,
@@ -531,6 +589,7 @@ describe('a sequence previewed in the viewport', () => {
       time: 0,
       level: emptyLevel('Test'),
       lockCuts: false,
+      loop: false,
       playing: false,
       fromEngine: false,
       onFailed: vi.fn(),
@@ -670,6 +729,7 @@ describe('a sequence previewed in the viewport', () => {
         time: secondsToUs(1),
         level: { ...emptyLevel('Test'), actors: [hero] },
         lockCuts: false,
+        loop: false,
         playing: true,
         fromEngine: false,
         onFailed,

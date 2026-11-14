@@ -366,7 +366,9 @@
       "enterSub": "In eine Untersequenz wechseln",
       "spawnable": "In Spawnable oder Possessable umwandeln",
       "autoKey": "Auto-Key",
-      "deletePicked": "Auswahl in der Sequenz löschen"
+      "loopPreview": "Vorschau der Sequenz in Schleife abspielen",
+      "deletePicked": "Auswahl in der Sequenz löschen",
+      "playerBinding": "Spieler-Bindung"
     },
     "dataTable": {
       "list": "Datentabellen auflisten",

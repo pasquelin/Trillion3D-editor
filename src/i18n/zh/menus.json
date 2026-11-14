@@ -49,6 +49,7 @@
       "licences": "许可证",
       "effects": "视觉效果",
       "audio": "音频",
+      "cinematic": "过场动画",
       "realtimeAudio": "实时声音",
       "realtimeAudioHint": "编辑时在视口中播放场景的环境声音，以场景相机的位置收听；运行模式始终播放这些声音",
       "realtime": "实时动画",
