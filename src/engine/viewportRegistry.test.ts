@@ -6,6 +6,7 @@ import {
   setOwnedView,
   setViewportStatus,
   START_LIMIT_MS,
+  START_WAIT_MS,
   viewportUnavailable,
   watchViewport,
 } from './viewportRegistry'
@@ -97,6 +98,30 @@ describe('the viewport registry', () => {
 
     // The limit it waited, said as the constant holds it: one changed, the words follow.
     expect(answer).toContain(`still starting after ${START_LIMIT_MS / 1000} s`)
+  })
+
+  // A view that never finished starting — its tab behind another — held an agent's call for ever.
+  it('answers a call waiting on a viewport that never finishes starting, saying why', async () => {
+    vi.useFakeTimers()
+    setViewportStatus('starting')
+    let answer = ''
+    requireViewport().catch((error: unknown) => (answer = String(error)))
+
+    await vi.advanceTimersByTimeAsync(START_WAIT_MS)
+
+    expect(answer).toContain(`still starting after ${START_WAIT_MS / 1000} s`)
+    expect(answer).toContain('editor.showDocument')
+  })
+
+  it('says, once its grace is over, that no viewport is shown and what to open', async () => {
+    vi.useFakeTimers()
+    let answer = ''
+    requireViewport().catch((error: unknown) => (answer = String(error)))
+
+    await vi.advanceTimersByTimeAsync(START_WAIT_MS)
+
+    expect(answer).toContain('No viewport is shown')
+    expect(answer).toContain('level.open')
   })
 
   it('waits for a level that is open but not mounted yet, and refuses with no level', () => {

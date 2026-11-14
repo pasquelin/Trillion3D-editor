@@ -204,7 +204,8 @@ const RATE: PropertySpec = { control: 'number', min: 0.1, max: MAX_PLAY_RATE, st
 function playbackFields(settings: SequencePlaySettings): PropertyField[] {
   return [
     { name: 'loop', value: settings.loop ?? false, fallback: false },
-    { name: 'playRate', value: settings.playRate ?? 1, spec: RATE, fallback: 1 },
+    // Once per drag: the Game Mode's rewrites the project's file, each host one undo step.
+    { name: 'playRate', value: settings.playRate ?? 1, spec: RATE, fallback: 1, onRelease: true },
     { name: 'pauseAtEnd', value: settings.pauseAtEnd ?? false, fallback: false },
   ]
 }

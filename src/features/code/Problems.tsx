@@ -4,7 +4,7 @@ import { useDeferredValue, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/EmptyState'
 import { rowSkin } from '@/components/styles'
-import { act } from '@/core/actions/registry'
+import { act, runAction } from '@/core/actions/registry'
 import type { InputMapProblem } from '@/features/input/inputMapProblems'
 import { useInputMapProblems } from '@/features/input/useInputMapProblems'
 import { cn } from '@/helpers/cn'
@@ -65,11 +65,37 @@ const showActors = (ids: string[]) => () => {
   act('viewport.frame', { ids })
 }
 
+/** Opens the interface holding a button and selects it there: Details show its « On click ». */
+const showButton = (gui: string, id: string) => () =>
+  void runAction('gui.open', { path: gui }, 'ui').then(opened => {
+    if (opened.ok) act('gui.select', { path: gui, ids: [id] })
+  })
+
 type MapCheckRowWords = Pick<ProblemRowProps, 'text' | 'hint' | 'place' | 'onOpen'>
+
+/**
+ * The sentence an event's `then` says, `by` the words naming what plays the sequence holding it —
+ * or one nesting it —, or only leads to it.
+ */
+function thenText(
+  issue: Extract<MapCheckIssue, { led: boolean }>,
+  by: string,
+  t: TFunction,
+): string {
+  const { event, path } = issue
+  const sequence = basename(issue.sequence)
+  if (path !== null) return t('code.mapCheck.thenMissing', { event, sequence, by, path })
+  return issue.what === 'scene'
+    ? t('code.mapCheck.thenNoScene', { event, sequence, by })
+    : t('code.mapCheck.thenNoSequence', { event, sequence, by })
+}
 
 /** The sentence an actor's Map Check issue says, and what to do about it. */
 function actorIssueWords(
-  issue: Exclude<MapCheckIssue, { kind: 'sceneFile' | 'startSequence' | 'startSequenceThen' }>,
+  issue: Exclude<
+    MapCheckIssue,
+    { kind: 'sceneFile' | 'startSequence' | 'startSequenceThen' | 'guiClick' | 'guiClickThen' }
+  >,
   t: TFunction,
 ) {
   const name = issue.actorName
@@ -129,17 +155,10 @@ function actorIssueWords(
         fix: t('code.mapCheck.bindingFix'),
       }
     case 'eventThen': {
-      const { event, path } = issue
-      const sequence = basename(issue.sequence)
-      return {
-        text:
-          path !== null
-            ? t('code.mapCheck.thenMissing', { name, event, sequence, path })
-            : issue.what === 'scene'
-              ? t('code.mapCheck.thenNoScene', { name, event, sequence })
-              : t('code.mapCheck.thenNoSequence', { name, event, sequence }),
-        fix: t('code.mapCheck.thenFix'),
-      }
+      const by = issue.led
+        ? t('code.mapCheck.thenBy.playerLeads', { name })
+        : t('code.mapCheck.thenBy.player', { name })
+      return { text: thenText(issue, by, t), fix: t('code.mapCheck.thenFix') }
     }
     case 'startsOverlap':
       return {
@@ -172,17 +191,8 @@ function startIssueWords(
   t: TFunction,
 ): { text: string; fix?: string } {
   if (issue.kind === 'startSequenceThen') {
-    const { event, path } = issue
-    const sequence = basename(issue.sequence)
-    return {
-      text:
-        path !== null
-          ? t('code.mapCheck.startThenMissing', { event, sequence, path })
-          : issue.what === 'scene'
-            ? t('code.mapCheck.startThenNoScene', { event, sequence })
-            : t('code.mapCheck.startThenNoSequence', { event, sequence }),
-      fix: t('code.mapCheck.thenFix'),
-    }
+    const by = issue.led ? t('code.mapCheck.thenBy.startLeads') : t('code.mapCheck.thenBy.start')
+    return { text: thenText(issue, by, t), fix: t('code.mapCheck.thenFix') }
   }
   if (issue.field === 'sequence')
     return { text: t('code.mapCheck.startSequence', { path: issue.path }) }
@@ -193,6 +203,44 @@ function startIssueWords(
         ? t('code.mapCheck.startEndNoScene')
         : t('code.mapCheck.startEndNoSequence'),
   }
+}
+
+/**
+ * The sentence an issue of a button's click says — its own, its sequence's end's, an event's it
+ * leads to —, and what to do about it in its Details.
+ */
+function clickIssueWords(
+  issue: Extract<MapCheckIssue, { kind: 'guiClick' | 'guiClickThen' }>,
+  t: TFunction,
+): { text: string; fix: string } {
+  const button = { name: issue.elementName, gui: basename(issue.gui) }
+  if (issue.kind === 'guiClickThen') {
+    const by = issue.led
+      ? t('code.mapCheck.thenBy.buttonLeads', button)
+      : t('code.mapCheck.thenBy.button', button)
+    return { text: thenText(issue, by, t), fix: t('code.mapCheck.thenFix') }
+  }
+  const { field, path } = issue
+  const atEnd = field === 'endScene' || field === 'endSequence'
+  const fix = atEnd ? t('code.mapCheck.clickEndFix') : t('code.mapCheck.clickFix')
+  if (path !== null) {
+    const { name, gui } = button
+    return {
+      text: atEnd
+        ? t('code.mapCheck.clickEndMissing', { name, gui, path })
+        : t('code.mapCheck.clickMissing', { name, gui, path }),
+      fix,
+    }
+  }
+  const text =
+    field === 'scene'
+      ? t('code.mapCheck.clickNoScene', button)
+      : field === 'sequence'
+        ? t('code.mapCheck.clickNoSequence', button)
+        : field === 'endScene'
+          ? t('code.mapCheck.clickEndNoScene', button)
+          : t('code.mapCheck.clickEndNoSequence', button)
+  return { text, fix }
 }
 
 /** A Map Check issue as a row: its sentence, what to do about it, and where a click goes. */
@@ -219,6 +267,16 @@ function mapCheckWords(issue: MapCheckIssue, t: TFunction): MapCheckRowWords {
       hint: fix ? `${fix} ${where}` : where,
       place: null,
       onOpen: () => act('editor.showPanel', { panel: 'gameMode' }),
+    }
+  }
+  if (issue.kind === 'guiClick' || issue.kind === 'guiClickThen') {
+    const { text, fix } = clickIssueWords(issue, t)
+    const gui = basename(issue.gui)
+    return {
+      text,
+      hint: `${fix} ${t('code.mapCheck.clickOpen', { gui, name: issue.elementName })}`,
+      place: gui,
+      onOpen: showButton(issue.gui, issue.elementId),
     }
   }
   const { text, fix } = actorIssueWords(issue, t)

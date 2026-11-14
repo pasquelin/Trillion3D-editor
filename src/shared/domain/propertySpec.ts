@@ -38,6 +38,11 @@ export type PropertyField = {
    * greyed and taking no change, its tooltip opening on that sentence.
    */
   blocked?: string
+  /**
+   * A number dragged is written once, as the drag ends, never at each step (`useWriteOnRelease`):
+   * one whose write costs — a project file rewritten —, one undo step per drag wherever it lands.
+   */
+  onRelease?: boolean
 }
 
 export function isVector3(value: unknown): value is Vector3Value {

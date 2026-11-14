@@ -1,4 +1,5 @@
 import { cachedOn } from '@/engines/core/cachedOn'
+import type { UiClick } from '@shared/domain/ui'
 import { isRecord } from '@shared/guards'
 import { isPathLike } from '@/project/storedPaths'
 import { isCompiledManifest } from './compiledModel'
@@ -70,7 +71,7 @@ export type MapCheckIssue = { severity: 'error' | 'warning' } & (
       actorName: string
       what: 'scene' | 'sequence'
     }
-  | {
+  | ({
       /**
        * An event the game plays — of a sequence a Sequence Player plays, or one it nests, or one
        * its end or such an event plays next — whose `then` opens a scene or plays a sequence,
@@ -80,16 +81,7 @@ export type MapCheckIssue = { severity: 'error' | 'warning' } & (
       kind: 'eventThen'
       actorId: string
       actorName: string
-      /** The sequence holding the event, by its project path. */
-      sequence: string
-      /** The event's id in that sequence, as `levelSequence.editEvent` takes it. */
-      eventId: string
-      /** The event's name. */
-      event: string
-      what: 'scene' | 'sequence'
-      /** What it names that the project lacks; null where it names nothing. */
-      path: string | null
-    }
+    } & EventThenFacts)
   | {
       /** A Sequence Player's binding override naming an actor no longer in the scene. */
       kind: 'playerBinding'
@@ -143,20 +135,57 @@ export type MapCheckIssue = { severity: 'error' | 'warning' } & (
       /** What it names that the game does not find; null where its end names nothing. */
       path: string | null
     }
-  | {
+  | ({
       /**
        * An `eventThen` no Sequence Player of the scene leads to, only the game mode's start
        * sequence: of the sequence it plays, one it nests, or one its end or such an event plays
        * next.
        */
       kind: 'startSequenceThen'
-      sequence: string
-      eventId: string
-      event: string
-      what: 'scene' | 'sequence'
+    } & EventThenFacts)
+  | ({
+      /**
+       * A button of an interface the scene shows whose click opens a scene, or plays a sequence
+       * whose end opens or plays one (`UiClick`), naming none, or one the project lacks.
+       */
+      kind: 'guiClick'
+      field: 'scene' | 'sequence' | 'endScene' | 'endSequence'
+      /** What it names that the game does not find; null where it names nothing. */
       path: string | null
-    }
+    } & GuiButton)
+  | ({
+      /**
+       * An `eventThen` only a button's click leads to, no Sequence Player nor the start sequence:
+       * of the sequence it plays, one it nests, or one its end or such an event plays next.
+       */
+      kind: 'guiClickThen'
+    } & GuiButton &
+      EventThenFacts)
 )
+
+/** An event the game plays whose `then` names nothing, or what the project lacks. */
+type EventThenFacts = {
+  /** The sequence holding the event, by its project path. */
+  sequence: string
+  /** The event's id in that sequence, as `levelSequence.editEvent` takes it. */
+  eventId: string
+  /** The event's name. */
+  event: string
+  what: 'scene' | 'sequence'
+  /** What it names that the project lacks; null where it names nothing. */
+  path: string | null
+  /**
+   * Whether what leads to it only leads there — by an end, or another event's `then` — rather
+   * than plays the sequence holding it itself, or one nesting it.
+   */
+  led: boolean
+}
+
+/** A button of an interface, as Map Check names it: the interface's project path, and itself. */
+type GuiButton = { gui: string; elementId: string; elementName: string }
+
+/** A button of an interface the scene shows that does something itself when clicked. */
+export type GuiClick = GuiButton & { click: UiClick }
 
 /** What the check needs from the project's disk: every file path, and what each material cites. */
 export type MapCheckFacts = {
@@ -167,9 +196,11 @@ export type MapCheckFacts = {
   capsule?: CapsuleSize
   /**
    * What the events do then as the game plays each sequence the scene may play (`playedSequences`,
-   * and what they nest and play next), by its path; absent, none read.
+   * the buttons' `clicks`, and what they nest and play next), by its path; absent, none read.
    */
   sequences?: ReadonlyMap<string, readonly PlayedThen[]>
+  /** What the buttons of the interfaces the scene shows do themselves when clicked; absent, none. */
+  clicks?: readonly GuiClick[]
 }
 
 /**
@@ -394,13 +425,30 @@ function lacking(
 type Opening = { path: string; settings: StartSequence }
 
 /**
- * Who leads to an event the game plays, as its issue names it: a Sequence Player of the scene, or
- * the game mode's start sequence (`BY_START`).
+ * Who leads to an event the game plays, as its issue names it: a Sequence Player of the scene, the
+ * game mode's start sequence (`BY_START`), or a button's click.
  */
 type Leader =
-  { kind: 'eventThen'; actorId: string; actorName: string } | { kind: 'startSequenceThen' }
+  | { kind: 'eventThen'; actorId: string; actorName: string }
+  | { kind: 'startSequenceThen' }
+  | ({ kind: 'guiClickThen' } & GuiButton)
 
 const BY_START: Leader = { kind: 'startSequenceThen' }
+
+const clickedBy = ({ gui, elementId, elementName }: GuiClick): Leader => ({
+  kind: 'guiClickThen',
+  gui,
+  elementId,
+  elementName,
+})
+
+/** The sequence a click plays, as it names it; none for a click that opens a scene. */
+const clickSequence = ({ click }: GuiClick): string | undefined =>
+  click.kind === 'playSequence' ? click.sequence : undefined
+
+/** The sequence what a click plays plays next at its end, as it names it. */
+const clickEndSequence = ({ click }: GuiClick): string | undefined =>
+  click.kind === 'playSequence' && click.atEnd === 'playSequence' ? click.endSequence : undefined
 
 const ledBy = (player: ActorOf<'sequencePlayer'>): Leader => ({
   kind: 'eventThen',
@@ -412,9 +460,9 @@ const ledBy = (player: ActorOf<'sequencePlayer'>): Leader => ({
  * What the events the game plays do then, where they name nothing, a scene the project lacks (a
  * path, as a player's end is checked) or a sequence the game does not find (`finds`): those of the
  * sequences the Sequence Players play, then of the game mode's start sequence (`opening`), begun
- * after them, then of those their ends and these events play next, each as the game plays it
- * (`PlayedThen`). Each event once, by the first playing the sequence holding it, else by the first
- * leading to it.
+ * after them, then of those the buttons' clicks play, then of those their ends and these events
+ * play next, each as the game plays it (`PlayedThen`). Each event once, by the first playing the
+ * sequence holding it — or one nesting it —, else by the first leading to it (`led`).
  */
 function eventThenIssues(
   level: Level,
@@ -428,28 +476,32 @@ function eventThenIssues(
     (actor): actor is ActorOf<'sequencePlayer'> => actor.kind === 'sequencePlayer',
   )
   /**
-   * Each sequence the game plays, with who leads to it: the players' own first, then the start
-   * sequence, then what their ends and these events play next, joining the walk as they come.
+   * Each sequence the game plays, with who leads to it and whether it only leads there (`led`):
+   * the players' own first, then the start sequence, then the buttons' clicks', then what their
+   * ends and these events play next, joining the walk as they come.
    */
   const reached = players.flatMap(player => {
     const path = playedSequenceOf(player)?.path
-    return path ? [{ path, by: ledBy(player) }] : []
+    return path ? [{ path, by: ledBy(player), led: false }] : []
   })
-  if (opening) reached.push({ path: opening.path, by: BY_START })
+  if (opening) reached.push({ path: opening.path, by: BY_START, led: false })
+  const clicks = facts.clicks ?? []
+  const next = (named: string | undefined, by: Leader, led = true) => {
+    const path = named?.trim() ? finds(named) : null
+    if (path) reached.push({ path, by, led })
+  }
+  for (const click of clicks) next(clickSequence(click), clickedBy(click), false)
   /** The first playing each sequence itself: its events are said by it, wherever nested. */
   const owners = new Map<string, Leader>()
   for (const { path, by } of reached) if (!owners.has(path)) owners.set(path, by)
-  const next = (named: string | undefined, by: Leader) => {
-    const path = named?.trim() ? finds(named) : null
-    if (path) reached.push({ path, by })
-  }
   for (const player of players)
     if (player.atEnd === 'playSequence') next(player.endSequence, ledBy(player))
   if (opening?.settings.atEnd === 'playSequence') next(opening.settings.endSequence, BY_START)
+  for (const click of clicks) next(clickEndSequence(click), clickedBy(click))
   const walked = new Set<string>()
   const said = new Set<string>()
   const issues: MapCheckIssue[] = []
-  for (const { path, by: leading } of reached) {
+  for (const { path, by: leading, led } of reached) {
     if (walked.has(path)) continue
     walked.add(path)
     for (const { sequence, eventId, event, then } of played.get(path) ?? []) {
@@ -462,15 +514,17 @@ function eventThenIssues(
       const lacks = named ? lacking(facts, finds, what, named) : null
       // Nothing named yet is an event just set so; a scene or a sequence gone is a fault.
       if (named && !lacks) continue
-      const by = owners.get(sequence) ?? leading
+      const owner = owners.get(sequence)
       issues.push({
         severity: named ? 'error' : 'warning',
-        ...by,
+        ...(owner ?? leading),
         sequence,
         eventId,
         event,
         what,
         path: lacks,
+        // Played by its owner; else as the walk reached it: played, nested, or led to.
+        led: owner ? false : led,
       })
     }
   }
@@ -616,6 +670,43 @@ function startSequenceIssues(
 }
 
 /**
+ * What the buttons of the interfaces the scene shows do themselves when clicked (`facts.clicks`),
+ * checked as a Sequence Player's end is: the scene a click opens, the sequence it plays, found as
+ * the game finds it (`finds`), and what that sequence's end opens or plays — one named that the
+ * game does not find, an error; one left to choose, a warning.
+ */
+function guiClickIssues(
+  facts: MapCheckFacts,
+  finds: (named: string) => string | null,
+): MapCheckIssue[] {
+  return (facts.clicks ?? []).flatMap(({ click, ...button }) => {
+    const said = (field: Extract<MapCheckIssue, { kind: 'guiClick' }>['field'], given?: string) => {
+      const what = field === 'scene' || field === 'endScene' ? 'scene' : 'sequence'
+      const named = given?.trim()
+      const path = named ? lacking(facts, finds, what, named) : null
+      // Nothing named yet is a click just set so; a scene or a sequence gone is a fault.
+      if (named && !path) return []
+      const issue: MapCheckIssue = {
+        severity: named ? 'error' : 'warning',
+        kind: 'guiClick',
+        ...button,
+        field,
+        path,
+      }
+      return [issue]
+    }
+    if (click.kind === 'openScene') return said('scene', click.travel?.scene)
+    const end =
+      click.atEnd === 'openScene'
+        ? said('endScene', click.endScene?.scene)
+        : click.atEnd === 'playSequence'
+          ? said('endSequence', click.endSequence)
+          : []
+    return [...said('sequence', click.sequence), ...end]
+  })
+}
+
+/**
  * Every issue of the scene, and of the game mode `game` it plays in, errors before warnings, each
  * actor's in the scene's order.
  */
@@ -639,6 +730,7 @@ export function mapCheck(level: Level, facts: MapCheckFacts, game?: GameMode): M
     ...overlappingStarts(level, facts.capsule ?? capsuleSizeOf(undefined)),
     ...sceneFileIssues(level, facts),
     ...(start ? startSequenceIssues(start, opening, facts, finds) : []),
+    ...guiClickIssues(facts, finds),
   ]
   // Stable: an error stays where the scene puts its actor, ahead of every warning.
   return issues.sort(
@@ -660,6 +752,15 @@ export function wornMaterials(level: Level): string[] {
 export const stagedSequences = (level: Level): string[] =>
   level.actors.flatMap(actor =>
     actor.kind === 'sequencePlayer' ? (playedSequenceOf(actor)?.path ?? []) : [],
+  )
+
+/**
+ * The sequences the buttons' `clicks` play, and play next at their end, as they name them, for
+ * `mapCheckFacts` to read the events of.
+ */
+export const clickedSequences = (clicks: readonly GuiClick[]): string[] =>
+  clicks.flatMap(click =>
+    [clickSequence(click), clickEndSequence(click)].flatMap(named => named?.trim() || []),
   )
 
 /**

@@ -5,6 +5,7 @@ import {
   isProjectPath,
   mapCheck,
   wornMaterials,
+  type GuiClick,
   type MapCheckFacts,
   type PlayedThen,
 } from './mapCheck'
@@ -497,8 +498,39 @@ describe('what the events of a played sequence do then, by Map Check', () => {
         event: 'Leave',
         what: 'scene',
         path: 'Scenes/Gone.scene.json',
+        led: false,
       },
-      expect.objectContaining({ sequence: SHOT, event: 'Cut', what: 'sequence', path: 'Credits' }),
+      // Nested in what the player plays: played by it too.
+      expect.objectContaining({ sequence: SHOT, path: 'Credits', led: false }),
+    ])
+  })
+
+  // Said under the player alone, as though it played the sequence its end only leads to.
+  it('tells what a player plays, or nests, from what its end or an event only leads to', () => {
+    const level = scene(
+      ofKind('sequencePlayer', {
+        id: 'p1',
+        name: 'Intro',
+        sequence: INTRO,
+        atEnd: 'playSequence',
+        endSequence: 'Shot',
+      }),
+    )
+    const issues = mapCheck(
+      level,
+      read({
+        [INTRO]: [
+          told(INTRO, 'Own', { kind: 'openScene' }),
+          told(INTRO, 'Roll', { kind: 'playSequence', sequence: 'Outro' }),
+        ],
+        [SHOT]: [told(SHOT, 'End', { kind: 'openScene' })],
+        [OUTRO]: [told(OUTRO, 'Next', { kind: 'openScene' })],
+      }),
+    )
+    expect(issues.map(issue => issue.kind === 'eventThen' && [issue.event, issue.led])).toEqual([
+      ['Own', false],
+      ['End', true],
+      ['Next', true],
     ])
   })
 
@@ -524,13 +556,15 @@ describe('what the events of a played sequence do then, by Map Check', () => {
         event: 'Leave',
         what: 'scene',
         path: gone,
+        led: false,
       },
-      expect.objectContaining({ kind: 'startSequenceThen', sequence: SHOT, path: 'Credits' }),
+      expect.objectContaining({ sequence: SHOT, path: 'Credits', led: false }),
       expect.objectContaining({
         severity: 'warning',
         kind: 'startSequenceThen',
         sequence: OUTRO,
         path: null,
+        led: true,
       }),
     ])
   })
@@ -567,6 +601,113 @@ describe('what the events of a played sequence do then, by Map Check', () => {
     expect(issues.filter(issue => issue.kind === 'eventThen')).toEqual([
       expect.objectContaining({ severity: 'warning', actorId: 'p1', what: 'scene', path: null }),
       expect.objectContaining({ severity: 'warning', actorId: 'p1', what: 'sequence', path: null }),
+    ])
+  })
+})
+
+describe('what the buttons of the interfaces a scene shows do when clicked, by Map Check', () => {
+  const INTRO = 'Sequences/Intro.seq.json'
+  const OUTRO = 'Sequences/Outro.seq.json'
+  const HOUSE = 'Scenes/House.scene.json'
+  const HUD = 'GUI/HUD.ui.json'
+  const gone = 'Scenes/Gone.scene.json'
+  /** The button `name` of the HUD, doing `click` itself when clicked. */
+  const button = (name: string, click: GuiClick['click']): GuiClick => ({
+    gui: HUD,
+    elementId: name.toLowerCase(),
+    elementName: name,
+    click,
+  })
+  const read = (clicks: GuiClick[], sequences: Record<string, PlayedThen[]> = {}) => ({
+    ...facts([INTRO, OUTRO, HOUSE, HUD]),
+    clicks,
+    sequences: new Map(Object.entries(sequences)),
+  })
+
+  it('warns of a click naming nothing, and says one naming what the project lacks', () => {
+    const issues = mapCheck(
+      scene(),
+      read([
+        button('Door', { kind: 'openScene' }),
+        button('Away', { kind: 'openScene', travel: { scene: gone } }),
+        button('Home', { kind: 'openScene', travel: { scene: HOUSE } }),
+        button('Play', { kind: 'playSequence' }),
+        button('Film', { kind: 'playSequence', sequence: 'Missing' }),
+        button('Intro', { kind: 'playSequence', sequence: 'Intro', atEnd: 'openScene' }),
+        button('Roll', {
+          kind: 'playSequence',
+          sequence: INTRO,
+          atEnd: 'playSequence',
+          endSequence: 'Credits',
+        }),
+      ]),
+    )
+    const said = (issue: (typeof issues)[number]) =>
+      issue.kind === 'guiClick' && [issue.severity, issue.elementName, issue.field, issue.path]
+    expect(issues.map(said)).toEqual([
+      ['error', 'Away', 'scene', gone],
+      ['error', 'Film', 'sequence', 'Missing'],
+      ['error', 'Roll', 'endSequence', 'Credits'],
+      ['warning', 'Door', 'scene', null],
+      ['warning', 'Play', 'sequence', null],
+      ['warning', 'Intro', 'endScene', null],
+    ])
+    expect(issues[0]).toMatchObject({ gui: HUD, elementId: 'away' })
+  })
+
+  it('follows the sequence a click plays: its events, and those of what its end plays', () => {
+    const issues = mapCheck(
+      scene(),
+      read(
+        [
+          button('Roll', {
+            kind: 'playSequence',
+            sequence: 'Intro',
+            atEnd: 'playSequence',
+            endSequence: 'Outro',
+          }),
+        ],
+        {
+          [INTRO]: [{ sequence: INTRO, eventId: 'own', event: 'Own', then: { kind: 'openScene' } }],
+          [OUTRO]: [
+            {
+              sequence: OUTRO,
+              eventId: 'lost',
+              event: 'Lost',
+              then: { kind: 'openScene', travel: { scene: gone } },
+            },
+          ],
+        },
+      ),
+    )
+    expect(issues).toEqual([
+      {
+        severity: 'error',
+        kind: 'guiClickThen',
+        gui: HUD,
+        elementId: 'roll',
+        elementName: 'Roll',
+        sequence: OUTRO,
+        eventId: 'lost',
+        event: 'Lost',
+        what: 'scene',
+        path: gone,
+        led: true,
+      },
+      expect.objectContaining({ kind: 'guiClickThen', sequence: INTRO, path: null, led: false }),
+    ])
+  })
+
+  it('says an event a player and a click both play by the player', () => {
+    const player = ofKind('sequencePlayer', { id: 'p1', name: 'Opening', sequence: INTRO })
+    const issues = mapCheck(
+      scene(player),
+      read([button('Again', { kind: 'playSequence', sequence: INTRO })], {
+        [INTRO]: [{ sequence: INTRO, eventId: 'own', event: 'Own', then: { kind: 'openScene' } }],
+      }),
+    )
+    expect(issues).toEqual([
+      expect.objectContaining({ kind: 'eventThen', actorId: 'p1', eventId: 'own', led: false }),
     ])
   })
 })

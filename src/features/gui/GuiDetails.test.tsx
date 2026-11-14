@@ -658,6 +658,31 @@ describe('what a button does on click', () => {
     })
   })
 
+  // Each step of the drag was its own write of the interface.
+  it('writes the play rate dragged once, as the drag ends: one undo step', async () => {
+    show(button({ kind: 'playSequence', sequence: 'Cinematics/Intro.seq.json' }))
+    unfoldAll()
+    const rate = field('gui.onClick.playback.playRate') ?? document.body
+    const steps = () => useGuis.getState().entries[PATH]?.history.past.length ?? 0
+    const before = steps()
+    let writes = 0
+    const stop = useGuis.subscribe((now, then) => {
+      if (now.entries[PATH]?.state !== then.entries[PATH]?.state) writes++
+    })
+    fireEvent.pointerDown(rate, { pointerId: 1, button: 0, clientX: 100 })
+    fireEvent.pointerMove(rate, { pointerId: 1, clientX: 110 })
+    fireEvent.pointerMove(rate, { pointerId: 1, clientX: 140 })
+    await settle()
+    expect(writes).toBe(0)
+    fireEvent.pointerUp(rate, { pointerId: 1, button: 0, clientX: 140 })
+    await settle()
+    stop()
+
+    expect(writes).toBe(1)
+    expect(clickOf()).toMatchObject({ playRate: expect.any(Number) })
+    expect(steps()).toBe(before + 1)
+  })
+
   it('keeps both of two settings changed before the panel draws again', async () => {
     show(button({ kind: 'playSequence', sequence: 'Cinematics/Intro.seq.json' }))
     unfoldAll()

@@ -12,6 +12,7 @@ import { VectorField } from '@/components/VectorField'
 import { rowState } from '@/components/fieldDisabled'
 import { isVector3, type FieldValue, type PropertyField } from '@shared/domain/propertySpec'
 import { EDIT_GESTURE } from '@/core/gesture'
+import { useWriteOnRelease } from '@/hooks/useWriteOnRelease'
 
 /**
  * One field of a descriptor, drawn by the control its spec names — the studio's
@@ -57,21 +58,27 @@ function booleanControl(context: ControlContext) {
   )
 }
 
-function numericControl(context: ControlContext) {
-  const { field, label, onChange, scId, action, onReset, state } = context
-  if (typeof field.value !== 'number') return null
+/** What a number's field writes through: each step in the gesture's undo step, or on release. */
+type NumberWrites = {
+  value: number
+  onChange: (value: number) => void
+  onGestureStart: () => void
+  onGestureEnd: () => void
+}
+
+/** A number's field, a slider where its spec says so, writing through `writes`. */
+function numberField(context: ControlContext, writes: NumberWrites) {
+  const { field, label, scId, action, onReset, state } = context
   const spec = field.spec
   if (spec?.control === 'slider')
     return (
       <SliderField
-        {...EDIT_GESTURE}
+        {...writes}
         label={label}
-        value={field.value}
         mixed={field.mixed}
         min={spec.min}
         max={spec.max}
         step={spec.step}
-        onChange={onChange}
         scId={scId}
         {...state}
         onReset={onReset}
@@ -81,21 +88,31 @@ function numericControl(context: ControlContext) {
   const { min, max } = spec?.control === 'number' ? spec : {}
   return (
     <NumberField
-      {...EDIT_GESTURE}
+      {...writes}
       label={label}
-      value={field.value}
       mixed={field.mixed}
       unset={field.unset}
       min={min}
       max={max}
       step={spec?.control === 'number' ? spec.step : undefined}
-      onChange={onChange}
       scId={scId}
       {...state}
       onReset={onReset}
       actions={action}
     />
   )
+}
+
+/** A number written once its drag ends (`PropertyField.onRelease`), shown live meanwhile. */
+function ReleasedNumber({ value, context }: { value: number; context: ControlContext }) {
+  return numberField(context, useWriteOnRelease(value, context.onChange))
+}
+
+function numericControl(context: ControlContext) {
+  const { field, onChange } = context
+  if (typeof field.value !== 'number') return null
+  if (field.onRelease) return <ReleasedNumber value={field.value} context={context} />
+  return numberField(context, { ...EDIT_GESTURE, value: field.value, onChange })
 }
 
 function vectorControl({ field, label, onChange, scId, state }: ControlContext) {

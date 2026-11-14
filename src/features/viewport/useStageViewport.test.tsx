@@ -86,7 +86,7 @@ function canvasInPage() {
   return { current: canvas }
 }
 
-/** A stage mounted for the tab, drawing a new empty scene's sky and lights, once it stands. */
+/** A stage mounted for the tab, drawing a new empty scene's sky, once it stands. */
 async function staged(seen = true) {
   const level = stageLevel()
   const canvas = canvasInPage()
@@ -101,12 +101,20 @@ async function staged(seen = true) {
 }
 
 describe('a sequence’s own stage', () => {
-  it('is a world of its own, drawing the empty scene’s lights from where its eye stands', async () => {
+  it('is a world of its own, drawing a new scene’s sky from where its eye stands', async () => {
     const { level, stage, unmount } = await staged()
 
     expect(ownedView(SCENE_DOCUMENT).viewport).toBeNull()
-    for (const actor of level.actors) expect(stage.objectOf(actor.id)).not.toBeNull()
     expect(stage.cameraPose()).toEqual(level.editorCamera)
+    unmount()
+  })
+
+  // The empty template's air with no sun of its own, nor fog: black under the horizon it looks at.
+  it('draws the engine’s own sky, as a new scene does, with its sun', async () => {
+    const { stage, unmount } = await staged()
+
+    expect(stage.world.scene.sky).toEqual(emptyLevel('New').settings.sky)
+    expect(stage.skyState()).toMatchObject({ enabled: true, parts: { sun: {}, skyLight: {} } })
     unmount()
   })
 
@@ -143,12 +151,13 @@ describe('a sequence’s own stage', () => {
   })
 
   // An isolation is the scene's way of looking: taken on the stage, it put its lights out.
-  it('takes none of the scene’s isolation, its sky’s lights staying lit', async () => {
-    const { level, stage, unmount } = await staged()
+  it('takes none of the scene’s isolation', async () => {
+    const { stage, unmount } = await staged()
+    const isolated = vi.spyOn(stage, 'setIsolation')
 
     act(() => useEditorStore.setState({ isolation: { only: new Set(), hidden: new Set() } }))
 
-    for (const actor of level.actors) expect(stage.objectOf(actor.id)?.visible).toBe(true)
+    expect(isolated).not.toHaveBeenCalled()
     unmount()
   })
 

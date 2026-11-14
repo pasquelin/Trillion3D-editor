@@ -199,6 +199,20 @@ describe('the project’s part', () => {
     expect(shownIn('startSequence.sequence')).toBe('Intro')
   })
 
+  // Each step of the drag rewrote .project.json.
+  it('writes the start sequence’s play rate dragged once, as it ends', async () => {
+    await show({ startSequence: { sequence: INTRO } })
+    const rate = control('startSequence.playback.playRate')
+    fireEvent.pointerDown(rate, { pointerId: 1, button: 0, clientX: 100 })
+    fireEvent.pointerMove(rate, { pointerId: 1, clientX: 110 })
+    fireEvent.pointerMove(rate, { pointerId: 1, clientX: 140 })
+    expect(handed).toEqual([])
+    expect(control('startSequence.playback.playRate').value).not.toBe('1')
+    fireEvent.pointerUp(rate, { pointerId: 1, button: 0, clientX: 140 })
+    await settle()
+    expect(handed).toEqual([{ game: { startSequence: { playRate: expect.any(Number) } } }])
+  })
+
   it('shows the start sequence the project holds, and takes it off with « none »', async () => {
     await show({ startSequence: { sequence: INTRO, hideHud: true } })
     expect(shownIn('startSequence.sequence')).toBe('Intro')

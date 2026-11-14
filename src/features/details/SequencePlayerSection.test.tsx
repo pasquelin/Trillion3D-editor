@@ -136,6 +136,29 @@ describe('a Sequence Player in Details', () => {
     expect(field(`bindings.${crateBinding}`)).not.toBeNull()
   })
 
+  // Each step of the drag was written, the actor edited at every one of them.
+  it('writes its play rate dragged once, as the drag ends: one undo step', async () => {
+    await patch({ sequence: INTRO })
+    await settle()
+    const rate = field('playback.playRate')
+    if (!(rate instanceof HTMLInputElement)) throw new Error('no play rate row')
+    const steps = useLevelStore.getState().history.past.length
+    let writes = 0
+    const stop = useLevelStore.subscribe((now, before) => {
+      if (now.level !== before.level) writes++
+    })
+    fireEvent.pointerDown(rate, { pointerId: 1, button: 0, clientX: 100 })
+    fireEvent.pointerMove(rate, { pointerId: 1, clientX: 110 })
+    fireEvent.pointerMove(rate, { pointerId: 1, clientX: 140 })
+    expect(writes).toBe(0)
+    fireEvent.pointerUp(rate, { pointerId: 1, button: 0, clientX: 140 })
+    await settle()
+    stop()
+    expect(writes).toBe(1)
+    expect(held()?.playRate).toBeGreaterThan(1)
+    expect(useLevelStore.getState().history.past).toHaveLength(steps + 1)
+  })
+
   // The key pressed once B was shown landed on B, though the capture was armed on A.
   it('disarms the skip key’s capture when another player is shown', async () => {
     const one = (id: string) => ({

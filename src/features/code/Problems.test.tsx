@@ -3,7 +3,10 @@ import '@/testing/setup-fixtures'
 import { z } from 'zod'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import type { InputMap } from '@shared/domain/inputMap'
+import type { UiClick } from '@shared/domain/ui'
+import { newUiDocument, newUiElement, uiPayload } from '@shared/domain/uiDocument'
 import { actionNamed, defineAction, registerActions } from '@/core/actions/registry'
+import { patchedActor } from '@/model/edits'
 import { at, createActor, emptyLevel, meshActor } from '@/model/factory'
 import type { Actor } from '@/model/level'
 import type { Project } from '@/model/project'
@@ -40,6 +43,9 @@ const opened: string[] = []
 const selected: string[][] = []
 /** The panels a row showed (`editor.showPanel`). */
 const shown: string[] = []
+/** The interfaces a row opened (`gui.open`), and the elements it selected there (`gui.select`). */
+const interfaces: string[] = []
+const elements: string[][] = []
 
 beforeAll(() => {
   if (actionNamed('files.open')) return
@@ -68,6 +74,22 @@ beforeAll(() => {
       risk: 'read',
       run: ({ panel }) => void shown.push(panel),
     }),
+    defineAction({
+      name: 'gui.open',
+      title: 'actions.gui.open',
+      description: 'Records the interface a row opens.',
+      input: z.object({ path: z.string() }),
+      risk: 'read',
+      run: ({ path }) => void interfaces.push(path),
+    }),
+    defineAction({
+      name: 'gui.select',
+      title: 'actions.gui.select',
+      description: 'Records the elements a row selects.',
+      input: z.object({ path: z.string(), ids: z.array(z.string()) }),
+      risk: 'read',
+      run: ({ ids }) => void elements.push(ids),
+    }),
   ])
 })
 
@@ -75,6 +97,8 @@ afterEach(() => {
   opened.length = 0
   selected.length = 0
   shown.length = 0
+  interfaces.length = 0
+  elements.length = 0
   closeLevel()
   useProjectStore.setState({ fs: null, filesRevision: 0, project: null })
   useCodeProblems.setState({ problems: [] })
@@ -181,7 +205,7 @@ describe('the Problems panel', () => {
     )
     const told = await screen.findByRole('button', { name: /Scenes\/Gone\.scene\.json/ })
     expect(told.textContent).toContain(
-      'L’évènement « Leave » de la séquence Intro.seq.json, à laquelle mène la séquence de départ du mode de jeu, renvoie à Scenes/Gone.scene.json',
+      'L’évènement « Leave » de la séquence Intro.seq.json, que le mode de jeu joue au début du jeu, renvoie à Scenes/Gone.scene.json',
     )
     fireEvent.click(ending)
     fireEvent.click(told)
@@ -189,32 +213,70 @@ describe('the Problems panel', () => {
     await waitFor(() => expect(shown).toEqual(['gameMode', 'gameMode']))
   })
 
-  it('names an event of a played sequence leading to a scene the project lacks', async () => {
-    const intro = putEvent(emptySequence('cinematic', null), {
-      id: 'e1',
-      at: 0,
-      name: 'Leave',
-      then: { kind: 'openScene', travel: { scene: 'Scenes/Gone.scene.json' } },
-    })
+  // An event of what the player's end plays was said as one of a sequence it played itself.
+  it('names an event a player plays, or leads to, that opens a scene the project lacks', async () => {
+    const leaving = (scene: string) =>
+      putEvent(emptySequence('cinematic', null), {
+        id: 'e1',
+        at: 0,
+        name: 'Leave',
+        then: { kind: 'openScene', travel: { scene } },
+      })
     useProjectStore.setState({
       fs: watchedFileSystem(
-        memoryFileSystem({ 'Sequences/Intro.seq.json': JSON.stringify(intro) }),
+        memoryFileSystem({
+          'Sequences/Intro.seq.json': JSON.stringify(leaving('Scenes/Gone.scene.json')),
+          'Sequences/Outro.seq.json': JSON.stringify(leaving('Scenes/Lost.scene.json')),
+        }),
       ),
     })
-    const player = {
-      ...createActor('sequencePlayer', { name: 'Opening' }),
+    const player = patchedActor(createActor('sequencePlayer', { name: 'Opening' }), {
       sequence: 'Sequences/Intro.seq.json',
-    }
+      atEnd: 'playSequence',
+      endSequence: 'Outro',
+    })
     openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [player] })
     render(<Problems />)
 
     const row = await screen.findByRole('button', { name: /Scenes\/Gone\.scene\.json/ })
     expect(row.textContent).toContain(
-      'L’évènement « Leave » de la séquence Intro.seq.json, à laquelle mène le lecteur « Opening », renvoie à Scenes/Gone.scene.json',
+      'L’évènement « Leave » de la séquence Intro.seq.json, que joue le lecteur « Opening », renvoie à Scenes/Gone.scene.json',
+    )
+    const led = await screen.findByRole('button', { name: /Scenes\/Lost\.scene\.json/ })
+    expect(led.textContent).toContain(
+      'L’évènement « Leave » de la séquence Outro.seq.json, que le lecteur « Opening » mène à jouer, renvoie à Scenes/Lost.scene.json',
     )
     fireEvent.click(row)
 
     await waitFor(() => expect(selected).toEqual([[player.id]]))
+  })
+
+  it('says a button of an interface the scene shows opens a scene the project lacks, and opens it', async () => {
+    let serial = 0
+    const id = () => `u${++serial}`
+    const onClick: UiClick = { kind: 'openScene', travel: { scene: 'Scenes/Gone.scene.json' } }
+    const door = { ...newUiElement('button', id), id: 'door', name: 'Door', onClick }
+    const document = newUiDocument(id)
+    const hud = uiPayload({ ...document, root: { ...document.root, children: [door] } })
+    useProjectStore.setState({
+      fs: watchedFileSystem(memoryFileSystem({ 'GUI/HUD.ui.json': JSON.stringify(hud) })),
+    })
+    const level = emptyLevel('Main')
+    const settings = { ...level.settings, gui: ['GUI/HUD.ui.json'] }
+    openLevel('Scenes/Main.scene.json', { ...level, settings })
+    render(<Problems />)
+
+    const row = await screen.findByRole('button', { name: /Scenes\/Gone\.scene\.json/ })
+    expect(row.textContent).toContain(
+      'Le bouton « Door » de l’interface HUD.ui.json renvoie à Scenes/Gone.scene.json, qui n’est pas dans le projet',
+    )
+    expect(row.getAttribute('data-tooltip-content')).toContain(
+      'Un clic ouvre l’interface HUD.ui.json et y sélectionne « Door ».',
+    )
+    fireEvent.click(row)
+
+    await waitFor(() => expect(elements).toEqual([['door']]))
+    expect(interfaces).toEqual(['GUI/HUD.ui.json'])
   })
 
   it('says it no more once the file is there', async () => {

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
-import { snapToFrame } from '@shared/domain/time'
 import type { Size } from '@/engines/core/geometry'
 import { keyRef } from '@/engines/timeline/sequenceBandRows'
 import {
@@ -21,7 +20,12 @@ import { scrubTo, seekTo } from '../../../sequencePlayback'
 import { pointIn } from '../sequenceCanvasInteractions'
 import { SequenceLayers } from '../SequenceLayers'
 import { useSequenceLayers } from '../useSequenceLayers'
-import { commitCurveGrab, curveDragged, type CurveGrab } from './sequenceCurvesInteractions'
+import {
+  commitCurveGrab,
+  curveDragged,
+  keyDragged,
+  type CurveGrab,
+} from './sequenceCurvesInteractions'
 
 const keyOf = (track: SequenceTrack | null, ref: CurveKeyRef) =>
   track?.channels[ref.channel]?.keys.find(key => key.time === ref.time)
@@ -103,7 +107,8 @@ export function SequenceCurvesCanvas({
     if (!committed) return
     const ranges = rangesOf(committed, viewport)
     const track = committed
-    const hit = hitCurves({ track, viewport, ranges, picked }, size.current, pointIn(event))
+    const point = pointIn(event)
+    const hit = hitCurves({ track, viewport, ranges, picked }, size.current, point)
     if (!hit) return setPicked(null)
     event.currentTarget.setPointerCapture(event.pointerId)
     dragged.current = false
@@ -122,7 +127,13 @@ export function SequenceCurvesCanvas({
       return
     }
     setPicked(ref)
-    grab.current = { kind: 'key', ref, at: hit.time, value: key.value }
+    grab.current = {
+      kind: 'key',
+      ref,
+      at: hit.time,
+      value: key.value,
+      from: xToTime(point.x, viewport),
+    }
     patchSequencerView(path, { selected: [keyRef(trackId, hit.time)] })
   }
 
@@ -141,11 +152,12 @@ export function SequenceCurvesCanvas({
             ...current,
             slope: slopeOfHandle(key, point, current.side, range, viewport, size.current),
           }
-        : {
-            ...current,
-            at: snapToFrame(Math.max(0, xToTime(point.x, viewport)), sequence.fps),
-            value: valueOfY(point.y, range, size.current),
-          }
+        : keyDragged(
+            current,
+            xToTime(point.x, viewport),
+            valueOfY(point.y, range, size.current),
+            sequence.fps,
+          )
     grab.current = next
     dragged.current = true
     frame.current.schedule(next, moved => setDraft(curveDragged(sequence, trackId, moved)))

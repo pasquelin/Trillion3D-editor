@@ -1048,6 +1048,35 @@ describe('an actor the sequence carries, in Details', () => {
     expect(sequencerViewOf(path).selected).toEqual([keyRef(trackId, frame)])
   })
 
+  // A move that left every key where it stood answered as one that moved them, the pick written.
+  it('refuses a move of keys that leaves them where they are, saying so, with no step', async () => {
+    const path = await made({ scene: null })
+    // `as`: `levelSequence.spawn` answers the actor it made.
+    const { actorId } = (await ok('levelSequence.spawn', { path, kind: 'camera' })) as {
+      actorId: string
+    }
+    await ok('levelSequence.addKey', { path, actorIds: [actorId], time: 0 })
+    const trackId = held(path).bindings[0]?.tracks[0]?.id ?? ''
+    const keys = [{ trackId, time: 0 }]
+    const before = held(path)
+    const steps = sequenceDocuments.entryOf(path)?.history.past.length
+    patchSequencerView(path, { selected: [] })
+
+    // No move at all, less than half a frame for keys on the frames, earlier than 0 s.
+    for (const by of [0, 0.001, -1])
+      expect(await errorOf('levelSequence.moveKeys', { path, keys, by }), String(by)).toContain(
+        'leaves them where they are',
+      )
+    // A key the sequence does not hold is no key moved either.
+    expect(
+      await errorOf('levelSequence.moveKeys', { path, keys: [{ trackId, time: 3 }], by: 1 }),
+    ).toContain(`on track ${trackId} at 3 s`)
+
+    expect(held(path)).toBe(before)
+    expect(sequenceDocuments.entryOf(path)?.history.past.length).toBe(steps)
+    expect(sequencerViewOf(path).selected).toEqual([])
+  })
+
   // An actor of the scene of its id — an older file's — is the cut's camera too: the cut stays.
   it('leaves the cuts an actor of the scene shown answers to when taken out', async () => {
     const path = await made()

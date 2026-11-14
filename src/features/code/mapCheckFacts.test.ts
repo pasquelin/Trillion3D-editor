@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
+import type { UiClick, UiElement } from '@shared/domain/ui'
+import { newUiDocument, newUiElement, uiPayload } from '@shared/domain/uiDocument'
 import { patchedActor } from '@/model/edits'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { GameMode } from '@/model/gameMode'
@@ -245,6 +247,7 @@ describe('what Map Check says the events of the sequences a scene plays do then'
         event: 'Leave',
         what: 'scene',
         path: GONE,
+        led: false,
       },
       expect.objectContaining({ kind: 'startSequenceThen', sequence: OUTRO, eventId: 'lost' }),
     ])
@@ -273,7 +276,80 @@ describe('what Map Check says the events of the sequences a scene plays do then'
         event: 'Leave',
         what: 'scene',
         path: GONE,
+        led: false,
       },
     ])
+  })
+})
+
+describe('what Map Check reads of the interfaces a scene shows', () => {
+  const HUD = 'GUI/HUD.ui.json'
+  const INTRO = 'Sequences/Intro.seq.json'
+  const OUTRO = 'Sequences/Outro.seq.json'
+  let serial = 0
+  const id = () => `u${++serial}`
+  /** An interface holding `buttons`, written as the GUI editor writes one. */
+  const hud = (...buttons: UiElement[]) => {
+    const document = newUiDocument(id)
+    return JSON.stringify(uiPayload({ ...document, root: { ...document.root, children: buttons } }))
+  }
+  const button = (name: string, onClick?: UiClick): UiElement => ({
+    ...newUiElement('button', id),
+    id: name.toLowerCase(),
+    name,
+    ...(onClick && { onClick }),
+  })
+  const leave: SequenceEvent = {
+    id: 'leave',
+    at: 0,
+    name: 'Leave',
+    then: { kind: 'openScene', travel: { scene: 'Scenes/Gone.scene.json' } },
+  }
+
+  it('reads the buttons that do something when clicked, and the sequences they play', async () => {
+    const roll: UiClick = {
+      kind: 'playSequence',
+      sequence: 'Intro',
+      atEnd: 'playSequence',
+      endSequence: 'Outro',
+    }
+    const fs = memoryFileSystem({
+      [HUD]: hud(button('Plain'), button('Roll', roll), button('Door', { kind: 'openScene' })),
+      // Shown by no scene: never read.
+      'GUI/Menu.ui.json': hud(button('Quit', { kind: 'openScene' })),
+      [INTRO]: JSON.stringify(emptySequence('cinematic', null)),
+      [OUTRO]: JSON.stringify(putEvent(emptySequence('cinematic', null), leave)),
+    })
+
+    const facts = await mapCheckFacts(fs, [], undefined, [], [], undefined, [
+      HUD,
+      'GUI/Gone.ui.json',
+    ])
+
+    expect(facts.clicks).toEqual([
+      { gui: HUD, elementId: 'roll', elementName: 'Roll', click: roll },
+      { gui: HUD, elementId: 'door', elementName: 'Door', click: { kind: 'openScene' } },
+    ])
+    expect([...(facts.sequences?.keys() ?? [])].sort()).toEqual([INTRO, OUTRO])
+    expect(mapCheck(emptyLevel('Main'), facts)).toEqual([
+      expect.objectContaining({
+        kind: 'guiClickThen',
+        elementName: 'Roll',
+        sequence: OUTRO,
+        led: true,
+      }),
+      expect.objectContaining({
+        kind: 'guiClick',
+        elementName: 'Door',
+        field: 'scene',
+        path: null,
+      }),
+    ])
+  })
+
+  it('reads none of an interface that does not read', async () => {
+    const fs = memoryFileSystem({ [HUD]: '{ "root": 3 }' })
+    const facts = await mapCheckFacts(fs, [], undefined, [], [], undefined, [HUD])
+    expect(facts.clicks).toEqual([])
   })
 })

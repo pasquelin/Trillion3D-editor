@@ -1,5 +1,13 @@
+import { uiFromPayload } from '@shared/domain/uiDocument'
 import { cachedOn } from '@/engines/core/cachedOn'
-import { pathsCitedBy, type MapCheckFacts, type PlayedThen } from '@/model/mapCheck'
+import { newId } from '@/helpers/ids'
+import {
+  clickedSequences,
+  pathsCitedBy,
+  type GuiClick,
+  type MapCheckFacts,
+  type PlayedThen,
+} from '@/model/mapCheck'
 import { materialEditorState } from '@/model/materialMtlx'
 import { readPawn } from '@/model/pawn'
 import { pawnCapsuleOf, type CapsuleSize } from '@/model/pawnParts'
@@ -8,6 +16,7 @@ import { sequenceOf } from '@/model/sequenceFile'
 import { isListedSequence, projectSequenceFinder, sequenceFinder } from '@/model/sequencePlayer'
 import { projectFiles } from '@/project/untilFilesChange'
 import { composeSequence } from '@/runtime/sequenceCompose'
+import { flattened } from '@/runtime/ui/uiTree'
 import { fileRevision } from '@/stores/project'
 import { readJson, readText, type FileEntry, type FileSystem } from '@/vfs/types'
 
@@ -34,10 +43,14 @@ function heldOf<T>(
   return one.value
 }
 
-/** What each material cites, each pawn's capsule and each sequence as read, per project. */
+/**
+ * What each material cites, each pawn's capsule, each sequence as read and what each interface's
+ * buttons do when clicked, per project.
+ */
 const citedIn = new WeakMap<FileSystem, Map<string, Held<string[]>>>()
 const capsulesIn = new WeakMap<FileSystem, Map<string, Held<CapsuleSize | undefined>>>()
 const sequencesIn = new WeakMap<FileSystem, Map<string, Held<Sequence | null>>>()
+const clicksIn = new WeakMap<FileSystem, Map<string, Held<GuiClick[]>>>()
 
 async function citedBy(fs: FileSystem, path: string): Promise<string[]> {
   try {
@@ -45,6 +58,25 @@ async function citedBy(fs: FileSystem, path: string): Promise<string[]> {
     return state === undefined ? [] : pathsCitedBy(state)
   } catch {
     // A material that does not read is the material editor's to say; it cites nothing here.
+    return []
+  }
+}
+
+/**
+ * The buttons of the interface at `path` that do something themselves when clicked, read as the
+ * game reads the interface (`uiFromPayload`); none of one it cannot show.
+ */
+async function clicksOf(fs: FileSystem, path: string): Promise<GuiClick[]> {
+  try {
+    const { document, trouble } = uiFromPayload(await readJson(fs, path), newId)
+    if (trouble) return []
+    return flattened(document.root).flatMap(element =>
+      element.type === 'button' && element.onClick
+        ? [{ gui: path, elementId: element.id, elementName: element.name, click: element.onClick }]
+        : [],
+    )
+  } catch {
+    // The GUI editor says what does not read; the game shows none of it.
     return []
   }
 }
@@ -143,10 +175,11 @@ async function pawnCapsule(fs: FileSystem, path: string): Promise<CapsuleSize | 
 /**
  * What Map Check reads off the disk: every file of the project, what each material of `worn`
  * (`wornMaterials`) cites, read from the state a move rewrites (`materialEditorState`): the paths
- * checked are the paths a move would follow; the capsule of the pawn the scene spawns; and what
- * the events do then as the game plays each sequence of `played` (`playedSequences`) and the game
- * mode's start sequence `opening` (its `sequence`), what they nest and what they play next, a name
- * found first among those the players play (`staged`).
+ * checked are the paths a move would follow; the capsule of the pawn the scene spawns; what the
+ * buttons of the interfaces `gui` the scene shows (`gameModeOf(…).gui`) do when clicked; and what
+ * the events do then as the game plays each sequence of `played` (`playedSequences`), those the
+ * clicks play and the game mode's start sequence `opening` (its `sequence`), what they nest and
+ * what they play next, a name found first among those the players play (`staged`).
  */
 export async function mapCheckFacts(
   fs: FileSystem,
@@ -155,6 +188,7 @@ export async function mapCheckFacts(
   played: readonly string[],
   staged: readonly string[],
   opening?: string,
+  gui: readonly string[] = [],
 ): Promise<MapCheckFacts> {
   const listing = await projectFiles(fs)
   const { files, entries } = cachedOn(byPath, listing, () => ({
@@ -164,7 +198,15 @@ export async function mapCheckFacts(
   const cited = cachedOn(citedIn, fs, () => new Map<string, Held<string[]>>())
   const capsules = cachedOn(capsulesIn, fs, () => new Map<string, Held<CapsuleSize | undefined>>())
   const body = pawn ? entries.get(pawn) : undefined
-  const [read, capsule, sequences] = await Promise.all([
+  const shown = cachedOn(clicksIn, fs, () => new Map<string, Held<GuiClick[]>>())
+  const clicked = Promise.all(
+    // A scene naming one interface twice shows it once.
+    [...new Set(gui)].flatMap(path => {
+      const entry = entries.get(path)
+      return entry ? [heldOf(shown, entry, () => clicksOf(fs, path))] : []
+    }),
+  ).then(each => each.flat())
+  const [read, capsule, clicks, sequences] = await Promise.all([
     Promise.all(
       worn.flatMap(path => {
         const entry = entries.get(path)
@@ -174,7 +216,12 @@ export async function mapCheckFacts(
       }),
     ),
     body ? heldOf(capsules, body, () => pawnCapsule(fs, body.path)) : undefined,
-    sequencesRead(fs, entries, played, staged, opening).then(playedThens),
+    clicked,
+    clicked.then(clicks =>
+      sequencesRead(fs, entries, [...played, ...clickedSequences(clicks)], staged, opening).then(
+        playedThens,
+      ),
+    ),
   ])
-  return { files, materials: new Map(read), capsule, sequences }
+  return { files, materials: new Map(read), capsule, clicks, sequences }
 }

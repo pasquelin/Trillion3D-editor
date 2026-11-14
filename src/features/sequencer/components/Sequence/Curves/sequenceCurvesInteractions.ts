@@ -1,4 +1,4 @@
-import { usToSeconds, type Us } from '@shared/domain/time'
+import { snapToFrame, usToSeconds, type Us } from '@shared/domain/time'
 import { snap } from '@shared/numeric'
 import { runAction } from '@/core/actions/registry'
 import { newEditGesture } from '@/core/gesture'
@@ -6,11 +6,28 @@ import type { CurveKeyRef } from '@/engines/timeline/sequenceCurvePainter'
 import type { HandleSide, Sequence } from '@/model/sequence'
 import { editKeys, moveKeys, type KeyChange } from '@/model/sequenceEdits'
 
+/**
+ * A key held on the Curve Editor: where it is dragged to (`at`, `value`), and the instant under
+ * the pointer as it was pressed (`from`).
+ */
+type KeyGrab = { kind: 'key'; ref: CurveKeyRef; at: Us; value: number; from: Us }
+
 /** What a press on the Curve Editor holds until its release. */
 export type CurveGrab =
   | { kind: 'scrub' }
-  | { kind: 'key'; ref: CurveKeyRef; at: Us; value: number }
+  | KeyGrab
   | { kind: 'handle'; ref: CurveKeyRef; side: HandleSide; slope: number }
+
+/**
+ * A key held, its pointer now over the instant `time` and the value `value`: on the frame the
+ * pointer reached, or at its very instant while the pointer stays on the frame it was pressed on —
+ * a drag up or down moves its value alone, a key off the frames keeping its time.
+ */
+export function keyDragged(grab: KeyGrab, time: Us, value: number, fps: number): KeyGrab {
+  const frame = snapToFrame(Math.max(0, time), fps)
+  const still = frame === snapToFrame(Math.max(0, grab.from), fps)
+  return { ...grab, at: still ? grab.ref.time : frame, value }
+}
 
 /** What a drag has made of the sequence so far: the edits its release will commit. */
 export function curveDragged(sequence: Sequence, trackId: string, grab: CurveGrab): Sequence {
