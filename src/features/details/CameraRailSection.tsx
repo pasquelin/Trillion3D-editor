@@ -5,6 +5,7 @@ import { PropertySection } from '@/components/PropertySection'
 import { QuietNote } from '@/components/QuietNote'
 import { Vec3Field } from '@/components/rows'
 import { ToolButton } from '@/components/ToolButton'
+import { ownKeys } from '@/features/sequencer/components/FieldKeyButton'
 import { TIP_BOTTOM, TIP_LEFT } from '@/helpers/tooltip'
 import type { ActorOf, Vec3 } from '@/model/level'
 import type { FieldValue, PropertyField } from '@shared/domain/propertySpec'
@@ -34,7 +35,8 @@ function pointAfter(points: readonly Vec3[]): Vec3 {
 
 /**
  * Details › a camera rail, the reference editor's Camera Rig Rail: where its mount stands along
- * it and whether the mount faces the way it runs, then its points, each a place in its frame, one
+ * it — keyed at the head by its key while a sequence's tab is in front (`ownKeys`) — and whether
+ * the mount faces the way it runs, then its points, each a place in its frame, one
  * added past the last or taken away down to two. Rails edited together whose points differ show
  * them none: one list cannot stand for several.
  */
@@ -53,6 +55,7 @@ export function CameraRailSections({ actor }: { actor: ActorOf<'cameraRail'> }) 
         labelPrefix="details.cameraRail.fields."
         hintPrefix="details.cameraRail.fieldHints."
         onChange={write}
+        actionFor={ownKeys}
       />
       <RailPoints actor={actor} />
     </>

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { patchedActor } from './edits'
-import { at, createActor, emptyLevel, IDENTITY, railCamera } from './factory'
+import { at, createActor, emptyLevel, IDENTITY, rigCamera } from './factory'
 import type { Actor, ActorOf } from './level'
 import { hungTransform } from './mounts'
 import { worldTransformOf } from './playerGround'
+import { quatOf, rotated } from './transforms'
 
 /** To the millimetre: the engine reads a length back to the parameter within a ten-thousandth. */
 const close = (actual: readonly number[], expected: readonly number[]) =>
@@ -18,8 +19,20 @@ function railWithCamera(points: ActorOf<'cameraRail'>['points'], share: number, 
     lockOrientation: lock,
     transform: at([10, 0, 0]),
   }) as ActorOf<'cameraRail'>
-  const camera = railCamera(rail)
+  const camera = rigCamera(rail)
   return { rail, camera, level: { ...emptyLevel('Rail'), actors: [rail, camera] as Actor[] } }
+}
+
+/** A crane ten metres along X, its arm as `arm` says, and its camera. */
+function craneWithCamera(arm: Partial<ActorOf<'cameraCrane'>>) {
+  // `as`: the factory's crane, patched with its own fields.
+  const crane = patchedActor(createActor('cameraCrane'), {
+    ...arm,
+    transform: at([10, 0, 0]),
+  }) as ActorOf<'cameraCrane'>
+  const camera = rigCamera(crane)
+  const level = { ...emptyLevel('Crane'), actors: [crane, camera] as Actor[] }
+  return worldTransformOf(level, camera)
 }
 
 describe('what a rig hangs its children on', () => {
@@ -65,5 +78,30 @@ describe('what a rig hangs its children on', () => {
     const placed = worldTransformOf(locked.level, locked.camera)
     close(placed.position, [11, 1.6, -1])
     close(placed.rotation, [0, -45, 0])
+  })
+
+  // The reference's crane: the pivot 0.7 m up, the mount 0.15 m under the arm's end.
+  it('stands a crane’s camera under its arm’s end, level and facing ahead while unlocked', () => {
+    const rest = craneWithCamera({})
+    close(rest.position, [10, 0.55, -5])
+    close(rest.rotation, [0, 0, 0])
+    // Raised straight up, the arm holds the mount five metres over the pivot, the camera level.
+    const raised = craneWithCamera({ armPitch: 90 })
+    close(raised.position, [10, 5.7, -0.15])
+    close(raised.rotation, [0, 0, 0])
+    // Swung a quarter turn to the left, as an actor turns about Y, and shorter.
+    const swung = craneWithCamera({ armYaw: 90, armLength: 3 })
+    close(swung.position, [7, 0.55, 0])
+    close(swung.rotation, [0, 0, 0])
+  })
+
+  it('turns the crane’s camera with the arm on each axis its mount is locked on', () => {
+    const arm = { armPitch: 30, armYaw: 90 }
+    close(craneWithCamera({ ...arm, lockMountPitch: true }).rotation, [30, 0, 0])
+    close(craneWithCamera({ ...arm, lockMountYaw: true }).rotation, [0, 90, 0])
+    // Both: it looks along the arm, swung left and raised 30°, kept upright.
+    const both = craneWithCamera({ ...arm, lockMountPitch: true, lockMountYaw: true })
+    close(rotated([0, 0, -1], quatOf(both.rotation)), [-Math.cos(Math.PI / 6), 0.5, 0])
+    close(rotated([1, 0, 0], quatOf(both.rotation)), [0, 0, -1])
   })
 })

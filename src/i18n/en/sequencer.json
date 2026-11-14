@@ -75,7 +75,10 @@
       "active": "Active",
       "animation": "Animation",
       "spawned": "Spawned",
-      "mountPosition": "Position on Rail"
+      "mountPosition": "Position on Rail",
+      "armLength": "Crane Arm Length",
+      "armPitch": "Crane Pitch",
+      "armYaw": "Crane Yaw"
     },
     "propertyHint": {
       "transform": "Where the actor stands, how it is turned and its size, axis by axis",
@@ -83,7 +86,10 @@
       "active": "Activates or deactivates the particle effect, from one key to the next: at 0 it stops spawning, its particles finish their lives",
       "animation": "The clips the character plays, as blocks on the band, over its own animation: they blend into one another and into its own",
       "spawned": "Makes the actor the sequence spawns exist, from one key to the next: at 0 it leaves the world — not drawn, no light, no sound —, at 1 it comes back in the pose its tracks give it. Without this track, it exists from play to stop — in a subsequence, for its section",
-      "mountPosition": "Where the rail’s mount, and the camera it carries, stands, from 0 at the first point to 1 at the last, by length: a tracking shot"
+      "mountPosition": "Where the rail’s mount, and the camera it carries, stands, from 0 at the first point to 1 at the last, by length: a tracking shot",
+      "armLength": "How far the crane’s arm reaches out with the mount and the camera it carries, in metres from its pivot",
+      "armPitch": "How far the crane’s arm tilts, in degrees: positive raises its end, carrying the camera up",
+      "armYaw": "How far the crane’s arm swings round its base, in degrees: positive to the left, carrying the camera round"
     },
     "fieldHint": "The engine setting {{name}} of the actor, keyed over the sequence’s clock",
     "unbind": "Remove {{name}} from the sequence",
@@ -184,7 +190,10 @@
       "b": "Blue",
       "active": "Active",
       "spawned": "Spawned",
-      "mountPosition": "Position on Rail"
+      "mountPosition": "Position on Rail",
+      "armLength": "Crane Arm Length",
+      "armPitch": "Crane Pitch",
+      "armYaw": "Crane Yaw"
     },
     "channelHint": {
       "locationX": "Where the actor stands on the X axis, in metres, at this instant",
@@ -202,7 +211,10 @@
       "b": "The share of blue in the colour at this instant, from 0 to 1",
       "active": "Ticked, the effect spawns particles from this key on; unticked, it stops spawning and those in flight finish their lives",
       "spawned": "Ticked, the actor is in the world from this key on; unticked, it leaves it until the next key",
-      "mountPosition": "The share of the rail’s length the mount stands at at this instant: 0 at the first point, 1 at the last"
+      "mountPosition": "The share of the rail’s length the mount stands at at this instant: 0 at the first point, 1 at the last",
+      "armLength": "The arm’s length at this instant, in metres from its pivot",
+      "armPitch": "The arm’s pitch at this instant, in degrees: positive up",
+      "armYaw": "The arm’s yaw at this instant, in degrees: positive to the left"
     },
     "arrive": "Slope in (/s)",
     "arriveHint": "How much the value changes per second as the curve arrives at the key: 0 flat, positive rising, negative falling",

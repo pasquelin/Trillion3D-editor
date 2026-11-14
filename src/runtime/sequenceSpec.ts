@@ -39,7 +39,7 @@ import {
 import type { EasedShot } from './cutBlend'
 import { fieldHolders, type Colour } from './fieldOwners'
 import { effectAt } from './particles/effects'
-import { railTarget } from './mounts'
+import { rigTarget } from './mounts'
 import type { ComposedSequence } from './sequenceCompose'
 import { spawnedSteps } from './sequenceSpawned'
 import { lastAtOrBefore } from './animation/curveMath'
@@ -675,12 +675,15 @@ function tracksOf(
     // Its spawnable's, with its sections and its other holders' (`spawnedSteps`).
     case 'spawned':
       return []
-    // The rail's mount glides along it, carrying what hangs on it (`railTarget`).
-    case 'mountPosition': {
-      const target = railTarget(object)
+    // A rig's mount moves — along a rail, with a crane's arm —, carrying what hangs on it.
+    case 'mountPosition':
+    case 'armLength':
+    case 'armPitch':
+    case 'armYaw': {
+      const target = rigTarget(object, track.property)
       const channel = curveOf(c[0], window)
       return target && channel
-        ? [{ kind: 'number', target, property: 'position', channel, completion }]
+        ? [{ kind: 'number', target, property: 'value', channel, completion }]
         : []
     }
   }

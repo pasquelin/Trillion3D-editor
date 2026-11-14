@@ -1,5 +1,6 @@
 import type { Object3D } from 'trillion3d'
 import type { Actor } from '@/model/level'
+import { rigSettingOf } from '@/model/mounts'
 import type { FieldTarget, FieldType, TrackKind } from '@/model/sequence'
 import { channelsOfPacked, packedColour, toSrgb } from '@shared/domain/color'
 import { withoutNulls } from '@shared/collections'
@@ -9,7 +10,7 @@ import { fieldOwners, isColour } from './fieldOwners'
 import { lensFields, lensOf } from './lens'
 import { lightParameters } from './lightParams'
 import { materialRecipe } from './materialParams'
-import { railShareOf } from './mounts'
+import { rigValueOf } from './mounts'
 import { effectAt } from './particles/effects'
 
 /** Four decimals: what a key holds is read back from an object, not carried to the last bit. */
@@ -45,10 +46,14 @@ export function currentValues(kind: TrackKind, actor: Actor, object: Object3D | 
     // A spawnable's stand-in out of the view hangs from nothing (`standIns.ts`).
     case 'spawned':
       return [object && !object.parent ? 0 : 1]
-    case 'mountPosition': {
-      const share = object ? railShareOf(object) : null
-      if (share !== null) return [snap(share, PRECISION)]
-      return [actor.kind === 'cameraRail' ? actor.mountPosition : undefined]
+    // A rig's, as its mount stands now — a sequence's, in a preview.
+    case 'mountPosition':
+    case 'armLength':
+    case 'armPitch':
+    case 'armYaw': {
+      const held = object ? rigValueOf(object, kind.property) : null
+      if (held !== null) return [snap(held, PRECISION)]
+      return [rigSettingOf(actor, kind.property)]
     }
     case 'field': {
       const [owner] = object ? fieldOwners(kind.target, actor, object, null) : []

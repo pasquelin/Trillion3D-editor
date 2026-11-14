@@ -45,6 +45,7 @@
       "camera": "Sudut pandang; kamera utama memulai game tanpa pemain",
       "springArm": "Batang tempat kamera bidak tergantung: menahannya mundur dan mendekatkannya di depan dinding",
       "cameraRail": "Sebuah rel tempat kamera meluncur untuk tracking shot: sebuah sekuens menganimasikan posisinya di rel. Datang bersama kameranya yang sudah terpasang",
+      "cameraCrane": "Sebuah crane yang lengannya membawa kamera untuk pengambilan gambar dari ketinggian: sekuens menganimasikan panjang, pitch, dan yaw-nya. Crane ini hadir dengan kameranya sudah terpasang pada dudukan",
       "bodyCapsule": "Tubuh bidak sebagaimana fisika menahannya: ia berjalan, menabrak, dan jatuh sesuai ukurannya",
       "group": "Aktor kosong untuk menampung dan memindahkan aktor lain bersama-sama",
       "sphere": "Bola halus, 48 segmen kali 24",

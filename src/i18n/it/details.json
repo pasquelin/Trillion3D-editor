@@ -8,6 +8,7 @@
       "bone": "Osso",
       "springArm": "Braccio a molla",
       "cameraRail": "Binario della camera",
+      "cameraCrane": "Gru per camera",
       "bodyCapsule": "Capsula",
       "playerStart": "Partenza del giocatore",
       "trigger": "Attivatore",
@@ -606,6 +607,23 @@
       "removePointHint": "Rimuove questo punto: la curva unisce il punto precedente al punto successivo",
       "keepTwo": "Un binario mantiene almeno due punti: aggiungine uno prima di rimuoverne un altro",
       "pointsDiffer": "I binari scelti non hanno gli stessi punti: sceglierne uno solo per modificarli."
+    },
+    "cameraCrane": {
+      "title": "Comandi della gru",
+      "fields": {
+        "armLength": "Lunghezza del braccio (m)",
+        "armPitch": "Inclinazione del braccio (°)",
+        "armYaw": "Rotazione del braccio (°)",
+        "lockMountPitch": "Inclinazione del supporto bloccata sul braccio",
+        "lockMountYaw": "Rotazione del supporto bloccata sul braccio"
+      },
+      "fieldHints": {
+        "armLength": "Distanza dal perno, a 0,7 m sopra la base, all’estremità del braccio, sotto cui pende il supporto con la camera che porta. Una sequenza la anima con la sua traccia Lunghezza del braccio",
+        "armPitch": "Quanto si inclina il braccio: positivo, la sua estremità sale; negativo, scende; 0, orizzontale. Una sequenza la anima con la sua traccia Inclinazione del braccio per una salita o una discesa di gru",
+        "armYaw": "Quanto ruota il braccio attorno alla base, come un attore ruota attorno a Y: positivo verso sinistra, 0 dritto davanti alla base (−Z). Una sequenza la anima con la sua traccia Rotazione del braccio per una panoramica",
+        "lockMountPitch": "Attivato, il supporto si inclina con il braccio e punta la camera nella sua direzione; disattivato, resta orizzontale",
+        "lockMountYaw": "Attivato, il supporto ruota con il braccio e orienta la camera nella sua direzione; disattivato, guarda sempre dritto davanti alla base"
+      }
     },
     "bodyCapsule": {
       "categories": {

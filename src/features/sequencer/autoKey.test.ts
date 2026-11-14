@@ -184,6 +184,32 @@ describe("the Sequencer's Auto Key", () => {
     expect(useLevelStore.getState().level?.actors.find(one => one.id === rail.id)).toEqual(rail)
   })
 
+  it('keys the arm of a camera crane, each setting its own track, the crane kept at rest', () => {
+    // `as`: `createActor` answers the union; this one is asked for a crane.
+    const crane = createActor('cameraCrane', { name: 'Crane' }) as ActorOf<'cameraCrane'>
+    const level = addActors(emptyLevel('Main'), [crane])
+    openLevel('Scenes/Main.scene.json', level)
+    let serial = 0
+    const bound = bindActors(emptySequence('cinematic', level.id), [crane], () => `id${++serial}`)
+    sequenceDocuments.hold(PATH, bound)
+    useSequencer.setState({ previewing: PATH })
+    patchSequencerView(PATH, { autoKey: true, playhead: SECOND })
+    release = holdAutoKey()
+    const swung = { ...crane, armPitch: 30, armYaw: -45, lockMountPitch: true }
+    editLevel('crane:1', current => replaceActor(current, swung))
+    const tracks = sequenceDocuments.held(PATH).value.bindings[0]?.tracks ?? []
+    const keysOf = (property: string) =>
+      tracks
+        .find(track => track.property === property)
+        ?.channels[0]?.keys.map(key => [key.time, key.value])
+    expect(keysOf('armPitch')).toEqual([[SECOND, 30]])
+    expect(keysOf('armYaw')).toEqual([[SECOND, -45]])
+    expect(keysOf('armLength')).toBeUndefined()
+    // The lock no track keys stays the scene's.
+    const kept = useLevelStore.getState().level?.actors.find(one => one.id === crane.id)
+    expect(kept).toEqual({ ...crane, lockMountPitch: true })
+  })
+
   // Any engine setting Details writes by name, as the reference editor's Auto Key keys any
   // property: the scene keeps the very actor it had, no step of its own.
   it('keys any engine setting of a bound actor, the scene keeping the actor at rest', async () => {

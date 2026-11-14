@@ -99,11 +99,35 @@ export type SequenceChannel = z.infer<typeof SequenceChannel>
  * What a track drives on its actor, beside an engine setting of it (a `field` track): its transform
  * (nine channels), its visibility (one, 0 or 1, held from key to key), a particle effect's spawning
  * (one, held), a spawnable's being in the world at all — the reference's Spawned track (one, held),
- * a camera rail's mount position (one, 0 to 1 along it).
+ * a camera rail's mount position (one, 0 to 1 along it), a camera crane's arm length, pitch and yaw
+ * (one each, as the reference's crane keys its three).
  */
-export const OwnProperty = z.enum(['transform', 'visible', 'active', 'spawned', 'mountPosition'])
+export const OwnProperty = z.enum([
+  'transform',
+  'visible',
+  'active',
+  'spawned',
+  'mountPosition',
+  'armLength',
+  'armPitch',
+  'armYaw',
+])
 export type OwnProperty = z.infer<typeof OwnProperty>
 export const OWN_PROPERTIES = OwnProperty.options
+
+/**
+ * The own tracks that key a camera rig's setting of the same name, the editor's and no engine
+ * object's (`rigSettingOf`): a rail's mount position, a crane's arm.
+ */
+export type RigSetting = Extract<OwnProperty, 'mountPosition' | 'armLength' | 'armPitch' | 'armYaw'>
+const RIG_SETTINGS: ReadonlySet<OwnProperty> = new Set<RigSetting>([
+  'mountPosition',
+  'armLength',
+  'armPitch',
+  'armYaw',
+])
+export const isRigSetting = (property: OwnProperty): property is RigSetting =>
+  RIG_SETTINGS.has(property)
 
 /**
  * The engine object a field track keys on its actor: a mesh's node (`object`) or its material, a
@@ -235,8 +259,11 @@ const OWN_FACTS: Record<
   },
   // A spawnable's alone (`isSpawnable`): it stands in the world while 1, out of it at 0.
   spawned: { channels: ['spawned'], spawnable: true, interpolation: 'constant', holds: true },
-  // A camera rail's own setting, the editor's and no engine object's: an own track, as `active`.
+  // A camera rig's own settings, the editor's and no engine object's: own tracks, as `active`.
   mountPosition: { channels: ['mountPosition'], kinds: ['cameraRail'], interpolation: 'cubic' },
+  armLength: { channels: ['armLength'], kinds: ['cameraCrane'], interpolation: 'cubic' },
+  armPitch: { channels: ['armPitch'], kinds: ['cameraCrane'], interpolation: 'cubic' },
+  armYaw: { channels: ['armYaw'], kinds: ['cameraCrane'], interpolation: 'cubic' },
 }
 
 const RGB = ['r', 'g', 'b']
@@ -357,7 +384,7 @@ export type SequenceAnimTrack = z.infer<typeof SequenceAnimTrack>
 /**
  * What only a scene holds, never an actor a sequence carries: where its player starts, its
  * volumes — a trigger's events, an audio volume's walls round its sounds —, a joint between its
- * bodies, a group of its actors or a camera rail carrying its camera, where a sequence's own hangs
+ * bodies, a group of its actors or a camera rig carrying its camera, where a sequence's own hangs
  * from nothing, and a sequence player, which plays a sequence in the scene that holds it.
  */
 const SCENE_ONLY: ReadonlySet<string> = new Set<ActorKind>([
@@ -365,6 +392,7 @@ const SCENE_ONLY: ReadonlySet<string> = new Set<ActorKind>([
   'trigger',
   'group',
   'cameraRail',
+  'cameraCrane',
   'constraint',
   'audioVolume',
   'sequencePlayer',

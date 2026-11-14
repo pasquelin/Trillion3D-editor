@@ -8,6 +8,7 @@
       "bone": "Knochen",
       "springArm": "Federarm",
       "cameraRail": "Kameraschiene",
+      "cameraCrane": "Kamerakran",
       "bodyCapsule": "Kapsel",
       "playerStart": "Spielerstart",
       "trigger": "Auslöser",
@@ -606,6 +607,23 @@
       "removePointHint": "Entfernt diesen Punkt: Die Kurve verbindet den vorherigen Punkt mit dem nächsten",
       "keepTwo": "Eine Schiene behält mindestens zwei Punkte: Fügen Sie einen hinzu, bevor Sie einen entfernen",
       "pointsDiffer": "Die gewählten Schienen haben nicht dieselben Punkte: Wählen Sie nur eine aus, um sie zu bearbeiten."
+    },
+    "cameraCrane": {
+      "title": "Kransteuerung",
+      "fields": {
+        "armLength": "Armlänge (m)",
+        "armPitch": "Armneigung (°)",
+        "armYaw": "Armdrehung (°)",
+        "lockMountPitch": "Neigung der Halterung am Arm fixiert",
+        "lockMountYaw": "Drehung der Halterung am Arm fixiert"
+      },
+      "fieldHints": {
+        "armLength": "Abstand vom Drehpunkt, 0,7 m über dem Sockel, bis zum Ende des Arms, unter dem die Halterung mit ihrer Kamera hängt. Eine Sequenz animiert ihn über ihre Spur Armlänge",
+        "armPitch": "Wie stark sich der Arm neigt: positiv, sein Ende steigt; negativ, es sinkt; 0, waagerecht. Eine Sequenz animiert sie über ihre Spur Armneigung für eine Kranfahrt nach oben oder unten",
+        "armYaw": "Wie stark sich der Arm um den Sockel dreht, wie sich ein Akteur um Y dreht: positiv nach links, 0 geradeaus vor den Sockel (−Z). Eine Sequenz animiert sie über ihre Spur Armdrehung für einen Schwenk",
+        "lockMountPitch": "Aktiviert, neigt sich die Halterung mit dem Arm und richtet die Kamera in dessen Richtung aus; deaktiviert, bleibt sie waagerecht",
+        "lockMountYaw": "Aktiviert, dreht sich die Halterung mit dem Arm und richtet die Kamera in dessen Richtung aus; deaktiviert, blickt sie immer geradeaus vor den Sockel"
+      }
     },
     "bodyCapsule": {
       "categories": {

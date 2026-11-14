@@ -45,6 +45,7 @@
       "camera": "Un punto de vista; la cámara principal inicia el juego sin jugador",
       "springArm": "La pértiga de la que cuelga la cámara del peón: la mantiene alejada y la acerca delante de una pared.",
       "cameraRail": "Un raíl por el que se desliza una cámara para un travelling: una secuencia anima su posición en el raíl. Viene con su cámara puesta encima",
+      "cameraCrane": "Una grúa cuyo brazo lleva una cámara para planos en altura: una secuencia anima su longitud, su inclinación y su giro. Llega con su cámara colocada en la montura",
       "bodyCapsule": "El cuerpo del peón tal como lo sostiene la física: camina, choca y cae a su tamaño.",
       "group": "Un actor vacío para agrupar y mover otros actores juntos",
       "sphere": "Una bola lisa, 48 segmentos por 24",

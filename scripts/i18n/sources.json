@@ -1771,6 +1771,7 @@
     "bone": "b1e013",
     "springArm": "c65c9f",
     "cameraRail": "8573c9",
+    "cameraCrane": "f94efc",
     "bodyCapsule": "e1d067",
     "playerStart": "824994",
     "trigger": "16a290",
@@ -2369,6 +2370,23 @@
     "removePointHint": "898904",
     "keepTwo": "f478d1",
     "pointsDiffer": "f4c96c"
+   },
+   "cameraCrane": {
+    "title": "58c0a0",
+    "fields": {
+     "armLength": "eb99ab",
+     "armPitch": "261287",
+     "armYaw": "3edf45",
+     "lockMountPitch": "6fd68f",
+     "lockMountYaw": "923a20"
+    },
+    "fieldHints": {
+     "armLength": "a023a2",
+     "armPitch": "d900d8",
+     "armYaw": "8655c1",
+     "lockMountPitch": "5ed1ee",
+     "lockMountYaw": "c3c5a4"
+    }
    },
    "bodyCapsule": {
     "categories": {
@@ -18896,6 +18914,7 @@
     "camera": "7f3c9c",
     "springArm": "bd8301",
     "cameraRail": "e3fca1",
+    "cameraCrane": "2a6e2d",
     "bodyCapsule": "8e6461",
     "group": "cfc93c",
     "sphere": "96f4ab",
@@ -20040,7 +20059,10 @@
     "active": "95b5cf",
     "animation": "1ac879",
     "spawned": "57a1a8",
-    "mountPosition": "e11608"
+    "mountPosition": "e11608",
+    "armLength": "adcba9",
+    "armPitch": "6cdeb9",
+    "armYaw": "de293a"
    },
    "propertyHint": {
     "transform": "db948d",
@@ -20048,7 +20070,10 @@
     "active": "fadbfa",
     "animation": "061587",
     "spawned": "d47f36",
-    "mountPosition": "6f75e0"
+    "mountPosition": "6f75e0",
+    "armLength": "f7e46b",
+    "armPitch": "e1f1c3",
+    "armYaw": "ed68c2"
    },
    "fieldHint": "49ee38",
    "unbind": "0a38e9",
@@ -20149,7 +20174,10 @@
     "b": "aa0b21",
     "active": "95b5cf",
     "spawned": "57a1a8",
-    "mountPosition": "e11608"
+    "mountPosition": "e11608",
+    "armLength": "adcba9",
+    "armPitch": "6cdeb9",
+    "armYaw": "de293a"
    },
    "channelHint": {
     "locationX": "a72ca5",
@@ -20167,7 +20195,10 @@
     "b": "38a49e",
     "active": "849da1",
     "spawned": "9f9020",
-    "mountPosition": "2423b9"
+    "mountPosition": "2423b9",
+    "armLength": "3e09cb",
+    "armPitch": "22b3d8",
+    "armYaw": "76aabd"
    },
    "arrive": "db5039",
    "arriveHint": "b4bd50",

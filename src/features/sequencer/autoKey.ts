@@ -9,10 +9,12 @@ import { newId } from '@/helpers/ids'
 import { sameValues } from '@/helpers/objects'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
+import { rigSettingOf } from '@/model/mounts'
 import {
   appliesTo,
   EDITOR_TRACKS,
   fieldTargetsOf,
+  isRigSetting,
   OWN_PROPERTIES,
   trackKey,
   type FieldTarget,
@@ -76,8 +78,11 @@ function ownAtRest(property: OwnProperty, before: Actor, after: Actor): Actor {
   if (property === 'visible') return { ...after, visible: before.visible }
   if (before.kind === 'particleEffect' && after.kind === 'particleEffect')
     return { ...after, autoActivate: before.autoActivate }
-  if (before.kind === 'cameraRail' && after.kind === 'cameraRail')
-    return { ...after, mountPosition: before.mountPosition }
+  // A rig's setting, its actor's field of the track's name: a rail's mount position, a crane's arm.
+  if (isRigSetting(property) && before.kind === after.kind) {
+    const rest = rigSettingOf(before, property)
+    return rest === undefined ? after : { ...after, [property]: rest }
+  }
   return after
 }
 

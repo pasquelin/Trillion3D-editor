@@ -23,8 +23,9 @@ type DrawnChange = {
 }
 
 /** What makes a new object, by kind. An editor marker that draws nothing of its actor's fields (a
- *  camera, a sound, an effect, a joint) is kept through every edit; a spring arm's rod and a
- *  capsule's cage are drawn of their size, a camera rail's rod of its points. */
+ *  camera, a sound, an effect, a joint) is kept through every edit, a camera crane's too: its arm
+ *  swings and stretches on nodes of its own (`hangBoom`). A spring arm's rod and a capsule's cage
+ *  are drawn of their size, a camera rail's rod of its points. */
 function objectKey(actor: Actor, editor: boolean): unknown[] {
   switch (actor.kind) {
     case 'light':

@@ -8,6 +8,7 @@
       "bone": "Os",
       "springArm": "Bras ressort",
       "cameraRail": "Rail de caméra",
+      "cameraCrane": "Grue de caméra",
       "bodyCapsule": "Capsule",
       "playerStart": "Départ du joueur",
       "trigger": "Déclencheur",
@@ -606,6 +607,23 @@
       "removePointHint": "Retire ce point : la courbe relie le point d’avant au point d’après",
       "keepTwo": "Un rail garde au moins deux points : ajoutez-en un avant d’en retirer",
       "pointsDiffer": "Les rails choisis n’ont pas les mêmes points : choisissez-en un seul pour les modifier."
+    },
+    "cameraCrane": {
+      "title": "Commandes de la grue",
+      "fields": {
+        "armLength": "Longueur du bras (m)",
+        "armPitch": "Tangage du bras (°)",
+        "armYaw": "Lacet du bras (°)",
+        "lockMountPitch": "Tangage de la monture verrouillé sur le bras",
+        "lockMountYaw": "Lacet de la monture verrouillé sur le bras"
+      },
+      "fieldHints": {
+        "armLength": "Distance du pivot, à 0,7 m au-dessus du socle, au bout du bras, sous lequel pend la monture avec la caméra qu’elle porte. Une séquence l’anime par sa piste Longueur du bras",
+        "armPitch": "De combien le bras s’incline : positif, son bout monte ; négatif, il descend ; 0, à l’horizontale. Une séquence l’anime par sa piste Tangage du bras pour une montée ou une descente de grue",
+        "armYaw": "De combien le bras tourne autour du socle, comme un acteur tourne autour de Y : positif vers la gauche, 0 droit devant le socle (−Z). Une séquence l’anime par sa piste Lacet du bras pour un balayage",
+        "lockMountPitch": "Activé, la monture s’incline avec le bras et pointe la caméra dans son sens ; désactivé, elle reste à l’horizontale",
+        "lockMountYaw": "Activé, la monture tourne avec le bras et oriente la caméra dans son sens ; désactivé, elle regarde toujours droit devant le socle"
+      }
     },
     "bodyCapsule": {
       "categories": {

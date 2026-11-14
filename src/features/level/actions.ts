@@ -6,7 +6,7 @@ import { defineAction, editContext, type ActionDef } from '@/core/actions/regist
 import { jointMove, SCENE_HISTORY } from '@/features/sequencer/jointHistory'
 import { KEPT, LeavingAnswer, settleLeaving } from '@/features/shell/Document/unsavedDocuments'
 import type { HeldDocument } from '@/features/shell/documents'
-import { createActor, createComponent, railCamera } from '@/model/factory'
+import { createActor, createComponent, isCameraRig, rigCamera } from '@/model/factory'
 import {
   addActors,
   duplicateActors,
@@ -77,6 +77,7 @@ const KINDS = [
   'group',
   'springArm',
   'cameraRail',
+  'cameraCrane',
   'bodyCapsule',
   'playerStart',
   'trigger',
@@ -93,7 +94,7 @@ export const NewActor = z.object({
   kind: z
     .enum(KINDS)
     .describe(
-      'mesh = a shape; springArm = a pawn\'s camera boom, its Camera child at its socket (patch { character: the arm\'s engine fields, by name (engine.schema objects=character, arm…; level.actorSchema) }); cameraRail = a camera rail, a curve whose mount a camera glides along, unseen in the game: it comes with its Camera on the mount, 1.6 m up and looking along the rail (patch { points: [[x, y, z], …] at least two, metres in its frame, the whole list at once; mountPosition: 0 at the first point to 1 at the last, by length; lockOrientation: the mount faces the way the rail runs }; a Level Sequence keys its mountPosition track for a tracking shot, a cut on the camera filming it); bodyCapsule = a pawn\'s body capsule, its centre at its origin, its model under it (patch { character: { capsuleHeight, capsuleRadius } }); playerStart = where the player spawns; trigger = invisible volume that fires script events; constraint = a joint holding two bodies (actorA, actorB ids) or one to the world; particleEffect = plays a particle system (patch { system: "Effects/Fire.particles.json", autoActivate, parameters }); ambientSound = plays a sound where it stands (patch { sound: "Audio/Wind.ogg", autoActivate, loop, volume, pitch, group, attenuation: { radius, falloffDistance, curve, shape } }); audioVolume = a box of reverb and muffling walls (patch { extent, priority, reverb: { volume, decayTime }, ambientZone }); sequencePlayer = plays a Level Sequence in this scene, unseen in the game (patch { sequence: "Sequences/Intro.seq.json", when: start | trigger | event | script, trigger: a trigger actor\'s id, event, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, carryOver, skipKey: "Space", atEnd: nothing | openScene | playSequence, endScene: { scene, start }, endSequence, bindings: { bindingId: actorId } }; level.actorSchema { kind: "sequencePlayer" } says each)',
+      'mesh = a shape; springArm = a pawn\'s camera boom, its Camera child at its socket (patch { character: the arm\'s engine fields, by name (engine.schema objects=character, arm…; level.actorSchema) }); cameraRail = a camera rail, a curve whose mount a camera glides along, unseen in the game: it comes with its Camera on the mount, 1.6 m up and looking along the rail (patch { points: [[x, y, z], …] at least two, metres in its frame, the whole list at once; mountPosition: 0 at the first point to 1 at the last, by length; lockOrientation: the mount faces the way the rail runs }; a Level Sequence keys its mountPosition track for a tracking shot, a cut on the camera filming it); cameraCrane = a camera crane, an arm pivoting 0.7 m above its base with a mount hung under its end, unseen in the game: it comes with its Camera on the mount, looking out ahead (patch { armLength: metres from the pivot to the arm\'s end, 5 by default; armPitch: degrees, positive raises the end; armYaw: degrees round the base, positive to the left as an actor turns about Y; lockMountPitch / lockMountYaw: the mount tilts / swings with the arm, else it stays level / faces the base\'s −Z }; a Level Sequence keys its armLength, armPitch and armYaw tracks for a crane shot); bodyCapsule = a pawn\'s body capsule, its centre at its origin, its model under it (patch { character: { capsuleHeight, capsuleRadius } }); playerStart = where the player spawns; trigger = invisible volume that fires script events; constraint = a joint holding two bodies (actorA, actorB ids) or one to the world; particleEffect = plays a particle system (patch { system: "Effects/Fire.particles.json", autoActivate, parameters }); ambientSound = plays a sound where it stands (patch { sound: "Audio/Wind.ogg", autoActivate, loop, volume, pitch, group, attenuation: { radius, falloffDistance, curve, shape } }); audioVolume = a box of reverb and muffling walls (patch { extent, priority, reverb: { volume, decayTime }, ambientZone }); sequencePlayer = plays a Level Sequence in this scene, unseen in the game (patch { sequence: "Sequences/Intro.seq.json", when: start | trigger | event | script, trigger: a trigger actor\'s id, event, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, carryOver, skipKey: "Space", atEnd: nothing | openScene | playSequence, endScene: { scene, start }, endSequence, bindings: { bindingId: actorId } }; level.actorSchema { kind: "sequencePlayer" } says each)',
     ),
   shape: Shape.optional().describe('For kind mesh'),
   light: LightType.optional().describe('For kind light'),
@@ -128,9 +129,9 @@ export function makeActor(input: NewActor): Actor {
   return patchedActor(actor, { ...patch, transform, parentId: input.parentId ?? null })
 }
 
-/** A new actor and what it comes with: a camera rail its camera, on its mount, ready to film. */
+/** A new actor and what it comes with: a camera rig its camera, on its mount, ready to film. */
 const comingWith = (actor: Actor): Actor[] =>
-  actor.kind === 'cameraRail' ? [actor, railCamera(actor)] : [actor]
+  isCameraRig(actor) ? [actor, rigCamera(actor)] : [actor]
 
 /**
  * The actor `input` asks for, made and added to the level document `key`, one step of its history:
@@ -207,7 +208,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     name: 'level.addActor',
     title: 'actions.level.addActor',
     description:
-      "Adds one actor to the open scene and selects it. Returns its id — and, for a camera rail, the camera it comes with (`camera`). Units are metres and degrees; y is up. Refused, as every edit of the scene is, while the tab in front is a Level Sequence's showing a stage of its own: there, Place Actors and the Place menu place the sequence's own actor (levelSequence.spawn).",
+      "Adds one actor to the open scene and selects it. Returns its id — and, for a camera rail or crane, the camera it comes with (`camera`). Units are metres and degrees; y is up. Refused, as every edit of the scene is, while the tab in front is a Level Sequence's showing a stage of its own: there, Place Actors and the Place menu place the sequence's own actor (levelSequence.spawn).",
     input: NewActor,
     risk: 'edit',
     unavailable: noLevel,
@@ -215,8 +216,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
       const actor = addActorIn(useLevelStore.getState().document, input)
       selectActors([actor.id])
       const level = requireLevel()
-      const camera =
-        actor.kind === 'cameraRail' && level.actors.find(one => one.parentId === actor.id)
+      const camera = isCameraRig(actor) && level.actors.find(one => one.parentId === actor.id)
       return {
         ...summary(actorById(level, actor.id) ?? actor),
         ...(camera && { camera: summary(camera) }),
@@ -227,7 +227,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     name: 'level.addActors',
     title: 'actions.level.addActors',
     description:
-      'Adds several actors in one undo step (build a whole scene at once). Each item takes the same fields as level.addActor. Returns their ids in order, a camera rail followed by the camera it comes with.',
+      'Adds several actors in one undo step (build a whole scene at once). Each item takes the same fields as level.addActor. Returns their ids in order, a camera rail or crane followed by the camera it comes with.',
     input: z.object({ actors: z.array(NewActor).min(1).max(500) }),
     risk: 'edit',
     unavailable: noLevel,
@@ -241,7 +241,7 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     name: 'level.updateActor',
     title: 'actions.level.updateActor',
     description:
-      "Changes fields of an actor (`id`), or of several at once (`ids`, the same patch on each, one undo step): name, visible, tags, size, physics, mass; a mesh's material { kind: standard | physical | basic | lambert | phong | toon | shadow, color, roughness, metalness, emissive, opacity, map, normalMap, roughnessMap, metalnessMap, aoMap, emissiveMap (project image paths), where its maps go: uvMode (stretch: once over each face, as without one; repeat: tilesPerMetre times per metre of the shape; world: tilesPerMetre times per metre of the world, the pattern continuing from one object to the next and keeping its size when the object is scaled), tilesPerMetre, uvOffsetU and uvOffsetV (a slide, in repeats: 0.5 is half a picture), uvRotation (degrees about the middle of the picture), physical transmission / ior / thickness / clearcoat / sheen / specularIntensity and their maps }; a light's light (directional | point | spot | rectArea | ambient | hemisphere), color, intensity (lux for directional; for point, spot and rectArea in engine.light.intensityUnits, candelas on a new light, the engine's unitless scale when unset), distance, angle, innerAngle, iesProfile (a project .ies file: the measured shape of a point or spot light), sourceTexture (a project image a rectangle light is multiplied by); a camera's projection, fov, orthoHeight, near, far, zoom, overscan (0-1: it draws that much wider than its field), constrainAspectRatio (its picture keeps aspectRatio, black bars around it), aspectRatio (width over height, 16:9 by default), main; a cine camera's lens: focalLength (mm, 4–1000: set, the vertical fov follows from it and sensorHeight and a constrained picture keeps the sensor's shape; null takes it off, fov rules again), sensorWidth and sensorHeight (mm, the filmback; 23.76 × 13.365 by default); its focus while it is the view — the game's camera, a sequence's camera cut —, laid over the level's depth of field: focusMethod (none | manual | tracking), focusDistance (m, manual), focusActor (tracking: an actor id of the scene) and focusOffset (in that actor's frame), focusSmoothing (how fast a change eases, 0 at once), aperture (f-stop 1.2–22), bladeCount (4–16); its own post-process: camera.setPostProcess; a spring arm's character, the arm's engine fields, by name (engine.schema objects=character, arm…; level.actorSchema), hung where it stands; a camera rail's points (the whole list, at least two), mountPosition (0 to 1 along it, by length) and lockOrientation; a pawn capsule's character { capsuleHeight, capsuleRadius }; a sequence player's sequence, when, trigger, event, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, carryOver, skipKey, atEnd, endScene, endSequence and bindings ({ bindingId: actorId }, merged: an override given null is taken off). Nested objects (transform, material, size, character) merge one level deep, and a nested field set to null is cleared (a map taken off). level.actorSchema lists every field with its bounds. Engine fields beyond these: engine.setActorFields.",
+      "Changes fields of an actor (`id`), or of several at once (`ids`, the same patch on each, one undo step): name, visible, tags, size, physics, mass; a mesh's material { kind: standard | physical | basic | lambert | phong | toon | shadow, color, roughness, metalness, emissive, opacity, map, normalMap, roughnessMap, metalnessMap, aoMap, emissiveMap (project image paths), where its maps go: uvMode (stretch: once over each face, as without one; repeat: tilesPerMetre times per metre of the shape; world: tilesPerMetre times per metre of the world, the pattern continuing from one object to the next and keeping its size when the object is scaled), tilesPerMetre, uvOffsetU and uvOffsetV (a slide, in repeats: 0.5 is half a picture), uvRotation (degrees about the middle of the picture), physical transmission / ior / thickness / clearcoat / sheen / specularIntensity and their maps }; a light's light (directional | point | spot | rectArea | ambient | hemisphere), color, intensity (lux for directional; for point, spot and rectArea in engine.light.intensityUnits, candelas on a new light, the engine's unitless scale when unset), distance, angle, innerAngle, iesProfile (a project .ies file: the measured shape of a point or spot light), sourceTexture (a project image a rectangle light is multiplied by); a camera's projection, fov, orthoHeight, near, far, zoom, overscan (0-1: it draws that much wider than its field), constrainAspectRatio (its picture keeps aspectRatio, black bars around it), aspectRatio (width over height, 16:9 by default), main; a cine camera's lens: focalLength (mm, 4–1000: set, the vertical fov follows from it and sensorHeight and a constrained picture keeps the sensor's shape; null takes it off, fov rules again), sensorWidth and sensorHeight (mm, the filmback; 23.76 × 13.365 by default); its focus while it is the view — the game's camera, a sequence's camera cut —, laid over the level's depth of field: focusMethod (none | manual | tracking), focusDistance (m, manual), focusActor (tracking: an actor id of the scene) and focusOffset (in that actor's frame), focusSmoothing (how fast a change eases, 0 at once), aperture (f-stop 1.2–22), bladeCount (4–16); its own post-process: camera.setPostProcess; a spring arm's character, the arm's engine fields, by name (engine.schema objects=character, arm…; level.actorSchema), hung where it stands; a camera rail's points (the whole list, at least two), mountPosition (0 to 1 along it, by length) and lockOrientation; a camera crane's armLength, armPitch, armYaw, lockMountPitch and lockMountYaw; a pawn capsule's character { capsuleHeight, capsuleRadius }; a sequence player's sequence, when, trigger, event, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, carryOver, skipKey, atEnd, endScene, endSequence and bindings ({ bindingId: actorId }, merged: an override given null is taken off). Nested objects (transform, material, size, character) merge one level deep, and a nested field set to null is cleared (a map taken off). level.actorSchema lists every field with its bounds. Engine fields beyond these: engine.setActorFields.",
     input: z.object({
       id: z.string().optional(),
       ids: z

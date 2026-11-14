@@ -8,6 +8,7 @@
       "bone": "Osso",
       "springArm": "Braço de mola",
       "cameraRail": "Trilho de câmera",
+      "cameraCrane": "Grua de câmera",
       "bodyCapsule": "Cápsula",
       "playerStart": "Início do jogador",
       "trigger": "Gatilho",
@@ -606,6 +607,23 @@
       "removePointHint": "Remove este ponto: a curva liga o ponto anterior ao ponto seguinte",
       "keepTwo": "Um trilho mantém pelo menos dois pontos: adicione um antes de remover outro",
       "pointsDiffer": "Os trilhos escolhidos não têm os mesmos pontos: escolha apenas um para modificá-los."
+    },
+    "cameraCrane": {
+      "title": "Controles da grua",
+      "fields": {
+        "armLength": "Comprimento do braço (m)",
+        "armPitch": "Inclinação do braço (°)",
+        "armYaw": "Giro do braço (°)",
+        "lockMountPitch": "Inclinação do suporte travada no braço",
+        "lockMountYaw": "Giro do suporte travado no braço"
+      },
+      "fieldHints": {
+        "armLength": "Distância do pivô, a 0,7 m acima da base, até a ponta do braço, sob a qual o suporte pende com a câmera que carrega. Uma sequência a anima pela sua trilha Comprimento do braço",
+        "armPitch": "Quanto o braço se inclina: positivo, sua ponta sobe; negativo, desce; 0, na horizontal. Uma sequência a anima pela sua trilha Inclinação do braço para uma subida ou descida de grua",
+        "armYaw": "Quanto o braço gira em torno da base, como um ator gira em torno de Y: positivo para a esquerda, 0 reto à frente da base (−Z). Uma sequência o anima pela sua trilha Giro do braço para uma panorâmica",
+        "lockMountPitch": "Ativado, o suporte se inclina com o braço e aponta a câmera no mesmo sentido; desativado, permanece na horizontal",
+        "lockMountYaw": "Ativado, o suporte gira com o braço e orienta a câmera no mesmo sentido; desativado, olha sempre reto à frente da base"
+      }
     },
     "bodyCapsule": {
       "categories": {

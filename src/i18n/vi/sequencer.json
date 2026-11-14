@@ -75,7 +75,10 @@
       "active": "Hoạt động",
       "animation": "Hoạt ảnh",
       "spawned": "Được tạo",
-      "mountPosition": "Vị trí trên ray"
+      "mountPosition": "Vị trí trên ray",
+      "armLength": "Độ dài cần",
+      "armPitch": "Độ nghiêng cần",
+      "armYaw": "Độ xoay ngang của cần"
     },
     "propertyHint": {
       "transform": "Vị trí đứng của actor, cách nó được xoay và kích thước của nó, theo từng trục",
@@ -83,7 +86,10 @@
       "active": "Bật hoặc tắt hiệu ứng hạt, từ một key đến key kế tiếp: ở 0 nó ngừng sinh hạt, còn các hạt hiện có sống nốt đến hết thời gian sống",
       "animation": "Các clip mà nhân vật phát, dưới dạng khối trên dải, chồng lên hoạt ảnh riêng của nó: chúng hòa trộn vào nhau và vào hoạt ảnh của nó",
       "spawned": "Làm cho actor mà chuỗi tạo ra tồn tại, từ một key đến key kế tiếp: ở 0 nó rời khỏi thế giới — không được vẽ, không phát sáng, không có âm thanh —, ở 1 nó quay lại với tư thế mà các track của nó đặt. Không có track này, nó tồn tại từ lúc bắt đầu phát đến lúc dừng — trong chuỗi con, trong suốt thời gian của phân đoạn",
-      "mountPosition": "Vị trí của giá đỡ của ray, và camera mà nó mang, từ 0 ở điểm đầu đến 1 ở điểm cuối, tính theo chiều dài: một cảnh quay dolly"
+      "mountPosition": "Vị trí của giá đỡ của ray, và camera mà nó mang, từ 0 ở điểm đầu đến 1 ở điểm cuối, tính theo chiều dài: một cảnh quay dolly",
+      "armLength": "Cần cẩu đưa giá đỡ và camera nó mang ra xa bao nhiêu, tính bằng mét từ trục xoay",
+      "armPitch": "Cần cẩu nghiêng bao nhiêu, tính bằng độ: dương thì đầu cần nâng lên, đưa camera lên cao",
+      "armYaw": "Cần cẩu xoay quanh đế bao nhiêu, tính bằng độ: dương sang trái, đưa camera xoay theo"
     },
     "fieldHint": "Cài đặt động cơ {{name}} của actor, được tạo key theo dòng thời gian của chuỗi",
     "unbind": "Gỡ {{name}} khỏi chuỗi",
@@ -184,7 +190,10 @@
       "b": "Xanh lam",
       "active": "Hoạt động",
       "spawned": "Được tạo",
-      "mountPosition": "Vị trí trên ray"
+      "mountPosition": "Vị trí trên ray",
+      "armLength": "Độ dài cần",
+      "armPitch": "Độ nghiêng cần",
+      "armYaw": "Độ xoay ngang của cần"
     },
     "channelHint": {
       "locationX": "Actor đang đứng ở đâu trên trục X, tính bằng mét, tại thời điểm này",
@@ -202,7 +211,10 @@
       "b": "Phần màu xanh lam trong màu tại thời điểm này, từ 0 đến 1",
       "active": "Khi chọn, hiệu ứng tạo hạt từ key này; khi bỏ chọn, nó ngừng tạo hạt và các hạt đang bay sẽ kết thúc vòng đời của chúng.",
       "spawned": "Khi được chọn, actor ở trong thế giới từ key này trở đi; khi bỏ chọn, nó rời khỏi thế giới cho đến key kế tiếp",
-      "mountPosition": "Phần chiều dài của ray mà giá đỡ đang đứng tại thời điểm này: 0 ở điểm đầu, 1 ở điểm cuối"
+      "mountPosition": "Phần chiều dài của ray mà giá đỡ đang đứng tại thời điểm này: 0 ở điểm đầu, 1 ở điểm cuối",
+      "armLength": "Độ dài của cần tại thời điểm này, tính bằng mét từ trục xoay",
+      "armPitch": "Độ nghiêng của cần tại thời điểm này, tính bằng độ: dương là hướng lên",
+      "armYaw": "Độ xoay ngang của cần tại thời điểm này, tính bằng độ: dương là sang trái"
     },
     "arrive": "Độ dốc khi đến (/s)",
     "arriveHint": "Giá trị thay đổi bao nhiêu mỗi giây khi đường cong đến key: 0 là phẳng, dương là đi lên, âm là đi xuống.",

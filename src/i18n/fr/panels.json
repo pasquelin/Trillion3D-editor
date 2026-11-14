@@ -45,6 +45,7 @@
       "camera": "Un point de vue ; la caméra principale démarre le jeu sans joueur",
       "springArm": "La perche où pend la caméra du pion : elle la tient en retrait et la rapproche devant un mur",
       "cameraRail": "Un rail où glisse une caméra pour un travelling : une séquence anime sa position sur le rail. Il arrive avec sa caméra posée dessus",
+      "cameraCrane": "Une grue dont le bras porte une caméra pour des plans en hauteur : une séquence anime sa longueur, son tangage et son lacet. Elle arrive avec sa caméra posée sur la monture",
       "bodyCapsule": "Le corps du pion tel que la physique le tient : il marche, se cogne et tombe à sa taille",
       "group": "Un acteur vide pour ranger et déplacer d’autres acteurs ensemble",
       "sphere": "Une boule lisse, 48 segments sur 24",

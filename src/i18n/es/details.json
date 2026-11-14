@@ -8,6 +8,7 @@
       "bone": "Hueso",
       "springArm": "Brazo de muelle",
       "cameraRail": "Raíl de cámara",
+      "cameraCrane": "Grúa de cámara",
       "bodyCapsule": "Cápsula",
       "playerStart": "Inicio del jugador",
       "trigger": "Activador",
@@ -606,6 +607,23 @@
       "removePointHint": "Quita este punto: la curva une el punto anterior con el siguiente",
       "keepTwo": "Un raíl conserva al menos dos puntos: añada uno antes de quitar otro",
       "pointsDiffer": "Los raíles elegidos no tienen los mismos puntos: elija uno solo para modificarlos."
+    },
+    "cameraCrane": {
+      "title": "Controles de la grúa",
+      "fields": {
+        "armLength": "Longitud del brazo (m)",
+        "armPitch": "Inclinación del brazo (°)",
+        "armYaw": "Giro del brazo (°)",
+        "lockMountPitch": "Inclinación de la montura bloqueada al brazo",
+        "lockMountYaw": "Giro de la montura bloqueado al brazo"
+      },
+      "fieldHints": {
+        "armLength": "Distancia desde el pivote, a 0,7 m sobre la base, hasta el extremo del brazo, del que cuelga la montura con la cámara que lleva. Una secuencia la anima con su pista Longitud del brazo",
+        "armPitch": "Cuánto se inclina el brazo: positivo, su extremo sube; negativo, baja; 0, horizontal. Una secuencia la anima con su pista Inclinación del brazo para una subida o una bajada de grúa",
+        "armYaw": "Cuánto gira el brazo alrededor de la base, como un actor gira alrededor de Y: positivo hacia la izquierda, 0 recto frente a la base (−Z). Una secuencia lo anima con su pista Giro del brazo para un barrido",
+        "lockMountPitch": "Activado, la montura se inclina con el brazo y apunta la cámara en su dirección; desactivado, se mantiene horizontal",
+        "lockMountYaw": "Activado, la montura gira con el brazo y orienta la cámara en su dirección; desactivado, mira siempre recto frente a la base"
+      }
     },
     "bodyCapsule": {
       "categories": {

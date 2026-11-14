@@ -1,7 +1,7 @@
 import type { LoadedModel, Material, Object3D, Texture } from 'trillion3d'
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { patchedActor } from '@/model/edits'
-import { at, createActor, emptyLevel, railCamera } from '@/model/factory'
+import { at, createActor, emptyLevel, rigCamera } from '@/model/factory'
 import { newMaterial } from '@/model/materialAsset'
 import type { Actor, ActorOf, Level } from '@/model/level'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
@@ -10,6 +10,7 @@ import { isMesh } from './actors'
 import { framedWorld, NO_WORLD } from '@/testing/world-fixtures'
 import type { SyncOptions } from './levelSync'
 import { createLevelSync } from './levelSync'
+import { holderOf } from './mounts'
 import { materialChanged, wornMaterial } from './materialFiles'
 
 const NO_MODELS = { load: () => Promise.reject(new Error('no model in these tests')) }
@@ -844,7 +845,7 @@ describe('what hangs on a rig', () => {
     let rail = patchedActor(createActor('cameraRail'), {
       transform: at([10, 0, 0]),
     }) as ActorOf<'cameraRail'>
-    const camera = railCamera(rail)
+    const camera = rigCamera(rail)
     sync.sync(levelOf(rail, camera))
     const lens = sync.objectOf(camera.id)
     near(worldOf(lens), [10, 1.6, 0])
@@ -865,6 +866,32 @@ describe('what hangs on a rig', () => {
     await sync.idle()
     expect(sync.objectOf(camera.id)).toBe(lens)
     near(worldOf(lens), [10, 1.6, -4])
+  })
+
+  it('swings a crane’s drawn arm and the camera on its mount as the arm moves, nothing rebuilt', () => {
+    const { sync } = view({ editor: true, world: NO_WORLD })
+    // `as`: the factory's crane.
+    let crane = createActor('cameraCrane') as ActorOf<'cameraCrane'>
+    const camera = rigCamera(crane)
+    sync.sync(levelOf(crane, camera))
+    const drawn = sync.objectOf(crane.id)
+    if (!drawn) throw new Error('no crane drawn')
+    /** How high the crane's own drawing reaches — its base and its arm, not what its mount holds. */
+    const top = () => {
+      drawn.updateWorldMatrix(true, true)
+      const box = engine.math.box3()
+      for (const part of drawn.children)
+        if (part !== holderOf(drawn)) box.union(engine.math.box3().setFromObject(part))
+      return box.max.y
+    }
+    near(worldOf(sync.objectOf(camera.id)), [0, 0.55, -5])
+    expect(top()).toBeLessThan(1)
+    // `as`: the same crane, its arm raised straight up.
+    crane = patchedActor(crane, { armPitch: 90 }) as ActorOf<'cameraCrane'>
+    sync.sync(levelOf(crane, camera))
+    expect(sync.objectOf(crane.id)).toBe(drawn)
+    near(worldOf(sync.objectOf(camera.id)), [0, 5.7, -0.15])
+    expect(top()).toBeCloseTo(5.7, 3)
   })
 
   it('stands at a spring arm’s socket, its length and offset moving it', () => {

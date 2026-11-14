@@ -75,7 +75,10 @@
       "active": "Attivo",
       "animation": "Animazione",
       "spawned": "Generato",
-      "mountPosition": "Posizione sul binario"
+      "mountPosition": "Posizione sul binario",
+      "armLength": "Lunghezza del braccio",
+      "armPitch": "Inclinazione del braccio",
+      "armYaw": "Rotazione del braccio"
     },
     "propertyHint": {
       "transform": "Dove si trova l’attore, come è ruotato e la sua dimensione, asse per asse",
@@ -83,7 +86,10 @@
       "active": "Attiva o disattiva l’effetto di particelle, da una chiave alla successiva: a 0 smette di generare, le sue particelle finiscono la loro vita",
       "animation": "Le clip che il personaggio riproduce, come blocchi sulla striscia, sopra la sua animazione: si fondono l’una nell’altra e in quella propria",
       "spawned": "Fa esistere l’attore che la sequenza genera, da una chiave alla successiva: a 0 esce dal mondo — non disegnato, senza luce, senza suono —, a 1 ritorna nella posa che le sue tracce gli danno. Senza questa traccia, esiste dall’avvio della riproduzione all’arresto — in una sottosequenza, per la durata della sua sezione",
-      "mountPosition": "Dove si trova il supporto del binario, e la camera che porta, da 0 al primo punto a 1 all’ultimo, secondo la lunghezza: un carrello"
+      "mountPosition": "Dove si trova il supporto del binario, e la camera che porta, da 0 al primo punto a 1 all’ultimo, secondo la lunghezza: un carrello",
+      "armLength": "Fin dove il braccio della gru porta il supporto e la camera che porta, in metri dal suo perno",
+      "armPitch": "Quanto si inclina il braccio della gru, in gradi: positivo, la sua estremità sale, portando con sé la camera",
+      "armYaw": "Quanto ruota il braccio della gru attorno alla base, in gradi: positivo verso sinistra, portando con sé la camera"
     },
     "fieldHint": "L’impostazione del motore {{name}} dell’attore, animata con chiavi lungo la sequenza",
     "unbind": "Rimuovi {{name}} dalla sequenza",
@@ -184,7 +190,10 @@
       "b": "Blu",
       "active": "Attivo",
       "spawned": "Generato",
-      "mountPosition": "Posizione sul binario"
+      "mountPosition": "Posizione sul binario",
+      "armLength": "Lunghezza del braccio",
+      "armPitch": "Inclinazione del braccio",
+      "armYaw": "Rotazione del braccio"
     },
     "channelHint": {
       "locationX": "Dove si trova l’attore sull’asse X, in metri, in questo istante",
@@ -202,7 +211,10 @@
       "b": "La parte di blu del colore in questo istante, da 0 a 1",
       "active": "Selezionato, l’effetto genera particelle a partire da questa chiave; deselezionato, smette di generarne e quelle in volo finiscono la loro vita",
       "spawned": "Se spuntato, l’attore è nel mondo a partire da questa chiave; se non spuntato, ne esce fino alla chiave successiva",
-      "mountPosition": "La parte della lunghezza del binario in cui si trova il supporto in questo istante: 0 al primo punto, 1 all’ultimo"
+      "mountPosition": "La parte della lunghezza del binario in cui si trova il supporto in questo istante: 0 al primo punto, 1 all’ultimo",
+      "armLength": "La lunghezza del braccio in questo istante, in metri dal suo perno",
+      "armPitch": "L’inclinazione del braccio in questo istante, in gradi: positivo verso l’alto",
+      "armYaw": "La rotazione del braccio in questo istante, in gradi: positivo verso sinistra"
     },
     "arrive": "Pendenza d’arrivo (/s)",
     "arriveHint": "Di quanto cambia il valore al secondo quando la curva arriva alla chiave: 0 se piatta, positivo se sale, negativo se scende",

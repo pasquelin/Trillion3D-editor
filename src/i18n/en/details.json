@@ -8,6 +8,7 @@
       "bone": "Bone",
       "springArm": "Spring arm",
       "cameraRail": "Camera Rail",
+      "cameraCrane": "Camera Crane",
       "bodyCapsule": "Capsule",
       "playerStart": "Player Start",
       "trigger": "Trigger",
@@ -606,6 +607,23 @@
       "removePointHint": "Takes this point away: the curve joins the point before to the point after",
       "keepTwo": "A rail keeps two points at least: add one before taking one away",
       "pointsDiffer": "The rails selected have different points: select one alone to edit them."
+    },
+    "cameraCrane": {
+      "title": "Crane Controls",
+      "fields": {
+        "armLength": "Crane Arm Length (m)",
+        "armPitch": "Crane Pitch (°)",
+        "armYaw": "Crane Yaw (°)",
+        "lockMountPitch": "Lock Mount Pitch",
+        "lockMountYaw": "Lock Mount Yaw"
+      },
+      "fieldHints": {
+        "armLength": "How far the arm reaches from its pivot, 0.7 m above the base, to its end, under which the mount hangs with the camera it carries. A sequence animates it with its Crane Arm Length track",
+        "armPitch": "How far the arm tilts: positive raises its end, negative lowers it, 0 level. A sequence animates it with its Crane Pitch track to crane up or down",
+        "armYaw": "How far the arm swings round the base, as an actor turns about Y: positive to the left, 0 straight ahead of the base (−Z). A sequence animates it with its Crane Yaw track for a sweep",
+        "lockMountPitch": "On, the mount tilts with the arm and points the camera the way it goes; off, it stays level",
+        "lockMountYaw": "On, the mount swings with the arm and turns the camera the way it points; off, it keeps facing straight ahead of the base"
+      }
     },
     "bodyCapsule": {
       "categories": {

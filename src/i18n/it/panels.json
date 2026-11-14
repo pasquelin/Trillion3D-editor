@@ -45,6 +45,7 @@
       "camera": "Un punto di vista; la camera principale avvia il gioco senza giocatore",
       "springArm": "L’asta a cui è appesa la camera della pedina: la tiene arretrata e la avvicina prima di un muro.",
       "cameraRail": "Un binario su cui scorre una camera per un carrello: una sequenza anima la sua posizione sul binario. Arriva con la sua camera posata sopra",
+      "cameraCrane": "Una gru il cui braccio porta una camera per inquadrature dall’alto: una sequenza ne anima la lunghezza, l’inclinazione e la rotazione. Arriva con la sua camera sul supporto",
       "bodyCapsule": "Il corpo della pedina come lo tiene la fisica: cammina, urta e cade alla sua misura.",
       "group": "Un attore vuoto per raccogliere e spostare insieme altri attori",
       "sphere": "Una sfera liscia, 48 segmenti per 24",

@@ -8,6 +8,7 @@
       "bone": "骨骼",
       "springArm": "弹簧臂",
       "cameraRail": "相机轨道",
+      "cameraCrane": "相机摇臂",
       "bodyCapsule": "胶囊体",
       "playerStart": "玩家出生点",
       "trigger": "触发器",
@@ -606,6 +607,23 @@
       "removePointHint": "移除此点：曲线将前一个点与后一个点相连",
       "keepTwo": "轨道至少保留两个点：移除之前请先添加一个",
       "pointsDiffer": "所选轨道的点不同：请只选择一条轨道进行编辑。"
+    },
+    "cameraCrane": {
+      "title": "摇臂控制",
+      "fields": {
+        "armLength": "摇臂长度 (m)",
+        "armPitch": "摇臂俯仰 (°)",
+        "armYaw": "摇臂偏航 (°)",
+        "lockMountPitch": "云台俯仰锁定于摇臂",
+        "lockMountYaw": "云台偏航锁定于摇臂"
+      },
+      "fieldHints": {
+        "armLength": "从枢轴（位于底座上方 0.7 m）到摇臂末端的距离，云台连同其所载相机悬挂在末端之下。序列通过摇臂长度轨道为其制作动画",
+        "armPitch": "摇臂倾斜的程度：正值时末端升起，负值时下降，0 为水平。序列通过摇臂俯仰轨道为其制作动画，实现升降镜头",
+        "armYaw": "摇臂绕底座转动的程度，就像演员绕 Y 轴转动：正值向左，0 为正对底座前方 (−Z)。序列通过摇臂偏航轨道为其制作动画，实现横摇扫视",
+        "lockMountPitch": "开启时，云台随摇臂倾斜，并让相机指向摇臂所指的方向；关闭时，云台保持水平",
+        "lockMountYaw": "开启时，云台随摇臂转动，并让相机朝向摇臂所指的方向；关闭时，云台始终正对底座前方"
+      }
     },
     "bodyCapsule": {
       "categories": {
