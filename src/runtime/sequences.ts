@@ -81,9 +81,10 @@ export type GameSequences = {
   /** The player entered the trigger actor `id`: the sequence players waiting on it play. */
   entered(id: string): void
   /**
-   * After the scripts and the rig: what the sequences write stands, as the game's last word; a
-   * sequence player's skip key pressed this frame ends its play — one begun before this frame:
-   * the press that began it, a script hearing the same key, skips nothing.
+   * After the scripts and the rig: what the sequences write stands, as the game's last word — a
+   * cut on air over a camera they put there, which comes back after it —; a sequence player's skip
+   * key pressed this frame ends its play — one begun before this frame: the press that began it, a
+   * script hearing the same key, skips nothing.
    */
   step(): void
   /**
@@ -298,17 +299,30 @@ type LentView = SequenceView & {
   begin(): void
   /** Its play has ended or stopped: a seek that asks for a cut again takes a place anew. */
   end(): void
+  /**
+   * The view of the play replacing this one's (`relaunch`): the cut this one asks moves to it,
+   * kept on air until the new play's own takes its place, and this one gives back nothing more.
+   */
+  handOn(): Lent
 }
+
+/**
+ * A view lent to a play, and `back`, the camera it gives back for the play it replaces — whose cut
+ * it holds on air until its sequence has written where it stands —; null when it replaces none.
+ */
+type Lent = { view: LentView; back: Camera | null }
 
 /**
  * The view the game's sequences share, as the reference editor's: each play lends its cuts through
  * a view of its own (`lend`), and of the plays asking for a cut the one begun last has the view —
- * an earlier one's cut back on air once it gives back, the game's own camera once none asks,
- * unless another was put on air meanwhile. A play keeps its place for its whole play: its later
- * shots, its sequence made again, a hold at its end never put it before one begun after it. The
- * engine's camera cut track puts its shot on its view at every frame: two plays on the one view
- * put their cameras on air in turn, twice a frame, the character re-pointed at each
- * (`controls.follow`).
+ * an earlier one's cut back on air once it gives back, the game's own camera once none asks. A
+ * play keeps its place for its whole play: its later shots, its sequence made again, a hold at its
+ * end never put it before one begun after it; the play replacing it takes its cut on (`handOn`).
+ * While a play asks for a cut the view is its: a camera the game puts on air meanwhile (a script's
+ * `game.world.camera`) is the game's own from then on, the one that comes back, and the cut goes
+ * back on air by the frame's end (`keep`). The engine's camera cut track puts its shot on its view
+ * at every frame: two plays on the one view put their cameras on air in turn, twice a frame, the
+ * character re-pointed at each (`controls.follow`).
  */
 function sharedView(view: SequenceView) {
   /** Each play's place — the later its play began, the higher —, and whether that play runs. */
@@ -316,11 +330,20 @@ function sharedView(view: SequenceView) {
   let turns = 0
   /** The camera each play asking for a cut asks. */
   const asking = new Map<Lender, Camera>()
-  /** The camera on air before the first ask; null while none asks. */
+  /** The game's camera — on air before the first ask, or put there over a cut since —; null
+   *  while none asks. */
   let own: Camera | null = null
+  /** Every camera that was the game's: what a play gives back is one, whichever it read. */
+  const owned = new WeakSet<Camera>()
+  const ownIs = (camera: Camera) => {
+    own = camera
+    owned.add(camera)
+  }
   /** The camera last put on air. */
   let shown: Camera | null = null
   const show = () => {
+    // Put on air over a cut since the last change, by the game: its camera now.
+    if (shown && view.camera !== shown) ownIs(view.camera)
     let latest: Lender | null = null
     for (const lender of asking.keys()) if (!latest || lender.turn > latest.turn) latest = lender
     const camera = latest && asking.get(latest)
@@ -329,46 +352,63 @@ function sharedView(view: SequenceView) {
       shown = camera
       return
     }
-    if (own && view.camera === shown && view.camera !== own) view.camera = own
+    if (own && view.camera !== own) view.camera = own
     own = shown = null
   }
-  return {
-    lend(): LentView {
-      const lender: Lender = { turn: 0, playing: false }
-      return {
-        // A play asking nothing reads the camera it would give back: the game's own.
-        get camera() {
-          return asking.get(lender) ?? own ?? view.camera
-        },
-        set camera(next: Camera) {
-          const asks = asking.has(lender)
-          if (!asks && next === (own ?? view.camera)) return
-          // Given back what it read before asking: the play asks nothing more.
-          if (asks && next === own) asking.delete(lender)
-          else {
-            own ??= view.camera
-            // A sequence sought while it does not play — never played, stopped or ended — takes
-            // its place as it starts asking, as a play begun then would.
-            if (!asks && !lender.playing) lender.turn = ++turns
-            asking.set(lender, next)
-          }
-          show()
-        },
-        begin() {
-          lender.turn = ++turns
-          lender.playing = true
-          // Played again holding a cut — paused at its end — under a later play's: its held shot
-          // is not put on air for the frame before its first; that one asks in its new place.
-          const held = asking.get(lender)
-          if (held && held !== view.camera) {
-            asking.delete(lender)
-            show()
-          }
-        },
-        end() {
-          lender.playing = false
-        },
+  const lent = (lender: Lender): LentView => ({
+    // A play asking nothing reads the camera it would give back: the game's own.
+    get camera() {
+      return asking.get(lender) ?? own ?? view.camera
+    },
+    set camera(next: Camera) {
+      const asks = asking.has(lender)
+      // The game's camera, as the play read it before asking: given back, the play asks nothing
+      // more; written while it asks nothing, nothing changes.
+      if (owned.has(next) || (!asks && next === view.camera)) {
+        if (!asks) return
+        asking.delete(lender)
+      } else {
+        if (!own) ownIs(view.camera)
+        // A sequence sought while it does not play — never played, stopped or ended — takes its
+        // place as it starts asking, as a play begun then would.
+        if (!asks && !lender.playing) lender.turn = ++turns
+        asking.set(lender, next)
       }
+      show()
+    },
+    begin() {
+      lender.turn = ++turns
+      lender.playing = true
+      // Played again holding a cut — paused at its end, or the one of the play it replaces — under
+      // a later play's: that shot is not put on air for the frame before its first; that one asks
+      // in its new place.
+      const held = asking.get(lender)
+      if (held && held !== view.camera) {
+        asking.delete(lender)
+        show()
+      }
+    },
+    end() {
+      lender.playing = false
+    },
+    handOn() {
+      // In this one's place until its play begins and takes one of its own.
+      const heir: Lender = { turn: lender.turn, playing: false }
+      const asked = asking.get(lender)
+      if (!asked) return { view: lent(heir), back: null }
+      asking.delete(lender)
+      asking.set(heir, asked)
+      return { view: lent(heir), back: own }
+    },
+  })
+  return {
+    lend: (): LentView => lent({ turn: 0, playing: false }),
+    /**
+     * Once a frame, after the scripts: a camera the game put on air over the cut since is its own,
+     * and the cut goes back on air — written only then.
+     */
+    keep() {
+      if (shown && view.camera !== shown) show()
     },
     /**
      * The plays let go together — the game stopped, a scene opened —: the game's camera back at
@@ -494,17 +534,20 @@ export function createGameSequences(
 
   /** The view every play lends its cuts through: of those asking for one, the play begun last. */
   const views = sharedView(host.view ?? host.world)
+  /** The view each play lends its cuts through: the one replacing it takes its cut on. */
+  const viewOf = new WeakMap<SequencePlayer, LentView>()
   const pawnId = scene.pawn?.id ?? null
   // What a player moves, spawns and writes is known from the start; its Player bindings' keys
   // are carried into the pawn's frame at its first play — most of a game's are never played here —
   // over its own range, and each sequence it nests as far as its sections read it. One carried in
-  // from the scene before plays of this one the pawn alone.
+  // from the scene before plays of this one the pawn alone. One replacing another lends its cuts
+  // through the view that other handed on (`lent`).
   const playerOf = (
     { path, sequence, cast }: Casting,
     playback?: SequencePlayback,
     carriedIn = false,
+    { view, back }: Lent = { view: views.lend(), back: null },
   ) => {
-    const view = views.lend()
     const player = createSequencePlayer(
       documentStemOf(path),
       castSequence(sequence, cast, false),
@@ -517,10 +560,12 @@ export function createGameSequences(
         },
         playback,
         follow: (then, event) => follow(then, `${documentStemOf(path)} › ${event}`),
+        handedOn: back,
       },
     )
     // Its place among the plays asking for a cut is taken as its play begins.
     player.onCourse(course => (course === 'started' ? view.begin() : view.end()))
+    viewOf.set(player, view)
     return player
   }
 
@@ -676,7 +721,7 @@ export function createGameSequences(
 
   /**
    * A new play of `casting`, staged with `settings` as coming from `origin`, among the run's plays;
-   * `carriedIn` as `playerOf` takes it.
+   * `carriedIn` and `lent` as `playerOf` takes them.
    */
   const playOf = (
     casting: Casting,
@@ -684,8 +729,9 @@ export function createGameSequences(
     who: string,
     origin: PlayOrigin,
     carriedIn = false,
+    lent?: Lent,
   ): SequencePlayer => {
-    const player = playerOf(casting, playbackOf(settings), carriedIn)
+    const player = playerOf(casting, playbackOf(settings), carriedIn, lent)
     staging(settings, player, who, origin)
     players.add(player)
     return player
@@ -695,9 +741,18 @@ export function createGameSequences(
    * A new play the game or a script begins (`playOf`), made once the play `launched` holds for its
    * sequence is stopped and let go, in `launched` in its place.
    */
-  const relaunch = (...made: Parameters<typeof playOf>): SequencePlayer => {
-    const { path } = made[0]
+  const relaunch = (
+    casting: Casting,
+    settings: SequencePlaySettings,
+    who: string,
+    origin: PlayOrigin,
+    carriedIn = false,
+  ): SequencePlayer => {
+    const { path } = casting
     const before = launched.get(path)
+    // Its cut handed on to the new play, as a sequence made again hands its own on: the game's
+    // camera is never put on air between the two, the character re-pointed at it.
+    const lent = before && viewOf.get(before)?.handOn()
     if (before) {
       // Stopped first — or, asked by a listener of its end, its end told as it is let go —: what
       // it holds comes back with its course, then it is let go.
@@ -707,7 +762,7 @@ export function createGameSequences(
       skippable.delete(before)
       if (runs.delete(before)) found = finder()
     }
-    const player = playOf(...made)
+    const player = playOf(casting, settings, who, origin, carriedIn, lent)
     launched.set(path, player)
     return player
   }
@@ -821,6 +876,8 @@ export function createGameSequences(
       for (const player of waiting.get(id) ?? []) player.handle.play()
     },
     step() {
+      // First: a camera the scripts put on air over a cut this frame is the game's from now on.
+      views.keep()
       for (const [player, key] of skippable)
         if (!begun.has(player) && stage.pressed(key)) player.finish()
       begun.clear()

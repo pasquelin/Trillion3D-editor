@@ -215,16 +215,25 @@ export type UiInteraction = { action: string; focusable: boolean; cursor: UiCurs
 /** A change of scene as a click names it: a start misspelt is refused, not dropped. */
 const ClickTravel = SceneTravel.strict()
 
+/** Whether the interface the button belongs to closes once its click has run. */
+const CloseInterface = z
+  .boolean()
+  .optional()
+  .describe(
+    'Closes the interface the button belongs to once its click has run, as game.ui.close does — a menu leaving the screen to the intro it plays or the scene it opens; off by default',
+  )
+
 /**
  * What a button does itself when clicked, no script needed, after the scripts heard its action:
  * take the player to a scene, as a trigger's door does, or play a sequence anew with a Sequence
- * Player's settings, as `game.playSequence` does. What it names may be left to choose: it then
- * does nothing. Strict down to its scenes' starts, where a sequence event's is not: a field an
- * agent misspells is refused rather than lost.
+ * Player's settings, as `game.playSequence` does — and close its interface, where it asks. What it
+ * names may be left to choose: it then does nothing. Strict down to its scenes' starts, where a
+ * sequence event's is not: a field an agent misspells is refused rather than lost.
  */
 export const UiClick = z.discriminatedUnion('kind', [
   OpenScene.extend({
     travel: ClickTravel.optional().describe(OpenScene.shape.travel.description ?? ''),
+    closeInterface: CloseInterface,
   }).strict(),
   SequencePlaySettings.extend({
     endScene: ClickTravel.optional().describe(
@@ -237,6 +246,7 @@ export const UiClick = z.discriminatedUnion('kind', [
       .describe(
         'The sequence played, as game.playSequence finds it — its .seq.json project path, its file name (Intro), or the name of a sequence player of the scene —, anew with the settings given here, each left out at its default — a play of it game.playSequence or an earlier click began is stopped first; absent, nothing plays',
       ),
+    closeInterface: CloseInterface,
   }),
 ])
 export type UiClick = z.infer<typeof UiClick>

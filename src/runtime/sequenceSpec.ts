@@ -34,7 +34,7 @@ import type {
   Sequence,
   FieldTrack,
 } from '@/model/sequence'
-import { fieldOwners, holdsType, type Colour } from './fieldOwners'
+import { fieldHolders, type Colour } from './fieldOwners'
 import { effectAt } from './particles/effects'
 import type { ComposedSequence } from './sequenceCompose'
 import { lastAtOrBefore } from './animation/curveMath'
@@ -172,9 +172,10 @@ function place(window: Window, start: Us, end: Us): { start: Us; end: Us } | nul
  * reads the components it keeps and writes the ones it evaluates through this target, which
  * converts and holds them on every write, between keys too, as the game always did — and passes
  * on only a colour that changed: the round trip through sRGB, or a hold, would rewrite it at
- * every frame.
+ * every frame. The colour is the one its object holds at each read and write (`colourNow`):
+ * none, it reads 0 and takes nothing.
  */
-function heldColour(colour: Colour, picked: boolean): { color: Colour } {
+function heldColour(colourNow: () => Colour | null, picked: boolean): { color: Colour } {
   const read = picked ? toSrgb : (value: number) => value
   const held = picked
     ? (value: number) => toLinear(clamp(value, 0, 1))
@@ -182,15 +183,20 @@ function heldColour(colour: Colour, picked: boolean): { color: Colour } {
   return {
     color: {
       get r() {
-        return read(colour.r)
+        const colour = colourNow()
+        return colour ? read(colour.r) : 0
       },
       get g() {
-        return read(colour.g)
+        const colour = colourNow()
+        return colour ? read(colour.g) : 0
       },
       get b() {
-        return read(colour.b)
+        const colour = colourNow()
+        return colour ? read(colour.b) : 0
       },
       setRGB: (r, g, b) => {
+        const colour = colourNow()
+        if (!colour) return
         const [red, green, blue] = [held(r), held(g), held(b)]
         if (red !== colour.r || green !== colour.g || blue !== colour.b)
           colour.setRGB(red, green, blue)
@@ -211,23 +217,34 @@ const FLOORS: Partial<Record<FieldTarget, Readonly<Record<string, number>>>> = {
 type Held<T> = { value: T }
 
 /**
- * `owner`'s `field` as a track's target, each write passed through `hold` first and passed on only
- * when it changes the field: an integer between two keys, a value on its floor, would rewrite it
- * at every frame. A value the engine refuses — past the bound its rule sets, which the engine's
- * track would throw at in the middle of a frame (`docs/fr/ecarts-moteur.md`) — leaves the field as
- * it was.
+ * `field` of the object `holder` gives at each read and write — `first` as the track is made — as
+ * a track's target, each write passed through `hold` first and passed on only when it changes the
+ * field: an integer between two keys, a value on its floor, would rewrite it at every frame. A
+ * value the engine refuses — past the bound its rule sets, which the engine's track would throw at
+ * in the middle of a frame (`docs/fr/ecarts-moteur.md`) — leaves the field as it was. While no
+ * object holds it, nothing is written and the last value read is read.
  */
-function heldField<T>(owner: object, field: string, hold: (value: T) => T): Held<T> {
-  const read = (): T =>
-    // `as`: the field was found to hold a T before the track was made (`holdsType`).
+function heldField<T>(
+  holder: () => object | null,
+  first: object,
+  field: string,
+  hold: (value: T) => T,
+): Held<T> {
+  const read = (owner: object): T =>
+    // `as`: a holder gives an object only while its field holds a T (`fieldHolders`).
     Reflect.get(owner, field) as T
+  let last = read(first)
   return {
     get value(): T {
-      return read()
+      const owner = holder()
+      if (owner) last = read(owner)
+      return last
     },
     set value(written: T) {
+      const owner = holder()
+      if (!owner) return
       const next = hold(written)
-      if (next === read()) return
+      if (next === read(owner)) return
       try {
         Reflect.set(owner, field, next)
       } catch {
@@ -513,24 +530,31 @@ const colourChannels = (track: SequenceTrack, window: Window) => {
 const hasKeys = (track: SequenceTrack) => track.channels.some(channel => channel.keys.length > 0)
 
 /**
- * The tracks a field track makes on the engine objects that hold its field — one per material of a
- * mesh that wears several. An object whose field is gone, or holds another type (another kind of
- * light or material, an actor of another kind, a newer engine), takes none: the others play.
+ * The tracks a field track makes on the engine objects that hold its field (`fieldHolders`) — one
+ * per material of a mesh that wears several, each on the material its slot holds as it plays. An
+ * object whose field is gone, or holds another type (another kind of light or material, an actor
+ * of another kind, a newer engine), takes none: the others play.
  */
 function fieldTracks(
   track: FieldTrack,
-  owners: readonly object[],
+  holders: readonly (() => object | null)[],
   window: Window,
   completion: Completion,
 ): EngineTrack[] {
   const { field, type } = track
-  const holding = owners.filter(owner => holdsType(owner, field, type))
+  const holding = holders.flatMap(holder => {
+    const owner = holder()
+    return owner ? [{ holder, owner }] : []
+  })
   if (type === 'color' || type === 'linearColor') {
     const channels = colourChannels(track, window)
-    return holding.map(owner => ({
+    return holding.map(({ holder }) => ({
       kind: 'color',
-      // `as`: `holdsType` found a colour there.
-      target: heldColour(Reflect.get(owner, field) as Colour, type === 'color'),
+      target: heldColour(() => {
+        const owner = holder()
+        // `as`: a holder gives an object only while its field holds a colour (`fieldHolders`).
+        return owner ? (Reflect.get(owner, field) as Colour) : null
+      }, type === 'color'),
       property: 'color',
       channels,
       completion,
@@ -539,9 +563,9 @@ function fieldTracks(
   if (type === 'bool') {
     const channel = stepsOf(track.channels[0], window)
     if (!channel) return []
-    return holding.map(owner => ({
+    return holding.map(({ holder, owner }) => ({
       kind: 'bool',
-      target: heldField<boolean>(owner, field, value => value),
+      target: heldField<boolean>(holder, owner, field, value => value),
       property: 'value',
       channel,
       completion,
@@ -550,9 +574,9 @@ function fieldTracks(
   const channel = curveOf(track.channels[0], window)
   if (!channel) return []
   const hold = numberHold(track)
-  return holding.map(owner => ({
+  return holding.map(({ holder, owner }) => ({
     kind: 'number',
-    target: heldField(owner, field, hold),
+    target: heldField(holder, owner, field, hold),
     property: 'value',
     channel,
     completion,
@@ -594,12 +618,7 @@ function tracksOf(
         : []
     }
     case 'field':
-      return fieldTracks(
-        track,
-        fieldOwners(track.target, actor, object, camera),
-        window,
-        completion,
-      )
+      return fieldTracks(track, fieldHolders(track, actor, object, camera), window, completion)
     case 'active': {
       const target = activeOf(object)
       const channel = stepsOf(c[0], window)

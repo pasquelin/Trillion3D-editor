@@ -964,6 +964,42 @@ describe('a field track: any engine setting of the actor, on the object that hol
     expect(material.color).toMatchObject({ r: 0, g: 0, b: 1 })
   })
 
+  // Seen in review: a mesh dressed in its material file after the sequence was made played its
+  // colour on the material it wore before, never drawn again.
+  it('writes the material its mesh wears as the engine writes, one put on since included', async () => {
+    const shine: TrackKind = {
+      property: 'field',
+      target: 'material',
+      field: 'roughness',
+      type: 'number',
+    }
+    const mesh: { isMesh: boolean; material: object } = {
+      isMesh: true,
+      material: { color: colourOf(1, 1, 1), roughness: 1 },
+    }
+    let sequence = keyed(base(), box, MATERIAL_COLOR, [1, 0, 0], [0, 0, 1])
+    sequence = keyed(sequence, box, shine, [1], [0])
+    const [tint, rough] = await played(sequence, {
+      // `as`: a stand-in for a mesh, whose material a file puts on it later.
+      bound: () => ({ actor: box, object: mesh as unknown as Object3D }),
+    })
+    if (tint?.kind !== 'color' || rough?.kind !== 'number')
+      throw new Error('a colour and a number track')
+    const first = mesh.material
+    const landed = { color: colourOf(1, 1, 1), roughness: 1 }
+    mesh.material = landed
+    Reflect.get(Reflect.get(tint.target, 'color'), 'setRGB')(0, 0, 1)
+    Reflect.set(rough.target, rough.property, 0.25)
+    expect(landed).toMatchObject({ color: { r: 0, g: 0, b: 1 }, roughness: 0.25 })
+    expect(first).toMatchObject({ color: { r: 1, g: 1, b: 1 }, roughness: 1 })
+    // One that holds neither takes nothing, and the frame goes on.
+    const bare = {}
+    mesh.material = bare
+    Reflect.get(Reflect.get(tint.target, 'color'), 'setRGB')(1, 0, 0)
+    Reflect.set(rough.target, rough.property, 0.5)
+    expect(bare).toEqual({})
+  })
+
   it('holds a bool field from key to key, as the engine’s bool track', async () => {
     const shadow: TrackKind = {
       property: 'field',

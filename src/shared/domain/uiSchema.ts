@@ -171,7 +171,7 @@ const VARIANTS = {
     type: z.literal('button'),
     text,
     onClick: UiClick.optional().describe(
-      'What the button does itself when clicked, no script needed, after the scripts hear its action: openScene takes the player to travel, playSequence plays sequence with its settings; absent, nothing more',
+      'What the button does itself when clicked, no script needed, after the scripts hear its action: openScene takes the player to travel, playSequence plays sequence with its settings; closeInterface, with either, closes the interface the button belongs to once its click has run; absent, nothing more',
     ),
     get children() {
       return z.array(element)

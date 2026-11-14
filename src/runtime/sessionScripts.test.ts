@@ -41,14 +41,15 @@ async function walking({ travels = true, watched = false } = {}) {
     // Only the scratch vector the trigger check reaches.
     actorWorld: { engine: { math: { vector3: () => vector } } } as unknown as ActorWorld,
     source: { load: async () => ({}) },
-    // Only `loadScene` is reached by a volume without scripts.
-    game: { loadScene } as unknown as Game,
+    // A volume without scripts reaches nothing of the game: its door is a step with no code.
+    game: {} as unknown as Game,
     // Only the feet and the height a trigger check reads.
     rig: { feet: () => feet, height: 1.8, handle: {} } as unknown as PlayerRig,
     log: () => {},
     handleOf: () => null,
     watched: new Set(watched ? [core.id] : []),
     entered,
+    openScene: travel => loadScene(travel.scene, { start: travel.start }),
   })
   return {
     loadScene,

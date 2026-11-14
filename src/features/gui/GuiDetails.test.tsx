@@ -705,6 +705,22 @@ describe('what a button does on click', () => {
     expect(clickOf()).toBeUndefined()
   })
 
+  it('closes its interface once its click has run where asked, kept as the click changes', async () => {
+    show(button())
+    expect(has('gui.onClick.closeInterface')).toBe(false)
+
+    show(button({ kind: 'openScene' }))
+    fireEvent.click(field('gui.onClick.closeInterface') ?? document.body)
+    await settle()
+    expect(clickOf()).toEqual({ kind: 'openScene', closeInterface: true })
+
+    await choose('gui.onClick', 'playSequence')
+    expect(clickOf()).toEqual({ kind: 'playSequence', closeInterface: true })
+    fireEvent.click(field('gui.onClick.closeInterface') ?? document.body)
+    await settle()
+    expect(clickOf()).toEqual({ kind: 'playSequence' })
+  })
+
   it('is one an agent writes whole through gui.updateElement, refused misspelt or off a button', async () => {
     show(button())
     const update = (patch: Record<string, unknown>, id = ID) =>

@@ -721,12 +721,18 @@ l'éditeur compris ; l'historique est dans git.
      tenue ne la remettent devant une lecture commencée après elle. Le plan d'une lecture plus
      ancienne revient quand la dernière rend le sien, la caméra du jeu quand aucune n'en demande,
      une écriture par changement. Refaite, une séquence passe son plan à celle qui la remplace
-     (`sequencePlayer.ts`, `remake`) sans remettre la caméra du jeu entre les deux ; l'arrêt du jeu
-     ou un changement de scène rend la caméra du jeu une fois, avant de lâcher les lectures ; une
-     séquence qui ne joue pas replace à chaque image sa caméra de plan revenue à l'antenne sur son
-     acteur (`rewrite`), le personnage y ayant écrit sa pose (point 6). Une séquence cherchée
-     (`seek`) quand elle ne joue pas — jamais lancée, arrêtée ou finie — prend sa place à sa
-     première demande, comme une lecture commencée à cet instant.
+     (`sequencePlayer.ts`, `remake`) sans remettre la caméra du jeu entre les deux ; une lecture
+     relancée (`game.playSequence`, un bouton) passe de même son plan à la nouvelle (`handOn`),
+     qui écrit sa tête dès qu'elle est faite et ne rend la caméra du jeu que si aucun de ses plans
+     n'y est ; l'arrêt du jeu ou un changement de scène rend la caméra du jeu une fois, avant de
+     lâcher les lectures ; une séquence qui ne joue pas replace à chaque image sa caméra de plan
+     revenue à l'antenne sur son acteur (`rewrite`), le personnage y ayant écrit sa pose
+     (point 6). Une séquence cherchée (`seek`) quand elle ne joue pas — jamais lancée, arrêtée ou
+     finie — prend sa place à sa première demande, comme une lecture commencée à cet instant.
+     Pendant un plan, la vue est à la séquence : une caméra que le jeu y met (un script,
+     `game.world.camera`) devient la caméra du jeu, rendue quand plus aucune lecture ne demande de
+     plan, et le plan revient à l'antenne à la fin de l'image (`keep`) ; la caméra qu'une lecture
+     rend, lue avant ce changement, est reconnue comme celle du jeu.
 - **À ajouter au moteur** :
   1. un interrupteur des seules commandes du joueur (par exemple `controls.inputEnabled`), le
      contrôleur, le corps et le verrou du pointeur gardés ;

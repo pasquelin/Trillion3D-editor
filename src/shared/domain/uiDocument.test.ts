@@ -208,6 +208,17 @@ describe('what a button does on click', () => {
     })
   })
 
+  it('reads whether it closes its interface once its click has run, for either kind', () => {
+    expect(buttonWith({ kind: 'openScene', closeInterface: true })).toMatchObject({
+      onClick: { kind: 'openScene', closeInterface: true },
+    })
+    expect(
+      buttonWith({ kind: 'playSequence', sequence: 'Intro', closeInterface: true }),
+    ).toMatchObject({
+      onClick: { kind: 'playSequence', sequence: 'Intro', closeInterface: true },
+    })
+  })
+
   // A setting misspelt, out of range or of a kind this build does not know cannot be guessed at:
   // the click goes, never its button.
   it.each([
@@ -247,6 +258,7 @@ describe('what a button does on click', () => {
     }
     expect(uiDocumentSchema.safeParse(misspelt).success).toBe(false)
     expect(JSON.stringify(uiJsonSchema())).toContain('playSequence')
+    expect(JSON.stringify(uiJsonSchema())).toContain('closeInterface')
   })
 })
 

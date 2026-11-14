@@ -91,7 +91,8 @@
       "stateKey": "Chiave di game.state",
       "design": "Pagina (px)",
       "shownInLevel": "Aperta all’avvio",
-      "onClick": "Al clic"
+      "onClick": "Al clic",
+      "closeInterface": "Chiudi questa interfaccia"
     },
     "hints": {
       "name": "Il nome con cui gli script trovano questo elemento (game.ui.set) e che ricevono in onUiAction. Anche l’Outliner lo mostra.",
@@ -158,7 +159,8 @@
       "onClick": "Ciò che fa il pulsante stesso quando il giocatore ci clicca sopra, senza script, dopo che gli script hanno ricevuto la sua azione: niente, portare il giocatore in una scena o riprodurre una sequenza con le impostazioni di un Lettore di sequenze.",
       "clickScene": "La scena in cui il giocatore viene portato quando clicca sul pulsante, come attraverso la porta di un attivatore.",
       "clickSequence": "La Level Sequence (.seq.json, creata nel Sequencer) riprodotta dall’inizio quando il giocatore clicca sul pulsante, con le impostazioni seguenti: ognuna mantiene il proprio valore predefinito finché non la si modifica. Un nuovo clic la riavvia dall’inizio, come farebbe uno script con game.playSequence: una riproduzione sostituisce l’altra. Senza di essa, non si riproduce nulla.",
-      "clickThen": "Ciò che accade quando la sequenza avviata dal pulsante è terminata o è stata saltata, non quando uno script la ferma: niente, portare il giocatore in un’altra scena o riprodurre un’altra sequenza. Una sequenza in loop non finisce mai da sola: solo il suo tasto per saltarla la termina, e allora accade ciò che è scelto qui."
+      "clickThen": "Ciò che accade quando la sequenza avviata dal pulsante è terminata o è stata saltata, non quando uno script la ferma: niente, portare il giocatore in un’altra scena o riprodurre un’altra sequenza. Una sequenza in loop non finisce mai da sola: solo il suo tasto per saltarla la termina, e allora accade ciò che è scelto qui.",
+      "closeInterface": "Dopo il clic, chiude l’interfaccia che contiene questo pulsante, come uno script con game.ui.close: il menu lascia il posto all’introduzione che avvia o alla scena che apre. Disattivato, l’interfaccia resta aperta."
     },
     "anchors": {
       "topLeft": "In alto a sinistra",

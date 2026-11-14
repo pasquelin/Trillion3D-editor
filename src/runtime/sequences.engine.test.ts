@@ -431,6 +431,79 @@ describe('a sequence’s events on the engine’s own sequence player', () => {
     await settle()
     expect(view.camera).toBe(next)
   })
+
+  // Seen in review: game.playSequence of a sequence a script was playing gave the game's camera
+  // back as it stopped the old play, the character re-pointed at it, then the new play's first
+  // shot took the view a frame later.
+  it('hands a play’s cut on to the play replacing it, the game’s camera never between', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    const cam = createActor('camera', { name: 'BCam' })
+    const { sequences, made, aired, view, after } = game(
+      engine,
+      [plays(), plays(shot('cutB', cam, 0, 5))],
+      intro({ when: 'script' }),
+      [cam],
+    )
+    sequences.start()
+    sequences.launch('B', {})
+    await settle()
+    expect((await after(0.5)).camera).toBe(made[0])
+    sequences.launch('B', {})
+    // Replaced, its cut stays on air until the new play's first shot takes its place.
+    expect(view.camera).toBe(made[0])
+    await settle()
+    expect(await after(0.1)).toEqual({ camera: made[1], where: 'BCam' })
+    expect(aired).toEqual([made[0], made[1]])
+    sequences.dispose()
+  })
+
+  it('gives the game’s camera back once a replacing play is made with no shot at its head', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    const cam = createActor('camera', { name: 'BCam' })
+    const { sequences, own, made, aired, view, after } = game(
+      engine,
+      [plays(), plays(shot('cutB', cam, 1, 4))],
+      intro({ when: 'script' }),
+      [cam],
+    )
+    sequences.start()
+    sequences.launch('B', {})
+    await settle()
+    expect((await after(1.5)).camera).toBe(made[0])
+    sequences.launch('B', {})
+    expect(view.camera).toBe(made[0])
+    await settle()
+    expect(view.camera).toBe(own)
+    expect((await after(1.2)).camera).toBe(made[1])
+    expect(aired).toEqual([made[0], own, made[1]])
+    sequences.dispose()
+  })
+
+  // Seen in review: a script's camera, put on the world while a cut was on air, stayed there over
+  // the cut until its next shot.
+  it('keeps a cut on air over a camera the game puts there, which comes back after the cut', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    const cam = createActor('camera', { name: 'ACam' })
+    const alone = addCut(
+      { ...emptySequence('intro', 'lvl'), end: 3 * SECOND },
+      shot('cutA', cam, 0, 3),
+    )
+    const { sequences, world, made, aired, after } = game(engine, [alone, plays()], intro(), [cam])
+    sequences.start()
+    await settle()
+    expect((await after(0.5)).camera).toBe(made[0])
+    // A script's own camera, written on the world.
+    const mine = fakeObject()
+    world.camera = mine
+    expect((await after(0.1)).camera).toBe(made[0])
+    // Its end gives back the game's camera: the one the script put, not the one it read.
+    expect((await after(3)).camera).toBe(mine)
+    expect(aired).toEqual([made[0], made[0], mine])
+    sequences.dispose()
+  })
 })
 
 /** A cut of `seconds` from `start` on `camera`. */
@@ -606,5 +679,5 @@ function game(
       open()
     }
   }
-  return { sequences, own, made, aired, log, view, hold, after }
+  return { sequences, world, own, made, aired, log, view, hold, after }
 }

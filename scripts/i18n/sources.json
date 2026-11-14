@@ -15848,7 +15848,8 @@
     "stateKey": "f3b1d1",
     "design": "bf6e46",
     "shownInLevel": "89c10b",
-    "onClick": "62a888"
+    "onClick": "62a888",
+    "closeInterface": "d38046"
    },
    "hints": {
     "name": "21cdb9",
@@ -15915,7 +15916,8 @@
     "onClick": "129432",
     "clickScene": "5376ca",
     "clickSequence": "694a4e",
-    "clickThen": "b0b9bf"
+    "clickThen": "b0b9bf",
+    "closeInterface": "f6b7d1"
    },
    "anchors": {
     "topLeft": "abb288",
