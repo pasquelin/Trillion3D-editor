@@ -10,6 +10,7 @@ import type { ActorKind } from '@/model/level'
 import {
   appliesTo,
   OWN_PROPERTIES,
+  trackFacts,
   trackKey,
   type FieldTarget,
   type TrackKind,
@@ -41,6 +42,25 @@ export function trackWords(t: TFunction, kind: TrackKind): { label: string; hint
     label,
     hint: fieldHint(t, kind.field, {}, words) ?? t('sequencer.fieldHint', { name: label }),
   }
+}
+
+/**
+ * What a channel `name` of a track of `kind` is called and what it holds, as the key's form and the
+ * Curve Editor's lanes name it.
+ */
+export function channelWords(
+  t: TFunction,
+  kind: TrackKind,
+  name: string,
+): { label: string; hint: string } {
+  const field = kind.property === 'field' ? trackWords(t, kind) : null
+  const single = trackFacts(kind).channels.length === 1
+  // A field's one value bears the field's name; a colour's channels and a property's their own,
+  // a scale per channel saying what its field does — its channels are no share from 0 to 1.
+  const scale = kind.property === 'field' && kind.type === 'linearColor'
+  const label = field && single ? field.label : t(`sequencer.channel.${name}`)
+  const hint = field && (single || scale) ? field.hint : t(`sequencer.channelHint.${name}`)
+  return { label, hint }
 }
 
 /** An option of an enum track, by the word Details shows it with (`fieldChoice`). */

@@ -1,4 +1,3 @@
-import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { NumberField } from '@/components/NumberField'
 import { UNCHOSEN } from '@/components/panelStyles'
@@ -32,7 +31,7 @@ import { sideHandle } from '@/runtime/sequenceCurve'
 import { usToSeconds } from '@shared/domain/time'
 import { EDIT_GESTURE } from '@/core/gesture'
 import { keyedSchema } from '../../../keyableFields'
-import { optionWord, trackWords } from '../../../trackWords'
+import { channelWords, optionWord } from '../../../trackWords'
 import { keyWaits, type KeyWait } from './sequenceFieldUses'
 
 /** What to do first, for a row of a key that waits (`keyWaits`). */
@@ -103,18 +102,6 @@ function shownNumber(
   }
 }
 
-/** What a channel of `track` is called and what it holds. */
-function channelOf(t: TFunction, track: SequenceTrack, name: string) {
-  const field = track.property === 'field' ? trackWords(t, track) : null
-  const single = trackFacts(track).channels.length === 1
-  // A field's one value bears the field's name; a colour's channels and a property's their own,
-  // a scale per channel saying what its field does — its channels are no share from 0 to 1.
-  const scale = track.property === 'field' && track.type === 'linearColor'
-  const label = field && single ? field.label : t(`sequencer.channel.${name}`)
-  const hint = field && (single || scale) ? field.hint : t(`sequencer.channelHint.${name}`)
-  return { label, hint }
-}
-
 /** From where a held channel reads as on (a bool track reads a key at 0.5 or more as on). */
 const HELD_ON = 0.5
 
@@ -135,7 +122,7 @@ function KeyValueField({
 }) {
   const { t } = useTranslation()
   const schema = useEngineSchema()
-  const { label, hint } = channelOf(t, track, name)
+  const { label, hint } = channelWords(t, track, name)
   const shared = { label, hint: HINT_LEFT(hint), scId: `sequencer.value.${name}` }
   if (track.property === 'field' && track.options) {
     // A key holds an option by its rank in the track's list (`sequenceSpec.ts`).

@@ -1,7 +1,12 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions, runAction } from '@/core/actions/registry'
+import { emptySequence } from '@/model/sequence'
+import { useProjectStore } from '@/stores/project'
+import { sequencerViewOf } from '@/stores/sequencer'
 import { useSequenceViewOptions } from '@/stores/sequenceView'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { SEQUENCE_ACTIONS } from './actions'
+import { sequenceDocuments } from './sequenceDocuments'
 
 const AT_FIRST = useSequenceViewOptions.getState()
 
@@ -39,5 +44,32 @@ describe('how a sequence’s tab looks at the scene', () => {
     expect(await ok('levelSequence.safeFrames', {})).toEqual({ on: true })
     expect(useSequenceViewOptions.getState().safeFrames).toBe(true)
     expect(await ok('levelSequence.safeFrames', { on: false })).toEqual({ on: false })
+  })
+})
+
+describe('the Curve Editor’s view, by action', () => {
+  const PATH = 'Sequences/Curves.seq.json'
+
+  // The reference's three views; one asked alone leaves the editor shown or hidden as it was.
+  it('lays the curves out in the view asked, which stays as they hide and show again', async () => {
+    useProjectStore.setState({ fs: memoryFileSystem() })
+    sequenceDocuments.hold(PATH, emptySequence('cinematic', null))
+    expect(sequencerViewOf(PATH)).toMatchObject({ curves: false, curveView: 'absolute' })
+
+    expect(await ok('levelSequence.showCurves', { path: PATH, view: 'stacked' })).toEqual({
+      shown: false,
+      view: 'stacked',
+    })
+    expect(await ok('levelSequence.showCurves', { path: PATH })).toEqual({
+      shown: true,
+      view: 'stacked',
+    })
+    expect(sequencerViewOf(PATH)).toMatchObject({ curves: true, curveView: 'stacked' })
+    const refused = await runAction(
+      'levelSequence.showCurves',
+      { path: PATH, view: 'lanes' },
+      'mcp',
+    )
+    expect(refused.ok).toBe(false)
   })
 })
