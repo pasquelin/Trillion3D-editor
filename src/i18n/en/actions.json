@@ -373,7 +373,8 @@
       "autoKey": "Auto Key",
       "loopPreview": "Loop the sequence’s preview",
       "deletePicked": "Delete what is picked in the sequence",
-      "playerBinding": "Player binding"
+      "playerBinding": "Player binding",
+      "aim": "Aim a sequence camera"
     },
     "dataTable": {
       "list": "List the data tables",

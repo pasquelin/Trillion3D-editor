@@ -1,0 +1,113 @@
+import { useTranslation } from 'react-i18next'
+import { PropertySection } from '@/components/PropertySection'
+import { SelectField } from '@/components/SelectField'
+import { NumberRow, Vec3Field } from '@/components/rows'
+import { rowState } from '@/components/fieldDisabled'
+import { act } from '@/core/actions/registry'
+import { ownGesture } from '@/core/gesture'
+import { actorsById } from '@/model/hierarchy'
+import type { Vec3 } from '@/model/level'
+import type { Sequence, SequenceBinding } from '@/model/sequence'
+import { usePickedSpawn } from '../../../pickedSpawn'
+import { useActedScene } from '../../../workingScene'
+
+const ORIGIN: Vec3 = [0, 0, 0]
+
+/**
+ * The camera binding of the camera picked — the sequence's own picked, else the first selected in
+ * the scene its tab shows —, as the reference's Details show a cine camera's tracking with it
+ * selected; null for anything else.
+ */
+export function useAimedBinding(path: string, sequence: Sequence | null): SequenceBinding | null {
+  const spawn = usePickedSpawn(path)
+  const selected = useActedScene(path, scene => {
+    const id = scene?.selection[0]
+    return id && actorsById(scene.level).get(id)?.kind === 'camera' ? id : null
+  })
+  const id = spawn ? (spawn.kind === 'camera' ? spawn.id : null) : selected
+  return (id && sequence?.bindings.find(binding => binding.actorId === id)) || null
+}
+
+/**
+ * « Aim » of a camera binding: the binding it keeps in frame, the point looked at on it and how
+ * fast it turns there; the binding whose place it follows, and how far from it. Each target is
+ * another binding of the sequence, the Player binding too.
+ */
+export function SequenceSettingsAim({
+  path,
+  sequence,
+  binding,
+}: {
+  path: string
+  sequence: Sequence
+  binding: SequenceBinding
+}) {
+  const { t } = useTranslation()
+  const aim = (change: Record<string, unknown>) =>
+    act('levelSequence.aim', { path, bindingId: binding.id, ...change })
+  const targets = [
+    { value: '', label: t('sequencer.aim.none') },
+    ...sequence.bindings
+      .filter(other => other.id !== binding.id)
+      .map(other => ({
+        value: other.id,
+        label: other.player ? t('sequencer.aim.player', { name: other.name }) : other.name,
+      })),
+  ]
+  const { lookAt, follow } = binding
+  const lookBlocked = lookAt ? undefined : t('sequencer.needs.lookAt')
+  const followBlocked = follow ? undefined : t('sequencer.needs.follow')
+
+  return (
+    <PropertySection title={t('sequencer.aim.title')} scId="sequencer.aim">
+      <SelectField
+        label={t('sequencer.aim.lookAt')}
+        {...rowState(t('sequencer.aim.lookAtHint'))}
+        scId="sequencer.aimLookAt"
+        value={lookAt?.bindingId ?? ''}
+        options={targets}
+        onChange={ownGesture((target: string) =>
+          aim({ lookAt: target ? { bindingId: target } : null }),
+        )}
+      />
+      <Vec3Field
+        label={t('sequencer.aim.lookOffset')}
+        hint={t('sequencer.aim.lookOffsetHint')}
+        blocked={lookBlocked}
+        scId="sequencer.aimLookOffset"
+        value={lookAt?.offset ?? ORIGIN}
+        defaults={ORIGIN}
+        onChange={offset => aim({ lookAt: { offset } })}
+      />
+      <NumberRow
+        label={t('sequencer.aim.speed')}
+        hint={t('sequencer.aim.speedHint')}
+        blocked={lookBlocked}
+        scId="sequencer.aimSpeed"
+        value={lookAt?.speed ?? 0}
+        fallback={0}
+        min={0}
+        onChange={speed => aim({ lookAt: { speed } })}
+      />
+      <SelectField
+        label={t('sequencer.aim.follow')}
+        {...rowState(t('sequencer.aim.followHint'))}
+        scId="sequencer.aimFollow"
+        value={follow?.bindingId ?? ''}
+        options={targets}
+        onChange={ownGesture((target: string) =>
+          aim({ follow: target ? { bindingId: target } : null }),
+        )}
+      />
+      <Vec3Field
+        label={t('sequencer.aim.followOffset')}
+        hint={t('sequencer.aim.followOffsetHint')}
+        blocked={followBlocked}
+        scId="sequencer.aimFollowOffset"
+        value={follow?.offset ?? ORIGIN}
+        defaults={ORIGIN}
+        onChange={offset => aim({ follow: { offset } })}
+      />
+    </PropertySection>
+  )
+}

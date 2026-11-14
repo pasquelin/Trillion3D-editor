@@ -365,6 +365,7 @@ describe('a project whose sequences said how they play', () => {
         pressed: () => false,
         on: () => () => {},
         loadScene: () => {},
+        blendReads: () => {},
       },
       {
         // `as`: the engine is only asked for once a sequence plays, which it may fail at here.

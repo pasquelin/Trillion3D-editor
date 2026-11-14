@@ -317,12 +317,29 @@
       "deleteTarget": "Scegli prima cosa eliminare: una chiave, un’inquadratura o un blocco nella banda, oppure un attore proprio della sequenza.",
       "unparented": "Stacca prima questo attore dal suo genitore e dai suoi figli, nell’Outliner: un attore proprio della sequenza non dipende da nulla.",
       "cutEaseOut": "Lascia prima uno spazio dopo questo stacco, oppure imposta la transizione in entrata dello stacco successivo: è lei che passa dall’uno all’altro.",
-      "cutBlend": "Dai prima a questo stacco una transizione in entrata o in uscita."
+      "cutBlend": "Dai prima a questo stacco una transizione in entrata o in uscita.",
+      "lookAt": "Scegli prima, in «Guarda», il collegamento che la camera tiene nell’inquadratura.",
+      "follow": "Scegli prima, in «Segui», il collegamento di cui la camera segue la posizione."
     },
     "markPlayer": "Riprodotta dal giocatore",
     "markPlayerHint": "Il collegamento diventa quello del giocatore: ovunque la sequenza venga riprodotta, le sue tracce animano la pedina che il giocatore controlla, qualunque sia l’attore che nomina qui. Il Sequencer lo mostra in anteprima su quell’attore.",
     "unmarkPlayer": "Restituisci al suo attore",
     "unmarkPlayerHint": "Il collegamento non è più quello del giocatore: le sue tracce animano di nuovo l’attore che nomina.",
+    "aim": {
+      "title": "Puntamento",
+      "none": "Nessuno",
+      "player": "{{name}} (giocatore)",
+      "lookAt": "Guarda",
+      "lookAtHint": "Il collegamento che questa camera tiene nell’inquadratura, a ogni fotogramma, in gioco come nella vista attraverso gli stacchi: sostituisce la rotazione delle sue chiavi. Il collegamento del giocatore punta alla pedina del giocatore in gioco, alla sua controfigura qui. Un bersaglio che non viene riprodotto, assente dalla scena, lascia la camera come la dispongono le sue chiavi.",
+      "lookOffset": "Punto guardato (m)",
+      "lookOffsetHint": "Dove guardare sul bersaglio, in metri dalla sua origine e nel suo sistema di riferimento: il punto ruota con esso. 0; 1,6; 0 punta alla testa di un personaggio in piedi.",
+      "speed": "Velocità dello sguardo",
+      "speedHint": "Quanto velocemente la camera si gira verso il punto: a ogni fotogramma percorre questa velocità per la durata del fotogramma del tragitto. A 0, lo segue senza ritardo; sopra, più la velocità è bassa, più resta indietro rispetto al bersaglio.",
+      "follow": "Segui",
+      "followHint": "Il collegamento di cui questa camera segue la posizione, a ogni fotogramma, come un attore agganciato: la posizione delle sue chiavi si legge a partire da quella del bersaglio. Non ruota con il bersaglio: «Guarda» lo punta.",
+      "followOffset": "Scostamento di inseguimento (m)",
+      "followOffsetHint": "Dove si trova la camera rispetto al bersaglio, in metri, negli assi del mondo: 0; 2; 6 la tiene due metri sopra il bersaglio e sei metri più lontano sull’asse Z."
+    },
     "log": {
       "playerNoScene": "{{path}}: nessun Lettore di sequenze è stato posizionato per riprodurla, perché nessuna scena era aperta. Apri la scena che deve riprodurla, posizionaci un Lettore di sequenze (Posiziona attori), poi scegli questa sequenza nei suoi Dettagli.",
       "playerOtherScene": "{{path}}: nessun Lettore di sequenze è stato posizionato per riprodurla, perché si è aperta un’altra scena durante la sua creazione. Apri la scena che deve riprodurla, posizionaci un Lettore di sequenze (Posiziona attori), poi scegli questa sequenza nei suoi Dettagli.",

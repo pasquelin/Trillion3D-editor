@@ -5,6 +5,7 @@ import { createActor } from './factory'
 import { emptySequence, LIGHT_COLOR, LIGHT_INTENSITY, Sequence, type TrackKind } from './sequence'
 import {
   addCut,
+  aimCamera,
   bindActors,
   ensureAnimTrack,
   ensureTrack,
@@ -211,6 +212,25 @@ describe('a Level Sequence in its .seq.json', () => {
     })
     expect(() => sequenceOf(track({ options: undefined }))).toThrow(/options/)
     expect(() => sequenceOf(track({ type: 'number' }))).toThrow(/options/)
+  })
+
+  it('keeps where a camera looks and what it follows, and reads an older binding without either', () => {
+    const film = everyPart()
+    const [camera, , hero] = film.bindings.map(binding => binding.id)
+    const aimed = aimCamera(film, camera ?? '', {
+      lookAt: { bindingId: hero ?? '', offset: [0, 1.6, 0], speed: 3 },
+      follow: { bindingId: hero ?? '', offset: [0, 2, 6] },
+    })
+    const read = sequenceOf(JSON.parse(JSON.stringify(aimed)))
+    expect(read).toEqual(aimed)
+    expect(read.bindings[0]).toMatchObject({
+      lookAt: { bindingId: hero, offset: [0, 1.6, 0], speed: 3 },
+      follow: { bindingId: hero, offset: [0, 2, 6] },
+    })
+    // Written before a camera could aim: nothing added.
+    const older = sequenceOf(JSON.parse(JSON.stringify(film)))
+    expect(older.bindings[0]).not.toHaveProperty('lookAt')
+    expect(older.bindings[0]).not.toHaveProperty('follow')
   })
 
   it('refuses what is no Level Sequence, with the schema’s reason', () => {

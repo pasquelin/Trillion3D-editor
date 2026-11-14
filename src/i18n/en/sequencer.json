@@ -317,12 +317,29 @@
       "deleteTarget": "Pick what to delete first: a key, a cut or a block in the band, or one of the sequence’s own actors.",
       "unparented": "Detach this actor from its parent and its children first, in the Outliner: an actor of the sequence’s own hangs from nothing.",
       "cutEaseOut": "Leave a gap after this shot first, or set the next shot’s ease in: that is what passes from one to the other.",
-      "cutBlend": "Give this shot an ease in or an ease out first."
+      "cutBlend": "Give this shot an ease in or an ease out first.",
+      "lookAt": "Choose the binding the camera keeps in frame first, in “Look at”.",
+      "follow": "Choose the binding whose place the camera follows first, in “Follow”."
     },
     "markPlayer": "Played by the player",
     "markPlayerHint": "The binding becomes the player’s: wherever the sequence plays, its tracks animate the pawn the player plays, whatever actor it names here. The Sequencer previews it on that actor.",
     "unmarkPlayer": "Give back to its actor",
     "unmarkPlayerHint": "The binding is no longer the player’s: its tracks animate the actor it names again.",
+    "aim": {
+      "title": "Aim",
+      "none": "None",
+      "player": "{{name}} (player)",
+      "lookAt": "Look at",
+      "lookAtHint": "The binding this camera keeps in frame, every frame, in the game as in the view through the cuts: it replaces the rotation of its keys. The Player binding aims at the player’s pawn in the game, at its stand-in here. A target that plays nothing, absent from the scene, leaves the camera where its keys put it.",
+      "lookOffset": "Point looked at (m)",
+      "lookOffsetHint": "Where to look on the target, in metres from its origin and in its own frame: the point turns with it. 0, 1.6, 0 aims at the head of a standing figure.",
+      "speed": "Look speed",
+      "speedHint": "How fast the camera turns to the point: each frame it goes this speed times the frame’s length of the way. At 0 it follows without delay; above, the lower the speed, the more it trails behind the target.",
+      "follow": "Follow",
+      "followHint": "The binding whose place this camera follows, every frame, like an attached actor: the place of its keys is read from the target’s. It does not turn with the target: “Look at” aims it.",
+      "followOffset": "Follow offset (m)",
+      "followOffsetHint": "Where the camera stands from the target, in metres, in the world’s axes: 0, 2, 6 keeps it two metres above the target and six metres further along the Z axis."
+    },
     "log": {
       "playerNoScene": "{{path}}: no Sequence Player was placed to play it, as no scene was open. Open the scene that is to play it, place a Sequence Player there (Place Actors), then choose this sequence in its Details.",
       "playerOtherScene": "{{path}}: no Sequence Player was placed to play it, as another scene opened while it was made. Open the scene that is to play it, place a Sequence Player there (Place Actors), then choose this sequence in its Details.",

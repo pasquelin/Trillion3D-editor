@@ -373,7 +373,8 @@
       "autoKey": "Clave automática",
       "loopPreview": "Reproducir en bucle la vista previa de la secuencia",
       "deletePicked": "Eliminar lo elegido en la secuencia",
-      "playerBinding": "Enlace del jugador"
+      "playerBinding": "Enlace del jugador",
+      "aim": "Apuntar con una cámara de la secuencia"
     },
     "dataTable": {
       "list": "Listar las tablas de datos",

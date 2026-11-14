@@ -373,7 +373,8 @@
       "autoKey": "Chave automática",
       "loopPreview": "Reproduzir a prévia da sequência em loop",
       "deletePicked": "Excluir o que está selecionado na sequência",
-      "playerBinding": "Vínculo do jogador"
+      "playerBinding": "Vínculo do jogador",
+      "aim": "Mirar com uma câmera da sequência"
     },
     "dataTable": {
       "list": "Listar as tabelas de dados",

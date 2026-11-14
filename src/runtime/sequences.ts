@@ -82,12 +82,12 @@ export type GameSequences = {
   /** The player entered the trigger actor `id`: the sequence players waiting on it play. */
   entered(id: string): void
   /**
-   * After the scripts and the rig: what the sequences write stands, as the game's last word — a
-   * cut on air over a camera they put there, which comes back after it —; a sequence player's skip
-   * key pressed this frame ends its play — one begun before this frame: the press that began it, a
-   * script hearing the same key, skips nothing.
+   * After the scripts and the rig, `seconds` after the last: what the sequences write stands, as
+   * the game's last word — a cut on air over a camera they put there, which comes back after it,
+   * each cut camera aimed —; a sequence player's skip key pressed this frame ends its play — one
+   * begun before this frame: the press that began it, a script hearing the same key, skips nothing.
    */
-  step(): void
+  step(seconds: number): void
   /**
    * The run is let go, every play with it; what of them carries over a change of scene is noted
    * first, for the next run (`SequenceCarry`) — by a run that began only.
@@ -161,6 +161,11 @@ export type SequenceStage = {
   on(event: string, listener: () => void): () => void
   /** Takes the player to another scene, as a trigger's change of scene does. */
   loadScene(travel: SceneTravel): void
+  /**
+   * The camera a blend on air reads beneath its shot — the game's, or the cut of a play beneath —,
+   * null once none does: the game's, the rig keeps stepping under the blend (`PlayerRig.underBlend`).
+   */
+  blendReads(camera: Camera | null): void
 }
 
 /** The actor the player plays, which a Player binding drives. */
@@ -329,10 +334,16 @@ type Lent = { view: LentView; back: Camera | null }
  * character re-pointed at each (`controls.follow`). The engine cuts at once: while a shot of the
  * play on air eases, its blend is put on air instead — one camera, `blender`, posed between the
  * shot and the camera it eases with as they stand at each frame (`blend`) —, and the shot once
- * the ease is over. A sequence's tab previews through one too (`sequencePreview.ts`): it blends
- * alike.
+ * the ease is over. The camera a blend reads beneath the shot is told to `reads` as it changes,
+ * null once none is: the game's, its rig keeps stepping it, so the blend leaves from and comes
+ * back to a camera following the player. A sequence's tab previews through one too
+ * (`sequencePreview.ts`): it blends alike.
  */
-export function sharedView(view: SequenceView, blender: BlendCamera) {
+export function sharedView(
+  view: SequenceView,
+  blender: BlendCamera,
+  reads?: (camera: Camera | null) => void,
+) {
   /**
    * Each play's place — the later its play began, the higher —, whether that play runs, and the
    * blend its cuts ask at its head.
@@ -360,16 +371,25 @@ export function sharedView(view: SequenceView, blender: BlendCamera) {
       if (one !== lender && (!under || one.turn > under.turn)) under = one
     return (under && asking.get(under)) ?? own
   }
+  /** The camera a blend on air reads beneath its shot, as `reads` was last told. */
+  let read: Camera | null = null
+  const readIs = (camera: Camera | null) => {
+    if (camera === read) return
+    read = camera
+    reads?.(camera)
+  }
   /** Puts `lender`'s cut on air: `asked`, or its blend while one of its shots eases. */
   const put = (lender: Lender, asked: Camera) => {
     const blend = lender.blend?.() ?? null
     const other = blend && (blend.other ?? beneath(lender))
+    const under = blend && other !== blend.shot ? other : null
     const camera =
-      !blend || !other || other === blend.shot
-        ? (blend?.shot ?? asked)
-        : blend.weight > 0
-          ? blender.pose(other, blend.shot, blend.weight)
-          : other
+      blend && under
+        ? blend.weight > 0
+          ? blender.pose(under, blend.shot, blend.weight)
+          : under
+        : (blend?.shot ?? asked)
+    readIs(under)
     if (view.camera !== camera) view.camera = camera
     shown = camera
     shownBy = lender
@@ -381,6 +401,7 @@ export function sharedView(view: SequenceView, blender: BlendCamera) {
     for (const lender of asking.keys()) if (!latest || lender.turn > latest.turn) latest = lender
     const camera = latest && asking.get(latest)
     if (latest && camera) return put(latest, camera)
+    readIs(null)
     if (own && view.camera !== own) view.camera = own
     own = shown = shownBy = null
   }
@@ -579,7 +600,7 @@ export function createGameSequences(
   /** The camera on air while a cut eases, one for the run. */
   const blender = createBlendCamera(host.engine)
   /** The view every play lends its cuts through: of those asking for one, the play begun last. */
-  const views = sharedView(host.view ?? host.world, blender)
+  const views = sharedView(host.view ?? host.world, blender, camera => stage.blendReads(camera))
   /** The view each play lends its cuts through: the one replacing it takes its cut on. */
   const viewOf = new WeakMap<SequencePlayer, LentView>()
   const pawnId = scene.pawn?.id ?? null
@@ -922,13 +943,13 @@ export function createGameSequences(
     entered(id) {
       for (const player of waiting.get(id) ?? []) player.handle.play()
     },
-    step() {
+    step(seconds) {
       // First: a camera the scripts put on air over a cut this frame is the game's from now on.
       views.keep()
       for (const [player, key] of skippable)
         if (!begun.has(player) && stage.pressed(key)) player.finish()
       begun.clear()
-      for (const player of players) player.rewrite()
+      for (const player of players) player.rewrite(seconds)
       // Last: a blend posed between its cameras where the frame left them.
       views.blend()
     },

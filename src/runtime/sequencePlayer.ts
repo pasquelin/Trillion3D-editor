@@ -9,7 +9,7 @@ import { clamp } from '@shared/numeric'
 import { listeners } from '@/helpers/listeners'
 import { shotBlends, type EasedShot, type ShotBlend } from './cutBlend'
 import { guarded, type ScriptLog } from './scripting'
-import { createCutCameras } from './sequenceCameras'
+import { aimsOf, createCutCameras } from './sequenceCameras'
 import { composeSequence, type ComposedSequence, type SequenceLookup } from './sequenceCompose'
 import { soundKey, type SequenceVoices } from './sequenceVoice'
 import {
@@ -87,10 +87,11 @@ type PlayCourse = 'started' | 'finished' | 'stopped'
 export type SequencePlayer = {
   readonly handle: SequenceHandle
   /**
-   * Writes the frame again where it stands: the engine's frames write a sequence before the
-   * game's scripts and rig, and a bound actor and the cut camera are the sequence's to leave.
+   * Writes the frame again where it stands, `seconds` after the last: the engine's frames write a
+   * sequence before the game's scripts and rig, and a bound actor and the cut camera are the
+   * sequence's to leave — the camera aimed last, where its targets ended the frame.
    */
-  rewrite(): void
+  rewrite(seconds: number): void
   /**
    * Skipped: its head runs to its end, telling the events it passes, and the play ends as if it
    * had finished, a loop too, a paused one as well. Nothing while no play runs.
@@ -144,7 +145,7 @@ export function createSequencePlayer(
   /** The spawnables standing in the world, built at the first play, taken away by a stop. */
   const spawned = new Map<string, SpawnedActor>()
   const bound = (actorId: string) => spawned.get(actorId) ?? host.bound(actorId)
-  const cameras = createCutCameras(engine, bound)
+  const cameras = createCutCameras(engine, bound, aimsOf(composed))
   /** The shots of the sequence made, where one eases: what its blends are read from. */
   let eased: readonly EasedShot[] | null = null
   /**
@@ -508,9 +509,10 @@ export function createSequencePlayer(
     handle,
     // A step of no time writes the frame without moving the head; the events it would tell again
     // (a repeater is told at every update) are dropped. Only a sequence that writes the scene.
-    rewrite() {
+    rewrite(seconds) {
       // The head has moved off the one a remake sought to: its first sweep is over.
       if (silentAt !== null && made && made.time !== silentAt) silentAt = null
+      cameras.tick(seconds)
       if (!composed.writes || !made?.playing) {
         // Its cut, held where it stopped, may be on air again — a later play's given back —, the
         // character's pose written into it: it stands where its actor does.
