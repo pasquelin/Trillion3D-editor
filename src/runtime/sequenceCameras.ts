@@ -119,27 +119,49 @@ export function createCutCameras(
       turn: engine.math.quaternion(),
     })
 
+  /** The actor each spawnable of `composed` hangs under, of those hung under another. */
+  const hangsUnder = new Map(
+    composed.spawns.flatMap(actor => (actor.parentId ? [[actor.id, actor.parentId]] : [])),
+  )
+  const spawns = new Set(composed.spawns.map(actor => actor.id))
+
   /**
-   * The target's node, its world pose current; null where its actor plays nothing — a spawnable
-   * out of the world (its Spawned track, its section) among them.
+   * Whether `one`, the actor `actorId`, plays out of the world: a spawnable its Spawned track or its
+   * section takes out, or one hung under such a one, out with it as its node is (`spawnedAt`). A
+   * scene's actor it hangs under is never asked: nothing made per frame.
+   */
+  const outOfWorld = (one: BoundActor, actorId: string): boolean => {
+    if (one.presence?.spawned === false) return true
+    // Up to the first it hangs under; a loop, which no file keeps (`hangingRefused`), read once.
+    let id = hangsUnder.get(actorId)
+    for (let up = 0; id !== undefined && up < hangsUnder.size; up++) {
+      if (spawns.has(id) && bound(id)?.presence?.spawned === false) return true
+      id = hangsUnder.get(id)
+    }
+    return false
+  }
+
+  /**
+   * The target's node, its world pose current; null where its actor plays nothing — out of the
+   * world (`outOfWorld`) among them.
    */
   const targetOf = (actorId: string): Object3D | null => {
     const one = bound(actorId)
-    if (!one || one.presence?.spawned === false) return null
+    if (!one || outOfWorld(one, actorId)) return null
     one.object.updateWorldMatrix(true, false)
     return one.object
   }
 
   /**
    * The node of the actor a camera's focus tracks, found once it plays and kept: a frame reads it
-   * and makes nothing. Out of the world (its Spawned track, its section), it hangs from nothing,
-   * which the focus reads as playing nothing (`cameraFocus.ts`).
+   * and makes nothing. Out of the world (`outOfWorld`), none: the focus reads it as playing
+   * nothing (`cameraFocus.ts`).
    */
   const trackerOf = () => {
     let found: BoundActor | null = null
     return (actorId: string): Object3D | null => {
       found ??= bound(actorId)
-      return found?.object ?? null
+      return found && !outOfWorld(found, actorId) ? found.object : null
     }
   }
 

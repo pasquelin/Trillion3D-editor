@@ -388,4 +388,60 @@ describe("a sequence's camera focused on another binding", () => {
     expect(lens()?.focusDistance).toBeCloseTo(4)
     made.sequence.dispose()
   })
+
+  it('keeps its last distance while the bound actor is out of the world with the one it hangs under', () => {
+    const cam = camera({})
+    const rig = createActor('cameraRail', { name: 'Rail' })
+    const crate = { ...createActor('mesh', { name: 'Crate' }), parentId: rig.id }
+    const sequence: Sequence = {
+      ...emptySequence('custom', 'lvl'),
+      bindings: [
+        {
+          id: 'b-cam',
+          actorId: cam.id,
+          name: cam.name,
+          tracks: [],
+          focusOn: { bindingId: 'b-crate' },
+        },
+        { id: 'b-rig', actorId: rig.id, name: rig.name, tracks: [], spawn: rig },
+        { id: 'b-crate', actorId: crate.id, name: crate.name, tracks: [], spawn: crate },
+      ],
+    }
+    // The rail at 8 m down the view, the crate on it: out of the world, the rail hangs from
+    // nothing, the crate still on it, posed where the rail would stand.
+    const { node: rail, parent } = standing(-8)
+    const box = testEngine.object.group()
+    rail.add(box)
+    const presence = { spawned: true }
+    const nodes = new Map<string, { actor: Actor; object: Object3D }>([
+      [cam.id, { actor: cam, object: testEngine.object.group() }],
+      [rig.id, { actor: rig, object: rail }],
+      [crate.id, { actor: crate, object: box }],
+    ])
+    const cameras = createCutCameras(
+      testEngine,
+      id => {
+        const one = nodes.get(id)
+        return one && id === rig.id
+          ? { actor: one.actor, object: one.object, presence }
+          : (one ?? null)
+      },
+      composeSequence(sequence, () => null),
+    )
+    const eye = cameras.camera(cam.id)
+    if (!eye) throw new Error('a cut camera for the camera actor')
+    const { lens, focus } = image()
+
+    focus.step(eye, FRAME)
+    expect(lens()?.focusDistance).toBeCloseTo(8)
+    presence.spawned = false
+    rail.removeFromParent()
+    rail.position.z = -3
+    focus.step(eye, FRAME)
+    expect(lens()?.focusDistance).toBeCloseTo(8)
+    presence.spawned = true
+    parent.add(rail)
+    focus.step(eye, FRAME)
+    expect(lens()?.focusDistance).toBeCloseTo(3)
+  })
 })

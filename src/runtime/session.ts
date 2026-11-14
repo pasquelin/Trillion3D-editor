@@ -69,6 +69,19 @@ import { pageContext, soundLoader } from './audio/pageContext'
 import type { GuiLayer } from './ui/guiLayer'
 
 /**
+ * An actor a sequence carries, as the run streams round it: in the world while its own switch is
+ * on and the one it hangs under stands (`stands`); its source standing while it does (`streams`).
+ */
+type Carried = {
+  stands(): boolean
+  streams: boolean
+  /** What hangs under it, carried too: told again whenever this one is. */
+  below: Set<Carried>
+  /** Its source stood or taken down as `stands` says now, then the same for what hangs under it. */
+  restand(): void
+}
+
+/**
  * One run of a level: its actors built, its bodies made, its scripts started; then a step per
  * frame, until the game stops or restarts it. Everything it adds to the world, it takes away.
  */
@@ -631,6 +644,9 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
           ? null
           : { id: pawn, frameOf: (standInId: string) => pawnFrameOf(level, standInId, pawn) },
     }
+    /** What the sequences carry, by node: each stands in the world while its own switch is on and
+     *  the one it hangs under stands, told again as either changes (`restand`). */
+    const carried = new Map<Object3D, Carried>()
     /** What the run lends its sequences' plays: its actors, its models, its view, its sounds. */
     const lent: SequencePlayerHost = {
       engine,
@@ -683,10 +699,33 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         )
         const { object, presence } = built
         // A spawned model plays its own animation and the sequence's track, as a placed one does;
-        // not an actor of the scene's (no handle, no script), but a source as the start gives one.
-        let source = streaming.adopt(actor, object)
+        // not an actor of the scene's (no handle, no script), but a source as the start gives one,
+        // standing while the actor does.
+        let source: () => void = nothing
+        const above = parent ? (carried.get(parent) ?? null) : null
+        const node: Carried = {
+          stands: () => presence.spawned && (above?.stands() ?? true),
+          streams: false,
+          below: new Set(),
+          restand() {
+            const on = node.stands()
+            if (on !== node.streams) {
+              node.streams = on
+              source()
+              source = on ? streaming.adopt(actor, object) : nothing
+            }
+            for (const one of node.below) one.restand()
+          },
+        }
+        above?.below.add(node)
+        carried.set(object, node)
+        node.restand()
         const drops = [
-          () => source(),
+          () => {
+            carried.delete(object)
+            above?.below.delete(node)
+            source()
+          },
           ...(actor.kind === 'model'
             ? [animators.adopt(actor, object), ragdolls.adopt(actor, object)]
             : []),
@@ -695,7 +734,8 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
           actor,
           object,
           // Out of the world (its Spawned track, its section), its node is off the scene — its
-          // ragdoll out of the physics with it — and its source streams nothing until it is back.
+          // ragdoll out of the physics with it, and what hangs under it too —, and neither streams
+          // round itself until it is back (`restand`).
           presence: {
             get spawned() {
               return presence.spawned
@@ -703,8 +743,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
             set spawned(on: boolean) {
               if (on === presence.spawned) return
               presence.spawned = on
-              source()
-              source = on ? streaming.adopt(actor, object) : nothing
+              node.restand()
             },
           },
           // Each part on its own, then the stand-in, though one refuses: the first refusal said after.
