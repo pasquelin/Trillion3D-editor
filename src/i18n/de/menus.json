@@ -49,6 +49,7 @@
       "licences": "Lizenzen",
       "effects": "Visuelle Effekte",
       "audio": "Audio",
+      "cinematic": "Kino",
       "realtimeAudio": "Echtzeit-Audio",
       "realtimeAudioHint": "Spielt die Umgebungstöne der Szene während der Bearbeitung in der Ansicht ab, aus Sicht ihrer Kamera; der Spielmodus spielt sie immer ab",
       "realtime": "Echtzeit-Animationen",

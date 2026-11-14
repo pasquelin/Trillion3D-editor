@@ -47,6 +47,8 @@ export type ComposedSequence = {
   actorIds: ReadonlySet<string>
   /** The actors a Skeletal Animation track plays on, its sub-sequences' included. */
   animatedIds: ReadonlySet<string>
+  /** The actors a keyed transform track moves, its sub-sequences' included. */
+  movedIds: ReadonlySet<string>
   /** Whether it writes anything of the scene: an actor's tracks or a camera cut. */
   writes: boolean
 }
@@ -100,6 +102,16 @@ export function composeSequence(
   const animatedIds = new Set(
     sequence.bindings.flatMap(binding => (binding.animation ? [binding.actorId] : [])),
   )
+  const movedIds = new Set(
+    sequence.bindings.flatMap(binding =>
+      binding.tracks.some(
+        track =>
+          track.property === 'transform' && track.channels.some(channel => channel.keys.length),
+      )
+        ? [binding.actorId]
+        : [],
+    ),
+  )
   let writes = actorIds.size > 0 || sequence.cuts.length > 0
   for (const layer of layers) {
     for (const event of layer.composed.events) {
@@ -122,11 +134,12 @@ export function composeSequence(
       if (!spawns.some(one => one.id === actor.id)) spawns.push(actor)
     for (const id of layer.composed.actorIds) actorIds.add(id)
     for (const id of layer.composed.animatedIds) animatedIds.add(id)
+    for (const id of layer.composed.movedIds) movedIds.add(id)
     writes ||= layer.composed.writes
   }
   // In order of time, as the engine's event track reads them.
   events.sort((one, other) => one.at - other.at)
-  return { sequence, layers, events, audio, spawns, actorIds, animatedIds, writes }
+  return { sequence, layers, events, audio, spawns, actorIds, animatedIds, movedIds, writes }
 }
 
 /** `over`, with what `under` says wherever `over` is silent — a channel with no key, an actor. */

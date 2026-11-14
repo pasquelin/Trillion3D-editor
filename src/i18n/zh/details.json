@@ -14,7 +14,8 @@
       "constraint": "物理约束",
       "particleEffect": "粒子特效",
       "ambientSound": "环境声音",
-      "audioVolume": "音频体积"
+      "audioVolume": "音频体积",
+      "sequencePlayer": "序列播放器"
     },
     "shapes": {
       "box": "立方体",
@@ -602,6 +603,70 @@
         "stallAngle": "迎角，单位度：超过此角度，机翼停止产生升力，飞机失速。",
         "agility": "操纵面的作用力度：轻型飞机为 1，越高转向越快。",
         "drag": "机身的阻力系数：越高，飞机在空中减速越多。"
+      }
+    },
+    "sequencePlayer": {
+      "title": "序列播放器",
+      "description": "在此场景中播放一个关卡序列，在运行模式和导出的游戏中均如此。它在编辑器中可见，在游戏中永不可见。",
+      "sequence": "序列",
+      "sequenceHint": "此 Actor 播放的关卡序列（.seq.json，在 Sequencer 中制作）。没有它，就不播放任何内容。",
+      "noSequence": "无：不播放任何内容",
+      "when": "启动",
+      "whenHint": "序列何时开始：场景启动时、玩家进入触发器时、游戏总线上出现事件时，或仅在脚本启动它时（game.sequence）。",
+      "starts": {
+        "start": "场景启动时",
+        "trigger": "玩家进入触发器时",
+        "event": "出现事件时",
+        "script": "仅由脚本启动"
+      },
+      "trigger": "触发器",
+      "triggerHint": "玩家进入后启动序列的此场景触发器，每次进入都会启动。",
+      "noTrigger": "无：永不启动",
+      "triggerMissing": "找不到触发器",
+      "event": "事件",
+      "eventHint": "启动序列的事件名称，每当该事件到达游戏总线时触发：脚本中的 game.emit(“Nom”)，或序列中的事件。",
+      "playback": "播放",
+      "whilePlaying": "播放期间",
+      "fields": {
+        "loop": "循环",
+        "playRate": "播放速度",
+        "pauseAtEnd": "保持最后一帧",
+        "lockControls": "锁定控制",
+        "hidePlayer": "隐藏玩家棋子",
+        "hideHud": "隐藏 HUD",
+        "skipKey": "跳过按键"
+      },
+      "fieldHints": {
+        "loop": "序列到达结尾时重新开始，而不是结束：这样它自己永远不会结束。",
+        "playRate": "播放头的速度：1 跟随游戏时钟，2 以两倍速度播放。声音跟随速度。",
+        "pauseAtEnd": "结束时，序列停在最后一帧，而不是结束：它的轨道不会完成，姿态和摄像机剪切会保留。以这种方式保持的摄像机剪切会让步行的玩家保持不动，直到脚本停止序列。",
+        "lockControls": "序列播放期间，玩家不能行走、跳跃、环顾或驾驶：他留在原地等待。脚本仍然会读取键盘。",
+        "hidePlayer": "序列播放期间，玩家棋子（其角色、其载具）被隐藏；结束时重新出现。",
+        "hideHud": "序列播放期间，HUD 的文字被隐藏。游戏在此期间打开的界面（暂停菜单）仍会显示。",
+        "skipKey": "序列播放时用来跳过它的按键：播放头跑到结尾并触发其事件，然后执行结尾之后的内容。留空：没有按键。圆形按钮等待下一次按键（Esc 取消）。避免使用 Esc：在浏览器中，它会先释放鼠标。"
+      },
+      "atEnd": "结束时",
+      "then": "之后",
+      "thenHint": "Actor 在其序列结束或被跳过后所做的事，而不是在脚本停止它时：无、将玩家带到另一个场景，或播放另一个序列。循环的序列自己永远不会结束：只有它的跳过按键才能结束它，此时会执行这里选择的内容。",
+      "ends": {
+        "nothing": "无",
+        "openScene": "打开场景",
+        "playSequence": "播放另一个序列"
+      },
+      "endScene": "场景",
+      "endSceneHint": "序列结束时玩家被带到的场景，就像通过触发器的门一样。",
+      "noScene": "无：不打开任何内容",
+      "endSequence": "下一个序列",
+      "endSequenceHint": "此序列结束时播放的序列：由场景中第一个播放它的序列播放器以其自己的设置播放，否则单独播放一次。",
+      "bindings": "绑定替换",
+      "bindingsDescription": "对于此场景，替代序列中各绑定自身 Actor 来播放它的 Actor。",
+      "bindingHint": "此场景中播放序列这个绑定的 Actor：它的轨道会让该 Actor 动起来，而不是绑定所指的那个 Actor，被替换摄像机的剪切也会跟随它。",
+      "ownActor": "它自己的 Actor（{{name}}）",
+      "actorMissing": "找不到 Actor",
+      "playerPawn": "玩家棋子",
+      "needs": {
+        "sequence": "请先在“序列”行中选择一个序列。",
+        "notPlayer": "此绑定属于玩家：序列播放的任何地方，玩家所操控的棋子都会接替它（Sequencer 中绑定的“玩家”按钮）。"
       }
     }
   }

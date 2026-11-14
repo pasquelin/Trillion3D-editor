@@ -66,6 +66,7 @@ const CONSTRAINT = actor('constraint')
 const PARTICLE_EFFECT = actor('particleEffect')
 const AMBIENT_SOUND = actor('ambientSound')
 const AUDIO_VOLUME = actor('audioVolume')
+const SEQUENCE_PLAYER = actor('sequencePlayer')
 
 export const ALL_ITEMS: PlaceItem[] = [
   GROUP,
@@ -78,6 +79,7 @@ export const ALL_ITEMS: PlaceItem[] = [
   PARTICLE_EFFECT,
   AMBIENT_SOUND,
   AUDIO_VOLUME,
+  SEQUENCE_PLAYER,
   ...SHAPE_ITEMS,
   ...LIGHT_ITEMS,
 ]
@@ -94,6 +96,8 @@ export const CATEGORIES: PlaceCategory[] = [
   category('effects'),
   // Where the Ambient Sound and the Audio Volume are found together.
   category('audio'),
+  // What plays a Level Sequence, beside the cameras it films through.
+  category('cinematic'),
 ]
 
 export const ITEMS_BY_CATEGORY: Record<string, PlaceItem[]> = {
@@ -114,6 +118,7 @@ export const ITEMS_BY_CATEGORY: Record<string, PlaceItem[]> = {
   volumes: [TRIGGER, CONSTRAINT, AUDIO_VOLUME],
   effects: [PARTICLE_EFFECT],
   audio: [AMBIENT_SOUND, AUDIO_VOLUME],
+  cinematic: [SEQUENCE_PLAYER, CAMERA],
 }
 
 /** The MIME type a Place Actors item is dragged with; the viewport places it where it lands. */

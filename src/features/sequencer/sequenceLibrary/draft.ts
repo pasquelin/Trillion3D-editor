@@ -2,6 +2,7 @@ import { channelsOfPacked, packedColour } from '@shared/domain/color'
 import { secondsToUs, snapToFrame, usToSeconds, type Us } from '@shared/domain/time'
 import { clamp } from '@shared/numeric'
 import { newId } from '@/helpers/ids'
+import type { SequencePlayerSettings } from '@/model/sequencePlayer'
 import { at as standing, lightActor, meshActor } from '@/model/factory'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor, ActorOf, JsonValue, LightType, Shape, Vec3 } from '@/model/level'
@@ -56,12 +57,34 @@ export type Setup = {
   /** What the file says it was made for (ADS's five). */
   template: SequenceTemplate
   seconds: number
+  /** How the sequence player placed with it plays it: looping, as the scene starts (`Preset`). */
   loop?: boolean
   playOnStart?: boolean
   fps?: number
 }
 
-export type Recipe = (scene: PresetScene) => Sequence
+/**
+ * What a preset makes: its sequence, and the settings of the Sequence Player it is played by,
+ * placed with it in the scene it is made for, where it asks for one.
+ */
+export type Preset = { sequence: Sequence; player?: SequencePlayerSettings }
+
+/**
+ * `sequence` with the player `setup` asks for: one that plays on start (the player's default),
+ * else waits for a script, and loops or not; none for a preset that does neither.
+ */
+export function presetOf(
+  sequence: Sequence,
+  { loop, playOnStart }: Pick<Setup, 'loop' | 'playOnStart'>,
+): Preset {
+  if (!loop && !playOnStart) return { sequence }
+  return {
+    sequence,
+    player: { ...(!playOnStart && { when: 'script' }), ...(loop && { loop: true }) },
+  }
+}
+
+export type Recipe = (scene: PresetScene) => Preset
 
 /** What a stand-in looks like when the scene offers nothing to move: a door for a door's cue. */
 export type StandIn = {
@@ -151,20 +174,15 @@ export type Draft = {
   ): void
   cut(camera: ActorOf<'camera'>, at: number): void
   event(at: number, name: string, payload?: Record<string, JsonValue>): void
-  sequence(): Sequence
+  /** The sequence, and the player its setup asks for. */
+  made(): Preset
 }
 
 export function createDraft(scene: PresetScene, setup: Setup): Draft {
   const { level } = scene
   const blank = emptySequence(setup.template, level?.id ?? null)
   const fps = setup.fps ?? blank.fps
-  let sequence: Sequence = {
-    ...blank,
-    fps,
-    end: snapToFrame(secondsToUs(setup.seconds), fps),
-    loop: setup.loop ?? false,
-    playOnStart: setup.playOnStart ?? false,
-  }
+  let sequence: Sequence = { ...blank, fps, end: snapToFrame(secondsToUs(setup.seconds), fps) }
   const frameOf = (at: number): Us => clamp(snapToFrame(secondsToUs(at), fps), 0, sequence.end)
 
   const brought = (actor: Actor) => {
@@ -374,6 +392,6 @@ export function createDraft(scene: PresetScene, setup: Setup): Draft {
         ...(payload ? { payload } : {}),
       })
     },
-    sequence: () => sequence,
+    made: () => presetOf(sequence, setup),
   }
 }

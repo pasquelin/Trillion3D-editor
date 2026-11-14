@@ -10,7 +10,7 @@ import {
 } from '@/model/foliageAsset'
 import { adoptFoliageAsset, foliageOf } from '@/model/foliageEdits'
 import { writeLog } from '@/stores/editor'
-import { rebaseLevel, SCENE_DOCUMENT, useLevelStore } from '@/stores/level'
+import { levelDocumentState, rebaseLevel, SCENE_DOCUMENT, useLevelStore } from '@/stores/level'
 import { onFileChange, projectFs } from '@/stores/project'
 import { readText } from '@/vfs/types'
 
@@ -69,8 +69,13 @@ export function startFoliageAssetSync(): () => void {
     // Another scene opened, or an edit's write landed or was queued during the read: that write
     // comes next and wins.
     if (mine !== serial || known.get(path) !== before || queued.has(path)) return
-    known.set(path, foliageTypeAssetText(settings))
-    rebaseLevel(path, level => adoptFoliageAsset(level, path, settings))
+    // What the scene holds already — its own write heard back —: taken in, every step would carry
+    // it (`rebaseLevel`) and ⌘Z could no longer take back the edit that wrote it.
+    const text = foliageTypeAssetText(settings)
+    if (text === before) return
+    known.set(path, text)
+    // The scene's, a model or a pawn brought in front during the read or not.
+    rebaseLevel(path, level => adoptFoliageAsset(level, path, settings), SCENE_DOCUMENT)
   }
 
   const refresh = async (level: Level, mine: number) => {
@@ -143,7 +148,8 @@ export function startFoliageAssetSync(): () => void {
   })
   // Read in its turn, after the writes queued here: an echo of one of them then reads as known.
   const stopFiles = onFileChange(change => {
-    const level = useLevelStore.getState().level
+    // The scene's types, a model or a pawn edited in front of it or not.
+    const level = levelDocumentState(SCENE_DOCUMENT)?.level
     if (change.kind !== 'write' || !isFoliageTypePath(change.path) || !level) return
     if (!linked(level).some(type => type.asset === change.path)) return
     const mine = serial

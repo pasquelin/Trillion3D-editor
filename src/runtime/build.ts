@@ -423,7 +423,23 @@ function buildBody(
       // Yellow, an audio volume's colour in the editor.
       return markerGroup(engine, engine.helper.box(box, '#ffff00'))
     }
+    // Plays, never seen: its sequence writes the scene's actors (`runtime/sequences.ts`).
+    case 'sequencePlayer':
+      return options.editor ? clapperMarker(engine) : engine.object.group()
   }
+}
+
+/** A Sequence Player: a film's clapperboard, its stick raised, in the sequences' colour. */
+function clapperMarker(engine: Engine): Object3D {
+  const ink = engine.material.meshBasic({ color: '#d4b4fd' })
+  const board = engine.object.mesh(engine.geometry.box(0.32, 0.22, 0.03), ink)
+  const stick = engine.object.mesh(engine.geometry.box(0.32, 0.05, 0.03), ink)
+  // Turned a quarter radian about its left end, which rests on the board's top corner.
+  const open = 0.25
+  stick.position.set(0.16 * Math.cos(open) - 0.16, 0.135 + 0.16 * Math.sin(open), 0)
+  stick.rotation.z = open
+  board.castShadow = stick.castShadow = false
+  return markerGroup(engine, board, stick)
 }
 
 /** Where a sound stands and the way it faces (-Z, where a cone is heard): a small loudspeaker. */

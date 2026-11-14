@@ -49,6 +49,7 @@
       "licences": "Lisanslar",
       "effects": "Görsel Efektler",
       "audio": "Ses",
+      "cinematic": "Sinematik",
       "realtimeAudio": "Gerçek zamanlı ses",
       "realtimeAudioHint": "Düzenleme sırasında sahnenin ortam seslerini, görünümde kendi kamerasından duyulacak biçimde çalar; oyun modu bunları her zaman çalar",
       "realtime": "Gerçek zamanlı animasyonlar",

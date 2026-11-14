@@ -40,7 +40,12 @@
       "partsDropped": "{{name}}: the game mode held arm and body settings ({{fields}}) that no spring arm or capsule of the pawn can take; they are removed. Set them in the Details of the pawn's parts.",
       "partsUnread": "{{pawn}} is missing or cannot be read as a pawn: the game mode's arm and body settings ({{fields}}) did not move onto it. Once the pawn is fixed, set them in the Details of its parts.",
       "scenePartsDropped": "{{scene}}: the scene held arm and body settings of its own ({{fields}}) that no spring arm or capsule of its Player Start can take; they are removed. Set them in the Details of the pawn's parts.",
-      "partsStuck": "{{name}}: the game mode's arm and body settings could not move onto the pawn's parts ({{error}}). The project opens as it is; the next opening tries again."
+      "partsStuck": "{{name}}: the game mode's arm and body settings could not move onto the pawn's parts ({{error}}). The project opens as it is; the next opening tries again.",
+      "sequencePlayersAdded": "{{name}}: sequences no longer say how they play; Sequence Players added to their scenes play them as before (play on start, loop, rate, last frame). Players added: {{count}}.",
+      "sequencePlaybackDropped": "{{sequence}}: how it played (on start, loop, rate or last frame) has no scene to go to on a Sequence Player; it is removed. Place a Sequence Player in the scene that is to play it.",
+      "sequencePlayersStuck": "{{scene}}: the Sequence Players that are to play its sequences could not be added ({{error}}). Their sequences stay as they are; the next opening tries again.",
+      "sequenceSceneUnread": "{{scene}}: this scene file cannot be read ({{error}}). The sequences whose scene was not found stay as they are, since it may be theirs: {{sequences}}. Mend or remove this file; the next opening tries again.",
+      "sequencePlayersFailed": "{{name}}: its sequences that said how they play could not move onto Sequence Players ({{error}}). They stay as they are; the next opening tries again."
     },
     "storageFolderRefused": "This browser cannot open a folder (Chrome or Edge)."
   },

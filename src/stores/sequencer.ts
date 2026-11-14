@@ -12,6 +12,8 @@ import { DEFAULT_VIEWPORT } from '@/engines/timeline/viewport'
 type SequencerView = {
   playhead: Us
   playing: boolean
+  /** The transport's loop: the preview goes round its playback range (the game's: its player's). */
+  loop: boolean
   viewport: Viewport
   /** Picked keys (`<trackId>@<time>`), cuts, events, sounds, sub-sequences and animation sections (`cut:<id>`…). */
   selected: readonly string[]
@@ -33,6 +35,7 @@ type SequencerView = {
 const NEW_VIEW: SequencerView = {
   playhead: 0,
   playing: false,
+  loop: false,
   viewport: DEFAULT_VIEWPORT,
   selected: [],
   expanded: [],

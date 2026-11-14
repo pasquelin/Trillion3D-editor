@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createActor, emptyLevel } from '@/model/factory'
+import type { Level } from '@/model/level'
 import {
   aimAtActors,
   aimAtLevel,
@@ -81,6 +82,25 @@ describe('the open level', () => {
     const state = useLevelStore.getState()
     expect(state.level?.name).toBe('Main')
     expect(state.level?.settings.gui).toEqual(FROM_OUTSIDE)
+  })
+
+  // An edit brought the same before it came: neither ⌘Z nor « Don't save » may take it back.
+  it.each([
+    ['an undo', undoLevel],
+    ['« Don’t save »', revertLevel],
+  ])('keeps what came in from outside that an edit had brought already, through %s', (_, back) => {
+    const FROM_OUTSIDE = ['GUI/HUD.ui.json']
+    const withGui = (level: Level): Level =>
+      level.settings.gui === FROM_OUTSIDE
+        ? level
+        : { ...level, settings: { ...level.settings, gui: FROM_OUTSIDE } }
+    openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+    editLevel('gui', withGui)
+    rebaseLevel('asset', withGui)
+
+    back()
+
+    expect(useLevelStore.getState().level?.settings.gui).toEqual(FROM_OUTSIDE)
   })
 
   it('goes back to what another scene opened on, not what the last one held', () => {

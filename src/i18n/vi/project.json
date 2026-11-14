@@ -40,7 +40,12 @@
       "partsDropped": "{{name}}: chế độ chơi đang giữ các cài đặt cần và thân ({{fields}}) mà không cần lò xo hay viên nang nào của quân cờ có thể nhận; chúng đã bị gỡ bỏ. Hãy đặt chúng trong Chi tiết của các bộ phận quân cờ.",
       "partsUnread": "Không tìm thấy {{pawn}} hoặc không đọc được nó như một quân cờ: cài đặt cánh tay và thân của chế độ chơi ({{fields}}) chưa được chuyển sang nó. Khi đã sửa quân cờ, hãy đặt các cài đặt này trong Chi tiết của các bộ phận của nó.",
       "scenePartsDropped": "{{scene}}: cảnh giữ các cài đặt cánh tay và thân riêng của nó ({{fields}}) mà không cần Cần lò xo hay Viên nang nào của Điểm xuất phát người chơi có thể nhận; chúng bị xóa. Hãy đặt lại trong Chi tiết các phần của quân cờ.",
-      "partsStuck": "{{name}}: các cài đặt cần và thân của chế độ chơi không thể chuyển sang các bộ phận quân cờ ({{error}}). Dự án mở như hiện có; lần mở tiếp theo sẽ thử lại."
+      "partsStuck": "{{name}}: các cài đặt cần và thân của chế độ chơi không thể chuyển sang các bộ phận quân cờ ({{error}}). Dự án mở như hiện có; lần mở tiếp theo sẽ thử lại.",
+      "sequencePlayersAdded": "{{name}}: các chuỗi không còn nói cách chúng phát; các Trình phát chuỗi được thêm vào cảnh của chúng sẽ phát như trước (phát khi khởi động, lặp, tốc độ, khung hình cuối). Số trình phát đã thêm: {{count}}.",
+      "sequencePlaybackDropped": "{{sequence}}: cách phát của nó (khi khởi động, lặp, tốc độ hoặc khung hình cuối) không có cảnh nào để chuyển sang một Trình phát chuỗi; nó đã bị gỡ. Hãy đặt một Trình phát chuỗi trong cảnh cần phát nó.",
+      "sequencePlayersStuck": "{{scene}}: không thể thêm các Trình phát chuỗi cần phát các chuỗi của cảnh này ({{error}}). Các chuỗi giữ nguyên như hiện tại; lần mở tiếp theo sẽ thử lại.",
+      "sequenceSceneUnread": "{{scene}}: không đọc được tệp cảnh này ({{error}}). Các chuỗi mà cảnh của chúng chưa được tìm thấy giữ nguyên như hiện tại, vì có thể đó là cảnh của chúng: {{sequences}}. Hãy sửa hoặc gỡ tệp này; lần mở tiếp theo sẽ thử lại.",
+      "sequencePlayersFailed": "{{name}}: các chuỗi từng nói cách chúng phát không thể chuyển sang các Trình phát chuỗi ({{error}}). Chúng giữ nguyên như hiện tại; lần mở tiếp theo sẽ thử lại."
     },
     "storageFolderRefused": "Trình duyệt này không mở được thư mục (Chrome hoặc Edge)."
   },

@@ -465,7 +465,10 @@ declare module '@game' {
     readonly time: number
     /** Seconds from the start of its playback range to its end. */
     readonly duration: number
-    /** Starts over at the end instead of stopping. The sequence's own setting at first. */
+    /**
+     * Starts over at the end instead of stopping. At first its Sequence Player's « Loop », off
+     * for a sequence no Sequence Player plays.
+     */
     loop: boolean
     /** Plays from where it stands; from the start once it has finished. */
     play(): void
@@ -774,8 +777,11 @@ declare module '@game' {
     /** Runs `callback` once, `seconds` from now. */
     after(seconds: number, callback: () => void): void
     /**
-     * A sequence of the game by its file name (`'Intro'`) or project path, or null when there is
-     * none. The same handle each time; « Play on start » ones are already playing.
+     * A sequence of the game by its file name (`'Intro'`) or project path: the play of the first
+     * « Sequence Player » actor of the scene that plays it, with that actor's settings (one
+     * starting with the scene is already playing), else the sequence on its own — once, at the
+     * clock's pace. A name no sequence has may be a Sequence Player's own name. Null when none
+     * answers. The same handle each time.
      */
     sequence(name: string): SequenceHandle | null
     /** The scene's particle effect actor of that name, or null. The same handle each time. */

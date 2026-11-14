@@ -272,8 +272,32 @@ const watched = new WeakSet<FileSystem>()
 /** Whether every change of `fs` is told (`onFileChange`): what may be kept until one comes. */
 export const isWatchedFileSystem = (fs: FileSystem): boolean => watched.has(fs)
 
-const listAgain = () =>
-  useProjectStore.setState(state => ({ filesRevision: state.filesRevision + 1 }))
+/** How many `listedOnce` tasks run, and whether a change came meanwhile. */
+let batching = 0
+let unlisted = false
+
+const listAgain = () => {
+  if (batching > 0) unlisted = true
+  else useProjectStore.setState(state => ({ filesRevision: state.filesRevision + 1 }))
+}
+
+/**
+ * `task`, its writes each told as they land, and the project listed again once, as it ends: a
+ * settlement writing its scenes and sequences one by one would have every panel list the project
+ * again at each.
+ */
+export async function listedOnce<T>(task: () => Promise<T>): Promise<T> {
+  batching += 1
+  try {
+    return await task()
+  } finally {
+    batching -= 1
+    if (batching === 0 && unlisted) {
+      unlisted = false
+      listAgain()
+    }
+  }
+}
 
 /** Another tab's changes, many a second through a drag there: listed again here once a frame. */
 let listing: ReturnType<typeof setTimeout> | null = null
@@ -336,15 +360,27 @@ const SharedClaim = z.object({
 /** A tab that joins a project asking the others what they hold of it: told once, it was missed. */
 const SharedAsk = z.object({ project: z.string(), ask: z.literal('holds') })
 
+/**
+ * Actors a tab added to a scene file of the project outside any edit — the Sequence Players a
+ * settlement places —: a tab holding that scene open takes them in, or its next save drops them.
+ */
+const SharedActors = z.object({
+  project: z.string(),
+  scene: z.string().refine(path => projectPathOf(path) !== null),
+  actors: z.array(z.unknown()),
+})
+type SceneActors = Omit<z.infer<typeof SharedActors>, 'project'>
+
 /** This tab, as the others tell it apart: each tab's hold is its own. */
 // Not `crypto.randomUUID`, which a page served without TLS lacks: an id told apart is enough.
 const TAB = newId('tab')
 type Claim = z.infer<typeof SharedClaim>
 const claims = listeners<Claim>()
 const asks = listeners()
+const added = listeners<SceneActors>()
 
 /** What the tabs tell each other, read once. */
-const Shared = z.union([SharedChange, SharedClaim, SharedAsk])
+const Shared = z.union([SharedChange, SharedClaim, SharedAsk, SharedActors])
 
 /**
  * The channel the editor's tabs tell each other their changes on: one project's files are every
@@ -364,6 +400,7 @@ function hearOtherTabs(): void {
     if (!read.success || read.data.project !== openProjectId()) return
     if ('ask' in read.data) asks.emit()
     else if ('claim' in read.data) claims.emit(read.data)
+    else if ('actors' in read.data) added.emit(read.data)
     else noteChange(read.data.path, read.data.kind, { remote: true })
   })
 }
@@ -374,7 +411,11 @@ export const onTabClaim = claims.on
 /** Told when a tab joining the open project asks what this one holds of it. */
 export const onTabsAsk = asks.on
 
-type Told = Omit<Claim, 'project'> | Omit<z.infer<typeof SharedAsk>, 'project'> | FileChange
+/** Told the actors another tab added to a scene file of the open project outside any edit. */
+export const onTabsSceneActors = added.on
+
+type Told =
+  Omit<Claim, 'project'> | Omit<z.infer<typeof SharedAsk>, 'project'> | FileChange | SceneActors
 
 /** Posts `told` to the other tabs of `project`; to none when no project is named. */
 function tellTabs(project: string | undefined, told: Told): void {
@@ -389,6 +430,15 @@ export function tellTabsClaim(path: string, hold: Hold | null, project = openPro
 /** Asks the other tabs of the open project what they hold of it: they answer as `onTabClaim`. */
 export function askTabsHolds(): void {
   tellTabs(openProjectId(), { ask: 'holds' })
+}
+
+/** Tells the other tabs of `project` the actors added to its scene file `scene` by no edit. */
+export function tellTabsSceneActors(
+  project: string,
+  scene: string,
+  actors: readonly unknown[],
+): void {
+  tellTabs(project, { scene, actors: [...actors] })
 }
 
 /**

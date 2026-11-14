@@ -10,7 +10,7 @@
  *   game/scenes.json  the scenes (`.scene.json`) `game.loadScene` finds and a visit resumes on
  *   game/gui.json     the interfaces (`.ui.json`) the game holds, which `game.ui.open` finds
  *   game/controls.json  the control maps (`.input.json`) the game reads its named actions from
- *   game/sequences.json  the sequences (`.seq.json`) `game.sequence` and « play on start » find
+ *   game/sequences.json  the sequences (`.seq.json`) `game.sequence` and the Sequence Players find
  *   game/tables.json  the data tables (`.table.json`) `game.data.table` finds
  *   game/data.json    the plain JSON files of the `data` role `game.data.json` finds
  *   fonts/           the faces an interface is set in (`public/fonts/`)
@@ -27,7 +27,7 @@ export const GAME_MANIFEST = 'project.json'
 /**
  * The documents a game finds by asset kind, each kind's listed under `game/` as project paths: the
  * scenes `game.loadScene` finds, the interfaces `game.ui.open` finds, the control maps it reads its
- * named actions from, the Level Sequences `game.sequence` and « play on start » find, what
+ * named actions from, the Level Sequences `game.sequence` and the Sequence Players find, what
  * `game.data` reads.
  */
 export const DOCUMENT_INDEXES = {

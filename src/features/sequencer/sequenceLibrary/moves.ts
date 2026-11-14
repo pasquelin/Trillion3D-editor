@@ -67,7 +67,7 @@ export const film =
     const camera = draft.camera()
     draft.cut(camera, 0)
     shoot(shotOf(draft, camera))
-    return draft.sequence()
+    return draft.made()
   }
 
 /** A cue with no camera of its own: it plays under whatever the game looks through. */
@@ -76,7 +76,7 @@ export const cue =
   scene => {
     const draft = createDraft(scene, { template: 'gameplay', seconds, ...setup })
     fill(draft)
-    return draft.sequence()
+    return draft.made()
   }
 
 /** What the shot aims at: its subject, brought as a stand-in when the scene has none. */

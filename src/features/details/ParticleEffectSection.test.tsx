@@ -4,6 +4,7 @@ import { act, render } from '@/testing/library-fixtures'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { fieldHandle } from '@/components/scHandle'
 import { particleDocuments } from '@/features/particles/particleDocuments'
+import { FILES_BURST_MS } from '@/hooks/useFilesSettled'
 import fr from '@/i18n/fr/particles.json'
 import { createActor } from '@/model/factory'
 import type { ActorOf } from '@/model/level'
@@ -45,7 +46,8 @@ async function show(system: string, emitters: ParticleEmitter[] = []) {
     }),
   })
   const shown = render(<ParticleEffectSection actor={effect(system)} />)
-  await act(() => new Promise(resolve => setTimeout(resolve, 0)))
+  // The section reads the system once the files have settled (`useHeldDocument`).
+  await act(() => new Promise(resolve => setTimeout(resolve, FILES_BURST_MS + 10)))
   return shown.container
 }
 
@@ -86,6 +88,7 @@ describe('the Particle Effect in Details', () => {
 
   it('lets it be set once an input that plays reads it', async () => {
     const container = await show(PATH, [reader()])
+    expect(field(container, 'particleEffect.parameters.Rate')).not.toBeNull()
     expect(greyed(container, 'particleEffect.parameters.Rate')).toBe(false)
   })
 })

@@ -633,6 +633,23 @@ export function possessActors(sequence: Sequence, actorIds: readonly string[]): 
   }
 }
 
+/**
+ * The bindings `ids` made the player's pawn (`player`), or the actor they name again: a Player
+ * binding plays the pawn wherever the sequence plays. A spawnable stays one: the Sequencer previews
+ * it on its spawn, which the game never builds (`castSequence`).
+ */
+export function markPlayer(sequence: Sequence, ids: readonly string[], player: boolean): Sequence {
+  const marked = new Set(ids)
+  return {
+    ...sequence,
+    bindings: sequence.bindings.map(binding => {
+      if (!marked.has(binding.id)) return binding
+      const { player: _was, ...own } = binding
+      return player ? { ...own, player: true } : own
+    }),
+  }
+}
+
 type TrackSettings = {
   completion?: Completion
   /** What its channels give before their first key and after their last. */

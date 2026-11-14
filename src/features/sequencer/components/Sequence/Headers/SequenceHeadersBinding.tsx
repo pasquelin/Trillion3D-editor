@@ -1,4 +1,5 @@
 import {
+  mdiAccountOutline,
   mdiChevronDown,
   mdiChevronRight,
   mdiDeleteOutline,
@@ -23,8 +24,8 @@ import { SequenceHeadersPicker } from './SequenceHeadersPicker'
 /**
  * A bound actor's line — ADS's `AnimationHeadersSubject`: its name folds its tracks open, its
  * diamond keys every track at the head (or takes the key standing there off), whether the
- * sequence spawns it (a spawnable), and the two buttons of a binding:
- * « + Track » and remove.
+ * sequence spawns it (a spawnable), whether it plays the player's pawn wherever the sequence plays
+ * (the Player binding), and the two buttons of a binding: « + Track » and remove.
  */
 export function SequenceHeadersBinding({
   path,
@@ -37,6 +38,7 @@ export function SequenceHeadersBinding({
 }) {
   const { t } = useTranslation()
   const spawn = row.binding.spawn
+  const player = row.binding.player === true
   // Through the level's id index: a find per row would scan every actor on each gizmo step.
   const placed = useLevelStore(state =>
     state.level ? (actorsById(state.level).get(row.binding.actorId)?.kind ?? null) : null,
@@ -80,9 +82,30 @@ export function SequenceHeadersBinding({
           disabled={row.missing || held.size === 0 || sequence.levelId === null}
         />
         <ToolButton
+          icon={mdiAccountOutline}
+          label={player ? t('sequencer.unmarkPlayer') : t('sequencer.markPlayer')}
+          description={player ? t('sequencer.unmarkPlayerHint') : t('sequencer.markPlayerHint')}
+          tooltip={TIP_RIGHT}
+          variant="header"
+          active={player}
+          onClick={() =>
+            act('levelSequence.playerBinding', {
+              path,
+              bindingIds: [row.binding.id],
+              player: !player,
+            })
+          }
+        />
+        <ToolButton
           icon={mdiLightningBolt}
           label={spawn ? t('sequencer.possess') : t('sequencer.spawnable')}
-          description={spawn ? t('sequencer.possessHint') : t('sequencer.spawnableHint')}
+          description={
+            spawn
+              ? t('sequencer.possessHint')
+              : player
+                ? t('sequencer.spawnablePlayerHint')
+                : t('sequencer.spawnableHint')
+          }
           tooltip={TIP_RIGHT}
           variant="header"
           active={spawn !== undefined}

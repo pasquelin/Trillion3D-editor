@@ -14,7 +14,8 @@
       "constraint": "Restricción física",
       "particleEffect": "Efecto de partículas",
       "ambientSound": "Sonido ambiente",
-      "audioVolume": "Volumen de audio"
+      "audioVolume": "Volumen de audio",
+      "sequencePlayer": "Reproductor de secuencias"
     },
     "shapes": {
       "box": "Cubo",
@@ -602,6 +603,70 @@
         "stallAngle": "El ángulo de ataque, en grados, a partir del cual el ala deja de sustentar y el avión entra en pérdida.",
         "agility": "La fuerza de las superficies de control: 1 para una avioneta ligera; cuanto más alto, más rápido gira.",
         "drag": "El coeficiente de resistencia de la célula: cuanto más alto, más frena el avión en el aire."
+      }
+    },
+    "sequencePlayer": {
+      "title": "Reproductor de secuencias",
+      "description": "Reproduce una secuencia de nivel en esta escena, en modo Juego igual que en el juego exportado. Se ve en el editor, nunca en el juego.",
+      "sequence": "Secuencia",
+      "sequenceHint": "La secuencia de nivel (.seq.json, creada en el Secuenciador) que reproduce este actor. Sin ella, no reproduce nada.",
+      "noSequence": "Ninguna: no reproduce nada",
+      "when": "Empieza",
+      "whenHint": "Cuándo empieza la secuencia: al arrancar la escena, cuando el jugador entra en un activador, cuando llega un evento al bus del juego, o solo cuando un script la lanza (game.sequence).",
+      "starts": {
+        "start": "Al arrancar la escena",
+        "trigger": "Cuando el jugador entra en un activador",
+        "event": "Con un evento",
+        "script": "Solo con un script"
+      },
+      "trigger": "Activador",
+      "triggerHint": "El activador de esta escena en el que entra el jugador para lanzar la secuencia, cada vez que entra.",
+      "noTrigger": "Ninguno: nunca empieza",
+      "triggerMissing": "Activador no encontrado",
+      "event": "Evento",
+      "eventHint": "El nombre del evento que inicia la secuencia, cada vez que llega al bus del juego: game.emit(«Nom») en un script, o un evento de una secuencia.",
+      "playback": "Reproducción",
+      "whilePlaying": "Durante la reproducción",
+      "fields": {
+        "loop": "Bucle",
+        "playRate": "Velocidad de reproducción",
+        "pauseAtEnd": "Mantener el último fotograma",
+        "lockControls": "Bloquear los controles",
+        "hidePlayer": "Ocultar el peón del jugador",
+        "hideHud": "Ocultar el HUD",
+        "skipKey": "Tecla para saltar"
+      },
+      "fieldHints": {
+        "loop": "La secuencia vuelve a empezar al terminar en lugar de acabar: entonces nunca termina por sí sola.",
+        "playRate": "Velocidad del cabezal: 1 sigue el reloj del juego, 2 reproduce el doble de rápido. Los sonidos siguen la velocidad.",
+        "pauseAtEnd": "Al terminar, la secuencia se detiene en su último fotograma en lugar de acabar: sus pistas no se completan, la pose y el corte de cámara se mantienen. Un corte de cámara mantenido así deja al jugador a pie inmóvil hasta que un script detenga la secuencia.",
+        "lockControls": "Mientras se reproduce la secuencia, el jugador ya no camina, no salta, no mira ni conduce: espera donde está. Los scripts siguen leyendo el teclado.",
+        "hidePlayer": "Mientras se reproduce la secuencia, el peón del jugador (su personaje, su vehículo) está oculto; reaparece al final.",
+        "hideHud": "Mientras se reproduce la secuencia, los textos del HUD están ocultos. Una interfaz que el juego abre mientras tanto (un menú de pausa) sigue visible.",
+        "skipKey": "La tecla que salta la secuencia mientras se reproduce: el cabezal corre hasta el final, notificando sus eventos por el camino, y después ocurre lo que sigue a su final. Vacío: ninguna. El botón redondo espera la siguiente tecla (Esc la cancela). Evite Esc: en un navegador, primero devuelve el ratón."
+      },
+      "atEnd": "Al terminar",
+      "then": "Después",
+      "thenHint": "Lo que hace el actor cuando su secuencia ha terminado o se ha saltado, no cuando un script la detiene: nada, llevar al jugador a otra escena o reproducir otra secuencia. Una secuencia en bucle nunca termina por sí sola: solo su tecla para saltar la termina, y entonces ocurre lo elegido aquí.",
+      "ends": {
+        "nothing": "Nada",
+        "openScene": "Abrir una escena",
+        "playSequence": "Reproducir otra secuencia"
+      },
+      "endScene": "Escena",
+      "endSceneHint": "La escena a la que se lleva al jugador al final de la secuencia, como por la puerta de un activador.",
+      "noScene": "Ninguna: no se abre nada",
+      "endSequence": "Secuencia siguiente",
+      "endSequenceHint": "La secuencia que se reproduce al terminar esta: por el primer reproductor de secuencias de la escena que la reproduce, con sus propios ajustes, y si no, sola, una vez.",
+      "bindings": "Reemplazos de enlaces",
+      "bindingsDescription": "Para esta escena, el actor que reproduce cada enlace de la secuencia en lugar del suyo.",
+      "bindingHint": "El actor de esta escena que reproduce este enlace de la secuencia: sus pistas lo animan en lugar del que nombra, y los cortes de una cámara reemplazada lo siguen.",
+      "ownActor": "Su propio actor ({{name}})",
+      "actorMissing": "Actor no encontrado",
+      "playerPawn": "El peón del jugador",
+      "needs": {
+        "sequence": "Elija primero una secuencia, en la fila «Secuencia».",
+        "notPlayer": "Este enlace es el del jugador: el peón que juega lo toma dondequiera que se reproduzca la secuencia (botón Jugador del enlace, en el Secuenciador)."
       }
     }
   }

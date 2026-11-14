@@ -366,7 +366,9 @@
       "enterSub": "Go into a subsequence",
       "spawnable": "Convert to spawnable or possessable",
       "autoKey": "Auto Key",
-      "deletePicked": "Delete what is picked in the sequence"
+      "loopPreview": "Loop the sequence’s preview",
+      "deletePicked": "Delete what is picked in the sequence",
+      "playerBinding": "Player binding"
     },
     "dataTable": {
       "list": "List the data tables",

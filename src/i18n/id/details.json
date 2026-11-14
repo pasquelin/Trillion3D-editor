@@ -14,7 +14,8 @@
       "constraint": "Batasan fisika",
       "particleEffect": "Efek partikel",
       "ambientSound": "Suara ambien",
-      "audioVolume": "Volume audio"
+      "audioVolume": "Volume audio",
+      "sequencePlayer": "Pemutar sekuens"
     },
     "shapes": {
       "box": "Kubus",
@@ -602,6 +603,70 @@
         "stallAngle": "Sudut serang, dalam derajat, yang melewatinya sayap berhenti mengangkat dan pesawat mengalami stall.",
         "agility": "Seberapa kuat permukaan kendali bekerja: 1 untuk pesawat ringan, makin tinggi makin cepat pesawat berbelok.",
         "drag": "Koefisien hambatan badan pesawat: makin tinggi, pesawat makin melambat di udara."
+      }
+    },
+    "sequencePlayer": {
+      "title": "Pemutar sekuens",
+      "description": "Memutar sebuah Level Sequence di adegan ini, dalam mode Main maupun di game yang diekspor. Terlihat di editor, tidak pernah di game.",
+      "sequence": "Sekuens",
+      "sequenceHint": "Level Sequence (.seq.json, dibuat di Sequencer) yang diputar aktor ini. Tanpanya, ia tidak memutar apa pun.",
+      "noSequence": "Tidak ada: tidak memutar apa pun",
+      "when": "Mulai",
+      "whenHint": "Kapan sekuens dimulai: saat adegan dimulai, saat pemain masuk ke sebuah pemicu, saat sebuah acara tiba di bus game, atau hanya saat sebuah skrip memulainya (game.sequence).",
+      "starts": {
+        "start": "Saat adegan dimulai",
+        "trigger": "Saat pemain masuk ke sebuah pemicu",
+        "event": "Pada sebuah acara",
+        "script": "Hanya oleh skrip"
+      },
+      "trigger": "Pemicu",
+      "triggerHint": "Pemicu adegan ini yang dimasuki pemain untuk memulai sekuens, setiap kali ia memasukinya.",
+      "noTrigger": "Tidak ada: tidak pernah mulai",
+      "triggerMissing": "Pemicu tidak ditemukan",
+      "event": "Acara",
+      "eventHint": "Nama peristiwa yang memulai sekuens, setiap kali peristiwa itu tiba di bus game: game.emit(“Nom”) dalam skrip, atau peristiwa dari sebuah sekuens.",
+      "playback": "Pemutaran",
+      "whilePlaying": "Selama pemutaran",
+      "fields": {
+        "loop": "Ulangi",
+        "playRate": "Kecepatan putar",
+        "pauseAtEnd": "Tahan bingkai terakhir",
+        "lockControls": "Kunci kontrol",
+        "hidePlayer": "Sembunyikan bidak pemain",
+        "hideHud": "Sembunyikan HUD",
+        "skipKey": "Tombol untuk melewati"
+      },
+      "fieldHints": {
+        "loop": "Sekuens mulai lagi dari awal di akhirnya alih-alih berhenti: dengan begitu ia tidak pernah selesai sendiri.",
+        "playRate": "Kecepatan penanda waktu: 1 mengikuti jam game, 2 memutar dua kali lebih cepat. Suara mengikuti kecepatan.",
+        "pauseAtEnd": "Di akhir, sekuens berhenti pada bingkai terakhirnya alih-alih selesai: trek-nya tidak diselesaikan, pose dan potongan kamera tetap. Potongan kamera yang ditahan seperti ini membuat pemain yang berjalan kaki diam tak bergerak sampai sebuah skrip menghentikan sekuens.",
+        "lockControls": "Selama sekuens diputar, pemain tidak lagi berjalan, melompat, melihat sekeliling, atau mengemudi: ia menunggu di tempatnya. Skrip tetap membaca keyboard.",
+        "hidePlayer": "Selama sekuens diputar, bidak pemain (karakternya, kendaraannya) disembunyikan; ia muncul lagi di akhir.",
+        "hideHud": "Selama sekuens diputar, teks HUD disembunyikan. Antarmuka yang dibuka game selama itu (menu jeda) tetap tampil.",
+        "skipKey": "Tombol yang melewati sekuens saat diputar: penanda waktu berlari sampai akhir, menyampaikan acaranya di sepanjang jalan, lalu apa yang mengikuti akhirnya terjadi. Kosong: tidak ada. Tombol bulat menunggu tombol berikutnya (Esc membatalkannya). Hindari Esc: di browser, tombol itu lebih dulu mengembalikan mouse."
+      },
+      "atEnd": "Di akhir",
+      "then": "Setelah itu",
+      "thenHint": "Apa yang dilakukan aktor setelah sekuensnya selesai atau dilewati, bukan saat sebuah skrip menghentikannya: tidak ada, membawa pemain ke adegan lain, atau memutar sekuens lain. Sekuens yang berulang tidak pernah selesai sendiri: hanya tombol untuk melewatinya yang mengakhirinya, lalu apa yang dipilih di sini terjadi.",
+      "ends": {
+        "nothing": "Tidak ada",
+        "openScene": "Buka sebuah adegan",
+        "playSequence": "Putar sekuens lain"
+      },
+      "endScene": "Adegan",
+      "endSceneHint": "Adegan tempat pemain dibawa di akhir sekuens, seperti melalui pintu sebuah pemicu.",
+      "noScene": "Tidak ada: tidak ada yang terbuka",
+      "endSequence": "Sekuens berikutnya",
+      "endSequenceHint": "Sekuens yang diputar setelah sekuens ini selesai: oleh Pemutar sekuens pertama di adegan yang memutarnya, dengan pengaturannya sendiri, jika tidak, sendirian, satu kali.",
+      "bindings": "Penggantian pengikatan",
+      "bindingsDescription": "Untuk adegan ini, aktor yang memutar setiap pengikatan sekuens sebagai ganti aktornya sendiri.",
+      "bindingHint": "Aktor adegan ini yang memutar pengikatan sekuens ini: trek-nya menganimasikannya sebagai ganti aktor yang disebutkan, dan potongan kamera yang digantikan mengikutinya.",
+      "ownActor": "Aktornya sendiri ({{name}})",
+      "actorMissing": "Aktor tidak ditemukan",
+      "playerPawn": "Bidak pemain",
+      "needs": {
+        "sequence": "Pilih dulu sebuah sekuens, di baris “Sekuens”.",
+        "notPlayer": "Pengikatan ini milik pemain: bidak yang dimainkannya mengambilnya di mana pun sekuens diputar (tombol Pemain pada pengikatan, di Sequencer)."
       }
     }
   }

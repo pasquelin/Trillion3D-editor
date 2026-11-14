@@ -34,6 +34,7 @@ import { settleParts } from './partsMigration'
 import { settlePawns } from './pawnMigration'
 import { forgetScene, rememberedScene } from './lastScene'
 import { migrateProjectLayout } from './layoutMigration'
+import { settleSequencePlayers } from './sequenceMigration'
 import { openLevelFile, type Leave } from './levelFiles'
 import { readRoles, settleRoleFolders } from './roleFolders'
 import { copyTemplateAssets } from './templateAssets'
@@ -309,6 +310,9 @@ async function openRecord(record: ProjectRecord, reached?: FileSystem): Promise<
   releaseGeometry()
   useProjectStore.setState({ record: opened, project, fs, roles, filesRevision: 0, opening: true })
   try {
+    // Then the sequences that held how they play are played by Sequence Players of their scenes,
+    // before a scene opens: on the project open, found in the listing its panels share.
+    await settleSequencePlayers(fs, { id: opened.id, name: project.name })
     const scene = await editorStartOf(fs, project)
     if (scene) await openLevelFile(scene)
   } finally {

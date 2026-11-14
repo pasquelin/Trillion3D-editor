@@ -14,7 +14,8 @@
       "constraint": "Vincolo fisico",
       "particleEffect": "Effetto di particelle",
       "ambientSound": "Suono ambientale",
-      "audioVolume": "Volume audio"
+      "audioVolume": "Volume audio",
+      "sequencePlayer": "Lettore di sequenze"
     },
     "shapes": {
       "box": "Cubo",
@@ -602,6 +603,70 @@
         "stallAngle": "L’angolo d’attacco, in gradi, oltre il quale l’ala non porta più e l’aereo va in stallo.",
         "agility": "La forza delle superfici di controllo: 1 per un aereo leggero; più alto, più gira in fretta.",
         "drag": "Il coefficiente di resistenza della cellula: più alto, più l’aereo frena nell’aria."
+      }
+    },
+    "sequencePlayer": {
+      "title": "Lettore di sequenze",
+      "description": "Riproduce una Level Sequence in questa scena, in modalità Gioco come nel gioco esportato. Si vede nell’editor, mai nel gioco.",
+      "sequence": "Sequenza",
+      "sequenceHint": "La Level Sequence (.seq.json, creata nel Sequencer) che questo attore riproduce. Senza di essa, non riproduce nulla.",
+      "noSequence": "Nessuna: non riproduce nulla",
+      "when": "Parte",
+      "whenHint": "Quando inizia la sequenza: all’avvio della scena, quando il giocatore entra in un attivatore, quando arriva un evento sul bus del gioco, oppure solo quando uno script la avvia (game.sequence).",
+      "starts": {
+        "start": "All’avvio della scena",
+        "trigger": "Quando il giocatore entra in un attivatore",
+        "event": "Su un evento",
+        "script": "Solo da uno script"
+      },
+      "trigger": "Attivatore",
+      "triggerHint": "L’attivatore di questa scena in cui il giocatore entra per avviare la sequenza, a ogni ingresso.",
+      "noTrigger": "Nessuno: non parte mai",
+      "triggerMissing": "Attivatore non trovato",
+      "event": "Evento",
+      "eventHint": "Il nome dell’evento che avvia la sequenza, ogni volta che arriva sul bus del gioco: game.emit(«Nom») in uno script, o un evento di una sequenza.",
+      "playback": "Riproduzione",
+      "whilePlaying": "Durante la riproduzione",
+      "fields": {
+        "loop": "Ciclo",
+        "playRate": "Velocità di riproduzione",
+        "pauseAtEnd": "Mantieni l’ultimo fotogramma",
+        "lockControls": "Blocca i comandi",
+        "hidePlayer": "Nascondi la pedina del giocatore",
+        "hideHud": "Nascondi l’HUD",
+        "skipKey": "Tasto per saltare"
+      },
+      "fieldHints": {
+        "loop": "La sequenza ricomincia alla fine invece di terminare: non finisce quindi mai da sola.",
+        "playRate": "Velocità della testina: 1 segue l’orologio del gioco, 2 riproduce due volte più veloce. I suoni seguono la velocità.",
+        "pauseAtEnd": "Alla fine, la sequenza si ferma sull’ultimo fotogramma invece di terminare: le sue tracce non sono completate, la posa e lo stacco di camera restano. Uno stacco di camera mantenuto così lascia il giocatore a piedi immobile finché uno script non ferma la sequenza.",
+        "lockControls": "Finché la sequenza è in riproduzione, il giocatore non cammina, non salta, non guarda né guida più: aspetta dov’è. Gli script continuano a leggere la tastiera.",
+        "hidePlayer": "Finché la sequenza è in riproduzione, la pedina del giocatore (il suo personaggio, il suo veicolo) è nascosta; riappare alla fine.",
+        "hideHud": "Finché la sequenza è in riproduzione, i testi dell’HUD sono nascosti. Un’interfaccia che il gioco apre nel frattempo (un menu di pausa) resta visibile.",
+        "skipKey": "Il tasto che salta la sequenza mentre è in riproduzione: la testina corre fino alla fine, segnalando i suoi eventi lungo il percorso, poi avviene ciò che segue la fine. Vuoto: nessuno. Il pulsante rotondo attende il prossimo tasto (Esc lo annulla). Evita Esc: in un browser restituisce prima il mouse."
+      },
+      "atEnd": "Alla fine",
+      "then": "Poi",
+      "thenHint": "Ciò che fa l’attore quando la sua sequenza è finita o è stata saltata, non quando uno script la ferma: niente, portare il giocatore in un’altra scena, oppure riprodurre un’altra sequenza. Una sequenza in ciclo non finisce mai da sola: solo il suo tasto per saltare la termina, e allora avviene ciò che è scelto qui.",
+      "ends": {
+        "nothing": "Niente",
+        "openScene": "Apri una scena",
+        "playSequence": "Riproduci un’altra sequenza"
+      },
+      "endScene": "Scena",
+      "endSceneHint": "La scena in cui il giocatore viene portato alla fine della sequenza, come attraverso la porta di un attivatore.",
+      "noScene": "Nessuna: non si apre nulla",
+      "endSequence": "Sequenza successiva",
+      "endSequenceHint": "La sequenza riprodotta quando questa termina: dal primo Lettore di sequenze della scena che la riproduce, con le sue impostazioni, altrimenti da sola, una volta.",
+      "bindings": "Sostituzioni dei collegamenti",
+      "bindingsDescription": "Per questa scena, l’attore che riproduce ogni collegamento della sequenza al posto del proprio.",
+      "bindingHint": "L’attore di questa scena che riproduce questo collegamento della sequenza: le sue tracce lo animano al posto di quello che nomina, e gli stacchi di una camera sostituita lo seguono.",
+      "ownActor": "Il suo attore ({{name}})",
+      "actorMissing": "Attore non trovato",
+      "playerPawn": "La pedina del giocatore",
+      "needs": {
+        "sequence": "Scegli prima una sequenza, nella riga «Sequenza».",
+        "notPlayer": "Questo collegamento è quello del giocatore: la pedina che controlla lo prende ovunque la sequenza venga riprodotta (pulsante Giocatore del collegamento, nel Sequencer)."
       }
     }
   }

@@ -42,7 +42,10 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
 - **Chargement et HLOD de la scène (Simple) :** les étapes sont grisées quand le chargement par zones est coupé ou sous le découpage « Hachage spatial » ; « À l’infini » attend que la chaîne de couches soit lue ; « Aperçu » reste grisé tant que le moteur ne cuit pas une scène.
 - **Son :** sans fichier ; air ; transition ; cône ; volume audio ; réverbération.
 - **Composants :** actif éteint, aller-retour, réglages de script sans fichier.
-- **Séquence :** transition, pentes, fondus, boucle, sous-piste, caméra, lecture au démarrage.
+- **Séquence :** transition, pentes, fondus, boucle, sous-piste, caméra.
+- **Lecteur de séquence :** chaque ligne attend une séquence ; le déclencheur, l'évènement, la scène
+  et la séquence de la fin ne se montrent que pour le choix qui les lit ; la liaison « Joueur » ne
+  prend aucun acteur de la scène.
 - **Qualité du rendu :** mesurer le GPU, portée, profilage.
 - **Mode de jeu (panneau) :** dans « Cette scène », ↺ n'est actif que sur une ligne que la scène
   règle elle-même ; il la rend au projet (`holdsOwn`, `level.updateSettings { inherit }`). Dans

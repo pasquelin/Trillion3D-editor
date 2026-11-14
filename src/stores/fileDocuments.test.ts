@@ -97,3 +97,44 @@ describe('a file read as a document', () => {
     await expect(documents.ensure(PATH)).rejects.toThrow()
   })
 })
+
+describe('a document saved', () => {
+  // Closed with « Don't save » while the save waited, the save threw where it answers.
+  it('answers it is not open when its tab closed while the save waited', async () => {
+    let close = () => {}
+    const asked = new Promise<void>(resolve => (close = resolve))
+    const documents = createFileDocuments({ parse, beforeSave: async () => (await asked, null) })
+    const fs = memoryFileSystem({ [PATH]: note('first') })
+    useProjectStore.setState({ fs })
+    await documents.ensure(PATH)
+    const save = documents.save(PATH)
+    documents.forget(PATH)
+    close()
+    expect(await save).toEqual({ ok: false, reason: `${PATH} is not open` })
+    expect(new TextDecoder().decode(await fs.read(PATH))).toBe(note('first'))
+  })
+
+  it('answers what it wrote when the tab closed while the file was being written', async () => {
+    const documents = createFileDocuments({ parse })
+    const slow = memoryFileSystem({ [PATH]: note('first') })
+    let land = () => {}
+    const landed = new Promise<void>(resolve => (land = resolve))
+    useProjectStore.setState({
+      fs: {
+        ...slow,
+        write: async (path, data) => {
+          await landed
+          await slow.write(path, data)
+        },
+      },
+    })
+    await documents.ensure(PATH)
+    documents.change(PATH, { text: 'second' })
+    const save = documents.save(PATH)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    documents.forget(PATH)
+    land()
+    expect(await save).toEqual({ ok: true })
+    expect(new TextDecoder().decode(await slow.read(PATH))).toContain('second')
+  })
+})

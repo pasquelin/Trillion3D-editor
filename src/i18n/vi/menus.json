@@ -49,6 +49,7 @@
       "licences": "Giấy phép",
       "effects": "Hiệu ứng hình ảnh",
       "audio": "Âm thanh",
+      "cinematic": "Điện ảnh",
       "realtimeAudio": "Âm thanh thời gian thực",
       "realtimeAudioHint": "Phát các âm thanh môi trường của cảnh trong khung nhìn khi đang chỉnh sửa, nghe từ camera của cảnh; chế độ Chạy luôn phát chúng",
       "realtime": "Hoạt ảnh thời gian thực",

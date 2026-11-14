@@ -556,6 +556,18 @@ const TriggerShape = z.enum(['box', 'sphere', 'capsule'])
 export const TRIGGER_SHAPES = TriggerShape.options
 type TriggerShape = z.infer<typeof TriggerShape>
 
+/** Where a change of scene takes the player: a scene, and the Player Start they arrive at. */
+const SceneTravel = z.object({
+  scene: z.string().min(1).describe('The scene the player is taken to: a .scene.json project path'),
+  start: z
+    .string()
+    .optional()
+    .describe(
+      "The label of that scene's Player Start the player arrives at; absent, the start the scene names, else its first",
+    ),
+})
+export type SceneTravel = z.infer<typeof SceneTravel>
+
 /** An invisible volume that tells scripts when the player enters or leaves it. */
 export const TriggerActor = ActorBase.extend({
   kind: z.literal('trigger'),
@@ -567,21 +579,9 @@ export const TriggerActor = ActorBase.extend({
     .min(0)
     .optional()
     .describe('Capsule: metres from its centre to the centre of each round end; 1 by default'),
-  changeScene: z
-    .object({
-      scene: z
-        .string()
-        .min(1)
-        .describe('The scene the player is taken to: a .scene.json project path'),
-      start: z
-        .string()
-        .optional()
-        .describe(
-          "The label of that scene's Player Start the player arrives at; absent, the start the scene names, else its first",
-        ),
-    })
-    .optional()
-    .describe('Takes the player to another scene as they enter the volume (a door into a house)'),
+  changeScene: SceneTravel.optional().describe(
+    'Takes the player to another scene as they enter the volume (a door into a house)',
+  ),
 })
 
 /** The engine's joints a physics constraint stands for (`joint.*`); the path, pulley,
@@ -794,6 +794,100 @@ const AudioVolumeActor = ActorBase.extend({
   ),
 })
 
+/** When a sequence player starts its sequence. */
+const SequencePlayerStart = z.enum(['start', 'trigger', 'event', 'script'])
+export const SEQUENCE_PLAYER_STARTS = SequencePlayerStart.options
+
+/** What a sequence player does once its sequence has ended. */
+const SequencePlayerEnd = z.enum(['nothing', 'openScene', 'playSequence'])
+export const SEQUENCE_PLAYER_ENDS = SequencePlayerEnd.options
+
+/** The fastest a sequence player runs its sequence's head. */
+export const MAX_PLAY_RATE = 16
+
+/**
+ * A Sequence Player: what plays a Level Sequence (`.seq.json`) in its scene, as the professional
+ * editors' Level Sequence Actor — when it starts, how it plays, what it does to the game while it
+ * plays and once it has ended, and which actors of the scene stand in for the sequence's bindings.
+ * Seen in the editor, never in the game.
+ */
+const SequencePlayerActor = ActorBase.extend({
+  kind: z.literal('sequencePlayer'),
+  sequence: z
+    .string()
+    .optional()
+    .describe(
+      'The Level Sequence it plays, a .seq.json project path (Sequences/Intro.seq.json); absent or empty, it plays nothing',
+    ),
+  when: SequencePlayerStart.optional().describe(
+    "When it plays: start (the default) as the scene starts; trigger as the player enters the trigger actor `trigger` names (each time they enter); event each time `event` is put on the game's bus (game.emit(name) from a script, or a sequence's event); script never by itself, a script plays it with game.sequence(its name, or its sequence's)",
+  ),
+  trigger: z
+    .string()
+    .optional()
+    .describe('when trigger: the id of the trigger actor of this scene the player enters'),
+  event: z
+    .string()
+    .optional()
+    .describe("when event: the name of the event of the game's bus that starts it"),
+  loop: z
+    .boolean()
+    .optional()
+    .describe('Starts over at its end instead of finishing; off by default'),
+  playRate: z
+    .number()
+    .gt(0)
+    .max(MAX_PLAY_RATE)
+    .optional()
+    .describe('How fast its head runs: 2 plays twice as fast, the sounds too; 1 by default'),
+  pauseAtEnd: z
+    .boolean()
+    .optional()
+    .describe(
+      "Holds its last frame at its end, its tracks not completed and its camera cut kept on air (the engine's pauseAtEnd): a camera cut held so leaves a player on foot standing still, the game's camera off air, until a script stops the sequence (game.sequence(name).stop()). Off by default",
+    ),
+  lockControls: z
+    .boolean()
+    .optional()
+    .describe(
+      "While it plays, the player's controls do nothing — walk, jump, look, drive, fly —; scripts still read the keys. The body falls and lands as the physics carries it, but on foot while one of its camera cuts is on air: the character then stands where it was, neither falling nor walking, locked or not. Off by default",
+    ),
+  hidePlayer: z
+    .boolean()
+    .optional()
+    .describe("While it plays, the player's pawn is hidden; off by default"),
+  hideHud: z
+    .boolean()
+    .optional()
+    .describe(
+      "While it plays, the HUD's texts and messages (game.ui.text, game.ui.message) are hidden; the interfaces stay, a pause menu opened meanwhile shown. Off by default",
+    ),
+  skipKey: z
+    .string()
+    .optional()
+    .describe(
+      'A key that skips it while it plays, by KeyboardEvent.code (Space, Enter, KeyE; Escape also leaves the pointer lock in a browser): its head runs to its end, telling the events it passes, and it ends as if it had finished — what it does at its end included. The press that started it skips nothing. Absent or empty (the default), none',
+    ),
+  atEnd: SequencePlayerEnd.optional().describe(
+    'Once it has ended (finished or skipped, not stopped by a script): nothing (the default); openScene takes the player to `endScene`; playSequence plays `endSequence` as game.sequence(that name) does — the first sequence player of this scene that plays it, with its own settings, else that sequence on its own. A loop never finishes by itself: only its skipKey ends it, its atEnd then running',
+  ),
+  endScene: SceneTravel.optional().describe(
+    'atEnd openScene: the scene, and where the player arrives',
+  ),
+  endSequence: z
+    .string()
+    .optional()
+    .describe(
+      'atEnd playSequence: the sequence played next, as game.sequence finds it — its .seq.json project path, its file name (Intro), or the name of a sequence player of this scene',
+    ),
+  bindings: z
+    .record(z.string(), z.string())
+    .optional()
+    .describe(
+      "Binding overrides, for this scene: a binding id of the sequence (levelSequence.get) → the id of the actor of this scene that takes its place, its camera cuts following it; a binding not named keeps its own actor. The sequence's Player binding always plays the player's pawn",
+    ),
+})
+
 const ActorUnion = z.discriminatedUnion('kind', [
   MeshActor,
   LightObject,
@@ -809,6 +903,7 @@ const ActorUnion = z.discriminatedUnion('kind', [
   ParticleEffectActor,
   AmbientSoundActor,
   AudioVolumeActor,
+  SequencePlayerActor,
 ])
 
 /**

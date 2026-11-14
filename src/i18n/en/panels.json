@@ -36,7 +36,8 @@
       "shapes": "Shapes",
       "volumes": "Volumes",
       "effects": "Visual Effects",
-      "audio": "Audio"
+      "audio": "Audio",
+      "cinematic": "Cinematic"
     },
     "descriptions": {
       "playerStart": "Where the player appears when the game starts",
@@ -57,7 +58,8 @@
       "constraint": "Holds two bodies together, or one to the world: hinge, slider, rope, ball…",
       "particleEffect": "Plays a particle system where it stands: pick the system in Details",
       "ambientSound": "Plays a sound where it stands, fainter further away: choose the sound in Details",
-      "audioVolume": "A box that gives a reverb to the camera inside and muffles the sounds on the other side of its walls"
+      "audioVolume": "A box that gives a reverb to the camera inside and muffles the sounds on the other side of its walls",
+      "sequencePlayer": "Plays a Level Sequence in the scene: as it starts, as the player enters a trigger, on an event or from a script; choose the sequence in Details"
     },
     "noLevel": "Open a scene to place actors in it."
   },

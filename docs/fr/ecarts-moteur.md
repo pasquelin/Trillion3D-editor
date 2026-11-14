@@ -629,3 +629,81 @@ l'éditeur compris ; l'historique est dans git.
   5. une vue que l'on suspend (`view.paused`, ou un `maxFrameRate` nul qui ne la dessine plus), la
      vue principale du monde comprise, les autres vues dessinées.
 - **Statut** : ouvert.
+
+## Une séquence jouée en jeu sur le joueur
+
+- **Constat** :
+  1. les contrôles du monde n'ont pas d'interrupteur qui coupe les seules commandes du joueur :
+     `world.controls.enabled = false` met tout le contrôleur en pause — il lâche le verrou du
+     pointeur (`look.ts`, `onPause`), fige le corps en l'air et la caméra ; en mode jeu de
+     l'éditeur, l'invite « cliquer » revient et Échap arrête tout le jeu ;
+  2. une séquence n'a pas de fin à la demande : `playTo(end)` écrit sa dernière image et dit les
+     événements du chemin, mais seule `update` sur une tête qui joue la finit ; en pause, ses
+     pistes ne sont jamais achevées et son plan de caméra reste à l'antenne ;
+  3. un corps dynamique ne passe pas cinématique le temps d'une séquence sans être refait
+     (`obj.physics = 'kinematic'` crée un nouveau corps, et perd le véhicule posé dessus) ; écrit
+     par une piste, il est téléporté à chaque image et garde la vitesse que la physique lui donne
+     entre deux ;
+  4. une piste de transformation écrit son nœud dans le repère de son parent, sans repère à
+     elle : les clés d'une liaison « Joueur », posées sur sa doublure (le modèle sous le Player
+     Start), ne se jouent pas telles quelles sur le pion, qui pend ailleurs ;
+  5. le corps du personnage ne se pose qu'en déplaçant la caméra : la caméra déplacée par l'hôte
+     téléporte l'œil du corps à la mise à jour suivante (`characterUpdate.ts`,
+     `advanceCharacter`), et l'image d'avant la montre à l'œil, hors de son bras ; une séquence
+     qui mène le pion le déplace à chaque image ;
+  6. un plan de caméra prête la vue en donnant au contrôleur la caméra du plan : `world.camera`
+     appelle `controls.follow()` (`worldView.ts`), qui y repointe le personnage
+     (`followCharacter`) ; l'éditeur remet la caméra du plan sur son acteur à chaque image, et la
+     mise à jour suivante (`advanceCharacter`) prend ce déplacement pour celui de l'hôte : le corps
+     est posé à la caméra du plan, la tête prend son orientation. Le héros quitte sa place pendant
+     le plan (ses déclencheurs le suivent) et reste où était la dernière caméra ; un plan final
+     tenu (`pauseAtEnd`) est repris par le contrôleur.
+- **En attendant** :
+  1. « Verrouiller les commandes » laisse tourner le contrôleur (`session.ts`, `lockControls`) :
+     le rig lit la carte de contrôle au repos (`lockableActions.ts`) et le pointeur ne tourne plus
+     le regard (`world.controls.lookSpeed = 0`, rendu ensuite) ;
+  2. le saut d'une séquence (`sequencePlayer.ts`, `finish`) mène la tête au bout (`playTo`), l'y
+     met en pause, puis l'arrête (`stop` : pistes achevées, caméra rendue), ou l'y laisse quand le
+     lecteur de séquence tient sa dernière image ; l'éditeur dit la fin lui-même, une fois : une
+     tête laissée en lecture finirait à l'image suivante, une lecture relancée entre-temps avec ;
+  3. tant qu'une séquence le déplace, le pion véhicule (`pawnRig.ts`, `hold`) perd à chaque image
+     la vitesse que la physique lui a donnée, ses pédales lâchées, aucune chute ne le ramène au
+     départ, et il repart au repos là où la séquence l'a laissé ; en pause, rien ne le tient contre
+     la gravité : un pion en l'air descend lentement ;
+  4. `castSequence` recompose la piste de transformation d'une liaison « Joueur » dans le repère
+     du parent du pion (`sequencePawnFrame.ts`), à la première lecture de la séquence : une clé à
+     chaque image de la plage qu'elle joue et à chacune des siennes (une clé hors de la plage
+     reportée seule, à son instant), position et échelle cubiques avec leur pente exacte, rotation
+     en ligne droite d'une image à l'autre ;
+  5. tant qu'une séquence mène le pion à pied, en lecture ou en pause, le rig (`character.ts`,
+     `follow`) pose à chaque image la caméra à l'œil du Player Start qu'elle a écrit et fait
+     avancer le contrôleur de zéro seconde (`world.controls.update(0)`) : le corps y est posé au
+     repos, et la caméra remise sur son bras avant l'image ;
+  6. tant qu'une caméra de plan est à l'antenne (`world.camera` n'est plus celle du jeu), le rig
+     ne fait plus avancer le contrôleur (`character.ts`, `viewed` : `world.controls.autoUpdate =
+     false`, ni `update` dans `move` ou `follow`) ; la vue que la partie prête aux séquences
+     (`session.ts`, `view`) le lui dit à chaque caméra posée. Le corps reste où il était, les
+     commandes ne le mènent plus, et au retour de la caméra du jeu le contrôleur y réécrit la pose
+     d'avant le plan : rien ne saute. Son animation le lit au repos, au sol (`readingOf`) : le
+     contrôleur arrêté garde la vitesse et l'appui d'avant le plan, qui la feraient marcher, courir
+     ou sauter sur place. Un plan final tenu laisse le joueur immobile jusqu'à ce qu'un script
+     arrête la séquence. Une scène sans personnage ni caméra, vue en orbite, fait de même
+     (`orbitRig`) : l'orbite ne fait tourner que la caméra du jeu. Jamais
+     `controls.enabled = false` (point 1).
+- **À ajouter au moteur** :
+  1. un interrupteur des seules commandes du joueur (par exemple `controls.inputEnabled`), le
+     contrôleur, le corps et le verrou du pointeur gardés ;
+  2. `sequence.finish()` : la tête au bout, les événements du chemin dits, la fin faite comme en
+     lecture (pistes achevées, ou dernière image tenue selon `pauseAtEnd`) et `onFinished` dit ;
+  3. un corps qui passe cinématique puis redevient dynamique sans être refait (le
+     `SetMotionType` de Jolt), ses contraintes et son véhicule gardés ;
+  4. un repère par piste de transformation (une origine composée avec ses clés), comme
+     l'origine de transformation d'une séquence dans l'éditeur de référence ;
+  5. une pose du corps du personnage sans passer par la caméra (par exemple
+     `controls.place(pieds, lacet)`) : au repos, le bras recalé, la caméra placée sur son bras
+     dans la même image ;
+  6. prêter la vue à une caméra de plan sans donner au contrôleur une nouvelle caméra : une
+     caméra de vue distincte de celle des contrôles (par exemple `world.viewCamera`), le
+     personnage avançant et plaçant sa propre caméra pendant le plan, comme l'éditeur de
+     référence change la cible de vue sans toucher au pion.
+- **Statut** : ouvert.

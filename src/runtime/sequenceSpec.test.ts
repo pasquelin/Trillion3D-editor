@@ -76,13 +76,24 @@ function walk(): Sequence {
 const kinds = (tracks: readonly SequenceTrack[]) => tracks.map(track => track.kind)
 
 describe('a sequence as the engine plays it', () => {
-  it('gives the playback settings in seconds, and loops forever when the document loops', async () => {
-    const sequence = { ...walk(), loop: true, playRate: 2, pauseAtEnd: true, start: SECOND / 2 }
+  it('gives the range in seconds, and plays as its player says: looping forever', async () => {
+    const sequence = { ...walk(), start: SECOND / 2 }
     const spec = await specOf(
       composeSequence(sequence, () => null),
-      host(),
+      {
+        ...host(),
+        playback: { loop: true, playRate: 2, pauseAtEnd: true },
+      },
     )
     expect(spec).toMatchObject({ start: 0.5, end: 2, playRate: 2, loopCount: -1, pauseAtEnd: true })
+  })
+
+  it('plays once at the clock’s pace when no player says otherwise', async () => {
+    const spec = await specOf(
+      composeSequence(walk(), () => null),
+      host(),
+    )
+    expect(spec).toMatchObject({ playRate: 1, loopCount: 0, pauseAtEnd: false })
   })
 
   it('keys a transform in seconds, an axis with no key left to the object', async () => {

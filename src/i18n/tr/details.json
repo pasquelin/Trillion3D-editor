@@ -14,7 +14,8 @@
       "constraint": "Fizik kısıtlaması",
       "particleEffect": "Parçacık efekti",
       "ambientSound": "Ortam sesi",
-      "audioVolume": "Ses hacmi"
+      "audioVolume": "Ses hacmi",
+      "sequencePlayer": "Sekans oynatıcı"
     },
     "shapes": {
       "box": "Küp",
@@ -602,6 +603,70 @@
         "stallAngle": "Kanadın kaldırmayı bıraktığı ve uçağın stall yaptığı, derece cinsinden hücum açısı.",
         "agility": "Kumanda yüzeylerinin ne kadar sert tepki verdiği: hafif bir uçak için 1; yükseldikçe uçak daha hızlı döner.",
         "drag": "Gövdenin sürükleme katsayısı: yükseldikçe uçak havada daha çok yavaşlar."
+      }
+    },
+    "sequencePlayer": {
+      "title": "Sekans oynatıcı",
+      "description": "Bu sahnede bir level sequence oynatır, hem Oyun modunda hem dışa aktarılan oyunda. Editörde görünür, oyunda asla görünmez.",
+      "sequence": "Sekans",
+      "sequenceHint": "Bu aktörün oynattığı level sequence (.seq.json, Sequencer’da oluşturulur). Olmadan hiçbir şey oynatmaz.",
+      "noSequence": "Yok: hiçbir şey oynatmaz",
+      "when": "Başlangıç",
+      "whenHint": "Sekansın ne zaman başladığı: sahne başladığında, oyuncu bir tetikleyiciye girdiğinde, oyunun veri yoluna bir olay geldiğinde veya yalnızca bir betik onu başlattığında (game.sequence).",
+      "starts": {
+        "start": "Sahne başladığında",
+        "trigger": "Oyuncu bir tetikleyiciye girdiğinde",
+        "event": "Bir olayda",
+        "script": "Yalnızca bir betikle"
+      },
+      "trigger": "Tetikleyici",
+      "triggerHint": "Oyuncunun sekansı başlatmak için girdiği bu sahnenin tetikleyicisi; her girdiğinde başlatır.",
+      "noTrigger": "Yok: hiçbir zaman başlamaz",
+      "triggerMissing": "Tetikleyici bulunamadı",
+      "event": "Olay",
+      "eventHint": "Oyunun veri yoluna her ulaştığında diziyi başlatan olayın adı: bir betikte game.emit(“Nom”) veya bir dizinin olayı.",
+      "playback": "Oynatma",
+      "whilePlaying": "Oynatma sırasında",
+      "fields": {
+        "loop": "Döngü",
+        "playRate": "Oynatma hızı",
+        "pauseAtEnd": "Son kareyi tut",
+        "lockControls": "Kontrolleri kilitle",
+        "hidePlayer": "Oyuncunun piyonunu gizle",
+        "hideHud": "HUD’u gizle",
+        "skipKey": "Atlama tuşu"
+      },
+      "fieldHints": {
+        "loop": "Sekans bitmek yerine sonunda yeniden başlar: bu durumda kendiliğinden asla bitmez.",
+        "playRate": "Oynatma kafasının hızı: 1 oyun saatini izler, 2 iki kat hızlı oynatır. Sesler hızı izler.",
+        "pauseAtEnd": "Sonunda sekans bitmek yerine son karesinde durur: izleri tamamlanmaz, poz ve kamera kesmesi kalır. Bu şekilde tutulan bir kamera kesmesi, bir betik sekansı durdurana kadar yaya oyuncuyu hareketsiz bırakır.",
+        "lockControls": "Sekans oynatılırken oyuncu yürümez, zıplamaz, etrafına bakmaz ve araç sürmez: bulunduğu yerde bekler. Betikler klavyeyi okumaya devam eder.",
+        "hidePlayer": "Sekans oynatılırken oyuncunun piyonu (karakteri, aracı) gizlenir; sonunda yeniden görünür.",
+        "hideHud": "Sekans oynatılırken HUD’un metinleri gizlenir. Oyunun bu sırada açtığı bir arayüz (duraklatma menüsü) görünür kalır.",
+        "skipKey": "Sekans oynatılırken onu atlayan tuş: oynatma kafası olaylarını bildirerek sona koşar, ardından sonunun ardından gelen şey gerçekleşir. Boş: tuş yok. Yuvarlak düğme bir sonraki tuşu bekler (Esc iptal eder). Esc’ten kaçının: tarayıcıda önce fareyi serbest bırakır."
+      },
+      "atEnd": "Bitişte",
+      "then": "Ardından",
+      "thenHint": "Aktörün, sekansı bittiğinde veya atlandığında yaptığı şey; bir betik onu durdurduğunda değil: hiçbir şey, oyuncuyu başka bir sahneye götürmek veya başka bir sekans oynatmak. Döngüdeki bir sekans kendiliğinden asla bitmez: onu yalnızca atlama tuşu sonlandırır ve burada seçilen şey o zaman gerçekleşir.",
+      "ends": {
+        "nothing": "Hiçbir şey",
+        "openScene": "Bir sahne aç",
+        "playSequence": "Başka bir sekans oynat"
+      },
+      "endScene": "Sahne",
+      "endSceneHint": "Sekansın sonunda oyuncunun götürüldüğü sahne, bir tetikleyicinin kapısındaki gibi.",
+      "noScene": "Yok: hiçbir şey açılmaz",
+      "endSequence": "Sonraki sekans",
+      "endSequenceHint": "Bunun sonunda oynatılan sekans: onu oynatan sahnenin ilk Sekans oynatıcısı tarafından, kendi ayarlarıyla; yoksa tek başına, bir kez.",
+      "bindings": "Bağlama değiştirmeleri",
+      "bindingsDescription": "Bu sahne için, sekansın her bağlamasını kendi aktörü yerine oynatan aktör.",
+      "bindingHint": "Sekansın bu bağlamasını oynatan bu sahnenin aktörü: izleri, adını verdiği aktör yerine onu canlandırır ve değiştirilen bir kameranın kesmeleri onu izler.",
+      "ownActor": "Kendi aktörü ({{name}})",
+      "actorMissing": "Aktör bulunamadı",
+      "playerPawn": "Oyuncunun piyonu",
+      "needs": {
+        "sequence": "Önce “Sekans” satırından bir sekans seçin.",
+        "notPlayer": "Bu bağlama oyuncunundur: oyuncunun oynadığı piyon, sekansın oynadığı her yerde onu üstlenir (bağlamanın Oyuncu düğmesi, Sequencer’da)."
       }
     }
   }

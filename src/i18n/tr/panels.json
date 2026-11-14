@@ -36,7 +36,8 @@
       "shapes": "Şekiller",
       "volumes": "Hacimler",
       "effects": "Görsel Efektler",
-      "audio": "Ses"
+      "audio": "Ses",
+      "cinematic": "Sinematik"
     },
     "descriptions": {
       "playerStart": "Oyun başladığında oyuncunun belirdiği yer",
@@ -57,7 +58,8 @@
       "constraint": "İki gövdeyi birbirine, ya da birini dünyaya bağlar: menteşe, kayar eklem, halat, küresel eklem…",
       "particleEffect": "Bulunduğu yerde bir parçacık sistemini oynatır: sistemi Ayrıntılar’dan seçin",
       "ambientSound": "Bulunduğu yerde bir sesi oynatır; uzaklaştıkça giderek kısılır: sesi Ayrıntılar’dan seçin",
-      "audioVolume": "İçindeki kameraya yankılanma veren ve duvarlarının öbür tarafındaki sesleri boğan bir kutu"
+      "audioVolume": "İçindeki kameraya yankılanma veren ve duvarlarının öbür tarafındaki sesleri boğan bir kutu",
+      "sequencePlayer": "Sahnede bir level sequence oynatır: başlangıçta, bir tetikleyiciye girişte, bir olayda veya bir betikle; sekansı Ayrıntılar’dan seçin"
     },
     "noLevel": "Aktör yerleştirmek için bir sahne açın."
   },

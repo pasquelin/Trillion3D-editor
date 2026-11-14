@@ -26,6 +26,8 @@ import {
   JOINT_KINDS,
   ModelAnimation,
   PlayerMode,
+  SEQUENCE_PLAYER_ENDS,
+  SEQUENCE_PLAYER_STARTS,
   SIX_DOF_AXES,
   ToneMapping,
   UV_MODES,
@@ -542,6 +544,18 @@ const COMPOSED_KEYS: readonly string[] = [
   'details.kinds.particleEffect',
   'place.descriptions.particleEffect',
   'place.categories.effects',
+  // The Sequence Player: placed among the cinematic actors, its starts, its ends and its rows.
+  'details.kinds.sequencePlayer',
+  'place.descriptions.sequencePlayer',
+  'place.categories.cinematic',
+  ...SEQUENCE_PLAYER_STARTS.map(start => `details.sequencePlayer.starts.${start}`),
+  ...SEQUENCE_PLAYER_ENDS.map(end => `details.sequencePlayer.ends.${end}`),
+  ...['loop', 'playRate', 'pauseAtEnd', 'lockControls', 'hidePlayer', 'hideHud', 'skipKey'].flatMap(
+    field => [
+      `details.sequencePlayer.fields.${field}`,
+      `details.sequencePlayer.fieldHints.${field}`,
+    ],
+  ),
   // The Sequencer: a track's word and hint, and the name of each of its channels.
   ...TRACK_PROPERTIES.flatMap(property => [
     `sequencer.property.${property}`,

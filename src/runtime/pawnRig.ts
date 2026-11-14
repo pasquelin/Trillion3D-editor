@@ -17,6 +17,9 @@ import type { Car } from './vehicle'
 import { DEG } from '@shared/vec3'
 import { pedalsOf } from './machines'
 
+/** The pedals of a car let go: no throttle, no brake, the wheel straight. */
+const AT_REST = pedalsOf(0, 0, false)
+
 /**
  * Vehicle and aircraft modes: the player is the level's pawn (`settings.player.pawn`), a vehicle or
  * an aeroplane of its own Details the control map's `vehicle` or `flight` context drives — or a
@@ -128,6 +131,9 @@ export function pawnRig(
     machine.plane.fly(stick, stick.throttle, dt)
   }
 
+  /** Whether a sequence moves the pawn: its body stands where the sequence writes it. */
+  let held = false
+
   return {
     pawn: body,
     handle: { exists: true, getPosition: where, setPosition: place, respawn },
@@ -141,9 +147,24 @@ export function pawnRig(
       return Math.hypot(point[0] - x, point[1] - y, point[2] - z)
     },
     step(dt) {
-      if (where()[1] < level.settings.killZ) respawn()
-      pilot(dt)
+      // Held, the body is the sequence's, its track writing it where the sequence puts the pawn:
+      // what a frame of the physics gave it is taken back, nothing drives it — an aeroplane's
+      // forces are handed frame by frame —, and no fall takes it back to its start.
+      if (held) still()
+      else {
+        if (where()[1] < level.settings.killZ) respawn()
+        pilot(dt)
+      }
       arm.place(dt)
+    },
+    // The body cannot be made kinematic for a while without being made again, its vehicle with it
+    // (docs/fr/ecarts-moteur.md): it is held still each frame, and let go at rest where the
+    // sequence left it.
+    hold(on) {
+      held = on
+      still()
+      // The engine keeps the pedals it was given last: a car held lets go of them.
+      if (on && machine.kind === 'vehicle') machine.car.drive(AT_REST)
     },
     readingOf: () => null,
     // The vehicles are the session's, and a plane holds nothing in the world: its forces are

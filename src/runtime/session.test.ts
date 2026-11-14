@@ -1,5 +1,5 @@
 import type { ActorHandle } from '@game'
-import type { LoadedModel, Material, Mesh, Object3D, Texture, World } from 'trillion3d'
+import type { Camera, LoadedModel, Material, Mesh, Object3D, Texture, World } from 'trillion3d'
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { patchedActor } from '@/model/edits'
 import { createActor, createComponent, emptyLevel } from '@/model/factory'
@@ -13,7 +13,9 @@ import { isMesh, ownOf } from './actors'
 import { playedLevel } from './gameSettings'
 import { createLevelSync } from './levelSync'
 import { wornMaterial } from './materialFiles'
+import type { createPlayerRig, RigControls } from './character'
 import type { SequencePlayerHost } from './sequencePlayer'
+import type { SceneSequences, SequenceStage } from './sequences'
 import { startSession, type Session, type SessionHost } from './session'
 
 /**
@@ -34,6 +36,16 @@ type RunState = {
   joint: { joint: string }
   /** What the run hands its sequences: their spawnables are built and taken away through it. */
   sequences: SequencePlayerHost | null
+  /** The scene's sequence players, and what they do to the game while they play. */
+  sequencePlayers: { scene: SceneSequences; stage: SequenceStage } | null
+  /** What the rig reads of the player's controls. */
+  rigInput: RigControls['input'] | null
+  /** What the rig was told of a sequence holding its pawn, in order. */
+  rigHolds: boolean[]
+  /** How many times the rig was told the world's camera changed. */
+  rigViewed: number
+  /** The body the rig plays: none unless a test gives one. */
+  rigPawn: { visible: boolean; userData: Record<string, unknown>; parent: null } | null
   /** The actors the run's sounds hear: its own list. */
   actors: (() => Iterable<{ id: string }>) | null
   /** Where the foliage reads the eye. */
@@ -47,6 +59,11 @@ const run = vi.hoisted(() => {
     breaks: null,
     joint: { joint: 'hinge' },
     sequences: null,
+    sequencePlayers: null,
+    rigInput: null,
+    rigHolds: [],
+    rigViewed: 0,
+    rigPawn: null,
     actors: null,
     eye: null,
   }
@@ -107,7 +124,8 @@ vi.mock('./vehicle', async importOriginal => {
   }
 })
 vi.mock('./character', () => ({
-  createPlayerRig: () => {
+  createPlayerRig: (...made: Parameters<typeof createPlayerRig>) => {
+    run.state.rigInput = made[4].input
     let disposed = false
     return {
       // A rig let go reads a body and a camera given back: it refuses to measure.
@@ -115,9 +133,11 @@ vi.mock('./character', () => ({
         if (disposed) throw new Error('rig let go')
         return 0
       },
-      pawn: null,
+      pawn: run.state.rigPawn,
       handle: {},
       step: () => {},
+      hold: (held: boolean) => void run.state.rigHolds.push(held),
+      viewed: () => void (run.state.rigViewed += 1),
       readingOf: () => null,
       feet: () => null,
       height: 1.8,
@@ -145,9 +165,21 @@ vi.mock('./audio/sessionSounds', () => ({
 }))
 vi.mock('./sequences', async importOriginal => ({
   ...(await importOriginal<typeof import('./sequences')>()),
-  createGameSequences: (_modules: unknown, _level: unknown, host: SequencePlayerHost) => {
+  createGameSequences: (
+    _modules: unknown,
+    scene: SceneSequences,
+    stage: SequenceStage,
+    host: SequencePlayerHost,
+  ) => {
     run.state.sequences = host
-    return { find: () => null, step: () => {}, dispose: run.said('sequences') }
+    run.state.sequencePlayers = { scene, stage }
+    return {
+      find: () => null,
+      triggers: new Set(),
+      entered: () => {},
+      step: () => {},
+      dispose: run.said('sequences'),
+    }
   },
 }))
 vi.mock('./animator', () => ({
@@ -208,6 +240,7 @@ function world() {
       return () => void frames.delete(hook)
     },
     invalidate: () => {},
+    controls: { enabled: true, lookSpeed: 0.004 },
   }
   const frame = () => [...frames].forEach(hook => hook(DRAWN))
   // `as`: the members a run reaches of a world once its sky, terrain, rig and sounds are faked.
@@ -311,6 +344,11 @@ afterEach(() => {
   run.state.refused = null
   run.state.breaks = null
   run.state.sequences = null
+  run.state.sequencePlayers = null
+  run.state.rigInput = null
+  run.state.rigHolds = []
+  run.state.rigViewed = 0
+  run.state.rigPawn = null
   run.state.actors = null
   run.state.eye = null
   vi.restoreAllMocks()
@@ -1048,5 +1086,97 @@ describe('what a sequence spawned', () => {
     expect(freed).not.toHaveBeenCalled()
     held.frame()
     expect(freed).toHaveBeenCalledOnce()
+  })
+})
+
+describe('a Sequence Player of the scene', () => {
+  const player = () => {
+    const made = createActor('sequencePlayer', { name: 'Intro' })
+    if (made.kind !== 'sequencePlayer') throw new Error('a sequence player')
+    return made
+  }
+
+  it('is handed to the sequences with the pawn a Player binding plays', async () => {
+    const intro = player()
+    await started(world().world, intro, box())
+    expect(run.state.sequencePlayers?.scene).toEqual({ players: [intro], pawn: null })
+  })
+
+  it('locks the controls, the rig’s and the look, and gives them back', async () => {
+    const held = world()
+    await started(held.world)
+    const { stage } = run.state.sequencePlayers ?? {}
+    const input = run.state.rigInput
+    if (!stage || !input) throw new Error('the run hands its stage and its rig the controls')
+    stage.lockControls(true)
+    // The engine's controller runs on — the body falls, the pointer stays locked —, its look still.
+    expect(held.world.controls.enabled).toBe(true)
+    expect(held.world.controls.lookSpeed).toBe(0)
+    // The rig reads the control map's actions at rest: no walk, no jump, no drive.
+    expect(input.actions.axis2('move')).toEqual({ x: 0, y: 0 })
+    expect(input.actions.button('jump')).toBe(false)
+    expect(input.actions.axis('steer')).toBe(0)
+    stage.lockControls(false)
+    expect(held.world.controls.lookSpeed).toBe(0.004)
+  })
+
+  // The look speed saved as the hold began came back over the one a settings menu set meanwhile.
+  it('gives back the look and the pawn only where no script changed them during the hold', async () => {
+    const held = world()
+    const body = { visible: true, userData: {}, parent: null }
+    run.state.rigPawn = body
+    await started(held.world)
+    const { stage } = run.state.sequencePlayers ?? {}
+    if (!stage) throw new Error('the run hands its stage')
+    stage.lockControls(true)
+    stage.hidePawn(true)
+    expect(body.visible).toBe(false)
+    held.world.controls.lookSpeed = 0.01
+    body.visible = true
+    stage.lockControls(false)
+    stage.hidePawn(false)
+    expect(held.world.controls.lookSpeed).toBe(0.01)
+    expect(body.visible).toBe(true)
+    // Left as the hold set them, they come back as they were.
+    stage.lockControls(true)
+    stage.hidePawn(true)
+    stage.lockControls(false)
+    stage.hidePawn(false)
+    expect(held.world.controls.lookSpeed).toBe(0.01)
+    expect(body.visible).toBe(true)
+  })
+
+  it('tells the rig when a sequence holds its pawn and lets it go', async () => {
+    await started(world().world)
+    const { stage } = run.state.sequencePlayers ?? {}
+    stage?.drivePawn(true)
+    stage?.drivePawn(false)
+    expect(run.state.rigHolds).toEqual([true, false])
+  })
+
+  it('lends the world a cut camera through the rig, which hears each change of camera', async () => {
+    const held = world()
+    await started(held.world)
+    const view = run.state.sequences?.view
+    if (!view) throw new Error('the run hands its sequences a view')
+    // `as`: a camera the cut track puts on air, which only the world holds.
+    const cut = {} as Camera
+    view.camera = cut
+    expect(held.world.camera).toBe(cut)
+    expect(view.camera).toBe(cut)
+    expect(run.state.rigViewed).toBe(1)
+  })
+
+  it('hides the HUD through the game, and shows it again', async () => {
+    const shown: boolean[] = []
+    const session = await startSession(
+      hostOf(world().world, { showHud: on => void shown.push(on) }),
+      levelOf(),
+    )
+    const { stage } = run.state.sequencePlayers ?? {}
+    stage?.hideHud(true)
+    stage?.hideHud(false)
+    expect(shown).toEqual([false, true])
+    session?.dispose()
   })
 })

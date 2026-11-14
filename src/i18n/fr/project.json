@@ -40,7 +40,12 @@
       "partsDropped": "{{name}} : le Mode de jeu tenait des réglages du bras et du corps ({{fields}}) qu’aucun bras ressort ni capsule du pion ne peut prendre ; ils sont retirés. Réglez-les dans les Détails des pièces du pion.",
       "partsUnread": "{{pawn}} est introuvable ou ne se lit pas comme un pion : les réglages du bras et du corps du Mode de jeu ({{fields}}) ne lui sont pas passés. Une fois le pion réparé, réglez-les dans les Détails de ses pièces.",
       "scenePartsDropped": "{{scene}} : la scène tenait ses propres réglages du bras et du corps ({{fields}}) qu’aucun bras ressort ni capsule de son Départ du joueur ne peut prendre ; ils sont retirés. Réglez-les dans les Détails des pièces du pion.",
-      "partsStuck": "{{name}} : les réglages du bras et du corps du Mode de jeu n’ont pas pu passer sur les pièces du pion ({{error}}). Le projet s’ouvre tel quel ; la prochaine ouverture réessaie."
+      "partsStuck": "{{name}} : les réglages du bras et du corps du Mode de jeu n’ont pas pu passer sur les pièces du pion ({{error}}). Le projet s’ouvre tel quel ; la prochaine ouverture réessaie.",
+      "sequencePlayersAdded": "{{name}} : les séquences ne disent plus comment elles jouent ; des Lecteurs de séquence ajoutés à leurs scènes les jouent comme avant (lecture au démarrage, boucle, vitesse, dernière image). Lecteurs ajoutés : {{count}}.",
+      "sequencePlaybackDropped": "{{sequence}} : sa lecture (au démarrage, boucle, vitesse ou dernière image) n’a aucune scène où passer sur un Lecteur de séquence ; elle est retirée. Placez un Lecteur de séquence dans la scène qui doit la jouer.",
+      "sequencePlayersStuck": "{{scene}} : les Lecteurs de séquence qui doivent jouer ses séquences n’ont pas pu être ajoutés ({{error}}). Leurs séquences restent telles quelles ; la prochaine ouverture réessaie.",
+      "sequenceSceneUnread": "{{scene}} : ce fichier de scène ne se lit pas ({{error}}). Les séquences dont la scène n’a pas été trouvée restent telles quelles, car c’est peut-être la leur : {{sequences}}. Réparez ou retirez ce fichier ; la prochaine ouverture réessaie.",
+      "sequencePlayersFailed": "{{name}} : ses séquences qui disaient comment elles jouent n’ont pas pu passer sur des Lecteurs de séquence ({{error}}). Elles restent telles quelles ; la prochaine ouverture réessaie."
     },
     "storageFolderRefused": "Ce navigateur n’ouvre pas de dossier (Chrome ou Edge)."
   },

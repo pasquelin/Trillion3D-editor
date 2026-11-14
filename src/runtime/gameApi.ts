@@ -47,7 +47,7 @@ type GameApiDeps = {
   /** `game.paused`, `game.pause()` and `game.resume()`: the game's pause (`RunningGame.paused`). */
   paused(): boolean
   pause(paused: boolean): void
-  /** `game.sequence`: a sequence of the game by its file name or path. */
+  /** `game.sequence`: a sequence of the game by its file name or path, or a Sequence Player. */
   sequence(name: string): SequenceHandle | null
   /** `game.effect` and `game.spawnEffect` (`particles/gameEffects.ts`). */
   effects: {

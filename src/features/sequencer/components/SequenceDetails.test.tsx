@@ -141,20 +141,15 @@ describe('what the panel shows of a sequence', () => {
     expect(greyed('sequencer.camera')).toBe(false)
   })
 
-  // A sequence plays on start in its own scene alone: it has none to play in yet.
-  it('greys play on start before the sequence has a scene, and says how to give it one', () => {
-    sequenceDocuments.hold(PATH, emptySequence('custom', null))
-    render(<DetailsPanel />)
-
-    expect(greyed('sequencer.playOnStart')).toBe(true)
-    expect(tipOf('sequencer.playOnStart')).toContain('Animer la scène ouverte')
-  })
-
-  it('frees it once the sequence has one', () => {
+  // How it plays is the Sequence Player's that plays it, in a scene's Details: the file has none.
+  it('shows the range, the scene and the rate of the file, and no playback of a game', () => {
     sequenceDocuments.hold(PATH, emptySequence('custom', 'another scene'))
     render(<DetailsPanel />)
 
-    expect(greyed('sequencer.playOnStart')).toBe(false)
+    for (const id of ['sequencer.start', 'sequencer.end', 'sequencer.fps'])
+      expect(control(id), id).not.toBeNull()
+    for (const id of ['sequencer.loop', 'sequencer.playRate', 'sequencer.playOnStart'])
+      expect(control(id), id).toBeNull()
   })
 
   it('reads a visibility key as a box to tick', () => {

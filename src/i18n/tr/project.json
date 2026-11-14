@@ -40,7 +40,12 @@
       "partsDropped": "{{name}}: oyun modu, piyonun hiçbir yaylı kolu ya da kapsülünün alamayacağı kol ve gövde ayarlarını ({{fields}}) tutuyordu; bunlar kaldırıldı. Piyonun parçalarının Ayrıntılar bölümünde ayarlayın.",
       "partsUnread": "{{pawn}} bulunamadı ya da piyon olarak okunamıyor: oyun modunun kol ve gövde ayarları ({{fields}}) ona aktarılamadı. Piyon onarıldığında, bu ayarları parçalarının Ayrıntılar bölümünden yapın.",
       "scenePartsDropped": "{{scene}}: sahne, Oyuncu başlangıcının hiçbir yaylı kolu ya da kapsülü devralamayacağı kol ve gövde ayarlarını ({{fields}}) kendisi tutuyordu; bunlar kaldırılır. Bunları piyonun parçalarının Ayrıntılar’ında ayarlayın.",
-      "partsStuck": "{{name}}: oyun modunun kol ve gövde ayarları piyonun parçalarına aktarılamadı ({{error}}). Proje olduğu gibi açılır; bir sonraki açılışta yeniden denenir."
+      "partsStuck": "{{name}}: oyun modunun kol ve gövde ayarları piyonun parçalarına aktarılamadı ({{error}}). Proje olduğu gibi açılır; bir sonraki açılışta yeniden denenir.",
+      "sequencePlayersAdded": "{{name}}: sekanslar artık nasıl oynatıldıklarını söylemiyor; sahnelerine eklenen Sekans oynatıcılar onları eskisi gibi oynatır (başlangıçta oynatma, döngü, hız, son kare). Eklenen oynatıcılar: {{count}}.",
+      "sequencePlaybackDropped": "{{sequence}}: oynatması (başlangıçta, döngü, hız veya son kare) bir Sekans oynatıcıya geçebileceği hiçbir sahne bulamadı; kaldırıldı. Onu oynatacak sahneye bir Sekans oynatıcı yerleştirin.",
+      "sequencePlayersStuck": "{{scene}}: sekanslarını oynatması gereken Sekans oynatıcılar eklenemedi ({{error}}). Sekansları olduğu gibi kalır; bir sonraki açılışta yeniden denenir.",
+      "sequenceSceneUnread": "{{scene}}: bu sahne dosyası okunamıyor ({{error}}). Sahnesi bulunamayan sekanslar olduğu gibi kalır, çünkü belki de onlarındır: {{sequences}}. Bu dosyayı onarın veya kaldırın; bir sonraki açılışta yeniden denenir.",
+      "sequencePlayersFailed": "{{name}}: nasıl oynatıldıklarını söyleyen sekansları Sekans oynatıcılara geçirilemedi ({{error}}). Olduğu gibi kalırlar; bir sonraki açılışta yeniden denenir."
     },
     "storageFolderRefused": "Bu tarayıcı bir klasör açamaz (Chrome veya Edge)."
   },

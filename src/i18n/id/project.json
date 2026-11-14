@@ -40,7 +40,12 @@
       "partsDropped": "{{name}}: mode permainan menyimpan pengaturan lengan dan tubuh ({{fields}}) yang tidak dapat diterima oleh lengan pegas maupun kapsul bidak; pengaturan itu dihapus. Atur di Detail bagian-bagian bidak.",
       "partsUnread": "{{pawn}} tidak ditemukan atau tidak bisa dibaca sebagai bidak: pengaturan lengan dan badan dari mode game ({{fields}}) tidak terpasang padanya. Setelah bidak diperbaiki, atur di Detail bagian-bagiannya.",
       "scenePartsDropped": "{{scene}}: adegan ini menyimpan pengaturan lengan dan badan miliknya sendiri ({{fields}}) yang tidak dapat diambil oleh lengan pegas atau kapsul dari Titik awal pemainnya; pengaturan itu dihapus. Atur di Detail bagian-bagian bidak.",
-      "partsStuck": "{{name}}: pengaturan lengan dan tubuh mode permainan tidak dapat dipindahkan ke bagian-bagian bidak ({{error}}). Proyek dibuka apa adanya; pembukaan berikutnya akan mencoba lagi."
+      "partsStuck": "{{name}}: pengaturan lengan dan tubuh mode permainan tidak dapat dipindahkan ke bagian-bagian bidak ({{error}}). Proyek dibuka apa adanya; pembukaan berikutnya akan mencoba lagi.",
+      "sequencePlayersAdded": "{{name}}: sekuens tidak lagi menyatakan cara pemutarannya; Pemutar sekuens yang ditambahkan ke adegannya memutarnya seperti sebelumnya (putar saat mulai, ulangi, kecepatan, bingkai terakhir). Pemutar yang ditambahkan: {{count}}.",
+      "sequencePlaybackDropped": "{{sequence}}: pemutarannya (saat mulai, ulangi, kecepatan atau bingkai terakhir) tidak punya adegan untuk dipindahkan ke sebuah Pemutar sekuens; pemutaran itu dihapus. Tempatkan sebuah Pemutar sekuens di adegan yang harus memutarnya.",
+      "sequencePlayersStuck": "{{scene}}: Pemutar sekuens yang harus memutar sekuensnya tidak dapat ditambahkan ({{error}}). Sekuensnya dibiarkan apa adanya; pembukaan berikutnya mencoba lagi.",
+      "sequenceSceneUnread": "{{scene}}: berkas adegan ini tidak dapat dibaca ({{error}}). Sekuens yang adegannya tidak ditemukan dibiarkan apa adanya, karena mungkin itu adegan mereka: {{sequences}}. Perbaiki atau hapus berkas ini; pembukaan berikutnya mencoba lagi.",
+      "sequencePlayersFailed": "{{name}}: sekuensnya yang menyatakan cara pemutarannya tidak dapat dipindahkan ke Pemutar sekuens ({{error}}). Sekuens itu dibiarkan apa adanya; pembukaan berikutnya mencoba lagi."
     },
     "storageFolderRefused": "Browser ini tidak membuka folder (Chrome atau Edge)."
   },

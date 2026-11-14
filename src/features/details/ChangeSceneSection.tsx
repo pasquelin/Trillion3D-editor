@@ -8,13 +8,14 @@ import { SCENES } from '@shared/domain/asset'
 import { AssetField } from '@/components/AssetField/AssetField'
 import { PropertySection } from '@/components/PropertySection'
 import { SelectField } from '@/components/SelectField'
+import { rowState } from '@/components/fieldDisabled'
 import { ownGesture } from '@/core/gesture'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { useFilesSettled } from '@/hooks/useFilesSettled'
-import type { ActorOf } from '@/model/level'
+import type { ActorOf, SceneTravel } from '@/model/level'
 import { scenePathOf, useLevelStore } from '@/stores/level'
 import { readJson } from '@/vfs/types'
-import { sameFieldValue, useKindPeers, usePatch } from './detailsTargets'
+import { useDiffer, usePatch } from './detailsTargets'
 
 /** The arrival choice that stands for the start the scene names, else its first. */
 const NAMED_START = ''
@@ -64,19 +65,13 @@ function useSceneStarts(path: string | undefined): readonly string[] {
 }
 
 /**
- * Trigger › Change scene: the scene the player is taken to as they enter the volume — a door
- * into a house — and the Player Start they arrive at there, by its label. The game does it; no
- * script is needed.
+ * Where a change of scene can take the player in `scene`: the start it names, then each labelled
+ * start of it, and `kept` — the label held — when no start of that scene bears it.
  */
-export function ChangeSceneSection({ actor }: { actor: ActorOf<'trigger'> }) {
+function useStartChoices(scene: string | undefined, kept: string | undefined) {
   const { t } = useTranslation()
-  const patch = usePatch(actor)
-  const peers = useKindPeers(actor)
-  const change = actor.changeScene
-  const starts = useSceneStarts(change?.scene)
-  const differ = peers.some(peer => !sameFieldValue(peer.changeScene, change))
-  const kept = change?.start
-  const startOptions = [
+  const starts = useSceneStarts(scene)
+  return [
     { value: NAMED_START, label: t('details.changeScene.namedStart') },
     ...starts.map(label => ({ value: label, label })),
     // Held but named by no start of that scene — renamed, or the scene still being read: shown
@@ -91,36 +86,95 @@ export function ChangeSceneSection({ actor }: { actor: ActorOf<'trigger'> }) {
         ]
       : []),
   ]
+}
+
+/**
+ * A change of scene as an edit sends it: a patch merges into what the actor holds, and `start:
+ * null` takes off the label the last choice bore — another scene's, or one the scene names no
+ * more.
+ */
+type TravelPatch = { scene: string; start: string | null }
+
+/** What a change of scene is edited by: the travel held, and the words and ids of its two rows. */
+type SceneTravelRowsProps = {
+  travel: SceneTravel | undefined
+  /** Whether the actors edited together go to other scenes: the scene row reads « Multiple Values ». */
+  sceneMixed: boolean
+  /** Whether they hold other travels: the start row is drawn only where they agree. */
+  travelMixed: boolean
+  sceneLabel: string
+  emptyLabel: string
+  sceneHint: string
+  sceneScId: string
+  startScId: string
+  /** What both rows wait on, greyed; nothing when they act. */
+  waiting?: string
+  onChange(travel: TravelPatch | undefined): void
+}
+
+/**
+ * The scene a change of scene takes the player to, and the Player Start they arrive at there, by
+ * its label: a trigger's door, a sequence player's end.
+ */
+export function SceneTravelRows(props: SceneTravelRowsProps) {
+  const { travel, sceneMixed, waiting, onChange } = props
+  const { t } = useTranslation()
+  const startOptions = useStartChoices(travel?.scene, travel?.start)
   return (
-    <PropertySection title={t('details.changeScene.title')} scId="trigger.changeScene">
+    <>
       <AssetField
-        label={t('details.changeScene.scene')}
-        // No choice named where the triggers disagree; « none » still empties them all.
-        value={differ ? null : (change?.scene ?? null)}
+        label={props.sceneLabel}
+        // No choice named where they disagree; « none » still empties them all.
+        value={sceneMixed ? null : (travel?.scene ?? null)}
         accepts={SCENES}
-        emptyLabel={t('details.changeScene.none')}
-        unnamedLabel={differ ? t('details.multipleValues') : undefined}
-        hint={HINT_LEFT(t('details.changeScene.sceneHint'))}
-        scId="trigger.changeScene.scene"
+        emptyLabel={props.emptyLabel}
+        unnamedLabel={sceneMixed ? t('details.multipleValues') : undefined}
+        hint={HINT_LEFT(props.sceneHint)}
+        waiting={waiting}
+        scId={props.sceneScId}
         // Another scene has its own starts: the one chosen in the last is not carried over.
         onChange={ownGesture((scene: string | null) =>
-          patch({ changeScene: scene === null ? undefined : { scene } }),
+          onChange(scene === null ? undefined : { scene, start: null }),
         )}
       />
-      {change && !differ && (
+      {travel && !props.travelMixed && (
         <SelectField<string>
           label={t('details.changeScene.start')}
-          value={change.start ?? NAMED_START}
+          value={travel.start ?? NAMED_START}
           options={startOptions}
-          hint={HINT_LEFT(t('details.changeScene.startHint'))}
-          scId="trigger.changeScene.start"
+          {...rowState(t('details.changeScene.startHint'), waiting)}
+          scId={props.startScId}
           onChange={ownGesture(start =>
-            patch({
-              changeScene: { scene: change.scene, ...(start !== NAMED_START && { start }) },
-            }),
+            onChange({ scene: travel.scene, start: start === NAMED_START ? null : start }),
           )}
         />
       )}
+    </>
+  )
+}
+
+/**
+ * Trigger › Change scene: the scene the player is taken to as they enter the volume — a door
+ * into a house — and the Player Start they arrive at there, by its label. The game does it; no
+ * script is needed.
+ */
+export function ChangeSceneSection({ actor }: { actor: ActorOf<'trigger'> }) {
+  const { t } = useTranslation()
+  const patch = usePatch(actor)
+  const mixed = useDiffer(actor)(one => one.changeScene)
+  return (
+    <PropertySection title={t('details.changeScene.title')} scId="trigger.changeScene">
+      <SceneTravelRows
+        travel={actor.changeScene}
+        sceneMixed={mixed}
+        travelMixed={mixed}
+        sceneLabel={t('details.changeScene.scene')}
+        emptyLabel={t('details.changeScene.none')}
+        sceneHint={t('details.changeScene.sceneHint')}
+        sceneScId="trigger.changeScene.scene"
+        startScId="trigger.changeScene.start"
+        onChange={changeScene => patch({ changeScene })}
+      />
     </PropertySection>
   )
 }

@@ -366,7 +366,9 @@
       "enterSub": "Masuk ke subsekuens",
       "spawnable": "Ubah menjadi spawnable atau possessable",
       "autoKey": "Key otomatis",
-      "deletePicked": "Hapus yang dipilih di sekuens"
+      "loopPreview": "Putar pratinjau sekuens secara berulang",
+      "deletePicked": "Hapus yang dipilih di sekuens",
+      "playerBinding": "Pengikatan pemain"
     },
     "dataTable": {
       "list": "Daftar tabel data",

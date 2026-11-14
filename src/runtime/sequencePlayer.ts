@@ -1,5 +1,5 @@
 import type { SequenceHandle } from '@game'
-import type { Sequence as EngineSequence, World } from 'trillion3d'
+import type { Sequence as EngineSequence, SequenceView, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { Actor } from '@/model/level'
 import type { Sequence } from '@/model/sequence'
@@ -9,9 +9,17 @@ import { clamp } from '@shared/numeric'
 import { listeners } from '@/helpers/listeners'
 import { guarded, type ScriptLog } from './scripting'
 import { createCutCameras } from './sequenceCameras'
-import { composeSequence, type SequenceLookup } from './sequenceCompose'
+import { composeSequence, type ComposedSequence, type SequenceLookup } from './sequenceCompose'
 import { soundKey, type SequenceVoices } from './sequenceVoice'
-import { loopCountOf, modelWaits, specOf, type BoundActor, type ModelSource } from './sequenceSpec'
+import {
+  loopCountOf,
+  modelWaits,
+  ONCE,
+  specOf,
+  type BoundActor,
+  type ModelSource,
+  type SequencePlayback,
+} from './sequenceSpec'
 
 /**
  * A sequence played on engine objects — a Level Sequence player, on the engine's own
@@ -23,6 +31,11 @@ import { loopCountOf, modelWaits, specOf, type BoundActor, type ModelSource } fr
 export type SequencePlayerHost = {
   engine: Engine
   world: World
+  /**
+   * What the cuts lend their cameras to: the world, through what hears each camera put on air
+   * (the session's, which tells the player's rig); absent, the world itself.
+   */
+  view?: SequenceView
   bound(actorId: string): BoundActor | null
   /** What a model's Skeletal Animation track plays on; null for an actor that is no model. */
   model(actorId: string): ModelSource | null
@@ -41,6 +54,23 @@ type SpawnedActor = BoundActor & { remove(): void }
 /** The other sequences of the game, for the sub-sequences one plays, and the file it is. */
 type SequenceNesting = { lookup: SequenceLookup; path: string }
 
+type PlayerOptions = {
+  nesting?: SequenceNesting
+  /**
+   * What the engine plays, made at the first play or seek from what the sequence moves, spawns and
+   * writes (`composed`, its sub-sequences nested), where it asks more work — a Player binding's
+   * keys carried into the pawn's frame; absent, the sequence as given.
+   */
+  played?: (composed: ComposedSequence) => ComposedSequence
+  playback?: SequencePlayback
+}
+
+/**
+ * How a play goes: begun by `play`, then finished at its end or by `finish`, or stopped — by
+ * `stop`, or as its sequence could not be made.
+ */
+type PlayCourse = 'started' | 'finished' | 'stopped'
+
 export type SequencePlayer = {
   readonly handle: SequenceHandle
   /**
@@ -48,6 +78,15 @@ export type SequencePlayer = {
    * game's scripts and rig, and a bound actor and the cut camera are the sequence's to leave.
    */
   rewrite(): void
+  /**
+   * Skipped: its head runs to its end, telling the events it passes, and the play ends as if it
+   * had finished, a loop too, a paused one as well. Nothing while no play runs.
+   */
+  finish(): void
+  /** Whether a keyed transform track of it moves the actor `id`, a sub-sequence's included. */
+  moves(actorId: string): boolean
+  /** Hears each play begin and end (`PlayCourse`): a pause neither ends nor begins one. */
+  onCourse(listener: (course: PlayCourse) => void): () => void
   /** The sequence let go: the camera handed back, the sounds silenced, the spawns taken away. */
   dispose(): void
 }
@@ -58,25 +97,33 @@ export type SequencePlayer = {
  * its actors to the scripts. It lends the world its cut camera while one is on air, giving the
  * game's camera back between cuts and when it stops or ends. At the end the actors keep their
  * last pose (« Keep State »). The actors it carries (spawnables) are built at its first play or
- * seek and taken away by a stop. Its sub-sequences play inside it.
+ * seek and taken away by a stop. Its sub-sequences play inside it. It plays as `playback` says —
+ * a sequence player's settings —, once at the clock's pace without.
  */
 export function createSequencePlayer(
   name: string,
   sequence: Sequence,
   host: SequencePlayerHost,
-  nesting?: SequenceNesting,
+  { nesting, played, playback = ONCE }: PlayerOptions = {},
 ): SequencePlayer {
   const { engine, world } = host
   const composed = nesting
     ? composeSequence(sequence, nesting.lookup, [nesting.path])
     : composeSequence(sequence, () => null)
+  /** What the engine plays (`played`), made once, at the first build. */
+  let playable: ComposedSequence | null = null
   /** The spawnables standing in the world, built at the first play, taken away by a stop. */
   const spawned = new Map<string, SpawnedActor>()
   const bound = (actorId: string) => spawned.get(actorId) ?? host.bound(actorId)
   const cameras = createCutCameras(engine, bound)
   const voices = host.voices?.() ?? null
   const finished = listeners()
-  let loop = sequence.loop
+  const course = listeners<PlayCourse>()
+  /** Whether a play runs: from `play` to its end, a skip or a stop. */
+  let active = false
+  /** Which play runs, or ran last: a skip waiting in the queue ends only the one it was asked of. */
+  let plays = 0
+  let loop = playback.loop
   let made: EngineSequence | null = null
   let disposed = false
   /** The models still loading: the sequence is made again once one has. */
@@ -132,21 +179,23 @@ export function createSequencePlayer(
   const build = async (): Promise<EngineSequence | null> => {
     if (disposed) return null
     spawnAll()
-    const spec = await specOf(composed, {
+    playable ??= played?.(composed) ?? composed
+    const spec = await specOf(playable, {
       bound,
       camera: cameras.camera,
-      view: world,
+      view: host.view ?? world,
       completion: 'keep',
       model: waiting.model,
       voice: sound =>
         voices?.voice(sound.path, sound.group ?? null, sound.loop === true, soundKey(sound)) ??
         null,
+      playback,
     })
     if (disposed) {
       teardown()
       return null
     }
-    // The loop a script set on the handle before this first play wins over the document's.
+    // The loop a script set on the handle before this first play wins over its player's.
     const next = await engine.animation.sequence(world.scene, {
       ...spec,
       loopCount: loopCountOf(loop),
@@ -166,13 +215,38 @@ export function createSequencePlayer(
       }
       host.emit(event, payload ?? null)
     })
-    next.onFinished(() => {
-      // Ended, the engine gives back what it wrote, unless it was asked to hold its last frame.
-      held = sequence.pauseAtEnd
-      finished.emit()
-      host.emit('SequenceFinished', { sequence: name })
-    })
+    next.onFinished(ended)
     return next
+  }
+
+  /**
+   * The head reached its end, or a skip took it there: told once a play, whichever comes first.
+   * Ended, the engine gives back what it wrote, unless it was asked to hold its last frame.
+   */
+  const ended = () => {
+    if (!active) return
+    active = false
+    held = playback.pauseAtEnd
+    finished.emit()
+    host.emit('SequenceFinished', { sequence: name })
+    course.emit('finished')
+  }
+
+  /** The play ends without finishing — a stop, a sequence that could not be made: told once. */
+  const stopped = () => {
+    if (!active) return
+    active = false
+    course.emit('stopped')
+  }
+
+  /** The engine's sequence made: one that cannot be ends the play, what it held given back. */
+  const make = async (): Promise<EngineSequence | null> => {
+    try {
+      return await build()
+    } catch (error) {
+      stopped()
+      throw error
+    }
   }
 
   /** A task after the ones before it, a failure told rather than left to stop the rest. */
@@ -194,11 +268,14 @@ export function createSequencePlayer(
     if (change.time !== undefined) pending.time = change.time
   }
 
-  /** A call on the engine's sequence, made first where it is a play or a seek (`builds`). */
-  const run = (call: (sequence: EngineSequence) => void, builds = true) =>
+  /**
+   * A call on the engine's sequence, made first where it is a play or a seek (`builds`); nothing,
+   * nor anything built, once its turn comes and `wanted` says it is no longer asked.
+   */
+  const run = (call: (sequence: EngineSequence) => void, builds = true, wanted = () => true) =>
     enqueue(async () => {
-      if (!made && !builds) return
-      made ??= await build()
+      if ((!made && !builds) || !wanted()) return
+      made ??= await make()
       if (made) {
         call(made)
         // It has written the scene: the cut cameras stand where their actors are.
@@ -218,7 +295,7 @@ export function createSequencePlayer(
       // `held` includes playing: a play holds the frame it writes.
       const writes = held
       release()
-      made = await build()
+      made = await make()
       // One stopped or ended is rebuilt silent: seeking it would write the scene, and take the
       // camera, with nobody to give them back.
       if (!made || !writes) return
@@ -254,10 +331,24 @@ export function createSequencePlayer(
     },
     play: () => {
       ask({ playing: true })
-      run(one => {
-        one.play()
-        held = true
-      })
+      if (!active) {
+        active = true
+        plays += 1
+        course.emit('started')
+      }
+      const play = plays
+      run(
+        one => {
+          // A skip ran its last lap down: the loop asked is its own again.
+          one.loopCount = loopCountOf(loop)
+          one.play()
+          held = true
+        },
+        true,
+        // Ended — by a skip waiting before it, a stop — or played again since: the play it was
+        // asked of is over, and the engine's head another's.
+        () => active && plays === play,
+      )
     },
     pause: () => {
       ask({ playing: false })
@@ -266,6 +357,7 @@ export function createSequencePlayer(
     stop: () => {
       ask({ playing: false, time: 0 })
       silentAt = null
+      stopped()
       enqueue(async () => {
         held = false
         made?.stop()
@@ -303,10 +395,41 @@ export function createSequencePlayer(
       // The cut cameras stand where their actors ended the frame.
       cameras.follow(world.camera)
     },
+    finish() {
+      if (!active) return
+      const play = plays
+      enqueue(async () => {
+        // Stopped, skipped already — a second tap while the sequence was being made —, or played
+        // again since: that play is over, and the head is another's to run.
+        if (!active || plays !== play) return
+        if (made) {
+          // Its last lap: the head runs to the end as playing would, each event on the way told.
+          made.loopCount = 0
+          made.playTo(usToSeconds(sequence.end))
+          // An event told on the way stopped the play, and may have begun another: what they
+          // asked is queued after this, and ends nothing of a play begun since.
+          if (!active || plays !== play) return
+          // Ended here, as its end would: held there when its player asks, else its tracks done
+          // and its camera given back. A playing head left to the engine's next frame would be
+          // ended there again, a play begun meanwhile with it; a paused one the engine never ends
+          // (docs/fr/ecarts-moteur.md).
+          if (made.playing) made.pause()
+          if (!playback.pauseAtEnd) made.stop()
+          cameras.follow(world.camera)
+        }
+        // Whether the engine told its end on the way or not, the play has ended.
+        ended()
+      })
+    },
+    moves: actorId => composed.movedIds.has(actorId),
+    onCourse: listener => course.on(listener),
     dispose() {
       disposed = true
+      // A skip still waiting ends no play: the game it would tell is gone.
+      active = false
       teardown()
       finished.clear()
+      course.clear()
     },
   }
 }

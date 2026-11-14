@@ -17,6 +17,10 @@ type ScriptsDeps = {
   rig: PlayerRig
   log: ScriptLog
   handleOf(object: Object3D): ActorHandle | null
+  /** The triggers a sequence player waits on, watched though no script hears them. */
+  watched?: ReadonlySet<string>
+  /** The player entered one of `watched`, after its scripts heard it. */
+  entered?(id: string): void
 }
 
 export type ScriptsOfActors = {
@@ -38,6 +42,8 @@ type Trigger = {
   inside: boolean
   /** The scene the volume takes the player to (`changeScene`), if any. */
   travel: { scene: string; start?: string } | undefined
+  /** Whether a sequence player waits on it (`watched`). */
+  plays: boolean
   /**
    * Whether the player has stood outside it since the scene began: the door they arrive by is the
    * way back, and takes them nowhere until they have left it — else the two scenes would send
@@ -87,14 +93,18 @@ export async function attachScripts(deps: ScriptsDeps): Promise<ScriptsOfActors>
     unhear.push(body.on('contact', event => void contacts.push({ instance, other: event.other })))
   }
 
-  // A volume is watched for its scripts' trigger hooks, and for the scene it takes the player to.
+  // A volume is watched for its scripts' trigger hooks, for the scene it takes the player to, and
+  // for the sequence players waiting on it.
   const triggers: Trigger[] = deps.cores.flatMap(core => {
     const scripts = (byActor.get(core.id) ?? []).filter(
       i => hasHook(i, 'onTriggerEnter') || hasHook(i, 'onTriggerLeave'),
     )
     if (core.actor.kind !== 'trigger') return []
     const travel = core.actor.changeScene
-    return scripts.length || travel ? [{ core, scripts, inside: false, travel, armed: false }] : []
+    const plays = deps.watched?.has(core.id) ?? false
+    return scripts.length || travel || plays
+      ? [{ core, scripts, inside: false, travel, plays, armed: false }]
+      : []
   })
   const scratch = deps.actorWorld.engine.math.vector3()
 
@@ -126,6 +136,8 @@ export async function attachScripts(deps: ScriptsDeps): Promise<ScriptsOfActors>
           [instance.self, game, rig.handle],
           log,
         )
+      // As its scripts do, from the first frame; before a change of scene, which ends the run.
+      if (inside && trigger.plays) deps.entered?.(trigger.core.id)
       // After its scripts: one saving the score as the player walks out sees it saved in time.
       if (inside && armed && trigger.travel)
         game.loadScene(trigger.travel.scene, { start: trigger.travel.start })

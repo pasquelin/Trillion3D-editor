@@ -1,14 +1,21 @@
 import type { SequenceHandle } from '@game'
+import type { ActorOf, SceneTravel } from '@/model/level'
 import { documentStemOf } from '@/model/project'
-import type { Sequence } from '@/model/sequence'
+import type { Sequence, SequenceBinding } from '@/model/sequence'
 import { sequenceOf } from '@/model/sequenceFile'
+import { playedSequenceOf, sequenceFinder } from '@/model/sequencePlayer'
+import { cachedOn } from '@/engines/core/cachedOn'
 import { messageOf } from '@shared/guards'
+import type { Us } from '@shared/domain/time'
 import type { DocumentSource } from './build'
+import { composeSequence, type ComposedSequence, type SequenceLookup } from './sequenceCompose'
+import { carriedTrack, type PawnFrame } from './sequencePawnFrame'
 import {
   createSequencePlayer,
   type SequencePlayer,
   type SequencePlayerHost,
 } from './sequencePlayer'
+import type { SequencePlayback } from './sequenceSpec'
 
 /** A sequence with the file it was read from. */
 export type SequenceModule = { path: string; sequence: Sequence }
@@ -40,42 +47,334 @@ export async function loadSequences(
 }
 
 export type GameSequences = {
-  /** `game.sequence`: by file name or project path. */
+  /**
+   * `game.sequence`: the first sequence player of the scene whose sequence has that file name or
+   * project path, else that sequence played on its own, else the sequence player of that name.
+   */
   find(name: string): SequenceHandle | null
-  /** After the scripts and the rig: what the sequences write stands, as the game's last word. */
+  /** The trigger actors whose entry starts a sequence player of the scene. */
+  readonly triggers: ReadonlySet<string>
+  /** The player entered the trigger actor `id`: the sequence players waiting on it play. */
+  entered(id: string): void
+  /**
+   * After the scripts and the rig: what the sequences write stands, as the game's last word; a
+   * sequence player's skip key pressed this frame ends its play — one begun before this frame:
+   * the press that began it, a script hearing the same key, skips nothing.
+   */
   step(): void
   dispose(): void
 }
 
+/** What a sequence player does to the game while it plays, and what it reads of the game. */
+export type SequenceStage = {
+  /** The player's controls at rest (true), or given back. */
+  lockControls(locked: boolean): void
+  hidePawn(hidden: boolean): void
+  /** The HUD's texts and messages hidden (true), or shown again; the interfaces stay. */
+  hideHud(hidden: boolean): void
+  /**
+   * A play moves the pawn (true) — a Player binding's transform —: the body follows where it
+   * puts the pawn, paused or playing, until the last that did has ended (false), then goes on
+   * from there.
+   */
+  drivePawn(driven: boolean): void
+  /** Whether a key went down this frame (`game.input.pressed`). */
+  pressed(key: string): boolean
+  /** Hears an event of the game's bus; answers what stops hearing it. */
+  on(event: string, listener: () => void): () => void
+  /** Takes the player to another scene, as a trigger's change of scene does. */
+  loadScene(travel: SceneTravel): void
+}
+
+/** The actor the player plays, which a Player binding drives. */
+export type ScenePawn = {
+  /** Its actor id: the Player Start walked under, the vehicle driven. */
+  id: string
+  /**
+   * Where a Player binding keyed on the actor `standInId` was keyed (`pawnFrameOf`); null where
+   * its keys are the pawn's as they are.
+   */
+  frameOf(standInId: string): PawnFrame | null
+}
+
+/** The scene's sequence players, and the actor its player plays, which a Player binding drives. */
+export type SceneSequences = {
+  players: readonly ActorOf<'sequencePlayer'>[]
+  /** Null without a pawn. */
+  pawn: ScenePawn | null
+}
+
+/** Who plays a sequence's parts in a scene: the actors standing in for its bindings, the pawn. */
+type Cast = { overrides: Readonly<Record<string, string>>; pawn: ScenePawn | null }
+
 /**
- * The sequences of one run of a scene, each on the engine's own sequence player. Those made for
- * this scene with « Play on start » are playing from the first frame, as an auto-play actor is.
+ * Each Player binding's tracks as the pawn plays them (`castSequence`), by binding, then by how far
+ * on its clock they are carried.
+ */
+type PawnTracks = WeakMap<SequenceBinding, Map<Us, SequenceBinding['tracks']>>
+
+/**
+ * `sequence` with each binding on the actor that plays it in this scene: the player's pawn for a
+ * Player binding — its transform keys carried from its stand-in's frame into the pawn's, up to
+ * `until` on its clock (its end; further where a section of another plays it past it); none
+ * without a pawn, its tracks then playing nothing —, the actor a sequence player puts in its
+ * place, else its own. A binding played by another actor spawns nothing, and the camera cuts
+ * follow the camera they named. `carried` keeps the Player bindings' tracks once worked out as far
+ * as `until`: the pawn of a run is one, every play reading a sequence as far shares them. `false`:
+ * the keys are left as keyed — who plays what, what it moves, spawns and writes, without the work
+ * of carrying them.
+ */
+export function castSequence(
+  sequence: Sequence,
+  { overrides, pawn }: Cast,
+  carried: PawnTracks | false = new WeakMap(),
+  until: Us = sequence.end,
+): Sequence {
+  const moved = new Map<string, string>()
+  let recast = false
+  const range = { start: sequence.start, end: until, fps: sequence.fps }
+  /** A Player binding's tracks as the pawn plays them: carried from its stand-in's frame. */
+  const pawnTracks = (binding: SequenceBinding): SequenceBinding['tracks'] => {
+    if (!carried) return binding.tracks
+    const byReach = cachedOn(carried, binding, () => new Map<Us, SequenceBinding['tracks']>())
+    const kept = byReach.get(until)
+    if (kept) return kept
+    const frame = pawn?.frameOf(binding.actorId) ?? null
+    const tracks = frame
+      ? binding.tracks.map(track =>
+          track.property === 'transform' ? carriedTrack(track, frame, range) : track,
+        )
+      : binding.tracks
+    byReach.set(until, tracks)
+    return tracks
+  }
+  const bindings = sequence.bindings.flatMap(binding => {
+    const to = binding.player ? (pawn?.id ?? null) : overrides[binding.id] || binding.actorId
+    if (!binding.player && to === binding.actorId) return [binding]
+    recast = true
+    if (to === null) return []
+    moved.set(binding.actorId, to)
+    const { spawn: _spawn, ...possessed } = binding
+    if (!binding.player) return [{ ...possessed, actorId: to }]
+    return [{ ...possessed, actorId: to, tracks: pawnTracks(binding) }]
+  })
+  if (!recast) return sequence
+  const cuts = sequence.cuts.map(cut => {
+    const to = moved.get(cut.cameraId)
+    return to ? { ...cut, cameraId: to } : cut
+  })
+  return { ...sequence, bindings, cuts }
+}
+
+/**
+ * How far a play reads each sequence it nests, by path, from what it composes (`composeSequence`):
+ * its end, or further where a section plays it longer than it lasts — what its Player bindings are
+ * carried up to. Only that play's sections count: a long one of a sequence not played bakes nothing.
+ */
+function reachOf(composed: ComposedSequence, reach = new Map<string, Us>()): Map<string, Us> {
+  for (const { sub, composed: inner } of composed.layers) {
+    const { start, end } = inner.sequence
+    reach.set(sub.path, Math.max(reach.get(sub.path) ?? end, start + sub.offset + sub.duration))
+    reachOf(inner, reach)
+  }
+  return reach
+}
+
+/** How a sequence player plays its sequence: each setting it leaves out at its default. */
+const playbackOf = (actor: ActorOf<'sequencePlayer'>): SequencePlayback => ({
+  loop: actor.loop ?? false,
+  playRate: actor.playRate ?? 1,
+  pauseAtEnd: actor.pauseAtEnd ?? false,
+})
+
+/** Something sequence players hold while they play, given back once the last that held it ends. */
+function counted(apply: (held: boolean) => void) {
+  let holders = 0
+  return {
+    take() {
+      holders += 1
+      if (holders === 1) apply(true)
+    },
+    give() {
+      if (holders === 0) return
+      holders -= 1
+      if (holders === 0) apply(false)
+    },
+    release() {
+      if (holders === 0) return
+      holders = 0
+      apply(false)
+    },
+  }
+}
+
+/** A sequence player of the scene, on its own engine player. */
+type Staged = { actor: ActorOf<'sequencePlayer'>; path: string; player: SequencePlayer }
+
+/**
+ * The sequences of one run of a scene, each on the engine's own sequence player: every sequence of
+ * the game on its own, for a script, and each sequence player of the scene, an independent play
+ * with its own settings and binding overrides. One that starts with the scene plays from the first
+ * frame; one waiting on a trigger or an event plays each time it comes. While one plays, it holds
+ * what it asks of the game — the controls, the pawn, the HUD —, and gives them back as it ends.
  */
 export function createGameSequences(
   modules: readonly SequenceModule[],
-  levelId: string,
+  scene: SceneSequences,
+  stage: SequenceStage,
   host: SequencePlayerHost,
 ): GameSequences {
-  const players = new Map<string, SequencePlayer>()
-  const lookup = (path: string) => modules.find(one => one.path === path)?.sequence ?? null
-  for (const { path, sequence } of modules) {
-    const player = createSequencePlayer(documentStemOf(path), sequence, host, { lookup, path })
-    players.set(path, player)
-    if (sequence.playOnStart && sequence.levelId === levelId) player.handle.play()
+  const byPath = new Map(modules.map(({ path, sequence }) => [path, sequence]))
+  // A sub-sequence's Player binding plays the pawn too; overrides are the outer sequence's alone.
+  const plain: Cast = { overrides: {}, pawn: scene.pawn }
+  /** The Player bindings' tracks, worked out once a run for every play reading them as far. */
+  const carried: PawnTracks = new WeakMap()
+  const shaped = new Map<string, Sequence | null>()
+  /** Each sequence cast plainly, only who plays what: made once a run however many nest it. */
+  const shapes: SequenceLookup = path => {
+    if (!shaped.has(path)) {
+      const sequence = byPath.get(path)
+      shaped.set(path, sequence ? castSequence(sequence, plain, false) : null)
+    }
+    return shaped.get(path) ?? null
   }
-  const named = (name: string) =>
-    players.get(name) ??
-    [...players.entries()].find(([path]) => documentStemOf(path) === name)?.[1] ??
-    null
+  /** Each sequence cast plainly, as a play nests it: carried as far as that play reads it. */
+  const carriedTo =
+    (reach: ReadonlyMap<string, Us>): SequenceLookup =>
+    path => {
+      const sequence = byPath.get(path)
+      return sequence ? castSequence(sequence, plain, carried, reach.get(path)) : null
+    }
+  // What a player moves, spawns and writes is known from the start; its Player bindings' keys
+  // are carried into the pawn's frame at its first play — most of a game's are never played here —
+  // over its own range, and each sequence it nests as far as its sections read it.
+  const playerOf = (path: string, sequence: Sequence, cast: Cast, playback?: SequencePlayback) =>
+    createSequencePlayer(documentStemOf(path), castSequence(sequence, cast, false), host, {
+      nesting: { lookup: shapes, path },
+      played: composed => {
+        const nested = carriedTo(reachOf(composed))
+        return composeSequence(castSequence(sequence, cast, carried), nested, [path])
+      },
+      playback,
+    })
+
+  const staged: Staged[] = scene.players.flatMap(actor => {
+    // Found as Map Check looks for it: its spaces and a leading slash aside.
+    const played = playedSequenceOf(actor)
+    if (!played) return []
+    const { named, path } = played
+    const sequence = path ? byPath.get(path) : undefined
+    if (!path || !sequence) {
+      host.log('warning', `${actor.name}: the game has no sequence ${named} to play`)
+      return []
+    }
+    const cast = { overrides: actor.bindings ?? {}, pawn: scene.pawn }
+    return [{ actor, path, player: playerOf(path, sequence, cast, playbackOf(actor)) }]
+  })
+
+  /**
+   * Each sequence of the game on its own: what a script finds when no sequence player plays it.
+   * One a sequence player plays is never found alone, so none is made for it.
+   */
+  const playedByActor = new Set(staged.map(one => one.path))
+  const alone = modules.flatMap(({ path, sequence }) =>
+    playedByActor.has(path) ? [] : [{ path, player: playerOf(path, sequence, plain) }],
+  )
+  const players = [...alone.map(one => one.player), ...staged.map(one => one.player)]
+
+  const holds = {
+    drive: counted(stage.drivePawn),
+    controls: counted(stage.lockControls),
+    pawn: counted(stage.hidePawn),
+    hud: counted(stage.hideHud),
+  }
+  const pawnId = scene.pawn?.id ?? null
+  const movesPawn = (player: SequencePlayer) => pawnId !== null && player.moves(pawnId)
+  /** The plays begun since the last step: their skip key is heard from the next one. */
+  const begun = new Set<SequencePlayer>()
+
+  // `find`'s answers, made once, as Map Check reads them: a sequence player's sequence by path or
+  // file name, then a sequence alone, then a sequence player by its own name.
+  let found: (name: string) => SequenceHandle | null = sequenceFinder(
+    [...staged, ...alone].map(({ path, player }) => ({ path, found: player.handle })),
+    staged.map(({ actor, player }) => ({ name: actor.name, found: player.handle })),
+  )
+  const find = (name: string) => found(name)
+
+  const atEnd = (actor: ActorOf<'sequencePlayer'>) => {
+    if (actor.atEnd === 'openScene' && actor.endScene) stage.loadScene(actor.endScene)
+    if (actor.atEnd !== 'playSequence' || !actor.endSequence) return
+    const next = find(actor.endSequence)
+    if (next) next.play()
+    else host.log('warning', `${actor.name}: the game has no sequence ${actor.endSequence} to play`)
+  }
+
+  for (const { actor, player } of staged) {
+    // The pawn first: the body stands where the sequence left it before the controls come back.
+    const held = [
+      movesPawn(player) ? holds.drive : null,
+      actor.lockControls ? holds.controls : null,
+      actor.hidePlayer ? holds.pawn : null,
+      actor.hideHud ? holds.hud : null,
+    ].flatMap(hold => hold ?? [])
+    player.onCourse(course => {
+      if (course === 'started') {
+        begun.add(player)
+        for (const hold of held) hold.take()
+        return
+      }
+      // What comes next first: a sequence played on holding the same keeps it held throughout.
+      if (course === 'finished') atEnd(actor)
+      for (const hold of held) hold.give()
+    })
+  }
+  // A sequence a script plays alone holds the pawn it moves too.
+  for (const { player } of alone)
+    if (movesPawn(player))
+      player.onCourse(course => (course === 'started' ? holds.drive.take() : holds.drive.give()))
+
+  // The name without the spaces around it, as Map Check reads it: the field keeps what is typed.
+  const unhear = staged.flatMap(({ actor, player }) => {
+    const event = actor.when === 'event' ? actor.event?.trim() : undefined
+    return event ? [stage.on(event, () => player.handle.play())] : []
+  })
+  /** The sequence players waiting on each trigger actor, in the scene's order. */
+  const waiting = new Map<string, SequencePlayer[]>()
+  for (const { actor, player } of staged)
+    if (actor.when === 'trigger' && actor.trigger)
+      waiting.set(actor.trigger, [...(waiting.get(actor.trigger) ?? []), player])
+  // Its key's name without the spaces around it, as the event's is read.
+  const skippable = staged.flatMap(({ actor, player }) => {
+    const key = actor.skipKey?.trim()
+    return key ? [{ key, player }] : []
+  })
+  // Last, each one heard: what it holds is held from the first frame.
+  for (const { actor, player } of staged)
+    if ((actor.when ?? 'start') === 'start') player.handle.play()
 
   return {
-    find: name => named(name)?.handle ?? null,
+    find,
+    triggers: new Set(waiting.keys()),
+    entered(id) {
+      for (const player of waiting.get(id) ?? []) player.handle.play()
+    },
     step() {
-      for (const player of players.values()) player.rewrite()
+      for (const { key, player } of skippable)
+        if (!begun.has(player) && stage.pressed(key)) player.finish()
+      begun.clear()
+      for (const player of players) player.rewrite()
     },
     dispose() {
-      for (const player of players.values()) player.dispose()
-      players.clear()
+      for (const off of unhear) off()
+      // Given back first: the game goes on without what they held, the players stopped or not.
+      for (const hold of Object.values(holds)) hold.release()
+      for (const player of players) player.dispose()
+      // Let go: a script's `game` kept past the run holds none of them.
+      players.length = 0
+      skippable.length = 0
+      found = () => null
+      waiting.clear()
+      begun.clear()
     },
   }
 }

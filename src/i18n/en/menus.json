@@ -49,6 +49,7 @@
       "licences": "Licences",
       "effects": "Visual Effects",
       "audio": "Audio",
+      "cinematic": "Cinematic",
       "realtimeAudio": "Real-time audio",
       "realtimeAudioHint": "Plays the scene’s ambient sounds in the view while editing, heard from its camera; play mode always plays them",
       "realtime": "Realtime animations",

@@ -1,4 +1,5 @@
 import { cachedOn } from '@/engines/core/cachedOn'
+import { isAtOrUnder } from '@shared/domain/folder'
 import { isRecord } from '@shared/guards'
 import { isPathLike } from '@/project/storedPaths'
 import { isCompiledManifest } from './compiledModel'
@@ -7,6 +8,8 @@ import { isMaterialPath } from './materialAsset'
 import type { Actor, ActorOf, Level } from './level'
 import { capsuleSizeOf, type CapsuleSize } from './pawnParts'
 import { worldTransformOf } from './playerGround'
+import { assetKindOf, TRASH } from './project'
+import { playedSequenceOf, sequenceFinder, sequencePathOf } from './sequencePlayer'
 
 /**
  * The Map Check: what in the open scene will not work once the game runs, said before Play. Pure,
@@ -35,11 +38,40 @@ export type MapCheckIssue = { severity: 'error' | 'warning' } & (
       path: string
     }
   | {
-      /** An Ambient Sound or a Particle Effect left on nothing to play. */
+      /** An Ambient Sound, a Particle Effect or a Sequence Player left on nothing to play. */
       kind: 'nothingToPlay'
       actorId: string
       actorName: string
-      what: 'sound' | 'effect'
+      what: 'sound' | 'effect' | 'sequence'
+    }
+  | {
+      /** A Sequence Player waiting on a trigger it has none of: none chosen, or one gone. */
+      kind: 'playerTrigger'
+      actorId: string
+      actorName: string
+      reason: 'none' | 'missing'
+    }
+  | {
+      /** A Sequence Player waiting on an event of the game's bus, naming none. */
+      kind: 'playerEvent'
+      actorId: string
+      actorName: string
+    }
+  | {
+      /** A Sequence Player whose end opens a scene, or plays a sequence, naming none. */
+      kind: 'playerEnd'
+      actorId: string
+      actorName: string
+      what: 'scene' | 'sequence'
+    }
+  | {
+      /** A Sequence Player's binding override naming an actor no longer in the scene. */
+      kind: 'playerBinding'
+      actorId: string
+      actorName: string
+      bindingId: string
+      /** The id of the actor gone. */
+      missingId: string
     }
   | {
       /** Two Player Starts whose capsules cross: one stands where the other does. */
@@ -152,7 +184,9 @@ function playsNothing(actor: Actor): MapCheckIssue[] {
       ? 'sound'
       : actor.kind === 'particleEffect' && !actor.system.trim()
         ? 'effect'
-        : null
+        : actor.kind === 'sequencePlayer' && !actor.sequence?.trim()
+          ? 'sequence'
+          : null
   if (!what) return []
   return [
     { severity: 'warning', kind: 'nothingToPlay', actorId: actor.id, actorName: actor.name, what },
@@ -173,6 +207,120 @@ function bodyFault(
   if (held.kind !== 'mesh' || held.physics === 'none')
     return { reason: 'noPhysics', bodyName: held.name }
   return null
+}
+
+/**
+ * Whether a Sequence Player's `field` is left out of the walk for files: its sequences, said by
+ * `sequenceFileIssues` and `sequencePlayerIssues`, and the scene its end opens unless its end opens
+ * one — never read then.
+ */
+const notWalked = (actor: ActorOf<'sequencePlayer'>, field: string): boolean =>
+  field === 'sequence' ||
+  field === 'endSequence' ||
+  (actor.atEnd !== 'openScene' && field.startsWith('endScene.'))
+
+/** Whether the game lists `path` among its sequences: a Level Sequence's file, none in the trash. */
+const isListedSequence = (path: string): boolean =>
+  assetKindOf(path) === 'levelSequence' && !isAtOrUnder(path, TRASH)
+
+/** Whether the game finds a sequence file at `path`: one of the project's that it lists. */
+const holdsSequence = (facts: MapCheckFacts, path: string | null): boolean =>
+  path !== null && facts.files.has(path) && isListedSequence(path)
+
+/**
+ * A Sequence Player's sequence the project no longer holds — wherever it lies: one at the
+ * project's root is a file name alone, which the walk of an actor's fields takes for no path —,
+ * looked for as the game looks it up (`playedSequenceOf`).
+ */
+function sequenceFileIssues(actor: Actor, facts: MapCheckFacts): MapCheckIssue[] {
+  if (actor.kind !== 'sequencePlayer') return []
+  const played = playedSequenceOf(actor)
+  if (!played || holdsSequence(facts, played.path)) return []
+  const of = { actorId: actor.id, actorName: actor.name }
+  const path = played.path ?? played.named
+  return [{ severity: 'error', kind: 'missingFile', ...of, path, field: 'sequence' }]
+}
+
+const sequenceFiles = new WeakMap<MapCheckFacts, readonly string[]>()
+
+/**
+ * Whether a name finds a sequence in the scene as the game finds it (`sequenceFinder`): one of the
+ * project's by path or file name, else a Sequence Player of the scene, by its own name, whose
+ * sequence the project holds — the game plays no other.
+ */
+function sequencesFound(level: Level, facts: MapCheckFacts): (named: string) => boolean {
+  const files = cachedOn(sequenceFiles, facts, () => [...facts.files].filter(isListedSequence))
+  const players = level.actors.flatMap(actor =>
+    actor.kind === 'sequencePlayer' && holdsSequence(facts, playedSequenceOf(actor)?.path ?? null)
+      ? [{ name: actor.name, found: true }]
+      : [],
+  )
+  const find = sequenceFinder(
+    files.map(path => ({ path, found: true })),
+    players,
+  )
+  return named => find(named) !== null
+}
+
+/**
+ * What a Sequence Player names in its scene: the trigger it waits on, among the scene's — the event
+ * it waits on, given —, what its end goes to, given, the sequence it plays next found as the game
+ * finds it (`finds`), and the actors standing in for its sequence's bindings, still there.
+ */
+function sequencePlayerIssues(
+  level: Level,
+  actor: ActorOf<'sequencePlayer'>,
+  finds: (named: string) => boolean,
+): MapCheckIssue[] {
+  const of = { actorId: actor.id, actorName: actor.name }
+  const next = actor.atEnd === 'playSequence' ? actor.endSequence : undefined
+  const unfound: MapCheckIssue[] =
+    next?.trim() && !finds(next)
+      ? [
+          {
+            severity: 'error',
+            kind: 'missingFile',
+            ...of,
+            path: sequencePathOf(next) ?? next,
+            field: 'endSequence',
+          },
+        ]
+      : []
+  const noEvent: MapCheckIssue[] =
+    actor.when === 'event' && !actor.event?.trim()
+      ? [{ severity: 'warning', kind: 'playerEvent', ...of }]
+      : []
+  const endsOn =
+    actor.atEnd === 'openScene' && !actor.endScene?.scene.trim()
+      ? 'scene'
+      : actor.atEnd === 'playSequence' && !actor.endSequence?.trim()
+        ? 'sequence'
+        : null
+  const noEnd: MapCheckIssue[] = endsOn
+    ? [{ severity: 'warning', kind: 'playerEnd', ...of, what: endsOn }]
+    : []
+  const gone = Object.entries(actor.bindings ?? {}).flatMap(
+    ([bindingId, missingId]): MapCheckIssue[] =>
+      // An empty override plays the binding's own actor, as the game does.
+      missingId && !actorById(level, missingId)
+        ? [{ severity: 'error', kind: 'playerBinding', ...of, bindingId, missingId }]
+        : [],
+  )
+  return [...triggerIssues(level, actor), ...noEvent, ...noEnd, ...unfound, ...gone]
+}
+
+/** A Sequence Player waiting on a trigger: the trigger actor it names, among the scene's. */
+function triggerIssues(level: Level, actor: ActorOf<'sequencePlayer'>): MapCheckIssue[] {
+  if (actor.when !== 'trigger') return []
+  const reason = !actor.trigger
+    ? 'none'
+    : actorById(level, actor.trigger)?.kind === 'trigger'
+      ? null
+      : 'missing'
+  if (!reason) return []
+  // No trigger chosen yet is a player just set so; one gone is a fault.
+  const severity = reason === 'none' ? 'warning' : 'error'
+  return [{ severity, kind: 'playerTrigger', actorId: actor.id, actorName: actor.name, reason }]
 }
 
 function constraintIssues(level: Level, actor: ActorOf<'constraint'>): MapCheckIssue[] {
@@ -221,6 +369,10 @@ function actorFileIssues(actor: Actor, facts: MapCheckFacts): MapCheckIssue[] {
   for (const [field, path] of pathsOfActor(actor)) {
     // A model's source is said once, by `modelIssues`, when it is no model at all.
     if (actor.kind === 'model' && field === 'source' && !isCompiledManifest(path)) continue
+    // A Sequence Player's sequences are said once: the one it plays by `sequenceFileIssues`,
+    // wherever it lies, the one it plays next by `sequencePlayerIssues`, found as the game finds
+    // it; the scene its end opens, only when its end opens one.
+    if (actor.kind === 'sequencePlayer' && notWalked(actor, field)) continue
     if (facts.files.has(path)) {
       for (const cited of facts.materials.get(path) ?? [])
         if (!facts.files.has(cited))
@@ -267,11 +419,16 @@ function sceneFileIssues(level: Level, facts: MapCheckFacts): MapCheckIssue[] {
 
 /** Every issue of the scene, errors before warnings, each actor's in the scene's order. */
 export function mapCheck(level: Level, facts: MapCheckFacts): MapCheckIssue[] {
+  // Made once a check, when a Sequence Player's end first names a sequence.
+  let found: ((named: string) => boolean) | null = null
+  const finds = (named: string) => (found ??= sequencesFound(level, facts))(named)
   const issues = [
     ...level.actors.flatMap(actor => [
       ...ownIssues(actor, facts),
-      // A constraint is judged by the bodies it names too, elsewhere in the level: never kept.
+      // A constraint is judged by the bodies it names too, elsewhere in the level: never kept;
+      // a Sequence Player by the actors and the sequences it names there.
       ...(actor.kind === 'constraint' ? constraintIssues(level, actor) : []),
+      ...(actor.kind === 'sequencePlayer' ? sequencePlayerIssues(level, actor, finds) : []),
     ]),
     ...overlappingStarts(level, facts.capsule ?? capsuleSizeOf(undefined)),
     ...sceneFileIssues(level, facts),
@@ -298,6 +455,7 @@ function ownIssues(actor: Actor, facts: MapCheckFacts): readonly MapCheckIssue[]
   const byActor = cachedOn(issuesHeld, facts, () => new WeakMap<Actor, readonly MapCheckIssue[]>())
   return cachedOn(byActor, actor, () => [
     ...actorFileIssues(actor, facts),
+    ...sequenceFileIssues(actor, facts),
     ...(actor.kind === 'model' ? modelIssues(actor) : []),
     ...playsNothing(actor),
   ])

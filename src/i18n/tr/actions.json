@@ -366,7 +366,9 @@
       "enterSub": "Bir alt sekansa gir",
       "spawnable": "Oluşturulabilir veya sahiplenilebilire dönüştür",
       "autoKey": "Otomatik anahtar",
-      "deletePicked": "Sekansta seçileni sil"
+      "loopPreview": "Sekans önizlemesini döngüde oynat",
+      "deletePicked": "Sekansta seçileni sil",
+      "playerBinding": "Oyuncu bağlaması"
     },
     "dataTable": {
       "list": "Veri tablolarını listele",

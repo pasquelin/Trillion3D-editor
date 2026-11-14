@@ -42,6 +42,7 @@ export function useSequencePreview(
   )
   const lockCuts = useSequenceViewOptions(options => options.lockCuts)
   const running = useSequencerView(path, view => view.playing)
+  const loop = useSequencerView(path, view => view.loop)
   const playing = useEditorStore(state => state.play === 'playing')
   const composed = useComposedSequence(path, sequence)
   // What the preview tells the transport: the same functions for as long as it is shown.
@@ -83,11 +84,12 @@ export function useSequencePreview(
       time: sequencerViewOf(path).playhead,
       level: scene,
       lockCuts,
+      loop,
       playing: running,
       fromEngine: scrub === null,
       ...tell,
     })
-  }, [viewport, path, playing, composed, level, scrub, lockCuts, running, tell])
+  }, [viewport, path, playing, composed, level, scrub, lockCuts, loop, running, tell])
 
   // The preview goes with the sequence it showed: what was written goes back.
   useEffect(() => () => previews.get(viewport)?.end(), [viewport, path])

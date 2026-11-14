@@ -366,7 +366,9 @@
       "enterSub": "サブシーケンスに入る",
       "spawnable": "スポーン可能 / ポゼッション可能に変換",
       "autoKey": "自動キー",
-      "deletePicked": "シーケンスで選択したものを削除"
+      "loopPreview": "シーケンスのプレビューをループ再生",
+      "deletePicked": "シーケンスで選択したものを削除",
+      "playerBinding": "プレイヤーのバインディング"
     },
     "dataTable": {
       "list": "データテーブルを一覧",

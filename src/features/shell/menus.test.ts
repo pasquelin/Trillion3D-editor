@@ -39,3 +39,16 @@ describe('menu rows', () => {
     expect(restated.map(entryLabelKey)).toEqual([])
   })
 })
+
+describe('the Actor menu', () => {
+  // Place Actors offered the Sequence Player and the menu bar did not: two doors, one missing.
+  it('places a Sequence Player, as Place Actors does', () => {
+    const actor = MENUS.find(menu => menu.id === 'actor')
+    const placed = (actor ? menuRows(actor) : []).flatMap(row =>
+      row.type === 'action' && row.action === 'level.addActor' && isRecord(row.input)
+        ? [row.input.kind]
+        : [],
+    )
+    expect(placed).toContain('sequencePlayer')
+  })
+})

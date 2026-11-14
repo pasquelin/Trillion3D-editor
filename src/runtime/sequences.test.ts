@@ -1,19 +1,127 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { World } from 'trillion3d'
+import type { Object3D, SequenceSpec, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
+import { patchedActor } from '@/model/edits'
+import { createActor } from '@/model/factory'
+import type { ActorOf } from '@/model/level'
 import { documentStemOf } from '@/model/project'
-import { emptySequence } from '@/model/sequence'
-import { createGameSequences, loadSequences } from './sequences'
+import { emptySequence, type Sequence } from '@/model/sequence'
+import {
+  addCut,
+  bindActors,
+  ensureTrack,
+  markPlayer,
+  putSub,
+  setKeys,
+  spawnActors,
+} from '@/model/sequenceEdits'
+import { SECOND } from '@shared/domain/time'
+import { valueAt } from './sequenceCurve'
+import {
+  castSequence,
+  createGameSequences,
+  loadSequences,
+  type ScenePawn,
+  type SequenceModule,
+  type SequenceStage,
+} from './sequences'
 
-const host = {
-  // `as`: the engine is only asked for once a sequence plays, which a call here lets it fail at.
-  engine: { camera: { perspective: () => ({}) } } as unknown as Engine,
+/** The engine's sequence as the players drive it: a head that plays, pauses and stops. */
+const engineSequence = () => ({
+  playing: false,
+  time: 0,
+  loopCount: 0,
+  play() {
+    this.playing = true
+  },
+  pause() {
+    this.playing = false
+  },
+  stop() {
+    this.playing = false
+  },
+  seek: () => {},
+  playTo: () => {},
+  update: () => false,
+  onEvent: () => () => {},
+  onFinished: () => () => {},
+  dispose: () => {},
+})
+
+const host = () => ({
+  // `as`: the members of the engine a sequence player reaches, its sequence a head that moves.
+  engine: {
+    camera: { perspective: () => ({}) },
+    animation: { sequence: async () => engineSequence() },
+  } as unknown as Engine,
   world: {} as unknown as World,
   bound: () => null,
   model: () => null,
   emit: vi.fn(),
   log: vi.fn(),
+})
+
+/** What the sequence players ask of the game, recorded; the keys down (read live) and the bus. */
+function stage(down: readonly string[] = []) {
+  const calls: string[] = []
+  const heard = new Map<string, () => void>()
+  const played: SequenceStage = {
+    lockControls: locked => void calls.push(`controls ${locked}`),
+    hidePawn: hidden => void calls.push(`pawn ${hidden}`),
+    hideHud: hidden => void calls.push(`hud ${hidden}`),
+    drivePawn: driven => void calls.push(`drive ${driven}`),
+    pressed: key => down.includes(key),
+    on: (event, listener) => {
+      heard.set(event, listener)
+      return () => void heard.delete(event)
+    },
+    loadScene: ({ scene, start }) => void calls.push(`scene ${scene} ${start ?? ''}`),
+  }
+  return { calls, heard, stage: played }
 }
+
+const module = (path: string, sequence = emptySequence('cinematic', 'a')): SequenceModule => ({
+  path,
+  sequence,
+})
+const INTRO = 'Sequences/Intro.seq.json'
+const OUTRO = 'Sequences/Outro.seq.json'
+const SILENT = 'Sequences/Silent.seq.json'
+
+/** Ids for the bindings and tracks a test makes. */
+const newIds = () => {
+  let serial = 0
+  return () => `id${++serial}`
+}
+
+/** A Sequence Player of the scene, named, as Details or an agent sets it. */
+const player = (name: string, patch: Record<string, unknown>): ActorOf<'sequencePlayer'> => {
+  const made = patchedActor(createActor('sequencePlayer', { name }), patch)
+  if (made.kind !== 'sequencePlayer') throw new Error('not a sequence player')
+  return made
+}
+
+/** Lets the players' calls, which wait for the engine's sequence, run. */
+const settle = () => new Promise<void>(done => setTimeout(done, 0))
+
+/** A sequence whose Player binding walks the pawn a metre: keyed on a crate, its stand-in. */
+function walk(): Sequence {
+  const crate = createActor('mesh', { name: 'Crate' })
+  const made = ensureTrack(emptySequence('cinematic', 'a'), crate, 'transform', newIds())
+  const keyed = setKeys(
+    setKeys(made.sequence, made.trackId, 0, [0, 0, 0], 'linear'),
+    made.trackId,
+    SECOND,
+    [1, 0, 0],
+    'linear',
+  )
+  return markPlayer(
+    keyed,
+    keyed.bindings.map(binding => binding.id),
+    true,
+  )
+}
+const pawn: ScenePawn = { id: 'start', frameOf: () => null }
 
 describe('the sequences of a game', () => {
   it('reads every .seq.json, and says which one it could not', async () => {
@@ -30,21 +138,508 @@ describe('the sequences of a game', () => {
     expect(warn).toHaveBeenCalledOnce()
   })
 
-  it('plays on start only what was made for this scene, and finds one by name or path', () => {
-    const modules = [
-      {
-        path: 'Sequences/Intro.seq.json',
-        sequence: { ...emptySequence('intro', 'a'), playOnStart: true },
-      },
-      {
-        path: 'Sequences/Other.seq.json',
-        sequence: { ...emptySequence('intro', 'b'), playOnStart: true },
-      },
-    ]
-    const sequences = createGameSequences(modules, 'a', host)
-    expect(sequences.find('Intro')?.playing).toBe(true)
-    expect(sequences.find('Sequences/Other.seq.json')?.playing).toBe(false)
+  it('plays nothing by itself without a Sequence Player, and finds one by name or path', () => {
+    const sequences = createGameSequences(
+      [module(INTRO), module(OUTRO)],
+      { players: [], pawn: null },
+      stage().stage,
+      host(),
+    )
+    expect(sequences.find('Intro')?.playing).toBe(false)
+    expect(sequences.find(OUTRO)?.playing).toBe(false)
+    // A sequence no player plays loops not, whatever a player elsewhere would say.
+    expect(sequences.find('Intro')?.loop).toBe(false)
     expect(sequences.find('Nothing')).toBeNull()
-    expect(documentStemOf('Sequences/Intro.seq.json')).toBe('Intro')
+    expect(documentStemOf(INTRO)).toBe('Intro')
+  })
+
+  it('starts each Sequence Player as its « when » says, each an independent play', () => {
+    const recorded = stage()
+    const players = [
+      player('Opening', { sequence: INTRO }),
+      player('Door', { sequence: INTRO, when: 'trigger', trigger: 'door' }),
+      player('Alarm', { sequence: OUTRO, when: 'event', event: 'Alarm', loop: true }),
+      player('Later', { sequence: OUTRO, when: 'script' }),
+      player('Empty', {}),
+    ]
+    const sequences = createGameSequences(
+      [module(INTRO), module(OUTRO)],
+      { players, pawn: null },
+      recorded.stage,
+      host(),
+    )
+    // The scene's start: the first player of the intro plays it; a script finds that play.
+    expect(sequences.find('Intro')?.playing).toBe(true)
+    expect(sequences.find('Door')?.playing).toBe(false)
+    expect([...sequences.triggers]).toEqual(['door'])
+    sequences.entered('elsewhere')
+    expect(sequences.find('Door')?.playing).toBe(false)
+    sequences.entered('door')
+    expect(sequences.find('Door')?.playing).toBe(true)
+    expect(sequences.find('Alarm')?.playing).toBe(false)
+    recorded.heard.get('Alarm')?.()
+    expect(sequences.find('Alarm')?.playing).toBe(true)
+    // Its own loop: the player's setting.
+    expect(sequences.find('Alarm')?.loop).toBe(true)
+    expect(sequences.find('Later')?.playing).toBe(false)
+    sequences.dispose()
+    expect(recorded.heard.size).toBe(0)
+  })
+
+  // The field keeps what is typed, spaces too: the game hears the name they surround.
+  it('waits on the event its player names, the spaces around it aside', () => {
+    const recorded = stage()
+    const sequences = createGameSequences(
+      [module(INTRO)],
+      {
+        players: [player('Alarm', { sequence: INTRO, when: 'event', event: ' Alarm ' })],
+        pawn: null,
+      },
+      recorded.stage,
+      host(),
+    )
+    recorded.heard.get('Alarm')?.()
+    expect(sequences.find('Alarm')?.playing).toBe(true)
+    sequences.dispose()
+  })
+
+  // Map Check found it, the game did not: it looked for the path as it was written.
+  it('finds a player’s sequence with spaces around it or a leading slash, as Map Check does', () => {
+    const run = host()
+    const sequences = createGameSequences(
+      [module(INTRO)],
+      { players: [player('Padded', { sequence: ` /${INTRO} ` })], pawn: null },
+      stage().stage,
+      run,
+    )
+    expect(run.log).not.toHaveBeenCalled()
+    expect(sequences.find('Padded')?.playing).toBe(true)
+    sequences.dispose()
+  })
+
+  // Each player of it, and each sequence it is a sub-sequence of, baked its Player track again;
+  // then every one was baked as the run began, played or not.
+  it('carries a Player binding’s keys into the pawn’s frame once a run, at its first play', async () => {
+    const frame = {
+      own: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+      keyedIn: { position: [10, 0, 0], rotation: [0, 90, 0], scale: [1, 1, 1] },
+      under: null,
+      pawnIn: null,
+    } satisfies ReturnType<ScenePawn['frameOf']>
+    const frameOf = vi.fn(() => frame)
+    const nest = { id: 'sub', path: INTRO, start: 0, duration: SECOND, offset: 0 }
+    const outer = putSub(emptySequence('cinematic', 'a'), nest)
+    const sequences = createGameSequences(
+      [module(INTRO, walk()), module(OUTRO, outer)],
+      {
+        players: ['First', 'Second'].flatMap(name => [
+          player(name, { sequence: INTRO, when: 'script' }),
+          player(`${name} outer`, { sequence: OUTRO, when: 'script' }),
+        ]),
+        pawn: { id: 'start', frameOf },
+      },
+      stage().stage,
+      host(),
+    )
+    await settle()
+    expect(frameOf).not.toHaveBeenCalled()
+    for (const name of ['First', 'First outer', 'Second', 'Second outer'])
+      sequences.find(name)?.play()
+    await settle()
+    expect(frameOf).toHaveBeenCalledOnce()
+    sequences.dispose()
+  })
+
+  // Baked over the sub-sequence's own range: past its end the pawn stood still, the stand-in
+  // walking on along its extrapolation.
+  it('carries a Player binding of a sub-sequence as far as a section plays it, past its end', async () => {
+    const walking = walk()
+    const track = walking.bindings[0]?.tracks[0]
+    if (!track) throw new Error('a transform track')
+    // A second long, walking on past its last key: the section plays it two seconds.
+    const inner: Sequence = {
+      ...walking,
+      end: SECOND,
+      bindings: walking.bindings.map(binding => ({
+        ...binding,
+        tracks: [
+          {
+            ...track,
+            channels: track.channels.map(channel => ({ ...channel, postInfinity: 'linear' })),
+          },
+        ],
+      })),
+    }
+    const nest = { id: 'sub', path: INTRO, start: 0, duration: 2 * SECOND, offset: 0 }
+    const outer = putSub({ ...emptySequence('cinematic', 'a'), end: 2 * SECOND }, nest)
+    const start = createActor('playerStart')
+    const specs: SequenceSpec[] = []
+    const run = {
+      ...host(),
+      // `as`: the members of the engine a sequence player reaches; the spec it is made with kept.
+      engine: {
+        camera: { perspective: () => ({}) },
+        animation: {
+          sequence: async (_root: unknown, spec: SequenceSpec) => {
+            specs.push(spec)
+            return engineSequence()
+          },
+        },
+      } as unknown as Engine,
+      // `as`: the pawn's object is only handed to its track, which the spec never plays.
+      bound: (id: string) => (id === 'start' ? { actor: start, object: {} as Object3D } : null),
+    }
+    // The pawn hangs under a group 5 m along X: a metre walked is at −4 m in its frame.
+    const frame = {
+      own: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+      keyedIn: null,
+      under: null,
+      pawnIn: { position: [5, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    } satisfies ReturnType<ScenePawn['frameOf']>
+    const sequences = createGameSequences(
+      [module(INTRO, inner), module(OUTRO, outer)],
+      {
+        players: [player('Outer', { sequence: OUTRO })],
+        pawn: { id: 'start', frameOf: () => frame },
+      },
+      stage().stage,
+      run,
+    )
+    await settle()
+    const moved = specs[0]?.tracks.find(one => one.kind === 'transform')
+    if (moved?.kind !== 'transform') throw new Error('a transform track')
+    const last = moved.position?.x?.keys.at(-1)
+    expect(last?.time).toBeCloseTo(2, 6)
+    expect(last?.value).toBeCloseTo(-3, 4)
+    sequences.dispose()
+  })
+
+  // Read as far as the longest section of any sequence, played or not: played alone, or under a
+  // shorter section, it was baked frame by frame all that way at its first play.
+  it('carries a Player binding only as far as the play it is in reads it', async () => {
+    const walking = walk()
+    const track = walking.bindings[0]?.tracks[0]
+    if (!track) throw new Error('a transform track')
+    // A second long, walking on past its last key.
+    const inner: Sequence = {
+      ...walking,
+      end: SECOND,
+      bindings: walking.bindings.map(binding => ({
+        ...binding,
+        tracks: [
+          {
+            ...track,
+            channels: track.channels.map(channel => ({ ...channel, postInfinity: 'linear' })),
+          },
+        ],
+      })),
+    }
+    const section = (seconds: number) =>
+      putSub(
+        { ...emptySequence('cinematic', 'a'), end: seconds * SECOND },
+        { id: 'sub', path: INTRO, start: 0, duration: seconds * SECOND, offset: 0 },
+      )
+    const start = createActor('playerStart')
+    const frame = {
+      own: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+      keyedIn: null,
+      under: null,
+      pawnIn: null,
+    } satisfies ReturnType<ScenePawn['frameOf']>
+    /** The time of the last key the engine got for the pawn's X, its sequence played by `played`. */
+    const lastKey = async (played: string) => {
+      const specs: SequenceSpec[] = []
+      const run = {
+        ...host(),
+        // `as`: the members of the engine a sequence player reaches; the spec it is made with kept.
+        engine: {
+          camera: { perspective: () => ({}) },
+          animation: {
+            sequence: async (_root: unknown, spec: SequenceSpec) => {
+              specs.push(spec)
+              return engineSequence()
+            },
+          },
+        } as unknown as Engine,
+        // `as`: the pawn's object is only handed to its track, which the spec never plays.
+        bound: (id: string) => (id === 'start' ? { actor: start, object: {} as Object3D } : null),
+      }
+      const sequences = createGameSequences(
+        // A minute-long section of a sequence never played here.
+        [module(INTRO, inner), module(OUTRO, section(2)), module(SILENT, section(60))],
+        {
+          players: [player('Played', { sequence: played })],
+          pawn: { id: 'start', frameOf: () => frame },
+        },
+        stage().stage,
+        run,
+      )
+      await settle()
+      sequences.dispose()
+      const moved = specs[0]?.tracks.find(one => one.kind === 'transform')
+      if (moved?.kind !== 'transform') throw new Error('a transform track')
+      return { time: moved.position?.x?.keys.at(-1)?.time, keys: moved.position?.x?.keys.length }
+    }
+    const alone = await lastKey(INTRO)
+    expect(alone.time).toBeCloseTo(1, 6)
+    expect(alone.keys).toBeLessThan(walking.fps + 8)
+    expect((await lastKey(OUTRO)).time).toBeCloseTo(2, 6)
+  })
+
+  it('says a sequence the game does not have, and plays nothing for it', () => {
+    const run = host()
+    createGameSequences(
+      [],
+      { players: [player('Lost', { sequence: INTRO })], pawn: null },
+      stage().stage,
+      run,
+    )
+    expect(run.log).toHaveBeenCalledWith('warning', expect.stringContaining(INTRO))
+  })
+
+  it('holds the controls, the pawn and the HUD while one plays, once for all who ask', async () => {
+    const recorded = stage()
+    const asks = { lockControls: true, hidePlayer: true, hideHud: true }
+    const sequences = createGameSequences(
+      [module(INTRO), module(OUTRO)],
+      {
+        players: [
+          player('One', { sequence: INTRO, ...asks }),
+          player('Two', { sequence: OUTRO, when: 'script', lockControls: true }),
+        ],
+        pawn: null,
+      },
+      recorded.stage,
+      host(),
+    )
+    expect(recorded.calls).toEqual(['controls true', 'pawn true', 'hud true'])
+    sequences.find('Two')?.play()
+    sequences.find('One')?.stop()
+    // Two still locks the controls: only the pawn and the HUD come back.
+    expect(recorded.calls.slice(3)).toEqual(['pawn false', 'hud false'])
+    sequences.dispose()
+    expect(recorded.calls.at(-1)).toBe('controls false')
+  })
+
+  it('ends a play on its skip key as if it had finished, then does what follows its end', async () => {
+    const down: string[] = []
+    const recorded = stage(down)
+    const sequences = createGameSequences(
+      [module(INTRO), module(OUTRO)],
+      {
+        players: [
+          player('Intro', {
+            sequence: INTRO,
+            skipKey: 'Space',
+            lockControls: true,
+            atEnd: 'playSequence',
+            endSequence: OUTRO,
+          }),
+          player('Outro', {
+            sequence: OUTRO,
+            when: 'script',
+            lockControls: true,
+            atEnd: 'openScene',
+            endScene: { scene: 'Scenes/Town.scene.json', start: 'Gate' },
+          }),
+        ],
+        pawn: null,
+      },
+      recorded.stage,
+      host(),
+    )
+    const finished = vi.fn()
+    sequences.find(INTRO)?.onFinished(finished)
+    sequences.step()
+    down.push('Space')
+    sequences.step()
+    await settle()
+    expect(finished).toHaveBeenCalledOnce()
+    // The outro plays on from the intro: the controls stay locked throughout.
+    expect(recorded.calls).toEqual(['controls true'])
+    // It has no key of its own: the next frame's press skips nothing more.
+    sequences.step()
+    await settle()
+    expect(recorded.calls).toEqual(['controls true'])
+    // Stopped by a script, it ends without taking the player anywhere.
+    sequences.find(OUTRO)?.stop()
+    expect(recorded.calls).toEqual(['controls true', 'controls false'])
+    sequences.dispose()
+  })
+
+  // Read as typed, a key name with a space around it was never pressed.
+  it('hears a skip key named with spaces around it, as its event is', async () => {
+    const sequences = createGameSequences(
+      [module(INTRO)],
+      { players: [player('Padded', { sequence: INTRO, skipKey: ' Space ' })], pawn: null },
+      stage(['Space']).stage,
+      host(),
+    )
+    const finished = vi.fn()
+    sequences.find('Padded')?.onFinished(finished)
+    sequences.step()
+    sequences.step()
+    await settle()
+    expect(finished).toHaveBeenCalledOnce()
+    sequences.dispose()
+  })
+
+  it('opens the scene its end names once it has finished, not once a script stops it', async () => {
+    const recorded = stage(['Space'])
+    const travel = { atEnd: 'openScene', endScene: { scene: 'Scenes/Town.scene.json' } }
+    const sequences = createGameSequences(
+      [module(INTRO)],
+      {
+        players: [
+          player('Stopped', { sequence: INTRO, ...travel }),
+          player('Skipped', { sequence: INTRO, skipKey: 'Space', ...travel }),
+        ],
+        pawn: null,
+      },
+      recorded.stage,
+      host(),
+    )
+    sequences.find('Stopped')?.stop()
+    // The scene's first frame, then the press: the play is skipped.
+    sequences.step()
+    sequences.step()
+    await settle()
+    expect(recorded.calls).toEqual(['scene Scenes/Town.scene.json '])
+    sequences.dispose()
+  })
+
+  it('skips nothing on the press that started the play: its key is heard from the next frame', async () => {
+    const down: string[] = []
+    const recorded = stage(down)
+    const sequences = createGameSequences(
+      [module(INTRO)],
+      {
+        players: [
+          player('Door', { sequence: INTRO, when: 'event', event: 'Use', skipKey: 'KeyE' }),
+        ],
+        pawn: null,
+      },
+      recorded.stage,
+      host(),
+    )
+    const finished = vi.fn()
+    sequences.find('Door')?.onFinished(finished)
+    // A script plays it as E goes down, before the sequences' step of that frame.
+    down.push('KeyE')
+    recorded.heard.get('Use')?.()
+    sequences.step()
+    await settle()
+    expect(finished).not.toHaveBeenCalled()
+    // E pressed on a later frame skips it.
+    sequences.step()
+    await settle()
+    expect(finished).toHaveBeenCalledOnce()
+    sequences.dispose()
+  })
+
+  it('holds the pawn while a play moves it, and lets it go before the controls come back', () => {
+    const recorded = stage()
+    const sequences = createGameSequences(
+      [module(INTRO, walk()), module(OUTRO, walk()), module(SILENT)],
+      {
+        players: [
+          player('Walk', { sequence: INTRO, lockControls: true }),
+          player('Still', { sequence: SILENT, when: 'script' }),
+        ],
+        pawn,
+      },
+      recorded.stage,
+      host(),
+    )
+    // A pause neither ends the play nor begins another: the pawn stays held, given back once.
+    sequences.find('Walk')?.pause()
+    sequences.find('Walk')?.play()
+    expect(recorded.calls).toEqual(['drive true', 'controls true'])
+    sequences.find('Walk')?.stop()
+    sequences.find('Walk')?.stop()
+    expect(recorded.calls.slice(2)).toEqual(['drive false', 'controls false'])
+    // A sequence a script plays alone moves the pawn too; one that never moves it holds nothing.
+    sequences.find(OUTRO)?.play()
+    sequences.find(OUTRO)?.stop()
+    sequences.find('Still')?.play()
+    sequences.find('Still')?.stop()
+    expect(recorded.calls.slice(4)).toEqual(['drive true', 'drive false'])
+    sequences.dispose()
+  })
+})
+
+describe('the actors a sequence plays in a scene', () => {
+  const crate = createActor('mesh', { name: 'Crate' })
+  const camera = createActor('camera', { name: 'Cam' })
+  const ghost = createActor('mesh', { name: 'Ghost' })
+  let serial = 0
+  const ids = () => `b${++serial}`
+
+  /** A sequence binding the crate, the camera on air, and a ghost it spawns. */
+  function film(): Sequence {
+    const bound = bindActors(emptySequence('cinematic', 'a'), [crate, camera, ghost], ids)
+    return addCut(spawnActors(bound, [ghost]), { id: 'cut', cameraId: camera.id, start: 0 })
+  }
+  const bindingOf = (sequence: Sequence, actorId: string) =>
+    sequence.bindings.find(binding => binding.actorId === actorId)
+
+  it('keeps every binding its own where nothing stands in for it', () => {
+    const sequence = film()
+    expect(castSequence(sequence, { overrides: {}, pawn: { ...pawn, id: 'hero' } })).toBe(sequence)
+  })
+
+  it('puts the actor an override names in a binding’s place, the cuts following the camera', () => {
+    const sequence = film()
+    const cameraBinding = bindingOf(sequence, camera.id)?.id ?? ''
+    const ghostBinding = bindingOf(sequence, ghost.id)?.id ?? ''
+    const cast = castSequence(sequence, {
+      overrides: { [cameraBinding]: 'otherCam', [ghostBinding]: 'statue' },
+      pawn: null,
+    })
+    expect(cast.bindings.map(binding => binding.actorId)).toEqual([crate.id, 'otherCam', 'statue'])
+    expect(cast.cuts[0]?.cameraId).toBe('otherCam')
+    // An actor of the scene plays the ghost: the sequence spawns none.
+    expect(cast.bindings[2]?.spawn).toBeUndefined()
+  })
+
+  it('plays the Player binding on the pawn, and nothing of it without one', () => {
+    const sequence = film()
+    const crateBinding = bindingOf(sequence, crate.id)?.id ?? ''
+    const ghostBinding = bindingOf(sequence, ghost.id)?.id ?? ''
+    const marked = markPlayer(sequence, [crateBinding, ghostBinding], true)
+    const cast = castSequence(marked, { overrides: { [crateBinding]: 'ignored' }, pawn })
+    expect(cast.bindings[0]).toMatchObject({ actorId: 'start', player: true })
+    // A spawnable standing in for the player: the pawn plays it, nothing is spawned.
+    expect(cast.bindings[2]).toMatchObject({ actorId: 'start', player: true })
+    expect(cast.bindings[2]?.spawn).toBeUndefined()
+    const alone = castSequence(marked, { overrides: {}, pawn: null })
+    expect(alone.bindings.map(binding => binding.actorId)).toEqual([camera.id])
+  })
+
+  it('writes a Player binding’s keys where its stand-in stood: in its parent’s frame', () => {
+    const sequence = walk()
+    // The stand-in hangs under a parent 10 m along X turned a quarter left; the pawn at the root.
+    const frame = {
+      own: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+      keyedIn: { position: [10, 0, 0], rotation: [0, 90, 0], scale: [1, 1, 1] },
+      under: null,
+      pawnIn: null,
+    } satisfies ReturnType<ScenePawn['frameOf']>
+    const cast = castSequence(sequence, {
+      overrides: {},
+      pawn: { id: 'start', frameOf: () => frame },
+    })
+    const channels = cast.bindings[0]?.tracks[0]?.channels ?? []
+    const at = (time: number) =>
+      channels.map(channel => valueAt(channel.keys, time, channel) ?? Number.NaN)
+    // A metre along the stand-in's X is a metre along the world's −Z, from the parent's place.
+    const close = (values: number[], expected: number[]) =>
+      expected.forEach((value, axis) => expect(values[axis]).toBeCloseTo(value, 4))
+    close(at(0), [10, 0, -0, 0, 90, 0, 1, 1, 1])
+    close(at(SECOND / 2), [10, 0, -0.5, 0, 90, 0, 1, 1, 1])
+    close(at(SECOND), [10, 0, -1, 0, 90, 0, 1, 1, 1])
+    // One frame for both: the keys are the pawn's as they are.
+    const same = castSequence(sequence, { overrides: {}, pawn })
+    expect(same.bindings[0]?.tracks).toBe(sequence.bindings[0]?.tracks)
   })
 })

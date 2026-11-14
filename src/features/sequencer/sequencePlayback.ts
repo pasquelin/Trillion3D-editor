@@ -7,8 +7,9 @@ import { heldSequence } from './sequenceDocuments'
 /**
  * The Sequencer's transport in the editor: the head of each open sequence, moved by a scrub, a
  * key or the engine's sequence player, which the viewport's preview runs (`sequencePreview.ts`):
- * it plays on the page's sound clock, stops at the end of the playback range or goes round it
- * when the sequence loops, and tells the head it reached back to the store.
+ * it plays on the page's sound clock at the clock's pace — how a game plays it is its Sequence
+ * Player's —, stops at the end of the playback range or goes round it while the transport loops
+ * (`loop`), and tells the head it reached back to the store.
  */
 
 const tokenOwner = (path: string): string => `sequence:${path}`

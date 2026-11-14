@@ -6,7 +6,13 @@ import { pageMixer } from '@/runtime/audio/pageMixer'
 import { pageContext, soundLoader } from '@/runtime/audio/pageContext'
 import type { ComposedSequence } from '@/runtime/sequenceCompose'
 import { createCutCameras } from '@/runtime/sequenceCameras'
-import { modelWaits, specOf, type BoundActor, type ModelSource } from '@/runtime/sequenceSpec'
+import {
+  loopCountOf,
+  modelWaits,
+  specOf,
+  type BoundActor,
+  type ModelSource,
+} from '@/runtime/sequenceSpec'
 import { worldPace } from '@/runtime/sequencePace'
 import { createSequenceVoices, soundKey } from '@/runtime/sequenceVoice'
 import { sequenceViewportModel } from '@/features/animation/viewportAnimation'
@@ -33,6 +39,8 @@ type PreviewFrame = {
   time: Us
   level: Level
   lockCuts: boolean
+  /** The transport's loop: the head goes round the playback range rather than stop at its end. */
+  loop: boolean
   /** Whether the head runs: the engine plays it, the sounds with it. */
   playing: boolean
   /** Whether `time` is a head the engine told the transport: not a scrub. */
@@ -41,7 +49,7 @@ type PreviewFrame = {
   onFailed(): void
   /** The head the engine reached while it plays, which the transport shows. */
   onHead(time: Us): void
-  /** The head reached the end of a sequence that does not loop. */
+  /** The head reached the end of the playback range, the transport not looping. */
   onEnd(time: Us): void
 }
 
@@ -287,6 +295,8 @@ export function createSequencePreview(viewport: BorrowedViewport) {
     // write): it is moved once to the head, if the frame leaves it where it stands.
     const fresh = !current.written
     current.written = true
+    // Read by the engine at the end of the range: a toggle while it plays makes nothing again.
+    sequence.loopCount = loopCountOf(frame.loop)
     if (frame.playing) {
       // A head the engine told, handed back by the store a frame late, is not a scrub. A sequence
       // just made stands where the old one was when it was let go, not where the store was.

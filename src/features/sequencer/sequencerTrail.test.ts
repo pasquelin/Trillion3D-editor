@@ -123,7 +123,7 @@ async function introShownUnsaved(): Promise<{ intro: string; outro: string }> {
   const intro = await made('Intro')
   const outro = await made('Outro')
   await ok('files.open', { path: intro })
-  await ok('levelSequence.settings', { loop: true })
+  await ok('levelSequence.settings', { fps: 30 })
   return { intro, outro }
 }
 
@@ -148,7 +148,7 @@ async function wentDown(masterUnsaved = false) {
   const shotId = await nest(master, shot)
   const takeId = await nest(shot, take)
   await ok('files.open', { path: master })
-  if (masterUnsaved) await ok('levelSequence.settings', { loop: true })
+  if (masterUnsaved) await ok('levelSequence.settings', { fps: 30 })
   await ok('levelSequence.enterSub', { subId: shotId })
   await ok('levelSequence.enterSub', { subId: takeId })
   return { master, shot, take, takeId }
@@ -278,7 +278,7 @@ describe('the sequence an action given no path works on', () => {
     const shot = await made('Shot')
     const subId = await nest(master, shot)
     await ok('files.open', { path: master })
-    await ok('levelSequence.settings', { loop: true })
+    await ok('levelSequence.settings', { fps: 30 })
 
     expect(await errorOf('levelSequence.play', { path: shot })).toContain(
       `levelSequence.enterSub { subId: "${subId}" }`,
@@ -395,7 +395,7 @@ describe('another sequence opened in the Sequencer', () => {
 
     const creating = ok('levelSequence.create', { template: 'custom', name: 'Late' })
     await vi.waitFor(() => expect(pending).toBe(true))
-    await ok('levelSequence.settings', { loop: true })
+    await ok('levelSequence.settings', { fps: 30 })
     written()
     // `as`: `levelSequence.create` answers the path it wrote, and whether it is shown.
     const answer = (await creating) as { path: string; shown: boolean }
@@ -432,7 +432,7 @@ describe('another sequence opened in the Sequencer', () => {
       open: false,
     })) as { path: string }
     await ok('files.open', { path: intro })
-    await ok('levelSequence.settings', { loop: true })
+    await ok('levelSequence.settings', { fps: 30 })
     expect(await projectFs().stat('Sequences')).toBeNull()
 
     expect(await errorOf('levelSequence.create', { template: 'custom', name: 'Shot' })).toMatch(
@@ -526,7 +526,7 @@ describe('a sub-sequence gone down into', () => {
   // files.open of a sequence on the trail is the way back up: the breadcrumb's crumbs run it.
   it('goes back up by files.open asking nothing, what it left below kept', async () => {
     const { master, shot, take } = await wentDown()
-    await ok('levelSequence.settings', { loop: true })
+    await ok('levelSequence.settings', { fps: 30 })
 
     await ok('files.open', { path: shot })
 
@@ -545,7 +545,7 @@ describe('a sub-sequence gone down into', () => {
     const shot = await made('Shot')
     const shotId = await nest(master, shot)
     await ok('files.open', { path: master })
-    await ok('levelSequence.settings', { loop: true })
+    await ok('levelSequence.settings', { fps: 30 })
 
     await ok('levelSequence.enterSub', { subId: shotId })
 
@@ -555,7 +555,7 @@ describe('a sub-sequence gone down into', () => {
 
   it('ends with a sequence opened off it, every unsaved one of it settled together', async () => {
     const { master, take } = await wentDown(true)
-    await ok('levelSequence.settings', { loop: true })
+    await ok('levelSequence.settings', { fps: 30 })
     const other = await made('Other')
 
     const refused = await errorOf('files.open', { path: other })
@@ -591,7 +591,7 @@ describe('a sub-sequence gone down into', () => {
     const shotId = await nest(master, shot)
     const takeId = await nest(shot, take)
     await ok('files.open', { path: master })
-    await ok('levelSequence.settings', { loop: true })
+    await ok('levelSequence.settings', { fps: 30 })
     await ok('levelSequence.enterSub', { subId: shotId })
     let answer: (choice: CloseChoice) => void = () => undefined
     ask.mockImplementationOnce(() => new Promise(resolve => (answer = resolve)))
@@ -599,7 +599,7 @@ describe('a sub-sequence gone down into', () => {
     const closing = runAction('editor.closeDocument', { path: shot }, 'ui')
     await vi.waitFor(() => expect(ask).toHaveBeenCalledOnce())
     await ok('levelSequence.enterSub', { subId: takeId })
-    await ok('levelSequence.settings', { loop: true })
+    await ok('levelSequence.settings', { fps: 30 })
     answer('discard')
     await closing
 
@@ -684,7 +684,7 @@ describe('a sequence moved or trashed', () => {
   // Saved on leaving, its work would write the trashed file back.
   it('drops a trashed sequence edited off the trail with its unsaved work', async () => {
     const { outro } = await introShownUnsaved()
-    await ok('levelSequence.settings', { path: outro, loop: true })
+    await ok('levelSequence.settings', { path: outro, fps: 30 })
     expect(unsaved(outro)).toBe(true)
 
     trashed(outro)
@@ -805,7 +805,7 @@ describe('tabs closed with the Sequencer’s level', () => {
 
     const closing = errorOf('editor.closeDocument', { path: 'level' })
     await new Promise(resolve => setTimeout(resolve, 0))
-    await ok('levelSequence.settings', { loop: true })
+    await ok('levelSequence.settings', { fps: 30 })
     release()
 
     expect(await closing).toMatch(new RegExp(`unsaved work: ${intro}.*Nothing was closed`))
@@ -1049,10 +1049,10 @@ describe('an edit naming another sequence', () => {
     const outro = await made('Outro')
     await ok('files.open', { path: intro })
 
-    await ok('levelSequence.settings', { path: outro, loop: true })
+    await ok('levelSequence.settings', { path: outro, fps: 30 })
     expect(shown()).toBe(outro)
 
-    await ok('levelSequence.settings', { path: intro, loop: true })
+    await ok('levelSequence.settings', { path: intro, fps: 30 })
     expect(shown()).toBe(outro)
     expect(unsaved(intro)).toBe(true)
     // `as`: what `editor.state` answers of the Sequencer.

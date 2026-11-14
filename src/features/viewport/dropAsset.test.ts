@@ -153,6 +153,16 @@ describe('an asset dropped on the view', () => {
     })
   })
 
+  it('places a Level Sequence as the Sequence Player that plays it, where it fell', async () => {
+    await dropAsset(viewport, asset('Sequences/Intro.seq.json', 'levelSequence'), 10, 20)
+
+    expect(mocks.act).toHaveBeenCalledWith('level.addActor', {
+      kind: 'sequencePlayer',
+      position: [1, 2, 3],
+      patch: { sequence: 'Sequences/Intro.seq.json' },
+    })
+  })
+
   it('places a compiled model at once, compiling nothing', async () => {
     await dropAsset(viewport, asset(MANIFEST, 'model'), 10, 20)
 

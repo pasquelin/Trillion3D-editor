@@ -134,7 +134,21 @@ type SpecHost = {
   model(actorId: string): ModelTracks | null
   /** The voice that plays a sound; null where nothing can sound. */
   voice(sound: SequenceAudio): SequenceSoundVoice | null
+  /** How it plays, which a sequence player says; absent, once at the clock's pace (`ONCE`). */
+  playback?: SequencePlayback
 }
+
+/** How one play of a sequence goes: what the sequence player playing it says (`level.ts`). */
+export type SequencePlayback = {
+  loop: boolean
+  /** How fast the head runs, 1 as the clock does (the engine's `playRate`). */
+  playRate: number
+  /** Whether it holds its last frame at its end, its tracks not completed (`pauseAtEnd`). */
+  pauseAtEnd: boolean
+}
+
+/** A sequence no sequence player plays — a script's, the preview's: once, as the clock runs. */
+export const ONCE: SequencePlayback = { loop: false, playRate: 1, pauseAtEnd: false }
 
 /** The sequence's own clock: a layer's times moved onto its outer one, cut to its section. */
 type Window = { shift: Us; from: Us; to: Us; cut: boolean }
@@ -720,7 +734,7 @@ export async function specOf(composed: ComposedSequence, host: SpecHost): Promis
   })
   if (sounds.length > 0) tracks.push({ kind: 'audio', sections: sounds })
 
-  return rangeOf(composed.sequence, tracks)
+  return rangeOf(composed.sequence, host.playback ?? ONCE, tracks)
 }
 
 /**
@@ -853,14 +867,18 @@ function soundSection(sound: SequenceAudio, voice: SequenceSoundVoice): AudioSec
 /** A looping sequence goes round forever, else it plays once (the engine's `loopCount`). */
 export const loopCountOf = (loop: boolean): number => (loop ? -1 : 0)
 
-/** The playback settings the document holds, over the tracks. */
-function rangeOf(sequence: Sequence, tracks: readonly EngineTrack[]): SequenceSpec {
+/** The document's playback range and how this play goes, over the tracks. */
+function rangeOf(
+  sequence: Sequence,
+  playback: SequencePlayback,
+  tracks: readonly EngineTrack[],
+): SequenceSpec {
   return {
     start: usToSeconds(sequence.start),
     end: usToSeconds(sequence.end),
-    playRate: sequence.playRate,
-    loopCount: loopCountOf(sequence.loop),
-    pauseAtEnd: sequence.pauseAtEnd,
+    playRate: playback.playRate,
+    loopCount: loopCountOf(playback.loop),
+    pauseAtEnd: playback.pauseAtEnd,
     tracks,
   }
 }

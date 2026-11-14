@@ -14,7 +14,8 @@
       "constraint": "Ràng buộc vật lý",
       "particleEffect": "Hiệu ứng hạt",
       "ambientSound": "Âm thanh môi trường",
-      "audioVolume": "Khối âm thanh"
+      "audioVolume": "Khối âm thanh",
+      "sequencePlayer": "Trình phát chuỗi"
     },
     "shapes": {
       "box": "Khối lập phương",
@@ -602,6 +603,70 @@
         "stallAngle": "Góc tấn, tính bằng độ: vượt quá góc này, cánh ngừng nâng và máy bay thất tốc.",
         "agility": "Mức độ tác động của các mặt điều khiển: 1 cho máy bay hạng nhẹ, càng cao thì quay càng nhanh.",
         "drag": "Hệ số lực cản của khung máy bay: càng cao, máy bay càng giảm tốc nhiều trong không khí."
+      }
+    },
+    "sequencePlayer": {
+      "title": "Trình phát chuỗi",
+      "description": "Phát một level sequence trong cảnh này, ở chế độ Chạy cũng như trong trò chơi đã xuất. Nó hiển thị trong trình chỉnh sửa, không bao giờ hiển thị trong trò chơi.",
+      "sequence": "Chuỗi",
+      "sequenceHint": "Level sequence (.seq.json, tạo trong Sequencer) mà actor này phát. Nếu không có, nó không phát gì cả.",
+      "noSequence": "Không có: không phát gì",
+      "when": "Bắt đầu",
+      "whenHint": "Khi nào chuỗi bắt đầu: khi cảnh khởi động, khi người chơi bước vào một bộ kích hoạt, khi một sự kiện đến trên bus của trò chơi, hoặc chỉ khi một script khởi chạy nó (game.sequence).",
+      "starts": {
+        "start": "Khi cảnh khởi động",
+        "trigger": "Khi người chơi bước vào một bộ kích hoạt",
+        "event": "Khi có một sự kiện",
+        "script": "Chỉ bằng một script"
+      },
+      "trigger": "Bộ kích hoạt",
+      "triggerHint": "Bộ kích hoạt của cảnh này mà người chơi bước vào để khởi chạy chuỗi, mỗi lần bước vào.",
+      "noTrigger": "Không có: không bao giờ bắt đầu",
+      "triggerMissing": "Không tìm thấy bộ kích hoạt",
+      "event": "Sự kiện",
+      "eventHint": "Tên sự kiện khởi chạy chuỗi, mỗi khi sự kiện đó đến bus của trò chơi: game.emit(“Nom”) trong một script, hoặc một sự kiện của chuỗi.",
+      "playback": "Phát",
+      "whilePlaying": "Trong khi phát",
+      "fields": {
+        "loop": "Lặp",
+        "playRate": "Tốc độ phát",
+        "pauseAtEnd": "Giữ khung hình cuối",
+        "lockControls": "Khóa điều khiển",
+        "hidePlayer": "Ẩn quân cờ của người chơi",
+        "hideHud": "Ẩn HUD",
+        "skipKey": "Phím bỏ qua"
+      },
+      "fieldHints": {
+        "loop": "Chuỗi bắt đầu lại khi tới cuối thay vì kết thúc: khi đó nó không bao giờ tự kết thúc.",
+        "playRate": "Tốc độ của đầu đọc: 1 theo đồng hồ của trò chơi, 2 phát nhanh gấp đôi. Âm thanh theo tốc độ này.",
+        "pauseAtEnd": "Khi tới cuối, chuỗi dừng ở khung hình cuối thay vì kết thúc: các track của nó chưa hoàn tất, tư thế và đoạn cắt camera được giữ lại. Một đoạn cắt camera được giữ như vậy khiến người chơi đi bộ đứng yên cho đến khi một script dừng chuỗi.",
+        "lockControls": "Khi chuỗi đang phát, người chơi không đi, không nhảy, không nhìn quanh cũng không lái: họ chờ tại chỗ. Các script vẫn đọc bàn phím.",
+        "hidePlayer": "Khi chuỗi đang phát, quân cờ của người chơi (nhân vật, phương tiện) bị ẩn; nó xuất hiện lại khi kết thúc.",
+        "hideHud": "Khi chuỗi đang phát, các văn bản của HUD bị ẩn. Một giao diện mà trò chơi mở trong lúc đó (menu tạm dừng) vẫn hiển thị.",
+        "skipKey": "Phím bỏ qua chuỗi khi nó đang phát: đầu đọc chạy tới cuối và phát ra các sự kiện của nó, rồi những gì theo sau phần cuối sẽ diễn ra. Để trống: không có phím. Nút tròn chờ phím tiếp theo (Esc hủy nó). Tránh dùng Esc: trong trình duyệt, nó trước hết trả lại chuột."
+      },
+      "atEnd": "Khi kết thúc",
+      "then": "Sau đó",
+      "thenHint": "Việc actor làm khi chuỗi của nó đã xong hoặc đã bị bỏ qua, chứ không phải khi một script dừng nó: không làm gì, đưa người chơi sang một cảnh khác, hoặc phát một chuỗi khác. Một chuỗi lặp không bao giờ tự kết thúc: chỉ phím bỏ qua mới kết thúc được nó, và lựa chọn ở đây sẽ diễn ra khi đó.",
+      "ends": {
+        "nothing": "Không làm gì",
+        "openScene": "Mở một cảnh",
+        "playSequence": "Phát một chuỗi khác"
+      },
+      "endScene": "Cảnh",
+      "endSceneHint": "Cảnh mà người chơi được đưa tới khi chuỗi kết thúc, như qua cửa của một bộ kích hoạt.",
+      "noScene": "Không có: không mở gì",
+      "endSequence": "Chuỗi tiếp theo",
+      "endSequenceHint": "Chuỗi được phát khi chuỗi này kết thúc: bởi Trình phát chuỗi đầu tiên của cảnh phát nó, với các cài đặt riêng của trình phát đó, nếu không thì phát riêng một lần.",
+      "bindings": "Thay thế liên kết",
+      "bindingsDescription": "Với cảnh này, actor phát từng liên kết của chuỗi thay cho actor của chính nó.",
+      "bindingHint": "Actor của cảnh này phát liên kết này của chuỗi: các track của liên kết làm actor này chuyển động thay cho actor mà liên kết gọi tên, và các đoạn cắt của một camera bị thay thế sẽ theo nó.",
+      "ownActor": "Actor của nó ({{name}})",
+      "actorMissing": "Không tìm thấy actor",
+      "playerPawn": "Quân cờ của người chơi",
+      "needs": {
+        "sequence": "Hãy chọn trước một chuỗi, trong dòng “Chuỗi”.",
+        "notPlayer": "Liên kết này là của người chơi: quân cờ mà người chơi điều khiển sẽ đảm nhận nó ở mọi nơi chuỗi phát (nút Người chơi của liên kết, trong Sequencer)."
       }
     }
   }

@@ -1,4 +1,5 @@
 import { mdiPause, mdiPlay, mdiSkipPrevious } from '@mdi/js'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Us } from '@shared/domain/time'
 import { Separator } from '@/components/Separator'
@@ -13,6 +14,8 @@ export type TimelineTransportProps = {
   fps: number
   onToggle: () => void
   onRewind: () => void
+  /** What a band adds to how it plays, after Play: the Sequencer's loop. */
+  children?: ReactNode
 }
 
 /**
@@ -32,6 +35,7 @@ export function TimelineTransport({
   fps,
   onToggle,
   onRewind,
+  children,
 }: TimelineTransportProps) {
   const { t } = useTranslation()
 
@@ -52,6 +56,7 @@ export function TimelineTransport({
         active={playing}
         onClick={onToggle}
       />
+      {children}
       <Timecode time={time} fps={fps} />
       <Separator />
     </>

@@ -40,7 +40,12 @@
       "partsDropped": "{{name}}: Der Spielmodus enthielt Arm- und Körpereinstellungen ({{fields}}), die weder ein Federarm noch eine Kapsel der Spielfigur übernehmen kann; sie werden entfernt. Stellen Sie sie in den Details der Teile der Spielfigur ein.",
       "partsUnread": "{{pawn}} ist nicht vorhanden oder lässt sich nicht als Spielfigur lesen: Die Einstellungen für Arm und Körper des Spielmodus ({{fields}}) wurden nicht übernommen. Sobald die Spielfigur repariert ist, stellen Sie sie in den Details ihrer Teile ein.",
       "scenePartsDropped": "{{scene}}: Die Szene hatte eigene Arm- und Körpereinstellungen ({{fields}}), die weder ein Federarm noch eine Kapsel ihres Spielerstarts übernehmen kann; sie wurden entfernt. Stellen Sie sie in den Details der Teile der Spielfigur ein.",
-      "partsStuck": "{{name}}: Die Arm- und Körpereinstellungen des Spielmodus konnten nicht auf die Teile der Spielfigur übertragen werden ({{error}}). Das Projekt öffnet sich wie es ist; beim nächsten Öffnen wird es erneut versucht."
+      "partsStuck": "{{name}}: Die Arm- und Körpereinstellungen des Spielmodus konnten nicht auf die Teile der Spielfigur übertragen werden ({{error}}). Das Projekt öffnet sich wie es ist; beim nächsten Öffnen wird es erneut versucht.",
+      "sequencePlayersAdded": "{{name}}: Sequenzen sagen nicht mehr, wie sie abspielen; Sequenzabspieler, die ihren Szenen hinzugefügt wurden, spielen sie wie zuvor ab (Abspielen beim Start, Schleife, Geschwindigkeit, letztes Bild). Hinzugefügte Sequenzabspieler: {{count}}.",
+      "sequencePlaybackDropped": "{{sequence}}: Ihre Wiedergabe (beim Start, Schleife, Geschwindigkeit oder letztes Bild) hat keine Szene, in der sie auf einen Sequenzabspieler übergehen kann; sie wird entfernt. Platzieren Sie einen Sequenzabspieler in der Szene, die sie abspielen soll.",
+      "sequencePlayersStuck": "{{scene}}: Die Sequenzabspieler, die ihre Sequenzen abspielen sollen, konnten nicht hinzugefügt werden ({{error}}). Ihre Sequenzen bleiben unverändert; beim nächsten Öffnen wird es erneut versucht.",
+      "sequenceSceneUnread": "{{scene}}: Diese Szenendatei kann nicht gelesen werden ({{error}}). Die Sequenzen, deren Szene nicht gefunden wurde, bleiben unverändert, da es vielleicht ihre ist: {{sequences}}. Reparieren oder entfernen Sie diese Datei; beim nächsten Öffnen wird es erneut versucht.",
+      "sequencePlayersFailed": "{{name}}: Ihre Sequenzen, die sagten, wie sie abspielen, konnten nicht auf Sequenzabspieler übergehen ({{error}}). Sie bleiben unverändert; beim nächsten Öffnen wird es erneut versucht."
     },
     "storageFolderRefused": "Dieser Browser öffnet keinen Ordner (Chrome oder Edge)."
   },

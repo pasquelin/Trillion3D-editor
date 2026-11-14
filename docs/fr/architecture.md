@@ -303,6 +303,26 @@ une séquence hors du fil ouverte, la scène fermée ou remplacée.
   canevas de la scène. Ce que le moteur ne sait pas encore faire d'une vue ajoutée est dans
   `ecarts-moteur.md` (« La vue d'une séquence dans un second canevas »).
 
+Le `.seq.json` ne tient que le film (version 2) : ce qui le joue dans une scène est un acteur
+Lecteur de séquence (`sequencePlayer`, `model/level.ts`), comme le Level Sequence Actor de l'éditeur
+de référence. Il dit quand il démarre (`when` : au démarrage de la scène, à l'entrée du joueur dans
+un déclencheur, sur un évènement du bus, ou par un script seul), comment il joue (boucle, vitesse,
+dernière image gardée), ce qu'il fait au jeu pendant la lecture (commandes bloquées, pion caché,
+HUD caché, touche pour passer) et à la fin (rien, ouvrir une scène, jouer une autre séquence), et
+quels acteurs de la scène jouent les liaisons de la séquence à la place des leurs (`bindings`). Une
+liaison marquée « Joueur » (`SequenceBinding.player`) joue partout le pion du joueur, son modèle
+prenant la piste Skeletal Animation. `runtime/sequences.ts` donne à chaque lecteur de la scène sa
+propre lecture (`castSequence` pose les liaisons, `createSequencePlayer` joue), compte ce que les
+lecteurs tiennent (`counted`) et le rend à la fin ; la session lui prête le jeu (`SequenceStage` :
+le regard immobile, `world.controls.lookSpeed` à 0, et les actions de la carte au repos,
+`lockableActions`, la visibilité du pion, le calque du HUD) et les déclencheurs que les scripts
+surveillent déjà (`sessionScripts.ts`). `game.sequence(nom)` rend la lecture du premier lecteur de
+cette séquence, sinon la séquence seule, une fois à la vitesse de l'horloge. Un fichier de version 1
+tenait sa lecture : à l'ouverture du projet, `project/sequenceMigration.ts` la passe sur un lecteur
+ajouté à la scène de la séquence, puis réécrit le fichier sans elle. Le Sequencer prévisualise à
+vitesse 1, une fois, ou en boucle tant que la boucle de son transport est allumée
+(`levelSequence.loopPreview`).
+
 ## L'éditeur d'images
 
 Le moteur de toile d'AI Desktop Studio est porté sans son IA dans `src/engines/canvas/` : Pixi.js 8

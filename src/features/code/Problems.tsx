@@ -96,7 +96,35 @@ function actorIssueWords(issue: Exclude<MapCheckIssue, { kind: 'sceneFile' }>, t
     case 'nothingToPlay':
       return issue.what === 'sound'
         ? { text: t('code.mapCheck.noSound', { name }), fix: t('code.mapCheck.noSoundFix') }
-        : { text: t('code.mapCheck.noEffect', { name }), fix: t('code.mapCheck.noEffectFix') }
+        : issue.what === 'effect'
+          ? { text: t('code.mapCheck.noEffect', { name }), fix: t('code.mapCheck.noEffectFix') }
+          : {
+              text: t('code.mapCheck.noSequence', { name }),
+              fix: t('code.mapCheck.noSequenceFix'),
+            }
+    case 'playerTrigger':
+      return {
+        text:
+          issue.reason === 'none'
+            ? t('code.mapCheck.triggerNone', { name })
+            : t('code.mapCheck.triggerMissing', { name }),
+        fix: t('code.mapCheck.triggerFix'),
+      }
+    case 'playerEvent':
+      return { text: t('code.mapCheck.eventNone', { name }), fix: t('code.mapCheck.eventFix') }
+    case 'playerEnd':
+      return {
+        text:
+          issue.what === 'scene'
+            ? t('code.mapCheck.endNoScene', { name })
+            : t('code.mapCheck.endNoSequence', { name }),
+        fix: t('code.mapCheck.endFix'),
+      }
+    case 'playerBinding':
+      return {
+        text: t('code.mapCheck.bindingMissing', { name }),
+        fix: t('code.mapCheck.bindingFix'),
+      }
     case 'startsOverlap':
       return {
         text: t('code.mapCheck.startsOverlap', { name, other: issue.otherName }),
