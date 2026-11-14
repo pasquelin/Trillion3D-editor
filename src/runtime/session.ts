@@ -703,6 +703,9 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       },
       emit: (event, data) => api.game.emit(event, data),
     })
+    // The game begins: its sequences first, which its scripts' onStart finds playing — never
+    // while the scene loaded, the world's frames running, which would have played them unseen.
+    cinematics.start()
     attached.start()
 
     return {
