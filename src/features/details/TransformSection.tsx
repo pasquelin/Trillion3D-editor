@@ -3,6 +3,7 @@ import { PropertySection } from '@/components/PropertySection'
 import { TextField } from '@/components/TextField'
 import { VectorField, type AxisValue } from '@/components/VectorField'
 import { act } from '@/core/actions/registry'
+import { transformKeys } from '@/features/sequencer/components/FieldKeyButton'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { AXES, heldAxesOf, type Axis, type AxisLock, type Channel } from '@/model/axisLocks'
 import { IDENTITY } from '@/model/factory'
@@ -93,6 +94,7 @@ export function TransformSection({ actor, selection, lockedAxes }: TransformSect
         heldAxes={heldOn('position')}
         mixedAxes={mixedOn('position')}
         onHoldAxis={holdOn('position')}
+        actions={transformKeys.position}
       />
 
       <VectorField
@@ -107,6 +109,7 @@ export function TransformSection({ actor, selection, lockedAxes }: TransformSect
         heldAxes={heldOn('rotation')}
         mixedAxes={mixedOn('rotation')}
         onHoldAxis={holdOn('rotation')}
+        actions={transformKeys.rotation}
       />
 
       <VectorField

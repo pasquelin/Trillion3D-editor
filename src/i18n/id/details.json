@@ -8,6 +8,7 @@
       "bone": "Tulang",
       "springArm": "Lengan pegas",
       "cameraRail": "Rel Kamera",
+      "cameraCrane": "Crane Kamera",
       "bodyCapsule": "Kapsul",
       "playerStart": "Titik awal pemain",
       "trigger": "Pemicu",
@@ -606,6 +607,23 @@
       "removePointHint": "Menghapus titik ini: kurva menghubungkan titik sebelumnya dengan titik sesudahnya",
       "keepTwo": "Sebuah rel menyimpan minimal dua titik: tambahkan satu sebelum menghapus",
       "pointsDiffer": "Rel yang dipilih memiliki titik yang berbeda: pilih satu saja untuk mengeditnya."
+    },
+    "cameraCrane": {
+      "title": "Kontrol Crane",
+      "fields": {
+        "armLength": "Panjang lengan (m)",
+        "armPitch": "Pitch lengan (°)",
+        "armYaw": "Yaw lengan (°)",
+        "lockMountPitch": "Pitch dudukan dikunci pada lengan",
+        "lockMountYaw": "Yaw dudukan dikunci pada lengan"
+      },
+      "fieldHints": {
+        "armLength": "Jarak dari poros, 0,7 m di atas alas, ke ujung lengan, tempat dudukan bergantung bersama kamera yang dibawanya. Sekuens menganimasikannya lewat trek Panjang lengan",
+        "armPitch": "Seberapa jauh lengan miring: positif, ujungnya naik; negatif, turun; 0, mendatar. Sekuens menganimasikannya lewat trek Pitch lengan untuk gerakan crane naik atau turun",
+        "armYaw": "Seberapa jauh lengan berputar mengelilingi alas, seperti aktor yang berputar pada sumbu Y: positif ke kiri, 0 lurus ke depan alas (−Z). Sekuens menganimasikannya lewat trek Yaw lengan untuk gerakan menyapu",
+        "lockMountPitch": "Aktif, dudukan miring mengikuti lengan dan mengarahkan kamera ke arah yang sama; nonaktif, dudukan tetap mendatar",
+        "lockMountYaw": "Aktif, dudukan berputar mengikuti lengan dan mengarahkan kamera ke arah yang sama; nonaktif, dudukan selalu menghadap lurus ke depan alas"
+      }
     },
     "bodyCapsule": {
       "categories": {

@@ -75,7 +75,10 @@
       "active": "Ativo",
       "animation": "Animação",
       "spawned": "Gerado",
-      "mountPosition": "Posição no trilho"
+      "mountPosition": "Posição no trilho",
+      "armLength": "Comprimento do braço",
+      "armPitch": "Inclinação do braço",
+      "armYaw": "Giro do braço"
     },
     "propertyHint": {
       "transform": "Onde o ator está, como é girado e seu tamanho, eixo por eixo",
@@ -83,7 +86,10 @@
       "active": "Ativa ou desativa o efeito de partículas, de uma chave para a seguinte: em 0 ele para de gerar, e suas partículas terminam o seu tempo de vida",
       "animation": "Os clipes que o personagem toca, em blocos na trilha, sobre a sua própria animação: eles se mesclam entre si e com a dela.",
       "spawned": "Faz existir o ator que a sequência gera, de uma chave para a seguinte: em 0 ele sai do mundo — sem ser desenhado, sem iluminar, sem som —, em 1 ele volta na pose que suas trilhas lhe dão. Sem esta trilha, ele existe do início da reprodução até a parada — em uma subsequência, durante a sua seção",
-      "mountPosition": "Onde fica o suporte do trilho, e a câmera que ele carrega, de 0 no primeiro ponto a 1 no último, conforme o comprimento: um travelling"
+      "mountPosition": "Onde fica o suporte do trilho, e a câmera que ele carrega, de 0 no primeiro ponto a 1 no último, conforme o comprimento: um travelling",
+      "armLength": "Até onde o braço da grua leva o suporte e a câmera que ele carrega, em metros a partir do pivô",
+      "armPitch": "Quanto o braço da grua se inclina, em graus: positivo, sua ponta sobe, levando a câmera",
+      "armYaw": "Quanto o braço da grua gira em torno da base, em graus: positivo para a esquerda, levando a câmera"
     },
     "fieldHint": "A configuração do motor {{name}} do ator, animada por chaves ao longo da sequência",
     "unbind": "Remover {{name}} da sequência",
@@ -184,7 +190,10 @@
       "b": "Azul",
       "active": "Ativo",
       "spawned": "Gerado",
-      "mountPosition": "Posição no trilho"
+      "mountPosition": "Posição no trilho",
+      "armLength": "Comprimento do braço",
+      "armPitch": "Inclinação do braço",
+      "armYaw": "Giro do braço"
     },
     "channelHint": {
       "locationX": "Onde o ator está no eixo X, em metros, neste instante",
@@ -202,7 +211,10 @@
       "b": "A parte de azul na cor neste instante, de 0 a 1",
       "active": "Marcado, o efeito emite partículas a partir desta chave; desmarcado, ele para de emiti-las e as que estão no ar terminam a sua vida",
       "spawned": "Marcada, o ator está no mundo a partir desta chave; desmarcada, ele sai do mundo até a chave seguinte",
-      "mountPosition": "A parte do comprimento do trilho em que o suporte fica neste instante: 0 no primeiro ponto, 1 no último"
+      "mountPosition": "A parte do comprimento do trilho em que o suporte fica neste instante: 0 no primeiro ponto, 1 no último",
+      "armLength": "O comprimento do braço neste instante, em metros a partir do pivô",
+      "armPitch": "A inclinação do braço neste instante, em graus: positivo para cima",
+      "armYaw": "O giro do braço neste instante, em graus: positivo para a esquerda"
     },
     "arrive": "Inclinação de chegada (/s)",
     "arriveHint": "Quanto o valor muda por segundo quando a curva chega à chave: 0 na horizontal, positivo subindo, negativo descendo",

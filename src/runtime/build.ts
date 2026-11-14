@@ -7,6 +7,8 @@ import { asMarker, markerTokens } from '@/engine/markerPaint'
 import { playerStartBody } from '@/engine/startBody'
 import { capsuleSizeOf, socketOf } from '@/model/pawnParts'
 import { railCurve, railLength, railPose } from '@/model/cameraRail'
+import { CRANE_PIVOT } from '@/model/cameraCrane'
+import { isCameraRig } from '@/model/factory'
 import { isMaterialPath } from '@/model/materialAsset'
 import { isMesh } from './actors'
 import {
@@ -30,7 +32,7 @@ import { allWarned } from '@shared/promises'
 import { fieldsOutOfKind, iesFileOf, sourceFileOf, type EngineTarget } from '@/model/engineFields'
 import { DEG } from '@shared/vec3'
 import { modelLoaded } from './modelLoadHook'
-import { mountUnder } from './mounts'
+import { hangBoom, mountUnder, type Boom } from './mounts'
 
 /**
  * A level's actors as engine objects. Shared by the editor's viewport, the play mode and every
@@ -256,8 +258,12 @@ export function buildActor(
   applyTransform(object, actor.transform)
   writeOverrides(object, actor)
   const mount = mountUnder(engine, object, actor)
-  // Where a rail's camera rides, marked as it glides along.
-  if (mount && options.editor && actor.kind === 'cameraRail') mount.add(railMountMarker(engine))
+  // Where a rig's camera rides, marked as it moves: a rail's dolly, a crane's mount and its arm.
+  if (mount && options.editor && isCameraRig(actor)) {
+    mount.add(rigMountMarker(engine))
+    const boom = hangBoom(engine, object)
+    if (boom) drawBoom(engine, boom)
+  }
   // Hung nowhere yet: where it stands is its own pose. A parent's is read once it hangs under it.
   if (actor.kind === 'mesh' && isMesh(object) && uvPlacement(actor.material).mode === 'world')
     object.geometry = meshGeometry(engine, actor, undefined, poseOf(object))
@@ -411,6 +417,8 @@ function buildBody(
       return options.editor ? springArmMarker(engine, actor) : engine.object.group()
     case 'cameraRail':
       return options.editor ? railMarker(engine, actor) : engine.object.group()
+    case 'cameraCrane':
+      return options.editor ? craneMarker(engine) : engine.object.group()
     case 'bodyCapsule':
       return options.editor ? bodyCapsuleMarker(engine, actor) : engine.object.group()
     case 'constraint':
@@ -661,7 +669,7 @@ const RAIL_POINT = 0.05
 /**
  * A camera rail as the view draws it: a lilac rod along its curve, the spring arm's thickness, and
  * a dot at each of its points. Built again when its points change; its mount is marked apart
- * (`railMountMarker`), on the node that glides.
+ * (`rigMountMarker`), on the node that glides.
  */
 function railMarker(engine: Engine, actor: ActorOf<'cameraRail'>): Object3D {
   const curve = railCurve(actor.points)
@@ -686,14 +694,52 @@ function railMarker(engine: Engine, actor: ActorOf<'cameraRail'>): Object3D {
   return markerGroup(engine, ...parts)
 }
 
-/** A rail's mount: the plate of a dolly, under the camera it carries. */
-function railMountMarker(engine: Engine): Object3D {
+/** A rig's mount: the plate of a dolly, under the camera it carries. */
+function rigMountMarker(engine: Engine): Object3D {
   const plate = engine.object.mesh(
     engine.geometry.box(0.3, 0.06, 0.4),
     engine.material.meshBasic({ color: CINEMA_LILAC }),
   )
   plate.castShadow = false
   return markerGroup(engine, plate)
+}
+
+/** Metres: a crane's beam, the side of its square section. */
+const CRANE_BEAM = 0.06
+/** Metres: how far behind the pivot a crane's counterweight hangs. */
+const CRANE_TAIL = 0.6
+
+/**
+ * A camera crane's base as the view draws it: a plate on the ground and the column up to the pivot
+ * its arm turns on. The arm is drawn apart (`drawBoom`), on the nodes that swing; nothing of it is
+ * built again as it moves.
+ */
+function craneMarker(engine: Engine): Object3D {
+  const ink = engine.material.meshBasic({ color: CINEMA_LILAC })
+  const plate = engine.object.mesh(engine.geometry.box(0.8, 0.06, 0.8), ink)
+  plate.position.set(0, 0.03, 0)
+  const column = engine.object.mesh(engine.geometry.cylinder(0.05, 0.05, CRANE_PIVOT, 8), ink)
+  column.position.set(0, CRANE_PIVOT / 2, 0)
+  for (const part of [plate, column]) part.castShadow = false
+  return markerGroup(engine, plate, column)
+}
+
+/**
+ * A crane's arm as the view draws it, on the nodes its arm turns and stretches (`hangBoom`): a
+ * beam of one metre stretched out to the arm's end, and behind the pivot a tail and its
+ * counterweight, of their own size.
+ */
+function drawBoom(engine: Engine, { swing, reach }: Boom): void {
+  const ink = engine.material.meshBasic({ color: CINEMA_LILAC })
+  const beam = engine.object.mesh(engine.geometry.box(CRANE_BEAM, CRANE_BEAM, 1), ink)
+  beam.position.set(0, 0, -0.5)
+  const tail = engine.object.mesh(engine.geometry.box(CRANE_BEAM, CRANE_BEAM, CRANE_TAIL), ink)
+  tail.position.set(0, 0, CRANE_TAIL / 2)
+  const weight = engine.object.mesh(engine.geometry.box(0.25, 0.25, 0.3), ink)
+  weight.position.set(0, 0, CRANE_TAIL)
+  for (const part of [beam, tail, weight]) part.castShadow = false
+  reach.add(markerGroup(engine, beam))
+  swing.add(markerGroup(engine, tail, weight))
 }
 
 /**

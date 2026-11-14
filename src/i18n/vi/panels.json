@@ -45,6 +45,7 @@
       "camera": "Một điểm nhìn; camera chính khởi động game khi không có người chơi",
       "springArm": "Thanh treo mà camera của quân cờ được gắn vào: nó giữ camera lùi lại và kéo gần lại trước một bức tường",
       "cameraRail": "Một ray để camera trượt dọc theo khi quay cảnh dolly: một chuỗi làm hoạt họa vị trí của nó trên ray. Nó đi kèm camera đặt sẵn trên đó",
+      "cameraCrane": "Một chiếc cẩu có cần mang camera để quay các cảnh từ trên cao: một chuỗi cảnh làm hoạt ảnh độ dài, độ nghiêng và độ xoay ngang của nó. Cẩu có sẵn camera đặt trên giá đỡ",
       "bodyCapsule": "Thân của quân cờ như vật lý giữ nó: nó đi, va và ngã theo kích thước của nó",
       "group": "Một actor trống để chứa và di chuyển các actor khác cùng nhau",
       "sphere": "Một quả cầu mịn, 48 đoạn trên 24",

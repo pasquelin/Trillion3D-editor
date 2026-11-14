@@ -45,6 +45,7 @@
       "camera": "A point of view; the main camera starts a game without a player",
       "springArm": "The boom the pawn's camera hangs from: it holds it back and brings it in before a wall",
       "cameraRail": "A rail a camera glides along for a tracking shot: a sequence animates its position on the rail. It comes with its camera on it",
+      "cameraCrane": "A crane whose arm carries a camera for shots from above: a sequence animates its length, pitch and yaw. It comes with its camera on the mount",
       "bodyCapsule": "The pawn's body as the physics holds it: it walks, bumps and falls at its size",
       "group": "An empty actor to hold and move other actors together",
       "sphere": "A smooth ball, 48 segments by 24",

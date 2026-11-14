@@ -54,3 +54,31 @@ export function placedPoints(parent: Transform, points: readonly Vec3[]): Vec3[]
     return [tidy(px + ox), tidy(py + oy), tidy(pz + oz)]
   })
 }
+
+/**
+ * A heading then a tilt — turned `yaw` radians about Y, then `pitch` about X, no roll — as a
+ * quaternion x y z w written into `out` from 3, after the place a rig's mount pose holds there.
+ */
+export function uprightTurn(yaw: number, pitch: number, out: Float64Array): Float64Array {
+  // Half the angles: a quaternion turns by twice its own.
+  const sy = Math.sin(yaw / 2)
+  const cy = Math.cos(yaw / 2)
+  const sp = Math.sin(pitch / 2)
+  const cp = Math.cos(pitch / 2)
+  out[3] = cy * sp
+  out[4] = sy * cp
+  out[5] = -sy * sp
+  out[6] = cy * cp
+  return out
+}
+
+/** A rig's mount pose — x y z, then its turn as a quaternion (`railPose`, `cranePose`) — as a
+ *  level transform. */
+export function poseTransform(pose: Float64Array): Transform {
+  const [x = 0, y = 0, z = 0, qx = 0, qy = 0, qz = 0, qw = 1] = pose
+  return {
+    position: [tidy(x), tidy(y), tidy(z)],
+    rotation: eulerOf([qx, qy, qz, qw]),
+    scale: [1, 1, 1],
+  }
+}

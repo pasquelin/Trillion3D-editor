@@ -28,6 +28,7 @@ import { fieldKeys } from '@/features/sequencer/components/FieldKeyButton'
 import { LightingChannelsRow } from './LightingChannelsRow'
 import { BodyCapsuleSections, SpringArmSections } from './PawnPartSections'
 import { CameraRailSections } from './CameraRailSection'
+import { CameraCraneSections } from './CameraCraneSection'
 import { MachineRow, MachineSections } from './MachineSections'
 import { Vec3Field } from '@/components/rows'
 import { rowState } from '@/components/fieldDisabled'
@@ -152,6 +153,8 @@ function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolea
       return <SpringArmSections actor={actor} />
     case 'cameraRail':
       return <CameraRailSections actor={actor} />
+    case 'cameraCrane':
+      return <CameraCraneSections actor={actor} />
     case 'bodyCapsule':
       return <BodyCapsuleSections actor={actor} />
     case 'constraint':
