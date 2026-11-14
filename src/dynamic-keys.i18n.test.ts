@@ -118,6 +118,7 @@ import {
 import { entriesOf, familiesOf, familyKey, LIBRARY_KINDS } from '@/features/library/libraryCatalog'
 import { PARTICLE_TEMPLATES } from '@/model/particleTemplates'
 import {
+  CUT_BLENDS,
   EVENT_THEN_KINDS,
   INTERPOLATIONS,
   LIGHT_COLOR,
@@ -585,6 +586,10 @@ const COMPOSED_KEYS: readonly string[] = [
   ...WEIGHT_MODES.flatMap(value => [
     `sequencer.weightModes.${value}`,
     `sequencer.weightModes.${value}Hint`,
+  ]),
+  ...CUT_BLENDS.flatMap(value => [
+    `sequencer.cutBlends.${value}`,
+    `sequencer.cutBlends.${value}Hint`,
   ]),
 ]
 

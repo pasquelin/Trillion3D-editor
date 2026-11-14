@@ -138,6 +138,22 @@ describe('camera cuts', () => {
     const thin = editCut(two, 'a', { duration: 0 })
     expect(thin.cuts.find(cut => cut.id === 'a')?.duration).toBe(frameDuration(base.fps))
   })
+
+  // As the reference holds a section's eases: each within the section, 0 a hard cut.
+  it('holds a cut’s eases within it, a hard cut writing none', () => {
+    const one = addCut(base, { id: 'a', cameraId: 'c', start: 0, duration: 2 * SECOND })
+    const eased = editCut(one, 'a', { easeIn: 3 * SECOND, easeOut: SECOND, blend: 'easeOut' })
+    expect(eased.cuts[0]).toMatchObject({ easeIn: 2 * SECOND, easeOut: SECOND, blend: 'easeOut' })
+    // Trimmed by a cut laid inside it, its eases shrink with it.
+    const trimmed = addCut(eased, { id: 'b', cameraId: 'c', start: SECOND / 2 })
+    expect(trimmed.cuts.find(cut => cut.id === 'a')).toMatchObject({
+      duration: SECOND / 2,
+      easeIn: SECOND / 2,
+      easeOut: SECOND / 2,
+    })
+    const hard = editCut(eased, 'a', { easeIn: 0, easeOut: 0, blend: 'cubic' })
+    expect(hard.cuts[0]).toEqual(one.cuts[0])
+  })
 })
 
 describe('events', () => {

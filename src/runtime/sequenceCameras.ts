@@ -34,12 +34,13 @@ export function createCutCameras(engine: Engine, bound: (actorId: string) => Bou
       return camera
     },
     /**
-     * The camera on air (`world.camera`) where its actor stands now, if it is one of ours: called
-     * whenever the tracks are written and each frame, after the scripts moved the actors.
+     * `camera` where its actor stands now, if it is one of ours — the one on air (`world.camera`),
+     * one a blend reads —: called whenever the tracks are written and each frame, after the scripts
+     * moved the actors.
      */
-    follow(onAir: Camera) {
-      const actorId = made.get(onAir)
-      if (actorId !== undefined) place(onAir, actorId)
+    follow(camera: Camera) {
+      const actorId = made.get(camera)
+      if (actorId !== undefined) place(camera, actorId)
     },
     has: (camera: Camera): boolean => made.has(camera),
     dispose() {

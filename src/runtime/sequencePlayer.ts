@@ -7,6 +7,7 @@ import { usToSeconds } from '@shared/domain/time'
 import { messageOf } from '@shared/guards'
 import { clamp } from '@shared/numeric'
 import { listeners } from '@/helpers/listeners'
+import { shotBlends, type EasedShot, type ShotBlend } from './cutBlend'
 import { guarded, type ScriptLog } from './scripting'
 import { createCutCameras } from './sequenceCameras'
 import { composeSequence, type ComposedSequence, type SequenceLookup } from './sequenceCompose'
@@ -108,6 +109,11 @@ export type SequencePlayer = {
   told(): boolean
   /** Whether a keyed transform track of it moves the actor `id`, a sub-sequence's included. */
   moves(actorId: string): boolean
+  /**
+   * The blend its cuts ask at its head (`shotBlends`), the cameras it names standing where their
+   * actors are; null where no shot eases there.
+   */
+  blend(): ShotBlend | null
   /** Hears each play begin and end (`PlayCourse`): a pause neither ends nor begins one. */
   onCourse(listener: (course: PlayCourse) => void): () => void
   /** The sequence let go: the camera handed back, the sounds silenced, the spawns taken away. */
@@ -139,6 +145,14 @@ export function createSequencePlayer(
   const spawned = new Map<string, SpawnedActor>()
   const bound = (actorId: string) => spawned.get(actorId) ?? host.bound(actorId)
   const cameras = createCutCameras(engine, bound)
+  /** The shots of the sequence made, where one eases: what its blends are read from. */
+  let eased: readonly EasedShot[] | null = null
+  /**
+   * The head a remake found: its blends are read there while the sequence is made again, rather
+   * than its shot put on air until the one made again stands.
+   */
+  let remadeAt: number | null = null
+  const blendAt = shotBlends(camera => cameras.follow(camera))
   const voices = host.voices?.() ?? null
   const finished = listeners()
   const course = listeners<PlayCourse>()
@@ -246,10 +260,12 @@ export function createSequencePlayer(
     if (disposed) return null
     spawnAll()
     playable ??= played?.(composed) ?? composed
+    let shots: readonly EasedShot[] | null = null
     const spec = await specOf(playable, {
       bound,
       camera: cameras.camera,
       view,
+      eased: told => (shots = told),
       completion: 'keep',
       model: waiting.model,
       voice: sound =>
@@ -271,6 +287,7 @@ export function createSequencePlayer(
       teardown()
       return null
     }
+    eased = shots
     next.onEvent((event, payload, at) => {
       if (rewriting) return
       // A remake seeks to the head the old sequence told its events up to, and the next sweep
@@ -385,6 +402,7 @@ export function createSequencePlayer(
       const { time, playing } = made
       // `held` includes playing: a play holds the frame it writes.
       const writes = held
+      remadeAt = time
       try {
         parking = true
         try {
@@ -402,6 +420,7 @@ export function createSequencePlayer(
         if (playing) made.play()
         cameras.follow(world.camera)
       } finally {
+        remadeAt = null
         // The one made again put no cut on air where it stands, or letting the old one go failed:
         // the camera goes back now.
         handBack()
@@ -550,6 +569,10 @@ export function createSequencePlayer(
       return made !== null && made.time !== placed
     },
     moves: actorId => composed.movedIds.has(actorId),
+    blend() {
+      const time = made?.time ?? remadeAt
+      return eased && time !== null ? blendAt(eased, time, usToSeconds(sequence.end)) : null
+    },
     onCourse: listener => course.on(listener),
     dispose() {
       disposed = true

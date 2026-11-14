@@ -755,6 +755,32 @@ l'éditeur compris ; l'historique est dans git.
      demande.
 - **Statut** : ouvert.
 
+## Un fondu de caméra entre deux plans
+
+- **Constat** : la piste de coupes de caméra (`cameraCutTrack.ts`, `CameraCutRun`) met le plan
+  sous la tête sur sa vue d'un coup : une section n'a ni transition d'entrée ni de sortie, et le
+  moteur ne sait pas mêler deux caméras dans une vue, comme le gestionnaire de caméra de l'éditeur
+  de référence passe d'une cible de vue à une autre.
+- **En attendant** : un plan porte ses transitions et leur courbe (`CameraCut.easeIn`, `easeOut`,
+  `blend`), et l'éditeur fait le fondu lui-même, sur la vue que la partie partage entre ses
+  séquences (`sequences.ts`, `sharedView`) : tant qu'un plan de la lecture à l'antenne est dans
+  une transition, une caméra de fondu, une seule par partie (`cutBlend.ts`, `createBlendCamera`),
+  est à l'antenne à sa place, reposée à chaque image entre le plan et la caméra d'avant — le plan
+  qui finit quand il commence, sinon la caméra du jeu, lue là où elle est —, position, rotation et
+  optique ; la transition finie, la vue revient au plan et plus rien n'est écrit. La transition se
+  lit à la tête de la lecture (`shotBlends`), pas à l'horloge : en pause comme sous la tête qu'on
+  déplace, l'onglet de la séquence montre le même fondu par la même vue partagée
+  (`sequencePreview.ts`). Pendant un fondu depuis la caméra du jeu, celle-ci ne bouge que si un
+  script la bouge : le rig n'avance plus le contrôleur dès qu'une autre caméra est à l'antenne
+  (section précédente, point 6).
+- **À ajouter au moteur** :
+  1. une transition d'entrée et de sortie par section de la piste de coupes, avec sa courbe : celle
+     du premier plan depuis la caméra de la vue, celle du dernier vers elle, entre deux plans de
+     l'un à l'autre ;
+  2. un fondu de vue entre deux caméras (position, rotation et optique mêlées) qu'une piste comme
+     une page demandent, la caméra du jeu avançant pendant le fondu.
+- **Statut** : ouvert.
+
 ## La mesure du GPU d'un monde déjà ouvert
 
 - **Constat** : un monde ouvert sur le préréglage `auto` lit une fois, à son ouverture, le résultat

@@ -157,3 +157,24 @@ describe('the engine’s own settings of an event and a sound, by action', () =>
     expect(await thenOf()).toBeUndefined()
   })
 })
+
+describe('a camera cut’s eases, by action', () => {
+  it('sets each ease within the cut and its blend, each edit one undo step', async () => {
+    const path = await created()
+    sequenceDocuments.hold(path, {
+      ...sequenceDocuments.held(path).value,
+      cuts: [{ id: 'c', cameraId: 'cam', start: 0, duration: 2_000_000 }],
+    })
+    const cutOf = () => sequenceDocuments.held(path).value.cuts[0]
+
+    await ok('levelSequence.editCut', { path, cutId: 'c', easeIn: 0.5, easeOut: 9 })
+    await ok('levelSequence.editCut', { path, cutId: 'c', blend: 'linear' })
+    expect(cutOf()).toMatchObject({ easeIn: 500_000, easeOut: 2_000_000, blend: 'linear' })
+
+    await ok('levelSequence.undo', { path })
+    expect(cutOf()).toMatchObject({ easeIn: 500_000, easeOut: 2_000_000 })
+    expect(cutOf()?.blend).toBeUndefined()
+    await ok('levelSequence.editCut', { path, cutId: 'c', easeIn: 0, easeOut: 0 })
+    expect(cutOf()).toEqual({ id: 'c', cameraId: 'cam', start: 0, duration: 2_000_000 })
+  })
+})

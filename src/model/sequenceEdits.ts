@@ -1,5 +1,6 @@
 import { sameOrder } from '@shared/collections'
 import { frameDuration, snapToFrame, type Us } from '@shared/domain/time'
+import { defined } from '@shared/guards'
 import {
   sideHandle,
   keepsWeights,
@@ -9,6 +10,7 @@ import {
 } from '@/runtime/sequenceCurve'
 import type { Actor } from './level'
 import {
+  DEFAULT_CUT_BLEND,
   emptyChannels,
   isAutoMode,
   trackFacts,
@@ -576,6 +578,21 @@ export const keyTimes = (sequence: Sequence): Us[] =>
 const sortedCuts = (cuts: readonly CameraCut[]) => [...cuts].sort((a, b) => a.start - b.start)
 
 /**
+ * `cut` with each ease held to its length, as the reference holds a section's, none written where
+ * it is 0 nor a blend that is the default: a hard cut leaves the file as it was.
+ */
+function heldCut(cut: CameraCut): CameraCut {
+  const { easeIn, easeOut, blend, ...rest } = cut
+  const held = (ease: Us | undefined) => Math.min(ease ?? 0, cut.duration)
+  return {
+    ...rest,
+    ...(held(easeIn) > 0 ? { easeIn: held(easeIn) } : {}),
+    ...(held(easeOut) > 0 ? { easeOut: held(easeOut) } : {}),
+    ...(blend && blend !== DEFAULT_CUT_BLEND ? { blend } : {}),
+  }
+}
+
+/**
  * A camera on air from `start` — « add camera cut »: to the next cut, or to the end of
  * the playback range when none follows, and the cut it falls in ends where it starts.
  */
@@ -591,13 +608,16 @@ export function addCut(
     if (other.start === cut.start) return []
     const end = other.start + other.duration
     if (other.start < cut.start && end > cut.start)
-      return [{ ...other, duration: cut.start - other.start }]
+      return [heldCut({ ...other, duration: cut.start - other.start })]
     return [other]
   })
-  return { ...sequence, cuts: [...cuts, { ...cut, duration }] }
+  return { ...sequence, cuts: [...cuts, heldCut({ ...cut, duration })] }
 }
 
-/** A cut moved, trimmed or given another camera, held between its neighbours. */
+/**
+ * A cut moved, trimmed, given another camera or other eases, held between its neighbours, its
+ * eases within it.
+ */
 export function editCut(
   sequence: Sequence,
   cutId: string,
@@ -614,7 +634,7 @@ export function editCut(
   const ceiling = ordered[at + 1]?.start ?? Number.POSITIVE_INFINITY
   const start = Math.min(Math.max(change.start ?? cut.start, floor), ceiling - frame)
   const duration = Math.max(frame, Math.min(change.duration ?? cut.duration, ceiling - start))
-  const next: CameraCut = { ...cut, cameraId: change.cameraId ?? cut.cameraId, start, duration }
+  const next = heldCut({ ...cut, ...defined(change), start, duration })
   return { ...sequence, cuts: sequence.cuts.map(one => (one.id === cutId ? next : one)) }
 }
 
