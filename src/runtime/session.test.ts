@@ -277,6 +277,7 @@ function hostOf(world: World, own: Partial<SessionHost> = {}): SessionHost {
     saved: {},
     restart: () => {},
     loadScene: () => {},
+    openScene: () => {},
     newGame: () => {},
     paused: () => false,
     pause: () => {},
@@ -679,7 +680,8 @@ describe('a run the game left while it was made', () => {
 
 describe('a button of an interface, clicked', () => {
   // What it does itself, no script needed: through the paths game.playSequence and a trigger's
-  // door take, once a click, and never once the run is over.
+  // door take — a step with no code, which a change of scene under way silences —, once a click,
+  // and never once the run is over. Closing its interface is the interfaces' own.
   it('plays its sequence with its settings, opens its scene once, and does nothing after the run', async () => {
     const held = world()
     const heard: { bridge: GuiBridge | null; scenes: [string, string | undefined][] } = {
@@ -693,12 +695,21 @@ describe('a button of an interface, clicked', () => {
         begin: (_paths, bridge) => void (heard.bridge = bridge),
         end: () => void (heard.bridge = null),
       },
-      loadScene: (scene, start) => void heard.scenes.push([scene, start]),
+      openScene: (scene, start) => void heard.scenes.push([scene, start]),
     })
     const session = await startSession(host, levelOf())
     const button = { gui: 'GUI/Menu.ui.json', name: 'Play' }
     const click = (bridge: GuiBridge | null) => {
-      bridge?.click({ kind: 'playSequence', sequence: 'Intro', loop: true, hideHud: true }, button)
+      bridge?.click(
+        {
+          kind: 'playSequence',
+          sequence: 'Intro',
+          loop: true,
+          hideHud: true,
+          closeInterface: true,
+        },
+        button,
+      )
       bridge?.click(
         { kind: 'openScene', travel: { scene: 'Scenes/House.scene.json', start: 'Door' } },
         button,

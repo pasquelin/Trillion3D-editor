@@ -49,6 +49,12 @@ const menu = documentOf([
     interaction: { action: 'start', focusable: false, cursor: 'pointer' },
     onClick: { kind: 'playSequence', sequence: 'Intro', loop: true },
   },
+  {
+    ...newUiElement('button', () => 'intro'),
+    name: 'Intro',
+    place: fixed(10, 300, 100, 40),
+    onClick: { kind: 'playSequence', sequence: 'Intro', closeInterface: true },
+  },
 ])
 
 const FILES: Record<string, UiDocument> = {
@@ -233,6 +239,22 @@ describe('the hand on an interface', () => {
     press('pointerdown', 20, 210)
     press('pointerup', 20, 210)
     expect(heard.clicks).toHaveLength(1)
+  })
+
+  // Seen in play: a menu's button played the intro, and the menu stayed over it.
+  it('closes the interface a button belongs to once its click has run, when it asks', async () => {
+    const { layer, heard } = await setup(['Menu'])
+    layer.update()
+
+    press('pointerdown', 20, 210)
+    press('pointerup', 20, 210)
+    expect(layer.api.isOpen('Menu')).toBe(true)
+
+    press('pointerdown', 20, 310)
+    press('pointerup', 20, 310)
+    expect(heard.clicks.map(one => one.from.name)).toEqual(['Start', 'Intro'])
+    expect(layer.api.isOpen('Menu')).toBe(false)
+    expect(heard.events).toEqual(['UiClosed GUI/Menu.ui.json'])
   })
 
   it('lets a press on a HUD through to the game', async () => {

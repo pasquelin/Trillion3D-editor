@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { SEQUENCES } from '@shared/domain/asset'
 import { UI_CLICK_KINDS, type UiClick } from '@shared/domain/ui'
 import { AssetField } from '@/components/AssetField/AssetField'
+import { ToggleRow } from '@/components/rows'
 import { ownGesture } from '@/core/gesture'
 import { ThenChoiceRows } from '@/features/details/ChangeSceneSection'
 import {
@@ -26,8 +27,9 @@ type ClickChange = (click: Record<string, unknown> | null) => void
 /**
  * On click: what a button does itself, no script needed, besides telling the scripts its action —
  * nothing, take the player to a scene and a Player Start there, or play a sequence anew with a
- * Sequence Player's settings, each at its default until changed. Another choice starts with
- * nothing named. Each edit writes the whole click, which `gui.updateElement` replaces.
+ * Sequence Player's settings, each at its default until changed —, and whether its interface
+ * closes once it has. Another choice starts with nothing named, its interface closing as it did.
+ * Each edit writes the whole click, which `gui.updateElement` replaces.
  */
 export function GuiClickRows({
   elementId,
@@ -51,12 +53,42 @@ export function GuiClickRows({
         sceneHint={t('gui.hints.clickScene')}
         sceneScId="gui.onClick.scene"
         startScId="gui.onClick.start"
-        onChange={onChange}
+        // The button's own, not the choice's: another choice, another scene, keep it.
+        onChange={next =>
+          onChange(next && click?.closeInterface ? { ...next, closeInterface: true } : next)
+        }
       />
+      {click?.kind === 'openScene' && (
+        <CloseRow
+          value={click.closeInterface ?? false}
+          onChange={closeInterface => onChange({ ...click, closeInterface })}
+        />
+      )}
       {click?.kind === 'playSequence' && (
         <PlayRows elementId={elementId} click={click} onChange={onChange} />
       )}
     </>
+  )
+}
+
+/** Close this interface: once the click has run, as a script closes one, its menu leaves. */
+function CloseRow({
+  value,
+  onChange,
+}: {
+  value: boolean
+  onChange(close: true | undefined): void
+}) {
+  const { t } = useTranslation()
+  return (
+    <ToggleRow
+      label={t('gui.fields.closeInterface')}
+      hint={t('gui.hints.closeInterface')}
+      value={value}
+      scId="gui.onClick.closeInterface"
+      // Off is left out of the file, as every setting at its default.
+      onChange={close => onChange(close || undefined)}
+    />
   )
 }
 
@@ -102,6 +134,10 @@ function PlayRows({
         onChange={ownGesture((sequence: string | null) =>
           write({ ...latest.current, sequence: sequence ?? undefined }),
         )}
+      />
+      <CloseRow
+        value={click.closeInterface ?? false}
+        onChange={closeInterface => write({ ...latest.current, closeInterface })}
       />
       <PlaySettingsSections host={host} />
     </>

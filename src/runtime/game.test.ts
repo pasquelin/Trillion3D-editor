@@ -699,7 +699,7 @@ describe('a game of several scenes', () => {
     expect(run.levels.map(level => level.name)).toEqual(['Main', 'Maison', 'Maison'])
   })
 
-  it('travels once to a scene asked again while it waits or is read, as a button clicked twice', async () => {
+  it('travels once to a scene a script asks again while it waits or is read', async () => {
     let reading = () => {}
     const held = new Promise<void>(resolve => (reading = resolve))
     const { said, frame } = await playing({
@@ -712,7 +712,7 @@ describe('a game of several scenes', () => {
         },
       },
     })
-    // Twice in a frame, then again while the house is read: the scene left still takes clicks.
+    // Twice in a frame, then again while the house is read: the scene left still runs its scripts.
     run.host?.loadScene('Maison', 'Porte')
     run.host?.loadScene('Maison', 'Porte')
     await frame()
@@ -723,6 +723,33 @@ describe('a game of several scenes', () => {
     await frame()
     expect(run.levels.map(level => level.name)).toEqual(['Main', 'Maison'])
     expect(run.stopped).toBe(1)
+    expect(said.join('\n')).not.toContain('is dropped')
+  })
+
+  // Seen in review: an event opened the house; while it was read, the sequence's end opened the
+  // main scene, and the player saw the house, then at once the main scene.
+  it('takes a no-code step of the scene left nowhere once a change of scene is under way', async () => {
+    let reading = () => {}
+    const held = new Promise<void>(resolve => (reading = resolve))
+    const { said, frame } = await playing({
+      levelPath: MAIN,
+      scenes: {
+        list: async () => [MAIN, HOUSE],
+        read: async path => {
+          if (path === HOUSE) await held
+          return emptyLevel(path === HOUSE ? 'Maison' : 'Main')
+        },
+      },
+    })
+    run.host?.openScene('Maison', 'Porte')
+    await frame()
+    // The scene left still plays while the house is read: its next step asks for another.
+    run.host?.openScene('Main')
+    reading()
+    await vi.waitFor(() => expect(run.levels).toHaveLength(2))
+    await frame()
+    await frame()
+    expect(run.levels.map(level => level.name)).toEqual(['Main', 'Maison'])
     expect(said.join('\n')).not.toContain('is dropped')
   })
 

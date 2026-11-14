@@ -27,7 +27,8 @@ import { elementById, flattened, mapped, parentOf } from './uiTree'
  * A level shows from the start the interfaces of its game mode (`gameModeOf`: its `settings.gui`,
  * else its project's); scripts open and close any other (`game.ui.open('PauseMenu')`). The last
  * opened is on top. Bindings are read every frame. A button's `onClick` — a scene opened, a
- * sequence played — goes to the running level after its `UiAction`, no script needed.
+ * sequence played — goes to the running level after its `UiAction`, no script needed, and closes
+ * its interface after it where it asks.
  */
 
 /** The properties a binding can drive. ADS's format leaves `property` open; these three answer. */
@@ -415,8 +416,11 @@ export function createGuiLayer(options: GuiLayerOptions): GuiLayer {
     })
     // After the scripts: one saving the game as the player leaves sees it saved in time, as a
     // trigger's door.
-    if (element.type === 'button' && element.onClick)
-      bridge?.click(element.onClick, { gui: path, name: element.name })
+    if (element.type !== 'button' || !element.onClick) return
+    bridge?.click(element.onClick, { gui: path, name: element.name })
+    // Then its interface, where it asks, as a script closes one: a menu leaves the screen to the
+    // intro it plays.
+    if (element.onClick.closeInterface) close(path)
   }
 
   const take = (event: Event) => {

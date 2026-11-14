@@ -1,5 +1,6 @@
 import type { ActorHandle, Game, ScriptDefinition, UiActionEvent } from '@game'
 import type { Object3D } from 'trillion3d'
+import type { SceneTravel } from '@/model/level'
 import { bodyOf, componentsOf, createActorHandle, type ActorCore, type ActorWorld } from './actors'
 import type { PlayerRig } from './character'
 import { bodySamples, insideTrigger } from './components'
@@ -21,6 +22,8 @@ type ScriptsDeps = {
   watched?: ReadonlySet<string>
   /** The player entered one of `watched`, after its scripts heard it. */
   entered?(id: string): void
+  /** A volume's door takes the player to another scene: a step with no code, as a button's click. */
+  openScene(travel: SceneTravel): void
 }
 
 export type ScriptsOfActors = {
@@ -41,7 +44,7 @@ type Trigger = {
   scripts: ScriptInstance[]
   inside: boolean
   /** The scene the volume takes the player to (`changeScene`), if any. */
-  travel: { scene: string; start?: string } | undefined
+  travel: SceneTravel | undefined
   /** Whether a sequence player waits on it (`watched`). */
   plays: boolean
   /**
@@ -139,8 +142,7 @@ export async function attachScripts(deps: ScriptsDeps): Promise<ScriptsOfActors>
       // As its scripts do, from the first frame; before a change of scene, which ends the run.
       if (inside && trigger.plays) deps.entered?.(trigger.core.id)
       // After its scripts: one saving the score as the player walks out sees it saved in time.
-      if (inside && armed && trigger.travel)
-        game.loadScene(trigger.travel.scene, { start: trigger.travel.start })
+      if (inside && armed && trigger.travel) deps.openScene(trigger.travel)
     }
   }
 
