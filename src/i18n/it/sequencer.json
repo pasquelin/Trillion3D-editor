@@ -354,7 +354,9 @@
       "cutEaseOut": "Lascia prima uno spazio dopo questo stacco, oppure imposta la transizione in entrata dello stacco successivo: è lei che passa dall’uno all’altro.",
       "cutBlend": "Dai prima a questo stacco una transizione in entrata o in uscita.",
       "lookAt": "Scegli prima, in «Guarda», il collegamento che la camera tiene nell’inquadratura.",
-      "follow": "Scegli prima, in «Segui», il collegamento di cui la camera segue la posizione."
+      "follow": "Scegli prima, in «Segui», il collegamento di cui la camera segue la posizione.",
+      "focusOn": "Scegli prima, in «Metti a fuoco su», il collegamento che la camera mantiene nitido.",
+      "focusLens": "Imposta prima la «Proiezione» della camera su «Prospettiva»: una camera ortografica non ha obiettivo, nulla di essa va a fuoco."
     },
     "markPlayer": "Riprodotta dal giocatore",
     "markPlayerHint": "Il collegamento diventa quello del giocatore: ovunque la sequenza venga riprodotta, le sue tracce animano la pedina che il giocatore controlla, qualunque sia l’attore che nomina qui. Il Sequencer lo mostra in anteprima su quell’attore.",
@@ -373,7 +375,11 @@
       "follow": "Segui",
       "followHint": "Il collegamento di cui questa camera segue la posizione, a ogni fotogramma, come un attore agganciato: la posizione delle sue chiavi si legge a partire da quella del bersaglio. Non ruota con il bersaglio: «Guarda» lo punta.",
       "followOffset": "Scostamento di inseguimento (m)",
-      "followOffsetHint": "Dove si trova la camera rispetto al bersaglio, in metri, negli assi del mondo: 0; 2; 6 la tiene due metri sopra il bersaglio e sei metri più lontano sull’asse Z."
+      "followOffsetHint": "Dove si trova la camera rispetto al bersaglio, in metri, negli assi del mondo: 0; 2; 6 la tiene due metri sopra il bersaglio e sei metri più lontano sull’asse Z.",
+      "focusOn": "Metti a fuoco su",
+      "focusOnHint": "Il collegamento che questa camera mantiene nitido, a ogni fotogramma, finché è la vista, nel gioco come nella vista attraverso gli stacchi: la sua distanza si misura lungo lo sguardo, qualunque sia il «Metodo» di messa a fuoco della camera, con la sua apertura e la sua transizione. Un bersaglio che non viene riprodotto mantiene l’ultima distanza.",
+      "focusOffset": "Punto a fuoco (m)",
+      "focusOffsetHint": "Dove mettere a fuoco sul bersaglio, in metri dalla sua origine e nel suo sistema di riferimento: il punto ruota con esso. 0 ; 1,6 ; 0 mantiene nitidi gli occhi di un personaggio in piedi."
     },
     "log": {
       "playerNoScene": "{{path}}: nessun Lettore di sequenze è stato posizionato per riprodurla, perché nessuna scena era aperta. Apri la scena che deve riprodurla, posizionaci un Lettore di sequenze (Posiziona attori), poi scegli questa sequenza nei suoi Dettagli.",

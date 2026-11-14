@@ -17,7 +17,6 @@ import { FIELD_WORDS, JOINT_MOTORS, SENSOR_CHOICES } from '@/features/details/pr
 import { SKY_GROUPS } from '@/features/details/skyRows'
 import {
   CAMERA_PROJECTIONS,
-  FOCUS_METHODS,
   LIGHTS,
   MATERIAL_KINDS,
   PHYSICAL_SLOTS,
@@ -427,7 +426,6 @@ const COMPOSED_KEYS: readonly string[] = [
   ...[...TEXTURE_SLOTS, ...PHYSICAL_SLOTS].map(slot => `inspector.fields.${slot}`),
   ...LIGHTS.flatMap(light => [`details.lights.${light}`, `lights.${light}Hint`]),
   ...CAMERA_PROJECTIONS.map(projection => `details.cameraProjections.${projection}`),
-  ...FOCUS_METHODS.map(method => `details.focusMethods.${method}`),
   ...SENSOR_CHOICES.map(sensor => `details.sensorPresets.${sensor}`),
   ...CATEGORIES.flatMap(category => [
     `details.categories.${category}`,

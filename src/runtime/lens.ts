@@ -1,11 +1,13 @@
-import type { Camera, CameraPostProcessSettings } from 'trillion3d'
-import type { ActorOf, JsonValue, Vec3 } from '@/model/level'
-import { TO_DEGREES } from '@shared/vec3'
+import type { Camera, CameraPostProcessSettings, CineCamera } from 'trillion3d'
+import { cineCamera, engineLoaded } from '@/engine/loadEngine'
+import type { ActorOf, JsonValue } from '@/model/level'
+import { writeOrNote } from '@shared/guards'
 
 /**
  * A camera actor's optics — its projection, field of view or orthographic height, near and far
  * distances, zoom, overscan, the shape its picture keeps — and its own post-process, on the engine
- * camera a view draws through.
+ * camera a view draws through; and its lens, where it names one, on the engine's cine camera
+ * (`camera.cine`), whose field, shape and depth of field follow from it.
  * Shared by the camera panes of the editor and by the game's camera, so both frame alike.
  */
 
@@ -23,7 +25,7 @@ type Sensor = { width: number; height: number }
 
 /**
  * The reference's filmback presets a camera's sensor is picked among, the common ones only, by
- * name; any other size is a custom one.
+ * name; any other size is a custom one. The engine's cine camera takes a size and names none.
  */
 export const SENSORS = {
   digitalFilm: { width: 23.76, height: 13.365 },
@@ -40,91 +42,131 @@ export const SENSOR_PRESETS = Object.keys(SENSORS).filter(
   (name): name is SensorPreset => name in SENSORS,
 )
 
-/** The reference's default filmback, the 16:9 digital film's. */
-export const DEFAULT_SENSOR_PRESET: SensorPreset = 'digitalFilm'
-const DEFAULT_SENSOR: Sensor = SENSORS[DEFAULT_SENSOR_PRESET]
-
-export const sensorOf = (actor: ActorOf<'camera'>): Sensor => ({
-  width: actor.sensorWidth ?? DEFAULT_SENSOR.width,
-  height: actor.sensorHeight ?? DEFAULT_SENSOR.height,
-})
-
 /** The preset `sensor` is the size of, or null for a custom one. */
 export const presetOf = (sensor: Sensor): SensorPreset | null =>
   SENSOR_PRESETS.find(
     name => SENSORS[name].width === sensor.width && SENSORS[name].height === sensor.height,
   ) ?? null
 
-/**
- * The vertical field, in degrees, a lens of `focalLength` millimetres gives on a sensor
- * `sensorHeight` high — the engine's `fov` is top to bottom (`Camera.fov`). It is the reference's
- * horizontal field on its width wherever the picture has the sensor's shape; on another, the
- * height is kept and the width follows, as the engine frames.
- */
-const fovOfLens = (focalLength: number, sensorHeight: number): number =>
-  2 * Math.atan(sensorHeight / (2 * focalLength)) * TO_DEGREES
+/** The focus method the editor adds to the engine's (`FOCUS_METHODS`): a distance it measures to
+ *  an actor at every frame and writes as the cine camera's manual focus (`cameraFocus.ts`). */
+export const TRACKING = 'tracking'
+/** What a camera hands the world's depth of field where its lens names no method: nothing, the
+ *  level's kept — the engine's cine camera focuses manually by default, an actor not. */
+export const NO_FOCUS = 'doNotOverride'
 
-/** The field the camera draws: its lens's where it has a focal length, its own `fov` otherwise. */
-export function fovOf(actor: ActorOf<'camera'>): number {
-  const { focalLength } = actor
-  return focalLength === undefined ? actor.fov : fovOfLens(focalLength, sensorOf(actor).height)
+/** The method `actor` focuses by: its lens's, else none of its own. */
+export function focusMethodOf(actor: ActorOf<'camera'>): string {
+  const method = actor.cine?.focusMethod
+  return typeof method === 'string' ? method : NO_FOCUS
 }
 
 /**
- * The shape a constrained picture keeps: with a lens, the sensor's, as the reference's cine
- * camera; else the one it names.
+ * Why a sequence's keys of `actor`'s focus distance show nothing, null where they show: only a
+ * manual focus reads it; a tracked one — its method, or its binding focusing on another
+ * (`focusing`, `focusOn`) — measures its own each frame, over the keys.
  */
-export function aspectOf(actor: ActorOf<'camera'>): number {
-  if (actor.focalLength === undefined) return actor.aspectRatio ?? WIDESCREEN
-  const { width, height } = sensorOf(actor)
-  return width / height
+export function focusDistanceSkipped(actor: ActorOf<'camera'>, focusing: boolean): string | null {
+  if (actor.projection === 'orthographic')
+    return 'an orthographic camera has no lens: its focus distance plays no part'
+  const method = focusing ? TRACKING : focusMethodOf(actor)
+  if (method === 'manual') return null
+  if (method === TRACKING)
+    return `the camera's focus tracks ${focusing ? 'the binding it focuses on (focusOn)' : 'its focusActor'}: its distance is measured to it at each frame, over the keys`
+  return `the camera hands the depth of field no manual focus (cine.focusMethod ${method}): its focusDistance shows once its focusMethod is manual (level.updateActor)`
 }
 
-/** The reference cine camera's own lens where the actor names none. */
-const APERTURE = 2.8
-const BLADES = 7
-/** Metres in focus where a manual focus names none. */
-export const FOCUS_DISTANCE = 10
+/** Whether `actor` is drawn through the engine's cine camera: a perspective one naming a lens. */
+export const isCine = (actor: ActorOf<'camera'>): boolean =>
+  actor.projection !== 'orthographic' &&
+  Object.values(actor.cine ?? {}).some(value => value !== null)
+
+/** A cine camera's lens at the engine's defaults, read for its fields' names: made at the first
+ *  ask, the engine loaded. */
+let lensAtRest: Readonly<Record<string, number>> | null = null
+
+/** Whether `field` is one of the cine camera's own — its lens's, or its focus method —, which a
+ *  plain camera has not. */
+export const isCineField = (field: string): boolean =>
+  field === 'focusMethod' || field in (lensAtRest ??= cineCamera().lens)
+
+/** Whether `camera` is the engine's cine camera. */
+export const isCineCamera = (camera: Camera): camera is CineCamera => 'isCineCamera' in camera
 
 /**
- * What a camera sets of the world's depth of field while it is the view: the distance in focus —
- * a fixed one, or one measured to an actor —, how that distance eases, and its lens. Null where it
- * focuses nothing of its own (method none, or an orthographic camera, which has no lens).
+ * `actor`'s lens written on `camera`, field by field by the engine's names — one the lens has not
+ * (`CineCamera.lens`), or out of its range, is refused and the others written —; its method, the
+ * editor's tracking a manual focus whose distance the editor writes. Where it names no focal
+ * length, the camera frames by its field of view, which sets the focal length that gives it (the
+ * engine's `fov`), on a film cropped to the shape a constrained picture keeps. Returns what it
+ * refused, with why.
  */
-export type Focus = {
-  /** Metres in focus; with a tracked actor, where it starts until the actor is found. */
-  distance: number
-  /** The actor tracked, by id, and the point on it in its own frame; null for a manual focus. */
-  tracked: { actorId: string; offset: Vec3 } | null
-  /** How fast the distance eases to a new one (`focusSmoothing`); 0 at once. */
-  smoothing: number
-  aperture: number
-  bladeCount: number
-  /** The sensor's height: the pass's sensor is that high at the shape the picture is drawn at. */
-  sensorHeight: number
-}
-
-const NO_OFFSET: Vec3 = [0, 0, 0]
-
-export function focusOf(actor: ActorOf<'camera'>): Focus | null {
-  const method = actor.focusMethod ?? 'none'
-  if (method === 'none' || actor.projection === 'orthographic') return null
-  const tracked =
-    method === 'tracking' && actor.focusActor
-      ? { actorId: actor.focusActor, offset: actor.focusOffset ?? NO_OFFSET }
-      : null
-  return {
-    distance: actor.focusDistance ?? FOCUS_DISTANCE,
-    tracked,
-    smoothing: actor.focusSmoothing ?? 0,
-    aperture: actor.aperture ?? APERTURE,
-    bladeCount: actor.bladeCount ?? BLADES,
-    sensorHeight: sensorOf(actor).height,
+export function dressCine(camera: CineCamera, actor: ActorOf<'camera'>): string[] {
+  const lens = actor.cine ?? {}
+  const named = (field: string) => lens[field] !== undefined && lens[field] !== null
+  let refused: string[] = []
+  // Twice: the engine holds the current focal length, aperture and focus to the lens' limits at
+  // each write, so every limit stands before the values it holds are written again.
+  for (let round = 0; round < 2; round++) {
+    refused = []
+    for (const [field, value] of Object.entries(lens)) {
+      if (value === null || field === 'focusMethod') continue
+      if (!(field in camera.lens)) refused.push(`${field}: no field of the cine camera's lens`)
+      else writeOrNote(() => Reflect.set(camera, field, value), field, refused)
+    }
   }
+  const method = focusMethodOf(actor)
+  const engineMethod = method === TRACKING ? 'manual' : method
+  writeOrNote(() => Reflect.set(camera, 'focusMethod', engineMethod), 'focusMethod', refused)
+  if (named('focalLength')) return refused
+  if (actor.constrainAspectRatio && actor.aspectRatio !== undefined && !named('cropAspectRatio'))
+    writeOrNote(() => (camera.cropAspectRatio = actor.aspectRatio ?? 0), 'aspectRatio', refused)
+  camera.fov = actor.fov
+  return refused
 }
 
-/** What the lens rows show for a camera that names none: the reference cine camera's own. */
-export const LENS_DEFAULTS = { focalLength: 35, aperture: APERTURE, bladeCount: BLADES }
+/** What the engine's cine camera made for a camera actor holds: its field, its shape, its lens. */
+type Reading = { fov: number; aspect: number; values: Readonly<Record<string, unknown>> }
+
+/** Each actor's reading, made once per actor. */
+const readings = new WeakMap<ActorOf<'camera'>, Reading>()
+
+/**
+ * What `actor`'s lens gives, as the engine's cine camera works it out — on one made for the
+ * reading (`dressCine`) —: its field of view, its shape, and every field of its lens and its
+ * method, those it names none of worked out (a focal length from its field of view) or the
+ * engine's; null for an orthographic camera, which has no lens, or before the engine is in, which
+ * draws nothing yet.
+ */
+function readingOf(actor: ActorOf<'camera'>): Reading | null {
+  if (actor.projection === 'orthographic' || !engineLoaded()) return null
+  let read = readings.get(actor)
+  if (!read) {
+    const camera = cineCamera()
+    dressCine(camera, actor)
+    const values = { ...camera.lens, focusMethod: camera.focusMethod }
+    read = { fov: camera.fov, aspect: camera.aspect, values }
+    readings.set(actor, read)
+  }
+  return read
+}
+
+/** The field and the shape `actor`'s lens gives (`readingOf`); null for a camera without one. */
+export const opticsOf = (actor: ActorOf<'camera'>): Reading | null =>
+  isCine(actor) ? readingOf(actor) : null
+
+/** What `actor`'s cine camera holds in `field` of its lens, as `readingOf` reads it. */
+export const cineValueOf = (actor: ActorOf<'camera'>, field: string): unknown =>
+  readingOf(actor)?.values[field]
+
+/** The focal length that gives `actor`'s lens a field of `fov` degrees, top to bottom, held to
+ *  its lens' limits: the engine's cine camera's, its `fov` written. */
+export function focalLengthFor(actor: ActorOf<'camera'>, fov: number): number {
+  const camera = cineCamera()
+  dressCine(camera, actor)
+  camera.fov = fov
+  return camera.focalLength
+}
 
 export type Lens = {
   projection: 'perspective' | 'orthographic'
@@ -144,18 +186,22 @@ export type Lens = {
   postWeight: number
 }
 
-export const lensOf = (actor: ActorOf<'camera'>): Lens => ({
-  projection: actor.projection ?? 'perspective',
-  fov: fovOf(actor),
-  near: actor.near ?? NEAR,
-  far: actor.far ?? FAR,
-  zoom: actor.zoom ?? 1,
-  halfHeight: (actor.orthoHeight ?? ORTHO_HEIGHT) / 2,
-  overscan: actor.overscan ?? 0,
-  aspect: actor.constrainAspectRatio ? aspectOf(actor) : null,
-  post: actor.postProcess ?? null,
-  postWeight: actor.postProcessWeight ?? 1,
-})
+/** `actor`'s optics: with a lens, the field and the shape its cine camera gives (`opticsOf`). */
+export function lensOf(actor: ActorOf<'camera'>): Lens {
+  const cine = opticsOf(actor)
+  return {
+    projection: actor.projection ?? 'perspective',
+    fov: cine?.fov ?? actor.fov,
+    near: actor.near ?? NEAR,
+    far: actor.far ?? FAR,
+    zoom: actor.zoom ?? 1,
+    halfHeight: (actor.orthoHeight ?? ORTHO_HEIGHT) / 2,
+    overscan: actor.overscan ?? 0,
+    aspect: actor.constrainAspectRatio ? (cine?.aspect ?? actor.aspectRatio ?? WIDESCREEN) : null,
+    post: actor.postProcess ?? null,
+    postWeight: actor.postProcessWeight ?? 1,
+  }
+}
 
 /** What a lens holds beside its optics when it is no camera actor's: the editor's own eye. */
 export const BARE_LENS: Pick<Lens, 'overscan' | 'aspect' | 'post' | 'postWeight'> = {
@@ -183,10 +229,17 @@ export const lensFields = (lens: Lens) => ({
   postProcessBlendWeight: lens.postWeight,
 })
 
-/** The optics and the post-process written on `camera`; a write of what it holds costs the engine
- *  nothing and draws nothing, so each is written as it stands. */
+/**
+ * The optics and the post-process written on `camera`; a write of what it holds costs the engine
+ * nothing and draws nothing, so each is written as it stands. A cine camera keeps the field and
+ * the shape its lens gives, and its perspective.
+ */
 export function applyLens(camera: Camera, lens: Lens): void {
-  Object.assign(camera, lensFields(lens))
+  const fields = lensFields(lens)
+  if (isCineCamera(camera)) {
+    const { projection, fov, aspect, ...rest } = fields
+    Object.assign(camera, rest)
+  } else Object.assign(camera, fields)
   try {
     // Its fields were checked against the engine's schema as they were written
     // (`camera.setPostProcess`); the engine checks them whole again here.

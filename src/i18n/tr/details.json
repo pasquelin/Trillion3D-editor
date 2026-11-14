@@ -277,11 +277,6 @@
     "cameraLens": "Objektif",
     "cameraFocus": "Odak",
     "focusActorNone": "Yok",
-    "focusMethods": {
-      "none": "Yok",
-      "manual": "Elle",
-      "tracking": "Aktör takibi"
-    },
     "sensorPresets": {
       "digitalFilm": "Dijital sinema 16:9",
       "dslr": "DSLR 16:9",
@@ -439,12 +434,11 @@
         "wired": "Bir bağlantı bu değeri zaten veriyor: burada ayarlamak için bağlantıyı çıkarın.",
         "wirePosition": "Önce bu düğümün Konum girişine bir şey bağlayın.",
         "constrainFirst": "Görüntü ekranın şeklini aldığı sürece etkisi yok: önce “Oranları koru”yu işaretleyin.",
-        "lensFov": "Objektif bölümündeki odak uzaklığını ve sensör yüksekliğini izler: açıyı elle ayarlamak için odak uzaklığını boşaltın.",
-        "lensShape": "Odak uzaklığı varken görüntü sensörün biçimini korur: boyutunu “Objektif” bölümünden değiştirin ya da odak uzaklığını boşaltın.",
-        "sensorUnused": "Kameranın ne odak uzaklığı ne de odağı olduğu sürece etkisizdir: önce bir “Odak uzaklığı” verin ya da bir odak “Yöntemi” seçin.",
-        "focusFirst": "Odak olmadan etkisizdir: önce “Odak” bölümünden bir “Yöntem” seçin.",
-        "focusManual": "Önce “Yöntem”i “Elle” yapın.",
-        "focusTracking": "Önce “Yöntem”i “Aktör takibi” yapın."
+        "lensFov": "“Objektif” bölümündeki odak uzaklığını ve sensör yüksekliğini izler: açıyı elle ayarlamak için odak uzaklığını varsayılan değerine döndürün.",
+        "lensShape": "Odak uzaklığı varken görüntü, sensörün ve kırpmasının biçimini korur: bunları “Objektif” bölümünden değiştirin ya da odak uzaklığını varsayılan değerine döndürün.",
+        "focusFirst": "Odak olmadan etkisizdir: önce “Odak” bölümünden bir “Odak yöntemi” seçin.",
+        "focusManual": "Önce “Odak yöntemi”ni “Manuel” yapın.",
+        "focusTracking": "Önce “Odak yöntemi”ni “Aktör takibi” yapın."
       }
     },
     "copyProperty": "Kopyala",

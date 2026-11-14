@@ -6,7 +6,7 @@ import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor } from '@/model/level'
 import { emptyChannels, emptySequence, type Sequence, type SequenceKey } from '@/model/sequence'
 import { addCut, bindActors, carryActors, setKeys } from '@/model/sequenceEdits'
-import { focusLentTo } from '@/runtime/cameraFocus'
+import { focusingCamera } from '@/runtime/cameraFocus'
 import { holderOf } from '@/runtime/mounts'
 import { leaveForGood } from '@/runtime/objectGone'
 import { createStandIns } from '@/runtime/standIns'
@@ -1021,11 +1021,11 @@ describe('a sequence previewed in the viewport', () => {
     expect(viewport.sight.camera).toBe(eye)
   })
 
-  // The world's one depth of field: the cut on air lends it its focus, the level's back at the end.
-  it('hands the view the camera on air, whose focus it lays over the level’s, until its end', async () => {
+  // The world's one depth of field: the cut on air drives it, the level's back at the end.
+  it('hands the view the cine camera on air, whose focus drives the level’s, until its end', async () => {
     const made = createActor('camera', { name: 'Cam' })
     if (made.kind !== 'camera') throw new Error('a camera actor')
-    const cam: Actor = { ...made, focusMethod: 'manual', focusDistance: 3 }
+    const cam: Actor = { ...made, cine: { focusMethod: 'manual', focusDistance: 3 } }
     const node = testEngine.object.group()
     const eye = testEngine.camera.perspective()
     let drawn: () => void = () => undefined
@@ -1073,7 +1073,7 @@ describe('a sequence previewed in the viewport', () => {
     const shot = viewport.sight.camera
     // A head that stands: the focus taken at once.
     expect(viewport.focusThrough).toHaveBeenLastCalledWith(shot, Number.POSITIVE_INFINITY)
-    expect(focusLentTo(shot)?.focus.distance).toBe(3)
+    expect(focusingCamera(shot)?.focusDistance).toBe(3)
     preview.end()
     expect(viewport.focusThrough).toHaveBeenLastCalledWith(null, 0)
   })

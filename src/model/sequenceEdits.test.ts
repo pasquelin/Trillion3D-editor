@@ -298,6 +298,22 @@ describe('a camera aimed at another binding', () => {
     expect(following.bindings[0]?.follow).toEqual(both.bindings[0]?.follow)
   })
 
+  it('focuses on another binding, the look and the place kept, and stops focusing on it', () => {
+    const { bound, camera, target } = aimedOne()
+    const looking = aimCamera(bound, camera, { lookAt: { bindingId: target } })
+    const focused = aimCamera(looking, camera, {
+      focusOn: { bindingId: target, offset: [0, 1.6, 0] },
+    })
+    expect(focused.bindings[0]).toMatchObject({
+      lookAt: { bindingId: target },
+      focusOn: { bindingId: target, offset: [0, 1.6, 0] },
+    })
+    expect(() => aimCamera(bound, camera, { focusOn: { bindingId: camera } })).toThrow(/itself/)
+    const unfocused = aimCamera(focused, camera, { focusOn: null })
+    expect(unfocused.bindings[0]).not.toHaveProperty('focusOn')
+    expect(unfocused.bindings[0]?.lookAt).toEqual({ bindingId: target })
+  })
+
   it('refuses a target the sequence does not bind, and the camera itself', () => {
     const { bound, camera } = aimedOne()
     expect(() => aimCamera(bound, camera, { lookAt: { bindingId: 'none' } })).toThrow(/No binding/)
@@ -311,11 +327,13 @@ describe('a camera aimed at another binding', () => {
     const aimed = aimCamera(bound, camera, {
       lookAt: { bindingId: target },
       follow: { bindingId: target },
+      focusOn: { bindingId: target },
     })
     const kept = unbind(aimed, [target], new Set())
     expect(kept.bindings).toHaveLength(1)
     expect(kept.bindings[0]).not.toHaveProperty('lookAt')
     expect(kept.bindings[0]).not.toHaveProperty('follow')
+    expect(kept.bindings[0]).not.toHaveProperty('focusOn')
   })
 })
 

@@ -277,11 +277,6 @@
     "cameraLens": "Lensa",
     "cameraFocus": "Fokus",
     "focusActorNone": "Tidak ada",
-    "focusMethods": {
-      "none": "Tidak ada",
-      "manual": "Secara manual",
-      "tracking": "Melacak aktor"
-    },
     "sensorPresets": {
       "digitalFilm": "Film Digital 16:9",
       "dslr": "DSLR 16:9",
@@ -439,12 +434,11 @@
         "wired": "Sebuah sambungan sudah memberi nilai ini: lepaskan sambungannya untuk mengaturnya di sini.",
         "wirePosition": "Hubungkan dulu sesuatu ke masukan Position simpul ini.",
         "constrainFirst": "Tidak berpengaruh selama gambar mengikuti bentuk layar: centang dulu “Pertahankan proporsi”.",
-        "lensFov": "Mengikuti panjang fokus dan tinggi sensor di “Lensa”: kosongkan panjang fokus untuk mengatur sudut pandang secara manual.",
-        "lensShape": "Dengan panjang fokus, gambar mempertahankan bentuk sensor: ubah ukurannya di “Lensa”, atau kosongkan panjang fokus.",
-        "sensorUnused": "Tidak berpengaruh selama kamera belum punya panjang fokus maupun fokus: beri “Panjang fokus” dulu, atau pilih “Metode” fokus.",
-        "focusFirst": "Tidak berpengaruh tanpa fokus: pilih dulu “Metode” di “Fokus”.",
-        "focusManual": "Atur dulu “Metode” ke “Manual”.",
-        "focusTracking": "Atur dulu “Metode” ke “Melacak aktor”."
+        "lensFov": "Mengikuti panjang fokus dan tinggi sensor, di “Lensa”: kembalikan panjang fokus ke nilai bawaannya untuk mengatur sudut secara manual.",
+        "lensShape": "Dengan panjang fokus, gambar mempertahankan bentuk sensor dan pemotongannya: ubah keduanya di “Lensa”, atau kembalikan panjang fokus ke nilai bawaannya.",
+        "focusFirst": "Tidak berpengaruh tanpa fokus: pilih dulu “Metode fokus” di “Fokus”.",
+        "focusManual": "Setel dulu “Metode fokus” ke “Secara manual”.",
+        "focusTracking": "Setel dulu “Metode fokus” ke “Mengikuti aktor”."
       }
     },
     "copyProperty": "Salin",

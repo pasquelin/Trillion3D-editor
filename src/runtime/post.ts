@@ -1,5 +1,5 @@
 import type { Post } from '@game'
-import type { Bloom, DepthOfField, EffectPass, World } from 'trillion3d'
+import type { Bloom, CineCamera, DepthOfField, EffectPass, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { PostSettings } from '@/model/level'
 import { writeOrNote } from '@shared/guards'
@@ -16,23 +16,21 @@ import { warnRefused, writePassFields } from './objectFields'
  * material file the new post still names is kept as it is joined, built once (a slider moved
  * elsewhere neither compiles it again nor takes it out of the image while it would).
  *
- * The depth of field pass has one owner, this post: the camera on air lays its focus over the
- * level's (`lens`, `cameraFocus.ts`) — the engine draws one pass per world, and a camera's own
- * post-process takes no depth of field (`docs/fr/ecarts-moteur.md`) —, and once it gives its
- * focus back the pass is the level's again, as if the camera had never been there.
+ * The depth of field pass has one owner, this post: the cine camera on air that focuses is handed
+ * it (`focusBy`, `cameraFocus.ts`), and its lens takes the pass over the level's — the engine
+ * draws one pass per world, which its cine camera drives (`CineCamera.depthOfField`), and a
+ * camera's own post-process takes no depth of field (`docs/fr/ecarts-moteur.md`) —; once it is
+ * taken back, the pass is the level's again, as if the camera had never been there.
  */
 type LivePost = {
   /** Writes `post`; returns the fields the engine refused, with its reasons. */
   apply(post: PostSettings | undefined): string[]
   /**
-   * The depth of field fields the camera on air sets over the level's, by the pass's names; null
-   * gives the level's back. A pass is made for a camera that focuses over a level that has none,
-   * and taken away with its focus.
+   * The cine camera on air whose lens drives the pass, null for none: the one before is taken it
+   * and what it wrote given back. A pass is made for a camera that focuses over a level that has
+   * none, and taken away with it.
    */
-  lens(fields: Readonly<Record<LensField, number>> | null): void
-  /** One of the camera's fields written again — a tracked focus moves at every frame —, the
-   *  rest left as it is; nothing while no camera sets its focus. */
-  tune(field: 'focusDistance' | 'sensorWidth', value: number): void
+  focusBy(camera: CineCamera | null): void
   /** The scripts' `game.post`. */
   readonly handle: Post
   /** The world back as it was, the depth of field pass and the material files taken away. */
@@ -41,14 +39,17 @@ type LivePost = {
 
 const isBloom = (pass: EffectPass): pass is Bloom => pass.kind === 'bloom'
 
-/** The depth of field fields a camera's focus sets: its distance, its lens and its sensor. */
-export type LensField =
-  | 'focusDistance'
-  | 'aperture'
-  | 'bladeCount'
-  | 'sensorWidth'
-  | 'squeezeFactor'
-  | 'aspectRatioScalar'
+/** The pass's fields a cine camera writes over the level's as it is handed it: its focus, its
+ *  lens and its film (`CineCamera.depthOfField`). */
+const HANDED = [
+  'focusDistance',
+  'aperture',
+  'minAperture',
+  'bladeCount',
+  'sensorWidth',
+  'squeezeFactor',
+  'aspectRatioScalar',
+]
 
 /**
  * Gives a pass back the values a post took from it; one refused — the pass changed meanwhile, by a
@@ -74,9 +75,14 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
   /** The same for the depth of field pass, kept from one post to the next: a new pass on every
    *  step of a slider would pop the blur out while it is made. */
   let lensRest: Record<string, unknown> = {}
-  /** The level's depth of field as its post names it, and the camera's fields laid over it. */
+  /** The level's depth of field as its post names it. */
   let levelLens: Record<string, unknown> | undefined
-  let cameraLens: Record<LensField, number> | null = null
+  /** The cine camera asked to drive the pass and its method as it was asked, the one that does,
+   *  and what the pass held of the fields it writes before it did. */
+  let asked: CineCamera | null = null
+  let askedMethod = ''
+  let handed: CineCamera | null = null
+  let handedRest: Record<string, unknown> = {}
 
   const reset = () => {
     world.exposure = rest.exposure
@@ -88,14 +94,25 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
     bloomRest = {}
   }
 
+  /** The pass taken from the camera that drives it, what it wrote given back. */
+  const takeBack = () => {
+    if (!handed) return
+    handed.depthOfField = null
+    if (lens) giveBack(lens, 'camera focus', handedRest)
+    handed = null
+    handedRest = {}
+  }
+
   /**
    * The pass as the level and the camera on air say, over the pass as it was before either: what
-   * the last write set goes back first. None while neither says anything. Returns what it refused.
+   * the last write set goes back first. None while neither says anything — a camera whose focus is
+   * off (`disable`) turns off only a pass the level has. Returns what it refused.
    */
   const writeLens = (): string[] => {
+    takeBack()
     if (lens) giveBack(lens, 'post.depthOfField', lensRest)
     lensRest = {}
-    if (!levelLens && !cameraLens) {
+    if (!levelLens && asked?.focusMethod !== 'manual') {
       if (lens) world.effects.remove(lens)
       lens = null
       return []
@@ -104,8 +121,14 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       lens = engine.effect.depthOfField()
       world.effects.add(lens)
     }
-    const wrote = writePassFields(lens, { ...levelLens, ...cameraLens })
+    const wrote = writePassFields(lens, levelLens ?? {})
     lensRest = wrote.before
+    if (asked) {
+      const pass = lens
+      handedRest = Object.fromEntries(HANDED.map(field => [field, Reflect.get(pass, field)]))
+      asked.depthOfField = pass
+      handed = asked
+    }
     return wrote.refused.map(reason => `depthOfField.${reason}`)
   }
 
@@ -149,20 +172,13 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
       blend(post?.materials ?? [])
       return refused
     },
-    lens(fields) {
-      cameraLens = fields && { ...fields }
-      const refused = writeLens()
-      // Said once, as a script's change of the pass is (`giveBack`): no caller left to hear it.
-      if (lens) warnRefused(lens, 'camera focus', refused)
-    },
-    tune(field, value) {
-      if (!lens || !cameraLens || cameraLens[field] === value) return
-      cameraLens[field] = value
-      try {
-        lens[field] = value
-      } catch {
-        // Refused by its rule (a sensor narrower than the pass takes): it keeps the last it took.
-      }
+    focusBy(camera) {
+      // Its method changed on air (a sequence's track) asks for a pass, or none, all the same.
+      const method = camera?.focusMethod ?? ''
+      if (camera === asked && method === askedMethod) return
+      asked = camera
+      askedMethod = method
+      writeLens()
     },
     handle: {
       get exposure() {
@@ -193,7 +209,8 @@ export function createPost(engine: Engine, world: World, assets?: AssetSource): 
     undo() {
       reset()
       levelLens = undefined
-      cameraLens = null
+      asked = null
+      askedMethod = ''
       writeLens()
       blend([])
     },

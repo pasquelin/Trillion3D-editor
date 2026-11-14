@@ -64,6 +64,16 @@ const OWNER: Record<FieldTarget, string> = {
   camera: 'Camera',
 }
 
+/** The type a perspective camera's lens adds to its camera's fields: the cine camera its cuts
+ *  look through once a track keys one of them (`sequenceCameras.ts`). */
+const CINE = 'CineCamera'
+
+/** The engine types whose fields `target`'s are for `actor`: a perspective camera's lens too. */
+const ownersOf = (target: FieldTarget, actor: Actor): readonly string[] =>
+  target === 'camera' && actor.kind === 'camera' && actor.projection !== 'orthographic'
+    ? [OWNER.camera, CINE]
+    : [OWNER[target]]
+
 /** A list's options, where every one is a name: what an enum track keys by rank. */
 function optionsOf(schema: FieldSchema): string[] | null {
   const list = schema.enum
@@ -130,7 +140,9 @@ export function keyedSchema(
   target: FieldTarget,
   field: string,
 ): FieldSchema | undefined {
-  const spec = schema.objectDefaults?.fields?.[OWNER[target]]?.[field]
+  const fields = schema.objectDefaults?.fields
+  const spec =
+    fields?.[OWNER[target]]?.[field] ?? (target === 'camera' ? fields?.[CINE]?.[field] : undefined)
   return spec && onFloor(spec, target, field)
 }
 
@@ -146,27 +158,38 @@ export function keyableFields(
   const table = schema.objectDefaults
   if (!table) return []
   return fieldTargetsOf(actor.kind).flatMap(target => {
-    const owner = OWNER[target]
     const { kind, reads } = objectOf(table, actor, target, object)
-    return Object.entries(table.fields?.[owner] ?? {}).flatMap(([field, spec]): KeyableField[] => {
-      const type = typeOf(spec)
-      if (!type || LEFT_OUT.has(field) || !reads(field)) return []
-      const options = optionsOf(spec) ?? undefined
-      const made = channelsOf(engineDefault(table, owner, kind, field), type, options)
-      const unset = spec.nullable === true && documentValue(actor, target, field) === undefined
-      return [
-        {
-          target,
+    return ownersOf(target, actor)
+      .flatMap(owner =>
+        Object.entries(table.fields?.[owner] ?? {}).map(([field, spec]) => ({
+          owner,
           field,
-          type,
-          channels: trackFacts({ property: 'field', target, field, type }).channels,
-          ...(made.some(one => one !== undefined) ? { default: made.map(one => one ?? null) } : {}),
-          ...(options ? { options } : {}),
-          ...bounds(onFloor(spec, target, field)),
-          ...(unset ? { unset } : {}),
-        },
-      ]
-    })
+          spec,
+        })),
+      )
+      .flatMap(({ owner, field, spec }): KeyableField[] => {
+        const type = typeOf(spec)
+        if (!type || LEFT_OUT.has(field) || !reads(field)) return []
+        const options = optionsOf(spec) ?? undefined
+        // The lens' own table gives each field its default where no fresh object's row does.
+        const fresh = engineDefault(table, owner, kind, field) ?? spec.default
+        const made = channelsOf(fresh, type, options)
+        const unset = spec.nullable === true && documentValue(actor, target, field) === undefined
+        return [
+          {
+            target,
+            field,
+            type,
+            channels: trackFacts({ property: 'field', target, field, type }).channels,
+            ...(made.some(one => one !== undefined)
+              ? { default: made.map(one => one ?? null) }
+              : {}),
+            ...(options ? { options } : {}),
+            ...bounds(onFloor(spec, target, field)),
+            ...(unset ? { unset } : {}),
+          },
+        ]
+      })
   })
 }
 

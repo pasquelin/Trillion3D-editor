@@ -1,9 +1,7 @@
 import { lightActor, meshActor, SHAPE_SIZES } from '@/model/factory'
 import {
   CAMERA_PROJECTIONS,
-  FOCUS_METHODS,
   JOINT_KINDS,
-  LENS_BOUNDS,
   LIGHTS,
   MATERIAL_KINDS,
   SHADING_MODELS,
@@ -25,17 +23,14 @@ import {
   PHYSICAL_FIELDS,
   shadingReads,
 } from '@/runtime/materialParams'
+import type { FieldSchema } from '@/engine/engineSchema'
 import {
-  aspectOf,
-  DEFAULT_SENSOR_PRESET,
-  FOCUS_DISTANCE,
-  fovOf,
-  LENS_DEFAULTS,
+  lensOf,
   ORTHO_HEIGHT,
   presetOf,
   SENSOR_PRESETS,
   SENSORS,
-  sensorOf,
+  TRACKING,
   WIDESCREEN,
 } from '@/runtime/lens'
 import { uvPlacement } from '@/runtime/uvTiling'
@@ -348,8 +343,9 @@ export function lightFields(actor: LightActor): PropertyField[] {
 /** The camera's settings in order: the projection, then its field or its height. */
 export function cameraFields(actor: CameraActor): PropertyField[] {
   const projection = actor.projection ?? 'perspective'
-  // A lens works the field and a kept shape out itself (`lens.ts`): shown as it gives them, greyed.
-  const lens = actor.focalLength !== undefined
+  // A focal length works the field and a kept shape out on the engine's cine camera (`lens.ts`):
+  // shown as it gives them, greyed.
+  const lens = typeof actor.cine?.focalLength === 'number' ? lensOf(actor) : null
   return [
     {
       name: 'projection',
@@ -365,7 +361,7 @@ export function cameraFields(actor: CameraActor): PropertyField[] {
       ? // Bounded by the level schema (10–150), inside the studio's 1–170.
         {
           name: 'fov',
-          value: lens ? Math.round(fovOf(actor) * 100) / 100 : actor.fov,
+          value: lens ? Math.round(lens.fov * 100) / 100 : actor.fov,
           spec: { control: 'slider', min: 10, max: 150, step: 1 },
           fallback: 60,
           ...(lens ? { blocked: 'details.needs.say.lensFov' } : {}),
@@ -404,7 +400,10 @@ export function cameraFields(actor: CameraActor): PropertyField[] {
     { name: 'constrainAspectRatio', value: actor.constrainAspectRatio ?? false, fallback: false },
     {
       name: 'aspectRatio',
-      value: lens ? Math.round(aspectOf(actor) * 1000) / 1000 : (actor.aspectRatio ?? WIDESCREEN),
+      value:
+        lens && lens.aspect !== null
+          ? Math.round(lens.aspect * 1000) / 1000
+          : (actor.aspectRatio ?? WIDESCREEN),
       spec: { control: 'number', min: 0.1, step: 0.01 },
       fallback: WIDESCREEN,
       // The picture takes the shape it is drawn over until it keeps its own; with a lens, the
@@ -423,108 +422,57 @@ export function cameraFields(actor: CameraActor): PropertyField[] {
 const CUSTOM_SENSOR = 'custom'
 /** The sensor row's choices: the presets, then a size of its own. */
 export const SENSOR_CHOICES: readonly string[] = [...SENSOR_PRESETS, CUSTOM_SENSOR]
-const SENSOR_SIZE: PropertySpec = { control: 'number', min: 1, step: 0.01 }
 
 /**
- * A cine camera's lens, as the reference lists its lens and filmback: the focal length (empty,
- * the field of view rules), the sensor by preset and by size, and the f-stop and blades its focus
- * blurs with.
+ * The film a cine camera's lens names by a preset of the reference's, as its Filmback lists them —
+ * the engine takes a size and names none —: the size its lens names, else the engine's default
+ * (`lens`, the cine camera's fields of the engine's schema).
  */
-export function cameraLensFields(actor: CameraActor): PropertyField[] {
-  const sensor = sensorOf(actor)
-  const focuses = (actor.focusMethod ?? 'none') !== 'none'
-  // The sensor shapes the picture through a lens, the depth of field through a focus.
-  const unused =
-    actor.focalLength === undefined && !focuses ? { blocked: 'details.needs.say.sensorUnused' } : {}
-  const unfocused = focuses ? {} : { blocked: 'details.needs.say.focusFirst' }
-  return [
-    {
-      name: 'focalLength',
-      value: actor.focalLength ?? LENS_DEFAULTS.focalLength,
-      spec: { control: 'number', ...LENS_BOUNDS.focalLength, step: 1 },
-      optional: true,
-      ...(actor.focalLength === undefined ? { unset: true } : {}),
-    },
-    {
-      name: 'sensorPreset',
-      value: presetOf(sensor) ?? CUSTOM_SENSOR,
-      spec: { control: 'choice', options: SENSOR_CHOICES, labelPrefix: 'details.sensorPresets.' },
-      fallback: DEFAULT_SENSOR_PRESET,
-      ...unused,
-    },
-    {
-      name: 'sensorWidth',
-      value: sensor.width,
-      spec: SENSOR_SIZE,
-      fallback: SENSORS[DEFAULT_SENSOR_PRESET].width,
-      ...unused,
-    },
-    {
-      name: 'sensorHeight',
-      value: sensor.height,
-      spec: SENSOR_SIZE,
-      fallback: SENSORS[DEFAULT_SENSOR_PRESET].height,
-      ...unused,
-    },
-    {
-      name: 'aperture',
-      value: actor.aperture ?? LENS_DEFAULTS.aperture,
-      spec: { control: 'slider', ...LENS_BOUNDS.aperture, step: 0.1 },
-      fallback: LENS_DEFAULTS.aperture,
-      ...unfocused,
-    },
-    {
-      name: 'bladeCount',
-      value: actor.bladeCount ?? LENS_DEFAULTS.bladeCount,
-      spec: { control: 'slider', ...LENS_BOUNDS.bladeCount, step: 1 },
-      fallback: LENS_DEFAULTS.bladeCount,
-      ...unfocused,
-    },
-  ]
+export function sensorPresetField(
+  actor: CameraActor,
+  lens: Readonly<Record<string, FieldSchema>>,
+): PropertyField {
+  const size = (field: string) => {
+    const value = actor.cine?.[field] ?? lens[field]?.default
+    return typeof value === 'number' ? value : Number.NaN
+  }
+  const preset = presetOf({ width: size('sensorWidth'), height: size('sensorHeight') })
+  return {
+    name: 'sensorPreset',
+    value: preset ?? CUSTOM_SENSOR,
+    spec: { control: 'choice', options: SENSOR_CHOICES, labelPrefix: 'details.sensorPresets.' },
+  }
 }
 
-/**
- * What a write of the lens rows patches on the camera: a preset is the sensor's two sizes (the
- * focal length kept, the picture changing, as the reference's), the custom word nothing; the
- * other rows their own field.
- */
-export function cameraLensPatch(values: Record<string, FieldValue>): Record<string, unknown> {
-  const { sensorPreset, ...rest } = values
-  const preset = SENSOR_PRESETS.find(name => name === sensorPreset)
-  if (!preset) return rest
+/** What a pick of the sensor row writes in a camera's lens: a preset's two sizes (the focal
+ *  length kept, the picture changing, as the reference's), the custom word nothing. */
+export function sensorPresetPatch(value: FieldValue): Record<string, number> | null {
+  const preset = SENSOR_PRESETS.find(name => name === value)
+  if (!preset) return null
   const { width, height } = SENSORS[preset]
-  return { ...rest, sensorWidth: width, sensorHeight: height }
+  return { sensorWidth: width, sensorHeight: height }
 }
 
+/** The lens fields only a focus reads: the depth of field's. */
+const FOCUS_ONLY: readonly string[] = [
+  'aperture',
+  'minFStop',
+  'maxFStop',
+  'bladeCount',
+  'minimumFocusDistance',
+]
+
 /**
- * How a camera keeps a distance in focus, as the reference's focus settings: the method, the
- * distance a manual focus holds, how fast a change eases; the tracked actor and the point on it
- * are the section's own rows, which list the scene's actors.
+ * The cine camera's fields that wait on its focus method (`focusMethodOf`), each with the words
+ * saying which to pick: the depth of field's lens under a focus, the manual distance under a
+ * manual one.
  */
-export function cameraFocusFields(actor: CameraActor): PropertyField[] {
-  const method = actor.focusMethod ?? 'none'
-  return [
-    {
-      name: 'focusMethod',
-      value: method,
-      spec: { control: 'choice', options: FOCUS_METHODS, labelPrefix: 'details.focusMethods.' },
-      fallback: 'none',
-    },
-    {
-      name: 'focusDistance',
-      value: actor.focusDistance ?? FOCUS_DISTANCE,
-      spec: { control: 'number', ...LENS_BOUNDS.focusDistance, step: 0.1 },
-      fallback: FOCUS_DISTANCE,
-      ...(method === 'manual' ? {} : { blocked: 'details.needs.say.focusManual' }),
-    },
-    {
-      name: 'focusSmoothing',
-      value: actor.focusSmoothing ?? 0,
-      spec: { control: 'number', min: 0, step: 0.5 },
-      fallback: 0,
-      ...(method === 'none' ? { blocked: 'details.needs.say.focusFirst' } : {}),
-    },
-  ]
+export function cineWaits(method: string): Record<string, string> {
+  const focuses = method === 'manual' || method === TRACKING
+  return Object.fromEntries([
+    ...(focuses ? [] : FOCUS_ONLY.map(name => [name, 'details.needs.say.focusFirst'])),
+    ...(method === 'manual' ? [] : [['focusDistance', 'details.needs.say.focusManual']]),
+  ])
 }
 
 function valueOf(record: Record<string, unknown>, name: string): FieldValue | undefined {

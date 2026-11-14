@@ -2040,11 +2040,6 @@
    "cameraLens": "6a068d",
    "cameraFocus": "acb73a",
    "focusActorNone": "8fb0f5",
-   "focusMethods": {
-    "none": "4c7e35",
-    "manual": "5d995f",
-    "tracking": "d88fca"
-   },
    "sensorPresets": {
     "digitalFilm": "685821",
     "dslr": "d649cd",
@@ -2202,12 +2197,11 @@
      "wired": "458d7c",
      "wirePosition": "891e78",
      "constrainFirst": "dc52b8",
-     "lensFov": "313289",
-     "lensShape": "325a13",
-     "sensorUnused": "f17d0b",
-     "focusFirst": "450a14",
-     "focusManual": "1eca23",
-     "focusTracking": "3e8ce0"
+     "lensFov": "a1cc64",
+     "lensShape": "e76878",
+     "focusFirst": "cdd5b3",
+     "focusManual": "535ce9",
+     "focusTracking": "649d14"
     }
    },
    "copyProperty": "310a99",
@@ -8074,7 +8068,21 @@
      "fitAspect": "08bf8a",
      "constrainAspectRatio": "b13822",
      "postProcessBlendWeight": "e9dbad",
-     "projection": "dcbb36"
+     "projection": "dcbb36",
+     "focalLength": "1a7ef1",
+     "aperture": "09af6f",
+     "focusDistance": "9440cf",
+     "sensorWidth": "4260bb",
+     "sensorHeight": "75169c",
+     "minFocalLength": "661033",
+     "maxFocalLength": "8e3419",
+     "minFStop": "df032f",
+     "maxFStop": "15f6a0",
+     "minimumFocusDistance": "c7bd57",
+     "squeezeFactor": "f378a7",
+     "bladeCount": "78381b",
+     "cropAspectRatio": "c5278f",
+     "focusMethod": "07c89f"
     }
    },
    "compiler": {
@@ -10796,7 +10804,21 @@
       "fitAspect": "032cc9",
       "constrainAspectRatio": "0bc455",
       "postProcessBlendWeight": "c35616",
-      "projection": "b4522e"
+      "projection": "b4522e",
+      "focalLength": "d0975f",
+      "aperture": "734031",
+      "focusDistance": "0b2c2a",
+      "sensorWidth": "1dadd0",
+      "sensorHeight": "77f307",
+      "minFocalLength": "fb64e4",
+      "maxFocalLength": "53f92d",
+      "minFStop": "c8318e",
+      "maxFStop": "1e903e",
+      "minimumFocusDistance": "c9c2c1",
+      "squeezeFactor": "58af47",
+      "bladeCount": "c477d4",
+      "cropAspectRatio": "019753",
+      "focusMethod": "bc9721"
      }
     },
     "compiler": {
@@ -12552,6 +12574,12 @@
       "projection": {
        "perspective": "3c79ba",
        "orthographic": "0c49e6"
+      },
+      "focusMethod": {
+       "doNotOverride": "4c7e35",
+       "manual": "5d995f",
+       "tracking": "d88fca",
+       "disable": "705105"
       }
      }
     },
@@ -17300,14 +17328,7 @@
     "overscan": "72ca9b",
     "constrainAspectRatio": "2eb419",
     "aspectRatio": "88cb90",
-    "focalLength": "d0975f",
     "sensorPreset": "a73fde",
-    "sensorWidth": "1dadd0",
-    "sensorHeight": "77f307",
-    "aperture": "734031",
-    "bladeCount": "c477d4",
-    "focusMethod": "7acf88",
-    "focusDistance": "85dcc1",
     "focusSmoothing": "adce8e",
     "focusActor": "62db09",
     "focusOffset": "32f65d"
@@ -17425,14 +17446,7 @@
     "overscan": "c1e75e",
     "constrainAspectRatio": "0d75d7",
     "aspectRatio": "c6b092",
-    "focalLength": "9a726b",
     "sensorPreset": "e4df11",
-    "sensorWidth": "d8049d",
-    "sensorHeight": "75169c",
-    "aperture": "09af6f",
-    "bladeCount": "78381b",
-    "focusMethod": "411b0a",
-    "focusDistance": "d5aec0",
     "focusSmoothing": "3d0e91",
     "focusActor": "bf2c42",
     "focusOffset": "28eb81"
@@ -20338,7 +20352,9 @@
     "cutEaseOut": "444e61",
     "cutBlend": "c60c47",
     "lookAt": "5a3696",
-    "follow": "6b6d63"
+    "follow": "6b6d63",
+    "focusOn": "ece8bf",
+    "focusLens": "ae33fe"
    },
    "markPlayer": "585e01",
    "markPlayerHint": "a0dbe5",
@@ -20357,7 +20373,11 @@
     "follow": "da2fb5",
     "followHint": "f2bc64",
     "followOffset": "df4750",
-    "followOffsetHint": "f8545f"
+    "followOffsetHint": "f8545f",
+    "focusOn": "f74cb8",
+    "focusOnHint": "eb4b4c",
+    "focusOffset": "32f65d",
+    "focusOffsetHint": "621285"
    },
    "log": {
     "playerNoScene": "fb00e5",

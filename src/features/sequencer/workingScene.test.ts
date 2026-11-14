@@ -83,10 +83,13 @@ const FOV = { target: 'camera', field: 'fov' }
 
 /** The view the actions reach, looking from `position` at `target`. */
 function viewLookingFrom(position: [number, number, number], target: [number, number, number]) {
-  // `as`: the members of a view an action reads: where its eye stands.
+  // `as`: the members of a view an action reads: where its eye stands, and what it shows of an
+  // actor (nothing here: the answers then read the documents alone).
   const view = {
     cameraPose: () => ({ position, target }),
     onRenderSize: () => () => undefined,
+    objectOf: () => null,
+    standInOf: () => null,
   } as unknown as Viewport
   setViewportStatus('ready', view)
 }

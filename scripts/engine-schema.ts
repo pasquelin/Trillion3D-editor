@@ -11,7 +11,9 @@
  *   (`world.controls` of kind `character`: its body and moves, its head, its spring arm), from the
  *   engine's own defaults (`HUMAN_BODY`, `HEAD_DEFAULTS`, `ARM_DEFAULTS`); and a vehicle's
  *   (`vehicle.car`, `motorcycle`, `tracked`), with `vehicleKinds`: each kind's own machine
- *   (`VEHICLE_SPECS`) and the options it never reads (`VEHICLE_UNREAD_OPTIONS`).
+ *   (`VEHICLE_SPECS`) and the options it never reads (`VEHICLE_UNREAD_OPTIONS`);
+ * - `objectDefaults`: what a fresh object of each type holds, and the cine camera's lens and focus
+ *   (`CINE_CAMERA_SCHEMA`, under `fields.CineCamera`).
  *
  *   pnpm engine:schema
  */
@@ -48,6 +50,7 @@ export { OBJECT_DEFAULTS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/obje
 export { RAGDOLL_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/ragdollSchema.ts'
 export { STRUCTURED_FIELDS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/structuredFieldsSchema.ts'
 export { CAMERA_POST_PROCESS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/cameraPostProcessSchema.ts'
+export { CINE_CAMERA_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/sequenceSchema.ts'
 export { WORLD_SETTINGS_SCHEMA } from '${ENGINE}/packages/sdk-core/src/llm/worldSettingsSchema.ts'
 export { COLLISION_CHANNELS, COLLISION_PROFILES, RESPONSE, defaultProfile } from '${ENGINE}/packages/sdk-core/src/physics/collisionChannels.ts'
 export { HUMAN_BODY } from '${ENGINE}/packages/sdk-core/src/collision/characterSettings.ts'
@@ -486,8 +489,13 @@ async function main() {
       name: tool.name,
       description: tool.description,
     })),
-    // What a fresh object of each type and kind holds, from the engine's own factories.
-    objectDefaults: tables.OBJECT_DEFAULTS_SCHEMA,
+    // What a fresh object of each type and kind holds, from the engine's own factories; beside
+    // them, the cine camera's lens fields and focus method (`camera.cine`), its own table's
+    // defaults, bounds and units, which no factory of the core makes.
+    objectDefaults: {
+      ...tables.OBJECT_DEFAULTS_SCHEMA,
+      fields: { ...tables.OBJECT_DEFAULTS_SCHEMA.fields, CineCamera: tables.CINE_CAMERA_SCHEMA },
+    },
     ragdoll: tables.RAGDOLL_SCHEMA,
     // A camera's own post-process (`Camera.postProcessSettings`): each field, its family, its blend.
     cameraPostProcess: tables.CAMERA_POST_PROCESS_SCHEMA,

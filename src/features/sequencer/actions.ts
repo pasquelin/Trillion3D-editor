@@ -17,6 +17,7 @@ import { JsonValue, SequencePlaySettings, type Actor, type Level } from '@/model
 import { MixGroup, SoundGroup } from '@/model/sound'
 import {
   appliesTo,
+  CameraFocusOn,
   CameraFollow,
   carriedFamily,
   CameraLookAt,
@@ -45,7 +46,6 @@ import {
   type SequenceBinding,
   type SequenceChannel,
   type SequenceEvent,
-  type FieldTrack,
   type SequenceTrack,
   type TrackKind,
 } from '@/model/sequence'
@@ -88,6 +88,8 @@ import {
   type KeyAt,
 } from '@/model/sequenceEdits'
 import { soundDuration } from '@/runtime/audio/soundBuffers'
+import { focusDistanceSkipped } from '@/runtime/lens'
+import { aimsOf } from '@/runtime/sequenceCameras'
 import { composedFrameAt, type ComposedSequence } from '@/runtime/sequenceCompose'
 import { spawnedAt } from '@/runtime/sequenceSpawned'
 import { cutAt, sectionsAt } from '@/runtime/sequenceEval'
@@ -265,7 +267,7 @@ const PAYLOAD = z
   .record(z.string(), JsonValue)
   .describe('Data the listeners receive, e.g. { "door": "Gate" }')
 
-const FORMAT_HINT = `A Level Sequence is a ${SEQUENCE_EXTENSION} (JSON): { format: "trillion3d.levelSequence", version: 2, template (cinematic | dialogue | intro | gameplay | custom), levelId, fps, start, end, bindings, cuts, events, audio, subs }. levelId is its working scene, the id of the scene it works with (levelSequence.link), or null. The world its tab shows is the world it acts on: while its working scene is open, that scene's world, whose actors it binds, keys, names and cuts to; otherwise a stage of its own, where it acts on what it carries alone. Bindings (an actor by id: of a scene, a possessable; or carried in spawn, a spawnable the sequence builds as it plays, its spawn.parentId null or another spawnable of the same sequence it hangs under — on its mount when that one is a camera rail, a crane or a spring arm, its transform and keys in that frame, out of the world while that one is; never an actor of a scene nor a Player binding —; player: true makes it the player's pawn wherever it plays, levelSequence.playerBinding; a camera's may aim at another binding, lookAt { bindingId, offset?, speed? } and follow { bindingId, offset? }, levelSequence.aim) hold tracks; one whose actor is not in the scene it plays in plays nothing, the rest plays — ${OWN_PROPERTIES.map(property => `${property} (${trackFacts({ property }).channels.join(', ')})`).join('; ')} — spawned keys a spawnable alone, not a Player binding: it stands in the world (drawn, its light and sound on, a ragdoll of it in the physics) only while its key is 1, held from key to key, and without that track from play to stop; a spawnable of a sub-sequence stands there during that section alone —; and field tracks, any engine setting of the actor keyed: { property: "field", target (object or material on a mesh, light on a light, camera on a camera: the one its cuts look through), field (the engine's name, "intensity"), type (number; integer, written rounded; bool, 0 or 1 held from key to key; enum, one option of a list held from key to key, a key's value the rank of its option in the track's options, 0 the first; color, r g b in sRGB 0-1; linearColor, r g b as the engine holds them), options (an enum's list, as the engine's table gave it when the track was made) }, one per field, which levelSequence.fields lists with their defaults, bounds and units — each track { id, property, channels, completion? }, a channel { keys, preInfinity?, postInfinity? }, a key { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | smartAuto | user | break, arrive, leave (slopes per second), weightMode?: none | arrive | leave | both, arriveWeight?, leaveWeight? (the length of a tangent's handle, in seconds and values; only a cubic user or break key has them, the engine works an auto or smartAuto key's out and a linear key's are its chords) }. A channel goes on past its keys as preInfinity / postInfinity say: constant (the default, held), linear (the end key's slope), cycle, cycleWithOffset (each lap a lap's rise higher), oscillate (every other lap backwards) or none (no value, the actor keeps its own). completion says what a track leaves once the sequence stops or ends: keep (its last frame, the default of the game) or restore (what it found; the editor's preview always restores). A transform's rotation is in degrees, a field's value in the field's own unit (an angle in radians where the engine counts it so), colours 0-1 sRGB, bools, visible and spawned 0 or 1, an enum the rank of its option. A field track whose actor no longer holds the field (its kind, the material it wears or the engine changed) plays nothing, the others playing: levelSequence.get and evaluate say why. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }], completion? }, restore by default: the model plays its own animation again): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs), endOffset? (µs cut off the clip's end), firstLoopStartOffset? (µs into the cut clip the first lap starts at), reverse?, weight? (a channel: the section's weight over the sequence's clock, 1 where it has no key) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration, easeIn?, easeOut? (µs the view blends into the cut over from the camera on air before, and back to the game's camera over before its end; absent, a hard cut), blend? (cubic, the default, linear, easeIn, easeOut or easeInOut: how those blends go) } say which camera actor the game is seen through (levelSequence.editCut); events { at, name, payload, until?, fireForwards?, fireBackwards?, then? } are put on the game's bus (scripts hear game.on(name)) — with until (µs, not before at) an event is told at every frame from at to until, a repeater; fireForwards / fireBackwards (true by default) say whether playing in that direction tells it; then ({ kind: openScene, travel?: { scene, start? } } or { kind: playSequence, sequence? }) is what the game does as the head passes it, no script needed (levelSequence.editEvent). Sounds audio { path, start, duration, offset (µs into the file), volume, group?, loop?, easeIn?, easeOut? (µs the volume rises over from the start and falls over to the end), volumeCurve? (a channel, times volume; where it has no value the sound's own volume holds), pitch? (a channel, 1 the sound's own) } and sub-sequences subs { path, start, duration, offset, bias? } play on the same clock — where a sub-sequence and the sequence holding it key one channel or both have a cut on air, the higher bias wins (the outer sequence's own at 0, a nested section's added to its holder's; at a tie the outer sequence, then the section starting later; levelSequence.editSub). Settings: fps, start / end (the playback range, µs). The file holds no playback: a sequencePlayer actor of a scene plays it (level.addActor { kind: "sequencePlayer", patch: { sequence: path, when, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, carryOver, skipKey, atEnd, bindings } }) — as the scene starts, as the player enters a trigger, on an event, or for a script. Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / skip() / onFinished(fn), or play it anew with settings of their own: game.playSequence(name, { ${Object.keys(SequencePlaySettings.shape).join(', ')} }).`
+const FORMAT_HINT = `A Level Sequence is a ${SEQUENCE_EXTENSION} (JSON): { format: "trillion3d.levelSequence", version: 2, template (cinematic | dialogue | intro | gameplay | custom), levelId, fps, start, end, bindings, cuts, events, audio, subs }. levelId is its working scene, the id of the scene it works with (levelSequence.link), or null. The world its tab shows is the world it acts on: while its working scene is open, that scene's world, whose actors it binds, keys, names and cuts to; otherwise a stage of its own, where it acts on what it carries alone. Bindings (an actor by id: of a scene, a possessable; or carried in spawn, a spawnable the sequence builds as it plays, its spawn.parentId null or another spawnable of the same sequence it hangs under — on its mount when that one is a camera rail, a crane or a spring arm, its transform and keys in that frame, out of the world while that one is; never an actor of a scene nor a Player binding —; player: true makes it the player's pawn wherever it plays, levelSequence.playerBinding; a camera's may aim at another binding, lookAt { bindingId, offset?, speed? }, follow { bindingId, offset? } and focusOn { bindingId, offset? }, levelSequence.aim) hold tracks; one whose actor is not in the scene it plays in plays nothing, the rest plays — ${OWN_PROPERTIES.map(property => `${property} (${trackFacts({ property }).channels.join(', ')})`).join('; ')} — spawned keys a spawnable alone, not a Player binding: it stands in the world (drawn, its light and sound on, a ragdoll of it in the physics) only while its key is 1, held from key to key, and without that track from play to stop; a spawnable of a sub-sequence stands there during that section alone —; and field tracks, any engine setting of the actor keyed: { property: "field", target (object or material on a mesh, light on a light, camera on a camera: the one its cuts look through), field (the engine's name, "intensity"), type (number; integer, written rounded; bool, 0 or 1 held from key to key; enum, one option of a list held from key to key, a key's value the rank of its option in the track's options, 0 the first; color, r g b in sRGB 0-1; linearColor, r g b as the engine holds them), options (an enum's list, as the engine's table gave it when the track was made) }, one per field, which levelSequence.fields lists with their defaults, bounds and units — each track { id, property, channels, completion? }, a channel { keys, preInfinity?, postInfinity? }, a key { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | smartAuto | user | break, arrive, leave (slopes per second), weightMode?: none | arrive | leave | both, arriveWeight?, leaveWeight? (the length of a tangent's handle, in seconds and values; only a cubic user or break key has them, the engine works an auto or smartAuto key's out and a linear key's are its chords) }. A channel goes on past its keys as preInfinity / postInfinity say: constant (the default, held), linear (the end key's slope), cycle, cycleWithOffset (each lap a lap's rise higher), oscillate (every other lap backwards) or none (no value, the actor keeps its own). completion says what a track leaves once the sequence stops or ends: keep (its last frame, the default of the game) or restore (what it found; the editor's preview always restores). A transform's rotation is in degrees, a field's value in the field's own unit (an angle in radians where the engine counts it so), colours 0-1 sRGB, bools, visible and spawned 0 or 1, an enum the rank of its option. A field track whose actor no longer holds the field (its kind, the material it wears or the engine changed) plays nothing, the others playing: levelSequence.get and evaluate say why. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }], completion? }, restore by default: the model plays its own animation again): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs), endOffset? (µs cut off the clip's end), firstLoopStartOffset? (µs into the cut clip the first lap starts at), reverse?, weight? (a channel: the section's weight over the sequence's clock, 1 where it has no key) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration, easeIn?, easeOut? (µs the view blends into the cut over from the camera on air before, and back to the game's camera over before its end; absent, a hard cut), blend? (cubic, the default, linear, easeIn, easeOut or easeInOut: how those blends go) } say which camera actor the game is seen through (levelSequence.editCut); events { at, name, payload, until?, fireForwards?, fireBackwards?, then? } are put on the game's bus (scripts hear game.on(name)) — with until (µs, not before at) an event is told at every frame from at to until, a repeater; fireForwards / fireBackwards (true by default) say whether playing in that direction tells it; then ({ kind: openScene, travel?: { scene, start? } } or { kind: playSequence, sequence? }) is what the game does as the head passes it, no script needed (levelSequence.editEvent). Sounds audio { path, start, duration, offset (µs into the file), volume, group?, loop?, easeIn?, easeOut? (µs the volume rises over from the start and falls over to the end), volumeCurve? (a channel, times volume; where it has no value the sound's own volume holds), pitch? (a channel, 1 the sound's own) } and sub-sequences subs { path, start, duration, offset, bias? } play on the same clock — where a sub-sequence and the sequence holding it key one channel or both have a cut on air, the higher bias wins (the outer sequence's own at 0, a nested section's added to its holder's; at a tie the outer sequence, then the section starting later; levelSequence.editSub). Settings: fps, start / end (the playback range, µs). The file holds no playback: a sequencePlayer actor of a scene plays it (level.addActor { kind: "sequencePlayer", patch: { sequence: path, when, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, carryOver, skipKey, atEnd, bindings } }) — as the scene starts, as the player enters a trigger, on an event, or for a script. Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / skip() / onFinished(fn), or play it anew with settings of their own: game.playSequence(name, { ${Object.keys(SequencePlaySettings.shape).join(', ')} }).`
 const family = fileFamily({
   kind: 'levelSequence',
   documents: sequenceDocuments,
@@ -558,14 +560,22 @@ const sectionInSeconds = (section: SequenceAnimSection) => ({
 
 /**
  * Why a field track of `actor`, shown as `object`, plays nothing; null when it plays — or when the
- * engine's schema cannot be read, which only this word waits on.
+ * engine's schema cannot be read, which only this word waits on. A camera's focus distance shows
+ * nothing where the camera hands no manual focus (`focusDistanceSkipped`), `focusing` whether its
+ * binding focuses on another; a track of its own plays.
  */
-const whySkipped = (
+function whySkipped(
   schema: EngineSchema | null,
   actor: Actor | undefined,
   object: Object3D | null,
-  track: FieldTrack,
-) => (schema && actor ? skippedBecause(schema, actor, object, track) : null)
+  track: SequenceTrack,
+  focusing: boolean,
+): string | null {
+  if (!actor || track.property !== 'field') return null
+  const own = schema && skippedBecause(schema, actor, object, track)
+  if (own || actor.kind !== 'camera' || track.target !== 'camera') return own
+  return track.field === 'focusDistance' ? focusDistanceSkipped(actor, focusing) : null
+}
 
 /** A track as an agent reads it: what it drives, its field's name and type, its key times. */
 const trackRead = (track: SequenceTrack) => ({
@@ -594,6 +604,8 @@ function summary(path: string, schema: EngineSchema | null = null) {
     ...workingSceneSaid(sequence),
     bindings: sequence.bindings.map(binding => {
       const actor = binding.spawn ?? scene?.actors.find(one => one.id === binding.actorId)
+      const object = shownObject(sequence, binding.actorId)
+      const focusing = binding.focusOn !== undefined
       return {
         id: binding.id,
         actorId: binding.actorId,
@@ -602,11 +614,9 @@ function summary(path: string, schema: EngineSchema | null = null) {
         player: binding.player === true,
         ...(binding.lookAt ? { lookAt: binding.lookAt } : {}),
         ...(binding.follow ? { follow: binding.follow } : {}),
+        ...(binding.focusOn ? { focusOn: binding.focusOn } : {}),
         tracks: binding.tracks.map(track => {
-          const why =
-            track.property === 'field'
-              ? whySkipped(schema, actor, shownObject(sequence, binding.actorId), track)
-              : null
+          const why = whySkipped(schema, actor, object, track, focusing)
           return { ...trackRead(track), ...(why ? { skipped: why } : {}) }
         }),
         animation: binding.animation
@@ -628,13 +638,14 @@ function summary(path: string, schema: EngineSchema | null = null) {
 }
 
 /** Each actor's field tracks a composed sequence plays, the outer sequence's over its shots'. */
-function fieldTracksOf(composed: ComposedSequence): Map<string, FieldTrack[]> {
-  const found = new Map<string, FieldTrack[]>()
+function skippableTracksOf(composed: ComposedSequence): Map<string, SequenceTrack[]> {
+  const found = new Map<string, SequenceTrack[]>()
+  const skippable = (track: SequenceTrack) => track.property === 'field'
   const walk = (one: ComposedSequence) => {
     for (const binding of one.sequence.bindings) {
       const held = found.get(binding.actorId) ?? []
       for (const track of binding.tracks)
-        if (track.property === 'field' && !held.some(own => trackKey(own) === trackKey(track)))
+        if (skippable(track) && !held.some(own => trackKey(own) === trackKey(track)))
           held.push(track)
       found.set(binding.actorId, held)
     }
@@ -657,14 +668,18 @@ function composedActor(composed: ComposedSequence, scene: Level | undefined, id:
   return { actor, object }
 }
 
-/** The field tracks of `tracks` that play nothing on `actor`, by what names each, with why. */
+/**
+ * The tracks of `tracks` that play or show nothing on `actor`, by what names each, with why;
+ * `focusing`, whether its camera keeps another binding in focus as the sequence plays.
+ */
 function skippedIn(
   schema: EngineSchema | null,
   { actor, object }: { actor: Actor | undefined; object: Object3D | null },
-  tracks: readonly FieldTrack[],
+  tracks: readonly SequenceTrack[],
+  focusing: boolean,
 ) {
   const said = tracks.flatMap(track => {
-    const why = whySkipped(schema, actor, object, track)
+    const why = whySkipped(schema, actor, object, track, focusing)
     return why ? [[trackKey(track), why]] : []
   })
   return said.length > 0 ? { skipped: Object.fromEntries(said) } : {}
@@ -812,7 +827,7 @@ const READ_ACTIONS: ActionDef[] = [
     name: 'levelSequence.evaluate',
     title: 'actions.levelSequence.evaluate',
     description:
-      "What a Level Sequence says at a time, its sub-sequences playing with it: each bound actor's channel values by track (transform, visible, active, spawned, or a field as target.field: light.intensity; null where a channel has no key, the actor keeping its own), skipped: the field tracks that play nothing on it, each with why, the Skeletal Animation sections under the head (null for an actor without that track), the camera cut on air, and spawned: each spawnable it carries, its sub-sequences' too, by actor id, true where it stands in the world then (its Spawned track at 1 or none, inside its section). Use it to check keys and interpolation without playing.",
+      "What a Level Sequence says at a time, its sub-sequences playing with it: each bound actor's channel values by track (transform, visible, active, spawned, mountPosition, or a field as target.field: light.intensity, camera.focalLength; null where a channel has no key, the actor keeping its own), skipped: the field tracks that play nothing on it — a camera's focusDistance where it hands no manual focus —, each with why, the Skeletal Animation sections under the head (null for an actor without that track), the camera cut on air, and spawned: each spawnable it carries, its sub-sequences' too, by actor id, true where it stands in the world then (its Spawned track at 1 or none, inside its section). Use it to check keys and interpolation without playing.",
     input: z.object({ path: PATH, time: SECONDS.describe('Seconds on the sequence clock') }),
     risk: 'read',
     unavailable: noProject,
@@ -823,7 +838,8 @@ const READ_ACTIONS: ActionDef[] = [
       const head = secondsToUs(time)
       const frame = composedFrameAt(composed, head)
       const schema = await orElse(loadEngineSchema(), null)
-      const fields = fieldTracksOf(composed)
+      const skippable = skippableTracksOf(composed)
+      const aims = aimsOf(composed)
       const scene = actedScene(sequence.levelId)?.level
       return {
         bindings: frame.bindings.map(binding => ({
@@ -837,7 +853,8 @@ const READ_ACTIONS: ActionDef[] = [
           ...skippedIn(
             schema,
             composedActor(composed, scene, binding.actorId),
-            fields.get(binding.actorId) ?? [],
+            skippable.get(binding.actorId) ?? [],
+            Boolean(aims.get(binding.actorId)?.focus),
           ),
           animation: binding.animation
             ? sectionsAt(binding.animation.lanes, binding.animation.time).map(sectionInSeconds)
@@ -2086,7 +2103,7 @@ function refuseNoCamera(sequence: Sequence, binding: SequenceBinding): void {
   if (kind === 'camera') return
   throw new Error(
     kind
-      ? `${binding.name} is no camera: only a camera's binding looks at or follows another`
+      ? `${binding.name} is no camera: only a camera's binding looks at, follows or focuses on another`
       : `${binding.name} is not in the scene the sequence's tab shows, nor carried by it: ${STAGE_SHOWN}`,
   )
 }
@@ -2094,13 +2111,14 @@ function refuseNoCamera(sequence: Sequence, binding: SequenceBinding): void {
 /** What `levelSequence.aim` asks of a part: each field it gives, null to take the part off. */
 const LOOK_AT_ASKED = CameraLookAt.partial().nullable().optional()
 const FOLLOW_ASKED = CameraFollow.partial().nullable().optional()
+const FOCUS_ON_ASKED = CameraFocusOn.partial().nullable().optional()
 
 const AIM_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.aim',
     title: 'actions.levelSequence.aim',
     description:
-      "Aims a camera binding of a Level Sequence at another of its bindings, as the reference's cine camera tracks an actor and its attach follows one — an enemy that moves, the Player binding (the player's pawn in the game, its stand-in in the Sequencer). lookAt keeps the target in frame, every frame after the tracks are written, the keyed rotation overridden: bindingId the target, offset the point looked at in metres in the target's own frame (turning with it, never scaled: [0, 1.6, 0] a standing figure's head; absent, its origin), speed how fast the view turns to it (each frame speed × the frame's seconds of the way, all of it at most; absent or 0, at once). follow keeps the camera at the target's place plus offset, in the world's axes (it never turns with the target), a location its transform track keys added, read relative to the target as an attach reads its keys. A target whose actor plays nothing (not in the scene, a Player binding with no pawn) leaves the camera as keyed. The fields given change, the others are kept; bindingId is needed the first time; null takes the part off. Seen in play mode, the exported game, and the Sequencer's view while it looks through the cuts. The camera is of the scene its tab shows or one the sequence carries. One undoable step of the sequence.",
+      "Aims a camera binding of a Level Sequence at another of its bindings, as the reference's cine camera tracks an actor and its attach follows one — an enemy that moves, the Player binding (the player's pawn in the game, its stand-in in the Sequencer). lookAt keeps the target in frame, every frame after the tracks are written, the keyed rotation overridden: bindingId the target, offset the point looked at in metres in the target's own frame (turning with it, never scaled: [0, 1.6, 0] a standing figure's head; absent, its origin), speed how fast the view turns to it (each frame speed × the frame's seconds of the way, all of it at most; absent or 0, at once). follow keeps the camera at the target's place plus offset, in the world's axes (it never turns with the target), a location its transform track keys added, read relative to the target as an attach reads its keys. focusOn keeps the target in focus while the camera is the view, as the reference's tracking focus: bindingId the target, offset the point kept in focus in its own frame; whatever focus method its lens names (cine.focusMethod), with its own lens and smoothing (level.updateActor), the camera the engine's cine camera, its distance measured along the view at each frame, a target that plays nothing (out of the world, a Player binding with no pawn) keeping the last distance — an orthographic camera has no lens and focuses nothing. A target whose actor plays nothing (not in the scene, a Player binding with no pawn) leaves the camera as keyed. The fields given change, the others are kept; bindingId is needed the first time; null takes the part off. Seen in play mode, the exported game, and the Sequencer's view while it looks through the cuts. The camera is of the scene its tab shows or one the sequence carries. One undoable step of the sequence.",
     input: z.object({
       path: PATH,
       bindingId: z
@@ -2113,20 +2131,26 @@ const AIM_ACTIONS: ActionDef[] = [
       follow: FOLLOW_ASKED.describe(
         'Where it stands: { bindingId, offset? }, the fields given changed; null takes it off',
       ),
+      focusOn: FOCUS_ON_ASKED.describe(
+        'What it keeps in focus: { bindingId, offset? }, the fields given changed; null takes it off',
+      ),
     }),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, bindingId, lookAt, follow }) => {
-      if (lookAt === undefined && follow === undefined)
-        throw new Error('Nothing to aim: give lookAt, follow or both')
+    run: async ({ path, bindingId, lookAt, follow, focusOn }) => {
+      if (lookAt === undefined && follow === undefined && focusOn === undefined)
+        throw new Error('Nothing to aim: give lookAt, follow, focusOn or several')
       const at = await edit(path, sequence => {
         const binding = sequence.bindings.find(one => one.id === bindingId)
         if (!binding)
           throw new Error(`No binding ${bindingId} in this sequence: levelSequence.get lists them`)
-        if (lookAt || follow) refuseNoCamera(sequence, binding)
+        if (lookAt || follow || focusOn) refuseNoCamera(sequence, binding)
         return aimCamera(sequence, bindingId, {
           ...(lookAt === undefined ? {} : { lookAt: aimPart('lookAt', binding.lookAt, lookAt) }),
           ...(follow === undefined ? {} : { follow: aimPart('follow', binding.follow, follow) }),
+          ...(focusOn === undefined
+            ? {}
+            : { focusOn: aimPart('focusOn', binding.focusOn, focusOn) }),
         })
       })
       return summary(at)

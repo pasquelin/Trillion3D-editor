@@ -17,6 +17,9 @@ import {
 } from '@/model/sequence'
 import { sequenceOf } from '@/model/sequenceFile'
 import { composedTransform } from '@/model/transforms'
+import { lensOf } from '@/runtime/lens'
+// The engine loaded: a cine camera's lens is worked out on the engine's own.
+import '@/testing/engine-fixtures'
 import { composeSequence } from '@/runtime/sequenceCompose'
 import { valueAt } from '@/runtime/sequenceCurve'
 import { createSequencePlayer } from '@/runtime/sequencePlayer'
@@ -40,6 +43,8 @@ const templateSequence = (
 ): Sequence => presetSequence(preset, { level, selection }).sequence
 
 const mainCamera = () => camera('Main', { position: [0, 2, 6], rotation: [-15, 0, 0] })
+/** The main camera with a cine lens: its field follows from its focal length, its fov aside. */
+const cineCamera = () => ({ ...mainCamera(), cine: { focalLength: 50 } })
 const lamp = () => lightActor('point', 'Lamp')
 const prop = () => meshActor('box', 'Crate', at([0, 0.5, 0]))
 
@@ -58,6 +63,11 @@ function stages(): Stage[] {
     {
       name: 'a scene with a selected mesh',
       level: scene([mainCamera(), lamp(), selected]),
+      selection: [selected.id],
+    },
+    {
+      name: 'a scene with a cine camera and a selected mesh',
+      level: scene([cineCamera(), lamp(), selected]),
       selection: [selected.id],
     },
   ]
@@ -122,6 +132,30 @@ describe('the families of the sequence library', () => {
   })
 })
 
+// The reference's cine camera zooms by its Current Focal Length: its field follows from it.
+describe('the lens moves on a cine camera', () => {
+  const cine = cineCamera()
+  const level = scene([cine, prop()])
+  /** The focal lengths `preset` keys on the camera, which keys no field of view. */
+  const focalKeys = (preset: SequencePreset) => {
+    const { tracks = [] } =
+      templateSequence(preset, level, []).bindings.find(one => one.actorId === cine.id) ?? {}
+    expect(tracks.map(trackKey), preset).not.toContain(trackKey(CAMERA_FOV))
+    const lens = tracks.find(track => trackKey(track) === 'camera.focalLength')
+    return lens?.channels[0]?.keys.map(key => key.value) ?? []
+  }
+
+  it('zoom through its focal length, from the one it has', () => {
+    const zoomed = focalKeys('zoomIn')
+    expect(zoomed[0]).toBe(50)
+    // Half the field it draws, by a longer lens.
+    const narrowed = lensOf({ ...cine, cine: { focalLength: zoomed.at(-1) ?? 0 } }).fov
+    expect(narrowed).toBeCloseTo(lensOf(cine).fov * 0.5, 4)
+    const lensMoves: SequencePreset[] = ['dollyZoomIn', 'crashZoom', 'sniperZoom', 'pushIn']
+    for (const preset of lensMoves) expect(focalKeys(preset).length, preset).toBeGreaterThan(1)
+  })
+})
+
 describe.each(stages())('every preset, built for $name', ({ level, selection }) => {
   const built = SEQUENCE_PRESETS.map(preset => ({
     preset,
@@ -180,6 +214,13 @@ describe.each(stages())('every preset, built for $name', ({ level, selection }) 
             if (key === trackKey(CAMERA_FOV)) {
               expect(value, preset).toBeGreaterThanOrEqual(10)
               expect(value, preset).toBeLessThanOrEqual(150)
+              // A lens rules a cine camera's field: its fov would be keyed for nothing.
+              expect(actor.kind === 'camera' && actor.cine?.focalLength, preset).toBe(undefined)
+            }
+            // Within the lens' limits, the engine's 4 to 1000 mm where it names none.
+            if (key === 'camera.focalLength') {
+              expect(value, preset).toBeGreaterThanOrEqual(4)
+              expect(value, preset).toBeLessThanOrEqual(1000)
             }
             if (key === trackKey(LIGHT_INTENSITY)) expect(value, preset).toBeGreaterThanOrEqual(0)
             if (track.property === 'field' && track.type === 'color') {

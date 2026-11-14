@@ -10,7 +10,7 @@ import { clamp } from '@shared/numeric'
 import { listeners } from '@/helpers/listeners'
 import { shotBlends, type EasedShot, type ShotBlend } from './cutBlend'
 import { guarded, type ScriptLog } from './scripting'
-import { aimsOf, createCutCameras } from './sequenceCameras'
+import { createCutCameras } from './sequenceCameras'
 import { composeSequence, type ComposedSequence, type SequenceLookup } from './sequenceCompose'
 import { soundKey, type SequenceVoices } from './sequenceVoice'
 import {
@@ -154,7 +154,7 @@ export function createSequencePlayer(
   /** The spawnables standing in the world, built at the first play, taken away by a stop. */
   const spawned = new Map<string, SpawnedActor>()
   const bound = (actorId: string) => spawned.get(actorId) ?? host.bound(actorId)
-  const cameras = createCutCameras(engine, bound, aimsOf(composed))
+  const cameras = createCutCameras(engine, bound, composed)
   /** The shots of the sequence made, where one eases: what its blends are read from. */
   let eased: readonly EasedShot[] | null = null
   /**

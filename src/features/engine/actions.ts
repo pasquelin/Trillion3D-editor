@@ -192,7 +192,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'engine.schema',
     title: 'actions.engine.schema',
-    description: `Describes the engine settings. No input: the families (rendering features such as shadows, bloom, volumetricFog, cut, streaming…) with their field counts, the quality presets/groups, and the object kinds. family: every field of that family with type, default, range, unit (the engine's, which values are written in: radians for an angle, metres…) and meaning. search: fields whose name or meaning holds the words. objects: ${EngineObjectClass.options.join(' | ')} lists the engine fields of that class. compiler: the model compiler options (HLOD…). diagnostics: every debug view. collision: the collision channels, profiles (presets), responses and shapes. ragdoll: a ragdoll's controls (mode, strength, hold), a part's controls, a recovery, the budget, and its asset's part and joint fields.`,
+    description: `Describes the engine settings. No input: the families (rendering features such as shadows, bloom, volumetricFog, cut, streaming…) with their field counts, the quality presets/groups, and the object kinds. family: every field of that family with type, default, range, unit (the engine's, which values are written in: radians for an angle, metres…) and meaning. search: fields whose name or meaning holds the words. objects: ${EngineObjectClass.options.join(' | ')} lists the engine fields of that class. compiler: the model compiler options (HLOD…). diagnostics: every debug view. collision: the collision channels, profiles (presets), responses and shapes. ragdoll: a ragdoll's controls (mode, strength, hold), a part's controls, a recovery, the budget, and its asset's part and joint fields. cineCamera: the lens and focus fields of the engine's cine camera, which a camera actor's cine names (level.updateActor).`,
     input: z.object({
       family: z.string().optional(),
       search: z.string().optional(),
@@ -201,9 +201,19 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       diagnostics: z.boolean().optional(),
       collision: z.boolean().optional(),
       ragdoll: z.boolean().optional(),
+      cineCamera: z.boolean().optional(),
     }),
     risk: 'read',
-    run: async ({ family, search, objects, compiler, diagnostics, collision, ragdoll }) => {
+    run: async ({
+      family,
+      search,
+      objects,
+      compiler,
+      diagnostics,
+      collision,
+      ragdoll,
+      cineCamera,
+    }) => {
       // The fields' meanings, which the start leaves out: what an agent searches and reads.
       const schema = await loadEngineDescriptions()
       if (family) {
@@ -237,6 +247,7 @@ export const ENGINE_ACTIONS: ActionDef[] = [
       // The shapes a body of the level takes: the height field is the terrain's alone.
       if (collision) return { ...schema.collision, shapes: meshBodyShapes(schema.collision.shapes) }
       if (ragdoll) return schema.ragdoll
+      if (cineCamera) return briefs(schema.objectDefaults?.fields?.CineCamera ?? {})
       return {
         families: schema.families.map(f => ({
           name: f.name,

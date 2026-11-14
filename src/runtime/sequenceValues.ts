@@ -7,7 +7,7 @@ import { withoutNulls } from '@shared/collections'
 import { snap } from '@shared/numeric'
 import { DEG } from '@shared/vec3'
 import { fieldOwners, isColour } from './fieldOwners'
-import { lensFields, lensOf } from './lens'
+import { cineValueOf, lensFields, lensOf } from './lens'
 import { lightParameters } from './lightParams'
 import { materialRecipe } from './materialParams'
 import { rigValueOf } from './mounts'
@@ -58,7 +58,14 @@ export function currentValues(kind: TrackKind, actor: Actor, object: Object3D | 
     case 'field': {
       const [owner] = object ? fieldOwners(kind.target, actor, object, null) : []
       const held = owner ? Reflect.get(owner, kind.field) : undefined
-      const value = held ?? documentValue(actor, kind.target, kind.field)
+      // A camera's lens it names none of: what its cine camera holds, a focal length worked out
+      // from its field of view keying the very picture it draws.
+      const value =
+        held ??
+        documentValue(actor, kind.target, kind.field) ??
+        (actor.kind === 'camera' && kind.target === 'camera'
+          ? cineValueOf(actor, kind.field)
+          : undefined)
       return channelsOf(value, kind.type, kind.options)
     }
   }
@@ -81,7 +88,16 @@ export function documentFields(
   const set = (fields: Record<string, unknown> | undefined) => withoutNulls(fields ?? {})
   if (target === 'light' && actor.kind === 'light')
     return { ...lightParameters(actor), ...set(actor.engine?.light) }
-  if (target === 'camera' && actor.kind === 'camera') return lensFields(lensOf(actor))
+  if (target === 'camera' && actor.kind === 'camera') {
+    const { fov, aspect, ...optics } = lensFields(lensOf(actor))
+    // A focal length rules the field and the shape (`dressCine`): its own the one setting.
+    const ruled = typeof actor.cine?.focalLength === 'number'
+    return {
+      ...optics,
+      ...(ruled ? {} : { fov, ...(aspect === undefined ? {} : { aspect }) }),
+      ...set(actor.cine),
+    }
+  }
   if (actor.kind !== 'mesh') return {}
   if (target === 'object') return { castShadow: actor.castShadow, ...set(actor.engine?.object) }
   const own = materialRecipe(actor.material, actor.shape === 'plane', actor.engine?.material)

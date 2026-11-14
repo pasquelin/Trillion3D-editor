@@ -277,11 +277,6 @@
     "cameraLens": "Obiettivo",
     "cameraFocus": "Messa a fuoco",
     "focusActorNone": "Nessuno",
-    "focusMethods": {
-      "none": "Nessuna",
-      "manual": "Manuale",
-      "tracking": "Inseguimento di un attore"
-    },
     "sensorPresets": {
       "digitalFilm": "Cinema digitale 16:9",
       "dslr": "Reflex 16:9",
@@ -439,12 +434,11 @@
         "wired": "Un filo fornisce già questo valore: scollegalo per impostarlo qui.",
         "wirePosition": "Collega prima qualcosa all’ingresso Posizione di questo nodo.",
         "constrainFirst": "Nessun effetto finché l’immagine assume la forma dello schermo: spunta prima «Mantieni le proporzioni».",
-        "lensFov": "Segue la lunghezza focale e l’altezza del sensore, in «Obiettivo»: svuota la lunghezza focale per regolare l’angolo a mano.",
-        "lensShape": "Con una lunghezza focale, l’immagine mantiene la forma del sensore: cambia le sue dimensioni in «Obiettivo» o svuota la lunghezza focale.",
-        "sensorUnused": "Nessun effetto finché la camera non ha né lunghezza focale né messa a fuoco: indica prima una «Lunghezza focale» o scegli un «Metodo» di messa a fuoco.",
-        "focusFirst": "Nessun effetto senza messa a fuoco: scegli prima un «Metodo» in «Messa a fuoco».",
-        "focusManual": "Imposta prima «Metodo» su «Manuale».",
-        "focusTracking": "Imposta prima «Metodo» su «Inseguimento di un attore»."
+        "lensFov": "Segue la lunghezza focale e l’altezza del sensore, in «Obiettivo»: riporta la lunghezza focale al valore predefinito per regolare l’angolo a mano.",
+        "lensShape": "Con una lunghezza focale, l’immagine mantiene la forma del sensore e del suo ritaglio: cambiali in «Obiettivo» o riporta la lunghezza focale al valore predefinito.",
+        "focusFirst": "Nessun effetto senza messa a fuoco: scegli prima un «Metodo di messa a fuoco» in «Messa a fuoco».",
+        "focusManual": "Imposta prima «Metodo di messa a fuoco» su «Manuale».",
+        "focusTracking": "Imposta prima «Metodo di messa a fuoco» su «Inseguimento di un attore»."
       }
     },
     "copyProperty": "Copia",

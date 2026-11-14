@@ -2557,7 +2557,21 @@
         "fitAspect": "Jika dicentang, kamera ortografik mempertahankan tinggi dan pusat kotaknya dan mengambil lebarnya dari bentuk gambar: layar yang diubah ukurannya tidak pernah meregangkan gambar",
         "constrainAspectRatio": "Jika dicentang, gambar mempertahankan bentuk yang disebut rasio aspeknya, dengan bilah hitam di sekelilingnya, apa pun layarnya",
         "postProcessBlendWeight": "Seberapa besar pascaproses milik kamera yang diambil tampilan dari pascaproses dunia, dari 0 hingga 1",
-        "projection": "Pada perspektif, yang jauh tampak lebih kecil; pada ortografik, semuanya tetap berukuran sama dan kamera melihat kotak yang dibatasi tepi kiri, kanan, atas, dan bawahnya"
+        "projection": "Pada perspektif, yang jauh tampak lebih kecil; pada ortografik, semuanya tetap berukuran sama dan kamera melihat kotak yang dibatasi tepi kiri, kanan, atas, dan bawahnya",
+        "focalLength": "Panjang fokus lensa dalam milimeter: pendek, menangkap pemandangan lebar; panjang, mendekatkan objek seperti lensa tele. Jika diisi, nilai ini menentukan sudut pandang bersama tinggi sensor; pada nilai bawaan, sudut pandang diatur secara manual.",
+        "aperture": "Angka f lensa saat memfokus: kecil (f/1,4), hanya bidang yang difokuskan yang tajam dan sisanya mengabur; besar (f/16), hampir semuanya tetap tajam.",
+        "focusDistance": "Berapa meter di depan lensa letak bidang yang tetap tajam, pada fokus manual.",
+        "sensorWidth": "Lebar sensor dalam milimeter: gambar yang dijaga proporsinya mengambil bentuk sensor, dan kedalaman bidang juga membacanya.",
+        "sensorHeight": "Tinggi sensor dalam milimeter: bersama panjang fokus, nilai ini menghasilkan sudut pandang vertikal kamera.",
+        "minFocalLength": "Panjang fokus terpendek yang dicapai lensa, dalam milimeter: panjang fokus atau sudut pandang yang diminta melewatinya berhenti di sini.",
+        "maxFocalLength": "Panjang fokus terpanjang yang dicapai lensa, dalam milimeter: panjang fokus yang diminta melewatinya berhenti di sini.",
+        "minFStop": "Bukaan terlebar lensa, angka f terkecilnya: bukaan tidak turun di bawahnya; terbuka penuh, bercak buram berbentuk bulat, saat lebih ditutup bentuknya mengikuti bilah diafragma.",
+        "maxFStop": "Bukaan tersempit lensa, angka f terbesarnya: bukaan tidak naik melewatinya.",
+        "minimumFocusDistance": "Jarak terdekat yang bisa difokuskan lensa, dalam milimeter: fokus yang lebih dekat tetap berada di jarak ini.",
+        "squeezeFactor": "Faktor kompresi lensa anamorfik, 1 sampai 2: gambar didekompresi olehnya, lebih lebar dari sensor, dan keburamannya memanjang ke atas.",
+        "bladeCount": "Jumlah bilah diafragma: bilah membentuk bercak cahaya yang buram, berupa poligon jika bilahnya sedikit, hampir bulat jika banyak.",
+        "cropAspectRatio": "Rasio lebar terhadap tinggi tempat gambar sensor dipotong: 2,39 menghasilkan format scope. Pada 0, tanpa pemotongan.",
+        "focusMethod": "Apa yang diberikan kamera pada kedalaman bidang selama ia menjadi tampilan game atau sekuens: “Tidak ada” membiarkan pengaturan adegan; “Secara manual” memfokus pada jarak yang diberikan; “Mengikuti aktor” menjaga aktor tetap tajam ke mana pun ia pergi; “Nonaktif” mematikan kedalaman bidang."
       }
     },
     "compiler": {
@@ -5279,7 +5293,21 @@
           "fitAspect": "Kotak disesuaikan dengan gambar",
           "constrainAspectRatio": "Paksakan rasio aspek",
           "postProcessBlendWeight": "Bobot pascaproses",
-          "projection": "Proyeksi"
+          "projection": "Proyeksi",
+          "focalLength": "Panjang fokus (mm)",
+          "aperture": "Bukaan (f/)",
+          "focusDistance": "Jarak fokus (m)",
+          "sensorWidth": "Lebar sensor (mm)",
+          "sensorHeight": "Tinggi sensor (mm)",
+          "minFocalLength": "Panjang fokus minimum (mm)",
+          "maxFocalLength": "Panjang fokus maksimum (mm)",
+          "minFStop": "Bukaan maksimum (f/)",
+          "maxFStop": "Bukaan minimum (f/)",
+          "minimumFocusDistance": "Fokus minimum (mm)",
+          "squeezeFactor": "Faktor anamorfik (×)",
+          "bladeCount": "Bilah diafragma",
+          "cropAspectRatio": "Pemotongan (lebar/tinggi)",
+          "focusMethod": "Metode fokus"
         }
       },
       "compiler": {
@@ -7035,6 +7063,12 @@
           "projection": {
             "perspective": "Perspektif",
             "orthographic": "Ortografik"
+          },
+          "focusMethod": {
+            "doNotOverride": "Tidak ada",
+            "manual": "Secara manual",
+            "tracking": "Mengikuti aktor",
+            "disable": "Nonaktif"
           }
         }
       },

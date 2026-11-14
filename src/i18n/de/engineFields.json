@@ -2557,7 +2557,21 @@
         "fitAspect": "Angehakt behält eine orthografische Kamera die Höhe und die Mitte ihres Quaders und nimmt ihre Breite von der Form des Bildes: Ein in der Größe geänderter Bildschirm verzerrt die Darstellung nie",
         "constrainAspectRatio": "Angehakt behält das Bild die Form, die sein Seitenverhältnis vorgibt, mit schwarzen Balken drumherum, egal welcher Bildschirm",
         "postProcessBlendWeight": "Der Anteil der kameraeigenen Nachbearbeitung, den die Ansicht gegenüber der der Welt übernimmt, von 0 bis 1",
-        "projection": "In der Perspektive wirkt Entferntes kleiner; in der Orthografie behält alles seine Größe, und die Kamera sieht den Quader ihrer linken, rechten, oberen und unteren Ränder"
+        "projection": "In der Perspektive wirkt Entferntes kleiner; in der Orthografie behält alles seine Größe, und die Kamera sieht den Quader ihrer linken, rechten, oberen und unteren Ränder",
+        "focalLength": "Die Brennweite des Objektivs in Millimetern: Kurz erfasst es einen weiten Bildausschnitt; lang holt es die Dinge heran wie ein Teleobjektiv. Ist sie angegeben, ergibt sie mit der Höhe des Sensors den Bildwinkel; bei ihrem Standardwert wird der Bildwinkel von Hand eingestellt.",
+        "aperture": "Die Blendenzahl des Objektivs beim Fokussieren: Klein (f/1,4) ist nur die anvisierte Ebene scharf und der Rest verschwimmt; groß (f/16) bleibt fast alles scharf.",
+        "focusDistance": "In wie vielen Metern vor dem Objektiv die Ebene liegt, die scharf bleibt, bei manuellem Fokus.",
+        "sensorWidth": "Die Breite des Sensors in Millimetern: Ein Bild, das seine Proportionen behält, nimmt die Form des Sensors an, und die Schärfentiefe liest sie ebenfalls.",
+        "sensorHeight": "Die Höhe des Sensors in Millimetern: Mit der Brennweite ergibt sie den vertikalen Bildwinkel der Kamera.",
+        "minFocalLength": "Die kürzeste Brennweite, die das Objektiv erreicht, in Millimetern: Eine Brennweite oder ein Bildwinkel darüber hinaus bleibt dort stehen.",
+        "maxFocalLength": "Die längste Brennweite, die das Objektiv erreicht, in Millimetern: Eine Brennweite darüber hinaus bleibt dort stehen.",
+        "minFStop": "Die größte Blendenöffnung des Objektivs, seine kleinste Blendenzahl: Die Blende geht nicht darunter; weit offen sind die Unschärfekreise rund, abgeblendet nehmen sie die Form der Lamellen an.",
+        "maxFStop": "Die kleinste Blendenöffnung des Objektivs, seine größte Blendenzahl: Die Blende geht nicht darüber hinaus.",
+        "minimumFocusDistance": "Die kürzeste Entfernung, auf die das Objektiv scharfstellt, in Millimetern: Ein näherer Fokuspunkt bleibt bei dieser Entfernung.",
+        "squeezeFactor": "Der Quetschfaktor eines anamorphotischen Objektivs, von 1 bis 2: Das Bild wird damit entzerrt, breiter als der Sensor, und seine Unschärfe wird in die Höhe gezogen.",
+        "bladeCount": "Die Anzahl der Lamellen der Blende: Sie formen die unscharfen Lichtflecken, ein Vieleck bei wenigen Lamellen, fast eine Scheibe bei vielen.",
+        "cropAspectRatio": "Das Seitenverhältnis, Breite zu Höhe, auf das das Sensorbild zugeschnitten wird: 2,39 ergibt das Cinemascope-Format. Bei 0 gibt es keinen Zuschnitt.",
+        "focusMethod": "Was die Kamera der Schärfentiefe vorgibt, solange sie die Ansicht des Spiels oder einer Sequenz ist: „Keine“ belässt die der Szene; „Manuell“ stellt auf die angegebene Entfernung scharf; „Akteur verfolgen“ hält einen Akteur scharf, wohin er auch geht; „Deaktiviert“ schaltet die Schärfentiefe aus."
       }
     },
     "compiler": {
@@ -5279,7 +5293,21 @@
           "fitAspect": "Quader ans Bild angepasst",
           "constrainAspectRatio": "Seitenverhältnis vorgeben",
           "postProcessBlendWeight": "Gewichtung der Nachbearbeitung",
-          "projection": "Projektion"
+          "projection": "Projektion",
+          "focalLength": "Brennweite (mm)",
+          "aperture": "Blende (f/)",
+          "focusDistance": "Fokusentfernung (m)",
+          "sensorWidth": "Sensorbreite (mm)",
+          "sensorHeight": "Sensorhöhe (mm)",
+          "minFocalLength": "Minimale Brennweite (mm)",
+          "maxFocalLength": "Maximale Brennweite (mm)",
+          "minFStop": "Maximale Blendenöffnung (f/)",
+          "maxFStop": "Minimale Blendenöffnung (f/)",
+          "minimumFocusDistance": "Minimale Fokusentfernung (mm)",
+          "squeezeFactor": "Anamorphotischer Faktor (×)",
+          "bladeCount": "Lamellen",
+          "cropAspectRatio": "Zuschnitt (Breite/Höhe)",
+          "focusMethod": "Fokusmethode"
         }
       },
       "compiler": {
@@ -7035,6 +7063,12 @@
           "projection": {
             "perspective": "Perspektive",
             "orthographic": "Orthografisch"
+          },
+          "focusMethod": {
+            "doNotOverride": "Keine",
+            "manual": "Manuell",
+            "tracking": "Akteur verfolgen",
+            "disable": "Deaktiviert"
           }
         }
       },

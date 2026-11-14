@@ -210,6 +210,33 @@ describe("the Sequencer's Auto Key", () => {
     expect(kept).toEqual({ ...crane, lockMountPitch: true })
   })
 
+  // The reference's Current Focal Length, never the field of view it gives: the cine camera's own
+  // fields, one track each.
+  it('keys a camera’s focal length and aperture as its cine camera’s, the camera kept at rest', async () => {
+    await loadEngineSchema()
+    // `as`: `createActor` answers the union; this one is asked for a camera.
+    const cam = createActor('camera', { name: 'Cam' }) as ActorOf<'camera'>
+    const level = addActors(emptyLevel('Main'), [cam])
+    openLevel('Scenes/Main.scene.json', level)
+    let serial = 0
+    const bound = bindActors(emptySequence('cinematic', level.id), [cam], () => `id${++serial}`)
+    sequenceDocuments.hold(PATH, bound)
+    useSequencer.setState({ previewing: PATH })
+    patchSequencerView(PATH, { autoKey: true, playhead: SECOND })
+    release = holdAutoKey()
+    editLevel('lens:1', current =>
+      replaceActor(current, { ...cam, cine: { focalLength: 85, aperture: 1.4 } }),
+    )
+    const tracks = sequenceDocuments.held(PATH).value.bindings[0]?.tracks ?? []
+    const keyed = tracks.filter(track => track.channels.some(channel => channel.keys.length > 0))
+    expect(keyed.map(trackKey).sort()).toEqual(['camera.aperture', 'camera.focalLength'])
+    const keys = (key: string) =>
+      tracks.find(track => trackKey(track) === key)?.channels[0]?.keys.map(one => one.value)
+    expect(keys('camera.focalLength')).toEqual([85])
+    expect(keys('camera.aperture')).toEqual([1.4])
+    expect(useLevelStore.getState().level?.actors.find(one => one.id === cam.id)).toEqual(cam)
+  })
+
   // Any engine setting Details writes by name, as the reference editor's Auto Key keys any
   // property: the scene keeps the very actor it had, no step of its own.
   it('keys any engine setting of a bound actor, the scene keeping the actor at rest', async () => {

@@ -2557,7 +2557,21 @@
         "fitAspect": "Khi được chọn, camera trực giao giữ chiều cao và tâm của hộp, còn chiều rộng lấy từ hình dạng của hình: màn hình bị đổi kích thước không bao giờ kéo giãn hình vẽ",
         "constrainAspectRatio": "Khi được chọn, hình giữ đúng dạng mà tỷ lệ khung hình quy định, với các dải đen xung quanh, bất kể màn hình",
         "postProcessBlendWeight": "Phần hậu xử lý riêng của camera mà khung nhìn lấy thay cho của thế giới, từ 0 đến 1",
-        "projection": "Ở phối cảnh, vật ở xa trông nhỏ hơn; ở trực giao, mọi thứ giữ nguyên kích thước và camera thấy hộp giới hạn bởi các cạnh trái, phải, trên và dưới của nó"
+        "projection": "Ở phối cảnh, vật ở xa trông nhỏ hơn; ở trực giao, mọi thứ giữ nguyên kích thước và camera thấy hộp giới hạn bởi các cạnh trái, phải, trên và dưới của nó",
+        "focalLength": "Tiêu cự của ống kính, tính bằng milimét: ngắn thì thu được góc rộng; dài thì kéo cảnh lại gần như ống kính tele. Khi được đặt, nó cùng với chiều cao cảm biến tạo nên góc nhìn; ở giá trị mặc định thì góc nhìn được chỉnh bằng tay.",
+        "aperture": "Số f của ống kính khi lấy nét: nhỏ (f/1,4) thì chỉ mặt phẳng lấy nét rõ, phần còn lại nhòe đi; lớn (f/16) thì gần như mọi thứ đều rõ.",
+        "focusDistance": "Mặt phẳng được giữ nét nằm cách ống kính bao nhiêu mét, khi lấy nét thủ công.",
+        "sensorWidth": "Chiều rộng của cảm biến, tính bằng milimét: hình ảnh giữ đúng tỷ lệ sẽ mang hình dạng của cảm biến, và độ sâu trường ảnh cũng dựa vào đó.",
+        "sensorHeight": "Chiều cao của cảm biến, tính bằng milimét: cùng với tiêu cự, nó cho ra góc nhìn dọc của camera.",
+        "minFocalLength": "Tiêu cự ngắn nhất mà ống kính đạt tới, tính bằng milimét: tiêu cự hoặc góc nhìn yêu cầu vượt quá mức này sẽ dừng lại ở đó.",
+        "maxFocalLength": "Tiêu cự dài nhất mà ống kính đạt tới, tính bằng milimét: tiêu cự yêu cầu vượt quá mức này sẽ dừng lại ở đó.",
+        "minFStop": "Khẩu độ lớn nhất của ống kính, tức số f nhỏ nhất: khẩu độ không xuống thấp hơn; khi mở hết cỡ, các đốm nhòe có hình tròn, khi khép lại chúng mang hình dạng của các lá khẩu.",
+        "maxFStop": "Khẩu độ nhỏ nhất của ống kính, tức số f lớn nhất: khẩu độ không tăng quá mức này.",
+        "minimumFocusDistance": "Khoảng cách gần nhất mà ống kính lấy nét được, tính bằng milimét: điểm nét gần hơn sẽ giữ ở khoảng cách này.",
+        "squeezeFactor": "Hệ số nén của ống kính anamorphic, từ 1 đến 2: hình ảnh được giãn ra theo hệ số đó, rộng hơn cảm biến, và độ nhòe bị kéo dài theo chiều dọc.",
+        "bladeCount": "Số lá của khẩu độ: chúng tạo hình cho các đốm sáng nhòe, là một đa giác nếu ít lá, gần như hình tròn nếu nhiều lá.",
+        "cropAspectRatio": "Tỷ lệ chiều rộng trên chiều cao mà hình ảnh của cảm biến được cắt theo: 2,39 cho định dạng cinemascope. Ở 0 thì không cắt.",
+        "focusMethod": "Điều mà camera áp cho độ sâu trường ảnh khi nó là góc nhìn của trò chơi hoặc của một chuỗi: “Không” giữ nguyên thiết lập của cảnh; “Thủ công” lấy nét ở khoảng cách đã cho; “Theo dõi Actor” giữ một Actor luôn nét dù nó đi đâu; “Tắt” tắt độ sâu trường ảnh."
       }
     },
     "compiler": {
@@ -5279,7 +5293,21 @@
           "fitAspect": "Hộp khớp với hình",
           "constrainAspectRatio": "Cố định tỷ lệ khung hình",
           "postProcessBlendWeight": "Trọng số hậu xử lý",
-          "projection": "Phép chiếu"
+          "projection": "Phép chiếu",
+          "focalLength": "Tiêu cự (mm)",
+          "aperture": "Khẩu độ (f/)",
+          "focusDistance": "Khoảng cách lấy nét (m)",
+          "sensorWidth": "Chiều rộng cảm biến (mm)",
+          "sensorHeight": "Chiều cao cảm biến (mm)",
+          "minFocalLength": "Tiêu cự ngắn nhất (mm)",
+          "maxFocalLength": "Tiêu cự dài nhất (mm)",
+          "minFStop": "Khẩu độ lớn nhất (f/)",
+          "maxFStop": "Khẩu độ nhỏ nhất (f/)",
+          "minimumFocusDistance": "Khoảng cách lấy nét tối thiểu (mm)",
+          "squeezeFactor": "Hệ số anamorphic (×)",
+          "bladeCount": "Lá khẩu",
+          "cropAspectRatio": "Cắt khung (rộng/cao)",
+          "focusMethod": "Phương pháp lấy nét"
         }
       },
       "compiler": {
@@ -7035,6 +7063,12 @@
           "projection": {
             "perspective": "Phối cảnh",
             "orthographic": "Trực giao"
+          },
+          "focusMethod": {
+            "doNotOverride": "Không",
+            "manual": "Thủ công",
+            "tracking": "Theo dõi Actor",
+            "disable": "Tắt"
           }
         }
       },

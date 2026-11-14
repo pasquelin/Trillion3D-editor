@@ -1,15 +1,15 @@
 import { clamp, lerp } from '@shared/numeric'
 import { TO_DEGREES } from '@shared/vec3'
 import type { Vec3 } from '@/model/level'
-import { CAMERA_FOV } from '@/model/sequence'
 import { distance, ZERO } from '@/runtime/animation/quat'
+import { lensOf } from '@/runtime/lens'
 import { ownChannels } from './draft'
 import {
   aimedPath,
   aimedPose,
   camerawards,
   film,
-  lensFov,
+  keyLens,
   orbit,
   slide,
   smooth,
@@ -66,14 +66,14 @@ const dollyZoom = (ratio: number) => (shot: Shot) => {
   const { draft, camera, start } = shot
   const { focus } = subjectOf(shot)
   const from = Math.max(1, distance(start.position, focus))
-  const held = from * Math.tan((camera.fov * Math.PI) / 360)
+  const held = from * Math.tan((lensOf(camera).fov * Math.PI) / 360)
   const away = camerawards(shot, focus)
   const rise = (start.position[1] - focus[1]) / from
   draft.sweep(0, draft.end, 16, (share, at) => {
     const metres = from * lerp(1, ratio, smooth(share))
     const position = plus(focus, [away[0], rise, away[2]], metres)
     draft.pose(camera, at, aimedPose(position, focus))
-    draft.key(camera, CAMERA_FOV, at, [lensFov(Math.atan(held / metres) * 2 * TO_DEGREES)])
+    keyLens(draft, camera, at, Math.atan(held / metres) * 2 * TO_DEGREES)
   })
 }
 

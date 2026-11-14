@@ -445,6 +445,35 @@ describe('a scene playing its sequences, made by actions alone', () => {
     expect(await camera()).not.toHaveProperty('lookAt')
   })
 
+  it('focuses a camera on another binding, and stops focusing on it', async () => {
+    const cam = await added({ kind: 'camera', name: 'Cam' })
+    const enemy = await added({ kind: 'mesh', name: 'Enemy' })
+    // `as`: `levelSequence.create` answers the path it wrote.
+    const { path } = (await ok('levelSequence.create', { template: 'custom', open: false })) as {
+      path: string
+    }
+    // `as`: the summary `levelSequence.bind` answers, read for the bindings it made.
+    const bound = (await ok('levelSequence.bind', { path, actorIds: [cam, enemy] })) as {
+      bindings: { id: string; actorId: string }[]
+    }
+    const binding = (actor: string) => bound.bindings.find(one => one.actorId === actor)?.id ?? ''
+    /** The camera's binding as `get` answers it. */
+    const camera = async () =>
+      // `as`: as above, the sequence it holds.
+      ((await ok('levelSequence.get', { path })) as { sequence: Sequence }).sequence.bindings.find(
+        one => one.actorId === cam,
+      )
+
+    await ok('levelSequence.aim', {
+      path,
+      bindingId: binding(cam),
+      focusOn: { bindingId: binding(enemy), offset: [0, 1.6, 0] },
+    })
+    expect((await camera())?.focusOn).toEqual({ bindingId: binding(enemy), offset: [0, 1.6, 0] })
+    await ok('levelSequence.aim', { path, bindingId: binding(cam), focusOn: null })
+    expect(await camera()).not.toHaveProperty('focusOn')
+  })
+
   // Its spawn put back in the scene stood there for good: a second, idle hero in play and export.
   it('keeps a spawnable made the player’s carried, the scene untouched, in one step', async () => {
     const hero = await added({ kind: 'mesh', name: 'Hero' })

@@ -354,7 +354,9 @@
       "cutEaseOut": "Deja primero un hueco después de este corte, o ajusta la transición de entrada del corte siguiente: es la que pasa de uno a otro.",
       "cutBlend": "Da primero a este corte una transición de entrada o de salida.",
       "lookAt": "Elige primero, en «Mirar a», el enlace que la cámara mantiene en el encuadre.",
-      "follow": "Elige primero, en «Seguir», el enlace cuya posición sigue la cámara."
+      "follow": "Elige primero, en «Seguir», el enlace cuya posición sigue la cámara.",
+      "focusOn": "Elige primero, en «Enfocar a», el enlace que la cámara mantiene nítido.",
+      "focusLens": "Pon primero la «Proyección» de la cámara en «Perspectiva»: una cámara ortográfica no tiene objetivo, nada de ella se enfoca."
     },
     "markPlayer": "Jugada por el jugador",
     "markPlayerHint": "El enlace pasa a ser el del jugador: dondequiera que se reproduzca la secuencia, sus pistas animan el peón que juega el jugador, sea cual sea el actor que nombra aquí. El Secuenciador lo previsualiza en ese actor.",
@@ -373,7 +375,11 @@
       "follow": "Seguir",
       "followHint": "El enlace cuya posición sigue esta cámara, en cada fotograma, como un actor adjunto: la posición de sus claves se lee a partir de la del objetivo. No gira con el objetivo: «Mirar a» la apunta.",
       "followOffset": "Desfase de seguimiento (m)",
-      "followOffsetHint": "Dónde se sitúa la cámara respecto al objetivo, en metros, en los ejes del mundo: 0; 2; 6 la mantiene dos metros por encima del objetivo y seis metros más lejos en el eje Z."
+      "followOffsetHint": "Dónde se sitúa la cámara respecto al objetivo, en metros, en los ejes del mundo: 0; 2; 6 la mantiene dos metros por encima del objetivo y seis metros más lejos en el eje Z.",
+      "focusOn": "Enfocar a",
+      "focusOnHint": "El enlace que esta cámara mantiene nítido, en cada fotograma, mientras es la vista, en el juego y en la vista por los cortes: su distancia se mide a lo largo de la mirada, sea cual sea el «Método» de enfoque de la cámara, con su apertura y su transición. Un objetivo que no se reproduce conserva la última distancia.",
+      "focusOffset": "Punto nítido (m)",
+      "focusOffsetHint": "Dónde enfocar en el objetivo, en metros desde su origen y en su propio sistema de referencia: el punto gira con él. 0 ; 1,6 ; 0 mantiene nítidos los ojos de un personaje de pie."
     },
     "log": {
       "playerNoScene": "{{path}}: no se colocó ningún reproductor de secuencias para reproducirla, porque no había ninguna escena abierta. Abra la escena que deba reproducirla, coloque en ella un reproductor de secuencias (Colocar actores) y elija después esta secuencia en sus Detalles.",

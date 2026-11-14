@@ -277,11 +277,6 @@
     "cameraLens": "Objetiva",
     "cameraFocus": "Foco",
     "focusActorNone": "Nenhum",
-    "focusMethods": {
-      "none": "Nenhum",
-      "manual": "Manualmente",
-      "tracking": "Seguir um ator"
-    },
     "sensorPresets": {
       "digitalFilm": "Cinema digital 16:9",
       "dslr": "DSLR 16:9",
@@ -439,12 +434,11 @@
         "wired": "Uma conexão já fornece este valor: desconecte-a para ajustá-lo aqui.",
         "wirePosition": "Conecte primeiro algo à entrada Posição deste nó.",
         "constrainFirst": "Sem efeito enquanto a imagem assumir a forma da tela: marque primeiro “Manter as proporções”.",
-        "lensFov": "Segue a distância focal e a altura do sensor, em “Objetiva”: esvazie a distância focal para ajustar o ângulo manualmente.",
-        "lensShape": "Com uma distância focal, a imagem mantém a forma do sensor: altere o tamanho dele em “Objetiva” ou esvazie a distância focal.",
-        "sensorUnused": "Sem efeito enquanto a câmera não tiver nem distância focal nem foco: informe primeiro uma “Distância focal” ou escolha um “Método” de foco.",
-        "focusFirst": "Sem efeito sem foco: escolha primeiro um “Método” em “Foco”.",
-        "focusManual": "Defina primeiro “Método” como “Manualmente”.",
-        "focusTracking": "Defina primeiro “Método” como “Seguir um ator”."
+        "lensFov": "Segue a distância focal e a altura do sensor, em “Objetiva”: volte a distância focal ao valor padrão para ajustar o ângulo manualmente.",
+        "lensShape": "Com uma distância focal, a imagem mantém a forma do sensor e do seu recorte: altere-os em “Objetiva” ou volte a distância focal ao valor padrão.",
+        "focusFirst": "Sem efeito sem foco: escolha primeiro um “Método de foco” em “Foco”.",
+        "focusManual": "Defina primeiro “Método de foco” como “Manualmente”.",
+        "focusTracking": "Defina primeiro “Método de foco” como “Seguir um ator”."
       }
     },
     "copyProperty": "Copiar",

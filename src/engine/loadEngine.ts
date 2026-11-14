@@ -1,4 +1,4 @@
-import type { Fields } from 'trillion3d'
+import type { CineCamera, Fields } from 'trillion3d'
 import { FILE_LIST } from '@/features/export/layout'
 import { keptOnce, orElse } from '@shared/promises'
 
@@ -28,8 +28,8 @@ export async function servedFolder(dir: string): Promise<string[]> {
   return listed.filter(name => name !== FILE_LIST)
 }
 
-/** The engine and its fields by name, once loaded. */
-let loaded: { engine: Engine; byName: Fields } | null = null
+/** The engine, its fields by name and a cine camera at its defaults, once loaded. */
+let loaded: { engine: Engine; byName: Fields; cine: CineCamera } | null = null
 /** The address the next load reads: the last one asked, the editor's own unless one was given. */
 let asked = ''
 
@@ -39,7 +39,8 @@ const load = keptOnce(async (): Promise<Engine> => {
     const tried = asked
     try {
       const engine: Engine = await import(/* @vite-ignore */ tried)
-      loaded = { engine, byName: await engine.fields() }
+      const [byName, cine] = await Promise.all([engine.fields(), engine.camera.cine()])
+      loaded = { engine, byName, cine }
       return engine
     } catch (error) {
       // Another address asked while this one was read: that one is tried before saying so.
@@ -52,8 +53,8 @@ const load = keptOnce(async (): Promise<Engine> => {
  * One engine per page, fetched on first use with its fields by name (`fields()`, held for
  * `fieldsByName`): the editor's, or an exported game's beside it — once one has loaded, every call
  * answers it. The family loads with the engine: a scene built without it would draw its saved
- * fields wrong until each actor is edited. A load that failed, either part, is tried again by the
- * next call, at the address asked last.
+ * fields wrong until each actor is edited; and so does the cine camera's (`cineCamera`). A load
+ * that failed, any part, is tried again by the next call, at the address asked last.
  */
 export function loadEngine(url?: string): Promise<Engine> {
   if (loaded) return Promise.resolve(loaded.engine)
@@ -80,3 +81,16 @@ export function fieldsByName(): Fields {
   if (!loaded) throw new Error('The engine is not loaded: its fields by name are not either')
   return loaded.byName
 }
+
+/**
+ * A cine camera of the engine's (`camera.cine`) at its defaults, made at once: the engine makes
+ * one only asynchronously, its family fetched on first use, and a camera a cut or the game puts on
+ * air is never a frame late. One is made with the engine; each is a copy of it (`clone`).
+ */
+export function cineCamera(): CineCamera {
+  if (!loaded) throw new Error('The engine is not loaded: its cine camera is not either')
+  return loaded.cine.clone(false)
+}
+
+/** Whether the engine is loaded: what reads its cine camera on paper waits for it. */
+export const engineLoaded = (): boolean => loaded !== null

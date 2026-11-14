@@ -1772,23 +1772,21 @@ export function createViewport(
     closing: ReturnType<typeof listeners>,
     drawn: () => boolean = () => true,
   ) => {
-    const shape = () => pictureAspect(eye.canvas, eye.sight.viewport) ?? 1
     return {
       /** What a sequence's camera cuts are lent to (`SequenceView`): this view alone. */
       sight: eye.sight,
       /**
-       * Once a frame, the camera the view looks through, null for its own eye: one lent a
-       * camera's focus (a camera cut, a blend between two) lays it over the level's depth of field
-       * while the view is drawn and Post Processing is on — the world's one pass, which every view
-       * of the world takes (`docs/fr/ecarts-moteur.md`). `seconds` as the focus's `step` reads
-       * them.
+       * Once a frame, the camera the view looks through, null for its own eye: a cine camera that
+       * focuses (a camera cut, a blend wearing one's look) drives the level's depth of field while
+       * the view is drawn and Post Processing is on — the world's one pass, which every view of the
+       * world takes (`docs/fr/ecarts-moteur.md`). `seconds` as the focus's `step` reads them.
        */
       focusThrough(camera: Camera | null, seconds: number) {
         const through = camera && flags.postProcess && drawn() ? camera : null
         // Another view's focus is not this one's to give back.
         if (!through && focusedBy !== eye) return
         focusedBy = through ? eye : null
-        focus.step(through, shape, seconds)
+        focus.step(through, seconds)
       },
       /**
        * Whether the view looks through a sequence's camera cut: its handles are put away while it

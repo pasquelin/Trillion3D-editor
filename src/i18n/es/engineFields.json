@@ -2557,7 +2557,21 @@
         "fitAspect": "Si está marcado, una cámara ortográfica conserva la altura y el centro de su volumen y toma su ancho de la forma de la imagen: una pantalla redimensionada nunca estira el dibujo",
         "constrainAspectRatio": "Si está marcado, la imagen conserva la forma que indica su relación de aspecto, con bandas negras alrededor, sea cual sea la pantalla",
         "postProcessBlendWeight": "La parte del posprocesado propio de la cámara que la vista toma sobre el del mundo, de 0 a 1",
-        "projection": "En perspectiva, lo lejano parece más pequeño; en ortográfica, todo conserva su tamaño y la cámara ve la caja de sus bordes izquierdo, derecho, superior e inferior"
+        "projection": "En perspectiva, lo lejano parece más pequeño; en ortográfica, todo conserva su tamaño y la cámara ve la caja de sus bordes izquierdo, derecho, superior e inferior",
+        "focalLength": "La distancia focal del objetivo, en milímetros: corta, abarca un campo amplio; larga, acerca las cosas como un teleobjetivo. Si se indica, forma el ángulo de visión con la altura del sensor; con su valor predeterminado, el ángulo de visión se ajusta a mano.",
+        "aperture": "El número f del objetivo al enfocar: bajo (f/1,4), solo el plano enfocado se ve nítido y el resto se difumina; alto (f/16), casi todo se mantiene nítido.",
+        "focusDistance": "A cuántos metros delante del objetivo está el plano que se mantiene nítido, con enfoque manual.",
+        "sensorWidth": "El ancho del sensor, en milímetros: una imagen que conserva sus proporciones toma la forma del sensor, y la profundidad de campo también lo lee.",
+        "sensorHeight": "La altura del sensor, en milímetros: con la distancia focal, da el ángulo de visión vertical de la cámara.",
+        "minFocalLength": "La distancia focal más corta que alcanza el objetivo, en milímetros: una distancia focal o un ángulo de visión pedidos más allá se detienen ahí.",
+        "maxFocalLength": "La distancia focal más larga que alcanza el objetivo, en milímetros: una distancia focal pedida más allá se detiene ahí.",
+        "minFStop": "La mayor apertura del objetivo, su número f más bajo: la apertura no baja de ahí; a plena apertura, las manchas desenfocadas son redondas, más cerrada toman la forma de las láminas.",
+        "maxFStop": "La menor apertura del objetivo, su número f más alto: la apertura no sube más allá.",
+        "minimumFocusDistance": "La distancia más cercana a la que el objetivo enfoca, en milímetros: un enfoque más cercano se queda en esa distancia.",
+        "squeezeFactor": "El factor de un objetivo anamórfico, de 1 a 2: la imagen se desanamorfiza con él, más ancha que el sensor, y su desenfoque se estira a lo alto.",
+        "bladeCount": "El número de láminas del diafragma: dan forma a las manchas de luz desenfocadas, un polígono con pocas láminas, casi un disco con muchas.",
+        "cropAspectRatio": "La forma, ancho entre alto, a la que se recorta la imagen del sensor: 2,39 da el formato cinemascope. Con 0, sin recorte.",
+        "focusMethod": "Lo que la cámara aporta a la profundidad de campo mientras es la vista del juego o de una secuencia: «Ninguno» deja la de la escena; «A mano» enfoca a la distancia indicada; «Seguimiento de un actor» mantiene nítido a un actor vaya donde vaya; «Desactivado» apaga la profundidad de campo."
       }
     },
     "compiler": {
@@ -5279,7 +5293,21 @@
           "fitAspect": "Volumen ajustado a la imagen",
           "constrainAspectRatio": "Imponer la relación de aspecto",
           "postProcessBlendWeight": "Peso del posprocesado",
-          "projection": "Proyección"
+          "projection": "Proyección",
+          "focalLength": "Distancia focal (mm)",
+          "aperture": "Apertura (f/)",
+          "focusDistance": "Distancia de enfoque (m)",
+          "sensorWidth": "Ancho del sensor (mm)",
+          "sensorHeight": "Altura del sensor (mm)",
+          "minFocalLength": "Distancia focal mínima (mm)",
+          "maxFocalLength": "Distancia focal máxima (mm)",
+          "minFStop": "Apertura máxima (f/)",
+          "maxFStop": "Apertura mínima (f/)",
+          "minimumFocusDistance": "Distancia mínima de enfoque (mm)",
+          "squeezeFactor": "Factor anamórfico (×)",
+          "bladeCount": "Láminas",
+          "cropAspectRatio": "Recorte (ancho/alto)",
+          "focusMethod": "Método de enfoque"
         }
       },
       "compiler": {
@@ -7035,6 +7063,12 @@
           "projection": {
             "perspective": "Perspectiva",
             "orthographic": "Ortográfica"
+          },
+          "focusMethod": {
+            "doNotOverride": "Ninguno",
+            "manual": "A mano",
+            "tracking": "Seguimiento de un actor",
+            "disable": "Desactivado"
           }
         }
       },
