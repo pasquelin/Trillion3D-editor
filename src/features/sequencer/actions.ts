@@ -107,6 +107,7 @@ import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
 import { LETTERBOX_ASPECTS, SAFE_FRAMES, useSequenceViewOptions } from '@/stores/sequenceView'
 import { normalizePath } from '@/vfs/types'
 import { clipRef, keyRef, keyRefParts, pickedIds } from '@/engines/timeline/sequenceBandRows'
+import { CURVE_VIEWS } from '@/engines/timeline/sequenceCurvePainter'
 import { sectionClipLength, storedSectionClip } from './animationClips'
 import { bandPicksIn } from './bandPicks'
 import { createSequenceFile } from './createSequence'
@@ -2258,20 +2259,21 @@ const VIEW_ACTIONS: ActionDef[] = [
     name: 'levelSequence.showCurves',
     title: 'actions.levelSequence.showCurves',
     description:
-      "The Curve Editor: shows, in the band's place, the curves of the track whose key is picked (levelSequence.selectKeys), each channel as the game plays it. A key dragged there moves in value and time (levelSequence.editKeys, levelSequence.moveKeys); the picked key's handles set its slopes. normalized: each channel on its own scale (a Normalized view) instead of one shared scale. Without shown, it toggles. Not an edit.",
+      "The Curve Editor: shows, in the band's place, the curves of the track whose key is picked (levelSequence.selectKeys), each channel as the game plays it. A key dragged there moves in value and time (levelSequence.editKeys, levelSequence.moveKeys); the picked key's handles set its slopes. view lays the channels out, each scale fitted to what the band shows: absolute (the default) every channel on one shared scale, read against a value axis in the field's own words; stacked each channel keyed in a lane of its own, top to bottom, its curve filling it on its own scale and its name at the lane's start; normalized every channel over the whole height on its own scale, the curves over one another. Kept for the visit, per sequence. Without shown, it toggles, unless a view is given: then it stays as it is. Not an edit. Returns { shown, view }.",
     input: z.object({
       path: PATH,
       shown: z.boolean().optional(),
-      normalized: z.boolean().optional(),
+      view: z.enum(CURVE_VIEWS).optional().describe('Default: the view kept'),
     }),
     risk: 'read',
     unavailable: noProject,
-    run: async ({ path, shown, normalized }) => {
+    run: async ({ path, shown, view }) => {
       const at = await family.target(path)
-      const view = sequencerViewOf(at)
-      const next = shown ?? (normalized === undefined ? !view.curves : view.curves)
-      patchSequencerView(at, { curves: next, normalized: normalized ?? view.normalized })
-      return { shown: next, normalized: normalized ?? view.normalized }
+      const held = sequencerViewOf(at)
+      const next = shown ?? (view === undefined ? !held.curves : held.curves)
+      const curveView = view ?? held.curveView
+      patchSequencerView(at, { curves: next, curveView })
+      return { shown: next, view: curveView }
     },
   }),
   defineAction({

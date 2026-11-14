@@ -5,13 +5,13 @@ import type { EngineSchema } from '@/engine/engineSchema'
 import type { Size } from '@/engines/core/geometry'
 import { keyRef } from '@/engines/timeline/sequenceBandRows'
 import {
-  channelRanges,
+  channelScales,
   hitCurves,
   paintCurves,
   slopeOfHandle,
   valueOfY,
   type CurveKeyRef,
-  type ValueRange,
+  type ValueScale,
   type ValueWords,
 } from '@/engines/timeline/sequenceCurvePainter'
 import { visibleRange, xToTime, type Viewport } from '@/engines/timeline/timelineGeometry'
@@ -20,12 +20,12 @@ import { shownField } from '@/features/settings/schemaControl'
 import { formatDecimal } from '@/helpers/format'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { useTimelineWheel } from '@/hooks/useTimelineWheel'
-import type { Sequence, SequenceTrack } from '@/model/sequence'
+import { trackFacts, type Sequence, type SequenceTrack } from '@/model/sequence'
 import { trackById } from '@/model/sequenceEdits'
 import { patchSequencerView, sequencerViewOf, useSequencerView } from '@/stores/sequencer'
 import { keyedSchema } from '../../../keyableFields'
 import { scrubTo, seekTo } from '../../../sequencePlayback'
-import { optionWord } from '../../../trackWords'
+import { channelWords, optionWord } from '../../../trackWords'
 import { pointIn } from '../sequenceCanvasInteractions'
 import { SequenceLayers } from '../SequenceLayers'
 import { useSequenceLayers } from '../useSequenceLayers'
@@ -68,9 +68,10 @@ function wordsOf(
 }
 
 /**
- * One track's channels as the curves the game plays — the Curve Editor. A key square
- * dragged moves in value and in time; a handle of the picked key sets its slope (an auto key
- * becomes a user one, a broken one keeps its other side). One release, one undo step.
+ * One track's channels as the curves the game plays — the Curve Editor, in the view the bar chose
+ * (`curveView`). A key square dragged moves in value and in time; a handle of the picked key sets
+ * its slope (an auto key becomes a user one, a broken one keeps its other side) — each on its own
+ * channel's scale, in its lane in the stacked view. One release, one undo step.
  */
 export function SequenceCurvesCanvas({
   path,
@@ -82,14 +83,14 @@ export function SequenceCurvesCanvas({
   trackId: string
 }) {
   const grab = useRef<CurveGrab | null>(null)
-  const held = useRef<ValueRange[] | null>(null)
+  const held = useRef<ValueScale[] | null>(null)
   const size = useRef<Size>({ width: 0, height: 0 })
   /** Whether the drag under way has moved what its release commits. */
   const dragged = useRef(false)
   const [draft, setDraft] = useState<Sequence | null>(null)
   const [picked, setPicked] = useState<CurveKeyRef | null>(null)
   const viewport = useSequencerView(path, view => view.viewport)
-  const normalized = useSequencerView(path, view => view.normalized)
+  const curveView = useSequencerView(path, view => view.curveView)
   const committed = trackById(sequence, trackId)?.track ?? null
   const shown = trackById(draft ?? sequence, trackId)?.track ?? null
   const { t, i18n } = useTranslation()
@@ -98,12 +99,21 @@ export function SequenceCurvesCanvas({
     () => wordsOf(t, i18n.language, schema, committed),
     [t, i18n.language, schema, committed],
   )
-  const latest = useRef({ shown, viewport, fps: sequence.fps, picked, words })
+  const labels = useMemo(
+    () =>
+      committed
+        ? trackFacts(committed).channels.map(name => channelWords(t, committed, name).label)
+        : [],
+    [t, committed],
+  )
+  const latest = useRef({ shown, viewport, fps: sequence.fps, picked, words, labels })
 
-  const rangesOf = useCallback(
+  /** Each channel's scale over what the band shows, in the view the bar chose. */
+  const scalesOf = useCallback(
     (track: SequenceTrack | null, viewport: Viewport) => {
       const [from, to] = visibleRange(viewport, size.current.width)
-      return track ? channelRanges(track, from, to, sequencerViewOf(path).normalized) : []
+      const { curveView } = sequencerViewOf(path)
+      return track ? channelScales(track, from, to, curveView, size.current.height) : []
     },
     [path],
   )
@@ -120,22 +130,24 @@ export function SequenceCurvesCanvas({
           track: current.shown,
           viewport: current.viewport,
           fps: current.fps,
-          ranges: held.current ?? rangesOf(current.shown, current.viewport),
+          view: sequencerViewOf(path).curveView,
+          scales: held.current ?? scalesOf(current.shown, current.viewport),
           picked: moving ? { channel: moving.ref.channel, time: moving.at } : current.picked,
           words: current.words,
+          labels: current.labels,
         },
         box,
       )
     },
-    [rangesOf],
+    [path, scalesOf],
   )
   const { under, head, frame, paint } = useSequenceLayers(path, paintCurvesOn)
 
   useEffect(() => {
-    latest.current = { shown, viewport, fps: sequence.fps, picked, words }
+    latest.current = { shown, viewport, fps: sequence.fps, picked, words, labels }
   })
   // What the curves draw changed; a head moving alone paints its own layer.
-  useEffect(paint, [shown, viewport, normalized, picked, sequence.fps, words, paint])
+  useEffect(paint, [shown, viewport, curveView, picked, sequence.fps, words, labels, paint])
   useTimelineWheel(
     under,
     () => sequencerViewOf(path).viewport,
@@ -149,10 +161,10 @@ export function SequenceCurvesCanvas({
 
   const onDown = (event: PointerEvent<HTMLCanvasElement>) => {
     if (!committed) return
-    const ranges = rangesOf(committed, viewport)
+    const scales = scalesOf(committed, viewport)
     const track = committed
     const point = pointIn(event)
-    const hit = hitCurves({ track, viewport, ranges, picked }, size.current, point)
+    const hit = hitCurves({ track, viewport, scales, picked }, point)
     if (!hit) return setPicked(null)
     event.currentTarget.setPointerCapture(event.pointerId)
     dragged.current = false
@@ -161,8 +173,9 @@ export function SequenceCurvesCanvas({
       scrubTo(path, hit.time)
       return
     }
-    // The scale holds still under a drag: a view refitting to the key it moves runs away from it.
-    held.current = ranges
+    // The scales hold still under a drag: a view refitting to the key it moves runs away from it,
+    // and a key dragged out of its lane keeps reading its value on its lane's scale.
+    held.current = scales
     const ref = { channel: hit.channel, time: hit.time }
     const key = keyOf(track, ref)
     if (!key) return
@@ -187,20 +200,17 @@ export function SequenceCurvesCanvas({
     const point = pointIn(event)
     if (current.kind === 'scrub')
       return frame.current.schedule(xToTime(point.x, viewport), time => seekTo(path, time))
-    const range = held.current?.[current.ref.channel]
+    const scale = held.current?.[current.ref.channel]
     const key = keyOf(committed, current.ref)
-    if (!range || !key) return
+    if (!scale || !key) return
     const next: CurveGrab =
       current.kind === 'handle'
-        ? {
-            ...current,
-            slope: slopeOfHandle(key, point, current.side, range, viewport, size.current),
-          }
+        ? { ...current, slope: slopeOfHandle(key, point, current.side, scale, viewport) }
         : keyDragged(
             current,
             xToTime(point.x, viewport),
             // A held track's key takes the option or the state under the pointer, no value between.
-            heldValue(committed, valueOfY(point.y, range, size.current)),
+            heldValue(committed, valueOfY(point.y, scale)),
             sequence.fps,
           )
     grab.current = next

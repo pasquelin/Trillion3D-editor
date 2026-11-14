@@ -1,13 +1,16 @@
 import {
   mdiArrowExpandHorizontal,
   mdiChartBellCurveCumulative,
+  mdiChartMultiline,
   mdiPlaylistPlus,
   mdiArrowCollapseVertical,
   mdiRecordCircleOutline,
   mdiRhombus,
+  mdiViewSequentialOutline,
 } from '@mdi/js'
-import type { ToolbarItem } from '@/components/Toolbar/tools'
+import type { ToolbarItem, ToolMode } from '@/components/Toolbar/tools'
 import { act } from '@/core/actions/registry'
+import { CURVE_VIEWS, type CurveView } from '@/engines/timeline/sequenceCurvePainter'
 import { fitToWidth } from '@/engines/timeline/viewport'
 import { TIP_BOTTOM } from '@/helpers/tooltip'
 import type { Sequence } from '@/model/sequence'
@@ -27,9 +30,9 @@ export type SequenceToolsInput = {
    * while no actor of the scene is selected, and the one way to pick on its stage.
    */
   spawnPicked: boolean
-  /** Whether the curve editor stands in the band's place, and on which scale. */
+  /** Whether the curve editor stands in the band's place, and how it lays the channels out. */
   curves: boolean
-  normalized: boolean
+  curveView: CurveView
   /** Auto Key: an edit of a bound actor keys it at the head. */
   autoKey: boolean
 }
@@ -41,6 +44,32 @@ export type SequenceToolsInput = {
 export const keyTargetNeed = (sceneShown: boolean): string =>
   sceneShown ? 'sequencer.needs.keyTarget' : 'sequencer.needs.keyTargetStage'
 
+/** The curve editor's three views, the reference's: each its glyph, its name and what it shows. */
+const CURVE_VIEW_MODES: Record<CurveView, ToolMode> = {
+  absolute: {
+    id: 'absolute',
+    labelKey: 'sequencer.absoluteView',
+    descriptionKey: 'sequencer.absoluteViewHint',
+    icon: mdiChartMultiline,
+  },
+  stacked: {
+    id: 'stacked',
+    labelKey: 'sequencer.stackedView',
+    descriptionKey: 'sequencer.stackedViewHint',
+    icon: mdiViewSequentialOutline,
+  },
+  normalized: {
+    id: 'normalized',
+    labelKey: 'sequencer.normalized',
+    descriptionKey: 'sequencer.normalizedHint',
+    icon: mdiArrowCollapseVertical,
+  },
+}
+
+/** The view after `view`, which a click on the button goes to, as the viewport's display cycles. */
+const nextCurveView = (view: CurveView): CurveView =>
+  CURVE_VIEWS[(CURVE_VIEWS.indexOf(view) + 1) % CURVE_VIEWS.length] ?? view
+
 /** Their host is a panel's title bar: its gauge, and its tips hang below it (ADS's `onHeader`). */
 const onHeader = (tool: ToolbarItem): ToolbarItem => ({
   ...tool,
@@ -50,7 +79,7 @@ const onHeader = (tool: ToolbarItem): ToolbarItem => ({
 
 /**
  * The Sequencer bar's registry — ADS's `animationTools`: add the selected actors, key them, key
- * what the hand changes (Auto Key), the curve editor and its scale, and bring the whole range
+ * what the hand changes (Auto Key), the curve editor and its view, and bring the whole range
  * back into view.
  */
 export function sequenceTools({
@@ -59,7 +88,7 @@ export function sequenceTools({
   sceneShown,
   spawnPicked,
   curves,
-  normalized,
+  curveView,
   autoKey,
 }: SequenceToolsInput): ToolbarItem[] {
   const bound = new Set(sequence.bindings.map(binding => binding.actorId))
@@ -99,12 +128,13 @@ export function sequenceTools({
       pressed: curves,
     },
     {
-      id: 'normalized',
-      labelKey: 'sequencer.normalized',
-      descriptionKey: 'sequencer.normalizedHint',
-      icon: mdiArrowCollapseVertical,
-      pressed: normalized,
-      // A scale for curves: nothing to set while the band is shown.
+      // The button wears the view in use; its flyout chooses one, its click goes to the next.
+      ...CURVE_VIEW_MODES[curveView],
+      id: 'curveView',
+      modes: CURVE_VIEWS.map(view => CURVE_VIEW_MODES[view]),
+      activeMode: curveView,
+      acts: true,
+      // A layout of curves: nothing to set while the band is shown.
       unavailable: !curves,
     },
     {
@@ -124,7 +154,16 @@ export function runSequenceTool(path: string, id: string, width: number, sequenc
   if (id === 'key') return act('levelSequence.addKey', { path })
   if (id === 'autoKey') return act('levelSequence.autoKey', { path })
   if (id === 'curves') return act('levelSequence.showCurves', { path })
-  if (id === 'normalized')
-    return act('levelSequence.showCurves', { path, normalized: !sequencerViewOf(path).normalized })
+  if (id === 'curveView')
+    return act('levelSequence.showCurves', {
+      path,
+      view: nextCurveView(sequencerViewOf(path).curveView),
+    })
   if (id === 'fit') patchSequencerView(path, { viewport: fitToWidth(sequence.end, width) })
+}
+
+/** A row of a tool's flyout chosen: the curve editor's view, by the action an agent calls. */
+export function runSequenceToolMode(path: string, toolId: string, modeId: string): void {
+  const view = CURVE_VIEWS.find(one => one === modeId)
+  if (toolId === 'curveView' && view) act('levelSequence.showCurves', { path, view })
 }
