@@ -7,8 +7,10 @@ import { isRecord } from '@shared/guards'
 import { SCENES } from '@shared/domain/asset'
 import { AssetField } from '@/components/AssetField/AssetField'
 import { PropertySection } from '@/components/PropertySection'
+import { ChoiceRow } from '@/components/rows'
 import { SelectField } from '@/components/SelectField'
 import { rowState } from '@/components/fieldDisabled'
+import type { KeyPrefix } from '@/components/unionChoices'
 import { ownGesture } from '@/core/gesture'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { useFilesSettled } from '@/hooks/useFilesSettled'
@@ -147,6 +149,66 @@ export function SceneTravelRows(props: SceneTravelRowsProps) {
           onChange={ownGesture(start =>
             onChange({ scene: travel.scene, start: start === NAMED_START ? null : start }),
           )}
+        />
+      )}
+    </>
+  )
+}
+
+/** A step the game takes with no code — a button's click, a sequence event's « then » —, as read. */
+type NoCodeStep<K extends string> = { kind: K; travel?: SceneTravel }
+
+/**
+ * What a step done with no code does — a button's click, a sequence event's « then »: nothing, take
+ * the player to a scene and a Player Start there, or what else `kinds` offers (its rows the
+ * caller's, after these). Another choice starts with nothing named; each change writes the whole
+ * step, a start taken off (null) left out.
+ */
+export function ThenChoiceRows<K extends string>(props: {
+  value: NoCodeStep<K> | undefined
+  /** What it may do besides nothing, each worded under `prefix`. */
+  kinds: readonly K[]
+  label: string
+  hint: string
+  prefix: KeyPrefix
+  scId: string
+  sceneHint: string
+  sceneScId: string
+  startScId: string
+  onChange(step: NoCodeStep<K> | null): void
+}) {
+  const { value, onChange } = props
+  const { t } = useTranslation()
+  const kind = value?.kind ?? 'nothing'
+  return (
+    <>
+      <ChoiceRow<'nothing' | K>
+        label={props.label}
+        hint={props.hint}
+        value={kind}
+        options={['nothing', ...props.kinds]}
+        prefix={props.prefix}
+        scId={props.scId}
+        onChange={next => {
+          if (next === kind) return
+          onChange(next === 'nothing' ? null : { kind: next })
+        }}
+      />
+      {value?.kind === 'openScene' && (
+        <SceneTravelRows
+          travel={value.travel}
+          sceneMixed={false}
+          travelMixed={false}
+          sceneLabel={t('details.sequencePlayer.endScene')}
+          emptyLabel={t('details.sequencePlayer.noScene')}
+          sceneHint={props.sceneHint}
+          sceneScId={props.sceneScId}
+          startScId={props.startScId}
+          onChange={travel => {
+            if (!travel) return onChange({ kind: value.kind })
+            const { scene, start } = travel
+            onChange({ kind: value.kind, travel: start ? { scene, start } : { scene } })
+          }}
         />
       )}
     </>

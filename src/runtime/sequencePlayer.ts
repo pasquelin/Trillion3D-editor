@@ -204,8 +204,10 @@ export function createSequencePlayer(
    * later play gives back — stands where its actor does.
    */
   const release = () => {
-    made?.dispose()
+    // Forgotten first: one whose dispose throws is gone all the same, never played again.
+    const old = made
     made = null
+    old?.dispose()
   }
 
   /** The sequence let go with all it brought: the engine's, its cameras, sounds and spawns. */

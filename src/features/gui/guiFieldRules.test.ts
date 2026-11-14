@@ -641,6 +641,7 @@ describe('a running game', () => {
       state,
       component: () => undefined,
       action: event => void heard.push(event.element),
+      click: () => {},
       emit: () => {},
     })
     layer.update()

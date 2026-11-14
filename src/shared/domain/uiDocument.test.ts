@@ -1,10 +1,11 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_INTERACTION,
   DEFAULT_PLACEMENT,
   DEFAULT_STYLE,
   UiElementType,
   UI_VERSION,
+  type UiClick,
   type UiDocument,
   type UiElement,
   type UiImage,
@@ -12,6 +13,7 @@ import {
   type UiText,
 } from './ui'
 import { emptyScreen, newUiDocument, uiFromPayload, uiPayload } from './uiDocument'
+import { uiDocumentSchema, uiJsonSchema } from './uiSchema'
 
 /** Named in order, so a failure says WHICH element rather than which uuid. */
 function ids(): () => string {
@@ -37,6 +39,21 @@ const TEXT: UiText = {
 }
 
 const IMAGE: UiImage = { assetId: '', fit: 'cover', tint: '#ff00ff' }
+
+/** A button's own click, every setting a Sequence Player's away from its default. */
+const CLICK: UiClick = {
+  kind: 'playSequence',
+  sequence: 'Cinematics/Intro.seq.json',
+  loop: true,
+  playRate: 2,
+  pauseAtEnd: true,
+  lockControls: true,
+  hidePlayer: true,
+  hideHud: true,
+  skipKey: 'Space',
+  atEnd: 'openScene',
+  endScene: { scene: 'Scenes/Town.scene.json', start: 'Gate' },
+}
 
 const STACK: UiStack = {
   direction: 'row',
@@ -69,7 +86,8 @@ function sample(type: UiElementType, newId: () => string): UiElement {
     return { ...base, type, grid: { columns: 3, gap: 4, align: 'center' }, children: [] }
   }
   if (type === 'scroll') return { ...base, type, scroll: { axis: 'both' }, children: [] }
-  if (type === 'button') return { ...base, type, text: { ...TEXT, value: 'Play' }, children: [] }
+  if (type === 'button')
+    return { ...base, type, text: { ...TEXT, value: 'Play' }, onClick: CLICK, children: [] }
   if (type === 'text') return { ...base, type, text: { ...TEXT, value: 'Score' } }
   if (type === 'image') return { ...base, type, image: { ...IMAGE, assetId: 'asset_1' } }
   return controlSample(type, base)
@@ -171,6 +189,65 @@ it('drops a child it cannot read and keeps the ones around it', () => {
   ).document
 
   expect(read.root.children.map(child => child.id)).toEqual(['a', 'b'])
+})
+
+describe('what a button does on click', () => {
+  const buttonWith = (onClick: unknown) =>
+    uiFromPayload(
+      { root: { type: 'screen', id: 'root', children: [{ type: 'button', id: 'b', onClick }] } },
+      ids(),
+    ).document.root.children[0]
+
+  it('reads a scene to open, and a sequence named alone', () => {
+    const travel = { scene: 'Scenes/House.scene.json', start: 'Door' }
+    expect(buttonWith({ kind: 'openScene', travel })).toMatchObject({
+      onClick: { kind: 'openScene', travel },
+    })
+    expect(buttonWith({ kind: 'playSequence', sequence: 'Intro' })).toMatchObject({
+      onClick: { kind: 'playSequence', sequence: 'Intro' },
+    })
+  })
+
+  // A setting misspelt, out of range or of a kind this build does not know cannot be guessed at:
+  // the click goes, never its button.
+  it.each([
+    ['an unknown kind', { kind: 'teleport' }],
+    ['a misspelt setting', { kind: 'playSequence', sequence: 'Intro', loops: true }],
+    ['a play rate out of range', { kind: 'playSequence', playRate: 40 }],
+    ['a scene with no path', { kind: 'openScene', travel: { scene: '' } }],
+  ])('drops %s, keeping the button', (_, onClick) => {
+    const read = buttonWith(onClick)
+    expect(read?.type).toBe('button')
+    expect(read && 'onClick' in read).toBe(false)
+  })
+
+  it('gives none to what is not a button', () => {
+    const read = uiFromPayload(
+      {
+        root: {
+          type: 'screen',
+          id: 'root',
+          children: [{ type: 'text', id: 't', onClick: { kind: 'openScene' } }],
+        },
+      },
+      ids(),
+    ).document.root.children[0]
+    expect(read && 'onClick' in read).toBe(false)
+  })
+
+  it('is in the published schema, which refuses a misspelt one', () => {
+    const document = documentWith([sample('button', ids())])
+    expect(uiDocumentSchema.safeParse(uiPayload(document)).success).toBe(true)
+    const misspelt = {
+      ...uiPayload(document),
+      root: {
+        ...document.root,
+        children: [{ ...sample('button', ids()), onClick: { ...CLICK, loops: true } }],
+      },
+    }
+    expect(uiDocumentSchema.safeParse(misspelt).success).toBe(false)
+    expect(JSON.stringify(uiJsonSchema())).toContain('playSequence')
+  })
 })
 
 /**

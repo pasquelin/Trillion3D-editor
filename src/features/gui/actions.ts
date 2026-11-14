@@ -44,12 +44,13 @@ import {
 import { useLevelStore } from '@/stores/level'
 import { sameOrder } from '@shared/collections'
 import { gameModeOf, projectGameMode } from '@/model/gameMode'
+import { SequencePlaySettings } from '@/model/level'
 import { noProject, openGameMode } from '@/stores/project'
 import { normalizePath } from '@/vfs/types'
 import { addUiElementOfType } from './guiEdits'
 import { createGuiFile, ensureGui, saveGui } from './guiFiles'
 import { GUI_TEMPLATE_IDS, GuiTemplate } from './guiLibrary'
-import { elementNamed, patchKey, patchedElement } from './guiPatch'
+import { clickRefused, elementNamed, patchKey, patchedElement } from './guiPatch'
 import { fitGuiToPanel, guiToActualSize, setGuiResolution, zoomGuiIn, zoomGuiOut } from './guiView'
 
 /**
@@ -60,7 +61,7 @@ import { fitGuiToPanel, guiToActualSize, setGuiResolution, zoomGuiIn, zoomGuiOut
  */
 
 const FORMAT_HINT =
-  'An interface is a .ui.json (AI Desktop Studio format): { version: 1, mode: "screen", design: { width, height }, root: <screen>, bindings: [] }. Every element has id, type, name, visible, enabled, locked, place { anchor, pivot (topLeft|top|topRight|left|center|right|bottomLeft|bottom|bottomRight), offset { x, y } px from the anchor, size { width, height } (sizing: { mode: "auto" } | { mode: "stretch" } | { mode: "fixed", length: { unit: "px"|"percent", value } }; shorthands accepted: 320, "320px", "50%", "auto", "stretch"), min, max (0 = none), aspect (width over height, the height then follows; 0 = none), margin, grow (a share of the free room of a stack, read only under a stack) }, style { background ({ kind: "none" } | { kind: "color", color: "#rrggbb" } | { kind: "image", assetId: <texture project path>, fit }; shorthand "#rrggbb" or "none"), border { width, color, radius }, opacity 0-1, padding (edges or one number) }, interaction { action (the word scripts receive in onUiAction; on any element, makes it clickable), focusable (held in the file, nothing reads it yet), cursor (default|pointer|text|notAllowed; worn only over a control or an element with an action) }. Types: screen (the root), panel, stack { direction row|column, gap, align start|center|end|stretch, justify start|center|end|between|around, wrap }, grid { columns, gap, align }, scroll { axis } (held in the file; nothing scrolls or clips yet, so it acts as a panel), spacer, text { value, font { source: "embedded", family: "Lato"|"IBM Plex Serif"|"IBM Plex Mono" }, size, weight, align left|center|right, color, wrap } (shorthand text: "words"), image { assetId, fit contain|cover|fill|none, tint }, button (text + children), progress { value, min, max, fill, track (drawn only while style.background is none) }, slider { value, min, max, step }, input { value, placeholder, maxLength, secret }, checkbox { checked }. Containers (screen, panel, stack, grid, scroll, button) hold children. A stack or grid lays its children out, ignoring their anchor, pivot and offset; anything else places them by anchor and offset. Call gui.schema for the full JSON schema.'
+  'An interface is a .ui.json (AI Desktop Studio format): { version: 1, mode: "screen", design: { width, height }, root: <screen>, bindings: [] }. Every element has id, type, name, visible, enabled, locked, place { anchor, pivot (topLeft|top|topRight|left|center|right|bottomLeft|bottom|bottomRight), offset { x, y } px from the anchor, size { width, height } (sizing: { mode: "auto" } | { mode: "stretch" } | { mode: "fixed", length: { unit: "px"|"percent", value } }; shorthands accepted: 320, "320px", "50%", "auto", "stretch"), min, max (0 = none), aspect (width over height, the height then follows; 0 = none), margin, grow (a share of the free room of a stack, read only under a stack) }, style { background ({ kind: "none" } | { kind: "color", color: "#rrggbb" } | { kind: "image", assetId: <texture project path>, fit }; shorthand "#rrggbb" or "none"), border { width, color, radius }, opacity 0-1, padding (edges or one number) }, interaction { action (the word scripts receive in onUiAction; on any element, makes it clickable), focusable (held in the file, nothing reads it yet), cursor (default|pointer|text|notAllowed; worn only over a control or an element with an action) }. Types: screen (the root), panel, stack { direction row|column, gap, align start|center|end|stretch, justify start|center|end|between|around, wrap }, grid { columns, gap, align }, scroll { axis } (held in the file; nothing scrolls or clips yet, so it acts as a panel), spacer, text { value, font { source: "embedded", family: "Lato"|"IBM Plex Serif"|"IBM Plex Mono" }, size, weight, align left|center|right, color, wrap } (shorthand text: "words"), image { assetId, fit contain|cover|fill|none, tint }, button (text + children; onClick, what it does itself when clicked: see the patch of gui.updateElement), progress { value, min, max, fill, track (drawn only while style.background is none) }, slider { value, min, max, step }, input { value, placeholder, maxLength, secret }, checkbox { checked }. Containers (screen, panel, stack, grid, scroll, button) hold children. A stack or grid lays its children out, ignoring their anchor, pivot and offset; anything else places them by anchor and offset. Call gui.schema for the full JSON schema.'
 
 const PATH = z
   .string()
@@ -75,7 +76,7 @@ const IDS = z
 const PATCH = z
   .record(z.string(), z.unknown())
   .describe(
-    'Fields merged over the element, in the file format (nested objects merge, the rest is replaced): name, visible, enabled, place, style, interaction and the type field (text, image, stack, grid, scroll, progress, slider, input, checkbox).',
+    `Fields merged over the element, in the file format (nested objects merge, the rest is replaced): name, visible, enabled, place, style, interaction, the type field (text, image, stack, grid, scroll, progress, slider, input, checkbox) and a button's onClick — what it does itself when clicked, no script needed, after the scripts hear its action: { kind: "openScene", travel?: { scene: <a .scene.json project path>, start?: <the label of a Player Start there; absent, the one the scene names, else its first> } } takes the player there as a trigger's door does; { kind: "playSequence", sequence?: <its .seq.json path, its file name or a sequence player's name>, ${Object.keys(SequencePlaySettings.shape).join(', ')} (each optional, a Sequence Player's setting, at its default when left out) } plays it anew as game.playSequence(sequence, settings) does; what names nothing does nothing. onClick is replaced whole, a nested null left out (start: null), null takes it off; refused on another type, or misspelt.`,
   )
 
 const noGui = () =>
@@ -311,6 +312,8 @@ const GUI_EDIT_ACTIONS: ActionDef[] = [
     risk: 'edit',
     unavailable: noProject,
     run: async ({ path, type, parentId, index, name, props }) => {
+      const refused = props && clickRefused(type, props)
+      if (refused) throw new Error(refused)
       const at = await target(path)
       const parent = parentId ? element(at, parentId) : null
       if (parent && !holdsChildren(parent.type))
@@ -333,6 +336,8 @@ const GUI_EDIT_ACTIONS: ActionDef[] = [
       const within = editContext()
       const at = await target(path)
       const before = element(at, id)
+      const refused = clickRefused(before.type, patch)
+      if (refused) throw new Error(refused)
       const next = patchedElement(before, patch, newId)
       const command = updateUiElement(before.id, patchKey(patch), next)
       within(() => runGuiCommand(at, command, true))

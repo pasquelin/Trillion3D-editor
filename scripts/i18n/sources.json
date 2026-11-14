@@ -15792,7 +15792,8 @@
     "property": "4178b2",
     "stateKey": "f3b1d1",
     "design": "bf6e46",
-    "shownInLevel": "89c10b"
+    "shownInLevel": "89c10b",
+    "onClick": "62a888"
    },
    "hints": {
     "name": "21cdb9",
@@ -15855,7 +15856,11 @@
     "stateKey": "29941b",
     "resolution": "a44bdf",
     "design": "033a6c",
-    "shownInLevel": "f5f531"
+    "shownInLevel": "f5f531",
+    "onClick": "129432",
+    "clickScene": "5376ca",
+    "clickSequence": "694a4e",
+    "clickThen": "b0b9bf"
    },
    "anchors": {
     "topLeft": "abb288",
@@ -15915,6 +15920,11 @@
     "pointer": "ef96be",
     "text": "a03e32",
     "notAllowed": "869e7d"
+   },
+   "clicks": {
+    "nothing": "dbba40",
+    "openScene": "307817",
+    "playSequence": "5d8deb"
    },
    "textAligns": {
     "left": "e6d2ed",

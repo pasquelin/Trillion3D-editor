@@ -20,13 +20,14 @@ import {
   SEQUENCE_PLAYER_STARTS,
   type Actor,
   type ActorOf,
+  type SequencePlaySettings,
 } from '@/model/level'
 import type { Sequence } from '@/model/sequence'
 import { sequencePathOf } from '@/model/sequencePlayer'
 import { useActorChoices } from './actorChoices'
 import { SceneTravelRows } from './ChangeSceneSection'
 import {
-  useCommonFields,
+  sharedFields,
   useDetailsTargets,
   useDiffer,
   useKindPeers,
@@ -37,7 +38,7 @@ type Player = ActorOf<'sequencePlayer'>
 
 const WORDS = 'details.sequencePlayer.'
 /** What every row but the sequence's waits on while no sequence is chosen (rule 9). */
-const NEEDS_SEQUENCE = `${WORDS}needs.sequence`
+export const NEEDS_SEQUENCE = `${WORDS}needs.sequence`
 /** The choice of a binding's own actor: no override. */
 const OWN = ''
 
@@ -48,15 +49,62 @@ const OWN = ''
  */
 export function SequencePlayerSections({ actor }: { actor: Player }) {
   const peers = useKindPeers(actor)
+  const patch = usePatch(actor)
+  const differ = useDiffer(actor)
+  const targets = useDetailsTargets(actor).ids.join('\n')
   // Greyed only where no player edited together has a sequence: one that has takes the change.
   const blocked = [actor, ...peers].every(one => !one.sequence) ? NEEDS_SEQUENCE : undefined
+  const host: PlaySettingsHost = {
+    scope: 'sequencePlayer',
+    thenHint: `${WORDS}thenHint`,
+    settings: actor,
+    patch,
+    differ,
+    rows: fieldsOf => sharedFields(actor, peers, fieldsOf),
+    blocked,
+    targets,
+  }
   return (
     <>
       <StartSection actor={actor} blocked={blocked} />
-      <PlaybackSection actor={actor} blocked={blocked} />
-      <WhilePlayingSection actor={actor} blocked={blocked} />
-      <AtEndSection actor={actor} blocked={blocked} />
+      <PlaySettingsSections host={host} />
       <BindingsSection actor={actor} />
+    </>
+  )
+}
+
+/**
+ * What the play settings' sections edit: the Sequence Players the Details show — several at once —,
+ * or what a button plays on click (`UiClick`). Each row patches as `level.updateActor` takes it: a
+ * setting given undefined goes, a nested null — the label of an arrival — is taken off.
+ */
+export type PlaySettingsHost = {
+  /** What its rows are called in code: `scope.loop`, `scope.then`… */
+  scope: string
+  /** The words that say what « Then » does once the sequence of this one has ended. */
+  thenHint: string
+  settings: SequencePlaySettings
+  patch(fields: Record<string, unknown>): void
+  /** Whether the objects edited together read otherwise through `read`: « Multiple Values ». */
+  differ(read: (settings: SequencePlaySettings) => unknown): boolean
+  /** The rows `fieldsOf` lists, as every object edited has them (`commonFields`). */
+  rows(fieldsOf: (settings: SequencePlaySettings) => PropertyField[]): PropertyField[]
+  /** What every row waits on while no sequence is chosen (rule 9); nothing when they act. */
+  blocked: string | undefined
+  /** The objects edited, as one word: another one disarms a skip key being captured. */
+  targets: string
+}
+
+/**
+ * How a sequence plays, what it does to the game while it plays, and what follows its end — a
+ * Sequence Player's settings, which `game.playSequence` and a button's click take too.
+ */
+export function PlaySettingsSections({ host }: { host: PlaySettingsHost }) {
+  return (
+    <>
+      <PlaybackSection host={host} />
+      <WhilePlayingSection host={host} />
+      <AtEndSection host={host} />
     </>
   )
 }
@@ -153,57 +201,52 @@ function TriggerRow({ actor, reason }: { actor: Player; reason: string | undefin
 
 const RATE: PropertySpec = { control: 'number', min: 0.1, max: MAX_PLAY_RATE, step: 0.1 }
 
-function playbackFields(actor: Player): PropertyField[] {
+function playbackFields(settings: SequencePlaySettings): PropertyField[] {
   return [
-    { name: 'loop', value: actor.loop ?? false, fallback: false },
-    { name: 'playRate', value: actor.playRate ?? 1, spec: RATE, fallback: 1 },
-    { name: 'pauseAtEnd', value: actor.pauseAtEnd ?? false, fallback: false },
+    { name: 'loop', value: settings.loop ?? false, fallback: false },
+    { name: 'playRate', value: settings.playRate ?? 1, spec: RATE, fallback: 1 },
+    { name: 'pauseAtEnd', value: settings.pauseAtEnd ?? false, fallback: false },
   ]
 }
 
 /** Loop, play rate, hold the last frame: how the sequence plays, the file holding none of it. */
-function PlaybackSection({ actor, blocked }: { actor: Player; blocked: string | undefined }) {
+function PlaybackSection({ host }: { host: PlaySettingsHost }) {
   const { t } = useTranslation()
-  const patch = usePatch(actor)
-  const rows = useCommonFields(actor, playbackFields)
   return (
     <DescriptorSection
       title={t(`${WORDS}playback`)}
-      scId="sequencePlayer.playback"
-      fields={waiting(rows, blocked)}
+      scId={`${host.scope}.playback`}
+      fields={waiting(host.rows(playbackFields), host.blocked)}
       labelPrefix={`${WORDS}fields.`}
       hintPrefix={`${WORDS}fieldHints.`}
-      onChange={(name, value) => patch({ [name]: value })}
-      onPatch={patch}
+      onChange={(name, value) => host.patch({ [name]: value })}
+      onPatch={host.patch}
     />
   )
 }
 
-function whilePlayingFields(actor: Player): PropertyField[] {
+function whilePlayingFields(settings: SequencePlaySettings): PropertyField[] {
   return [
-    { name: 'lockControls', value: actor.lockControls ?? false, fallback: false },
-    { name: 'hidePlayer', value: actor.hidePlayer ?? false, fallback: false },
-    { name: 'hideHud', value: actor.hideHud ?? false, fallback: false },
+    { name: 'lockControls', value: settings.lockControls ?? false, fallback: false },
+    { name: 'hidePlayer', value: settings.hidePlayer ?? false, fallback: false },
+    { name: 'hideHud', value: settings.hideHud ?? false, fallback: false },
   ]
 }
 
 /** What the sequence does to the game while it plays, and the key that skips it. */
-function WhilePlayingSection({ actor, blocked }: { actor: Player; blocked: string | undefined }) {
+function WhilePlayingSection({ host }: { host: PlaySettingsHost }) {
   const { t } = useTranslation()
-  const patch = usePatch(actor)
-  const rows = useCommonFields(actor, whilePlayingFields)
-  const differ = useDiffer(actor)
+  const { patch, blocked } = host
   const capture = useInputCapture()
-  // Armed for the actors shown: another selection disarms it, rather than take the key itself.
-  const targets = useDetailsTargets(actor).ids.join('\n')
+  // Armed for what is shown: another selection disarms it, rather than take the key itself.
   const { cancel } = capture
-  useEffect(() => cancel, [cancel, targets])
-  const skipKey = actor.skipKey ?? ''
+  useEffect(() => cancel, [cancel, host.targets])
+  const skipKey = host.settings.skipKey ?? ''
   return (
     <DescriptorSection
       title={t(`${WORDS}whilePlaying`)}
-      scId="sequencePlayer.whilePlaying"
-      fields={waiting(rows, blocked)}
+      scId={`${host.scope}.whilePlaying`}
+      fields={waiting(host.rows(whilePlayingFields), blocked)}
       labelPrefix={`${WORDS}fields.`}
       hintPrefix={`${WORDS}fieldHints.`}
       onChange={(name, value) => patch({ [name]: value })}
@@ -213,9 +256,9 @@ function WhilePlayingSection({ actor, blocked }: { actor: Player; blocked: strin
         {...EDIT_GESTURE}
         label={t(`${WORDS}fields.skipKey`)}
         value={skipKey}
-        mixed={differ(one => one.skipKey ?? '')}
+        mixed={host.differ(one => one.skipKey ?? '')}
         {...rowState(t(`${WORDS}fieldHints.skipKey`), blocked && t(blocked))}
-        scId="sequencePlayer.skipKey"
+        scId={`${host.scope}.skipKey`}
         onChange={key => patch({ skipKey: key.trim() || undefined })}
         actions={
           blocked ? undefined : (
@@ -230,36 +273,35 @@ function WhilePlayingSection({ actor, blocked }: { actor: Player; blocked: strin
   )
 }
 
-/** What the player does once its sequence has ended: nothing, another scene, another sequence. */
-function AtEndSection({ actor, blocked }: { actor: Player; blocked: string | undefined }) {
+/** What follows once the sequence has ended: nothing, another scene, another sequence. */
+function AtEndSection({ host }: { host: PlaySettingsHost }) {
   const { t } = useTranslation()
-  const patch = usePatch(actor)
-  const differ = useDiffer(actor)
-  const atEnd = actor.atEnd ?? 'nothing'
+  const { scope, settings, patch, differ, blocked } = host
+  const atEnd = settings.atEnd ?? 'nothing'
   const mixed = differ(one => one.atEnd ?? 'nothing')
   const mixedNext = differ(one => one.endSequence)
   const reason = blocked && t(blocked)
   return (
-    <PropertySection title={t(`${WORDS}atEnd`)} scId="sequencePlayer.atEnd">
+    <PropertySection title={t(`${WORDS}atEnd`)} scId={`${scope}.atEnd`}>
       <SelectField<string>
         label={t(`${WORDS}then`)}
         value={mixed ? null : atEnd}
         unnamedLabel={t('details.multipleValues')}
         options={SEQUENCE_PLAYER_ENDS.map(end => ({ value: end, label: t(`${WORDS}ends.${end}`) }))}
-        {...rowState(t(`${WORDS}thenHint`), reason)}
-        scId="sequencePlayer.then"
+        {...rowState(t(host.thenHint), reason)}
+        scId={`${scope}.then`}
         onChange={ownGesture(next => patch({ atEnd: next }))}
       />
       {!mixed && atEnd === 'openScene' && (
         <SceneTravelRows
-          travel={actor.endScene}
+          travel={settings.endScene}
           sceneMixed={differ(one => one.endScene?.scene)}
           travelMixed={differ(one => one.endScene)}
           sceneLabel={t(`${WORDS}endScene`)}
           emptyLabel={t(`${WORDS}noScene`)}
           sceneHint={t(`${WORDS}endSceneHint`)}
-          sceneScId="sequencePlayer.endScene"
-          startScId="sequencePlayer.endStart"
+          sceneScId={`${scope}.endScene`}
+          startScId={`${scope}.endStart`}
           waiting={reason}
           onChange={endScene => patch({ endScene })}
         />
@@ -267,13 +309,13 @@ function AtEndSection({ actor, blocked }: { actor: Player; blocked: string | und
       {!mixed && atEnd === 'playSequence' && (
         <AssetField
           label={t(`${WORDS}endSequence`)}
-          value={mixedNext ? null : actor.endSequence || null}
+          value={mixedNext ? null : settings.endSequence || null}
           unnamedLabel={mixedNext ? t('details.multipleValues') : undefined}
           accepts={SEQUENCES}
           emptyLabel={t(`${WORDS}noSequence`)}
           hint={HINT_LEFT(t(`${WORDS}endSequenceHint`))}
           waiting={reason}
-          scId="sequencePlayer.endSequence"
+          scId={`${scope}.endSequence`}
           onChange={ownGesture((sequence: string | null) =>
             patch({ endSequence: sequence ?? undefined }),
           )}

@@ -60,9 +60,9 @@ export type GameSequences = {
    * sequence player by its own name —, that player's binding overrides kept, with the settings a
    * script gives (`options`, a sequence player's, checked), begun at once; the play the last call
    * began for that sequence is stopped and let go first. Null, said, when no sequence answers or
-   * an option is not one.
+   * an option is not one, `who` naming the caller in the log: a script's call by default.
    */
-  launch(name: string, options: unknown): SequenceHandle | null
+  launch(name: string, options: unknown, who?: string): SequenceHandle | null
   /**
    * The game begins, its scripts' `onStart` next: the sequence players that start with the scene
    * play from here, and those waiting on an event hear the bus. Never before: the world's frames
@@ -526,18 +526,17 @@ export function createGameSequences(
       for (const { actor, player } of staged)
         if ((actor.when ?? 'start') === 'start') player.handle.play()
     },
-    launch(name, options) {
+    launch(name, options, who = `game.playSequence('${name}')`) {
       // A script's `game` kept past the run plays nothing, and says nothing.
       if (!named) return null
-      const label = `game.playSequence('${name}')`
       const asked = SequencePlaySettings.safeParse(options ?? {})
       if (!asked.success) {
-        host.log('warning', `${label}: ${z.prettifyError(asked.error)}`)
+        host.log('warning', `${who}: ${z.prettifyError(asked.error)}`)
         return null
       }
       const casting = named(name)
       if (!casting) {
-        host.log('warning', `${label}: the game has no sequence ${name} to play`)
+        host.log('warning', `${who}: the game has no sequence ${name} to play`)
         return null
       }
       const before = launched.get(casting.path)
