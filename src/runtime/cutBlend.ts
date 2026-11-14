@@ -1,6 +1,7 @@
 import type { Camera, Optic, Quaternion, Vector3 } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { CutBlend } from '@/model/sequence'
+import { lerp } from '@shared/numeric'
 import { wearFocus } from './cameraFocus'
 
 /**
@@ -56,11 +57,7 @@ const holds = (shot: EasedShot, time: number, last: number) =>
 export function shotBlends(place: (camera: Camera) => void) {
   let answer: ShotBlend | null = null
   return (shots: readonly EasedShot[], time: number, last: number): ShotBlend | null => {
-    let shot: EasedShot | undefined
-    for (let at = 0; at < shots.length && !shot; at++) {
-      const one = shots[at]
-      if (one && holds(one, time, last)) shot = one
-    }
+    const shot = onAt(shots, time, last)
     if (!shot) return null
     const curve = CURVES[shot.blend]
     const length = shot.end - shot.start
@@ -85,14 +82,23 @@ export function shotBlends(place: (camera: Camera) => void) {
   }
 }
 
+/** The shot on at `time` (`holds`), the first in their order of start. */
+function onAt(shots: readonly EasedShot[], time: number, last: number): EasedShot | undefined {
+  for (const shot of shots) if (holds(shot, time, last)) return shot
+  return undefined
+}
+
 /** The shot that ends at `time`, the one before a shot starting there. */
 function endsAt(shots: readonly EasedShot[], time: number): EasedShot | undefined {
   for (const shot of shots) if (shot.end === time) return shot
   return undefined
 }
 
-/** Whether a shot starts at `time`: the one after a shot ending there. */
-function startsAt(shots: readonly EasedShot[], time: number): boolean {
+/**
+ * Whether a shot starts at `time`: the one after a shot ending there, which takes over by its own
+ * ease in — the one ending runs no ease out. Shots or a sequence's cuts, `time` on their clock.
+ */
+export function startsAt(shots: readonly { start: number }[], time: number): boolean {
   for (const shot of shots) if (shot.start === time) return true
   return false
 }
@@ -137,13 +143,13 @@ export function createBlendCamera(engine: Engine) {
       camera.position.lerp(to.getWorldPosition(at), weight)
       from.getWorldQuaternion(camera.quaternion)
       camera.quaternion.slerp(to.getWorldQuaternion(turn), weight)
-      for (const optic of MIXED) camera[optic] = from[optic] + (to[optic] - from[optic]) * weight
+      for (const optic of MIXED) camera[optic] = lerp(from[optic], to[optic], weight)
       const nearer = weight < 0.5 ? from : to
       if (nearer !== dressed) {
         dressed = nearer
         dress(camera, nearer)
       }
-      wearLook(camera, from, to, weight)
+      wearLook(camera, from, to, weight, nearer)
       camera.updateMatrixWorld()
       return camera
     },
@@ -185,10 +191,10 @@ const hasLook = (camera: Camera): boolean =>
  * two looks, the nearer camera's whole: the engine's camera holds one look, and cannot lay the one
  * leaving under the one coming as the reference's view blend does (docs/fr/ecarts-moteur.md).
  */
-function wearLook(camera: Camera, from: Camera, to: Camera, weight: number) {
+function wearLook(camera: Camera, from: Camera, to: Camera, weight: number, nearer: Camera) {
   const leaving = hasLook(from)
   const coming = hasLook(to)
-  const like = leaving && coming ? (weight < 0.5 ? from : to) : coming ? to : from
+  const like = leaving && coming ? nearer : coming ? to : from
   const share = leaving && coming ? 1 : coming ? weight : 1 - weight
   camera.postProcessSettings = like.postProcessSettings
   camera.postProcessBlendWeight = like.postProcessBlendWeight * share

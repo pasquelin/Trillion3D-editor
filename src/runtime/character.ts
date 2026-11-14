@@ -10,7 +10,8 @@ import {
   type Level,
   type PlayerMode,
 } from '@/model/level'
-import { isMesh, isUnder } from './actors'
+import { isUnder } from './actors'
+import { isMesh } from './meshes'
 import type { WalkerReading } from './animation/modelAnimator'
 import { messageOf } from '@shared/guards'
 import { DEG } from '@shared/vec3'
@@ -18,10 +19,8 @@ import { distanceToBody } from './components'
 import { createHeadMount } from './headMount'
 import type { GameInput } from './input'
 import type { Intents } from './intents'
-import { cineCamera } from '@/engine/loadEngine'
 import { trackActorFocus } from './cameraFocus'
-import { applyLens, dressCine, isCine, lensOf } from './lens'
-import { warnRefused } from './objectFields'
+import { applyLens, cineFor, isCine, lensOf } from './lens'
 import { lookOf, pawnRig } from './pawnRig'
 import type { Car } from './vehicle'
 import { startOverNothing } from '@/model/playerGround'
@@ -70,8 +69,9 @@ export type PlayerRig = {
   viewed?(): void
   /**
    * A blend on air reads `camera` beneath its shot (`sharedView`), or none does (null). While it
-   * reads the game's own camera, the rig steps the controller on it as if it were on air, so the
-   * blend leaves from, and comes back to, a camera that follows the player.
+   * reads the game's own camera, a character's rig steps the controller on it as if it were on
+   * air, so the blend leaves from, and comes back to, a camera that follows the player; an orbit
+   * rests (`orbitRig`).
    */
   underBlend?(camera: Camera | null): void
   /** What the body is doing, for the animation graph of a model hung under the Player Start. */
@@ -222,20 +222,14 @@ export function createPlayerRig(
   )
   const shot = cameras.find(camera => camera.main) ?? cameras[0]
   /** The world's own camera, the game's where no camera actor with a lens lends it its own. */
-  const own = world.camera
-  /** `actor`'s lens on a cine camera of its own. */
-  const dressed = (actor: ActorOf<'camera'>) => {
-    const camera = cineCamera()
-    warnRefused(camera, actor.name, dressCine(camera, actor))
-    return camera
-  }
+  const gameCamera = world.camera
   /**
    * A camera actor's optics on the game's camera, which a walker or a chase keeps perspective, and
    * its focus: with a lens, the game's camera is that lens's cine camera, which the rig made next
    * moves as it would the world's (`world.camera`, its controls following it).
    */
   const lendLens = (actor: ActorOf<'camera'>, perspective = true) => {
-    const camera = isCine(actor) ? dressed(actor) : own
+    const camera = isCine(actor) ? cineFor(actor) : gameCamera
     if (world.camera !== camera) world.camera = camera
     const lens = lensOf(actor)
     applyLens(camera, perspective ? { ...lens, projection: 'perspective' } : lens)
@@ -244,13 +238,13 @@ export function createPlayerRig(
   if (!isOnFoot(mode)) {
     const actor = level.actors.find(one => one.name === pawn)
     const body = actor ? objectOf(actor.id) : null
-    // A chase camera keeps its perspective; the shot lends it its field, near, far and zoom.
-    if (actor && body && isMesh(body) && shot) lendLens(shot)
-    const rig =
-      actor && body && isMesh(body)
-        ? pawnRig(engine, world, level, { actor, body }, controls)
-        : null
-    if (rig) return rig
+    if (actor && body && isMesh(body)) {
+      // A chase camera keeps its perspective; the shot lends it its field, near, far and zoom —
+      // once the pawn plays: one that cannot leaves the lens to the rig that plays instead.
+      const lend = shot ? () => lendLens(shot) : undefined
+      const rig = pawnRig(engine, world, level, { actor, body }, controls, lend)
+      if (rig) return rig
+    }
     if (!actor) controls.warn(`${mode} mode: the scene has no actor named "${pawn ?? ''}" to play`)
   }
   const start = playerStartOf(level)
@@ -281,8 +275,6 @@ export function createPlayerRig(
     lendLens(shot, false)
     return cameraRig(engine, world, followed)
   }
-  // A pawn that would not play may have lent the game a shot's lens: the orbit is the world's.
-  if (world.camera !== own) world.camera = own
   return orbitRig(world, level)
 }
 
@@ -405,25 +397,30 @@ function characterRig(
     camera.updateMatrixWorld()
   }
 
-  // The controls read where the last update drew the feet: a teleport shows at the next one.
-  let moved: { to: Vec3; from: Vec3 } | null = null
+  // The controls read where the last update drew the feet: a teleport shows at the next one. One
+  // record, written again at each: a sequence that holds the pawn moves it every frame.
+  const moved = { waiting: false, to: engine.math.vector3(), from: engine.math.vector3() }
   const feet = (): Vec3 => {
     const { x, y, z } = controls.feet
-    if (moved && moved.from[0] === x && moved.from[1] === y && moved.from[2] === z) return moved.to
-    moved = null
+    const { to, from } = moved
+    if (moved.waiting && from.x === x && from.y === y && from.z === z) return [to.x, to.y, to.z]
+    moved.waiting = false
     return [x, y, z]
   }
+  /** A teleport asked again, to where it was asked: it lands at the next update. */
+  const landAgain = () => setFeet(moved.to.x, moved.to.y, moved.to.z)
   // The camera moved by the game takes the body's eye there, at rest (`characterControls`).
   const setFeet = (x: number, y: number, z: number) => {
     // Where the controls drew the feet last, a teleport still waiting or not: the next update
     // moves them off it, and only then do they answer for the body again.
     const { x: fx, y: fy, z: fz } = controls.feet
-    const from: Vec3 = [fx, fy, fz]
     camera.position.set(x, y + controls.eyeHeight, z)
     camera.updateMatrixWorld()
     eye.copy(camera.position)
     stand()
-    moved = { to: [x, y, z], from }
+    moved.waiting = true
+    moved.from.set(fx, fy, fz)
+    moved.to.set(x, y, z)
   }
   const respawn = () => {
     const [x, y, z] = home
@@ -487,21 +484,18 @@ function characterRig(
    * the controller wrote last: a teleport asked meanwhile is asked again to land.
    */
   const stepOwn = (dt: number) => {
-    const air = world.camera
-    const lent = air !== camera
-    if (lent) {
-      world.camera = camera
-      if (!seated && moved) setFeet(...moved.to)
-    }
-    try {
-      if (seated) camera.position.copy(eye)
-      controls.update(dt)
-      if (seated) {
-        eye.copy(camera.position)
-        stand()
-      }
-    } finally {
-      if (lent) world.camera = air
+    stepping = dt
+    onWorld(world, camera, stepOnWorld)
+  }
+  /** The seconds the step takes, kept for it: the step is made once, as it runs every frame. */
+  let stepping = 0
+  function stepOnWorld(lent: boolean) {
+    if (lent && !seated && moved.waiting) landAgain()
+    if (seated) camera.position.copy(eye)
+    controls.update(stepping)
+    if (seated) {
+      eye.copy(camera.position)
+      stand()
     }
   }
 
@@ -576,7 +570,7 @@ function characterRig(
       controls.autoUpdate = engineSteps && back
       // Back, the controller wrote into the game's camera the pose it left: a teleport asked
       // meanwhile, of the game's camera, is asked again to land.
-      if (back && moved) setFeet(...moved.to)
+      if (back && moved.waiting) landAgain()
     },
     underBlend(read) {
       blended = read === camera
@@ -641,27 +635,30 @@ function orbitRig(world: World, level: Level): PlayerRig {
   world.controls.target.set(...target)
   camera.lookAt(...target)
   world.controls.update()
-  /** Whether a blend on air reads the game's camera (`underBlend`): orbited as if it were on air. */
-  let blended = false
   return {
     ...viewRig(world, () => undefined),
     // A cut camera on air is the controller's too, which would turn it about the target each
-    // frame (docs/fr/ecarts-moteur.md): the orbit steps only the game's own camera.
+    // frame (docs/fr/ecarts-moteur.md): the orbit steps only the game's own camera. Nor under a
+    // blend that reads it, unlike a character (`stepOwn`): handed another camera, the engine's
+    // orbit is made again, its canvas listeners with it — twice a frame for the whole blend, a
+    // drag in progress lost —, and it turns only while dragged: the blend leaves from, and comes
+    // back to, the camera where the player left it.
     viewed: () => void (world.controls.autoUpdate = world.camera === camera),
-    underBlend: read => void (blended = read === camera),
-    // Under a blend that reads it, the game's camera is put back on the world for the time of the
-    // step — the controller steps the camera the world shows —, the blend's after, as a character's
-    // is (`stepOwn`): the blend leaves from, and comes back to, a camera the player still turns.
-    move(dt) {
-      const air = world.camera
-      if (!blended || air === camera) return
-      world.camera = camera
-      try {
-        world.controls.update(dt)
-      } finally {
-        world.camera = air
-      }
-    },
+  }
+}
+
+/**
+ * `step` run with `camera` on the world, the camera on air put back after: the engine's controller
+ * steps the camera the world shows (docs/fr/ecarts-moteur.md). `lent`: another was on air.
+ */
+function onWorld(world: World, camera: Camera, step: (lent: boolean) => void): void {
+  const air = world.camera
+  const lent = air !== camera
+  if (lent) world.camera = camera
+  try {
+    step(lent)
+  } finally {
+    if (lent) world.camera = air
   }
 }
 

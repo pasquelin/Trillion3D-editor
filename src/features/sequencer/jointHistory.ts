@@ -26,7 +26,7 @@ import { editsActedScene } from './workingScene'
 export const SCENE_HISTORY = 'scene'
 
 /** What a joint move did, and in which history: `SCENE_HISTORY` or the sequence's path. */
-export type JointMove = { moved: boolean; history: string }
+type JointMove = { moved: boolean; history: string }
 
 type Move = 'undo' | 'redo'
 
@@ -87,15 +87,19 @@ sequenceDocuments.useEntries.subscribe((state, previous) => {
       levelSteppedBeside()
 })
 
-/** The two histories stepped together, or null while no sequence is stepped with the scene. */
-function jointHistories(): {
+/**
+ * The two histories stepped together, when `side` — `SCENE_HISTORY` or a sequence's path — is one
+ * of them; null while no sequence is stepped with the scene, or for another sequence.
+ */
+function jointHistories(side: string): {
   path: string
   scene: History<Level>
   sequence: History<Sequence>
 } | null {
   const path = jointSequence()
-  const sequence = path ? sequenceDocuments.entryOf(path)?.history : undefined
-  return path && sequence ? { path, scene: useLevelStore.getState().history, sequence } : null
+  if (!path || (side !== SCENE_HISTORY && side !== path)) return null
+  const sequence = sequenceDocuments.entryOf(path)?.history
+  return sequence ? { path, scene: useLevelStore.getState().history, sequence } : null
 }
 
 /** The step `move` would take in `history`: the top of its past, or the first of its future. */
@@ -126,8 +130,8 @@ function newer(
  * `asked` is stepped alone: no sequence open with the scene, or another sequence than that one.
  */
 export function jointMove(move: Move, asked: string): JointMove | null {
-  const joint = jointHistories()
-  if (!joint || (asked !== SCENE_HISTORY && asked !== joint.path)) return null
+  const joint = jointHistories(asked)
+  if (!joint) return null
   const side = newer(
     move,
     stepOf(move, joint.scene),
@@ -147,8 +151,8 @@ export function jointMove(move: Move, asked: string): JointMove | null {
  * no sequence is stepped with the scene, or `front` — the history in front — is not one of the two.
  */
 export function jointCan(move: Move, front: string): boolean | null {
-  const joint = jointHistories()
-  if (!joint || (front !== SCENE_HISTORY && front !== joint.path)) return null
+  const joint = jointHistories(front)
+  if (!joint) return null
   const can = move === 'undo' ? canUndo : canRedo
   return can(joint.scene) || can(joint.sequence)
 }

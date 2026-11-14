@@ -802,13 +802,31 @@ l'éditeur compris ; l'historique est dans git.
   son pas (`character.ts`, `stepOwn`), puis y remet la caméra du fondu, que la vue pose ensuite.
   Le fondu part ainsi d'une caméra qui suit le joueur, et y revient ; tant qu'il dure, la caméra à
   l'antenne change deux fois par image, le personnage repointé à chaque fois (section précédente,
-  point 6).
+  point 6). Une scène vue en orbite n'avance pas sous un fondu (section suivante).
 - **À ajouter au moteur** :
   1. une transition d'entrée et de sortie par section de la piste de coupes, avec sa courbe : celle
      du premier plan depuis la caméra de la vue, celle du dernier vers elle, entre deux plans de
      l'un à l'autre ;
   2. un fondu de vue entre deux caméras (position, rotation et optique mêlées) qu'une piste comme
      une page demandent, la caméra du jeu avançant pendant le fondu.
+- **Statut** : ouvert.
+
+## Une orbite ne suit pas une caméra qui n'est pas à l'antenne
+
+- **Constat** : le contrôleur d'orbite ne suit pas la caméra qu'on lui donne : `world.camera`
+  appelle `controls.follow()` (`worldView.ts`), qui refait sur la nouvelle caméra tout contrôleur
+  autre que le personnage (`controlsHandle.ts`, `rebuild`), ses écouteurs du canevas retirés puis
+  remis. Pour faire avancer l'orbite sur la caméra du jeu pendant un fondu qui la lit, comme le
+  personnage (`character.ts`, `onWorld`), il faudrait l'y remettre le temps du pas, puis remettre
+  la caméra du fondu : le contrôleur serait refait deux fois par image tout le fondu, et un
+  glissement de souris commencé y serait perdu.
+- **En attendant** : l'orbite n'avance pas sous un fondu (`character.ts`, `orbitRig`). Elle ne
+  tourne que quand on la fait glisser : la caméra du jeu reste où le joueur l'a laissée, le fondu
+  part d'elle et y revient, et l'orbite reprend au retour de la caméra du jeu à l'antenne.
+- **À ajouter au moteur** : un contrôleur qui garde sa caméra quand la vue en montre une autre (la
+  caméra de vue distincte de celle des contrôles, section « Une séquence jouée en jeu sur le
+  joueur », point 6), ou un `follow` de l'orbite qui la repointe sans la refaire, ses écouteurs et
+  le glissement en cours gardés.
 - **Statut** : ouvert.
 
 ## Une caméra de séquence qui vise ou suit une liaison

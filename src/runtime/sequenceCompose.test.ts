@@ -77,6 +77,31 @@ describe('a sequence with sub-sequences', () => {
     expect(frame.cut?.id).toBe('masterCut')
   })
 
+  // What sets an aiming camera's body back each frame reads its place alone, merged all the same.
+  it('reads only the tracks a pick takes, merged as the whole frame is', () => {
+    const own = ensureTrack(master(), box, { property: 'transform' }, ids)
+    const keyed = setKeys(own.sequence, own.trackId, 0, [undefined, 7, undefined])
+    const seen = ensureTrack(keyed, box, { property: 'visible' }, ids)
+    const lit = ensureTrack(
+      setKeys(seen.sequence, seen.trackId, 0, [1]),
+      camera,
+      { property: 'visible' },
+      ids,
+    )
+    const composed = composeSequence(setKeys(lit.sequence, lit.trackId, 0, [0]), lookup)
+    const whole = composedFrameAt(composed, 4.5 * SECOND)
+    const picked = composedFrameAt(
+      composed,
+      4.5 * SECOND,
+      (actorId, track) => actorId === box.id && track.property === 'transform',
+    )
+    expect(picked.bindings).toEqual([
+      { actorId: box.id, values: { transform: whole.bindings[0]?.values.transform } },
+    ])
+    expect(picked.bindings[0]?.values.transform?.slice(0, 2)).toEqual([5, 7])
+    expect(picked.cut).toEqual(whole.cut)
+  })
+
   it("brings the sub's events and sounds onto the master's clock, cut to the section", () => {
     const composed = composeSequence(master(), lookup)
     // The shot's 1 s event is at 4.5 s; its sound starts half a second in and lasts the section.

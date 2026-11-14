@@ -11,11 +11,13 @@ import { listeners } from '@/helpers/listeners'
 import { shotBlends, type EasedShot, type ShotBlend } from './cutBlend'
 import { guarded, type ScriptLog } from './scripting'
 import { createCutCameras } from './sequenceCameras'
+import { onFirstBuild } from './materialFiles'
 import { ownedMaterials } from './ownedMaterials'
 import { composeSequence, type ComposedSequence, type SequenceLookup } from './sequenceCompose'
 import { soundKey, type SequenceVoices } from './sequenceVoice'
 import {
   isThenKey,
+  keyedWaits,
   loopCountOf,
   modelWaits,
   ONCE,
@@ -85,6 +87,12 @@ type PlayerOptions = {
    * camera back where it puts none — as a sequence made again hands its cut on (`remake`).
    */
   handedOn?: Camera | null
+  /**
+   * Gives back the materials of their own the play this one replaces kept on (`keepMaterials`):
+   * called once this one has put its own on — as its camera goes back (`handBack`) —, or as it is
+   * let go first.
+   */
+  handedMaterials?: () => void
 }
 
 /**
@@ -128,6 +136,12 @@ export type SequencePlayer = {
   onCourse(listener: (course: PlayCourse) => void): () => void
   /** The sequence let go: the camera handed back, the sounds silenced, the spawns taken away. */
   dispose(): void
+  /**
+   * Its meshes' materials of their own kept on past its `dispose`, the call it answers giving them
+   * back: the play replacing it calls it once it has put its own on (`handedMaterials`), so that a
+   * mesh never shows its file's build between the two plays.
+   */
+  keepMaterials(): () => void
 }
 
 /**
@@ -144,7 +158,14 @@ export function createSequencePlayer(
   name: string,
   sequence: Sequence,
   host: SequencePlayerHost,
-  { nesting, played, playback = ONCE, follow, handedOn = null }: PlayerOptions = {},
+  {
+    nesting,
+    played,
+    playback = ONCE,
+    follow,
+    handedOn = null,
+    handedMaterials,
+  }: PlayerOptions = {},
 ): SequencePlayer {
   const { engine, world } = host
   const composed = nesting
@@ -161,6 +182,10 @@ export function createSequencePlayer(
    * player — a stop keeps what it wrote — and given back when it is let go.
    */
   const owned = ownedMaterials()
+  /** Whether a play replacing it gives `owned` back, not its `dispose` (`keepMaterials`). */
+  let ownedKept = false
+  /** What the play it replaces kept on for it (`handedMaterials`), until `handBack` gives it. */
+  let handed = handedMaterials ?? null
   /** The shots of the sequence made, where one eases: what its blends are read from. */
   let eased: readonly EasedShot[] | null = null
   /**
@@ -181,6 +206,13 @@ export function createSequencePlayer(
   let disposed = false
   /** The models still loading: the sequence is made again once one has. */
   const waiting = modelWaits(host.model, () => remake())
+  /**
+   * The meshes a material track keys a field of that their material lacks, their file not built
+   * yet: the sequence is made again once one is on (`awaitMaterial`).
+   */
+  const unbuilt = keyedWaits<Object3D>(() => remake())
+  const awaitMaterial = (object: Object3D) =>
+    unbuilt.wait(object, built => onFirstBuild(object, built))
   /** Whether the sequence is to be made again: the models that loaded since come in one go. */
   let remaking = false
   /** Whether a frame is being written again: the events it would tell were told already. */
@@ -235,11 +267,17 @@ export function createSequencePlayer(
       outer.camera = next
     },
   }
-  /** The camera the sequence let go by a remake gave back, handed to the view now. */
+  /**
+   * The camera the sequence let go by a remake gave back, handed to the view now; and the materials
+   * the play it replaces kept on, given back, its own put on in their place by now.
+   */
   const handBack = () => {
     const back = parked
     parked = null
     if (back) outer.camera = back
+    const materials = handed
+    handed = null
+    materials?.()
   }
 
   /**
@@ -278,6 +316,7 @@ export function createSequencePlayer(
   /** The sequence let go with all it brought: the engine's, its cameras, sounds and spawns. */
   const teardown = () => {
     waiting.release()
+    unbuilt.release()
     release()
     cameras.dispose()
     voices?.stopAll()
@@ -302,6 +341,7 @@ export function createSequencePlayer(
         null,
       playback,
       ownMaterial: owned.own,
+      awaitMaterial,
     })
     if (disposed) {
       teardown()
@@ -465,8 +505,8 @@ export function createSequencePlayer(
       return pending?.playing ?? made?.playing ?? false
     },
     get time() {
-      const asked = pending?.time
-      if (asked !== null && asked !== undefined) return asked
+      const asked = pending?.time ?? null
+      if (asked !== null) return asked
       // From the start of its playback range, as `seek` takes it.
       return (made?.time ?? usToSeconds(sequence.start)) - usToSeconds(sequence.start)
     },
@@ -539,22 +579,22 @@ export function createSequencePlayer(
     // A step of no time writes the frame without moving the head; the events it would tell again
     // (a repeater is told at every update) are dropped. Only a sequence that writes the scene.
     rewrite(seconds) {
+      cameras.tick(seconds)
+      // No sequence made — never played, its first still building, or let go — nor one made again:
+      // no camera of its own is on air or read, the many a game never plays costing nothing.
+      if (!made && remadeAt === null) return
       // The head has moved off the one a remake sought to: its first sweep is over.
       if (silentAt !== null && made && made.time !== silentAt) silentAt = null
-      cameras.tick(seconds)
-      if (!composed.writes || !made?.playing) {
-        // Its cut, held where it stopped, may be on air again — a later play's given back —, the
-        // character's pose written into it: it stands where its actor does.
-        placeCuts()
-        return
+      if (composed.writes && made?.playing) {
+        rewriting = true
+        try {
+          made.update(0)
+        } finally {
+          rewriting = false
+        }
       }
-      rewriting = true
-      try {
-        made.update(0)
-      } finally {
-        rewriting = false
-      }
-      // The cut cameras stand where their actors ended the frame.
+      // The cut cameras stand where their actors ended the frame — one held where it stopped too,
+      // on air again once a later play gives back.
       placeCuts()
     },
     finish() {
@@ -595,8 +635,7 @@ export function createSequencePlayer(
       if (!playing) handle.pause()
     },
     told() {
-      const asked = pending?.time
-      if (asked !== null && asked !== undefined) return false
+      if ((pending?.time ?? null) !== null) return false
       return made !== null && made.time !== placed
     },
     moves: actorId => composed.movedIds.has(actorId),
@@ -619,10 +658,14 @@ export function createSequencePlayer(
         // view may be another's by then.
         handBack()
         teardown()
-        owned.release()
+        if (!ownedKept) owned.release()
         finished.clear()
         course.clear()
       }
+    },
+    keepMaterials() {
+      ownedKept = true
+      return owned.release
     },
   }
   return player

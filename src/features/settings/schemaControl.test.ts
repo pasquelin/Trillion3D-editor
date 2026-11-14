@@ -61,11 +61,16 @@ describe('a number’s ends and notch', () => {
     )
   })
 
-  it('take an exclusive lowest end as the lowest', () => {
+  it('take an open end as the end, where the control stops', () => {
     expect(controlOf({ type: 'number', exclusiveMinimum: 0, maximum: 5 }, 1, ROW)).toMatchObject({
       kind: 'slider',
       min: 0,
       max: 5,
+    })
+    // Its open highest was left out: the control went past what the engine takes.
+    expect(controlOf({ type: 'number', minimum: 0, exclusiveMaximum: 180 }, 1, ROW)).toMatchObject({
+      min: 0,
+      max: 180,
     })
   })
 
@@ -174,6 +179,12 @@ describe('a field the engine counts in a unit', () => {
       0.7812981174487247,
       12,
     )
+  })
+
+  // Left in radians, the open highest of a sun's disc read 1.57° on the form.
+  it('turns an angle’s open ends too', () => {
+    const disc: FieldSchema = { type: 'number', unit: 'radians', exclusiveMaximum: Math.PI / 2 }
+    expect(shownField(disc, 0).schema.exclusiveMaximum).toBeCloseTo(90)
   })
 
   it('leaves any other unit, and a list, as the engine counts them', () => {

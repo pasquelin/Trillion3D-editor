@@ -126,6 +126,25 @@ describe('patchedGameMode', () => {
   it('needs a sequence for a start sequence: a setting alone has nothing to merge into', () => {
     expect(() => patchedGameMode(undefined, { startSequence: { hideHud: true } })).toThrow()
   })
+
+  // Merged into the scene held: a change of its start alone names no scene.
+  it('takes the start of the scene a start sequence ends on off, its scene kept', () => {
+    const intro = {
+      startSequence: {
+        sequence: 'Sequences/Intro.seq.json',
+        endScene: { scene: 'Scenes/Town.scene.json', start: 'Gate' },
+      },
+    }
+    const patch = GameModePatch.parse({ startSequence: { endScene: { start: null } } })
+
+    expect(patchedGameMode(intro, patch).startSequence?.endScene).toEqual({
+      scene: 'Scenes/Town.scene.json',
+    })
+    // With none held, a start alone ends on no scene: refused.
+    const alone = GameModePatch.parse({ startSequence: { endScene: { start: 'Gate' } } })
+    const held = { startSequence: { sequence: 'Sequences/Intro.seq.json' } }
+    expect(() => patchedGameMode(held, alone)).toThrow()
+  })
 })
 
 describe('a project’s start sequence', () => {

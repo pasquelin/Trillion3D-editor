@@ -1,4 +1,5 @@
 import { SECOND, type Us } from '@shared/domain/time'
+import { IDENTITY } from '@/model/factory'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
 import { hungTransform } from '@/model/mounts'
@@ -11,7 +12,8 @@ import type {
   SequenceTrack,
 } from '@/model/sequence'
 import { composedTransform, eulerOf, quatOf, rotated } from '@/model/transforms'
-import { qinv, qmul, type Quat } from './animation/quat'
+import { qinv, qmul, sub, type Quat } from './animation/quat'
+import { hasKeys } from './sequenceCompose'
 import { newKey, readAt } from './sequenceCurve'
 
 /**
@@ -28,7 +30,7 @@ import { newKey, readAt } from './sequenceCurve'
 export type PawnFrame = {
   /** The stand-in's own transform as the scene placed it: what a channel with no value holds. */
   own: Transform
-  /** Where the stand-in's parent stands in the world; null at the root. */
+  /** Where the stand-in hangs in the world: its parent's frame, on its mount; null at the root. */
   keyedIn: Transform | null
   /**
    * Where the stand-in stands in the pawn's frame when it hangs under it — the pawn's look, under
@@ -36,7 +38,7 @@ export type PawnFrame = {
    * an actor elsewhere, whose place the pawn takes.
    */
   under: Transform | null
-  /** Where the pawn's parent stands in the world; null at the root. */
+  /** Where the pawn hangs in the world: its parent's frame, on its mount; null at the root. */
   pawnIn: Transform | null
 }
 
@@ -50,15 +52,16 @@ export function pawnFrameOf(level: Level, standInId: string, pawnId: string): Pa
   const standIn = byId.get(standInId)
   const pawn = byId.get(pawnId)
   if (!standIn || !pawn || standIn.parentId === pawn.parentId) return null
-  const placed = (id: string | null): Transform | null => {
-    const parent = id === null ? undefined : byId.get(id)
-    return parent ? worldTransformOf(level, parent) : null
-  }
+  // The world frame `child` hangs in: its parent's, on a rig's mount as the document places it.
+  const hungIn = (child: Actor): Transform | null =>
+    child.parentId && byId.has(child.parentId)
+      ? worldTransformOf(level, { ...child, transform: IDENTITY })
+      : null
   return {
     own: standIn.transform,
-    keyedIn: placed(standIn.parentId),
+    keyedIn: hungIn(standIn),
     under: placedUnder(byId, standIn, pawnId),
-    pawnIn: placed(pawn.parentId),
+    pawnIn: hungIn(pawn),
   }
 }
 
@@ -87,11 +90,6 @@ const plus = (one: Vec3, other: Vec3): Vec3 => [
   one[0] + other[0],
   one[1] + other[1],
   one[2] + other[2],
-]
-const minus = (one: Vec3, other: Vec3): Vec3 => [
-  one[0] - other[0],
-  one[1] - other[1],
-  one[2] - other[2],
 ]
 const times = (one: Vec3, other: Vec3): Vec3 => [
   one[0] * other[0],
@@ -133,7 +131,7 @@ const into = (frame: Pose, child: Pose): Pose => ({
 function outOf(frame: Pose, pose: Pose): Pose {
   const back = qinv(frame.turn)
   return {
-    position: over(rotated(minus(pose.position, frame.position), back), frame.scale),
+    position: over(rotated(sub(pose.position, frame.position), back), frame.scale),
     turn: qmul(back, pose.turn),
     scale: over(pose.scale, frame.scale),
   }
@@ -145,7 +143,7 @@ function holding(pose: Pose, under: Pose): Pose {
   const turn = qmul(pose.turn, qinv(under.turn))
   const scale = over(pose.scale, under.scale)
   return {
-    position: minus(pose.position, rotated(times(under.position, scale), turn)),
+    position: sub(pose.position, rotated(times(under.position, scale), turn)),
     turn,
     scale,
   }
@@ -153,8 +151,8 @@ function holding(pose: Pose, under: Pose): Pose {
 
 /**
  * The pawn's pose, in its parent's frame, for the stand-in's nine numbers (position, degrees,
- * scale) in its own parent's: into the world through the stand-in's parent, onto the pawn when
- * the stand-in hangs under it, then out through the pawn's parent.
+ * scale) in its own parent's: into the world through the stand-in's parent and its mount, onto the
+ * pawn when the stand-in hangs under it, then out through the pawn's parent and its mount.
  */
 function carrier(frame: PawnFrame) {
   const [keyedIn, under, pawnIn] = [frame.keyedIn, frame.under, frame.pawnIn].map(one =>
@@ -266,7 +264,7 @@ export function carriedTrack(
   range: Pick<Sequence, 'start' | 'end' | 'fps'>,
 ): SequenceTrack {
   // A track with no key plays nothing: carried, it would hold the pawn at the stand-in's place.
-  if (!track.channels.some(channel => channel.keys.length > 0)) return track
+  if (!hasKeys(track)) return track
   const rest = [...frame.own.position, ...frame.own.rotation, ...frame.own.scale]
   const pawnPose = carrier(frame)
   const keys: SequenceKey[][] = track.channels.map(() => [])

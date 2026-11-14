@@ -12,7 +12,7 @@ import { poseTransform, uprightTurn } from './transforms'
 /** Metres: the pivot's height above the base, the reference's 70 cm. */
 export const CRANE_PIVOT = 0.7
 /** Metres: how far under the arm's end the mount hangs, the reference's 15 cm underslung mount. */
-export const CRANE_DROP = 0.15
+const CRANE_DROP = 0.15
 
 /** What places a crane's mount: its arm, degrees and metres, and its two locks. */
 export type CraneArm = Pick<

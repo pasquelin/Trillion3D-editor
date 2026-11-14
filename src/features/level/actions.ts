@@ -137,13 +137,14 @@ export const comingWith = (actor: Actor): Actor[] =>
   isCameraRig(actor) ? [actor, rigCamera(actor)] : [actor]
 
 /**
- * The actor `input` asks for, made and added to the level document `key`, one step of its history:
- * what `level.addActor` does to the document edited, and a compiled model landing in the scene
- * behind a Level Sequence's stage (`compile/jobs.ts`).
+ * The actor `input` asks for, made, added to the level document `key`, one step of its history,
+ * and selected: what `level.addActor` does to the document edited, and a compiled model landing in
+ * the scene behind a Level Sequence's stage (`compile/jobs.ts`).
  */
 export function addActorIn(key: string, input: NewActor): Actor {
   const actor = makeActor(input)
   editLevelDocument(key, `add:${actor.id}`, level => addActors(level, comingWith(actor)), false)
+  selectActors([actor.id])
   return actor
 }
 
@@ -217,7 +218,6 @@ export const LEVEL_ACTIONS: ActionDef[] = [
     unavailable: noLevel,
     run: input => {
       const actor = addActorIn(useLevelStore.getState().document, input)
-      selectActors([actor.id])
       const level = requireLevel()
       const camera = isCameraRig(actor) && level.actors.find(one => one.parentId === actor.id)
       return {

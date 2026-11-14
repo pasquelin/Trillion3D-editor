@@ -2,7 +2,6 @@ import { mdiCubeOutline } from '@mdi/js'
 import type { IDockviewPanelProps } from 'dockview-react'
 import { useRef, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useShallow } from 'zustand/react/shallow'
 import { act } from '@/core/actions/registry'
 import { EmptyState } from '@/components/EmptyState'
 import { useBarBox, useColumnWidth } from '@/components/Toolbar/paneColumn'
@@ -11,7 +10,9 @@ import type { DocumentKind, DocumentParams } from '@/features/shell/documents'
 import { formatDecimal } from '@/helpers/format'
 import { cn } from '@/helpers/cn'
 import { useEditorStore } from '@/stores/editor'
-import { SCENE_DOCUMENT, useLevelStore } from '@/stores/level'
+import { useActorChoices } from '@/features/details/actorChoices'
+import type { Actor } from '@/model/level'
+import { SCENE_DOCUMENT } from '@/stores/level'
 import { ViewportMarquee } from './ViewportMarquee'
 import { ViewportPaneGrid, ViewportPaneGutters } from './PaneGrid/ViewportPaneGrid'
 import { ViewportAxes } from './ViewportAxes'
@@ -218,6 +219,8 @@ export function SceneViewFrame({
   )
 }
 
+const isCamera = (actor: Actor) => actor.kind === 'camera'
+
 /**
  * What each of the quad layout's four views shows, named in its corner: drawn, and following the
  * level's cameras, only while the four views are.
@@ -225,16 +228,7 @@ export function SceneViewFrame({
 function QuadPaneGrid({ under }: { under: number | undefined }) {
   const panes = useEditorStore(state => state.panes)
   // The cameras of the level, so a quarter can look through one of them.
-  const cameras = useLevelStore(
-    useShallow(state =>
-      (state.level?.actors ?? [])
-        .filter(actor => actor.kind === 'camera')
-        .map(actor => `${actor.id}\u0000${actor.name}`),
-    ),
-  ).map(entry => {
-    const [id = '', name = ''] = entry.split('\u0000')
-    return { id, name }
-  })
+  const cameras = useActorChoices(isCamera).map(({ value, label }) => ({ id: value, name: label }))
   return (
     <ViewportPaneGrid
       views={panes}

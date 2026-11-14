@@ -351,6 +351,7 @@
       "keyTargetStage": "Elija primero un actor propio de la secuencia, en el Esquematizador o en su vista.",
       "deleteTarget": "Elija primero lo que hay que eliminar: una clave, un plano o un bloque en la banda, o un actor propio de la secuencia.",
       "unparented": "Desacople primero este actor de su padre, en el Esquematizador, o convierta su padre: se lleva consigo lo que cuelga de él.",
+      "sceneOnlyBelow": "Un actor que cuelga de este pertenece solo a la escena y se iría con él: una secuencia no lleva inicio del jugador, activador, grupo, restricción física, volumen de audio ni reproductor de secuencias. Desacóplelo primero, en el Esquematizador.",
       "hungCarried": "Convierta primero el actor del que cuelga este: se lo lleva consigo a la escena.",
       "playerHangs": "Este actor cuelga de otro que la secuencia lleva consigo: el peón del jugador no cuelga de ningún actor. Enlaza mejor un actor que no cuelgue de nada.",
       "playerHolds": "Otro actor que la secuencia lleva consigo cuelga de este: el peón del jugador no lleva ningún actor de la secuencia. Quita primero de la secuencia lo que cuelga de él.",

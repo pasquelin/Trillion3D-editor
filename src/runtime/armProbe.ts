@@ -1,7 +1,8 @@
 import type { Vec3 } from '@game'
 import type { LoadedModel, Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
-import { isLoadedModel, isMesh } from './actors'
+import { isLoadedModel } from './actors'
+import { isMesh } from './meshes'
 import { ACTOR_ID } from './build'
 
 /**

@@ -3,12 +3,13 @@ import '@/testing/setup-fixtures'
 import type { Object3D } from 'trillion3d'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { BindingRow } from '@/engines/timeline/sequenceBandRows'
+import { i18n } from '@/i18n/i18n'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { ActorOf } from '@/model/level'
 import { emptySequence } from '@/model/sequence'
 import { closeLevelDocuments, openLevel } from '@/stores/level'
 import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
-import { act, cleanup, render, waitFor } from '@/testing/library-fixtures'
+import { act, cleanup, render, screen, waitFor } from '@/testing/library-fixtures'
 import { sequenceDocuments } from '../../../sequenceDocuments'
 import { SequenceHeadersBinding } from './SequenceHeadersBinding'
 
@@ -78,5 +79,23 @@ describe('« + Track » on a mesh wearing a material file', () => {
     act(() => builds.heard.forEach(heard => heard(FILE)))
 
     await waitFor(() => expect(offered.keys).toContain('material.roughness'))
+  })
+})
+
+describe('« Convert to Spawnable » on an actor of the scene', () => {
+  // It goes with what hangs below it (`levelSequence.spawnable`), which refuses a scene's own.
+  it('is greyed while an actor hung below it is a scene’s own, saying so', () => {
+    const door = { ...createActor('trigger', { name: 'Door' }), id: 'door', parentId: plate.id }
+    const level = { ...emptyLevel('Main'), actors: [plate, door] }
+    openLevel('Scenes/Main.scene.json', level)
+    sequenceDocuments.hold(PATH, { ...emptySequence('custom', level.id), bindings: [binding] })
+
+    render(<SequenceHeadersBinding path={PATH} row={row} />)
+
+    const convert = screen.getByRole('button', { name: i18n.t('sequencer.spawnable') })
+    expect(convert.getAttribute('aria-disabled')).toBe('true')
+    expect(convert.getAttribute('data-tooltip-content')).toContain(
+      i18n.t('sequencer.needs.sceneOnlyBelow'),
+    )
   })
 })

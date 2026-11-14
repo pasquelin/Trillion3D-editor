@@ -14,15 +14,15 @@ import { useActedScene } from '../../../workingScene'
 const ORIGIN: Vec3 = [0, 0, 0]
 
 /**
- * The camera binding of the camera picked — the sequence's own picked, else the first selected in
- * the scene its tab shows —, as the reference's Details show a cine camera's tracking with it
- * selected; null for anything else.
+ * The camera binding of the camera picked — the sequence's own picked, else the one Details shows
+ * of the scene its tab shows, the last selected —, as the reference's Details show a cine camera's
+ * tracking with it selected; null for anything else.
  */
 export function useAimedBinding(path: string, sequence: Sequence | null): SequenceBinding | null {
   const spawn = usePickedSpawn(path)
   const selected = useActedScene(path, scene => {
-    const id = scene?.selection[0]
-    return id && actorsById(scene.level).get(id)?.kind === 'camera' ? id : null
+    const id = scene?.selection.at(-1)
+    return scene && id && actorsById(scene.level).get(id)?.kind === 'camera' ? id : null
   })
   const id = spawn ? (spawn.kind === 'camera' ? spawn.id : null) : selected
   return (id && sequence?.bindings.find(binding => binding.actorId === id)) || null
@@ -55,10 +55,11 @@ export function SequenceSettingsAim({
         label: other.player ? t('sequencer.aim.player', { name: other.name }) : other.name,
       })),
   ]
-  // An orthographic camera has no lens: nothing of it comes into focus (`isCine`).
+  // An orthographic camera has no lens: nothing of it comes into focus (`isCine`). Through the
+  // level's id index: this runs at each gizmo step.
   const lensless = useActedScene(path, scene => {
     const actor =
-      binding.spawn ?? scene?.level.actors.find(one => one.id === binding.actorId) ?? null
+      binding.spawn ?? (scene ? actorsById(scene.level).get(binding.actorId) : undefined)
     return actor?.kind === 'camera' && actor.projection === 'orthographic'
   })
   const { lookAt, follow, focusOn } = binding

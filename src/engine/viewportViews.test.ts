@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 import type { Camera, Object3D, Outline, TransformControls, World } from 'trillion3d'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { createActor, emptyLevel } from '@/model/factory'
-import type { Actor, Level, Vec3 } from '@/model/level'
+import { at, createActor, emptyLevel } from '@/model/factory'
+import type { Actor, ActorOf, Level, Vec3 } from '@/model/level'
 import { PAINTED_SKIES } from '@/stores/livePictures'
+import { isRecord } from '@shared/guards'
+import { isMesh } from '@/runtime/meshes'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine } from '@/testing/engine-fixtures'
 import type { Engine } from './loadEngine'
+import { isSeeThrough, markersIn } from './markerPaint'
 import { createViewport, type SceneViewport, type ViewportEvents } from './viewport'
 
 const EVENTS: ViewportEvents = {
@@ -121,6 +124,56 @@ function watchingEngine() {
   return { engine, outlines, handles, tell }
 }
 
+type FrameHook = Parameters<World['onFrame']>[0]
+
+/** The engine's own runtime whose worlds' frames the test draws (`draw`): jsdom draws none. */
+function framingEngine() {
+  const hooks = new Set<FrameHook>()
+  const createWorld = (...given: Parameters<Engine['createWorld']>) => {
+    const world = testEngine.createWorld(...given)
+    const listen = world.onFrame.bind(world)
+    Object.defineProperty(world, 'onFrame', {
+      value: (hook: FrameHook) => {
+        hooks.add(hook)
+        const off = listen(hook)
+        return () => {
+          hooks.delete(hook)
+          off()
+        }
+      },
+    })
+    return world
+  }
+  // `as`: the engine's module with its worlds' frames heard; every other member read through it.
+  const engine = Object.create(testEngine, { createWorld: { value: createWorld } }) as Engine
+  // `as`: a frame as the engine hands one, of which the view reads its delta and its size.
+  const frame = {
+    delta: 0,
+    metrics: { renderWidth: 1, renderHeight: 1, frameVerdict: 'still' },
+  } as unknown as Parameters<FrameHook>[0]
+  const draw = () => {
+    for (const hook of [...hooks]) hook(frame)
+  }
+  return { engine, draw }
+}
+
+/** A cinema camera that shows its focus plane. */
+function lensWithPlane(): ActorOf<'camera'> {
+  const made = createActor('camera', { name: 'Lens' })
+  if (made.kind !== 'camera') throw new Error('a camera actor')
+  return { ...made, cine: { focusMethod: 'manual' }, focusPlane: true }
+}
+
+/** A canvas of the page measured as a laid out one would be: jsdom lays nothing out. */
+function sizedCanvas(): HTMLCanvasElement {
+  const canvas = canvasInPage()
+  Object.defineProperties(canvas, { clientWidth: { value: 100 }, clientHeight: { value: 80 } })
+  vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue(
+    DOMRect.fromRect({ x: 0, y: 0, width: 100, height: 80 }),
+  )
+  return canvas
+}
+
 /** Whether a camera leaves `object` out of what it draws. */
 const hides = (camera: { hidden: readonly Object3D[] }, object: Object3D | null) =>
   object !== null && camera.hidden.includes(object)
@@ -188,6 +241,51 @@ describe('a sequence’s view of the scene', () => {
     const panes = scene.world.views.filter(one => one.viewport !== undefined)
     expect(panes).toHaveLength(3)
     for (const pane of panes) expect(hides(pane.camera, standIns)).toBe(true)
+  })
+
+  // Seen in a review: a stand-in built during the preview, in a display mode that is not lit, wore
+  // its own material until the scene's next sync.
+  it('dresses a stand-in in the display mode as it comes, and gives its material back after', async () => {
+    scene = createViewport(testEngine, canvasInPage(), NO_ASSETS, EVENTS)
+    const view = scene.addView(canvasInPage(), () => undefined)
+    scene.setDisplay('solid')
+    const ghost = createActor('mesh', { name: 'Ghost' })
+
+    view.spawnPreview(ghost)
+    const standIn = view.standInOf(ghost.id)
+    const mesh = standIn && isMesh(standIn) ? standIn : null
+    if (!mesh) throw new Error('a mesh stand-in')
+    const own = mesh.material
+    await Promise.resolve()
+
+    expect(mesh.material).not.toBe(own)
+    scene.setDisplay('shaded')
+    expect(mesh.material).toBe(own)
+  })
+
+  // Out of the world by its Spawned track as the mode changed, it was skipped: back in, it wore the
+  // solid view's clay in the lit one for good, or its own material in the solid one.
+  it('dresses a stand-in out of the world as the mode changes, for its return', async () => {
+    scene = createViewport(testEngine, canvasInPage(), NO_ASSETS, EVENTS)
+    const view = scene.addView(canvasInPage(), () => undefined)
+    scene.setDisplay('solid')
+    const ghost = createActor('mesh', { name: 'Ghost' })
+    const { presence } = view.spawnPreview(ghost)
+    const standIn = view.standInOf(ghost.id)
+    const mesh = standIn && isMesh(standIn) ? standIn : null
+    if (!mesh) throw new Error('a mesh stand-in')
+    const own = mesh.material
+    await Promise.resolve()
+
+    presence.spawned = false
+    scene.setDisplay('shaded')
+    presence.spawned = true
+    expect(mesh.material).toBe(own)
+
+    presence.spawned = false
+    scene.setDisplay('solid')
+    presence.spawned = true
+    expect(mesh.material).not.toBe(own)
   })
 
   // Each shot lends the world's view another camera until it is taken: two at once, the second
@@ -306,6 +404,19 @@ describe('a stand-in dragged', () => {
     expect(standIn.position.x).toBeCloseTo(x)
   })
 
+  // A camera that aims is stood where it aims each frame by the preview: not the one the handles
+  // drag, whose release reads where they left it.
+  it('is held by the handles from the press to the release', () => {
+    const ghost = createActor('mesh', { name: 'Ghost' })
+    const { view, standIn, drag } = picked(ghost, { onMoveSpawn: () => true })
+    expect(view.heldByHandles(standIn)).toBe(false)
+
+    drag('dragStart')
+    expect(view.heldByHandles(standIn)).toBe(true)
+    drag('dragEnd')
+    expect(view.heldByHandles(standIn)).toBe(false)
+  })
+
   // Its id may be an actor's of the scene too: what the scene does to that actor meanwhile lands.
   it('leaves the scene’s actor of its id to the scene', () => {
     const twin = { ...createActor('mesh', { name: 'Twin' }), id: 'twin' }
@@ -374,6 +485,77 @@ describe('an actor of the scene sharing its id with a stand-in', () => {
     expect(view.cameraPose().target[0]).toBeCloseTo(20, 0)
     view.frame(['twin'])
     expect(view.cameraPose().target[0]).toBeCloseTo(0, 0)
+  })
+})
+
+describe('a camera’s focus plane', () => {
+  // At the engine's default focus, a kilometre away and as wide: F with nothing picked, the framing
+  // at a scene's opening and the quad's side views backed off as far.
+  it('is left out of the level framed whole', () => {
+    scene = createViewport(testEngine, canvasInPage(), NO_ASSETS, EVENTS)
+    scene.sync({ ...emptyLevel('Main'), actors: [createActor('mesh'), lensWithPlane()] }, [])
+    const plane = markersIn(scene.root).find(isSeeThrough)?.children[0]
+    if (!plane) throw new Error('a focus plane for the camera')
+    plane.scale.set(1150, 650, 1)
+    plane.position.set(0, 0, -1000)
+
+    scene.frame([])
+
+    const { position, target } = scene.cameraPose()
+    const reach = Math.hypot(...position.map((value, axis) => value - (target[axis] ?? 0)))
+    expect(reach).toBeLessThan(50)
+  })
+
+  // Seen through, no click lands on it: the wheel zoomed onto it, and an orbit turned about it.
+  it('takes no pivot of the wheel', async () => {
+    const canvas = sizedCanvas()
+    scene = createViewport(testEngine, canvas, NO_ASSETS, EVENTS)
+    scene.sync({ ...emptyLevel('Main'), actors: [lensWithPlane()] }, [])
+    const hits = vi.spyOn(scene.world, 'raycast').mockResolvedValue(null)
+
+    canvas.dispatchEvent(
+      new WheelEvent('wheel', { deltaY: 100, clientX: 50, clientY: 40, cancelable: true }),
+    )
+
+    await vi.waitFor(() => expect(hits).toHaveBeenCalled())
+    const plane = markersIn(scene.root).find(isSeeThrough)
+    const asked: unknown = hits.mock.calls[0]?.[1]
+    const skipped = isRecord(asked) && Array.isArray(asked.skip) ? asked.skip : []
+    expect(plane).toBeDefined()
+    // By identity: a deep comparison walks the engine's whole node.
+    expect(skipped.includes(plane)).toBe(true)
+  })
+})
+
+describe('the selection followed', () => {
+  // « Suivre la sélection »: another stand-in picked 30 m away was leapt to in one frame, and the
+  // scene's own eye, which draws none, shifted after it.
+  it('seats afresh on another stand-in, followed in the sequence’s view alone', () => {
+    const { engine, draw } = framingEngine()
+    scene = createViewport(engine, canvasInPage(), NO_ASSETS, EVENTS)
+    const view = scene.addView(canvasInPage(), () => undefined)
+    const near = createActor('mesh', { name: 'Near' })
+    const far = { ...createActor('mesh', { name: 'Far' }), transform: at([30, 0, 0]) }
+    view.spawnPreview(near)
+    view.spawnPreview(far)
+    view.setSpawnPicked(near.id)
+    view.setFollowing(true)
+    scene.setFollowing(true)
+    draw()
+    const seen = view.cameraPose()
+    const sceneSeen = scene.cameraPose()
+
+    view.setSpawnPicked(far.id)
+    draw()
+    expect(view.cameraPose()).toEqual(seen)
+    expect(scene.cameraPose()).toEqual(sceneSeen)
+
+    const standIn = view.standInOf(far.id)
+    if (!standIn) throw new Error('the far stand-in')
+    standIn.position.x += 10
+    draw()
+    expect(view.cameraPose().position[0]).toBeCloseTo(seen.position[0] + 10)
+    expect(scene.cameraPose()).toEqual(sceneSeen)
   })
 })
 

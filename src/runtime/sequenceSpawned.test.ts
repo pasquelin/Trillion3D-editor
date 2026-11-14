@@ -95,6 +95,16 @@ describe('when a spawnable stands in the world', () => {
     expect(spawnedAt(inside, crate.id, 5 * SECOND)).toBe(false)
   })
 
+  // Held on the last frame, the shot ending with the master left its character out while its cut
+  // stayed on air.
+  it('at the end of the range, under a section ending there, where the head stops', () => {
+    const whole = composed(master([[0, 10]]), carrying(10))
+    expect(steps(master([[0, 10]]), carrying(10))).toEqual([[0, true]])
+    expect(spawnedAt(whole, crate.id, 10 * SECOND)).toBe(true)
+    // A section ending before the range does not hold it on past its end.
+    expect(spawnedAt(composed(master([[0, 5]]), carrying(10)), crate.id, 5 * SECOND)).toBe(false)
+  })
+
   it('while any section carrying it holds it', () => {
     expect(
       steps(

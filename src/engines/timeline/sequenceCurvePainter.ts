@@ -123,10 +123,7 @@ export function channelScales(
   }
   if (view === 'normalized')
     return track.channels.map(channel => whole(settled(spanOf(channel, from, to))))
-  const lanes = track.channels.reduce(
-    (count, channel) => count + (channel.keys.length > 0 ? 1 : 0),
-    0,
-  )
+  const lanes = track.channels.filter(channel => channel.keys.length > 0).length
   const tall = (height - RULER_HEIGHT) / Math.max(1, lanes)
   const pad = Math.min(PAD, tall / LANE_PADS)
   let lane = 0
@@ -186,10 +183,18 @@ export function valueMarks(scale: ValueScale, words: ValueWords): { y: number; l
       .map((option, at) => ({ y: yOf(first + at, scale), label: option }))
   }
   const step = markStep(MARK_SPACING / (pixelsPerValue(scale) / factor))
+  // Counted in whole steps from zero: added up, a step of 0.1 drifts off its own marks.
+  const first = Math.ceil((scale.low * factor) / step)
+  const last = Math.floor((scale.high * factor) / step)
+  // None on a scale with no room (an endless step), where whole steps no longer tell two marks
+  // apart (keys near 5e9 a few ulps apart: a step added moves nothing), nor more than the height
+  // holds: a count, never a loop without end.
+  const most = (scale.bottom - scale.top) / MARK_SPACING + 2
+  const counted = Number.isFinite(step) && Number.isSafeInteger(first) && Number.isSafeInteger(last)
+  if (!counted || last - first + 1 > most) return []
   const digits = Math.max(0, -Math.floor(Math.log10(step)))
   const marks: { y: number; label: string }[] = []
-  // Counted in whole steps from zero: added up, a step of 0.1 drifts off its own marks.
-  for (let at = Math.ceil((scale.low * factor) / step); at * step <= scale.high * factor; at += 1)
+  for (let at = first; at <= last; at += 1)
     marks.push({ y: yOf((at * step) / factor, scale), label: format(at * step + 0, digits) })
   return marks
 }

@@ -8,6 +8,7 @@ import { orElse } from '@shared/promises'
 import { fetchBytes } from '../assetRead'
 import type { AssetSource } from '../build'
 import { clipKeyOf } from '../animationMachine'
+import { isMesh } from '../meshes'
 import { readMotion } from './motionGlb'
 import { type Motion, type MotionBone, type MotionClip, type MotionPath } from './motion'
 import type { ClipLengths } from './clipPlayer'
@@ -119,7 +120,7 @@ export function meshNamesOf(model: LoadedModelLike): string[] {
   const nodes = model.record?.scene.nodes ?? []
   const named = new Set<string>()
   const visit = (node: Object3D) => {
-    if (node.name && 'isMesh' in node && node.isMesh === true) named.add(node.name)
+    if (node.name && isMesh(node)) named.add(node.name)
     for (const child of node.children) visit(child)
   }
   if (nodes.length) for (const node of nodes) visit(node)

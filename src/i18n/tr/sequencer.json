@@ -351,6 +351,7 @@
       "keyTargetStage": "Önce Anahat’ta veya sekansın görünümünde sekansa özgü bir aktör seçin.",
       "deleteTarget": "Önce neyin silineceğini seçin: bantta bir anahtar, bir kesme ya da bir blok, veya sekansa özgü bir aktör.",
       "unparented": "Önce bu aktörü Anahat’ta üst öğesinden ayırın ya da üst öğesini dönüştürün: o, kendisine bağlı olanı da yanında götürür.",
+      "sceneOnlyBelow": "Bunun altına asılı bir aktör yalnızca sahneye aittir ve onunla birlikte gider: bir sekans oyuncu başlangıcı, tetikleyici, grup, fizik kısıtlaması, ses hacmi ya da sekans oynatıcı taşımaz. Önce Anahat’ta ayırın.",
       "hungCarried": "Önce bunun bağlı olduğu aktörü dönüştürün: o, bunu da yanında sahneye götürür.",
       "playerHangs": "Bu aktör, sekansın birlikte taşıdığı başka bir aktöre bağlı: oyuncunun piyonu hiçbir aktöre bağlı değildir. Bunun yerine hiçbir şeye bağlı olmayan bir aktör bağlayın.",
       "playerHolds": "Sekansın birlikte taşıdığı başka bir aktör buna bağlı: oyuncunun piyonu sekansın hiçbir aktörünü taşımaz. Önce ona bağlı olanı sekanstan çıkarın.",

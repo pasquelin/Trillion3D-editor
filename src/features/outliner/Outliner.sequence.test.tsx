@@ -93,6 +93,22 @@ describe('the Outliner beside a sequence', () => {
     expect(row()?.getAttribute('aria-selected')).toBe('true')
   })
 
+  // ⌘-click lets a row picked go everywhere else: the stand-in stayed picked.
+  it('lets the sequence’s own stand-in go on ⌘-click, as a row of the scene', async () => {
+    useFrontDocument.setState({ id: documentId('levelSequence', PATH) })
+    patchSequencerView(PATH, { spawnPicked: 'ghost' })
+    render(<Outliner />)
+
+    await userEvent.keyboard('{Meta>}')
+    await userEvent.click(screen.getByText('Ghost Cam'))
+    await userEvent.keyboard('{/Meta}')
+
+    expect(picked).toHaveBeenLastCalledWith('levelSequence.selectSpawn', {
+      path: PATH,
+      actorId: null,
+    })
+  })
+
   // Enter frames the row's actor, as F does: the sequence's own, its stand-in.
   it('frames the sequence’s own stand-in on Enter', async () => {
     useFrontDocument.setState({ id: documentId('levelSequence', PATH) })

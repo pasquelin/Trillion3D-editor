@@ -351,6 +351,7 @@
       "keyTargetStage": "Scegli prima un attore proprio della sequenza, nell’Outliner o nella sua vista.",
       "deleteTarget": "Scegli prima cosa eliminare: una chiave, un’inquadratura o un blocco nella banda, oppure un attore proprio della sequenza.",
       "unparented": "Stacca prima questo attore dal suo genitore, nell’Outliner, oppure converti il genitore: porta con sé ciò che ne dipende.",
+      "sceneOnlyBelow": "Un attore appeso a questo appartiene solo alla scena e se ne andrebbe con lui: una sequenza non porta né partenza del giocatore, né attivatore, né gruppo, né vincolo fisico, né volume audio, né lettore di sequenze. Stacca prima, nell’Outliner.",
       "hungCarried": "Converti prima l’attore a cui questo è appeso: lo porta con sé nella scena.",
       "playerHangs": "Questo attore dipende da un altro che la sequenza porta con sé: la pedina del giocatore non dipende da nessun attore. Collega invece un attore che non dipende da nulla.",
       "playerHolds": "Un altro attore che la sequenza porta con sé dipende da questo: la pedina del giocatore non porta nessun attore della sequenza. Rimuovi prima dalla sequenza ciò che dipende da lui.",

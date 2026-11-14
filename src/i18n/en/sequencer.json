@@ -351,6 +351,7 @@
       "keyTargetStage": "Pick one of the sequence’s own actors first, in the Outliner or in its view.",
       "deleteTarget": "Pick what to delete first: a key, a cut or a block in the band, or one of the sequence’s own actors.",
       "unparented": "Detach this actor from its parent first, in the Outliner, or convert its parent: it takes along what hangs under it.",
+      "sceneOnlyBelow": "An actor hung below this one belongs to the scene alone, and would go along with it: a sequence carries no player start, trigger, group, physics constraint, audio volume or sequence player. Detach it first, in the Outliner.",
       "hungCarried": "Convert the actor this one hangs under first: it takes this one along into the scene.",
       "playerHangs": "This actor hangs under another the sequence carries: the player’s pawn hangs under no actor. Bind an actor that hangs under nothing instead.",
       "playerHolds": "Another actor the sequence carries hangs under this one: the player’s pawn holds no actor of the sequence. Remove what hangs under it from the sequence first.",

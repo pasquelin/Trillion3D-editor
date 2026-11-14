@@ -9,7 +9,7 @@ import { ownKeys } from '@/features/sequencer/components/FieldKeyButton'
 import { TIP_BOTTOM, TIP_LEFT } from '@/helpers/tooltip'
 import type { ActorOf, Vec3 } from '@/model/level'
 import type { FieldValue, PropertyField } from '@shared/domain/propertySpec'
-import { sameFieldValue, useCommonFields, useKindPeers, usePatch } from './detailsTargets'
+import { useCommonFields, useDiffer, usePatch } from './detailsTargets'
 
 /** The mount's place, shown as a percentage of the rail's length: what it holds is a share. */
 const PERCENT = 100
@@ -66,7 +66,7 @@ function RailPoints({ actor }: { actor: ActorOf<'cameraRail'> }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
   const { points } = actor
-  const differ = useKindPeers(actor).some(peer => !sameFieldValue(peer.points, points))
+  const differ = useDiffer(actor)(one => one.points)
   const write = (next: Vec3[]) => patch({ points: next })
   const kept = points.length > 2
   return (

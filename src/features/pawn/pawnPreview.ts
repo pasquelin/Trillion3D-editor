@@ -85,12 +85,6 @@ export function previewedLevel(level: Level, game: GameMode | undefined): Level 
   return spawned
 }
 
-/** The front level as its view draws it: its pawn at the start the game begins at. */
-export const shownLevel = (): Level | null => {
-  const { level } = useLevelStore.getState()
-  return level && previewedLevel(level, useProjectStore.getState().project?.game)
-}
-
 /**
  * Where a pawn's tab first looks from: before it and to its side, a little above — its face, and
  * the arm and camera behind it, in one view. A pawn faces −Z, its root at the origin; the view

@@ -15,11 +15,11 @@ import type { BindingRow } from '@/engines/timeline/sequenceBandRows'
 import { HINT_RIGHT, TIP_RIGHT } from '@/helpers/tooltip'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { actorsById } from '@/model/hierarchy'
-import { isSceneOnly, isSpawnable, playerRefusal, trackKey } from '@/model/sequence'
+import { isSpawnable, playerRefusal, spawnableRefusal, trackKey } from '@/model/sequence'
 import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
 import { TimelineRow } from '../../../../timeline/components/Timeline/Row/TimelineRow'
 import { keyablesOf, useMaterialLanded } from '../../../keyableCache'
-import { shownObject } from '../../../pickedSpawn'
+import { convertedFamily, shownObject } from '../../../pickedSpawn'
 import { heldSequence } from '../../../sequenceDocuments'
 import { trackChoices } from '../../../trackWords'
 import { useActedScene } from '../../../workingScene'
@@ -42,24 +42,27 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
   const placed = useActedScene(path, scene =>
     scene ? (actorsById(scene.level).get(row.binding.actorId) ?? null) : null,
   )
-  // Possessed or spawned, the actor goes to or from the scene its tab shows: none on its stage.
-  // What only a scene holds never becomes the sequence's own. An actor goes with what hangs under
-  // it; one hung under another that stays behind waits for that one (`levelSequence.spawnable`).
-  const stage = useActedScene(path, scene => scene === null)
+  const held = heldSequence(path)
+  // Possessed or spawned, the actor goes to or from the scene its tab shows: none on its stage. It
+  // goes with every actor hung below it, refused as `levelSequence.spawnable` refuses it
+  // (`spawnableRefusal`): one hung under another that stays behind waits for that one, and what
+  // only a scene holds never becomes the sequence's own.
+  const refused = useActedScene(path, scene => {
+    if (!scene) return 'sequencer.needs.shownScene'
+    const id = spawn?.id ?? row.binding.actorId
+    const found = spawnableRefusal(convertedFamily(scene.level, held, [id], !spawn), !spawn)
+    if (!found) return null
+    if (found.why === 'hangs')
+      return spawn ? 'sequencer.needs.hungCarried' : 'sequencer.needs.unparented'
+    return found.actor.id === row.binding.actorId
+      ? 'sequencer.sceneOnly'
+      : 'sequencer.needs.sceneOnlyBelow'
+  })
+  const convertRefused = refused && t(refused)
   const actor = spawn ?? placed
   const kind = actor?.kind ?? null
-  const convertRefused = stage
-    ? t('sequencer.needs.shownScene')
-    : !spawn && kind && isSceneOnly(kind)
-      ? t('sequencer.sceneOnly')
-      : actor?.parentId
-        ? spawn
-          ? t('sequencer.needs.hungCarried')
-          : t('sequencer.needs.unparented')
-        : null
   // The pawn hangs under no actor of the sequence nor holds one: refused on a rig's family. Given
   // back, it always may be.
-  const held = heldSequence(path)
   const playerRefused = player || !held ? null : playerRefusal(held, row.binding.id)
   const playerWhy =
     playerRefused === 'hangs'
@@ -79,8 +82,7 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
   // at each key: a light's or a material's whole table, in every binding's header. A build of that
   // file landing draws it again: the mesh may wear another kind of material since.
   useMaterialLanded(actor)
-  const listed =
-    actor && schema ? keyablesOf(schema, actor, () => shownObject(held, actor.id)) : null
+  const listed = actor && schema ? keyablesOf(schema, actor, shownObject(held, actor.id)) : null
   const fields = useMemo(() => (listed ? [...listed.values()] : []), [listed])
   // Its Spawned track: a spawnable's alone, not the Player binding's, which the game's pawn plays.
   const spawnable = isSpawnable(row.binding)

@@ -173,7 +173,7 @@ describe('a field track, by action', () => {
     const share = { target: 'light', field: 'diffuseShare' }
     const key = (values: number[]) =>
       refused('levelSequence.addKey', { path, actorIds: [lamp.id], property: share, values })
-    expect(await key([2])).toMatch(/1 at most/)
+    expect(await key([2])).toMatch(/light\.diffuseShare must be at most 1, not 2/)
     const shadow = { target: 'light', field: 'castShadow' }
     expect(
       await refused('levelSequence.addKey', {
@@ -207,8 +207,8 @@ describe('a field track, by action', () => {
     const refuse = (values: unknown[]) =>
       refused('levelSequence.addKey', { path, actorIds: [lamp.id], property: mobility, values })
     expect(await refuse(['flying'])).toMatch(/one of static, stationary, movable/)
-    expect(await refuse([3])).toMatch(/one of static/)
-    expect(await refuse([0.5])).toMatch(/one of static/)
+    expect(await refuse([3])).toMatch(/rank, 0 to 2 \(static, stationary, movable\), not 3/)
+    expect(await refuse([0.5])).toMatch(/not 0\.5/)
     // A number field takes no name.
     const intensity = { target: 'light', field: 'intensity' }
     expect(
@@ -237,6 +237,52 @@ describe('a field track, by action', () => {
     // `as`: the summary `levelSequence.get` answers, read for the key's rank.
     const { sequence: held } = (await ok('levelSequence.get', { path })) as { sequence: Sequence }
     expect(held.bindings[0]?.tracks[0]?.channels[0]?.keys[0]?.value).toBe(2)
+  })
+
+  // One rule holds a key made and a key edited: the engine's own of the field (`valueRefusal`).
+  it('refuses a key edited to a value its field does not take, as a key made', async () => {
+    const path = await sequence()
+    const field = (name: string) => ({ target: 'light', field: name })
+    const key = (name: string, values: unknown[]) =>
+      ok('levelSequence.addKey', {
+        path,
+        actorIds: [lamp.id],
+        property: field(name),
+        time: 0,
+        values,
+      })
+    await key('intensity', [3])
+    await key('customDepthStencilValue', [4])
+    await key('softAngle', [10])
+    await ok('levelSequence.addKey', { path, actorIds: [lamp.id], property: 'visible', time: 0 })
+    const tracks = await tracksOf(path, lamp.id)
+    const idOf = (name: string) => tracks.find(one => (one.field ?? one.property) === name)?.id
+    const set = (name: string, value: number) =>
+      refused('levelSequence.editKeys', { path, keys: [{ trackId: idOf(name), time: 0 }], value })
+
+    expect(await set('intensity', -1)).toMatch(/light\.intensity must be at least 0, not -1/)
+    expect(await set('customDepthStencilValue', 1.5)).toMatch(/must be a whole number, not 1\.5/)
+    expect(await set('customDepthStencilValue', 300)).toMatch(/must be at most 255, not 300/)
+    // Its open end: a light's soft angle stays under 180°.
+    expect(await set('softAngle', 180)).toMatch(/must be below 180, not 180/)
+    expect(await set('visible', 0.5)).toMatch(/0 or 1/)
+    const made = (name: string, value: number) =>
+      refused('levelSequence.addKey', {
+        path,
+        actorIds: [lamp.id],
+        property: name === 'visible' ? name : field(name),
+        values: [value],
+      })
+    expect(await made('intensity', -1)).toMatch(/light\.intensity must be at least 0, not -1/)
+    expect(await made('softAngle', 180)).toMatch(/must be below 180, not 180/)
+    expect(await made('customDepthStencilValue', 1.5)).toMatch(/must be a whole number/)
+    expect(await made('visible', 0.5)).toMatch(/0 or 1/)
+    // What the field takes is taken.
+    await ok('levelSequence.editKeys', {
+      path,
+      keys: [{ trackId: idOf('softAngle'), time: 0 }],
+      value: 179,
+    })
   })
 
   it('keys a field of an actor the sequence carries, on its own stage', async () => {

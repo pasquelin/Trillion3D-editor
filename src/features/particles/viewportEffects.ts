@@ -3,14 +3,16 @@ import type { ActorOf, Level } from '@/model/level'
 import { VIEWER_STEP } from '@/runtime/particles/effectInstance'
 import { createEffects, readSystems } from '@/runtime/particles/effects'
 import { useEditorStore, writeLog } from '@/stores/editor'
-import { useLevelStore } from '@/stores/level'
+import { levelDocumentState, useLevelStore } from '@/stores/level'
 import { editorAssets } from '@/vfs/projectUrls'
 import { particleDocuments } from './particleDocuments'
 
 /**
  * The level's particle effects, played live in the editor's viewport: each auto-activated one
  * runs where it stands, follows a drag, and plays its system as its tab holds it, unsaved edits
- * included. While a game runs over the viewport they stop: the game plays its own.
+ * included. While a game runs over the viewport they stop: the game plays its own. The level is
+ * the view's own document's, edited or parked behind another's tab while a sequence's view of its
+ * world is seen.
  */
 export function attachViewportEffects(viewport: Viewport): () => void {
   const effects = createEffects({
@@ -25,7 +27,7 @@ export function attachViewportEffects(viewport: Viewport): () => void {
 
   let shown: { level: Level | null; playing: boolean } | null = null
   const sync = () => {
-    const level = useLevelStore.getState().level
+    const level = levelDocumentState(viewport.document)?.level ?? null
     const playing = useEditorStore.getState().play === 'playing'
     if (shown?.level === level && shown.playing === playing) return
     shown = { level, playing }

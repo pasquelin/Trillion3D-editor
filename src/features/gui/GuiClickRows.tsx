@@ -6,15 +6,12 @@ import { ToggleRow } from '@/components/rows'
 import { ownGesture } from '@/core/gesture'
 import { ThenChoiceRows } from '@/features/details/ChangeSceneSection'
 import {
-  NEEDS_SEQUENCE,
+  PLAYER_WORDS,
   PlaySettingsSections,
-  type PlaySettingsHost,
+  singlePlayHost,
 } from '@/features/details/SequencePlayerSection'
 import { HINT_LEFT } from '@/helpers/tooltip'
 import { useLatest } from '@/hooks/useLatest'
-
-/** The words a Sequence Player says: a button names its sequence as one does. */
-const PLAYER = 'details.sequencePlayer.'
 
 type PlayClick = Extract<UiClick, { kind: 'playSequence' }>
 
@@ -111,24 +108,23 @@ function PlayRows({
     latest.current = next
     onChange(next)
   }
-  const host: PlaySettingsHost = {
-    scope: 'gui.onClick',
-    thenHint: 'gui.hints.clickThen',
-    settings: click,
-    patch: fields => write({ ...latest.current, ...fields }),
-    // One button at a time: nothing edited with it reads otherwise.
-    differ: () => false,
-    rows: fieldsOf => fieldsOf(click),
-    blocked: click.sequence ? undefined : NEEDS_SEQUENCE,
-    targets: elementId,
-  }
+  const host = singlePlayHost(
+    {
+      scope: 'gui.onClick',
+      thenHint: 'gui.hints.clickThen',
+      settings: click,
+      patch: fields => write({ ...latest.current, ...fields }),
+      targets: elementId,
+    },
+    Boolean(click.sequence),
+  )
   return (
     <>
       <AssetField
-        label={t(`${PLAYER}sequence`)}
+        label={t(`${PLAYER_WORDS}sequence`)}
         value={click.sequence || null}
         accepts={SEQUENCES}
-        emptyLabel={t(`${PLAYER}noSequence`)}
+        emptyLabel={t(`${PLAYER_WORDS}noSequence`)}
         hint={HINT_LEFT(t('gui.hints.clickSequence'))}
         scId="gui.onClick.sequence"
         onChange={ownGesture((sequence: string | null) =>

@@ -11,6 +11,7 @@ import {
   loadEngineSchema,
   onEngineSchema,
   settingField,
+  takenNumber,
   valueRefusal,
 } from './engineSchema'
 import en from '@/i18n/en/settings.json'
@@ -93,6 +94,31 @@ describe('a value checked against its field', () => {
   })
 })
 
+// A key typed at an open end, or dragged past one, was refused and snapped back.
+describe('the nearest number a field takes', () => {
+  it('is within its ends, an open one a step inside, every value it gives taken', () => {
+    const width: FieldSchema = { type: 'number', exclusiveMinimum: 0 }
+    const soft: FieldSchema = { type: 'number', minimum: 0, exclusiveMaximum: 180 }
+    expect(takenNumber(width, 0)).toBe(0.0001)
+    expect(takenNumber(width, 2.5)).toBe(2.5)
+    expect(takenNumber(soft, 200)).toBe(179.9999)
+    expect(takenNumber(soft, -1)).toBe(0)
+    for (const [schema, value] of [
+      [width, -3],
+      [soft, 180],
+    ] satisfies [FieldSchema, number][])
+      expect(valueRefusal(schema, takenNumber(schema, value))).toBeNull()
+  })
+
+  it('is whole for an integer, an open end a whole one inside', () => {
+    const count: FieldSchema = { type: 'integer', exclusiveMinimum: 0, exclusiveMaximum: 10.5 }
+    expect(takenNumber(count, 0)).toBe(1)
+    expect(takenNumber(count, 3.4)).toBe(3)
+    expect(takenNumber(count, 12)).toBe(10)
+    expect(takenNumber({ type: 'integer', minimum: 0.5, maximum: 255 }, 0)).toBe(1)
+  })
+})
+
 describe('the schema a check cannot wait for', () => {
   it('is refused while on its way, then with why it could not be read', async () => {
     vi.resetModules()
@@ -120,6 +146,7 @@ describe('the refusal of a value, in the reader’s words', () => {
     ['min', { type: 'number', minimum: 2 }, 1],
     ['above', { type: 'number', exclusiveMinimum: 2 }, 2],
     ['max', { type: 'number', maximum: 2 }, 3],
+    ['below', { type: 'number', exclusiveMaximum: 2 }, 2],
     ['text', { type: 'string' }, 4],
   ]
 

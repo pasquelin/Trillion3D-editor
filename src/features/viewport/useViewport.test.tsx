@@ -4,17 +4,48 @@ import '@/testing/setup-fixtures'
 import '@/testing/engine-fixtures'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { ownedView, watchViewport } from '@/engine/viewportRegistry'
+import { attachViewportAnimation } from '@/features/animation/viewportAnimation'
+import { attachViewportEffects } from '@/features/particles/viewportEffects'
 import { emptyLevel } from '@/model/factory'
 import type { Vec3 } from '@/model/level'
-import { openLevel, SCENE_DOCUMENT } from '@/stores/level'
-import { renderHook, waitFor } from '@/testing/library-fixtures'
-import { useViewport } from './useViewport'
+import {
+  closeLevelDocuments,
+  modelDocumentKey,
+  openLevel,
+  parkLevelDocument,
+  SCENE_DOCUMENT,
+  showLevelDocument,
+} from '@/stores/level'
+import { act, renderHook, waitFor } from '@/testing/library-fixtures'
+import { useBorrowedViewport, useViewport } from './useViewport'
 
 // The engine's settings schema is a file the dev server serves, which no suite runs.
 vi.mock('@/engine/engineSchema', async importOriginal => ({
   ...(await importOriginal<typeof import('@/engine/engineSchema')>()),
   loadEngineSchema: () => new Promise(() => undefined),
 }))
+
+/** What lets the scene's models' animation go, heard. */
+const animation = vi.hoisted(() => ({ detach: vi.fn() }))
+vi.mock('@/features/animation/viewportAnimation', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/animation/viewportAnimation')>()),
+  attachViewportAnimation: vi.fn(() => animation.detach),
+}))
+
+/** What lets the scene's particle effects go, heard. */
+const effects = vi.hoisted(() => ({ detach: vi.fn() }))
+vi.mock('@/features/particles/viewportEffects', () => ({
+  attachViewportEffects: vi.fn(() => effects.detach),
+}))
+
+/** A canvas of the page, inside what holds it: what a tab's view mounts on. */
+function canvasInPage(): HTMLCanvasElement {
+  const holder = document.createElement('div')
+  const canvas = document.createElement('canvas')
+  holder.append(canvas)
+  document.body.append(holder)
+  return canvas
+}
 
 beforeAll(() => {
   // The view starts where the browser has WebGPU; the engine finds no adapter in this one, as in
@@ -29,6 +60,9 @@ beforeAll(() => {
 
 afterEach(() => {
   document.body.replaceChildren()
+  closeLevelDocuments()
+  animation.detach.mockClear()
+  effects.detach.mockClear()
 })
 
 describe('the scene’s own view', () => {
@@ -52,5 +86,84 @@ describe('the scene’s own view', () => {
     expect(lentAt).toEqual(saved)
     stop()
     unmount()
+  })
+})
+
+describe('the scene’s effects and models animated', () => {
+  // A sequence's tab showing the scene in one group, a model's tab edited in another: the scene's
+  // effects and animation were let go, frozen in the sequence's view, its Skeletal Animation tracks
+  // stopped.
+  it('play on while a sequence’s view of its world is seen, the scene not edited', async () => {
+    openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+    const canvas = { current: canvasInPage() }
+    const { unmount } = renderHook(() => useViewport(canvas, SCENE_DOCUMENT))
+    await waitFor(() => expect(attachViewportAnimation).toHaveBeenCalled())
+    expect(attachViewportEffects).toHaveBeenCalled()
+    const scene = ownedView(SCENE_DOCUMENT).viewport
+    if (!scene) throw new Error('the scene’s own view')
+    const view = scene.addView(canvasInPage(), () => undefined)
+    // Drawn as its tab says, at once (`useBorrowedViewport`).
+    act(() => view.setDrawn(true))
+    const model = modelDocumentKey('Models/Crate.glb')
+
+    act(() => {
+      parkLevelDocument(model, 'Models/Crate.glb', emptyLevel('Crate'))
+      showLevelDocument(model)
+    })
+    expect(animation.detach).not.toHaveBeenCalled()
+    expect(effects.detach).not.toHaveBeenCalled()
+    act(() => view.setDrawn(false))
+    expect(animation.detach).toHaveBeenCalledOnce()
+    expect(effects.detach).toHaveBeenCalledOnce()
+
+    view.dispose()
+    unmount()
+  })
+
+  // A sequence's tab mounting hidden — a layout restored, another group in front — while a model is
+  // edited: its view was seen until its tab said otherwise, every animator and effect of the scene
+  // built, then dropped a pass later.
+  it('build nothing for a sequence’s view that mounts hidden', async () => {
+    openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+    const canvas = { current: canvasInPage() }
+    const { unmount } = renderHook(() => useViewport(canvas, SCENE_DOCUMENT))
+    await waitFor(() => expect(attachViewportAnimation).toHaveBeenCalled())
+    const model = modelDocumentKey('Models/Crate.glb')
+    act(() => {
+      parkLevelDocument(model, 'Models/Crate.glb', emptyLevel('Crate'))
+      showLevelDocument(model)
+    })
+    const built = () =>
+      [attachViewportAnimation, attachViewportEffects].map(one => vi.mocked(one).mock.calls.length)
+    const before = built()
+
+    const tab = 'levelSequence:Sequences/Intro.seq.json'
+    const into = { current: canvasInPage() }
+    const hidden = renderHook(() => useBorrowedViewport(into, tab, false))
+    expect(hidden.result.current.viewport).not.toBeNull()
+    expect(built()).toEqual(before)
+
+    hidden.unmount()
+    unmount()
+  })
+})
+
+describe('a view where the browser has no WebGPU', () => {
+  // A model's tab opened then closed: its view was still listed, unable to start, for good.
+  it('is no longer listed once its tab goes', () => {
+    const gpu = Object.getOwnPropertyDescriptor(navigator, 'gpu')
+    Reflect.deleteProperty(navigator, 'gpu')
+    try {
+      const model = modelDocumentKey('Models/Crate.glb')
+      const canvas = { current: canvasInPage() }
+      const { unmount } = renderHook(() => useViewport(canvas, model))
+      expect(ownedView(model).status).toBe('unsupported')
+
+      unmount()
+
+      expect(ownedView(model).status).toBe('closed')
+    } finally {
+      if (gpu) Object.defineProperty(navigator, 'gpu', gpu)
+    }
   })
 })

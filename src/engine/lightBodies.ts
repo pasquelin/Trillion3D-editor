@@ -1,5 +1,5 @@
 import type { Geometry, Mesh, Object3D } from 'trillion3d'
-import { isMesh } from '@/runtime/actors'
+import { isMesh } from '@/runtime/meshes'
 import type { Engine } from './loadEngine'
 import { asMarker, lit, shadowless, solid } from './markerPaint'
 

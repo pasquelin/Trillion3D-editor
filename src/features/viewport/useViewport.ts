@@ -116,6 +116,9 @@ function framedWhenLanded(viewport: Viewport, level: Level): () => void {
   }
 }
 
+/** What a view not made yet is heard by: nothing. */
+const NO_VIEW = () => () => {}
+
 /** The actor a pick selects: a pawn shown at a start is the start's, edited in its own tab. */
 const pickedActor = (id: string): string => startOfSpawned(id) ?? id
 
@@ -242,7 +245,8 @@ export function useViewport(
       setStatus('unsupported')
       setOwnedView(document, 'unsupported')
       say('unsupported')
-      return
+      // Its tab gone, nothing is said of its view any more: a model's tab opened and closed.
+      return () => setOwnedView(document, 'closed')
     }
     setOwnedView(document, 'starting')
     say('starting')
@@ -364,12 +368,20 @@ export function useViewport(
   useEffect(() => (viewport ? followWorldRate(viewport, true) : undefined), [viewport])
 
   // What follows the level edited lives only while this view's document is the one edited: a model
-  // edited beside the scene neither stops nor restarts the scene's effects, sounds and motions.
+  // edited beside the scene neither stops nor restarts the scene's sounds and loading circles.
   const live = edited ? viewport : null
-  // The level's particle effects, played live in the editor's viewport.
-  useEffect(() => (live ? attachViewportEffects(live) : undefined), [live])
-  // The models' animations, ticked live in the editor's viewport.
-  useEffect(() => (live ? attachViewportAnimation(live) : undefined), [live])
+  // A sequence's tab on screen draws this world too, in another group of tabs while a model is
+  // edited: the scene's effects play on in it, and its Skeletal Animation tracks on the models'
+  // animators (`sequenceViewportModel`).
+  const lent = useSyncExternalStore(
+    viewport?.onViewSeen ?? NO_VIEW,
+    () => viewport?.viewSeen() ?? false,
+  )
+  const moving = edited || lent ? viewport : null
+  // The level's particle effects, played live in the editor's viewport and the sequences' views of it.
+  useEffect(() => (moving ? attachViewportEffects(moving) : undefined), [moving])
+  // The models' animations, ticked live in the editor's viewport and the sequences' views of it.
+  useEffect(() => (moving ? attachViewportAnimation(moving) : undefined), [moving])
   // The selected sound's attenuation, and the scene's sounds while real-time audio is on.
   useEffect(() => (live ? attachViewportSounds(live) : undefined), [live])
   // The selected object's loading distance, a level circle at its height.

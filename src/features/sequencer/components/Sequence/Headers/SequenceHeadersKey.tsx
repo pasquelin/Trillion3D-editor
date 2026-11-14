@@ -3,7 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { usToSeconds } from '@shared/domain/time'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
-import { tracksOfRow, type BindingRow, type TrackRow } from '@/engines/timeline/sequenceBandRows'
+import {
+  refsAt,
+  tracksOfRow,
+  type BindingRow,
+  type TrackRow,
+} from '@/engines/timeline/sequenceBandRows'
 import { TIP_RIGHT } from '@/helpers/tooltip'
 import { trackName } from '@/model/sequence'
 import { sequencerViewOf, useSequencerView } from '@/stores/sequencer'
@@ -35,15 +40,13 @@ export function SequenceHeadersKey({
     if (standing) {
       // The tracks keyed at the head itself, no other: a track keyed elsewhere has no key to take.
       const { playhead } = sequencerViewOf(path)
-      const keyed = tracks.filter(track =>
-        track.channels.some(channel => channel.keys.some(one => one.time === playhead)),
-      )
+      const keyed = refsAt(row, playhead)
       // A line drawn before its key at the head moved has none to take: no refusal to say.
       if (keyed.length === 0) return
       const time = usToSeconds(playhead)
       act('levelSequence.removeKeys', {
         path,
-        keys: keyed.map(track => ({ trackId: track.id, time })),
+        keys: keyed.map(({ trackId }) => ({ trackId, time })),
       })
       return
     }

@@ -17,6 +17,7 @@ import {
   type Sequence,
 } from '@/model/sequence'
 import { EDIT_GESTURE } from '@/core/gesture'
+import { startsAt } from '@/runtime/cutBlend'
 import { useActedScene } from '../../../workingScene'
 import { TIME_STEP } from './SequenceTimeFields'
 
@@ -40,9 +41,8 @@ export function SequenceSettingsCut({
   ].filter(actor => actor.kind === 'camera')
   const edit = (change: Record<string, unknown>) =>
     act('levelSequence.editCut', { path, cutId: cut.id, ...change })
-  const end = cut.start + cut.duration
   // A shot starting as this one ends takes over by its own ease in: this one's ease out is not run.
-  const followed = sequence.cuts.some(other => other.start === end)
+  const followed = startsAt(sequence.cuts, cut.start + cut.duration)
   const eases = (cut.easeIn ?? 0) > 0 || (!followed && (cut.easeOut ?? 0) > 0)
 
   return (
