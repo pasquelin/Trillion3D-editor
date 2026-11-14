@@ -8,13 +8,13 @@ import { documentIdParts, frontPathOf, useFrontPath } from '@/features/shell/doc
 import { useEditedTab } from '@/features/viewport/frontDocument'
 import { useFilesSettled } from '@/hooks/useFilesSettled'
 import { actorsById } from '@/model/hierarchy'
-import { parseLevel, type Actor, type Level } from '@/model/level'
+import { emptyLevel } from '@/model/factory'
+import type { Actor, Level } from '@/model/level'
 import { isScenePath } from '@/model/project'
 import type { Sequence } from '@/model/sequence'
 import { untilFilesChange, type FilesPatch } from '@/project/untilFilesChange'
 import { documentIn, SCENE_DOCUMENT, useLevelStore, type LevelState } from '@/stores/level'
 import type { FileChange } from '@/stores/project'
-import { requireTemplate } from '@/templates/templates'
 import { readText, type FileSystem } from '@/vfs/types'
 import { sequenceDocuments } from './sequenceDocuments'
 
@@ -311,15 +311,11 @@ export function useWorkingScene(levelId: string | null): WorkingScene {
 let stage: Level | null = null
 
 /**
- * What a sequence's stage draws (`useStageViewport`): the scene a new empty one opens on — its
- * sky, its lights, where its eye stands —, never a list of its own. Read once: a level is never
- * changed in place.
+ * What a sequence's stage draws (`useStageViewport`): a new scene as `level.create` makes it with
+ * no template — the engine's own sky, its sun lighting the stage, where its eye stands —, never a
+ * list of its own. Made once: a level is never changed in place.
  */
 export function stageLevel(): Level {
-  if (stage) return stage
-  const [level] = Object.values(requireTemplate('empty').levels())
-  const parsed = parseLevel(level)
-  if (!parsed.ok) throw new Error(`The empty scene a stage draws is invalid:\n${parsed.error}`)
-  stage = parsed.level
+  stage ??= emptyLevel('Stage')
   return stage
 }

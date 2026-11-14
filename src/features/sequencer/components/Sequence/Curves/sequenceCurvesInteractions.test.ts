@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { SECOND } from '@shared/domain/time'
+import { SECOND, snapToFrame } from '@shared/domain/time'
 import { actionNamed, onAction, registerActions } from '@/core/actions/registry'
 import { emptySequence, LIGHT_COLOR, type Sequence } from '@/model/sequence'
 import { ensureTrack, setKeys, trackById } from '@/model/sequenceEdits'
@@ -7,7 +7,12 @@ import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { SEQUENCE_ACTIONS } from '../../../actions'
 import { sequenceDocuments } from '../../../sequenceDocuments'
-import { commitCurveGrab, curveDragged, type CurveGrab } from './sequenceCurvesInteractions'
+import {
+  commitCurveGrab,
+  curveDragged,
+  keyDragged,
+  type CurveGrab,
+} from './sequenceCurvesInteractions'
 
 const PATH = 'Sequences/Intro.seq.json'
 const lamp = { id: 'lamp', name: 'Lamp' }
@@ -34,6 +39,7 @@ const greenTo2s: CurveGrab = {
   ref: { channel: 1, time: SECOND },
   at: 2 * SECOND,
   value: 0.75,
+  from: SECOND,
 }
 
 const held = () => sequenceDocuments.held(PATH).value
@@ -79,5 +85,29 @@ describe('a key dragged on the Curve Editor', () => {
     }
     sequenceDocuments.undo(PATH)
     expect(held().fps).toBe(50)
+  })
+})
+
+describe('a key off the frames dragged on the Curve Editor', () => {
+  /** Keyed at a head between two frames, pressed a little to its right, at 30 frames a second. */
+  const off = 1_012_300
+  const grab: Parameters<typeof keyDragged>[0] = {
+    kind: 'key',
+    ref: { channel: 0, time: off },
+    at: off,
+    value: 1,
+    from: 1_020_000,
+  }
+
+  // Its time snapped to the frame under the pointer: a drag up or down re-timed it.
+  it('keeps its very instant while dragged up or down alone', () => {
+    expect(keyDragged(grab, 1_020_000, 0.5, 30)).toMatchObject({ at: off, value: 0.5 })
+    expect(keyDragged(grab, 1_025_000, 0.25, 30)).toMatchObject({ at: off, value: 0.25 })
+  })
+
+  it('lands on a frame once dragged to another, and back on its instant once back', () => {
+    const moved = keyDragged(grab, 2 * SECOND + 4_000, 0.5, 30)
+    expect(moved.at).toBe(snapToFrame(2 * SECOND, 30))
+    expect(keyDragged(moved, 1_020_000, 0.5, 30).at).toBe(off)
   })
 })

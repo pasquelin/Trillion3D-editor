@@ -39,8 +39,11 @@ export function useMapCheck(): readonly MapCheckIssue[] {
   const opening = start?.sequence
   // And when they come in another order: the first claims a file name two sequences share.
   const staged = useMemo(() => (level ? stagedSequences(level).join('\n') : ''), [level])
+  const mode = level ? gameModeOf(game, level.settings) : undefined
   // The pawn the scene spawns, whose capsule two starts must not cross.
-  const pawn = level ? spawnedPawnFile(gameModeOf(game, level.settings).player) : undefined
+  const pawn = mode && spawnedPawnFile(mode.player)
+  // And the interfaces it shows, whose buttons may open a scene or play a sequence when clicked.
+  const gui = mode?.gui.join('\n') ?? ''
   // Another project's files are not this one's: nothing is said until this one is read.
   const facts = useFilesAnswer<MapCheckFacts | null>(
     from =>
@@ -51,11 +54,12 @@ export function useMapCheck(): readonly MapCheckIssue[] {
         played ? played.split('\n') : [],
         staged ? staged.split('\n') : [],
         opening,
+        gui ? gui.split('\n') : [],
       ),
     {
       none: null,
       failed: error => writeLog('error', 'mapCheck', messageOf(error)),
-      deps: [worn, pawn, played, staged, opening],
+      deps: [worn, pawn, played, staged, opening, gui],
     },
   )
   return useMemo(() => (level && facts ? mapCheck(level, facts, game) : NONE), [level, facts, game])

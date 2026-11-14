@@ -18,7 +18,6 @@ import { documentsCentre, SCENE } from '@/testing/documentsCentre-fixtures'
 import { act, cleanup, fireEvent, render, screen } from '@/testing/library-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { useProjectStore } from '@/stores/project'
-import { requireTemplate } from '@/templates/templates'
 import { sequenceDocuments } from '../sequenceDocuments'
 import { setPlaying } from '../sequencePlayback'
 import { SequenceView } from './SequenceView'
@@ -173,8 +172,8 @@ describe('a sequence’s tab', () => {
     expect(held.views).toEqual(['stage'])
   })
 
-  // The stage draws the scene a new empty one opens on: its sky, its lights, never a list of its own.
-  it('stages a sequence of no scene on a new empty scene’s sky and lights', () => {
+  // The stage draws a new scene: the engine's own sky and its sun, never a list of its own.
+  it('stages a sequence of no scene on a new scene’s sky', () => {
     documentsCentre([])
     openDocument('levelSequence', PATH)
     sequenceDocuments.hold(PATH, emptySequence('custom', null))
@@ -184,11 +183,7 @@ describe('a sequence’s tab', () => {
     render(<SequenceView {...props} />)
 
     const stage = held.stages.at(-1)
-    const empty = Object.values(requireTemplate('empty').levels())[0]
-    expect(stage).toMatchObject({
-      settings: { sky: empty?.settings.sky },
-      actors: empty?.actors.map(actor => ({ kind: actor.kind, name: actor.name })),
-    })
+    expect(stage).toMatchObject({ settings: { sky: emptyLevel('New').settings.sky }, actors: [] })
   })
 
   // Its working scene not open: said in one line, with the way to open it.
