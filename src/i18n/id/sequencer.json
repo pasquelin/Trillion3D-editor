@@ -73,13 +73,15 @@
       "transform": "Transformasi",
       "visible": "Visibilitas",
       "active": "Aktif",
-      "animation": "Animasi"
+      "animation": "Animasi",
+      "spawned": "Dimunculkan"
     },
     "propertyHint": {
       "transform": "Di mana aktor berdiri, bagaimana ia diputar, dan ukurannya, sumbu demi sumbu",
       "visible": "Menampilkan atau menyembunyikan aktor, dari satu key ke key berikutnya, tanpa transisi",
       "active": "Mengaktifkan atau menonaktifkan efek partikel, dari satu key ke key berikutnya: pada 0 efek berhenti memunculkan partikel, dan partikel yang ada menyelesaikan masa hidupnya",
-      "animation": "Klip yang dimainkan karakter, sebagai blok di pita, di atas animasinya sendiri: klip-klip itu menyatu satu sama lain dan dengan animasinya sendiri"
+      "animation": "Klip yang dimainkan karakter, sebagai blok di pita, di atas animasinya sendiri: klip-klip itu menyatu satu sama lain dan dengan animasinya sendiri",
+      "spawned": "Membuat aktor yang dimunculkan oleh sekuens ada, dari satu key ke key berikutnya: pada 0 ia keluar dari dunia — tidak digambar, tanpa cahaya, tanpa suara —, pada 1 ia kembali dengan pose yang diberikan trek-nya. Tanpa trek ini, ia ada dari awal pemutaran sampai berhenti — dalam subsekuens, selama seksinya"
     },
     "fieldHint": "Pengaturan mesin {{name}} milik aktor, dianimasikan dengan key sepanjang waktu sekuens",
     "unbind": "Hapus {{name}} dari sekuens",
@@ -178,7 +180,8 @@
       "r": "Merah",
       "g": "Hijau",
       "b": "Biru",
-      "active": "Aktif"
+      "active": "Aktif",
+      "spawned": "Dimunculkan"
     },
     "channelHint": {
       "locationX": "Di mana aktor berada pada sumbu X, dalam meter, pada saat ini",
@@ -194,7 +197,8 @@
       "r": "Porsi merah pada warna saat ini, dari 0 hingga 1",
       "g": "Porsi hijau pada warna saat ini, dari 0 hingga 1",
       "b": "Porsi biru pada warna saat ini, dari 0 hingga 1",
-      "active": "Jika dicentang, efek memunculkan partikel mulai dari key ini; jika tidak, efek berhenti memunculkannya dan partikel yang sedang terbang menyelesaikan masa hidupnya"
+      "active": "Jika dicentang, efek memunculkan partikel mulai dari key ini; jika tidak, efek berhenti memunculkannya dan partikel yang sedang terbang menyelesaikan masa hidupnya",
+      "spawned": "Jika dicentang, aktor berada di dunia mulai dari key ini; jika tidak dicentang, ia keluar dari dunia sampai key berikutnya"
     },
     "arrive": "Kemiringan masuk (/s)",
     "arriveHint": "Berapa banyak nilai berubah per detik saat kurva tiba di key: 0 datar, positif naik, negatif turun",
@@ -272,6 +276,8 @@
     "subStartHint": "Momen dalam sekuens ini saat subsekuens dimulai",
     "subOffsetHint": "Detik-detik subsekuens yang dilewati dari awalnya sendiri: pada 2, ia mulai di detik ke-2-nya",
     "subDurationHint": "Berapa detik darinya yang diputar: kelebihannya dipotong",
+    "subBias": "Prioritas",
+    "subBiasHint": "Siapa yang menang ketika subsekuens ini dan sekuens yang memuatnya menganimasikan pengaturan aktor yang sama, atau masing-masing memiliki potongan kamera di layar: prioritas yang lebih tinggi menang. Trek sekuens ini sendiri dihitung 0 dan menang jika seri. Isi 1 agar subsekuens didahulukan",
     "spawnable": "Ubah menjadi spawnable",
     "spawnableHint": "Aktor meninggalkan adegan dan dibawa oleh sekuens: sekuens membuatnya saat diputar dan menghapusnya saat berhenti",
     "sceneOnly": "Aktor ini hanya milik adegan: sekuens tidak membawa titik awal pemain, pemicu, grup, batasan fisika, volume audio, maupun pemutar sekuens.",

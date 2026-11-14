@@ -32,15 +32,16 @@ const keyedAxes = (binding: SequenceBinding, axes: boolean[]) => {
 /**
  * Each camera actor's aim in `composed`, by actor id: its binding's targets found among its own
  * sequence's bindings, by the actors that play them — the pawn for a Player binding, in the game
- * once cast —, the outer sequence's aim over its shots'. A target its sequence no longer binds, or
- * that plays nothing there (a Player binding with no pawn), is left out: the camera as keyed.
+ * once cast —, the aim of the sequence that writes last (`passes`: the higher bias, the outer
+ * sequence at a tie) over the others'. A target its sequence no longer binds, or that plays
+ * nothing there (a Player binding with no pawn), is left out: the camera as keyed.
  */
 export function aimsOf(composed: ComposedSequence): ReadonlyMap<string, CameraAim> {
   const aims = new Map<string, CameraAim>()
   /** The location axes each actor's keys hold, its shots' included: one list per actor. */
   const keyed = new Map<string, boolean[]>()
-  const walk = (one: ComposedSequence) => {
-    const { bindings } = one.sequence
+  for (let at = composed.passes.length - 1; at >= 0; at--) {
+    const bindings = composed.passes[at]?.sequence.bindings ?? []
     const actorOf = (bindingId: string) =>
       bindings.find(binding => binding.id === bindingId)?.actorId ?? null
     for (const binding of bindings) {
@@ -61,9 +62,7 @@ export function aimsOf(composed: ComposedSequence): ReadonlyMap<string, CameraAi
           : null,
       })
     }
-    for (const layer of one.layers) walk(layer.composed)
   }
-  walk(composed)
   return aims
 }
 
@@ -92,11 +91,15 @@ export function createCutCameras(
       turn: engine.math.quaternion(),
     })
 
-  /** The target's node, its world pose current; null where its actor plays nothing. */
+  /**
+   * The target's node, its world pose current; null where its actor plays nothing — a spawnable
+   * out of the world (its Spawned track, its section) among them.
+   */
   const targetOf = (actorId: string): Object3D | null => {
-    const target = bound(actorId)?.object ?? null
-    target?.updateWorldMatrix(true, false)
-    return target
+    const one = bound(actorId)
+    if (!one || one.presence?.spawned === false) return null
+    one.object.updateWorldMatrix(true, false)
+    return one.object
   }
 
   /** The camera at the target's place plus the offset, plus the location the keys give `object`. */

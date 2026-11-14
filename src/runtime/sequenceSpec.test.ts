@@ -15,6 +15,7 @@ import {
 } from '@/model/sequence'
 import {
   addCut,
+  carryActors,
   ensureAnimTrack,
   ensureTrack,
   putAudio,
@@ -196,6 +197,72 @@ describe('a sequence as the engine plays it', () => {
     expect(moves[0]?.position?.x?.keys[0]?.time).toBe(4)
     expect(moves[0]?.position?.x?.preInfinity).toBe('none')
     expect(moves[1]?.position?.y).toBeDefined()
+  })
+
+  it('lays a sub-sequence of a higher bias after the outer tracks, its shot over theirs', async () => {
+    const shot = addCut(walk(), { id: 'shot', cameraId: camera.id, start: 0, duration: 2 * SECOND })
+    const sub = { id: 'sub', path: 'Sequences/Shot.seq.json', start: 0, duration: 2 * SECOND }
+    const master = putSub(
+      addCut(
+        { ...emptySequence('cinematic', 'level'), end: 10 * SECOND },
+        { id: 'outer', cameraId: 'other', start: 0, duration: 2 * SECOND },
+      ),
+      { ...sub, offset: 0, bias: 1 },
+    )
+    const outer = ensureTrack(master, box, { property: 'transform' }, ids)
+    const keyed = setKeys(outer.sequence, outer.trackId, 0, [undefined, 9, undefined], 'linear')
+    // `as`: a second stand-in camera, told apart from `eye` by identity alone.
+    const other = {} as unknown as Camera
+    const spec = await specOf(
+      composeSequence(keyed, path => (path === 'Sequences/Shot.seq.json' ? shot : null)),
+      host({ camera: id => (id === camera.id ? eye : id === 'other' ? other : null) }),
+    )
+    const moves = spec.tracks.flatMap(track => (track.kind === 'transform' ? [track] : []))
+    // The outer y first, the shot's walk last: it writes over it.
+    expect(moves[0]?.position?.y).toBeDefined()
+    expect(moves[1]?.position?.x?.keys[0]?.time).toBe(0)
+    const cuts = spec.tracks.find(track => track.kind === 'cameraCut')
+    if (cuts?.kind !== 'cameraCut') throw new Error('a camera cut track')
+    expect(cuts.sections.map(one => one.camera)).toEqual([eye])
+  })
+
+  it('puts a spawnable in the world during its section alone, through a bool track', async () => {
+    const shot = carryActors(
+      { ...emptySequence('cinematic', 'level'), end: 2 * SECOND },
+      [box],
+      ids,
+    )
+    const sub = { id: 'sub', path: 'Sequences/Shot.seq.json', start: 4 * SECOND, offset: 0 }
+    const master = putSub(
+      { ...emptySequence('cinematic', 'level'), end: 10 * SECOND },
+      { ...sub, duration: SECOND },
+    )
+    const composed = composeSequence(master, path =>
+      path === 'Sequences/Shot.seq.json' ? shot : null,
+    )
+    const presence = { spawned: true }
+    const spec = await specOf(
+      composed,
+      host({ bound: id => (id === box.id ? { actor: box, object, presence } : null) }),
+    )
+    expect(spec.tracks.filter(track => track.kind === 'bool')).toEqual([
+      expect.objectContaining({
+        target: presence,
+        property: 'spawned',
+        channel: {
+          keys: [
+            { time: 0, value: false },
+            { time: 4, value: true },
+            { time: 5, value: false },
+          ],
+          preInfinity: 'constant',
+          postInfinity: 'constant',
+        },
+      }),
+    ])
+    // An actor the host did not build switches none.
+    const none = await specOf(composed, host())
+    expect(none.tracks.some(track => track.kind === 'bool')).toBe(false)
   })
 })
 

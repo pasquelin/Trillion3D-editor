@@ -58,6 +58,26 @@ describe('sub-sequences, by action', () => {
 
     expect(edited?.offset).toBe(laid?.offset)
   })
+
+  // The reference's Hierarchical Bias: 0, the default, is written as none, as older files hold it.
+  it('sets a section’s bias, kept through another edit, and none written at 0', async () => {
+    const outer = await created()
+    const shot = await created()
+    await ok('levelSequence.addSub', { path: outer, sequence: shot, time: 0 })
+    const [laid] = await subsOf(outer)
+    expect(laid).not.toHaveProperty('bias')
+    await ok('levelSequence.editSub', { path: outer, subId: laid?.id, bias: 2 })
+    await ok('levelSequence.editSub', { path: outer, subId: laid?.id, time: 1 })
+    expect((await subsOf(outer))[0]).toMatchObject({ bias: 2, start: 1_000_000 })
+    await ok('levelSequence.editSub', { path: outer, subId: laid?.id, bias: 0 })
+    expect((await subsOf(outer))[0]).not.toHaveProperty('bias')
+    const refused = await runAction('levelSequence.editSub', {
+      path: outer,
+      subId: laid?.id,
+      bias: 0.5,
+    })
+    expect(refused.ok).toBe(false)
+  })
 })
 
 describe('a sound of a sequence, by action', () => {

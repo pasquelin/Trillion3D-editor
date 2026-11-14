@@ -71,6 +71,32 @@ afterEach(() => {
   useSequencer.setState({ previewing: null })
 })
 
+describe("a spawnable's Spawned track, by action", () => {
+  it('keys a spawnable alone, which stands in the world while its key is 1', async () => {
+    const path = await sequence()
+    // `as`: `levelSequence.spawn` answers the id of the actor it made.
+    const { actorId } = (await ok('levelSequence.spawn', { path, kind: 'light' })) as {
+      actorId: string
+    }
+    const scene = { path, actorId: box.id, property: 'spawned' }
+    expect(await refused('levelSequence.addTrack', scene)).toMatch(/spawnable alone/)
+    const key = { path, actorIds: [actorId], property: 'spawned' }
+    await ok('levelSequence.addKey', { ...key, time: 0, values: [0] })
+    await ok('levelSequence.addKey', { ...key, time: 1, values: [1] })
+
+    // `as`: the answers of `levelSequence.evaluate` and `get`, read for what these tests check.
+    const at = async (time: number) =>
+      ((await ok('levelSequence.evaluate', { path, time })) as { spawned: object }).spawned
+    expect(await at(0.5)).toEqual({ [actorId]: false })
+    expect(await at(1.5)).toEqual({ [actorId]: true })
+    const read = (await ok('levelSequence.get', { path })) as { bindings: BindingRead[] }
+    expect(read.bindings.find(binding => binding.actorId === actorId)).toMatchObject({
+      spawnable: true,
+      spawned: false,
+    })
+  })
+})
+
 describe('a field track, by action', () => {
   it('adds a track keying one engine setting of the actor, with its type, one per field', async () => {
     const path = await sequence()

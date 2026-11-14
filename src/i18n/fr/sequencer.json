@@ -73,13 +73,15 @@
       "transform": "Transformation",
       "visible": "Visibilité",
       "active": "Actif",
-      "animation": "Animation"
+      "animation": "Animation",
+      "spawned": "Généré"
     },
     "propertyHint": {
       "transform": "Où l’acteur se tient, comment il est tourné et sa taille, axe par axe",
       "visible": "Montre ou cache l’acteur, d’une clé à la suivante, sans transition",
       "active": "Active ou désactive l’effet de particules, d’une clé à la suivante : à 0 il cesse de produire, ses particules finissent leur vie",
-      "animation": "Les clips que le personnage joue, en blocs sur la bande, par-dessus sa propre animation : ils se fondent l’un dans l’autre et dans la sienne"
+      "animation": "Les clips que le personnage joue, en blocs sur la bande, par-dessus sa propre animation : ils se fondent l’un dans l’autre et dans la sienne",
+      "spawned": "Fait exister l’acteur que la séquence génère, d’une clé à la suivante : à 0 il quitte le monde — ni dessiné, ni éclairant, ni sonore —, à 1 il revient dans la pose que ses pistes lui donnent. Sans cette piste, il existe de la lecture à l’arrêt — dans une sous-séquence, le temps de sa section"
     },
     "fieldHint": "Le réglage moteur {{name}} de l’acteur, animé par clés au fil de la séquence",
     "unbind": "Retirer {{name}} de la séquence",
@@ -178,7 +180,8 @@
       "r": "Rouge",
       "g": "Vert",
       "b": "Bleu",
-      "active": "Actif"
+      "active": "Actif",
+      "spawned": "Généré"
     },
     "channelHint": {
       "locationX": "Où se tient l’acteur sur l’axe X, en mètres, à cet instant",
@@ -194,7 +197,8 @@
       "r": "La part de rouge de la couleur à cet instant, de 0 à 1",
       "g": "La part de vert de la couleur à cet instant, de 0 à 1",
       "b": "La part de bleu de la couleur à cet instant, de 0 à 1",
-      "active": "Coché, l’effet produit des particules à partir de cette clé ; décoché, il cesse d’en produire et celles en vol finissent leur vie"
+      "active": "Coché, l’effet produit des particules à partir de cette clé ; décoché, il cesse d’en produire et celles en vol finissent leur vie",
+      "spawned": "Coché, l’acteur est dans le monde à partir de cette clé ; décoché, il en sort jusqu’à la clé suivante"
     },
     "arrive": "Pente avant (/s)",
     "arriveHint": "De combien la valeur change par seconde quand la courbe arrive à la clé : 0 à plat, positif en montant, négatif en descendant",
@@ -272,6 +276,8 @@
     "subStartHint": "Le moment de cette séquence où la sous-séquence commence",
     "subOffsetHint": "Les secondes de la sous-séquence sautées depuis son propre début : à 2, elle commence à sa 2e seconde",
     "subDurationHint": "Combien de secondes en sont jouées : ce qui dépasse est coupé",
+    "subBias": "Priorité",
+    "subBiasHint": "Qui l’emporte quand cette sous-séquence et la séquence qui la contient animent le même réglage d’un acteur, ou ont chacune un plan de caméra à l’écran : la plus haute priorité gagne. Les pistes de cette séquence-ci comptent pour 0 ; à égalité, elles gagnent. Mettez 1 pour que la sous-séquence passe devant",
     "spawnable": "Convertir en spawnable",
     "spawnableHint": "L’acteur quitte la scène et la séquence le porte : elle le crée quand elle joue et le retire quand elle s’arrête",
     "sceneOnly": "Cet acteur n’appartient qu’à la scène : une séquence ne porte ni départ du joueur, ni déclencheur, ni groupe, ni contrainte physique, ni volume audio, ni lecteur de séquence.",

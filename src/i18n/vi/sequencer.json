@@ -73,13 +73,15 @@
       "transform": "Biến đổi",
       "visible": "Tầm nhìn",
       "active": "Hoạt động",
-      "animation": "Hoạt ảnh"
+      "animation": "Hoạt ảnh",
+      "spawned": "Được tạo"
     },
     "propertyHint": {
       "transform": "Vị trí đứng của actor, cách nó được xoay và kích thước của nó, theo từng trục",
       "visible": "Hiện hoặc ẩn actor, từ một key đến key kế tiếp, không chuyển dần",
       "active": "Bật hoặc tắt hiệu ứng hạt, từ một key đến key kế tiếp: ở 0 nó ngừng sinh hạt, còn các hạt hiện có sống nốt đến hết thời gian sống",
-      "animation": "Các clip mà nhân vật phát, dưới dạng khối trên dải, chồng lên hoạt ảnh riêng của nó: chúng hòa trộn vào nhau và vào hoạt ảnh của nó"
+      "animation": "Các clip mà nhân vật phát, dưới dạng khối trên dải, chồng lên hoạt ảnh riêng của nó: chúng hòa trộn vào nhau và vào hoạt ảnh của nó",
+      "spawned": "Làm cho actor mà chuỗi tạo ra tồn tại, từ một key đến key kế tiếp: ở 0 nó rời khỏi thế giới — không được vẽ, không phát sáng, không có âm thanh —, ở 1 nó quay lại với tư thế mà các track của nó đặt. Không có track này, nó tồn tại từ lúc bắt đầu phát đến lúc dừng — trong chuỗi con, trong suốt thời gian của phân đoạn"
     },
     "fieldHint": "Cài đặt động cơ {{name}} của actor, được tạo key theo dòng thời gian của chuỗi",
     "unbind": "Gỡ {{name}} khỏi chuỗi",
@@ -178,7 +180,8 @@
       "r": "Đỏ",
       "g": "Xanh lục",
       "b": "Xanh lam",
-      "active": "Hoạt động"
+      "active": "Hoạt động",
+      "spawned": "Được tạo"
     },
     "channelHint": {
       "locationX": "Actor đang đứng ở đâu trên trục X, tính bằng mét, tại thời điểm này",
@@ -194,7 +197,8 @@
       "r": "Phần màu đỏ trong màu tại thời điểm này, từ 0 đến 1",
       "g": "Phần màu xanh lục trong màu tại thời điểm này, từ 0 đến 1",
       "b": "Phần màu xanh lam trong màu tại thời điểm này, từ 0 đến 1",
-      "active": "Khi chọn, hiệu ứng tạo hạt từ key này; khi bỏ chọn, nó ngừng tạo hạt và các hạt đang bay sẽ kết thúc vòng đời của chúng."
+      "active": "Khi chọn, hiệu ứng tạo hạt từ key này; khi bỏ chọn, nó ngừng tạo hạt và các hạt đang bay sẽ kết thúc vòng đời của chúng.",
+      "spawned": "Khi được chọn, actor ở trong thế giới từ key này trở đi; khi bỏ chọn, nó rời khỏi thế giới cho đến key kế tiếp"
     },
     "arrive": "Độ dốc khi đến (/s)",
     "arriveHint": "Giá trị thay đổi bao nhiêu mỗi giây khi đường cong đến key: 0 là phẳng, dương là đi lên, âm là đi xuống.",
@@ -272,6 +276,8 @@
     "subStartHint": "Thời điểm của chuỗi này khi chuỗi con bắt đầu.",
     "subOffsetHint": "Số giây của chuỗi con được bỏ qua tính từ đầu riêng của nó: ở 2, nó bắt đầu từ giây thứ 2 của nó.",
     "subDurationHint": "Số giây của nó được phát: phần vượt quá sẽ bị cắt.",
+    "subBias": "Mức ưu tiên",
+    "subBiasHint": "Bên nào thắng khi chuỗi con này và chuỗi chứa nó cùng làm hoạt ảnh một thiết lập của một actor, hoặc mỗi bên có một đoạn cắt camera trên màn hình: mức ưu tiên cao hơn thắng. Các track của chính chuỗi này được tính là 0 và thắng khi hòa. Đặt 1 để chuỗi con được ưu tiên",
     "spawnable": "Chuyển thành spawnable",
     "spawnableHint": "Actor rời khỏi cảnh và chuỗi mang nó theo: chuỗi tạo nó khi phát và gỡ nó đi khi dừng",
     "sceneOnly": "Actor này chỉ thuộc về cảnh: một chuỗi không mang điểm xuất phát người chơi, bộ kích hoạt, nhóm, ràng buộc vật lý, khối âm thanh hay trình phát chuỗi.",

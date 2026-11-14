@@ -1057,7 +1057,7 @@ describe('what the game holds of its sequences from one scene to the next', () =
       spawn: (actor: Actor) => {
         const object = standing()
         spawned.push(object)
-        return { actor, object, remove: () => {} }
+        return { actor, object, presence: { spawned: true }, remove: () => {} }
       },
     }
     /** What the `at`-th sequence made moves, by node. */

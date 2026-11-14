@@ -15,7 +15,7 @@ import type { BindingRow } from '@/engines/timeline/sequenceBandRows'
 import { HINT_RIGHT, TIP_RIGHT } from '@/helpers/tooltip'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { actorsById, inHierarchy } from '@/model/hierarchy'
-import { isSceneOnly, trackKey } from '@/model/sequence'
+import { isSceneOnly, isSpawnable, trackKey } from '@/model/sequence'
 import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
 import { TimelineRow } from '../../../../timeline/components/Timeline/Row/TimelineRow'
 import { keyableFields } from '../../../keyableFields'
@@ -74,12 +74,14 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
         : [],
     [actor, path, schema],
   )
+  // Its Spawned track: a spawnable's alone, not the Player binding's, which the game's pawn plays.
+  const spawnable = isSpawnable(row.binding)
   const addable = useMemo(() => {
     if (!kind) return []
     const taken = new Set(tracks.map(track => trackKey(track)))
     if (animation) taken.add('animation')
-    return trackChoices(t, kind, fields, taken)
-  }, [animation, fields, kind, t, tracks])
+    return trackChoices(t, kind, fields, taken, spawnable)
+  }, [animation, fields, kind, spawnable, t, tracks])
 
   const toggle = (): void => {
     const open = sequencerViewOf(path).expanded

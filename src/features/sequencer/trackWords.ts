@@ -83,26 +83,27 @@ export type TrackChoice = {
 
 /**
  * « + Track » of a bound actor of `kind`, as the reference Sequencer lists it: the actor's own
- * tracks (its transform, its visibility, a model's animation…), then every engine setting it can
- * key (`keyableFields`), grouped by what holds it — its node, its material, its light, its camera
- * —, each named as Details names it. A track `held` already (by `trackKey`, `animation` for the
- * Skeletal Animation track) stays listed, greyed, saying so.
+ * tracks (its transform, its visibility, a model's animation, a spawnable's Spawned track…), then
+ * every engine setting it can key (`keyableFields`), grouped by what holds it — its node, its
+ * material, its light, its camera —, each named as Details names it. A track `held` already (by
+ * `trackKey`, `animation` for the Skeletal Animation track) stays listed, greyed, saying so.
  */
 export function trackChoices(
   t: TFunction,
   kind: ActorKind,
   fields: readonly KeyableField[],
   held: ReadonlySet<string>,
+  spawnable = false,
 ): TrackChoice[] {
   const actor = t('sequencer.targets.actor')
-  const own: TrackChoice[] = OWN_PROPERTIES.filter(property => appliesTo({ property }, kind)).map(
-    property => ({
-      key: property,
-      ...trackWords(t, { property }),
-      group: actor,
-      ask: { property },
-    }),
-  )
+  const own: TrackChoice[] = OWN_PROPERTIES.filter(property =>
+    appliesTo({ property }, kind, spawnable),
+  ).map(property => ({
+    key: property,
+    ...trackWords(t, { property }),
+    group: actor,
+    ask: { property },
+  }))
   // The Skeletal Animation track: a model's clips, laid as blocks.
   if (kind === 'model')
     own.push({

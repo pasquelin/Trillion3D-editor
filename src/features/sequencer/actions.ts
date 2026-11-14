@@ -26,6 +26,7 @@ import {
   FieldTarget,
   Interpolation,
   isSceneOnly,
+  isSpawnable,
   MAX_FPS,
   MIN_FPS,
   OWN_PROPERTIES,
@@ -33,6 +34,7 @@ import {
   SECTION_RATE,
   Sequence,
   SEQUENCE_EXTENSION,
+  SequenceSub,
   TangentMode,
   trackFacts,
   trackKey,
@@ -86,6 +88,7 @@ import {
 } from '@/model/sequenceEdits'
 import { soundDuration } from '@/runtime/audio/soundBuffers'
 import { composedFrameAt, type ComposedSequence } from '@/runtime/sequenceCompose'
+import { spawnedAt } from '@/runtime/sequenceSpawned'
 import { cutAt, sectionsAt } from '@/runtime/sequenceEval'
 import { newKey, settledChannel } from '@/runtime/sequenceCurve'
 import { editorAssets } from '@/vfs/projectUrls'
@@ -261,7 +264,7 @@ const PAYLOAD = z
   .record(z.string(), JsonValue)
   .describe('Data the listeners receive, e.g. { "door": "Gate" }')
 
-const FORMAT_HINT = `A Level Sequence is a ${SEQUENCE_EXTENSION} (JSON): { format: "trillion3d.levelSequence", version: 2, template (cinematic | dialogue | intro | gameplay | custom), levelId, fps, start, end, bindings, cuts, events, audio, subs }. levelId is its working scene, the id of the scene it works with (levelSequence.link), or null. The world its tab shows is the world it acts on: while its working scene is open, that scene's world, whose actors it binds, keys, names and cuts to; otherwise a stage of its own, where it acts on what it carries alone. Bindings (an actor by id: of a scene, a possessable; or carried in spawn, a spawnable the sequence builds as it plays; player: true makes it the player's pawn wherever it plays, levelSequence.playerBinding; a camera's may aim at another binding, lookAt { bindingId, offset?, speed? } and follow { bindingId, offset? }, levelSequence.aim) hold tracks; one whose actor is not in the scene it plays in plays nothing, the rest plays — ${OWN_PROPERTIES.map(property => `${property} (${trackFacts({ property }).channels.join(', ')})`).join('; ')}; and field tracks, any engine setting of the actor keyed: { property: "field", target (object or material on a mesh, light on a light, camera on a camera: the one its cuts look through), field (the engine's name, "intensity"), type (number; integer, written rounded; bool, 0 or 1 held from key to key; enum, one option of a list held from key to key, a key's value the rank of its option in the track's options, 0 the first; color, r g b in sRGB 0-1; linearColor, r g b as the engine holds them), options (an enum's list, as the engine's table gave it when the track was made) }, one per field, which levelSequence.fields lists with their defaults, bounds and units — each track { id, property, channels, completion? }, a channel { keys, preInfinity?, postInfinity? }, a key { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | smartAuto | user | break, arrive, leave (slopes per second), weightMode?: none | arrive | leave | both, arriveWeight?, leaveWeight? (the length of a tangent's handle, in seconds and values; only a cubic user or break key has them, the engine works an auto or smartAuto key's out and a linear key's are its chords) }. A channel goes on past its keys as preInfinity / postInfinity say: constant (the default, held), linear (the end key's slope), cycle, cycleWithOffset (each lap a lap's rise higher), oscillate (every other lap backwards) or none (no value, the actor keeps its own). completion says what a track leaves once the sequence stops or ends: keep (its last frame, the default of the game) or restore (what it found; the editor's preview always restores). A transform's rotation is in degrees, a field's value in the field's own unit (an angle in radians where the engine counts it so), colours 0-1 sRGB, bools and visible 0 or 1, an enum the rank of its option. A field track whose actor no longer holds the field (its kind, the material it wears or the engine changed) plays nothing, the others playing: levelSequence.get and evaluate say why. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }], completion? }, restore by default: the model plays its own animation again): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs), endOffset? (µs cut off the clip's end), firstLoopStartOffset? (µs into the cut clip the first lap starts at), reverse?, weight? (a channel: the section's weight over the sequence's clock, 1 where it has no key) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration, easeIn?, easeOut? (µs the view blends into the cut over from the camera on air before, and back to the game's camera over before its end; absent, a hard cut), blend? (cubic, the default, linear, easeIn, easeOut or easeInOut: how those blends go) } say which camera actor the game is seen through (levelSequence.editCut); events { at, name, payload, until?, fireForwards?, fireBackwards?, then? } are put on the game's bus (scripts hear game.on(name)) — with until (µs, not before at) an event is told at every frame from at to until, a repeater; fireForwards / fireBackwards (true by default) say whether playing in that direction tells it; then ({ kind: openScene, travel?: { scene, start? } } or { kind: playSequence, sequence? }) is what the game does as the head passes it, no script needed (levelSequence.editEvent). Sounds audio { path, start, duration, offset (µs into the file), volume, group?, loop?, easeIn?, easeOut? (µs the volume rises over from the start and falls over to the end), volumeCurve? (a channel, times volume; where it has no value the sound's own volume holds), pitch? (a channel, 1 the sound's own) } and sub-sequences subs { path, start, duration, offset } play on the same clock. Settings: fps, start / end (the playback range, µs). The file holds no playback: a sequencePlayer actor of a scene plays it (level.addActor { kind: "sequencePlayer", patch: { sequence: path, when, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, carryOver, skipKey, atEnd, bindings } }) — as the scene starts, as the player enters a trigger, on an event, or for a script. Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / skip() / onFinished(fn), or play it anew with settings of their own: game.playSequence(name, { ${Object.keys(SequencePlaySettings.shape).join(', ')} }).`
+const FORMAT_HINT = `A Level Sequence is a ${SEQUENCE_EXTENSION} (JSON): { format: "trillion3d.levelSequence", version: 2, template (cinematic | dialogue | intro | gameplay | custom), levelId, fps, start, end, bindings, cuts, events, audio, subs }. levelId is its working scene, the id of the scene it works with (levelSequence.link), or null. The world its tab shows is the world it acts on: while its working scene is open, that scene's world, whose actors it binds, keys, names and cuts to; otherwise a stage of its own, where it acts on what it carries alone. Bindings (an actor by id: of a scene, a possessable; or carried in spawn, a spawnable the sequence builds as it plays; player: true makes it the player's pawn wherever it plays, levelSequence.playerBinding; a camera's may aim at another binding, lookAt { bindingId, offset?, speed? } and follow { bindingId, offset? }, levelSequence.aim) hold tracks; one whose actor is not in the scene it plays in plays nothing, the rest plays — ${OWN_PROPERTIES.map(property => `${property} (${trackFacts({ property }).channels.join(', ')})`).join('; ')} — spawned keys a spawnable alone, not a Player binding: it stands in the world (drawn, its light and sound on, a ragdoll of it in the physics) only while its key is 1, held from key to key, and without that track from play to stop; a spawnable of a sub-sequence stands there during that section alone —; and field tracks, any engine setting of the actor keyed: { property: "field", target (object or material on a mesh, light on a light, camera on a camera: the one its cuts look through), field (the engine's name, "intensity"), type (number; integer, written rounded; bool, 0 or 1 held from key to key; enum, one option of a list held from key to key, a key's value the rank of its option in the track's options, 0 the first; color, r g b in sRGB 0-1; linearColor, r g b as the engine holds them), options (an enum's list, as the engine's table gave it when the track was made) }, one per field, which levelSequence.fields lists with their defaults, bounds and units — each track { id, property, channels, completion? }, a channel { keys, preInfinity?, postInfinity? }, a key { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | smartAuto | user | break, arrive, leave (slopes per second), weightMode?: none | arrive | leave | both, arriveWeight?, leaveWeight? (the length of a tangent's handle, in seconds and values; only a cubic user or break key has them, the engine works an auto or smartAuto key's out and a linear key's are its chords) }. A channel goes on past its keys as preInfinity / postInfinity say: constant (the default, held), linear (the end key's slope), cycle, cycleWithOffset (each lap a lap's rise higher), oscillate (every other lap backwards) or none (no value, the actor keeps its own). completion says what a track leaves once the sequence stops or ends: keep (its last frame, the default of the game) or restore (what it found; the editor's preview always restores). A transform's rotation is in degrees, a field's value in the field's own unit (an angle in radians where the engine counts it so), colours 0-1 sRGB, bools, visible and spawned 0 or 1, an enum the rank of its option. A field track whose actor no longer holds the field (its kind, the material it wears or the engine changed) plays nothing, the others playing: levelSequence.get and evaluate say why. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }], completion? }, restore by default: the model plays its own animation again): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs), endOffset? (µs cut off the clip's end), firstLoopStartOffset? (µs into the cut clip the first lap starts at), reverse?, weight? (a channel: the section's weight over the sequence's clock, 1 where it has no key) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration, easeIn?, easeOut? (µs the view blends into the cut over from the camera on air before, and back to the game's camera over before its end; absent, a hard cut), blend? (cubic, the default, linear, easeIn, easeOut or easeInOut: how those blends go) } say which camera actor the game is seen through (levelSequence.editCut); events { at, name, payload, until?, fireForwards?, fireBackwards?, then? } are put on the game's bus (scripts hear game.on(name)) — with until (µs, not before at) an event is told at every frame from at to until, a repeater; fireForwards / fireBackwards (true by default) say whether playing in that direction tells it; then ({ kind: openScene, travel?: { scene, start? } } or { kind: playSequence, sequence? }) is what the game does as the head passes it, no script needed (levelSequence.editEvent). Sounds audio { path, start, duration, offset (µs into the file), volume, group?, loop?, easeIn?, easeOut? (µs the volume rises over from the start and falls over to the end), volumeCurve? (a channel, times volume; where it has no value the sound's own volume holds), pitch? (a channel, 1 the sound's own) } and sub-sequences subs { path, start, duration, offset, bias? } play on the same clock — where a sub-sequence and the sequence holding it key one channel or both have a cut on air, the higher bias wins (the outer sequence's own at 0, a nested section's added to its holder's; at a tie the outer sequence, then the section starting later; levelSequence.editSub). Settings: fps, start / end (the playback range, µs). The file holds no playback: a sequencePlayer actor of a scene plays it (level.addActor { kind: "sequencePlayer", patch: { sequence: path, when, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, carryOver, skipKey, atEnd, bindings } }) — as the scene starts, as the player enters a trigger, on an event, or for a script. Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / skip() / onFinished(fn), or play it anew with settings of their own: game.playSequence(name, { ${Object.keys(SequencePlaySettings.shape).join(', ')} }).`
 const family = fileFamily({
   kind: 'levelSequence',
   documents: sequenceDocuments,
@@ -656,7 +659,14 @@ function trackOf(
 ): { kind: TrackKind; field?: KeyableField } {
   if (typeof name === 'string') {
     const kind: TrackKind = { property: name }
-    if (!appliesTo(kind, actor.kind))
+    const spawnable = sequence.bindings.some(
+      binding => binding.actorId === actor.id && isSpawnable(binding),
+    )
+    if (name === 'spawned' && !spawnable)
+      throw new Error(
+        `A spawned track keys a spawnable alone (levelSequence.spawn), never a Player binding: ${actor.name} is not one`,
+      )
+    if (!appliesTo(kind, actor.kind, spawnable))
       throw new Error(`A ${name} track does not apply to ${actor.name} (${actor.kind})`)
     return { kind }
   }
@@ -741,12 +751,23 @@ const READ_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.get',
     title: 'actions.levelSequence.get',
-    description: `Reads a Level Sequence as the editor holds it (unsaved edits included) and shows it in the Sequencer: the whole sequence (times in µs); workingScene, the scene it works with (levelSequence.link), null for none: { id, open: whether it is the scene open, path: its scene file — found among the project's scenes when it is not open, null when none is it any more — and name while open }; tabShows: what its tab shows, "scene" (the open scene's world, live, when that is its working scene) or "stage" (a stage of its own: the sky, lights and grid of a new empty scene and only what the sequence carries — its spawnables, its cameras —, for a sequence of no scene or of a scene not open); its bindings with the actor each names in the scene its tab shows (its working scene, open) or carries (null when neither: unresolved, it plays nothing while the rest plays) and each track's key times in seconds — a field track its target, field and type, and skipped: why it plays nothing, where it does not —, the playhead and whether it plays, and trail: the sequences the Sequencer went down through to it (levelSequence.enterSub), outermost first, it last — empty when the Sequencer does not show it. ${FORMAT_HINT}`,
+    description: `Reads a Level Sequence as the editor holds it (unsaved edits included) and shows it in the Sequencer: the whole sequence (times in µs); workingScene, the scene it works with (levelSequence.link), null for none: { id, open: whether it is the scene open, path: its scene file — found among the project's scenes when it is not open, null when none is it any more — and name while open }; tabShows: what its tab shows, "scene" (the open scene's world, live, when that is its working scene) or "stage" (a stage of its own: the sky, lights and grid of a new empty scene and only what the sequence carries — its spawnables, its cameras —, for a sequence of no scene or of a scene not open); its bindings with the actor each names in the scene its tab shows (its working scene, open) or carries (null when neither: unresolved, it plays nothing while the rest plays) — a spawnable's spawned: whether it stands in the world at the playhead, as its Spawned track and its sections say — and each track's key times in seconds — a field track its target, field and type, and skipped: why it plays nothing, where it does not —, the playhead and whether it plays, and trail: the sequences the Sequencer went down through to it (levelSequence.enterSub), outermost first, it last — empty when the Sequencer does not show it. ${FORMAT_HINT}`,
     input: z.object({ path: PATH }),
     risk: 'read',
     unavailable: noProject,
     run: async ({ path }) => {
-      const said = summary(await family.target(path), await orElse(loadEngineSchema(), null))
+      const at = await family.target(path)
+      const read = summary(at, await orElse(loadEngineSchema(), null))
+      const composed = await composedAt(at, valueOf(at))
+      const head = sequencerViewOf(at).playhead
+      const said = {
+        ...read,
+        bindings: read.bindings.map(binding =>
+          binding.spawnable
+            ? { ...binding, spawned: spawnedAt(composed, binding.actorId, head) }
+            : binding,
+        ),
+      }
       const scene = said.workingScene
       if (!scene || scene.open) return said
       // Not open: its file is looked for, so an agent can open it (level.open) or link another.
@@ -758,7 +779,7 @@ const READ_ACTIONS: ActionDef[] = [
     name: 'levelSequence.evaluate',
     title: 'actions.levelSequence.evaluate',
     description:
-      "What a Level Sequence says at a time, its sub-sequences playing with it: each bound actor's channel values by track (transform, visible, active, or a field as target.field: light.intensity; null where a channel has no key, the actor keeping its own), skipped: the field tracks that play nothing on it, each with why, the Skeletal Animation sections under the head (null for an actor without that track), and the camera cut on air. Use it to check keys and interpolation without playing.",
+      "What a Level Sequence says at a time, its sub-sequences playing with it: each bound actor's channel values by track (transform, visible, active, spawned, or a field as target.field: light.intensity; null where a channel has no key, the actor keeping its own), skipped: the field tracks that play nothing on it, each with why, the Skeletal Animation sections under the head (null for an actor without that track), the camera cut on air, and spawned: each spawnable it carries, its sub-sequences' too, by actor id, true where it stands in the world then (its Spawned track at 1 or none, inside its section). Use it to check keys and interpolation without playing.",
     input: z.object({ path: PATH, time: SECONDS.describe('Seconds on the sequence clock') }),
     risk: 'read',
     unavailable: noProject,
@@ -766,7 +787,8 @@ const READ_ACTIONS: ActionDef[] = [
       const at = await family.target(path, false)
       const sequence = valueOf(at)
       const composed = await composedAt(at, sequence)
-      const frame = composedFrameAt(composed, secondsToUs(time))
+      const head = secondsToUs(time)
+      const frame = composedFrameAt(composed, head)
       const schema = await orElse(loadEngineSchema(), null)
       const fields = fieldTracksOf(composed)
       const scene = actedScene(sequence.levelId)?.level
@@ -789,6 +811,9 @@ const READ_ACTIONS: ActionDef[] = [
             : null,
         })),
         cut: frame.cut,
+        spawned: Object.fromEntries(
+          composed.spawns.map(actor => [actor.id, spawnedAt(composed, actor.id, head)]),
+        ),
       }
     },
   }),
@@ -1296,7 +1321,7 @@ const EDIT_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.addTrack',
     title: 'actions.levelSequence.addTrack',
-    description: `Adds a track to an actor of the scene the sequence's tab shows (its working scene, open) or one the sequence carries, binding it first when it is not: a property — ${OWN_PROPERTIES.join(', ')} (active on particle effects: 1 activates, 0 deactivates), or animation on a model actor (a Skeletal Animation track, one lane, sections added by levelSequence.addAnimation) — or, given target and field instead, a field track keying that engine setting of the actor (levelSequence.fields lists them: a light's intensity is { target: "light", field: "intensity" }, a mesh's material colour { target: "material", field: "color" }, a camera's field of view { target: "camera", field: "fov" }). An actor has one track per property and per field. One undoable step.`,
+    description: `Adds a track to an actor of the scene the sequence's tab shows (its working scene, open) or one the sequence carries, binding it first when it is not: a property — ${OWN_PROPERTIES.join(', ')} (active on particle effects: 1 activates, 0 deactivates; spawned on a spawnable alone, not a Player binding: 1 in the world, 0 out of it), or animation on a model actor (a Skeletal Animation track, one lane, sections added by levelSequence.addAnimation) — or, given target and field instead, a field track keying that engine setting of the actor (levelSequence.fields lists them: a light's intensity is { target: "light", field: "intensity" }, a mesh's material colour { target: "material", field: "color" }, a camera's field of view { target: "camera", field: "fov" }). An actor has one track per property and per field. One undoable step.`,
     input: z.object({
       path: PATH,
       actorId: z.string().min(1),
@@ -1784,7 +1809,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.addSub',
     title: 'actions.levelSequence.addSub',
     description:
-      "Plays another Level Sequence of the project inside this one (the Subsequences and Shots tracks): from time for duration seconds (default its whole playback range), offset seconds into it. Its tracks, camera cuts, events and sounds play with this sequence's; this one's own win where both key the same channel or both have a cut on air. Whatever scene it works with: a binding of it whose actor is not in the scene open plays nothing, the rest plays. Refused when it would end up playing itself. One undoable step.",
+      "Plays another Level Sequence of the project inside this one (the Subsequences and Shots tracks): from time for duration seconds (default its whole playback range), offset seconds into it. Its tracks, camera cuts, events and sounds play with this sequence's; this one's own win where both key the same channel or both have a cut on air, unless its bias is higher (levelSequence.editSub). A spawnable it carries stands in the world during its section alone. Whatever scene it works with: a binding of it whose actor is not in the scene open plays nothing, the rest plays. Refused when it would end up playing itself. One undoable step.",
     input: z.object({
       path: PATH,
       sequence: z.string().min(1).describe('The sub-sequence, e.g. "Sequences/Shot1.seq.json"'),
@@ -1821,26 +1846,33 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.editSub',
     title: 'actions.levelSequence.editSub',
     description:
-      'Moves (time) or trims (offset, duration, in seconds) a sub-sequence of the sequence. One undoable step.',
+      "Moves (time) or trims (offset, duration, in seconds) a sub-sequence of the sequence, or sets its bias, the reference's Hierarchical Bias: where it and this sequence, or another section on air with it, key the same channel or both have a camera cut on air, the higher bias wins — this sequence's own tracks at 0, a section nested in it at its bias plus this one's. At a tie this sequence's own win, then the section starting later. One undoable step.",
     input: z.object({
       path: PATH,
       subId: z.string().min(1),
       time: SECONDS.optional(),
       offset: SECONDS.optional(),
       duration: z.number().positive().optional(),
+      bias: SequenceSub.shape.bias.describe(
+        'A whole number, below 0 too: above 0 it wins over this sequence where both speak, at 0 (the default) this sequence wins, and of two sections on air together the higher wins',
+      ),
     }),
     risk: 'edit',
     unavailable: noProject,
-    run: async ({ path, subId, time, offset, duration }) => {
+    run: async ({ path, subId, time, offset, duration, bias }) => {
       const at = await edit(path, sequence => {
-        const sub = sequence.subs.find(one => one.id === subId)
-        if (!sub) throw new Error(`No sub-sequence ${subId} in this sequence`)
+        const found = sequence.subs.find(one => one.id === subId)
+        if (!found) throw new Error(`No sub-sequence ${subId} in this sequence`)
+        // A bias of 0 is the default: written as none, as older files hold it.
+        const { bias: was, ...sub } = found
+        const held = bias ?? was ?? 0
         return putSub(sequence, {
           ...sub,
           start: framedOr(sequence, time, sub.start),
           // Into the shot, as `addSub` takes it: an offset is not on this sequence's frames.
           offset: usOr(offset, sub.offset),
           duration: framedOr(sequence, duration, sub.duration),
+          ...(held === 0 ? {} : { bias: held }),
         })
       })
       return summary(at)

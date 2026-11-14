@@ -73,13 +73,15 @@
       "transform": "Trasformazione",
       "visible": "Visibilità",
       "active": "Attivo",
-      "animation": "Animazione"
+      "animation": "Animazione",
+      "spawned": "Generato"
     },
     "propertyHint": {
       "transform": "Dove si trova l’attore, come è ruotato e la sua dimensione, asse per asse",
       "visible": "Mostra o nasconde l’attore, da una chiave alla successiva, senza transizione",
       "active": "Attiva o disattiva l’effetto di particelle, da una chiave alla successiva: a 0 smette di generare, le sue particelle finiscono la loro vita",
-      "animation": "Le clip che il personaggio riproduce, come blocchi sulla striscia, sopra la sua animazione: si fondono l’una nell’altra e in quella propria"
+      "animation": "Le clip che il personaggio riproduce, come blocchi sulla striscia, sopra la sua animazione: si fondono l’una nell’altra e in quella propria",
+      "spawned": "Fa esistere l’attore che la sequenza genera, da una chiave alla successiva: a 0 esce dal mondo — non disegnato, senza luce, senza suono —, a 1 ritorna nella posa che le sue tracce gli danno. Senza questa traccia, esiste dall’avvio della riproduzione all’arresto — in una sottosequenza, per la durata della sua sezione"
     },
     "fieldHint": "L’impostazione del motore {{name}} dell’attore, animata con chiavi lungo la sequenza",
     "unbind": "Rimuovi {{name}} dalla sequenza",
@@ -178,7 +180,8 @@
       "r": "Rosso",
       "g": "Verde",
       "b": "Blu",
-      "active": "Attivo"
+      "active": "Attivo",
+      "spawned": "Generato"
     },
     "channelHint": {
       "locationX": "Dove si trova l’attore sull’asse X, in metri, in questo istante",
@@ -194,7 +197,8 @@
       "r": "La parte di rosso del colore in questo istante, da 0 a 1",
       "g": "La parte di verde del colore in questo istante, da 0 a 1",
       "b": "La parte di blu del colore in questo istante, da 0 a 1",
-      "active": "Selezionato, l’effetto genera particelle a partire da questa chiave; deselezionato, smette di generarne e quelle in volo finiscono la loro vita"
+      "active": "Selezionato, l’effetto genera particelle a partire da questa chiave; deselezionato, smette di generarne e quelle in volo finiscono la loro vita",
+      "spawned": "Se spuntato, l’attore è nel mondo a partire da questa chiave; se non spuntato, ne esce fino alla chiave successiva"
     },
     "arrive": "Pendenza d’arrivo (/s)",
     "arriveHint": "Di quanto cambia il valore al secondo quando la curva arriva alla chiave: 0 se piatta, positivo se sale, negativo se scende",
@@ -272,6 +276,8 @@
     "subStartHint": "Il momento di questa sequenza in cui inizia la sottosequenza",
     "subOffsetHint": "I secondi della sottosequenza saltati dal suo stesso inizio: a 2, inizia dal suo 2° secondo",
     "subDurationHint": "Quanti secondi ne vengono riprodotti: ciò che eccede viene tagliato",
+    "subBias": "Priorità",
+    "subBiasHint": "Chi vince quando questa sottosequenza e la sequenza che la contiene animano la stessa impostazione di un attore, o hanno ciascuna uno stacco di camera sullo schermo: vince la priorità più alta. Le tracce di questa sequenza contano come 0 e vincono a parità. Imposta 1 perché la sottosequenza passi davanti",
     "spawnable": "Converti in spawnable",
     "spawnableHint": "L’attore esce dalla scena e la sequenza lo porta con sé: lo crea quando riproduce e lo rimuove quando si ferma",
     "sceneOnly": "Questo attore appartiene soltanto alla scena: una sequenza non porta né partenza del giocatore, né attivatore, né gruppo, né vincolo fisico, né volume audio, né lettore di sequenze.",

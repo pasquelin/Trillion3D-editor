@@ -30,12 +30,13 @@ vi.mock('@/features/animation/viewportAnimation', () => ({
 }))
 
 /** A spawnable the test does not follow. */
-const UNSEEN = { detach: () => undefined, remove: () => undefined }
+const UNSEEN = { detach: () => undefined, remove: () => undefined, presence: { spawned: true } }
 
 /** A spawnable whose leaving the view and going away are noted in `order`, under `name`. */
 const noted = (order: string[], name: string) => ({
   detach: () => void order.push(`${name} out of view`),
   remove: () => void order.push(`${name} taken away`),
+  presence: { spawned: true },
 })
 
 /** The clock and the ears of a world at rest, which the sounds of a sequence keep the pace of. */
@@ -391,6 +392,19 @@ describe('a sequence previewed in the viewport', () => {
     }
   }
 
+  // A Spawned track taken off where the head stood with its spawnable out of the view: the sequence
+  // made again wrote nothing of it, and it stayed out.
+  it('puts every spawnable back in the view as the sequence is made again', async () => {
+    const presence = { spawned: true }
+    const { show, make } = editedGhost(() => ({ detach: vi.fn(), remove: vi.fn(), presence }))
+    show()
+    await make()
+    presence.spawned = false
+    show()
+    await make()
+    expect(presence.spawned).toBe(true)
+  })
+
   // A build still under way held the ghost's old node, which was destroyed as its template changed:
   // let go once it landed, that build gave back what it found to a node gone.
   it('takes an edited spawnable away only once a build that bound it is let go', async () => {
@@ -509,6 +523,7 @@ describe('a sequence previewed in the viewport', () => {
       const name = `${actor.name} ${++built}`
       return {
         detach: () => void ghosts.push(`${name} out of view`),
+        presence: { spawned: true },
         remove: () => {
           if (name === 'Ghost 1') throw new Error('Ghost 1 refused')
           ghosts.push(`${name} taken away`)
@@ -537,6 +552,7 @@ describe('a sequence previewed in the viewport', () => {
       const name = `${actor.name} ${++built}`
       return {
         detach: () => undefined,
+        presence: { spawned: true },
         remove: () => {
           if (name === 'Ghost 1') throw new Error('Ghost 1 refused')
         },
@@ -579,6 +595,7 @@ describe('a sequence previewed in the viewport', () => {
         order.push(`${actor.name} built`)
         return {
           detach: () => void order.push(`${actor.name} out of view`),
+          presence: { spawned: true },
           remove: () => {
             if (actor.name === 'Ghost') throw new Error('Ghost refused')
             order.push(`${actor.name} taken away`)
@@ -808,7 +825,7 @@ describe('a sequence previewed in the viewport', () => {
       spawnPreview: (actor: Actor) => {
         objects.set(actor.id, testEngine.object.group())
         const leave = () => void objects.delete(actor.id)
-        return { detach: leave, remove: leave }
+        return { detach: leave, remove: leave, presence: { spawned: true } }
       },
       markers: () => [],
       setHandlesAside: vi.fn(),

@@ -41,6 +41,9 @@ export function currentValues(kind: TrackKind, actor: Actor, object: Object3D | 
       if (effect) return [effect.active ? 1 : 0]
       return [actor.kind === 'particleEffect' && actor.autoActivate === false ? 0 : 1]
     }
+    // A spawnable's stand-in out of the view hangs from nothing (`standIns.ts`).
+    case 'spawned':
+      return [object && !object.parent ? 0 : 1]
     case 'field': {
       const [owner] = object ? fieldOwners(kind.target, actor, object, null) : []
       const held = owner ? Reflect.get(owner, kind.field) : undefined

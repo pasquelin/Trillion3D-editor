@@ -47,6 +47,15 @@ describe('« + Track » of a bound actor', () => {
     expect(model.map(choice => choice.key)).toEqual(['transform', 'visible', 'animation'])
   })
 
+  // The reference's Spawned track: an actor the sequence builds itself, never one of the scene.
+  it('offers a Spawned track to a spawnable alone', () => {
+    const actor = createActor('mesh', { name: 'Crate' })
+    const own = (spawnable: boolean) =>
+      trackChoices(i18n.t, actor.kind, [], new Set(), spawnable).map(choice => choice.key)
+    expect(own(false)).toEqual(['transform', 'visible'])
+    expect(own(true)).toEqual(['transform', 'visible', 'spawned'])
+  })
+
   // The reference Sequencer keeps one track per property: the one held stays listed, greyed.
   it('lists a track the binding has as taken, saying so', () => {
     const { choices } = choicesOf('light', ['transform', 'light.intensity'])

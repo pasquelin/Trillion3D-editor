@@ -73,13 +73,15 @@
       "transform": "Transformação",
       "visible": "Visibilidade",
       "active": "Ativo",
-      "animation": "Animação"
+      "animation": "Animação",
+      "spawned": "Gerado"
     },
     "propertyHint": {
       "transform": "Onde o ator está, como é girado e seu tamanho, eixo por eixo",
       "visible": "Mostra ou esconde o ator, de uma chave para a seguinte, sem transição",
       "active": "Ativa ou desativa o efeito de partículas, de uma chave para a seguinte: em 0 ele para de gerar, e suas partículas terminam o seu tempo de vida",
-      "animation": "Os clipes que o personagem toca, em blocos na trilha, sobre a sua própria animação: eles se mesclam entre si e com a dela."
+      "animation": "Os clipes que o personagem toca, em blocos na trilha, sobre a sua própria animação: eles se mesclam entre si e com a dela.",
+      "spawned": "Faz existir o ator que a sequência gera, de uma chave para a seguinte: em 0 ele sai do mundo — sem ser desenhado, sem iluminar, sem som —, em 1 ele volta na pose que suas trilhas lhe dão. Sem esta trilha, ele existe do início da reprodução até a parada — em uma subsequência, durante a sua seção"
     },
     "fieldHint": "A configuração do motor {{name}} do ator, animada por chaves ao longo da sequência",
     "unbind": "Remover {{name}} da sequência",
@@ -178,7 +180,8 @@
       "r": "Vermelho",
       "g": "Verde",
       "b": "Azul",
-      "active": "Ativo"
+      "active": "Ativo",
+      "spawned": "Gerado"
     },
     "channelHint": {
       "locationX": "Onde o ator está no eixo X, em metros, neste instante",
@@ -194,7 +197,8 @@
       "r": "A parte de vermelho na cor neste instante, de 0 a 1",
       "g": "A parte de verde na cor neste instante, de 0 a 1",
       "b": "A parte de azul na cor neste instante, de 0 a 1",
-      "active": "Marcado, o efeito emite partículas a partir desta chave; desmarcado, ele para de emiti-las e as que estão no ar terminam a sua vida"
+      "active": "Marcado, o efeito emite partículas a partir desta chave; desmarcado, ele para de emiti-las e as que estão no ar terminam a sua vida",
+      "spawned": "Marcada, o ator está no mundo a partir desta chave; desmarcada, ele sai do mundo até a chave seguinte"
     },
     "arrive": "Inclinação de chegada (/s)",
     "arriveHint": "Quanto o valor muda por segundo quando a curva chega à chave: 0 na horizontal, positivo subindo, negativo descendo",
@@ -272,6 +276,8 @@
     "subStartHint": "O momento desta sequência em que a subsequência começa",
     "subOffsetHint": "Os segundos da subsequência pulados a partir do seu próprio início: em 2, ela começa no seu 2º segundo",
     "subDurationHint": "Quantos segundos dela são tocados: o que passar disso é cortado",
+    "subBias": "Prioridade",
+    "subBiasHint": "Quem vence quando esta subsequência e a sequência que a contém animam o mesmo ajuste de um ator, ou cada uma tem um corte de câmera na tela: vence a prioridade mais alta. As trilhas desta sequência contam como 0 e vencem em caso de empate. Defina 1 para a subsequência passar na frente",
     "spawnable": "Converter em gerável",
     "spawnableHint": "O ator sai da cena e a sequência o carrega: ela o cria quando toca e o remove quando para",
     "sceneOnly": "Este ator pertence somente à cena: uma sequência não carrega início do jogador, gatilho, grupo, restrição física, volume de áudio nem reprodutor de sequência.",

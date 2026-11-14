@@ -73,13 +73,15 @@
       "transform": "Transform",
       "visible": "Visibility",
       "active": "Active",
-      "animation": "Animation"
+      "animation": "Animation",
+      "spawned": "Spawned"
     },
     "propertyHint": {
       "transform": "Where the actor stands, how it is turned and its size, axis by axis",
       "visible": "Shows or hides the actor, from one key to the next, with no blend",
       "active": "Activates or deactivates the particle effect, from one key to the next: at 0 it stops spawning, its particles finish their lives",
-      "animation": "The clips the character plays, as blocks on the band, over its own animation: they blend into one another and into its own"
+      "animation": "The clips the character plays, as blocks on the band, over its own animation: they blend into one another and into its own",
+      "spawned": "Makes the actor the sequence spawns exist, from one key to the next: at 0 it leaves the world — not drawn, no light, no sound —, at 1 it comes back in the pose its tracks give it. Without this track, it exists from play to stop — in a subsequence, for its section"
     },
     "fieldHint": "The engine setting {{name}} of the actor, keyed over the sequence’s clock",
     "unbind": "Remove {{name}} from the sequence",
@@ -178,7 +180,8 @@
       "r": "Red",
       "g": "Green",
       "b": "Blue",
-      "active": "Active"
+      "active": "Active",
+      "spawned": "Spawned"
     },
     "channelHint": {
       "locationX": "Where the actor stands on the X axis, in metres, at this instant",
@@ -194,7 +197,8 @@
       "r": "The share of red in the colour at this instant, from 0 to 1",
       "g": "The share of green in the colour at this instant, from 0 to 1",
       "b": "The share of blue in the colour at this instant, from 0 to 1",
-      "active": "Ticked, the effect spawns particles from this key on; unticked, it stops spawning and those in flight finish their lives"
+      "active": "Ticked, the effect spawns particles from this key on; unticked, it stops spawning and those in flight finish their lives",
+      "spawned": "Ticked, the actor is in the world from this key on; unticked, it leaves it until the next key"
     },
     "arrive": "Slope in (/s)",
     "arriveHint": "How much the value changes per second as the curve arrives at the key: 0 flat, positive rising, negative falling",
@@ -272,6 +276,8 @@
     "subStartHint": "The moment of this sequence the subsequence starts",
     "subOffsetHint": "The seconds of the subsequence skipped from its own start: at 2, it starts at its 2nd second",
     "subDurationHint": "How many seconds of it play: what runs past is cut",
+    "subBias": "Priority",
+    "subBiasHint": "Who wins when this subsequence and the sequence holding it animate the same setting of an actor, or each have a camera shot on screen: the higher priority wins. This sequence’s own tracks count as 0 and win a tie. Set 1 for the subsequence to come first",
     "spawnable": "Convert to spawnable",
     "spawnableHint": "The actor leaves the scene and the sequence carries it: it builds it when it plays and takes it away when it stops",
     "sceneOnly": "This actor belongs to the scene alone: a sequence carries no player start, trigger, group, physics constraint, audio volume or sequence player.",

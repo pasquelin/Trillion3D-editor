@@ -98,9 +98,9 @@ export type SequenceChannel = z.infer<typeof SequenceChannel>
 /**
  * What a track drives on its actor, beside an engine setting of it (a `field` track): its transform
  * (nine channels), its visibility (one, 0 or 1, held from key to key), a particle effect's spawning
- * (one, held).
+ * (one, held), a spawnable's being in the world at all — the reference's Spawned track (one, held).
  */
-export const OwnProperty = z.enum(['transform', 'visible', 'active'])
+export const OwnProperty = z.enum(['transform', 'visible', 'active', 'spawned'])
 export type OwnProperty = z.infer<typeof OwnProperty>
 export const OWN_PROPERTIES = OwnProperty.options
 
@@ -206,7 +206,10 @@ type TrackFacts = {
   holds?: boolean
 }
 
-const OWN_FACTS: Record<OwnProperty, TrackFacts & { kinds?: readonly ActorKind[] }> = {
+const OWN_FACTS: Record<
+  OwnProperty,
+  TrackFacts & { kinds?: readonly ActorKind[]; spawnable?: boolean }
+> = {
   transform: {
     channels: [
       'locationX',
@@ -229,6 +232,8 @@ const OWN_FACTS: Record<OwnProperty, TrackFacts & { kinds?: readonly ActorKind[]
     interpolation: 'constant',
     holds: true,
   },
+  // A spawnable's alone (`isSpawnable`): it stands in the world while 1, out of it at 0.
+  spawned: { channels: ['spawned'], spawnable: true, interpolation: 'constant', holds: true },
 }
 
 const RGB = ['r', 'g', 'b']
@@ -258,11 +263,16 @@ export const trackKey = (kind: TrackKind): string =>
 export const trackName = (kind: TrackKind): OwnProperty | { target: FieldTarget; field: string } =>
   kind.property === 'field' ? { target: kind.target, field: kind.field } : kind.property
 
-/** Whether a track of this kind means anything on an actor of that kind. */
-export const appliesTo = (kind: TrackKind, actor: ActorKind): boolean =>
-  kind.property === 'field'
-    ? TARGET_KINDS[kind.target] === actor
-    : (OWN_FACTS[kind.property].kinds?.includes(actor) ?? true)
+/**
+ * Whether a track of this kind means anything on an actor of that kind, bound as a spawnable or
+ * not (`isSpawnable`): a Spawned track keys a spawnable alone.
+ */
+export function appliesTo(kind: TrackKind, actor: ActorKind, spawnable = false): boolean {
+  if (kind.property === 'field') return TARGET_KINDS[kind.target] === actor
+  const facts = OWN_FACTS[kind.property]
+  if (facts.spawnable && !spawnable) return false
+  return facts.kinds?.includes(actor) ?? true
+}
 
 const TRACK_BASE = {
   id: z.string().min(1),
@@ -422,7 +432,8 @@ export const SequenceBinding = z.object({
   animation: SequenceAnimTrack.optional(),
   /**
    * A spawnable: the actor the sequence brings itself, in no scene file — built when the
-   * sequence plays, taken away when it stops. Its id is `actorId`. Absent, the binding possesses
+   * sequence plays, taken away when it stops; in the world meanwhile as its Spawned track says and,
+   * in a sub-sequence, during its section alone. Its id is `actorId`. Absent, the binding possesses
    * an actor of the scene.
    */
   spawn: Actor.optional(),
@@ -434,6 +445,13 @@ export const SequenceBinding = z.object({
   ),
 })
 export type SequenceBinding = z.infer<typeof SequenceBinding>
+
+/**
+ * Whether the sequence builds the binding's actor itself — a spawnable that no Player binding
+ * hands the game's pawn —: what a Spawned track keys alone.
+ */
+export const isSpawnable = (binding: Pick<SequenceBinding, 'spawn' | 'player'>): boolean =>
+  binding.spawn !== undefined && binding.player !== true
 
 /**
  * How a cut's eases go from one camera to the other, as the reference's view blends: cubic (slow
@@ -553,7 +571,8 @@ export type SequenceAudio = z.infer<typeof SequenceAudio>
 /**
  * Another sequence played inside this one — the Subsequences and Shots tracks: from `start`
  * for `duration`, its own clock running from its playback start plus `offset`. Its tracks,
- * cuts, events and sounds play with this sequence's; this one's own win where both speak.
+ * cuts, events and sounds play with this sequence's; where both speak, the higher `bias` wins —
+ * this one's own at a tie.
  */
 export const SequenceSub = z.object({
   id: z.string().min(1),
@@ -562,6 +581,13 @@ export const SequenceSub = z.object({
   start: z.number().int().min(0),
   duration: z.number().int().positive(),
   offset: z.number().int().min(0),
+  bias: z
+    .number()
+    .int()
+    .optional()
+    .describe(
+      "The reference's Hierarchical Bias: where it and the sequence holding it — or another section on air with it — key the same channel or both have a camera cut on air, the higher bias wins, the outer sequence's own tracks at 0 and a nested section's added to the one holding it. At a tie, the outer sequence's own win, then the section that starts later. Absent, 0",
+    ),
 })
 export type SequenceSub = z.infer<typeof SequenceSub>
 

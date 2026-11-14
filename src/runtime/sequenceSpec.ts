@@ -40,6 +40,7 @@ import type { EasedShot } from './cutBlend'
 import { fieldHolders, type Colour } from './fieldOwners'
 import { effectAt } from './particles/effects'
 import type { ComposedSequence } from './sequenceCompose'
+import { spawnedSteps } from './sequenceSpawned'
 import { lastAtOrBefore } from './animation/curveMath'
 import {
   computes,
@@ -64,13 +65,22 @@ import {
  * its curves, its head, its events, its sounds, its cuts and its clips. Nothing here knows React
  * or the editor: it ships in the exported player.
  *
- * A sub-sequence's tracks are laid on the outer clock, cut to its section, and written before the
- * outer sequence's own: of two tracks on one property the later writes last, so the outer one
- * wins where it has keys, as `composedFrameAt` does.
+ * A sub-sequence's tracks are laid on the outer clock, cut to its section, in the order the
+ * sequences write (`passes`): of two tracks on one property the later writes last, so the higher
+ * bias — at a tie, the outer sequence — wins where it has keys, as `composedFrameAt` does. A
+ * spawnable a section or a Spawned track limits stands in the world as they say, through a bool
+ * track of its own (`spawnedSteps`).
  */
 
-/** An actor of the scene and the engine object that stands for it. */
-export type BoundActor = { actor: Actor; object: Object3D }
+/**
+ * An actor of the scene and the engine object that stands for it; for a spawnable the sequence
+ * built, what puts it in the world or takes it out (`presence`): out of it, it is no target an aim
+ * reads, and its Spawned track and its section write it.
+ */
+export type BoundActor = { actor: Actor; object: Object3D; presence?: Presence }
+
+/** A spawnable in the world or out of it: what a Spawned track writes (`property: 'spawned'`). */
+export type Presence = { spawned: boolean }
 
 /** What a model's mixer lends a Skeletal Animation track, once the model has loaded. */
 export type ModelTracks = {
@@ -661,6 +671,9 @@ function tracksOf(
         ? [{ kind: 'bool', target, property: 'active', channel, completion }]
         : []
     }
+    // Its spawnable's, with its sections and its other holders' (`spawnedSteps`).
+    case 'spawned':
+      return []
   }
 }
 
@@ -775,19 +788,9 @@ export async function specOf(composed: ComposedSequence, host: SpecHost): Promis
    * clips (all read side by side, then put in place).
    */
   const laid: (EngineTrack[] | Promise<EngineTrack[]>)[] = []
-  /** Each sequence's tracks, the deepest sub-sequences first so the outer ones write last. */
-  const lay = (inside: ComposedSequence, window: Window): void => {
-    for (const layer of [...inside.layers].sort((a, b) => a.from - b.from)) {
-      const inner: Window = {
-        shift: layer.shift + window.shift,
-        from: Math.max(layer.from + window.shift, window.from),
-        to: Math.min(layer.to + window.shift, window.to),
-        cut: true,
-      }
-      // A section the outer one's own window leaves nothing of plays nothing (as `place` says).
-      if (inner.to > inner.from) lay(layer.composed, inner)
-    }
-    const { sequence } = inside
+  /** Each sequence's tracks, in the order they write: the one that wins last. */
+  for (const { sequence, shift, from, to, nested } of composed.passes) {
+    const window: Window = { shift, from, to, cut: nested }
     for (const binding of sequence.bindings) {
       const bound = host.bound(binding.actorId)
       if (!bound) continue
@@ -819,16 +822,27 @@ export async function specOf(composed: ComposedSequence, host: SpecHost): Promis
         )
       }
     }
-    // Later in the list wins: a sub-sequence's shots first, the outer sequence's over them, and
-    // of two cuts of one sequence the one that starts last (`cutAt`).
+    // Later in the list wins: the shots of the sequences in the order they write, and of two cuts
+    // of one sequence the one that starts last (`cutAt`).
     for (const cut of [...sequence.cuts].sort((a, b) => a.start - b.start)) {
       const camera = host.camera(cut.cameraId)
       const placed = place(window, cut.start, cut.start + cut.duration)
       if (camera && placed) shots.push(easedShot(cut, window.shift, placed, camera))
     }
   }
-  lay(composed, ROOT)
   tracks.push(...(await Promise.all(laid)).flat())
+  for (const actor of composed.spawns) {
+    const target = host.bound(actor.id)?.presence
+    const channel = target ? spawnedSteps(composed, actor.id) : null
+    if (target && channel)
+      tracks.push({
+        kind: 'bool',
+        target,
+        property: 'spawned',
+        channel,
+        completion: completionOf(host, undefined, 'keep'),
+      })
+  }
 
   if (host.view && shots.length > 0) {
     const sections = outerShots(shots).sort((a, b) => a.start - b.start)

@@ -1478,8 +1478,8 @@ export function createViewport(
     /**
      * An actor that is in no scene file, built in the world while a sequence that carries it is
      * previewed: a spawnable stands in the editor's world only then, drawn by the sequence's own
-     * view alone (`addView`). What takes it out of the view or away does nothing once the view
-     * closed (`createStandIns`).
+     * view alone (`addView`), in it or out of it as its Spawned track says (`presence`). What
+     * takes it out of the view or away does nothing once the view closed (`createStandIns`).
      */
     spawnPreview: (actor: Actor) => {
       const made = standIns.add(actor)
@@ -1498,6 +1498,7 @@ export function createViewport(
           made.remove()
           followed()
         },
+        presence: made.presence,
       }
     },
     /**
