@@ -442,6 +442,101 @@ describe('cameras and actors made from the Sequencer', () => {
     expect(useLevelStore.getState().level?.actors).toEqual(main.actors)
   })
 
+  // A sequence is a film of its own: a rig made from the Sequencer is the sequence's, its camera too.
+  it.each(['cameraRail', 'cameraCrane'])(
+    'carries a %s with its camera hung on it, one undoable step, named apart',
+    async kind => {
+      const path = await made({ scene: null })
+      await ok('levelSequence.spawn', { path, kind: 'camera' })
+      // `as`: `levelSequence.spawn` answers the rig it made and the camera it came with.
+      const rig = (await ok('levelSequence.spawn', { path, kind })) as {
+        actorId: string
+        camera: { actorId: string; bindingId: string }
+      }
+
+      const [, rigBinding, lensBinding] = held(path).bindings
+      expect(rigBinding?.spawn).toMatchObject({ id: rig.actorId, kind, parentId: null })
+      expect(lensBinding?.spawn).toMatchObject({
+        id: rig.camera.actorId,
+        kind: 'camera',
+        name: 'Camera 2',
+        parentId: rig.actorId,
+      })
+      expect(lensBinding?.id).toBe(rig.camera.bindingId)
+      await ok('levelSequence.undo', { path })
+      expect(held(path).bindings).toHaveLength(1)
+    },
+  )
+
+  it('hangs an actor it carries under another it carries, never under one of the scene', async () => {
+    const path = await made()
+    // `as`: `levelSequence.spawn` answers the actor it made.
+    const rail = (await ok('levelSequence.spawn', { path, kind: 'cameraRail', name: 'Dolly' })) as {
+      actorId: string
+    }
+    const lamp = (await ok('levelSequence.spawn', { path, kind: 'light', parentId: 'Dolly' })) as {
+      actorId: string
+    }
+    expect(spawnOf(path, lamp.actorId)).toMatchObject({
+      parentId: rail.actorId,
+      // Unplaced, where a new one stands, in the frame of what it hangs on.
+      transform: createActor('light').transform,
+    })
+    expect(
+      await errorOf('levelSequence.spawn', { path, kind: 'light', parentId: crate.id }),
+    ).toMatch(/No actor .* carried by this sequence/)
+
+    await ok('levelSequence.updateSpawn', {
+      path,
+      actorId: lamp.actorId,
+      patch: { parentId: null },
+    })
+    expect(spawnOf(path, lamp.actorId)?.parentId).toBeNull()
+    await ok('levelSequence.updateSpawn', {
+      path,
+      actorId: rail.actorId,
+      patch: { parentId: lamp.actorId },
+    })
+    expect(spawnOf(path, rail.actorId)?.parentId).toBe(lamp.actorId)
+    expect(
+      await errorOf('levelSequence.updateSpawn', {
+        path,
+        actorId: lamp.actorId,
+        patch: { parentId: 'Camera' },
+      }),
+    ).toMatch(/loop/)
+  })
+
+  // The rig went back to the scene alone: its camera stayed the sequence's, hung on a rail no
+  // world of the sequence would hold.
+  it('converts a carried rig and its camera together, a camera alone refused', async () => {
+    const path = await made()
+    // `as`: `levelSequence.spawn` answers the rig it made and the camera it came with.
+    const rig = (await ok('levelSequence.spawn', { path, kind: 'cameraRail' })) as {
+      bindingId: string
+      camera: { bindingId: string }
+    }
+    expect(
+      await errorOf('levelSequence.spawnable', {
+        path,
+        bindingIds: [rig.camera.bindingId],
+        spawn: false,
+      }),
+    ).toMatch(/hangs under .* convert it/)
+
+    await ok('levelSequence.spawnable', { path, bindingIds: [rig.bindingId], spawn: false })
+    const scene = () => levelDocumentState(SCENE_DOCUMENT)?.level?.actors ?? []
+    const [railId, lensId] = held(path).bindings.map(binding => binding.actorId)
+    expect(held(path).bindings.map(binding => binding.spawn)).toEqual([undefined, undefined])
+    expect(scene().find(actor => actor.id === lensId)?.parentId).toBe(railId)
+
+    // Back: the rail takes its camera along, the whole family the sequence's again.
+    await ok('levelSequence.spawnable', { path, bindingIds: [rig.bindingId], spawn: true })
+    const [rail, lens] = held(path).bindings.map(binding => binding.spawn)
+    expect(lens?.parentId).toBe(rail?.id)
+    expect(scene().map(actor => actor.id)).toEqual(main.actors.map(actor => actor.id))
+  })
+
   // An agent alone, with no scene at all: an unlinked film, its camera and its cut.
   it('lets an agent make a film of no scene, its camera and its cut, with actions alone', async () => {
     closeLevel()
@@ -593,9 +688,10 @@ describe('an actor the sequence carries, in Details', () => {
       ...first?.transform,
       position: [0, 9, 0],
     })
+    // Never under an actor of the scene, which the sequence does not own.
     expect(
       await errorOf('levelSequence.updateSpawn', { path, actorId, patch: { parentId: crate.id } }),
-    ).toContain('parentId is not patched here')
+    ).toMatch(/No actor .* carried by this sequence/)
     expect(
       await errorOf('levelSequence.updateSpawn', { path, actorId: crate.id, patch: { name: 'X' } }),
     ).toContain(`No actor ${crate.id} carried by this sequence`)

@@ -948,6 +948,19 @@ describe('the actors a sequence plays in a scene', () => {
     expect(cast.bindings[2]?.spawn).toBeUndefined()
   })
 
+  // A scene's rail put in the place of the sequence's own: its camera hung on a rail never built.
+  it('hangs what it carries under the actor an override puts in its parent’s place', () => {
+    const rail = createActor('cameraRail')
+    const lens = { ...createActor('camera', { name: 'Lens' }), parentId: rail.id }
+    const carried = [rail, lens]
+    const sequence = spawnActors(bindActors(emptySequence('cinematic', 'a'), carried, ids), carried)
+    const railBinding = bindingOf(sequence, rail.id)?.id ?? ''
+
+    const cast = castSequence(sequence, { overrides: { [railBinding]: 'sceneRail' }, pawn: null })
+
+    expect(bindingOf(cast, lens.id)?.spawn?.parentId).toBe('sceneRail')
+  })
+
   it('plays the Player binding on the pawn, and nothing of it without one', () => {
     const sequence = film()
     const crateBinding = bindingOf(sequence, crate.id)?.id ?? ''

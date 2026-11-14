@@ -7,6 +7,7 @@ import type { Actor } from '@/model/level'
 import { emptyChannels, emptySequence, type Sequence, type SequenceKey } from '@/model/sequence'
 import { addCut, bindActors, carryActors, setKeys } from '@/model/sequenceEdits'
 import { focusLentTo } from '@/runtime/cameraFocus'
+import { holderOf } from '@/runtime/mounts'
 import { leaveForGood } from '@/runtime/objectGone'
 import { createStandIns } from '@/runtime/standIns'
 import { composeSequence } from '@/runtime/sequenceCompose'
@@ -467,6 +468,86 @@ describe('a sequence previewed in the viewport', () => {
     expect(root.children[0]).not.toBe(old)
     expect(old?._alive).toBe(true)
     await make()
+    expect(old?._alive).toBe(false)
+  })
+
+  // The sequence's own rail built again as its points were edited: its camera stayed hung on the
+  // old rail, out of the view, or under a node destroyed with it.
+  it('builds what hangs on a spawnable again with it, hung on the new one', async () => {
+    const scene = new testEngine.Scene()
+    const root = testEngine.object.group()
+    scene.add(root)
+    const standIns = createStandIns({
+      engine: testEngine,
+      scene: { load: () => new Promise<LoadedModel>(() => undefined) },
+      parent: root,
+      assets: NO_ASSETS,
+      options: { editor: true, world: framedWorld().world },
+    })
+    const viewport = {
+      engine: {
+        camera: { perspective: () => ({}) },
+        animation: {
+          sequence: async () => ({
+            playing: false,
+            time: 0,
+            play: vi.fn(),
+            pause: vi.fn(),
+            seek: vi.fn(),
+            dispose: vi.fn(),
+            onFinished: () => () => undefined,
+          }),
+        },
+      },
+      world: {
+        scene: {},
+        camera: {},
+        beforeFrame: () => () => undefined,
+        invalidate: vi.fn(),
+        ...still,
+      },
+      objectOf: () => null,
+      standInOf: (id: string) => standIns.objectOf(id),
+      spawnPreview: (actor: Actor) => standIns.add(actor),
+      markers: () => [],
+      setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
+      sight: { camera: {} },
+    }
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
+    const composed = composeSequence(emptySequence('custom', null), () => null)
+    let rail = createActor('cameraRail')
+    const lens = { ...createActor('camera', { name: 'Lens' }), parentId: rail.id }
+    const show = () =>
+      preview.show({
+        // The camera listed before its rail: built after it all the same.
+        composed: { ...composed, spawns: [lens, rail] },
+        time: 0,
+        level: emptyLevel('Test'),
+        lockCuts: false,
+        loop: false,
+        playing: false,
+        fromEngine: false,
+        onFailed: vi.fn(),
+        onHead: vi.fn(),
+        onEnd: vi.fn(),
+      })
+    const pass = () => new Promise<void>(done => setTimeout(done, 50))
+    const hungOnRail = () => {
+      const railNode = standIns.objectOf(rail.id)
+      return railNode !== null && standIns.objectOf(lens.id)?.parent === holderOf(railNode)
+    }
+    show()
+    await pass()
+    expect(hungOnRail()).toBe(true)
+    const old = standIns.objectOf(lens.id)
+
+    rail = { ...rail, visible: false }
+    show()
+    await pass()
+    expect(hungOnRail()).toBe(true)
+    expect(standIns.objectOf(lens.id)).not.toBe(old)
     expect(old?._alive).toBe(false)
   })
 

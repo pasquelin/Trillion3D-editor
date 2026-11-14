@@ -406,6 +406,37 @@ describe('a sequence played in the game, on the engine’s own player', () => {
     expect(remove).toHaveBeenCalledOnce()
   })
 
+  // A sequence's own rail carries its own camera: the camera stood in the game at the scene's root,
+  // the rail's mount carrying nothing.
+  it('spawns what it carries after the one it hangs under, on that one’s object', async () => {
+    const rail = createActor('cameraRail')
+    const lens = { ...createActor('camera', { name: 'Lens' }), parentId: rail.id }
+    // Bound before its rail: built after it all the same.
+    const carried = spawnActors(
+      bindActors({ ...emptySequence('cinematic', null), end: 2 * SECOND }, [lens, rail], ids),
+      [lens, rail],
+    )
+    const run = host([])
+    const objects = new Map<string, Object3D>()
+    const asked: [string, Object3D | null][] = []
+    const player = createSequencePlayer('Intro', carried, {
+      ...run.host,
+      spawn: (actor, parent) => {
+        asked.push([actor.name, parent])
+        const object = fakeObject()
+        objects.set(actor.id, object)
+        return { actor, object, presence: { spawned: true }, remove: vi.fn() }
+      },
+    })
+    player.handle.play()
+    await settle()
+    expect(asked).toEqual([
+      [rail.name, null],
+      ['Lens', objects.get(rail.id)],
+    ])
+    player.dispose()
+  })
+
   // A Spawned track at 0 left the spawnable in the game: the engine's track writes the actor's own
   // switch, the one the game's spawn handed back.
   it('hands its spawnables’ Spawned tracks the switch each spawn put it in the world with', async () => {

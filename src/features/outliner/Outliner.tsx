@@ -193,7 +193,11 @@ function OutlinerTree({ stage, elements }: { stage: boolean; elements: readonly 
             { id: SEQUENCE_ROOT, parentId: null, actor: null },
             ...elements.map(element => ({
               id: spawnRow(element.id),
-              parentId: SEQUENCE_ROOT,
+              // Under the one it hangs on, as the view hangs it: a rig's camera under its rig.
+              parentId:
+                element.parentId && elements.some(one => one.id === element.parentId)
+                  ? spawnRow(element.parentId)
+                  : SEQUENCE_ROOT,
               actor: null,
               element,
             })),

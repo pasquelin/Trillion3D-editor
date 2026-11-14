@@ -1,6 +1,6 @@
 import type { Object3D, Sequence as EngineSequence } from 'trillion3d'
 import type { Viewport } from '@/engine/viewport'
-import { actorsById } from '@/model/hierarchy'
+import { actorsById, parentsFirst } from '@/model/hierarchy'
 import type { Actor, Level } from '@/model/level'
 import { pageMixer } from '@/runtime/audio/pageMixer'
 import { pageContext, soundLoader } from '@/runtime/audio/pageContext'
@@ -65,6 +65,8 @@ type Spawned = {
   standIn: ReturnType<Viewport['spawnPreview']>
   /** How many sequences, standing or being made, may bind it: none goes while one does. */
   holders: number
+  /** The spawnable it hangs on (`parentId`), built before it; null at the view's root. */
+  on: Spawned | null
 }
 
 /** What a compiled sequence was made from: any change of it makes it again. */
@@ -168,31 +170,35 @@ export function createSequencePreview(viewport: Viewport) {
   }
 
   /**
-   * The view holds the spawnables `spawns` says, each built again when its template changed. One
-   * taken away leaves the view at once, and goes whole, its node destroyed, once no sequence binds
-   * it any more — the one standing or one still being made: each gives back what it found as it is
-   * let go, which it could not do on a node gone. The old sequence plays on until the new one
-   * stands, on its spawnables out of the view. Each goes on its own, a refusal told: the others
-   * still go, and the new ones still come.
+   * The view holds the spawnables `spawns` says, each built again when its template changed — and
+   * with the one it hangs on, to hang on the new one. One taken away leaves the view at once, and
+   * goes whole, its node destroyed, once no sequence binds it any more — the one standing or one
+   * still being made: each gives back what it found as it is let go, which it could not do on a
+   * node gone. The old sequence plays on until the new one stands, on its spawnables out of the
+   * view. Each goes on its own, a refusal told: the others still go, and the new ones still come,
+   * each after the one it hangs on.
    */
   const respawn = (spawns: readonly Actor[]) => {
-    const leaving: Spawned[] = []
-    for (const [id, one] of spawned)
-      if (!spawns.includes(one.actor)) {
-        spawned.delete(id)
-        leaving.push(one)
-      }
+    const leaving = new Set<Spawned>()
+    for (const actor of parentsFirst([...spawned.values()].map(one => one.actor))) {
+      const one = spawned.get(actor.id)
+      if (one && (!spawns.includes(one.actor) || (one.on !== null && leaving.has(one.on))))
+        leaving.add(one)
+    }
+    for (const one of leaving) spawned.delete(one.actor.id)
     runEach(
-      leaving,
+      [...leaving],
       one => {
         if (one.holders === 0) one.standIn.remove()
         else one.standIn.detach()
       },
       told,
     )
-    for (const actor of spawns)
-      if (!spawned.has(actor.id))
-        spawned.set(actor.id, { actor, standIn: viewport.spawnPreview(actor), holders: 0 })
+    for (const actor of parentsFirst(spawns))
+      if (!spawned.has(actor.id)) {
+        const on = (actor.parentId && spawned.get(actor.parentId)) || null
+        spawned.set(actor.id, { actor, standIn: viewport.spawnPreview(actor), holders: 0, on })
+      }
   }
 
   /** A sequence, or a build, lets go of the spawnables it may bind: a stale one none binds goes,

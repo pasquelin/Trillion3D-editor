@@ -155,4 +155,21 @@ describe('when a spawnable stands in the world', () => {
     const possessed = possessActors(keyed, [crate.id])
     expect(possessed.bindings[0]?.tracks.map(track => track.property)).toEqual(['transform'])
   })
+
+  // Hung under the crate, a lamp left the world with it, yet levelSequence.get said it stood there.
+  it('while the one it hangs under stands there too', () => {
+    const lamp = { ...createActor('light', { name: 'Lamp' }), parentId: crate.id }
+    const film = carryActors(
+      carrying(4, [
+        [0, 1],
+        [2, 0],
+      ]),
+      [lamp],
+      ids,
+    )
+    expect(spawnedAt(composed(film), lamp.id, SECOND)).toBe(true)
+    expect(spawnedAt(composed(film), lamp.id, 3 * SECOND)).toBe(false)
+    // Its own steps alone: the engine takes it out with the node it hangs on.
+    expect(spawnedSteps(composed(film), lamp.id)).toBeNull()
+  })
 })

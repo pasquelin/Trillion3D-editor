@@ -117,6 +117,34 @@ describe('the Outliner beside a sequence', () => {
     expect(useOutlinerRename.getState().renaming).toBeNull()
   })
 
+  // A rig the sequence carries holds its camera: the camera was listed beside it, as if loose.
+  it('lists one it carries under the one it hangs on, as its view hangs it', async () => {
+    const dolly: Actor = { ...createActor('cameraRail'), id: 'dolly', name: 'Dolly' }
+    const lens: Actor = {
+      ...createActor('camera', { name: 'Lens' }),
+      id: 'lens',
+      parentId: 'dolly',
+    }
+    const carried = [dolly, lens].map(one => ({
+      id: `b-${one.id}`,
+      actorId: one.id,
+      name: one.name,
+      tracks: [],
+      spawn: one,
+    }))
+    sequenceDocuments.change(PATH, { ...emptySequence('custom', null), bindings: carried })
+    useFrontDocument.setState({ id: documentId('levelSequence', PATH) })
+
+    render(<Outliner />)
+
+    const level = (name: string) =>
+      screen.getByText(name).closest('[role="treeitem"]')?.getAttribute('aria-level')
+    expect(screen.queryByText('Lens')).toBeNull()
+    await userEvent.click(screen.getByText('Dolly'))
+    await userEvent.keyboard('{ArrowRight}')
+    expect(Number(level('Lens'))).toBe(Number(level('Dolly')) + 1)
+  })
+
   it('never shows them in the scene’s own tab', () => {
     useFrontDocument.setState({ id: 'level' })
 

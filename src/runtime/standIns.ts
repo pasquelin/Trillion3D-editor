@@ -3,7 +3,8 @@ import type { Engine } from '@/engine/loadEngine'
 import type { Actor } from '@/model/level'
 import { runEach } from '@shared/collections'
 import { nothing, ownOf } from './actors'
-import { buildActor, loadModel, type AssetSource, type BuildOptions } from './build'
+import { ACTOR_ID, buildActor, loadModel, type AssetSource, type BuildOptions } from './build'
+import { holderOf } from './mounts'
 import { destroyForGood } from './objectGone'
 import type { Presence } from './sequenceSpec'
 
@@ -23,6 +24,7 @@ type StandIn = {
 type StandInPlace = {
   engine: Engine
   scene: { load(url: string): Promise<LoadedModel> }
+  /** The node it hangs on: the root of what a sequence spawns, or another stand-in's mount. */
   parent: Object3D
   assets: AssetSource
   options: BuildOptions
@@ -32,7 +34,8 @@ type StandInPlace = {
  * `actor` — what a sequence spawns — built under the place's parent, its model streamed while it
  * stands. Taken away, it goes whole and at once: its model (one landing later too), the material
  * file it wears, its node; what that file built and its own material after the world's next frame,
- * which may still draw them.
+ * which may still draw them. Another stand-in hung on it is taken off first, left whole to go on
+ * its own, as the scene's own children are (`levelSync.ts`).
  */
 export function standIn(place: StandInPlace, actor: Actor): StandIn {
   const { engine, scene, parent, assets, options } = place
@@ -59,6 +62,8 @@ export function standIn(place: StandInPlace, actor: Actor): StandIn {
     remove() {
       if (!standing) return
       standing = false
+      for (const child of [...holderOf(object).children])
+        if (typeof child.userData[ACTOR_ID] === 'string') child.removeFromParent()
       destroyForGood(object, options.world, own)
     },
   }
@@ -79,15 +84,18 @@ export function createStandIns(place: StandInPlace) {
   return {
     objectOf: (id: string): Object3D | null => byActor.get(id) ?? null,
     /**
-     * `actor` built in the view; what takes it out of the view at once, its node kept for a
-     * sequence that still binds it (`detach`), what puts it in the view or out of it as the
-     * sequence previewed says, given out all the while (`presence`), and what takes it away whole
-     * (`remove`). Nothing once the view closed: a sequence made again a frame later builds nothing
-     * in a world gone.
+     * `actor` built in the view, hung on the stand-in of the actor it hangs under (`parentId`) —
+     * on its mount, a camera rig's —, standing already, else at the view's root; what takes it out
+     * of the view at once, its node kept for a sequence that still binds it (`detach`), what puts
+     * it in the view or out of it as the sequence previewed says, given out all the while
+     * (`presence`) — out with the one it hangs on —, and what takes it away whole (`remove`).
+     * Nothing once the view closed: a sequence made again a frame later builds nothing in a world
+     * gone.
      */
     add(actor: Actor): { detach(): void; remove(): void; presence: Presence } {
       if (closed) return { detach: nothing, remove: nothing, presence: { spawned: false } }
-      const made = standIn(place, actor)
+      const above = actor.parentId ? byActor.get(actor.parentId) : undefined
+      const made = standIn(above ? { ...place, parent: holderOf(above) } : place, actor)
       standing.add(made)
       byActor.set(actor.id, made.object)
       world.invalidate()

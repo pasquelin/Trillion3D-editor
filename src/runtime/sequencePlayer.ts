@@ -1,6 +1,7 @@
 import type { SequenceHandle } from '@game'
-import type { Camera, Sequence as EngineSequence, SequenceView, World } from 'trillion3d'
+import type { Camera, Object3D, Sequence as EngineSequence, SequenceView, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
+import { parentsFirst } from '@/model/hierarchy'
 import type { Actor } from '@/model/level'
 import type { EventThen, Sequence } from '@/model/sequence'
 import { usToSeconds } from '@shared/domain/time'
@@ -47,8 +48,11 @@ export type SequencePlayerHost = {
   log: ScriptLog
   /** Where the sounds play: absent, the sequence is silent (a test, a page with no Web Audio). */
   voices?: () => SequenceVoices
-  /** Builds an actor the sequence carries (a spawnable) in the world; absent, none is built. */
-  spawn?: (actor: Actor) => SpawnedActor | null
+  /**
+   * Builds an actor the sequence carries (a spawnable) in the world, hung on `parent` — the object
+   * of the actor it hangs under, on its mount — or at the scene's root; absent, none is built.
+   */
+  spawn?: (actor: Actor, parent: Object3D | null) => SpawnedActor | null
 }
 
 /**
@@ -232,10 +236,13 @@ export function createSequencePlayer(
     if (back) outer.camera = back
   }
 
+  // Parents first: what hangs under an actor it carries is built on that one, standing already —
+  // or on the scene's actor a sequence player puts in that one's place (`castSequence`).
   const spawnAll = () => {
-    for (const actor of composed.spawns) {
+    for (const actor of parentsFirst(composed.spawns)) {
       if (spawned.has(actor.id)) continue
-      const built = host.spawn?.(actor)
+      const parent = actor.parentId ? (bound(actor.parentId)?.object ?? null) : null
+      const built = host.spawn?.(actor, parent)
       if (built) spawned.set(actor.id, built)
     }
   }

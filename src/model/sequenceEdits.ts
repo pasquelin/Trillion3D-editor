@@ -10,6 +10,7 @@ import {
 } from '@/runtime/sequenceCurve'
 import type { Actor } from './level'
 import {
+  carriedFamily,
   DEFAULT_CUT_BLEND,
   emptyChannels,
   isAutoMode,
@@ -175,18 +176,33 @@ export function bindActors(
 }
 
 /**
- * The bindings taken out, their tracks with them. An actor the sequence carries goes from
- * everywhere, the cuts to it with it — nothing else would ever put it on air —, unless an actor of
- * the scene its tab shows answers to its id (`inScene`: an older file's, a scene copied), whose
- * camera those cuts then put on air; the cuts to an actor of the scene stay, as its camera does.
- * A camera that looked at or followed one of them no longer does.
+ * The bindings taken out, their tracks with them — with an actor the sequence carries, every one
+ * it carries hung below it (`carriedFamily`), as a scene's children go with the actor they hang
+ * under. An actor the sequence carries goes from everywhere, the cuts to it with it — nothing else
+ * would ever put it on air —, unless an actor of the scene its tab shows answers to its id
+ * (`inScene`: an older file's, a scene copied), whose camera those cuts then put on air; the cuts
+ * to an actor of the scene stay, as its camera does. A camera that looked at or followed one of
+ * them no longer does.
  */
 export function unbind(
   sequence: Sequence,
   bindingIds: readonly string[],
   inScene: ReadonlySet<string>,
 ): Sequence {
-  const gone = new Set(bindingIds)
+  const asked = new Set(bindingIds)
+  const family = new Set(
+    carriedFamily(
+      sequence,
+      sequence.bindings.flatMap(binding =>
+        asked.has(binding.id) && binding.spawn ? [binding.spawn.id] : [],
+      ),
+    ),
+  )
+  const gone = new Set(
+    sequence.bindings.flatMap(binding =>
+      asked.has(binding.id) || (binding.spawn && family.has(binding.spawn.id)) ? [binding.id] : [],
+    ),
+  )
   // The carried actor by its own id, as a cut, the band and the preview name it.
   const carried = new Set(
     sequence.bindings.flatMap(binding => {
@@ -195,7 +211,7 @@ export function unbind(
     }),
   )
   // Its target gone, the aim would name nothing ever again.
-  const kept = withoutIds(sequence.bindings, bindingIds).map(binding =>
+  const kept = withoutIds(sequence.bindings, [...gone]).map(binding =>
     aimed(binding, {
       ...(binding.lookAt && gone.has(binding.lookAt.bindingId) ? { lookAt: null } : {}),
       ...(binding.follow && gone.has(binding.follow.bindingId) ? { follow: null } : {}),

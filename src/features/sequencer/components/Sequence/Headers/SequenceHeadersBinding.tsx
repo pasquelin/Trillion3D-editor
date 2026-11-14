@@ -14,7 +14,7 @@ import { act } from '@/core/actions/registry'
 import type { BindingRow } from '@/engines/timeline/sequenceBandRows'
 import { HINT_RIGHT, TIP_RIGHT } from '@/helpers/tooltip'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
-import { actorsById, inHierarchy } from '@/model/hierarchy'
+import { actorsById } from '@/model/hierarchy'
 import { isSceneOnly, isSpawnable, trackKey } from '@/model/sequence'
 import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
 import { TimelineRow } from '../../../../timeline/components/Timeline/Row/TimelineRow'
@@ -43,20 +43,19 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
     scene ? (actorsById(scene.level).get(row.binding.actorId) ?? null) : null,
   )
   // Possessed or spawned, the actor goes to or from the scene its tab shows: none on its stage.
-  // What only a scene holds, or hangs in a hierarchy there, never becomes the sequence's own.
+  // What only a scene holds never becomes the sequence's own. An actor goes with what hangs under
+  // it; one hung under another that stays behind waits for that one (`levelSequence.spawnable`).
   const stage = useActedScene(path, scene => scene === null)
-  const hung = useActedScene(path, scene => {
-    const actor = scene ? actorsById(scene.level).get(row.binding.actorId) : undefined
-    return scene !== null && actor !== undefined && inHierarchy(scene.level, actor)
-  })
   const actor = spawn ?? placed
   const kind = actor?.kind ?? null
   const convertRefused = stage
     ? t('sequencer.needs.shownScene')
     : !spawn && kind && isSceneOnly(kind)
       ? t('sequencer.sceneOnly')
-      : !spawn && hung
-        ? t('sequencer.needs.unparented')
+      : actor?.parentId
+        ? spawn
+          ? t('sequencer.needs.hungCarried')
+          : t('sequencer.needs.unparented')
         : null
   const convert = spawn
     ? t('sequencer.possessHint')

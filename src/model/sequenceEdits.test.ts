@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { frameDuration, SECOND, snapToFrame } from '@shared/domain/time'
 import {
   CAMERA_FOV,
+  carriedFamily,
   emptySequence,
   LIGHT_COLOR,
   LIGHT_INTENSITY,
@@ -11,6 +12,7 @@ import {
   addCut,
   aimCamera,
   bindActors,
+  carryActors,
   editCut,
   editKeys,
   ensureAnimTrack,
@@ -235,6 +237,27 @@ describe('spawnables', () => {
     )
 
     expect(unbind(filmed, ['b'], new Set()).cuts).toEqual([])
+  })
+
+  // A rig's camera hung on nothing once its rail was taken out: it goes with it, as a scene's child
+  // goes with the actor it hangs under, and its cuts with it.
+  it('takes out with one it carries every actor it carries hung below it', () => {
+    const rail = createActor('cameraRail')
+    const lens = { ...createActor('camera', { name: 'Lens' }), parentId: rail.id }
+    const light = { ...createActor('light'), parentId: lens.id }
+    const other = createActor('camera', { name: 'Other' })
+    const carried = carryActors(emptySequence('cinematic', null), [rail, lens, light, other], ids)
+    const filmed = addCut(carried, { id: 'cut', cameraId: lens.id, start: 0 })
+    const bindingOf = (id: string) => filmed.bindings.find(one => one.actorId === id)?.id ?? ''
+
+    const kept = unbind(filmed, [bindingOf(rail.id)], new Set())
+
+    expect(kept.bindings.map(binding => binding.actorId)).toEqual([other.id])
+    expect(kept.cuts).toEqual([])
+    expect(carriedFamily(filmed, [lens.id])).toEqual([lens.id, light.id])
+    expect(
+      unbind(filmed, [bindingOf(lens.id)], new Set()).bindings.map(one => one.actorId),
+    ).toEqual([rail.id, other.id])
   })
 
   // An older file, or a scene copied, may hold an actor of its id: the cut was that camera's too.

@@ -116,6 +116,7 @@ describe('the level viewport’s tool column', () => {
   })
 
   // What only a scene holds would be refused on a Level Sequence's own stage: never offered there.
+  // The camera rigs are the sequence's to carry, their camera with them.
   it("offers a sequence's own stage nothing only a scene holds", () => {
     const tools = deriveViewportTools(facts({ placedIn: 'stage' }))
     const objects = tools.find(tool => tool.id === 'add:objects')
@@ -125,6 +126,8 @@ describe('the level viewport’s tool column', () => {
       'bodyCapsule',
       'particleEffect',
       'ambientSound',
+      'cameraRail',
+      'cameraCrane',
     ])
   })
 

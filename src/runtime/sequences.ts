@@ -251,7 +251,13 @@ export function castSequence(
     const to = moved.get(cut.cameraId)
     return to ? { ...cut, cameraId: to } : cut
   })
-  return { ...sequence, bindings, cuts }
+  // What it carries hung under an actor another plays hangs under that one: a camera on the rail
+  // of the scene put in the place of the sequence's own.
+  const hung = bindings.map(binding => {
+    const to = binding.spawn?.parentId ? moved.get(binding.spawn.parentId) : undefined
+    return to && binding.spawn ? { ...binding, spawn: { ...binding.spawn, parentId: to } } : binding
+  })
+  return { ...sequence, bindings: hung, cuts }
 }
 
 /**
@@ -527,8 +533,8 @@ function carriedInHost(host: SequencePlayerHost, pawnId: string | null): Sequenc
     bound: id => (here(id) ? host.bound(id) : null),
     model: id => (here(id) ? host.model(id) : null),
     ...(spawn && {
-      spawn: actor => {
-        const built = spawn(actor)
+      spawn: (actor, parent) => {
+        const built = spawn(actor, parent)
         if (!built) return null
         own.add(actor.id)
         return {

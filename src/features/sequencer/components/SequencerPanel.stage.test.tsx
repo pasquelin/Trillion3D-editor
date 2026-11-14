@@ -138,21 +138,30 @@ describe('Convert to Spawnable', () => {
     expect(onLens?.getAttribute('aria-disabled')).not.toBe('true')
   })
 
-  // A sequence's own actor hangs from nothing: one with a parent or children stays the scene's.
-  it('is greyed on an actor with a parent or children, saying to detach it', () => {
+  // A family goes whole: an actor takes what hangs under it along; one hung under an actor that
+  // stays behind waits for that one, saying so.
+  it('is greyed on an actor hung under another that stays behind, saying what to convert', () => {
     const rig: Actor = { ...createActor('group', { name: 'Rig' }), id: 'rig' }
     const held = { ...lens, parentId: rig.id }
     const crane: Actor = { ...createActor('camera', { name: 'Crane' }), id: 'crane' }
     const boom: Actor = { ...createActor('mesh', { name: 'Boom' }), id: 'boom', parentId: crane.id }
+    const rail: Actor = { ...createActor('cameraRail'), id: 'rail' }
+    const eye: Actor = { ...createActor('camera', { name: 'Eye' }), id: 'eye', parentId: rail.id }
     sequencer(main.id, { ...main, actors: [rig, held, crane, boom] }, [
       { id: 'b1', actorId: held.id, name: held.name, tracks: [] },
       { id: 'b2', actorId: crane.id, name: crane.name, tracks: [] },
+      { id: 'b3', actorId: rail.id, name: rail.name, tracks: [], spawn: rail },
+      { id: 'b4', actorId: eye.id, name: eye.name, tracks: [], spawn: eye },
     ])
 
-    for (const row of screen.getAllByRole('button', { name: 'Convertir en spawnable' })) {
-      expect(row.getAttribute('aria-disabled')).toBe('true')
-      expect(row.getAttribute('data-tooltip-content')).toContain('Détachez')
-    }
+    const [onHeld, onCrane] = screen.getAllByRole('button', { name: 'Convertir en spawnable' })
+    expect(onHeld?.getAttribute('aria-disabled')).toBe('true')
+    expect(onHeld?.getAttribute('data-tooltip-content')).toContain('Détachez')
+    expect(onCrane?.getAttribute('aria-disabled')).not.toBe('true')
+    const [onRail, onEye] = screen.getAllByRole('button', { name: 'Convertir en possédé' })
+    expect(onRail?.getAttribute('aria-disabled')).not.toBe('true')
+    expect(onEye?.getAttribute('aria-disabled')).toBe('true')
+    expect(onEye?.getAttribute('data-tooltip-content')).toContain('Convertissez d’abord')
   })
 })
 

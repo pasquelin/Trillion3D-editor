@@ -384,15 +384,13 @@ export type SequenceAnimTrack = z.infer<typeof SequenceAnimTrack>
 /**
  * What only a scene holds, never an actor a sequence carries: where its player starts, its
  * volumes — a trigger's events, an audio volume's walls round its sounds —, a joint between its
- * bodies, a group of its actors or a camera rig carrying its camera, where a sequence's own hangs
- * from nothing, and a sequence player, which plays a sequence in the scene that holds it.
+ * bodies, a group of its actors, and a sequence player, which plays a sequence in the scene that
+ * holds it.
  */
 const SCENE_ONLY: ReadonlySet<string> = new Set<ActorKind>([
   'playerStart',
   'trigger',
   'group',
-  'cameraRail',
-  'cameraCrane',
   'constraint',
   'audioVolume',
   'sequencePlayer',
@@ -465,10 +463,13 @@ export const SequenceBinding = z.object({
   /**
    * A spawnable: the actor the sequence brings itself, in no scene file — built when the
    * sequence plays, taken away when it stops; in the world meanwhile as its Spawned track says and,
-   * in a sub-sequence, during its section alone. Its id is `actorId`. Absent, the binding possesses
-   * an actor of the scene.
+   * in a sub-sequence, during its section alone. Its id is `actorId`. Its `parentId`, null or
+   * another actor the sequence carries, which it hangs under (`hangingRefused`). Absent, the
+   * binding possesses an actor of the scene.
    */
-  spawn: Actor.optional(),
+  spawn: Actor.optional().describe(
+    "A spawnable's actor, as level.addActor makes one. Its parentId is null, or the id of another actor this sequence carries (a spawnable, not a Player binding): it hangs under that one — on its mount when it is a camera rail, a crane or a spring arm —, its transform and keys in that frame, out of the world while its parent is",
+  ),
   lookAt: CameraLookAt.optional().describe(
     'A camera binding: it keeps another binding in frame, every frame after its tracks are written, its keyed rotation overridden (levelSequence.aim)',
   ),
@@ -484,6 +485,48 @@ export type SequenceBinding = z.infer<typeof SequenceBinding>
  */
 export const isSpawnable = (binding: Pick<SequenceBinding, 'spawn' | 'player'>): boolean =>
   binding.spawn !== undefined && binding.player !== true
+
+/**
+ * Why `bindings` hang an actor the sequence carries where it cannot hang, or null. It hangs under
+ * another actor the same sequence carries and builds — a spawnable, never an actor of a scene,
+ * which the sequence does not own, nor a Player binding, which the game never builds —, never
+ * under itself nor under one hung below it, and a Player binding hangs under none.
+ */
+function hangingRefused(bindings: readonly SequenceBinding[]): string | null {
+  const carrying = new Map(
+    bindings.flatMap(binding => (binding.spawn ? [[binding.spawn.id, binding]] : [])),
+  )
+  for (const binding of bindings) {
+    const spawn = binding.spawn
+    const parentId = spawn?.parentId
+    if (!spawn || !parentId) continue
+    const parent = carrying.get(parentId)
+    if (!parent)
+      return `${spawn.name} hangs under ${parentId}, which this sequence does not carry: an actor it carries hangs only under another it carries`
+    if (!isSpawnable(binding) || !isSpawnable(parent))
+      return `${spawn.name} hangs under ${parent.name}: a Player binding neither hangs under an actor nor holds one, the game building none of it`
+    const above = new Set([spawn.id])
+    for (let up: string | null = parentId; up; up = carrying.get(up)?.spawn?.parentId ?? null) {
+      if (above.has(up))
+        return `The actors ${spawn.name} hangs under come round in a loop: none hangs under itself, nor under one hung below it`
+      above.add(up)
+    }
+  }
+  return null
+}
+
+/** `ids` and every actor the sequence carries hung below them, at any depth: a carried family. */
+export function carriedFamily(
+  sequence: Pick<Sequence, 'bindings'>,
+  ids: readonly string[],
+): string[] {
+  const family = [...ids]
+  for (let at = 0; at < family.length; at++)
+    for (const { spawn } of sequence.bindings)
+      if (spawn && spawn.parentId === family[at] && !family.includes(spawn.id))
+        family.push(spawn.id)
+  return family
+}
 
 /**
  * How a cut's eases go from one camera to the other, as the reference's view blends: cubic (slow
@@ -655,6 +698,10 @@ export const Sequence = z
   })
   .refine(sequence => sequence.end > sequence.start, {
     message: 'the playback range ends after it starts',
+  })
+  .superRefine((sequence, context) => {
+    const refused = hangingRefused(sequence.bindings)
+    if (refused) context.addIssue({ code: 'custom', path: ['bindings'], message: refused })
   })
 export type Sequence = z.infer<typeof Sequence>
 

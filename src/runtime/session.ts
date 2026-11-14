@@ -61,6 +61,7 @@ import type { SequencePlayerHost } from './sequencePlayer'
 import { pawnFrameOf } from './sequencePawnFrame'
 import { lockableActions } from './lockableActions'
 import { subtreeIds } from '@/model/hierarchy'
+import { holderOf } from './mounts'
 import { standIn } from './standIns'
 import { worldPace } from './sequencePace'
 import { createSequenceVoices } from './sequenceVoice'
@@ -663,10 +664,17 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
           // The sounds of a sequence keep its pace: the world's clock, and its ears.
           worldPace(world),
         ),
-      // A spawnable is drawn and animated; scripts and physics know the scene's actors only.
-      spawn: actor => {
+      // A spawnable is drawn and animated; scripts and physics know the scene's actors only. One
+      // hung under another rides its mount, a camera rig's.
+      spawn: (actor, parent) => {
         const built = standIn(
-          { engine, scene, parent: scene, assets: host.assets, options: { editor: false, world } },
+          {
+            engine,
+            scene,
+            parent: parent ? holderOf(parent) : scene,
+            assets: host.assets,
+            options: { editor: false, world },
+          },
           actor,
         )
         const { object, presence } = built

@@ -92,6 +92,20 @@ describe('Place Actors on a Level Sequence’s own stage', () => {
     )
   })
 
+  // A sequence is a film of its own: the camera rigs made on its stage are its own, their cameras too.
+  it('offers the camera rail and crane among its cinematic actors', () => {
+    render(<PlaceActors />)
+
+    fireEvent.dblClick(firstNamed(/^Grue de caméra/))
+
+    expect(named(/^Rail de caméra/)).not.toEqual([])
+    expect(added).toHaveBeenCalledWith(
+      'levelSequence.spawn',
+      { kind: 'cameraCrane', path: FILM },
+      'ui',
+    )
+  })
+
   // What only a scene holds would be refused there: left out of its sections and its recents.
   it('offers nothing only a scene holds, among its recents neither', () => {
     for (const key of ['playerStart', 'mesh:box']) {

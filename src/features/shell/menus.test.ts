@@ -78,5 +78,8 @@ describe('the Place menu', () => {
     expect(placesOnStage('trigger')).toBe(false)
     expect(placesOnStage('light')).toBe(true)
     expect(placesOnStage('sequencePlayer')).toBe(false)
+    // A camera rig and its camera: the sequence's own on its stage.
+    expect(placesOnStage('cameraRail')).toBe(true)
+    expect(placesOnStage('cameraCrane')).toBe(true)
   })
 })

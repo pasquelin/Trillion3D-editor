@@ -1140,12 +1140,12 @@ describe('what a sequence spawned', () => {
     const spawn = run.state.sequences?.spawn
     if (!spawn) throw new Error('the run builds what a sequence carries')
 
-    const landed = spawn(statue('Early'))
+    const landed = spawn(statue('Early'), null)
     await vi.waitFor(() => expect(early.model.parent).not.toBeNull())
     landed?.remove()
     await vi.waitFor(() => expect(early.model._alive).toBe(false))
 
-    const coming = spawn(statue('Late'))
+    const coming = spawn(statue('Late'), null)
     await vi.waitFor(() => expect(loads).toHaveBeenCalledTimes(2))
     coming?.remove()
     // Hung at the scene's root as it lands, as `scene.load` hangs it.
@@ -1164,7 +1164,7 @@ describe('what a sequence spawned', () => {
     await started(held.world)
     const spawn = run.state.sequences?.spawn
     if (!spawn) throw new Error('the run builds what a sequence carries')
-    const spawned = spawn(statue('Dancer'))
+    const spawned = spawn(statue('Dancer'), null)
     await vi.waitFor(() => expect(dancer.model.parent).not.toBeNull())
     run.state.breaks = 'animated spawn'
 
@@ -1181,7 +1181,7 @@ describe('what a sequence spawned', () => {
     const spawn = run.state.sequences?.spawn
     if (!spawn) throw new Error('the run builds what a sequence carries')
     const meshes = vi.spyOn(engine.object, 'mesh')
-    const spawned = spawn(box())
+    const spawned = spawn(box(), null)
     const { freed } = lastMaterial(meshes)
 
     spawned?.remove()
