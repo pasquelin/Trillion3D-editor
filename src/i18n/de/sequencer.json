@@ -57,7 +57,18 @@
     "missing": "{{name}} (nicht in der Szene)",
     "missingHint": "Dieser Akteur ist nicht in der Szene, die der Tab der Sequenz zeigt: Seine Spuren bewegen nichts",
     "addTrackMenu": "Eine Spur hinzufügen",
-    "addTrackMenuHint": "Fügt diesem Akteur eine weitere Eigenschaft zum Animieren hinzu: Sichtbarkeit, Licht, Farbe, Blickwinkel",
+    "addTrackMenuHint": "Gibt diesem Akteur eine weitere Eigenschaft zum Animieren: seine Position, seine Sichtbarkeit oder jede Engine-Einstellung seines Objekts, seines Materials, seines Lichts oder seiner Kamera",
+    "targets": {
+      "actor": "Akteur",
+      "object": "Objekt",
+      "material": "Material",
+      "light": "Licht",
+      "camera": "Kamera"
+    },
+    "trackTaken": "Dieser Akteur hat diese Spur bereits: Seine Keys werden darauf gesetzt.",
+    "pickerSearch": "Suchen…",
+    "pickerSearchHint": "Geben Sie Wörter aus seinem Namen, aus dem, was er tut, oder aus seiner Gruppe ein; die Pfeiltasten durchlaufen die Liste, die Eingabetaste wählt die markierte Zeile",
+    "pickerNothing": "Nichts mit diesem Namen",
     "property": {
       "transform": "Transformation",
       "visible": "Sichtbarkeit",

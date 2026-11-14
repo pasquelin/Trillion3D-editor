@@ -44,7 +44,8 @@ export function currentValues(kind: TrackKind, actor: Actor, object: Object3D | 
     case 'field': {
       const [owner] = object ? fieldOwners(kind.target, actor, object, null) : []
       const held = owner ? Reflect.get(owner, kind.field) : undefined
-      return channelsOf(held ?? documentValue(actor, kind.target, kind.field), kind.type)
+      const value = held ?? documentValue(actor, kind.target, kind.field)
+      return channelsOf(value, kind.type, kind.options)
     }
   }
 }
@@ -70,11 +71,20 @@ function documentFields(actor: Actor, target: FieldTarget): Readonly<Record<stri
 }
 
 /**
- * A field's value as its track's channels: a number, a bool as 0 or 1, a colour in sRGB from an
- * engine colour (linear), a `#rrggbb` or a linear triple, a scale per channel as it is.
+ * A field's value as its track's channels: a number, a bool as 0 or 1, an option as its rank in
+ * `options`, a colour in sRGB from an engine colour (linear), a `#rrggbb` or a linear triple, a
+ * scale per channel as it is.
  */
-export function channelsOf(value: unknown, type: FieldType): ReadValues {
+export function channelsOf(
+  value: unknown,
+  type: FieldType,
+  options: readonly string[] = [],
+): ReadValues {
   if (type === 'bool') return [typeof value === 'boolean' ? (value ? 1 : 0) : undefined]
+  if (type === 'enum') {
+    const rank = typeof value === 'string' ? options.indexOf(value) : -1
+    return [rank >= 0 ? rank : undefined]
+  }
   if (type === 'number' || type === 'integer')
     return [typeof value === 'number' ? snap(value, PRECISION) : undefined]
   const shown = type === 'color' ? srgbOf(value) : linearOf(value)

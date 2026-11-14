@@ -50,6 +50,8 @@ export function holdsType(owner: object, field: string, type: FieldType): boolea
   const value: unknown = Reflect.get(owner, field)
   if (type === 'bool') return typeof value === 'boolean'
   if (type === 'number' || type === 'integer') return typeof value === 'number'
+  // An option is held by its name; a field the engine leaves unset holds none.
+  if (type === 'enum') return typeof value === 'string'
   return isColour(value)
 }
 

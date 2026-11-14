@@ -125,10 +125,11 @@ export const fieldTargetsOf = (kind: ActorKind): FieldTarget[] =>
 
 /**
  * A field's value as its track keys it: a number; a whole number, written rounded; a bool, 0 or 1,
- * held from key to key; a colour picked, r g b in sRGB from 0 to 1; a scale per channel
+ * held from key to key; one option of a list (`enum`), by its rank in the track's `options`, held
+ * from key to key; a colour picked, r g b in sRGB from 0 to 1; a scale per channel
  * (`linearColor`), r g b as the engine holds them.
  */
-export const FieldType = z.enum(['number', 'integer', 'bool', 'color', 'linearColor'])
+export const FieldType = z.enum(['number', 'integer', 'bool', 'enum', 'color', 'linearColor'])
 export type FieldType = z.infer<typeof FieldType>
 
 /** One engine setting of an actor, as a field track names it: its object, its name, its type. */
@@ -139,6 +140,14 @@ const TrackField = z.object({
     .min(1)
     .describe("The engine field's name, as levelSequence.fields lists it ('intensity')"),
   type: FieldType,
+  // Kept in the file: a key holds a rank, and the engine's own list may change order or grow.
+  options: z
+    .array(z.string().min(1))
+    .min(1)
+    .optional()
+    .describe(
+      "An enum track's options, as the engine's table listed them when the track was made: a key's value is the rank of the option it holds (0 the first)",
+    ),
 })
 /** A field track's kind: the engine setting it keys. */
 type FieldKind = { property: 'field' } & z.infer<typeof TrackField>
@@ -175,8 +184,9 @@ export const CAMERA_FOV: FieldKind = {
 }
 
 /**
- * The tracks the editor's own tools make: the actor's own properties and the engine fields it
- * models itself — what « + Track » offers and Auto Key keys. An agent keys any other field.
+ * The tracks the editor's own tools key: the actor's own properties and the engine fields it
+ * models itself — what Auto Key keys. « + Track » offers every field of the actor
+ * (`keyableFields`).
  */
 export const EDITOR_TRACKS: readonly TrackKind[] = [
   ...OWN_PROPERTIES.map(property => ({ property })),
@@ -192,7 +202,7 @@ type TrackFacts = {
   channels: readonly string[]
   /** What a new key of it takes when nothing is asked. */
   interpolation: Interpolation
-  /** A bool: its keys hold until the next one, whatever is asked. */
+  /** A bool or an option: its keys hold until the next one, whatever is asked. */
   holds?: boolean
 }
 
@@ -229,6 +239,7 @@ const FIELD_FACTS: Record<FieldType, TrackFacts> = {
   number: { channels: ['value'], interpolation: 'cubic' },
   integer: { channels: ['value'], interpolation: 'cubic' },
   bool: { channels: ['value'], interpolation: 'constant', holds: true },
+  enum: { channels: ['value'], interpolation: 'constant', holds: true },
   color: { channels: RGB, interpolation: 'cubic' },
   linearColor: { channels: RGB, interpolation: 'cubic' },
 }
@@ -268,8 +279,13 @@ export const SequenceTrack = z
   ])
   .refine(track => track.channels.length === trackFacts(track).channels.length, {
     message:
-      'a track holds one channel per value of what it drives (transform: 9, colours: 3, a number or a bool: 1)',
+      'a track holds one channel per value of what it drives (transform: 9, colours: 3, a number, a bool or an option: 1)',
   })
+  .refine(
+    track =>
+      track.property !== 'field' || (track.type === 'enum') === (track.options !== undefined),
+    { message: 'an enum track lists its options, and no other track has any' },
+  )
 export type SequenceTrack = z.infer<typeof SequenceTrack>
 export type FieldTrack = Extract<SequenceTrack, { property: 'field' }>
 

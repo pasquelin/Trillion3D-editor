@@ -57,7 +57,18 @@
     "missing": "{{name}}（不在场景中）",
     "missingHint": "此 Actor 不在序列的标签页所显示的场景中：其轨道不会移动任何东西",
     "addTrackMenu": "添加轨道",
-    "addTrackMenuHint": "为此 Actor 再添加一个可动画属性：可见性、灯光、颜色、视角",
+    "addTrackMenuHint": "为此 Actor 再添加一个可动画属性：其位置、可见性，或其对象、材质、灯光或相机的任意引擎设置",
+    "targets": {
+      "actor": "Actor",
+      "object": "对象",
+      "material": "材质",
+      "light": "灯光",
+      "camera": "相机"
+    },
+    "trackTaken": "此 Actor 已有该轨道：关键帧会放入其中。",
+    "pickerSearch": "搜索…",
+    "pickerSearchHint": "输入其名称、功能或所属分组中的字词；方向键浏览列表，回车选取高亮的行",
+    "pickerNothing": "没有此名称的内容",
     "property": {
       "transform": "变换",
       "visible": "可见性",

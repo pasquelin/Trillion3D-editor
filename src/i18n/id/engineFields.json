@@ -2211,7 +2211,44 @@
         "version": "Penghitung yang bertambah setiap kali ditulis; dunia membandingkannya untuk tahu kapan mengecat ulang mesh yang memakai material ini. Secara default, mesin yang memilih.",
         "needsUpdate": "Meminta mesh yang memakai material ini dicat ulang, seperti setelah perubahan material, tanpa menunggu penulisan lain. Secara default, mesin yang memilih.",
         "domain": "Domain tempat material ditulis: “Volume” memasukkannya sebagai voksel ke dalam volume kabut di tempat meshnya berada, tanpa menggambar permukaan; “Permukaan”, “Fungsi cahaya” dan “Pascaproses” adalah domain lainnya. Secara bawaan, mesin yang memilih.",
-        "sky": "Menjadikan permukaan ini langit: ia menampilkan warna dan gambarnya apa adanya, tanpa menerima cahaya dan tanpa memproyeksikan bayangan. Atmosfer tidak menambahkan miliknya di sana, kabut dan awan lewat di depannya, dan cahaya langit waktu nyata melihatnya. Untuk bola yang dilihat dari dalam yang memakai gambar atau video langit."
+        "sky": "Menjadikan permukaan ini langit: ia menampilkan warna dan gambarnya apa adanya, tanpa menerima cahaya dan tanpa memproyeksikan bayangan. Atmosfer tidak menambahkan miliknya di sana, kabut dan awan lewat di depannya, dan cahaya langit waktu nyata melihatnya. Untuk bola yang dilihat dari dalam yang memakai gambar atau video langit.",
+        "albedo": "Bagian cahaya yang dihamburkan medium material volume, per kanal: putih menghamburkan semua cahaya yang ditahannya, hitam menyerapnya",
+        "extinction": "Bagian cahaya yang ditahan satu meter medium material volume: pada 0, nilai bawaan, tidak ada medium; makin tinggi, volume makin tebal dan buram",
+        "emissiveOnly": "Jika dicentang, material volume hanya berpendar dengan warna emisinya dan tidak menghamburkan cahaya yang melewatinya: sebuah pendar, bukan kabut",
+        "blendableLocation": "Tempat material bergabung ke gambar: sebelum atau sesudah kedalaman bidang, pada transparansi sesudahnya, pada gambar yang dibaca pantulan layar, sebelum bloom, menggantikan pemetaan nada, atau sesudahnya",
+        "blendablePriority": "Di antara material pada tempat yang sama, prioritas terendah digambar lebih dulu",
+        "blendableOutputAlpha": "Keluaran Opasitas dari graf memadukan material di atas gambar; jika tidak dicentang, warnanya menggantikan gambar",
+        "isBlendable": "Jika dicentang, material pascaproses yang ditambahkan dua kali melebur parameternya menurut bobot setiap penambahan; jika tidak, setiap penambahan diterapkan pada gambar apa adanya, satu demi satu",
+        "disablePreExposureScale": "Jika dicentang, material pascaproses membaca gambar dan menulis warnanya apa adanya, tanpa eksposur yang diterapkan pada gambar: untuk warna yang tepat di layar",
+        "enableStencilTest": "Jika dicentang, material pascaproses hanya memproses piksel yang stencil kustomnya lolos perbandingan dengan nilai acuan: untuk menyentuh objek tertentu saja, yang menulis kedalaman kustomnya",
+        "stencilCompare": "Cara nilai acuan dibandingkan dengan stencil kustom setiap piksel: piksel diproses di tempat perbandingan itu terpenuhi",
+        "stencilRefValue": "Angka, dari 0 sampai 255, yang dibandingkan dengan stencil kustom setiap piksel saat uji stencil dicentang",
+        "shininess": "Ukuran pantulan: makin tinggi nilainya, makin kecil dan tajam titik kilaunya",
+        "shadingModel": "Cara cahaya menerangi setiap piksel material; “Dari graf” membiarkan keluaran Model shading dari graf memilihnya, piksel demi piksel",
+        "subsurfaceOpacity": "Dari 0, material tempat cahaya menyebar jauh di bawah kulit, sampai 1, material padat tempat cahaya cepat berhenti",
+        "irisMask": "Bagian permukaan yang merupakan iris, dari 0, putih mata, sampai 1, seluruh iris",
+        "irisDistance": "Seberapa dalam iris berada di belakang kornea, dari 0 sampai 1: yang membuat pantulan cahaya di mata tampak cekung",
+        "transmission": "Bagian cahaya yang menembus permukaan, seperti kaca (transmisi): 0 buram, 1 sepenuhnya transparan, pantulannya tetap ada. Di atas 0, refraksi dan ketebalan muncul, dan bulu halus kain menghilang",
+        "ior": "Seberapa besar cahaya membelok saat masuk (indeks bias, IOR): 1,33 untuk air, 1,5 untuk kaca, 2,4 untuk berlian",
+        "thickness": "Ketebalan volume yang dilintasi, dalam meter bentuk: makin tebal, makin terdistorsi apa yang ada di belakangnya",
+        "anisotropy": "Seberapa besar pantulan permukaan fisik memanjang di sepanjang tangennya, dari 0 sampai 1: logam yang disikat, rambut. Kanal biru peta anisotropi mengalikannya",
+        "anisotropyRotation": "Ke arah mana pantulan memanjang, dalam derajat dari tangen ke bitangen; kanal merah dan hijau peta anisotropi memutarnya lagi",
+        "clearcoat": "Selapis pernis bening di atas material, seperti pada bodi mobil: 0 tidak ada, 1 penuh. Di atas 0, kekasarannya muncul dan bulu halus kain menghilang",
+        "clearcoatRoughness": "Dari 0, pernis halus dengan pantulan tajam, sampai 1, pernis doff",
+        "sheen": "Bulu halus kain, beludru atau wol (sheen): di atas 0, permukaan diterangi seperti kain, dan warna serta bagiannya muncul",
+        "sheenColor": "Warna bulu halus kain, paling terlihat pada cahaya miring",
+        "sheenRoughness": "Bagian bulu halus dalam pantulan, dari 0, pantulan biasa, sampai 1, hanya bulu halus",
+        "specularIntensity": "Kekuatan pantulan material nonlogam (spekular): 0,5 memberi 4 % yang biasa, 1 dua kalinya, 0 tanpa pantulan; logam mengabaikannya",
+        "aoMapIntensity": "Seberapa besar peta oklusi (kanal merahnya) menggelapkan cahaya ambien di cekungan, dari 0, tanpa efek, sampai 1, penuh",
+        "wireframe": "Hanya menggambar sisi segitiga bentuk, seperti maket kerangka kawat",
+        "flatShading": "Memberi setiap segitiga satu rona saja, sehingga memperlihatkan faset alih-alih permukaan halus",
+        "size": "Ukuran tempat setiap titik material titik digambar; jika Mengecil di kejauhan dicentang, titik mengecil seiring jarak seperti objek",
+        "sizeAttenuation": "Jika dicentang, titik dan sprite mengecil seiring jarak, seperti objek adegan; jika tidak, ukurannya di layar tetap sama",
+        "rotation": "Seberapa besar gambar sprite diputar di layar, dalam derajat, berlawanan arah jarum jam",
+        "linewidth": "Lebar garis dalam piksel layar, sama pada jarak berapa pun",
+        "dashSize": "Panjang setiap garis putus-putus, dalam satuan dunia di sepanjang garis",
+        "gapSize": "Panjang celah di antara dua garis putus-putus, dalam satuan dunia di sepanjang garis",
+        "scale": "Seberapa besar jarak di sepanjang garis putus-putus diregangkan: pada 2, garis dan celah menjadi dua kali lebih pendek"
       },
       "light": {
         "color": "Apa yang dipancarkan lampu: ia mewarnai semua yang diterangi, dan perubahan langsung berlaku pada adegan. Secara default, mesin yang memilih.",
@@ -2519,7 +2556,8 @@
         "overscan": "Seberapa lebih lebar dari bidang pandangnya kamera menggambar, dari 0 hingga 1: setiap setengah sisi gambar bertambah sebesar bagian itu",
         "fitAspect": "Jika dicentang, kamera ortografik mempertahankan tinggi dan pusat kotaknya dan mengambil lebarnya dari bentuk gambar: layar yang diubah ukurannya tidak pernah meregangkan gambar",
         "constrainAspectRatio": "Jika dicentang, gambar mempertahankan bentuk yang disebut rasio aspeknya, dengan bilah hitam di sekelilingnya, apa pun layarnya",
-        "postProcessBlendWeight": "Seberapa besar pascaproses milik kamera yang diambil tampilan dari pascaproses dunia, dari 0 hingga 1"
+        "postProcessBlendWeight": "Seberapa besar pascaproses milik kamera yang diambil tampilan dari pascaproses dunia, dari 0 hingga 1",
+        "projection": "Pada perspektif, yang jauh tampak lebih kecil; pada ortografik, semuanya tetap berukuran sama dan kamera melihat kotak yang dibatasi tepi kiri, kanan, atas, dan bawahnya"
       }
     },
     "compiler": {
@@ -4895,7 +4933,44 @@
           "version": "Versi Material",
           "needsUpdate": "Paksa Pembaruan",
           "domain": "Domain Material",
-          "sky": "Langit"
+          "sky": "Langit",
+          "albedo": "Albedo volume",
+          "extinction": "Ekstingsi (/m)",
+          "emissiveOnly": "Hanya emisi",
+          "blendableLocation": "Tempat pascaproses",
+          "blendablePriority": "Prioritas pascaproses",
+          "blendableOutputAlpha": "Keluaran alfa",
+          "isBlendable": "Parameter dilebur",
+          "disablePreExposureScale": "Tanpa pra-eksposur",
+          "enableStencilTest": "Uji stencil",
+          "stencilCompare": "Perbandingan stencil",
+          "stencilRefValue": "Acuan stencil",
+          "shininess": "Kilap",
+          "shadingModel": "Model shading",
+          "subsurfaceOpacity": "Kepadatan dalam",
+          "irisMask": "Bagian iris",
+          "irisDistance": "Cekungan iris",
+          "transmission": "Transparansi",
+          "ior": "Refraksi",
+          "thickness": "Ketebalan (m)",
+          "anisotropy": "Anisotropi",
+          "anisotropyRotation": "Rotasi anisotropi (°)",
+          "clearcoat": "Pernis bening",
+          "clearcoatRoughness": "Kekasaran pernis",
+          "sheen": "Bulu halus kain",
+          "sheenColor": "Warna bulu halus",
+          "sheenRoughness": "Bagian bulu halus",
+          "specularIntensity": "Kekuatan pantulan",
+          "aoMapIntensity": "Kekuatan oklusi",
+          "wireframe": "Kerangka kawat",
+          "flatShading": "Faset",
+          "size": "Ukuran titik",
+          "sizeAttenuation": "Mengecil di kejauhan",
+          "rotation": "Rotasi sprite (°)",
+          "linewidth": "Ketebalan garis",
+          "dashSize": "Panjang garis putus",
+          "gapSize": "Panjang celah",
+          "scale": "Skala garis putus-putus"
         },
         "light": {
           "color": "Warna",
@@ -5203,7 +5278,8 @@
           "overscan": "Luapan",
           "fitAspect": "Kotak disesuaikan dengan gambar",
           "constrainAspectRatio": "Paksakan rasio aspek",
-          "postProcessBlendWeight": "Bobot pascaproses"
+          "postProcessBlendWeight": "Bobot pascaproses",
+          "projection": "Proyeksi"
         }
       },
       "compiler": {
@@ -6848,6 +6924,40 @@
             "lightFunction": "Fungsi cahaya",
             "postProcess": "Pascaproses",
             "deferredDecal": "Decal tertunda"
+          },
+          "blendableLocation": {
+            "sceneColorBeforeDof": "Sebelum kedalaman bidang",
+            "sceneColorAfterDof": "Sesudah kedalaman bidang",
+            "translucencyAfterDof": "Pada transparansi, sesudah kedalaman bidang",
+            "ssrInput": "Gambar yang dibaca pantulan layar",
+            "sceneColorBeforeBloom": "Sebelum bloom",
+            "replacingTonemapper": "Menggantikan pemetaan nada",
+            "sceneColorAfterTonemapping": "Sesudah pemetaan nada"
+          },
+          "stencilCompare": {
+            "less": "Kurang dari",
+            "lessEqual": "Kurang dari atau sama dengan",
+            "greater": "Lebih dari",
+            "greaterEqual": "Lebih dari atau sama dengan",
+            "equal": "Sama dengan",
+            "notEqual": "Tidak sama dengan",
+            "never": "Tidak pernah"
+          },
+          "shadingModel": {
+            "unlit": "Tidak diterangi",
+            "defaultLit": "Bawaan",
+            "subsurface": "Subpermukaan",
+            "preintegratedSkin": "Kulit praintegrasi",
+            "clearCoat": "Pernis bening",
+            "subsurfaceProfile": "Profil subpermukaan (kulit)",
+            "twoSidedFoliage": "Vegetasi dua sisi",
+            "hair": "Rambut",
+            "cloth": "Kain",
+            "eye": "Mata",
+            "singleLayerWater": "Air satu lapis",
+            "thinTranslucent": "Tembus cahaya tipis",
+            "toon": "Kartun",
+            "fromMaterialExpression": "Dari graf"
           }
         },
         "object": {
@@ -6919,6 +7029,12 @@
           "targetBehavior": {
             "include": "Hanya ini",
             "exclude": "Semua kecuali ini"
+          }
+        },
+        "camera": {
+          "projection": {
+            "perspective": "Perspektif",
+            "orthographic": "Ortografik"
           }
         }
       },
