@@ -1,11 +1,13 @@
 import { useEffect, useMemo } from 'react'
 import { cachedOn } from '@/engines/core/cachedOn'
-import type { BorrowedViewport } from '@/engine/viewport'
+import type { Viewport } from '@/engine/viewport'
 import { createSequencePreview, type SequencePreview } from '@/features/sequencer/sequencePreview'
+import { actedScene } from '@/features/sequencer/workingScene'
+import type { Level } from '@/model/level'
 import type { Sequence } from '@/model/sequence'
 import { useComposedSequence } from './useComposedSequence'
 import { useEditorStore } from '@/stores/editor'
-import { documentIn, SCENE_DOCUMENT, useLevelStore } from '@/stores/level'
+import { useLevelStore } from '@/stores/level'
 import { setPlaying } from '@/features/sequencer/sequencePlayback'
 import {
   patchSequencerView,
@@ -16,24 +18,30 @@ import {
 import { useSequenceViewOptions } from '@/stores/sequenceView'
 
 /** One preview per view of a sequence's tab: it holds what was written. */
-const previews = new WeakMap<BorrowedViewport, SequencePreview>()
+const previews = new WeakMap<Viewport, SequencePreview>()
 
-const previewFor = (viewport: BorrowedViewport): SequencePreview =>
+const previewFor = (viewport: Viewport): SequencePreview =>
   cachedOn(previews, viewport, () => createSequencePreview(viewport))
 
 /**
- * The sequence of a tab previewed in that tab's view of the scene (`viewport`): the frame under the
- * head, seen in every view of the scene's world, and the camera on air in this view alone when the
- * cuts are locked. Only on the scene it animates, never while the game plays; what it wrote goes
- * back to the scene file's values when it stops (the engine's sequence completes its tracks).
+ * The sequence of a tab previewed in that tab's view (`viewport`): the frame under the head, and
+ * the camera on air in this view alone when the cuts are locked. On the open scene's world —
+ * seen in every view of it —, or on a `stage` of the sequence's own, which draws `stage`: a binding
+ * whose actor is not in the world shown plays nothing, the rest plays. Never while the game plays;
+ * what it wrote goes back to the scene file's values when it stops (the engine's sequence
+ * completes its tracks).
  */
 export function useSequencePreview(
-  viewport: BorrowedViewport,
+  viewport: Viewport,
   path: string,
   sequence: Sequence | null,
+  stage: Level | null,
 ): void {
-  // The scene's, whichever level document is edited: a model's tab in front edits its own.
-  const level = useLevelStore(state => documentIn(state, SCENE_DOCUMENT)?.level ?? null)
+  // The scene the sequence acts on, whichever level document is edited: a model's tab in front
+  // edits its own.
+  const levelId = sequence?.levelId ?? null
+  const scene = useLevelStore(state => (stage ? null : (actedScene(levelId, state)?.level ?? null)))
+  const level = stage ?? scene
   // The playhead of a scrub, a key or a click. While the engine's sequence plays, the playhead is
   // its own head handed to the store each frame: null then, so that the head moving does not run
   // this again every frame — only what the engine did not tell does.
@@ -68,11 +76,7 @@ export function useSequencePreview(
   }, [path])
 
   useEffect(() => {
-    // The scene it animates is the open one; a sequence of no scene (sounds and events alone) is
-    // previewed on whichever is open. One of another scene is refused by `levelSequence.play`.
-    const levelId = composed?.sequence.levelId
-    const scene = level && (levelId === null || levelId === level.id) ? level : null
-    if (!scene || !composed || playing) {
+    if (!level || !composed || playing) {
       // The engine's sequence moves the head: with nothing to play it on, the head stays. A view
       // that never previewed has nothing to end: none is made just to end it.
       previews.get(viewport)?.end()
@@ -82,7 +86,7 @@ export function useSequencePreview(
     previewFor(viewport).show({
       composed,
       time: sequencerViewOf(path).playhead,
-      level: scene,
+      level,
       lockCuts,
       loop,
       playing: running,
@@ -95,7 +99,7 @@ export function useSequencePreview(
   useEffect(() => () => previews.get(viewport)?.end(), [viewport, path])
 
   // And with its view, while that still stands — closed before React lets go of this, as its tab
-  // goes: what was written goes back, and the scene's world, which stays, would call it each frame.
+  // goes: what was written goes back, and the world, which may stay, would call it each frame.
   useEffect(() => {
     const letGo = () => {
       const preview = previews.get(viewport)

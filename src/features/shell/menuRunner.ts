@@ -1,6 +1,7 @@
 import { act, actionNamed } from '@/core/actions/registry'
 import { i18n } from '@/i18n/i18n'
 import { createDocumentOfKind } from '@/features/document/newDocument'
+import { placementOf } from '@/features/place/placement'
 import { frontStepRefusal, HISTORY_STORES } from '@/features/history/historySources'
 import { useProjectStore } from '@/stores/project'
 import { COMMANDS } from './commands'
@@ -19,8 +20,8 @@ function flipped(toggle: MenuToggle): Record<string, unknown> {
 type ActionRow = Extract<MenuRowEntry, { type: 'action' }>
 
 /**
- * What a row acts on: the tab in front (the menus, the keys), or the level whatever is in front
- * (the Outliner's actor menu and the viewport's tool column, which act on the level's actors).
+ * What a row acts on: the tab in front (the menus, the keys, the viewport's tool column), or the
+ * level whatever is in front (the Outliner's actor menu, which acts on the level's actors).
  */
 export type RowTarget = 'front' | 'level'
 
@@ -35,13 +36,18 @@ function frontRun(entry: ActionRow, target: RowTarget): (() => void) | 'level' |
   return run ?? (meets('levelDocument', panelStateOf()) ? 'level' : null)
 }
 
+/** The action a row runs and its input: a placement's, where the tab in front places (`places`). */
+const aimOf = (entry: ActionRow): { action: string; input: unknown } =>
+  entry.places ? placementOf(entry.input ?? {}) : { action: entry.action, input: entry.input ?? {} }
+
 /** What choosing a menu entry (or pressing its shortcut) does. */
 export function runEntry(entry: MenuEntry, target: RowTarget = 'front'): void {
   switch (entry.type) {
     case 'action': {
       const run = frontRun(entry, target)
-      if (run === 'level') act(entry.action, entry.input ?? {}, 'menu')
-      else run?.()
+      if (run !== 'level') return run?.()
+      const { action, input } = aimOf(entry)
+      act(action, input, 'menu')
       return
     }
     case 'command':
@@ -78,7 +84,7 @@ export function entryUnavailable(entry: MenuEntry, target: RowTarget = 'front'):
     if (run === null) return refused ?? i18n.t('menus.notInFront')
     if (run !== 'level') return refused
   }
-  const action = actionNamed(entry.action)
+  const action = actionNamed(entry.type === 'action' ? aimOf(entry).action : entry.action)
   if (!action) return i18n.t('menus.notBuilt')
   return refusalInWords(action.unavailable?.()) ?? stepless ?? entry.refuses?.() ?? null
 }

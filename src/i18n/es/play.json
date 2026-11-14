@@ -34,8 +34,8 @@
       "addHint": "Dar a este actor algo que hacer durante la partida: girar, ir y venir, o seguir un script",
       "remove": "Desacoplar",
       "removeHint": "Quitar este componente del actor, con sus ajustes",
-      "empty": "Este actor no hace nada durante la partida.",
-      "emptyHint": "Un componente dice lo que el actor HACE, mientras que su tipo dice lo que dibuja."
+      "empty": "Ningún componente.",
+      "emptyHint": "Un componente da al actor algo que hacer durante la partida (girar, ir y venir, seguir un script), además de lo que hace su tipo."
     },
     "components": {
       "script": {

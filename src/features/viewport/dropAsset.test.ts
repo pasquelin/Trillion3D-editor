@@ -10,14 +10,22 @@ import type { Viewport } from '@/engine/viewport'
 import { useCompileStore, type CompileJob } from '@/features/compile/compileStore'
 import { i18n } from '@/i18n/i18n'
 import { createActor, emptyLevel } from '@/model/factory'
-import { openLevel, useLevelStore } from '@/stores/level'
+import { closeLevel, openLevel, useLevelStore } from '@/stores/level'
 import { compileJob } from '@/testing/compileJob-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { openInStore } from '@/testing/project-fixtures'
 import { basename } from '@/vfs/types'
 import { PLACE_MIME } from '@/features/place/placeItems'
 import { dragTransfer } from '@/helpers/drag-fixtures'
-import { dropAsset, droppedPlacement, dropPlacement } from './dropAsset'
+import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { emptySequence } from '@/model/sequence'
+import {
+  dropAsset,
+  droppedPlacement,
+  dropPlacement,
+  sequenceSceneDrops,
+  stageDrops,
+} from './dropAsset'
 
 const mocks = vi.hoisted(() => ({
   runAction: vi.fn(),
@@ -398,23 +406,23 @@ describe('a drop that waited', () => {
   })
 })
 
-describe('a Place Actors item dropped on the view', () => {
-  const placement = () => {
-    const transfer = dragTransfer()
-    transfer.setData(PLACE_MIME, JSON.stringify({ kind: 'camera' }))
-    const dropped = droppedPlacement(transfer)
-    if (!dropped) throw new Error('No placement read')
-    return dropped
-  }
+/** An actor of Place Actors, a camera unless told, as its drag carries it. */
+const placement = (kind = 'camera') => {
+  const transfer = dragTransfer()
+  transfer.setData(PLACE_MIME, JSON.stringify({ kind }))
+  const dropped = droppedPlacement(transfer)
+  if (!dropped) throw new Error('No placement read')
+  return dropped
+}
 
+describe('a Place Actors item dropped on the view', () => {
   it('lands where it fell', async () => {
     await dropPlacement(viewport, placement(), 10, 20)
 
-    expect(mocks.act).toHaveBeenCalledWith(
-      'level.addActor',
-      { kind: 'camera', position: [1, 2, 3] },
-      'ui',
-    )
+    expect(mocks.act).toHaveBeenCalledWith('level.addActor', {
+      kind: 'camera',
+      position: [1, 2, 3],
+    })
   })
 
   it('says it missed when the view could not say where it fell', async () => {
@@ -429,5 +437,158 @@ describe('a Place Actors item dropped on the view', () => {
 
     expect(mocks.act).not.toHaveBeenCalled()
     said('content.log.dropMissed', i18n.t('details.kinds.camera'))
+  })
+})
+
+describe('a drop on a sequence’s stage', () => {
+  const SEQUENCE = 'Sequences/Film.seq.json'
+  const tab = { open: true }
+  const stage = () => stageDrops(SEQUENCE, () => tab.open)
+  const spawned = (input: Record<string, unknown>) => [
+    'levelSequence.spawn',
+    { ...input, path: SEQUENCE },
+  ]
+
+  beforeEach(() => {
+    tab.open = true
+  })
+
+  // What a drop on the scene's view adds to the scene, the stage makes the sequence's own: no scene
+  // is needed, the sequence carries it.
+  it('makes what makes an actor an actor the sequence brings itself, where it fell', async () => {
+    closeLevel()
+
+    await dropPlacement(viewport, placement(), 10, 20, stage())
+    await dropAsset(viewport, asset('Audio/wind.mp3', 'audio'), 10, 20, stage())
+    await dropAsset(viewport, asset(MANIFEST, 'model'), 10, 20, stage())
+
+    expect(mocks.act.mock.calls).toEqual([
+      spawned({ kind: 'camera', position: [1, 2, 3] }),
+      spawned({ kind: 'ambientSound', position: [1, 2, 3], patch: { sound: 'Audio/wind.mp3' } }),
+      spawned({ kind: 'model', name: 'robot', position: [1, 2, 3], patch: { source: MANIFEST } }),
+    ])
+  })
+
+  it('refuses what makes no actor as the scene’s view refuses it, dressing nothing under it', async () => {
+    await dropAsset(viewport, asset('Materials/stone.png', 'texture'), 10, 20, stage())
+
+    expect(mocks.act).not.toHaveBeenCalled()
+    expect(mocks.writeLog).toHaveBeenCalledWith(
+      'warning',
+      'viewport',
+      i18n.t('viewport.dropRefused', { name: 'Materials/stone.png' }),
+    )
+  })
+
+  // What only a scene holds would be refused there: said as any drop with nothing to do there.
+  it('refuses what only a scene holds, making nothing', async () => {
+    await dropPlacement(viewport, placement('playerStart'), 10, 20, stage())
+
+    expect(mocks.act).not.toHaveBeenCalled()
+    expect(mocks.writeLog).toHaveBeenCalledWith(
+      'warning',
+      'viewport',
+      i18n.t('viewport.dropRefused', { name: i18n.t('details.kinds.playerStart') }),
+    )
+  })
+
+  // A Level Sequence makes a Sequence Player, which plays it in the scene holding it: a scene's alone.
+  it('refuses a Level Sequence, whose player only a scene holds, making nothing', async () => {
+    await dropAsset(viewport, asset('Sequences/Intro.seq.json', 'levelSequence'), 10, 20, stage())
+
+    expect(mocks.act).not.toHaveBeenCalled()
+    expect(mocks.writeLog).toHaveBeenCalledWith(
+      'warning',
+      'viewport',
+      i18n.t('viewport.dropRefused', { name: 'Sequences/Intro.seq.json' }),
+    )
+  })
+
+  // As on every other view: a scene dropped opens.
+  it('opens a scene dropped on it', async () => {
+    await dropAsset(viewport, asset('Scenes/Other.scene.json', 'level'), 10, 20, stage())
+
+    expect(mocks.act.mock.calls).toEqual([['level.open', { path: 'Scenes/Other.scene.json' }]])
+    expect(mocks.writeLog).not.toHaveBeenCalled()
+  })
+
+  it('compiles a model before it lands, and misses once its tab closed meanwhile', async () => {
+    compiles([job('c1', 'compiling')])
+    await dropAsset(viewport, asset('Models/robot.glb', 'model'), 10, 20, stage())
+    expect(mocks.act).toHaveBeenCalledWith(
+      'levelSequence.spawn',
+      expect.objectContaining({ kind: 'model', patch: { source: MANIFEST }, path: SEQUENCE }),
+    )
+    mocks.act.mockReset()
+
+    compiles([job('c1', 'compiling')], 'done', () => (tab.open = false))
+    await dropAsset(viewport, asset('Models/robot.glb', 'model'), 10, 20, stage())
+
+    expect(mocks.act).not.toHaveBeenCalled()
+    said('content.log.dropMissed')
+  })
+})
+
+describe('a drop on an actor a sequence carries', () => {
+  const SEQUENCE = 'Sequences/Film.seq.json'
+  const OTHER = 'Sequences/Other.seq.json'
+  // Every hit falls on « box »: here, the sequence's own stand-in.
+  const ghost = { ...createActor('mesh'), id: 'box' }
+  const dressed = (patch: Record<string, unknown>) => [
+    'levelSequence.updateSpawn',
+    { path: SEQUENCE, actorId: 'box', patch },
+  ]
+  const stone = () => asset('Materials/stone.png', 'texture')
+  const rust = () => asset('Materials/Rust.mat.json', 'material')
+
+  beforeEach(() => {
+    sequenceDocuments.hold(SEQUENCE, {
+      ...emptySequence('custom', null),
+      bindings: [{ id: 'b', actorId: ghost.id, name: 'Ghost', tracks: [], spawn: ghost }],
+    })
+    sequenceDocuments.hold(OTHER, emptySequence('custom', null))
+  })
+
+  afterEach(() => {
+    sequenceDocuments.forget(SEQUENCE)
+    sequenceDocuments.forget(OTHER)
+  })
+
+  // As a mesh of the scene is dressed: a picture paints it, a material file is worn.
+  it('dresses its template on the sequence’s stage', async () => {
+    const stage = stageDrops(SEQUENCE, () => true)
+    await dropAsset(viewport, stone(), 10, 20, stage)
+    await dropAsset(viewport, rust(), 10, 20, stage)
+
+    expect(mocks.act.mock.calls).toEqual([
+      dressed({ material: { map: 'Materials/stone.png' } }),
+      dressed({ materialFile: 'Materials/Rust.mat.json' }),
+    ])
+  })
+
+  // A lamp wears no material, and a script is a scene's component: refused, nothing changed.
+  it('refuses what its template does not take', async () => {
+    const lamp = { ...createActor('light', { light: 'point' }), id: 'box' }
+    sequenceDocuments.hold(SEQUENCE, {
+      ...emptySequence('custom', null),
+      bindings: [{ id: 'b', actorId: lamp.id, name: 'Lamp', tracks: [], spawn: lamp }],
+    })
+    const stage = stageDrops(SEQUENCE, () => true)
+    await dropAsset(viewport, stone(), 10, 20, stage)
+    await dropAsset(viewport, asset('Scripts/spin.ts', 'script'), 10, 20, stage)
+
+    expect(mocks.act).not.toHaveBeenCalled()
+  })
+
+  // The scene's world in its tab draws its stand-ins: what falls on one dresses it, what falls
+  // on the scene's actors dresses them as ever.
+  it('dresses its template in the scene’s world its tab shows, the scene’s own as ever', async () => {
+    await dropAsset(viewport, stone(), 10, 20, sequenceSceneDrops(SEQUENCE))
+    await dropAsset(viewport, rust(), 10, 20, sequenceSceneDrops(OTHER))
+
+    expect(mocks.act.mock.calls).toEqual([
+      dressed({ material: { map: 'Materials/stone.png' } }),
+      ['material.assign', { actorId: 'box', path: 'Materials/Rust.mat.json' }],
+    ])
   })
 })

@@ -24,7 +24,8 @@
     },
     "modeName": "编辑器模式",
     "modeSection": "{{mode}} · {{section}}",
-    "bookmarkNone": "此场景中该数字下没有书签：请先设置一个。"
+    "bookmarkNone": "此场景中该数字下没有书签：请先设置一个。",
+    "dropRefused": "在这里无法处理 {{name}}：此视图在其被放下的位置用不上它。"
   },
   "sceneTools": {
     "select": "选择",
@@ -43,6 +44,7 @@
     "duplicateHint": "在原位放一份选择内容的副本",
     "groupHint": "把选择内容归入同一个组",
     "deleteHint": "把选中的内容从场景中移除",
+    "deleteSequenceHint": "删除序列中选中的内容：优先删除在条带中选中的关键帧、摄像机剪切或块，否则删除选中的序列自身 Actor 及指向它的剪切，再否则删除标签页所显示场景中选中的 Actor",
     "quadHint": "把视口分成四个视图",
     "snap": "全部吸附",
     "snapHint": "一次开启或关闭全部吸附。上面那条栏可以逐个设置",

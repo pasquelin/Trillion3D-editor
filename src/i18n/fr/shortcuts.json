@@ -285,7 +285,7 @@
     },
     "levelSequenceNew": {
       "title": "Nouvelle séquence",
-      "help": "Ouvre la fenêtre Nouveau document sur la séquence : son nom, son modèle et son dossier"
+      "help": "Ouvre la fenêtre Nouveau document sur la séquence : son nom, son modèle, sa scène de travail et son dossier"
     },
     "sequencerAddKey": {
       "title": "Poser une clé",

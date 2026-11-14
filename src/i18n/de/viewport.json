@@ -24,7 +24,8 @@
     },
     "modeName": "Editormodus",
     "modeSection": "{{mode}} · {{section}}",
-    "bookmarkNone": "Kein Lesezeichen unter dieser Ziffer in dieser Szene. Setzen Sie zuerst eines."
+    "bookmarkNone": "Kein Lesezeichen unter dieser Ziffer in dieser Szene. Setzen Sie zuerst eines.",
+    "dropRefused": "Mit {{name}} ist hier nichts zu tun: Diese Ansicht kann es dort, wo es abgelegt wurde, nicht verwenden."
   },
   "sceneTools": {
     "select": "Auswählen",
@@ -43,6 +44,7 @@
     "duplicateHint": "Setzt eine Kopie der Auswahl an dieselbe Stelle",
     "groupHint": "Ordnet die Auswahl unter einer Gruppe ein",
     "deleteHint": "Nimmt das Ausgewählte aus der Szene",
+    "deleteSequenceHint": "Entfernt, was in der Sequenz ausgewählt ist: zuerst die im Band gewählten Keys, Kameraschnitte oder Blöcke, sonst den gewählten eigenen Akteur und die Schnitte zu ihm, sonst die in der Szene ausgewählten Akteure, die der Tab zeigt",
     "quadHint": "Teilt den Viewport in vier Ansichten",
     "snap": "Alle Fangarten",
     "snapHint": "Schaltet die Fangarten auf einmal ein oder aus. Die Leiste darüber stellt sie einzeln ein",

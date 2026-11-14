@@ -73,7 +73,7 @@ export function usePlayGame(
           onPause: gamePaused,
         })
         attachGame(game)
-        const stopWatching = watchFrames(game.world)
+        const stopWatching = watchFrames(game.world, engine)
         const stats = followEngineStats(game.world)
         stopFollowing = () => {
           stopWatching()

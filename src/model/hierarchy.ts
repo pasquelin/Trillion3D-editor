@@ -22,6 +22,21 @@ export function actorsById(level: Level): ReadonlyMap<string, Actor> {
 export const childrenOf = (level: Level, parentId: string | null): Actor[] =>
   level.actors.filter(actor => actor.parentId === parentId)
 
+const parents = new WeakMap<readonly Actor[], ReadonlySet<string>>()
+
+/**
+ * Whether `actor` hangs from a parent or holds children in `level`: through the level's parents,
+ * gathered once per actor list, so a row asking at each gizmo step scans nothing.
+ */
+export function inHierarchy(level: Level, actor: Actor): boolean {
+  const holding = cachedOn(
+    parents,
+    level.actors,
+    () => new Set(level.actors.flatMap(one => (one.parentId ? [one.parentId] : []))),
+  )
+  return Boolean(actor.parentId) || holding.has(actor.id)
+}
+
 /** A stretch of a skeleton: a bone towards one of its child bones, or alone (`null`) at a leaf. */
 type BoneLink = { bone: Actor; child: Actor | null }
 

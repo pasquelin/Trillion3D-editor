@@ -17,6 +17,11 @@ type SequencerView = {
   viewport: Viewport
   /** Picked keys (`<trackId>@<time>`), cuts, events, sounds, sub-sequences and animation sections (`cut:<id>`…). */
   selected: readonly string[]
+  /**
+   * The actor of its own picked — a spawnable, in the Outliner or its tab's view —, whose fields
+   * Details edits (`levelSequence.selectSpawn`); null for none.
+   */
+  spawnPicked: string | null
   /** The bindings whose tracks are shown under them. */
   expanded: readonly string[]
   /** The curve editor in the band's place, on the track of the key picked. */
@@ -38,6 +43,7 @@ const NEW_VIEW: SequencerView = {
   loop: false,
   viewport: DEFAULT_VIEWPORT,
   selected: [],
+  spawnPicked: null,
   expanded: [],
   curves: false,
   normalized: false,

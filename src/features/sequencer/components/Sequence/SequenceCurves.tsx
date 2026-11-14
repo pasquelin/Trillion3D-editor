@@ -1,10 +1,8 @@
 import { mdiChartBellCurveCumulative } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/EmptyState'
-import { keyRefParts } from '@/engines/timeline/sequenceBandRows'
 import type { Sequence } from '@/model/sequence'
-import { trackById } from '@/model/sequenceEdits'
-import { useSequencerView } from '@/stores/sequencer'
+import { useCurveTrack } from '../../bandPicks'
 import { SequenceCurvesCanvas } from './Curves/SequenceCurvesCanvas'
 
 /**
@@ -13,12 +11,8 @@ import { SequenceCurvesCanvas } from './Curves/SequenceCurvesCanvas'
  */
 export function SequenceCurves({ path, sequence }: { path: string; sequence: Sequence }) {
   const { t } = useTranslation()
-  const trackId = useSequencerView(
-    path,
-    view => view.selected.flatMap(id => keyRefParts(id) ?? [])[0]?.trackId ?? null,
-  )
-  const found = trackId ? trackById(sequence, trackId) : null
-  if (!found)
+  const track = useCurveTrack(path, sequence)
+  if (!track)
     return <EmptyState icon={mdiChartBellCurveCumulative} message={t('sequencer.curvesEmpty')} />
-  return <SequenceCurvesCanvas path={path} sequence={sequence} trackId={found.track.id} />
+  return <SequenceCurvesCanvas path={path} sequence={sequence} trackId={track.id} />
 }

@@ -285,7 +285,7 @@
     },
     "levelSequenceNew": {
       "title": "Sekuens baru",
-      "help": "Membuka jendela Dokumen baru untuk sekuens: nama, templat, dan foldernya"
+      "help": "Membuka jendela Dokumen baru untuk sekuens: namanya, templatnya, adegan kerjanya, dan foldernya"
     },
     "sequencerAddKey": {
       "title": "Tambahkan key",

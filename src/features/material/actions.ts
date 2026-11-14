@@ -63,7 +63,7 @@ import {
   type MaterialParameter,
 } from '@/model/materialParameters'
 import { resolveMaterial } from '@/runtime/materialFiles'
-import { useLevelStore } from '@/stores/level'
+import { noLevel, useLevelStore } from '@/stores/level'
 import { noProject, projectFs } from '@/stores/project'
 import { editorAssets } from '@/vfs/projectUrls'
 import { normalizePath } from '@/vfs/types'
@@ -500,7 +500,7 @@ const MATERIAL_FILE_ACTIONS: ActionDef[] = [
       open: z.boolean().default(false),
     }),
     risk: 'files',
-    unavailable: noProject,
+    unavailable: noLevel,
     run: async ({ actorId, name, folder, open }, source) => {
       const actor = useLevelStore.getState().level?.actors.find(one => one.id === actorId)
       if (!actor || actor.kind !== 'mesh')

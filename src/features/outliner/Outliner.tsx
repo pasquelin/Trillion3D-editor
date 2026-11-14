@@ -44,15 +44,17 @@ import { OutlinerRow } from './OutlinerRow'
 import { useActorFiles } from './actorFileRows'
 import { iconOf, KIND_TINTS } from './actorIcons'
 import { useFrontPath } from '@/features/shell/documents'
+import { usePickedSpawn } from '@/features/sequencer/pickedSpawn'
 import { sequenceDocuments } from '@/features/sequencer/sequenceDocuments'
+import { useStageInFront } from '@/features/sequencer/workingScene'
 import { useComposedSequence } from '@/hooks/useComposedSequence'
 
 /** The synthetic root. It is not an actor: it has no transform, no visibility and no delete. */
 const LEVEL_ROOT = 'level-root'
 /**
  * The group of what the sequence in front carries beside the scene — its stand-ins, its
- * sub-sequences' with them —, which its tab's view alone draws. Listed, not edited here: they are
- * the sequence's, worked in the Sequencer and its Details.
+ * sub-sequences' with them —, which its tab's view alone draws. Its own are picked here, and edited
+ * in Details on its template; none is moved, renamed or deleted here: they are the sequence's.
  */
 const SEQUENCE_ROOT = 'sequence-root'
 const NO_ACTORS: readonly Actor[] = []
@@ -85,23 +87,60 @@ function useSequenceElements(): readonly Actor[] {
   return kept.current
 }
 
-/** The level's actors as a tree — AI Desktop Studio's `Scene` and `SceneTree`. */
+/** The row of a stand-in of the sequence, apart from a scene's actor of the same id. */
+const spawnRow = (id: string): string => `${SEQUENCE_ROOT}:${id}`
+
+/**
+ * The rows of the actors the sequence `path` carries itself, each with its actor's id: the
+ * stand-ins it edits, picked. A sub-sequence's are its own sequence's to edit.
+ */
+function useOwnSpawnRows(path: string | null): ReadonlyMap<string, string> {
+  const bindings = sequenceDocuments.useEntries(state =>
+    path ? state.entries[path]?.value.bindings : undefined,
+  )
+  return useMemo(
+    () =>
+      new Map(
+        (bindings ?? []).flatMap(({ spawn }) => (spawn ? [[spawnRow(spawn.id), spawn.id]] : [])),
+      ),
+    [bindings],
+  )
+}
+
+/**
+ * The level's actors as a tree — AI Desktop Studio's `Scene` and `SceneTree`. A sequence's tab
+ * showing its own stage lists what the sequence carries alone, as its view shows it: no scene's
+ * actor, and no scene needed.
+ */
 export function Outliner() {
   const { t } = useTranslation()
   const open = useLevelStore(state => state.level !== null)
+  const stage = useStageInFront()
+  const elements = useSequenceElements()
 
-  if (!open) return <EmptyState icon={mdiFileTreeOutline} message={t('outliner.noLevel')} />
-  return <OutlinerTree />
+  if (stage && elements.length === 0)
+    return <EmptyState icon={mdiMovieOpenOutline} message={t('outliner.noStageActors')} />
+  if (!open && !stage)
+    return <EmptyState icon={mdiFileTreeOutline} message={t('outliner.noLevel')} />
+  return <OutlinerTree stage={stage} elements={elements} />
 }
 
-function OutlinerTree() {
+function OutlinerTree({ stage, elements }: { stage: boolean; elements: readonly Actor[] }) {
   const { t, i18n } = useTranslation()
   const language = i18n.language
   // The model's name, when a model open as a scene is edited: its tree's root.
   const model = useLevelStore(state => (editsModel(state) ? (state.level?.name ?? '') : null))
-  const actors = useActorsPosesAside()
-  const elements = useSequenceElements()
-  const selection = useLevelStore(state => state.selection)
+  const levelActors = useActorsPosesAside()
+  const actors = stage ? NO_ACTORS : levelActors
+  const sceneSelection = useLevelStore(state => state.selection)
+  // The sequence's own actors picked as the scene's are, one at a time: Details edits its template.
+  const sequencePath = useFrontPath('levelSequence')
+  const ownRows = useOwnSpawnRows(sequencePath)
+  const picked = usePickedSpawn(sequencePath)?.id
+  const selection = useMemo(
+    () => [...(stage ? NO_IDS : sceneSelection), ...(picked ? [spawnRow(picked)] : [])],
+    [stage, sceneSelection, picked],
+  )
   const renaming = useOutlinerRename(state => state.renaming)
   // What each row's ↗ and the context menu open, asked per row drawn.
   const filesOf = useActorFiles()
@@ -138,13 +177,22 @@ function OutlinerTree() {
 
   const items = useMemo<OutlinerItem[]>(
     () => [
-      { id: LEVEL_ROOT, parentId: null, actor: null },
-      ...actors.map(actor => ({ id: actor.id, parentId: actor.parentId ?? LEVEL_ROOT, actor })),
+      // A stage is no scene: no root of one, and none of its actors.
+      ...(stage
+        ? []
+        : [
+            { id: LEVEL_ROOT, parentId: null, actor: null },
+            ...actors.map(actor => ({
+              id: actor.id,
+              parentId: actor.parentId ?? LEVEL_ROOT,
+              actor,
+            })),
+          ]),
       ...(elements.length > 0
         ? [
             { id: SEQUENCE_ROOT, parentId: null, actor: null },
             ...elements.map(element => ({
-              id: `${SEQUENCE_ROOT}:${element.id}`,
+              id: spawnRow(element.id),
               parentId: SEQUENCE_ROOT,
               actor: null,
               element,
@@ -152,7 +200,7 @@ function OutlinerTree() {
           ]
         : []),
     ],
-    [actors, elements],
+    [stage, actors, elements],
   )
   // Read by the filter alone: « Only Selected » follows the selection, nothing else does.
   const selectedForFilter = view.selectedOnly ? selection : NO_IDS
@@ -216,7 +264,10 @@ function OutlinerTree() {
     const level = useLevelStore.getState().level
     const wanted = parentId === LEVEL_ROOT ? null : parentId
     if (!level) return
-    const allowed = ids.filter(id => wanted === null || !isWithin(level, wanted, id))
+    // The sequence's own are no scene's to file: a batch taken with one leaves it behind.
+    const allowed = ids.filter(
+      id => !ownRows.has(id) && (wanted === null || !isWithin(level, wanted, id)),
+    )
     if (allowed.length === 0) return
 
     run(allowed, wanted)
@@ -224,11 +275,12 @@ function OutlinerTree() {
     if (wanted) open([wanted])
   }
 
-  // F2 renames while the Outliner holds the focus: the name is typed here.
+  // F2 renames while the Outliner holds the focus: the name is typed here. A stage lists no scene
+  // actor to rename, and the sequence's own are named in Details.
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
     if (takesKey(event)) return
     const signature = signatureOf(event.nativeEvent, IS_MAC)
-    const anchor = useLevelStore.getState().selection.at(-1)
+    const anchor = stage ? undefined : useLevelStore.getState().selection.at(-1)
     if (commandFor(signature, 'scene', currentOverrides()) !== 'scene.rename' || !anchor) return
     event.preventDefault()
     event.stopPropagation()
@@ -277,8 +329,8 @@ function OutlinerTree() {
           selectedIds={selection}
           expandedIds={shownOpen}
           // The root is a row but not an actor: clicking it selects nothing, and a range that
-          // spans it steps over it.
-          selectable={item => item.actor !== null}
+          // spans it steps over it. A sub-sequence's stand-in is its own sequence's to edit.
+          selectable={item => item.actor !== null || ownRows.has(item.id)}
           // Taking hold of a row already picked takes the whole selection with it.
           dragMultiple
           draggable={item => item.actor !== null}
@@ -301,12 +353,25 @@ function OutlinerTree() {
               act('level.reorder', { ids: batch, parentId: wanted, index }, 'ui'),
             )
           }
-          onSelect={(ids, mode) => act('level.select', { ids, mode }, 'ui')}
+          onSelect={(ids, mode) => {
+            const own = ids.flatMap(id => ownRows.get(id) ?? [])
+            const scene = ids.filter(id => !ownRows.has(id))
+            // One of the sequence's own, picked alone; else the scene's actors, the sequence's own
+            // let go — a stage shows none of the scene's to pick.
+            const spawn = own.at(-1)
+            if (spawn && scene.length === 0 && sequencePath)
+              return act('levelSequence.selectSpawn', { path: sequencePath, actorId: spawn })
+            if (picked && sequencePath)
+              act('levelSequence.selectSpawn', { path: sequencePath, actorId: null })
+            if (!stage) act('level.select', { ids: scene, mode }, 'ui')
+          }}
           onToggle={toggle}
           // Enter frames the actor, as the viewport's F does: the editor's choice over the
-          // studio's, where Enter only selects.
+          // studio's, where Enter only selects. The sequence's own, its stand-in.
           onActivate={item => {
+            const spawn = ownRows.get(item.id)
             if (item.actor) act('viewport.frame', { ids: [item.id] }, 'ui')
+            else if (spawn) act('viewport.frame', { spawns: [spawn] }, 'ui')
           }}
           // The root answers nothing: it stands for the level, which has no name and no delete.
           // The row is already picked here: `Tree` picks on pointer down.
@@ -369,11 +434,15 @@ function OutlinerTree() {
           {renderMenuRows(
             outlinerMenuRows({
               actor: menuActor,
-              canUngroup: selection.some(id => actors.find(one => one.id === id)?.kind === 'group'),
+              canUngroup: sceneSelection.some(
+                id => actors.find(one => one.id === id)?.kind === 'group',
+              ),
               canFrame: !actionNamed('viewport.frame')?.unavailable?.(),
               canPaste: useActorClipboard.getState().clip !== null,
-              hasChildren: actors.some(one => one.parentId && selection.includes(one.parentId)),
-              locked: movementLocked(selection, useLevelStore.getState().lockedAxes),
+              hasChildren: actors.some(
+                one => one.parentId && sceneSelection.includes(one.parentId),
+              ),
+              locked: movementLocked(sceneSelection, useLevelStore.getState().lockedAxes),
               files: filesOf(menuActor),
               t,
               onRename: () => openRename(menuActor.id),

@@ -1,6 +1,7 @@
 import { isolating } from '@/engines/scene/isolation'
 import { attachMoves } from '@/features/level/relativesActions'
 import { isPlaying } from '@/features/play/play'
+import { STAGE_IN_FRONT, stageRefusal } from '@/features/sequencer/workingScene'
 import { i18n } from '@/i18n/i18n'
 import { actorById, isWithin } from '@/model/hierarchy'
 import { childrenOfAll } from '@/model/relatives'
@@ -78,6 +79,12 @@ export const needsProject = () =>
 
 export const needsScene = () => needs(level() !== null, 'common.needs.openScene')
 
+/**
+ * The level's own commands reach no scene while the view they reach is a Level Sequence's own
+ * stage: the scene they would edit is one it does not show (`noLevel`).
+ */
+export const needsSceneTab = () => needs(stageRefusal() === null, 'sequencer.needs.sceneTab')
+
 /** The Game View draws neither the grid nor the markers nor the boxes (`viewport.ts`, `applyAids`). */
 export const needsEditorView = () =>
   needs(!useEditorStore.getState().gameView, 'menus.needs.editorView')
@@ -89,6 +96,7 @@ export const REFUSALS_IN_WORDS: Readonly<Record<string, string>> = {
   'No scene is open; call level.open': 'common.needs.openScene',
   'No actor is selected': 'common.needs.selectActor',
   'Nothing copied yet: level.copy': 'menus.needs.copyFirst',
+  [STAGE_IN_FRONT]: 'sequencer.needs.sceneTab',
 }
 
 /** A refusal in the person's words, where it has any: the others are said as they come. */

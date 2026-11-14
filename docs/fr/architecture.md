@@ -261,31 +261,90 @@ nommant son clip ou son fichier de mouvement.
 
 ## Les séquences
 
-Une séquence (`.seq.json`) s'ouvre dans son onglet, une à la fois, nommé d'après elle et la scène
-qu'elle anime (« Intro — Main ») : sa vue de la scène ouverte, et ses pistes dans le Sequencer, un
-panneau de la bande du bas (`features/sequencer/components/SequencerPanel.tsx`), montré tant que
-l'onglet se voit (`followSequencer`), caché ailleurs ; caché, sa séquence s'arrête. Le fil des
-sous-séquences parcourues est son fil d'Ariane (`sequencerTrail.ts`) : descendre ou remonter
-remplace l'onglet, et le travail non enregistré du fil se règle quand il finit — l'onglet fermé,
-une séquence hors du fil ouverte, la scène fermée ou remplacée.
+Une séquence (`.seq.json`) est un film, un document à elle : elle s'ouvre dans son onglet, une à
+la fois, qu'une scène soit ouverte ou non, et ses pistes dans le Sequencer, un panneau de la bande
+du bas (`features/sequencer/components/SequencerPanel.tsx`), montré tant que l'onglet se voit
+(`followSequencer`), caché ailleurs ; caché, sa séquence s'arrête. Le fil des sous-séquences
+parcourues est son fil d'Ariane (`sequencerTrail.ts`) : descendre ou remonter remplace l'onglet, et
+le travail non enregistré du fil se règle quand il finit — l'onglet fermé, ou une séquence hors du
+fil ouverte. Fermer la scène ou en ouvrir une autre laisse la séquence où elle est, avec son fil.
 
-- **Une scène, un monde.** La vue de l'onglet (`SequenceView.tsx`) ne fait pas de monde : elle
-  emprunte celui de la vue de la scène (`SceneViewport.addView`, `useBorrowedViewport`), qui le
-  dessine dans le canevas de l'onglet (`world.addView({ canvas })`) avec son œil, sa navigation,
-  ses poignées et son pointeur à elle (`viewport.ts`, `Eye`) ; un seul niveau synchronisé. Une
-  modification faite dans une vue se voit aussitôt dans l'autre, et ce que l'aperçu anime bouge
-  dans les deux. La vue de chaque document se trouve par `ownedView` (`viewportRegistry.ts`).
+- **La scène de travail.** `Sequence.levelId` est un lien que la personne choisit
+  (`workingScene.ts`) : à la création (Nouveau › Séquence, « Scène de travail » : la scène ouverte
+  par défaut, aucune sinon ; `levelSequence.create { scene }`, qui accepte aussi une autre scène du
+  projet), puis dans Détails (un `AssetField` de scènes) ou par `levelSequence.link`, qui ne lit que
+  l'id du fichier. Lier un acteur ne change pas le lien. Une seule règle, celle de l'éditeur de
+  référence : le monde que montre l'onglet est celui sur lequel la séquence agit (`actedScene`). Sa
+  scène de travail ouverte, elle en lie, en nomme, en filme les acteurs et leur pose des clés, la
+  clé auto aussi (dans la scène éditée, jamais dans l'onglet d'un modèle), et la scène partage son
+  ⌘Z ; sinon elle n'agit que sur ce qu'elle apporte, sans scène ouverte aussi : lier un acteur,
+  « Convertir en possédé » et « Convertir en spawnable » y sont grisés, leur bulle disant comment
+  montrer la scène, et refusés par l'action avec la même raison. Converti dans un sens ou dans
+  l'autre, l'acteur prend un id neuf, que suivent son lien et les plans qui le filment
+  (`renameActors`) : une doublure ne partage jamais l'id d'un acteur d'une scène, quelle que soit
+  l'étape, de la séquence ou de la scène, qu'un ⌘Z reprend seule. Ce que seule une scène tient (un
+  départ du joueur, un déclencheur, un groupe, une contrainte, un volume audio, un lecteur de
+  séquence, `isSceneOnly`) ne devient pas un spawnable : le bouton est grisé, sa bulle dit pourquoi,
+  et l'action le refuse. Un lien d'un acteur absent de la scène montrée est marqué dans le Sequencer
+  (sa bulle dit pourquoi) et ne joue rien, le reste joue. `levelSequence.get` et `editor.state`
+  disent le lien (`workingScene`, son fichier retrouvé par son id, d'une recherche partagée refaite
+  quand un fichier de scène change) et ce que l'onglet montre (`tabShows`).
+- **Ce que l'onglet montre.** La scène de travail ouverte : sa vue du monde de cette scène, titrée
+  « Intro — Main ». Sinon — aucune scène, ou une scène fermée — une scène vide à elle
+  (`useStageViewport`), titrée du seul nom de la séquence : un monde à part (`createViewport` en
+  `stage`, dont l'œil montre les doublures, et qui ne prend pas l'isolation de la scène, qui y
+  éteindrait ses lumières), dessinant la scène d'un nouveau modèle vide (ciel, lumières,
+  `stageLevel`) et la grille, où ne se tient que ce que la séquence apporte. Ce qui s'y dépose et
+  fait un acteur sur la vue de la scène (un acteur de Placer des acteurs, un son, un système de
+  particules, un modèle, compilé d'abord s'il le faut, une tuile de la Bibliothèque qui en fait un)
+  devient un acteur de la séquence, là où il tombe (`stageDrops`, `levelSequence.spawn`) ; une
+  scène déposée s'ouvre, comme partout ; le reste est refusé comme la vue de la scène le refuse.
+  Placer des acteurs, le menu Placer et les boutons d'ajout de la colonne d'outils y font de même
+  un acteur de la séquence (`placementOf`). Ce que seule une scène tient (un départ du joueur, un
+  déclencheur, un groupe, une contrainte, un volume audio, un lecteur de séquence) n'y est pas
+  offert : ni dans les sections de Placer des acteurs, ni parmi ses derniers placés, ni dans les
+  menus de la colonne (`placeableIn`) ; le menu Placer le grise, un dépôt le refuse comme ce dont la
+  vue n'a que faire, et `levelSequence.spawn` le refuse, sa raison dite. Une image ou une matière
+  déposée sur une de ses doublures, ici comme dans la vue de la scène de l'onglet
+  (`sequenceSceneDrops`), habille son modèle. Pour une scène fermée, une ligne le dit dans le coin
+  de début, avec un bouton qui l'ouvre (l'onglet montre alors son monde). Le monde de la scène vide
+  part avec l'onglet, ses écoutes avec lui.
+- **Les caméras et acteurs de la séquence.** Le « + » de la piste des plans met à l'antenne la
+  caméra sélectionnée, sinon une caméra nouvelle de la séquence (un spawnable, dans aucun fichier de
+  scène), posée à l'œil de la vue ; `levelSequence.addCut` fait de même sans `cameraId`, et
+  `levelSequence.spawn` ajoute tout acteur à la séquence, fait comme `level.addActor` le fait.
+- **Une scène, un monde.** Sur la scène de travail ouverte, la vue de l'onglet (`SequenceView.tsx`)
+  ne fait pas de monde : elle emprunte celui de la vue de la scène (`SceneViewport.addView`,
+  `useBorrowedViewport`), qui le dessine dans le canevas de l'onglet (`world.addView({ canvas })`)
+  avec son œil, sa navigation, ses poignées et son pointeur à elle (`viewport.ts`, `Eye`) ; un seul
+  niveau synchronisé. Une modification faite dans une vue se voit aussitôt dans l'autre, et ce que
+  l'aperçu anime bouge dans les deux. La vue de chaque document se trouve par `ownedView`
+  (`viewportRegistry.ts`).
 - **La vue éditée.** Les actions atteignent la vue de l'onglet de niveau venu devant en dernier
-  (`useEditedTab`, `frontDocument.ts`) : la scène ou sa séquence. Les effets, l'animation et les
-  sons restent attachés à la vue de la scène, qui tient le monde. L'objectif, la projection et le
-  suivi de la sélection valent pour chaque vue ; le pilotage, la marche et la vue immersive, pour
-  la vue éditée seule.
-- **Un seul ⌘Z.** La scène et la séquence de l'onglet ouvert partagent ⌘Z et ⇧⌘Z
+  (`useEditedTab`, `frontDocument.ts`) : la scène ou sa séquence, une scène ouverte ou non. Sans
+  scène ouverte, l'onglet d'une séquence laisse derrière lui le modèle ou le pion édité
+  (`showSceneDocument`), qu'aucune action ne touche plus depuis sa scène vide, et ses outils avec
+  lui. Avec une scène ouverte qu'il ne montre pas, elle reste éditée derrière lui, mais les
+  commandes de la scène ne l'atteignent pas : chacune est refusée par son action avec sa raison
+  (`noLevel`, que `holdLevelCommands` retient au démarrage : `STAGE_IN_FRONT`), sa ligne de menu et
+  « Nouveau dossier » de l'Organiseur grisés la disant, comme la partie de la scène du Mode de jeu,
+  la portée « niveau » des réglages et « Ajouter à la scène » d'une compilation
+  (`useSceneRefusal`) ; une lecture (`noLevelOpen`) répond encore. Une séquence illisible montre
+  aussi sa scène vide (`unreadable`, `tabLevelId`) ; l'échec n'est retenu que tant qu'un onglet ou
+  un panneau la montre (`shown`) : rouverte, elle ne montre rien avant sa nouvelle lecture. Un
+  modèle compilé pour la scène s'y pose quand même, derrière la scène vide, comme `level.addActor`
+  l'ajoute (`addActorIn`).
+  Les effets, l'animation et les sons restent attachés à la vue de la scène, qui tient le monde.
+  L'objectif, la projection et le suivi de la sélection valent pour chaque vue ; le pilotage, la
+  marche et la vue immersive, pour la vue éditée seule.
+- **Un seul ⌘Z.** La scène et la séquence de l'onglet ouvert qui la montre partagent ⌘Z et ⇧⌘Z
   (`jointHistory.ts`) : quel que soit l'onglet devant, ⌘Z reprend le pas le plus récent des deux
   historiques, ⇧⌘Z rend celui défait en dernier, et `level.undo` comme `levelSequence.undo` disent
   lequel (`history`). Comme dans un seul historique, une modification d'un côté efface ce que
   l'autre pouvait rétablir, et deux pas de la scène séparés par un pas de la séquence ne fusionnent
-  pas (`steppedBeside`). Le panneau Historique liste encore celui de l'onglet devant.
+  pas (`steppedBeside`). Sur sa scène vide, la séquence garde son historique seul : ⌘Z n'y reprend
+  jamais un pas de la scène qu'on ne voit pas. Le panneau Historique liste encore celui de l'onglet
+  devant.
 - **Caché, l'onglet se tait.** Derrière un autre onglet, celui de la séquence ne tient plus ni la
   clé auto, ni l'aperçu (ce qu'il écrivait revient aux valeurs de la scène), ni la lecture, et sa
   vue n'est plus dessinée (`setDrawn`). La vue de la scène se prête une fois son œil posé là où le
@@ -293,7 +352,26 @@ une séquence hors du fil ouverte, la scène fermée ou remplacée.
 - **Ce que chaque vue montre.** Les doublures de la séquence (ses spawnables) sont sous
   `standInRoot` : chaque caméra de la vue de la scène les cache (`Camera.hidden` : l'œil, la
   projection plate, les panneaux de la vue à quatre), et ses clics les traversent ; la vue de la
-  séquence les montre. L'Organiseur de l'onglet de la séquence les liste sous « Séquence ».
+  séquence les montre, et l'œil de sa scène vide aussi. L'Organiseur de l'onglet de la séquence les
+  liste sous « Séquence » ; sur sa scène vide, il ne liste qu'elles, sans scène ouverte aussi, et
+  Détails n'y montre aucun acteur de la scène. Une doublure de la séquence se choisit dans
+  l'Organiseur ou d'un clic dans la vue qui la montre (`levelSequence.selectSpawn`) — un acteur de
+  la scène qui partage son id reste celui de la scène : le clic, F et S lisent où l'objet est
+  pendu, jamais l'id seul ; un clic dans la scène, sur rien aussi, ou sur la doublure d'une
+  sous-séquence la laisse. Une doublure choisie et une sélection de la scène ne se tiennent jamais
+  ensemble : la choisir laisse la sélection de la scène, même derrière l'onglet d'un modèle, et
+  l'onglet qui revient à une scène qui a gardé sa sélection (liée de nouveau, ouverte, un ⌘Z)
+  laisse la doublure choisie. Choisie, la vue la cerne et la tient dans ses poignées, qu'elle seule
+  dessine (`setSpawnPicked`) ; la glisser pose une clé de ce qu'elle a bougé à la tête de lecture,
+  la clé auto allumée, et déplace sa place de repos dans la séquence sinon (`moveSpawn`), sauf sur
+  les axes que sa piste de transformation tient par des clés : rien n'y est écrit, le journal dit
+  qu'il faut la clé auto ou une clé, et un glissement qui n'a bougé qu'eux ne fait aucune étape.
+  S, le « + » des plans, F et Entrée dans l'Organiseur la prennent, Suppr la retire avec son lien
+  (`levelSequence.deletePicked`). Sans rien de la séquence choisi, Suppr de l'onglet qui montre la
+  scène supprime les acteurs sélectionnés de la scène, comme sur l'onglet de la scène (`passes`),
+  et S sans rien à poser ne fait rien, jamais l'échelle de la scène (`keeps`). Détails édite alors
+  son modèle, enregistré dans la séquence (`SpawnDetails`, `levelSequence.updateSpawn`) : son nom,
+  ses ombres, ce qu'elle est et dessine, jamais sa place, que ses clés et les poignées tiennent.
 - **Les options de la vue**, éteintes au départ et gardées pour la visite
   (`stores/sequenceView.ts`) : voir par les plans (`levelSequence.lockCameraCuts`, le cadenas de
   la piste des plans), qui prête les caméras des plans à cette vue seule ; les bandes noires et

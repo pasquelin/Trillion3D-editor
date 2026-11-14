@@ -1,4 +1,4 @@
-import { RefusalForPerson, type ActionSource } from '@/core/actions/registry'
+import type { ActionSource } from '@/core/actions/registry'
 import {
   dropDocuments,
   refuseUnsaid,
@@ -7,15 +7,11 @@ import {
   type LeavingAnswer,
 } from '@/features/shell/Document/unsavedDocuments'
 import {
-  closeSequencer,
   openDocument,
-  openDocumentIds,
   sequencerTrail,
   shownSequence,
   type HeldDocument,
 } from '@/features/shell/documents'
-import { i18n } from '@/i18n/i18n'
-import { levelDocumentState, SCENE_DOCUMENT, scenePathOf, useLevelStore } from '@/stores/level'
 import { normalizePath } from '@/vfs/types'
 
 /**
@@ -23,8 +19,9 @@ import { normalizePath } from '@/vfs/types'
  * on a trail: going down into a sub-sequence or back up to a sequence on the trail asks nothing,
  * what the ones left hold unsaved staying kept (`openSequence`, `documents.ts`). The whole trail's
  * unsaved work is settled together, once, as a close settles it, when the trail ends: the
- * sequence's tab closed, a sequence opened that is not on it, the level's tab closed, another
- * scene opened.
+ * sequence's tab closed, or a sequence opened that is not on it. A sequence is a document of its
+ * own, opened with a scene or with none: the scene's tab closed, or another scene opened, leaves
+ * it where it is (`workingScene.ts`).
  */
 
 /**
@@ -69,29 +66,19 @@ export function sequencerUnsaved(): { unsaved: string[]; offTrail: string[] } {
   }
 }
 
-/** Whether a sequence can be shown: a scene's tab is open, whose world its tab's view draws. */
-export const sequencerCanOpen = (): boolean => openDocumentIds().includes('level')
-
 /**
- * Readies the Sequencer for another sequence — `coming`, or one about to be made. Refused while no
- * scene's tab is open: a sequence's tab is a view of the open scene. When the one coming ends the
- * trail, every sequence it entered is settled together — a person asked Save, Don't save or Cancel
- * for each, an agent refused with the list unless it said `saveFirst` or `discardUnsaved`. What
- * Don't save let go is the caller's to drop as the Sequencer shows the next one
- * (`dropDocuments`); null on a Cancel, the trail kept with its work.
+ * Readies the Sequencer for another sequence — `coming`, or one about to be made —, a scene open
+ * or none. When the one coming ends the trail, every sequence it entered is settled together — a
+ * person asked Save, Don't save or Cancel for each, an agent refused with the list unless it said
+ * `saveFirst` or `discardUnsaved`. What Don't save let go is the caller's to drop as the Sequencer
+ * shows the next one (`dropDocuments`); null on a Cancel, the trail kept with its work.
  */
-export async function settleSequencer(
+export const settleSequencer = (
   source: ActionSource,
   answer: LeavingAnswer,
   coming?: string,
-): Promise<HeldDocument[] | null> {
-  if (!sequencerCanOpen())
-    throw new RefusalForPerson(
-      "No scene is open: a sequence's tab is a view of the open scene. Open one first (level.open)",
-      [i18n.t('sequencer.sceneNeeded')],
-    )
-  return settleBeforeClosing(source, answer, endingTrail(coming), inSequencer)
-}
+): Promise<HeldDocument[] | null> =>
+  settleBeforeClosing(source, answer, endingTrail(coming), inSequencer)
 
 /**
  * An agent's `levelSequence.create` that said nothing of what the trail holds unsaved: refused at
@@ -119,43 +106,6 @@ export function leaving(settle: () => Promise<HeldDocument[] | null>): {
       dropDocuments(dropped)
       dropped = []
     },
-  }
-}
-
-/**
- * Another scene put in the open one's place by `run` — `level.open`, `level.create` —, which asks
- * `leave` once that scene is known to come: the open scene's unsaved work settled then, with the
- * Sequencer's trail, which goes with its scene — all asked about in one question round before
- * anything is written, a Cancel keeping all; the same scene read again keeps its trail. The
- * Sequencer is closed only once the new scene stands — a replacement that fails after its
- * question, a scene made over one already there, keeps both —, what Don't save let go dropped in
- * that same tick: the Sequencer's view, open till then, would read it back.
- */
-export async function replacingScene<T>(
-  source: ActionSource,
-  answer: LeavingAnswer,
-  coming: string | undefined,
-  run: (leave: () => Promise<boolean>) => Promise<T>,
-): Promise<T> {
-  // An opening, not a path: the scene renamed meanwhile is the same one.
-  const opening = () => levelDocumentState(SCENE_DOCUMENT)?.opening
-  const left = opening()
-  // Whether the trail goes: not when the scene coming is the one open, read again.
-  let ends = false
-  const { leave, drop } = leaving(() => {
-    ends = coming === undefined || scenePathOf(useLevelStore.getState()) !== normalizePath(coming)
-    return settleBeforeClosing(
-      source,
-      answer,
-      document => document.kind === 'level' || (ends && onTrail(document)),
-      inSequencer,
-    )
-  })
-  try {
-    return await run(leave)
-  } finally {
-    drop()
-    if (ends && opening() !== left) closeSequencer()
   }
 }
 

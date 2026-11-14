@@ -6,7 +6,8 @@ import { EmptyState } from '@/components/EmptyState'
 import { PanelFoldButton } from '@/components/TreeFoldButton'
 import { act } from '@/core/actions/registry'
 import { KIND_TINTS } from '@/features/outliner/actorIcons'
-import { editsModelFile, useLevelStore } from '@/stores/level'
+import { useLevelStore } from '@/stores/level'
+import { placementOf, usePlacedIn } from './placement'
 import {
   CATEGORIES,
   ITEMS_BY_CATEGORY,
@@ -30,26 +31,30 @@ const dragActor = (item: PlaceItem, event: DragEvent) => {
 
 const keyOfItem = (item: PlaceItem) => item.key
 
-/** Place Actors: a double-click (or Enter) adds the actor, a drag drops it in the view. */
+/**
+ * Place Actors: a double-click (or Enter) adds the actor, a drag drops it in the view — on a Level
+ * Sequence's own stage, as an actor of that sequence (`placementOf`), no scene needed, and nothing
+ * only a scene holds is offered there.
+ */
 export function PlaceActors() {
   const { t } = useTranslation()
   const open = useLevelStore(state => state.level !== null)
-  const model = useLevelStore(editsModelFile)
+  const where = usePlacedIn()
   const sections = useMemo(
     (): readonly CategorySection<PlaceItem>[] =>
       CATEGORIES.map(one => ({
         id: one.id,
         title: t(one.label),
-        items: (ITEMS_BY_CATEGORY[one.id] ?? []).filter(placeableIn(model)),
+        items: (ITEMS_BY_CATEGORY[one.id] ?? []).filter(placeableIn(where)),
       })).filter(one => one.items.length > 0),
-    [t, model],
+    [t, where],
   )
   const recents = useMemo(
     () => ({
       title: t('place.categories.recent'),
-      read: () => recentItems().filter(placeableIn(model)),
+      read: () => recentItems().filter(placeableIn(where)),
     }),
-    [t, model],
+    [t, where],
   )
   const describe = useCallback(
     (item: PlaceItem) => ({
@@ -61,7 +66,8 @@ export function PlaceActors() {
     }),
     [t],
   )
-  if (!open) return <EmptyState icon={mdiShapePlusOutline} message={t('place.noLevel')} />
+  if (!open && where !== 'stage')
+    return <EmptyState icon={mdiShapePlusOutline} message={t('place.noLevel')} />
   return (
     <CategoryPanel
       panel="place"
@@ -74,7 +80,8 @@ export function PlaceActors() {
       categoryHint={t('place.categoryHint')}
       onActivate={item => {
         rememberPlaced(item)
-        act('level.addActor', item.input, 'ui')
+        const { action, input } = placementOf(item.input)
+        act(action, input, 'ui')
       }}
       onDragStart={dragActor}
     />

@@ -24,7 +24,8 @@
     },
     "modeName": "Mode editor",
     "modeSection": "{{mode}} · {{section}}",
-    "bookmarkNone": "Tidak ada bookmark di bawah angka ini dalam adegan ini: pasang satu dulu."
+    "bookmarkNone": "Tidak ada bookmark di bawah angka ini dalam adegan ini: pasang satu dulu.",
+    "dropRefused": "Tidak ada yang bisa dilakukan dengan {{name}} di sini: tampilan ini tidak memerlukannya di tempat ia dijatuhkan."
   },
   "sceneTools": {
     "select": "Pilih",
@@ -43,6 +44,7 @@
     "duplicateHint": "Menempatkan salinan seleksi di tempat yang sama",
     "groupHint": "Mengajukan seleksi di bawah satu grup",
     "deleteHint": "Mengeluarkan apa yang dipilih dari adegan",
+    "deleteSequenceHint": "Menghapus apa yang dipilih di sekuens: lebih dulu key, potongan kamera, atau blok yang dipilih di pita, jika tidak ada maka aktornya sendiri yang dipilih beserta potongan menuju aktor itu, jika tidak ada maka aktor yang dipilih di adegan yang ditampilkan tab",
     "quadHint": "Membagi viewport menjadi empat tampilan",
     "snap": "Semua magnet",
     "snapHint": "Mengaktifkan atau menonaktifkan magnet sekaligus. Bilah di atas mengaturnya satu per satu",

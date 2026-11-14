@@ -34,8 +34,8 @@
       "addHint": "Dá a este ator algo a fazer enquanto o jogo roda: girar, ir e vir, ou seguir um script",
       "remove": "Desanexar",
       "removeHint": "Desanexa este componente do ator, junto com as suas configurações",
-      "empty": "Este ator não faz nada enquanto o jogo roda.",
-      "emptyHint": "Um componente diz o que o ator FAZ, enquanto o seu tipo diz o que ele desenha."
+      "empty": "Nenhum componente.",
+      "emptyHint": "Um componente dá ao ator algo a fazer enquanto o jogo roda (girar, ir e vir, seguir um script), além do que o seu tipo já faz."
     },
     "components": {
       "script": {

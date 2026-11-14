@@ -125,10 +125,11 @@ const NO_VALUES: Record<string, unknown> = {}
 /** The engine rows a studio section draws after its own (`engineCategories.ts`). */
 export function EngineFields({ actor, place }: { actor: Actor; place: Place }) {
   const schema = useEngineSchema()
-  // Actors of different kinds share no engine class: none of their rows is drawn.
-  const { sameKind } = useDetailsTargets(actor)
+  // Actors of different kinds share no engine class: none of their rows is drawn; nor for a
+  // sequence's own actor, whose template no engine field is written on.
+  const { sameKind, spawn } = useDetailsTargets(actor)
   const world = useWorldFacts(schema)
-  if (!schema || !world || !sameKind) return null
+  if (!schema || !world || !sameKind || spawn) return null
   return (
     <Rows
       actor={actor}

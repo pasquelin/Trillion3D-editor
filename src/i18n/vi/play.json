@@ -34,8 +34,8 @@
       "addHint": "Cho actor này một việc để làm trong lúc trò chơi chạy: xoay, đung đưa qua lại, hoặc chạy theo một script",
       "remove": "Tách rời",
       "removeHint": "Gỡ thành phần này khỏi actor, cùng với các cài đặt của nó",
-      "empty": "Actor này không làm gì trong lúc trò chơi chạy.",
-      "emptyHint": "Một thành phần cho biết actor LÀM gì, còn loại của nó cho biết nó vẽ gì."
+      "empty": "Không có thành phần nào.",
+      "emptyHint": "Một thành phần cho actor một việc để làm trong lúc trò chơi chạy (xoay, đung đưa qua lại, chạy theo một script), ngoài những gì loại của nó đã làm."
     },
     "components": {
       "script": {

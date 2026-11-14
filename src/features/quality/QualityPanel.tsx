@@ -7,6 +7,7 @@ import { runAction } from '@/core/actions/registry'
 import { mergedSettings } from '@/engine/engineSettings'
 import type { QualityChange } from '@/features/engine/quality'
 import type { Scope } from '@/features/settings/sections'
+import { useSceneRefusal } from '@/features/sequencer/workingScene'
 import { cn } from '@/helpers/cn'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { useLevelStore } from '@/stores/level'
@@ -31,10 +32,11 @@ export function QualityPanel() {
   // The settings alone: an actor dragged in the viewport does not redraw the panel.
   const levelSettings = useLevelStore(state => state.level?.settings)
   const [asked, setScope] = useState<Scope>('project')
+  const levelRefused = useSceneRefusal(t('quality.needs.scene'))
   const { state: live, levels } = useLiveQuality()
   if (!project) return <EmptyState icon={mdiSpeedometer} message={t('common.noProject')} />
   if (!schema) return null
-  const scope = levelSettings ? asked : 'project'
+  const scope = levelRefused === null ? asked : 'project'
   // The level's page shows what the level gets: its own settings over the project's.
   const settings =
     scope === 'level' && levelSettings
@@ -56,7 +58,7 @@ export function QualityPanel() {
         section={section}
         scope={scope}
         onScope={setScope}
-        levelOpen={levelSettings !== undefined}
+        levelRefused={levelRefused}
       />
       <QualityResolutionSection section={section} />
       <QualityGroupsSection section={section} />

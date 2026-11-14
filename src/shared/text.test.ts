@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { NO_BREAK_SPACE } from './i18n/typography'
-import { byCodeUnit, completionFor, foldForSearch } from './text'
+import { byCodeUnit, completionFor, foldForSearch, ownStringField } from './text'
 
 describe('the shape a text is searched by', () => {
   it('drops the accents a hand skips when it is looking rather than spelling', () => {
@@ -93,5 +93,19 @@ describe('the rest of a sentence one has begun to type', () => {
   // Nothing is typed, so everything would complete it — six sentences flashing under one caret.
   it('gives nothing for a field holding only spaces', () => {
     expect(completionFor('Crée un nouveau projet', '  ')).toBeUndefined()
+  })
+})
+
+describe('one field of a JSON object, read off its head', () => {
+  it('reads the object’s own field, past one of the same name inside it', () => {
+    const text = '{ "actors": [{ "id": "inner", "name": "a \\" }" }], "id" : "own\\u0021", "x": 1 }'
+    expect(ownStringField(text, 'id')).toBe('own!')
+  })
+
+  it('answers nothing for no object, no such field, or no string there', () => {
+    expect(ownStringField('["id", "x"]', 'id')).toBeUndefined()
+    expect(ownStringField('{ "name": "id" }', 'id')).toBeUndefined()
+    expect(ownStringField('{ "id": 4 }', 'id')).toBeUndefined()
+    expect(ownStringField('{ "id": "broken', 'id')).toBeUndefined()
   })
 })

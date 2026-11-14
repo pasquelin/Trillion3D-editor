@@ -88,19 +88,21 @@ describe('a scene playing its sequences, made by actions alone', () => {
   })
 
   // The model's id was written as the scene the sequence animates.
-  it('claims the scene behind a model in front for a sequence, never the model', async () => {
+  it('links a sequence to the scene behind a model in front, never the model', async () => {
     const scene = useLevelStore.getState().level
     // `as`: `levelSequence.create` answers the path it wrote.
-    const { path } = (await ok('levelSequence.create', { template: 'custom', open: false })) as {
-      path: string
-    }
+    const { path } = (await ok('levelSequence.create', {
+      template: 'custom',
+      scene: null,
+      open: false,
+    })) as { path: string }
     parkLevelDocument(MODEL, 'Models/Car.glb', emptyLevel('Car'))
     showLevelDocument(MODEL)
-    // `as`: the summary `levelSequence.settings` answers, as `get` does.
-    const claimed = (await ok('levelSequence.settings', { path, claimOpenScene: true })) as {
+    // `as`: the summary `levelSequence.link` answers, as `get` does.
+    const linked = (await ok('levelSequence.link', { path, scene: 'Scenes/Main.scene.json' })) as {
       sequence: Sequence
     }
-    expect(claimed.sequence.levelId).toBe(scene?.id)
+    expect(linked.sequence.levelId).toBe(scene?.id)
   })
 
   // A copy of the scene file keeps the scene's id: the player went into the copy opened meanwhile.
@@ -204,13 +206,13 @@ describe('a scene playing its sequences, made by actions alone', () => {
     await ok('levelSequence.bind', { path, actorIds: [crate] })
     parkLevelDocument(MODEL, 'Models/Car.glb', emptyLevel('Car'))
     showLevelDocument(MODEL)
-    // `as`: the summary `levelSequence.settings` answers, as `get` does.
-    const claimed = (await ok('levelSequence.settings', { path, claimOpenScene: true })) as {
-      scene: { id: string; name: string } | null
+    // `as`: the summary `levelSequence.get` answers.
+    const read = (await ok('levelSequence.get', { path })) as {
+      workingScene: { id: string; open: boolean; name?: string } | null
       bindings: { actor: string | null }[]
     }
-    expect(claimed.scene).toEqual({ id: scene?.id, name: scene?.name })
-    expect(claimed.bindings.map(binding => binding.actor)).toEqual(['Crate'])
+    expect(read.workingScene).toMatchObject({ id: scene?.id, open: true, name: scene?.name })
+    expect(read.bindings.map(binding => binding.actor)).toEqual(['Crate'])
   })
 
   // The answer just lacked `player`: neither the person nor the agent learnt the intro would not play.
@@ -248,6 +250,50 @@ describe('a scene playing its sequences, made by actions alone', () => {
     expect(said).toMatchObject({ level: 'warn', reveal: made.path })
     expect(said?.text).toContain(made.path)
     closeLevelDocuments()
+  })
+
+  // A copy of its file holds its id: its tab shows the open scene, yet the player was said closed.
+  it('places the player in the open scene for a copy of its file, the scene its tab shows', async () => {
+    const open = useLevelStore.getState().level
+    await useProjectStore.getState().fs?.write('Scenes/Copy.scene.json', JSON.stringify(open))
+    // `as`: `levelSequence.create` answers the path it wrote, and the player it placed.
+    const made = (await ok('levelSequence.create', {
+      template: 'intro',
+      scene: 'Scenes/Copy.scene.json',
+      open: false,
+    })) as { path: string; sequence: Sequence; player?: string; playerScene?: string }
+
+    expect(made).not.toHaveProperty('playerNotPlaced')
+    // The file named was not the one that took it: the answer says which did.
+    expect(made.playerScene).toBe('Scenes/Main.scene.json')
+    expect(made.sequence.levelId).toBe(open?.id)
+    expect(actorOf(made.player ?? '')).toMatchObject({
+      kind: 'sequencePlayer',
+      sequence: made.path,
+    })
+  })
+
+  // Its player went into the scene open, which the sequence was told not to work with.
+  it.each([
+    ['works with no scene', null, /works with no scene/],
+    ['works with a scene not open', 'Scenes/Other.scene.json', /not the one open/],
+  ])('places no player for an intro that %s, and says why', async (_, scene, why) => {
+    const other = emptyLevel('Other')
+    await useProjectStore.getState().fs?.write('Scenes/Other.scene.json', JSON.stringify(other))
+    const open = useLevelStore.getState().level
+    // `as`: `levelSequence.create` answers the path it wrote, its sequence, and why it placed no
+    // player.
+    const made = (await ok('levelSequence.create', { template: 'intro', scene, open: false })) as {
+      path: string
+      sequence: Sequence
+      player?: string
+      playerNotPlaced?: string
+    }
+    expect(made.player).toBeUndefined()
+    expect(made.sequence.levelId).toBe(scene ? other.id : null)
+    expect(made.playerNotPlaced).toMatch(why)
+    expect(useLevelStore.getState().level).toBe(open)
+    expect(useLogStore.getState().entries[0]).toMatchObject({ level: 'warn', reveal: made.path })
   })
 
   it('plays a cutscene as the player walks into a trigger, the controls locked, Escape skipping it', async () => {
@@ -297,6 +343,9 @@ describe('a scene playing its sequences, made by actions alone', () => {
       expect(refused.ok ? 'taken' : refused.error, field).toMatch(/sequencePlayer/)
     }
     expect((await runAction('levelSequence.settings', { path, fps: 30 })).ok).toBe(true)
+    // The scene it works with is levelSequence.link's: said, never dropped unseen.
+    const claimed = await runAction('levelSequence.settings', { path, claimOpenScene: true })
+    expect(claimed.ok ? 'taken' : claimed.error).toMatch(/levelSequence\.link/)
   })
 
   it('describes the player’s every field to an agent', async () => {
@@ -352,12 +401,15 @@ describe('a scene playing its sequences, made by actions alone', () => {
     const marked = (await ok('levelSequence.playerBinding', { path, bindingIds: [binding] })) as {
       sequence: Sequence
     }
-    expect(marked.sequence.bindings[0]).toMatchObject({ player: true, spawn: { id: hero } })
+    // Carried, it took a fresh id (`renameActors`): its binding follows it.
+    const carried = marked.sequence.bindings[0]
+    expect(carried).toMatchObject({ player: true, spawn: { name: 'Hero' } })
+    expect(carried?.spawn?.id).toBe(carried?.actorId)
     expect(useLevelStore.getState().level).toBe(scene)
     await ok('levelSequence.undo', { path })
     // `as`: as above.
     const back = (await ok('levelSequence.get', { path })) as { sequence: Sequence }
-    expect(back.sequence.bindings[0]).toMatchObject({ spawn: { id: hero } })
+    expect(back.sequence.bindings[0]).toMatchObject({ spawn: { name: 'Hero' } })
     expect(back.sequence.bindings[0]?.player).toBeUndefined()
   })
 })

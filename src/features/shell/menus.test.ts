@@ -1,8 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { TRANSLATIONS } from '@/i18n'
 import { isRecord } from '@shared/guards'
 import { commandTitleKey } from '@shared/domain/command'
 import { entryHelpKey, entryLabelKey, menuRows, MENUS } from './menus'
+
+// What only a scene holds, one kind more than the model says: the Place menu follows its one list.
+vi.mock('@/model/sequence', async importOriginal => {
+  const model = await importOriginal<typeof import('@/model/sequence')>()
+  return { ...model, isSceneOnly: (kind: string) => kind === 'camera' || model.isSceneOnly(kind) }
+})
 
 function text(language: 'fr' | 'en', key: string): unknown {
   return key
@@ -50,5 +56,27 @@ describe('the Actor menu', () => {
         : [],
     )
     expect(placed).toContain('sequencePlayer')
+  })
+})
+
+describe('the Place menu', () => {
+  /** Whether its row adding a `kind` places on a sequence's stage too (`placementOf`). */
+  const placesOnStage = (kind: string) => {
+    const row = ROWS.find(
+      one =>
+        one.type === 'action' &&
+        one.action === 'level.addActor' &&
+        isRecord(one.input) &&
+        one.input.kind === kind,
+    )
+    return row?.type === 'action' ? (row.places ?? false) : undefined
+  }
+
+  // A sequence carries what the model says it does (`isSceneOnly`): the menu keeps no list of its own.
+  it('places on a stage what is no scene’s alone, by the model’s one list', () => {
+    expect(placesOnStage('camera')).toBe(false)
+    expect(placesOnStage('trigger')).toBe(false)
+    expect(placesOnStage('light')).toBe(true)
+    expect(placesOnStage('sequencePlayer')).toBe(false)
   })
 })

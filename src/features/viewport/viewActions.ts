@@ -22,6 +22,12 @@ import { isMaximized, setMaximized } from '@/features/shell/maximize'
 /** Why a viewport action cannot run now: the view itself, or no level for it to show. */
 export const noViewport = () => viewportUnavailable(useLevelStore.getState().level !== null)
 
+/**
+ * What an action on the level through the view in front waits on — an edit, or a bookmark of the
+ * scene's eye: the level's own commands, which a Level Sequence's stage in front holds.
+ */
+export const noViewportEdit = () => noLevel() ?? noViewport()
+
 const report = () => isolationReport(useEditorStore.getState().isolation)
 
 export const VIEW_ACTIONS: ActionDef[] = [
@@ -229,7 +235,7 @@ export const VIEW_ACTIONS: ActionDef[] = [
       'Pilot an actor / eject (⇧⌘P): the editor camera jumps to an actor (id, default the last selected), looking the way its -Z faces, and from then on the actor goes wherever the camera is flown or orbited — a camera or a lamp aimed by eye. The whole flight is one undo step. id null ejects; absent toggles between piloting the selection and ejecting. Returns { piloting }.',
     input: z.object({ id: z.string().nullable().optional() }),
     risk: 'edit',
-    unavailable: noViewport,
+    unavailable: noViewportEdit,
     run: ({ id }) => {
       const current = useEditorStore.getState().piloting
       const anchor = useLevelStore.getState().selection.at(-1) ?? null
@@ -247,7 +253,7 @@ export const VIEW_ACTIONS: ActionDef[] = [
       'Puts actors (ids, default the selection) where the editor camera stands, turned the way it looks (their -Z along the view), as a camera or a lamp is set from what one sees. One undo step. Returns the new transforms.',
     input: z.object({ ids: z.array(z.string()).min(1).optional() }),
     risk: 'edit',
-    unavailable: noViewport,
+    unavailable: noViewportEdit,
     run: async ({ ids }) => {
       const roots = topmost(requireLevel(), actorsAsked(ids, 'move to the camera'))
       const within = editContext()
@@ -275,7 +281,7 @@ export const VIEW_ACTIONS: ActionDef[] = [
       'Snap to floor (End): drops actors (ids, default the selection) straight down until they rest on what is under them in the viewport — another actor, a terrain —, a mesh, model, group or volume by its lowest point, any other actor by its origin. An actor with nothing under it stays. One undo step. Returns the actors that moved, with their new transforms.',
     input: z.object({ ids: z.array(z.string()).min(1).optional() }),
     risk: 'edit',
-    unavailable: noViewport,
+    unavailable: noViewportEdit,
     run: async ({ ids }) => {
       const roots = topmost(requireLevel(), actorsAsked(ids, 'snap to the floor'))
       const moves = await (await requireViewport()).floorMoves(roots)

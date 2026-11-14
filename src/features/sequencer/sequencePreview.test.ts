@@ -5,6 +5,7 @@ import type { BorrowedViewport } from '@/engine/viewport'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor } from '@/model/level'
 import { emptyChannels, emptySequence, type Sequence, type SequenceKey } from '@/model/sequence'
+import { bindActors, carryActors, setKeys } from '@/model/sequenceEdits'
 import { leaveForGood } from '@/runtime/objectGone'
 import { createStandIns } from '@/runtime/standIns'
 import { composeSequence } from '@/runtime/sequenceCompose'
@@ -70,6 +71,7 @@ describe('a sequence previewed in the viewport', () => {
         ...still,
       },
       objectOf: () => null,
+      standInOf: () => null,
       spawnPreview: () => UNSEEN,
       markers: () => [],
       setHandlesAside: vi.fn(),
@@ -117,6 +119,7 @@ describe('a sequence previewed in the viewport', () => {
         ...still,
       },
       objectOf: () => null,
+      standInOf: () => null,
       spawnPreview: () => UNSEEN,
       markers: () => [],
       setHandlesAside: vi.fn(),
@@ -171,6 +174,7 @@ describe('a sequence previewed in the viewport', () => {
         ...still,
       },
       objectOf: () => null,
+      standInOf: () => null,
       spawnPreview: () => UNSEEN,
       markers: () => [],
       setHandlesAside: vi.fn(),
@@ -278,6 +282,7 @@ describe('a sequence previewed in the viewport', () => {
         ...still,
       },
       objectOf: () => null,
+      standInOf: () => null,
       spawnPreview: (actor: Actor) => noted(order, actor.name),
       markers: () => [],
       setHandlesAside: vi.fn(),
@@ -346,6 +351,7 @@ describe('a sequence previewed in the viewport', () => {
         ...still,
       },
       objectOf: () => null,
+      standInOf: () => null,
       spawnPreview: spawn ?? ((actor: Actor) => noted(order, `${actor.name} ${++built}`)),
       markers: () => [],
       setHandlesAside: vi.fn(),
@@ -460,6 +466,7 @@ describe('a sequence previewed in the viewport', () => {
         ...still,
       },
       objectOf: () => null,
+      standInOf: () => null,
       spawnPreview: (actor: Actor) => noted(order, actor.name),
       markers: () => {
         throw new Error('markers refused')
@@ -567,6 +574,7 @@ describe('a sequence previewed in the viewport', () => {
         ...still,
       },
       objectOf: () => null,
+      standInOf: () => null,
       spawnPreview: (actor: Actor) => {
         order.push(`${actor.name} built`)
         return {
@@ -682,6 +690,7 @@ describe('a sequence previewed in the viewport', () => {
           ...still,
         },
         objectOf: (id: string) => nodes.get(id) ?? null,
+        standInOf: () => null,
         spawnPreview: () => UNSEEN,
         markers: () => [],
         setHandlesAside: vi.fn(),
@@ -761,6 +770,87 @@ describe('a sequence previewed in the viewport', () => {
     },
   )
 
+  // A sequence's stage holds what the sequence carries, none of a scene's actors: a binding whose
+  // actor the world lacks plays nothing, and the rest plays all the same, nothing refused. An actor
+  // it carries plays on its stand-in, though the scene holds one of its id (a file written so by
+  // hand).
+  it('plays what the world holds, a binding whose actor it lacks playing nothing', async () => {
+    const specs: { tracks: { target?: unknown }[] }[] = []
+    const objects = new Map<string, Object3D>()
+    const sceneObjects = new Map<string, Object3D>()
+    const viewport = {
+      engine: {
+        camera: { perspective: () => ({}) },
+        animation: {
+          sequence: async (_root: unknown, spec: { tracks: { target?: unknown }[] }) => {
+            specs.push(spec)
+            return {
+              playing: false,
+              time: 0,
+              play: vi.fn(),
+              seek: vi.fn(),
+              pause: vi.fn(),
+              dispose: vi.fn(),
+              onFinished: () => () => undefined,
+            }
+          },
+        },
+      },
+      world: {
+        scene: {},
+        camera: {},
+        beforeFrame: () => () => undefined,
+        invalidate: vi.fn(),
+        ...still,
+      },
+      objectOf: (id: string) => sceneObjects.get(id) ?? null,
+      standInOf: (id: string) => objects.get(id) ?? null,
+      spawnPreview: (actor: Actor) => {
+        objects.set(actor.id, testEngine.object.group())
+        const leave = () => void objects.delete(actor.id)
+        return { detach: leave, remove: leave }
+      },
+      markers: () => [],
+      setHandlesAside: vi.fn(),
+      sight: { camera: {} },
+    }
+    const ghost = createActor('mesh', { name: 'Ghost' })
+    const absent = createActor('mesh', { name: 'Absent' })
+    const twin = { ...createActor('light', { name: 'Twin' }), id: ghost.id }
+    sceneObjects.set(twin.id, testEngine.object.group())
+    let serial = 0
+    const ids = () => `id${++serial}`
+    const carried = carryActors(emptySequence('custom', null), [ghost], ids)
+    const bound = bindActors(carried, [absent], ids)
+    const sequence = bound.bindings.reduce(
+      (keyed, binding) => setKeys(keyed, binding.tracks[0]?.id ?? '', 0, [1, 2, 3]),
+      bound,
+    )
+    const onFailed = vi.fn()
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
+
+    preview.show({
+      composed: composeSequence(sequence, () => null),
+      time: 0,
+      level: { ...emptyLevel('Stage'), actors: [twin] },
+      lockCuts: false,
+      loop: false,
+      playing: false,
+      fromEngine: false,
+      onFailed,
+      onHead: vi.fn(),
+      onEnd: vi.fn(),
+    })
+    await vi.waitFor(() => expect(specs).toHaveLength(1))
+
+    expect(onFailed).not.toHaveBeenCalled()
+    const targets = new Set(specs[0]?.tracks.map(track => track.target))
+    expect(targets.has(objects.get(ghost.id))).toBe(true)
+    expect(targets.size).toBe(1)
+    preview.end()
+  })
+
   // One preview per view of a sequence's tab, on the scene's world, which outlives that view.
   it('stops hearing the frames of the world once its view is gone', () => {
     const unhook = vi.fn()
@@ -768,6 +858,7 @@ describe('a sequence previewed in the viewport', () => {
       engine: { camera: { perspective: () => ({}) } },
       world: { scene: {}, camera: {}, beforeFrame: () => unhook, invalidate: vi.fn(), ...still },
       objectOf: () => null,
+      standInOf: () => null,
       spawnPreview: () => UNSEEN,
       markers: () => [],
       setHandlesAside: vi.fn(),

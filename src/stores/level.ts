@@ -199,6 +199,16 @@ export function showLevelDocument(key: string): boolean {
   return true
 }
 
+/**
+ * The scene brought forward to be edited (`showLevelDocument`); with no scene open, the document
+ * edited — a model's, a pawn's — parked as it stands and none edited: what a sequence's tab in
+ * front does, which acts on its own stage then, so that no action reaches a document it hides.
+ */
+export function showSceneDocument(): void {
+  if (showLevelDocument(SCENE_DOCUMENT)) return
+  beEdited(fresh(null, null), null, withEditedParked(get()))
+}
+
 /** Document `key` changed by `change` where it is: in the store's top while edited, else parked. */
 function changeDocument(key: string, change: (held: DocumentState) => DocumentState): void {
   const state = get()
@@ -330,16 +340,34 @@ export function holdAxis(lock: AxisLock, held: boolean): void {
   set({ lockedAxes: withAxisLock(get().lockedAxes, lock, held) })
 }
 
-/** An action's `unavailable` when it works on the open level. */
-export const noLevel = (): string | null =>
+/**
+ * Why the tab in front keeps the level's commands from the level edited, or null: a Level
+ * Sequence's tab showing a stage of its own edits the scene behind it, which it does not show
+ * (`stageRefusal`, `workingScene.ts`, held at start-up).
+ */
+let commandsHeld: () => string | null = () => null
+
+export function holdLevelCommands(why: () => string | null): void {
+  commandsHeld = why
+}
+
+/** An action's `unavailable` when it only reads the open level, whichever tab is in front. */
+export const noLevelOpen = (): string | null =>
   noProject() ?? (get().level ? null : 'No scene is open; call level.open')
 
 /**
+ * An action's `unavailable` when it works on the open level from the tab in front — edits it, picks
+ * in it, looks at its actors in the view in front —: refused too while that tab keeps the level's
+ * commands from it (`holdLevelCommands`).
+ */
+export const noLevel = (): string | null => noProject() ?? commandsHeld() ?? noLevelOpen()
+
+/**
  * An action's `unavailable` when it works on the scene itself — its file, its game, its HLOD —, not
- * on a model open as one.
+ * on a model open as one; from any tab, a Level Sequence's stage among them.
  */
 export const noScene = (): string | null =>
-  noLevel() ??
+  noLevelOpen() ??
   (get().document === SCENE_DOCUMENT
     ? null
     : "A model or a pawn is edited as a scene: bring the scene's tab forward first")
@@ -525,6 +553,16 @@ export function selectActors(ids: readonly string[], mode: SelectMode = 'replace
   const toggled = current.filter(id => !valid.includes(id))
   set({ selection: [...toggled, ...valid.filter(id => !current.includes(id))] })
 }
+
+/**
+ * The scene's selection let go, the scene edited or parked behind a model's tab: what picking an
+ * actor of a Level Sequence's own in the scene's world does (`levelSequence.selectSpawn`), so the
+ * two never stand together once its tab comes forward.
+ */
+export const unselectScene = (): void =>
+  changeDocument(SCENE_DOCUMENT, held =>
+    held.selection.length === 0 ? held : { ...held, selection: [] },
+  )
 
 export function markLevelSaved(): void {
   savedLevel = get().level

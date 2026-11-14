@@ -30,7 +30,7 @@ import { useSubmenus, type Submenus } from '@/hooks/useSubmenus'
 import { creatablesOfRole, kindFacts } from '@/features/document/creatable'
 import { createDocumentOfKind } from '@/features/document/newDocument'
 import { showBulkRename } from '@/features/shell/dialogStore'
-import { needs } from '@/features/shell/menuRefusals'
+import { needs, needsSceneTab } from '@/features/shell/menuRefusals'
 import { openPathOf } from '@/features/shell/documents'
 import { canHang, isSkyDocument, isSkySource, opensAsSky } from '@/model/skybox'
 import { roleFolderOf, roleOfFolder } from '@/project/roleFolders'
@@ -256,6 +256,7 @@ function groupsFor(
         {
           refused:
             needs(Boolean(only), 'content.needs.oneFile') ??
+            needsSceneTab() ??
             needs(levelOpen, 'common.needs.openScene') ??
             needs(usedInLevel, 'content.needs.unused'),
         },
@@ -344,7 +345,9 @@ function sourceRows(entry: ListedEntry, faces: ReadonlySet<string>, t: TFunction
                 'menu',
               ),
             {
-              refused: 'ids' in meshes ? null : t(BASE_COLOUR_REFUSALS[meshes.refused]),
+              refused:
+                needsSceneTab() ??
+                ('ids' in meshes ? null : t(BASE_COLOUR_REFUSALS[meshes.refused])),
               ink: KIND_INK.material,
             },
           ),
@@ -402,7 +405,7 @@ function SendToRows({
     () => act('level.updateSettings', { skybox: path }, 'menu'),
     {
       refused: canHang(path)
-        ? needs(opened, 'common.needs.openScene')
+        ? (needsSceneTab() ?? needs(opened, 'common.needs.openScene'))
         : t('intents.backdropModel', { folder: roleFolderOf('skyboxes') }),
       ink: KIND_INK.level,
     },

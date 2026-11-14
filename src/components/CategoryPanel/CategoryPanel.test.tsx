@@ -148,3 +148,32 @@ describe('what a panel of things to add pays for', () => {
     expect(rowNames()).toEqual(['Two', 'One'])
   })
 })
+
+describe('a category chosen that leaves the list', () => {
+  // A Level Sequence's stage come in front leaves out what only a scene holds, and the recents
+  // with it: the panel lists every category again rather than « No match » under a list naming
+  // nothing.
+  it('falls back to every category', () => {
+    const spare = [{ id: 'spare', title: 'Spare', items: [thing('Four')] }]
+    const view = (sections: typeof SECTIONS) => (
+      <CategoryPanel
+        panel="place"
+        scId="test.panel"
+        sections={sections}
+        keyOf={keyOf}
+        describe={item => ({ icon: '', ink: '', tile: '', title: item.name, subtitle: '' })}
+        categoryLabel="Category"
+        categoryHint="Shows one family only"
+        onActivate={() => {}}
+      />
+    )
+    const { rerender } = render(view([...SECTIONS, ...spare]))
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'spare' } })
+    expect(rowNames()).toEqual(['Four'])
+
+    rerender(view(SECTIONS))
+
+    expect(rowNames()).toEqual(['One', 'Two', 'Three'])
+    expect(screen.getByRole('combobox')).toHaveProperty('value', '')
+  })
+})

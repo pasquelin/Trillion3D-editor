@@ -34,8 +34,8 @@
       "addHint": "让这个 Actor 在游戏运行时有事可做：旋转、往返摆动，或跟随脚本",
       "remove": "分离",
       "removeHint": "把此组件从 Actor 上分离，连同其设置一起移除",
-      "empty": "这个 Actor 在游戏运行时什么都不做。",
-      "emptyHint": "组件说明 Actor 会做什么，类型说明它画出什么。"
+      "empty": "没有组件。",
+      "emptyHint": "组件让 Actor 在游戏运行时有事可做（旋转、往返摆动、跟随脚本），这是其类型所做之外的内容。"
     },
     "components": {
       "script": {

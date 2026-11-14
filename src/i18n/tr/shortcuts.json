@@ -285,7 +285,7 @@
     },
     "levelSequenceNew": {
       "title": "Yeni sekans",
-      "help": "Yeni belge penceresini sekans üzerinde açar: adı, şablonu ve klasörü"
+      "help": "Sekans için Yeni belge penceresini açar: adı, şablonu, çalışma sahnesi ve klasörü"
     },
     "sequencerAddKey": {
       "title": "Anahtar koy",

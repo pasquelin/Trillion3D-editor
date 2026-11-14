@@ -4,7 +4,11 @@ import type { SectionedTool } from '@/components/Toolbar/toolSections'
 import { useShortcutLabel } from '@/hooks/useShortcutLabel'
 import { useBindingOverrides } from '@/stores/bindings'
 import { useEditorStore } from '@/stores/editor'
-import { editsModelFile, useLevelStore } from '@/stores/level'
+import { usePlacedIn } from '@/features/place/placement'
+import { useHasBandPicks } from '@/features/sequencer/bandPicks'
+import { usePickedSpawn } from '@/features/sequencer/pickedSpawn'
+import { useFrontPath } from '@/features/shell/documents'
+import { useLevelStore } from '@/stores/level'
 import { useLandscapeStore } from '@/features/landscape/landscapeStore'
 import { useWorldLayers } from '@/features/landscape/worldLayers'
 import { useFoliageFacts } from '@/features/foliage/useFoliageFacts'
@@ -34,20 +38,41 @@ export function useViewportTools(): SectionedTool[] {
   const landscape = useMemo(() => landscapeColumnFacts(layers, armed), [layers, armed])
   // A number, not the level: the column redraws when the count moves, not on every edit.
   const selected = useLevelStore(state => state.selection.length)
-  const model = useLevelStore(editsModelFile)
+  const placedIn = usePlacedIn()
+  const sequence = useFrontPath('levelSequence')
+  const picked = usePickedSpawn(sequence) !== null
+  const bandPicked = useHasBandPicks(sequence)
+  // A stage hides the scene's selection: its tools act on the actor of the sequence's own picked.
+  const nothingSelected = placedIn === 'stage' ? !picked : selected === 0
   return useMemo(
     () =>
       deriveViewportTools({
         bindings,
         label,
-        nothingSelected: selected === 0,
+        nothingSelected,
+        picked,
+        bandPicked,
+        inSequence: sequence !== null,
         editor,
         isolated,
         mode,
-        model,
+        placedIn,
         landscape,
         foliage,
       }),
-    [bindings, label, selected, editor, isolated, mode, model, landscape, foliage],
+    [
+      bindings,
+      label,
+      nothingSelected,
+      picked,
+      bandPicked,
+      sequence,
+      editor,
+      isolated,
+      mode,
+      placedIn,
+      landscape,
+      foliage,
+    ],
   )
 }

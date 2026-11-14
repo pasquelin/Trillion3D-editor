@@ -93,6 +93,10 @@ function PaletteBrowser({
     ],
     [kinds, t],
   )
+  const recents = useMemo(
+    () => ({ title: t('material.categories.recent'), read: () => recentKinds(kinds) }),
+    [kinds, t],
+  )
   const describe = useCallback(
     (kind: string) => {
       const look = familyLook(kind)
@@ -113,7 +117,7 @@ function PaletteBrowser({
       panel="palette"
       scId="material.palette"
       sections={sections}
-      recents={{ title: t('material.categories.recent'), read: () => recentKinds(kinds) }}
+      recents={recents}
       keyOf={sameKind}
       describe={describe}
       categoryLabel={t('material.paletteCategory')}
