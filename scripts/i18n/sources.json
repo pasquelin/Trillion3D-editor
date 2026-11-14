@@ -2635,7 +2635,7 @@
     "sciFiCorridor": "b09dd5"
    },
    "templateHints": {
-    "empty": "90444d",
+    "empty": "671479",
     "basic": "04dbd3",
     "photoStudio": "d27ca6",
     "cinematic": "57f27e",
@@ -20356,6 +20356,8 @@
     "deleteTarget": "c2f281",
     "unparented": "0327e7",
     "hungCarried": "3c2b42",
+    "playerHangs": "69f586",
+    "playerHolds": "77c2e4",
     "cutEaseOut": "444e61",
     "cutBlend": "c60c47",
     "lookAt": "5a3696",

@@ -48,7 +48,8 @@ code qui lit la valeur. Ce qui n'a aucun sens pour l'objet en face reste caché.
 - **Son :** sans fichier ; air ; transition ; cône ; volume audio ; réverbération.
 - **Composants :** actif éteint, aller-retour, réglages de script sans fichier.
 - **Séquence :** transition, pentes, fondus, boucle, sous-piste, caméra, visée (ce qui attend sa
-  cible : « Regarder », « Suivre », « Mise au point sur »).
+  cible : « Regarder », « Suivre », « Mise au point sur ») ; « Jouée par le joueur » sur un acteur
+  emmené qui pend à un autre ou en porte un, comme un rail et sa caméra (`playerRefusal`).
 - **Lecteur de séquence :** chaque ligne attend une séquence ; le déclencheur, l'évènement, la scène
   et la séquence de la fin ne se montrent que pour le choix qui les lit ; la liaison « Joueur » ne
   prend aucun acteur de la scène.

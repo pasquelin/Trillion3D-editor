@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import en from '@/i18n/en/documents.json'
 import fr from '@/i18n/fr/documents.json'
+import { emptyLevel } from '@/model/factory'
 import { parseLevel, type Actor, type Level, type Vec3 } from '@/model/level'
 import { worldTransformOf } from '@/model/playerGround'
 import { armOfSeat } from '@/runtime/character'
@@ -261,6 +262,13 @@ describe('the moods and sets', () => {
 })
 
 describe('the levels', () => {
+  // It drew the old air with no sun of its own, black under the horizon, beside three lights.
+  it('opens the empty template on a new scene: the engine’s own sky and its sun, nothing else', () => {
+    const { id: _id, ...fresh } = emptyLevel('Main')
+    const { id: _made, ...made } = mainOf('empty')
+    expect(made).toEqual(fresh)
+  })
+
   it('puts the mascot in the player module, a pawn spawned on the start, facing the walk', () => {
     for (const id of ['firstPerson', 'thirdPerson']) {
       // The scene holds the start alone: a mark on the pad, its pawn a file of the project.

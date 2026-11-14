@@ -471,9 +471,16 @@ export function createViewport(
 
   /** The actor of its own a sequence previewed here has picked (`setSpawnPicked`), or null. */
   let spawnPicked: string | null = null
-  /** Its stand-in, held as the selection is while nothing of the level is selected. */
-  const pickedStandIn = (): Object3D | null =>
-    spawnPicked !== null && selection.size === 0 ? standIns.objectOf(spawnPicked) : null
+  /**
+   * Its stand-in, held as the selection is while nothing of the level is selected — and while it
+   * is in the world: out of it (its Spawned track, or the one it hangs on out), it hangs from
+   * nothing that reaches the view, and nothing holds it, as in the reference.
+   */
+  const pickedStandIn = (): Object3D | null => {
+    const standing =
+      spawnPicked !== null && selection.size === 0 ? standIns.objectOf(spawnPicked) : null
+    return standing && firstUp(standing, up => up === standInRoot) ? standing : null
+  }
   /** Where the stand-in picked stood as the handles took it: what a drag of it moved from. */
   let spawnTaken: Transform | null = null
 
@@ -1508,7 +1515,17 @@ export function createViewport(
           made.remove()
           followed()
         },
-        presence: made.presence,
+        presence: {
+          get spawned() {
+            return made.presence.spawned
+          },
+          // In or out, it takes with it what hangs on it: the one picked may be among them.
+          set spawned(on: boolean) {
+            if (on === made.presence.spawned) return
+            made.presence.spawned = on
+            if (spawnPicked !== null) refreshSelection()
+          },
+        },
       }
     },
     /**

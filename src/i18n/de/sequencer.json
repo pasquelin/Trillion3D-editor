@@ -352,6 +352,8 @@
       "deleteTarget": "Wählen Sie zuerst, was gelöscht werden soll: einen Key, einen Schnitt oder einen Block im Band oder einen eigenen Akteur der Sequenz.",
       "unparented": "Lösen Sie diesen Akteur zuerst im Outliner von seinem Elternobjekt oder konvertieren Sie das Elternobjekt: Es nimmt mit, was an ihm hängt.",
       "hungCarried": "Konvertieren Sie zuerst den Akteur, an dem dieser hängt: Er nimmt diesen mit in die Szene.",
+      "playerHangs": "Dieser Akteur hängt unter einem anderen, den die Sequenz mitführt: Die Spielfigur des Spielers hängt unter keinem Akteur. Binden Sie stattdessen einen Akteur, der unter nichts hängt.",
+      "playerHolds": "Ein anderer Akteur, den die Sequenz mitführt, hängt unter diesem: Die Spielfigur des Spielers trägt keinen Akteur der Sequenz. Entfernen Sie zuerst aus der Sequenz, was darunter hängt.",
       "cutEaseOut": "Lassen Sie zuerst eine Lücke nach diesem Schnitt, oder stellen Sie die Einblendung des nächsten Schnitts ein: sie führt vom einen zum anderen.",
       "cutBlend": "Geben Sie diesem Schnitt zuerst eine Einblendung oder eine Ausblendung.",
       "lookAt": "Wählen Sie zuerst unter „Ansehen“ die Bindung, die die Kamera im Bild hält.",

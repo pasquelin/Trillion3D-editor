@@ -242,6 +242,35 @@ describe('a stand-in picked', () => {
     expect(outlines[0]?.objects).toEqual([])
     expect(holding()).toHaveLength(0)
   })
+
+  // As the reference: its Spawned track has it out of the world, nothing is held there — nor while
+  // the one it hangs on is out —, and it is held again as it comes back.
+  it('is let go while it is out of the world, and held again as it returns', () => {
+    const { engine, outlines, handles } = watchingEngine()
+    scene = createViewport(engine, canvasInPage(), NO_ASSETS, EVENTS)
+    scene.setMode('translate')
+    const view = scene.addView(canvasInPage(), () => undefined)
+    const rail = createActor('cameraRail')
+    const lens = { ...createActor('camera', { name: 'Lens' }), parentId: rail.id }
+    const onRail = view.spawnPreview(rail)
+    const onLens = view.spawnPreview(lens)
+    const standIn = view.standInOf(lens.id)
+    const holding = () => handles.filter(one => one.object !== null && one.object === standIn)
+    view.setSpawnPicked(lens.id)
+    expect(holding()).toHaveLength(1)
+
+    onLens.presence.spawned = false
+    expect(outlines[0]?.objects).toEqual([])
+    expect(holding()).toHaveLength(0)
+    onLens.presence.spawned = true
+    expect(outlines[0]?.objects).toEqual([standIn])
+    expect(holding()).toHaveLength(1)
+
+    onRail.presence.spawned = false
+    expect(holding()).toHaveLength(0)
+    onRail.presence.spawned = true
+    expect(holding()).toHaveLength(1)
+  })
 })
 
 describe('a stand-in dragged', () => {

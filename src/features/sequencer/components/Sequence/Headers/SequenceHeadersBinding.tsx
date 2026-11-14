@@ -15,10 +15,10 @@ import type { BindingRow } from '@/engines/timeline/sequenceBandRows'
 import { HINT_RIGHT, TIP_RIGHT } from '@/helpers/tooltip'
 import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { actorsById } from '@/model/hierarchy'
-import { isSceneOnly, isSpawnable, trackKey } from '@/model/sequence'
+import { isSceneOnly, isSpawnable, playerRefusal, trackKey } from '@/model/sequence'
 import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
 import { TimelineRow } from '../../../../timeline/components/Timeline/Row/TimelineRow'
-import { keyableFields } from '../../../keyableFields'
+import { keyablesOf, useMaterialLanded } from '../../../keyableCache'
 import { shownObject } from '../../../pickedSpawn'
 import { heldSequence } from '../../../sequenceDocuments'
 import { trackChoices } from '../../../trackWords'
@@ -57,6 +57,17 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
           ? t('sequencer.needs.hungCarried')
           : t('sequencer.needs.unparented')
         : null
+  // The pawn hangs under no actor of the sequence nor holds one: refused on a rig's family. Given
+  // back, it always may be.
+  const held = heldSequence(path)
+  const playerRefused = player || !held ? null : playerRefusal(held, row.binding.id)
+  const playerWhy =
+    playerRefused === 'hangs'
+      ? t('sequencer.needs.playerHangs')
+      : playerRefused === 'holds'
+        ? t('sequencer.needs.playerHolds')
+        : null
+  const playerHint = player ? t('sequencer.unmarkPlayerHint') : t('sequencer.markPlayerHint')
   const convert = spawn
     ? t('sequencer.possessHint')
     : player
@@ -64,15 +75,13 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
       : t('sequencer.spawnableHint')
   const schema = useEngineSchema()
   const { tracks, animation } = row.binding
-  // Read again only as the actor or the engine's table change, never at each key: a light's or a
-  // material's whole table, in every binding's header.
-  const fields = useMemo(
-    () =>
-      actor && schema
-        ? keyableFields(schema, actor, shownObject(heldSequence(path), actor.id))
-        : [],
-    [actor, path, schema],
-  )
+  // Listed again only as the actor, the engine's table or the material file it wears change, never
+  // at each key: a light's or a material's whole table, in every binding's header. A build of that
+  // file landing draws it again: the mesh may wear another kind of material since.
+  useMaterialLanded(actor)
+  const listed =
+    actor && schema ? keyablesOf(schema, actor, () => shownObject(held, actor.id)) : null
+  const fields = useMemo(() => (listed ? [...listed.values()] : []), [listed])
   // Its Spawned track: a spawnable's alone, not the Player binding's, which the game's pawn plays.
   const spawnable = isSpawnable(row.binding)
   const addable = useMemo(() => {
@@ -115,10 +124,11 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
         <ToolButton
           icon={mdiAccountOutline}
           label={player ? t('sequencer.unmarkPlayer') : t('sequencer.markPlayer')}
-          description={player ? t('sequencer.unmarkPlayerHint') : t('sequencer.markPlayerHint')}
+          description={playerWhy ? `${playerWhy} ${playerHint}` : playerHint}
           tooltip={TIP_RIGHT}
           variant="header"
           active={player}
+          disabled={playerWhy !== null}
           onClick={() =>
             act('levelSequence.playerBinding', {
               path,

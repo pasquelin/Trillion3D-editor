@@ -140,7 +140,7 @@
       "sciFiCorridor": "Pasillo de ciencia ficción"
     },
     "templateHints": {
-      "empty": "Tres luces, y nada más que quitar",
+      "empty": "Una escena nueva: el cielo y el sol del motor, nada más",
       "basic": "Un suelo, un sol y una cámara: suficiente para juzgar un modelo enseguida",
       "photoStudio": "Un fondo, tres luces y una cámara encuadrada, para presentar un objeto",
       "cinematic": "Una cámara sobre un raíl, una luz baja y bruma, para un movimiento de cámara",

@@ -140,7 +140,7 @@
       "sciFiCorridor": "Koridor sci-fi"
     },
     "templateHints": {
-      "empty": "Tiga lampu, dan tidak ada lagi yang bisa dikurangi",
+      "empty": "Scene baru: langit dan matahari bawaan mesin, tidak ada yang lain",
       "basic": "Lantai, matahari dan kamera: cukup untuk menilai sebuah model seketika",
       "photoStudio": "Latar, tiga lampu dan kamera yang sudah dibingkai, untuk memajang sebuah objek",
       "cinematic": "Kamera di atas lintasan, lampu rendah dan kabut tipis, untuk sebuah gerakan kamera",

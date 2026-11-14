@@ -352,6 +352,8 @@
       "deleteTarget": "Scegli prima cosa eliminare: una chiave, un’inquadratura o un blocco nella banda, oppure un attore proprio della sequenza.",
       "unparented": "Stacca prima questo attore dal suo genitore, nell’Outliner, oppure converti il genitore: porta con sé ciò che ne dipende.",
       "hungCarried": "Converti prima l’attore a cui questo è appeso: lo porta con sé nella scena.",
+      "playerHangs": "Questo attore dipende da un altro che la sequenza porta con sé: la pedina del giocatore non dipende da nessun attore. Collega invece un attore che non dipende da nulla.",
+      "playerHolds": "Un altro attore che la sequenza porta con sé dipende da questo: la pedina del giocatore non porta nessun attore della sequenza. Rimuovi prima dalla sequenza ciò che dipende da lui.",
       "cutEaseOut": "Lascia prima uno spazio dopo questo stacco, oppure imposta la transizione in entrata dello stacco successivo: è lei che passa dall’uno all’altro.",
       "cutBlend": "Dai prima a questo stacco una transizione in entrata o in uscita.",
       "lookAt": "Scegli prima, in «Guarda», il collegamento che la camera tiene nell’inquadratura.",

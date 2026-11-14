@@ -3,8 +3,8 @@ import { SECOND } from '@shared/domain/time'
 import { loadEngineSchema } from '@/engine/engineSchema'
 import { i18n } from '@/i18n/i18n'
 import { addActors, replaceActor, setTransforms } from '@/model/edits'
-import { createActor, emptyLevel } from '@/model/factory'
-import type { ActorOf } from '@/model/level'
+import { at, createActor, emptyLevel } from '@/model/factory'
+import type { ActorOf, Vec3 } from '@/model/level'
 import { emptySequence, trackKey, type SequenceTrack } from '@/model/sequence'
 import { keyRef } from '@/engines/timeline/sequenceBandRows'
 import { addCut, bindActors } from '@/model/sequenceEdits'
@@ -302,6 +302,47 @@ describe("the Sequencer's Auto Key", () => {
   })
 })
 
+// A following camera plays its keyed place from where its target stands, as an attachment: the
+// world place it was moved to was keyed as is, and played back that far again from the target.
+describe('Auto Key on a camera that follows another binding', () => {
+  const BEHIND: Vec3 = [4, 1, 4]
+  const cam = { ...createActor('camera', { name: 'Cam' }), id: 'cam' }
+  const hero = { ...createActor('mesh', { name: 'Hero' }), id: 'hero' }
+  const atRest = at([10, 0, 0])
+  const resting = { ...cam, transform: atRest }
+  const standing = { ...hero, transform: at([0, 0, -4]) }
+
+  /** The camera following the hero, 4 m aside, 1 m up and 4 m behind, previewed at 1 s. */
+  function following() {
+    const level = addActors(emptyLevel('Main'), [resting, standing])
+    openLevel('Scenes/Main.scene.json', level)
+    const bound = bindActors(emptySequence('cinematic', level.id), [resting, standing], () => 'b')
+    const bindings = bound.bindings.map((binding, at) =>
+      at === 0
+        ? { ...binding, id: 'camera', follow: { bindingId: 'hero', offset: BEHIND } }
+        : { ...binding, id: 'hero' },
+    )
+    sequenceDocuments.hold(PATH, { ...bound, bindings })
+    useSequencer.setState({ previewing: PATH })
+    patchSequencerView(PATH, { autoKey: true, playhead: SECOND })
+    return holdAutoKey()
+  }
+
+  it('keys the place it was moved to from where the target stands, the scene keeping it at rest', () => {
+    release = following()
+    // Seen at [4, 1, 0] — the hero's place plus the offset —, it is moved 2 m along x.
+    editLevel('move:cam:aim', level =>
+      setTransforms(level, new Map([[cam.id, { ...atRest, position: [6, 1, 0] }]])),
+    )
+
+    const camera = sequenceDocuments.held(PATH).value.bindings.find(one => one.id === 'camera')
+    const values = camera?.tracks[0]?.channels.map(channel => channel.keys.map(key => key.value))
+    expect(values?.slice(0, 3)).toEqual([[2], [], []])
+    const held = useLevelStore.getState().level?.actors.find(actor => actor.id === cam.id)
+    expect(held?.transform).toEqual(atRest)
+  })
+})
+
 describe('a drag of the handles on an actor of the sequence’s own', () => {
   const ghost = { ...createActor('camera', { name: 'Ghost' }), id: 'ghost' }
 
@@ -345,6 +386,37 @@ describe('a drag of the handles on an actor of the sequence’s own', () => {
         'ui',
       ],
     ])
+  })
+
+  // Its own following another it carries: seen where it follows, it keys from there.
+  it('keys the place a following one was moved to from where its target stands', () => {
+    const mark = { ...createActor('mesh', { name: 'Mark' }), id: 'mark' }
+    const placed = { ...mark, transform: at([0, 0, -4]) }
+    sequenceDocuments.hold(PATH, {
+      ...emptySequence('cinematic', null),
+      bindings: [
+        {
+          id: 'b',
+          actorId: ghost.id,
+          name: ghost.name,
+          tracks: [],
+          spawn: ghost,
+          follow: { bindingId: 'm', offset: [4, 1, 4] },
+        },
+        { id: 'm', actorId: mark.id, name: mark.name, tracks: [], spawn: placed },
+      ],
+    })
+    useSequencer.setState({ previewing: PATH })
+    patchSequencerView(PATH, { autoKey: true, playhead: SECOND })
+    const seen = at([4, 1, 0])
+
+    moveSpawn('ghost', seen, { ...seen, position: [6, 1, 0] })
+
+    expect(acted).toHaveBeenCalledWith(
+      'levelSequence.addKey',
+      expect.objectContaining({ values: [2, null, null, null, null, null, null, null, null] }),
+      'ui',
+    )
   })
 
   // Auto Key off, as the reference editor moves a spawnable's own transform: where it stands at

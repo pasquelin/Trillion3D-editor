@@ -89,6 +89,7 @@ import {
 } from '@/model/sequenceEdits'
 import { soundDuration } from '@/runtime/audio/soundBuffers'
 import { focusDistanceSkipped } from '@/runtime/lens'
+import { aimedPoses, type AimedPose } from '@/runtime/sequenceAim'
 import { aimsOf } from '@/runtime/sequenceCameras'
 import { composedFrameAt, type ComposedSequence } from '@/runtime/sequenceCompose'
 import { spawnedAt } from '@/runtime/sequenceSpawned'
@@ -685,6 +686,10 @@ function skippedIn(
   return said.length > 0 ? { skipped: Object.fromEntries(said) } : {}
 }
 
+/** A camera's pose as its aim plays it, as an agent reads it; nothing where it aims at none. */
+const aimedOf = (pose: AimedPose | undefined) =>
+  pose ? { aimed: { position: pose.position, rotation: pose.rotation } } : {}
+
 /** A track as an agent names one (`trackName`): a property of its own, or an engine field of the
  *  actor. */
 const TRACK_NAME = z.union([
@@ -827,7 +832,7 @@ const READ_ACTIONS: ActionDef[] = [
     name: 'levelSequence.evaluate',
     title: 'actions.levelSequence.evaluate',
     description:
-      "What a Level Sequence says at a time, its sub-sequences playing with it: each bound actor's channel values by track (transform, visible, active, spawned, mountPosition, or a field as target.field: light.intensity, camera.focalLength; null where a channel has no key, the actor keeping its own), skipped: the field tracks that play nothing on it — a camera's focusDistance where it hands no manual focus —, each with why, the Skeletal Animation sections under the head (null for an actor without that track), the camera cut on air, and spawned: each spawnable it carries, its sub-sequences' too, by actor id, true where it stands in the world then (its Spawned track at 1 or none, inside its section). Use it to check keys and interpolation without playing.",
+      "What a Level Sequence says at a time, its sub-sequences playing with it: each bound actor's channel values by track (transform, visible, active, spawned, mountPosition, or a field as target.field: light.intensity, camera.focalLength; null where a channel has no key, the actor keeping its own), skipped: the field tracks that play nothing on it — a camera's focusDistance where it hands no manual focus —, each with why, the Skeletal Animation sections under the head (null for an actor without that track), aimed: a camera that aims (levelSequence.aim) where its aim puts it as it plays, in the world — { position, rotation (degrees) }, following its target and turned to the point it looks at, a Player binding's on the actor it previews on; absent where no target of it plays —, the camera cut on air (null while its camera is out of the world: the game's view shows), and spawned: each spawnable it carries, its sub-sequences' too, by actor id, true where it stands in the world then (its Spawned track at 1 or none, inside its section). Use it to check keys and interpolation without playing.",
     input: z.object({ path: PATH, time: SECONDS.describe('Seconds on the sequence clock') }),
     risk: 'read',
     unavailable: noProject,
@@ -841,9 +846,11 @@ const READ_ACTIONS: ActionDef[] = [
       const skippable = skippableTracksOf(composed)
       const aims = aimsOf(composed)
       const scene = actedScene(sequence.levelId)?.level
+      const aimed = aimedPoses(composed, scene ?? null, head)
       return {
         bindings: frame.bindings.map(binding => ({
           actorId: binding.actorId,
+          ...aimedOf(aimed.get(binding.actorId)),
           values: Object.fromEntries(
             Object.entries(binding.values).map(([key, values]) => [
               key,
@@ -860,7 +867,8 @@ const READ_ACTIONS: ActionDef[] = [
             ? sectionsAt(binding.animation.lanes, binding.animation.time).map(sectionInSeconds)
             : null,
         })),
-        cut: frame.cut,
+        // Out of the world, its camera shows nothing: the game's view meanwhile (`sequenceSpec.ts`).
+        cut: frame.cut && spawnedAt(composed, frame.cut.cameraId, head) ? frame.cut : null,
         spawned: Object.fromEntries(
           composed.spawns.map(actor => [actor.id, spawnedAt(composed, actor.id, head)]),
         ),
