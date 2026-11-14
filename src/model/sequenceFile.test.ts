@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { newKey } from '@/runtime/sequenceCurve'
 import { createActor } from './factory'
-import { emptySequence, LIGHT_COLOR, LIGHT_INTENSITY, Sequence } from './sequence'
+import { emptySequence, LIGHT_COLOR, LIGHT_INTENSITY, Sequence, type TrackKind } from './sequence'
 import {
   addCut,
   bindActors,
@@ -180,6 +180,37 @@ describe('a Level Sequence in its .seq.json', () => {
     expect(markPlayer(marked, [film.bindings[0]?.id ?? ''], false).bindings[0]).toEqual(
       film.bindings[0],
     )
+  })
+
+  // A key holds a rank: the list it ranks in goes with the track, whatever the engine lists later.
+  it('keeps an enum track’s options, and refuses one without them or another track with some', () => {
+    const lamp = { ...createActor('light', { name: 'Lamp' }), id: 'lamp' }
+    const options = ['static', 'stationary', 'movable']
+    const mobility: TrackKind = {
+      property: 'field',
+      target: 'light',
+      field: 'mobility',
+      type: 'enum',
+      options,
+    }
+    const made = ensureTrack(emptySequence('cinematic', 'level-1'), lamp, mobility, () => 'id')
+    const keyed = setKeys(made.sequence, made.trackId, SECOND, [2])
+    const read = sequenceOf(JSON.parse(JSON.stringify(keyed)))
+    expect(read.bindings[0]?.tracks[0]).toMatchObject({ options })
+    expect(read.bindings[0]?.tracks[0]?.channels[0]?.keys[0]?.interpolation).toBe('constant')
+    const track = (change: object) => ({
+      ...keyed,
+      bindings: [
+        {
+          id: 'b',
+          actorId: 'lamp',
+          name: 'Lamp',
+          tracks: [{ ...keyed.bindings[0]?.tracks[0], ...change }],
+        },
+      ],
+    })
+    expect(() => sequenceOf(track({ options: undefined }))).toThrow(/options/)
+    expect(() => sequenceOf(track({ type: 'number' }))).toThrow(/options/)
   })
 
   it('refuses what is no Level Sequence, with the schema’s reason', () => {

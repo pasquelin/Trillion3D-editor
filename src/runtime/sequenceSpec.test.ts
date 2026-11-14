@@ -1015,6 +1015,44 @@ describe('a field track: any engine setting of the actor, on the object that hol
     expect(light.castShadow).toBe(true)
   })
 
+  // The reference Sequencer's Enum track: one option of a list, held from key to key.
+  it('holds an option of a list from key to key, as the engine’s enum track, by the track’s list', async () => {
+    const mobility: TrackKind = {
+      property: 'field',
+      target: 'light',
+      field: 'mobility',
+      type: 'enum',
+      options: ['static', 'stationary', 'movable'],
+    }
+    const held = { ...light, mobility: 'stationary' }
+    const keys = keyed(base(), lamp, mobility, [0], [2])
+    // A rank past the track's list — a hand-written file's — keys nothing; the others play.
+    const stray = setKeys(keys, keys.bindings[0]?.tracks[0]?.id ?? '', SECOND / 2, [7])
+    const [track] = await played(stray, {
+      // `as`: a stand-in for the engine's light, which a spec only holds.
+      bound: () => ({ actor: lamp, object: held as unknown as Object3D }),
+    })
+    if (track?.kind !== 'enum') throw new Error('an enum track')
+    expect(track.values).toEqual(['static', 'stationary', 'movable'])
+    expect(track.channel.keys.map(key => [key.time, key.value])).toEqual([
+      [0, 'static'],
+      [1, 'movable'],
+    ])
+    Reflect.set(track.target, track.property, 'movable')
+    expect(held.mobility).toBe('movable')
+  })
+
+  it('leaves out an enum its object leaves unset, as any field it does not hold', async () => {
+    const physics: TrackKind = {
+      property: 'field',
+      target: 'material',
+      field: 'physics',
+      type: 'enum',
+      options: ['wood', 'metal'],
+    }
+    expect(kinds(await played(keyed(base(), box, physics, [0], [1])))).toEqual([])
+  })
+
   it('leaves out a field its object no longer holds, or holds as another type; the others play', async () => {
     const gone: TrackKind = { property: 'field', target: 'light', field: 'radius', type: 'number' }
     const changed: TrackKind = {

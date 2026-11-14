@@ -57,7 +57,18 @@
     "missing": "{{name}} (non presente nella scena)",
     "missingHint": "Questo attore non è nella scena mostrata dalla scheda della sequenza: le sue tracce non muovono nulla",
     "addTrackMenu": "Aggiungi una traccia",
-    "addTrackMenuHint": "Dà a questo attore una proprietà in più da animare: visibilità, luce, colore, campo visivo",
+    "addTrackMenuHint": "Dà a questo attore una proprietà in più da animare: la sua posizione, la sua visibilità o qualsiasi impostazione del motore del suo oggetto, del suo materiale, della sua luce o della sua camera",
+    "targets": {
+      "actor": "Attore",
+      "object": "Oggetto",
+      "material": "Materiale",
+      "light": "Luce",
+      "camera": "Camera"
+    },
+    "trackTaken": "Questo attore ha già questa traccia: le sue chiavi vi vengono posate.",
+    "pickerSearch": "Cerca…",
+    "pickerSearchHint": "Scrivi parole del suo nome, di ciò che fa o del suo gruppo; le frecce scorrono l’elenco, Invio prende la riga evidenziata",
+    "pickerNothing": "Niente con questo nome",
     "property": {
       "transform": "Trasformazione",
       "visible": "Visibilità",

@@ -537,6 +537,7 @@ const LIST_STEP = 0.01
 
 /**
  * A row's own rules: past 1 000 notches a track of a panel's width can no longer land on a chosen
- * one, and a linear colour reads as the list of numbers it is.
+ * one, and a linear colour reads as the list of numbers it is. A sequence's key value is drawn by
+ * them too (`SequenceSettingsKey`): one field, one control, in Details and at its key.
  */
-const ROW_RULES: ControlRules = { mostNotches: 1000, colourAsList: true }
+export const ROW_RULES: ControlRules = { mostNotches: 1000, colourAsList: true }

@@ -90,7 +90,7 @@ describe('a field track, by action', () => {
     expect(await add({ actorId: lamp.id, target: 'material', field: 'color' })).toMatch(
       /has no material/,
     )
-    expect(await add({ actorId: lamp.id, target: 'light', field: 'mobility' })).toMatch(
+    expect(await add({ actorId: lamp.id, target: 'light', field: 'lightingChannels' })).toMatch(
       /levelSequence\.fields/,
     )
     expect(
@@ -135,6 +135,41 @@ describe('a field track, by action', () => {
   })
 
   // With no working scene its tab shows a stage of its own, where it acts on what it carries alone.
+  // The reference Sequencer's Enum track: a key holds one option, by its name over MCP.
+  it('keys an option of an enum field by its name, and refuses one its list lacks', async () => {
+    const path = await sequence()
+    const mobility = { target: 'light', field: 'mobility' }
+    const key = (time: number, values: unknown[]) =>
+      ok('levelSequence.addKey', { path, actorIds: [lamp.id], property: mobility, time, values })
+    await key(0, ['static'])
+    await key(1, [2])
+    const track = (await tracksOf(path, lamp.id)).find(one => one.field === 'mobility')
+    expect(track).toMatchObject({ type: 'enum', keys: [0, 1] })
+    // `as`: the summary `levelSequence.get` answers, read for the options the track was made with.
+    const { sequence: held } = (await ok('levelSequence.get', { path })) as { sequence: Sequence }
+    const made = held.bindings[0]?.tracks[0]
+    expect(made?.property === 'field' && made.options).toEqual(['static', 'stationary', 'movable'])
+    expect(made?.channels[0]?.keys.map(one => [one.value, one.interpolation])).toEqual([
+      [0, 'constant'],
+      [2, 'constant'],
+    ])
+    const refuse = (values: unknown[]) =>
+      refused('levelSequence.addKey', { path, actorIds: [lamp.id], property: mobility, values })
+    expect(await refuse(['flying'])).toMatch(/one of static, stationary, movable/)
+    expect(await refuse([3])).toMatch(/one of static/)
+    expect(await refuse([0.5])).toMatch(/one of static/)
+    // A number field takes no name.
+    const intensity = { target: 'light', field: 'intensity' }
+    expect(
+      await refused('levelSequence.addKey', {
+        path,
+        actorIds: [lamp.id],
+        property: intensity,
+        values: ['bright'],
+      }),
+    ).toMatch(/takes numbers/)
+  })
+
   it('keys a field of an actor the sequence carries, on its own stage', async () => {
     // `as`: `levelSequence.create` answers the path it wrote.
     const { path } = (await ok('levelSequence.create', {

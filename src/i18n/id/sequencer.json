@@ -57,7 +57,18 @@
     "missing": "{{name}} (tidak ada di adegan)",
     "missingHint": "Aktor ini tidak ada di adegan yang ditampilkan tab sekuens: trek-nya tidak menggerakkan apa pun",
     "addTrackMenu": "Tambah trek",
-    "addTrackMenuHint": "Memberi aktor ini satu properti lagi untuk dianimasikan: visibilitas, cahaya, warna, sudut pandang",
+    "addTrackMenuHint": "Memberi aktor ini satu properti lagi untuk dianimasikan: posisinya, visibilitasnya, atau pengaturan mesin apa pun dari objek, material, cahaya, atau kameranya",
+    "targets": {
+      "actor": "Aktor",
+      "object": "Objek",
+      "material": "Material",
+      "light": "Cahaya",
+      "camera": "Kamera"
+    },
+    "trackTaken": "Aktor ini sudah memiliki trek ini: key diletakkan di sana.",
+    "pickerSearch": "Cari…",
+    "pickerSearchHint": "Ketik kata dari namanya, fungsinya, atau grupnya; tombol panah menelusuri daftar, Enter memilih baris yang disorot",
+    "pickerNothing": "Tidak ada dengan nama itu",
     "property": {
       "transform": "Transformasi",
       "visible": "Visibilitas",

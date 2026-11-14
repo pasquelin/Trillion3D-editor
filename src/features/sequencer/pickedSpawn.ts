@@ -1,4 +1,6 @@
+import type { Object3D } from 'trillion3d'
 import { act } from '@/core/actions/registry'
+import { currentViewport } from '@/engine/viewportRegistry'
 import type { Actor } from '@/model/level'
 import type { Sequence, SequenceBinding } from '@/model/sequence'
 import { sequencerViewOf, useSequencer, useSequencerView } from '@/stores/sequencer'
@@ -11,6 +13,17 @@ export const bindingCarrying = (sequence: Sequence | null, id: string): Sequence
 /** The actor `id` `sequence` carries itself (a spawnable), its template; null for any other. */
 export const carriedIn = (sequence: Sequence | null, id: string): Actor | null =>
   bindingCarrying(sequence, id)?.spawn ?? null
+
+/**
+ * What the view the actions reach shows of the actor `id` `sequence` binds: the stand-in of one it
+ * carries — an actor of the scene may share its id, the binding being the carried one's —, else the
+ * scene's; null with no view, or none there. What its keyable fields are read against.
+ */
+export function shownObject(sequence: Sequence | null, id: string): Object3D | null {
+  const viewport = currentViewport()
+  if (!viewport) return null
+  return carriedIn(sequence, id) ? viewport.standInOf(id) : viewport.objectOf(id)
+}
 
 /** `carriedIn` the sequence `path`, as the editor holds it now. */
 export const carriedBy = (path: string, id: string): Actor | null =>

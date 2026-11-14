@@ -2211,7 +2211,44 @@
         "version": "每次写入时递增的计数器；世界以此判断何时重新着色携带此材质的网格。默认由引擎自行选择。",
         "needsUpdate": "请求重新着色携带此材质的网格，如同材质被修改之后一样，无需等待下一次写入。默认由引擎自行选择。",
         "domain": "材质被写入的域：“体积”将其体素化到网格所在位置的雾体积中，且不绘制表面；“表面”、“光照函数”和“后期处理”是其他域。默认由引擎自行选择。",
-        "sky": "将表面变为天空：它按原样显示其颜色和图像，不接受光照，也不投射阴影。大气不会在此添加自身效果，雾和云会从其前方经过，实时天空光也会将其计入。用于内部可见、并附带天空图片或视频的球体。"
+        "sky": "将表面变为天空：它按原样显示其颜色和图像，不接受光照，也不投射阴影。大气不会在此添加自身效果，雾和云会从其前方经过，实时天空光也会将其计入。用于内部可见、并附带天空图片或视频的球体。",
+        "albedo": "体积材质的介质反射回的光的比例，按通道计：白色则散射它所阻挡的全部光；黑色则将其吸收",
+        "extinction": "体积材质的介质每一米所阻挡的光的比例：默认值 0 时没有介质；数值越高，体积越厚、越不透明",
+        "emissiveOnly": "勾选后，体积材质只以其自发光颜色发光，不散射穿过它的光：是一团光晕，而不是雾",
+        "blendableLocation": "材质汇入画面的位置：景深之前或之后，在透明度之上、景深之后，在屏幕反射所读取的画面上，泛光之前，取代色调映射，或在色调映射之后",
+        "blendablePriority": "在同一位置的多个材质中，优先级最低的最先绘制",
+        "blendableOutputAlpha": "图中的不透明度输出将材质混合到画面之上；取消勾选后，其颜色会替换画面",
+        "isBlendable": "勾选后，被添加两次的后期处理材质会按每次添加的权重融合其参数；取消勾选后，每次添加都原样作用于画面，依次进行",
+        "disablePreExposureScale": "勾选后，后期处理材质原样读取画面并写入其颜色，不带画面所保持的曝光：用于在屏幕上得到精确的颜色",
+        "enableStencilTest": "勾选后，后期处理材质只处理自定义模板值通过与参考值比较的像素：用于只作用于某些写入了自定义深度的对象",
+        "stencilCompare": "参考值与每个像素的自定义模板值如何比较：比较成立的像素会被处理",
+        "stencilRefValue": "启用模板测试时，每个像素的自定义模板值所比较的数值，范围 0 到 255",
+        "shininess": "高光的大小：数值越高，亮点越小、越锐利",
+        "shadingModel": "光如何照亮材质的每个像素；“来自图表”则让图表的着色模型输出逐像素地选择",
+        "subsurfaceOpacity": "从 0（光在皮肤下扩散得很远的材质）到 1（光很快被阻挡的致密材质）",
+        "irisMask": "表面中属于虹膜的部分，从 0（眼白）到 1（整个虹膜）",
+        "irisDistance": "虹膜位于角膜之后的深度，范围 0 到 1：这决定了眼中光的反射有多深",
+        "transmission": "穿过表面的光的比例，如同玻璃（透射）：0 为不透明，1 为完全透明，保留其反射。高于 0 时会出现折射和厚度，织物的绒毛则会消失",
+        "ior": "光进入时弯折的程度（折射率，IOR）：水为 1.33，玻璃为 1.5，钻石为 2.4",
+        "thickness": "所穿过体积的厚度，以形状的米为单位：越厚，其后方的景物越扭曲",
+        "anisotropy": "物理表面的高光沿切线拉伸的程度，范围 0 到 1：拉丝金属、头发。各向异性贴图的蓝色通道会对其相乘",
+        "anisotropyRotation": "高光拉伸的方向，以度计，从切线到副切线；各向异性贴图的红色和绿色通道会进一步旋转它",
+        "clearcoat": "材质之上的一层透明清漆，如同车身：0 为无，1 为完整。高于 0 时，其粗糙度会显现，织物的绒毛则会消失",
+        "clearcoatRoughness": "从 0（高光清晰的光滑清漆）到 1（哑光清漆）",
+        "sheen": "织物的绒毛，天鹅绒或羊毛（sheen）：高于 0 时，表面按织物方式受光，其颜色和占比会显现",
+        "sheenColor": "织物绒毛的颜色，在掠射光下最为明显",
+        "sheenRoughness": "绒毛在高光中的占比，从 0（通常的高光）到 1（仅有绒毛）",
+        "specularIntensity": "非金属材质的高光强度（镜面）：0.5 给出通常的 4%，1 为其两倍，0 则没有高光；金属会忽略它",
+        "aoMapIntensity": "遮蔽贴图（其红色通道）在凹处使环境光变暗的程度，从 0（无效果）到 1（完全）",
+        "wireframe": "只绘制形状三角形的边，如同线框模型",
+        "flatShading": "为每个三角形赋予单一色调，从而显示出面片，而不是光滑的表面",
+        "size": "点材质中每个点的绘制大小；勾选“远处缩小”后，它们会像物体一样随距离变小",
+        "sizeAttenuation": "勾选后，点和精灵会像场景中的物体一样随距离变小；取消勾选后，它们在屏幕上保持相同大小",
+        "rotation": "精灵的图像在屏幕上逆时针旋转的角度，以度计",
+        "linewidth": "线的宽度，以屏幕像素计，在任何距离下都相同",
+        "dashSize": "虚线中每一段的长度，以世界单位沿线计",
+        "gapSize": "虚线中两段之间空隙的长度，以世界单位沿线计",
+        "scale": "沿虚线的距离被拉伸的程度：为 2 时，线段和空隙都缩短一半"
       },
       "light": {
         "color": "光源发出的颜色：它为所有被照亮的对象着色，修改后立即在场景中生效。默认由引擎自行选择。",
@@ -2519,7 +2556,8 @@
         "overscan": "相机绘制范围比其视野宽出多少，取值 0 到 1：画面每个半边都按此比例增大",
         "fitAspect": "勾选后，正交相机保持其框的高度和中心，宽度取自画面的形状：调整大小的屏幕不会拉伸画面",
         "constrainAspectRatio": "勾选后，无论屏幕如何，画面都保持宽高比所指定的形状，四周留黑边",
-        "postProcessBlendWeight": "视图采用相机自身后期处理而非世界后期处理的比例，取值 0 到 1"
+        "postProcessBlendWeight": "视图采用相机自身后期处理而非世界后期处理的比例，取值 0 到 1",
+        "projection": "透视下，远处的物体显得更小；正交下，所有物体保持大小不变，相机看到的是其左、右、上、下边界所围成的方盒"
       }
     },
     "compiler": {
@@ -4895,7 +4933,44 @@
           "version": "材质版本",
           "needsUpdate": "强制更新",
           "domain": "材质域",
-          "sky": "天空"
+          "sky": "天空",
+          "albedo": "体积反照率",
+          "extinction": "消光（/m）",
+          "emissiveOnly": "仅自发光",
+          "blendableLocation": "后期处理位置",
+          "blendablePriority": "后期处理优先级",
+          "blendableOutputAlpha": "Alpha 输出",
+          "isBlendable": "融合参数",
+          "disablePreExposureScale": "无预曝光",
+          "enableStencilTest": "模板测试",
+          "stencilCompare": "模板比较",
+          "stencilRefValue": "模板参考值",
+          "shininess": "光泽度",
+          "shadingModel": "着色模型",
+          "subsurfaceOpacity": "内部密度",
+          "irisMask": "虹膜占比",
+          "irisDistance": "虹膜凹陷",
+          "transmission": "透明度",
+          "ior": "折射",
+          "thickness": "厚度（m）",
+          "anisotropy": "各向异性",
+          "anisotropyRotation": "各向异性旋转（°）",
+          "clearcoat": "清漆",
+          "clearcoatRoughness": "清漆粗糙度",
+          "sheen": "织物绒毛",
+          "sheenColor": "绒毛颜色",
+          "sheenRoughness": "绒毛占比",
+          "specularIntensity": "高光强度",
+          "aoMapIntensity": "遮蔽强度",
+          "wireframe": "线框",
+          "flatShading": "面片",
+          "size": "点大小",
+          "sizeAttenuation": "远处缩小",
+          "rotation": "精灵旋转（°）",
+          "linewidth": "线宽",
+          "dashSize": "线段长度",
+          "gapSize": "空隙长度",
+          "scale": "虚线比例"
         },
         "light": {
           "color": "颜色",
@@ -5203,7 +5278,8 @@
           "overscan": "过扫描",
           "fitAspect": "框适配画面",
           "constrainAspectRatio": "固定宽高比",
-          "postProcessBlendWeight": "后期处理权重"
+          "postProcessBlendWeight": "后期处理权重",
+          "projection": "投影"
         }
       },
       "compiler": {
@@ -6848,6 +6924,40 @@
             "lightFunction": "光源函数",
             "postProcess": "后期处理",
             "deferredDecal": "延迟贴花"
+          },
+          "blendableLocation": {
+            "sceneColorBeforeDof": "景深之前",
+            "sceneColorAfterDof": "景深之后",
+            "translucencyAfterDof": "透明度之上，景深之后",
+            "ssrInput": "屏幕反射所读取的画面",
+            "sceneColorBeforeBloom": "泛光之前",
+            "replacingTonemapper": "取代色调映射",
+            "sceneColorAfterTonemapping": "色调映射之后"
+          },
+          "stencilCompare": {
+            "less": "小于",
+            "lessEqual": "小于或等于",
+            "greater": "大于",
+            "greaterEqual": "大于或等于",
+            "equal": "等于",
+            "notEqual": "不等于",
+            "never": "从不"
+          },
+          "shadingModel": {
+            "unlit": "无光照",
+            "defaultLit": "默认",
+            "subsurface": "次表面",
+            "preintegratedSkin": "预积分皮肤",
+            "clearCoat": "清漆",
+            "subsurfaceProfile": "次表面配置文件（皮肤）",
+            "twoSidedFoliage": "双面植被",
+            "hair": "头发",
+            "cloth": "织物",
+            "eye": "眼睛",
+            "singleLayerWater": "单层水",
+            "thinTranslucent": "薄半透明",
+            "toon": "卡通",
+            "fromMaterialExpression": "来自图表"
           }
         },
         "object": {
@@ -6919,6 +7029,12 @@
           "targetBehavior": {
             "include": "仅这些",
             "exclude": "除这些以外"
+          }
+        },
+        "camera": {
+          "projection": {
+            "perspective": "透视",
+            "orthographic": "正交"
           }
         }
       },

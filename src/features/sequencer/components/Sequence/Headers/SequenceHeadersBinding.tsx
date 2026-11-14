@@ -6,37 +6,26 @@ import {
   mdiLightningBolt,
   mdiPlus,
 } from '@mdi/js'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ToolButton } from '@/components/ToolButton'
 import { UiIcon } from '@/components/UiIcon'
 import { act } from '@/core/actions/registry'
 import type { BindingRow } from '@/engines/timeline/sequenceBandRows'
 import { HINT_RIGHT, TIP_RIGHT } from '@/helpers/tooltip'
+import { useEngineSchema } from '@/hooks/useEngineSchema'
 import { actorsById, inHierarchy } from '@/model/hierarchy'
-import {
-  appliesTo,
-  EDITOR_TRACKS,
-  isSceneOnly,
-  trackKey,
-  trackName,
-  type FieldTarget,
-  type TrackKind,
-} from '@/model/sequence'
+import { isSceneOnly, trackKey } from '@/model/sequence'
 import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
 import { TimelineRow } from '../../../../timeline/components/Timeline/Row/TimelineRow'
+import { keyableFields } from '../../../keyableFields'
+import { shownObject } from '../../../pickedSpawn'
+import { heldSequence } from '../../../sequenceDocuments'
+import { trackChoices } from '../../../trackWords'
 import { useActedScene } from '../../../workingScene'
 import { SequenceHeaderCell } from './SequenceHeaderCell'
 import { SequenceHeadersKey } from './SequenceHeadersKey'
 import { SequenceHeadersPicker } from './SequenceHeadersPicker'
-import { trackWords } from '../../../trackWords'
-
-/** What `levelSequence.addTrack` is asked for a track: its property, or its field. */
-type Asked = { property: string } | { target: FieldTarget; field: string }
-
-const asked = (kind: TrackKind): Asked => {
-  const name = trackName(kind)
-  return typeof name === 'string' ? { property: name } : name
-}
 
 /**
  * A bound actor's line — ADS's `AnimationHeadersSubject`: its name folds its tracks open, its
@@ -51,7 +40,7 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
   // In the scene its tab shows, through the level's id index: a find per row would scan every actor
   // on each gizmo step.
   const placed = useActedScene(path, scene =>
-    scene ? (actorsById(scene.level).get(row.binding.actorId)?.kind ?? null) : null,
+    scene ? (actorsById(scene.level).get(row.binding.actorId) ?? null) : null,
   )
   // Possessed or spawned, the actor goes to or from the scene its tab shows: none on its stage.
   // What only a scene holds, or hangs in a hierarchy there, never becomes the sequence's own.
@@ -60,7 +49,8 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
     const actor = scene ? actorsById(scene.level).get(row.binding.actorId) : undefined
     return scene !== null && actor !== undefined && inHierarchy(scene.level, actor)
   })
-  const kind = spawn?.kind ?? placed
+  const actor = spawn ?? placed
+  const kind = actor?.kind ?? null
   const convertRefused = stage
     ? t('sequencer.needs.shownScene')
     : !spawn && kind && isSceneOnly(kind)
@@ -73,18 +63,23 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
     : player
       ? t('sequencer.spawnablePlayerHint')
       : t('sequencer.spawnableHint')
-  const held = new Set(row.binding.tracks.map(track => trackKey(track)))
-  const addable: { key: string; label: string; hint: string; ask: Asked }[] = (
-    kind ? EDITOR_TRACKS.filter(one => appliesTo(one, kind) && !held.has(trackKey(one))) : []
-  ).map(one => ({ key: trackKey(one), ...trackWords(t, one), ask: asked(one) }))
-  // The Skeletal Animation track: a model's clips, laid as blocks.
-  if (kind === 'model' && !row.binding.animation)
-    addable.push({
-      key: 'animation',
-      label: t('sequencer.property.animation'),
-      hint: t('sequencer.propertyHint.animation'),
-      ask: { property: 'animation' },
-    })
+  const schema = useEngineSchema()
+  const { tracks, animation } = row.binding
+  // Read again only as the actor or the engine's table change, never at each key: a light's or a
+  // material's whole table, in every binding's header.
+  const fields = useMemo(
+    () =>
+      actor && schema
+        ? keyableFields(schema, actor, shownObject(heldSequence(path), actor.id))
+        : [],
+    [actor, path, schema],
+  )
+  const addable = useMemo(() => {
+    if (!kind) return []
+    const taken = new Set(tracks.map(track => trackKey(track)))
+    if (animation) taken.add('animation')
+    return trackChoices(t, kind, fields, taken)
+  }, [animation, fields, kind, t, tracks])
 
   const toggle = (): void => {
     const open = sequencerViewOf(path).expanded
@@ -114,7 +109,7 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
           path={path}
           row={row}
           name={row.name}
-          disabled={row.missing || held.size === 0}
+          disabled={row.missing || tracks.length === 0}
         />
         <ToolButton
           icon={mdiAccountOutline}

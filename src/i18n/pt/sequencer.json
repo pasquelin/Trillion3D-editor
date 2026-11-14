@@ -57,7 +57,18 @@
     "missing": "{{name}} (não está na cena)",
     "missingHint": "Este ator não está na cena que a aba da sequência mostra: suas trilhas não movem nada",
     "addTrackMenu": "Adicionar uma trilha",
-    "addTrackMenuHint": "Dá a este ator mais uma propriedade para animar: visibilidade, luz, cor, campo de visão",
+    "addTrackMenuHint": "Dá a este ator mais uma propriedade para animar: a sua posição, a sua visibilidade ou qualquer configuração do motor do seu objeto, do seu material, da sua luz ou da sua câmera",
+    "targets": {
+      "actor": "Ator",
+      "object": "Objeto",
+      "material": "Material",
+      "light": "Luz",
+      "camera": "Câmera"
+    },
+    "trackTaken": "Este ator já tem esta trilha: as suas chaves entram nela.",
+    "pickerSearch": "Pesquisar…",
+    "pickerSearchHint": "Digite palavras do nome, do que ele faz ou do seu grupo; as setas percorrem a lista, Enter escolhe a linha realçada",
+    "pickerNothing": "Nada com esse nome",
     "property": {
       "transform": "Transformação",
       "visible": "Visibilidade",

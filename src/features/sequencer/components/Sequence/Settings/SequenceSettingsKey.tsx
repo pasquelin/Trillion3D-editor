@@ -1,19 +1,24 @@
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { NumberField } from '@/components/NumberField'
+import { UNCHOSEN } from '@/components/panelStyles'
 import { PropertySection } from '@/components/PropertySection'
+import { SelectField } from '@/components/SelectField'
 import { SliderField } from '@/components/SliderField'
 import { ToggleField } from '@/components/ToggleField'
 import { act } from '@/core/actions/registry'
 import { ChoiceRow } from '@/components/rows'
+import type { EngineSchema } from '@/engine/engineSchema'
 import { needSentence, type Need } from '@/features/details/fieldNeeds'
+import { ROW_RULES } from '@/features/settings/SchemaForm'
+import { controlOf, fromShown, shownField } from '@/features/settings/schemaControl'
 import { rowState } from '@/components/fieldDisabled'
 import { HINT_LEFT } from '@/helpers/tooltip'
+import { useEngineSchema } from '@/hooks/useEngineSchema'
 import {
   INTERPOLATIONS,
   TANGENT_MODES,
   trackFacts,
-  trackKey,
   WEIGHT_MODES,
   type HandleSide,
   type Interpolation,
@@ -26,7 +31,8 @@ import { trackById, type KeyAt } from '@/model/sequenceEdits'
 import { sideHandle } from '@/runtime/sequenceCurve'
 import { usToSeconds } from '@shared/domain/time'
 import { EDIT_GESTURE } from '@/core/gesture'
-import { trackWords } from '../../../trackWords'
+import { keyedSchema } from '../../../keyableFields'
+import { optionWord, trackWords } from '../../../trackWords'
 import { keyWaits, type KeyWait } from './sequenceFieldUses'
 
 /** What to do first, for a row of a key that waits (`keyWaits`). */
@@ -53,25 +59,51 @@ const SMART_SLOPE: Need = {
   from: 'sequencer.tangentModes.smartAuto',
 }
 
-type Slider = { min: number; max: number; step: number }
-/** A range a key's value is drawn in: a slider's, or a floor alone. */
-type Range = Slider | { min: number }
+/** How a number of a key is drawn: on a slider between two ends, or typed, an end or both open. */
+type NumberControl =
+  | { kind: 'slider'; min: number; max: number; step: number }
+  | { kind: 'number'; min?: number; max?: number; step?: number }
 
 /** A colour picked, keyed in sRGB from 0 to 1 and held to it where the engine writes it, converted
- *  to linear light there (`heldColour`, `sequenceSpec.ts`). */
-const COLOR_CHANNEL: Slider = { min: 0, max: 1, step: 0.01 }
+ *  to linear light there (`heldColour`, `sequenceSpec.ts`): the type's own range, whatever field. */
+const COLOR_CHANNEL: NumberControl = { kind: 'slider', min: 0, max: 1, step: 0.01 }
+
+const TYPED: NumberControl = { kind: 'number' }
+
+/** A number of a key as its row shows it, and the key's value back from what is typed there. */
+type ShownNumber = { control: NumberControl; shown: number; keyed: (shown: number) => number }
 
 /**
- * The fields with a known range: a lens's angle, the camera actor's own (`CameraActor.fov`,
- * `level.ts`), and a light's strength, held at zero and up where it is written (`FLOORS`,
- * `sequenceSpec.ts`).
+ * How a number of `track` at `value` is drawn, as Details draws its field: its ends and notch the
+ * engine's table's (`keyedSchema`, `controlOf`) — a scale per channel's by each of its numbers —,
+ * an angle the engine counts in radians shown in degrees (`shownField`), as its label says; a
+ * colour picked's channels by the type's range; typed where nothing gives one.
  */
-const FIELD_RANGE: Readonly<Record<string, Range>> = {
-  'camera.fov': { min: 10, max: 150, step: 1 },
-  'light.intensity': { min: 0 },
+function shownNumber(
+  schema: EngineSchema | null,
+  track: SequenceTrack,
+  value: number,
+): ShownNumber {
+  const typed: ShownNumber = { control: TYPED, shown: value, keyed: shown => shown }
+  if (track.property !== 'field') return typed
+  if (track.type === 'color') return { ...typed, control: COLOR_CHANNEL }
+  const field = schema ? keyedSchema(schema, track.target, track.field) : undefined
+  const one = track.type === 'linearColor' ? field?.items : field
+  if (!one) return typed
+  const seen = shownField(one, value)
+  const shown = typeof seen.value === 'number' ? seen.value : value
+  const control = controlOf(seen.schema, shown, ROW_RULES)
+  return {
+    control: control.kind === 'slider' || control.kind === 'number' ? control : TYPED,
+    shown,
+    keyed: next => {
+      const back = fromShown(one, next)
+      return typeof back === 'number' ? back : next
+    },
+  }
 }
 
-/** What a channel of `track` is called and what it holds, and the range its keys take. */
+/** What a channel of `track` is called and what it holds. */
 function channelOf(t: TFunction, track: SequenceTrack, name: string) {
   const field = track.property === 'field' ? trackWords(t, track) : null
   const single = trackFacts(track).channels.length === 1
@@ -80,14 +112,14 @@ function channelOf(t: TFunction, track: SequenceTrack, name: string) {
   const scale = track.property === 'field' && track.type === 'linearColor'
   const label = field && single ? field.label : t(`sequencer.channel.${name}`)
   const hint = field && (single || scale) ? field.hint : t(`sequencer.channelHint.${name}`)
-  const range = track.property === 'field' && track.type === 'color' ? COLOR_CHANNEL : undefined
-  return { label, hint, range: range ?? FIELD_RANGE[trackKey(track)] }
+  return { label, hint }
 }
 
 /** From where a held channel reads as on (a bool track reads a key at 0.5 or more as on). */
 const HELD_ON = 0.5
 
-/** One channel's value at the key, by the control its range asks. */
+/** One channel's value at the key, by the control its field asks: an option of its list, a box to
+ *  tick, a number on a slider or typed. */
 function KeyValueField({
   track,
   name,
@@ -102,19 +134,38 @@ function KeyValueField({
   onChange: (value: number) => void
 }) {
   const { t } = useTranslation()
-  const { label, hint, range } = channelOf(t, track, name)
+  const schema = useEngineSchema()
+  const { label, hint } = channelOf(t, track, name)
   const shared = { label, hint: HINT_LEFT(hint), scId: `sequencer.value.${name}` }
+  if (track.property === 'field' && track.options) {
+    // A key holds an option by its rank in the track's list (`sequenceSpec.ts`).
+    const options = track.options.map((option, rank) => ({
+      value: String(rank),
+      label: optionWord(t, track, option),
+    }))
+    const rank = String(Math.round(value))
+    return (
+      <SelectField<string>
+        {...shared}
+        value={options.some(option => option.value === rank) ? rank : null}
+        unnamedLabel={UNCHOSEN}
+        options={options}
+        onChange={next => onChange(Number(next))}
+      />
+    )
+  }
   if (holds)
     return (
       <ToggleField {...shared} value={value >= HELD_ON} onChange={on => onChange(on ? 1 : 0)} />
     )
-  if (range && 'max' in range)
-    return (
-      <SliderField {...EDIT_GESTURE} {...shared} {...range} value={value} onChange={onChange} />
-    )
-  return (
-    <NumberField {...EDIT_GESTURE} {...shared} value={value} min={range?.min} onChange={onChange} />
-  )
+  const { control, shown, keyed } = shownNumber(schema, track, value)
+  const change = (next: number) => onChange(keyed(next))
+  if (control.kind === 'slider') {
+    const { kind: _slider, ...range } = control
+    return <SliderField {...EDIT_GESTURE} {...shared} {...range} value={shown} onChange={change} />
+  }
+  const { kind: _typed, ...range } = control
+  return <NumberField {...EDIT_GESTURE} {...shared} {...range} value={shown} onChange={change} />
 }
 
 /**

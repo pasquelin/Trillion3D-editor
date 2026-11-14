@@ -120,6 +120,7 @@ import { PARTICLE_TEMPLATES } from '@/model/particleTemplates'
 import {
   CUT_BLENDS,
   EVENT_THEN_KINDS,
+  FieldTarget,
   INTERPOLATIONS,
   LIGHT_COLOR,
   OWN_PROPERTIES,
@@ -569,6 +570,8 @@ const COMPOSED_KEYS: readonly string[] = [
     `sequencer.property.${property}`,
     `sequencer.propertyHint.${property}`,
   ]),
+  // « + Track » lists an actor's own tracks, then its settings under what holds each.
+  ...['actor', ...FieldTarget.options].map(target => `sequencer.targets.${target}`),
   ...[...OWN_PROPERTIES.map(property => ({ property })), LIGHT_COLOR].flatMap(kind =>
     trackFacts(kind).channels.flatMap(channel => [
       `sequencer.channel.${channel}`,

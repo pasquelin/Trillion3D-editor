@@ -57,7 +57,18 @@
     "missing": "{{name}} (not in the scene)",
     "missingHint": "This actor is not in the scene the sequence’s tab shows: its tracks move nothing",
     "addTrackMenu": "Add a track",
-    "addTrackMenuHint": "Gives this actor one more property to animate: visibility, light, colour, field of view",
+    "addTrackMenuHint": "Gives this actor one more property to animate: its place, its visibility or any engine setting of its object, material, light or camera",
+    "targets": {
+      "actor": "Actor",
+      "object": "Object",
+      "material": "Material",
+      "light": "Light",
+      "camera": "Camera"
+    },
+    "trackTaken": "This actor already has this track: its keys go on it.",
+    "pickerSearch": "Search…",
+    "pickerSearchHint": "Type words of its name, of what it does or of its group; the arrows move through the list, Enter takes the lit row",
+    "pickerNothing": "Nothing of that name",
     "property": {
       "transform": "Transform",
       "visible": "Visibility",

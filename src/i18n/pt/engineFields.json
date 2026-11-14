@@ -2211,7 +2211,44 @@
         "version": "Contador incrementado a cada gravação; o mundo o compara para saber quando repintar as malhas que portam este material. Por padrão, o motor escolhe.",
         "needsUpdate": "Pede para repintar as malhas que portam este material, como após uma modificação do material, sem esperar outra gravação. Por padrão, o motor escolhe.",
         "domain": "Domínio em que o material é escrito: “Volume” o voxeliza no volume da névoa onde está sua malha, sem desenhar superfície; “Superfície”, “Função de luz” e “Pós-processamento” são os outros domínios. Por padrão, o motor escolhe.",
-        "sky": "Faz da superfície um céu: ela mostra sua cor e sua imagem tal como são, sem receber luz nem projetar sombra. A atmosfera não acrescenta a sua, a névoa e as nuvens passam à frente, e a luz do céu em tempo real a enxerga. Para uma esfera vista por dentro que leva uma imagem ou um vídeo de céu."
+        "sky": "Faz da superfície um céu: ela mostra sua cor e sua imagem tal como são, sem receber luz nem projetar sombra. A atmosfera não acrescenta a sua, a névoa e as nuvens passam à frente, e a luz do céu em tempo real a enxerga. Para uma esfera vista por dentro que leva uma imagem ou um vídeo de céu.",
+        "albedo": "A parte da luz que o meio de um material de volume devolve, canal por canal: branco, ele espalha toda a luz que retém; preto, ele a absorve",
+        "extinction": "A parte da luz que um metro do meio de um material de volume retém: em 0, o valor padrão, não há meio; quanto mais sobe, mais espesso e opaco fica o volume",
+        "emissiveOnly": "Marcado, um material de volume apenas brilha com a sua cor emitida, sem espalhar a luz que o atravessa: um brilho, não uma névoa",
+        "blendableLocation": "Onde o material se junta à imagem: antes ou depois da profundidade de campo, sobre a transparência depois dela, sobre a imagem lida pelos reflexos de tela, antes do brilho difuso, no lugar do mapeamento de tons ou depois dele",
+        "blendablePriority": "Entre os materiais de um mesmo local, a menor prioridade é desenhada primeiro",
+        "blendableOutputAlpha": "A saída Opacidade do grafo mistura o material por cima da imagem; desmarcado, a sua cor substitui a imagem",
+        "isBlendable": "Marcado, um material de pós-processamento adicionado duas vezes funde os seus parâmetros conforme o peso de cada adição; desmarcado, cada adição passa pela imagem como está, uma após a outra",
+        "disablePreExposureScale": "Marcado, um material de pós-processamento lê a imagem e escreve a sua cor como estão, sem a exposição a que a imagem está sujeita: para uma cor exata na tela",
+        "enableStencilTest": "Marcado, um material de pós-processamento só trata os pixels cujo stencil personalizado passa na comparação com o valor de referência: para tocar apenas em certos objetos, que escrevem a sua profundidade personalizada",
+        "stencilCompare": "Como o valor de referência é comparado ao stencil personalizado de cada pixel: o pixel é tratado onde a comparação se verifica",
+        "stencilRefValue": "O número, de 0 a 255, com o qual o stencil personalizado de cada pixel é comparado quando o teste de stencil está marcado",
+        "shininess": "O tamanho do reflexo: quanto maior o valor, menor e mais vivo é o ponto brilhante",
+        "shadingModel": "Como a luz ilumina cada pixel do material; “Do grafo” deixa a saída Modelo de sombreamento do grafo escolher, pixel a pixel",
+        "subsurfaceOpacity": "De 0, um material em que a luz se espalha longe sob a pele, a 1, um material denso em que ela para logo",
+        "irisMask": "A parte da superfície que é a íris, de 0, o branco do olho, a 1, toda a íris",
+        "irisDistance": "A que profundidade a íris fica atrás da córnea, de 0 a 1: o que cava o reflexo da luz no olho",
+        "transmission": "A parte da luz que atravessa a superfície, como o vidro (transmissão): 0 opaca, 1 totalmente transparente, com os reflexos mantidos. Acima de 0, a refração e a espessura aparecem, e a penugem do tecido some",
+        "ior": "O quanto a luz se curva ao entrar (índice de refração, IOR): 1,33 para a água, 1,5 para o vidro, 2,4 para o diamante",
+        "thickness": "A espessura do volume atravessado, em metros da forma: quanto mais espesso, mais deformado fica o que está atrás",
+        "anisotropy": "O quanto o reflexo de uma superfície física se estica ao longo da sua tangente, de 0 a 1: um metal escovado, cabelos. O canal azul do mapa de anisotropia a multiplica",
+        "anisotropyRotation": "Em que direção o reflexo se estica, em graus da tangente para a bitangente; os canais vermelho e verde do mapa de anisotropia ainda a giram",
+        "clearcoat": "Uma camada de verniz transparente sobre o material, como numa lataria: 0 nenhuma, 1 cheia. Acima de 0, a sua rugosidade aparece e a penugem do tecido some",
+        "clearcoatRoughness": "De 0, um verniz liso de reflexos nítidos, a 1, um verniz fosco",
+        "sheen": "A penugem de um tecido, veludo ou lã (sheen): acima de 0, a superfície é iluminada como um tecido, e a sua cor e a sua parte aparecem",
+        "sheenColor": "A cor da penugem do tecido, visível sobretudo com luz rasante",
+        "sheenRoughness": "A parte da penugem no reflexo, de 0, o reflexo habitual, a 1, só a penugem",
+        "specularIntensity": "A força do reflexo de um material não metálico (especular): 0,5 dá os 4 % habituais, 1 o dobro, 0 nenhum reflexo; um metal o ignora",
+        "aoMapIntensity": "O quanto o mapa de oclusão (o seu canal vermelho) escurece a luz ambiente nas cavidades, de 0, sem efeito, a 1, totalmente",
+        "wireframe": "Desenha apenas as arestas dos triângulos da forma, como uma maquete de arame",
+        "flatShading": "Dá a cada triângulo uma única tonalidade, o que mostra as facetas em vez de uma superfície lisa",
+        "size": "O tamanho com que cada ponto de um material de pontos é desenhado; com Encolher ao longe marcado, eles diminuem com a distância como um objeto",
+        "sizeAttenuation": "Marcado, os pontos e os sprites diminuem com a distância, como um objeto da cena; desmarcado, mantêm o mesmo tamanho na tela",
+        "rotation": "O quanto a imagem de um sprite é girada na tela, em graus, no sentido anti-horário",
+        "linewidth": "A largura de uma linha em pixels de tela, a mesma a qualquer distância",
+        "dashSize": "O comprimento de cada traço de uma linha pontilhada, em unidades do mundo ao longo da linha",
+        "gapSize": "O comprimento do vazio entre dois traços de uma linha pontilhada, em unidades do mundo ao longo da linha",
+        "scale": "O quanto a distância ao longo de uma linha pontilhada é esticada: em 2, traços e espaços ficam duas vezes mais curtos"
       },
       "light": {
         "color": "O que a luz emite: ela tinge tudo o que ilumina, e uma modificação se aplica imediatamente à cena. Por padrão, o motor escolhe.",
@@ -2519,7 +2556,8 @@
         "overscan": "Quanto mais larga que seu campo a câmera desenha, de 0 a 1: cada metade da imagem cresce essa parte",
         "fitAspect": "Marcado, uma câmera ortográfica mantém a altura e o centro do seu volume e toma a largura da forma da imagem: uma tela redimensionada nunca estica o desenho",
         "constrainAspectRatio": "Marcado, a imagem mantém a forma que sua proporção indica, com faixas pretas ao redor, seja qual for a tela",
-        "postProcessBlendWeight": "A parte do pós-processamento próprio da câmera que a vista toma sobre o do mundo, de 0 a 1"
+        "postProcessBlendWeight": "A parte do pós-processamento próprio da câmera que a vista toma sobre o do mundo, de 0 a 1",
+        "projection": "Em perspectiva, o que está longe parece menor; em ortográfica, tudo mantém o seu tamanho e a câmera vê a caixa dos seus limites esquerdo, direito, superior e inferior"
       }
     },
     "compiler": {
@@ -4895,7 +4933,44 @@
           "version": "Versão do material",
           "needsUpdate": "Forçar atualização",
           "domain": "Domínio do material",
-          "sky": "Céu"
+          "sky": "Céu",
+          "albedo": "Albedo do volume",
+          "extinction": "Extinção (/m)",
+          "emissiveOnly": "Só emissão",
+          "blendableLocation": "Local do pós-processamento",
+          "blendablePriority": "Prioridade do pós-processamento",
+          "blendableOutputAlpha": "Saída alfa",
+          "isBlendable": "Parâmetros fundidos",
+          "disablePreExposureScale": "Sem pré-exposição",
+          "enableStencilTest": "Teste de stencil",
+          "stencilCompare": "Comparação do stencil",
+          "stencilRefValue": "Referência do stencil",
+          "shininess": "Brilho",
+          "shadingModel": "Modelo de sombreamento",
+          "subsurfaceOpacity": "Densidade interna",
+          "irisMask": "Parte da íris",
+          "irisDistance": "Profundidade da íris",
+          "transmission": "Transparência",
+          "ior": "Refração",
+          "thickness": "Espessura (m)",
+          "anisotropy": "Anisotropia",
+          "anisotropyRotation": "Rotação da anisotropia (°)",
+          "clearcoat": "Verniz",
+          "clearcoatRoughness": "Rugosidade do verniz",
+          "sheen": "Penugem do tecido",
+          "sheenColor": "Cor da penugem",
+          "sheenRoughness": "Parte da penugem",
+          "specularIntensity": "Força do reflexo",
+          "aoMapIntensity": "Força da oclusão",
+          "wireframe": "Arame",
+          "flatShading": "Facetas",
+          "size": "Tamanho dos pontos",
+          "sizeAttenuation": "Encolher ao longe",
+          "rotation": "Rotação do sprite (°)",
+          "linewidth": "Espessura do traço",
+          "dashSize": "Comprimento dos traços",
+          "gapSize": "Comprimento dos espaços",
+          "scale": "Escala do pontilhado"
         },
         "light": {
           "color": "Cor",
@@ -5203,7 +5278,8 @@
           "overscan": "Excesso",
           "fitAspect": "Volume ajustado à imagem",
           "constrainAspectRatio": "Impor a proporção da imagem",
-          "postProcessBlendWeight": "Peso do pós-processamento"
+          "postProcessBlendWeight": "Peso do pós-processamento",
+          "projection": "Projeção"
         }
       },
       "compiler": {
@@ -6848,6 +6924,40 @@
             "lightFunction": "Função de luz",
             "postProcess": "Pós-processamento",
             "deferredDecal": "Decalque diferido"
+          },
+          "blendableLocation": {
+            "sceneColorBeforeDof": "Antes da profundidade de campo",
+            "sceneColorAfterDof": "Depois da profundidade de campo",
+            "translucencyAfterDof": "Sobre a transparência, depois da profundidade de campo",
+            "ssrInput": "Imagem lida pelos reflexos de tela",
+            "sceneColorBeforeBloom": "Antes do brilho difuso",
+            "replacingTonemapper": "No lugar do mapeamento de tons",
+            "sceneColorAfterTonemapping": "Depois do mapeamento de tons"
+          },
+          "stencilCompare": {
+            "less": "Menor",
+            "lessEqual": "Menor ou igual",
+            "greater": "Maior",
+            "greaterEqual": "Maior ou igual",
+            "equal": "Igual",
+            "notEqual": "Diferente",
+            "never": "Nunca"
+          },
+          "shadingModel": {
+            "unlit": "Sem iluminação",
+            "defaultLit": "Padrão",
+            "subsurface": "Subsuperfície",
+            "preintegratedSkin": "Pele pré-integrada",
+            "clearCoat": "Verniz",
+            "subsurfaceProfile": "Perfil de subsuperfície (pele)",
+            "twoSidedFoliage": "Folhagem de dois lados",
+            "hair": "Cabelo",
+            "cloth": "Tecido",
+            "eye": "Olho",
+            "singleLayerWater": "Água de camada única",
+            "thinTranslucent": "Translúcido fino",
+            "toon": "Desenho animado",
+            "fromMaterialExpression": "Do grafo"
           }
         },
         "object": {
@@ -6919,6 +7029,12 @@
           "targetBehavior": {
             "include": "Só estas",
             "exclude": "Todas exceto estas"
+          }
+        },
+        "camera": {
+          "projection": {
+            "perspective": "Perspectiva",
+            "orthographic": "Ortográfica"
           }
         }
       },

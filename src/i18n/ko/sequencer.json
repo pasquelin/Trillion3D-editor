@@ -57,7 +57,18 @@
     "missing": "{{name}} (씬에 없음)",
     "missingHint": "이 액터는 시퀀스 탭이 보여 주는 씬에 없습니다. 이 액터의 트랙은 아무것도 움직이지 않습니다",
     "addTrackMenu": "트랙 추가",
-    "addTrackMenuHint": "이 액터에 애니메이션할 속성을 하나 더합니다: 가시성, 조명, 색상, 시야각.",
+    "addTrackMenuHint": "이 액터에 애니메이션할 속성을 하나 더 추가합니다. 위치, 가시성, 또는 오브젝트, 머티리얼, 라이트, 카메라의 모든 엔진 설정을 지정할 수 있습니다",
+    "targets": {
+      "actor": "액터",
+      "object": "오브젝트",
+      "material": "머티리얼",
+      "light": "라이트",
+      "camera": "카메라"
+    },
+    "trackTaken": "이 액터에는 이미 이 트랙이 있습니다. 키는 그곳에 놓입니다.",
+    "pickerSearch": "검색…",
+    "pickerSearchHint": "이름, 기능, 그룹의 단어를 입력하세요. 화살표 키로 목록을 이동하고 Enter로 강조된 줄을 선택합니다",
+    "pickerNothing": "그 이름의 항목이 없습니다",
     "property": {
       "transform": "트랜스폼",
       "visible": "가시성",

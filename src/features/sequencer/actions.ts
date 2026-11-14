@@ -107,8 +107,14 @@ import { sectionClipLength, storedSectionClip } from './animationClips'
 import { bandPicksIn } from './bandPicks'
 import { createSequenceFile } from './createSequence'
 import { jointMove, SCENE_HISTORY } from './jointHistory'
-import { keyableField, keyableFields, skippedBecause, type KeyableField } from './keyableFields'
-import { carriedIn, pickedSpawnOf } from './pickedSpawn'
+import {
+  fieldKind,
+  keyableField,
+  keyableFields,
+  skippedBecause,
+  type KeyableField,
+} from './keyableFields'
+import { pickedSpawnOf, shownObject } from './pickedSpawn'
 import { sequenceDocuments } from './sequenceDocuments'
 import { SEQUENCE_PRESETS, SequencePreset } from './sequenceLibrary'
 import { scrubTo, setPlaying } from './sequencePlayback'
@@ -249,7 +255,7 @@ const PAYLOAD = z
   .record(z.string(), JsonValue)
   .describe('Data the listeners receive, e.g. { "door": "Gate" }')
 
-const FORMAT_HINT = `A Level Sequence is a ${SEQUENCE_EXTENSION} (JSON): { format: "trillion3d.levelSequence", version: 2, template (cinematic | dialogue | intro | gameplay | custom), levelId, fps, start, end, bindings, cuts, events, audio, subs }. levelId is its working scene, the id of the scene it works with (levelSequence.link), or null. The world its tab shows is the world it acts on: while its working scene is open, that scene's world, whose actors it binds, keys, names and cuts to; otherwise a stage of its own, where it acts on what it carries alone. Bindings (an actor by id: of a scene, a possessable; or carried in spawn, a spawnable the sequence builds as it plays; player: true makes it the player's pawn wherever it plays, levelSequence.playerBinding) hold tracks; one whose actor is not in the scene it plays in plays nothing, the rest plays — ${OWN_PROPERTIES.map(property => `${property} (${trackFacts({ property }).channels.join(', ')})`).join('; ')}; and field tracks, any engine setting of the actor keyed: { property: "field", target (object or material on a mesh, light on a light, camera on a camera: the one its cuts look through), field (the engine's name, "intensity"), type (number; integer, written rounded; bool, 0 or 1 held from key to key; color, r g b in sRGB 0-1; linearColor, r g b as the engine holds them) }, one per field, which levelSequence.fields lists with their defaults, bounds and units — each track { id, property, channels, completion? }, a channel { keys, preInfinity?, postInfinity? }, a key { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | smartAuto | user | break, arrive, leave (slopes per second), weightMode?: none | arrive | leave | both, arriveWeight?, leaveWeight? (the length of a tangent's handle, in seconds and values; only a cubic user or break key has them, the engine works an auto or smartAuto key's out and a linear key's are its chords) }. A channel goes on past its keys as preInfinity / postInfinity say: constant (the default, held), linear (the end key's slope), cycle, cycleWithOffset (each lap a lap's rise higher), oscillate (every other lap backwards) or none (no value, the actor keeps its own). completion says what a track leaves once the sequence stops or ends: keep (its last frame, the default of the game) or restore (what it found; the editor's preview always restores). A transform's rotation is in degrees, a field's value in the field's own unit (an angle in radians where the engine counts it so), colours 0-1 sRGB, bools and visible 0 or 1. A field track whose actor no longer holds the field (its kind, the material it wears or the engine changed) plays nothing, the others playing: levelSequence.get and evaluate say why. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }], completion? }, restore by default: the model plays its own animation again): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs), endOffset? (µs cut off the clip's end), firstLoopStartOffset? (µs into the cut clip the first lap starts at), reverse?, weight? (a channel: the section's weight over the sequence's clock, 1 where it has no key) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration, easeIn?, easeOut? (µs the view blends into the cut over from the camera on air before, and back to the game's camera over before its end; absent, a hard cut), blend? (cubic, the default, linear, easeIn, easeOut or easeInOut: how those blends go) } say which camera actor the game is seen through (levelSequence.editCut); events { at, name, payload, until?, fireForwards?, fireBackwards?, then? } are put on the game's bus (scripts hear game.on(name)) — with until (µs, not before at) an event is told at every frame from at to until, a repeater; fireForwards / fireBackwards (true by default) say whether playing in that direction tells it; then ({ kind: openScene, travel?: { scene, start? } } or { kind: playSequence, sequence? }) is what the game does as the head passes it, no script needed (levelSequence.editEvent). Sounds audio { path, start, duration, offset (µs into the file), volume, group?, loop?, easeIn?, easeOut? (µs the volume rises over from the start and falls over to the end), volumeCurve? (a channel, times volume; where it has no value the sound's own volume holds), pitch? (a channel, 1 the sound's own) } and sub-sequences subs { path, start, duration, offset } play on the same clock. Settings: fps, start / end (the playback range, µs). The file holds no playback: a sequencePlayer actor of a scene plays it (level.addActor { kind: "sequencePlayer", patch: { sequence: path, when, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, carryOver, skipKey, atEnd, bindings } }) — as the scene starts, as the player enters a trigger, on an event, or for a script. Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / skip() / onFinished(fn), or play it anew with settings of their own: game.playSequence(name, { ${Object.keys(SequencePlaySettings.shape).join(', ')} }).`
+const FORMAT_HINT = `A Level Sequence is a ${SEQUENCE_EXTENSION} (JSON): { format: "trillion3d.levelSequence", version: 2, template (cinematic | dialogue | intro | gameplay | custom), levelId, fps, start, end, bindings, cuts, events, audio, subs }. levelId is its working scene, the id of the scene it works with (levelSequence.link), or null. The world its tab shows is the world it acts on: while its working scene is open, that scene's world, whose actors it binds, keys, names and cuts to; otherwise a stage of its own, where it acts on what it carries alone. Bindings (an actor by id: of a scene, a possessable; or carried in spawn, a spawnable the sequence builds as it plays; player: true makes it the player's pawn wherever it plays, levelSequence.playerBinding) hold tracks; one whose actor is not in the scene it plays in plays nothing, the rest plays — ${OWN_PROPERTIES.map(property => `${property} (${trackFacts({ property }).channels.join(', ')})`).join('; ')}; and field tracks, any engine setting of the actor keyed: { property: "field", target (object or material on a mesh, light on a light, camera on a camera: the one its cuts look through), field (the engine's name, "intensity"), type (number; integer, written rounded; bool, 0 or 1 held from key to key; enum, one option of a list held from key to key, a key's value the rank of its option in the track's options, 0 the first; color, r g b in sRGB 0-1; linearColor, r g b as the engine holds them), options (an enum's list, as the engine's table gave it when the track was made) }, one per field, which levelSequence.fields lists with their defaults, bounds and units — each track { id, property, channels, completion? }, a channel { keys, preInfinity?, postInfinity? }, a key { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | smartAuto | user | break, arrive, leave (slopes per second), weightMode?: none | arrive | leave | both, arriveWeight?, leaveWeight? (the length of a tangent's handle, in seconds and values; only a cubic user or break key has them, the engine works an auto or smartAuto key's out and a linear key's are its chords) }. A channel goes on past its keys as preInfinity / postInfinity say: constant (the default, held), linear (the end key's slope), cycle, cycleWithOffset (each lap a lap's rise higher), oscillate (every other lap backwards) or none (no value, the actor keeps its own). completion says what a track leaves once the sequence stops or ends: keep (its last frame, the default of the game) or restore (what it found; the editor's preview always restores). A transform's rotation is in degrees, a field's value in the field's own unit (an angle in radians where the engine counts it so), colours 0-1 sRGB, bools and visible 0 or 1, an enum the rank of its option. A field track whose actor no longer holds the field (its kind, the material it wears or the engine changed) plays nothing, the others playing: levelSequence.get and evaluate say why. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }], completion? }, restore by default: the model plays its own animation again): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs), endOffset? (µs cut off the clip's end), firstLoopStartOffset? (µs into the cut clip the first lap starts at), reverse?, weight? (a channel: the section's weight over the sequence's clock, 1 where it has no key) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration, easeIn?, easeOut? (µs the view blends into the cut over from the camera on air before, and back to the game's camera over before its end; absent, a hard cut), blend? (cubic, the default, linear, easeIn, easeOut or easeInOut: how those blends go) } say which camera actor the game is seen through (levelSequence.editCut); events { at, name, payload, until?, fireForwards?, fireBackwards?, then? } are put on the game's bus (scripts hear game.on(name)) — with until (µs, not before at) an event is told at every frame from at to until, a repeater; fireForwards / fireBackwards (true by default) say whether playing in that direction tells it; then ({ kind: openScene, travel?: { scene, start? } } or { kind: playSequence, sequence? }) is what the game does as the head passes it, no script needed (levelSequence.editEvent). Sounds audio { path, start, duration, offset (µs into the file), volume, group?, loop?, easeIn?, easeOut? (µs the volume rises over from the start and falls over to the end), volumeCurve? (a channel, times volume; where it has no value the sound's own volume holds), pitch? (a channel, 1 the sound's own) } and sub-sequences subs { path, start, duration, offset } play on the same clock. Settings: fps, start / end (the playback range, µs). The file holds no playback: a sequencePlayer actor of a scene plays it (level.addActor { kind: "sequencePlayer", patch: { sequence: path, when, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, carryOver, skipKey, atEnd, bindings } }) — as the scene starts, as the player enters a trigger, on an event, or for a script. Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / skip() / onFinished(fn), or play it anew with settings of their own: game.playSequence(name, { ${Object.keys(SequencePlaySettings.shape).join(', ')} }).`
 
 const family = fileFamily({
   kind: 'levelSequence',
@@ -346,17 +352,6 @@ function actorsOf(
 /** The ids of the actors of the scene `sequence`'s tab shows: none on its own stage. */
 const shownActorIds = (sequence: Sequence): ReadonlySet<string> =>
   new Set(actedScene(sequence.levelId)?.level.actors.map(actor => actor.id))
-
-/**
- * What the view the actions reach shows of the actor `id` `sequence` binds: the stand-in of one it
- * carries — an actor of the scene may share its id, the binding being the carried one's —, else the
- * scene's; null with no view, or none there.
- */
-function shownObject(sequence: Sequence, id: string): Object3D | null {
-  const viewport = currentViewport()
-  if (!viewport) return null
-  return carriedIn(sequence, id) ? viewport.standInOf(id) : viewport.objectOf(id)
-}
 
 /** A new actor of the sequence's own, as `levelSequence.spawn` takes it. */
 const OwnActor = NewActor.omit({ parentId: true })
@@ -662,8 +657,7 @@ function trackOf(
   const object = shownObject(sequence, actor.id)
   const field = keyableField(schema, actor, object, name.target, name.field)
   if (typeof field === 'string') throw new Error(field)
-  const { target, type } = field
-  return { kind: { property: 'field', target, field: field.field, type }, field }
+  return { kind: fieldKind(field), field }
 }
 
 /** The engine's schema read where `names` name a field (`trackOf`): the other tracks wait on
@@ -672,14 +666,34 @@ async function readFor(names: readonly TrackName[]): Promise<void> {
   if (names.some(name => typeof name !== 'string')) await loadEngineSchema()
 }
 
+/** A key's value an agent gives: a number, or an option of an enum field by its name. */
+const KEY_VALUE = z.union([z.number(), z.string().min(1)]).nullable()
+
+/** An option's rank among `field`'s, from its name or its rank; refused for any other. */
+function rankOf(field: KeyableField, name: string, value: number | string): number {
+  const options = field.options ?? []
+  const rank = typeof value === 'string' ? options.indexOf(value) : value
+  if (Number.isInteger(rank) && rank >= 0 && rank < options.length) return rank
+  throw new Error(
+    `${name} takes one of ${options.join(', ')} (or its rank, 0 the first), not ${value}`,
+  )
+}
+
 /**
- * `values` refused unless `field` takes each: within its bounds, whole, a bool 0 or 1. Those past
- * its channels key nothing, as on any track (`setKeys`).
+ * The numbers `values` key `field` with, refused unless `field` takes each: within its bounds,
+ * whole, a bool 0 or 1, an option of its list by its name or its rank. Those past its channels
+ * key nothing, as on any track (`setKeys`).
  */
-function checkKeyValues(field: KeyableField, values: readonly (number | undefined)[]) {
-  const name = `${field.target}.${field.field}`
-  for (const value of values.slice(0, field.channels.length)) {
-    if (value === undefined) continue
+function keyValuesOf(
+  field: KeyableField | undefined,
+  values: readonly (number | string | null)[],
+): (number | undefined)[] {
+  const name = field ? `${field.target}.${field.field}` : 'This track'
+  return values.map((value, at) => {
+    if (value === null || (field && at >= field.channels.length)) return undefined
+    if (field?.type === 'enum') return rankOf(field, name, value)
+    if (typeof value === 'string') throw new Error(`${name} takes numbers, not "${value}"`)
+    if (!field) return value
     if (field.type === 'bool' && value !== 0 && value !== 1)
       throw new Error(`${name} is a bool: its keys are 0 or 1`)
     if (field.type === 'integer' && !Number.isInteger(value))
@@ -690,7 +704,10 @@ function checkKeyValues(field: KeyableField, values: readonly (number | undefine
       throw new Error(`${name} takes more than ${field.exclusiveMinimum}, not ${value}`)
     if (field.maximum !== undefined && value > field.maximum)
       throw new Error(`${name} takes ${field.maximum} at most, not ${value}`)
-  }
+    if (field.exclusiveMaximum !== undefined && value >= field.exclusiveMaximum)
+      throw new Error(`${name} takes less than ${field.exclusiveMaximum}, not ${value}`)
+    return value
+  })
 }
 
 const READ_ACTIONS: ActionDef[] = [
@@ -772,7 +789,7 @@ const READ_ACTIONS: ActionDef[] = [
     name: 'levelSequence.fields',
     title: 'actions.levelSequence.fields',
     description:
-      "Lists the engine settings of actors that a field track can key — the « + Track » list of every animatable property: each with its target (object or material on a mesh, light on a light, camera on a camera: the one its cuts look through), field (the engine's name), type (number; integer, written rounded; bool, 0 or 1; color, r g b in sRGB 0-1; linearColor, r g b as the engine holds them), channels, default (what a fresh object of the actor's kind holds, per channel; absent where the engine works it out), value (what the actor holds now, as « Add key » keys it; null where nothing says), the bounds and unit the engine gives it (minimum, exclusiveMinimum, maximum, unit: an angle in radians where the engine counts it so), and unset: true for one the engine works out itself until the actor gives it a value (engine.setActorFields), whose track plays nothing until then. levelSequence.addTrack { target, field } adds one. Actors of the scene the sequence's tab shows (its working scene, open) or carried by the sequence (spawnables), as levelSequence.addKey takes them, or a binding's actor.",
+      "Lists the engine settings of actors that a field track can key — the « + Track » list of every animatable property: each with its target (object or material on a mesh, light on a light, camera on a camera: the one its cuts look through), field (the engine's name), type (number; integer, written rounded; bool, 0 or 1; enum, one of its options, keyed by rank; color, r g b in sRGB 0-1; linearColor, r g b as the engine holds them), options (an enum's list, in the engine's order), channels, default (what a fresh object of the actor's kind holds, per channel, an enum's as the rank of its option; absent where the engine works it out), value (what the actor holds now, as « Add key » keys it; null where nothing says), the bounds, notch and unit the engine gives it (minimum, exclusiveMinimum, maximum, exclusiveMaximum, step, unit: an angle in radians where the engine counts it so), and unset: true for one the engine works out itself until the actor gives it a value (engine.setActorFields), whose track plays nothing until then. levelSequence.addTrack { target, field } adds one. Actors of the scene the sequence's tab shows (its working scene, open) or carried by the sequence (spawnables), as levelSequence.addKey takes them, or a binding's actor.",
     input: z.object({
       path: PATH,
       actorIds: KEYED_IDS,
@@ -797,11 +814,7 @@ const READ_ACTIONS: ActionDef[] = [
             kind: actor.kind,
             fields: keyableFields(schema, actor, object).map(field => ({
               ...field,
-              value: currentValues(
-                { property: 'field', target: field.target, field: field.field, type: field.type },
-                actor,
-                object,
-              ).map(value => value ?? null),
+              value: currentValues(fieldKind(field), actor, object).map(value => value ?? null),
             })),
           }
         }),
@@ -1292,14 +1305,14 @@ const EDIT_ACTIONS: ActionDef[] = [
   defineAction({
     name: 'levelSequence.addKey',
     title: 'actions.levelSequence.addKey',
-    description: `« Add key » (S): keys actors at a time from what they show now in the viewport (or the values given), binding them and adding the track first when needed. A key already at that time takes the new value. property: ${OWN_PROPERTIES.join(', ')}, or an engine field { target, field } (levelSequence.fields lists them); default transform; properties keys several at once (every track of a binding, say). values (with one property): one number per channel (transform: x, y, z location, rotation in degrees, scale; a field: its value in its unit, colours r, g, b from 0 to 1, bools and visible 0 or 1), within the field's bounds; a null leaves that channel unkeyed. A field the engine works out with nothing given takes its default. New keys are cubic with auto tangents (bools and visibility hold), unless interpolation says otherwise. The keys it made are then the ones picked in the Sequencer — keepPicks aside: Auto Key's way, the pick stays as it is, what of it still names something. One undoable step.`,
+    description: `« Add key » (S): keys actors at a time from what they show now in the viewport (or the values given), binding them and adding the track first when needed. A key already at that time takes the new value. property: ${OWN_PROPERTIES.join(', ')}, or an engine field { target, field } (levelSequence.fields lists them); default transform; properties keys several at once (every track of a binding, say). values (with one property): one number per channel (transform: x, y, z location, rotation in degrees, scale; a field: its value in its unit, colours r, g, b from 0 to 1, bools and visible 0 or 1, an enum the name of one of its options — or its rank —), within the field's bounds; a null leaves that channel unkeyed. A field the engine works out with nothing given takes its default. New keys are cubic with auto tangents (bools, options and visibility hold), unless interpolation says otherwise. The keys it made are then the ones picked in the Sequencer — keepPicks aside: Auto Key's way, the pick stays as it is, what of it still names something. One undoable step.`,
     input: z.object({
       path: PATH,
       actorIds: KEYED_IDS,
       property: TRACK_NAME.default('transform'),
       properties: z.array(TRACK_NAME).min(1).optional(),
       time: SECONDS.optional().describe('Seconds. Default: the playhead'),
-      values: z.array(z.number().nullable()).optional(),
+      values: z.array(KEY_VALUE).optional(),
       interpolation: Interpolation.optional(),
       keepPicks: z
         .boolean()
@@ -1326,8 +1339,7 @@ const EDIT_ACTIONS: ActionDef[] = [
         for (const actor of actorsOf(actorIds, sequence, pickedSpawnOf(at)))
           for (const name of names) {
             const { kind, field } = trackOf(sequence, actor, name)
-            const given = properties ? undefined : values?.map(value => value ?? undefined)
-            if (given && field) checkKeyValues(field, given)
+            const given = properties || !values ? undefined : keyValuesOf(field, values)
             const now =
               given ?? keyed(currentValues(kind, actor, shownObject(sequence, actor.id)), field)
             const made = ensureTrack(next, actor, kind, newId)
@@ -1400,7 +1412,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.editKeys',
     title: 'actions.levelSequence.editKeys',
     description:
-      "Sets keys' interpolation (cubic, linear, constant), tangent mode (auto, smartAuto, user, break), slopes (arrive, leave, value per second: setting one turns an auto key to user), weights (weightMode, arriveWeight, leaveWeight) or value, on every channel of the track or on one (channel: 0 for x / r). A channel given is every key asked's own: with keys given, it names that channel's key at each time, refused when that channel holds no key there; with the picks, an instant whose channel holds no key is left as it is. Bool and visibility keys always hold. One undoable step.",
+      "Sets keys' interpolation (cubic, linear, constant), tangent mode (auto, smartAuto, user, break), slopes (arrive, leave, value per second: setting one turns an auto key to user), weights (weightMode, arriveWeight, leaveWeight) or value, on every channel of the track or on one (channel: 0 for x / r). A channel given is every key asked's own: with keys given, it names that channel's key at each time, refused when that channel holds no key there; with the picks, an instant whose channel holds no key is left as it is. Bool, enum and visibility keys always hold; an enum key's value is the rank of its option. One undoable step.",
     input: z.object({
       path: PATH,
       keys: KEY_REFS,

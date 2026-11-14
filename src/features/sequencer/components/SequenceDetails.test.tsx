@@ -3,10 +3,13 @@ import '@/testing/setup-fixtures'
 import { cleanup, fireEvent, render, screen, waitFor } from '@/testing/library-fixtures'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { registerActions } from '@/core/actions/registry'
+import { loadEngineSchema } from '@/engine/engineSchema'
 import { clipRef, keyRef } from '@/engines/timeline/sequenceBandRows'
 import { useViewportClips } from '@/features/animation/viewportClips'
 import { DetailsPanel } from '@/features/gui/GuiPanels'
 import { documentId, useFrontDocument } from '@/features/shell/documents'
+import { i18n } from '@/i18n/i18n'
+import fieldWords from '@/i18n/fr/engineFields.json'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import {
   emptySequence,
@@ -17,6 +20,7 @@ import {
   type SequenceAnimSection,
   type SequenceKey,
   type SequenceTrack,
+  type TrackKind,
 } from '@/model/sequence'
 import { newKey } from '@/runtime/sequenceCurve'
 import { openLevel, selectActors, useLevelStore } from '@/stores/level'
@@ -282,6 +286,67 @@ describe('what the panel shows of a sequence', () => {
     const sliders = screen.getAllByRole('slider')
     expect(sliders).toHaveLength(3)
     expect(sliders[0]?.getAttribute('max')).toBe('1')
+  })
+
+  describe('a key of an engine field', () => {
+    /** The value of a key of `kind` at 0, picked, with the engine's table and words on hand. */
+    const keyOf = async (kind: TrackKind, value: number) => {
+      i18n.addResourceBundle('fr', 'translation', fieldWords, true, true)
+      await loadEngineSchema()
+      withTrack({ id: 'track', ...kind, channels: [{ keys: [newKey(0, value, 'constant')] }] }, 0)
+      return control('sequencer.value.value')
+    }
+    const light = (field: string): TrackKind => ({
+      property: 'field',
+      target: 'light',
+      field,
+      type: 'number',
+    })
+
+    it('shows an option of a list by the words Details shows it with, a pick keying its rank', async () => {
+      const mobility: TrackKind = {
+        property: 'field',
+        target: 'light',
+        field: 'mobility',
+        type: 'enum',
+        options: ['static', 'stationary', 'movable'],
+      }
+      const field = await keyOf(mobility, 2)
+      if (!(field instanceof HTMLSelectElement)) throw new Error('a list of options')
+      expect([...field.options].map(option => option.text)).toEqual([
+        'Statique',
+        'Stationnaire',
+        'Mobile',
+      ])
+      expect(field.value).toBe('2')
+      // A held key: no transition, no slope.
+      expect(control('sequencer.interpolation')).toBeNull()
+    })
+
+    // Its ends and notch are the engine's own (`keyedSchema`), as Details draws the field.
+    it('slides a share between the ends the engine’s table gives', async () => {
+      expect((await keyOf(light('diffuseShare'), 0.5))?.getAttribute('max')).toBe('1')
+      cleanup()
+      expect((await keyOf(light('shadowBias'), 1))?.getAttribute('max')).toBe('4')
+    })
+
+    it('types a number with an open end, on the floor its track holds it to', async () => {
+      const strength = await keyOf(light('intensity'), 8)
+      expect(strength?.getAttribute('aria-valuemin')).toBe('0')
+      expect(strength?.hasAttribute('aria-valuemax')).toBe(false)
+      cleanup()
+      // The engine bounds no lens's angle: no end of the editor's own.
+      const lens: TrackKind = { property: 'field', target: 'camera', field: 'fov', type: 'number' }
+      const fov = await keyOf(lens, 200)
+      expect(fov?.hasAttribute('aria-valuemax')).toBe(false)
+      expect(fov?.getAttribute('aria-valuenow')).toBe('200')
+    })
+
+    // The label says degrees, as Details shows the angle; the key holds the engine's radians.
+    it('shows an angle the engine counts in radians in degrees', async () => {
+      const cone = await keyOf(light('innerConeAngle'), Math.PI / 4)
+      expect(cone?.getAttribute('aria-valuenow')).toBe('45')
+    })
   })
 
   it('greys the transition of the last key: it waits for a key after it', () => {

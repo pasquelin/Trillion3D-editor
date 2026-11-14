@@ -11,7 +11,7 @@ import {
   type TrackKind,
 } from '@/model/sequence'
 import schemaText from '../../../public/engine/schema.json?raw'
-import { keyableField, keyableFields, skippedBecause } from './keyableFields'
+import { keyableField, keyableFields, keyedSchema, skippedBecause } from './keyableFields'
 
 /** The schema the editor fetches, as `pnpm engine:schema` wrote it from the engine's tables. */
 const schema: EngineSchema = JSON.parse(schemaText)
@@ -39,8 +39,8 @@ describe('the engine settings of an actor a sequence keys', () => {
     expect(fields.get('light.innerConeAngle')?.unit).toBe('radians')
     expect(fields.get('light.diffuseShare')).toMatchObject({ minimum: 0, maximum: 1 })
     expect(fields.get('light.cloudScatteredLuminanceScale')?.type).toBe('linearColor')
-    // A choice, a set of switches, a name and the actor's visibility (its own track) are not keyed.
-    for (const left of ['mobility', 'lightingChannels', 'name', 'visible', 'editorHelper'])
+    // A set of switches, a name and the actor's visibility (its own track) are not keyed.
+    for (const left of ['lightingChannels', 'name', 'visible', 'editorHelper'])
       expect(fields.has(`light.${left}`), left).toBe(false)
     // Only a light's own target: a light holds no material.
     expect([...fields.values()].every(field => field.target === 'light')).toBe(true)
@@ -77,6 +77,42 @@ describe('the engine settings of an actor a sequence keys', () => {
       expect(fields.has(`camera.${node}`), node).toBe(false)
   })
 
+  it('lists a choice of the engine’s list as an enum, its options in the engine’s order', () => {
+    // Its default as the rank a key holds: the engine's stationary light.
+    expect(named(lamp).get('light.mobility')).toMatchObject({
+      type: 'enum',
+      options: ['static', 'stationary', 'movable'],
+      channels: ['value'],
+      default: [1],
+    })
+    expect(named(lens).get('camera.projection')).toMatchObject({
+      type: 'enum',
+      options: ['perspective', 'orthographic'],
+      default: [0],
+    })
+    const mesh = named(box)
+    expect(mesh.get('material.side')).toMatchObject({ options: ['front', 'back', 'double'] })
+    // What the engine takes no write of — a material's domain, set as it is made — is no track.
+    expect(mesh.has('material.domain')).toBe(false)
+  })
+
+  it('gives each field the bounds and notch the engine’s table gives, on the floor a track holds', () => {
+    const fields = named(lamp)
+    // The engine sets no floor to a light's strength: the one its track holds it to (`FLOORS`).
+    expect(fields.get('light.intensity')?.minimum).toBe(0)
+    expect(fields.get('light.shadowBias')).toMatchObject({ minimum: 0, maximum: 4 })
+    expect(fields.get('light.angularRadius')).toMatchObject({
+      minimum: 0,
+      exclusiveMaximum: Math.PI / 2,
+      unit: 'radians',
+    })
+    expect(keyedSchema(schema, 'light', 'intensity')).toMatchObject({ type: 'number', minimum: 0 })
+    expect(keyedSchema(schema, 'light', 'diffuseShare')).toMatchObject({ minimum: 0, maximum: 1 })
+    // A lens's angle has none in the engine's table.
+    expect(keyedSchema(schema, 'camera', 'fov')).not.toHaveProperty('maximum')
+    expect(keyedSchema(schema, 'light', 'wattage')).toBeUndefined()
+  })
+
   it('lists none for an actor whose engine object takes no field track', () => {
     expect(keyableFields(schema, createActor('group'))).toEqual([])
     expect(keyableFields(schema, createActor('model'))).toEqual([])
@@ -98,7 +134,9 @@ describe('the engine settings of an actor a sequence keys', () => {
 
   it('says why a name is no keyable field of the actor', () => {
     expect(keyableField(schema, lamp, null, 'material', 'color')).toMatch(/has no material/)
-    expect(keyableField(schema, lamp, null, 'light', 'mobility')).toMatch(/no keyable light field/)
+    expect(keyableField(schema, lamp, null, 'light', 'lightingChannels')).toMatch(
+      /no keyable light field/,
+    )
   })
 })
 

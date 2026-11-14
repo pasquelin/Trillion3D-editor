@@ -35,9 +35,12 @@ export type FieldSchema = {
   minimum?: number
   maximum?: number
   exclusiveMinimum?: number
+  exclusiveMaximum?: number
   /** The notch a control moves by, where the form's own share of the span is too coarse. */
   step?: number
   enum?: unknown[]
+  /** A field the engine reads but never takes a write of (a material's `domain`, set as it is made). */
+  readOnly?: boolean
   /** An object's field the engine may leave unset, working its value out itself (`UNSET_FIELDS`). */
   nullable?: boolean
   properties?: Record<string, FieldSchema>

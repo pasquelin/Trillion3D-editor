@@ -57,7 +57,18 @@
     "missing": "{{name}} (sahnede yok)",
     "missingHint": "Bu aktör, sekansın sekmesinin gösterdiği sahnede yok: izleri hiçbir şeyi hareket ettirmez",
     "addTrackMenu": "Bir iz ekle",
-    "addTrackMenuHint": "Bu aktöre animasyonla değiştirilecek bir özellik daha ekler: görünürlük, ışık, renk, görüş açısı",
+    "addTrackMenuHint": "Bu aktöre animasyonla değiştirilecek bir özellik daha ekler: yeri, görünürlüğü veya nesnesinin, materyalinin, ışığının ya da kamerasının herhangi bir motor ayarı",
+    "targets": {
+      "actor": "Aktör",
+      "object": "Nesne",
+      "material": "Materyal",
+      "light": "Işık",
+      "camera": "Kamera"
+    },
+    "trackTaken": "Bu aktörün bu izi zaten var: anahtarlar oraya konur.",
+    "pickerSearch": "Ara…",
+    "pickerSearchHint": "Adından, yaptığı işten veya grubundan sözcükler yazın; oklar listede gezinir, Enter aydınlatılmış satırı seçer",
+    "pickerNothing": "Bu adda hiçbir şey yok",
     "property": {
       "transform": "Dönüşüm",
       "visible": "Görünürlük",
