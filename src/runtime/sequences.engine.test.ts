@@ -1,5 +1,13 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import type { Object3D, SequenceSpec, SequenceView, World } from 'trillion3d'
+import type {
+  Camera,
+  Object3D,
+  Quaternion,
+  SequenceSpec,
+  SequenceView,
+  Vector3,
+  World,
+} from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { patchedActor } from '@/model/edits'
 import { createActor } from '@/model/factory'
@@ -18,8 +26,11 @@ import { createGameSequences, type SequenceStage } from './sequences'
 
 type EngineParts = {
   createSequence: (root: unknown, spec: SequenceSpec) => unknown
-  Object3D: new () => object
+  Object3D: new () => Object3D
   advanceSequences: (scene: unknown, seconds: number) => boolean
+  Camera: new (projection: 'perspective', lens?: { fov?: number }) => Camera
+  Vector3: new () => Vector3
+  Quaternion: new () => Quaternion
 }
 
 let parts: EngineParts | null = null
@@ -28,17 +39,23 @@ beforeAll(async () => {
   const base = '../../.engine/packages/sdk-core/src/world'
   const load = (path: string): Promise<Record<string, unknown> | null> =>
     import(/* @vite-ignore */ `${base}/${path}`).catch(() => null)
-  const [tracks, object, steps] = await Promise.all([
+  const [tracks, object, steps, camera, vector, quaternion] = await Promise.all([
     load('sequence/sequenceTracks.ts'),
     load('object/object3d.ts'),
     load('animation/sequenceSteps.ts'),
+    load('camera/camera.ts'),
+    load('math/vector3.ts'),
+    load('math/quaternion.ts'),
   ])
-  if (!tracks || !object || !steps) return
+  if (!tracks || !object || !steps || !camera || !vector || !quaternion) return
   // `as`: the engine's own modules, typed by the members this test calls.
   parts = {
     createSequence: tracks.createSequence,
     Object3D: object.Object3D,
     advanceSequences: steps.advanceSequences,
+    Camera: camera.Camera,
+    Vector3: vector.Vector3,
+    Quaternion: quaternion.Quaternion,
   } as EngineParts
 })
 
@@ -506,6 +523,142 @@ describe('a sequence’s events on the engine’s own sequence player', () => {
   })
 })
 
+describe('a cut’s eases, blended by the view the game shares', () => {
+  it('blends into the first shot from the game’s camera where it stands, then holds the shot', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    const cam = createActor('camera', { name: 'ACam' })
+    const a = film(8, { ...shot('cutA', cam, 0, 8), easeIn: 2 * SECOND, blend: 'linear' })
+    const { sequences, own, made, aired, head, after } = posedGame(
+      engine,
+      [a, plays()],
+      [[cam, 10]],
+    )
+    sequences.start()
+    await settle()
+    const mid = await after(0.5)
+    const [shotCamera, blend] = made
+    expect(mid.camera).toBe(blend)
+    expect(mid.x).toBeCloseTo((10 * head()) / 2)
+    expect(mid.camera.fov).toBeCloseTo(30 + ((shotCamera?.fov ?? 0) - 30) * (head() / 2))
+    // The game's camera moved: the blend leaves from where it stands now.
+    own.position.set(-10, 0, 0)
+    const moved = await after(0.1)
+    expect(moved.x).toBeCloseTo(-10 + (20 * head()) / 2)
+    // Over, the shot itself: one write each, and none once settled.
+    expect(await after(2)).toEqual({ camera: shotCamera, x: 10 })
+    await after(1)
+    expect(aired).toEqual([blend, shotCamera])
+    sequences.dispose()
+    expect(aired.at(-1)).toBe(own)
+  })
+
+  it('blends between two shots over the later one’s ease in, from the shot before', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    const first = createActor('camera', { name: 'ACam1' })
+    const next = createActor('camera', { name: 'ACam2' })
+    const a = film(8, shot('cut1', first, 0, 2), {
+      ...shot('cut2', next, 2, 6),
+      easeIn: SECOND,
+      blend: 'linear',
+    })
+    const { sequences, made, aired, head, after } = posedGame(
+      engine,
+      [a, plays()],
+      [
+        [first, 10],
+        [next, 20],
+      ],
+    )
+    sequences.start()
+    await settle()
+    const [one, two] = made
+    expect(await after(1.5)).toEqual({ camera: one, x: 10 })
+    const mid = await after(1)
+    const blend = made[2]
+    expect(mid.camera).toBe(blend)
+    expect(mid.x).toBeCloseTo(10 + 10 * (head() - 2))
+    expect(await after(1)).toEqual({ camera: two, x: 20 })
+    expect(aired).toEqual([one, blend, two])
+    sequences.dispose()
+  })
+
+  it('blends back to the game’s camera over the last shot’s ease out, then gives it back', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    const cam = createActor('camera', { name: 'ACam' })
+    const a = film(3, { ...shot('cutA', cam, 0, 3), easeOut: SECOND, blend: 'linear' })
+    const { sequences, own, made, aired, head, after } = posedGame(
+      engine,
+      [a, plays()],
+      [[cam, 10]],
+    )
+    sequences.start()
+    await settle()
+    const [shotCamera] = made
+    expect(await after(1)).toEqual({ camera: shotCamera, x: 10 })
+    const mid = await after(1.5)
+    expect(mid.camera).toBe(made[1])
+    expect(mid.x).toBeCloseTo(10 * (1 - (head() - 2)))
+    expect(await after(1)).toEqual({ camera: own, x: 0 })
+    expect(aired).toEqual([shotCamera, made[1], own])
+    sequences.dispose()
+  })
+
+  it('gives the game’s camera back at once when a play is stopped during a blend', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    const cam = createActor('camera', { name: 'ACam' })
+    const a = film(8, { ...shot('cutA', cam, 0, 8), easeIn: 2 * SECOND })
+    const { sequences, world, own, made, aired, after } = posedGame(
+      engine,
+      [a, plays()],
+      [[cam, 10]],
+    )
+    sequences.start()
+    await settle()
+    expect((await after(0.5)).camera).toBe(made[1])
+    sequences.find(A)?.stop()
+    await settle()
+    expect(world.camera).toBe(own)
+    await after(0.5)
+    expect(aired).toEqual([made[1], own])
+    sequences.dispose()
+  })
+
+  // The play replacing it eases in from the game's camera again: the old one's shot, never shown
+  // while the blend ran, is not put on air for the frames the new one is made.
+  it('holds a blend replaced by a new play until that play eases in afresh', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    const cam = createActor('camera', { name: 'BCam' })
+    const b = plays({ ...shot('cutB', cam, 0, 5), easeIn: 2 * SECOND })
+    const { sequences, world, own, made, aired, after } = posedGame(
+      engine,
+      [plays(), b],
+      [[cam, 10]],
+      intro({ when: 'script' }),
+    )
+    sequences.start()
+    sequences.launch('B', {})
+    await settle()
+    const mid = await after(0.5)
+    // The shot's camera made with its sequence, then the blend's.
+    const blend = made[1]
+    expect(mid.camera).toBe(blend)
+    sequences.launch('B', {})
+    sequences.step()
+    expect(world.camera).toBe(blend)
+    expect(world.camera.position.x).toBeCloseTo(mid.x)
+    await settle()
+    expect(world.camera).toBe(own)
+    expect((await after(0.5)).camera).toBe(blend)
+    expect(aired).toEqual([blend, own, blend])
+    sequences.dispose()
+  })
+})
+
 /** A cut of `seconds` from `start` on `camera`. */
 const shot = (id: string, camera: Actor, start: number, seconds: number): CameraCut => ({
   id,
@@ -523,6 +676,13 @@ const introOf = (seconds: number, ...cuts: CameraCut[]): Sequence =>
       { id: 'e1', at: SECOND, name: 'GoB', then: { kind: 'playSequence', sequence: B } },
     ),
   )
+
+/** A sequence of `seconds` on these cuts, nothing else. */
+const film = (seconds: number, ...cuts: CameraCut[]): Sequence =>
+  cuts.reduce((sequence, cut) => addCut(sequence, cut), {
+    ...emptySequence('intro', 'lvl'),
+    end: seconds * SECOND,
+  })
 
 /** B's sequence: 8 s on these cuts. */
 const plays = (...cuts: CameraCut[]): Sequence =>
@@ -680,4 +840,83 @@ function game(
     }
   }
   return { sequences, world, own, made, aired, log, view, hold, after }
+}
+
+/**
+ * A game of A and B as `game` plays it, on the engine's own cameras and nodes: each camera actor
+ * stands at its `x`, the game's camera at 0 with a field of 30° — where the camera on air stands
+ * says which it is, or how far a blend between two has gone.
+ */
+function posedGame(
+  engine: EngineParts,
+  [a, b]: [Sequence, Sequence],
+  placed: readonly (readonly [Actor, number])[],
+  player: ActorOf<'sequencePlayer'> = intro(),
+) {
+  const scene = new engine.Object3D()
+  const own = new engine.Camera('perspective', { fov: 30 })
+  const world = { scene, camera: own }
+  /** The cameras made — the cuts' as each sequence is made, the blend's at its first blend. */
+  const made: Camera[] = []
+  /** Each camera put on air, in order. */
+  const aired: Camera[] = []
+  const view = {
+    get camera() {
+      return world.camera
+    },
+    set camera(next: Camera) {
+      aired.push(next)
+      world.camera = next
+    },
+  }
+  const nodes = new Map(
+    placed.map(([actor, x]) => {
+      const object = new engine.Object3D()
+      object.position.set(x, 0, 0)
+      return [actor.id, { actor, object }]
+    }),
+  )
+  const sequences = createGameSequences(
+    [
+      { path: A, sequence: a },
+      { path: B, sequence: b },
+    ],
+    { players: [player], pawn: null },
+    stage,
+    {
+      // `as`: the members of the engine a sequence player and the view's blend reach.
+      engine: {
+        camera: {
+          perspective: (lens?: { fov?: number }) => {
+            const camera = new engine.Camera('perspective', lens)
+            made.push(camera)
+            return camera
+          },
+        },
+        math: { vector3: () => new engine.Vector3(), quaternion: () => new engine.Quaternion() },
+        animation: {
+          sequence: async (root: unknown, spec: SequenceSpec) => engine.createSequence(root, spec),
+        },
+      } as unknown as Engine,
+      // `as`: the world's scene and camera, which the sequences reach.
+      world: world as unknown as World,
+      view,
+      bound: id => nodes.get(id) ?? null,
+      model: () => null,
+      emit: vi.fn(),
+      log: vi.fn(),
+    },
+  )
+  /** The camera on air, and where it stands, after `seconds` more of the game. */
+  const after = async (seconds: number) => {
+    for (let at = 0; at < Math.round(seconds * 10); at += 1) {
+      engine.advanceSequences(scene, 0.1)
+      sequences.step()
+      await settle()
+    }
+    return { camera: world.camera, x: world.camera.position.x }
+  }
+  /** Seconds into A's range its head stands at, else B's. */
+  const head = () => (sequences.find(A)?.playing ? sequences.find(A) : sequences.find(B))?.time ?? 0
+  return { sequences, world, own, made, aired, head, after }
 }

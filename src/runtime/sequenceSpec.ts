@@ -19,21 +19,24 @@ import { defined } from '@shared/guards'
 import { clamp } from '@shared/numeric'
 import { SECOND, usToSeconds, type Us } from '@shared/domain/time'
 import type { Actor } from '@/model/level'
-import type {
-  EventThen,
-  Extrapolation,
-  FieldTarget,
-  HandleSide,
-  SequenceAnimLane,
-  SequenceAnimSection,
-  SequenceAudio,
-  SequenceChannel,
-  SequenceEvent,
-  SequenceKey,
-  SequenceTrack,
-  Sequence,
-  FieldTrack,
+import {
+  DEFAULT_CUT_BLEND,
+  type CameraCut,
+  type EventThen,
+  type Extrapolation,
+  type FieldTarget,
+  type HandleSide,
+  type SequenceAnimLane,
+  type SequenceAnimSection,
+  type SequenceAudio,
+  type SequenceChannel,
+  type SequenceEvent,
+  type SequenceKey,
+  type SequenceTrack,
+  type Sequence,
+  type FieldTrack,
 } from '@/model/sequence'
+import type { EasedShot } from './cutBlend'
 import { fieldHolders, type Colour } from './fieldOwners'
 import { effectAt } from './particles/effects'
 import type { ComposedSequence } from './sequenceCompose'
@@ -128,6 +131,11 @@ type SpecHost = {
   completion: Completion
   /** The view the cuts lend their cameras to; absent, the sequence has no camera cut track. */
   view?: SequenceView
+  /**
+   * Told the shots as the cut track plays them, in their order of start, where one of them eases:
+   * the blends the view makes of what the engine cuts at once (`shotBlends`).
+   */
+  eased?(shots: readonly EasedShot[]): void
   /**
    * What a model's animation track plays on; null for no model, or one still loading (its track is
    * left out, and the host makes the sequence again when it has loaded).
@@ -719,7 +727,7 @@ async function laneSections(
  */
 export async function specOf(composed: ComposedSequence, host: SpecHost): Promise<SequenceSpec> {
   const tracks: EngineTrack[] = []
-  const shots: Shot[] = []
+  const shots: EasedShot[] = []
   /** Each model's clip reads, by actor then clip: sections of one clip share its read. */
   const reads = new Map<string, Map<string, Promise<Clip | null>>>()
   const clipsOf = (actorId: string, model: ModelTracks) => {
@@ -789,15 +797,17 @@ export async function specOf(composed: ComposedSequence, host: SpecHost): Promis
     for (const cut of [...sequence.cuts].sort((a, b) => a.start - b.start)) {
       const camera = host.camera(cut.cameraId)
       const placed = place(window, cut.start, cut.start + cut.duration)
-      if (camera && placed)
-        shots.push({ start: usToSeconds(placed.start), end: usToSeconds(placed.end), camera })
+      if (camera && placed) shots.push(easedShot(cut, window.shift, placed, camera))
     }
   }
   lay(composed, ROOT)
   tracks.push(...(await Promise.all(laid)).flat())
 
-  if (host.view && shots.length > 0)
-    tracks.push({ kind: 'cameraCut', view: host.view, sections: outerShots(shots) })
+  if (host.view && shots.length > 0) {
+    const sections = outerShots(shots).sort((a, b) => a.start - b.start)
+    tracks.push({ kind: 'cameraCut', view: host.view, sections })
+    if (sections.some(shot => shot.easeIn > 0 || shot.easeOut > 0)) host.eased?.(sections)
+  }
 
   // Events and sounds come composed already: moved onto the outer clock, cut to their sections.
   tracks.push(...eventTracks(composed.events))
@@ -820,15 +830,35 @@ const completionOf = (
   fallback: Completion,
 ): Completion => (host.completion === 'restore' ? 'restore' : (own ?? fallback))
 
-type Shot = { start: number; end: number; camera: Camera }
+/**
+ * A cut as the cut track plays it where `placed` puts it on the outer clock: an edge the window
+ * cut off eases no more — the head never passes where its ease begins.
+ */
+function easedShot(
+  cut: CameraCut,
+  shift: Us,
+  placed: { start: Us; end: Us },
+  camera: Camera,
+): EasedShot {
+  const whole = (at: Us, own: Us) => at === own + shift
+  return {
+    start: usToSeconds(placed.start),
+    end: usToSeconds(placed.end),
+    camera,
+    easeIn: whole(placed.start, cut.start) ? usToSeconds(cut.easeIn ?? 0) : 0,
+    easeOut: whole(placed.end, cut.start + cut.duration) ? usToSeconds(cut.easeOut ?? 0) : 0,
+    blend: cut.blend ?? DEFAULT_CUT_BLEND,
+  }
+}
 
 /**
  * The shots with each one's time taken where a later one lies: the engine keeps the shot already
- * on air, so overlapping ones are cut here instead, the later in `shots` winning.
+ * on air, so overlapping ones are cut here instead, the later in `shots` winning. A piece cut at
+ * an edge eases no more there.
  */
-function outerShots(shots: readonly Shot[]): Shot[] {
+function outerShots(shots: readonly EasedShot[]): EasedShot[] {
   const taken: [number, number][] = []
-  const cut: Shot[] = []
+  const cut: EasedShot[] = []
   for (const shot of [...shots].reverse()) {
     let pieces: [number, number][] = [[shot.start, shot.end]]
     for (const [from, to] of taken) {
@@ -842,7 +872,14 @@ function outerShots(shots: readonly Shot[]): Shot[] {
       }
       pieces = left
     }
-    for (const [start, end] of pieces) cut.push({ ...shot, start, end })
+    for (const [start, end] of pieces)
+      cut.push({
+        ...shot,
+        start,
+        end,
+        easeIn: start === shot.start ? shot.easeIn : 0,
+        easeOut: end === shot.end ? shot.easeOut : 0,
+      })
     taken.push([shot.start, shot.end])
   }
   return cut
