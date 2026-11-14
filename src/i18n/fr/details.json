@@ -436,7 +436,9 @@
         "lensShape": "Avec une focale, l’image garde la forme du capteur et de son recadrage : changez-les dans « Objectif », ou remettez la focale à sa valeur par défaut.",
         "focusFirst": "Sans effet sans mise au point : choisissez d’abord une « Méthode de mise au point » dans « Mise au point ».",
         "focusManual": "Mettez d’abord « Méthode de mise au point » sur « Manuelle ».",
-        "focusTracking": "Mettez d’abord « Méthode de mise au point » sur « Suivi d’un acteur »."
+        "focusTracking": "Mettez d’abord « Méthode de mise au point » sur « Suivi d’un acteur ».",
+        "focusPlaneMethod": "Pas de plan sans mise au point de la caméra : mettez d’abord « Méthode de mise au point » sur « Manuelle » ou « Suivi d’un acteur ».",
+        "focusPlane": "Cochez d’abord « Plan de mise au point »."
       }
     },
     "multiple_many": "{{count, number}} acteurs sélectionnés : une valeur saisie s’applique à tous",

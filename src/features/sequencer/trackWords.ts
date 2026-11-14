@@ -1,9 +1,11 @@
 import type { TFunction } from 'i18next'
+import { engineSchema, type EngineSchema } from '@/engine/engineSchema'
 import {
   fieldChoice,
   fieldHint,
   fieldLabel,
   fieldWords,
+  postWords,
   type FieldWords,
 } from '@/features/settings/fieldWords'
 import type { ActorKind } from '@/model/level'
@@ -27,7 +29,26 @@ const WORDS = {
   material: fieldWords('objects.material'),
   light: fieldWords('objects.light'),
   camera: fieldWords('objects.camera'),
-} satisfies Record<FieldTarget, FieldWords>
+} satisfies Record<Exclude<FieldTarget, 'post'>, FieldWords>
+
+/**
+ * Where `target`'s `field` finds its words: a camera's look's under its world family, as Details
+ * words them (`postWords`), read in `schema`; any other's under its class (`WORDS`).
+ */
+export const keyedWords = (
+  target: FieldTarget,
+  field: string,
+  schema: EngineSchema | null = engineSchema(),
+): FieldWords =>
+  target === 'post' ? postWords(schema?.cameraPostProcess[field]?.family) : WORDS[target]
+
+/** The camera's field that says how much of its look the view takes: listed with that look, as
+ *  Details draws it at the head of the look's fields. */
+const LOOK_WEIGHT = 'postProcessBlendWeight'
+
+/** What « + Track » lists `field` under: what holds it, the camera's look taking its weight. */
+const groupOf = ({ target, field }: KeyableField): FieldTarget =>
+  target === 'camera' && field === LOOK_WEIGHT ? 'post' : target
 
 /** What a track is called, and what it drives, in the reader's language. */
 export function trackWords(t: TFunction, kind: TrackKind): { label: string; hint: string } {
@@ -36,7 +57,7 @@ export function trackWords(t: TFunction, kind: TrackKind): { label: string; hint
       label: t(`sequencer.property.${kind.property}`),
       hint: t(`sequencer.propertyHint.${kind.property}`),
     }
-  const words = WORDS[kind.target]
+  const words = keyedWords(kind.target, kind.field)
   const label = fieldLabel(t, kind.field, words)
   return {
     label,
@@ -65,7 +86,9 @@ export function channelWords(
 
 /** An option of an enum track, by the word Details shows it with (`fieldChoice`). */
 export function optionWord(t: TFunction, kind: TrackKind, option: string): string {
-  return kind.property === 'field' ? fieldChoice(t, kind.field, option, WORDS[kind.target]) : option
+  return kind.property === 'field'
+    ? fieldChoice(t, kind.field, option, keyedWords(kind.target, kind.field))
+    : option
 }
 
 /** What « + Track » asks `levelSequence.addTrack` for: a property, or a field. */
@@ -85,8 +108,9 @@ export type TrackChoice = {
  * « + Track » of a bound actor of `kind`, as the reference Sequencer lists it: the actor's own
  * tracks (its transform, its visibility, a model's animation, a spawnable's Spawned track…), then
  * every engine setting it can key (`keyableFields`), grouped by what holds it — its node, its
- * material, its light, its camera —, each named as Details names it. A track `held` already (by
- * `trackKey`, `animation` for the Skeletal Animation track) stays listed, greyed, saying so.
+ * material, its light, its camera, its camera's look with its weight —, each named as Details
+ * names it. A track `held` already (by `trackKey`, `animation` for the Skeletal Animation track)
+ * stays listed, greyed, saying so.
  */
 export function trackChoices(
   t: TFunction,
@@ -118,7 +142,7 @@ export function trackChoices(
     return {
       key: trackKey(track),
       ...trackWords(t, track),
-      group: t(`sequencer.targets.${field.target}`),
+      group: t(`sequencer.targets.${groupOf(field)}`),
       ask: { target: field.target, field: field.field },
     }
   })

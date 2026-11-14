@@ -301,6 +301,8 @@ export function createSequencePreview(viewport: Viewport) {
       const sounds = soundKeys(frame.composed)
       current = { sequence, made, cameras, free, sounds, written: false }
       handed = true
+      // Each focus plane where its cut focuses as the head plays: keyed, tracked on air.
+      viewport.lendFocus(cameras.madeFor)
       offs.push(
         sequence.onFinished(() => {
           // Paused at its end or ended: the head is where it stopped either way.
@@ -438,6 +440,7 @@ export function createSequencePreview(viewport: Viewport) {
           () => respawn([]),
           () => viewport.setHandlesAside(false),
           () => viewport.focusThrough(null, 0),
+          () => viewport.lendFocus(null),
           () => world.invalidate(),
         ],
         step => step(),

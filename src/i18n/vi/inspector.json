@@ -163,7 +163,9 @@
       "sensorPreset": "Cảm biến",
       "focusSmoothing": "Chuyển tiếp (tốc độ)",
       "focusActor": "Diễn viên được theo dõi",
-      "focusOffset": "Điểm nét (m)"
+      "focusOffset": "Điểm nét (m)",
+      "focusPlane": "Mặt phẳng lấy nét",
+      "focusPlaneColor": "Màu mặt phẳng"
     },
     "fieldHints": {
       "name": "Tên của actor trong Outliner; script tìm nó bằng game.find",
@@ -281,7 +283,9 @@
       "sensorPreset": "Khổ phim hoặc cảm biến của camera, trong số các khổ thông dụng: nó đặt cả hai kích thước. Cùng một tiêu cự, cảm biến lớn hơn cho góc rộng hơn. “Tùy chỉnh” giữ các kích thước đã nhập.",
       "focusSmoothing": "Tốc độ lấy nét trượt sang khoảng cách mới: ở mức 2, nó đi được nửa đường trong một phần tư giây. Ở mức 0, nó đổi ngay lập tức.",
       "focusActor": "Diễn viên trong cảnh mà camera giữ nét, đo dọc theo hướng nhìn ở mỗi khung hình; nếu nó biến mất, khoảng cách cuối cùng được giữ lại.",
-      "focusOffset": "Điểm của diễn viên được theo dõi luôn nét, tính bằng mét từ gốc của nó và trong hệ trục riêng: [0, 1,6, 0] nhắm vào đầu một nhân vật đang đứng."
+      "focusOffset": "Điểm của diễn viên được theo dõi luôn nét, tính bằng mét từ gốc của nó và trong hệ trục riêng: [0, 1,6, 0] nhắm vào đầu một nhân vật đang đứng.",
+      "focusPlane": "Chỉ vẽ trong khung nhìn của trình soạn thảo một mặt phẳng trong mờ ở khoảng cách nét, hướng về camera: phần nó cắt qua thì nét, phần xa nó thì mờ. Nó theo khoảng cách mà trình tự được tạo hoạt họa hoặc việc theo dõi đo được. Không bao giờ thấy trong game, bản xuất hay khung nhìn qua camera.",
+      "focusPlaneColor": "Sắc của mặt phẳng lấy nét, vẽ nửa trong suốt: hãy đổi để nó nổi bật khỏi bối cảnh."
     },
     "physicsTypes": {
       "none": "Không",

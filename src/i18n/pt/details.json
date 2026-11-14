@@ -438,7 +438,9 @@
         "lensShape": "Com uma distância focal, a imagem mantém a forma do sensor e do seu recorte: altere-os em “Objetiva” ou volte a distância focal ao valor padrão.",
         "focusFirst": "Sem efeito sem foco: escolha primeiro um “Método de foco” em “Foco”.",
         "focusManual": "Defina primeiro “Método de foco” como “Manualmente”.",
-        "focusTracking": "Defina primeiro “Método de foco” como “Seguir um ator”."
+        "focusTracking": "Defina primeiro “Método de foco” como “Seguir um ator”.",
+        "focusPlaneMethod": "Sem plano sem um foco próprio da câmera: defina primeiro “Método de foco” como “Manualmente” ou “Seguir um ator”.",
+        "focusPlane": "Ative primeiro “Plano de foco”."
       }
     },
     "copyProperty": "Copiar",

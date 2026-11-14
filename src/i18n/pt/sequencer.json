@@ -63,7 +63,8 @@
       "object": "Objeto",
       "material": "Material",
       "light": "Luz",
-      "camera": "Câmera"
+      "camera": "Câmera",
+      "post": "Pós-processamento"
     },
     "trackTaken": "Este ator já tem esta trilha: as suas chaves entram nela.",
     "pickerSearch": "Pesquisar…",

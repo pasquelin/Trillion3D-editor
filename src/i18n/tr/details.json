@@ -438,7 +438,9 @@
         "lensShape": "Odak uzaklığı varken görüntü, sensörün ve kırpmasının biçimini korur: bunları “Objektif” bölümünden değiştirin ya da odak uzaklığını varsayılan değerine döndürün.",
         "focusFirst": "Odak olmadan etkisizdir: önce “Odak” bölümünden bir “Odak yöntemi” seçin.",
         "focusManual": "Önce “Odak yöntemi”ni “Manuel” yapın.",
-        "focusTracking": "Önce “Odak yöntemi”ni “Aktör takibi” yapın."
+        "focusTracking": "Önce “Odak yöntemi”ni “Aktör takibi” yapın.",
+        "focusPlaneMethod": "Kameranın kendi odağı olmadan düzlem olmaz: önce “Odak yöntemi” ayarını “Manuel” veya “Aktör takibi” yapın.",
+        "focusPlane": "Önce “Odak düzlemi” seçeneğini açın."
       }
     },
     "copyProperty": "Kopyala",

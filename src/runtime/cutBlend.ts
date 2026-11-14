@@ -114,7 +114,7 @@ const MIXED: readonly Exclude<Optic, 'aspect'>[] = [
 /**
  * The camera a view shows while a blend runs, made at the first blend and posed again at each
  * frame — nothing made per frame. What cannot be mixed — its projection, its picture's shape, its
- * post-process, its focus, what it hides — is the nearer camera's.
+ * focus, what it hides — is the nearer camera's; its look follows the blend (`wearLook`).
  */
 export function createBlendCamera(engine: Engine) {
   let made: { camera: Camera; at: Vector3; turn: Quaternion } | null = null
@@ -141,6 +141,7 @@ export function createBlendCamera(engine: Engine) {
         dressed = nearer
         dress(camera, nearer)
       }
+      wearLook(camera, from, to, weight)
       camera.updateMatrixWorld()
       return camera
     },
@@ -163,11 +164,30 @@ function dress(camera: Camera, like: Camera) {
   camera.constrainAspectRatio = like.constrainAspectRatio
   // A free picture takes the shape of the view it is drawn in, which writes it.
   if (like.constrainAspectRatio) camera.aspect = like.aspect
-  camera.postProcessSettings = like.postProcessSettings
-  camera.postProcessBlendWeight = like.postProcessBlendWeight
   wearFocus(camera, like)
   camera.hidden = like.hidden
   camera.showOnly = like.showOnly
   camera.owner = like.owner
   camera.clipPlane = like.clipPlane
+}
+
+/** Whether `camera` lays a look of its own over the world's: settings, and a weight to take them. */
+const hasLook = (camera: Camera): boolean =>
+  camera.postProcessSettings !== null && camera.postProcessBlendWeight > 0
+
+/**
+ * The look `camera` wears `weight` of the way from `from` to `to`, written at each frame — a
+ * sequence keys a camera's look as it plays (`cameraLook.ts`), and a write of the settings a camera
+ * holds already costs nothing. Where one of the two has no look of its own, the other's fades in or
+ * out with the blend: the engine's weight takes it that share of the way from the world's. Between
+ * two looks, the nearer camera's whole: the engine's camera holds one look, and cannot lay the one
+ * leaving under the one coming as the reference's view blend does (docs/fr/ecarts-moteur.md).
+ */
+function wearLook(camera: Camera, from: Camera, to: Camera, weight: number) {
+  const leaving = hasLook(from)
+  const coming = hasLook(to)
+  const like = leaving && coming ? (weight < 0.5 ? from : to) : coming ? to : from
+  const share = leaving && coming ? 1 : coming ? weight : 1 - weight
+  camera.postProcessSettings = like.postProcessSettings
+  camera.postProcessBlendWeight = like.postProcessBlendWeight * share
 }
