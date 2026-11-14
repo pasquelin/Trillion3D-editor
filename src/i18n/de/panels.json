@@ -44,6 +44,7 @@
       "trigger": "Ein unsichtbarer Quader, der den Skripten meldet, wenn der Spieler ihn betritt",
       "camera": "Ein Blickpunkt; die Hauptkamera startet ein Spiel ohne Spieler",
       "springArm": "Der Ausleger, an dem die Kamera der Spielfigur hängt: Er hält sie auf Abstand und holt sie vor einer Wand näher heran.",
+      "cameraRail": "Eine Schiene, auf der eine Kamera für eine Kamerafahrt gleitet: Eine Sequenz animiert ihre Position auf der Schiene. Sie kommt mit aufgesetzter Kamera",
       "bodyCapsule": "Der Körper der Spielfigur, wie die Physik ihn hält: Er geht, stößt an und fällt in seiner Größe.",
       "group": "Ein leerer Akteur, um andere Akteure gemeinsam zu ordnen und zu bewegen",
       "sphere": "Eine glatte Kugel, 48 Segmente auf 24",

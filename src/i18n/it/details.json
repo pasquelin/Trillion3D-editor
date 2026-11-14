@@ -7,6 +7,7 @@
       "group": "Gruppo",
       "bone": "Osso",
       "springArm": "Braccio a molla",
+      "cameraRail": "Binario della camera",
       "bodyCapsule": "Capsula",
       "playerStart": "Partenza del giocatore",
       "trigger": "Attivatore",
@@ -561,6 +562,26 @@
         "lag": "Ritardo",
         "other": "Altri"
       }
+    },
+    "cameraRail": {
+      "title": "Comandi del binario",
+      "fields": {
+        "mountPosition": "Posizione sul binario (%)",
+        "lockOrientation": "Orientamento bloccato sul binario"
+      },
+      "fieldHints": {
+        "mountPosition": "Dove si trova il supporto, e la camera che porta, lungo il binario: 0 al primo punto, 100 all’ultimo, secondo la lunghezza. Una sequenza lo anima con la sua traccia Posizione sul binario per un carrello",
+        "lockOrientation": "Attivato, il supporto si gira nel verso in cui corre il binario e porta la camera nelle sue curve; disattivato, mantiene l’orientamento del binario"
+      },
+      "points": "Punti",
+      "point": "Punto {{index}}",
+      "pointHint": "Dove passa il binario, in metri, nel proprio sistema di riferimento: la curva passa dolcemente per ogni punto",
+      "addPoint": "Aggiungi un punto",
+      "addPointHint": "Prolunga il binario con un punto dopo l’ultimo, tanto lontano quanto il suo ultimo tratto",
+      "removePoint": "Rimuovi il punto",
+      "removePointHint": "Rimuove questo punto: la curva unisce il punto precedente al punto successivo",
+      "keepTwo": "Un binario mantiene almeno due punti: aggiungine uno prima di rimuoverne un altro",
+      "pointsDiffer": "I binari scelti non hanno gli stessi punti: sceglierne uno solo per modificarli."
     },
     "bodyCapsule": {
       "categories": {

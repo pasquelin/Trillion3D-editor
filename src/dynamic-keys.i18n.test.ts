@@ -554,6 +554,13 @@ const COMPOSED_KEYS: readonly string[] = [
   'details.kinds.sequencePlayer',
   'place.descriptions.sequencePlayer',
   'place.categories.cinematic',
+  // The camera rail, placed among the cinematic actors, and its rows.
+  'details.kinds.cameraRail',
+  'place.descriptions.cameraRail',
+  ...['mountPosition', 'lockOrientation'].flatMap(field => [
+    `details.cameraRail.fields.${field}`,
+    `details.cameraRail.fieldHints.${field}`,
+  ]),
   ...SEQUENCE_PLAYER_STARTS.map(start => `details.sequencePlayer.starts.${start}`),
   ...SEQUENCE_PLAYER_ENDS.map(end => `details.sequencePlayer.ends.${end}`),
   // An event's « then » says what it does by the same words.

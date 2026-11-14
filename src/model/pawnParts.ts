@@ -1,8 +1,7 @@
 import { fieldsWhere } from '@shared/collections'
 import { readNumber } from '@shared/guards'
 import { isVector3 } from '@shared/domain/propertySpec'
-import { actorsById } from './hierarchy'
-import { SEATED_ARM_FIELDS, type Actor, type Level, type Transform, type Vec3 } from './level'
+import { SEATED_ARM_FIELDS, type Actor, type Vec3 } from './level'
 
 /**
  * The parts of a pawn that hold settings of their own, as a pawn's components do in the reference
@@ -60,8 +59,8 @@ export const pawnCapsuleOf = (pawn: { actors: readonly Actor[] }): CapsuleSize =
   capsuleSizeOf(pawn.actors.find(actor => actor.kind === 'bodyCapsule'))
 
 /**
- * Where a spring arm hangs what it holds, in its own frame: its length back from its origin (+Z),
- * moved by its offset; null for any other actor, whose children hang at its origin.
+ * Where a spring arm hangs what it holds, in its own frame (its mount, `mountOf`): its length back
+ * from its origin (+Z), moved by its offset; null for any other actor.
  */
 export function socketOf(actor: Actor | undefined): Vec3 | null {
   if (actor?.kind !== 'springArm') return null
@@ -70,40 +69,4 @@ export function socketOf(actor: Actor | undefined): Vec3 | null {
   const offset = fields.armOffset
   const [x, y, z] = isVector3(offset) ? offset : [0, 0, 0]
   return [x, y, z + length]
-}
-
-const moved = (transform: Transform, [x, y, z]: Vec3, sign: 1 | -1): Transform => {
-  const [px, py, pz] = transform.position
-  return { ...transform, position: [px + sign * x, py + sign * y, pz + sign * z] }
-}
-
-/**
- * A child's transform in its parent's frame as it hangs there: at the socket of a spring arm, at
- * the origin of anything else. What every place that folds a child into its parent reads.
- */
-export function hungTransform(parent: Actor | undefined, transform: Transform): Transform {
-  const socket = socketOf(parent)
-  return socket ? moved(transform, socket, 1) : transform
-}
-
-/** The reverse of `hungTransform`: a place in the parent's frame, as the child's own transform. */
-export function unhungTransform(parent: Actor | undefined, transform: Transform): Transform {
-  const socket = socketOf(parent)
-  return socket ? moved(transform, socket, -1) : transform
-}
-
-/**
- * Places the view hands back from a drag — each in its parent object's frame — as the actors'
- * own transforms: the socket of a spring arm they hang from taken off.
- */
-export function unhungMoves(
-  level: Level,
-  moves: ReadonlyMap<string, Transform>,
-): ReadonlyMap<string, Transform> {
-  const byId = actorsById(level)
-  const parentOf = (id: string) => {
-    const parentId = byId.get(id)?.parentId
-    return parentId ? byId.get(parentId) : undefined
-  }
-  return new Map([...moves].map(([id, place]) => [id, unhungTransform(parentOf(id), place)]))
 }

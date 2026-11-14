@@ -74,14 +74,16 @@
       "visible": "Visibilité",
       "active": "Actif",
       "animation": "Animation",
-      "spawned": "Généré"
+      "spawned": "Généré",
+      "mountPosition": "Position sur le rail"
     },
     "propertyHint": {
       "transform": "Où l’acteur se tient, comment il est tourné et sa taille, axe par axe",
       "visible": "Montre ou cache l’acteur, d’une clé à la suivante, sans transition",
       "active": "Active ou désactive l’effet de particules, d’une clé à la suivante : à 0 il cesse de produire, ses particules finissent leur vie",
       "animation": "Les clips que le personnage joue, en blocs sur la bande, par-dessus sa propre animation : ils se fondent l’un dans l’autre et dans la sienne",
-      "spawned": "Fait exister l’acteur que la séquence génère, d’une clé à la suivante : à 0 il quitte le monde — ni dessiné, ni éclairant, ni sonore —, à 1 il revient dans la pose que ses pistes lui donnent. Sans cette piste, il existe de la lecture à l’arrêt — dans une sous-séquence, le temps de sa section"
+      "spawned": "Fait exister l’acteur que la séquence génère, d’une clé à la suivante : à 0 il quitte le monde — ni dessiné, ni éclairant, ni sonore —, à 1 il revient dans la pose que ses pistes lui donnent. Sans cette piste, il existe de la lecture à l’arrêt — dans une sous-séquence, le temps de sa section",
+      "mountPosition": "Où se tient la monture du rail, et la caméra qu’elle porte, de 0 au premier point à 1 au dernier, selon la longueur : un travelling"
     },
     "fieldHint": "Le réglage moteur {{name}} de l’acteur, animé par clés au fil de la séquence",
     "unbind": "Retirer {{name}} de la séquence",
@@ -181,7 +183,8 @@
       "g": "Vert",
       "b": "Bleu",
       "active": "Actif",
-      "spawned": "Généré"
+      "spawned": "Généré",
+      "mountPosition": "Position sur le rail"
     },
     "channelHint": {
       "locationX": "Où se tient l’acteur sur l’axe X, en mètres, à cet instant",
@@ -198,7 +201,8 @@
       "g": "La part de vert de la couleur à cet instant, de 0 à 1",
       "b": "La part de bleu de la couleur à cet instant, de 0 à 1",
       "active": "Coché, l’effet produit des particules à partir de cette clé ; décoché, il cesse d’en produire et celles en vol finissent leur vie",
-      "spawned": "Coché, l’acteur est dans le monde à partir de cette clé ; décoché, il en sort jusqu’à la clé suivante"
+      "spawned": "Coché, l’acteur est dans le monde à partir de cette clé ; décoché, il en sort jusqu’à la clé suivante",
+      "mountPosition": "La part de la longueur du rail où se tient la monture à cet instant : 0 au premier point, 1 au dernier"
     },
     "arrive": "Pente avant (/s)",
     "arriveHint": "De combien la valeur change par seconde quand la courbe arrive à la clé : 0 à plat, positif en montant, négatif en descendant",

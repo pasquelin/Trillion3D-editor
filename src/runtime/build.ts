@@ -1,11 +1,12 @@
 import type { Light, LoadedModel, Material, Mesh, Object3D, Texture } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { EngineValues } from '@/engine/engineSettings'
-import type { Actor, ActorOf, Transform } from '@/model/level'
+import type { Actor, ActorOf, Transform, Vec3 } from '@/model/level'
 import { cameraBody } from '@/engine/cameraBody'
 import { asMarker, markerTokens } from '@/engine/markerPaint'
 import { playerStartBody } from '@/engine/startBody'
 import { capsuleSizeOf, socketOf } from '@/model/pawnParts'
+import { railCurve, railLength, railPose } from '@/model/cameraRail'
 import { isMaterialPath } from '@/model/materialAsset'
 import { isMesh } from './actors'
 import {
@@ -29,6 +30,7 @@ import { allWarned } from '@shared/promises'
 import { fieldsOutOfKind, iesFileOf, sourceFileOf, type EngineTarget } from '@/model/engineFields'
 import { DEG } from '@shared/vec3'
 import { modelLoaded } from './modelLoadHook'
+import { mountUnder } from './mounts'
 
 /**
  * A level's actors as engine objects. Shared by the editor's viewport, the play mode and every
@@ -253,6 +255,9 @@ export function buildActor(
   object.visible = actor.visible
   applyTransform(object, actor.transform)
   writeOverrides(object, actor)
+  const mount = mountUnder(engine, object, actor)
+  // Where a rail's camera rides, marked as it glides along.
+  if (mount && options.editor && actor.kind === 'cameraRail') mount.add(railMountMarker(engine))
   // Hung nowhere yet: where it stands is its own pose. A parent's is read once it hangs under it.
   if (actor.kind === 'mesh' && isMesh(object) && uvPlacement(actor.material).mode === 'world')
     object.geometry = meshGeometry(engine, actor, undefined, poseOf(object))
@@ -404,6 +409,8 @@ function buildBody(
       return engine.object.group()
     case 'springArm':
       return options.editor ? springArmMarker(engine, actor) : engine.object.group()
+    case 'cameraRail':
+      return options.editor ? railMarker(engine, actor) : engine.object.group()
     case 'bodyCapsule':
       return options.editor ? bodyCapsuleMarker(engine, actor) : engine.object.group()
     case 'constraint':
@@ -429,9 +436,12 @@ function buildBody(
   }
 }
 
+/** The sequences' colour, what a cinematic actor is drawn in. */
+const CINEMA_LILAC = '#d4b4fd'
+
 /** A Sequence Player: a film's clapperboard, its stick raised, in the sequences' colour. */
 function clapperMarker(engine: Engine): Object3D {
-  const ink = engine.material.meshBasic({ color: '#d4b4fd' })
+  const ink = engine.material.meshBasic({ color: CINEMA_LILAC })
   const board = engine.object.mesh(engine.geometry.box(0.32, 0.22, 0.03), ink)
   const stick = engine.object.mesh(engine.geometry.box(0.32, 0.05, 0.03), ink)
   // Turned a quarter radian about its left end, which rests on the board's top corner.
@@ -641,6 +651,49 @@ function springArmMarker(engine: Engine, actor: ActorOf<'springArm'>): Object3D 
   )
   rod.position.set(x / 2, y / 2, z / 2)
   return markerGroup(engine, rod)
+}
+
+/** Pieces a rail's drawing lays along each segment of its curve: smooth round a bend. */
+const RAIL_STEPS = 24
+/** Metres: the dot at each of a rail's points. */
+const RAIL_POINT = 0.05
+
+/**
+ * A camera rail as the view draws it: a lilac rod along its curve, the spring arm's thickness, and
+ * a dot at each of its points. Built again when its points change; its mount is marked apart
+ * (`railMountMarker`), on the node that glides.
+ */
+function railMarker(engine: Engine, actor: ActorOf<'cameraRail'>): Object3D {
+  const curve = railCurve(actor.points)
+  const ink = engine.material.meshBasic({ color: CINEMA_LILAC })
+  const dot = engine.geometry.sphere(RAIL_POINT, 10, 6)
+  const parts = actor.points.map(([x, y, z]) => {
+    const point = engine.object.mesh(dot, ink)
+    point.position.set(x, y, z)
+    return point
+  })
+  if (railLength(curve) > 1e-4) {
+    const count = RAIL_STEPS * curve.segments.length
+    const pose = new Float64Array(7)
+    const along = Array.from({ length: count + 1 }, (_, at): Vec3 => {
+      railPose(curve, at / count, false, pose)
+      return [pose[0], pose[1], pose[2]]
+    })
+    const path = new engine.Path(along)
+    parts.push(engine.object.mesh(engine.geometry.tube(path, count, ARM_ROD, 6), ink))
+  }
+  for (const part of parts) part.castShadow = false
+  return markerGroup(engine, ...parts)
+}
+
+/** A rail's mount: the plate of a dolly, under the camera it carries. */
+function railMountMarker(engine: Engine): Object3D {
+  const plate = engine.object.mesh(
+    engine.geometry.box(0.3, 0.06, 0.4),
+    engine.material.meshBasic({ color: CINEMA_LILAC }),
+  )
+  plate.castShadow = false
+  return markerGroup(engine, plate)
 }
 
 /**

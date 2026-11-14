@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ColorField } from './ColorField'
 import { UNCHOSEN } from './panelStyles'
@@ -35,6 +36,8 @@ type RowOf<V extends AxisValue> = RowBase & {
   defaults?: V
   /** Offers the link that keeps the axes in proportion: a scale's, never a place's. */
   lockable?: boolean
+  /** A button the row ends with, before its reset: what removes it from its list. */
+  actions?: ReactNode
 }
 
 /** The one row both kinds are: the shared field, its tip, its greying, one undo step a gesture. */
@@ -48,7 +51,7 @@ export function Vec3Field({
   onChange,
   defaults,
   ...row
-}: RowBase & { value: Vec3; onChange: Change<Vec3>; defaults?: Vec3 }) {
+}: RowBase & { value: Vec3; onChange: Change<Vec3>; defaults?: Vec3; actions?: ReactNode }) {
   return (
     <VectorRow
       {...row}

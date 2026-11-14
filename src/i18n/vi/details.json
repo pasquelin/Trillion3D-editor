@@ -7,6 +7,7 @@
       "group": "Nhóm",
       "bone": "Xương",
       "springArm": "Cần lò xo",
+      "cameraRail": "Ray camera",
       "bodyCapsule": "Viên nang",
       "playerStart": "Điểm xuất phát người chơi",
       "trigger": "Bộ kích hoạt",
@@ -561,6 +562,26 @@
         "lag": "Độ chậm trễ",
         "other": "Khác"
       }
+    },
+    "cameraRail": {
+      "title": "Điều khiển ray",
+      "fields": {
+        "mountPosition": "Vị trí trên ray (%)",
+        "lockOrientation": "Khóa hướng theo ray"
+      },
+      "fieldHints": {
+        "mountPosition": "Vị trí của giá đỡ, và camera mà nó mang, dọc theo ray: 0 ở điểm đầu, 100 ở điểm cuối, tính theo chiều dài. Một chuỗi làm hoạt họa nó bằng track Vị trí trên ray để quay cảnh dolly",
+        "lockOrientation": "Khi bật, giá đỡ xoay theo hướng ray chạy và đưa camera đi qua các khúc cua; khi tắt, nó giữ hướng riêng của ray"
+      },
+      "points": "Điểm",
+      "point": "Điểm {{index}}",
+      "pointHint": "Nơi ray đi qua, tính bằng mét, trong hệ tọa độ riêng của nó: đường cong đi mượt qua từng điểm",
+      "addPoint": "Thêm điểm",
+      "addPointHint": "Kéo dài ray bằng một điểm sau điểm cuối, xa bằng bước cuối cùng của nó",
+      "removePoint": "Gỡ điểm",
+      "removePointHint": "Gỡ điểm này: đường cong nối điểm trước với điểm sau",
+      "keepTwo": "Một ray giữ ít nhất hai điểm: hãy thêm một điểm trước khi gỡ một điểm",
+      "pointsDiffer": "Các ray đã chọn không có cùng các điểm: hãy chỉ chọn một ray để chỉnh sửa."
     },
     "bodyCapsule": {
       "categories": {

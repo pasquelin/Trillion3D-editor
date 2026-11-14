@@ -7,6 +7,7 @@
       "group": "Grupo",
       "bone": "Osso",
       "springArm": "Braço de mola",
+      "cameraRail": "Trilho de câmera",
       "bodyCapsule": "Cápsula",
       "playerStart": "Início do jogador",
       "trigger": "Gatilho",
@@ -561,6 +562,26 @@
         "lag": "Atraso",
         "other": "Outros"
       }
+    },
+    "cameraRail": {
+      "title": "Controles do trilho",
+      "fields": {
+        "mountPosition": "Posição no trilho (%)",
+        "lockOrientation": "Orientação travada no trilho"
+      },
+      "fieldHints": {
+        "mountPosition": "Onde o suporte, e a câmera que ele carrega, fica ao longo do trilho: 0 no primeiro ponto, 100 no último, conforme o comprimento. Uma sequência o anima com sua trilha Posição no trilho para um travelling",
+        "lockOrientation": "Ativado, o suporte gira no sentido em que o trilho corre e leva a câmera por suas curvas; desativado, ele mantém a orientação do trilho"
+      },
+      "points": "Pontos",
+      "point": "Ponto {{index}}",
+      "pointHint": "Por onde o trilho passa, em metros, em seu próprio referencial: a curva passa suavemente por cada ponto",
+      "addPoint": "Adicionar um ponto",
+      "addPointHint": "Prolonga o trilho com um ponto depois do último, tão longe quanto o seu último trecho",
+      "removePoint": "Remover o ponto",
+      "removePointHint": "Remove este ponto: a curva liga o ponto anterior ao ponto seguinte",
+      "keepTwo": "Um trilho mantém pelo menos dois pontos: adicione um antes de remover outro",
+      "pointsDiffer": "Os trilhos escolhidos não têm os mesmos pontos: escolha apenas um para modificá-los."
     },
     "bodyCapsule": {
       "categories": {

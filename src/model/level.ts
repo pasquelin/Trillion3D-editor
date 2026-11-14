@@ -525,6 +525,34 @@ const SpringArmActor = ActorBase.extend({
 })
 
 /**
+ * A camera rail, the reference editor's Camera Rig Rail: a curve through its points that a mount
+ * glides along, and what hangs under it — a camera — rides the mount (`mountOf`). A shot is keyed
+ * by one number, where the mount stands along the rail. Drawn in the editor alone.
+ */
+const CameraRailActor = ActorBase.extend({
+  kind: z.literal('cameraRail'),
+  points: z
+    .array(Vec3)
+    .min(2)
+    .describe(
+      "The rail's control points, in order, [x, y, z] metres in its own frame: the curve passes through each, smooth (the engine's spline curve, Catmull-Rom tangents). The whole list is written at once",
+    ),
+  mountPosition: z
+    .number()
+    .min(0)
+    .max(1)
+    .describe(
+      'Where the mount stands along the rail, by length: 0 at the first point, 1 at the last, 0.5 halfway. Keyed by a sequence (its mountPosition track) to make a tracking shot',
+    ),
+  lockOrientation: z
+    .boolean()
+    .optional()
+    .describe(
+      'On, the mount turns to face the way the rail runs (its −Z along the curve, kept upright), carrying its camera round the bends; off by default, it keeps the rail’s own orientation',
+    ),
+})
+
+/**
  * The pawn's body as the physics holds it: the capsule the character walks and collides with, its
  * origin its centre; what hangs under it (its model) rides it. Its fields are the engine's
  * character fields of its size, by their engine names.
@@ -932,6 +960,7 @@ const ActorUnion = z.discriminatedUnion('kind', [
   GroupActor,
   BoneActor,
   SpringArmActor,
+  CameraRailActor,
   BodyCapsuleActor,
   PlayerStartActor,
   TriggerActor,

@@ -9,6 +9,7 @@ import { fieldOwners, isColour } from './fieldOwners'
 import { lensFields, lensOf } from './lens'
 import { lightParameters } from './lightParams'
 import { materialRecipe } from './materialParams'
+import { railShareOf } from './mounts'
 import { effectAt } from './particles/effects'
 
 /** Four decimals: what a key holds is read back from an object, not carried to the last bit. */
@@ -44,6 +45,11 @@ export function currentValues(kind: TrackKind, actor: Actor, object: Object3D | 
     // A spawnable's stand-in out of the view hangs from nothing (`standIns.ts`).
     case 'spawned':
       return [object && !object.parent ? 0 : 1]
+    case 'mountPosition': {
+      const share = object ? railShareOf(object) : null
+      if (share !== null) return [snap(share, PRECISION)]
+      return [actor.kind === 'cameraRail' ? actor.mountPosition : undefined]
+    }
     case 'field': {
       const [owner] = object ? fieldOwners(kind.target, actor, object, null) : []
       const held = owner ? Reflect.get(owner, kind.field) : undefined

@@ -7,6 +7,7 @@
       "group": "그룹",
       "bone": "본",
       "springArm": "스프링 암",
+      "cameraRail": "카메라 레일",
       "bodyCapsule": "캡슐",
       "playerStart": "플레이어 시작 지점",
       "trigger": "트리거",
@@ -561,6 +562,26 @@
         "lag": "지연",
         "other": "기타"
       }
+    },
+    "cameraRail": {
+      "title": "레일 컨트롤",
+      "fields": {
+        "mountPosition": "레일 위 위치(%)",
+        "lockOrientation": "레일에 방향 고정"
+      },
+      "fieldHints": {
+        "mountPosition": "마운트와 마운트가 싣고 있는 카메라가 레일을 따라 어디에 있는지 정합니다. 0은 첫 번째 포인트, 100은 마지막 포인트이며 길이를 기준으로 합니다. 시퀀스가 레일 위 위치 트랙으로 이를 애니메이션하면 트래킹 샷이 됩니다",
+        "lockOrientation": "켜면 마운트가 레일이 뻗은 방향을 향하고 카메라를 레일의 굴곡을 따라 실어 나릅니다. 끄면 레일 자체의 방향을 유지합니다"
+      },
+      "points": "포인트",
+      "point": "포인트 {{index}}",
+      "pointHint": "레일이 지나는 위치를 레일 자체 좌표계에서 미터 단위로 지정합니다. 곡선은 모든 포인트를 부드럽게 통과합니다",
+      "addPoint": "포인트 추가",
+      "addPointHint": "마지막 포인트 뒤에 마지막 간격만큼 떨어진 포인트를 하나 더해 레일을 늘립니다",
+      "removePoint": "포인트 제거",
+      "removePointHint": "이 포인트를 제거합니다. 곡선은 앞 포인트와 뒤 포인트를 잇습니다",
+      "keepTwo": "레일에는 포인트가 최소 두 개 있어야 합니다. 제거하기 전에 하나를 추가하세요",
+      "pointsDiffer": "선택한 레일의 포인트가 서로 다릅니다. 편집하려면 하나만 선택하세요."
     },
     "bodyCapsule": {
       "categories": {

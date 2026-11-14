@@ -1,7 +1,7 @@
 import { SECOND, type Us } from '@shared/domain/time'
 import { actorsById } from '@/model/hierarchy'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
-import { hungTransform } from '@/model/pawnParts'
+import { hungTransform } from '@/model/mounts'
 import { worldTransformOf } from '@/model/playerGround'
 import type {
   Extrapolation,

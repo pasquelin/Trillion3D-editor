@@ -27,6 +27,7 @@ import { EngineFields } from './EngineSections'
 import { fieldKeys } from '@/features/sequencer/components/FieldKeyButton'
 import { LightingChannelsRow } from './LightingChannelsRow'
 import { BodyCapsuleSections, SpringArmSections } from './PawnPartSections'
+import { CameraRailSections } from './CameraRailSection'
 import { MachineRow, MachineSections } from './MachineSections'
 import { Vec3Field } from '@/components/rows'
 import { ParticleEffectSection } from './ParticleEffectSection'
@@ -141,6 +142,8 @@ function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolea
       return spawned ? null : <PlayerStartSection actor={actor} />
     case 'springArm':
       return <SpringArmSections actor={actor} />
+    case 'cameraRail':
+      return <CameraRailSections actor={actor} />
     case 'bodyCapsule':
       return <BodyCapsuleSections actor={actor} />
     case 'constraint':

@@ -74,14 +74,16 @@
       "visible": "Visibilidade",
       "active": "Ativo",
       "animation": "Animação",
-      "spawned": "Gerado"
+      "spawned": "Gerado",
+      "mountPosition": "Posição no trilho"
     },
     "propertyHint": {
       "transform": "Onde o ator está, como é girado e seu tamanho, eixo por eixo",
       "visible": "Mostra ou esconde o ator, de uma chave para a seguinte, sem transição",
       "active": "Ativa ou desativa o efeito de partículas, de uma chave para a seguinte: em 0 ele para de gerar, e suas partículas terminam o seu tempo de vida",
       "animation": "Os clipes que o personagem toca, em blocos na trilha, sobre a sua própria animação: eles se mesclam entre si e com a dela.",
-      "spawned": "Faz existir o ator que a sequência gera, de uma chave para a seguinte: em 0 ele sai do mundo — sem ser desenhado, sem iluminar, sem som —, em 1 ele volta na pose que suas trilhas lhe dão. Sem esta trilha, ele existe do início da reprodução até a parada — em uma subsequência, durante a sua seção"
+      "spawned": "Faz existir o ator que a sequência gera, de uma chave para a seguinte: em 0 ele sai do mundo — sem ser desenhado, sem iluminar, sem som —, em 1 ele volta na pose que suas trilhas lhe dão. Sem esta trilha, ele existe do início da reprodução até a parada — em uma subsequência, durante a sua seção",
+      "mountPosition": "Onde fica o suporte do trilho, e a câmera que ele carrega, de 0 no primeiro ponto a 1 no último, conforme o comprimento: um travelling"
     },
     "fieldHint": "A configuração do motor {{name}} do ator, animada por chaves ao longo da sequência",
     "unbind": "Remover {{name}} da sequência",
@@ -181,7 +183,8 @@
       "g": "Verde",
       "b": "Azul",
       "active": "Ativo",
-      "spawned": "Gerado"
+      "spawned": "Gerado",
+      "mountPosition": "Posição no trilho"
     },
     "channelHint": {
       "locationX": "Onde o ator está no eixo X, em metros, neste instante",
@@ -198,7 +201,8 @@
       "g": "A parte de verde na cor neste instante, de 0 a 1",
       "b": "A parte de azul na cor neste instante, de 0 a 1",
       "active": "Marcado, o efeito emite partículas a partir desta chave; desmarcado, ele para de emiti-las e as que estão no ar terminam a sua vida",
-      "spawned": "Marcada, o ator está no mundo a partir desta chave; desmarcada, ele sai do mundo até a chave seguinte"
+      "spawned": "Marcada, o ator está no mundo a partir desta chave; desmarcada, ele sai do mundo até a chave seguinte",
+      "mountPosition": "A parte do comprimento do trilho em que o suporte fica neste instante: 0 no primeiro ponto, 1 no último"
     },
     "arrive": "Inclinação de chegada (/s)",
     "arriveHint": "Quanto o valor muda por segundo quando a curva chega à chave: 0 na horizontal, positivo subindo, negativo descendo",

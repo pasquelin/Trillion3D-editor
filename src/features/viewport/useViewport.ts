@@ -50,7 +50,6 @@ import { onPictureLook, PAINTED_SKIES } from '@/stores/livePictures'
 import { onFileChange, openGameMode, useProjectStore } from '@/stores/project'
 import { onPawnPreview, PAWN_LOOK, previewedLevel } from '@/features/pawn/pawnPreview'
 import { startOfSpawned } from '@/model/pawn'
-import { unhungMoves } from '@/model/pawnParts'
 import type { Level } from '@/model/level'
 import { sameValues } from '@/helpers/objects'
 import type { GameMode } from '@/model/gameMode'
@@ -250,9 +249,8 @@ export function useViewport(
     const events: WorldEvents = {
       onPick: (id, additive) =>
         selectActors(id ? [pickedActor(id)] : [], additive ? 'toggle' : 'replace'),
-      // The view's places are its objects': under a spring arm, at its socket.
-      onMove: (moves, gesture) =>
-        editLevel(gesture, level => setTransforms(level, unhungMoves(level, moves))),
+      // The view's places are its objects', each in its parent's frame — on a rig's mount, its own.
+      onMove: (moves, gesture) => editLevel(gesture, level => setTransforms(level, moves)),
       heldAxes: id => useLevelStore.getState().lockedAxes.filter(lock => lock.actorId === id),
       onMarquee: marquee.set,
       // Through the action, like an agent selects: a rectangle ADDS when extending, where a click

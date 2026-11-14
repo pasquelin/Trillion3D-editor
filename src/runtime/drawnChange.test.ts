@@ -76,6 +76,19 @@ describe('drawnChange', () => {
     expect(drawnChange(arm, longer, false)).toEqual(NOTHING)
   })
 
+  it('draws a camera rail again for new points, its mount gliding without a new object', () => {
+    const rail = createActor('cameraRail')
+    const bent = {
+      points: [
+        [0, 0, 0],
+        [1, 0, -2],
+      ],
+    }
+    expect(change(bent, rail).object).toBe(true)
+    expect(change({ mountPosition: 0.5, lockOrientation: true }, rail)).toEqual(NOTHING)
+    expect(drawnChange(rail, patchedActor(rail, bent), false)).toEqual(NOTHING)
+  })
+
   it('rebuilds a lamp whose IES file or source picture changes, for the kinds that read it', () => {
     const spot = createActor('light', { light: 'spot' })
     const rect = createActor('light', { light: 'rectArea' })

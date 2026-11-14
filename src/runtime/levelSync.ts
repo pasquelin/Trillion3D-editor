@@ -2,7 +2,6 @@ import type { Geometry, LoadedModel, Material, Mesh, Object3D } from 'trillion3d
 import type { Engine } from '@/engine/loadEngine'
 import { parentsFirst } from '@/model/hierarchy'
 import type { Actor, ActorOf, Level } from '@/model/level'
-import { hungTransform, socketOf } from '@/model/pawnParts'
 import { runEach } from '@shared/collections'
 import { isMesh, ownOf } from './actors'
 import {
@@ -24,6 +23,7 @@ import { lightPlaced, lightReady } from './lightFiles'
 import { drawnChange } from './drawnChange'
 import { drawsFile } from './fileUse'
 import { keepMaterialFileOn, unwearMaterialFile } from './materialFiles'
+import { holderOf, placeMount } from './mounts'
 import { leaveForGood } from './objectGone'
 import { uvPlacement, type UvPlacement } from './uvTiling'
 
@@ -215,17 +215,10 @@ export function createLevelSync(
     if (!entry) return
     entries.delete(id)
     // Children re-parent on their own pass; detach them first so they survive the removal.
-    for (const child of [...entry.object.children])
+    for (const child of [...holderOf(entry.object).children])
       if (typeof child.userData[ACTOR_ID] === 'string') root.add(child)
     leave(entry)
   }
-
-  /**
-   * Where an actor's object stands in its parent's: its transform, at the socket of a spring arm
-   * it hangs from (`hungTransform`), its parent read as last drawn — parents are drawn first.
-   */
-  const hungOf = (actor: Actor) =>
-    hungTransform(actor.parentId ? entries.get(actor.parentId)?.actor : undefined, actor.transform)
 
   /** What an object waits on to be whole: its model, else (the model drawn by another) its lights'
    *  files. Tracked by the add and the rebuild alike, so a capture waits on both. */
@@ -268,17 +261,19 @@ export function createLevelSync(
   }
 
   /** `object`, built from `actor`, drawn for the entry in place of the one it had, which it takes
-   *  the children of. */
+   *  the children of, on its mount where it has one. */
   const replace = (entry: Entry, object: Object3D, own: Material | null, actor: Actor) => {
     const old = entry.object
-    for (const child of [...old.children])
-      if (typeof child.userData[ACTOR_ID] === 'string') object.add(child)
+    const holder = holderOf(object)
+    for (const child of [...holderOf(old).children])
+      if (typeof child.userData[ACTOR_ID] === 'string') holder.add(child)
+    placeMount(object, entry.actor, actor)
     if (held.has(entry.actor.id)) {
       object.position.copy(old.position)
       object.quaternion.copy(old.quaternion)
       object.scale.copy(old.scale)
     } else {
-      applyTransform(object, hungOf(entry.actor))
+      applyTransform(object, entry.actor.transform)
       entry.transform = JSON.stringify(entry.actor.transform)
     }
     object.name = entry.actor.name
@@ -434,19 +429,19 @@ export function createLevelSync(
           if (entry.shape !== shape && !entry.building) redraw(entry, before, actor)
           entry.shape = shape
           if (entry.transform !== transform && !held.has(actor.id)) {
-            applyTransform(entry.object, hungOf(actor))
+            applyTransform(entry.object, actor.transform)
             entry.transform = transform
           }
+          // A rig's children ride its mount: placed again as an edit moves it.
+          placeMount(entry.object, actor, before)
         }
         entry.object.name = actor.name
         entry.object.visible = actor.visible
         cover(actor, entry.object)
       }
-      // Under a spring arm, at its socket, which its length and offset move: put back every pass,
-      // the arm's numbers changed or not — an arm holds a camera or two, never a crowd.
-      const arm = actor.parentId ? entries.get(actor.parentId)?.actor : undefined
-      if (socketOf(arm) && !held.has(actor.id)) applyTransform(entry.object, hungOf(actor))
-      const parent = (actor.parentId && entries.get(actor.parentId)?.object) || root
+      // On its parent's mount where it has one: a spring arm's socket, a camera rail's mount.
+      const above = actor.parentId ? entries.get(actor.parentId)?.object : undefined
+      const parent = above ? holderOf(above) : root
       // A held actor may ride the editor's pivot for the length of a drag: left where it is.
       if (entry.object.parent !== parent && !held.has(actor.id)) parent.add(entry.object)
       if (actor.parentId && moved.has(actor.parentId)) moved.add(actor.id)

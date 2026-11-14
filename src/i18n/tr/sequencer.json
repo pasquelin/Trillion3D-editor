@@ -74,14 +74,16 @@
       "visible": "Görünürlük",
       "active": "Etkin",
       "animation": "Animasyon",
-      "spawned": "Oluşturuldu"
+      "spawned": "Oluşturuldu",
+      "mountPosition": "Ray üzerindeki konum"
     },
     "propertyHint": {
       "transform": "Aktörün durduğu yer, nasıl döndüğü ve boyutu; eksen eksen",
       "visible": "Aktörü bir anahtardan diğerine, geçiş olmadan gösterir veya gizler",
       "active": "Parçacık efektini bir anahtardan diğerine etkinleştirir veya devre dışı bırakır: 0’da doğuş durur, parçacıklar ömrünü tamamlar",
       "animation": "Karakterin oynattığı klipler, bant üzerinde bloklar halinde, kendi animasyonunun üzerine: birbirlerine ve kendi animasyonuna karışırlar",
-      "spawned": "Sekansın oluşturduğu aktörü bir anahtardan diğerine var eder: 0’da dünyadan çıkar — çizilmez, ışık vermez, ses çıkarmaz —, 1’de izlerinin verdiği poza geri döner. Bu iz olmadan, oynatmanın başlamasından durmasına kadar var olur — alt sekansta, bölümü boyunca"
+      "spawned": "Sekansın oluşturduğu aktörü bir anahtardan diğerine var eder: 0’da dünyadan çıkar — çizilmez, ışık vermez, ses çıkarmaz —, 1’de izlerinin verdiği poza geri döner. Bu iz olmadan, oynatmanın başlamasından durmasına kadar var olur — alt sekansta, bölümü boyunca",
+      "mountPosition": "Rayın taşıyıcısının ve taşıdığı kameranın durduğu yer, uzunluğa göre ilk noktadaki 0’dan son noktadaki 1’e kadar: kamera kaydırma çekimi"
     },
     "fieldHint": "Aktörün {{name}} motor ayarı, sekansın akışı boyunca anahtarlarla canlandırılır",
     "unbind": "{{name}} öğesini sekanstan kaldır",
@@ -181,7 +183,8 @@
       "g": "Yeşil",
       "b": "Mavi",
       "active": "Etkin",
-      "spawned": "Oluşturuldu"
+      "spawned": "Oluşturuldu",
+      "mountPosition": "Ray üzerindeki konum"
     },
     "channelHint": {
       "locationX": "Bu anda aktörün X ekseninde, metre cinsinden durduğu yer",
@@ -198,7 +201,8 @@
       "g": "Bu anda renkteki yeşilin payı, 0 ile 1 arasında",
       "b": "Bu anda renkteki mavinin payı, 0 ile 1 arasında",
       "active": "İşaretliyse efekt bu anahtardan itibaren parçacık üretir; işaret kaldırılmışsa üretmeyi keser ve uçuştaki parçacıklar ömrünü tamamlar",
-      "spawned": "İşaretliyse aktör bu anahtardan itibaren dünyadadır; işaretli değilse sonraki anahtara kadar dünyadan çıkar"
+      "spawned": "İşaretliyse aktör bu anahtardan itibaren dünyadadır; işaretli değilse sonraki anahtara kadar dünyadan çıkar",
+      "mountPosition": "Bu anda taşıyıcının durduğu yerin ray uzunluğundaki payı: ilk noktada 0, son noktada 1"
     },
     "arrive": "Varış eğimi (/sn)",
     "arriveHint": "Eğri anahtara vardığında değerin saniyede ne kadar değiştiği: 0 düz, pozitif yükselirken, negatif alçalırken.",

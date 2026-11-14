@@ -44,6 +44,7 @@
       "trigger": "Kotak tak terlihat yang memberi tahu skrip saat pemain memasukinya",
       "camera": "Sudut pandang; kamera utama memulai game tanpa pemain",
       "springArm": "Batang tempat kamera bidak tergantung: menahannya mundur dan mendekatkannya di depan dinding",
+      "cameraRail": "Sebuah rel tempat kamera meluncur untuk tracking shot: sebuah sekuens menganimasikan posisinya di rel. Datang bersama kameranya yang sudah terpasang",
       "bodyCapsule": "Tubuh bidak sebagaimana fisika menahannya: ia berjalan, menabrak, dan jatuh sesuai ukurannya",
       "group": "Aktor kosong untuk menampung dan memindahkan aktor lain bersama-sama",
       "sphere": "Bola halus, 48 segmen kali 24",

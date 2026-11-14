@@ -1,4 +1,4 @@
-import { hungTransform } from '@/model/pawnParts'
+import { hungTransform } from '@/model/mounts'
 import { hlodLayerFamily, linkOf, readChain } from '@/features/hlod/layerFamily'
 import {
   entersPartition,
@@ -134,7 +134,7 @@ export function worldPlaceOf(actor: Actor, byId: ReadonlyMap<string, Actor>): Tr
   )
     chain.unshift(at)
   const [first, ...rest] = chain
-  // Each hung where its parent hangs it: at a spring arm's socket (`hungTransform`).
+  // Each hung where its parent hangs it: on a rig's mount (`hungTransform`).
   return rest.reduce(
     (world, one) =>
       composedTransform(

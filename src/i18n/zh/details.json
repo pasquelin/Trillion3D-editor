@@ -7,6 +7,7 @@
       "group": "组",
       "bone": "骨骼",
       "springArm": "弹簧臂",
+      "cameraRail": "相机轨道",
       "bodyCapsule": "胶囊体",
       "playerStart": "玩家出生点",
       "trigger": "触发器",
@@ -561,6 +562,26 @@
         "lag": "延迟",
         "other": "其他"
       }
+    },
+    "cameraRail": {
+      "title": "轨道控制",
+      "fields": {
+        "mountPosition": "轨道上的位置（%）",
+        "lockOrientation": "方向锁定到轨道"
+      },
+      "fieldHints": {
+        "mountPosition": "载台及其所承载的相机在轨道上的位置：按长度计算，0 为第一个点，100 为最后一个点。序列可通过“轨道上的位置”轨道为其制作动画，实现移动镜头",
+        "lockOrientation": "开启时，载台朝向轨道延伸的方向，并带着相机拐过弯道；关闭时，它保持轨道自身的朝向"
+      },
+      "points": "点",
+      "point": "点 {{index}}",
+      "pointHint": "轨道经过的位置，单位为米，位于其自身的坐标系中：曲线平滑地经过每一个点",
+      "addPoint": "添加点",
+      "addPointHint": "在最后一个点之后再延伸一个点，距离与其最后一步相同",
+      "removePoint": "移除点",
+      "removePointHint": "移除此点：曲线将前一个点与后一个点相连",
+      "keepTwo": "轨道至少保留两个点：移除之前请先添加一个",
+      "pointsDiffer": "所选轨道的点不同：请只选择一条轨道进行编辑。"
     },
     "bodyCapsule": {
       "categories": {

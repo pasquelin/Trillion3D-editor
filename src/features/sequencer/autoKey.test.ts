@@ -166,6 +166,24 @@ describe("the Sequencer's Auto Key", () => {
     expect(held).toEqual(lamp)
   })
 
+  it('keys where a camera rail’s mount stands, the rail kept at rest', () => {
+    // `as`: `createActor` answers the union; this one is asked for a rail.
+    const rail = createActor('cameraRail', { name: 'Rail' }) as ActorOf<'cameraRail'>
+    const level = addActors(emptyLevel('Main'), [rail])
+    openLevel('Scenes/Main.scene.json', level)
+    let serial = 0
+    const bound = bindActors(emptySequence('cinematic', level.id), [rail], () => `id${++serial}`)
+    sequenceDocuments.hold(PATH, bound)
+    useSequencer.setState({ previewing: PATH })
+    patchSequencerView(PATH, { autoKey: true, playhead: SECOND })
+    release = holdAutoKey()
+    editLevel('rail:1', current => replaceActor(current, { ...rail, mountPosition: 0.5 }))
+    const tracks = sequenceDocuments.held(PATH).value.bindings[0]?.tracks ?? []
+    const mount = tracks.find(track => track.property === 'mountPosition')
+    expect(mount?.channels[0]?.keys.map(key => [key.time, key.value])).toEqual([[SECOND, 0.5]])
+    expect(useLevelStore.getState().level?.actors.find(one => one.id === rail.id)).toEqual(rail)
+  })
+
   // Any engine setting Details writes by name, as the reference editor's Auto Key keys any
   // property: the scene keeps the very actor it had, no step of its own.
   it('keys any engine setting of a bound actor, the scene keeping the actor at rest', async () => {

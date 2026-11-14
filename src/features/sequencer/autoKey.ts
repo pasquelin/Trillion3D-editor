@@ -76,6 +76,8 @@ function ownAtRest(property: OwnProperty, before: Actor, after: Actor): Actor {
   if (property === 'visible') return { ...after, visible: before.visible }
   if (before.kind === 'particleEffect' && after.kind === 'particleEffect')
     return { ...after, autoActivate: before.autoActivate }
+  if (before.kind === 'cameraRail' && after.kind === 'cameraRail')
+    return { ...after, mountPosition: before.mountPosition }
   return after
 }
 

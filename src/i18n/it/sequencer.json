@@ -74,14 +74,16 @@
       "visible": "Visibilità",
       "active": "Attivo",
       "animation": "Animazione",
-      "spawned": "Generato"
+      "spawned": "Generato",
+      "mountPosition": "Posizione sul binario"
     },
     "propertyHint": {
       "transform": "Dove si trova l’attore, come è ruotato e la sua dimensione, asse per asse",
       "visible": "Mostra o nasconde l’attore, da una chiave alla successiva, senza transizione",
       "active": "Attiva o disattiva l’effetto di particelle, da una chiave alla successiva: a 0 smette di generare, le sue particelle finiscono la loro vita",
       "animation": "Le clip che il personaggio riproduce, come blocchi sulla striscia, sopra la sua animazione: si fondono l’una nell’altra e in quella propria",
-      "spawned": "Fa esistere l’attore che la sequenza genera, da una chiave alla successiva: a 0 esce dal mondo — non disegnato, senza luce, senza suono —, a 1 ritorna nella posa che le sue tracce gli danno. Senza questa traccia, esiste dall’avvio della riproduzione all’arresto — in una sottosequenza, per la durata della sua sezione"
+      "spawned": "Fa esistere l’attore che la sequenza genera, da una chiave alla successiva: a 0 esce dal mondo — non disegnato, senza luce, senza suono —, a 1 ritorna nella posa che le sue tracce gli danno. Senza questa traccia, esiste dall’avvio della riproduzione all’arresto — in una sottosequenza, per la durata della sua sezione",
+      "mountPosition": "Dove si trova il supporto del binario, e la camera che porta, da 0 al primo punto a 1 all’ultimo, secondo la lunghezza: un carrello"
     },
     "fieldHint": "L’impostazione del motore {{name}} dell’attore, animata con chiavi lungo la sequenza",
     "unbind": "Rimuovi {{name}} dalla sequenza",
@@ -181,7 +183,8 @@
       "g": "Verde",
       "b": "Blu",
       "active": "Attivo",
-      "spawned": "Generato"
+      "spawned": "Generato",
+      "mountPosition": "Posizione sul binario"
     },
     "channelHint": {
       "locationX": "Dove si trova l’attore sull’asse X, in metri, in questo istante",
@@ -198,7 +201,8 @@
       "g": "La parte di verde del colore in questo istante, da 0 a 1",
       "b": "La parte di blu del colore in questo istante, da 0 a 1",
       "active": "Selezionato, l’effetto genera particelle a partire da questa chiave; deselezionato, smette di generarne e quelle in volo finiscono la loro vita",
-      "spawned": "Se spuntato, l’attore è nel mondo a partire da questa chiave; se non spuntato, ne esce fino alla chiave successiva"
+      "spawned": "Se spuntato, l’attore è nel mondo a partire da questa chiave; se non spuntato, ne esce fino alla chiave successiva",
+      "mountPosition": "La parte della lunghezza del binario in cui si trova il supporto in questo istante: 0 al primo punto, 1 all’ultimo"
     },
     "arrive": "Pendenza d’arrivo (/s)",
     "arriveHint": "Di quanto cambia il valore al secondo quando la curva arriva alla chiave: 0 se piatta, positivo se sale, negativo se scende",

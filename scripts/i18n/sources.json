@@ -1770,6 +1770,7 @@
     "group": "643a85",
     "bone": "b1e013",
     "springArm": "c65c9f",
+    "cameraRail": "8573c9",
     "bodyCapsule": "e1d067",
     "playerStart": "824994",
     "trigger": "16a290",
@@ -2324,6 +2325,26 @@
      "lag": "1cbb6e",
      "other": "e7d7b6"
     }
+   },
+   "cameraRail": {
+    "title": "83449e",
+    "fields": {
+     "mountPosition": "539f42",
+     "lockOrientation": "228776"
+    },
+    "fieldHints": {
+     "mountPosition": "3faa41",
+     "lockOrientation": "6067bf"
+    },
+    "points": "52d74e",
+    "point": "b597c1",
+    "pointHint": "43a222",
+    "addPoint": "643cd5",
+    "addPointHint": "da12eb",
+    "removePoint": "3598cc",
+    "removePointHint": "898904",
+    "keepTwo": "f478d1",
+    "pointsDiffer": "f4c96c"
    },
    "bodyCapsule": {
     "categories": {
@@ -18828,6 +18849,7 @@
     "trigger": "9efcc1",
     "camera": "7f3c9c",
     "springArm": "bd8301",
+    "cameraRail": "e3fca1",
     "bodyCapsule": "8e6461",
     "group": "cfc93c",
     "sphere": "96f4ab",
@@ -19971,14 +19993,16 @@
     "visible": "098edc",
     "active": "95b5cf",
     "animation": "1ac879",
-    "spawned": "57a1a8"
+    "spawned": "57a1a8",
+    "mountPosition": "e11608"
    },
    "propertyHint": {
     "transform": "db948d",
     "visible": "4bb331",
     "active": "fadbfa",
     "animation": "061587",
-    "spawned": "d47f36"
+    "spawned": "d47f36",
+    "mountPosition": "6f75e0"
    },
    "fieldHint": "49ee38",
    "unbind": "0a38e9",
@@ -20078,7 +20102,8 @@
     "g": "7c02c2",
     "b": "aa0b21",
     "active": "95b5cf",
-    "spawned": "57a1a8"
+    "spawned": "57a1a8",
+    "mountPosition": "e11608"
    },
    "channelHint": {
     "locationX": "a72ca5",
@@ -20095,7 +20120,8 @@
     "g": "6e3abc",
     "b": "38a49e",
     "active": "849da1",
-    "spawned": "9f9020"
+    "spawned": "9f9020",
+    "mountPosition": "2423b9"
    },
    "arrive": "db5039",
    "arriveHint": "b4bd50",

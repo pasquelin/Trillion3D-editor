@@ -7,6 +7,7 @@
       "group": "Groupe",
       "bone": "Os",
       "springArm": "Bras ressort",
+      "cameraRail": "Rail de caméra",
       "bodyCapsule": "Capsule",
       "playerStart": "Départ du joueur",
       "trigger": "Déclencheur",
@@ -561,6 +562,26 @@
         "lag": "Retard",
         "other": "Autres"
       }
+    },
+    "cameraRail": {
+      "title": "Commandes du rail",
+      "fields": {
+        "mountPosition": "Position sur le rail (%)",
+        "lockOrientation": "Orientation verrouillée sur le rail"
+      },
+      "fieldHints": {
+        "mountPosition": "Où se tient la monture, et la caméra qu’elle porte, le long du rail : 0 au premier point, 100 au dernier, selon la longueur. Une séquence l’anime par sa piste Position sur le rail pour un travelling",
+        "lockOrientation": "Activé, la monture se tourne dans le sens où court le rail et emporte la caméra dans ses courbes ; désactivé, elle garde l’orientation du rail"
+      },
+      "points": "Points",
+      "point": "Point {{index}}",
+      "pointHint": "Où passe le rail, en mètres, dans son propre repère : la courbe passe en douceur par chaque point",
+      "addPoint": "Ajouter un point",
+      "addPointHint": "Prolonge le rail d’un point après le dernier, aussi loin que son dernier pas",
+      "removePoint": "Retirer le point",
+      "removePointHint": "Retire ce point : la courbe relie le point d’avant au point d’après",
+      "keepTwo": "Un rail garde au moins deux points : ajoutez-en un avant d’en retirer",
+      "pointsDiffer": "Les rails choisis n’ont pas les mêmes points : choisissez-en un seul pour les modifier."
     },
     "bodyCapsule": {
       "categories": {
