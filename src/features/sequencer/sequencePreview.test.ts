@@ -911,6 +911,85 @@ describe('a sequence previewed in the viewport', () => {
     expect(viewport.sight.camera).toBe(eye)
   })
 
+  // A camera aimed at the Player binding: in the Sequencer, at the actor that stands in for the pawn.
+  it('looks at and follows the Player binding’s stand-in through the cuts', async () => {
+    const cam = createActor('camera', { name: 'Cam' })
+    const hero = createActor('mesh', { name: 'Hero' })
+    const nodes = new Map([
+      [cam.id, testEngine.object.group()],
+      [hero.id, testEngine.object.group()],
+    ])
+    nodes.get(cam.id)?.position.set(10, 0, 0)
+    nodes.get(hero.id)?.position.set(0, 0, -4)
+    const eye = testEngine.camera.perspective()
+    let drawn: (frame: { delta: number }) => void = () => undefined
+    const viewport = {
+      engine: testEngine,
+      world: {
+        scene: new testEngine.Scene(),
+        camera: eye,
+        beforeFrame: (hook: typeof drawn) => {
+          drawn = hook
+          return () => undefined
+        },
+        invalidate: vi.fn(),
+        ...still,
+      },
+      objectOf: (id: string) => nodes.get(id) ?? null,
+      standInOf: () => null,
+      spawnPreview: () => UNSEEN,
+      markers: () => [],
+      setHandlesAside: vi.fn(),
+      sight: { camera: eye },
+    }
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
+    const sequence = addCut(
+      {
+        ...emptySequence('custom', 'level'),
+        end: secondsToUs(8),
+        bindings: [
+          {
+            id: 'camera',
+            actorId: cam.id,
+            name: cam.name,
+            tracks: [],
+            lookAt: { bindingId: 'hero', offset: [0, 1, 0] },
+            follow: { bindingId: 'hero', offset: [4, 1, 4] },
+          },
+          { id: 'hero', actorId: hero.id, name: hero.name, tracks: [], player: true },
+        ],
+      },
+      { id: 'cut', cameraId: cam.id, start: 0 },
+    )
+    preview.show({
+      composed: composeSequence(sequence, () => null),
+      time: secondsToUs(1),
+      level: { ...emptyLevel('Test'), actors: [cam, hero] },
+      lockCuts: true,
+      loop: false,
+      playing: false,
+      fromEngine: false,
+      onFailed: vi.fn(),
+      onHead: vi.fn(),
+      onEnd: vi.fn(),
+    })
+    await vi.waitFor(() => expect(viewport.sight.camera).not.toBe(eye))
+    drawn({ delta: 0 })
+    const { camera } = viewport.sight
+    // 4 m aside of the stand-in, 4 m behind and 1 m up, looking level at its chest.
+    expect(camera.position.toArray()).toEqual([4, 1, 0])
+    const ahead = testEngine.math.vector3().set(0, 0, -1).applyQuaternion(camera.quaternion)
+    expect(ahead.x).toBeCloseTo(-Math.SQRT1_2)
+    expect(ahead.y).toBeCloseTo(0)
+    expect(ahead.z).toBeCloseTo(-Math.SQRT1_2)
+    // The stand-in moved by hand: the shot goes with it.
+    nodes.get(hero.id)?.position.set(2, 0, -4)
+    drawn({ delta: 0 })
+    expect(camera.position.toArray()).toEqual([6, 1, 0])
+    preview.end()
+  })
+
   // One preview per view of a sequence's tab, on the scene's world, which outlives that view.
   it('stops hearing the frames of the world once its view is gone', () => {
     const unhook = vi.fn()

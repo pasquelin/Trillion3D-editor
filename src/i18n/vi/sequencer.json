@@ -317,12 +317,29 @@
       "deleteTarget": "Hãy chọn thứ cần xóa trước: một key, một đoạn cắt hoặc một khối trong dải thời gian, hoặc một actor riêng của chuỗi.",
       "unparented": "Hãy tách actor này khỏi actor cha và các actor con trong Outliner trước: một actor riêng của chuỗi không treo vào thứ gì.",
       "cutEaseOut": "Hãy để trước một khoảng trống sau đoạn cắt này, hoặc đặt chuyển tiếp vào của đoạn cắt kế tiếp: chính nó chuyển từ đoạn này sang đoạn kia.",
-      "cutBlend": "Hãy cho đoạn cắt này một chuyển tiếp vào hoặc chuyển tiếp ra trước."
+      "cutBlend": "Hãy cho đoạn cắt này một chuyển tiếp vào hoặc chuyển tiếp ra trước.",
+      "lookAt": "Hãy chọn trước, trong “Nhìn vào”, liên kết mà camera giữ trong khung hình.",
+      "follow": "Hãy chọn trước, trong “Bám theo”, liên kết mà camera bám theo vị trí."
     },
     "markPlayer": "Do người chơi thể hiện",
     "markPlayerHint": "Liên kết trở thành liên kết của người chơi: ở mọi nơi chuỗi phát, các track của nó làm quân cờ mà người chơi điều khiển chuyển động, bất kể actor nào được gọi tên ở đây. Sequencer xem trước nó trên actor này.",
     "unmarkPlayer": "Trả về actor của nó",
     "unmarkPlayerHint": "Liên kết không còn là của người chơi: các track của nó lại làm actor mà nó gọi tên chuyển động.",
+    "aim": {
+      "title": "Ngắm",
+      "none": "Không có",
+      "player": "{{name}} (người chơi)",
+      "lookAt": "Nhìn vào",
+      "lookAtHint": "Liên kết mà camera này giữ trong khung hình ở mỗi khung, trong game cũng như trong chế độ xem qua các đoạn cắt: nó thay thế phép xoay của các key. Liên kết người chơi ngắm vào pawn của người chơi trong game, và vào người đóng thế của nó ở đây. Một mục tiêu không phát gì, vắng mặt trong cảnh, để camera nằm đúng nơi các key đặt nó.",
+      "lookOffset": "Điểm nhìn (m)",
+      "lookOffsetHint": "Nhìn vào đâu trên mục tiêu, tính bằng mét từ gốc của nó và trong hệ trục riêng của nó: điểm này xoay theo mục tiêu. 0 ; 1,6 ; 0 ngắm vào đầu một nhân vật đang đứng.",
+      "speed": "Tốc độ nhìn",
+      "speedHint": "Camera xoay về phía điểm nhìn nhanh đến mức nào: ở mỗi khung, nó đi quãng đường bằng tốc độ này nhân với thời lượng của khung. Ở 0, nó bám theo không trễ; cao hơn 0, tốc độ càng thấp thì nó càng tụt lại sau mục tiêu.",
+      "follow": "Bám theo",
+      "followHint": "Liên kết mà camera này bám theo vị trí ở mỗi khung, như một actor được gắn vào: vị trí của các key được đọc từ vị trí của mục tiêu. Nó không xoay theo mục tiêu: “Nhìn vào” mới ngắm nó.",
+      "followOffset": "Độ lệch bám theo (m)",
+      "followOffsetHint": "Camera đứng ở đâu so với mục tiêu, tính bằng mét, theo các trục của thế giới: 0 ; 2 ; 6 giữ nó cao hơn mục tiêu hai mét và xa hơn sáu mét theo trục Z."
+    },
     "log": {
       "playerNoScene": "{{path}}: chưa đặt Trình phát chuỗi nào để phát nó, vì không có cảnh nào đang mở. Hãy mở cảnh cần phát nó, đặt một Trình phát chuỗi vào đó (Đặt actor), rồi chọn chuỗi này trong Chi tiết của trình phát.",
       "playerOtherScene": "{{path}}: chưa đặt Trình phát chuỗi nào để phát nó, vì một cảnh khác đã mở trong lúc tạo nó. Hãy mở cảnh cần phát nó, đặt một Trình phát chuỗi vào đó (Đặt actor), rồi chọn chuỗi này trong Chi tiết của trình phát.",

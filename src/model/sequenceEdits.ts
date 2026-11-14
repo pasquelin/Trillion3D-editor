@@ -16,6 +16,8 @@ import {
   trackFacts,
   trackKey,
   type CameraCut,
+  type CameraFollow,
+  type CameraLookAt,
   type HandleSide,
   type Interpolation,
   type Sequence,
@@ -177,6 +179,7 @@ export function bindActors(
  * everywhere, the cuts to it with it — nothing else would ever put it on air —, unless an actor of
  * the scene its tab shows answers to its id (`inScene`: an older file's, a scene copied), whose
  * camera those cuts then put on air; the cuts to an actor of the scene stay, as its camera does.
+ * A camera that looked at or followed one of them no longer does.
  */
 export function unbind(
   sequence: Sequence,
@@ -191,10 +194,51 @@ export function unbind(
       return spawn && !inScene.has(spawn.id) ? [spawn.id] : []
     }),
   )
+  // Its target gone, the aim would name nothing ever again.
+  const kept = withoutIds(sequence.bindings, bindingIds).map(binding =>
+    aimed(binding, {
+      ...(binding.lookAt && gone.has(binding.lookAt.bindingId) ? { lookAt: null } : {}),
+      ...(binding.follow && gone.has(binding.follow.bindingId) ? { follow: null } : {}),
+    }),
+  )
   return {
-    ...withBindings(sequence, withoutIds(sequence.bindings, bindingIds)),
+    ...withBindings(sequence, kept),
     cuts: sequence.cuts.filter(cut => !carried.has(cut.cameraId)),
   }
+}
+
+/** What `aimCamera` sets of a camera's aim: a part given replaces the one held, null takes it off. */
+export type AimChange = { lookAt?: CameraLookAt | null; follow?: CameraFollow | null }
+
+/** `binding` with the parts `change` names replaced or taken off; the same one when none is. */
+function aimed(binding: SequenceBinding, change: AimChange): SequenceBinding {
+  if (change.lookAt === undefined && change.follow === undefined) return binding
+  const { lookAt: heldLook, follow: heldFollow, ...rest } = binding
+  const lookAt = change.lookAt === undefined ? heldLook : (change.lookAt ?? undefined)
+  const follow = change.follow === undefined ? heldFollow : (change.follow ?? undefined)
+  return { ...rest, ...(lookAt ? { lookAt } : {}), ...(follow ? { follow } : {}) }
+}
+
+/**
+ * A camera binding's aim — where it looks (`lookAt`), where it stands (`follow`) — set or taken
+ * off, each at another binding of the sequence.
+ */
+export function aimCamera(sequence: Sequence, bindingId: string, change: AimChange): Sequence {
+  if (!sequence.bindings.some(binding => binding.id === bindingId))
+    throw new Error(`No binding ${bindingId} in this sequence: levelSequence.get lists them`)
+  for (const part of [change.lookAt, change.follow]) {
+    if (!part) continue
+    if (part.bindingId === bindingId)
+      throw new Error('A camera aims at another binding of the sequence, never at itself')
+    if (!sequence.bindings.some(binding => binding.id === part.bindingId))
+      throw new Error(
+        `No binding ${part.bindingId} in this sequence to aim at: levelSequence.get lists them`,
+      )
+  }
+  return withBindings(
+    sequence,
+    sequence.bindings.map(binding => (binding.id === bindingId ? aimed(binding, change) : binding)),
+  )
 }
 
 /** The actor's track of that kind — of that property, or on that field —, made (and the actor

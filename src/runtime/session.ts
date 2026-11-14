@@ -607,6 +607,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       on: (event, listener) => api.game.on(event, () => listener()),
       // A step with no code, as a button's click and a trigger's door take it.
       loadScene: ({ scene, start }) => host.openScene(scene, start),
+      blendReads: camera => rig.underBlend?.(camera),
     }
     /** The scene's Sequence Players, and the pawn a sequence's Player binding plays. */
     const players = {
@@ -762,7 +763,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         attached.step(dt)
         rig.step(dt)
         // After the scripts and the rig: a bound actor and the cut camera are the sequence's.
-        cinematics.step()
+        cinematics.step(dt)
         animators.step(dt, object => rig.readingOf(object))
         ragdolls.step()
         rig.posed?.()

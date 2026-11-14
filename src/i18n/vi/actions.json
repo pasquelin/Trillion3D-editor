@@ -373,7 +373,8 @@
       "autoKey": "Key tự động",
       "loopPreview": "Chạy lặp bản xem trước của chuỗi",
       "deletePicked": "Xóa những gì đã chọn trong chuỗi",
-      "playerBinding": "Liên kết người chơi"
+      "playerBinding": "Liên kết người chơi",
+      "aim": "Ngắm bằng một camera của chuỗi"
     },
     "dataTable": {
       "list": "Liệt kê các bảng dữ liệu",

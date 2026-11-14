@@ -17,6 +17,8 @@ import { JsonValue, SequencePlaySettings, type Actor, type Level } from '@/model
 import { MixGroup, SoundGroup } from '@/model/sound'
 import {
   appliesTo,
+  CameraFollow,
+  CameraLookAt,
   Completion,
   CutBlend,
   EventThen,
@@ -37,6 +39,7 @@ import {
   WeightMode,
   type SequenceAnimSection,
   type SequenceAudio,
+  type SequenceBinding,
   type SequenceChannel,
   type SequenceEvent,
   type FieldTrack,
@@ -46,6 +49,7 @@ import {
 import {
   addCut,
   addLane,
+  aimCamera,
   bindActors,
   carryActors,
   ensureAnimTrack,
@@ -255,8 +259,7 @@ const PAYLOAD = z
   .record(z.string(), JsonValue)
   .describe('Data the listeners receive, e.g. { "door": "Gate" }')
 
-const FORMAT_HINT = `A Level Sequence is a ${SEQUENCE_EXTENSION} (JSON): { format: "trillion3d.levelSequence", version: 2, template (cinematic | dialogue | intro | gameplay | custom), levelId, fps, start, end, bindings, cuts, events, audio, subs }. levelId is its working scene, the id of the scene it works with (levelSequence.link), or null. The world its tab shows is the world it acts on: while its working scene is open, that scene's world, whose actors it binds, keys, names and cuts to; otherwise a stage of its own, where it acts on what it carries alone. Bindings (an actor by id: of a scene, a possessable; or carried in spawn, a spawnable the sequence builds as it plays; player: true makes it the player's pawn wherever it plays, levelSequence.playerBinding) hold tracks; one whose actor is not in the scene it plays in plays nothing, the rest plays — ${OWN_PROPERTIES.map(property => `${property} (${trackFacts({ property }).channels.join(', ')})`).join('; ')}; and field tracks, any engine setting of the actor keyed: { property: "field", target (object or material on a mesh, light on a light, camera on a camera: the one its cuts look through), field (the engine's name, "intensity"), type (number; integer, written rounded; bool, 0 or 1 held from key to key; enum, one option of a list held from key to key, a key's value the rank of its option in the track's options, 0 the first; color, r g b in sRGB 0-1; linearColor, r g b as the engine holds them), options (an enum's list, as the engine's table gave it when the track was made) }, one per field, which levelSequence.fields lists with their defaults, bounds and units — each track { id, property, channels, completion? }, a channel { keys, preInfinity?, postInfinity? }, a key { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | smartAuto | user | break, arrive, leave (slopes per second), weightMode?: none | arrive | leave | both, arriveWeight?, leaveWeight? (the length of a tangent's handle, in seconds and values; only a cubic user or break key has them, the engine works an auto or smartAuto key's out and a linear key's are its chords) }. A channel goes on past its keys as preInfinity / postInfinity say: constant (the default, held), linear (the end key's slope), cycle, cycleWithOffset (each lap a lap's rise higher), oscillate (every other lap backwards) or none (no value, the actor keeps its own). completion says what a track leaves once the sequence stops or ends: keep (its last frame, the default of the game) or restore (what it found; the editor's preview always restores). A transform's rotation is in degrees, a field's value in the field's own unit (an angle in radians where the engine counts it so), colours 0-1 sRGB, bools and visible 0 or 1, an enum the rank of its option. A field track whose actor no longer holds the field (its kind, the material it wears or the engine changed) plays nothing, the others playing: levelSequence.get and evaluate say why. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }], completion? }, restore by default: the model plays its own animation again): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs), endOffset? (µs cut off the clip's end), firstLoopStartOffset? (µs into the cut clip the first lap starts at), reverse?, weight? (a channel: the section's weight over the sequence's clock, 1 where it has no key) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration, easeIn?, easeOut? (µs the view blends into the cut over from the camera on air before, and back to the game's camera over before its end; absent, a hard cut), blend? (cubic, the default, linear, easeIn, easeOut or easeInOut: how those blends go) } say which camera actor the game is seen through (levelSequence.editCut); events { at, name, payload, until?, fireForwards?, fireBackwards?, then? } are put on the game's bus (scripts hear game.on(name)) — with until (µs, not before at) an event is told at every frame from at to until, a repeater; fireForwards / fireBackwards (true by default) say whether playing in that direction tells it; then ({ kind: openScene, travel?: { scene, start? } } or { kind: playSequence, sequence? }) is what the game does as the head passes it, no script needed (levelSequence.editEvent). Sounds audio { path, start, duration, offset (µs into the file), volume, group?, loop?, easeIn?, easeOut? (µs the volume rises over from the start and falls over to the end), volumeCurve? (a channel, times volume; where it has no value the sound's own volume holds), pitch? (a channel, 1 the sound's own) } and sub-sequences subs { path, start, duration, offset } play on the same clock. Settings: fps, start / end (the playback range, µs). The file holds no playback: a sequencePlayer actor of a scene plays it (level.addActor { kind: "sequencePlayer", patch: { sequence: path, when, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, carryOver, skipKey, atEnd, bindings } }) — as the scene starts, as the player enters a trigger, on an event, or for a script. Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / skip() / onFinished(fn), or play it anew with settings of their own: game.playSequence(name, { ${Object.keys(SequencePlaySettings.shape).join(', ')} }).`
-
+const FORMAT_HINT = `A Level Sequence is a ${SEQUENCE_EXTENSION} (JSON): { format: "trillion3d.levelSequence", version: 2, template (cinematic | dialogue | intro | gameplay | custom), levelId, fps, start, end, bindings, cuts, events, audio, subs }. levelId is its working scene, the id of the scene it works with (levelSequence.link), or null. The world its tab shows is the world it acts on: while its working scene is open, that scene's world, whose actors it binds, keys, names and cuts to; otherwise a stage of its own, where it acts on what it carries alone. Bindings (an actor by id: of a scene, a possessable; or carried in spawn, a spawnable the sequence builds as it plays; player: true makes it the player's pawn wherever it plays, levelSequence.playerBinding; a camera's may aim at another binding, lookAt { bindingId, offset?, speed? } and follow { bindingId, offset? }, levelSequence.aim) hold tracks; one whose actor is not in the scene it plays in plays nothing, the rest plays — ${OWN_PROPERTIES.map(property => `${property} (${trackFacts({ property }).channels.join(', ')})`).join('; ')}; and field tracks, any engine setting of the actor keyed: { property: "field", target (object or material on a mesh, light on a light, camera on a camera: the one its cuts look through), field (the engine's name, "intensity"), type (number; integer, written rounded; bool, 0 or 1 held from key to key; enum, one option of a list held from key to key, a key's value the rank of its option in the track's options, 0 the first; color, r g b in sRGB 0-1; linearColor, r g b as the engine holds them), options (an enum's list, as the engine's table gave it when the track was made) }, one per field, which levelSequence.fields lists with their defaults, bounds and units — each track { id, property, channels, completion? }, a channel { keys, preInfinity?, postInfinity? }, a key { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | smartAuto | user | break, arrive, leave (slopes per second), weightMode?: none | arrive | leave | both, arriveWeight?, leaveWeight? (the length of a tangent's handle, in seconds and values; only a cubic user or break key has them, the engine works an auto or smartAuto key's out and a linear key's are its chords) }. A channel goes on past its keys as preInfinity / postInfinity say: constant (the default, held), linear (the end key's slope), cycle, cycleWithOffset (each lap a lap's rise higher), oscillate (every other lap backwards) or none (no value, the actor keeps its own). completion says what a track leaves once the sequence stops or ends: keep (its last frame, the default of the game) or restore (what it found; the editor's preview always restores). A transform's rotation is in degrees, a field's value in the field's own unit (an angle in radians where the engine counts it so), colours 0-1 sRGB, bools and visible 0 or 1, an enum the rank of its option. A field track whose actor no longer holds the field (its kind, the material it wears or the engine changed) plays nothing, the others playing: levelSequence.get and evaluate say why. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }], completion? }, restore by default: the model plays its own animation again): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs), endOffset? (µs cut off the clip's end), firstLoopStartOffset? (µs into the cut clip the first lap starts at), reverse?, weight? (a channel: the section's weight over the sequence's clock, 1 where it has no key) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration, easeIn?, easeOut? (µs the view blends into the cut over from the camera on air before, and back to the game's camera over before its end; absent, a hard cut), blend? (cubic, the default, linear, easeIn, easeOut or easeInOut: how those blends go) } say which camera actor the game is seen through (levelSequence.editCut); events { at, name, payload, until?, fireForwards?, fireBackwards?, then? } are put on the game's bus (scripts hear game.on(name)) — with until (µs, not before at) an event is told at every frame from at to until, a repeater; fireForwards / fireBackwards (true by default) say whether playing in that direction tells it; then ({ kind: openScene, travel?: { scene, start? } } or { kind: playSequence, sequence? }) is what the game does as the head passes it, no script needed (levelSequence.editEvent). Sounds audio { path, start, duration, offset (µs into the file), volume, group?, loop?, easeIn?, easeOut? (µs the volume rises over from the start and falls over to the end), volumeCurve? (a channel, times volume; where it has no value the sound's own volume holds), pitch? (a channel, 1 the sound's own) } and sub-sequences subs { path, start, duration, offset } play on the same clock. Settings: fps, start / end (the playback range, µs). The file holds no playback: a sequencePlayer actor of a scene plays it (level.addActor { kind: "sequencePlayer", patch: { sequence: path, when, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, carryOver, skipKey, atEnd, bindings } }) — as the scene starts, as the player enters a trigger, on an event, or for a script. Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / skip() / onFinished(fn), or play it anew with settings of their own: game.playSequence(name, { ${Object.keys(SequencePlaySettings.shape).join(', ')} }).`
 const family = fileFamily({
   kind: 'levelSequence',
   documents: sequenceDocuments,
@@ -559,6 +562,8 @@ function summary(path: string, schema: EngineSchema | null = null) {
         actor: actor?.name ?? null,
         spawnable: binding.spawn !== undefined,
         player: binding.player === true,
+        ...(binding.lookAt ? { lookAt: binding.lookAt } : {}),
+        ...(binding.follow ? { follow: binding.follow } : {}),
         tracks: binding.tracks.map(track => {
           const why =
             track.property === 'field'
@@ -1933,6 +1938,79 @@ const EDIT_ACTIONS: ActionDef[] = [
 ]
 
 /**
+ * A camera binding's aim part — held, with the fields asked over it —, null to take it off; the
+ * binding it aims at is asked the first time.
+ */
+function aimPart<T extends { bindingId: string }>(
+  name: string,
+  held: T | undefined,
+  asked: Partial<T> | null,
+): T | null {
+  if (asked === null) return null
+  const part = { ...held, ...defined(asked) }
+  if (!part.bindingId)
+    throw new Error(`${name} names the binding it aims at (bindingId) the first time it is set`)
+  // `as`: `bindingId` is checked just above; every other field is the part's own, held or asked.
+  return part as T
+}
+
+/** Refused unless `binding` is of a camera: of the scene its tab shows, or one it carries. */
+function refuseNoCamera(sequence: Sequence, binding: SequenceBinding): void {
+  const kind =
+    binding.spawn?.kind ??
+    actedScene(sequence.levelId)?.level.actors.find(actor => actor.id === binding.actorId)?.kind
+  if (kind === 'camera') return
+  throw new Error(
+    kind
+      ? `${binding.name} is no camera: only a camera's binding looks at or follows another`
+      : `${binding.name} is not in the scene the sequence's tab shows, nor carried by it: ${STAGE_SHOWN}`,
+  )
+}
+
+/** What `levelSequence.aim` asks of a part: each field it gives, null to take the part off. */
+const LOOK_AT_ASKED = CameraLookAt.partial().nullable().optional()
+const FOLLOW_ASKED = CameraFollow.partial().nullable().optional()
+
+const AIM_ACTIONS: ActionDef[] = [
+  defineAction({
+    name: 'levelSequence.aim',
+    title: 'actions.levelSequence.aim',
+    description:
+      "Aims a camera binding of a Level Sequence at another of its bindings, as the reference's cine camera tracks an actor and its attach follows one — an enemy that moves, the Player binding (the player's pawn in the game, its stand-in in the Sequencer). lookAt keeps the target in frame, every frame after the tracks are written, the keyed rotation overridden: bindingId the target, offset the point looked at in metres in the target's own frame (turning with it, never scaled: [0, 1.6, 0] a standing figure's head; absent, its origin), speed how fast the view turns to it (each frame speed × the frame's seconds of the way, all of it at most; absent or 0, at once). follow keeps the camera at the target's place plus offset, in the world's axes (it never turns with the target), a location its transform track keys added, read relative to the target as an attach reads its keys. A target whose actor plays nothing (not in the scene, a Player binding with no pawn) leaves the camera as keyed. The fields given change, the others are kept; bindingId is needed the first time; null takes the part off. Seen in play mode, the exported game, and the Sequencer's view while it looks through the cuts. The camera is of the scene its tab shows or one the sequence carries. One undoable step of the sequence.",
+    input: z.object({
+      path: PATH,
+      bindingId: z
+        .string()
+        .min(1)
+        .describe('The camera binding aimed, by id (levelSequence.get lists them)'),
+      lookAt: LOOK_AT_ASKED.describe(
+        'Where it looks: { bindingId, offset?, speed? }, the fields given changed; null takes it off',
+      ),
+      follow: FOLLOW_ASKED.describe(
+        'Where it stands: { bindingId, offset? }, the fields given changed; null takes it off',
+      ),
+    }),
+    risk: 'edit',
+    unavailable: noProject,
+    run: async ({ path, bindingId, lookAt, follow }) => {
+      if (lookAt === undefined && follow === undefined)
+        throw new Error('Nothing to aim: give lookAt, follow or both')
+      const at = await edit(path, sequence => {
+        const binding = sequence.bindings.find(one => one.id === bindingId)
+        if (!binding)
+          throw new Error(`No binding ${bindingId} in this sequence: levelSequence.get lists them`)
+        if (lookAt || follow) refuseNoCamera(sequence, binding)
+        return aimCamera(sequence, bindingId, {
+          ...(lookAt === undefined ? {} : { lookAt: aimPart('lookAt', binding.lookAt, lookAt) }),
+          ...(follow === undefined ? {} : { follow: aimPart('follow', binding.follow, follow) }),
+        })
+      })
+      return summary(at)
+    },
+  }),
+]
+
+/**
  * The actor of its own the sequence `path` has picked taken out of it, its binding and the cuts to
  * it with it, as `levelSequence.unbind` takes one; refused when none is picked. Answers the path.
  */
@@ -2201,5 +2279,6 @@ export const SEQUENCE_ACTIONS: ActionDef[] = [
   ...READ_ACTIONS,
   ...FILE_ACTIONS,
   ...EDIT_ACTIONS,
+  ...AIM_ACTIONS,
   ...VIEW_ACTIONS,
 ]

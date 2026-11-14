@@ -3,6 +3,7 @@ import { useFrontPath } from '@/features/shell/documents'
 import { sectionById } from '@/model/sequenceEdits'
 import { useBandPicks } from '../bandPicks'
 import { sequenceDocuments } from '../sequenceDocuments'
+import { SequenceSettingsAim, useAimedBinding } from './Sequence/Settings/SequenceSettingsAim'
 import { SequenceSettingsAnimation } from './Sequence/Settings/SequenceSettingsAnimation'
 import { SequenceSettingsAudio } from './Sequence/Settings/SequenceSettingsAudio'
 import { SequenceSettingsCut } from './Sequence/Settings/SequenceSettingsCut'
@@ -23,11 +24,13 @@ export function useSequenceDetails(): string | null {
 /**
  * The Details panel on a Level Sequence: whatever is picked on the band — a key, a cut, an event, a
  * sound, a sub-sequence, an animation section — each in its own section, what the reader came for,
- * then the playback; every change an action an agent could run as well.
+ * then the aim of the camera picked, then the playback; every change an action an agent could run
+ * as well.
  */
 export function SequenceDetails({ path }: { path: string }) {
   const sequence = sequenceDocuments.useEntries(state => state.entries[path]?.value)
   const selected = useBandPicks(path, sequence ?? null)
+  const aimed = useAimedBinding(path, sequence ?? null)
   if (!sequence) return null
 
   const keys = selected.flatMap(id => keyRefParts(id) ?? [])
@@ -51,6 +54,7 @@ export function SequenceDetails({ path }: { path: string }) {
       {sound && <SequenceSettingsAudio path={path} sound={sound} />}
       {sub && <SequenceSettingsSub path={path} sub={sub} />}
       {section && <SequenceSettingsAnimation path={path} found={section} />}
+      {aimed && <SequenceSettingsAim path={path} sequence={sequence} binding={aimed} />}
       <SequenceSettingsPlayback path={path} sequence={sequence} />
     </>
   )

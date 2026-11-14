@@ -317,12 +317,29 @@
       "deleteTarget": "Wählen Sie zuerst, was gelöscht werden soll: einen Key, einen Schnitt oder einen Block im Band oder einen eigenen Akteur der Sequenz.",
       "unparented": "Lösen Sie diesen Akteur zuerst im Outliner von seinem Elternobjekt und seinen Kindern: Ein eigener Akteur der Sequenz hängt an nichts.",
       "cutEaseOut": "Lassen Sie zuerst eine Lücke nach diesem Schnitt, oder stellen Sie die Einblendung des nächsten Schnitts ein: sie führt vom einen zum anderen.",
-      "cutBlend": "Geben Sie diesem Schnitt zuerst eine Einblendung oder eine Ausblendung."
+      "cutBlend": "Geben Sie diesem Schnitt zuerst eine Einblendung oder eine Ausblendung.",
+      "lookAt": "Wählen Sie zuerst unter „Ansehen“ die Bindung, die die Kamera im Bild hält.",
+      "follow": "Wählen Sie zuerst unter „Folgen“ die Bindung, deren Position die Kamera verfolgt."
     },
     "markPlayer": "Vom Spieler gespielt",
     "markPlayerHint": "Die Bindung wird die des Spielers: Überall, wo die Sequenz abspielt, animieren ihre Spuren die Spielfigur, die der Spieler spielt, gleich welchen Akteur sie hier nennt. Der Sequencer zeigt sie in der Vorschau an diesem Akteur.",
     "unmarkPlayer": "Dem Akteur zurückgeben",
     "unmarkPlayerHint": "Die Bindung ist nicht mehr die des Spielers: Ihre Spuren animieren wieder den Akteur, den sie nennt.",
+    "aim": {
+      "title": "Zielen",
+      "none": "Keine",
+      "player": "{{name}} (Spieler)",
+      "lookAt": "Ansehen",
+      "lookAtHint": "Die Bindung, die diese Kamera in jedem Bild im Bild hält, im Spiel wie in der Ansicht durch die Schnitte: Sie ersetzt die Rotation ihrer Keys. Die Spielerbindung zielt im Spiel auf die Spielfigur des Spielers, hier auf ihren Stellvertreter. Ein Ziel, das nichts abspielt oder in der Szene fehlt, lässt die Kamera so, wie ihre Keys sie setzen.",
+      "lookOffset": "Angesehener Punkt (m)",
+      "lookOffsetHint": "Wohin am Ziel geschaut wird, in Metern ab seinem Ursprung und in seinem eigenen Koordinatensystem: Der Punkt dreht sich mit ihm. 0; 1,6; 0 zielt auf den Kopf einer stehenden Figur.",
+      "speed": "Blickgeschwindigkeit",
+      "speedHint": "Wie schnell sich die Kamera zum Punkt dreht: In jedem Bild legt sie diese Geschwindigkeit mal die Dauer des Bildes vom Weg zurück. Bei 0 folgt sie ohne Verzögerung; darüber hinkt sie dem Ziel umso mehr hinterher, je niedriger die Geschwindigkeit ist.",
+      "follow": "Folgen",
+      "followHint": "Die Bindung, deren Position diese Kamera in jedem Bild verfolgt, wie ein angehefteter Akteur: Die Position ihrer Keys wird von der des Ziels aus gelesen. Sie dreht sich nicht mit dem Ziel: „Ansehen“ zielt auf es.",
+      "followOffset": "Folgeversatz (m)",
+      "followOffsetHint": "Wo die Kamera relativ zum Ziel steht, in Metern, in den Achsen der Welt: 0; 2; 6 hält sie zwei Meter über dem Ziel und sechs Meter weiter entlang der Z-Achse."
+    },
     "log": {
       "playerNoScene": "{{path}}: Es wurde kein Sequenzabspieler platziert, um sie abzuspielen, da keine Szene geöffnet war. Öffnen Sie die Szene, die sie abspielen soll, platzieren Sie dort einen Sequenzabspieler (Akteure platzieren) und wählen Sie dann diese Sequenz in seinen Details.",
       "playerOtherScene": "{{path}}: Es wurde kein Sequenzabspieler platziert, um sie abzuspielen, da sich während ihrer Erstellung eine andere Szene geöffnet hat. Öffnen Sie die Szene, die sie abspielen soll, platzieren Sie dort einen Sequenzabspieler (Akteure platzieren) und wählen Sie dann diese Sequenz in seinen Details.",

@@ -299,7 +299,7 @@ describe('a sequence played in the game, on the engine’s own player', () => {
     const player = createSequencePlayer('Intro', cinematic(box, camera), run.host)
     player.handle.play()
     await settle()
-    player.rewrite()
+    player.rewrite(0.1)
     expect(run.recorder.calls).toEqual(['play', 'update 0'])
     // The events of that update were told already: none is told twice.
     expect(run.emitted).toEqual([])
@@ -852,7 +852,7 @@ describe('a sequence played in the game, on the engine’s own player', () => {
     expect(run.emitted).toEqual([])
     // The frame goes on: the head has moved, and a lap that brings it back tells the door again.
     run.recorder.sequence.time = 1.2
-    player.rewrite()
+    player.rewrite(0.1)
     run.recorder.hear('Door', null, 1)
     expect(run.emitted).toEqual([['Door', null]])
   })

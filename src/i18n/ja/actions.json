@@ -373,7 +373,8 @@
       "autoKey": "自動キー",
       "loopPreview": "シーケンスのプレビューをループ再生",
       "deletePicked": "シーケンスで選択したものを削除",
-      "playerBinding": "プレイヤーのバインディング"
+      "playerBinding": "プレイヤーのバインディング",
+      "aim": "シーケンスのカメラで狙う"
     },
     "dataTable": {
       "list": "データテーブルを一覧",

@@ -564,3 +564,53 @@ describe('an event picked, and what the game does then', () => {
     expect(control('sequencer.eventStart')).toHaveValue('Gate')
   })
 })
+
+// The reference's Details show a cine camera's tracking with the camera selected.
+describe('the aim of a sequence’s camera, selected', () => {
+  const cam = { ...createActor('camera', { name: 'Cam' }), id: 'cam' }
+  const aimOf = () => sequenceDocuments.held(PATH).value.bindings[0]
+  const choose = (scId: string, value: string) => {
+    const select = control(scId)
+    if (!(select instanceof HTMLSelectElement)) throw new Error(`no choice ${scId}`)
+    fireEvent.change(select, { target: { value } })
+  }
+
+  beforeEach(() => {
+    const level = { ...emptyLevel('Main'), actors: [crate, cam] }
+    openLevel('Scenes/Main.scene.json', level)
+    sequenceDocuments.hold(PATH, {
+      ...emptySequence('custom', level.id),
+      bindings: [
+        { id: 'b-cam', actorId: cam.id, name: cam.name, tracks: [] },
+        { id: 'b-hero', actorId: crate.id, name: 'Hero', tracks: [], player: true },
+      ],
+    })
+  })
+
+  it('shows none for an actor that is no camera', () => {
+    selectActors([crate.id])
+    render(<DetailsPanel />)
+    expect(section('Visée')).toBeNull()
+  })
+
+  it('greys where it looks and how far it follows until a binding is chosen, then frees them', async () => {
+    selectActors([cam.id])
+    render(<DetailsPanel />)
+    expect(section('Visée')).not.toBeNull()
+    expect(control('sequencer.aimLookAt')).toHaveValue('')
+    // Look at and follow each list the other bindings, the Player binding said so.
+    expect(screen.getAllByRole('option', { name: 'Hero (joueur)' })).toHaveLength(2)
+    expect(greyed('sequencer.aimSpeed')).toBe(true)
+    // Each axis of an offset says what it waits on.
+    for (const scId of ['sequencer.aimLookOffset.x', 'sequencer.aimSpeed'])
+      expect(tipOf(scId), scId).toContain('dans « Regarder »')
+    expect(tipOf('sequencer.aimFollowOffset.y')).toContain('dans « Suivre »')
+
+    choose('sequencer.aimLookAt', 'b-hero')
+    await waitFor(() => expect(aimOf()?.lookAt).toEqual({ bindingId: 'b-hero' }))
+    expect(greyed('sequencer.aimSpeed')).toBe(false)
+    expect(tipOf('sequencer.aimFollowOffset.y')).toContain('dans « Suivre »')
+    choose('sequencer.aimLookAt', '')
+    await waitFor(() => expect(aimOf()).not.toHaveProperty('lookAt'))
+  })
+})

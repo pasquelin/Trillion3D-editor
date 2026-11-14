@@ -779,15 +779,37 @@ l'éditeur compris ; l'historique est dans git.
   optique ; la transition finie, la vue revient au plan et plus rien n'est écrit. La transition se
   lit à la tête de la lecture (`shotBlends`), pas à l'horloge : en pause comme sous la tête qu'on
   déplace, l'onglet de la séquence montre le même fondu par la même vue partagée
-  (`sequencePreview.ts`). Pendant un fondu depuis la caméra du jeu, celle-ci ne bouge que si un
-  script la bouge : le rig n'avance plus le contrôleur dès qu'une autre caméra est à l'antenne
-  (section précédente, point 6).
+  (`sequencePreview.ts`). Pendant un fondu qui lit la caméra du jeu — l'entrée du premier plan, la
+  sortie du dernier —, la vue partagée le dit au rig (`blendReads`, `PlayerRig.underBlend`), qui
+  fait avancer le contrôleur sur elle comme si elle était à l'antenne : il l'y remet le temps de
+  son pas (`character.ts`, `stepOwn`), puis y remet la caméra du fondu, que la vue pose ensuite.
+  Le fondu part ainsi d'une caméra qui suit le joueur, et y revient ; tant qu'il dure, la caméra à
+  l'antenne change deux fois par image, le personnage repointé à chaque fois (section précédente,
+  point 6).
 - **À ajouter au moteur** :
   1. une transition d'entrée et de sortie par section de la piste de coupes, avec sa courbe : celle
      du premier plan depuis la caméra de la vue, celle du dernier vers elle, entre deux plans de
      l'un à l'autre ;
   2. un fondu de vue entre deux caméras (position, rotation et optique mêlées) qu'une piste comme
      une page demandent, la caméra du jeu avançant pendant le fondu.
+- **Statut** : ouvert.
+
+## Une caméra de séquence qui vise ou suit une liaison
+
+- **Constat** : la séquence du moteur n'a ni piste d'attache ni suivi du regard : une piste de
+  transformation écrit ses clés telles quelles, et rien ne garde une caméra tournée vers un acteur
+  qui bouge, ou posée à côté de lui, comme le suivi d'un acteur par la caméra de cinéma de
+  l'éditeur de référence et sa piste d'attache.
+- **En attendant** : une liaison caméra porte sa visée (`SequenceBinding.lookAt`, `follow`), et
+  l'éditeur pose lui-même sa caméra de plan à chaque image, après que la séquence a écrit ses
+  pistes (`sequenceCameras.ts`, `aimsOf`, `createCutCameras`) : à la place de la cible plus
+  l'écart, sa position clé lue depuis la cible, tournée vers le point regardé (`lookAt` du
+  moteur), le tour amorti à sa vitesse. Seule la caméra de plan vise : l'acteur caméra reste où
+  ses clés le posent, et son corps, dans la vue du Sequencer qui ne regarde pas par les plans, ne
+  suit pas la cible.
+- **À ajouter au moteur** : une piste d'attache (un nœud posé sur un autre à chaque image, ses clés
+  lues depuis sa cible) et un suivi du regard d'une caméra (l'acteur suivi, un point sur lui, une
+  vitesse), que la séquence et le jeu écrivent, l'acteur caméra et sa caméra ensemble.
 - **Statut** : ouvert.
 
 ## La mesure du GPU d'un monde déjà ouvert

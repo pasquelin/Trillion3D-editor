@@ -1,5 +1,5 @@
 import type { PlayerHandle, Vec3 } from '@game'
-import type { CharacterControlInput, Object3D, World } from 'trillion3d'
+import type { Camera, CharacterControlInput, Object3D, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import {
   isOnFoot,
@@ -65,6 +65,12 @@ export type PlayerRig = {
    * is stepped only while the game's own camera is on air, and goes on from where it stood.
    */
   viewed?(): void
+  /**
+   * A blend on air reads `camera` beneath its shot (`sharedView`), or none does (null). While it
+   * reads the game's own camera, the rig steps the controller on it as if it were on air, so the
+   * blend leaves from, and comes back to, a camera that follows the player.
+   */
+  underBlend?(camera: Camera | null): void
   /** What the body is doing, for the animation graph of a model hung under the Player Start. */
   readingOf(object: Object3D): WalkerReading | null
   /** The game stops: what the rig added to the world and the input goes. */
@@ -343,12 +349,17 @@ function characterRig(
   Object.assign(controls, arm ?? { armLength: 0, armOffset: [0, 0, 0], armPitch: null })
   // The engine steps the body, the head and the arm in its frame, before the game's; a camera
   // seated off the eye is the rig's to step (`move`): the engine takes a camera it did not put
-  // for a teleport. Neither steps it while a cut camera is on air (`viewed`).
+  // for a teleport. Neither steps it while a cut camera is on air (`viewed`); the rig steps it under
+  // a blend that reads it (`move`, `underBlend`).
   const autoBefore = controls.autoUpdate
   const engineSteps = seated === null
   controls.autoUpdate = engineSteps
   /** Whether the game's own camera is on air: no cut camera of a sequence lent the view. */
   const onAir = () => world.camera === camera
+  /** Whether a blend on air reads the game's camera (`underBlend`): stepped as if it were on air. */
+  let blended = false
+  /** Whether the controller steps the game's camera: on air, or read by a blend. */
+  const stepped = () => onAir() || blended
 
   const scratch = engine.math.vector3()
   marker?.updateWorldMatrix(true, false)
@@ -447,6 +458,32 @@ function characterRig(
   let jumped = false
   controls.onJump = () => (jumped = true)
 
+  /**
+   * The controller stepped `dt` on the game's camera — the eye, for one seated through the eyes,
+   * then the camera at the seat again. A blend on air reading it is taken off the time of the step —
+   * the engine's controller steps the camera the world shows (docs/fr/ecarts-moteur.md) — and put
+   * back after, where the view's blend poses it. Put back on air, the game's camera takes the pose
+   * the controller wrote last: a teleport asked meanwhile is asked again to land.
+   */
+  const stepOwn = (dt: number) => {
+    const air = world.camera
+    const lent = air !== camera
+    if (lent) {
+      world.camera = camera
+      if (!seated && moved) setFeet(...moved.to)
+    }
+    try {
+      if (seated) camera.position.copy(eye)
+      controls.update(dt)
+      if (seated) {
+        eye.copy(camera.position)
+        stand()
+      }
+    } finally {
+      if (lent) world.camera = air
+    }
+  }
+
   /** Whether a sequence moves the pawn (`hold`): it writes the Player Start, the body follows. */
   let held = false
   /** Whether the next step takes the body to the Player Start: while held, and once after it. */
@@ -454,8 +491,8 @@ function characterRig(
   // The body where the sequence put the Player Start, facing its way, at rest, walked by nothing:
   // the camera follows it as it follows the body. Moved through the camera, which the controller
   // would draw at the eye until its next update: stepped at once, it stands on its arm
-  // (docs/fr/ecarts-moteur.md) — once the game's camera is on air again, a cut's would be read
-  // (`viewed`). A camera seated through the eyes stands at its seat already.
+  // (docs/fr/ecarts-moteur.md) — under a cut, once the game's camera is on air again or a blend
+  // reads it (`viewed`, `underBlend`). A camera seated through the eyes stands at its seat already.
   const follow = () => {
     if (!marker) return
     marker.updateWorldMatrix(true, false)
@@ -464,7 +501,7 @@ function characterRig(
     given.right = given.forward = 0
     given.jump = false
     setFeet(x, y, z)
-    if (!seated && onAir()) controls.update(0)
+    if (!seated && stepped()) stepOwn(0)
   }
 
   respawn()
@@ -484,12 +521,8 @@ function characterRig(
     },
     distanceTo: point => distanceToBody(point, feet(), controls.capsuleHeight),
     move(dt) {
-      if (!seated || !onAir()) return
-      // The engine's eye back where it put it, stepped, then the camera at the seat again.
-      camera.position.copy(eye)
-      controls.update(dt)
-      eye.copy(camera.position)
-      stand()
+      // On air, the engine steps a camera off the eyes itself.
+      if (stepped() && (seated || !onAir())) stepOwn(dt)
     },
     step(dt) {
       // The step after the sequence lets go is its last frame's: the body is taken there too.
@@ -524,11 +557,14 @@ function characterRig(
       // meanwhile, of the game's camera, is asked again to land.
       if (back && moved) setFeet(...moved.to)
     },
+    underBlend(read) {
+      blended = read === camera
+    },
     readingOf(object) {
       if (!marker || !isUnder(object, marker)) return null
       // Frozen under a cut camera, the controller keeps the velocity and footing it left: the
-      // body stands at rest, on the ground, until the game's camera is back.
-      if (!onAir())
+      // body stands at rest, on the ground, until the game's camera is back or a blend reads it.
+      if (!stepped())
         return {
           speed: 0,
           forward: 0,

@@ -317,12 +317,29 @@
       "deleteTarget": "Choisissez d’abord ce qu’il faut supprimer : une clé, un plan ou un bloc dans la bande, ou un acteur propre à la séquence.",
       "unparented": "Détachez d’abord cet acteur de son parent et de ses enfants, dans l’Organiseur : un acteur propre à la séquence ne pend à rien.",
       "cutEaseOut": "Laissez d’abord un vide après ce plan, ou réglez la transition d’entrée du plan suivant : c’est elle qui passe de l’un à l’autre.",
-      "cutBlend": "Donnez d’abord à ce plan une transition d’entrée ou de sortie."
+      "cutBlend": "Donnez d’abord à ce plan une transition d’entrée ou de sortie.",
+      "lookAt": "Choisissez d’abord, dans « Regarder », la liaison que la caméra garde dans le cadre.",
+      "follow": "Choisissez d’abord, dans « Suivre », la liaison dont la caméra suit la place."
     },
     "markPlayer": "Jouée par le joueur",
     "markPlayerHint": "La liaison devient celle du joueur : partout où la séquence joue, ses pistes animent le pion que le joueur joue, quel que soit l’acteur qu’elle nomme ici. Le Sequencer la prévisualise sur cet acteur.",
     "unmarkPlayer": "Rendre à son acteur",
     "unmarkPlayerHint": "La liaison n’est plus celle du joueur : ses pistes animent de nouveau l’acteur qu’elle nomme.",
+    "aim": {
+      "title": "Visée",
+      "none": "Aucune",
+      "player": "{{name}} (joueur)",
+      "lookAt": "Regarder",
+      "lookAtHint": "La liaison que cette caméra garde dans le cadre, à chaque image, en jeu comme dans la vue par les plans : elle remplace la rotation de ses clés. La liaison du joueur vise le pion du joueur en jeu, sa doublure ici. Une cible qui ne joue pas, absente de la scène, laisse la caméra comme ses clés la posent.",
+      "lookOffset": "Point regardé (m)",
+      "lookOffsetHint": "Où regarder sur la cible, en mètres depuis son origine et dans son propre repère : le point tourne avec elle. 0 ; 1,6 ; 0 vise la tête d’un personnage debout.",
+      "speed": "Vitesse du regard",
+      "speedHint": "À quelle vitesse la caméra se tourne vers le point : à chaque image, elle fait cette vitesse fois la durée de l’image du chemin. À 0, elle le suit sans retard ; au-dessus, plus la vitesse est basse, plus elle traîne derrière la cible.",
+      "follow": "Suivre",
+      "followHint": "La liaison dont cette caméra suit la place, à chaque image, comme un acteur attaché : la place de ses clés se lit depuis celle de la cible. Elle ne tourne pas avec la cible : « Regarder » la vise.",
+      "followOffset": "Écart suivi (m)",
+      "followOffsetHint": "Où la caméra se tient par rapport à la cible, en mètres, dans les axes du monde : 0 ; 2 ; 6 la garde deux mètres au-dessus de la cible et six mètres plus loin sur l’axe Z."
+    },
     "log": {
       "playerNoScene": "{{path}} : aucun Lecteur de séquence n’a été placé pour la jouer, car aucune scène n’était ouverte. Ouvrez la scène qui doit la jouer, placez-y un Lecteur de séquence (Placer des acteurs), puis choisissez cette séquence dans ses Détails.",
       "playerOtherScene": "{{path}} : aucun Lecteur de séquence n’a été placé pour la jouer, car une autre scène s’est ouverte pendant sa création. Ouvrez la scène qui doit la jouer, placez-y un Lecteur de séquence (Placer des acteurs), puis choisissez cette séquence dans ses Détails.",

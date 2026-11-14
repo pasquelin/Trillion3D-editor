@@ -373,7 +373,8 @@
       "autoKey": "자동 키",
       "loopPreview": "시퀀스 미리보기 반복 재생",
       "deletePicked": "시퀀스에서 선택한 항목 삭제",
-      "playerBinding": "플레이어 바인딩"
+      "playerBinding": "플레이어 바인딩",
+      "aim": "시퀀스 카메라로 겨냥"
     },
     "dataTable": {
       "list": "데이터 테이블 목록 보기",

@@ -6,7 +6,7 @@ import { pageMixer } from '@/runtime/audio/pageMixer'
 import { pageContext, soundLoader } from '@/runtime/audio/pageContext'
 import { createBlendCamera, shotBlends, type EasedShot } from '@/runtime/cutBlend'
 import type { ComposedSequence } from '@/runtime/sequenceCompose'
-import { createCutCameras } from '@/runtime/sequenceCameras'
+import { aimsOf, createCutCameras } from '@/runtime/sequenceCameras'
 import {
   loopCountOf,
   modelWaits,
@@ -212,7 +212,7 @@ export function createSequencePreview(viewport: Viewport) {
     const mine = ++generation
     attempt = { made, state: 'building' }
     const bound = boundIn(frame.level, frame.composed)
-    const cameras = createCutCameras(engine, bound)
+    const cameras = createCutCameras(engine, bound, aimsOf(frame.composed))
     /** The engine's sequence once made, and its shots where one eases: what its blends read. */
     let played: EngineSequence | null = null
     let eased: readonly EasedShot[] | null = null
@@ -368,7 +368,7 @@ export function createSequencePreview(viewport: Viewport) {
 
   // Before each drawn frame: the head the engine moved is told to the transport, and the view
   // goes through the camera on air. One preview per view, for that view's life (`dispose`).
-  const unhook = world.beforeFrame(() => {
+  const unhook = world.beforeFrame(drawn => {
     if (!wanted || !current) return
     const { sequence } = current
     // The head is told whether or not the sequence is about to be made again: the old one plays on
@@ -383,7 +383,9 @@ export function createSequencePreview(viewport: Viewport) {
     const failed = attempt?.state === 'failed' && matches(attempt.made, wanted)
     if (!failed && (refreshing || !matches(current.made, wanted))) return rebuild()
     // The cut cameras stand where their actors are now, moved by hand or by the scene, and a blend
-    // between two of them, or the eye, where they stand.
+    // between two of them, or the eye, where they stand. A look at eases while the head runs; at a
+    // head that stands — a scrub, a pause —, it shows where it would have turned to.
+    current.cameras.tick(wanted.playing ? drawn.delta : Number.POSITIVE_INFINITY)
     current.cameras.follow(sight.camera)
     views.blend()
     const throughCut = current.cameras.has(sight.camera) || blender.is(sight.camera)

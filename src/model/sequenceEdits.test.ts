@@ -9,6 +9,7 @@ import {
 } from './sequence'
 import {
   addCut,
+  aimCamera,
   bindActors,
   editCut,
   editKeys,
@@ -247,6 +248,51 @@ describe('spawnables', () => {
 
     expect(kept.bindings).toEqual([])
     expect(kept.cuts.map(one => one.cameraId)).toEqual([own.id])
+  })
+})
+
+describe('a camera aimed at another binding', () => {
+  const cam = createActor('camera', { name: 'Cam' })
+  const enemy = createActor('mesh', { name: 'Enemy' })
+  const aimedOne = () => {
+    const bound = bindActors(emptySequence('cinematic', 'level'), [cam, enemy], ids)
+    const [camera, target] = bound.bindings.map(binding => binding.id)
+    return { bound, camera: camera ?? '', target: target ?? '' }
+  }
+
+  it('looks at and follows another binding, each part set, kept or taken off on its own', () => {
+    const { bound, camera, target } = aimedOne()
+    const looking = aimCamera(bound, camera, {
+      lookAt: { bindingId: target, offset: [0, 1.6, 0], speed: 2 },
+    })
+    const both = aimCamera(looking, camera, { follow: { bindingId: target, offset: [0, 2, 6] } })
+    expect(both.bindings[0]).toMatchObject({
+      lookAt: { bindingId: target, offset: [0, 1.6, 0], speed: 2 },
+      follow: { bindingId: target, offset: [0, 2, 6] },
+    })
+    const following = aimCamera(both, camera, { lookAt: null })
+    expect(following.bindings[0]).not.toHaveProperty('lookAt')
+    expect(following.bindings[0]?.follow).toEqual(both.bindings[0]?.follow)
+  })
+
+  it('refuses a target the sequence does not bind, and the camera itself', () => {
+    const { bound, camera } = aimedOne()
+    expect(() => aimCamera(bound, camera, { lookAt: { bindingId: 'none' } })).toThrow(/No binding/)
+    expect(() => aimCamera(bound, camera, { follow: { bindingId: camera } })).toThrow(/itself/)
+    expect(() => aimCamera(bound, 'none', { lookAt: null })).toThrow(/No binding/)
+  })
+
+  // Its target gone, the aim named nothing: a camera aimed at no binding at all.
+  it('stops aiming at a binding taken out of the sequence', () => {
+    const { bound, camera, target } = aimedOne()
+    const aimed = aimCamera(bound, camera, {
+      lookAt: { bindingId: target },
+      follow: { bindingId: target },
+    })
+    const kept = unbind(aimed, [target], new Set())
+    expect(kept.bindings).toHaveLength(1)
+    expect(kept.bindings[0]).not.toHaveProperty('lookAt')
+    expect(kept.bindings[0]).not.toHaveProperty('follow')
   })
 })
 

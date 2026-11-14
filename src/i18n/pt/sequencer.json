@@ -317,12 +317,29 @@
       "deleteTarget": "Escolha primeiro o que excluir: uma chave, um corte ou um bloco na faixa, ou um ator próprio da sequência.",
       "unparented": "Desanexe primeiro este ator do seu pai e dos seus filhos, no Outliner: um ator próprio da sequência não fica pendurado em nada.",
       "cutEaseOut": "Deixe primeiro um vazio depois deste corte, ou ajuste a transição de entrada do corte seguinte: é ela que passa de um ao outro.",
-      "cutBlend": "Dê primeiro a este corte uma transição de entrada ou de saída."
+      "cutBlend": "Dê primeiro a este corte uma transição de entrada ou de saída.",
+      "lookAt": "Escolha primeiro, em “Olhar para”, o vínculo que a câmera mantém no quadro.",
+      "follow": "Escolha primeiro, em “Seguir”, o vínculo cuja posição a câmera segue."
     },
     "markPlayer": "Reproduzido pelo jogador",
     "markPlayerHint": "O vínculo passa a ser o do jogador: em todo lugar onde a sequência é reproduzida, suas trilhas animam o peão que o jogador controla, seja qual for o ator que ela nomeia aqui. O Sequenciador a pré-visualiza neste ator.",
     "unmarkPlayer": "Devolver ao seu ator",
     "unmarkPlayerHint": "O vínculo não é mais o do jogador: suas trilhas voltam a animar o ator que ele nomeia.",
+    "aim": {
+      "title": "Mira",
+      "none": "Nenhuma",
+      "player": "{{name}} (jogador)",
+      "lookAt": "Olhar para",
+      "lookAtHint": "O vínculo que esta câmera mantém no quadro, a cada quadro, no jogo como na visão pelos cortes: ele substitui a rotação de suas chaves. O vínculo do jogador mira o peão do jogador no jogo, e seu substituto aqui. Um alvo que não é reproduzido, ausente da cena, deixa a câmera como suas chaves a posicionam.",
+      "lookOffset": "Ponto olhado (m)",
+      "lookOffsetHint": "Onde olhar no alvo, em metros a partir de sua origem e no seu próprio referencial: o ponto gira com ele. 0; 1,6; 0 mira a cabeça de um personagem em pé.",
+      "speed": "Velocidade do olhar",
+      "speedHint": "Com que velocidade a câmera se volta para o ponto: a cada quadro, ela percorre do caminho essa velocidade vezes a duração do quadro. Em 0, ela o segue sem atraso; acima disso, quanto menor a velocidade, mais ela fica atrás do alvo.",
+      "follow": "Seguir",
+      "followHint": "O vínculo cuja posição esta câmera segue, a cada quadro, como um ator anexado: a posição de suas chaves é lida a partir da do alvo. Ela não gira com o alvo: “Olhar para” o mira.",
+      "followOffset": "Deslocamento de seguimento (m)",
+      "followOffsetHint": "Onde a câmera fica em relação ao alvo, em metros, nos eixos do mundo: 0; 2; 6 a mantém dois metros acima do alvo e seis metros mais longe no eixo Z."
+    },
     "log": {
       "playerNoScene": "{{path}}: nenhum Reprodutor de sequência foi colocado para reproduzi-la, pois nenhuma cena estava aberta. Abra a cena que deve reproduzi-la, coloque nela um Reprodutor de sequência (Posicionar atores) e escolha esta sequência nos Detalhes dele.",
       "playerOtherScene": "{{path}}: nenhum Reprodutor de sequência foi colocado para reproduzi-la, pois outra cena foi aberta durante sua criação. Abra a cena que deve reproduzi-la, coloque nela um Reprodutor de sequência (Posicionar atores) e escolha esta sequência nos Detalhes dele.",

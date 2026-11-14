@@ -317,12 +317,29 @@
       "deleteTarget": "Önce neyin silineceğini seçin: bantta bir anahtar, bir kesme ya da bir blok, veya sekansa özgü bir aktör.",
       "unparented": "Önce bu aktörü Anahat’ta ebeveynlerinden ve çocuklarından ayırın: sekansa özgü bir aktör hiçbir şeye bağlı durmaz.",
       "cutEaseOut": "Önce bu planın ardında bir boşluk bırakın ya da sonraki planın giriş geçişini ayarlayın: birinden diğerine geçiren odur.",
-      "cutBlend": "Önce bu plana bir giriş ya da çıkış geçişi verin."
+      "cutBlend": "Önce bu plana bir giriş ya da çıkış geçişi verin.",
+      "lookAt": "Önce “Bak” içinde, kameranın kadrajda tuttuğu bağlamayı seçin.",
+      "follow": "Önce “Takip et” içinde, kameranın konumunu izlediği bağlamayı seçin."
     },
     "markPlayer": "Oyuncu tarafından oynatılır",
     "markPlayerHint": "Bağlama oyuncunun bağlaması olur: sekansın oynadığı her yerde, izleri burada adı geçen aktörden bağımsız olarak oyuncunun oynadığı piyonu canlandırır. Sequencer onu bu aktörde önizler.",
     "unmarkPlayer": "Kendi aktörüne geri ver",
     "unmarkPlayerHint": "Bağlama artık oyuncunun değil: izleri yeniden adını verdiği aktörü canlandırır.",
+    "aim": {
+      "title": "Nişan",
+      "none": "Yok",
+      "player": "{{name}} (oyuncu)",
+      "lookAt": "Bak",
+      "lookAtHint": "Bu kameranın her karede kadrajda tuttuğu bağlama, oyunda olduğu gibi kamera kesmeleri üzerinden görünümde de: anahtarlarının dönüşünün yerini alır. Oyuncu bağlaması oyunda oyuncunun piyonuna, burada onun dublörüne nişan alır. Hiçbir şey oynatmayan ya da sahnede bulunmayan bir hedef, kamerayı anahtarlarının koyduğu yerde bırakır.",
+      "lookOffset": "Bakılan nokta (m)",
+      "lookOffsetHint": "Hedefte nereye bakılacağı, metre cinsinden, kendi orijininden ve kendi koordinat sisteminde: nokta hedefle birlikte döner. 0 ; 1,6 ; 0 ayakta duran bir karakterin başına nişan alır.",
+      "speed": "Bakış hızı",
+      "speedHint": "Kameranın noktaya ne kadar hızlı döndüğü: her karede, yolun bu hız çarpı karenin süresi kadarını kateder. 0 olduğunda gecikmesiz izler; üstünde, hız ne kadar düşükse hedefin o kadar gerisinde kalır.",
+      "follow": "Takip et",
+      "followHint": "Bu kameranın her karede, bağlı bir aktör gibi konumunu izlediği bağlama: anahtarlarının konumu hedefinkinden okunur. Hedefle birlikte dönmez: onu “Bak” hedefler.",
+      "followOffset": "Takip ofseti (m)",
+      "followOffsetHint": "Kameranın hedefe göre nerede durduğu, metre cinsinden, dünya eksenlerinde: 0 ; 2 ; 6 onu hedefin iki metre üstünde ve Z ekseninde altı metre ilerisinde tutar."
+    },
     "log": {
       "playerNoScene": "{{path}}: onu oynatacak hiçbir Sekans oynatıcı yerleştirilmedi, çünkü hiçbir sahne açık değildi. Onu oynatacak sahneyi açın, oraya bir Sekans oynatıcı yerleştirin (Aktör yerleştir), sonra Ayrıntılar’ından bu sekansı seçin.",
       "playerOtherScene": "{{path}}: onu oynatacak hiçbir Sekans oynatıcı yerleştirilmedi, çünkü oluşturulurken başka bir sahne açıldı. Onu oynatacak sahneyi açın, oraya bir Sekans oynatıcı yerleştirin (Aktör yerleştir), sonra Ayrıntılar’ından bu sekansı seçin.",

@@ -376,7 +376,8 @@
     "autoKey": "fb89a0",
     "loopPreview": "388ec1",
     "deletePicked": "d191ef",
-    "playerBinding": "5ec718"
+    "playerBinding": "5ec718",
+    "aim": "64fa7d"
    },
    "dataTable": {
     "list": "f9dd48",
@@ -20213,12 +20214,29 @@
     "deleteTarget": "c2f281",
     "unparented": "90d2e3",
     "cutEaseOut": "444e61",
-    "cutBlend": "c60c47"
+    "cutBlend": "c60c47",
+    "lookAt": "5a3696",
+    "follow": "6b6d63"
    },
    "markPlayer": "585e01",
    "markPlayerHint": "a0dbe5",
    "unmarkPlayer": "292843",
    "unmarkPlayerHint": "66c658",
+   "aim": {
+    "title": "8c0d21",
+    "none": "4c7e35",
+    "player": "d49066",
+    "lookAt": "d5071b",
+    "lookAtHint": "aae7c2",
+    "lookOffset": "78d27e",
+    "lookOffsetHint": "892038",
+    "speed": "9cb919",
+    "speedHint": "b38257",
+    "follow": "da2fb5",
+    "followHint": "f2bc64",
+    "followOffset": "df4750",
+    "followOffsetHint": "f8545f"
+   },
    "log": {
     "playerNoScene": "fb00e5",
     "playerOtherScene": "78f3ee",
