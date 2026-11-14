@@ -748,6 +748,12 @@ export const carryActors = (
   newId: () => string,
 ): Sequence => spawnActors(bindActors(sequence, actors, newId), actors)
 
+/** A binding whose actor the sequence no longer builds keeps no Spawned track: none plays there. */
+const unspawned = <B extends SequenceBinding>(binding: B): B =>
+  binding.tracks.some(track => track.property === 'spawned')
+    ? { ...binding, tracks: binding.tracks.filter(track => track.property !== 'spawned') }
+    : binding
+
 /** « Convert to Possessable »: the bindings name actors of the scene again. */
 export function possessActors(sequence: Sequence, actorIds: readonly string[]): Sequence {
   const back = new Set(actorIds)
@@ -756,15 +762,15 @@ export function possessActors(sequence: Sequence, actorIds: readonly string[]): 
     bindings: sequence.bindings.map(binding => {
       if (!back.has(binding.actorId) || !binding.spawn) return binding
       const { spawn: _spawn, ...possessed } = binding
-      return possessed
+      return unspawned(possessed)
     }),
   }
 }
 
 /**
  * The bindings `ids` made the player's pawn (`player`), or the actor they name again: a Player
- * binding plays the pawn wherever the sequence plays. A spawnable stays one: the Sequencer previews
- * it on its spawn, which the game never builds (`castSequence`).
+ * binding plays the pawn wherever the sequence plays. A spawnable stays one, its Spawned track
+ * gone: the Sequencer previews it on its spawn, which the game never builds (`castSequence`).
  */
 export function markPlayer(sequence: Sequence, ids: readonly string[], player: boolean): Sequence {
   const marked = new Set(ids)
@@ -773,7 +779,7 @@ export function markPlayer(sequence: Sequence, ids: readonly string[], player: b
     bindings: sequence.bindings.map(binding => {
       if (!marked.has(binding.id)) return binding
       const { player: _was, ...own } = binding
-      return player ? { ...own, player: true } : own
+      return player ? { ...unspawned(own), player: true } : own
     }),
   }
 }

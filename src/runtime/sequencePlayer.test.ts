@@ -396,7 +396,7 @@ describe('a sequence played in the game, on the engine’s own player', () => {
     const remove = vi.fn()
     const player = createSequencePlayer('Intro', sequence, {
       ...run.host,
-      spawn: actor => ({ actor, object: fakeObject(), remove }),
+      spawn: actor => ({ actor, object: fakeObject(), presence: { spawned: true }, remove }),
     })
     player.handle.play()
     await settle()
@@ -404,6 +404,33 @@ describe('a sequence played in the game, on the engine’s own player', () => {
     player.handle.stop()
     await settle()
     expect(remove).toHaveBeenCalledOnce()
+  })
+
+  // A Spawned track at 0 left the spawnable in the game: the engine's track writes the actor's own
+  // switch, the one the game's spawn handed back.
+  it('hands its spawnables’ Spawned tracks the switch each spawn put it in the world with', async () => {
+    const crate = createActor('mesh', { name: 'Crate' })
+    const carried = spawnActors(
+      bindActors({ ...emptySequence('cinematic', 'level'), end: 2 * SECOND }, [crate], ids),
+      [crate],
+    )
+    const made = ensureTrack(carried, crate, { property: 'spawned' }, ids)
+    const sequence = setKeys(made.sequence, made.trackId, SECOND, [0])
+    const run = host([])
+    const presence = { spawned: true }
+    const player = createSequencePlayer('Intro', sequence, {
+      ...run.host,
+      spawn: actor => ({ actor, object: fakeObject(), presence, remove: vi.fn() }),
+    })
+    player.handle.play()
+    await settle()
+    const [spec] = run.recorder.specs
+    expect(spec?.tracks.find(track => track.kind === 'bool')).toMatchObject({
+      target: presence,
+      property: 'spawned',
+      channel: { keys: [{ time: 0, value: false }] },
+    })
+    player.dispose()
   })
 
   /** A player on a sequence of one model that is still loading, and the call that says it has. */
@@ -779,7 +806,7 @@ describe('a sequence played in the game, on the engine’s own player', () => {
     const remove = vi.fn()
     const player = createSequencePlayer('Intro', spawnActors(bound, [crate]), {
       ...run.host,
-      spawn: actor => ({ actor, object: fakeObject(), remove }),
+      spawn: actor => ({ actor, object: fakeObject(), presence: { spawned: true }, remove }),
     })
     player.onCourse(course => {
       if (course === 'finished') throw new Error('broken')

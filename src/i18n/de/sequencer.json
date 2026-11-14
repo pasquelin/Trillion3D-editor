@@ -73,13 +73,15 @@
       "transform": "Transformation",
       "visible": "Sichtbarkeit",
       "active": "Aktiv",
-      "animation": "Animation"
+      "animation": "Animation",
+      "spawned": "Erzeugt"
     },
     "propertyHint": {
       "transform": "Wo der Akteur steht, wie er gedreht ist und seine Größe, Achse für Achse",
       "visible": "Zeigt oder verbirgt den Akteur von einem Key zum nächsten, ohne Überblendung",
       "active": "Aktiviert oder deaktiviert den Partikeleffekt von einem Key zum nächsten: bei 0 erzeugt er keine Partikel mehr, die vorhandenen laufen bis zum Ende ihrer Lebensdauer aus",
-      "animation": "Die Clips, die die Figur abspielt, als Blöcke auf der Spur, über ihrer eigenen Animation: Sie werden ineinander und in ihre eigene überblendet"
+      "animation": "Die Clips, die die Figur abspielt, als Blöcke auf der Spur, über ihrer eigenen Animation: Sie werden ineinander und in ihre eigene überblendet",
+      "spawned": "Lässt den Akteur, den die Sequenz erzeugt, existieren, von einem Key zum nächsten: bei 0 verlässt er die Welt — nicht gezeichnet, ohne Licht, ohne Ton —, bei 1 kehrt er in der Pose zurück, die seine Spuren ihm geben. Ohne diese Spur existiert er vom Start der Wiedergabe bis zum Stopp — in einer Untersequenz für die Dauer ihres Abschnitts"
     },
     "fieldHint": "Die Engine-Einstellung {{name}} des Akteurs, per Keys über die Sequenz hinweg animiert",
     "unbind": "{{name}} aus der Sequenz entfernen",
@@ -178,7 +180,8 @@
       "r": "Rot",
       "g": "Grün",
       "b": "Blau",
-      "active": "Aktiv"
+      "active": "Aktiv",
+      "spawned": "Erzeugt"
     },
     "channelHint": {
       "locationX": "Wo der Akteur auf der X-Achse steht, in Metern, zu diesem Zeitpunkt",
@@ -194,7 +197,8 @@
       "r": "Der Rotanteil der Farbe zu diesem Zeitpunkt, von 0 bis 1",
       "g": "Der Grünanteil der Farbe zu diesem Zeitpunkt, von 0 bis 1",
       "b": "Der Blauanteil der Farbe zu diesem Zeitpunkt, von 0 bis 1",
-      "active": "Angehakt erzeugt der Effekt ab diesem Key Partikel; nicht angehakt erzeugt er keine mehr, und die fliegenden beenden ihr Leben"
+      "active": "Angehakt erzeugt der Effekt ab diesem Key Partikel; nicht angehakt erzeugt er keine mehr, und die fliegenden beenden ihr Leben",
+      "spawned": "Angehakt ist der Akteur ab diesem Key in der Welt; ohne Haken verlässt er sie bis zum nächsten Key"
     },
     "arrive": "Eingangssteigung (/s)",
     "arriveHint": "Um wie viel sich der Wert pro Sekunde ändert, wenn die Kurve am Key ankommt: 0 flach, positiv steigend, negativ fallend",
@@ -272,6 +276,8 @@
     "subStartHint": "Der Zeitpunkt dieser Sequenz, an dem die Untersequenz beginnt",
     "subOffsetHint": "Die von ihrem eigenen Anfang an übersprungenen Sekunden der Untersequenz: Bei 2 beginnt sie an ihrer 2. Sekunde",
     "subDurationHint": "Wie viele Sekunden davon gespielt werden: Was darüber hinausgeht, wird abgeschnitten",
+    "subBias": "Priorität",
+    "subBiasHint": "Wer gewinnt, wenn diese Untersequenz und die Sequenz, die sie enthält, dieselbe Einstellung eines Akteurs animieren oder jede einen Kameraschnitt im Bild hat: Die höhere Priorität gewinnt. Die eigenen Spuren dieser Sequenz zählen als 0 und gewinnen bei Gleichstand. Setzen Sie 1, damit die Untersequenz Vorrang hat",
     "spawnable": "In Spawnable umwandeln",
     "spawnableHint": "Der Akteur verlässt die Szene, und die Sequenz trägt ihn: Sie erzeugt ihn beim Abspielen und entfernt ihn beim Anhalten",
     "sceneOnly": "Dieser Akteur gehört nur zur Szene: Eine Sequenz trägt weder Spielerstart, Auslöser, Gruppe, Physik-Constraint, Audio-Volumen noch Sequenzabspieler.",

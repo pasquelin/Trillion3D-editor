@@ -9,6 +9,7 @@ import {
   createActorHandle,
   fall,
   modelIn,
+  nothing,
   ownOf,
   unbornHandle,
   type ActorCore,
@@ -663,11 +664,12 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
           { engine, scene, parent: scene, assets: host.assets, options: { editor: false, world } },
           actor,
         )
-        const { object } = built
+        const { object, presence } = built
         // A spawned model plays its own animation and the sequence's track, as a placed one does;
         // not an actor of the scene's (no handle, no script), but a source as the start gives one.
+        let source = streaming.adopt(actor, object)
         const drops = [
-          streaming.adopt(actor, object),
+          () => source(),
           ...(actor.kind === 'model'
             ? [animators.adopt(actor, object), ragdolls.adopt(actor, object)]
             : []),
@@ -675,6 +677,19 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         return {
           actor,
           object,
+          // Out of the world (its Spawned track, its section), its node is off the scene — its
+          // ragdoll out of the physics with it — and its source streams nothing until it is back.
+          presence: {
+            get spawned() {
+              return presence.spawned
+            },
+            set spawned(on: boolean) {
+              if (on === presence.spawned) return
+              presence.spawned = on
+              source()
+              source = on ? streaming.adopt(actor, object) : nothing
+            },
+          },
           // Each part on its own, then the stand-in, though one refuses: the first refusal said after.
           remove: () => runEach([...drops, () => built.remove()], step => step()),
         }

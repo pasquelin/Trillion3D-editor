@@ -5,10 +5,16 @@ import { runEach } from '@shared/collections'
 import { nothing, ownOf } from './actors'
 import { buildActor, loadModel, type AssetSource, type BuildOptions } from './build'
 import { destroyForGood } from './objectGone'
+import type { Presence } from './sequenceSpec'
 
 /** An actor no scene file holds, standing in a world until it is taken away. */
 type StandIn = {
   readonly object: Object3D
+  /**
+   * In the world or out of it, its node kept off its parent meanwhile — not drawn, nor its light
+   * nor its sound, a ragdoll of it out of the physics: what a sequence's Spawned track writes.
+   */
+  readonly presence: Presence
   /** Takes it away whole; once. */
   remove(): void
 }
@@ -35,9 +41,21 @@ export function standIn(place: StandInPlace, actor: Actor): StandIn {
   const own = ownOf(object)
   parent.add(object)
   let standing = true
+  let present = true
   void loadModel(scene, object, assets, () => standing)
   return {
     object,
+    presence: {
+      get spawned() {
+        return present
+      },
+      set spawned(on: boolean) {
+        if (!standing || on === present) return
+        present = on
+        if (on) parent.add(object)
+        else object.removeFromParent()
+      },
+    },
     remove() {
       if (!standing) return
       standing = false
@@ -62,15 +80,19 @@ export function createStandIns(place: StandInPlace) {
     objectOf: (id: string): Object3D | null => byActor.get(id) ?? null,
     /**
      * `actor` built in the view; what takes it out of the view at once, its node kept for a
-     * sequence that still binds it (`detach`), and what takes it away whole (`remove`). Nothing
-     * once the view closed: a sequence made again a frame later builds nothing in a world gone.
+     * sequence that still binds it (`detach`), what puts it in the view or out of it as the
+     * sequence previewed says, given out all the while (`presence`), and what takes it away whole
+     * (`remove`). Nothing once the view closed: a sequence made again a frame later builds nothing
+     * in a world gone.
      */
-    add(actor: Actor): { detach(): void; remove(): void } {
-      if (closed) return { detach: nothing, remove: nothing }
+    add(actor: Actor): { detach(): void; remove(): void; presence: Presence } {
+      if (closed) return { detach: nothing, remove: nothing, presence: { spawned: false } }
       const made = standIn(place, actor)
       standing.add(made)
       byActor.set(actor.id, made.object)
       world.invalidate()
+      /** Out of the view for good (`detach`): what a sequence still binding it writes is let be. */
+      let detached = false
       /** Given out no more: what objectOf says of its actor is another's, or none. */
       const forget = () => {
         if (byActor.get(actor.id) === made.object) byActor.delete(actor.id)
@@ -79,9 +101,20 @@ export function createStandIns(place: StandInPlace) {
         detach() {
           // Taken away already, or with its view.
           if (!standing.has(made)) return
+          detached = true
           forget()
           made.object.removeFromParent()
           world.invalidate()
+        },
+        presence: {
+          get spawned() {
+            return made.presence.spawned
+          },
+          set spawned(on: boolean) {
+            if (detached || !standing.has(made) || on === made.presence.spawned) return
+            made.presence.spawned = on
+            world.invalidate()
+          },
         },
         remove() {
           // Taken away with its view already: its world may be gone.

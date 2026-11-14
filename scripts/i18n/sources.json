@@ -19970,13 +19970,15 @@
     "transform": "de562b",
     "visible": "098edc",
     "active": "95b5cf",
-    "animation": "1ac879"
+    "animation": "1ac879",
+    "spawned": "57a1a8"
    },
    "propertyHint": {
     "transform": "db948d",
     "visible": "4bb331",
     "active": "fadbfa",
-    "animation": "061587"
+    "animation": "061587",
+    "spawned": "d47f36"
    },
    "fieldHint": "49ee38",
    "unbind": "0a38e9",
@@ -20075,7 +20077,8 @@
     "r": "cd2471",
     "g": "7c02c2",
     "b": "aa0b21",
-    "active": "95b5cf"
+    "active": "95b5cf",
+    "spawned": "57a1a8"
    },
    "channelHint": {
     "locationX": "a72ca5",
@@ -20091,7 +20094,8 @@
     "r": "fcd9d6",
     "g": "6e3abc",
     "b": "38a49e",
-    "active": "849da1"
+    "active": "849da1",
+    "spawned": "9f9020"
    },
    "arrive": "db5039",
    "arriveHint": "b4bd50",
@@ -20169,6 +20173,8 @@
    "subStartHint": "ec767f",
    "subOffsetHint": "6debdb",
    "subDurationHint": "c611a7",
+   "subBias": "776ec9",
+   "subBiasHint": "f284d4",
    "spawnable": "51ca9e",
    "spawnableHint": "d2ed35",
    "sceneOnly": "9921a9",
