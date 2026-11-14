@@ -10,7 +10,7 @@ import { SECOND } from '@shared/domain/time'
 import type { Engine } from '@/engine/loadEngine'
 import { createActor } from '@/model/factory'
 import type { Actor } from '@/model/level'
-import { emptySequence, type Sequence } from '@/model/sequence'
+import { emptySequence, type EventThen, type Sequence } from '@/model/sequence'
 import {
   addCut,
   bindActors,
@@ -166,6 +166,10 @@ function cinematic(box: Actor, camera: Actor): Sequence {
 /** Lets the player's calls, which wait for the engine's sequence to be made, run. */
 const settle = () => new Promise<void>(done => setTimeout(done, 0))
 
+/** The event keys of what the engine was given to play. */
+const eventKeys = (spec: SequenceSpec | undefined) =>
+  spec?.tracks.flatMap(track => (track.kind === 'event' ? track.keys : [])) ?? []
+
 describe('a sequence played in the game, on the engine’s own player', () => {
   const box = createActor('mesh', { name: 'Box' })
   const camera = createActor('camera', { name: 'Cam' })
@@ -225,6 +229,68 @@ describe('a sequence played in the game, on the engine’s own player', () => {
       ['SequenceFinished', { sequence: 'Intro' }],
     ])
     expect(finished).toHaveBeenCalledOnce()
+  })
+
+  it('does what an event says then as the engine tells it, putting none of it on the bus', async () => {
+    const run = host([box, camera])
+    const then: EventThen = { kind: 'openScene', travel: { scene: 'Scenes/Town.scene.json' } }
+    // A repeater, told at every frame of its span: what it does then, once, at its start.
+    const sequence = putEvent(cinematic(box, camera), {
+      id: 'door',
+      at: SECOND,
+      until: 1.2 * SECOND,
+      name: 'Door',
+      then,
+    })
+    const follow = vi.fn()
+    const player = createSequencePlayer('Intro', sequence, run.host, { follow })
+    player.handle.play()
+    await settle()
+    const keys = eventKeys(run.recorder.specs[0])
+    expect(keys).toEqual([
+      { time: 1, name: 'Door', payload: then },
+      { time: 1.5, name: 'OpenDoor', payload: null },
+    ])
+    for (const key of keys) run.recorder.hear(key.name, key.payload, key.time)
+    run.recorder.hear('Door', null, 1.1)
+    expect(follow).toHaveBeenCalledOnce()
+    expect(follow).toHaveBeenCalledWith(then, 'Door')
+    expect(run.emitted).toEqual([
+      ['OpenDoor', null],
+      ['Door', null],
+    ])
+  })
+
+  it('is skipped by its handle as by its key: what the events passed do then is done', async () => {
+    const run = host([box, camera])
+    const then: EventThen = { kind: 'playSequence', sequence: 'Outro' }
+    const sequence = putEvent(cinematic(box, camera), {
+      id: 'next',
+      at: SECOND,
+      name: 'Next',
+      then,
+    })
+    const follow = vi.fn()
+    const player = createSequencePlayer('Intro', sequence, run.host, { follow })
+    const finished = vi.fn()
+    player.handle.onFinished(finished)
+    player.handle.play()
+    await settle()
+    const keys = eventKeys(run.recorder.specs[0])
+    // The engine's sweep: each key up to where the head is taken told, in order.
+    run.recorder.sequence.playTo = time => {
+      for (const key of keys) if (key.time <= time) run.recorder.hear(key.name, key.payload)
+    }
+    player.handle.skip()
+    await settle()
+    expect(follow).toHaveBeenCalledOnce()
+    expect(follow).toHaveBeenCalledWith(then, 'Next')
+    expect(finished).toHaveBeenCalledOnce()
+    expect(run.emitted).toEqual([
+      ['Next', null],
+      ['OpenDoor', null],
+      ['SequenceFinished', { sequence: 'Intro' }],
+    ])
   })
 
   it('writes its frame again after the scripts, without moving the head', async () => {
@@ -619,6 +685,49 @@ describe('a sequence played in the game, on the engine’s own player', () => {
     expect(player.handle.playing).toBe(true)
   })
 
+  it('tells the bus nothing more once a script stopped the play on an earlier event of the sweep', async () => {
+    const run = host([box, camera])
+    const sequence = putEvent(cinematic(box, camera), { id: 'halt', at: SECOND, name: 'Halt' })
+    const player = createSequencePlayer('Intro', sequence, {
+      ...run.host,
+      emit: (event, data) => {
+        run.host.emit(event, data)
+        if (event === 'Halt') player.handle.stop()
+      },
+    })
+    player.handle.play()
+    await settle()
+    // One sweep passing both, as a long frame or a skip does.
+    for (const key of eventKeys(run.recorder.specs[0]))
+      run.recorder.hear(key.name, key.payload, key.time)
+    expect(run.emitted).toEqual([['Halt', null]])
+  })
+
+  it('lets go of all it brought when a listener of its end disposes it, a course listener failing', async () => {
+    const crate = createActor('mesh', { name: 'Crate' })
+    const bound = bindActors(
+      { ...emptySequence('cinematic', 'level'), end: 2 * SECOND },
+      [crate],
+      ids,
+    )
+    const run = host([])
+    const remove = vi.fn()
+    const player = createSequencePlayer('Intro', spawnActors(bound, [crate]), {
+      ...run.host,
+      spawn: actor => ({ actor, object: fakeObject(), remove }),
+    })
+    player.onCourse(course => {
+      if (course === 'finished') throw new Error('broken')
+    })
+    player.handle.onFinished(() => player.dispose())
+    player.handle.play()
+    await settle()
+    run.recorder.finish()
+    expect(run.recorder.calls).toContain('dispose')
+    expect(remove).toHaveBeenCalledOnce()
+    expect(run.host.log).toHaveBeenCalledWith('error', expect.stringContaining('broken'))
+  })
+
   it('tells the bus nothing once let go, a skip still waiting', async () => {
     const run = host([box, camera])
     const player = createSequencePlayer('Intro', cinematic(box, camera), run.host)
@@ -661,6 +770,8 @@ describe('a sequence played in the game, on the engine’s own player', () => {
     loaded()
     await settle()
     // Held, not playing: the event on its head has not been told, and will be on the next play.
+    player.handle.play()
+    await settle()
     run.recorder.hear('Door', null, 1)
     expect(run.emitted).toEqual([['Door', null]])
   })

@@ -6,6 +6,8 @@ import type { InputMap } from '@shared/domain/inputMap'
 import { actionNamed, defineAction, registerActions } from '@/core/actions/registry'
 import { at, createActor, emptyLevel, meshActor } from '@/model/factory'
 import type { Actor } from '@/model/level'
+import { emptySequence } from '@/model/sequence'
+import { putEvent } from '@/model/sequenceEdits'
 import { INPUT_MAP_VERSION } from '@/runtime/inputMap'
 import { closeLevel, openLevel } from '@/stores/level'
 import { useProjectStore, watchedFileSystem } from '@/stores/project'
@@ -123,6 +125,34 @@ describe('the Problems panel', () => {
     fireEvent.click(row)
 
     await waitFor(() => expect(selected).toEqual([[crate.id]]))
+  })
+
+  it('names an event of a played sequence leading to a scene the project lacks', async () => {
+    const intro = putEvent(emptySequence('cinematic', null), {
+      id: 'e1',
+      at: 0,
+      name: 'Leave',
+      then: { kind: 'openScene', travel: { scene: 'Scenes/Gone.scene.json' } },
+    })
+    useProjectStore.setState({
+      fs: watchedFileSystem(
+        memoryFileSystem({ 'Sequences/Intro.seq.json': JSON.stringify(intro) }),
+      ),
+    })
+    const player = {
+      ...createActor('sequencePlayer', { name: 'Opening' }),
+      sequence: 'Sequences/Intro.seq.json',
+    }
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [player] })
+    render(<Problems />)
+
+    const row = await screen.findByRole('button', { name: /Scenes\/Gone\.scene\.json/ })
+    expect(row.textContent).toContain(
+      'L’évènement « Leave » de la séquence Intro.seq.json, à laquelle mène le lecteur « Opening », renvoie à Scenes/Gone.scene.json',
+    )
+    fireEvent.click(row)
+
+    await waitFor(() => expect(selected).toEqual([[player.id]]))
   })
 
   it('says it no more once the file is there', async () => {

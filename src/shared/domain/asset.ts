@@ -35,6 +35,9 @@ export const PAWNS: readonly AssetType[] = ['pawn']
 /** What the fields naming a scene take. */
 export const SCENES: readonly AssetType[] = ['level']
 
+/** What the fields naming a Level Sequence take. */
+export const SEQUENCES: readonly AssetType[] = ['levelSequence']
+
 /** The asset a project file is, its kind read from its name unless the caller already knows it. */
 export function assetOfPath(path: string, type: AssetType = assetKindOf(path)): Asset {
   return { id: path, type, name: basename(path) }

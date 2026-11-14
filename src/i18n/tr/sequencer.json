@@ -137,6 +137,9 @@
     "eventForwardsHint": "Oynatma kafası olayı normal oynatmada geçtiğinde olayı bildirir.",
     "eventBackwards": "Geri",
     "eventBackwardsHint": "Oynatma kafası olayı ters oynatmada geçtiğinde olayı bildirir.",
+    "eventThenHint": "Oynatma kafası bu olayı geçtiğinde oyunun yaptığı şey; olayı betiklere bildirmenin yanı sıra, yazılacak kod olmadan: hiçbir şey, oyuncuyu başka bir sahneye götürmek veya bir sekans oynatmak. Her geçişte, bir döngünün her turunda ve sekans tuşuyla atlandığında, olay nasıl bildiriliyorsa öyle; Sequencer’ın önizlemesinde asla.",
+    "eventSceneHint": "Oynatma kafası bu olayı geçtiğinde oyuncunun götürüldüğü sahne, bir tetikleyicinin kapısından geçer gibi.",
+    "eventSequenceHint": "Oynatma kafası bu olayı geçtiğinde oynatılan sekans, bu sekans ise devam eder: bunu oynatan sahnenin ilk Sekans oynatıcısı tarafından, kendi ayarlarıyla, yoksa tek başına, bir kez.",
     "weightModes": {
       "none": "Yok",
       "noneHint": "İki teğet, segmentin üçte birini tutamaç olarak kullanır",

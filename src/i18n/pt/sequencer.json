@@ -137,6 +137,9 @@
     "eventForwardsHint": "Anuncia o evento quando o cursor de reprodução o passa em reprodução normal.",
     "eventBackwards": "Para trás",
     "eventBackwardsHint": "Anuncia o evento quando o cursor de reprodução o passa em reprodução invertida.",
+    "eventThenHint": "O que o jogo faz quando o cursor de reprodução passa por este evento, além de anunciá-lo aos scripts, sem código para escrever: nada, levar o jogador a outra cena ou reproduzir uma sequência. A cada passagem, a cada volta de um loop e quando a sequência é pulada pela sua tecla, como o evento é anunciado; nunca na pré-visualização do Sequenciador.",
+    "eventSceneHint": "A cena para a qual o jogador é levado quando o cursor de reprodução passa por este evento, como pela porta de um gatilho.",
+    "eventSequenceHint": "A sequência reproduzida quando o cursor de reprodução passa por este evento, e esta continua: pelo primeiro Reprodutor de sequência da cena que a reproduz, com as próprias configurações, senão sozinha, uma vez.",
     "weightModes": {
       "none": "Nenhum",
       "noneHint": "As duas tangentes usam um terço do segmento como alça",

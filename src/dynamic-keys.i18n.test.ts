@@ -118,6 +118,7 @@ import {
 import { entriesOf, familiesOf, familyKey, LIBRARY_KINDS } from '@/features/library/libraryCatalog'
 import { PARTICLE_TEMPLATES } from '@/model/particleTemplates'
 import {
+  EVENT_THEN_KINDS,
   INTERPOLATIONS,
   TANGENT_MODES,
   TRACK_FACTS,
@@ -550,6 +551,8 @@ const COMPOSED_KEYS: readonly string[] = [
   'place.categories.cinematic',
   ...SEQUENCE_PLAYER_STARTS.map(start => `details.sequencePlayer.starts.${start}`),
   ...SEQUENCE_PLAYER_ENDS.map(end => `details.sequencePlayer.ends.${end}`),
+  // An event's « then » says what it does by the same words.
+  ...EVENT_THEN_KINDS.map(kind => `details.sequencePlayer.ends.${kind}`),
   ...['loop', 'playRate', 'pauseAtEnd', 'lockControls', 'hidePlayer', 'hideHud', 'skipKey'].flatMap(
     field => [
       `details.sequencePlayer.fields.${field}`,
