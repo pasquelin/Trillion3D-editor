@@ -6,6 +6,7 @@ import type { EngineTarget } from '@/model/engineFields'
 import type { Actor } from '@/model/level'
 import { openLevel, undoLevel, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
+import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import schema from '../../../public/engine/schema.json'
 import { ENGINE_ACTIONS } from './actions'
@@ -232,5 +233,22 @@ describe('engine fields on an actor of a kind that holds none', () => {
     })
     expect(cleared.ok).toBe(true)
     expect(engineOf('c')?.object?.renderCustomDepth).toBeUndefined()
+  })
+})
+
+describe("a camera's lens, as an agent reads it", () => {
+  // What a camera actor's `cine` names: the engine's cine camera's fields, its own table's.
+  it('lists the cine camera’s fields with their defaults, bounds and units', async () => {
+    // Their sentences beside them, as the page fetches both.
+    await serveEngineSchema()
+    const read = await runAction('engine.schema', { cineCamera: true })
+    if (!read.ok) throw new Error(read.error)
+
+    expect(read.data).toMatchObject({
+      focalLength: { type: 'number', default: 35, unit: 'millimetres' },
+      bladeCount: { type: 'integer', min: 4, max: 16 },
+      focusMethod: { type: 'enum', values: ['doNotOverride', 'manual', 'disable'] },
+    })
+    expect(read.data).toHaveProperty('aperture.description', expect.stringMatching(/f-stop/))
   })
 })

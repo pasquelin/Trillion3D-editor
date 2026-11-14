@@ -1,18 +1,20 @@
 import type { Camera, Object3D, Quaternion, Vector3 } from 'trillion3d'
-import type { Engine } from '@/engine/loadEngine'
-import type { Vec3 } from '@/model/level'
+import { cineCamera, type Engine } from '@/engine/loadEngine'
+import type { ActorOf, Vec3 } from '@/model/level'
 import type { SequenceBinding } from '@/model/sequence'
-import { lendActorFocus } from './cameraFocus'
-import { applyLens, lensOf } from './lens'
+import { trackActorFocus } from './cameraFocus'
+import { applyLens, dressCine, isCine, isCineField, lensOf } from './lens'
+import { warnRefused } from './objectFields'
 import type { ComposedSequence } from './sequenceCompose'
 import type { BoundActor } from './sequenceSpec'
 
 /**
  * The engine cameras a sequence's cuts look through: one for each camera actor, with the actor's
- * lens, standing where the actor does (`follow`). A camera of its own rather than one hung under
- * the actor's node: a node's scale, or a parent's, would skew or mirror the view; the view takes
- * the actor's world position and rotation only — then its binding's aim (`aimsOf`): where it
- * stands by another actor, where it looks.
+ * lens — the engine's cine camera where it names one, focuses on a binding (`focusOn`) or a track
+ * keys its lens —, standing where the actor does (`follow`). A camera of its own rather than one
+ * hung under the actor's node: a node's scale, or a parent's, would skew or mirror the view; the
+ * view takes the actor's world position and rotation only — then its binding's aim (`aimsOf`):
+ * where it stands by another actor, where it looks, what it keeps in focus.
  */
 
 /** A camera binding's aim as it plays: its targets by the actors that play them (`aimsOf`). */
@@ -20,6 +22,8 @@ export type CameraAim = {
   lookAt: { actorId: string; offset: Vec3; speed: number } | null
   /** `keyed`: the location axes its transform track keys, read relative to the target. */
   follow: { actorId: string; offset: Vec3; keyed: readonly boolean[] } | null
+  /** The point its focus tracks (`trackActorFocus`). */
+  focus: { actorId: string; offset: Vec3 } | null
 }
 
 const NO_OFFSET: Vec3 = [0, 0, 0]
@@ -35,7 +39,8 @@ const keyedAxes = (binding: SequenceBinding, axes: boolean[]) => {
  * sequence's bindings, by the actors that play them — the pawn for a Player binding, in the game
  * once cast —, the aim of the sequence that writes last (`passes`: the higher bias, the outer
  * sequence at a tie) over the others'. A target its sequence no longer binds, or that plays
- * nothing there (a Player binding with no pawn), is left out: the camera as keyed.
+ * nothing there (a Player binding with no pawn), is left out: the camera as keyed, focusing as its
+ * actor says.
  */
 export function aimsOf(composed: ComposedSequence): ReadonlyMap<string, CameraAim> {
   const aims = new Map<string, CameraAim>()
@@ -50,10 +55,11 @@ export function aimsOf(composed: ComposedSequence): ReadonlyMap<string, CameraAi
       keyed.set(binding.actorId, axes)
       keyedAxes(binding, axes)
       if (aims.has(binding.actorId)) continue
-      const { lookAt, follow } = binding
+      const { lookAt, follow, focusOn } = binding
       const looked = lookAt ? actorOf(lookAt.bindingId) : null
       const followed = follow ? actorOf(follow.bindingId) : null
-      if (!looked && !followed) continue
+      const focused = focusOn ? actorOf(focusOn.bindingId) : null
+      if (!looked && !followed && !focused) continue
       aims.set(binding.actorId, {
         lookAt: looked
           ? { actorId: looked, offset: lookAt?.offset ?? NO_OFFSET, speed: lookAt?.speed ?? 0 }
@@ -61,6 +67,7 @@ export function aimsOf(composed: ComposedSequence): ReadonlyMap<string, CameraAi
         follow: followed
           ? { actorId: followed, offset: follow?.offset ?? NO_OFFSET, keyed: axes }
           : null,
+        focus: focused ? { actorId: focused, offset: focusOn?.offset ?? NO_OFFSET } : null,
       })
     }
   }
@@ -77,11 +84,28 @@ type Made = {
   owed: number
 }
 
+/** The camera actors whose lens a track of `composed` keys: what its cine camera holds alone. */
+function lensKeyed(composed: ComposedSequence): ReadonlySet<string> {
+  const keyed = new Set<string>()
+  for (const { sequence } of composed.passes)
+    for (const binding of sequence.bindings)
+      if (
+        binding.tracks.some(
+          track =>
+            track.property === 'field' && track.target === 'camera' && isCineField(track.field),
+        )
+      )
+        keyed.add(binding.actorId)
+  return keyed
+}
+
 export function createCutCameras(
   engine: Engine,
   bound: (actorId: string) => BoundActor | null,
-  aims: ReadonlyMap<string, CameraAim>,
+  composed: ComposedSequence,
 ) {
+  const aims = aimsOf(composed)
+  const keyed = lensKeyed(composed)
   const made = new Map<Camera, Made>()
   /** What an aim works with, made at the first: nothing made per frame. */
   let work: { point: Vector3; origin: Vector3; turn: Quaternion } | null = null
@@ -147,6 +171,14 @@ export function createCutCameras(
     camera.quaternion.copy(entry.turn)
   }
 
+  /** `actor`'s cine camera, a perspective one's; an orthographic one has no lens. */
+  const cineOf = (actor: ActorOf<'camera'>): Camera => {
+    if (actor.projection === 'orthographic') return engine.camera.perspective()
+    const camera = cineCamera()
+    warnRefused(camera, actor.name, dressCine(camera, actor))
+    return camera
+  }
+
   /** Puts a camera where its actor stands now, then aims it; the engine writes the pose into it. */
   const place = (camera: Camera, entry: Made) => {
     const actor = bound(entry.actorId)
@@ -165,10 +197,12 @@ export function createCutCameras(
       for (const [camera, entry] of made) if (entry.actorId === actorId) return camera
       const target = bound(actorId)
       if (!target || target.actor.kind !== 'camera') return null
-      const camera: Camera = engine.camera.perspective({ fov: target.actor.fov })
-      applyLens(camera, lensOf(target.actor))
-      lendActorFocus(camera, target.actor, trackerOf())
+      const { actor } = target
       const aim = aims.get(actorId) ?? null
+      const cine = keyed.has(actorId) || aim?.focus || isCine(actor)
+      const camera = cine ? cineOf(actor) : engine.camera.perspective()
+      applyLens(camera, lensOf(actor))
+      trackActorFocus(camera, actor, trackerOf(), aim?.focus)
       const eases = (aim?.lookAt?.speed ?? 0) > 0
       const entry: Made = {
         actorId,

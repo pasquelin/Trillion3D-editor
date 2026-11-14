@@ -6,7 +6,7 @@ import { pageMixer } from '@/runtime/audio/pageMixer'
 import { pageContext, soundLoader } from '@/runtime/audio/pageContext'
 import { createBlendCamera, shotBlends, type EasedShot } from '@/runtime/cutBlend'
 import type { ComposedSequence } from '@/runtime/sequenceCompose'
-import { aimsOf, createCutCameras } from '@/runtime/sequenceCameras'
+import { createCutCameras } from '@/runtime/sequenceCameras'
 import {
   loopCountOf,
   modelWaits,
@@ -223,7 +223,7 @@ export function createSequencePreview(viewport: Viewport) {
     const mine = ++generation
     attempt = { made, state: 'building' }
     const bound = boundIn(frame.level, frame.composed)
-    const cameras = createCutCameras(engine, bound, aimsOf(frame.composed))
+    const cameras = createCutCameras(engine, bound, frame.composed)
     /** The engine's sequence once made, and its shots where one eases: what its blends read. */
     let played: EngineSequence | null = null
     let eased: readonly EasedShot[] | null = null

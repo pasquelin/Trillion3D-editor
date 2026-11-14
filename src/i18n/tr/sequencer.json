@@ -354,7 +354,9 @@
       "cutEaseOut": "Önce bu planın ardında bir boşluk bırakın ya da sonraki planın giriş geçişini ayarlayın: birinden diğerine geçiren odur.",
       "cutBlend": "Önce bu plana bir giriş ya da çıkış geçişi verin.",
       "lookAt": "Önce “Bak” içinde, kameranın kadrajda tuttuğu bağlamayı seçin.",
-      "follow": "Önce “Takip et” içinde, kameranın konumunu izlediği bağlamayı seçin."
+      "follow": "Önce “Takip et” içinde, kameranın konumunu izlediği bağlamayı seçin.",
+      "focusOn": "Önce “Odak hedefi” içinde kameranın net tuttuğu bağı seçin.",
+      "focusLens": "Önce kameranın “Projeksiyon”unu “Perspektif” yapın: ortografik bir kameranın objektifi yoktur, hiçbir şeyi odaklanmaz."
     },
     "markPlayer": "Oyuncu tarafından oynatılır",
     "markPlayerHint": "Bağlama oyuncunun bağlaması olur: sekansın oynadığı her yerde, izleri burada adı geçen aktörden bağımsız olarak oyuncunun oynadığı piyonu canlandırır. Sequencer onu bu aktörde önizler.",
@@ -373,7 +375,11 @@
       "follow": "Takip et",
       "followHint": "Bu kameranın her karede, bağlı bir aktör gibi konumunu izlediği bağlama: anahtarlarının konumu hedefinkinden okunur. Hedefle birlikte dönmez: onu “Bak” hedefler.",
       "followOffset": "Takip ofseti (m)",
-      "followOffsetHint": "Kameranın hedefe göre nerede durduğu, metre cinsinden, dünya eksenlerinde: 0 ; 2 ; 6 onu hedefin iki metre üstünde ve Z ekseninde altı metre ilerisinde tutar."
+      "followOffsetHint": "Kameranın hedefe göre nerede durduğu, metre cinsinden, dünya eksenlerinde: 0 ; 2 ; 6 onu hedefin iki metre üstünde ve Z ekseninde altı metre ilerisinde tutar.",
+      "focusOn": "Odak hedefi",
+      "focusOnHint": "Bu kameranın görünüm olduğu sürece her karede net tuttuğu bağ, oyunda da planlar üzerinden bakışta da: mesafesi, kameranın “Odak yöntemi” ne olursa olsun, bakış doğrultusu boyunca ölçülür; kameranın diyaframı ve geçişi geçerlidir. Hiçbir şey oynatmayan bir hedef son mesafeyi korur.",
+      "focusOffset": "Net nokta (m)",
+      "focusOffsetHint": "Hedefte nereye odaklanılacağı, kaynağından itibaren metre cinsinden ve hedefin kendi eksen takımında: nokta onunla birlikte döner. 0 ; 1,6 ; 0 ayakta duran bir karakterin gözlerini net tutar."
     },
     "log": {
       "playerNoScene": "{{path}}: onu oynatacak hiçbir Sekans oynatıcı yerleştirilmedi, çünkü hiçbir sahne açık değildi. Onu oynatacak sahneyi açın, oraya bir Sekans oynatıcı yerleştirin (Aktör yerleştir), sonra Ayrıntılar’ından bu sekansı seçin.",

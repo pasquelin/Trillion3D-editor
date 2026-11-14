@@ -30,8 +30,9 @@ export function useAimedBinding(path: string, sequence: Sequence | null): Sequen
 
 /**
  * « Aim » of a camera binding: the binding it keeps in frame, the point looked at on it and how
- * fast it turns there; the binding whose place it follows, and how far from it. Each target is
- * another binding of the sequence, the Player binding too.
+ * fast it turns there; the binding whose place it follows, and how far from it; the binding it
+ * keeps in focus, and the point on it. Each target is another binding of the sequence, the Player
+ * binding too.
  */
 export function SequenceSettingsAim({
   path,
@@ -54,9 +55,17 @@ export function SequenceSettingsAim({
         label: other.player ? t('sequencer.aim.player', { name: other.name }) : other.name,
       })),
   ]
-  const { lookAt, follow } = binding
+  // An orthographic camera has no lens: nothing of it comes into focus (`isCine`).
+  const lensless = useActedScene(path, scene => {
+    const actor =
+      binding.spawn ?? scene?.level.actors.find(one => one.id === binding.actorId) ?? null
+    return actor?.kind === 'camera' && actor.projection === 'orthographic'
+  })
+  const { lookAt, follow, focusOn } = binding
   const lookBlocked = lookAt ? undefined : t('sequencer.needs.lookAt')
   const followBlocked = follow ? undefined : t('sequencer.needs.follow')
+  const focusLens = lensless ? t('sequencer.needs.focusLens') : undefined
+  const focusBlocked = focusLens ?? (focusOn ? undefined : t('sequencer.needs.focusOn'))
 
   return (
     <PropertySection title={t('sequencer.aim.title')} scId="sequencer.aim">
@@ -107,6 +116,25 @@ export function SequenceSettingsAim({
         value={follow?.offset ?? ORIGIN}
         defaults={ORIGIN}
         onChange={offset => aim({ follow: { offset } })}
+      />
+      <SelectField
+        label={t('sequencer.aim.focusOn')}
+        {...rowState(t('sequencer.aim.focusOnHint'), focusLens)}
+        scId="sequencer.aimFocusOn"
+        value={focusOn?.bindingId ?? ''}
+        options={targets}
+        onChange={ownGesture((target: string) =>
+          aim({ focusOn: target ? { bindingId: target } : null }),
+        )}
+      />
+      <Vec3Field
+        label={t('sequencer.aim.focusOffset')}
+        hint={t('sequencer.aim.focusOffsetHint')}
+        blocked={focusBlocked}
+        scId="sequencer.aimFocusOffset"
+        value={focusOn?.offset ?? ORIGIN}
+        defaults={ORIGIN}
+        onChange={offset => aim({ focusOn: { offset } })}
       />
     </PropertySection>
   )

@@ -828,27 +828,31 @@ l'éditeur compris ; l'historique est dans git.
 
 ## Une profondeur de champ par caméra
 
-- **Constat** : le moteur dessine une seule profondeur de champ par monde (`effect.depthOfField`,
-  dans `world.effects`), que toutes ses vues prennent, et ni la caméra ni son post-process
-  (`Camera.postProcessSettings`, `CAMERA_POST_PROCESS_SCHEMA`) ne portent de mise au point,
-  d'ouverture ou de capteur, que la caméra de cinéma de l'éditeur de référence écrit dans les
-  réglages de post-process de sa vue. La focale non plus : la passe la déduit de l'angle de vue
-  vertical et de son capteur, dont elle tire la hauteur de la forme de l'image.
-- **En attendant** : une caméra qui fait le point (`focusMethod`) prête sa mise au point à la caméra
-  du moteur qui la montre — plan d'une séquence, fondu entre deux plans (celle du plan le plus
-  proche), caméra du jeu à qui elle prête son objectif (`lendFocus`, `cameraFocus.ts`) —, et à
-  chaque image la caméra à l'antenne pose sa distance, son ouverture, ses lamelles et son capteur
-  sur la passe du monde, par-dessus celle du niveau, dont `post.ts` reste le seul propriétaire : la
-  caméra partie, ce qu'elle avait écrit revient, et la passe faite pour elle s'en va. La largeur de
-  capteur donnée à la passe est la hauteur du capteur fois la forme de l'image dessinée, pour que
-  la passe retrouve la focale de l'objectif. Dans l'éditeur, seule la vue d'une séquence verrouillée
-  sur ses plans la pose (`focusThrough`), tant que son onglet est montré et le post-traitement
-  actif ; la vue de la scène, si elle était montrée en même temps, prendrait la même. Les volets de
-  la vue à quatre et le pilotage d'une caméra gardent la profondeur de champ du niveau.
-- **À ajouter au moteur** : la profondeur de champ parmi les réglages de post-process d'une caméra
-  (distance, ouverture et ouverture la plus grande, lamelles, capteur, compression anamorphique),
-  mêlée par son poids comme les autres et prise par chaque vue qui la regarde ; et, sur la caméra,
-  une focale et un capteur dont l'angle de vue découle.
+- **Constat** : la caméra de cinéma du moteur (`camera.cine`, `CineCamera`) porte la focale,
+  l'ouverture, la mise au point, le capteur et les limites de l'objectif, son angle de vue et sa
+  forme en découlent, et elle donne son objectif à la passe de profondeur de champ qu'on lui tend
+  (`depthOfField`). Mais le moteur ne dessine qu'une passe par monde (`effect.depthOfField`, dans
+  `world.effects`), que toutes ses vues prennent, et le post-process d'une caméra
+  (`Camera.postProcessSettings`) n'en porte aucune. Sa mise au point est manuelle ou absente : pas
+  de suivi d'un acteur (le Tracking de la référence). Elle n'a pas de préréglages de capteur : une
+  taille, sans nom. Elle ne se fait qu'en promesse (`camera.cine`, sa famille chargée au premier
+  usage), et l'angle de vue d'un objectif ne se lit que sur une caméra faite.
+- **En attendant** : une caméra qui nomme un objectif (`cine`) est la caméra de cinéma du moteur —
+  plan d'une séquence, caméra du jeu —, faite à l'instant par copie (`clone`) d'une caméra faite
+  au chargement du moteur (`cineCamera`, `loadEngine.ts`) ; l'éditeur lit l'angle de vue et la
+  forme qu'un objectif donne sur une telle copie (`opticsOf`, `lens.ts`). La caméra à l'antenne
+  qui fait le point reçoit la passe du monde (`focusBy`, `post.ts`, seul propriétaire de la
+  passe) : son objectif s'y pose par-dessus celui du niveau, qui revient quand elle part. Le suivi
+  d'un acteur est la mise au point manuelle, dont l'éditeur écrit la distance à chaque image
+  (`cameraFocus.ts`) ; les préréglages de capteur sont les données de l'éditeur (`SENSORS`). Dans
+  l'éditeur, seule la vue d'une séquence verrouillée sur ses plans tend la passe (`focusThrough`),
+  tant que son onglet est montré et le post-traitement actif ; les volets de la vue à quatre et le
+  pilotage d'une caméra gardent la profondeur de champ du niveau.
+- **À ajouter au moteur** : la profondeur de champ parmi les réglages de post-process d'une caméra,
+  mêlée par son poids et prise par chaque vue qui la regarde ; la mise au point qui suit un nœud
+  (`focusMethod: 'tracking'`, avec un décalage et un lissage) ; les préréglages de capteur de la
+  référence ; une caméra de cinéma faite à l'instant une fois sa famille chargée, ou l'angle de vue
+  d'un objectif lu sans caméra.
 - **Statut** : ouvert.
 
 ## La mesure du GPU d'un monde déjà ouvert

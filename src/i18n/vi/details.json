@@ -277,11 +277,6 @@
     "cameraLens": "Ống kính",
     "cameraFocus": "Lấy nét",
     "focusActorNone": "Không",
-    "focusMethods": {
-      "none": "Không",
-      "manual": "Thủ công",
-      "tracking": "Theo dõi diễn viên"
-    },
     "sensorPresets": {
       "digitalFilm": "Phim kỹ thuật số 16:9",
       "dslr": "DSLR 16:9",
@@ -439,12 +434,11 @@
         "wired": "Một dây nối đã cung cấp giá trị này: hãy gỡ nó ra để đặt tại đây.",
         "wirePosition": "Hãy nối một thứ gì đó vào đầu vào Vị trí của nút này trước.",
         "constrainFirst": "Không có tác dụng khi ảnh đang nhận hình dạng của màn hình: hãy đánh dấu “Giữ tỷ lệ” trước.",
-        "lensFov": "Theo tiêu cự và chiều cao cảm biến trong “Ống kính”: xóa tiêu cự để chỉnh góc nhìn bằng tay.",
-        "lensShape": "Khi có tiêu cự, hình ảnh giữ hình dạng của cảm biến: đổi kích thước cảm biến trong “Ống kính”, hoặc xóa tiêu cự.",
-        "sensorUnused": "Không có tác dụng khi camera chưa có tiêu cự lẫn lấy nét: hãy đặt “Tiêu cự” trước, hoặc chọn một “Phương pháp” lấy nét.",
-        "focusFirst": "Không có tác dụng nếu chưa lấy nét: hãy chọn một “Phương pháp” trong “Lấy nét” trước.",
-        "focusManual": "Hãy đặt “Phương pháp” là “Thủ công” trước.",
-        "focusTracking": "Hãy đặt “Phương pháp” là “Theo dõi diễn viên” trước."
+        "lensFov": "Theo tiêu cự và chiều cao cảm biến trong mục “Ống kính”: hãy đặt tiêu cự về giá trị mặc định để chỉnh góc nhìn bằng tay.",
+        "lensShape": "Khi có tiêu cự, hình ảnh giữ hình dạng của cảm biến và phần cắt khung của nó: hãy đổi chúng trong mục “Ống kính”, hoặc đặt tiêu cự về giá trị mặc định.",
+        "focusFirst": "Không có tác dụng nếu chưa lấy nét: hãy chọn trước một “Phương pháp lấy nét” trong mục “Lấy nét”.",
+        "focusManual": "Hãy đặt “Phương pháp lấy nét” thành “Thủ công” trước.",
+        "focusTracking": "Hãy đặt “Phương pháp lấy nét” thành “Theo dõi Actor” trước."
       }
     },
     "copyProperty": "Sao chép",

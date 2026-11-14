@@ -443,6 +443,18 @@ export const CameraFollow = z.object({
 export type CameraFollow = z.infer<typeof CameraFollow>
 
 /**
+ * Where a camera binding keeps another binding in focus — the reference cine camera's Tracking
+ * focus method, its Actor to Track a binding: the point on it the plane in focus goes through.
+ */
+export const CameraFocusOn = z.object({
+  bindingId: AIM_TARGET,
+  offset: Vec3.optional().describe(
+    "Metres from the target's origin to the point kept in focus, in the target's own frame — turning with it, never scaled —, as the reference's Relative Offset: [0, 1.6, 0] a standing figure's eyes. Absent, its origin",
+  ),
+})
+export type CameraFocusOn = z.infer<typeof CameraFocusOn>
+
+/**
  * An actor of the scene it plays in, by its id — a possessable —, or one it carries (`spawn`), and
  * the tracks that drive it.
  */
@@ -475,6 +487,9 @@ export const SequenceBinding = z.object({
   ),
   follow: CameraFollow.optional().describe(
     'A camera binding: it stands where another binding goes, plus an offset, its keyed location relative to it (levelSequence.aim)',
+  ),
+  focusOn: CameraFocusOn.optional().describe(
+    'A camera binding: it keeps another binding in focus while it is the view, whatever its own focus method, with its own aperture, blades and smoothing (levelSequence.aim)',
   ),
 })
 export type SequenceBinding = z.infer<typeof SequenceBinding>

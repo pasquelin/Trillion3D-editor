@@ -2,7 +2,6 @@ import { SECOND } from '@shared/domain/time'
 import { newId } from '@/helpers/ids'
 import type { ActorOf } from '@/model/level'
 import {
-  CAMERA_FOV,
   emptySequence,
   type Sequence,
   type SequenceTemplate,
@@ -10,14 +9,14 @@ import {
 } from '@/model/sequence'
 import { addCut, ensureTrack } from '@/model/sequenceEdits'
 import { presetOf } from './draft'
-import type { Recipes } from './moves'
+import { lensTrackOf, type Recipes } from './moves'
 import { camerasOf, type PresetScene } from './stage'
 
 /** Each camera bound with what a shot is animated by: where it stands, and its lens. */
 function withCamerasBound(sequence: Sequence, cameras: readonly ActorOf<'camera'>[]): Sequence {
   let next = sequence
   for (const camera of cameras)
-    for (const kind of [{ property: 'transform' }, CAMERA_FOV] satisfies TrackKind[])
+    for (const kind of [{ property: 'transform' }, lensTrackOf(camera)] satisfies TrackKind[])
       next = ensureTrack(next, camera, kind, newId).sequence
   return next
 }

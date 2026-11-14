@@ -27,6 +27,7 @@ type FieldRead = { target: string; field: string; type: string; value: (number |
 
 const lamp = { ...createActor('light', { name: 'Lamp' }), intensity: 3 }
 const box = createActor('mesh', { name: 'Box' })
+const cam = { ...createActor('camera', { name: 'Cam' }), id: 'cam' }
 
 const ok = async (name: string, input: unknown) => {
   const result = await runAction(name, input)
@@ -58,7 +59,7 @@ beforeAll(() => registerActions(SEQUENCE_ACTIONS))
 
 beforeEach(() => {
   useProjectStore.setState({ fs: memoryFileSystem() })
-  openLevel('Scenes/Main.scene.json', addActors(emptyLevel('Main'), [lamp, box]))
+  openLevel('Scenes/Main.scene.json', addActors(emptyLevel('Main'), [lamp, box, cam]))
   // The engine's schema, as the editor fetches it.
   vi.stubGlobal(
     'fetch',
@@ -353,5 +354,31 @@ describe('a field track, by action', () => {
       bindings: { skipped?: Record<string, string> }[]
     }
     expect(frame.bindings[0]?.skipped?.['light.wattage']).toMatch(/no keyable field wattage/)
+  })
+
+  // The engine's cine camera's lens, a camera's own field tracks: the reference's Current Focal
+  // Length, Aperture and Manual Focus Distance, none the editor's.
+  it('keys a camera’s lens as fields of its cine camera, and says when its focus shows nothing', async () => {
+    const path = await sequence()
+    await ok('levelSequence.addKey', {
+      path,
+      actorIds: [cam.id],
+      property: { target: 'camera', field: 'focalLength' },
+      time: 0,
+      values: [50],
+    })
+    await ok('levelSequence.addKey', {
+      path,
+      actorIds: [cam.id],
+      property: { target: 'camera', field: 'focusDistance' },
+      time: 0,
+      values: [3],
+    })
+    const tracks = await tracksOf(path, cam.id)
+    const read = (field: string) => tracks.find(track => track.field === field)
+    expect(read('focalLength')).toMatchObject({ target: 'camera', type: 'number', keys: [0] })
+    expect(read('focalLength')).not.toHaveProperty('skipped')
+    // A camera that hands the depth of field nothing: its keys kept, saying why they show nothing.
+    expect(read('focusDistance')?.skipped).toMatch(/focusMethod doNotOverride/)
   })
 })

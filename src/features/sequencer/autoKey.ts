@@ -88,8 +88,8 @@ function ownAtRest(property: OwnProperty, before: Actor, after: Actor): Actor {
 
 /**
  * Where an edit of an actor lands, the smallest part a Details row writes: one of its own
- * properties (`intensity`), a key of its material (`material.roughness`) or an engine field set
- * by name (`engine.light.mobility`).
+ * properties (`intensity`), a key of its material (`material.roughness`) or of a camera's lens
+ * (`cine.focalLength`), or an engine field set by name (`engine.light.mobility`).
  */
 type Place = readonly string[]
 
@@ -111,7 +111,7 @@ function changedPlaces(was: Actor, now: Actor): Place[] {
     if (OWN_PLACES.has(key)) return []
     const before = valueAt(was, [key])
     const after = valueAt(now, [key])
-    if (key === 'material') return differing(before, after, [key])
+    if (key === 'material' || key === 'cine') return differing(before, after, [key])
     if (key !== 'engine') return [[key]]
     return differing(before, after, [key]).flatMap(([, target = '']) =>
       differing(valueAt(before, [target]), valueAt(after, [target]), [key, target]),

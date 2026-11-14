@@ -233,7 +233,6 @@ describe('a pawn a sequence has moved', () => {
       level,
       { actor, body },
       controlsOf({ drive, dispose: () => {} }),
-      null,
     )
     if (!rig) throw new Error('a vehicle rig')
     physics.velocity.set(0, -9, 0)
@@ -578,6 +577,61 @@ describe('a scene seen around, while a sequence’s cut camera is on air', () =>
     world.camera = game
     rig.viewed?.()
     expect(world.controls.autoUpdate).toBe(true)
+    rig.dispose()
+  })
+})
+
+describe("the game's camera, a camera actor's", () => {
+  /** A world whose camera a camera rig poses, and the rig made for `actors`. */
+  function played(actors: Actor[]) {
+    const own = testEngine.camera.perspective()
+    const world = { camera: own, controls: { kind: 'orbit', autoUpdate: true } }
+    const project = Project.parse({
+      format: 't3d-project',
+      version: 1,
+      id: 'shot',
+      name: 'Shot',
+      description: '',
+      startLevel: 'Scenes/Main.scene.json',
+      created: 1,
+      template: 'blank',
+    })
+    const nodes = new Map(actors.map(actor => [actor.id, testEngine.object.group()]))
+    const rig = createPlayerRig(
+      testEngine,
+      // `as`: the camera and the controller's members a camera rig reads and writes.
+      world as unknown as World,
+      playedLevel(project, { ...emptyLevel('Field'), actors }),
+      id => nodes.get(id) ?? null,
+      {
+        // `as`: the members of the control map a camera rig never reads.
+        input: {} as RigControls['input'],
+        intents: createIntents(),
+        warn: () => {},
+        info: () => {},
+        vehicles: { of: () => null },
+      },
+    )
+    return { own, world, rig }
+  }
+
+  it('is the engine’s cine camera of a camera whose lens is named, framed by its lens', () => {
+    const shot = { ...createActor('camera', { name: 'Shot' }), fov: 90, cine: { focalLength: 85 } }
+    const { own, world, rig } = played([shot])
+
+    expect(world.camera).not.toBe(own)
+    expect(world.camera).toMatchObject({ isCineCamera: true, focalLength: 85 })
+    // The lens's field, its fov aside.
+    expect(world.camera.fov).toBeCloseTo((2 * Math.atan(13.365 / 170) * 180) / Math.PI, 6)
+    rig.dispose()
+  })
+
+  it('stays the world’s own, the actor’s optics written on it, for a camera without a lens', () => {
+    const shot = { ...createActor('camera', { name: 'Shot' }), fov: 70 }
+    const { own, world, rig } = played([shot])
+
+    expect(world.camera).toBe(own)
+    expect(world.camera.fov).toBe(70)
     rig.dispose()
   })
 })

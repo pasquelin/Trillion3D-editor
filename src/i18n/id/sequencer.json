@@ -354,7 +354,9 @@
       "cutEaseOut": "Sisakan dulu jeda setelah potongan ini, atau atur transisi masuk potongan berikutnya: itulah yang berpindah dari satu ke yang lain.",
       "cutBlend": "Beri dulu potongan ini transisi masuk atau transisi keluar.",
       "lookAt": "Pilih dulu, di “Lihat ke”, pengikatan yang dijaga kamera di dalam bingkai.",
-      "follow": "Pilih dulu, di “Ikuti”, pengikatan yang posisinya diikuti kamera."
+      "follow": "Pilih dulu, di “Ikuti”, pengikatan yang posisinya diikuti kamera.",
+      "focusOn": "Pilih dulu pengikatan yang dijaga tetap tajam oleh kamera, di “Fokus pada”.",
+      "focusLens": "Setel dulu “Proyeksi” kamera ke “Perspektif”: kamera ortografis tidak punya lensa, tidak ada bagiannya yang bisa difokuskan."
     },
     "markPlayer": "Dimainkan oleh pemain",
     "markPlayerHint": "Pengikatan menjadi milik pemain: di mana pun sekuens diputar, trek-nya menganimasikan bidak yang dimainkan pemain, apa pun aktor yang disebutkan di sini. Sequencer menampilkan pratinjaunya pada aktor itu.",
@@ -373,7 +375,11 @@
       "follow": "Ikuti",
       "followHint": "Pengikatan yang posisinya diikuti kamera ini, di setiap frame, seperti aktor yang terpasang: posisi kuncinya dibaca dari posisi target. Ia tidak berputar bersama target: “Lihat ke” yang membidiknya.",
       "followOffset": "Jarak ikut (m)",
-      "followOffsetHint": "Di mana kamera berdiri dari target, dalam meter, pada sumbu dunia: 0 ; 2 ; 6 menjaganya dua meter di atas target dan enam meter lebih jauh pada sumbu Z."
+      "followOffsetHint": "Di mana kamera berdiri dari target, dalam meter, pada sumbu dunia: 0 ; 2 ; 6 menjaganya dua meter di atas target dan enam meter lebih jauh pada sumbu Z.",
+      "focusOn": "Fokus pada",
+      "focusOnHint": "Pengikatan yang dijaga tetap tajam oleh kamera ini, di setiap frame, selama ia menjadi tampilan, di dalam game maupun di tampilan melalui shot: jaraknya diukur sepanjang arah pandang, apa pun “Metode” fokus kamera, dengan bukaan dan transisinya. Target yang tidak diputar menjaga jarak terakhir.",
+      "focusOffset": "Titik fokus (m)",
+      "focusOffsetHint": "Di mana memfokus pada target, dalam meter dari titik asalnya dan dalam kerangkanya sendiri: titik ini berputar bersamanya. 0 ; 1,6 ; 0 menjaga mata sosok yang berdiri tetap tajam."
     },
     "log": {
       "playerNoScene": "{{path}}: tidak ada Pemutar sekuens yang ditempatkan untuk memutarnya, karena tidak ada adegan yang terbuka. Buka adegan yang harus memutarnya, tempatkan sebuah Pemutar sekuens di sana (Tempatkan aktor), lalu pilih sekuens ini di Detail-nya.",

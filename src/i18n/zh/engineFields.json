@@ -2557,7 +2557,21 @@
         "fitAspect": "勾选后，正交相机保持其框的高度和中心，宽度取自画面的形状：调整大小的屏幕不会拉伸画面",
         "constrainAspectRatio": "勾选后，无论屏幕如何，画面都保持宽高比所指定的形状，四周留黑边",
         "postProcessBlendWeight": "视图采用相机自身后期处理而非世界后期处理的比例，取值 0 到 1",
-        "projection": "透视下，远处的物体显得更小；正交下，所有物体保持大小不变，相机看到的是其左、右、上、下边界所围成的方盒"
+        "projection": "透视下，远处的物体显得更小；正交下，所有物体保持大小不变，相机看到的是其左、右、上、下边界所围成的方盒",
+        "focalLength": "镜头的焦距，单位为毫米：短焦视野宽广；长焦像长焦镜头一样拉近画面。设置后，它与传感器高度共同决定视角；保持默认值时，视角需手动设置。",
+        "aperture": "对焦时镜头的 f 值：值小（f/1,4）时，只有对焦平面清晰，其余部分虚化；值大（f/16）时，几乎一切都保持清晰。",
+        "focusDistance": "手动对焦时，保持清晰的平面位于镜头前方多少米处。",
+        "sensorWidth": "传感器的宽度，单位为毫米：保持比例的画面会采用传感器的形状，景深也据此计算。",
+        "sensorHeight": "传感器的高度，单位为毫米：与焦距一起决定相机的垂直视角。",
+        "minFocalLength": "镜头能达到的最短焦距，单位为毫米：超出此范围的焦距或视角请求会停在此值。",
+        "maxFocalLength": "镜头能达到的最长焦距，单位为毫米：超出此范围的焦距请求会停在此值。",
+        "minFStop": "镜头的最大光圈，即最小的 f 值：光圈不会低于此值；全开时，虚化光斑为圆形，收小后则呈现光圈叶片的形状。",
+        "maxFStop": "镜头的最小光圈，即最大的 f 值：光圈不会高于此值。",
+        "minimumFocusDistance": "镜头能够对焦的最近距离，单位为毫米：更近的对焦点会停留在此距离。",
+        "squeezeFactor": "变形宽银幕镜头的挤压系数，1 到 2：画面据此解压缩，比传感器更宽，其虚化会沿竖直方向拉长。",
+        "bladeCount": "光圈的叶片数量：它们决定虚化光斑的形状，叶片少时为多边形，叶片多时近似圆盘。",
+        "cropAspectRatio": "传感器画面被裁切成的宽高比：2,39 即宽银幕格式。为 0 时不裁切。",
+        "focusMethod": "当相机作为游戏或序列的视图时，它为景深提供什么：“无”沿用场景自身的设置；“手动”在给定距离处对焦；“跟踪 Actor”无论 Actor 走到哪里都保持其清晰；“已禁用”则关闭景深。"
       }
     },
     "compiler": {
@@ -5279,7 +5293,21 @@
           "fitAspect": "框适配画面",
           "constrainAspectRatio": "固定宽高比",
           "postProcessBlendWeight": "后期处理权重",
-          "projection": "投影"
+          "projection": "投影",
+          "focalLength": "焦距 (mm)",
+          "aperture": "光圈 (f/)",
+          "focusDistance": "对焦距离 (m)",
+          "sensorWidth": "传感器宽度 (mm)",
+          "sensorHeight": "传感器高度 (mm)",
+          "minFocalLength": "最短焦距 (mm)",
+          "maxFocalLength": "最长焦距 (mm)",
+          "minFStop": "最大光圈 (f/)",
+          "maxFStop": "最小光圈 (f/)",
+          "minimumFocusDistance": "最近对焦距离 (mm)",
+          "squeezeFactor": "变形系数 (×)",
+          "bladeCount": "光圈叶片",
+          "cropAspectRatio": "裁切 (宽/高)",
+          "focusMethod": "对焦方式"
         }
       },
       "compiler": {
@@ -7035,6 +7063,12 @@
           "projection": {
             "perspective": "透视",
             "orthographic": "正交"
+          },
+          "focusMethod": {
+            "doNotOverride": "无",
+            "manual": "手动",
+            "tracking": "跟踪 Actor",
+            "disable": "已禁用"
           }
         }
       },

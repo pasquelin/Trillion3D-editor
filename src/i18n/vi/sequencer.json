@@ -354,7 +354,9 @@
       "cutEaseOut": "Hãy để trước một khoảng trống sau đoạn cắt này, hoặc đặt chuyển tiếp vào của đoạn cắt kế tiếp: chính nó chuyển từ đoạn này sang đoạn kia.",
       "cutBlend": "Hãy cho đoạn cắt này một chuyển tiếp vào hoặc chuyển tiếp ra trước.",
       "lookAt": "Hãy chọn trước, trong “Nhìn vào”, liên kết mà camera giữ trong khung hình.",
-      "follow": "Hãy chọn trước, trong “Bám theo”, liên kết mà camera bám theo vị trí."
+      "follow": "Hãy chọn trước, trong “Bám theo”, liên kết mà camera bám theo vị trí.",
+      "focusOn": "Hãy chọn trước, trong “Lấy nét vào”, liên kết mà camera giữ nét.",
+      "focusLens": "Hãy đặt “Phép chiếu” của camera thành “Phối cảnh” trước: camera trực giao không có ống kính, nên không có gì để lấy nét."
     },
     "markPlayer": "Do người chơi thể hiện",
     "markPlayerHint": "Liên kết trở thành liên kết của người chơi: ở mọi nơi chuỗi phát, các track của nó làm quân cờ mà người chơi điều khiển chuyển động, bất kể actor nào được gọi tên ở đây. Sequencer xem trước nó trên actor này.",
@@ -373,7 +375,11 @@
       "follow": "Bám theo",
       "followHint": "Liên kết mà camera này bám theo vị trí ở mỗi khung, như một actor được gắn vào: vị trí của các key được đọc từ vị trí của mục tiêu. Nó không xoay theo mục tiêu: “Nhìn vào” mới ngắm nó.",
       "followOffset": "Độ lệch bám theo (m)",
-      "followOffsetHint": "Camera đứng ở đâu so với mục tiêu, tính bằng mét, theo các trục của thế giới: 0 ; 2 ; 6 giữ nó cao hơn mục tiêu hai mét và xa hơn sáu mét theo trục Z."
+      "followOffsetHint": "Camera đứng ở đâu so với mục tiêu, tính bằng mét, theo các trục của thế giới: 0 ; 2 ; 6 giữ nó cao hơn mục tiêu hai mét và xa hơn sáu mét theo trục Z.",
+      "focusOn": "Lấy nét vào",
+      "focusOnHint": "Liên kết mà camera này giữ nét ở mỗi khung hình khi nó là góc nhìn, trong trò chơi cũng như trong chế độ xem qua các cảnh quay: khoảng cách được đo dọc theo hướng nhìn, bất kể “Phương pháp” lấy nét của camera, cùng với khẩu độ và chuyển tiếp của nó. Mục tiêu không phát gì sẽ giữ khoảng cách cuối cùng.",
+      "focusOffset": "Điểm nét (m)",
+      "focusOffsetHint": "Nơi lấy nét trên mục tiêu, tính bằng mét từ gốc của nó và trong hệ tọa độ riêng của nó: điểm xoay theo mục tiêu. 0 ; 1,6 ; 0 giữ nét đôi mắt của một nhân vật đang đứng."
     },
     "log": {
       "playerNoScene": "{{path}}: chưa đặt Trình phát chuỗi nào để phát nó, vì không có cảnh nào đang mở. Hãy mở cảnh cần phát nó, đặt một Trình phát chuỗi vào đó (Đặt actor), rồi chọn chuỗi này trong Chi tiết của trình phát.",

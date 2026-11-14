@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Camera, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { createActor } from '@/model/factory'
-import { createCutCameras, type CameraAim } from './sequenceCameras'
+import { emptySequence } from '@/model/sequence'
+import { aimsOf, createCutCameras } from './sequenceCameras'
+import { composeSequence } from './sequenceCompose'
 
 /** A camera as the cut cameras pose it. */
 const fakeCamera = () => ({
@@ -33,7 +35,7 @@ describe('the cameras a sequence’s cuts look through', () => {
     const cameras = createCutCameras(
       engine,
       () => ({ actor, object: object as unknown as Object3D }),
-      new Map(),
+      composeSequence(emptySequence('custom', 'lvl'), () => null),
     )
     return { made, object, cameras }
   }
@@ -85,11 +87,23 @@ describe('the cameras a sequence’s cuts look through', () => {
       id === actor.id
         ? { actor, object: object as unknown as Object3D }
         : { actor: crate, object: target as unknown as Object3D, presence }
-    const aim: CameraAim = {
-      lookAt: { actorId: crate.id, offset: [0, 0, 0], speed: 0 },
-      follow: null,
-    }
-    const cameras = createCutCameras(engine, bound, new Map([[actor.id, aim]]))
+    const looking = composeSequence(
+      {
+        ...emptySequence('custom', 'lvl'),
+        bindings: [
+          {
+            id: 'b-cam',
+            actorId: actor.id,
+            name: actor.name,
+            tracks: [],
+            lookAt: { bindingId: 'b-crate' },
+          },
+          { id: 'b-crate', actorId: crate.id, name: crate.name, tracks: [] },
+        ],
+      },
+      () => null,
+    )
+    const cameras = createCutCameras(engine, bound, looking)
     const camera = cameras.camera(actor.id)
     expect(lookAt).not.toHaveBeenCalled()
     presence.spawned = true
@@ -105,5 +119,34 @@ describe('the cameras a sequence’s cuts look through', () => {
     expect(cameras.has(made as unknown as Camera)).toBe(true)
     cameras.dispose()
     expect(cameras.has(camera)).toBe(false)
+  })
+})
+
+describe('a camera binding’s aim', () => {
+  it('names the actor its focus tracks by the binding it focuses on, the point on it beside', () => {
+    const cam = createActor('camera', { name: 'Cam' })
+    const enemy = createActor('mesh', { name: 'Enemy' })
+    const composed = composeSequence(
+      {
+        ...emptySequence('custom', 'lvl'),
+        bindings: [
+          {
+            id: 'b-cam',
+            actorId: cam.id,
+            name: cam.name,
+            tracks: [],
+            focusOn: { bindingId: 'b-enemy', offset: [0, 1, 0] },
+          },
+          { id: 'b-enemy', actorId: enemy.id, name: enemy.name, tracks: [] },
+        ],
+      },
+      () => null,
+    )
+
+    expect(aimsOf(composed).get(cam.id)).toEqual({
+      lookAt: null,
+      follow: null,
+      focus: { actorId: enemy.id, offset: [0, 1, 0] },
+    })
   })
 })

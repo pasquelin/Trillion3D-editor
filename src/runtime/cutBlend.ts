@@ -1,7 +1,7 @@
 import type { Camera, Optic, Quaternion, Vector3 } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { CutBlend } from '@/model/sequence'
-import { focusLentTo, lendFocus } from './cameraFocus'
+import { wearFocus } from './cameraFocus'
 
 /**
  * The camera blends of a sequence's cuts, which the engine's camera cut track cannot make: it puts
@@ -165,7 +165,7 @@ function dress(camera: Camera, like: Camera) {
   if (like.constrainAspectRatio) camera.aspect = like.aspect
   camera.postProcessSettings = like.postProcessSettings
   camera.postProcessBlendWeight = like.postProcessBlendWeight
-  lendFocus(camera, focusLentTo(like))
+  wearFocus(camera, like)
   camera.hidden = like.hidden
   camera.showOnly = like.showOnly
   camera.owner = like.owner
