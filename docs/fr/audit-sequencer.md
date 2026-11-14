@@ -45,7 +45,7 @@ n'est lu ni converti : il reste un fichier ordinaire du projet.
 | Plage, cadence, boucle                    | `UMovieScene::PlaybackRange`, `DisplayRate` 30 i/s, `TickResolution` 24000                                                                               | `duration`, `fps` 25, boucle                                                                   | —                                                                                  | **v1** : plage (début, fin), cadence (25 i/s comme ADS), boucle ; temps en microsecondes comme ADS                                                                                                                        |
 | Lecture au démarrage, pilotage par script | `FMovieSceneSequencePlaybackSettings::bAutoPlay`, `ULevelSequencePlayer` (`Play`, `Pause`, `Stop`, `SetPlaybackPosition`, `OnFinished`)                  | —                                                                                              | —                                                                                  | **fait** : l'acteur Lecteur de séquence (au démarrage, déclencheur, évènement, script ; boucle, vitesse, dernière image ; commandes, pion, HUD, touche pour passer ; fin ; liaisons remplacées, liaison Joueur) et `game.sequence(nom)` : `play`, `pause`, `stop`, `seek`, `onFinished`                                                                                                                    |
 | Transport, défilement, magnétisme         | `SequencerCommands.cpp` : Espace, ← →, `,` `.`, `[` `]`, ↑                                                                                               | `TimelineTransport`, `useTimelineWheel`, règle, tête calée sur l'image                         | —                                                                                  | **v1** : composants d'ADS portés ; raccourcis de l'éditeur de référence là où ADS n'en a pas                                                                                                                              |
-| Éditeur de courbes                        | `Editor/CurveEditor/Public/CurveEditor.h` (vues absolue, normalisée, empilée ; poignées de tangentes)                                                    | —                                                                                              | —                                                                                  | **fait** : courbe jouée, carrés des clés glissés en valeur et en temps, poignées de tangentes, vue normalisée                                                                                                             |
+| Éditeur de courbes                        | `Editor/CurveEditor/Public/CurveEditor.h` (vues absolue, normalisée, empilée ; poignées de tangentes)                                                    | —                                                                                              | —                                                                                  | **fait** : courbe jouée, carrés des clés glissés en valeur et en temps, poignées de tangentes, vues absolue, empilée (un couloir par canal, son nom en tête) et normalisée                                                |
 | Clé automatique                           | `EAutoChangeMode` (désactivée par défaut)                                                                                                                | `autoKey`                                                                                      | —                                                                                  | **fait** : une modification d'un acteur lié (gizmo, Détails, action), ou d'un acteur propre à la séquence, pose une clé à la tête de lecture sur ce qu'elle change — sa place, sa visibilité, tout réglage du moteur qu'une piste anime — ; la scène (ou le modèle de l'acteur propre) le garde au repos ; un glissement = une annulation. Dans Détails, chaque réglage animable a sa clé : pas animé, animé, clé à la tête |
 
 ## Le périmètre de la v1
@@ -68,7 +68,8 @@ ordre.
 Faits depuis, chacun avec ses actions (`levelSequence.addAudio`, `addSub`, `spawnable`,
 `autoKey`, `showCurves`…) :
 
-- l'éditeur de courbes : poignées de tangentes, vue normalisée, clés déplacées dans le temps ;
+- l'éditeur de courbes : poignées de tangentes, vues empilée et normalisée, clés déplacées dans
+  le temps ;
 - le son, synchronisé sur l'horloge de la séquence (Web Audio, en attendant le son du moteur) ;
 - un aperçu sans aides d'éditeur quand la vue regarde par un plan (la « Game View ») ;
 - la réouverture des onglets de séquence après un rechargement de la page ;
@@ -76,5 +77,6 @@ Faits depuis, chacun avec ses actions (`levelSequence.addAudio`, `addSub`, `spaw
 - un glissement de champ numérique compte pour une seule annulation, dans tout l'éditeur.
 
 Reste : le biais hiérarchique de l'éditeur de référence (ici la séquence englobante gagne toujours), les sections
-de génération (un spawnable vit de la lecture à l'arrêt, pas seulement sur sa section), la vue
-empilée de l'éditeur de courbes.
+de génération (un spawnable vit de la lecture à l'arrêt, pas seulement sur sa section), et dans
+l'éditeur de courbes la sélection au cadre et des couloirs empilés de hauteur fixe qui défilent,
+comme ceux de l'éditeur de référence (ici les couloirs se partagent la hauteur).

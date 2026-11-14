@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { Us } from '@shared/domain/time'
+import type { CurveView } from '@/engines/timeline/sequenceCurvePainter'
 import type { Viewport } from '@/engines/timeline/timelineGeometry'
 import { DEFAULT_VIEWPORT } from '@/engines/timeline/viewport'
 
@@ -26,8 +27,8 @@ type SequencerView = {
   expanded: readonly string[]
   /** The curve editor in the band's place, on the track of the key picked. */
   curves: boolean
-  /** The normalized view: each channel fills the curve editor's height on its own scale. */
-  normalized: boolean
+  /** How the curve editor lays the channels out: one scale, a lane each, or each its own. */
+  curveView: CurveView
   /** Auto Key: an edit of a bound actor in the scene keys it at the head instead. */
   autoKey: boolean
   /**
@@ -46,7 +47,7 @@ const NEW_VIEW: SequencerView = {
   spawnPicked: null,
   expanded: [],
   curves: false,
-  normalized: false,
+  curveView: 'absolute',
   autoKey: false,
   engineHead: null,
 }

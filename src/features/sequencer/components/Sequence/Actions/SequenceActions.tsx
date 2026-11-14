@@ -5,7 +5,7 @@ import { useSequencerView } from '@/stores/sequencer'
 import { usePickedSpawn } from '../../../pickedSpawn'
 import { useActedScene } from '../../../workingScene'
 import { SequenceActionsTransport } from './SequenceActionsTransport'
-import { runSequenceTool, sequenceTools } from './sequenceTools'
+import { runSequenceTool, runSequenceToolMode, sequenceTools } from './sequenceTools'
 
 const NO_IDS: readonly string[] = []
 
@@ -23,7 +23,7 @@ export type SequenceActionsProps = {
 export function SequenceActions({ path, sequence, bandWidth }: SequenceActionsProps) {
   const { t } = useTranslation()
   const curves = useSequencerView(path, view => view.curves)
-  const normalized = useSequencerView(path, view => view.normalized)
+  const curveView = useSequencerView(path, view => view.curveView)
   const autoKey = useSequencerView(path, view => view.autoKey)
   // It binds and keys the actors of the scene its tab shows, none while it shows its own stage.
   const selection = useActedScene(path, scene => scene?.selection ?? NO_IDS)
@@ -43,10 +43,11 @@ export function SequenceActions({ path, sequence, bandWidth }: SequenceActionsPr
           sceneShown,
           spawnPicked,
           curves,
-          normalized,
+          curveView,
           autoKey,
         })}
         onTool={id => runSequenceTool(path, id, bandWidth(), sequence)}
+        onMode={(toolId, modeId) => runSequenceToolMode(path, toolId, modeId)}
       />
     </>
   )
