@@ -569,7 +569,9 @@ l'éditeur compris ; l'historique est dans git.
   quelle. Elle ne se lie pas à un champ que le moteur laisse non défini (`UNSET_FIELDS` : la
   brillance d'un matériau phong, sa densité…), ni ne le rend non défini à la fin. Aucune piste ne
   joue un vecteur, un champ de plusieurs nombres (`translucentMultipleScatteringExtinction` d'un
-  matériau).
+  matériau). Le tableau des champs (`objectDefaults.fields`) ne borne ni l'angle de vue d'une
+  caméra (`fov`, tout nombre) ni l'intensité d'une lumière, et ne donne de pas (`step`) à aucun
+  champ d'objet.
 - **En attendant** : `src/runtime/sequenceSpec.ts` recompile la séquence à chaque changement
   (une fois par image dans l'aperçu). Faute de courbe fenêtrée, `cutKeys` recoupe à la main la
   courbe d'un plan aux bords de sa section : des clés aux bords, avec la valeur, la pente et, sur
@@ -592,6 +594,11 @@ l'éditeur compris ; l'historique est dans git.
   image, comme pour les sons du monde.
   Une séquence refaite en cours de lecture (un modèle chargé, une modification) est replacée à sa
   tête, et le lecteur ignore une fois les événements qui y sont posés, déjà dits par l'ancienne.
+  Une piste à choix garde la liste de ses options (`options`), chaque clé tenant le rang de la
+  sienne : le moteur n'en reçoit que des options de cette liste, une clé hors d'elle laissée de
+  côté. La clé d'un champ prend les bornes du tableau (`keyedSchema`) : l'intensité d'une lumière
+  y garde le plancher de sa piste (`floorOf`), l'angle de vue s'y tape sans bornes, et le pas est
+  celui que Détails tire de l'étendue (`controlOf`).
 - **À ajouter au moteur** :
   1. `setSpec` : remplacer les pistes d'une séquence en place, sa tête gardée, une séquence refaite
      reprenant sans redire les événements posés sur sa tête ;
@@ -609,7 +616,9 @@ l'éditeur compris ; l'historique est dans git.
      arrondies), et une clé refusée qui laisse jouer les autres pistes plutôt que d'empêcher la
      séquence ;
   10. une piste sur un champ non défini, qui le rend non défini à la fin ;
-  11. une piste de vecteur : les nombres d'un champ, une courbe chacun.
+  11. une piste de vecteur : les nombres d'un champ, une courbe chacun ;
+  12. des bornes à l'angle de vue d'une caméra (au-dessus de 0, sous 180°) et à l'intensité d'une
+      lumière (0 et plus) dans le tableau des champs, et un pas aux champs qui en demandent un.
 - **Statut** : ouvert.
 
 ## La vue d'une séquence dans un second canevas

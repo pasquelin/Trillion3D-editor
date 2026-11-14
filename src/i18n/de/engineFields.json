@@ -2211,7 +2211,44 @@
         "version": "Zähler, der bei jedem Schreiben erhöht wird; die Welt vergleicht ihn, um zu wissen, wann die Meshes, die dieses Material tragen, neu gemalt werden müssen. Standardmäßig wählt die Engine den Wert.",
         "needsUpdate": "Verlangt, die Meshes, die dieses Material tragen, neu zu malen, wie nach einer Änderung des Materials, ohne auf einen weiteren Schreibvorgang zu warten. Standardmäßig wählt die Engine den Wert.",
         "domain": "Domäne, in der das Material geschrieben wird: „Volumen“ voxelisiert es im Nebelvolumen dort, wo sein Mesh steht, ohne eine Fläche zu zeichnen; „Oberfläche“, „Lichtfunktion“ und „Nachbearbeitung“ sind die anderen Domänen. Standardmäßig wählt die Engine den Wert.",
-        "sky": "Macht aus der Oberfläche einen Himmel: Sie zeigt ihre Farbe und ihr Bild unverändert, empfängt kein Licht und wirft keinen Schatten. Die Atmosphäre fügt dort keine eigene hinzu, Nebel und Wolken ziehen davor vorbei, und das Himmelslicht in Echtzeit sieht sie. Für eine von innen gesehene Kugel, die ein Bild oder ein Video des Himmels trägt."
+        "sky": "Macht aus der Oberfläche einen Himmel: Sie zeigt ihre Farbe und ihr Bild unverändert, empfängt kein Licht und wirft keinen Schatten. Die Atmosphäre fügt dort keine eigene hinzu, Nebel und Wolken ziehen davor vorbei, und das Himmelslicht in Echtzeit sieht sie. Für eine von innen gesehene Kugel, die ein Bild oder ein Video des Himmels trägt.",
+        "albedo": "Der Anteil des Lichts, den das Medium eines Volumenmaterials zurückwirft, Kanal für Kanal: Bei Weiß streut es alles Licht, das es aufhält; bei Schwarz absorbiert es es",
+        "extinction": "Der Anteil des Lichts, den ein Meter des Mediums eines Volumenmaterials aufhält: Bei 0, dem Standardwert, gibt es kein Medium; je höher der Wert, desto dichter und undurchsichtiger ist das Volumen",
+        "emissiveOnly": "Aktiviert leuchtet ein Volumenmaterial nur in seiner Emissive-Farbe, ohne das Licht zu streuen, das es durchquert: ein Glühen, kein Dunst",
+        "blendableLocation": "Wo das Material in das Bild einfließt: vor oder nach der Tiefenschärfe, über der Transparenz nach ihr, auf dem Bild, das die Bildschirmreflexionen lesen, vor dem Leuchtschleier, anstelle des Tone-Mappings oder nach ihm",
+        "blendablePriority": "Unter den Materialien derselben Position wird die niedrigste Priorität zuerst gezeichnet",
+        "blendableOutputAlpha": "Der Ausgang Deckkraft des Graphen mischt das Material über das Bild; deaktiviert ersetzt seine Farbe das Bild",
+        "isBlendable": "Aktiviert verschmilzt ein zweimal hinzugefügtes Nachbearbeitungsmaterial seine Parameter nach dem Gewicht jedes Hinzufügens; deaktiviert wird jedes Hinzugefügte unverändert nacheinander über das Bild gelegt",
+        "disablePreExposureScale": "Aktiviert liest ein Nachbearbeitungsmaterial das Bild und schreibt seine Farbe unverändert, ohne die Belichtung, auf der das Bild gehalten wird: für eine exakte Farbe auf dem Bildschirm",
+        "enableStencilTest": "Aktiviert bearbeitet ein Nachbearbeitungsmaterial nur die Pixel, deren benutzerdefinierter Stencil den Vergleich mit dem Referenzwert besteht: um nur bestimmte Objekte zu treffen, die ihre benutzerdefinierte Tiefe schreiben",
+        "stencilCompare": "Wie der Referenzwert mit dem benutzerdefinierten Stencil jedes Pixels verglichen wird: Das Pixel wird dort bearbeitet, wo der Vergleich zutrifft",
+        "stencilRefValue": "Die Zahl von 0 bis 255, mit der der benutzerdefinierte Stencil jedes Pixels verglichen wird, solange der Stencil-Test aktiviert ist",
+        "shininess": "Die Größe des Glanzlichts: Je höher der Wert, desto kleiner und schärfer der helle Punkt",
+        "shadingModel": "Wie das Licht jeden Pixel des Materials beleuchtet; „Aus dem Graphen“ lässt den Ausgang Shading-Modell des Graphen es wählen, Pixel für Pixel",
+        "subsurfaceOpacity": "Von 0, einem Material, in dem sich das Licht weit unter der Haut ausbreitet, bis 1, einem dichten Material, in dem es schnell aufgehalten wird",
+        "irisMask": "Der Anteil der Oberfläche, der Iris ist, von 0, dem Weiß des Auges, bis 1, ganz Iris",
+        "irisDistance": "Wie tief die Iris hinter der Hornhaut liegt, von 0 bis 1: das, was die Lichtspiegelung im Auge vertieft",
+        "transmission": "Der Anteil des Lichts, der die Oberfläche durchquert, wie bei Glas (Transmission): 0 undurchsichtig, 1 vollständig durchsichtig, mit erhaltenen Reflexionen. Über 0 erscheinen Brechung und Dicke, und der Flaum des Stoffs verschwindet",
+        "ior": "Wie stark sich das Licht beim Eintritt krümmt (Brechungsindex, IOR): 1,33 für Wasser, 1,5 für Glas, 2,4 für Diamant",
+        "thickness": "Die Dicke des durchquerten Volumens, in Metern der Form: Je dicker es ist, desto stärker wird verzerrt, was dahinter liegt",
+        "anisotropy": "Wie weit sich das Glanzlicht einer physikalischen Oberfläche entlang ihrer Tangente streckt, von 0 bis 1: gebürstetes Metall, Haare. Der blaue Kanal der Anisotropie-Karte multipliziert ihn",
+        "anisotropyRotation": "In welche Richtung sich das Glanzlicht streckt, in Grad von der Tangente zur Bitangente; der rote und der grüne Kanal der Anisotropie-Karte drehen sie weiter",
+        "clearcoat": "Eine Schicht transparenten Lacks über dem Material, wie bei einer Karosserie: 0 keine, 1 volle. Über 0 erscheint seine Rauheit, und der Flaum des Stoffs verschwindet",
+        "clearcoatRoughness": "Von 0, einem glatten Lack mit scharfen Reflexionen, bis 1, einem matten Lack",
+        "sheen": "Der Flaum eines Stoffs, Samt oder Wolle (Sheen): Über 0 wird die Oberfläche wie ein Stoff beleuchtet, und seine Farbe und sein Anteil erscheinen",
+        "sheenColor": "Die Farbe des Stoffflaums, vor allem bei streifendem Licht sichtbar",
+        "sheenRoughness": "Der Anteil des Flaums an der Reflexion, von 0, der üblichen Reflexion, bis 1, nur Flaum",
+        "specularIntensity": "Die Stärke der Reflexion eines nichtmetallischen Materials (Specular): 0,5 ergibt die üblichen 4 %, 1 das Doppelte, 0 keine Reflexion; ein Metall ignoriert ihn",
+        "aoMapIntensity": "Wie stark die Okklusionskarte (ihr roter Kanal) das Umgebungslicht in den Vertiefungen abdunkelt, von 0, keine Wirkung, bis 1, vollständig",
+        "wireframe": "Zeichnet nur die Kanten der Dreiecke der Form, wie ein Drahtmodell",
+        "flatShading": "Gibt jedem Dreieck nur einen Farbton, wodurch die Facetten statt einer glatten Oberfläche sichtbar werden",
+        "size": "Die Größe, in der jeder Punkt eines Punktematerials gezeichnet wird; bei aktiviertem Mit Entfernung schrumpfen werden sie mit der Entfernung kleiner wie ein Objekt",
+        "sizeAttenuation": "Aktiviert werden Punkte und Sprites mit der Entfernung kleiner, wie ein Objekt der Szene; deaktiviert behalten sie auf dem Bildschirm dieselbe Größe",
+        "rotation": "Wie weit das Bild eines Sprites auf dem Bildschirm gedreht ist, in Grad, gegen den Uhrzeigersinn",
+        "linewidth": "Die Breite einer Linie in Bildschirmpixeln, in jeder Entfernung gleich",
+        "dashSize": "Die Länge jedes Strichs einer gestrichelten Linie, in Welteinheiten entlang der Linie",
+        "gapSize": "Die Länge der Lücke zwischen zwei Strichen einer gestrichelten Linie, in Welteinheiten entlang der Linie",
+        "scale": "Wie stark die Strecke entlang einer gestrichelten Linie gestreckt wird: Bei 2 sind Striche und Lücken nur halb so lang"
       },
       "light": {
         "color": "Die Farbe, die das Licht abstrahlt: Es färbt alles, was es beleuchtet, und eine Änderung wirkt sich sofort auf die Szene aus. Standardmäßig wählt die Engine den Wert.",
@@ -2519,7 +2556,8 @@
         "overscan": "Um wie viel weiter als ihr Blickfeld die Kamera zeichnet, von 0 bis 1: Jede Bildhälfte wächst um diesen Anteil",
         "fitAspect": "Angehakt behält eine orthografische Kamera die Höhe und die Mitte ihres Quaders und nimmt ihre Breite von der Form des Bildes: Ein in der Größe geänderter Bildschirm verzerrt die Darstellung nie",
         "constrainAspectRatio": "Angehakt behält das Bild die Form, die sein Seitenverhältnis vorgibt, mit schwarzen Balken drumherum, egal welcher Bildschirm",
-        "postProcessBlendWeight": "Der Anteil der kameraeigenen Nachbearbeitung, den die Ansicht gegenüber der der Welt übernimmt, von 0 bis 1"
+        "postProcessBlendWeight": "Der Anteil der kameraeigenen Nachbearbeitung, den die Ansicht gegenüber der der Welt übernimmt, von 0 bis 1",
+        "projection": "In der Perspektive wirkt Entferntes kleiner; in der Orthografie behält alles seine Größe, und die Kamera sieht den Quader ihrer linken, rechten, oberen und unteren Ränder"
       }
     },
     "compiler": {
@@ -4895,7 +4933,44 @@
           "version": "Materialversion",
           "needsUpdate": "Aktualisierung erzwingen",
           "domain": "Materialdomäne",
-          "sky": "Himmel"
+          "sky": "Himmel",
+          "albedo": "Volumen-Albedo",
+          "extinction": "Extinktion (/m)",
+          "emissiveOnly": "Nur Emission",
+          "blendableLocation": "Position der Nachbearbeitung",
+          "blendablePriority": "Priorität der Nachbearbeitung",
+          "blendableOutputAlpha": "Alpha-Ausgabe",
+          "isBlendable": "Parameter verschmelzen",
+          "disablePreExposureScale": "Ohne Vorbelichtung",
+          "enableStencilTest": "Stencil-Test",
+          "stencilCompare": "Stencil-Vergleich",
+          "stencilRefValue": "Stencil-Referenz",
+          "shininess": "Glanz",
+          "shadingModel": "Shading-Modell",
+          "subsurfaceOpacity": "Innere Dichte",
+          "irisMask": "Irisanteil",
+          "irisDistance": "Iristiefe",
+          "transmission": "Durchsichtigkeit",
+          "ior": "Brechung",
+          "thickness": "Dicke (m)",
+          "anisotropy": "Anisotropie",
+          "anisotropyRotation": "Rotation der Anisotropie (°)",
+          "clearcoat": "Klarlack",
+          "clearcoatRoughness": "Rauheit des Klarlacks",
+          "sheen": "Stoffflaum",
+          "sheenColor": "Flaumfarbe",
+          "sheenRoughness": "Flaumanteil",
+          "specularIntensity": "Reflexionsstärke",
+          "aoMapIntensity": "Okklusionsstärke",
+          "wireframe": "Drahtgitter",
+          "flatShading": "Facetten",
+          "size": "Punktgröße",
+          "sizeAttenuation": "Mit Entfernung schrumpfen",
+          "rotation": "Rotation des Sprites (°)",
+          "linewidth": "Linienstärke",
+          "dashSize": "Länge der Striche",
+          "gapSize": "Länge der Lücken",
+          "scale": "Skalierung der Strichelung"
         },
         "light": {
           "color": "Farbe",
@@ -5203,7 +5278,8 @@
           "overscan": "Überstand",
           "fitAspect": "Quader ans Bild angepasst",
           "constrainAspectRatio": "Seitenverhältnis vorgeben",
-          "postProcessBlendWeight": "Gewichtung der Nachbearbeitung"
+          "postProcessBlendWeight": "Gewichtung der Nachbearbeitung",
+          "projection": "Projektion"
         }
       },
       "compiler": {
@@ -6848,6 +6924,40 @@
             "lightFunction": "Lichtfunktion",
             "postProcess": "Nachbearbeitung",
             "deferredDecal": "Verzögerter Decal"
+          },
+          "blendableLocation": {
+            "sceneColorBeforeDof": "Vor der Tiefenschärfe",
+            "sceneColorAfterDof": "Nach der Tiefenschärfe",
+            "translucencyAfterDof": "Über der Transparenz, nach der Tiefenschärfe",
+            "ssrInput": "Bild, das die Bildschirmreflexionen lesen",
+            "sceneColorBeforeBloom": "Vor dem Leuchtschleier",
+            "replacingTonemapper": "Anstelle des Tone-Mappings",
+            "sceneColorAfterTonemapping": "Nach dem Tone-Mapping"
+          },
+          "stencilCompare": {
+            "less": "Kleiner",
+            "lessEqual": "Kleiner oder gleich",
+            "greater": "Größer",
+            "greaterEqual": "Größer oder gleich",
+            "equal": "Gleich",
+            "notEqual": "Ungleich",
+            "never": "Nie"
+          },
+          "shadingModel": {
+            "unlit": "Unbeleuchtet",
+            "defaultLit": "Standard",
+            "subsurface": "Subsurface-Streuung",
+            "preintegratedSkin": "Vorintegrierte Haut",
+            "clearCoat": "Klarlack",
+            "subsurfaceProfile": "Subsurface-Profil (Haut)",
+            "twoSidedFoliage": "Zweiseitiges Blattwerk",
+            "hair": "Haare",
+            "cloth": "Stoff",
+            "eye": "Auge",
+            "singleLayerWater": "Einschichtiges Wasser",
+            "thinTranslucent": "Dünn transluzent",
+            "toon": "Cel-Shading",
+            "fromMaterialExpression": "Aus dem Graphen"
           }
         },
         "object": {
@@ -6919,6 +7029,12 @@
           "targetBehavior": {
             "include": "Nur diese",
             "exclude": "Alle außer diesen"
+          }
+        },
+        "camera": {
+          "projection": {
+            "perspective": "Perspektive",
+            "orthographic": "Orthografisch"
           }
         }
       },

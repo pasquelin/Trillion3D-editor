@@ -57,7 +57,18 @@
     "missing": "{{name}} (không có trong cảnh)",
     "missingHint": "Actor này không có trong cảnh mà tab của chuỗi hiển thị: các track của nó không di chuyển được gì",
     "addTrackMenu": "Thêm một track",
-    "addTrackMenuHint": "Cho actor này thêm một thuộc tính để làm hoạt hình: tầm nhìn, ánh sáng, màu sắc, trường nhìn",
+    "addTrackMenuHint": "Cho actor này thêm một thuộc tính để làm hoạt hình: vị trí, khả năng hiển thị hoặc bất kỳ cài đặt engine nào của đối tượng, vật liệu, ánh sáng hay camera của nó",
+    "targets": {
+      "actor": "Actor",
+      "object": "Đối tượng",
+      "material": "Vật liệu",
+      "light": "Ánh sáng",
+      "camera": "Camera"
+    },
+    "trackTaken": "Actor này đã có track này: các key sẽ được đặt vào đó.",
+    "pickerSearch": "Tìm kiếm…",
+    "pickerSearchHint": "Nhập các từ trong tên, trong chức năng hoặc trong nhóm của nó; phím mũi tên duyệt danh sách, Enter chọn dòng đang sáng",
+    "pickerNothing": "Không có gì mang tên này",
     "property": {
       "transform": "Biến đổi",
       "visible": "Tầm nhìn",

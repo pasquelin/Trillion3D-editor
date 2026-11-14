@@ -1,15 +1,19 @@
 // @vitest-environment jsdom
 // The settings' runs come with the window's registry, which reads the page's address.
 import { describe, expect, it } from 'vitest'
+import type { Object3D } from 'trillion3d'
 import type { EngineSchema, FieldSchema } from '@/engine/engineSchema'
 import { COMPILER_ITEMS } from '@/features/compile/compilerItems'
-import { childScope, fieldWords } from '@/features/settings/fieldWords'
+import { keyableFields } from '@/features/sequencer/keyableFields'
+import { childScope, COMMON_VALUES, fieldWords } from '@/features/settings/fieldWords'
 import { isSection, simpleOf } from '@/features/settings/schemaControl'
 import { schemaRuns } from '@/features/settings/search'
 import { TRANSLATIONS } from '@/i18n'
 import { ENGLISH_COGNATES } from '@/i18n/englishCognates.testFixtures'
 import { isRecord } from '@shared/guards'
 import { LANGUAGES, type Language } from '@shared/i18n/languages'
+import { createActor } from '@/model/factory'
+import type { FieldTarget } from '@/model/sequence'
 import schemaText from '../public/engine/schema.json?raw'
 
 /** The schema the editor fetches, as `pnpm engine:schema` wrote it from the engine's tables. */
@@ -131,5 +135,81 @@ describe('every engine field the editor draws', () => {
   // A schema read wrong would leave every check above green over nothing.
   it('reads the runs it names', () => {
     expect(DRAWN.length).toBeGreaterThan(2000)
+  })
+})
+
+/** Where « + Track » reads a field's words: its class's, a camera's beside them (`trackWords.ts`). */
+const KEYED_SCOPE: Record<FieldTarget, string> = {
+  object: 'objects.object',
+  material: 'objects.material',
+  light: 'objects.light',
+  camera: 'objects.camera',
+}
+
+/**
+ * Every engine setting a sequence keys (`keyableFields`): a light's, a camera's, and a mesh's under
+ * each kind of material the engine has, worn as the viewport shows it.
+ */
+const KEYED = [
+  ...keyableFields(schema, createActor('light')),
+  ...keyableFields(schema, createActor('camera')),
+  ...Object.keys(schema.objectDefaults?.reads?.Material?.kinds ?? {}).flatMap(kind => {
+    // `as`: a stand-in for the mesh the viewport shows, wearing a material of that kind.
+    const worn = { isMesh: true, material: { kind } } as unknown as Object3D
+    return keyableFields(schema, createActor('mesh'), worn)
+  }),
+]
+
+/** Each keyed field once, with the keys its words are read under. */
+const KEYED_WORDS = [
+  ...new Map(
+    KEYED.map(field => {
+      const { labelPrefix, hintPrefix, valuePrefix } = fieldWords(KEYED_SCOPE[field.target])
+      const words = {
+        label: `${labelPrefix}.${field.field}`,
+        hint: `${hintPrefix}.${field.field}`,
+        options: (field.options ?? []).map(option => ({
+          own: `${valuePrefix}.${field.field}.${option}`,
+          common: `${COMMON_VALUES}.${option}`,
+        })),
+      }
+      return [`${field.target}.${field.field}`, words]
+    }),
+  ).values(),
+]
+
+/**
+ * « + Track » names every setting it lists as Details does, and the key form its options: a field
+ * the engine adds, or a kind of material, reaches it through `pnpm engine:schema` alone.
+ */
+describe('every engine setting a sequence keys', () => {
+  it.each<Language>(['fr', 'en'])('has a name and an explanation in %s', code => {
+    const missing = KEYED_WORDS.flatMap(({ label, hint }) =>
+      [label, hint].filter(key => text(code, key) === ''),
+    )
+
+    expect(missing).toEqual([])
+  })
+
+  it('is explained by more than its own name', () => {
+    const repeated = KEYED_WORDS.filter(
+      ({ label, hint }) => text('fr', hint).toLowerCase() === text('fr', label).toLowerCase(),
+    ).map(({ hint }) => hint)
+
+    expect(repeated).toEqual([])
+  })
+
+  it.each<Language>(['fr', 'en'])('names each option of a list in %s', code => {
+    const unnamed = KEYED_WORDS.flatMap(({ options }) =>
+      options.filter(({ own, common }) => text(code, own) === '' && text(code, common) === ''),
+    ).map(({ own }) => own)
+
+    expect(unnamed).toEqual([])
+  })
+
+  // A table read wrong would leave every check above green over nothing.
+  it('reads the settings of every kind', () => {
+    expect(KEYED_WORDS.length).toBeGreaterThan(200)
+    expect(KEYED_WORDS.some(({ options }) => options.length > 0)).toBe(true)
   })
 })

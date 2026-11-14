@@ -2211,7 +2211,44 @@
         "version": "Bumped by every write: what the world compares to repaint.",
         "needsUpdate": "`material.needsUpdate = true`: the meshes wearing it are repainted.",
         "domain": "The domain the material is authored in: a volume material (`material.volume`) is voxelised into the fog’s volume where its mesh stands and draws no surface.",
-        "sky": "Makes the surface a sky: it shows its colour and its picture as they are, receiving no light and casting no shadow. The atmosphere adds none of its own there, fog and clouds pass in front of it, and the real-time sky light sees it. For a sphere seen from inside that wears a sky picture or video."
+        "sky": "Makes the surface a sky: it shows its colour and its picture as they are, receiving no light and casting no shadow. The atmosphere adds none of its own there, fog and clouds pass in front of it, and the real-time sky light sees it. For a sphere seen from inside that wears a sky picture or video.",
+        "albedo": "How much of the light a volume material’s medium scatters, channel by channel: white scatters all it stops, black absorbs it",
+        "extinction": "How much light one metre of a volume material’s medium stops: at 0, the default, there is no medium; the higher, the thicker and more opaque the volume",
+        "emissiveOnly": "Ticked, a volume material only glows with its emissive colour and scatters none of the light crossing it: a glow, not a haze",
+        "blendableLocation": "Where the material joins the image: before or after the depth of field, over the translucency after it, on the image the screen reflections read, before the bloom, in place of the tone mapping or after it",
+        "blendablePriority": "Among the materials of one location, the lowest priority is drawn first",
+        "blendableOutputAlpha": "The graph’s Opacity output mixes the material over the image; unchecked, its colour replaces the image",
+        "isBlendable": "Ticked, a post-process material added twice blends its parameters by each add’s weight; unticked, each add goes over the image as it is, one after the other",
+        "disablePreExposureScale": "Ticked, a post-process material reads the image and writes its colour as they are, without the exposure the image is held at: for an exact colour on screen",
+        "enableStencilTest": "Ticked, a post-process material treats only the pixels whose custom stencil passes the comparison with the reference value: to touch some objects alone, which write their custom depth",
+        "stencilCompare": "How the reference value is compared to each pixel’s custom stencil: the pixel is treated where the comparison holds",
+        "stencilRefValue": "The number, 0 to 255, each pixel’s custom stencil is compared to while the stencil test is ticked",
+        "shininess": "The size of the highlight: the higher, the smaller and sharper the bright spot",
+        "shadingModel": "How light falls on each pixel of the material; “From the graph” lets the graph’s Shading Model output pick it, pixel by pixel",
+        "subsurfaceOpacity": "From 0, matter in which light spreads far under the skin, to 1, dense matter where it stops quickly",
+        "irisMask": "The share of the surface that is iris, from 0, the white of the eye, to 1, all iris",
+        "irisDistance": "How deep the iris sits behind the cornea, from 0 to 1: what hollows the light caught in the eye",
+        "transmission": "The share of light that passes through the surface, like glass (transmission): 0 opaque, 1 fully clear, its reflections kept. Above 0, refraction and thickness appear and the fabric fuzz gives way",
+        "ior": "How much light bends as it enters (index of refraction, IOR): 1.33 for water, 1.5 for glass, 2.4 for diamond",
+        "thickness": "The thickness of the volume light crosses, in the shape’s metres: the thicker, the more what is behind is bent",
+        "anisotropy": "How far a physical surface’s highlight stretches along its tangent, 0 to 1: brushed metal, hair. The anisotropy map’s blue channel multiplies it",
+        "anisotropyRotation": "Which way the highlight stretches, in degrees from the tangent toward the bitangent; the anisotropy map’s red and green channels turn it further",
+        "clearcoat": "A clear varnish over the matter, like car paint: 0 none, 1 full. Above 0, its roughness appears and the fabric fuzz gives way",
+        "clearcoatRoughness": "From 0, a smooth varnish with sharp reflections, to 1, a matte one",
+        "sheen": "The fuzz of a fabric, velvet or wool (sheen): above 0 the surface is lit like cloth, and its colour and amount appear",
+        "sheenColor": "The colour of the cloth’s fuzz, seen mostly in grazing light",
+        "sheenRoughness": "How much of the reflection is fuzz, from 0, the usual reflection, to 1, fuzz alone",
+        "specularIntensity": "How strongly a non-metal reflects: 0.5 gives the usual 4%, 1 twice that, 0 none; metal ignores it",
+        "aoMapIntensity": "How strongly the occlusion map (its red channel) darkens the ambient light in the hollows, from 0, no effect, to 1, fully",
+        "wireframe": "Draws only the edges of the shape’s triangles, like a wire model",
+        "flatShading": "Gives each triangle a single shade, showing its facets instead of a smooth surface",
+        "size": "The size each point of a points material is drawn at; with Shrink with Distance ticked, they get smaller far away like an object",
+        "sizeAttenuation": "Ticked, points and sprites get smaller with distance, like an object of the scene; unticked, they keep one size on screen",
+        "rotation": "How far a sprite’s picture is turned on screen, in degrees, counter-clockwise",
+        "linewidth": "How wide a line is, in screen pixels, the same at every distance",
+        "dashSize": "How long each dash of a dashed line is, in world units along the line",
+        "gapSize": "How long the gap between two dashes of a dashed line is, in world units along the line",
+        "scale": "How much the distance along a dashed line is stretched: at 2, dashes and gaps are half as long"
       },
       "light": {
         "color": "The light’s colour; change it in place with `set`, or announce channels written straight with `needsUpdate = true`.",
@@ -2519,7 +2556,8 @@
         "overscan": "How much wider than its field the camera draws, from 0 to 1: each half side of the picture grows by that share",
         "fitAspect": "Ticked, an orthographic camera keeps its box’s height and centre and takes its width from the picture’s shape, so a resized screen never stretches the drawing",
         "constrainAspectRatio": "Ticked, the picture keeps the shape its aspect ratio names, with black bars around it, whatever the screen",
-        "postProcessBlendWeight": "How much of the camera’s own post-process the view takes over the world’s, from 0 to 1"
+        "postProcessBlendWeight": "How much of the camera’s own post-process the view takes over the world’s, from 0 to 1",
+        "projection": "In perspective, far things look smaller; in orthographic, everything keeps its size and the camera sees the box of its left, right, top and bottom edges"
       }
     },
     "compiler": {
@@ -4895,7 +4933,44 @@
           "version": "Material Version",
           "needsUpdate": "Force Update",
           "domain": "Material Domain",
-          "sky": "Sky"
+          "sky": "Sky",
+          "albedo": "Volume Albedo",
+          "extinction": "Extinction (/m)",
+          "emissiveOnly": "Emissive Only",
+          "blendableLocation": "Post-Process Location",
+          "blendablePriority": "Post-Process Priority",
+          "blendableOutputAlpha": "Output Alpha",
+          "isBlendable": "Blend Parameters",
+          "disablePreExposureScale": "No Pre-Exposure",
+          "enableStencilTest": "Stencil Test",
+          "stencilCompare": "Stencil Comparison",
+          "stencilRefValue": "Stencil Reference",
+          "shininess": "Shininess",
+          "shadingModel": "Shading Model",
+          "subsurfaceOpacity": "Inner Density",
+          "irisMask": "Iris Share",
+          "irisDistance": "Iris Depth",
+          "transmission": "See-through",
+          "ior": "Refraction",
+          "thickness": "Thickness (m)",
+          "anisotropy": "Anisotropy",
+          "anisotropyRotation": "Anisotropy Rotation (°)",
+          "clearcoat": "Clear Coat",
+          "clearcoatRoughness": "Coat Roughness",
+          "sheen": "Fabric Fuzz",
+          "sheenColor": "Fuzz Color",
+          "sheenRoughness": "Fuzz Amount",
+          "specularIntensity": "Specular",
+          "aoMapIntensity": "Occlusion Strength",
+          "wireframe": "Wireframe",
+          "flatShading": "Flat Shading",
+          "size": "Point Size",
+          "sizeAttenuation": "Shrink with Distance",
+          "rotation": "Sprite Rotation (°)",
+          "linewidth": "Line Width",
+          "dashSize": "Dash Length",
+          "gapSize": "Gap Length",
+          "scale": "Dash Scale"
         },
         "light": {
           "color": "Light Color",
@@ -5203,7 +5278,8 @@
           "overscan": "Overscan",
           "fitAspect": "Box fitted to the picture",
           "constrainAspectRatio": "Constrain aspect ratio",
-          "postProcessBlendWeight": "Post-process weight"
+          "postProcessBlendWeight": "Post-process weight",
+          "projection": "Projection"
         }
       },
       "compiler": {
@@ -6848,6 +6924,40 @@
             "lightFunction": "Light function",
             "postProcess": "Post-process",
             "deferredDecal": "Deferred decal"
+          },
+          "blendableLocation": {
+            "sceneColorBeforeDof": "Before depth of field",
+            "sceneColorAfterDof": "After depth of field",
+            "translucencyAfterDof": "Over translucency, after depth of field",
+            "ssrInput": "Image the screen reflections read",
+            "sceneColorBeforeBloom": "Before bloom",
+            "replacingTonemapper": "Replacing tone mapping",
+            "sceneColorAfterTonemapping": "After tone mapping"
+          },
+          "stencilCompare": {
+            "less": "Less",
+            "lessEqual": "Less or equal",
+            "greater": "Greater",
+            "greaterEqual": "Greater or equal",
+            "equal": "Equal",
+            "notEqual": "Not equal",
+            "never": "Never"
+          },
+          "shadingModel": {
+            "unlit": "Unlit",
+            "defaultLit": "Default lit",
+            "subsurface": "Subsurface",
+            "preintegratedSkin": "Preintegrated skin",
+            "clearCoat": "Clear coat",
+            "subsurfaceProfile": "Subsurface profile (skin)",
+            "twoSidedFoliage": "Two sided foliage",
+            "hair": "Hair",
+            "cloth": "Cloth",
+            "eye": "Eye",
+            "singleLayerWater": "Single layer water",
+            "thinTranslucent": "Thin translucent",
+            "toon": "Toon",
+            "fromMaterialExpression": "From the graph"
           }
         },
         "object": {
@@ -6919,6 +7029,12 @@
           "targetBehavior": {
             "include": "Only these",
             "exclude": "All but these"
+          }
+        },
+        "camera": {
+          "projection": {
+            "perspective": "Perspective",
+            "orthographic": "Orthographic"
           }
         }
       },

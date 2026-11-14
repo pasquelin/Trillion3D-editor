@@ -221,6 +221,10 @@ const FLOORS: Partial<Record<FieldTarget, Readonly<Record<string, number>>>> = {
   light: { intensity: 0 },
 }
 
+/** The floor the editor holds `target`'s `field` to as a track writes it (`FLOORS`); none for most. */
+export const floorOf = (target: FieldTarget, field: string): number | undefined =>
+  FLOORS[target]?.[field]
+
 /** What a number or bool track writes: one value, as the field takes it. */
 type Held<T> = { value: T }
 
@@ -264,7 +268,7 @@ function heldField<T>(
 
 /** How a number of a field is held as it is written: whole for an integer, on its floor. */
 function numberHold(track: FieldTrack): (value: number) => number {
-  const floor = FLOORS[track.target]?.[track.field]
+  const floor = floorOf(track.target, track.field)
   const whole = track.type === 'integer'
   return value => {
     const held = floor === undefined ? value : Math.max(floor, value)
@@ -501,18 +505,27 @@ function curveOf(
   }
 }
 
-const stepsOf = (
+/** A held channel's keys as the engine's steps, each value read by `read`: a key it reads as
+ *  nothing (an option past the track's list) is left out. */
+function stepsOf<T>(
   channel: SequenceChannel | undefined,
   window: Window,
-): StepSpec<boolean> | undefined => {
+  read: (value: number) => T | undefined,
+): StepSpec<T> | undefined {
   const curve = curveOf(channel, window)
   if (!curve) return undefined
   const { keys, preInfinity, postInfinity } = curve
   return {
-    keys: keys.map(key => ({ time: key.time, value: key.value >= 0.5 })),
+    keys: keys.flatMap(key => {
+      const value = read(key.value)
+      return value === undefined ? [] : [{ time: key.time, value }]
+    }),
     ...defined({ preInfinity, postInfinity }),
   }
 }
+
+/** A bool key: on from 0.5. */
+const isOn = (value: number): boolean => value >= 0.5
 
 /** A particle effect's `active` as the boolean field a bool track writes. */
 function activeOf(object: Object3D): { active: boolean } | null {
@@ -569,12 +582,26 @@ function fieldTracks(
     }))
   }
   if (type === 'bool') {
-    const channel = stepsOf(track.channels[0], window)
+    const channel = stepsOf(track.channels[0], window, isOn)
     if (!channel) return []
     return holding.map(({ holder, owner }) => ({
       kind: 'bool',
       target: heldField<boolean>(holder, owner, field, value => value),
       property: 'value',
+      channel,
+      completion,
+    }))
+  }
+  if (type === 'enum') {
+    // The track's own list: a key holds a rank in it, whatever order the engine lists them in now.
+    const values = track.options ?? []
+    const channel = stepsOf(track.channels[0], window, rank => values[Math.round(rank)])
+    if (!channel || channel.keys.length === 0) return []
+    return holding.map(({ holder, owner }) => ({
+      kind: 'enum',
+      target: heldField<string>(holder, owner, field, value => value),
+      property: 'value',
+      values,
       channel,
       completion,
     }))
@@ -620,7 +647,7 @@ function tracksOf(
       ]
     }
     case 'visible': {
-      const channel = stepsOf(c[0], window)
+      const channel = stepsOf(c[0], window, isOn)
       return channel
         ? [{ kind: 'bool', target: object, property: 'visible', channel, completion }]
         : []
@@ -629,7 +656,7 @@ function tracksOf(
       return fieldTracks(track, fieldHolders(track, actor, object, camera), window, completion)
     case 'active': {
       const target = activeOf(object)
-      const channel = stepsOf(c[0], window)
+      const channel = stepsOf(c[0], window, isOn)
       return target && channel
         ? [{ kind: 'bool', target, property: 'active', channel, completion }]
         : []

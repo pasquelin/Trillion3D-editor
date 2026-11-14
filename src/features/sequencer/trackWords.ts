@@ -1,6 +1,20 @@
 import type { TFunction } from 'i18next'
-import { fieldHint, fieldLabel, fieldWords, type FieldWords } from '@/features/settings/fieldWords'
-import type { FieldTarget, TrackKind } from '@/model/sequence'
+import {
+  fieldChoice,
+  fieldHint,
+  fieldLabel,
+  fieldWords,
+  type FieldWords,
+} from '@/features/settings/fieldWords'
+import type { ActorKind } from '@/model/level'
+import {
+  appliesTo,
+  OWN_PROPERTIES,
+  trackKey,
+  type FieldTarget,
+  type TrackKind,
+} from '@/model/sequence'
+import { fieldKind, type KeyableField } from './keyableFields'
 
 /**
  * Where a field track's field finds its words: its class's in `engineFields` (`objects.<class>`),
@@ -27,4 +41,66 @@ export function trackWords(t: TFunction, kind: TrackKind): { label: string; hint
     label,
     hint: fieldHint(t, kind.field, {}, words) ?? t('sequencer.fieldHint', { name: label }),
   }
+}
+
+/** An option of an enum track, by the word Details shows it with (`fieldChoice`). */
+export function optionWord(t: TFunction, kind: TrackKind, option: string): string {
+  return kind.property === 'field' ? fieldChoice(t, kind.field, option, WORDS[kind.target]) : option
+}
+
+/** What « + Track » asks `levelSequence.addTrack` for: a property, or a field. */
+export type TrackAsk = { property: string } | { target: FieldTarget; field: string }
+
+/** One row of « + Track »: what it adds, its words, its group's, and why it is taken. */
+export type TrackChoice = {
+  key: string
+  label: string
+  hint: string
+  group: string
+  taken?: string
+  ask: TrackAsk
+}
+
+/**
+ * « + Track » of a bound actor of `kind`, as the reference Sequencer lists it: the actor's own
+ * tracks (its transform, its visibility, a model's animation…), then every engine setting it can
+ * key (`keyableFields`), grouped by what holds it — its node, its material, its light, its camera
+ * —, each named as Details names it. A track `held` already (by `trackKey`, `animation` for the
+ * Skeletal Animation track) stays listed, greyed, saying so.
+ */
+export function trackChoices(
+  t: TFunction,
+  kind: ActorKind,
+  fields: readonly KeyableField[],
+  held: ReadonlySet<string>,
+): TrackChoice[] {
+  const actor = t('sequencer.targets.actor')
+  const own: TrackChoice[] = OWN_PROPERTIES.filter(property => appliesTo({ property }, kind)).map(
+    property => ({
+      key: property,
+      ...trackWords(t, { property }),
+      group: actor,
+      ask: { property },
+    }),
+  )
+  // The Skeletal Animation track: a model's clips, laid as blocks.
+  if (kind === 'model')
+    own.push({
+      key: 'animation',
+      label: t('sequencer.property.animation'),
+      hint: t('sequencer.propertyHint.animation'),
+      group: actor,
+      ask: { property: 'animation' },
+    })
+  const engine = fields.map((field): TrackChoice => {
+    const track = fieldKind(field)
+    return {
+      key: trackKey(track),
+      ...trackWords(t, track),
+      group: t(`sequencer.targets.${field.target}`),
+      ask: { target: field.target, field: field.field },
+    }
+  })
+  const taken = t('sequencer.trackTaken')
+  return [...own, ...engine].map(choice => (held.has(choice.key) ? { ...choice, taken } : choice))
 }

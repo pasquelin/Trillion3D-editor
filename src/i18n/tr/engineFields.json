@@ -2211,7 +2211,44 @@
         "version": "Her yazımda artan sayaç; dünya, bu malzemeyi taşıyan ağları ne zaman yeniden boyayacağını bununla karşılaştırır. Varsayılan olarak motor seçer.",
         "needsUpdate": "Malzeme değiştirildiğinde olduğu gibi, bu malzemeyi taşıyan ağların yeniden boyanmasını ister; başka bir yazma beklenmez. Varsayılan olarak motor seçer.",
         "domain": "Malzemenin yazıldığı alan: “Hacim” onu, ağının bulunduğu yerde sis hacmine voksellere ayırır, yüzey çizmeden; “Yüzey”, “Işık fonksiyonu” ve “Son işleme” diğer alanlardır. Varsayılan olarak motor seçer.",
-        "sky": "Yüzeyi bir gökyüzüne çevirir: rengini ve resmini olduğu gibi gösterir; ışık almaz, gölge yansıtmaz. Atmosfer orada kendi katkısını eklemez; sis ve bulutlar önünden geçer ve gerçek zamanlı gökyüzü ışığı onu görür. İçeriden görülen ve bir gökyüzü resmi ya da videosu taşıyan bir küre için."
+        "sky": "Yüzeyi bir gökyüzüne çevirir: rengini ve resmini olduğu gibi gösterir; ışık almaz, gölge yansıtmaz. Atmosfer orada kendi katkısını eklemez; sis ve bulutlar önünden geçer ve gerçek zamanlı gökyüzü ışığı onu görür. İçeriden görülen ve bir gökyüzü resmi ya da videosu taşıyan bir küre için.",
+        "albedo": "Hacim materyalinin ortamının geri yansıttığı ışığın payı, kanal kanal: beyazsa durdurduğu tüm ışığı saçar; siyahsa soğurur",
+        "extinction": "Hacim materyalinin ortamının bir metresinin durdurduğu ışık payı: varsayılan 0’da ortam yoktur; yükseldikçe hacim daha kalın ve opak olur",
+        "emissiveOnly": "İşaretliyken hacim materyali yalnızca ışıma renginde parlar, içinden geçen ışığı saçmaz: bir parıltı, sis değil",
+        "blendableLocation": "Materyalin görüntüye katıldığı yer: alan derinliğinden önce veya sonra, saydamlığın üstünde ondan sonra, ekran yansımalarının okuduğu görüntüde, ışıltıdan önce, ton eşlemenin yerine veya ondan sonra",
+        "blendablePriority": "Aynı yerdeki materyaller arasında en düşük öncelik ilk çizilir",
+        "blendableOutputAlpha": "Grafiğin Opaklık çıkışı materyali görüntünün üstüne karıştırır; işaretsizse rengi görüntünün yerini alır",
+        "isBlendable": "İşaretliyken iki kez eklenen bir son işleme materyali, parametrelerini her eklemenin ağırlığına göre harmanlar; işaretsizse her ekleme görüntünün üzerinden olduğu gibi, birbiri ardına geçer",
+        "disablePreExposureScale": "İşaretliyken bir son işleme materyali görüntüyü okur ve rengini, görüntünün tutulduğu pozlama olmadan olduğu gibi yazar: ekranda tam renk için",
+        "enableStencilTest": "İşaretliyken bir son işleme materyali yalnızca özel stencil değeri, başvuru değeriyle karşılaştırmayı geçen pikselleri işler: yalnızca özel derinliğini yazan bazı nesnelere dokunmak için",
+        "stencilCompare": "Başvuru değerinin her pikselin özel stencil değeriyle nasıl karşılaştırıldığı: piksel, karşılaştırmanın tuttuğu yerde işlenir",
+        "stencilRefValue": "Stencil testi işaretliyken her pikselin özel stencil değerinin karşılaştırıldığı 0 ile 255 arasındaki sayı",
+        "shininess": "Yansımanın boyutu: değer yükseldikçe parlak nokta küçülür ve keskinleşir",
+        "shadingModel": "Işığın materyalin her pikselini nasıl aydınlattığı; “Grafikten” seçeneği, grafiğin Gölgelendirme modeli çıkışının piksel piksel seçmesine izin verir",
+        "subsurfaceOpacity": "0’dan, ışığın derinin altında uzağa saçıldığı bir materyalden, 1’e, ışığın çabuk durduğu yoğun bir materyale kadar",
+        "irisMask": "Yüzeyin iris olan kısmı: 0 gözün beyazı, 1 irisin tamamı",
+        "irisDistance": "İrisin korneanın ne kadar arkasında durduğu, 0 ile 1 arasında: gözdeki ışık yansımasını çukurlaştıran şey",
+        "transmission": "Yüzeyden geçen ışığın payı, cam gibi (geçirgenlik): 0 opak, 1 tamamen saydam, yansımaları korunur. 0’ın üstünde kırılma ve kalınlık görünür, kumaşın tüyü silinir",
+        "ior": "Işığın girerken ne kadar büküldüğü (kırılma indisi, IOR): su için 1,33, cam için 1,5, elmas için 2,4",
+        "thickness": "Geçilen hacmin kalınlığı, şeklin metresi cinsinden: ne kadar kalınsa arkasındaki o kadar bozulur",
+        "anisotropy": "Fiziksel bir yüzeyin yansımasının teğeti boyunca ne kadar uzadığı, 0 ile 1 arasında: fırçalanmış metal, saç. Anizotropi haritasının mavi kanalı onu çarpar",
+        "anisotropyRotation": "Yansımanın hangi yönde uzadığı, teğetten çift teğete derece cinsinden; anizotropi haritasının kırmızı ve yeşil kanalları onu ayrıca döndürür",
+        "clearcoat": "Materyalin üstünde, bir kaporta gibi, şeffaf bir vernik tabakası: 0 hiç yok, 1 tam. 0’ın üstünde pürüzlülüğü görünür ve kumaşın tüyü silinir",
+        "clearcoatRoughness": "0’dan, net yansımalı pürüzsüz bir vernikten, 1’e, mat bir verniğe kadar",
+        "sheen": "Kadife veya yün gibi bir kumaşın tüyü (sheen): 0’ın üstünde yüzey kumaş gibi aydınlanır, rengi ve payı görünür",
+        "sheenColor": "Kumaş tüyünün rengi, en çok sıyırıcı ışıkta görünür",
+        "sheenRoughness": "Tüyün yansımadaki payı, 0’dan, olağan yansımadan, 1’e, yalnızca tüye kadar",
+        "specularIntensity": "Metalik olmayan bir materyalin yansımasının gücü (speküler): 0,5 olağan %4’ü verir, 1 iki katını, 0 hiç yansıma vermez; metal bunu yok sayar",
+        "aoMapIntensity": "Okluzyon haritasının (kırmızı kanalı) çukurlarda ortam ışığını ne kadar karartacağı, 0’dan, etkisiz, 1’e, tamamen",
+        "wireframe": "Şeklin yalnızca üçgenlerinin kenarlarını çizer, tel kafes bir maket gibi",
+        "flatShading": "Her üçgene tek bir ton verir; bu, pürüzsüz bir yüzey yerine yüzleri gösterir",
+        "size": "Bir nokta materyalinin her noktasının çizildiği boyut; Uzakta küçül işaretliyken, bir nesne gibi mesafeyle küçülürler",
+        "sizeAttenuation": "İşaretliyken noktalar ve sprite’lar sahnedeki bir nesne gibi mesafeyle küçülür; işaretsizse ekranda aynı boyutta kalır",
+        "rotation": "Bir sprite’ın görüntüsünün ekranda, saat yönünün tersine, derece cinsinden ne kadar döndürüldüğü",
+        "linewidth": "Ekran pikseli cinsinden bir çizginin genişliği, her mesafede aynı",
+        "dashSize": "Kesikli bir çizginin her kesiğinin uzunluğu, çizgi boyunca dünya birimi cinsinden",
+        "gapSize": "Kesikli bir çizginin iki kesiği arasındaki boşluğun uzunluğu, çizgi boyunca dünya birimi cinsinden",
+        "scale": "Kesikli bir çizgi boyunca mesafenin ne kadar gerildiği: 2’de kesikler ve boşluklar iki kat daha kısadır"
       },
       "light": {
         "color": "Işığın yaydığı renk: aydınlattığı her şeyi tonlar ve bir değişiklik sahneye hemen uygulanır. Varsayılan olarak motor seçer.",
@@ -2519,7 +2556,8 @@
         "overscan": "Kameranın görüş alanından ne kadar daha geniş çizdiği, 0 ile 1 arasında: görüntünün her yarım kenarı bu oranda büyür",
         "fitAspect": "İşaretliyse ortografik kamera kutusunun yüksekliğini ve merkezini korur, genişliğini görüntünün biçiminden alır: yeniden boyutlandırılan bir ekran çizimi asla uzatmaz",
         "constrainAspectRatio": "İşaretliyse görüntü, en-boy oranının belirttiği biçimi etrafında siyah bantlarla korur, ekran ne olursa olsun",
-        "postProcessBlendWeight": "Görünümün, dünyanın son işlemesi yerine kameranın kendi son işlemesinden aldığı pay, 0 ile 1 arasında"
+        "postProcessBlendWeight": "Görünümün, dünyanın son işlemesi yerine kameranın kendi son işlemesinden aldığı pay, 0 ile 1 arasında",
+        "projection": "Perspektifte uzaktaki daha küçük görünür; ortografikte her şey boyutunu korur ve kamera sol, sağ, üst ve alt kenarlarının kutusunu görür"
       }
     },
     "compiler": {
@@ -4895,7 +4933,44 @@
           "version": "Malzeme sürümü",
           "needsUpdate": "Güncellemeyi zorla",
           "domain": "Malzeme alanı",
-          "sky": "Gökyüzü"
+          "sky": "Gökyüzü",
+          "albedo": "Hacim albedosu",
+          "extinction": "Sönüm (/m)",
+          "emissiveOnly": "Yalnızca ışıma",
+          "blendableLocation": "Son işleme konumu",
+          "blendablePriority": "Son işleme önceliği",
+          "blendableOutputAlpha": "Alfa çıkışı",
+          "isBlendable": "Harmanlanan parametreler",
+          "disablePreExposureScale": "Ön pozlamasız",
+          "enableStencilTest": "Stencil testi",
+          "stencilCompare": "Stencil karşılaştırması",
+          "stencilRefValue": "Stencil başvurusu",
+          "shininess": "Parlaklık",
+          "shadingModel": "Gölgelendirme modeli",
+          "subsurfaceOpacity": "İç yoğunluk",
+          "irisMask": "İris payı",
+          "irisDistance": "İris çukuru",
+          "transmission": "Saydamlık",
+          "ior": "Kırılma",
+          "thickness": "Kalınlık (m)",
+          "anisotropy": "Anizotropi",
+          "anisotropyRotation": "Anizotropi dönüşü (°)",
+          "clearcoat": "Vernik",
+          "clearcoatRoughness": "Vernik pürüzlülüğü",
+          "sheen": "Kumaş tüyü",
+          "sheenColor": "Tüy rengi",
+          "sheenRoughness": "Tüy payı",
+          "specularIntensity": "Yansıma gücü",
+          "aoMapIntensity": "Okluzyon gücü",
+          "wireframe": "Tel kafes",
+          "flatShading": "Yüzler",
+          "size": "Nokta boyutu",
+          "sizeAttenuation": "Uzakta küçül",
+          "rotation": "Sprite dönüşü (°)",
+          "linewidth": "Çizgi kalınlığı",
+          "dashSize": "Kesik uzunluğu",
+          "gapSize": "Boşluk uzunluğu",
+          "scale": "Kesikli çizgi ölçeği"
         },
         "light": {
           "color": "Işık rengi",
@@ -5203,7 +5278,8 @@
           "overscan": "Taşma",
           "fitAspect": "Görüntüye uyarlanan kutu",
           "constrainAspectRatio": "En-boy oranını zorunlu kıl",
-          "postProcessBlendWeight": "Son işleme ağırlığı"
+          "postProcessBlendWeight": "Son işleme ağırlığı",
+          "projection": "Projeksiyon"
         }
       },
       "compiler": {
@@ -6848,6 +6924,40 @@
             "lightFunction": "Işık fonksiyonu",
             "postProcess": "Son işleme",
             "deferredDecal": "Ertelenmiş çıkartma"
+          },
+          "blendableLocation": {
+            "sceneColorBeforeDof": "Alan derinliğinden önce",
+            "sceneColorAfterDof": "Alan derinliğinden sonra",
+            "translucencyAfterDof": "Saydamlığın üstünde, alan derinliğinden sonra",
+            "ssrInput": "Ekran yansımalarının okuduğu görüntü",
+            "sceneColorBeforeBloom": "Işıltıdan önce",
+            "replacingTonemapper": "Ton eşlemenin yerine",
+            "sceneColorAfterTonemapping": "Ton eşlemeden sonra"
+          },
+          "stencilCompare": {
+            "less": "Küçük",
+            "lessEqual": "Küçük veya eşit",
+            "greater": "Büyük",
+            "greaterEqual": "Büyük veya eşit",
+            "equal": "Eşit",
+            "notEqual": "Farklı",
+            "never": "Asla"
+          },
+          "shadingModel": {
+            "unlit": "Aydınlatılmamış",
+            "defaultLit": "Varsayılan",
+            "subsurface": "Alt yüzey",
+            "preintegratedSkin": "Önceden bütünleştirilmiş deri",
+            "clearCoat": "Vernik",
+            "subsurfaceProfile": "Alt yüzey profili (deri)",
+            "twoSidedFoliage": "Çift yüzlü bitki örtüsü",
+            "hair": "Saç",
+            "cloth": "Kumaş",
+            "eye": "Göz",
+            "singleLayerWater": "Tek katmanlı su",
+            "thinTranslucent": "İnce yarı saydam",
+            "toon": "Çizgi film",
+            "fromMaterialExpression": "Grafikten"
           }
         },
         "object": {
@@ -6919,6 +7029,12 @@
           "targetBehavior": {
             "include": "Yalnızca bunlar",
             "exclude": "Bunlar hariç tümü"
+          }
+        },
+        "camera": {
+          "projection": {
+            "perspective": "Perspektif",
+            "orthographic": "Ortografik"
           }
         }
       },

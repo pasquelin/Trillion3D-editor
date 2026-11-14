@@ -2211,7 +2211,44 @@
         "version": "Bộ đếm tăng sau mỗi lần ghi; thế giới so sánh nó để biết khi nào tô lại các lưới mang vật liệu này. Mặc định là do engine tự chọn.",
         "needsUpdate": "Yêu cầu tô lại các lưới mang vật liệu này, như sau một thay đổi vật liệu, mà không chờ một lần ghi khác. Mặc định là do engine tự chọn.",
         "domain": "Miền mà vật liệu được ghi: “Khối” voxel hóa nó trong thể tích sương mù nơi lưới của nó đứng, mà không vẽ bề mặt; “Bề mặt”, “Hàm ánh sáng” và “Hậu xử lý” là các miền khác. Mặc định là do engine tự chọn.",
-        "sky": "Biến bề mặt thành bầu trời: nó hiện màu và hình ảnh đúng như vậy, không nhận ánh sáng và không đổ bóng. Khí quyển không thêm gì của riêng nó ở đó, sương mù và mây đi qua trước nó, và ánh sáng bầu trời thời gian thực nhìn thấy nó. Dùng cho một hình cầu nhìn từ bên trong, mang ảnh hoặc video bầu trời."
+        "sky": "Biến bề mặt thành bầu trời: nó hiện màu và hình ảnh đúng như vậy, không nhận ánh sáng và không đổ bóng. Khí quyển không thêm gì của riêng nó ở đó, sương mù và mây đi qua trước nó, và ánh sáng bầu trời thời gian thực nhìn thấy nó. Dùng cho một hình cầu nhìn từ bên trong, mang ảnh hoặc video bầu trời.",
+        "albedo": "Phần ánh sáng mà môi trường của vật liệu thể tích phản hồi lại, theo từng kênh: màu trắng thì tán xạ toàn bộ ánh sáng mà nó chặn; màu đen thì hấp thụ",
+        "extinction": "Phần ánh sáng mà một mét môi trường của vật liệu thể tích chặn lại: ở 0, giá trị mặc định, không có môi trường; càng tăng thì thể tích càng dày và đục",
+        "emissiveOnly": "Khi được chọn, vật liệu thể tích chỉ phát sáng bằng màu phát xạ của nó, không tán xạ ánh sáng đi xuyên qua: một vầng sáng, không phải sương mù",
+        "blendableLocation": "Nơi vật liệu hòa vào hình ảnh: trước hoặc sau chiều sâu trường, trên độ trong suốt sau nó, trên hình ảnh mà phản chiếu màn hình đọc, trước hiệu ứng tỏa sáng, thay cho ánh xạ tông màu hoặc sau nó",
+        "blendablePriority": "Trong các vật liệu cùng một vị trí, mức ưu tiên thấp nhất được vẽ trước",
+        "blendableOutputAlpha": "Đầu ra Độ mờ đục của đồ thị hòa trộn vật liệu lên trên hình ảnh; khi bỏ chọn, màu của nó thay thế hình ảnh",
+        "isBlendable": "Khi được chọn, vật liệu hậu xử lý được thêm hai lần sẽ hòa trộn các tham số theo trọng số của mỗi lần thêm; khi bỏ chọn, mỗi lần thêm đi qua hình ảnh nguyên trạng, lần lượt từng cái",
+        "disablePreExposureScale": "Khi được chọn, vật liệu hậu xử lý đọc hình ảnh và ghi màu của nó nguyên trạng, không có độ phơi sáng mà hình ảnh vẫn giữ: để có màu chính xác trên màn hình",
+        "enableStencilTest": "Khi được chọn, vật liệu hậu xử lý chỉ xử lý những điểm ảnh có stencil tùy chỉnh vượt qua phép so sánh với giá trị tham chiếu: để chỉ tác động lên một số đối tượng, những đối tượng ghi độ sâu tùy chỉnh của mình",
+        "stencilCompare": "Cách giá trị tham chiếu được so sánh với stencil tùy chỉnh của từng điểm ảnh: điểm ảnh được xử lý ở nơi phép so sánh đúng",
+        "stencilRefValue": "Con số, từ 0 đến 255, mà stencil tùy chỉnh của từng điểm ảnh được so sánh với khi bật kiểm tra stencil",
+        "shininess": "Kích thước của vệt phản chiếu: giá trị càng cao thì điểm sáng càng nhỏ và gắt",
+        "shadingModel": "Cách ánh sáng chiếu lên từng điểm ảnh của vật liệu; “Từ đồ thị” để đầu ra Mô hình đổ bóng của đồ thị chọn, từng điểm ảnh một",
+        "subsurfaceOpacity": "Từ 0, vật liệu mà ánh sáng tán xạ sâu xa dưới da, đến 1, vật liệu đặc mà ánh sáng nhanh chóng bị chặn lại",
+        "irisMask": "Phần bề mặt là mống mắt, từ 0, lòng trắng của mắt, đến 1, toàn bộ mống mắt",
+        "irisDistance": "Độ sâu mà mống mắt nằm sau giác mạc, từ 0 đến 1: điều tạo chiều sâu cho phản chiếu ánh sáng trong mắt",
+        "transmission": "Phần ánh sáng đi xuyên qua bề mặt, như kính (truyền sáng): 0 là đục, 1 là hoàn toàn trong suốt, vẫn giữ phản chiếu. Trên 0, hiện ra khúc xạ và độ dày, còn lớp lông tơ của vải mờ đi",
+        "ior": "Mức ánh sáng bị bẻ cong khi đi vào (chiết suất, IOR): 1,33 cho nước, 1,5 cho kính, 2,4 cho kim cương",
+        "thickness": "Độ dày của thể tích bị xuyên qua, tính bằng mét của hình dạng: càng dày thì những gì phía sau càng méo",
+        "anisotropy": "Mức phản chiếu của một bề mặt vật lý bị kéo dài dọc theo tiếp tuyến, từ 0 đến 1: kim loại xước, tóc. Kênh xanh dương của bản đồ dị hướng nhân với giá trị này",
+        "anisotropyRotation": "Hướng mà phản chiếu bị kéo dài, tính bằng độ từ tiếp tuyến sang song tiếp tuyến; các kênh đỏ và xanh lá của bản đồ dị hướng còn xoay thêm nữa",
+        "clearcoat": "Một lớp vecni trong suốt phủ lên vật liệu, như trên thân xe: 0 là không có, 1 là đầy đủ. Trên 0, độ nhám của nó hiện ra và lớp lông tơ của vải mờ đi",
+        "clearcoatRoughness": "Từ 0, lớp vecni nhẵn với phản chiếu sắc nét, đến 1, lớp vecni mờ",
+        "sheen": "Lớp lông tơ của vải, nhung hay len (sheen): trên 0, bề mặt được chiếu sáng như vải, và màu cùng phần của nó hiện ra",
+        "sheenColor": "Màu của lớp lông tơ vải, rõ nhất dưới ánh sáng sượt",
+        "sheenRoughness": "Phần của lớp lông tơ trong phản chiếu, từ 0, phản chiếu thông thường, đến 1, chỉ có lớp lông tơ",
+        "specularIntensity": "Cường độ phản chiếu của vật liệu không phải kim loại (specular): 0,5 cho 4 % thông thường, 1 gấp đôi, 0 không có phản chiếu; kim loại bỏ qua giá trị này",
+        "aoMapIntensity": "Mức bản đồ che khuất (kênh đỏ của nó) làm tối ánh sáng môi trường trong các hốc, từ 0, không tác dụng, đến 1, hoàn toàn",
+        "wireframe": "Chỉ vẽ các cạnh của tam giác của hình dạng, như một mô hình khung dây",
+        "flatShading": "Cho mỗi tam giác một sắc thái duy nhất, làm lộ các mặt phẳng thay vì một bề mặt nhẵn",
+        "size": "Kích thước mà mỗi điểm của vật liệu điểm được vẽ; khi chọn Thu nhỏ ở xa, chúng nhỏ dần theo khoảng cách như một đối tượng",
+        "sizeAttenuation": "Khi được chọn, các điểm và sprite nhỏ dần theo khoảng cách, như một đối tượng của cảnh; khi bỏ chọn, chúng giữ nguyên kích thước trên màn hình",
+        "rotation": "Mức hình ảnh của một sprite bị xoay trên màn hình, tính bằng độ, ngược chiều kim đồng hồ",
+        "linewidth": "Chiều rộng của một đường tính bằng điểm ảnh màn hình, như nhau ở mọi khoảng cách",
+        "dashSize": "Độ dài của mỗi nét gạch trên một đường nét đứt, tính bằng đơn vị thế giới dọc theo đường",
+        "gapSize": "Độ dài khoảng trống giữa hai nét gạch trên một đường nét đứt, tính bằng đơn vị thế giới dọc theo đường",
+        "scale": "Mức khoảng cách dọc theo một đường nét đứt bị kéo giãn: ở 2, các nét gạch và khoảng trống ngắn đi một nửa"
       },
       "light": {
         "color": "Màu mà đèn phát ra: nó nhuộm mọi thứ nó chiếu sáng, và thay đổi được áp dụng ngay cho cảnh. Mặc định là do engine tự chọn.",
@@ -2519,7 +2556,8 @@
         "overscan": "Camera vẽ rộng hơn trường nhìn của nó bao nhiêu, từ 0 đến 1: mỗi nửa cạnh của hình lớn thêm theo tỷ lệ này",
         "fitAspect": "Khi được chọn, camera trực giao giữ chiều cao và tâm của hộp, còn chiều rộng lấy từ hình dạng của hình: màn hình bị đổi kích thước không bao giờ kéo giãn hình vẽ",
         "constrainAspectRatio": "Khi được chọn, hình giữ đúng dạng mà tỷ lệ khung hình quy định, với các dải đen xung quanh, bất kể màn hình",
-        "postProcessBlendWeight": "Phần hậu xử lý riêng của camera mà khung nhìn lấy thay cho của thế giới, từ 0 đến 1"
+        "postProcessBlendWeight": "Phần hậu xử lý riêng của camera mà khung nhìn lấy thay cho của thế giới, từ 0 đến 1",
+        "projection": "Ở phối cảnh, vật ở xa trông nhỏ hơn; ở trực giao, mọi thứ giữ nguyên kích thước và camera thấy hộp giới hạn bởi các cạnh trái, phải, trên và dưới của nó"
       }
     },
     "compiler": {
@@ -4895,7 +4933,44 @@
           "version": "Phiên bản vật liệu",
           "needsUpdate": "Buộc cập nhật",
           "domain": "Miền vật liệu",
-          "sky": "Bầu trời"
+          "sky": "Bầu trời",
+          "albedo": "Albedo của thể tích",
+          "extinction": "Hệ số tắt (/m)",
+          "emissiveOnly": "Chỉ phát xạ",
+          "blendableLocation": "Vị trí hậu xử lý",
+          "blendablePriority": "Ưu tiên hậu xử lý",
+          "blendableOutputAlpha": "Đầu ra alpha",
+          "isBlendable": "Tham số hòa trộn",
+          "disablePreExposureScale": "Không phơi sáng trước",
+          "enableStencilTest": "Kiểm tra stencil",
+          "stencilCompare": "So sánh stencil",
+          "stencilRefValue": "Tham chiếu stencil",
+          "shininess": "Độ bóng",
+          "shadingModel": "Mô hình đổ bóng",
+          "subsurfaceOpacity": "Mật độ bên trong",
+          "irisMask": "Phần mống mắt",
+          "irisDistance": "Độ lõm mống mắt",
+          "transmission": "Độ trong suốt",
+          "ior": "Khúc xạ",
+          "thickness": "Độ dày (m)",
+          "anisotropy": "Dị hướng",
+          "anisotropyRotation": "Xoay dị hướng (°)",
+          "clearcoat": "Lớp vecni",
+          "clearcoatRoughness": "Độ nhám lớp vecni",
+          "sheen": "Lông tơ vải",
+          "sheenColor": "Màu lông tơ",
+          "sheenRoughness": "Phần lông tơ",
+          "specularIntensity": "Cường độ phản chiếu",
+          "aoMapIntensity": "Cường độ che khuất",
+          "wireframe": "Khung dây",
+          "flatShading": "Mặt phẳng",
+          "size": "Kích thước điểm",
+          "sizeAttenuation": "Thu nhỏ ở xa",
+          "rotation": "Xoay sprite (°)",
+          "linewidth": "Độ dày nét",
+          "dashSize": "Độ dài nét gạch",
+          "gapSize": "Độ dài khoảng trống",
+          "scale": "Tỷ lệ nét đứt"
         },
         "light": {
           "color": "Màu ánh sáng",
@@ -5203,7 +5278,8 @@
           "overscan": "Vẽ tràn",
           "fitAspect": "Hộp khớp với hình",
           "constrainAspectRatio": "Cố định tỷ lệ khung hình",
-          "postProcessBlendWeight": "Trọng số hậu xử lý"
+          "postProcessBlendWeight": "Trọng số hậu xử lý",
+          "projection": "Phép chiếu"
         }
       },
       "compiler": {
@@ -6848,6 +6924,40 @@
             "lightFunction": "Hàm ánh sáng",
             "postProcess": "Hậu xử lý",
             "deferredDecal": "Decal trì hoãn"
+          },
+          "blendableLocation": {
+            "sceneColorBeforeDof": "Trước chiều sâu trường",
+            "sceneColorAfterDof": "Sau chiều sâu trường",
+            "translucencyAfterDof": "Trên độ trong suốt, sau chiều sâu trường",
+            "ssrInput": "Hình ảnh mà phản chiếu màn hình đọc",
+            "sceneColorBeforeBloom": "Trước hiệu ứng tỏa sáng",
+            "replacingTonemapper": "Thay cho ánh xạ tông màu",
+            "sceneColorAfterTonemapping": "Sau ánh xạ tông màu"
+          },
+          "stencilCompare": {
+            "less": "Nhỏ hơn",
+            "lessEqual": "Nhỏ hơn hoặc bằng",
+            "greater": "Lớn hơn",
+            "greaterEqual": "Lớn hơn hoặc bằng",
+            "equal": "Bằng",
+            "notEqual": "Khác",
+            "never": "Không bao giờ"
+          },
+          "shadingModel": {
+            "unlit": "Không chiếu sáng",
+            "defaultLit": "Mặc định",
+            "subsurface": "Dưới bề mặt",
+            "preintegratedSkin": "Da tích phân sẵn",
+            "clearCoat": "Lớp vecni",
+            "subsurfaceProfile": "Hồ sơ dưới bề mặt (da)",
+            "twoSidedFoliage": "Thảm thực vật hai mặt",
+            "hair": "Tóc",
+            "cloth": "Vải",
+            "eye": "Mắt",
+            "singleLayerWater": "Nước một lớp",
+            "thinTranslucent": "Bán trong suốt mỏng",
+            "toon": "Hoạt hình",
+            "fromMaterialExpression": "Từ đồ thị"
           }
         },
         "object": {
@@ -6919,6 +7029,12 @@
           "targetBehavior": {
             "include": "Chỉ những cái này",
             "exclude": "Tất cả trừ những cái này"
+          }
+        },
+        "camera": {
+          "projection": {
+            "perspective": "Phối cảnh",
+            "orthographic": "Trực giao"
           }
         }
       },
