@@ -59,7 +59,11 @@ export function documentValue(actor: Actor, target: FieldTarget, field: string):
   return documentFields(actor, target)[field]
 }
 
-function documentFields(actor: Actor, target: FieldTarget): Readonly<Record<string, unknown>> {
+/** Every field of `target` the editor writes in an actor (`documentValue`), by the engine's name. */
+export function documentFields(
+  actor: Actor,
+  target: FieldTarget,
+): Readonly<Record<string, unknown>> {
   const set = (fields: Record<string, unknown> | undefined) => withoutNulls(fields ?? {})
   if (target === 'light' && actor.kind === 'light')
     return { ...lightParameters(actor), ...set(actor.engine?.light) }

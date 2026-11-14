@@ -39,10 +39,13 @@ export type VectorFieldProps<V extends AxisValue> = NumericBounds &
     mixedAxes?: readonly (keyof AxisValue)[]
     /** Each axis typed kept as typed, not put on a notch (`NumberField`). */
     exactTyping?: boolean
+    /** A button the vector's line ends with, before its reset — on a vector that links no axes:
+     *  a line ends with two buttons at most. */
+    actions?: ReactNode
   }
 const XYZ: readonly (keyof AxisValue)[] = ['x', 'y', 'z']
 
-type VectorFieldViewProps = Pick<VectorFieldProps<AxisValue>, 'label' | 'hint'> & {
+type VectorFieldViewProps = Pick<VectorFieldProps<AxisValue>, 'label' | 'hint' | 'actions'> & {
   stacked: boolean
   setStacked: (update: (current: boolean) => boolean) => void
   lockAction: ReactNode
@@ -56,6 +59,7 @@ type VectorFieldViewProps = Pick<VectorFieldProps<AxisValue>, 'label' | 'hint'> 
 function vectorFieldView({
   label,
   hint,
+  actions,
   stacked,
   setStacked,
   lockAction,
@@ -84,6 +88,7 @@ function vectorFieldView({
         }}
         actions={
           <>
+            {actions}
             {lockAction}
             <ResetButton onReset={resetAll} />
           </>
@@ -119,6 +124,7 @@ export function VectorField<V extends AxisValue>({
   onHoldAxis,
   mixedAxes,
   exactTyping,
+  actions,
   ...bounds
 }: VectorFieldProps<V>) {
   const { t } = useTranslation()
@@ -207,6 +213,7 @@ export function VectorField<V extends AxisValue>({
   return createElement(vectorFieldView, {
     label,
     hint,
+    actions,
     stacked,
     setStacked,
     lockAction,

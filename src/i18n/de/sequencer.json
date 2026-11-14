@@ -275,7 +275,15 @@
     "possess": "In Possessable umwandeln",
     "possessHint": "Die Sequenz trägt diesen Akteur; ihn zurück in die Szene setzen, die ihr Tab zeigt, in der sie ihn animiert, ohne ihn zu tragen",
     "autoKey": "Auto-Key",
-    "autoKeyHint": "Solange sie aktiv ist, setzt das Ändern eines gebundenen Akteurs in der Szene, die der Tab der Sequenz zeigt (Gizmo, Details), einen Key am Abspielkopf, statt die Szene zu ändern, und das Verschieben eines eigenen Akteurs der Sequenz setzt einen Key. Ist sie aus, ändert dieses Verschieben seine Ruheposition, außer auf den Achsen, die seine Transformationsspur mit Keys festhält",
+    "autoKeyHint": "Solange sie aktiv ist, setzt das Ändern eines gebundenen Akteurs in der Szene, die der Tab der Sequenz zeigt (Gizmo, Details), oder eines Akteurs, der zur Sequenz selbst gehört, am Abspielkopf einen Key auf das, was sich geändert hat – seine Position, seine Sichtbarkeit, jede Engine-Einstellung, die eine Spur animiert –, statt die Szene oder ihren Ruhezustand zu ändern. Ist sie aus, ändert das Verschieben eines Akteurs der Sequenz seine Ruheposition, außer auf den Achsen, die seine Transformationsspur mit Keys festhält",
+    "fieldKey": {
+      "none": "Diese Einstellung animieren",
+      "noneHint": "Fügt der geöffneten Sequenz eine Spur für diese Einstellung hinzu, bindet dafür den Akteur, falls er noch nicht gebunden ist, und setzt dort am Abspielkopf einen Key mit dem angezeigten Wert",
+      "animated": "Key hinzufügen",
+      "animatedHint": "Die geöffnete Sequenz animiert diese Einstellung, ohne Key am Abspielkopf: setzt dort einen Key mit dem angezeigten Wert",
+      "keyed": "Key am Abspielkopf",
+      "keyedHint": "Ein Key der geöffneten Sequenz hält diese Einstellung am Abspielkopf: setzt sie auf den angezeigten Wert zurück"
+    },
     "keyedDrag": "{{name}}: Seine Transformationsspur hat Keys auf dem, was Sie verschoben haben, und nur ein Key ändert es. Schalten Sie Auto-Key ein oder setzen Sie einen Key, um es zu ändern.",
     "loopPreview": "In Schleife abspielen",
     "loopPreviewHint": "Am Ende des Wiedergabebereichs springt der Abspielkopf zurück an seinen Anfang, statt anzuhalten. Nur für die Vorschau des Sequencers: Im Spiel sagt der Sequenzabspieler, der sie abspielt, ob sie in Schleife läuft.",

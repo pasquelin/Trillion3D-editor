@@ -218,9 +218,24 @@ export function keyableField(
 }
 
 /**
+ * The options the keys of an enum `track` hold — by name, in its own list — that `field`'s list,
+ * the engine's now, no longer has.
+ */
+function droppedOptions(track: FieldTrack, field: KeyableField): string[] {
+  const listed = new Set(field.options)
+  const held = track.channels.flatMap(channel =>
+    channel.keys.map(key => track.options?.[Math.round(key.value)]),
+  )
+  return [...new Set(held)].filter(
+    (option): option is string => option !== undefined && !listed.has(option),
+  )
+}
+
+/**
  * Why a field track plays nothing on `actor`, null when it plays: an actor of another kind, a
  * field its object no longer has or holds as another type — the engine changed, the mesh wears
- * another material —, what the sequence player then leaves out (`sequenceSpec.ts`).
+ * another material —, what the sequence player then leaves out (`sequenceSpec.ts`); an option its
+ * keys hold that the engine no longer lists, which those keys set nothing with.
  */
 export function skippedBecause(
   schema: EngineSchema,
@@ -233,6 +248,9 @@ export function skippedBecause(
   const found = keyableField(schema, actor, object, target, field)
   if (typeof found === 'string') return `${target} has no keyable field ${field} now`
   if (found.type !== type) return `${target}.${field} holds a ${found.type} now, not a ${type}`
+  const dropped = droppedOptions(track, found)
+  if (dropped.length > 0)
+    return `the engine no longer lists ${dropped.join(', ')} among the options of ${target}.${field} (${found.options?.join(', ')}): a key holding ${dropped.length > 1 ? 'one of them' : 'it'} sets nothing`
   // What the viewport's object wears says the last word: a material file's kind may lack it, a
   // field left unset holds nothing yet.
   const owners = object ? fieldOwners(target, actor, object, null) : []

@@ -3,7 +3,7 @@ import { snap } from '@shared/numeric'
 import { runAction } from '@/core/actions/registry'
 import { newEditGesture } from '@/core/gesture'
 import type { CurveKeyRef } from '@/engines/timeline/sequenceCurvePainter'
-import type { HandleSide, Sequence } from '@/model/sequence'
+import { trackFacts, type HandleSide, type Sequence, type SequenceTrack } from '@/model/sequence'
 import { editKeys, moveKeys, type KeyChange } from '@/model/sequenceEdits'
 
 /**
@@ -27,6 +27,17 @@ export function keyDragged(grab: KeyGrab, time: Us, value: number, fps: number):
   const frame = snapToFrame(Math.max(0, time), fps)
   const still = frame === snapToFrame(Math.max(0, grab.from), fps)
   return { ...grab, at: still ? grab.ref.time : frame, value }
+}
+
+/**
+ * A value dragged on `track`'s curve as its keys hold one: a held track's, an option's rank in its
+ * list (`options`) or a bool's 0 or 1 — on from a half, as it plays —; any other's as it is.
+ */
+export function heldValue(track: SequenceTrack, value: number): number {
+  if (!trackFacts(track).holds) return value
+  const options = track.property === 'field' ? track.options : undefined
+  if (!options) return value >= 0.5 ? 1 : 0
+  return Math.min(options.length - 1, Math.max(0, Math.round(value)))
 }
 
 /** What a drag has made of the sequence so far: the edits its release will commit. */
