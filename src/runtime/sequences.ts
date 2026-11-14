@@ -1,7 +1,8 @@
+import { z } from 'zod'
 import type { SequenceHandle } from '@game'
-import type { ActorOf, SceneTravel } from '@/model/level'
+import { SequencePlaySettings, type ActorOf, type SceneTravel } from '@/model/level'
 import { documentStemOf } from '@/model/project'
-import type { Sequence, SequenceBinding } from '@/model/sequence'
+import type { EventThen, Sequence, SequenceBinding } from '@/model/sequence'
 import { sequenceOf } from '@/model/sequenceFile'
 import { playedSequenceOf, sequenceFinder } from '@/model/sequencePlayer'
 import { cachedOn } from '@/engines/core/cachedOn'
@@ -52,6 +53,15 @@ export type GameSequences = {
    * project path, else that sequence played on its own, else the sequence player of that name.
    */
   find(name: string): SequenceHandle | null
+  /**
+   * `game.playSequence`: a new play of the sequence `find` names, as `find` names it — by path or
+   * file name the first sequence player of the scene playing it, else that sequence alone, then a
+   * sequence player by its own name —, that player's binding overrides kept, with the settings a
+   * script gives (`options`, a sequence player's, checked), begun at once; the play the last call
+   * began for that sequence is stopped and let go first. Null, said, when no sequence answers or
+   * an option is not one.
+   */
+  launch(name: string, options: unknown): SequenceHandle | null
   /** The trigger actors whose entry starts a sequence player of the scene. */
   readonly triggers: ReadonlySet<string>
   /** The player entered the trigger actor `id`: the sequence players waiting on it play. */
@@ -181,11 +191,19 @@ function reachOf(composed: ComposedSequence, reach = new Map<string, Us>()): Map
 }
 
 /** How a sequence player plays its sequence: each setting it leaves out at its default. */
-const playbackOf = (actor: ActorOf<'sequencePlayer'>): SequencePlayback => ({
-  loop: actor.loop ?? false,
-  playRate: actor.playRate ?? 1,
-  pauseAtEnd: actor.pauseAtEnd ?? false,
+const playbackOf = (settings: SequencePlaySettings): SequencePlayback => ({
+  loop: settings.loop ?? false,
+  playRate: settings.playRate ?? 1,
+  pauseAtEnd: settings.pauseAtEnd ?? false,
 })
+
+/** What a play does once it has ended, said as an event's `then` says it; null for nothing. */
+const endOf = (settings: SequencePlaySettings): EventThen | null =>
+  settings.atEnd === 'openScene'
+    ? { kind: 'openScene', travel: settings.endScene }
+    : settings.atEnd === 'playSequence'
+      ? { kind: 'playSequence', sequence: settings.endSequence }
+      : null
 
 /** Something sequence players hold while they play, given back once the last that held it ends. */
 function counted(apply: (held: boolean) => void) {
@@ -208,15 +226,20 @@ function counted(apply: (held: boolean) => void) {
   }
 }
 
+/** A sequence of the game, and who plays its parts in the scene. */
+type Casting = { path: string; sequence: Sequence; cast: Cast }
+
 /** A sequence player of the scene, on its own engine player. */
-type Staged = { actor: ActorOf<'sequencePlayer'>; path: string; player: SequencePlayer }
+type Staged = Casting & { actor: ActorOf<'sequencePlayer'>; player: SequencePlayer }
 
 /**
  * The sequences of one run of a scene, each on the engine's own sequence player: every sequence of
- * the game on its own, for a script, and each sequence player of the scene, an independent play
- * with its own settings and binding overrides. One that starts with the scene plays from the first
- * frame; one waiting on a trigger or an event plays each time it comes. While one plays, it holds
- * what it asks of the game — the controls, the pawn, the HUD —, and gives them back as it ends.
+ * the game on its own, for a script, each sequence player of the scene, an independent play
+ * with its own settings and binding overrides, and each play a script begins with its own
+ * (`launch`). One that starts with the scene plays from the first frame; one waiting on a trigger
+ * or an event plays each time it comes. While one plays, it holds what it asks of the game — the
+ * controls, the pawn, the HUD —, and gives them back as it ends. An event passed does what its
+ * `then` says, as an end does.
  */
 export function createGameSequences(
   modules: readonly SequenceModule[],
@@ -245,10 +268,26 @@ export function createGameSequences(
       const sequence = byPath.get(path)
       return sequence ? castSequence(sequence, plain, carried, reach.get(path)) : null
     }
+  /**
+   * Does what an end or an event's `then` names: takes the player to a scene, or plays a sequence
+   * as `find` finds it, `who` naming in the log one the game lacks. What names nothing does
+   * nothing.
+   */
+  const follow = (then: EventThen, who: string) => {
+    if (then.kind === 'openScene') {
+      if (then.travel) stage.loadScene(then.travel)
+      return
+    }
+    if (!then.sequence) return
+    const next = find(then.sequence)
+    if (next) next.play()
+    else host.log('warning', `${who}: the game has no sequence ${then.sequence} to play`)
+  }
+
   // What a player moves, spawns and writes is known from the start; its Player bindings' keys
   // are carried into the pawn's frame at its first play — most of a game's are never played here —
   // over its own range, and each sequence it nests as far as its sections read it.
-  const playerOf = (path: string, sequence: Sequence, cast: Cast, playback?: SequencePlayback) =>
+  const playerOf = ({ path, sequence, cast }: Casting, playback?: SequencePlayback) =>
     createSequencePlayer(documentStemOf(path), castSequence(sequence, cast, false), host, {
       nesting: { lookup: shapes, path },
       played: composed => {
@@ -256,6 +295,7 @@ export function createGameSequences(
         return composeSequence(castSequence(sequence, cast, carried), nested, [path])
       },
       playback,
+      follow: (then, event) => follow(then, `${documentStemOf(path)} › ${event}`),
     })
 
   const staged: Staged[] = scene.players.flatMap(actor => {
@@ -268,8 +308,8 @@ export function createGameSequences(
       host.log('warning', `${actor.name}: the game has no sequence ${named} to play`)
       return []
     }
-    const cast = { overrides: actor.bindings ?? {}, pawn: scene.pawn }
-    return [{ actor, path, player: playerOf(path, sequence, cast, playbackOf(actor)) }]
+    const casting = { path, sequence, cast: { overrides: actor.bindings ?? {}, pawn: scene.pawn } }
+    return [{ ...casting, actor, player: playerOf(casting, playbackOf(actor)) }]
   })
 
   /**
@@ -278,9 +318,10 @@ export function createGameSequences(
    */
   const playedByActor = new Set(staged.map(one => one.path))
   const alone = modules.flatMap(({ path, sequence }) =>
-    playedByActor.has(path) ? [] : [{ path, player: playerOf(path, sequence, plain) }],
+    playedByActor.has(path) ? [] : [{ path, player: playerOf({ path, sequence, cast: plain }) }],
   )
-  const players = [...alone.map(one => one.player), ...staged.map(one => one.player)]
+  /** Every play of the run, `game.playSequence`'s as they come: each rewritten, each let go. */
+  const players = new Set([...alone.map(one => one.player), ...staged.map(one => one.player)])
 
   const holds = {
     drive: counted(stage.drivePawn),
@@ -301,22 +342,23 @@ export function createGameSequences(
   )
   const find = (name: string) => found(name)
 
-  const atEnd = (actor: ActorOf<'sequencePlayer'>) => {
-    if (actor.atEnd === 'openScene' && actor.endScene) stage.loadScene(actor.endScene)
-    if (actor.atEnd !== 'playSequence' || !actor.endSequence) return
-    const next = find(actor.endSequence)
-    if (next) next.play()
-    else host.log('warning', `${actor.name}: the game has no sequence ${actor.endSequence} to play`)
-  }
+  /** The plays a key skips, each by its key's name without the spaces around it, as an event's. */
+  const skippable = new Map<SequencePlayer, string>()
 
-  for (const { actor, player } of staged) {
+  /**
+   * A play holding what its settings ask while it plays, given back as it ends — however it ends —,
+   * doing what follows its end once it has finished, `who` naming it in the log, and skipped by its
+   * key. The pawn it moves is held whatever it asks.
+   */
+  const staging = (settings: SequencePlaySettings, player: SequencePlayer, who: string) => {
     // The pawn first: the body stands where the sequence left it before the controls come back.
     const held = [
       movesPawn(player) ? holds.drive : null,
-      actor.lockControls ? holds.controls : null,
-      actor.hidePlayer ? holds.pawn : null,
-      actor.hideHud ? holds.hud : null,
+      settings.lockControls ? holds.controls : null,
+      settings.hidePlayer ? holds.pawn : null,
+      settings.hideHud ? holds.hud : null,
     ].flatMap(hold => hold ?? [])
+    const next = endOf(settings)
     player.onCourse(course => {
       if (course === 'started') {
         begun.add(player)
@@ -324,14 +366,16 @@ export function createGameSequences(
         return
       }
       // What comes next first: a sequence played on holding the same keeps it held throughout.
-      if (course === 'finished') atEnd(actor)
+      if (course === 'finished' && next) follow(next, who)
       for (const hold of held) hold.give()
     })
+    const key = settings.skipKey?.trim()
+    if (key) skippable.set(player, key)
   }
-  // A sequence a script plays alone holds the pawn it moves too.
-  for (const { player } of alone)
-    if (movesPawn(player))
-      player.onCourse(course => (course === 'started' ? holds.drive.take() : holds.drive.give()))
+
+  for (const { actor, player } of staged) staging(actor, player, actor.name)
+  // A sequence a script plays alone asks nothing, and holds the pawn it moves too.
+  for (const { path, player } of alone) staging({}, player, documentStemOf(path))
 
   // The name without the spaces around it, as Map Check reads it: the field keeps what is typed.
   const unhear = staged.flatMap(({ actor, player }) => {
@@ -343,23 +387,63 @@ export function createGameSequences(
   for (const { actor, player } of staged)
     if (actor.when === 'trigger' && actor.trigger)
       waiting.set(actor.trigger, [...(waiting.get(actor.trigger) ?? []), player])
-  // Its key's name without the spaces around it, as the event's is read.
-  const skippable = staged.flatMap(({ actor, player }) => {
-    const key = actor.skipKey?.trim()
-    return key ? [{ key, player }] : []
-  })
   // Last, each one heard: what it holds is held from the first frame.
   for (const { actor, player } of staged)
     if ((actor.when ?? 'start') === 'start') player.handle.play()
 
+  /**
+   * What `game.playSequence` finds by a name, in `find`'s order: a sequence player's sequence by
+   * path or file name, its overrides kept, then a sequence alone cast plainly, then a sequence
+   * player by its own name. Null once the run is over.
+   */
+  let named: ((name: string) => Casting | null) | null = sequenceFinder<Casting>(
+    [...staged, ...modules.map(one => ({ ...one, cast: plain }))].map(one => ({
+      path: one.path,
+      found: one,
+    })),
+    staged.map(one => ({ name: one.actor.name, found: one })),
+  )
+  /** The play each sequence's last `game.playSequence` began, by the sequence's path. */
+  const launched = new Map<string, SequencePlayer>()
+
   return {
     find,
+    launch(name, options) {
+      // A script's `game` kept past the run plays nothing, and says nothing.
+      if (!named) return null
+      const label = `game.playSequence('${name}')`
+      const asked = SequencePlaySettings.safeParse(options ?? {})
+      if (!asked.success) {
+        host.log('warning', `${label}: ${z.prettifyError(asked.error)}`)
+        return null
+      }
+      const casting = named(name)
+      if (!casting) {
+        host.log('warning', `${label}: the game has no sequence ${name} to play`)
+        return null
+      }
+      const before = launched.get(casting.path)
+      if (before) {
+        // Stopped first — or, asked by a listener of its end, its end told as it is let go —: what
+        // it holds comes back with its course, then it is let go.
+        before.handle.stop()
+        before.dispose()
+        players.delete(before)
+        skippable.delete(before)
+      }
+      const player = playerOf(casting, playbackOf(asked.data))
+      staging(asked.data, player, documentStemOf(casting.path))
+      players.add(player)
+      launched.set(casting.path, player)
+      player.handle.play()
+      return player.handle
+    },
     triggers: new Set(waiting.keys()),
     entered(id) {
       for (const player of waiting.get(id) ?? []) player.handle.play()
     },
     step() {
-      for (const { key, player } of skippable)
+      for (const [player, key] of skippable)
         if (!begun.has(player) && stage.pressed(key)) player.finish()
       begun.clear()
       for (const player of players) player.rewrite()
@@ -370,9 +454,11 @@ export function createGameSequences(
       for (const hold of Object.values(holds)) hold.release()
       for (const player of players) player.dispose()
       // Let go: a script's `game` kept past the run holds none of them.
-      players.length = 0
-      skippable.length = 0
+      players.clear()
+      skippable.clear()
+      launched.clear()
       found = () => null
+      named = null
       waiting.clear()
       begun.clear()
     },

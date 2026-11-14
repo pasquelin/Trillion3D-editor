@@ -137,6 +137,9 @@
     "eventForwardsHint": "Annonce l’événement quand la tête le passe en lecture normale.",
     "eventBackwards": "En arrière",
     "eventBackwardsHint": "Annonce l’événement quand la tête le passe en lecture inversée.",
+    "eventThenHint": "Ce que fait le jeu quand la tête passe cet évènement, en plus de l’annoncer aux scripts, sans code à écrire : rien, emmener le joueur dans une autre scène, ou jouer une séquence. À chaque passage, à chaque tour d’une boucle, et quand la séquence est passée par sa touche, comme l’évènement est annoncé ; jamais dans l’aperçu du Sequencer.",
+    "eventSceneHint": "La scène où le joueur est emmené quand la tête passe cet évènement, comme par la porte d’un déclencheur.",
+    "eventSequenceHint": "La séquence jouée quand la tête passe cet évènement, celle-ci continuant : par le premier Lecteur de séquence de la scène qui la joue, avec ses propres réglages, sinon seule, une fois.",
     "weightModes": {
       "none": "Aucun",
       "noneHint": "Les deux tangentes prennent un tiers du segment pour poignée",

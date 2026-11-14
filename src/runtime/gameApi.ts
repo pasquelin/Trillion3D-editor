@@ -49,6 +49,8 @@ type GameApiDeps = {
   pause(paused: boolean): void
   /** `game.sequence`: a sequence of the game by its file name or path, or a Sequence Player. */
   sequence(name: string): SequenceHandle | null
+  /** `game.playSequence`: a new play of a sequence, its options read as they come from a script. */
+  playSequence(name: string, options: unknown): SequenceHandle | null
   /** `game.effect` and `game.spawnEffect` (`particles/gameEffects.ts`). */
   effects: {
     effect(name: string): EffectHandle | null
@@ -140,6 +142,7 @@ export function createGameApi(deps: GameApiDeps): GameApi {
       dilate(deps.world, Number(dilation))
     },
     sequence: name => deps.sequence(String(name)),
+    playSequence: (name, options) => deps.playSequence(String(name), options),
     effect: name => deps.effects.effect(String(name)),
     spawnEffect: (system, options) => deps.effects.spawn(String(system), options),
     audio: deps.sounds.audio,

@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { at, createActor, createComponent, emptyLevel, meshActor } from './factory'
 import type { Actor, ActorOf, Level } from './level'
-import { isProjectPath, mapCheck, wornMaterials, type MapCheckFacts } from './mapCheck'
+import {
+  isProjectPath,
+  mapCheck,
+  wornMaterials,
+  type MapCheckFacts,
+  type PlayedThen,
+} from './mapCheck'
+import type { EventThen } from './sequence'
 
 const HERO = 'Models/Hero/native/full/manifest.json'
 
@@ -373,6 +380,79 @@ describe('Map Check', () => {
     expect(wornMaterials(scene(moved))).toEqual(['Materials/Gone.mtlx'])
     expect(mapCheck(scene(crate), facts([]))).toEqual([
       expect.objectContaining({ kind: 'missingFile', path: 'Materials/Wood.mtlx' }),
+    ])
+  })
+})
+
+describe('what the events of a played sequence do then, by Map Check', () => {
+  const INTRO = 'Sequences/Intro.seq.json'
+  const SHOT = 'Sequences/Shot.seq.json'
+  const OUTRO = 'Sequences/Outro.seq.json'
+  const HOUSE = 'Scenes/House.scene.json'
+  const read = (sequences: Record<string, PlayedThen[]>): MapCheckFacts => ({
+    ...facts([INTRO, SHOT, OUTRO, HOUSE]),
+    sequences: new Map(Object.entries(sequences)),
+  })
+  /** The event `event` of `sequence`, its id its name, doing `then` as a play tells it. */
+  const told = (sequence: string, event: string, then: EventThen): PlayedThen => ({
+    sequence,
+    eventId: event,
+    event,
+    then,
+  })
+
+  it('says an event opening a scene, or playing a sequence, the project lacks, nested ones too', () => {
+    const level = scene(ofKind('sequencePlayer', { id: 'p1', name: 'Intro', sequence: INTRO }))
+    const issues = mapCheck(
+      level,
+      read({
+        [INTRO]: [
+          told(INTRO, 'Leave', { kind: 'openScene', travel: { scene: 'Scenes/Gone.scene.json' } }),
+          told(INTRO, 'Home', { kind: 'openScene', travel: { scene: HOUSE } }),
+          // Found as the game finds it: a file name, a Sequence Player's name.
+          told(INTRO, 'Roll', { kind: 'playSequence', sequence: 'Outro' }),
+          told(INTRO, 'Again', { kind: 'playSequence', sequence: 'Intro' }),
+          // A scene by its name alone is the game's to find.
+          told(INTRO, 'Town', { kind: 'openScene', travel: { scene: 'Town' } }),
+          // One of a sequence it nests, as it plays it.
+          told(SHOT, 'Cut', { kind: 'playSequence', sequence: 'Credits' }),
+        ],
+      }),
+    )
+    expect(issues).toEqual([
+      {
+        severity: 'error',
+        kind: 'eventThen',
+        actorId: 'p1',
+        actorName: 'Intro',
+        sequence: INTRO,
+        eventId: 'Leave',
+        event: 'Leave',
+        what: 'scene',
+        path: 'Scenes/Gone.scene.json',
+      },
+      expect.objectContaining({ sequence: SHOT, event: 'Cut', what: 'sequence', path: 'Credits' }),
+    ])
+  })
+
+  it('warns of an event left to open a scene or to play a sequence it names none of', () => {
+    const level = scene(
+      ofKind('sequencePlayer', { id: 'p1', sequence: INTRO }),
+      // Plays nothing: none of its events is read.
+      ofKind('sequencePlayer', { id: 'p2' }),
+    )
+    const issues = mapCheck(
+      level,
+      read({
+        [INTRO]: [
+          told(INTRO, 'Leave', { kind: 'openScene' }),
+          told(INTRO, 'Roll', { kind: 'playSequence', sequence: ' ' }),
+        ],
+      }),
+    )
+    expect(issues.filter(issue => issue.kind === 'eventThen')).toEqual([
+      expect.objectContaining({ severity: 'warning', actorId: 'p1', what: 'scene', path: null }),
+      expect.objectContaining({ severity: 'warning', actorId: 'p1', what: 'sequence', path: null }),
     ])
   })
 })

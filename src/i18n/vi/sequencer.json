@@ -137,6 +137,9 @@
     "eventForwardsHint": "Báo sự kiện khi đầu đọc đi qua nó khi phát xuôi.",
     "eventBackwards": "Lùi",
     "eventBackwardsHint": "Báo sự kiện khi đầu đọc đi qua nó khi phát ngược.",
+    "eventThenHint": "Việc trò chơi thực hiện khi đầu đọc đi qua sự kiện này, ngoài việc báo cho các script, không cần viết mã: không làm gì, đưa người chơi sang cảnh khác, hoặc phát một chuỗi. Ở mỗi lần đi qua, mỗi vòng lặp, và khi chuỗi bị bỏ qua bằng phím của nó, giống như cách sự kiện được báo; không bao giờ trong bản xem trước của Sequencer.",
+    "eventSceneHint": "Cảnh mà người chơi được đưa tới khi đầu đọc đi qua sự kiện này, như qua cánh cửa của một bộ kích hoạt.",
+    "eventSequenceHint": "Chuỗi được phát khi đầu đọc đi qua sự kiện này, còn chuỗi này vẫn tiếp tục: bởi Trình phát chuỗi đầu tiên của cảnh phát nó, với thiết lập riêng của trình đó, nếu không thì phát riêng, một lần.",
     "weightModes": {
       "none": "Không",
       "noneHint": "Cả hai tiếp tuyến đều dùng một phần ba đoạn làm tay nắm",

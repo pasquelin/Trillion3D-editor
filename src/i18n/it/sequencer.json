@@ -137,6 +137,9 @@
     "eventForwardsHint": "Annuncia l’evento quando la testina lo supera in riproduzione normale.",
     "eventBackwards": "All’indietro",
     "eventBackwardsHint": "Annuncia l’evento quando la testina lo supera in riproduzione inversa.",
+    "eventThenHint": "Cosa fa il gioco quando la testina supera questo evento, oltre ad annunciarlo agli script, senza codice da scrivere: niente, portare il giocatore in un’altra scena o riprodurre una sequenza. A ogni passaggio, a ogni giro di un ciclo e quando la sequenza viene saltata con il suo tasto, come viene annunciato l’evento; mai nell’anteprima del Sequencer.",
+    "eventSceneHint": "La scena in cui il giocatore viene portato quando la testina supera questo evento, come attraverso la porta di un attivatore.",
+    "eventSequenceHint": "La sequenza riprodotta quando la testina supera questo evento, mentre questa continua: dal primo Lettore di sequenze della scena che la riproduce, con le sue impostazioni, altrimenti da sola, una volta.",
     "weightModes": {
       "none": "Nessuno",
       "noneHint": "Entrambe le tangenti usano un terzo del segmento come maniglia",

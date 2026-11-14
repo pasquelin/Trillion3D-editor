@@ -1,16 +1,18 @@
 import { describe, expect, it, vi } from 'vitest'
+import type { SequenceHandle } from '@game'
 import type { Object3D, SequenceSpec, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { patchedActor } from '@/model/edits'
 import { createActor } from '@/model/factory'
 import type { ActorOf } from '@/model/level'
 import { documentStemOf } from '@/model/project'
-import { emptySequence, type Sequence } from '@/model/sequence'
+import { emptySequence, type EventThen, type Sequence } from '@/model/sequence'
 import {
   addCut,
   bindActors,
   ensureTrack,
   markPlayer,
+  putEvent,
   putSub,
   setKeys,
   spawnActors,
@@ -48,11 +50,14 @@ const engineSequence = () => ({
   dispose: () => {},
 })
 
-const host = () => ({
-  // `as`: the members of the engine a sequence player reaches, its sequence a head that moves.
+/** The engine's sequence each spec makes: a head that moves, by default. */
+type MakeSequence = (root: unknown, spec: SequenceSpec) => Promise<unknown>
+
+const host = (sequence: MakeSequence = async () => engineSequence()) => ({
+  // `as`: the members of the engine a sequence player reaches, its sequence made by `sequence`.
   engine: {
     camera: { perspective: () => ({}) },
-    animation: { sequence: async () => engineSequence() },
+    animation: { sequence },
   } as unknown as Engine,
   world: {} as unknown as World,
   bound: () => null,
@@ -60,6 +65,36 @@ const host = () => ({
   emit: vi.fn(),
   log: vi.fn(),
 })
+
+type Heard = (name: string, payload: unknown, time: number) => void
+
+/**
+ * A host whose engine keeps what each sequence made was given to play, and lets a test pass the
+ * head over its events, as the engine tells them.
+ */
+function recording() {
+  const specs: SequenceSpec[] = []
+  const heard: Heard[] = []
+  return {
+    specs,
+    /** The head of the `made`-th sequence made passes every event key it was given, in order. */
+    pass: (made: number) => {
+      for (const track of specs[made]?.tracks ?? [])
+        if (track.kind === 'event')
+          for (const key of track.keys) heard[made]?.(key.name, key.payload, key.time)
+    },
+    host: host(async (_root, spec) => {
+      specs.push(spec)
+      return {
+        ...engineSequence(),
+        onEvent: (listener: Heard) => {
+          heard.push(listener)
+          return () => {}
+        },
+      }
+    }),
+  }
+}
 
 /** What the sequence players ask of the game, recorded; the keys down (read live) and the bus. */
 function stage(down: readonly string[] = []) {
@@ -564,6 +599,270 @@ describe('the sequences of a game', () => {
     sequences.find('Still')?.play()
     sequences.find('Still')?.stop()
     expect(recorded.calls.slice(4)).toEqual(['drive true', 'drive false'])
+    sequences.dispose()
+  })
+})
+
+describe('a sequence a script plays with its own settings', () => {
+  it('plays it anew, each setting left out at a Sequence Player’s default', async () => {
+    const run = recording()
+    const sequences = createGameSequences(
+      [module(INTRO)],
+      { players: [], pawn: null },
+      stage().stage,
+      run.host,
+    )
+    const plain = sequences.launch('Intro', undefined)
+    await settle()
+    expect(plain?.name).toBe('Intro')
+    expect(plain?.playing).toBe(true)
+    expect(run.specs[0]).toMatchObject({ playRate: 1, loopCount: 0, pauseAtEnd: false })
+    // Not the play `game.sequence` finds: a play of its own.
+    expect(plain).not.toBe(sequences.find('Intro'))
+    const fast = sequences.launch(INTRO, { loop: true, playRate: 2, pauseAtEnd: true })
+    await settle()
+    expect(run.specs[1]).toMatchObject({ playRate: 2, loopCount: -1, pauseAtEnd: true })
+    expect(fast?.loop).toBe(true)
+    // One play of a sequence a script began at a time: the last call's is stopped.
+    expect(plain?.playing).toBe(false)
+    sequences.dispose()
+  })
+
+  it('holds what it asks, given back on a stop, on a skip, at its end and when the run ends', async () => {
+    const down: string[] = []
+    const recorded = stage(down)
+    const sequences = createGameSequences(
+      [module(INTRO), module(OUTRO)],
+      { players: [], pawn: null },
+      recorded.stage,
+      host(),
+    )
+    sequences.launch('Intro', { lockControls: true, hidePlayer: true, hideHud: true })?.stop()
+    expect(recorded.calls.splice(0)).toEqual([
+      'controls true',
+      'pawn true',
+      'hud true',
+      'controls false',
+      'pawn false',
+      'hud false',
+    ])
+    const travel = { scene: 'Scenes/Town.scene.json', start: 'Gate' }
+    sequences.launch('Intro', {
+      lockControls: true,
+      skipKey: ' Space ',
+      atEnd: 'openScene',
+      endScene: travel,
+    })
+    // The press of the frame it began on skips nothing; the next frame's does.
+    down.push('Space')
+    sequences.step()
+    await settle()
+    expect(recorded.calls).toEqual(['controls true'])
+    sequences.step()
+    await settle()
+    // What follows its end first, then the controls back.
+    expect(recorded.calls.splice(0)).toEqual([
+      'controls true',
+      'scene Scenes/Town.scene.json Gate',
+      'controls false',
+    ])
+    down.length = 0
+    sequences.launch('Outro', { hideHud: true })
+    sequences.dispose()
+    expect(recorded.calls).toEqual(['hud true', 'hud false'])
+    // A script's `game` kept past the run plays nothing.
+    expect(sequences.launch('Outro', {})).toBeNull()
+  })
+
+  it('gives back what it holds when its sequence cannot be made, and says why', async () => {
+    const recorded = stage()
+    // An engine that refuses every sequence it is given.
+    const failing = host(async () => {
+      throw new Error('refused')
+    })
+    const sequences = createGameSequences(
+      [module(INTRO)],
+      { players: [], pawn: null },
+      recorded.stage,
+      failing,
+    )
+    sequences.launch('Intro', { lockControls: true })
+    await settle()
+    expect(recorded.calls).toEqual(['controls true', 'controls false'])
+    expect(failing.log).toHaveBeenCalledWith('warning', 'Intro: refused')
+    sequences.dispose()
+  })
+
+  it('refuses a setting it does not know and a sequence the game lacks, and finds a player by name', () => {
+    const run = host()
+    const sequences = createGameSequences(
+      [module(INTRO), module(OUTRO)],
+      { players: [player('Credits', { sequence: OUTRO, when: 'script' })], pawn: null },
+      stage().stage,
+      run,
+    )
+    expect(sequences.launch('Intro', { lockControl: true })).toBeNull()
+    expect(sequences.launch('Intro', { playRate: 0 })).toBeNull()
+    expect(sequences.launch('Nothing', {})).toBeNull()
+    expect(run.log).toHaveBeenCalledTimes(3)
+    expect(run.log).toHaveBeenLastCalledWith('warning', expect.stringContaining('Nothing'))
+    // A Sequence Player's own name: its sequence, played anew with the call's settings.
+    const credits = sequences.launch('Credits', {})
+    expect(credits?.name).toBe('Outro')
+    expect(credits).not.toBe(sequences.find('Credits'))
+    sequences.dispose()
+  })
+
+  it('plays a sequence by its path or file name as the scene’s first player of it, its overrides kept', async () => {
+    const crate = createActor('mesh', { name: 'Crate' })
+    const intro = bindActors(emptySequence('cinematic', 'a'), [crate], newIds())
+    const bindingId = intro.bindings[0]?.id ?? ''
+    const bound = vi.fn((_actorId: string) => null)
+    const opening = player('Opening', {
+      sequence: INTRO,
+      when: 'script',
+      bindings: { [bindingId]: 'statue' },
+    })
+    const sequences = createGameSequences(
+      [module(INTRO, intro)],
+      { players: [opening], pawn: null },
+      stage().stage,
+      { ...host(), bound },
+    )
+    sequences.launch('Intro', {})
+    await settle()
+    // As `game.sequence('Intro')` finds it: that player's play, the statue in the crate's place.
+    expect(bound).toHaveBeenCalledWith('statue')
+    expect(bound).not.toHaveBeenCalledWith(crate.id)
+    sequences.dispose()
+  })
+
+  it('gives back what it held, its end done, when a script plays it again as it ends', async () => {
+    const recorded = stage()
+    const run = host()
+    const sequences = createGameSequences(
+      [module(INTRO)],
+      { players: [], pawn: null },
+      recorded.stage,
+      run,
+    )
+    const town = { scene: 'Scenes/Town.scene.json' }
+    const first = sequences.launch('Intro', {
+      lockControls: true,
+      atEnd: 'openScene',
+      endScene: town,
+    })
+    // Its own listener plays it again as it ends, holding the same.
+    const again: (SequenceHandle | null)[] = []
+    first?.onFinished(() => void again.push(sequences.launch('Intro', { lockControls: true })))
+    await settle()
+    first?.skip()
+    await settle()
+    expect(recorded.calls.splice(0)).toEqual([
+      'controls true',
+      'scene Scenes/Town.scene.json ',
+      'controls false',
+      'controls true',
+    ])
+    // A script hearing its end on the bus, as well.
+    run.emit.mockImplementationOnce((event: string) => {
+      if (event === 'SequenceFinished') again.push(sequences.launch('Intro', { hideHud: true }))
+    })
+    again[0]?.skip()
+    await settle()
+    expect(recorded.calls.splice(0)).toEqual(['controls false', 'hud true'])
+    again[1]?.stop()
+    expect(recorded.calls).toEqual(['hud false'])
+    sequences.dispose()
+  })
+
+  it('leaves the handle of a play a later call replaced doing nothing', async () => {
+    const run = host()
+    const sequences = createGameSequences(
+      [module(INTRO)],
+      { players: [], pawn: null },
+      stage().stage,
+      run,
+    )
+    const replaced = sequences.launch('Intro', {})
+    sequences.launch('Intro', {})
+    await settle()
+    replaced?.play()
+    replaced?.skip()
+    await settle()
+    expect(replaced?.playing).toBe(false)
+    expect(run.emit).not.toHaveBeenCalled()
+    sequences.dispose()
+  })
+})
+
+describe('what a sequence’s events do then, in the game', () => {
+  it('does nothing an event says then once a script stopped the play on an earlier one', async () => {
+    const run = recording()
+    const recorded = stage()
+    const town: EventThen = { kind: 'openScene', travel: { scene: 'Scenes/Town.scene.json' } }
+    const halt = putEvent(emptySequence('cinematic', 'a'), { id: 'e1', at: 0, name: 'Halt' })
+    const intro = putEvent(halt, { id: 'e2', at: SECOND / 2, name: 'Leave', then: town })
+    const sequences = createGameSequences(
+      [module(INTRO, intro)],
+      { players: [], pawn: null },
+      recorded.stage,
+      run.host,
+    )
+    const played = sequences.find('Intro')
+    run.host.emit.mockImplementation((event: string) => {
+      if (event === 'Halt') played?.stop()
+    })
+    played?.play()
+    await settle()
+    // One sweep passing both, as a long frame or a skip does.
+    run.pass(0)
+    expect(recorded.calls).toEqual([])
+    sequences.dispose()
+  })
+
+  it('does it each time the head passes the event, as an end does, the bus told of the event', async () => {
+    const run = recording()
+    const recorded = stage()
+    const town: EventThen = { kind: 'openScene', travel: { scene: 'Scenes/Town.scene.json' } }
+    const events = [
+      { id: 'e1', at: 0, name: 'Leave', then: town },
+      { id: 'e2', at: SECOND / 2, name: 'Roll', then: { kind: 'playSequence', sequence: 'Outro' } },
+      { id: 'e3', at: SECOND, name: 'Lost', then: { kind: 'playSequence', sequence: 'Gone' } },
+      // Left to choose: it does nothing.
+      { id: 'e4', at: SECOND, name: 'Unset', then: { kind: 'openScene' } },
+    ] satisfies Sequence['events']
+    const intro = events.reduce(
+      (made, event) => putEvent(made, event),
+      emptySequence('cinematic', 'a'),
+    )
+    const sequences = createGameSequences(
+      [module(INTRO, intro), module(OUTRO)],
+      { players: [], pawn: null },
+      recorded.stage,
+      run.host,
+    )
+    sequences.find('Intro')?.play()
+    await settle()
+    run.pass(0)
+    expect(recorded.calls).toEqual(['scene Scenes/Town.scene.json '])
+    expect(sequences.find('Outro')?.playing).toBe(true)
+    expect(run.host.log).toHaveBeenCalledWith(
+      'warning',
+      'Intro › Lost: the game has no sequence Gone to play',
+    )
+    expect(run.host.emit.mock.calls.map(([event]) => event)).toEqual([
+      'Leave',
+      'Roll',
+      'Lost',
+      'Unset',
+    ])
+    // Another lap: it does it again.
+    run.pass(0)
+    expect(recorded.calls).toEqual([
+      'scene Scenes/Town.scene.json ',
+      'scene Scenes/Town.scene.json ',
+    ])
     sequences.dispose()
   })
 })

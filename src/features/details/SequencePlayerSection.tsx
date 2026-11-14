@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { AssetType } from '@shared/domain/asset'
+import { SEQUENCES } from '@shared/domain/asset'
 import type { PropertyField, PropertySpec } from '@shared/domain/propertySpec'
 import { AssetField } from '@/components/AssetField/AssetField'
 import { DescriptorSection } from '@/components/DescriptorSection'
@@ -35,7 +35,6 @@ import {
 
 type Player = ActorOf<'sequencePlayer'>
 
-const SEQUENCES: readonly AssetType[] = ['levelSequence']
 const WORDS = 'details.sequencePlayer.'
 /** What every row but the sequence's waits on while no sequence is chosen (rule 9). */
 const NEEDS_SEQUENCE = `${WORDS}needs.sequence`

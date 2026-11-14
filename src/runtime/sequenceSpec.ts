@@ -21,6 +21,7 @@ import { clamp } from '@shared/numeric'
 import { SECOND, usToSeconds, type Us } from '@shared/domain/time'
 import type { Actor } from '@/model/level'
 import type {
+  EventThen,
   Extrapolation,
   HandleSide,
   SequenceAnimLane,
@@ -775,9 +776,22 @@ function outerShots(shots: readonly Shot[]): Shot[] {
   return cut
 }
 
+/** Each `then` an event key carries as its payload (`eventTracks`). */
+const thenKeys = new WeakSet<object>()
+
+/**
+ * Whether an event key the engine tells is what its event does then: its payload a `then` that
+ * `eventTracks` put there; else an event of the bus, its payload the scripts'.
+ */
+export const isThenKey = (payload: unknown): payload is EventThen =>
+  typeof payload === 'object' && payload !== null && thenKeys.has(payload)
+
 /**
  * The events as engine event tracks: one for each way of firing, a key told once as the head
- * passes it, an event with an `until` a repeater told at every frame of its span.
+ * passes it, an event with an `until` a repeater told at every frame of its span. What an event
+ * does then (`then`) is a key of its own just after its message, at its time — a repeater's
+ * start —, carrying the `then` itself as its payload: the game's player knows it by it
+ * (`isThenKey`) and puts nothing of it on the bus; the preview hears no event.
  */
 function eventTracks(events: readonly SequenceEvent[]): EngineTrack[] {
   type Way = { fwd: boolean; back: boolean; events: SequenceEvent[] }
@@ -793,13 +807,16 @@ function eventTracks(events: readonly SequenceEvent[]): EngineTrack[] {
     kind: 'event',
     fireForwards: fwd,
     fireBackwards: back,
-    keys: group
-      .filter(event => event.until === undefined)
-      .map(event => ({
-        time: usToSeconds(event.at),
-        name: event.name,
-        payload: event.payload ?? null,
-      })),
+    keys: group.flatMap(event => {
+      const time = usToSeconds(event.at)
+      const told =
+        event.until === undefined
+          ? [{ time, name: event.name, payload: event.payload ?? null }]
+          : []
+      if (!event.then) return told
+      thenKeys.add(event.then)
+      return [...told, { time, name: event.name, payload: event.then }]
+    }),
     repeaters: group.flatMap(event =>
       event.until === undefined
         ? []

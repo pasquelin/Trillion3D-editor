@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { createActor } from '@/model/factory'
+import { SECOND } from '@shared/domain/time'
+import { patchedActor } from '@/model/edits'
+import { createActor, emptyLevel } from '@/model/factory'
+import type { Actor } from '@/model/level'
+import { mapCheck, playedSequences, stagedSequences } from '@/model/mapCheck'
 import { newInstance, newMaterial } from '@/model/materialAsset'
 import { materialText } from '@/model/materialMtlx'
 import { pawnFileOf, pawnText } from '@/model/pawn'
+import { emptySequence, type EventThen, type Sequence, type SequenceEvent } from '@/model/sequence'
+import { putEvent, putSub } from '@/model/sequenceEdits'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { mapCheckFacts } from './mapCheckFacts'
 
@@ -26,6 +32,8 @@ describe('what Map Check reads off the disk', () => {
       fs,
       [ROCK, 'Materials/Red.mtlx', 'Materials/Away.mtlx'],
       undefined,
+      [],
+      [],
     )
 
     expect([...facts.files].sort()).toEqual(['Images/other.png', 'Materials/Red.mtlx', ROCK])
@@ -45,8 +53,198 @@ describe('what Map Check reads off the disk', () => {
     const fs = memoryFileSystem({
       'Pawns/Hero.pawn.json': pawnText(pawnFileOf('Hero', [root, capsule])),
     })
-    const facts = await mapCheckFacts(fs, [], 'Pawns/Hero.pawn.json')
+    const facts = await mapCheckFacts(fs, [], 'Pawns/Hero.pawn.json', [], [])
     expect(facts.capsule).toEqual({ height: 1.76, radius: 0.5 })
-    expect((await mapCheckFacts(fs, [], undefined)).capsule).toBeUndefined()
+    expect((await mapCheckFacts(fs, [], undefined, [], [])).capsule).toBeUndefined()
+  })
+
+  it('reads what the events do then as the game plays each sequence the scene plays, and each it nests', async () => {
+    const INTRO = 'Sequences/Intro.seq.json'
+    const SHOT = 'Sequences/Shot.seq.json'
+    const then: EventThen = { kind: 'playSequence', sequence: 'Outro' }
+    const told = putEvent(emptySequence('cinematic', null), { id: 'e1', at: 0, name: 'Hello' })
+    const nesting = (sequence: Sequence, path: string) =>
+      putSub(sequence, { id: 's1', path, start: 0, duration: 1_000_000, offset: 0 })
+    const intro = nesting(putEvent(told, { id: 'e2', at: 0, name: 'Roll', then }), SHOT)
+    const fs = memoryFileSystem({
+      [INTRO]: JSON.stringify(intro),
+      // Nests the intro back: each sequence is read once.
+      [SHOT]: JSON.stringify(nesting(told, INTRO)),
+      // Played by no player of the scene: never read.
+      'Sequences/Other.seq.json': JSON.stringify(intro),
+      // In the trash, never played; or no sequence the game can read: its events never fire.
+      '.trash/Old.seq.json': JSON.stringify(intro),
+      'Sequences/Broken.seq.json': '{}',
+    })
+    const played = [INTRO, '.trash/Old.seq.json', 'Sequences/Broken.seq.json']
+    const facts = await mapCheckFacts(fs, [], undefined, played, played)
+    // The intro's event, told by the shot too as it plays the intro back, within its section.
+    const roll = { sequence: INTRO, eventId: 'e2', event: 'Roll', then }
+    expect(facts.sequences).toEqual(
+      new Map([
+        [INTRO, [roll]],
+        [SHOT, [roll]],
+      ]),
+    )
+  })
+
+  it('finds a file name two sequences share as the game does: a player’s own sequence first', async () => {
+    const OWN = 'B/Intro.seq.json'
+    const roll: SequenceEvent = {
+      id: 'e1',
+      at: 0,
+      name: 'Roll',
+      then: { kind: 'playSequence', sequence: 'Intro' },
+    }
+    const fs = memoryFileSystem({
+      // Listed first, yet no player plays it: the game finds the player's for `Intro`.
+      'A/Intro.seq.json': JSON.stringify(emptySequence('cinematic', null)),
+      [OWN]: JSON.stringify(putEvent(emptySequence('cinematic', null), roll)),
+    })
+    const facts = await mapCheckFacts(fs, [], undefined, [OWN, 'Intro'], [OWN])
+    expect([...(facts.sequences?.keys() ?? [])]).toEqual([OWN])
+  })
+})
+
+describe('what Map Check says the events of the sequences a scene plays do then', () => {
+  const INTRO = 'Sequences/Intro.seq.json'
+  const SHOT = 'Sequences/Shot.seq.json'
+  const GONE = 'Scenes/Gone.scene.json'
+  /** An event taking the player to a scene the project lacks. */
+  const leave = (id: string, at: number, name = 'Leave'): SequenceEvent => ({
+    id,
+    at,
+    name,
+    then: { kind: 'openScene', travel: { scene: GONE } },
+  })
+  const holding = (...events: SequenceEvent[]) =>
+    events.reduce((made, event) => putEvent(made, event), emptySequence('cinematic', null))
+  /** `sequence` playing the one at `path` in its first second. */
+  const nesting = (sequence: Sequence, path: string, id = 's1') =>
+    putSub(sequence, { id, path, start: 0, duration: SECOND, offset: 0 })
+  const playing = (name: string, patch: Record<string, unknown>): Actor =>
+    patchedActor(createActor('sequencePlayer', { name }), patch)
+
+  /** The `eventThen` issues of a scene of `actors`, its sequences read off a project of `files`. */
+  async function said(actors: Actor[], files: Record<string, Sequence>) {
+    const written = Object.entries(files).map(([path, sequence]) => [
+      path,
+      JSON.stringify(sequence),
+    ])
+    const fs = memoryFileSystem(Object.fromEntries(written))
+    const level = { ...emptyLevel('Main'), actors }
+    const facts = await mapCheckFacts(
+      fs,
+      [],
+      undefined,
+      playedSequences(level),
+      stagedSequences(level),
+    )
+    return mapCheck(level, facts).filter(issue => issue.kind === 'eventThen')
+  }
+
+  it('says a nested event only within its section, and only as deep as the game nests', async () => {
+    // Nine sequences, each nesting the next: the game plays eight of them deep.
+    const deep = Array.from({ length: 9 }, (_, index) => `Sequences/Deep${index + 1}.seq.json`)
+    const files: Record<string, Sequence> = {
+      [INTRO]: nesting(emptySequence('cinematic', null), SHOT),
+      // Its section is its first second: an event past it never fires.
+      [SHOT]: holding(leave('in', SECOND / 2, 'In'), leave('out', 2 * SECOND, 'Out')),
+    }
+    deep.forEach((path, index) => {
+      const next = deep[index + 1]
+      files[path] = next
+        ? nesting(index === 7 ? holding(leave('eighth', 0, 'Eighth')) : holding(), next)
+        : holding(leave('ninth', 0, 'Ninth'))
+    })
+    const issues = await said(
+      [playing('Opening', { sequence: INTRO }), playing('Deep', { sequence: deep[0] })],
+      files,
+    )
+    expect(issues).toEqual([
+      expect.objectContaining({ sequence: SHOT, eventId: 'in', event: 'In' }),
+      expect.objectContaining({ sequence: deep[7], eventId: 'eighth', event: 'Eighth' }),
+    ])
+  })
+
+  it('follows what an event and a player’s end play next', async () => {
+    const OUTRO = 'Sequences/Outro.seq.json'
+    const CREDITS = 'Sequences/Credits.seq.json'
+    const roll: SequenceEvent = {
+      id: 'roll',
+      at: 0,
+      name: 'Roll',
+      then: { kind: 'playSequence', sequence: 'Outro' },
+    }
+    const bye: SequenceEvent = {
+      id: 'bye',
+      at: 0,
+      name: 'Bye',
+      then: { kind: 'playSequence', sequence: 'Nowhere' },
+    }
+    const issues = await said(
+      [playing('Opening', { sequence: INTRO, atEnd: 'playSequence', endSequence: 'Credits' })],
+      // Played by no player of the scene: as the intro's event and its end say.
+      { [INTRO]: holding(roll), [OUTRO]: holding(leave('lost', 0)), [CREDITS]: holding(bye) },
+    )
+    expect(issues).toEqual([
+      expect.objectContaining({ sequence: CREDITS, eventId: 'bye', path: 'Nowhere' }),
+      expect.objectContaining({ sequence: OUTRO, eventId: 'lost', path: GONE }),
+    ])
+  })
+
+  it('says the events of a sequence a player plays by that player, though another nests it', async () => {
+    const own = playing('Shot', { sequence: SHOT })
+    const issues = await said([playing('Opening', { sequence: INTRO }), own], {
+      [INTRO]: nesting(emptySequence('cinematic', null), SHOT),
+      [SHOT]: holding(leave('leave', 0)),
+    })
+    expect(issues).toEqual([
+      expect.objectContaining({ actorId: own.id, actorName: 'Shot', sequence: SHOT }),
+    ])
+  })
+
+  it('finds what an end names as the game does: a file name two share, a player’s own first', async () => {
+    const OTHER = 'Sequences/Other.seq.json'
+    const issues = await said(
+      [
+        playing('Ending', { sequence: OTHER, atEnd: 'playSequence', endSequence: 'Intro' }),
+        playing('Opening', { sequence: 'B/Intro.seq.json' }),
+      ],
+      {
+        // Listed first, yet the game plays the player's for `Intro`: its event never fires.
+        'A/Intro.seq.json': holding(leave('lost', 0)),
+        'B/Intro.seq.json': emptySequence('cinematic', null),
+        [OTHER]: emptySequence('cinematic', null),
+      },
+    )
+    expect(issues).toEqual([])
+  })
+
+  it('says each event once, by the sequence holding it and its id, however many plays reach it', async () => {
+    const OTHER = 'Sequences/Other.seq.json'
+    const opening = playing('Opening', { sequence: INTRO })
+    const issues = await said(
+      [opening, playing('Again', { sequence: INTRO }), playing('Other', { sequence: OTHER })],
+      {
+        // The shot twice in the intro, and once in another sequence.
+        [INTRO]: nesting(nesting(emptySequence('cinematic', null), SHOT), SHOT, 's2'),
+        [OTHER]: nesting(emptySequence('cinematic', null), SHOT),
+        [SHOT]: holding(leave('leave', 0)),
+      },
+    )
+    expect(issues).toEqual([
+      {
+        severity: 'error',
+        kind: 'eventThen',
+        actorId: opening.id,
+        actorName: 'Opening',
+        sequence: SHOT,
+        eventId: 'leave',
+        event: 'Leave',
+        what: 'scene',
+        path: GONE,
+      },
+    ])
   })
 })

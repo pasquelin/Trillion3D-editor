@@ -511,6 +511,7 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
       paused: host.paused,
       pause: host.pause,
       sequence: name => cinematics.find(name),
+      playSequence: (name, options) => cinematics.launch(name, options),
       effects,
       sounds: sounds.api,
       streaming: gameStreaming,

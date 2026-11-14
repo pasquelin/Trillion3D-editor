@@ -137,6 +137,9 @@
     "eventForwardsHint": "Kündigt das Ereignis an, wenn der Abspielkopf es im normalen Abspielen passiert.",
     "eventBackwards": "Rückwärts",
     "eventBackwardsHint": "Kündigt das Ereignis an, wenn der Abspielkopf es im umgekehrten Abspielen passiert.",
+    "eventThenHint": "Was das Spiel tut, wenn der Abspielkopf dieses Ereignis passiert, zusätzlich dazu, es den Skripten zu melden, ohne Code schreiben zu müssen: nichts, den Spieler in eine andere Szene bringen oder eine Sequenz abspielen. Bei jedem Durchlauf, bei jeder Runde einer Schleife und wenn die Sequenz über ihre Taste übersprungen wird, so wie das Ereignis gemeldet wird; nie in der Vorschau des Sequencers.",
+    "eventSceneHint": "Die Szene, in die der Spieler gebracht wird, wenn der Abspielkopf dieses Ereignis passiert, wie durch die Tür eines Auslösers.",
+    "eventSequenceHint": "Die Sequenz, die abgespielt wird, wenn der Abspielkopf dieses Ereignis passiert, während diese weiterläuft: durch den ersten Sequenzabspieler der Szene, der sie abspielt, mit dessen eigenen Einstellungen, sonst allein, einmal.",
     "weightModes": {
       "none": "Keine",
       "noneHint": "Beide Tangenten nehmen ein Drittel des Segments als Griff",

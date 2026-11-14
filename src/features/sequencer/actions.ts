@@ -11,11 +11,12 @@ import { showSequencer } from '@/features/shell/panels'
 import { newId } from '@/helpers/ids'
 import { EDITOR_LOOK, uniqueName } from '@/model/factory'
 import { inHierarchy } from '@/model/hierarchy'
-import { JsonValue, type Actor, type Level } from '@/model/level'
+import { JsonValue, SequencePlaySettings, type Actor, type Level } from '@/model/level'
 import { MixGroup, SoundGroup } from '@/model/sound'
 import {
   appliesTo,
   Completion,
+  EventThen,
   Extrapolation,
   Interpolation,
   isSceneOnly,
@@ -161,6 +162,11 @@ const EVENT_FIELDS = {
     .describe('Seconds: told at every frame from its time to here (a repeater); null, once only'),
   fireForwards: z.boolean().optional().describe('Told when playing forwards; default true'),
   fireBackwards: z.boolean().optional().describe('Told when playing backwards; default true'),
+  then: EventThen.nullable()
+    .optional()
+    .describe(
+      "What the game does as the head passes it, no script needed, besides telling it: { kind: 'openScene', travel: { scene, start? } } takes the player to that scene (a .scene.json project path) and its Player Start of that label (absent, the one the scene names, else its first); { kind: 'playSequence', sequence } plays that sequence as game.sequence finds it (its .seq.json path, its file name, or a sequence player's name). Left without travel or sequence, it does nothing until one is given. Done each time the head passes its time — a repeater's at its start only, each lap of a loop, on a skip as the event is told —, never by the editor's preview; null takes it off",
+    ),
 }
 
 /**
@@ -206,6 +212,7 @@ function eventExtras(
     until: settleField(asked, held?.until, () => false),
     fireForwards: settleField(fields.fireForwards, held?.fireForwards, on => on),
     fireBackwards: settleField(fields.fireBackwards, held?.fireBackwards, on => on),
+    then: settleField(fields.then, held?.then, () => false),
   }
 }
 
@@ -233,7 +240,7 @@ const PAYLOAD = z
   .record(z.string(), JsonValue)
   .describe('Data the listeners receive, e.g. { "door": "Gate" }')
 
-const FORMAT_HINT = `A Level Sequence is a ${SEQUENCE_EXTENSION} (JSON): { format: "trillion3d.levelSequence", version: 2, template (cinematic | dialogue | intro | gameplay | custom), levelId, fps, start, end, bindings, cuts, events, audio, subs }. levelId is its working scene, the id of the scene it works with (levelSequence.link), or null. The world its tab shows is the world it acts on: while its working scene is open, that scene's world, whose actors it binds, keys, names and cuts to; otherwise a stage of its own, where it acts on what it carries alone. Bindings (an actor by id: of a scene, a possessable; or carried in spawn, a spawnable the sequence builds as it plays; player: true makes it the player's pawn wherever it plays, levelSequence.playerBinding) hold tracks; one whose actor is not in the scene it plays in plays nothing, the rest plays — ${TRACK_PROPERTIES.map(property => `${property} (${TRACK_FACTS[property].channels.join(', ')})`).join('; ')} — each track { id, property, channels, completion? }, a channel { keys, preInfinity?, postInfinity? }, a key { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | smartAuto | user | break, arrive, leave (slopes per second), weightMode?: none | arrive | leave | both, arriveWeight?, leaveWeight? (the length of a tangent's handle, in seconds and values; only a cubic user or break key has them, the engine works an auto or smartAuto key's out and a linear key's are its chords) }. A channel goes on past its keys as preInfinity / postInfinity say: constant (the default, held), linear (the end key's slope), cycle, cycleWithOffset (each lap a lap's rise higher), oscillate (every other lap backwards) or none (no value, the actor keeps its own). completion says what a track leaves once the sequence stops or ends: keep (its last frame, the default of the game) or restore (what it found; the editor's preview always restores). Rotation is in degrees, colours 0-1 sRGB, visible 0 or 1. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }], completion? }, restore by default: the model plays its own animation again): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs), endOffset? (µs cut off the clip's end), firstLoopStartOffset? (µs into the cut clip the first lap starts at), reverse?, weight? (a channel: the section's weight over the sequence's clock, 1 where it has no key) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration } say which camera actor the game is seen through; events { at, name, payload, until?, fireForwards?, fireBackwards? } are put on the game's bus (scripts hear game.on(name)) — with until (µs, not before at) an event is told at every frame from at to until, a repeater; fireForwards / fireBackwards (true by default) say whether playing in that direction tells it. Sounds audio { path, start, duration, offset (µs into the file), volume, group?, loop?, easeIn?, easeOut? (µs the volume rises over from the start and falls over to the end), volumeCurve? (a channel, times volume; where it has no value the sound's own volume holds), pitch? (a channel, 1 the sound's own) } and sub-sequences subs { path, start, duration, offset } play on the same clock. Settings: fps, start / end (the playback range, µs). The file holds no playback: a sequencePlayer actor of a scene plays it (level.addActor { kind: "sequencePlayer", patch: { sequence: path, when, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, skipKey, atEnd, bindings } }) — as the scene starts, as the player enters a trigger, on an event, or for a script. Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / onFinished(fn).`
+const FORMAT_HINT = `A Level Sequence is a ${SEQUENCE_EXTENSION} (JSON): { format: "trillion3d.levelSequence", version: 2, template (cinematic | dialogue | intro | gameplay | custom), levelId, fps, start, end, bindings, cuts, events, audio, subs }. levelId is its working scene, the id of the scene it works with (levelSequence.link), or null. The world its tab shows is the world it acts on: while its working scene is open, that scene's world, whose actors it binds, keys, names and cuts to; otherwise a stage of its own, where it acts on what it carries alone. Bindings (an actor by id: of a scene, a possessable; or carried in spawn, a spawnable the sequence builds as it plays; player: true makes it the player's pawn wherever it plays, levelSequence.playerBinding) hold tracks; one whose actor is not in the scene it plays in plays nothing, the rest plays — ${TRACK_PROPERTIES.map(property => `${property} (${TRACK_FACTS[property].channels.join(', ')})`).join('; ')} — each track { id, property, channels, completion? }, a channel { keys, preInfinity?, postInfinity? }, a key { time (µs), value, interpolation: cubic | linear | constant, tangentMode: auto | smartAuto | user | break, arrive, leave (slopes per second), weightMode?: none | arrive | leave | both, arriveWeight?, leaveWeight? (the length of a tangent's handle, in seconds and values; only a cubic user or break key has them, the engine works an auto or smartAuto key's out and a linear key's are its chords) }. A channel goes on past its keys as preInfinity / postInfinity say: constant (the default, held), linear (the end key's slope), cycle, cycleWithOffset (each lap a lap's rise higher), oscillate (every other lap backwards) or none (no value, the actor keeps its own). completion says what a track leaves once the sequence stops or ends: keep (its last frame, the default of the game) or restore (what it found; the editor's preview always restores). Rotation is in degrees, colours 0-1 sRGB, visible 0 or 1. A model's binding may hold a Skeletal Animation track (animation: { id, lanes: [{ id, sections }], completion? }, restore by default: the model plays its own animation again): sections { clip, start, duration, offset (µs into the clip), playRate, loop, fadeIn, fadeOut (µs), endOffset? (µs cut off the clip's end), firstLoopStartOffset? (µs into the cut clip the first lap starts at), reverse?, weight? (a channel: the section's weight over the sequence's clock, 1 where it has no key) } play its clips over its own animation, lanes at once. Camera cuts { cameraId, start, duration } say which camera actor the game is seen through; events { at, name, payload, until?, fireForwards?, fireBackwards?, then? } are put on the game's bus (scripts hear game.on(name)) — with until (µs, not before at) an event is told at every frame from at to until, a repeater; fireForwards / fireBackwards (true by default) say whether playing in that direction tells it; then ({ kind: openScene, travel?: { scene, start? } } or { kind: playSequence, sequence? }) is what the game does as the head passes it, no script needed (levelSequence.editEvent). Sounds audio { path, start, duration, offset (µs into the file), volume, group?, loop?, easeIn?, easeOut? (µs the volume rises over from the start and falls over to the end), volumeCurve? (a channel, times volume; where it has no value the sound's own volume holds), pitch? (a channel, 1 the sound's own) } and sub-sequences subs { path, start, duration, offset } play on the same clock. Settings: fps, start / end (the playback range, µs). The file holds no playback: a sequencePlayer actor of a scene plays it (level.addActor { kind: "sequencePlayer", patch: { sequence: path, when, loop, playRate, pauseAtEnd, lockControls, hidePlayer, hideHud, skipKey, atEnd, bindings } }) — as the scene starts, as the player enters a trigger, on an event, or for a script. Scripts drive it with game.sequence(name).play() / pause() / stop() / seek(s) / skip() / onFinished(fn), or play it anew with settings of their own: game.playSequence(name, { ${Object.keys(SequencePlaySettings.shape).join(', ')} }).`
 
 const family = fileFamily({
   kind: 'levelSequence',
@@ -1317,7 +1324,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.addEvent',
     title: 'actions.levelSequence.addEvent',
     description:
-      'Adds an event key (the event track): when the playing head passes it, the game puts name on its bus with payload — a script hears it with game.on(name, data => …). One undoable step.',
+      'Adds an event key (the event track): when the playing head passes it, the game puts name on its bus with payload — a script hears it with game.on(name, data => …) — and does what then says (open a scene, play a sequence). One undoable step.',
     input: z.object({
       path: PATH,
       name: z.string().min(1).describe('The message scripts listen for, e.g. "OpenDoor"'),
@@ -1348,7 +1355,7 @@ const EDIT_ACTIONS: ActionDef[] = [
     name: 'levelSequence.editEvent',
     title: 'actions.levelSequence.editEvent',
     description:
-      'Renames, moves (seconds), changes the payload of an event, makes it a repeater (until: told at every frame up to that second) or sets whether it fires playing forwards or backwards. One undoable step.',
+      'Renames, moves (seconds), changes the payload of an event, makes it a repeater (until: told at every frame up to that second), sets whether it fires playing forwards or backwards, or what the game does then (then: open a scene or play a sequence; null, nothing). One undoable step.',
     input: z.object({
       path: PATH,
       eventId: z.string().min(1),

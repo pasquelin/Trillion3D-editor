@@ -10,6 +10,7 @@ import { documentId, useFrontDocument } from '@/features/shell/documents'
 import { createActor, emptyLevel, meshActor } from '@/model/factory'
 import {
   emptySequence,
+  type EventThen,
   type SequenceAnimLane,
   type SequenceAnimSection,
   type SequenceKey,
@@ -446,5 +447,53 @@ describe('Details with the scene in front', () => {
 
     expect(section('Lecture')).toBeNull()
     expect(section('Transformation')).not.toBeNull()
+  })
+})
+
+describe('an event picked, and what the game does then', () => {
+  const withEvent = (then?: EventThen) => {
+    sequenceDocuments.hold(PATH, {
+      ...emptySequence('custom', 'scene'),
+      events: [{ id: 'ev', at: 0, name: 'Door', ...(then ? { then } : {}) }],
+    })
+    patchSequencerView(PATH, { selected: [clipRef('event', 'ev')] })
+    render(<DetailsPanel />)
+  }
+  const thenOf = () => sequenceDocuments.held(PATH).value.events[0]?.then
+  const choose = (scId: string, value: string) => {
+    const select = control(scId)
+    if (!(select instanceof HTMLSelectElement)) throw new Error(`no choice ${scId}`)
+    fireEvent.change(select, { target: { value } })
+  }
+
+  it('does nothing at first, and its tip says what it would do', () => {
+    withEvent()
+    expect(control('sequencer.eventThen')).toHaveValue('nothing')
+    // Worn by its name, in Details' column of names.
+    const name = screen.getByText('Ensuite').closest('[data-tooltip-content]')
+    expect(name?.getAttribute('data-tooltip-content')).toContain('sans code à écrire')
+    expect(control('sequencer.eventScene')).toBeNull()
+    expect(control('sequencer.eventSequence')).toBeNull()
+  })
+
+  it('opens a scene or plays a sequence once chosen, each named next, and does nothing again', async () => {
+    withEvent()
+    choose('sequencer.eventThen', 'openScene')
+    await waitFor(() => expect(thenOf()).toEqual({ kind: 'openScene' }))
+    expect(control('sequencer.eventScene')).toHaveTextContent('Aucune : rien ne s’ouvre')
+    expect(control('sequencer.eventSequence')).toBeNull()
+    choose('sequencer.eventThen', 'playSequence')
+    await waitFor(() => expect(thenOf()).toEqual({ kind: 'playSequence' }))
+    expect(control('sequencer.eventSequence')).toHaveTextContent('Aucune : ne joue rien')
+    expect(control('sequencer.eventScene')).toBeNull()
+    choose('sequencer.eventThen', 'nothing')
+    await waitFor(() => expect(thenOf()).toBeUndefined())
+  })
+
+  it('shows the scene the event takes the player to, and the start they arrive at', () => {
+    withEvent({ kind: 'openScene', travel: { scene: OTHER, start: 'Gate' } })
+    expect(control('sequencer.eventThen')).toHaveValue('openScene')
+    expect(control('sequencer.eventScene')).toHaveTextContent('Other')
+    expect(control('sequencer.eventStart')).toHaveValue('Gate')
   })
 })

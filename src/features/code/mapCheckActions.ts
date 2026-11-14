@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { defineAction, type ActionDef } from '@/core/actions/registry'
 import { gameModeOf } from '@/model/gameMode'
-import { mapCheck, wornMaterials } from '@/model/mapCheck'
+import { mapCheck, playedSequences, stagedSequences, wornMaterials } from '@/model/mapCheck'
 import { spawnedPawnFile } from '@/model/pawn'
 import { noLevelOpen, requireLevel } from '@/stores/level'
 import { openGameMode, projectFs } from '@/stores/project'
@@ -13,14 +13,20 @@ export const MAP_CHECK_ACTIONS: ActionDef[] = [
     name: 'level.check',
     title: 'actions.level.check',
     description:
-      "Map Check: what in the open scene will not work once the game runs, as the Problems panel lists it. Reads the project's files (unsaved scene edits included, the scene as held). Returns { issues }, errors first; each has severity (error | warning), kind and its facts: missingFile (actorId, actorName, path, field: an actor cites a project file that is not there — a sequencePlayer's sequence and endSequence included), modelSource (reason empty | notManifest: a model actor draws nothing), nothingToPlay (what sound | effect | sequence: an Ambient Sound, Particle Effect or sequencePlayer with nothing chosen), playerTrigger (reason none | missing: a sequencePlayer playing when the player enters a trigger, with no trigger chosen or one no longer in the scene), playerEvent (a sequencePlayer playing on an event, with no event named), playerEnd (what scene | sequence: a sequencePlayer whose atEnd is openScene with no endScene, or playSequence with no endSequence), playerBinding (bindingId, missingId: a sequencePlayer's binding override naming an actor no longer in the scene), startsOverlap (actorId, otherId: two Player Starts whose capsules cross), constraintBody (body actorA | actorB, reason none | missing | noPhysics), materialFile (material, path: a worn .mtlx cites a missing file), sceneFile (place settings | world | foliage, path, field). Fix an actor's with level.updateActor, then call again. Script errors are script.check's answer, not this one's.",
+      "Map Check: what in the open scene will not work once the game runs, as the Problems panel lists it. Reads the project's files (unsaved scene edits included, the scene as held). Returns { issues }, errors first; each has severity (error | warning), kind and its facts: missingFile (actorId, actorName, path, field: an actor cites a project file that is not there — a sequencePlayer's sequence and endSequence included), modelSource (reason empty | notManifest: a model actor draws nothing), nothingToPlay (what sound | effect | sequence: an Ambient Sound, Particle Effect or sequencePlayer with nothing chosen), playerTrigger (reason none | missing: a sequencePlayer playing when the player enters a trigger, with no trigger chosen or one no longer in the scene), playerEvent (a sequencePlayer playing on an event, with no event named), playerEnd (what scene | sequence: a sequencePlayer whose atEnd is openScene with no endScene, or playSequence with no endSequence), playerBinding (bindingId, missingId: a sequencePlayer's binding override naming an actor no longer in the scene), eventThen (sequence, eventId, event, what scene | sequence, path: an event the game plays — of the sequence a sequencePlayer plays, of one it nests within its section, or of one that player's end or such an event plays next —, said once, by the first sequencePlayer playing the sequence holding it, else the first one leading to it, whose then opens a scene or plays a sequence — path null, a warning, where it names none; else the scene path or the sequence the project lacks, an error; fix it with levelSequence.editEvent { path: its sequence, eventId }), startsOverlap (actorId, otherId: two Player Starts whose capsules cross), constraintBody (body actorA | actorB, reason none | missing | noPhysics), materialFile (material, path: a worn .mtlx cites a missing file), sceneFile (place settings | world | foliage, path, field). Fix an actor's with level.updateActor, then call again. Script errors are script.check's answer, not this one's.",
     input: z.object({}),
     risk: 'read',
     unavailable: noLevelOpen,
     run: async () => {
       const level = requireLevel()
       const pawn = spawnedPawnFile(gameModeOf(openGameMode(), level.settings).player)
-      const facts = await mapCheckFacts(projectFs(), wornMaterials(level), pawn)
+      const facts = await mapCheckFacts(
+        projectFs(),
+        wornMaterials(level),
+        pawn,
+        playedSequences(level),
+        stagedSequences(level),
+      )
       return { issues: mapCheck(requireLevel(), facts) }
     },
   }),

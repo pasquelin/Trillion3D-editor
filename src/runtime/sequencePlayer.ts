@@ -2,7 +2,7 @@ import type { SequenceHandle } from '@game'
 import type { Sequence as EngineSequence, SequenceView, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import type { Actor } from '@/model/level'
-import type { Sequence } from '@/model/sequence'
+import type { EventThen, Sequence } from '@/model/sequence'
 import { usToSeconds } from '@shared/domain/time'
 import { messageOf } from '@shared/guards'
 import { clamp } from '@shared/numeric'
@@ -12,6 +12,7 @@ import { createCutCameras } from './sequenceCameras'
 import { composeSequence, type ComposedSequence, type SequenceLookup } from './sequenceCompose'
 import { soundKey, type SequenceVoices } from './sequenceVoice'
 import {
+  isThenKey,
   loopCountOf,
   modelWaits,
   ONCE,
@@ -63,6 +64,11 @@ type PlayerOptions = {
    */
   played?: (composed: ComposedSequence) => ComposedSequence
   playback?: SequencePlayback
+  /**
+   * Does what an event says the game does then (`SequenceEvent.then`), as the head passes it,
+   * with the event's name; absent, nothing: the bus is told of the event alone.
+   */
+  follow?: (then: EventThen, event: string) => void
 }
 
 /**
@@ -104,7 +110,7 @@ export function createSequencePlayer(
   name: string,
   sequence: Sequence,
   host: SequencePlayerHost,
-  { nesting, played, playback = ONCE }: PlayerOptions = {},
+  { nesting, played, playback = ONCE, follow }: PlayerOptions = {},
 ): SequencePlayer {
   const { engine, world } = host
   const composed = nesting
@@ -213,11 +219,18 @@ export function createSequencePlayer(
         if (at === silentAt) return
         if (at > silentAt) silentAt = null
       }
-      host.emit(event, payload ?? null)
+      // A script that stopped the play on an earlier event of the same sweep ended this one too:
+      // a stopped play tells nothing more.
+      if (!active) return
+      if (isThenKey(payload)) follow?.(payload, event)
+      else host.emit(event, payload ?? null)
     })
     next.onFinished(ended)
     return next
   }
+
+  /** Whether a play's end is being told: its listeners hear it before its course does. */
+  let ending = false
 
   /**
    * The head reached its end, or a skip took it there: told once a play, whichever comes first.
@@ -227,8 +240,16 @@ export function createSequencePlayer(
     if (!active) return
     active = false
     held = playback.pauseAtEnd
+    ending = true
     finished.emit()
     host.emit('SequenceFinished', { sequence: name })
+    endCourse()
+  }
+
+  /** The end's course told once: by `ended`, or by a dispose its listeners asked meanwhile. */
+  const endCourse = () => {
+    if (!ending) return
+    ending = false
     course.emit('finished')
   }
 
@@ -330,6 +351,8 @@ export function createSequencePlayer(
       if (made) made.loopCount = loopCountOf(loop)
     },
     play: () => {
+      // Let go — replaced by a later play, its run over —: it plays nothing, nor ends again.
+      if (disposed) return
       ask({ playing: true })
       if (!active) {
         active = true
@@ -375,10 +398,11 @@ export function createSequencePlayer(
         held = true
       })
     },
+    skip: () => player.finish(),
     onFinished: listener => finished.on(() => guarded(`${name}.onFinished`, listener, host.log)),
   }
 
-  return {
+  const player: SequencePlayer = {
     handle,
     // A step of no time writes the frame without moving the head; the events it would tell again
     // (a repeater is told at every update) are dropped. Only a sequence that writes the scene.
@@ -427,9 +451,17 @@ export function createSequencePlayer(
       disposed = true
       // A skip still waiting ends no play: the game it would tell is gone.
       active = false
-      teardown()
-      finished.clear()
-      course.clear()
+      // Let go by a listener of its end — a script playing it again —: what follows its end is
+      // done, and what it held given back, before nothing hears it any more; what it brought is
+      // let go even when a listener of its course fails.
+      try {
+        endCourse()
+      } finally {
+        teardown()
+        finished.clear()
+        course.clear()
+      }
     },
   }
+  return player
 }

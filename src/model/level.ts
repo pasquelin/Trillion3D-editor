@@ -557,7 +557,7 @@ export const TRIGGER_SHAPES = TriggerShape.options
 type TriggerShape = z.infer<typeof TriggerShape>
 
 /** Where a change of scene takes the player: a scene, and the Player Start they arrive at. */
-const SceneTravel = z.object({
+export const SceneTravel = z.object({
   scene: z.string().min(1).describe('The scene the player is taken to: a .scene.json project path'),
   start: z
     .string()
@@ -887,6 +887,25 @@ const SequencePlayerActor = ActorBase.extend({
       "Binding overrides, for this scene: a binding id of the sequence (levelSequence.get) → the id of the actor of this scene that takes its place, its camera cuts following it; a binding not named keeps its own actor. The sequence's Player binding always plays the player's pawn",
     ),
 })
+
+/**
+ * How a sequence plays and what it does to the game, as a Sequence Player sets it: what a script
+ * gives `game.playSequence`, each setting left out at the player's default. A key it does not
+ * know is refused, as a misspelt setting would be lost.
+ */
+export const SequencePlaySettings = SequencePlayerActor.pick({
+  loop: true,
+  playRate: true,
+  pauseAtEnd: true,
+  lockControls: true,
+  hidePlayer: true,
+  hideHud: true,
+  skipKey: true,
+  atEnd: true,
+  endScene: true,
+  endSequence: true,
+}).strict()
+export type SequencePlaySettings = z.infer<typeof SequencePlaySettings>
 
 const ActorUnion = z.discriminatedUnion('kind', [
   MeshActor,

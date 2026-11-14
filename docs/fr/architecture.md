@@ -397,9 +397,13 @@ le regard immobile, `world.controls.lookSpeed` à 0, et les actions de la carte 
 surveillent déjà (`sessionScripts.ts`). `game.sequence(nom)` rend la lecture du premier lecteur de
 cette séquence, sinon la séquence seule, une fois à la vitesse de l'horloge. Un fichier de version 1
 tenait sa lecture : à l'ouverture du projet, `project/sequenceMigration.ts` la passe sur un lecteur
-ajouté à la scène de la séquence, puis réécrit le fichier sans elle. Le Sequencer prévisualise à
-vitesse 1, une fois, ou en boucle tant que la boucle de son transport est allumée
-(`levelSequence.loopPreview`).
+ajouté à la scène de la séquence, puis réécrit le fichier sans elle. Un évènement de la séquence
+peut aussi agir sans code (« Ensuite » dans ses Détails, `then` dans le fichier, `EventThen`) :
+ouvrir une scène (`openScene`, comme la porte d'un déclencheur) ou jouer une séquence
+(`playSequence`, trouvée comme `game.sequence` la trouve). Le jeu le fait quand la tête passe
+l'évènement, en plus du message que les scripts entendent ; l'aperçu du Sequencer ne le fait jamais.
+Le Sequencer prévisualise à vitesse 1, une fois, ou en boucle tant que la boucle de son transport
+est allumée (`levelSequence.loopPreview`).
 
 ## L'éditeur d'images
 
