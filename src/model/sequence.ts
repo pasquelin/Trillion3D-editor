@@ -373,13 +373,46 @@ export const SequenceBinding = z.object({
 })
 export type SequenceBinding = z.infer<typeof SequenceBinding>
 
-/** One camera on air from `start` for `duration` — ADS's `CameraShot`, a camera cut section. */
+/**
+ * How a cut's eases go from one camera to the other, as the reference's view blends: cubic (slow
+ * at both ends), linear, easeIn (slow away), easeOut (slow in), easeInOut.
+ */
+export const CutBlend = z.enum(['cubic', 'linear', 'easeIn', 'easeOut', 'easeInOut'])
+export type CutBlend = z.infer<typeof CutBlend>
+export const CUT_BLENDS = CutBlend.options
+/** What a cut's eases go by when it names none, the reference's own. */
+export const DEFAULT_CUT_BLEND: CutBlend = 'cubic'
+
+/**
+ * One camera on air from `start` for `duration` — ADS's `CameraShot`, a camera cut section —, and
+ * its eases, a hard cut without: the view blends into it over its ease in, out of it over its ease
+ * out (the reference's Ease In and Ease Out).
+ */
 export const CameraCut = z.object({
   id: z.string().min(1),
   /** A camera actor of the scene, or one the sequence carries. */
   cameraId: z.string().min(1),
   start: z.number().int().min(0),
   duration: z.number().int().positive(),
+  easeIn: z
+    .number()
+    .int()
+    .min(0)
+    .optional()
+    .describe(
+      'Microseconds from its start over which the view blends into it from the camera on air before: the shot ending as it starts, else the camera the game shows (the player’s, or the shot of a sequence playing under this one). Absent or 0, a hard cut',
+    ),
+  easeOut: z
+    .number()
+    .int()
+    .min(0)
+    .optional()
+    .describe(
+      'Microseconds before its end over which the view blends back to the camera the game shows, where no shot starts as it ends (one that does takes over by its own ease in). Absent or 0, a hard cut',
+    ),
+  blend: CutBlend.optional().describe(
+    'How its eases go from one camera to the other: cubic (the default), linear, easeIn, easeOut, easeInOut',
+  ),
 })
 export type CameraCut = z.infer<typeof CameraCut>
 

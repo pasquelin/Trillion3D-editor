@@ -4,6 +4,7 @@ import { actorsById } from '@/model/hierarchy'
 import type { Actor, Level } from '@/model/level'
 import { pageMixer } from '@/runtime/audio/pageMixer'
 import { pageContext, soundLoader } from '@/runtime/audio/pageContext'
+import { createBlendCamera, shotBlends, type EasedShot } from '@/runtime/cutBlend'
 import type { ComposedSequence } from '@/runtime/sequenceCompose'
 import { createCutCameras } from '@/runtime/sequenceCameras'
 import {
@@ -15,6 +16,7 @@ import {
 } from '@/runtime/sequenceSpec'
 import { worldPace } from '@/runtime/sequencePace'
 import { createSequenceVoices, soundKey } from '@/runtime/sequenceVoice'
+import { sharedView } from '@/runtime/sequences'
 import { sequenceViewportModel } from '@/features/animation/viewportAnimation'
 import { writeLog } from '@/stores/editor'
 import { runEach } from '@shared/collections'
@@ -29,10 +31,10 @@ import { editorAssets } from '@/vfs/projectUrls'
  * (`sequenceSpec.ts`), which writes the frame under the head on the actors' engine objects — never
  * on the scene document, but seen in every view of that world; a binding whose actor the world
  * lacks plays nothing — and, while the cuts are locked, looks through the camera on air in
- * this view alone. The actors it carries (spawnables) stand in the world while it previews, drawn
- * by this view alone. Ended, the engine's sequence completes its tracks, which gives every object
- * back as the scene file has it; the preview takes its spawnables away and gives the view its own
- * eye again.
+ * this view alone, blended over a shot's eases as the game blends them (`sharedView`). The actors
+ * it carries (spawnables) stand in the world while it previews, drawn by this view alone. Ended,
+ * the engine's sequence completes its tracks, which gives every object back as the scene file has
+ * it; the preview takes its spawnables away and gives the view its own eye again.
  */
 type PreviewFrame = {
   /** The sequence with its sub-sequences (`sequenceCompose.ts`). */
@@ -75,6 +77,10 @@ type Made = {
 
 export function createSequencePreview(viewport: Viewport) {
   const { engine, world, sight } = viewport
+  /** The camera on air while a shot eases, for the preview's life. */
+  const blender = createBlendCamera(engine)
+  /** What each sequence made lends its cuts through while they are locked: one at a time. */
+  const views = sharedView(sight, blender)
   /**
    * The sounds, for the preview's life: a sequence made again while it plays (an edit) takes the
    * sounds over, kept by what each is (`soundKey`), instead of restarting the dialogue.
@@ -207,6 +213,13 @@ export function createSequencePreview(viewport: Viewport) {
     attempt = { made, state: 'building' }
     const bound = boundIn(frame.level, frame.composed)
     const cameras = createCutCameras(engine, bound)
+    /** The engine's sequence once made, and its shots where one eases: what its blends read. */
+    let played: EngineSequence | null = null
+    let eased: readonly EasedShot[] | null = null
+    const blendAt = shotBlends(camera => cameras.follow(camera))
+    const last = usToSeconds(frame.composed.sequence.end)
+    const lent = frame.lockCuts ? views.lend() : null
+    lent?.blendBy(() => (played && eased ? blendAt(eased, played.time, last) : null))
     const offs: (() => void)[] = []
     // Bound as the build starts (`specOf` reads its actors at once): none of them goes before it.
     const held = [...spawned.values()]
@@ -248,13 +261,14 @@ export function createSequencePreview(viewport: Viewport) {
         },
         completion: 'restore',
         // Lent to this view alone: the scene's own tab keeps its eye.
-        ...(frame.lockCuts ? { view: sight } : {}),
+        ...(lent ? { view: lent, eased: (shots: readonly EasedShot[]) => (eased = shots) } : {}),
         model: waiting.model,
         voice: sound =>
           voices.voice(sound.path, sound.group ?? null, sound.loop === true, soundKey(sound)),
       })
       // Held on its last frame at the end: the view shows the pose the head stopped on.
       const sequence = await engine.animation.sequence(world.scene, { ...spec, pauseAtEnd: true })
+      played = sequence
       if (!stands()) {
         sequence.dispose()
         voices.keepOnly(current?.sounds ?? new Set())
@@ -368,9 +382,12 @@ export function createSequencePreview(viewport: Viewport) {
     // tried and failed, and the last good one stays until what is asked changes.
     const failed = attempt?.state === 'failed' && matches(attempt.made, wanted)
     if (!failed && (refreshing || !matches(current.made, wanted))) return rebuild()
-    // The cut cameras stand where their actors are now, moved by hand or by the scene.
+    // The cut cameras stand where their actors are now, moved by hand or by the scene, and a blend
+    // between two of them, or the eye, where they stand.
     current.cameras.follow(sight.camera)
-    viewport.setHandlesAside(wanted.lockCuts && current.cameras.has(sight.camera))
+    views.blend()
+    const throughCut = current.cameras.has(sight.camera) || blender.is(sight.camera)
+    viewport.setHandlesAside(wanted.lockCuts && throughCut)
   })
 
   return {
@@ -403,6 +420,7 @@ export function createSequencePreview(viewport: Viewport) {
     /** Its view gone, it stops hearing the frames of the scene's world, which outlives it. */
     dispose() {
       unhook()
+      blender.dispose()
     },
   }
 }

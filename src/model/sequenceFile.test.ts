@@ -55,7 +55,15 @@ function everyPart(): Sequence {
   })
   sequence = spawnActors(sequence, [hero])
   sequence = addCut(sequence, { id: 'c1', cameraId: 'cam', start: 333_333 })
-  sequence = addCut(sequence, { id: 'c2', cameraId: 'cam', start: 3 * SECOND, duration: SECOND })
+  sequence = addCut(sequence, {
+    id: 'c2',
+    cameraId: 'cam',
+    start: 3 * SECOND,
+    duration: SECOND,
+    easeIn: SECOND / 4,
+    easeOut: SECOND / 2,
+    blend: 'linear',
+  })
   const sound = { path: 'Audio/Theme.mp3', duration: 2 * SECOND, offset: 333_333, volume: 0.5 }
   sequence = putAudio(sequence, { ...sound, id: 'a', start: 0, group: 'music', loop: true })
   sequence = putAudio(sequence, { ...sound, id: 'b', start: SECOND, easeIn: SECOND / 2 })
@@ -90,6 +98,23 @@ describe('a Level Sequence in its .seq.json', () => {
     expect(file).toMatchObject({ format: 'trillion3d.levelSequence', version: 2 })
     expect(Sequence.parse(file)).toEqual(file)
     expect(sequenceOf(file)).toEqual(sequence)
+    expect(sequenceOf(file).cuts.find(cut => cut.id === 'c2')).toMatchObject({
+      easeIn: SECOND / 4,
+      easeOut: SECOND / 2,
+      blend: 'linear',
+    })
+  })
+
+  // Written before a cut could blend: its cuts read as the hard cuts they were, nothing added.
+  it('reads a cut written without eases as the hard cut it was', () => {
+    const file: unknown = JSON.parse(JSON.stringify(everyPart()))
+    const [cut] = sequenceOf(file).cuts
+    expect(cut).toEqual({
+      id: 'c1',
+      cameraId: 'cam',
+      start: 333_333,
+      duration: 3 * SECOND - 333_333,
+    })
   })
 
   it('reads a file of version 1 without the playback a Sequence Player holds since', () => {

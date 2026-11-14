@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
-import type { Object3D, SequenceSpec, World } from 'trillion3d'
+import type { Camera, Object3D, SequenceSpec, World } from 'trillion3d'
 import { SECOND } from '@shared/domain/time'
 import type { Engine } from '@/engine/loadEngine'
 import type { BorrowedViewport } from '@/engine/viewport'
@@ -527,7 +527,13 @@ describe('a camera the sequence carries', () => {
     await new Promise<void>(done => setTimeout(done, 50))
     expect(objects.has(eyeId)).toBe(true)
     const cuts = engine.specs[0]?.tracks.find(track => track.kind === 'cameraCut')
-    expect(cuts && 'view' in cuts ? cuts.view : null).toBe(sight)
+    // Lent through the view the tab's cuts and their blends share: a shot it puts on air is this
+    // view's camera, never the world's.
+    // `as`: a stand-in for a shot's camera, which the views only hold.
+    const shot = fakeObject() as Camera
+    if (cuts && 'view' in cuts) cuts.view.camera = shot
+    expect(sight.camera).toBe(shot)
+    expect(world.camera).not.toBe(shot)
     preview.end()
     expect(objects.has(eyeId)).toBe(false)
     expect(engine.disposed).toHaveBeenCalled()

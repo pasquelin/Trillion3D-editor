@@ -5,7 +5,7 @@ import type { BorrowedViewport } from '@/engine/viewport'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { Actor } from '@/model/level'
 import { emptyChannels, emptySequence, type Sequence, type SequenceKey } from '@/model/sequence'
-import { bindActors, carryActors, setKeys } from '@/model/sequenceEdits'
+import { addCut, bindActors, carryActors, setKeys } from '@/model/sequenceEdits'
 import { leaveForGood } from '@/runtime/objectGone'
 import { createStandIns } from '@/runtime/standIns'
 import { composeSequence } from '@/runtime/sequenceCompose'
@@ -849,6 +849,66 @@ describe('a sequence previewed in the viewport', () => {
     expect(targets.has(objects.get(ghost.id))).toBe(true)
     expect(targets.size).toBe(1)
     preview.end()
+  })
+
+  // The view locked to the cuts blends a shot's ease as the game does, at the head the transport
+  // stands on: scrubbed, it shows the blend there.
+  it('blends a shot in from the view’s own eye over its ease, at the head it stands on', async () => {
+    const cam = createActor('camera', { name: 'Cam' })
+    const node = testEngine.object.group()
+    node.position.set(10, 0, 0)
+    const eye = testEngine.camera.perspective()
+    let drawn: () => void = () => undefined
+    const viewport = {
+      engine: testEngine,
+      world: {
+        scene: new testEngine.Scene(),
+        camera: eye,
+        beforeFrame: (hook: () => void) => {
+          drawn = hook
+          return () => undefined
+        },
+        invalidate: vi.fn(),
+        ...still,
+      },
+      objectOf: (id: string) => (id === cam.id ? node : null),
+      standInOf: () => null,
+      spawnPreview: () => UNSEEN,
+      markers: () => [],
+      setHandlesAside: vi.fn(),
+      sight: { camera: eye },
+    }
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
+    const sequence = addCut(
+      { ...emptySequence('custom', 'level'), end: secondsToUs(8) },
+      { id: 'cut', cameraId: cam.id, start: 0, easeIn: secondsToUs(2), blend: 'linear' },
+    )
+    const composed = composeSequence(sequence, () => null)
+    const at = (seconds: number) => ({
+      composed,
+      time: secondsToUs(seconds),
+      level: { ...emptyLevel('Test'), actors: [cam] },
+      lockCuts: true,
+      loop: false,
+      playing: false,
+      fromEngine: false,
+      onFailed: vi.fn(),
+      onHead: vi.fn(),
+      onEnd: vi.fn(),
+    })
+
+    preview.show(at(0.5))
+    await vi.waitFor(() => expect(viewport.sight.camera).not.toBe(eye))
+    drawn()
+    expect(viewport.sight.camera.position.x).toBeCloseTo(2.5)
+    expect(viewport.setHandlesAside).toHaveBeenLastCalledWith(true)
+    // Past its ease: the shot itself, from the view's next frame.
+    preview.show(at(3))
+    drawn()
+    expect(viewport.sight.camera.position.x).toBeCloseTo(10)
+    preview.end()
+    expect(viewport.sight.camera).toBe(eye)
   })
 
   // One preview per view of a sequence's tab, on the scene's world, which outlives that view.
