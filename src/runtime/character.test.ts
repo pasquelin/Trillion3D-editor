@@ -579,6 +579,61 @@ describe('a scene seen around, while a sequence’s cut camera is on air', () =>
     expect(world.controls.autoUpdate).toBe(true)
     rig.dispose()
   })
+
+  // The first shot's ease in from the orbited camera: it stood still under the blend, then jumped.
+  it('orbits the game’s camera under a blend that reads it, the blend left on air', () => {
+    const game = testEngine.camera.perspective()
+    const blend = testEngine.camera.perspective()
+    /** The camera on air each time the controller stepped. */
+    const stepped: unknown[] = []
+    const world = {
+      camera: game,
+      controls: {
+        kind: 'none',
+        autoUpdate: false,
+        target: testEngine.math.vector3(),
+        update: () => void stepped.push(world.camera),
+      },
+    }
+    const project = Project.parse({
+      format: 't3d-project',
+      version: 1,
+      id: 'orbit',
+      name: 'Orbit',
+      description: '',
+      startLevel: 'Scenes/Main.scene.json',
+      created: 1,
+      template: 'blank',
+    })
+    const rig = createPlayerRig(
+      testEngine,
+      // `as`: the camera and the controller's members an orbit reads and writes.
+      world as unknown as World,
+      playedLevel(project, emptyLevel('Field')),
+      () => null,
+      {
+        // `as`: the members of the control map an orbit never reads.
+        input: {} as RigControls['input'],
+        intents: createIntents(),
+        warn: () => {},
+        info: () => {},
+        vehicles: { of: () => null },
+      },
+    )
+    stepped.length = 0
+    world.camera = blend
+    rig.viewed?.()
+    rig.underBlend?.(game)
+    rig.move?.(1 / 60)
+    expect(stepped).toEqual([game])
+    expect(world.camera).toBe(blend)
+    expect(world.controls.autoUpdate).toBe(false)
+    // The shot alone: the orbit rests.
+    rig.underBlend?.(null)
+    rig.move?.(1 / 60)
+    expect(stepped).toEqual([game])
+    rig.dispose()
+  })
 })
 
 describe("the game's camera, a camera actor's", () => {

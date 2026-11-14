@@ -1109,6 +1109,42 @@ describe('a field track: any engine setting of the actor, on the object that hol
     expect(held.mobility).toBe('movable')
   })
 
+  // An option the engine no longer lists (`droppedOptions`): its check refuses it at each write.
+  it('hands the engine an option it refused no more: the key holding it sets nothing', async () => {
+    const mobility: TrackKind = {
+      property: 'field',
+      target: 'light',
+      field: 'mobility',
+      type: 'enum',
+      options: ['static', 'gone', 'movable'],
+    }
+    const asked: string[] = []
+    let held = 'stationary'
+    const checked = {
+      ...light,
+      get mobility() {
+        return held
+      },
+      set mobility(next: string) {
+        asked.push(next)
+        if (!['static', 'stationary', 'movable'].includes(next))
+          throw new TypeError(`mobility takes no ${next}`)
+        held = next
+      },
+    }
+    const [track] = await played(keyed(base(), lamp, mobility, [1], [2]), {
+      // `as`: a stand-in for the engine's light, which a spec only holds.
+      bound: () => ({ actor: lamp, object: checked as unknown as Object3D }),
+    })
+    if (track?.kind !== 'enum') throw new Error('an enum track')
+    // Each frame of its key writes it again: refused once, never asked again.
+    for (let frame = 0; frame < 3; frame++) Reflect.set(track.target, track.property, 'gone')
+    expect(held).toBe('stationary')
+    Reflect.set(track.target, track.property, 'movable')
+    expect(held).toBe('movable')
+    expect(asked).toEqual(['gone', 'movable'])
+  })
+
   it('leaves out an enum its object leaves unset, as any field it does not hold', async () => {
     const physics: TrackKind = {
       property: 'field',

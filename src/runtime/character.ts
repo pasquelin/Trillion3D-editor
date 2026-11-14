@@ -641,11 +641,27 @@ function orbitRig(world: World, level: Level): PlayerRig {
   world.controls.target.set(...target)
   camera.lookAt(...target)
   world.controls.update()
+  /** Whether a blend on air reads the game's camera (`underBlend`): orbited as if it were on air. */
+  let blended = false
   return {
     ...viewRig(world, () => undefined),
     // A cut camera on air is the controller's too, which would turn it about the target each
     // frame (docs/fr/ecarts-moteur.md): the orbit steps only the game's own camera.
     viewed: () => void (world.controls.autoUpdate = world.camera === camera),
+    underBlend: read => void (blended = read === camera),
+    // Under a blend that reads it, the game's camera is put back on the world for the time of the
+    // step — the controller steps the camera the world shows —, the blend's after, as a character's
+    // is (`stepOwn`): the blend leaves from, and comes back to, a camera the player still turns.
+    move(dt) {
+      const air = world.camera
+      if (!blended || air === camera) return
+      world.camera = camera
+      try {
+        world.controls.update(dt)
+      } finally {
+        world.camera = air
+      }
+    },
   }
 }
 

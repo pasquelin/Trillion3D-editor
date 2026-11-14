@@ -111,6 +111,55 @@ describe('the cameras a sequence’s cuts look through', () => {
     expect(lookAt).toHaveBeenCalledOnce()
   })
 
+  // Its node hangs on the one out of the world, posed where that one would stand: no place to aim.
+  it('leaves a camera as keyed while its target is out of the world with the one it hangs under', () => {
+    const { made, object } = setup()
+    const lookAt = vi.fn()
+    const vector = { set: () => vector, applyQuaternion: () => vector, add: () => vector }
+    const target = {
+      updateWorldMatrix: vi.fn(),
+      getWorldPosition: () => vector,
+      getWorldQuaternion: vi.fn(),
+    }
+    const rig = createActor('cameraRail', { name: 'Rail' })
+    const crate = { ...createActor('mesh', { name: 'Crate' }), parentId: rig.id }
+    const rail = { spawned: false }
+    // `as`: the stand-ins carry only the members an aim touches.
+    const engine = {
+      camera: { perspective: () => ({ ...made, lookAt }) },
+      math: { vector3: () => vector, quaternion: () => ({}) },
+    } as unknown as Engine
+    const bound = (id: string) =>
+      id === actor.id
+        ? { actor, object: object as unknown as Object3D }
+        : id === rig.id
+          ? { actor: rig, object: target as unknown as Object3D, presence: rail }
+          : { actor: crate, object: target as unknown as Object3D, presence: { spawned: true } }
+    const looking = composeSequence(
+      {
+        ...emptySequence('custom', 'lvl'),
+        bindings: [
+          {
+            id: 'b-cam',
+            actorId: actor.id,
+            name: actor.name,
+            tracks: [],
+            lookAt: { bindingId: 'b-crate' },
+          },
+          { id: 'b-rig', actorId: rig.id, name: rig.name, tracks: [], spawn: rig },
+          { id: 'b-crate', actorId: crate.id, name: crate.name, tracks: [], spawn: crate },
+        ],
+      },
+      () => null,
+    )
+    const cameras = createCutCameras(engine, bound, looking)
+    const camera = cameras.camera(actor.id)
+    expect(lookAt).not.toHaveBeenCalled()
+    rail.spawned = true
+    if (camera) cameras.follow(camera)
+    expect(lookAt).toHaveBeenCalledOnce()
+  })
+
   it('knows its own cameras, and lets them go', () => {
     const { made, cameras } = setup()
     // `as`: the stand-in is the camera the engine would make.

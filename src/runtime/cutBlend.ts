@@ -64,8 +64,10 @@ export function shotBlends(place: (camera: Camera) => void) {
     if (!shot) return null
     const curve = CURVES[shot.blend]
     const length = shot.end - shot.start
+    // Held together to the shot: its ease in first, its ease out over what that leaves. Overlapping,
+    // the view would blend from the shot before, then jump to the camera after as the ease in ends.
     const easeIn = Math.min(shot.easeIn, length)
-    const easeOut = Math.min(shot.easeOut, length)
+    const easeOut = Math.min(shot.easeOut, length - easeIn)
     const into = easeIn > 0 && time < shot.start + easeIn ? curve((time - shot.start) / easeIn) : 1
     const from = shot.end - easeOut
     const out =
