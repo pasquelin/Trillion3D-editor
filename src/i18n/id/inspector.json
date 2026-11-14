@@ -163,7 +163,9 @@
       "sensorPreset": "Sensor",
       "focusSmoothing": "Transisi (kecepatan)",
       "focusActor": "Aktor yang dilacak",
-      "focusOffset": "Titik fokus (m)"
+      "focusOffset": "Titik fokus (m)",
+      "focusPlane": "Bidang fokus",
+      "focusPlaneColor": "Warna bidang"
     },
     "fieldHints": {
       "name": "Nama aktor di Outliner; skrip menemukannya dengan game.find",
@@ -281,7 +283,9 @@
       "sensorPreset": "Format film atau sensor kamera, dari yang paling umum: menentukan kedua ukurannya. Pada panjang fokus yang sama, sensor yang lebih besar menampilkan area lebih luas. “Kustom” mempertahankan ukuran yang diketik.",
       "focusSmoothing": "Seberapa cepat fokus bergeser ke jarak baru: pada 2, fokus menempuh separuh jalan dalam seperempat detik. Pada 0, fokus berubah seketika.",
       "focusActor": "Aktor dalam adegan yang dijaga tetap tajam oleh kamera, diukur sepanjang arah pandangnya pada setiap frame; jika aktor menghilang, jarak terakhir dipertahankan.",
-      "focusOffset": "Titik pada aktor yang dilacak yang tetap tajam, dalam meter dari titik asalnya dan dalam sistem koordinatnya sendiri: [0, 1,6, 0] membidik kepala sosok yang berdiri."
+      "focusOffset": "Titik pada aktor yang dilacak yang tetap tajam, dalam meter dari titik asalnya dan dalam sistem koordinatnya sendiri: [0, 1,6, 0] membidik kepala sosok yang berdiri.",
+      "focusPlane": "Menggambar, hanya di tampilan editor, bidang tembus pandang pada jarak yang tajam, menghadap kamera: yang dilintasinya tajam, yang menjauh darinya buram. Bidang ini mengikuti jarak yang dianimasikan sekuens atau diukur oleh pelacakan. Tidak pernah terlihat di game, ekspor, atau tampilan melalui kamera.",
+      "focusPlaneColor": "Rona bidang fokus, digambar setengah transparan: ubah agar menonjol dari latar."
     },
     "physicsTypes": {
       "none": "Tidak ada",

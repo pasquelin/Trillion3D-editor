@@ -63,7 +63,8 @@
       "object": "对象",
       "material": "材质",
       "light": "灯光",
-      "camera": "相机"
+      "camera": "相机",
+      "post": "后期处理"
     },
     "trackTaken": "此 Actor 已有该轨道：关键帧会放入其中。",
     "pickerSearch": "搜索…",

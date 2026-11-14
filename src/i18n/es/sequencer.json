@@ -63,7 +63,8 @@
       "object": "Objeto",
       "material": "Material",
       "light": "Luz",
-      "camera": "Cámara"
+      "camera": "Cámara",
+      "post": "Posprocesado"
     },
     "trackTaken": "Este actor ya tiene esta pista: sus claves se colocan en ella.",
     "pickerSearch": "Buscar…",

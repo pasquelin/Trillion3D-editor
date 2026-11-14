@@ -2201,7 +2201,9 @@
      "lensShape": "e76878",
      "focusFirst": "cdd5b3",
      "focusManual": "535ce9",
-     "focusTracking": "649d14"
+     "focusTracking": "649d14",
+     "focusPlaneMethod": "430bf9",
+     "focusPlane": "096f44"
     }
    },
    "copyProperty": "310a99",
@@ -17331,7 +17333,9 @@
     "sensorPreset": "a73fde",
     "focusSmoothing": "adce8e",
     "focusActor": "62db09",
-    "focusOffset": "32f65d"
+    "focusOffset": "32f65d",
+    "focusPlane": "9b52fa",
+    "focusPlaneColor": "af39a5"
    },
    "fieldHints": {
     "name": "e05b71",
@@ -17449,7 +17453,9 @@
     "sensorPreset": "e4df11",
     "focusSmoothing": "3d0e91",
     "focusActor": "bf2c42",
-    "focusOffset": "28eb81"
+    "focusOffset": "28eb81",
+    "focusPlane": "80863b",
+    "focusPlaneColor": "755e17"
    },
    "physicsTypes": {
     "none": "4c7e35",
@@ -20061,7 +20067,8 @@
     "object": "f54c1b",
     "material": "77283b",
     "light": "c740f2",
-    "camera": "d4e15e"
+    "camera": "d4e15e",
+    "post": "ffe09d"
    },
    "trackTaken": "9fa4a8",
    "pickerSearch": "df2c89",

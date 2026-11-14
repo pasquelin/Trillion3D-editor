@@ -163,7 +163,9 @@
       "sensorPreset": "Sensor",
       "focusSmoothing": "Übergang (Geschwindigkeit)",
       "focusActor": "Verfolgter Akteur",
-      "focusOffset": "Schärfepunkt (m)"
+      "focusOffset": "Schärfepunkt (m)",
+      "focusPlane": "Fokusebene",
+      "focusPlaneColor": "Ebenenfarbe"
     },
     "fieldHints": {
       "name": "Der Name des Akteurs im Outliner; ein Skript findet ihn mit game.find",
@@ -281,7 +283,9 @@
       "sensorPreset": "Das Film- oder Sensorformat der Kamera, aus den gebräuchlichsten ausgewählt: Es legt beide Abmessungen fest. Bei gleicher Brennweite zeigt ein größerer Sensor einen weiteren Ausschnitt. „Benutzerdefiniert“ behält die eingegebenen Größen.",
       "focusSmoothing": "Die Geschwindigkeit, mit der der Fokus zu einer neuen Entfernung gleitet: Bei 2 legt er in einer Viertelsekunde den halben Weg zurück. Bei 0 wechselt er sofort.",
       "focusActor": "Der Akteur der Szene, den die Kamera scharf hält, in jedem Bild entlang ihrer Blickrichtung gemessen; verschwindet er, bleibt die letzte Entfernung bestehen.",
-      "focusOffset": "Der Punkt des verfolgten Akteurs, der scharf bleibt, in Metern von seinem Ursprung und in seinem eigenen Koordinatensystem: [0, 1,6, 0] zielt auf den Kopf einer stehenden Figur."
+      "focusOffset": "Der Punkt des verfolgten Akteurs, der scharf bleibt, in Metern von seinem Ursprung und in seinem eigenen Koordinatensystem: [0, 1,6, 0] zielt auf den Kopf einer stehenden Figur.",
+      "focusPlane": "Zeichnet, nur in der Ansicht des Editors, eine durchscheinende Ebene in der scharfen Entfernung, der Kamera zugewandt: Was sie schneidet, ist scharf, was sich von ihr entfernt, unscharf. Sie folgt der Entfernung, die eine Sequenz animiert oder die die Verfolgung misst. Nie zu sehen im Spiel, im Export oder in der Ansicht durch die Kamera.",
+      "focusPlaneColor": "Die Tönung der Fokusebene, halb durchscheinend gezeichnet: Ändern Sie sie, damit sie sich vom Set abhebt."
     },
     "physicsTypes": {
       "none": "Keine",

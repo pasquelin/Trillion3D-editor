@@ -41,6 +41,17 @@ export function fieldWords(scope: string): FieldWords {
   return words
 }
 
+/** The family a camera's post-process lists the vignette and sharpening under (`cameraPostProcess`):
+ *  `world.vignette` and `world.sharpness`, which no family of the world's settings holds. */
+export const POST_DISPLAY = 'display'
+
+/**
+ * Where a field of a camera's post-process of `family` finds its words: the world family's own, the
+ * vignette and sharpening theirs (`cameraPost`) — as Details and « + Track » word them alike.
+ */
+export const postWords = (family: string | undefined): FieldWords =>
+  fieldWords(family === undefined || family === POST_DISPLAY ? 'cameraPost' : `families.${family}`)
+
 /** Where the fields of a field holding fields find their words: `<scope>.<field>Fields`. */
 export const childScope = (scope: string, field: string): string => `${scope}.${field}Fields`
 

@@ -206,6 +206,7 @@ export const fieldKeys: Readonly<Record<FieldTarget, (name: string) => ReactNode
   material: keysOf('material'),
   light: keysOf('light'),
   camera: keysOf('camera'),
+  post: keysOf('post'),
 }
 
 /**

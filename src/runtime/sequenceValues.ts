@@ -88,6 +88,8 @@ export function documentFields(
   const set = (fields: Record<string, unknown> | undefined) => withoutNulls(fields ?? {})
   if (target === 'light' && actor.kind === 'light')
     return { ...lightParameters(actor), ...set(actor.engine?.light) }
+  // Its look: the fields its post-process sets, the others the world's.
+  if (target === 'post') return actor.kind === 'camera' ? set(actor.postProcess) : {}
   if (target === 'camera' && actor.kind === 'camera') {
     const { fov, aspect, ...optics } = lensFields(lensOf(actor))
     // A focal length rules the field and the shape (`dressCine`): its own the one setting.

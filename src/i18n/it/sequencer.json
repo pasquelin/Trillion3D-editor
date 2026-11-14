@@ -63,7 +63,8 @@
       "object": "Oggetto",
       "material": "Materiale",
       "light": "Luce",
-      "camera": "Camera"
+      "camera": "Camera",
+      "post": "Post-elaborazione"
     },
     "trackTaken": "Questo attore ha già questa traccia: le sue chiavi vi vengono posate.",
     "pickerSearch": "Cerca…",

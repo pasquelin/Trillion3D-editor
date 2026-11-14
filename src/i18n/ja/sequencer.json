@@ -63,7 +63,8 @@
       "object": "オブジェクト",
       "material": "マテリアル",
       "light": "ライト",
-      "camera": "カメラ"
+      "camera": "カメラ",
+      "post": "ポストプロセス"
     },
     "trackTaken": "このアクターにはすでにこのトラックがあります。キーはそこに置かれます。",
     "pickerSearch": "検索…",

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import type { EngineSchema } from '@/engine/engineSchema'
+import { describe, expect, it, vi } from 'vitest'
+import { loadEngineSchema, type EngineSchema } from '@/engine/engineSchema'
 import { i18n } from '@/i18n/i18n'
 import fieldWords from '@/i18n/fr/engineFields.json'
 import { createActor } from '@/model/factory'
@@ -45,6 +45,32 @@ describe('« + Track » of a bound actor', () => {
     expect(mesh.find(choice => choice.key === 'object.castShadow')?.group).toBe('Objet')
     const model = choicesOf('model').choices
     expect(model.map(choice => choice.key)).toEqual(['transform', 'visible', 'animation'])
+  })
+
+  // Details' « Post-traitement »: its weight at its head, its fields by the words Details shows.
+  it('lists a camera’s look under its own group, its weight with it, worded as Details', async () => {
+    // Its words by its world family, which the schema the editor fetched says.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(schemaText)),
+    )
+    await loadEngineSchema()
+    const actor = createActor('camera', { name: 'Cam' })
+    const fields = keyableFields(schema, actor)
+    const choices = trackChoices(i18n.t, actor.kind, fields, new Set())
+    expect([...new Set(choices.map(choice => choice.group))]).toEqual([
+      'Acteur',
+      'Caméra',
+      'Post-traitement',
+    ])
+    const choice = (key: string) => choices.find(one => one.key === key)
+    expect(choice('camera.postProcessBlendWeight')?.group).toBe('Post-traitement')
+    expect(choice('post.vignette')).toMatchObject({
+      label: 'Vignettage',
+      group: 'Post-traitement',
+      ask: { target: 'post', field: 'vignette' },
+    })
+    expect(choice('post.colorSaturationMaster')?.label).toBe('Saturation globale')
   })
 
   // The reference's Spawned track: an actor the sequence builds itself, never one of the scene.

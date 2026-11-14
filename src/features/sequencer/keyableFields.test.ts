@@ -79,6 +79,37 @@ describe('the engine settings of an actor a sequence keys', () => {
       expect(fields.has(`camera.${node}`), node).toBe(false)
   })
 
+  // Its Details' « Post-traitement »: every world setting its post-process may set, by its table.
+  it('lists a camera’s look from the engine’s table of what its post-process sets', () => {
+    const fields = named(lens)
+    const look = [...fields.values()].filter(field => field.target === 'post')
+    expect(look.map(field => field.field).sort()).toEqual(
+      Object.keys(schema.cameraPostProcess).sort(),
+    )
+    expect(fields.get('post.vignette')).toMatchObject({
+      type: 'number',
+      minimum: 0,
+      default: [0.4],
+    })
+    expect(fields.get('post.colorSaturationMaster')).toMatchObject({ type: 'number', default: [1] })
+    expect(fields.get('post.tonemappingMethod')).toMatchObject({
+      type: 'enum',
+      options: ['filmic', 'standardAces'],
+    })
+    expect(fields.get('post.exposureApplyPhysicalCamera')?.type).toBe('bool')
+    // Its weight is its camera's own field, keyed on it.
+    expect(fields.get('camera.postProcessBlendWeight')?.type).toBe('number')
+    expect(keyedSchema(schema, 'post', 'sharpness')).toMatchObject({ minimum: 0, maximum: 10 })
+    // Played whether the camera sets the field or leaves it to the world's.
+    const vignette = trackOn({
+      property: 'field',
+      target: 'post',
+      field: 'vignette',
+      type: 'number',
+    })
+    expect(skippedBecause(schema, lens, null, vignette)).toBeNull()
+  })
+
   it('lists a choice of the engine’s list as an enum, its options in the engine’s order', () => {
     // Its default as the rank a key holds: the engine's stationary light.
     expect(named(lamp).get('light.mobility')).toMatchObject({

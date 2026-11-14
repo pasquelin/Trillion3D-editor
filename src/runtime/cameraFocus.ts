@@ -75,34 +75,45 @@ const SETTLED = 0.0001
 /** The post's side of the pass: the camera it hands it to, null for the level's alone. */
 type PassOwner = { focusBy(camera: CineCamera | null): void }
 
-export function createCameraFocus(engine: Engine, post: PassOwner) {
-  /** The cine camera last on air, whose tracked distance eases from one frame to the next. */
-  let last: CineCamera | null = null
-  /** What a tracked distance is worked out with, made once: nothing made per frame. */
-  const eye = engine.math.vector3()
+/**
+ * How far a tracked point is in focus from an eye — `offset` metres from `target`'s origin in its
+ * own frame, along the view of `eye`, which looks down its −Z as a camera and a camera actor's node
+ * do: the plane in focus faces the lens, as the reference measures it —, never behind it. What it
+ * works with is made once: nothing made per measure.
+ */
+export function focusMeasure(engine: Engine) {
+  const at = engine.math.vector3()
   const ahead = engine.math.vector3()
   const point = engine.math.vector3()
   const origin = engine.math.vector3()
   const turn = engine.math.quaternion()
-
-  /**
-   * The tracked point's distance from `camera` along its view — the plane in focus faces the lens,
-   * as the reference measures it —, never behind it; null while the actor plays nothing (absent,
-   * or hanging from nothing: a spawnable out of the world, an actor destroyed).
-   */
-  const distanceTo = (camera: Camera, { actorId, offset, target: find }: Tracking) => {
-    const target = find(actorId)
-    if (!target?.parent) return null
+  return (eye: Object3D, target: Object3D, offset: Vec3): number => {
     target.updateWorldMatrix(true, false)
     target.getWorldQuaternion(turn)
     point
       .set(offset[0], offset[1], offset[2])
       .applyQuaternion(turn)
       .add(target.getWorldPosition(origin))
-    camera.updateWorldMatrix(true, false)
-    camera.getWorldPosition(eye)
-    camera.getWorldDirection(ahead)
-    return Math.max(0, point.sub(eye).dot(ahead))
+    eye.updateWorldMatrix(true, false)
+    eye.getWorldPosition(at)
+    ahead.set(0, 0, -1).applyQuaternion(eye.getWorldQuaternion(turn))
+    return Math.max(0, point.sub(at).dot(ahead))
+  }
+}
+
+export function createCameraFocus(engine: Engine, post: PassOwner) {
+  /** The cine camera last on air, whose tracked distance eases from one frame to the next. */
+  let last: CineCamera | null = null
+  const measure = focusMeasure(engine)
+
+  /**
+   * The tracked point's distance from `camera` along its view (`focusMeasure`); null while the
+   * actor plays nothing (absent, or hanging from nothing: a spawnable out of the world, an actor
+   * destroyed).
+   */
+  const distanceTo = (camera: Camera, { actorId, offset, target: find }: Tracking) => {
+    const target = find(actorId)
+    return target?.parent ? measure(camera, target, offset) : null
   }
 
   return {

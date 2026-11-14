@@ -87,6 +87,7 @@ describe('a sequence previewed in the viewport', () => {
       markers: () => [],
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
       sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
@@ -136,6 +137,7 @@ describe('a sequence previewed in the viewport', () => {
       markers: () => [],
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
       sight: { camera: {} },
     }
     const onFailed = vi.fn()
@@ -192,6 +194,7 @@ describe('a sequence previewed in the viewport', () => {
       markers: () => [],
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
       sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
@@ -243,6 +246,7 @@ describe('a sequence previewed in the viewport', () => {
       markers: () => [],
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
       sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
@@ -302,6 +306,7 @@ describe('a sequence previewed in the viewport', () => {
       markers: () => [],
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
       sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
@@ -372,6 +377,7 @@ describe('a sequence previewed in the viewport', () => {
       markers: () => [],
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
       sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
@@ -520,6 +526,7 @@ describe('a sequence previewed in the viewport', () => {
       markers: () => [],
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
       sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
@@ -583,6 +590,7 @@ describe('a sequence previewed in the viewport', () => {
       },
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
       sight: { camera: {} },
     }
     const onFailed = vi.fn()
@@ -702,6 +710,7 @@ describe('a sequence previewed in the viewport', () => {
       markers: () => [],
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
       sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.
@@ -810,6 +819,7 @@ describe('a sequence previewed in the viewport', () => {
         markers: () => [],
         setHandlesAside: vi.fn(),
         focusThrough: vi.fn(),
+        lendFocus: vi.fn(),
         sight: { camera: {} },
       }
       // `as`: the members of a viewport a preview uses.
@@ -929,6 +939,7 @@ describe('a sequence previewed in the viewport', () => {
       markers: () => [],
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
       sight: { camera: {} },
     }
     const ghost = createActor('mesh', { name: 'Ghost' })
@@ -994,6 +1005,7 @@ describe('a sequence previewed in the viewport', () => {
       markers: () => [],
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
       sight: { camera: eye },
     }
     // `as`: the members of a viewport a preview uses.
@@ -1030,7 +1042,7 @@ describe('a sequence previewed in the viewport', () => {
   })
 
   // The world's one depth of field: the cut on air drives it, the level's back at the end.
-  it('hands the view the cine camera on air, whose focus drives the level’s, until its end', async () => {
+  it('hands the view the cine camera on air, whose focus drives the level’s and its plane, until its end', async () => {
     const made = createActor('camera', { name: 'Cam' })
     if (made.kind !== 'camera') throw new Error('a camera actor')
     const cam: Actor = { ...made, cine: { focusMethod: 'manual', focusDistance: 3 } }
@@ -1055,6 +1067,7 @@ describe('a sequence previewed in the viewport', () => {
       markers: () => [],
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
       sight: { camera: eye },
     }
     // `as`: the members of a viewport a preview uses.
@@ -1082,8 +1095,12 @@ describe('a sequence previewed in the viewport', () => {
     // A head that stands: the focus taken at once.
     expect(viewport.focusThrough).toHaveBeenLastCalledWith(shot, Number.POSITIVE_INFINITY)
     expect(focusingCamera(shot)?.focusDistance).toBe(3)
+    // The camera's focus plane stands where its cut focuses, its own once the preview ends.
+    const lenses = viewport.lendFocus.mock.lastCall?.[0]
+    expect(lenses?.(cam.id)).toBe(shot)
     preview.end()
     expect(viewport.focusThrough).toHaveBeenLastCalledWith(null, 0)
+    expect(viewport.lendFocus).toHaveBeenLastCalledWith(null)
   })
 
   // A camera aimed at the Player binding: in the Sequencer, at the actor that stands in for the pawn.
@@ -1116,6 +1133,7 @@ describe('a sequence previewed in the viewport', () => {
       markers: () => [],
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
       sight: { camera: eye },
     }
     // `as`: the members of a viewport a preview uses.
@@ -1278,6 +1296,7 @@ describe('a sequence previewed in the viewport', () => {
       markers: () => [],
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
       sight: { camera: {} },
     }
     // `as`: the members of a viewport a preview uses.

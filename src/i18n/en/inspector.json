@@ -163,7 +163,9 @@
       "sensorPreset": "Filmback",
       "focusSmoothing": "Focus smoothing",
       "focusActor": "Actor to track",
-      "focusOffset": "Point in focus (m)"
+      "focusOffset": "Point in focus (m)",
+      "focusPlane": "Focus plane",
+      "focusPlaneColor": "Plane colour"
     },
     "fieldHints": {
       "name": "The actor’s name in the Outliner; a script finds it with game.find",
@@ -281,7 +283,9 @@
       "sensorPreset": "The camera’s film or sensor format, among the common ones: it sets both sizes. At the same focal length, a larger sensor shows wider. « Custom » keeps the sizes typed.",
       "focusSmoothing": "How fast the focus glides to a new distance: at 2, it goes half the way in a quarter second. At 0, it changes at once.",
       "focusActor": "The actor of the scene the camera keeps sharp, measured along its view at each frame; if it goes away, the last distance stays.",
-      "focusOffset": "The point of the tracked actor that stays sharp, in metres from its origin and in its own frame: [0, 1.6, 0] aims at a standing figure’s head."
+      "focusOffset": "The point of the tracked actor that stays sharp, in metres from its origin and in its own frame: [0, 1.6, 0] aims at a standing figure’s head.",
+      "focusPlane": "Draws, in the editor’s view only, a see-through plane at the distance in focus, facing the camera: what it crosses is sharp, what lies away from it blurs. It follows the distance a sequence animates or tracking measures. Never seen in the game, an export or the view through the camera.",
+      "focusPlaneColor": "The focus plane’s tint, drawn half see-through: change it so it stands out from the set."
     },
     "physicsTypes": {
       "none": "None",

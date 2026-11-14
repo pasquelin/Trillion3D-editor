@@ -438,7 +438,9 @@
         "lensShape": "Con una distancia focal, la imagen conserva la forma del sensor y de su recorte: cámbialos en «Objetivo» o devuelve la distancia focal a su valor predeterminado.",
         "focusFirst": "Sin efecto sin enfoque: elige primero un «Método de enfoque» en «Enfoque».",
         "focusManual": "Pon primero «Método de enfoque» en «A mano».",
-        "focusTracking": "Pon primero «Método de enfoque» en «Seguimiento de un actor»."
+        "focusTracking": "Pon primero «Método de enfoque» en «Seguimiento de un actor».",
+        "focusPlaneMethod": "No hay plano sin un enfoque propio de la cámara: ponga primero «Método de enfoque» en «A mano» o «Seguimiento de un actor».",
+        "focusPlane": "Active primero «Plano de enfoque»."
       }
     },
     "copyProperty": "Copiar",

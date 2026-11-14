@@ -131,9 +131,11 @@ export const isRigSetting = (property: OwnProperty): property is RigSetting =>
 
 /**
  * The engine object a field track keys on its actor: a mesh's node (`object`) or its material, a
- * light actor's light, a camera actor's camera — the one its cuts look through.
+ * light actor's light, a camera actor's camera — the one its cuts look through — and that camera's
+ * own post-process (`post`), the fields of the engine's `cameraPostProcess` table, which the engine
+ * takes whole (`cameraLook.ts`).
  */
-export const FieldTarget = z.enum(['object', 'material', 'light', 'camera'])
+export const FieldTarget = z.enum(['object', 'material', 'light', 'camera', 'post'])
 export type FieldTarget = z.infer<typeof FieldTarget>
 
 /** The actors whose engine object a target is. */
@@ -142,6 +144,7 @@ const TARGET_KINDS: Record<FieldTarget, ActorKind> = {
   material: 'mesh',
   light: 'light',
   camera: 'camera',
+  post: 'camera',
 }
 
 /** The targets an actor of `kind` has. */

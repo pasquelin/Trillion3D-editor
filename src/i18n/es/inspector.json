@@ -163,7 +163,9 @@
       "sensorPreset": "Sensor",
       "focusSmoothing": "Transición (velocidad)",
       "focusActor": "Actor seguido",
-      "focusOffset": "Punto nítido (m)"
+      "focusOffset": "Punto nítido (m)",
+      "focusPlane": "Plano de enfoque",
+      "focusPlaneColor": "Color del plano"
     },
     "fieldHints": {
       "name": "El nombre del actor en el Esquematizador; un script lo encuentra con game.find",
@@ -281,7 +283,9 @@
       "sensorPreset": "El formato de película o de sensor de la cámara, entre los más habituales: fija sus dos dimensiones. Con la misma distancia focal, un sensor más grande muestra un campo más amplio. «Personalizado» conserva los tamaños introducidos.",
       "focusSmoothing": "La velocidad a la que el enfoque se desliza hacia una nueva distancia: con 2, recorre la mitad del camino en un cuarto de segundo. Con 0, cambia de golpe.",
       "focusActor": "El actor de la escena que la cámara mantiene nítido, medido a lo largo de su mirada en cada imagen; si desaparece, se mantiene la última distancia.",
-      "focusOffset": "El punto del actor seguido que permanece nítido, en metros desde su origen y en su propio sistema de coordenadas: [0, 1,6, 0] apunta a la cabeza de un personaje de pie."
+      "focusOffset": "El punto del actor seguido que permanece nítido, en metros desde su origen y en su propio sistema de coordenadas: [0, 1,6, 0] apunta a la cabeza de un personaje de pie.",
+      "focusPlane": "Dibuja, solo en la vista del editor, un plano translúcido a la distancia nítida, de cara a la cámara: lo que atraviesa está nítido, lo que se aleja de él se desenfoca. Sigue la distancia que anima la secuencia o que mide el seguimiento. Nunca se ve en el juego, la exportación ni la vista por la cámara.",
+      "focusPlaneColor": "El tono del plano de enfoque, dibujado semitransparente: cámbielo para que destaque del decorado."
     },
     "physicsTypes": {
       "none": "Ninguna",

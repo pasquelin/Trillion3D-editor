@@ -163,7 +163,9 @@
       "sensorPreset": "Sensor",
       "focusSmoothing": "Transição (velocidade)",
       "focusActor": "Ator seguido",
-      "focusOffset": "Ponto nítido (m)"
+      "focusOffset": "Ponto nítido (m)",
+      "focusPlane": "Plano de foco",
+      "focusPlaneColor": "Cor do plano"
     },
     "fieldHints": {
       "name": "O nome do ator no Outliner; um script o encontra com game.find",
@@ -281,7 +283,9 @@
       "sensorPreset": "O formato de filme ou de sensor da câmera, entre os mais comuns: ele define as duas dimensões. Com a mesma distância focal, um sensor maior mostra um campo mais amplo. “Personalizado” mantém os tamanhos digitados.",
       "focusSmoothing": "A velocidade com que o foco desliza para uma nova distância: com 2, percorre metade do caminho em um quarto de segundo. Com 0, muda de uma vez.",
       "focusActor": "O ator da cena que a câmera mantém nítido, medido ao longo do seu olhar a cada quadro; se ele desaparecer, a última distância permanece.",
-      "focusOffset": "O ponto do ator seguido que permanece nítido, em metros a partir da sua origem e no seu próprio sistema de coordenadas: [0, 1,6, 0] mira a cabeça de um personagem em pé."
+      "focusOffset": "O ponto do ator seguido que permanece nítido, em metros a partir da sua origem e no seu próprio sistema de coordenadas: [0, 1,6, 0] mira a cabeça de um personagem em pé.",
+      "focusPlane": "Desenha, apenas na visão do editor, um plano translúcido na distância nítida, voltado para a câmera: o que ele atravessa fica nítido, o que se afasta dele fica desfocado. Ele segue a distância que a sequência anima ou que o acompanhamento mede. Nunca visto no jogo, na exportação nem na visão pela câmera.",
+      "focusPlaneColor": "A cor do plano de foco, desenhado meio transparente: mude-a para que se destaque do cenário."
     },
     "physicsTypes": {
       "none": "Nenhuma",

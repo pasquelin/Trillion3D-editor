@@ -520,6 +520,15 @@ export const CameraActor = ActorBase.extend({
     .describe(
       'Tracking focus: how fast a change of distance eases, as the reference’s smooth focus changes: each frame the focus goes speed × the frame’s seconds of the way to the new distance. Absent or 0, at once',
     ),
+  focusPlane: z
+    .boolean()
+    .optional()
+    .describe(
+      "The editor's aid, as the reference's Draw Debug Focus Plane: a translucent plane at the distance in focus, facing the camera and filling its view there, drawn in the editor's viewport alone — never in the game, an export, nor a view through the camera — while its lens focuses (cine.focusMethod manual or tracking), following a keyed or tracked distance as the Sequencer previews it; off by default",
+    ),
+  focusPlaneColor: Color.optional().describe(
+    'The focus plane’s colour (focusPlane), drawn see-through; a violet by default',
+  ),
 })
 
 const GroupActor = ActorBase.extend({ kind: z.literal('group') })

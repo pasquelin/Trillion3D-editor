@@ -2,6 +2,7 @@ import type { Light, Material, Mesh, Object3D, Texture, World } from 'trillion3d
 import type { DisplayMode } from '@/features/viewport/displayModes'
 import { isLight, isMesh } from '@/runtime/actors'
 import type { Engine } from './loadEngine'
+import { isSeeThrough } from './markerPaint'
 
 /**
  * How the level viewport draws its surfaces, ported from AI Desktop Studio (`paneMaterials.ts`,
@@ -165,6 +166,8 @@ export function createDisplay(engine: Engine, world: World, root: Object3D): Dis
     if (mode === 'shaded' && !dressed) return
     const dark = mode === 'material' || mode === 'studio'
     for (const object of root.children) {
+      // What one sees the level through (the cameras' focus planes): a clay would wall the view.
+      if (isSeeThrough(object)) continue
       const stand = standIn(object)
       const meshes: Mesh[] = []
       object.traverse(child => {

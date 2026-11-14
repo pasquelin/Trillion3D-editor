@@ -63,7 +63,8 @@
       "object": "Nesne",
       "material": "Materyal",
       "light": "Işık",
-      "camera": "Kamera"
+      "camera": "Kamera",
+      "post": "Son işleme"
     },
     "trackTaken": "Bu aktörün bu izi zaten var: anahtarlar oraya konur.",
     "pickerSearch": "Ara…",

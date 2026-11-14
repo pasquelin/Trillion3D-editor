@@ -3,6 +3,7 @@ import { cineCamera, type Engine } from '@/engine/loadEngine'
 import type { ActorOf, Vec3 } from '@/model/level'
 import type { SequenceBinding } from '@/model/sequence'
 import { trackActorFocus } from './cameraFocus'
+import { writeLook } from './cameraLook'
 import { applyLens, dressCine, isCine, isCineField, lensOf } from './lens'
 import { warnRefused } from './objectFields'
 import type { ComposedSequence } from './sequenceCompose'
@@ -107,6 +108,8 @@ export function createCutCameras(
   const aims = aimsOf(composed)
   const keyed = lensKeyed(composed)
   const made = new Map<Camera, Made>()
+  /** The camera made for each actor: what a frame looks up, nothing walked. */
+  const byActor = new Map<string, Camera>()
   /** What an aim works with, made at the first: nothing made per frame. */
   let work: { point: Vector3; origin: Vector3; turn: Quaternion } | null = null
   const workOf = () =>
@@ -194,7 +197,8 @@ export function createCutCameras(
   }
   return {
     camera(actorId: string): Camera | null {
-      for (const [camera, entry] of made) if (entry.actorId === actorId) return camera
+      const held = byActor.get(actorId)
+      if (held) return held
       const target = bound(actorId)
       if (!target || target.actor.kind !== 'camera') return null
       const { actor } = target
@@ -212,14 +216,19 @@ export function createCutCameras(
       }
       place(camera, entry)
       made.set(camera, entry)
+      byActor.set(actorId, camera)
       return camera
     },
+    /** The camera made for `actorId`, null where none was: never one made for the asking. */
+    madeFor: (actorId: string): Camera | null => byActor.get(actorId) ?? null,
     /**
      * `camera` where its actor stands now, if it is one of ours — the one on air (`world.camera`),
      * one a blend reads —: called whenever the tracks are written and each frame, after the scripts
-     * moved the actors.
+     * moved the actors. Each of ours takes the look its tracks keyed since (`writeLook`), on air or
+     * not: a blend reads the one it leaves too.
      */
     follow(camera: Camera) {
+      for (const one of made.keys()) writeLook(one)
       const entry = made.get(camera)
       if (entry) place(camera, entry)
     },
@@ -233,6 +242,7 @@ export function createCutCameras(
     has: (camera: Camera): boolean => made.has(camera),
     dispose() {
       made.clear()
+      byActor.clear()
     },
   }
 }

@@ -438,7 +438,9 @@
         "lensShape": "Mit einer Brennweite behält das Bild die Form des Sensors und seines Zuschnitts: Ändern Sie sie unter „Objektiv“ oder setzen Sie die Brennweite auf ihren Standardwert zurück.",
         "focusFirst": "Ohne Wirkung ohne Fokus: Wählen Sie zuerst unter „Fokus“ eine „Fokusmethode“.",
         "focusManual": "Stellen Sie zuerst „Fokusmethode“ auf „Manuell“.",
-        "focusTracking": "Stellen Sie zuerst „Fokusmethode“ auf „Akteur verfolgen“."
+        "focusTracking": "Stellen Sie zuerst „Fokusmethode“ auf „Akteur verfolgen“.",
+        "focusPlaneMethod": "Keine Ebene ohne eigenen Fokus der Kamera: Stellen Sie zuerst „Fokusmethode“ auf „Manuell“ oder „Akteur verfolgen“.",
+        "focusPlane": "Aktivieren Sie zuerst „Fokusebene“."
       }
     },
     "copyProperty": "Kopieren",

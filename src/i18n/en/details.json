@@ -436,7 +436,9 @@
         "lensShape": "With a focal length, the picture keeps the shape of the sensor and its crop: change them under « Lens », or reset the focal length to its default.",
         "focusFirst": "No effect without a focus: pick a « Focus method » under « Focus » first.",
         "focusManual": "Set « Focus method » to « Manual » first.",
-        "focusTracking": "Set « Focus method » to « Tracking » first."
+        "focusTracking": "Set « Focus method » to « Tracking » first.",
+        "focusPlaneMethod": "No plane without a focus of the camera’s own: set « Focus method » to « Manual » or « Tracking » first.",
+        "focusPlane": "Turn on « Focus plane » first."
       }
     },
     "multiple_many": "{{count, number}} actors selected: a value you enter applies to all of them",

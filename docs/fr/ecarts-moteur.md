@@ -872,6 +872,33 @@ l'éditeur compris ; l'historique est dans git.
   d'un objectif lu sans caméra.
 - **Statut** : ouvert.
 
+## Le post-traitement d'une caméra animé par une séquence
+
+- **Constat** : le moteur ne prend le post-traitement d'une caméra qu'en entier
+  (`Camera.postProcessSettings`) : une écriture d'autres valeurs revérifie et recopie tous les
+  champs, et une valeur refusée (une courbe qui sort d'une borne) refuse l'écriture entière. Son
+  lecteur de séquences n'anime aucun de ces champs : une piste lie un chemin de propriété, et ce
+  réglage se relit en copie gelée. Une caméra ne porte qu'un post-traitement et un poids, mêlés
+  depuis ceux du monde : rien ne pose celui d'une caméra qui part sous celui d'une caméra qui
+  arrive, comme le fondu de vue de la référence. Rien non plus ne dessine le plan de mise au point
+  de la caméra de cinéma (le Draw Debug Focus Plane de la référence).
+- **En attendant** : une piste de cible `post` anime un champ du post-traitement de sa caméra de
+  plan (`cameraLook.ts`) : chaque caméra garde un enregistrement de ses réglages, où les pistes
+  écrivent, et le moteur le reçoit en entier au plus une fois par image, seulement si une valeur a
+  changé, depuis le moment où les lecteurs posent leurs caméras (`createCutCameras().follow`) ;
+  une valeur refusée laisse à la caméra le rendu qu'elle avait. Un champ que la caméra laisse au
+  monde se lit NaN, que la fin d'une piste qui restaure réécrit pour le rendre au monde. Le poids
+  est le champ propre de la caméra (`postProcessBlendWeight`), animé comme un autre. Pendant un
+  fondu de plans, la caméra de fondu porte le rendu d'un des deux plans, son poids pris à la part
+  du fondu si l'autre n'en a pas, celui du plan le plus proche sinon (`cutBlend.ts`, `wearLook`).
+  Le plan de mise au point est un marqueur de l'éditeur (`focusPlane.ts`), posé avant chaque image
+  par la vue.
+- **À ajouter au moteur** : l'écriture d'un champ du post-traitement d'une caméra seul
+  (`camera.postProcess.vignette = 0.5`), qu'une piste de séquence lie ; deux post-traitements
+  mêlés pendant un fondu de vue, celui qui part sous celui qui arrive, chacun à sa part ; un plan de
+  mise au point de la caméra de cinéma, dessiné par l'éditeur seulement.
+- **Statut** : ouvert.
+
 ## La mesure du GPU d'un monde déjà ouvert
 
 - **Constat** : un monde ouvert sur le préréglage `auto` lit une fois, à son ouverture, le résultat

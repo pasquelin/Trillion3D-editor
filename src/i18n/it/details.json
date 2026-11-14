@@ -438,7 +438,9 @@
         "lensShape": "Con una lunghezza focale, l’immagine mantiene la forma del sensore e del suo ritaglio: cambiali in «Obiettivo» o riporta la lunghezza focale al valore predefinito.",
         "focusFirst": "Nessun effetto senza messa a fuoco: scegli prima un «Metodo di messa a fuoco» in «Messa a fuoco».",
         "focusManual": "Imposta prima «Metodo di messa a fuoco» su «Manuale».",
-        "focusTracking": "Imposta prima «Metodo di messa a fuoco» su «Inseguimento di un attore»."
+        "focusTracking": "Imposta prima «Metodo di messa a fuoco» su «Inseguimento di un attore».",
+        "focusPlaneMethod": "Nessun piano senza una messa a fuoco propria della camera: imposta prima «Metodo di messa a fuoco» su «Manuale» o «Inseguimento di un attore».",
+        "focusPlane": "Attiva prima «Piano di messa a fuoco»."
       }
     },
     "copyProperty": "Copia",

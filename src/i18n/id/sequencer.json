@@ -63,7 +63,8 @@
       "object": "Objek",
       "material": "Material",
       "light": "Cahaya",
-      "camera": "Kamera"
+      "camera": "Kamera",
+      "post": "Pascaproses"
     },
     "trackTaken": "Aktor ini sudah memiliki trek ini: key diletakkan di sana.",
     "pickerSearch": "Cari…",

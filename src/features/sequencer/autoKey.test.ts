@@ -237,6 +237,36 @@ describe("the Sequencer's Auto Key", () => {
     expect(useLevelStore.getState().level?.actors.find(one => one.id === cam.id)).toEqual(cam)
   })
 
+  // A camera's own post-process, field by field as Details' « Post-traitement » writes it, and how
+  // much of it the view takes: tracks of its look, and of its camera for the weight.
+  it('keys a camera’s look and its weight, the camera kept at rest', async () => {
+    await loadEngineSchema()
+    // `as`: `createActor` answers the union; this one is asked for a camera.
+    const cam = createActor('camera', { name: 'Cam' }) as ActorOf<'camera'>
+    const level = addActors(emptyLevel('Main'), [cam])
+    openLevel('Scenes/Main.scene.json', level)
+    let serial = 0
+    const bound = bindActors(emptySequence('cinematic', level.id), [cam], () => `id${++serial}`)
+    sequenceDocuments.hold(PATH, bound)
+    useSequencer.setState({ previewing: PATH })
+    patchSequencerView(PATH, { autoKey: true, playhead: SECOND })
+    release = holdAutoKey()
+    editLevel('look:1', current =>
+      replaceActor(current, {
+        ...cam,
+        postProcess: { colorSaturationMaster: 0.2, vignette: 0.9 },
+        postProcessWeight: 0.5,
+      }),
+    )
+    const tracks = sequenceDocuments.held(PATH).value.bindings[0]?.tracks ?? []
+    const keys = (key: string) =>
+      tracks.find(track => trackKey(track) === key)?.channels[0]?.keys.map(one => one.value)
+    expect(keys('post.colorSaturationMaster')).toEqual([0.2])
+    expect(keys('post.vignette')).toEqual([0.9])
+    expect(keys('camera.postProcessBlendWeight')).toEqual([0.5])
+    expect(useLevelStore.getState().level?.actors.find(one => one.id === cam.id)).toEqual(cam)
+  })
+
   // Any engine setting Details writes by name, as the reference editor's Auto Key keys any
   // property: the scene keeps the very actor it had, no step of its own.
   it('keys any engine setting of a bound actor, the scene keeping the actor at rest', async () => {

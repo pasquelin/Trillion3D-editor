@@ -42,6 +42,10 @@ export function fieldOwners(
     }
     case 'camera':
       return camera ? [camera] : []
+    // No engine object holds a field of a camera's look: its tracks write the record the camera
+    // takes whole (`cameraLook.ts`).
+    case 'post':
+      return []
   }
 }
 

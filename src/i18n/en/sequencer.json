@@ -63,7 +63,8 @@
       "object": "Object",
       "material": "Material",
       "light": "Light",
-      "camera": "Camera"
+      "camera": "Camera",
+      "post": "Post-process"
     },
     "trackTaken": "This actor already has this track: its keys go on it.",
     "pickerSearch": "Search…",

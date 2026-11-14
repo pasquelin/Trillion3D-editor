@@ -28,6 +28,21 @@ export function asMarker<T extends Object3D>(node: T): T {
   return node
 }
 
+/** The markers seen through rather than looked at (`asSeeThrough`). */
+const seeThrough = new WeakSet<Object3D>()
+
+/**
+ * Names `node` a marker one sees the scene through — a camera's focus plane, standing across the
+ * view —: no click lands on it (`markerOutlines`) and no view mode dresses it (`displayMode.ts`).
+ */
+export function asSeeThrough<T extends Object3D>(node: T): T {
+  seeThrough.add(asMarker(node))
+  return node
+}
+
+/** Whether `node` is a marker one sees through (`asSeeThrough`). */
+export const isSeeThrough = (node: Object3D): boolean => seeThrough.has(node)
+
 /** How much lighter a face turned up is, and how much darker one turned down — of its lightness. */
 const FACE_LIGHT = 1.3
 const FACE_DARK = 0.62
@@ -154,15 +169,18 @@ export function markersIn(root: Object3D): Object3D[] {
 /**
  * The outlines of every marker under `root`, which a click passes by: the engine meets a line a
  * metre wide by default, and a lamp's edges caught the clicks meant for the lamp beside it. The
- * faces still answer, which is what picks a camera or a lamp in ADS.
+ * faces still answer, which is what picks a camera or a lamp in ADS — but those of a marker seen
+ * through (`asSeeThrough`), which a click passes by too.
  */
 export function markerOutlines(root: Object3D): Object3D[] {
   const lines: Object3D[] = []
   for (const marker of markersIn(root)) {
+    if (isSeeThrough(marker)) lines.push(marker)
     // Below the marker only: a trigger's box IS its marker, and its lines are all it is picked by.
-    marker.traverse(part => {
-      if (part !== marker && isMesh(part) && part.primitive !== 'triangles') lines.push(part)
-    })
+    else
+      marker.traverse(part => {
+        if (part !== marker && isMesh(part) && part.primitive !== 'triangles') lines.push(part)
+      })
   }
   return lines
 }

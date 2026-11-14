@@ -63,7 +63,8 @@
       "object": "오브젝트",
       "material": "머티리얼",
       "light": "라이트",
-      "camera": "카메라"
+      "camera": "카메라",
+      "post": "후처리"
     },
     "trackTaken": "이 액터에는 이미 이 트랙이 있습니다. 키는 그곳에 놓입니다.",
     "pickerSearch": "검색…",
