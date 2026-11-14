@@ -242,6 +242,16 @@ export function createSequencePlayer(
     if (back) outer.camera = back
   }
 
+  /**
+   * Its cut cameras where their actors stand now: the one on air, and the one its view asks — under
+   * a later play's cut, what that one's blend reads beneath its shot (`sharedView`).
+   */
+  const placeCuts = () => {
+    cameras.follow(world.camera)
+    const asked = view.camera
+    if (asked !== world.camera) cameras.follow(asked)
+  }
+
   // Parents first: what hangs under an actor it carries is built on that one, standing already —
   // or on the scene's actor a sequence player puts in that one's place (`castSequence`).
   const spawnAll = () => {
@@ -407,7 +417,7 @@ export function createSequencePlayer(
       if (made) {
         call(made)
         // It has written the scene: the cut cameras stand where their actors are.
-        cameras.follow(world.camera)
+        placeCuts()
       }
     })
 
@@ -438,7 +448,7 @@ export function createSequencePlayer(
         silentAt = playing ? time : null
         made.seek(time)
         if (playing) made.play()
-        cameras.follow(world.camera)
+        placeCuts()
       } finally {
         remadeAt = null
         // The one made again put no cut on air where it stands, or letting the old one go failed:
@@ -535,7 +545,7 @@ export function createSequencePlayer(
       if (!composed.writes || !made?.playing) {
         // Its cut, held where it stopped, may be on air again — a later play's given back —, the
         // character's pose written into it: it stands where its actor does.
-        cameras.follow(world.camera)
+        placeCuts()
         return
       }
       rewriting = true
@@ -545,7 +555,7 @@ export function createSequencePlayer(
         rewriting = false
       }
       // The cut cameras stand where their actors ended the frame.
-      cameras.follow(world.camera)
+      placeCuts()
     },
     finish() {
       if (!active) return
@@ -567,7 +577,7 @@ export function createSequencePlayer(
           // (docs/fr/ecarts-moteur.md).
           if (made.playing) made.pause()
           if (!playback.pauseAtEnd) made.stop()
-          cameras.follow(world.camera)
+          placeCuts()
         }
         // Whether the engine told its end on the way or not, the play has ended.
         ended()

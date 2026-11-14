@@ -612,6 +612,64 @@ describe('a cut’s eases, blended by the view the game shares', () => {
     sequences.dispose()
   })
 
+  it('holds a short shot’s eases together to its length: the shot alone where they meet', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    const first = createActor('camera', { name: 'ACam1' })
+    const next = createActor('camera', { name: 'ACam2' })
+    // A shot of a second, easing in and out over three quarters of a second each.
+    const a = film(4, shot('cut1', first, 0, 2), {
+      ...shot('cut2', next, 2, 1),
+      easeIn: 0.75 * SECOND,
+      easeOut: 0.75 * SECOND,
+      blend: 'linear',
+    })
+    const { sequences, head, after } = posedGame(
+      engine,
+      [a, plays()],
+      [
+        [first, 10],
+        [next, 20],
+      ],
+    )
+    sequences.start()
+    await settle()
+    // In from the shot before over its whole ease in; out to the game's camera over what it leaves.
+    const into = await after(2.7)
+    expect(into.x).toBeCloseTo(10 + 10 * ((head() - 2) / 0.75))
+    const out = await after(0.2)
+    expect(out.x).toBeCloseTo(20 * (1 - (head() - 2.75) / 0.25))
+    sequences.dispose()
+  })
+
+  it('blends a cut begun under another play from where that play’s camera stands now', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    const first = createActor('camera', { name: 'ACam' })
+    const next = createActor('camera', { name: 'BCam' })
+    const a = film(8, shot('cutA', first, 0, 8))
+    const b = plays({ ...shot('cutB', next, 0, 5), easeIn: 2 * SECOND, blend: 'linear' })
+    const { sequences, made, nodes, after } = posedGame(
+      engine,
+      [a, b],
+      [
+        [first, 10],
+        [next, 20],
+      ],
+    )
+    sequences.start()
+    await settle()
+    expect(await after(0.5)).toEqual({ camera: made[0], x: 10 })
+    const played = sequences.launch('B', {})
+    await settle()
+    await after(0.5)
+    // A's camera actor moves while B's blend, not A's cut, is on air.
+    nodes.get(first.id)?.object.position.set(30, 0, 0)
+    const mid = await after(0.1)
+    expect(mid.x).toBeCloseTo(30 - 10 * ((played?.time ?? 0) / 2))
+    sequences.dispose()
+  })
+
   it('gives the game’s camera back at once when a play is stopped during a blend', async ctx => {
     const engine = parts
     if (!engine) return ctx.skip()

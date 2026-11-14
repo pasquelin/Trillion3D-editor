@@ -230,6 +230,64 @@ describe('a material track on one mesh of a material file several wear', () => {
     expect(worn(one)).toBe(worn(other))
   })
 
+  // Paused, nothing writes the colour again: the copy holds what the play wrote, or nothing does.
+  it('keeps what a paused play wrote before the file’s first build landed', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    files = { [ROCK]: newMaterial() }
+    let open: () => void = () => undefined
+    const built = new Promise<void>(done => (open = done))
+    const gated: AssetSource = {
+      ...assets,
+      read: async path => {
+        await built
+        return assets.read(path)
+      },
+    }
+    const { world } = framedWorld()
+    const scene = new testEngine.Scene()
+    const [one, other] = [0, 1].map(() => {
+      const mesh = testEngine.object.mesh(
+        testEngine.geometry.box(1, 1, 1),
+        testEngine.material.meshBasic({}),
+      )
+      scene.add(mesh)
+      wearMaterialFile(testEngine, mesh, ROCK, false, gated, undefined, world)
+      return mesh
+    })
+    if (!one || !other) throw new Error('Two meshes')
+    const [own, otherOwn] = [worn(one), worn(other)]
+    const player = playing(engine, tinted(), one, other)
+    player.handle.seek(1)
+    await settle()
+    expect(rgb(own)).toEqual([0, 0, 1])
+
+    open()
+    await expect.poll(() => worn(one)).not.toBe(own)
+    await expect.poll(() => worn(other)).not.toBe(otherOwn)
+    expect(worn(one)).not.toBe(worn(other))
+    expect(rgb(worn(one))).toEqual([0, 0, 1])
+    player.dispose()
+  })
+
+  it('keeps what the play wrote when the mesh is given another file meanwhile', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    const SAND = 'Materials/Sand.mtlx'
+    files = { [ROCK]: newMaterial(), [SAND]: newMaterial() }
+    const { world } = framedWorld()
+    const { one, other } = await wearing(world)
+    const player = playing(engine, tinted(), one, other)
+    player.handle.seek(1)
+    await settle()
+    const first = worn(one)
+
+    wearMaterialFile(testEngine, one, SAND, false, assets, undefined, world)
+    await expect.poll(() => worn(one)).not.toBe(first)
+    expect(rgb(worn(one))).toEqual([0, 0, 1])
+    player.dispose()
+  })
+
   it('frees every copy and gives back the textures they held once all is let go', async ctx => {
     const engine = parts
     if (!engine) return ctx.skip()

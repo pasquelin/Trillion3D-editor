@@ -250,14 +250,16 @@ type Held<T> = { value: T }
  * a track's target, each write passed through `hold` first and passed on only when it changes the
  * field: an integer between two keys, a value on its floor, would rewrite it at every frame. A
  * value the engine refuses — past the bound its rule sets, which the engine's track would throw at
- * in the middle of a frame (`docs/fr/ecarts-moteur.md`) — leaves the field as it was. While no
- * object holds it, nothing is written and the last value read is read.
+ * in the middle of a frame (`docs/fr/ecarts-moteur.md`) — leaves the field as it was; one of
+ * `refused`, a value refused once that always will be, is not handed to it again. While no object
+ * holds it, nothing is written and the last value read is read.
  */
 function heldField<T>(
   holder: () => object | null,
   first: object,
   field: string,
   hold: (value: T) => T,
+  refused?: Set<T>,
 ): Held<T> {
   const read = (owner: object): T =>
     // `as`: a holder gives an object only while its field holds a T (`fieldHolders`).
@@ -273,11 +275,12 @@ function heldField<T>(
       const owner = holder()
       if (!owner) return
       const next = hold(written)
-      if (next === read(owner)) return
+      if (next === read(owner) || refused?.has(next)) return
       try {
         Reflect.set(owner, field, next)
       } catch {
         // Refused by its rule: the field keeps the last value it took.
+        refused?.add(next)
       }
     },
   }
@@ -616,7 +619,9 @@ function fieldTracks(
     if (!channel || channel.keys.length === 0) return []
     return holding.map(({ holder, owner }) => ({
       kind: 'enum',
-      target: heldField<string>(holder, owner, field, value => value),
+      // An option the engine no longer lists (`droppedOptions`) is refused by its check at once,
+      // whatever the object: refused once, the key holding it sets nothing, asked no more.
+      target: heldField<string>(holder, owner, field, value => value, new Set()),
       property: 'value',
       values,
       channel,

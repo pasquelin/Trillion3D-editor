@@ -1174,6 +1174,41 @@ describe('what a sequence spawned', () => {
     expect(dancer.model._alive).toBe(false)
   })
 
+  // Its node rides the one it hangs under out of the world: what its own switch stops, stops too.
+  it('streams round nothing while the one it hangs under is out of the world', async () => {
+    const held = world()
+    const standing = new Set<object>()
+    const partition = {
+      addSource: (options: { object: object }) => {
+        const source = { object: options.object }
+        standing.add(source)
+        return source
+      },
+      removeSource: (source: object) => standing.delete(source),
+    }
+    Object.assign(held.world, { partition: async () => partition })
+    await started(held.world)
+    const spawn = run.state.sequences?.spawn
+    if (!spawn) throw new Error('the run builds what a sequence carries')
+    const rig = spawn(box('Rig'), null)
+    if (!rig) throw new Error('the rig built')
+    const scout = {
+      ...box('Scout'),
+      parentId: rig.actor.id,
+      components: [createComponent('streamingSource')],
+    }
+    const carried = spawn(scout, rig.object)
+    await vi.waitFor(() => expect(standing.size).toBe(1))
+
+    rig.presence.spawned = false
+    expect(standing.size).toBe(0)
+    rig.presence.spawned = true
+    await vi.waitFor(() => expect(standing.size).toBe(1))
+    carried?.remove()
+    expect(standing.size).toBe(0)
+    rig.remove()
+  })
+
   // Its node was destroyed with its own material held.
   it('frees its own material once taken away, after the next frame', async () => {
     const held = world()

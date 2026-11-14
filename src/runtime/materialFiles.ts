@@ -396,11 +396,21 @@ type KeptValues = (from: Material, to: Material) => void
  *  file's build (`ownMaterialFile`). Weak: a node gone takes its entry along. */
 const owners = new WeakMap<Object3D, Set<KeptValues>>()
 
+/** The one material `object` wears, a mesh's: what a play wrote on before its file built. */
+function wornBy(object: Object3D | null): Material | null {
+  // Read off the engine's flag, not `actors.ts`'s guard: that module imports this one.
+  if (!object || !('isMesh' in object) || object.isMesh !== true) return null
+  // `as`: the engine's flag says a mesh, which wears a material or a list of them.
+  const { material } = object as Mesh
+  return Array.isArray(material) ? null : material
+}
+
 /**
  * Puts on `material`, `wearer`'s build: a copy of its own while a play writes its object's
  * material — the engine's copy (`clone`), the same program, nothing compiled, its textures held
- * by it too (`bindCopy`) —, what each play wrote on the copy it wore carried over; the build itself
- * otherwise. The copy it wore goes after a frame of its world, which may still draw it.
+ * by it too (`bindCopy`) —, what each play wrote on the copy it wore carried over, or on what the
+ * mesh wore before this file's first build (its own material, another file's copy); the build
+ * itself otherwise. The copy it wore goes after a frame of its world, which may still draw it.
  */
 function dress(wearer: Wearer, material: Material): void {
   const plays = wearer.object ? owners.get(wearer.object) : undefined
@@ -409,7 +419,8 @@ function dress(wearer: Wearer, material: Material): void {
   if (plays) {
     worn = material.clone()
     bindCopy(material, worn)
-    if (last) for (const keep of plays) keep(last, worn)
+    const wrote = last ?? wornBy(wearer.object)
+    if (wrote) for (const keep of plays) keep(wrote, worn)
   }
   wearer.copy = plays ? worn : null
   wearer.wear(worn)
