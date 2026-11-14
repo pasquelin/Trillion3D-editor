@@ -129,8 +129,11 @@ export function makeActor(input: NewActor): Actor {
   return patchedActor(actor, { ...patch, transform, parentId: input.parentId ?? null })
 }
 
-/** A new actor and what it comes with: a camera rig its camera, on its mount, ready to film. */
-const comingWith = (actor: Actor): Actor[] =>
+/**
+ * A new actor and what it comes with: a camera rig its camera, on its mount, ready to film — in a
+ * scene, and in a Level Sequence that carries it (`levelSequence.spawn`).
+ */
+export const comingWith = (actor: Actor): Actor[] =>
   isCameraRig(actor) ? [actor, rigCamera(actor)] : [actor]
 
 /**

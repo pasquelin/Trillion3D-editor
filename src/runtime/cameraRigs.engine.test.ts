@@ -1,10 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { Object3D, Sequence as EngineSequence, SequenceSpec } from 'trillion3d'
 import { patchedActor } from '@/model/edits'
-import { at, createActor, emptyLevel, newId, rigCamera } from '@/model/factory'
+import { at, createActor, emptyLevel, isCameraRig, newId, rigCamera } from '@/model/factory'
+import { parentsFirst } from '@/model/hierarchy'
 import type { ActorOf } from '@/model/level'
 import { emptySequence, type RigSetting, type Sequence } from '@/model/sequence'
-import { ensureTrack, setKeys } from '@/model/sequenceEdits'
+import { carryActors, ensureTrack, setKeys } from '@/model/sequenceEdits'
 import { SECOND } from '@shared/domain/time'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
 import { testEngine as engine } from '@/testing/engine-fixtures'
@@ -12,6 +13,7 @@ import { NO_WORLD } from '@/testing/world-fixtures'
 import { createLevelSync } from './levelSync'
 import { composeSequence } from './sequenceCompose'
 import { specOf } from './sequenceSpec'
+import { createStandIns } from './standIns'
 
 /**
  * Camera rig shots on the engine's own sequence player — plain code, no GPU: a camera on a rail
@@ -103,6 +105,72 @@ describe('a camera on a rig, in a sequence', () => {
     expect(where(1)).toEqual([10, 1.6, -2])
     expect(where(2)).toEqual([10, 1.6, -4])
     dispose()
+  })
+
+  // A film of no scene: the rail and its camera are the sequence's own, built on a blank stage as
+  // the Sequencer's preview and the game build what it carries.
+  it('carried with its rail by the sequence, rides it, out of the world with it and back on it', async ctx => {
+    const played = parts
+    if (!played) return ctx.skip()
+    const rig = patchedActor(createActor('cameraRail'), { transform: at([10, 0, 0]) })
+    if (!isCameraRig(rig)) throw new Error('a camera rail is a camera rig')
+    const camera = rigCamera(rig)
+    // The camera bound first: it hangs on the rail all the same.
+    let film = carryActors(emptySequence('custom', null), [camera, rig], newId)
+    const glide = ensureTrack(film, rig, { property: 'mountPosition' }, newId)
+    film = setKeys(glide.sequence, glide.trackId, 0, [0], 'linear')
+    film = setKeys(film, glide.trackId, 2 * SECOND, [1], 'linear')
+    const spawned = ensureTrack(film, rig, { property: 'spawned' }, newId)
+    film = setKeys(spawned.sequence, spawned.trackId, 0, [1])
+    film = setKeys(film, spawned.trackId, 1.5 * SECOND, [0])
+    const stage = engine.object.group()
+    const standIns = createStandIns({
+      engine,
+      scene: NO_MODELS,
+      parent: stage,
+      assets: NO_ASSETS,
+      options: { editor: false, world: NO_WORLD },
+    })
+    const composed = composeSequence(film, () => null)
+    const presences = new Map(
+      parentsFirst(composed.spawns).map(actor => [actor.id, standIns.add(actor).presence]),
+    )
+    const spec = await specOf(composed, {
+      bound: id => {
+        const actor = composed.spawns.find(one => one.id === id)
+        const object = standIns.objectOf(id)
+        const presence = presences.get(id)
+        return actor && object && presence ? { actor, object, presence } : null
+      },
+      camera: () => null,
+      completion: 'keep',
+      model: () => null,
+      voice: () => null,
+    })
+    const sequence = played.createSequence(new played.Object3D(), spec)
+    const lens = standIns.objectOf(camera.id)
+    const rail = standIns.objectOf(rig.id)
+    const where = () => {
+      const place = lens?.updateWorldMatrix(true, false).getWorldPosition(engine.math.vector3())
+      return [place?.x, place?.y, place?.z].map(millimetres)
+    }
+    /** Whether the camera stands on the stage, through the rail it hangs on. */
+    const onStage = () => {
+      let node = lens?.parent ?? null
+      while (node && node !== stage) node = node.parent
+      return node === stage
+    }
+
+    sequence.seek(1)
+    expect(where()).toEqual([10, 1.6, -2])
+    sequence.seek(1.75)
+    expect(rail?.parent).toBeNull()
+    expect(onStage()).toBe(false)
+    sequence.seek(0.5)
+    expect(onStage()).toBe(true)
+    expect(where()).toEqual([10, 1.6, -1])
+    sequence.dispose()
+    standIns.close()
   })
 
   it('rides a crane’s mount as its pitch, yaw and length tracks swing the arm', async ctx => {

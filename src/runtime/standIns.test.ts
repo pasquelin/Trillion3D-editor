@@ -1,11 +1,12 @@
 import type { LoadedModel, Material, Object3D } from 'trillion3d'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { patchedActor } from '@/model/edits'
-import { createActor } from '@/model/factory'
+import { createActor, isCameraRig, rigCamera } from '@/model/factory'
 import { newMaterial } from '@/model/materialAsset'
 import { compiledModel, testEngine as engine } from '@/testing/engine-fixtures'
 import { framedWorld } from '@/testing/world-fixtures'
 import { isMesh } from './actors'
+import { holderOf } from './mounts'
 import { createStandIns } from './standIns'
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0))
@@ -119,6 +120,49 @@ describe("a sequence's spawnable a view previews", () => {
     presence.spawned = false
     presence.spawned = true
     expect(object?.parent).toBeNull()
+  })
+
+  // A sequence's own rail carries its own camera: the camera stood at the view's root, the rail's
+  // mount carrying nothing.
+  it('hangs on the mount of the one it hangs under, out with it, back hung on it', () => {
+    const { scene, standIns } = previewed()
+    const [root] = scene.children
+    const rig = createActor('cameraRail')
+    if (!isCameraRig(rig)) throw new Error('a camera rail is a camera rig')
+    const camera = rigCamera(rig)
+    const rail = standIns.add(rig)
+    const lens = standIns.add(camera)
+    const railNode = standIns.objectOf(rig.id)
+    const lensNode = standIns.objectOf(camera.id)
+    const mount = railNode ? holderOf(railNode) : null
+
+    expect(mount).not.toBe(railNode)
+    expect(lensNode?.parent).toBe(mount)
+    rail.presence.spawned = false
+    expect(railNode?.parent).toBeNull()
+    expect(lensNode?.parent).toBe(mount)
+    lens.presence.spawned = false
+    lens.presence.spawned = true
+    rail.presence.spawned = true
+    expect(railNode?.parent).toBe(root)
+    expect(lensNode?.parent).toBe(mount)
+  })
+
+  // Taken away, the rail destroyed the camera hung on it, whose own removal then refused.
+  it('taken away, leaves what hangs on it whole, to go on its own', () => {
+    const { standIns } = previewed()
+    const rig = createActor('cameraRail')
+    if (!isCameraRig(rig)) throw new Error('a camera rail is a camera rig')
+    const lensActor = rigCamera(rig)
+    const rail = standIns.add(rig)
+    const lens = standIns.add(lensActor)
+    const lensNode = standIns.objectOf(lensActor.id)
+
+    rail.remove()
+    expect(lensNode?._alive).toBe(true)
+    expect(lensNode?.parent).toBeNull()
+    expect(() => lens.remove()).not.toThrow()
+    expect(lensNode?._alive).toBe(false)
   })
 
   // Taken away by a sequence once its view had closed, it asked the world gone for a frame.

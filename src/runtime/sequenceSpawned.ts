@@ -58,10 +58,23 @@ function holdsAt({ pass, channel }: Holding, time: Us): boolean {
   return (valueAt(channel.keys, time - pass.shift, edges) ?? 0) >= ON
 }
 
-/** Whether the spawnable `actorId` stands in the world at `time`; one nothing limits always does. */
+/**
+ * Whether the spawnable `actorId` stands in the world at `time`; one nothing limits always does —
+ * while the one it hangs under does too, whose node takes it out with it.
+ */
 export function spawnedAt(composed: ComposedSequence, actorId: string, time: Us): boolean {
-  const holdings = holdingsOf(composed, actorId)
-  return holdings.length === 0 || holdings.some(holding => holdsAt(holding, time))
+  // Up to the first it hangs under; a loop, which no file keeps (`hangingRefused`), read once.
+  const seen = new Set<string>()
+  for (
+    let id: string | null | undefined = actorId;
+    id && !seen.has(id);
+    id = composed.spawns.find(actor => actor.id === id)?.parentId
+  ) {
+    seen.add(id)
+    const holdings = holdingsOf(composed, id)
+    if (holdings.length > 0 && !holdings.some(holding => holdsAt(holding, time))) return false
+  }
+  return true
 }
 
 /** Where a held channel may change, on its own clock from `from` to `to`: its keys and laps. */
