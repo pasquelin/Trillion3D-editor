@@ -23,6 +23,7 @@ import { applyMaterialFields, checkedParameters, fieldOf, warnRefused } from './
 import { blendingOf, blendsOwnWay } from './blendReading'
 import type { AssetSource } from './build'
 import { freeAfterFrame, type FrameWorld } from './afterFrame'
+import { isMesh } from './meshes'
 import { drawableMaterialFields } from './drawableFields'
 import { buildGraph, graphTextures, resolveGraph, textureKey } from './materialGraph'
 import {
@@ -398,10 +399,8 @@ const owners = new WeakMap<Object3D, Set<KeptValues>>()
 
 /** The one material `object` wears, a mesh's: what a play wrote on before its file built. */
 function wornBy(object: Object3D | null): Material | null {
-  // Read off the engine's flag, not `actors.ts`'s guard: that module imports this one.
-  if (!object || !('isMesh' in object) || object.isMesh !== true) return null
-  // `as`: the engine's flag says a mesh, which wears a material or a list of them.
-  const { material } = object as Mesh
+  if (!object || !isMesh(object)) return null
+  const { material } = object
   return Array.isArray(material) ? null : material
 }
 
@@ -447,6 +446,23 @@ export function ownMaterialFile(object: Object3D, keep: KeptValues): () => void 
     // A node destroyed with nothing let go of it keeps its copy until its wearer is dropped.
     if (worn?.built && worn.copy && worn.alive()) dress(worn, worn.built.material)
   }
+}
+
+/** What waits for the first build of the file each object wears to be put on (`onFirstBuild`). */
+const firstBuilds = new WeakMap<Object3D, Set<() => void>>()
+
+/**
+ * Tells `told` once the first build of the material file `object` wears is put on — a material
+ * of another kind, maybe, with fields the one worn until then lacks: what a sequence made before
+ * waits for, to be made again. Null where nothing is to land: `object` wears no file, or its
+ * file's build is on already. Returns what stops waiting.
+ */
+export function onFirstBuild(object: Object3D, told: () => void): (() => void) | null {
+  const wearer = byObject.get(object)
+  if (!wearer || wearer.built) return null
+  const waiting = cachedOn(firstBuilds, object, () => new Set<() => void>())
+  waiting.add(told)
+  return () => void waiting.delete(told)
 }
 
 /**
@@ -615,6 +631,11 @@ async function rebuild(wearer: Wearer, reread = true): Promise<void> {
   const off = held ? [...wearer.replaces, held.material] : wearer.replaces
   wearer.replaces = []
   releaseAfterFrame(off, wearer.world)
+  if (!held && wearer.object) {
+    const waiting = firstBuilds.get(wearer.object)
+    firstBuilds.delete(wearer.object)
+    for (const told of waiting ?? []) told()
+  }
 }
 
 /**
@@ -622,7 +643,7 @@ async function rebuild(wearer: Wearer, reread = true): Promise<void> {
  * level, or destroyed with its run (whose nodes throw when read). It is hung in the task that
  * dresses it, before its first build lands.
  */
-function sceneOf(object: Object3D | null): Object3D | null {
+export function sceneOf(object: Object3D | null): Object3D | null {
   for (let node: Object3D | null = object; node; node = node.parent) {
     if (!node._alive) return null
     if ('isScene' in node) return node

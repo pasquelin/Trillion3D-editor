@@ -37,6 +37,35 @@ describe('a sequence read at an instant', () => {
     })
   })
 
+  it('reads only the tracks a pick takes, leaving out a binding it takes none of', () => {
+    const lanes = [{ id: 'lane', sections: [] }]
+    const frame = frameAt(
+      sequence({
+        bindings: [
+          {
+            id: 'b',
+            actorId: 'box',
+            name: 'Box',
+            tracks: [
+              { id: 't', ...LIGHT_INTENSITY, channels: [{ keys: [newKey(0, 2, 'linear')] }] },
+              { id: 'v', property: 'visible', channels: [{ keys: [newKey(0, 1, 'constant')] }] },
+            ],
+            animation: { id: 'anim', lanes },
+          },
+          {
+            id: 'o',
+            actorId: 'other',
+            name: 'Other',
+            tracks: [{ id: 'w', property: 'visible', channels: [{ keys: [] }] }],
+          },
+        ],
+      }),
+      0,
+      (actorId, track) => actorId === 'box' && track.property === 'visible',
+    )
+    expect(frame.bindings).toEqual([{ actorId: 'box', values: { visible: [1] } }])
+  })
+
   it('puts on air the cut covering the instant, the later start winning an overlap', () => {
     const cuts = [
       { id: 'a', cameraId: 'one', start: 0, duration: 2 * SECOND },

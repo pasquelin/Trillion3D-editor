@@ -10,10 +10,10 @@ import {
 } from '@/runtime/animation/modelAnimator'
 import { createMotionLibrary } from '@/runtime/animation/modelClips'
 import type { ModelSource } from '@/runtime/sequenceSpec'
-import { onPawnPreview, shownLevel } from '@/features/pawn/pawnPreview'
+import { onPawnPreview, previewedLevel } from '@/features/pawn/pawnPreview'
 import { useEditorStore, writeLog } from '@/stores/editor'
-import { useLevelStore } from '@/stores/level'
-import { useProjectStore } from '@/stores/project'
+import { levelDocumentState, useLevelStore } from '@/stores/level'
+import { openGameMode, useProjectStore } from '@/stores/project'
 import { editorAssets } from '@/vfs/projectUrls'
 import { animationGraphDocuments } from './animationGraphDocuments'
 import { motionFilesChanged } from './motionFiles'
@@ -24,7 +24,8 @@ import { publishClips } from './viewportClips'
  * Skeletal Mesh actors: each plays what its Details › Animation says — one clip, or its graph
  * standing still (no body walks it while editing) — the graph as its tab holds it, unsaved edits
  * included. « Temps réel » off, each holds its pose. While a game runs they stop: the game plays
- * its own.
+ * its own. The level is the view's own document's, edited or parked behind another's tab while a
+ * sequence's view of its world is seen.
  */
 /**
  * Each world's way in for the Sequencer's preview: what a model's animation track plays on. By
@@ -62,9 +63,14 @@ export function attachViewportAnimation(viewport: Viewport): () => void {
     animators.clear()
   }
 
+  /** The view's own level as it draws it: the pawn standing at a start is animated as the scene's
+   *  own models. */
+  const shownLevel = (): Level | null => {
+    const level = levelDocumentState(viewport.document)?.level
+    return level ? previewedLevel(level, openGameMode()) : null
+  }
   let shown: { level: Level | null; playing: boolean } | null = null
   const sync = () => {
-    // As the view draws it: the pawn standing at a start is animated as the scene's own models.
     const level = shownLevel()
     const playing = useEditorStore.getState().play === 'playing'
     if (shown?.level === level && shown.playing === playing) return

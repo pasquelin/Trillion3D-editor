@@ -16,6 +16,7 @@ import { HINT_LEFT } from '@/helpers/tooltip'
 import { PHYSICS, SIX_DOF_AXES, type Actor, type ActorOf } from '@/model/level'
 import { actorById } from '@/model/hierarchy'
 import { playerStartOf } from '@/model/playerStart'
+import { isSceneOnly } from '@/model/sequence'
 import { kindOf, kindReads, slotsOf } from '@/runtime/materialParams'
 import { editsModel, editsModelFile, useLevelStore } from '@/stores/level'
 import type { FieldValue, PropertyField, PropertySpec } from '@shared/domain/propertySpec'
@@ -110,6 +111,9 @@ export function DrawingSections({ actor }: { actor: Actor }) {
 }
 
 function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolean }) {
+  // What only a scene holds — its player starts, joints, audio volumes, sequence players —: none of
+  // a sequence's own actor, though an older file or `levelSequence.set` may carry one.
+  if (spawned && isSceneOnly(actor.kind)) return null
   switch (actor.kind) {
     case 'mesh':
       return <MeshSections actor={actor} />
@@ -141,11 +145,8 @@ function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolea
           <LightFunctionSection actor={actor} />
         </>
       )
-    // What only a scene holds (`isSceneOnly`) — where its player starts, its joints between its
-    // bodies, its audio volumes, its sequence players —: none of a sequence's own actor, though an
-    // older file or `levelSequence.set` may carry one.
     case 'playerStart':
-      return spawned ? null : <PlayerStartSection actor={actor} />
+      return <PlayerStartSection actor={actor} />
     case 'springArm':
       return <SpringArmSections actor={actor} />
     case 'cameraRail':
@@ -155,15 +156,15 @@ function KindDrawingSections({ actor, spawned }: { actor: Actor; spawned: boolea
     case 'bodyCapsule':
       return <BodyCapsuleSections actor={actor} />
     case 'constraint':
-      return spawned ? null : <ConstraintSection actor={actor} />
+      return <ConstraintSection actor={actor} />
     case 'particleEffect':
       return <ParticleEffectSection actor={actor} />
     case 'ambientSound':
       return <AmbientSoundSection actor={actor} />
     case 'audioVolume':
-      return spawned ? null : <AudioVolumeSection actor={actor} />
+      return <AudioVolumeSection actor={actor} />
     case 'sequencePlayer':
-      return spawned ? null : <SequencePlayerSections actor={actor} />
+      return <SequencePlayerSections actor={actor} />
     default:
       return null
   }

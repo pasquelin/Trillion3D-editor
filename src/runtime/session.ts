@@ -70,11 +70,10 @@ import type { GuiLayer } from './ui/guiLayer'
 
 /**
  * An actor a sequence carries, as the run streams round it: in the world while its own switch is
- * on and the one it hangs under stands (`stands`); its source standing while it does (`streams`).
+ * on and the one it hangs under stands (`stands`); its source standing while it does.
  */
 type Carried = {
   stands(): boolean
-  streams: boolean
   /** What hangs under it, carried too: told again whenever this one is. */
   below: Set<Carried>
   /** Its source stood or taken down as `stands` says now, then the same for what hangs under it. */
@@ -702,15 +701,15 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         // not an actor of the scene's (no handle, no script), but a source as the start gives one,
         // standing while the actor does.
         let source: () => void = nothing
+        let streams = false
         const above = parent ? (carried.get(parent) ?? null) : null
         const node: Carried = {
           stands: () => presence.spawned && (above?.stands() ?? true),
-          streams: false,
           below: new Set(),
           restand() {
             const on = node.stands()
-            if (on !== node.streams) {
-              node.streams = on
+            if (on !== streams) {
+              streams = on
               source()
               source = on ? streaming.adopt(actor, object) : nothing
             }

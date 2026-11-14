@@ -194,6 +194,7 @@
       "min": "harus bernilai minimal {{bound}}",
       "above": "harus lebih besar dari {{bound}}",
       "max": "harus bernilai paling banyak {{bound}}",
+      "below": "harus lebih kecil dari {{bound}}",
       "text": "harus berupa teks"
     },
     "valueRefused": "“{{name}}” tidak diterapkan: {{reason}}",

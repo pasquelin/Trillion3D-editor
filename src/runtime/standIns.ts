@@ -3,7 +3,7 @@ import type { Engine } from '@/engine/loadEngine'
 import type { Actor } from '@/model/level'
 import { runEach } from '@shared/collections'
 import { nothing, ownOf } from './actors'
-import { ACTOR_ID, buildActor, loadModel, type AssetSource, type BuildOptions } from './build'
+import { buildActor, hungActors, loadModel, type AssetSource, type BuildOptions } from './build'
 import { holderOf } from './mounts'
 import { destroyForGood } from './objectGone'
 import type { Presence } from './sequenceSpec'
@@ -28,6 +28,9 @@ type StandInPlace = {
   parent: Object3D
   assets: AssetSource
   options: BuildOptions
+  /** Its model landed — and for a view's stand-ins (`createStandIns`), one built, once a task —:
+   *  what dresses the view's objects (its display mode) dresses it too. */
+  landed?: () => void
 }
 
 /**
@@ -45,7 +48,9 @@ export function standIn(place: StandInPlace, actor: Actor): StandIn {
   parent.add(object)
   let standing = true
   let present = true
-  void loadModel(scene, object, assets, () => standing)
+  void loadModel(scene, object, assets, () => standing).then(() => {
+    if (standing && actor.kind === 'model') place.landed?.()
+  })
   return {
     object,
     presence: {
@@ -62,8 +67,7 @@ export function standIn(place: StandInPlace, actor: Actor): StandIn {
     remove() {
       if (!standing) return
       standing = false
-      for (const child of [...holderOf(object).children])
-        if (typeof child.userData[ACTOR_ID] === 'string') child.removeFromParent()
+      for (const child of hungActors(object)) child.removeFromParent()
       destroyForGood(object, options.world, own)
     },
   }
@@ -75,14 +79,33 @@ export function standIn(place: StandInPlace, actor: Actor): StandIn {
  * asks its world for a frame — none once the view closed, which took every one away with it before
  * its world was disposed.
  */
-export function createStandIns(place: StandInPlace) {
+export function createStandIns(given: StandInPlace) {
   const standing = new Set<StandIn>()
   const byActor = new Map<string, Object3D>()
-  const { world } = place.options
+  /** The nodes of those in the view, in its world or out of it: none taken out for good. */
+  const inView = new Set<Object3D>()
+  const { world } = given.options
   /** The view closed: its world is gone, nothing is built in it any more. */
   let closed = false
+  /** Landings told once a task: a sequence brings its stand-ins in together. */
+  let telling = false
+  const tell = () => {
+    if (!given.landed || telling) return
+    telling = true
+    queueMicrotask(() => {
+      telling = false
+      if (!closed) given.landed?.()
+    })
+  }
+  const place: StandInPlace = { ...given, landed: tell }
   return {
     objectOf: (id: string): Object3D | null => byActor.get(id) ?? null,
+    /**
+     * Every stand-in in the view, in its world or out of it as its Spawned track says, oldest
+     * first — one hung on another after it —: what the view's display mode dresses, so that one
+     * coming back wears the mode drawn then. None taken out of the view for good or away.
+     */
+    standing: (): Iterable<Object3D> => inView,
     /**
      * `actor` built in the view, hung on the stand-in of the actor it hangs under (`parentId`) —
      * on its mount, a camera rig's —, standing already, else at the view's root; what takes it out
@@ -98,19 +121,21 @@ export function createStandIns(place: StandInPlace) {
       const made = standIn(above ? { ...place, parent: holderOf(above) } : place, actor)
       standing.add(made)
       byActor.set(actor.id, made.object)
+      inView.add(made.object)
+      tell()
       world.invalidate()
-      /** Out of the view for good (`detach`): what a sequence still binding it writes is let be. */
-      let detached = false
+      /** In the view still: not taken out for good (`detach`) — what a sequence still binding it
+       *  writes is let be then —, nor away, nor with its view. */
+      const shown = () => inView.has(made.object)
       /** Given out no more: what objectOf says of its actor is another's, or none. */
       const forget = () => {
         if (byActor.get(actor.id) === made.object) byActor.delete(actor.id)
       }
       return {
         detach() {
-          // Taken away already, or with its view.
-          if (!standing.has(made)) return
-          detached = true
+          if (!shown()) return
           forget()
+          inView.delete(made.object)
           made.object.removeFromParent()
           world.invalidate()
         },
@@ -119,7 +144,7 @@ export function createStandIns(place: StandInPlace) {
             return made.presence.spawned
           },
           set spawned(on: boolean) {
-            if (detached || !standing.has(made) || on === made.presence.spawned) return
+            if (!shown() || on === made.presence.spawned) return
             made.presence.spawned = on
             world.invalidate()
           },
@@ -129,6 +154,7 @@ export function createStandIns(place: StandInPlace) {
           if (!standing.delete(made)) return
           // Forgotten first: one that refuses to go is given out no more, its node destroyed.
           forget()
+          inView.delete(made.object)
           try {
             made.remove()
           } finally {
@@ -144,6 +170,7 @@ export function createStandIns(place: StandInPlace) {
       const all = [...standing]
       standing.clear()
       byActor.clear()
+      inView.clear()
       runEach(all, made => made.remove())
     },
   }

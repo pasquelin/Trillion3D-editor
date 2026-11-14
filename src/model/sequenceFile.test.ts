@@ -253,13 +253,29 @@ describe('a Level Sequence in its .seq.json', () => {
         binding.spawn?.id === id ? { ...binding, spawn: { ...binding.spawn, parentId } } : binding,
       ),
     })
-    // An actor of a scene, which the sequence does not own.
-    expect(() => sequenceOf(hung('lens', 'crate'))).toThrow(/does not carry/)
+    // An actor of a scene, which the sequence does not own: an edit naming one is refused.
+    expect(Sequence.safeParse(hung('lens', 'crate')).error?.message).toMatch(/does not carry/)
     // A Player binding, which the game never builds, neither holds one nor hangs under one.
     expect(() => sequenceOf(markPlayer(hung('hero', 'rail'), ['b2'], true))).toThrow(/Player/)
     expect(() => sequenceOf(markPlayer(film, ['b0'], true))).toThrow(/Player/)
     expect(() => sequenceOf(hung('rail', 'lens'))).toThrow(/loop/)
     expect(() => sequenceOf(hung('lens', 'lens'))).toThrow(/loop/)
+  })
+
+  // An earlier editor kept the scene's parent of an actor it carried, and built it at the world's
+  // root all the same: the file opens and plays as it did.
+  it('opens a file that hangs an actor it carries under one of a scene, hung under nothing', () => {
+    const hero = { ...createActor('model', { name: 'Hero' }), id: 'hero', parentId: 'crate' }
+    const lamp = { ...createActor('light', { name: 'Lamp' }), id: 'lamp', parentId: 'hero' }
+    const film = carryActors(emptySequence('cinematic', 'level-1'), [hero, lamp], () => 'id')
+    const bindings = film.bindings.map((binding, at) => ({ ...binding, id: `b${at}` }))
+
+    const read = sequenceOf(JSON.parse(JSON.stringify({ ...film, bindings })))
+
+    const parentOf = (id: string) =>
+      read.bindings.find(binding => binding.actorId === id)?.spawn?.parentId
+    expect(parentOf('hero')).toBeNull()
+    expect(parentOf('lamp')).toBe('hero')
   })
 
   it('refuses what is no Level Sequence, with the schema’s reason', () => {

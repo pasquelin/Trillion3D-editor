@@ -1,11 +1,11 @@
 import type { Camera, Object3D, Quaternion, Vector3 } from 'trillion3d'
-import { cineCamera, type Engine } from '@/engine/loadEngine'
-import type { ActorOf, Vec3 } from '@/model/level'
+import type { Engine } from '@/engine/loadEngine'
+import type { Vec3 } from '@/model/level'
 import type { SequenceBinding } from '@/model/sequence'
-import { trackActorFocus } from './cameraFocus'
+import { ZERO } from './animation/quat'
+import { inWorld, pointOn, trackActorFocus, trackFocus } from './cameraFocus'
 import { writeLook } from './cameraLook'
-import { applyLens, dressCine, isCine, isCineField, lensOf } from './lens'
-import { warnRefused } from './objectFields'
+import { applyLens, cineFor, isCine, isCineCamera, isCineField, lensOf } from './lens'
 import type { ComposedSequence } from './sequenceCompose'
 import type { BoundActor } from './sequenceSpec'
 
@@ -19,15 +19,13 @@ import type { BoundActor } from './sequenceSpec'
  */
 
 /** A camera binding's aim as it plays: its targets by the actors that play them (`aimsOf`). */
-export type CameraAim = {
+type CameraAim = {
   lookAt: { actorId: string; offset: Vec3; speed: number } | null
   /** `keyed`: the location axes its transform track keys, read relative to the target. */
   follow: { actorId: string; offset: Vec3; keyed: readonly boolean[] } | null
   /** The point its focus tracks (`trackActorFocus`). */
   focus: { actorId: string; offset: Vec3 } | null
 }
-
-const NO_OFFSET: Vec3 = [0, 0, 0]
 
 /** The location axes a binding's transform track keys, of x, y and z. */
 const keyedAxes = (binding: SequenceBinding, axes: boolean[]) => {
@@ -63,12 +61,12 @@ export function aimsOf(composed: ComposedSequence): ReadonlyMap<string, CameraAi
       if (!looked && !followed && !focused) continue
       aims.set(binding.actorId, {
         lookAt: looked
-          ? { actorId: looked, offset: lookAt?.offset ?? NO_OFFSET, speed: lookAt?.speed ?? 0 }
+          ? { actorId: looked, offset: lookAt?.offset ?? ZERO, speed: lookAt?.speed ?? 0 }
           : null,
         follow: followed
-          ? { actorId: followed, offset: follow?.offset ?? NO_OFFSET, keyed: axes }
+          ? { actorId: followed, offset: follow?.offset ?? ZERO, keyed: axes }
           : null,
-        focus: focused ? { actorId: focused, offset: focusOn?.offset ?? NO_OFFSET } : null,
+        focus: focused ? { actorId: focused, offset: focusOn?.offset ?? ZERO } : null,
       })
     }
   }
@@ -106,7 +104,7 @@ export function createCutCameras(
   composed: ComposedSequence,
 ) {
   const aims = aimsOf(composed)
-  const keyed = lensKeyed(composed)
+  const lensTracked = lensKeyed(composed)
   const made = new Map<Camera, Made>()
   /** The camera made for each actor: what a frame looks up, nothing walked. */
   const byActor = new Map<string, Camera>()
@@ -153,14 +151,15 @@ export function createCutCameras(
   }
 
   /**
-   * The node of the actor a camera's focus tracks, found once it plays and kept: a frame reads it
-   * and makes nothing. Out of the world (`outOfWorld`), none: the focus reads it as playing
-   * nothing (`cameraFocus.ts`).
+   * The node of the actor a camera's focus tracks, found once it plays and kept while it stands in
+   * the world: a frame reads it and makes nothing. Found again once it is out of it — an edit that
+   * built the actor's node anew, a spawnable taken out —; out of the world (`outOfWorld`), none:
+   * the focus reads it as playing nothing (`cameraFocus.ts`).
    */
   const trackerOf = () => {
     let found: BoundActor | null = null
     return (actorId: string): Object3D | null => {
-      found ??= bound(actorId)
+      if (!found || !inWorld(found.object)) found = bound(actorId)
       return found && !outOfWorld(found, actorId) ? found.object : null
     }
   }
@@ -182,26 +181,12 @@ export function createCutCameras(
     const target = targetOf(lookAt.actorId)
     if (!target) return
     const { point, origin, turn } = workOf()
-    const { offset } = lookAt
-    target.getWorldQuaternion(turn)
-    point
-      .set(offset[0], offset[1], offset[2])
-      .applyQuaternion(turn)
-      .add(target.getWorldPosition(origin))
     // From where the camera stands now, its follow included.
-    camera.lookAt(point)
+    camera.lookAt(pointOn(target, lookAt.offset, point, turn, origin))
     if (!entry.turn) return
     entry.turn.slerp(camera.quaternion, Math.min(1, entry.owed * lookAt.speed))
     entry.owed = 0
     camera.quaternion.copy(entry.turn)
-  }
-
-  /** `actor`'s cine camera, a perspective one's; an orthographic one has no lens. */
-  const cineOf = (actor: ActorOf<'camera'>): Camera => {
-    if (actor.projection === 'orthographic') return engine.camera.perspective()
-    const camera = cineCamera()
-    warnRefused(camera, actor.name, dressCine(camera, actor))
-    return camera
   }
 
   /** Puts a camera where its actor stands now, then aims it; the engine writes the pose into it. */
@@ -225,8 +210,11 @@ export function createCutCameras(
       if (!target || target.actor.kind !== 'camera') return null
       const { actor } = target
       const aim = aims.get(actorId) ?? null
-      const cine = keyed.has(actorId) || aim?.focus || isCine(actor)
-      const camera = cine ? cineOf(actor) : engine.camera.perspective()
+      // An orthographic camera has no lens: a plain one, whatever its tracks key.
+      const cine =
+        actor.projection !== 'orthographic' &&
+        (lensTracked.has(actorId) || aim?.focus || isCine(actor))
+      const camera = cine ? cineFor(actor) : engine.camera.perspective()
       applyLens(camera, lensOf(actor))
       trackActorFocus(camera, actor, trackerOf(), aim?.focus)
       const eases = (aim?.lookAt?.speed ?? 0) > 0
@@ -263,6 +251,8 @@ export function createCutCameras(
     },
     has: (camera: Camera): boolean => made.has(camera),
     dispose() {
+      // A blend may still wear one of ours: its focus lets go of this play's actors.
+      for (const camera of made.keys()) if (isCineCamera(camera)) trackFocus(camera, null)
       made.clear()
       byActor.clear()
     },

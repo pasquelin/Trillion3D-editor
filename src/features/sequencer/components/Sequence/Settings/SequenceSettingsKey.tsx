@@ -7,7 +7,8 @@ import { SliderField } from '@/components/SliderField'
 import { ToggleField } from '@/components/ToggleField'
 import { act } from '@/core/actions/registry'
 import { ChoiceRow } from '@/components/rows'
-import type { EngineSchema } from '@/engine/engineSchema'
+import { takenNumber, type EngineSchema } from '@/engine/engineSchema'
+import { boundedFields } from '@/features/details/engineFieldBounds'
 import { needSentence, type Need } from '@/features/details/fieldNeeds'
 import { ROW_RULES } from '@/features/settings/SchemaForm'
 import { controlOf, fromShown, shownField } from '@/features/settings/schemaControl'
@@ -28,9 +29,10 @@ import {
 } from '@/model/sequence'
 import { trackById, type KeyAt } from '@/model/sequenceEdits'
 import { sideHandle } from '@/runtime/sequenceCurve'
+import { isOn } from '@/runtime/sequenceSpawned'
 import { usToSeconds } from '@shared/domain/time'
 import { EDIT_GESTURE } from '@/core/gesture'
-import { keyedSchema } from '../../../keyableFields'
+import { channelSchema } from '../../../keyableFields'
 import { channelWords, optionWord } from '../../../trackWords'
 import { keyWaits, type KeyWait } from './sequenceFieldUses'
 
@@ -74,9 +76,10 @@ type ShownNumber = { control: NumberControl; shown: number; keyed: (shown: numbe
 
 /**
  * How a number of `track` at `value` is drawn, as Details draws its field: its ends and notch the
- * engine's table's (`keyedSchema`, `controlOf`) — a scale per channel's by each of its numbers —,
+ * engine's table's (`channelSchema`, `controlOf`) — a scale per channel's by each of its numbers —,
  * an angle the engine counts in radians shown in degrees (`shownField`), as its label says; a
- * colour picked's channels by the type's range; typed where nothing gives one.
+ * colour picked's channels by the type's range; typed where nothing gives one. What is typed or
+ * slid keys the nearest value the field takes (`takenNumber`): an open end, a step inside.
  */
 function shownNumber(
   schema: EngineSchema | null,
@@ -86,24 +89,23 @@ function shownNumber(
   const typed: ShownNumber = { control: TYPED, shown: value, keyed: shown => shown }
   if (track.property !== 'field') return typed
   if (track.type === 'color') return { ...typed, control: COLOR_CHANNEL }
-  const field = schema ? keyedSchema(schema, track.target, track.field) : undefined
-  const one = track.type === 'linearColor' ? field?.items : field
+  const one = channelSchema(schema, track)
   if (!one) return typed
-  const seen = shownField(one, value)
+  // Drawn as its Details row is — the range and step the editor knows of the field (a sun's
+  // radius by hundredths of a degree) —, the engine's own schema taking what is keyed.
+  const drawn = boundedFields(`objects.${track.target}`, { [track.field]: one })[track.field] ?? one
+  const seen = shownField(drawn, value)
   const shown = typeof seen.value === 'number' ? seen.value : value
   const control = controlOf(seen.schema, shown, ROW_RULES)
   return {
     control: control.kind === 'slider' || control.kind === 'number' ? control : TYPED,
     shown,
     keyed: next => {
-      const back = fromShown(one, next)
-      return typeof back === 'number' ? back : next
+      const back = fromShown(drawn, next)
+      return takenNumber(one, typeof back === 'number' ? back : next)
     },
   }
 }
-
-/** From where a held channel reads as on (a bool track reads a key at 0.5 or more as on). */
-const HELD_ON = 0.5
 
 /** One channel's value at the key, by the control its field asks: an option of its list, a box to
  *  tick, a number on a slider or typed. */
@@ -111,13 +113,11 @@ function KeyValueField({
   track,
   name,
   value,
-  holds,
   onChange,
 }: {
   track: SequenceTrack
   name: string
   value: number
-  holds: boolean
   onChange: (value: number) => void
 }) {
   const { t } = useTranslation()
@@ -141,10 +141,8 @@ function KeyValueField({
       />
     )
   }
-  if (holds)
-    return (
-      <ToggleField {...shared} value={value >= HELD_ON} onChange={on => onChange(on ? 1 : 0)} />
-    )
+  if (trackFacts(track).holds)
+    return <ToggleField {...shared} value={isOn(value)} onChange={on => onChange(on ? 1 : 0)} />
   const { control, shown, keyed } = shownNumber(schema, track, value)
   const change = (next: number) => onChange(keyed(next))
   if (control.kind === 'slider') {
@@ -175,13 +173,14 @@ export function SequenceSettingsKey({
   const found = first ? trackById(sequence, first.trackId) : null
   if (!first || !found) return null
   const { track } = found
-  const names = trackFacts(track).channels
+  const facts = trackFacts(track)
+  const names = facts.channels
   const atKey = track.channels.map(channel => channel.keys.find(key => key.time === first.time))
   const shown = atKey.find(key => key !== undefined)
   // The channel the key shown stands on: what its weights are written to.
   const shownChannel = atKey.findIndex(key => key !== undefined)
   if (!shown) return null
-  const holds = trackFacts(track).holds === true
+  const holds = facts.holds === true
   const ref = [{ trackId: first.trackId, time: usToSeconds(first.time) }]
   const edit = (change: Record<string, unknown>, only?: boolean) =>
     act('levelSequence.editKeys', { path, ...(only ? { keys: ref } : {}), ...change })
@@ -283,7 +282,6 @@ export function SequenceSettingsKey({
             track={track}
             name={name}
             value={key.value}
-            holds={holds}
             onChange={value => edit({ value, channel }, true)}
           />
         ) : null

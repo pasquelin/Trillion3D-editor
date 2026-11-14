@@ -10,7 +10,7 @@ import { railCurve, railLength, railPose } from '@/model/cameraRail'
 import { CRANE_PIVOT } from '@/model/cameraCrane'
 import { isCameraRig } from '@/model/factory'
 import { isMaterialPath } from '@/model/materialAsset'
-import { isMesh } from './actors'
+import { isMesh } from './meshes'
 import {
   applyLightFields,
   applyMaterialFields,
@@ -32,7 +32,7 @@ import { allWarned } from '@shared/promises'
 import { fieldsOutOfKind, iesFileOf, sourceFileOf, type EngineTarget } from '@/model/engineFields'
 import { DEG } from '@shared/vec3'
 import { modelLoaded } from './modelLoadHook'
-import { hangBoom, mountUnder, type Boom } from './mounts'
+import { hangBoom, holderOf, mountUnder, type Boom } from './mounts'
 
 /**
  * A level's actors as engine objects. Shared by the editor's viewport, the play mode and every
@@ -64,6 +64,10 @@ export type DocumentSource = {
 
 /** The id of the actor an engine object stands for, kept on the object itself. */
 export const ACTOR_ID = 't3dActorId'
+
+/** The actors hung under `object`, on its mount where it has one: a list of its own to move off. */
+export const hungActors = (object: Object3D): Object3D[] =>
+  holderOf(object).children.filter(child => typeof child.userData[ACTOR_ID] === 'string')
 
 export function actorIdOf(object: Object3D | null): string | null {
   let current: Object3D | null = object

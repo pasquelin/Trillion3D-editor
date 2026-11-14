@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { isPlainRecord, isRecord, messageOf } from '@shared/guards'
+import { clamp } from '@shared/numeric'
 import { keptOnce } from '@shared/promises'
 import { listeners } from '@/helpers/listeners'
 
@@ -322,7 +323,8 @@ function fieldsProblem(
  * agent, and for what only a sentence can say (a list, a record: code `other`).
  */
 export type Refusal = {
-  code: 'choice' | 'boolean' | 'number' | 'whole' | 'min' | 'above' | 'max' | 'text' | 'other'
+  code:
+    'choice' | 'boolean' | 'number' | 'whole' | 'min' | 'above' | 'max' | 'below' | 'text' | 'other'
   bound?: string | number
   text: string
 }
@@ -338,6 +340,7 @@ const REFUSALS: Record<Coded, { key: string; english: (bound?: string | number) 
   min: { key: 'settings.refusal.min', english: bound => `must be at least ${bound}` },
   above: { key: 'settings.refusal.above', english: bound => `must be above ${bound}` },
   max: { key: 'settings.refusal.max', english: bound => `must be at most ${bound}` },
+  below: { key: 'settings.refusal.below', english: bound => `must be below ${bound}` },
   text: { key: 'settings.refusal.text', english: () => 'must be text' },
 }
 
@@ -375,6 +378,8 @@ export function valueRefusal(schema: FieldSchema, value: unknown, inList = false
       return refused('above', schema.exclusiveMinimum)
     if (schema.maximum !== undefined && value > schema.maximum)
       return refused('max', schema.maximum)
+    if (schema.exclusiveMaximum !== undefined && value >= schema.exclusiveMaximum)
+      return refused('below', schema.exclusiveMaximum)
     return null
   }
   if (schema.type === 'string') return typeof value === 'string' ? null : refused('text')
@@ -385,6 +390,32 @@ export function valueRefusal(schema: FieldSchema, value: unknown, inList = false
         ? recordProblem(schema, value, inList)
         : null
   return sentence === null ? null : other(sentence)
+}
+
+/** How far inside an open end of a number the nearest value it takes stands (`takenNumber`). */
+const INSIDE = 0.0001
+
+/**
+ * The number nearest `value` that `schema` takes (`valueRefusal`): whole for an integer, within its
+ * ends — an open one stepped inside, by a whole for an integer, else by a ten-thousandth. What a key
+ * of an engine field holds, dragged or typed past what its field takes.
+ */
+export function takenNumber(schema: FieldSchema, value: number): number {
+  const whole = schema.type === 'integer'
+  const inside = whole ? 1 : INSIDE
+  // An integer's ends brought onto whole numbers, inward.
+  const up = (end: number) => (whole ? Math.ceil(end) : end)
+  const down = (end: number) => (whole ? Math.floor(end) : end)
+  // An end left unset is no end: an infinity, which rounding and stepping inside keep.
+  const {
+    minimum = -Infinity,
+    maximum = Infinity,
+    exclusiveMinimum = -Infinity,
+    exclusiveMaximum = Infinity,
+  } = schema
+  const lowest = Math.max(up(minimum), down(exclusiveMinimum) + inside)
+  const highest = Math.min(down(maximum), up(exclusiveMaximum) - inside)
+  return clamp(whole ? Math.round(value) : value, lowest, highest)
 }
 
 /** The reason in English `valueRefusal` gives, for an agent; null when the value is taken. */

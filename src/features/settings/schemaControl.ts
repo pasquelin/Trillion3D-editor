@@ -62,10 +62,13 @@ export function controlOf(schema: FieldSchema, value: unknown, rules: ControlRul
   return { kind: 'json' }
 }
 
-/** A number's ends — an exclusive lowest stands for the lowest — and its notch. */
+/**
+ * A number's ends — an open one stands for its end, where the control stops: no value the engine
+ * takes, which Details writes nothing at and a key steps inside (`takenNumber`) — and its notch.
+ */
 function numberOf(schema: FieldSchema, value: unknown, mostNotches: number): FieldControl {
   const min = schema.minimum ?? schema.exclusiveMinimum
-  const max = schema.maximum
+  const max = schema.maximum ?? schema.exclusiveMaximum
   const step = stepOf(schema)
   const typed: FieldControl = { kind: 'number', min, max, step }
   if (typeof value !== 'number' || min === undefined || max === undefined) return typed
@@ -138,6 +141,9 @@ function inDegrees(schema: FieldSchema): FieldSchema {
     ...(schema.maximum !== undefined && { maximum: schema.maximum * TO_DEGREES }),
     ...(schema.exclusiveMinimum !== undefined && {
       exclusiveMinimum: schema.exclusiveMinimum * TO_DEGREES,
+    }),
+    ...(schema.exclusiveMaximum !== undefined && {
+      exclusiveMaximum: schema.exclusiveMaximum * TO_DEGREES,
     }),
     step: schema.step === undefined ? 1 : schema.step * TO_DEGREES,
   }

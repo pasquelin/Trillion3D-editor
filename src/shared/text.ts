@@ -101,15 +101,13 @@ export const clipped = (text: string, max: number): string =>
  */
 export function closingBrace(text: string, opens: number): number {
   let depth = 0
-  let quoted = false
 
   for (let at = opens; at >= 0 && at < text.length; at += 1) {
     const char = text[at]
-    if (quoted) {
-      if (char === '\\') at += 1
-      else if (char === '"') quoted = false
-    } else if (char === '"') quoted = true
-    else if (char === '{') depth += 1
+    if (char === '"') {
+      at = closingQuote(text, at)
+      if (at < 0) return -1
+    } else if (char === '{') depth += 1
     else if (char === '}' && (depth -= 1) === 0) return at
   }
 

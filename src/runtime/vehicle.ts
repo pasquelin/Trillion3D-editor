@@ -4,7 +4,7 @@ import type { Actor, JsonValue } from '@/model/level'
 import { isVehicle, machineOf } from '@/model/machine'
 import { runEach } from '@shared/collections'
 import { messageOf } from '@shared/guards'
-import { isMesh } from './actors'
+import { isMesh } from './meshes'
 import { samePedals, type Pedals } from './machines'
 
 /**

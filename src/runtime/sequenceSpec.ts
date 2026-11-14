@@ -41,8 +41,8 @@ import type { EasedShot } from './cutBlend'
 import { fieldHolders, type Colour } from './fieldOwners'
 import { effectAt } from './particles/effects'
 import { rigTarget } from './mounts'
-import type { ComposedSequence } from './sequenceCompose'
-import { spawnedSpans, spawnedSteps } from './sequenceSpawned'
+import { hasKeys, type ComposedSequence } from './sequenceCompose'
+import { isOn, spawnedSpans, spawnedSteps } from './sequenceSpawned'
 import { lastAtOrBefore } from './animation/curveMath'
 import {
   computes,
@@ -109,20 +109,33 @@ export function modelWaits(
   sourceOf: (actorId: string) => ModelSource | null,
   onLoaded: () => void,
 ) {
-  const waits = new Map<string, () => void>()
+  const waits = keyedWaits<string>(onLoaded)
   return {
     model(id: string): ModelTracks | null {
       const source = sourceOf(id)
       const tracks = source?.tracks() ?? null
-      if (source && !tracks && !waits.has(id))
-        waits.set(
-          id,
-          source.onBound(() => {
-            waits.delete(id)
-            onLoaded()
-          }),
-        )
+      if (source && !tracks) waits.wait(id, bound => source.onBound(bound))
       return tracks
+    },
+    release: waits.release,
+  }
+}
+
+/**
+ * What a sequence waits for, one wait per key, `over` told as each ends: `wait(key, start)` starts
+ * one where none runs for `key` — `start` handed what ends it, answering what stops it, or null
+ * where nothing is to come —, and `release()` stops every one.
+ */
+export function keyedWaits<K>(over: () => void) {
+  const waits = new Map<K, () => void>()
+  return {
+    wait(key: K, start: (ended: () => void) => (() => void) | null): void {
+      if (waits.has(key)) return
+      const stop = start(() => {
+        waits.delete(key)
+        over()
+      })
+      if (stop) waits.set(key, stop)
     },
     release() {
       for (const stop of waits.values()) stop()
@@ -162,6 +175,12 @@ type SpecHost = {
    * is shared by every mesh wearing it (`ownedMaterials`). Absent, the track writes what it wears.
    */
   ownMaterial?(object: Object3D, field: string): void
+  /**
+   * Told of a mesh whose material, worn now, holds no field its material track keys, its material
+   * file maybe not built yet: the host makes the sequence again once that build is on
+   * (`onFirstBuild`), as for a model that loads. Absent, the track plays on what the mesh wears.
+   */
+  awaitMaterial?(object: Object3D): void
 }
 
 /** How one play of a sequence goes: what the sequence player playing it says (`level.ts`). */
@@ -205,24 +224,27 @@ function heldColour(colourNow: () => Colour | null, picked: boolean): { color: C
   const held = picked
     ? (value: number) => toLinear(clamp(value, 0, 1))
     : (value: number) => Math.max(0, value)
+  const channel = (key: 'r' | 'g' | 'b') => {
+    const colour = colourNow()
+    return colour ? read(colour[key]) : 0
+  }
   return {
     color: {
       get r() {
-        const colour = colourNow()
-        return colour ? read(colour.r) : 0
+        return channel('r')
       },
       get g() {
-        const colour = colourNow()
-        return colour ? read(colour.g) : 0
+        return channel('g')
       },
       get b() {
-        const colour = colourNow()
-        return colour ? read(colour.b) : 0
+        return channel('b')
       },
       setRGB: (r, g, b) => {
         const colour = colourNow()
         if (!colour) return
-        const [red, green, blue] = [held(r), held(g), held(b)]
+        const red = held(r)
+        const green = held(g)
+        const blue = held(b)
         if (red !== colour.r || green !== colour.g || blue !== colour.b)
           colour.setRGB(red, green, blue)
       },
@@ -544,9 +566,6 @@ function stepsOf<T>(
   }
 }
 
-/** A bool key: on from 0.5. */
-const isOn = (value: number): boolean => value >= 0.5
-
 /** A particle effect's `active` as the boolean field a bool track writes. */
 function activeOf(object: Object3D): { active: boolean } | null {
   const effect = effectAt(object)
@@ -567,8 +586,6 @@ const colourChannels = (track: SequenceTrack, window: Window) => {
   const [r, g, b] = track.channels.map(channel => curveOf(channel, window))
   return defined({ r, g, b })
 }
-
-const hasKeys = (track: SequenceTrack) => track.channels.some(channel => channel.keys.length > 0)
 
 /**
  * The tracks a field track makes on the engine objects that hold its field (`fieldHolders`) — one
@@ -665,6 +682,7 @@ function tracksOf(
   window: Window,
   camera: Camera | null,
   completion: Completion,
+  host: SpecHost,
 ): EngineTrack[] {
   const { actor, object } = bound
   if (!hasKeys(track)) return []
@@ -692,10 +710,14 @@ function tracksOf(
         ? [{ kind: 'bool', target: object, property: 'visible', channel, completion }]
         : []
     }
-    case 'field':
-      return track.target === 'post'
-        ? lookTracks(track, camera, window, completion)
-        : fieldTracks(track, fieldHolders(track, actor, object, camera), window, completion)
+    case 'field': {
+      if (track.target === 'post') return lookTracks(track, camera, window, completion)
+      const holders = fieldHolders(track, actor, object, camera)
+      // A slot the engine cannot bind now takes no track; the file a mesh is to wear may hold it.
+      if (track.target === 'material' && holders.some(holder => !holder()))
+        host.awaitMaterial?.(object)
+      return fieldTracks(track, holders, window, completion)
+    }
     case 'active': {
       const target = activeOf(object)
       const channel = stepsOf(c[0], window, isOn)
@@ -855,7 +877,7 @@ export async function specOf(composed: ComposedSequence, host: SpecHost): Promis
         if (track.property === 'field' && track.target === 'material' && hasKeys(track))
           host.ownMaterial?.(bound.object, track.field)
         const completion = completionOf(host, track.completion, 'keep')
-        laid.push(tracksOf(track, bound, window, camera, completion))
+        laid.push(tracksOf(track, bound, window, camera, completion, host))
       }
       const animation = binding.animation
       const model = animation ? host.model(binding.actorId) : null
@@ -934,11 +956,9 @@ const completionOf = (
  */
 function inWorld(placed: { start: Us; end: Us }, spans: [Us, Us][] | null) {
   if (!spans) return [placed]
-  return spans.flatMap(([from, to]) => {
-    const start = Math.max(placed.start, from)
-    const end = Math.min(placed.end, to)
-    return end > start ? [{ start, end }] : []
-  })
+  return spans.flatMap(
+    ([from, to]) => place({ shift: 0, from, to, cut: true }, placed.start, placed.end) ?? [],
+  )
 }
 
 /**

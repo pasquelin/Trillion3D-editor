@@ -19,7 +19,7 @@ import {
   type SequencePlayer,
   type SequencePlayerHost,
 } from './sequencePlayer'
-import type { SequencePlayback } from './sequenceSpec'
+import { ONCE, type SequencePlayback } from './sequenceSpec'
 
 /** A sequence with the file it was read from. */
 export type SequenceModule = { path: string; sequence: Sequence }
@@ -243,8 +243,8 @@ export function castSequence(
     if (to === null) return []
     moved.set(binding.actorId, to)
     const { spawn: _spawn, ...possessed } = binding
-    if (!binding.player) return [{ ...possessed, actorId: to }]
-    return [{ ...possessed, actorId: to, tracks: pawnTracks(binding) }]
+    const tracks = binding.player ? pawnTracks(binding) : possessed.tracks
+    return [{ ...possessed, actorId: to, tracks }]
   })
   if (!recast) return sequence
   const cuts = sequence.cuts.map(cut => {
@@ -274,11 +274,11 @@ function reachOf(composed: ComposedSequence, reach = new Map<string, Us>()): Map
   return reach
 }
 
-/** How a sequence player plays its sequence: each setting it leaves out at its default. */
+/** How a sequence player plays its sequence: each setting it leaves out at its default (`ONCE`). */
 const playbackOf = (settings: SequencePlaySettings): SequencePlayback => ({
-  loop: settings.loop ?? false,
-  playRate: settings.playRate ?? 1,
-  pauseAtEnd: settings.pauseAtEnd ?? false,
+  loop: settings.loop ?? ONCE.loop,
+  playRate: settings.playRate ?? ONCE.playRate,
+  pauseAtEnd: settings.pauseAtEnd ?? ONCE.pauseAtEnd,
 })
 
 /** `from`'s `key`, where it holds one, written on `to`. */
@@ -370,11 +370,16 @@ export function sharedView(
   /** The camera last put on air, and the play whose cut it shows. */
   let shown: Camera | null = null
   let shownBy: Lender | null = null
+  /** The play asking for a cut that began last, `except` aside. */
+  const latest = (except?: Lender): Lender | null => {
+    let last: Lender | null = null
+    for (const one of asking.keys())
+      if (one !== except && (!last || one.turn > last.turn)) last = one
+    return last
+  }
   /** The camera under `lender`'s cut: the cut of the play asking before it, else the game's. */
   const beneath = (lender: Lender): Camera | null => {
-    let under: Lender | null = null
-    for (const one of asking.keys())
-      if (one !== lender && (!under || one.turn > under.turn)) under = one
+    const under = latest(lender)
     return (under && asking.get(under)) ?? own
   }
   /** The camera a blend on air reads beneath its shot, as `reads` was last told. */
@@ -403,10 +408,9 @@ export function sharedView(
   const show = () => {
     // Put on air over a cut since the last change, by the game: its camera now.
     if (shown && view.camera !== shown) ownIs(view.camera)
-    let latest: Lender | null = null
-    for (const lender of asking.keys()) if (!latest || lender.turn > latest.turn) latest = lender
-    const camera = latest && asking.get(latest)
-    if (latest && camera) return put(latest, camera)
+    const last = latest()
+    const camera = last && asking.get(last)
+    if (last && camera) return put(last, camera)
     readIs(null)
     if (own && view.camera !== own) view.camera = own
     own = shown = shownBy = null
@@ -614,12 +618,14 @@ export function createGameSequences(
   // are carried into the pawn's frame at its first play — most of a game's are never played here —
   // over its own range, and each sequence it nests as far as its sections read it. One carried in
   // from the scene before plays of this one the pawn alone. One replacing another lends its cuts
-  // through the view that other handed on (`lent`).
+  // through the view that other handed on (`lent`), and gives back the materials that other kept on
+  // once its own are on (`handedMaterials`).
   const playerOf = (
     { path, sequence, cast }: Casting,
     playback?: SequencePlayback,
     carriedIn = false,
     { view, back }: Lent = { view: views.lend(), back: null },
+    handedMaterials?: () => void,
   ) => {
     const player = createSequencePlayer(
       documentStemOf(path),
@@ -628,12 +634,18 @@ export function createGameSequences(
       {
         nesting: { lookup: shapes, path },
         played: composed => {
+          // Only a Player binding is carried into the pawn's frame: without one — none keyed, or
+          // no pawn to play it —, what was composed plays as it is.
+          const { passes } = composed
+          if (!passes.some(pass => pass.sequence.bindings.some(binding => binding.player)))
+            return composed
           const nested = carriedTo(reachOf(composed))
           return composeSequence(castSequence(sequence, cast, carried), nested, [path])
         },
         playback,
         follow: (then, event) => follow(then, `${documentStemOf(path)} › ${event}`),
         handedOn: back,
+        handedMaterials,
       },
     )
     // Its place among the plays asking for a cut is taken as its play begins.
@@ -770,10 +782,11 @@ export function createGameSequences(
   for (const { actor, player } of staged)
     if (actor.when === 'trigger' && actor.trigger)
       waiting.set(actor.trigger, [...(waiting.get(actor.trigger) ?? []), player])
-  /** Whether the game has begun (`start`), or the run was let go: either way, it begins no more. */
-  let started = false
-  /** Whether the game began here, taking what `carry` held: only then does it write `carry` back. */
-  let took = false
+  /**
+   * Where the run stands: `running` once the game began here (`start`), taking what `carry` held —
+   * only then does it write `carry` back —; `over` once let go, beginning no more.
+   */
+  let phase: 'waiting' | 'running' | 'over' = 'waiting'
 
   /**
    * What `game.playSequence` finds by a name, in `find`'s order: a sequence player's sequence by
@@ -795,7 +808,7 @@ export function createGameSequences(
 
   /**
    * A new play of `casting`, staged with `settings` as coming from `origin`, among the run's plays;
-   * `carriedIn` and `lent` as `playerOf` takes them.
+   * `carriedIn`, `lent` and `handedMaterials` as `playerOf` takes them.
    */
   const playOf = (
     casting: Casting,
@@ -804,8 +817,9 @@ export function createGameSequences(
     origin: PlayOrigin,
     carriedIn = false,
     lent?: Lent,
+    handedMaterials?: () => void,
   ): SequencePlayer => {
-    const player = playerOf(casting, playbackOf(settings), carriedIn, lent)
+    const player = playerOf(casting, playbackOf(settings), carriedIn, lent, handedMaterials)
     staging(settings, player, who, origin)
     players.add(player)
     return player
@@ -827,6 +841,8 @@ export function createGameSequences(
     // Its cut handed on to the new play, as a sequence made again hands its own on: the game's
     // camera is never put on air between the two, the character re-pointed at it.
     const lent = before && viewOf.get(before)?.handOn()
+    // Its meshes' materials of their own likewise, kept on until the new play has put its own on.
+    const materials = before?.keepMaterials()
     if (before) {
       // Stopped first — or, asked by a listener of its end, its end told as it is let go —: what
       // it holds comes back with its course, then it is let go.
@@ -836,7 +852,7 @@ export function createGameSequences(
       skippable.delete(before)
       if (runs.delete(before)) found = finder()
     }
-    const player = playOf(casting, settings, who, origin, carriedIn, lent)
+    const player = playOf(casting, settings, who, origin, carriedIn, lent, materials)
     launched.set(path, player)
     return player
   }
@@ -889,9 +905,8 @@ export function createGameSequences(
   return {
     find,
     start() {
-      if (started) return
-      started = true
-      took = true
+      if (phase !== 'waiting') return
+      phase = 'running'
       const { opening, carried: carriedOver } = carry
       carry.opening = null
       carry.carried = []
@@ -961,15 +976,14 @@ export function createGameSequences(
     },
     dispose() {
       // Noted before anything is let go: where each play carrying over stands.
-      if (took)
+      if (phase === 'running')
         carry.carried = [...carrying].map(([player, kept]) => ({
           ...kept,
           time: player.handle.time,
           playing: player.handle.playing,
           told: player.told(),
         }))
-      took = false
-      started = true
+      phase = 'over'
       for (const off of unhear) off()
       unhear = []
       // Given back first: the game goes on without what they held, the players stopped or not —

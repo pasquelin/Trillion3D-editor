@@ -8,12 +8,13 @@ import {
   LIGHT_COLOR,
   LIGHT_INTENSITY,
   MATERIAL_COLOR,
+  type FieldTarget,
   type FieldTrack,
   type TrackKind,
 } from '@/model/sequence'
 import { newKey } from '@/runtime/sequenceCurve'
 import schemaText from '../../../public/engine/schema.json?raw'
-import { keyableField, keyableFields, keyedSchema, skippedBecause } from './keyableFields'
+import { channelSchema, keyableField, keyableFields, skippedBecause } from './keyableFields'
 
 /** The schema the editor fetches, as `pnpm engine:schema` wrote it from the engine's tables. */
 const schema: EngineSchema = JSON.parse(schemaText)
@@ -24,6 +25,16 @@ const lens = createActor('camera', { name: 'Lens' })
 
 const named = (actor: Actor) =>
   new Map(keyableFields(schema, actor).map(field => [`${field.target}.${field.field}`, field]))
+
+/** A number field of `target`, as a track names it. */
+const number = (
+  target: FieldTarget,
+  field: string,
+): Pick<FieldTrack, 'target' | 'field' | 'type'> => ({
+  target,
+  field,
+  type: 'number',
+})
 
 const trackOn = (kind: TrackKind): FieldTrack => {
   if (kind.property !== 'field') throw new Error('a field track')
@@ -99,7 +110,10 @@ describe('the engine settings of an actor a sequence keys', () => {
     expect(fields.get('post.exposureApplyPhysicalCamera')?.type).toBe('bool')
     // Its weight is its camera's own field, keyed on it.
     expect(fields.get('camera.postProcessBlendWeight')?.type).toBe('number')
-    expect(keyedSchema(schema, 'post', 'sharpness')).toMatchObject({ minimum: 0, maximum: 10 })
+    expect(channelSchema(schema, number('post', 'sharpness'))).toMatchObject({
+      minimum: 0,
+      maximum: 10,
+    })
     // Played whether the camera sets the field or leaves it to the world's.
     const vignette = trackOn({
       property: 'field',
@@ -139,11 +153,17 @@ describe('the engine settings of an actor a sequence keys', () => {
       exclusiveMaximum: Math.PI / 2,
       unit: 'radians',
     })
-    expect(keyedSchema(schema, 'light', 'intensity')).toMatchObject({ type: 'number', minimum: 0 })
-    expect(keyedSchema(schema, 'light', 'diffuseShare')).toMatchObject({ minimum: 0, maximum: 1 })
+    const light = (field: string) => channelSchema(schema, number('light', field))
+    expect(light('intensity')).toMatchObject({ type: 'number', minimum: 0 })
+    expect(light('diffuseShare')).toMatchObject({ minimum: 0, maximum: 1 })
     // A lens's angle has none in the engine's table.
-    expect(keyedSchema(schema, 'camera', 'fov')).not.toHaveProperty('maximum')
-    expect(keyedSchema(schema, 'light', 'wattage')).toBeUndefined()
+    expect(channelSchema(schema, number('camera', 'fov'))).not.toHaveProperty('maximum')
+    expect(light('wattage')).toBeUndefined()
+    // A colour's channel: one of its numbers.
+    expect(channelSchema(schema, { ...number('light', 'color'), type: 'color' })).toMatchObject({
+      type: 'number',
+      minimum: 0,
+    })
   })
 
   it('lists none for an actor whose engine object takes no field track', () => {

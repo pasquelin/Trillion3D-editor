@@ -351,6 +351,7 @@
       "keyTargetStage": "Escolha primeiro um ator próprio da sequência, no Outliner ou na vista dela.",
       "deleteTarget": "Escolha primeiro o que excluir: uma chave, um corte ou um bloco na faixa, ou um ator próprio da sequência.",
       "unparented": "Desanexe primeiro este ator do seu pai, no Outliner, ou converta o pai: ele leva consigo o que pende dele.",
+      "sceneOnlyBelow": "Um ator pendurado neste pertence só à cena e iria embora com ele: uma sequência não leva início do jogador, gatilho, grupo, restrição física, volume de áudio nem reprodutor de sequência. Desanexe-o primeiro, no Outliner.",
       "hungCarried": "Converta primeiro o ator do qual este pende: ele o leva consigo para a cena.",
       "playerHangs": "Este ator está pendurado em outro que a sequência leva consigo: o peão do jogador não está pendurado em nenhum ator. Vincule, em vez disso, um ator que não esteja pendurado em nada.",
       "playerHolds": "Outro ator que a sequência leva consigo está pendurado neste: o peão do jogador não carrega nenhum ator da sequência. Remova primeiro da sequência o que está pendurado nele.",

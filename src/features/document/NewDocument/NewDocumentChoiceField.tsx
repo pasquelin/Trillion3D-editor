@@ -5,7 +5,7 @@ import { cn } from '@/helpers/cn'
 import { HINT_TOP } from '@/helpers/tooltip'
 
 /** One answer of a question the « Nouveau document » window asks: already translated. */
-export type NewDocumentChoice<V extends string> = {
+type NewDocumentChoice<V extends string> = {
   value: V
   label: string
   hint: string

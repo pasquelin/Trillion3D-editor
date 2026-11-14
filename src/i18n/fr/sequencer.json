@@ -351,6 +351,7 @@
       "keyTargetStage": "Choisissez d’abord un acteur propre à la séquence, dans l’Organiseur ou dans sa vue.",
       "deleteTarget": "Choisissez d’abord ce qu’il faut supprimer : une clé, un plan ou un bloc dans la bande, ou un acteur propre à la séquence.",
       "unparented": "Détachez d’abord cet acteur de son parent, dans l’Organiseur, ou convertissez son parent : il emmène avec lui ce qui pend à lui.",
+      "sceneOnlyBelow": "Un acteur qui pend à celui-ci n’appartient qu’à la scène, et partirait avec lui : une séquence ne porte ni départ du joueur, ni déclencheur, ni groupe, ni contrainte physique, ni volume audio, ni lecteur de séquence. Détachez-le d’abord, dans l’Organiseur.",
       "hungCarried": "Convertissez d’abord l’acteur auquel celui-ci pend : il l’emmène avec lui dans la scène.",
       "playerHangs": "Cet acteur pend à un autre que la séquence emmène : le pion du joueur ne pend à aucun acteur. Liez plutôt un acteur qui ne pend à rien.",
       "playerHolds": "Un autre acteur que la séquence emmène pend à celui-ci : le pion du joueur ne porte aucun acteur de la séquence. Retirez d’abord de la séquence ce qui pend à lui.",

@@ -348,6 +348,37 @@ describe('what the panel shows of a sequence', () => {
       const cone = await keyOf(light('innerConeAngle'), Math.PI / 4)
       expect(cone?.getAttribute('aria-valuenow')).toBe('45')
     })
+
+    // Typed at an open end, the key was refused and snapped back; past an open highest, typed on.
+    it('keys a step inside an open end typed, and stops at an open highest', async () => {
+      const width = await keyOf(light('width'), 2)
+      if (!(width instanceof HTMLInputElement)) throw new Error('a number typed')
+      fireEvent.change(width, { target: { value: '0' } })
+      const keyed = () => {
+        const track = sequenceDocuments.held(PATH).value.bindings[0]?.tracks[0]
+        return track && 'channels' in track ? track.channels[0]?.keys[0]?.value : undefined
+      }
+      // Details' own floor of a light's width, as its row stops there.
+      await waitFor(() => expect(keyed()).toBe(0.01))
+      cleanup()
+      const disc = await keyOf(light('angularRadius'), 0.1)
+      expect(Number(disc?.getAttribute('max'))).toBeLessThan(90)
+    })
+
+    // Drawn by the editor's known range of the field, as its Details row: a sun's few tenths of a
+    // degree typed stay, not rounded to whole degrees.
+    it('keys a sun’s radius by hundredths of a degree, as Details does', async () => {
+      const disc = await keyOf(light('angularRadius'), 0.1)
+      if (!(disc instanceof HTMLInputElement)) throw new Error('a number typed')
+      expect(Number(disc.getAttribute('aria-valuemax'))).toBeCloseTo(89.95)
+      fireEvent.change(disc, { target: { value: '0,27' } })
+      fireEvent.blur(disc)
+      const keyed = () => {
+        const track = sequenceDocuments.held(PATH).value.bindings[0]?.tracks[0]
+        return track && 'channels' in track ? track.channels[0]?.keys[0]?.value : undefined
+      }
+      await waitFor(() => expect(keyed()).toBeCloseTo(0.27 * (Math.PI / 180), 6))
+    })
   })
 
   it('greys the transition of the last key: it waits for a key after it', () => {
@@ -627,6 +658,23 @@ describe('the aim of a sequence’s camera, selected', () => {
     expect(greyed('sequencer.aimFocusOffset.y')).toBe(false)
     choose('sequencer.aimFocusOn', '')
     await waitFor(() => expect(aimOf()).not.toHaveProperty('focusOn'))
+  })
+
+  // Seen in a review: two cameras selected, « Visée » aimed the first while Details showed the last.
+  it('aims the camera Details shows, the last selected', () => {
+    const level = useLevelStore.getState().level
+    if (!level) throw new Error('the scene is open')
+    const second = { ...createActor('camera', { name: 'Second' }), id: 'second' }
+    openLevel('Scenes/Main.scene.json', { ...level, actors: [crate, cam, second] })
+    const held = sequenceDocuments.held(PATH).value
+    const aiming = { id: 'b-second', actorId: second.id, name: second.name, tracks: [] }
+    sequenceDocuments.hold(PATH, {
+      ...held,
+      bindings: [...held.bindings, { ...aiming, lookAt: { bindingId: 'b-hero' } }],
+    })
+    selectActors([cam.id, second.id])
+    render(<DetailsPanel />)
+    expect(control('sequencer.aimLookAt')).toHaveValue('b-hero')
   })
 
   it('greys the focus of an orthographic camera, which has no lens, saying so', () => {

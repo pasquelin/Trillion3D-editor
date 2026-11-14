@@ -5,7 +5,7 @@ import { createActor, isCameraRig, rigCamera } from '@/model/factory'
 import { newMaterial } from '@/model/materialAsset'
 import { compiledModel, testEngine as engine } from '@/testing/engine-fixtures'
 import { framedWorld } from '@/testing/world-fixtures'
-import { isMesh } from './actors'
+import { isMesh } from './meshes'
 import { holderOf } from './mounts'
 import { createStandIns } from './standIns'
 
@@ -18,8 +18,8 @@ const FILES = {
 }
 
 /** A view's stand-ins, whose models land when the test says, each hung at the scene's root first,
- *  as `scene.load` hangs it. */
-function previewed() {
+ *  as `scene.load` hangs it; `landed` told as the view's own sync is. */
+function previewed(landed?: () => void) {
   const scene = new engine.Scene()
   const root = engine.object.group()
   scene.add(root)
@@ -32,6 +32,7 @@ function previewed() {
     parent: root,
     assets: FILES,
     options: { editor: true, world },
+    ...(landed ? { landed } : {}),
   })
   const land = async () => {
     await settle()
@@ -180,6 +181,25 @@ describe("a sequence's spawnable a view previews", () => {
     asked.mockClear()
     late.remove()
     expect(asked).not.toHaveBeenCalled()
+  })
+
+  // Seen in a review: a stand-in built, or its model landed, during a preview in a display mode
+  // that is not lit stayed in its own materials until the scene's next sync.
+  it('tells the view it is built, once a task, and again as its model lands', async () => {
+    const landed = vi.fn()
+    const { standIns, land } = previewed(landed)
+    const made = createActor('model', {})
+    if (made.kind !== 'model') throw new Error('a model actor')
+    const statue = { ...made, source: 'Models/Statue/manifest.json' }
+    standIns.add(statue)
+    standIns.add(createActor('mesh', { shape: 'box' }))
+    expect(landed).not.toHaveBeenCalled()
+    await Promise.resolve()
+    expect(landed).toHaveBeenCalledOnce()
+
+    await land()
+    expect(landed).toHaveBeenCalledTimes(2)
+    standIns.close()
   })
 
   // Its model refused to go: the stand-in stayed listed, its destroyed node given out to the

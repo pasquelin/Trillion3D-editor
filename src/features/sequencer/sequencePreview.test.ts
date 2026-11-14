@@ -11,6 +11,7 @@ import {
   MATERIAL_COLOR,
   type Sequence,
   type SequenceKey,
+  type TrackKind,
 } from '@/model/sequence'
 import { addCut, bindActors, carryActors, ensureTrack, setKeys } from '@/model/sequenceEdits'
 import { focusingCamera } from '@/runtime/cameraFocus'
@@ -18,7 +19,8 @@ import { forgetMaterials, wearMaterialFile } from '@/runtime/materialFiles'
 import { holderOf } from '@/runtime/mounts'
 import { leaveForGood } from '@/runtime/objectGone'
 import { createStandIns } from '@/runtime/standIns'
-import { composeSequence } from '@/runtime/sequenceCompose'
+import { composedFrameAt, composeSequence } from '@/runtime/sequenceCompose'
+import type { BindingFrame } from '@/runtime/sequenceEval'
 import type { ModelSource } from '@/runtime/sequenceSpec'
 import { createSequenceVoices } from '@/runtime/sequenceVoice'
 import { useLogStore } from '@/stores/editor'
@@ -32,6 +34,12 @@ vi.mock('@/runtime/sequenceVoice', async importOriginal => ({
   ...(await importOriginal<typeof import('@/runtime/sequenceVoice')>()),
   createSequenceVoices: vi.fn(() => ({ voice: vi.fn(), keepOnly: vi.fn(), stopAll: vi.fn() })),
 }))
+
+/** The frames the preview reads of a sequence itself, rather than through the engine. */
+vi.mock('@/runtime/sequenceCompose', async importOriginal => {
+  const original = await importOriginal<typeof import('@/runtime/sequenceCompose')>()
+  return { ...original, composedFrameAt: vi.fn(original.composedFrameAt) }
+})
 
 /** What each model of the view plays a Skeletal Animation track on, as its animator lends it. */
 const animated = vi.hoisted(() => new Map<string, ModelSource>())
@@ -1131,6 +1139,7 @@ describe('a sequence previewed in the viewport', () => {
       standInOf: () => null,
       spawnPreview: () => UNSEEN,
       markers: () => [],
+      heldByHandles: () => false,
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
       lendFocus: vi.fn(),
@@ -1216,6 +1225,7 @@ describe('a sequence previewed in the viewport', () => {
       standInOf: () => null,
       spawnPreview: () => UNSEEN,
       markers: () => [],
+      heldByHandles: () => false,
       setHandlesAside: vi.fn(),
       focusThrough: vi.fn(),
       lendFocus: vi.fn(),
@@ -1270,6 +1280,179 @@ describe('a sequence previewed in the viewport', () => {
     preview.end()
     expect(body?.position.toArray()).toEqual(rest)
     expect(body?.quaternion.w).toBeCloseTo(1)
+  })
+
+  // Seen in a review: while the head ran, each frame read the whole sequence — every binding, every
+  // track — to set the body of a camera that aims back where its keys put it.
+  it('reads only the places of the cameras that aim to set their bodies back each frame', async () => {
+    const cam = { ...createActor('camera', { name: 'Cam' }), transform: at([10, 0, 0]) }
+    const hero = { ...createActor('mesh', { name: 'Hero' }), transform: at([0, 0, -4]) }
+    const nodes = new Map([
+      [cam.id, testEngine.object.group()],
+      [hero.id, testEngine.object.group()],
+    ])
+    const root = testEngine.object.group()
+    for (const node of nodes.values()) root.add(node)
+    const eye = testEngine.camera.perspective()
+    let drawn: (frame: { delta: number }) => void = () => undefined
+    const viewport = {
+      engine: testEngine,
+      world: {
+        scene: new testEngine.Scene(),
+        camera: eye,
+        beforeFrame: (hook: typeof drawn) => {
+          drawn = hook
+          return () => undefined
+        },
+        invalidate: vi.fn(),
+        ...still,
+      },
+      objectOf: (id: string) => nodes.get(id) ?? null,
+      standInOf: () => null,
+      spawnPreview: () => UNSEEN,
+      markers: () => [],
+      heldByHandles: () => false,
+      setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
+      sight: { camera: eye },
+    }
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
+    let serial = 0
+    const ids = () => `id${++serial}`
+    const keyed: [Actor, TrackKind, number[]][] = [
+      [cam, { property: 'transform' }, [1, 2, 3]],
+      [cam, { property: 'visible' }, [1]],
+      [hero, { property: 'transform' }, [0, 0, -4]],
+    ]
+    const sequence = keyed.reduce<Sequence>(
+      (held, [actor, kind, values]) => {
+        const made = ensureTrack(held, actor, kind, ids)
+        return setKeys(made.sequence, made.trackId, 0, values)
+      },
+      {
+        ...emptySequence('custom', 'level'),
+        end: secondsToUs(8),
+        bindings: [
+          {
+            id: 'camera',
+            actorId: cam.id,
+            name: cam.name,
+            tracks: [],
+            follow: { bindingId: 'hero', offset: [4, 1, 4] },
+          },
+          { id: 'hero', actorId: hero.id, name: hero.name, tracks: [] },
+        ],
+      },
+    )
+    preview.show({
+      composed: composeSequence(sequence, () => null),
+      time: secondsToUs(1),
+      level: { ...emptyLevel('Test'), actors: [cam, hero] },
+      lockCuts: false,
+      loop: false,
+      playing: false,
+      fromEngine: false,
+      onFailed: vi.fn(),
+      onHead: vi.fn(),
+      onEnd: vi.fn(),
+    })
+    const read = vi.mocked(composedFrameAt)
+    await vi.waitFor(() => {
+      read.mockClear()
+      drawn({ delta: 0 })
+      expect(read).toHaveBeenCalled()
+    })
+
+    for (const { value } of read.mock.results)
+      expect(
+        value.bindings.map((one: BindingFrame) => [one.actorId, Object.keys(one.values)]),
+      ).toEqual([[cam.id, ['transform']]])
+    preview.end()
+  })
+
+  // Seen in the Sequencer: a camera it carries, which aims, dragged with the head stopped, snapped
+  // back under the handles each frame, and the release read where it aims — nothing moved or keyed.
+  it('leaves the body of a camera that aims where the handles drag it, and aims it again after', async () => {
+    const cam = { ...createActor('camera', { name: 'Cam' }), transform: at([10, 0, 0]) }
+    const hero = { ...createActor('mesh', { name: 'Hero' }), transform: at([0, 0, -4]) }
+    const nodes = new Map([
+      [cam.id, testEngine.object.group()],
+      [hero.id, testEngine.object.group()],
+    ])
+    const root = testEngine.object.group()
+    for (const node of nodes.values()) root.add(node)
+    nodes.get(hero.id)?.position.set(0, 0, -4)
+    const body = nodes.get(cam.id)
+    const eye = testEngine.camera.perspective()
+    let drawn: (frame: { delta: number }) => void = () => undefined
+    let held: Object3D | null = null
+    const viewport = {
+      engine: testEngine,
+      world: {
+        scene: new testEngine.Scene(),
+        camera: eye,
+        beforeFrame: (hook: typeof drawn) => {
+          drawn = hook
+          return () => undefined
+        },
+        invalidate: vi.fn(),
+        ...still,
+      },
+      objectOf: (id: string) => nodes.get(id) ?? null,
+      standInOf: () => null,
+      spawnPreview: () => UNSEEN,
+      markers: () => [],
+      heldByHandles: (object: Object3D) => object === held,
+      setHandlesAside: vi.fn(),
+      focusThrough: vi.fn(),
+      lendFocus: vi.fn(),
+      sight: { camera: eye },
+    }
+    // `as`: the members of a viewport a preview uses.
+    const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
+    const sequence = {
+      ...emptySequence('custom', 'level'),
+      end: secondsToUs(8),
+      bindings: [
+        {
+          id: 'camera',
+          actorId: cam.id,
+          name: cam.name,
+          tracks: [],
+          follow: { bindingId: 'hero', offset: [4, 1, 4] },
+        },
+        { id: 'hero', actorId: hero.id, name: hero.name, tracks: [] },
+      ],
+    } satisfies Sequence
+    preview.show({
+      composed: composeSequence(sequence, () => null),
+      time: secondsToUs(1),
+      level: { ...emptyLevel('Test'), actors: [cam, hero] },
+      lockCuts: false,
+      loop: false,
+      playing: false,
+      fromEngine: false,
+      onFailed: vi.fn(),
+      onHead: vi.fn(),
+      onEnd: vi.fn(),
+    })
+    await vi.waitFor(() => {
+      drawn({ delta: 0 })
+      expect(body?.position.toArray()).toEqual([4, 1, 0])
+    })
+
+    // The handles take it and move it: the frames drawn meanwhile leave it there.
+    held = body ?? null
+    body?.position.set(7, 2, 3)
+    drawn({ delta: 0 })
+    drawn({ delta: 0 })
+    expect(body?.position.toArray()).toEqual([7, 2, 3])
+    held = null
+    drawn({ delta: 0 })
+    expect(body?.position.toArray()).toEqual([4, 1, 0])
+    preview.end()
   })
 
   // Seen in the Sequencer: a colour keyed on one crate's material showed on every crate wearing the

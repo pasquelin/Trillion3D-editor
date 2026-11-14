@@ -4,7 +4,13 @@ import type { SceneViewport } from '@/engine/viewport'
 import { setOwnedView, setViewportStatus } from '@/engine/viewportRegistry'
 import { emptyLevel } from '@/model/factory'
 import { Project } from '@/model/project'
-import { closeLevel, holdLevelCommands, openLevel, SCENE_DOCUMENT } from '@/stores/level'
+import {
+  closeLevel,
+  holdLevelCommands,
+  openLevel,
+  SCENE_DOCUMENT,
+  useLevelStore,
+} from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { ENGINE_ACTIONS } from './actions'
@@ -99,6 +105,32 @@ describe('the engine’s reads while a sequence’s stage is in front', () => {
 
     expect(await runAction('engine.benchmark', { scope: 'level' })).toMatchObject({ ok: false })
     expect(scene.benchmark).not.toHaveBeenCalled()
+  })
+
+  // The stage brought forward during the seconds it measured: the scene's world drew the result
+  // already, and its settings did not say auto — the action failed after the GPU's work.
+  it('writes the level’s auto once measured, though a stage came to the front meanwhile', async () => {
+    holdLevelCommands(() => null)
+    scene.benchmark.mockImplementationOnce(async () => {
+      holdLevelCommands(() => 'A Level Sequence’s stage is in front')
+      return null
+    })
+
+    expect(await runAction('engine.benchmark', { scope: 'level' })).toMatchObject({ ok: true })
+    expect(useLevelStore.getState().level?.settings.engine?.quality?.preset).toBe('auto')
+  })
+
+  // The measured tab closed during the seconds it measured: told done, and nothing was written.
+  it('says the level’s auto was not written once the scene measured closed meanwhile', async () => {
+    scene.benchmark.mockImplementationOnce(async () => {
+      closeLevel()
+      return null
+    })
+
+    expect(await runAction('engine.benchmark', { scope: 'level' })).toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/no longer open/),
+    })
   })
 
   // Offered on the stage, they then failed on a view of the level no tab had open.

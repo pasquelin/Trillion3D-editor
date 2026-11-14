@@ -64,15 +64,35 @@ const withFieldTracks = (binding: unknown): unknown =>
     : binding
 
 /**
+ * Raw bindings with each actor they carry hung under nothing where it hung under an actor they do
+ * not carry — a scene's, whose id an earlier editor kept and built it at the world's root all the
+ * same —: it plays where it did, and no edit hangs one so again (`hangingRefused`).
+ */
+function hungOnCarried(bindings: readonly unknown[]): unknown[] {
+  const carried = new Set(
+    bindings.map(binding =>
+      isPlainRecord(binding) && isPlainRecord(binding.spawn) ? binding.spawn.id : null,
+    ),
+  )
+  return bindings.map(binding => {
+    if (!isPlainRecord(binding) || !isPlainRecord(binding.spawn)) return binding
+    const { spawn } = binding
+    if (typeof spawn.parentId !== 'string' || carried.has(spawn.parentId)) return binding
+    return { ...binding, spawn: { ...spawn, parentId: null } }
+  })
+}
+
+/**
  * An older file brought to this version, raw JSON before the schema reads it, as `levelUpgrade.ts`
- * reads an older scene: a file of version 1 without its playback settings — the project's opening
- * put them on a sequence player first (`project/sequenceMigration.ts`) —, and the tracks it named
- * by what they drove made the field tracks they were (`NAMED_TRACKS`), whatever its version.
+ * reads an older scene, whatever its version: the tracks it named by what they drove made the
+ * field tracks they were (`NAMED_TRACKS`), an actor it carries hung under an actor of a scene hung
+ * under nothing (`hungOnCarried`) — and, of version 1, without its playback settings, the
+ * project's opening put them on a sequence player first (`project/sequenceMigration.ts`).
  */
 export function upgradedSequence(raw: unknown): unknown {
   if (!isPlainRecord(raw)) return raw
   const bindings = Array.isArray(raw.bindings)
-    ? { bindings: raw.bindings.map(withFieldTracks) }
+    ? { bindings: hungOnCarried(raw.bindings.map(withFieldTracks)) }
     : {}
   if (raw.version !== 1) return { ...raw, ...bindings }
   const { loop: _loop, playRate: _rate, pauseAtEnd: _hold, playOnStart: _start, ...film } = raw

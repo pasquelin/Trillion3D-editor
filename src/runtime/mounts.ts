@@ -112,7 +112,6 @@ export function placeMount(object: Object3D, actor: Actor, before?: Actor): void
     const [rx, ry, rz] = placed.rotation
     mount.node.position.set(x, y, z)
     mount.node.rotation.set(rx * DEG, ry * DEG, rz * DEG)
-    return
   }
   poseMount(mount)
 }

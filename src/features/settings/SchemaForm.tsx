@@ -156,12 +156,13 @@ const SchemaRow = memo(function SchemaRow({
   // An angle counted in radians, shown, typed and copied in degrees.
   const simple = simpleOf(schema)
   const shown = shownField(simple, value)
-  // What a control or a paste hands back, as the engine counts it; an exclusive lowest — where a
-  // control stops, a track's end — is no value the engine takes, and nothing is written.
+  // What a control or a paste hands back, as the engine counts it; an open end — where a control
+  // stops, a track's end — is no value the engine takes, and nothing is written.
   const take = (next: unknown, send: (field: string, value: unknown) => void) => {
     const taken = fromShown(simple, next)
-    const lowest = simple.exclusiveMinimum
-    if (typeof taken !== 'number' || lowest === undefined || taken > lowest) send(name, taken)
+    const { exclusiveMinimum = -Infinity, exclusiveMaximum = Infinity } = simple
+    if (typeof taken !== 'number' || (taken > exclusiveMinimum && taken < exclusiveMaximum))
+      send(name, taken)
   }
   return (
     // The right-click on a property: Copy, Paste, and a favourite where the panel keeps them —

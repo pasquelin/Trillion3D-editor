@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import '@/testing/setup-fixtures'
 import { cleanup, fireEvent, render, waitFor } from '@/testing/library-fixtures'
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import type { Object3D } from 'trillion3d'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FIELD_ROW } from '@/components/panelStyles'
 import { registerActions } from '@/core/actions/registry'
 import { DetailsPanel } from '@/features/gui/GuiPanels'
@@ -11,6 +12,7 @@ import { at, createActor, emptyLevel } from '@/model/factory'
 import type { ActorOf } from '@/model/level'
 import { emptySequence, LIGHT_INTENSITY, trackKey, type SequenceTrack } from '@/model/sequence'
 import { newKey } from '@/runtime/sequenceCurve'
+import { useLogStore } from '@/stores/editor'
 import { openLevel, selectActors, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { patchSequencerView } from '@/stores/sequencer'
@@ -18,6 +20,24 @@ import { serveEngineSchema } from '@/testing/engineSchema-fixtures'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
 import { SEQUENCE_ACTIONS } from '../actions'
 import { sequenceDocuments } from '../sequenceDocuments'
+
+/** What a view shows of the actors, by id, as the keyable fields read it; no view while unset. */
+const view = vi.hoisted(() => ({ shown: null as ReadonlyMap<string, Object3D> | null }))
+vi.mock('@/engine/viewportRegistry', async importOriginal => {
+  const original = await importOriginal<typeof import('@/engine/viewportRegistry')>()
+  return {
+    ...original,
+    currentViewport: () => {
+      const { shown } = view
+      if (!shown) return original.currentViewport()
+      return { objectOf: (id: string) => shown.get(id) ?? null, standInOf: () => null }
+    },
+  }
+})
+
+/** A mesh node as the keyable fields read it: the material it wears, by its engine kind. */
+// `as`: a mesh as the keyable fields read it, its material alone.
+const wearing = (kind: string) => ({ isMesh: true, material: { kind } }) as unknown as Object3D
 
 const PATH = 'Sequences/Intro.seq.json'
 const SECOND = 1_000_000
@@ -68,6 +88,7 @@ afterEach(() => {
   cleanup()
   sequenceDocuments.forget(PATH)
   useFrontDocument.setState({ id: null })
+  view.shown = null
 })
 
 const levelId = () => useLevelStore.getState().level?.id ?? null
@@ -176,6 +197,43 @@ describe('the key of a Details row, a sequence in front', () => {
     expect(tracks.map(trackKey)).toEqual(['armLength'])
     expect(tracks[0]?.channels[0]?.keys.map(one => [one.time, one.value])).toEqual([[SECOND, 5]])
     expect(keyOf('cameraCrane.armPitch')?.state).toBe('none')
+  })
+
+  // Seen in a review: two meshes edited together, the anchor in its own phong material, the other
+  // in a file of a class without shininess (its own phong waiting under it): the other's key was
+  // refused, a warning in the log.
+  it('keys only the actors edited together whose material keys the setting', async () => {
+    // `as`: `createActor` answers the union; these are asked for meshes.
+    const mesh = (id: string) => ({ ...(createActor('mesh') as ActorOf<'mesh'>), id })
+    const shiny = (one: ActorOf<'mesh'>): ActorOf<'mesh'> => ({
+      ...one,
+      material: { ...one.material, kind: 'phong' },
+    })
+    const anchor = shiny(mesh('anchor'))
+    const other: ActorOf<'mesh'> = { ...shiny(mesh('other')), materialFile: 'Materials/Flat.mtlx' }
+    view.shown = new Map([
+      [anchor.id, wearing('meshPhong')],
+      [other.id, wearing('meshBasic')],
+    ])
+    openLevel('Scenes/Main.scene.json', { ...emptyLevel('Main'), actors: [other, anchor] })
+    selectActors([other.id, anchor.id])
+    sequenceDocuments.hold(PATH, emptySequence('custom', levelId()))
+    patchSequencerView(PATH, { playhead: SECOND })
+    useLogStore.setState({ entries: [] })
+    render(<DetailsPanel />)
+
+    const key = keyOf('material.shininess')
+    expect(key?.state).toBe('none')
+    if (key) fireEvent.click(key.button)
+
+    await waitFor(() => expect(keyOf('material.shininess')?.state).toBe('keyed'))
+    const bindings = sequenceDocuments.held(PATH).value.bindings
+    expect(bindings.map(one => [one.actorId, one.tracks.map(trackKey)])).toEqual([
+      [anchor.id, ['material.shininess']],
+    ])
+    // Nothing refused: the other is not asked.
+    const told = useLogStore.getState().entries.map(entry => entry.text)
+    expect(told.filter(text => text.includes('keyable'))).toEqual([])
   })
 
   // A place and a turn: each row its three channels of the transform track, the others untouched.

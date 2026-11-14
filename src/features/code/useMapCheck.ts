@@ -1,22 +1,17 @@
 import { useDeferredValue, useMemo } from 'react'
 import { messageOf } from '@shared/guards'
 import { useFilesAnswer } from '@/hooks/useFilesAnswer'
-import { gameModeOf } from '@/model/gameMode'
-import {
-  mapCheck,
-  playedSequences,
-  stagedSequences,
-  wornMaterials,
-  type MapCheckFacts,
-  type MapCheckIssue,
-} from '@/model/mapCheck'
-import { spawnedPawnFile } from '@/model/pawn'
+import { mapCheck, type MapCheckFacts, type MapCheckIssue } from '@/model/mapCheck'
 import { writeLog } from '@/stores/editor'
 import { useLevelStore } from '@/stores/level'
 import { useOpenGameMode } from '@/stores/project'
-import { mapCheckFacts } from './mapCheckFacts'
+import { mapCheckFacts, mapCheckReads } from './mapCheckFacts'
 
 const NONE: readonly MapCheckIssue[] = []
+
+/** A list held as one string, a line a member, and back: an equal list keeps the deps still. */
+const lineOf = (list: readonly string[] | undefined): string => list?.join('\n') ?? ''
+const listOf = (lines: string): string[] => (lines ? lines.split('\n') : [])
 
 /**
  * The open scene's Map Check, its project's game mode with it: the disk read again after every
@@ -26,36 +21,23 @@ const NONE: readonly MapCheckIssue[] = []
  */
 export function useMapCheck(): readonly MapCheckIssue[] {
   const level = useDeferredValue(useLevelStore(state => state.level))
-  // Read again when the scene starts or stops wearing a material, never on a move.
-  const worn = useMemo(() => (level ? wornMaterials(level).join('\n') : ''), [level])
   const game = useOpenGameMode()
-  const start = game?.startSequence
-  // And when a Sequence Player of the scene, or the game mode's start sequence, starts or stops
-  // playing a sequence.
-  const played = useMemo(
-    () => (level ? playedSequences(level, start).join('\n') : ''),
-    [level, start],
-  )
-  const opening = start?.sequence
-  // And when they come in another order: the first claims a file name two sequences share.
-  const staged = useMemo(() => (level ? stagedSequences(level).join('\n') : ''), [level])
-  const mode = level ? gameModeOf(game, level.settings) : undefined
-  // The pawn the scene spawns, whose capsule two starts must not cross.
-  const pawn = mode && spawnedPawnFile(mode.player)
-  // And the interfaces it shows, whose buttons may open a scene or play a sequence when clicked.
-  const gui = mode?.gui.join('\n') ?? ''
+  const reads = useMemo(() => (level ? mapCheckReads(level, game) : null), [level, game])
+  // Read again, never on a move, when the scene starts or stops wearing a material; when a Sequence
+  // Player of the scene, or the game mode's start sequence, starts or stops playing a sequence, or
+  // they come in another order (the first claims a file name two sequences share); when the pawn it
+  // spawns changes, whose capsule two starts must not cross; when it shows another interface, whose
+  // buttons may open a scene or play a sequence when clicked.
+  const worn = lineOf(reads?.worn)
+  const played = lineOf(reads?.played)
+  const staged = lineOf(reads?.staged)
+  const gui = lineOf(reads?.gui)
+  const pawn = reads?.pawn
+  const opening = reads?.opening
   // Another project's files are not this one's: nothing is said until this one is read.
   const facts = useFilesAnswer<MapCheckFacts | null>(
     from =>
-      mapCheckFacts(
-        from,
-        worn ? worn.split('\n') : [],
-        pawn,
-        played ? played.split('\n') : [],
-        staged ? staged.split('\n') : [],
-        opening,
-        gui ? gui.split('\n') : [],
-      ),
+      mapCheckFacts(from, listOf(worn), pawn, listOf(played), listOf(staged), opening, listOf(gui)),
     {
       none: null,
       failed: error => writeLog('error', 'mapCheck', messageOf(error)),

@@ -3,7 +3,7 @@ import type { Material, Mesh, Object3D, SequenceSpec, World } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { createActor, newId } from '@/model/factory'
 import { MaterialProperties, newMaterial, type MaterialAsset } from '@/model/materialAsset'
-import { emptySequence, MATERIAL_COLOR, type Sequence } from '@/model/sequence'
+import { emptySequence, MATERIAL_COLOR, type Sequence, type TrackKind } from '@/model/sequence'
 import { ensureTrack, setKeys } from '@/model/sequenceEdits'
 import { SECOND } from '@shared/domain/time'
 import { testEngine } from '@/testing/engine-fixtures'
@@ -18,7 +18,8 @@ import {
   wearMaterialFile,
 } from './materialFiles'
 import { ownedMaterials } from './ownedMaterials'
-import { createSequencePlayer } from './sequencePlayer'
+import { createSequencePlayer, type SequencePlayerHost } from './sequencePlayer'
+import { createGameSequences, type SequenceStage } from './sequences'
 import { currentValues } from './sequenceValues'
 
 /**
@@ -98,6 +99,35 @@ async function wearing(world: ReturnType<typeof framedWorld>['world']) {
   return { one, other, shared: worn(one) }
 }
 
+/**
+ * A and B, two meshes of one scene wearing `ROCK`, its build held back until `open`: each wears its
+ * own material until then.
+ */
+function wearingLate() {
+  let open: () => void = () => undefined
+  const built = new Promise<void>(done => (open = done))
+  const gated: AssetSource = {
+    ...assets,
+    read: async path => {
+      await built
+      return assets.read(path)
+    },
+  }
+  const { world } = framedWorld()
+  const scene = new testEngine.Scene()
+  const [one, other] = [0, 1].map(() => {
+    const mesh = testEngine.object.mesh(
+      testEngine.geometry.box(1, 1, 1),
+      testEngine.material.meshBasic({}),
+    )
+    scene.add(mesh)
+    wearMaterialFile(testEngine, mesh, ROCK, false, gated, undefined, world)
+    return mesh
+  })
+  if (!one || !other) throw new Error('Two meshes')
+  return { one, other, own: worn(one), otherOwn: worn(other), open }
+}
+
 /** A's material colour keyed from red at 0 s to blue at 1 s. */
 function tinted(): Sequence {
   const made = ensureTrack(
@@ -110,13 +140,13 @@ function tinted(): Sequence {
   return setKeys(red, made.trackId, SECOND, [0, 0, 1], 'linear')
 }
 
-/** The game's player of `sequence` on the meshes standing for A and B. */
-function playing(engine: EngineParts, sequence: Sequence, one: Mesh, other: Mesh) {
+/** What a sequence player plays `sequence` on: the meshes standing for A and B. */
+function hostOf(engine: EngineParts, one: Mesh, other: Mesh): SequencePlayerHost {
   const objects = new Map<string, Object3D>([
     [a.id, one],
     [b.id, other],
   ])
-  return createSequencePlayer('Tint', sequence, {
+  return {
     // `as`: the members of the engine a sequence player reaches, its sequences the engine's own.
     engine: {
       animation: {
@@ -135,8 +165,12 @@ function playing(engine: EngineParts, sequence: Sequence, one: Mesh, other: Mesh
     log: (level, text) => {
       throw new Error(`${level}: ${text}`)
     },
-  })
+  }
 }
+
+/** The game's player of `sequence` on the meshes standing for A and B. */
+const playing = (engine: EngineParts, sequence: Sequence, one: Mesh, other: Mesh) =>
+  createSequencePlayer('Tint', sequence, hostOf(engine, one, other))
 
 /** Lets the player's calls, which wait for the engine's sequence, run. */
 const settle = () => new Promise<void>(done => setTimeout(done, 0))
@@ -235,28 +269,7 @@ describe('a material track on one mesh of a material file several wear', () => {
     const engine = parts
     if (!engine) return ctx.skip()
     files = { [ROCK]: newMaterial() }
-    let open: () => void = () => undefined
-    const built = new Promise<void>(done => (open = done))
-    const gated: AssetSource = {
-      ...assets,
-      read: async path => {
-        await built
-        return assets.read(path)
-      },
-    }
-    const { world } = framedWorld()
-    const scene = new testEngine.Scene()
-    const [one, other] = [0, 1].map(() => {
-      const mesh = testEngine.object.mesh(
-        testEngine.geometry.box(1, 1, 1),
-        testEngine.material.meshBasic({}),
-      )
-      scene.add(mesh)
-      wearMaterialFile(testEngine, mesh, ROCK, false, gated, undefined, world)
-      return mesh
-    })
-    if (!one || !other) throw new Error('Two meshes')
-    const [own, otherOwn] = [worn(one), worn(other)]
+    const { one, other, own, otherOwn, open } = wearingLate()
     const player = playing(engine, tinted(), one, other)
     player.handle.seek(1)
     await settle()
@@ -267,6 +280,44 @@ describe('a material track on one mesh of a material file several wear', () => {
     await expect.poll(() => worn(other)).not.toBe(otherOwn)
     expect(worn(one)).not.toBe(worn(other))
     expect(rgb(worn(one))).toEqual([0, 0, 1])
+    player.dispose()
+  })
+
+  // Seen in review: played before the file had landed — in an exported game, read from the
+  // network —, a field only the file's material has (a physical one's transmission) never played.
+  it('plays a field only the file’s material holds once its first build lands', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    files = { [ROCK]: newMaterial({ ...newMaterial().surface, kind: 'physical' }) }
+    const { one, other, own, open } = wearingLate()
+    expect(Reflect.get(own, 'transmission')).toBeUndefined()
+    const glass: TrackKind = {
+      property: 'field',
+      target: 'material',
+      field: 'transmission',
+      type: 'number',
+    }
+    const made = ensureTrack(
+      { ...emptySequence('custom', 'lvl'), end: 2 * SECOND },
+      a,
+      glass,
+      newId,
+    )
+    const keyed = setKeys(
+      setKeys(made.sequence, made.trackId, 0, [0.25], 'linear'),
+      made.trackId,
+      SECOND,
+      [0.75],
+      'linear',
+    )
+    const player = playing(engine, keyed, one, other)
+    player.handle.seek(1)
+    await settle()
+
+    open()
+    await expect.poll(() => worn(one)).not.toBe(own)
+    await expect.poll(() => Reflect.get(worn(one), 'transmission')).toBeCloseTo(0.75)
+    expect(Reflect.get(worn(other), 'transmission')).toBe(0)
     player.dispose()
   })
 
@@ -341,6 +392,63 @@ describe('a material track on one mesh of a material file several wear', () => {
     unwearMaterialFile(other)
     await settle()
     expect(textures[0]).toHaveBeenCalledOnce()
+  })
+})
+
+describe('a material track played again by a script', () => {
+  // Seen in review: game.playSequence of a sequence playing a colour gave the file's build back as
+  // the old play went, the mesh showing the file's colour until the new play was made.
+  it('keeps the copy on while the play replacing the old one is made, then plays on it', async ctx => {
+    const engine = parts
+    if (!engine) return ctx.skip()
+    files = { [ROCK]: newMaterial() }
+    const { world } = framedWorld()
+    const { one, other, shared } = await wearing(world)
+    const stage: SequenceStage = {
+      lockControls: () => {},
+      hidePawn: () => {},
+      hideHud: () => {},
+      drivePawn: () => {},
+      pressed: () => false,
+      on: () => () => {},
+      loadScene: () => {},
+      blendReads: () => {},
+    }
+    const sequences = createGameSequences(
+      [{ path: 'Sequences/Tint.seq.json', sequence: tinted() }],
+      { players: [], pawn: null },
+      stage,
+      hostOf(engine, one, other),
+    )
+    sequences.start()
+    sequences.launch('Tint', {})?.seek(1)
+    await settle()
+    expect(rgb(worn(one))).toEqual([0, 0, 1])
+
+    sequences.launch('Tint', {})?.seek(0)
+    expect(worn(one)).not.toBe(shared)
+    expect(rgb(worn(one))).toEqual([0, 0, 1])
+    await settle()
+    expect(worn(one)).not.toBe(shared)
+    expect(rgb(worn(one))).toEqual([1, 0, 0])
+    sequences.dispose()
+    expect(worn(one)).toBe(shared)
+  })
+})
+
+describe('a field a play holds on a mesh whose own material lacks it', () => {
+  // The copy took what the mesh's own material held of each field the play writes: one it lacks
+  // left the copy unset there.
+  it('keeps the build’s on the copy made when the file’s first build lands', async () => {
+    files = { [ROCK]: newMaterial({ ...newMaterial().surface, kind: 'physical' }) }
+    const { one, own, open } = wearingLate()
+    const owned = ownedMaterials()
+    owned.own(one, 'transmission')
+
+    open()
+    await expect.poll(() => worn(one)).not.toBe(own)
+    expect(Reflect.get(worn(one), 'transmission')).toBe(0)
+    owned.release()
   })
 })
 

@@ -63,7 +63,7 @@ export function documentTabMenuRows({
         label: t('documents.closeOthers'),
         icon: mdiCloseBoxMultipleOutline,
         tip: HINT_RIGHT(t('documents.closeOthersHint')),
-        // None to close: alone, or a sequence's tab beside the level's, which it keeps.
+        // None to close: the tab is alone.
         disabled: otherTabs([documentId]).length === 0,
       },
       () => closeOtherTabs(documentId),

@@ -581,6 +581,13 @@ describe('a number the engine counts in a unit', () => {
     expect(changed).not.toHaveBeenCalled()
   })
 
+  // Its highest left out, the row took a value past it, which the engine refused.
+  it('stops at an exclusive highest, and writes nothing there', () => {
+    const { input, changed } = draw({ type: 'number', minimum: 0, exclusiveMaximum: 2000 }, 2)
+    fireEvent.change(input, { target: { value: '2500' } })
+    expect(changed).not.toHaveBeenCalled()
+  })
+
   it('offers an unset row whose default is none to any number pasted', () => {
     const field = clipboardFieldOf('speed', { type: 'number', default: null }, undefined)
     expect(field).toMatchObject({ value: undefined, shape: 'number' })

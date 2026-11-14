@@ -6,6 +6,7 @@ import {
   type Sequence,
   type SequenceAnimLane,
   type SequenceAnimSection,
+  type SequenceTrack,
 } from '@/model/sequence'
 import { valueAt } from './sequenceCurve'
 
@@ -45,19 +46,35 @@ export type SequenceFrame = {
   cut: CameraCut | null
 }
 
-export function frameAt(sequence: Sequence, time: Us): SequenceFrame {
-  return {
-    bindings: sequence.bindings.map(binding => {
-      const values: Record<string, ChannelValues> = {}
-      for (const track of binding.tracks)
-        values[trackKey(track)] = track.channels.map(channel =>
-          valueAt(channel.keys, time, channel),
-        )
-      const lanes = binding.animation?.lanes
-      return { actorId: binding.actorId, values, ...(lanes ? { animation: { lanes, time } } : {}) }
-    }),
-    cut: cutAt(sequence.cuts, time),
+/**
+ * The tracks a frame reads, by actor: what reads a few of them only (an aiming camera's place, each
+ * frame) evaluates none of the others.
+ */
+export type TrackPick = (actorId: string, track: SequenceTrack) => boolean
+
+/**
+ * `sequence` read at `time`; with `pick`, only the tracks it picks — a binding none of whose tracks
+ * it picks left out, and the Skeletal Animation sections, no track, with it.
+ */
+export function frameAt(sequence: Sequence, time: Us, pick?: TrackPick): SequenceFrame {
+  const bindings: BindingFrame[] = []
+  for (const binding of sequence.bindings) {
+    const values: Record<string, ChannelValues> = {}
+    let picked = false
+    for (const track of binding.tracks) {
+      if (pick && !pick(binding.actorId, track)) continue
+      picked = true
+      values[trackKey(track)] = track.channels.map(channel => valueAt(channel.keys, time, channel))
+    }
+    if (pick && !picked) continue
+    const lanes = pick ? undefined : binding.animation?.lanes
+    bindings.push({
+      actorId: binding.actorId,
+      values,
+      ...(lanes ? { animation: { lanes, time } } : {}),
+    })
   }
+  return { bindings, cut: cutAt(sequence.cuts, time) }
 }
 
 /**

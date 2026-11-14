@@ -1,8 +1,10 @@
 import type { Object3D } from 'trillion3d'
 import { act } from '@/core/actions/registry'
+import type { Viewport } from '@/engine/viewport'
 import { currentViewport } from '@/engine/viewportRegistry'
-import type { Actor } from '@/model/level'
-import type { Sequence, SequenceBinding } from '@/model/sequence'
+import { actorsById, subtreeIds } from '@/model/hierarchy'
+import type { Actor, Level } from '@/model/level'
+import { carriedFamily, type Sequence, type SequenceBinding } from '@/model/sequence'
 import { sequencerViewOf, useSequencer, useSequencerView } from '@/stores/sequencer'
 import { heldSequence, sequenceDocuments } from './sequenceDocuments'
 
@@ -15,14 +17,42 @@ export const carriedIn = (sequence: Sequence | null, id: string): Actor | null =
   bindingCarrying(sequence, id)?.spawn ?? null
 
 /**
- * What the view the actions reach shows of the actor `id` `sequence` binds: the stand-in of one it
- * carries — an actor of the scene may share its id, the binding being the carried one's —, else the
- * scene's; null with no view, or none there. What its keyable fields are read against.
+ * The actors « Convert to Spawnable » (`spawn`) or « Convert to Possessable » takes for `ids`: each
+ * with every actor hung below it — in `level`, the scene, going in; in what `sequence` carries,
+ * going back —, once each. What `spawnableRefusal` is asked of, by the action and its button alike.
+ */
+export function convertedFamily(
+  level: Level,
+  sequence: Sequence | null,
+  ids: readonly string[],
+  spawn: boolean,
+): Actor[] {
+  if (!spawn)
+    return carriedFamily(sequence ?? { bindings: [] }, ids).flatMap(
+      id => carriedIn(sequence, id) ?? [],
+    )
+  const byId = actorsById(level)
+  return [...new Set(ids.flatMap(id => subtreeIds(level, id)))].flatMap(id => byId.get(id) ?? [])
+}
+
+/**
+ * What `viewport` shows of the actor `id` a sequence binds: the stand-in of one it carries
+ * (`carried`) — an actor of the scene may share its id, the binding being the carried one's —, else
+ * the scene's; null where it shows none.
+ */
+export const boundObject = (
+  viewport: Pick<Viewport, 'standInOf' | 'objectOf'>,
+  id: string,
+  carried: boolean,
+): Object3D | null => (carried ? viewport.standInOf(id) : viewport.objectOf(id))
+
+/**
+ * What the view the actions reach shows of the actor `id` `sequence` binds (`boundObject`); null
+ * with no view, or none there. What its keyable fields are read against.
  */
 export function shownObject(sequence: Sequence | null, id: string): Object3D | null {
   const viewport = currentViewport()
-  if (!viewport) return null
-  return carriedIn(sequence, id) ? viewport.standInOf(id) : viewport.objectOf(id)
+  return viewport ? boundObject(viewport, id, carriedIn(sequence, id) !== null) : null
 }
 
 /** `carriedIn` the sequence `path`, as the editor holds it now. */

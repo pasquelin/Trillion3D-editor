@@ -1,8 +1,24 @@
 import type { Us } from '@shared/domain/time'
 import type { Actor } from '@/model/level'
-import type { Sequence, SequenceAudio, SequenceEvent, SequenceSub } from '@/model/sequence'
+import type {
+  Sequence,
+  SequenceAudio,
+  SequenceEvent,
+  SequenceSub,
+  SequenceTrack,
+} from '@/model/sequence'
 import { movedChannel } from './sequenceCurve'
-import { frameAt, type BindingFrame, type ChannelValues, type SequenceFrame } from './sequenceEval'
+import {
+  frameAt,
+  type BindingFrame,
+  type ChannelValues,
+  type SequenceFrame,
+  type TrackPick,
+} from './sequenceEval'
+
+/** Whether `track` keys anything: one with no key plays nothing. */
+export const hasKeys = (track: SequenceTrack): boolean =>
+  track.channels.some(channel => channel.keys.length > 0)
 
 /**
  * A sequence with the sub-sequences it plays — the Subsequences and Shots tracks: each one
@@ -122,10 +138,7 @@ export function composeSequence(
   )
   const movedIds = new Set(
     sequence.bindings.flatMap(binding =>
-      binding.tracks.some(
-        track =>
-          track.property === 'transform' && track.channels.some(channel => channel.keys.length),
-      )
+      binding.tracks.some(track => track.property === 'transform' && hasKeys(track))
         ? [binding.actorId]
         : [],
     ),
@@ -222,18 +235,23 @@ export const playsAt = (pass: SequencePass, time: Us): boolean =>
 /**
  * The composed sequence read at one instant, each pass on air there over those it writes after
  * (`passes`): of two sub-sequences of one bias on air together, the one that started last speaks
- * over the other, as the later cut does (`cutAt`).
+ * over the other, as the later cut does (`cutAt`). With `pick`, only the tracks it picks
+ * (`frameAt`).
  */
-export function composedFrameAt(composed: ComposedSequence, time: Us): SequenceFrame {
+export function composedFrameAt(
+  composed: ComposedSequence,
+  time: Us,
+  pick?: TrackPick,
+): SequenceFrame {
   let frame: SequenceFrame | null = null
   for (let at = composed.passes.length - 1; at >= 0; at--) {
     const pass = composed.passes[at]
     if (!pass || !playsAt(pass, time)) continue
-    const own = frameAt(pass.sequence, time - pass.shift)
+    const own = frameAt(pass.sequence, time - pass.shift, pick)
     frame = frame ? merged(frame, own) : own
   }
   // The outer sequence's own pass plays everywhere: a frame is always found.
-  return frame ?? frameAt(composed.sequence, time)
+  return frame ?? frameAt(composed.sequence, time, pick)
 }
 
 /** The sub-sequences `sequence` names that `lookup` cannot give yet: what the editor reads. */
