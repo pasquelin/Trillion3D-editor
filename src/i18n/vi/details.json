@@ -8,6 +8,7 @@
       "bone": "Xương",
       "springArm": "Cần lò xo",
       "cameraRail": "Ray camera",
+      "cameraCrane": "Cần cẩu camera",
       "bodyCapsule": "Viên nang",
       "playerStart": "Điểm xuất phát người chơi",
       "trigger": "Bộ kích hoạt",
@@ -606,6 +607,23 @@
       "removePointHint": "Gỡ điểm này: đường cong nối điểm trước với điểm sau",
       "keepTwo": "Một ray giữ ít nhất hai điểm: hãy thêm một điểm trước khi gỡ một điểm",
       "pointsDiffer": "Các ray đã chọn không có cùng các điểm: hãy chỉ chọn một ray để chỉnh sửa."
+    },
+    "cameraCrane": {
+      "title": "Điều khiển cần cẩu",
+      "fields": {
+        "armLength": "Độ dài cần (m)",
+        "armPitch": "Độ nghiêng cần (°)",
+        "armYaw": "Độ xoay ngang của cần (°)",
+        "lockMountPitch": "Khóa độ nghiêng giá đỡ theo cần",
+        "lockMountYaw": "Khóa độ xoay ngang giá đỡ theo cần"
+      },
+      "fieldHints": {
+        "armLength": "Khoảng cách từ trục xoay, cao hơn đế 0,7 m, đến đầu cần, nơi giá đỡ treo bên dưới cùng camera mà nó mang. Một chuỗi cảnh làm hoạt ảnh giá trị này bằng track Độ dài cần",
+        "armPitch": "Cần nghiêng bao nhiêu: dương thì đầu cần nâng lên, âm thì hạ xuống, 0 là nằm ngang. Một chuỗi cảnh làm hoạt ảnh giá trị này bằng track Độ nghiêng cần để nâng hoặc hạ cẩu",
+        "armYaw": "Cần xoay quanh đế bao nhiêu, như một actor xoay quanh Y: dương sang trái, 0 thẳng phía trước đế (−Z). Một chuỗi cảnh làm hoạt ảnh giá trị này bằng track Độ xoay ngang của cần để quét ngang",
+        "lockMountPitch": "Bật thì giá đỡ nghiêng theo cần và hướng camera theo chiều của cần; tắt thì giá đỡ giữ nằm ngang",
+        "lockMountYaw": "Bật thì giá đỡ xoay theo cần và hướng camera theo chiều cần chỉ; tắt thì giá đỡ luôn nhìn thẳng phía trước đế"
+      }
     },
     "bodyCapsule": {
       "categories": {

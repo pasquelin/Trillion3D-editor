@@ -68,8 +68,9 @@ const PARTICLE_EFFECT = actor('particleEffect')
 const AMBIENT_SOUND = actor('ambientSound')
 const AUDIO_VOLUME = actor('audioVolume')
 const SEQUENCE_PLAYER = actor('sequencePlayer')
-// A cinematic rig: the rail a camera glides along, its camera on it.
+// The cinematic rigs, each with its camera on it: the rail a camera glides along, the crane's arm.
 const CAMERA_RAIL = actor('cameraRail')
+const CAMERA_CRANE = actor('cameraCrane')
 
 export const ALL_ITEMS: PlaceItem[] = [
   GROUP,
@@ -84,6 +85,7 @@ export const ALL_ITEMS: PlaceItem[] = [
   AUDIO_VOLUME,
   SEQUENCE_PLAYER,
   CAMERA_RAIL,
+  CAMERA_CRANE,
   ...SHAPE_ITEMS,
   ...LIGHT_ITEMS,
 ]
@@ -122,7 +124,7 @@ export const ITEMS_BY_CATEGORY: Record<string, PlaceItem[]> = {
   volumes: [TRIGGER, CONSTRAINT, AUDIO_VOLUME],
   effects: [PARTICLE_EFFECT],
   audio: [AMBIENT_SOUND, AUDIO_VOLUME],
-  cinematic: [SEQUENCE_PLAYER, CAMERA, CAMERA_RAIL],
+  cinematic: [SEQUENCE_PLAYER, CAMERA, CAMERA_RAIL, CAMERA_CRANE],
 }
 
 /** The MIME type a Place Actors item is dragged with; the viewport places it where it lands. */

@@ -75,7 +75,10 @@
       "active": "Etkin",
       "animation": "Animasyon",
       "spawned": "Oluşturuldu",
-      "mountPosition": "Ray üzerindeki konum"
+      "mountPosition": "Ray üzerindeki konum",
+      "armLength": "Kol uzunluğu",
+      "armPitch": "Kol eğimi",
+      "armYaw": "Kol yatay dönüşü"
     },
     "propertyHint": {
       "transform": "Aktörün durduğu yer, nasıl döndüğü ve boyutu; eksen eksen",
@@ -83,7 +86,10 @@
       "active": "Parçacık efektini bir anahtardan diğerine etkinleştirir veya devre dışı bırakır: 0’da doğuş durur, parçacıklar ömrünü tamamlar",
       "animation": "Karakterin oynattığı klipler, bant üzerinde bloklar halinde, kendi animasyonunun üzerine: birbirlerine ve kendi animasyonuna karışırlar",
       "spawned": "Sekansın oluşturduğu aktörü bir anahtardan diğerine var eder: 0’da dünyadan çıkar — çizilmez, ışık vermez, ses çıkarmaz —, 1’de izlerinin verdiği poza geri döner. Bu iz olmadan, oynatmanın başlamasından durmasına kadar var olur — alt sekansta, bölümü boyunca",
-      "mountPosition": "Rayın taşıyıcısının ve taşıdığı kameranın durduğu yer, uzunluğa göre ilk noktadaki 0’dan son noktadaki 1’e kadar: kamera kaydırma çekimi"
+      "mountPosition": "Rayın taşıyıcısının ve taşıdığı kameranın durduğu yer, uzunluğa göre ilk noktadaki 0’dan son noktadaki 1’e kadar: kamera kaydırma çekimi",
+      "armLength": "Vinç kolunun, montajı ve taşıdığı kamerayı pivottan itibaren metre cinsinden ne kadar uzağa taşıdığı",
+      "armPitch": "Vinç kolunun derece cinsinden ne kadar eğildiği: pozitifse ucu yükselir ve kamerayı yukarı taşır",
+      "armYaw": "Vinç kolunun taban etrafında derece cinsinden ne kadar döndüğü: pozitif sola doğru, kamerayı da birlikte döndürür"
     },
     "fieldHint": "Aktörün {{name}} motor ayarı, sekansın akışı boyunca anahtarlarla canlandırılır",
     "unbind": "{{name}} öğesini sekanstan kaldır",
@@ -184,7 +190,10 @@
       "b": "Mavi",
       "active": "Etkin",
       "spawned": "Oluşturuldu",
-      "mountPosition": "Ray üzerindeki konum"
+      "mountPosition": "Ray üzerindeki konum",
+      "armLength": "Kol uzunluğu",
+      "armPitch": "Kol eğimi",
+      "armYaw": "Kol yatay dönüşü"
     },
     "channelHint": {
       "locationX": "Bu anda aktörün X ekseninde, metre cinsinden durduğu yer",
@@ -202,7 +211,10 @@
       "b": "Bu anda renkteki mavinin payı, 0 ile 1 arasında",
       "active": "İşaretliyse efekt bu anahtardan itibaren parçacık üretir; işaret kaldırılmışsa üretmeyi keser ve uçuştaki parçacıklar ömrünü tamamlar",
       "spawned": "İşaretliyse aktör bu anahtardan itibaren dünyadadır; işaretli değilse sonraki anahtara kadar dünyadan çıkar",
-      "mountPosition": "Bu anda taşıyıcının durduğu yerin ray uzunluğundaki payı: ilk noktada 0, son noktada 1"
+      "mountPosition": "Bu anda taşıyıcının durduğu yerin ray uzunluğundaki payı: ilk noktada 0, son noktada 1",
+      "armLength": "Kolun bu andaki uzunluğu, pivottan itibaren metre cinsinden",
+      "armPitch": "Kolun bu andaki eğimi, derece cinsinden: pozitif yukarı doğru",
+      "armYaw": "Kolun bu andaki yatay dönüşü, derece cinsinden: pozitif sola doğru"
     },
     "arrive": "Varış eğimi (/sn)",
     "arriveHint": "Eğri anahtara vardığında değerin saniyede ne kadar değiştiği: 0 düz, pozitif yükselirken, negatif alçalırken.",

@@ -636,6 +636,44 @@ const CameraRailActor = ActorBase.extend({
 })
 
 /**
+ * A camera crane, the reference editor's Camera Rig Crane: a base on the ground, an arm pivoting
+ * on it — swung round the base, tilted up or down — and a mount under the arm's end, which what
+ * hangs under the crane — a camera — rides (`mountOf`). A shot is keyed by the arm's length,
+ * pitch and yaw. Drawn in the editor alone.
+ */
+const CameraCraneActor = ActorBase.extend({
+  kind: z.literal('cameraCrane'),
+  armLength: z
+    .number()
+    .min(0)
+    .describe(
+      "The arm's length, metres from its pivot (0.7 m above the base) out to its end, the mount hanging 0.15 m under it; 5 on a new crane. Keyed by a sequence (its armLength track)",
+    ),
+  armPitch: z
+    .number()
+    .describe(
+      "The arm's tilt, degrees: positive raises its end, negative lowers it, 0 level. Keyed by a sequence (its armPitch track) for a crane up or down",
+    ),
+  armYaw: z
+    .number()
+    .describe(
+      "The arm's swing round the base, degrees about its vertical axis as an actor turns about Y: positive to the left, 0 along the base's −Z. Keyed by a sequence (its armYaw track) for a sweep",
+    ),
+  lockMountPitch: z
+    .boolean()
+    .optional()
+    .describe(
+      'On, the mount tilts with the arm, pitching its camera the way the arm points; off by default, it stays level',
+    ),
+  lockMountYaw: z
+    .boolean()
+    .optional()
+    .describe(
+      "On, the mount swings with the arm, turning its camera the way the arm points; off by default, it keeps facing the base's −Z",
+    ),
+})
+
+/**
  * The pawn's body as the physics holds it: the capsule the character walks and collides with, its
  * origin its centre; what hangs under it (its model) rides it. Its fields are the engine's
  * character fields of its size, by their engine names.
@@ -1044,6 +1082,7 @@ const ActorUnion = z.discriminatedUnion('kind', [
   BoneActor,
   SpringArmActor,
   CameraRailActor,
+  CameraCraneActor,
   BodyCapsuleActor,
   PlayerStartActor,
   TriggerActor,

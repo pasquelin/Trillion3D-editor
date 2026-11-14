@@ -175,6 +175,16 @@ export function createActor(
         ],
         mountPosition: 0,
       }
+    // The reference's crane at rest: an arm of five metres, level, reaching out along −Z.
+    case 'cameraCrane':
+      return {
+        ...base(options.name ?? 'Camera Crane'),
+        kind,
+        transform: IDENTITY,
+        armLength: 5,
+        armPitch: 0,
+        armYaw: 0,
+      }
     case 'bodyCapsule':
       return { ...base(options.name ?? 'Capsule'), kind, transform: at([0, 0.9, 0]) }
     case 'playerStart':
@@ -228,13 +238,20 @@ export function createActor(
   }
 }
 
+/** A camera rig: an actor a new camera comes on, its mount carrying it (`rigCamera`). */
+type CameraRig = ActorOf<'cameraRail' | 'cameraCrane'>
+
+export const isCameraRig = (actor: Actor): actor is CameraRig =>
+  actor.kind === 'cameraRail' || actor.kind === 'cameraCrane'
+
 /**
- * The camera a new camera rail comes with, on its mount: at a person's eye height above the rail,
- * looking along it (−Z) — a dolly shot as soon as its mount position is keyed.
+ * The camera a new camera rig comes with, on its mount (`mountOf`), looking along −Z: a rail's at a
+ * person's eye height above it — a dolly shot as soon as its mount position is keyed —, a crane's
+ * on the mount itself, out ahead with the arm at rest.
  */
-export const railCamera = (rail: ActorOf<'cameraRail'>): ActorOf<'camera'> => ({
-  ...cameraActor('Camera', at([0, 1.6, 0])),
-  parentId: rail.id,
+export const rigCamera = (rig: CameraRig): ActorOf<'camera'> => ({
+  ...cameraActor('Camera', rig.kind === 'cameraRail' ? at([0, 1.6, 0]) : IDENTITY),
+  parentId: rig.id,
 })
 
 /** What each component carries when it is added: what the Details panel's resets go back to. */

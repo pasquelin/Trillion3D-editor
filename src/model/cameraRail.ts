@@ -6,7 +6,7 @@ import {
   resolveSegments,
 } from '#engine/packages/sdk-core/src/world/spline/curve.ts'
 import type { ActorOf, Transform, Vec3 } from './level'
-import { eulerOf, tidy } from './transforms'
+import { poseTransform, uprightTurn } from './transforms'
 
 /**
  * A camera rail's curve, the reference editor's Camera Rig Rail, by the engine's own spline maths:
@@ -86,29 +86,17 @@ function facing(direction: Float64Array, out: Float64Array): Float64Array {
   const z = direction[2]
   const flat = Math.hypot(x, z)
   if (flat + Math.abs(y) < 1e-12) return out.fill(0, 3, 6).fill(1, 6, 7)
-  // Half the angles: a quaternion turns by twice its own.
-  const yaw = (flat < 1e-12 ? 0 : Math.atan2(-x, -z)) / 2
-  const pitch = Math.atan2(y, flat) / 2
-  out[3] = Math.cos(yaw) * Math.sin(pitch)
-  out[4] = Math.sin(yaw) * Math.cos(pitch)
-  out[5] = -Math.sin(yaw) * Math.sin(pitch)
-  out[6] = Math.cos(yaw) * Math.cos(pitch)
-  return out
+  return uprightTurn(flat < 1e-12 ? 0 : Math.atan2(-x, -z), Math.atan2(y, flat), out)
 }
 
 /** Where a camera rail's mount stands in its frame, as its document says: what its children hang
  *  at (`mountOf`). */
-export function railMount(rail: ActorOf<'cameraRail'>): Transform {
-  const lock = rail.lockOrientation === true
-  const [x = 0, y = 0, z = 0, qx = 0, qy = 0, qz = 0, qw = 1] = railPose(
-    railCurve(rail.points),
-    rail.mountPosition,
-    lock,
-    new Float64Array(7),
+export const railMount = (rail: ActorOf<'cameraRail'>): Transform =>
+  poseTransform(
+    railPose(
+      railCurve(rail.points),
+      rail.mountPosition,
+      rail.lockOrientation === true,
+      new Float64Array(7),
+    ),
   )
-  return {
-    position: [tidy(x), tidy(y), tidy(z)],
-    rotation: lock ? eulerOf([qx, qy, qz, qw]) : [0, 0, 0],
-    scale: [1, 1, 1],
-  }
-}

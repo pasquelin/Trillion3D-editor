@@ -7,6 +7,7 @@ import {
   mdiCreation,
   mdiArrowTopRightThin,
   mdiBone,
+  mdiCrane,
   mdiCubeScan,
   mdiCylinder,
   mdiFolderOutline,
@@ -65,6 +66,8 @@ export const KIND_ICONS: Record<ActorKind, string> = {
   springArm: mdiArrowTopRightThin,
   // The rail as the view draws it: a curve through its points.
   cameraRail: mdiVectorCurve,
+  // The crane as the view draws it: an arm swung out over its base.
+  cameraCrane: mdiCrane,
   bodyCapsule: mdiPill,
   playerStart: mdiAccountOutline,
   trigger: mdiTarget,
@@ -92,6 +95,7 @@ export const KIND_TINTS: Record<ActorKind, { ink: string; tile: string }> = {
   springArm: { ink: 'text-danger', tile: 'bg-danger/15' },
   // A cinematic rig, in the sequences' hue as the view draws it.
   cameraRail: { ink: 'text-domain-sequences', tile: 'bg-domain-sequences/15' },
+  cameraCrane: { ink: 'text-domain-sequences', tile: 'bg-domain-sequences/15' },
   bodyCapsule: { ink: 'text-info', tile: 'bg-info/15' },
   playerStart: { ink: 'text-accent-ink', tile: 'bg-accent-ink/15' },
   trigger: { ink: 'text-domain-skyboxes', tile: 'bg-domain-skyboxes/15' },

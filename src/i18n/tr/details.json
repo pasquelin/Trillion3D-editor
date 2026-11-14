@@ -8,6 +8,7 @@
       "bone": "Kemik",
       "springArm": "Yaylı kol",
       "cameraRail": "Kamera rayı",
+      "cameraCrane": "Kamera vinci",
       "bodyCapsule": "Kapsül",
       "playerStart": "Oyuncu başlangıcı",
       "trigger": "Tetikleyici",
@@ -606,6 +607,23 @@
       "removePointHint": "Bu noktayı kaldırır: eğri önceki noktayı sonraki noktaya bağlar",
       "keepTwo": "Bir ray en az iki nokta tutar: birini kaldırmadan önce bir tane ekleyin",
       "pointsDiffer": "Seçilen raylar aynı noktalara sahip değil: düzenlemek için yalnızca birini seçin."
+    },
+    "cameraCrane": {
+      "title": "Vinç kontrolleri",
+      "fields": {
+        "armLength": "Kol uzunluğu (m)",
+        "armPitch": "Kol eğimi (°)",
+        "armYaw": "Kol yatay dönüşü (°)",
+        "lockMountPitch": "Montaj eğimi kola kilitli",
+        "lockMountYaw": "Montaj yatay dönüşü kola kilitli"
+      },
+      "fieldHints": {
+        "armLength": "Pivottan, tabanın 0,7 m üzerinden, kolun ucuna olan mesafe; montaj, taşıdığı kamerayla birlikte bu ucun altında asılı durur. Bir sekans bunu Kol uzunluğu iziyle canlandırır",
+        "armPitch": "Kolun ne kadar eğildiği: pozitifse ucu yükselir, negatifse alçalır, 0 ise yataydır. Bir sekans bunu Kol eğimi iziyle canlandırır; vinçle yükselme ya da alçalma için kullanılır",
+        "armYaw": "Kolun taban etrafında ne kadar döndüğü, bir aktörün Y ekseni etrafında dönmesi gibi: pozitif sola doğru, 0 tabanın tam önünde (−Z). Bir sekans bunu Kol yatay dönüşü iziyle canlandırır; geniş bir tarama çekimi için kullanılır",
+        "lockMountPitch": "Açıkken montaj kolla birlikte eğilir ve kamerayı kolun gittiği yöne çevirir; kapalıyken yatay kalır",
+        "lockMountYaw": "Açıkken montaj kolla birlikte döner ve kamerayı kolun baktığı yöne çevirir; kapalıyken hep tabanın tam önüne bakar"
+      }
     },
     "bodyCapsule": {
       "categories": {
