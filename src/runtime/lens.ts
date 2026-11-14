@@ -1,5 +1,6 @@
 import type { Camera, CameraPostProcessSettings } from 'trillion3d'
-import type { ActorOf, JsonValue } from '@/model/level'
+import type { ActorOf, JsonValue, Vec3 } from '@/model/level'
+import { TO_DEGREES } from '@shared/vec3'
 
 /**
  * A camera actor's optics — its projection, field of view or orthographic height, near and far
@@ -16,6 +17,114 @@ const NEAR = 0.1
 const FAR = 2000
 /** The shape a constrained picture keeps when the actor names none: 16:9. */
 export const WIDESCREEN = 16 / 9
+
+/** A filmback: its width and height in millimetres. */
+type Sensor = { width: number; height: number }
+
+/**
+ * The reference's filmback presets a camera's sensor is picked among, the common ones only, by
+ * name; any other size is a custom one.
+ */
+export const SENSORS = {
+  digitalFilm: { width: 23.76, height: 13.365 },
+  dslr: { width: 36, height: 20.25 },
+  fullFrame: { width: 36, height: 24 },
+  super35: { width: 24.89, height: 18.66 },
+  apsc: { width: 22.2, height: 14.8 },
+  microFourThirds: { width: 17.3, height: 13 },
+  imax: { width: 70.41, height: 52.63 },
+} satisfies Record<string, Sensor>
+type SensorPreset = keyof typeof SENSORS
+/** The presets in the order a list offers them. */
+export const SENSOR_PRESETS = Object.keys(SENSORS).filter(
+  (name): name is SensorPreset => name in SENSORS,
+)
+
+/** The reference's default filmback, the 16:9 digital film's. */
+export const DEFAULT_SENSOR_PRESET: SensorPreset = 'digitalFilm'
+const DEFAULT_SENSOR: Sensor = SENSORS[DEFAULT_SENSOR_PRESET]
+
+export const sensorOf = (actor: ActorOf<'camera'>): Sensor => ({
+  width: actor.sensorWidth ?? DEFAULT_SENSOR.width,
+  height: actor.sensorHeight ?? DEFAULT_SENSOR.height,
+})
+
+/** The preset `sensor` is the size of, or null for a custom one. */
+export const presetOf = (sensor: Sensor): SensorPreset | null =>
+  SENSOR_PRESETS.find(
+    name => SENSORS[name].width === sensor.width && SENSORS[name].height === sensor.height,
+  ) ?? null
+
+/**
+ * The vertical field, in degrees, a lens of `focalLength` millimetres gives on a sensor
+ * `sensorHeight` high — the engine's `fov` is top to bottom (`Camera.fov`). It is the reference's
+ * horizontal field on its width wherever the picture has the sensor's shape; on another, the
+ * height is kept and the width follows, as the engine frames.
+ */
+const fovOfLens = (focalLength: number, sensorHeight: number): number =>
+  2 * Math.atan(sensorHeight / (2 * focalLength)) * TO_DEGREES
+
+/** The field the camera draws: its lens's where it has a focal length, its own `fov` otherwise. */
+export function fovOf(actor: ActorOf<'camera'>): number {
+  const { focalLength } = actor
+  return focalLength === undefined ? actor.fov : fovOfLens(focalLength, sensorOf(actor).height)
+}
+
+/**
+ * The shape a constrained picture keeps: with a lens, the sensor's, as the reference's cine
+ * camera; else the one it names.
+ */
+export function aspectOf(actor: ActorOf<'camera'>): number {
+  if (actor.focalLength === undefined) return actor.aspectRatio ?? WIDESCREEN
+  const { width, height } = sensorOf(actor)
+  return width / height
+}
+
+/** The reference cine camera's own lens where the actor names none. */
+const APERTURE = 2.8
+const BLADES = 7
+/** Metres in focus where a manual focus names none. */
+export const FOCUS_DISTANCE = 10
+
+/**
+ * What a camera sets of the world's depth of field while it is the view: the distance in focus —
+ * a fixed one, or one measured to an actor —, how that distance eases, and its lens. Null where it
+ * focuses nothing of its own (method none, or an orthographic camera, which has no lens).
+ */
+export type Focus = {
+  /** Metres in focus; with a tracked actor, where it starts until the actor is found. */
+  distance: number
+  /** The actor tracked, by id, and the point on it in its own frame; null for a manual focus. */
+  tracked: { actorId: string; offset: Vec3 } | null
+  /** How fast the distance eases to a new one (`focusSmoothing`); 0 at once. */
+  smoothing: number
+  aperture: number
+  bladeCount: number
+  /** The sensor's height: the pass's sensor is that high at the shape the picture is drawn at. */
+  sensorHeight: number
+}
+
+const NO_OFFSET: Vec3 = [0, 0, 0]
+
+export function focusOf(actor: ActorOf<'camera'>): Focus | null {
+  const method = actor.focusMethod ?? 'none'
+  if (method === 'none' || actor.projection === 'orthographic') return null
+  const tracked =
+    method === 'tracking' && actor.focusActor
+      ? { actorId: actor.focusActor, offset: actor.focusOffset ?? NO_OFFSET }
+      : null
+  return {
+    distance: actor.focusDistance ?? FOCUS_DISTANCE,
+    tracked,
+    smoothing: actor.focusSmoothing ?? 0,
+    aperture: actor.aperture ?? APERTURE,
+    bladeCount: actor.bladeCount ?? BLADES,
+    sensorHeight: sensorOf(actor).height,
+  }
+}
+
+/** What the lens rows show for a camera that names none: the reference cine camera's own. */
+export const LENS_DEFAULTS = { focalLength: 35, aperture: APERTURE, bladeCount: BLADES }
 
 export type Lens = {
   projection: 'perspective' | 'orthographic'
@@ -37,13 +146,13 @@ export type Lens = {
 
 export const lensOf = (actor: ActorOf<'camera'>): Lens => ({
   projection: actor.projection ?? 'perspective',
-  fov: actor.fov,
+  fov: fovOf(actor),
   near: actor.near ?? NEAR,
   far: actor.far ?? FAR,
   zoom: actor.zoom ?? 1,
   halfHeight: (actor.orthoHeight ?? ORTHO_HEIGHT) / 2,
   overscan: actor.overscan ?? 0,
-  aspect: actor.constrainAspectRatio ? (actor.aspectRatio ?? WIDESCREEN) : null,
+  aspect: actor.constrainAspectRatio ? aspectOf(actor) : null,
   post: actor.postProcess ?? null,
   postWeight: actor.postProcessWeight ?? 1,
 })

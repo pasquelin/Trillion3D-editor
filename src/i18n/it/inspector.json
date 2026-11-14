@@ -159,7 +159,18 @@
       "alphaCutoff": "Soglia di ritaglio",
       "overscan": "Sovrascansione",
       "constrainAspectRatio": "Mantieni le proporzioni",
-      "aspectRatio": "Proporzioni (L/A)"
+      "aspectRatio": "Proporzioni (L/A)",
+      "focalLength": "Lunghezza focale (mm)",
+      "sensorPreset": "Sensore",
+      "sensorWidth": "Larghezza del sensore (mm)",
+      "sensorHeight": "Altezza del sensore (mm)",
+      "aperture": "Apertura (f/)",
+      "bladeCount": "Lamelle",
+      "focusMethod": "Metodo",
+      "focusDistance": "Distanza (m)",
+      "focusSmoothing": "Transizione (velocità)",
+      "focusActor": "Attore inseguito",
+      "focusOffset": "Punto a fuoco (m)"
     },
     "fieldHints": {
       "name": "Il nome dell’attore nell’Outliner; uno script lo ritrova con game.find",
@@ -273,7 +284,18 @@
       "alphaCutoff": "L’alpha sotto il quale un pixel scompare, da 0 a 1.",
       "overscan": "Quanto la vista disegna oltre il proprio campo, da 0 a 1: mostra di più attorno allo stesso centro, alla stessa dimensione. Utile per reinquadrare o stabilizzare un’inquadratura in seguito.",
       "constrainAspectRatio": "Mantiene l’immagine di questa camera nelle proprie proporzioni, con bande nere intorno, qualunque sia lo schermo: un piano cinematografico resta 2,39:1 su un monitor 16:10.",
-      "aspectRatio": "La larghezza sull’altezza che l’immagine conserva quando le proporzioni sono mantenute: 1,78 per 16:9, 2,39 per il cinemascope, 1 per un quadrato."
+      "aspectRatio": "La larghezza sull’altezza che l’immagine conserva quando le proporzioni sono mantenute: 1,78 per 16:9, 2,39 per il cinemascope, 1 per un quadrato.",
+      "focalLength": "La lunghezza focale dell’obiettivo, in millimetri: corta, abbraccia un campo ampio; lunga, avvicina come un teleobiettivo. Se indicata, dà l’angolo di campo insieme all’altezza del sensore; se vuota, l’angolo di campo si regola a mano.",
+      "sensorPreset": "Il formato di pellicola o di sensore della camera, tra i più comuni: ne fissa le due dimensioni. A parità di lunghezza focale, un sensore più grande mostra un campo più ampio. «Personalizzato» mantiene le dimensioni inserite.",
+      "sensorWidth": "La larghezza del sensore, in millimetri: con una lunghezza focale, l’immagine che mantiene le sue proporzioni assume la forma del sensore, e anche la profondità di campo la legge.",
+      "sensorHeight": "L’altezza del sensore, in millimetri: insieme alla lunghezza focale, dà l’angolo di campo verticale della camera.",
+      "aperture": "Il numero f dell’obiettivo durante la messa a fuoco: basso (f/1,4), solo il piano a fuoco è nitido e il resto sfuma; alto (f/16), quasi tutto resta nitido.",
+      "bladeCount": "Il numero di lamelle del diaframma: danno forma alle macchie di luce sfocate, un poligono con poche lamelle, quasi un disco con molte.",
+      "focusMethod": "Come la camera mette a fuoco finché è la vista del gioco o di una sequenza: nessuno lascia la profondità di campo della scena; manuale mette a fuoco a una distanza; l’inseguimento mantiene nitido un attore ovunque vada.",
+      "focusDistance": "A quanti metri davanti all’obiettivo si trova il piano che resta nitido.",
+      "focusSmoothing": "La velocità con cui la messa a fuoco scivola verso una nuova distanza: con 2, percorre metà strada in un quarto di secondo. Con 0, cambia di colpo.",
+      "focusActor": "L’attore della scena che la camera mantiene nitido, misurato lungo il suo sguardo a ogni fotogramma; se scompare, resta l’ultima distanza.",
+      "focusOffset": "Il punto dell’attore inseguito che resta nitido, in metri dalla sua origine e nel suo sistema di riferimento: [0, 1,6, 0] punta alla testa di un personaggio in piedi."
     },
     "physicsTypes": {
       "none": "Nessuna",

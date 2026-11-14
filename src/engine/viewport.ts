@@ -22,6 +22,7 @@ import { createLevelSync } from '@/runtime/levelSync'
 import { holderOf } from '@/runtime/mounts'
 import { createStandIns } from '@/runtime/standIns'
 import { createPost } from '@/runtime/post'
+import { createCameraFocus } from '@/runtime/cameraFocus'
 import type { PaintedSkies } from '@/runtime/sky/hungPanorama'
 import { createLevelSky } from '@/runtime/sky/levelSky'
 import { readableSkyState } from '@/runtime/sky/skyDress'
@@ -333,6 +334,10 @@ export function createViewport(
   // The level's exposure, curve, vignette, bloom and depth of field, as play draws them.
   const post = createPost(engine, world, assets)
   let postKey: string | null = null
+  // A sequence's camera cut that focuses lays its focus over the level's (`focusThrough`).
+  const focus = createCameraFocus(engine, post)
+  /** The eye whose camera's focus the world's depth of field takes now. */
+  let focusedBy: Eye | null = null
 
   let gizmoMode: GizmoMode = 'translate'
   let gizmoSpace: GizmoSpace = 'world'
@@ -1762,26 +1767,47 @@ export function createViewport(
    * What a sequence's preview asks of the view it plays in (`sequencePreview.ts`): a view of the
    * scene's world drawn in the sequence's tab (`addView`), or a sequence's own stage (`stage`).
    */
-  const sequenceMembers = (eye: Eye, closing: ReturnType<typeof listeners>) => ({
-    /** What a sequence's camera cuts are lent to (`SequenceView`): this view alone. */
-    sight: eye.sight,
-    /**
-     * Whether the view looks through a sequence's camera cut: its handles are put away while it
-     * does. The scene's own tab keeps its own, and its grid and outline (the world's, which every
-     * view draws: `docs/fr/ecarts-moteur.md`).
-     */
-    setHandlesAside(on: boolean) {
-      if (on === eye.aside) return
-      eye.aside = on
-      refreshSelection()
-      world.invalidate()
-    },
-    /**
-     * Runs `listener` as the view closes, while it still stands — before its eye and its handles
-     * go —: what was lent to it given back first. Answers what takes it off.
-     */
-    onClose: closing.on,
-  })
+  const sequenceMembers = (
+    eye: Eye,
+    closing: ReturnType<typeof listeners>,
+    drawn: () => boolean = () => true,
+  ) => {
+    const shape = () => pictureAspect(eye.canvas, eye.sight.viewport) ?? 1
+    return {
+      /** What a sequence's camera cuts are lent to (`SequenceView`): this view alone. */
+      sight: eye.sight,
+      /**
+       * Once a frame, the camera the view looks through, null for its own eye: one lent a
+       * camera's focus (a camera cut, a blend between two) lays it over the level's depth of field
+       * while the view is drawn and Post Processing is on — the world's one pass, which every view
+       * of the world takes (`docs/fr/ecarts-moteur.md`). `seconds` as the focus's `step` reads
+       * them.
+       */
+      focusThrough(camera: Camera | null, seconds: number) {
+        const through = camera && flags.postProcess && drawn() ? camera : null
+        // Another view's focus is not this one's to give back.
+        if (!through && focusedBy !== eye) return
+        focusedBy = through ? eye : null
+        focus.step(through, shape, seconds)
+      },
+      /**
+       * Whether the view looks through a sequence's camera cut: its handles are put away while it
+       * does. The scene's own tab keeps its own, and its grid and outline (the world's, which every
+       * view draws: `docs/fr/ecarts-moteur.md`).
+       */
+      setHandlesAside(on: boolean) {
+        if (on === eye.aside) return
+        eye.aside = on
+        refreshSelection()
+        world.invalidate()
+      },
+      /**
+       * Runs `listener` as the view closes, while it still stands — before its eye and its handles
+       * go —: what was lent to it given back first. Answers what takes it off.
+       */
+      onClose: closing.on,
+    }
+  }
   /** The world's own eye closing: what was lent to it as a sequence's stage given back first. */
   const mainClosing = listeners()
 
@@ -1832,6 +1858,11 @@ export function createViewport(
         },
         after: () => {
           eyes.splice(eyes.indexOf(eye), 1)
+          // A preview left without its end: the level's depth of field back all the same.
+          if (focusedBy === eye) {
+            focusedBy = null
+            focus.release()
+          }
           handles.dispose()
           view.dispose()
           world.invalidate()
@@ -1840,10 +1871,12 @@ export function createViewport(
     )
     eyes.push(eye)
     refreshSelection()
+    /** Whether its tab shows it (`setDrawn`): a hidden one lends the world no camera's focus. */
+    let shown = true
     return {
       ...shared,
       ...eyeMembers(eye),
-      ...sequenceMembers(eye, closing),
+      ...sequenceMembers(eye, closing, () => shown),
       /**
        * Whether the view is drawn: its tab hidden, the world's frames leave it out. The engine has
        * no pause for a view: it is capped at the least rate there is, whose wait between two images
@@ -1851,6 +1884,7 @@ export function createViewport(
        * (`docs/fr/ecarts-moteur.md`).
        */
       setDrawn(drawn: boolean) {
+        shown = drawn
         view.maxFrameRate = drawn ? Number.POSITIVE_INFINITY : Number.MIN_VALUE
         if (drawn) world.invalidate()
       },

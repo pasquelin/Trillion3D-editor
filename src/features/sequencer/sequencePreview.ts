@@ -391,11 +391,14 @@ export function createSequencePreview(viewport: Viewport) {
     const failed = attempt?.state === 'failed' && matches(attempt.made, wanted)
     if (!failed && (refreshing || !matches(current.made, wanted))) return rebuild()
     // The cut cameras stand where their actors are now, moved by hand or by the scene, and a blend
-    // between two of them, or the eye, where they stand. A look at eases while the head runs; at a
-    // head that stands — a scrub, a pause —, it shows where it would have turned to.
-    current.cameras.tick(wanted.playing ? drawn.delta : Number.POSITIVE_INFINITY)
+    // between two of them, or the eye, where they stand. A look at and a focus ease while the head
+    // runs; at a head that stands — a scrub, a pause —, they show where they would have gone.
+    const seconds = wanted.playing ? drawn.delta : Number.POSITIVE_INFINITY
+    current.cameras.tick(seconds)
     current.cameras.follow(sight.camera)
     views.blend()
+    // The world's depth of field takes the focus of the camera on air, where it stands now.
+    viewport.focusThrough(sight.camera, seconds)
     const throughCut = current.cameras.has(sight.camera) || blender.is(sight.camera)
     viewport.setHandlesAside(wanted.lockCuts && throughCut)
   })
@@ -421,6 +424,7 @@ export function createSequencePreview(viewport: Viewport) {
           () => voices.stopAll(),
           () => respawn([]),
           () => viewport.setHandlesAside(false),
+          () => viewport.focusThrough(null, 0),
           () => world.invalidate(),
         ],
         step => step(),

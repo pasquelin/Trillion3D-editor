@@ -439,6 +439,34 @@ export const LightActor = LightObject.transform(withoutUndefinedKeys)
 const CameraProjection = z.enum(['perspective', 'orthographic'])
 export const CAMERA_PROJECTIONS = CameraProjection.options
 
+/**
+ * How a camera keeps a distance in focus, as the reference's cine camera: none (no depth of field
+ * of its own: the level's), manual (`focusDistance`), tracking (`focusActor`).
+ */
+const FocusMethod = z.enum(['none', 'manual', 'tracking'])
+export type FocusMethod = z.infer<typeof FocusMethod>
+export const FOCUS_METHODS = FocusMethod.options
+
+/**
+ * The bounds of a cine camera's lens, the reference's default lens (a universal zoom): its focal
+ * lengths, its f-stops, the nearest it focuses; the blades are the engine's depth of field's
+ * (`objectDefaults.fields.DepthOfField`), whose bounds hold all of these.
+ */
+export const LENS_BOUNDS = {
+  focalLength: { min: 4, max: 1000 },
+  aperture: { min: 1.2, max: 22 },
+  bladeCount: { min: 4, max: 16 },
+  focusDistance: { min: 0.15 },
+}
+
+/** A number an agent takes off with null, as `clearablePath` does a path. */
+const clearableNumber = (number: z.ZodNumber, description: string) =>
+  number
+    .nullable()
+    .transform(value => value ?? undefined)
+    .optional()
+    .describe(description)
+
 export const CameraActor = ActorBase.extend({
   kind: z.literal('camera'),
   fov: z.number().min(10).max(150),
@@ -498,6 +526,61 @@ export const CameraActor = ActorBase.extend({
     .max(1)
     .optional()
     .describe("How much of its post-process the view takes over the world's, 0 to 1; 1 by default"),
+  focalLength: clearableNumber(
+    z.number().min(LENS_BOUNDS.focalLength.min).max(LENS_BOUNDS.focalLength.max),
+    'Millimetres, as a cine camera’s lens: set, the vertical field of view follows from it and the sensor’s height (fov is then ignored) and a constrained picture keeps the sensor’s shape; a new sensor keeps it, the picture changing. Absent or null, fov rules, as before',
+  ),
+  sensorWidth: z
+    .number()
+    .min(1)
+    .optional()
+    .describe(
+      'The filmback’s width in millimetres (with a focal length, the shape a constrained picture keeps; the depth of field’s sensor); absent, the 16:9 digital film’s 23.76',
+    ),
+  sensorHeight: z
+    .number()
+    .min(1)
+    .optional()
+    .describe(
+      'The filmback’s height in millimetres, which the field of view a focal length gives spans; absent, the 16:9 digital film’s 13.365',
+    ),
+  focusMethod: FocusMethod.optional().describe(
+    'none (default): no depth of field of its own, the level’s; manual: focusDistance is in focus; tracking: focusActor is, as it moves. While this camera is the view — the game’s camera, a sequence’s camera cut —, the world’s depth of field takes its focus, aperture, blades and sensor over the level’s, given back once the view leaves it',
+  ),
+  focusDistance: z
+    .number()
+    .min(LENS_BOUNDS.focusDistance.min)
+    .optional()
+    .describe('Manual focus: metres from the lens to the plane in focus; 10 by default'),
+  focusActor: z
+    .string()
+    .optional()
+    .describe(
+      'Tracking focus: the id of an actor of the same world kept in focus, measured along the view; one that plays nothing (gone, a spawnable out of the world) keeps the last distance',
+    ),
+  focusOffset: Vec3.optional().describe(
+    "Tracking focus: metres from the tracked actor's origin to the point kept in focus, in its own frame (turning with it, never scaled); absent, its origin",
+  ),
+  focusSmoothing: z
+    .number()
+    .min(0)
+    .optional()
+    .describe(
+      'How fast a focus change eases, as the reference’s smooth focus changes: each frame the focus goes speed × the frame’s seconds of the way to the new distance. Absent or 0, at once',
+    ),
+  aperture: z
+    .number()
+    .min(LENS_BOUNDS.aperture.min)
+    .max(LENS_BOUNDS.aperture.max)
+    .optional()
+    .describe('The f-stop while it focuses: the lower, the shallower the focus; 2.8 by default'),
+  bladeCount: z
+    .number()
+    .int()
+    .min(LENS_BOUNDS.bladeCount.min)
+    .max(LENS_BOUNDS.bladeCount.max)
+    .optional()
+    .describe('The diaphragm’s blades while it focuses, the shape of the bokeh; 7 by default'),
 })
 
 const GroupActor = ActorBase.extend({ kind: z.literal('group') })
