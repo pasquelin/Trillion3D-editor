@@ -118,6 +118,53 @@ describe('a sequence with sub-sequences', () => {
   })
 })
 
+describe("a sub-sequence's bias", () => {
+  /** The master keying the box's height at 7 and the camera other, the shot played at `bias`. */
+  const biased = (bias: number) => {
+    const own = ensureTrack(master(), box, { property: 'transform' }, ids)
+    const keyed = setKeys(own.sequence, own.trackId, 0, [undefined, 7, undefined])
+    const cut = addCut(keyed, { id: 'masterCut', cameraId: 'other', start: 0 })
+    const [sub] = cut.subs
+    return sub ? putSub(cut, { ...sub, bias }) : cut
+  }
+  const heightAt = (sequence: Sequence, at: number, find = lookup) =>
+    composedFrameAt(composeSequence(sequence, find), at).bindings.find(
+      one => one.actorId === box.id,
+    )?.values.transform?.[1]
+
+  it('lets a section of a higher bias win where both key, and its cut', () => {
+    const frame = composedFrameAt(composeSequence(biased(1), lookup), 4.5 * SECOND)
+    expect(frame.bindings.find(one => one.actorId === box.id)?.values.transform?.[1]).toBe(1)
+    expect(frame.cut?.id).toBe('shotCut')
+    // At a tie, the master's own win, as before any bias.
+    expect(heightAt(biased(0), 4.5 * SECOND)).toBe(7)
+    // Below the master, it fills only what the master leaves: its walk.
+    const under = composedFrameAt(composeSequence(biased(-2), lookup), 4.5 * SECOND)
+    expect(under.bindings[0]?.values.transform?.slice(0, 2)).toEqual([5, 7])
+  })
+
+  // The reference sums a nested section's bias with the one holding it.
+  it("adds a nested section's bias to the one holding it", () => {
+    const middle = (bias: number) => {
+      const base = { ...emptySequence('cinematic', 'level'), end: 10 * SECOND }
+      const path = 'Sequences/Shot.seq.json'
+      return putSub(base, { id: 'inner', path, start: 0, duration: 2 * SECOND, offset: 0, bias })
+    }
+    const outer = (inner: number) => {
+      const own = ensureTrack(master(), box, { property: 'transform' }, ids)
+      const keyed = setKeys(own.sequence, own.trackId, 0, [undefined, 7, undefined])
+      const middlePath = 'Sequences/Middle.seq.json'
+      const played = { id: 'sub', path: middlePath, start: 4 * SECOND, duration: SECOND }
+      const nested = putSub(keyed, { ...played, offset: SECOND / 2, bias: 1 })
+      const find = (path: string) => (path === middlePath ? middle(inner) : lookup(path))
+      return heightAt(nested, 4.5 * SECOND, find)
+    }
+    // 1 + 0 over the master's 0: the shot's height; 1 − 1 ties with it: the master's.
+    expect(outer(0)).toBe(1)
+    expect(outer(-1)).toBe(7)
+  })
+})
+
 describe('a repeater of a sub-sequence', () => {
   it('that starts before the section and runs into it is cut to the section', () => {
     const inner = putEvent(shot(), { id: 'rep', at: 0, name: 'Hum', until: 2 * SECOND })

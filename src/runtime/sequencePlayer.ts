@@ -20,6 +20,7 @@ import {
   specOf,
   type BoundActor,
   type ModelSource,
+  type Presence,
   type SequencePlayback,
 } from './sequenceSpec'
 
@@ -50,8 +51,11 @@ export type SequencePlayerHost = {
   spawn?: (actor: Actor) => SpawnedActor | null
 }
 
-/** An actor a sequence built: bound as a scene's actor is, taken away when the sequence stops. */
-type SpawnedActor = BoundActor & { remove(): void }
+/**
+ * An actor a sequence built: bound as a scene's actor is, in the world or out of it as its Spawned
+ * track and its section say (`presence`), taken away when the sequence stops.
+ */
+type SpawnedActor = BoundActor & { presence: Presence; remove(): void }
 
 /** The other sequences of the game, for the sub-sequences one plays, and the file it is. */
 type SequenceNesting = { lookup: SequenceLookup; path: string }
@@ -127,8 +131,9 @@ export type SequencePlayer = {
  * its actors to the scripts. It lends the world its cut camera while one is on air, giving the
  * game's camera back between cuts and when it stops or ends. At the end the actors keep their
  * last pose (« Keep State »). The actors it carries (spawnables) are built at its first play or
- * seek and taken away by a stop. Its sub-sequences play inside it. It plays as `playback` says —
- * a sequence player's settings —, once at the clock's pace without.
+ * seek, in the world from then as their Spawned tracks and sections say, and taken away by a stop.
+ * Its sub-sequences play inside it. It plays as `playback` says — a sequence player's settings —,
+ * once at the clock's pace without.
  */
 export function createSequencePlayer(
   name: string,

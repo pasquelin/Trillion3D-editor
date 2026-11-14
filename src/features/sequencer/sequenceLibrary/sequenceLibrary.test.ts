@@ -473,7 +473,7 @@ describe('a camera the sequence carries', () => {
       log: vi.fn(),
       spawn: actor => {
         built.push(actor.id)
-        return { actor, object: fakeObject(), remove: vi.fn() }
+        return { actor, object: fakeObject(), presence: { spawned: true }, remove: vi.fn() }
       },
     })
     player.handle.play()
@@ -504,7 +504,7 @@ describe('a camera the sequence carries', () => {
       spawnPreview: (actor: Actor) => {
         objects.set(actor.id, fakeObject())
         const leave = () => void objects.delete(actor.id)
-        return { detach: leave, remove: leave }
+        return { detach: leave, remove: leave, presence: { spawned: true } }
       },
       markers: () => [],
       setHandlesAside: vi.fn(),

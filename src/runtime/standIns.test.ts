@@ -96,6 +96,31 @@ describe("a sequence's spawnable a view previews", () => {
     expect(asked).not.toHaveBeenCalled()
   })
 
+  // A Spawned track at 0 left it drawn: the reference's spawnable is gone from the world then.
+  it('leaves its view and comes back as its Spawned track says, given out all the while', () => {
+    const { scene, standIns, world } = previewed()
+    const [root] = scene.children
+    const crate = createActor('mesh', { shape: 'box' })
+    const { presence, detach } = standIns.add(crate)
+    const object = standIns.objectOf(crate.id)
+    const asked = vi.spyOn(world, 'invalidate')
+
+    presence.spawned = false
+    expect(object?.parent).toBeNull()
+    expect(standIns.objectOf(crate.id)).toBe(object)
+    expect(asked).toHaveBeenCalledOnce()
+    presence.spawned = false
+    expect(asked).toHaveBeenCalledOnce()
+    presence.spawned = true
+    expect(object?.parent).toBe(root)
+    expect(presence.spawned).toBe(true)
+    // Out of the view for good, it never comes back, whatever a sequence still binding it says.
+    detach()
+    presence.spawned = false
+    presence.spawned = true
+    expect(object?.parent).toBeNull()
+  })
+
   // Taken away by a sequence once its view had closed, it asked the world gone for a frame.
   it('asks its view for a frame as it comes and goes, and none once the view closed', () => {
     const { standIns, world } = previewed()

@@ -34,7 +34,8 @@ import { editorAssets } from '@/vfs/projectUrls'
  * this view alone, blended over a shot's eases as the game blends them (`sharedView`). The actors
  * it carries (spawnables) stand in the world while it previews, drawn by this view alone. Ended,
  * the engine's sequence completes its tracks, which gives every object back as the scene file has
- * it; the preview takes its spawnables away and gives the view its own eye again.
+ * it; the preview takes its spawnables away and gives the view its own eye again. A spawnable its
+ * Spawned track or its section limits is in the view only where the head stands inside them.
  */
 type PreviewFrame = {
   /** The sequence with its sub-sequences (`sequenceCompose.ts`). */
@@ -137,9 +138,13 @@ export function createSequencePreview(viewport: Viewport) {
   const objectFor = (composed: ComposedSequence, id: string): Object3D | null =>
     composed.spawns.some(one => one.id === id) ? viewport.standInOf(id) : viewport.objectOf(id)
   const boundIn = (level: Level, composed: ComposedSequence) => (actorId: string) => {
-    const actor = composed.spawns.find(one => one.id === actorId) ?? actorsById(level).get(actorId)
+    const spawn = composed.spawns.find(one => one.id === actorId)
+    const actor = spawn ?? actorsById(level).get(actorId)
     const object = actor ? objectFor(composed, actorId) : null
-    return actor && object ? ({ actor, object } satisfies BoundActor) : null
+    if (!actor || !object) return null
+    // A stand-in's switch, which its Spawned track and its section write.
+    const presence = spawn ? spawned.get(actorId)?.standIn.presence : undefined
+    return { actor, object, ...(presence ? { presence } : {}) } satisfies BoundActor
   }
 
   const madeFrom = (frame: PreviewFrame): Made => ({
@@ -277,6 +282,9 @@ export function createSequencePreview(viewport: Viewport) {
       // The old one first: it gives back what it found, which the new one then finds. What it
       // refused is told, and the new one stands all the same.
       letGo()
+      // Every spawnable back in the view: the old one may have left one out that nothing limits
+      // now, and the new one writes only those a section or a Spawned track limits.
+      for (const one of held) one.standIn.presence.spawned = true
       const sounds = soundKeys(frame.composed)
       current = { sequence, made, cameras, free, sounds, written: false }
       handed = true

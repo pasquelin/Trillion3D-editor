@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Camera, Object3D } from 'trillion3d'
 import type { Engine } from '@/engine/loadEngine'
 import { createActor } from '@/model/factory'
-import { createCutCameras } from './sequenceCameras'
+import { createCutCameras, type CameraAim } from './sequenceCameras'
 
 /** A camera as the cut cameras pose it. */
 const fakeCamera = () => ({
@@ -62,6 +62,39 @@ describe('the cameras a sequence’s cuts look through', () => {
     // `as`: the game's own camera, which these cameras never made.
     cameras.follow({} as unknown as Camera)
     expect(made.position.set).not.toHaveBeenCalled()
+  })
+
+  // A spawnable out of the world still has its node: the view turned to where it last stood.
+  it('leaves a camera as keyed while its target is out of the world, and aims once it is back', () => {
+    const { made, object } = setup()
+    const lookAt = vi.fn()
+    const vector = { set: () => vector, applyQuaternion: () => vector, add: () => vector }
+    const target = {
+      updateWorldMatrix: vi.fn(),
+      getWorldPosition: () => vector,
+      getWorldQuaternion: vi.fn(),
+    }
+    const crate = createActor('mesh', { name: 'Crate' })
+    const presence = { spawned: false }
+    // `as`: the stand-ins carry only the members an aim touches.
+    const engine = {
+      camera: { perspective: () => ({ ...made, lookAt }) },
+      math: { vector3: () => vector, quaternion: () => ({}) },
+    } as unknown as Engine
+    const bound = (id: string) =>
+      id === actor.id
+        ? { actor, object: object as unknown as Object3D }
+        : { actor: crate, object: target as unknown as Object3D, presence }
+    const aim: CameraAim = {
+      lookAt: { actorId: crate.id, offset: [0, 0, 0], speed: 0 },
+      follow: null,
+    }
+    const cameras = createCutCameras(engine, bound, new Map([[actor.id, aim]]))
+    const camera = cameras.camera(actor.id)
+    expect(lookAt).not.toHaveBeenCalled()
+    presence.spawned = true
+    if (camera) cameras.follow(camera)
+    expect(lookAt).toHaveBeenCalledOnce()
   })
 
   it('knows its own cameras, and lets them go', () => {

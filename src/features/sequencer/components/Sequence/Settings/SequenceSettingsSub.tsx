@@ -1,16 +1,18 @@
 import { mdiDeleteOutline, mdiOpenInNew } from '@mdi/js'
 import { useTranslation } from 'react-i18next'
+import { NumberField } from '@/components/NumberField'
 import { PropertySection } from '@/components/PropertySection'
 import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
-import { TIP_LEFT } from '@/helpers/tooltip'
+import { EDIT_GESTURE } from '@/core/gesture'
+import { HINT_LEFT, TIP_LEFT } from '@/helpers/tooltip'
 import { documentStemOf } from '@/model/project'
 import type { SequenceSub } from '@/model/sequence'
 import { SequenceTimeFields } from './SequenceTimeFields'
 
 /**
- * The picked sub-sequence: when it starts, from where in it, for how long; gone down into in the
- * Sequencer (`levelSequence.enterSub`).
+ * The picked sub-sequence: when it starts, from where in it, for how long, and whether its tracks
+ * win over this sequence's (its bias); gone down into in the Sequencer (`levelSequence.enterSub`).
  */
 export function SequenceSettingsSub({ path, sub }: { path: string; sub: SequenceSub }) {
   const { t } = useTranslation()
@@ -50,6 +52,15 @@ export function SequenceSettingsSub({ path, sub }: { path: string; sub: Sequence
           duration: { scId: 'sequencer.subDuration', hint: t('sequencer.subDurationHint') },
         }}
         edit={edit}
+      />
+      <NumberField
+        {...EDIT_GESTURE}
+        label={t('sequencer.subBias')}
+        hint={HINT_LEFT(t('sequencer.subBiasHint'))}
+        scId="sequencer.subBias"
+        value={sub.bias ?? 0}
+        step={1}
+        onChange={bias => edit({ bias })}
       />
     </PropertySection>
   )

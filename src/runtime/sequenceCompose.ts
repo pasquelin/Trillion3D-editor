@@ -7,9 +7,10 @@ import { frameAt, type BindingFrame, type ChannelValues, type SequenceFrame } fr
 /**
  * A sequence with the sub-sequences it plays — the Subsequences and Shots tracks: each one
  * runs on its own clock inside its section, its tracks, camera cuts, events and sounds with the
- * outer sequence's. Where both speak, the outer one wins, channel by channel: a shot keys the
- * hero's walk, the master sequence keys only its height, and both play. Pure, as the evaluation
- * it builds on, so the preview, play mode and the exported game compose it the same way.
+ * outer sequence's. Where both speak, the higher bias wins (the reference's Hierarchical Bias),
+ * channel by channel — at a tie the outer one: a shot keys the hero's walk, the master sequence
+ * keys only its height, and both play. Pure, as the evaluation it builds on, so the preview, play
+ * mode and the exported game compose it the same way.
  */
 
 /** Another Level Sequence of the project, by path; null when there is none to play. */
@@ -28,9 +29,32 @@ type Layer = {
   composed: ComposedSequence
 }
 
+/**
+ * One sequence a composed one plays — itself, or a sub-sequence at any depth — where it plays on
+ * the outer clock.
+ */
+export type SequencePass = {
+  sequence: Sequence
+  /** Outer time minus this is its own time. */
+  shift: Us
+  /** From `from` up to `to` (not included): its section, cut to the sections it nests in. */
+  from: Us
+  to: Us
+  /** Its sections' biases summed down from the outer sequence, whose own is 0, as the reference's. */
+  bias: number
+  /** A sub-sequence's, its tracks cut to its section; the outer sequence's own plays everywhere. */
+  nested: boolean
+}
+
 export type ComposedSequence = {
   sequence: Sequence
   layers: readonly Layer[]
+  /**
+   * Every sequence it plays in the order they write, the last speaking over the others where they
+   * key one channel or both have a cut on air: the lowest bias first and, at a tie, each
+   * sub-sequence before the sequence holding it and the section that starts later after.
+   */
+  passes: readonly SequencePass[]
   /** Its events and its sub-sequences', on its clock, in order of time. */
   events: readonly SequenceEvent[]
   /** Its sounds and its sub-sequences', on its clock, each cut to its section. */
@@ -107,6 +131,25 @@ export function composeSequence(
     ),
   )
   let writes = actorIds.size > 0 || sequence.cuts.length > 0
+  const passes: SequencePass[] = []
+  for (const layer of [...layers].sort((one, other) => one.from - other.from))
+    for (const pass of layer.composed.passes) {
+      const from = Math.max(pass.from + layer.shift, layer.from)
+      const to = Math.min(pass.to + layer.shift, layer.to)
+      // A section the one holding it leaves nothing of plays nothing.
+      if (to > from)
+        passes.push({
+          ...pass,
+          shift: pass.shift + layer.shift,
+          from,
+          to,
+          bias: pass.bias + (layer.sub.bias ?? 0),
+          nested: true,
+        })
+    }
+  passes.push({ sequence, shift: 0, from: -Infinity, to: Infinity, bias: 0, nested: false })
+  // Stable: at one bias, the order above stands.
+  passes.sort((one, other) => one.bias - other.bias)
   for (const layer of layers) {
     for (const event of layer.composed.events) {
       const at = event.at + layer.shift
@@ -133,7 +176,18 @@ export function composeSequence(
   }
   // In order of time, as the engine's event track reads them.
   events.sort((one, other) => one.at - other.at)
-  return { sequence, layers, events, audio, spawns, actorIds, animatedIds, movedIds, writes }
+  return {
+    sequence,
+    layers,
+    passes,
+    events,
+    audio,
+    spawns,
+    actorIds,
+    animatedIds,
+    movedIds,
+    writes,
+  }
 }
 
 /** `over`, with what `under` says wherever `over` is silent — a channel with no key, an actor. */
@@ -161,18 +215,25 @@ function merged(over: SequenceFrame, under: SequenceFrame): SequenceFrame {
   return { bindings: [...bindings.values()], cut: over.cut ?? under.cut }
 }
 
+/** Whether `pass` plays at `time` of the outer clock. */
+export const playsAt = (pass: SequencePass, time: Us): boolean =>
+  time >= pass.from && time < pass.to
+
 /**
- * The composed sequence read at one instant. Of two sub-sequences on air together, the one that
- * started last speaks over the other, as the later cut does (`cutAt`).
+ * The composed sequence read at one instant, each pass on air there over those it writes after
+ * (`passes`): of two sub-sequences of one bias on air together, the one that started last speaks
+ * over the other, as the later cut does (`cutAt`).
  */
 export function composedFrameAt(composed: ComposedSequence, time: Us): SequenceFrame {
-  let frame = frameAt(composed.sequence, time)
-  const live = composed.layers
-    .filter(layer => time >= layer.from && time < layer.to)
-    .sort((one, other) => other.from - one.from)
-  for (const layer of live)
-    frame = merged(frame, composedFrameAt(layer.composed, time - layer.shift))
-  return frame
+  let frame: SequenceFrame | null = null
+  for (let at = composed.passes.length - 1; at >= 0; at--) {
+    const pass = composed.passes[at]
+    if (!pass || !playsAt(pass, time)) continue
+    const own = frameAt(pass.sequence, time - pass.shift)
+    frame = frame ? merged(frame, own) : own
+  }
+  // The outer sequence's own pass plays everywhere: a frame is always found.
+  return frame ?? frameAt(composed.sequence, time)
 }
 
 /** The sub-sequences `sequence` names that `lookup` cannot give yet: what the editor reads. */
