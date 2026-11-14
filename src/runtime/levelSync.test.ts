@@ -1,7 +1,7 @@
 import type { LoadedModel, Material, Object3D, Texture } from 'trillion3d'
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { patchedActor } from '@/model/edits'
-import { createActor, emptyLevel } from '@/model/factory'
+import { at, createActor, emptyLevel, railCamera } from '@/model/factory'
 import { newMaterial } from '@/model/materialAsset'
 import type { Actor, ActorOf, Level } from '@/model/level'
 import { NO_ASSETS } from '@/testing/assets-fixtures'
@@ -825,5 +825,56 @@ describe('a mesh that wears another material file', () => {
     await settle()
     expect(wornBy(mesh)).toBe(white)
     expect(freed).toHaveBeenCalledOnce()
+  })
+})
+
+describe('what hangs on a rig', () => {
+  /** Where `object` stands in the world, as its parents place it now. */
+  const worldOf = (object: Object3D | null): number[] => {
+    if (!object) throw new Error('nothing drawn')
+    const at = object.updateWorldMatrix(true, false).getWorldPosition(engine.math.vector3())
+    return [at.x, at.y, at.z]
+  }
+  const near = (actual: readonly number[], expected: readonly number[]) =>
+    expected.forEach((value, axis) => expect(actual[axis]).toBeCloseTo(value, 3))
+
+  it('rides a camera rail’s mount as it moves along the rail, at its own transform', async () => {
+    const { sync } = view({ editor: true, world: NO_WORLD })
+    // `as`: the factory's rail, moved.
+    let rail = patchedActor(createActor('cameraRail'), {
+      transform: at([10, 0, 0]),
+    }) as ActorOf<'cameraRail'>
+    const camera = railCamera(rail)
+    sync.sync(levelOf(rail, camera))
+    const lens = sync.objectOf(camera.id)
+    near(worldOf(lens), [10, 1.6, 0])
+    // `as`: the same rail, its mount moved.
+    rail = patchedActor(rail, { mountPosition: 0.5 }) as ActorOf<'cameraRail'>
+    sync.sync(levelOf(rail, camera))
+    near(worldOf(lens), [10, 1.6, -2])
+    expect([lens?.position.x, lens?.position.y, lens?.position.z]).toEqual([0, 1.6, 0])
+    // Bent, its drawing built again: the camera rides the new one's mount, on the new curve.
+    rail = patchedActor(rail, {
+      points: [
+        [0, 0, 0],
+        [0, 0, -2],
+        [0, 0, -8],
+      ],
+    }) as ActorOf<'cameraRail'>
+    sync.sync(levelOf(rail, camera))
+    await sync.idle()
+    expect(sync.objectOf(camera.id)).toBe(lens)
+    near(worldOf(lens), [10, 1.6, -4])
+  })
+
+  it('stands at a spring arm’s socket, its length and offset moving it', () => {
+    const { sync } = view({ editor: false, world: NO_WORLD })
+    let arm = patchedActor(createActor('springArm'), { transform: at([0, 2, 0]) })
+    const lens = { ...createActor('camera'), parentId: arm.id, transform: at([0.3, 0, 0]) }
+    sync.sync(levelOf(arm, lens))
+    near(worldOf(sync.objectOf(lens.id)), [0.3, 2, 4])
+    arm = patchedActor(arm, { character: { armLength: 6, armOffset: [0, 0.5, 0] } })
+    sync.sync(levelOf(arm, lens))
+    near(worldOf(sync.objectOf(lens.id)), [0.3, 2.5, 6])
   })
 })

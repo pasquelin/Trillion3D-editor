@@ -16,10 +16,10 @@ import { boneAt, type BoneOnScreen } from './bonePicking'
 import { boneLinksOf } from '@/model/hierarchy'
 import type { GameMode } from '@/model/gameMode'
 import type { Actor, Level, Transform, Vec3 } from '@/model/level'
-import { hungTransform } from '@/model/pawnParts'
 import { firstUp } from '@/runtime/actors'
 import { actorIdOf, applyTransform, type AssetSource } from '@/runtime/build'
 import { createLevelSync } from '@/runtime/levelSync'
+import { holderOf } from '@/runtime/mounts'
 import { createStandIns } from '@/runtime/standIns'
 import { createPost } from '@/runtime/post'
 import type { PaintedSkies } from '@/runtime/sky/hungPanorama'
@@ -474,10 +474,12 @@ export function createViewport(
       .list.map(id => levelSync.objectOf(id))
       .filter((o): o is Object3D => o !== null)
   }
-  /** Where an actor hangs: under its parent actor, or the level's root — never the bare scene. */
+  /** Where an actor hangs: under its parent actor, on its mount where it has one (a spring arm's
+   *  socket, a camera rail's mount), or the level's root — never the bare scene. */
   const parentObjectOf = (id: string): Object3D => {
     const parentId = levelSync.actorOf(id)?.parentId
-    return (parentId && levelSync.objectOf(parentId)) || root
+    const parent = parentId ? levelSync.objectOf(parentId) : null
+    return parent ? holderOf(parent) : root
   }
 
   function grab(handles: TransformControls) {
@@ -559,10 +561,7 @@ export function createViewport(
       for (const { id } of moves) {
         const actor = levelSync.actorOf(id)
         const moved = levelSync.objectOf(id)
-        // At the socket of a spring arm it hangs from, as the level draws it (`hungTransform`).
-        const parent = actor?.parentId ? levelSync.actorOf(actor.parentId) : null
-        if (actor && moved)
-          applyTransform(moved, hungTransform(parent ?? undefined, actor.transform))
+        if (actor && moved) applyTransform(moved, actor.transform)
       }
       return
     }

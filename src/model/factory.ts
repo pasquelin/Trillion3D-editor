@@ -97,6 +97,14 @@ export function meshActor(shape: Shape, name: string, transform?: Transform): Ac
   }
 }
 
+const cameraActor = (name: string, transform: Transform): ActorOf<'camera'> => ({
+  ...base(name),
+  kind: 'camera',
+  transform,
+  fov: 60,
+  main: false,
+})
+
 export function lightActor(light: LightType, name: string): ActorOf<'light'> {
   const first = LIGHT_DEFAULTS[light]
   return {
@@ -141,13 +149,7 @@ export function createActor(
         options.name ?? `${capitalised(options.light ?? 'point')} Light`,
       )
     case 'camera':
-      return {
-        ...base(options.name ?? 'Camera'),
-        kind,
-        transform: at([0, 2, 6]),
-        fov: 60,
-        main: false,
-      }
+      return cameraActor(options.name ?? 'Camera', at([0, 2, 6]))
     case 'group':
       return { ...base(options.name ?? 'Group'), kind, transform: IDENTITY }
     case 'bone':
@@ -159,6 +161,19 @@ export function createActor(
         kind,
         transform: IDENTITY,
         character: { armLength: 4 },
+      }
+    // A straight rail of four metres on the floor, running away along −Z, its mount at its start.
+    case 'cameraRail':
+      return {
+        ...base(options.name ?? 'Camera Rail'),
+        kind,
+        transform: IDENTITY,
+        points: [
+          [0, 0, 0],
+          [0, 0, -2],
+          [0, 0, -4],
+        ],
+        mountPosition: 0,
       }
     case 'bodyCapsule':
       return { ...base(options.name ?? 'Capsule'), kind, transform: at([0, 0.9, 0]) }
@@ -212,6 +227,15 @@ export function createActor(
       return { ...base(options.name ?? 'Sequence Player'), kind, transform: at([0, 1, 0]) }
   }
 }
+
+/**
+ * The camera a new camera rail comes with, on its mount: at a person's eye height above the rail,
+ * looking along it (−Z) — a dolly shot as soon as its mount position is keyed.
+ */
+export const railCamera = (rail: ActorOf<'cameraRail'>): ActorOf<'camera'> => ({
+  ...cameraActor('Camera', at([0, 1.6, 0])),
+  parentId: rail.id,
+})
 
 /** What each component carries when it is added: what the Details panel's resets go back to. */
 export const COMPONENT_DEFAULTS: Record<ComponentType, Component['props']> = {

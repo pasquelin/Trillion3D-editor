@@ -24,7 +24,7 @@ type DrawnChange = {
 
 /** What makes a new object, by kind. An editor marker that draws nothing of its actor's fields (a
  *  camera, a sound, an effect, a joint) is kept through every edit; a spring arm's rod and a
- *  capsule's cage are drawn of their size. */
+ *  capsule's cage are drawn of their size, a camera rail's rod of its points. */
 function objectKey(actor: Actor, editor: boolean): unknown[] {
   switch (actor.kind) {
     case 'light':
@@ -44,6 +44,9 @@ function objectKey(actor: Actor, editor: boolean): unknown[] {
       return editor ? [actor.extent] : []
     case 'springArm':
       return editor ? [socketOf(actor)] : []
+    // Its mount glides along it without a new object (`placeMount`).
+    case 'cameraRail':
+      return editor ? [actor.points] : []
     case 'bodyCapsule':
       return editor ? [capsuleSizeOf(actor)] : []
     default:

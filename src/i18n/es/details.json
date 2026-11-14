@@ -7,6 +7,7 @@
       "group": "Grupo",
       "bone": "Hueso",
       "springArm": "Brazo de muelle",
+      "cameraRail": "Raíl de cámara",
       "bodyCapsule": "Cápsula",
       "playerStart": "Inicio del jugador",
       "trigger": "Activador",
@@ -561,6 +562,26 @@
         "lag": "Retardo",
         "other": "Otros"
       }
+    },
+    "cameraRail": {
+      "title": "Controles del raíl",
+      "fields": {
+        "mountPosition": "Posición en el raíl (%)",
+        "lockOrientation": "Orientación bloqueada al raíl"
+      },
+      "fieldHints": {
+        "mountPosition": "Dónde se encuentra el soporte, y la cámara que lleva, a lo largo del raíl: 0 en el primer punto, 100 en el último, según la longitud. Una secuencia lo anima con su pista Posición en el raíl para un travelling",
+        "lockOrientation": "Activado, el soporte se gira en el sentido en que corre el raíl y lleva la cámara por sus curvas; desactivado, conserva la orientación del raíl"
+      },
+      "points": "Puntos",
+      "point": "Punto {{index}}",
+      "pointHint": "Por dónde pasa el raíl, en metros, en su propio sistema de coordenadas: la curva pasa suavemente por cada punto",
+      "addPoint": "Añadir un punto",
+      "addPointHint": "Prolonga el raíl con un punto después del último, tan lejos como su último tramo",
+      "removePoint": "Quitar el punto",
+      "removePointHint": "Quita este punto: la curva une el punto anterior con el siguiente",
+      "keepTwo": "Un raíl conserva al menos dos puntos: añada uno antes de quitar otro",
+      "pointsDiffer": "Los raíles elegidos no tienen los mismos puntos: elija uno solo para modificarlos."
     },
     "bodyCapsule": {
       "categories": {

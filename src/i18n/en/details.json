@@ -7,6 +7,7 @@
       "group": "Group",
       "bone": "Bone",
       "springArm": "Spring arm",
+      "cameraRail": "Camera Rail",
       "bodyCapsule": "Capsule",
       "playerStart": "Player Start",
       "trigger": "Trigger",
@@ -561,6 +562,26 @@
         "lag": "Lag",
         "other": "Other"
       }
+    },
+    "cameraRail": {
+      "title": "Rail Controls",
+      "fields": {
+        "mountPosition": "Position on Rail (%)",
+        "lockOrientation": "Lock Orientation to Rail"
+      },
+      "fieldHints": {
+        "mountPosition": "Where the mount, and the camera it carries, stands along the rail: 0 at the first point, 100 at the last, by length. A sequence animates it with its Position on Rail track for a tracking shot",
+        "lockOrientation": "On, the mount turns to face the way the rail runs and carries the camera round its bends; off, it keeps the rail’s own orientation"
+      },
+      "points": "Points",
+      "point": "Point {{index}}",
+      "pointHint": "Where the rail passes, in metres, in its own frame: the curve runs smoothly through every point",
+      "addPoint": "Add Point",
+      "addPointHint": "Extends the rail with a point past the last one, as far on as its last step",
+      "removePoint": "Remove Point",
+      "removePointHint": "Takes this point away: the curve joins the point before to the point after",
+      "keepTwo": "A rail keeps two points at least: add one before taking one away",
+      "pointsDiffer": "The rails selected have different points: select one alone to edit them."
     },
     "bodyCapsule": {
       "categories": {

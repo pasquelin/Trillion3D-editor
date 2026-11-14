@@ -44,6 +44,7 @@
       "trigger": "Oyuncu içine girdiğinde betiklere haber veren görünmez bir kutu",
       "camera": "Bir bakış açısı; ana kamera oyunu oyuncu olmadan başlatır",
       "springArm": "Piyonun kamerasının asılı olduğu kol: kamerayı geride tutar ve bir duvarın önünde yaklaştırır",
+      "cameraRail": "Bir kameranın kamera kaydırma çekimi için üzerinde kaydığı ray: bir sekans rayın üzerindeki konumunu canlandırır. Üzerine yerleştirilmiş kamerasıyla gelir",
       "bodyCapsule": "Fiziğin tuttuğu haliyle piyonun gövdesi: yürür, çarpar ve kendi boyunda düşer",
       "group": "Diğer aktörleri bir arada tutup taşımak için boş bir aktör",
       "sphere": "Pürüzsüz bir küre, 48 × 24 segmentli",

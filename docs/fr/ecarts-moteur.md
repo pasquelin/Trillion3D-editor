@@ -812,6 +812,21 @@ l'éditeur compris ; l'historique est dans git.
   vitesse), que la séquence et le jeu écrivent, l'acteur caméra et sa caméra ensemble.
 - **Statut** : ouvert.
 
+## Une courbe lue à la longueur
+
+- **Constat** : le moteur ne publie aucune courbe qu'on lit à une part de sa longueur, comme le
+  rail de caméra de l'éditeur de référence se lit à sa position sur le rail : `SplineCurve` se lit
+  à son paramètre, sans tangente par point, et la courbe d'un `SplineMesh` (ses segments d'Hermite,
+  `lengthTable`, `parameterAt`) reste interne.
+- **En attendant** : `src/model/cameraRail.ts` lit ces fonctions dans la copie du moteur
+  (`#engine/packages/sdk-core/src/world/spline/curve.ts`, comme `outputWait.ts` lit les sorties
+  d'un graphe) et tourne lui-même la monture dans le sens de la courbe (cap puis pente, sans
+  roulis).
+- **À ajouter au moteur** : une courbe publique par points (tangentes et roulis facultatifs, comme
+  `SplinePoint`) qui donne, à une part de sa longueur, un point et un repère (direction, haut),
+  écrits dans des objets fournis, sans rien allouer par image.
+- **Statut** : ouvert.
+
 ## La mesure du GPU d'un monde déjà ouvert
 
 - **Constat** : un monde ouvert sur le préréglage `auto` lit une fois, à son ouverture, le résultat

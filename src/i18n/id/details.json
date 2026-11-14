@@ -7,6 +7,7 @@
       "group": "Grup",
       "bone": "Tulang",
       "springArm": "Lengan pegas",
+      "cameraRail": "Rel Kamera",
       "bodyCapsule": "Kapsul",
       "playerStart": "Titik awal pemain",
       "trigger": "Pemicu",
@@ -561,6 +562,26 @@
         "lag": "Tundaan",
         "other": "Lainnya"
       }
+    },
+    "cameraRail": {
+      "title": "Kontrol Rel",
+      "fields": {
+        "mountPosition": "Posisi di Rel (%)",
+        "lockOrientation": "Kunci Orientasi ke Rel"
+      },
+      "fieldHints": {
+        "mountPosition": "Di mana dudukan, beserta kamera yang dibawanya, berada di sepanjang rel: 0 di titik pertama, 100 di titik terakhir, menurut panjang. Sebuah sekuens menganimasikannya lewat trek Posisi di Rel untuk tracking shot",
+        "lockOrientation": "Aktif, dudukan menghadap ke arah rel membentang dan membawa kamera mengikuti tikungannya; nonaktif, dudukan mempertahankan orientasi rel itu sendiri"
+      },
+      "points": "Titik",
+      "point": "Titik {{index}}",
+      "pointHint": "Tempat rel melintas, dalam meter, pada kerangka acuannya sendiri: kurva melewati setiap titik dengan mulus",
+      "addPoint": "Tambah Titik",
+      "addPointHint": "Memperpanjang rel dengan satu titik setelah titik terakhir, sejauh langkah terakhirnya",
+      "removePoint": "Hapus Titik",
+      "removePointHint": "Menghapus titik ini: kurva menghubungkan titik sebelumnya dengan titik sesudahnya",
+      "keepTwo": "Sebuah rel menyimpan minimal dua titik: tambahkan satu sebelum menghapus",
+      "pointsDiffer": "Rel yang dipilih memiliki titik yang berbeda: pilih satu saja untuk mengeditnya."
     },
     "bodyCapsule": {
       "categories": {

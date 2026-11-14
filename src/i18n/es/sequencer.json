@@ -74,14 +74,16 @@
       "visible": "Visibilidad",
       "active": "Activo",
       "animation": "Animación",
-      "spawned": "Generado"
+      "spawned": "Generado",
+      "mountPosition": "Posición en el raíl"
     },
     "propertyHint": {
       "transform": "Dónde está el actor, cómo gira y su tamaño, eje por eje",
       "visible": "Muestra u oculta el actor, de una clave a la siguiente, sin transición",
       "active": "Activa o desactiva el efecto de partículas, de una clave a la siguiente: a 0 deja de generar, sus partículas terminan su vida",
       "animation": "Los clips que reproduce el personaje, en bloques sobre la pista, por encima de su propia animación: se funden entre sí y con la suya",
-      "spawned": "Hace existir al actor que la secuencia genera, de una clave a la siguiente: a 0 sale del mundo — ni dibujado, ni iluminando, ni sonoro —, a 1 vuelve en la pose que sus pistas le dan. Sin esta pista, existe desde el inicio de la reproducción hasta la parada — en una subsecuencia, durante su sección"
+      "spawned": "Hace existir al actor que la secuencia genera, de una clave a la siguiente: a 0 sale del mundo — ni dibujado, ni iluminando, ni sonoro —, a 1 vuelve en la pose que sus pistas le dan. Sin esta pista, existe desde el inicio de la reproducción hasta la parada — en una subsecuencia, durante su sección",
+      "mountPosition": "Dónde se encuentra el soporte del raíl, y la cámara que lleva, de 0 en el primer punto a 1 en el último, según la longitud: un travelling"
     },
     "fieldHint": "El ajuste del motor {{name}} del actor, animado con claves a lo largo de la secuencia",
     "unbind": "Quitar {{name}} de la secuencia",
@@ -181,7 +183,8 @@
       "g": "Verde",
       "b": "Azul",
       "active": "Activo",
-      "spawned": "Generado"
+      "spawned": "Generado",
+      "mountPosition": "Posición en el raíl"
     },
     "channelHint": {
       "locationX": "Dónde se encuentra el actor en el eje X, en metros, en este instante",
@@ -198,7 +201,8 @@
       "g": "La proporción de verde del color en este instante, de 0 a 1",
       "b": "La proporción de azul del color en este instante, de 0 a 1",
       "active": "Marcado, el efecto genera partículas a partir de esta clave; desmarcado, deja de generarlas y las que están en vuelo terminan su vida",
-      "spawned": "Con la casilla marcada, el actor está en el mundo desde esta clave; sin marcar, sale de él hasta la clave siguiente"
+      "spawned": "Con la casilla marcada, el actor está en el mundo desde esta clave; sin marcar, sale de él hasta la clave siguiente",
+      "mountPosition": "La parte de la longitud del raíl en la que se encuentra el soporte en este instante: 0 en el primer punto, 1 en el último"
     },
     "arrive": "Pendiente de entrada (/s)",
     "arriveHint": "Cuánto cambia el valor por segundo cuando la curva llega a la clave: 0 plano, positivo al subir, negativo al bajar",

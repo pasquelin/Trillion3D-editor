@@ -24,6 +24,7 @@ import {
   mdiSquareOutline,
   mdiTarget,
   mdiTelevisionAmbientLight,
+  mdiVectorCurve,
   mdiVideoOutline,
   mdiWeatherSunny,
 } from '@mdi/js'
@@ -62,6 +63,8 @@ export const KIND_ICONS: Record<ActorKind, string> = {
   bone: mdiBone,
   // The arm as the view draws it: a red line out to where its camera hangs.
   springArm: mdiArrowTopRightThin,
+  // The rail as the view draws it: a curve through its points.
+  cameraRail: mdiVectorCurve,
   bodyCapsule: mdiPill,
   playerStart: mdiAccountOutline,
   trigger: mdiTarget,
@@ -87,6 +90,8 @@ export const KIND_TINTS: Record<ActorKind, { ink: string; tile: string }> = {
   bone: { ink: 'text-domain-model', tile: 'bg-domain-model/15' },
   // The view's colours for the two: the arm's red line, the body's blue capsule.
   springArm: { ink: 'text-danger', tile: 'bg-danger/15' },
+  // A cinematic rig, in the sequences' hue as the view draws it.
+  cameraRail: { ink: 'text-domain-sequences', tile: 'bg-domain-sequences/15' },
   bodyCapsule: { ink: 'text-info', tile: 'bg-info/15' },
   playerStart: { ink: 'text-accent-ink', tile: 'bg-accent-ink/15' },
   trigger: { ink: 'text-domain-skyboxes', tile: 'bg-domain-skyboxes/15' },
