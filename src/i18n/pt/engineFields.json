@@ -2505,6 +2505,21 @@
         "targetBehavior": "Como se lê a lista de grades-alvo: “Só estas” carrega as grades que ela nomeia, todas se estiver vazia; “Todas exceto estas” carrega todas as outras. “Só estas” por padrão.",
         "targetGrids": "Os nomes das grades da cena construída que a fonte carrega ou deixa, sem diferenciar maiúsculas: a grade principal se chama MainPartition, ou MainGrid com o esquema de grade espacial, quando nenhuma configuração a nomeia. Vazio por padrão: todas as grades.",
         "shapes": "As áreas ao redor do ator onde a fonte carrega, cada uma uma esfera ou um setor posicionado em relação a ele (alcance de cada grade ou raio próprio, escala, centro, eixo, ângulo). Vazio por padrão: uma esfera com a distância de carregamento de cada grade."
+      },
+      "camera": {
+        "fov": "A abertura da câmera, de cima para baixo, em graus: menos a estreita como um zoom, mais a alarga",
+        "near": "A distância mais próxima que a câmera desenha, em metros: o que está mais perto é cortado",
+        "far": "A distância mais distante que uma câmera ortográfica desenha, em metros; uma câmera em perspectiva desenha até o infinito e aqui lê o alcance de suas sombras",
+        "aspect": "A largura da imagem dividida pela sua altura: a forma que ela mantém enquanto sua proporção for imposta",
+        "zoom": "Ampliação: em 2, tudo parece duas vezes maior",
+        "left": "Onde termina à esquerda o volume de visão de uma câmera ortográfica, em metros a partir do seu centro",
+        "right": "Onde termina à direita o volume de visão de uma câmera ortográfica, em metros a partir do seu centro",
+        "top": "Onde termina no alto o volume de visão de uma câmera ortográfica, em metros a partir do seu centro",
+        "bottom": "Onde termina embaixo o volume de visão de uma câmera ortográfica, em metros a partir do seu centro",
+        "overscan": "Quanto mais larga que seu campo a câmera desenha, de 0 a 1: cada metade da imagem cresce essa parte",
+        "fitAspect": "Marcado, uma câmera ortográfica mantém a altura e o centro do seu volume e toma a largura da forma da imagem: uma tela redimensionada nunca estica o desenho",
+        "constrainAspectRatio": "Marcado, a imagem mantém a forma que sua proporção indica, com faixas pretas ao redor, seja qual for a tela",
+        "postProcessBlendWeight": "A parte do pós-processamento próprio da câmera que a vista toma sobre o do mundo, de 0 a 1"
       }
     },
     "compiler": {
@@ -5174,6 +5189,21 @@
           "targetBehavior": "Leitura das grades",
           "targetGrids": "Grades alvo",
           "shapes": "Formas"
+        },
+        "camera": {
+          "fov": "Ângulo de visão (°)",
+          "near": "Plano próximo (m)",
+          "far": "Plano distante (m)",
+          "aspect": "Proporção da imagem",
+          "zoom": "Zoom (×)",
+          "left": "Borda esquerda do volume",
+          "right": "Borda direita do volume",
+          "top": "Borda superior do volume",
+          "bottom": "Borda inferior do volume",
+          "overscan": "Excesso",
+          "fitAspect": "Volume ajustado à imagem",
+          "constrainAspectRatio": "Impor a proporção da imagem",
+          "postProcessBlendWeight": "Peso do pós-processamento"
         }
       },
       "compiler": {

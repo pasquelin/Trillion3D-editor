@@ -61,23 +61,16 @@
     "property": {
       "transform": "Transformación",
       "visible": "Visibilidad",
-      "lightIntensity": "Intensidad",
-      "lightColor": "Color de la luz",
-      "materialColor": "Color del material",
-      "fov": "Campo de visión",
       "active": "Activo",
       "animation": "Animación"
     },
     "propertyHint": {
       "transform": "Dónde está el actor, cómo gira y su tamaño, eje por eje",
       "visible": "Muestra u oculta el actor, de una clave a la siguiente, sin transición",
-      "lightIntensity": "Lo fuerte que es la luz",
-      "lightColor": "El tono de la luz: rojo, verde y azul",
-      "materialColor": "El color base del material del objeto",
-      "fov": "Lo abierta que ve la cámara, en grados: un zoom cuando se cierra",
       "active": "Activa o desactiva el efecto de partículas, de una clave a la siguiente: a 0 deja de generar, sus partículas terminan su vida",
       "animation": "Los clips que reproduce el personaje, en bloques sobre la pista, por encima de su propia animación: se funden entre sí y con la suya"
     },
+    "fieldHint": "El ajuste del motor {{name}} del actor, animado con claves a lo largo de la secuencia",
     "unbind": "Quitar {{name}} de la secuencia",
     "unbindHint": "Quita la línea del actor con sus pistas y sus claves. El actor se queda en la escena",
     "keyTrackHint": "Pone una clave en esta pista, con el valor que el actor muestra ahora",
@@ -171,11 +164,9 @@
       "scaleY": "Escala Y",
       "scaleZ": "Escala Z",
       "visible": "Visible",
-      "intensity": "Intensidad",
       "r": "Rojo",
       "g": "Verde",
       "b": "Azul",
-      "fov": "Campo de visión (°)",
       "active": "Activo"
     },
     "channelHint": {
@@ -189,11 +180,9 @@
       "scaleY": "El tamaño del actor en el eje Y en este instante: 1 el del modelo, 2 el doble",
       "scaleZ": "El tamaño del actor en el eje Z en este instante: 1 el del modelo, 2 el doble",
       "visible": "Marcado, el actor se ve a partir de esta clave; desmarcado, desaparece hasta la clave siguiente",
-      "intensity": "La fuerza de la luz en este instante, en la unidad de esta luz: cuanto más alta, más claro es lo que toca",
       "r": "La proporción de rojo del color en este instante, de 0 a 1",
       "g": "La proporción de verde del color en este instante, de 0 a 1",
       "b": "La proporción de azul del color en este instante, de 0 a 1",
-      "fov": "La apertura de la cámara en este instante: menos grados la cierran como un zoom, más grados la amplían",
       "active": "Marcado, el efecto genera partículas a partir de esta clave; desmarcado, deja de generarlas y las que están en vuelo terminan su vida"
     },
     "arrive": "Pendiente de entrada (/s)",

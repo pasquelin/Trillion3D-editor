@@ -561,7 +561,15 @@ l'éditeur compris ; l'historique est dans git.
   sous-séquence (les courbes d'un plan sont recoupées à la main) ; écrire une piste de couleur en
   sRGB (l'éditeur clé en sRGB, le moteur écrit en linéaire) ; lier un plan de caméra à l'acteur
   caméra (l'éditeur pend une caméra du moteur sous chaque acteur) ; lire une courbe de façon
-  synchrone (`animation.curve` répond par une promesse).
+  synchrone (`animation.curve` répond par une promesse). Une piste de nombre ou de booléen voit
+  ses clés vérifiées une fois, quand elle se lie, par la règle de son champ : une clé refusée
+  (au-delà d'une borne, entre deux entiers) lève une erreur et la séquence entière n'est pas
+  faite ; puis chaque image écrit le champ sans le vérifier, et une valeur hors de la règle entre
+  deux clés (le dépassement d'une courbe cubique, un entier entre deux clés) est écrite telle
+  quelle. Elle ne se lie pas à un champ que le moteur laisse non défini (`UNSET_FIELDS` : la
+  brillance d'un matériau phong, sa densité…), ni ne le rend non défini à la fin. Aucune piste ne
+  joue un vecteur, un champ de plusieurs nombres (`translucentMultipleScatteringExtinction` d'un
+  matériau).
 - **En attendant** : `src/runtime/sequenceSpec.ts` recompile la séquence à chaque changement
   (une fois par image dans l'aperçu). Faute de courbe fenêtrée, `cutKeys` recoupe à la main la
   courbe d'un plan aux bords de sa section : des clés aux bords, avec la valeur, la pente et, sur
@@ -569,8 +577,12 @@ l'éditeur compris ; l'historique est dans git.
   oscillation sont posés clé par clé, plafonnés à 500 tours (`MAX_LAPS`) dans la section. Faute
   d'espace ni de plage de piste, les couleurs restent en sRGB dans les courbes et sont converties
   en linéaire à l'écriture, par une cible passée à la piste (`heldColour`), et l'intensité d'une
-  lumière (≥ 0) comme les couleurs (0–1) sont bornées par ces cibles (`heldIntensity`,
-  `heldColour`), pas par le moteur. `sequenceCurve.ts` lit les courbes pour le panneau Courbes,
+  lumière (≥ 0) comme les couleurs (0–1) sont bornées par ces cibles (`FLOORS`, `heldColour`),
+  pas par le moteur. Une piste de champ écrit par une cible (`heldField`) qui passe par l'accesseur
+  vérifié du champ : un entier y est arrondi, une valeur refusée, clé ou entre deux clés, laisse au
+  champ la dernière qu'il a prise, les autres pistes jouant. Un champ non défini est dit `unset` par
+  `levelSequence.fields`, sa piste sautée tant que l'acteur ne lui donne pas de valeur ; un vecteur
+  n'est pas proposé. `sequenceCurve.ts` lit les courbes pour le panneau Courbes,
   « Ajouter une clé » et `levelSequence.evaluate`. En jeu, le moteur joue les séquences avant les
   scripts et le rig : `sequences.ts` réécrit donc l'image de chaque séquence en cours après eux
   (`update(0)`, les événements de ce second passage ignorés), et les caméras des plans suivent
@@ -592,7 +604,12 @@ l'éditeur compris ; l'historique est dans git.
      rejouer l'image ni ses événements ;
   7. une borne minimale et maximale par piste de nombre et de couleur ;
   8. un événement de changement du listener (volume, pause, rythme), ou des voix de séquence qui
-     passent par les classes et le rythme du moteur.
+     passent par les classes et le rythme du moteur ;
+  9. une piste de nombre qui tient ses valeurs entre deux clés à la règle de son champ (bornées,
+     arrondies), et une clé refusée qui laisse jouer les autres pistes plutôt que d'empêcher la
+     séquence ;
+  10. une piste sur un champ non défini, qui le rend non défini à la fin ;
+  11. une piste de vecteur : les nombres d'un champ, une courbe chacun.
 - **Statut** : ouvert.
 
 ## La vue d'une séquence dans un second canevas

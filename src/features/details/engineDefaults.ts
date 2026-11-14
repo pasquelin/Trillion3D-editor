@@ -1,4 +1,5 @@
 import { cachedOn } from '@/engines/core/cachedOn'
+import { kept } from '@/helpers/format'
 import type { EngineSchema, FieldSchema, ObjectDefaults } from '@/engine/engineSchema'
 import type { EngineTarget } from '@/model/engineFields'
 import type { Actor } from '@/model/level'
@@ -49,29 +50,63 @@ function plain(value: unknown, format: string | undefined): Plain | undefined {
   return colour ? colourFromLinearRgb(value) : undefined
 }
 
-/** One type and kind's defaults, by field: the plain kind's, its own over them. */
+type DefaultRow = ObjectDefaults['defaults'][number]
+
+/** One type and kind's rows, by field: the plain kind's, its own over them. */
+const rowsByKind = new WeakMap<ObjectDefaults, Map<string, ReadonlyMap<string, DefaultRow>>>()
+/** One type and kind's defaults as a row draws them, by field. */
 const byKind = new WeakMap<ObjectDefaults, Map<string, Record<string, Plain>>>()
 /** The last answer for each set of fields: the same object while its defaults stay the same. */
 const lastFor = new WeakMap<Record<string, FieldSchema>, Record<string, FieldSchema>>()
 
+const kindKey = (type: string, kind: string | null) => `${type}:${kind ?? ''}`
+
+function rowsOf(table: ObjectDefaults, type: string, kind: string | null) {
+  return kept(
+    cachedOn(rowsByKind, table, () => new Map()),
+    kindKey(type, kind),
+    () => {
+      const rows = new Map<string, DefaultRow>()
+      // The plain kind's rows first, a kind's own after them: what differs wins, a kind's « none »
+      // included.
+      for (const own of [false, true])
+        for (const row of table.defaults) {
+          if (row.type !== type || (row.kind !== undefined) !== own) continue
+          if (!own || row.kind === kind) rows.set(row.field, row)
+        }
+      return rows
+    },
+  )
+}
+
+/**
+ * What a fresh object of `type` and `kind` holds in `field`, as the engine's table says it — a
+ * colour as its linear triple, what the engine derives as a fresh object gets it —; undefined
+ * where the table names none.
+ */
+export function engineDefault(
+  table: ObjectDefaults,
+  type: string,
+  kind: string | null,
+  field: string,
+): unknown {
+  const row = rowsOf(table, type, kind).get(field)
+  return row ? (row.default ?? row.resolved) : undefined
+}
+
 function defaultsOf(table: ObjectDefaults, type: string, kind: string | null) {
-  const kept = cachedOn(byKind, table, () => new Map())
-  const key = `${type}:${kind ?? ''}`
-  const known = kept.get(key)
-  if (known) return known
-  const found: Record<string, Plain> = {}
-  // The plain kind's rows first, a kind's own after them: what differs wins, a kind's « none »
-  // included.
-  for (const own of [false, true])
-    for (const row of table.defaults) {
-      if (row.type !== type || (row.kind !== undefined) !== own) continue
-      if (own && row.kind !== kind) continue
-      const value = plain(row.default ?? row.resolved, row.format)
-      if (value === undefined) delete found[row.field]
-      else found[row.field] = value
-    }
-  kept.set(key, found)
-  return found
+  return kept(
+    cachedOn(byKind, table, () => new Map()),
+    kindKey(type, kind),
+    () => {
+      const found: Record<string, Plain> = {}
+      for (const [field, row] of rowsOf(table, type, kind)) {
+        const value = plain(row.default ?? row.resolved, row.format)
+        if (value !== undefined) found[field] = value
+      }
+      return found
+    },
+  )
 }
 
 /** `fields` with what the actor's object holds where the schema's field gives no default. */

@@ -61,23 +61,16 @@
     "property": {
       "transform": "Trasformazione",
       "visible": "Visibilità",
-      "lightIntensity": "Intensità",
-      "lightColor": "Colore della luce",
-      "materialColor": "Colore del materiale",
-      "fov": "Campo visivo",
       "active": "Attivo",
       "animation": "Animazione"
     },
     "propertyHint": {
       "transform": "Dove si trova l’attore, come è ruotato e la sua dimensione, asse per asse",
       "visible": "Mostra o nasconde l’attore, da una chiave alla successiva, senza transizione",
-      "lightIntensity": "La potenza della luce",
-      "lightColor": "La tinta della luce, rosso, verde e blu",
-      "materialColor": "Il colore di base del materiale dell’oggetto",
-      "fov": "L’apertura della camera, in gradi: uno zoom quando si restringe",
       "active": "Attiva o disattiva l’effetto di particelle, da una chiave alla successiva: a 0 smette di generare, le sue particelle finiscono la loro vita",
       "animation": "Le clip che il personaggio riproduce, come blocchi sulla striscia, sopra la sua animazione: si fondono l’una nell’altra e in quella propria"
     },
+    "fieldHint": "L’impostazione del motore {{name}} dell’attore, animata con chiavi lungo la sequenza",
     "unbind": "Rimuovi {{name}} dalla sequenza",
     "unbindHint": "Rimuove la riga dell’attore con le sue tracce e le sue chiavi. L’attore resta nella scena",
     "keyTrackHint": "Pone una chiave su questa traccia, con il valore che l’attore mostra ora",
@@ -171,11 +164,9 @@
       "scaleY": "Scala Y",
       "scaleZ": "Scala Z",
       "visible": "Visibile",
-      "intensity": "Intensità",
       "r": "Rosso",
       "g": "Verde",
       "b": "Blu",
-      "fov": "Campo visivo (°)",
       "active": "Attivo"
     },
     "channelHint": {
@@ -189,11 +180,9 @@
       "scaleY": "La dimensione dell’attore sull’asse Y in questo istante: 1 quella del modello, 2 il doppio",
       "scaleZ": "La dimensione dell’attore sull’asse Z in questo istante: 1 quella del modello, 2 il doppio",
       "visible": "Selezionato, l’attore si vede a partire da questa chiave; deselezionato, sparisce fino alla chiave successiva",
-      "intensity": "La potenza della luce in questo istante, nell’unità di questa luce: più è alta, più è chiaro ciò che tocca",
       "r": "La parte di rosso del colore in questo istante, da 0 a 1",
       "g": "La parte di verde del colore in questo istante, da 0 a 1",
       "b": "La parte di blu del colore in questo istante, da 0 a 1",
-      "fov": "L’apertura della camera in questo istante: meno gradi restringono come uno zoom, più gradi allargano",
       "active": "Selezionato, l’effetto genera particelle a partire da questa chiave; deselezionato, smette di generarne e quelle in volo finiscono la loro vita"
     },
     "arrive": "Pendenza d’arrivo (/s)",

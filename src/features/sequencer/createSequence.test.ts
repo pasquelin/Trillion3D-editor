@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { createActor, emptyLevel } from '@/model/factory'
 import type { ActorOf, Level } from '@/model/level'
+import { trackKey } from '@/model/sequence'
 import { openLevel, selectActors, useLevelStore } from '@/stores/level'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
@@ -31,7 +32,7 @@ describe('what each of ADS’s timeline templates opens on', () => {
     expect(sequence.cuts.map(cut => [cut.cameraId, cut.start, cut.duration])).toEqual([
       [scene.actors[1]?.id, 0, 8 * SECOND],
     ])
-    expect(sequence.bindings[0]?.tracks.map(track => track.property)).toEqual(['transform', 'fov'])
+    expect(sequence.bindings[0]?.tracks.map(trackKey)).toEqual(['transform', 'camera.fov'])
     expect(presetSequence('cinematic', { level: scene, selection: [] }).player).toBeUndefined()
   })
 

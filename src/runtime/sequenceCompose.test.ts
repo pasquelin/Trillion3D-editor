@@ -22,7 +22,7 @@ const ids = () => `id${++serial}`
 /** A shot: the box walks from x 0 to 10 over its two seconds, seen from the camera. */
 function shot(): Sequence {
   const base = { ...emptySequence('cinematic', 'level'), end: 2 * SECOND }
-  const made = ensureTrack(base, box, 'transform', ids)
+  const made = ensureTrack(base, box, { property: 'transform' }, ids)
   const keyed = setKeys(
     setKeys(made.sequence, made.trackId, 0, [0, 1, 0], 'linear'),
     made.trackId,
@@ -67,7 +67,7 @@ describe('a sequence with sub-sequences', () => {
   })
 
   it("lets the master's own channels and cut win, the sub filling what it leaves", () => {
-    const own = ensureTrack(master(), box, 'transform', ids)
+    const own = ensureTrack(master(), box, { property: 'transform' }, ids)
     const keyed = setKeys(own.sequence, own.trackId, 0, [undefined, 7, undefined])
     const cut = addCut(keyed, { id: 'masterCut', cameraId: 'other', start: 0 })
     const frame = composedFrameAt(composeSequence(cut, lookup), 4.5 * SECOND)

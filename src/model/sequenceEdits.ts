@@ -11,7 +11,8 @@ import type { Actor } from './level'
 import {
   emptyChannels,
   isAutoMode,
-  TRACK_FACTS,
+  trackFacts,
+  trackKey,
   type CameraCut,
   type HandleSide,
   type Interpolation,
@@ -30,7 +31,7 @@ import {
   type WeightMode,
   type Completion,
   type Extrapolation,
-  type TrackProperty,
+  type TrackKind,
 } from './sequence'
 
 /**
@@ -157,7 +158,13 @@ export function bindActors(
         ? held
         : withBindingOf(held, actor, newId, binding => ({
             ...binding,
-            tracks: [{ id: newId(), property: 'transform', channels: emptyChannels('transform') }],
+            tracks: [
+              {
+                id: newId(),
+                property: 'transform',
+                channels: emptyChannels({ property: 'transform' }),
+              },
+            ],
           })),
     sequence,
   )
@@ -188,16 +195,18 @@ export function unbind(
   }
 }
 
-/** The actor's track of that property, made (and the actor bound) when it has none. */
+/** The actor's track of that kind — of that property, or on that field —, made (and the actor
+ *  bound) when it has none. */
 export function ensureTrack(
   sequence: Sequence,
   actor: ActorRef,
-  property: TrackProperty,
+  kind: TrackKind,
   newId: () => string,
 ): { sequence: Sequence; trackId: string } {
-  const held = bindingOfActor(sequence, actor.id)?.tracks.find(one => one.property === property)
+  const key = trackKey(kind)
+  const held = bindingOfActor(sequence, actor.id)?.tracks.find(one => trackKey(one) === key)
   if (held) return { sequence, trackId: held.id }
-  const track: SequenceTrack = { id: newId(), property, channels: emptyChannels(property) }
+  const track: SequenceTrack = { ...kind, id: newId(), channels: emptyChannels(kind) }
   return {
     sequence: withBindingOf(sequence, actor, newId, binding => ({
       ...binding,
@@ -405,7 +414,7 @@ export function setKeys(
 ): Sequence {
   const found = trackById(sequence, trackId)
   if (!found) throw new Error(`No track ${trackId} in this sequence`)
-  const facts = TRACK_FACTS[found.track.property]
+  const facts = trackFacts(found.track)
   const mode = facts.holds ? 'constant' : (interpolation ?? facts.interpolation)
   return mapTracks(sequence, track =>
     track.id !== trackId
@@ -504,7 +513,7 @@ export function editKeys(sequence: Sequence, refs: readonly KeyAt[], change: Key
   return mapTracks(sequence, track => {
     const times = picked.get(track.id)
     if (!times) return track
-    const holds = TRACK_FACTS[track.property].holds === true
+    const holds = trackFacts(track).holds === true
     return settled(track, (keys, index) =>
       keys.map((key, at) => {
         if (!picks(times, key, index) || (change.channel !== undefined && change.channel !== index))

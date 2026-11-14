@@ -323,6 +323,7 @@
       "list": "Liệt kê các chuỗi",
       "get": "Đọc một chuỗi",
       "evaluate": "Đọc một chuỗi tại một thời điểm",
+      "fields": "Liệt kê các cài đặt có thể đặt key của một actor",
       "create": "Chuỗi mới",
       "set": "Thay thế một chuỗi",
       "save": "Lưu chuỗi",

@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { i18n } from '@/i18n/i18n'
-import { addActors, setTransforms } from '@/model/edits'
+import { addActors, replaceActor, setTransforms } from '@/model/edits'
 import { createActor, emptyLevel } from '@/model/factory'
-import { emptySequence, type SequenceTrack } from '@/model/sequence'
+import type { ActorOf } from '@/model/level'
+import { emptySequence, trackKey, type SequenceTrack } from '@/model/sequence'
 import { keyRef } from '@/engines/timeline/sequenceBandRows'
 import { addCut, bindActors } from '@/model/sequenceEdits'
 import {
@@ -30,17 +31,19 @@ vi.mock('@/core/actions/registry', async importOriginal => ({
 
 const PATH = 'Sequences/Intro.seq.json'
 const box = createActor('mesh', { name: 'Box' })
+// `as`: `createActor` answers the union; this one is asked for a light.
+const lamp = createActor('light', { name: 'Lamp' }) as ActorOf<'light'>
 
 /**
- * A scene with the box, a sequence binding it — working with that scene, or with `linked` —,
- * previewed with Auto Key on or off, the head at 1 s.
+ * A scene with the box and the lamp, a sequence binding them — working with that scene, or with
+ * `linked` —, previewed with Auto Key on or off, the head at 1 s.
  */
 function previewed(autoKey: boolean, linked?: string | null) {
-  const level = addActors(emptyLevel('Main'), [box])
+  const level = addActors(emptyLevel('Main'), [box, lamp])
   openLevel('Scenes/Main.scene.json', level)
   let serial = 0
   const sequence = emptySequence('cinematic', linked === undefined ? level.id : linked)
-  const bound = bindActors(sequence, [box], () => `id${++serial}`)
+  const bound = bindActors(sequence, [box, lamp], () => `id${++serial}`)
   sequenceDocuments.hold(PATH, bound)
   useSequencer.setState({ previewing: PATH })
   patchSequencerView(PATH, { autoKey, playhead: SECOND })
@@ -137,6 +140,20 @@ describe("the Sequencer's Auto Key", () => {
     expect(keysOf()?.[0]).toEqual([])
     const held = useLevelStore.getState().level?.actors.find(actor => actor.id === box.id)
     expect(held?.transform.position[0]).toBe(3)
+  })
+
+  it('keys a light’s strength and colour as field tracks of its light, the light kept at rest', () => {
+    release = previewed(true)
+    editLevel('light:lamp:1', level =>
+      replaceActor(level, { ...lamp, intensity: lamp.intensity * 2, color: '#ff0000' }),
+    )
+    const tracks = sequenceDocuments.held(PATH).value.bindings[1]?.tracks ?? []
+    const keyed = (key: string) => tracks.find(track => trackKey(track) === key)?.channels
+    expect(keyed('light.intensity')?.[0]?.keys.map(key => key.value)).toEqual([lamp.intensity * 2])
+    // White to red: green and blue moved, red did not.
+    expect(keyed('light.color')?.map(channel => channel.keys[0]?.value)).toEqual([undefined, 0, 0])
+    const held = useLevelStore.getState().level?.actors.find(actor => actor.id === lamp.id)
+    expect(held).toEqual(lamp)
   })
 })
 

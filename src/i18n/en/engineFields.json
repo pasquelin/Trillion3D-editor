@@ -2505,6 +2505,21 @@
         "targetBehavior": "How the target grid list reads: Only these loads the grids it names, every grid when it is empty; All but these loads every other grid. Only these by default.",
         "targetGrids": "The names of the built scene’s grids the source loads or leaves, case aside: the main grid is MainPartition, or MainGrid under the spatial grid scheme, when no setting names it. Empty by default: every grid.",
         "shapes": "The areas around the actor where the source loads, each a sphere or a sector placed relative to it (each grid’s range or a radius of its own, a scale, a centre, an axis, an angle). Empty by default: one sphere of each grid’s loading distance."
+      },
+      "camera": {
+        "fov": "How wide the camera sees, top to bottom, in degrees: fewer narrow it like a zoom, more widen it",
+        "near": "The closest distance the camera draws, in metres: anything nearer is cut away",
+        "far": "The farthest distance an orthographic camera draws, in metres; a perspective camera draws to infinity and reads it as the reach of its shadows",
+        "aspect": "The picture’s width divided by its height: the shape it keeps while its aspect ratio is constrained",
+        "zoom": "Magnification: 2 shows everything twice as big",
+        "left": "Where an orthographic camera’s view box ends on the left, in metres from its centre",
+        "right": "Where an orthographic camera’s view box ends on the right, in metres from its centre",
+        "top": "Where an orthographic camera’s view box ends at the top, in metres from its centre",
+        "bottom": "Where an orthographic camera’s view box ends at the bottom, in metres from its centre",
+        "overscan": "How much wider than its field the camera draws, from 0 to 1: each half side of the picture grows by that share",
+        "fitAspect": "Ticked, an orthographic camera keeps its box’s height and centre and takes its width from the picture’s shape, so a resized screen never stretches the drawing",
+        "constrainAspectRatio": "Ticked, the picture keeps the shape its aspect ratio names, with black bars around it, whatever the screen",
+        "postProcessBlendWeight": "How much of the camera’s own post-process the view takes over the world’s, from 0 to 1"
       }
     },
     "compiler": {
@@ -5174,6 +5189,21 @@
           "targetBehavior": "Grid list reads as",
           "targetGrids": "Target grids",
           "shapes": "Shapes"
+        },
+        "camera": {
+          "fov": "Field of view (°)",
+          "near": "Near plane (m)",
+          "far": "Far plane (m)",
+          "aspect": "Aspect ratio",
+          "zoom": "Zoom (×)",
+          "left": "Box left",
+          "right": "Box right",
+          "top": "Box top",
+          "bottom": "Box bottom",
+          "overscan": "Overscan",
+          "fitAspect": "Box fitted to the picture",
+          "constrainAspectRatio": "Constrain aspect ratio",
+          "postProcessBlendWeight": "Post-process weight"
         }
       },
       "compiler": {

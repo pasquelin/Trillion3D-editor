@@ -1,7 +1,7 @@
 import { lerp } from '@shared/numeric'
 import { createRandom } from '@shared/random'
 import type { ActorOf, LightType } from '@/model/level'
-import type { Interpolation } from '@/model/sequence'
+import { LIGHT_COLOR, type Interpolation } from '@/model/sequence'
 import { ownChannels, type Draft, type Setup } from './draft'
 import { cue, lightShare, noise, wave, type Recipes } from './moves'
 import type { Look } from './pose'
@@ -25,7 +25,7 @@ const lit = (
 type Colours = readonly (readonly [number, string])[]
 
 const coloured = (draft: Draft, lamp: ActorOf<'light'>, list: Colours, mode?: Interpolation) => {
-  for (const [at, colour] of list) draft.colour(lamp, 'lightColor', at, colour, mode)
+  for (const [at, colour] of list) draft.colour(lamp, LIGHT_COLOR, at, colour, mode)
 }
 
 /** The level wandering between two shares, at a rate of keys per second, at rest at both ends. */
@@ -78,7 +78,7 @@ function sunPath(
     const high: Look = { ...look, pitch: -height, roll: 0 }
     draft.aim(lamp, at, high)
     lightShare(draft, lamp, at, share)
-    draft.colour(lamp, 'lightColor', at, colour)
+    draft.colour(lamp, LIGHT_COLOR, at, colour)
   }
 }
 
@@ -97,7 +97,7 @@ export const LIGHT_CUES = {
     5,
     (draft, lamp) => {
       wandering(draft, lamp, { seed: 82, rate: 6, low: 0.75, high: 1.1 })
-      draft.colour(lamp, 'lightColor', 0, '#ffb26b')
+      draft.colour(lamp, LIGHT_COLOR, 0, '#ffb26b')
     },
     { loop: true },
   ),
@@ -109,7 +109,7 @@ export const LIGHT_CUES = {
       draft.sweep(0, draft.end, 12, (share, at) => {
         // Reddens as it falls; back to its first colour at the seam.
         const red = share === 0 || share === 1 ? 0.5 : next()
-        draft.key(lamp, 'lightColor', at, [1, lerp(0.42, 0.62, red), lerp(0.1, 0.22, red)])
+        draft.key(lamp, LIGHT_COLOR, at, [1, lerp(0.42, 0.62, red), lerp(0.1, 0.22, red)])
       })
     },
     { loop: true },
@@ -118,7 +118,7 @@ export const LIGHT_CUES = {
     5,
     (draft, lamp) => {
       wandering(draft, lamp, { seed: 85, rate: 7, low: 0.7, high: 1.2 })
-      draft.colour(lamp, 'lightColor', 0, '#ffa75a')
+      draft.colour(lamp, LIGHT_COLOR, 0, '#ffa75a')
       const own = ownChannels(lamp)
       const next = noise(86)
       draft.sweep(0, draft.end, 15, (share, at) => {
@@ -153,7 +153,7 @@ export const LIGHT_CUES = {
     (draft, lamp) => {
       lightShare(draft, lamp, 0, 0.15, 'linear')
       strike(draft, lamp, 3, 0.15)
-      draft.colour(lamp, 'lightColor', 0, '#cfdcff')
+      draft.colour(lamp, LIGHT_COLOR, 0, '#cfdcff')
     },
     { loop: true },
   ),
@@ -163,14 +163,14 @@ export const LIGHT_CUES = {
       lightShare(draft, lamp, 0, 0.12, 'linear')
       for (const at of [3, 9.6, 11, 19]) strike(draft, lamp, at, 0.12)
       lightShare(draft, lamp, draft.end, 0.12, 'linear')
-      draft.colour(lamp, 'lightColor', 0, '#c4d4ff')
+      draft.colour(lamp, LIGHT_COLOR, 0, '#c4d4ff')
     },
     { loop: true },
   ),
   alarm: lit(
     1.6,
     (draft, lamp) => {
-      draft.colour(lamp, 'lightColor', 0, '#ff1f1f')
+      draft.colour(lamp, LIGHT_COLOR, 0, '#ff1f1f')
       lightShare(draft, lamp, 0, 0.1)
       lightShare(draft, lamp, 0.8, 1.6)
       lightShare(draft, lamp, 1.6, 0.1)
@@ -249,7 +249,7 @@ export const LIGHT_CUES = {
       const beat = 0.48
       RAINBOW.forEach((colour, index) => {
         for (const round of [0, 2])
-          draft.colour(lamp, 'lightColor', (index + round * 3) * beat, colour, 'constant')
+          draft.colour(lamp, LIGHT_COLOR, (index + round * 3) * beat, colour, 'constant')
       })
       draft.sweep(0, draft.end, 25, (share, at) => {
         lightShare(draft, lamp, at, 0.8 + 0.8 * Math.abs(wave(share, 6)), 'linear')
@@ -260,8 +260,8 @@ export const LIGHT_CUES = {
   rainbowCycle: lit(
     6,
     (draft, lamp) => {
-      RAINBOW.forEach((colour, index) => draft.colour(lamp, 'lightColor', index, colour, 'linear'))
-      draft.colour(lamp, 'lightColor', 6, RAINBOW[0] ?? '#ff2d2d', 'linear')
+      RAINBOW.forEach((colour, index) => draft.colour(lamp, LIGHT_COLOR, index, colour, 'linear'))
+      draft.colour(lamp, LIGHT_COLOR, 6, RAINBOW[0] ?? '#ff2d2d', 'linear')
     },
     { loop: true },
   ),
@@ -280,7 +280,7 @@ export const LIGHT_CUES = {
     { loop: true },
   ),
   muzzleFlash: lit(0.6, (draft, lamp) => {
-    draft.colour(lamp, 'lightColor', 0, '#ffd08a')
+    draft.colour(lamp, LIGHT_COLOR, 0, '#ffd08a')
     for (const at of [0, 0.16, 0.32]) {
       lightShare(draft, lamp, at, 10, 'constant')
       lightShare(draft, lamp, at + 0.04, 0, 'constant')

@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { actionNamed, onAction, registerActions } from '@/core/actions/registry'
-import { emptySequence, type Sequence } from '@/model/sequence'
+import { emptySequence, LIGHT_COLOR, type Sequence } from '@/model/sequence'
 import { ensureTrack, setKeys, trackById } from '@/model/sequenceEdits'
 import { useProjectStore } from '@/stores/project'
 import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
@@ -15,7 +15,7 @@ const lamp = { id: 'lamp', name: 'Lamp' }
 /** A light's colour keyed at 1 s, each channel its own curve. */
 function keyed(): { sequence: Sequence; trackId: string } {
   let serial = 0
-  const made = ensureTrack(emptySequence('custom', null), lamp, 'lightColor', () => `id${++serial}`)
+  const made = ensureTrack(emptySequence('custom', null), lamp, LIGHT_COLOR, () => `id${++serial}`)
   return {
     trackId: made.trackId,
     sequence: setKeys(made.sequence, made.trackId, SECOND, [1, 0.5, 0], 'linear'),

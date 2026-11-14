@@ -2505,6 +2505,21 @@
         "targetBehavior": "Cách đọc danh sách lưới đích: “Chỉ những cái này” tải các lưới nó nêu tên, tất cả nếu danh sách trống; “Tất cả trừ những cái này” tải mọi lưới khác. Mặc định “Chỉ những cái này”.",
         "targetGrids": "Tên các lưới của cảnh đã dựng mà nguồn tải hoặc bỏ qua, không phân biệt hoa thường: lưới chính tên là MainPartition, hoặc MainGrid theo sơ đồ lưới không gian, khi không có cài đặt nào đặt tên. Mặc định để trống: mọi lưới.",
         "shapes": "Các vùng quanh actor mà nguồn tải, mỗi vùng là một hình cầu hoặc một cung đặt tương đối so với nó (phạm vi của từng lưới hoặc bán kính riêng, tỷ lệ, tâm, trục, góc). Mặc định để trống: một hình cầu ở khoảng cách tải của mỗi lưới."
+      },
+      "camera": {
+        "fov": "Độ mở của camera theo chiều dọc, tính bằng độ: giá trị nhỏ hơn thu hẹp như zoom, giá trị lớn hơn mở rộng",
+        "near": "Khoảng cách gần nhất mà camera vẽ, tính bằng mét: mọi thứ gần hơn đều bị cắt",
+        "far": "Khoảng cách xa nhất mà camera trực giao vẽ, tính bằng mét; camera phối cảnh vẽ đến vô cực và dùng giá trị này làm tầm với của bóng đổ",
+        "aspect": "Chiều rộng của hình chia cho chiều cao: hình dạng được giữ lại khi tỷ lệ bị cố định",
+        "zoom": "Độ phóng đại: ở mức 2, mọi thứ trông lớn gấp đôi",
+        "left": "Nơi hộp nhìn của camera trực giao kết thúc ở bên trái, tính bằng mét từ tâm",
+        "right": "Nơi hộp nhìn của camera trực giao kết thúc ở bên phải, tính bằng mét từ tâm",
+        "top": "Nơi hộp nhìn của camera trực giao kết thúc ở phía trên, tính bằng mét từ tâm",
+        "bottom": "Nơi hộp nhìn của camera trực giao kết thúc ở phía dưới, tính bằng mét từ tâm",
+        "overscan": "Camera vẽ rộng hơn trường nhìn của nó bao nhiêu, từ 0 đến 1: mỗi nửa cạnh của hình lớn thêm theo tỷ lệ này",
+        "fitAspect": "Khi được chọn, camera trực giao giữ chiều cao và tâm của hộp, còn chiều rộng lấy từ hình dạng của hình: màn hình bị đổi kích thước không bao giờ kéo giãn hình vẽ",
+        "constrainAspectRatio": "Khi được chọn, hình giữ đúng dạng mà tỷ lệ khung hình quy định, với các dải đen xung quanh, bất kể màn hình",
+        "postProcessBlendWeight": "Phần hậu xử lý riêng của camera mà khung nhìn lấy thay cho của thế giới, từ 0 đến 1"
       }
     },
     "compiler": {
@@ -5174,6 +5189,21 @@
           "targetBehavior": "Cách đọc danh sách lưới",
           "targetGrids": "Lưới đích",
           "shapes": "Hình dạng"
+        },
+        "camera": {
+          "fov": "Góc nhìn (°)",
+          "near": "Mặt phẳng gần (m)",
+          "far": "Mặt phẳng xa (m)",
+          "aspect": "Tỷ lệ khung hình",
+          "zoom": "Zoom (×)",
+          "left": "Cạnh trái của hộp",
+          "right": "Cạnh phải của hộp",
+          "top": "Cạnh trên của hộp",
+          "bottom": "Cạnh dưới của hộp",
+          "overscan": "Vẽ tràn",
+          "fitAspect": "Hộp khớp với hình",
+          "constrainAspectRatio": "Cố định tỷ lệ khung hình",
+          "postProcessBlendWeight": "Trọng số hậu xử lý"
         }
       },
       "compiler": {

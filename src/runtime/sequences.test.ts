@@ -144,7 +144,12 @@ const settle = () => new Promise<void>(done => setTimeout(done, 0))
 /** A sequence whose Player binding walks the pawn a metre: keyed on a crate, its stand-in. */
 function walk(): Sequence {
   const crate = createActor('mesh', { name: 'Crate' })
-  const made = ensureTrack(emptySequence('cinematic', 'a'), crate, 'transform', newIds())
+  const made = ensureTrack(
+    emptySequence('cinematic', 'a'),
+    crate,
+    { property: 'transform' },
+    newIds(),
+  )
   const keyed = setKeys(
     setKeys(made.sequence, made.trackId, 0, [0, 0, 0], 'linear'),
     made.trackId,
@@ -1079,7 +1084,7 @@ describe('what the game holds of its sequences from one scene to the next', () =
     const ids = newIds()
     let made = emptySequence('cinematic', 'a')
     for (const actor of [crate, hero, lens]) {
-      const track = ensureTrack(made, actor, 'transform', ids)
+      const track = ensureTrack(made, actor, { property: 'transform' }, ids)
       made = setKeys(
         setKeys(track.sequence, track.trackId, 0, [0, 0, 0], 'linear'),
         track.trackId,

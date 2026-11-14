@@ -5,6 +5,7 @@ import { ToolButton } from '@/components/ToolButton'
 import { act } from '@/core/actions/registry'
 import { tracksOfRow, type BindingRow, type TrackRow } from '@/engines/timeline/sequenceBandRows'
 import { TIP_RIGHT } from '@/helpers/tooltip'
+import { trackName } from '@/model/sequence'
 import { sequencerViewOf, useSequencerView } from '@/stores/sequencer'
 
 /**
@@ -46,8 +47,7 @@ export function SequenceHeadersKey({
       })
       return
     }
-    const properties = tracks.map(track => track.property)
-    act('levelSequence.addKey', { path, actorIds: [actorId], properties })
+    act('levelSequence.addKey', { path, actorIds: [actorId], properties: tracks.map(trackName) })
   }
 
   const hint = subject

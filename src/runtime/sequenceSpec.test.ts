@@ -4,10 +4,14 @@ import { toLinear } from '@shared/domain/color'
 import { SECOND } from '@shared/domain/time'
 import { createActor } from '@/model/factory'
 import {
+  CAMERA_FOV,
   emptySequence,
+  LIGHT_INTENSITY,
+  MATERIAL_COLOR,
   type Sequence,
   type SequenceChannel,
   type SequenceKey,
+  type TrackKind,
 } from '@/model/sequence'
 import {
   addCut,
@@ -28,13 +32,23 @@ const camera = createActor('camera', { name: 'Cam' })
 let serial = 0
 const ids = () => `id${++serial}`
 
+/** A stand-in for an engine colour: its linear channels, set together. */
+const colourOf = (r: number, g: number, b: number) => ({
+  r,
+  g,
+  b,
+  setRGB(red: number, green: number, blue: number) {
+    Object.assign(this, { r: red, g: green, b: blue })
+  },
+})
+
 // `as`: stand-ins for the engine's objects, which a spec only holds.
 const object = {
   position: {},
   rotation: {},
   scale: {},
   isMesh: true,
-  material: { color: {} },
+  material: { color: colourOf(1, 1, 1) },
 } as unknown as Object3D
 const eye = {} as unknown as Camera
 const view = {} as unknown as World
@@ -61,7 +75,7 @@ const host = (change: Partial<Host> = {}): Host => ({
 /** The box goes from x 0 to 10 over two seconds, a colour keyed on red only. */
 function walk(): Sequence {
   const base = { ...emptySequence('cinematic', 'level'), end: 2 * SECOND }
-  const moved = ensureTrack(base, box, 'transform', ids)
+  const moved = ensureTrack(base, box, { property: 'transform' }, ids)
   const keyed = setKeys(
     setKeys(moved.sequence, moved.trackId, 0, [0, 1, 0], 'linear'),
     moved.trackId,
@@ -69,7 +83,7 @@ function walk(): Sequence {
     [10, 1, 0],
     'linear',
   )
-  const tinted = ensureTrack(keyed, box, 'materialColor', ids)
+  const tinted = ensureTrack(keyed, box, MATERIAL_COLOR, ids)
   return setKeys(tinted.sequence, tinted.trackId, 0, [0.5, undefined, undefined], 'linear')
 }
 
@@ -170,7 +184,7 @@ describe('a sequence as the engine plays it', () => {
         offset: SECOND / 2,
       },
     )
-    const outer = ensureTrack(master, box, 'transform', ids)
+    const outer = ensureTrack(master, box, { property: 'transform' }, ids)
     const keyed = setKeys(outer.sequence, outer.trackId, 0, [undefined, 9, undefined], 'linear')
     const spec = await specOf(
       composeSequence(keyed, path => (path === 'Sequences/Shot.seq.json' ? walk() : null)),
@@ -187,7 +201,7 @@ describe('a sequence as the engine plays it', () => {
 
 describe('the engine’s own settings, as the document holds them', () => {
   it('hands a key its weights and a channel its extrapolations, a track its completion', async () => {
-    const moved = ensureTrack(walk(), box, 'lightIntensity', ids)
+    const moved = ensureTrack(walk(), box, LIGHT_INTENSITY, ids)
     const keyed = setKeys(moved.sequence, moved.trackId, 0, [1], 'cubic')
     const sequence: Sequence = {
       ...keyed,
@@ -419,7 +433,7 @@ describe('what a sub-sequence and a colour hand the engine', () => {
     const tint = ensureTrack(
       { ...emptySequence('cinematic', 'level'), end: 4 * SECOND },
       box,
-      'materialColor',
+      MATERIAL_COLOR,
       ids,
     )
     const manual = (time: number, value: number): SequenceKey => ({
@@ -477,7 +491,7 @@ describe('a model that is not there, or still loading', () => {
     const withBox = ensureTrack(
       { ...emptySequence('cinematic', 'level'), end: 2 * SECOND },
       box,
-      'transform',
+      { property: 'transform' },
       ids,
     )
     const keyed = setKeys(withBox.sequence, withBox.trackId, 0, [1, 2, 3], 'linear')
@@ -502,7 +516,7 @@ describe('what the engine plays, held as the game always held it', () => {
     const made = ensureTrack(
       { ...emptySequence('cinematic', 'level'), end: SECOND },
       lamp,
-      'lightIntensity',
+      LIGHT_INTENSITY,
       ids,
     )
     const keyed = setKeys(made.sequence, made.trackId, 0, [-2], 'linear')
@@ -513,11 +527,9 @@ describe('what the engine plays, held as the game always held it', () => {
     const track = spec.tracks.find(one => one.kind === 'number')
     if (track?.kind !== 'number') throw new Error('a number track')
     // The engine writes what its curve gives, between keys too: the target holds it at zero.
-    const target = track.target
-    if (!('intensity' in target)) throw new Error('a target with an intensity')
-    target.intensity = -2
+    Reflect.set(track.target, track.property, -2)
     expect(light.intensity).toBe(0)
-    target.intensity = 3
+    Reflect.set(track.target, track.property, 3)
     expect(light.intensity).toBe(3)
   })
 
@@ -531,7 +543,7 @@ describe('what the engine plays, held as the game always held it', () => {
     const tint = ensureTrack(
       { ...emptySequence('cinematic', 'level'), end: SECOND },
       box,
-      'materialColor',
+      MATERIAL_COLOR,
       ids,
     )
     const keyed = setKeys(tint.sequence, tint.trackId, 0, [0.5, 0.5, 0.5], 'linear')
@@ -712,7 +724,7 @@ describe('what the engine plays, held as the game always held it', () => {
       const made = ensureTrack(
         { ...emptySequence('cinematic', 'level'), end: 4 * SECOND },
         box,
-        'transform',
+        { property: 'transform' },
         ids,
       )
       let inner = setKeys(made.sequence, made.trackId, 0, [0, 0, 0], 'linear')
@@ -887,6 +899,128 @@ describe('what the engine plays, held as the game always held it', () => {
       host(),
     )
     expect(kinds(spec.tracks)).not.toContain('transform')
+  })
+})
+
+describe('a field track: any engine setting of the actor, on the object that holds it', () => {
+  const lamp = createActor('light', { name: 'Lamp' })
+  const lens = createActor('camera', { name: 'Lens' })
+  // `as`: stand-ins for the engine's light and lens, which a spec only holds.
+  const light = { isLight: true, intensity: 1, color: colourOf(1, 1, 1), castShadow: false }
+  const eyeOf = { fov: 50 }
+  const host2 = (change: Partial<Host> = {}) =>
+    host({
+      bound: id =>
+        id === lamp.id
+          ? { actor: lamp, object: light as unknown as Object3D }
+          : id === lens.id
+            ? { actor: lens, object: object }
+            : id === box.id
+              ? { actor: box, object }
+              : null,
+      camera: id => (id === lens.id ? (eyeOf as unknown as Camera) : null),
+      ...change,
+    })
+  const base = (): Sequence => ({ ...emptySequence('cinematic', 'level'), end: SECOND })
+  /** `sequence` with `kind`'s track on `actor` keyed at 0 and at the end. */
+  const keyed = (
+    sequence: Sequence,
+    actor: { id: string; name: string },
+    kind: TrackKind,
+    from: (number | undefined)[],
+    to: (number | undefined)[],
+  ) => {
+    const made = ensureTrack(sequence, actor, kind, ids)
+    return setKeys(setKeys(made.sequence, made.trackId, 0, from), made.trackId, SECOND, to)
+  }
+  /** Each engine track the spec makes, by kind, with what it writes. */
+  const played = async (sequence: Sequence, change?: Partial<Host>) =>
+    (
+      await specOf(
+        composeSequence(sequence, () => null),
+        host2(change),
+      )
+    ).tracks
+
+  it('plays a light’s intensity, a material’s colour and a lens as the engine’s own tracks', async () => {
+    let sequence = keyed(base(), lamp, LIGHT_INTENSITY, [2], [8])
+    sequence = keyed(sequence, box, MATERIAL_COLOR, [1, 0, 0], [0, 0, 1])
+    sequence = keyed(sequence, lens, CAMERA_FOV, [50], [20])
+    const tracks = await played(sequence)
+    expect(kinds(tracks)).toEqual(['number', 'color', 'number'])
+    const [strength, tint, zoom] = tracks
+    if (strength?.kind !== 'number' || tint?.kind !== 'color' || zoom?.kind !== 'number')
+      throw new Error('a number, a colour and a number track')
+    expect(strength.channel.keys.map(key => key.value)).toEqual([2, 8])
+    expect(tint.channels.b?.keys.map(key => key.value)).toEqual([0, 1])
+    expect(zoom.channel.keys.map(key => key.value)).toEqual([50, 20])
+    // Each writes the engine object's own field.
+    Reflect.set(strength.target, strength.property, 5)
+    expect(light.intensity).toBe(5)
+    Reflect.set(zoom.target, zoom.property, 30)
+    expect(eyeOf.fov).toBe(30)
+    const material = Reflect.get(object, 'material')
+    Reflect.get(Reflect.get(tint.target, 'color'), 'setRGB')(0, 0, 1)
+    expect(material.color).toMatchObject({ r: 0, g: 0, b: 1 })
+  })
+
+  it('holds a bool field from key to key, as the engine’s bool track', async () => {
+    const shadow: TrackKind = {
+      property: 'field',
+      target: 'light',
+      field: 'castShadow',
+      type: 'bool',
+    }
+    const tracks = await played(keyed(base(), lamp, shadow, [1], [0]))
+    const [cast] = tracks
+    if (cast?.kind !== 'bool') throw new Error('a bool track')
+    expect(cast.channel.keys.map(key => key.value)).toEqual([true, false])
+    Reflect.set(cast.target, cast.property, true)
+    expect(light.castShadow).toBe(true)
+  })
+
+  it('leaves out a field its object no longer holds, or holds as another type; the others play', async () => {
+    const gone: TrackKind = { property: 'field', target: 'light', field: 'radius', type: 'number' }
+    const changed: TrackKind = {
+      property: 'field',
+      target: 'light',
+      field: 'castShadow',
+      type: 'number',
+    }
+    let sequence = keyed(base(), lamp, gone, [1], [2])
+    sequence = keyed(sequence, lamp, changed, [0], [1])
+    sequence = keyed(sequence, lamp, LIGHT_INTENSITY, [1], [2])
+    expect(kinds(await played(sequence))).toEqual(['number'])
+  })
+
+  it('writes a whole number rounded, and keeps the last value the engine took where it refuses one', async () => {
+    let cascades = 2
+    const refusing = {
+      isLight: true,
+      get shadowCascades() {
+        return cascades
+      },
+      set shadowCascades(value: number) {
+        // As an engine rule does, past its bound.
+        if (value > 4) throw new TypeError('shadowCascades must be 4 at most')
+        cascades = value
+      },
+    }
+    const whole: TrackKind = {
+      property: 'field',
+      target: 'light',
+      field: 'shadowCascades',
+      type: 'integer',
+    }
+    const [track] = await played(keyed(base(), lamp, whole, [2], [6]), {
+      // `as`: a stand-in for the engine's light, which a spec only holds.
+      bound: () => ({ actor: lamp, object: refusing as unknown as Object3D }),
+    })
+    if (track?.kind !== 'number') throw new Error('a number track')
+    Reflect.set(track.target, track.property, 3.4)
+    expect(cascades).toBe(3)
+    Reflect.set(track.target, track.property, 5.2)
+    expect(cascades).toBe(3)
   })
 })
 

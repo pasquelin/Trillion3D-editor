@@ -61,23 +61,16 @@
     "property": {
       "transform": "Transformation",
       "visible": "Sichtbarkeit",
-      "lightIntensity": "Intensität",
-      "lightColor": "Lichtfarbe",
-      "materialColor": "Materialfarbe",
-      "fov": "Blickwinkel",
       "active": "Aktiv",
       "animation": "Animation"
     },
     "propertyHint": {
       "transform": "Wo der Akteur steht, wie er gedreht ist und seine Größe, Achse für Achse",
       "visible": "Zeigt oder verbirgt den Akteur von einem Key zum nächsten, ohne Überblendung",
-      "lightIntensity": "Wie stark das Licht ist",
-      "lightColor": "Der Farbton des Lichts, Rot, Grün und Blau",
-      "materialColor": "Die Grundfarbe des Materials des Objekts",
-      "fov": "Wie weit die Kamera sieht, in Grad: ein Zoom, wenn sie sich verengt",
       "active": "Aktiviert oder deaktiviert den Partikeleffekt von einem Key zum nächsten: bei 0 erzeugt er keine Partikel mehr, die vorhandenen laufen bis zum Ende ihrer Lebensdauer aus",
       "animation": "Die Clips, die die Figur abspielt, als Blöcke auf der Spur, über ihrer eigenen Animation: Sie werden ineinander und in ihre eigene überblendet"
     },
+    "fieldHint": "Die Engine-Einstellung {{name}} des Akteurs, per Keys über die Sequenz hinweg animiert",
     "unbind": "{{name}} aus der Sequenz entfernen",
     "unbindHint": "Entfernt die Zeile des Akteurs mit seinen Spuren und Keys. Der Akteur bleibt in der Szene",
     "keyTrackHint": "Setzt einen Key auf diese Spur, mit dem Wert, den der Akteur jetzt zeigt",
@@ -171,11 +164,9 @@
       "scaleY": "Skalierung Y",
       "scaleZ": "Skalierung Z",
       "visible": "Sichtbar",
-      "intensity": "Intensität",
       "r": "Rot",
       "g": "Grün",
       "b": "Blau",
-      "fov": "Blickwinkel (°)",
       "active": "Aktiv"
     },
     "channelHint": {
@@ -189,11 +180,9 @@
       "scaleY": "Die Größe des Akteurs auf der Y-Achse zu diesem Zeitpunkt: 1 die des Modells, 2 das Doppelte",
       "scaleZ": "Die Größe des Akteurs auf der Z-Achse zu diesem Zeitpunkt: 1 die des Modells, 2 das Doppelte",
       "visible": "Angehakt ist der Akteur ab diesem Key sichtbar; nicht angehakt verschwindet er bis zum nächsten Key",
-      "intensity": "Die Stärke des Lichts zu diesem Zeitpunkt, in der Einheit dieses Lichts: höher, und was es trifft, ist heller",
       "r": "Der Rotanteil der Farbe zu diesem Zeitpunkt, von 0 bis 1",
       "g": "Der Grünanteil der Farbe zu diesem Zeitpunkt, von 0 bis 1",
       "b": "Der Blauanteil der Farbe zu diesem Zeitpunkt, von 0 bis 1",
-      "fov": "Wie weit die Kamera zu diesem Zeitpunkt sieht: weniger Grad engen wie ein Zoom ein, mehr Grad weiten",
       "active": "Angehakt erzeugt der Effekt ab diesem Key Partikel; nicht angehakt erzeugt er keine mehr, und die fliegenden beenden ihr Leben"
     },
     "arrive": "Eingangssteigung (/s)",

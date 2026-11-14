@@ -698,7 +698,7 @@ describe('a sequence previewed in the viewport', () => {
       }
       // `as`: the members of a viewport a preview uses.
       const preview = createSequencePreview(viewport as unknown as BorrowedViewport)
-      const channels = emptyChannels('transform')
+      const channels = emptyChannels({ property: 'transform' })
       channels[0] = { keys: [key(0, 0), key(4, 2)] }
       const sequence: Sequence = {
         ...emptySequence('custom', 'level'),

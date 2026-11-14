@@ -38,6 +38,8 @@ export type FieldSchema = {
   /** The notch a control moves by, where the form's own share of the span is too coarse. */
   step?: number
   enum?: unknown[]
+  /** An object's field the engine may leave unset, working its value out itself (`UNSET_FIELDS`). */
+  nullable?: boolean
   properties?: Record<string, FieldSchema>
   anyOf?: FieldSchema[]
   items?: FieldSchema
@@ -85,6 +87,17 @@ export type ObjectDefaults = {
     resolved?: unknown
     format?: string
   }[]
+  /** Each type's fields as the engine reads and writes them by name (`Fields`): their type, unit
+   *  and bounds, the engine's own rules. */
+  fields?: Record<string, Record<string, FieldSchema>>
+  /** What each kind of material reads of its type's fields (`parameters`), and the fields no pass
+   *  draws, with why (`notDrawn`). */
+  reads?: {
+    Material?: {
+      kinds: Record<string, { parameters: string[] }>
+      notDrawn?: Record<string, string>
+    }
+  }
 }
 
 /** A field a camera's post-process may set: its world family, its blend, the world's field. */

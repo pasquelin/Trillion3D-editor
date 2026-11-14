@@ -6,7 +6,6 @@ import type {
   Completion,
   CurveKey,
   CurveSpec,
-  Light,
   Object3D,
   SequenceMixer,
   SequenceSoundVoice,
@@ -23,6 +22,7 @@ import type { Actor } from '@/model/level'
 import type {
   EventThen,
   Extrapolation,
+  FieldTarget,
   HandleSide,
   SequenceAnimLane,
   SequenceAnimSection,
@@ -32,9 +32,9 @@ import type {
   SequenceKey,
   SequenceTrack,
   Sequence,
-  TrackProperty,
+  FieldTrack,
 } from '@/model/sequence'
-import { lightOf, materialsOf } from './actors'
+import { fieldOwners, holdsType, type Colour } from './fieldOwners'
 import { effectAt } from './particles/effects'
 import type { ComposedSequence } from './sequenceCompose'
 import { lastAtOrBefore } from './animation/curveMath'
@@ -166,41 +166,84 @@ function place(window: Window, start: Us, end: Us): { start: Us; end: Us } | nul
   return placed.end > placed.start ? placed : null
 }
 
-/** What a colour track writes: the engine colour's components, linear. */
-type Rgb = { r: number; g: number; b: number; setRGB(r: number, g: number, b: number): unknown }
-
 /**
- * A colour as the editor keys it, in sRGB held to 0–1, over the engine's linear one: the engine's
- * track reads the components it keeps and writes the ones it evaluates through this target, which
- * converts them and holds them to 0–1 on every write, between keys too, as the game always did.
+ * A colour as the editor keys it over the engine's linear one: a colour picked in sRGB held to 0–1,
+ * a scale per channel (`picked` false) as the engine holds it, at zero and up. The engine's track
+ * reads the components it keeps and writes the ones it evaluates through this target, which
+ * converts and holds them on every write, between keys too, as the game always did — and passes
+ * on only a colour that changed: the round trip through sRGB, or a hold, would rewrite it at
+ * every frame.
  */
-function heldColour(colour: Rgb): { color: Rgb } {
-  const held = (value: number) => toLinear(clamp(value, 0, 1))
+function heldColour(colour: Colour, picked: boolean): { color: Colour } {
+  const read = picked ? toSrgb : (value: number) => value
+  const held = picked
+    ? (value: number) => toLinear(clamp(value, 0, 1))
+    : (value: number) => Math.max(0, value)
   return {
     color: {
       get r() {
-        return toSrgb(colour.r)
+        return read(colour.r)
       },
       get g() {
-        return toSrgb(colour.g)
+        return read(colour.g)
       },
       get b() {
-        return toSrgb(colour.b)
+        return read(colour.b)
       },
-      setRGB: (r, g, b) => colour.setRGB(held(r), held(g), held(b)),
+      setRGB: (r, g, b) => {
+        const [red, green, blue] = [held(r), held(g), held(b)]
+        if (red !== colour.r || green !== colour.g || blue !== colour.b)
+          colour.setRGB(red, green, blue)
+      },
     },
   }
 }
 
-/** A light's intensity held at zero and up on every write, as the game always held it. */
-function heldIntensity(light: Light): { intensity: number } {
+/**
+ * The floors the editor holds a field to where the engine takes any number: a light's intensity at
+ * zero and up, as a light actor's own is (`LightActor`) and as the game always held it.
+ */
+const FLOORS: Partial<Record<FieldTarget, Readonly<Record<string, number>>>> = {
+  light: { intensity: 0 },
+}
+
+/** What a number or bool track writes: one value, as the field takes it. */
+type Held<T> = { value: T }
+
+/**
+ * `owner`'s `field` as a track's target, each write passed through `hold` first and passed on only
+ * when it changes the field: an integer between two keys, a value on its floor, would rewrite it
+ * at every frame. A value the engine refuses — past the bound its rule sets, which the engine's
+ * track would throw at in the middle of a frame (`docs/fr/ecarts-moteur.md`) — leaves the field as
+ * it was.
+ */
+function heldField<T>(owner: object, field: string, hold: (value: T) => T): Held<T> {
+  const read = (): T =>
+    // `as`: the field was found to hold a T before the track was made (`holdsType`).
+    Reflect.get(owner, field) as T
   return {
-    get intensity() {
-      return light.intensity
+    get value(): T {
+      return read()
     },
-    set intensity(value: number) {
-      light.intensity = Math.max(0, value)
+    set value(written: T) {
+      const next = hold(written)
+      if (next === read()) return
+      try {
+        Reflect.set(owner, field, next)
+      } catch {
+        // Refused by its rule: the field keeps the last value it took.
+      }
     },
+  }
+}
+
+/** How a number of a field is held as it is written: whole for an integer, on its floor. */
+function numberHold(track: FieldTrack): (value: number) => number {
+  const floor = FLOORS[track.target]?.[track.field]
+  const whole = track.type === 'integer'
+  return value => {
+    const held = floor === undefined ? value : Math.max(floor, value)
+    return whole ? Math.round(held) : held
   }
 }
 
@@ -461,7 +504,7 @@ function activeOf(object: Object3D): { active: boolean } | null {
   }
 }
 
-/** The rgb curves of a colour property, in sRGB as the document keys them. */
+/** The rgb curves of a colour field, as the document keys them. */
 const colourChannels = (track: SequenceTrack, window: Window) => {
   const [r, g, b] = track.channels.map(channel => curveOf(channel, window))
   return defined({ r, g, b })
@@ -469,9 +512,55 @@ const colourChannels = (track: SequenceTrack, window: Window) => {
 
 const hasKeys = (track: SequenceTrack) => track.channels.some(channel => channel.keys.length > 0)
 
-/** The tracks one binding's property tracks make on its object. */
-function propertyTracks(
-  property: TrackProperty,
+/**
+ * The tracks a field track makes on the engine objects that hold its field — one per material of a
+ * mesh that wears several. An object whose field is gone, or holds another type (another kind of
+ * light or material, an actor of another kind, a newer engine), takes none: the others play.
+ */
+function fieldTracks(
+  track: FieldTrack,
+  owners: readonly object[],
+  window: Window,
+  completion: Completion,
+): EngineTrack[] {
+  const { field, type } = track
+  const holding = owners.filter(owner => holdsType(owner, field, type))
+  if (type === 'color' || type === 'linearColor') {
+    const channels = colourChannels(track, window)
+    return holding.map(owner => ({
+      kind: 'color',
+      // `as`: `holdsType` found a colour there.
+      target: heldColour(Reflect.get(owner, field) as Colour, type === 'color'),
+      property: 'color',
+      channels,
+      completion,
+    }))
+  }
+  if (type === 'bool') {
+    const channel = stepsOf(track.channels[0], window)
+    if (!channel) return []
+    return holding.map(owner => ({
+      kind: 'bool',
+      target: heldField<boolean>(owner, field, value => value),
+      property: 'value',
+      channel,
+      completion,
+    }))
+  }
+  const channel = curveOf(track.channels[0], window)
+  if (!channel) return []
+  const hold = numberHold(track)
+  return holding.map(owner => ({
+    kind: 'number',
+    target: heldField(owner, field, hold),
+    property: 'value',
+    channel,
+    completion,
+  }))
+}
+
+/** The tracks one binding's track makes on its object. */
+function tracksOf(
   track: SequenceTrack,
   bound: BoundActor,
   window: Window,
@@ -481,8 +570,7 @@ function propertyTracks(
   const { actor, object } = bound
   if (!hasKeys(track)) return []
   const c = track.channels
-  const light = actor.kind === 'light' ? lightOf(object) : null
-  switch (property) {
+  switch (track.property) {
     case 'transform': {
       const axes = (at: number) => {
         const [x, y, z] = [0, 1, 2].map(index => curveOf(c[at + index], window))
@@ -505,49 +593,13 @@ function propertyTracks(
         ? [{ kind: 'bool', target: object, property: 'visible', channel, completion }]
         : []
     }
-    case 'lightIntensity': {
-      const channel = curveOf(c[0], window)
-      return channel && light
-        ? [
-            {
-              kind: 'number',
-              target: heldIntensity(light),
-              property: 'intensity',
-              channel,
-              completion,
-            },
-          ]
-        : []
-    }
-    case 'lightColor':
-      return light
-        ? [
-            {
-              kind: 'color',
-              target: heldColour(light.color),
-              property: 'color',
-              channels: colourChannels(track, window),
-              completion,
-            },
-          ]
-        : []
-    case 'materialColor': {
-      if (actor.kind !== 'mesh') return []
-      const channels = colourChannels(track, window)
-      return materialsOf(object).map(material => ({
-        kind: 'color',
-        target: heldColour(material.color),
-        property: 'color',
-        channels,
+    case 'field':
+      return fieldTracks(
+        track,
+        fieldOwners(track.target, actor, object, camera),
+        window,
         completion,
-      }))
-    }
-    case 'fov': {
-      const channel = curveOf(c[0], window)
-      return channel && camera
-        ? [{ kind: 'number', target: camera, property: 'fov', channel, completion }]
-        : []
-    }
+      )
     case 'active': {
       const target = activeOf(object)
       const channel = stepsOf(c[0], window)
@@ -685,13 +737,14 @@ export async function specOf(composed: ComposedSequence, host: SpecHost): Promis
     for (const binding of sequence.bindings) {
       const bound = host.bound(binding.actorId)
       if (!bound) continue
-      // Its lens is keyed through the engine camera: made only for a field of view that is keyed.
-      const lens =
-        bound.actor.kind === 'camera' && binding.tracks.some(track => track.property === 'fov')
+      // Its lens is keyed through the engine camera: made only for a field of it that is keyed.
+      const lens = binding.tracks.some(
+        track => track.property === 'field' && track.target === 'camera',
+      )
       const camera = lens ? host.camera(binding.actorId) : null
       for (const track of binding.tracks) {
         const completion = completionOf(host, track.completion, 'keep')
-        laid.push(propertyTracks(track.property, track, bound, window, camera, completion))
+        laid.push(tracksOf(track, bound, window, camera, completion))
       }
       const animation = binding.animation
       const model = animation ? host.model(binding.actorId) : null

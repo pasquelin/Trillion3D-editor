@@ -61,23 +61,16 @@
     "property": {
       "transform": "Transformação",
       "visible": "Visibilidade",
-      "lightIntensity": "Intensidade",
-      "lightColor": "Cor da luz",
-      "materialColor": "Cor do material",
-      "fov": "Campo de visão",
       "active": "Ativo",
       "animation": "Animação"
     },
     "propertyHint": {
       "transform": "Onde o ator está, como é girado e seu tamanho, eixo por eixo",
       "visible": "Mostra ou esconde o ator, de uma chave para a seguinte, sem transição",
-      "lightIntensity": "A força da luz",
-      "lightColor": "O tom da luz, vermelho, verde e azul",
-      "materialColor": "A cor base do material do objeto",
-      "fov": "Quanto a câmera enxerga, em graus: um zoom quando ela se estreita",
       "active": "Ativa ou desativa o efeito de partículas, de uma chave para a seguinte: em 0 ele para de gerar, e suas partículas terminam o seu tempo de vida",
       "animation": "Os clipes que o personagem toca, em blocos na trilha, sobre a sua própria animação: eles se mesclam entre si e com a dela."
     },
+    "fieldHint": "A configuração do motor {{name}} do ator, animada por chaves ao longo da sequência",
     "unbind": "Remover {{name}} da sequência",
     "unbindHint": "Remove a linha do ator com suas trilhas e chaves. O ator permanece na cena",
     "keyTrackHint": "Adiciona uma chave nesta trilha, com o valor que o ator mostra agora",
@@ -171,11 +164,9 @@
       "scaleY": "Escala Y",
       "scaleZ": "Escala Z",
       "visible": "Visível",
-      "intensity": "Intensidade",
       "r": "Vermelho",
       "g": "Verde",
       "b": "Azul",
-      "fov": "Campo de visão (°)",
       "active": "Ativo"
     },
     "channelHint": {
@@ -189,11 +180,9 @@
       "scaleY": "O tamanho do ator no eixo Y neste instante: 1 o do próprio modelo, 2 o dobro",
       "scaleZ": "O tamanho do ator no eixo Z neste instante: 1 o do próprio modelo, 2 o dobro",
       "visible": "Marcado, o ator aparece a partir desta chave; desmarcado, ele some até a chave seguinte",
-      "intensity": "A força da luz neste instante, na unidade desta luz: quanto mais alta, mais claro fica o que ela toca",
       "r": "A parte de vermelho na cor neste instante, de 0 a 1",
       "g": "A parte de verde na cor neste instante, de 0 a 1",
       "b": "A parte de azul na cor neste instante, de 0 a 1",
-      "fov": "A abertura da câmera neste instante: menos graus aproxima, como um zoom; mais graus amplia o campo de visão",
       "active": "Marcado, o efeito emite partículas a partir desta chave; desmarcado, ele para de emiti-las e as que estão no ar terminam a sua vida"
     },
     "arrive": "Inclinação de chegada (/s)",

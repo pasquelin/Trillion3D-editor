@@ -13,13 +13,30 @@ import { act } from '@/core/actions/registry'
 import type { BindingRow } from '@/engines/timeline/sequenceBandRows'
 import { HINT_RIGHT, TIP_RIGHT } from '@/helpers/tooltip'
 import { actorsById, inHierarchy } from '@/model/hierarchy'
-import { appliesTo, isSceneOnly, TRACK_PROPERTIES, type TrackProperty } from '@/model/sequence'
+import {
+  appliesTo,
+  EDITOR_TRACKS,
+  isSceneOnly,
+  trackKey,
+  trackName,
+  type FieldTarget,
+  type TrackKind,
+} from '@/model/sequence'
 import { patchSequencerView, sequencerViewOf } from '@/stores/sequencer'
 import { TimelineRow } from '../../../../timeline/components/Timeline/Row/TimelineRow'
 import { useActedScene } from '../../../workingScene'
 import { SequenceHeaderCell } from './SequenceHeaderCell'
 import { SequenceHeadersKey } from './SequenceHeadersKey'
 import { SequenceHeadersPicker } from './SequenceHeadersPicker'
+import { trackWords } from '../../../trackWords'
+
+/** What `levelSequence.addTrack` is asked for a track: its property, or its field. */
+type Asked = { property: string } | { target: FieldTarget; field: string }
+
+const asked = (kind: TrackKind): Asked => {
+  const name = trackName(kind)
+  return typeof name === 'string' ? { property: name } : name
+}
 
 /**
  * A bound actor's line — ADS's `AnimationHeadersSubject`: its name folds its tracks open, its
@@ -56,12 +73,18 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
     : player
       ? t('sequencer.spawnablePlayerHint')
       : t('sequencer.spawnableHint')
-  const held = new Set(row.binding.tracks.map(track => track.property))
-  const addable: (TrackProperty | 'animation')[] = kind
-    ? TRACK_PROPERTIES.filter(property => appliesTo(property, kind) && !held.has(property))
-    : []
+  const held = new Set(row.binding.tracks.map(track => trackKey(track)))
+  const addable: { key: string; label: string; hint: string; ask: Asked }[] = (
+    kind ? EDITOR_TRACKS.filter(one => appliesTo(one, kind) && !held.has(trackKey(one))) : []
+  ).map(one => ({ key: trackKey(one), ...trackWords(t, one), ask: asked(one) }))
   // The Skeletal Animation track: a model's clips, laid as blocks.
-  if (kind === 'model' && !row.binding.animation) addable.push('animation')
+  if (kind === 'model' && !row.binding.animation)
+    addable.push({
+      key: 'animation',
+      label: t('sequencer.property.animation'),
+      hint: t('sequencer.propertyHint.animation'),
+      ask: { property: 'animation' },
+    })
 
   const toggle = (): void => {
     const open = sequencerViewOf(path).expanded
@@ -128,13 +151,11 @@ export function SequenceHeadersBinding({ path, row }: { path: string; row: Bindi
           icon={mdiPlus}
           label={t('sequencer.addTrackMenu')}
           description={t('sequencer.addTrackMenuHint')}
-          items={addable.map(property => ({
-            key: property,
-            label: t(`sequencer.property.${property}`),
-            hint: t(`sequencer.propertyHint.${property}`),
-          }))}
-          onPick={property => {
-            act('levelSequence.addTrack', { path, actorId: row.binding.actorId, property })
+          items={addable}
+          onPick={picked => {
+            const ask = addable.find(one => one.key === picked)?.ask
+            if (!ask) return
+            act('levelSequence.addTrack', { path, actorId: row.binding.actorId, ...ask })
             if (!sequencerViewOf(path).expanded.includes(row.id)) toggle()
           }}
         />

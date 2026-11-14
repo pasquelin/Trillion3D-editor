@@ -1,11 +1,11 @@
 import { clamp } from '@shared/numeric'
 import type { Us } from '@shared/domain/time'
-import type {
-  CameraCut,
-  Sequence,
-  SequenceAnimLane,
-  SequenceAnimSection,
-  TrackProperty,
+import {
+  trackKey,
+  type CameraCut,
+  type Sequence,
+  type SequenceAnimLane,
+  type SequenceAnimSection,
 } from '@/model/sequence'
 import { valueAt } from './sequenceCurve'
 
@@ -33,7 +33,8 @@ export type ChannelValues = readonly (number | undefined)[]
 
 export type BindingFrame = {
   actorId: string
-  values: Partial<Record<TrackProperty, ChannelValues>>
+  /** Each track's channels, under what names it (`trackKey`): `transform`, `light.intensity`. */
+  values: Readonly<Record<string, ChannelValues>>
   /** Its Skeletal Animation track at the head of its own sequence's clock. */
   animation?: AnimationAt
 }
@@ -47,9 +48,11 @@ export type SequenceFrame = {
 export function frameAt(sequence: Sequence, time: Us): SequenceFrame {
   return {
     bindings: sequence.bindings.map(binding => {
-      const values: BindingFrame['values'] = {}
+      const values: Record<string, ChannelValues> = {}
       for (const track of binding.tracks)
-        values[track.property] = track.channels.map(channel => valueAt(channel.keys, time, channel))
+        values[trackKey(track)] = track.channels.map(channel =>
+          valueAt(channel.keys, time, channel),
+        )
       const lanes = binding.animation?.lanes
       return { actorId: binding.actorId, values, ...(lanes ? { animation: { lanes, time } } : {}) }
     }),

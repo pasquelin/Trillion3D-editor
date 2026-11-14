@@ -1,4 +1,5 @@
 import { lerp } from '@shared/numeric'
+import { CAMERA_FOV, LIGHT_COLOR } from '@/model/sequence'
 import { ZERO } from '@/runtime/animation/quat'
 import { ownChannels } from './draft'
 import {
@@ -29,10 +30,10 @@ const crashZoom = (shot: Shot) => {
   const { focus } = subjectOf(shot)
   const look = lookAt(start.position, focus)
   draft.aim(camera, 0, look)
-  draft.key(camera, 'fov', 0, [camera.fov])
-  draft.key(camera, 'fov', 0.3, [camera.fov])
-  draft.key(camera, 'fov', 0.52, [lensFov(camera.fov * 0.35)])
-  draft.key(camera, 'fov', draft.end, [lensFov(camera.fov * 0.32)])
+  draft.key(camera, CAMERA_FOV, 0, [camera.fov])
+  draft.key(camera, CAMERA_FOV, 0.3, [camera.fov])
+  draft.key(camera, CAMERA_FOV, 0.52, [lensFov(camera.fov * 0.35)])
+  draft.key(camera, CAMERA_FOV, draft.end, [lensFov(camera.fov * 0.32)])
 }
 
 /** The subject runs away from the camera, which follows at its back, close and rough. */
@@ -63,12 +64,12 @@ const explosionBeat = (shot: Shot) => {
   lightShare(draft, lamp, blast, 12)
   lightShare(draft, lamp, blast + 0.35, 4)
   lightShare(draft, lamp, blast + 2.2, 1)
-  draft.colour(lamp, 'lightColor', blast - 0.04, lamp.color, 'constant')
-  draft.colour(lamp, 'lightColor', blast, '#ffb066')
-  draft.colour(lamp, 'lightColor', blast + 2.2, lamp.color)
-  draft.key(camera, 'fov', blast, [camera.fov])
-  draft.key(camera, 'fov', blast + 0.1, [lensFov(camera.fov * 1.12)])
-  draft.key(camera, 'fov', blast + 1, [camera.fov])
+  draft.colour(lamp, LIGHT_COLOR, blast - 0.04, lamp.color, 'constant')
+  draft.colour(lamp, LIGHT_COLOR, blast, '#ffb066')
+  draft.colour(lamp, LIGHT_COLOR, blast + 2.2, lamp.color)
+  draft.key(camera, CAMERA_FOV, blast, [camera.fov])
+  draft.key(camera, CAMERA_FOV, blast + 0.1, [lensFov(camera.fov * 1.12)])
+  draft.key(camera, CAMERA_FOV, blast + 1, [camera.fov])
   draft.event(blast, 'Explosion')
   shake(draft, camera, blast, draft.end, {
     seed: 72,
@@ -83,9 +84,9 @@ const explosionBeat = (shot: Shot) => {
 const impactPunch = (shot: Shot) => {
   const { draft, camera } = shot
   draft.event(0, 'Impact')
-  draft.key(camera, 'fov', 0, [camera.fov])
-  draft.key(camera, 'fov', 0.08, [lensFov(camera.fov * 0.85)])
-  draft.key(camera, 'fov', draft.end, [camera.fov])
+  draft.key(camera, CAMERA_FOV, 0, [camera.fov])
+  draft.key(camera, CAMERA_FOV, 0.08, [lensFov(camera.fov * 0.85)])
+  draft.key(camera, CAMERA_FOV, draft.end, [camera.fov])
   shake(draft, camera, 0, draft.end, {
     seed: 73,
     rate: 25,
@@ -163,10 +164,10 @@ const landingThud = ({ draft, camera, start }: Shot) => {
 const speedBoost = (shot: Shot) => {
   const { draft, camera } = shot
   const wide = lensFov(camera.fov * 1.35)
-  draft.key(camera, 'fov', 0, [camera.fov])
-  draft.key(camera, 'fov', 0.35, [wide])
-  draft.key(camera, 'fov', 2.2, [wide])
-  draft.key(camera, 'fov', draft.end, [camera.fov])
+  draft.key(camera, CAMERA_FOV, 0, [camera.fov])
+  draft.key(camera, CAMERA_FOV, 0.35, [wide])
+  draft.key(camera, CAMERA_FOV, 2.2, [wide])
+  draft.key(camera, CAMERA_FOV, draft.end, [camera.fov])
   shake(draft, camera, 0, draft.end, {
     seed: 75,
     rate: 20,
@@ -180,8 +181,8 @@ const speedBoost = (shot: Shot) => {
 const sniperZoom = (shot: Shot) => {
   const { draft, camera, start } = shot
   const { look } = start
-  draft.key(camera, 'fov', 0, [camera.fov])
-  draft.key(camera, 'fov', 0.5, [lensFov(12)])
+  draft.key(camera, CAMERA_FOV, 0, [camera.fov])
+  draft.key(camera, CAMERA_FOV, 0.5, [lensFov(12)])
   turnView(
     shot,
     share => ({

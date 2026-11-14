@@ -4,7 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { SECOND } from '@shared/domain/time'
 import { onAction, registerActions, type ActionEvent } from '@/core/actions/registry'
 import { sequenceRows, type BindingRow } from '@/engines/timeline/sequenceBandRows'
-import { emptySequence } from '@/model/sequence'
+import { CAMERA_FOV, emptySequence } from '@/model/sequence'
 import { ensureTrack, setKeys } from '@/model/sequenceEdits'
 import { useProjectStore } from '@/stores/project'
 import { patchSequencerView } from '@/stores/sequencer'
@@ -31,8 +31,8 @@ describe('the diamond of a binding’s line', () => {
     useProjectStore.setState({ fs: memoryFileSystem() })
     let serial = 0
     const ids = () => `t${++serial}`
-    const moved = ensureTrack(emptySequence('custom', null), lens, 'transform', ids)
-    const lensed = ensureTrack(moved.sequence, lens, 'fov', ids)
+    const moved = ensureTrack(emptySequence('custom', null), lens, { property: 'transform' }, ids)
+    const lensed = ensureTrack(moved.sequence, lens, CAMERA_FOV, ids)
     const atHead = setKeys(lensed.sequence, moved.trackId, SECOND, [1])
     const film = setKeys(atHead, lensed.trackId, SECOND + 10_000, [40])
     sequenceDocuments.hold(PATH, film)
@@ -60,7 +60,7 @@ describe('the diamond of a binding’s line', () => {
     const moved = ensureTrack(
       emptySequence('custom', null),
       lens,
-      'transform',
+      { property: 'transform' },
       () => `t${++serial}`,
     )
     const film = setKeys(moved.sequence, moved.trackId, 2 * SECOND, [1])
