@@ -89,6 +89,29 @@ export function patchActors(
 }
 
 /**
+ * `patch` laid over `fields` as `level.updateActor` lays it over an actor: a nested object merges
+ * into the one held, and a nested field patched to null is cleared — a material's map taken off,
+ * an optic unset. On a record not held yet there is nothing to clear: the null goes, not the edit.
+ * Over `{}`, a record written whole (a button's click) reads its nested nulls the same way.
+ */
+export function patchedFields(
+  fields: Record<string, unknown>,
+  patch: Record<string, unknown>,
+): Record<string, unknown> {
+  const merged = { ...fields }
+  for (const [key, value] of Object.entries(patch)) {
+    const current = merged[key]
+    merged[key] =
+      isPlainRecord(current) && isPlainRecord(value)
+        ? withoutNulls({ ...current, ...value })
+        : current === undefined && isPlainRecord(value)
+          ? withoutNulls(value)
+          : value
+  }
+  return merged
+}
+
+/**
  * `patch` merged over the actor — nested objects (transform, material, size) one level deep,
  * `engine` two — and checked against the actor schema: an edit cannot leave an invalid actor, and
  * a new actor's `{ material: { color } }` keeps the other defaults.
@@ -96,28 +119,17 @@ export function patchActors(
 export function patchedActor(actor: Actor, given: Record<string, unknown>): Actor {
   const refused = engineFieldsRefused(actor, given.engine)
   if (refused) throw new Error(refused)
-  const merged: Record<string, unknown> = { ...actor }
   // A light turned into another type takes the unit that type reads, unless the patch names one.
   const retyped =
     actor.kind === 'light' && isLightType(given.light) && given.light !== actor.light
       ? lightTypePatch(actor, given.light)
       : {}
   const patch = { ...retyped, ...given }
-  for (const [key, value] of Object.entries(patch)) {
-    const current = merged[key]
-    // `engine` holds one object per engine class: merged a level deeper, so a field set on the
-    // material keeps the others.
-    const both = isPlainRecord(current) && isPlainRecord(value)
-    // A nested field patched to null is cleared: a material's map taken off, an optic unset. On a
-    // record the actor does not hold yet there is nothing to clear: the null goes, not the edit.
-    merged[key] = both
-      ? key === 'engine'
-        ? mergeTwoDeep(current, value)
-        : withoutNulls({ ...current, ...value })
-      : current === undefined && isPlainRecord(value)
-        ? withoutNulls(value)
-        : value
-  }
+  const merged = patchedFields(actor, patch)
+  // `engine` holds one object per engine class: merged a level deeper, so a field set on the
+  // material keeps the others.
+  if (isPlainRecord(actor.engine) && isPlainRecord(patch.engine))
+    merged.engine = mergeTwoDeep(actor.engine, patch.engine)
   merged.id = actor.id
   merged.kind = actor.kind
   const parsed = Actor.safeParse(merged)

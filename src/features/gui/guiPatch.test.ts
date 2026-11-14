@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import type { UiElement } from '@shared/domain/ui'
 import { newUiElement } from '@shared/domain/uiDocument'
 import { uiFromTemplate } from '@shared/domain/uiTemplates'
 import { uiDocumentSchema } from '@shared/domain/uiSchema'
 import { guiFileText, readGuiText } from './guiFiles'
-import { elementNamed, patchKey, patchedElement } from './guiPatch'
+import { clickRefused, elementNamed, patchKey, patchedElement } from './guiPatch'
 
 let counter = 0
 const newId = () => `made-${(counter += 1)}`
@@ -81,6 +82,85 @@ describe('an edit laid over an element', () => {
     expect(elementNamed(document.root, 'Score')?.type).toBe('text')
     expect(elementNamed(document.root, document.root.id)?.type).toBe('screen')
     expect(elementNamed(document.root, 'Nothing')).toBeNull()
+  })
+})
+
+describe('what a button does on click, edited', () => {
+  const playing: Extract<UiElement, { type: 'button' }> = {
+    ...newUiElement('button', () => 'b'),
+    onClick: { kind: 'playSequence', sequence: 'Intro', loop: true, hideHud: true },
+  }
+
+  // Merged, a scene opened would keep the settings of the sequence it replaced.
+  it('replaces the click whole, and null takes it off', () => {
+    const travel = { scene: 'Scenes/House.scene.json' }
+    const opening = patchedElement(playing, { onClick: { kind: 'openScene', travel } }, newId)
+    expect(opening.type === 'button' && opening.onClick).toEqual({ kind: 'openScene', travel })
+
+    const slower = patchedElement(
+      playing,
+      { onClick: { kind: 'playSequence', sequence: 'Intro' } },
+      newId,
+    )
+    expect(slower.type === 'button' && slower.onClick).toEqual({
+      kind: 'playSequence',
+      sequence: 'Intro',
+    })
+
+    const none = patchedElement(playing, { onClick: null }, newId)
+    expect(none.type === 'button' && 'onClick' in none).toBe(false)
+  })
+
+  // Refused, where level.updateActor takes the same null off a Sequence Player's end.
+  it('takes a nested null off, as an edit of an actor does', () => {
+    const scene = 'Scenes/House.scene.json'
+    const ending = {
+      onClick: { kind: 'playSequence', atEnd: 'openScene', endScene: { scene, start: null } },
+    }
+    expect(clickRefused('button', ending)).toBeNull()
+    const ended = patchedElement(playing, ending, newId)
+    expect(ended.type === 'button' && ended.onClick).toEqual({
+      kind: 'playSequence',
+      atEnd: 'openScene',
+      endScene: { scene },
+    })
+
+    const opening = { onClick: { kind: 'openScene', travel: { scene, start: null } } }
+    expect(clickRefused('button', opening)).toBeNull()
+    const opened = patchedElement(playing, opening, newId)
+    expect(opened.type === 'button' && opened.onClick).toEqual({
+      kind: 'openScene',
+      travel: { scene },
+    })
+  })
+
+  it('keeps the click through an edit of another field', () => {
+    const renamed = patchedElement(playing, { name: 'Start', text: 'Start' }, newId)
+    expect(renamed.type === 'button' && renamed.onClick).toEqual(playing.onClick)
+  })
+
+  it('refuses one on what is not a button, a misspelt one, and takes null anywhere', () => {
+    expect(clickRefused('text', { onClick: { kind: 'openScene' } })).toContain('only a button')
+    expect(clickRefused('button', { onClick: { kind: 'playSequence', loops: true } })).toContain(
+      'loops',
+    )
+    expect(clickRefused('button', { onClick: { kind: 'jump' } })).not.toBeNull()
+    expect(clickRefused('button', { onClick: { kind: 'playSequence', playRate: 2 } })).toBeNull()
+    expect(clickRefused('text', { onClick: null })).toBeNull()
+    expect(clickRefused('text', { name: 'Score' })).toBeNull()
+  })
+
+  it('refuses a scene change misspelt deep in the click, and takes undefined as null', () => {
+    const scene = 'Scenes/Maison.scene.json'
+    expect(
+      clickRefused('button', { onClick: { kind: 'openScene', travel: { scene, strat: 'Door' } } }),
+    ).toContain('strat')
+    expect(
+      clickRefused('button', {
+        onClick: { kind: 'playSequence', atEnd: 'openScene', endScene: { scene, strat: 'Door' } },
+      }),
+    ).toContain('strat')
+    expect(clickRefused('button', { onClick: undefined })).toBeNull()
   })
 })
 

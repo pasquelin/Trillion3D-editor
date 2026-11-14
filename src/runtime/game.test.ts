@@ -610,6 +610,56 @@ describe('a game of several scenes', () => {
     expect(run.levels.map(level => level.name)).toEqual(['Main', 'Maison', 'Maison'])
   })
 
+  it('travels once to a scene asked again while it waits or is read, as a button clicked twice', async () => {
+    let reading = () => {}
+    const held = new Promise<void>(resolve => (reading = resolve))
+    const { said, frame } = await playing({
+      levelPath: MAIN,
+      scenes: {
+        list: async () => [MAIN, HOUSE],
+        read: async path => {
+          if (path === HOUSE) await held
+          return emptyLevel(path === HOUSE ? 'Maison' : 'Main')
+        },
+      },
+    })
+    // Twice in a frame, then again while the house is read: the scene left still takes clicks.
+    run.host?.loadScene('Maison', 'Porte')
+    run.host?.loadScene('Maison', 'Porte')
+    await frame()
+    run.host?.loadScene('Maison', 'Porte')
+    reading()
+    await vi.waitFor(() => expect(run.levels).toHaveLength(2))
+    await frame()
+    await frame()
+    expect(run.levels.map(level => level.name)).toEqual(['Main', 'Maison'])
+    expect(run.stopped).toBe(1)
+    expect(said.join('\n')).not.toContain('is dropped')
+  })
+
+  it('travels once to a scene asked by its path while it is read by its name', async () => {
+    let reading = () => {}
+    const held = new Promise<void>(resolve => (reading = resolve))
+    const { frame } = await playing({
+      levelPath: MAIN,
+      scenes: {
+        list: async () => [MAIN, HOUSE],
+        read: async path => {
+          if (path === HOUSE) await held
+          return emptyLevel(path === HOUSE ? 'Maison' : 'Main')
+        },
+      },
+    })
+    run.host?.loadScene('Maison')
+    await frame()
+    run.host?.loadScene(HOUSE)
+    reading()
+    await vi.waitFor(() => expect(run.levels).toHaveLength(2))
+    await frame()
+    await frame()
+    expect(run.levels.map(level => level.name)).toEqual(['Main', 'Maison'])
+  })
+
   it('keeps the saved values when the start scene of a new game cannot be read', async () => {
     const { said, frame } = await playing({
       levelPath: MAIN,

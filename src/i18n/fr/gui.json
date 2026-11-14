@@ -90,7 +90,8 @@
       "property": "Propriété",
       "stateKey": "Clé de game.state",
       "design": "Page (px)",
-      "shownInLevel": "Ouverte au départ"
+      "shownInLevel": "Ouverte au départ",
+      "onClick": "Au clic"
     },
     "hints": {
       "name": "Le nom par lequel les scripts trouvent cet élément (game.ui.set) et qu’ils reçoivent dans onUiAction. L’Outliner l’affiche aussi.",
@@ -153,7 +154,11 @@
       "stateKey": "Le nom de la valeur dans game.state, que les scripts écrivent. Un point descend d’un niveau : player.health.",
       "resolution": "La taille de la page sur laquelle vous composez, dans l’éditeur. En jeu, l’interface se pose sur la fenêtre telle qu’elle est : ancres et tailles absorbent la différence.",
       "design": "La largeur et la hauteur de la page, pour une taille qu’aucun choix de Résolution ne propose.",
-      "shownInLevel": "Ouvre cette interface dès que la scène ouverte démarre. Une scène qui n’en choisit aucune montre celles du projet (panneau Mode de jeu) ; changer ceci donne à la scène sa propre liste. Sinon, un script l’ouvre avec game.ui.open."
+      "shownInLevel": "Ouvre cette interface dès que la scène ouverte démarre. Une scène qui n’en choisit aucune montre celles du projet (panneau Mode de jeu) ; changer ceci donne à la scène sa propre liste. Sinon, un script l’ouvre avec game.ui.open.",
+      "onClick": "Ce que fait le bouton lui-même quand le joueur clique dessus, sans script, une fois que les scripts ont reçu son action : rien, emmener le joueur dans une scène, ou lancer une séquence avec les réglages d’un Lecteur de séquence.",
+      "clickScene": "La scène où le joueur est emmené quand il clique sur le bouton, comme par la porte d’un déclencheur.",
+      "clickSequence": "La séquence de niveau (.seq.json, faite dans le Sequencer) lancée depuis son début quand le joueur clique sur le bouton, avec les réglages qui suivent : chacun garde sa valeur par défaut tant qu’on n’y touche pas. Un nouveau clic la relance depuis le début, comme le ferait un script avec game.playSequence : l’un remplace la lecture de l’autre. Sans elle, rien ne joue.",
+      "clickThen": "Ce qui a lieu quand la séquence lancée par le bouton a fini ou a été passée, pas quand un script l’arrête : rien, emmener le joueur dans une autre scène, ou jouer une autre séquence. Une séquence en boucle ne finit jamais d’elle-même : seule sa touche pour passer la termine, et ce qui est choisi ici a lieu alors."
     },
     "anchors": {
       "topLeft": "En haut à gauche",
@@ -213,6 +218,11 @@
       "pointer": "Main",
       "text": "Texte",
       "notAllowed": "Interdit"
+    },
+    "clicks": {
+      "nothing": "Rien",
+      "openScene": "Ouvrir la scène",
+      "playSequence": "Lancer la séquence"
     },
     "textAligns": {
       "left": "À gauche",

@@ -3,6 +3,7 @@ import type { UiActionEvent } from '@game'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   DEFAULT_PLACEMENT,
+  type UiClick,
   type UiDocument,
   type UiElement,
   type UiPlacement,
@@ -41,6 +42,13 @@ const menu = documentOf([
     interaction: { action: 'play', focusable: false, cursor: 'pointer' },
   },
   { ...newUiElement('slider', () => 'volume'), name: 'Volume', place: fixed(0, 100, 200, 20) },
+  {
+    ...newUiElement('button', () => 'start'),
+    name: 'Start',
+    place: fixed(10, 200, 100, 40),
+    interaction: { action: 'start', focusable: false, cursor: 'pointer' },
+    onClick: { kind: 'playSequence', sequence: 'Intro', loop: true },
+  },
 ])
 
 const FILES: Record<string, UiDocument> = {
@@ -48,7 +56,13 @@ const FILES: Record<string, UiDocument> = {
   'GUI/Menu.ui.json': menu,
 }
 
-type Heard = { actions: UiActionEvent[]; events: string[]; state: Record<string, unknown> }
+type Heard = {
+  actions: UiActionEvent[]
+  /** What the buttons did themselves, each with its button and the actions heard before it. */
+  clicks: { click: UiClick; from: { gui: string; name: string }; after: number }[]
+  events: string[]
+  state: Record<string, unknown>
+}
 
 async function setup(opened: string[] = []): Promise<{ layer: GuiLayer; heard: Heard }> {
   const host = document.createElement('div')
@@ -69,11 +83,12 @@ async function setup(opened: string[] = []): Promise<{ layer: GuiLayer; heard: H
   })
   made = layer
   await layer.load()
-  const heard: Heard = { actions: [], events: [], state: {} }
+  const heard: Heard = { actions: [], clicks: [], events: [], state: {} }
   const bridge: GuiBridge = {
     state: heard.state,
     component: () => undefined,
     action: event => void heard.actions.push(event),
+    click: (click, from) => void heard.clicks.push({ click, from, after: heard.actions.length }),
     emit: (event, data) => void heard.events.push(`${event} ${data.gui}`),
   }
   layer.begin(opened, bridge)
@@ -192,6 +207,32 @@ describe('the hand on an interface', () => {
         value: null,
       },
     ])
+  })
+
+  it('does what a button does itself once its action was heard, and nothing once the game stopped', async () => {
+    const { layer, heard } = await setup(['Menu'])
+    layer.update()
+
+    press('pointerdown', 20, 210)
+    press('pointerup', 20, 210)
+    expect(heard.actions.map(event => event.action)).toEqual(['start'])
+    expect(heard.clicks).toEqual([
+      {
+        click: { kind: 'playSequence', sequence: 'Intro', loop: true },
+        from: { gui: 'GUI/Menu.ui.json', name: 'Start' },
+        after: 1,
+      },
+    ])
+
+    // A button with no click of its own does nothing more than tell its action.
+    press('pointerdown', 20, 20)
+    press('pointerup', 20, 20)
+    expect(heard.clicks).toHaveLength(1)
+
+    layer.end()
+    press('pointerdown', 20, 210)
+    press('pointerup', 20, 210)
+    expect(heard.clicks).toHaveLength(1)
   })
 
   it('lets a press on a HUD through to the game', async () => {

@@ -90,7 +90,8 @@
       "property": "Özellik",
       "stateKey": "game.state anahtarı",
       "design": "Sayfa (px)",
-      "shownInLevel": "Başlangıçta açık"
+      "shownInLevel": "Başlangıçta açık",
+      "onClick": "Tıklanınca"
     },
     "hints": {
       "name": "Scriptlerin bu öğeyi bulmak için kullandığı ad (game.ui.set) ve onUiAction içinde aldıkları ad. Anahat de onu gösterir.",
@@ -153,7 +154,11 @@
       "stateKey": "game.state içindeki değerin adı; betikler buraya yazar. Bir nokta bir düzey aşağı iner: player.health.",
       "resolution": "Düzenleyicide üzerinde çalıştığınız sayfanın boyutu. Oyunda arayüz pencerenin olduğu gibi yerleşir: çapalar ve boyutlar farkı emer.",
       "design": "Sayfanın genişliği ve yüksekliği; Çözünürlük seçeneklerinin hiçbirinin sunmadığı bir boyut için.",
-      "shownInLevel": "Açık sahne başlar başlamaz bu arayüzü açar. Hiçbirini seçmeyen bir sahne projeninkileri gösterir (Oyun modu paneli); bunu değiştirmek sahneye kendi listesini verir. Aksi halde bir betik onu game.ui.open ile açar."
+      "shownInLevel": "Açık sahne başlar başlamaz bu arayüzü açar. Hiçbirini seçmeyen bir sahne projeninkileri gösterir (Oyun modu paneli); bunu değiştirmek sahneye kendi listesini verir. Aksi halde bir betik onu game.ui.open ile açar.",
+      "onClick": "Oyuncu düğmeye tıkladığında, betikler düğmenin eylemini aldıktan sonra düğmenin kendisinin betiksiz yaptığı şey: hiçbir şey, oyuncuyu bir sahneye götürmek veya bir Sekans oynatıcının ayarlarıyla bir sekans oynatmak.",
+      "clickScene": "Oyuncu düğmeye tıkladığında, bir tetikleyicinin kapısından geçer gibi götürüldüğü sahne.",
+      "clickSequence": "Oyuncu düğmeye tıkladığında baştan oynatılan Level Sequence (.seq.json, Sequencer’da yapılır); aşağıdaki ayarlar uygulanır: her biri değiştirilmedikçe varsayılan değerini korur. Yeni bir tıklama onu baştan yeniden oynatır, game.playSequence kullanan bir betik gibi: biri ötekinin oynatımının yerini alır. Seçilmezse hiçbir şey oynatılmaz.",
+      "clickThen": "Düğmenin oynattığı sekans bittiğinde ya da atlandığında olan şey, bir betik onu durdurduğunda değil: hiçbir şey, oyuncuyu başka bir sahneye götürmek veya başka bir sekans oynatmak. Döngüdeki bir sekans kendiliğinden hiç bitmez: onu yalnızca atlama tuşu bitirir ve burada seçilen şey o zaman olur."
     },
     "anchors": {
       "topLeft": "Sol üst",
@@ -213,6 +218,11 @@
       "pointer": "El",
       "text": "Metin",
       "notAllowed": "Yasak"
+    },
+    "clicks": {
+      "nothing": "Hiçbir şey",
+      "openScene": "Sahneyi aç",
+      "playSequence": "Sekansı oynat"
     },
     "textAligns": {
       "left": "Sol",

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { OpenScene, SceneTravel, SequencePlaySettings } from '@/model/level'
 import { isMemberOf } from '../guards'
 import { DEFAULT_FONT, type FontRef } from './font'
 
@@ -211,6 +212,37 @@ export type UiCursor = z.infer<typeof UiCursor>
  */
 export type UiInteraction = { action: string; focusable: boolean; cursor: UiCursor }
 
+/** A change of scene as a click names it: a start misspelt is refused, not dropped. */
+const ClickTravel = SceneTravel.strict()
+
+/**
+ * What a button does itself when clicked, no script needed, after the scripts heard its action:
+ * take the player to a scene, as a trigger's door does, or play a sequence anew with a Sequence
+ * Player's settings, as `game.playSequence` does. What it names may be left to choose: it then
+ * does nothing. Strict down to its scenes' starts, where a sequence event's is not: a field an
+ * agent misspells is refused rather than lost.
+ */
+export const UiClick = z.discriminatedUnion('kind', [
+  OpenScene.extend({
+    travel: ClickTravel.optional().describe(OpenScene.shape.travel.description ?? ''),
+  }).strict(),
+  SequencePlaySettings.extend({
+    endScene: ClickTravel.optional().describe(
+      SequencePlaySettings.shape.endScene.description ?? '',
+    ),
+    kind: z.literal('playSequence'),
+    sequence: z
+      .string()
+      .optional()
+      .describe(
+        'The sequence played, as game.playSequence finds it — its .seq.json project path, its file name (Intro), or the name of a sequence player of the scene —, anew with the settings given here, each left out at its default — a play of it game.playSequence or an earlier click began is stopped first; absent, nothing plays',
+      ),
+  }),
+])
+export type UiClick = z.infer<typeof UiClick>
+/** What a button may do on click, by kind: its « On click » offers these, and nothing. */
+export const UI_CLICK_KINDS = UiClick.options.map(option => option.shape.kind.value)
+
 type UiElementBase = {
   id: string
   name: string
@@ -236,8 +268,11 @@ export type UiElement =
   | (UiElementBase & { type: 'spacer' })
   | (UiElementBase & { type: 'text'; text: UiText })
   | (UiElementBase & { type: 'image'; image: UiImage })
-  /** Children as well as words: a button wearing an icon is the ordinary case, not an exception. */
-  | (UiElementBase & { type: 'button'; text: UiText } & UiChildren)
+  /**
+   * Children as well as words: a button wearing an icon is the ordinary case, not an exception.
+   * `onClick`, what it does itself when clicked; absent, only what the scripts make of its action.
+   */
+  | (UiElementBase & { type: 'button'; text: UiText; onClick?: UiClick } & UiChildren)
   | (UiElementBase & { type: 'progress'; progress: UiProgress })
   | (UiElementBase & { type: 'slider'; slider: UiSlider })
   | (UiElementBase & { type: 'input'; input: UiInput })

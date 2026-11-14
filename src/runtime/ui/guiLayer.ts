@@ -1,5 +1,5 @@
 import type { GameGui, UiActionEvent, UiValue } from '@game'
-import type { UiBoxes, UiDocument, UiElement, UiScreen, UiSize } from '@shared/domain/ui'
+import type { UiBoxes, UiClick, UiDocument, UiElement, UiScreen, UiSize } from '@shared/domain/ui'
 import { uiFromPayload } from '@shared/domain/uiDocument'
 import { messageOf } from '@shared/guards'
 import { isUnder } from '@shared/domain/folder'
@@ -26,7 +26,8 @@ import { elementById, flattened, mapped, parentOf } from './uiTree'
  *
  * A level shows from the start the interfaces of its game mode (`gameModeOf`: its `settings.gui`,
  * else its project's); scripts open and close any other (`game.ui.open('PauseMenu')`). The last
- * opened is on top. Bindings are read every frame.
+ * opened is on top. Bindings are read every frame. A button's `onClick` — a scene opened, a
+ * sequence played — goes to the running level after its `UiAction`, no script needed.
  */
 
 /** The properties a binding can drive. ADS's format leaves `property` open; these three answer. */
@@ -37,6 +38,11 @@ export type GuiBridge = {
   state: Record<string, unknown>
   component(entity: string, component: string, field: string): unknown
   action(event: UiActionEvent): void
+  /**
+   * What a clicked button does itself (`onClick`), told once its `action` was heard; `from`, the
+   * button by its interface and its name, as the log says it.
+   */
+  click(click: UiClick, from: { gui: string; name: string }): void
   emit(event: 'UiOpened' | 'UiClosed', data: { gui: string }): void
 }
 
@@ -407,6 +413,10 @@ export function createGuiLayer(options: GuiLayerOptions): GuiLayer {
       action: element.interaction.action,
       value,
     })
+    // After the scripts: one saving the game as the player leaves sees it saved in time, as a
+    // trigger's door.
+    if (element.type === 'button' && element.onClick)
+      bridge?.click(element.onClick, { gui: path, name: element.name })
   }
 
   const take = (event: Event) => {

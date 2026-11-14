@@ -90,7 +90,8 @@
       "property": "Properti",
       "stateKey": "Kunci game.state",
       "design": "Halaman (px)",
-      "shownInLevel": "Terbuka saat mulai"
+      "shownInLevel": "Terbuka saat mulai",
+      "onClick": "Saat diklik"
     },
     "hints": {
       "name": "Nama yang dipakai skrip untuk menemukan elemen ini (game.ui.set) dan yang mereka terima di onUiAction. Outliner juga menampilkannya.",
@@ -153,7 +154,11 @@
       "stateKey": "Nama nilai di game.state, yang ditulis skrip. Sebuah titik turun satu tingkat: player.health.",
       "resolution": "Ukuran halaman tempat Anda menyusun, di editor. Saat permainan berjalan, antarmuka menempel pada jendela apa adanya: jangkar dan ukuran menyerap perbedaannya.",
       "design": "Lebar dan tinggi halaman, untuk ukuran yang tidak ditawarkan pilihan Resolusi mana pun.",
-      "shownInLevel": "Membuka antarmuka ini begitu adegan yang terbuka dimulai. Adegan yang tidak memilih antarmuka menampilkan milik proyek (panel Mode game); mengubah ini memberi adegan daftarnya sendiri. Jika tidak, skrip membukanya dengan game.ui.open."
+      "shownInLevel": "Membuka antarmuka ini begitu adegan yang terbuka dimulai. Adegan yang tidak memilih antarmuka menampilkan milik proyek (panel Mode game); mengubah ini memberi adegan daftarnya sendiri. Jika tidak, skrip membukanya dengan game.ui.open.",
+      "onClick": "Apa yang dilakukan tombol itu sendiri saat pemain mengkliknya, tanpa skrip, setelah skrip menerima aksinya: tidak ada, membawa pemain ke sebuah adegan, atau memutar sekuens dengan pengaturan Pemutar sekuens.",
+      "clickScene": "Adegan tujuan pemain saat mengklik tombol, seperti melalui pintu sebuah pemicu.",
+      "clickSequence": "Level Sequence (.seq.json, dibuat di Sequencer) yang diputar dari awal saat pemain mengklik tombol, dengan pengaturan di bawah: masing-masing tetap pada nilai default selama tidak diubah. Klik berikutnya memutarnya lagi dari awal, seperti skrip dengan game.playSequence: masing-masing menggantikan pemutaran yang lain. Tanpa sekuens, tidak ada yang diputar.",
+      "clickThen": "Apa yang terjadi setelah sekuens yang diputar tombol selesai atau dilewati, bukan saat skrip menghentikannya: tidak ada, membawa pemain ke adegan lain, atau memutar sekuens lain. Sekuens yang berulang tidak pernah selesai dengan sendirinya: hanya tombol lewatinya yang mengakhirinya, dan saat itulah pilihan di sini dijalankan."
     },
     "anchors": {
       "topLeft": "Kiri atas",
@@ -213,6 +218,11 @@
       "pointer": "Tangan",
       "text": "Teks",
       "notAllowed": "Tidak diizinkan"
+    },
+    "clicks": {
+      "nothing": "Tidak ada",
+      "openScene": "Buka adegan",
+      "playSequence": "Putar sekuens"
     },
     "textAligns": {
       "left": "Kiri",

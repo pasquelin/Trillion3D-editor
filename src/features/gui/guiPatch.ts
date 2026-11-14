@@ -1,6 +1,14 @@
-import type { UiElement, UiScreen, UiSizing } from '@shared/domain/ui'
+import { z } from 'zod'
+import {
+  UiClick,
+  type UiElement,
+  type UiElementType,
+  type UiScreen,
+  type UiSizing,
+} from '@shared/domain/ui'
 import { readUiElement } from '@shared/domain/uiDocument'
 import { isPlainRecord } from '@shared/guards'
+import { patchedFields } from '@/model/edits'
 import { flattened } from '@/runtime/ui/uiTree'
 
 /**
@@ -60,17 +68,37 @@ export function expandedPatch(patch: Json): Json {
     out.style = style
   }
   if (typeof out.text === 'string') out.text = { value: out.text }
+  // Written whole, as `level.updateActor` writes a record the actor does not hold yet: a nested
+  // null — `endScene: { scene, start: null }` — takes that field off rather than being refused.
+  if (isPlainRecord(out.onClick)) out.onClick = patchedFields({}, out.onClick)
   return out
 }
 
-/** The element as the patch leaves it, held to what it is: same id, same type, same children. */
+/**
+ * The element as the patch leaves it, held to what it is: same id, same type, same children. A
+ * button's `onClick` is one choice, replaced whole — merged, a scene opened would keep the settings
+ * of the sequence it replaced —, null taking it off.
+ */
 export function patchedElement(element: UiElement, patch: Json, newId: () => string): UiElement {
   const { id: _id, type: _type, children: _children, ...fields } = expandedPatch(patch)
-  const read = readUiElement(mergedPatch(element, fields), newId)
+  // Merged over nothing, the patch's click stands as it is written.
+  const base = 'onClick' in fields ? { ...element, onClick: undefined } : element
+  const read = readUiElement(mergedPatch(base, fields), newId)
   if (!read || read.type !== element.type) return element
   return 'children' in element && 'children' in read
     ? { ...read, id: element.id, children: element.children }
     : { ...read, id: element.id }
+}
+
+/**
+ * Why a patch's `onClick` cannot stand on an element of `type`, or null: a button's alone, a whole
+ * `UiClick` or null — a setting misspelt would be lost on read, and the click with it.
+ */
+export function clickRefused(type: UiElementType, patch: Json): string | null {
+  if (!('onClick' in patch) || patch.onClick === null || patch.onClick === undefined) return null
+  if (type !== 'button') return `onClick: only a button has one, not a ${type}`
+  const read = UiClick.safeParse(expandedPatch(patch).onClick)
+  return read.success ? null : `onClick: ${z.prettifyError(read.error)}`
 }
 
 /**

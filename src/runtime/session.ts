@@ -701,6 +701,18 @@ export async function startSession(host: SessionHost, level: PlayedLevel): Promi
         attached.uiAction(event)
         api.game.emit('UiAction', event)
       },
+      // A button's own click, no script needed: a sequence played anew as game.playSequence plays
+      // it, a scene opened as a trigger's door opens it. None once the run is over: the run ends
+      // the interfaces (`gui.end`), which let go of this bridge.
+      click: (click, from) => {
+        if (click.kind === 'openScene') {
+          if (click.travel) stage.loadScene(click.travel)
+          return
+        }
+        const { kind: _kind, sequence, ...settings } = click
+        if (sequence)
+          cinematics.launch(sequence, settings, `button '${from.name}' of interface ${from.gui}`)
+      },
       emit: (event, data) => api.game.emit(event, data),
     })
     // The game begins: its sequences first, which its scripts' onStart finds playing — never
