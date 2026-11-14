@@ -65,6 +65,12 @@ export function sameFieldValue(one: unknown, other: unknown): boolean {
   return JSON.stringify(one) === JSON.stringify(other)
 }
 
+/** Whether another target reads otherwise than the anchor through `read`: « Multiple Values ». */
+export function useDiffer<A extends Actor>(actor: A): (read: (one: A) => unknown) => boolean {
+  const peers = useKindPeers(actor)
+  return read => peers.some(peer => !sameFieldValue(read(peer), read(actor)))
+}
+
 /**
  * The rule for several objects in one Details view: a field shows only where every one of
  * them has it, and reads « Multiple Values » where they disagree.

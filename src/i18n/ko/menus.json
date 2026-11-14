@@ -49,6 +49,7 @@
       "licences": "라이선스",
       "effects": "시각 효과",
       "audio": "오디오",
+      "cinematic": "시네마틱",
       "realtimeAudio": "실시간 사운드",
       "realtimeAudioHint": "편집하는 동안 뷰에서 씬의 앰비언트 사운드를 카메라 위치에서 들리는 대로 재생합니다. 플레이 모드에서는 항상 재생됩니다.",
       "realtime": "실시간 애니메이션",

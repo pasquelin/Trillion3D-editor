@@ -52,6 +52,19 @@ export type PlayerRig = {
   step(dt: number): void
   /** Once a frame, after the animation: the jump it was told is forgotten. */
   posed?(): void
+  /**
+   * A sequence moves the pawn (true), or has let it go (false): while held, the body — a
+   * character's capsule, a vehicle's — stands where the sequence puts the pawn, at rest, the
+   * camera following it, and nothing else moves it; let go, it goes on from there.
+   */
+  hold?(held: boolean): void
+  /**
+   * The world's camera changed: a sequence's cut lent it another, or gave the game's back. The
+   * engine's controller steps the world's camera, and stepped on a cut camera — put back at its
+   * actor each frame — it would take that for a move of the body (docs/fr/ecarts-moteur.md): it
+   * is stepped only while the game's own camera is on air, and goes on from where it stood.
+   */
+  viewed?(): void
   /** What the body is doing, for the animation graph of a model hung under the Player Start. */
   readingOf(object: Object3D): WalkerReading | null
   /** The game stops: what the rig added to the world and the input goes. */
@@ -60,7 +73,8 @@ export type PlayerRig = {
 
 /** What a rig reads besides the level: the control map's actions and what scripts ask. */
 export type RigControls = {
-  input: GameInput
+  /** The player's: at rest while a sequence player locks the controls (`lockableActions`). */
+  input: Pick<GameInput, 'actions'>
   intents: Intents
   warn(text: string): void
   /** What the game log says without it being wrong: a fall past Kill Z. */
@@ -329,9 +343,12 @@ function characterRig(
   Object.assign(controls, arm ?? { armLength: 0, armOffset: [0, 0, 0], armPitch: null })
   // The engine steps the body, the head and the arm in its frame, before the game's; a camera
   // seated off the eye is the rig's to step (`move`): the engine takes a camera it did not put
-  // for a teleport.
+  // for a teleport. Neither steps it while a cut camera is on air (`viewed`).
   const autoBefore = controls.autoUpdate
-  controls.autoUpdate = seated === null
+  const engineSteps = seated === null
+  controls.autoUpdate = engineSteps
+  /** Whether the game's own camera is on air: no cut camera of a sequence lent the view. */
+  const onAir = () => world.camera === camera
 
   const scratch = engine.math.vector3()
   marker?.updateWorldMatrix(true, false)
@@ -366,7 +383,10 @@ function characterRig(
   }
   // The camera moved by the game takes the body's eye there, at rest (`characterControls`).
   const setFeet = (x: number, y: number, z: number) => {
-    const from = feet()
+    // Where the controls drew the feet last, a teleport still waiting or not: the next update
+    // moves them off it, and only then do they answer for the body again.
+    const { x: fx, y: fy, z: fz } = controls.feet
+    const from: Vec3 = [fx, fy, fz]
     camera.position.set(x, y + controls.eyeHeight, z)
     camera.updateMatrixWorld()
     eye.copy(camera.position)
@@ -427,6 +447,26 @@ function characterRig(
   let jumped = false
   controls.onJump = () => (jumped = true)
 
+  /** Whether a sequence moves the pawn (`hold`): it writes the Player Start, the body follows. */
+  let held = false
+  /** Whether the next step takes the body to the Player Start: while held, and once after it. */
+  let following = false
+  // The body where the sequence put the Player Start, facing its way, at rest, walked by nothing:
+  // the camera follows it as it follows the body. Moved through the camera, which the controller
+  // would draw at the eye until its next update: stepped at once, it stands on its arm
+  // (docs/fr/ecarts-moteur.md) — once the game's camera is on air again, a cut's would be read
+  // (`viewed`). A camera seated through the eyes stands at its seat already.
+  const follow = () => {
+    if (!marker) return
+    marker.updateWorldMatrix(true, false)
+    const { x, y, z } = marker.getWorldPosition(scratch)
+    facing = lookOf(marker.quaternion).yaw
+    given.right = given.forward = 0
+    given.jump = false
+    setFeet(x, y, z)
+    if (!seated && onAir()) controls.update(0)
+  }
+
   respawn()
   placeBody()
 
@@ -444,7 +484,7 @@ function characterRig(
     },
     distanceTo: point => distanceToBody(point, feet(), controls.capsuleHeight),
     move(dt) {
-      if (!seated) return
+      if (!seated || !onAir()) return
       // The engine's eye back where it put it, stepped, then the camera at the seat again.
       camera.position.copy(eye)
       controls.update(dt)
@@ -452,6 +492,12 @@ function characterRig(
       stand()
     },
     step(dt) {
+      // The step after the sequence lets go is its last frame's: the body is taken there too.
+      if (following) {
+        following = held
+        follow()
+        return
+      }
       if (feet()[1] < level.settings.killZ) {
         info(
           `The player fell below the fall height (${level.settings.killZ} m): back at "${start.name}"`,
@@ -465,8 +511,33 @@ function characterRig(
     posed() {
       jumped = false
     },
+    // Paused or playing, the body follows the Player Start from the hold to its end, as the
+    // reference editor moves a possessed character itself: let go, nothing is left to jump.
+    hold(on) {
+      held = on
+      if (on) following = true
+    },
+    viewed() {
+      const back = onAir()
+      controls.autoUpdate = engineSteps && back
+      // Back, the controller wrote into the game's camera the pose it left: a teleport asked
+      // meanwhile, of the game's camera, is asked again to land.
+      if (back && moved) setFeet(...moved.to)
+    },
     readingOf(object) {
       if (!marker || !isUnder(object, marker)) return null
+      // Frozen under a cut camera, the controller keeps the velocity and footing it left: the
+      // body stands at rest, on the ground, until the game's camera is back.
+      if (!onAir())
+        return {
+          speed: 0,
+          forward: 0,
+          strafe: 0,
+          grounded: true,
+          verticalSpeed: 0,
+          jumped: false,
+          facing,
+        }
       const { x: vx, y: vy, z: vz } = controls.velocity
       const cos = Math.cos(facing)
       const sin = Math.sin(facing)
@@ -508,12 +579,18 @@ function cameraRig(engine: Engine, world: World, followed: Object3D, fov: number
 
 function orbitRig(world: World, level: Level): PlayerRig {
   const { position, target } = level.editorCamera ?? { position: [6, 5, 8], target: [0, 0.5, 0] }
+  const { camera } = world
   world.controls.kind = 'orbit'
-  world.camera.position.set(...position)
+  camera.position.set(...position)
   world.controls.target.set(...target)
-  world.camera.lookAt(...target)
+  camera.lookAt(...target)
   world.controls.update()
-  return viewRig(world, () => undefined)
+  return {
+    ...viewRig(world, () => undefined),
+    // A cut camera on air is the controller's too, which would turn it about the target each
+    // frame (docs/fr/ecarts-moteur.md): the orbit steps only the game's own camera.
+    viewed: () => void (world.controls.autoUpdate = world.camera === camera),
+  }
 }
 
 /** A game with no character: the player is the camera, which a script may still move. */

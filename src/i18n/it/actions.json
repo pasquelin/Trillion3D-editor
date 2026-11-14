@@ -366,7 +366,9 @@
       "enterSub": "Entra in una sottosequenza",
       "spawnable": "Converti in spawnable o possessable",
       "autoKey": "Chiave automatica",
-      "deletePicked": "Elimina ciò che è scelto nella sequenza"
+      "loopPreview": "Riproduci in ciclo l’anteprima della sequenza",
+      "deletePicked": "Elimina ciò che è scelto nella sequenza",
+      "playerBinding": "Collegamento del giocatore"
     },
     "dataTable": {
       "list": "Elenca le tabelle di dati",

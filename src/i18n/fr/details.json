@@ -14,7 +14,8 @@
       "constraint": "Contrainte physique",
       "particleEffect": "Effet de particules",
       "ambientSound": "Son ambiant",
-      "audioVolume": "Volume audio"
+      "audioVolume": "Volume audio",
+      "sequencePlayer": "Lecteur de séquence"
     },
     "shapes": {
       "box": "Cube",
@@ -602,6 +603,70 @@
         "stallAngle": "L’angle d’attaque, en degrés, au-delà duquel l’aile ne porte plus et l’avion décroche.",
         "agility": "La force des gouvernes : 1 pour un avion léger, plus haut il tourne plus vite.",
         "drag": "Le coefficient de traînée de la cellule : plus haut, l’avion freine plus dans l’air."
+      }
+    },
+    "sequencePlayer": {
+      "title": "Lecteur de séquence",
+      "description": "Joue une séquence de niveau dans cette scène, en mode Jeu comme dans le jeu exporté. On le voit dans l’éditeur, jamais dans le jeu.",
+      "sequence": "Séquence",
+      "sequenceHint": "La séquence de niveau (.seq.json, faite dans le Sequencer) que cet acteur joue. Sans elle, il ne joue rien.",
+      "noSequence": "Aucune : ne joue rien",
+      "when": "Démarre",
+      "whenHint": "Quand la séquence commence : au démarrage de la scène, quand le joueur entre dans un déclencheur, quand un évènement arrive sur le bus du jeu, ou seulement quand un script la lance (game.sequence).",
+      "starts": {
+        "start": "Au démarrage de la scène",
+        "trigger": "Quand le joueur entre dans un déclencheur",
+        "event": "Sur un évènement",
+        "script": "Par un script seulement"
+      },
+      "trigger": "Déclencheur",
+      "triggerHint": "Le déclencheur de cette scène où le joueur entre pour lancer la séquence, à chaque fois qu’il y entre.",
+      "noTrigger": "Aucun : ne démarre jamais",
+      "triggerMissing": "Déclencheur introuvable",
+      "event": "Évènement",
+      "eventHint": "Le nom de l’évènement qui lance la séquence, chaque fois qu’il arrive sur le bus du jeu : game.emit(« Nom ») dans un script, ou un évènement d’une séquence.",
+      "playback": "Lecture",
+      "whilePlaying": "Pendant la lecture",
+      "fields": {
+        "loop": "Boucle",
+        "playRate": "Vitesse de lecture",
+        "pauseAtEnd": "Garder la dernière image",
+        "lockControls": "Bloquer les commandes",
+        "hidePlayer": "Cacher le pion du joueur",
+        "hideHud": "Cacher le HUD",
+        "skipKey": "Touche pour passer"
+      },
+      "fieldHints": {
+        "loop": "La séquence recommence à sa fin au lieu de se terminer : elle ne finit alors jamais d’elle-même.",
+        "playRate": "Vitesse de la tête de lecture : 1 suit l’horloge du jeu, 2 joue deux fois plus vite. Les sons suivent la vitesse.",
+        "pauseAtEnd": "À la fin, la séquence s’arrête sur sa dernière image au lieu de se terminer : ses pistes ne sont pas achevées, la pose et le plan de caméra restent. Un plan de caméra tenu ainsi laisse le joueur à pied immobile jusqu’à ce qu’un script arrête la séquence.",
+        "lockControls": "Tant que la séquence joue, le joueur ne marche, ne saute, ne regarde ni ne pilote plus : il attend où il est. Les scripts lisent toujours le clavier.",
+        "hidePlayer": "Tant que la séquence joue, le pion du joueur (son personnage, son véhicule) est caché ; il réapparaît à la fin.",
+        "hideHud": "Tant que la séquence joue, les textes du HUD sont cachés. Une interface que le jeu ouvre pendant ce temps (un menu de pause) reste affichée.",
+        "skipKey": "La touche qui passe la séquence pendant qu’elle joue : la tête court jusqu’à la fin en disant ses évènements, puis ce qui suit sa fin a lieu. Vide : aucune. Le bouton rond attend la prochaine touche (Échap l’annule). Évitez Échap : dans un navigateur, elle rend d’abord la souris."
+      },
+      "atEnd": "À la fin",
+      "then": "Ensuite",
+      "thenHint": "Ce que fait l’acteur quand sa séquence a fini ou a été passée, pas quand un script l’arrête : rien, emmener le joueur dans une autre scène, ou jouer une autre séquence. Une séquence en boucle ne finit jamais d’elle-même : seule sa touche pour passer la termine, et ce qui est choisi ici a lieu alors.",
+      "ends": {
+        "nothing": "Rien",
+        "openScene": "Ouvrir une scène",
+        "playSequence": "Jouer une autre séquence"
+      },
+      "endScene": "Scène",
+      "endSceneHint": "La scène où le joueur est emmené à la fin de la séquence, comme par la porte d’un déclencheur.",
+      "noScene": "Aucune : rien ne s’ouvre",
+      "endSequence": "Séquence suivante",
+      "endSequenceHint": "La séquence jouée à la fin de celle-ci : par le premier Lecteur de séquence de la scène qui la joue, avec ses propres réglages, sinon seule, une fois.",
+      "bindings": "Remplacements de liaisons",
+      "bindingsDescription": "Pour cette scène, l’acteur qui joue chaque liaison de la séquence à la place du sien.",
+      "bindingHint": "L’acteur de cette scène qui joue cette liaison de la séquence : ses pistes l’animent à la place de celui qu’elle nomme, et les plans d’une caméra remplacée la suivent.",
+      "ownActor": "Son acteur ({{name}})",
+      "actorMissing": "Acteur introuvable",
+      "playerPawn": "Le pion du joueur",
+      "needs": {
+        "sequence": "Choisissez d’abord une séquence, dans la ligne « Séquence ».",
+        "notPlayer": "Cette liaison est celle du joueur : le pion qu’il joue la prend partout où la séquence joue (bouton Joueur de la liaison, dans le Sequencer)."
       }
     }
   }

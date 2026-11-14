@@ -8,6 +8,9 @@ import type { Anchor, Ui } from '@game'
 export type Hud = Pick<Ui, 'text' | 'message' | 'clear'> & {
   /** Counts the message's seconds down; once a frame, with the game's clock. */
   update(dt: number): void
+  /** Its texts and message shown, or hidden — a sequence player's « Hide HUD » —, still kept and
+   *  written; the interfaces beside it in the overlay stay. */
+  show(shown: boolean): void
   dispose(): void
 }
 
@@ -95,6 +98,9 @@ export function createHud(host: HTMLElement): Hud {
       for (const held of texts.values()) held.node.remove()
       texts.clear()
       dropMessage()
+    },
+    show(shown) {
+      root.style.visibility = shown ? '' : 'hidden'
     },
     update(dt) {
       if (!message) return

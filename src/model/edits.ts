@@ -108,12 +108,15 @@ export function patchedActor(actor: Actor, given: Record<string, unknown>): Acto
     // `engine` holds one object per engine class: merged a level deeper, so a field set on the
     // material keeps the others.
     const both = isPlainRecord(current) && isPlainRecord(value)
-    // A nested field patched to null is cleared: a material's map taken off, an optic unset.
+    // A nested field patched to null is cleared: a material's map taken off, an optic unset. On a
+    // record the actor does not hold yet there is nothing to clear: the null goes, not the edit.
     merged[key] = both
       ? key === 'engine'
         ? mergeTwoDeep(current, value)
         : withoutNulls({ ...current, ...value })
-      : value
+      : current === undefined && isPlainRecord(value)
+        ? withoutNulls(value)
+        : value
   }
   merged.id = actor.id
   merged.kind = actor.kind
@@ -187,9 +190,10 @@ export function reparent(level: Level, ids: readonly string[], parentId: string 
 }
 
 /**
- * `actors` as new ones: fresh ids for every actor and component, the parents and a joint's two
- * bodies following the copies — so two copies are two separate sets, each joint holding its own
- * pair. A parent or a body left out of `actors` is kept. Answers each original's copy id too.
+ * `actors` as new ones: fresh ids for every actor and component, the parents, a joint's two
+ * bodies and a Sequence Player's trigger and stand-ins following the copies — so two copies are
+ * two separate sets, each joint holding its own pair. An actor named but left out of `actors` is
+ * kept. Answers each original's copy id too.
  */
 export function freshCopies(actors: readonly Actor[]): {
   actors: Actor[]
@@ -207,6 +211,16 @@ export function freshCopies(actors: readonly Actor[]): {
         id: newId('c'),
       })),
     }
+    if (copy.kind === 'sequencePlayer')
+      return {
+        ...copy,
+        ...(copy.trigger && { trigger: renamed(copy.trigger) }),
+        ...(copy.bindings && {
+          bindings: Object.fromEntries(
+            Object.entries(copy.bindings).map(([binding, id]) => [binding, renamed(id)]),
+          ),
+        }),
+      }
     if (copy.kind !== 'constraint') return copy
     return {
       ...copy,

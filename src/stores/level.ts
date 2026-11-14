@@ -468,18 +468,38 @@ const rebasesOf = (step: Command<Level>): Map<string, LevelChange> =>
  * as it was. Each step is wrapped where it stands, never replaced: the saved mark and the Undo
  * History's names hold it by identity. `key` names what changed (a linked file's path): a later
  * change under it wholly replaces the one before, and changes under two keys touch different things.
+ * `change` runs on each of those states, so it leaves one that holds it already as it is: a level
+ * holding it already — an edit of its own brought the same — still has its steps and its file
+ * rebased, which an undo or « Don't save » would otherwise take it back to. The document rebased
+ * is the one edited, or `document`, edited or parked.
  */
-export function rebaseLevel(key: string, change: (level: Level) => Level): void {
-  const { level, history } = get()
-  if (!level) return
-  const next = change(level)
-  if (next === level) return
-  for (const step of [...history.past, ...history.future]) rebasesOf(step).set(key, change)
-  savedLevel = savedLevel && change(savedLevel)
+export function rebaseLevel(
+  key: string,
+  change: (level: Level) => Level,
+  document = get().document,
+): void {
+  const state = get()
+  const held = documentIn(state, document)
+  if (!held?.level) return
+  const next = change(held.level)
+  const { past, future } = held.history
+  for (const step of [...past, ...future]) rebasesOf(step).set(key, change)
   // The saves of the document rebased alone: a model's, written meanwhile, holds none of it.
-  const front = get().document
-  for (const save of writing) if (save.key === front) save.level = change(save.level)
-  set({ level: next })
+  for (const save of writing) if (save.key === document) save.level = change(save.level)
+  if (state.document === document) {
+    savedLevel = savedLevel && change(savedLevel)
+    if (next !== held.level) set({ level: next })
+    return
+  }
+  const { saved } = state.parked[document]
+  const rebased = saved && change(saved)
+  if (next === held.level && rebased === saved) return
+  set({
+    parked: {
+      ...state.parked,
+      [document]: { state: { ...held, level: next }, saved: rebased },
+    },
+  })
 }
 
 /**
@@ -538,12 +558,6 @@ export async function writeLevelDocument<T>(
   if (documentIn(get(), save.key)?.opening === opening)
     markLevelDocumentSaved(save.key, save.level, mark)
   return written
-}
-
-/** The open level put in its file (`writeLevelDocument`). */
-export async function writeOpenLevel(write: (level: Level) => Promise<void>): Promise<void> {
-  if (!get().level) throw new Error('No scene is open')
-  await writeLevelDocument(get().document, write)
 }
 
 /**

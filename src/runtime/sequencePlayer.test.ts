@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { Object3D, Sequence as EngineSequence, SequenceSpec, World } from 'trillion3d'
+import type {
+  Object3D,
+  Sequence as EngineSequence,
+  SequenceSpec,
+  SequenceView,
+  World,
+} from 'trillion3d'
 import { SECOND } from '@shared/domain/time'
 import type { Engine } from '@/engine/loadEngine'
 import { createActor } from '@/model/factory'
@@ -47,8 +53,12 @@ function fakeEngine() {
     playing: false,
     time: 0,
     loopCount: 0,
+    /** Whether a play to its end took the head there: still playing, it ends at the next frame. */
+    reached: false,
     play() {
       calls.push('play')
+      // The engine plays a head standing at its end again from the start.
+      if (!this.playing) this.reached = false
       this.playing = true
     },
     pause() {
@@ -60,6 +70,10 @@ function fakeEngine() {
       this.playing = false
     },
     seek: (time: number) => void calls.push(`seek ${time}`),
+    playTo: (time: number) => {
+      calls.push(`playTo ${time}`)
+      sequence.reached = true
+    },
     update: (seconds: number) => {
       calls.push(`update ${seconds}`)
       // A repeater is told at every update.
@@ -92,6 +106,12 @@ function fakeEngine() {
     sequence,
     engine,
     finish: () => {
+      sequence.playing = false
+      finished()
+    },
+    /** The engine's frame: a playing head that was taken to its end ends there, told. */
+    frame: () => {
+      if (!sequence.playing || !sequence.reached) return
       sequence.playing = false
       finished()
     },
@@ -157,13 +177,11 @@ describe('a sequence played in the game, on the engine’s own player', () => {
     expect(run.recorder.specs).toEqual([])
   })
 
-  it('plays what the document says: its range, its loop, its tracks', async () => {
+  it('plays its range and tracks as its player says: its loop, its rate', async () => {
     const run = host([box, camera])
-    const player = createSequencePlayer(
-      'Intro',
-      { ...cinematic(box, camera), loop: true, playRate: 2 },
-      run.host,
-    )
+    const player = createSequencePlayer('Intro', cinematic(box, camera), run.host, {
+      playback: { loop: true, playRate: 2, pauseAtEnd: false },
+    })
     player.handle.play()
     expect(player.handle.playing).toBe(true)
     await settle()
@@ -183,6 +201,10 @@ describe('a sequence played in the game, on the engine’s own player', () => {
     player.handle.play()
     player.handle.pause()
     player.handle.seek(1.2)
+    await settle()
+    expect(run.recorder.calls).toEqual(['play', 'pause', 'seek 1.2'])
+    // A play stopped before its turn came plays nothing: the stop is all that is left of it.
+    player.handle.play()
     player.handle.stop()
     await settle()
     expect(run.recorder.calls).toEqual(['play', 'pause', 'seek 1.2', 'stop'])
@@ -392,6 +414,227 @@ describe('a sequence played in the game, on the engine’s own player', () => {
     expect(run.emitted).toEqual([])
     run.recorder.hear('Door', null, 1.5)
     expect(run.emitted).toEqual([['Door', null]])
+  })
+
+  it('tells each play’s course: begun by play, ended once at its end, or by a stop', async () => {
+    const run = host([box, camera])
+    const player = createSequencePlayer('Intro', cinematic(box, camera), run.host)
+    const course: string[] = []
+    player.onCourse(step => course.push(step))
+    player.handle.play()
+    player.handle.pause()
+    player.handle.play()
+    await settle()
+    run.recorder.finish()
+    // A finish told again, or for no play, is no new end.
+    run.recorder.finish()
+    player.handle.play()
+    player.handle.stop()
+    player.handle.stop()
+    expect(course).toEqual(['started', 'finished', 'started', 'stopped'])
+  })
+
+  it('holds its last frame when its player asks, and is skipped to its end', async () => {
+    const run = host([box, camera])
+    const player = createSequencePlayer('Intro', cinematic(box, camera), run.host, {
+      playback: { loop: true, playRate: 1, pauseAtEnd: true },
+    })
+    const finished = vi.fn()
+    player.handle.onFinished(finished)
+    player.finish()
+    await settle()
+    // Nothing plays: nothing is skipped.
+    expect(run.recorder.calls).toEqual([])
+    player.handle.play()
+    player.finish()
+    await settle()
+    expect(run.recorder.specs[0]).toMatchObject({ pauseAtEnd: true, loopCount: -1 })
+    // Its last lap: the head runs to the end as playing would, the events on the way told, and
+    // stays there, its last frame held.
+    expect(run.recorder.calls).toEqual(['play', 'playTo 2', 'pause'])
+    expect(run.recorder.sequence.loopCount).toBe(0)
+    expect(finished).toHaveBeenCalledOnce()
+    expect(run.emitted).toEqual([['SequenceFinished', { sequence: 'Intro' }]])
+    // The engine telling its end after the skip ends nothing more.
+    run.recorder.finish()
+    expect(finished).toHaveBeenCalledOnce()
+    // Played again, it loops as its player says.
+    player.handle.play()
+    await settle()
+    expect(run.recorder.sequence.loopCount).toBe(-1)
+  })
+
+  it('ends a skipped play once: one begun at its end is not ended by the engine’s next frame', async () => {
+    const run = host([box, camera])
+    const player = createSequencePlayer('Intro', cinematic(box, camera), run.host)
+    const course: string[] = []
+    player.onCourse(step => course.push(step))
+    // What follows its end plays it again, as a script hearing its end, or « at its end », does.
+    player.handle.onFinished(() => player.handle.play())
+    player.handle.play()
+    await settle()
+    player.finish()
+    await settle()
+    // Ended at once, its tracks done and its camera given back, as its end does.
+    expect(run.recorder.calls).toEqual(['play', 'playTo 2', 'pause', 'stop', 'play'])
+    run.recorder.frame()
+    expect(run.emitted).toEqual([['SequenceFinished', { sequence: 'Intro' }]])
+    // Its end told once; its listener, told first, began the play that runs on.
+    expect(course).toEqual(['started', 'started', 'finished'])
+    expect(player.handle.playing).toBe(true)
+  })
+
+  it('lends its cuts’ cameras to the view its host gives', async () => {
+    const run = host([box, camera])
+    const view = { camera: run.world.camera }
+    // `as`: the view the session hands, which hears each camera put on air.
+    const player = createSequencePlayer('Intro', cinematic(box, camera), {
+      ...run.host,
+      view: view as unknown as SequenceView,
+    })
+    player.handle.play()
+    await settle()
+    expect(run.recorder.specs[0]?.tracks).toContainEqual(
+      expect.objectContaining({ kind: 'cameraCut', view }),
+    )
+  })
+
+  it('skips a paused play to its end and ends it there: its tracks done, its camera gone', async () => {
+    const run = host([box, camera])
+    const player = createSequencePlayer('Intro', cinematic(box, camera), run.host)
+    player.handle.play()
+    player.handle.pause()
+    player.finish()
+    await settle()
+    // Paused, the engine never ends it on its own: the skip ends it, as its end would.
+    expect(run.recorder.calls).toEqual(['play', 'pause', 'playTo 2', 'stop'])
+    expect(run.emitted).toEqual([['SequenceFinished', { sequence: 'Intro' }]])
+  })
+
+  it('holds the last frame of a paused play skipped, when its player asks to hold it', async () => {
+    const run = host([box, camera])
+    const player = createSequencePlayer('Intro', cinematic(box, camera), run.host, {
+      playback: { loop: false, playRate: 1, pauseAtEnd: true },
+    })
+    player.handle.play()
+    player.handle.pause()
+    player.finish()
+    await settle()
+    expect(run.recorder.calls).toEqual(['play', 'pause', 'playTo 2'])
+  })
+
+  it('ends a play its sequence could not be made for, stopped: what it held comes back', async () => {
+    const run = host([box, camera])
+    run.recorder.engine.animation.sequence = async () => {
+      throw new Error('refused')
+    }
+    const player = createSequencePlayer('Intro', cinematic(box, camera), run.host)
+    const course: string[] = []
+    player.onCourse(step => course.push(step))
+    player.handle.play()
+    await settle()
+    expect(course).toEqual(['started', 'stopped'])
+    expect(player.handle.playing).toBe(false)
+    expect(run.host.log).toHaveBeenCalledWith('warning', expect.stringContaining('refused'))
+  })
+
+  // The queued skip ran on a head stopped meanwhile: every event told again, its end said twice.
+  it('skips nothing once the play it was asked of is stopped, or ended by a skip before it', async () => {
+    const run = host([box, camera])
+    const player = createSequencePlayer('Intro', cinematic(box, camera), run.host)
+    const course: string[] = []
+    player.onCourse(step => course.push(step))
+    player.handle.play()
+    player.finish()
+    player.handle.stop()
+    await settle()
+    expect(run.recorder.calls).not.toContain('playTo 2')
+    expect(run.emitted).toEqual([])
+    // Two taps while the sequence is still being made: one skip.
+    player.handle.play()
+    player.finish()
+    player.finish()
+    await settle()
+    expect(run.recorder.calls.filter(call => call.startsWith('playTo'))).toEqual(['playTo 2'])
+    expect(run.emitted).toEqual([['SequenceFinished', { sequence: 'Intro' }]])
+    expect(course).toEqual(['started', 'stopped', 'started', 'finished'])
+  })
+
+  it('leaves a play begun after the skip was asked to run on: the skip was the last one’s', async () => {
+    const run = host([box, camera])
+    const player = createSequencePlayer('Intro', cinematic(box, camera), run.host)
+    player.handle.play()
+    player.finish()
+    player.handle.stop()
+    player.handle.play()
+    await settle()
+    expect(run.recorder.calls).not.toContain('playTo 2')
+    expect(run.emitted).toEqual([])
+    expect(player.handle.playing).toBe(true)
+  })
+
+  // Asked while the play ran, behind the skip that ended it, the play ran the sequence again with
+  // no play to own it: no locks, no end told, nothing to skip.
+  it('plays nothing again for a play asked of the play a skip ends before it', async () => {
+    const run = host([box, camera])
+    const player = createSequencePlayer('Intro', cinematic(box, camera), run.host)
+    const course: string[] = []
+    player.onCourse(step => course.push(step))
+    player.handle.play()
+    await settle()
+    player.finish()
+    player.handle.play()
+    await settle()
+    expect(run.recorder.calls).toEqual(['play', 'playTo 2', 'pause', 'stop'])
+    expect(course).toEqual(['started', 'finished'])
+    expect(player.handle.playing).toBe(false)
+  })
+
+  // An event the skip passed stopped the play and began another: the skip ended the new one.
+  it('leaves a play begun by an event the skip passes to run, ending nothing', async () => {
+    const run = host([box, camera])
+    const player = createSequencePlayer('Intro', cinematic(box, camera), {
+      ...run.host,
+      emit: (event, data) => {
+        run.host.emit(event, data)
+        if (event !== 'OpenDoor') return
+        player.handle.stop()
+        player.handle.play()
+      },
+    })
+    const course: string[] = []
+    player.onCourse(step => course.push(step))
+    const { playTo } = run.recorder.sequence
+    run.recorder.sequence.playTo = time => {
+      playTo(time)
+      run.recorder.hear('OpenDoor', null, 1.5)
+    }
+    player.handle.play()
+    await settle()
+    player.finish()
+    await settle()
+    expect(course).toEqual(['started', 'stopped', 'started'])
+    expect(run.emitted).toEqual([['OpenDoor', null]])
+    expect(run.recorder.calls).toEqual(['play', 'playTo 2', 'stop', 'play'])
+    expect(player.handle.playing).toBe(true)
+  })
+
+  it('tells the bus nothing once let go, a skip still waiting', async () => {
+    const run = host([box, camera])
+    const player = createSequencePlayer('Intro', cinematic(box, camera), run.host)
+    player.handle.play()
+    player.finish()
+    player.dispose()
+    await settle()
+    expect(run.emitted).toEqual([])
+  })
+
+  it('names the actors whose transform it moves, its sub-sequences’ included', () => {
+    const run = host([box, camera])
+    const player = createSequencePlayer('Intro', cinematic(box, camera), run.host)
+    expect(player.moves(box.id)).toBe(true)
+    // The camera is cut to, never moved.
+    expect(player.moves(camera.id)).toBe(false)
   })
 
   it('answers what was asked at once, until the engine’s sequence has caught up', async () => {

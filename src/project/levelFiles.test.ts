@@ -17,7 +17,8 @@ import { openInStore } from '@/testing/project-fixtures'
 import { readJson } from '@/vfs/types'
 import type { BorrowedViewport, SceneViewport } from '@/engine/viewport'
 import { setOwnedView, setViewportStatus } from '@/engine/viewportRegistry'
-import { createLevelFile, isSavingLevel, saveLevel, saveLevelAs } from './levelFiles'
+import { inFileTurn } from './jsonFile'
+import { createLevelFile, isSavingLevel, saveLevel, saveLevelAs, writingScene } from './levelFiles'
 
 /** A scene saved while the person goes on working: the autosave runs under a gizmo's drag. */
 
@@ -155,6 +156,31 @@ describe('a save', () => {
     expect(actorNames()).toEqual([])
   })
 
+  // The save read the scene before its turn: the one opened meanwhile was written over the first.
+  it('writes nothing when another scene opened while it waited for the file’s turn', async () => {
+    editLevel('first', added('First'))
+    let land = () => {}
+    const landed = new Promise<void>(resolve => (land = resolve))
+    const turn = inFileTurn(SCENE, () => landed)
+    const save = saveLevel()
+    openLevel('Scenes/Other.scene.json', { ...emptyLevel('Other'), actors: [] })
+    editLevel('edit', added('Other edit'))
+    land()
+    await turn
+    await expect(save).rejects.toThrow(SCENE)
+    expect(await projectFs().stat(SCENE)).toBeFalsy()
+    expect(isDirty()).toBe(true)
+  })
+
+  it('tells its own write of a scene however its path is spelt', async () => {
+    let land = () => {}
+    const landed = new Promise<void>(resolve => (land = resolve))
+    const write = writingScene(`/${SCENE}`, () => landed)
+    expect(isSavingLevel(SCENE)).toBe(true)
+    land()
+    await write
+  })
+
   it('marks nothing when the write fails', async () => {
     editLevel('first', added('First'))
     const fs = projectFs()
@@ -183,12 +209,14 @@ describe('a save', () => {
     })
     const first = saveLevel()
     const second = saveLevel()
-    await vi.waitFor(() => expect(lands).toHaveLength(2))
+    await vi.waitFor(() => expect(lands).toHaveLength(1))
 
     lands[0]?.()
     await first
+    // The second waits for the file's turn, the editor's own save all the while.
     expect(isSavingLevel(SCENE)).toBe(true)
 
+    await vi.waitFor(() => expect(lands).toHaveLength(2))
     lands[1]?.()
     await second
     expect(isSavingLevel(SCENE)).toBe(false)

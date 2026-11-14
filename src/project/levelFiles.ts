@@ -6,16 +6,18 @@ import { documentStemOf, SCENE_EXTENSION } from '@/model/project'
 import {
   aimAtLevel,
   editLevel,
+  levelDocumentState,
   markLevelSaved,
   openLevel,
   scenePathOf,
   useLevelStore,
-  writeOpenLevel,
+  writeLevelDocument,
 } from '@/stores/level'
 import { projectFs, requireOpenProject, useProjectStore } from '@/stores/project'
 import { requireTemplate } from '@/templates/templates'
-import { readJson, writeJson } from '@/vfs/types'
+import { projectPathOf, readJson, writeJson } from '@/vfs/types'
 import { claimedPath, making, newDocumentPath } from './documentPaths'
+import { inFileTurn } from './jsonFile'
 import { movedHint } from './layoutMigration'
 import { levelFromTemplate } from './levelTemplates'
 import { writeFolderFor } from './roleFolders'
@@ -53,14 +55,22 @@ export async function openLevelFile(
   return level
 }
 
-/** The scene files the editor's own saves are writing, while they write. */
+/** The scene files the editor's own saves are writing, while they write, however spelt. */
 const saving = keyedRuns()
+const savingKey = (path: string): string => projectPathOf(path) ?? path
 
 /**
  * Whether the editor's own save is writing `path`: what it writes is what it holds, camera aside,
  * so the open scene is not read back over its history.
  */
-export const isSavingLevel = (path: string): boolean => saving.has(path)
+export const isSavingLevel = (path: string): boolean => saving.has(savingKey(path))
+
+/**
+ * `write`, the editor's own write of the scene file `path` — a save, a settlement's edit that the
+ * open scene takes as it writes —: never read back over the open scene's history meanwhile.
+ */
+export const writingScene = <T>(path: string, write: () => Promise<T>): Promise<T> =>
+  saving.during(savingKey(path), write)
 
 /**
  * The scene as its file holds it: a part of a model pasted into it keeps neither the geometry nor
@@ -76,20 +86,33 @@ const asSceneFile = (level: Level): Level => ({
   }),
 })
 
-/** Saves the open scene where it was read from, with the editor camera where it stands. */
+/**
+ * Saves the open scene where it was read from, with the editor camera where it stands. Refused
+ * when another document took its place, or it moved, while it waited for the file's turn.
+ */
 export async function saveLevel(): Promise<string> {
   const { path, document } = useLevelStore.getState()
   if (!path) throw new Error('No scene is open')
-  // The document's own view's eye, never a sequence's tab looking at the same scene.
-  const camera = ownedView(document).viewport?.cameraPose()
-  await saving.during(path, () =>
-    writeOpenLevel(level =>
-      writeJson(
-        projectFs(),
-        path,
-        asSceneFile(camera ? { ...level, editorCamera: camera } : level),
-      ),
-    ),
+  const opening = levelDocumentState(document)?.opening
+  await writingScene(path, () =>
+    // In the file's turn: an edit of it — a settlement placing a player — lands before or after,
+    // and the level written, its eye too, is the one held once the turn comes, that edit in it.
+    inFileTurn(path, () => {
+      const held = levelDocumentState(document)
+      if (!held || held.opening !== opening || held.path !== path)
+        throw new Error(
+          `Another document took the place of ${path} before it was saved: call again`,
+        )
+      // The document's own view's eye, never a sequence's tab looking at the same scene.
+      const camera = ownedView(document).viewport?.cameraPose()
+      return writeLevelDocument(document, level =>
+        writeJson(
+          projectFs(),
+          path,
+          asSceneFile(camera ? { ...level, editorCamera: camera } : level),
+        ),
+      )
+    }),
   )
   return path
 }

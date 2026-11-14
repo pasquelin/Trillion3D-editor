@@ -1,10 +1,19 @@
 import { messageOf } from '@shared/guards'
 import { keyedQueue } from '@/helpers/keyedQueue'
 import { projectFs, throwIfProjectChanged } from '@/stores/project'
-import { readJson, writeJson, type FileSystem } from '@/vfs/types'
+import { projectPathOf, readJson, writeJson, type FileSystem } from '@/vfs/types'
 
-/** Every edit of a project's JSON file, one after the other per path. */
-const edits = keyedQueue()
+/** Every edit of a project's JSON file, one after the other per file, however its path is spelt. */
+const queue = keyedQueue()
+const edits = <T>(path: string, task: () => Promise<T>): Promise<T> =>
+  queue(projectPathOf(path) ?? path, task)
+
+/**
+ * `task`, a write of the project's file `path` that `editJsonFile` cannot say — a scene saved
+ * whole, a file written only when what it holds asks it —, in the file's turn: it never lands
+ * under an edit of that file.
+ */
+export const inFileTurn = <T>(path: string, task: () => Promise<T>): Promise<T> => edits(path, task)
 
 type EditOptions<T> = {
   fs?: FileSystem

@@ -14,6 +14,7 @@ import {
   mdiLightbulbOn,
   mdiLightbulbOutline,
   mdiLinkVariant,
+  mdiMovieOpenPlayOutline,
   mdiPill,
   mdiShapeOutline,
   mdiSphere,
@@ -69,6 +70,7 @@ export const KIND_ICONS: Record<ActorKind, string> = {
   particleEffect: mdiCreation,
   ambientSound: mdiSpeaker,
   audioVolume: mdiSurroundSound,
+  sequencePlayer: mdiMovieOpenPlayOutline,
 }
 
 /**
@@ -94,6 +96,8 @@ export const KIND_TINTS: Record<ActorKind, { ink: string; tile: string }> = {
   particleEffect: { ink: 'text-domain-effects', tile: 'bg-domain-effects/15' },
   ambientSound: { ink: 'text-domain-audio', tile: 'bg-domain-audio/15' },
   audioVolume: { ink: 'text-domain-audio', tile: 'bg-domain-audio/15' },
+  // What it plays wears its hue: a Level Sequence's.
+  sequencePlayer: { ink: 'text-domain-sequences', tile: 'bg-domain-sequences/15' },
 }
 
 /** The studio's `iconOf`: what a row of this actor shows. */

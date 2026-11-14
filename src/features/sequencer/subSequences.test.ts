@@ -45,7 +45,8 @@ describe('reading the sub-sequences a sequence names', () => {
     await useProjectStore.getState().fs?.write('Sequences/Other.seq.json', '{}')
     await readSubs(master)
 
-    expect(reads).toHaveBeenCalledTimes(2)
+    // The sequence written is read too, once, by its own settlement (`sequenceDocuments`).
+    expect(reads.mock.calls.filter(([path]) => path === MISSING)).toHaveLength(2)
   })
 
   it('asks again on a file system that does not tell its changes', async () => {

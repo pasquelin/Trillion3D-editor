@@ -14,7 +14,8 @@
       "constraint": "Physik-Constraint",
       "particleEffect": "Partikeleffekt",
       "ambientSound": "Umgebungston",
-      "audioVolume": "Audio-Volumen"
+      "audioVolume": "Audio-Volumen",
+      "sequencePlayer": "Sequenzabspieler"
     },
     "shapes": {
       "box": "Würfel",
@@ -602,6 +603,70 @@
         "stallAngle": "Der Anstellwinkel in Grad, ab dem der Flügel nicht mehr trägt und das Flugzeug überzieht.",
         "agility": "Wie kräftig die Steuerflächen greifen: 1 für ein Leichtflugzeug, je höher, desto schneller dreht es.",
         "drag": "Der Widerstandsbeiwert der Zelle: je höher, desto stärker bremst das Flugzeug in der Luft."
+      }
+    },
+    "sequencePlayer": {
+      "title": "Sequenzabspieler",
+      "description": "Spielt eine Level-Sequenz in dieser Szene ab, im Spielmodus wie im exportierten Spiel. Im Editor sichtbar, im Spiel nie.",
+      "sequence": "Sequenz",
+      "sequenceHint": "Die Level-Sequenz (.seq.json, im Sequencer erstellt), die dieser Akteur abspielt. Ohne sie spielt er nichts ab.",
+      "noSequence": "Keine: spielt nichts ab",
+      "when": "Startet",
+      "whenHint": "Wann die Sequenz beginnt: beim Start der Szene, wenn der Spieler einen Auslöser betritt, wenn ein Ereignis auf dem Bus des Spiels eintrifft, oder nur, wenn ein Skript sie startet (game.sequence).",
+      "starts": {
+        "start": "Beim Start der Szene",
+        "trigger": "Wenn der Spieler einen Auslöser betritt",
+        "event": "Bei einem Ereignis",
+        "script": "Nur durch ein Skript"
+      },
+      "trigger": "Auslöser",
+      "triggerHint": "Der Auslöser dieser Szene, den der Spieler betritt, um die Sequenz zu starten, bei jedem Betreten.",
+      "noTrigger": "Keiner: startet nie",
+      "triggerMissing": "Auslöser nicht gefunden",
+      "event": "Ereignis",
+      "eventHint": "Der Name des Ereignisses, das die Sequenz startet, jedes Mal wenn es auf dem Bus des Spiels ankommt: game.emit(„Nom“) in einem Skript oder ein Ereignis einer Sequenz.",
+      "playback": "Wiedergabe",
+      "whilePlaying": "Während der Wiedergabe",
+      "fields": {
+        "loop": "Schleife",
+        "playRate": "Abspielgeschwindigkeit",
+        "pauseAtEnd": "Letztes Bild halten",
+        "lockControls": "Steuerung sperren",
+        "hidePlayer": "Spielfigur des Spielers verbergen",
+        "hideHud": "HUD verbergen",
+        "skipKey": "Taste zum Überspringen"
+      },
+      "fieldHints": {
+        "loop": "Die Sequenz beginnt an ihrem Ende von vorn, statt zu enden: Sie endet dann nie von selbst.",
+        "playRate": "Geschwindigkeit des Abspielkopfs: 1 folgt der Uhr des Spiels, 2 spielt doppelt so schnell. Die Töne folgen der Geschwindigkeit.",
+        "pauseAtEnd": "Am Ende bleibt die Sequenz auf ihrem letzten Bild stehen, statt zu enden: Ihre Spuren sind nicht abgeschlossen, Pose und Kameraschnitt bleiben. Ein so gehaltener Kameraschnitt lässt einen Spieler zu Fuß regungslos stehen, bis ein Skript die Sequenz stoppt.",
+        "lockControls": "Solange die Sequenz abspielt, geht, springt, schaut und fährt der Spieler nicht mehr: Er wartet, wo er steht. Skripte lesen weiterhin die Tastatur.",
+        "hidePlayer": "Solange die Sequenz abspielt, ist die Spielfigur des Spielers (sein Charakter, sein Fahrzeug) verborgen; am Ende erscheint sie wieder.",
+        "hideHud": "Solange die Sequenz abspielt, sind die Texte des HUD verborgen. Eine Oberfläche, die das Spiel in dieser Zeit öffnet (ein Pausenmenü), bleibt sichtbar.",
+        "skipKey": "Die Taste, die die Sequenz überspringt, während sie abspielt: Der Abspielkopf läuft bis zum Ende und meldet unterwegs seine Ereignisse, dann geschieht, was auf das Ende folgt. Leer: keine. Der runde Knopf wartet auf die nächste Taste (Esc bricht ab). Vermeiden Sie Esc: In einem Browser gibt es zuerst die Maus zurück."
+      },
+      "atEnd": "Am Ende",
+      "then": "Danach",
+      "thenHint": "Was der Akteur tut, wenn seine Sequenz beendet oder übersprungen wurde, nicht wenn ein Skript sie stoppt: nichts, den Spieler in eine andere Szene bringen oder eine andere Sequenz abspielen. Eine Sequenz in Schleife endet nie von selbst: Nur ihre Taste zum Überspringen beendet sie, und dann geschieht, was hier gewählt ist.",
+      "ends": {
+        "nothing": "Nichts",
+        "openScene": "Eine Szene öffnen",
+        "playSequence": "Eine andere Sequenz abspielen"
+      },
+      "endScene": "Szene",
+      "endSceneHint": "Die Szene, in die der Spieler am Ende der Sequenz gebracht wird, wie durch die Tür eines Auslösers.",
+      "noScene": "Keine: nichts öffnet sich",
+      "endSequence": "Nächste Sequenz",
+      "endSequenceHint": "Die Sequenz, die abgespielt wird, wenn diese endet: vom ersten Sequenzabspieler der Szene, der sie abspielt, mit dessen eigenen Einstellungen, sonst allein, einmal.",
+      "bindings": "Bindungsersetzungen",
+      "bindingsDescription": "Für diese Szene der Akteur, der jede Bindung der Sequenz anstelle ihres eigenen Akteurs abspielt.",
+      "bindingHint": "Der Akteur dieser Szene, der diese Bindung der Sequenz abspielt: Ihre Spuren animieren ihn anstelle des Akteurs, den sie nennt, und die Schnitte einer ersetzten Kamera folgen ihm.",
+      "ownActor": "Ihr eigener Akteur ({{name}})",
+      "actorMissing": "Akteur nicht gefunden",
+      "playerPawn": "Die Spielfigur des Spielers",
+      "needs": {
+        "sequence": "Wählen Sie zuerst eine Sequenz in der Zeile „Sequenz“.",
+        "notPlayer": "Diese Bindung ist die des Spielers: Die Spielfigur, die er spielt, übernimmt sie überall, wo die Sequenz abspielt (Schaltfläche „Spieler“ der Bindung im Sequencer)."
       }
     }
   }

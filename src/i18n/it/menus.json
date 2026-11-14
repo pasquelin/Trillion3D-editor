@@ -49,6 +49,7 @@
       "licences": "Licenze",
       "effects": "Effetti visivi",
       "audio": "Audio",
+      "cinematic": "Cinematica",
       "realtimeAudio": "Suono in tempo reale",
       "realtimeAudioHint": "Fa sentire i suoni ambientali della scena nella vista durante la modifica, ascoltati dalla sua camera; la modalità Gioco li riproduce sempre",
       "realtime": "Animazioni in tempo reale",

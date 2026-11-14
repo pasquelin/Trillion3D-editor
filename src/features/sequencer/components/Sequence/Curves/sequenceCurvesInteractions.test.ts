@@ -70,7 +70,7 @@ describe('a key dragged on the Curve Editor', () => {
     // A scheduled edit, landing once the value is written and before the time is.
     const stop = onAction(event => {
       if (event.name === 'levelSequence.editKeys')
-        sequenceDocuments.change(PATH, { ...held(), loop: true })
+        sequenceDocuments.change(PATH, { ...held(), fps: 50 })
     })
     try {
       await commitCurveGrab(PATH, trackId, greenTo2s)
@@ -78,6 +78,6 @@ describe('a key dragged on the Curve Editor', () => {
       stop()
     }
     sequenceDocuments.undo(PATH)
-    expect(held().loop).toBe(true)
+    expect(held().fps).toBe(50)
   })
 })

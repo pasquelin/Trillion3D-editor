@@ -1,0 +1,363 @@
+// @vitest-environment jsdom
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { registerActions, runAction } from '@/core/actions/registry'
+import { LEVEL_ACTIONS } from '@/features/level/actions'
+import { createActor, emptyLevel } from '@/model/factory'
+import type { Actor, ActorOf } from '@/model/level'
+import type { Sequence } from '@/model/sequence'
+import { useLogStore } from '@/stores/editor'
+import {
+  closeLevel,
+  closeLevelDocuments,
+  levelDocumentState,
+  modelDocumentKey,
+  openLevel,
+  parkLevelDocument,
+  SCENE_DOCUMENT,
+  selectActors,
+  showLevelDocument,
+  useLevelStore,
+} from '@/stores/level'
+import { useProjectStore } from '@/stores/project'
+import { memoryFileSystem } from '@/testing/memoryFs-fixtures'
+import { openInStore } from '@/testing/project-fixtures'
+import { SEQUENCE_ACTIONS } from './actions'
+
+const ok = async (name: string, input: unknown) => {
+  const result = await runAction(name, input)
+  if (!result.ok) throw new Error(result.error)
+  return result.data
+}
+
+const MODEL = modelDocumentKey('Models/Car.glb')
+
+const actorOf = (id: string): Actor | undefined =>
+  useLevelStore.getState().level?.actors.find(actor => actor.id === id)
+
+// `as`: `level.addActor` answers the summary of the actor it added, its id first.
+const added = async (input: unknown) => ((await ok('level.addActor', input)) as { id: string }).id
+
+beforeAll(() => registerActions([...LEVEL_ACTIONS, ...SEQUENCE_ACTIONS]))
+
+beforeEach(() => {
+  useProjectStore.setState({ fs: memoryFileSystem(), record: null })
+  // A model a test left in front would take the scene opened next behind it.
+  closeLevelDocuments()
+  openLevel('Scenes/Main.scene.json', emptyLevel('Main'))
+})
+
+describe('a scene playing its sequences, made by actions alone', () => {
+  it('plays an intro as the scene starts: a sequence, and its player placed with it', async () => {
+    // `as`: `levelSequence.create` answers the path it wrote and the player it placed.
+    const made = (await ok('levelSequence.create', { template: 'intro', open: false })) as {
+      path: string
+      player: string
+    }
+    expect(actorOf(made.player)).toMatchObject({ kind: 'sequencePlayer', sequence: made.path })
+  })
+
+  // The model's document was taken for the scene: its actors filmed, its id written as the scene's.
+  it('builds an intro from the scene behind a model in front, and places its player there', async () => {
+    // `as`: `createActor` answers the union; these two are asked for cameras.
+    const camera = { ...(createActor('camera', { name: 'Main' }) as ActorOf<'camera'>), main: true }
+    const scene = { ...emptyLevel('Main'), actors: [camera] }
+    openLevel('Scenes/Main.scene.json', scene)
+    const own = { ...(createActor('camera', { name: 'Own' }) as ActorOf<'camera'>), main: true }
+    parkLevelDocument(MODEL, 'Models/Car.glb', { ...emptyLevel('Car'), actors: [own] })
+    showLevelDocument(MODEL)
+    selectActors([own.id])
+    // `as`: `levelSequence.create` answers the path it wrote, its sequence and the player it placed.
+    const made = (await ok('levelSequence.create', { template: 'intro', open: false })) as {
+      path: string
+      sequence: Sequence
+      player?: string
+      playerNotPlaced?: string
+    }
+    expect(made.playerNotPlaced).toBeUndefined()
+    expect(made.sequence.levelId).toBe(scene.id)
+    expect(made.sequence.cuts.map(cut => cut.cameraId)).toEqual([camera.id])
+    // In the scene, one step of its own history; nothing in the model edited in front.
+    const behind = levelDocumentState(SCENE_DOCUMENT)
+    expect(behind?.level?.actors.find(actor => actor.id === made.player)).toMatchObject({
+      kind: 'sequencePlayer',
+      sequence: made.path,
+    })
+    expect(behind?.history.past).toHaveLength(1)
+    expect(useLevelStore.getState().document).toBe(MODEL)
+    expect(useLevelStore.getState().level?.actors).toEqual([own])
+  })
+
+  // The model's id was written as the scene the sequence animates.
+  it('claims the scene behind a model in front for a sequence, never the model', async () => {
+    const scene = useLevelStore.getState().level
+    // `as`: `levelSequence.create` answers the path it wrote.
+    const { path } = (await ok('levelSequence.create', { template: 'custom', open: false })) as {
+      path: string
+    }
+    parkLevelDocument(MODEL, 'Models/Car.glb', emptyLevel('Car'))
+    showLevelDocument(MODEL)
+    // `as`: the summary `levelSequence.settings` answers, as `get` does.
+    const claimed = (await ok('levelSequence.settings', { path, claimOpenScene: true })) as {
+      sequence: Sequence
+    }
+    expect(claimed.sequence.levelId).toBe(scene?.id)
+  })
+
+  // A copy of the scene file keeps the scene's id: the player went into the copy opened meanwhile.
+  it('places no player in another scene opened while the sequence was made, a copy too', async () => {
+    const disk = memoryFileSystem()
+    const scene = useLevelStore.getState().level
+    useProjectStore.setState({
+      fs: {
+        ...disk,
+        write: async (path, data) => {
+          if (path.endsWith('.seq.json') && scene) openLevel('Scenes/Copy.scene.json', scene)
+          await disk.write(path, data)
+        },
+      },
+    })
+    // `as`: `levelSequence.create` answers the path it wrote, and why it placed no player.
+    const made = (await ok('levelSequence.create', { template: 'intro', open: false })) as {
+      player?: string
+      playerNotPlaced?: string
+    }
+    expect(made.player).toBeUndefined()
+    expect(made.playerNotPlaced).toMatch(/another scene/)
+    expect(useLevelStore.getState().level).toBe(scene)
+  })
+
+  // A copy of the project keeps its scenes' paths and ids: the same scene, it seemed.
+  it('places no player in another project’s scene at the same path, opened while it was made', async () => {
+    const disk = memoryFileSystem()
+    const scene = useLevelStore.getState().level
+    openInStore({
+      ...disk,
+      write: async (path, data) => {
+        await disk.write(path, data)
+        if (!path.endsWith('.seq.json') || !scene) return
+        openInStore(memoryFileSystem(), 'copy')
+        openLevel('Scenes/Main.scene.json', scene)
+      },
+    })
+
+    await runAction('levelSequence.create', { template: 'intro', open: false })
+
+    expect(useLevelStore.getState().level).toBe(scene)
+  })
+
+  // The same path was taken for the same scene: the player went into the scene written over it.
+  it('places no player in another scene its file holds when opened again meanwhile', async () => {
+    const disk = memoryFileSystem()
+    const other = emptyLevel('Other')
+    useProjectStore.setState({
+      fs: {
+        ...disk,
+        write: async (path, data) => {
+          if (path.endsWith('.seq.json')) openLevel('Scenes/Main.scene.json', other)
+          await disk.write(path, data)
+        },
+      },
+    })
+    // `as`: `levelSequence.create` answers the path it wrote, and why it placed no player.
+    const made = (await ok('levelSequence.create', { template: 'intro', open: false })) as {
+      player?: string
+      playerNotPlaced?: string
+    }
+    expect(made.player).toBeUndefined()
+    expect(made.playerNotPlaced).toMatch(/another scene/)
+    expect(useLevelStore.getState().level).toBe(other)
+  })
+
+  // Its file read again was taken for another scene: no player, and a log saying so.
+  it('places its player in the scene opened again from its own file while it was made', async () => {
+    const disk = memoryFileSystem()
+    const scene = useLevelStore.getState().level
+    useProjectStore.setState({
+      fs: {
+        ...disk,
+        write: async (path, data) => {
+          if (path.endsWith('.seq.json') && scene) openLevel('Scenes/Main.scene.json', scene)
+          await disk.write(path, data)
+        },
+      },
+    })
+    // `as`: `levelSequence.create` answers the path it wrote, and the player it placed.
+    const made = (await ok('levelSequence.create', { template: 'intro', open: false })) as {
+      path: string
+      player?: string
+    }
+    expect(made).not.toHaveProperty('playerNotPlaced')
+    expect(actorOf(made.player ?? '')).toMatchObject({
+      kind: 'sequencePlayer',
+      sequence: made.path,
+    })
+  })
+
+  // Read from the model in front: no scene, and none of its actors named.
+  it('names the scene behind a model in front, and its actors, in what it answers', async () => {
+    const crate = await added({ kind: 'mesh', name: 'Crate' })
+    const scene = useLevelStore.getState().level
+    // `as`: `levelSequence.create` answers the path it wrote.
+    const { path } = (await ok('levelSequence.create', { template: 'custom', open: false })) as {
+      path: string
+    }
+    await ok('levelSequence.bind', { path, actorIds: [crate] })
+    parkLevelDocument(MODEL, 'Models/Car.glb', emptyLevel('Car'))
+    showLevelDocument(MODEL)
+    // `as`: the summary `levelSequence.settings` answers, as `get` does.
+    const claimed = (await ok('levelSequence.settings', { path, claimOpenScene: true })) as {
+      scene: { id: string; name: string } | null
+      bindings: { actor: string | null }[]
+    }
+    expect(claimed.scene).toEqual({ id: scene?.id, name: scene?.name })
+    expect(claimed.bindings.map(binding => binding.actor)).toEqual(['Crate'])
+  })
+
+  // The answer just lacked `player`: neither the person nor the agent learnt the intro would not play.
+  it.each([
+    ['no scene is open', () => closeLevel()],
+    [
+      'no scene is open, a model edited alone',
+      () => {
+        closeLevel()
+        parkLevelDocument(MODEL, 'Models/Car.glb', emptyLevel('Car'))
+        showLevelDocument(MODEL)
+      },
+    ],
+  ])('says why an intro got no player when %s, and how to place one', async (_, before) => {
+    before()
+    // `as`: `levelSequence.create` answers the path it wrote, its sequence, and why it placed no
+    // player.
+    const made = (await ok('levelSequence.create', { template: 'intro', open: false })) as {
+      path: string
+      sequence: Sequence
+      player?: string
+      playerNotPlaced?: string
+    }
+    expect(made.player).toBeUndefined()
+    // Built from no scene: a model's actors are none of the scene's.
+    expect(made.sequence.levelId).toBeNull()
+    expect(made.playerNotPlaced).toMatch(/no scene was open/)
+    expect(made.playerNotPlaced).toContain('level.addActor')
+    // Placed nowhere: neither in the model edited, nor in the scene behind it.
+    for (const key of [MODEL, SCENE_DOCUMENT])
+      expect(levelDocumentState(key)?.level?.actors.map(actor => actor.kind) ?? []).not.toContain(
+        'sequencePlayer',
+      )
+    const said = useLogStore.getState().entries[0]
+    expect(said).toMatchObject({ level: 'warn', reveal: made.path })
+    expect(said?.text).toContain(made.path)
+    closeLevelDocuments()
+  })
+
+  it('plays a cutscene as the player walks into a trigger, the controls locked, Escape skipping it', async () => {
+    const door = await added({ kind: 'trigger', name: 'Door', position: [0, 1, 4] })
+    // `as`: `levelSequence.create` answers the path it wrote.
+    const { path } = (await ok('levelSequence.create', { template: 'custom', open: false })) as {
+      path: string
+    }
+    const player = await added({
+      kind: 'sequencePlayer',
+      name: 'Cutscene',
+      patch: {
+        sequence: path,
+        when: 'trigger',
+        trigger: door,
+        lockControls: true,
+        hideHud: true,
+        skipKey: 'Escape',
+        atEnd: 'openScene',
+        endScene: { scene: 'Scenes/Town.scene.json', start: 'Gate' },
+      },
+    })
+    expect(actorOf(player)).toMatchObject({
+      kind: 'sequencePlayer',
+      when: 'trigger',
+      trigger: door,
+      skipKey: 'Escape',
+      endScene: { scene: 'Scenes/Town.scene.json', start: 'Gate' },
+    })
+    // An override set, then taken off by null, the other kept.
+    await ok('level.updateActor', { id: player, patch: { bindings: { b1: door, b2: door } } })
+    await ok('level.updateActor', { id: player, patch: { bindings: { b1: null } } })
+    expect(actorOf(player)).toMatchObject({ bindings: { b2: door } })
+    // What no player takes is refused with its reason.
+    const refused = await runAction('level.updateActor', { id: player, patch: { when: 'often' } })
+    expect(refused.ok).toBe(false)
+  })
+
+  // Dropped unseen, they answered success: an agent of version 1 believed its sequence looped.
+  it('refuses the playback a sequence no longer holds, naming the actor that does', async () => {
+    // `as`: `levelSequence.create` answers the path it wrote.
+    const { path } = (await ok('levelSequence.create', { template: 'custom', open: false })) as {
+      path: string
+    }
+    for (const field of ['loop', 'playRate', 'pauseAtEnd', 'playOnStart']) {
+      const refused = await runAction('levelSequence.settings', { path, [field]: 1 })
+      expect(refused.ok ? 'taken' : refused.error, field).toMatch(/sequencePlayer/)
+    }
+    expect((await runAction('levelSequence.settings', { path, fps: 30 })).ok).toBe(true)
+  })
+
+  it('describes the player’s every field to an agent', async () => {
+    const schema = JSON.stringify(await ok('level.actorSchema', { kind: 'sequencePlayer' }))
+    for (const field of ['sequence', 'when', 'trigger', 'skipKey', 'atEnd', 'bindings'])
+      expect(schema, field).toContain(`"${field}"`)
+  })
+
+  it('makes a binding the player’s pawn, and gives it back', async () => {
+    const crate = await added({ kind: 'mesh', name: 'Crate' })
+    // `as`: `levelSequence.create` answers the path it wrote.
+    const { path } = (await ok('levelSequence.create', { template: 'custom', open: false })) as {
+      path: string
+    }
+    // `as`: the summary `levelSequence.bind` answers, read for the binding it made.
+    const bound = (await ok('levelSequence.bind', { path, actorIds: [crate] })) as {
+      bindings: { id: string; player: boolean }[]
+    }
+    const binding = bound.bindings[0]?.id ?? ''
+    // `as`: the summary `levelSequence.playerBinding` answers, as `get` does.
+    const marked = (await ok('levelSequence.playerBinding', { path, bindingIds: [binding] })) as {
+      sequence: Sequence
+      bindings: { player: boolean }[]
+    }
+    expect(marked.bindings[0]?.player).toBe(true)
+    expect(marked.sequence.bindings[0]?.player).toBe(true)
+    // `as`: as above.
+    const back = (await ok('levelSequence.playerBinding', {
+      path,
+      bindingIds: [binding],
+      player: false,
+    })) as { sequence: Sequence }
+    expect(back.sequence.bindings[0]?.player).toBeUndefined()
+    const unknown = await runAction('levelSequence.playerBinding', { path, bindingIds: ['none'] })
+    expect(unknown.ok).toBe(false)
+  })
+
+  // Its spawn put back in the scene stood there for good: a second, idle hero in play and export.
+  it('keeps a spawnable made the player’s carried, the scene untouched, in one step', async () => {
+    const hero = await added({ kind: 'mesh', name: 'Hero' })
+    // `as`: `levelSequence.create` answers the path it wrote.
+    const { path } = (await ok('levelSequence.create', { template: 'custom', open: false })) as {
+      path: string
+    }
+    // `as`: the summary `levelSequence.bind` answers, read for the binding it made.
+    const bound = (await ok('levelSequence.bind', { path, actorIds: [hero] })) as {
+      bindings: { id: string }[]
+    }
+    const binding = bound.bindings[0]?.id ?? ''
+    await ok('levelSequence.spawnable', { path, bindingIds: [binding] })
+    const scene = useLevelStore.getState().level
+    // `as`: the summary `levelSequence.playerBinding` answers, as `get` does.
+    const marked = (await ok('levelSequence.playerBinding', { path, bindingIds: [binding] })) as {
+      sequence: Sequence
+    }
+    expect(marked.sequence.bindings[0]).toMatchObject({ player: true, spawn: { id: hero } })
+    expect(useLevelStore.getState().level).toBe(scene)
+    await ok('levelSequence.undo', { path })
+    // `as`: as above.
+    const back = (await ok('levelSequence.get', { path })) as { sequence: Sequence }
+    expect(back.sequence.bindings[0]).toMatchObject({ spawn: { id: hero } })
+    expect(back.sequence.bindings[0]?.player).toBeUndefined()
+  })
+})

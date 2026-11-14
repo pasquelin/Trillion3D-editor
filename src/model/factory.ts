@@ -207,6 +207,9 @@ export function createActor(
         transform: at([0, 3, 0]),
         extent: [5, 3, 5],
       }
+    // A Sequence Player: no sequence yet, a metre up where its mark is seen.
+    case 'sequencePlayer':
+      return { ...base(options.name ?? 'Sequence Player'), kind, transform: at([0, 1, 0]) }
   }
 }
 

@@ -80,6 +80,26 @@ describe('a trigger taking the player to another scene', () => {
     expect(door()?.changeScene).toEqual({ scene: HOUSE, start: 'Porte' })
   })
 
+  // The label was merged into what the actor held: never taken off, it outlived its scene.
+  it('takes the label off for « the start it names », and for another scene', async () => {
+    pickScene('House')
+    await settle()
+    const choose = (value: string) => {
+      const start = select('start')
+      if (start) fireEvent.change(start, { target: { value } })
+    }
+    choose('Porte')
+    await settle()
+    choose('')
+    await settle()
+    expect(door()?.changeScene).toEqual({ scene: HOUSE })
+    choose('Jardin')
+    await settle()
+    pickScene('Main')
+    await settle()
+    expect(door()?.changeScene).toEqual({ scene: MAIN })
+  })
+
   it('shows an arrival point that scene does not name, as missing, rather than a blank', async () => {
     await act(async () => {
       await runAction(

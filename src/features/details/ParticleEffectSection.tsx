@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AssetType } from '@shared/domain/asset'
 import { AssetField } from '@/components/AssetField/AssetField'
@@ -17,6 +16,7 @@ import {
 } from '@/features/particles/components/ParameterValueField'
 import { particleDocuments } from '@/features/particles/particleDocuments'
 import { HINT_LEFT } from '@/helpers/tooltip'
+import { useHeldDocument } from '@/hooks/useHeldDocument'
 import type { ActorOf } from '@/model/level'
 import type { ParticleParameter } from '@/model/particleSystem'
 import { usePatch } from './detailsTargets'
@@ -34,7 +34,7 @@ const SYSTEMS: readonly AssetType[] = ['particleSystem']
 export function ParticleEffectSection({ actor }: { actor: ActorOf<'particleEffect'> }) {
   const { t } = useTranslation()
   const patch = usePatch(actor)
-  const system = useHeldSystem(actor.system)
+  const system = useHeldDocument(particleDocuments, actor.system)
   const autoStartNeed = autoStartWaitsOn(actor.system)
   return (
     <PropertySection
@@ -78,15 +78,6 @@ export function ParticleEffectSection({ actor }: { actor: ActorOf<'particleEffec
         ))}
     </PropertySection>
   )
-}
-
-/** The system as its tab holds it (unsaved edits included), read from its file the first time. */
-function useHeldSystem(path: string) {
-  const system = particleDocuments.useEntries(state => (path ? state.entries[path]?.value : null))
-  useEffect(() => {
-    if (path) particleDocuments.ensure(path).catch(() => undefined)
-  }, [path])
-  return system ?? null
 }
 
 /** One user parameter: the actor's own value, or the system's while it has none. */

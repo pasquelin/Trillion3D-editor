@@ -8,6 +8,7 @@ import {
   type History,
 } from '@/core/history'
 import { createKeyedHistory } from '@/core/historySteps'
+import { keyedRuns } from '@/helpers/keyedRuns'
 import { withoutKey } from '@shared/collections'
 import { sameValues } from '@/helpers/objects'
 import {
@@ -59,6 +60,16 @@ type FileDocumentsPort<T> = {
    */
   afterSave?: (path: string, value: T) => Promise<string | null>
   /**
+   * Asked BEFORE the write: why the file is not to be written yet, or null. Answered, the save is
+   * refused with that reason, the file left as it is.
+   */
+  beforeSave?: (path: string) => Promise<string | null>
+  /**
+   * Told what a file holds each time it is read, before `parse`: an older version of a format may
+   * have to move what it held elsewhere first (a Level Sequence's playback, onto a player).
+   */
+  seen?: (path: string, raw: unknown) => void
+  /**
    * A file that is not JSON — a material is MaterialX, which is XML: what `parse` is handed is
    * what `read` makes of the text, and what is written is the text `write` gives. `write` throws
    * to refuse a save, with the reason.
@@ -77,9 +88,20 @@ const READ_TRIES = 4
 const formatted = (value: unknown): string => JSON.stringify(value, null, 2)
 
 /** One family of these files: a store, and the gestures made on it. */
-export function createFileDocuments<T>({ parse, afterSave, text }: FileDocumentsPort<T>) {
-  const readFile = async (path: string): Promise<unknown> =>
-    text ? text.read(await readText(projectFs(), path), path) : readJson(projectFs(), path)
+export function createFileDocuments<T>({
+  parse,
+  afterSave,
+  beforeSave,
+  seen,
+  text,
+}: FileDocumentsPort<T>) {
+  const readRaw = async (path: string): Promise<unknown> =>
+    text ? text.read(await readText(projectFs(), path), path) : await readJson(projectFs(), path)
+  const readFile = async (path: string): Promise<unknown> => {
+    const raw = await readRaw(path)
+    seen?.(path, raw)
+    return raw
+  }
   /** The file at `path` as it parses, or what refused it: whoever reads weighs both alike. */
   const readOutcome = async (path: string): Promise<{ value: T } | { error: unknown }> => {
     try {
@@ -88,8 +110,12 @@ export function createFileDocuments<T>({ parse, afterSave, text }: FileDocuments
       return { error }
     }
   }
+  /** The files the family is writing — a save, a new file —, while it writes them. */
+  const writes = keyedRuns()
   const writeFile = (path: string, value: T): Promise<void> =>
-    text ? projectFs().write(path, text.write(path, value)) : writeJson(projectFs(), path, value)
+    writes.during(normalizePath(path), () =>
+      text ? projectFs().write(path, text.write(path, value)) : writeJson(projectFs(), path, value),
+    )
   const useEntries = create<{ entries: Record<string, FileDocumentEntry<T>> }>(() => ({
     entries: {},
   }))
@@ -240,7 +266,11 @@ export function createFileDocuments<T>({ parse, afterSave, text }: FileDocuments
 
   async function save(path: string): Promise<SaveResult> {
     if (!adopt(path)) return { ok: false, reason: held(path).reason ?? 'invalid' }
-    const entry = held(path)
+    const refusal = await beforeSave?.(path)
+    if (refusal) return { ok: false, reason: refusal }
+    // Closed while the save waited — « Don't save » —: nothing is left to write.
+    const entry = entryOf(path)
+    if (!entry) return { ok: false, reason: `${path} is not open` }
     let next: T
     try {
       next = parse(entry.value)
@@ -257,7 +287,9 @@ export function createFileDocuments<T>({ parse, afterSave, text }: FileDocuments
       patch(path, { trouble: 'writeFailed', reason: messageOf(error) })
       return { ok: false, reason: `${path} could not be written: ${messageOf(error)}` }
     }
-    const now = held(path)
+    const now = entryOf(path)
+    // Closed while it was written: the file holds what was asked, and nothing is held to mark.
+    if (!now) return { ok: true }
     // What was written is the value READ BACK — defaults filled in, as the file now says. Edits
     // made while the write was on its way stay theirs, and the document stays modified. With no
     // default to fill in it stays the same object: a copy would draw a whole canvas again.
@@ -328,6 +360,11 @@ export function createFileDocuments<T>({ parse, afterSave, text }: FileDocuments
     held,
     isDirty,
     ensure,
+    /**
+     * The file as it parses, held by nothing and told to nobody (`seen`): a glance at what it says,
+     * for a reader that edits nothing. Refused when it does not parse.
+     */
+    peek: async (path: string): Promise<T> => parse(await readRaw(path)),
     hold,
     create: createFile,
     change,
@@ -390,6 +427,8 @@ export function createFileDocuments<T>({ parse, afterSave, text }: FileDocuments
      * here is unsaved. A save of our own reads back what is already held, and is left.
      */
     reread: (path: string): Promise<void> => reread(path),
+    /** Whether the family itself is writing `path` now: a change told meanwhile is its own. */
+    writing: (path: string): boolean => writes.has(normalizePath(path)),
   }
 }
 
