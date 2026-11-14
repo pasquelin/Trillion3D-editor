@@ -7,6 +7,7 @@
       "group": "Gruppe",
       "bone": "Knochen",
       "springArm": "Federarm",
+      "cameraRail": "Kameraschiene",
       "bodyCapsule": "Kapsel",
       "playerStart": "Spielerstart",
       "trigger": "Auslöser",
@@ -561,6 +562,26 @@
         "lag": "Verzögerung",
         "other": "Sonstiges"
       }
+    },
+    "cameraRail": {
+      "title": "Schienensteuerung",
+      "fields": {
+        "mountPosition": "Position auf der Schiene (%)",
+        "lockOrientation": "Ausrichtung an der Schiene fixiert"
+      },
+      "fieldHints": {
+        "mountPosition": "Wo die Halterung und die Kamera, die sie trägt, entlang der Schiene steht: 0 am ersten Punkt, 100 am letzten, nach Länge. Eine Sequenz animiert sie mit ihrer Spur „Position auf der Schiene“ für eine Kamerafahrt",
+        "lockOrientation": "Aktiviert dreht sich die Halterung in die Richtung, in der die Schiene verläuft, und nimmt die Kamera durch ihre Kurven mit; deaktiviert behält sie die Ausrichtung der Schiene"
+      },
+      "points": "Punkte",
+      "point": "Punkt {{index}}",
+      "pointHint": "Wo die Schiene verläuft, in Metern, in ihrem eigenen Koordinatensystem: Die Kurve führt sanft durch jeden Punkt",
+      "addPoint": "Punkt hinzufügen",
+      "addPointHint": "Verlängert die Schiene um einen Punkt hinter dem letzten, so weit wie ihr letzter Abstand",
+      "removePoint": "Punkt entfernen",
+      "removePointHint": "Entfernt diesen Punkt: Die Kurve verbindet den vorherigen Punkt mit dem nächsten",
+      "keepTwo": "Eine Schiene behält mindestens zwei Punkte: Fügen Sie einen hinzu, bevor Sie einen entfernen",
+      "pointsDiffer": "Die gewählten Schienen haben nicht dieselben Punkte: Wählen Sie nur eine aus, um sie zu bearbeiten."
     },
     "bodyCapsule": {
       "categories": {

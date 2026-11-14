@@ -7,6 +7,7 @@
       "group": "Grup",
       "bone": "Kemik",
       "springArm": "Yaylı kol",
+      "cameraRail": "Kamera rayı",
       "bodyCapsule": "Kapsül",
       "playerStart": "Oyuncu başlangıcı",
       "trigger": "Tetikleyici",
@@ -561,6 +562,26 @@
         "lag": "Gecikme",
         "other": "Diğer"
       }
+    },
+    "cameraRail": {
+      "title": "Ray kontrolleri",
+      "fields": {
+        "mountPosition": "Ray üzerindeki konum (%)",
+        "lockOrientation": "Yönelimi raya kilitle"
+      },
+      "fieldHints": {
+        "mountPosition": "Taşıyıcının ve taşıdığı kameranın ray boyunca durduğu yer: uzunluğa göre 0 ilk noktada, 100 son noktada. Bir sekans, kamera kaydırma çekimi için bunu Ray üzerindeki konum izi ile canlandırır",
+        "lockOrientation": "Açıkken taşıyıcı, rayın uzandığı yöne döner ve kamerayı virajlarda da taşır; kapalıyken rayın kendi yönelimini korur"
+      },
+      "points": "Noktalar",
+      "point": "Nokta {{index}}",
+      "pointHint": "Rayın geçtiği yer, metre cinsinden, kendi koordinat sisteminde: eğri her noktadan yumuşakça geçer",
+      "addPoint": "Nokta ekle",
+      "addPointHint": "Rayı, son noktadan sonra bir nokta ekleyerek uzatır; son adımı kadar ileriye",
+      "removePoint": "Noktayı kaldır",
+      "removePointHint": "Bu noktayı kaldırır: eğri önceki noktayı sonraki noktaya bağlar",
+      "keepTwo": "Bir ray en az iki nokta tutar: birini kaldırmadan önce bir tane ekleyin",
+      "pointsDiffer": "Seçilen raylar aynı noktalara sahip değil: düzenlemek için yalnızca birini seçin."
     },
     "bodyCapsule": {
       "categories": {

@@ -74,14 +74,16 @@
       "visible": "Sichtbarkeit",
       "active": "Aktiv",
       "animation": "Animation",
-      "spawned": "Erzeugt"
+      "spawned": "Erzeugt",
+      "mountPosition": "Position auf der Schiene"
     },
     "propertyHint": {
       "transform": "Wo der Akteur steht, wie er gedreht ist und seine Größe, Achse für Achse",
       "visible": "Zeigt oder verbirgt den Akteur von einem Key zum nächsten, ohne Überblendung",
       "active": "Aktiviert oder deaktiviert den Partikeleffekt von einem Key zum nächsten: bei 0 erzeugt er keine Partikel mehr, die vorhandenen laufen bis zum Ende ihrer Lebensdauer aus",
       "animation": "Die Clips, die die Figur abspielt, als Blöcke auf der Spur, über ihrer eigenen Animation: Sie werden ineinander und in ihre eigene überblendet",
-      "spawned": "Lässt den Akteur, den die Sequenz erzeugt, existieren, von einem Key zum nächsten: bei 0 verlässt er die Welt — nicht gezeichnet, ohne Licht, ohne Ton —, bei 1 kehrt er in der Pose zurück, die seine Spuren ihm geben. Ohne diese Spur existiert er vom Start der Wiedergabe bis zum Stopp — in einer Untersequenz für die Dauer ihres Abschnitts"
+      "spawned": "Lässt den Akteur, den die Sequenz erzeugt, existieren, von einem Key zum nächsten: bei 0 verlässt er die Welt — nicht gezeichnet, ohne Licht, ohne Ton —, bei 1 kehrt er in der Pose zurück, die seine Spuren ihm geben. Ohne diese Spur existiert er vom Start der Wiedergabe bis zum Stopp — in einer Untersequenz für die Dauer ihres Abschnitts",
+      "mountPosition": "Wo die Halterung der Schiene und die Kamera, die sie trägt, steht, von 0 am ersten Punkt bis 1 am letzten, nach Länge: eine Kamerafahrt"
     },
     "fieldHint": "Die Engine-Einstellung {{name}} des Akteurs, per Keys über die Sequenz hinweg animiert",
     "unbind": "{{name}} aus der Sequenz entfernen",
@@ -181,7 +183,8 @@
       "g": "Grün",
       "b": "Blau",
       "active": "Aktiv",
-      "spawned": "Erzeugt"
+      "spawned": "Erzeugt",
+      "mountPosition": "Position auf der Schiene"
     },
     "channelHint": {
       "locationX": "Wo der Akteur auf der X-Achse steht, in Metern, zu diesem Zeitpunkt",
@@ -198,7 +201,8 @@
       "g": "Der Grünanteil der Farbe zu diesem Zeitpunkt, von 0 bis 1",
       "b": "Der Blauanteil der Farbe zu diesem Zeitpunkt, von 0 bis 1",
       "active": "Angehakt erzeugt der Effekt ab diesem Key Partikel; nicht angehakt erzeugt er keine mehr, und die fliegenden beenden ihr Leben",
-      "spawned": "Angehakt ist der Akteur ab diesem Key in der Welt; ohne Haken verlässt er sie bis zum nächsten Key"
+      "spawned": "Angehakt ist der Akteur ab diesem Key in der Welt; ohne Haken verlässt er sie bis zum nächsten Key",
+      "mountPosition": "Der Anteil der Schienenlänge, an dem die Halterung zu diesem Zeitpunkt steht: 0 am ersten Punkt, 1 am letzten"
     },
     "arrive": "Eingangssteigung (/s)",
     "arriveHint": "Um wie viel sich der Wert pro Sekunde ändert, wenn die Kurve am Key ankommt: 0 flach, positiv steigend, negativ fallend",
